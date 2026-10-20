@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.emr#ElasticMapReduce",
+    "modelPath": "codegen/sdk-codegen/aws-models/emr.json"
+}

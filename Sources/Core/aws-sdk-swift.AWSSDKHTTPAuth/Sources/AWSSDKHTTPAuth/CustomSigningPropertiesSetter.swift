@@ -5,12 +5,12 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import class Smithy.Context
+import struct Smithy.Attributes
 import enum Smithy.ClientError
-import enum SmithyIdentityAPI.FlowType
+import class Smithy.Context
 import enum SmithyHTTPAuthAPI.AWSSignedBodyHeader
 import enum SmithyHTTPAuthAPI.SigningPropertyKeys
-import struct Smithy.Attributes
+import enum SmithyIdentityAPI.FlowType
 
 // Service-specific signing properties customization setter.
 public class CustomSigningPropertiesSetter {
@@ -20,7 +20,7 @@ public class CustomSigningPropertiesSetter {
     private let usesSignedBodyHeader = ["S3", "Glacier", "S3 Control"]
     // Map of service::operation that use unsigned body for presign URL flow.
     private let forceUnsignedBodyForPresigningURL = [
-        "S3": ["getObject", "putObject"]
+        "S3": ["getObject", "putObject", "uploadPart"]
     ]
 
     public init() {}

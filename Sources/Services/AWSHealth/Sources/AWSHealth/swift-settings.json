@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.health#AWSHealth_20160804",
+    "modelPath": "codegen/sdk-codegen/aws-models/health.json"
+}

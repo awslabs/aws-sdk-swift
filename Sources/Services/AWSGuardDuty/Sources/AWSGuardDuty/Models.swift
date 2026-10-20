@@ -25,10 +25,11 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
 public struct DeleteMalwareProtectionPlanOutput: Swift.Sendable {
@@ -47,9 +48,9 @@ public struct UpdateMalwareProtectionPlanOutput: Swift.Sendable {
 }
 
 /// A bad request exception object.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message.
         public internal(set) var message: Swift.String? = nil
         /// The error type.
@@ -61,24 +62,23 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// An internal server error exception object.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message.
         public internal(set) var message: Swift.String? = nil
         /// The error type.
@@ -90,15 +90,14 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
@@ -119,8 +118,7 @@ public struct AcceptAdministratorInvitationInput: Swift.Sendable {
         administratorId: Swift.String? = nil,
         detectorId: Swift.String? = nil,
         invitationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.administratorId = administratorId
         self.detectorId = detectorId
         self.invitationId = invitationId
@@ -148,8 +146,7 @@ public struct AcceptInvitationInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         invitationId: Swift.String? = nil,
         masterId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.invitationId = invitationId
         self.masterId = masterId
@@ -174,8 +171,7 @@ extension GuardDutyClientTypes {
         public init(
             allowsPublicReadAccess: Swift.Bool? = nil,
             allowsPublicWriteAccess: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allowsPublicReadAccess = allowsPublicReadAccess
             self.allowsPublicWriteAccess = allowsPublicWriteAccess
         }
@@ -183,9 +179,9 @@ extension GuardDutyClientTypes {
 }
 
 /// An access denied exception object.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message.
         public internal(set) var message: Swift.String? = nil
         /// The error type.
@@ -197,17 +193,39 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the access keys.
+    public struct AccessKey: Swift.Sendable {
+        /// Principal ID of the user.
+        public var principalId: Swift.String?
+        /// Name of the user.
+        public var userName: Swift.String?
+        /// Type of the user.
+        public var userType: Swift.String?
+
+        public init(
+            principalId: Swift.String? = nil,
+            userName: Swift.String? = nil,
+            userType: Swift.String? = nil
+        ) {
+            self.principalId = principalId
+            self.userName = userName
+            self.userType = userType
+        }
     }
 }
 
@@ -229,12 +247,31 @@ extension GuardDutyClientTypes {
             principalId: Swift.String? = nil,
             userName: Swift.String? = nil,
             userType: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.principalId = principalId
             self.userName = userName
             self.userType = userType
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon Web Services account within which the activity took place.
+    public struct Account: Swift.Sendable {
+        /// Name of the member's Amazon Web Services account.
+        public var name: Swift.String?
+        /// The Amazon Web Services account ID within which the activity took place. This may differ from the account that owns the user identity.
+        /// This member is required.
+        public var uid: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            uid: Swift.String? = nil
+        ) {
+            self.name = name
+            self.uid = uid
         }
     }
 }
@@ -246,15 +283,30 @@ extension GuardDutyClientTypes {
         /// The member account ID.
         /// This member is required.
         public var accountId: Swift.String?
-        /// The email address of the member account.
+        /// The email address of the member account. The following list includes the rules for a valid email address:
+        ///
+        /// * The email address must be a minimum of 6 and a maximum of 64 characters long.
+        ///
+        /// * All characters must be 7-bit ASCII characters.
+        ///
+        /// * There must be one and only one @ symbol, which separates the local name from the domain name.
+        ///
+        /// * The local name can't contain any of the following characters: whitespace, " ' ( ) < > [ ] : ' , \ | % &
+        ///
+        /// * The local name can't begin with a dot (.).
+        ///
+        /// * The domain name can consist of only the characters [a-z], [A-Z], [0-9], hyphen (-), or dot (.).
+        ///
+        /// * The domain name can't begin or end with a dot (.) or hyphen (-).
+        ///
+        /// * The domain name must contain at least one dot.
         /// This member is required.
         public var email: Swift.String?
 
         public init(
             accountId: Swift.String? = nil,
             email: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.email = email
         }
@@ -275,8 +327,7 @@ extension GuardDutyClientTypes {
 
         public init(
             freeTrialDaysRemaining: Swift.Int? = nil
-        )
-        {
+        ) {
             self.freeTrialDaysRemaining = freeTrialDaysRemaining
         }
     }
@@ -291,8 +342,7 @@ extension GuardDutyClientTypes {
 
         public init(
             auditLogs: GuardDutyClientTypes.DataSourceFreeTrial? = nil
-        )
-        {
+        ) {
             self.auditLogs = auditLogs
         }
     }
@@ -307,8 +357,7 @@ extension GuardDutyClientTypes {
 
         public init(
             scanEc2InstanceWithFindings: GuardDutyClientTypes.DataSourceFreeTrial? = nil
-        )
-        {
+        ) {
             self.scanEc2InstanceWithFindings = scanEc2InstanceWithFindings
         }
     }
@@ -338,8 +387,7 @@ extension GuardDutyClientTypes {
             kubernetes: GuardDutyClientTypes.KubernetesDataSourceFreeTrial? = nil,
             malwareProtection: GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial? = nil,
             s3Logs: GuardDutyClientTypes.DataSourceFreeTrial? = nil
-        )
-        {
+        ) {
             self.cloudTrail = cloudTrail
             self.dnsLogs = dnsLogs
             self.flowLogs = flowLogs
@@ -353,6 +401,7 @@ extension GuardDutyClientTypes {
 extension GuardDutyClientTypes {
 
     public enum FreeTrialFeatureResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiProtection
         case cloudTrail
         case dnsLogs
         case ebsMalwareProtection
@@ -368,6 +417,7 @@ extension GuardDutyClientTypes {
 
         public static var allCases: [FreeTrialFeatureResult] {
             return [
+                .aiProtection,
                 .cloudTrail,
                 .dnsLogs,
                 .ebsMalwareProtection,
@@ -389,6 +439,7 @@ extension GuardDutyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aiProtection: return "AI_PROTECTION"
             case .cloudTrail: return "CLOUD_TRAIL"
             case .dnsLogs: return "DNS_LOGS"
             case .ebsMalwareProtection: return "EBS_MALWARE_PROTECTION"
@@ -418,8 +469,7 @@ extension GuardDutyClientTypes {
         public init(
             freeTrialDaysRemaining: Swift.Int? = nil,
             name: GuardDutyClientTypes.FreeTrialFeatureResult? = nil
-        )
-        {
+        ) {
             self.freeTrialDaysRemaining = freeTrialDaysRemaining
             self.name = name
         }
@@ -442,8 +492,7 @@ extension GuardDutyClientTypes {
             accountId: Swift.String? = nil,
             dataSources: GuardDutyClientTypes.DataSourcesFreeTrial? = nil,
             features: [GuardDutyClientTypes.FreeTrialFeatureConfigurationResult]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.dataSources = dataSources
             self.features = features
@@ -469,8 +518,7 @@ extension GuardDutyClientTypes {
             blockPublicPolicy: Swift.Bool? = nil,
             ignorePublicAcls: Swift.Bool? = nil,
             restrictPublicBuckets: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.blockPublicAcls = blockPublicAcls
             self.blockPublicPolicy = blockPublicPolicy
             self.ignorePublicAcls = ignorePublicAcls
@@ -488,8 +536,7 @@ extension GuardDutyClientTypes {
 
         public init(
             blockPublicAccess: GuardDutyClientTypes.BlockPublicAccess? = nil
-        )
-        {
+        ) {
             self.blockPublicAccess = blockPublicAccess
         }
     }
@@ -510,8 +557,7 @@ extension GuardDutyClientTypes {
             accountId: Swift.String? = nil,
             lastGeneratedAt: Foundation.Date? = nil,
             totalFindings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.lastGeneratedAt = lastGeneratedAt
             self.totalFindings = totalFindings
@@ -528,8 +574,7 @@ extension GuardDutyClientTypes {
 
         public init(
             domain: Swift.String? = nil
-        )
-        {
+        ) {
             self.domain = domain
         }
     }
@@ -543,14 +588,17 @@ extension GuardDutyClientTypes {
         public var accountId: Swift.String?
         /// Details on whether the Amazon Web Services account of the remote API caller is related to your GuardDuty environment. If this value is True the API caller is affiliated to your account in some way. If it is False the API caller is from outside your environment.
         public var affiliated: Swift.Bool?
+        /// If the remote account belongs to an Amazon Web Services service, this field indicates which service the remote account belongs to.
+        public var awsServiceName: Swift.String?
 
         public init(
             accountId: Swift.String? = nil,
-            affiliated: Swift.Bool? = nil
-        )
-        {
+            affiliated: Swift.Bool? = nil,
+            awsServiceName: Swift.String? = nil
+        ) {
             self.accountId = accountId
             self.affiliated = affiliated
+            self.awsServiceName = awsServiceName
         }
     }
 }
@@ -564,8 +612,7 @@ extension GuardDutyClientTypes {
 
         public init(
             cityName: Swift.String? = nil
-        )
-        {
+        ) {
             self.cityName = cityName
         }
     }
@@ -583,8 +630,7 @@ extension GuardDutyClientTypes {
         public init(
             countryCode: Swift.String? = nil,
             countryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.countryCode = countryCode
             self.countryName = countryName
         }
@@ -593,7 +639,7 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
-    /// Contains information about the location of the remote IP address.
+    /// Contains information about the location of the remote IP address. By default, GuardDuty returns Geolocation with Lat and Lon as 0.0.
     public struct GeoLocation: Swift.Sendable {
         /// The latitude information of the remote IP address.
         public var lat: Swift.Double?
@@ -603,8 +649,7 @@ extension GuardDutyClientTypes {
         public init(
             lat: Swift.Double? = nil,
             lon: Swift.Double? = nil
-        )
-        {
+        ) {
             self.lat = lat
             self.lon = lon
         }
@@ -629,8 +674,7 @@ extension GuardDutyClientTypes {
             asnOrg: Swift.String? = nil,
             isp: Swift.String? = nil,
             org: Swift.String? = nil
-        )
-        {
+        ) {
             self.asn = asn
             self.asnOrg = asnOrg
             self.isp = isp
@@ -663,8 +707,7 @@ extension GuardDutyClientTypes {
             ipAddressV4: Swift.String? = nil,
             ipAddressV6: Swift.String? = nil,
             organization: GuardDutyClientTypes.Organization? = nil
-        )
-        {
+        ) {
             self.city = city
             self.country = country
             self.geoLocation = geoLocation
@@ -713,8 +756,7 @@ extension GuardDutyClientTypes {
             remoteIpDetails: GuardDutyClientTypes.RemoteIpDetails? = nil,
             serviceName: Swift.String? = nil,
             userAgent: Swift.String? = nil
-        )
-        {
+        ) {
             self.affectedResources = affectedResources
             self.api = api
             self.callerType = callerType
@@ -740,18 +782,21 @@ extension GuardDutyClientTypes {
         public var domainWithSuffix: Swift.String?
         /// The network connection protocol observed in the activity that prompted GuardDuty to generate the finding.
         public var `protocol`: Swift.String?
+        /// The Amazon Web Services account ID that owns the VPC through which the DNS request was made.
+        public var vpcOwnerAccountId: Swift.String?
 
         public init(
             blocked: Swift.Bool? = nil,
             domain: Swift.String? = nil,
             domainWithSuffix: Swift.String? = nil,
-            `protocol`: Swift.String? = nil
-        )
-        {
+            `protocol`: Swift.String? = nil,
+            vpcOwnerAccountId: Swift.String? = nil
+        ) {
             self.blocked = blocked
             self.domain = domain
             self.domainWithSuffix = domainWithSuffix
             self.`protocol` = `protocol`
+            self.vpcOwnerAccountId = vpcOwnerAccountId
         }
     }
 }
@@ -795,8 +840,7 @@ extension GuardDutyClientTypes {
             subresource: Swift.String? = nil,
             userAgent: Swift.String? = nil,
             verb: Swift.String? = nil
-        )
-        {
+        ) {
             self.namespace = namespace
             self.parameters = parameters
             self.remoteIpDetails = remoteIpDetails
@@ -830,8 +874,7 @@ extension GuardDutyClientTypes {
             namespace: Swift.String? = nil,
             resource: Swift.String? = nil,
             verb: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowed = allowed
             self.namespace = namespace
             self.resource = resource
@@ -861,8 +904,7 @@ extension GuardDutyClientTypes {
             roleRefKind: Swift.String? = nil,
             roleRefName: Swift.String? = nil,
             uid: Swift.String? = nil
-        )
-        {
+        ) {
             self.kind = kind
             self.name = name
             self.roleRefKind = roleRefKind
@@ -887,8 +929,7 @@ extension GuardDutyClientTypes {
             kind: Swift.String? = nil,
             name: Swift.String? = nil,
             uid: Swift.String? = nil
-        )
-        {
+        ) {
             self.kind = kind
             self.name = name
             self.uid = uid
@@ -908,8 +949,7 @@ extension GuardDutyClientTypes {
         public init(
             ipAddressV4: Swift.String? = nil,
             ipAddressV6: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipAddressV4 = ipAddressV4
             self.ipAddressV6 = ipAddressV6
         }
@@ -933,8 +973,7 @@ extension GuardDutyClientTypes {
         public init(
             port: Swift.Int? = nil,
             portName: Swift.String? = nil
-        )
-        {
+        ) {
             self.port = port
             self.portName = portName
         }
@@ -953,8 +992,7 @@ extension GuardDutyClientTypes {
         public init(
             port: Swift.Int? = nil,
             portName: Swift.String? = nil
-        )
-        {
+        ) {
             self.port = port
             self.portName = portName
         }
@@ -991,8 +1029,7 @@ extension GuardDutyClientTypes {
             `protocol`: Swift.String? = nil,
             remoteIpDetails: GuardDutyClientTypes.RemoteIpDetails? = nil,
             remotePortDetails: GuardDutyClientTypes.RemotePortDetails? = nil
-        )
-        {
+        ) {
             self.blocked = blocked
             self.connectionDirection = connectionDirection
             self.localIpDetails = localIpDetails
@@ -1020,8 +1057,7 @@ extension GuardDutyClientTypes {
             localIpDetails: GuardDutyClientTypes.LocalIpDetails? = nil,
             localPortDetails: GuardDutyClientTypes.LocalPortDetails? = nil,
             remoteIpDetails: GuardDutyClientTypes.RemoteIpDetails? = nil
-        )
-        {
+        ) {
             self.localIpDetails = localIpDetails
             self.localPortDetails = localPortDetails
             self.remoteIpDetails = remoteIpDetails
@@ -1041,8 +1077,7 @@ extension GuardDutyClientTypes {
         public init(
             blocked: Swift.Bool? = nil,
             portProbeDetails: [GuardDutyClientTypes.PortProbeDetail]? = nil
-        )
-        {
+        ) {
             self.blocked = blocked
             self.portProbeDetails = portProbeDetails
         }
@@ -1067,8 +1102,7 @@ extension GuardDutyClientTypes {
             failedLoginAttempts: Swift.Int? = nil,
             successfulLoginAttempts: Swift.Int? = nil,
             user: Swift.String? = nil
-        )
-        {
+        ) {
             self.application = application
             self.failedLoginAttempts = failedLoginAttempts
             self.successfulLoginAttempts = successfulLoginAttempts
@@ -1089,8 +1123,7 @@ extension GuardDutyClientTypes {
         public init(
             loginAttributes: [GuardDutyClientTypes.LoginAttribute]? = nil,
             remoteIpDetails: GuardDutyClientTypes.RemoteIpDetails? = nil
-        )
-        {
+        ) {
             self.loginAttributes = loginAttributes
             self.remoteIpDetails = remoteIpDetails
         }
@@ -1133,8 +1166,7 @@ extension GuardDutyClientTypes {
             networkConnectionAction: GuardDutyClientTypes.NetworkConnectionAction? = nil,
             portProbeAction: GuardDutyClientTypes.PortProbeAction? = nil,
             rdsLoginAttemptAction: GuardDutyClientTypes.RdsLoginAttemptAction? = nil
-        )
-        {
+        ) {
             self.actionType = actionType
             self.awsApiCallAction = awsApiCallAction
             self.dnsRequestAction = dnsRequestAction
@@ -1151,6 +1183,243 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
+    /// Contains information about an API call that was observed as part of an activity.
+    public struct ApiCall: Swift.Sendable {
+        /// The error code that was returned, if the API call failed.
+        public var error: Swift.String?
+        /// The name of the API operation that was invoked.
+        public var operation: Swift.String?
+        /// The service that the API operation was invoked against.
+        public var service: Swift.String?
+        /// User agent in the request to the API operation
+        public var userAgent: Swift.String?
+
+        public init(
+            error: Swift.String? = nil,
+            operation: Swift.String? = nil,
+            service: Swift.String? = nil,
+            userAgent: Swift.String? = nil
+        ) {
+            self.error = error
+            self.operation = operation
+            self.service = service
+            self.userAgent = userAgent
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// The type of an observed activity.
+    public enum ActivityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The observed activity is an API call.
+        case apiCall
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ActivityType] {
+            return [
+                .apiCall
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiCall: return "API_CALL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about an activity, such as an API call, that was observed for a signal.
+    public struct Activity: Swift.Sendable {
+        /// Contains information about the API call that was observed, when the activity type is API_CALL.
+        public var api: GuardDutyClientTypes.ApiCall?
+        /// The type of the observed activity.
+        /// This member is required.
+        public var type: GuardDutyClientTypes.ActivityType?
+
+        public init(
+            api: GuardDutyClientTypes.ApiCall? = nil,
+            type: GuardDutyClientTypes.ActivityType? = nil
+        ) {
+            self.api = api
+            self.type = type
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a process involved in a GuardDuty finding, including process identification, execution details, and file information.
+    public struct ActorProcess: Swift.Sendable {
+        /// The name of the process as it appears in the system.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The full file path to the process executable on the system.
+        /// This member is required.
+        public var path: Swift.String?
+        /// The SHA256 hash of the process executable file, which can be used for identification and verification purposes.
+        public var sha256: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            path: Swift.String? = nil,
+            sha256: Swift.String? = nil
+        ) {
+            self.name = name
+            self.path = path
+            self.sha256 = sha256
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum MfaStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MfaStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the authenticated session.
+    public struct Session: Swift.Sendable {
+        /// The timestamp for when the session was created. In Amazon Web Services CloudTrail, you can find this value as userIdentity.sessionContext.attributes.creationDate.
+        public var createdTime: Foundation.Date?
+        /// Identifier of the session issuer. In Amazon Web Services CloudTrail, you can find this value as userIdentity.sessionContext.sessionIssuer.arn.
+        public var issuer: Swift.String?
+        /// Indicates whether or not multi-factor authencation (MFA) was used during authentication. In Amazon Web Services CloudTrail, you can find this value as userIdentity.sessionContext.attributes.mfaAuthenticated.
+        public var mfaStatus: GuardDutyClientTypes.MfaStatus?
+        /// The unique identifier of the session.
+        public var uid: Swift.String?
+
+        public init(
+            createdTime: Foundation.Date? = nil,
+            issuer: Swift.String? = nil,
+            mfaStatus: GuardDutyClientTypes.MfaStatus? = nil,
+            uid: Swift.String? = nil
+        ) {
+            self.createdTime = createdTime
+            self.issuer = issuer
+            self.mfaStatus = mfaStatus
+            self.uid = uid
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the user involved in the attack sequence.
+    public struct User: Swift.Sendable {
+        /// Contains information about the Amazon Web Services account within which the activity took place. This is not necessarily the account that owns the user identity.
+        public var account: GuardDutyClientTypes.Account?
+        /// The credentials of the user ID.
+        public var credentialUid: Swift.String?
+        /// The name of the user.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The type of the user.
+        /// This member is required.
+        public var type: Swift.String?
+        /// The unique identifier of the user.
+        /// This member is required.
+        public var uid: Swift.String?
+
+        public init(
+            account: GuardDutyClientTypes.Account? = nil,
+            credentialUid: Swift.String? = nil,
+            name: Swift.String? = nil,
+            type: Swift.String? = nil,
+            uid: Swift.String? = nil
+        ) {
+            self.account = account
+            self.credentialUid = credentialUid
+            self.name = name
+            self.type = type
+            self.uid = uid
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Information about the actors involved in an attack sequence.
+    public struct Actor: Swift.Sendable {
+        /// ID of the threat actor.
+        /// This member is required.
+        public var id: Swift.String?
+        /// Contains information about the process associated with the threat actor. This includes details such as process name, path, execution time, and unique identifiers that help track the actor's activities within the system.
+        public var process: GuardDutyClientTypes.ActorProcess?
+        /// Contains information about the user session where the activity initiated.
+        public var session: GuardDutyClientTypes.Session?
+        /// Contains information about the user credentials used by the threat actor.
+        public var user: GuardDutyClientTypes.User?
+
+        public init(
+            id: Swift.String? = nil,
+            process: GuardDutyClientTypes.ActorProcess? = nil,
+            session: GuardDutyClientTypes.Session? = nil,
+            user: GuardDutyClientTypes.User? = nil
+        ) {
+            self.id = id
+            self.process = process
+            self.session = session
+            self.user = user
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains additional information about the detected threat.
+    public struct AdditionalInfo: Swift.Sendable {
+        /// The device name of the EBS volume, if applicable.
+        public var deviceName: Swift.String?
+        /// The version ID of the S3 object, if applicable.
+        public var versionId: Swift.String?
+
+        public init(
+            deviceName: Swift.String? = nil,
+            versionId: Swift.String? = nil
+        ) {
+            self.deviceName = deviceName
+            self.versionId = versionId
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
     /// Information about the installed EKS add-on (GuardDuty security agent).
     public struct AddonDetails: Swift.Sendable {
         /// Status of the installed EKS add-on.
@@ -1161,8 +1430,7 @@ extension GuardDutyClientTypes {
         public init(
             addonStatus: Swift.String? = nil,
             addonVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.addonStatus = addonStatus
             self.addonVersion = addonVersion
         }
@@ -1210,8 +1478,7 @@ extension GuardDutyClientTypes {
         public init(
             adminAccountId: Swift.String? = nil,
             adminStatus: GuardDutyClientTypes.AdminStatus? = nil
-        )
-        {
+        ) {
             self.adminAccountId = adminAccountId
             self.adminStatus = adminStatus
         }
@@ -1236,8 +1503,7 @@ extension GuardDutyClientTypes {
             invitationId: Swift.String? = nil,
             invitedAt: Swift.String? = nil,
             relationshipStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.invitationId = invitationId
             self.invitedAt = invitedAt
@@ -1255,8 +1521,7 @@ extension GuardDutyClientTypes {
 
         public init(
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.version = version
         }
     }
@@ -1266,13 +1531,16 @@ extension GuardDutyClientTypes {
 
     /// Contains information about the observed behavior.
     public struct Observations: Swift.Sendable {
+        /// The numeric values that were unusual.
+        public var number: [Swift.Int]?
         /// The text that was unusual.
         public var text: [Swift.String]?
 
         public init(
+            number: [Swift.Int]? = nil,
             text: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.number = number
             self.text = text
         }
     }
@@ -1281,6 +1549,8 @@ extension GuardDutyClientTypes {
 extension GuardDutyClientTypes {
 
     public enum ProfileSubtype: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case average
+        case count
         case frequent
         case infrequent
         case rare
@@ -1289,6 +1559,8 @@ extension GuardDutyClientTypes {
 
         public static var allCases: [ProfileSubtype] {
             return [
+                .average,
+                .count,
                 .frequent,
                 .infrequent,
                 .rare,
@@ -1303,6 +1575,8 @@ extension GuardDutyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .average: return "AVERAGE"
+            case .count: return "COUNT"
             case .frequent: return "FREQUENT"
             case .infrequent: return "INFREQUENT"
             case .rare: return "RARE"
@@ -1317,11 +1591,13 @@ extension GuardDutyClientTypes {
 
     public enum ProfileType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case frequency
+        case volume
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ProfileType] {
             return [
-                .frequency
+                .frequency,
+                .volume
             ]
         }
 
@@ -1333,6 +1609,7 @@ extension GuardDutyClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .frequency: return "FREQUENCY"
+            case .volume: return "VOLUME"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1354,8 +1631,7 @@ extension GuardDutyClientTypes {
             observations: GuardDutyClientTypes.Observations? = nil,
             profileSubtype: GuardDutyClientTypes.ProfileSubtype? = nil,
             profileType: GuardDutyClientTypes.ProfileType? = nil
-        )
-        {
+        ) {
             self.observations = observations
             self.profileSubtype = profileSubtype
             self.profileType = profileType
@@ -1372,8 +1648,7 @@ extension GuardDutyClientTypes {
 
         public init(
             behavior: [Swift.String: [Swift.String: GuardDutyClientTypes.AnomalyObject]]? = nil
-        )
-        {
+        ) {
             self.behavior = behavior
         }
     }
@@ -1391,8 +1666,7 @@ extension GuardDutyClientTypes {
         public init(
             profiles: [Swift.String: [Swift.String: [GuardDutyClientTypes.AnomalyObject]]]? = nil,
             unusual: GuardDutyClientTypes.AnomalyUnusual? = nil
-        )
-        {
+        ) {
             self.profiles = profiles
             self.unusual = unusual
         }
@@ -1410,8 +1684,7 @@ public struct ArchiveFindingsInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         findingIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.findingIds = findingIds
     }
@@ -1420,6 +1693,130 @@ public struct ArchiveFindingsInput: Swift.Sendable {
 public struct ArchiveFindingsOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum AssociationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dryRun
+        case live
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssociationMode] {
+            return [
+                .dryRun,
+                .live
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dryRun: return "DRY_RUN"
+            case .live: return "LIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains the full details of a custom detection rule association.
+    public struct AssociationDetail: Swift.Sendable {
+        /// The Amazon Web Services account ID associated with this rule association.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the association.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The unique identifier for the association.
+        /// This member is required.
+        public var associationId: Swift.String?
+        /// The timestamp when the association was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when the association expires.
+        public var expiresAt: Foundation.Date?
+        /// The rule execution mode. Valid values: LIVE | DRY_RUN.
+        /// This member is required.
+        public var mode: GuardDutyClientTypes.AssociationMode?
+        /// The unique identifier for the custom detection rule.
+        /// This member is required.
+        public var ruleId: Swift.String?
+        /// The timestamp when the association was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            accountId: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            associationId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            expiresAt: Foundation.Date? = nil,
+            mode: GuardDutyClientTypes.AssociationMode? = nil,
+            ruleId: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.accountId = accountId
+            self.arn = arn
+            self.associationId = associationId
+            self.createdAt = createdAt
+            self.expiresAt = expiresAt
+            self.mode = mode
+            self.ruleId = ruleId
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains summary information about a custom detection rule association.
+    public struct AssociationSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the association.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The unique identifier for the association.
+        /// This member is required.
+        public var associationId: Swift.String?
+        /// The timestamp when the association was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when the association expires.
+        public var expiresAt: Foundation.Date?
+        /// The rule execution mode. Valid values: LIVE | DRY_RUN.
+        /// This member is required.
+        public var mode: GuardDutyClientTypes.AssociationMode?
+        /// The unique identifier for the custom detection rule.
+        /// This member is required.
+        public var ruleId: Swift.String?
+        /// The timestamp when the association was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            associationId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            expiresAt: Foundation.Date? = nil,
+            mode: GuardDutyClientTypes.AssociationMode? = nil,
+            ruleId: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.associationId = associationId
+            self.createdAt = createdAt
+            self.expiresAt = expiresAt
+            self.mode = mode
+            self.ruleId = ruleId
+            self.updatedAt = updatedAt
+        }
+    }
 }
 
 extension GuardDutyClientTypes {
@@ -1456,6 +1853,310 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
+    /// Contains information about the Autonomous System (AS) associated with the network endpoints involved in an attack sequence.
+    public struct AutonomousSystem: Swift.Sendable {
+        /// Name associated with the Autonomous System (AS).
+        /// This member is required.
+        public var name: Swift.String?
+        /// The unique number that identifies the Autonomous System (AS).
+        /// This member is required.
+        public var number: Swift.Int?
+
+        public init(
+            name: Swift.String? = nil,
+            number: Swift.Int? = nil
+        ) {
+            self.name = name
+            self.number = number
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Auto Scaling Group involved in a GuardDuty finding, including unique identifiers of the Amazon EC2 instances.
+    public struct AutoscalingAutoScalingGroup: Swift.Sendable {
+        /// A list of unique identifiers for the compromised Amazon EC2 instances that are part of the same Auto Scaling Group.
+        public var ec2InstanceUids: [Swift.String]?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a Bedrock guardrail associated with a finding.
+    public struct BedrockGuardrail: Swift.Sendable {
+        /// The ARN of the Bedrock guardrail.
+        public var arn: Swift.String?
+        /// The version of the Bedrock guardrail.
+        public var version: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.version = version
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ContentPolicyFilterAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case blocked
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContentPolicyFilterAction] {
+            return [
+                .blocked,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .blocked: return "BLOCKED"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ConfidenceLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfidenceLevel] {
+            return [
+                .high,
+                .low,
+                .medium,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ContentPolicyFilterType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hate
+        case insults
+        case jailbreak
+        case misconduct
+        case promptAttack
+        case sexual
+        case violence
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContentPolicyFilterType] {
+            return [
+                .hate,
+                .insults,
+                .jailbreak,
+                .misconduct,
+                .promptAttack,
+                .sexual,
+                .violence
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hate: return "HATE"
+            case .insults: return "INSULTS"
+            case .jailbreak: return "JAILBREAK"
+            case .misconduct: return "MISCONDUCT"
+            case .promptAttack: return "PROMPT_ATTACK"
+            case .sexual: return "SEXUAL"
+            case .violence: return "VIOLENCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a content policy filter that matched during a guardrail evaluation.
+    public struct ContentPolicyFilter: Swift.Sendable {
+        /// The action taken by the guardrail filter.
+        public var action: GuardDutyClientTypes.ContentPolicyFilterAction?
+        /// The confidence level that the content matched the filter.
+        public var confidence: GuardDutyClientTypes.ConfidenceLevel?
+        /// The type of content that was filtered by the guardrail.
+        public var type: GuardDutyClientTypes.ContentPolicyFilterType?
+
+        public init(
+            action: GuardDutyClientTypes.ContentPolicyFilterAction? = nil,
+            confidence: GuardDutyClientTypes.ConfidenceLevel? = nil,
+            type: GuardDutyClientTypes.ContentPolicyFilterType? = nil
+        ) {
+            self.action = action
+            self.confidence = confidence
+            self.type = type
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum GuardrailAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case guardrailIntervened
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GuardrailAction] {
+            return [
+                .guardrailIntervened,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .guardrailIntervened: return "GUARDRAIL_INTERVENED"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum GuardrailSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case input
+        case output
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GuardrailSource] {
+            return [
+                .input,
+                .output
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .input: return "INPUT"
+            case .output: return "OUTPUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Bedrock guardrail that was involved in a finding.
+    public struct BedrockGuardrailDetails: Swift.Sendable {
+        /// The list of content policy filters that matched during the guardrail evaluation.
+        public var contentPolicyFilters: [GuardDutyClientTypes.ContentPolicyFilter]?
+        /// Indicates whether the guardrail intervened or not.
+        public var guardrailAction: GuardDutyClientTypes.GuardrailAction?
+        /// The ARN of the Bedrock guardrail. This field is deprecated. Use the guardrails list instead.
+        @available(*, deprecated, message: "Use guardrails list instead API deprecated since 2026-07-13")
+        public var guardrailArn: Swift.String?
+        /// Indicates whether the guardrail was applied on the input or output of the model invocation.
+        public var guardrailSource: GuardDutyClientTypes.GuardrailSource?
+        /// The version of the Bedrock guardrail. This field is deprecated. Use the guardrails list instead.
+        @available(*, deprecated, message: "Use guardrails list instead API deprecated since 2026-07-13")
+        public var guardrailVersion: Swift.String?
+        /// The list of Bedrock guardrails associated with the finding.
+        public var guardrails: [GuardDutyClientTypes.BedrockGuardrail]?
+
+        public init(
+            contentPolicyFilters: [GuardDutyClientTypes.ContentPolicyFilter]? = nil,
+            guardrailAction: GuardDutyClientTypes.GuardrailAction? = nil,
+            guardrailArn: Swift.String? = nil,
+            guardrailSource: GuardDutyClientTypes.GuardrailSource? = nil,
+            guardrailVersion: Swift.String? = nil,
+            guardrails: [GuardDutyClientTypes.BedrockGuardrail]? = nil
+        ) {
+            self.contentPolicyFilters = contentPolicyFilters
+            self.guardrailAction = guardrailAction
+            self.guardrailArn = guardrailArn
+            self.guardrailSource = guardrailSource
+            self.guardrailVersion = guardrailVersion
+            self.guardrails = guardrails
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains details about an Amazon Bedrock guardrail evaluated during a model invocation.
+    public struct BedrockGuardrailResource: Swift.Sendable {
+        /// Indicates whether the guardrail intervened during the model invocation.
+        public var guardrailAction: GuardDutyClientTypes.GuardrailAction?
+        /// Indicates whether the guardrail was applied on the input or output of the model invocation.
+        public var guardrailSource: GuardDutyClientTypes.GuardrailSource?
+        /// The version of the Amazon Bedrock guardrail. Valid values are a numeric version, DRAFT, or ENFORCED.
+        public var version: Swift.String?
+
+        public init(
+            guardrailAction: GuardDutyClientTypes.GuardrailAction? = nil,
+            guardrailSource: GuardDutyClientTypes.GuardrailSource? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.guardrailAction = guardrailAction
+            self.guardrailSource = guardrailSource
+            self.version = version
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
     /// Contains information on the current bucket policies for the S3 bucket.
     public struct BucketPolicy: Swift.Sendable {
         /// A value that indicates whether public read access for the bucket is enabled through a bucket policy.
@@ -1466,8 +2167,7 @@ extension GuardDutyClientTypes {
         public init(
             allowsPublicReadAccess: Swift.Bool? = nil,
             allowsPublicWriteAccess: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allowsPublicReadAccess = allowsPublicReadAccess
             self.allowsPublicWriteAccess = allowsPublicWriteAccess
         }
@@ -1489,11 +2189,77 @@ extension GuardDutyClientTypes {
             accessControlList: GuardDutyClientTypes.AccessControlList? = nil,
             blockPublicAccess: GuardDutyClientTypes.BlockPublicAccess? = nil,
             bucketPolicy: GuardDutyClientTypes.BucketPolicy? = nil
-        )
-        {
+        ) {
             self.accessControlList = accessControlList
             self.blockPublicAccess = blockPublicAccess
             self.bucketPolicy = bucketPolicy
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum CloudProvider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CloudProvider] {
+            return [
+                .aws
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains details about the cloud environment associated with an investigation.
+    public struct CloudDetails: Swift.Sendable {
+        /// The Amazon Web Services account ID of the investigated resource.
+        /// This member is required.
+        public var account: Swift.String?
+        /// The cloud provider. Currently, only AWS is supported.
+        /// This member is required.
+        public var provider: GuardDutyClientTypes.CloudProvider?
+        /// The Amazon Web Services Region in which the investigated resource resides.
+        /// This member is required.
+        public var region: Swift.String?
+
+        public init(
+            account: Swift.String? = nil,
+            provider: GuardDutyClientTypes.CloudProvider? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.account = account
+            self.provider = provider
+            self.region = region
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the CloudFormation stack involved in a GuardDuty finding, including unique identifiers of the Amazon EC2 instances.
+    public struct CloudformationStack: Swift.Sendable {
+        /// A list of unique identifiers for the compromised Amazon EC2 instances that were created as part of the same CloudFormation stack.
+        public var ec2InstanceUids: [Swift.String]?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
         }
     }
 }
@@ -1537,9 +2303,49 @@ extension GuardDutyClientTypes {
 
         public init(
             status: GuardDutyClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.status = status
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ClusterStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleting
+        case failed
+        case pending
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ClusterStatus] {
+            return [
+                .active,
+                .creating,
+                .deleting,
+                .failed,
+                .pending,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1548,10 +2354,10 @@ extension GuardDutyClientTypes {
 
     /// Contains information about the condition.
     public struct Condition: Swift.Sendable {
-        /// Represents the equal condition to be applied to a single field when querying for findings.
+        /// Represents the equal condition to be applied to a single field when querying for findings. Max values: 50
         @available(*, deprecated)
         public var eq: [Swift.String]?
-        /// Represents an equal condition to be applied to a single field when querying for findings.
+        /// Represents an equal condition to be applied to a single field when querying for findings. Max values: 50
         public var equals: [Swift.String]?
         /// Represents a greater than condition to be applied to a single field when querying for findings.
         public var greaterThan: Swift.Int?
@@ -1573,11 +2379,15 @@ extension GuardDutyClientTypes {
         /// Represents a less than or equal condition to be applied to a single field when querying for findings.
         @available(*, deprecated)
         public var lte: Swift.Int?
-        /// Represents the not equal condition to be applied to a single field when querying for findings.
+        /// Represents the match condition to be applied to a single field when querying for findings. The matches condition is available only for create-filter and update-filter APIs.
+        public var matches: [Swift.String]?
+        /// Represents the not equal condition to be applied to a single field when querying for findings. Max values: 50
         @available(*, deprecated)
         public var neq: [Swift.String]?
-        /// Represents a not equal condition to be applied to a single field when querying for findings.
+        /// Represents a not equal condition to be applied to a single field when querying for findings. Max values: 50
         public var notEquals: [Swift.String]?
+        /// Represents the not match condition to be applied to a single field when querying for findings. The not-matches condition is available only for create-filter and update-filter APIs.
+        public var notMatches: [Swift.String]?
 
         public init(
             eq: [Swift.String]? = nil,
@@ -1590,10 +2400,11 @@ extension GuardDutyClientTypes {
             lessThanOrEqual: Swift.Int? = nil,
             lt: Swift.Int? = nil,
             lte: Swift.Int? = nil,
+            matches: [Swift.String]? = nil,
             neq: [Swift.String]? = nil,
-            notEquals: [Swift.String]? = nil
-        )
-        {
+            notEquals: [Swift.String]? = nil,
+            notMatches: [Swift.String]? = nil
+        ) {
             self.eq = eq
             self.equals = equals
             self.greaterThan = greaterThan
@@ -1604,16 +2415,53 @@ extension GuardDutyClientTypes {
             self.lessThanOrEqual = lessThanOrEqual
             self.lt = lt
             self.lte = lte
+            self.matches = matches
             self.neq = neq
             self.notEquals = notEquals
+            self.notMatches = notMatches
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum Confidence: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Confidence] {
+            return [
+                .high,
+                .low,
+                .medium,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "High"
+            case .low: return "Low"
+            case .medium: return "Medium"
+            case .unknown: return "Unknown"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
 
 /// A request conflict exception object.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message.
         public internal(set) var message: Swift.String? = nil
         /// The error type.
@@ -1625,15 +2473,14 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
@@ -1651,8 +2498,7 @@ extension GuardDutyClientTypes {
         public init(
             allowPrivilegeEscalation: Swift.Bool? = nil,
             privileged: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allowPrivilegeEscalation = allowPrivilegeEscalation
             self.privileged = privileged
         }
@@ -1671,8 +2517,7 @@ extension GuardDutyClientTypes {
         public init(
             mountPath: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.mountPath = mountPath
             self.name = name
         }
@@ -1706,8 +2551,7 @@ extension GuardDutyClientTypes {
             name: Swift.String? = nil,
             securityContext: GuardDutyClientTypes.SecurityContext? = nil,
             volumeMounts: [GuardDutyClientTypes.VolumeMount]? = nil
-        )
-        {
+        ) {
             self.containerRuntime = containerRuntime
             self.id = id
             self.image = image
@@ -1715,6 +2559,26 @@ extension GuardDutyClientTypes {
             self.name = name
             self.securityContext = securityContext
             self.volumeMounts = volumeMounts
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about container resources involved in a GuardDuty finding. This structure provides details about containers that were identified as part of suspicious or malicious activity.
+    public struct ContainerFindingResource: Swift.Sendable {
+        /// The container image information, including the image name and tag used to run the container that was involved in the finding.
+        /// This member is required.
+        public var image: Swift.String?
+        /// The unique ID associated with the container image.
+        public var imageUid: Swift.String?
+
+        public init(
+            image: Swift.String? = nil,
+            imageUid: Swift.String? = nil
+        ) {
+            self.image = image
+            self.imageUid = imageUid
         }
     }
 }
@@ -1731,10 +2595,29 @@ extension GuardDutyClientTypes {
         public init(
             compatibleContainerInstances: Swift.Int? = nil,
             coveredContainerInstances: Swift.Int? = nil
-        )
-        {
+        ) {
             self.compatibleContainerInstances = compatibleContainerInstances
             self.coveredContainerInstances = coveredContainerInstances
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the time range within the continuous backup in Amazon Web Services Backup to scan for a point-in-time recovery resource.
+    public struct ContinuousScanDetails: Swift.Sendable {
+        /// The timestamp representing the end of the time range to scan.
+        /// This member is required.
+        public var endTime: Foundation.Date?
+        /// The timestamp representing the start of the time range to scan. Reserved for internal use.
+        public var startTime: Foundation.Date?
+
+        public init(
+            endTime: Foundation.Date? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.endTime = endTime
+            self.startTime = startTime
         }
     }
 }
@@ -1860,8 +2743,7 @@ extension GuardDutyClientTypes {
             instanceId: Swift.String? = nil,
             instanceType: Swift.String? = nil,
             managementType: GuardDutyClientTypes.ManagementType? = nil
-        )
-        {
+        ) {
             self.agentDetails = agentDetails
             self.clusterArn = clusterArn
             self.instanceId = instanceId
@@ -1890,8 +2772,7 @@ extension GuardDutyClientTypes {
         public init(
             issues: [Swift.String]? = nil,
             managementType: GuardDutyClientTypes.ManagementType? = nil
-        )
-        {
+        ) {
             self.issues = issues
             self.managementType = managementType
         }
@@ -1913,8 +2794,7 @@ extension GuardDutyClientTypes {
             clusterName: Swift.String? = nil,
             containerInstanceDetails: GuardDutyClientTypes.ContainerInstanceDetails? = nil,
             fargateDetails: GuardDutyClientTypes.FargateDetails? = nil
-        )
-        {
+        ) {
             self.clusterName = clusterName
             self.containerInstanceDetails = containerInstanceDetails
             self.fargateDetails = fargateDetails
@@ -1943,8 +2823,7 @@ extension GuardDutyClientTypes {
             compatibleNodes: Swift.Int? = nil,
             coveredNodes: Swift.Int? = nil,
             managementType: GuardDutyClientTypes.ManagementType? = nil
-        )
-        {
+        ) {
             self.addonDetails = addonDetails
             self.clusterName = clusterName
             self.compatibleNodes = compatibleNodes
@@ -1966,8 +2845,7 @@ extension GuardDutyClientTypes {
         public init(
             equals: [Swift.String]? = nil,
             notEquals: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.equals = equals
             self.notEquals = notEquals
         }
@@ -2042,8 +2920,7 @@ extension GuardDutyClientTypes {
         public init(
             criterionKey: GuardDutyClientTypes.CoverageFilterCriterionKey? = nil,
             filterCondition: GuardDutyClientTypes.CoverageFilterCondition? = nil
-        )
-        {
+        ) {
             self.criterionKey = criterionKey
             self.filterCondition = filterCondition
         }
@@ -2059,8 +2936,7 @@ extension GuardDutyClientTypes {
 
         public init(
             filterCriterion: [GuardDutyClientTypes.CoverageFilterCriterion]? = nil
-        )
-        {
+        ) {
             self.filterCriterion = filterCriterion
         }
     }
@@ -2084,8 +2960,7 @@ extension GuardDutyClientTypes {
             ecsClusterDetails: GuardDutyClientTypes.CoverageEcsClusterDetails? = nil,
             eksClusterDetails: GuardDutyClientTypes.CoverageEksClusterDetails? = nil,
             resourceType: GuardDutyClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.ec2InstanceDetails = ec2InstanceDetails
             self.ecsClusterDetails = ecsClusterDetails
             self.eksClusterDetails = eksClusterDetails
@@ -2121,8 +2996,7 @@ extension GuardDutyClientTypes {
             resourceDetails: GuardDutyClientTypes.CoverageResourceDetails? = nil,
             resourceId: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.coverageStatus = coverageStatus
             self.detectorId = detectorId
@@ -2225,8 +3099,7 @@ extension GuardDutyClientTypes {
         public init(
             attributeName: GuardDutyClientTypes.CoverageSortKey? = nil,
             orderBy: GuardDutyClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -2245,8 +3118,7 @@ extension GuardDutyClientTypes {
         public init(
             countByCoverageStatus: [Swift.String: Swift.Int]? = nil,
             countByResourceType: [Swift.String: Swift.Int]? = nil
-        )
-        {
+        ) {
             self.countByCoverageStatus = countByCoverageStatus
             self.countByResourceType = countByResourceType
         }
@@ -2282,6 +3154,105 @@ extension GuardDutyClientTypes {
     }
 }
 
+/// The requested resource can't be found.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The error message.
+        public internal(set) var message: Swift.String? = nil
+        /// The error type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+public struct CreateCustomDetectionRuleAssociationInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. Maximum 64 characters.
+    public var clientToken: Swift.String?
+    /// The rule execution mode. Valid values: LIVE | DRY_RUN.
+    /// This member is required.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+    /// The tags to be added to the new custom detection rule association resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        ruleId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.mode = mode
+        self.ruleId = ruleId
+        self.tags = tags
+    }
+}
+
+public struct CreateCustomDetectionRuleAssociationOutput: Swift.Sendable {
+    /// The details of the newly created custom detection rule association.
+    /// This member is required.
+    public var ruleAssociation: GuardDutyClientTypes.AssociationDetail?
+
+    public init(
+        ruleAssociation: GuardDutyClientTypes.AssociationDetail? = nil
+    ) {
+        self.ruleAssociation = ruleAssociation
+    }
+}
+
+public struct CreateCustomDetectionRuleOrgConfigurationInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time.
+    public var clientToken: Swift.String?
+    /// The account IDs to exclude from the organization configuration. Mutually exclusive with IncludeAccountIds.
+    public var excludeAccountIds: [Swift.String]?
+    /// The account IDs to include in the organization configuration. Mutually exclusive with ExcludeAccountIds.
+    public var includeAccountIds: [Swift.String]?
+    /// The execution mode of the organization configuration. Valid values: LIVE | DRY_RUN.
+    /// This member is required.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        excludeAccountIds: [Swift.String]? = nil,
+        includeAccountIds: [Swift.String]? = nil,
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.excludeAccountIds = excludeAccountIds
+        self.includeAccountIds = includeAccountIds
+        self.mode = mode
+        self.ruleId = ruleId
+    }
+}
+
+public struct CreateCustomDetectionRuleOrgConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 extension GuardDutyClientTypes {
 
     /// Describes whether Kubernetes audit logs are enabled as a data source.
@@ -2292,8 +3263,7 @@ extension GuardDutyClientTypes {
 
         public init(
             enable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enable = enable
         }
     }
@@ -2309,8 +3279,7 @@ extension GuardDutyClientTypes {
 
         public init(
             auditLogs: GuardDutyClientTypes.KubernetesAuditLogsConfiguration? = nil
-        )
-        {
+        ) {
             self.auditLogs = auditLogs
         }
     }
@@ -2325,8 +3294,7 @@ extension GuardDutyClientTypes {
 
         public init(
             ebsVolumes: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.ebsVolumes = ebsVolumes
         }
     }
@@ -2341,8 +3309,7 @@ extension GuardDutyClientTypes {
 
         public init(
             scanEc2InstanceWithFindings: GuardDutyClientTypes.ScanEc2InstanceWithFindings? = nil
-        )
-        {
+        ) {
             self.scanEc2InstanceWithFindings = scanEc2InstanceWithFindings
         }
     }
@@ -2358,8 +3325,7 @@ extension GuardDutyClientTypes {
 
         public init(
             enable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enable = enable
         }
     }
@@ -2380,8 +3346,7 @@ extension GuardDutyClientTypes {
             kubernetes: GuardDutyClientTypes.KubernetesConfiguration? = nil,
             malwareProtection: GuardDutyClientTypes.MalwareProtectionConfiguration? = nil,
             s3Logs: GuardDutyClientTypes.S3LogsConfiguration? = nil
-        )
-        {
+        ) {
             self.kubernetes = kubernetes
             self.malwareProtection = malwareProtection
             self.s3Logs = s3Logs
@@ -2395,13 +3360,16 @@ extension GuardDutyClientTypes {
         case ec2AgentManagement
         case ecsFargateAgentManagement
         case eksAddonManagement
+        /// RDS Data Activity Monitoring, which monitors data activity on supported Amazon RDS database engines to detect potentially unauthorized access to your data.
+        case rdsDataRisk
         case sdkUnknown(Swift.String)
 
         public static var allCases: [FeatureAdditionalConfiguration] {
             return [
                 .ec2AgentManagement,
                 .ecsFargateAgentManagement,
-                .eksAddonManagement
+                .eksAddonManagement,
+                .rdsDataRisk
             ]
         }
 
@@ -2415,6 +3383,7 @@ extension GuardDutyClientTypes {
             case .ec2AgentManagement: return "EC2_AGENT_MANAGEMENT"
             case .ecsFargateAgentManagement: return "ECS_FARGATE_AGENT_MANAGEMENT"
             case .eksAddonManagement: return "EKS_ADDON_MANAGEMENT"
+            case .rdsDataRisk: return "RDS_DATA_RISK"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2462,8 +3431,7 @@ extension GuardDutyClientTypes {
         public init(
             name: GuardDutyClientTypes.FeatureAdditionalConfiguration? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil
-        )
-        {
+        ) {
             self.name = name
             self.status = status
         }
@@ -2473,6 +3441,8 @@ extension GuardDutyClientTypes {
 extension GuardDutyClientTypes {
 
     public enum DetectorFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiAnalyst
+        case aiProtection
         case ebsMalwareProtection
         case eksAuditLogs
         case eksRuntimeMonitoring
@@ -2484,6 +3454,8 @@ extension GuardDutyClientTypes {
 
         public static var allCases: [DetectorFeature] {
             return [
+                .aiAnalyst,
+                .aiProtection,
                 .ebsMalwareProtection,
                 .eksAuditLogs,
                 .eksRuntimeMonitoring,
@@ -2501,6 +3473,8 @@ extension GuardDutyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aiAnalyst: return "AI_ANALYST"
+            case .aiProtection: return "AI_PROTECTION"
             case .ebsMalwareProtection: return "EBS_MALWARE_PROTECTION"
             case .eksAuditLogs: return "EKS_AUDIT_LOGS"
             case .eksRuntimeMonitoring: return "EKS_RUNTIME_MONITORING"
@@ -2529,8 +3503,7 @@ extension GuardDutyClientTypes {
             additionalConfiguration: [GuardDutyClientTypes.DetectorAdditionalConfiguration]? = nil,
             name: GuardDutyClientTypes.DetectorFeature? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
             self.name = name
             self.status = status
@@ -2593,8 +3566,7 @@ public struct CreateDetectorInput: Swift.Sendable {
         features: [GuardDutyClientTypes.DetectorFeatureConfiguration]? = nil,
         findingPublishingFrequency: GuardDutyClientTypes.FindingPublishingFrequency? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.dataSources = dataSources
         self.enable = enable
@@ -2616,8 +3588,7 @@ extension GuardDutyClientTypes {
         public init(
             reason: Swift.String? = nil,
             status: GuardDutyClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.status = status
         }
@@ -2633,8 +3604,7 @@ extension GuardDutyClientTypes {
 
         public init(
             ebsVolumes: GuardDutyClientTypes.EbsVolumesResult? = nil
-        )
-        {
+        ) {
             self.ebsVolumes = ebsVolumes
         }
     }
@@ -2652,8 +3622,7 @@ extension GuardDutyClientTypes {
         public init(
             scanEc2InstanceWithFindings: GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult? = nil,
             serviceRole: Swift.String? = nil
-        )
-        {
+        ) {
             self.scanEc2InstanceWithFindings = scanEc2InstanceWithFindings
             self.serviceRole = serviceRole
         }
@@ -2669,8 +3638,7 @@ extension GuardDutyClientTypes {
 
         public init(
             malwareProtection: GuardDutyClientTypes.MalwareProtectionConfigurationResult? = nil
-        )
-        {
+        ) {
             self.malwareProtection = malwareProtection
         }
     }
@@ -2685,8 +3653,7 @@ public struct CreateDetectorOutput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         unprocessedDataSources: GuardDutyClientTypes.UnprocessedDataSourcesResult? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.unprocessedDataSources = unprocessedDataSources
     }
@@ -2730,15 +3697,14 @@ extension GuardDutyClientTypes {
 
         public init(
             criterion: [Swift.String: GuardDutyClientTypes.Condition]? = nil
-        )
-        {
+        ) {
             self.criterion = criterion
         }
     }
 }
 
 public struct CreateFilterInput: Swift.Sendable {
-    /// Specifies the action that is to be applied to the findings that match the filter.
+    /// Specifies the action that is to be applied to the findings that match the filter. Default: NOOP
     public var action: GuardDutyClientTypes.FilterAction?
     /// The idempotency token for the create request.
     public var clientToken: Swift.String?
@@ -2747,48 +3713,219 @@ public struct CreateFilterInput: Swift.Sendable {
     /// The detector ID associated with the GuardDuty account for which you want to create a filter. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
     public var detectorId: Swift.String?
-    /// Represents the criteria to be used in the filter for querying findings. You can only use the following attributes to query findings:
+    /// Represents the criteria to be used in the filter for querying findings. The following fields are available for filtering:
     ///
     /// * accountId
     ///
+    /// * arn
+    ///
+    /// * associatedAttackSequenceArn
+    ///
+    /// * confidence
+    ///
+    /// * createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
     /// * id
     ///
+    /// * partition
+    ///
     /// * region
-    ///
-    /// * severity To filter on the basis of severity, the API and CLI use the following input list for the [FindingCriteria](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_FindingCriteria.html) condition:
-    ///
-    /// * Low: ["1", "2", "3"]
-    ///
-    /// * Medium: ["4", "5", "6"]
-    ///
-    /// * High: ["7", "8", "9"]
-    ///
-    ///
-    /// For more information, see [Severity levels for GuardDuty findings](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings.html#guardduty_findings-severity).
-    ///
-    /// * type
-    ///
-    /// * updatedAt Type: ISO 8601 string format: YYYY-MM-DDTHH:MM:SS.SSSZ or YYYY-MM-DDTHH:MM:SSZ depending on whether the value contains milliseconds.
     ///
     /// * resource.accessKeyDetails.accessKeyId
     ///
     /// * resource.accessKeyDetails.principalId
     ///
+    /// * resource.accessKeyDetails.userIdentity.accessKeyId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.accountId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.arn
+    ///
+    /// * resource.accessKeyDetails.userIdentity.principalId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.attributes.mfaAuthenticated
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.ec2RoleDelivery
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.invokedBy
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.accountId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.arn
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.principalId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.type
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.userName
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sourceIdentity
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.webIdFederationData.attributes
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.webIdFederationData.federatedProvider
+    ///
+    /// * resource.accessKeyDetails.userIdentity.type
+    ///
+    /// * resource.accessKeyDetails.userIdentity.userName
+    ///
     /// * resource.accessKeyDetails.userName
     ///
     /// * resource.accessKeyDetails.userType
     ///
+    /// * resource.bedrockGuardrailDetails.guardrailArn
+    ///
+    /// * resource.bedrockGuardrailDetails.guardrailVersion
+    ///
+    /// * resource.containerDetails.containerRuntime
+    ///
+    /// * resource.containerDetails.id
+    ///
+    /// * resource.containerDetails.image
+    ///
+    /// * resource.containerDetails.imagePrefix
+    ///
+    /// * resource.containerDetails.name
+    ///
+    /// * resource.containerDetails.securityContext.allowPrivilegeEscalation
+    ///
+    /// * resource.containerDetails.securityContext.privileged
+    ///
+    /// * resource.containerDetails.volumeMounts.mountPath
+    ///
+    /// * resource.containerDetails.volumeMounts.name
+    ///
+    /// * resource.ebsSnapshotDetails.snapshotArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.deviceName
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.encryptionType
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.kmsKeyArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.snapshotArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.volumeArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.volumeSizeInGB
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.volumeType
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.deviceName
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.encryptionType
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.kmsKeyArn
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.snapshotArn
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.volumeArn
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.volumeSizeInGB
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.volumeType
+    ///
+    /// * resource.ec2ImageDetails.imageArn
+    ///
+    /// * resource.ecsClusterDetails.activeServicesCount
+    ///
+    /// * resource.ecsClusterDetails.arn
+    ///
+    /// * resource.ecsClusterDetails.name
+    ///
+    /// * resource.ecsClusterDetails.registeredContainerInstancesCount
+    ///
+    /// * resource.ecsClusterDetails.runningTasksCount
+    ///
+    /// * resource.ecsClusterDetails.status
+    ///
+    /// * resource.ecsClusterDetails.tags.key
+    ///
+    /// * resource.ecsClusterDetails.tags.value
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.arn
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.containerRuntime
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.id
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.image
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.imagePrefix
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.name
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.securityContext.allowPrivilegeEscalation
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.securityContext.privileged
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.volumeMounts.mountPath
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.volumeMounts.name
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.definitionArn
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.group
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.launchType
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.startedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.startedBy
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.tags.key
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.tags.value
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.version
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.volumes.hostPath.path
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.volumes.name
+    ///
+    /// * resource.eksClusterDetails.arn
+    ///
+    /// * resource.eksClusterDetails.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.eksClusterDetails.name
+    ///
+    /// * resource.eksClusterDetails.status
+    ///
+    /// * resource.eksClusterDetails.tags.key
+    ///
+    /// * resource.eksClusterDetails.tags.value
+    ///
+    /// * resource.eksClusterDetails.vpcId
+    ///
+    /// * resource.instanceDetails.availabilityZone
+    ///
+    /// * resource.instanceDetails.iamInstanceProfile.arn
+    ///
     /// * resource.instanceDetails.iamInstanceProfile.id
+    ///
+    /// * resource.instanceDetails.imageDescription
     ///
     /// * resource.instanceDetails.imageId
     ///
     /// * resource.instanceDetails.instanceId
     ///
-    /// * resource.instanceDetails.tags.key
+    /// * resource.instanceDetails.instanceState
     ///
-    /// * resource.instanceDetails.tags.value
+    /// * resource.instanceDetails.instanceType
+    ///
+    /// * resource.instanceDetails.launchTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
     ///
     /// * resource.instanceDetails.networkInterfaces.ipv6Addresses
+    ///
+    /// * resource.instanceDetails.networkInterfaces.networkInterfaceId
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateDnsName
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateIpAddress
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateIpAddresses.privateDnsName
     ///
     /// * resource.instanceDetails.networkInterfaces.privateIpAddresses.privateIpAddress
     ///
@@ -2806,11 +3943,197 @@ public struct CreateFilterInput: Swift.Sendable {
     ///
     /// * resource.instanceDetails.outpostArn
     ///
+    /// * resource.instanceDetails.platform
+    ///
+    /// * resource.instanceDetails.productCodes.productCodeId
+    ///
+    /// * resource.instanceDetails.productCodes.productCodeType
+    ///
+    /// * resource.instanceDetails.tags.key
+    ///
+    /// * resource.instanceDetails.tags.value
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.groups
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.impersonatedUser.groups
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.impersonatedUser.username
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.sessionName
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.uid
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.username
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.containerRuntime
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.id
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.image
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.imagePrefix
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.name
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.securityContext.allowPrivilegeEscalation
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.securityContext.privileged
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.volumeMounts.mountPath
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.volumeMounts.name
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.hostIpc
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.hostNetwork
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.hostPid
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.name
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.namespace
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.serviceAccountName
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.type
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.uid
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.volumes.hostPath.path
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.volumes.name
+    ///
+    /// * resource.lambdaDetails.description
+    ///
+    /// * resource.lambdaDetails.functionArn
+    ///
+    /// * resource.lambdaDetails.functionName
+    ///
+    /// * resource.lambdaDetails.functionVersion
+    ///
+    /// * resource.lambdaDetails.lastModifiedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.lambdaDetails.revisionId
+    ///
+    /// * resource.lambdaDetails.role
+    ///
+    /// * resource.lambdaDetails.tags.key
+    ///
+    /// * resource.lambdaDetails.tags.value
+    ///
+    /// * resource.lambdaDetails.vpcConfig.securityGroups.groupId
+    ///
+    /// * resource.lambdaDetails.vpcConfig.securityGroups.groupName
+    ///
+    /// * resource.lambdaDetails.vpcConfig.subnetIds
+    ///
+    /// * resource.lambdaDetails.vpcConfig.vpcId
+    ///
+    /// * resource.rdsDbInstanceDetails.dbClusterIdentifier
+    ///
+    /// * resource.rdsDbInstanceDetails.dbInstanceArn
+    ///
+    /// * resource.rdsDbInstanceDetails.dbInstanceIdentifier
+    ///
+    /// * resource.rdsDbInstanceDetails.dbSecurityGroups.name
+    ///
+    /// * resource.rdsDbInstanceDetails.dbSecurityGroups.status
+    ///
+    /// * resource.rdsDbInstanceDetails.dbiResourceId
+    ///
+    /// * resource.rdsDbInstanceDetails.engine
+    ///
+    /// * resource.rdsDbInstanceDetails.engineVersion
+    ///
+    /// * resource.rdsDbInstanceDetails.iamDatabaseAuthenticationEnabled
+    ///
+    /// * resource.rdsDbInstanceDetails.publiclyAccessible
+    ///
+    /// * resource.rdsDbInstanceDetails.vpcId
+    ///
+    /// * resource.rdsDbInstanceDetails.vpcSecurityGroups.status
+    ///
+    /// * resource.rdsDbInstanceDetails.vpcSecurityGroups.vpcSecurityGroupId
+    ///
+    /// * resource.rdsDbUserDetails.application
+    ///
+    /// * resource.rdsDbUserDetails.authMethod
+    ///
+    /// * resource.rdsDbUserDetails.database
+    ///
+    /// * resource.rdsDbUserDetails.ssl
+    ///
+    /// * resource.rdsDbUserDetails.user
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbClusterIdentifier
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbShardGroupArn
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbShardGroupIdentifier
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbShardGroupResourceId
+    ///
+    /// * resource.rdsLimitlessDbDetails.engine
+    ///
+    /// * resource.rdsLimitlessDbDetails.engineVersion
+    ///
+    /// * resource.rdsLimitlessDbDetails.tags.key
+    ///
+    /// * resource.rdsLimitlessDbDetails.tags.value
+    ///
+    /// * resource.recoveryPointDetails.backupVaultName
+    ///
+    /// * resource.recoveryPointDetails.recoveryPointArn
+    ///
     /// * resource.resourceType
     ///
-    /// * resource.s3BucketDetails.publicAccess.effectivePermissions
+    /// * resource.s3BucketDetails.arn
+    ///
+    /// * resource.s3BucketDetails.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.s3BucketDetails.defaultServerSideEncryption.encryptionType
+    ///
+    /// * resource.s3BucketDetails.defaultServerSideEncryption.kmsMasterKeyArn
     ///
     /// * resource.s3BucketDetails.name
+    ///
+    /// * resource.s3BucketDetails.owner.id
+    ///
+    /// * resource.s3BucketDetails.publicAccess.effectivePermission
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.blockPublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.blockPublicPolicy
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.ignorePublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.restrictPublicBuckets
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.accessControlList.allowsPublicReadAccess
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.accessControlList.allowsPublicWriteAccess
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.blockPublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.blockPublicPolicy
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.ignorePublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.restrictPublicBuckets
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.bucketPolicy.allowsPublicReadAccess
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.bucketPolicy.allowsPublicWriteAccess
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.eTag
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.hash
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.key
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.objectArn
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.versionId
     ///
     /// * resource.s3BucketDetails.tags.key
     ///
@@ -2818,17 +4141,33 @@ public struct CreateFilterInput: Swift.Sendable {
     ///
     /// * resource.s3BucketDetails.type
     ///
+    /// * schemaVersion
+    ///
     /// * service.action.actionType
     ///
     /// * service.action.awsApiCallAction.api
     ///
     /// * service.action.awsApiCallAction.callerType
     ///
+    /// * service.action.awsApiCallAction.domainDetails.domain
+    ///
     /// * service.action.awsApiCallAction.errorCode
+    ///
+    /// * service.action.awsApiCallAction.remoteAccountDetails.accountId
+    ///
+    /// * service.action.awsApiCallAction.remoteAccountDetails.affiliated
+    ///
+    /// * service.action.awsApiCallAction.remoteAccountDetails.awsServiceName
     ///
     /// * service.action.awsApiCallAction.remoteIpDetails.city.cityName
     ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.country.countryCode
+    ///
     /// * service.action.awsApiCallAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.geoLocation.lon
     ///
     /// * service.action.awsApiCallAction.remoteIpDetails.ipAddressV4
     ///
@@ -2838,23 +4177,115 @@ public struct CreateFilterInput: Swift.Sendable {
     ///
     /// * service.action.awsApiCallAction.remoteIpDetails.organization.asnOrg
     ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.organization.org
+    ///
     /// * service.action.awsApiCallAction.serviceName
+    ///
+    /// * service.action.awsApiCallAction.userAgent
+    ///
+    /// * service.action.dnsRequestAction.blocked
     ///
     /// * service.action.dnsRequestAction.domain
     ///
     /// * service.action.dnsRequestAction.domainWithSuffix
     ///
+    /// * service.action.dnsRequestAction.protocol
+    ///
+    /// * service.action.dnsRequestAction.vpcOwnerAccountId
+    ///
+    /// * service.action.kubernetesApiCallAction.namespace
+    ///
+    /// * service.action.kubernetesApiCallAction.parameters
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.org
+    ///
+    /// * service.action.kubernetesApiCallAction.requestUri
+    ///
+    /// * service.action.kubernetesApiCallAction.resource
+    ///
+    /// * service.action.kubernetesApiCallAction.resourceName
+    ///
+    /// * service.action.kubernetesApiCallAction.sourceIPs
+    ///
+    /// * service.action.kubernetesApiCallAction.statusCode
+    ///
+    /// * service.action.kubernetesApiCallAction.subresource
+    ///
+    /// * service.action.kubernetesApiCallAction.userAgent
+    ///
+    /// * service.action.kubernetesApiCallAction.verb
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.allowed
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.namespace
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.resource
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.verb
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.kind
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.name
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.roleRefKind
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.roleRefName
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.uid
+    ///
+    /// * service.action.kubernetesRoleDetails.kind
+    ///
+    /// * service.action.kubernetesRoleDetails.name
+    ///
+    /// * service.action.kubernetesRoleDetails.uid
+    ///
     /// * service.action.networkConnectionAction.blocked
     ///
     /// * service.action.networkConnectionAction.connectionDirection
     ///
+    /// * service.action.networkConnectionAction.localIpDetails.ipAddressV4
+    ///
+    /// * service.action.networkConnectionAction.localIpDetails.ipAddressV6
+    ///
+    /// * service.action.networkConnectionAction.localNetworkInterface
+    ///
     /// * service.action.networkConnectionAction.localPortDetails.port
+    ///
+    /// * service.action.networkConnectionAction.localPortDetails.portName
     ///
     /// * service.action.networkConnectionAction.protocol
     ///
     /// * service.action.networkConnectionAction.remoteIpDetails.city.cityName
     ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.country.countryCode
+    ///
     /// * service.action.networkConnectionAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.geoLocation.lon
     ///
     /// * service.action.networkConnectionAction.remoteIpDetails.ipAddressV4
     ///
@@ -2864,89 +4295,680 @@ public struct CreateFilterInput: Swift.Sendable {
     ///
     /// * service.action.networkConnectionAction.remoteIpDetails.organization.asnOrg
     ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.organization.org
+    ///
     /// * service.action.networkConnectionAction.remotePortDetails.port
     ///
-    /// * service.action.awsApiCallAction.remoteAccountDetails.affiliated
+    /// * service.action.networkConnectionAction.remotePortDetails.portName
     ///
-    /// * service.action.kubernetesApiCallAction.remoteIpDetails.ipAddressV4
+    /// * service.action.portProbeAction.blocked
     ///
-    /// * service.action.kubernetesApiCallAction.remoteIpDetails.ipAddressV6
+    /// * service.action.portProbeAction.portProbeDetails.localIpDetails.ipAddressV4
     ///
-    /// * service.action.kubernetesApiCallAction.namespace
+    /// * service.action.portProbeAction.portProbeDetails.localIpDetails.ipAddressV6
     ///
-    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.asn
+    /// * service.action.portProbeAction.portProbeDetails.localPortDetails.port
     ///
-    /// * service.action.kubernetesApiCallAction.requestUri
+    /// * service.action.portProbeAction.portProbeDetails.localPortDetails.portName
     ///
-    /// * service.action.kubernetesApiCallAction.statusCode
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.city.cityName
     ///
-    /// * service.action.networkConnectionAction.localIpDetails.ipAddressV4
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.country.countryCode
     ///
-    /// * service.action.networkConnectionAction.localIpDetails.ipAddressV6
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.country.countryName
     ///
-    /// * service.action.networkConnectionAction.protocol
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.geoLocation.lat
     ///
-    /// * service.action.awsApiCallAction.serviceName
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.geoLocation.lon
     ///
-    /// * service.action.awsApiCallAction.remoteAccountDetails.accountId
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.org
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.application
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.failedLoginAttempts
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.successfulLoginAttempts
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.user
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.org
+    ///
+    /// * service.additionalInfo.agentDetails.agentId
+    ///
+    /// * service.additionalInfo.agentDetails.agentVersion
+    ///
+    /// * service.additionalInfo.anomalies.anomalousAPIs
+    ///
+    /// * service.additionalInfo.authenticationMethod
+    ///
+    /// * service.additionalInfo.averagePacketSizeIn
+    ///
+    /// * service.additionalInfo.averagePacketSizeOut
+    ///
+    /// * service.additionalInfo.context
+    ///
+    /// * service.additionalInfo.domain
+    ///
+    /// * service.additionalInfo.inBytes
+    ///
+    /// * service.additionalInfo.localNetworkInterfaceOwner
+    ///
+    /// * service.additionalInfo.localPort
+    ///
+    /// * service.additionalInfo.outBytes
+    ///
+    /// * service.additionalInfo.packetsIn
+    ///
+    /// * service.additionalInfo.packetsOut
+    ///
+    /// * service.additionalInfo.policyArn
+    ///
+    /// * service.additionalInfo.policyName
+    ///
+    /// * service.additionalInfo.remotePort
+    ///
+    /// * service.additionalInfo.sample
+    ///
+    /// * service.additionalInfo.scannedPort
+    ///
+    /// * service.additionalInfo.threatFileSha256
     ///
     /// * service.additionalInfo.threatListName
     ///
-    /// * service.resourceRole
+    /// * service.additionalInfo.threatName
     ///
-    /// * resource.eksClusterDetails.name
+    /// * service.additionalInfo.totalBytesIn
     ///
-    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.name
+    /// * service.additionalInfo.totalBytesOut
     ///
-    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.namespace
+    /// * service.additionalInfo.type
     ///
-    /// * resource.kubernetesDetails.kubernetesUserDetails.username
+    /// * service.additionalInfo.unusual.asnOrg
     ///
-    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.image
+    /// * service.additionalInfo.unusual.port
     ///
-    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.imagePrefix
+    /// * service.additionalInfo.unusualProtocol
     ///
-    /// * service.ebsVolumeScanDetails.scanId
+    /// * service.additionalInfo.userAgent.fullUserAgent
+    ///
+    /// * service.additionalInfo.userAgent.userAgentCategory
+    ///
+    /// * service.additionalInfo.value
+    ///
+    /// * service.additionalInfo.vpcOwnerAccountId
+    ///
+    /// * service.archived
+    ///
+    /// * service.count
+    ///
+    /// * service.detection.sequence.actors.id
+    ///
+    /// * service.detection.sequence.actors.process.name
+    ///
+    /// * service.detection.sequence.actors.process.path
+    ///
+    /// * service.detection.sequence.actors.process.sha256
+    ///
+    /// * service.detection.sequence.actors.session.createdTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.actors.session.issuer
+    ///
+    /// * service.detection.sequence.actors.session.mfaStatus
+    ///
+    /// * service.detection.sequence.actors.session.uid
+    ///
+    /// * service.detection.sequence.actors.user.account.account
+    ///
+    /// * service.detection.sequence.actors.user.account.uid
+    ///
+    /// * service.detection.sequence.actors.user.credentialUid
+    ///
+    /// * service.detection.sequence.actors.user.name
+    ///
+    /// * service.detection.sequence.actors.user.type
+    ///
+    /// * service.detection.sequence.actors.user.uid
+    ///
+    /// * service.detection.sequence.additionalSequenceTypes
+    ///
+    /// * service.detection.sequence.description
+    ///
+    /// * service.detection.sequence.endpoints.autonomousSystem.name
+    ///
+    /// * service.detection.sequence.endpoints.autonomousSystem.number
+    ///
+    /// * service.detection.sequence.endpoints.connection.direction
+    ///
+    /// * service.detection.sequence.endpoints.domain
+    ///
+    /// * service.detection.sequence.endpoints.id
+    ///
+    /// * service.detection.sequence.endpoints.ip
+    ///
+    /// * service.detection.sequence.endpoints.location.city
+    ///
+    /// * service.detection.sequence.endpoints.location.country
+    ///
+    /// * service.detection.sequence.endpoints.location.lat
+    ///
+    /// * service.detection.sequence.endpoints.location.lon
+    ///
+    /// * service.detection.sequence.endpoints.port
+    ///
+    /// * service.detection.sequence.resources.accountId
+    ///
+    /// * service.detection.sequence.resources.cloudPartition
+    ///
+    /// * service.detection.sequence.resources.data.accessKey.principalId
+    ///
+    /// * service.detection.sequence.resources.data.accessKey.userName
+    ///
+    /// * service.detection.sequence.resources.data.accessKey.userType
+    ///
+    /// * service.detection.sequence.resources.data.autoscalingAutoScalingGroup.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.cloudformationStack.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.container.image
+    ///
+    /// * service.detection.sequence.resources.data.container.imageUid
+    ///
+    /// * service.detection.sequence.resources.data.ec2Image.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.availabilityZone
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.ec2NetworkInterfaceUids
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.iamInstanceProfile.arn
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.iamInstanceProfile.id
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.imageDescription
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.instanceState
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.instanceType
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.outpostArn
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.platform
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.productCodes.productCodeId
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.productCodes.productCodeType
+    ///
+    /// * service.detection.sequence.resources.data.ec2LaunchTemplate.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ec2LaunchTemplate.version
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.ipv6Addresses
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.privateIpAddresses.privateDnsName
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.privateIpAddresses.privateIpAddress
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.publicIp
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.securityGroups.groupId
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.securityGroups.groupName
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.subNetId
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.vpcId
+    ///
+    /// * service.detection.sequence.resources.data.ec2Vpc.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ecsCluster.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ecsCluster.status
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.containerUids
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.launchType
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.taskDefinitionArn
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.arn
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.status
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.vpcId
+    ///
+    /// * service.detection.sequence.resources.data.iamInstanceProfile.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.iamInstanceProfile.id
+    ///
+    /// * service.detection.sequence.resources.data.kubernetesWorkload.containerUids
+    ///
+    /// * service.detection.sequence.resources.data.kubernetesWorkload.namespace
+    ///
+    /// * service.detection.sequence.resources.data.kubernetesWorkload.type
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicAclAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicAclIgnoreBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicBucketRestrictBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicPolicyAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicAclAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicAclIgnoreBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicBucketRestrictBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicPolicyAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.effectivePermission
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.encryptionKeyArn
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.encryptionType
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.ownerId
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.publicReadAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.publicWriteAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.s3ObjectUids
+    ///
+    /// * service.detection.sequence.resources.data.s3Object.eTag
+    ///
+    /// * service.detection.sequence.resources.data.s3Object.key
+    ///
+    /// * service.detection.sequence.resources.data.s3Object.versionId
+    ///
+    /// * service.detection.sequence.resources.name
+    ///
+    /// * service.detection.sequence.resources.region
+    ///
+    /// * service.detection.sequence.resources.resourceType
+    ///
+    /// * service.detection.sequence.resources.service
+    ///
+    /// * service.detection.sequence.resources.tags.key
+    ///
+    /// * service.detection.sequence.resources.tags.value
+    ///
+    /// * service.detection.sequence.resources.uid
+    ///
+    /// * service.detection.sequence.sequenceIndicators.key
+    ///
+    /// * service.detection.sequence.sequenceIndicators.title
+    ///
+    /// * service.detection.sequence.sequenceIndicators.values
+    ///
+    /// * service.detection.sequence.signals.actorIds
+    ///
+    /// * service.detection.sequence.signals.count
+    ///
+    /// * service.detection.sequence.signals.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.signals.description
+    ///
+    /// * service.detection.sequence.signals.endpointIds
+    ///
+    /// * service.detection.sequence.signals.firstSeenAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.signals.lastSeenAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.signals.name
+    ///
+    /// * service.detection.sequence.signals.resourceUids
+    ///
+    /// * service.detection.sequence.signals.severity
+    ///
+    /// * service.detection.sequence.signals.signalIndicators.key
+    ///
+    /// * service.detection.sequence.signals.signalIndicators.title
+    ///
+    /// * service.detection.sequence.signals.signalIndicators.values
+    ///
+    /// * service.detection.sequence.signals.type
+    ///
+    /// * service.detection.sequence.signals.uid
+    ///
+    /// * service.detection.sequence.signals.updatedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.uid
+    ///
+    /// * service.detectorId
+    ///
+    /// * service.ebsVolumeScanDetails.scanCompletedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.highestSeverityThreatDetails.count
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.highestSeverityThreatDetails.severity
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.highestSeverityThreatDetails.threatName
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.scannedItemCount.files
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.scannedItemCount.totalGb
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.scannedItemCount.volumes
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.itemCount
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.shortened
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.fileName
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.filePath
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.hash
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.volumeArn
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.itemCount
     ///
     /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.name
     ///
     /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.severity
     ///
-    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.hash
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.uniqueThreatNameCount
     ///
-    /// * resource.ecsClusterDetails.name
+    /// * service.ebsVolumeScanDetails.scanDetections.threatsDetectedItemCount.files
     ///
-    /// * resource.ecsClusterDetails.taskDetails.containers.image
+    /// * service.ebsVolumeScanDetails.scanId
     ///
-    /// * resource.ecsClusterDetails.taskDetails.definitionArn
+    /// * service.ebsVolumeScanDetails.scanStartedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
     ///
-    /// * resource.containerDetails.image
+    /// * service.ebsVolumeScanDetails.scanType
     ///
-    /// * resource.rdsDbInstanceDetails.dbInstanceIdentifier
+    /// * service.ebsVolumeScanDetails.sources
     ///
-    /// * resource.rdsDbInstanceDetails.dbClusterIdentifier
+    /// * service.ebsVolumeScanDetails.triggerFindingId
     ///
-    /// * resource.rdsDbInstanceDetails.engine
+    /// * service.eventFirstSeen Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
     ///
-    /// * resource.rdsDbUserDetails.user
+    /// * service.eventLastSeen Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
     ///
-    /// * resource.rdsDbInstanceDetails.tags.key
+    /// * service.evidence.threatIntelligenceDetails.threatFileSha256
     ///
-    /// * resource.rdsDbInstanceDetails.tags.value
+    /// * service.evidence.threatIntelligenceDetails.threatListName
+    ///
+    /// * service.evidence.threatIntelligenceDetails.threatNames
+    ///
+    /// * service.featureName
+    ///
+    /// * service.malwareScanDetails.scanCategory
+    ///
+    /// * service.malwareScanDetails.scanConfiguration.incrementalScanDetails.baselineResourceArn
+    ///
+    /// * service.malwareScanDetails.scanConfiguration.triggerType
+    ///
+    /// * service.malwareScanDetails.scanId
+    ///
+    /// * service.malwareScanDetails.scanType
+    ///
+    /// * service.malwareScanDetails.threats.count
+    ///
+    /// * service.malwareScanDetails.threats.hash
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.additionalInfo.deviceName
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.additionalInfo.versionId
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.hash
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.itemPath
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.resourceArn
+    ///
+    /// * service.malwareScanDetails.threats.itemPaths.hash
+    ///
+    /// * service.malwareScanDetails.threats.itemPaths.nestedItemPath
+    ///
+    /// * service.malwareScanDetails.threats.name
+    ///
+    /// * service.malwareScanDetails.threats.source
+    ///
+    /// * service.malwareScanDetails.uniqueThreatCount
+    ///
+    /// * service.resourceRole
+    ///
+    /// * service.runtimeDetails.context.addressFamily
+    ///
+    /// * service.runtimeDetails.context.commandLineExample
+    ///
+    /// * service.runtimeDetails.context.fileOperation
+    ///
+    /// * service.runtimeDetails.context.filePath
+    ///
+    /// * service.runtimeDetails.context.fileSystemType
+    ///
+    /// * service.runtimeDetails.context.flags
+    ///
+    /// * service.runtimeDetails.context.ianaProtocolNumber
+    ///
+    /// * service.runtimeDetails.context.ldPreloadValue
+    ///
+    /// * service.runtimeDetails.context.libraryPath
+    ///
+    /// * service.runtimeDetails.context.memoryRegions
+    ///
+    /// * service.runtimeDetails.context.modifiedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.euid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.executablePath
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.executableSha256
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.euid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.executablePath
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.name
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.namespacePid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.parentUuid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.pid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.userId
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.uuid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.name
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.namespacePid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.parentUuid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.pid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.pwd
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.user
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.userId
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.uuid
+    ///
+    /// * service.runtimeDetails.context.moduleFilePath
+    ///
+    /// * service.runtimeDetails.context.moduleName
+    ///
+    /// * service.runtimeDetails.context.moduleSha256
+    ///
+    /// * service.runtimeDetails.context.mountSource
+    ///
+    /// * service.runtimeDetails.context.mountTarget
+    ///
+    /// * service.runtimeDetails.context.relatedFilePaths
+    ///
+    /// * service.runtimeDetails.context.releaseAgentPath
+    ///
+    /// * service.runtimeDetails.context.runcBinaryPath
+    ///
+    /// * service.runtimeDetails.context.scriptPath
+    ///
+    /// * service.runtimeDetails.context.serviceName
+    ///
+    /// * service.runtimeDetails.context.shellHistoryFilePath
+    ///
+    /// * service.runtimeDetails.context.socketPath
+    ///
+    /// * service.runtimeDetails.context.targetProcess.euid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.executablePath
+    ///
+    /// * service.runtimeDetails.context.targetProcess.executableSha256
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.euid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.executablePath
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.name
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.namespacePid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.parentUuid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.pid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.userId
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.uuid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.name
+    ///
+    /// * service.runtimeDetails.context.targetProcess.namespacePid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.parentUuid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.pid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.pwd
+    ///
+    /// * service.runtimeDetails.context.targetProcess.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.targetProcess.user
+    ///
+    /// * service.runtimeDetails.context.targetProcess.userId
+    ///
+    /// * service.runtimeDetails.context.targetProcess.uuid
+    ///
+    /// * service.runtimeDetails.context.threatFilePath
+    ///
+    /// * service.runtimeDetails.context.toolCategory
+    ///
+    /// * service.runtimeDetails.context.toolName
+    ///
+    /// * service.runtimeDetails.process.euid
+    ///
+    /// * service.runtimeDetails.process.executablePath
     ///
     /// * service.runtimeDetails.process.executableSha256
     ///
-    /// * service.runtimeDetails.process.name
+    /// * service.runtimeDetails.process.lineage.euid
+    ///
+    /// * service.runtimeDetails.process.lineage.executablePath
+    ///
+    /// * service.runtimeDetails.process.lineage.name
+    ///
+    /// * service.runtimeDetails.process.lineage.namespacePid
+    ///
+    /// * service.runtimeDetails.process.lineage.parentUuid
+    ///
+    /// * service.runtimeDetails.process.lineage.pid
+    ///
+    /// * service.runtimeDetails.process.lineage.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.process.lineage.userId
+    ///
+    /// * service.runtimeDetails.process.lineage.uuid
     ///
     /// * service.runtimeDetails.process.name
     ///
-    /// * resource.lambdaDetails.functionName
+    /// * service.runtimeDetails.process.namespacePid
     ///
-    /// * resource.lambdaDetails.functionArn
+    /// * service.runtimeDetails.process.parentUuid
     ///
-    /// * resource.lambdaDetails.tags.key
+    /// * service.runtimeDetails.process.pid
     ///
-    /// * resource.lambdaDetails.tags.value
+    /// * service.runtimeDetails.process.pwd
+    ///
+    /// * service.runtimeDetails.process.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.process.user
+    ///
+    /// * service.runtimeDetails.process.userId
+    ///
+    /// * service.runtimeDetails.process.uuid
+    ///
+    /// * service.serviceName
+    ///
+    /// * service.userFeedback
+    ///
+    /// * severity To configure severity based filters, use the following for the [FindingCriteria](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_FindingCriteria.html) condition:
+    ///
+    /// * Low: ["1", "2", "3"]
+    ///
+    /// * Medium: ["4", "5", "6"]
+    ///
+    /// * High: ["7", "8"]
+    ///
+    /// * Critical: ["9", "10"]
+    ///
+    ///
+    /// For more information, see [Findings severity levels](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html) in the Amazon GuardDuty User Guide.
+    ///
+    /// * type
+    ///
+    /// * updatedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
     /// This member is required.
     public var findingCriteria: GuardDutyClientTypes.FindingCriteria?
     /// The name of the filter. Valid characters include period (.), underscore (_), dash (-), and alphanumeric characters. A whitespace is considered to be an invalid character.
@@ -2966,8 +4988,7 @@ public struct CreateFilterInput: Swift.Sendable {
         name: Swift.String? = nil,
         rank: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.action = action
         self.clientToken = clientToken
         self.description = description
@@ -2986,9 +5007,47 @@ public struct CreateFilterOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
+    }
+}
+
+public struct CreateInvestigationInput: Swift.Sendable {
+    /// The idempotency token for the create request.
+    public var clientToken: Swift.String?
+    /// The unique ID of the GuardDuty detector for the account in which the investigation is created. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// A natural-language description of what to investigate. For example:
+    ///
+    /// * "Investigate finding 1ab2c3d4e5f6a7b8c9d0e1f2a3b4c5d6 in account 123456789012"
+    ///
+    /// * "Analyze findings in account with id 123456789012"
+    ///
+    /// * "Analyze findings in my organization"
+    /// This member is required.
+    public var triggerPrompt: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        detectorId: Swift.String? = nil,
+        triggerPrompt: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.detectorId = detectorId
+        self.triggerPrompt = triggerPrompt
+    }
+}
+
+public struct CreateInvestigationOutput: Swift.Sendable {
+    /// The unique identifier of the newly created investigation.
+    /// This member is required.
+    public var investigationId: Swift.String?
+
+    public init(
+        investigationId: Swift.String? = nil
+    ) {
+        self.investigationId = investigationId
     }
 }
 
@@ -3042,6 +5101,8 @@ public struct CreateIPSetInput: Swift.Sendable {
     /// The unique ID of the detector of the GuardDuty account for which you want to create an IPSet. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
     public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
     /// The format of the file that contains the IPSet.
     /// This member is required.
     public var format: GuardDutyClientTypes.IpSetFormat?
@@ -3058,15 +5119,16 @@ public struct CreateIPSetInput: Swift.Sendable {
         activate: Swift.Bool? = nil,
         clientToken: Swift.String? = nil,
         detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
         format: GuardDutyClientTypes.IpSetFormat? = nil,
         location: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.activate = activate
         self.clientToken = clientToken
         self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
         self.format = format
         self.location = location
         self.name = name
@@ -3081,8 +5143,7 @@ public struct CreateIPSetOutput: Swift.Sendable {
 
     public init(
         ipSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipSetId = ipSetId
     }
 }
@@ -3125,8 +5186,7 @@ extension GuardDutyClientTypes {
 
         public init(
             status: GuardDutyClientTypes.MalwareProtectionPlanTaggingActionStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -3141,8 +5201,7 @@ extension GuardDutyClientTypes {
 
         public init(
             tagging: GuardDutyClientTypes.MalwareProtectionPlanTaggingAction? = nil
-        )
-        {
+        ) {
             self.tagging = tagging
         }
     }
@@ -3160,8 +5219,7 @@ extension GuardDutyClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             objectPrefixes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.objectPrefixes = objectPrefixes
         }
@@ -3177,8 +5235,7 @@ extension GuardDutyClientTypes {
 
         public init(
             s3Bucket: GuardDutyClientTypes.CreateS3BucketResource? = nil
-        )
-        {
+        ) {
             self.s3Bucket = s3Bucket
         }
     }
@@ -3204,8 +5261,7 @@ public struct CreateMalwareProtectionPlanInput: Swift.Sendable {
         protectedResource: GuardDutyClientTypes.CreateProtectedResource? = nil,
         role: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.clientToken = clientToken
         self.protectedResource = protectedResource
@@ -3220,8 +5276,7 @@ public struct CreateMalwareProtectionPlanOutput: Swift.Sendable {
 
     public init(
         malwareProtectionPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.malwareProtectionPlanId = malwareProtectionPlanId
     }
 }
@@ -3237,8 +5292,7 @@ public struct CreateMembersInput: Swift.Sendable {
     public init(
         accountDetails: [GuardDutyClientTypes.AccountDetail]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountDetails = accountDetails
         self.detectorId = detectorId
     }
@@ -3258,8 +5312,7 @@ extension GuardDutyClientTypes {
         public init(
             accountId: Swift.String? = nil,
             result: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.result = result
         }
@@ -3273,8 +5326,7 @@ public struct CreateMembersOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -3285,15 +5337,18 @@ extension GuardDutyClientTypes {
     public struct DestinationProperties: Swift.Sendable {
         /// The ARN of the resource to publish to. To specify an S3 bucket folder use the following format: arn:aws:s3:::DOC-EXAMPLE-BUCKET/myFolder/
         public var destinationArn: Swift.String?
+        /// The 12-digit Amazon Web Services account ID of the account that owns the Amazon S3 bucket specified in the DestinationArn parameter. When you provide this value, GuardDuty verifies that the specified account owns the bucket before it exports findings. If the account ID doesn't match the actual owner of the bucket, GuardDuty doesn't export findings to that bucket. This helps prevent GuardDuty from exporting your findings to a bucket that a different Amazon Web Services account owns (for example, if the original bucket was deleted and its name was later claimed by another account). If you don't specify this value, GuardDuty doesn't perform this verification. GuardDuty strongly recommends that you provide the expected bucket owner when possible. When you update a publishing destination, omitting this field leaves the currently stored value unchanged. This field appears in the response only if it was provided when the publishing destination was created or updated. For more information, see [Verifying the Amazon S3 bucket owner](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_exportfindings.html#guardduty-exportfindings-expected-bucket-owner) in the Amazon GuardDuty User Guide.
+        public var expectedBucketOwner: Swift.String?
         /// The ARN of the KMS key to use for encryption.
         public var kmsKeyArn: Swift.String?
 
         public init(
             destinationArn: Swift.String? = nil,
+            expectedBucketOwner: Swift.String? = nil,
             kmsKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationArn = destinationArn
+            self.expectedBucketOwner = expectedBucketOwner
             self.kmsKeyArn = kmsKeyArn
         }
     }
@@ -3337,18 +5392,21 @@ public struct CreatePublishingDestinationInput: Swift.Sendable {
     /// The ID of the GuardDuty detector associated with the publishing destination. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
     public var detectorId: Swift.String?
+    /// The tags to be added to a new publishing destination resource.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         clientToken: Swift.String? = nil,
         destinationProperties: GuardDutyClientTypes.DestinationProperties? = nil,
         destinationType: GuardDutyClientTypes.DestinationType? = nil,
-        detectorId: Swift.String? = nil
-    )
-    {
+        detectorId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
         self.clientToken = clientToken
         self.destinationProperties = destinationProperties
         self.destinationType = destinationType
         self.detectorId = detectorId
+        self.tags = tags
     }
 }
 
@@ -3359,8 +5417,7 @@ public struct CreatePublishingDestinationOutput: Swift.Sendable {
 
     public init(
         destinationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationId = destinationId
     }
 }
@@ -3375,8 +5432,7 @@ public struct CreateSampleFindingsInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         findingTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.findingTypes = findingTypes
     }
@@ -3385,6 +5441,103 @@ public struct CreateSampleFindingsInput: Swift.Sendable {
 public struct CreateSampleFindingsOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ThreatEntitySetFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alienVault
+        case fireEye
+        case otxCsv
+        case proofPoint
+        case stix
+        case txt
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ThreatEntitySetFormat] {
+            return [
+                .alienVault,
+                .fireEye,
+                .otxCsv,
+                .proofPoint,
+                .stix,
+                .txt
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alienVault: return "ALIEN_VAULT"
+            case .fireEye: return "FIRE_EYE"
+            case .otxCsv: return "OTX_CSV"
+            case .proofPoint: return "PROOF_POINT"
+            case .stix: return "STIX"
+            case .txt: return "TXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateThreatEntitySetInput: Swift.Sendable {
+    /// A boolean value that indicates whether GuardDuty should start using the uploaded threat entity set to generate findings.
+    /// This member is required.
+    public var activate: Swift.Bool?
+    /// The idempotency token for the create request.
+    public var clientToken: Swift.String?
+    /// The unique ID of the detector of the GuardDuty account for which you want to create a threat entity set. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
+    /// The format of the file that contains the threat entity set.
+    /// This member is required.
+    public var format: GuardDutyClientTypes.ThreatEntitySetFormat?
+    /// The URI of the file that contains the threat entity set. The format of the Location URL must be a valid Amazon S3 URL format. Invalid URL formats will result in an error, regardless of whether you activate the entity set or not. For more information about format of the location URLs, see [Format of location URL under Step 2: Adding trusted or threat intelligence data](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-lists-create-activate.html) in the Amazon GuardDuty User Guide.
+    /// This member is required.
+    public var location: Swift.String?
+    /// A user-friendly name to identify the threat entity set. The name of your list can include lowercase letters, uppercase letters, numbers, dash (-), and underscore (_).
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to be added to a new threat entity set resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        activate: Swift.Bool? = nil,
+        clientToken: Swift.String? = nil,
+        detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
+        format: GuardDutyClientTypes.ThreatEntitySetFormat? = nil,
+        location: Swift.String? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.activate = activate
+        self.clientToken = clientToken
+        self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
+        self.format = format
+        self.location = location
+        self.name = name
+        self.tags = tags
+    }
+}
+
+public struct CreateThreatEntitySetOutput: Swift.Sendable {
+    /// The ID returned by GuardDuty after creation of the threat entity set resource.
+    /// This member is required.
+    public var threatEntitySetId: Swift.String?
+
+    public init(
+        threatEntitySetId: Swift.String? = nil
+    ) {
+        self.threatEntitySetId = threatEntitySetId
+    }
 }
 
 extension GuardDutyClientTypes {
@@ -3434,9 +5587,11 @@ public struct CreateThreatIntelSetInput: Swift.Sendable {
     public var activate: Swift.Bool?
     /// The idempotency token for the create request.
     public var clientToken: Swift.String?
-    /// The unique ID of the detector of the GuardDuty account for which you want to create a ThreatIntelSet. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// The unique ID of the detector of the GuardDuty account for which you want to create a threatIntelSet. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
     public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
     /// The format of the file that contains the ThreatIntelSet.
     /// This member is required.
     public var format: GuardDutyClientTypes.ThreatIntelSetFormat?
@@ -3453,15 +5608,16 @@ public struct CreateThreatIntelSetInput: Swift.Sendable {
         activate: Swift.Bool? = nil,
         clientToken: Swift.String? = nil,
         detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
         format: GuardDutyClientTypes.ThreatIntelSetFormat? = nil,
         location: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.activate = activate
         self.clientToken = clientToken
         self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
         self.format = format
         self.location = location
         self.name = name
@@ -3476,9 +5632,105 @@ public struct CreateThreatIntelSetOutput: Swift.Sendable {
 
     public init(
         threatIntelSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.threatIntelSetId = threatIntelSetId
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum TrustedEntitySetFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alienVault
+        case fireEye
+        case otxCsv
+        case proofPoint
+        case stix
+        case txt
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrustedEntitySetFormat] {
+            return [
+                .alienVault,
+                .fireEye,
+                .otxCsv,
+                .proofPoint,
+                .stix,
+                .txt
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alienVault: return "ALIEN_VAULT"
+            case .fireEye: return "FIRE_EYE"
+            case .otxCsv: return "OTX_CSV"
+            case .proofPoint: return "PROOF_POINT"
+            case .stix: return "STIX"
+            case .txt: return "TXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateTrustedEntitySetInput: Swift.Sendable {
+    /// A boolean value that indicates whether GuardDuty is to start using the uploaded trusted entity set.
+    /// This member is required.
+    public var activate: Swift.Bool?
+    /// The idempotency token for the create request.
+    public var clientToken: Swift.String?
+    /// The unique ID of the detector of the GuardDuty account for which you want to create a trusted entity set. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
+    /// The format of the file that contains the trusted entity set.
+    /// This member is required.
+    public var format: GuardDutyClientTypes.TrustedEntitySetFormat?
+    /// The URI of the file that contains the threat entity set. The format of the Location URL must be a valid Amazon S3 URL format. Invalid URL formats will result in an error, regardless of whether you activate the entity set or not. For more information about format of the location URLs, see [Format of location URL under Step 2: Adding trusted or threat intelligence data](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-lists-create-activate.html) in the Amazon GuardDuty User Guide.
+    /// This member is required.
+    public var location: Swift.String?
+    /// A user-friendly name to identify the trusted entity set. The name of your list can include lowercase letters, uppercase letters, numbers, dash (-), and underscore (_).
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to be added to a new trusted entity set resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        activate: Swift.Bool? = nil,
+        clientToken: Swift.String? = nil,
+        detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
+        format: GuardDutyClientTypes.TrustedEntitySetFormat? = nil,
+        location: Swift.String? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.activate = activate
+        self.clientToken = clientToken
+        self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
+        self.format = format
+        self.location = location
+        self.name = name
+        self.tags = tags
+    }
+}
+
+public struct CreateTrustedEntitySetOutput: Swift.Sendable {
+    /// The ID returned by GuardDuty after creation of the trusted entity set resource.
+    /// This member is required.
+    public var trustedEntitySetId: Swift.String?
+
+    public init(
+        trustedEntitySetId: Swift.String? = nil
+    ) {
+        self.trustedEntitySetId = trustedEntitySetId
     }
 }
 
@@ -3577,8 +5829,7 @@ extension GuardDutyClientTypes {
 
         public init(
             status: GuardDutyClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -3594,8 +5845,7 @@ extension GuardDutyClientTypes {
 
         public init(
             status: GuardDutyClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -3611,8 +5861,7 @@ extension GuardDutyClientTypes {
 
         public init(
             status: GuardDutyClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -3628,8 +5877,7 @@ extension GuardDutyClientTypes {
 
         public init(
             auditLogs: GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult? = nil
-        )
-        {
+        ) {
             self.auditLogs = auditLogs
         }
     }
@@ -3645,8 +5893,7 @@ extension GuardDutyClientTypes {
 
         public init(
             status: GuardDutyClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -3680,8 +5927,7 @@ extension GuardDutyClientTypes {
             kubernetes: GuardDutyClientTypes.KubernetesConfigurationResult? = nil,
             malwareProtection: GuardDutyClientTypes.MalwareProtectionConfigurationResult? = nil,
             s3Logs: GuardDutyClientTypes.S3LogsConfigurationResult? = nil
-        )
-        {
+        ) {
             self.cloudTrail = cloudTrail
             self.dnsLogs = dnsLogs
             self.flowLogs = flowLogs
@@ -3710,8 +5956,7 @@ extension GuardDutyClientTypes {
             lastGeneratedAt: Foundation.Date? = nil,
             severity: Swift.Double? = nil,
             totalFindings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.date = date
             self.lastGeneratedAt = lastGeneratedAt
             self.severity = severity
@@ -3727,8 +5972,7 @@ public struct DeclineInvitationsInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -3740,8 +5984,7 @@ public struct DeclineInvitationsOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -3758,12 +6001,55 @@ extension GuardDutyClientTypes {
         public init(
             encryptionType: Swift.String? = nil,
             kmsMasterKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.encryptionType = encryptionType
             self.kmsMasterKeyArn = kmsMasterKeyArn
         }
     }
+}
+
+public struct DeleteCustomDetectionRuleAssociationInput: Swift.Sendable {
+    /// The unique identifier for the association to delete.
+    /// This member is required.
+    public var associationId: Swift.String?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        associationId: Swift.String? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.associationId = associationId
+        self.ruleId = ruleId
+    }
+}
+
+public struct DeleteCustomDetectionRuleAssociationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteCustomDetectionRuleOrgConfigurationInput: Swift.Sendable {
+    /// The execution mode of the organization configuration to delete. Valid values: LIVE | DRY_RUN.
+    /// This member is required.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.mode = mode
+        self.ruleId = ruleId
+    }
+}
+
+public struct DeleteCustomDetectionRuleOrgConfigurationOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteDetectorInput: Swift.Sendable {
@@ -3773,8 +6059,7 @@ public struct DeleteDetectorInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -3795,8 +6080,7 @@ public struct DeleteFilterInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         filterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.filterName = filterName
     }
@@ -3814,8 +6098,7 @@ public struct DeleteInvitationsInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -3827,8 +6110,7 @@ public struct DeleteInvitationsOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -3844,8 +6126,7 @@ public struct DeleteIPSetInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         ipSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.ipSetId = ipSetId
     }
@@ -3856,35 +6137,6 @@ public struct DeleteIPSetOutput: Swift.Sendable {
     public init() { }
 }
 
-/// The requested resource can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// The error message.
-        public internal(set) var message: Swift.String? = nil
-        /// The error type.
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
 public struct DeleteMalwareProtectionPlanInput: Swift.Sendable {
     /// A unique identifier associated with Malware Protection plan resource.
     /// This member is required.
@@ -3892,8 +6144,7 @@ public struct DeleteMalwareProtectionPlanInput: Swift.Sendable {
 
     public init(
         malwareProtectionPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.malwareProtectionPlanId = malwareProtectionPlanId
     }
 }
@@ -3909,8 +6160,7 @@ public struct DeleteMembersInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -3923,8 +6173,7 @@ public struct DeleteMembersOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -3940,14 +6189,35 @@ public struct DeletePublishingDestinationInput: Swift.Sendable {
     public init(
         destinationId: Swift.String? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationId = destinationId
         self.detectorId = detectorId
     }
 }
 
 public struct DeletePublishingDestinationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteThreatEntitySetInput: Swift.Sendable {
+    /// The unique ID of the detector associated with the threat entity set resource. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The unique ID that helps GuardDuty identify which threat entity set needs to be deleted.
+    /// This member is required.
+    public var threatEntitySetId: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        threatEntitySetId: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.threatEntitySetId = threatEntitySetId
+    }
+}
+
+public struct DeleteThreatEntitySetOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -3963,14 +6233,35 @@ public struct DeleteThreatIntelSetInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         threatIntelSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.threatIntelSetId = threatIntelSetId
     }
 }
 
 public struct DeleteThreatIntelSetOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteTrustedEntitySetInput: Swift.Sendable {
+    /// The unique ID of the detector associated with the trusted entity set resource. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The unique ID that helps GuardDuty identify which trusted entity set needs to be deleted.
+    /// This member is required.
+    public var trustedEntitySetId: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        trustedEntitySetId: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.trustedEntitySetId = trustedEntitySetId
+    }
+}
+
+public struct DeleteTrustedEntitySetOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -3990,8 +6281,7 @@ extension GuardDutyClientTypes {
             equalsValue: Swift.String? = nil,
             greaterThan: Swift.Int? = nil,
             lessThan: Swift.Int? = nil
-        )
-        {
+        ) {
             self.equalsValue = equalsValue
             self.greaterThan = greaterThan
             self.lessThan = lessThan
@@ -4003,7 +6293,7 @@ extension GuardDutyClientTypes {
 
     /// Represents a condition that when matched will be added to the response of the operation. Irrespective of using any filter criteria, an administrator account can view the scan entries for all of its member accounts. However, each member account can view the scan entries only for their own account.
     public struct FilterCriterion: Swift.Sendable {
-        /// An enum value representing possible scan properties to match with given scan entries. Replace the enum value CLUSTER_NAME with EKS_CLUSTER_NAME. CLUSTER_NAME has been deprecated.
+        /// An enum value representing possible scan properties to match with given scan entries.
         public var criterionKey: GuardDutyClientTypes.CriterionKey?
         /// Contains information about the condition.
         public var filterCondition: GuardDutyClientTypes.FilterCondition?
@@ -4011,8 +6301,7 @@ extension GuardDutyClientTypes {
         public init(
             criterionKey: GuardDutyClientTypes.CriterionKey? = nil,
             filterCondition: GuardDutyClientTypes.FilterCondition? = nil
-        )
-        {
+        ) {
             self.criterionKey = criterionKey
             self.filterCondition = filterCondition
         }
@@ -4028,8 +6317,7 @@ extension GuardDutyClientTypes {
 
         public init(
             filterCriterion: [GuardDutyClientTypes.FilterCriterion]? = nil
-        )
-        {
+        ) {
             self.filterCriterion = filterCriterion
         }
     }
@@ -4047,8 +6335,7 @@ extension GuardDutyClientTypes {
         public init(
             attributeName: Swift.String? = nil,
             orderBy: GuardDutyClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -4074,8 +6361,7 @@ public struct DescribeMalwareScansInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: GuardDutyClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
@@ -4111,8 +6397,7 @@ extension GuardDutyClientTypes {
             volumeArn: Swift.String? = nil,
             volumeSizeInGB: Swift.Int? = nil,
             volumeType: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceName = deviceName
             self.encryptionType = encryptionType
             self.kmsKeyArn = kmsKeyArn
@@ -4133,8 +6418,7 @@ extension GuardDutyClientTypes {
 
         public init(
             instanceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceArn = instanceArn
         }
     }
@@ -4178,8 +6462,7 @@ extension GuardDutyClientTypes {
 
         public init(
             scanResult: GuardDutyClientTypes.ScanResult? = nil
-        )
-        {
+        ) {
             self.scanResult = scanResult
         }
     }
@@ -4251,27 +6534,59 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
-    /// Represents the reason the scan was triggered.
-    public struct TriggerDetails: Swift.Sendable {
-        /// The description of the scan trigger.
-        public var description: Swift.String?
-        /// The ID of the GuardDuty finding that triggered the malware scan.
-        public var guardDutyFindingId: Swift.String?
+    public enum TriggerType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case backup
+        case guardduty
+        case sdkUnknown(Swift.String)
 
-        public init(
-            description: Swift.String? = nil,
-            guardDutyFindingId: Swift.String? = nil
-        )
-        {
-            self.description = description
-            self.guardDutyFindingId = guardDutyFindingId
+        public static var allCases: [TriggerType] {
+            return [
+                .backup,
+                .guardduty
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .backup: return "BACKUP"
+            case .guardduty: return "GUARDDUTY"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
 
 extension GuardDutyClientTypes {
 
-    /// Contains information about a malware scan.
+    /// Represents the reason the scan was triggered.
+    public struct TriggerDetails: Swift.Sendable {
+        /// The description of the scan trigger.
+        public var description: Swift.String?
+        /// The ID of the GuardDuty finding that triggered the malware scan.
+        public var guardDutyFindingId: Swift.String?
+        /// Specifies the trigger type that started the malware scan.
+        public var triggerType: GuardDutyClientTypes.TriggerType?
+
+        public init(
+            description: Swift.String? = nil,
+            guardDutyFindingId: Swift.String? = nil,
+            triggerType: GuardDutyClientTypes.TriggerType? = nil
+        ) {
+            self.description = description
+            self.guardDutyFindingId = guardDutyFindingId
+            self.triggerType = triggerType
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about malware scans associated with GuardDuty Malware Protection for EC2.
     public struct Scan: Swift.Sendable {
         /// The ID for the account that belongs to the scan.
         public var accountId: Swift.String?
@@ -4279,7 +6594,7 @@ extension GuardDutyClientTypes {
         public var adminDetectorId: Swift.String?
         /// List of volumes that were attached to the original instance to be scanned.
         public var attachedVolumes: [GuardDutyClientTypes.VolumeDetail]?
-        /// The unique ID of the detector that the request is associated with. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+        /// The unique ID of the detector that is associated with the request. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
         public var detectorId: Swift.String?
         /// Represents the reason for FAILED scan status.
         public var failureReason: Swift.String?
@@ -4320,8 +6635,7 @@ extension GuardDutyClientTypes {
             scanType: GuardDutyClientTypes.ScanType? = nil,
             totalBytes: Swift.Int? = nil,
             triggerDetails: GuardDutyClientTypes.TriggerDetails? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.adminDetectorId = adminDetectorId
             self.attachedVolumes = attachedVolumes
@@ -4344,15 +6658,14 @@ extension GuardDutyClientTypes {
 public struct DescribeMalwareScansOutput: Swift.Sendable {
     /// The pagination parameter to be used on the next list operation to retrieve more items.
     public var nextToken: Swift.String?
-    /// Contains information about malware scans.
+    /// Contains information about malware scans associated with GuardDuty Malware Protection for EC2.
     /// This member is required.
     public var scans: [GuardDutyClientTypes.Scan]?
 
     public init(
         nextToken: Swift.String? = nil,
         scans: [GuardDutyClientTypes.Scan]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scans = scans
     }
@@ -4371,8 +6684,7 @@ public struct DescribeOrganizationConfigurationInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4389,8 +6701,7 @@ extension GuardDutyClientTypes {
 
         public init(
             autoEnable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
         }
     }
@@ -4406,8 +6717,7 @@ extension GuardDutyClientTypes {
 
         public init(
             auditLogs: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult? = nil
-        )
-        {
+        ) {
             self.auditLogs = auditLogs
         }
     }
@@ -4422,8 +6732,7 @@ extension GuardDutyClientTypes {
 
         public init(
             autoEnable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
         }
     }
@@ -4438,8 +6747,7 @@ extension GuardDutyClientTypes {
 
         public init(
             ebsVolumes: GuardDutyClientTypes.OrganizationEbsVolumesResult? = nil
-        )
-        {
+        ) {
             self.ebsVolumes = ebsVolumes
         }
     }
@@ -4454,8 +6762,7 @@ extension GuardDutyClientTypes {
 
         public init(
             scanEc2InstanceWithFindings: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult? = nil
-        )
-        {
+        ) {
             self.scanEc2InstanceWithFindings = scanEc2InstanceWithFindings
         }
     }
@@ -4471,8 +6778,7 @@ extension GuardDutyClientTypes {
 
         public init(
             autoEnable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
         }
     }
@@ -4494,8 +6800,7 @@ extension GuardDutyClientTypes {
             kubernetes: GuardDutyClientTypes.OrganizationKubernetesConfigurationResult? = nil,
             malwareProtection: GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult? = nil,
             s3Logs: GuardDutyClientTypes.OrganizationS3LogsConfigurationResult? = nil
-        )
-        {
+        ) {
             self.kubernetes = kubernetes
             self.malwareProtection = malwareProtection
             self.s3Logs = s3Logs
@@ -4541,13 +6846,16 @@ extension GuardDutyClientTypes {
         case ec2AgentManagement
         case ecsFargateAgentManagement
         case eksAddonManagement
+        /// RDS Data Activity Monitoring, which monitors data activity on supported Amazon RDS database engines to detect potentially unauthorized access to your data.
+        case rdsDataRisk
         case sdkUnknown(Swift.String)
 
         public static var allCases: [OrgFeatureAdditionalConfiguration] {
             return [
                 .ec2AgentManagement,
                 .ecsFargateAgentManagement,
-                .eksAddonManagement
+                .eksAddonManagement,
+                .rdsDataRisk
             ]
         }
 
@@ -4561,6 +6869,7 @@ extension GuardDutyClientTypes {
             case .ec2AgentManagement: return "EC2_AGENT_MANAGEMENT"
             case .ecsFargateAgentManagement: return "ECS_FARGATE_AGENT_MANAGEMENT"
             case .eksAddonManagement: return "EKS_ADDON_MANAGEMENT"
+            case .rdsDataRisk: return "RDS_DATA_RISK"
             case let .sdkUnknown(s): return s
             }
         }
@@ -4579,14 +6888,13 @@ extension GuardDutyClientTypes {
         ///
         /// * NONE: Indicates that the additional configuration will not be automatically enabled for any account in the organization. The administrator must manage the additional configuration for each account individually.
         public var autoEnable: GuardDutyClientTypes.OrgFeatureStatus?
-        /// The name of the additional configuration that is configured for the member accounts within the organization.
+        /// The name of the additional configuration that is configured for the member accounts within the organization. These values are applicable to only Runtime Monitoring protection plan.
         public var name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration?
 
         public init(
             autoEnable: GuardDutyClientTypes.OrgFeatureStatus? = nil,
             name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
             self.name = name
         }
@@ -4596,6 +6904,7 @@ extension GuardDutyClientTypes {
 extension GuardDutyClientTypes {
 
     public enum OrgFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiProtection
         case ebsMalwareProtection
         case eksAuditLogs
         case eksRuntimeMonitoring
@@ -4607,6 +6916,7 @@ extension GuardDutyClientTypes {
 
         public static var allCases: [OrgFeature] {
             return [
+                .aiProtection,
                 .ebsMalwareProtection,
                 .eksAuditLogs,
                 .eksRuntimeMonitoring,
@@ -4624,6 +6934,7 @@ extension GuardDutyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aiProtection: return "AI_PROTECTION"
             case .ebsMalwareProtection: return "EBS_MALWARE_PROTECTION"
             case .eksAuditLogs: return "EKS_AUDIT_LOGS"
             case .eksRuntimeMonitoring: return "EKS_RUNTIME_MONITORING"
@@ -4658,8 +6969,7 @@ extension GuardDutyClientTypes {
             additionalConfiguration: [GuardDutyClientTypes.OrganizationAdditionalConfigurationResult]? = nil,
             autoEnable: GuardDutyClientTypes.OrgFeatureStatus? = nil,
             name: GuardDutyClientTypes.OrgFeature? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
             self.autoEnable = autoEnable
             self.name = name
@@ -4697,8 +7007,7 @@ public struct DescribeOrganizationConfigurationOutput: Swift.Sendable {
         features: [GuardDutyClientTypes.OrganizationFeatureConfigurationResult]? = nil,
         memberAccountLimitReached: Swift.Bool? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
         self.autoEnableOrganizationMembers = autoEnableOrganizationMembers
         self.dataSources = dataSources
@@ -4719,8 +7028,7 @@ public struct DescribePublishingDestinationInput: Swift.Sendable {
     public init(
         destinationId: Swift.String? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationId = destinationId
         self.detectorId = detectorId
     }
@@ -4777,20 +7085,23 @@ public struct DescribePublishingDestinationOutput: Swift.Sendable {
     /// The status of the publishing destination.
     /// This member is required.
     public var status: GuardDutyClientTypes.PublishingStatus?
+    /// The tags of the publishing destination resource.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         destinationId: Swift.String? = nil,
         destinationProperties: GuardDutyClientTypes.DestinationProperties? = nil,
         destinationType: GuardDutyClientTypes.DestinationType? = nil,
         publishingFailureStartTimestamp: Swift.Int? = nil,
-        status: GuardDutyClientTypes.PublishingStatus? = nil
-    )
-    {
+        status: GuardDutyClientTypes.PublishingStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
         self.destinationId = destinationId
         self.destinationProperties = destinationProperties
         self.destinationType = destinationType
         self.publishingFailureStartTimestamp = publishingFailureStartTimestamp
         self.status = status
+        self.tags = tags
     }
 }
 
@@ -4812,11 +7123,1301 @@ extension GuardDutyClientTypes {
             destinationId: Swift.String? = nil,
             destinationType: GuardDutyClientTypes.DestinationType? = nil,
             status: GuardDutyClientTypes.PublishingStatus? = nil
-        )
-        {
+        ) {
             self.destinationId = destinationId
             self.destinationType = destinationType
             self.status = status
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum NetworkDirection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inbound
+        case outbound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkDirection] {
+            return [
+                .inbound,
+                .outbound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inbound: return "INBOUND"
+            case .outbound: return "OUTBOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the network connection.
+    public struct NetworkConnection: Swift.Sendable {
+        /// The direction in which the network traffic is flowing.
+        /// This member is required.
+        public var direction: GuardDutyClientTypes.NetworkDirection?
+
+        public init(
+            direction: GuardDutyClientTypes.NetworkDirection? = nil
+        ) {
+            self.direction = direction
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about network endpoint location.
+    public struct NetworkGeoLocation: Swift.Sendable {
+        /// The name of the city.
+        /// This member is required.
+        public var city: Swift.String?
+        /// The name of the country.
+        /// This member is required.
+        public var country: Swift.String?
+        /// The latitude information of the endpoint location.
+        /// This member is required.
+        public var latitude: Swift.Double?
+        /// The longitude information of the endpoint location.
+        /// This member is required.
+        public var longitude: Swift.Double?
+
+        public init(
+            city: Swift.String? = nil,
+            country: Swift.String? = nil,
+            latitude: Swift.Double? = nil,
+            longitude: Swift.Double? = nil
+        ) {
+            self.city = city
+            self.country = country
+            self.latitude = latitude
+            self.longitude = longitude
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about network endpoints that were observed in the attack sequence.
+    public struct NetworkEndpoint: Swift.Sendable {
+        /// The Autonomous System (AS) of the network endpoint.
+        public var autonomousSystem: GuardDutyClientTypes.AutonomousSystem?
+        /// Information about the network connection.
+        public var connection: GuardDutyClientTypes.NetworkConnection?
+        /// The domain information for the network endpoint.
+        public var domain: Swift.String?
+        /// The ID of the network endpoint.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The IP address associated with the network endpoint.
+        public var ip: Swift.String?
+        /// Information about the location of the network endpoint.
+        public var location: GuardDutyClientTypes.NetworkGeoLocation?
+        /// The port number associated with the network endpoint.
+        public var port: Swift.Int?
+
+        public init(
+            autonomousSystem: GuardDutyClientTypes.AutonomousSystem? = nil,
+            connection: GuardDutyClientTypes.NetworkConnection? = nil,
+            domain: Swift.String? = nil,
+            id: Swift.String? = nil,
+            ip: Swift.String? = nil,
+            location: GuardDutyClientTypes.NetworkGeoLocation? = nil,
+            port: Swift.Int? = nil
+        ) {
+            self.autonomousSystem = autonomousSystem
+            self.connection = connection
+            self.domain = domain
+            self.id = id
+            self.ip = ip
+            self.location = location
+            self.port = port
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon EC2 Image involved in a GuardDuty finding, including unique identifiers of the Amazon EC2 instances.
+    public struct Ec2Image: Swift.Sendable {
+        /// A list of unique identifiers for the compromised Amazon EC2 instances that were launched with the same Amazon Machine Image (AMI).
+        public var ec2InstanceUids: [Swift.String]?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the EC2 instance profile.
+    public struct IamInstanceProfile: Swift.Sendable {
+        /// The profile ARN of the EC2 instance.
+        public var arn: Swift.String?
+        /// The profile ID of the EC2 instance.
+        public var id: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            id: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.id = id
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the product code for the EC2 instance.
+    public struct ProductCode: Swift.Sendable {
+        /// The product code information.
+        public var code: Swift.String?
+        /// The product code type.
+        public var productType: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            productType: Swift.String? = nil
+        ) {
+            self.code = code
+            self.productType = productType
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Details about the potentially impacted Amazon EC2 instance resource.
+    public struct Ec2Instance: Swift.Sendable {
+        /// The availability zone of the Amazon EC2 instance. For more information, see [Availability zones](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-availability-zones) in the Amazon EC2 User Guide.
+        public var availabilityZone: Swift.String?
+        /// The ID of the network interface.
+        public var ec2NetworkInterfaceUids: [Swift.String]?
+        /// Contains information about the EC2 instance profile.
+        public var iamInstanceProfile: GuardDutyClientTypes.IamInstanceProfile?
+        /// The image description of the Amazon EC2 instance.
+        public var imageDescription: Swift.String?
+        /// The state of the Amazon EC2 instance. For more information, see [Amazon EC2 instance state changes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html) in the Amazon EC2 User Guide.
+        public var instanceState: Swift.String?
+        /// Type of the Amazon EC2 instance.
+        public var instanceType: Swift.String?
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Outpost. This shows applicable Amazon Web Services Outposts instances.
+        public var outpostArn: Swift.String?
+        /// The platform of the Amazon EC2 instance.
+        public var platform: Swift.String?
+        /// The product code of the Amazon EC2 instance.
+        public var productCodes: [GuardDutyClientTypes.ProductCode]?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            ec2NetworkInterfaceUids: [Swift.String]? = nil,
+            iamInstanceProfile: GuardDutyClientTypes.IamInstanceProfile? = nil,
+            imageDescription: Swift.String? = nil,
+            instanceState: Swift.String? = nil,
+            instanceType: Swift.String? = nil,
+            outpostArn: Swift.String? = nil,
+            platform: Swift.String? = nil,
+            productCodes: [GuardDutyClientTypes.ProductCode]? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.ec2NetworkInterfaceUids = ec2NetworkInterfaceUids
+            self.iamInstanceProfile = iamInstanceProfile
+            self.imageDescription = imageDescription
+            self.instanceState = instanceState
+            self.instanceType = instanceType
+            self.outpostArn = outpostArn
+            self.platform = platform
+            self.productCodes = productCodes
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon EC2 launch template involved in a GuardDuty finding, including unique identifiers of the Amazon EC2 instances.
+    public struct Ec2LaunchTemplate: Swift.Sendable {
+        /// A list of unique identifiers for the compromised Amazon EC2 instances that share the same Amazon EC2 launch template.
+        public var ec2InstanceUids: [Swift.String]?
+        /// Version of the EC2 launch template.
+        public var version: Swift.String?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
+            self.version = version
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains other private IP address information of the EC2 instance.
+    public struct PrivateIpAddressDetails: Swift.Sendable {
+        /// The private DNS name of the EC2 instance.
+        public var privateDnsName: Swift.String?
+        /// The private IP address of the EC2 instance.
+        public var privateIpAddress: Swift.String?
+
+        public init(
+            privateDnsName: Swift.String? = nil,
+            privateIpAddress: Swift.String? = nil
+        ) {
+            self.privateDnsName = privateDnsName
+            self.privateIpAddress = privateIpAddress
+        }
+    }
+}
+
+extension GuardDutyClientTypes.PrivateIpAddressDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PrivateIpAddressDetails(privateDnsName: \(Swift.String(describing: privateDnsName)), privateIpAddress: \"CONTENT_REDACTED\")"}
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the security groups associated with the EC2 instance.
+    public struct SecurityGroup: Swift.Sendable {
+        /// The security group ID of the EC2 instance.
+        public var groupId: Swift.String?
+        /// The security group name of the EC2 instance.
+        public var groupName: Swift.String?
+
+        public init(
+            groupId: Swift.String? = nil,
+            groupName: Swift.String? = nil
+        ) {
+            self.groupId = groupId
+            self.groupName = groupName
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the elastic network interface of the Amazon EC2 instance.
+    public struct Ec2NetworkInterface: Swift.Sendable {
+        /// A list of IPv6 addresses for the Amazon EC2 instance.
+        public var ipv6Addresses: [Swift.String]?
+        /// Other private IP address information of the Amazon EC2 instance.
+        public var privateIpAddresses: [GuardDutyClientTypes.PrivateIpAddressDetails]?
+        /// The public IP address of the Amazon EC2 instance.
+        public var publicIp: Swift.String?
+        /// The security groups associated with the Amazon EC2 instance.
+        public var securityGroups: [GuardDutyClientTypes.SecurityGroup]?
+        /// The subnet ID of the Amazon EC2 instance.
+        public var subNetId: Swift.String?
+        /// The VPC ID of the Amazon EC2 instance.
+        public var vpcId: Swift.String?
+
+        public init(
+            ipv6Addresses: [Swift.String]? = nil,
+            privateIpAddresses: [GuardDutyClientTypes.PrivateIpAddressDetails]? = nil,
+            publicIp: Swift.String? = nil,
+            securityGroups: [GuardDutyClientTypes.SecurityGroup]? = nil,
+            subNetId: Swift.String? = nil,
+            vpcId: Swift.String? = nil
+        ) {
+            self.ipv6Addresses = ipv6Addresses
+            self.privateIpAddresses = privateIpAddresses
+            self.publicIp = publicIp
+            self.securityGroups = securityGroups
+            self.subNetId = subNetId
+            self.vpcId = vpcId
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon EC2 VPC involved in a GuardDuty finding, including unique identifiers of the Amazon EC2 instances.
+    public struct Ec2Vpc: Swift.Sendable {
+        /// A list of unique identifiers for the compromised Amazon EC2 instances that were launched within the same Virtual Private Cloud (VPC).
+        public var ec2InstanceUids: [Swift.String]?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum EcsClusterStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deprovisioning
+        case failed
+        case inactive
+        case provisioning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EcsClusterStatus] {
+            return [
+                .active,
+                .deprovisioning,
+                .failed,
+                .inactive,
+                .provisioning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .deprovisioning: return "DEPROVISIONING"
+            case .failed: return "FAILED"
+            case .inactive: return "INACTIVE"
+            case .provisioning: return "PROVISIONING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon ECS cluster involved in a GuardDuty finding, including cluster identification and status.
+    public struct EcsCluster: Swift.Sendable {
+        /// A list of unique identifiers for the Amazon EC2 instances that serve as container instances in the Amazon ECS cluster.
+        public var ec2InstanceUids: [Swift.String]?
+        /// The current status of the Amazon ECS cluster.
+        public var status: GuardDutyClientTypes.EcsClusterStatus?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil,
+            status: GuardDutyClientTypes.EcsClusterStatus? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
+            self.status = status
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum EcsLaunchType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ec2
+        case fargate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EcsLaunchType] {
+            return [
+                .ec2,
+                .fargate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ec2: return "EC2"
+            case .fargate: return "FARGATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about Amazon ECS task involved in a GuardDuty finding, including task definition and container identifiers.
+    public struct EcsTask: Swift.Sendable {
+        /// A list of unique identifiers for the containers associated with the Amazon ECS task.
+        public var containerUids: [Swift.String]?
+        /// The timestamp indicating when the Amazon ECS task was created, in UTC format.
+        public var createdAt: Foundation.Date?
+        /// The infrastructure type on which the Amazon ECS task runs.
+        public var launchType: GuardDutyClientTypes.EcsLaunchType?
+        /// The ARN of task definition which describes the container and volume definitions of the Amazon ECS task.
+        public var taskDefinitionArn: Swift.String?
+
+        public init(
+            containerUids: [Swift.String]? = nil,
+            createdAt: Foundation.Date? = nil,
+            launchType: GuardDutyClientTypes.EcsLaunchType? = nil,
+            taskDefinitionArn: Swift.String? = nil
+        ) {
+            self.containerUids = containerUids
+            self.createdAt = createdAt
+            self.launchType = launchType
+            self.taskDefinitionArn = taskDefinitionArn
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon EKS cluster involved in a GuardDuty finding, including cluster identification, status, and network configuration.
+    public struct EksCluster: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) that uniquely identifies the Amazon EKS cluster involved in the finding.
+        public var arn: Swift.String?
+        /// The timestamp indicating when the Amazon EKS cluster was created, in UTC format.
+        public var createdAt: Foundation.Date?
+        /// A list of unique identifiers for the Amazon EC2 instances that serve as worker nodes in the Amazon EKS cluster.
+        public var ec2InstanceUids: [Swift.String]?
+        /// The current status of the Amazon EKS cluster.
+        public var status: GuardDutyClientTypes.ClusterStatus?
+        /// The ID of the Amazon Virtual Private Cloud (Amazon VPC) associated with the Amazon EKS cluster.
+        public var vpcId: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            ec2InstanceUids: [Swift.String]? = nil,
+            status: GuardDutyClientTypes.ClusterStatus? = nil,
+            vpcId: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.ec2InstanceUids = ec2InstanceUids
+            self.status = status
+            self.vpcId = vpcId
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the IAM instance profile involved in a GuardDuty finding, including unique identifiers of the Amazon EC2 instances.
+    public struct IamInstanceProfileV2: Swift.Sendable {
+        /// A list of unique identifiers for the compromised Amazon EC2 instances that share the same IAM instance profile.
+        public var ec2InstanceUids: [Swift.String]?
+
+        public init(
+            ec2InstanceUids: [Swift.String]? = nil
+        ) {
+            self.ec2InstanceUids = ec2InstanceUids
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum KubernetesResourcesTypes: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cronjobs
+        case daemonsets
+        case deployments
+        case jobs
+        case pods
+        case replicasets
+        case replicationcontrollers
+        case statefulsets
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [KubernetesResourcesTypes] {
+            return [
+                .cronjobs,
+                .daemonsets,
+                .deployments,
+                .jobs,
+                .pods,
+                .replicasets,
+                .replicationcontrollers,
+                .statefulsets
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cronjobs: return "CRONJOBS"
+            case .daemonsets: return "DAEMONSETS"
+            case .deployments: return "DEPLOYMENTS"
+            case .jobs: return "JOBS"
+            case .pods: return "PODS"
+            case .replicasets: return "REPLICASETS"
+            case .replicationcontrollers: return "REPLICATIONCONTROLLERS"
+            case .statefulsets: return "STATEFULSETS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about Kubernetes workloads involved in a GuardDuty finding, including pods, deployments, and other Kubernetes resources.
+    public struct KubernetesWorkload: Swift.Sendable {
+        /// A list of unique identifiers for the containers that are part of the Kubernetes workload.
+        public var containerUids: [Swift.String]?
+        /// The types of Kubernetes resources involved in the workload.
+        public var kubernetesResourcesTypes: GuardDutyClientTypes.KubernetesResourcesTypes?
+        /// The Kubernetes namespace in which the workload is running, providing logical isolation within the cluster.
+        public var namespace: Swift.String?
+
+        public init(
+            containerUids: [Swift.String]? = nil,
+            kubernetesResourcesTypes: GuardDutyClientTypes.KubernetesResourcesTypes? = nil,
+            namespace: Swift.String? = nil
+        ) {
+            self.containerUids = containerUids
+            self.kubernetesResourcesTypes = kubernetesResourcesTypes
+            self.namespace = namespace
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum PublicAccessStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allowed
+        case blocked
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PublicAccessStatus] {
+            return [
+                .allowed,
+                .blocked
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allowed: return "ALLOWED"
+            case .blocked: return "BLOCKED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum PublicAclIgnoreBehavior: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ignored
+        case notIgnored
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PublicAclIgnoreBehavior] {
+            return [
+                .ignored,
+                .notIgnored
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ignored: return "IGNORED"
+            case .notIgnored: return "NOT_IGNORED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum PublicBucketRestrictBehavior: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notRestricted
+        case restricted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PublicBucketRestrictBehavior] {
+            return [
+                .notRestricted,
+                .restricted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notRestricted: return "NOT_RESTRICTED"
+            case .restricted: return "RESTRICTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Describes public access policies that apply to the Amazon S3 bucket. For information about each of the following settings, see [Blocking public access to your Amazon S3 storage](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html) in the Amazon S3 User Guide.
+    public struct PublicAccessConfiguration: Swift.Sendable {
+        /// Indicates whether or not there is a setting that allows public access to the Amazon S3 buckets through access control lists (ACLs).
+        public var publicAclAccess: GuardDutyClientTypes.PublicAccessStatus?
+        /// Indicates whether or not there is a setting that ignores all public access control lists (ACLs) on the Amazon S3 bucket and the objects that it contains.
+        public var publicAclIgnoreBehavior: GuardDutyClientTypes.PublicAclIgnoreBehavior?
+        /// Indicates whether or not there is a setting that restricts access to the bucket with specified policies.
+        public var publicBucketRestrictBehavior: GuardDutyClientTypes.PublicBucketRestrictBehavior?
+        /// Indicates whether or not there is a setting that allows public access to the Amazon S3 bucket policy.
+        public var publicPolicyAccess: GuardDutyClientTypes.PublicAccessStatus?
+
+        public init(
+            publicAclAccess: GuardDutyClientTypes.PublicAccessStatus? = nil,
+            publicAclIgnoreBehavior: GuardDutyClientTypes.PublicAclIgnoreBehavior? = nil,
+            publicBucketRestrictBehavior: GuardDutyClientTypes.PublicBucketRestrictBehavior? = nil,
+            publicPolicyAccess: GuardDutyClientTypes.PublicAccessStatus? = nil
+        ) {
+            self.publicAclAccess = publicAclAccess
+            self.publicAclIgnoreBehavior = publicAclIgnoreBehavior
+            self.publicBucketRestrictBehavior = publicBucketRestrictBehavior
+            self.publicPolicyAccess = publicPolicyAccess
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon S3 bucket policies and encryption.
+    public struct S3Bucket: Swift.Sendable {
+        /// Contains information about the public access policies that apply to the Amazon S3 bucket at the account level.
+        public var accountPublicAccess: GuardDutyClientTypes.PublicAccessConfiguration?
+        /// Contains information about public access policies that apply to the Amazon S3 bucket.
+        public var bucketPublicAccess: GuardDutyClientTypes.PublicAccessConfiguration?
+        /// The timestamp at which the Amazon S3 bucket was created.
+        public var createdAt: Foundation.Date?
+        /// Describes the effective permissions on this S3 bucket, after factoring all the attached policies.
+        public var effectivePermission: Swift.String?
+        /// The Amazon Resource Name (ARN) of the encryption key that is used to encrypt the Amazon S3 bucket and its objects.
+        public var encryptionKeyArn: Swift.String?
+        /// The type of encryption used for the Amazon S3 buckets and its objects. For more information, see [Protecting data with server-side encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/serv-side-encryption.html) in the Amazon S3 User Guide.
+        public var encryptionType: Swift.String?
+        /// The owner ID of the associated S3Amazon S3bucket.
+        public var ownerId: Swift.String?
+        /// Indicates whether or not the public read access is allowed for an Amazon S3 bucket.
+        public var publicReadAccess: GuardDutyClientTypes.PublicAccessStatus?
+        /// Indicates whether or not the public write access is allowed for an Amazon S3 bucket.
+        public var publicWriteAccess: GuardDutyClientTypes.PublicAccessStatus?
+        /// Represents a list of Amazon S3 object identifiers.
+        public var s3ObjectUids: [Swift.String]?
+
+        public init(
+            accountPublicAccess: GuardDutyClientTypes.PublicAccessConfiguration? = nil,
+            bucketPublicAccess: GuardDutyClientTypes.PublicAccessConfiguration? = nil,
+            createdAt: Foundation.Date? = nil,
+            effectivePermission: Swift.String? = nil,
+            encryptionKeyArn: Swift.String? = nil,
+            encryptionType: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            publicReadAccess: GuardDutyClientTypes.PublicAccessStatus? = nil,
+            publicWriteAccess: GuardDutyClientTypes.PublicAccessStatus? = nil,
+            s3ObjectUids: [Swift.String]? = nil
+        ) {
+            self.accountPublicAccess = accountPublicAccess
+            self.bucketPublicAccess = bucketPublicAccess
+            self.createdAt = createdAt
+            self.effectivePermission = effectivePermission
+            self.encryptionKeyArn = encryptionKeyArn
+            self.encryptionType = encryptionType
+            self.ownerId = ownerId
+            self.publicReadAccess = publicReadAccess
+            self.publicWriteAccess = publicWriteAccess
+            self.s3ObjectUids = s3ObjectUids
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon S3 object.
+    public struct S3Object: Swift.Sendable {
+        /// The entity tag is a hash of the Amazon S3 object. The ETag reflects changes only to the contents of an object, and not its metadata.
+        public var eTag: Swift.String?
+        /// The key of the Amazon S3 object.
+        public var key: Swift.String?
+        /// The version Id of the Amazon S3 object.
+        public var versionId: Swift.String?
+
+        public init(
+            eTag: Swift.String? = nil,
+            key: Swift.String? = nil,
+            versionId: Swift.String? = nil
+        ) {
+            self.eTag = eTag
+            self.key = key
+            self.versionId = versionId
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon Web Services resource that is associated with the activity that prompted GuardDuty to generate a finding.
+    public struct ResourceData: Swift.Sendable {
+        /// Contains information about the IAM access key details of a user that involved in the GuardDuty finding.
+        public var accessKey: GuardDutyClientTypes.AccessKey?
+        /// Contains detailed information about the Auto Scaling Group associated with the activity that prompted GuardDuty to generate a finding.
+        public var autoscalingAutoScalingGroup: GuardDutyClientTypes.AutoscalingAutoScalingGroup?
+        /// Contains detailed information about the Amazon Bedrock guardrail associated with the activity that prompted GuardDuty to generate a finding.
+        public var bedrockGuardrail: GuardDutyClientTypes.BedrockGuardrailResource?
+        /// Contains detailed information about the CloudFormation stack associated with the activity that prompted GuardDuty to generate a finding.
+        public var cloudformationStack: GuardDutyClientTypes.CloudformationStack?
+        /// Contains detailed information about the container associated with the activity that prompted GuardDuty to generate a finding.
+        public var container: GuardDutyClientTypes.ContainerFindingResource?
+        /// Contains detailed information about the EC2 Image associated with the activity that prompted GuardDuty to generate a finding.
+        public var ec2Image: GuardDutyClientTypes.Ec2Image?
+        /// Contains information about the Amazon EC2 instance.
+        public var ec2Instance: GuardDutyClientTypes.Ec2Instance?
+        /// Contains detailed information about the EC2 launch template associated with the activity that prompted GuardDuty to generate a finding.
+        public var ec2LaunchTemplate: GuardDutyClientTypes.Ec2LaunchTemplate?
+        /// Contains information about the elastic network interface of the Amazon EC2 instance.
+        public var ec2NetworkInterface: GuardDutyClientTypes.Ec2NetworkInterface?
+        /// Contains detailed information about the EC2 VPC associated with the activity that prompted GuardDuty to generate a finding.
+        public var ec2Vpc: GuardDutyClientTypes.Ec2Vpc?
+        /// Contains detailed information about the Amazon ECS cluster associated with the activity that prompted GuardDuty to generate a finding.
+        public var ecsCluster: GuardDutyClientTypes.EcsCluster?
+        /// Contains detailed information about the Amazon ECS task associated with the activity that prompted GuardDuty to generate a finding.
+        public var ecsTask: GuardDutyClientTypes.EcsTask?
+        /// Contains detailed information about the Amazon EKS cluster associated with the activity that prompted GuardDuty to generate a finding.
+        public var eksCluster: GuardDutyClientTypes.EksCluster?
+        /// Contains detailed information about the IAM instance profile associated with the activity that prompted GuardDuty to generate a finding.
+        public var iamInstanceProfile: GuardDutyClientTypes.IamInstanceProfileV2?
+        /// Contains detailed information about the Kubernetes workload associated with the activity that prompted GuardDuty to generate a finding.
+        public var kubernetesWorkload: GuardDutyClientTypes.KubernetesWorkload?
+        /// Contains information about the Amazon S3 bucket.
+        public var s3Bucket: GuardDutyClientTypes.S3Bucket?
+        /// Contains information about the Amazon S3 object.
+        public var s3Object: GuardDutyClientTypes.S3Object?
+
+        public init(
+            accessKey: GuardDutyClientTypes.AccessKey? = nil,
+            autoscalingAutoScalingGroup: GuardDutyClientTypes.AutoscalingAutoScalingGroup? = nil,
+            bedrockGuardrail: GuardDutyClientTypes.BedrockGuardrailResource? = nil,
+            cloudformationStack: GuardDutyClientTypes.CloudformationStack? = nil,
+            container: GuardDutyClientTypes.ContainerFindingResource? = nil,
+            ec2Image: GuardDutyClientTypes.Ec2Image? = nil,
+            ec2Instance: GuardDutyClientTypes.Ec2Instance? = nil,
+            ec2LaunchTemplate: GuardDutyClientTypes.Ec2LaunchTemplate? = nil,
+            ec2NetworkInterface: GuardDutyClientTypes.Ec2NetworkInterface? = nil,
+            ec2Vpc: GuardDutyClientTypes.Ec2Vpc? = nil,
+            ecsCluster: GuardDutyClientTypes.EcsCluster? = nil,
+            ecsTask: GuardDutyClientTypes.EcsTask? = nil,
+            eksCluster: GuardDutyClientTypes.EksCluster? = nil,
+            iamInstanceProfile: GuardDutyClientTypes.IamInstanceProfileV2? = nil,
+            kubernetesWorkload: GuardDutyClientTypes.KubernetesWorkload? = nil,
+            s3Bucket: GuardDutyClientTypes.S3Bucket? = nil,
+            s3Object: GuardDutyClientTypes.S3Object? = nil
+        ) {
+            self.accessKey = accessKey
+            self.autoscalingAutoScalingGroup = autoscalingAutoScalingGroup
+            self.bedrockGuardrail = bedrockGuardrail
+            self.cloudformationStack = cloudformationStack
+            self.container = container
+            self.ec2Image = ec2Image
+            self.ec2Instance = ec2Instance
+            self.ec2LaunchTemplate = ec2LaunchTemplate
+            self.ec2NetworkInterface = ec2NetworkInterface
+            self.ec2Vpc = ec2Vpc
+            self.ecsCluster = ecsCluster
+            self.ecsTask = ecsTask
+            self.eksCluster = eksCluster
+            self.iamInstanceProfile = iamInstanceProfile
+            self.kubernetesWorkload = kubernetesWorkload
+            self.s3Bucket = s3Bucket
+            self.s3Object = s3Object
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum FindingResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessKey
+        case autoscalingAutoScalingGroup
+        /// An application-scoped Amazon Bedrock inference profile used to track invocation usage.
+        case bedrockApplicationInferenceProfile
+        /// An Amazon Bedrock custom model fine-tuned by the customer.
+        case bedrockCustomModel
+        /// A deployment of an Amazon Bedrock custom model.
+        case bedrockCustomModelDeployment
+        /// An Amazon Bedrock guardrail evaluated during a model invocation.
+        case bedrockGuardrail
+        /// An Amazon Bedrock imported model brought in from an external source.
+        case bedrockImportedModel
+        /// An Amazon Bedrock inference profile that routes model invocations across Regions.
+        case bedrockInferenceProfile
+        /// A managed prompt stored in Amazon Bedrock Prompt Management.
+        case bedrockPrompt
+        /// An Amazon Bedrock prompt router that selects a model per request.
+        case bedrockPromptRouter
+        /// An Amazon Bedrock model with provisioned throughput.
+        case bedrockProvisionedModel
+        case cloudformationStack
+        case container
+        case ec2Image
+        case ec2Instance
+        case ec2LaunchTemplate
+        case ec2NetworkInterface
+        case ec2Vpc
+        case ecsCluster
+        case ecsTask
+        case eksCluster
+        case iamInstanceProfile
+        case kubernetesWorkload
+        case s3Bucket
+        case s3Object
+        /// An Amazon SageMaker inference endpoint.
+        case sagemakerEndpoint
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FindingResourceType] {
+            return [
+                .accessKey,
+                .autoscalingAutoScalingGroup,
+                .bedrockApplicationInferenceProfile,
+                .bedrockCustomModel,
+                .bedrockCustomModelDeployment,
+                .bedrockGuardrail,
+                .bedrockImportedModel,
+                .bedrockInferenceProfile,
+                .bedrockPrompt,
+                .bedrockPromptRouter,
+                .bedrockProvisionedModel,
+                .cloudformationStack,
+                .container,
+                .ec2Image,
+                .ec2Instance,
+                .ec2LaunchTemplate,
+                .ec2NetworkInterface,
+                .ec2Vpc,
+                .ecsCluster,
+                .ecsTask,
+                .eksCluster,
+                .iamInstanceProfile,
+                .kubernetesWorkload,
+                .s3Bucket,
+                .s3Object,
+                .sagemakerEndpoint
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessKey: return "ACCESS_KEY"
+            case .autoscalingAutoScalingGroup: return "AUTOSCALING_AUTO_SCALING_GROUP"
+            case .bedrockApplicationInferenceProfile: return "BEDROCK_APPLICATION_INFERENCE_PROFILE"
+            case .bedrockCustomModel: return "BEDROCK_CUSTOM_MODEL"
+            case .bedrockCustomModelDeployment: return "BEDROCK_CUSTOM_MODEL_DEPLOYMENT"
+            case .bedrockGuardrail: return "BEDROCK_GUARDRAIL"
+            case .bedrockImportedModel: return "BEDROCK_IMPORTED_MODEL"
+            case .bedrockInferenceProfile: return "BEDROCK_INFERENCE_PROFILE"
+            case .bedrockPrompt: return "BEDROCK_PROMPT"
+            case .bedrockPromptRouter: return "BEDROCK_PROMPT_ROUTER"
+            case .bedrockProvisionedModel: return "BEDROCK_PROVISIONED_MODEL"
+            case .cloudformationStack: return "CLOUDFORMATION_STACK"
+            case .container: return "CONTAINER"
+            case .ec2Image: return "EC2_IMAGE"
+            case .ec2Instance: return "EC2_INSTANCE"
+            case .ec2LaunchTemplate: return "EC2_LAUNCH_TEMPLATE"
+            case .ec2NetworkInterface: return "EC2_NETWORK_INTERFACE"
+            case .ec2Vpc: return "EC2_VPC"
+            case .ecsCluster: return "ECS_CLUSTER"
+            case .ecsTask: return "ECS_TASK"
+            case .eksCluster: return "EKS_CLUSTER"
+            case .iamInstanceProfile: return "IAM_INSTANCE_PROFILE"
+            case .kubernetesWorkload: return "KUBERNETES_WORKLOAD"
+            case .s3Bucket: return "S3_BUCKET"
+            case .s3Object: return "S3_OBJECT"
+            case .sagemakerEndpoint: return "SAGEMAKER_ENDPOINT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a tag key-value pair.
+    public struct Tag: Swift.Sendable {
+        /// Describes the key associated with the tag.
+        public var key: Swift.String?
+        /// Describes the value associated with the tag key.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the Amazon Web Services resource that is associated with the GuardDuty finding.
+    public struct ResourceV2: Swift.Sendable {
+        /// The Amazon Web Services account ID to which the resource belongs.
+        public var accountId: Swift.String?
+        /// The cloud partition within the Amazon Web Services Region to which the resource belongs.
+        public var cloudPartition: Swift.String?
+        /// Contains information about the Amazon Web Services resource associated with the activity that prompted GuardDuty to generate a finding.
+        public var data: GuardDutyClientTypes.ResourceData?
+        /// The name of the resource.
+        public var name: Swift.String?
+        /// The Amazon Web Services Region where the resource belongs.
+        public var region: Swift.String?
+        /// The type of the Amazon Web Services resource.
+        /// This member is required.
+        public var resourceType: GuardDutyClientTypes.FindingResourceType?
+        /// The Amazon Web Services service of the resource.
+        public var service: Swift.String?
+        /// Contains information about the tags associated with the resource.
+        public var tags: [GuardDutyClientTypes.Tag]?
+        /// The unique identifier of the resource.
+        /// This member is required.
+        public var uid: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            data: GuardDutyClientTypes.ResourceData? = nil,
+            name: Swift.String? = nil,
+            region: Swift.String? = nil,
+            resourceType: GuardDutyClientTypes.FindingResourceType? = nil,
+            service: Swift.String? = nil,
+            tags: [GuardDutyClientTypes.Tag]? = nil,
+            uid: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.cloudPartition = cloudPartition
+            self.data = data
+            self.name = name
+            self.region = region
+            self.resourceType = resourceType
+            self.service = service
+            self.tags = tags
+            self.uid = uid
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum IndicatorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case attackTactic
+        case attackTechnique
+        case cryptominingDomain
+        case cryptominingIp
+        case cryptominingProcess
+        case highRiskApi
+        case maliciousDomain
+        case maliciousFile
+        case maliciousIp
+        case maliciousPackage
+        case maliciousProcess
+        case misconfiguration
+        case reachability
+        case sensitiveData
+        case suspiciousNetwork
+        case suspiciousProcess
+        case suspiciousUserAgent
+        case torIp
+        case unusualApiForAccount
+        case unusualAsnForAccount
+        case unusualAsnForUser
+        case vulnerability
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IndicatorType] {
+            return [
+                .attackTactic,
+                .attackTechnique,
+                .cryptominingDomain,
+                .cryptominingIp,
+                .cryptominingProcess,
+                .highRiskApi,
+                .maliciousDomain,
+                .maliciousFile,
+                .maliciousIp,
+                .maliciousPackage,
+                .maliciousProcess,
+                .misconfiguration,
+                .reachability,
+                .sensitiveData,
+                .suspiciousNetwork,
+                .suspiciousProcess,
+                .suspiciousUserAgent,
+                .torIp,
+                .unusualApiForAccount,
+                .unusualAsnForAccount,
+                .unusualAsnForUser,
+                .vulnerability
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .attackTactic: return "ATTACK_TACTIC"
+            case .attackTechnique: return "ATTACK_TECHNIQUE"
+            case .cryptominingDomain: return "CRYPTOMINING_DOMAIN"
+            case .cryptominingIp: return "CRYPTOMINING_IP"
+            case .cryptominingProcess: return "CRYPTOMINING_PROCESS"
+            case .highRiskApi: return "HIGH_RISK_API"
+            case .maliciousDomain: return "MALICIOUS_DOMAIN"
+            case .maliciousFile: return "MALICIOUS_FILE"
+            case .maliciousIp: return "MALICIOUS_IP"
+            case .maliciousPackage: return "MALICIOUS_PACKAGE"
+            case .maliciousProcess: return "MALICIOUS_PROCESS"
+            case .misconfiguration: return "MISCONFIGURATION"
+            case .reachability: return "REACHABILITY"
+            case .sensitiveData: return "SENSITIVE_DATA"
+            case .suspiciousNetwork: return "SUSPICIOUS_NETWORK"
+            case .suspiciousProcess: return "SUSPICIOUS_PROCESS"
+            case .suspiciousUserAgent: return "SUSPICIOUS_USER_AGENT"
+            case .torIp: return "TOR_IP"
+            case .unusualApiForAccount: return "UNUSUAL_API_FOR_ACCOUNT"
+            case .unusualAsnForAccount: return "UNUSUAL_ASN_FOR_ACCOUNT"
+            case .unusualAsnForUser: return "UNUSUAL_ASN_FOR_USER"
+            case .vulnerability: return "VULNERABILITY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the indicators that include a set of signals observed in an attack sequence.
+    public struct Indicator: Swift.Sendable {
+        /// Specific indicator keys observed in the attack sequence. For description of the valid values for key, see [Attack sequence finding details](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-summary.html#guardduty-extended-threat-detection-attack-sequence-finding-details) in the Amazon GuardDuty User Guide.
+        /// This member is required.
+        public var key: GuardDutyClientTypes.IndicatorType?
+        /// Title describing the indicator.
+        public var title: Swift.String?
+        /// Values associated with each indicator key. For example, if the indicator key is SUSPICIOUS_NETWORK, then the value will be the name of the network. If the indicator key is ATTACK_TACTIC, then the value will be one of the MITRE tactics.
+        public var values: [Swift.String]?
+
+        public init(
+            key: GuardDutyClientTypes.IndicatorType? = nil,
+            title: Swift.String? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.key = key
+            self.title = title
+            self.values = values
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum SignalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cloudTrail
+        case dnsLogs
+        case eksAuditLogs
+        case finding
+        case flowLogs
+        case runtimeMonitoring
+        case s3DataEvents
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SignalType] {
+            return [
+                .cloudTrail,
+                .dnsLogs,
+                .eksAuditLogs,
+                .finding,
+                .flowLogs,
+                .runtimeMonitoring,
+                .s3DataEvents
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cloudTrail: return "CLOUD_TRAIL"
+            case .dnsLogs: return "DNS_LOGS"
+            case .eksAuditLogs: return "EKS_AUDIT_LOGS"
+            case .finding: return "FINDING"
+            case .flowLogs: return "FLOW_LOGS"
+            case .runtimeMonitoring: return "RUNTIME_MONITORING"
+            case .s3DataEvents: return "S3_DATA_EVENTS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the signals involved in the attack sequence.
+    public struct Signal: Swift.Sendable {
+        /// Contains information about the activities, such as API calls, that were observed for this signal.
+        public var activities: [GuardDutyClientTypes.Activity]?
+        /// Information about the IDs of the threat actors involved in the signal.
+        public var actorIds: [Swift.String]?
+        /// The number of times this signal was observed.
+        /// This member is required.
+        public var count: Swift.Int?
+        /// The timestamp when the first finding or activity related to this signal was observed.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the signal.
+        public var description: Swift.String?
+        /// Information about the endpoint IDs associated with this signal.
+        public var endpointIds: [Swift.String]?
+        /// The timestamp when the first finding or activity related to this signal was observed.
+        /// This member is required.
+        public var firstSeenAt: Foundation.Date?
+        /// The timestamp when the last finding or activity related to this signal was observed.
+        /// This member is required.
+        public var lastSeenAt: Foundation.Date?
+        /// The name of the signal. For example, when signal type is FINDING, the signal name is the name of the finding.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Information about the unique identifiers of the resources involved in the signal.
+        public var resourceUids: [Swift.String]?
+        /// The severity associated with the signal. For more information about severity, see [Findings severity levels](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html) in the Amazon GuardDuty User Guide.
+        public var severity: Swift.Double?
+        /// Contains information about the indicators associated with the signals.
+        public var signalIndicators: [GuardDutyClientTypes.Indicator]?
+        /// The type of the signal used to identify an attack sequence. Signals can be GuardDuty findings or activities observed in data sources that GuardDuty monitors. For more information, see [Foundational data sources](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html) in the Amazon GuardDuty User Guide. A signal type can be one of the valid values listed in this API. Here are the related descriptions:
+        ///
+        /// * FINDING - Individually generated GuardDuty finding.
+        ///
+        /// * CLOUD_TRAIL - Activity observed from CloudTrail logs
+        ///
+        /// * S3_DATA_EVENTS - Activity observed from CloudTrail data events for S3. Activities associated with this type will show up only when you have enabled GuardDuty S3 Protection feature in your account. For more information about S3 Protection and steps to enable it, see [S3 Protection](https://docs.aws.amazon.com/guardduty/latest/ug/s3-protection.html) in the Amazon GuardDuty User Guide.
+        /// This member is required.
+        public var type: GuardDutyClientTypes.SignalType?
+        /// The unique identifier of the signal.
+        /// This member is required.
+        public var uid: Swift.String?
+        /// The timestamp when this signal was last observed.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            activities: [GuardDutyClientTypes.Activity]? = nil,
+            actorIds: [Swift.String]? = nil,
+            count: Swift.Int? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            endpointIds: [Swift.String]? = nil,
+            firstSeenAt: Foundation.Date? = nil,
+            lastSeenAt: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            resourceUids: [Swift.String]? = nil,
+            severity: Swift.Double? = nil,
+            signalIndicators: [GuardDutyClientTypes.Indicator]? = nil,
+            type: GuardDutyClientTypes.SignalType? = nil,
+            uid: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.activities = activities
+            self.actorIds = actorIds
+            self.count = count
+            self.createdAt = createdAt
+            self.description = description
+            self.endpointIds = endpointIds
+            self.firstSeenAt = firstSeenAt
+            self.lastSeenAt = lastSeenAt
+            self.name = name
+            self.resourceUids = resourceUids
+            self.severity = severity
+            self.signalIndicators = signalIndicators
+            self.type = type
+            self.uid = uid
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the GuardDuty attack sequence finding.
+    public struct Sequence: Swift.Sendable {
+        /// Contains information about the actors involved in the attack sequence.
+        public var actors: [GuardDutyClientTypes.Actor]?
+        /// Additional types of sequences that may be associated with the attack sequence finding, providing further context about the nature of the detected threat.
+        public var additionalSequenceTypes: [Swift.String]?
+        /// Description of the attack sequence.
+        /// This member is required.
+        public var description: Swift.String?
+        /// Contains information about the network endpoints that were used in the attack sequence.
+        public var endpoints: [GuardDutyClientTypes.NetworkEndpoint]?
+        /// Contains information about the resources involved in the attack sequence.
+        public var resources: [GuardDutyClientTypes.ResourceV2]?
+        /// Contains information about the indicators observed in the attack sequence.
+        public var sequenceIndicators: [GuardDutyClientTypes.Indicator]?
+        /// Contains information about the signals involved in the attack sequence.
+        /// This member is required.
+        public var signals: [GuardDutyClientTypes.Signal]?
+        /// Unique identifier of the attack sequence.
+        /// This member is required.
+        public var uid: Swift.String?
+
+        public init(
+            actors: [GuardDutyClientTypes.Actor]? = nil,
+            additionalSequenceTypes: [Swift.String]? = nil,
+            description: Swift.String? = nil,
+            endpoints: [GuardDutyClientTypes.NetworkEndpoint]? = nil,
+            resources: [GuardDutyClientTypes.ResourceV2]? = nil,
+            sequenceIndicators: [GuardDutyClientTypes.Indicator]? = nil,
+            signals: [GuardDutyClientTypes.Signal]? = nil,
+            uid: Swift.String? = nil
+        ) {
+            self.actors = actors
+            self.additionalSequenceTypes = additionalSequenceTypes
+            self.description = description
+            self.endpoints = endpoints
+            self.resources = resources
+            self.sequenceIndicators = sequenceIndicators
+            self.signals = signals
+            self.uid = uid
         }
     }
 }
@@ -4827,12 +8428,445 @@ extension GuardDutyClientTypes {
     public struct Detection: Swift.Sendable {
         /// The details about the anomalous activity that caused GuardDuty to generate the finding.
         public var anomaly: GuardDutyClientTypes.Anomaly?
+        /// The details about the attack sequence.
+        public var sequence: GuardDutyClientTypes.Sequence?
 
         public init(
-            anomaly: GuardDutyClientTypes.Anomaly? = nil
-        )
-        {
+            anomaly: GuardDutyClientTypes.Anomaly? = nil,
+            sequence: GuardDutyClientTypes.Sequence? = nil
+        ) {
             self.anomaly = anomaly
+            self.sequence = sequence
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum DetectionRuleConfigurationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case failed
+        case processing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DetectionRuleConfigurationStatus] {
+            return [
+                .active,
+                .failed,
+                .processing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .failed: return "FAILED"
+            case .processing: return "PROCESSING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum DetectionRuleDataSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cloudtrailManagementEvent
+        case runtimeMonitoring
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DetectionRuleDataSource] {
+            return [
+                .cloudtrailManagementEvent,
+                .runtimeMonitoring
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cloudtrailManagementEvent: return "CloudTrailManagementEvent"
+            case .runtimeMonitoring: return "RuntimeMonitoring"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// The requirements for running a Runtime Monitoring custom detection rule on Amazon EC2.
+    public struct DetectionRuleEc2Requirements: Swift.Sendable {
+        /// The minimum GuardDuty agent version required to run the rule on Amazon EC2.
+        public var minAgentVersion: Swift.String?
+
+        public init(
+            minAgentVersion: Swift.String? = nil
+        ) {
+            self.minAgentVersion = minAgentVersion
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// The requirements for running a Runtime Monitoring custom detection rule on Amazon ECS with the Fargate launch type.
+    public struct DetectionRuleEcsFargateRequirements: Swift.Sendable {
+        /// The minimum GuardDuty agent version required to run the rule on Amazon ECS with the Fargate launch type.
+        public var minAgentVersion: Swift.String?
+
+        public init(
+            minAgentVersion: Swift.String? = nil
+        ) {
+            self.minAgentVersion = minAgentVersion
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// The requirements for running a Runtime Monitoring custom detection rule on Amazon EKS.
+    public struct DetectionRuleEksRequirements: Swift.Sendable {
+        /// The minimum GuardDuty agent version required to run the rule on Amazon EKS.
+        public var minAgentVersion: Swift.String?
+
+        public init(
+            minAgentVersion: Swift.String? = nil
+        ) {
+            self.minAgentVersion = minAgentVersion
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum DetectionRuleFilterCondition: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case contains
+        case equals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DetectionRuleFilterCondition] {
+            return [
+                .contains,
+                .equals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contains: return "CONTAINS"
+            case .equals: return "EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum FilterFieldName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dataSource
+        case description
+        case name
+        case service
+        case severity
+        case tactic
+        case technique
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FilterFieldName] {
+            return [
+                .dataSource,
+                .description,
+                .name,
+                .service,
+                .severity,
+                .tactic,
+                .technique
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dataSource: return "dataSource"
+            case .description: return "description"
+            case .name: return "name"
+            case .service: return "service"
+            case .severity: return "severity"
+            case .tactic: return "tactic"
+            case .technique: return "technique"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains filter criteria for listing custom detection rules or associations.
+    public struct DetectionRuleFilter: Swift.Sendable {
+        /// The condition to apply to the filter. For example, EQUALS or CONTAINS.
+        public var condition: GuardDutyClientTypes.DetectionRuleFilterCondition?
+        /// The name of the field to filter by.
+        /// This member is required.
+        public var name: GuardDutyClientTypes.FilterFieldName?
+        /// The values to match against the specified filter name.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            condition: GuardDutyClientTypes.DetectionRuleFilterCondition? = nil,
+            name: GuardDutyClientTypes.FilterFieldName? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.condition = condition
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains the organization-level configuration for a custom detection rule.
+    public struct DetectionRuleOrgConfiguration: Swift.Sendable {
+        /// The timestamp when the organization configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// A list of member account IDs excluded from the organization configuration. Mutually exclusive with IncludeAccountIds.
+        /// This member is required.
+        public var excludeAccountIds: [Swift.String]?
+        /// The timestamp when the organization configuration expires.
+        public var expiresAt: Foundation.Date?
+        /// A list of member account IDs included in the organization configuration. Mutually exclusive with ExcludeAccountIds.
+        /// This member is required.
+        public var includeAccountIds: [Swift.String]?
+        /// The execution mode of the organization configuration. Valid values: LIVE | DRY_RUN.
+        /// This member is required.
+        public var mode: GuardDutyClientTypes.AssociationMode?
+        /// The unique identifier for the custom detection rule.
+        /// This member is required.
+        public var ruleId: Swift.String?
+        /// The configuration status. Valid values: ACTIVE | PROCESSING | FAILED.
+        /// This member is required.
+        public var status: GuardDutyClientTypes.DetectionRuleConfigurationStatus?
+        /// The reason for the current configuration status.
+        public var statusReason: Swift.String?
+        /// The timestamp when the organization configuration was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            excludeAccountIds: [Swift.String]? = nil,
+            expiresAt: Foundation.Date? = nil,
+            includeAccountIds: [Swift.String]? = nil,
+            mode: GuardDutyClientTypes.AssociationMode? = nil,
+            ruleId: Swift.String? = nil,
+            status: GuardDutyClientTypes.DetectionRuleConfigurationStatus? = nil,
+            statusReason: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.excludeAccountIds = excludeAccountIds
+            self.expiresAt = expiresAt
+            self.includeAccountIds = includeAccountIds
+            self.mode = mode
+            self.ruleId = ruleId
+            self.status = status
+            self.statusReason = statusReason
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains summary information about an organization-level configuration for a custom detection rule.
+    public struct DetectionRuleOrgConfigurationSummary: Swift.Sendable {
+        /// The timestamp when the organization configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when the organization configuration expires.
+        public var expiresAt: Foundation.Date?
+        /// The rule execution mode.
+        /// This member is required.
+        public var mode: GuardDutyClientTypes.AssociationMode?
+        /// The unique identifier for the custom detection rule.
+        /// This member is required.
+        public var ruleId: Swift.String?
+        /// The configuration status.
+        /// This member is required.
+        public var status: GuardDutyClientTypes.DetectionRuleConfigurationStatus?
+        /// The reason for the current configuration status.
+        public var statusReason: Swift.String?
+        /// The timestamp when the organization configuration was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            expiresAt: Foundation.Date? = nil,
+            mode: GuardDutyClientTypes.AssociationMode? = nil,
+            ruleId: Swift.String? = nil,
+            status: GuardDutyClientTypes.DetectionRuleConfigurationStatus? = nil,
+            statusReason: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.expiresAt = expiresAt
+            self.mode = mode
+            self.ruleId = ruleId
+            self.status = status
+            self.statusReason = statusReason
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// The platforms on which a Runtime Monitoring custom detection rule can run. A member's presence is the support statement: when present, the rule runs on that platform and minAgentVersion is the minimum GuardDuty agent version required there. When absent, the rule cannot run on that platform at any agent version.
+    public struct DetectionRuleRuntimePlatforms: Swift.Sendable {
+        /// The requirements for running the rule on Amazon EC2.
+        public var ec2: GuardDutyClientTypes.DetectionRuleEc2Requirements?
+        /// The requirements for running the rule on Amazon ECS with the Fargate launch type.
+        public var ecsFargate: GuardDutyClientTypes.DetectionRuleEcsFargateRequirements?
+        /// The requirements for running the rule on Amazon EKS.
+        public var eks: GuardDutyClientTypes.DetectionRuleEksRequirements?
+
+        public init(
+            ec2: GuardDutyClientTypes.DetectionRuleEc2Requirements? = nil,
+            ecsFargate: GuardDutyClientTypes.DetectionRuleEcsFargateRequirements? = nil,
+            eks: GuardDutyClientTypes.DetectionRuleEksRequirements? = nil
+        ) {
+            self.ec2 = ec2
+            self.ecsFargate = ecsFargate
+            self.eks = eks
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains Runtime Monitoring-specific details for a custom detection rule.
+    public struct DetectionRuleRuntimeMonitoringDetails: Swift.Sendable {
+        /// The platforms on which the rule can run. The presence of a platform member indicates that the rule is supported on that platform; the absence of a member indicates that the rule cannot run on that platform at any agent version.
+        public var platforms: GuardDutyClientTypes.DetectionRuleRuntimePlatforms?
+
+        public init(
+            platforms: GuardDutyClientTypes.DetectionRuleRuntimePlatforms? = nil
+        ) {
+            self.platforms = platforms
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum DetectionRuleSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DetectionRuleSeverity] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum DetectionSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazon
+        case bitdefender
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DetectionSource] {
+            return [
+                .amazon,
+                .bitdefender
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazon: return "AMAZON"
+            case .bitdefender: return "BITDEFENDER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ManagedBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case guarddutyPolicy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ManagedBy] {
+            return [
+                .guarddutyPolicy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .guarddutyPolicy: return "GUARDDUTY_POLICY"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -4841,6 +8875,8 @@ extension GuardDutyClientTypes {
 
     /// Information about the additional configuration.
     public struct DetectorAdditionalConfigurationResult: Swift.Sendable {
+        /// Indicates what manages the additional configuration. A value of GUARDDUTY_POLICY means a GuardDuty policy manages the additional configuration.
+        public var managedBy: GuardDutyClientTypes.ManagedBy?
         /// Name of the additional configuration.
         public var name: GuardDutyClientTypes.FeatureAdditionalConfiguration?
         /// Status of the additional configuration.
@@ -4849,11 +8885,12 @@ extension GuardDutyClientTypes {
         public var updatedAt: Foundation.Date?
 
         public init(
+            managedBy: GuardDutyClientTypes.ManagedBy? = nil,
             name: GuardDutyClientTypes.FeatureAdditionalConfiguration? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
+            self.managedBy = managedBy
             self.name = name
             self.status = status
             self.updatedAt = updatedAt
@@ -4864,6 +8901,8 @@ extension GuardDutyClientTypes {
 extension GuardDutyClientTypes {
 
     public enum DetectorFeatureResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiAnalyst
+        case aiProtection
         case cloudTrail
         case dnsLogs
         case ebsMalwareProtection
@@ -4878,6 +8917,8 @@ extension GuardDutyClientTypes {
 
         public static var allCases: [DetectorFeatureResult] {
             return [
+                .aiAnalyst,
+                .aiProtection,
                 .cloudTrail,
                 .dnsLogs,
                 .ebsMalwareProtection,
@@ -4898,6 +8939,8 @@ extension GuardDutyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aiAnalyst: return "AI_ANALYST"
+            case .aiProtection: return "AI_PROTECTION"
             case .cloudTrail: return "CLOUD_TRAIL"
             case .dnsLogs: return "DNS_LOGS"
             case .ebsMalwareProtection: return "EBS_MALWARE_PROTECTION"
@@ -4920,6 +8963,8 @@ extension GuardDutyClientTypes {
     public struct DetectorFeatureConfigurationResult: Swift.Sendable {
         /// Additional configuration for a resource.
         public var additionalConfiguration: [GuardDutyClientTypes.DetectorAdditionalConfigurationResult]?
+        /// Indicates what manages the feature. A value of GUARDDUTY_POLICY means a GuardDuty policy manages the feature.
+        public var managedBy: GuardDutyClientTypes.ManagedBy?
         /// Indicates the name of the feature that can be enabled for the detector.
         public var name: GuardDutyClientTypes.DetectorFeatureResult?
         /// Indicates the status of the feature that is enabled for the detector.
@@ -4929,12 +8974,13 @@ extension GuardDutyClientTypes {
 
         public init(
             additionalConfiguration: [GuardDutyClientTypes.DetectorAdditionalConfigurationResult]? = nil,
+            managedBy: GuardDutyClientTypes.ManagedBy? = nil,
             name: GuardDutyClientTypes.DetectorFeatureResult? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
+            self.managedBy = managedBy
             self.name = name
             self.status = status
             self.updatedAt = updatedAt
@@ -4978,8 +9024,7 @@ public struct DisableOrganizationAdminAccountInput: Swift.Sendable {
 
     public init(
         adminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
     }
 }
@@ -4996,8 +9041,7 @@ public struct DisassociateFromAdministratorAccountInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -5015,8 +9059,7 @@ public struct DisassociateFromMasterAccountInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -5038,8 +9081,7 @@ public struct DisassociateMembersInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -5052,9 +9094,38 @@ public struct DisassociateMembersOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about an EBS snapshot that was scanned for malware.
+    public struct EbsSnapshot: Swift.Sendable {
+        /// The device name of the EBS snapshot that was scanned.
+        public var deviceName: Swift.String?
+
+        public init(
+            deviceName: Swift.String? = nil
+        ) {
+            self.deviceName = deviceName
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains details about the EBS snapshot that was scanned for malware.
+    public struct EbsSnapshotDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the EBS snapshot.
+        public var snapshotArn: Swift.String?
+
+        public init(
+            snapshotArn: Swift.String? = nil
+        ) {
+            self.snapshotArn = snapshotArn
+        }
     }
 }
 
@@ -5099,8 +9170,7 @@ extension GuardDutyClientTypes {
         public init(
             scannedVolumeDetails: [GuardDutyClientTypes.VolumeDetail]? = nil,
             skippedVolumeDetails: [GuardDutyClientTypes.VolumeDetail]? = nil
-        )
-        {
+        ) {
             self.scannedVolumeDetails = scannedVolumeDetails
             self.skippedVolumeDetails = skippedVolumeDetails
         }
@@ -5122,8 +9192,7 @@ extension GuardDutyClientTypes {
             count: Swift.Int? = nil,
             severity: Swift.String? = nil,
             threatName: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.severity = severity
             self.threatName = threatName
@@ -5146,8 +9215,7 @@ extension GuardDutyClientTypes {
             files: Swift.Int? = nil,
             totalGb: Swift.Int? = nil,
             volumes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.files = files
             self.totalGb = totalGb
             self.volumes = volumes
@@ -5173,8 +9241,7 @@ extension GuardDutyClientTypes {
             filePath: Swift.String? = nil,
             hash: Swift.String? = nil,
             volumeArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileName = fileName
             self.filePath = filePath
             self.hash = hash
@@ -5201,8 +9268,7 @@ extension GuardDutyClientTypes {
             itemCount: Swift.Int? = nil,
             name: Swift.String? = nil,
             severity: Swift.String? = nil
-        )
-        {
+        ) {
             self.filePaths = filePaths
             self.itemCount = itemCount
             self.name = name
@@ -5229,8 +9295,7 @@ extension GuardDutyClientTypes {
             shortened: Swift.Bool? = nil,
             threatNames: [GuardDutyClientTypes.ScanThreatName]? = nil,
             uniqueThreatNameCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.itemCount = itemCount
             self.shortened = shortened
             self.threatNames = threatNames
@@ -5248,8 +9313,7 @@ extension GuardDutyClientTypes {
 
         public init(
             files: Swift.Int? = nil
-        )
-        {
+        ) {
             self.files = files
         }
     }
@@ -5273,8 +9337,7 @@ extension GuardDutyClientTypes {
             scannedItemCount: GuardDutyClientTypes.ScannedItemCount? = nil,
             threatDetectedByName: GuardDutyClientTypes.ThreatDetectedByName? = nil,
             threatsDetectedItemCount: GuardDutyClientTypes.ThreatsDetectedItemCount? = nil
-        )
-        {
+        ) {
             self.highestSeverityThreatDetails = highestSeverityThreatDetails
             self.scannedItemCount = scannedItemCount
             self.threatDetectedByName = threatDetectedByName
@@ -5310,8 +9373,7 @@ extension GuardDutyClientTypes {
             scanType: GuardDutyClientTypes.ScanType? = nil,
             sources: [Swift.String]? = nil,
             triggerFindingId: Swift.String? = nil
-        )
-        {
+        ) {
             self.scanCompletedAt = scanCompletedAt
             self.scanDetections = scanDetections
             self.scanId = scanId
@@ -5325,20 +9387,15 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
-    /// Contains information about a tag key-value pair.
-    public struct Tag: Swift.Sendable {
-        /// Describes the key associated with the tag.
-        public var key: Swift.String?
-        /// Describes the value associated with the tag key.
-        public var value: Swift.String?
+    /// Contains details about the EC2 AMI that was scanned.
+    public struct Ec2ImageDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the EC2 AMI.
+        public var imageArn: Swift.String?
 
         public init(
-            key: Swift.String? = nil,
-            value: Swift.String? = nil
-        )
-        {
-            self.key = key
-            self.value = value
+            imageArn: Swift.String? = nil
+        ) {
+            self.imageArn = imageArn
         }
     }
 }
@@ -5352,8 +9409,7 @@ extension GuardDutyClientTypes {
 
         public init(
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.path = path
         }
     }
@@ -5371,8 +9427,7 @@ extension GuardDutyClientTypes {
         public init(
             hostPath: GuardDutyClientTypes.HostPath? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.hostPath = hostPath
             self.name = name
         }
@@ -5418,8 +9473,7 @@ extension GuardDutyClientTypes {
             taskCreatedAt: Foundation.Date? = nil,
             version: Swift.String? = nil,
             volumes: [GuardDutyClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.containers = containers
             self.definitionArn = definitionArn
@@ -5465,8 +9519,7 @@ extension GuardDutyClientTypes {
             status: Swift.String? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil,
             taskDetails: GuardDutyClientTypes.EcsTaskDetails? = nil
-        )
-        {
+        ) {
             self.activeServicesCount = activeServicesCount
             self.arn = arn
             self.name = name
@@ -5503,8 +9556,7 @@ extension GuardDutyClientTypes {
             status: Swift.String? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.name = name
@@ -5522,8 +9574,7 @@ public struct EnableOrganizationAdminAccountInput: Swift.Sendable {
 
     public init(
         adminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
     }
 }
@@ -5548,8 +9599,7 @@ extension GuardDutyClientTypes {
             threatFileSha256: Swift.String? = nil,
             threatListName: Swift.String? = nil,
             threatNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.threatFileSha256 = threatFileSha256
             self.threatListName = threatListName
             self.threatNames = threatNames
@@ -5566,8 +9616,7 @@ extension GuardDutyClientTypes {
 
         public init(
             threatIntelligenceDetails: [GuardDutyClientTypes.ThreatIntelligenceDetail]? = nil
-        )
-        {
+        ) {
             self.threatIntelligenceDetails = threatIntelligenceDetails
         }
     }
@@ -5598,71 +9647,6 @@ extension GuardDutyClientTypes {
             case .useful: return "USEFUL"
             case let .sdkUnknown(s): return s
             }
-        }
-    }
-}
-
-extension GuardDutyClientTypes {
-
-    /// Contains information about the EC2 instance profile.
-    public struct IamInstanceProfile: Swift.Sendable {
-        /// The profile ARN of the EC2 instance.
-        public var arn: Swift.String?
-        /// The profile ID of the EC2 instance.
-        public var id: Swift.String?
-
-        public init(
-            arn: Swift.String? = nil,
-            id: Swift.String? = nil
-        )
-        {
-            self.arn = arn
-            self.id = id
-        }
-    }
-}
-
-extension GuardDutyClientTypes {
-
-    /// Contains other private IP address information of the EC2 instance.
-    public struct PrivateIpAddressDetails: Swift.Sendable {
-        /// The private DNS name of the EC2 instance.
-        public var privateDnsName: Swift.String?
-        /// The private IP address of the EC2 instance.
-        public var privateIpAddress: Swift.String?
-
-        public init(
-            privateDnsName: Swift.String? = nil,
-            privateIpAddress: Swift.String? = nil
-        )
-        {
-            self.privateDnsName = privateDnsName
-            self.privateIpAddress = privateIpAddress
-        }
-    }
-}
-
-extension GuardDutyClientTypes.PrivateIpAddressDetails: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "PrivateIpAddressDetails(privateDnsName: \(Swift.String(describing: privateDnsName)), privateIpAddress: \"CONTENT_REDACTED\")"}
-}
-
-extension GuardDutyClientTypes {
-
-    /// Contains information about the security groups associated with the EC2 instance.
-    public struct SecurityGroup: Swift.Sendable {
-        /// The security group ID of the EC2 instance.
-        public var groupId: Swift.String?
-        /// The security group name of the EC2 instance.
-        public var groupName: Swift.String?
-
-        public init(
-            groupId: Swift.String? = nil,
-            groupName: Swift.String? = nil
-        )
-        {
-            self.groupId = groupId
-            self.groupName = groupName
         }
     }
 }
@@ -5703,8 +9687,7 @@ extension GuardDutyClientTypes {
             securityGroups: [GuardDutyClientTypes.SecurityGroup]? = nil,
             subnetId: Swift.String? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipv6Addresses = ipv6Addresses
             self.networkInterfaceId = networkInterfaceId
             self.privateDnsName = privateDnsName
@@ -5722,26 +9705,6 @@ extension GuardDutyClientTypes {
 extension GuardDutyClientTypes.NetworkInterface: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "NetworkInterface(ipv6Addresses: \(Swift.String(describing: ipv6Addresses)), networkInterfaceId: \(Swift.String(describing: networkInterfaceId)), privateDnsName: \(Swift.String(describing: privateDnsName)), privateIpAddresses: \(Swift.String(describing: privateIpAddresses)), publicDnsName: \(Swift.String(describing: publicDnsName)), publicIp: \(Swift.String(describing: publicIp)), securityGroups: \(Swift.String(describing: securityGroups)), subnetId: \(Swift.String(describing: subnetId)), vpcId: \(Swift.String(describing: vpcId)), privateIpAddress: \"CONTENT_REDACTED\")"}
-}
-
-extension GuardDutyClientTypes {
-
-    /// Contains information about the product code for the EC2 instance.
-    public struct ProductCode: Swift.Sendable {
-        /// The product code information.
-        public var code: Swift.String?
-        /// The product code type.
-        public var productType: Swift.String?
-
-        public init(
-            code: Swift.String? = nil,
-            productType: Swift.String? = nil
-        )
-        {
-            self.code = code
-            self.productType = productType
-        }
-    }
 }
 
 extension GuardDutyClientTypes {
@@ -5789,8 +9752,7 @@ extension GuardDutyClientTypes {
             platform: Swift.String? = nil,
             productCodes: [GuardDutyClientTypes.ProductCode]? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.availabilityZone = availabilityZone
             self.iamInstanceProfile = iamInstanceProfile
             self.imageDescription = imageDescription
@@ -5820,8 +9782,7 @@ extension GuardDutyClientTypes {
         public init(
             groups: [Swift.String]? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.groups = groups
             self.username = username
         }
@@ -5849,8 +9810,7 @@ extension GuardDutyClientTypes {
             sessionName: [Swift.String]? = nil,
             uid: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.groups = groups
             self.impersonatedUser = impersonatedUser
             self.sessionName = sessionName
@@ -5896,8 +9856,7 @@ extension GuardDutyClientTypes {
             type: Swift.String? = nil,
             uid: Swift.String? = nil,
             volumes: [GuardDutyClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.containers = containers
             self.hostIPC = hostIPC
             self.hostNetwork = hostNetwork
@@ -5924,8 +9883,7 @@ extension GuardDutyClientTypes {
         public init(
             kubernetesUserDetails: GuardDutyClientTypes.KubernetesUserDetails? = nil,
             kubernetesWorkloadDetails: GuardDutyClientTypes.KubernetesWorkloadDetails? = nil
-        )
-        {
+        ) {
             self.kubernetesUserDetails = kubernetesUserDetails
             self.kubernetesWorkloadDetails = kubernetesWorkloadDetails
         }
@@ -5947,8 +9905,7 @@ extension GuardDutyClientTypes {
             securityGroups: [GuardDutyClientTypes.SecurityGroup]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.securityGroups = securityGroups
             self.subnetIds = subnetIds
             self.vpcId = vpcId
@@ -5989,8 +9946,7 @@ extension GuardDutyClientTypes {
             role: Swift.String? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil,
             vpcConfig: GuardDutyClientTypes.VpcConfig? = nil
-        )
-        {
+        ) {
             self.description = description
             self.functionArn = functionArn
             self.functionName = functionName
@@ -6006,6 +9962,21 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
+    /// Contains information about the AI model involved in a finding.
+    public struct ModelDetail: Swift.Sendable {
+        /// The identifier of the AI model.
+        public var modelId: Swift.String?
+
+        public init(
+            modelId: Swift.String? = nil
+        ) {
+            self.modelId = modelId
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
     /// Contains information about the resource type RDSDBInstance involved in a GuardDuty finding.
     public struct RdsDbInstanceDetails: Swift.Sendable {
         /// The identifier of the database cluster that contains the database instance ID involved in the finding.
@@ -6014,6 +9985,8 @@ extension GuardDutyClientTypes {
         public var dbInstanceArn: Swift.String?
         /// The identifier associated to the database instance that was involved in the finding.
         public var dbInstanceIdentifier: Swift.String?
+        /// The unique ID of the database resource involved in the activity that prompted GuardDuty to generate the finding.
+        public var dbiResourceId: Swift.String?
         /// The database engine of the database instance involved in the finding.
         public var engine: Swift.String?
         /// The version of the database engine that was involved in the finding.
@@ -6025,14 +9998,15 @@ extension GuardDutyClientTypes {
             dbClusterIdentifier: Swift.String? = nil,
             dbInstanceArn: Swift.String? = nil,
             dbInstanceIdentifier: Swift.String? = nil,
+            dbiResourceId: Swift.String? = nil,
             engine: Swift.String? = nil,
             engineVersion: Swift.String? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.dbClusterIdentifier = dbClusterIdentifier
             self.dbInstanceArn = dbInstanceArn
             self.dbInstanceIdentifier = dbInstanceIdentifier
+            self.dbiResourceId = dbiResourceId
             self.engine = engine
             self.engineVersion = engineVersion
             self.tags = tags
@@ -6061,8 +10035,7 @@ extension GuardDutyClientTypes {
             database: Swift.String? = nil,
             ssl: Swift.String? = nil,
             user: Swift.String? = nil
-        )
-        {
+        ) {
             self.application = application
             self.authMethod = authMethod
             self.database = database
@@ -6088,7 +10061,7 @@ extension GuardDutyClientTypes {
         public var engine: Swift.String?
         /// The version of the database engine.
         public var engineVersion: Swift.String?
-        /// Information about the tag-key value pair.
+        /// Information about the tag key-value pair.
         public var tags: [GuardDutyClientTypes.Tag]?
 
         public init(
@@ -6099,8 +10072,7 @@ extension GuardDutyClientTypes {
             engine: Swift.String? = nil,
             engineVersion: Swift.String? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.dbClusterIdentifier = dbClusterIdentifier
             self.dbShardGroupArn = dbShardGroupArn
             self.dbShardGroupIdentifier = dbShardGroupIdentifier
@@ -6114,6 +10086,49 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
+    /// Contains information about the time range within the continuous backup in Amazon Web Services Backup that was scanned for a point-in-time recovery resource.
+    public struct ScanConfigurationContinuousScanDetails: Swift.Sendable {
+        /// The timestamp representing the end of the time range that was scanned.
+        /// This member is required.
+        public var endTime: Foundation.Date?
+        /// The timestamp representing the start of the time range that was scanned.
+        public var startTime: Foundation.Date?
+
+        public init(
+            endTime: Foundation.Date? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.endTime = endTime
+            self.startTime = startTime
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains details about the backup recovery point.
+    public struct RecoveryPointDetails: Swift.Sendable {
+        /// The name of the backup vault containing the recovery point.
+        public var backupVaultName: Swift.String?
+        /// Contains information about the time range within the continuous backup in Amazon Web Services Backup that was scanned for a point-in-time recovery resource.
+        public var continuousScanDetails: GuardDutyClientTypes.ScanConfigurationContinuousScanDetails?
+        /// The Amazon Resource Name (ARN) of the recovery point.
+        public var recoveryPointArn: Swift.String?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            continuousScanDetails: GuardDutyClientTypes.ScanConfigurationContinuousScanDetails? = nil,
+            recoveryPointArn: Swift.String? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.continuousScanDetails = continuousScanDetails
+            self.recoveryPointArn = recoveryPointArn
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
     /// Contains information on the owner of the bucket.
     public struct Owner: Swift.Sendable {
         /// The canonical user ID of the bucket owner. For information about locating your canonical user ID see [Finding Your Account Canonical User ID.](https://docs.aws.amazon.com/general/latest/gr/acct-identifiers.html#FindingCanonicalId)
@@ -6121,8 +10136,7 @@ extension GuardDutyClientTypes {
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -6140,8 +10154,7 @@ extension GuardDutyClientTypes {
         public init(
             accountLevelPermissions: GuardDutyClientTypes.AccountLevelPermissions? = nil,
             bucketLevelPermissions: GuardDutyClientTypes.BucketLevelPermissions? = nil
-        )
-        {
+        ) {
             self.accountLevelPermissions = accountLevelPermissions
             self.bucketLevelPermissions = bucketLevelPermissions
         }
@@ -6160,8 +10173,7 @@ extension GuardDutyClientTypes {
         public init(
             effectivePermission: Swift.String? = nil,
             permissionConfiguration: GuardDutyClientTypes.PermissionConfiguration? = nil
-        )
-        {
+        ) {
             self.effectivePermission = effectivePermission
             self.permissionConfiguration = permissionConfiguration
         }
@@ -6189,8 +10201,7 @@ extension GuardDutyClientTypes {
             key: Swift.String? = nil,
             objectArn: Swift.String? = nil,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.eTag = eTag
             self.hash = hash
             self.key = key
@@ -6233,8 +10244,7 @@ extension GuardDutyClientTypes {
             s3ObjectDetails: [GuardDutyClientTypes.S3ObjectDetail]? = nil,
             tags: [GuardDutyClientTypes.Tag]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.defaultServerSideEncryption = defaultServerSideEncryption
@@ -6254,10 +10264,16 @@ extension GuardDutyClientTypes {
     public struct Resource: Swift.Sendable {
         /// The IAM access key details (user information) of a user that engaged in the activity that prompted GuardDuty to generate a finding.
         public var accessKeyDetails: GuardDutyClientTypes.AccessKeyDetails?
+        /// Contains information about the Bedrock guardrail that was involved in a finding.
+        public var bedrockGuardrailDetails: GuardDutyClientTypes.BedrockGuardrailDetails?
         /// Details of a container.
         public var containerDetails: GuardDutyClientTypes.Container?
+        /// Contains details about the EBS snapshot that was scanned.
+        public var ebsSnapshotDetails: GuardDutyClientTypes.EbsSnapshotDetails?
         /// Contains list of scanned and skipped EBS volumes with details.
         public var ebsVolumeDetails: GuardDutyClientTypes.EbsVolumeDetails?
+        /// Contains details about the EC2 image that was scanned.
+        public var ec2ImageDetails: GuardDutyClientTypes.Ec2ImageDetails?
         /// Contains information about the details of the ECS Cluster.
         public var ecsClusterDetails: GuardDutyClientTypes.EcsClusterDetails?
         /// Details about the EKS cluster involved in a Kubernetes finding.
@@ -6268,12 +10284,16 @@ extension GuardDutyClientTypes {
         public var kubernetesDetails: GuardDutyClientTypes.KubernetesDetails?
         /// Contains information about the Lambda function that was involved in a finding.
         public var lambdaDetails: GuardDutyClientTypes.LambdaDetails?
+        /// Contains information about the AI models involved in a finding.
+        public var modelDetails: [GuardDutyClientTypes.ModelDetail]?
         /// Contains information about the database instance to which an anomalous login attempt was made.
         public var rdsDbInstanceDetails: GuardDutyClientTypes.RdsDbInstanceDetails?
         /// Contains information about the user details through which anomalous login attempt was made.
         public var rdsDbUserDetails: GuardDutyClientTypes.RdsDbUserDetails?
         /// Contains information about the RDS Limitless database that was involved in a GuardDuty finding.
         public var rdsLimitlessDbDetails: GuardDutyClientTypes.RdsLimitlessDbDetails?
+        /// Contains details about the backup recovery point that was scanned.
+        public var recoveryPointDetails: GuardDutyClientTypes.RecoveryPointDetails?
         /// The type of Amazon Web Services resource.
         public var resourceType: Swift.String?
         /// Contains information on the S3 bucket.
@@ -6281,31 +10301,40 @@ extension GuardDutyClientTypes {
 
         public init(
             accessKeyDetails: GuardDutyClientTypes.AccessKeyDetails? = nil,
+            bedrockGuardrailDetails: GuardDutyClientTypes.BedrockGuardrailDetails? = nil,
             containerDetails: GuardDutyClientTypes.Container? = nil,
+            ebsSnapshotDetails: GuardDutyClientTypes.EbsSnapshotDetails? = nil,
             ebsVolumeDetails: GuardDutyClientTypes.EbsVolumeDetails? = nil,
+            ec2ImageDetails: GuardDutyClientTypes.Ec2ImageDetails? = nil,
             ecsClusterDetails: GuardDutyClientTypes.EcsClusterDetails? = nil,
             eksClusterDetails: GuardDutyClientTypes.EksClusterDetails? = nil,
             instanceDetails: GuardDutyClientTypes.InstanceDetails? = nil,
             kubernetesDetails: GuardDutyClientTypes.KubernetesDetails? = nil,
             lambdaDetails: GuardDutyClientTypes.LambdaDetails? = nil,
+            modelDetails: [GuardDutyClientTypes.ModelDetail]? = nil,
             rdsDbInstanceDetails: GuardDutyClientTypes.RdsDbInstanceDetails? = nil,
             rdsDbUserDetails: GuardDutyClientTypes.RdsDbUserDetails? = nil,
             rdsLimitlessDbDetails: GuardDutyClientTypes.RdsLimitlessDbDetails? = nil,
+            recoveryPointDetails: GuardDutyClientTypes.RecoveryPointDetails? = nil,
             resourceType: Swift.String? = nil,
             s3BucketDetails: [GuardDutyClientTypes.S3BucketDetail]? = nil
-        )
-        {
+        ) {
             self.accessKeyDetails = accessKeyDetails
+            self.bedrockGuardrailDetails = bedrockGuardrailDetails
             self.containerDetails = containerDetails
+            self.ebsSnapshotDetails = ebsSnapshotDetails
             self.ebsVolumeDetails = ebsVolumeDetails
+            self.ec2ImageDetails = ec2ImageDetails
             self.ecsClusterDetails = ecsClusterDetails
             self.eksClusterDetails = eksClusterDetails
             self.instanceDetails = instanceDetails
             self.kubernetesDetails = kubernetesDetails
             self.lambdaDetails = lambdaDetails
+            self.modelDetails = modelDetails
             self.rdsDbInstanceDetails = rdsDbInstanceDetails
             self.rdsDbUserDetails = rdsDbUserDetails
             self.rdsLimitlessDbDetails = rdsLimitlessDbDetails
+            self.recoveryPointDetails = recoveryPointDetails
             self.resourceType = resourceType
             self.s3BucketDetails = s3BucketDetails
         }
@@ -6324,10 +10353,132 @@ extension GuardDutyClientTypes {
         public init(
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ScanCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fullScan
+        case incrementalScan
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanCategory] {
+            return [
+                .fullScan,
+                .incrementalScan
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fullScan: return "FULL_SCAN"
+            case .incrementalScan: return "INCREMENTAL_SCAN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the incremental scan configuration.
+    public struct IncrementalScanDetails: Swift.Sendable {
+        /// Amazon Resource Name (ARN) of the baseline resource used for incremental scanning. The scan will only process changes since this baseline resource was created.
+        /// This member is required.
+        public var baselineResourceArn: Swift.String?
+
+        public init(
+            baselineResourceArn: Swift.String? = nil
+        ) {
+            self.baselineResourceArn = baselineResourceArn
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains finding configuration details about the malware scan.
+    public struct MalwareProtectionFindingsScanConfiguration: Swift.Sendable {
+        /// Contains information about the incremental scan configuration.
+        public var incrementalScanDetails: GuardDutyClientTypes.IncrementalScanDetails?
+        /// The event that triggered the malware scan.
+        public var triggerType: GuardDutyClientTypes.TriggerType?
+
+        public init(
+            incrementalScanDetails: GuardDutyClientTypes.IncrementalScanDetails? = nil,
+            triggerType: GuardDutyClientTypes.TriggerType? = nil
+        ) {
+            self.incrementalScanDetails = incrementalScanDetails
+            self.triggerType = triggerType
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum MalwareProtectionScanType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case backupInitiated
+        case guarddutyInitiated
+        case onDemand
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MalwareProtectionScanType] {
+            return [
+                .backupInitiated,
+                .guarddutyInitiated,
+                .onDemand
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .backupInitiated: return "BACKUP_INITIATED"
+            case .guarddutyInitiated: return "GUARDDUTY_INITIATED"
+            case .onDemand: return "ON_DEMAND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains detailed information about where a threat was detected.
+    public struct ItemDetails: Swift.Sendable {
+        /// Additional information about the detected threat item.
+        public var additionalInfo: GuardDutyClientTypes.AdditionalInfo?
+        /// The hash value of the infected item.
+        public var hash: Swift.String?
+        /// The path where the threat was detected.
+        public var itemPath: Swift.String?
+        /// Amazon Resource Name (ARN) of the resource where the threat was detected.
+        public var resourceArn: Swift.String?
+
+        public init(
+            additionalInfo: GuardDutyClientTypes.AdditionalInfo? = nil,
+            hash: Swift.String? = nil,
+            itemPath: Swift.String? = nil,
+            resourceArn: Swift.String? = nil
+        ) {
+            self.additionalInfo = additionalInfo
+            self.hash = hash
+            self.itemPath = itemPath
+            self.resourceArn = resourceArn
         }
     }
 }
@@ -6344,8 +10495,7 @@ extension GuardDutyClientTypes {
         public init(
             hash: Swift.String? = nil,
             nestedItemPath: Swift.String? = nil
-        )
-        {
+        ) {
             self.hash = hash
             self.nestedItemPath = nestedItemPath
         }
@@ -6356,6 +10506,12 @@ extension GuardDutyClientTypes {
 
     /// Information about the detected threats associated with the generated finding.
     public struct Threat: Swift.Sendable {
+        /// The number of occurrences of this specific threat detected during the scan.
+        public var count: Swift.Int?
+        /// The hash identifier of the detected malware threat.
+        public var hash: Swift.String?
+        /// Detailed information about the detected malware threat.
+        public var itemDetails: [GuardDutyClientTypes.ItemDetails]?
         /// Information about the nested item path and hash of the protected resource.
         public var itemPaths: [GuardDutyClientTypes.ItemPath]?
         /// Name of the detected threat that caused GuardDuty to generate this finding.
@@ -6364,11 +10520,16 @@ extension GuardDutyClientTypes {
         public var source: Swift.String?
 
         public init(
+            count: Swift.Int? = nil,
+            hash: Swift.String? = nil,
+            itemDetails: [GuardDutyClientTypes.ItemDetails]? = nil,
             itemPaths: [GuardDutyClientTypes.ItemPath]? = nil,
             name: Swift.String? = nil,
             source: Swift.String? = nil
-        )
-        {
+        ) {
+            self.count = count
+            self.hash = hash
+            self.itemDetails = itemDetails
             self.itemPaths = itemPaths
             self.name = name
             self.source = source
@@ -6380,14 +10541,33 @@ extension GuardDutyClientTypes {
 
     /// Information about the malware scan that generated a GuardDuty finding.
     public struct MalwareScanDetails: Swift.Sendable {
+        /// The category of the malware scan.
+        public var scanCategory: GuardDutyClientTypes.ScanCategory?
+        /// The configuration settings used for the malware scan.
+        public var scanConfiguration: GuardDutyClientTypes.MalwareProtectionFindingsScanConfiguration?
+        /// The unique identifier for the malware scan.
+        public var scanId: Swift.String?
+        /// The type of malware scan performed.
+        public var scanType: GuardDutyClientTypes.MalwareProtectionScanType?
         /// Information about the detected threats associated with the generated GuardDuty finding.
         public var threats: [GuardDutyClientTypes.Threat]?
+        /// The number of unique malware threats detected during the scan.
+        public var uniqueThreatCount: Swift.Int?
 
         public init(
-            threats: [GuardDutyClientTypes.Threat]? = nil
-        )
-        {
+            scanCategory: GuardDutyClientTypes.ScanCategory? = nil,
+            scanConfiguration: GuardDutyClientTypes.MalwareProtectionFindingsScanConfiguration? = nil,
+            scanId: Swift.String? = nil,
+            scanType: GuardDutyClientTypes.MalwareProtectionScanType? = nil,
+            threats: [GuardDutyClientTypes.Threat]? = nil,
+            uniqueThreatCount: Swift.Int? = nil
+        ) {
+            self.scanCategory = scanCategory
+            self.scanConfiguration = scanConfiguration
+            self.scanId = scanId
+            self.scanType = scanType
             self.threats = threats
+            self.uniqueThreatCount = uniqueThreatCount
         }
     }
 }
@@ -6425,8 +10605,7 @@ extension GuardDutyClientTypes {
             startTime: Foundation.Date? = nil,
             userId: Swift.Int? = nil,
             uuid: Swift.String? = nil
-        )
-        {
+        ) {
             self.euid = euid
             self.executablePath = executablePath
             self.name = name
@@ -6485,8 +10664,7 @@ extension GuardDutyClientTypes {
             user: Swift.String? = nil,
             userId: Swift.Int? = nil,
             uuid: Swift.String? = nil
-        )
-        {
+        ) {
             self.euid = euid
             self.executablePath = executablePath
             self.executableSha256 = executableSha256
@@ -6512,6 +10690,10 @@ extension GuardDutyClientTypes {
         public var addressFamily: Swift.String?
         /// Example of the command line involved in the suspicious activity.
         public var commandLineExample: Swift.String?
+        /// Represents the type of file operation that triggered the finding, such as Write, Delete, Rename, Link, or Symlink.
+        public var fileOperation: Swift.String?
+        /// The path of the sensitive file that was modified. Modification includes write, delete, rename, link, or symlink operations. This field is indexed for filtering.
+        public var filePath: Swift.String?
         /// Represents the type of mounted fileSystem.
         public var fileSystemType: Swift.String?
         /// Represents options that control the behavior of a runtime operation or action. For example, a filesystem mount operation may contain a read-only flag.
@@ -6538,6 +10720,8 @@ extension GuardDutyClientTypes {
         public var mountSource: Swift.String?
         /// The path in the container that is mapped to the host directory.
         public var mountTarget: Swift.String?
+        /// All file paths modified by the same process that triggered the finding, up to a maximum of 25 paths.
+        public var relatedFilePaths: [Swift.String]?
         /// The path in the container that modified the release agent file.
         public var releaseAgentPath: Swift.String?
         /// The path to the leveraged runc implementation.
@@ -6562,6 +10746,8 @@ extension GuardDutyClientTypes {
         public init(
             addressFamily: Swift.String? = nil,
             commandLineExample: Swift.String? = nil,
+            fileOperation: Swift.String? = nil,
+            filePath: Swift.String? = nil,
             fileSystemType: Swift.String? = nil,
             flags: [Swift.String]? = nil,
             ianaProtocolNumber: Swift.Int? = nil,
@@ -6575,6 +10761,7 @@ extension GuardDutyClientTypes {
             moduleSha256: Swift.String? = nil,
             mountSource: Swift.String? = nil,
             mountTarget: Swift.String? = nil,
+            relatedFilePaths: [Swift.String]? = nil,
             releaseAgentPath: Swift.String? = nil,
             runcBinaryPath: Swift.String? = nil,
             scriptPath: Swift.String? = nil,
@@ -6585,10 +10772,11 @@ extension GuardDutyClientTypes {
             threatFilePath: Swift.String? = nil,
             toolCategory: Swift.String? = nil,
             toolName: Swift.String? = nil
-        )
-        {
+        ) {
             self.addressFamily = addressFamily
             self.commandLineExample = commandLineExample
+            self.fileOperation = fileOperation
+            self.filePath = filePath
             self.fileSystemType = fileSystemType
             self.flags = flags
             self.ianaProtocolNumber = ianaProtocolNumber
@@ -6602,6 +10790,7 @@ extension GuardDutyClientTypes {
             self.moduleSha256 = moduleSha256
             self.mountSource = mountSource
             self.mountTarget = mountTarget
+            self.relatedFilePaths = relatedFilePaths
             self.releaseAgentPath = releaseAgentPath
             self.runcBinaryPath = runcBinaryPath
             self.scriptPath = scriptPath
@@ -6628,8 +10817,7 @@ extension GuardDutyClientTypes {
         public init(
             context: GuardDutyClientTypes.RuntimeContext? = nil,
             process: GuardDutyClientTypes.ProcessDetails? = nil
-        )
-        {
+        ) {
             self.context = context
             self.process = process
         }
@@ -6690,8 +10878,7 @@ extension GuardDutyClientTypes {
             runtimeDetails: GuardDutyClientTypes.RuntimeDetails? = nil,
             serviceName: Swift.String? = nil,
             userFeedback: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.additionalInfo = additionalInfo
             self.archived = archived
@@ -6722,11 +10909,15 @@ extension GuardDutyClientTypes {
         /// The ARN of the finding.
         /// This member is required.
         public var arn: Swift.String?
+        /// Amazon Resource Name (ARN) associated with the attack sequence finding.
+        public var associatedAttackSequenceArn: Swift.String?
         /// The confidence score for the finding.
         public var confidence: Swift.Double?
         /// The time and date when the finding was created.
         /// This member is required.
         public var createdAt: Swift.String?
+        /// The name of the custom detection rule that generated this finding.
+        public var customDetectionRuleName: Swift.String?
         /// The description of the finding.
         public var description: Swift.String?
         /// The ID of the finding.
@@ -6734,7 +10925,7 @@ extension GuardDutyClientTypes {
         public var id: Swift.String?
         /// The partition associated with the finding.
         public var partition: Swift.String?
-        /// The Region where the finding was generated.
+        /// The Region where the finding was generated. For findings generated from [Global Service Events](https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-concepts.html#cloudtrail-concepts-global-service-events), the Region value in the finding might differ from the Region where GuardDuty identifies the potential threat. For more information, see [How GuardDuty handles Amazon Web Services CloudTrail global events](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_data-sources.html#cloudtrail_global) in the Amazon GuardDuty User Guide.
         /// This member is required.
         public var region: Swift.String?
         /// Contains information about the Amazon Web Services resource associated with the activity that prompted GuardDuty to generate a finding.
@@ -6760,8 +10951,10 @@ extension GuardDutyClientTypes {
         public init(
             accountId: Swift.String? = nil,
             arn: Swift.String? = nil,
+            associatedAttackSequenceArn: Swift.String? = nil,
             confidence: Swift.Double? = nil,
             createdAt: Swift.String? = nil,
+            customDetectionRuleName: Swift.String? = nil,
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             partition: Swift.String? = nil,
@@ -6773,12 +10966,13 @@ extension GuardDutyClientTypes {
             title: Swift.String? = nil,
             type: Swift.String? = nil,
             updatedAt: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
+            self.associatedAttackSequenceArn = associatedAttackSequenceArn
             self.confidence = confidence
             self.createdAt = createdAt
+            self.customDetectionRuleName = customDetectionRuleName
             self.description = description
             self.id = id
             self.partition = partition
@@ -6809,8 +11003,7 @@ extension GuardDutyClientTypes {
             findingType: Swift.String? = nil,
             lastGeneratedAt: Foundation.Date? = nil,
             totalFindings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.findingType = findingType
             self.lastGeneratedAt = lastGeneratedAt
             self.totalFindings = totalFindings
@@ -6859,8 +11052,7 @@ extension GuardDutyClientTypes {
             resourceId: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             totalFindings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.lastGeneratedAt = lastGeneratedAt
             self.resourceId = resourceId
@@ -6885,8 +11077,7 @@ extension GuardDutyClientTypes {
             lastGeneratedAt: Foundation.Date? = nil,
             severity: Swift.Double? = nil,
             totalFindings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.lastGeneratedAt = lastGeneratedAt
             self.severity = severity
             self.totalFindings = totalFindings
@@ -6919,8 +11110,7 @@ extension GuardDutyClientTypes {
             groupedByFindingType: [GuardDutyClientTypes.FindingTypeStatistics]? = nil,
             groupedByResource: [GuardDutyClientTypes.ResourceStatistics]? = nil,
             groupedBySeverity: [GuardDutyClientTypes.SeverityStatistics]? = nil
-        )
-        {
+        ) {
             self.countBySeverity = countBySeverity
             self.groupedByAccount = groupedByAccount
             self.groupedByDate = groupedByDate
@@ -6964,8 +11154,7 @@ public struct GetAdministratorAccountInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -6977,8 +11166,7 @@ public struct GetAdministratorAccountOutput: Swift.Sendable {
 
     public init(
         administrator: GuardDutyClientTypes.Administrator? = nil
-    )
-    {
+    ) {
         self.administrator = administrator
     }
 }
@@ -6997,8 +11185,7 @@ public struct GetCoverageStatisticsInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         filterCriteria: GuardDutyClientTypes.CoverageFilterCriteria? = nil,
         statisticsType: [GuardDutyClientTypes.CoverageStatisticsType]? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.filterCriteria = filterCriteria
         self.statisticsType = statisticsType
@@ -7011,9 +11198,244 @@ public struct GetCoverageStatisticsOutput: Swift.Sendable {
 
     public init(
         coverageStatistics: GuardDutyClientTypes.CoverageStatistics? = nil
-    )
-    {
+    ) {
         self.coverageStatistics = coverageStatistics
+    }
+}
+
+public struct GetCustomDetectionRuleInput: Swift.Sendable {
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        ruleId: Swift.String? = nil
+    ) {
+        self.ruleId = ruleId
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains the detection logic for a custom detection rule.
+    public struct RuleDefinition: Swift.Sendable {
+        /// The detection logic expression for the rule.
+        /// This member is required.
+        public var expression: Swift.String?
+
+        public init(
+            expression: Swift.String? = nil
+        ) {
+            self.expression = expression
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum RuleLanguage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case sql
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleLanguage] {
+            return [
+                .sql
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .sql: return "SQL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum RuleSchema: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cloudTrail
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleSchema] {
+            return [
+                .cloudTrail
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cloudTrail: return "CloudTrail"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains the full details of a custom detection rule, including its detection logic.
+    public struct RuleDetail: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the rule.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The timestamp when the rule was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The data source that the rule analyzes.
+        /// This member is required.
+        public var dataSource: GuardDutyClientTypes.DetectionRuleDataSource?
+        /// The detection logic definition for the rule.
+        /// This member is required.
+        public var definition: GuardDutyClientTypes.RuleDefinition?
+        /// A description of what the rule detects.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The language used for the detection logic expression.
+        public var language: GuardDutyClientTypes.RuleLanguage?
+        /// The display name of the rule.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The unique identifier for the rule.
+        /// This member is required.
+        public var ruleId: Swift.String?
+        /// Runtime Monitoring-specific details for the rule, including the platforms on which the rule can run and the minimum GuardDuty agent version required on each.
+        public var runtimeMonitoringDetails: GuardDutyClientTypes.DetectionRuleRuntimeMonitoringDetails?
+        /// The schema version used by the rule definition.
+        public var schema: GuardDutyClientTypes.RuleSchema?
+        /// The Amazon Web Services service associated with the rule.
+        /// This member is required.
+        public var service: Swift.String?
+        /// The severity level assigned to findings generated by this rule.
+        /// This member is required.
+        public var severity: GuardDutyClientTypes.DetectionRuleSeverity?
+        /// The MITRE ATT&CK tactic associated with the rule.
+        /// This member is required.
+        public var tactic: Swift.String?
+        /// The MITRE ATT&CK technique associated with the rule.
+        /// This member is required.
+        public var technique: Swift.String?
+        /// The timestamp when the rule was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            dataSource: GuardDutyClientTypes.DetectionRuleDataSource? = nil,
+            definition: GuardDutyClientTypes.RuleDefinition? = nil,
+            description: Swift.String? = nil,
+            language: GuardDutyClientTypes.RuleLanguage? = nil,
+            name: Swift.String? = nil,
+            ruleId: Swift.String? = nil,
+            runtimeMonitoringDetails: GuardDutyClientTypes.DetectionRuleRuntimeMonitoringDetails? = nil,
+            schema: GuardDutyClientTypes.RuleSchema? = nil,
+            service: Swift.String? = nil,
+            severity: GuardDutyClientTypes.DetectionRuleSeverity? = nil,
+            tactic: Swift.String? = nil,
+            technique: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.dataSource = dataSource
+            self.definition = definition
+            self.description = description
+            self.language = language
+            self.name = name
+            self.ruleId = ruleId
+            self.runtimeMonitoringDetails = runtimeMonitoringDetails
+            self.schema = schema
+            self.service = service
+            self.severity = severity
+            self.tactic = tactic
+            self.technique = technique
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct GetCustomDetectionRuleOutput: Swift.Sendable {
+    /// The details of the custom detection rule.
+    /// This member is required.
+    public var rule: GuardDutyClientTypes.RuleDetail?
+
+    public init(
+        rule: GuardDutyClientTypes.RuleDetail? = nil
+    ) {
+        self.rule = rule
+    }
+}
+
+public struct GetCustomDetectionRuleAssociationInput: Swift.Sendable {
+    /// The unique identifier for the association.
+    /// This member is required.
+    public var associationId: Swift.String?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        associationId: Swift.String? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.associationId = associationId
+        self.ruleId = ruleId
+    }
+}
+
+public struct GetCustomDetectionRuleAssociationOutput: Swift.Sendable {
+    /// The details of the custom detection rule association.
+    /// This member is required.
+    public var ruleAssociation: GuardDutyClientTypes.AssociationDetail?
+    /// The tags associated with the custom detection rule association resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        ruleAssociation: GuardDutyClientTypes.AssociationDetail? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.ruleAssociation = ruleAssociation
+        self.tags = tags
+    }
+}
+
+public struct GetCustomDetectionRuleOrgConfigurationInput: Swift.Sendable {
+    /// The execution mode of the organization configuration to retrieve. Valid values: LIVE | DRY_RUN.
+    /// This member is required.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.mode = mode
+        self.ruleId = ruleId
+    }
+}
+
+public struct GetCustomDetectionRuleOrgConfigurationOutput: Swift.Sendable {
+    /// The details of the organization configuration.
+    /// This member is required.
+    public var configuration: GuardDutyClientTypes.DetectionRuleOrgConfiguration?
+
+    public init(
+        configuration: GuardDutyClientTypes.DetectionRuleOrgConfiguration? = nil
+    ) {
+        self.configuration = configuration
     }
 }
 
@@ -7024,8 +11446,7 @@ public struct GetDetectorInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -7060,8 +11481,7 @@ public struct GetDetectorOutput: Swift.Sendable {
         status: GuardDutyClientTypes.DetectorStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updatedAt: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.dataSources = dataSources
         self.features = features
@@ -7084,8 +11504,7 @@ public struct GetFilterInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         filterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.filterName = filterName
     }
@@ -7095,6 +11514,8 @@ public struct GetFilterOutput: Swift.Sendable {
     /// Specifies the action that is to be applied to the findings that match the filter.
     /// This member is required.
     public var action: GuardDutyClientTypes.FilterAction?
+    /// The timestamp when the filter was created. This field is not available for filters that were created before the lifecycle metadata feature was enabled (legacy filters).
+    public var createdAt: Foundation.Date?
     /// The description of the filter.
     public var description: Swift.String?
     /// Represents the criteria to be used in the filter for querying findings.
@@ -7107,22 +11528,31 @@ public struct GetFilterOutput: Swift.Sendable {
     public var rank: Swift.Int?
     /// The tags of the filter resource.
     public var tags: [Swift.String: Swift.String]?
+    /// The timestamp when the filter was last updated. For legacy filters, this field is present only after the filter has been updated at least once since the lifecycle metadata feature was enabled.
+    public var updatedAt: Foundation.Date?
+    /// The version of the filter. Every time the filter is updated, the version increments by 1. This field is not available for legacy filters that were created before the lifecycle metadata feature was enabled.
+    public var version: Swift.Int?
 
     public init(
         action: GuardDutyClientTypes.FilterAction? = nil,
+        createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         findingCriteria: GuardDutyClientTypes.FindingCriteria? = nil,
         name: Swift.String? = nil,
         rank: Swift.Int? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil,
+        version: Swift.Int? = nil
+    ) {
         self.action = action
+        self.createdAt = createdAt
         self.description = description
         self.findingCriteria = findingCriteria
         self.name = name
         self.rank = rank
         self.tags = tags
+        self.updatedAt = updatedAt
+        self.version = version
     }
 }
 
@@ -7140,8 +11570,7 @@ public struct GetFindingsInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         findingIds: [Swift.String]? = nil,
         sortCriteria: GuardDutyClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.findingIds = findingIds
         self.sortCriteria = sortCriteria
@@ -7155,8 +11584,7 @@ public struct GetFindingsOutput: Swift.Sendable {
 
     public init(
         findings: [GuardDutyClientTypes.Finding]? = nil
-    )
-    {
+    ) {
         self.findings = findings
     }
 }
@@ -7222,8 +11650,7 @@ public struct GetFindingsStatisticsInput: Swift.Sendable {
         groupBy: GuardDutyClientTypes.GroupByType? = nil,
         maxResults: Swift.Int? = nil,
         orderBy: GuardDutyClientTypes.OrderBy? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.findingCriteria = findingCriteria
         self.findingStatisticTypes = findingStatisticTypes
@@ -7243,10 +11670,216 @@ public struct GetFindingsStatisticsOutput: Swift.Sendable {
     public init(
         findingStatistics: GuardDutyClientTypes.FindingStatistics? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingStatistics = findingStatistics
         self.nextToken = nextToken
+    }
+}
+
+public struct GetInvestigationInput: Swift.Sendable {
+    /// The unique ID of the GuardDuty detector associated with the investigation. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The unique identifier of the investigation to retrieve.
+    /// This member is required.
+    public var investigationId: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        investigationId: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.investigationId = investigationId
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the product that produced an investigation.
+    public struct Product: Swift.Sendable {
+        /// The specific feature within the product that produced the investigation.
+        public var feature: Swift.String?
+        /// The name of the product.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            feature: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.feature = feature
+            self.name = name
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains metadata about the product and version that produced an investigation.
+    public struct InvestigationMetadata: Swift.Sendable {
+        /// Information about the product that produced the investigation.
+        /// This member is required.
+        public var product: GuardDutyClientTypes.Product?
+        /// The version of the investigation engine that produced the results.
+        /// This member is required.
+        public var version: Swift.String?
+
+        public init(
+            product: GuardDutyClientTypes.Product? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.product = product
+            self.version = version
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum RiskLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case info
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RiskLevel] {
+            return [
+                .critical,
+                .high,
+                .info,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "Critical"
+            case .high: return "High"
+            case .info: return "Info"
+            case .low: return "Low"
+            case .medium: return "Medium"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum InvestigationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InvestigationStatus] {
+            return [
+                .completed,
+                .failed,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains the details and results of a GuardDuty investigation.
+    public struct Investigation: Swift.Sendable {
+        /// Details about the cloud environment in which the investigation was performed, including the provider, region, and account.
+        public var cloud: GuardDutyClientTypes.CloudDetails?
+        /// The confidence level of the investigation's assessment. Possible values are Unknown, Low, Medium, and High.
+        public var confidence: GuardDutyClientTypes.Confidence?
+        /// The timestamp at which the investigation completed.
+        public var endTime: Foundation.Date?
+        /// Details about the error if the investigation status is FAILED.
+        public var error: Swift.String?
+        /// The unique identifier of the investigation.
+        /// This member is required.
+        public var investigationId: Swift.String?
+        /// Metadata about the product and version that produced the investigation.
+        public var metadata: GuardDutyClientTypes.InvestigationMetadata?
+        /// A human-readable description of the assessed risk.
+        public var risk: Swift.String?
+        /// The assessed risk level of the investigated threat. Possible values are Info, Low, Medium, High, and Critical.
+        public var riskLevel: GuardDutyClientTypes.RiskLevel?
+        /// The timestamp at which the investigation started.
+        public var startTime: Foundation.Date?
+        /// The current status of the investigation. Possible values are RUNNING, COMPLETED, and FAILED.
+        /// This member is required.
+        public var status: GuardDutyClientTypes.InvestigationStatus?
+        /// A structured summary of the investigation findings, including affected resources, threat assessment, and recommended remediation steps.
+        public var summary: Swift.String?
+        /// The natural-language prompt that initiated this investigation.
+        /// This member is required.
+        public var triggerPrompt: Swift.String?
+        /// The account that initiated the investigation.
+        /// This member is required.
+        public var triggeredBy: Swift.String?
+
+        public init(
+            cloud: GuardDutyClientTypes.CloudDetails? = nil,
+            confidence: GuardDutyClientTypes.Confidence? = nil,
+            endTime: Foundation.Date? = nil,
+            error: Swift.String? = nil,
+            investigationId: Swift.String? = nil,
+            metadata: GuardDutyClientTypes.InvestigationMetadata? = nil,
+            risk: Swift.String? = nil,
+            riskLevel: GuardDutyClientTypes.RiskLevel? = nil,
+            startTime: Foundation.Date? = nil,
+            status: GuardDutyClientTypes.InvestigationStatus? = nil,
+            summary: Swift.String? = nil,
+            triggerPrompt: Swift.String? = nil,
+            triggeredBy: Swift.String? = nil
+        ) {
+            self.cloud = cloud
+            self.confidence = confidence
+            self.endTime = endTime
+            self.error = error
+            self.investigationId = investigationId
+            self.metadata = metadata
+            self.risk = risk
+            self.riskLevel = riskLevel
+            self.startTime = startTime
+            self.status = status
+            self.summary = summary
+            self.triggerPrompt = triggerPrompt
+            self.triggeredBy = triggeredBy
+        }
+    }
+}
+
+public struct GetInvestigationOutput: Swift.Sendable {
+    /// The details and results of the requested investigation.
+    /// This member is required.
+    public var investigation: GuardDutyClientTypes.Investigation?
+
+    public init(
+        investigation: GuardDutyClientTypes.Investigation? = nil
+    ) {
+        self.investigation = investigation
     }
 }
 
@@ -7261,8 +11894,7 @@ public struct GetInvitationsCountOutput: Swift.Sendable {
 
     public init(
         invitationsCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.invitationsCount = invitationsCount
     }
 }
@@ -7278,8 +11910,7 @@ public struct GetIPSetInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         ipSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.ipSetId = ipSetId
     }
@@ -7330,6 +11961,8 @@ extension GuardDutyClientTypes {
 }
 
 public struct GetIPSetOutput: Swift.Sendable {
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter. This field appears in the response only if it was provided during IPSet creation or update.
+    public var expectedBucketOwner: Swift.String?
     /// The format of the file that contains the IPSet.
     /// This member is required.
     public var format: GuardDutyClientTypes.IpSetFormat?
@@ -7346,13 +11979,14 @@ public struct GetIPSetOutput: Swift.Sendable {
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        expectedBucketOwner: Swift.String? = nil,
         format: GuardDutyClientTypes.IpSetFormat? = nil,
         location: Swift.String? = nil,
         name: Swift.String? = nil,
         status: GuardDutyClientTypes.IpSetStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
+        self.expectedBucketOwner = expectedBucketOwner
         self.format = format
         self.location = location
         self.name = name
@@ -7368,8 +12002,7 @@ public struct GetMalwareProtectionPlanInput: Swift.Sendable {
 
     public init(
         malwareProtectionPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.malwareProtectionPlanId = malwareProtectionPlanId
     }
 }
@@ -7412,14 +12045,13 @@ extension GuardDutyClientTypes {
     public struct MalwareProtectionPlanStatusReason: Swift.Sendable {
         /// Issue code.
         public var code: Swift.String?
-        /// Issue message that specifies the reason. For information about potential troubleshooting steps, see [Troubleshooting Malware Protection for S3 status issues](https://docs.aws.amazon.com/guardduty/latest/ug/troubleshoot-s3-malware-protection-status-errors.html) in the GuardDuty User Guide.
+        /// Issue message that specifies the reason. For information about potential troubleshooting steps, see [Troubleshooting Malware Protection for S3 status issues](https://docs.aws.amazon.com/guardduty/latest/ug/troubleshoot-s3-malware-protection-status-errors.html) in the Amazon GuardDuty User Guide.
         public var message: Swift.String?
 
         public init(
             code: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -7453,8 +12085,7 @@ public struct GetMalwareProtectionPlanOutput: Swift.Sendable {
         status: GuardDutyClientTypes.MalwareProtectionPlanStatus? = nil,
         statusReasons: [GuardDutyClientTypes.MalwareProtectionPlanStatusReason]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.arn = arn
         self.createdAt = createdAt
@@ -7466,6 +12097,454 @@ public struct GetMalwareProtectionPlanOutput: Swift.Sendable {
     }
 }
 
+public struct GetMalwareScanInput: Swift.Sendable {
+    /// A unique identifier that gets generated when you invoke the API without any error. Each malware scan has a corresponding scan ID. Using this scan ID, you can monitor the status of your malware scan.
+    /// This member is required.
+    public var scanId: Swift.String?
+
+    public init(
+        scanId: Swift.String? = nil
+    ) {
+        self.scanId = scanId
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum MalwareProtectionResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ebsRecoveryPoint
+        case ebsSnapshot
+        case ebsVolume
+        case ec2Ami
+        case ec2Instance
+        case ec2RecoveryPoint
+        case s3Bucket
+        case s3PointInTimeRecovery
+        case s3RecoveryPoint
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MalwareProtectionResourceType] {
+            return [
+                .ebsRecoveryPoint,
+                .ebsSnapshot,
+                .ebsVolume,
+                .ec2Ami,
+                .ec2Instance,
+                .ec2RecoveryPoint,
+                .s3Bucket,
+                .s3PointInTimeRecovery,
+                .s3RecoveryPoint
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ebsRecoveryPoint: return "EBS_RECOVERY_POINT"
+            case .ebsSnapshot: return "EBS_SNAPSHOT"
+            case .ebsVolume: return "EBS_VOLUME"
+            case .ec2Ami: return "EC2_AMI"
+            case .ec2Instance: return "EC2_INSTANCE"
+            case .ec2RecoveryPoint: return "EC2_RECOVERY_POINT"
+            case .s3Bucket: return "S3_BUCKET"
+            case .s3PointInTimeRecovery: return "S3_POINT_IN_TIME_RECOVERY"
+            case .s3RecoveryPoint: return "S3_RECOVERY_POINT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the recovery point configuration used in the scan.
+    public struct ScanConfigurationRecoveryPoint: Swift.Sendable {
+        /// The name of the Amazon Web Services Backup vault that contains the recovery point for the scanned.
+        public var backupVaultName: Swift.String?
+        /// The time range within the continuous backup in Amazon Web Services Backup that was scanned for a point-in-time recovery resource.
+        public var continuousScanDetails: GuardDutyClientTypes.ScanConfigurationContinuousScanDetails?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            continuousScanDetails: GuardDutyClientTypes.ScanConfigurationContinuousScanDetails? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.continuousScanDetails = continuousScanDetails
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the configuration used for the malware scan.
+    public struct ScanConfiguration: Swift.Sendable {
+        /// Information about the incremental scan configuration, if applicable.
+        public var incrementalScanDetails: GuardDutyClientTypes.IncrementalScanDetails?
+        /// Information about the recovery point configuration used for the scan, if applicable.
+        public var recoveryPoint: GuardDutyClientTypes.ScanConfigurationRecoveryPoint?
+        /// Amazon Resource Name (ARN) of the IAM role that should contain the required permissions for the scan.
+        public var role: Swift.String?
+        /// Information about the entity that triggered the malware scan.
+        public var triggerDetails: GuardDutyClientTypes.TriggerDetails?
+
+        public init(
+            incrementalScanDetails: GuardDutyClientTypes.IncrementalScanDetails? = nil,
+            recoveryPoint: GuardDutyClientTypes.ScanConfigurationRecoveryPoint? = nil,
+            role: Swift.String? = nil,
+            triggerDetails: GuardDutyClientTypes.TriggerDetails? = nil
+        ) {
+            self.incrementalScanDetails = incrementalScanDetails
+            self.recoveryPoint = recoveryPoint
+            self.role = role
+            self.triggerDetails = triggerDetails
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains additional information about a resource that was scanned.
+    public struct ScannedResourceDetails: Swift.Sendable {
+        /// Contains information about the EBS snapshot that was scanned.
+        public var ebsSnapshot: GuardDutyClientTypes.EbsSnapshot?
+        /// Contains information about the EBS volume that was scanned.
+        public var ebsVolume: GuardDutyClientTypes.VolumeDetail?
+
+        public init(
+            ebsSnapshot: GuardDutyClientTypes.EbsSnapshot? = nil,
+            ebsVolume: GuardDutyClientTypes.VolumeDetail? = nil
+        ) {
+            self.ebsSnapshot = ebsSnapshot
+            self.ebsVolume = ebsVolume
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum MalwareProtectionScanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case completedWithIssues
+        case failed
+        case running
+        case skipped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MalwareProtectionScanStatus] {
+            return [
+                .completed,
+                .completedWithIssues,
+                .failed,
+                .running,
+                .skipped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .completedWithIssues: return "COMPLETED_WITH_ISSUES"
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case .skipped: return "SKIPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ScanStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessDenied
+        case allFilesSkippedOrFailed
+        case amiSnapshotLimitExceeded
+        case baseCreatedAfterTarget
+        case baseResourceNotScanned
+        case inconsistentSource
+        case incrementalNoDifference
+        case noEbsVolumesFound
+        case resourceNotFound
+        case resourceUnavailable
+        case snapshotSizeLimitExceeded
+        case unrelatedResources
+        case unsupportedAmi
+        case unsupportedCompositeRecoveryPoint
+        case unsupportedForIncremental
+        case unsupportedProductCodeType
+        case unsupportedSnapshot
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanStatusReason] {
+            return [
+                .accessDenied,
+                .allFilesSkippedOrFailed,
+                .amiSnapshotLimitExceeded,
+                .baseCreatedAfterTarget,
+                .baseResourceNotScanned,
+                .inconsistentSource,
+                .incrementalNoDifference,
+                .noEbsVolumesFound,
+                .resourceNotFound,
+                .resourceUnavailable,
+                .snapshotSizeLimitExceeded,
+                .unrelatedResources,
+                .unsupportedAmi,
+                .unsupportedCompositeRecoveryPoint,
+                .unsupportedForIncremental,
+                .unsupportedProductCodeType,
+                .unsupportedSnapshot
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "ACCESS_DENIED"
+            case .allFilesSkippedOrFailed: return "ALL_FILES_SKIPPED_OR_FAILED"
+            case .amiSnapshotLimitExceeded: return "AMI_SNAPSHOT_LIMIT_EXCEEDED"
+            case .baseCreatedAfterTarget: return "BASE_CREATED_AFTER_TARGET"
+            case .baseResourceNotScanned: return "BASE_RESOURCE_NOT_SCANNED"
+            case .inconsistentSource: return "INCONSISTENT_SOURCE"
+            case .incrementalNoDifference: return "INCREMENTAL_NO_DIFFERENCE"
+            case .noEbsVolumesFound: return "NO_EBS_VOLUMES_FOUND"
+            case .resourceNotFound: return "RESOURCE_NOT_FOUND"
+            case .resourceUnavailable: return "RESOURCE_UNAVAILABLE"
+            case .snapshotSizeLimitExceeded: return "SNAPSHOT_SIZE_LIMIT_EXCEEDED"
+            case .unrelatedResources: return "UNRELATED_RESOURCES"
+            case .unsupportedAmi: return "UNSUPPORTED_AMI"
+            case .unsupportedCompositeRecoveryPoint: return "UNSUPPORTED_COMPOSITE_RECOVERY_POINT"
+            case .unsupportedForIncremental: return "UNSUPPORTED_FOR_INCREMENTAL"
+            case .unsupportedProductCodeType: return "UNSUPPORTED_PRODUCT_CODE_TYPE"
+            case .unsupportedSnapshot: return "UNSUPPORTED_SNAPSHOT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a resource that was scanned as part of the malware scan operation.
+    public struct ScannedResource: Swift.Sendable {
+        /// Information about the scanned resource.
+        public var resourceDetails: GuardDutyClientTypes.ScannedResourceDetails?
+        /// The reason for the scan status of this particular resource, if applicable.
+        public var scanStatusReason: GuardDutyClientTypes.ScanStatusReason?
+        /// Amazon Resource Name (ARN) of the scanned resource.
+        public var scannedResourceArn: Swift.String?
+        /// The status of the scanned resource.
+        public var scannedResourceStatus: GuardDutyClientTypes.MalwareProtectionScanStatus?
+        /// The resource type of the scanned resource.
+        public var scannedResourceType: GuardDutyClientTypes.MalwareProtectionResourceType?
+
+        public init(
+            resourceDetails: GuardDutyClientTypes.ScannedResourceDetails? = nil,
+            scanStatusReason: GuardDutyClientTypes.ScanStatusReason? = nil,
+            scannedResourceArn: Swift.String? = nil,
+            scannedResourceStatus: GuardDutyClientTypes.MalwareProtectionScanStatus? = nil,
+            scannedResourceType: GuardDutyClientTypes.MalwareProtectionResourceType? = nil
+        ) {
+            self.resourceDetails = resourceDetails
+            self.scanStatusReason = scanStatusReason
+            self.scannedResourceArn = scannedResourceArn
+            self.scannedResourceStatus = scannedResourceStatus
+            self.scannedResourceType = scannedResourceType
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ScanResultStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case noThreatsFound
+        case threatsFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanResultStatus] {
+            return [
+                .noThreatsFound,
+                .threatsFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .noThreatsFound: return "NO_THREATS_FOUND"
+            case .threatsFound: return "THREATS_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a specific threat that was detected during the malware scan.
+    public struct ScanResultThreat: Swift.Sendable {
+        /// The number of instances of this threat that were detected.
+        public var count: Swift.Int?
+        /// The hash value associated with the detected threat.
+        public var hash: Swift.String?
+        /// Additional information about where this threat was detected.
+        public var itemDetails: [GuardDutyClientTypes.ItemDetails]?
+        /// The name of the detected threat.
+        public var name: Swift.String?
+        /// The source that detected this threat.
+        public var source: GuardDutyClientTypes.DetectionSource?
+
+        public init(
+            count: Swift.Int? = nil,
+            hash: Swift.String? = nil,
+            itemDetails: [GuardDutyClientTypes.ItemDetails]? = nil,
+            name: Swift.String? = nil,
+            source: GuardDutyClientTypes.DetectionSource? = nil
+        ) {
+            self.count = count
+            self.hash = hash
+            self.itemDetails = itemDetails
+            self.name = name
+            self.source = source
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the results of the malware scan.
+    public struct GetMalwareScanResultDetails: Swift.Sendable {
+        /// The total number of files that failed to be scanned.
+        public var failedFileCount: Swift.Int?
+        /// Status indicating whether threats were found for a completed scan.
+        public var scanResultStatus: GuardDutyClientTypes.ScanResultStatus?
+        /// The total number of files that were skipped during the scan.
+        public var skippedFileCount: Swift.Int?
+        /// The total number of files in which threats were detected.
+        public var threatFoundFileCount: Swift.Int?
+        /// The threats that were detected during the malware scan.
+        public var threats: [GuardDutyClientTypes.ScanResultThreat]?
+        /// The total number of bytes that were scanned.
+        public var totalBytes: Swift.Int?
+        /// The total number of files that were processed during the scan.
+        public var totalFileCount: Swift.Int?
+        /// The total number of unique threats that were detected during the scan.
+        public var uniqueThreatCount: Swift.Int?
+
+        public init(
+            failedFileCount: Swift.Int? = nil,
+            scanResultStatus: GuardDutyClientTypes.ScanResultStatus? = nil,
+            skippedFileCount: Swift.Int? = nil,
+            threatFoundFileCount: Swift.Int? = nil,
+            threats: [GuardDutyClientTypes.ScanResultThreat]? = nil,
+            totalBytes: Swift.Int? = nil,
+            totalFileCount: Swift.Int? = nil,
+            uniqueThreatCount: Swift.Int? = nil
+        ) {
+            self.failedFileCount = failedFileCount
+            self.scanResultStatus = scanResultStatus
+            self.skippedFileCount = skippedFileCount
+            self.threatFoundFileCount = threatFoundFileCount
+            self.threats = threats
+            self.totalBytes = totalBytes
+            self.totalFileCount = totalFileCount
+            self.uniqueThreatCount = uniqueThreatCount
+        }
+    }
+}
+
+public struct GetMalwareScanOutput: Swift.Sendable {
+    /// The unique detector ID of the administrator account that the request is associated with. If the account is an administrator, the AdminDetectorId will be the same as the one used for DetectorId. If the customer is not a GuardDuty customer, this field will not be present.. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    public var adminDetectorId: Swift.String?
+    /// The unique ID of the detector that is associated with the request, if it belongs to an account which is a GuardDuty customer. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    public var detectorId: Swift.String?
+    /// The total number of resources that failed to be scanned.
+    public var failedResourcesCount: Swift.Int?
+    /// Amazon Resource Name (ARN) of the resource on which a malware scan was invoked.
+    public var resourceArn: Swift.String?
+    /// The type of resource that was scanned for malware.
+    public var resourceType: GuardDutyClientTypes.MalwareProtectionResourceType?
+    /// The category of the malware scan, indicating the type of scan performed.
+    public var scanCategory: GuardDutyClientTypes.ScanCategory?
+    /// The timestamp representing when the malware scan was completed.
+    public var scanCompletedAt: Foundation.Date?
+    /// Information about the scan configuration used for the malware scan.
+    public var scanConfiguration: GuardDutyClientTypes.ScanConfiguration?
+    /// A unique identifier associated with the malware scan. Each malware scan has a corresponding scan ID. Using this scan ID, you can monitor the status of your malware scan.
+    public var scanId: Swift.String?
+    /// Detailed information about the results of the malware scan, if the scan completed.
+    public var scanResultDetails: GuardDutyClientTypes.GetMalwareScanResultDetails?
+    /// The timestamp representing when the malware scan was started.
+    public var scanStartedAt: Foundation.Date?
+    /// A value representing the current status of the malware scan.
+    public var scanStatus: GuardDutyClientTypes.MalwareProtectionScanStatus?
+    /// Represents the reason for the current scan status, if applicable.
+    public var scanStatusReason: GuardDutyClientTypes.ScanStatusReason?
+    /// A value representing the initiator of the scan.
+    public var scanType: GuardDutyClientTypes.MalwareProtectionScanType?
+    /// A list of resources along with their metadata that were scanned as part of the malware scan operation.
+    public var scannedResources: [GuardDutyClientTypes.ScannedResource]?
+    /// The total number of resources that were successfully scanned. This is dependent on the resource type.
+    public var scannedResourcesCount: Swift.Int?
+    /// The total number of resources that were skipped during the scan.
+    public var skippedResourcesCount: Swift.Int?
+
+    public init(
+        adminDetectorId: Swift.String? = nil,
+        detectorId: Swift.String? = nil,
+        failedResourcesCount: Swift.Int? = nil,
+        resourceArn: Swift.String? = nil,
+        resourceType: GuardDutyClientTypes.MalwareProtectionResourceType? = nil,
+        scanCategory: GuardDutyClientTypes.ScanCategory? = nil,
+        scanCompletedAt: Foundation.Date? = nil,
+        scanConfiguration: GuardDutyClientTypes.ScanConfiguration? = nil,
+        scanId: Swift.String? = nil,
+        scanResultDetails: GuardDutyClientTypes.GetMalwareScanResultDetails? = nil,
+        scanStartedAt: Foundation.Date? = nil,
+        scanStatus: GuardDutyClientTypes.MalwareProtectionScanStatus? = nil,
+        scanStatusReason: GuardDutyClientTypes.ScanStatusReason? = nil,
+        scanType: GuardDutyClientTypes.MalwareProtectionScanType? = nil,
+        scannedResources: [GuardDutyClientTypes.ScannedResource]? = nil,
+        scannedResourcesCount: Swift.Int? = nil,
+        skippedResourcesCount: Swift.Int? = nil
+    ) {
+        self.adminDetectorId = adminDetectorId
+        self.detectorId = detectorId
+        self.failedResourcesCount = failedResourcesCount
+        self.resourceArn = resourceArn
+        self.resourceType = resourceType
+        self.scanCategory = scanCategory
+        self.scanCompletedAt = scanCompletedAt
+        self.scanConfiguration = scanConfiguration
+        self.scanId = scanId
+        self.scanResultDetails = scanResultDetails
+        self.scanStartedAt = scanStartedAt
+        self.scanStatus = scanStatus
+        self.scanStatusReason = scanStatusReason
+        self.scanType = scanType
+        self.scannedResources = scannedResources
+        self.scannedResourcesCount = scannedResourcesCount
+        self.skippedResourcesCount = skippedResourcesCount
+    }
+}
+
 public struct GetMalwareScanSettingsInput: Swift.Sendable {
     /// The unique ID of the detector that is associated with this scan. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
@@ -7473,8 +12552,7 @@ public struct GetMalwareScanSettingsInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -7519,8 +12597,7 @@ extension GuardDutyClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -7537,8 +12614,7 @@ extension GuardDutyClientTypes {
 
         public init(
             mapEquals: [GuardDutyClientTypes.ScanConditionPair]? = nil
-        )
-        {
+        ) {
             self.mapEquals = mapEquals
         }
     }
@@ -7556,8 +12632,7 @@ extension GuardDutyClientTypes {
         public init(
             exclude: [Swift.String: GuardDutyClientTypes.ScanCondition]? = nil,
             include: [Swift.String: GuardDutyClientTypes.ScanCondition]? = nil
-        )
-        {
+        ) {
             self.exclude = exclude
             self.include = include
         }
@@ -7573,8 +12648,7 @@ public struct GetMalwareScanSettingsOutput: Swift.Sendable {
     public init(
         ebsSnapshotPreservation: GuardDutyClientTypes.EbsSnapshotPreservation? = nil,
         scanResourceCriteria: GuardDutyClientTypes.ScanResourceCriteria? = nil
-    )
-    {
+    ) {
         self.ebsSnapshotPreservation = ebsSnapshotPreservation
         self.scanResourceCriteria = scanResourceCriteria
     }
@@ -7588,8 +12662,7 @@ public struct GetMasterAccountInput: Swift.Sendable {
 
     public init(
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
     }
 }
@@ -7612,8 +12685,7 @@ extension GuardDutyClientTypes {
             invitationId: Swift.String? = nil,
             invitedAt: Swift.String? = nil,
             relationshipStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.invitationId = invitationId
             self.invitedAt = invitedAt
@@ -7630,8 +12702,7 @@ public struct GetMasterAccountOutput: Swift.Sendable {
 
     public init(
         master: GuardDutyClientTypes.Master? = nil
-    )
-    {
+    ) {
         self.master = master
     }
 }
@@ -7647,8 +12718,7 @@ public struct GetMemberDetectorsInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -7658,6 +12728,8 @@ extension GuardDutyClientTypes {
 
     /// Information about the additional configuration for the member account.
     public struct MemberAdditionalConfigurationResult: Swift.Sendable {
+        /// Indicates what manages the additional configuration. A value of GUARDDUTY_POLICY means a GuardDuty policy manages the additional configuration.
+        public var managedBy: GuardDutyClientTypes.ManagedBy?
         /// Indicates the name of the additional configuration that is set for the member account.
         public var name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration?
         /// Indicates the status of the additional configuration that is set for the member account.
@@ -7666,11 +12738,12 @@ extension GuardDutyClientTypes {
         public var updatedAt: Foundation.Date?
 
         public init(
+            managedBy: GuardDutyClientTypes.ManagedBy? = nil,
             name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
+            self.managedBy = managedBy
             self.name = name
             self.status = status
             self.updatedAt = updatedAt
@@ -7684,6 +12757,8 @@ extension GuardDutyClientTypes {
     public struct MemberFeaturesConfigurationResult: Swift.Sendable {
         /// Indicates the additional configuration of the feature that is configured for the member account.
         public var additionalConfiguration: [GuardDutyClientTypes.MemberAdditionalConfigurationResult]?
+        /// Indicates what manages the feature. A value of GUARDDUTY_POLICY means a GuardDuty policy manages the feature.
+        public var managedBy: GuardDutyClientTypes.ManagedBy?
         /// Indicates the name of the feature that is enabled for the detector.
         public var name: GuardDutyClientTypes.OrgFeature?
         /// Indicates the status of the feature that is enabled for the detector.
@@ -7693,12 +12768,13 @@ extension GuardDutyClientTypes {
 
         public init(
             additionalConfiguration: [GuardDutyClientTypes.MemberAdditionalConfigurationResult]? = nil,
+            managedBy: GuardDutyClientTypes.ManagedBy? = nil,
             name: GuardDutyClientTypes.OrgFeature? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
+            self.managedBy = managedBy
             self.name = name
             self.status = status
             self.updatedAt = updatedAt
@@ -7714,6 +12790,7 @@ extension GuardDutyClientTypes {
         /// This member is required.
         public var accountId: Swift.String?
         /// Contains information on the status of data sources for the account.
+        /// This member is required.
         @available(*, deprecated, message: "This parameter is deprecated, use Features instead")
         public var dataSources: GuardDutyClientTypes.DataSourceConfigurationsResult?
         /// Contains information about the status of the features for the member account.
@@ -7723,8 +12800,7 @@ extension GuardDutyClientTypes {
             accountId: Swift.String? = nil,
             dataSources: GuardDutyClientTypes.DataSourceConfigurationsResult? = nil,
             features: [GuardDutyClientTypes.MemberFeaturesConfigurationResult]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.dataSources = dataSources
             self.features = features
@@ -7743,8 +12819,7 @@ public struct GetMemberDetectorsOutput: Swift.Sendable {
     public init(
         memberDataSourceConfigurations: [GuardDutyClientTypes.MemberDataSourceConfiguration]? = nil,
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.memberDataSourceConfigurations = memberDataSourceConfigurations
         self.unprocessedAccounts = unprocessedAccounts
     }
@@ -7761,8 +12836,7 @@ public struct GetMembersInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -7803,8 +12877,7 @@ extension GuardDutyClientTypes {
             masterId: Swift.String? = nil,
             relationshipStatus: Swift.String? = nil,
             updatedAt: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.administratorId = administratorId
             self.detectorId = detectorId
@@ -7833,8 +12906,7 @@ public struct GetMembersOutput: Swift.Sendable {
     public init(
         members: [GuardDutyClientTypes.Member]? = nil,
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.members = members
         self.unprocessedAccounts = unprocessedAccounts
     }
@@ -7852,8 +12924,7 @@ extension GuardDutyClientTypes {
         public init(
             enabledAccountsCount: Swift.Int? = nil,
             name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration? = nil
-        )
-        {
+        ) {
             self.enabledAccountsCount = enabledAccountsCount
             self.name = name
         }
@@ -7875,8 +12946,7 @@ extension GuardDutyClientTypes {
             additionalConfiguration: [GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration]? = nil,
             enabledAccountsCount: Swift.Int? = nil,
             name: GuardDutyClientTypes.OrgFeature? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
             self.enabledAccountsCount = enabledAccountsCount
             self.name = name
@@ -7905,8 +12975,7 @@ extension GuardDutyClientTypes {
             enabledAccountsCount: Swift.Int? = nil,
             memberAccountsCount: Swift.Int? = nil,
             totalAccountsCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.activeAccountsCount = activeAccountsCount
             self.countByFeature = countByFeature
             self.enabledAccountsCount = enabledAccountsCount
@@ -7928,8 +12997,7 @@ extension GuardDutyClientTypes {
         public init(
             organizationStatistics: GuardDutyClientTypes.OrganizationStatistics? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.organizationStatistics = organizationStatistics
             self.updatedAt = updatedAt
         }
@@ -7942,14 +13010,14 @@ public struct GetOrganizationStatisticsOutput: Swift.Sendable {
 
     public init(
         organizationDetails: GuardDutyClientTypes.OrganizationDetails? = nil
-    )
-    {
+    ) {
         self.organizationDetails = organizationDetails
     }
 }
 
 public struct GetRemainingFreeTrialDaysInput: Swift.Sendable {
     /// A list of account identifiers of the GuardDuty member account.
+    /// This member is required.
     public var accountIds: [Swift.String]?
     /// The unique ID of the detector of the GuardDuty member account. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
@@ -7958,8 +13026,7 @@ public struct GetRemainingFreeTrialDaysInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -7974,10 +13041,117 @@ public struct GetRemainingFreeTrialDaysOutput: Swift.Sendable {
     public init(
         accounts: [GuardDutyClientTypes.AccountFreeTrialInfo]? = nil,
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
         self.unprocessedAccounts = unprocessedAccounts
+    }
+}
+
+public struct GetThreatEntitySetInput: Swift.Sendable {
+    /// The unique ID of the detector associated with the threat entity set resource. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The unique ID that helps GuardDuty identify the threat entity set.
+    /// This member is required.
+    public var threatEntitySetId: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        threatEntitySetId: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.threatEntitySetId = threatEntitySetId
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ThreatEntitySetStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activating
+        case active
+        case deactivating
+        case deleted
+        case deletePending
+        case error
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ThreatEntitySetStatus] {
+            return [
+                .activating,
+                .active,
+                .deactivating,
+                .deleted,
+                .deletePending,
+                .error,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activating: return "ACTIVATING"
+            case .active: return "ACTIVE"
+            case .deactivating: return "DEACTIVATING"
+            case .deleted: return "DELETED"
+            case .deletePending: return "DELETE_PENDING"
+            case .error: return "ERROR"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetThreatEntitySetOutput: Swift.Sendable {
+    /// The timestamp when the associated threat entity set was created.
+    public var createdAt: Foundation.Date?
+    /// The error details when the status is shown as ERROR.
+    public var errorDetails: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
+    /// The format of the file that contains the threat entity set.
+    /// This member is required.
+    public var format: GuardDutyClientTypes.ThreatEntitySetFormat?
+    /// The URI of the file that contains the threat entity set.
+    /// This member is required.
+    public var location: Swift.String?
+    /// The name of the threat entity set associated with the specified threatEntitySetId.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the associated threat entity set.
+    /// This member is required.
+    public var status: GuardDutyClientTypes.ThreatEntitySetStatus?
+    /// The tags associated with the threat entity set resource.
+    public var tags: [Swift.String: Swift.String]?
+    /// The timestamp when the associated threat entity set was updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        errorDetails: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
+        format: GuardDutyClientTypes.ThreatEntitySetFormat? = nil,
+        location: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: GuardDutyClientTypes.ThreatEntitySetStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.errorDetails = errorDetails
+        self.expectedBucketOwner = expectedBucketOwner
+        self.format = format
+        self.location = location
+        self.name = name
+        self.status = status
+        self.tags = tags
+        self.updatedAt = updatedAt
     }
 }
 
@@ -7992,8 +13166,7 @@ public struct GetThreatIntelSetInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         threatIntelSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.threatIntelSetId = threatIntelSetId
     }
@@ -8044,6 +13217,8 @@ extension GuardDutyClientTypes {
 }
 
 public struct GetThreatIntelSetOutput: Swift.Sendable {
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter. This field appears in the response only if it was provided during ThreatIntelSet creation or update.
+    public var expectedBucketOwner: Swift.String?
     /// The format of the threatIntelSet.
     /// This member is required.
     public var format: GuardDutyClientTypes.ThreatIntelSetFormat?
@@ -8060,13 +13235,14 @@ public struct GetThreatIntelSetOutput: Swift.Sendable {
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        expectedBucketOwner: Swift.String? = nil,
         format: GuardDutyClientTypes.ThreatIntelSetFormat? = nil,
         location: Swift.String? = nil,
         name: Swift.String? = nil,
         status: GuardDutyClientTypes.ThreatIntelSetStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
+        self.expectedBucketOwner = expectedBucketOwner
         self.format = format
         self.location = location
         self.name = name
@@ -8075,9 +13251,118 @@ public struct GetThreatIntelSetOutput: Swift.Sendable {
     }
 }
 
+public struct GetTrustedEntitySetInput: Swift.Sendable {
+    /// The unique ID of the GuardDuty detector associated with this trusted entity set.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The unique ID that helps GuardDuty identify the trusted entity set.
+    /// This member is required.
+    public var trustedEntitySetId: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        trustedEntitySetId: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.trustedEntitySetId = trustedEntitySetId
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum TrustedEntitySetStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activating
+        case active
+        case deactivating
+        case deleted
+        case deletePending
+        case error
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrustedEntitySetStatus] {
+            return [
+                .activating,
+                .active,
+                .deactivating,
+                .deleted,
+                .deletePending,
+                .error,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activating: return "ACTIVATING"
+            case .active: return "ACTIVE"
+            case .deactivating: return "DEACTIVATING"
+            case .deleted: return "DELETED"
+            case .deletePending: return "DELETE_PENDING"
+            case .error: return "ERROR"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetTrustedEntitySetOutput: Swift.Sendable {
+    /// The timestamp when the associated trusted entity set was created.
+    public var createdAt: Foundation.Date?
+    /// The error details when the status is shown as ERROR.
+    public var errorDetails: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
+    /// The format of the file that contains the trusted entity set.
+    /// This member is required.
+    public var format: GuardDutyClientTypes.TrustedEntitySetFormat?
+    /// The URI of the file that contains the trusted entity set.
+    /// This member is required.
+    public var location: Swift.String?
+    /// The name of the threat entity set associated with the specified trustedEntitySetId.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The status of the associated trusted entity set.
+    /// This member is required.
+    public var status: GuardDutyClientTypes.TrustedEntitySetStatus?
+    /// The tags associated with trusted entity set resource.
+    public var tags: [Swift.String: Swift.String]?
+    /// The timestamp when the associated trusted entity set was updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        errorDetails: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
+        format: GuardDutyClientTypes.TrustedEntitySetFormat? = nil,
+        location: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: GuardDutyClientTypes.TrustedEntitySetStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.createdAt = createdAt
+        self.errorDetails = errorDetails
+        self.expectedBucketOwner = expectedBucketOwner
+        self.format = format
+        self.location = location
+        self.name = name
+        self.status = status
+        self.tags = tags
+        self.updatedAt = updatedAt
+    }
+}
+
 extension GuardDutyClientTypes {
 
     public enum UsageFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiProtection
         case cloudTrail
         case dnsLogs
         case ebsMalwareProtection
@@ -8087,6 +13372,14 @@ extension GuardDutyClientTypes {
         case fargateRuntimeMonitoring
         case flowLogs
         case lambdaNetworkLogs
+        /// Usage attributed to RDS Data Activity Monitoring for Amazon Aurora DSQL Limitless databases.
+        case rdsDataActivityDbiProtectionLimitless
+        /// Usage attributed to RDS Data Activity Monitoring for provisioned Amazon RDS databases.
+        case rdsDataActivityDbiProtectionProvisioned
+        /// Usage attributed to RDS Data Activity Monitoring for Amazon Aurora Serverless databases.
+        case rdsDataActivityDbiProtectionServerless
+        /// Usage attributed to RDS Protection database infrastructure monitoring for Amazon Aurora DSQL Limitless databases.
+        case rdsDbiProtectionLimitless
         case rdsDbiProtectionProvisioned
         case rdsDbiProtectionServerless
         case rdsLoginEvents
@@ -8095,6 +13388,7 @@ extension GuardDutyClientTypes {
 
         public static var allCases: [UsageFeature] {
             return [
+                .aiProtection,
                 .cloudTrail,
                 .dnsLogs,
                 .ebsMalwareProtection,
@@ -8104,6 +13398,10 @@ extension GuardDutyClientTypes {
                 .fargateRuntimeMonitoring,
                 .flowLogs,
                 .lambdaNetworkLogs,
+                .rdsDataActivityDbiProtectionLimitless,
+                .rdsDataActivityDbiProtectionProvisioned,
+                .rdsDataActivityDbiProtectionServerless,
+                .rdsDbiProtectionLimitless,
                 .rdsDbiProtectionProvisioned,
                 .rdsDbiProtectionServerless,
                 .rdsLoginEvents,
@@ -8118,6 +13416,7 @@ extension GuardDutyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aiProtection: return "AI_PROTECTION"
             case .cloudTrail: return "CLOUD_TRAIL"
             case .dnsLogs: return "DNS_LOGS"
             case .ebsMalwareProtection: return "EBS_MALWARE_PROTECTION"
@@ -8127,6 +13426,10 @@ extension GuardDutyClientTypes {
             case .fargateRuntimeMonitoring: return "FARGATE_RUNTIME_MONITORING"
             case .flowLogs: return "FLOW_LOGS"
             case .lambdaNetworkLogs: return "LAMBDA_NETWORK_LOGS"
+            case .rdsDataActivityDbiProtectionLimitless: return "RDS_DATA_ACTIVITY_DBI_PROTECTION_LIMITLESS"
+            case .rdsDataActivityDbiProtectionProvisioned: return "RDS_DATA_ACTIVITY_DBI_PROTECTION_PROVISIONED"
+            case .rdsDataActivityDbiProtectionServerless: return "RDS_DATA_ACTIVITY_DBI_PROTECTION_SERVERLESS"
+            case .rdsDbiProtectionLimitless: return "RDS_DBI_PROTECTION_LIMITLESS"
             case .rdsDbiProtectionProvisioned: return "RDS_DBI_PROTECTION_PROVISIONED"
             case .rdsDbiProtectionServerless: return "RDS_DBI_PROTECTION_SERVERLESS"
             case .rdsLoginEvents: return "RDS_LOGIN_EVENTS"
@@ -8156,8 +13459,7 @@ extension GuardDutyClientTypes {
             dataSources: [GuardDutyClientTypes.DataSource]? = nil,
             features: [GuardDutyClientTypes.UsageFeature]? = nil,
             resources: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountIds = accountIds
             self.dataSources = dataSources
             self.features = features
@@ -8231,8 +13533,7 @@ public struct GetUsageStatisticsInput: Swift.Sendable {
         unit: Swift.String? = nil,
         usageCriteria: GuardDutyClientTypes.UsageCriteria? = nil,
         usageStatisticType: GuardDutyClientTypes.UsageStatisticType? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8254,8 +13555,7 @@ extension GuardDutyClientTypes {
         public init(
             amount: Swift.String? = nil,
             unit: Swift.String? = nil
-        )
-        {
+        ) {
             self.amount = amount
             self.unit = unit
         }
@@ -8274,8 +13574,7 @@ extension GuardDutyClientTypes {
         public init(
             accountId: Swift.String? = nil,
             total: GuardDutyClientTypes.Total? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.total = total
         }
@@ -8294,8 +13593,7 @@ extension GuardDutyClientTypes {
         public init(
             dataSource: GuardDutyClientTypes.DataSource? = nil,
             total: GuardDutyClientTypes.Total? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.total = total
         }
@@ -8314,8 +13612,7 @@ extension GuardDutyClientTypes {
         public init(
             feature: GuardDutyClientTypes.UsageFeature? = nil,
             total: GuardDutyClientTypes.Total? = nil
-        )
-        {
+        ) {
             self.feature = feature
             self.total = total
         }
@@ -8334,8 +13631,7 @@ extension GuardDutyClientTypes {
         public init(
             resource: Swift.String? = nil,
             total: GuardDutyClientTypes.Total? = nil
-        )
-        {
+        ) {
             self.resource = resource
             self.total = total
         }
@@ -8354,8 +13650,7 @@ extension GuardDutyClientTypes {
         public init(
             accountId: Swift.String? = nil,
             total: GuardDutyClientTypes.Total? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.total = total
         }
@@ -8374,8 +13669,7 @@ extension GuardDutyClientTypes {
         public init(
             accounts: [GuardDutyClientTypes.UsageTopAccountResult]? = nil,
             feature: GuardDutyClientTypes.UsageFeature? = nil
-        )
-        {
+        ) {
             self.accounts = accounts
             self.feature = feature
         }
@@ -8406,8 +13700,7 @@ extension GuardDutyClientTypes {
             sumByResource: [GuardDutyClientTypes.UsageResourceResult]? = nil,
             topAccountsByFeature: [GuardDutyClientTypes.UsageTopAccountsResult]? = nil,
             topResources: [GuardDutyClientTypes.UsageResourceResult]? = nil
-        )
-        {
+        ) {
             self.sumByAccount = sumByAccount
             self.sumByDataSource = sumByDataSource
             self.sumByFeature = sumByFeature
@@ -8427,8 +13720,7 @@ public struct GetUsageStatisticsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         usageStatistics: GuardDutyClientTypes.UsageStatistics? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.usageStatistics = usageStatistics
     }
@@ -8451,8 +13743,7 @@ public struct InviteMembersInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         disableEmailNotification: Swift.Bool? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
         self.disableEmailNotification = disableEmailNotification
@@ -8467,8 +13758,7 @@ public struct InviteMembersOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -8492,8 +13782,7 @@ public struct ListCoverageInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: GuardDutyClientTypes.CoverageSortCriteria? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
@@ -8512,10 +13801,191 @@ public struct ListCoverageOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resources: [GuardDutyClientTypes.CoverageResource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resources = resources
+    }
+}
+
+public struct ListCustomDetectionRuleAssociationsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single page. Minimum value of 1, maximum value of 100.
+    public var maxResults: Swift.Int?
+    /// The rule execution mode to filter associations by.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// A pagination token from a previous response. Use this token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// The unique identifier for the custom detection rule to filter associations by.
+    public var ruleId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        nextToken: Swift.String? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.mode = mode
+        self.nextToken = nextToken
+        self.ruleId = ruleId
+    }
+}
+
+public struct ListCustomDetectionRuleAssociationsOutput: Swift.Sendable {
+    /// A pagination token to retrieve the next page of results. If this field is empty, there are no additional results.
+    public var nextToken: Swift.String?
+    /// A list of custom detection rule association summaries.
+    /// This member is required.
+    public var ruleAssociations: [GuardDutyClientTypes.AssociationSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        ruleAssociations: [GuardDutyClientTypes.AssociationSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.ruleAssociations = ruleAssociations
+    }
+}
+
+public struct ListCustomDetectionRuleOrgConfigurationsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single page. Minimum value of 1, maximum value of 100.
+    public var maxResults: Swift.Int?
+    /// A pagination token from a previous response. Use this token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// The configuration status to filter by.
+    public var status: GuardDutyClientTypes.DetectionRuleConfigurationStatus?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        status: GuardDutyClientTypes.DetectionRuleConfigurationStatus? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.status = status
+    }
+}
+
+public struct ListCustomDetectionRuleOrgConfigurationsOutput: Swift.Sendable {
+    /// A list of organization configurations for custom detection rules.
+    /// This member is required.
+    public var configurations: [GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary]?
+    /// A pagination token to retrieve the next page of results. If this field is empty, there are no additional results.
+    public var nextToken: Swift.String?
+
+    public init(
+        configurations: [GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.configurations = configurations
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCustomDetectionRulesInput: Swift.Sendable {
+    /// A list of filter criteria to apply when listing custom detection rules.
+    public var filters: [GuardDutyClientTypes.DetectionRuleFilter]?
+    /// The maximum number of results to return in a single page. Minimum value of 1, maximum value of 100.
+    public var maxResults: Swift.Int?
+    /// A pagination token from a previous response. Use this token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [GuardDutyClientTypes.DetectionRuleFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains summary information about a custom detection rule.
+    public struct RuleSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the rule.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The timestamp when the rule was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The data source that the rule analyzes.
+        /// This member is required.
+        public var dataSource: GuardDutyClientTypes.DetectionRuleDataSource?
+        /// A description of what the rule detects.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The language used for the detection logic expression.
+        public var language: GuardDutyClientTypes.RuleLanguage?
+        /// The display name of the rule.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The unique identifier for the rule.
+        /// This member is required.
+        public var ruleId: Swift.String?
+        /// The schema version used by the rule definition.
+        public var schema: GuardDutyClientTypes.RuleSchema?
+        /// The Amazon Web Services service associated with the rule.
+        /// This member is required.
+        public var service: Swift.String?
+        /// The severity level assigned to findings generated by this rule.
+        /// This member is required.
+        public var severity: GuardDutyClientTypes.DetectionRuleSeverity?
+        /// The MITRE ATT&CK tactic associated with the rule.
+        /// This member is required.
+        public var tactic: Swift.String?
+        /// The MITRE ATT&CK technique associated with the rule.
+        /// This member is required.
+        public var technique: Swift.String?
+        /// The timestamp when the rule was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            dataSource: GuardDutyClientTypes.DetectionRuleDataSource? = nil,
+            description: Swift.String? = nil,
+            language: GuardDutyClientTypes.RuleLanguage? = nil,
+            name: Swift.String? = nil,
+            ruleId: Swift.String? = nil,
+            schema: GuardDutyClientTypes.RuleSchema? = nil,
+            service: Swift.String? = nil,
+            severity: GuardDutyClientTypes.DetectionRuleSeverity? = nil,
+            tactic: Swift.String? = nil,
+            technique: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.dataSource = dataSource
+            self.description = description
+            self.language = language
+            self.name = name
+            self.ruleId = ruleId
+            self.schema = schema
+            self.service = service
+            self.severity = severity
+            self.tactic = tactic
+            self.technique = technique
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListCustomDetectionRulesOutput: Swift.Sendable {
+    /// A pagination token to retrieve the next page of results. If this field is empty, there are no additional results.
+    public var nextToken: Swift.String?
+    /// A list of custom detection rule summaries.
+    /// This member is required.
+    public var rules: [GuardDutyClientTypes.RuleSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        rules: [GuardDutyClientTypes.RuleSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.rules = rules
     }
 }
 
@@ -8528,8 +13998,7 @@ public struct ListDetectorsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8545,8 +14014,7 @@ public struct ListDetectorsOutput: Swift.Sendable {
     public init(
         detectorIds: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorIds = detectorIds
         self.nextToken = nextToken
     }
@@ -8565,8 +14033,7 @@ public struct ListFiltersInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8583,8 +14050,7 @@ public struct ListFiltersOutput: Swift.Sendable {
     public init(
         filterNames: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterNames = filterNames
         self.nextToken = nextToken
     }
@@ -8709,8 +14175,7 @@ public struct ListFindingsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: GuardDutyClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.findingCriteria = findingCriteria
         self.maxResults = maxResults
@@ -8729,9 +14194,152 @@ public struct ListFindingsOutput: Swift.Sendable {
     public init(
         findingIds: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingIds = findingIds
+        self.nextToken = nextToken
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum InvestigationSortField: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case confidence
+        case endTime
+        case riskLevel
+        case startTime
+        case status
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InvestigationSortField] {
+            return [
+                .confidence,
+                .endTime,
+                .riskLevel,
+                .startTime,
+                .status
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .confidence: return "CONFIDENCE"
+            case .endTime: return "END_TIME"
+            case .riskLevel: return "RISK_LEVEL"
+            case .startTime: return "START_TIME"
+            case .status: return "STATUS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the criteria used for sorting investigations.
+    public struct InvestigationSortCriteria: Swift.Sendable {
+        /// The attribute by which to sort investigations.
+        public var attributeName: GuardDutyClientTypes.InvestigationSortField?
+        /// The order in which the sorted results are to be displayed.
+        public var orderBy: GuardDutyClientTypes.OrderBy?
+
+        public init(
+            attributeName: GuardDutyClientTypes.InvestigationSortField? = nil,
+            orderBy: GuardDutyClientTypes.OrderBy? = nil
+        ) {
+            self.attributeName = attributeName
+            self.orderBy = orderBy
+        }
+    }
+}
+
+public struct ListInvestigationsInput: Swift.Sendable {
+    /// The unique ID of the GuardDuty detector whose investigations you want to list. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// You can use this parameter to indicate the maximum number of items you want in the response. The default value is 50.
+    public var maxResults: Swift.Int?
+    /// You can use this parameter when paginating results. Set the value of this parameter to null on your first call to the list action. For subsequent calls to the action, fill nextToken in the request with the value of NextToken from the previous response to continue listing data.
+    public var nextToken: Swift.String?
+    /// Represents the criteria used for sorting investigations.
+    public var sortCriteria: GuardDutyClientTypes.InvestigationSortCriteria?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortCriteria: GuardDutyClientTypes.InvestigationSortCriteria? = nil
+    ) {
+        self.detectorId = detectorId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortCriteria = sortCriteria
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains summary information about a GuardDuty investigation.
+    public struct InvestigationSummary: Swift.Sendable {
+        /// The Amazon Web Services account ID associated with the investigation.
+        public var accountId: Swift.String?
+        /// The confidence level of the investigation's assessment.
+        public var confidence: GuardDutyClientTypes.Confidence?
+        /// The timestamp at which the investigation completed.
+        public var endTime: Foundation.Date?
+        /// The unique identifier of the investigation.
+        public var investigationId: Swift.String?
+        /// The assessed risk level of the investigated threat.
+        public var riskLevel: GuardDutyClientTypes.RiskLevel?
+        /// The timestamp at which the investigation started.
+        public var startTime: Foundation.Date?
+        /// The current status of the investigation.
+        public var status: GuardDutyClientTypes.InvestigationStatus?
+        /// A short title summarizing the investigation.
+        public var title: Swift.String?
+        /// The natural-language prompt that initiated this investigation.
+        public var triggerPrompt: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            confidence: GuardDutyClientTypes.Confidence? = nil,
+            endTime: Foundation.Date? = nil,
+            investigationId: Swift.String? = nil,
+            riskLevel: GuardDutyClientTypes.RiskLevel? = nil,
+            startTime: Foundation.Date? = nil,
+            status: GuardDutyClientTypes.InvestigationStatus? = nil,
+            title: Swift.String? = nil,
+            triggerPrompt: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.confidence = confidence
+            self.endTime = endTime
+            self.investigationId = investigationId
+            self.riskLevel = riskLevel
+            self.startTime = startTime
+            self.status = status
+            self.title = title
+            self.triggerPrompt = triggerPrompt
+        }
+    }
+}
+
+public struct ListInvestigationsOutput: Swift.Sendable {
+    /// A list of investigation summaries associated with the specified detector.
+    /// This member is required.
+    public var investigations: [GuardDutyClientTypes.InvestigationSummary]?
+    /// The pagination parameter to be used on the next list operation to retrieve more items.
+    public var nextToken: Swift.String?
+
+    public init(
+        investigations: [GuardDutyClientTypes.InvestigationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.investigations = investigations
         self.nextToken = nextToken
     }
 }
@@ -8745,8 +14353,7 @@ public struct ListInvitationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8770,8 +14377,7 @@ extension GuardDutyClientTypes {
             invitationId: Swift.String? = nil,
             invitedAt: Swift.String? = nil,
             relationshipStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.invitationId = invitationId
             self.invitedAt = invitedAt
@@ -8789,8 +14395,7 @@ public struct ListInvitationsOutput: Swift.Sendable {
     public init(
         invitations: [GuardDutyClientTypes.Invitation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.invitations = invitations
         self.nextToken = nextToken
     }
@@ -8809,8 +14414,7 @@ public struct ListIPSetsInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8827,21 +14431,19 @@ public struct ListIPSetsOutput: Swift.Sendable {
     public init(
         ipSetIds: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipSetIds = ipSetIds
         self.nextToken = nextToken
     }
 }
 
 public struct ListMalwareProtectionPlansInput: Swift.Sendable {
-    /// You can use this parameter when paginating results. Set the value of this parameter to null on your first call to the list action. For subsequent calls to the action, fill nextToken in the request with the value of NextToken from the previous response to continue listing data.
+    /// You can use this parameter when paginating results. Set the value of this parameter to null on your first call to the list action. For subsequent calls to the action, fill nextToken in the request with the value of NextToken from the previous response to continue listing data. The default page size is 100 plans.
     public var nextToken: Swift.String?
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -8855,8 +14457,7 @@ extension GuardDutyClientTypes {
 
         public init(
             malwareProtectionPlanId: Swift.String? = nil
-        )
-        {
+        ) {
             self.malwareProtectionPlanId = malwareProtectionPlanId
         }
     }
@@ -8871,10 +14472,172 @@ public struct ListMalwareProtectionPlansOutput: Swift.Sendable {
     public init(
         malwareProtectionPlans: [GuardDutyClientTypes.MalwareProtectionPlanSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.malwareProtectionPlans = malwareProtectionPlans
         self.nextToken = nextToken
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    public enum ListMalwareScansCriterionKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accountId
+        case guarddutyFindingId
+        case resourceArn
+        case resourceType
+        case scanId
+        case scanStartTime
+        case scanStatus
+        case scanType
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ListMalwareScansCriterionKey] {
+            return [
+                .accountId,
+                .guarddutyFindingId,
+                .resourceArn,
+                .resourceType,
+                .scanId,
+                .scanStartTime,
+                .scanStatus,
+                .scanType
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accountId: return "ACCOUNT_ID"
+            case .guarddutyFindingId: return "GUARDDUTY_FINDING_ID"
+            case .resourceArn: return "RESOURCE_ARN"
+            case .resourceType: return "RESOURCE_TYPE"
+            case .scanId: return "SCAN_ID"
+            case .scanStartTime: return "SCAN_START_TIME"
+            case .scanStatus: return "SCAN_STATUS"
+            case .scanType: return "SCAN_TYPE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Represents a condition that when matched will be added to the response of the operation. Irrespective of using any filter criteria, an administrator account can view the scan entries for all of its member accounts. However, each member account can view the scan entries only for their own account.
+    public struct ListMalwareScansFilterCriterion: Swift.Sendable {
+        /// Contains information about the condition.
+        public var filterCondition: GuardDutyClientTypes.FilterCondition?
+        /// An enum value representing possible scan properties to match with given scan entries.
+        public var listMalwareScansCriterionKey: GuardDutyClientTypes.ListMalwareScansCriterionKey?
+
+        public init(
+            filterCondition: GuardDutyClientTypes.FilterCondition? = nil,
+            listMalwareScansCriterionKey: GuardDutyClientTypes.ListMalwareScansCriterionKey? = nil
+        ) {
+            self.filterCondition = filterCondition
+            self.listMalwareScansCriterionKey = listMalwareScansCriterionKey
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Represents the criteria used to filter the malware scan entries.
+    public struct ListMalwareScansFilterCriteria: Swift.Sendable {
+        /// Represents a condition that when matched will be added to the response of the operation.
+        public var listMalwareScansFilterCriterion: [GuardDutyClientTypes.ListMalwareScansFilterCriterion]?
+
+        public init(
+            listMalwareScansFilterCriterion: [GuardDutyClientTypes.ListMalwareScansFilterCriterion]? = nil
+        ) {
+            self.listMalwareScansFilterCriterion = listMalwareScansFilterCriterion
+        }
+    }
+}
+
+public struct ListMalwareScansInput: Swift.Sendable {
+    /// Represents the criteria used to filter the malware scan entries.
+    public var filterCriteria: GuardDutyClientTypes.ListMalwareScansFilterCriteria?
+    /// You can use this parameter to indicate the maximum number of items that you want in the response. The default value is 50. The maximum value is 50.
+    public var maxResults: Swift.Int?
+    /// You can use this parameter when paginating results. Set the value of this parameter to null on your first call to the list action. For subsequent calls to the action, fill nextToken in the request with the value of NextToken from the previous response to continue listing results.
+    public var nextToken: Swift.String?
+    /// Represents the criteria used for sorting malware scan entries.
+    public var sortCriteria: GuardDutyClientTypes.SortCriteria?
+
+    public init(
+        filterCriteria: GuardDutyClientTypes.ListMalwareScansFilterCriteria? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortCriteria: GuardDutyClientTypes.SortCriteria? = nil
+    ) {
+        self.filterCriteria = filterCriteria
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortCriteria = sortCriteria
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about a particular malware scan.
+    public struct MalwareScan: Swift.Sendable {
+        /// Amazon Resource Name (ARN) of the resource for the given malware scan.
+        public var resourceArn: Swift.String?
+        /// The type of resource that was scanned for malware.
+        public var resourceType: GuardDutyClientTypes.MalwareProtectionResourceType?
+        /// The timestamp representing when the malware scan was completed.
+        public var scanCompletedAt: Foundation.Date?
+        /// A unique identifier that gets generated when you invoke the API without any error. Each malware scan has a corresponding scan ID. Using this scan ID, you can monitor the status of your malware scan.
+        public var scanId: Swift.String?
+        /// An enum value representing the result of the malware scan.
+        public var scanResultStatus: GuardDutyClientTypes.ScanResultStatus?
+        /// The timestamp representing when the malware scan was started.
+        public var scanStartedAt: Foundation.Date?
+        /// An enum value representing the current status of the malware scan.
+        public var scanStatus: GuardDutyClientTypes.MalwareProtectionScanStatus?
+        /// An enum value representing the type of scan that was initiated.
+        public var scanType: GuardDutyClientTypes.MalwareProtectionScanType?
+
+        public init(
+            resourceArn: Swift.String? = nil,
+            resourceType: GuardDutyClientTypes.MalwareProtectionResourceType? = nil,
+            scanCompletedAt: Foundation.Date? = nil,
+            scanId: Swift.String? = nil,
+            scanResultStatus: GuardDutyClientTypes.ScanResultStatus? = nil,
+            scanStartedAt: Foundation.Date? = nil,
+            scanStatus: GuardDutyClientTypes.MalwareProtectionScanStatus? = nil,
+            scanType: GuardDutyClientTypes.MalwareProtectionScanType? = nil
+        ) {
+            self.resourceArn = resourceArn
+            self.resourceType = resourceType
+            self.scanCompletedAt = scanCompletedAt
+            self.scanId = scanId
+            self.scanResultStatus = scanResultStatus
+            self.scanStartedAt = scanStartedAt
+            self.scanStatus = scanStatus
+            self.scanType = scanType
+        }
+    }
+}
+
+public struct ListMalwareScansOutput: Swift.Sendable {
+    /// The pagination parameter to be used on the next list operation to retrieve more scans.
+    public var nextToken: Swift.String?
+    /// The list of malware scans associated with the provided input parameters.
+    /// This member is required.
+    public var scans: [GuardDutyClientTypes.MalwareScan]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        scans: [GuardDutyClientTypes.MalwareScan]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.scans = scans
     }
 }
 
@@ -8894,8 +14657,7 @@ public struct ListMembersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         onlyAssociated: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8912,8 +14674,7 @@ public struct ListMembersOutput: Swift.Sendable {
     public init(
         members: [GuardDutyClientTypes.Member]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.members = members
         self.nextToken = nextToken
     }
@@ -8928,8 +14689,7 @@ public struct ListOrganizationAdminAccountsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8944,8 +14704,7 @@ public struct ListOrganizationAdminAccountsOutput: Swift.Sendable {
     public init(
         adminAccounts: [GuardDutyClientTypes.AdminAccount]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccounts = adminAccounts
         self.nextToken = nextToken
     }
@@ -8964,8 +14723,7 @@ public struct ListPublishingDestinationsInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8982,8 +14740,7 @@ public struct ListPublishingDestinationsOutput: Swift.Sendable {
     public init(
         destinations: [GuardDutyClientTypes.Destination]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinations = destinations
         self.nextToken = nextToken
     }
@@ -8996,8 +14753,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -9008,9 +14764,44 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
+    }
+}
+
+public struct ListThreatEntitySetsInput: Swift.Sendable {
+    /// The unique ID of the GuardDuty detector that is associated with this threat entity set. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// You can use this parameter to indicate the maximum number of items you want in the response. The default value is 50.
+    public var maxResults: Swift.Int?
+    /// You can use this parameter when paginating results. Set the value of this parameter to null on your first call to the list action. For subsequent calls to the action, fill nextToken in the request with the value of NextToken from the previous response to continue listing data.
+    public var nextToken: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListThreatEntitySetsOutput: Swift.Sendable {
+    /// The pagination parameter to be used on the next list operation to retrieve more items.
+    public var nextToken: Swift.String?
+    /// The IDs of the threat entity set resources.
+    /// This member is required.
+    public var threatEntitySetIds: [Swift.String]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        threatEntitySetIds: [Swift.String]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.threatEntitySetIds = threatEntitySetIds
     }
 }
 
@@ -9027,8 +14818,7 @@ public struct ListThreatIntelSetsInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -9045,23 +14835,148 @@ public struct ListThreatIntelSetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         threatIntelSetIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.threatIntelSetIds = threatIntelSetIds
     }
 }
 
+public struct ListTrustedEntitySetsInput: Swift.Sendable {
+    /// The unique ID of the GuardDuty detector that is associated with this threat entity set. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// You can use this parameter to indicate the maximum number of items you want in the response. The default value is 50.
+    public var maxResults: Swift.Int?
+    /// You can use this parameter when paginating results. Set the value of this parameter to null on your first call to the list action. For subsequent calls to the action, fill nextToken in the request with the value of NextToken from the previous response to continue listing data.
+    public var nextToken: Swift.String?
+
+    public init(
+        detectorId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.detectorId = detectorId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListTrustedEntitySetsOutput: Swift.Sendable {
+    /// The pagination parameter to be used on the next list operation to retrieve more items.
+    public var nextToken: Swift.String?
+    /// The IDs of the trusted entity set resources.
+    /// This member is required.
+    public var trustedEntitySetIds: [Swift.String]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        trustedEntitySetIds: [Swift.String]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.trustedEntitySetIds = trustedEntitySetIds
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// The S3 object path to initiate a scan, including bucket name, object key, and optional version ID.
+    public struct S3ObjectForSendObjectMalwareScan: Swift.Sendable {
+        /// The name of the S3 bucket containing the object to scan. The bucket must have GuardDuty Malware Protection enabled.
+        public var bucket: Swift.String?
+        /// The key (name) of the S3 object to scan for malware. This must be the full key path of the object within the bucket.
+        public var key: Swift.String?
+        /// The version ID of the S3 object to scan. If not specified, the latest version of the object is scanned.
+        public var versionId: Swift.String?
+
+        public init(
+            bucket: Swift.String? = nil,
+            key: Swift.String? = nil,
+            versionId: Swift.String? = nil
+        ) {
+            self.bucket = bucket
+            self.key = key
+            self.versionId = versionId
+        }
+    }
+}
+
+public struct SendObjectMalwareScanInput: Swift.Sendable {
+    /// The S3 object information for the object you want to scan. The bucket must have a Malware Protection plan configured to use this API.
+    public var s3Object: GuardDutyClientTypes.S3ObjectForSendObjectMalwareScan?
+
+    public init(
+        s3Object: GuardDutyClientTypes.S3ObjectForSendObjectMalwareScan? = nil
+    ) {
+        self.s3Object = s3Object
+    }
+}
+
+public struct SendObjectMalwareScanOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the recovery point configuration for scanning backup data from Amazon Web Services Backup.
+    public struct RecoveryPoint: Swift.Sendable {
+        /// The name of the Amazon Web Services Backup vault that contains the name of the recovery point to be scanned.
+        /// This member is required.
+        public var backupVaultName: Swift.String?
+        /// Contains information about the time range within the continuous backup in Amazon Web Services Backup to scan.
+        public var continuousScanDetails: GuardDutyClientTypes.ContinuousScanDetails?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            continuousScanDetails: GuardDutyClientTypes.ContinuousScanDetails? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.continuousScanDetails = continuousScanDetails
+        }
+    }
+}
+
+extension GuardDutyClientTypes {
+
+    /// Contains information about the configuration to be used for the malware scan.
+    public struct StartMalwareScanConfiguration: Swift.Sendable {
+        /// Contains information about the incremental scan configuration. When specified, the scan will only process changes since the baseline resource.
+        public var incrementalScanDetails: GuardDutyClientTypes.IncrementalScanDetails?
+        /// Contains information about the recovery point configuration for the requested scan.
+        public var recoveryPoint: GuardDutyClientTypes.RecoveryPoint?
+        /// Amazon Resource Name (ARN) of the IAM role that is used for scanning the resource.
+        /// This member is required.
+        public var role: Swift.String?
+
+        public init(
+            incrementalScanDetails: GuardDutyClientTypes.IncrementalScanDetails? = nil,
+            recoveryPoint: GuardDutyClientTypes.RecoveryPoint? = nil,
+            role: Swift.String? = nil
+        ) {
+            self.incrementalScanDetails = incrementalScanDetails
+            self.recoveryPoint = recoveryPoint
+            self.role = role
+        }
+    }
+}
+
 public struct StartMalwareScanInput: Swift.Sendable {
+    /// The idempotency token for the create request.
+    public var clientToken: Swift.String?
     /// Amazon Resource Name (ARN) of the resource for which you invoked the API.
     /// This member is required.
     public var resourceArn: Swift.String?
+    /// Contains information about the configuration to be used for the malware scan.
+    public var scanConfiguration: GuardDutyClientTypes.StartMalwareScanConfiguration?
 
     public init(
-        resourceArn: Swift.String? = nil
-    )
-    {
+        clientToken: Swift.String? = nil,
+        resourceArn: Swift.String? = nil,
+        scanConfiguration: GuardDutyClientTypes.StartMalwareScanConfiguration? = nil
+    ) {
+        self.clientToken = clientToken
         self.resourceArn = resourceArn
+        self.scanConfiguration = scanConfiguration
     }
 }
 
@@ -9071,8 +14986,7 @@ public struct StartMalwareScanOutput: Swift.Sendable {
 
     public init(
         scanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanId = scanId
     }
 }
@@ -9088,8 +15002,7 @@ public struct StartMonitoringMembersInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -9102,8 +15015,7 @@ public struct StartMonitoringMembersOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -9119,8 +15031,7 @@ public struct StopMonitoringMembersInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.detectorId = detectorId
     }
@@ -9133,8 +15044,7 @@ public struct StopMonitoringMembersOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -9150,8 +15060,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -9173,8 +15082,7 @@ public struct UnarchiveFindingsInput: Swift.Sendable {
     public init(
         detectorId: Swift.String? = nil,
         findingIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.findingIds = findingIds
     }
@@ -9196,14 +15104,70 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
 }
 
 public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateCustomDetectionRuleAssociationInput: Swift.Sendable {
+    /// The unique identifier for the association to update.
+    /// This member is required.
+    public var associationId: Swift.String?
+    /// The rule execution mode. Valid values: LIVE | DRY_RUN.
+    /// This member is required.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        associationId: Swift.String? = nil,
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.associationId = associationId
+        self.mode = mode
+        self.ruleId = ruleId
+    }
+}
+
+public struct UpdateCustomDetectionRuleAssociationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateCustomDetectionRuleOrgConfigurationInput: Swift.Sendable {
+    /// The account IDs to exclude from the organization configuration. Mutually exclusive with IncludeAccountIds.
+    public var excludeAccountIds: [Swift.String]?
+    /// The account IDs to include in the organization configuration. Mutually exclusive with ExcludeAccountIds.
+    public var includeAccountIds: [Swift.String]?
+    /// The execution mode of the organization configuration. Valid values: LIVE | DRY_RUN.
+    /// This member is required.
+    public var mode: GuardDutyClientTypes.AssociationMode?
+    /// The unique identifier for the custom detection rule.
+    /// This member is required.
+    public var ruleId: Swift.String?
+
+    public init(
+        excludeAccountIds: [Swift.String]? = nil,
+        includeAccountIds: [Swift.String]? = nil,
+        mode: GuardDutyClientTypes.AssociationMode? = nil,
+        ruleId: Swift.String? = nil
+    ) {
+        self.excludeAccountIds = excludeAccountIds
+        self.includeAccountIds = includeAccountIds
+        self.mode = mode
+        self.ruleId = ruleId
+    }
+}
+
+public struct UpdateCustomDetectionRuleOrgConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -9228,8 +15192,7 @@ public struct UpdateDetectorInput: Swift.Sendable {
         enable: Swift.Bool? = nil,
         features: [GuardDutyClientTypes.DetectorFeatureConfiguration]? = nil,
         findingPublishingFrequency: GuardDutyClientTypes.FindingPublishingFrequency? = nil
-    )
-    {
+    ) {
         self.dataSources = dataSources
         self.detectorId = detectorId
         self.enable = enable
@@ -9244,7 +15207,7 @@ public struct UpdateDetectorOutput: Swift.Sendable {
 }
 
 public struct UpdateFilterInput: Swift.Sendable {
-    /// Specifies the action that is to be applied to the findings that match the filter.
+    /// Specifies the action that is to be applied to the findings that match the filter. Default: NOOP
     public var action: GuardDutyClientTypes.FilterAction?
     /// The description of the filter. Valid characters include alphanumeric characters, and special characters such as hyphen, period, colon, underscore, parentheses ({ }, [ ], and ( )), forward slash, horizontal tab, vertical tab, newline, form feed, return, and whitespace.
     public var description: Swift.String?
@@ -9254,7 +15217,1262 @@ public struct UpdateFilterInput: Swift.Sendable {
     /// The name of the filter.
     /// This member is required.
     public var filterName: Swift.String?
-    /// Represents the criteria to be used in the filter for querying findings.
+    /// Represents the criteria to be used in the filter for querying findings. The following fields are available for filtering:
+    ///
+    /// * accountId
+    ///
+    /// * arn
+    ///
+    /// * associatedAttackSequenceArn
+    ///
+    /// * confidence
+    ///
+    /// * createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * id
+    ///
+    /// * partition
+    ///
+    /// * region
+    ///
+    /// * resource.accessKeyDetails.accessKeyId
+    ///
+    /// * resource.accessKeyDetails.principalId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.accessKeyId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.accountId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.arn
+    ///
+    /// * resource.accessKeyDetails.userIdentity.principalId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.attributes.mfaAuthenticated
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.ec2RoleDelivery
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.invokedBy
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.accountId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.arn
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.principalId
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.type
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sessionIssuer.userName
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.sourceIdentity
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.webIdFederationData.attributes
+    ///
+    /// * resource.accessKeyDetails.userIdentity.sessionContext.webIdFederationData.federatedProvider
+    ///
+    /// * resource.accessKeyDetails.userIdentity.type
+    ///
+    /// * resource.accessKeyDetails.userIdentity.userName
+    ///
+    /// * resource.accessKeyDetails.userName
+    ///
+    /// * resource.accessKeyDetails.userType
+    ///
+    /// * resource.bedrockGuardrailDetails.guardrailArn
+    ///
+    /// * resource.bedrockGuardrailDetails.guardrailVersion
+    ///
+    /// * resource.containerDetails.containerRuntime
+    ///
+    /// * resource.containerDetails.id
+    ///
+    /// * resource.containerDetails.image
+    ///
+    /// * resource.containerDetails.imagePrefix
+    ///
+    /// * resource.containerDetails.name
+    ///
+    /// * resource.containerDetails.securityContext.allowPrivilegeEscalation
+    ///
+    /// * resource.containerDetails.securityContext.privileged
+    ///
+    /// * resource.containerDetails.volumeMounts.mountPath
+    ///
+    /// * resource.containerDetails.volumeMounts.name
+    ///
+    /// * resource.ebsSnapshotDetails.snapshotArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.deviceName
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.encryptionType
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.kmsKeyArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.snapshotArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.volumeArn
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.volumeSizeInGB
+    ///
+    /// * resource.ebsVolumeDetails.scannedVolumeDetails.volumeType
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.deviceName
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.encryptionType
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.kmsKeyArn
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.snapshotArn
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.volumeArn
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.volumeSizeInGB
+    ///
+    /// * resource.ebsVolumeDetails.skippedVolumeDetails.volumeType
+    ///
+    /// * resource.ec2ImageDetails.imageArn
+    ///
+    /// * resource.ecsClusterDetails.activeServicesCount
+    ///
+    /// * resource.ecsClusterDetails.arn
+    ///
+    /// * resource.ecsClusterDetails.name
+    ///
+    /// * resource.ecsClusterDetails.registeredContainerInstancesCount
+    ///
+    /// * resource.ecsClusterDetails.runningTasksCount
+    ///
+    /// * resource.ecsClusterDetails.status
+    ///
+    /// * resource.ecsClusterDetails.tags.key
+    ///
+    /// * resource.ecsClusterDetails.tags.value
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.arn
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.containerRuntime
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.id
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.image
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.imagePrefix
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.name
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.securityContext.allowPrivilegeEscalation
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.securityContext.privileged
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.volumeMounts.mountPath
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.containers.volumeMounts.name
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.definitionArn
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.group
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.launchType
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.startedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.startedBy
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.tags.key
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.tags.value
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.version
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.volumes.hostPath.path
+    ///
+    /// * resource.ecsClusterDetails.taskDetails.volumes.name
+    ///
+    /// * resource.eksClusterDetails.arn
+    ///
+    /// * resource.eksClusterDetails.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.eksClusterDetails.name
+    ///
+    /// * resource.eksClusterDetails.status
+    ///
+    /// * resource.eksClusterDetails.tags.key
+    ///
+    /// * resource.eksClusterDetails.tags.value
+    ///
+    /// * resource.eksClusterDetails.vpcId
+    ///
+    /// * resource.instanceDetails.availabilityZone
+    ///
+    /// * resource.instanceDetails.iamInstanceProfile.arn
+    ///
+    /// * resource.instanceDetails.iamInstanceProfile.id
+    ///
+    /// * resource.instanceDetails.imageDescription
+    ///
+    /// * resource.instanceDetails.imageId
+    ///
+    /// * resource.instanceDetails.instanceId
+    ///
+    /// * resource.instanceDetails.instanceState
+    ///
+    /// * resource.instanceDetails.instanceType
+    ///
+    /// * resource.instanceDetails.launchTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.instanceDetails.networkInterfaces.ipv6Addresses
+    ///
+    /// * resource.instanceDetails.networkInterfaces.networkInterfaceId
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateDnsName
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateIpAddress
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateIpAddresses.privateDnsName
+    ///
+    /// * resource.instanceDetails.networkInterfaces.privateIpAddresses.privateIpAddress
+    ///
+    /// * resource.instanceDetails.networkInterfaces.publicDnsName
+    ///
+    /// * resource.instanceDetails.networkInterfaces.publicIp
+    ///
+    /// * resource.instanceDetails.networkInterfaces.securityGroups.groupId
+    ///
+    /// * resource.instanceDetails.networkInterfaces.securityGroups.groupName
+    ///
+    /// * resource.instanceDetails.networkInterfaces.subnetId
+    ///
+    /// * resource.instanceDetails.networkInterfaces.vpcId
+    ///
+    /// * resource.instanceDetails.outpostArn
+    ///
+    /// * resource.instanceDetails.platform
+    ///
+    /// * resource.instanceDetails.productCodes.productCodeId
+    ///
+    /// * resource.instanceDetails.productCodes.productCodeType
+    ///
+    /// * resource.instanceDetails.tags.key
+    ///
+    /// * resource.instanceDetails.tags.value
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.groups
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.impersonatedUser.groups
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.impersonatedUser.username
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.sessionName
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.uid
+    ///
+    /// * resource.kubernetesDetails.kubernetesUserDetails.username
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.containerRuntime
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.id
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.image
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.imagePrefix
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.name
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.securityContext.allowPrivilegeEscalation
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.securityContext.privileged
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.volumeMounts.mountPath
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.containers.volumeMounts.name
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.hostIpc
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.hostNetwork
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.hostPid
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.name
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.namespace
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.serviceAccountName
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.type
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.uid
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.volumes.hostPath.path
+    ///
+    /// * resource.kubernetesDetails.kubernetesWorkloadDetails.volumes.name
+    ///
+    /// * resource.lambdaDetails.description
+    ///
+    /// * resource.lambdaDetails.functionArn
+    ///
+    /// * resource.lambdaDetails.functionName
+    ///
+    /// * resource.lambdaDetails.functionVersion
+    ///
+    /// * resource.lambdaDetails.lastModifiedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.lambdaDetails.revisionId
+    ///
+    /// * resource.lambdaDetails.role
+    ///
+    /// * resource.lambdaDetails.tags.key
+    ///
+    /// * resource.lambdaDetails.tags.value
+    ///
+    /// * resource.lambdaDetails.vpcConfig.securityGroups.groupId
+    ///
+    /// * resource.lambdaDetails.vpcConfig.securityGroups.groupName
+    ///
+    /// * resource.lambdaDetails.vpcConfig.subnetIds
+    ///
+    /// * resource.lambdaDetails.vpcConfig.vpcId
+    ///
+    /// * resource.rdsDbInstanceDetails.dbClusterIdentifier
+    ///
+    /// * resource.rdsDbInstanceDetails.dbInstanceArn
+    ///
+    /// * resource.rdsDbInstanceDetails.dbInstanceIdentifier
+    ///
+    /// * resource.rdsDbInstanceDetails.dbSecurityGroups.name
+    ///
+    /// * resource.rdsDbInstanceDetails.dbSecurityGroups.status
+    ///
+    /// * resource.rdsDbInstanceDetails.dbiResourceId
+    ///
+    /// * resource.rdsDbInstanceDetails.engine
+    ///
+    /// * resource.rdsDbInstanceDetails.engineVersion
+    ///
+    /// * resource.rdsDbInstanceDetails.iamDatabaseAuthenticationEnabled
+    ///
+    /// * resource.rdsDbInstanceDetails.publiclyAccessible
+    ///
+    /// * resource.rdsDbInstanceDetails.vpcId
+    ///
+    /// * resource.rdsDbInstanceDetails.vpcSecurityGroups.status
+    ///
+    /// * resource.rdsDbInstanceDetails.vpcSecurityGroups.vpcSecurityGroupId
+    ///
+    /// * resource.rdsDbUserDetails.application
+    ///
+    /// * resource.rdsDbUserDetails.authMethod
+    ///
+    /// * resource.rdsDbUserDetails.database
+    ///
+    /// * resource.rdsDbUserDetails.ssl
+    ///
+    /// * resource.rdsDbUserDetails.user
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbClusterIdentifier
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbShardGroupArn
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbShardGroupIdentifier
+    ///
+    /// * resource.rdsLimitlessDbDetails.dbShardGroupResourceId
+    ///
+    /// * resource.rdsLimitlessDbDetails.engine
+    ///
+    /// * resource.rdsLimitlessDbDetails.engineVersion
+    ///
+    /// * resource.rdsLimitlessDbDetails.tags.key
+    ///
+    /// * resource.rdsLimitlessDbDetails.tags.value
+    ///
+    /// * resource.recoveryPointDetails.backupVaultName
+    ///
+    /// * resource.recoveryPointDetails.recoveryPointArn
+    ///
+    /// * resource.resourceType
+    ///
+    /// * resource.s3BucketDetails.arn
+    ///
+    /// * resource.s3BucketDetails.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * resource.s3BucketDetails.defaultServerSideEncryption.encryptionType
+    ///
+    /// * resource.s3BucketDetails.defaultServerSideEncryption.kmsMasterKeyArn
+    ///
+    /// * resource.s3BucketDetails.name
+    ///
+    /// * resource.s3BucketDetails.owner.id
+    ///
+    /// * resource.s3BucketDetails.publicAccess.effectivePermission
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.blockPublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.blockPublicPolicy
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.ignorePublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.accountLevelPermissions.blockPublicAccess.restrictPublicBuckets
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.accessControlList.allowsPublicReadAccess
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.accessControlList.allowsPublicWriteAccess
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.blockPublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.blockPublicPolicy
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.ignorePublicAcls
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.blockPublicAccess.restrictPublicBuckets
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.bucketPolicy.allowsPublicReadAccess
+    ///
+    /// * resource.s3BucketDetails.publicAccess.permissionConfiguration.bucketLevelPermissions.bucketPolicy.allowsPublicWriteAccess
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.eTag
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.hash
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.key
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.objectArn
+    ///
+    /// * resource.s3BucketDetails.s3ObjectDetails.versionId
+    ///
+    /// * resource.s3BucketDetails.tags.key
+    ///
+    /// * resource.s3BucketDetails.tags.value
+    ///
+    /// * resource.s3BucketDetails.type
+    ///
+    /// * schemaVersion
+    ///
+    /// * service.action.actionType
+    ///
+    /// * service.action.awsApiCallAction.api
+    ///
+    /// * service.action.awsApiCallAction.callerType
+    ///
+    /// * service.action.awsApiCallAction.domainDetails.domain
+    ///
+    /// * service.action.awsApiCallAction.errorCode
+    ///
+    /// * service.action.awsApiCallAction.remoteAccountDetails.accountId
+    ///
+    /// * service.action.awsApiCallAction.remoteAccountDetails.affiliated
+    ///
+    /// * service.action.awsApiCallAction.remoteAccountDetails.awsServiceName
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.awsApiCallAction.remoteIpDetails.organization.org
+    ///
+    /// * service.action.awsApiCallAction.serviceName
+    ///
+    /// * service.action.awsApiCallAction.userAgent
+    ///
+    /// * service.action.dnsRequestAction.blocked
+    ///
+    /// * service.action.dnsRequestAction.domain
+    ///
+    /// * service.action.dnsRequestAction.domainWithSuffix
+    ///
+    /// * service.action.dnsRequestAction.protocol
+    ///
+    /// * service.action.dnsRequestAction.vpcOwnerAccountId
+    ///
+    /// * service.action.kubernetesApiCallAction.namespace
+    ///
+    /// * service.action.kubernetesApiCallAction.parameters
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.kubernetesApiCallAction.remoteIpDetails.organization.org
+    ///
+    /// * service.action.kubernetesApiCallAction.requestUri
+    ///
+    /// * service.action.kubernetesApiCallAction.resource
+    ///
+    /// * service.action.kubernetesApiCallAction.resourceName
+    ///
+    /// * service.action.kubernetesApiCallAction.sourceIPs
+    ///
+    /// * service.action.kubernetesApiCallAction.statusCode
+    ///
+    /// * service.action.kubernetesApiCallAction.subresource
+    ///
+    /// * service.action.kubernetesApiCallAction.userAgent
+    ///
+    /// * service.action.kubernetesApiCallAction.verb
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.allowed
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.namespace
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.resource
+    ///
+    /// * service.action.kubernetesPermissionCheckedDetails.verb
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.kind
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.name
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.roleRefKind
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.roleRefName
+    ///
+    /// * service.action.kubernetesRoleBindingDetails.uid
+    ///
+    /// * service.action.kubernetesRoleDetails.kind
+    ///
+    /// * service.action.kubernetesRoleDetails.name
+    ///
+    /// * service.action.kubernetesRoleDetails.uid
+    ///
+    /// * service.action.networkConnectionAction.blocked
+    ///
+    /// * service.action.networkConnectionAction.connectionDirection
+    ///
+    /// * service.action.networkConnectionAction.localIpDetails.ipAddressV4
+    ///
+    /// * service.action.networkConnectionAction.localIpDetails.ipAddressV6
+    ///
+    /// * service.action.networkConnectionAction.localNetworkInterface
+    ///
+    /// * service.action.networkConnectionAction.localPortDetails.port
+    ///
+    /// * service.action.networkConnectionAction.localPortDetails.portName
+    ///
+    /// * service.action.networkConnectionAction.protocol
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.networkConnectionAction.remoteIpDetails.organization.org
+    ///
+    /// * service.action.networkConnectionAction.remotePortDetails.port
+    ///
+    /// * service.action.networkConnectionAction.remotePortDetails.portName
+    ///
+    /// * service.action.portProbeAction.blocked
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.localIpDetails.ipAddressV4
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.localIpDetails.ipAddressV6
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.localPortDetails.port
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.localPortDetails.portName
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.portProbeAction.portProbeDetails.remoteIpDetails.organization.org
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.application
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.failedLoginAttempts
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.successfulLoginAttempts
+    ///
+    /// * service.action.rdsLoginAttemptAction.loginAttributes.user
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.city.cityName
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.country.countryCode
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.country.countryName
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.geoLocation.lat
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.geoLocation.lon
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.ipAddressV4
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.ipAddressV6
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.asn
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.asnOrg
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.isp
+    ///
+    /// * service.action.rdsLoginAttemptAction.remoteIpDetails.organization.org
+    ///
+    /// * service.additionalInfo.agentDetails.agentId
+    ///
+    /// * service.additionalInfo.agentDetails.agentVersion
+    ///
+    /// * service.additionalInfo.anomalies.anomalousAPIs
+    ///
+    /// * service.additionalInfo.authenticationMethod
+    ///
+    /// * service.additionalInfo.averagePacketSizeIn
+    ///
+    /// * service.additionalInfo.averagePacketSizeOut
+    ///
+    /// * service.additionalInfo.context
+    ///
+    /// * service.additionalInfo.domain
+    ///
+    /// * service.additionalInfo.inBytes
+    ///
+    /// * service.additionalInfo.localNetworkInterfaceOwner
+    ///
+    /// * service.additionalInfo.localPort
+    ///
+    /// * service.additionalInfo.outBytes
+    ///
+    /// * service.additionalInfo.packetsIn
+    ///
+    /// * service.additionalInfo.packetsOut
+    ///
+    /// * service.additionalInfo.policyArn
+    ///
+    /// * service.additionalInfo.policyName
+    ///
+    /// * service.additionalInfo.remotePort
+    ///
+    /// * service.additionalInfo.sample
+    ///
+    /// * service.additionalInfo.scannedPort
+    ///
+    /// * service.additionalInfo.threatFileSha256
+    ///
+    /// * service.additionalInfo.threatListName
+    ///
+    /// * service.additionalInfo.threatName
+    ///
+    /// * service.additionalInfo.totalBytesIn
+    ///
+    /// * service.additionalInfo.totalBytesOut
+    ///
+    /// * service.additionalInfo.type
+    ///
+    /// * service.additionalInfo.unusual.asnOrg
+    ///
+    /// * service.additionalInfo.unusual.port
+    ///
+    /// * service.additionalInfo.unusualProtocol
+    ///
+    /// * service.additionalInfo.userAgent.fullUserAgent
+    ///
+    /// * service.additionalInfo.userAgent.userAgentCategory
+    ///
+    /// * service.additionalInfo.value
+    ///
+    /// * service.additionalInfo.vpcOwnerAccountId
+    ///
+    /// * service.archived
+    ///
+    /// * service.count
+    ///
+    /// * service.detection.sequence.actors.id
+    ///
+    /// * service.detection.sequence.actors.process.name
+    ///
+    /// * service.detection.sequence.actors.process.path
+    ///
+    /// * service.detection.sequence.actors.process.sha256
+    ///
+    /// * service.detection.sequence.actors.session.createdTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.actors.session.issuer
+    ///
+    /// * service.detection.sequence.actors.session.mfaStatus
+    ///
+    /// * service.detection.sequence.actors.session.uid
+    ///
+    /// * service.detection.sequence.actors.user.account.account
+    ///
+    /// * service.detection.sequence.actors.user.account.uid
+    ///
+    /// * service.detection.sequence.actors.user.credentialUid
+    ///
+    /// * service.detection.sequence.actors.user.name
+    ///
+    /// * service.detection.sequence.actors.user.type
+    ///
+    /// * service.detection.sequence.actors.user.uid
+    ///
+    /// * service.detection.sequence.additionalSequenceTypes
+    ///
+    /// * service.detection.sequence.description
+    ///
+    /// * service.detection.sequence.endpoints.autonomousSystem.name
+    ///
+    /// * service.detection.sequence.endpoints.autonomousSystem.number
+    ///
+    /// * service.detection.sequence.endpoints.connection.direction
+    ///
+    /// * service.detection.sequence.endpoints.domain
+    ///
+    /// * service.detection.sequence.endpoints.id
+    ///
+    /// * service.detection.sequence.endpoints.ip
+    ///
+    /// * service.detection.sequence.endpoints.location.city
+    ///
+    /// * service.detection.sequence.endpoints.location.country
+    ///
+    /// * service.detection.sequence.endpoints.location.lat
+    ///
+    /// * service.detection.sequence.endpoints.location.lon
+    ///
+    /// * service.detection.sequence.endpoints.port
+    ///
+    /// * service.detection.sequence.resources.accountId
+    ///
+    /// * service.detection.sequence.resources.cloudPartition
+    ///
+    /// * service.detection.sequence.resources.data.accessKey.principalId
+    ///
+    /// * service.detection.sequence.resources.data.accessKey.userName
+    ///
+    /// * service.detection.sequence.resources.data.accessKey.userType
+    ///
+    /// * service.detection.sequence.resources.data.autoscalingAutoScalingGroup.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.cloudformationStack.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.container.image
+    ///
+    /// * service.detection.sequence.resources.data.container.imageUid
+    ///
+    /// * service.detection.sequence.resources.data.ec2Image.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.availabilityZone
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.ec2NetworkInterfaceUids
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.iamInstanceProfile.arn
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.iamInstanceProfile.id
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.imageDescription
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.instanceState
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.instanceType
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.outpostArn
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.platform
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.productCodes.productCodeId
+    ///
+    /// * service.detection.sequence.resources.data.ec2Instance.productCodes.productCodeType
+    ///
+    /// * service.detection.sequence.resources.data.ec2LaunchTemplate.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ec2LaunchTemplate.version
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.ipv6Addresses
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.privateIpAddresses.privateDnsName
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.privateIpAddresses.privateIpAddress
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.publicIp
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.securityGroups.groupId
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.securityGroups.groupName
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.subNetId
+    ///
+    /// * service.detection.sequence.resources.data.ec2NetworkInterface.vpcId
+    ///
+    /// * service.detection.sequence.resources.data.ec2Vpc.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ecsCluster.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.ecsCluster.status
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.containerUids
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.launchType
+    ///
+    /// * service.detection.sequence.resources.data.ecsTask.taskDefinitionArn
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.arn
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.status
+    ///
+    /// * service.detection.sequence.resources.data.eksCluster.vpcId
+    ///
+    /// * service.detection.sequence.resources.data.iamInstanceProfile.ec2InstanceUids
+    ///
+    /// * service.detection.sequence.resources.data.iamInstanceProfile.id
+    ///
+    /// * service.detection.sequence.resources.data.kubernetesWorkload.containerUids
+    ///
+    /// * service.detection.sequence.resources.data.kubernetesWorkload.namespace
+    ///
+    /// * service.detection.sequence.resources.data.kubernetesWorkload.type
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicAclAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicAclIgnoreBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicBucketRestrictBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.accountPublicAccess.publicPolicyAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicAclAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicAclIgnoreBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicBucketRestrictBehavior
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.bucketPublicAccess.publicPolicyAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.effectivePermission
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.encryptionKeyArn
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.encryptionType
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.ownerId
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.publicReadAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.publicWriteAccess
+    ///
+    /// * service.detection.sequence.resources.data.s3Bucket.s3ObjectUids
+    ///
+    /// * service.detection.sequence.resources.data.s3Object.eTag
+    ///
+    /// * service.detection.sequence.resources.data.s3Object.key
+    ///
+    /// * service.detection.sequence.resources.data.s3Object.versionId
+    ///
+    /// * service.detection.sequence.resources.name
+    ///
+    /// * service.detection.sequence.resources.region
+    ///
+    /// * service.detection.sequence.resources.resourceType
+    ///
+    /// * service.detection.sequence.resources.service
+    ///
+    /// * service.detection.sequence.resources.tags.key
+    ///
+    /// * service.detection.sequence.resources.tags.value
+    ///
+    /// * service.detection.sequence.resources.uid
+    ///
+    /// * service.detection.sequence.sequenceIndicators.key
+    ///
+    /// * service.detection.sequence.sequenceIndicators.title
+    ///
+    /// * service.detection.sequence.sequenceIndicators.values
+    ///
+    /// * service.detection.sequence.signals.actorIds
+    ///
+    /// * service.detection.sequence.signals.count
+    ///
+    /// * service.detection.sequence.signals.createdAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.signals.description
+    ///
+    /// * service.detection.sequence.signals.endpointIds
+    ///
+    /// * service.detection.sequence.signals.firstSeenAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.signals.lastSeenAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.signals.name
+    ///
+    /// * service.detection.sequence.signals.resourceUids
+    ///
+    /// * service.detection.sequence.signals.severity
+    ///
+    /// * service.detection.sequence.signals.signalIndicators.key
+    ///
+    /// * service.detection.sequence.signals.signalIndicators.title
+    ///
+    /// * service.detection.sequence.signals.signalIndicators.values
+    ///
+    /// * service.detection.sequence.signals.type
+    ///
+    /// * service.detection.sequence.signals.uid
+    ///
+    /// * service.detection.sequence.signals.updatedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.detection.sequence.uid
+    ///
+    /// * service.detectorId
+    ///
+    /// * service.ebsVolumeScanDetails.scanCompletedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.highestSeverityThreatDetails.count
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.highestSeverityThreatDetails.severity
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.highestSeverityThreatDetails.threatName
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.scannedItemCount.files
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.scannedItemCount.totalGb
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.scannedItemCount.volumes
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.itemCount
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.shortened
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.fileName
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.filePath
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.hash
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.filePaths.volumeArn
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.itemCount
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.name
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.threatNames.severity
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatDetectedByName.uniqueThreatNameCount
+    ///
+    /// * service.ebsVolumeScanDetails.scanDetections.threatsDetectedItemCount.files
+    ///
+    /// * service.ebsVolumeScanDetails.scanId
+    ///
+    /// * service.ebsVolumeScanDetails.scanStartedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.ebsVolumeScanDetails.scanType
+    ///
+    /// * service.ebsVolumeScanDetails.sources
+    ///
+    /// * service.ebsVolumeScanDetails.triggerFindingId
+    ///
+    /// * service.eventFirstSeen Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.eventLastSeen Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.evidence.threatIntelligenceDetails.threatFileSha256
+    ///
+    /// * service.evidence.threatIntelligenceDetails.threatListName
+    ///
+    /// * service.evidence.threatIntelligenceDetails.threatNames
+    ///
+    /// * service.featureName
+    ///
+    /// * service.malwareScanDetails.scanCategory
+    ///
+    /// * service.malwareScanDetails.scanConfiguration.incrementalScanDetails.baselineResourceArn
+    ///
+    /// * service.malwareScanDetails.scanConfiguration.triggerType
+    ///
+    /// * service.malwareScanDetails.scanId
+    ///
+    /// * service.malwareScanDetails.scanType
+    ///
+    /// * service.malwareScanDetails.threats.count
+    ///
+    /// * service.malwareScanDetails.threats.hash
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.additionalInfo.deviceName
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.additionalInfo.versionId
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.hash
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.itemPath
+    ///
+    /// * service.malwareScanDetails.threats.itemDetails.resourceArn
+    ///
+    /// * service.malwareScanDetails.threats.itemPaths.hash
+    ///
+    /// * service.malwareScanDetails.threats.itemPaths.nestedItemPath
+    ///
+    /// * service.malwareScanDetails.threats.name
+    ///
+    /// * service.malwareScanDetails.threats.source
+    ///
+    /// * service.malwareScanDetails.uniqueThreatCount
+    ///
+    /// * service.resourceRole
+    ///
+    /// * service.runtimeDetails.context.addressFamily
+    ///
+    /// * service.runtimeDetails.context.commandLineExample
+    ///
+    /// * service.runtimeDetails.context.fileOperation
+    ///
+    /// * service.runtimeDetails.context.filePath
+    ///
+    /// * service.runtimeDetails.context.fileSystemType
+    ///
+    /// * service.runtimeDetails.context.flags
+    ///
+    /// * service.runtimeDetails.context.ianaProtocolNumber
+    ///
+    /// * service.runtimeDetails.context.ldPreloadValue
+    ///
+    /// * service.runtimeDetails.context.libraryPath
+    ///
+    /// * service.runtimeDetails.context.memoryRegions
+    ///
+    /// * service.runtimeDetails.context.modifiedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.euid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.executablePath
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.executableSha256
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.euid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.executablePath
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.name
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.namespacePid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.parentUuid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.pid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.userId
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.lineage.uuid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.name
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.namespacePid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.parentUuid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.pid
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.pwd
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.user
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.userId
+    ///
+    /// * service.runtimeDetails.context.modifyingProcess.uuid
+    ///
+    /// * service.runtimeDetails.context.moduleFilePath
+    ///
+    /// * service.runtimeDetails.context.moduleName
+    ///
+    /// * service.runtimeDetails.context.moduleSha256
+    ///
+    /// * service.runtimeDetails.context.mountSource
+    ///
+    /// * service.runtimeDetails.context.mountTarget
+    ///
+    /// * service.runtimeDetails.context.relatedFilePaths
+    ///
+    /// * service.runtimeDetails.context.releaseAgentPath
+    ///
+    /// * service.runtimeDetails.context.runcBinaryPath
+    ///
+    /// * service.runtimeDetails.context.scriptPath
+    ///
+    /// * service.runtimeDetails.context.serviceName
+    ///
+    /// * service.runtimeDetails.context.shellHistoryFilePath
+    ///
+    /// * service.runtimeDetails.context.socketPath
+    ///
+    /// * service.runtimeDetails.context.targetProcess.euid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.executablePath
+    ///
+    /// * service.runtimeDetails.context.targetProcess.executableSha256
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.euid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.executablePath
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.name
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.namespacePid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.parentUuid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.pid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.userId
+    ///
+    /// * service.runtimeDetails.context.targetProcess.lineage.uuid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.name
+    ///
+    /// * service.runtimeDetails.context.targetProcess.namespacePid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.parentUuid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.pid
+    ///
+    /// * service.runtimeDetails.context.targetProcess.pwd
+    ///
+    /// * service.runtimeDetails.context.targetProcess.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.context.targetProcess.user
+    ///
+    /// * service.runtimeDetails.context.targetProcess.userId
+    ///
+    /// * service.runtimeDetails.context.targetProcess.uuid
+    ///
+    /// * service.runtimeDetails.context.threatFilePath
+    ///
+    /// * service.runtimeDetails.context.toolCategory
+    ///
+    /// * service.runtimeDetails.context.toolName
+    ///
+    /// * service.runtimeDetails.process.euid
+    ///
+    /// * service.runtimeDetails.process.executablePath
+    ///
+    /// * service.runtimeDetails.process.executableSha256
+    ///
+    /// * service.runtimeDetails.process.lineage.euid
+    ///
+    /// * service.runtimeDetails.process.lineage.executablePath
+    ///
+    /// * service.runtimeDetails.process.lineage.name
+    ///
+    /// * service.runtimeDetails.process.lineage.namespacePid
+    ///
+    /// * service.runtimeDetails.process.lineage.parentUuid
+    ///
+    /// * service.runtimeDetails.process.lineage.pid
+    ///
+    /// * service.runtimeDetails.process.lineage.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.process.lineage.userId
+    ///
+    /// * service.runtimeDetails.process.lineage.uuid
+    ///
+    /// * service.runtimeDetails.process.name
+    ///
+    /// * service.runtimeDetails.process.namespacePid
+    ///
+    /// * service.runtimeDetails.process.parentUuid
+    ///
+    /// * service.runtimeDetails.process.pid
+    ///
+    /// * service.runtimeDetails.process.pwd
+    ///
+    /// * service.runtimeDetails.process.startTime Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
+    ///
+    /// * service.runtimeDetails.process.user
+    ///
+    /// * service.runtimeDetails.process.userId
+    ///
+    /// * service.runtimeDetails.process.uuid
+    ///
+    /// * service.serviceName
+    ///
+    /// * service.userFeedback
+    ///
+    /// * severity To configure severity based filters, use the following for the [FindingCriteria](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_FindingCriteria.html) condition:
+    ///
+    /// * Low: ["1", "2", "3"]
+    ///
+    /// * Medium: ["4", "5", "6"]
+    ///
+    /// * High: ["7", "8"]
+    ///
+    /// * Critical: ["9", "10"]
+    ///
+    ///
+    /// For more information, see [Findings severity levels](https://docs.aws.amazon.com/guardduty/latest/ug/guardduty_findings-severity.html) in the Amazon GuardDuty User Guide.
+    ///
+    /// * type
+    ///
+    /// * updatedAt Type: Timestamp in Unix Epoch millisecond format. Ex: 1486685375000
     public var findingCriteria: GuardDutyClientTypes.FindingCriteria?
     /// Specifies the position of the filter in the list of current filters. Also specifies the order in which this filter is applied to the findings.
     public var rank: Swift.Int?
@@ -9266,8 +16484,7 @@ public struct UpdateFilterInput: Swift.Sendable {
         filterName: Swift.String? = nil,
         findingCriteria: GuardDutyClientTypes.FindingCriteria? = nil,
         rank: Swift.Int? = nil
-    )
-    {
+    ) {
         self.action = action
         self.description = description
         self.detectorId = detectorId
@@ -9284,8 +16501,7 @@ public struct UpdateFilterOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -9308,13 +16524,17 @@ public struct UpdateFindingsFeedbackInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         feedback: GuardDutyClientTypes.Feedback? = nil,
         findingIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.comments = comments
         self.detectorId = detectorId
         self.feedback = feedback
         self.findingIds = findingIds
     }
+}
+
+extension UpdateFindingsFeedbackInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateFindingsFeedbackInput(detectorId: \(Swift.String(describing: detectorId)), feedback: \(Swift.String(describing: feedback)), findingIds: \(Swift.String(describing: findingIds)), comments: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateFindingsFeedbackOutput: Swift.Sendable {
@@ -9328,6 +16548,8 @@ public struct UpdateIPSetInput: Swift.Sendable {
     /// The detectorID that specifies the GuardDuty service whose IPSet you want to update. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
     public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
     /// The unique ID that specifies the IPSet that you want to update.
     /// This member is required.
     public var ipSetId: Swift.String?
@@ -9339,13 +16561,14 @@ public struct UpdateIPSetInput: Swift.Sendable {
     public init(
         activate: Swift.Bool? = nil,
         detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
         ipSetId: Swift.String? = nil,
         location: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.activate = activate
         self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
         self.ipSetId = ipSetId
         self.location = location
         self.name = name
@@ -9366,8 +16589,7 @@ extension GuardDutyClientTypes {
 
         public init(
             objectPrefixes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.objectPrefixes = objectPrefixes
         }
     }
@@ -9382,8 +16604,7 @@ extension GuardDutyClientTypes {
 
         public init(
             s3Bucket: GuardDutyClientTypes.UpdateS3BucketResource? = nil
-        )
-        {
+        ) {
             self.s3Bucket = s3Bucket
         }
     }
@@ -9405,8 +16626,7 @@ public struct UpdateMalwareProtectionPlanInput: Swift.Sendable {
         malwareProtectionPlanId: Swift.String? = nil,
         protectedResource: GuardDutyClientTypes.UpdateProtectedResource? = nil,
         role: Swift.String? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.malwareProtectionPlanId = malwareProtectionPlanId
         self.protectedResource = protectedResource
@@ -9427,8 +16647,7 @@ public struct UpdateMalwareScanSettingsInput: Swift.Sendable {
         detectorId: Swift.String? = nil,
         ebsSnapshotPreservation: GuardDutyClientTypes.EbsSnapshotPreservation? = nil,
         scanResourceCriteria: GuardDutyClientTypes.ScanResourceCriteria? = nil
-    )
-    {
+    ) {
         self.detectorId = detectorId
         self.ebsSnapshotPreservation = ebsSnapshotPreservation
         self.scanResourceCriteria = scanResourceCriteria
@@ -9452,8 +16671,7 @@ extension GuardDutyClientTypes {
         public init(
             name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil
-        )
-        {
+        ) {
             self.name = name
             self.status = status
         }
@@ -9475,8 +16693,7 @@ extension GuardDutyClientTypes {
             additionalConfiguration: [GuardDutyClientTypes.MemberAdditionalConfiguration]? = nil,
             name: GuardDutyClientTypes.OrgFeature? = nil,
             status: GuardDutyClientTypes.FeatureStatus? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
             self.name = name
             self.status = status
@@ -9502,8 +16719,7 @@ public struct UpdateMemberDetectorsInput: Swift.Sendable {
         dataSources: GuardDutyClientTypes.DataSourceConfigurations? = nil,
         detectorId: Swift.String? = nil,
         features: [GuardDutyClientTypes.MemberFeaturesConfiguration]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.dataSources = dataSources
         self.detectorId = detectorId
@@ -9518,8 +16734,7 @@ public struct UpdateMemberDetectorsOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [GuardDutyClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -9534,8 +16749,7 @@ extension GuardDutyClientTypes {
 
         public init(
             autoEnable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
         }
     }
@@ -9551,8 +16765,7 @@ extension GuardDutyClientTypes {
 
         public init(
             auditLogs: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration? = nil
-        )
-        {
+        ) {
             self.auditLogs = auditLogs
         }
     }
@@ -9567,8 +16780,7 @@ extension GuardDutyClientTypes {
 
         public init(
             autoEnable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
         }
     }
@@ -9583,8 +16795,7 @@ extension GuardDutyClientTypes {
 
         public init(
             ebsVolumes: GuardDutyClientTypes.OrganizationEbsVolumes? = nil
-        )
-        {
+        ) {
             self.ebsVolumes = ebsVolumes
         }
     }
@@ -9599,8 +16810,7 @@ extension GuardDutyClientTypes {
 
         public init(
             scanEc2InstanceWithFindings: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings? = nil
-        )
-        {
+        ) {
             self.scanEc2InstanceWithFindings = scanEc2InstanceWithFindings
         }
     }
@@ -9616,8 +16826,7 @@ extension GuardDutyClientTypes {
 
         public init(
             autoEnable: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
         }
     }
@@ -9638,8 +16847,7 @@ extension GuardDutyClientTypes {
             kubernetes: GuardDutyClientTypes.OrganizationKubernetesConfiguration? = nil,
             malwareProtection: GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration? = nil,
             s3Logs: GuardDutyClientTypes.OrganizationS3LogsConfiguration? = nil
-        )
-        {
+        ) {
             self.kubernetes = kubernetes
             self.malwareProtection = malwareProtection
             self.s3Logs = s3Logs
@@ -9649,7 +16857,7 @@ extension GuardDutyClientTypes {
 
 extension GuardDutyClientTypes {
 
-    /// A list of additional configurations which will be configured for the organization.
+    /// A list of additional configurations which will be configured for the organization. Additional configuration applies to only GuardDuty Runtime Monitoring protection plan.
     public struct OrganizationAdditionalConfiguration: Swift.Sendable {
         /// The status of the additional configuration that will be configured for the organization. Use one of the following values to configure the feature status for the entire organization:
         ///
@@ -9659,14 +16867,13 @@ extension GuardDutyClientTypes {
         ///
         /// * NONE: Indicates that the additional configuration will not be automatically enabled for any account in the organization. The administrator must manage the additional configuration for each account individually.
         public var autoEnable: GuardDutyClientTypes.OrgFeatureStatus?
-        /// The name of the additional configuration that will be configured for the organization.
+        /// The name of the additional configuration that will be configured for the organization. These values are applicable to only Runtime Monitoring protection plan.
         public var name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration?
 
         public init(
             autoEnable: GuardDutyClientTypes.OrgFeatureStatus? = nil,
             name: GuardDutyClientTypes.OrgFeatureAdditionalConfiguration? = nil
-        )
-        {
+        ) {
             self.autoEnable = autoEnable
             self.name = name
         }
@@ -9694,8 +16901,7 @@ extension GuardDutyClientTypes {
             additionalConfiguration: [GuardDutyClientTypes.OrganizationAdditionalConfiguration]? = nil,
             autoEnable: GuardDutyClientTypes.OrgFeatureStatus? = nil,
             name: GuardDutyClientTypes.OrgFeature? = nil
-        )
-        {
+        ) {
             self.additionalConfiguration = additionalConfiguration
             self.autoEnable = autoEnable
             self.name = name
@@ -9704,7 +16910,7 @@ extension GuardDutyClientTypes {
 }
 
 public struct UpdateOrganizationConfigurationInput: Swift.Sendable {
-    /// Represents whether or not to automatically enable member accounts in the organization. Even though this is still supported, we recommend using AutoEnableOrganizationMembers to achieve the similar results. You must provide a value for either autoEnableOrganizationMembers or autoEnable.
+    /// Represents whether to automatically enable member accounts in the organization. This applies to only new member accounts, not the existing member accounts. When a new account joins the organization, the chosen features will be enabled for them by default. Even though this is still supported, we recommend using AutoEnableOrganizationMembers to achieve the similar results. You must provide a value for either autoEnableOrganizationMembers or autoEnable.
     @available(*, deprecated, message: "This field is deprecated, use AutoEnableOrganizationMembers instead")
     public var autoEnable: Swift.Bool?
     /// Indicates the auto-enablement configuration of GuardDuty for the member accounts in the organization. You must provide a value for either autoEnableOrganizationMembers or autoEnable. Use one of the following configuration values for autoEnableOrganizationMembers:
@@ -9730,8 +16936,7 @@ public struct UpdateOrganizationConfigurationInput: Swift.Sendable {
         dataSources: GuardDutyClientTypes.OrganizationDataSourceConfigurations? = nil,
         detectorId: Swift.String? = nil,
         features: [GuardDutyClientTypes.OrganizationFeatureConfiguration]? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
         self.autoEnableOrganizationMembers = autoEnableOrganizationMembers
         self.dataSources = dataSources
@@ -9759,8 +16964,7 @@ public struct UpdatePublishingDestinationInput: Swift.Sendable {
         destinationId: Swift.String? = nil,
         destinationProperties: GuardDutyClientTypes.DestinationProperties? = nil,
         detectorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationId = destinationId
         self.destinationProperties = destinationProperties
         self.detectorId = detectorId
@@ -9772,12 +16976,52 @@ public struct UpdatePublishingDestinationOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct UpdateThreatEntitySetInput: Swift.Sendable {
+    /// A boolean value that indicates whether GuardDuty is to start using this updated threat entity set. After you update an entity set, you will need to activate it again. It might take up to 15 minutes for the updated entity set to be effective.
+    public var activate: Swift.Bool?
+    /// The unique ID of the GuardDuty detector associated with the threat entity set that you want to update. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
+    /// The URI of the file that contains the trusted entity set.
+    public var location: Swift.String?
+    /// A user-friendly name to identify the trusted entity set. The name of your list can include lowercase letters, uppercase letters, numbers, dash (-), and underscore (_).
+    public var name: Swift.String?
+    /// The ID returned by GuardDuty after updating the threat entity set resource.
+    /// This member is required.
+    public var threatEntitySetId: Swift.String?
+
+    public init(
+        activate: Swift.Bool? = nil,
+        detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
+        location: Swift.String? = nil,
+        name: Swift.String? = nil,
+        threatEntitySetId: Swift.String? = nil
+    ) {
+        self.activate = activate
+        self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
+        self.location = location
+        self.name = name
+        self.threatEntitySetId = threatEntitySetId
+    }
+}
+
+public struct UpdateThreatEntitySetOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UpdateThreatIntelSetInput: Swift.Sendable {
     /// The updated Boolean value that specifies whether the ThreateIntelSet is active or not.
     public var activate: Swift.Bool?
     /// The detectorID that specifies the GuardDuty service whose ThreatIntelSet you want to update. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
     /// This member is required.
     public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
     /// The updated URI of the file that contains the ThreateIntelSet.
     public var location: Swift.String?
     /// The unique ID that specifies the ThreatIntelSet that you want to update.
@@ -9789,13 +17033,14 @@ public struct UpdateThreatIntelSetInput: Swift.Sendable {
     public init(
         activate: Swift.Bool? = nil,
         detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
         location: Swift.String? = nil,
         name: Swift.String? = nil,
         threatIntelSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.activate = activate
         self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
         self.location = location
         self.name = name
         self.threatIntelSetId = threatIntelSetId
@@ -9803,6 +17048,44 @@ public struct UpdateThreatIntelSetInput: Swift.Sendable {
 }
 
 public struct UpdateThreatIntelSetOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateTrustedEntitySetInput: Swift.Sendable {
+    /// A boolean value that indicates whether GuardDuty is to start using this updated trusted entity set. After you update an entity set, you will need to activate it again. It might take up to 15 minutes for the updated entity set to be effective.
+    public var activate: Swift.Bool?
+    /// The unique ID of the GuardDuty detector associated with the threat entity set that you want to update. To find the detectorId in the current Region, see the Settings page in the GuardDuty console, or run the [ListDetectors](https://docs.aws.amazon.com/guardduty/latest/APIReference/API_ListDetectors.html) API.
+    /// This member is required.
+    public var detectorId: Swift.String?
+    /// The Amazon Web Services account ID that owns the Amazon S3 bucket specified in the location parameter.
+    public var expectedBucketOwner: Swift.String?
+    /// The URI of the file that contains the trusted entity set.
+    public var location: Swift.String?
+    /// A user-friendly name to identify the trusted entity set. The name of your list can include lowercase letters, uppercase letters, numbers, dash (-), and underscore (_).
+    public var name: Swift.String?
+    /// The ID returned by GuardDuty after updating the trusted entity set resource.
+    /// This member is required.
+    public var trustedEntitySetId: Swift.String?
+
+    public init(
+        activate: Swift.Bool? = nil,
+        detectorId: Swift.String? = nil,
+        expectedBucketOwner: Swift.String? = nil,
+        location: Swift.String? = nil,
+        name: Swift.String? = nil,
+        trustedEntitySetId: Swift.String? = nil
+    ) {
+        self.activate = activate
+        self.detectorId = detectorId
+        self.expectedBucketOwner = expectedBucketOwner
+        self.location = location
+        self.name = name
+        self.trustedEntitySetId = trustedEntitySetId
+    }
+}
+
+public struct UpdateTrustedEntitySetOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -9837,6 +17120,20 @@ extension ArchiveFindingsInput {
     }
 }
 
+extension CreateCustomDetectionRuleAssociationInput {
+
+    static func urlPathProvider(_ value: CreateCustomDetectionRuleAssociationInput) -> Swift.String? {
+        return "/custom-detection-rule/association"
+    }
+}
+
+extension CreateCustomDetectionRuleOrgConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateCustomDetectionRuleOrgConfigurationInput) -> Swift.String? {
+        return "/custom-detection-rule/org-configuration"
+    }
+}
+
 extension CreateDetectorInput {
 
     static func urlPathProvider(_ value: CreateDetectorInput) -> Swift.String? {
@@ -9851,6 +17148,16 @@ extension CreateFilterInput {
             return nil
         }
         return "/detector/\(detectorId.urlPercentEncoding())/filter"
+    }
+}
+
+extension CreateInvestigationInput {
+
+    static func urlPathProvider(_ value: CreateInvestigationInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/investigation"
     }
 }
 
@@ -9901,6 +17208,16 @@ extension CreateSampleFindingsInput {
     }
 }
 
+extension CreateThreatEntitySetInput {
+
+    static func urlPathProvider(_ value: CreateThreatEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/threatentityset"
+    }
+}
+
 extension CreateThreatIntelSetInput {
 
     static func urlPathProvider(_ value: CreateThreatIntelSetInput) -> Swift.String? {
@@ -9911,10 +17228,57 @@ extension CreateThreatIntelSetInput {
     }
 }
 
+extension CreateTrustedEntitySetInput {
+
+    static func urlPathProvider(_ value: CreateTrustedEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/trustedentityset"
+    }
+}
+
 extension DeclineInvitationsInput {
 
     static func urlPathProvider(_ value: DeclineInvitationsInput) -> Swift.String? {
         return "/invitation/decline"
+    }
+}
+
+extension DeleteCustomDetectionRuleAssociationInput {
+
+    static func urlPathProvider(_ value: DeleteCustomDetectionRuleAssociationInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        guard let associationId = value.associationId else {
+            return nil
+        }
+        return "/custom-detection-rule/rule/\(ruleId.urlPercentEncoding())/association/\(associationId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCustomDetectionRuleOrgConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteCustomDetectionRuleOrgConfigurationInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        return "/custom-detection-rule/org-configuration/\(ruleId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCustomDetectionRuleOrgConfigurationInput {
+
+    static func queryItemProvider(_ value: DeleteCustomDetectionRuleOrgConfigurationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let mode = value.mode else {
+            let message = "Creating a URL Query Item failed. mode is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let modeQueryItem = Smithy.URIQueryItem(name: "mode".urlPercentEncoding(), value: Swift.String(mode.rawValue).urlPercentEncoding())
+        items.append(modeQueryItem)
+        return items
     }
 }
 
@@ -9994,6 +17358,19 @@ extension DeletePublishingDestinationInput {
     }
 }
 
+extension DeleteThreatEntitySetInput {
+
+    static func urlPathProvider(_ value: DeleteThreatEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let threatEntitySetId = value.threatEntitySetId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/threatentityset/\(threatEntitySetId.urlPercentEncoding())"
+    }
+}
+
 extension DeleteThreatIntelSetInput {
 
     static func urlPathProvider(_ value: DeleteThreatIntelSetInput) -> Swift.String? {
@@ -10004,6 +17381,19 @@ extension DeleteThreatIntelSetInput {
             return nil
         }
         return "/detector/\(detectorId.urlPercentEncoding())/threatintelset/\(threatIntelSetId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteTrustedEntitySetInput {
+
+    static func urlPathProvider(_ value: DeleteTrustedEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let trustedEntitySetId = value.trustedEntitySetId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/trustedentityset/\(trustedEntitySetId.urlPercentEncoding())"
     }
 }
 
@@ -10120,6 +17510,53 @@ extension GetCoverageStatisticsInput {
     }
 }
 
+extension GetCustomDetectionRuleInput {
+
+    static func urlPathProvider(_ value: GetCustomDetectionRuleInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        return "/custom-detection-rule/rule/\(ruleId.urlPercentEncoding())"
+    }
+}
+
+extension GetCustomDetectionRuleAssociationInput {
+
+    static func urlPathProvider(_ value: GetCustomDetectionRuleAssociationInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        guard let associationId = value.associationId else {
+            return nil
+        }
+        return "/custom-detection-rule/rule/\(ruleId.urlPercentEncoding())/association/\(associationId.urlPercentEncoding())"
+    }
+}
+
+extension GetCustomDetectionRuleOrgConfigurationInput {
+
+    static func urlPathProvider(_ value: GetCustomDetectionRuleOrgConfigurationInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        return "/custom-detection-rule/org-configuration/\(ruleId.urlPercentEncoding())"
+    }
+}
+
+extension GetCustomDetectionRuleOrgConfigurationInput {
+
+    static func queryItemProvider(_ value: GetCustomDetectionRuleOrgConfigurationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let mode = value.mode else {
+            let message = "Creating a URL Query Item failed. mode is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let modeQueryItem = Smithy.URIQueryItem(name: "mode".urlPercentEncoding(), value: Swift.String(mode.rawValue).urlPercentEncoding())
+        items.append(modeQueryItem)
+        return items
+    }
+}
+
 extension GetDetectorInput {
 
     static func urlPathProvider(_ value: GetDetectorInput) -> Swift.String? {
@@ -10163,6 +17600,19 @@ extension GetFindingsStatisticsInput {
     }
 }
 
+extension GetInvestigationInput {
+
+    static func urlPathProvider(_ value: GetInvestigationInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let investigationId = value.investigationId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/investigation/\(investigationId.urlPercentEncoding())"
+    }
+}
+
 extension GetInvitationsCountInput {
 
     static func urlPathProvider(_ value: GetInvitationsCountInput) -> Swift.String? {
@@ -10190,6 +17640,16 @@ extension GetMalwareProtectionPlanInput {
             return nil
         }
         return "/malware-protection-plan/\(malwareProtectionPlanId.urlPercentEncoding())"
+    }
+}
+
+extension GetMalwareScanInput {
+
+    static func urlPathProvider(_ value: GetMalwareScanInput) -> Swift.String? {
+        guard let scanId = value.scanId else {
+            return nil
+        }
+        return "/malware-scan/\(scanId.urlPercentEncoding())"
     }
 }
 
@@ -10250,6 +17710,19 @@ extension GetRemainingFreeTrialDaysInput {
     }
 }
 
+extension GetThreatEntitySetInput {
+
+    static func urlPathProvider(_ value: GetThreatEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let threatEntitySetId = value.threatEntitySetId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/threatentityset/\(threatEntitySetId.urlPercentEncoding())"
+    }
+}
+
 extension GetThreatIntelSetInput {
 
     static func urlPathProvider(_ value: GetThreatIntelSetInput) -> Swift.String? {
@@ -10260,6 +17733,19 @@ extension GetThreatIntelSetInput {
             return nil
         }
         return "/detector/\(detectorId.urlPercentEncoding())/threatintelset/\(threatIntelSetId.urlPercentEncoding())"
+    }
+}
+
+extension GetTrustedEntitySetInput {
+
+    static func urlPathProvider(_ value: GetTrustedEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let trustedEntitySetId = value.trustedEntitySetId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/trustedentityset/\(trustedEntitySetId.urlPercentEncoding())"
     }
 }
 
@@ -10290,6 +17776,71 @@ extension ListCoverageInput {
             return nil
         }
         return "/detector/\(detectorId.urlPercentEncoding())/coverage"
+    }
+}
+
+extension ListCustomDetectionRuleAssociationsInput {
+
+    static func urlPathProvider(_ value: ListCustomDetectionRuleAssociationsInput) -> Swift.String? {
+        return "/custom-detection-rule/association"
+    }
+}
+
+extension ListCustomDetectionRuleAssociationsInput {
+
+    static func queryItemProvider(_ value: ListCustomDetectionRuleAssociationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let ruleId = value.ruleId {
+            let ruleIdQueryItem = Smithy.URIQueryItem(name: "ruleId".urlPercentEncoding(), value: Swift.String(ruleId).urlPercentEncoding())
+            items.append(ruleIdQueryItem)
+        }
+        if let mode = value.mode {
+            let modeQueryItem = Smithy.URIQueryItem(name: "mode".urlPercentEncoding(), value: Swift.String(mode.rawValue).urlPercentEncoding())
+            items.append(modeQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCustomDetectionRuleOrgConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListCustomDetectionRuleOrgConfigurationsInput) -> Swift.String? {
+        return "/custom-detection-rule/org-configuration"
+    }
+}
+
+extension ListCustomDetectionRuleOrgConfigurationsInput {
+
+    static func queryItemProvider(_ value: ListCustomDetectionRuleOrgConfigurationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCustomDetectionRulesInput {
+
+    static func urlPathProvider(_ value: ListCustomDetectionRulesInput) -> Swift.String? {
+        return "/custom-detection-rule/rule"
     }
 }
 
@@ -10349,6 +17900,16 @@ extension ListFindingsInput {
             return nil
         }
         return "/detector/\(detectorId.urlPercentEncoding())/findings"
+    }
+}
+
+extension ListInvestigationsInput {
+
+    static func urlPathProvider(_ value: ListInvestigationsInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/investigation/list"
     }
 }
 
@@ -10415,6 +17976,29 @@ extension ListMalwareProtectionPlansInput {
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListMalwareScansInput {
+
+    static func urlPathProvider(_ value: ListMalwareScansInput) -> Swift.String? {
+        return "/malware-scan"
+    }
+}
+
+extension ListMalwareScansInput {
+
+    static func queryItemProvider(_ value: ListMalwareScansInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
         }
         return items
     }
@@ -10509,6 +18093,32 @@ extension ListTagsForResourceInput {
     }
 }
 
+extension ListThreatEntitySetsInput {
+
+    static func urlPathProvider(_ value: ListThreatEntitySetsInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/threatentityset"
+    }
+}
+
+extension ListThreatEntitySetsInput {
+
+    static func queryItemProvider(_ value: ListThreatEntitySetsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListThreatIntelSetsInput {
 
     static func urlPathProvider(_ value: ListThreatIntelSetsInput) -> Swift.String? {
@@ -10532,6 +18142,39 @@ extension ListThreatIntelSetsInput {
             items.append(maxResultsQueryItem)
         }
         return items
+    }
+}
+
+extension ListTrustedEntitySetsInput {
+
+    static func urlPathProvider(_ value: ListTrustedEntitySetsInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/trustedentityset"
+    }
+}
+
+extension ListTrustedEntitySetsInput {
+
+    static func queryItemProvider(_ value: ListTrustedEntitySetsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension SendObjectMalwareScanInput {
+
+    static func urlPathProvider(_ value: SendObjectMalwareScanInput) -> Swift.String? {
+        return "/object-malware-scan/send"
     }
 }
 
@@ -10605,6 +18248,29 @@ extension UntagResourceInput {
             items.append(queryItem)
         }
         return items
+    }
+}
+
+extension UpdateCustomDetectionRuleAssociationInput {
+
+    static func urlPathProvider(_ value: UpdateCustomDetectionRuleAssociationInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        guard let associationId = value.associationId else {
+            return nil
+        }
+        return "/custom-detection-rule/rule/\(ruleId.urlPercentEncoding())/association/\(associationId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateCustomDetectionRuleOrgConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateCustomDetectionRuleOrgConfigurationInput) -> Swift.String? {
+        guard let ruleId = value.ruleId else {
+            return nil
+        }
+        return "/custom-detection-rule/org-configuration/\(ruleId.urlPercentEncoding())"
     }
 }
 
@@ -10707,6 +18373,19 @@ extension UpdatePublishingDestinationInput {
     }
 }
 
+extension UpdateThreatEntitySetInput {
+
+    static func urlPathProvider(_ value: UpdateThreatEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let threatEntitySetId = value.threatEntitySetId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/threatentityset/\(threatEntitySetId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateThreatIntelSetInput {
 
     static func urlPathProvider(_ value: UpdateThreatIntelSetInput) -> Swift.String? {
@@ -10717,6 +18396,19 @@ extension UpdateThreatIntelSetInput {
             return nil
         }
         return "/detector/\(detectorId.urlPercentEncoding())/threatintelset/\(threatIntelSetId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateTrustedEntitySetInput {
+
+    static func urlPathProvider(_ value: UpdateTrustedEntitySetInput) -> Swift.String? {
+        guard let detectorId = value.detectorId else {
+            return nil
+        }
+        guard let trustedEntitySetId = value.trustedEntitySetId else {
+            return nil
+        }
+        return "/detector/\(detectorId.urlPercentEncoding())/trustedentityset/\(trustedEntitySetId.urlPercentEncoding())"
     }
 }
 
@@ -10743,6 +18435,29 @@ extension ArchiveFindingsInput {
     static func write(value: ArchiveFindingsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["findingIds"].writeList(value.findingIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateCustomDetectionRuleAssociationInput {
+
+    static func write(value: CreateCustomDetectionRuleAssociationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["mode"].write(value.mode)
+        try writer["ruleId"].write(value.ruleId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateCustomDetectionRuleOrgConfigurationInput {
+
+    static func write(value: CreateCustomDetectionRuleOrgConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["excludeAccountIds"].writeList(value.excludeAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["includeAccountIds"].writeList(value.includeAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["mode"].write(value.mode)
+        try writer["ruleId"].write(value.ruleId)
     }
 }
 
@@ -10773,12 +18488,22 @@ extension CreateFilterInput {
     }
 }
 
+extension CreateInvestigationInput {
+
+    static func write(value: CreateInvestigationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["triggerPrompt"].write(value.triggerPrompt)
+    }
+}
+
 extension CreateIPSetInput {
 
     static func write(value: CreateIPSetInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["activate"].write(value.activate)
         try writer["clientToken"].write(value.clientToken)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
         try writer["format"].write(value.format)
         try writer["location"].write(value.location)
         try writer["name"].write(value.name)
@@ -10813,6 +18538,7 @@ extension CreatePublishingDestinationInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["destinationProperties"].write(value.destinationProperties, with: GuardDutyClientTypes.DestinationProperties.write(value:to:))
         try writer["destinationType"].write(value.destinationType)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -10824,12 +18550,41 @@ extension CreateSampleFindingsInput {
     }
 }
 
+extension CreateThreatEntitySetInput {
+
+    static func write(value: CreateThreatEntitySetInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["activate"].write(value.activate)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["format"].write(value.format)
+        try writer["location"].write(value.location)
+        try writer["name"].write(value.name)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension CreateThreatIntelSetInput {
 
     static func write(value: CreateThreatIntelSetInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["activate"].write(value.activate)
         try writer["clientToken"].write(value.clientToken)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["format"].write(value.format)
+        try writer["location"].write(value.location)
+        try writer["name"].write(value.name)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateTrustedEntitySetInput {
+
+    static func write(value: CreateTrustedEntitySetInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["activate"].write(value.activate)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
         try writer["format"].write(value.format)
         try writer["location"].write(value.location)
         try writer["name"].write(value.name)
@@ -10983,6 +18738,16 @@ extension ListCoverageInput {
     }
 }
 
+extension ListCustomDetectionRulesInput {
+
+    static func write(value: ListCustomDetectionRulesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: GuardDutyClientTypes.DetectionRuleFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension ListFindingsInput {
 
     static func write(value: ListFindingsInput?, to writer: SmithyJSON.Writer) throws {
@@ -10994,11 +18759,40 @@ extension ListFindingsInput {
     }
 }
 
+extension ListInvestigationsInput {
+
+    static func write(value: ListInvestigationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["sortCriteria"].write(value.sortCriteria, with: GuardDutyClientTypes.InvestigationSortCriteria.write(value:to:))
+    }
+}
+
+extension ListMalwareScansInput {
+
+    static func write(value: ListMalwareScansInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filterCriteria"].write(value.filterCriteria, with: GuardDutyClientTypes.ListMalwareScansFilterCriteria.write(value:to:))
+        try writer["sortCriteria"].write(value.sortCriteria, with: GuardDutyClientTypes.SortCriteria.write(value:to:))
+    }
+}
+
+extension SendObjectMalwareScanInput {
+
+    static func write(value: SendObjectMalwareScanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Object"].write(value.s3Object, with: GuardDutyClientTypes.S3ObjectForSendObjectMalwareScan.write(value:to:))
+    }
+}
+
 extension StartMalwareScanInput {
 
     static func write(value: StartMalwareScanInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
         try writer["resourceArn"].write(value.resourceArn)
+        try writer["scanConfiguration"].write(value.scanConfiguration, with: GuardDutyClientTypes.StartMalwareScanConfiguration.write(value:to:))
     }
 }
 
@@ -11031,6 +18825,24 @@ extension UnarchiveFindingsInput {
     static func write(value: UnarchiveFindingsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["findingIds"].writeList(value.findingIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension UpdateCustomDetectionRuleAssociationInput {
+
+    static func write(value: UpdateCustomDetectionRuleAssociationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mode"].write(value.mode)
+    }
+}
+
+extension UpdateCustomDetectionRuleOrgConfigurationInput {
+
+    static func write(value: UpdateCustomDetectionRuleOrgConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["excludeAccountIds"].writeList(value.excludeAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["includeAccountIds"].writeList(value.includeAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["mode"].write(value.mode)
     }
 }
 
@@ -11071,6 +18883,7 @@ extension UpdateIPSetInput {
     static func write(value: UpdateIPSetInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["activate"].write(value.activate)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
         try writer["location"].write(value.location)
         try writer["name"].write(value.name)
     }
@@ -11124,11 +18937,34 @@ extension UpdatePublishingDestinationInput {
     }
 }
 
+extension UpdateThreatEntitySetInput {
+
+    static func write(value: UpdateThreatEntitySetInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["activate"].write(value.activate)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["location"].write(value.location)
+        try writer["name"].write(value.name)
+    }
+}
+
 extension UpdateThreatIntelSetInput {
 
     static func write(value: UpdateThreatIntelSetInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["activate"].write(value.activate)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["location"].write(value.location)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension UpdateTrustedEntitySetInput {
+
+    static func write(value: UpdateTrustedEntitySetInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["activate"].write(value.activate)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
         try writer["location"].write(value.location)
         try writer["name"].write(value.name)
     }
@@ -11155,6 +18991,25 @@ extension ArchiveFindingsOutput {
     }
 }
 
+extension CreateCustomDetectionRuleAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCustomDetectionRuleAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCustomDetectionRuleAssociationOutput()
+        value.ruleAssociation = try reader["ruleAssociation"].readIfPresent(with: GuardDutyClientTypes.AssociationDetail.read(from:))
+        return value
+    }
+}
+
+extension CreateCustomDetectionRuleOrgConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCustomDetectionRuleOrgConfigurationOutput {
+        return CreateCustomDetectionRuleOrgConfigurationOutput()
+    }
+}
+
 extension CreateDetectorOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDetectorOutput {
@@ -11176,6 +19031,18 @@ extension CreateFilterOutput {
         let reader = responseReader
         var value = CreateFilterOutput()
         value.name = try reader["name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateInvestigationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateInvestigationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateInvestigationOutput()
+        value.investigationId = try reader["investigationId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -11235,6 +19102,18 @@ extension CreateSampleFindingsOutput {
     }
 }
 
+extension CreateThreatEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateThreatEntitySetOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateThreatEntitySetOutput()
+        value.threatEntitySetId = try reader["threatEntitySetId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CreateThreatIntelSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateThreatIntelSetOutput {
@@ -11243,6 +19122,18 @@ extension CreateThreatIntelSetOutput {
         let reader = responseReader
         var value = CreateThreatIntelSetOutput()
         value.threatIntelSetId = try reader["threatIntelSetId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateTrustedEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateTrustedEntitySetOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateTrustedEntitySetOutput()
+        value.trustedEntitySetId = try reader["trustedEntitySetId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -11256,6 +19147,20 @@ extension DeclineInvitationsOutput {
         var value = DeclineInvitationsOutput()
         value.unprocessedAccounts = try reader["unprocessedAccounts"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UnprocessedAccount.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
+    }
+}
+
+extension DeleteCustomDetectionRuleAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCustomDetectionRuleAssociationOutput {
+        return DeleteCustomDetectionRuleAssociationOutput()
+    }
+}
+
+extension DeleteCustomDetectionRuleOrgConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCustomDetectionRuleOrgConfigurationOutput {
+        return DeleteCustomDetectionRuleOrgConfigurationOutput()
     }
 }
 
@@ -11318,10 +19223,24 @@ extension DeletePublishingDestinationOutput {
     }
 }
 
+extension DeleteThreatEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteThreatEntitySetOutput {
+        return DeleteThreatEntitySetOutput()
+    }
+}
+
 extension DeleteThreatIntelSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteThreatIntelSetOutput {
         return DeleteThreatIntelSetOutput()
+    }
+}
+
+extension DeleteTrustedEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTrustedEntitySetOutput {
+        return DeleteTrustedEntitySetOutput()
     }
 }
 
@@ -11367,6 +19286,7 @@ extension DescribePublishingDestinationOutput {
         value.destinationType = try reader["destinationType"].readIfPresent() ?? .sdkUnknown("")
         value.publishingFailureStartTimestamp = try reader["publishingFailureStartTimestamp"].readIfPresent() ?? 0
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -11435,6 +19355,43 @@ extension GetCoverageStatisticsOutput {
     }
 }
 
+extension GetCustomDetectionRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCustomDetectionRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCustomDetectionRuleOutput()
+        value.rule = try reader["rule"].readIfPresent(with: GuardDutyClientTypes.RuleDetail.read(from:))
+        return value
+    }
+}
+
+extension GetCustomDetectionRuleAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCustomDetectionRuleAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCustomDetectionRuleAssociationOutput()
+        value.ruleAssociation = try reader["ruleAssociation"].readIfPresent(with: GuardDutyClientTypes.AssociationDetail.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetCustomDetectionRuleOrgConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCustomDetectionRuleOrgConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCustomDetectionRuleOrgConfigurationOutput()
+        value.configuration = try reader["configuration"].readIfPresent(with: GuardDutyClientTypes.DetectionRuleOrgConfiguration.read(from:))
+        return value
+    }
+}
+
 extension GetDetectorOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDetectorOutput {
@@ -11462,11 +19419,14 @@ extension GetFilterOutput {
         let reader = responseReader
         var value = GetFilterOutput()
         value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["description"].readIfPresent()
         value.findingCriteria = try reader["findingCriteria"].readIfPresent(with: GuardDutyClientTypes.FindingCriteria.read(from:))
         value.name = try reader["name"].readIfPresent() ?? ""
         value.rank = try reader["rank"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.version = try reader["version"].readIfPresent()
         return value
     }
 }
@@ -11496,6 +19456,18 @@ extension GetFindingsStatisticsOutput {
     }
 }
 
+extension GetInvestigationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetInvestigationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetInvestigationOutput()
+        value.investigation = try reader["investigation"].readIfPresent(with: GuardDutyClientTypes.Investigation.read(from:))
+        return value
+    }
+}
+
 extension GetInvitationsCountOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetInvitationsCountOutput {
@@ -11515,6 +19487,7 @@ extension GetIPSetOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetIPSetOutput()
+        value.expectedBucketOwner = try reader["expectedBucketOwner"].readIfPresent()
         value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
         value.location = try reader["location"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
@@ -11539,6 +19512,34 @@ extension GetMalwareProtectionPlanOutput {
         value.status = try reader["status"].readIfPresent()
         value.statusReasons = try reader["statusReasons"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MalwareProtectionPlanStatusReason.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetMalwareScanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetMalwareScanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetMalwareScanOutput()
+        value.adminDetectorId = try reader["adminDetectorId"].readIfPresent()
+        value.detectorId = try reader["detectorId"].readIfPresent()
+        value.failedResourcesCount = try reader["failedResourcesCount"].readIfPresent()
+        value.resourceArn = try reader["resourceArn"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.scanCategory = try reader["scanCategory"].readIfPresent()
+        value.scanCompletedAt = try reader["scanCompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanConfiguration = try reader["scanConfiguration"].readIfPresent(with: GuardDutyClientTypes.ScanConfiguration.read(from:))
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.scanResultDetails = try reader["scanResultDetails"].readIfPresent(with: GuardDutyClientTypes.GetMalwareScanResultDetails.read(from:))
+        value.scanStartedAt = try reader["scanStartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanStatus = try reader["scanStatus"].readIfPresent()
+        value.scanStatusReason = try reader["scanStatusReason"].readIfPresent()
+        value.scanType = try reader["scanType"].readIfPresent()
+        value.scannedResources = try reader["scannedResources"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ScannedResource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scannedResourcesCount = try reader["scannedResourcesCount"].readIfPresent()
+        value.skippedResourcesCount = try reader["skippedResourcesCount"].readIfPresent()
         return value
     }
 }
@@ -11619,6 +19620,26 @@ extension GetRemainingFreeTrialDaysOutput {
     }
 }
 
+extension GetThreatEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetThreatEntitySetOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetThreatEntitySetOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.errorDetails = try reader["errorDetails"].readIfPresent()
+        value.expectedBucketOwner = try reader["expectedBucketOwner"].readIfPresent()
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.location = try reader["location"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension GetThreatIntelSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetThreatIntelSetOutput {
@@ -11626,11 +19647,32 @@ extension GetThreatIntelSetOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetThreatIntelSetOutput()
+        value.expectedBucketOwner = try reader["expectedBucketOwner"].readIfPresent()
         value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
         value.location = try reader["location"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetTrustedEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTrustedEntitySetOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetTrustedEntitySetOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.errorDetails = try reader["errorDetails"].readIfPresent()
+        value.expectedBucketOwner = try reader["expectedBucketOwner"].readIfPresent()
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.location = try reader["location"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -11669,6 +19711,45 @@ extension ListCoverageOutput {
         var value = ListCoverageOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.CoverageResource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListCustomDetectionRuleAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCustomDetectionRuleAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCustomDetectionRuleAssociationsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.ruleAssociations = try reader["ruleAssociations"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.AssociationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListCustomDetectionRuleOrgConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCustomDetectionRuleOrgConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCustomDetectionRuleOrgConfigurationsOutput()
+        value.configurations = try reader["configurations"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCustomDetectionRulesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCustomDetectionRulesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCustomDetectionRulesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.RuleSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -11712,6 +19793,19 @@ extension ListFindingsOutput {
     }
 }
 
+extension ListInvestigationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInvestigationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListInvestigationsOutput()
+        value.investigations = try reader["investigations"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.InvestigationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListInvitationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInvitationsOutput {
@@ -11747,6 +19841,19 @@ extension ListMalwareProtectionPlansOutput {
         var value = ListMalwareProtectionPlansOutput()
         value.malwareProtectionPlans = try reader["malwareProtectionPlans"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MalwareProtectionPlanSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListMalwareScansOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListMalwareScansOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListMalwareScansOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.scans = try reader["scans"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MalwareScan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -11802,6 +19909,19 @@ extension ListTagsForResourceOutput {
     }
 }
 
+extension ListThreatEntitySetsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListThreatEntitySetsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListThreatEntitySetsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.threatEntitySetIds = try reader["threatEntitySetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ListThreatIntelSetsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListThreatIntelSetsOutput {
@@ -11812,6 +19932,26 @@ extension ListThreatIntelSetsOutput {
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.threatIntelSetIds = try reader["threatIntelSetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
+    }
+}
+
+extension ListTrustedEntitySetsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTrustedEntitySetsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTrustedEntitySetsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.trustedEntitySetIds = try reader["trustedEntitySetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension SendObjectMalwareScanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendObjectMalwareScanOutput {
+        return SendObjectMalwareScanOutput()
     }
 }
 
@@ -11869,6 +20009,20 @@ extension UntagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagResourceOutput {
         return UntagResourceOutput()
+    }
+}
+
+extension UpdateCustomDetectionRuleAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCustomDetectionRuleAssociationOutput {
+        return UpdateCustomDetectionRuleAssociationOutput()
+    }
+}
+
+extension UpdateCustomDetectionRuleOrgConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCustomDetectionRuleOrgConfigurationOutput {
+        return UpdateCustomDetectionRuleOrgConfigurationOutput()
     }
 }
 
@@ -11945,10 +20099,24 @@ extension UpdatePublishingDestinationOutput {
     }
 }
 
+extension UpdateThreatEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateThreatEntitySetOutput {
+        return UpdateThreatEntitySetOutput()
+    }
+}
+
 extension UpdateThreatIntelSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateThreatIntelSetOutput {
         return UpdateThreatIntelSetOutput()
+    }
+}
+
+extension UpdateTrustedEntitySetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTrustedEntitySetOutput {
+        return UpdateTrustedEntitySetOutput()
     }
 }
 
@@ -11957,7 +20125,7 @@ enum AcceptAdministratorInvitationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -11972,7 +20140,7 @@ enum AcceptInvitationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -11987,11 +20155,47 @@ enum ArchiveFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateCustomDetectionRuleAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateCustomDetectionRuleOrgConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12002,7 +20206,7 @@ enum CreateDetectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12017,9 +20221,25 @@ enum CreateFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateInvestigationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12032,9 +20252,10 @@ enum CreateIPSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12047,7 +20268,7 @@ enum CreateMalwareProtectionPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12064,7 +20285,7 @@ enum CreateMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12079,7 +20300,7 @@ enum CreatePublishingDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12094,7 +20315,22 @@ enum CreateSampleFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateThreatEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12109,7 +20345,23 @@ enum CreateThreatIntelSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateTrustedEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12124,11 +20376,46 @@ enum DeclineInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCustomDetectionRuleAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCustomDetectionRuleOrgConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12139,7 +20426,7 @@ enum DeleteDetectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12154,7 +20441,7 @@ enum DeleteFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12169,7 +20456,7 @@ enum DeleteInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12184,7 +20471,7 @@ enum DeleteIPSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12199,7 +20486,7 @@ enum DeleteMalwareProtectionPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12216,7 +20503,7 @@ enum DeleteMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12231,7 +20518,22 @@ enum DeletePublishingDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteThreatEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12246,7 +20548,22 @@ enum DeleteThreatIntelSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteTrustedEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12261,7 +20578,7 @@ enum DescribeMalwareScansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12276,7 +20593,7 @@ enum DescribeOrganizationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12291,7 +20608,7 @@ enum DescribePublishingDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12306,7 +20623,7 @@ enum DisableOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12321,7 +20638,7 @@ enum DisassociateFromAdministratorAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12336,7 +20653,7 @@ enum DisassociateFromMasterAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12351,7 +20668,7 @@ enum DisassociateMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12366,7 +20683,7 @@ enum EnableOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12381,7 +20698,7 @@ enum GetAdministratorAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12396,11 +20713,62 @@ enum GetCoverageStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCustomDetectionRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCustomDetectionRuleAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCustomDetectionRuleOrgConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12411,7 +20779,7 @@ enum GetDetectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12426,7 +20794,7 @@ enum GetFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12441,7 +20809,7 @@ enum GetFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12456,11 +20824,28 @@ enum GetFindingsStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetInvestigationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12471,7 +20856,7 @@ enum GetInvitationsCountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12486,7 +20871,7 @@ enum GetIPSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12501,10 +20886,26 @@ enum GetMalwareProtectionPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetMalwareScanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -12518,7 +20919,7 @@ enum GetMalwareScanSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12533,7 +20934,7 @@ enum GetMasterAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12548,7 +20949,7 @@ enum GetMemberDetectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12563,7 +20964,7 @@ enum GetMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12578,7 +20979,7 @@ enum GetOrganizationStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12593,7 +20994,22 @@ enum GetRemainingFreeTrialDaysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetThreatEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12608,7 +21024,22 @@ enum GetThreatIntelSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetTrustedEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12623,7 +21054,7 @@ enum GetUsageStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12638,7 +21069,7 @@ enum InviteMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12653,9 +21084,57 @@ enum ListCoverageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCustomDetectionRuleAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCustomDetectionRuleOrgConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCustomDetectionRulesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12668,7 +21147,7 @@ enum ListDetectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12683,7 +21162,7 @@ enum ListFiltersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12698,9 +21177,25 @@ enum ListFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListInvestigationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12713,7 +21208,7 @@ enum ListInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12728,7 +21223,7 @@ enum ListIPSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12743,10 +21238,25 @@ enum ListMalwareProtectionPlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListMalwareScansOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12759,7 +21269,7 @@ enum ListMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12774,7 +21284,7 @@ enum ListOrganizationAdminAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12789,7 +21299,7 @@ enum ListPublishingDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12804,10 +21314,25 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListThreatEntitySetsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12820,9 +21345,40 @@ enum ListThreatIntelSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListTrustedEntitySetsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SendObjectMalwareScanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12835,7 +21391,7 @@ enum StartMalwareScanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12851,7 +21407,7 @@ enum StartMonitoringMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12866,7 +21422,7 @@ enum StopMonitoringMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12881,7 +21437,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12897,7 +21453,7 @@ enum UnarchiveFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12912,7 +21468,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12923,12 +21479,48 @@ enum UntagResourceOutputError {
     }
 }
 
+enum UpdateCustomDetectionRuleAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateCustomDetectionRuleOrgConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateDetectorOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12943,7 +21535,7 @@ enum UpdateFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12958,7 +21550,7 @@ enum UpdateFindingsFeedbackOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12973,9 +21565,10 @@ enum UpdateIPSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12988,7 +21581,7 @@ enum UpdateMalwareProtectionPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13005,7 +21598,7 @@ enum UpdateMalwareScanSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13020,7 +21613,7 @@ enum UpdateMemberDetectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13035,7 +21628,7 @@ enum UpdateOrganizationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13050,7 +21643,22 @@ enum UpdatePublishingDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateThreatEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13065,7 +21673,23 @@ enum UpdateThreatIntelSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateTrustedEntitySetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13077,11 +21701,11 @@ enum UpdateThreatIntelSetOutputError {
 
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["message"].readIfPresent()
-        value.properties.type = try reader["__type"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13091,11 +21715,11 @@ extension BadRequestException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServerErrorException()
         value.properties.message = try reader["message"].readIfPresent()
-        value.properties.type = try reader["__type"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13105,11 +21729,11 @@ extension InternalServerErrorException {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
-        value.properties.type = try reader["__type"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13119,11 +21743,11 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
-        value.properties.type = try reader["__type"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13133,11 +21757,11 @@ extension ConflictException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
-        value.properties.type = try reader["__type"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13145,238 +21769,180 @@ extension ResourceNotFoundException {
     }
 }
 
-extension GuardDutyClientTypes.UnprocessedDataSourcesResult {
+extension GuardDutyClientTypes.AccessControlList {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UnprocessedDataSourcesResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccessControlList {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UnprocessedDataSourcesResult()
-        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionConfigurationResult.read(from:))
+        var value = GuardDutyClientTypes.AccessControlList()
+        value.allowsPublicReadAccess = try reader["allowsPublicReadAccess"].readIfPresent()
+        value.allowsPublicWriteAccess = try reader["allowsPublicWriteAccess"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.MalwareProtectionConfigurationResult {
+extension GuardDutyClientTypes.AccessKey {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionConfigurationResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccessKey {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MalwareProtectionConfigurationResult()
-        value.scanEc2InstanceWithFindings = try reader["scanEc2InstanceWithFindings"].readIfPresent(with: GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult.read(from:))
-        value.serviceRole = try reader["serviceRole"].readIfPresent()
+        var value = GuardDutyClientTypes.AccessKey()
+        value.principalId = try reader["principalId"].readIfPresent()
+        value.userName = try reader["userName"].readIfPresent()
+        value.userType = try reader["userType"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult {
+extension GuardDutyClientTypes.AccessKeyDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccessKeyDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult()
-        value.ebsVolumes = try reader["ebsVolumes"].readIfPresent(with: GuardDutyClientTypes.EbsVolumesResult.read(from:))
+        var value = GuardDutyClientTypes.AccessKeyDetails()
+        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
+        value.principalId = try reader["principalId"].readIfPresent()
+        value.userName = try reader["userName"].readIfPresent()
+        value.userType = try reader["userType"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.EbsVolumesResult {
+extension GuardDutyClientTypes.Account {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsVolumesResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Account {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.EbsVolumesResult()
-        value.status = try reader["status"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
+        var value = GuardDutyClientTypes.Account()
+        value.uid = try reader["uid"].readIfPresent() ?? ""
+        value.name = try reader["account"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.UnprocessedAccount {
+extension GuardDutyClientTypes.AccountDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UnprocessedAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UnprocessedAccount()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.result = try reader["result"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Scan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Scan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Scan()
-        value.detectorId = try reader["detectorId"].readIfPresent()
-        value.adminDetectorId = try reader["adminDetectorId"].readIfPresent()
-        value.scanId = try reader["scanId"].readIfPresent()
-        value.scanStatus = try reader["scanStatus"].readIfPresent()
-        value.failureReason = try reader["failureReason"].readIfPresent()
-        value.scanStartTime = try reader["scanStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.scanEndTime = try reader["scanEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.triggerDetails = try reader["triggerDetails"].readIfPresent(with: GuardDutyClientTypes.TriggerDetails.read(from:))
-        value.resourceDetails = try reader["resourceDetails"].readIfPresent(with: GuardDutyClientTypes.ResourceDetails.read(from:))
-        value.scanResultDetails = try reader["scanResultDetails"].readIfPresent(with: GuardDutyClientTypes.ScanResultDetails.read(from:))
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.totalBytes = try reader["totalBytes"].readIfPresent()
-        value.fileCount = try reader["fileCount"].readIfPresent()
-        value.attachedVolumes = try reader["attachedVolumes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scanType = try reader["scanType"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.VolumeDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.VolumeDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.VolumeDetail()
-        value.volumeArn = try reader["volumeArn"].readIfPresent()
-        value.volumeType = try reader["volumeType"].readIfPresent()
-        value.deviceName = try reader["deviceName"].readIfPresent()
-        value.volumeSizeInGB = try reader["volumeSizeInGB"].readIfPresent()
-        value.encryptionType = try reader["encryptionType"].readIfPresent()
-        value.snapshotArn = try reader["snapshotArn"].readIfPresent()
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ScanResultDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanResultDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScanResultDetails()
-        value.scanResult = try reader["scanResult"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ResourceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ResourceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ResourceDetails()
-        value.instanceArn = try reader["instanceArn"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.TriggerDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.TriggerDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.TriggerDetails()
-        value.guardDutyFindingId = try reader["guardDutyFindingId"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationDataSourceConfigurationsResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationDataSourceConfigurationsResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationDataSourceConfigurationsResult()
-        value.s3Logs = try reader["s3Logs"].readIfPresent(with: GuardDutyClientTypes.OrganizationS3LogsConfigurationResult.read(from:))
-        value.kubernetes = try reader["kubernetes"].readIfPresent(with: GuardDutyClientTypes.OrganizationKubernetesConfigurationResult.read(from:))
-        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult()
-        value.scanEc2InstanceWithFindings = try reader["scanEc2InstanceWithFindings"].readIfPresent(with: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult()
-        value.ebsVolumes = try reader["ebsVolumes"].readIfPresent(with: GuardDutyClientTypes.OrganizationEbsVolumesResult.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationEbsVolumesResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationEbsVolumesResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationEbsVolumesResult()
-        value.autoEnable = try reader["autoEnable"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationKubernetesConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationKubernetesConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationKubernetesConfigurationResult()
-        value.auditLogs = try reader["auditLogs"].readIfPresent(with: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult()
-        value.autoEnable = try reader["autoEnable"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationS3LogsConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationS3LogsConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationS3LogsConfigurationResult()
-        value.autoEnable = try reader["autoEnable"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationFeatureConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationFeatureConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationFeatureConfigurationResult()
-        value.name = try reader["name"].readIfPresent()
-        value.autoEnable = try reader["autoEnable"].readIfPresent()
-        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.OrganizationAdditionalConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.OrganizationAdditionalConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationAdditionalConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationAdditionalConfigurationResult()
-        value.name = try reader["name"].readIfPresent()
-        value.autoEnable = try reader["autoEnable"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DestinationProperties {
-
-    static func write(value: GuardDutyClientTypes.DestinationProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GuardDutyClientTypes.AccountDetail?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["destinationArn"].write(value.destinationArn)
-        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["accountId"].write(value.accountId)
+        try writer["email"].write(value.email)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DestinationProperties {
+extension GuardDutyClientTypes.AccountFreeTrialInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccountFreeTrialInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DestinationProperties()
-        value.destinationArn = try reader["destinationArn"].readIfPresent()
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        var value = GuardDutyClientTypes.AccountFreeTrialInfo()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.dataSources = try reader["dataSources"].readIfPresent(with: GuardDutyClientTypes.DataSourcesFreeTrial.read(from:))
+        value.features = try reader["features"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.FreeTrialFeatureConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.AccountLevelPermissions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccountLevelPermissions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.AccountLevelPermissions()
+        value.blockPublicAccess = try reader["blockPublicAccess"].readIfPresent(with: GuardDutyClientTypes.BlockPublicAccess.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.AccountStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccountStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.AccountStatistics()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Action {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Action {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Action()
+        value.actionType = try reader["actionType"].readIfPresent()
+        value.awsApiCallAction = try reader["awsApiCallAction"].readIfPresent(with: GuardDutyClientTypes.AwsApiCallAction.read(from:))
+        value.dnsRequestAction = try reader["dnsRequestAction"].readIfPresent(with: GuardDutyClientTypes.DnsRequestAction.read(from:))
+        value.networkConnectionAction = try reader["networkConnectionAction"].readIfPresent(with: GuardDutyClientTypes.NetworkConnectionAction.read(from:))
+        value.portProbeAction = try reader["portProbeAction"].readIfPresent(with: GuardDutyClientTypes.PortProbeAction.read(from:))
+        value.kubernetesApiCallAction = try reader["kubernetesApiCallAction"].readIfPresent(with: GuardDutyClientTypes.KubernetesApiCallAction.read(from:))
+        value.kubernetesPermissionCheckedDetails = try reader["kubernetesPermissionCheckedDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesPermissionCheckedDetails.read(from:))
+        value.kubernetesRoleBindingDetails = try reader["kubernetesRoleBindingDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesRoleBindingDetails.read(from:))
+        value.kubernetesRoleDetails = try reader["kubernetesRoleDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesRoleDetails.read(from:))
+        value.rdsLoginAttemptAction = try reader["rdsLoginAttemptAction"].readIfPresent(with: GuardDutyClientTypes.RdsLoginAttemptAction.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Activity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Activity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Activity()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.api = try reader["api"].readIfPresent(with: GuardDutyClientTypes.ApiCall.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Actor {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Actor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Actor()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.user = try reader["user"].readIfPresent(with: GuardDutyClientTypes.User.read(from:))
+        value.session = try reader["session"].readIfPresent(with: GuardDutyClientTypes.Session.read(from:))
+        value.process = try reader["process"].readIfPresent(with: GuardDutyClientTypes.ActorProcess.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ActorProcess {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ActorProcess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ActorProcess()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.path = try reader["path"].readIfPresent() ?? ""
+        value.sha256 = try reader["sha256"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.AdditionalInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AdditionalInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.AdditionalInfo()
+        value.versionId = try reader["versionId"].readIfPresent()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.AddonDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AddonDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.AddonDetails()
+        value.addonVersion = try reader["addonVersion"].readIfPresent()
+        value.addonStatus = try reader["addonStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.AdminAccount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AdminAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.AdminAccount()
+        value.adminAccountId = try reader["adminAccountId"].readIfPresent()
+        value.adminStatus = try reader["adminStatus"].readIfPresent()
         return value
     }
 }
@@ -13394,257 +21960,12 @@ extension GuardDutyClientTypes.Administrator {
     }
 }
 
-extension GuardDutyClientTypes.CoverageStatistics {
+extension GuardDutyClientTypes.AgentDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AgentDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CoverageStatistics()
-        value.countByResourceType = try reader["countByResourceType"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.countByCoverageStatus = try reader["countByCoverageStatus"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DataSourceConfigurationsResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DataSourceConfigurationsResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DataSourceConfigurationsResult()
-        value.cloudTrail = try reader["cloudTrail"].readIfPresent(with: GuardDutyClientTypes.CloudTrailConfigurationResult.read(from:))
-        value.dnsLogs = try reader["dnsLogs"].readIfPresent(with: GuardDutyClientTypes.DNSLogsConfigurationResult.read(from:))
-        value.flowLogs = try reader["flowLogs"].readIfPresent(with: GuardDutyClientTypes.FlowLogsConfigurationResult.read(from:))
-        value.s3Logs = try reader["s3Logs"].readIfPresent(with: GuardDutyClientTypes.S3LogsConfigurationResult.read(from:))
-        value.kubernetes = try reader["kubernetes"].readIfPresent(with: GuardDutyClientTypes.KubernetesConfigurationResult.read(from:))
-        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionConfigurationResult.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesConfigurationResult()
-        value.auditLogs = try reader["auditLogs"].readIfPresent(with: GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.S3LogsConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3LogsConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.S3LogsConfigurationResult()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.FlowLogsConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FlowLogsConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.FlowLogsConfigurationResult()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DNSLogsConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DNSLogsConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DNSLogsConfigurationResult()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.CloudTrailConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CloudTrailConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CloudTrailConfigurationResult()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DetectorFeatureConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectorFeatureConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DetectorFeatureConfigurationResult()
-        value.name = try reader["name"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.DetectorAdditionalConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DetectorAdditionalConfigurationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectorAdditionalConfigurationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DetectorAdditionalConfigurationResult()
-        value.name = try reader["name"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.FindingCriteria {
-
-    static func write(value: GuardDutyClientTypes.FindingCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["criterion"].writeMap(value.criterion, valueWritingClosure: GuardDutyClientTypes.Condition.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FindingCriteria {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.FindingCriteria()
-        value.criterion = try reader["criterion"].readMapIfPresent(valueReadingClosure: GuardDutyClientTypes.Condition.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Condition {
-
-    static func write(value: GuardDutyClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["equals"].writeList(value.equals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["greaterThan"].write(value.greaterThan)
-        try writer["greaterThanOrEqual"].write(value.greaterThanOrEqual)
-        try writer["gt"].write(value.gt)
-        try writer["gte"].write(value.gte)
-        try writer["lessThan"].write(value.lessThan)
-        try writer["lessThanOrEqual"].write(value.lessThanOrEqual)
-        try writer["lt"].write(value.lt)
-        try writer["lte"].write(value.lte)
-        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["notEquals"].writeList(value.notEquals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Condition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Condition()
-        value.eq = try reader["eq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.neq = try reader["neq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.gt = try reader["gt"].readIfPresent()
-        value.gte = try reader["gte"].readIfPresent()
-        value.lt = try reader["lt"].readIfPresent()
-        value.lte = try reader["lte"].readIfPresent()
-        value.equals = try reader["equals"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.notEquals = try reader["notEquals"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.greaterThan = try reader["greaterThan"].readIfPresent()
-        value.greaterThanOrEqual = try reader["greaterThanOrEqual"].readIfPresent()
-        value.lessThan = try reader["lessThan"].readIfPresent()
-        value.lessThanOrEqual = try reader["lessThanOrEqual"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Finding {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Finding {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Finding()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.confidence = try reader["confidence"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.partition = try reader["partition"].readIfPresent()
-        value.region = try reader["region"].readIfPresent() ?? ""
-        value.resource = try reader["resource"].readIfPresent(with: GuardDutyClientTypes.Resource.read(from:))
-        value.schemaVersion = try reader["schemaVersion"].readIfPresent() ?? ""
-        value.service = try reader["service"].readIfPresent(with: GuardDutyClientTypes.Service.read(from:))
-        value.severity = try reader["severity"].readIfPresent() ?? 0.0
-        value.title = try reader["title"].readIfPresent()
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Service {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Service {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Service()
-        value.action = try reader["action"].readIfPresent(with: GuardDutyClientTypes.Action.read(from:))
-        value.evidence = try reader["evidence"].readIfPresent(with: GuardDutyClientTypes.Evidence.read(from:))
-        value.archived = try reader["archived"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
-        value.detectorId = try reader["detectorId"].readIfPresent()
-        value.eventFirstSeen = try reader["eventFirstSeen"].readIfPresent()
-        value.eventLastSeen = try reader["eventLastSeen"].readIfPresent()
-        value.resourceRole = try reader["resourceRole"].readIfPresent()
-        value.serviceName = try reader["serviceName"].readIfPresent()
-        value.userFeedback = try reader["userFeedback"].readIfPresent()
-        value.additionalInfo = try reader["additionalInfo"].readIfPresent(with: GuardDutyClientTypes.ServiceAdditionalInfo.read(from:))
-        value.featureName = try reader["featureName"].readIfPresent()
-        value.ebsVolumeScanDetails = try reader["ebsVolumeScanDetails"].readIfPresent(with: GuardDutyClientTypes.EbsVolumeScanDetails.read(from:))
-        value.runtimeDetails = try reader["runtimeDetails"].readIfPresent(with: GuardDutyClientTypes.RuntimeDetails.read(from:))
-        value.detection = try reader["detection"].readIfPresent(with: GuardDutyClientTypes.Detection.read(from:))
-        value.malwareScanDetails = try reader["malwareScanDetails"].readIfPresent(with: GuardDutyClientTypes.MalwareScanDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.MalwareScanDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareScanDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MalwareScanDetails()
-        value.threats = try reader["threats"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Threat.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Threat {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Threat {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Threat()
-        value.name = try reader["name"].readIfPresent()
-        value.source = try reader["source"].readIfPresent()
-        value.itemPaths = try reader["itemPaths"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ItemPath.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ItemPath {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ItemPath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ItemPath()
-        value.nestedItemPath = try reader["nestedItemPath"].readIfPresent()
-        value.hash = try reader["hash"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Detection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Detection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Detection()
-        value.anomaly = try reader["anomaly"].readIfPresent(with: GuardDutyClientTypes.Anomaly.read(from:))
+        var value = GuardDutyClientTypes.AgentDetails()
+        value.version = try reader["version"].readIfPresent()
         return value
     }
 }
@@ -13656,16 +21977,6 @@ extension GuardDutyClientTypes.Anomaly {
         var value = GuardDutyClientTypes.Anomaly()
         value.profiles = try reader["profiles"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: GuardDutyClientTypes.AnomalyObject.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.unusual = try reader["unusual"].readIfPresent(with: GuardDutyClientTypes.AnomalyUnusual.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.AnomalyUnusual {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AnomalyUnusual {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AnomalyUnusual()
-        value.behavior = try reader["behavior"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: GuardDutyClientTypes.AnomalyObject.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -13682,480 +21993,79 @@ extension GuardDutyClientTypes.AnomalyObject {
     }
 }
 
-extension GuardDutyClientTypes.Observations {
+extension GuardDutyClientTypes.AnomalyUnusual {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Observations {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AnomalyUnusual {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Observations()
-        value.text = try reader["text"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.AnomalyUnusual()
+        value.behavior = try reader["behavior"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: GuardDutyClientTypes.AnomalyObject.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension GuardDutyClientTypes.RuntimeDetails {
+extension GuardDutyClientTypes.ApiCall {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuntimeDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ApiCall {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RuntimeDetails()
-        value.process = try reader["process"].readIfPresent(with: GuardDutyClientTypes.ProcessDetails.read(from:))
-        value.context = try reader["context"].readIfPresent(with: GuardDutyClientTypes.RuntimeContext.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RuntimeContext {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuntimeContext {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RuntimeContext()
-        value.modifyingProcess = try reader["modifyingProcess"].readIfPresent(with: GuardDutyClientTypes.ProcessDetails.read(from:))
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.scriptPath = try reader["scriptPath"].readIfPresent()
-        value.libraryPath = try reader["libraryPath"].readIfPresent()
-        value.ldPreloadValue = try reader["ldPreloadValue"].readIfPresent()
-        value.socketPath = try reader["socketPath"].readIfPresent()
-        value.runcBinaryPath = try reader["runcBinaryPath"].readIfPresent()
-        value.releaseAgentPath = try reader["releaseAgentPath"].readIfPresent()
-        value.mountSource = try reader["mountSource"].readIfPresent()
-        value.mountTarget = try reader["mountTarget"].readIfPresent()
-        value.fileSystemType = try reader["fileSystemType"].readIfPresent()
-        value.flags = try reader["flags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.moduleName = try reader["moduleName"].readIfPresent()
-        value.moduleFilePath = try reader["moduleFilePath"].readIfPresent()
-        value.moduleSha256 = try reader["moduleSha256"].readIfPresent()
-        value.shellHistoryFilePath = try reader["shellHistoryFilePath"].readIfPresent()
-        value.targetProcess = try reader["targetProcess"].readIfPresent(with: GuardDutyClientTypes.ProcessDetails.read(from:))
-        value.addressFamily = try reader["addressFamily"].readIfPresent()
-        value.ianaProtocolNumber = try reader["ianaProtocolNumber"].readIfPresent()
-        value.memoryRegions = try reader["memoryRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.toolName = try reader["toolName"].readIfPresent()
-        value.toolCategory = try reader["toolCategory"].readIfPresent()
-        value.serviceName = try reader["serviceName"].readIfPresent()
-        value.commandLineExample = try reader["commandLineExample"].readIfPresent()
-        value.threatFilePath = try reader["threatFilePath"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ProcessDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ProcessDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ProcessDetails()
-        value.name = try reader["name"].readIfPresent()
-        value.executablePath = try reader["executablePath"].readIfPresent()
-        value.executableSha256 = try reader["executableSha256"].readIfPresent()
-        value.namespacePid = try reader["namespacePid"].readIfPresent()
-        value.pwd = try reader["pwd"].readIfPresent()
-        value.pid = try reader["pid"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.uuid = try reader["uuid"].readIfPresent()
-        value.parentUuid = try reader["parentUuid"].readIfPresent()
-        value.user = try reader["user"].readIfPresent()
-        value.userId = try reader["userId"].readIfPresent()
-        value.euid = try reader["euid"].readIfPresent()
-        value.lineage = try reader["lineage"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.LineageObject.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.LineageObject {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LineageObject {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.LineageObject()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.namespacePid = try reader["namespacePid"].readIfPresent()
-        value.userId = try reader["userId"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.pid = try reader["pid"].readIfPresent()
-        value.uuid = try reader["uuid"].readIfPresent()
-        value.executablePath = try reader["executablePath"].readIfPresent()
-        value.euid = try reader["euid"].readIfPresent()
-        value.parentUuid = try reader["parentUuid"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.EbsVolumeScanDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsVolumeScanDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.EbsVolumeScanDetails()
-        value.scanId = try reader["scanId"].readIfPresent()
-        value.scanStartedAt = try reader["scanStartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.scanCompletedAt = try reader["scanCompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.triggerFindingId = try reader["triggerFindingId"].readIfPresent()
-        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scanDetections = try reader["scanDetections"].readIfPresent(with: GuardDutyClientTypes.ScanDetections.read(from:))
-        value.scanType = try reader["scanType"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ScanDetections {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanDetections {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScanDetections()
-        value.scannedItemCount = try reader["scannedItemCount"].readIfPresent(with: GuardDutyClientTypes.ScannedItemCount.read(from:))
-        value.threatsDetectedItemCount = try reader["threatsDetectedItemCount"].readIfPresent(with: GuardDutyClientTypes.ThreatsDetectedItemCount.read(from:))
-        value.highestSeverityThreatDetails = try reader["highestSeverityThreatDetails"].readIfPresent(with: GuardDutyClientTypes.HighestSeverityThreatDetails.read(from:))
-        value.threatDetectedByName = try reader["threatDetectedByName"].readIfPresent(with: GuardDutyClientTypes.ThreatDetectedByName.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ThreatDetectedByName {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ThreatDetectedByName {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ThreatDetectedByName()
-        value.itemCount = try reader["itemCount"].readIfPresent()
-        value.uniqueThreatNameCount = try reader["uniqueThreatNameCount"].readIfPresent()
-        value.shortened = try reader["shortened"].readIfPresent()
-        value.threatNames = try reader["threatNames"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ScanThreatName.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ScanThreatName {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanThreatName {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScanThreatName()
-        value.name = try reader["name"].readIfPresent()
-        value.severity = try reader["severity"].readIfPresent()
-        value.itemCount = try reader["itemCount"].readIfPresent()
-        value.filePaths = try reader["filePaths"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ScanFilePath.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ScanFilePath {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanFilePath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScanFilePath()
-        value.filePath = try reader["filePath"].readIfPresent()
-        value.volumeArn = try reader["volumeArn"].readIfPresent()
-        value.hash = try reader["hash"].readIfPresent()
-        value.fileName = try reader["fileName"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.HighestSeverityThreatDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.HighestSeverityThreatDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.HighestSeverityThreatDetails()
-        value.severity = try reader["severity"].readIfPresent()
-        value.threatName = try reader["threatName"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ThreatsDetectedItemCount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ThreatsDetectedItemCount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ThreatsDetectedItemCount()
-        value.files = try reader["files"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ScannedItemCount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScannedItemCount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScannedItemCount()
-        value.totalGb = try reader["totalGb"].readIfPresent()
-        value.files = try reader["files"].readIfPresent()
-        value.volumes = try reader["volumes"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ServiceAdditionalInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ServiceAdditionalInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ServiceAdditionalInfo()
-        value.value = try reader["value"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Evidence {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Evidence {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Evidence()
-        value.threatIntelligenceDetails = try reader["threatIntelligenceDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ThreatIntelligenceDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ThreatIntelligenceDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ThreatIntelligenceDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ThreatIntelligenceDetail()
-        value.threatListName = try reader["threatListName"].readIfPresent()
-        value.threatNames = try reader["threatNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.threatFileSha256 = try reader["threatFileSha256"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Action {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Action {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Action()
-        value.actionType = try reader["actionType"].readIfPresent()
-        value.awsApiCallAction = try reader["awsApiCallAction"].readIfPresent(with: GuardDutyClientTypes.AwsApiCallAction.read(from:))
-        value.dnsRequestAction = try reader["dnsRequestAction"].readIfPresent(with: GuardDutyClientTypes.DnsRequestAction.read(from:))
-        value.networkConnectionAction = try reader["networkConnectionAction"].readIfPresent(with: GuardDutyClientTypes.NetworkConnectionAction.read(from:))
-        value.portProbeAction = try reader["portProbeAction"].readIfPresent(with: GuardDutyClientTypes.PortProbeAction.read(from:))
-        value.kubernetesApiCallAction = try reader["kubernetesApiCallAction"].readIfPresent(with: GuardDutyClientTypes.KubernetesApiCallAction.read(from:))
-        value.rdsLoginAttemptAction = try reader["rdsLoginAttemptAction"].readIfPresent(with: GuardDutyClientTypes.RdsLoginAttemptAction.read(from:))
-        value.kubernetesPermissionCheckedDetails = try reader["kubernetesPermissionCheckedDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesPermissionCheckedDetails.read(from:))
-        value.kubernetesRoleBindingDetails = try reader["kubernetesRoleBindingDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesRoleBindingDetails.read(from:))
-        value.kubernetesRoleDetails = try reader["kubernetesRoleDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesRoleDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesRoleDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesRoleDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesRoleDetails()
-        value.kind = try reader["kind"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.uid = try reader["uid"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesRoleBindingDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesRoleBindingDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesRoleBindingDetails()
-        value.kind = try reader["kind"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.uid = try reader["uid"].readIfPresent()
-        value.roleRefName = try reader["roleRefName"].readIfPresent()
-        value.roleRefKind = try reader["roleRefKind"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesPermissionCheckedDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesPermissionCheckedDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesPermissionCheckedDetails()
-        value.verb = try reader["verb"].readIfPresent()
-        value.resource = try reader["resource"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.allowed = try reader["allowed"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RdsLoginAttemptAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsLoginAttemptAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RdsLoginAttemptAction()
-        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
-        value.loginAttributes = try reader["LoginAttributes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.LoginAttribute.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.LoginAttribute {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LoginAttribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.LoginAttribute()
-        value.user = try reader["user"].readIfPresent()
-        value.application = try reader["application"].readIfPresent()
-        value.failedLoginAttempts = try reader["failedLoginAttempts"].readIfPresent()
-        value.successfulLoginAttempts = try reader["successfulLoginAttempts"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RemoteIpDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RemoteIpDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RemoteIpDetails()
-        value.city = try reader["city"].readIfPresent(with: GuardDutyClientTypes.City.read(from:))
-        value.country = try reader["country"].readIfPresent(with: GuardDutyClientTypes.Country.read(from:))
-        value.geoLocation = try reader["geoLocation"].readIfPresent(with: GuardDutyClientTypes.GeoLocation.read(from:))
-        value.ipAddressV4 = try reader["ipAddressV4"].readIfPresent()
-        value.ipAddressV6 = try reader["ipAddressV6"].readIfPresent()
-        value.organization = try reader["organization"].readIfPresent(with: GuardDutyClientTypes.Organization.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Organization {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Organization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Organization()
-        value.asn = try reader["asn"].readIfPresent()
-        value.asnOrg = try reader["asnOrg"].readIfPresent()
-        value.isp = try reader["isp"].readIfPresent()
-        value.org = try reader["org"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.GeoLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.GeoLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.GeoLocation()
-        value.lat = try reader["lat"].readIfPresent()
-        value.lon = try reader["lon"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Country {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Country {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Country()
-        value.countryCode = try reader["countryCode"].readIfPresent()
-        value.countryName = try reader["countryName"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.City {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.City {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.City()
-        value.cityName = try reader["cityName"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesApiCallAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesApiCallAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesApiCallAction()
-        value.requestUri = try reader["requestUri"].readIfPresent()
-        value.verb = try reader["verb"].readIfPresent()
-        value.sourceIps = try reader["sourceIPs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.ApiCall()
+        value.operation = try reader["operation"].readIfPresent()
+        value.service = try reader["service"].readIfPresent()
+        value.error = try reader["error"].readIfPresent()
         value.userAgent = try reader["userAgent"].readIfPresent()
-        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
-        value.statusCode = try reader["statusCode"].readIfPresent()
-        value.parameters = try reader["parameters"].readIfPresent()
-        value.resource = try reader["resource"].readIfPresent()
-        value.subresource = try reader["subresource"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.resourceName = try reader["resourceName"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.PortProbeAction {
+extension GuardDutyClientTypes.AssociationDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PortProbeAction {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AssociationDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.PortProbeAction()
-        value.blocked = try reader["blocked"].readIfPresent()
-        value.portProbeDetails = try reader["portProbeDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.PortProbeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.AssociationDetail()
+        value.associationId = try reader["associationId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension GuardDutyClientTypes.PortProbeDetail {
+extension GuardDutyClientTypes.AssociationSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PortProbeDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AssociationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.PortProbeDetail()
-        value.localPortDetails = try reader["localPortDetails"].readIfPresent(with: GuardDutyClientTypes.LocalPortDetails.read(from:))
-        value.localIpDetails = try reader["localIpDetails"].readIfPresent(with: GuardDutyClientTypes.LocalIpDetails.read(from:))
-        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
+        var value = GuardDutyClientTypes.AssociationSummary()
+        value.associationId = try reader["associationId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension GuardDutyClientTypes.LocalIpDetails {
+extension GuardDutyClientTypes.AutonomousSystem {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LocalIpDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AutonomousSystem {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.LocalIpDetails()
-        value.ipAddressV4 = try reader["ipAddressV4"].readIfPresent()
-        value.ipAddressV6 = try reader["ipAddressV6"].readIfPresent()
+        var value = GuardDutyClientTypes.AutonomousSystem()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.number = try reader["number"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension GuardDutyClientTypes.LocalPortDetails {
+extension GuardDutyClientTypes.AutoscalingAutoScalingGroup {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LocalPortDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AutoscalingAutoScalingGroup {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.LocalPortDetails()
-        value.port = try reader["port"].readIfPresent()
-        value.portName = try reader["portName"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.NetworkConnectionAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkConnectionAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.NetworkConnectionAction()
-        value.blocked = try reader["blocked"].readIfPresent()
-        value.connectionDirection = try reader["connectionDirection"].readIfPresent()
-        value.localPortDetails = try reader["localPortDetails"].readIfPresent(with: GuardDutyClientTypes.LocalPortDetails.read(from:))
-        value.`protocol` = try reader["protocol"].readIfPresent()
-        value.localIpDetails = try reader["localIpDetails"].readIfPresent(with: GuardDutyClientTypes.LocalIpDetails.read(from:))
-        value.localNetworkInterface = try reader["localNetworkInterface"].readIfPresent()
-        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
-        value.remotePortDetails = try reader["remotePortDetails"].readIfPresent(with: GuardDutyClientTypes.RemotePortDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RemotePortDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RemotePortDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RemotePortDetails()
-        value.port = try reader["port"].readIfPresent()
-        value.portName = try reader["portName"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DnsRequestAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DnsRequestAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DnsRequestAction()
-        value.domain = try reader["domain"].readIfPresent()
-        value.`protocol` = try reader["protocol"].readIfPresent()
-        value.blocked = try reader["blocked"].readIfPresent()
-        value.domainWithSuffix = try reader["domainWithSuffix"].readIfPresent()
+        var value = GuardDutyClientTypes.AutoscalingAutoScalingGroup()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -14178,457 +22088,40 @@ extension GuardDutyClientTypes.AwsApiCallAction {
     }
 }
 
-extension GuardDutyClientTypes.RemoteAccountDetails {
+extension GuardDutyClientTypes.BedrockGuardrail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RemoteAccountDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.BedrockGuardrail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RemoteAccountDetails()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.affiliated = try reader["affiliated"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DomainDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DomainDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DomainDetails()
-        value.domain = try reader["domain"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Resource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Resource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Resource()
-        value.accessKeyDetails = try reader["accessKeyDetails"].readIfPresent(with: GuardDutyClientTypes.AccessKeyDetails.read(from:))
-        value.s3BucketDetails = try reader["s3BucketDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.S3BucketDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.instanceDetails = try reader["instanceDetails"].readIfPresent(with: GuardDutyClientTypes.InstanceDetails.read(from:))
-        value.eksClusterDetails = try reader["eksClusterDetails"].readIfPresent(with: GuardDutyClientTypes.EksClusterDetails.read(from:))
-        value.kubernetesDetails = try reader["kubernetesDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesDetails.read(from:))
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.ebsVolumeDetails = try reader["ebsVolumeDetails"].readIfPresent(with: GuardDutyClientTypes.EbsVolumeDetails.read(from:))
-        value.ecsClusterDetails = try reader["ecsClusterDetails"].readIfPresent(with: GuardDutyClientTypes.EcsClusterDetails.read(from:))
-        value.containerDetails = try reader["containerDetails"].readIfPresent(with: GuardDutyClientTypes.Container.read(from:))
-        value.rdsDbInstanceDetails = try reader["rdsDbInstanceDetails"].readIfPresent(with: GuardDutyClientTypes.RdsDbInstanceDetails.read(from:))
-        value.rdsLimitlessDbDetails = try reader["rdsLimitlessDbDetails"].readIfPresent(with: GuardDutyClientTypes.RdsLimitlessDbDetails.read(from:))
-        value.rdsDbUserDetails = try reader["rdsDbUserDetails"].readIfPresent(with: GuardDutyClientTypes.RdsDbUserDetails.read(from:))
-        value.lambdaDetails = try reader["lambdaDetails"].readIfPresent(with: GuardDutyClientTypes.LambdaDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.LambdaDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LambdaDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.LambdaDetails()
-        value.functionArn = try reader["functionArn"].readIfPresent()
-        value.functionName = try reader["functionName"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.revisionId = try reader["revisionId"].readIfPresent()
-        value.functionVersion = try reader["functionVersion"].readIfPresent()
-        value.role = try reader["role"].readIfPresent()
-        value.vpcConfig = try reader["vpcConfig"].readIfPresent(with: GuardDutyClientTypes.VpcConfig.read(from:))
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Tag {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Tag()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.VpcConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.VpcConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.VpcConfig()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SecurityGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.SecurityGroup {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.SecurityGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.SecurityGroup()
-        value.groupId = try reader["groupId"].readIfPresent()
-        value.groupName = try reader["groupName"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RdsDbUserDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsDbUserDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RdsDbUserDetails()
-        value.user = try reader["user"].readIfPresent()
-        value.application = try reader["application"].readIfPresent()
-        value.database = try reader["database"].readIfPresent()
-        value.ssl = try reader["ssl"].readIfPresent()
-        value.authMethod = try reader["authMethod"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RdsLimitlessDbDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsLimitlessDbDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RdsLimitlessDbDetails()
-        value.dbShardGroupIdentifier = try reader["dbShardGroupIdentifier"].readIfPresent()
-        value.dbShardGroupResourceId = try reader["dbShardGroupResourceId"].readIfPresent()
-        value.dbShardGroupArn = try reader["dbShardGroupArn"].readIfPresent()
-        value.engine = try reader["engine"].readIfPresent()
-        value.engineVersion = try reader["engineVersion"].readIfPresent()
-        value.dbClusterIdentifier = try reader["dbClusterIdentifier"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.RdsDbInstanceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsDbInstanceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.RdsDbInstanceDetails()
-        value.dbInstanceIdentifier = try reader["dbInstanceIdentifier"].readIfPresent()
-        value.engine = try reader["engine"].readIfPresent()
-        value.engineVersion = try reader["engineVersion"].readIfPresent()
-        value.dbClusterIdentifier = try reader["dbClusterIdentifier"].readIfPresent()
-        value.dbInstanceArn = try reader["dbInstanceArn"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Container {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Container {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Container()
-        value.containerRuntime = try reader["containerRuntime"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.image = try reader["image"].readIfPresent()
-        value.imagePrefix = try reader["imagePrefix"].readIfPresent()
-        value.volumeMounts = try reader["volumeMounts"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeMount.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityContext = try reader["securityContext"].readIfPresent(with: GuardDutyClientTypes.SecurityContext.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.SecurityContext {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.SecurityContext {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.SecurityContext()
-        value.privileged = try reader["privileged"].readIfPresent()
-        value.allowPrivilegeEscalation = try reader["allowPrivilegeEscalation"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.VolumeMount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.VolumeMount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.VolumeMount()
-        value.name = try reader["name"].readIfPresent()
-        value.mountPath = try reader["mountPath"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.EcsClusterDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EcsClusterDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.EcsClusterDetails()
-        value.name = try reader["name"].readIfPresent()
+        var value = GuardDutyClientTypes.BedrockGuardrail()
         value.arn = try reader["arn"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.activeServicesCount = try reader["activeServicesCount"].readIfPresent()
-        value.registeredContainerInstancesCount = try reader["registeredContainerInstancesCount"].readIfPresent()
-        value.runningTasksCount = try reader["runningTasksCount"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.taskDetails = try reader["taskDetails"].readIfPresent(with: GuardDutyClientTypes.EcsTaskDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.EcsTaskDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EcsTaskDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.EcsTaskDetails()
-        value.arn = try reader["arn"].readIfPresent()
-        value.definitionArn = try reader["definitionArn"].readIfPresent()
         value.version = try reader["version"].readIfPresent()
-        value.taskCreatedAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.startedBy = try reader["startedBy"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Container.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.group = try reader["group"].readIfPresent()
-        value.launchType = try reader["launchType"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.Volume {
+extension GuardDutyClientTypes.BedrockGuardrailDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Volume {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.BedrockGuardrailDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Volume()
-        value.name = try reader["name"].readIfPresent()
-        value.hostPath = try reader["hostPath"].readIfPresent(with: GuardDutyClientTypes.HostPath.read(from:))
+        var value = GuardDutyClientTypes.BedrockGuardrailDetails()
+        value.guardrailArn = try reader["guardrailArn"].readIfPresent()
+        value.guardrailVersion = try reader["guardrailVersion"].readIfPresent()
+        value.guardrails = try reader["guardrails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.BedrockGuardrail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.guardrailAction = try reader["guardrailAction"].readIfPresent()
+        value.guardrailSource = try reader["guardrailSource"].readIfPresent()
+        value.contentPolicyFilters = try reader["contentPolicyFilters"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ContentPolicyFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GuardDutyClientTypes.HostPath {
+extension GuardDutyClientTypes.BedrockGuardrailResource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.HostPath {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.BedrockGuardrailResource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.HostPath()
-        value.path = try reader["path"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.EbsVolumeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsVolumeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.EbsVolumeDetails()
-        value.scannedVolumeDetails = try reader["scannedVolumeDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.skippedVolumeDetails = try reader["skippedVolumeDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesDetails()
-        value.kubernetesUserDetails = try reader["kubernetesUserDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesUserDetails.read(from:))
-        value.kubernetesWorkloadDetails = try reader["kubernetesWorkloadDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesWorkloadDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesWorkloadDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesWorkloadDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesWorkloadDetails()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.uid = try reader["uid"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.hostNetwork = try reader["hostNetwork"].readIfPresent()
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Container.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
-        value.hostIPC = try reader["hostIPC"].readIfPresent()
-        value.hostPID = try reader["hostPID"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesUserDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesUserDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesUserDetails()
-        value.username = try reader["username"].readIfPresent()
-        value.uid = try reader["uid"].readIfPresent()
-        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sessionName = try reader["sessionName"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.impersonatedUser = try reader["impersonatedUser"].readIfPresent(with: GuardDutyClientTypes.ImpersonatedUser.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ImpersonatedUser {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ImpersonatedUser {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ImpersonatedUser()
-        value.username = try reader["username"].readIfPresent()
-        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.EksClusterDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EksClusterDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.EksClusterDetails()
-        value.name = try reader["name"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.InstanceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.InstanceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.InstanceDetails()
-        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
-        value.iamInstanceProfile = try reader["iamInstanceProfile"].readIfPresent(with: GuardDutyClientTypes.IamInstanceProfile.read(from:))
-        value.imageDescription = try reader["imageDescription"].readIfPresent()
-        value.imageId = try reader["imageId"].readIfPresent()
-        value.instanceId = try reader["instanceId"].readIfPresent()
-        value.instanceState = try reader["instanceState"].readIfPresent()
-        value.instanceType = try reader["instanceType"].readIfPresent()
-        value.outpostArn = try reader["outpostArn"].readIfPresent()
-        value.launchTime = try reader["launchTime"].readIfPresent()
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.platform = try reader["platform"].readIfPresent()
-        value.productCodes = try reader["productCodes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ProductCode.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ProductCode {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ProductCode {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ProductCode()
-        value.code = try reader["productCodeId"].readIfPresent()
-        value.productType = try reader["productCodeType"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.NetworkInterface {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkInterface {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.NetworkInterface()
-        value.ipv6Addresses = try reader["ipv6Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.networkInterfaceId = try reader["networkInterfaceId"].readIfPresent()
-        value.privateDnsName = try reader["privateDnsName"].readIfPresent()
-        value.privateIpAddress = try reader["privateIpAddress"].readIfPresent()
-        value.privateIpAddresses = try reader["privateIpAddresses"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.PrivateIpAddressDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.publicDnsName = try reader["publicDnsName"].readIfPresent()
-        value.publicIp = try reader["publicIp"].readIfPresent()
-        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SecurityGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subnetId = try reader["subnetId"].readIfPresent()
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.PrivateIpAddressDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PrivateIpAddressDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.PrivateIpAddressDetails()
-        value.privateDnsName = try reader["privateDnsName"].readIfPresent()
-        value.privateIpAddress = try reader["privateIpAddress"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.IamInstanceProfile {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.IamInstanceProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.IamInstanceProfile()
-        value.arn = try reader["arn"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.S3BucketDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3BucketDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.S3BucketDetail()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.owner = try reader["owner"].readIfPresent(with: GuardDutyClientTypes.Owner.read(from:))
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.defaultServerSideEncryption = try reader["defaultServerSideEncryption"].readIfPresent(with: GuardDutyClientTypes.DefaultServerSideEncryption.read(from:))
-        value.publicAccess = try reader["publicAccess"].readIfPresent(with: GuardDutyClientTypes.PublicAccess.read(from:))
-        value.s3ObjectDetails = try reader["s3ObjectDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.S3ObjectDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.S3ObjectDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3ObjectDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.S3ObjectDetail()
-        value.objectArn = try reader["objectArn"].readIfPresent()
-        value.key = try reader["key"].readIfPresent()
-        value.eTag = try reader["eTag"].readIfPresent()
-        value.hash = try reader["hash"].readIfPresent()
-        value.versionId = try reader["versionId"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.PublicAccess {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PublicAccess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.PublicAccess()
-        value.permissionConfiguration = try reader["permissionConfiguration"].readIfPresent(with: GuardDutyClientTypes.PermissionConfiguration.read(from:))
-        value.effectivePermission = try reader["effectivePermission"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.PermissionConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PermissionConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.PermissionConfiguration()
-        value.bucketLevelPermissions = try reader["bucketLevelPermissions"].readIfPresent(with: GuardDutyClientTypes.BucketLevelPermissions.read(from:))
-        value.accountLevelPermissions = try reader["accountLevelPermissions"].readIfPresent(with: GuardDutyClientTypes.AccountLevelPermissions.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.AccountLevelPermissions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccountLevelPermissions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AccountLevelPermissions()
-        value.blockPublicAccess = try reader["blockPublicAccess"].readIfPresent(with: GuardDutyClientTypes.BlockPublicAccess.read(from:))
+        var value = GuardDutyClientTypes.BedrockGuardrailResource()
+        value.version = try reader["version"].readIfPresent()
+        value.guardrailAction = try reader["guardrailAction"].readIfPresent()
+        value.guardrailSource = try reader["guardrailSource"].readIfPresent()
         return value
     }
 }
@@ -14669,125 +22162,270 @@ extension GuardDutyClientTypes.BucketPolicy {
     }
 }
 
-extension GuardDutyClientTypes.AccessControlList {
+extension GuardDutyClientTypes.City {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccessControlList {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.City {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AccessControlList()
-        value.allowsPublicReadAccess = try reader["allowsPublicReadAccess"].readIfPresent()
-        value.allowsPublicWriteAccess = try reader["allowsPublicWriteAccess"].readIfPresent()
+        var value = GuardDutyClientTypes.City()
+        value.cityName = try reader["cityName"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.DefaultServerSideEncryption {
+extension GuardDutyClientTypes.CloudDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DefaultServerSideEncryption {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CloudDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DefaultServerSideEncryption()
-        value.encryptionType = try reader["encryptionType"].readIfPresent()
-        value.kmsMasterKeyArn = try reader["kmsMasterKeyArn"].readIfPresent()
+        var value = GuardDutyClientTypes.CloudDetails()
+        value.provider = try reader["provider"].readIfPresent() ?? .sdkUnknown("")
+        value.region = try reader["region"].readIfPresent() ?? ""
+        value.account = try reader["account"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension GuardDutyClientTypes.Owner {
+extension GuardDutyClientTypes.CloudformationStack {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Owner {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CloudformationStack {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Owner()
+        var value = GuardDutyClientTypes.CloudformationStack()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CloudTrailConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CloudTrailConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CloudTrailConfigurationResult()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Condition {
+
+    static func write(value: GuardDutyClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["equals"].writeList(value.equals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["greaterThan"].write(value.greaterThan)
+        try writer["greaterThanOrEqual"].write(value.greaterThanOrEqual)
+        try writer["gt"].write(value.gt)
+        try writer["gte"].write(value.gte)
+        try writer["lessThan"].write(value.lessThan)
+        try writer["lessThanOrEqual"].write(value.lessThanOrEqual)
+        try writer["lt"].write(value.lt)
+        try writer["lte"].write(value.lte)
+        try writer["matches"].writeList(value.matches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["notEquals"].writeList(value.notEquals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["notMatches"].writeList(value.notMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Condition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Condition()
+        value.eq = try reader["eq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.neq = try reader["neq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.gt = try reader["gt"].readIfPresent()
+        value.gte = try reader["gte"].readIfPresent()
+        value.lt = try reader["lt"].readIfPresent()
+        value.lte = try reader["lte"].readIfPresent()
+        value.equals = try reader["equals"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.notEquals = try reader["notEquals"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.greaterThan = try reader["greaterThan"].readIfPresent()
+        value.greaterThanOrEqual = try reader["greaterThanOrEqual"].readIfPresent()
+        value.lessThan = try reader["lessThan"].readIfPresent()
+        value.lessThanOrEqual = try reader["lessThanOrEqual"].readIfPresent()
+        value.matches = try reader["matches"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.notMatches = try reader["notMatches"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Container {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Container {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Container()
+        value.containerRuntime = try reader["containerRuntime"].readIfPresent()
         value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.image = try reader["image"].readIfPresent()
+        value.imagePrefix = try reader["imagePrefix"].readIfPresent()
+        value.volumeMounts = try reader["volumeMounts"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeMount.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityContext = try reader["securityContext"].readIfPresent(with: GuardDutyClientTypes.SecurityContext.read(from:))
         return value
     }
 }
 
-extension GuardDutyClientTypes.AccessKeyDetails {
+extension GuardDutyClientTypes.ContainerFindingResource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccessKeyDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ContainerFindingResource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AccessKeyDetails()
-        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
-        value.principalId = try reader["principalId"].readIfPresent()
-        value.userName = try reader["userName"].readIfPresent()
-        value.userType = try reader["userType"].readIfPresent()
+        var value = GuardDutyClientTypes.ContainerFindingResource()
+        value.image = try reader["image"].readIfPresent() ?? ""
+        value.imageUid = try reader["imageUid"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.FindingStatistics {
+extension GuardDutyClientTypes.ContainerInstanceDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FindingStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ContainerInstanceDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.FindingStatistics()
-        value.countBySeverity = try reader["countBySeverity"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.groupedByAccount = try reader["groupedByAccount"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.AccountStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.groupedByDate = try reader["groupedByDate"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.DateStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.groupedByFindingType = try reader["groupedByFindingType"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.FindingTypeStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.groupedByResource = try reader["groupedByResource"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ResourceStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.groupedBySeverity = try reader["groupedBySeverity"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SeverityStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.ContainerInstanceDetails()
+        value.coveredContainerInstances = try reader["coveredContainerInstances"].readIfPresent()
+        value.compatibleContainerInstances = try reader["compatibleContainerInstances"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.SeverityStatistics {
+extension GuardDutyClientTypes.ContentPolicyFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.SeverityStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ContentPolicyFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.SeverityStatistics()
-        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.severity = try reader["severity"].readIfPresent()
-        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        var value = GuardDutyClientTypes.ContentPolicyFilter()
+        value.type = try reader["type"].readIfPresent()
+        value.confidence = try reader["confidence"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.ResourceStatistics {
+extension GuardDutyClientTypes.ContinuousScanDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ResourceStatistics {
+    static func write(value: GuardDutyClientTypes.ContinuousScanDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["startTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension GuardDutyClientTypes.Country {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Country {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ResourceStatistics()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = GuardDutyClientTypes.Country()
+        value.countryCode = try reader["countryCode"].readIfPresent()
+        value.countryName = try reader["countryName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CoverageEc2InstanceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageEc2InstanceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CoverageEc2InstanceDetails()
+        value.instanceId = try reader["instanceId"].readIfPresent()
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.clusterArn = try reader["clusterArn"].readIfPresent()
+        value.agentDetails = try reader["agentDetails"].readIfPresent(with: GuardDutyClientTypes.AgentDetails.read(from:))
+        value.managementType = try reader["managementType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CoverageEcsClusterDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageEcsClusterDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CoverageEcsClusterDetails()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.fargateDetails = try reader["fargateDetails"].readIfPresent(with: GuardDutyClientTypes.FargateDetails.read(from:))
+        value.containerInstanceDetails = try reader["containerInstanceDetails"].readIfPresent(with: GuardDutyClientTypes.ContainerInstanceDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CoverageEksClusterDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageEksClusterDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CoverageEksClusterDetails()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.coveredNodes = try reader["coveredNodes"].readIfPresent()
+        value.compatibleNodes = try reader["compatibleNodes"].readIfPresent()
+        value.addonDetails = try reader["addonDetails"].readIfPresent(with: GuardDutyClientTypes.AddonDetails.read(from:))
+        value.managementType = try reader["managementType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CoverageFilterCondition {
+
+    static func write(value: GuardDutyClientTypes.CoverageFilterCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["equals"].writeList(value.equals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["notEquals"].writeList(value.notEquals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GuardDutyClientTypes.CoverageFilterCriteria {
+
+    static func write(value: GuardDutyClientTypes.CoverageFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filterCriterion"].writeList(value.filterCriterion, memberWritingClosure: GuardDutyClientTypes.CoverageFilterCriterion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GuardDutyClientTypes.CoverageFilterCriterion {
+
+    static func write(value: GuardDutyClientTypes.CoverageFilterCriterion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["criterionKey"].write(value.criterionKey)
+        try writer["filterCondition"].write(value.filterCondition, with: GuardDutyClientTypes.CoverageFilterCondition.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.CoverageResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CoverageResource()
         value.resourceId = try reader["resourceId"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.totalFindings = try reader["totalFindings"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.FindingTypeStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FindingTypeStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.FindingTypeStatistics()
-        value.findingType = try reader["findingType"].readIfPresent()
-        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.totalFindings = try reader["totalFindings"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DateStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DateStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DateStatistics()
-        value.date = try reader["date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.severity = try reader["severity"].readIfPresent()
-        value.totalFindings = try reader["totalFindings"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.AccountStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccountStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AccountStatistics()
+        value.detectorId = try reader["detectorId"].readIfPresent()
         value.accountId = try reader["accountId"].readIfPresent()
-        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        value.resourceDetails = try reader["resourceDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageResourceDetails.read(from:))
+        value.coverageStatus = try reader["coverageStatus"].readIfPresent()
+        value.issue = try reader["issue"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CoverageResourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageResourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CoverageResourceDetails()
+        value.eksClusterDetails = try reader["eksClusterDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageEksClusterDetails.read(from:))
+        value.ecsClusterDetails = try reader["ecsClusterDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageEcsClusterDetails.read(from:))
+        value.ec2InstanceDetails = try reader["ec2InstanceDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageEc2InstanceDetails.read(from:))
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.CoverageSortCriteria {
+
+    static func write(value: GuardDutyClientTypes.CoverageSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension GuardDutyClientTypes.CoverageStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.CoverageStatistics()
+        value.countByResourceType = try reader["countByResourceType"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.countByCoverageStatus = try reader["countByCoverageStatus"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -14824,6 +22462,1174 @@ extension GuardDutyClientTypes.CreateS3BucketResource {
     }
 }
 
+extension GuardDutyClientTypes.DataSourceConfigurations {
+
+    static func write(value: GuardDutyClientTypes.DataSourceConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kubernetes"].write(value.kubernetes, with: GuardDutyClientTypes.KubernetesConfiguration.write(value:to:))
+        try writer["malwareProtection"].write(value.malwareProtection, with: GuardDutyClientTypes.MalwareProtectionConfiguration.write(value:to:))
+        try writer["s3Logs"].write(value.s3Logs, with: GuardDutyClientTypes.S3LogsConfiguration.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.DataSourceConfigurationsResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DataSourceConfigurationsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DataSourceConfigurationsResult()
+        value.cloudTrail = try reader["cloudTrail"].readIfPresent(with: GuardDutyClientTypes.CloudTrailConfigurationResult.read(from:))
+        value.dnsLogs = try reader["dnsLogs"].readIfPresent(with: GuardDutyClientTypes.DNSLogsConfigurationResult.read(from:))
+        value.flowLogs = try reader["flowLogs"].readIfPresent(with: GuardDutyClientTypes.FlowLogsConfigurationResult.read(from:))
+        value.s3Logs = try reader["s3Logs"].readIfPresent(with: GuardDutyClientTypes.S3LogsConfigurationResult.read(from:))
+        value.kubernetes = try reader["kubernetes"].readIfPresent(with: GuardDutyClientTypes.KubernetesConfigurationResult.read(from:))
+        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionConfigurationResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DataSourceFreeTrial {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DataSourceFreeTrial {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DataSourceFreeTrial()
+        value.freeTrialDaysRemaining = try reader["freeTrialDaysRemaining"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DataSourcesFreeTrial {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DataSourcesFreeTrial {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DataSourcesFreeTrial()
+        value.cloudTrail = try reader["cloudTrail"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
+        value.dnsLogs = try reader["dnsLogs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
+        value.flowLogs = try reader["flowLogs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
+        value.s3Logs = try reader["s3Logs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
+        value.kubernetes = try reader["kubernetes"].readIfPresent(with: GuardDutyClientTypes.KubernetesDataSourceFreeTrial.read(from:))
+        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DateStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DateStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DateStatistics()
+        value.date = try reader["date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.severity = try reader["severity"].readIfPresent()
+        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DefaultServerSideEncryption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DefaultServerSideEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DefaultServerSideEncryption()
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        value.kmsMasterKeyArn = try reader["kmsMasterKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Destination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Destination()
+        value.destinationId = try reader["destinationId"].readIfPresent() ?? ""
+        value.destinationType = try reader["destinationType"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DestinationProperties {
+
+    static func write(value: GuardDutyClientTypes.DestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationArn"].write(value.destinationArn)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DestinationProperties()
+        value.destinationArn = try reader["destinationArn"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.expectedBucketOwner = try reader["expectedBucketOwner"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Detection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Detection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Detection()
+        value.anomaly = try reader["anomaly"].readIfPresent(with: GuardDutyClientTypes.Anomaly.read(from:))
+        value.sequence = try reader["sequence"].readIfPresent(with: GuardDutyClientTypes.Sequence.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleEc2Requirements {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleEc2Requirements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleEc2Requirements()
+        value.minAgentVersion = try reader["minAgentVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleEcsFargateRequirements {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleEcsFargateRequirements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleEcsFargateRequirements()
+        value.minAgentVersion = try reader["minAgentVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleEksRequirements {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleEksRequirements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleEksRequirements()
+        value.minAgentVersion = try reader["minAgentVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleFilter {
+
+    static func write(value: GuardDutyClientTypes.DetectionRuleFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["condition"].write(value.condition)
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleOrgConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleOrgConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleOrgConfiguration()
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.includeAccountIds = try reader["includeAccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.excludeAccountIds = try reader["excludeAccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary()
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleRuntimeMonitoringDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleRuntimeMonitoringDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleRuntimeMonitoringDetails()
+        value.platforms = try reader["platforms"].readIfPresent(with: GuardDutyClientTypes.DetectionRuleRuntimePlatforms.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectionRuleRuntimePlatforms {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectionRuleRuntimePlatforms {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectionRuleRuntimePlatforms()
+        value.eks = try reader["eks"].readIfPresent(with: GuardDutyClientTypes.DetectionRuleEksRequirements.read(from:))
+        value.ec2 = try reader["ec2"].readIfPresent(with: GuardDutyClientTypes.DetectionRuleEc2Requirements.read(from:))
+        value.ecsFargate = try reader["ecsFargate"].readIfPresent(with: GuardDutyClientTypes.DetectionRuleEcsFargateRequirements.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectorAdditionalConfiguration {
+
+    static func write(value: GuardDutyClientTypes.DetectorAdditionalConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension GuardDutyClientTypes.DetectorAdditionalConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectorAdditionalConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectorAdditionalConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DetectorFeatureConfiguration {
+
+    static func write(value: GuardDutyClientTypes.DetectorFeatureConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalConfiguration"].writeList(value.additionalConfiguration, memberWritingClosure: GuardDutyClientTypes.DetectorAdditionalConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension GuardDutyClientTypes.DetectorFeatureConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DetectorFeatureConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DetectorFeatureConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.DetectorAdditionalConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DNSLogsConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DNSLogsConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DNSLogsConfigurationResult()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DnsRequestAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DnsRequestAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DnsRequestAction()
+        value.domain = try reader["domain"].readIfPresent()
+        value.`protocol` = try reader["protocol"].readIfPresent()
+        value.blocked = try reader["blocked"].readIfPresent()
+        value.domainWithSuffix = try reader["domainWithSuffix"].readIfPresent()
+        value.vpcOwnerAccountId = try reader["vpcOwnerAccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.DomainDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DomainDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.DomainDetails()
+        value.domain = try reader["domain"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EbsSnapshot {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsSnapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EbsSnapshot()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EbsSnapshotDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsSnapshotDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EbsSnapshotDetails()
+        value.snapshotArn = try reader["snapshotArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EbsVolumeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsVolumeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EbsVolumeDetails()
+        value.scannedVolumeDetails = try reader["scannedVolumeDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.skippedVolumeDetails = try reader["skippedVolumeDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EbsVolumeScanDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsVolumeScanDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EbsVolumeScanDetails()
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.scanStartedAt = try reader["scanStartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanCompletedAt = try reader["scanCompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.triggerFindingId = try reader["triggerFindingId"].readIfPresent()
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scanDetections = try reader["scanDetections"].readIfPresent(with: GuardDutyClientTypes.ScanDetections.read(from:))
+        value.scanType = try reader["scanType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EbsVolumesResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EbsVolumesResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EbsVolumesResult()
+        value.status = try reader["status"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Ec2Image {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Ec2Image {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Ec2Image()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Ec2ImageDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Ec2ImageDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Ec2ImageDetails()
+        value.imageArn = try reader["imageArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Ec2Instance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Ec2Instance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Ec2Instance()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.imageDescription = try reader["imageDescription"].readIfPresent()
+        value.instanceState = try reader["instanceState"].readIfPresent()
+        value.iamInstanceProfile = try reader["IamInstanceProfile"].readIfPresent(with: GuardDutyClientTypes.IamInstanceProfile.read(from:))
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.outpostArn = try reader["outpostArn"].readIfPresent()
+        value.platform = try reader["platform"].readIfPresent()
+        value.productCodes = try reader["productCodes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ProductCode.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ec2NetworkInterfaceUids = try reader["ec2NetworkInterfaceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Ec2LaunchTemplate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Ec2LaunchTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Ec2LaunchTemplate()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.version = try reader["version"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Ec2NetworkInterface {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Ec2NetworkInterface {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Ec2NetworkInterface()
+        value.ipv6Addresses = try reader["ipv6Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.privateIpAddresses = try reader["privateIpAddresses"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.PrivateIpAddressDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.publicIp = try reader["publicIp"].readIfPresent()
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SecurityGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subNetId = try reader["subNetId"].readIfPresent()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Ec2Vpc {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Ec2Vpc {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Ec2Vpc()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EcsCluster {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EcsCluster {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EcsCluster()
+        value.status = try reader["status"].readIfPresent()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EcsClusterDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EcsClusterDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EcsClusterDetails()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.activeServicesCount = try reader["activeServicesCount"].readIfPresent()
+        value.registeredContainerInstancesCount = try reader["registeredContainerInstancesCount"].readIfPresent()
+        value.runningTasksCount = try reader["runningTasksCount"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.taskDetails = try reader["taskDetails"].readIfPresent(with: GuardDutyClientTypes.EcsTaskDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EcsTask {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EcsTask {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EcsTask()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.taskDefinitionArn = try reader["taskDefinitionArn"].readIfPresent()
+        value.launchType = try reader["launchType"].readIfPresent()
+        value.containerUids = try reader["containerUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EcsTaskDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EcsTaskDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EcsTaskDetails()
+        value.arn = try reader["arn"].readIfPresent()
+        value.definitionArn = try reader["definitionArn"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.taskCreatedAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedBy = try reader["startedBy"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Container.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.group = try reader["group"].readIfPresent()
+        value.launchType = try reader["launchType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EksCluster {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EksCluster {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EksCluster()
+        value.arn = try reader["arn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.EksClusterDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.EksClusterDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.EksClusterDetails()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Evidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Evidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Evidence()
+        value.threatIntelligenceDetails = try reader["threatIntelligenceDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ThreatIntelligenceDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FargateDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FargateDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.FargateDetails()
+        value.issues = try reader["issues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managementType = try reader["managementType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FilterCondition {
+
+    static func write(value: GuardDutyClientTypes.FilterCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["equalsValue"].write(value.equalsValue)
+        try writer["greaterThan"].write(value.greaterThan)
+        try writer["lessThan"].write(value.lessThan)
+    }
+}
+
+extension GuardDutyClientTypes.FilterCriteria {
+
+    static func write(value: GuardDutyClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filterCriterion"].writeList(value.filterCriterion, memberWritingClosure: GuardDutyClientTypes.FilterCriterion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GuardDutyClientTypes.FilterCriterion {
+
+    static func write(value: GuardDutyClientTypes.FilterCriterion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["criterionKey"].write(value.criterionKey)
+        try writer["filterCondition"].write(value.filterCondition, with: GuardDutyClientTypes.FilterCondition.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.Finding {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Finding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Finding()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.confidence = try reader["confidence"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.partition = try reader["partition"].readIfPresent()
+        value.region = try reader["region"].readIfPresent() ?? ""
+        value.resource = try reader["resource"].readIfPresent(with: GuardDutyClientTypes.Resource.read(from:))
+        value.schemaVersion = try reader["schemaVersion"].readIfPresent() ?? ""
+        value.service = try reader["service"].readIfPresent(with: GuardDutyClientTypes.Service.read(from:))
+        value.severity = try reader["severity"].readIfPresent() ?? 0.0
+        value.title = try reader["title"].readIfPresent()
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
+        value.associatedAttackSequenceArn = try reader["associatedAttackSequenceArn"].readIfPresent()
+        value.customDetectionRuleName = try reader["customDetectionRuleName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FindingCriteria {
+
+    static func write(value: GuardDutyClientTypes.FindingCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["criterion"].writeMap(value.criterion, valueWritingClosure: GuardDutyClientTypes.Condition.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FindingCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.FindingCriteria()
+        value.criterion = try reader["criterion"].readMapIfPresent(valueReadingClosure: GuardDutyClientTypes.Condition.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FindingStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FindingStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.FindingStatistics()
+        value.countBySeverity = try reader["countBySeverity"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.groupedByAccount = try reader["groupedByAccount"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.AccountStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groupedByDate = try reader["groupedByDate"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.DateStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groupedByFindingType = try reader["groupedByFindingType"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.FindingTypeStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groupedByResource = try reader["groupedByResource"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ResourceStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groupedBySeverity = try reader["groupedBySeverity"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SeverityStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FindingTypeStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FindingTypeStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.FindingTypeStatistics()
+        value.findingType = try reader["findingType"].readIfPresent()
+        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FlowLogsConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FlowLogsConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.FlowLogsConfigurationResult()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.FreeTrialFeatureConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FreeTrialFeatureConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.FreeTrialFeatureConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.freeTrialDaysRemaining = try reader["freeTrialDaysRemaining"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.GeoLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.GeoLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.GeoLocation()
+        value.lat = try reader["lat"].readIfPresent()
+        value.lon = try reader["lon"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.GetMalwareScanResultDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.GetMalwareScanResultDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.GetMalwareScanResultDetails()
+        value.scanResultStatus = try reader["scanResultStatus"].readIfPresent()
+        value.skippedFileCount = try reader["skippedFileCount"].readIfPresent()
+        value.failedFileCount = try reader["failedFileCount"].readIfPresent()
+        value.threatFoundFileCount = try reader["threatFoundFileCount"].readIfPresent()
+        value.totalFileCount = try reader["totalFileCount"].readIfPresent()
+        value.totalBytes = try reader["totalBytes"].readIfPresent()
+        value.uniqueThreatCount = try reader["uniqueThreatCount"].readIfPresent()
+        value.threats = try reader["threats"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ScanResultThreat.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.HighestSeverityThreatDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.HighestSeverityThreatDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.HighestSeverityThreatDetails()
+        value.severity = try reader["severity"].readIfPresent()
+        value.threatName = try reader["threatName"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.HostPath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.HostPath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.HostPath()
+        value.path = try reader["path"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.IamInstanceProfile {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.IamInstanceProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.IamInstanceProfile()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.IamInstanceProfileV2 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.IamInstanceProfileV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.IamInstanceProfileV2()
+        value.ec2InstanceUids = try reader["ec2InstanceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ImpersonatedUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ImpersonatedUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ImpersonatedUser()
+        value.username = try reader["username"].readIfPresent()
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.IncrementalScanDetails {
+
+    static func write(value: GuardDutyClientTypes.IncrementalScanDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["baselineResourceArn"].write(value.baselineResourceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.IncrementalScanDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.IncrementalScanDetails()
+        value.baselineResourceArn = try reader["baselineResourceArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Indicator {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Indicator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Indicator()
+        value.key = try reader["key"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.title = try reader["title"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.InstanceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.InstanceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.InstanceDetails()
+        value.availabilityZone = try reader["availabilityZone"].readIfPresent()
+        value.iamInstanceProfile = try reader["iamInstanceProfile"].readIfPresent(with: GuardDutyClientTypes.IamInstanceProfile.read(from:))
+        value.imageDescription = try reader["imageDescription"].readIfPresent()
+        value.imageId = try reader["imageId"].readIfPresent()
+        value.instanceId = try reader["instanceId"].readIfPresent()
+        value.instanceState = try reader["instanceState"].readIfPresent()
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.outpostArn = try reader["outpostArn"].readIfPresent()
+        value.launchTime = try reader["launchTime"].readIfPresent()
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.platform = try reader["platform"].readIfPresent()
+        value.productCodes = try reader["productCodes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ProductCode.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Investigation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Investigation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Investigation()
+        value.investigationId = try reader["investigationId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.triggerPrompt = try reader["triggerPrompt"].readIfPresent() ?? ""
+        value.triggeredBy = try reader["triggeredBy"].readIfPresent() ?? ""
+        value.metadata = try reader["metadata"].readIfPresent(with: GuardDutyClientTypes.InvestigationMetadata.read(from:))
+        value.cloud = try reader["cloud"].readIfPresent(with: GuardDutyClientTypes.CloudDetails.read(from:))
+        value.riskLevel = try reader["riskLevel"].readIfPresent()
+        value.risk = try reader["risk"].readIfPresent()
+        value.confidence = try reader["confidence"].readIfPresent()
+        value.summary = try reader["summary"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.error = try reader["error"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.InvestigationMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.InvestigationMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.InvestigationMetadata()
+        value.version = try reader["version"].readIfPresent() ?? ""
+        value.product = try reader["product"].readIfPresent(with: GuardDutyClientTypes.Product.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.InvestigationSortCriteria {
+
+    static func write(value: GuardDutyClientTypes.InvestigationSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension GuardDutyClientTypes.InvestigationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.InvestigationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.InvestigationSummary()
+        value.investigationId = try reader["investigationId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.triggerPrompt = try reader["triggerPrompt"].readIfPresent()
+        value.riskLevel = try reader["riskLevel"].readIfPresent()
+        value.confidence = try reader["confidence"].readIfPresent()
+        value.title = try reader["title"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Invitation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Invitation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Invitation()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.invitationId = try reader["invitationId"].readIfPresent()
+        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
+        value.invitedAt = try reader["invitedAt"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ItemDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ItemDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ItemDetails()
+        value.resourceArn = try reader["resourceArn"].readIfPresent()
+        value.itemPath = try reader["itemPath"].readIfPresent()
+        value.hash = try reader["hash"].readIfPresent()
+        value.additionalInfo = try reader["additionalInfo"].readIfPresent(with: GuardDutyClientTypes.AdditionalInfo.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ItemPath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ItemPath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ItemPath()
+        value.nestedItemPath = try reader["nestedItemPath"].readIfPresent()
+        value.hash = try reader["hash"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesApiCallAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesApiCallAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesApiCallAction()
+        value.requestUri = try reader["requestUri"].readIfPresent()
+        value.verb = try reader["verb"].readIfPresent()
+        value.resource = try reader["resource"].readIfPresent()
+        value.subresource = try reader["subresource"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.resourceName = try reader["resourceName"].readIfPresent()
+        value.sourceIps = try reader["sourceIPs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userAgent = try reader["userAgent"].readIfPresent()
+        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.parameters = try reader["parameters"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesAuditLogsConfiguration {
+
+    static func write(value: GuardDutyClientTypes.KubernetesAuditLogsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enable"].write(value.enable)
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesConfiguration {
+
+    static func write(value: GuardDutyClientTypes.KubernetesConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["auditLogs"].write(value.auditLogs, with: GuardDutyClientTypes.KubernetesAuditLogsConfiguration.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesConfigurationResult()
+        value.auditLogs = try reader["auditLogs"].readIfPresent(with: GuardDutyClientTypes.KubernetesAuditLogsConfigurationResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesDataSourceFreeTrial {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesDataSourceFreeTrial {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesDataSourceFreeTrial()
+        value.auditLogs = try reader["auditLogs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesDetails()
+        value.kubernetesUserDetails = try reader["kubernetesUserDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesUserDetails.read(from:))
+        value.kubernetesWorkloadDetails = try reader["kubernetesWorkloadDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesWorkloadDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesPermissionCheckedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesPermissionCheckedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesPermissionCheckedDetails()
+        value.verb = try reader["verb"].readIfPresent()
+        value.resource = try reader["resource"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.allowed = try reader["allowed"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesRoleBindingDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesRoleBindingDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesRoleBindingDetails()
+        value.kind = try reader["kind"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.uid = try reader["uid"].readIfPresent()
+        value.roleRefName = try reader["roleRefName"].readIfPresent()
+        value.roleRefKind = try reader["roleRefKind"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesRoleDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesRoleDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesRoleDetails()
+        value.kind = try reader["kind"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.uid = try reader["uid"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesUserDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesUserDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesUserDetails()
+        value.username = try reader["username"].readIfPresent()
+        value.uid = try reader["uid"].readIfPresent()
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sessionName = try reader["sessionName"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.impersonatedUser = try reader["impersonatedUser"].readIfPresent(with: GuardDutyClientTypes.ImpersonatedUser.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesWorkload {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesWorkload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesWorkload()
+        value.containerUids = try reader["containerUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.kubernetesResourcesTypes = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.KubernetesWorkloadDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesWorkloadDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.KubernetesWorkloadDetails()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.uid = try reader["uid"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.hostNetwork = try reader["hostNetwork"].readIfPresent()
+        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Container.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.hostIPC = try reader["hostIPC"].readIfPresent()
+        value.hostPID = try reader["hostPID"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.LambdaDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LambdaDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.LambdaDetails()
+        value.functionArn = try reader["functionArn"].readIfPresent()
+        value.functionName = try reader["functionName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.revisionId = try reader["revisionId"].readIfPresent()
+        value.functionVersion = try reader["functionVersion"].readIfPresent()
+        value.role = try reader["role"].readIfPresent()
+        value.vpcConfig = try reader["vpcConfig"].readIfPresent(with: GuardDutyClientTypes.VpcConfig.read(from:))
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.LineageObject {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LineageObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.LineageObject()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.namespacePid = try reader["namespacePid"].readIfPresent()
+        value.userId = try reader["userId"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.pid = try reader["pid"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        value.executablePath = try reader["executablePath"].readIfPresent()
+        value.euid = try reader["euid"].readIfPresent()
+        value.parentUuid = try reader["parentUuid"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ListMalwareScansFilterCriteria {
+
+    static func write(value: GuardDutyClientTypes.ListMalwareScansFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filterCriterion"].writeList(value.listMalwareScansFilterCriterion, memberWritingClosure: GuardDutyClientTypes.ListMalwareScansFilterCriterion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GuardDutyClientTypes.ListMalwareScansFilterCriterion {
+
+    static func write(value: GuardDutyClientTypes.ListMalwareScansFilterCriterion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filterCondition"].write(value.filterCondition, with: GuardDutyClientTypes.FilterCondition.write(value:to:))
+        try writer["criterionKey"].write(value.listMalwareScansCriterionKey)
+    }
+}
+
+extension GuardDutyClientTypes.LocalIpDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LocalIpDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.LocalIpDetails()
+        value.ipAddressV4 = try reader["ipAddressV4"].readIfPresent()
+        value.ipAddressV6 = try reader["ipAddressV6"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.LocalPortDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LocalPortDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.LocalPortDetails()
+        value.port = try reader["port"].readIfPresent()
+        value.portName = try reader["portName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.LoginAttribute {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.LoginAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.LoginAttribute()
+        value.user = try reader["user"].readIfPresent()
+        value.application = try reader["application"].readIfPresent()
+        value.failedLoginAttempts = try reader["failedLoginAttempts"].readIfPresent()
+        value.successfulLoginAttempts = try reader["successfulLoginAttempts"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MalwareProtectionConfiguration {
+
+    static func write(value: GuardDutyClientTypes.MalwareProtectionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scanEc2InstanceWithFindings"].write(value.scanEc2InstanceWithFindings, with: GuardDutyClientTypes.ScanEc2InstanceWithFindings.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.MalwareProtectionConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MalwareProtectionConfigurationResult()
+        value.scanEc2InstanceWithFindings = try reader["scanEc2InstanceWithFindings"].readIfPresent(with: GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult.read(from:))
+        value.serviceRole = try reader["serviceRole"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial()
+        value.scanEc2InstanceWithFindings = try reader["scanEc2InstanceWithFindings"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MalwareProtectionFindingsScanConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionFindingsScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MalwareProtectionFindingsScanConfiguration()
+        value.triggerType = try reader["triggerType"].readIfPresent()
+        value.incrementalScanDetails = try reader["incrementalScanDetails"].readIfPresent(with: GuardDutyClientTypes.IncrementalScanDetails.read(from:))
+        return value
+    }
+}
+
 extension GuardDutyClientTypes.MalwareProtectionPlanActions {
 
     static func write(value: GuardDutyClientTypes.MalwareProtectionPlanActions?, to writer: SmithyJSON.Writer) throws {
@@ -14835,6 +23641,27 @@ extension GuardDutyClientTypes.MalwareProtectionPlanActions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = GuardDutyClientTypes.MalwareProtectionPlanActions()
         value.tagging = try reader["tagging"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionPlanTaggingAction.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MalwareProtectionPlanStatusReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionPlanStatusReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MalwareProtectionPlanStatusReason()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MalwareProtectionPlanSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionPlanSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MalwareProtectionPlanSummary()
+        value.malwareProtectionPlanId = try reader["malwareProtectionPlanId"].readIfPresent()
         return value
     }
 }
@@ -14854,30 +23681,1004 @@ extension GuardDutyClientTypes.MalwareProtectionPlanTaggingAction {
     }
 }
 
-extension GuardDutyClientTypes.MalwareProtectionPlanStatusReason {
+extension GuardDutyClientTypes.MalwareScan {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionPlanStatusReason {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareScan {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MalwareProtectionPlanStatusReason()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
+        var value = GuardDutyClientTypes.MalwareScan()
+        value.resourceArn = try reader["resourceArn"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.scanStatus = try reader["scanStatus"].readIfPresent()
+        value.scanResultStatus = try reader["scanResultStatus"].readIfPresent()
+        value.scanType = try reader["scanType"].readIfPresent()
+        value.scanStartedAt = try reader["scanStartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanCompletedAt = try reader["scanCompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension GuardDutyClientTypes.ScanResourceCriteria {
+extension GuardDutyClientTypes.MalwareScanDetails {
 
-    static func write(value: GuardDutyClientTypes.ScanResourceCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["exclude"].writeMap(value.exclude, valueWritingClosure: GuardDutyClientTypes.ScanCondition.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["include"].writeMap(value.include, valueWritingClosure: GuardDutyClientTypes.ScanCondition.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanResourceCriteria {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareScanDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ScanResourceCriteria()
-        value.include = try reader["include"].readMapIfPresent(valueReadingClosure: GuardDutyClientTypes.ScanCondition.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.exclude = try reader["exclude"].readMapIfPresent(valueReadingClosure: GuardDutyClientTypes.ScanCondition.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = GuardDutyClientTypes.MalwareScanDetails()
+        value.threats = try reader["threats"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Threat.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.scanType = try reader["scanType"].readIfPresent()
+        value.scanCategory = try reader["scanCategory"].readIfPresent()
+        value.scanConfiguration = try reader["scanConfiguration"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionFindingsScanConfiguration.read(from:))
+        value.uniqueThreatCount = try reader["uniqueThreatCount"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Master {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Master {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Master()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.invitationId = try reader["invitationId"].readIfPresent()
+        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
+        value.invitedAt = try reader["invitedAt"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Member {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Member {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Member()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.detectorId = try reader["detectorId"].readIfPresent()
+        value.masterId = try reader["masterId"].readIfPresent() ?? ""
+        value.email = try reader["email"].readIfPresent() ?? ""
+        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent() ?? ""
+        value.invitedAt = try reader["invitedAt"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
+        value.administratorId = try reader["administratorId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MemberAdditionalConfiguration {
+
+    static func write(value: GuardDutyClientTypes.MemberAdditionalConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension GuardDutyClientTypes.MemberAdditionalConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MemberAdditionalConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MemberAdditionalConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MemberDataSourceConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MemberDataSourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MemberDataSourceConfiguration()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.dataSources = try reader["dataSources"].readIfPresent(with: GuardDutyClientTypes.DataSourceConfigurationsResult.read(from:))
+        value.features = try reader["features"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MemberFeaturesConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.MemberFeaturesConfiguration {
+
+    static func write(value: GuardDutyClientTypes.MemberFeaturesConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalConfiguration"].writeList(value.additionalConfiguration, memberWritingClosure: GuardDutyClientTypes.MemberAdditionalConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension GuardDutyClientTypes.MemberFeaturesConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MemberFeaturesConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.MemberFeaturesConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MemberAdditionalConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ModelDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ModelDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ModelDetail()
+        value.modelId = try reader["modelId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.NetworkConnection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkConnection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.NetworkConnection()
+        value.direction = try reader["direction"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.NetworkConnectionAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkConnectionAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.NetworkConnectionAction()
+        value.blocked = try reader["blocked"].readIfPresent()
+        value.connectionDirection = try reader["connectionDirection"].readIfPresent()
+        value.localPortDetails = try reader["localPortDetails"].readIfPresent(with: GuardDutyClientTypes.LocalPortDetails.read(from:))
+        value.`protocol` = try reader["protocol"].readIfPresent()
+        value.localIpDetails = try reader["localIpDetails"].readIfPresent(with: GuardDutyClientTypes.LocalIpDetails.read(from:))
+        value.localNetworkInterface = try reader["localNetworkInterface"].readIfPresent()
+        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
+        value.remotePortDetails = try reader["remotePortDetails"].readIfPresent(with: GuardDutyClientTypes.RemotePortDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.NetworkEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.NetworkEndpoint()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.ip = try reader["ip"].readIfPresent()
+        value.domain = try reader["domain"].readIfPresent()
+        value.port = try reader["port"].readIfPresent()
+        value.location = try reader["location"].readIfPresent(with: GuardDutyClientTypes.NetworkGeoLocation.read(from:))
+        value.autonomousSystem = try reader["autonomousSystem"].readIfPresent(with: GuardDutyClientTypes.AutonomousSystem.read(from:))
+        value.connection = try reader["connection"].readIfPresent(with: GuardDutyClientTypes.NetworkConnection.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.NetworkGeoLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkGeoLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.NetworkGeoLocation()
+        value.city = try reader["city"].readIfPresent() ?? ""
+        value.country = try reader["country"].readIfPresent() ?? ""
+        value.latitude = try reader["lat"].readIfPresent() ?? 0.0
+        value.longitude = try reader["lon"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.NetworkInterface {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.NetworkInterface {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.NetworkInterface()
+        value.ipv6Addresses = try reader["ipv6Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.networkInterfaceId = try reader["networkInterfaceId"].readIfPresent()
+        value.privateDnsName = try reader["privateDnsName"].readIfPresent()
+        value.privateIpAddress = try reader["privateIpAddress"].readIfPresent()
+        value.privateIpAddresses = try reader["privateIpAddresses"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.PrivateIpAddressDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.publicDnsName = try reader["publicDnsName"].readIfPresent()
+        value.publicIp = try reader["publicIp"].readIfPresent()
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SecurityGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subnetId = try reader["subnetId"].readIfPresent()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Observations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Observations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Observations()
+        value.text = try reader["text"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.number = try reader["number"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Organization {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Organization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Organization()
+        value.asn = try reader["asn"].readIfPresent()
+        value.asnOrg = try reader["asnOrg"].readIfPresent()
+        value.isp = try reader["isp"].readIfPresent()
+        value.org = try reader["org"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationAdditionalConfiguration {
+
+    static func write(value: GuardDutyClientTypes.OrganizationAdditionalConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoEnable"].write(value.autoEnable)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationAdditionalConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationAdditionalConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationAdditionalConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.autoEnable = try reader["autoEnable"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationDataSourceConfigurations {
+
+    static func write(value: GuardDutyClientTypes.OrganizationDataSourceConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kubernetes"].write(value.kubernetes, with: GuardDutyClientTypes.OrganizationKubernetesConfiguration.write(value:to:))
+        try writer["malwareProtection"].write(value.malwareProtection, with: GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration.write(value:to:))
+        try writer["s3Logs"].write(value.s3Logs, with: GuardDutyClientTypes.OrganizationS3LogsConfiguration.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationDataSourceConfigurationsResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationDataSourceConfigurationsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationDataSourceConfigurationsResult()
+        value.s3Logs = try reader["s3Logs"].readIfPresent(with: GuardDutyClientTypes.OrganizationS3LogsConfigurationResult.read(from:))
+        value.kubernetes = try reader["kubernetes"].readIfPresent(with: GuardDutyClientTypes.OrganizationKubernetesConfigurationResult.read(from:))
+        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationDetails()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.organizationStatistics = try reader["organizationStatistics"].readIfPresent(with: GuardDutyClientTypes.OrganizationStatistics.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationEbsVolumes {
+
+    static func write(value: GuardDutyClientTypes.OrganizationEbsVolumes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoEnable"].write(value.autoEnable)
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationEbsVolumesResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationEbsVolumesResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationEbsVolumesResult()
+        value.autoEnable = try reader["autoEnable"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationFeatureConfiguration {
+
+    static func write(value: GuardDutyClientTypes.OrganizationFeatureConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalConfiguration"].writeList(value.additionalConfiguration, memberWritingClosure: GuardDutyClientTypes.OrganizationAdditionalConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["autoEnable"].write(value.autoEnable)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationFeatureConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationFeatureConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationFeatureConfigurationResult()
+        value.name = try reader["name"].readIfPresent()
+        value.autoEnable = try reader["autoEnable"].readIfPresent()
+        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.OrganizationAdditionalConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationFeatureStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationFeatureStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationFeatureStatistics()
+        value.name = try reader["name"].readIfPresent()
+        value.enabledAccountsCount = try reader["enabledAccountsCount"].readIfPresent()
+        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration()
+        value.name = try reader["name"].readIfPresent()
+        value.enabledAccountsCount = try reader["enabledAccountsCount"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration {
+
+    static func write(value: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoEnable"].write(value.autoEnable)
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult()
+        value.autoEnable = try reader["autoEnable"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationKubernetesConfiguration {
+
+    static func write(value: GuardDutyClientTypes.OrganizationKubernetesConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["auditLogs"].write(value.auditLogs, with: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationKubernetesConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationKubernetesConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationKubernetesConfigurationResult()
+        value.auditLogs = try reader["auditLogs"].readIfPresent(with: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfigurationResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration {
+
+    static func write(value: GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scanEc2InstanceWithFindings"].write(value.scanEc2InstanceWithFindings, with: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationMalwareProtectionConfigurationResult()
+        value.scanEc2InstanceWithFindings = try reader["scanEc2InstanceWithFindings"].readIfPresent(with: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationS3LogsConfiguration {
+
+    static func write(value: GuardDutyClientTypes.OrganizationS3LogsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoEnable"].write(value.autoEnable)
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationS3LogsConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationS3LogsConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationS3LogsConfigurationResult()
+        value.autoEnable = try reader["autoEnable"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings {
+
+    static func write(value: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ebsVolumes"].write(value.ebsVolumes, with: GuardDutyClientTypes.OrganizationEbsVolumes.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindingsResult()
+        value.ebsVolumes = try reader["ebsVolumes"].readIfPresent(with: GuardDutyClientTypes.OrganizationEbsVolumesResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.OrganizationStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.OrganizationStatistics()
+        value.totalAccountsCount = try reader["totalAccountsCount"].readIfPresent()
+        value.memberAccountsCount = try reader["memberAccountsCount"].readIfPresent()
+        value.activeAccountsCount = try reader["activeAccountsCount"].readIfPresent()
+        value.enabledAccountsCount = try reader["enabledAccountsCount"].readIfPresent()
+        value.countByFeature = try reader["countByFeature"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.OrganizationFeatureStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Owner {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Owner {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Owner()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.PermissionConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PermissionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.PermissionConfiguration()
+        value.bucketLevelPermissions = try reader["bucketLevelPermissions"].readIfPresent(with: GuardDutyClientTypes.BucketLevelPermissions.read(from:))
+        value.accountLevelPermissions = try reader["accountLevelPermissions"].readIfPresent(with: GuardDutyClientTypes.AccountLevelPermissions.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.PortProbeAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PortProbeAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.PortProbeAction()
+        value.blocked = try reader["blocked"].readIfPresent()
+        value.portProbeDetails = try reader["portProbeDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.PortProbeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.PortProbeDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PortProbeDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.PortProbeDetail()
+        value.localPortDetails = try reader["localPortDetails"].readIfPresent(with: GuardDutyClientTypes.LocalPortDetails.read(from:))
+        value.localIpDetails = try reader["localIpDetails"].readIfPresent(with: GuardDutyClientTypes.LocalIpDetails.read(from:))
+        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.PrivateIpAddressDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PrivateIpAddressDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.PrivateIpAddressDetails()
+        value.privateDnsName = try reader["privateDnsName"].readIfPresent()
+        value.privateIpAddress = try reader["privateIpAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ProcessDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ProcessDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ProcessDetails()
+        value.name = try reader["name"].readIfPresent()
+        value.executablePath = try reader["executablePath"].readIfPresent()
+        value.executableSha256 = try reader["executableSha256"].readIfPresent()
+        value.namespacePid = try reader["namespacePid"].readIfPresent()
+        value.pwd = try reader["pwd"].readIfPresent()
+        value.pid = try reader["pid"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.uuid = try reader["uuid"].readIfPresent()
+        value.parentUuid = try reader["parentUuid"].readIfPresent()
+        value.user = try reader["user"].readIfPresent()
+        value.userId = try reader["userId"].readIfPresent()
+        value.euid = try reader["euid"].readIfPresent()
+        value.lineage = try reader["lineage"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.LineageObject.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Product {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Product {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Product()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.feature = try reader["feature"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ProductCode {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ProductCode {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ProductCode()
+        value.code = try reader["productCodeId"].readIfPresent()
+        value.productType = try reader["productCodeType"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.PublicAccess {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PublicAccess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.PublicAccess()
+        value.permissionConfiguration = try reader["permissionConfiguration"].readIfPresent(with: GuardDutyClientTypes.PermissionConfiguration.read(from:))
+        value.effectivePermission = try reader["effectivePermission"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.PublicAccessConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.PublicAccessConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.PublicAccessConfiguration()
+        value.publicAclAccess = try reader["publicAclAccess"].readIfPresent()
+        value.publicPolicyAccess = try reader["publicPolicyAccess"].readIfPresent()
+        value.publicAclIgnoreBehavior = try reader["publicAclIgnoreBehavior"].readIfPresent()
+        value.publicBucketRestrictBehavior = try reader["publicBucketRestrictBehavior"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RdsDbInstanceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsDbInstanceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RdsDbInstanceDetails()
+        value.dbInstanceIdentifier = try reader["dbInstanceIdentifier"].readIfPresent()
+        value.engine = try reader["engine"].readIfPresent()
+        value.engineVersion = try reader["engineVersion"].readIfPresent()
+        value.dbClusterIdentifier = try reader["dbClusterIdentifier"].readIfPresent()
+        value.dbInstanceArn = try reader["dbInstanceArn"].readIfPresent()
+        value.dbiResourceId = try reader["dbiResourceId"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RdsDbUserDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsDbUserDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RdsDbUserDetails()
+        value.user = try reader["user"].readIfPresent()
+        value.application = try reader["application"].readIfPresent()
+        value.database = try reader["database"].readIfPresent()
+        value.ssl = try reader["ssl"].readIfPresent()
+        value.authMethod = try reader["authMethod"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RdsLimitlessDbDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsLimitlessDbDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RdsLimitlessDbDetails()
+        value.dbShardGroupIdentifier = try reader["dbShardGroupIdentifier"].readIfPresent()
+        value.dbShardGroupResourceId = try reader["dbShardGroupResourceId"].readIfPresent()
+        value.dbShardGroupArn = try reader["dbShardGroupArn"].readIfPresent()
+        value.engine = try reader["engine"].readIfPresent()
+        value.engineVersion = try reader["engineVersion"].readIfPresent()
+        value.dbClusterIdentifier = try reader["dbClusterIdentifier"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RdsLoginAttemptAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RdsLoginAttemptAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RdsLoginAttemptAction()
+        value.remoteIpDetails = try reader["remoteIpDetails"].readIfPresent(with: GuardDutyClientTypes.RemoteIpDetails.read(from:))
+        value.loginAttributes = try reader["LoginAttributes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.LoginAttribute.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RecoveryPoint {
+
+    static func write(value: GuardDutyClientTypes.RecoveryPoint?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["backupVaultName"].write(value.backupVaultName)
+        try writer["continuousScanDetails"].write(value.continuousScanDetails, with: GuardDutyClientTypes.ContinuousScanDetails.write(value:to:))
+    }
+}
+
+extension GuardDutyClientTypes.RecoveryPointDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RecoveryPointDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RecoveryPointDetails()
+        value.recoveryPointArn = try reader["recoveryPointArn"].readIfPresent()
+        value.backupVaultName = try reader["backupVaultName"].readIfPresent()
+        value.continuousScanDetails = try reader["continuousScanDetails"].readIfPresent(with: GuardDutyClientTypes.ScanConfigurationContinuousScanDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RemoteAccountDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RemoteAccountDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RemoteAccountDetails()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.affiliated = try reader["affiliated"].readIfPresent()
+        value.awsServiceName = try reader["awsServiceName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RemoteIpDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RemoteIpDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RemoteIpDetails()
+        value.city = try reader["city"].readIfPresent(with: GuardDutyClientTypes.City.read(from:))
+        value.country = try reader["country"].readIfPresent(with: GuardDutyClientTypes.Country.read(from:))
+        value.geoLocation = try reader["geoLocation"].readIfPresent(with: GuardDutyClientTypes.GeoLocation.read(from:))
+        value.ipAddressV4 = try reader["ipAddressV4"].readIfPresent()
+        value.ipAddressV6 = try reader["ipAddressV6"].readIfPresent()
+        value.organization = try reader["organization"].readIfPresent(with: GuardDutyClientTypes.Organization.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RemotePortDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RemotePortDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RemotePortDetails()
+        value.port = try reader["port"].readIfPresent()
+        value.portName = try reader["portName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Resource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Resource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Resource()
+        value.accessKeyDetails = try reader["accessKeyDetails"].readIfPresent(with: GuardDutyClientTypes.AccessKeyDetails.read(from:))
+        value.s3BucketDetails = try reader["s3BucketDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.S3BucketDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.instanceDetails = try reader["instanceDetails"].readIfPresent(with: GuardDutyClientTypes.InstanceDetails.read(from:))
+        value.eksClusterDetails = try reader["eksClusterDetails"].readIfPresent(with: GuardDutyClientTypes.EksClusterDetails.read(from:))
+        value.kubernetesDetails = try reader["kubernetesDetails"].readIfPresent(with: GuardDutyClientTypes.KubernetesDetails.read(from:))
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.ebsVolumeDetails = try reader["ebsVolumeDetails"].readIfPresent(with: GuardDutyClientTypes.EbsVolumeDetails.read(from:))
+        value.ecsClusterDetails = try reader["ecsClusterDetails"].readIfPresent(with: GuardDutyClientTypes.EcsClusterDetails.read(from:))
+        value.containerDetails = try reader["containerDetails"].readIfPresent(with: GuardDutyClientTypes.Container.read(from:))
+        value.lambdaDetails = try reader["lambdaDetails"].readIfPresent(with: GuardDutyClientTypes.LambdaDetails.read(from:))
+        value.rdsDbInstanceDetails = try reader["rdsDbInstanceDetails"].readIfPresent(with: GuardDutyClientTypes.RdsDbInstanceDetails.read(from:))
+        value.rdsLimitlessDbDetails = try reader["rdsLimitlessDbDetails"].readIfPresent(with: GuardDutyClientTypes.RdsLimitlessDbDetails.read(from:))
+        value.rdsDbUserDetails = try reader["rdsDbUserDetails"].readIfPresent(with: GuardDutyClientTypes.RdsDbUserDetails.read(from:))
+        value.ebsSnapshotDetails = try reader["ebsSnapshotDetails"].readIfPresent(with: GuardDutyClientTypes.EbsSnapshotDetails.read(from:))
+        value.ec2ImageDetails = try reader["ec2ImageDetails"].readIfPresent(with: GuardDutyClientTypes.Ec2ImageDetails.read(from:))
+        value.recoveryPointDetails = try reader["recoveryPointDetails"].readIfPresent(with: GuardDutyClientTypes.RecoveryPointDetails.read(from:))
+        value.bedrockGuardrailDetails = try reader["bedrockGuardrailDetails"].readIfPresent(with: GuardDutyClientTypes.BedrockGuardrailDetails.read(from:))
+        value.modelDetails = try reader["modelDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ModelDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ResourceData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ResourceData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ResourceData()
+        value.s3Bucket = try reader["s3Bucket"].readIfPresent(with: GuardDutyClientTypes.S3Bucket.read(from:))
+        value.ec2Instance = try reader["ec2Instance"].readIfPresent(with: GuardDutyClientTypes.Ec2Instance.read(from:))
+        value.accessKey = try reader["accessKey"].readIfPresent(with: GuardDutyClientTypes.AccessKey.read(from:))
+        value.ec2NetworkInterface = try reader["ec2NetworkInterface"].readIfPresent(with: GuardDutyClientTypes.Ec2NetworkInterface.read(from:))
+        value.s3Object = try reader["s3Object"].readIfPresent(with: GuardDutyClientTypes.S3Object.read(from:))
+        value.eksCluster = try reader["eksCluster"].readIfPresent(with: GuardDutyClientTypes.EksCluster.read(from:))
+        value.kubernetesWorkload = try reader["kubernetesWorkload"].readIfPresent(with: GuardDutyClientTypes.KubernetesWorkload.read(from:))
+        value.container = try reader["container"].readIfPresent(with: GuardDutyClientTypes.ContainerFindingResource.read(from:))
+        value.ecsCluster = try reader["ecsCluster"].readIfPresent(with: GuardDutyClientTypes.EcsCluster.read(from:))
+        value.ecsTask = try reader["ecsTask"].readIfPresent(with: GuardDutyClientTypes.EcsTask.read(from:))
+        value.iamInstanceProfile = try reader["iamInstanceProfile"].readIfPresent(with: GuardDutyClientTypes.IamInstanceProfileV2.read(from:))
+        value.autoscalingAutoScalingGroup = try reader["autoscalingAutoScalingGroup"].readIfPresent(with: GuardDutyClientTypes.AutoscalingAutoScalingGroup.read(from:))
+        value.ec2LaunchTemplate = try reader["ec2LaunchTemplate"].readIfPresent(with: GuardDutyClientTypes.Ec2LaunchTemplate.read(from:))
+        value.ec2Vpc = try reader["ec2Vpc"].readIfPresent(with: GuardDutyClientTypes.Ec2Vpc.read(from:))
+        value.ec2Image = try reader["ec2Image"].readIfPresent(with: GuardDutyClientTypes.Ec2Image.read(from:))
+        value.cloudformationStack = try reader["cloudformationStack"].readIfPresent(with: GuardDutyClientTypes.CloudformationStack.read(from:))
+        value.bedrockGuardrail = try reader["bedrockGuardrail"].readIfPresent(with: GuardDutyClientTypes.BedrockGuardrailResource.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ResourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ResourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ResourceDetails()
+        value.instanceArn = try reader["instanceArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ResourceStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ResourceStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ResourceStatistics()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.resourceId = try reader["resourceId"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ResourceV2 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ResourceV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ResourceV2()
+        value.uid = try reader["uid"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.region = try reader["region"].readIfPresent()
+        value.service = try reader["service"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.data = try reader["data"].readIfPresent(with: GuardDutyClientTypes.ResourceData.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RuleDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuleDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RuleDefinition()
+        value.expression = try reader["expression"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RuleDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuleDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RuleDetail()
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
+        value.dataSource = try reader["dataSource"].readIfPresent() ?? .sdkUnknown("")
+        value.tactic = try reader["tactic"].readIfPresent() ?? ""
+        value.technique = try reader["technique"].readIfPresent() ?? ""
+        value.service = try reader["service"].readIfPresent() ?? ""
+        value.definition = try reader["definition"].readIfPresent(with: GuardDutyClientTypes.RuleDefinition.read(from:))
+        value.language = try reader["language"].readIfPresent()
+        value.schema = try reader["schema"].readIfPresent()
+        value.runtimeMonitoringDetails = try reader["runtimeMonitoringDetails"].readIfPresent(with: GuardDutyClientTypes.DetectionRuleRuntimeMonitoringDetails.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RuleSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuleSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RuleSummary()
+        value.ruleId = try reader["ruleId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
+        value.dataSource = try reader["dataSource"].readIfPresent() ?? .sdkUnknown("")
+        value.tactic = try reader["tactic"].readIfPresent() ?? ""
+        value.technique = try reader["technique"].readIfPresent() ?? ""
+        value.service = try reader["service"].readIfPresent() ?? ""
+        value.language = try reader["language"].readIfPresent()
+        value.schema = try reader["schema"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RuntimeContext {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuntimeContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RuntimeContext()
+        value.modifyingProcess = try reader["modifyingProcess"].readIfPresent(with: GuardDutyClientTypes.ProcessDetails.read(from:))
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scriptPath = try reader["scriptPath"].readIfPresent()
+        value.libraryPath = try reader["libraryPath"].readIfPresent()
+        value.ldPreloadValue = try reader["ldPreloadValue"].readIfPresent()
+        value.socketPath = try reader["socketPath"].readIfPresent()
+        value.runcBinaryPath = try reader["runcBinaryPath"].readIfPresent()
+        value.releaseAgentPath = try reader["releaseAgentPath"].readIfPresent()
+        value.mountSource = try reader["mountSource"].readIfPresent()
+        value.mountTarget = try reader["mountTarget"].readIfPresent()
+        value.fileSystemType = try reader["fileSystemType"].readIfPresent()
+        value.flags = try reader["flags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.moduleName = try reader["moduleName"].readIfPresent()
+        value.moduleFilePath = try reader["moduleFilePath"].readIfPresent()
+        value.moduleSha256 = try reader["moduleSha256"].readIfPresent()
+        value.shellHistoryFilePath = try reader["shellHistoryFilePath"].readIfPresent()
+        value.targetProcess = try reader["targetProcess"].readIfPresent(with: GuardDutyClientTypes.ProcessDetails.read(from:))
+        value.addressFamily = try reader["addressFamily"].readIfPresent()
+        value.ianaProtocolNumber = try reader["ianaProtocolNumber"].readIfPresent()
+        value.memoryRegions = try reader["memoryRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.toolName = try reader["toolName"].readIfPresent()
+        value.toolCategory = try reader["toolCategory"].readIfPresent()
+        value.serviceName = try reader["serviceName"].readIfPresent()
+        value.commandLineExample = try reader["commandLineExample"].readIfPresent()
+        value.threatFilePath = try reader["threatFilePath"].readIfPresent()
+        value.fileOperation = try reader["fileOperation"].readIfPresent()
+        value.filePath = try reader["filePath"].readIfPresent()
+        value.relatedFilePaths = try reader["relatedFilePaths"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.RuntimeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.RuntimeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.RuntimeDetails()
+        value.process = try reader["process"].readIfPresent(with: GuardDutyClientTypes.ProcessDetails.read(from:))
+        value.context = try reader["context"].readIfPresent(with: GuardDutyClientTypes.RuntimeContext.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.S3Bucket {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3Bucket {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.S3Bucket()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
+        value.effectivePermission = try reader["effectivePermission"].readIfPresent()
+        value.publicReadAccess = try reader["publicReadAccess"].readIfPresent()
+        value.publicWriteAccess = try reader["publicWriteAccess"].readIfPresent()
+        value.accountPublicAccess = try reader["accountPublicAccess"].readIfPresent(with: GuardDutyClientTypes.PublicAccessConfiguration.read(from:))
+        value.bucketPublicAccess = try reader["bucketPublicAccess"].readIfPresent(with: GuardDutyClientTypes.PublicAccessConfiguration.read(from:))
+        value.s3ObjectUids = try reader["s3ObjectUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.S3BucketDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3BucketDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.S3BucketDetail()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.owner = try reader["owner"].readIfPresent(with: GuardDutyClientTypes.Owner.read(from:))
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.defaultServerSideEncryption = try reader["defaultServerSideEncryption"].readIfPresent(with: GuardDutyClientTypes.DefaultServerSideEncryption.read(from:))
+        value.publicAccess = try reader["publicAccess"].readIfPresent(with: GuardDutyClientTypes.PublicAccess.read(from:))
+        value.s3ObjectDetails = try reader["s3ObjectDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.S3ObjectDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.S3LogsConfiguration {
+
+    static func write(value: GuardDutyClientTypes.S3LogsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enable"].write(value.enable)
+    }
+}
+
+extension GuardDutyClientTypes.S3LogsConfigurationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3LogsConfigurationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.S3LogsConfigurationResult()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.S3Object {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3Object {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.S3Object()
+        value.eTag = try reader["eTag"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
+        value.versionId = try reader["versionId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.S3ObjectDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.S3ObjectDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.S3ObjectDetail()
+        value.objectArn = try reader["objectArn"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
+        value.eTag = try reader["eTag"].readIfPresent()
+        value.hash = try reader["hash"].readIfPresent()
+        value.versionId = try reader["versionId"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.S3ObjectForSendObjectMalwareScan {
+
+    static func write(value: GuardDutyClientTypes.S3ObjectForSendObjectMalwareScan?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["key"].write(value.key)
+        try writer["versionId"].write(value.versionId)
+    }
+}
+
+extension GuardDutyClientTypes.Scan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Scan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Scan()
+        value.detectorId = try reader["detectorId"].readIfPresent()
+        value.adminDetectorId = try reader["adminDetectorId"].readIfPresent()
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.scanStatus = try reader["scanStatus"].readIfPresent()
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        value.scanStartTime = try reader["scanStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanEndTime = try reader["scanEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.triggerDetails = try reader["triggerDetails"].readIfPresent(with: GuardDutyClientTypes.TriggerDetails.read(from:))
+        value.resourceDetails = try reader["resourceDetails"].readIfPresent(with: GuardDutyClientTypes.ResourceDetails.read(from:))
+        value.scanResultDetails = try reader["scanResultDetails"].readIfPresent(with: GuardDutyClientTypes.ScanResultDetails.read(from:))
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.totalBytes = try reader["totalBytes"].readIfPresent()
+        value.fileCount = try reader["fileCount"].readIfPresent()
+        value.attachedVolumes = try reader["attachedVolumes"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.VolumeDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scanType = try reader["scanType"].readIfPresent()
         return value
     }
 }
@@ -14914,211 +24715,376 @@ extension GuardDutyClientTypes.ScanConditionPair {
     }
 }
 
-extension GuardDutyClientTypes.Master {
+extension GuardDutyClientTypes.ScanConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Master {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Master()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.invitationId = try reader["invitationId"].readIfPresent()
-        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
-        value.invitedAt = try reader["invitedAt"].readIfPresent()
+        var value = GuardDutyClientTypes.ScanConfiguration()
+        value.role = try reader["role"].readIfPresent()
+        value.triggerDetails = try reader["triggerDetails"].readIfPresent(with: GuardDutyClientTypes.TriggerDetails.read(from:))
+        value.incrementalScanDetails = try reader["incrementalScanDetails"].readIfPresent(with: GuardDutyClientTypes.IncrementalScanDetails.read(from:))
+        value.recoveryPoint = try reader["recoveryPoint"].readIfPresent(with: GuardDutyClientTypes.ScanConfigurationRecoveryPoint.read(from:))
         return value
     }
 }
 
-extension GuardDutyClientTypes.MemberDataSourceConfiguration {
+extension GuardDutyClientTypes.ScanConfigurationContinuousScanDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MemberDataSourceConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanConfigurationContinuousScanDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MemberDataSourceConfiguration()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.dataSources = try reader["dataSources"].readIfPresent(with: GuardDutyClientTypes.DataSourceConfigurationsResult.read(from:))
-        value.features = try reader["features"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MemberFeaturesConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.ScanConfigurationContinuousScanDetails()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
 
-extension GuardDutyClientTypes.MemberFeaturesConfigurationResult {
+extension GuardDutyClientTypes.ScanConfigurationRecoveryPoint {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MemberFeaturesConfigurationResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanConfigurationRecoveryPoint {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MemberFeaturesConfigurationResult()
+        var value = GuardDutyClientTypes.ScanConfigurationRecoveryPoint()
+        value.backupVaultName = try reader["backupVaultName"].readIfPresent()
+        value.continuousScanDetails = try reader["continuousScanDetails"].readIfPresent(with: GuardDutyClientTypes.ScanConfigurationContinuousScanDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScanDetections {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanDetections {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScanDetections()
+        value.scannedItemCount = try reader["scannedItemCount"].readIfPresent(with: GuardDutyClientTypes.ScannedItemCount.read(from:))
+        value.threatsDetectedItemCount = try reader["threatsDetectedItemCount"].readIfPresent(with: GuardDutyClientTypes.ThreatsDetectedItemCount.read(from:))
+        value.highestSeverityThreatDetails = try reader["highestSeverityThreatDetails"].readIfPresent(with: GuardDutyClientTypes.HighestSeverityThreatDetails.read(from:))
+        value.threatDetectedByName = try reader["threatDetectedByName"].readIfPresent(with: GuardDutyClientTypes.ThreatDetectedByName.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScanEc2InstanceWithFindings {
+
+    static func write(value: GuardDutyClientTypes.ScanEc2InstanceWithFindings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ebsVolumes"].write(value.ebsVolumes)
+    }
+}
+
+extension GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScanEc2InstanceWithFindingsResult()
+        value.ebsVolumes = try reader["ebsVolumes"].readIfPresent(with: GuardDutyClientTypes.EbsVolumesResult.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScanFilePath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanFilePath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScanFilePath()
+        value.filePath = try reader["filePath"].readIfPresent()
+        value.volumeArn = try reader["volumeArn"].readIfPresent()
+        value.hash = try reader["hash"].readIfPresent()
+        value.fileName = try reader["fileName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScannedItemCount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScannedItemCount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScannedItemCount()
+        value.totalGb = try reader["totalGb"].readIfPresent()
+        value.files = try reader["files"].readIfPresent()
+        value.volumes = try reader["volumes"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScannedResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScannedResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScannedResource()
+        value.scannedResourceArn = try reader["scannedResourceArn"].readIfPresent()
+        value.scannedResourceType = try reader["scannedResourceType"].readIfPresent()
+        value.scannedResourceStatus = try reader["scannedResourceStatus"].readIfPresent()
+        value.scanStatusReason = try reader["scanStatusReason"].readIfPresent()
+        value.resourceDetails = try reader["resourceDetails"].readIfPresent(with: GuardDutyClientTypes.ScannedResourceDetails.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScannedResourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScannedResourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScannedResourceDetails()
+        value.ebsVolume = try reader["ebsVolume"].readIfPresent(with: GuardDutyClientTypes.VolumeDetail.read(from:))
+        value.ebsSnapshot = try reader["ebsSnapshot"].readIfPresent(with: GuardDutyClientTypes.EbsSnapshot.read(from:))
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScanResourceCriteria {
+
+    static func write(value: GuardDutyClientTypes.ScanResourceCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exclude"].writeMap(value.exclude, valueWritingClosure: GuardDutyClientTypes.ScanCondition.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["include"].writeMap(value.include, valueWritingClosure: GuardDutyClientTypes.ScanCondition.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanResourceCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScanResourceCriteria()
+        value.include = try reader["include"].readMapIfPresent(valueReadingClosure: GuardDutyClientTypes.ScanCondition.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.exclude = try reader["exclude"].readMapIfPresent(valueReadingClosure: GuardDutyClientTypes.ScanCondition.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScanResultDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanResultDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScanResultDetails()
+        value.scanResult = try reader["scanResult"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.ScanResultThreat {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanResultThreat {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.ScanResultThreat()
         value.name = try reader["name"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.MemberAdditionalConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.source = try reader["source"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
+        value.hash = try reader["hash"].readIfPresent()
+        value.itemDetails = try reader["itemDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ItemDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GuardDutyClientTypes.MemberAdditionalConfigurationResult {
+extension GuardDutyClientTypes.ScanThreatName {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MemberAdditionalConfigurationResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ScanThreatName {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MemberAdditionalConfigurationResult()
+        var value = GuardDutyClientTypes.ScanThreatName()
         value.name = try reader["name"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.severity = try reader["severity"].readIfPresent()
+        value.itemCount = try reader["itemCount"].readIfPresent()
+        value.filePaths = try reader["filePaths"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ScanFilePath.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GuardDutyClientTypes.Member {
+extension GuardDutyClientTypes.SecurityContext {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Member {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.SecurityContext {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Member()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        var value = GuardDutyClientTypes.SecurityContext()
+        value.privileged = try reader["privileged"].readIfPresent()
+        value.allowPrivilegeEscalation = try reader["allowPrivilegeEscalation"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.SecurityGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.SecurityGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.SecurityGroup()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.groupName = try reader["groupName"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Sequence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Sequence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Sequence()
+        value.uid = try reader["uid"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.actors = try reader["actors"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Actor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ResourceV2.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.endpoints = try reader["endpoints"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.NetworkEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.signals = try reader["signals"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Signal.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sequenceIndicators = try reader["sequenceIndicators"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Indicator.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.additionalSequenceTypes = try reader["additionalSequenceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Service {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Service {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Service()
+        value.action = try reader["action"].readIfPresent(with: GuardDutyClientTypes.Action.read(from:))
+        value.evidence = try reader["evidence"].readIfPresent(with: GuardDutyClientTypes.Evidence.read(from:))
+        value.archived = try reader["archived"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
         value.detectorId = try reader["detectorId"].readIfPresent()
-        value.masterId = try reader["masterId"].readIfPresent() ?? ""
-        value.email = try reader["email"].readIfPresent() ?? ""
-        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent() ?? ""
-        value.invitedAt = try reader["invitedAt"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
-        value.administratorId = try reader["administratorId"].readIfPresent()
+        value.eventFirstSeen = try reader["eventFirstSeen"].readIfPresent()
+        value.eventLastSeen = try reader["eventLastSeen"].readIfPresent()
+        value.resourceRole = try reader["resourceRole"].readIfPresent()
+        value.serviceName = try reader["serviceName"].readIfPresent()
+        value.userFeedback = try reader["userFeedback"].readIfPresent()
+        value.additionalInfo = try reader["additionalInfo"].readIfPresent(with: GuardDutyClientTypes.ServiceAdditionalInfo.read(from:))
+        value.featureName = try reader["featureName"].readIfPresent()
+        value.ebsVolumeScanDetails = try reader["ebsVolumeScanDetails"].readIfPresent(with: GuardDutyClientTypes.EbsVolumeScanDetails.read(from:))
+        value.runtimeDetails = try reader["runtimeDetails"].readIfPresent(with: GuardDutyClientTypes.RuntimeDetails.read(from:))
+        value.detection = try reader["detection"].readIfPresent(with: GuardDutyClientTypes.Detection.read(from:))
+        value.malwareScanDetails = try reader["malwareScanDetails"].readIfPresent(with: GuardDutyClientTypes.MalwareScanDetails.read(from:))
         return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationDetails {
+extension GuardDutyClientTypes.ServiceAdditionalInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ServiceAdditionalInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationDetails()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.organizationStatistics = try reader["organizationStatistics"].readIfPresent(with: GuardDutyClientTypes.OrganizationStatistics.read(from:))
+        var value = GuardDutyClientTypes.ServiceAdditionalInfo()
+        value.value = try reader["value"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationStatistics {
+extension GuardDutyClientTypes.Session {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Session {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationStatistics()
-        value.totalAccountsCount = try reader["totalAccountsCount"].readIfPresent()
-        value.memberAccountsCount = try reader["memberAccountsCount"].readIfPresent()
-        value.activeAccountsCount = try reader["activeAccountsCount"].readIfPresent()
-        value.enabledAccountsCount = try reader["enabledAccountsCount"].readIfPresent()
-        value.countByFeature = try reader["countByFeature"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.OrganizationFeatureStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.Session()
+        value.uid = try reader["uid"].readIfPresent()
+        value.mfaStatus = try reader["mfaStatus"].readIfPresent()
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.issuer = try reader["issuer"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationFeatureStatistics {
+extension GuardDutyClientTypes.SeverityStatistics {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationFeatureStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.SeverityStatistics {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationFeatureStatistics()
+        var value = GuardDutyClientTypes.SeverityStatistics()
+        value.lastGeneratedAt = try reader["lastGeneratedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.severity = try reader["severity"].readIfPresent()
+        value.totalFindings = try reader["totalFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Signal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Signal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Signal()
+        value.uid = try reader["uid"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["description"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.firstSeenAt = try reader["firstSeenAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastSeenAt = try reader["lastSeenAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.severity = try reader["severity"].readIfPresent()
+        value.count = try reader["count"].readIfPresent() ?? 0
+        value.resourceUids = try reader["resourceUids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.actorIds = try reader["actorIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.endpointIds = try reader["endpointIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.signalIndicators = try reader["signalIndicators"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Indicator.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.activities = try reader["activities"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.Activity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.SortCriteria {
+
+    static func write(value: GuardDutyClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension GuardDutyClientTypes.StartMalwareScanConfiguration {
+
+    static func write(value: GuardDutyClientTypes.StartMalwareScanConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["incrementalScanDetails"].write(value.incrementalScanDetails, with: GuardDutyClientTypes.IncrementalScanDetails.write(value:to:))
+        try writer["recoveryPoint"].write(value.recoveryPoint, with: GuardDutyClientTypes.RecoveryPoint.write(value:to:))
+        try writer["role"].write(value.role)
+    }
+}
+
+extension GuardDutyClientTypes.Tag {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Tag()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.Threat {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Threat {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Threat()
         value.name = try reader["name"].readIfPresent()
-        value.enabledAccountsCount = try reader["enabledAccountsCount"].readIfPresent()
-        value.additionalConfiguration = try reader["additionalConfiguration"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.source = try reader["source"].readIfPresent()
+        value.itemPaths = try reader["itemPaths"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ItemPath.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.count = try reader["count"].readIfPresent()
+        value.hash = try reader["hash"].readIfPresent()
+        value.itemDetails = try reader["itemDetails"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ItemDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration {
+extension GuardDutyClientTypes.ThreatDetectedByName {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ThreatDetectedByName {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.OrganizationFeatureStatisticsAdditionalConfiguration()
-        value.name = try reader["name"].readIfPresent()
-        value.enabledAccountsCount = try reader["enabledAccountsCount"].readIfPresent()
+        var value = GuardDutyClientTypes.ThreatDetectedByName()
+        value.itemCount = try reader["itemCount"].readIfPresent()
+        value.uniqueThreatNameCount = try reader["uniqueThreatNameCount"].readIfPresent()
+        value.shortened = try reader["shortened"].readIfPresent()
+        value.threatNames = try reader["threatNames"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.ScanThreatName.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GuardDutyClientTypes.AccountFreeTrialInfo {
+extension GuardDutyClientTypes.ThreatIntelligenceDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AccountFreeTrialInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ThreatIntelligenceDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AccountFreeTrialInfo()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.dataSources = try reader["dataSources"].readIfPresent(with: GuardDutyClientTypes.DataSourcesFreeTrial.read(from:))
-        value.features = try reader["features"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.FreeTrialFeatureConfigurationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.ThreatIntelligenceDetail()
+        value.threatListName = try reader["threatListName"].readIfPresent()
+        value.threatNames = try reader["threatNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.threatFileSha256 = try reader["threatFileSha256"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.FreeTrialFeatureConfigurationResult {
+extension GuardDutyClientTypes.ThreatsDetectedItemCount {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FreeTrialFeatureConfigurationResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ThreatsDetectedItemCount {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.FreeTrialFeatureConfigurationResult()
-        value.name = try reader["name"].readIfPresent()
-        value.freeTrialDaysRemaining = try reader["freeTrialDaysRemaining"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DataSourcesFreeTrial {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DataSourcesFreeTrial {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DataSourcesFreeTrial()
-        value.cloudTrail = try reader["cloudTrail"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
-        value.dnsLogs = try reader["dnsLogs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
-        value.flowLogs = try reader["flowLogs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
-        value.s3Logs = try reader["s3Logs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
-        value.kubernetes = try reader["kubernetes"].readIfPresent(with: GuardDutyClientTypes.KubernetesDataSourceFreeTrial.read(from:))
-        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MalwareProtectionDataSourceFreeTrial()
-        value.scanEc2InstanceWithFindings = try reader["scanEc2InstanceWithFindings"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DataSourceFreeTrial {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.DataSourceFreeTrial {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.DataSourceFreeTrial()
-        value.freeTrialDaysRemaining = try reader["freeTrialDaysRemaining"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesDataSourceFreeTrial {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.KubernetesDataSourceFreeTrial {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.KubernetesDataSourceFreeTrial()
-        value.auditLogs = try reader["auditLogs"].readIfPresent(with: GuardDutyClientTypes.DataSourceFreeTrial.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.UsageStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageStatistics()
-        value.sumByAccount = try reader["sumByAccount"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageAccountResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.topAccountsByFeature = try reader["topAccountsByFeature"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageTopAccountsResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sumByDataSource = try reader["sumByDataSource"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageDataSourceResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sumByResource = try reader["sumByResource"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageResourceResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.topResources = try reader["topResources"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageResourceResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sumByFeature = try reader["sumByFeature"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageFeatureResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.UsageFeatureResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageFeatureResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageFeatureResult()
-        value.feature = try reader["feature"].readIfPresent()
-        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        var value = GuardDutyClientTypes.ThreatsDetectedItemCount()
+        value.files = try reader["files"].readIfPresent()
         return value
     }
 }
@@ -15134,376 +25100,36 @@ extension GuardDutyClientTypes.Total {
     }
 }
 
-extension GuardDutyClientTypes.UsageResourceResult {
+extension GuardDutyClientTypes.TriggerDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageResourceResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.TriggerDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageResourceResult()
-        value.resource = try reader["resource"].readIfPresent()
-        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        var value = GuardDutyClientTypes.TriggerDetails()
+        value.guardDutyFindingId = try reader["guardDutyFindingId"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.triggerType = try reader["triggerType"].readIfPresent()
         return value
     }
 }
 
-extension GuardDutyClientTypes.UsageDataSourceResult {
+extension GuardDutyClientTypes.UnprocessedAccount {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageDataSourceResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UnprocessedAccount {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageDataSourceResult()
-        value.dataSource = try reader["dataSource"].readIfPresent()
-        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        var value = GuardDutyClientTypes.UnprocessedAccount()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.result = try reader["result"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension GuardDutyClientTypes.UsageTopAccountsResult {
+extension GuardDutyClientTypes.UnprocessedDataSourcesResult {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageTopAccountsResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UnprocessedDataSourcesResult {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageTopAccountsResult()
-        value.feature = try reader["feature"].readIfPresent()
-        value.accounts = try reader["accounts"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageTopAccountResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GuardDutyClientTypes.UnprocessedDataSourcesResult()
+        value.malwareProtection = try reader["malwareProtection"].readIfPresent(with: GuardDutyClientTypes.MalwareProtectionConfigurationResult.read(from:))
         return value
-    }
-}
-
-extension GuardDutyClientTypes.UsageTopAccountResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageTopAccountResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageTopAccountResult()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.UsageAccountResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageAccountResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.UsageAccountResult()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.CoverageResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CoverageResource()
-        value.resourceId = try reader["resourceId"].readIfPresent()
-        value.detectorId = try reader["detectorId"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.resourceDetails = try reader["resourceDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageResourceDetails.read(from:))
-        value.coverageStatus = try reader["coverageStatus"].readIfPresent()
-        value.issue = try reader["issue"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.CoverageResourceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageResourceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CoverageResourceDetails()
-        value.eksClusterDetails = try reader["eksClusterDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageEksClusterDetails.read(from:))
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.ecsClusterDetails = try reader["ecsClusterDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageEcsClusterDetails.read(from:))
-        value.ec2InstanceDetails = try reader["ec2InstanceDetails"].readIfPresent(with: GuardDutyClientTypes.CoverageEc2InstanceDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.CoverageEc2InstanceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageEc2InstanceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CoverageEc2InstanceDetails()
-        value.instanceId = try reader["instanceId"].readIfPresent()
-        value.instanceType = try reader["instanceType"].readIfPresent()
-        value.clusterArn = try reader["clusterArn"].readIfPresent()
-        value.agentDetails = try reader["agentDetails"].readIfPresent(with: GuardDutyClientTypes.AgentDetails.read(from:))
-        value.managementType = try reader["managementType"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.AgentDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AgentDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AgentDetails()
-        value.version = try reader["version"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.CoverageEcsClusterDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageEcsClusterDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CoverageEcsClusterDetails()
-        value.clusterName = try reader["clusterName"].readIfPresent()
-        value.fargateDetails = try reader["fargateDetails"].readIfPresent(with: GuardDutyClientTypes.FargateDetails.read(from:))
-        value.containerInstanceDetails = try reader["containerInstanceDetails"].readIfPresent(with: GuardDutyClientTypes.ContainerInstanceDetails.read(from:))
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.ContainerInstanceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.ContainerInstanceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.ContainerInstanceDetails()
-        value.coveredContainerInstances = try reader["coveredContainerInstances"].readIfPresent()
-        value.compatibleContainerInstances = try reader["compatibleContainerInstances"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.FargateDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.FargateDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.FargateDetails()
-        value.issues = try reader["issues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.managementType = try reader["managementType"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.CoverageEksClusterDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.CoverageEksClusterDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.CoverageEksClusterDetails()
-        value.clusterName = try reader["clusterName"].readIfPresent()
-        value.coveredNodes = try reader["coveredNodes"].readIfPresent()
-        value.compatibleNodes = try reader["compatibleNodes"].readIfPresent()
-        value.addonDetails = try reader["addonDetails"].readIfPresent(with: GuardDutyClientTypes.AddonDetails.read(from:))
-        value.managementType = try reader["managementType"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.AddonDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AddonDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AddonDetails()
-        value.addonVersion = try reader["addonVersion"].readIfPresent()
-        value.addonStatus = try reader["addonStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Invitation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Invitation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Invitation()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.invitationId = try reader["invitationId"].readIfPresent()
-        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
-        value.invitedAt = try reader["invitedAt"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.MalwareProtectionPlanSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.MalwareProtectionPlanSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.MalwareProtectionPlanSummary()
-        value.malwareProtectionPlanId = try reader["malwareProtectionPlanId"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.AdminAccount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.AdminAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.AdminAccount()
-        value.adminAccountId = try reader["adminAccountId"].readIfPresent()
-        value.adminStatus = try reader["adminStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.Destination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GuardDutyClientTypes.Destination()
-        value.destinationId = try reader["destinationId"].readIfPresent() ?? ""
-        value.destinationType = try reader["destinationType"].readIfPresent() ?? .sdkUnknown("")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GuardDutyClientTypes.DataSourceConfigurations {
-
-    static func write(value: GuardDutyClientTypes.DataSourceConfigurations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kubernetes"].write(value.kubernetes, with: GuardDutyClientTypes.KubernetesConfiguration.write(value:to:))
-        try writer["malwareProtection"].write(value.malwareProtection, with: GuardDutyClientTypes.MalwareProtectionConfiguration.write(value:to:))
-        try writer["s3Logs"].write(value.s3Logs, with: GuardDutyClientTypes.S3LogsConfiguration.write(value:to:))
-    }
-}
-
-extension GuardDutyClientTypes.MalwareProtectionConfiguration {
-
-    static func write(value: GuardDutyClientTypes.MalwareProtectionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["scanEc2InstanceWithFindings"].write(value.scanEc2InstanceWithFindings, with: GuardDutyClientTypes.ScanEc2InstanceWithFindings.write(value:to:))
-    }
-}
-
-extension GuardDutyClientTypes.ScanEc2InstanceWithFindings {
-
-    static func write(value: GuardDutyClientTypes.ScanEc2InstanceWithFindings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ebsVolumes"].write(value.ebsVolumes)
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesConfiguration {
-
-    static func write(value: GuardDutyClientTypes.KubernetesConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["auditLogs"].write(value.auditLogs, with: GuardDutyClientTypes.KubernetesAuditLogsConfiguration.write(value:to:))
-    }
-}
-
-extension GuardDutyClientTypes.KubernetesAuditLogsConfiguration {
-
-    static func write(value: GuardDutyClientTypes.KubernetesAuditLogsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enable"].write(value.enable)
-    }
-}
-
-extension GuardDutyClientTypes.S3LogsConfiguration {
-
-    static func write(value: GuardDutyClientTypes.S3LogsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enable"].write(value.enable)
-    }
-}
-
-extension GuardDutyClientTypes.DetectorFeatureConfiguration {
-
-    static func write(value: GuardDutyClientTypes.DetectorFeatureConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalConfiguration"].writeList(value.additionalConfiguration, memberWritingClosure: GuardDutyClientTypes.DetectorAdditionalConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["name"].write(value.name)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension GuardDutyClientTypes.DetectorAdditionalConfiguration {
-
-    static func write(value: GuardDutyClientTypes.DetectorAdditionalConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension GuardDutyClientTypes.AccountDetail {
-
-    static func write(value: GuardDutyClientTypes.AccountDetail?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountId"].write(value.accountId)
-        try writer["email"].write(value.email)
-    }
-}
-
-extension GuardDutyClientTypes.FilterCriteria {
-
-    static func write(value: GuardDutyClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filterCriterion"].writeList(value.filterCriterion, memberWritingClosure: GuardDutyClientTypes.FilterCriterion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GuardDutyClientTypes.FilterCriterion {
-
-    static func write(value: GuardDutyClientTypes.FilterCriterion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["criterionKey"].write(value.criterionKey)
-        try writer["filterCondition"].write(value.filterCondition, with: GuardDutyClientTypes.FilterCondition.write(value:to:))
-    }
-}
-
-extension GuardDutyClientTypes.FilterCondition {
-
-    static func write(value: GuardDutyClientTypes.FilterCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["equalsValue"].write(value.equalsValue)
-        try writer["greaterThan"].write(value.greaterThan)
-        try writer["lessThan"].write(value.lessThan)
-    }
-}
-
-extension GuardDutyClientTypes.SortCriteria {
-
-    static func write(value: GuardDutyClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension GuardDutyClientTypes.CoverageFilterCriteria {
-
-    static func write(value: GuardDutyClientTypes.CoverageFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filterCriterion"].writeList(value.filterCriterion, memberWritingClosure: GuardDutyClientTypes.CoverageFilterCriterion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GuardDutyClientTypes.CoverageFilterCriterion {
-
-    static func write(value: GuardDutyClientTypes.CoverageFilterCriterion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["criterionKey"].write(value.criterionKey)
-        try writer["filterCondition"].write(value.filterCondition, with: GuardDutyClientTypes.CoverageFilterCondition.write(value:to:))
-    }
-}
-
-extension GuardDutyClientTypes.CoverageFilterCondition {
-
-    static func write(value: GuardDutyClientTypes.CoverageFilterCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["equals"].writeList(value.equals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["notEquals"].writeList(value.notEquals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GuardDutyClientTypes.UsageCriteria {
-
-    static func write(value: GuardDutyClientTypes.UsageCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["dataSources"].writeList(value.dataSources, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GuardDutyClientTypes.DataSource>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["features"].writeList(value.features, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GuardDutyClientTypes.UsageFeature>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GuardDutyClientTypes.CoverageSortCriteria {
-
-    static func write(value: GuardDutyClientTypes.CoverageSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
     }
 }
 
@@ -15523,99 +25149,159 @@ extension GuardDutyClientTypes.UpdateS3BucketResource {
     }
 }
 
-extension GuardDutyClientTypes.MemberFeaturesConfiguration {
+extension GuardDutyClientTypes.UsageAccountResult {
 
-    static func write(value: GuardDutyClientTypes.MemberFeaturesConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalConfiguration"].writeList(value.additionalConfiguration, memberWritingClosure: GuardDutyClientTypes.MemberAdditionalConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["name"].write(value.name)
-        try writer["status"].write(value.status)
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageAccountResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageAccountResult()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.MemberAdditionalConfiguration {
+extension GuardDutyClientTypes.UsageCriteria {
 
-    static func write(value: GuardDutyClientTypes.MemberAdditionalConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GuardDutyClientTypes.UsageCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["status"].write(value.status)
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["dataSources"].writeList(value.dataSources, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GuardDutyClientTypes.DataSource>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["features"].writeList(value.features, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GuardDutyClientTypes.UsageFeature>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension GuardDutyClientTypes.OrganizationDataSourceConfigurations {
+extension GuardDutyClientTypes.UsageDataSourceResult {
 
-    static func write(value: GuardDutyClientTypes.OrganizationDataSourceConfigurations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kubernetes"].write(value.kubernetes, with: GuardDutyClientTypes.OrganizationKubernetesConfiguration.write(value:to:))
-        try writer["malwareProtection"].write(value.malwareProtection, with: GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration.write(value:to:))
-        try writer["s3Logs"].write(value.s3Logs, with: GuardDutyClientTypes.OrganizationS3LogsConfiguration.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageDataSourceResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageDataSourceResult()
+        value.dataSource = try reader["dataSource"].readIfPresent()
+        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration {
+extension GuardDutyClientTypes.UsageFeatureResult {
 
-    static func write(value: GuardDutyClientTypes.OrganizationMalwareProtectionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["scanEc2InstanceWithFindings"].write(value.scanEc2InstanceWithFindings, with: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageFeatureResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageFeatureResult()
+        value.feature = try reader["feature"].readIfPresent()
+        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings {
+extension GuardDutyClientTypes.UsageResourceResult {
 
-    static func write(value: GuardDutyClientTypes.OrganizationScanEc2InstanceWithFindings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ebsVolumes"].write(value.ebsVolumes, with: GuardDutyClientTypes.OrganizationEbsVolumes.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageResourceResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageResourceResult()
+        value.resource = try reader["resource"].readIfPresent()
+        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationEbsVolumes {
+extension GuardDutyClientTypes.UsageStatistics {
 
-    static func write(value: GuardDutyClientTypes.OrganizationEbsVolumes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["autoEnable"].write(value.autoEnable)
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageStatistics()
+        value.sumByAccount = try reader["sumByAccount"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageAccountResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.topAccountsByFeature = try reader["topAccountsByFeature"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageTopAccountsResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sumByDataSource = try reader["sumByDataSource"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageDataSourceResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sumByResource = try reader["sumByResource"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageResourceResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.topResources = try reader["topResources"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageResourceResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sumByFeature = try reader["sumByFeature"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageFeatureResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationKubernetesConfiguration {
+extension GuardDutyClientTypes.UsageTopAccountResult {
 
-    static func write(value: GuardDutyClientTypes.OrganizationKubernetesConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["auditLogs"].write(value.auditLogs, with: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageTopAccountResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageTopAccountResult()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.total = try reader["total"].readIfPresent(with: GuardDutyClientTypes.Total.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration {
+extension GuardDutyClientTypes.UsageTopAccountsResult {
 
-    static func write(value: GuardDutyClientTypes.OrganizationKubernetesAuditLogsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["autoEnable"].write(value.autoEnable)
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.UsageTopAccountsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.UsageTopAccountsResult()
+        value.feature = try reader["feature"].readIfPresent()
+        value.accounts = try reader["accounts"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.UsageTopAccountResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationS3LogsConfiguration {
+extension GuardDutyClientTypes.User {
 
-    static func write(value: GuardDutyClientTypes.OrganizationS3LogsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["autoEnable"].write(value.autoEnable)
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.User {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.User()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.uid = try reader["uid"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.credentialUid = try reader["credentialUid"].readIfPresent()
+        value.account = try reader["account"].readIfPresent(with: GuardDutyClientTypes.Account.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationFeatureConfiguration {
+extension GuardDutyClientTypes.Volume {
 
-    static func write(value: GuardDutyClientTypes.OrganizationFeatureConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalConfiguration"].writeList(value.additionalConfiguration, memberWritingClosure: GuardDutyClientTypes.OrganizationAdditionalConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["autoEnable"].write(value.autoEnable)
-        try writer["name"].write(value.name)
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.Volume {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.Volume()
+        value.name = try reader["name"].readIfPresent()
+        value.hostPath = try reader["hostPath"].readIfPresent(with: GuardDutyClientTypes.HostPath.read(from:))
+        return value
     }
 }
 
-extension GuardDutyClientTypes.OrganizationAdditionalConfiguration {
+extension GuardDutyClientTypes.VolumeDetail {
 
-    static func write(value: GuardDutyClientTypes.OrganizationAdditionalConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["autoEnable"].write(value.autoEnable)
-        try writer["name"].write(value.name)
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.VolumeDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.VolumeDetail()
+        value.volumeArn = try reader["volumeArn"].readIfPresent()
+        value.volumeType = try reader["volumeType"].readIfPresent()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        value.volumeSizeInGB = try reader["volumeSizeInGB"].readIfPresent()
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        value.snapshotArn = try reader["snapshotArn"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.VolumeMount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.VolumeMount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.VolumeMount()
+        value.name = try reader["name"].readIfPresent()
+        value.mountPath = try reader["mountPath"].readIfPresent()
+        return value
+    }
+}
+
+extension GuardDutyClientTypes.VpcConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GuardDutyClientTypes.VpcConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GuardDutyClientTypes.VpcConfig()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: GuardDutyClientTypes.SecurityGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

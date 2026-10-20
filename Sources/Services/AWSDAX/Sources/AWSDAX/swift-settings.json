@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.dax#AmazonDAXV3",
+    "modelPath": "codegen/sdk-codegen/aws-models/dax.json"
+}

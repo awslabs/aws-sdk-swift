@@ -12,6 +12,39 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension GlueClient {
+    /// Paginate over `[DescribeEntityOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeEntityInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeEntityOutput`
+    public func describeEntityPaginated(input: DescribeEntityInput) -> ClientRuntime.PaginatorSequence<DescribeEntityInput, DescribeEntityOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeEntityInput, DescribeEntityOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeEntity(input:))
+    }
+}
+
+extension DescribeEntityInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeEntityInput {
+        return DescribeEntityInput(
+            catalogId: self.catalogId,
+            connectionName: self.connectionName,
+            dataStoreApiVersion: self.dataStoreApiVersion,
+            entityName: self.entityName,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeEntityInput, OperationStackOutput == DescribeEntityOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeEntityPaginated`
+    /// to access the nested member `[GlueClientTypes.Field]`
+    /// - Returns: `[GlueClientTypes.Field]`
+    public func fields() async throws -> [GlueClientTypes.Field] {
+        return try await self.asyncCompactMap { item in item.fields }
+    }
+}
+extension GlueClient {
     /// Paginate over `[GetBlueprintRunsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -71,6 +104,7 @@ extension GlueClient {
 extension GetColumnStatisticsTaskRunsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> GetColumnStatisticsTaskRunsInput {
         return GetColumnStatisticsTaskRunsInput(
+            catalogID: self.catalogID,
             databaseName: self.databaseName,
             maxResults: self.maxResults,
             nextToken: token,
@@ -346,6 +380,7 @@ extension GlueClient {
 extension GetPartitionsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> GetPartitionsInput {
         return GetPartitionsInput(
+            auditContext: self.auditContext,
             catalogId: self.catalogId,
             databaseName: self.databaseName,
             excludeColumnSchema: self.excludeColumnSchema,
@@ -436,6 +471,7 @@ extension GetTablesInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> GetTablesInput {
         return GetTablesInput(
             attributesToGet: self.attributesToGet,
+            auditContext: self.auditContext,
             catalogId: self.catalogId,
             databaseName: self.databaseName,
             expression: self.expression,
@@ -443,6 +479,7 @@ extension GetTablesInput: ClientRuntime.PaginateToken {
             maxResults: self.maxResults,
             nextToken: token,
             queryAsOfTime: self.queryAsOfTime,
+            resourceShareType: self.resourceShareType,
             transactionId: self.transactionId
         )}
 }
@@ -463,6 +500,7 @@ extension GlueClient {
 extension GetTableVersionsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> GetTableVersionsInput {
         return GetTableVersionsInput(
+            auditContext: self.auditContext,
             catalogId: self.catalogId,
             databaseName: self.databaseName,
             maxResults: self.maxResults,
@@ -550,6 +588,7 @@ extension GetUserDefinedFunctionsInput: ClientRuntime.PaginateToken {
         return GetUserDefinedFunctionsInput(
             catalogId: self.catalogId,
             databaseName: self.databaseName,
+            functionType: self.functionType,
             maxResults: self.maxResults,
             nextToken: token,
             pattern: self.pattern
@@ -585,6 +624,36 @@ extension PaginatorSequence where OperationStackInput == GetWorkflowRunsInput, O
     /// - Returns: `[GlueClientTypes.WorkflowRun]`
     public func runs() async throws -> [GlueClientTypes.WorkflowRun] {
         return try await self.asyncCompactMap { item in item.runs }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[ListAssetTypesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAssetTypesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAssetTypesOutput`
+    public func listAssetTypesPaginated(input: ListAssetTypesInput) -> ClientRuntime.PaginatorSequence<ListAssetTypesInput, ListAssetTypesOutput> {
+        return ClientRuntime.PaginatorSequence<ListAssetTypesInput, ListAssetTypesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAssetTypes(input:))
+    }
+}
+
+extension ListAssetTypesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAssetTypesInput {
+        return ListAssetTypesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAssetTypesInput, OperationStackOutput == ListAssetTypesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAssetTypesPaginated`
+    /// to access the nested member `[GlueClientTypes.AssetTypeItem]`
+    /// - Returns: `[GlueClientTypes.AssetTypeItem]`
+    public func items() async throws -> [GlueClientTypes.AssetTypeItem] {
+        return try await self.asyncCompactMap { item in item.items }
     }
 }
 extension GlueClient {
@@ -638,6 +707,36 @@ extension ListColumnStatisticsTaskRunsInput: ClientRuntime.PaginateToken {
             maxResults: self.maxResults,
             nextToken: token
         )}
+}
+extension GlueClient {
+    /// Paginate over `[ListConnectionTypesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListConnectionTypesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListConnectionTypesOutput`
+    public func listConnectionTypesPaginated(input: ListConnectionTypesInput) -> ClientRuntime.PaginatorSequence<ListConnectionTypesInput, ListConnectionTypesOutput> {
+        return ClientRuntime.PaginatorSequence<ListConnectionTypesInput, ListConnectionTypesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listConnectionTypes(input:))
+    }
+}
+
+extension ListConnectionTypesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListConnectionTypesInput {
+        return ListConnectionTypesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListConnectionTypesInput, OperationStackOutput == ListConnectionTypesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listConnectionTypesPaginated`
+    /// to access the nested member `[GlueClientTypes.ConnectionTypeBrief]`
+    /// - Returns: `[GlueClientTypes.ConnectionTypeBrief]`
+    public func connectionTypes() async throws -> [GlueClientTypes.ConnectionTypeBrief] {
+        return try await self.asyncCompactMap { item in item.connectionTypes }
+    }
 }
 extension GlueClient {
     /// Paginate over `[ListCrawlersOutput]` results.
@@ -706,6 +805,37 @@ extension ListDataQualityResultsInput: ClientRuntime.PaginateToken {
         )}
 }
 extension GlueClient {
+    /// Paginate over `[ListDataQualityResultsV2Output]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListDataQualityResultsV2Input]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListDataQualityResultsV2Output`
+    public func listDataQualityResultsV2Paginated(input: ListDataQualityResultsV2Input) -> ClientRuntime.PaginatorSequence<ListDataQualityResultsV2Input, ListDataQualityResultsV2Output> {
+        return ClientRuntime.PaginatorSequence<ListDataQualityResultsV2Input, ListDataQualityResultsV2Output>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listDataQualityResultsV2(input:))
+    }
+}
+
+extension ListDataQualityResultsV2Input: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListDataQualityResultsV2Input {
+        return ListDataQualityResultsV2Input(
+            filter: self.filter,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListDataQualityResultsV2Input, OperationStackOutput == ListDataQualityResultsV2Output {
+    /// This paginator transforms the `AsyncSequence` returned by `listDataQualityResultsV2Paginated`
+    /// to access the nested member `[GlueClientTypes.DataQualityResultsV2Description]`
+    /// - Returns: `[GlueClientTypes.DataQualityResultsV2Description]`
+    public func results() async throws -> [GlueClientTypes.DataQualityResultsV2Description] {
+        return try await self.asyncCompactMap { item in item.results }
+    }
+}
+extension GlueClient {
     /// Paginate over `[ListDataQualityRuleRecommendationRunsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -724,7 +854,8 @@ extension ListDataQualityRuleRecommendationRunsInput: ClientRuntime.PaginateToke
         return ListDataQualityRuleRecommendationRunsInput(
             filter: self.filter,
             maxResults: self.maxResults,
-            nextToken: token
+            nextToken: token,
+            tags: self.tags
         )}
 }
 extension GlueClient {
@@ -795,6 +926,162 @@ extension ListDevEndpointsInput: ClientRuntime.PaginateToken {
         )}
 }
 extension GlueClient {
+    /// Paginate over `[ListEntitiesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListEntitiesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListEntitiesOutput`
+    public func listEntitiesPaginated(input: ListEntitiesInput) -> ClientRuntime.PaginatorSequence<ListEntitiesInput, ListEntitiesOutput> {
+        return ClientRuntime.PaginatorSequence<ListEntitiesInput, ListEntitiesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listEntities(input:))
+    }
+}
+
+extension ListEntitiesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListEntitiesInput {
+        return ListEntitiesInput(
+            catalogId: self.catalogId,
+            connectionName: self.connectionName,
+            dataStoreApiVersion: self.dataStoreApiVersion,
+            nextToken: token,
+            parentEntityName: self.parentEntityName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListEntitiesInput, OperationStackOutput == ListEntitiesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listEntitiesPaginated`
+    /// to access the nested member `[GlueClientTypes.Entity]`
+    /// - Returns: `[GlueClientTypes.Entity]`
+    public func entities() async throws -> [GlueClientTypes.Entity] {
+        return try await self.asyncCompactMap { item in item.entities }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[ListFormTypesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListFormTypesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListFormTypesOutput`
+    public func listFormTypesPaginated(input: ListFormTypesInput) -> ClientRuntime.PaginatorSequence<ListFormTypesInput, ListFormTypesOutput> {
+        return ClientRuntime.PaginatorSequence<ListFormTypesInput, ListFormTypesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listFormTypes(input:))
+    }
+}
+
+extension ListFormTypesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListFormTypesInput {
+        return ListFormTypesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListFormTypesInput, OperationStackOutput == ListFormTypesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listFormTypesPaginated`
+    /// to access the nested member `[GlueClientTypes.FormTypeItem]`
+    /// - Returns: `[GlueClientTypes.FormTypeItem]`
+    public func items() async throws -> [GlueClientTypes.FormTypeItem] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[ListGlossariesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListGlossariesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListGlossariesOutput`
+    public func listGlossariesPaginated(input: ListGlossariesInput) -> ClientRuntime.PaginatorSequence<ListGlossariesInput, ListGlossariesOutput> {
+        return ClientRuntime.PaginatorSequence<ListGlossariesInput, ListGlossariesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listGlossaries(input:))
+    }
+}
+
+extension ListGlossariesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListGlossariesInput {
+        return ListGlossariesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListGlossariesInput, OperationStackOutput == ListGlossariesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listGlossariesPaginated`
+    /// to access the nested member `[GlueClientTypes.GlossaryItem]`
+    /// - Returns: `[GlueClientTypes.GlossaryItem]`
+    public func items() async throws -> [GlueClientTypes.GlossaryItem] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[ListGlossaryTermsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListGlossaryTermsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListGlossaryTermsOutput`
+    public func listGlossaryTermsPaginated(input: ListGlossaryTermsInput) -> ClientRuntime.PaginatorSequence<ListGlossaryTermsInput, ListGlossaryTermsOutput> {
+        return ClientRuntime.PaginatorSequence<ListGlossaryTermsInput, ListGlossaryTermsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listGlossaryTerms(input:))
+    }
+}
+
+extension ListGlossaryTermsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListGlossaryTermsInput {
+        return ListGlossaryTermsInput(
+            glossaryIdentifier: self.glossaryIdentifier,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListGlossaryTermsInput, OperationStackOutput == ListGlossaryTermsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listGlossaryTermsPaginated`
+    /// to access the nested member `[GlueClientTypes.GlossaryTermItem]`
+    /// - Returns: `[GlueClientTypes.GlossaryTermItem]`
+    public func items() async throws -> [GlueClientTypes.GlossaryTermItem] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[ListIterableFormsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListIterableFormsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListIterableFormsOutput`
+    public func listIterableFormsPaginated(input: ListIterableFormsInput) -> ClientRuntime.PaginatorSequence<ListIterableFormsInput, ListIterableFormsOutput> {
+        return ClientRuntime.PaginatorSequence<ListIterableFormsInput, ListIterableFormsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listIterableForms(input:))
+    }
+}
+
+extension ListIterableFormsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListIterableFormsInput {
+        return ListIterableFormsInput(
+            assetIdentifier: self.assetIdentifier,
+            iterableFormName: self.iterableFormName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListIterableFormsInput, OperationStackOutput == ListIterableFormsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listIterableFormsPaginated`
+    /// to access the nested member `[GlueClientTypes.IterableFormListItem]`
+    /// - Returns: `[GlueClientTypes.IterableFormListItem]`
+    public func items() async throws -> [GlueClientTypes.IterableFormListItem] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension GlueClient {
     /// Paginate over `[ListJobsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -823,6 +1110,39 @@ extension PaginatorSequence where OperationStackInput == ListJobsInput, Operatio
     /// - Returns: `[Swift.String]`
     public func jobNames() async throws -> [Swift.String] {
         return try await self.asyncCompactMap { item in item.jobNames }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[ListMaterializedViewRefreshTaskRunsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListMaterializedViewRefreshTaskRunsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListMaterializedViewRefreshTaskRunsOutput`
+    public func listMaterializedViewRefreshTaskRunsPaginated(input: ListMaterializedViewRefreshTaskRunsInput) -> ClientRuntime.PaginatorSequence<ListMaterializedViewRefreshTaskRunsInput, ListMaterializedViewRefreshTaskRunsOutput> {
+        return ClientRuntime.PaginatorSequence<ListMaterializedViewRefreshTaskRunsInput, ListMaterializedViewRefreshTaskRunsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listMaterializedViewRefreshTaskRuns(input:))
+    }
+}
+
+extension ListMaterializedViewRefreshTaskRunsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListMaterializedViewRefreshTaskRunsInput {
+        return ListMaterializedViewRefreshTaskRunsInput(
+            catalogId: self.catalogId,
+            databaseName: self.databaseName,
+            maxResults: self.maxResults,
+            nextToken: token,
+            tableName: self.tableName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListMaterializedViewRefreshTaskRunsInput, OperationStackOutput == ListMaterializedViewRefreshTaskRunsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listMaterializedViewRefreshTaskRunsPaginated`
+    /// to access the nested member `[GlueClientTypes.MaterializedViewRefreshTaskRun]`
+    /// - Returns: `[GlueClientTypes.MaterializedViewRefreshTaskRun]`
+    public func materializedViewRefreshTaskRuns() async throws -> [GlueClientTypes.MaterializedViewRefreshTaskRun] {
+        return try await self.asyncCompactMap { item in item.materializedViewRefreshTaskRuns }
     }
 }
 extension GlueClient {
@@ -1088,6 +1408,39 @@ extension PaginatorSequence where OperationStackInput == ListWorkflowsInput, Ope
     /// - Returns: `[Swift.String]`
     public func workflows() async throws -> [Swift.String] {
         return try await self.asyncCompactMap { item in item.workflows }
+    }
+}
+extension GlueClient {
+    /// Paginate over `[SearchAssetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchAssetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchAssetsOutput`
+    public func searchAssetsPaginated(input: SearchAssetsInput) -> ClientRuntime.PaginatorSequence<SearchAssetsInput, SearchAssetsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchAssetsInput, SearchAssetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchAssets(input:))
+    }
+}
+
+extension SearchAssetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchAssetsInput {
+        return SearchAssetsInput(
+            filterClause: self.filterClause,
+            maxResults: self.maxResults,
+            nextToken: token,
+            searchText: self.searchText,
+            sort: self.sort
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchAssetsInput, OperationStackOutput == SearchAssetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchAssetsPaginated`
+    /// to access the nested member `[GlueClientTypes.SearchResultItem]`
+    /// - Returns: `[GlueClientTypes.SearchResultItem]`
+    public func items() async throws -> [GlueClientTypes.SearchResultItem] {
+        return try await self.asyncCompactMap { item in item.items }
     }
 }
 extension GlueClient {

@@ -26,8 +26,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -218,8 +218,7 @@ extension PinpointClientTypes {
             timezonesTotalCount: Swift.Int? = nil,
             totalEndpointCount: Swift.Int? = nil,
             treatmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.campaignId = campaignId
             self.end = end
@@ -251,8 +250,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.ActivityResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -330,8 +328,7 @@ extension PinpointClientTypes {
         public init(
             attributeType: PinpointClientTypes.AttributeType? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.attributeType = attributeType
             self.values = values
         }
@@ -380,8 +377,7 @@ extension PinpointClientTypes {
         public init(
             dimensionType: PinpointClientTypes.DimensionType? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.dimensionType = dimensionType
             self.values = values
         }
@@ -402,8 +398,7 @@ extension PinpointClientTypes {
         public init(
             comparisonOperator: Swift.String? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.value = value
         }
@@ -425,8 +420,7 @@ extension PinpointClientTypes {
             attributes: [Swift.String: PinpointClientTypes.AttributeDimension]? = nil,
             eventType: PinpointClientTypes.SetDimension? = nil,
             metrics: [Swift.String: PinpointClientTypes.MetricDimension]? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.eventType = eventType
             self.metrics = metrics
@@ -446,8 +440,7 @@ extension PinpointClientTypes {
         public init(
             dimensions: PinpointClientTypes.EventDimensions? = nil,
             messageActivity: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.messageActivity = messageActivity
         }
@@ -464,8 +457,7 @@ extension PinpointClientTypes {
 
         public init(
             segmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.segmentId = segmentId
         }
     }
@@ -549,8 +541,7 @@ extension PinpointClientTypes {
         public init(
             duration: PinpointClientTypes.Duration? = nil,
             recencyType: PinpointClientTypes.RecencyType? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.recencyType = recencyType
         }
@@ -566,8 +557,7 @@ extension PinpointClientTypes {
 
         public init(
             recency: PinpointClientTypes.RecencyDimension? = nil
-        )
-        {
+        ) {
             self.recency = recency
         }
     }
@@ -597,8 +587,7 @@ extension PinpointClientTypes {
             make: PinpointClientTypes.SetDimension? = nil,
             model: PinpointClientTypes.SetDimension? = nil,
             platform: PinpointClientTypes.SetDimension? = nil
-        )
-        {
+        ) {
             self.appVersion = appVersion
             self.channel = channel
             self.deviceType = deviceType
@@ -623,8 +612,7 @@ extension PinpointClientTypes {
         public init(
             latitude: Swift.Double? = nil,
             longitude: Swift.Double? = nil
-        )
-        {
+        ) {
             self.latitude = latitude
             self.longitude = longitude
         }
@@ -644,8 +632,7 @@ extension PinpointClientTypes {
         public init(
             coordinates: PinpointClientTypes.GPSCoordinates? = nil,
             rangeInKilometers: Swift.Double? = nil
-        )
-        {
+        ) {
             self.coordinates = coordinates
             self.rangeInKilometers = rangeInKilometers
         }
@@ -664,8 +651,7 @@ extension PinpointClientTypes {
         public init(
             country: PinpointClientTypes.SetDimension? = nil,
             gpsPoint: PinpointClientTypes.GPSPointDimension? = nil
-        )
-        {
+        ) {
             self.country = country
             self.gpsPoint = gpsPoint
         }
@@ -696,8 +682,7 @@ extension PinpointClientTypes {
             location: PinpointClientTypes.SegmentLocation? = nil,
             metrics: [Swift.String: PinpointClientTypes.MetricDimension]? = nil,
             userAttributes: [Swift.String: PinpointClientTypes.AttributeDimension]? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.behavior = behavior
             self.demographic = demographic
@@ -723,8 +708,7 @@ extension PinpointClientTypes {
             eventCondition: PinpointClientTypes.EventCondition? = nil,
             segmentCondition: PinpointClientTypes.SegmentCondition? = nil,
             segmentDimensions: PinpointClientTypes.SegmentDimensions? = nil
-        )
-        {
+        ) {
             self.eventCondition = eventCondition
             self.segmentCondition = segmentCondition
             self.segmentDimensions = segmentDimensions
@@ -773,8 +757,7 @@ extension PinpointClientTypes {
         public init(
             conditions: [PinpointClientTypes.SimpleCondition]? = nil,
             `operator`: PinpointClientTypes.Operator? = nil
-        )
-        {
+        ) {
             self.conditions = conditions
             self.`operator` = `operator`
         }
@@ -793,8 +776,7 @@ extension PinpointClientTypes {
         public init(
             waitFor: Swift.String? = nil,
             waitUntil: Swift.String? = nil
-        )
-        {
+        ) {
             self.waitFor = waitFor
             self.waitUntil = waitUntil
         }
@@ -819,8 +801,7 @@ extension PinpointClientTypes {
             evaluationWaitTime: PinpointClientTypes.WaitTime? = nil,
             falseActivity: Swift.String? = nil,
             trueActivity: Swift.String? = nil
-        )
-        {
+        ) {
             self.condition = condition
             self.evaluationWaitTime = evaluationWaitTime
             self.falseActivity = falseActivity
@@ -837,8 +818,7 @@ extension PinpointClientTypes {
 
         public init(
             nextActivity: Swift.String? = nil
-        )
-        {
+        ) {
             self.nextActivity = nextActivity
         }
     }
@@ -853,8 +833,7 @@ extension PinpointClientTypes {
 
         public init(
             data: Swift.String? = nil
-        )
-        {
+        ) {
             self.data = data
         }
     }
@@ -888,8 +867,7 @@ extension PinpointClientTypes {
             nextActivity: Swift.String? = nil,
             templateName: Swift.String? = nil,
             templateVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryUri = deliveryUri
             self.endpointTypes = endpointTypes
             self.messageConfig = messageConfig
@@ -909,8 +887,7 @@ extension PinpointClientTypes {
 
         public init(
             fromAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.fromAddress = fromAddress
         }
     }
@@ -934,8 +911,7 @@ extension PinpointClientTypes {
             nextActivity: Swift.String? = nil,
             templateName: Swift.String? = nil,
             templateVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.messageConfig = messageConfig
             self.nextActivity = nextActivity
             self.templateName = templateName
@@ -957,8 +933,7 @@ extension PinpointClientTypes {
         public init(
             nextActivity: Swift.String? = nil,
             percentage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.nextActivity = nextActivity
             self.percentage = percentage
         }
@@ -977,8 +952,7 @@ extension PinpointClientTypes {
         public init(
             condition: PinpointClientTypes.SimpleCondition? = nil,
             nextActivity: Swift.String? = nil
-        )
-        {
+        ) {
             self.condition = condition
             self.nextActivity = nextActivity
         }
@@ -1000,8 +974,7 @@ extension PinpointClientTypes {
             branches: [PinpointClientTypes.MultiConditionalBranch]? = nil,
             defaultActivity: Swift.String? = nil,
             evaluationWaitTime: PinpointClientTypes.WaitTime? = nil
-        )
-        {
+        ) {
             self.branches = branches
             self.defaultActivity = defaultActivity
             self.evaluationWaitTime = evaluationWaitTime
@@ -1018,8 +991,7 @@ extension PinpointClientTypes {
 
         public init(
             timeToLive: Swift.String? = nil
-        )
-        {
+        ) {
             self.timeToLive = timeToLive
         }
     }
@@ -1043,8 +1015,7 @@ extension PinpointClientTypes {
             nextActivity: Swift.String? = nil,
             templateName: Swift.String? = nil,
             templateVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.messageConfig = messageConfig
             self.nextActivity = nextActivity
             self.templateName = templateName
@@ -1065,8 +1036,7 @@ extension PinpointClientTypes {
         public init(
             nextActivity: Swift.String? = nil,
             percentage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.nextActivity = nextActivity
             self.percentage = percentage
         }
@@ -1082,8 +1052,7 @@ extension PinpointClientTypes {
 
         public init(
             branches: [PinpointClientTypes.RandomSplitEntry]? = nil
-        )
-        {
+        ) {
             self.branches = branches
         }
     }
@@ -1139,8 +1108,7 @@ extension PinpointClientTypes {
             originationNumber: Swift.String? = nil,
             senderId: Swift.String? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
             self.messageType = messageType
             self.originationNumber = originationNumber
@@ -1168,8 +1136,7 @@ extension PinpointClientTypes {
             nextActivity: Swift.String? = nil,
             templateName: Swift.String? = nil,
             templateVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.messageConfig = messageConfig
             self.nextActivity = nextActivity
             self.templateName = templateName
@@ -1190,8 +1157,7 @@ extension PinpointClientTypes {
         public init(
             nextActivity: Swift.String? = nil,
             waitTime: PinpointClientTypes.WaitTime? = nil
-        )
-        {
+        ) {
             self.nextActivity = nextActivity
             self.waitTime = waitTime
         }
@@ -1237,8 +1203,7 @@ extension PinpointClientTypes {
             randomSplit: PinpointClientTypes.RandomSplitActivity? = nil,
             sms: PinpointClientTypes.SMSMessageActivity? = nil,
             wait: PinpointClientTypes.WaitActivity? = nil
-        )
-        {
+        ) {
             self.conditionalSplit = conditionalSplit
             self.contactCenter = contactCenter
             self.custom = custom
@@ -1340,8 +1305,7 @@ extension PinpointClientTypes {
             rawContent: Swift.String? = nil,
             substitutions: [Swift.String: [Swift.String]]? = nil,
             titleOverride: Swift.String? = nil
-        )
-        {
+        ) {
             self.bodyOverride = bodyOverride
             self.channelType = channelType
             self.context = context
@@ -1369,8 +1333,7 @@ extension PinpointClientTypes {
             clientId: Swift.String? = nil,
             clientSecret: Swift.String? = nil,
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.clientSecret = clientSecret
             self.enabled = enabled
@@ -1415,8 +1378,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.enabled = enabled
@@ -1491,8 +1453,7 @@ extension PinpointClientTypes {
             substitutions: [Swift.String: [Swift.String]]? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.consolidationKey = consolidationKey
@@ -1584,8 +1545,7 @@ extension PinpointClientTypes {
             sound: Swift.String? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.imageIconUrl = imageIconUrl
@@ -1629,8 +1589,7 @@ extension PinpointClientTypes {
             teamId: Swift.String? = nil,
             tokenKey: Swift.String? = nil,
             tokenKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.bundleId = bundleId
             self.certificate = certificate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -1686,8 +1645,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -1787,8 +1745,7 @@ extension PinpointClientTypes {
             timeToLive: Swift.Int? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.apnsPushType = apnsPushType
             self.badge = badge
@@ -1844,8 +1801,7 @@ extension PinpointClientTypes {
             sound: Swift.String? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.mediaUrl = mediaUrl
@@ -1887,8 +1843,7 @@ extension PinpointClientTypes {
             teamId: Swift.String? = nil,
             tokenKey: Swift.String? = nil,
             tokenKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.bundleId = bundleId
             self.certificate = certificate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -1944,8 +1899,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -1992,8 +1946,7 @@ extension PinpointClientTypes {
             teamId: Swift.String? = nil,
             tokenKey: Swift.String? = nil,
             tokenKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.bundleId = bundleId
             self.certificate = certificate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -2049,8 +2002,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -2097,8 +2049,7 @@ extension PinpointClientTypes {
             teamId: Swift.String? = nil,
             tokenKey: Swift.String? = nil,
             tokenKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.bundleId = bundleId
             self.certificate = certificate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -2154,8 +2105,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
@@ -2190,8 +2140,7 @@ extension PinpointClientTypes {
             key: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.type = type
             self.value = value
@@ -2213,8 +2162,7 @@ extension PinpointClientTypes {
         public init(
             groupedBys: [PinpointClientTypes.ResultRowValue]? = nil,
             values: [PinpointClientTypes.ResultRowValue]? = nil
-        )
-        {
+        ) {
             self.groupedBys = groupedBys
             self.values = values
         }
@@ -2231,8 +2179,7 @@ extension PinpointClientTypes {
 
         public init(
             rows: [PinpointClientTypes.ResultRow]? = nil
-        )
-        {
+        ) {
             self.rows = rows
         }
     }
@@ -2267,8 +2214,7 @@ extension PinpointClientTypes {
             kpiResult: PinpointClientTypes.BaseKpiResult? = nil,
             nextToken: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.endTime = endTime
             self.kpiName = kpiName
@@ -2303,8 +2249,7 @@ extension PinpointClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDate = creationDate
             self.id = id
@@ -2326,8 +2271,7 @@ extension PinpointClientTypes {
         public init(
             cap: Swift.Int? = nil,
             days: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cap = cap
             self.days = days
         }
@@ -2349,8 +2293,7 @@ extension PinpointClientTypes {
             dailyCap: Swift.Int? = nil,
             timeframeCap: PinpointClientTypes.JourneyTimeframeCap? = nil,
             totalCap: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dailyCap = dailyCap
             self.timeframeCap = timeframeCap
             self.totalCap = totalCap
@@ -2406,8 +2349,7 @@ extension PinpointClientTypes {
             lambdaFunctionName: Swift.String? = nil,
             mode: PinpointClientTypes.Mode? = nil,
             webUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.lambdaFunctionName = lambdaFunctionName
             self.mode = mode
             self.webUrl = webUrl
@@ -2436,8 +2378,7 @@ extension PinpointClientTypes {
             messagesPerSecond: Swift.Int? = nil,
             session: Swift.Int? = nil,
             total: Swift.Int? = nil
-        )
-        {
+        ) {
             self.daily = daily
             self.maximumDuration = maximumDuration
             self.messagesPerSecond = messagesPerSecond
@@ -2459,8 +2400,7 @@ extension PinpointClientTypes {
         public init(
             end: Swift.String? = nil,
             start: Swift.String? = nil
-        )
-        {
+        ) {
             self.end = end
             self.start = start
         }
@@ -2501,8 +2441,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             limits: PinpointClientTypes.CampaignLimits? = nil,
             quietTime: PinpointClientTypes.QuietTime? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.campaignHook = campaignHook
             self.journeyLimits = journeyLimits
@@ -2525,8 +2464,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.ApplicationResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -2556,8 +2494,7 @@ extension PinpointClientTypes {
             applicationId: Swift.String? = nil,
             attributeType: Swift.String? = nil,
             attributes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.attributeType = attributeType
             self.attributes = attributes
@@ -2566,9 +2503,9 @@ extension PinpointClientTypes {
 }
 
 /// Provides information about an API request or response.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -2580,15 +2517,14 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
@@ -2611,8 +2547,7 @@ extension PinpointClientTypes {
             apiKey: Swift.String? = nil,
             enabled: Swift.Bool? = nil,
             secretKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
             self.enabled = enabled
             self.secretKey = secretKey
@@ -2661,8 +2596,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.credential = credential
@@ -2732,8 +2666,7 @@ extension PinpointClientTypes {
             timeToLive: Swift.Int? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.data = data
@@ -2793,8 +2726,7 @@ extension PinpointClientTypes {
 
         public init(
             data: Swift.String? = nil
-        )
-        {
+        ) {
             self.data = data
         }
     }
@@ -2833,8 +2765,7 @@ extension PinpointClientTypes {
             kpiResult: PinpointClientTypes.BaseKpiResult? = nil,
             nextToken: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.campaignId = campaignId
             self.endTime = endTime
@@ -2858,8 +2789,7 @@ extension PinpointClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -2887,8 +2817,7 @@ extension PinpointClientTypes {
             headers: [PinpointClientTypes.MessageHeader]? = nil,
             htmlBody: Swift.String? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.fromAddress = fromAddress
             self.headers = headers
@@ -2941,8 +2870,7 @@ extension PinpointClientTypes {
         public init(
             dimensions: PinpointClientTypes.EventDimensions? = nil,
             filterType: PinpointClientTypes.FilterType? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.filterType = filterType
         }
@@ -2967,8 +2895,7 @@ extension PinpointClientTypes {
             alignment: PinpointClientTypes.Alignment? = nil,
             body: Swift.String? = nil,
             textColor: Swift.String? = nil
-        )
-        {
+        ) {
             self.alignment = alignment
             self.body = body
             self.textColor = textColor
@@ -2994,8 +2921,7 @@ extension PinpointClientTypes {
             alignment: PinpointClientTypes.Alignment? = nil,
             header: Swift.String? = nil,
             textColor: Swift.String? = nil
-        )
-        {
+        ) {
             self.alignment = alignment
             self.header = header
             self.textColor = textColor
@@ -3016,8 +2942,7 @@ extension PinpointClientTypes {
         public init(
             buttonAction: PinpointClientTypes.ButtonAction? = nil,
             link: Swift.String? = nil
-        )
-        {
+        ) {
             self.buttonAction = buttonAction
             self.link = link
         }
@@ -3050,8 +2975,7 @@ extension PinpointClientTypes {
             link: Swift.String? = nil,
             text: Swift.String? = nil,
             textColor: Swift.String? = nil
-        )
-        {
+        ) {
             self.backgroundColor = backgroundColor
             self.borderRadius = borderRadius
             self.buttonAction = buttonAction
@@ -3080,8 +3004,7 @@ extension PinpointClientTypes {
             defaultConfig: PinpointClientTypes.DefaultButtonConfiguration? = nil,
             ios: PinpointClientTypes.OverrideButtonConfiguration? = nil,
             web: PinpointClientTypes.OverrideButtonConfiguration? = nil
-        )
-        {
+        ) {
             self.android = android
             self.defaultConfig = defaultConfig
             self.ios = ios
@@ -3114,8 +3037,7 @@ extension PinpointClientTypes {
             imageUrl: Swift.String? = nil,
             primaryBtn: PinpointClientTypes.InAppMessageButton? = nil,
             secondaryBtn: PinpointClientTypes.InAppMessageButton? = nil
-        )
-        {
+        ) {
             self.backgroundColor = backgroundColor
             self.bodyConfig = bodyConfig
             self.headerConfig = headerConfig
@@ -3185,8 +3107,7 @@ extension PinpointClientTypes {
             content: [PinpointClientTypes.InAppMessageContent]? = nil,
             customConfig: [Swift.String: Swift.String]? = nil,
             layout: PinpointClientTypes.Layout? = nil
-        )
-        {
+        ) {
             self.body = body
             self.content = content
             self.customConfig = customConfig
@@ -3212,8 +3133,7 @@ extension PinpointClientTypes {
         public init(
             deliveryUri: Swift.String? = nil,
             endpointTypes: [PinpointClientTypes.__EndpointTypesElement]? = nil
-        )
-        {
+        ) {
             self.deliveryUri = deliveryUri
             self.endpointTypes = endpointTypes
         }
@@ -3268,8 +3188,7 @@ extension PinpointClientTypes {
             timeToLive: Swift.Int? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.imageIconUrl = imageIconUrl
@@ -3310,8 +3229,7 @@ extension PinpointClientTypes {
             originationNumber: Swift.String? = nil,
             senderId: Swift.String? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.entityId = entityId
             self.messageType = messageType
@@ -3355,8 +3273,7 @@ extension PinpointClientTypes {
             gcmMessage: PinpointClientTypes.Message? = nil,
             inAppMessage: PinpointClientTypes.CampaignInAppMessage? = nil,
             smsMessage: PinpointClientTypes.CampaignSmsMessage? = nil
-        )
-        {
+        ) {
             self.admMessage = admMessage
             self.apnsMessage = apnsMessage
             self.baiduMessage = baiduMessage
@@ -3451,8 +3368,7 @@ extension PinpointClientTypes {
             quietTime: PinpointClientTypes.QuietTime? = nil,
             startTime: Swift.String? = nil,
             timezone: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.eventFilter = eventFilter
             self.frequency = frequency
@@ -3517,8 +3433,7 @@ extension PinpointClientTypes {
 
         public init(
             campaignStatus: PinpointClientTypes.CampaignStatus? = nil
-        )
-        {
+        ) {
             self.campaignStatus = campaignStatus
         }
     }
@@ -3536,8 +3451,7 @@ extension PinpointClientTypes {
         public init(
             name: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.version = version
         }
@@ -3565,8 +3479,7 @@ extension PinpointClientTypes {
             pushTemplate: PinpointClientTypes.Template? = nil,
             smsTemplate: PinpointClientTypes.Template? = nil,
             voiceTemplate: PinpointClientTypes.Template? = nil
-        )
-        {
+        ) {
             self.emailTemplate = emailTemplate
             self.inAppTemplate = inAppTemplate
             self.pushTemplate = pushTemplate
@@ -3611,8 +3524,7 @@ extension PinpointClientTypes {
             templateConfiguration: PinpointClientTypes.TemplateConfiguration? = nil,
             treatmentDescription: Swift.String? = nil,
             treatmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.customDeliveryConfiguration = customDeliveryConfiguration
             self.id = id
             self.messageConfiguration = messageConfiguration
@@ -3714,8 +3626,7 @@ extension PinpointClientTypes {
             treatmentDescription: Swift.String? = nil,
             treatmentName: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.additionalTreatments = additionalTreatments
             self.applicationId = applicationId
             self.arn = arn
@@ -3758,8 +3669,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.CampaignResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -3799,8 +3709,7 @@ extension PinpointClientTypes {
             lastModifiedBy: Swift.String? = nil,
             lastModifiedDate: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.enabled = enabled
@@ -3824,8 +3733,7 @@ extension PinpointClientTypes {
 
         public init(
             channels: [Swift.String: PinpointClientTypes.ChannelResponse]? = nil
-        )
-        {
+        ) {
             self.channels = channels
         }
     }
@@ -3846,8 +3754,7 @@ extension PinpointClientTypes {
             endDateTime: Swift.String? = nil,
             name: Swift.String? = nil,
             startDateTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.endDateTime = endDateTime
             self.name = name
             self.startDateTime = startDateTime
@@ -3876,8 +3783,7 @@ extension PinpointClientTypes {
             push: [PinpointClientTypes.ClosedDaysRule]? = nil,
             sms: [PinpointClientTypes.ClosedDaysRule]? = nil,
             voice: [PinpointClientTypes.ClosedDaysRule]? = nil
-        )
-        {
+        ) {
             self.custom = custom
             self.email = email
             self.push = push
@@ -3888,9 +3794,9 @@ extension PinpointClientTypes {
 }
 
 /// Provides information about an API request or response.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -3902,24 +3808,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
 }
 
 /// Provides information about an API request or response.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -3931,24 +3836,23 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
 }
 
 /// Provides information about an API request or response.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -3960,24 +3864,23 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
 }
 
 /// Provides information about an API request or response.
-public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -3989,24 +3892,23 @@ public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
 }
 
 /// Provides information about an API request or response.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -4018,24 +3920,23 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
 }
 
 /// Provides information about an API request or response.
-public struct PayloadTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PayloadTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -4047,24 +3948,23 @@ public struct PayloadTooLargeException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
 }
 
 /// Provides information about an API request or response.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message that's returned from the API.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the request or response.
@@ -4076,15 +3976,14 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         requestID: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.requestID = requestID
     }
@@ -4103,8 +4002,7 @@ extension PinpointClientTypes {
         public init(
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.tags = tags
         }
@@ -4118,8 +4016,7 @@ public struct CreateAppInput: Swift.Sendable {
 
     public init(
         createApplicationRequest: PinpointClientTypes.CreateApplicationRequest? = nil
-    )
-    {
+    ) {
         self.createApplicationRequest = createApplicationRequest
     }
 }
@@ -4131,8 +4028,7 @@ public struct CreateAppOutput: Swift.Sendable {
 
     public init(
         applicationResponse: PinpointClientTypes.ApplicationResponse? = nil
-    )
-    {
+    ) {
         self.applicationResponse = applicationResponse
     }
 }
@@ -4165,8 +4061,7 @@ extension PinpointClientTypes {
             templateConfiguration: PinpointClientTypes.TemplateConfiguration? = nil,
             treatmentDescription: Swift.String? = nil,
             treatmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.customDeliveryConfiguration = customDeliveryConfiguration
             self.messageConfiguration = messageConfiguration
             self.schedule = schedule
@@ -4235,8 +4130,7 @@ extension PinpointClientTypes {
             templateConfiguration: PinpointClientTypes.TemplateConfiguration? = nil,
             treatmentDescription: Swift.String? = nil,
             treatmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.additionalTreatments = additionalTreatments
             self.customDeliveryConfiguration = customDeliveryConfiguration
             self.description = description
@@ -4269,8 +4163,7 @@ public struct CreateCampaignInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         writeCampaignRequest: PinpointClientTypes.WriteCampaignRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.writeCampaignRequest = writeCampaignRequest
     }
@@ -4283,8 +4176,7 @@ public struct CreateCampaignOutput: Swift.Sendable {
 
     public init(
         campaignResponse: PinpointClientTypes.CampaignResponse? = nil
-    )
-    {
+    ) {
         self.campaignResponse = campaignResponse
     }
 }
@@ -4319,8 +4211,7 @@ extension PinpointClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             templateDescription: Swift.String? = nil,
             textPart: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultSubstitutions = defaultSubstitutions
             self.headers = headers
             self.htmlPart = htmlPart
@@ -4344,8 +4235,7 @@ public struct CreateEmailTemplateInput: Swift.Sendable {
     public init(
         emailTemplateRequest: PinpointClientTypes.EmailTemplateRequest? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailTemplateRequest = emailTemplateRequest
         self.templateName = templateName
     }
@@ -4366,8 +4256,7 @@ extension PinpointClientTypes {
             arn: Swift.String? = nil,
             message: Swift.String? = nil,
             requestID: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.message = message
             self.requestID = requestID
@@ -4382,8 +4271,7 @@ public struct CreateEmailTemplateOutput: Swift.Sendable {
 
     public init(
         createTemplateMessageBody: PinpointClientTypes.CreateTemplateMessageBody? = nil
-    )
-    {
+    ) {
         self.createTemplateMessageBody = createTemplateMessageBody
     }
 }
@@ -4408,8 +4296,7 @@ extension PinpointClientTypes {
             s3UrlPrefix: Swift.String? = nil,
             segmentId: Swift.String? = nil,
             segmentVersion: Swift.Int? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.s3UrlPrefix = s3UrlPrefix
             self.segmentId = segmentId
@@ -4429,8 +4316,7 @@ public struct CreateExportJobInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         exportJobRequest: PinpointClientTypes.ExportJobRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.exportJobRequest = exportJobRequest
     }
@@ -4456,8 +4342,7 @@ extension PinpointClientTypes {
             s3UrlPrefix: Swift.String? = nil,
             segmentId: Swift.String? = nil,
             segmentVersion: Swift.Int? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.s3UrlPrefix = s3UrlPrefix
             self.segmentId = segmentId
@@ -4567,8 +4452,7 @@ extension PinpointClientTypes {
             totalPieces: Swift.Int? = nil,
             totalProcessed: Swift.Int? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.completedPieces = completedPieces
             self.completionDate = completionDate
@@ -4593,8 +4477,7 @@ public struct CreateExportJobOutput: Swift.Sendable {
 
     public init(
         exportJobResponse: PinpointClientTypes.ExportJobResponse? = nil
-    )
-    {
+    ) {
         self.exportJobResponse = exportJobResponse
     }
 }
@@ -4661,8 +4544,7 @@ extension PinpointClientTypes {
             s3Url: Swift.String? = nil,
             segmentId: Swift.String? = nil,
             segmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.defineSegment = defineSegment
             self.externalId = externalId
             self.format = format
@@ -4686,8 +4568,7 @@ public struct CreateImportJobInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         importJobRequest: PinpointClientTypes.ImportJobRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.importJobRequest = importJobRequest
     }
@@ -4726,8 +4607,7 @@ extension PinpointClientTypes {
             s3Url: Swift.String? = nil,
             segmentId: Swift.String? = nil,
             segmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.defineSegment = defineSegment
             self.externalId = externalId
             self.format = format
@@ -4791,8 +4671,7 @@ extension PinpointClientTypes {
             totalPieces: Swift.Int? = nil,
             totalProcessed: Swift.Int? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.completedPieces = completedPieces
             self.completionDate = completionDate
@@ -4817,8 +4696,7 @@ public struct CreateImportJobOutput: Swift.Sendable {
 
     public init(
         importJobResponse: PinpointClientTypes.ImportJobResponse? = nil
-    )
-    {
+    ) {
         self.importJobResponse = importJobResponse
     }
 }
@@ -4844,8 +4722,7 @@ extension PinpointClientTypes {
             layout: PinpointClientTypes.Layout? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             templateDescription: Swift.String? = nil
-        )
-        {
+        ) {
             self.content = content
             self.customConfig = customConfig
             self.layout = layout
@@ -4866,8 +4743,7 @@ public struct CreateInAppTemplateInput: Swift.Sendable {
     public init(
         inAppTemplateRequest: PinpointClientTypes.InAppTemplateRequest? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.inAppTemplateRequest = inAppTemplateRequest
         self.templateName = templateName
     }
@@ -4888,8 +4764,7 @@ extension PinpointClientTypes {
             arn: Swift.String? = nil,
             message: Swift.String? = nil,
             requestID: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.message = message
             self.requestID = requestID
@@ -4904,8 +4779,7 @@ public struct CreateInAppTemplateOutput: Swift.Sendable {
 
     public init(
         templateCreateMessageBody: PinpointClientTypes.TemplateCreateMessageBody? = nil
-    )
-    {
+    ) {
         self.templateCreateMessageBody = templateCreateMessageBody
     }
 }
@@ -4922,8 +4796,7 @@ extension PinpointClientTypes {
         public init(
             connectCampaignArn: Swift.String? = nil,
             connectCampaignExecutionRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.connectCampaignArn = connectCampaignArn
             self.connectCampaignExecutionRoleArn = connectCampaignExecutionRoleArn
         }
@@ -4954,8 +4827,7 @@ extension PinpointClientTypes {
             messagesPerSecond: Swift.Int? = nil,
             timeframeCap: PinpointClientTypes.JourneyTimeframeCap? = nil,
             totalCap: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dailyCap = dailyCap
             self.endpointReentryCap = endpointReentryCap
             self.endpointReentryInterval = endpointReentryInterval
@@ -5022,8 +4894,7 @@ extension PinpointClientTypes {
         public init(
             endTime: Swift.String? = nil,
             startTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
         }
@@ -5051,8 +4922,7 @@ extension PinpointClientTypes {
             push: [Swift.String: [PinpointClientTypes.OpenHoursRule]]? = nil,
             sms: [Swift.String: [PinpointClientTypes.OpenHoursRule]]? = nil,
             voice: [Swift.String: [PinpointClientTypes.OpenHoursRule]]? = nil
-        )
-        {
+        ) {
             self.custom = custom
             self.email = email
             self.push = push
@@ -5077,8 +4947,7 @@ extension PinpointClientTypes {
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil,
             timezone: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
             self.timezone = timezone
@@ -5100,8 +4969,7 @@ extension PinpointClientTypes {
         public init(
             dimensions: PinpointClientTypes.EventDimensions? = nil,
             filterType: PinpointClientTypes.FilterType? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.filterType = filterType
         }
@@ -5119,8 +4987,7 @@ extension PinpointClientTypes {
         public init(
             eventFilter: PinpointClientTypes.EventFilter? = nil,
             segmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventFilter = eventFilter
             self.segmentId = segmentId
         }
@@ -5142,8 +5009,7 @@ extension PinpointClientTypes {
             description: Swift.String? = nil,
             eventStartCondition: PinpointClientTypes.EventStartCondition? = nil,
             segmentStartCondition: PinpointClientTypes.SegmentCondition? = nil
-        )
-        {
+        ) {
             self.description = description
             self.eventStartCondition = eventStartCondition
             self.segmentStartCondition = segmentStartCondition
@@ -5276,8 +5142,7 @@ extension PinpointClientTypes {
             state: PinpointClientTypes.State? = nil,
             timezoneEstimationMethods: [PinpointClientTypes.__TimezoneEstimationMethodsElement]? = nil,
             waitForQuietTime: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.activities = activities
             self.closedDays = closedDays
             self.creationDate = creationDate
@@ -5312,8 +5177,7 @@ public struct CreateJourneyInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         writeJourneyRequest: PinpointClientTypes.WriteJourneyRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.writeJourneyRequest = writeJourneyRequest
     }
@@ -5417,8 +5281,7 @@ extension PinpointClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             timezoneEstimationMethods: [PinpointClientTypes.__TimezoneEstimationMethodsElement]? = nil,
             waitForQuietTime: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.activities = activities
             self.applicationId = applicationId
             self.closedDays = closedDays
@@ -5452,8 +5315,7 @@ public struct CreateJourneyOutput: Swift.Sendable {
 
     public init(
         journeyResponse: PinpointClientTypes.JourneyResponse? = nil
-    )
-    {
+    ) {
         self.journeyResponse = journeyResponse
     }
 }
@@ -5485,8 +5347,7 @@ extension PinpointClientTypes {
             sound: Swift.String? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.sound = sound
@@ -5529,8 +5390,7 @@ extension PinpointClientTypes {
             recommenderId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             templateDescription: Swift.String? = nil
-        )
-        {
+        ) {
             self.adm = adm
             self.apns = apns
             self.baidu = baidu
@@ -5555,8 +5415,7 @@ public struct CreatePushTemplateInput: Swift.Sendable {
     public init(
         pushNotificationTemplateRequest: PinpointClientTypes.PushNotificationTemplateRequest? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.pushNotificationTemplateRequest = pushNotificationTemplateRequest
         self.templateName = templateName
     }
@@ -5569,8 +5428,7 @@ public struct CreatePushTemplateOutput: Swift.Sendable {
 
     public init(
         createTemplateMessageBody: PinpointClientTypes.CreateTemplateMessageBody? = nil
-    )
-    {
+    ) {
         self.createTemplateMessageBody = createTemplateMessageBody
     }
 }
@@ -5621,8 +5479,7 @@ extension PinpointClientTypes {
             recommendationTransformerUri: Swift.String? = nil,
             recommendationsDisplayName: Swift.String? = nil,
             recommendationsPerMessage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.description = description
             self.name = name
@@ -5643,8 +5500,7 @@ public struct CreateRecommenderConfigurationInput: Swift.Sendable {
 
     public init(
         createRecommenderConfiguration: PinpointClientTypes.CreateRecommenderConfigurationShape? = nil
-    )
-    {
+    ) {
         self.createRecommenderConfiguration = createRecommenderConfiguration
     }
 }
@@ -5700,8 +5556,7 @@ extension PinpointClientTypes {
             recommendationTransformerUri: Swift.String? = nil,
             recommendationsDisplayName: Swift.String? = nil,
             recommendationsPerMessage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.creationDate = creationDate
             self.description = description
@@ -5725,8 +5580,7 @@ public struct CreateRecommenderConfigurationOutput: Swift.Sendable {
 
     public init(
         recommenderConfigurationResponse: PinpointClientTypes.RecommenderConfigurationResponse? = nil
-    )
-    {
+    ) {
         self.recommenderConfigurationResponse = recommenderConfigurationResponse
     }
 }
@@ -5744,8 +5598,7 @@ extension PinpointClientTypes {
         public init(
             id: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.id = id
             self.version = version
         }
@@ -5834,8 +5687,7 @@ extension PinpointClientTypes {
             sourceSegments: [PinpointClientTypes.SegmentReference]? = nil,
             sourceType: PinpointClientTypes.SourceType? = nil,
             type: PinpointClientTypes.ModelType? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.sourceSegments = sourceSegments
             self.sourceType = sourceType
@@ -5888,8 +5740,7 @@ extension PinpointClientTypes {
         public init(
             groups: [PinpointClientTypes.SegmentGroup]? = nil,
             include: PinpointClientTypes.Include? = nil
-        )
-        {
+        ) {
             self.groups = groups
             self.include = include
         }
@@ -5914,8 +5765,7 @@ extension PinpointClientTypes {
             name: Swift.String? = nil,
             segmentGroups: PinpointClientTypes.SegmentGroupList? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.name = name
             self.segmentGroups = segmentGroups
@@ -5935,8 +5785,7 @@ public struct CreateSegmentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         writeSegmentRequest: PinpointClientTypes.WriteSegmentRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.writeSegmentRequest = writeSegmentRequest
     }
@@ -5971,8 +5820,7 @@ extension PinpointClientTypes {
             roleArn: Swift.String? = nil,
             s3Url: Swift.String? = nil,
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.channelCounts = channelCounts
             self.externalId = externalId
             self.format = format
@@ -6063,8 +5911,7 @@ extension PinpointClientTypes {
             segmentType: PinpointClientTypes.SegmentType? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.creationDate = creationDate
@@ -6088,8 +5935,7 @@ public struct CreateSegmentOutput: Swift.Sendable {
 
     public init(
         segmentResponse: PinpointClientTypes.SegmentResponse? = nil
-    )
-    {
+    ) {
         self.segmentResponse = segmentResponse
     }
 }
@@ -6115,8 +5961,7 @@ extension PinpointClientTypes {
             recommenderId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             templateDescription: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.defaultSubstitutions = defaultSubstitutions
             self.recommenderId = recommenderId
@@ -6137,8 +5982,7 @@ public struct CreateSmsTemplateInput: Swift.Sendable {
     public init(
         smsTemplateRequest: PinpointClientTypes.SMSTemplateRequest? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.smsTemplateRequest = smsTemplateRequest
         self.templateName = templateName
     }
@@ -6151,8 +5995,7 @@ public struct CreateSmsTemplateOutput: Swift.Sendable {
 
     public init(
         createTemplateMessageBody: PinpointClientTypes.CreateTemplateMessageBody? = nil
-    )
-    {
+    ) {
         self.createTemplateMessageBody = createTemplateMessageBody
     }
 }
@@ -6181,8 +6024,7 @@ extension PinpointClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             templateDescription: Swift.String? = nil,
             voiceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.defaultSubstitutions = defaultSubstitutions
             self.languageCode = languageCode
@@ -6204,8 +6046,7 @@ public struct CreateVoiceTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         voiceTemplateRequest: PinpointClientTypes.VoiceTemplateRequest? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.voiceTemplateRequest = voiceTemplateRequest
     }
@@ -6218,8 +6059,7 @@ public struct CreateVoiceTemplateOutput: Swift.Sendable {
 
     public init(
         createTemplateMessageBody: PinpointClientTypes.CreateTemplateMessageBody? = nil
-    )
-    {
+    ) {
         self.createTemplateMessageBody = createTemplateMessageBody
     }
 }
@@ -6236,8 +6076,7 @@ extension PinpointClientTypes {
         public init(
             body: Swift.String? = nil,
             substitutions: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.body = body
             self.substitutions = substitutions
         }
@@ -6277,8 +6116,7 @@ extension PinpointClientTypes {
             substitutions: [Swift.String: [Swift.String]]? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.data = data
@@ -6297,8 +6135,7 @@ public struct DeleteAdmChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6310,8 +6147,7 @@ public struct DeleteAdmChannelOutput: Swift.Sendable {
 
     public init(
         admChannelResponse: PinpointClientTypes.ADMChannelResponse? = nil
-    )
-    {
+    ) {
         self.admChannelResponse = admChannelResponse
     }
 }
@@ -6323,8 +6159,7 @@ public struct DeleteApnsChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6336,8 +6171,7 @@ public struct DeleteApnsChannelOutput: Swift.Sendable {
 
     public init(
         apnsChannelResponse: PinpointClientTypes.APNSChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsChannelResponse = apnsChannelResponse
     }
 }
@@ -6349,8 +6183,7 @@ public struct DeleteApnsSandboxChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6362,8 +6195,7 @@ public struct DeleteApnsSandboxChannelOutput: Swift.Sendable {
 
     public init(
         apnsSandboxChannelResponse: PinpointClientTypes.APNSSandboxChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsSandboxChannelResponse = apnsSandboxChannelResponse
     }
 }
@@ -6375,8 +6207,7 @@ public struct DeleteApnsVoipChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6388,8 +6219,7 @@ public struct DeleteApnsVoipChannelOutput: Swift.Sendable {
 
     public init(
         apnsVoipChannelResponse: PinpointClientTypes.APNSVoipChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsVoipChannelResponse = apnsVoipChannelResponse
     }
 }
@@ -6401,8 +6231,7 @@ public struct DeleteApnsVoipSandboxChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6414,8 +6243,7 @@ public struct DeleteApnsVoipSandboxChannelOutput: Swift.Sendable {
 
     public init(
         apnsVoipSandboxChannelResponse: PinpointClientTypes.APNSVoipSandboxChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsVoipSandboxChannelResponse = apnsVoipSandboxChannelResponse
     }
 }
@@ -6427,8 +6255,7 @@ public struct DeleteAppInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6440,8 +6267,7 @@ public struct DeleteAppOutput: Swift.Sendable {
 
     public init(
         applicationResponse: PinpointClientTypes.ApplicationResponse? = nil
-    )
-    {
+    ) {
         self.applicationResponse = applicationResponse
     }
 }
@@ -6453,8 +6279,7 @@ public struct DeleteBaiduChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6466,8 +6291,7 @@ public struct DeleteBaiduChannelOutput: Swift.Sendable {
 
     public init(
         baiduChannelResponse: PinpointClientTypes.BaiduChannelResponse? = nil
-    )
-    {
+    ) {
         self.baiduChannelResponse = baiduChannelResponse
     }
 }
@@ -6483,8 +6307,7 @@ public struct DeleteCampaignInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         campaignId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
     }
@@ -6497,8 +6320,7 @@ public struct DeleteCampaignOutput: Swift.Sendable {
 
     public init(
         campaignResponse: PinpointClientTypes.CampaignResponse? = nil
-    )
-    {
+    ) {
         self.campaignResponse = campaignResponse
     }
 }
@@ -6510,8 +6332,7 @@ public struct DeleteEmailChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6571,8 +6392,7 @@ extension PinpointClientTypes {
             platform: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.configurationSet = configurationSet
             self.creationDate = creationDate
@@ -6600,8 +6420,7 @@ public struct DeleteEmailChannelOutput: Swift.Sendable {
 
     public init(
         emailChannelResponse: PinpointClientTypes.EmailChannelResponse? = nil
-    )
-    {
+    ) {
         self.emailChannelResponse = emailChannelResponse
     }
 }
@@ -6622,8 +6441,7 @@ public struct DeleteEmailTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -6641,8 +6459,7 @@ extension PinpointClientTypes {
         public init(
             message: Swift.String? = nil,
             requestID: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.requestID = requestID
         }
@@ -6656,8 +6473,7 @@ public struct DeleteEmailTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -6673,8 +6489,7 @@ public struct DeleteEndpointInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endpointId = endpointId
     }
@@ -6710,8 +6525,7 @@ extension PinpointClientTypes {
             platform: Swift.String? = nil,
             platformVersion: Swift.String? = nil,
             timezone: Swift.String? = nil
-        )
-        {
+        ) {
             self.appVersion = appVersion
             self.locale = locale
             self.make = make
@@ -6748,8 +6562,7 @@ extension PinpointClientTypes {
             longitude: Swift.Double? = nil,
             postalCode: Swift.String? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.city = city
             self.country = country
             self.latitude = latitude
@@ -6772,8 +6585,7 @@ extension PinpointClientTypes {
         public init(
             userAttributes: [Swift.String: [Swift.String]]? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.userAttributes = userAttributes
             self.userId = userId
         }
@@ -6831,8 +6643,7 @@ extension PinpointClientTypes {
             optOut: Swift.String? = nil,
             requestId: Swift.String? = nil,
             user: PinpointClientTypes.EndpointUser? = nil
-        )
-        {
+        ) {
             self.address = address
             self.applicationId = applicationId
             self.attributes = attributes
@@ -6859,8 +6670,7 @@ public struct DeleteEndpointOutput: Swift.Sendable {
 
     public init(
         endpointResponse: PinpointClientTypes.EndpointResponse? = nil
-    )
-    {
+    ) {
         self.endpointResponse = endpointResponse
     }
 }
@@ -6872,8 +6682,7 @@ public struct DeleteEventStreamInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6905,8 +6714,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             lastUpdatedBy: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.destinationStreamArn = destinationStreamArn
             self.externalId = externalId
@@ -6924,8 +6732,7 @@ public struct DeleteEventStreamOutput: Swift.Sendable {
 
     public init(
         eventStream: PinpointClientTypes.EventStream? = nil
-    )
-    {
+    ) {
         self.eventStream = eventStream
     }
 }
@@ -6937,8 +6744,7 @@ public struct DeleteGcmChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -6989,8 +6795,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.credential = credential
@@ -7015,8 +6820,7 @@ public struct DeleteGcmChannelOutput: Swift.Sendable {
 
     public init(
         gcmChannelResponse: PinpointClientTypes.GCMChannelResponse? = nil
-    )
-    {
+    ) {
         self.gcmChannelResponse = gcmChannelResponse
     }
 }
@@ -7037,8 +6841,7 @@ public struct DeleteInAppTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -7051,8 +6854,7 @@ public struct DeleteInAppTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -7068,8 +6870,7 @@ public struct DeleteJourneyInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         journeyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
     }
@@ -7082,8 +6883,7 @@ public struct DeleteJourneyOutput: Swift.Sendable {
 
     public init(
         journeyResponse: PinpointClientTypes.JourneyResponse? = nil
-    )
-    {
+    ) {
         self.journeyResponse = journeyResponse
     }
 }
@@ -7104,8 +6904,7 @@ public struct DeletePushTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -7118,8 +6917,7 @@ public struct DeletePushTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -7131,8 +6929,7 @@ public struct DeleteRecommenderConfigurationInput: Swift.Sendable {
 
     public init(
         recommenderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.recommenderId = recommenderId
     }
 }
@@ -7144,8 +6941,7 @@ public struct DeleteRecommenderConfigurationOutput: Swift.Sendable {
 
     public init(
         recommenderConfigurationResponse: PinpointClientTypes.RecommenderConfigurationResponse? = nil
-    )
-    {
+    ) {
         self.recommenderConfigurationResponse = recommenderConfigurationResponse
     }
 }
@@ -7161,8 +6957,7 @@ public struct DeleteSegmentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         segmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.segmentId = segmentId
     }
@@ -7175,8 +6970,7 @@ public struct DeleteSegmentOutput: Swift.Sendable {
 
     public init(
         segmentResponse: PinpointClientTypes.SegmentResponse? = nil
-    )
-    {
+    ) {
         self.segmentResponse = segmentResponse
     }
 }
@@ -7188,8 +6982,7 @@ public struct DeleteSmsChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -7243,8 +7036,7 @@ extension PinpointClientTypes {
             shortCode: Swift.String? = nil,
             transactionalMessagesPerSecond: Swift.Int? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.enabled = enabled
@@ -7270,8 +7062,7 @@ public struct DeleteSmsChannelOutput: Swift.Sendable {
 
     public init(
         smsChannelResponse: PinpointClientTypes.SMSChannelResponse? = nil
-    )
-    {
+    ) {
         self.smsChannelResponse = smsChannelResponse
     }
 }
@@ -7292,8 +7083,7 @@ public struct DeleteSmsTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -7306,8 +7096,7 @@ public struct DeleteSmsTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -7323,8 +7112,7 @@ public struct DeleteUserEndpointsInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.userId = userId
     }
@@ -7340,8 +7128,7 @@ extension PinpointClientTypes {
 
         public init(
             item: [PinpointClientTypes.EndpointResponse]? = nil
-        )
-        {
+        ) {
             self.item = item
         }
     }
@@ -7354,8 +7141,7 @@ public struct DeleteUserEndpointsOutput: Swift.Sendable {
 
     public init(
         endpointsResponse: PinpointClientTypes.EndpointsResponse? = nil
-    )
-    {
+    ) {
         self.endpointsResponse = endpointsResponse
     }
 }
@@ -7367,8 +7153,7 @@ public struct DeleteVoiceChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -7410,8 +7195,7 @@ extension PinpointClientTypes {
             lastModifiedDate: Swift.String? = nil,
             platform: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationDate = creationDate
             self.enabled = enabled
@@ -7433,8 +7217,7 @@ public struct DeleteVoiceChannelOutput: Swift.Sendable {
 
     public init(
         voiceChannelResponse: PinpointClientTypes.VoiceChannelResponse? = nil
-    )
-    {
+    ) {
         self.voiceChannelResponse = voiceChannelResponse
     }
 }
@@ -7455,8 +7238,7 @@ public struct DeleteVoiceTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -7469,8 +7251,7 @@ public struct DeleteVoiceTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -7528,8 +7309,7 @@ extension PinpointClientTypes {
 
         public init(
             data: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.data = data
         }
     }
@@ -7547,8 +7327,7 @@ extension PinpointClientTypes {
         public init(
             charset: Swift.String? = nil,
             data: Swift.String? = nil
-        )
-        {
+        ) {
             self.charset = charset
             self.data = data
         }
@@ -7573,8 +7352,7 @@ extension PinpointClientTypes {
             htmlPart: PinpointClientTypes.SimpleEmailPart? = nil,
             subject: PinpointClientTypes.SimpleEmailPart? = nil,
             textPart: PinpointClientTypes.SimpleEmailPart? = nil
-        )
-        {
+        ) {
             self.headers = headers
             self.htmlPart = htmlPart
             self.subject = subject
@@ -7610,8 +7388,7 @@ extension PinpointClientTypes {
             replyToAddresses: [Swift.String]? = nil,
             simpleEmail: PinpointClientTypes.SimpleEmail? = nil,
             substitutions: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.body = body
             self.feedbackForwardingAddress = feedbackForwardingAddress
             self.fromAddress = fromAddress
@@ -7691,8 +7468,7 @@ extension PinpointClientTypes {
             timeToLive: Swift.Int? = nil,
             title: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.body = body
             self.collapseKey = collapseKey
@@ -7748,8 +7524,7 @@ extension PinpointClientTypes {
             senderId: Swift.String? = nil,
             substitutions: [Swift.String: [Swift.String]]? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.entityId = entityId
             self.keyword = keyword
@@ -7784,8 +7559,7 @@ extension PinpointClientTypes {
             originationNumber: Swift.String? = nil,
             substitutions: [Swift.String: [Swift.String]]? = nil,
             voiceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.languageCode = languageCode
             self.originationNumber = originationNumber
@@ -7828,8 +7602,7 @@ extension PinpointClientTypes {
             gcmMessage: PinpointClientTypes.GCMMessage? = nil,
             smsMessage: PinpointClientTypes.SMSMessage? = nil,
             voiceMessage: PinpointClientTypes.VoiceMessage? = nil
-        )
-        {
+        ) {
             self.admMessage = admMessage
             self.apnsMessage = apnsMessage
             self.baiduMessage = baiduMessage
@@ -7869,8 +7642,7 @@ extension PinpointClientTypes {
             identity: Swift.String? = nil,
             orchestrationSendingRoleArn: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.configurationSet = configurationSet
             self.enabled = enabled
             self.fromAddress = fromAddress
@@ -7971,8 +7743,7 @@ extension PinpointClientTypes {
             templateType: PinpointClientTypes.TemplateType? = nil,
             textPart: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDate = creationDate
             self.defaultSubstitutions = defaultSubstitutions
@@ -8033,8 +7804,7 @@ extension PinpointClientTypes {
             optOut: Swift.String? = nil,
             requestId: Swift.String? = nil,
             user: PinpointClientTypes.EndpointUser? = nil
-        )
-        {
+        ) {
             self.address = address
             self.attributes = attributes
             self.channelType = channelType
@@ -8061,8 +7831,7 @@ extension PinpointClientTypes {
 
         public init(
             item: [PinpointClientTypes.EndpointBatchItem]? = nil
-        )
-        {
+        ) {
             self.item = item
         }
     }
@@ -8080,8 +7849,7 @@ extension PinpointClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: Swift.Int? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -8128,8 +7896,7 @@ extension PinpointClientTypes {
             statusCode: Swift.Int? = nil,
             statusMessage: Swift.String? = nil,
             updatedToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.address = address
             self.deliveryStatus = deliveryStatus
             self.messageId = messageId
@@ -8179,8 +7946,7 @@ extension PinpointClientTypes {
             optOut: Swift.String? = nil,
             requestId: Swift.String? = nil,
             user: PinpointClientTypes.EndpointUser? = nil
-        )
-        {
+        ) {
             self.address = address
             self.attributes = attributes
             self.channelType = channelType
@@ -8217,8 +7983,7 @@ extension PinpointClientTypes {
             rawContent: Swift.String? = nil,
             substitutions: [Swift.String: [Swift.String]]? = nil,
             titleOverride: Swift.String? = nil
-        )
-        {
+        ) {
             self.bodyOverride = bodyOverride
             self.context = context
             self.rawContent = rawContent
@@ -8248,8 +8013,7 @@ extension PinpointClientTypes {
             id: Swift.String? = nil,
             startTimestamp: Swift.String? = nil,
             stopTimestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.id = id
             self.startTimestamp = startTimestamp
@@ -8296,8 +8060,7 @@ extension PinpointClientTypes {
             sdkName: Swift.String? = nil,
             session: PinpointClientTypes.Session? = nil,
             timestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.appPackageName = appPackageName
             self.appTitle = appTitle
             self.appVersionCode = appVersionCode
@@ -8324,8 +8087,7 @@ extension PinpointClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: Swift.Int? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -8371,8 +8133,7 @@ extension PinpointClientTypes {
             optOut: Swift.String? = nil,
             requestId: Swift.String? = nil,
             user: PinpointClientTypes.EndpointUser? = nil
-        )
-        {
+        ) {
             self.address = address
             self.attributes = attributes
             self.channelType = channelType
@@ -8402,8 +8163,7 @@ extension PinpointClientTypes {
         public init(
             endpoint: PinpointClientTypes.PublicEndpoint? = nil,
             events: [Swift.String: PinpointClientTypes.Event]? = nil
-        )
-        {
+        ) {
             self.endpoint = endpoint
             self.events = events
         }
@@ -8420,8 +8180,7 @@ extension PinpointClientTypes {
 
         public init(
             batchItem: [Swift.String: PinpointClientTypes.EventsBatch]? = nil
-        )
-        {
+        ) {
             self.batchItem = batchItem
         }
     }
@@ -8439,8 +8198,7 @@ extension PinpointClientTypes {
         public init(
             endpointItemResponse: PinpointClientTypes.EndpointItemResponse? = nil,
             eventsItemResponse: [Swift.String: PinpointClientTypes.EventItemResponse]? = nil
-        )
-        {
+        ) {
             self.endpointItemResponse = endpointItemResponse
             self.eventsItemResponse = eventsItemResponse
         }
@@ -8456,8 +8214,7 @@ extension PinpointClientTypes {
 
         public init(
             results: [Swift.String: PinpointClientTypes.ItemResponse]? = nil
-        )
-        {
+        ) {
             self.results = results
         }
     }
@@ -8476,8 +8233,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.ExportJobResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -8502,8 +8258,7 @@ extension PinpointClientTypes {
             defaultAuthenticationMethod: Swift.String? = nil,
             enabled: Swift.Bool? = nil,
             serviceJson: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
             self.defaultAuthenticationMethod = defaultAuthenticationMethod
             self.enabled = enabled
@@ -8519,8 +8274,7 @@ public struct GetAdmChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8532,8 +8286,7 @@ public struct GetAdmChannelOutput: Swift.Sendable {
 
     public init(
         admChannelResponse: PinpointClientTypes.ADMChannelResponse? = nil
-    )
-    {
+    ) {
         self.admChannelResponse = admChannelResponse
     }
 }
@@ -8545,8 +8298,7 @@ public struct GetApnsChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8558,8 +8310,7 @@ public struct GetApnsChannelOutput: Swift.Sendable {
 
     public init(
         apnsChannelResponse: PinpointClientTypes.APNSChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsChannelResponse = apnsChannelResponse
     }
 }
@@ -8571,8 +8322,7 @@ public struct GetApnsSandboxChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8584,8 +8334,7 @@ public struct GetApnsSandboxChannelOutput: Swift.Sendable {
 
     public init(
         apnsSandboxChannelResponse: PinpointClientTypes.APNSSandboxChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsSandboxChannelResponse = apnsSandboxChannelResponse
     }
 }
@@ -8597,8 +8346,7 @@ public struct GetApnsVoipChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8610,8 +8358,7 @@ public struct GetApnsVoipChannelOutput: Swift.Sendable {
 
     public init(
         apnsVoipChannelResponse: PinpointClientTypes.APNSVoipChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsVoipChannelResponse = apnsVoipChannelResponse
     }
 }
@@ -8623,8 +8370,7 @@ public struct GetApnsVoipSandboxChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8636,8 +8382,7 @@ public struct GetApnsVoipSandboxChannelOutput: Swift.Sendable {
 
     public init(
         apnsVoipSandboxChannelResponse: PinpointClientTypes.APNSVoipSandboxChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsVoipSandboxChannelResponse = apnsVoipSandboxChannelResponse
     }
 }
@@ -8649,8 +8394,7 @@ public struct GetAppInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8662,8 +8406,7 @@ public struct GetAppOutput: Swift.Sendable {
 
     public init(
         applicationResponse: PinpointClientTypes.ApplicationResponse? = nil
-    )
-    {
+    ) {
         self.applicationResponse = applicationResponse
     }
 }
@@ -8691,8 +8434,7 @@ public struct GetApplicationDateRangeKpiInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endTime = endTime
         self.kpiName = kpiName
@@ -8709,8 +8451,7 @@ public struct GetApplicationDateRangeKpiOutput: Swift.Sendable {
 
     public init(
         applicationDateRangeKpiResponse: PinpointClientTypes.ApplicationDateRangeKpiResponse? = nil
-    )
-    {
+    ) {
         self.applicationDateRangeKpiResponse = applicationDateRangeKpiResponse
     }
 }
@@ -8722,8 +8463,7 @@ public struct GetApplicationSettingsInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8735,8 +8475,7 @@ public struct GetApplicationSettingsOutput: Swift.Sendable {
 
     public init(
         applicationSettingsResource: PinpointClientTypes.ApplicationSettingsResource? = nil
-    )
-    {
+    ) {
         self.applicationSettingsResource = applicationSettingsResource
     }
 }
@@ -8750,8 +8489,7 @@ public struct GetAppsInput: Swift.Sendable {
     public init(
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.pageSize = pageSize
         self.token = token
     }
@@ -8764,8 +8502,7 @@ public struct GetAppsOutput: Swift.Sendable {
 
     public init(
         applicationsResponse: PinpointClientTypes.ApplicationsResponse? = nil
-    )
-    {
+    ) {
         self.applicationsResponse = applicationsResponse
     }
 }
@@ -8777,8 +8514,7 @@ public struct GetBaiduChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -8790,8 +8526,7 @@ public struct GetBaiduChannelOutput: Swift.Sendable {
 
     public init(
         baiduChannelResponse: PinpointClientTypes.BaiduChannelResponse? = nil
-    )
-    {
+    ) {
         self.baiduChannelResponse = baiduChannelResponse
     }
 }
@@ -8807,8 +8542,7 @@ public struct GetCampaignInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         campaignId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
     }
@@ -8821,8 +8555,7 @@ public struct GetCampaignOutput: Swift.Sendable {
 
     public init(
         campaignResponse: PinpointClientTypes.CampaignResponse? = nil
-    )
-    {
+    ) {
         self.campaignResponse = campaignResponse
     }
 }
@@ -8844,8 +8577,7 @@ public struct GetCampaignActivitiesInput: Swift.Sendable {
         campaignId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
         self.pageSize = pageSize
@@ -8860,8 +8592,7 @@ public struct GetCampaignActivitiesOutput: Swift.Sendable {
 
     public init(
         activitiesResponse: PinpointClientTypes.ActivitiesResponse? = nil
-    )
-    {
+    ) {
         self.activitiesResponse = activitiesResponse
     }
 }
@@ -8893,8 +8624,7 @@ public struct GetCampaignDateRangeKpiInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
         self.endTime = endTime
@@ -8912,8 +8642,7 @@ public struct GetCampaignDateRangeKpiOutput: Swift.Sendable {
 
     public init(
         campaignDateRangeKpiResponse: PinpointClientTypes.CampaignDateRangeKpiResponse? = nil
-    )
-    {
+    ) {
         self.campaignDateRangeKpiResponse = campaignDateRangeKpiResponse
     }
 }
@@ -8931,8 +8660,7 @@ public struct GetCampaignsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.token = token
@@ -8946,8 +8674,7 @@ public struct GetCampaignsOutput: Swift.Sendable {
 
     public init(
         campaignsResponse: PinpointClientTypes.CampaignsResponse? = nil
-    )
-    {
+    ) {
         self.campaignsResponse = campaignsResponse
     }
 }
@@ -8967,8 +8694,7 @@ public struct GetCampaignVersionInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         campaignId: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
         self.version = version
@@ -8982,8 +8708,7 @@ public struct GetCampaignVersionOutput: Swift.Sendable {
 
     public init(
         campaignResponse: PinpointClientTypes.CampaignResponse? = nil
-    )
-    {
+    ) {
         self.campaignResponse = campaignResponse
     }
 }
@@ -9005,8 +8730,7 @@ public struct GetCampaignVersionsInput: Swift.Sendable {
         campaignId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
         self.pageSize = pageSize
@@ -9021,8 +8745,7 @@ public struct GetCampaignVersionsOutput: Swift.Sendable {
 
     public init(
         campaignsResponse: PinpointClientTypes.CampaignsResponse? = nil
-    )
-    {
+    ) {
         self.campaignsResponse = campaignsResponse
     }
 }
@@ -9034,8 +8757,7 @@ public struct GetChannelsInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -9047,8 +8769,7 @@ public struct GetChannelsOutput: Swift.Sendable {
 
     public init(
         channelsResponse: PinpointClientTypes.ChannelsResponse? = nil
-    )
-    {
+    ) {
         self.channelsResponse = channelsResponse
     }
 }
@@ -9060,8 +8781,7 @@ public struct GetEmailChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -9073,8 +8793,7 @@ public struct GetEmailChannelOutput: Swift.Sendable {
 
     public init(
         emailChannelResponse: PinpointClientTypes.EmailChannelResponse? = nil
-    )
-    {
+    ) {
         self.emailChannelResponse = emailChannelResponse
     }
 }
@@ -9095,8 +8814,7 @@ public struct GetEmailTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -9109,8 +8827,7 @@ public struct GetEmailTemplateOutput: Swift.Sendable {
 
     public init(
         emailTemplateResponse: PinpointClientTypes.EmailTemplateResponse? = nil
-    )
-    {
+    ) {
         self.emailTemplateResponse = emailTemplateResponse
     }
 }
@@ -9126,8 +8843,7 @@ public struct GetEndpointInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endpointId = endpointId
     }
@@ -9140,8 +8856,7 @@ public struct GetEndpointOutput: Swift.Sendable {
 
     public init(
         endpointResponse: PinpointClientTypes.EndpointResponse? = nil
-    )
-    {
+    ) {
         self.endpointResponse = endpointResponse
     }
 }
@@ -9153,8 +8868,7 @@ public struct GetEventStreamInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -9166,8 +8880,7 @@ public struct GetEventStreamOutput: Swift.Sendable {
 
     public init(
         eventStream: PinpointClientTypes.EventStream? = nil
-    )
-    {
+    ) {
         self.eventStream = eventStream
     }
 }
@@ -9183,8 +8896,7 @@ public struct GetExportJobInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.jobId = jobId
     }
@@ -9197,8 +8909,7 @@ public struct GetExportJobOutput: Swift.Sendable {
 
     public init(
         exportJobResponse: PinpointClientTypes.ExportJobResponse? = nil
-    )
-    {
+    ) {
         self.exportJobResponse = exportJobResponse
     }
 }
@@ -9216,8 +8927,7 @@ public struct GetExportJobsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.token = token
@@ -9231,8 +8941,7 @@ public struct GetExportJobsOutput: Swift.Sendable {
 
     public init(
         exportJobsResponse: PinpointClientTypes.ExportJobsResponse? = nil
-    )
-    {
+    ) {
         self.exportJobsResponse = exportJobsResponse
     }
 }
@@ -9244,8 +8953,7 @@ public struct GetGcmChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -9257,8 +8965,7 @@ public struct GetGcmChannelOutput: Swift.Sendable {
 
     public init(
         gcmChannelResponse: PinpointClientTypes.GCMChannelResponse? = nil
-    )
-    {
+    ) {
         self.gcmChannelResponse = gcmChannelResponse
     }
 }
@@ -9274,8 +8981,7 @@ public struct GetImportJobInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.jobId = jobId
     }
@@ -9288,8 +8994,7 @@ public struct GetImportJobOutput: Swift.Sendable {
 
     public init(
         importJobResponse: PinpointClientTypes.ImportJobResponse? = nil
-    )
-    {
+    ) {
         self.importJobResponse = importJobResponse
     }
 }
@@ -9307,8 +9012,7 @@ public struct GetImportJobsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.token = token
@@ -9328,8 +9032,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.ImportJobResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -9343,8 +9046,7 @@ public struct GetImportJobsOutput: Swift.Sendable {
 
     public init(
         importJobsResponse: PinpointClientTypes.ImportJobsResponse? = nil
-    )
-    {
+    ) {
         self.importJobsResponse = importJobsResponse
     }
 }
@@ -9360,8 +9062,7 @@ public struct GetInAppMessagesInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endpointId = endpointId
     }
@@ -9382,8 +9083,7 @@ extension PinpointClientTypes {
             content: [PinpointClientTypes.InAppMessageContent]? = nil,
             customConfig: [Swift.String: Swift.String]? = nil,
             layout: PinpointClientTypes.Layout? = nil
-        )
-        {
+        ) {
             self.content = content
             self.customConfig = customConfig
             self.layout = layout
@@ -9406,8 +9106,7 @@ extension PinpointClientTypes {
             endDate: Swift.String? = nil,
             eventFilter: PinpointClientTypes.CampaignEventFilter? = nil,
             quietTime: PinpointClientTypes.QuietTime? = nil
-        )
-        {
+        ) {
             self.endDate = endDate
             self.eventFilter = eventFilter
             self.quietTime = quietTime
@@ -9445,8 +9144,7 @@ extension PinpointClientTypes {
             sessionCap: Swift.Int? = nil,
             totalCap: Swift.Int? = nil,
             treatmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.campaignId = campaignId
             self.dailyCap = dailyCap
             self.inAppMessage = inAppMessage
@@ -9468,8 +9166,7 @@ extension PinpointClientTypes {
 
         public init(
             inAppMessageCampaigns: [PinpointClientTypes.InAppMessageCampaign]? = nil
-        )
-        {
+        ) {
             self.inAppMessageCampaigns = inAppMessageCampaigns
         }
     }
@@ -9482,8 +9179,7 @@ public struct GetInAppMessagesOutput: Swift.Sendable {
 
     public init(
         inAppMessagesResponse: PinpointClientTypes.InAppMessagesResponse? = nil
-    )
-    {
+    ) {
         self.inAppMessagesResponse = inAppMessagesResponse
     }
 }
@@ -9504,8 +9200,7 @@ public struct GetInAppTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -9554,8 +9249,7 @@ extension PinpointClientTypes {
             templateName: Swift.String? = nil,
             templateType: PinpointClientTypes.TemplateType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.content = content
             self.creationDate = creationDate
@@ -9578,8 +9272,7 @@ public struct GetInAppTemplateOutput: Swift.Sendable {
 
     public init(
         inAppTemplateResponse: PinpointClientTypes.InAppTemplateResponse? = nil
-    )
-    {
+    ) {
         self.inAppTemplateResponse = inAppTemplateResponse
     }
 }
@@ -9595,8 +9288,7 @@ public struct GetJourneyInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         journeyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
     }
@@ -9609,8 +9301,7 @@ public struct GetJourneyOutput: Swift.Sendable {
 
     public init(
         journeyResponse: PinpointClientTypes.JourneyResponse? = nil
-    )
-    {
+    ) {
         self.journeyResponse = journeyResponse
     }
 }
@@ -9642,8 +9333,7 @@ public struct GetJourneyDateRangeKpiInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endTime = endTime
         self.journeyId = journeyId
@@ -9687,8 +9377,7 @@ extension PinpointClientTypes {
             kpiResult: PinpointClientTypes.BaseKpiResult? = nil,
             nextToken: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.endTime = endTime
             self.journeyId = journeyId
@@ -9707,8 +9396,7 @@ public struct GetJourneyDateRangeKpiOutput: Swift.Sendable {
 
     public init(
         journeyDateRangeKpiResponse: PinpointClientTypes.JourneyDateRangeKpiResponse? = nil
-    )
-    {
+    ) {
         self.journeyDateRangeKpiResponse = journeyDateRangeKpiResponse
     }
 }
@@ -9734,8 +9422,7 @@ public struct GetJourneyExecutionActivityMetricsInput: Swift.Sendable {
         journeyId: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyActivityId = journeyActivityId
         self.journeyId = journeyId
@@ -9786,8 +9473,7 @@ extension PinpointClientTypes {
             journeyId: Swift.String? = nil,
             lastEvaluatedTime: Swift.String? = nil,
             metrics: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.activityType = activityType
             self.applicationId = applicationId
             self.journeyActivityId = journeyActivityId
@@ -9805,8 +9491,7 @@ public struct GetJourneyExecutionActivityMetricsOutput: Swift.Sendable {
 
     public init(
         journeyExecutionActivityMetricsResponse: PinpointClientTypes.JourneyExecutionActivityMetricsResponse? = nil
-    )
-    {
+    ) {
         self.journeyExecutionActivityMetricsResponse = journeyExecutionActivityMetricsResponse
     }
 }
@@ -9828,8 +9513,7 @@ public struct GetJourneyExecutionMetricsInput: Swift.Sendable {
         journeyId: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
         self.nextToken = nextToken
@@ -9859,8 +9543,7 @@ extension PinpointClientTypes {
             journeyId: Swift.String? = nil,
             lastEvaluatedTime: Swift.String? = nil,
             metrics: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.journeyId = journeyId
             self.lastEvaluatedTime = lastEvaluatedTime
@@ -9876,8 +9559,7 @@ public struct GetJourneyExecutionMetricsOutput: Swift.Sendable {
 
     public init(
         journeyExecutionMetricsResponse: PinpointClientTypes.JourneyExecutionMetricsResponse? = nil
-    )
-    {
+    ) {
         self.journeyExecutionMetricsResponse = journeyExecutionMetricsResponse
     }
 }
@@ -9907,8 +9589,7 @@ public struct GetJourneyRunExecutionActivityMetricsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         runId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyActivityId = journeyActivityId
         self.journeyId = journeyId
@@ -9964,8 +9645,7 @@ extension PinpointClientTypes {
             lastEvaluatedTime: Swift.String? = nil,
             metrics: [Swift.String: Swift.String]? = nil,
             runId: Swift.String? = nil
-        )
-        {
+        ) {
             self.activityType = activityType
             self.applicationId = applicationId
             self.journeyActivityId = journeyActivityId
@@ -9984,8 +9664,7 @@ public struct GetJourneyRunExecutionActivityMetricsOutput: Swift.Sendable {
 
     public init(
         journeyRunExecutionActivityMetricsResponse: PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse? = nil
-    )
-    {
+    ) {
         self.journeyRunExecutionActivityMetricsResponse = journeyRunExecutionActivityMetricsResponse
     }
 }
@@ -10011,8 +9690,7 @@ public struct GetJourneyRunExecutionMetricsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         runId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
         self.nextToken = nextToken
@@ -10047,8 +9725,7 @@ extension PinpointClientTypes {
             lastEvaluatedTime: Swift.String? = nil,
             metrics: [Swift.String: Swift.String]? = nil,
             runId: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.journeyId = journeyId
             self.lastEvaluatedTime = lastEvaluatedTime
@@ -10065,8 +9742,7 @@ public struct GetJourneyRunExecutionMetricsOutput: Swift.Sendable {
 
     public init(
         journeyRunExecutionMetricsResponse: PinpointClientTypes.JourneyRunExecutionMetricsResponse? = nil
-    )
-    {
+    ) {
         self.journeyRunExecutionMetricsResponse = journeyRunExecutionMetricsResponse
     }
 }
@@ -10088,8 +9764,7 @@ public struct GetJourneyRunsInput: Swift.Sendable {
         journeyId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
         self.pageSize = pageSize
@@ -10154,8 +9829,7 @@ extension PinpointClientTypes {
             lastUpdateTime: Swift.String? = nil,
             runId: Swift.String? = nil,
             status: PinpointClientTypes.JourneyRunStatus? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.lastUpdateTime = lastUpdateTime
             self.runId = runId
@@ -10177,8 +9851,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.JourneyRunResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -10192,8 +9865,7 @@ public struct GetJourneyRunsOutput: Swift.Sendable {
 
     public init(
         journeyRunsResponse: PinpointClientTypes.JourneyRunsResponse? = nil
-    )
-    {
+    ) {
         self.journeyRunsResponse = journeyRunsResponse
     }
 }
@@ -10214,8 +9886,7 @@ public struct GetPushTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -10276,8 +9947,7 @@ extension PinpointClientTypes {
             templateName: Swift.String? = nil,
             templateType: PinpointClientTypes.TemplateType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.adm = adm
             self.apns = apns
             self.arn = arn
@@ -10304,8 +9974,7 @@ public struct GetPushTemplateOutput: Swift.Sendable {
 
     public init(
         pushNotificationTemplateResponse: PinpointClientTypes.PushNotificationTemplateResponse? = nil
-    )
-    {
+    ) {
         self.pushNotificationTemplateResponse = pushNotificationTemplateResponse
     }
 }
@@ -10317,8 +9986,7 @@ public struct GetRecommenderConfigurationInput: Swift.Sendable {
 
     public init(
         recommenderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.recommenderId = recommenderId
     }
 }
@@ -10330,8 +9998,7 @@ public struct GetRecommenderConfigurationOutput: Swift.Sendable {
 
     public init(
         recommenderConfigurationResponse: PinpointClientTypes.RecommenderConfigurationResponse? = nil
-    )
-    {
+    ) {
         self.recommenderConfigurationResponse = recommenderConfigurationResponse
     }
 }
@@ -10345,8 +10012,7 @@ public struct GetRecommenderConfigurationsInput: Swift.Sendable {
     public init(
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.pageSize = pageSize
         self.token = token
     }
@@ -10365,8 +10031,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.RecommenderConfigurationResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -10380,8 +10045,7 @@ public struct GetRecommenderConfigurationsOutput: Swift.Sendable {
 
     public init(
         listRecommenderConfigurationsResponse: PinpointClientTypes.ListRecommenderConfigurationsResponse? = nil
-    )
-    {
+    ) {
         self.listRecommenderConfigurationsResponse = listRecommenderConfigurationsResponse
     }
 }
@@ -10397,8 +10061,7 @@ public struct GetSegmentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         segmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.segmentId = segmentId
     }
@@ -10411,8 +10074,7 @@ public struct GetSegmentOutput: Swift.Sendable {
 
     public init(
         segmentResponse: PinpointClientTypes.SegmentResponse? = nil
-    )
-    {
+    ) {
         self.segmentResponse = segmentResponse
     }
 }
@@ -10434,8 +10096,7 @@ public struct GetSegmentExportJobsInput: Swift.Sendable {
         pageSize: Swift.String? = nil,
         segmentId: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.segmentId = segmentId
@@ -10450,8 +10111,7 @@ public struct GetSegmentExportJobsOutput: Swift.Sendable {
 
     public init(
         exportJobsResponse: PinpointClientTypes.ExportJobsResponse? = nil
-    )
-    {
+    ) {
         self.exportJobsResponse = exportJobsResponse
     }
 }
@@ -10473,8 +10133,7 @@ public struct GetSegmentImportJobsInput: Swift.Sendable {
         pageSize: Swift.String? = nil,
         segmentId: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.segmentId = segmentId
@@ -10489,8 +10148,7 @@ public struct GetSegmentImportJobsOutput: Swift.Sendable {
 
     public init(
         importJobsResponse: PinpointClientTypes.ImportJobsResponse? = nil
-    )
-    {
+    ) {
         self.importJobsResponse = importJobsResponse
     }
 }
@@ -10508,8 +10166,7 @@ public struct GetSegmentsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.token = token
@@ -10529,8 +10186,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.SegmentResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -10544,8 +10200,7 @@ public struct GetSegmentsOutput: Swift.Sendable {
 
     public init(
         segmentsResponse: PinpointClientTypes.SegmentsResponse? = nil
-    )
-    {
+    ) {
         self.segmentsResponse = segmentsResponse
     }
 }
@@ -10565,8 +10220,7 @@ public struct GetSegmentVersionInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         segmentId: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.segmentId = segmentId
         self.version = version
@@ -10580,8 +10234,7 @@ public struct GetSegmentVersionOutput: Swift.Sendable {
 
     public init(
         segmentResponse: PinpointClientTypes.SegmentResponse? = nil
-    )
-    {
+    ) {
         self.segmentResponse = segmentResponse
     }
 }
@@ -10603,8 +10256,7 @@ public struct GetSegmentVersionsInput: Swift.Sendable {
         pageSize: Swift.String? = nil,
         segmentId: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.segmentId = segmentId
@@ -10619,8 +10271,7 @@ public struct GetSegmentVersionsOutput: Swift.Sendable {
 
     public init(
         segmentsResponse: PinpointClientTypes.SegmentsResponse? = nil
-    )
-    {
+    ) {
         self.segmentsResponse = segmentsResponse
     }
 }
@@ -10632,8 +10283,7 @@ public struct GetSmsChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -10645,8 +10295,7 @@ public struct GetSmsChannelOutput: Swift.Sendable {
 
     public init(
         smsChannelResponse: PinpointClientTypes.SMSChannelResponse? = nil
-    )
-    {
+    ) {
         self.smsChannelResponse = smsChannelResponse
     }
 }
@@ -10667,8 +10316,7 @@ public struct GetSmsTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -10717,8 +10365,7 @@ extension PinpointClientTypes {
             templateName: Swift.String? = nil,
             templateType: PinpointClientTypes.TemplateType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.body = body
             self.creationDate = creationDate
@@ -10741,8 +10388,7 @@ public struct GetSmsTemplateOutput: Swift.Sendable {
 
     public init(
         smsTemplateResponse: PinpointClientTypes.SMSTemplateResponse? = nil
-    )
-    {
+    ) {
         self.smsTemplateResponse = smsTemplateResponse
     }
 }
@@ -10758,8 +10404,7 @@ public struct GetUserEndpointsInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.userId = userId
     }
@@ -10772,8 +10417,7 @@ public struct GetUserEndpointsOutput: Swift.Sendable {
 
     public init(
         endpointsResponse: PinpointClientTypes.EndpointsResponse? = nil
-    )
-    {
+    ) {
         self.endpointsResponse = endpointsResponse
     }
 }
@@ -10785,8 +10429,7 @@ public struct GetVoiceChannelInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -10798,8 +10441,7 @@ public struct GetVoiceChannelOutput: Swift.Sendable {
 
     public init(
         voiceChannelResponse: PinpointClientTypes.VoiceChannelResponse? = nil
-    )
-    {
+    ) {
         self.voiceChannelResponse = voiceChannelResponse
     }
 }
@@ -10820,8 +10462,7 @@ public struct GetVoiceTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.version = version
     }
@@ -10873,8 +10514,7 @@ extension PinpointClientTypes {
             templateType: PinpointClientTypes.TemplateType? = nil,
             version: Swift.String? = nil,
             voiceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.body = body
             self.creationDate = creationDate
@@ -10898,8 +10538,7 @@ public struct GetVoiceTemplateOutput: Swift.Sendable {
 
     public init(
         voiceTemplateResponse: PinpointClientTypes.VoiceTemplateResponse? = nil
-    )
-    {
+    ) {
         self.voiceTemplateResponse = voiceTemplateResponse
     }
 }
@@ -10917,8 +10556,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.JourneyResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -10934,8 +10572,7 @@ extension PinpointClientTypes {
 
         public init(
             state: PinpointClientTypes.State? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -10954,8 +10591,7 @@ public struct ListJourneysInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         pageSize: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pageSize = pageSize
         self.token = token
@@ -10969,8 +10605,7 @@ public struct ListJourneysOutput: Swift.Sendable {
 
     public init(
         journeysResponse: PinpointClientTypes.JourneysResponse? = nil
-    )
-    {
+    ) {
         self.journeysResponse = journeysResponse
     }
 }
@@ -11012,8 +10647,7 @@ extension PinpointClientTypes {
             templateName: Swift.String? = nil,
             templateType: PinpointClientTypes.TemplateType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDate = creationDate
             self.defaultSubstitutions = defaultSubstitutions
@@ -11058,8 +10692,7 @@ extension PinpointClientTypes {
             templateName: Swift.String? = nil,
             templateType: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.defaultSubstitutions = defaultSubstitutions
             self.lastModifiedDate = lastModifiedDate
@@ -11078,8 +10711,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -11094,8 +10726,7 @@ extension PinpointClientTypes {
 
         public init(
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.tags = tags
         }
     }
@@ -11108,8 +10739,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tagsModel: PinpointClientTypes.TagsModel? = nil
-    )
-    {
+    ) {
         self.tagsModel = tagsModel
     }
 }
@@ -11129,8 +10759,7 @@ public struct ListTemplatesInput: Swift.Sendable {
         pageSize: Swift.String? = nil,
         `prefix`: Swift.String? = nil,
         templateType: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
         self.`prefix` = `prefix`
@@ -11151,8 +10780,7 @@ extension PinpointClientTypes {
         public init(
             item: [PinpointClientTypes.TemplateResponse]? = nil,
             nextToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.nextToken = nextToken
         }
@@ -11166,8 +10794,7 @@ public struct ListTemplatesOutput: Swift.Sendable {
 
     public init(
         templatesResponse: PinpointClientTypes.TemplatesResponse? = nil
-    )
-    {
+    ) {
         self.templatesResponse = templatesResponse
     }
 }
@@ -11189,8 +10816,7 @@ public struct ListTemplateVersionsInput: Swift.Sendable {
         pageSize: Swift.String? = nil,
         templateName: Swift.String? = nil,
         templateType: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
         self.templateName = templateName
@@ -11217,8 +10843,7 @@ extension PinpointClientTypes {
             message: Swift.String? = nil,
             nextToken: Swift.String? = nil,
             requestID: Swift.String? = nil
-        )
-        {
+        ) {
             self.item = item
             self.message = message
             self.nextToken = nextToken
@@ -11234,8 +10859,7 @@ public struct ListTemplateVersionsOutput: Swift.Sendable {
 
     public init(
         templateVersionsResponse: PinpointClientTypes.TemplateVersionsResponse? = nil
-    )
-    {
+    ) {
         self.templateVersionsResponse = templateVersionsResponse
     }
 }
@@ -11277,8 +10901,7 @@ extension PinpointClientTypes {
             statusCode: Swift.Int? = nil,
             statusMessage: Swift.String? = nil,
             updatedToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryStatus = deliveryStatus
             self.messageId = messageId
             self.statusCode = statusCode
@@ -11313,8 +10936,7 @@ extension PinpointClientTypes {
             messageConfiguration: PinpointClientTypes.DirectMessageConfiguration? = nil,
             templateConfiguration: PinpointClientTypes.TemplateConfiguration? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.addresses = addresses
             self.context = context
             self.endpoints = endpoints
@@ -11344,8 +10966,7 @@ extension PinpointClientTypes {
             endpointResult: [Swift.String: PinpointClientTypes.EndpointMessageResult]? = nil,
             requestId: Swift.String? = nil,
             result: [Swift.String: PinpointClientTypes.MessageResult]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.endpointResult = endpointResult
             self.requestId = requestId
@@ -11366,8 +10987,7 @@ extension PinpointClientTypes {
         public init(
             isoCountryCode: Swift.String? = nil,
             phoneNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.isoCountryCode = isoCountryCode
             self.phoneNumber = phoneNumber
         }
@@ -11422,8 +11042,7 @@ extension PinpointClientTypes {
             phoneTypeCode: Swift.Int? = nil,
             timezone: Swift.String? = nil,
             zipCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.carrier = carrier
             self.city = city
             self.cleansedPhoneNumberE164 = cleansedPhoneNumberE164
@@ -11449,8 +11068,7 @@ public struct PhoneNumberValidateInput: Swift.Sendable {
 
     public init(
         numberValidateRequest: PinpointClientTypes.NumberValidateRequest? = nil
-    )
-    {
+    ) {
         self.numberValidateRequest = numberValidateRequest
     }
 }
@@ -11462,8 +11080,7 @@ public struct PhoneNumberValidateOutput: Swift.Sendable {
 
     public init(
         numberValidateResponse: PinpointClientTypes.NumberValidateResponse? = nil
-    )
-    {
+    ) {
         self.numberValidateResponse = numberValidateResponse
     }
 }
@@ -11479,8 +11096,7 @@ public struct PutEventsInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         eventsRequest: PinpointClientTypes.EventsRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.eventsRequest = eventsRequest
     }
@@ -11493,8 +11109,7 @@ public struct PutEventsOutput: Swift.Sendable {
 
     public init(
         eventsResponse: PinpointClientTypes.EventsResponse? = nil
-    )
-    {
+    ) {
         self.eventsResponse = eventsResponse
     }
 }
@@ -11513,8 +11128,7 @@ extension PinpointClientTypes {
         public init(
             destinationStreamArn: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationStreamArn = destinationStreamArn
             self.roleArn = roleArn
         }
@@ -11532,8 +11146,7 @@ public struct PutEventStreamInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         writeEventStream: PinpointClientTypes.WriteEventStream? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.writeEventStream = writeEventStream
     }
@@ -11546,8 +11159,7 @@ public struct PutEventStreamOutput: Swift.Sendable {
 
     public init(
         eventStream: PinpointClientTypes.EventStream? = nil
-    )
-    {
+    ) {
         self.eventStream = eventStream
     }
 }
@@ -11561,8 +11173,7 @@ extension PinpointClientTypes {
 
         public init(
             blacklist: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.blacklist = blacklist
         }
     }
@@ -11589,8 +11200,7 @@ public struct RemoveAttributesInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         attributeType: Swift.String? = nil,
         updateAttributesRequest: PinpointClientTypes.UpdateAttributesRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.attributeType = attributeType
         self.updateAttributesRequest = updateAttributesRequest
@@ -11604,8 +11214,7 @@ public struct RemoveAttributesOutput: Swift.Sendable {
 
     public init(
         attributesResource: PinpointClientTypes.AttributesResource? = nil
-    )
-    {
+    ) {
         self.attributesResource = attributesResource
     }
 }
@@ -11621,8 +11230,7 @@ public struct SendMessagesInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         messageRequest: PinpointClientTypes.MessageRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.messageRequest = messageRequest
     }
@@ -11635,8 +11243,7 @@ public struct SendMessagesOutput: Swift.Sendable {
 
     public init(
         messageResponse: PinpointClientTypes.MessageResponse? = nil
-    )
-    {
+    ) {
         self.messageResponse = messageResponse
     }
 }
@@ -11685,8 +11292,7 @@ extension PinpointClientTypes {
             referenceId: Swift.String? = nil,
             templateId: Swift.String? = nil,
             validityPeriod: Swift.Int? = nil
-        )
-        {
+        ) {
             self.allowedAttempts = allowedAttempts
             self.brandName = brandName
             self.channel = channel
@@ -11713,8 +11319,7 @@ public struct SendOTPMessageInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         sendOTPMessageRequestParameters: PinpointClientTypes.SendOTPMessageRequestParameters? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.sendOTPMessageRequestParameters = sendOTPMessageRequestParameters
     }
@@ -11727,8 +11332,7 @@ public struct SendOTPMessageOutput: Swift.Sendable {
 
     public init(
         messageResponse: PinpointClientTypes.MessageResponse? = nil
-    )
-    {
+    ) {
         self.messageResponse = messageResponse
     }
 }
@@ -11756,8 +11360,7 @@ extension PinpointClientTypes {
             templateConfiguration: PinpointClientTypes.TemplateConfiguration? = nil,
             traceId: Swift.String? = nil,
             users: [Swift.String: PinpointClientTypes.EndpointSendConfiguration]? = nil
-        )
-        {
+        ) {
             self.context = context
             self.messageConfiguration = messageConfiguration
             self.templateConfiguration = templateConfiguration
@@ -11778,8 +11381,7 @@ public struct SendUsersMessagesInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         sendUsersMessageRequest: PinpointClientTypes.SendUsersMessageRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.sendUsersMessageRequest = sendUsersMessageRequest
     }
@@ -11801,8 +11403,7 @@ extension PinpointClientTypes {
             applicationId: Swift.String? = nil,
             requestId: Swift.String? = nil,
             result: [Swift.String: [Swift.String: PinpointClientTypes.EndpointMessageResult]]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.requestId = requestId
             self.result = result
@@ -11817,8 +11418,7 @@ public struct SendUsersMessagesOutput: Swift.Sendable {
 
     public init(
         sendUsersMessageResponse: PinpointClientTypes.SendUsersMessageResponse? = nil
-    )
-    {
+    ) {
         self.sendUsersMessageResponse = sendUsersMessageResponse
     }
 }
@@ -11834,8 +11434,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagsModel: PinpointClientTypes.TagsModel? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagsModel = tagsModel
     }
@@ -11852,8 +11451,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -11870,8 +11468,7 @@ public struct UpdateAdmChannelInput: Swift.Sendable {
     public init(
         admChannelRequest: PinpointClientTypes.ADMChannelRequest? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.admChannelRequest = admChannelRequest
         self.applicationId = applicationId
     }
@@ -11884,8 +11481,7 @@ public struct UpdateAdmChannelOutput: Swift.Sendable {
 
     public init(
         admChannelResponse: PinpointClientTypes.ADMChannelResponse? = nil
-    )
-    {
+    ) {
         self.admChannelResponse = admChannelResponse
     }
 }
@@ -11901,8 +11497,7 @@ public struct UpdateApnsChannelInput: Swift.Sendable {
     public init(
         apnsChannelRequest: PinpointClientTypes.APNSChannelRequest? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apnsChannelRequest = apnsChannelRequest
         self.applicationId = applicationId
     }
@@ -11915,8 +11510,7 @@ public struct UpdateApnsChannelOutput: Swift.Sendable {
 
     public init(
         apnsChannelResponse: PinpointClientTypes.APNSChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsChannelResponse = apnsChannelResponse
     }
 }
@@ -11932,8 +11526,7 @@ public struct UpdateApnsSandboxChannelInput: Swift.Sendable {
     public init(
         apnsSandboxChannelRequest: PinpointClientTypes.APNSSandboxChannelRequest? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apnsSandboxChannelRequest = apnsSandboxChannelRequest
         self.applicationId = applicationId
     }
@@ -11946,8 +11539,7 @@ public struct UpdateApnsSandboxChannelOutput: Swift.Sendable {
 
     public init(
         apnsSandboxChannelResponse: PinpointClientTypes.APNSSandboxChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsSandboxChannelResponse = apnsSandboxChannelResponse
     }
 }
@@ -11963,8 +11555,7 @@ public struct UpdateApnsVoipChannelInput: Swift.Sendable {
     public init(
         apnsVoipChannelRequest: PinpointClientTypes.APNSVoipChannelRequest? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apnsVoipChannelRequest = apnsVoipChannelRequest
         self.applicationId = applicationId
     }
@@ -11977,8 +11568,7 @@ public struct UpdateApnsVoipChannelOutput: Swift.Sendable {
 
     public init(
         apnsVoipChannelResponse: PinpointClientTypes.APNSVoipChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsVoipChannelResponse = apnsVoipChannelResponse
     }
 }
@@ -11994,8 +11584,7 @@ public struct UpdateApnsVoipSandboxChannelInput: Swift.Sendable {
     public init(
         apnsVoipSandboxChannelRequest: PinpointClientTypes.APNSVoipSandboxChannelRequest? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apnsVoipSandboxChannelRequest = apnsVoipSandboxChannelRequest
         self.applicationId = applicationId
     }
@@ -12008,8 +11597,7 @@ public struct UpdateApnsVoipSandboxChannelOutput: Swift.Sendable {
 
     public init(
         apnsVoipSandboxChannelResponse: PinpointClientTypes.APNSVoipSandboxChannelResponse? = nil
-    )
-    {
+    ) {
         self.apnsVoipSandboxChannelResponse = apnsVoipSandboxChannelResponse
     }
 }
@@ -12046,8 +11634,7 @@ extension PinpointClientTypes {
             journeyLimits: PinpointClientTypes.ApplicationSettingsJourneyLimits? = nil,
             limits: PinpointClientTypes.CampaignLimits? = nil,
             quietTime: PinpointClientTypes.QuietTime? = nil
-        )
-        {
+        ) {
             self.campaignHook = campaignHook
             self.cloudWatchMetricsEnabled = cloudWatchMetricsEnabled
             self.eventTaggingEnabled = eventTaggingEnabled
@@ -12069,8 +11656,7 @@ public struct UpdateApplicationSettingsInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         writeApplicationSettingsRequest: PinpointClientTypes.WriteApplicationSettingsRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.writeApplicationSettingsRequest = writeApplicationSettingsRequest
     }
@@ -12083,8 +11669,7 @@ public struct UpdateApplicationSettingsOutput: Swift.Sendable {
 
     public init(
         applicationSettingsResource: PinpointClientTypes.ApplicationSettingsResource? = nil
-    )
-    {
+    ) {
         self.applicationSettingsResource = applicationSettingsResource
     }
 }
@@ -12100,8 +11685,7 @@ public struct UpdateBaiduChannelInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         baiduChannelRequest: PinpointClientTypes.BaiduChannelRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.baiduChannelRequest = baiduChannelRequest
     }
@@ -12114,8 +11698,7 @@ public struct UpdateBaiduChannelOutput: Swift.Sendable {
 
     public init(
         baiduChannelResponse: PinpointClientTypes.BaiduChannelResponse? = nil
-    )
-    {
+    ) {
         self.baiduChannelResponse = baiduChannelResponse
     }
 }
@@ -12135,8 +11718,7 @@ public struct UpdateCampaignInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         campaignId: Swift.String? = nil,
         writeCampaignRequest: PinpointClientTypes.WriteCampaignRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.campaignId = campaignId
         self.writeCampaignRequest = writeCampaignRequest
@@ -12150,8 +11732,7 @@ public struct UpdateCampaignOutput: Swift.Sendable {
 
     public init(
         campaignResponse: PinpointClientTypes.CampaignResponse? = nil
-    )
-    {
+    ) {
         self.campaignResponse = campaignResponse
     }
 }
@@ -12167,8 +11748,7 @@ public struct UpdateEmailChannelInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         emailChannelRequest: PinpointClientTypes.EmailChannelRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.emailChannelRequest = emailChannelRequest
     }
@@ -12181,8 +11761,7 @@ public struct UpdateEmailChannelOutput: Swift.Sendable {
 
     public init(
         emailChannelResponse: PinpointClientTypes.EmailChannelResponse? = nil
-    )
-    {
+    ) {
         self.emailChannelResponse = emailChannelResponse
     }
 }
@@ -12210,8 +11789,7 @@ public struct UpdateEmailTemplateInput: Swift.Sendable {
         emailTemplateRequest: PinpointClientTypes.EmailTemplateRequest? = nil,
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createNewVersion = createNewVersion
         self.emailTemplateRequest = emailTemplateRequest
         self.templateName = templateName
@@ -12226,8 +11804,7 @@ public struct UpdateEmailTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12247,8 +11824,7 @@ public struct UpdateEndpointInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         endpointId: Swift.String? = nil,
         endpointRequest: PinpointClientTypes.EndpointRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endpointId = endpointId
         self.endpointRequest = endpointRequest
@@ -12262,8 +11838,7 @@ public struct UpdateEndpointOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12279,8 +11854,7 @@ public struct UpdateEndpointsBatchInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         endpointBatchRequest: PinpointClientTypes.EndpointBatchRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.endpointBatchRequest = endpointBatchRequest
     }
@@ -12293,8 +11867,7 @@ public struct UpdateEndpointsBatchOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12310,8 +11883,7 @@ public struct UpdateGcmChannelInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         gcmChannelRequest: PinpointClientTypes.GCMChannelRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.gcmChannelRequest = gcmChannelRequest
     }
@@ -12324,8 +11896,7 @@ public struct UpdateGcmChannelOutput: Swift.Sendable {
 
     public init(
         gcmChannelResponse: PinpointClientTypes.GCMChannelResponse? = nil
-    )
-    {
+    ) {
         self.gcmChannelResponse = gcmChannelResponse
     }
 }
@@ -12353,8 +11924,7 @@ public struct UpdateInAppTemplateInput: Swift.Sendable {
         inAppTemplateRequest: PinpointClientTypes.InAppTemplateRequest? = nil,
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createNewVersion = createNewVersion
         self.inAppTemplateRequest = inAppTemplateRequest
         self.templateName = templateName
@@ -12369,8 +11939,7 @@ public struct UpdateInAppTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12390,8 +11959,7 @@ public struct UpdateJourneyInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         journeyId: Swift.String? = nil,
         writeJourneyRequest: PinpointClientTypes.WriteJourneyRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
         self.writeJourneyRequest = writeJourneyRequest
@@ -12405,8 +11973,7 @@ public struct UpdateJourneyOutput: Swift.Sendable {
 
     public init(
         journeyResponse: PinpointClientTypes.JourneyResponse? = nil
-    )
-    {
+    ) {
         self.journeyResponse = journeyResponse
     }
 }
@@ -12426,8 +11993,7 @@ public struct UpdateJourneyStateInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         journeyId: Swift.String? = nil,
         journeyStateRequest: PinpointClientTypes.JourneyStateRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.journeyId = journeyId
         self.journeyStateRequest = journeyStateRequest
@@ -12441,8 +12007,7 @@ public struct UpdateJourneyStateOutput: Swift.Sendable {
 
     public init(
         journeyResponse: PinpointClientTypes.JourneyResponse? = nil
-    )
-    {
+    ) {
         self.journeyResponse = journeyResponse
     }
 }
@@ -12470,8 +12035,7 @@ public struct UpdatePushTemplateInput: Swift.Sendable {
         pushNotificationTemplateRequest: PinpointClientTypes.PushNotificationTemplateRequest? = nil,
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createNewVersion = createNewVersion
         self.pushNotificationTemplateRequest = pushNotificationTemplateRequest
         self.templateName = templateName
@@ -12486,8 +12050,7 @@ public struct UpdatePushTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12538,8 +12101,7 @@ extension PinpointClientTypes {
             recommendationTransformerUri: Swift.String? = nil,
             recommendationsDisplayName: Swift.String? = nil,
             recommendationsPerMessage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.description = description
             self.name = name
@@ -12564,8 +12126,7 @@ public struct UpdateRecommenderConfigurationInput: Swift.Sendable {
     public init(
         recommenderId: Swift.String? = nil,
         updateRecommenderConfiguration: PinpointClientTypes.UpdateRecommenderConfigurationShape? = nil
-    )
-    {
+    ) {
         self.recommenderId = recommenderId
         self.updateRecommenderConfiguration = updateRecommenderConfiguration
     }
@@ -12578,8 +12139,7 @@ public struct UpdateRecommenderConfigurationOutput: Swift.Sendable {
 
     public init(
         recommenderConfigurationResponse: PinpointClientTypes.RecommenderConfigurationResponse? = nil
-    )
-    {
+    ) {
         self.recommenderConfigurationResponse = recommenderConfigurationResponse
     }
 }
@@ -12599,8 +12159,7 @@ public struct UpdateSegmentInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         segmentId: Swift.String? = nil,
         writeSegmentRequest: PinpointClientTypes.WriteSegmentRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.segmentId = segmentId
         self.writeSegmentRequest = writeSegmentRequest
@@ -12614,8 +12173,7 @@ public struct UpdateSegmentOutput: Swift.Sendable {
 
     public init(
         segmentResponse: PinpointClientTypes.SegmentResponse? = nil
-    )
-    {
+    ) {
         self.segmentResponse = segmentResponse
     }
 }
@@ -12635,8 +12193,7 @@ extension PinpointClientTypes {
             enabled: Swift.Bool? = nil,
             senderId: Swift.String? = nil,
             shortCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.senderId = senderId
             self.shortCode = shortCode
@@ -12655,8 +12212,7 @@ public struct UpdateSmsChannelInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         smsChannelRequest: PinpointClientTypes.SMSChannelRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.smsChannelRequest = smsChannelRequest
     }
@@ -12669,8 +12225,7 @@ public struct UpdateSmsChannelOutput: Swift.Sendable {
 
     public init(
         smsChannelResponse: PinpointClientTypes.SMSChannelResponse? = nil
-    )
-    {
+    ) {
         self.smsChannelResponse = smsChannelResponse
     }
 }
@@ -12698,8 +12253,7 @@ public struct UpdateSmsTemplateInput: Swift.Sendable {
         smsTemplateRequest: PinpointClientTypes.SMSTemplateRequest? = nil,
         templateName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createNewVersion = createNewVersion
         self.smsTemplateRequest = smsTemplateRequest
         self.templateName = templateName
@@ -12714,8 +12268,7 @@ public struct UpdateSmsTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12729,8 +12282,7 @@ extension PinpointClientTypes {
 
         public init(
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.version = version
         }
     }
@@ -12751,8 +12303,7 @@ public struct UpdateTemplateActiveVersionInput: Swift.Sendable {
         templateActiveVersionRequest: PinpointClientTypes.TemplateActiveVersionRequest? = nil,
         templateName: Swift.String? = nil,
         templateType: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateActiveVersionRequest = templateActiveVersionRequest
         self.templateName = templateName
         self.templateType = templateType
@@ -12766,8 +12317,7 @@ public struct UpdateTemplateActiveVersionOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12781,8 +12331,7 @@ extension PinpointClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -12799,8 +12348,7 @@ public struct UpdateVoiceChannelInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         voiceChannelRequest: PinpointClientTypes.VoiceChannelRequest? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.voiceChannelRequest = voiceChannelRequest
     }
@@ -12813,8 +12361,7 @@ public struct UpdateVoiceChannelOutput: Swift.Sendable {
 
     public init(
         voiceChannelResponse: PinpointClientTypes.VoiceChannelResponse? = nil
-    )
-    {
+    ) {
         self.voiceChannelResponse = voiceChannelResponse
     }
 }
@@ -12842,8 +12389,7 @@ public struct UpdateVoiceTemplateInput: Swift.Sendable {
         templateName: Swift.String? = nil,
         version: Swift.String? = nil,
         voiceTemplateRequest: PinpointClientTypes.VoiceTemplateRequest? = nil
-    )
-    {
+    ) {
         self.createNewVersion = createNewVersion
         self.templateName = templateName
         self.version = version
@@ -12858,8 +12404,7 @@ public struct UpdateVoiceTemplateOutput: Swift.Sendable {
 
     public init(
         messageBody: PinpointClientTypes.MessageBody? = nil
-    )
-    {
+    ) {
         self.messageBody = messageBody
     }
 }
@@ -12882,8 +12427,7 @@ extension PinpointClientTypes {
             destinationIdentity: Swift.String? = nil,
             otp: Swift.String? = nil,
             referenceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationIdentity = destinationIdentity
             self.otp = otp
             self.referenceId = referenceId
@@ -12902,8 +12446,7 @@ public struct VerifyOTPMessageInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         verifyOTPMessageRequestParameters: PinpointClientTypes.VerifyOTPMessageRequestParameters? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.verifyOTPMessageRequestParameters = verifyOTPMessageRequestParameters
     }
@@ -12918,8 +12461,7 @@ extension PinpointClientTypes {
 
         public init(
             valid: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.valid = valid
         }
     }
@@ -12932,8 +12474,7 @@ public struct VerifyOTPMessageOutput: Swift.Sendable {
 
     public init(
         verificationResponse: PinpointClientTypes.VerificationResponse? = nil
-    )
-    {
+    ) {
         self.verificationResponse = verificationResponse
     }
 }
@@ -16691,7 +16232,7 @@ enum CreateAppOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16711,7 +16252,7 @@ enum CreateCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16731,7 +16272,7 @@ enum CreateEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16749,7 +16290,7 @@ enum CreateExportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16769,7 +16310,7 @@ enum CreateImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16789,7 +16330,7 @@ enum CreateInAppTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16807,7 +16348,7 @@ enum CreateJourneyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16827,7 +16368,7 @@ enum CreatePushTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16845,7 +16386,7 @@ enum CreateRecommenderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16865,7 +16406,7 @@ enum CreateSegmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16885,7 +16426,7 @@ enum CreateSmsTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16903,7 +16444,7 @@ enum CreateVoiceTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16921,7 +16462,7 @@ enum DeleteAdmChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16941,7 +16482,7 @@ enum DeleteApnsChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16961,7 +16502,7 @@ enum DeleteApnsSandboxChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -16981,7 +16522,7 @@ enum DeleteApnsVoipChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17001,7 +16542,7 @@ enum DeleteApnsVoipSandboxChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17021,7 +16562,7 @@ enum DeleteAppOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17041,7 +16582,7 @@ enum DeleteBaiduChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17061,7 +16602,7 @@ enum DeleteCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17081,7 +16622,7 @@ enum DeleteEmailChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17101,7 +16642,7 @@ enum DeleteEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17121,7 +16662,7 @@ enum DeleteEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17141,7 +16682,7 @@ enum DeleteEventStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17161,7 +16702,7 @@ enum DeleteGcmChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17181,7 +16722,7 @@ enum DeleteInAppTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17201,7 +16742,7 @@ enum DeleteJourneyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17221,7 +16762,7 @@ enum DeletePushTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17241,7 +16782,7 @@ enum DeleteRecommenderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17261,7 +16802,7 @@ enum DeleteSegmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17281,7 +16822,7 @@ enum DeleteSmsChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17301,7 +16842,7 @@ enum DeleteSmsTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17321,7 +16862,7 @@ enum DeleteUserEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17341,7 +16882,7 @@ enum DeleteVoiceChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17361,7 +16902,7 @@ enum DeleteVoiceTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17381,7 +16922,7 @@ enum GetAdmChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17401,7 +16942,7 @@ enum GetApnsChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17421,7 +16962,7 @@ enum GetApnsSandboxChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17441,7 +16982,7 @@ enum GetApnsVoipChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17461,7 +17002,7 @@ enum GetApnsVoipSandboxChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17481,7 +17022,7 @@ enum GetAppOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17501,7 +17042,7 @@ enum GetApplicationDateRangeKpiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17521,7 +17062,7 @@ enum GetApplicationSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17541,7 +17082,7 @@ enum GetAppsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17561,7 +17102,7 @@ enum GetBaiduChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17581,7 +17122,7 @@ enum GetCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17601,7 +17142,7 @@ enum GetCampaignActivitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17621,7 +17162,7 @@ enum GetCampaignDateRangeKpiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17641,7 +17182,7 @@ enum GetCampaignsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17661,7 +17202,7 @@ enum GetCampaignVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17681,7 +17222,7 @@ enum GetCampaignVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17701,7 +17242,7 @@ enum GetChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17721,7 +17262,7 @@ enum GetEmailChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17741,7 +17282,7 @@ enum GetEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17761,7 +17302,7 @@ enum GetEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17781,7 +17322,7 @@ enum GetEventStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17801,7 +17342,7 @@ enum GetExportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17821,7 +17362,7 @@ enum GetExportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17841,7 +17382,7 @@ enum GetGcmChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17861,7 +17402,7 @@ enum GetImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17881,7 +17422,7 @@ enum GetImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17901,7 +17442,7 @@ enum GetInAppMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17921,7 +17462,7 @@ enum GetInAppTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17941,7 +17482,7 @@ enum GetJourneyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17961,7 +17502,7 @@ enum GetJourneyDateRangeKpiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -17981,7 +17522,7 @@ enum GetJourneyExecutionActivityMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18001,7 +17542,7 @@ enum GetJourneyExecutionMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18021,7 +17562,7 @@ enum GetJourneyRunExecutionActivityMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18041,7 +17582,7 @@ enum GetJourneyRunExecutionMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18061,7 +17602,7 @@ enum GetJourneyRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18081,7 +17622,7 @@ enum GetPushTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18101,7 +17642,7 @@ enum GetRecommenderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18121,7 +17662,7 @@ enum GetRecommenderConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18141,7 +17682,7 @@ enum GetSegmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18161,7 +17702,7 @@ enum GetSegmentExportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18181,7 +17722,7 @@ enum GetSegmentImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18201,7 +17742,7 @@ enum GetSegmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18221,7 +17762,7 @@ enum GetSegmentVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18241,7 +17782,7 @@ enum GetSegmentVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18261,7 +17802,7 @@ enum GetSmsChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18281,7 +17822,7 @@ enum GetSmsTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18301,7 +17842,7 @@ enum GetUserEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18321,7 +17862,7 @@ enum GetVoiceChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18341,7 +17882,7 @@ enum GetVoiceTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18361,7 +17902,7 @@ enum ListJourneysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18381,7 +17922,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -18394,7 +17935,7 @@ enum ListTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18412,7 +17953,7 @@ enum ListTemplateVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18432,7 +17973,7 @@ enum PhoneNumberValidateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18452,7 +17993,7 @@ enum PutEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18472,7 +18013,7 @@ enum PutEventStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18492,7 +18033,7 @@ enum RemoveAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18512,7 +18053,7 @@ enum SendMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18532,7 +18073,7 @@ enum SendOTPMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18552,7 +18093,7 @@ enum SendUsersMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18572,7 +18113,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -18585,7 +18126,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -18598,7 +18139,7 @@ enum UpdateAdmChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18618,7 +18159,7 @@ enum UpdateApnsChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18638,7 +18179,7 @@ enum UpdateApnsSandboxChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18658,7 +18199,7 @@ enum UpdateApnsVoipChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18678,7 +18219,7 @@ enum UpdateApnsVoipSandboxChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18698,7 +18239,7 @@ enum UpdateApplicationSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18718,7 +18259,7 @@ enum UpdateBaiduChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18738,7 +18279,7 @@ enum UpdateCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18758,7 +18299,7 @@ enum UpdateEmailChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18778,7 +18319,7 @@ enum UpdateEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18798,7 +18339,7 @@ enum UpdateEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18818,7 +18359,7 @@ enum UpdateEndpointsBatchOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18838,7 +18379,7 @@ enum UpdateGcmChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18858,7 +18399,7 @@ enum UpdateInAppTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18878,7 +18419,7 @@ enum UpdateJourneyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18899,7 +18440,7 @@ enum UpdateJourneyStateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18919,7 +18460,7 @@ enum UpdatePushTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18939,7 +18480,7 @@ enum UpdateRecommenderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18959,7 +18500,7 @@ enum UpdateSegmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18979,7 +18520,7 @@ enum UpdateSmsChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -18999,7 +18540,7 @@ enum UpdateSmsTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -19019,7 +18560,7 @@ enum UpdateTemplateActiveVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -19039,7 +18580,7 @@ enum UpdateVoiceChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -19059,7 +18600,7 @@ enum UpdateVoiceTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -19079,7 +18620,7 @@ enum VerifyOTPMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -19096,7 +18637,7 @@ enum VerifyOTPMessageOutputError {
 
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -19108,37 +18649,9 @@ extension BadRequestException {
     }
 }
 
-extension TooManyRequestsException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyRequestsException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestID = try reader["RequestID"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension PayloadTooLargeException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PayloadTooLargeException {
-        let reader = baseError.errorBodyReader
-        var value = PayloadTooLargeException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestID = try reader["RequestID"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
         var value = ForbiddenException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -19152,7 +18665,7 @@ extension ForbiddenException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServerErrorException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -19166,7 +18679,7 @@ extension InternalServerErrorException {
 
 extension MethodNotAllowedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
         let reader = baseError.errorBodyReader
         var value = MethodNotAllowedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -19180,7 +18693,7 @@ extension MethodNotAllowedException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -19192,9 +18705,37 @@ extension NotFoundException {
     }
 }
 
+extension PayloadTooLargeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PayloadTooLargeException {
+        let reader = baseError.errorBodyReader
+        var value = PayloadTooLargeException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestID = try reader["RequestID"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyRequestsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyRequestsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestID = try reader["RequestID"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -19202,6 +18743,382 @@ extension ConflictException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension PinpointClientTypes.ActivitiesResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ActivitiesResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ActivitiesResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ActivityResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.Activity {
+
+    static func write(value: PinpointClientTypes.Activity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CUSTOM"].write(value.custom, with: PinpointClientTypes.CustomMessageActivity.write(value:to:))
+        try writer["ConditionalSplit"].write(value.conditionalSplit, with: PinpointClientTypes.ConditionalSplitActivity.write(value:to:))
+        try writer["ContactCenter"].write(value.contactCenter, with: PinpointClientTypes.ContactCenterActivity.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["EMAIL"].write(value.email, with: PinpointClientTypes.EmailMessageActivity.write(value:to:))
+        try writer["Holdout"].write(value.holdout, with: PinpointClientTypes.HoldoutActivity.write(value:to:))
+        try writer["MultiCondition"].write(value.multiCondition, with: PinpointClientTypes.MultiConditionalSplitActivity.write(value:to:))
+        try writer["PUSH"].write(value.push, with: PinpointClientTypes.PushMessageActivity.write(value:to:))
+        try writer["RandomSplit"].write(value.randomSplit, with: PinpointClientTypes.RandomSplitActivity.write(value:to:))
+        try writer["SMS"].write(value.sms, with: PinpointClientTypes.SMSMessageActivity.write(value:to:))
+        try writer["Wait"].write(value.wait, with: PinpointClientTypes.WaitActivity.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Activity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.Activity()
+        value.custom = try reader["CUSTOM"].readIfPresent(with: PinpointClientTypes.CustomMessageActivity.read(from:))
+        value.conditionalSplit = try reader["ConditionalSplit"].readIfPresent(with: PinpointClientTypes.ConditionalSplitActivity.read(from:))
+        value.description = try reader["Description"].readIfPresent()
+        value.email = try reader["EMAIL"].readIfPresent(with: PinpointClientTypes.EmailMessageActivity.read(from:))
+        value.holdout = try reader["Holdout"].readIfPresent(with: PinpointClientTypes.HoldoutActivity.read(from:))
+        value.multiCondition = try reader["MultiCondition"].readIfPresent(with: PinpointClientTypes.MultiConditionalSplitActivity.read(from:))
+        value.push = try reader["PUSH"].readIfPresent(with: PinpointClientTypes.PushMessageActivity.read(from:))
+        value.randomSplit = try reader["RandomSplit"].readIfPresent(with: PinpointClientTypes.RandomSplitActivity.read(from:))
+        value.sms = try reader["SMS"].readIfPresent(with: PinpointClientTypes.SMSMessageActivity.read(from:))
+        value.wait = try reader["Wait"].readIfPresent(with: PinpointClientTypes.WaitActivity.read(from:))
+        value.contactCenter = try reader["ContactCenter"].readIfPresent(with: PinpointClientTypes.ContactCenterActivity.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.ActivityResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ActivityResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ActivityResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.campaignId = try reader["CampaignId"].readIfPresent() ?? ""
+        value.end = try reader["End"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.result = try reader["Result"].readIfPresent()
+        value.scheduledStart = try reader["ScheduledStart"].readIfPresent()
+        value.start = try reader["Start"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.successfulEndpointCount = try reader["SuccessfulEndpointCount"].readIfPresent()
+        value.timezonesCompletedCount = try reader["TimezonesCompletedCount"].readIfPresent()
+        value.timezonesTotalCount = try reader["TimezonesTotalCount"].readIfPresent()
+        value.totalEndpointCount = try reader["TotalEndpointCount"].readIfPresent()
+        value.treatmentId = try reader["TreatmentId"].readIfPresent()
+        value.executionMetrics = try reader["ExecutionMetrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.AddressConfiguration {
+
+    static func write(value: PinpointClientTypes.AddressConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BodyOverride"].write(value.bodyOverride)
+        try writer["ChannelType"].write(value.channelType)
+        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TitleOverride"].write(value.titleOverride)
+    }
+}
+
+extension PinpointClientTypes.ADMChannelRequest {
+
+    static func write(value: PinpointClientTypes.ADMChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientId"].write(value.clientId)
+        try writer["ClientSecret"].write(value.clientSecret)
+        try writer["Enabled"].write(value.enabled)
+    }
+}
+
+extension PinpointClientTypes.ADMChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ADMChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ADMChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ADMMessage {
+
+    static func write(value: PinpointClientTypes.ADMMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["ConsolidationKey"].write(value.consolidationKey)
+        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ExpiresAfter"].write(value.expiresAfter)
+        try writer["IconReference"].write(value.iconReference)
+        try writer["ImageIconUrl"].write(value.imageIconUrl)
+        try writer["ImageUrl"].write(value.imageUrl)
+        try writer["MD5"].write(value.md5)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["SilentPush"].write(value.silentPush)
+        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
+        try writer["Sound"].write(value.sound)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+}
+
+extension PinpointClientTypes.AndroidPushNotificationTemplate {
+
+    static func write(value: PinpointClientTypes.AndroidPushNotificationTemplate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["ImageIconUrl"].write(value.imageIconUrl)
+        try writer["ImageUrl"].write(value.imageUrl)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
+        try writer["Sound"].write(value.sound)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.AndroidPushNotificationTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.AndroidPushNotificationTemplate()
+        value.action = try reader["Action"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.imageIconUrl = try reader["ImageIconUrl"].readIfPresent()
+        value.imageUrl = try reader["ImageUrl"].readIfPresent()
+        value.rawContent = try reader["RawContent"].readIfPresent()
+        value.smallImageIconUrl = try reader["SmallImageIconUrl"].readIfPresent()
+        value.sound = try reader["Sound"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.APNSChannelRequest {
+
+    static func write(value: PinpointClientTypes.APNSChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BundleId"].write(value.bundleId)
+        try writer["Certificate"].write(value.certificate)
+        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
+        try writer["Enabled"].write(value.enabled)
+        try writer["PrivateKey"].write(value.privateKey)
+        try writer["TeamId"].write(value.teamId)
+        try writer["TokenKey"].write(value.tokenKey)
+        try writer["TokenKeyId"].write(value.tokenKeyId)
+    }
+}
+
+extension PinpointClientTypes.APNSChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.APNSChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.APNSMessage {
+
+    static func write(value: PinpointClientTypes.APNSMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["APNSPushType"].write(value.apnsPushType)
+        try writer["Action"].write(value.action)
+        try writer["Badge"].write(value.badge)
+        try writer["Body"].write(value.body)
+        try writer["Category"].write(value.category)
+        try writer["CollapseId"].write(value.collapseId)
+        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MediaUrl"].write(value.mediaUrl)
+        try writer["PreferredAuthenticationMethod"].write(value.preferredAuthenticationMethod)
+        try writer["Priority"].write(value.priority)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["SilentPush"].write(value.silentPush)
+        try writer["Sound"].write(value.sound)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ThreadId"].write(value.threadId)
+        try writer["TimeToLive"].write(value.timeToLive)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+}
+
+extension PinpointClientTypes.APNSPushNotificationTemplate {
+
+    static func write(value: PinpointClientTypes.APNSPushNotificationTemplate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["MediaUrl"].write(value.mediaUrl)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["Sound"].write(value.sound)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSPushNotificationTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.APNSPushNotificationTemplate()
+        value.action = try reader["Action"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.mediaUrl = try reader["MediaUrl"].readIfPresent()
+        value.rawContent = try reader["RawContent"].readIfPresent()
+        value.sound = try reader["Sound"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.APNSSandboxChannelRequest {
+
+    static func write(value: PinpointClientTypes.APNSSandboxChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BundleId"].write(value.bundleId)
+        try writer["Certificate"].write(value.certificate)
+        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
+        try writer["Enabled"].write(value.enabled)
+        try writer["PrivateKey"].write(value.privateKey)
+        try writer["TeamId"].write(value.teamId)
+        try writer["TokenKey"].write(value.tokenKey)
+        try writer["TokenKeyId"].write(value.tokenKeyId)
+    }
+}
+
+extension PinpointClientTypes.APNSSandboxChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSSandboxChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.APNSSandboxChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.APNSVoipChannelRequest {
+
+    static func write(value: PinpointClientTypes.APNSVoipChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BundleId"].write(value.bundleId)
+        try writer["Certificate"].write(value.certificate)
+        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
+        try writer["Enabled"].write(value.enabled)
+        try writer["PrivateKey"].write(value.privateKey)
+        try writer["TeamId"].write(value.teamId)
+        try writer["TokenKey"].write(value.tokenKey)
+        try writer["TokenKeyId"].write(value.tokenKeyId)
+    }
+}
+
+extension PinpointClientTypes.APNSVoipChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSVoipChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.APNSVoipChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.APNSVoipSandboxChannelRequest {
+
+    static func write(value: PinpointClientTypes.APNSVoipSandboxChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BundleId"].write(value.bundleId)
+        try writer["Certificate"].write(value.certificate)
+        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
+        try writer["Enabled"].write(value.enabled)
+        try writer["PrivateKey"].write(value.privateKey)
+        try writer["TeamId"].write(value.teamId)
+        try writer["TokenKey"].write(value.tokenKey)
+        try writer["TokenKeyId"].write(value.tokenKeyId)
+    }
+}
+
+extension PinpointClientTypes.APNSVoipSandboxChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSVoipSandboxChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.APNSVoipSandboxChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ApplicationDateRangeKpiResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationDateRangeKpiResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ApplicationDateRangeKpiResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.kpiName = try reader["KpiName"].readIfPresent() ?? ""
+        value.kpiResult = try reader["KpiResult"].readIfPresent(with: PinpointClientTypes.BaseKpiResult.read(from:))
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -19216,6 +19133,275 @@ extension PinpointClientTypes.ApplicationResponse {
         value.name = try reader["Name"].readIfPresent() ?? ""
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.creationDate = try reader["CreationDate"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ApplicationSettingsJourneyLimits {
+
+    static func write(value: PinpointClientTypes.ApplicationSettingsJourneyLimits?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DailyCap"].write(value.dailyCap)
+        try writer["TimeframeCap"].write(value.timeframeCap, with: PinpointClientTypes.JourneyTimeframeCap.write(value:to:))
+        try writer["TotalCap"].write(value.totalCap)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationSettingsJourneyLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ApplicationSettingsJourneyLimits()
+        value.dailyCap = try reader["DailyCap"].readIfPresent()
+        value.timeframeCap = try reader["TimeframeCap"].readIfPresent(with: PinpointClientTypes.JourneyTimeframeCap.read(from:))
+        value.totalCap = try reader["TotalCap"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ApplicationSettingsResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationSettingsResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ApplicationSettingsResource()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.campaignHook = try reader["CampaignHook"].readIfPresent(with: PinpointClientTypes.CampaignHook.read(from:))
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.limits = try reader["Limits"].readIfPresent(with: PinpointClientTypes.CampaignLimits.read(from:))
+        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
+        value.journeyLimits = try reader["JourneyLimits"].readIfPresent(with: PinpointClientTypes.ApplicationSettingsJourneyLimits.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.ApplicationsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ApplicationsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ApplicationResponse.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.AttributeDimension {
+
+    static func write(value: PinpointClientTypes.AttributeDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeType"].write(value.attributeType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.AttributeDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.AttributeDimension()
+        value.attributeType = try reader["AttributeType"].readIfPresent()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PinpointClientTypes.AttributesResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.AttributesResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.AttributesResource()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.attributeType = try reader["AttributeType"].readIfPresent() ?? ""
+        value.attributes = try reader["Attributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.BaiduChannelRequest {
+
+    static func write(value: PinpointClientTypes.BaiduChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApiKey"].write(value.apiKey)
+        try writer["Enabled"].write(value.enabled)
+        try writer["SecretKey"].write(value.secretKey)
+    }
+}
+
+extension PinpointClientTypes.BaiduChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.BaiduChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.BaiduChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.credential = try reader["Credential"].readIfPresent() ?? ""
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.BaiduMessage {
+
+    static func write(value: PinpointClientTypes.BaiduMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["IconReference"].write(value.iconReference)
+        try writer["ImageIconUrl"].write(value.imageIconUrl)
+        try writer["ImageUrl"].write(value.imageUrl)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["SilentPush"].write(value.silentPush)
+        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
+        try writer["Sound"].write(value.sound)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TimeToLive"].write(value.timeToLive)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+}
+
+extension PinpointClientTypes.BaseKpiResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.BaseKpiResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.BaseKpiResult()
+        value.rows = try reader["Rows"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ResultRow.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignCustomMessage {
+
+    static func write(value: PinpointClientTypes.CampaignCustomMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Data"].write(value.data)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignCustomMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignCustomMessage()
+        value.data = try reader["Data"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignDateRangeKpiResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignDateRangeKpiResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignDateRangeKpiResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.campaignId = try reader["CampaignId"].readIfPresent() ?? ""
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.kpiName = try reader["KpiName"].readIfPresent() ?? ""
+        value.kpiResult = try reader["KpiResult"].readIfPresent(with: PinpointClientTypes.BaseKpiResult.read(from:))
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignEmailMessage {
+
+    static func write(value: PinpointClientTypes.CampaignEmailMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["FromAddress"].write(value.fromAddress)
+        try writer["Headers"].writeList(value.headers, memberWritingClosure: PinpointClientTypes.MessageHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["HtmlBody"].write(value.htmlBody)
+        try writer["Title"].write(value.title)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignEmailMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignEmailMessage()
+        value.body = try reader["Body"].readIfPresent()
+        value.fromAddress = try reader["FromAddress"].readIfPresent()
+        value.headers = try reader["Headers"].readListIfPresent(memberReadingClosure: PinpointClientTypes.MessageHeader.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.htmlBody = try reader["HtmlBody"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignEventFilter {
+
+    static func write(value: PinpointClientTypes.CampaignEventFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].write(value.dimensions, with: PinpointClientTypes.EventDimensions.write(value:to:))
+        try writer["FilterType"].write(value.filterType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignEventFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignEventFilter()
+        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.EventDimensions.read(from:))
+        value.filterType = try reader["FilterType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignHook {
+
+    static func write(value: PinpointClientTypes.CampaignHook?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LambdaFunctionName"].write(value.lambdaFunctionName)
+        try writer["Mode"].write(value.mode)
+        try writer["WebUrl"].write(value.webUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignHook {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignHook()
+        value.lambdaFunctionName = try reader["LambdaFunctionName"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.webUrl = try reader["WebUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignInAppMessage {
+
+    static func write(value: PinpointClientTypes.CampaignInAppMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["Content"].writeList(value.content, memberWritingClosure: PinpointClientTypes.InAppMessageContent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CustomConfig"].writeMap(value.customConfig, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Layout"].write(value.layout)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignInAppMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignInAppMessage()
+        value.body = try reader["Body"].readIfPresent()
+        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageContent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customConfig = try reader["CustomConfig"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.layout = try reader["Layout"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.CampaignLimits {
+
+    static func write(value: PinpointClientTypes.CampaignLimits?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Daily"].write(value.daily)
+        try writer["MaximumDuration"].write(value.maximumDuration)
+        try writer["MessagesPerSecond"].write(value.messagesPerSecond)
+        try writer["Session"].write(value.session)
+        try writer["Total"].write(value.total)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CampaignLimits()
+        value.daily = try reader["Daily"].readIfPresent()
+        value.maximumDuration = try reader["MaximumDuration"].readIfPresent()
+        value.messagesPerSecond = try reader["MessagesPerSecond"].readIfPresent()
+        value.total = try reader["Total"].readIfPresent()
+        value.session = try reader["Session"].readIfPresent()
         return value
     }
 }
@@ -19254,365 +19440,6 @@ extension PinpointClientTypes.CampaignResponse {
     }
 }
 
-extension PinpointClientTypes.TemplateConfiguration {
-
-    static func write(value: PinpointClientTypes.TemplateConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EmailTemplate"].write(value.emailTemplate, with: PinpointClientTypes.Template.write(value:to:))
-        try writer["InAppTemplate"].write(value.inAppTemplate, with: PinpointClientTypes.Template.write(value:to:))
-        try writer["PushTemplate"].write(value.pushTemplate, with: PinpointClientTypes.Template.write(value:to:))
-        try writer["SMSTemplate"].write(value.smsTemplate, with: PinpointClientTypes.Template.write(value:to:))
-        try writer["VoiceTemplate"].write(value.voiceTemplate, with: PinpointClientTypes.Template.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TemplateConfiguration()
-        value.emailTemplate = try reader["EmailTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
-        value.pushTemplate = try reader["PushTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
-        value.smsTemplate = try reader["SMSTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
-        value.voiceTemplate = try reader["VoiceTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
-        value.inAppTemplate = try reader["InAppTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.Template {
-
-    static func write(value: PinpointClientTypes.Template?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Version"].write(value.version)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Template {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.Template()
-        value.name = try reader["Name"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignState {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignState()
-        value.campaignStatus = try reader["CampaignStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.Schedule {
-
-    static func write(value: PinpointClientTypes.Schedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EndTime"].write(value.endTime)
-        try writer["EventFilter"].write(value.eventFilter, with: PinpointClientTypes.CampaignEventFilter.write(value:to:))
-        try writer["Frequency"].write(value.frequency)
-        try writer["IsLocalTime"].write(value.isLocalTime)
-        try writer["QuietTime"].write(value.quietTime, with: PinpointClientTypes.QuietTime.write(value:to:))
-        try writer["StartTime"].write(value.startTime)
-        try writer["Timezone"].write(value.timezone)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Schedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.Schedule()
-        value.endTime = try reader["EndTime"].readIfPresent()
-        value.eventFilter = try reader["EventFilter"].readIfPresent(with: PinpointClientTypes.CampaignEventFilter.read(from:))
-        value.frequency = try reader["Frequency"].readIfPresent()
-        value.isLocalTime = try reader["IsLocalTime"].readIfPresent()
-        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
-        value.startTime = try reader["StartTime"].readIfPresent() ?? ""
-        value.timezone = try reader["Timezone"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.QuietTime {
-
-    static func write(value: PinpointClientTypes.QuietTime?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["End"].write(value.end)
-        try writer["Start"].write(value.start)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.QuietTime {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.QuietTime()
-        value.end = try reader["End"].readIfPresent()
-        value.start = try reader["Start"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignEventFilter {
-
-    static func write(value: PinpointClientTypes.CampaignEventFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Dimensions"].write(value.dimensions, with: PinpointClientTypes.EventDimensions.write(value:to:))
-        try writer["FilterType"].write(value.filterType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignEventFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignEventFilter()
-        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.EventDimensions.read(from:))
-        value.filterType = try reader["FilterType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension PinpointClientTypes.EventDimensions {
-
-    static func write(value: PinpointClientTypes.EventDimensions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: PinpointClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["EventType"].write(value.eventType, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: PinpointClientTypes.MetricDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventDimensions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventDimensions()
-        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.eventType = try reader["EventType"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.MetricDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.MetricDimension {
-
-    static func write(value: PinpointClientTypes.MetricDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MetricDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MetricDimension()
-        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension PinpointClientTypes.SetDimension {
-
-    static func write(value: PinpointClientTypes.SetDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DimensionType"].write(value.dimensionType)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SetDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SetDimension()
-        value.dimensionType = try reader["DimensionType"].readIfPresent()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PinpointClientTypes.AttributeDimension {
-
-    static func write(value: PinpointClientTypes.AttributeDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AttributeType"].write(value.attributeType)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.AttributeDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.AttributeDimension()
-        value.attributeType = try reader["AttributeType"].readIfPresent()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PinpointClientTypes.MessageConfiguration {
-
-    static func write(value: PinpointClientTypes.MessageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ADMMessage"].write(value.admMessage, with: PinpointClientTypes.Message.write(value:to:))
-        try writer["APNSMessage"].write(value.apnsMessage, with: PinpointClientTypes.Message.write(value:to:))
-        try writer["BaiduMessage"].write(value.baiduMessage, with: PinpointClientTypes.Message.write(value:to:))
-        try writer["CustomMessage"].write(value.customMessage, with: PinpointClientTypes.CampaignCustomMessage.write(value:to:))
-        try writer["DefaultMessage"].write(value.defaultMessage, with: PinpointClientTypes.Message.write(value:to:))
-        try writer["EmailMessage"].write(value.emailMessage, with: PinpointClientTypes.CampaignEmailMessage.write(value:to:))
-        try writer["GCMMessage"].write(value.gcmMessage, with: PinpointClientTypes.Message.write(value:to:))
-        try writer["InAppMessage"].write(value.inAppMessage, with: PinpointClientTypes.CampaignInAppMessage.write(value:to:))
-        try writer["SMSMessage"].write(value.smsMessage, with: PinpointClientTypes.CampaignSmsMessage.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MessageConfiguration()
-        value.admMessage = try reader["ADMMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
-        value.apnsMessage = try reader["APNSMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
-        value.baiduMessage = try reader["BaiduMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
-        value.customMessage = try reader["CustomMessage"].readIfPresent(with: PinpointClientTypes.CampaignCustomMessage.read(from:))
-        value.defaultMessage = try reader["DefaultMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
-        value.emailMessage = try reader["EmailMessage"].readIfPresent(with: PinpointClientTypes.CampaignEmailMessage.read(from:))
-        value.gcmMessage = try reader["GCMMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
-        value.smsMessage = try reader["SMSMessage"].readIfPresent(with: PinpointClientTypes.CampaignSmsMessage.read(from:))
-        value.inAppMessage = try reader["InAppMessage"].readIfPresent(with: PinpointClientTypes.CampaignInAppMessage.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignInAppMessage {
-
-    static func write(value: PinpointClientTypes.CampaignInAppMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["Content"].writeList(value.content, memberWritingClosure: PinpointClientTypes.InAppMessageContent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CustomConfig"].writeMap(value.customConfig, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Layout"].write(value.layout)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignInAppMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignInAppMessage()
-        value.body = try reader["Body"].readIfPresent()
-        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageContent.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customConfig = try reader["CustomConfig"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.layout = try reader["Layout"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessageContent {
-
-    static func write(value: PinpointClientTypes.InAppMessageContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BackgroundColor"].write(value.backgroundColor)
-        try writer["BodyConfig"].write(value.bodyConfig, with: PinpointClientTypes.InAppMessageBodyConfig.write(value:to:))
-        try writer["HeaderConfig"].write(value.headerConfig, with: PinpointClientTypes.InAppMessageHeaderConfig.write(value:to:))
-        try writer["ImageUrl"].write(value.imageUrl)
-        try writer["PrimaryBtn"].write(value.primaryBtn, with: PinpointClientTypes.InAppMessageButton.write(value:to:))
-        try writer["SecondaryBtn"].write(value.secondaryBtn, with: PinpointClientTypes.InAppMessageButton.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessageContent()
-        value.backgroundColor = try reader["BackgroundColor"].readIfPresent()
-        value.bodyConfig = try reader["BodyConfig"].readIfPresent(with: PinpointClientTypes.InAppMessageBodyConfig.read(from:))
-        value.headerConfig = try reader["HeaderConfig"].readIfPresent(with: PinpointClientTypes.InAppMessageHeaderConfig.read(from:))
-        value.imageUrl = try reader["ImageUrl"].readIfPresent()
-        value.primaryBtn = try reader["PrimaryBtn"].readIfPresent(with: PinpointClientTypes.InAppMessageButton.read(from:))
-        value.secondaryBtn = try reader["SecondaryBtn"].readIfPresent(with: PinpointClientTypes.InAppMessageButton.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessageButton {
-
-    static func write(value: PinpointClientTypes.InAppMessageButton?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Android"].write(value.android, with: PinpointClientTypes.OverrideButtonConfiguration.write(value:to:))
-        try writer["DefaultConfig"].write(value.defaultConfig, with: PinpointClientTypes.DefaultButtonConfiguration.write(value:to:))
-        try writer["IOS"].write(value.ios, with: PinpointClientTypes.OverrideButtonConfiguration.write(value:to:))
-        try writer["Web"].write(value.web, with: PinpointClientTypes.OverrideButtonConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageButton {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessageButton()
-        value.android = try reader["Android"].readIfPresent(with: PinpointClientTypes.OverrideButtonConfiguration.read(from:))
-        value.defaultConfig = try reader["DefaultConfig"].readIfPresent(with: PinpointClientTypes.DefaultButtonConfiguration.read(from:))
-        value.ios = try reader["IOS"].readIfPresent(with: PinpointClientTypes.OverrideButtonConfiguration.read(from:))
-        value.web = try reader["Web"].readIfPresent(with: PinpointClientTypes.OverrideButtonConfiguration.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.OverrideButtonConfiguration {
-
-    static func write(value: PinpointClientTypes.OverrideButtonConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ButtonAction"].write(value.buttonAction)
-        try writer["Link"].write(value.link)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.OverrideButtonConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.OverrideButtonConfiguration()
-        value.buttonAction = try reader["ButtonAction"].readIfPresent() ?? .sdkUnknown("")
-        value.link = try reader["Link"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.DefaultButtonConfiguration {
-
-    static func write(value: PinpointClientTypes.DefaultButtonConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BackgroundColor"].write(value.backgroundColor)
-        try writer["BorderRadius"].write(value.borderRadius)
-        try writer["ButtonAction"].write(value.buttonAction)
-        try writer["Link"].write(value.link)
-        try writer["Text"].write(value.text)
-        try writer["TextColor"].write(value.textColor)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.DefaultButtonConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.DefaultButtonConfiguration()
-        value.backgroundColor = try reader["BackgroundColor"].readIfPresent()
-        value.borderRadius = try reader["BorderRadius"].readIfPresent()
-        value.buttonAction = try reader["ButtonAction"].readIfPresent() ?? .sdkUnknown("")
-        value.link = try reader["Link"].readIfPresent()
-        value.text = try reader["Text"].readIfPresent() ?? ""
-        value.textColor = try reader["TextColor"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessageHeaderConfig {
-
-    static func write(value: PinpointClientTypes.InAppMessageHeaderConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Alignment"].write(value.alignment)
-        try writer["Header"].write(value.header)
-        try writer["TextColor"].write(value.textColor)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageHeaderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessageHeaderConfig()
-        value.alignment = try reader["Alignment"].readIfPresent() ?? .sdkUnknown("")
-        value.header = try reader["Header"].readIfPresent() ?? ""
-        value.textColor = try reader["TextColor"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessageBodyConfig {
-
-    static func write(value: PinpointClientTypes.InAppMessageBodyConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Alignment"].write(value.alignment)
-        try writer["Body"].write(value.body)
-        try writer["TextColor"].write(value.textColor)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageBodyConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessageBodyConfig()
-        value.alignment = try reader["Alignment"].readIfPresent() ?? .sdkUnknown("")
-        value.body = try reader["Body"].readIfPresent() ?? ""
-        value.textColor = try reader["TextColor"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension PinpointClientTypes.CampaignSmsMessage {
 
     static func write(value: PinpointClientTypes.CampaignSmsMessage?, to writer: SmithyJSON.Writer) throws {
@@ -19638,300 +19465,51 @@ extension PinpointClientTypes.CampaignSmsMessage {
     }
 }
 
-extension PinpointClientTypes.Message {
+extension PinpointClientTypes.CampaignsResponse {
 
-    static func write(value: PinpointClientTypes.Message?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["ImageIconUrl"].write(value.imageIconUrl)
-        try writer["ImageSmallIconUrl"].write(value.imageSmallIconUrl)
-        try writer["ImageUrl"].write(value.imageUrl)
-        try writer["JsonBody"].write(value.jsonBody)
-        try writer["MediaUrl"].write(value.mediaUrl)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["SilentPush"].write(value.silentPush)
-        try writer["TimeToLive"].write(value.timeToLive)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Message {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignsResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.Message()
-        value.action = try reader["Action"].readIfPresent()
-        value.body = try reader["Body"].readIfPresent()
-        value.imageIconUrl = try reader["ImageIconUrl"].readIfPresent()
-        value.imageSmallIconUrl = try reader["ImageSmallIconUrl"].readIfPresent()
-        value.imageUrl = try reader["ImageUrl"].readIfPresent()
-        value.jsonBody = try reader["JsonBody"].readIfPresent()
-        value.mediaUrl = try reader["MediaUrl"].readIfPresent()
-        value.rawContent = try reader["RawContent"].readIfPresent()
-        value.silentPush = try reader["SilentPush"].readIfPresent()
-        value.timeToLive = try reader["TimeToLive"].readIfPresent()
-        value.title = try reader["Title"].readIfPresent()
-        value.url = try reader["Url"].readIfPresent()
+        var value = PinpointClientTypes.CampaignsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.CampaignResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.CampaignEmailMessage {
+extension PinpointClientTypes.CampaignState {
 
-    static func write(value: PinpointClientTypes.CampaignEmailMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["FromAddress"].write(value.fromAddress)
-        try writer["Headers"].writeList(value.headers, memberWritingClosure: PinpointClientTypes.MessageHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["HtmlBody"].write(value.htmlBody)
-        try writer["Title"].write(value.title)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignEmailMessage {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignState {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignEmailMessage()
-        value.body = try reader["Body"].readIfPresent()
-        value.fromAddress = try reader["FromAddress"].readIfPresent()
-        value.headers = try reader["Headers"].readListIfPresent(memberReadingClosure: PinpointClientTypes.MessageHeader.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.htmlBody = try reader["HtmlBody"].readIfPresent()
-        value.title = try reader["Title"].readIfPresent()
+        var value = PinpointClientTypes.CampaignState()
+        value.campaignStatus = try reader["CampaignStatus"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.MessageHeader {
+extension PinpointClientTypes.ChannelResponse {
 
-    static func write(value: PinpointClientTypes.MessageHeader?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageHeader {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ChannelResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MessageHeader()
-        value.name = try reader["Name"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignCustomMessage {
-
-    static func write(value: PinpointClientTypes.CampaignCustomMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Data"].write(value.data)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignCustomMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignCustomMessage()
-        value.data = try reader["Data"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignLimits {
-
-    static func write(value: PinpointClientTypes.CampaignLimits?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Daily"].write(value.daily)
-        try writer["MaximumDuration"].write(value.maximumDuration)
-        try writer["MessagesPerSecond"].write(value.messagesPerSecond)
-        try writer["Session"].write(value.session)
-        try writer["Total"].write(value.total)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignLimits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignLimits()
-        value.daily = try reader["Daily"].readIfPresent()
-        value.maximumDuration = try reader["MaximumDuration"].readIfPresent()
-        value.messagesPerSecond = try reader["MessagesPerSecond"].readIfPresent()
-        value.total = try reader["Total"].readIfPresent()
-        value.session = try reader["Session"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignHook {
-
-    static func write(value: PinpointClientTypes.CampaignHook?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LambdaFunctionName"].write(value.lambdaFunctionName)
-        try writer["Mode"].write(value.mode)
-        try writer["WebUrl"].write(value.webUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignHook {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignHook()
-        value.lambdaFunctionName = try reader["LambdaFunctionName"].readIfPresent()
-        value.mode = try reader["Mode"].readIfPresent()
-        value.webUrl = try reader["WebUrl"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CustomDeliveryConfiguration {
-
-    static func write(value: PinpointClientTypes.CustomDeliveryConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeliveryUri"].write(value.deliveryUri)
-        try writer["EndpointTypes"].writeList(value.endpointTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<PinpointClientTypes.__EndpointTypesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CustomDeliveryConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CustomDeliveryConfiguration()
-        value.deliveryUri = try reader["DeliveryUri"].readIfPresent() ?? ""
-        value.endpointTypes = try reader["EndpointTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointClientTypes.__EndpointTypesElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.TreatmentResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TreatmentResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TreatmentResource()
-        value.customDeliveryConfiguration = try reader["CustomDeliveryConfiguration"].readIfPresent(with: PinpointClientTypes.CustomDeliveryConfiguration.read(from:))
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.messageConfiguration = try reader["MessageConfiguration"].readIfPresent(with: PinpointClientTypes.MessageConfiguration.read(from:))
-        value.schedule = try reader["Schedule"].readIfPresent(with: PinpointClientTypes.Schedule.read(from:))
-        value.sizePercent = try reader["SizePercent"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent(with: PinpointClientTypes.CampaignState.read(from:))
-        value.templateConfiguration = try reader["TemplateConfiguration"].readIfPresent(with: PinpointClientTypes.TemplateConfiguration.read(from:))
-        value.treatmentDescription = try reader["TreatmentDescription"].readIfPresent()
-        value.treatmentName = try reader["TreatmentName"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CreateTemplateMessageBody {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CreateTemplateMessageBody {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CreateTemplateMessageBody()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.requestID = try reader["RequestID"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ExportJobResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ExportJobResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ExportJobResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.completedPieces = try reader["CompletedPieces"].readIfPresent()
-        value.completionDate = try reader["CompletionDate"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.definition = try reader["Definition"].readIfPresent(with: PinpointClientTypes.ExportJobResource.read(from:))
-        value.failedPieces = try reader["FailedPieces"].readIfPresent()
-        value.failures = try reader["Failures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.totalFailures = try reader["TotalFailures"].readIfPresent()
-        value.totalPieces = try reader["TotalPieces"].readIfPresent()
-        value.totalProcessed = try reader["TotalProcessed"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.ExportJobResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ExportJobResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ExportJobResource()
-        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
-        value.s3UrlPrefix = try reader["S3UrlPrefix"].readIfPresent() ?? ""
-        value.segmentId = try reader["SegmentId"].readIfPresent()
-        value.segmentVersion = try reader["SegmentVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ImportJobResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ImportJobResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ImportJobResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.completedPieces = try reader["CompletedPieces"].readIfPresent()
-        value.completionDate = try reader["CompletionDate"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.definition = try reader["Definition"].readIfPresent(with: PinpointClientTypes.ImportJobResource.read(from:))
-        value.failedPieces = try reader["FailedPieces"].readIfPresent()
-        value.failures = try reader["Failures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.totalFailures = try reader["TotalFailures"].readIfPresent()
-        value.totalPieces = try reader["TotalPieces"].readIfPresent()
-        value.totalProcessed = try reader["TotalProcessed"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.ImportJobResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ImportJobResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ImportJobResource()
-        value.defineSegment = try reader["DefineSegment"].readIfPresent()
-        value.externalId = try reader["ExternalId"].readIfPresent()
-        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
-        value.registerEndpoints = try reader["RegisterEndpoints"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
-        value.s3Url = try reader["S3Url"].readIfPresent() ?? ""
-        value.segmentId = try reader["SegmentId"].readIfPresent()
-        value.segmentName = try reader["SegmentName"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.TemplateCreateMessageBody {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateCreateMessageBody {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TemplateCreateMessageBody()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.requestID = try reader["RequestID"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyResponse()
-        value.activities = try reader["Activities"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.Activity.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        var value = PinpointClientTypes.ChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
         value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.limits = try reader["Limits"].readIfPresent(with: PinpointClientTypes.JourneyLimits.read(from:))
-        value.localTime = try reader["LocalTime"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
-        value.refreshFrequency = try reader["RefreshFrequency"].readIfPresent()
-        value.schedule = try reader["Schedule"].readIfPresent(with: PinpointClientTypes.JourneySchedule.read(from:))
-        value.startActivity = try reader["StartActivity"].readIfPresent()
-        value.startCondition = try reader["StartCondition"].readIfPresent(with: PinpointClientTypes.StartCondition.read(from:))
-        value.state = try reader["State"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.waitForQuietTime = try reader["WaitForQuietTime"].readIfPresent()
-        value.refreshOnSegmentUpdate = try reader["RefreshOnSegmentUpdate"].readIfPresent()
-        value.journeyChannelSettings = try reader["JourneyChannelSettings"].readIfPresent(with: PinpointClientTypes.JourneyChannelSettings.read(from:))
-        value.sendingSchedule = try reader["SendingSchedule"].readIfPresent()
-        value.openHours = try reader["OpenHours"].readIfPresent(with: PinpointClientTypes.OpenHours.read(from:))
-        value.closedDays = try reader["ClosedDays"].readIfPresent(with: PinpointClientTypes.ClosedDays.read(from:))
-        value.timezoneEstimationMethods = try reader["TimezoneEstimationMethods"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointClientTypes.__TimezoneEstimationMethodsElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ChannelsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ChannelsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ChannelsResponse()
+        value.channels = try reader["Channels"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.ChannelResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         return value
     }
 }
@@ -19978,6 +19556,1599 @@ extension PinpointClientTypes.ClosedDaysRule {
     }
 }
 
+extension PinpointClientTypes.Condition {
+
+    static func write(value: PinpointClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Conditions"].writeList(value.conditions, memberWritingClosure: PinpointClientTypes.SimpleCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Operator"].write(value.`operator`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Condition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.Condition()
+        value.conditions = try reader["Conditions"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SimpleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.`operator` = try reader["Operator"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ConditionalSplitActivity {
+
+    static func write(value: PinpointClientTypes.ConditionalSplitActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Condition"].write(value.condition, with: PinpointClientTypes.Condition.write(value:to:))
+        try writer["EvaluationWaitTime"].write(value.evaluationWaitTime, with: PinpointClientTypes.WaitTime.write(value:to:))
+        try writer["FalseActivity"].write(value.falseActivity)
+        try writer["TrueActivity"].write(value.trueActivity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ConditionalSplitActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ConditionalSplitActivity()
+        value.condition = try reader["Condition"].readIfPresent(with: PinpointClientTypes.Condition.read(from:))
+        value.evaluationWaitTime = try reader["EvaluationWaitTime"].readIfPresent(with: PinpointClientTypes.WaitTime.read(from:))
+        value.falseActivity = try reader["FalseActivity"].readIfPresent()
+        value.trueActivity = try reader["TrueActivity"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ContactCenterActivity {
+
+    static func write(value: PinpointClientTypes.ContactCenterActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextActivity"].write(value.nextActivity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ContactCenterActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ContactCenterActivity()
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.CreateApplicationRequest {
+
+    static func write(value: PinpointClientTypes.CreateApplicationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.CreateRecommenderConfigurationShape {
+
+    static func write(value: PinpointClientTypes.CreateRecommenderConfigurationShape?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Description"].write(value.description)
+        try writer["Name"].write(value.name)
+        try writer["RecommendationProviderIdType"].write(value.recommendationProviderIdType)
+        try writer["RecommendationProviderRoleArn"].write(value.recommendationProviderRoleArn)
+        try writer["RecommendationProviderUri"].write(value.recommendationProviderUri)
+        try writer["RecommendationTransformerUri"].write(value.recommendationTransformerUri)
+        try writer["RecommendationsDisplayName"].write(value.recommendationsDisplayName)
+        try writer["RecommendationsPerMessage"].write(value.recommendationsPerMessage)
+    }
+}
+
+extension PinpointClientTypes.CreateTemplateMessageBody {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CreateTemplateMessageBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CreateTemplateMessageBody()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.requestID = try reader["RequestID"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.CustomDeliveryConfiguration {
+
+    static func write(value: PinpointClientTypes.CustomDeliveryConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeliveryUri"].write(value.deliveryUri)
+        try writer["EndpointTypes"].writeList(value.endpointTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<PinpointClientTypes.__EndpointTypesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CustomDeliveryConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CustomDeliveryConfiguration()
+        value.deliveryUri = try reader["DeliveryUri"].readIfPresent() ?? ""
+        value.endpointTypes = try reader["EndpointTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointClientTypes.__EndpointTypesElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.CustomMessageActivity {
+
+    static func write(value: PinpointClientTypes.CustomMessageActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeliveryUri"].write(value.deliveryUri)
+        try writer["EndpointTypes"].writeList(value.endpointTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<PinpointClientTypes.__EndpointTypesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneyCustomMessage.write(value:to:))
+        try writer["NextActivity"].write(value.nextActivity)
+        try writer["TemplateName"].write(value.templateName)
+        try writer["TemplateVersion"].write(value.templateVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CustomMessageActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.CustomMessageActivity()
+        value.deliveryUri = try reader["DeliveryUri"].readIfPresent()
+        value.endpointTypes = try reader["EndpointTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointClientTypes.__EndpointTypesElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneyCustomMessage.read(from:))
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent()
+        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.DefaultButtonConfiguration {
+
+    static func write(value: PinpointClientTypes.DefaultButtonConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackgroundColor"].write(value.backgroundColor)
+        try writer["BorderRadius"].write(value.borderRadius)
+        try writer["ButtonAction"].write(value.buttonAction)
+        try writer["Link"].write(value.link)
+        try writer["Text"].write(value.text)
+        try writer["TextColor"].write(value.textColor)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.DefaultButtonConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.DefaultButtonConfiguration()
+        value.backgroundColor = try reader["BackgroundColor"].readIfPresent()
+        value.borderRadius = try reader["BorderRadius"].readIfPresent()
+        value.buttonAction = try reader["ButtonAction"].readIfPresent() ?? .sdkUnknown("")
+        value.link = try reader["Link"].readIfPresent()
+        value.text = try reader["Text"].readIfPresent() ?? ""
+        value.textColor = try reader["TextColor"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.DefaultMessage {
+
+    static func write(value: PinpointClientTypes.DefaultMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.DefaultPushNotificationMessage {
+
+    static func write(value: PinpointClientTypes.DefaultPushNotificationMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["SilentPush"].write(value.silentPush)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+}
+
+extension PinpointClientTypes.DefaultPushNotificationTemplate {
+
+    static func write(value: PinpointClientTypes.DefaultPushNotificationTemplate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["Sound"].write(value.sound)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.DefaultPushNotificationTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.DefaultPushNotificationTemplate()
+        value.action = try reader["Action"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.sound = try reader["Sound"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.DirectMessageConfiguration {
+
+    static func write(value: PinpointClientTypes.DirectMessageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ADMMessage"].write(value.admMessage, with: PinpointClientTypes.ADMMessage.write(value:to:))
+        try writer["APNSMessage"].write(value.apnsMessage, with: PinpointClientTypes.APNSMessage.write(value:to:))
+        try writer["BaiduMessage"].write(value.baiduMessage, with: PinpointClientTypes.BaiduMessage.write(value:to:))
+        try writer["DefaultMessage"].write(value.defaultMessage, with: PinpointClientTypes.DefaultMessage.write(value:to:))
+        try writer["DefaultPushNotificationMessage"].write(value.defaultPushNotificationMessage, with: PinpointClientTypes.DefaultPushNotificationMessage.write(value:to:))
+        try writer["EmailMessage"].write(value.emailMessage, with: PinpointClientTypes.EmailMessage.write(value:to:))
+        try writer["GCMMessage"].write(value.gcmMessage, with: PinpointClientTypes.GCMMessage.write(value:to:))
+        try writer["SMSMessage"].write(value.smsMessage, with: PinpointClientTypes.SMSMessage.write(value:to:))
+        try writer["VoiceMessage"].write(value.voiceMessage, with: PinpointClientTypes.VoiceMessage.write(value:to:))
+    }
+}
+
+extension PinpointClientTypes.EmailChannelRequest {
+
+    static func write(value: PinpointClientTypes.EmailChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationSet"].write(value.configurationSet)
+        try writer["Enabled"].write(value.enabled)
+        try writer["FromAddress"].write(value.fromAddress)
+        try writer["Identity"].write(value.identity)
+        try writer["OrchestrationSendingRoleArn"].write(value.orchestrationSendingRoleArn)
+        try writer["RoleArn"].write(value.roleArn)
+    }
+}
+
+extension PinpointClientTypes.EmailChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EmailChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EmailChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.configurationSet = try reader["ConfigurationSet"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.fromAddress = try reader["FromAddress"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.identity = try reader["Identity"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.messagesPerSecond = try reader["MessagesPerSecond"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.orchestrationSendingRoleArn = try reader["OrchestrationSendingRoleArn"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EmailMessage {
+
+    static func write(value: PinpointClientTypes.EmailMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["FeedbackForwardingAddress"].write(value.feedbackForwardingAddress)
+        try writer["FromAddress"].write(value.fromAddress)
+        try writer["RawEmail"].write(value.rawEmail, with: PinpointClientTypes.RawEmail.write(value:to:))
+        try writer["ReplyToAddresses"].writeList(value.replyToAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SimpleEmail"].write(value.simpleEmail, with: PinpointClientTypes.SimpleEmail.write(value:to:))
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.EmailMessageActivity {
+
+    static func write(value: PinpointClientTypes.EmailMessageActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneyEmailMessage.write(value:to:))
+        try writer["NextActivity"].write(value.nextActivity)
+        try writer["TemplateName"].write(value.templateName)
+        try writer["TemplateVersion"].write(value.templateVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EmailMessageActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EmailMessageActivity()
+        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneyEmailMessage.read(from:))
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent()
+        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EmailTemplateRequest {
+
+    static func write(value: PinpointClientTypes.EmailTemplateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
+        try writer["Headers"].writeList(value.headers, memberWritingClosure: PinpointClientTypes.MessageHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["HtmlPart"].write(value.htmlPart)
+        try writer["RecommenderId"].write(value.recommenderId)
+        try writer["Subject"].write(value.subject)
+        try writer["TemplateDescription"].write(value.templateDescription)
+        try writer["TextPart"].write(value.textPart)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.EmailTemplateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EmailTemplateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EmailTemplateResponse()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
+        value.htmlPart = try reader["HtmlPart"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.recommenderId = try reader["RecommenderId"].readIfPresent()
+        value.subject = try reader["Subject"].readIfPresent()
+        value.headers = try reader["Headers"].readListIfPresent(memberReadingClosure: PinpointClientTypes.MessageHeader.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
+        value.textPart = try reader["TextPart"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointBatchItem {
+
+    static func write(value: PinpointClientTypes.EndpointBatchItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Address"].write(value.address)
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ChannelType"].write(value.channelType)
+        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.EndpointDemographic.write(value:to:))
+        try writer["EffectiveDate"].write(value.effectiveDate)
+        try writer["EndpointStatus"].write(value.endpointStatus)
+        try writer["Id"].write(value.id)
+        try writer["Location"].write(value.location, with: PinpointClientTypes.EndpointLocation.write(value:to:))
+        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["OptOut"].write(value.optOut)
+        try writer["RequestId"].write(value.requestId)
+        try writer["User"].write(value.user, with: PinpointClientTypes.EndpointUser.write(value:to:))
+    }
+}
+
+extension PinpointClientTypes.EndpointBatchRequest {
+
+    static func write(value: PinpointClientTypes.EndpointBatchRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Item"].writeList(value.item, memberWritingClosure: PinpointClientTypes.EndpointBatchItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.EndpointDemographic {
+
+    static func write(value: PinpointClientTypes.EndpointDemographic?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppVersion"].write(value.appVersion)
+        try writer["Locale"].write(value.locale)
+        try writer["Make"].write(value.make)
+        try writer["Model"].write(value.model)
+        try writer["ModelVersion"].write(value.modelVersion)
+        try writer["Platform"].write(value.platform)
+        try writer["PlatformVersion"].write(value.platformVersion)
+        try writer["Timezone"].write(value.timezone)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointDemographic {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointDemographic()
+        value.appVersion = try reader["AppVersion"].readIfPresent()
+        value.locale = try reader["Locale"].readIfPresent()
+        value.make = try reader["Make"].readIfPresent()
+        value.model = try reader["Model"].readIfPresent()
+        value.modelVersion = try reader["ModelVersion"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent()
+        value.platformVersion = try reader["PlatformVersion"].readIfPresent()
+        value.timezone = try reader["Timezone"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointItemResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointItemResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointItemResponse()
+        value.message = try reader["Message"].readIfPresent()
+        value.statusCode = try reader["StatusCode"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointLocation {
+
+    static func write(value: PinpointClientTypes.EndpointLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["City"].write(value.city)
+        try writer["Country"].write(value.country)
+        try writer["Latitude"].write(value.latitude)
+        try writer["Longitude"].write(value.longitude)
+        try writer["PostalCode"].write(value.postalCode)
+        try writer["Region"].write(value.region)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointLocation()
+        value.city = try reader["City"].readIfPresent()
+        value.country = try reader["Country"].readIfPresent()
+        value.latitude = try reader["Latitude"].readIfPresent()
+        value.longitude = try reader["Longitude"].readIfPresent()
+        value.postalCode = try reader["PostalCode"].readIfPresent()
+        value.region = try reader["Region"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointMessageResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointMessageResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointMessageResult()
+        value.address = try reader["Address"].readIfPresent()
+        value.deliveryStatus = try reader["DeliveryStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.messageId = try reader["MessageId"].readIfPresent()
+        value.statusCode = try reader["StatusCode"].readIfPresent() ?? 0
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.updatedToken = try reader["UpdatedToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointRequest {
+
+    static func write(value: PinpointClientTypes.EndpointRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Address"].write(value.address)
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ChannelType"].write(value.channelType)
+        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.EndpointDemographic.write(value:to:))
+        try writer["EffectiveDate"].write(value.effectiveDate)
+        try writer["EndpointStatus"].write(value.endpointStatus)
+        try writer["Location"].write(value.location, with: PinpointClientTypes.EndpointLocation.write(value:to:))
+        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["OptOut"].write(value.optOut)
+        try writer["RequestId"].write(value.requestId)
+        try writer["User"].write(value.user, with: PinpointClientTypes.EndpointUser.write(value:to:))
+    }
+}
+
+extension PinpointClientTypes.EndpointResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointResponse()
+        value.address = try reader["Address"].readIfPresent()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.channelType = try reader["ChannelType"].readIfPresent()
+        value.cohortId = try reader["CohortId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.demographic = try reader["Demographic"].readIfPresent(with: PinpointClientTypes.EndpointDemographic.read(from:))
+        value.effectiveDate = try reader["EffectiveDate"].readIfPresent()
+        value.endpointStatus = try reader["EndpointStatus"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.location = try reader["Location"].readIfPresent(with: PinpointClientTypes.EndpointLocation.read(from:))
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.optOut = try reader["OptOut"].readIfPresent()
+        value.requestId = try reader["RequestId"].readIfPresent()
+        value.user = try reader["User"].readIfPresent(with: PinpointClientTypes.EndpointUser.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointSendConfiguration {
+
+    static func write(value: PinpointClientTypes.EndpointSendConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BodyOverride"].write(value.bodyOverride)
+        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TitleOverride"].write(value.titleOverride)
+    }
+}
+
+extension PinpointClientTypes.EndpointsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.EndpointResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PinpointClientTypes.EndpointUser {
+
+    static func write(value: PinpointClientTypes.EndpointUser?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["UserAttributes"].writeMap(value.userAttributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["UserId"].write(value.userId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EndpointUser()
+        value.userAttributes = try reader["UserAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.userId = try reader["UserId"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.Event {
+
+    static func write(value: PinpointClientTypes.Event?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppPackageName"].write(value.appPackageName)
+        try writer["AppTitle"].write(value.appTitle)
+        try writer["AppVersionCode"].write(value.appVersionCode)
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ClientSdkVersion"].write(value.clientSdkVersion)
+        try writer["EventType"].write(value.eventType)
+        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["SdkName"].write(value.sdkName)
+        try writer["Session"].write(value.session, with: PinpointClientTypes.Session.write(value:to:))
+        try writer["Timestamp"].write(value.timestamp)
+    }
+}
+
+extension PinpointClientTypes.EventCondition {
+
+    static func write(value: PinpointClientTypes.EventCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].write(value.dimensions, with: PinpointClientTypes.EventDimensions.write(value:to:))
+        try writer["MessageActivity"].write(value.messageActivity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventCondition()
+        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.EventDimensions.read(from:))
+        value.messageActivity = try reader["MessageActivity"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EventDimensions {
+
+    static func write(value: PinpointClientTypes.EventDimensions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: PinpointClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["EventType"].write(value.eventType, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: PinpointClientTypes.MetricDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventDimensions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventDimensions()
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.eventType = try reader["EventType"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.MetricDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.EventFilter {
+
+    static func write(value: PinpointClientTypes.EventFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].write(value.dimensions, with: PinpointClientTypes.EventDimensions.write(value:to:))
+        try writer["FilterType"].write(value.filterType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventFilter()
+        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.EventDimensions.read(from:))
+        value.filterType = try reader["FilterType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PinpointClientTypes.EventItemResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventItemResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventItemResponse()
+        value.message = try reader["Message"].readIfPresent()
+        value.statusCode = try reader["StatusCode"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EventsBatch {
+
+    static func write(value: PinpointClientTypes.EventsBatch?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Endpoint"].write(value.endpoint, with: PinpointClientTypes.PublicEndpoint.write(value:to:))
+        try writer["Events"].writeMap(value.events, valueWritingClosure: PinpointClientTypes.Event.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.EventsRequest {
+
+    static func write(value: PinpointClientTypes.EventsRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BatchItem"].writeMap(value.batchItem, valueWritingClosure: PinpointClientTypes.EventsBatch.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.EventsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventsResponse()
+        value.results = try reader["Results"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.ItemResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.EventStartCondition {
+
+    static func write(value: PinpointClientTypes.EventStartCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EventFilter"].write(value.eventFilter, with: PinpointClientTypes.EventFilter.write(value:to:))
+        try writer["SegmentId"].write(value.segmentId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventStartCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventStartCondition()
+        value.eventFilter = try reader["EventFilter"].readIfPresent(with: PinpointClientTypes.EventFilter.read(from:))
+        value.segmentId = try reader["SegmentId"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.EventStream {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventStream {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.EventStream()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.destinationStreamArn = try reader["DestinationStreamArn"].readIfPresent() ?? ""
+        value.externalId = try reader["ExternalId"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.lastUpdatedBy = try reader["LastUpdatedBy"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.ExportJobRequest {
+
+    static func write(value: PinpointClientTypes.ExportJobRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["S3UrlPrefix"].write(value.s3UrlPrefix)
+        try writer["SegmentId"].write(value.segmentId)
+        try writer["SegmentVersion"].write(value.segmentVersion)
+    }
+}
+
+extension PinpointClientTypes.ExportJobResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ExportJobResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ExportJobResource()
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        value.s3UrlPrefix = try reader["S3UrlPrefix"].readIfPresent() ?? ""
+        value.segmentId = try reader["SegmentId"].readIfPresent()
+        value.segmentVersion = try reader["SegmentVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ExportJobResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ExportJobResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ExportJobResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.completedPieces = try reader["CompletedPieces"].readIfPresent()
+        value.completionDate = try reader["CompletionDate"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.definition = try reader["Definition"].readIfPresent(with: PinpointClientTypes.ExportJobResource.read(from:))
+        value.failedPieces = try reader["FailedPieces"].readIfPresent()
+        value.failures = try reader["Failures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.totalFailures = try reader["TotalFailures"].readIfPresent()
+        value.totalPieces = try reader["TotalPieces"].readIfPresent()
+        value.totalProcessed = try reader["TotalProcessed"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.ExportJobsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ExportJobsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ExportJobsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ExportJobResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.GCMChannelRequest {
+
+    static func write(value: PinpointClientTypes.GCMChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApiKey"].write(value.apiKey)
+        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
+        try writer["Enabled"].write(value.enabled)
+        try writer["ServiceJson"].write(value.serviceJson)
+    }
+}
+
+extension PinpointClientTypes.GCMChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.GCMChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.GCMChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.credential = try reader["Credential"].readIfPresent()
+        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.hasFcmServiceCredentials = try reader["HasFcmServiceCredentials"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.GCMMessage {
+
+    static func write(value: PinpointClientTypes.GCMMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["CollapseKey"].write(value.collapseKey)
+        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["IconReference"].write(value.iconReference)
+        try writer["ImageIconUrl"].write(value.imageIconUrl)
+        try writer["ImageUrl"].write(value.imageUrl)
+        try writer["PreferredAuthenticationMethod"].write(value.preferredAuthenticationMethod)
+        try writer["Priority"].write(value.priority)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["RestrictedPackageName"].write(value.restrictedPackageName)
+        try writer["SilentPush"].write(value.silentPush)
+        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
+        try writer["Sound"].write(value.sound)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TimeToLive"].write(value.timeToLive)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+}
+
+extension PinpointClientTypes.GPSCoordinates {
+
+    static func write(value: PinpointClientTypes.GPSCoordinates?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Latitude"].write(value.latitude)
+        try writer["Longitude"].write(value.longitude)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.GPSCoordinates {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.GPSCoordinates()
+        value.latitude = try reader["Latitude"].readIfPresent() ?? 0.0
+        value.longitude = try reader["Longitude"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension PinpointClientTypes.GPSPointDimension {
+
+    static func write(value: PinpointClientTypes.GPSPointDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Coordinates"].write(value.coordinates, with: PinpointClientTypes.GPSCoordinates.write(value:to:))
+        try writer["RangeInKilometers"].write(value.rangeInKilometers)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.GPSPointDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.GPSPointDimension()
+        value.coordinates = try reader["Coordinates"].readIfPresent(with: PinpointClientTypes.GPSCoordinates.read(from:))
+        value.rangeInKilometers = try reader["RangeInKilometers"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.HoldoutActivity {
+
+    static func write(value: PinpointClientTypes.HoldoutActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextActivity"].write(value.nextActivity)
+        try writer["Percentage"].write(value.percentage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.HoldoutActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.HoldoutActivity()
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        value.percentage = try reader["Percentage"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PinpointClientTypes.ImportJobRequest {
+
+    static func write(value: PinpointClientTypes.ImportJobRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DefineSegment"].write(value.defineSegment)
+        try writer["ExternalId"].write(value.externalId)
+        try writer["Format"].write(value.format)
+        try writer["RegisterEndpoints"].write(value.registerEndpoints)
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["S3Url"].write(value.s3Url)
+        try writer["SegmentId"].write(value.segmentId)
+        try writer["SegmentName"].write(value.segmentName)
+    }
+}
+
+extension PinpointClientTypes.ImportJobResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ImportJobResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ImportJobResource()
+        value.defineSegment = try reader["DefineSegment"].readIfPresent()
+        value.externalId = try reader["ExternalId"].readIfPresent()
+        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
+        value.registerEndpoints = try reader["RegisterEndpoints"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        value.s3Url = try reader["S3Url"].readIfPresent() ?? ""
+        value.segmentId = try reader["SegmentId"].readIfPresent()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ImportJobResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ImportJobResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ImportJobResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.completedPieces = try reader["CompletedPieces"].readIfPresent()
+        value.completionDate = try reader["CompletionDate"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.definition = try reader["Definition"].readIfPresent(with: PinpointClientTypes.ImportJobResource.read(from:))
+        value.failedPieces = try reader["FailedPieces"].readIfPresent()
+        value.failures = try reader["Failures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.jobStatus = try reader["JobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.totalFailures = try reader["TotalFailures"].readIfPresent()
+        value.totalPieces = try reader["TotalPieces"].readIfPresent()
+        value.totalProcessed = try reader["TotalProcessed"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.ImportJobsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ImportJobsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ImportJobsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ImportJobResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppCampaignSchedule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppCampaignSchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppCampaignSchedule()
+        value.endDate = try reader["EndDate"].readIfPresent()
+        value.eventFilter = try reader["EventFilter"].readIfPresent(with: PinpointClientTypes.CampaignEventFilter.read(from:))
+        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessage()
+        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageContent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customConfig = try reader["CustomConfig"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.layout = try reader["Layout"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessageBodyConfig {
+
+    static func write(value: PinpointClientTypes.InAppMessageBodyConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Alignment"].write(value.alignment)
+        try writer["Body"].write(value.body)
+        try writer["TextColor"].write(value.textColor)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageBodyConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessageBodyConfig()
+        value.alignment = try reader["Alignment"].readIfPresent() ?? .sdkUnknown("")
+        value.body = try reader["Body"].readIfPresent() ?? ""
+        value.textColor = try reader["TextColor"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessageButton {
+
+    static func write(value: PinpointClientTypes.InAppMessageButton?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Android"].write(value.android, with: PinpointClientTypes.OverrideButtonConfiguration.write(value:to:))
+        try writer["DefaultConfig"].write(value.defaultConfig, with: PinpointClientTypes.DefaultButtonConfiguration.write(value:to:))
+        try writer["IOS"].write(value.ios, with: PinpointClientTypes.OverrideButtonConfiguration.write(value:to:))
+        try writer["Web"].write(value.web, with: PinpointClientTypes.OverrideButtonConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageButton {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessageButton()
+        value.android = try reader["Android"].readIfPresent(with: PinpointClientTypes.OverrideButtonConfiguration.read(from:))
+        value.defaultConfig = try reader["DefaultConfig"].readIfPresent(with: PinpointClientTypes.DefaultButtonConfiguration.read(from:))
+        value.ios = try reader["IOS"].readIfPresent(with: PinpointClientTypes.OverrideButtonConfiguration.read(from:))
+        value.web = try reader["Web"].readIfPresent(with: PinpointClientTypes.OverrideButtonConfiguration.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessageCampaign {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageCampaign {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessageCampaign()
+        value.campaignId = try reader["CampaignId"].readIfPresent()
+        value.dailyCap = try reader["DailyCap"].readIfPresent()
+        value.inAppMessage = try reader["InAppMessage"].readIfPresent(with: PinpointClientTypes.InAppMessage.read(from:))
+        value.priority = try reader["Priority"].readIfPresent()
+        value.schedule = try reader["Schedule"].readIfPresent(with: PinpointClientTypes.InAppCampaignSchedule.read(from:))
+        value.sessionCap = try reader["SessionCap"].readIfPresent()
+        value.totalCap = try reader["TotalCap"].readIfPresent()
+        value.treatmentId = try reader["TreatmentId"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessageContent {
+
+    static func write(value: PinpointClientTypes.InAppMessageContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackgroundColor"].write(value.backgroundColor)
+        try writer["BodyConfig"].write(value.bodyConfig, with: PinpointClientTypes.InAppMessageBodyConfig.write(value:to:))
+        try writer["HeaderConfig"].write(value.headerConfig, with: PinpointClientTypes.InAppMessageHeaderConfig.write(value:to:))
+        try writer["ImageUrl"].write(value.imageUrl)
+        try writer["PrimaryBtn"].write(value.primaryBtn, with: PinpointClientTypes.InAppMessageButton.write(value:to:))
+        try writer["SecondaryBtn"].write(value.secondaryBtn, with: PinpointClientTypes.InAppMessageButton.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessageContent()
+        value.backgroundColor = try reader["BackgroundColor"].readIfPresent()
+        value.bodyConfig = try reader["BodyConfig"].readIfPresent(with: PinpointClientTypes.InAppMessageBodyConfig.read(from:))
+        value.headerConfig = try reader["HeaderConfig"].readIfPresent(with: PinpointClientTypes.InAppMessageHeaderConfig.read(from:))
+        value.imageUrl = try reader["ImageUrl"].readIfPresent()
+        value.primaryBtn = try reader["PrimaryBtn"].readIfPresent(with: PinpointClientTypes.InAppMessageButton.read(from:))
+        value.secondaryBtn = try reader["SecondaryBtn"].readIfPresent(with: PinpointClientTypes.InAppMessageButton.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessageHeaderConfig {
+
+    static func write(value: PinpointClientTypes.InAppMessageHeaderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Alignment"].write(value.alignment)
+        try writer["Header"].write(value.header)
+        try writer["TextColor"].write(value.textColor)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageHeaderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessageHeaderConfig()
+        value.alignment = try reader["Alignment"].readIfPresent() ?? .sdkUnknown("")
+        value.header = try reader["Header"].readIfPresent() ?? ""
+        value.textColor = try reader["TextColor"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppMessagesResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessagesResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppMessagesResponse()
+        value.inAppMessageCampaigns = try reader["InAppMessageCampaigns"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageCampaign.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.InAppTemplateRequest {
+
+    static func write(value: PinpointClientTypes.InAppTemplateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Content"].writeList(value.content, memberWritingClosure: PinpointClientTypes.InAppMessageContent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CustomConfig"].writeMap(value.customConfig, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Layout"].write(value.layout)
+        try writer["TemplateDescription"].write(value.templateDescription)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.InAppTemplateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppTemplateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.InAppTemplateResponse()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageContent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.customConfig = try reader["CustomConfig"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.layout = try reader["Layout"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ItemResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ItemResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ItemResponse()
+        value.endpointItemResponse = try reader["EndpointItemResponse"].readIfPresent(with: PinpointClientTypes.EndpointItemResponse.read(from:))
+        value.eventsItemResponse = try reader["EventsItemResponse"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.EventItemResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyChannelSettings {
+
+    static func write(value: PinpointClientTypes.JourneyChannelSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConnectCampaignArn"].write(value.connectCampaignArn)
+        try writer["ConnectCampaignExecutionRoleArn"].write(value.connectCampaignExecutionRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyChannelSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyChannelSettings()
+        value.connectCampaignArn = try reader["ConnectCampaignArn"].readIfPresent()
+        value.connectCampaignExecutionRoleArn = try reader["ConnectCampaignExecutionRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyCustomMessage {
+
+    static func write(value: PinpointClientTypes.JourneyCustomMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Data"].write(value.data)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyCustomMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyCustomMessage()
+        value.data = try reader["Data"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyDateRangeKpiResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyDateRangeKpiResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyDateRangeKpiResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
+        value.kpiName = try reader["KpiName"].readIfPresent() ?? ""
+        value.kpiResult = try reader["KpiResult"].readIfPresent(with: PinpointClientTypes.BaseKpiResult.read(from:))
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyEmailMessage {
+
+    static func write(value: PinpointClientTypes.JourneyEmailMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FromAddress"].write(value.fromAddress)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyEmailMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyEmailMessage()
+        value.fromAddress = try reader["FromAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyExecutionActivityMetricsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyExecutionActivityMetricsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyExecutionActivityMetricsResponse()
+        value.activityType = try reader["ActivityType"].readIfPresent() ?? ""
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.journeyActivityId = try reader["JourneyActivityId"].readIfPresent() ?? ""
+        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
+        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyExecutionMetricsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyExecutionMetricsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyExecutionMetricsResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
+        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyLimits {
+
+    static func write(value: PinpointClientTypes.JourneyLimits?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DailyCap"].write(value.dailyCap)
+        try writer["EndpointReentryCap"].write(value.endpointReentryCap)
+        try writer["EndpointReentryInterval"].write(value.endpointReentryInterval)
+        try writer["MessagesPerSecond"].write(value.messagesPerSecond)
+        try writer["TimeframeCap"].write(value.timeframeCap, with: PinpointClientTypes.JourneyTimeframeCap.write(value:to:))
+        try writer["TotalCap"].write(value.totalCap)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyLimits()
+        value.dailyCap = try reader["DailyCap"].readIfPresent()
+        value.endpointReentryCap = try reader["EndpointReentryCap"].readIfPresent()
+        value.messagesPerSecond = try reader["MessagesPerSecond"].readIfPresent()
+        value.endpointReentryInterval = try reader["EndpointReentryInterval"].readIfPresent()
+        value.timeframeCap = try reader["TimeframeCap"].readIfPresent(with: PinpointClientTypes.JourneyTimeframeCap.read(from:))
+        value.totalCap = try reader["TotalCap"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyPushMessage {
+
+    static func write(value: PinpointClientTypes.JourneyPushMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TimeToLive"].write(value.timeToLive)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyPushMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyPushMessage()
+        value.timeToLive = try reader["TimeToLive"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyResponse()
+        value.activities = try reader["Activities"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.Activity.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.limits = try reader["Limits"].readIfPresent(with: PinpointClientTypes.JourneyLimits.read(from:))
+        value.localTime = try reader["LocalTime"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
+        value.refreshFrequency = try reader["RefreshFrequency"].readIfPresent()
+        value.schedule = try reader["Schedule"].readIfPresent(with: PinpointClientTypes.JourneySchedule.read(from:))
+        value.startActivity = try reader["StartActivity"].readIfPresent()
+        value.startCondition = try reader["StartCondition"].readIfPresent(with: PinpointClientTypes.StartCondition.read(from:))
+        value.state = try reader["State"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.waitForQuietTime = try reader["WaitForQuietTime"].readIfPresent()
+        value.refreshOnSegmentUpdate = try reader["RefreshOnSegmentUpdate"].readIfPresent()
+        value.journeyChannelSettings = try reader["JourneyChannelSettings"].readIfPresent(with: PinpointClientTypes.JourneyChannelSettings.read(from:))
+        value.sendingSchedule = try reader["SendingSchedule"].readIfPresent()
+        value.openHours = try reader["OpenHours"].readIfPresent(with: PinpointClientTypes.OpenHours.read(from:))
+        value.closedDays = try reader["ClosedDays"].readIfPresent(with: PinpointClientTypes.ClosedDays.read(from:))
+        value.timezoneEstimationMethods = try reader["TimezoneEstimationMethods"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointClientTypes.__TimezoneEstimationMethodsElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse()
+        value.activityType = try reader["ActivityType"].readIfPresent() ?? ""
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.journeyActivityId = try reader["JourneyActivityId"].readIfPresent() ?? ""
+        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
+        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.runId = try reader["RunId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyRunExecutionMetricsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunExecutionMetricsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyRunExecutionMetricsResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
+        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.runId = try reader["RunId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyRunResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyRunResponse()
+        value.creationTime = try reader["CreationTime"].readIfPresent() ?? ""
+        value.lastUpdateTime = try reader["LastUpdateTime"].readIfPresent() ?? ""
+        value.runId = try reader["RunId"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyRunsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyRunsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.JourneyRunResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneySchedule {
+
+    static func write(value: PinpointClientTypes.JourneySchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["Timezone"].write(value.timezone)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneySchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneySchedule()
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.timezone = try reader["Timezone"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneySMSMessage {
+
+    static func write(value: PinpointClientTypes.JourneySMSMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId)
+        try writer["MessageType"].write(value.messageType)
+        try writer["OriginationNumber"].write(value.originationNumber)
+        try writer["SenderId"].write(value.senderId)
+        try writer["TemplateId"].write(value.templateId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneySMSMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneySMSMessage()
+        value.messageType = try reader["MessageType"].readIfPresent()
+        value.originationNumber = try reader["OriginationNumber"].readIfPresent()
+        value.senderId = try reader["SenderId"].readIfPresent()
+        value.entityId = try reader["EntityId"].readIfPresent()
+        value.templateId = try reader["TemplateId"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneysResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneysResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneysResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.JourneyResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.JourneyStateRequest {
+
+    static func write(value: PinpointClientTypes.JourneyStateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["State"].write(value.state)
+    }
+}
+
+extension PinpointClientTypes.JourneyTimeframeCap {
+
+    static func write(value: PinpointClientTypes.JourneyTimeframeCap?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Cap"].write(value.cap)
+        try writer["Days"].write(value.days)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyTimeframeCap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.JourneyTimeframeCap()
+        value.cap = try reader["Cap"].readIfPresent()
+        value.days = try reader["Days"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ListRecommenderConfigurationsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ListRecommenderConfigurationsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ListRecommenderConfigurationsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.RecommenderConfigurationResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.Message {
+
+    static func write(value: PinpointClientTypes.Message?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["Body"].write(value.body)
+        try writer["ImageIconUrl"].write(value.imageIconUrl)
+        try writer["ImageSmallIconUrl"].write(value.imageSmallIconUrl)
+        try writer["ImageUrl"].write(value.imageUrl)
+        try writer["JsonBody"].write(value.jsonBody)
+        try writer["MediaUrl"].write(value.mediaUrl)
+        try writer["RawContent"].write(value.rawContent)
+        try writer["SilentPush"].write(value.silentPush)
+        try writer["TimeToLive"].write(value.timeToLive)
+        try writer["Title"].write(value.title)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Message {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.Message()
+        value.action = try reader["Action"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.imageIconUrl = try reader["ImageIconUrl"].readIfPresent()
+        value.imageSmallIconUrl = try reader["ImageSmallIconUrl"].readIfPresent()
+        value.imageUrl = try reader["ImageUrl"].readIfPresent()
+        value.jsonBody = try reader["JsonBody"].readIfPresent()
+        value.mediaUrl = try reader["MediaUrl"].readIfPresent()
+        value.rawContent = try reader["RawContent"].readIfPresent()
+        value.silentPush = try reader["SilentPush"].readIfPresent()
+        value.timeToLive = try reader["TimeToLive"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.MessageBody {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MessageBody()
+        value.message = try reader["Message"].readIfPresent()
+        value.requestID = try reader["RequestID"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.MessageConfiguration {
+
+    static func write(value: PinpointClientTypes.MessageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ADMMessage"].write(value.admMessage, with: PinpointClientTypes.Message.write(value:to:))
+        try writer["APNSMessage"].write(value.apnsMessage, with: PinpointClientTypes.Message.write(value:to:))
+        try writer["BaiduMessage"].write(value.baiduMessage, with: PinpointClientTypes.Message.write(value:to:))
+        try writer["CustomMessage"].write(value.customMessage, with: PinpointClientTypes.CampaignCustomMessage.write(value:to:))
+        try writer["DefaultMessage"].write(value.defaultMessage, with: PinpointClientTypes.Message.write(value:to:))
+        try writer["EmailMessage"].write(value.emailMessage, with: PinpointClientTypes.CampaignEmailMessage.write(value:to:))
+        try writer["GCMMessage"].write(value.gcmMessage, with: PinpointClientTypes.Message.write(value:to:))
+        try writer["InAppMessage"].write(value.inAppMessage, with: PinpointClientTypes.CampaignInAppMessage.write(value:to:))
+        try writer["SMSMessage"].write(value.smsMessage, with: PinpointClientTypes.CampaignSmsMessage.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MessageConfiguration()
+        value.admMessage = try reader["ADMMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
+        value.apnsMessage = try reader["APNSMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
+        value.baiduMessage = try reader["BaiduMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
+        value.customMessage = try reader["CustomMessage"].readIfPresent(with: PinpointClientTypes.CampaignCustomMessage.read(from:))
+        value.defaultMessage = try reader["DefaultMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
+        value.emailMessage = try reader["EmailMessage"].readIfPresent(with: PinpointClientTypes.CampaignEmailMessage.read(from:))
+        value.gcmMessage = try reader["GCMMessage"].readIfPresent(with: PinpointClientTypes.Message.read(from:))
+        value.smsMessage = try reader["SMSMessage"].readIfPresent(with: PinpointClientTypes.CampaignSmsMessage.read(from:))
+        value.inAppMessage = try reader["InAppMessage"].readIfPresent(with: PinpointClientTypes.CampaignInAppMessage.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.MessageHeader {
+
+    static func write(value: PinpointClientTypes.MessageHeader?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageHeader {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MessageHeader()
+        value.name = try reader["Name"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.MessageRequest {
+
+    static func write(value: PinpointClientTypes.MessageRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Addresses"].writeMap(value.addresses, valueWritingClosure: PinpointClientTypes.AddressConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Endpoints"].writeMap(value.endpoints, valueWritingClosure: PinpointClientTypes.EndpointSendConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MessageConfiguration"].write(value.messageConfiguration, with: PinpointClientTypes.DirectMessageConfiguration.write(value:to:))
+        try writer["TemplateConfiguration"].write(value.templateConfiguration, with: PinpointClientTypes.TemplateConfiguration.write(value:to:))
+        try writer["TraceId"].write(value.traceId)
+    }
+}
+
+extension PinpointClientTypes.MessageResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MessageResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.endpointResult = try reader["EndpointResult"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.EndpointMessageResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.requestId = try reader["RequestId"].readIfPresent()
+        value.result = try reader["Result"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.MessageResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.MessageResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MessageResult()
+        value.deliveryStatus = try reader["DeliveryStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.messageId = try reader["MessageId"].readIfPresent()
+        value.statusCode = try reader["StatusCode"].readIfPresent() ?? 0
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.updatedToken = try reader["UpdatedToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.MetricDimension {
+
+    static func write(value: PinpointClientTypes.MetricDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MetricDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MetricDimension()
+        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension PinpointClientTypes.MultiConditionalBranch {
+
+    static func write(value: PinpointClientTypes.MultiConditionalBranch?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Condition"].write(value.condition, with: PinpointClientTypes.SimpleCondition.write(value:to:))
+        try writer["NextActivity"].write(value.nextActivity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MultiConditionalBranch {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MultiConditionalBranch()
+        value.condition = try reader["Condition"].readIfPresent(with: PinpointClientTypes.SimpleCondition.read(from:))
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.MultiConditionalSplitActivity {
+
+    static func write(value: PinpointClientTypes.MultiConditionalSplitActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Branches"].writeList(value.branches, memberWritingClosure: PinpointClientTypes.MultiConditionalBranch.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["DefaultActivity"].write(value.defaultActivity)
+        try writer["EvaluationWaitTime"].write(value.evaluationWaitTime, with: PinpointClientTypes.WaitTime.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MultiConditionalSplitActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.MultiConditionalSplitActivity()
+        value.branches = try reader["Branches"].readListIfPresent(memberReadingClosure: PinpointClientTypes.MultiConditionalBranch.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.defaultActivity = try reader["DefaultActivity"].readIfPresent()
+        value.evaluationWaitTime = try reader["EvaluationWaitTime"].readIfPresent(with: PinpointClientTypes.WaitTime.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.NumberValidateRequest {
+
+    static func write(value: PinpointClientTypes.NumberValidateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IsoCountryCode"].write(value.isoCountryCode)
+        try writer["PhoneNumber"].write(value.phoneNumber)
+    }
+}
+
+extension PinpointClientTypes.NumberValidateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.NumberValidateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.NumberValidateResponse()
+        value.carrier = try reader["Carrier"].readIfPresent()
+        value.city = try reader["City"].readIfPresent()
+        value.cleansedPhoneNumberE164 = try reader["CleansedPhoneNumberE164"].readIfPresent()
+        value.cleansedPhoneNumberNational = try reader["CleansedPhoneNumberNational"].readIfPresent()
+        value.country = try reader["Country"].readIfPresent()
+        value.countryCodeIso2 = try reader["CountryCodeIso2"].readIfPresent()
+        value.countryCodeNumeric = try reader["CountryCodeNumeric"].readIfPresent()
+        value.county = try reader["County"].readIfPresent()
+        value.originalCountryCodeIso2 = try reader["OriginalCountryCodeIso2"].readIfPresent()
+        value.originalPhoneNumber = try reader["OriginalPhoneNumber"].readIfPresent()
+        value.phoneType = try reader["PhoneType"].readIfPresent()
+        value.phoneTypeCode = try reader["PhoneTypeCode"].readIfPresent()
+        value.timezone = try reader["Timezone"].readIfPresent()
+        value.zipCode = try reader["ZipCode"].readIfPresent()
+        return value
+    }
+}
+
 extension PinpointClientTypes.OpenHours {
 
     static func write(value: PinpointClientTypes.OpenHours?, to writer: SmithyJSON.Writer) throws {
@@ -20018,19 +21189,653 @@ extension PinpointClientTypes.OpenHoursRule {
     }
 }
 
-extension PinpointClientTypes.JourneyChannelSettings {
+extension PinpointClientTypes.OverrideButtonConfiguration {
 
-    static func write(value: PinpointClientTypes.JourneyChannelSettings?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.OverrideButtonConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ConnectCampaignArn"].write(value.connectCampaignArn)
-        try writer["ConnectCampaignExecutionRoleArn"].write(value.connectCampaignExecutionRoleArn)
+        try writer["ButtonAction"].write(value.buttonAction)
+        try writer["Link"].write(value.link)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyChannelSettings {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.OverrideButtonConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyChannelSettings()
-        value.connectCampaignArn = try reader["ConnectCampaignArn"].readIfPresent()
-        value.connectCampaignExecutionRoleArn = try reader["ConnectCampaignExecutionRoleArn"].readIfPresent()
+        var value = PinpointClientTypes.OverrideButtonConfiguration()
+        value.buttonAction = try reader["ButtonAction"].readIfPresent() ?? .sdkUnknown("")
+        value.link = try reader["Link"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.PublicEndpoint {
+
+    static func write(value: PinpointClientTypes.PublicEndpoint?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Address"].write(value.address)
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ChannelType"].write(value.channelType)
+        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.EndpointDemographic.write(value:to:))
+        try writer["EffectiveDate"].write(value.effectiveDate)
+        try writer["EndpointStatus"].write(value.endpointStatus)
+        try writer["Location"].write(value.location, with: PinpointClientTypes.EndpointLocation.write(value:to:))
+        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["OptOut"].write(value.optOut)
+        try writer["RequestId"].write(value.requestId)
+        try writer["User"].write(value.user, with: PinpointClientTypes.EndpointUser.write(value:to:))
+    }
+}
+
+extension PinpointClientTypes.PushMessageActivity {
+
+    static func write(value: PinpointClientTypes.PushMessageActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneyPushMessage.write(value:to:))
+        try writer["NextActivity"].write(value.nextActivity)
+        try writer["TemplateName"].write(value.templateName)
+        try writer["TemplateVersion"].write(value.templateVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.PushMessageActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.PushMessageActivity()
+        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneyPushMessage.read(from:))
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent()
+        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.PushNotificationTemplateRequest {
+
+    static func write(value: PinpointClientTypes.PushNotificationTemplateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ADM"].write(value.adm, with: PinpointClientTypes.AndroidPushNotificationTemplate.write(value:to:))
+        try writer["APNS"].write(value.apns, with: PinpointClientTypes.APNSPushNotificationTemplate.write(value:to:))
+        try writer["Baidu"].write(value.baidu, with: PinpointClientTypes.AndroidPushNotificationTemplate.write(value:to:))
+        try writer["Default"].write(value.`default`, with: PinpointClientTypes.DefaultPushNotificationTemplate.write(value:to:))
+        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
+        try writer["GCM"].write(value.gcm, with: PinpointClientTypes.AndroidPushNotificationTemplate.write(value:to:))
+        try writer["RecommenderId"].write(value.recommenderId)
+        try writer["TemplateDescription"].write(value.templateDescription)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.PushNotificationTemplateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.PushNotificationTemplateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.PushNotificationTemplateResponse()
+        value.adm = try reader["ADM"].readIfPresent(with: PinpointClientTypes.AndroidPushNotificationTemplate.read(from:))
+        value.apns = try reader["APNS"].readIfPresent(with: PinpointClientTypes.APNSPushNotificationTemplate.read(from:))
+        value.arn = try reader["Arn"].readIfPresent()
+        value.baidu = try reader["Baidu"].readIfPresent(with: PinpointClientTypes.AndroidPushNotificationTemplate.read(from:))
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.`default` = try reader["Default"].readIfPresent(with: PinpointClientTypes.DefaultPushNotificationTemplate.read(from:))
+        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
+        value.gcm = try reader["GCM"].readIfPresent(with: PinpointClientTypes.AndroidPushNotificationTemplate.read(from:))
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.recommenderId = try reader["RecommenderId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.QuietTime {
+
+    static func write(value: PinpointClientTypes.QuietTime?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["End"].write(value.end)
+        try writer["Start"].write(value.start)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.QuietTime {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.QuietTime()
+        value.end = try reader["End"].readIfPresent()
+        value.start = try reader["Start"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.RandomSplitActivity {
+
+    static func write(value: PinpointClientTypes.RandomSplitActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Branches"].writeList(value.branches, memberWritingClosure: PinpointClientTypes.RandomSplitEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RandomSplitActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.RandomSplitActivity()
+        value.branches = try reader["Branches"].readListIfPresent(memberReadingClosure: PinpointClientTypes.RandomSplitEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.RandomSplitEntry {
+
+    static func write(value: PinpointClientTypes.RandomSplitEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextActivity"].write(value.nextActivity)
+        try writer["Percentage"].write(value.percentage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RandomSplitEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.RandomSplitEntry()
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        value.percentage = try reader["Percentage"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.RawEmail {
+
+    static func write(value: PinpointClientTypes.RawEmail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Data"].write(value.data)
+    }
+}
+
+extension PinpointClientTypes.RecencyDimension {
+
+    static func write(value: PinpointClientTypes.RecencyDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Duration"].write(value.duration)
+        try writer["RecencyType"].write(value.recencyType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RecencyDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.RecencyDimension()
+        value.duration = try reader["Duration"].readIfPresent() ?? .sdkUnknown("")
+        value.recencyType = try reader["RecencyType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PinpointClientTypes.RecommenderConfigurationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RecommenderConfigurationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.RecommenderConfigurationResponse()
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent()
+        value.recommendationProviderIdType = try reader["RecommendationProviderIdType"].readIfPresent()
+        value.recommendationProviderRoleArn = try reader["RecommendationProviderRoleArn"].readIfPresent() ?? ""
+        value.recommendationProviderUri = try reader["RecommendationProviderUri"].readIfPresent() ?? ""
+        value.recommendationTransformerUri = try reader["RecommendationTransformerUri"].readIfPresent()
+        value.recommendationsDisplayName = try reader["RecommendationsDisplayName"].readIfPresent()
+        value.recommendationsPerMessage = try reader["RecommendationsPerMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.ResultRow {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ResultRow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ResultRow()
+        value.groupedBys = try reader["GroupedBys"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ResultRowValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ResultRowValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PinpointClientTypes.ResultRowValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ResultRowValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.ResultRowValue()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.Schedule {
+
+    static func write(value: PinpointClientTypes.Schedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].write(value.endTime)
+        try writer["EventFilter"].write(value.eventFilter, with: PinpointClientTypes.CampaignEventFilter.write(value:to:))
+        try writer["Frequency"].write(value.frequency)
+        try writer["IsLocalTime"].write(value.isLocalTime)
+        try writer["QuietTime"].write(value.quietTime, with: PinpointClientTypes.QuietTime.write(value:to:))
+        try writer["StartTime"].write(value.startTime)
+        try writer["Timezone"].write(value.timezone)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Schedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.Schedule()
+        value.endTime = try reader["EndTime"].readIfPresent()
+        value.eventFilter = try reader["EventFilter"].readIfPresent(with: PinpointClientTypes.CampaignEventFilter.read(from:))
+        value.frequency = try reader["Frequency"].readIfPresent()
+        value.isLocalTime = try reader["IsLocalTime"].readIfPresent()
+        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
+        value.startTime = try reader["StartTime"].readIfPresent() ?? ""
+        value.timezone = try reader["Timezone"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentBehaviors {
+
+    static func write(value: PinpointClientTypes.SegmentBehaviors?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Recency"].write(value.recency, with: PinpointClientTypes.RecencyDimension.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentBehaviors {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentBehaviors()
+        value.recency = try reader["Recency"].readIfPresent(with: PinpointClientTypes.RecencyDimension.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentCondition {
+
+    static func write(value: PinpointClientTypes.SegmentCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SegmentId"].write(value.segmentId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentCondition()
+        value.segmentId = try reader["SegmentId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentDemographics {
+
+    static func write(value: PinpointClientTypes.SegmentDemographics?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppVersion"].write(value.appVersion, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["Channel"].write(value.channel, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["DeviceType"].write(value.deviceType, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["Make"].write(value.make, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["Model"].write(value.model, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["Platform"].write(value.platform, with: PinpointClientTypes.SetDimension.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentDemographics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentDemographics()
+        value.appVersion = try reader["AppVersion"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.channel = try reader["Channel"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.deviceType = try reader["DeviceType"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.make = try reader["Make"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.model = try reader["Model"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.platform = try reader["Platform"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentDimensions {
+
+    static func write(value: PinpointClientTypes.SegmentDimensions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: PinpointClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Behavior"].write(value.behavior, with: PinpointClientTypes.SegmentBehaviors.write(value:to:))
+        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.SegmentDemographics.write(value:to:))
+        try writer["Location"].write(value.location, with: PinpointClientTypes.SegmentLocation.write(value:to:))
+        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: PinpointClientTypes.MetricDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["UserAttributes"].writeMap(value.userAttributes, valueWritingClosure: PinpointClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentDimensions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentDimensions()
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.behavior = try reader["Behavior"].readIfPresent(with: PinpointClientTypes.SegmentBehaviors.read(from:))
+        value.demographic = try reader["Demographic"].readIfPresent(with: PinpointClientTypes.SegmentDemographics.read(from:))
+        value.location = try reader["Location"].readIfPresent(with: PinpointClientTypes.SegmentLocation.read(from:))
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.MetricDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.userAttributes = try reader["UserAttributes"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentGroup {
+
+    static func write(value: PinpointClientTypes.SegmentGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: PinpointClientTypes.SegmentDimensions.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SourceSegments"].writeList(value.sourceSegments, memberWritingClosure: PinpointClientTypes.SegmentReference.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SourceType"].write(value.sourceType)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentGroup()
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentDimensions.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceSegments = try reader["SourceSegments"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceType = try reader["SourceType"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentGroupList {
+
+    static func write(value: PinpointClientTypes.SegmentGroupList?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Groups"].writeList(value.groups, memberWritingClosure: PinpointClientTypes.SegmentGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Include"].write(value.include)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentGroupList {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentGroupList()
+        value.groups = try reader["Groups"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.include = try reader["Include"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentImportResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentImportResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentImportResource()
+        value.channelCounts = try reader["ChannelCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.externalId = try reader["ExternalId"].readIfPresent() ?? ""
+        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        value.s3Url = try reader["S3Url"].readIfPresent() ?? ""
+        value.size = try reader["Size"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentLocation {
+
+    static func write(value: PinpointClientTypes.SegmentLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Country"].write(value.country, with: PinpointClientTypes.SetDimension.write(value:to:))
+        try writer["GPSPoint"].write(value.gpsPoint, with: PinpointClientTypes.GPSPointDimension.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentLocation()
+        value.country = try reader["Country"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
+        value.gpsPoint = try reader["GPSPoint"].readIfPresent(with: PinpointClientTypes.GPSPointDimension.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentReference {
+
+    static func write(value: PinpointClientTypes.SegmentReference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Id"].write(value.id)
+        try writer["Version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentReference()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.SegmentDimensions.read(from:))
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.importDefinition = try reader["ImportDefinition"].readIfPresent(with: PinpointClientTypes.SegmentImportResource.read(from:))
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.segmentGroups = try reader["SegmentGroups"].readIfPresent(with: PinpointClientTypes.SegmentGroupList.read(from:))
+        value.segmentType = try reader["SegmentType"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SegmentsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SegmentsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SendOTPMessageRequestParameters {
+
+    static func write(value: PinpointClientTypes.SendOTPMessageRequestParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedAttempts"].write(value.allowedAttempts)
+        try writer["BrandName"].write(value.brandName)
+        try writer["Channel"].write(value.channel)
+        try writer["CodeLength"].write(value.codeLength)
+        try writer["DestinationIdentity"].write(value.destinationIdentity)
+        try writer["EntityId"].write(value.entityId)
+        try writer["Language"].write(value.language)
+        try writer["OriginationIdentity"].write(value.originationIdentity)
+        try writer["ReferenceId"].write(value.referenceId)
+        try writer["TemplateId"].write(value.templateId)
+        try writer["ValidityPeriod"].write(value.validityPeriod)
+    }
+}
+
+extension PinpointClientTypes.SendUsersMessageRequest {
+
+    static func write(value: PinpointClientTypes.SendUsersMessageRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MessageConfiguration"].write(value.messageConfiguration, with: PinpointClientTypes.DirectMessageConfiguration.write(value:to:))
+        try writer["TemplateConfiguration"].write(value.templateConfiguration, with: PinpointClientTypes.TemplateConfiguration.write(value:to:))
+        try writer["TraceId"].write(value.traceId)
+        try writer["Users"].writeMap(value.users, valueWritingClosure: PinpointClientTypes.EndpointSendConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.SendUsersMessageResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SendUsersMessageResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SendUsersMessageResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
+        value.requestId = try reader["RequestId"].readIfPresent()
+        value.result = try reader["Result"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: PinpointClientTypes.EndpointMessageResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointClientTypes.Session {
+
+    static func write(value: PinpointClientTypes.Session?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Duration"].write(value.duration)
+        try writer["Id"].write(value.id)
+        try writer["StartTimestamp"].write(value.startTimestamp)
+        try writer["StopTimestamp"].write(value.stopTimestamp)
+    }
+}
+
+extension PinpointClientTypes.SetDimension {
+
+    static func write(value: PinpointClientTypes.SetDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SetDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SetDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PinpointClientTypes.SimpleCondition {
+
+    static func write(value: PinpointClientTypes.SimpleCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EventCondition"].write(value.eventCondition, with: PinpointClientTypes.EventCondition.write(value:to:))
+        try writer["SegmentCondition"].write(value.segmentCondition, with: PinpointClientTypes.SegmentCondition.write(value:to:))
+        try writer["segmentDimensions"].write(value.segmentDimensions, with: PinpointClientTypes.SegmentDimensions.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SimpleCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SimpleCondition()
+        value.eventCondition = try reader["EventCondition"].readIfPresent(with: PinpointClientTypes.EventCondition.read(from:))
+        value.segmentCondition = try reader["SegmentCondition"].readIfPresent(with: PinpointClientTypes.SegmentCondition.read(from:))
+        value.segmentDimensions = try reader["segmentDimensions"].readIfPresent(with: PinpointClientTypes.SegmentDimensions.read(from:))
+        return value
+    }
+}
+
+extension PinpointClientTypes.SimpleEmail {
+
+    static func write(value: PinpointClientTypes.SimpleEmail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Headers"].writeList(value.headers, memberWritingClosure: PinpointClientTypes.MessageHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["HtmlPart"].write(value.htmlPart, with: PinpointClientTypes.SimpleEmailPart.write(value:to:))
+        try writer["Subject"].write(value.subject, with: PinpointClientTypes.SimpleEmailPart.write(value:to:))
+        try writer["TextPart"].write(value.textPart, with: PinpointClientTypes.SimpleEmailPart.write(value:to:))
+    }
+}
+
+extension PinpointClientTypes.SimpleEmailPart {
+
+    static func write(value: PinpointClientTypes.SimpleEmailPart?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Charset"].write(value.charset)
+        try writer["Data"].write(value.data)
+    }
+}
+
+extension PinpointClientTypes.SMSChannelRequest {
+
+    static func write(value: PinpointClientTypes.SMSChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["SenderId"].write(value.senderId)
+        try writer["ShortCode"].write(value.shortCode)
+    }
+}
+
+extension PinpointClientTypes.SMSChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SMSChannelResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SMSChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.promotionalMessagesPerSecond = try reader["PromotionalMessagesPerSecond"].readIfPresent()
+        value.senderId = try reader["SenderId"].readIfPresent()
+        value.shortCode = try reader["ShortCode"].readIfPresent()
+        value.transactionalMessagesPerSecond = try reader["TransactionalMessagesPerSecond"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SMSMessage {
+
+    static func write(value: PinpointClientTypes.SMSMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["EntityId"].write(value.entityId)
+        try writer["Keyword"].write(value.keyword)
+        try writer["MediaUrl"].write(value.mediaUrl)
+        try writer["MessageType"].write(value.messageType)
+        try writer["OriginationNumber"].write(value.originationNumber)
+        try writer["SenderId"].write(value.senderId)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TemplateId"].write(value.templateId)
+    }
+}
+
+extension PinpointClientTypes.SMSMessageActivity {
+
+    static func write(value: PinpointClientTypes.SMSMessageActivity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneySMSMessage.write(value:to:))
+        try writer["NextActivity"].write(value.nextActivity)
+        try writer["TemplateName"].write(value.templateName)
+        try writer["TemplateVersion"].write(value.templateVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SMSMessageActivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SMSMessageActivity()
+        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneySMSMessage.read(from:))
+        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent()
+        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.SMSTemplateRequest {
+
+    static func write(value: PinpointClientTypes.SMSTemplateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
+        try writer["RecommenderId"].write(value.recommenderId)
+        try writer["TemplateDescription"].write(value.templateDescription)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.SMSTemplateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SMSTemplateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.SMSTemplateResponse()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.recommenderId = try reader["RecommenderId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
+        value.version = try reader["Version"].readIfPresent()
         return value
     }
 }
@@ -20054,162 +21859,270 @@ extension PinpointClientTypes.StartCondition {
     }
 }
 
-extension PinpointClientTypes.SegmentCondition {
+extension PinpointClientTypes.TagsModel {
 
-    static func write(value: PinpointClientTypes.SegmentCondition?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.TagsModel?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["SegmentId"].write(value.segmentId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentCondition {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TagsModel {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentCondition()
-        value.segmentId = try reader["SegmentId"].readIfPresent() ?? ""
+        var value = PinpointClientTypes.TagsModel()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         return value
     }
 }
 
-extension PinpointClientTypes.EventStartCondition {
+extension PinpointClientTypes.Template {
 
-    static func write(value: PinpointClientTypes.EventStartCondition?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.Template?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EventFilter"].write(value.eventFilter, with: PinpointClientTypes.EventFilter.write(value:to:))
-        try writer["SegmentId"].write(value.segmentId)
+        try writer["Name"].write(value.name)
+        try writer["Version"].write(value.version)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventStartCondition {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Template {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventStartCondition()
-        value.eventFilter = try reader["EventFilter"].readIfPresent(with: PinpointClientTypes.EventFilter.read(from:))
-        value.segmentId = try reader["SegmentId"].readIfPresent()
+        var value = PinpointClientTypes.Template()
+        value.name = try reader["Name"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.EventFilter {
+extension PinpointClientTypes.TemplateActiveVersionRequest {
 
-    static func write(value: PinpointClientTypes.EventFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.TemplateActiveVersionRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Dimensions"].write(value.dimensions, with: PinpointClientTypes.EventDimensions.write(value:to:))
-        try writer["FilterType"].write(value.filterType)
+        try writer["Version"].write(value.version)
+    }
+}
+
+extension PinpointClientTypes.TemplateConfiguration {
+
+    static func write(value: PinpointClientTypes.TemplateConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EmailTemplate"].write(value.emailTemplate, with: PinpointClientTypes.Template.write(value:to:))
+        try writer["InAppTemplate"].write(value.inAppTemplate, with: PinpointClientTypes.Template.write(value:to:))
+        try writer["PushTemplate"].write(value.pushTemplate, with: PinpointClientTypes.Template.write(value:to:))
+        try writer["SMSTemplate"].write(value.smsTemplate, with: PinpointClientTypes.Template.write(value:to:))
+        try writer["VoiceTemplate"].write(value.voiceTemplate, with: PinpointClientTypes.Template.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventFilter()
-        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.EventDimensions.read(from:))
-        value.filterType = try reader["FilterType"].readIfPresent() ?? .sdkUnknown("")
+        var value = PinpointClientTypes.TemplateConfiguration()
+        value.emailTemplate = try reader["EmailTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
+        value.pushTemplate = try reader["PushTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
+        value.smsTemplate = try reader["SMSTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
+        value.voiceTemplate = try reader["VoiceTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
+        value.inAppTemplate = try reader["InAppTemplate"].readIfPresent(with: PinpointClientTypes.Template.read(from:))
         return value
     }
 }
 
-extension PinpointClientTypes.JourneySchedule {
+extension PinpointClientTypes.TemplateCreateMessageBody {
 
-    static func write(value: PinpointClientTypes.JourneySchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["Timezone"].write(value.timezone)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneySchedule {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateCreateMessageBody {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneySchedule()
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.timezone = try reader["Timezone"].readIfPresent()
+        var value = PinpointClientTypes.TemplateCreateMessageBody()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.requestID = try reader["RequestID"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.JourneyLimits {
+extension PinpointClientTypes.TemplateResponse {
 
-    static func write(value: PinpointClientTypes.JourneyLimits?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DailyCap"].write(value.dailyCap)
-        try writer["EndpointReentryCap"].write(value.endpointReentryCap)
-        try writer["EndpointReentryInterval"].write(value.endpointReentryInterval)
-        try writer["MessagesPerSecond"].write(value.messagesPerSecond)
-        try writer["TimeframeCap"].write(value.timeframeCap, with: PinpointClientTypes.JourneyTimeframeCap.write(value:to:))
-        try writer["TotalCap"].write(value.totalCap)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyLimits {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyLimits()
-        value.dailyCap = try reader["DailyCap"].readIfPresent()
-        value.endpointReentryCap = try reader["EndpointReentryCap"].readIfPresent()
-        value.messagesPerSecond = try reader["MessagesPerSecond"].readIfPresent()
-        value.endpointReentryInterval = try reader["EndpointReentryInterval"].readIfPresent()
-        value.timeframeCap = try reader["TimeframeCap"].readIfPresent(with: PinpointClientTypes.JourneyTimeframeCap.read(from:))
-        value.totalCap = try reader["TotalCap"].readIfPresent()
+        var value = PinpointClientTypes.TemplateResponse()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
+        value.version = try reader["Version"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.JourneyTimeframeCap {
+extension PinpointClientTypes.TemplatesResponse {
 
-    static func write(value: PinpointClientTypes.JourneyTimeframeCap?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Cap"].write(value.cap)
-        try writer["Days"].write(value.days)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyTimeframeCap {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplatesResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyTimeframeCap()
-        value.cap = try reader["Cap"].readIfPresent()
-        value.days = try reader["Days"].readIfPresent()
+        var value = PinpointClientTypes.TemplatesResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.TemplateResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.Activity {
+extension PinpointClientTypes.TemplateVersionResponse {
 
-    static func write(value: PinpointClientTypes.Activity?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateVersionResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.TemplateVersionResponse()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.TemplateVersionsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateVersionsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.TemplateVersionsResponse()
+        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.TemplateVersionResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.message = try reader["Message"].readIfPresent()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.requestID = try reader["RequestID"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.TreatmentResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TreatmentResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.TreatmentResource()
+        value.customDeliveryConfiguration = try reader["CustomDeliveryConfiguration"].readIfPresent(with: PinpointClientTypes.CustomDeliveryConfiguration.read(from:))
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.messageConfiguration = try reader["MessageConfiguration"].readIfPresent(with: PinpointClientTypes.MessageConfiguration.read(from:))
+        value.schedule = try reader["Schedule"].readIfPresent(with: PinpointClientTypes.Schedule.read(from:))
+        value.sizePercent = try reader["SizePercent"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent(with: PinpointClientTypes.CampaignState.read(from:))
+        value.templateConfiguration = try reader["TemplateConfiguration"].readIfPresent(with: PinpointClientTypes.TemplateConfiguration.read(from:))
+        value.treatmentDescription = try reader["TreatmentDescription"].readIfPresent()
+        value.treatmentName = try reader["TreatmentName"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.UpdateAttributesRequest {
+
+    static func write(value: PinpointClientTypes.UpdateAttributesRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CUSTOM"].write(value.custom, with: PinpointClientTypes.CustomMessageActivity.write(value:to:))
-        try writer["ConditionalSplit"].write(value.conditionalSplit, with: PinpointClientTypes.ConditionalSplitActivity.write(value:to:))
-        try writer["ContactCenter"].write(value.contactCenter, with: PinpointClientTypes.ContactCenterActivity.write(value:to:))
+        try writer["Blacklist"].writeList(value.blacklist, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.UpdateRecommenderConfigurationShape {
+
+    static func write(value: PinpointClientTypes.UpdateRecommenderConfigurationShape?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["Description"].write(value.description)
-        try writer["EMAIL"].write(value.email, with: PinpointClientTypes.EmailMessageActivity.write(value:to:))
-        try writer["Holdout"].write(value.holdout, with: PinpointClientTypes.HoldoutActivity.write(value:to:))
-        try writer["MultiCondition"].write(value.multiCondition, with: PinpointClientTypes.MultiConditionalSplitActivity.write(value:to:))
-        try writer["PUSH"].write(value.push, with: PinpointClientTypes.PushMessageActivity.write(value:to:))
-        try writer["RandomSplit"].write(value.randomSplit, with: PinpointClientTypes.RandomSplitActivity.write(value:to:))
-        try writer["SMS"].write(value.sms, with: PinpointClientTypes.SMSMessageActivity.write(value:to:))
-        try writer["Wait"].write(value.wait, with: PinpointClientTypes.WaitActivity.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["RecommendationProviderIdType"].write(value.recommendationProviderIdType)
+        try writer["RecommendationProviderRoleArn"].write(value.recommendationProviderRoleArn)
+        try writer["RecommendationProviderUri"].write(value.recommendationProviderUri)
+        try writer["RecommendationTransformerUri"].write(value.recommendationTransformerUri)
+        try writer["RecommendationsDisplayName"].write(value.recommendationsDisplayName)
+        try writer["RecommendationsPerMessage"].write(value.recommendationsPerMessage)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Activity {
+extension PinpointClientTypes.VerificationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.VerificationResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.Activity()
-        value.custom = try reader["CUSTOM"].readIfPresent(with: PinpointClientTypes.CustomMessageActivity.read(from:))
-        value.conditionalSplit = try reader["ConditionalSplit"].readIfPresent(with: PinpointClientTypes.ConditionalSplitActivity.read(from:))
-        value.description = try reader["Description"].readIfPresent()
-        value.email = try reader["EMAIL"].readIfPresent(with: PinpointClientTypes.EmailMessageActivity.read(from:))
-        value.holdout = try reader["Holdout"].readIfPresent(with: PinpointClientTypes.HoldoutActivity.read(from:))
-        value.multiCondition = try reader["MultiCondition"].readIfPresent(with: PinpointClientTypes.MultiConditionalSplitActivity.read(from:))
-        value.push = try reader["PUSH"].readIfPresent(with: PinpointClientTypes.PushMessageActivity.read(from:))
-        value.randomSplit = try reader["RandomSplit"].readIfPresent(with: PinpointClientTypes.RandomSplitActivity.read(from:))
-        value.sms = try reader["SMS"].readIfPresent(with: PinpointClientTypes.SMSMessageActivity.read(from:))
-        value.wait = try reader["Wait"].readIfPresent(with: PinpointClientTypes.WaitActivity.read(from:))
-        value.contactCenter = try reader["ContactCenter"].readIfPresent(with: PinpointClientTypes.ContactCenterActivity.read(from:))
+        var value = PinpointClientTypes.VerificationResponse()
+        value.valid = try reader["Valid"].readIfPresent()
         return value
     }
 }
 
-extension PinpointClientTypes.ContactCenterActivity {
+extension PinpointClientTypes.VerifyOTPMessageRequestParameters {
 
-    static func write(value: PinpointClientTypes.ContactCenterActivity?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.VerifyOTPMessageRequestParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["NextActivity"].write(value.nextActivity)
+        try writer["DestinationIdentity"].write(value.destinationIdentity)
+        try writer["Otp"].write(value.otp)
+        try writer["ReferenceId"].write(value.referenceId)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ContactCenterActivity {
+extension PinpointClientTypes.VoiceChannelRequest {
+
+    static func write(value: PinpointClientTypes.VoiceChannelRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+}
+
+extension PinpointClientTypes.VoiceChannelResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.VoiceChannelResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ContactCenterActivity()
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
+        var value = PinpointClientTypes.VoiceChannelResponse()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.hasCredential = try reader["HasCredential"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.isArchived = try reader["IsArchived"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointClientTypes.VoiceMessage {
+
+    static func write(value: PinpointClientTypes.VoiceMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["LanguageCode"].write(value.languageCode)
+        try writer["OriginationNumber"].write(value.originationNumber)
+        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["VoiceId"].write(value.voiceId)
+    }
+}
+
+extension PinpointClientTypes.VoiceTemplateRequest {
+
+    static func write(value: PinpointClientTypes.VoiceTemplateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
+        try writer["LanguageCode"].write(value.languageCode)
+        try writer["TemplateDescription"].write(value.templateDescription)
+        try writer["VoiceId"].write(value.voiceId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension PinpointClientTypes.VoiceTemplateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.VoiceTemplateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointClientTypes.VoiceTemplateResponse()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
+        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
+        value.languageCode = try reader["LanguageCode"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
+        value.version = try reader["Version"].readIfPresent()
+        value.voiceId = try reader["VoiceId"].readIfPresent()
         return value
     }
 }
@@ -20248,1705 +22161,16 @@ extension PinpointClientTypes.WaitTime {
     }
 }
 
-extension PinpointClientTypes.SMSMessageActivity {
+extension PinpointClientTypes.WriteApplicationSettingsRequest {
 
-    static func write(value: PinpointClientTypes.SMSMessageActivity?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.WriteApplicationSettingsRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneySMSMessage.write(value:to:))
-        try writer["NextActivity"].write(value.nextActivity)
-        try writer["TemplateName"].write(value.templateName)
-        try writer["TemplateVersion"].write(value.templateVersion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SMSMessageActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SMSMessageActivity()
-        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneySMSMessage.read(from:))
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent()
-        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneySMSMessage {
-
-    static func write(value: PinpointClientTypes.JourneySMSMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EntityId"].write(value.entityId)
-        try writer["MessageType"].write(value.messageType)
-        try writer["OriginationNumber"].write(value.originationNumber)
-        try writer["SenderId"].write(value.senderId)
-        try writer["TemplateId"].write(value.templateId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneySMSMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneySMSMessage()
-        value.messageType = try reader["MessageType"].readIfPresent()
-        value.originationNumber = try reader["OriginationNumber"].readIfPresent()
-        value.senderId = try reader["SenderId"].readIfPresent()
-        value.entityId = try reader["EntityId"].readIfPresent()
-        value.templateId = try reader["TemplateId"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.RandomSplitActivity {
-
-    static func write(value: PinpointClientTypes.RandomSplitActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Branches"].writeList(value.branches, memberWritingClosure: PinpointClientTypes.RandomSplitEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RandomSplitActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.RandomSplitActivity()
-        value.branches = try reader["Branches"].readListIfPresent(memberReadingClosure: PinpointClientTypes.RandomSplitEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.RandomSplitEntry {
-
-    static func write(value: PinpointClientTypes.RandomSplitEntry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["NextActivity"].write(value.nextActivity)
-        try writer["Percentage"].write(value.percentage)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RandomSplitEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.RandomSplitEntry()
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        value.percentage = try reader["Percentage"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.PushMessageActivity {
-
-    static func write(value: PinpointClientTypes.PushMessageActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneyPushMessage.write(value:to:))
-        try writer["NextActivity"].write(value.nextActivity)
-        try writer["TemplateName"].write(value.templateName)
-        try writer["TemplateVersion"].write(value.templateVersion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.PushMessageActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.PushMessageActivity()
-        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneyPushMessage.read(from:))
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent()
-        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyPushMessage {
-
-    static func write(value: PinpointClientTypes.JourneyPushMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TimeToLive"].write(value.timeToLive)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyPushMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyPushMessage()
-        value.timeToLive = try reader["TimeToLive"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.MultiConditionalSplitActivity {
-
-    static func write(value: PinpointClientTypes.MultiConditionalSplitActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Branches"].writeList(value.branches, memberWritingClosure: PinpointClientTypes.MultiConditionalBranch.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["DefaultActivity"].write(value.defaultActivity)
-        try writer["EvaluationWaitTime"].write(value.evaluationWaitTime, with: PinpointClientTypes.WaitTime.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MultiConditionalSplitActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MultiConditionalSplitActivity()
-        value.branches = try reader["Branches"].readListIfPresent(memberReadingClosure: PinpointClientTypes.MultiConditionalBranch.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.defaultActivity = try reader["DefaultActivity"].readIfPresent()
-        value.evaluationWaitTime = try reader["EvaluationWaitTime"].readIfPresent(with: PinpointClientTypes.WaitTime.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.MultiConditionalBranch {
-
-    static func write(value: PinpointClientTypes.MultiConditionalBranch?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Condition"].write(value.condition, with: PinpointClientTypes.SimpleCondition.write(value:to:))
-        try writer["NextActivity"].write(value.nextActivity)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MultiConditionalBranch {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MultiConditionalBranch()
-        value.condition = try reader["Condition"].readIfPresent(with: PinpointClientTypes.SimpleCondition.read(from:))
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SimpleCondition {
-
-    static func write(value: PinpointClientTypes.SimpleCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EventCondition"].write(value.eventCondition, with: PinpointClientTypes.EventCondition.write(value:to:))
-        try writer["SegmentCondition"].write(value.segmentCondition, with: PinpointClientTypes.SegmentCondition.write(value:to:))
-        try writer["segmentDimensions"].write(value.segmentDimensions, with: PinpointClientTypes.SegmentDimensions.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SimpleCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SimpleCondition()
-        value.eventCondition = try reader["EventCondition"].readIfPresent(with: PinpointClientTypes.EventCondition.read(from:))
-        value.segmentCondition = try reader["SegmentCondition"].readIfPresent(with: PinpointClientTypes.SegmentCondition.read(from:))
-        value.segmentDimensions = try reader["segmentDimensions"].readIfPresent(with: PinpointClientTypes.SegmentDimensions.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentDimensions {
-
-    static func write(value: PinpointClientTypes.SegmentDimensions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: PinpointClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Behavior"].write(value.behavior, with: PinpointClientTypes.SegmentBehaviors.write(value:to:))
-        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.SegmentDemographics.write(value:to:))
-        try writer["Location"].write(value.location, with: PinpointClientTypes.SegmentLocation.write(value:to:))
-        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: PinpointClientTypes.MetricDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["UserAttributes"].writeMap(value.userAttributes, valueWritingClosure: PinpointClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentDimensions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentDimensions()
-        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.behavior = try reader["Behavior"].readIfPresent(with: PinpointClientTypes.SegmentBehaviors.read(from:))
-        value.demographic = try reader["Demographic"].readIfPresent(with: PinpointClientTypes.SegmentDemographics.read(from:))
-        value.location = try reader["Location"].readIfPresent(with: PinpointClientTypes.SegmentLocation.read(from:))
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.MetricDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.userAttributes = try reader["UserAttributes"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentLocation {
-
-    static func write(value: PinpointClientTypes.SegmentLocation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Country"].write(value.country, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["GPSPoint"].write(value.gpsPoint, with: PinpointClientTypes.GPSPointDimension.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentLocation()
-        value.country = try reader["Country"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.gpsPoint = try reader["GPSPoint"].readIfPresent(with: PinpointClientTypes.GPSPointDimension.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.GPSPointDimension {
-
-    static func write(value: PinpointClientTypes.GPSPointDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Coordinates"].write(value.coordinates, with: PinpointClientTypes.GPSCoordinates.write(value:to:))
-        try writer["RangeInKilometers"].write(value.rangeInKilometers)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.GPSPointDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.GPSPointDimension()
-        value.coordinates = try reader["Coordinates"].readIfPresent(with: PinpointClientTypes.GPSCoordinates.read(from:))
-        value.rangeInKilometers = try reader["RangeInKilometers"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.GPSCoordinates {
-
-    static func write(value: PinpointClientTypes.GPSCoordinates?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Latitude"].write(value.latitude)
-        try writer["Longitude"].write(value.longitude)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.GPSCoordinates {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.GPSCoordinates()
-        value.latitude = try reader["Latitude"].readIfPresent() ?? 0.0
-        value.longitude = try reader["Longitude"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentDemographics {
-
-    static func write(value: PinpointClientTypes.SegmentDemographics?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AppVersion"].write(value.appVersion, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["Channel"].write(value.channel, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["DeviceType"].write(value.deviceType, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["Make"].write(value.make, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["Model"].write(value.model, with: PinpointClientTypes.SetDimension.write(value:to:))
-        try writer["Platform"].write(value.platform, with: PinpointClientTypes.SetDimension.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentDemographics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentDemographics()
-        value.appVersion = try reader["AppVersion"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.channel = try reader["Channel"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.deviceType = try reader["DeviceType"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.make = try reader["Make"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.model = try reader["Model"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        value.platform = try reader["Platform"].readIfPresent(with: PinpointClientTypes.SetDimension.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentBehaviors {
-
-    static func write(value: PinpointClientTypes.SegmentBehaviors?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Recency"].write(value.recency, with: PinpointClientTypes.RecencyDimension.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentBehaviors {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentBehaviors()
-        value.recency = try reader["Recency"].readIfPresent(with: PinpointClientTypes.RecencyDimension.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.RecencyDimension {
-
-    static func write(value: PinpointClientTypes.RecencyDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Duration"].write(value.duration)
-        try writer["RecencyType"].write(value.recencyType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RecencyDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.RecencyDimension()
-        value.duration = try reader["Duration"].readIfPresent() ?? .sdkUnknown("")
-        value.recencyType = try reader["RecencyType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension PinpointClientTypes.EventCondition {
-
-    static func write(value: PinpointClientTypes.EventCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Dimensions"].write(value.dimensions, with: PinpointClientTypes.EventDimensions.write(value:to:))
-        try writer["MessageActivity"].write(value.messageActivity)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventCondition()
-        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.EventDimensions.read(from:))
-        value.messageActivity = try reader["MessageActivity"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.HoldoutActivity {
-
-    static func write(value: PinpointClientTypes.HoldoutActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["NextActivity"].write(value.nextActivity)
-        try writer["Percentage"].write(value.percentage)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.HoldoutActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.HoldoutActivity()
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        value.percentage = try reader["Percentage"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension PinpointClientTypes.EmailMessageActivity {
-
-    static func write(value: PinpointClientTypes.EmailMessageActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneyEmailMessage.write(value:to:))
-        try writer["NextActivity"].write(value.nextActivity)
-        try writer["TemplateName"].write(value.templateName)
-        try writer["TemplateVersion"].write(value.templateVersion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EmailMessageActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EmailMessageActivity()
-        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneyEmailMessage.read(from:))
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent()
-        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyEmailMessage {
-
-    static func write(value: PinpointClientTypes.JourneyEmailMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FromAddress"].write(value.fromAddress)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyEmailMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyEmailMessage()
-        value.fromAddress = try reader["FromAddress"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ConditionalSplitActivity {
-
-    static func write(value: PinpointClientTypes.ConditionalSplitActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Condition"].write(value.condition, with: PinpointClientTypes.Condition.write(value:to:))
-        try writer["EvaluationWaitTime"].write(value.evaluationWaitTime, with: PinpointClientTypes.WaitTime.write(value:to:))
-        try writer["FalseActivity"].write(value.falseActivity)
-        try writer["TrueActivity"].write(value.trueActivity)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ConditionalSplitActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ConditionalSplitActivity()
-        value.condition = try reader["Condition"].readIfPresent(with: PinpointClientTypes.Condition.read(from:))
-        value.evaluationWaitTime = try reader["EvaluationWaitTime"].readIfPresent(with: PinpointClientTypes.WaitTime.read(from:))
-        value.falseActivity = try reader["FalseActivity"].readIfPresent()
-        value.trueActivity = try reader["TrueActivity"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.Condition {
-
-    static func write(value: PinpointClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Conditions"].writeList(value.conditions, memberWritingClosure: PinpointClientTypes.SimpleCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Operator"].write(value.`operator`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.Condition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.Condition()
-        value.conditions = try reader["Conditions"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SimpleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.`operator` = try reader["Operator"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CustomMessageActivity {
-
-    static func write(value: PinpointClientTypes.CustomMessageActivity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeliveryUri"].write(value.deliveryUri)
-        try writer["EndpointTypes"].writeList(value.endpointTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<PinpointClientTypes.__EndpointTypesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["MessageConfig"].write(value.messageConfig, with: PinpointClientTypes.JourneyCustomMessage.write(value:to:))
-        try writer["NextActivity"].write(value.nextActivity)
-        try writer["TemplateName"].write(value.templateName)
-        try writer["TemplateVersion"].write(value.templateVersion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CustomMessageActivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CustomMessageActivity()
-        value.deliveryUri = try reader["DeliveryUri"].readIfPresent()
-        value.endpointTypes = try reader["EndpointTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointClientTypes.__EndpointTypesElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.messageConfig = try reader["MessageConfig"].readIfPresent(with: PinpointClientTypes.JourneyCustomMessage.read(from:))
-        value.nextActivity = try reader["NextActivity"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent()
-        value.templateVersion = try reader["TemplateVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyCustomMessage {
-
-    static func write(value: PinpointClientTypes.JourneyCustomMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Data"].write(value.data)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyCustomMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyCustomMessage()
-        value.data = try reader["Data"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.RecommenderConfigurationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.RecommenderConfigurationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.RecommenderConfigurationResponse()
-        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.description = try reader["Description"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent()
-        value.recommendationProviderIdType = try reader["RecommendationProviderIdType"].readIfPresent()
-        value.recommendationProviderRoleArn = try reader["RecommendationProviderRoleArn"].readIfPresent() ?? ""
-        value.recommendationProviderUri = try reader["RecommendationProviderUri"].readIfPresent() ?? ""
-        value.recommendationTransformerUri = try reader["RecommendationTransformerUri"].readIfPresent()
-        value.recommendationsDisplayName = try reader["RecommendationsDisplayName"].readIfPresent()
-        value.recommendationsPerMessage = try reader["RecommendationsPerMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.dimensions = try reader["Dimensions"].readIfPresent(with: PinpointClientTypes.SegmentDimensions.read(from:))
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.importDefinition = try reader["ImportDefinition"].readIfPresent(with: PinpointClientTypes.SegmentImportResource.read(from:))
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.segmentGroups = try reader["SegmentGroups"].readIfPresent(with: PinpointClientTypes.SegmentGroupList.read(from:))
-        value.segmentType = try reader["SegmentType"].readIfPresent() ?? .sdkUnknown("")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentGroupList {
-
-    static func write(value: PinpointClientTypes.SegmentGroupList?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Groups"].writeList(value.groups, memberWritingClosure: PinpointClientTypes.SegmentGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Include"].write(value.include)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentGroupList {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentGroupList()
-        value.groups = try reader["Groups"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.include = try reader["Include"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentGroup {
-
-    static func write(value: PinpointClientTypes.SegmentGroup?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: PinpointClientTypes.SegmentDimensions.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SourceSegments"].writeList(value.sourceSegments, memberWritingClosure: PinpointClientTypes.SegmentReference.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SourceType"].write(value.sourceType)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentGroup()
-        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentDimensions.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sourceSegments = try reader["SourceSegments"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentReference.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sourceType = try reader["SourceType"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentReference {
-
-    static func write(value: PinpointClientTypes.SegmentReference?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Id"].write(value.id)
-        try writer["Version"].write(value.version)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentReference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentReference()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentImportResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentImportResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentImportResource()
-        value.channelCounts = try reader["ChannelCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.externalId = try reader["ExternalId"].readIfPresent() ?? ""
-        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
-        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
-        value.s3Url = try reader["S3Url"].readIfPresent() ?? ""
-        value.size = try reader["Size"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension PinpointClientTypes.ADMChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ADMChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ADMChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.APNSChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.APNSChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.APNSSandboxChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSSandboxChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.APNSSandboxChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.APNSVoipChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSVoipChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.APNSVoipChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.APNSVoipSandboxChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSVoipSandboxChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.APNSVoipSandboxChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.hasTokenKey = try reader["HasTokenKey"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.BaiduChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.BaiduChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.BaiduChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.credential = try reader["Credential"].readIfPresent() ?? ""
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EmailChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EmailChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EmailChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.configurationSet = try reader["ConfigurationSet"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.fromAddress = try reader["FromAddress"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.identity = try reader["Identity"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.messagesPerSecond = try reader["MessagesPerSecond"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        value.orchestrationSendingRoleArn = try reader["OrchestrationSendingRoleArn"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.MessageBody {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageBody {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MessageBody()
-        value.message = try reader["Message"].readIfPresent()
-        value.requestID = try reader["RequestID"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointResponse()
-        value.address = try reader["Address"].readIfPresent()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.channelType = try reader["ChannelType"].readIfPresent()
-        value.cohortId = try reader["CohortId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.demographic = try reader["Demographic"].readIfPresent(with: PinpointClientTypes.EndpointDemographic.read(from:))
-        value.effectiveDate = try reader["EffectiveDate"].readIfPresent()
-        value.endpointStatus = try reader["EndpointStatus"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.location = try reader["Location"].readIfPresent(with: PinpointClientTypes.EndpointLocation.read(from:))
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.optOut = try reader["OptOut"].readIfPresent()
-        value.requestId = try reader["RequestId"].readIfPresent()
-        value.user = try reader["User"].readIfPresent(with: PinpointClientTypes.EndpointUser.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointUser {
-
-    static func write(value: PinpointClientTypes.EndpointUser?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["UserAttributes"].writeMap(value.userAttributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["UserId"].write(value.userId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointUser {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointUser()
-        value.userAttributes = try reader["UserAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.userId = try reader["UserId"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointLocation {
-
-    static func write(value: PinpointClientTypes.EndpointLocation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["City"].write(value.city)
-        try writer["Country"].write(value.country)
-        try writer["Latitude"].write(value.latitude)
-        try writer["Longitude"].write(value.longitude)
-        try writer["PostalCode"].write(value.postalCode)
-        try writer["Region"].write(value.region)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointLocation()
-        value.city = try reader["City"].readIfPresent()
-        value.country = try reader["Country"].readIfPresent()
-        value.latitude = try reader["Latitude"].readIfPresent()
-        value.longitude = try reader["Longitude"].readIfPresent()
-        value.postalCode = try reader["PostalCode"].readIfPresent()
-        value.region = try reader["Region"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointDemographic {
-
-    static func write(value: PinpointClientTypes.EndpointDemographic?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AppVersion"].write(value.appVersion)
-        try writer["Locale"].write(value.locale)
-        try writer["Make"].write(value.make)
-        try writer["Model"].write(value.model)
-        try writer["ModelVersion"].write(value.modelVersion)
-        try writer["Platform"].write(value.platform)
-        try writer["PlatformVersion"].write(value.platformVersion)
-        try writer["Timezone"].write(value.timezone)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointDemographic {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointDemographic()
-        value.appVersion = try reader["AppVersion"].readIfPresent()
-        value.locale = try reader["Locale"].readIfPresent()
-        value.make = try reader["Make"].readIfPresent()
-        value.model = try reader["Model"].readIfPresent()
-        value.modelVersion = try reader["ModelVersion"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent()
-        value.platformVersion = try reader["PlatformVersion"].readIfPresent()
-        value.timezone = try reader["Timezone"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EventStream {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventStream {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventStream()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.destinationStreamArn = try reader["DestinationStreamArn"].readIfPresent() ?? ""
-        value.externalId = try reader["ExternalId"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.lastUpdatedBy = try reader["LastUpdatedBy"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.GCMChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.GCMChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.GCMChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.credential = try reader["Credential"].readIfPresent()
-        value.defaultAuthenticationMethod = try reader["DefaultAuthenticationMethod"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.hasFcmServiceCredentials = try reader["HasFcmServiceCredentials"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SMSChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SMSChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SMSChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.promotionalMessagesPerSecond = try reader["PromotionalMessagesPerSecond"].readIfPresent()
-        value.senderId = try reader["SenderId"].readIfPresent()
-        value.shortCode = try reader["ShortCode"].readIfPresent()
-        value.transactionalMessagesPerSecond = try reader["TransactionalMessagesPerSecond"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.EndpointResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PinpointClientTypes.VoiceChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.VoiceChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.VoiceChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ApplicationDateRangeKpiResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationDateRangeKpiResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ApplicationDateRangeKpiResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.kpiName = try reader["KpiName"].readIfPresent() ?? ""
-        value.kpiResult = try reader["KpiResult"].readIfPresent(with: PinpointClientTypes.BaseKpiResult.read(from:))
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension PinpointClientTypes.BaseKpiResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.BaseKpiResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.BaseKpiResult()
-        value.rows = try reader["Rows"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ResultRow.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PinpointClientTypes.ResultRow {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ResultRow {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ResultRow()
-        value.groupedBys = try reader["GroupedBys"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ResultRowValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ResultRowValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PinpointClientTypes.ResultRowValue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ResultRowValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ResultRowValue()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.ApplicationSettingsResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationSettingsResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ApplicationSettingsResource()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.campaignHook = try reader["CampaignHook"].readIfPresent(with: PinpointClientTypes.CampaignHook.read(from:))
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.limits = try reader["Limits"].readIfPresent(with: PinpointClientTypes.CampaignLimits.read(from:))
-        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
-        value.journeyLimits = try reader["JourneyLimits"].readIfPresent(with: PinpointClientTypes.ApplicationSettingsJourneyLimits.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.ApplicationSettingsJourneyLimits {
-
-    static func write(value: PinpointClientTypes.ApplicationSettingsJourneyLimits?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DailyCap"].write(value.dailyCap)
-        try writer["TimeframeCap"].write(value.timeframeCap, with: PinpointClientTypes.JourneyTimeframeCap.write(value:to:))
-        try writer["TotalCap"].write(value.totalCap)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationSettingsJourneyLimits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ApplicationSettingsJourneyLimits()
-        value.dailyCap = try reader["DailyCap"].readIfPresent()
-        value.timeframeCap = try reader["TimeframeCap"].readIfPresent(with: PinpointClientTypes.JourneyTimeframeCap.read(from:))
-        value.totalCap = try reader["TotalCap"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ApplicationsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ApplicationsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ApplicationsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ApplicationResponse.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ActivitiesResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ActivitiesResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ActivitiesResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ActivityResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ActivityResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ActivityResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ActivityResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.campaignId = try reader["CampaignId"].readIfPresent() ?? ""
-        value.end = try reader["End"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.result = try reader["Result"].readIfPresent()
-        value.scheduledStart = try reader["ScheduledStart"].readIfPresent()
-        value.start = try reader["Start"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        value.successfulEndpointCount = try reader["SuccessfulEndpointCount"].readIfPresent()
-        value.timezonesCompletedCount = try reader["TimezonesCompletedCount"].readIfPresent()
-        value.timezonesTotalCount = try reader["TimezonesTotalCount"].readIfPresent()
-        value.totalEndpointCount = try reader["TotalEndpointCount"].readIfPresent()
-        value.treatmentId = try reader["TreatmentId"].readIfPresent()
-        value.executionMetrics = try reader["ExecutionMetrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignDateRangeKpiResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignDateRangeKpiResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignDateRangeKpiResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.campaignId = try reader["CampaignId"].readIfPresent() ?? ""
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.kpiName = try reader["KpiName"].readIfPresent() ?? ""
-        value.kpiResult = try reader["KpiResult"].readIfPresent(with: PinpointClientTypes.BaseKpiResult.read(from:))
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension PinpointClientTypes.CampaignsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.CampaignsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.CampaignsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.CampaignResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ChannelsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ChannelsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ChannelsResponse()
-        value.channels = try reader["Channels"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.ChannelResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
-extension PinpointClientTypes.ChannelResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ChannelResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ChannelResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.hasCredential = try reader["HasCredential"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.isArchived = try reader["IsArchived"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EmailTemplateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EmailTemplateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EmailTemplateResponse()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
-        value.htmlPart = try reader["HtmlPart"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.recommenderId = try reader["RecommenderId"].readIfPresent()
-        value.subject = try reader["Subject"].readIfPresent()
-        value.headers = try reader["Headers"].readListIfPresent(memberReadingClosure: PinpointClientTypes.MessageHeader.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
-        value.textPart = try reader["TextPart"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ExportJobsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ExportJobsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ExportJobsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ExportJobResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ImportJobsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ImportJobsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ImportJobsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.ImportJobResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessagesResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessagesResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessagesResponse()
-        value.inAppMessageCampaigns = try reader["InAppMessageCampaigns"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageCampaign.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessageCampaign {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessageCampaign {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessageCampaign()
-        value.campaignId = try reader["CampaignId"].readIfPresent()
-        value.dailyCap = try reader["DailyCap"].readIfPresent()
-        value.inAppMessage = try reader["InAppMessage"].readIfPresent(with: PinpointClientTypes.InAppMessage.read(from:))
-        value.priority = try reader["Priority"].readIfPresent()
-        value.schedule = try reader["Schedule"].readIfPresent(with: PinpointClientTypes.InAppCampaignSchedule.read(from:))
-        value.sessionCap = try reader["SessionCap"].readIfPresent()
-        value.totalCap = try reader["TotalCap"].readIfPresent()
-        value.treatmentId = try reader["TreatmentId"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppCampaignSchedule {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppCampaignSchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppCampaignSchedule()
-        value.endDate = try reader["EndDate"].readIfPresent()
-        value.eventFilter = try reader["EventFilter"].readIfPresent(with: PinpointClientTypes.CampaignEventFilter.read(from:))
-        value.quietTime = try reader["QuietTime"].readIfPresent(with: PinpointClientTypes.QuietTime.read(from:))
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppMessage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppMessage()
-        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageContent.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customConfig = try reader["CustomConfig"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.layout = try reader["Layout"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.InAppTemplateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.InAppTemplateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.InAppTemplateResponse()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: PinpointClientTypes.InAppMessageContent.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.customConfig = try reader["CustomConfig"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.layout = try reader["Layout"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyDateRangeKpiResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyDateRangeKpiResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyDateRangeKpiResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
-        value.kpiName = try reader["KpiName"].readIfPresent() ?? ""
-        value.kpiResult = try reader["KpiResult"].readIfPresent(with: PinpointClientTypes.BaseKpiResult.read(from:))
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyExecutionActivityMetricsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyExecutionActivityMetricsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyExecutionActivityMetricsResponse()
-        value.activityType = try reader["ActivityType"].readIfPresent() ?? ""
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.journeyActivityId = try reader["JourneyActivityId"].readIfPresent() ?? ""
-        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
-        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyExecutionMetricsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyExecutionMetricsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyExecutionMetricsResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
-        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyRunExecutionActivityMetricsResponse()
-        value.activityType = try reader["ActivityType"].readIfPresent() ?? ""
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.journeyActivityId = try reader["JourneyActivityId"].readIfPresent() ?? ""
-        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
-        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.runId = try reader["RunId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyRunExecutionMetricsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunExecutionMetricsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyRunExecutionMetricsResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.journeyId = try reader["JourneyId"].readIfPresent() ?? ""
-        value.lastEvaluatedTime = try reader["LastEvaluatedTime"].readIfPresent() ?? ""
-        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.runId = try reader["RunId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyRunsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyRunsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.JourneyRunResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneyRunResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneyRunResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneyRunResponse()
-        value.creationTime = try reader["CreationTime"].readIfPresent() ?? ""
-        value.lastUpdateTime = try reader["LastUpdateTime"].readIfPresent() ?? ""
-        value.runId = try reader["RunId"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension PinpointClientTypes.PushNotificationTemplateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.PushNotificationTemplateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.PushNotificationTemplateResponse()
-        value.adm = try reader["ADM"].readIfPresent(with: PinpointClientTypes.AndroidPushNotificationTemplate.read(from:))
-        value.apns = try reader["APNS"].readIfPresent(with: PinpointClientTypes.APNSPushNotificationTemplate.read(from:))
-        value.arn = try reader["Arn"].readIfPresent()
-        value.baidu = try reader["Baidu"].readIfPresent(with: PinpointClientTypes.AndroidPushNotificationTemplate.read(from:))
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.`default` = try reader["Default"].readIfPresent(with: PinpointClientTypes.DefaultPushNotificationTemplate.read(from:))
-        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
-        value.gcm = try reader["GCM"].readIfPresent(with: PinpointClientTypes.AndroidPushNotificationTemplate.read(from:))
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.recommenderId = try reader["RecommenderId"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.AndroidPushNotificationTemplate {
-
-    static func write(value: PinpointClientTypes.AndroidPushNotificationTemplate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["ImageIconUrl"].write(value.imageIconUrl)
-        try writer["ImageUrl"].write(value.imageUrl)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
-        try writer["Sound"].write(value.sound)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.AndroidPushNotificationTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.AndroidPushNotificationTemplate()
-        value.action = try reader["Action"].readIfPresent()
-        value.body = try reader["Body"].readIfPresent()
-        value.imageIconUrl = try reader["ImageIconUrl"].readIfPresent()
-        value.imageUrl = try reader["ImageUrl"].readIfPresent()
-        value.rawContent = try reader["RawContent"].readIfPresent()
-        value.smallImageIconUrl = try reader["SmallImageIconUrl"].readIfPresent()
-        value.sound = try reader["Sound"].readIfPresent()
-        value.title = try reader["Title"].readIfPresent()
-        value.url = try reader["Url"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.DefaultPushNotificationTemplate {
-
-    static func write(value: PinpointClientTypes.DefaultPushNotificationTemplate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["Sound"].write(value.sound)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.DefaultPushNotificationTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.DefaultPushNotificationTemplate()
-        value.action = try reader["Action"].readIfPresent()
-        value.body = try reader["Body"].readIfPresent()
-        value.sound = try reader["Sound"].readIfPresent()
-        value.title = try reader["Title"].readIfPresent()
-        value.url = try reader["Url"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.APNSPushNotificationTemplate {
-
-    static func write(value: PinpointClientTypes.APNSPushNotificationTemplate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["MediaUrl"].write(value.mediaUrl)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["Sound"].write(value.sound)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.APNSPushNotificationTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.APNSPushNotificationTemplate()
-        value.action = try reader["Action"].readIfPresent()
-        value.body = try reader["Body"].readIfPresent()
-        value.mediaUrl = try reader["MediaUrl"].readIfPresent()
-        value.rawContent = try reader["RawContent"].readIfPresent()
-        value.sound = try reader["Sound"].readIfPresent()
-        value.title = try reader["Title"].readIfPresent()
-        value.url = try reader["Url"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.ListRecommenderConfigurationsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ListRecommenderConfigurationsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ListRecommenderConfigurationsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.RecommenderConfigurationResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SegmentsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SegmentsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SegmentsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.SegmentResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SMSTemplateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SMSTemplateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SMSTemplateResponse()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.body = try reader["Body"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.recommenderId = try reader["RecommenderId"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.VoiceTemplateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.VoiceTemplateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.VoiceTemplateResponse()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.body = try reader["Body"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
-        value.languageCode = try reader["LanguageCode"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
-        value.version = try reader["Version"].readIfPresent()
-        value.voiceId = try reader["VoiceId"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.JourneysResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.JourneysResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.JourneysResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.JourneyResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.TagsModel {
-
-    static func write(value: PinpointClientTypes.TagsModel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TagsModel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TagsModel()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
-extension PinpointClientTypes.TemplatesResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplatesResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TemplatesResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.TemplateResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.TemplateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TemplateResponse()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? .sdkUnknown("")
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.TemplateVersionsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateVersionsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TemplateVersionsResponse()
-        value.item = try reader["Item"].readListIfPresent(memberReadingClosure: PinpointClientTypes.TemplateVersionResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.message = try reader["Message"].readIfPresent()
-        value.nextToken = try reader["NextToken"].readIfPresent()
-        value.requestID = try reader["RequestID"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.TemplateVersionResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.TemplateVersionResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.TemplateVersionResponse()
-        value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
-        value.defaultSubstitutions = try reader["DefaultSubstitutions"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent() ?? ""
-        value.templateDescription = try reader["TemplateDescription"].readIfPresent()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.templateType = try reader["TemplateType"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.NumberValidateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.NumberValidateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.NumberValidateResponse()
-        value.carrier = try reader["Carrier"].readIfPresent()
-        value.city = try reader["City"].readIfPresent()
-        value.cleansedPhoneNumberE164 = try reader["CleansedPhoneNumberE164"].readIfPresent()
-        value.cleansedPhoneNumberNational = try reader["CleansedPhoneNumberNational"].readIfPresent()
-        value.country = try reader["Country"].readIfPresent()
-        value.countryCodeIso2 = try reader["CountryCodeIso2"].readIfPresent()
-        value.countryCodeNumeric = try reader["CountryCodeNumeric"].readIfPresent()
-        value.county = try reader["County"].readIfPresent()
-        value.originalCountryCodeIso2 = try reader["OriginalCountryCodeIso2"].readIfPresent()
-        value.originalPhoneNumber = try reader["OriginalPhoneNumber"].readIfPresent()
-        value.phoneType = try reader["PhoneType"].readIfPresent()
-        value.phoneTypeCode = try reader["PhoneTypeCode"].readIfPresent()
-        value.timezone = try reader["Timezone"].readIfPresent()
-        value.zipCode = try reader["ZipCode"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EventsResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventsResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventsResponse()
-        value.results = try reader["Results"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.ItemResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.ItemResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.ItemResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.ItemResponse()
-        value.endpointItemResponse = try reader["EndpointItemResponse"].readIfPresent(with: PinpointClientTypes.EndpointItemResponse.read(from:))
-        value.eventsItemResponse = try reader["EventsItemResponse"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.EventItemResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.EventItemResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EventItemResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EventItemResponse()
-        value.message = try reader["Message"].readIfPresent()
-        value.statusCode = try reader["StatusCode"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointItemResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointItemResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointItemResponse()
-        value.message = try reader["Message"].readIfPresent()
-        value.statusCode = try reader["StatusCode"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.AttributesResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.AttributesResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.AttributesResource()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.attributeType = try reader["AttributeType"].readIfPresent() ?? ""
-        value.attributes = try reader["Attributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.MessageResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MessageResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.endpointResult = try reader["EndpointResult"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.EndpointMessageResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.requestId = try reader["RequestId"].readIfPresent()
-        value.result = try reader["Result"].readMapIfPresent(valueReadingClosure: PinpointClientTypes.MessageResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.MessageResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.MessageResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.MessageResult()
-        value.deliveryStatus = try reader["DeliveryStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.messageId = try reader["MessageId"].readIfPresent()
-        value.statusCode = try reader["StatusCode"].readIfPresent() ?? 0
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.updatedToken = try reader["UpdatedToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.EndpointMessageResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.EndpointMessageResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.EndpointMessageResult()
-        value.address = try reader["Address"].readIfPresent()
-        value.deliveryStatus = try reader["DeliveryStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.messageId = try reader["MessageId"].readIfPresent()
-        value.statusCode = try reader["StatusCode"].readIfPresent() ?? 0
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.updatedToken = try reader["UpdatedToken"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.SendUsersMessageResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.SendUsersMessageResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.SendUsersMessageResponse()
-        value.applicationId = try reader["ApplicationId"].readIfPresent() ?? ""
-        value.requestId = try reader["RequestId"].readIfPresent()
-        value.result = try reader["Result"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: PinpointClientTypes.EndpointMessageResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointClientTypes.VerificationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointClientTypes.VerificationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointClientTypes.VerificationResponse()
-        value.valid = try reader["Valid"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointClientTypes.CreateApplicationRequest {
-
-    static func write(value: PinpointClientTypes.CreateApplicationRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["CampaignHook"].write(value.campaignHook, with: PinpointClientTypes.CampaignHook.write(value:to:))
+        try writer["CloudWatchMetricsEnabled"].write(value.cloudWatchMetricsEnabled)
+        try writer["EventTaggingEnabled"].write(value.eventTaggingEnabled)
+        try writer["JourneyLimits"].write(value.journeyLimits, with: PinpointClientTypes.ApplicationSettingsJourneyLimits.write(value:to:))
+        try writer["Limits"].write(value.limits, with: PinpointClientTypes.CampaignLimits.write(value:to:))
+        try writer["QuietTime"].write(value.quietTime, with: PinpointClientTypes.QuietTime.write(value:to:))
     }
 }
 
@@ -21974,70 +22198,12 @@ extension PinpointClientTypes.WriteCampaignRequest {
     }
 }
 
-extension PinpointClientTypes.WriteTreatmentResource {
+extension PinpointClientTypes.WriteEventStream {
 
-    static func write(value: PinpointClientTypes.WriteTreatmentResource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.WriteEventStream?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CustomDeliveryConfiguration"].write(value.customDeliveryConfiguration, with: PinpointClientTypes.CustomDeliveryConfiguration.write(value:to:))
-        try writer["MessageConfiguration"].write(value.messageConfiguration, with: PinpointClientTypes.MessageConfiguration.write(value:to:))
-        try writer["Schedule"].write(value.schedule, with: PinpointClientTypes.Schedule.write(value:to:))
-        try writer["SizePercent"].write(value.sizePercent)
-        try writer["TemplateConfiguration"].write(value.templateConfiguration, with: PinpointClientTypes.TemplateConfiguration.write(value:to:))
-        try writer["TreatmentDescription"].write(value.treatmentDescription)
-        try writer["TreatmentName"].write(value.treatmentName)
-    }
-}
-
-extension PinpointClientTypes.EmailTemplateRequest {
-
-    static func write(value: PinpointClientTypes.EmailTemplateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
-        try writer["Headers"].writeList(value.headers, memberWritingClosure: PinpointClientTypes.MessageHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["HtmlPart"].write(value.htmlPart)
-        try writer["RecommenderId"].write(value.recommenderId)
-        try writer["Subject"].write(value.subject)
-        try writer["TemplateDescription"].write(value.templateDescription)
-        try writer["TextPart"].write(value.textPart)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.ExportJobRequest {
-
-    static func write(value: PinpointClientTypes.ExportJobRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
+        try writer["DestinationStreamArn"].write(value.destinationStreamArn)
         try writer["RoleArn"].write(value.roleArn)
-        try writer["S3UrlPrefix"].write(value.s3UrlPrefix)
-        try writer["SegmentId"].write(value.segmentId)
-        try writer["SegmentVersion"].write(value.segmentVersion)
-    }
-}
-
-extension PinpointClientTypes.ImportJobRequest {
-
-    static func write(value: PinpointClientTypes.ImportJobRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DefineSegment"].write(value.defineSegment)
-        try writer["ExternalId"].write(value.externalId)
-        try writer["Format"].write(value.format)
-        try writer["RegisterEndpoints"].write(value.registerEndpoints)
-        try writer["RoleArn"].write(value.roleArn)
-        try writer["S3Url"].write(value.s3Url)
-        try writer["SegmentId"].write(value.segmentId)
-        try writer["SegmentName"].write(value.segmentName)
-    }
-}
-
-extension PinpointClientTypes.InAppTemplateRequest {
-
-    static func write(value: PinpointClientTypes.InAppTemplateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Content"].writeList(value.content, memberWritingClosure: PinpointClientTypes.InAppMessageContent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CustomConfig"].writeMap(value.customConfig, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Layout"].write(value.layout)
-        try writer["TemplateDescription"].write(value.templateDescription)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -22067,38 +22233,6 @@ extension PinpointClientTypes.WriteJourneyRequest {
     }
 }
 
-extension PinpointClientTypes.PushNotificationTemplateRequest {
-
-    static func write(value: PinpointClientTypes.PushNotificationTemplateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ADM"].write(value.adm, with: PinpointClientTypes.AndroidPushNotificationTemplate.write(value:to:))
-        try writer["APNS"].write(value.apns, with: PinpointClientTypes.APNSPushNotificationTemplate.write(value:to:))
-        try writer["Baidu"].write(value.baidu, with: PinpointClientTypes.AndroidPushNotificationTemplate.write(value:to:))
-        try writer["Default"].write(value.`default`, with: PinpointClientTypes.DefaultPushNotificationTemplate.write(value:to:))
-        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
-        try writer["GCM"].write(value.gcm, with: PinpointClientTypes.AndroidPushNotificationTemplate.write(value:to:))
-        try writer["RecommenderId"].write(value.recommenderId)
-        try writer["TemplateDescription"].write(value.templateDescription)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.CreateRecommenderConfigurationShape {
-
-    static func write(value: PinpointClientTypes.CreateRecommenderConfigurationShape?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Description"].write(value.description)
-        try writer["Name"].write(value.name)
-        try writer["RecommendationProviderIdType"].write(value.recommendationProviderIdType)
-        try writer["RecommendationProviderRoleArn"].write(value.recommendationProviderRoleArn)
-        try writer["RecommendationProviderUri"].write(value.recommendationProviderUri)
-        try writer["RecommendationTransformerUri"].write(value.recommendationTransformerUri)
-        try writer["RecommendationsDisplayName"].write(value.recommendationsDisplayName)
-        try writer["RecommendationsPerMessage"].write(value.recommendationsPerMessage)
-    }
-}
-
 extension PinpointClientTypes.WriteSegmentRequest {
 
     static func write(value: PinpointClientTypes.WriteSegmentRequest?, to writer: SmithyJSON.Writer) throws {
@@ -22110,610 +22244,17 @@ extension PinpointClientTypes.WriteSegmentRequest {
     }
 }
 
-extension PinpointClientTypes.SMSTemplateRequest {
+extension PinpointClientTypes.WriteTreatmentResource {
 
-    static func write(value: PinpointClientTypes.SMSTemplateRequest?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointClientTypes.WriteTreatmentResource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
-        try writer["RecommenderId"].write(value.recommenderId)
-        try writer["TemplateDescription"].write(value.templateDescription)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.VoiceTemplateRequest {
-
-    static func write(value: PinpointClientTypes.VoiceTemplateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["DefaultSubstitutions"].write(value.defaultSubstitutions)
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["TemplateDescription"].write(value.templateDescription)
-        try writer["VoiceId"].write(value.voiceId)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.NumberValidateRequest {
-
-    static func write(value: PinpointClientTypes.NumberValidateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IsoCountryCode"].write(value.isoCountryCode)
-        try writer["PhoneNumber"].write(value.phoneNumber)
-    }
-}
-
-extension PinpointClientTypes.EventsRequest {
-
-    static func write(value: PinpointClientTypes.EventsRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BatchItem"].writeMap(value.batchItem, valueWritingClosure: PinpointClientTypes.EventsBatch.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.EventsBatch {
-
-    static func write(value: PinpointClientTypes.EventsBatch?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Endpoint"].write(value.endpoint, with: PinpointClientTypes.PublicEndpoint.write(value:to:))
-        try writer["Events"].writeMap(value.events, valueWritingClosure: PinpointClientTypes.Event.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.Event {
-
-    static func write(value: PinpointClientTypes.Event?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AppPackageName"].write(value.appPackageName)
-        try writer["AppTitle"].write(value.appTitle)
-        try writer["AppVersionCode"].write(value.appVersionCode)
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ClientSdkVersion"].write(value.clientSdkVersion)
-        try writer["EventType"].write(value.eventType)
-        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["SdkName"].write(value.sdkName)
-        try writer["Session"].write(value.session, with: PinpointClientTypes.Session.write(value:to:))
-        try writer["Timestamp"].write(value.timestamp)
-    }
-}
-
-extension PinpointClientTypes.Session {
-
-    static func write(value: PinpointClientTypes.Session?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Duration"].write(value.duration)
-        try writer["Id"].write(value.id)
-        try writer["StartTimestamp"].write(value.startTimestamp)
-        try writer["StopTimestamp"].write(value.stopTimestamp)
-    }
-}
-
-extension PinpointClientTypes.PublicEndpoint {
-
-    static func write(value: PinpointClientTypes.PublicEndpoint?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Address"].write(value.address)
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ChannelType"].write(value.channelType)
-        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.EndpointDemographic.write(value:to:))
-        try writer["EffectiveDate"].write(value.effectiveDate)
-        try writer["EndpointStatus"].write(value.endpointStatus)
-        try writer["Location"].write(value.location, with: PinpointClientTypes.EndpointLocation.write(value:to:))
-        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["OptOut"].write(value.optOut)
-        try writer["RequestId"].write(value.requestId)
-        try writer["User"].write(value.user, with: PinpointClientTypes.EndpointUser.write(value:to:))
-    }
-}
-
-extension PinpointClientTypes.WriteEventStream {
-
-    static func write(value: PinpointClientTypes.WriteEventStream?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DestinationStreamArn"].write(value.destinationStreamArn)
-        try writer["RoleArn"].write(value.roleArn)
-    }
-}
-
-extension PinpointClientTypes.UpdateAttributesRequest {
-
-    static func write(value: PinpointClientTypes.UpdateAttributesRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Blacklist"].writeList(value.blacklist, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.MessageRequest {
-
-    static func write(value: PinpointClientTypes.MessageRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Addresses"].writeMap(value.addresses, valueWritingClosure: PinpointClientTypes.AddressConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Endpoints"].writeMap(value.endpoints, valueWritingClosure: PinpointClientTypes.EndpointSendConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MessageConfiguration"].write(value.messageConfiguration, with: PinpointClientTypes.DirectMessageConfiguration.write(value:to:))
+        try writer["CustomDeliveryConfiguration"].write(value.customDeliveryConfiguration, with: PinpointClientTypes.CustomDeliveryConfiguration.write(value:to:))
+        try writer["MessageConfiguration"].write(value.messageConfiguration, with: PinpointClientTypes.MessageConfiguration.write(value:to:))
+        try writer["Schedule"].write(value.schedule, with: PinpointClientTypes.Schedule.write(value:to:))
+        try writer["SizePercent"].write(value.sizePercent)
         try writer["TemplateConfiguration"].write(value.templateConfiguration, with: PinpointClientTypes.TemplateConfiguration.write(value:to:))
-        try writer["TraceId"].write(value.traceId)
-    }
-}
-
-extension PinpointClientTypes.DirectMessageConfiguration {
-
-    static func write(value: PinpointClientTypes.DirectMessageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ADMMessage"].write(value.admMessage, with: PinpointClientTypes.ADMMessage.write(value:to:))
-        try writer["APNSMessage"].write(value.apnsMessage, with: PinpointClientTypes.APNSMessage.write(value:to:))
-        try writer["BaiduMessage"].write(value.baiduMessage, with: PinpointClientTypes.BaiduMessage.write(value:to:))
-        try writer["DefaultMessage"].write(value.defaultMessage, with: PinpointClientTypes.DefaultMessage.write(value:to:))
-        try writer["DefaultPushNotificationMessage"].write(value.defaultPushNotificationMessage, with: PinpointClientTypes.DefaultPushNotificationMessage.write(value:to:))
-        try writer["EmailMessage"].write(value.emailMessage, with: PinpointClientTypes.EmailMessage.write(value:to:))
-        try writer["GCMMessage"].write(value.gcmMessage, with: PinpointClientTypes.GCMMessage.write(value:to:))
-        try writer["SMSMessage"].write(value.smsMessage, with: PinpointClientTypes.SMSMessage.write(value:to:))
-        try writer["VoiceMessage"].write(value.voiceMessage, with: PinpointClientTypes.VoiceMessage.write(value:to:))
-    }
-}
-
-extension PinpointClientTypes.VoiceMessage {
-
-    static func write(value: PinpointClientTypes.VoiceMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["OriginationNumber"].write(value.originationNumber)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["VoiceId"].write(value.voiceId)
-    }
-}
-
-extension PinpointClientTypes.SMSMessage {
-
-    static func write(value: PinpointClientTypes.SMSMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["EntityId"].write(value.entityId)
-        try writer["Keyword"].write(value.keyword)
-        try writer["MediaUrl"].write(value.mediaUrl)
-        try writer["MessageType"].write(value.messageType)
-        try writer["OriginationNumber"].write(value.originationNumber)
-        try writer["SenderId"].write(value.senderId)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TemplateId"].write(value.templateId)
-    }
-}
-
-extension PinpointClientTypes.GCMMessage {
-
-    static func write(value: PinpointClientTypes.GCMMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["CollapseKey"].write(value.collapseKey)
-        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["IconReference"].write(value.iconReference)
-        try writer["ImageIconUrl"].write(value.imageIconUrl)
-        try writer["ImageUrl"].write(value.imageUrl)
-        try writer["PreferredAuthenticationMethod"].write(value.preferredAuthenticationMethod)
-        try writer["Priority"].write(value.priority)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["RestrictedPackageName"].write(value.restrictedPackageName)
-        try writer["SilentPush"].write(value.silentPush)
-        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
-        try writer["Sound"].write(value.sound)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TimeToLive"].write(value.timeToLive)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-}
-
-extension PinpointClientTypes.EmailMessage {
-
-    static func write(value: PinpointClientTypes.EmailMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["FeedbackForwardingAddress"].write(value.feedbackForwardingAddress)
-        try writer["FromAddress"].write(value.fromAddress)
-        try writer["RawEmail"].write(value.rawEmail, with: PinpointClientTypes.RawEmail.write(value:to:))
-        try writer["ReplyToAddresses"].writeList(value.replyToAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SimpleEmail"].write(value.simpleEmail, with: PinpointClientTypes.SimpleEmail.write(value:to:))
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.SimpleEmail {
-
-    static func write(value: PinpointClientTypes.SimpleEmail?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Headers"].writeList(value.headers, memberWritingClosure: PinpointClientTypes.MessageHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["HtmlPart"].write(value.htmlPart, with: PinpointClientTypes.SimpleEmailPart.write(value:to:))
-        try writer["Subject"].write(value.subject, with: PinpointClientTypes.SimpleEmailPart.write(value:to:))
-        try writer["TextPart"].write(value.textPart, with: PinpointClientTypes.SimpleEmailPart.write(value:to:))
-    }
-}
-
-extension PinpointClientTypes.SimpleEmailPart {
-
-    static func write(value: PinpointClientTypes.SimpleEmailPart?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Charset"].write(value.charset)
-        try writer["Data"].write(value.data)
-    }
-}
-
-extension PinpointClientTypes.RawEmail {
-
-    static func write(value: PinpointClientTypes.RawEmail?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Data"].write(value.data)
-    }
-}
-
-extension PinpointClientTypes.DefaultPushNotificationMessage {
-
-    static func write(value: PinpointClientTypes.DefaultPushNotificationMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["SilentPush"].write(value.silentPush)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-}
-
-extension PinpointClientTypes.DefaultMessage {
-
-    static func write(value: PinpointClientTypes.DefaultMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.BaiduMessage {
-
-    static func write(value: PinpointClientTypes.BaiduMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["IconReference"].write(value.iconReference)
-        try writer["ImageIconUrl"].write(value.imageIconUrl)
-        try writer["ImageUrl"].write(value.imageUrl)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["SilentPush"].write(value.silentPush)
-        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
-        try writer["Sound"].write(value.sound)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TimeToLive"].write(value.timeToLive)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-}
-
-extension PinpointClientTypes.APNSMessage {
-
-    static func write(value: PinpointClientTypes.APNSMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["APNSPushType"].write(value.apnsPushType)
-        try writer["Action"].write(value.action)
-        try writer["Badge"].write(value.badge)
-        try writer["Body"].write(value.body)
-        try writer["Category"].write(value.category)
-        try writer["CollapseId"].write(value.collapseId)
-        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MediaUrl"].write(value.mediaUrl)
-        try writer["PreferredAuthenticationMethod"].write(value.preferredAuthenticationMethod)
-        try writer["Priority"].write(value.priority)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["SilentPush"].write(value.silentPush)
-        try writer["Sound"].write(value.sound)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ThreadId"].write(value.threadId)
-        try writer["TimeToLive"].write(value.timeToLive)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-}
-
-extension PinpointClientTypes.ADMMessage {
-
-    static func write(value: PinpointClientTypes.ADMMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["Body"].write(value.body)
-        try writer["ConsolidationKey"].write(value.consolidationKey)
-        try writer["Data"].writeMap(value.data, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ExpiresAfter"].write(value.expiresAfter)
-        try writer["IconReference"].write(value.iconReference)
-        try writer["ImageIconUrl"].write(value.imageIconUrl)
-        try writer["ImageUrl"].write(value.imageUrl)
-        try writer["MD5"].write(value.md5)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["SilentPush"].write(value.silentPush)
-        try writer["SmallImageIconUrl"].write(value.smallImageIconUrl)
-        try writer["Sound"].write(value.sound)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Title"].write(value.title)
-        try writer["Url"].write(value.url)
-    }
-}
-
-extension PinpointClientTypes.EndpointSendConfiguration {
-
-    static func write(value: PinpointClientTypes.EndpointSendConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BodyOverride"].write(value.bodyOverride)
-        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TitleOverride"].write(value.titleOverride)
-    }
-}
-
-extension PinpointClientTypes.AddressConfiguration {
-
-    static func write(value: PinpointClientTypes.AddressConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BodyOverride"].write(value.bodyOverride)
-        try writer["ChannelType"].write(value.channelType)
-        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["RawContent"].write(value.rawContent)
-        try writer["Substitutions"].writeMap(value.substitutions, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TitleOverride"].write(value.titleOverride)
-    }
-}
-
-extension PinpointClientTypes.SendOTPMessageRequestParameters {
-
-    static func write(value: PinpointClientTypes.SendOTPMessageRequestParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AllowedAttempts"].write(value.allowedAttempts)
-        try writer["BrandName"].write(value.brandName)
-        try writer["Channel"].write(value.channel)
-        try writer["CodeLength"].write(value.codeLength)
-        try writer["DestinationIdentity"].write(value.destinationIdentity)
-        try writer["EntityId"].write(value.entityId)
-        try writer["Language"].write(value.language)
-        try writer["OriginationIdentity"].write(value.originationIdentity)
-        try writer["ReferenceId"].write(value.referenceId)
-        try writer["TemplateId"].write(value.templateId)
-        try writer["ValidityPeriod"].write(value.validityPeriod)
-    }
-}
-
-extension PinpointClientTypes.SendUsersMessageRequest {
-
-    static func write(value: PinpointClientTypes.SendUsersMessageRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MessageConfiguration"].write(value.messageConfiguration, with: PinpointClientTypes.DirectMessageConfiguration.write(value:to:))
-        try writer["TemplateConfiguration"].write(value.templateConfiguration, with: PinpointClientTypes.TemplateConfiguration.write(value:to:))
-        try writer["TraceId"].write(value.traceId)
-        try writer["Users"].writeMap(value.users, valueWritingClosure: PinpointClientTypes.EndpointSendConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.ADMChannelRequest {
-
-    static func write(value: PinpointClientTypes.ADMChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ClientId"].write(value.clientId)
-        try writer["ClientSecret"].write(value.clientSecret)
-        try writer["Enabled"].write(value.enabled)
-    }
-}
-
-extension PinpointClientTypes.APNSChannelRequest {
-
-    static func write(value: PinpointClientTypes.APNSChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BundleId"].write(value.bundleId)
-        try writer["Certificate"].write(value.certificate)
-        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
-        try writer["Enabled"].write(value.enabled)
-        try writer["PrivateKey"].write(value.privateKey)
-        try writer["TeamId"].write(value.teamId)
-        try writer["TokenKey"].write(value.tokenKey)
-        try writer["TokenKeyId"].write(value.tokenKeyId)
-    }
-}
-
-extension PinpointClientTypes.APNSSandboxChannelRequest {
-
-    static func write(value: PinpointClientTypes.APNSSandboxChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BundleId"].write(value.bundleId)
-        try writer["Certificate"].write(value.certificate)
-        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
-        try writer["Enabled"].write(value.enabled)
-        try writer["PrivateKey"].write(value.privateKey)
-        try writer["TeamId"].write(value.teamId)
-        try writer["TokenKey"].write(value.tokenKey)
-        try writer["TokenKeyId"].write(value.tokenKeyId)
-    }
-}
-
-extension PinpointClientTypes.APNSVoipChannelRequest {
-
-    static func write(value: PinpointClientTypes.APNSVoipChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BundleId"].write(value.bundleId)
-        try writer["Certificate"].write(value.certificate)
-        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
-        try writer["Enabled"].write(value.enabled)
-        try writer["PrivateKey"].write(value.privateKey)
-        try writer["TeamId"].write(value.teamId)
-        try writer["TokenKey"].write(value.tokenKey)
-        try writer["TokenKeyId"].write(value.tokenKeyId)
-    }
-}
-
-extension PinpointClientTypes.APNSVoipSandboxChannelRequest {
-
-    static func write(value: PinpointClientTypes.APNSVoipSandboxChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BundleId"].write(value.bundleId)
-        try writer["Certificate"].write(value.certificate)
-        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
-        try writer["Enabled"].write(value.enabled)
-        try writer["PrivateKey"].write(value.privateKey)
-        try writer["TeamId"].write(value.teamId)
-        try writer["TokenKey"].write(value.tokenKey)
-        try writer["TokenKeyId"].write(value.tokenKeyId)
-    }
-}
-
-extension PinpointClientTypes.WriteApplicationSettingsRequest {
-
-    static func write(value: PinpointClientTypes.WriteApplicationSettingsRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CampaignHook"].write(value.campaignHook, with: PinpointClientTypes.CampaignHook.write(value:to:))
-        try writer["CloudWatchMetricsEnabled"].write(value.cloudWatchMetricsEnabled)
-        try writer["EventTaggingEnabled"].write(value.eventTaggingEnabled)
-        try writer["JourneyLimits"].write(value.journeyLimits, with: PinpointClientTypes.ApplicationSettingsJourneyLimits.write(value:to:))
-        try writer["Limits"].write(value.limits, with: PinpointClientTypes.CampaignLimits.write(value:to:))
-        try writer["QuietTime"].write(value.quietTime, with: PinpointClientTypes.QuietTime.write(value:to:))
-    }
-}
-
-extension PinpointClientTypes.BaiduChannelRequest {
-
-    static func write(value: PinpointClientTypes.BaiduChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApiKey"].write(value.apiKey)
-        try writer["Enabled"].write(value.enabled)
-        try writer["SecretKey"].write(value.secretKey)
-    }
-}
-
-extension PinpointClientTypes.EmailChannelRequest {
-
-    static func write(value: PinpointClientTypes.EmailChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConfigurationSet"].write(value.configurationSet)
-        try writer["Enabled"].write(value.enabled)
-        try writer["FromAddress"].write(value.fromAddress)
-        try writer["Identity"].write(value.identity)
-        try writer["OrchestrationSendingRoleArn"].write(value.orchestrationSendingRoleArn)
-        try writer["RoleArn"].write(value.roleArn)
-    }
-}
-
-extension PinpointClientTypes.EndpointRequest {
-
-    static func write(value: PinpointClientTypes.EndpointRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Address"].write(value.address)
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ChannelType"].write(value.channelType)
-        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.EndpointDemographic.write(value:to:))
-        try writer["EffectiveDate"].write(value.effectiveDate)
-        try writer["EndpointStatus"].write(value.endpointStatus)
-        try writer["Location"].write(value.location, with: PinpointClientTypes.EndpointLocation.write(value:to:))
-        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["OptOut"].write(value.optOut)
-        try writer["RequestId"].write(value.requestId)
-        try writer["User"].write(value.user, with: PinpointClientTypes.EndpointUser.write(value:to:))
-    }
-}
-
-extension PinpointClientTypes.EndpointBatchRequest {
-
-    static func write(value: PinpointClientTypes.EndpointBatchRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Item"].writeList(value.item, memberWritingClosure: PinpointClientTypes.EndpointBatchItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension PinpointClientTypes.EndpointBatchItem {
-
-    static func write(value: PinpointClientTypes.EndpointBatchItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Address"].write(value.address)
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ChannelType"].write(value.channelType)
-        try writer["Demographic"].write(value.demographic, with: PinpointClientTypes.EndpointDemographic.write(value:to:))
-        try writer["EffectiveDate"].write(value.effectiveDate)
-        try writer["EndpointStatus"].write(value.endpointStatus)
-        try writer["Id"].write(value.id)
-        try writer["Location"].write(value.location, with: PinpointClientTypes.EndpointLocation.write(value:to:))
-        try writer["Metrics"].writeMap(value.metrics, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["OptOut"].write(value.optOut)
-        try writer["RequestId"].write(value.requestId)
-        try writer["User"].write(value.user, with: PinpointClientTypes.EndpointUser.write(value:to:))
-    }
-}
-
-extension PinpointClientTypes.GCMChannelRequest {
-
-    static func write(value: PinpointClientTypes.GCMChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApiKey"].write(value.apiKey)
-        try writer["DefaultAuthenticationMethod"].write(value.defaultAuthenticationMethod)
-        try writer["Enabled"].write(value.enabled)
-        try writer["ServiceJson"].write(value.serviceJson)
-    }
-}
-
-extension PinpointClientTypes.JourneyStateRequest {
-
-    static func write(value: PinpointClientTypes.JourneyStateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["State"].write(value.state)
-    }
-}
-
-extension PinpointClientTypes.UpdateRecommenderConfigurationShape {
-
-    static func write(value: PinpointClientTypes.UpdateRecommenderConfigurationShape?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Description"].write(value.description)
-        try writer["Name"].write(value.name)
-        try writer["RecommendationProviderIdType"].write(value.recommendationProviderIdType)
-        try writer["RecommendationProviderRoleArn"].write(value.recommendationProviderRoleArn)
-        try writer["RecommendationProviderUri"].write(value.recommendationProviderUri)
-        try writer["RecommendationTransformerUri"].write(value.recommendationTransformerUri)
-        try writer["RecommendationsDisplayName"].write(value.recommendationsDisplayName)
-        try writer["RecommendationsPerMessage"].write(value.recommendationsPerMessage)
-    }
-}
-
-extension PinpointClientTypes.SMSChannelRequest {
-
-    static func write(value: PinpointClientTypes.SMSChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["SenderId"].write(value.senderId)
-        try writer["ShortCode"].write(value.shortCode)
-    }
-}
-
-extension PinpointClientTypes.TemplateActiveVersionRequest {
-
-    static func write(value: PinpointClientTypes.TemplateActiveVersionRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Version"].write(value.version)
-    }
-}
-
-extension PinpointClientTypes.VoiceChannelRequest {
-
-    static func write(value: PinpointClientTypes.VoiceChannelRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-}
-
-extension PinpointClientTypes.VerifyOTPMessageRequestParameters {
-
-    static func write(value: PinpointClientTypes.VerifyOTPMessageRequestParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DestinationIdentity"].write(value.destinationIdentity)
-        try writer["Otp"].write(value.otp)
-        try writer["ReferenceId"].write(value.referenceId)
+        try writer["TreatmentDescription"].write(value.treatmentDescription)
+        try writer["TreatmentName"].write(value.treatmentName)
     }
 }
 

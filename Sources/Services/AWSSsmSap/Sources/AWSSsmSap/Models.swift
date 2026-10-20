@@ -24,9 +24,11 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 extension SsmSapClientTypes {
 
@@ -213,8 +215,7 @@ extension SsmSapClientTypes {
             status: SsmSapClientTypes.ApplicationStatus? = nil,
             statusMessage: Swift.String? = nil,
             type: SsmSapClientTypes.ApplicationType? = nil
-        )
-        {
+        ) {
             self.appRegistryArn = appRegistryArn
             self.arn = arn
             self.associatedApplicationArns = associatedApplicationArns
@@ -273,8 +274,7 @@ extension SsmSapClientTypes {
             credentialType: SsmSapClientTypes.CredentialType? = nil,
             databaseName: Swift.String? = nil,
             secretId: Swift.String? = nil
-        )
-        {
+        ) {
             self.credentialType = credentialType
             self.databaseName = databaseName
             self.secretId = secretId
@@ -308,8 +308,7 @@ extension SsmSapClientTypes {
             id: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: SsmSapClientTypes.ApplicationType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.discoveryStatus = discoveryStatus
             self.id = id
@@ -334,8 +333,7 @@ extension SsmSapClientTypes {
             allocationType: SsmSapClientTypes.AllocationType? = nil,
             ipAddress: Swift.String? = nil,
             primary: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allocationType = allocationType
             self.ipAddress = ipAddress
             self.primary = primary
@@ -361,8 +359,7 @@ extension SsmSapClientTypes {
             hostname: Swift.String? = nil,
             ipAddresses: [SsmSapClientTypes.IpAddressMember]? = nil,
             osVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.ec2InstanceId = ec2InstanceId
             self.hostname = hostname
             self.ipAddresses = ipAddresses
@@ -411,8 +408,7 @@ extension SsmSapClientTypes {
         public init(
             backintMode: SsmSapClientTypes.BackintMode? = nil,
             ensureNoBackupInProcess: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.backintMode = backintMode
             self.ensureNoBackupInProcess = ensureNoBackupInProcess
         }
@@ -548,8 +544,7 @@ extension SsmSapClientTypes {
             connectionIp: Swift.String? = nil,
             databaseArn: Swift.String? = nil,
             databaseConnectionMethod: SsmSapClientTypes.DatabaseConnectionMethod? = nil
-        )
-        {
+        ) {
             self.connectionIp = connectionIp
             self.databaseArn = databaseArn
             self.databaseConnectionMethod = databaseConnectionMethod
@@ -616,8 +611,7 @@ extension SsmSapClientTypes {
             hostRole: SsmSapClientTypes.HostRole? = nil,
             instanceId: Swift.String? = nil,
             osVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.ec2InstanceId = ec2InstanceId
             self.hostIp = hostIp
             self.hostName = hostName
@@ -725,8 +719,7 @@ extension SsmSapClientTypes {
             hsrOperationMode: SsmSapClientTypes.OperationMode? = nil,
             hsrReplicationMode: SsmSapClientTypes.ReplicationMode? = nil,
             hsrTier: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterStatus = clusterStatus
             self.enqueueReplication = enqueueReplication
             self.hsrOperationMode = hsrOperationMode
@@ -862,8 +855,7 @@ extension SsmSapClientTypes {
             sid: Swift.String? = nil,
             status: SsmSapClientTypes.ComponentStatus? = nil,
             systemNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.associatedHost = associatedHost
@@ -890,6 +882,32 @@ extension SsmSapClientTypes {
 
 extension SsmSapClientTypes {
 
+    /// This is information about the component of your SAP application, such as Web Dispatcher.
+    public struct ComponentInfo: Swift.Sendable {
+        /// This string is the type of the component. Accepted value is WD.
+        /// This member is required.
+        public var componentType: SsmSapClientTypes.ComponentType?
+        /// This is the Amazon EC2 instance on which your SAP component is running. Accepted values are alphanumeric.
+        /// This member is required.
+        public var ec2InstanceId: Swift.String?
+        /// This string is the SAP System ID of the component. Accepted values are alphanumeric.
+        /// This member is required.
+        public var sid: Swift.String?
+
+        public init(
+            componentType: SsmSapClientTypes.ComponentType? = nil,
+            ec2InstanceId: Swift.String? = nil,
+            sid: Swift.String? = nil
+        ) {
+            self.componentType = componentType
+            self.ec2InstanceId = ec2InstanceId
+            self.sid = sid
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
     /// The summary of the component.
     public struct ComponentSummary: Swift.Sendable {
         /// The ID of the application.
@@ -909,8 +927,7 @@ extension SsmSapClientTypes {
             componentId: Swift.String? = nil,
             componentType: SsmSapClientTypes.ComponentType? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.componentId = componentId
@@ -920,10 +937,212 @@ extension SsmSapClientTypes {
     }
 }
 
-/// A conflict has occurred.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension SsmSapClientTypes {
 
-    public struct Properties {
+    public enum ConfigurationCheckType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case sapCheck01
+        case sapCheck02
+        case sapCheck03
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfigurationCheckType] {
+            return [
+                .sapCheck01,
+                .sapCheck02,
+                .sapCheck03
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .sapCheck01: return "SAP_CHECK_01"
+            case .sapCheck02: return "SAP_CHECK_02"
+            case .sapCheck03: return "SAP_CHECK_03"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
+    /// Represents a configuration check definition supported by AWS Systems Manager for SAP.
+    public struct ConfigurationCheckDefinition: Swift.Sendable {
+        /// The list of SSMSAP application types that this configuration check can be evaluated against.
+        public var applicableApplicationTypes: [SsmSapClientTypes.ApplicationType]?
+        /// A description of what the configuration check validates.
+        public var description: Swift.String?
+        /// The unique identifier of the configuration check.
+        public var id: SsmSapClientTypes.ConfigurationCheckType?
+        /// The name of the configuration check.
+        public var name: Swift.String?
+
+        public init(
+            applicableApplicationTypes: [SsmSapClientTypes.ApplicationType]? = nil,
+            description: Swift.String? = nil,
+            id: SsmSapClientTypes.ConfigurationCheckType? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.applicableApplicationTypes = applicableApplicationTypes
+            self.description = description
+            self.id = id
+            self.name = name
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
+    /// A summary of rule results, providing counts for each status type.
+    public struct RuleStatusCounts: Swift.Sendable {
+        /// The number of rules that failed.
+        public var failed: Swift.Int?
+        /// The number of rules that returned informational results.
+        public var info: Swift.Int?
+        /// The number of rules that passed.
+        public var passed: Swift.Int?
+        /// The number of rules with unknown status.
+        public var unknown: Swift.Int?
+        /// The number of rules that returned warnings.
+        public var warning: Swift.Int?
+
+        public init(
+            failed: Swift.Int? = nil,
+            info: Swift.Int? = nil,
+            passed: Swift.Int? = nil,
+            unknown: Swift.Int? = nil,
+            warning: Swift.Int? = nil
+        ) {
+            self.failed = failed
+            self.info = info
+            self.passed = passed
+            self.unknown = unknown
+            self.warning = warning
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
+    public enum OperationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case error
+        case inprogress
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OperationStatus] {
+            return [
+                .error,
+                .inprogress,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .error: return "ERROR"
+            case .inprogress: return "INPROGRESS"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
+    /// Represents a configuration check operation that has been executed against an application.
+    public struct ConfigurationCheckOperation: Swift.Sendable {
+        /// The ID of the application against which the configuration check was performed.
+        public var applicationId: Swift.String?
+        /// A description of the configuration check that was performed.
+        public var configurationCheckDescription: Swift.String?
+        /// The unique identifier of the configuration check that was performed.
+        public var configurationCheckId: SsmSapClientTypes.ConfigurationCheckType?
+        /// The name of the configuration check that was performed.
+        public var configurationCheckName: Swift.String?
+        /// The time at which the configuration check operation completed.
+        public var endTime: Foundation.Date?
+        /// The unique identifier of the configuration check operation.
+        public var id: Swift.String?
+        /// A summary of all the rule results, showing counts for each status type.
+        public var ruleStatusCounts: SsmSapClientTypes.RuleStatusCounts?
+        /// The time at which the configuration check operation started.
+        public var startTime: Foundation.Date?
+        /// The current status of the configuration check operation.
+        public var status: SsmSapClientTypes.OperationStatus?
+        /// A message providing additional details about the status of the configuration check operation.
+        public var statusMessage: Swift.String?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            configurationCheckDescription: Swift.String? = nil,
+            configurationCheckId: SsmSapClientTypes.ConfigurationCheckType? = nil,
+            configurationCheckName: Swift.String? = nil,
+            endTime: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            ruleStatusCounts: SsmSapClientTypes.RuleStatusCounts? = nil,
+            startTime: Foundation.Date? = nil,
+            status: SsmSapClientTypes.OperationStatus? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.applicationId = applicationId
+            self.configurationCheckDescription = configurationCheckDescription
+            self.configurationCheckId = configurationCheckId
+            self.configurationCheckName = configurationCheckName
+            self.endTime = endTime
+            self.id = id
+            self.ruleStatusCounts = ruleStatusCounts
+            self.startTime = startTime
+            self.status = status
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
+    public enum ConfigurationCheckOperationListingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allOperations
+        case latestPerCheck
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfigurationCheckOperationListingMode] {
+            return [
+                .allOperations,
+                .latestPerCheck
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allOperations: return "ALL_OPERATIONS"
+            case .latestPerCheck: return "LATEST_PER_CHECK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// A conflict has occurred.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -932,14 +1151,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1006,6 +1224,7 @@ extension SsmSapClientTypes {
         case running
         case starting
         case stopped
+        case stopping
         case unknown
         case warning
         case sdkUnknown(Swift.String)
@@ -1016,6 +1235,7 @@ extension SsmSapClientTypes {
                 .running,
                 .starting,
                 .stopped,
+                .stopping,
                 .unknown,
                 .warning
             ]
@@ -1032,6 +1252,7 @@ extension SsmSapClientTypes {
             case .running: return "RUNNING"
             case .starting: return "STARTING"
             case .stopped: return "STOPPED"
+            case .stopping: return "STOPPING"
             case .unknown: return "UNKNOWN"
             case .warning: return "WARNING"
             case let .sdkUnknown(s): return s
@@ -1082,8 +1303,7 @@ extension SsmSapClientTypes {
             primaryHost: Swift.String? = nil,
             sqlPort: Swift.Int? = nil,
             status: SsmSapClientTypes.DatabaseStatus? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.componentId = componentId
@@ -1124,8 +1344,7 @@ extension SsmSapClientTypes {
             databaseId: Swift.String? = nil,
             databaseType: SsmSapClientTypes.DatabaseType? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.componentId = componentId
@@ -1137,9 +1356,9 @@ extension SsmSapClientTypes {
 }
 
 /// An internal error has occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1148,22 +1367,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource is not available.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1172,22 +1390,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1196,14 +1413,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1247,8 +1463,7 @@ public struct DeleteResourcePermissionInput: Swift.Sendable {
         actionType: SsmSapClientTypes.PermissionActionType? = nil,
         resourceArn: Swift.String? = nil,
         sourceResourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionType = actionType
         self.resourceArn = resourceArn
         self.sourceResourceArn = sourceResourceArn
@@ -1261,16 +1476,15 @@ public struct DeleteResourcePermissionOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
 
 /// The request is not authorized.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1279,14 +1493,13 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1298,8 +1511,7 @@ public struct DeregisterApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -1359,8 +1571,7 @@ extension SsmSapClientTypes {
             name: Swift.String? = nil,
             `operator`: SsmSapClientTypes.FilterOperator? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.`operator` = `operator`
             self.value = value
@@ -1380,8 +1591,7 @@ public struct GetApplicationInput: Swift.Sendable {
         appRegistryArn: Swift.String? = nil,
         applicationArn: Swift.String? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appRegistryArn = appRegistryArn
         self.applicationArn = applicationArn
         self.applicationId = applicationId
@@ -1397,8 +1607,7 @@ public struct GetApplicationOutput: Swift.Sendable {
     public init(
         application: SsmSapClientTypes.Application? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.application = application
         self.tags = tags
     }
@@ -1415,8 +1624,7 @@ public struct GetComponentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         componentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.componentId = componentId
     }
@@ -1431,10 +1639,32 @@ public struct GetComponentOutput: Swift.Sendable {
     public init(
         component: SsmSapClientTypes.Component? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.component = component
         self.tags = tags
+    }
+}
+
+public struct GetConfigurationCheckOperationInput: Swift.Sendable {
+    /// The ID of the configuration check operation.
+    /// This member is required.
+    public var operationId: Swift.String?
+
+    public init(
+        operationId: Swift.String? = nil
+    ) {
+        self.operationId = operationId
+    }
+}
+
+public struct GetConfigurationCheckOperationOutput: Swift.Sendable {
+    /// Returns the details of a configuration check operation.
+    public var configurationCheckOperation: SsmSapClientTypes.ConfigurationCheckOperation?
+
+    public init(
+        configurationCheckOperation: SsmSapClientTypes.ConfigurationCheckOperation? = nil
+    ) {
+        self.configurationCheckOperation = configurationCheckOperation
     }
 }
 
@@ -1453,8 +1683,7 @@ public struct GetDatabaseInput: Swift.Sendable {
         componentId: Swift.String? = nil,
         databaseArn: Swift.String? = nil,
         databaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.componentId = componentId
         self.databaseArn = databaseArn
@@ -1471,8 +1700,7 @@ public struct GetDatabaseOutput: Swift.Sendable {
     public init(
         database: SsmSapClientTypes.Database? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.database = database
         self.tags = tags
     }
@@ -1485,41 +1713,8 @@ public struct GetOperationInput: Swift.Sendable {
 
     public init(
         operationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationId = operationId
-    }
-}
-
-extension SsmSapClientTypes {
-
-    public enum OperationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case error
-        case inprogress
-        case success
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [OperationStatus] {
-            return [
-                .error,
-                .inprogress,
-                .success
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .error: return "ERROR"
-            case .inprogress: return "INPROGRESS"
-            case .success: return "SUCCESS"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 
@@ -1562,8 +1757,7 @@ extension SsmSapClientTypes {
             status: SsmSapClientTypes.OperationStatus? = nil,
             statusMessage: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.id = id
             self.lastUpdatedTime = lastUpdatedTime
@@ -1585,8 +1779,7 @@ public struct GetOperationOutput: Swift.Sendable {
 
     public init(
         operation: SsmSapClientTypes.Operation? = nil
-    )
-    {
+    ) {
         self.operation = operation
     }
 }
@@ -1601,8 +1794,7 @@ public struct GetResourcePermissionInput: Swift.Sendable {
     public init(
         actionType: SsmSapClientTypes.PermissionActionType? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionType = actionType
         self.resourceArn = resourceArn
     }
@@ -1614,8 +1806,7 @@ public struct GetResourcePermissionOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1630,10 +1821,9 @@ public struct ListApplicationsInput: Swift.Sendable {
 
     public init(
         filters: [SsmSapClientTypes.Filter]? = nil,
-        maxResults: Swift.Int? = 50,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1649,8 +1839,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applications: [SsmSapClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applications = applications
         self.nextToken = nextToken
     }
@@ -1666,10 +1855,9 @@ public struct ListComponentsInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil,
-        maxResults: Swift.Int? = 50,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1685,9 +1873,85 @@ public struct ListComponentsOutput: Swift.Sendable {
     public init(
         components: [SsmSapClientTypes.ComponentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.components = components
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListConfigurationCheckDefinitionsInput: Swift.Sendable {
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListConfigurationCheckDefinitionsOutput: Swift.Sendable {
+    /// The configuration check types supported by AWS Systems Manager for SAP.
+    public var configurationChecks: [SsmSapClientTypes.ConfigurationCheckDefinition]?
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        configurationChecks: [SsmSapClientTypes.ConfigurationCheckDefinition]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.configurationChecks = configurationChecks
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListConfigurationCheckOperationsInput: Swift.Sendable {
+    /// The ID of the application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The filters of an operation.
+    public var filters: [SsmSapClientTypes.Filter]?
+    /// The mode for listing configuration check operations. Defaults to "LATEST_PER_CHECK".
+    ///
+    /// * LATEST_PER_CHECK - Will list the latest configuration check operation per check type.
+    ///
+    /// * ALL_OPERATIONS - Will list all configuration check operations performed on the application.
+    public var listMode: SsmSapClientTypes.ConfigurationCheckOperationListingMode?
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        filters: [SsmSapClientTypes.Filter]? = nil,
+        listMode: SsmSapClientTypes.ConfigurationCheckOperationListingMode? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.filters = filters
+        self.listMode = listMode
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListConfigurationCheckOperationsOutput: Swift.Sendable {
+    /// The configuration check operations performed by AWS Systems Manager for SAP.
+    public var configurationCheckOperations: [SsmSapClientTypes.ConfigurationCheckOperation]?
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        configurationCheckOperations: [SsmSapClientTypes.ConfigurationCheckOperation]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.configurationCheckOperations = configurationCheckOperations
         self.nextToken = nextToken
     }
 }
@@ -1705,10 +1969,9 @@ public struct ListDatabasesInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         componentId: Swift.String? = nil,
-        maxResults: Swift.Int? = 50,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.componentId = componentId
         self.maxResults = maxResults
@@ -1725,8 +1988,7 @@ public struct ListDatabasesOutput: Swift.Sendable {
     public init(
         databases: [SsmSapClientTypes.DatabaseSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.databases = databases
         self.nextToken = nextToken
     }
@@ -1745,11 +2007,10 @@ public struct ListOperationEventsInput: Swift.Sendable {
 
     public init(
         filters: [SsmSapClientTypes.Filter]? = nil,
-        maxResults: Swift.Int? = 50,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         operationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1769,8 +2030,7 @@ extension SsmSapClientTypes {
         public init(
             resourceArn: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceArn = resourceArn
             self.resourceType = resourceType
         }
@@ -1843,8 +2103,7 @@ extension SsmSapClientTypes {
             status: SsmSapClientTypes.OperationEventStatus? = nil,
             statusMessage: Swift.String? = nil,
             timestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.description = description
             self.resource = resource
             self.status = status
@@ -1863,8 +2122,7 @@ public struct ListOperationEventsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         operationEvents: [SsmSapClientTypes.OperationEvent]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.operationEvents = operationEvents
     }
@@ -1884,10 +2142,9 @@ public struct ListOperationsInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         filters: [SsmSapClientTypes.Filter]? = nil,
-        maxResults: Swift.Int? = 50,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.filters = filters
         self.maxResults = maxResults
@@ -1904,10 +2161,175 @@ public struct ListOperationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         operations: [SsmSapClientTypes.Operation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.operations = operations
+    }
+}
+
+public struct ListSubCheckResultsInput: Swift.Sendable {
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ID of the configuration check operation.
+    /// This member is required.
+    public var operationId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        operationId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.operationId = operationId
+    }
+}
+
+extension SsmSapClientTypes {
+
+    /// Represents the result of a sub-check within a configuration check operation.
+    public struct SubCheckResult: Swift.Sendable {
+        /// A description of what the sub-check validates.
+        public var description: Swift.String?
+        /// The unique identifier of the sub-check result.
+        public var id: Swift.String?
+        /// The name of the sub-check.
+        public var name: Swift.String?
+        /// A list of references or documentation links related to the sub-check.
+        public var references: [Swift.String]?
+
+        public init(
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            references: [Swift.String]? = nil
+        ) {
+            self.description = description
+            self.id = id
+            self.name = name
+            self.references = references
+        }
+    }
+}
+
+public struct ListSubCheckResultsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// The sub-check results of a configuration check operation.
+    public var subCheckResults: [SsmSapClientTypes.SubCheckResult]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        subCheckResults: [SsmSapClientTypes.SubCheckResult]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.subCheckResults = subCheckResults
+    }
+}
+
+public struct ListSubCheckRuleResultsInput: Swift.Sendable {
+    /// The maximum number of results to return with a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ID of the sub check result.
+    /// This member is required.
+    public var subCheckResultId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        subCheckResultId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.subCheckResultId = subCheckResultId
+    }
+}
+
+extension SsmSapClientTypes {
+
+    public enum RuleResultStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case info
+        case passed
+        case unknown
+        case warning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleResultStatus] {
+            return [
+                .failed,
+                .info,
+                .passed,
+                .unknown,
+                .warning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .info: return "INFO"
+            case .passed: return "PASSED"
+            case .unknown: return "UNKNOWN"
+            case .warning: return "WARNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SsmSapClientTypes {
+
+    /// Represents the result of a single rule within a configuration check.
+    public struct RuleResult: Swift.Sendable {
+        /// A description of what the rule validates.
+        public var description: Swift.String?
+        /// The unique identifier of the rule result.
+        public var id: Swift.String?
+        /// A message providing details about the rule result.
+        public var message: Swift.String?
+        /// Additional metadata associated with the rule result.
+        public var metadata: [Swift.String: Swift.String]?
+        /// The status of the rule result.
+        public var status: SsmSapClientTypes.RuleResultStatus?
+
+        public init(
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            message: Swift.String? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            status: SsmSapClientTypes.RuleResultStatus? = nil
+        ) {
+            self.description = description
+            self.id = id
+            self.message = message
+            self.metadata = metadata
+            self.status = status
+        }
+    }
+}
+
+public struct ListSubCheckRuleResultsOutput: Swift.Sendable {
+    /// The token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// The rule results of a sub-check belonging to a configuration check operation.
+    public var ruleResults: [SsmSapClientTypes.RuleResult]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        ruleResults: [SsmSapClientTypes.RuleResult]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.ruleResults = ruleResults
     }
 }
 
@@ -1918,8 +2340,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1930,8 +2351,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1951,8 +2371,7 @@ public struct PutResourcePermissionInput: Swift.Sendable {
         actionType: SsmSapClientTypes.PermissionActionType? = nil,
         resourceArn: Swift.String? = nil,
         sourceResourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionType = actionType
         self.resourceArn = resourceArn
         self.sourceResourceArn = sourceResourceArn
@@ -1965,8 +2384,7 @@ public struct PutResourcePermissionOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1978,6 +2396,8 @@ public struct RegisterApplicationInput: Swift.Sendable {
     /// The type of the application.
     /// This member is required.
     public var applicationType: SsmSapClientTypes.ApplicationType?
+    /// This is an optional parameter for component details to which the SAP ABAP application is attached, such as Web Dispatcher. This is an array of ApplicationComponent objects. You may input 0 to 5 items.
+    public var componentsInfo: [SsmSapClientTypes.ComponentInfo]?
     /// The credentials of the SAP application.
     public var credentials: [SsmSapClientTypes.ApplicationCredential]?
     /// The Amazon Resource Name of the SAP HANA database.
@@ -1995,16 +2415,17 @@ public struct RegisterApplicationInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         applicationType: SsmSapClientTypes.ApplicationType? = nil,
+        componentsInfo: [SsmSapClientTypes.ComponentInfo]? = nil,
         credentials: [SsmSapClientTypes.ApplicationCredential]? = [],
         databaseArn: Swift.String? = nil,
         instances: [Swift.String]? = nil,
         sapInstanceNumber: Swift.String? = nil,
         sid: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.applicationType = applicationType
+        self.componentsInfo = componentsInfo
         self.credentials = credentials
         self.databaseArn = databaseArn
         self.instances = instances
@@ -2023,8 +2444,7 @@ public struct RegisterApplicationOutput: Swift.Sendable {
     public init(
         application: SsmSapClientTypes.Application? = nil,
         operationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.operationId = operationId
     }
@@ -2037,8 +2457,7 @@ public struct StartApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -2049,8 +2468,7 @@ public struct StartApplicationOutput: Swift.Sendable {
 
     public init(
         operationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationId = operationId
     }
 }
@@ -2062,8 +2480,7 @@ public struct StartApplicationRefreshInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -2074,9 +2491,35 @@ public struct StartApplicationRefreshOutput: Swift.Sendable {
 
     public init(
         operationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationId = operationId
+    }
+}
+
+public struct StartConfigurationChecksInput: Swift.Sendable {
+    /// The ID of the application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The list of configuration checks to perform.
+    public var configurationCheckIds: [SsmSapClientTypes.ConfigurationCheckType]?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        configurationCheckIds: [SsmSapClientTypes.ConfigurationCheckType]? = nil
+    ) {
+        self.applicationId = applicationId
+        self.configurationCheckIds = configurationCheckIds
+    }
+}
+
+public struct StartConfigurationChecksOutput: Swift.Sendable {
+    /// The configuration check operations that were started.
+    public var configurationCheckOperations: [SsmSapClientTypes.ConfigurationCheckOperation]?
+
+    public init(
+        configurationCheckOperations: [SsmSapClientTypes.ConfigurationCheckOperation]? = nil
+    ) {
+        self.configurationCheckOperations = configurationCheckOperations
     }
 }
 
@@ -2093,8 +2536,7 @@ public struct StopApplicationInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         includeEc2InstanceShutdown: Swift.Bool? = nil,
         stopConnectedEntity: SsmSapClientTypes.ConnectedEntityType? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.includeEc2InstanceShutdown = includeEc2InstanceShutdown
         self.stopConnectedEntity = stopConnectedEntity
@@ -2107,8 +2549,7 @@ public struct StopApplicationOutput: Swift.Sendable {
 
     public init(
         operationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationId = operationId
     }
 }
@@ -2124,8 +2565,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2147,8 +2587,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2178,8 +2617,7 @@ public struct UpdateApplicationSettingsInput: Swift.Sendable {
         credentialsToAddOrUpdate: [SsmSapClientTypes.ApplicationCredential]? = nil,
         credentialsToRemove: [SsmSapClientTypes.ApplicationCredential]? = nil,
         databaseArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.backint = backint
         self.credentialsToAddOrUpdate = credentialsToAddOrUpdate
@@ -2197,8 +2635,7 @@ public struct UpdateApplicationSettingsOutput: Swift.Sendable {
     public init(
         message: Swift.String? = nil,
         operationIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.message = message
         self.operationIds = operationIds
     }
@@ -2229,6 +2666,13 @@ extension GetComponentInput {
 
     static func urlPathProvider(_ value: GetComponentInput) -> Swift.String? {
         return "/get-component"
+    }
+}
+
+extension GetConfigurationCheckOperationInput {
+
+    static func urlPathProvider(_ value: GetConfigurationCheckOperationInput) -> Swift.String? {
+        return "/get-configuration-check-operation"
     }
 }
 
@@ -2267,6 +2711,20 @@ extension ListComponentsInput {
     }
 }
 
+extension ListConfigurationCheckDefinitionsInput {
+
+    static func urlPathProvider(_ value: ListConfigurationCheckDefinitionsInput) -> Swift.String? {
+        return "/list-configuration-check-definitions"
+    }
+}
+
+extension ListConfigurationCheckOperationsInput {
+
+    static func urlPathProvider(_ value: ListConfigurationCheckOperationsInput) -> Swift.String? {
+        return "/list-configuration-check-operations"
+    }
+}
+
 extension ListDatabasesInput {
 
     static func urlPathProvider(_ value: ListDatabasesInput) -> Swift.String? {
@@ -2285,6 +2743,20 @@ extension ListOperationsInput {
 
     static func urlPathProvider(_ value: ListOperationsInput) -> Swift.String? {
         return "/list-operations"
+    }
+}
+
+extension ListSubCheckResultsInput {
+
+    static func urlPathProvider(_ value: ListSubCheckResultsInput) -> Swift.String? {
+        return "/list-sub-check-results"
+    }
+}
+
+extension ListSubCheckRuleResultsInput {
+
+    static func urlPathProvider(_ value: ListSubCheckRuleResultsInput) -> Swift.String? {
+        return "/list-sub-check-rule-results"
     }
 }
 
@@ -2323,6 +2795,13 @@ extension StartApplicationRefreshInput {
 
     static func urlPathProvider(_ value: StartApplicationRefreshInput) -> Swift.String? {
         return "/start-application-refresh"
+    }
+}
+
+extension StartConfigurationChecksInput {
+
+    static func urlPathProvider(_ value: StartConfigurationChecksInput) -> Swift.String? {
+        return "/start-configuration-checks"
     }
 }
 
@@ -2413,6 +2892,14 @@ extension GetComponentInput {
     }
 }
 
+extension GetConfigurationCheckOperationInput {
+
+    static func write(value: GetConfigurationCheckOperationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["OperationId"].write(value.operationId)
+    }
+}
+
 extension GetDatabaseInput {
 
     static func write(value: GetDatabaseInput?, to writer: SmithyJSON.Writer) throws {
@@ -2461,6 +2948,27 @@ extension ListComponentsInput {
     }
 }
 
+extension ListConfigurationCheckDefinitionsInput {
+
+    static func write(value: ListConfigurationCheckDefinitionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension ListConfigurationCheckOperationsInput {
+
+    static func write(value: ListConfigurationCheckOperationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationId"].write(value.applicationId)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: SsmSapClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ListMode"].write(value.listMode)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
 extension ListDatabasesInput {
 
     static func write(value: ListDatabasesInput?, to writer: SmithyJSON.Writer) throws {
@@ -2494,6 +3002,26 @@ extension ListOperationsInput {
     }
 }
 
+extension ListSubCheckResultsInput {
+
+    static func write(value: ListSubCheckResultsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["OperationId"].write(value.operationId)
+    }
+}
+
+extension ListSubCheckRuleResultsInput {
+
+    static func write(value: ListSubCheckRuleResultsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["SubCheckResultId"].write(value.subCheckResultId)
+    }
+}
+
 extension PutResourcePermissionInput {
 
     static func write(value: PutResourcePermissionInput?, to writer: SmithyJSON.Writer) throws {
@@ -2510,6 +3038,7 @@ extension RegisterApplicationInput {
         guard let value else { return }
         try writer["ApplicationId"].write(value.applicationId)
         try writer["ApplicationType"].write(value.applicationType)
+        try writer["ComponentsInfo"].writeList(value.componentsInfo, memberWritingClosure: SsmSapClientTypes.ComponentInfo.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Credentials"].writeList(value.credentials, memberWritingClosure: SsmSapClientTypes.ApplicationCredential.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["DatabaseArn"].write(value.databaseArn)
         try writer["Instances"].writeList(value.instances, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -2532,6 +3061,15 @@ extension StartApplicationRefreshInput {
     static func write(value: StartApplicationRefreshInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ApplicationId"].write(value.applicationId)
+    }
+}
+
+extension StartConfigurationChecksInput {
+
+    static func write(value: StartConfigurationChecksInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationId"].write(value.applicationId)
+        try writer["ConfigurationCheckIds"].writeList(value.configurationCheckIds, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SsmSapClientTypes.ConfigurationCheckType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -2610,6 +3148,18 @@ extension GetComponentOutput {
     }
 }
 
+extension GetConfigurationCheckOperationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetConfigurationCheckOperationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetConfigurationCheckOperationOutput()
+        value.configurationCheckOperation = try reader["ConfigurationCheckOperation"].readIfPresent(with: SsmSapClientTypes.ConfigurationCheckOperation.read(from:))
+        return value
+    }
+}
+
 extension GetDatabaseOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDatabaseOutput {
@@ -2673,6 +3223,32 @@ extension ListComponentsOutput {
     }
 }
 
+extension ListConfigurationCheckDefinitionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConfigurationCheckDefinitionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConfigurationCheckDefinitionsOutput()
+        value.configurationChecks = try reader["ConfigurationChecks"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.ConfigurationCheckDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListConfigurationCheckOperationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConfigurationCheckOperationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConfigurationCheckOperationsOutput()
+        value.configurationCheckOperations = try reader["ConfigurationCheckOperations"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.ConfigurationCheckOperation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListDatabasesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDatabasesOutput {
@@ -2708,6 +3284,32 @@ extension ListOperationsOutput {
         var value = ListOperationsOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.operations = try reader["Operations"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.Operation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListSubCheckResultsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSubCheckResultsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSubCheckResultsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.subCheckResults = try reader["SubCheckResults"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.SubCheckResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListSubCheckRuleResultsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSubCheckRuleResultsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSubCheckRuleResultsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.ruleResults = try reader["RuleResults"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.RuleResult.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2773,6 +3375,18 @@ extension StartApplicationRefreshOutput {
     }
 }
 
+extension StartConfigurationChecksOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartConfigurationChecksOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartConfigurationChecksOutput()
+        value.configurationCheckOperations = try reader["ConfigurationCheckOperations"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.ConfigurationCheckOperation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension StopApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopApplicationOutput {
@@ -2817,7 +3431,7 @@ enum DeleteResourcePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2833,7 +3447,7 @@ enum DeregisterApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2849,7 +3463,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2864,11 +3478,26 @@ enum GetComponentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetConfigurationCheckOperationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2880,7 +3509,7 @@ enum GetDatabaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2895,7 +3524,7 @@ enum GetOperationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2910,7 +3539,7 @@ enum GetResourcePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2926,7 +3555,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2942,7 +3571,7 @@ enum ListComponentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2954,12 +3583,43 @@ enum ListComponentsOutputError {
     }
 }
 
+enum ListConfigurationCheckDefinitionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConfigurationCheckOperationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListDatabasesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2975,7 +3635,7 @@ enum ListOperationEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2990,7 +3650,37 @@ enum ListOperationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSubCheckResultsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSubCheckRuleResultsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3005,7 +3695,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3021,7 +3711,7 @@ enum PutResourcePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3037,7 +3727,7 @@ enum RegisterApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3054,7 +3744,7 @@ enum StartApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3071,7 +3761,7 @@ enum StartApplicationRefreshOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3084,12 +3774,29 @@ enum StartApplicationRefreshOutputError {
     }
 }
 
+enum StartConfigurationChecksOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StopApplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3106,7 +3813,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3122,7 +3829,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3138,7 +3845,7 @@ enum UpdateApplicationSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3151,22 +3858,9 @@ enum UpdateApplicationSettingsOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3179,7 +3873,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3190,9 +3884,22 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3205,7 +3912,7 @@ extension UnauthorizedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3232,6 +3939,61 @@ extension SsmSapClientTypes.Application {
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.associatedApplicationArns = try reader["AssociatedApplicationArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
+    }
+}
+
+extension SsmSapClientTypes.ApplicationCredential {
+
+    static func write(value: SsmSapClientTypes.ApplicationCredential?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CredentialType"].write(value.credentialType)
+        try writer["DatabaseName"].write(value.databaseName)
+        try writer["SecretId"].write(value.secretId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ApplicationCredential {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.ApplicationCredential()
+        value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
+        value.credentialType = try reader["CredentialType"].readIfPresent() ?? .sdkUnknown("")
+        value.secretId = try reader["SecretId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SsmSapClientTypes.ApplicationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ApplicationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.ApplicationSummary()
+        value.id = try reader["Id"].readIfPresent()
+        value.discoveryStatus = try reader["DiscoveryStatus"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension SsmSapClientTypes.AssociatedHost {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.AssociatedHost {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.AssociatedHost()
+        value.hostname = try reader["Hostname"].readIfPresent()
+        value.ec2InstanceId = try reader["Ec2InstanceId"].readIfPresent()
+        value.ipAddresses = try reader["IpAddresses"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.IpAddressMember.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.osVersion = try reader["OsVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension SsmSapClientTypes.BackintConfig {
+
+    static func write(value: SsmSapClientTypes.BackintConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackintMode"].write(value.backintMode)
+        try writer["EnsureNoBackupInProcess"].write(value.ensureNoBackupInProcess)
     }
 }
 
@@ -3264,68 +4026,58 @@ extension SsmSapClientTypes.Component {
     }
 }
 
-extension SsmSapClientTypes.DatabaseConnection {
+extension SsmSapClientTypes.ComponentInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.DatabaseConnection {
+    static func write(value: SsmSapClientTypes.ComponentInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComponentType"].write(value.componentType)
+        try writer["Ec2InstanceId"].write(value.ec2InstanceId)
+        try writer["Sid"].write(value.sid)
+    }
+}
+
+extension SsmSapClientTypes.ComponentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ComponentSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.DatabaseConnection()
-        value.databaseConnectionMethod = try reader["DatabaseConnectionMethod"].readIfPresent()
-        value.databaseArn = try reader["DatabaseArn"].readIfPresent()
-        value.connectionIp = try reader["ConnectionIp"].readIfPresent()
+        var value = SsmSapClientTypes.ComponentSummary()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.componentId = try reader["ComponentId"].readIfPresent()
+        value.componentType = try reader["ComponentType"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.arn = try reader["Arn"].readIfPresent()
         return value
     }
 }
 
-extension SsmSapClientTypes.Host {
+extension SsmSapClientTypes.ConfigurationCheckDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.Host {
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ConfigurationCheckDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.Host()
-        value.hostName = try reader["HostName"].readIfPresent()
-        value.hostIp = try reader["HostIp"].readIfPresent()
-        value.ec2InstanceId = try reader["EC2InstanceId"].readIfPresent()
-        value.instanceId = try reader["InstanceId"].readIfPresent()
-        value.hostRole = try reader["HostRole"].readIfPresent()
-        value.osVersion = try reader["OsVersion"].readIfPresent()
+        var value = SsmSapClientTypes.ConfigurationCheckDefinition()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.applicableApplicationTypes = try reader["ApplicableApplicationTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SsmSapClientTypes.ApplicationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension SsmSapClientTypes.AssociatedHost {
+extension SsmSapClientTypes.ConfigurationCheckOperation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.AssociatedHost {
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ConfigurationCheckOperation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.AssociatedHost()
-        value.hostname = try reader["Hostname"].readIfPresent()
-        value.ec2InstanceId = try reader["Ec2InstanceId"].readIfPresent()
-        value.ipAddresses = try reader["IpAddresses"].readListIfPresent(memberReadingClosure: SsmSapClientTypes.IpAddressMember.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.osVersion = try reader["OsVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension SsmSapClientTypes.IpAddressMember {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.IpAddressMember {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.IpAddressMember()
-        value.ipAddress = try reader["IpAddress"].readIfPresent()
-        value.primary = try reader["Primary"].readIfPresent()
-        value.allocationType = try reader["AllocationType"].readIfPresent()
-        return value
-    }
-}
-
-extension SsmSapClientTypes.Resilience {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.Resilience {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.Resilience()
-        value.hsrTier = try reader["HsrTier"].readIfPresent()
-        value.hsrReplicationMode = try reader["HsrReplicationMode"].readIfPresent()
-        value.hsrOperationMode = try reader["HsrOperationMode"].readIfPresent()
-        value.clusterStatus = try reader["ClusterStatus"].readIfPresent()
-        value.enqueueReplication = try reader["EnqueueReplication"].readIfPresent()
+        var value = SsmSapClientTypes.ConfigurationCheckOperation()
+        value.id = try reader["Id"].readIfPresent()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.configurationCheckId = try reader["ConfigurationCheckId"].readIfPresent()
+        value.configurationCheckName = try reader["ConfigurationCheckName"].readIfPresent()
+        value.configurationCheckDescription = try reader["ConfigurationCheckDescription"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.ruleStatusCounts = try reader["RuleStatusCounts"].readIfPresent(with: SsmSapClientTypes.RuleStatusCounts.read(from:))
         return value
     }
 }
@@ -3351,21 +4103,66 @@ extension SsmSapClientTypes.Database {
     }
 }
 
-extension SsmSapClientTypes.ApplicationCredential {
+extension SsmSapClientTypes.DatabaseConnection {
 
-    static func write(value: SsmSapClientTypes.ApplicationCredential?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CredentialType"].write(value.credentialType)
-        try writer["DatabaseName"].write(value.databaseName)
-        try writer["SecretId"].write(value.secretId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ApplicationCredential {
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.DatabaseConnection {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.ApplicationCredential()
-        value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
-        value.credentialType = try reader["CredentialType"].readIfPresent() ?? .sdkUnknown("")
-        value.secretId = try reader["SecretId"].readIfPresent() ?? ""
+        var value = SsmSapClientTypes.DatabaseConnection()
+        value.databaseConnectionMethod = try reader["DatabaseConnectionMethod"].readIfPresent()
+        value.databaseArn = try reader["DatabaseArn"].readIfPresent()
+        value.connectionIp = try reader["ConnectionIp"].readIfPresent()
+        return value
+    }
+}
+
+extension SsmSapClientTypes.DatabaseSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.DatabaseSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.DatabaseSummary()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.componentId = try reader["ComponentId"].readIfPresent()
+        value.databaseId = try reader["DatabaseId"].readIfPresent()
+        value.databaseType = try reader["DatabaseType"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension SsmSapClientTypes.Filter {
+
+    static func write(value: SsmSapClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Operator"].write(value.`operator`)
+        try writer["Value"].write(value.value)
+    }
+}
+
+extension SsmSapClientTypes.Host {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.Host {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.Host()
+        value.hostName = try reader["HostName"].readIfPresent()
+        value.hostIp = try reader["HostIp"].readIfPresent()
+        value.ec2InstanceId = try reader["EC2InstanceId"].readIfPresent()
+        value.instanceId = try reader["InstanceId"].readIfPresent()
+        value.hostRole = try reader["HostRole"].readIfPresent()
+        value.osVersion = try reader["OsVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension SsmSapClientTypes.IpAddressMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.IpAddressMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.IpAddressMember()
+        value.ipAddress = try reader["IpAddress"].readIfPresent()
+        value.primary = try reader["Primary"].readIfPresent()
+        value.allocationType = try reader["AllocationType"].readIfPresent()
         return value
     }
 }
@@ -3390,49 +4187,6 @@ extension SsmSapClientTypes.Operation {
     }
 }
 
-extension SsmSapClientTypes.ApplicationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ApplicationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.ApplicationSummary()
-        value.id = try reader["Id"].readIfPresent()
-        value.discoveryStatus = try reader["DiscoveryStatus"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension SsmSapClientTypes.ComponentSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.ComponentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.ComponentSummary()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.componentId = try reader["ComponentId"].readIfPresent()
-        value.componentType = try reader["ComponentType"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.arn = try reader["Arn"].readIfPresent()
-        return value
-    }
-}
-
-extension SsmSapClientTypes.DatabaseSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.DatabaseSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SsmSapClientTypes.DatabaseSummary()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.componentId = try reader["ComponentId"].readIfPresent()
-        value.databaseId = try reader["DatabaseId"].readIfPresent()
-        value.databaseType = try reader["DatabaseType"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
 extension SsmSapClientTypes.OperationEvent {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.OperationEvent {
@@ -3443,6 +4197,20 @@ extension SsmSapClientTypes.OperationEvent {
         value.status = try reader["Status"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SsmSapClientTypes.Resilience {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.Resilience {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.Resilience()
+        value.hsrTier = try reader["HsrTier"].readIfPresent()
+        value.hsrReplicationMode = try reader["HsrReplicationMode"].readIfPresent()
+        value.hsrOperationMode = try reader["HsrOperationMode"].readIfPresent()
+        value.clusterStatus = try reader["ClusterStatus"].readIfPresent()
+        value.enqueueReplication = try reader["EnqueueReplication"].readIfPresent()
         return value
     }
 }
@@ -3458,22 +4226,44 @@ extension SsmSapClientTypes.Resource {
     }
 }
 
-extension SsmSapClientTypes.Filter {
+extension SsmSapClientTypes.RuleResult {
 
-    static func write(value: SsmSapClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Operator"].write(value.`operator`)
-        try writer["Value"].write(value.value)
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.RuleResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.RuleResult()
+        value.id = try reader["Id"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.metadata = try reader["Metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
     }
 }
 
-extension SsmSapClientTypes.BackintConfig {
+extension SsmSapClientTypes.RuleStatusCounts {
 
-    static func write(value: SsmSapClientTypes.BackintConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BackintMode"].write(value.backintMode)
-        try writer["EnsureNoBackupInProcess"].write(value.ensureNoBackupInProcess)
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.RuleStatusCounts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.RuleStatusCounts()
+        value.failed = try reader["Failed"].readIfPresent()
+        value.warning = try reader["Warning"].readIfPresent()
+        value.info = try reader["Info"].readIfPresent()
+        value.passed = try reader["Passed"].readIfPresent()
+        value.unknown = try reader["Unknown"].readIfPresent()
+        return value
+    }
+}
+
+extension SsmSapClientTypes.SubCheckResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SsmSapClientTypes.SubCheckResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SsmSapClientTypes.SubCheckResult()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.references = try reader["References"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

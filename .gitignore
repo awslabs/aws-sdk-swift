@@ -31,6 +31,12 @@ codegen/protocol-test-codegen-local/smithy-build.json
 codegen/protocol-test-codegen/smithy-build.json
 SmokeTests/
 
+# SCP custom-model fixture (consumed by SCP build_model, not a real AWS service)
+/.scp-fixtures/
+
+# Preview embedded dependencies
+/smithy-swift/
+
 # vim temporary files
 *.swp
 
@@ -41,3 +47,6 @@ SmokeTests/
 # while excluding all other Package.resolved files
 !/AWSSDKSwiftCLI/Package.resolved
 !/SPRCLI/Package.resolved
+
+# Xcode config that is for the installed copy only
+xcuserdata

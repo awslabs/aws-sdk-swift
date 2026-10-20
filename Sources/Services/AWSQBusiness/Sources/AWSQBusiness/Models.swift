@@ -11,7 +11,7 @@
 import Foundation
 import SmithyJSON
 import class ClientRuntime.Indirect
-import class SmithyEventStreams.DefaultMessageDecoder
+@_spi(SmithyEventStreams) import class SmithyEventStreams.DefaultMessageDecoder
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
@@ -29,11 +29,11 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
-import struct SmithyEventStreams.DefaultMessageDecoderStream
+@_spi(SmithyEventStreams) import struct SmithyEventStreams.DefaultMessageDecoderStream
 import struct SmithyEventStreamsAPI.Header
 import struct SmithyEventStreamsAPI.Message
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
@@ -151,8 +151,7 @@ extension QBusinessClientTypes {
             access: QBusinessClientTypes.ReadAccessType? = nil,
             membershipType: QBusinessClientTypes.MembershipType? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.access = access
             self.membershipType = membershipType
             self.name = name
@@ -176,8 +175,7 @@ extension QBusinessClientTypes {
             access: QBusinessClientTypes.ReadAccessType? = nil,
             id: Swift.String? = nil,
             membershipType: QBusinessClientTypes.MembershipType? = nil
-        )
-        {
+        ) {
             self.access = access
             self.id = id
             self.membershipType = membershipType
@@ -210,8 +208,7 @@ extension QBusinessClientTypes {
         public init(
             memberRelation: QBusinessClientTypes.MemberRelation? = nil,
             principals: [QBusinessClientTypes.Principal]? = nil
-        )
-        {
+        ) {
             self.memberRelation = memberRelation
             self.principals = principals
         }
@@ -231,8 +228,7 @@ extension QBusinessClientTypes {
         public init(
             accessControls: [QBusinessClientTypes.AccessControl]? = nil,
             memberRelation: QBusinessClientTypes.MemberRelation? = nil
-        )
-        {
+        ) {
             self.accessControls = accessControls
             self.memberRelation = memberRelation
         }
@@ -240,9 +236,9 @@ extension QBusinessClientTypes {
 }
 
 /// You don't have access to perform this action. Make sure you have the required permission policies and user accounts and try again.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -252,15 +248,51 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The value of a document attribute. You can only provide one value for a document attribute.
+    public enum DocumentAttributeValue: Swift.Sendable {
+        /// A string.
+        case stringvalue(Swift.String)
+        /// A list of strings.
+        case stringlistvalue([Swift.String])
+        /// A long integer value.
+        case longvalue(Swift.Int)
+        /// A date expressed as an ISO 8601 string. It's important for the time zone to be included in the ISO 8601 date-time format. For example, 2012-03-25T12:30:10+01:00 is the ISO 8601 date-time format for March 25th 2012 at 12:30PM (plus 10 seconds) in Central European Time.
+        case datevalue(Foundation.Date)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// A document attribute or metadata field.
+    public struct DocumentAttribute: Swift.Sendable {
+        /// The identifier for the attribute.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The value of the attribute.
+        /// This member is required.
+        public var value: QBusinessClientTypes.DocumentAttributeValue?
+
+        public init(
+            name: Swift.String? = nil,
+            value: QBusinessClientTypes.DocumentAttributeValue? = nil
+        ) {
+            self.name = name
+            self.value = value
+        }
     }
 }
 
@@ -274,8 +306,7 @@ extension QBusinessClientTypes {
 
         public init(
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.value = value
         }
     }
@@ -299,8 +330,7 @@ extension QBusinessClientTypes {
             payload: [Swift.String: QBusinessClientTypes.ActionExecutionPayloadField]? = nil,
             payloadFieldNameSeparator: Swift.String? = nil,
             pluginId: Swift.String? = nil
-        )
-        {
+        ) {
             self.payload = payload
             self.payloadFieldNameSeparator = payloadFieldNameSeparator
             self.pluginId = pluginId
@@ -326,8 +356,7 @@ extension QBusinessClientTypes {
             payload: [Swift.String: QBusinessClientTypes.ActionExecutionPayloadField]? = nil,
             payloadFieldNameSeparator: Swift.String? = nil,
             pluginId: Swift.String? = nil
-        )
-        {
+        ) {
             self.payload = payload
             self.payloadFieldNameSeparator = payloadFieldNameSeparator
             self.pluginId = pluginId
@@ -382,8 +411,7 @@ extension QBusinessClientTypes {
         public init(
             displayValue: Smithy.Document? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.displayValue = displayValue
             self.value = value
         }
@@ -423,8 +451,7 @@ extension QBusinessClientTypes {
             `required`: Swift.Bool? = nil,
             type: QBusinessClientTypes.ActionPayloadFieldType? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.allowedFormat = allowedFormat
             self.allowedValues = allowedValues
             self.arrayItemJsonSchema = arrayItemJsonSchema
@@ -441,20 +468,44 @@ extension QBusinessClientTypes {
 extension QBusinessClientTypes {
 
     public enum PluginType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case asana
+        case atlassianConfluence
         case custom
+        case googleCalendar
         case jira
+        case jiraCloud
+        case microsoftExchange
+        case microsoftTeams
+        case pagerdutyAdvance
+        case quicksight
         case salesforce
+        case salesforceCrm
+        case servicenowNowPlatform
         case serviceNow
+        case smartsheet
         case zendesk
+        case zendeskSuite
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PluginType] {
             return [
+                .asana,
+                .atlassianConfluence,
                 .custom,
+                .googleCalendar,
                 .jira,
+                .jiraCloud,
+                .microsoftExchange,
+                .microsoftTeams,
+                .pagerdutyAdvance,
+                .quicksight,
                 .salesforce,
+                .salesforceCrm,
+                .servicenowNowPlatform,
                 .serviceNow,
-                .zendesk
+                .smartsheet,
+                .zendesk,
+                .zendeskSuite
             ]
         }
 
@@ -465,11 +516,23 @@ extension QBusinessClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .asana: return "ASANA"
+            case .atlassianConfluence: return "ATLASSIAN_CONFLUENCE"
             case .custom: return "CUSTOM"
+            case .googleCalendar: return "GOOGLE_CALENDAR"
             case .jira: return "JIRA"
+            case .jiraCloud: return "JIRA_CLOUD"
+            case .microsoftExchange: return "MICROSOFT_EXCHANGE"
+            case .microsoftTeams: return "MICROSOFT_TEAMS"
+            case .pagerdutyAdvance: return "PAGERDUTY_ADVANCE"
+            case .quicksight: return "QUICKSIGHT"
             case .salesforce: return "SALESFORCE"
+            case .salesforceCrm: return "SALESFORCE_CRM"
+            case .servicenowNowPlatform: return "SERVICENOW_NOW_PLATFORM"
             case .serviceNow: return "SERVICE_NOW"
+            case .smartsheet: return "SMARTSHEET"
             case .zendesk: return "ZENDESK"
+            case .zendeskSuite: return "ZENDESK_SUITE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -494,8 +557,7 @@ extension QBusinessClientTypes {
             payloadFieldNameSeparator: Swift.String? = nil,
             pluginId: Swift.String? = nil,
             pluginType: QBusinessClientTypes.PluginType? = nil
-        )
-        {
+        ) {
             self.payload = payload
             self.payloadFieldNameSeparator = payloadFieldNameSeparator
             self.pluginId = pluginId
@@ -531,8 +593,7 @@ extension QBusinessClientTypes {
             pluginType: QBusinessClientTypes.PluginType? = nil,
             systemMessageId: Swift.String? = nil,
             userMessageId: Swift.String? = nil
-        )
-        {
+        ) {
             self.conversationId = conversationId
             self.payload = payload
             self.payloadFieldNameSeparator = payloadFieldNameSeparator
@@ -540,6 +601,37 @@ extension QBusinessClientTypes {
             self.pluginType = pluginType
             self.systemMessageId = systemMessageId
             self.userMessageId = userMessageId
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Summary information for an Amazon Q Business plugin action.
+    public struct ActionSummary: Swift.Sendable {
+        /// The identifier of an Amazon Q Business plugin action.
+        public var actionIdentifier: Swift.String?
+        /// The description of an Amazon Q Business plugin action.
+        public var description: Swift.String?
+        /// The display name assigned by Amazon Q Business to a plugin action. You can't modify this value.
+        public var displayName: Swift.String?
+        /// An Amazon Q Business suggested prompt and end user can use to invoke a plugin action. This value can be modified and sent as input to initiate an action. For example:
+        ///
+        /// * Create a Jira task
+        ///
+        /// * Create a chat assistant task to find the root cause of a specific incident
+        public var instructionExample: Swift.String?
+
+        public init(
+            actionIdentifier: Swift.String? = nil,
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            instructionExample: Swift.String? = nil
+        ) {
+            self.actionIdentifier = actionIdentifier
+            self.description = description
+            self.displayName = displayName
+            self.instructionExample = instructionExample
         }
     }
 }
@@ -558,8 +650,7 @@ extension QBusinessClientTypes {
         public init(
             bucket: Swift.String? = nil,
             key: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.key = key
         }
@@ -607,16 +698,20 @@ extension QBusinessClientTypes {
 extension QBusinessClientTypes {
 
     public enum IdentityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case anonymous
         case awsIamIdc
         case awsIamIdpOidc
         case awsIamIdpSaml
+        case awsQuicksightIdp
         case sdkUnknown(Swift.String)
 
         public static var allCases: [IdentityType] {
             return [
+                .anonymous,
                 .awsIamIdc,
                 .awsIamIdpOidc,
-                .awsIamIdpSaml
+                .awsIamIdpSaml,
+                .awsQuicksightIdp
             ]
         }
 
@@ -627,11 +722,29 @@ extension QBusinessClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .anonymous: return "ANONYMOUS"
             case .awsIamIdc: return "AWS_IAM_IDC"
             case .awsIamIdpOidc: return "AWS_IAM_IDP_OIDC"
             case .awsIamIdpSaml: return "AWS_IAM_IDP_SAML"
+            case .awsQuicksightIdp: return "AWS_QUICKSIGHT_IDP"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The Amazon Quick Suite configuration for an Amazon Q Business application that uses Quick Suite as the identity provider. For more information, see [Creating an Amazon Quick Suite integrated application](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/create-quicksight-integrated-application.html).
+    public struct QuickSightConfiguration: Swift.Sendable {
+        /// The Amazon Quick Suite namespace that is used as the identity provider. For more information about Quick Suite namespaces, see [Namespace operations](https://docs.aws.amazon.com/quicksight/latest/developerguide/namespace-operations.html).
+        /// This member is required.
+        public var clientNamespace: Swift.String?
+
+        public init(
+            clientNamespace: Swift.String? = nil
+        ) {
+            self.clientNamespace = clientNamespace
         }
     }
 }
@@ -686,6 +799,8 @@ extension QBusinessClientTypes {
         public var displayName: Swift.String?
         /// The authentication type being used by a Amazon Q Business application.
         public var identityType: QBusinessClientTypes.IdentityType?
+        /// The Amazon Quick Suite configuration for an Amazon Q Business application that uses Quick Suite as the identity provider.
+        public var quickSightConfiguration: QBusinessClientTypes.QuickSightConfiguration?
         /// The status of the Amazon Q Business application. The application is ready to use when the status is ACTIVE.
         public var status: QBusinessClientTypes.ApplicationStatus?
         /// The Unix timestamp when the Amazon Q Business application was last updated.
@@ -696,24 +811,25 @@ extension QBusinessClientTypes {
             createdAt: Foundation.Date? = nil,
             displayName: Swift.String? = nil,
             identityType: QBusinessClientTypes.IdentityType? = nil,
+            quickSightConfiguration: QBusinessClientTypes.QuickSightConfiguration? = nil,
             status: QBusinessClientTypes.ApplicationStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.createdAt = createdAt
             self.displayName = displayName
             self.identityType = identityType
+            self.quickSightConfiguration = quickSightConfiguration
             self.status = status
             self.updatedAt = updatedAt
         }
     }
 }
 
-/// You are trying to perform an action that conflicts with the current status of your resource. Fix any inconsistences with your resources and try again.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// You are trying to perform an action that conflicts with the current status of your resource. Fix any inconsistencies with your resources and try again.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message describing a ConflictException.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -730,16 +846,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -747,9 +862,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An issue occurred with the internal server used for your Amazon Q Business service. Wait some minutes and try again, or contact [Support](http://aws.amazon.com/contact-us/) for help.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -759,22 +874,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The resource you want to use doesn’t exist. Make sure you have provided the correct resource and try again.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The application or plugin resource you want to use doesn’t exist. Make sure you have provided the correct resource and try again.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message describing a ResourceNotFoundException.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -791,16 +905,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -808,9 +921,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// You have exceeded the set limits for your Amazon Q Business service.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message describing a ServiceQuotaExceededException.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -827,16 +940,15 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -844,9 +956,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request was denied due to throttling. Reduce the number of requests and try again.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -856,14 +968,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -882,8 +993,7 @@ extension QBusinessClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -923,9 +1033,9 @@ extension QBusinessClientTypes {
 }
 
 /// The input doesn't meet the constraints set by the Amazon Q Business service. Provide the correct input and try again.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The input field(s) that failed validation.
         public internal(set) var fields: [QBusinessClientTypes.ValidationExceptionField]? = nil
         /// The message describing the ValidationException.
@@ -941,16 +1051,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [QBusinessClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: QBusinessClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -996,8 +1105,7 @@ extension QBusinessClientTypes {
 
         public init(
             attachmentsControlMode: QBusinessClientTypes.AttachmentsControlMode? = nil
-        )
-        {
+        ) {
             self.attachmentsControlMode = attachmentsControlMode
         }
     }
@@ -1012,8 +1120,7 @@ extension QBusinessClientTypes {
 
         public init(
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
         }
     }
@@ -1063,8 +1170,7 @@ extension QBusinessClientTypes {
 
         public init(
             personalizationControlMode: QBusinessClientTypes.PersonalizationControlMode? = nil
-        )
-        {
+        ) {
             self.personalizationControlMode = personalizationControlMode
         }
     }
@@ -1109,8 +1215,7 @@ extension QBusinessClientTypes {
 
         public init(
             qAppsControlMode: QBusinessClientTypes.QAppsControlMode? = nil
-        )
-        {
+        ) {
             self.qAppsControlMode = qAppsControlMode
         }
     }
@@ -1130,8 +1235,7 @@ extension QBusinessClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1162,6 +1266,8 @@ public struct CreateApplicationInput: Swift.Sendable {
     public var personalizationConfiguration: QBusinessClientTypes.PersonalizationConfiguration?
     /// An option to allow end users to create and use Amazon Q Apps in the web experience.
     public var qAppsConfiguration: QBusinessClientTypes.QAppsConfiguration?
+    /// The Amazon Quick Suite configuration for an Amazon Q Business application that uses Quick Suite for authentication. This configuration is required if your application uses Quick Suite as the identity provider. For more information, see [Creating an Amazon Quick Suite integrated application](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/create-quicksight-integrated-application.html).
+    public var quickSightConfiguration: QBusinessClientTypes.QuickSightConfiguration?
     /// The Amazon Resource Name (ARN) of an IAM role with permissions to access your Amazon CloudWatch logs and metrics. If this property is not specified, Amazon Q Business will create a [service linked role (SLR)](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/using-service-linked-roles.html#slr-permissions) and use it as the application's role.
     public var roleArn: Swift.String?
     /// A list of key-value pairs that identify or categorize your Amazon Q Business application. You can also use tags to help control access to the application. Tag keys and values can consist of Unicode letters, digits, white space, and any of the following symbols: _ . : / = + - @.
@@ -1179,10 +1285,10 @@ public struct CreateApplicationInput: Swift.Sendable {
         identityType: QBusinessClientTypes.IdentityType? = nil,
         personalizationConfiguration: QBusinessClientTypes.PersonalizationConfiguration? = nil,
         qAppsConfiguration: QBusinessClientTypes.QAppsConfiguration? = nil,
+        quickSightConfiguration: QBusinessClientTypes.QuickSightConfiguration? = nil,
         roleArn: Swift.String? = nil,
         tags: [QBusinessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.attachmentsConfiguration = attachmentsConfiguration
         self.clientIdsForOIDC = clientIdsForOIDC
         self.clientToken = clientToken
@@ -1194,6 +1300,7 @@ public struct CreateApplicationInput: Swift.Sendable {
         self.identityType = identityType
         self.personalizationConfiguration = personalizationConfiguration
         self.qAppsConfiguration = qAppsConfiguration
+        self.quickSightConfiguration = quickSightConfiguration
         self.roleArn = roleArn
         self.tags = tags
     }
@@ -1208,11 +1315,243 @@ public struct CreateApplicationOutput: Swift.Sendable {
     public init(
         applicationArn: Swift.String? = nil,
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.applicationId = applicationId
     }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration details for IAM Identity Center Trusted Token Issuer (TTI) authentication.
+    public struct DataAccessorIdcTrustedTokenIssuerConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM Identity Center Trusted Token Issuer that will be used for authentication.
+        /// This member is required.
+        public var idcTrustedTokenIssuerArn: Swift.String?
+
+        public init(
+            idcTrustedTokenIssuerArn: Swift.String? = nil
+        ) {
+            self.idcTrustedTokenIssuerArn = idcTrustedTokenIssuerArn
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// A union type that contains the specific authentication configuration based on the authentication type selected.
+    public enum DataAccessorAuthenticationConfiguration: Swift.Sendable {
+        /// Configuration for IAM Identity Center Trusted Token Issuer (TTI) authentication used when the authentication type is AWS_IAM_IDC_TTI.
+        case idctrustedtokenissuerconfiguration(QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The type of authentication mechanism used by the data accessor.
+    public enum DataAccessorAuthenticationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsIamIdcAuthCode
+        case awsIamIdcTti
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataAccessorAuthenticationType] {
+            return [
+                .awsIamIdcAuthCode,
+                .awsIamIdcTti
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsIamIdcAuthCode: return "AWS_IAM_IDC_AUTH_CODE"
+            case .awsIamIdcTti: return "AWS_IAM_IDC_TTI"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Contains the authentication configuration details for a data accessor. This structure defines how the ISV authenticates when accessing data through the data accessor.
+    public struct DataAccessorAuthenticationDetail: Swift.Sendable {
+        /// The specific authentication configuration based on the authentication type.
+        public var authenticationConfiguration: QBusinessClientTypes.DataAccessorAuthenticationConfiguration?
+        /// The type of authentication to use for the data accessor. This determines how the ISV authenticates when accessing data. You can use one of two authentication types:
+        ///
+        /// * AWS_IAM_IDC_TTI - Authentication using IAM Identity Center Trusted Token Issuer (TTI). This authentication type allows the ISV to use a trusted token issuer to generate tokens for accessing the data.
+        ///
+        /// * AWS_IAM_IDC_AUTH_CODE - Authentication using IAM Identity Center authorization code flow. This authentication type uses the standard OAuth 2.0 authorization code flow for authentication.
+        /// This member is required.
+        public var authenticationType: QBusinessClientTypes.DataAccessorAuthenticationType?
+        /// A list of external identifiers associated with this authentication configuration. These are used to correlate the data accessor with external systems.
+        public var externalIds: [Swift.String]?
+
+        public init(
+            authenticationConfiguration: QBusinessClientTypes.DataAccessorAuthenticationConfiguration? = nil,
+            authenticationType: QBusinessClientTypes.DataAccessorAuthenticationType? = nil,
+            externalIds: [Swift.String]? = nil
+        ) {
+            self.authenticationConfiguration = authenticationConfiguration
+            self.authenticationType = authenticationType
+            self.externalIds = externalIds
+        }
+    }
+}
+
+public struct CreateDataAccessorOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the created data accessor.
+    /// This member is required.
+    public var dataAccessorArn: Swift.String?
+    /// The unique identifier of the created data accessor.
+    /// This member is required.
+    public var dataAccessorId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center application created for this data accessor.
+    /// This member is required.
+    public var idcApplicationArn: Swift.String?
+
+    public init(
+        dataAccessorArn: Swift.String? = nil,
+        dataAccessorId: Swift.String? = nil,
+        idcApplicationArn: Swift.String? = nil
+    ) {
+        self.dataAccessorArn = dataAccessorArn
+        self.dataAccessorId = dataAccessorId
+        self.idcApplicationArn = idcApplicationArn
+    }
+}
+
+public struct DeleteDataAccessorInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the data accessor to delete.
+    /// This member is required.
+    public var dataAccessorId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        dataAccessorId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.dataAccessorId = dataAccessorId
+    }
+}
+
+public struct DeleteDataAccessorOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetDataAccessorInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the data accessor to retrieve.
+    /// This member is required.
+    public var dataAccessorId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        dataAccessorId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.dataAccessorId = dataAccessorId
+    }
+}
+
+public struct ListDataAccessorsInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The maximum number of results to return in a single call.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. (You received this token from a previous call.)
+    public var nextToken: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Provides summary information about a data accessor.
+    public struct DataAccessor: Swift.Sendable {
+        /// The authentication configuration details for the data accessor. This specifies how the ISV authenticates when accessing data through this data accessor.
+        public var authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail?
+        /// The timestamp when the data accessor was created.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the data accessor.
+        public var dataAccessorArn: Swift.String?
+        /// The unique identifier of the data accessor.
+        public var dataAccessorId: Swift.String?
+        /// The friendly name of the data accessor.
+        public var displayName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the associated IAM Identity Center application.
+        public var idcApplicationArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM role for the ISV associated with this data accessor.
+        public var principal: Swift.String?
+        /// The timestamp when the data accessor was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail? = nil,
+            createdAt: Foundation.Date? = nil,
+            dataAccessorArn: Swift.String? = nil,
+            dataAccessorId: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            idcApplicationArn: Swift.String? = nil,
+            principal: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.authenticationDetail = authenticationDetail
+            self.createdAt = createdAt
+            self.dataAccessorArn = dataAccessorArn
+            self.dataAccessorId = dataAccessorId
+            self.displayName = displayName
+            self.idcApplicationArn = idcApplicationArn
+            self.principal = principal
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension QBusinessClientTypes.DataAccessor: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DataAccessor(authenticationDetail: \(Swift.String(describing: authenticationDetail)), createdAt: \(Swift.String(describing: createdAt)), dataAccessorArn: \(Swift.String(describing: dataAccessorArn)), dataAccessorId: \(Swift.String(describing: dataAccessorId)), idcApplicationArn: \(Swift.String(describing: idcApplicationArn)), principal: \(Swift.String(describing: principal)), updatedAt: \(Swift.String(describing: updatedAt)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListDataAccessorsOutput: Swift.Sendable {
+    /// The list of data accessors.
+    public var dataAccessors: [QBusinessClientTypes.DataAccessor]?
+    /// The token to use to retrieve the next set of results, if there are any.
+    public var nextToken: Swift.String?
+
+    public init(
+        dataAccessors: [QBusinessClientTypes.DataAccessor]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dataAccessors = dataAccessors
+        self.nextToken = nextToken
+    }
+}
+
+public struct UpdateDataAccessorOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteApplicationInput: Swift.Sendable {
@@ -1222,8 +1561,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -1240,8 +1578,7 @@ public struct GetApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -1255,8 +1592,7 @@ extension QBusinessClientTypes {
 
         public init(
             attachmentsControlMode: QBusinessClientTypes.AttachmentsControlMode? = nil
-        )
-        {
+        ) {
             self.attachmentsControlMode = attachmentsControlMode
         }
     }
@@ -1333,8 +1669,7 @@ extension QBusinessClientTypes {
         public init(
             autoSubscribe: QBusinessClientTypes.AutoSubscriptionStatus? = nil,
             defaultSubscriptionType: QBusinessClientTypes.SubscriptionType? = nil
-        )
-        {
+        ) {
             self.autoSubscribe = autoSubscribe
             self.defaultSubscriptionType = defaultSubscriptionType
         }
@@ -1378,18 +1713,17 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// Provides information about a data source sync error.
+    /// Provides information about a Amazon Q Business request error.
     public struct ErrorDetail: Swift.Sendable {
-        /// The code associated with the data source sync error.
+        /// The code associated with the Amazon Q Business request error.
         public var errorCode: QBusinessClientTypes.ErrorCode?
-        /// The message explaining the data source sync error.
+        /// The message explaining the Amazon Q Business request error.
         public var errorMessage: Swift.String?
 
         public init(
             errorCode: QBusinessClientTypes.ErrorCode? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -1427,6 +1761,8 @@ public struct GetApplicationOutput: Swift.Sendable {
     public var personalizationConfiguration: QBusinessClientTypes.PersonalizationConfiguration?
     /// Settings for whether end users can create and use Amazon Q Apps in the web experience.
     public var qAppsConfiguration: QBusinessClientTypes.QAppsConfiguration?
+    /// The Amazon Quick Suite authentication configuration for the Amazon Q Business application.
+    public var quickSightConfiguration: QBusinessClientTypes.QuickSightConfiguration?
     /// The Amazon Resource Name (ARN) of the IAM with permissions to access your CloudWatch logs and metrics.
     public var roleArn: Swift.String?
     /// The status of the Amazon Q Business application.
@@ -1450,11 +1786,11 @@ public struct GetApplicationOutput: Swift.Sendable {
         identityType: QBusinessClientTypes.IdentityType? = nil,
         personalizationConfiguration: QBusinessClientTypes.PersonalizationConfiguration? = nil,
         qAppsConfiguration: QBusinessClientTypes.QAppsConfiguration? = nil,
+        quickSightConfiguration: QBusinessClientTypes.QuickSightConfiguration? = nil,
         roleArn: Swift.String? = nil,
         status: QBusinessClientTypes.ApplicationStatus? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.applicationId = applicationId
         self.attachmentsConfiguration = attachmentsConfiguration
@@ -1470,6 +1806,7 @@ public struct GetApplicationOutput: Swift.Sendable {
         self.identityType = identityType
         self.personalizationConfiguration = personalizationConfiguration
         self.qAppsConfiguration = qAppsConfiguration
+        self.quickSightConfiguration = quickSightConfiguration
         self.roleArn = roleArn
         self.status = status
         self.updatedAt = updatedAt
@@ -1485,8 +1822,7 @@ extension QBusinessClientTypes {
 
         public init(
             units: Swift.Int? = nil
-        )
-        {
+        ) {
             self.units = units
         }
     }
@@ -1547,8 +1883,7 @@ public struct CreateIndexInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         tags: [QBusinessClientTypes.Tag]? = nil,
         type: QBusinessClientTypes.IndexType? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.capacityConfiguration = capacityConfiguration
         self.clientToken = clientToken
@@ -1568,8 +1903,7 @@ public struct CreateIndexOutput: Swift.Sendable {
     public init(
         indexArn: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexArn = indexArn
         self.indexId = indexId
     }
@@ -1633,22 +1967,6 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// The value of a document attribute. You can only provide one value for a document attribute.
-    public enum DocumentAttributeValue: Swift.Sendable {
-        /// A string.
-        case stringvalue(Swift.String)
-        /// A list of strings.
-        case stringlistvalue([Swift.String])
-        /// A long integer value.
-        case longvalue(Swift.Int)
-        /// A date expressed as an ISO 8601 string. It's important for the time zone to be included in the ISO 8601 date-time format. For example, 2012-03-25T12:30:10+01:00 is the ISO 8601 date-time format for March 25th 2012 at 12:30PM (plus 10 seconds) in Central European Time.
-        case datevalue(Foundation.Date)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension QBusinessClientTypes {
-
     /// The condition used for the target document attribute or metadata field when ingesting documents into Amazon Q Business. You use this with [DocumentAttributeTarget](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_DocumentAttributeTarget.html) to apply the condition. For example, you can create the 'Department' target field and have it prefill department names associated with the documents based on information in the 'Source_URI' field. Set the condition that if the 'Source_URI' field contains 'financial' in its URI value, then prefill the target field 'Department' with the target value 'Finance' for the document. Amazon Q Business can't create a target field if it has not already been created as an index field. After you create your index field, you can create a document metadata field using DocumentAttributeTarget. Amazon Q Business then will map your newly created metadata field to your index field.
     public struct DocumentAttributeCondition: Swift.Sendable {
         /// The identifier of the document attribute used for the condition. For example, 'Source_URI' could be an identifier for the attribute or metadata field that contains source URIs associated with the documents. Amazon Q Business currently doesn't support _document_body as an attribute key used for the condition.
@@ -1664,8 +1982,7 @@ extension QBusinessClientTypes {
             key: Swift.String? = nil,
             `operator`: QBusinessClientTypes.DocumentEnrichmentConditionOperator? = nil,
             value: QBusinessClientTypes.DocumentAttributeValue? = nil
-        )
-        {
+        ) {
             self.key = key
             self.`operator` = `operator`
             self.value = value
@@ -1741,8 +2058,7 @@ extension QBusinessClientTypes {
             attributeValueOperator: QBusinessClientTypes.AttributeValueOperator? = nil,
             key: Swift.String? = nil,
             value: QBusinessClientTypes.DocumentAttributeValue? = nil
-        )
-        {
+        ) {
             self.attributeValueOperator = attributeValueOperator
             self.key = key
             self.value = value
@@ -1765,8 +2081,7 @@ extension QBusinessClientTypes {
             condition: QBusinessClientTypes.DocumentAttributeCondition? = nil,
             documentContentOperator: QBusinessClientTypes.DocumentContentOperator? = nil,
             target: QBusinessClientTypes.DocumentAttributeTarget? = nil
-        )
-        {
+        ) {
             self.condition = condition
             self.documentContentOperator = documentContentOperator
             self.target = target
@@ -1780,7 +2095,7 @@ extension QBusinessClientTypes {
     public struct HookConfiguration: Swift.Sendable {
         /// The condition used for when a Lambda function should be invoked. For example, you can specify a condition that if there are empty date-time values, then Amazon Q Business should invoke a function that inserts the current date-time.
         public var invocationCondition: QBusinessClientTypes.DocumentAttributeCondition?
-        /// The Amazon Resource Name (ARN) of a role with permission to run a Lambda function during ingestion. For more information, see [IAM roles for Custom Document Enrichment (CDE)](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/iam-roles.html#cde-iam-role).
+        /// The Amazon Resource Name (ARN) of the Lambda function during ingestion. For more information, see [Using Lambda functions for Amazon Q Business document enrichment](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/cde-lambda-operations.html).
         public var lambdaArn: Swift.String?
         /// The Amazon Resource Name (ARN) of a role with permission to run PreExtractionHookConfiguration and PostExtractionHookConfiguration for altering document metadata and content during the document ingestion process.
         public var roleArn: Swift.String?
@@ -1792,8 +2107,7 @@ extension QBusinessClientTypes {
             lambdaArn: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             s3BucketName: Swift.String? = nil
-        )
-        {
+        ) {
             self.invocationCondition = invocationCondition
             self.lambdaArn = lambdaArn
             self.roleArn = roleArn
@@ -1817,11 +2131,168 @@ extension QBusinessClientTypes {
             inlineConfigurations: [QBusinessClientTypes.InlineDocumentEnrichmentConfiguration]? = nil,
             postExtractionHookConfiguration: QBusinessClientTypes.HookConfiguration? = nil,
             preExtractionHookConfiguration: QBusinessClientTypes.HookConfiguration? = nil
-        )
-        {
+        ) {
             self.inlineConfigurations = inlineConfigurations
             self.postExtractionHookConfiguration = postExtractionHookConfiguration
             self.preExtractionHookConfiguration = preExtractionHookConfiguration
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum AudioExtractionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AudioExtractionStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration settings for audio content extraction and processing.
+    public struct AudioExtractionConfiguration: Swift.Sendable {
+        /// The status of audio extraction (ENABLED or DISABLED) for processing audio content from files.
+        /// This member is required.
+        public var audioExtractionStatus: QBusinessClientTypes.AudioExtractionStatus?
+
+        public init(
+            audioExtractionStatus: QBusinessClientTypes.AudioExtractionStatus? = nil
+        ) {
+            self.audioExtractionStatus = audioExtractionStatus
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum ImageExtractionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ImageExtractionStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The configuration for extracting semantic meaning from images in documents. For more information, see [Extracting semantic meaning from images and visuals](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/extracting-meaning-from-images.html).
+    public struct ImageExtractionConfiguration: Swift.Sendable {
+        /// Specify whether to extract semantic meaning from images and visuals from documents.
+        /// This member is required.
+        public var imageExtractionStatus: QBusinessClientTypes.ImageExtractionStatus?
+
+        public init(
+            imageExtractionStatus: QBusinessClientTypes.ImageExtractionStatus? = nil
+        ) {
+            self.imageExtractionStatus = imageExtractionStatus
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum VideoExtractionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VideoExtractionStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration settings for video content extraction and processing.
+    public struct VideoExtractionConfiguration: Swift.Sendable {
+        /// The status of video extraction (ENABLED or DISABLED) for processing video content from files.
+        /// This member is required.
+        public var videoExtractionStatus: QBusinessClientTypes.VideoExtractionStatus?
+
+        public init(
+            videoExtractionStatus: QBusinessClientTypes.VideoExtractionStatus? = nil
+        ) {
+            self.videoExtractionStatus = videoExtractionStatus
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The configuration for extracting information from media in documents.
+    public struct MediaExtractionConfiguration: Swift.Sendable {
+        /// Configuration settings for extracting and processing audio content from media files.
+        public var audioExtractionConfiguration: QBusinessClientTypes.AudioExtractionConfiguration?
+        /// The configuration for extracting semantic meaning from images in documents. For more information, see [Extracting semantic meaning from images and visuals](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/extracting-meaning-from-images.html).
+        public var imageExtractionConfiguration: QBusinessClientTypes.ImageExtractionConfiguration?
+        /// Configuration settings for extracting and processing video content from media files.
+        public var videoExtractionConfiguration: QBusinessClientTypes.VideoExtractionConfiguration?
+
+        public init(
+            audioExtractionConfiguration: QBusinessClientTypes.AudioExtractionConfiguration? = nil,
+            imageExtractionConfiguration: QBusinessClientTypes.ImageExtractionConfiguration? = nil,
+            videoExtractionConfiguration: QBusinessClientTypes.VideoExtractionConfiguration? = nil
+        ) {
+            self.audioExtractionConfiguration = audioExtractionConfiguration
+            self.imageExtractionConfiguration = imageExtractionConfiguration
+            self.videoExtractionConfiguration = videoExtractionConfiguration
         }
     }
 }
@@ -1840,8 +2311,7 @@ extension QBusinessClientTypes {
         public init(
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
         }
@@ -1878,7 +2348,9 @@ public struct CreateDataSourceInput: Swift.Sendable {
     /// The identifier of the index that you want to use with the data source connector.
     /// This member is required.
     public var indexId: Swift.String?
-    /// The Amazon Resource Name (ARN) of an IAM role with permission to access the data source and required resources.
+    /// The configuration for extracting information from media in documents during ingestion.
+    public var mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration?
+    /// The Amazon Resource Name (ARN) of an IAM role with permission to access the data source and required resources. This field is required for all connector types except custom connectors, where it is optional.
     public var roleArn: Swift.String?
     /// Sets the frequency for Amazon Q Business to check the documents in your data source repository and update your index. If you don't set a schedule, Amazon Q Business won't periodically update the index. Specify a cron- format schedule string or an empty string to indicate that the index is updated on demand. You can't specify the Schedule parameter when the Type parameter is set to CUSTOM. If you do, you receive a ValidationException exception.
     public var syncSchedule: Swift.String?
@@ -1895,12 +2367,12 @@ public struct CreateDataSourceInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         documentEnrichmentConfiguration: QBusinessClientTypes.DocumentEnrichmentConfiguration? = nil,
         indexId: Swift.String? = nil,
+        mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration? = nil,
         roleArn: Swift.String? = nil,
         syncSchedule: Swift.String? = nil,
         tags: [QBusinessClientTypes.Tag]? = nil,
         vpcConfiguration: QBusinessClientTypes.DataSourceVpcConfiguration? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.clientToken = clientToken
         self.configuration = configuration
@@ -1908,6 +2380,7 @@ public struct CreateDataSourceInput: Swift.Sendable {
         self.displayName = displayName
         self.documentEnrichmentConfiguration = documentEnrichmentConfiguration
         self.indexId = indexId
+        self.mediaExtractionConfiguration = mediaExtractionConfiguration
         self.roleArn = roleArn
         self.syncSchedule = syncSchedule
         self.tags = tags
@@ -1924,8 +2397,7 @@ public struct CreateDataSourceOutput: Swift.Sendable {
     public init(
         dataSourceArn: Swift.String? = nil,
         dataSourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSourceArn = dataSourceArn
         self.dataSourceId = dataSourceId
     }
@@ -1946,8 +2418,7 @@ public struct DeleteDataSourceInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         dataSourceId: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.indexId = indexId
@@ -1974,8 +2445,7 @@ public struct GetDataSourceInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         dataSourceId: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.indexId = indexId
@@ -2044,6 +2514,8 @@ public struct GetDataSourceOutput: Swift.Sendable {
     public var error: QBusinessClientTypes.ErrorDetail?
     /// The identifier of the index linked to the data source connector.
     public var indexId: Swift.String?
+    /// The configuration for extracting information from media in documents for the data source.
+    public var mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration?
     /// The Amazon Resource Name (ARN) of the role with permission to access the data source and required resources.
     public var roleArn: Swift.String?
     /// The current status of the data source connector. When the Status field value is FAILED, the ErrorMessage field contains a description of the error that caused the data source connector to fail.
@@ -2068,14 +2540,14 @@ public struct GetDataSourceOutput: Swift.Sendable {
         documentEnrichmentConfiguration: QBusinessClientTypes.DocumentEnrichmentConfiguration? = nil,
         error: QBusinessClientTypes.ErrorDetail? = nil,
         indexId: Swift.String? = nil,
+        mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration? = nil,
         roleArn: Swift.String? = nil,
         status: QBusinessClientTypes.DataSourceStatus? = nil,
         syncSchedule: Swift.String? = nil,
         type: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil,
         vpcConfiguration: QBusinessClientTypes.DataSourceVpcConfiguration? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configuration = configuration
         self.createdAt = createdAt
@@ -2086,6 +2558,7 @@ public struct GetDataSourceOutput: Swift.Sendable {
         self.documentEnrichmentConfiguration = documentEnrichmentConfiguration
         self.error = error
         self.indexId = indexId
+        self.mediaExtractionConfiguration = mediaExtractionConfiguration
         self.roleArn = roleArn
         self.status = status
         self.syncSchedule = syncSchedule
@@ -2112,8 +2585,7 @@ public struct ListDataSourcesInput: Swift.Sendable {
         indexId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.indexId = indexId
         self.maxResults = maxResults
@@ -2145,8 +2617,7 @@ extension QBusinessClientTypes {
             status: QBusinessClientTypes.DataSourceStatus? = nil,
             type: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.dataSourceId = dataSourceId
             self.displayName = displayName
@@ -2166,8 +2637,7 @@ public struct ListDataSourcesOutput: Swift.Sendable {
     public init(
         dataSources: [QBusinessClientTypes.DataSource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSources = dataSources
         self.nextToken = nextToken
     }
@@ -2191,6 +2661,8 @@ public struct UpdateDataSourceInput: Swift.Sendable {
     /// The identifier of the index attached to the data source connector.
     /// This member is required.
     public var indexId: Swift.String?
+    /// The configuration for extracting information from media in documents for your data source.
+    public var mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration?
     /// The Amazon Resource Name (ARN) of an IAM role with permission to access the data source and required resources.
     public var roleArn: Swift.String?
     /// The chosen update frequency for your data source.
@@ -2206,11 +2678,11 @@ public struct UpdateDataSourceInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         documentEnrichmentConfiguration: QBusinessClientTypes.DocumentEnrichmentConfiguration? = nil,
         indexId: Swift.String? = nil,
+        mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration? = nil,
         roleArn: Swift.String? = nil,
         syncSchedule: Swift.String? = nil,
         vpcConfiguration: QBusinessClientTypes.DataSourceVpcConfiguration? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configuration = configuration
         self.dataSourceId = dataSourceId
@@ -2218,6 +2690,7 @@ public struct UpdateDataSourceInput: Swift.Sendable {
         self.displayName = displayName
         self.documentEnrichmentConfiguration = documentEnrichmentConfiguration
         self.indexId = indexId
+        self.mediaExtractionConfiguration = mediaExtractionConfiguration
         self.roleArn = roleArn
         self.syncSchedule = syncSchedule
         self.vpcConfiguration = vpcConfiguration
@@ -2240,8 +2713,7 @@ public struct DeleteIndexInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.indexId = indexId
     }
@@ -2263,8 +2735,7 @@ public struct GetIndexInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.indexId = indexId
     }
@@ -2349,8 +2820,7 @@ extension QBusinessClientTypes {
             name: Swift.String? = nil,
             search: QBusinessClientTypes.Status? = nil,
             type: QBusinessClientTypes.AttributeType? = nil
-        )
-        {
+        ) {
             self.name = name
             self.search = search
             self.type = type
@@ -2370,8 +2840,7 @@ extension QBusinessClientTypes {
         public init(
             indexedTextBytes: Swift.Int? = nil,
             indexedTextDocumentCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.indexedTextBytes = indexedTextBytes
             self.indexedTextDocumentCount = indexedTextDocumentCount
         }
@@ -2387,8 +2856,7 @@ extension QBusinessClientTypes {
 
         public init(
             textDocumentStatistics: QBusinessClientTypes.TextDocumentStatistics? = nil
-        )
-        {
+        ) {
             self.textDocumentStatistics = textDocumentStatistics
         }
     }
@@ -2474,8 +2942,7 @@ public struct GetIndexOutput: Swift.Sendable {
         status: QBusinessClientTypes.IndexStatus? = nil,
         type: QBusinessClientTypes.IndexType? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.capacityConfiguration = capacityConfiguration
         self.createdAt = createdAt
@@ -2505,8 +2972,7 @@ public struct ListIndicesInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2534,8 +3000,7 @@ extension QBusinessClientTypes {
             indexId: Swift.String? = nil,
             status: QBusinessClientTypes.IndexStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.displayName = displayName
             self.indexId = indexId
@@ -2554,8 +3019,7 @@ public struct ListIndicesOutput: Swift.Sendable {
     public init(
         indices: [QBusinessClientTypes.Index]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.indices = indices
         self.nextToken = nextToken
     }
@@ -2584,8 +3048,7 @@ public struct UpdateIndexInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         documentAttributeConfigurations: [QBusinessClientTypes.DocumentAttributeConfiguration]? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.capacityConfiguration = capacityConfiguration
         self.description = description
@@ -2609,8 +3072,7 @@ public struct ListApplicationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2625,8 +3087,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applications: [QBusinessClientTypes.Application]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applications = applications
         self.nextToken = nextToken
     }
@@ -2646,10 +3107,30 @@ extension QBusinessClientTypes {
         public init(
             roleArn: Swift.String? = nil,
             secretArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.secretArn = secretArn
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Information about the IAM Identity Center Application used to configure authentication for a plugin.
+    public struct IdcAuthConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM Identity Center Application used to configure authentication.
+        /// This member is required.
+        public var idcApplicationArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM role with permissions to perform actions on Amazon Web Services services on your behalf.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            idcApplicationArn: Swift.String? = nil,
+            roleArn: Swift.String? = nil
+        ) {
+            self.idcApplicationArn = idcApplicationArn
+            self.roleArn = roleArn
         }
     }
 }
@@ -2667,20 +3148,27 @@ extension QBusinessClientTypes {
 
     /// Information about the OAuth 2.0 authentication credential/token used to configure a plugin.
     public struct OAuth2ClientCredentialConfiguration: Swift.Sendable {
+        /// The redirect URL required by the OAuth 2.0 protocol for Amazon Q Business to authenticate a plugin user through a third party authentication server.
+        public var authorizationUrl: Swift.String?
         /// The ARN of an IAM role used by Amazon Q Business to access the OAuth 2.0 authentication credentials stored in a Secrets Manager secret.
         /// This member is required.
         public var roleArn: Swift.String?
         /// The ARN of the Secrets Manager secret that stores the OAuth 2.0 credentials/token used for plugin configuration.
         /// This member is required.
         public var secretArn: Swift.String?
+        /// The URL required by the OAuth 2.0 protocol to exchange an end user authorization code for an access token.
+        public var tokenUrl: Swift.String?
 
         public init(
+            authorizationUrl: Swift.String? = nil,
             roleArn: Swift.String? = nil,
-            secretArn: Swift.String? = nil
-        )
-        {
+            secretArn: Swift.String? = nil,
+            tokenUrl: Swift.String? = nil
+        ) {
+            self.authorizationUrl = authorizationUrl
             self.roleArn = roleArn
             self.secretArn = secretArn
+            self.tokenUrl = tokenUrl
         }
     }
 }
@@ -2695,6 +3183,8 @@ extension QBusinessClientTypes {
         case oauth2clientcredentialconfiguration(QBusinessClientTypes.OAuth2ClientCredentialConfiguration)
         /// Information about invoking a custom plugin without any authentication.
         case noauthconfiguration(QBusinessClientTypes.NoAuthConfiguration)
+        /// Information about the IAM Identity Center Application used to configure authentication for a plugin.
+        case idcauthconfiguration(QBusinessClientTypes.IdcAuthConfiguration)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2704,7 +3194,6 @@ extension QBusinessClientTypes {
     /// Configuration information required to create a custom plugin.
     public struct CustomPluginConfiguration: Swift.Sendable {
         /// Contains either details about the S3 object containing the OpenAPI schema for the action group or the JSON or YAML-formatted payload defining the schema.
-        /// This member is required.
         public var apiSchema: QBusinessClientTypes.APISchema?
         /// The type of OpenAPI schema to use.
         /// This member is required.
@@ -2717,8 +3206,7 @@ extension QBusinessClientTypes {
             apiSchema: QBusinessClientTypes.APISchema? = nil,
             apiSchemaType: QBusinessClientTypes.APISchemaType? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiSchema = apiSchema
             self.apiSchemaType = apiSchemaType
             self.description = description
@@ -2757,8 +3245,7 @@ public struct CreatePluginInput: Swift.Sendable {
         serverUrl: Swift.String? = nil,
         tags: [QBusinessClientTypes.Tag]? = nil,
         type: QBusinessClientTypes.PluginType? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authConfiguration = authConfiguration
         self.clientToken = clientToken
@@ -2826,8 +3313,7 @@ public struct CreatePluginOutput: Swift.Sendable {
         buildStatus: QBusinessClientTypes.PluginBuildStatus? = nil,
         pluginArn: Swift.String? = nil,
         pluginId: Swift.String? = nil
-    )
-    {
+    ) {
         self.buildStatus = buildStatus
         self.pluginArn = pluginArn
         self.pluginId = pluginId
@@ -2845,8 +3331,7 @@ public struct DeletePluginInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         pluginId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pluginId = pluginId
     }
@@ -2868,8 +3353,7 @@ public struct GetPluginInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         pluginId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.pluginId = pluginId
     }
@@ -2943,8 +3427,7 @@ public struct GetPluginOutput: Swift.Sendable {
         state: QBusinessClientTypes.PluginState? = nil,
         type: QBusinessClientTypes.PluginType? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authConfiguration = authConfiguration
         self.buildStatus = buildStatus
@@ -2973,8 +3456,7 @@ public struct ListPluginsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3011,8 +3493,7 @@ extension QBusinessClientTypes {
             state: QBusinessClientTypes.PluginState? = nil,
             type: QBusinessClientTypes.PluginType? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.buildStatus = buildStatus
             self.createdAt = createdAt
             self.displayName = displayName
@@ -3034,8 +3515,7 @@ public struct ListPluginsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         plugins: [QBusinessClientTypes.Plugin]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.plugins = plugins
     }
@@ -3067,8 +3547,7 @@ public struct UpdatePluginInput: Swift.Sendable {
         pluginId: Swift.String? = nil,
         serverUrl: Swift.String? = nil,
         state: QBusinessClientTypes.PluginState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authConfiguration = authConfiguration
         self.customPluginConfiguration = customPluginConfiguration
@@ -3094,8 +3573,7 @@ extension QBusinessClientTypes {
 
         public init(
             indexId: Swift.String? = nil
-        )
-        {
+        ) {
             self.indexId = indexId
         }
     }
@@ -3108,6 +3586,8 @@ extension QBusinessClientTypes {
         case low
         case medium
         case `none`
+        case one
+        case two
         case veryHigh
         case sdkUnknown(Swift.String)
 
@@ -3117,6 +3597,8 @@ extension QBusinessClientTypes {
                 .low,
                 .medium,
                 .none,
+                .one,
+                .two,
                 .veryHigh
             ]
         }
@@ -3132,6 +3614,8 @@ extension QBusinessClientTypes {
             case .low: return "LOW"
             case .medium: return "MEDIUM"
             case .none: return "NONE"
+            case .one: return "ONE"
+            case .two: return "TWO"
             case .veryHigh: return "VERY_HIGH"
             case let .sdkUnknown(s): return s
             }
@@ -3145,15 +3629,14 @@ extension QBusinessClientTypes {
     public struct DateAttributeBoostingConfiguration: Swift.Sendable {
         /// Specifies the duration, in seconds, of a boost applies to a DATE type document attribute.
         public var boostingDurationInSeconds: Swift.Int?
-        /// Specifies how much a document attribute is boosted.
+        /// Specifies the priority tier ranking of boosting applied to document attributes. For version 2, this parameter indicates the relative ranking between boosted fields (ONE being highest priority, TWO being second highest, etc.) and determines the order in which attributes influence document ranking in search results. For version 1, this parameter specifies the boosting intensity. For version 2, boosting intensity (VERY HIGH, HIGH, MEDIUM, LOW, NONE) are not supported. Note that in version 2, you are not allowed to boost on only one field and make this value TWO.
         /// This member is required.
         public var boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel?
 
         public init(
             boostingDurationInSeconds: Swift.Int? = nil,
             boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel? = nil
-        )
-        {
+        ) {
             self.boostingDurationInSeconds = boostingDurationInSeconds
             self.boostingLevel = boostingLevel
         }
@@ -3191,19 +3674,18 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// Provides information on boosting NUMBER type document attributes. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
+    /// Provides information on boosting NUMBER type document attributes. In the current boosting implementation, boosting focuses primarily on DATE attributes for recency and STRING attributes for source prioritization. NUMBER attributes can serve as additional boosting factors when needed, but are not supported when using NativeIndexConfiguration version 2. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
     public struct NumberAttributeBoostingConfiguration: Swift.Sendable {
-        /// Specifies the duration, in seconds, of a boost applies to a NUMBER type document attribute.
+        /// Specifies the priority of boosted document attributes in relation to other boosted attributes. This parameter determines how strongly the attribute influences document ranking in search results. NUMBER attributes can serve as additional boosting factors when needed, but are not supported when using NativeIndexConfiguration version 2.
         /// This member is required.
         public var boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel?
-        /// Specifies how much a document attribute is boosted.
+        /// Specifies whether higher or lower numeric values should be prioritized when boosting. Valid values are ASCENDING (higher numbers are more important) and DESCENDING (lower numbers are more important).
         public var boostingType: QBusinessClientTypes.NumberAttributeBoostingType?
 
         public init(
             boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel? = nil,
             boostingType: QBusinessClientTypes.NumberAttributeBoostingType? = nil
-        )
-        {
+        ) {
             self.boostingLevel = boostingLevel
             self.boostingType = boostingType
         }
@@ -3213,17 +3695,27 @@ extension QBusinessClientTypes {
 extension QBusinessClientTypes {
 
     public enum StringAttributeValueBoostingLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case five
+        case four
         case high
         case low
         case medium
+        case one
+        case three
+        case two
         case veryHigh
         case sdkUnknown(Swift.String)
 
         public static var allCases: [StringAttributeValueBoostingLevel] {
             return [
+                .five,
+                .four,
                 .high,
                 .low,
                 .medium,
+                .one,
+                .three,
+                .two,
                 .veryHigh
             ]
         }
@@ -3235,9 +3727,14 @@ extension QBusinessClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .five: return "FIVE"
+            case .four: return "FOUR"
             case .high: return "HIGH"
             case .low: return "LOW"
             case .medium: return "MEDIUM"
+            case .one: return "ONE"
+            case .three: return "THREE"
+            case .two: return "TWO"
             case .veryHigh: return "VERY_HIGH"
             case let .sdkUnknown(s): return s
             }
@@ -3249,17 +3746,16 @@ extension QBusinessClientTypes {
 
     /// Provides information on boosting STRING type document attributes. For STRING and STRING_LIST type document attributes to be used for boosting on the console and the API, they must be enabled for search using the [DocumentAttributeConfiguration](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_DocumentAttributeConfiguration.html) object of the [UpdateIndex](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_UpdateIndex.html) API. If you haven't enabled searching on these attributes, you can't boost attributes of these data types on either the console or the API. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
     public struct StringAttributeBoostingConfiguration: Swift.Sendable {
-        /// Specifies specific values of a STRING type document attribute being boosted.
+        /// Specifies specific values of a STRING type document attribute being boosted. When using NativeIndexConfiguration version 2, you can specify up to five values in order of priority.
         public var attributeValueBoosting: [Swift.String: QBusinessClientTypes.StringAttributeValueBoostingLevel]?
-        /// Specifies how much a document attribute is boosted.
+        /// Specifies the priority tier ranking of boosting applied to document attributes. For version 2, this parameter indicates the relative ranking between boosted fields (ONE being highest priority, TWO being second highest, etc.) and determines the order in which attributes influence document ranking in search results. For version 1, this parameter specifies the boosting intensity. For version 2, boosting intensity (VERY HIGH, HIGH, MEDIUM, LOW, NONE) are not supported. Note that in version 2, you are not allowed to boost on only one field and make this value TWO.
         /// This member is required.
         public var boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel?
 
         public init(
             attributeValueBoosting: [Swift.String: QBusinessClientTypes.StringAttributeValueBoostingLevel]? = nil,
             boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel? = nil
-        )
-        {
+        ) {
             self.attributeValueBoosting = attributeValueBoosting
             self.boostingLevel = boostingLevel
         }
@@ -3268,16 +3764,15 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// Provides information on boosting STRING_LIST type document attributes. For STRING and STRING_LIST type document attributes to be used for boosting on the console and the API, they must be enabled for search using the [DocumentAttributeConfiguration](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_DocumentAttributeConfiguration.html) object of the [UpdateIndex](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_UpdateIndex.html) API. If you haven't enabled searching on these attributes, you can't boost attributes of these data types on either the console or the API. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
+    /// Provides information on boosting STRING_LIST type document attributes. In the current boosting implementation, boosting focuses primarily on DATE attributes for recency and STRING attributes for source prioritization. STRING_LIST attributes can serve as additional boosting factors when needed, but are not supported when using NativeIndexConfiguration version 2. For STRING and STRING_LIST type document attributes to be used for boosting on the console and the API, they must be enabled for search using the [DocumentAttributeConfiguration](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_DocumentAttributeConfiguration.html) object of the [UpdateIndex](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_UpdateIndex.html) API. If you haven't enabled searching on these attributes, you can't boost attributes of these data types on either the console or the API. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
     public struct StringListAttributeBoostingConfiguration: Swift.Sendable {
-        /// Specifies how much a document attribute is boosted.
+        /// Specifies the priority of boosted document attributes in relation to other boosted attributes. This parameter determines how strongly the attribute influences document ranking in search results. STRING_LIST attributes can serve as additional boosting factors when needed, but are not supported when using NativeIndexConfiguration version 2.
         /// This member is required.
         public var boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel?
 
         public init(
             boostingLevel: QBusinessClientTypes.DocumentAttributeBoostingLevel? = nil
-        )
-        {
+        ) {
             self.boostingLevel = boostingLevel
         }
     }
@@ -3285,15 +3780,15 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// Provides information on boosting supported Amazon Q Business document attribute types. When an end user chat query matches document attributes that have been boosted, Amazon Q Business prioritizes generating responses from content that matches the boosted document attributes. For STRING and STRING_LIST type document attributes to be used for boosting on the console and the API, they must be enabled for search using the [DocumentAttributeConfiguration](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_DocumentAttributeConfiguration.html) object of the [UpdateIndex](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_UpdateIndex.html) API. If you haven't enabled searching on these attributes, you can't boost attributes of these data types on either the console or the API. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
+    /// Provides information on boosting supported Amazon Q Business document attribute types. When an end user chat query matches document attributes that have been boosted, Amazon Q Business prioritizes generating responses from content that matches the boosted document attributes. In version 2, boosting uses numeric values (ONE, TWO) to indicate priority tiers that establish clear hierarchical relationships between boosted attributes. This allows for more precise control over how different attributes influence search results. For STRING and STRING_LIST type document attributes to be used for boosting on the console and the API, they must be enabled for search using the [DocumentAttributeConfiguration](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_DocumentAttributeConfiguration.html) object of the [UpdateIndex](https://docs.aws.amazon.com/amazonq/latest/api-reference/API_UpdateIndex.html) API. If you haven't enabled searching on these attributes, you can't boost attributes of these data types on either the console or the API. For more information on how boosting document attributes work in Amazon Q Business, see [Boosting using document attributes](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/metadata-boosting.html).
     public enum DocumentAttributeBoostingConfiguration: Swift.Sendable {
-        /// Provides information on boosting NUMBER type document attributes.
+        /// Provides information on boosting NUMBER type document attributes. NUMBER attributes are not supported when using NativeIndexConfiguration version 2, which focuses on DATE attributes for recency and STRING attributes for source prioritization.
         case numberconfiguration(QBusinessClientTypes.NumberAttributeBoostingConfiguration)
-        /// Provides information on boosting STRING type document attributes.
+        /// Provides information on boosting STRING type document attributes. Version 2 assigns priority tiers to STRING attributes, establishing clear hierarchical relationships with other boosted attributes.
         case stringconfiguration(QBusinessClientTypes.StringAttributeBoostingConfiguration)
-        /// Provides information on boosting DATE type document attributes.
+        /// Provides information on boosting DATE type document attributes. Version 2 assigns priority tiers to DATE attributes, establishing clear hierarchical relationships with other boosted attributes.
         case dateconfiguration(QBusinessClientTypes.DateAttributeBoostingConfiguration)
-        /// Provides information on boosting STRING_LIST type document attributes.
+        /// Provides information on boosting STRING_LIST type document attributes. STRING_LIST attributes are not supported when using NativeIndexConfiguration version 2, which focuses on DATE attributes for recency and STRING attributes for source prioritization.
         case stringlistconfiguration(QBusinessClientTypes.StringListAttributeBoostingConfiguration)
         case sdkUnknown(Swift.String)
     }
@@ -3308,14 +3803,27 @@ extension QBusinessClientTypes {
         /// The identifier for the Amazon Q Business index.
         /// This member is required.
         public var indexId: Swift.String?
+        /// A read-only field that specifies the version of the NativeIndexConfiguration. Amazon Q Business introduces enhanced document retrieval capabilities in version 2 of NativeIndexConfiguration, focusing on streamlined metadata boosting that prioritizes recency and source relevance to deliver more accurate responses to your queries. Version 2 has the following differences from version 1:
+        ///
+        /// * Version 2 supports a single Date field (created_at OR last_updated_at) for recency boosting
+        ///
+        /// * Version 2 supports a single String field with an ordered list of up to 5 values
+        ///
+        /// * Version 2 introduces number-based boost levels (ONE, TWO) alongside the text-based levels
+        ///
+        /// * Version 2 allows specifying prioritization between Date and String fields
+        ///
+        /// * Version 2 maintains backward compatibility with existing configurations
+        public var version: Swift.Int?
 
         public init(
             boostingOverride: [Swift.String: QBusinessClientTypes.DocumentAttributeBoostingConfiguration]? = nil,
-            indexId: Swift.String? = nil
-        )
-        {
+            indexId: Swift.String? = nil,
+            version: Swift.Int? = nil
+        ) {
             self.boostingOverride = boostingOverride
             self.indexId = indexId
+            self.version = version
         }
     }
 }
@@ -3389,8 +3897,7 @@ public struct CreateRetrieverInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [QBusinessClientTypes.Tag]? = nil,
         type: QBusinessClientTypes.RetrieverType? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.clientToken = clientToken
         self.configuration = configuration
@@ -3410,8 +3917,7 @@ public struct CreateRetrieverOutput: Swift.Sendable {
     public init(
         retrieverArn: Swift.String? = nil,
         retrieverId: Swift.String? = nil
-    )
-    {
+    ) {
         self.retrieverArn = retrieverArn
         self.retrieverId = retrieverId
     }
@@ -3428,8 +3934,7 @@ public struct DeleteRetrieverInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         retrieverId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.retrieverId = retrieverId
     }
@@ -3451,8 +3956,7 @@ public struct GetRetrieverInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         retrieverId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.retrieverId = retrieverId
     }
@@ -3523,8 +4027,7 @@ public struct GetRetrieverOutput: Swift.Sendable {
         status: QBusinessClientTypes.RetrieverStatus? = nil,
         type: QBusinessClientTypes.RetrieverType? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configuration = configuration
         self.createdAt = createdAt
@@ -3551,8 +4054,7 @@ public struct ListRetrieversInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3580,8 +4082,7 @@ extension QBusinessClientTypes {
             retrieverId: Swift.String? = nil,
             status: QBusinessClientTypes.RetrieverStatus? = nil,
             type: QBusinessClientTypes.RetrieverType? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.displayName = displayName
             self.retrieverId = retrieverId
@@ -3600,8 +4101,7 @@ public struct ListRetrieversOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         retrievers: [QBusinessClientTypes.Retriever]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.retrievers = retrievers
     }
@@ -3627,8 +4127,7 @@ public struct UpdateRetrieverInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         retrieverId: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configuration = configuration
         self.displayName = displayName
@@ -3673,8 +4172,7 @@ public struct UpdateApplicationInput: Swift.Sendable {
         personalizationConfiguration: QBusinessClientTypes.PersonalizationConfiguration? = nil,
         qAppsConfiguration: QBusinessClientTypes.QAppsConfiguration? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.attachmentsConfiguration = attachmentsConfiguration
         self.autoSubscriptionConfiguration = autoSubscriptionConfiguration
@@ -3694,6 +4192,84 @@ public struct UpdateApplicationOutput: Swift.Sendable {
 
 extension QBusinessClientTypes {
 
+    public enum BrowserExtension: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case chrome
+        case firefox
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BrowserExtension] {
+            return [
+                .chrome,
+                .firefox
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .chrome: return "CHROME"
+            case .firefox: return "FIREFOX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The container for browser extension configuration for an Amazon Q Business web experience.
+    public struct BrowserExtensionConfiguration: Swift.Sendable {
+        /// Specify the browser extensions allowed for your Amazon Q web experience.
+        ///
+        /// * CHROME — Enables the extension for Chromium-based browsers (Google Chrome, Microsoft Edge, Opera, etc.).
+        ///
+        /// * FIREFOX — Enables the extension for Mozilla Firefox.
+        ///
+        /// * CHROME and FIREFOX — Enable the extension for Chromium-based browsers and Mozilla Firefox.
+        /// This member is required.
+        public var enabledBrowserExtensions: [QBusinessClientTypes.BrowserExtension]?
+
+        public init(
+            enabledBrowserExtensions: [QBusinessClientTypes.BrowserExtension]? = nil
+        ) {
+            self.enabledBrowserExtensions = enabledBrowserExtensions
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Contains the configuration information to customize the logo, font, and color of an Amazon Q Business web experience with individual files for each property or a CSS file for them all.
+    public struct CustomizationConfiguration: Swift.Sendable {
+        /// Provides the URL where the custom CSS file is hosted for an Amazon Q web experience.
+        public var customCSSUrl: Swift.String?
+        /// Provides the URL where the custom favicon file is hosted for an Amazon Q web experience.
+        public var faviconUrl: Swift.String?
+        /// Provides the URL where the custom font file is hosted for an Amazon Q web experience.
+        public var fontUrl: Swift.String?
+        /// Provides the URL where the custom logo file is hosted for an Amazon Q web experience.
+        public var logoUrl: Swift.String?
+
+        public init(
+            customCSSUrl: Swift.String? = nil,
+            faviconUrl: Swift.String? = nil,
+            fontUrl: Swift.String? = nil,
+            logoUrl: Swift.String? = nil
+        ) {
+            self.customCSSUrl = customCSSUrl
+            self.faviconUrl = faviconUrl
+            self.fontUrl = fontUrl
+            self.logoUrl = logoUrl
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
     /// Information about the OIDC-compliant identity provider (IdP) used to authenticate end users of an Amazon Q Business web experience.
     public struct OpenIDConnectProviderConfiguration: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of a Secrets Manager secret containing the OIDC client secret.
@@ -3706,8 +4282,7 @@ extension QBusinessClientTypes {
         public init(
             secretsArn: Swift.String? = nil,
             secretsRole: Swift.String? = nil
-        )
-        {
+        ) {
             self.secretsArn = secretsArn
             self.secretsRole = secretsRole
         }
@@ -3724,8 +4299,7 @@ extension QBusinessClientTypes {
 
         public init(
             authenticationUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.authenticationUrl = authenticationUrl
         }
     }
@@ -3776,13 +4350,17 @@ public struct CreateWebExperienceInput: Swift.Sendable {
     /// The identifier of the Amazon Q Business web experience.
     /// This member is required.
     public var applicationId: Swift.String?
+    /// The browser extension configuration for an Amazon Q Business web experience. For Amazon Q Business application using external OIDC-compliant identity providers (IdPs). The IdP administrator must add the browser extension sign-in redirect URLs to the IdP application. For more information, see [Configure external OIDC identity provider for your browser extensions.](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/browser-extensions.html).
+    public var browserExtensionConfiguration: QBusinessClientTypes.BrowserExtensionConfiguration?
     /// A token you provide to identify a request to create an Amazon Q Business web experience.
     public var clientToken: Swift.String?
+    /// Sets the custom logo, favicon, font, and color used in the Amazon Q web experience.
+    public var customizationConfiguration: QBusinessClientTypes.CustomizationConfiguration?
     /// Information about the identity provider (IdP) used to authenticate end users of an Amazon Q Business web experience.
     public var identityProviderConfiguration: QBusinessClientTypes.IdentityProviderConfiguration?
     /// Sets the website domain origins that are allowed to embed the Amazon Q Business web experience. The domain origin refers to the base URL for accessing a website including the protocol (http/https), the domain name, and the port number (if specified). You must only submit a base URL and not a full path. For example, https://docs.aws.amazon.com.
     public var origins: [Swift.String]?
-    /// The Amazon Resource Name (ARN) of the service role attached to your web experience. You must provide this value if you're using IAM Identity Center to manage end user access to your application. If you're using legacy identity management to manage user access, you don't need to provide this value.
+    /// The Amazon Resource Name (ARN) of the service role attached to your web experience. The roleArn parameter is required when your Amazon Q Business application is created with IAM Identity Center. It is not required for SAML-based applications.
     public var roleArn: Swift.String?
     /// Determines whether sample prompts are enabled in the web experience for an end user.
     public var samplePromptsControlMode: QBusinessClientTypes.WebExperienceSamplePromptsControlMode?
@@ -3797,7 +4375,9 @@ public struct CreateWebExperienceInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil,
+        browserExtensionConfiguration: QBusinessClientTypes.BrowserExtensionConfiguration? = nil,
         clientToken: Swift.String? = nil,
+        customizationConfiguration: QBusinessClientTypes.CustomizationConfiguration? = nil,
         identityProviderConfiguration: QBusinessClientTypes.IdentityProviderConfiguration? = nil,
         origins: [Swift.String]? = nil,
         roleArn: Swift.String? = nil,
@@ -3806,10 +4386,11 @@ public struct CreateWebExperienceInput: Swift.Sendable {
         tags: [QBusinessClientTypes.Tag]? = nil,
         title: Swift.String? = nil,
         welcomeMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
+        self.browserExtensionConfiguration = browserExtensionConfiguration
         self.clientToken = clientToken
+        self.customizationConfiguration = customizationConfiguration
         self.identityProviderConfiguration = identityProviderConfiguration
         self.origins = origins
         self.roleArn = roleArn
@@ -3830,8 +4411,7 @@ public struct CreateWebExperienceOutput: Swift.Sendable {
     public init(
         webExperienceArn: Swift.String? = nil,
         webExperienceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.webExperienceArn = webExperienceArn
         self.webExperienceId = webExperienceId
     }
@@ -3848,8 +4428,7 @@ public struct DeleteWebExperienceInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         webExperienceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.webExperienceId = webExperienceId
     }
@@ -3871,8 +4450,7 @@ public struct GetWebExperienceInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         webExperienceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.webExperienceId = webExperienceId
     }
@@ -3899,8 +4477,7 @@ extension QBusinessClientTypes {
             roleArn: Swift.String? = nil,
             userGroupAttribute: Swift.String? = nil,
             userIdAttribute: Swift.String? = nil
-        )
-        {
+        ) {
             self.metadataXML = metadataXML
             self.roleArn = roleArn
             self.userGroupAttribute = userGroupAttribute
@@ -3963,8 +4540,12 @@ public struct GetWebExperienceOutput: Swift.Sendable {
     /// The authentication configuration information for your Amazon Q Business web experience.
     @available(*, deprecated, message: "Property associated with legacy SAML IdP flow. Deprecated in favor of using AWS IAM Identity Center for user management.")
     public var authenticationConfiguration: QBusinessClientTypes.WebExperienceAuthConfiguration?
+    /// The browser extension configuration for an Amazon Q Business web experience.
+    public var browserExtensionConfiguration: QBusinessClientTypes.BrowserExtensionConfiguration?
     /// The Unix timestamp when the Amazon Q Business web experience was last created.
     public var createdAt: Foundation.Date?
+    /// Gets the custom logo, favicon, font, and color used in the Amazon Q web experience.
+    public var customizationConfiguration: QBusinessClientTypes.CustomizationConfiguration?
     /// The endpoint of your Amazon Q Business web experience.
     public var defaultEndpoint: Swift.String?
     /// When the Status field value is FAILED, the ErrorMessage field contains a description of the error that caused the data source connector to fail.
@@ -3995,7 +4576,9 @@ public struct GetWebExperienceOutput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         authenticationConfiguration: QBusinessClientTypes.WebExperienceAuthConfiguration? = nil,
+        browserExtensionConfiguration: QBusinessClientTypes.BrowserExtensionConfiguration? = nil,
         createdAt: Foundation.Date? = nil,
+        customizationConfiguration: QBusinessClientTypes.CustomizationConfiguration? = nil,
         defaultEndpoint: Swift.String? = nil,
         error: QBusinessClientTypes.ErrorDetail? = nil,
         identityProviderConfiguration: QBusinessClientTypes.IdentityProviderConfiguration? = nil,
@@ -4009,11 +4592,12 @@ public struct GetWebExperienceOutput: Swift.Sendable {
         webExperienceArn: Swift.String? = nil,
         webExperienceId: Swift.String? = nil,
         welcomeMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authenticationConfiguration = authenticationConfiguration
+        self.browserExtensionConfiguration = browserExtensionConfiguration
         self.createdAt = createdAt
+        self.customizationConfiguration = customizationConfiguration
         self.defaultEndpoint = defaultEndpoint
         self.error = error
         self.identityProviderConfiguration = identityProviderConfiguration
@@ -4043,8 +4627,7 @@ public struct ListWebExperiencesInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4072,8 +4655,7 @@ extension QBusinessClientTypes {
             status: QBusinessClientTypes.WebExperienceStatus? = nil,
             updatedAt: Foundation.Date? = nil,
             webExperienceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.defaultEndpoint = defaultEndpoint
             self.status = status
@@ -4092,8 +4674,7 @@ public struct ListWebExperiencesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         webExperiences: [QBusinessClientTypes.WebExperience]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.webExperiences = webExperiences
     }
@@ -4106,6 +4687,10 @@ public struct UpdateWebExperienceInput: Swift.Sendable {
     /// The authentication configuration of the Amazon Q Business web experience.
     @available(*, deprecated, message: "Property associated with legacy SAML IdP flow. Deprecated in favor of using AWS IAM Identity Center for user management.")
     public var authenticationConfiguration: QBusinessClientTypes.WebExperienceAuthConfiguration?
+    /// The browser extension configuration for an Amazon Q Business web experience. For Amazon Q Business application using external OIDC-compliant identity providers (IdPs). The IdP administrator must add the browser extension sign-in redirect URLs to the IdP application. For more information, see [Configure external OIDC identity provider for your browser extensions.](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/browser-extensions.html).
+    public var browserExtensionConfiguration: QBusinessClientTypes.BrowserExtensionConfiguration?
+    /// Updates the custom logo, favicon, font, and color used in the Amazon Q web experience.
+    public var customizationConfiguration: QBusinessClientTypes.CustomizationConfiguration?
     /// Information about the identity provider (IdP) used to authenticate end users of an Amazon Q Business web experience.
     public var identityProviderConfiguration: QBusinessClientTypes.IdentityProviderConfiguration?
     /// Updates the website domain origins that are allowed to embed the Amazon Q Business web experience. The domain origin refers to the base URL for accessing a website including the protocol (http/https), the domain name, and the port number (if specified).
@@ -4131,6 +4716,8 @@ public struct UpdateWebExperienceInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         authenticationConfiguration: QBusinessClientTypes.WebExperienceAuthConfiguration? = nil,
+        browserExtensionConfiguration: QBusinessClientTypes.BrowserExtensionConfiguration? = nil,
+        customizationConfiguration: QBusinessClientTypes.CustomizationConfiguration? = nil,
         identityProviderConfiguration: QBusinessClientTypes.IdentityProviderConfiguration? = nil,
         origins: [Swift.String]? = nil,
         roleArn: Swift.String? = nil,
@@ -4139,10 +4726,11 @@ public struct UpdateWebExperienceInput: Swift.Sendable {
         title: Swift.String? = nil,
         webExperienceId: Swift.String? = nil,
         welcomeMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authenticationConfiguration = authenticationConfiguration
+        self.browserExtensionConfiguration = browserExtensionConfiguration
+        self.customizationConfiguration = customizationConfiguration
         self.identityProviderConfiguration = identityProviderConfiguration
         self.origins = origins
         self.roleArn = roleArn
@@ -4198,8 +4786,7 @@ extension QBusinessClientTypes {
 
         public init(
             creatorModeControl: QBusinessClientTypes.CreatorModeControl? = nil
-        )
-        {
+        ) {
             self.creatorModeControl = creatorModeControl
         }
     }
@@ -4207,39 +4794,209 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// A file directly uploaded into a web experience chat.
-    public struct AttachmentInput: Swift.Sendable {
-        /// The data contained within the uploaded file.
-        /// This member is required.
-        public var data: Foundation.Data?
-        /// The name of the file.
-        /// This member is required.
-        public var name: Swift.String?
+    public enum OrchestrationControl: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
 
-        public init(
-            data: Foundation.Data? = nil,
-            name: Swift.String? = nil
-        )
-        {
-            self.data = data
-            self.name = name
+        public static var allCases: [OrchestrationControl] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
 
 extension QBusinessClientTypes {
 
-    /// A file input event activated by a end user request to upload files into their web experience chat.
-    public struct AttachmentInputEvent: Swift.Sendable {
-        /// A file directly uploaded into a web experience chat.
-        public var attachment: QBusinessClientTypes.AttachmentInput?
+    /// The chat orchestration specific admin controls configured for an Amazon Q Business application. Determines whether Amazon Q Business automatically routes chat requests across configured plugins and data sources in your Amazon Q Business application. For more information, see [Chat orchestration settings](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/guardrails-global-controls.html#guardrails-global-orchestration).
+    public struct AppliedOrchestrationConfiguration: Swift.Sendable {
+        /// Information about whether chat orchestration is enabled or disabled for an Amazon Q Business application.
+        /// This member is required.
+        public var control: QBusinessClientTypes.OrchestrationControl?
 
         public init(
-            attachment: QBusinessClientTypes.AttachmentInput? = nil
-        )
-        {
-            self.attachment = attachment
+            control: QBusinessClientTypes.OrchestrationControl? = nil
+        ) {
+            self.control = control
         }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents a group associated with a given user in the access control system.
+    public struct AssociatedGroup: Swift.Sendable {
+        /// The name of the group associated with the user. This is used to identify the group in access control decisions.
+        public var name: Swift.String?
+        /// The type of the associated group. This indicates the scope of the group's applicability.
+        public var type: QBusinessClientTypes.MembershipType?
+
+        public init(
+            name: Swift.String? = nil,
+            type: QBusinessClientTypes.MembershipType? = nil
+        ) {
+            self.name = name
+            self.type = type
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents an associated user in the access control system.
+    public struct AssociatedUser: Swift.Sendable {
+        /// The unique identifier of the associated user. This is used to identify the user in access control decisions.
+        public var id: Swift.String?
+        /// The type of the associated user. This indicates the scope of the user's association.
+        public var type: QBusinessClientTypes.MembershipType?
+
+        public init(
+            id: Swift.String? = nil,
+            type: QBusinessClientTypes.MembershipType? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum PermissionConditionOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case stringEquals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PermissionConditionOperator] {
+            return [
+                .stringEquals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .stringEquals: return "StringEquals"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Defines a condition that restricts when a permission is effective. Conditions allow you to control access based on specific attributes of the request.
+    public struct PermissionCondition: Swift.Sendable {
+        /// The key for the condition. This identifies the attribute that the condition applies to.
+        /// This member is required.
+        public var conditionKey: Swift.String?
+        /// The operator to use for the condition evaluation. This determines how the condition values are compared.
+        /// This member is required.
+        public var conditionOperator: QBusinessClientTypes.PermissionConditionOperator?
+        /// The values to compare against using the specified condition operator.
+        /// This member is required.
+        public var conditionValues: [Swift.String]?
+
+        public init(
+            conditionKey: Swift.String? = nil,
+            conditionOperator: QBusinessClientTypes.PermissionConditionOperator? = nil,
+            conditionValues: [Swift.String]? = nil
+        ) {
+            self.conditionKey = conditionKey
+            self.conditionOperator = conditionOperator
+            self.conditionValues = conditionValues
+        }
+    }
+}
+
+public struct AssociatePermissionInput: Swift.Sendable {
+    /// The list of Amazon Q Business actions that the ISV is allowed to perform.
+    /// This member is required.
+    public var actions: [Swift.String]?
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The conditions that restrict when the permission is effective. These conditions can be used to limit the permission based on specific attributes of the request.
+    public var conditions: [QBusinessClientTypes.PermissionCondition]?
+    /// The Amazon Resource Name of the IAM role for the ISV that is being granted permission.
+    /// This member is required.
+    public var principal: Swift.String?
+    /// A unique identifier for the policy statement.
+    /// This member is required.
+    public var statementId: Swift.String?
+
+    public init(
+        actions: [Swift.String]? = nil,
+        applicationId: Swift.String? = nil,
+        conditions: [QBusinessClientTypes.PermissionCondition]? = nil,
+        principal: Swift.String? = nil,
+        statementId: Swift.String? = nil
+    ) {
+        self.actions = actions
+        self.applicationId = applicationId
+        self.conditions = conditions
+        self.principal = principal
+        self.statementId = statementId
+    }
+}
+
+public struct AssociatePermissionOutput: Swift.Sendable {
+    /// The JSON representation of the added permission statement.
+    public var statement: Swift.String?
+
+    public init(
+        statement: Swift.String? = nil
+    ) {
+        self.statement = statement
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The source reference for an existing attachment in an existing conversation.
+    public struct ConversationSource: Swift.Sendable {
+        /// The unique identifier of the Amazon Q Business attachment.
+        /// This member is required.
+        public var attachmentId: Swift.String?
+        /// The unique identifier of the Amazon Q Business conversation.
+        /// This member is required.
+        public var conversationId: Swift.String?
+
+        public init(
+            attachmentId: Swift.String? = nil,
+            conversationId: Swift.String? = nil
+        ) {
+            self.attachmentId = attachmentId
+            self.conversationId = conversationId
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The source reference for an existing attachment.
+    public enum CopyFromSource: Swift.Sendable {
+        /// A reference to an attachment in an existing conversation.
+        case conversation(QBusinessClientTypes.ConversationSource)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -4247,13 +5004,13 @@ extension QBusinessClientTypes {
 
     public enum AttachmentStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case failed
-        case succeeded
+        case success
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AttachmentStatus] {
             return [
                 .failed,
-                .succeeded
+                .success
             ]
         }
 
@@ -4265,7 +5022,7 @@ extension QBusinessClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .failed: return "FAILED"
-            case .succeeded: return "SUCCEEDED"
+            case .success: return "SUCCESS"
             case let .sdkUnknown(s): return s
             }
         }
@@ -4274,8 +5031,101 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
+    /// An attachment in an Amazon Q Business conversation.
+    public struct Attachment: Swift.Sendable {
+        /// The identifier of the Amazon Q Business attachment.
+        public var attachmentId: Swift.String?
+        /// The identifier of the Amazon Q Business conversation the attachment is associated with.
+        public var conversationId: Swift.String?
+        /// A CopyFromSource containing a reference to the original source of the Amazon Q Business attachment.
+        public var copyFrom: QBusinessClientTypes.CopyFromSource?
+        /// The Unix timestamp when the Amazon Q Business attachment was created.
+        public var createdAt: Foundation.Date?
+        /// ErrorDetail providing information about a Amazon Q Business attachment error.
+        public var error: QBusinessClientTypes.ErrorDetail?
+        /// Size in bytes of the Amazon Q Business attachment.
+        public var fileSize: Swift.Int?
+        /// Filetype of the Amazon Q Business attachment.
+        public var fileType: Swift.String?
+        /// MD5 checksum of the Amazon Q Business attachment contents.
+        public var md5chksum: Swift.String?
+        /// Filename of the Amazon Q Business attachment.
+        public var name: Swift.String?
+        /// AttachmentStatus of the Amazon Q Business attachment.
+        public var status: QBusinessClientTypes.AttachmentStatus?
+
+        public init(
+            attachmentId: Swift.String? = nil,
+            conversationId: Swift.String? = nil,
+            copyFrom: QBusinessClientTypes.CopyFromSource? = nil,
+            createdAt: Foundation.Date? = nil,
+            error: QBusinessClientTypes.ErrorDetail? = nil,
+            fileSize: Swift.Int? = nil,
+            fileType: Swift.String? = nil,
+            md5chksum: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: QBusinessClientTypes.AttachmentStatus? = nil
+        ) {
+            self.attachmentId = attachmentId
+            self.conversationId = conversationId
+            self.copyFrom = copyFrom
+            self.createdAt = createdAt
+            self.error = error
+            self.fileSize = fileSize
+            self.fileType = fileType
+            self.md5chksum = md5chksum
+            self.name = name
+            self.status = status
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// This is either a file directly uploaded into a web experience chat or a reference to an existing attachment that is part of a web experience chat.
+    public struct AttachmentInput: Swift.Sendable {
+        /// A reference to an existing attachment.
+        public var copyFrom: QBusinessClientTypes.CopyFromSource?
+        /// The contents of the attachment.
+        public var data: Foundation.Data?
+        /// The filename of the attachment.
+        public var name: Swift.String?
+
+        public init(
+            copyFrom: QBusinessClientTypes.CopyFromSource? = nil,
+            data: Foundation.Data? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.copyFrom = copyFrom
+            self.data = data
+            self.name = name
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// A file input event activated by a end user request to upload files into their web experience chat.
+    public struct AttachmentInputEvent: Swift.Sendable {
+        /// This is either a file directly uploaded into a web experience chat or a reference to an existing attachment that is part of a web experience chat.
+        public var attachment: QBusinessClientTypes.AttachmentInput?
+
+        public init(
+            attachment: QBusinessClientTypes.AttachmentInput? = nil
+        ) {
+            self.attachment = attachment
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
     /// The details of a file uploaded during chat.
     public struct AttachmentOutput: Swift.Sendable {
+        /// The unique identifier of the Amazon Q Business attachment.
+        public var attachmentId: Swift.String?
+        /// The unique identifier of the Amazon Q Business conversation.
+        public var conversationId: Swift.String?
         /// An error associated with a file uploaded during chat.
         public var error: QBusinessClientTypes.ErrorDetail?
         /// The name of a file uploaded during chat.
@@ -4284,11 +5134,14 @@ extension QBusinessClientTypes {
         public var status: QBusinessClientTypes.AttachmentStatus?
 
         public init(
+            attachmentId: Swift.String? = nil,
+            conversationId: Swift.String? = nil,
             error: QBusinessClientTypes.ErrorDetail? = nil,
             name: Swift.String? = nil,
             status: QBusinessClientTypes.AttachmentStatus? = nil
-        )
-        {
+        ) {
+            self.attachmentId = attachmentId
+            self.conversationId = conversationId
             self.error = error
             self.name = name
             self.status = status
@@ -4298,22 +5151,60 @@ extension QBusinessClientTypes {
 
 extension QBusinessClientTypes {
 
-    /// A document attribute or metadata field.
-    public struct DocumentAttribute: Swift.Sendable {
-        /// The identifier for the attribute.
-        /// This member is required.
-        public var name: Swift.String?
-        /// The value of the attribute.
-        /// This member is required.
-        public var value: QBusinessClientTypes.DocumentAttributeValue?
+    public enum AudioExtractionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case summary
+        case transcript
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AudioExtractionType] {
+            return [
+                .summary,
+                .transcript
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .summary: return "SUMMARY"
+            case .transcript: return "TRANSCRIPT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Details about an audio source, including its identifier, format, and time information.
+    public struct AudioSourceDetails: Swift.Sendable {
+        /// The type of audio extraction performed on the content.
+        public var audioExtractionType: QBusinessClientTypes.AudioExtractionType?
+        /// The ending timestamp in milliseconds for the relevant audio segment.
+        public var endTimeMilliseconds: Swift.Int?
+        /// Unique identifier for the audio media file.
+        public var mediaId: Swift.String?
+        /// The MIME type of the audio file (e.g., audio/mp3, audio/wav).
+        public var mediaMimeType: Swift.String?
+        /// The starting timestamp in milliseconds for the relevant audio segment.
+        public var startTimeMilliseconds: Swift.Int?
 
         public init(
-            name: Swift.String? = nil,
-            value: QBusinessClientTypes.DocumentAttributeValue? = nil
-        )
-        {
-            self.name = name
-            self.value = value
+            audioExtractionType: QBusinessClientTypes.AudioExtractionType? = nil,
+            endTimeMilliseconds: Swift.Int? = nil,
+            mediaId: Swift.String? = nil,
+            mediaMimeType: Swift.String? = nil,
+            startTimeMilliseconds: Swift.Int? = nil
+        ) {
+            self.audioExtractionType = audioExtractionType
+            self.endTimeMilliseconds = endTimeMilliseconds
+            self.mediaId = mediaId
+            self.mediaMimeType = mediaMimeType
+            self.startTimeMilliseconds = startTimeMilliseconds
         }
     }
 }
@@ -4328,8 +5219,7 @@ extension QBusinessClientTypes {
 
         public init(
             authorizationUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.authorizationUrl = authorizationUrl
         }
     }
@@ -4345,8 +5235,7 @@ extension QBusinessClientTypes {
 
         public init(
             authorizationUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.authorizationUrl = authorizationUrl
         }
     }
@@ -4362,8 +5251,7 @@ extension QBusinessClientTypes {
 
         public init(
             responseMap: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.responseMap = responseMap
         }
     }
@@ -4379,8 +5267,7 @@ extension QBusinessClientTypes {
 
         public init(
             responseMap: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.responseMap = responseMap
         }
     }
@@ -4396,8 +5283,7 @@ extension QBusinessClientTypes {
 
         public init(
             documentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.documentId = documentId
         }
     }
@@ -4421,8 +5307,7 @@ public struct BatchDeleteDocumentInput: Swift.Sendable {
         dataSourceSyncId: Swift.String? = nil,
         documents: [QBusinessClientTypes.DeleteDocument]? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceSyncId = dataSourceSyncId
         self.documents = documents
@@ -4445,8 +5330,7 @@ extension QBusinessClientTypes {
             dataSourceId: Swift.String? = nil,
             error: QBusinessClientTypes.ErrorDetail? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataSourceId = dataSourceId
             self.error = error
             self.id = id
@@ -4460,15 +5344,14 @@ public struct BatchDeleteDocumentOutput: Swift.Sendable {
 
     public init(
         failedDocuments: [QBusinessClientTypes.FailedDocument]? = nil
-    )
-    {
+    ) {
         self.failedDocuments = failedDocuments
     }
 }
 
 extension QBusinessClientTypes {
 
-    /// The contents of a document.
+    /// The contents of a document. Documents have size limitations. The maximum file size for a document is 50 MB. The maximum amount of text that can be extracted from a single document is 5 MB. For more information, see [Supported document formats in Amazon Q Business](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/doc-types.html).
     public enum DocumentContent: Swift.Sendable {
         /// The contents of the document. Documents passed to the blob parameter must be base64 encoded. Your code might not need to encode the document file bytes if you're using an Amazon Web Services SDK to call Amazon Q Business APIs. If you are calling the Amazon Q Business endpoint directly using REST, you must base64 encode the contents before sending.
         case blob(Foundation.Data)
@@ -4554,6 +5437,8 @@ extension QBusinessClientTypes {
         /// The identifier of the document.
         /// This member is required.
         public var id: Swift.String?
+        /// The configuration for extracting information from media in the document.
+        public var mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration?
         /// The title of the document.
         public var title: Swift.String?
 
@@ -4564,15 +5449,16 @@ extension QBusinessClientTypes {
             contentType: QBusinessClientTypes.ContentType? = nil,
             documentEnrichmentConfiguration: QBusinessClientTypes.DocumentEnrichmentConfiguration? = nil,
             id: Swift.String? = nil,
+            mediaExtractionConfiguration: QBusinessClientTypes.MediaExtractionConfiguration? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessConfiguration = accessConfiguration
             self.attributes = attributes
             self.content = content
             self.contentType = contentType
             self.documentEnrichmentConfiguration = documentEnrichmentConfiguration
             self.id = id
+            self.mediaExtractionConfiguration = mediaExtractionConfiguration
             self.title = title
         }
     }
@@ -4584,7 +5470,7 @@ public struct BatchPutDocumentInput: Swift.Sendable {
     public var applicationId: Swift.String?
     /// The identifier of the data source sync during which the documents were added.
     public var dataSourceSyncId: Swift.String?
-    /// One or more documents to add to the index.
+    /// One or more documents to add to the index. Ensure that the name of your document doesn't contain any confidential information. Amazon Q Business returns document names in chat responses and citations when relevant.
     /// This member is required.
     public var documents: [QBusinessClientTypes.Document]?
     /// The identifier of the Amazon Q Business index to add the documents to.
@@ -4599,8 +5485,7 @@ public struct BatchPutDocumentInput: Swift.Sendable {
         documents: [QBusinessClientTypes.Document]? = nil,
         indexId: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceSyncId = dataSourceSyncId
         self.documents = documents
@@ -4615,8 +5500,7 @@ public struct BatchPutDocumentOutput: Swift.Sendable {
 
     public init(
         failedDocuments: [QBusinessClientTypes.FailedDocument]? = nil
-    )
-    {
+    ) {
         self.failedDocuments = failedDocuments
     }
 }
@@ -4625,7 +5509,7 @@ extension QBusinessClientTypes {
 
     /// Provides information about the phrases blocked from chat by your chat control configuration.
     public struct BlockedPhrasesConfiguration: Swift.Sendable {
-        /// A list of phrases blocked from a Amazon Q Business web experience chat.
+        /// A list of phrases blocked from a Amazon Q Business web experience chat. Each phrase can contain a maximum of 36 characters. The list can contain a maximum of 20 phrases.
         public var blockedPhrases: [Swift.String]?
         /// The configured custom message displayed to an end user informing them that they've used a blocked phrase during chat.
         public var systemMessageOverride: Swift.String?
@@ -4633,8 +5517,7 @@ extension QBusinessClientTypes {
         public init(
             blockedPhrases: [Swift.String]? = nil,
             systemMessageOverride: Swift.String? = nil
-        )
-        {
+        ) {
             self.blockedPhrases = blockedPhrases
             self.systemMessageOverride = systemMessageOverride
         }
@@ -4656,8 +5539,7 @@ extension QBusinessClientTypes {
             blockedPhrasesToCreateOrUpdate: [Swift.String]? = nil,
             blockedPhrasesToDelete: [Swift.String]? = nil,
             systemMessageOverride: Swift.String? = nil
-        )
-        {
+        ) {
             self.blockedPhrasesToCreateOrUpdate = blockedPhrasesToCreateOrUpdate
             self.blockedPhrasesToDelete = blockedPhrasesToDelete
             self.systemMessageOverride = systemMessageOverride
@@ -4665,10 +5547,85 @@ extension QBusinessClientTypes {
     }
 }
 
-/// You don't have permissions to perform the action because your license is inactive. Ask your admin to activate your license and try again after your licence is active.
-public struct LicenseNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CancelSubscriptionInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business application for which the subscription is being cancelled.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The identifier of the Amazon Q Business subscription being cancelled.
+    /// This member is required.
+    public var subscriptionId: Swift.String?
 
-    public struct Properties {
+    public init(
+        applicationId: Swift.String? = nil,
+        subscriptionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.subscriptionId = subscriptionId
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// The details of an Amazon Q Business subscription.
+    public struct SubscriptionDetails: Swift.Sendable {
+        /// The type of an Amazon Q Business subscription.
+        public var type: QBusinessClientTypes.SubscriptionType?
+
+        public init(
+            type: QBusinessClientTypes.SubscriptionType? = nil
+        ) {
+            self.type = type
+        }
+    }
+}
+
+public struct CancelSubscriptionOutput: Swift.Sendable {
+    /// The type of your current Amazon Q Business subscription.
+    public var currentSubscription: QBusinessClientTypes.SubscriptionDetails?
+    /// The type of the Amazon Q Business subscription for the next month.
+    public var nextSubscription: QBusinessClientTypes.SubscriptionDetails?
+    /// The Amazon Resource Name (ARN) of the Amazon Q Business subscription being cancelled.
+    public var subscriptionArn: Swift.String?
+
+    public init(
+        currentSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+        nextSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+        subscriptionArn: Swift.String? = nil
+    ) {
+        self.currentSubscription = currentSubscription
+        self.nextSubscription = nextSubscription
+        self.subscriptionArn = subscriptionArn
+    }
+}
+
+/// An external resource that you configured with your application is returning errors and preventing this operation from succeeding. Fix those errors and try again.
+public struct ExternalResourceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ExternalResourceException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// You don't have permissions to perform the action because your license is inactive. Ask your admin to activate your license and try again after your licence is active.
+public struct LicenseNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4678,14 +5635,13 @@ public struct LicenseNotFoundException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4732,8 +5688,7 @@ extension QBusinessClientTypes {
 
         public init(
             pluginId: Swift.String? = nil
-        )
-        {
+        ) {
             self.pluginId = pluginId
         }
     }
@@ -4768,8 +5723,7 @@ extension QBusinessClientTypes {
 
         public init(
             userMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.userMessage = userMessage
         }
     }
@@ -4793,8 +5747,7 @@ extension QBusinessClientTypes {
             conversationId: Swift.String? = nil,
             systemMessageId: Swift.String? = nil,
             userMessageId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachment = attachment
             self.conversationId = conversationId
             self.systemMessageId = systemMessageId
@@ -4812,10 +5765,102 @@ extension QBusinessClientTypes {
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
         }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Details about an image source, including its identifier and format.
+    public struct ImageSourceDetails: Swift.Sendable {
+        /// Unique identifier for the image file.
+        public var mediaId: Swift.String?
+        /// The MIME type of the image file.
+        public var mediaMimeType: Swift.String?
+
+        public init(
+            mediaId: Swift.String? = nil,
+            mediaMimeType: Swift.String? = nil
+        ) {
+            self.mediaId = mediaId
+            self.mediaMimeType = mediaMimeType
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum VideoExtractionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case summary
+        case transcript
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VideoExtractionType] {
+            return [
+                .summary,
+                .transcript
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .summary: return "SUMMARY"
+            case .transcript: return "TRANSCRIPT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Details about a video source, including its identifier, format, and time information.
+    public struct VideoSourceDetails: Swift.Sendable {
+        /// The ending timestamp in milliseconds for the relevant video segment.
+        public var endTimeMilliseconds: Swift.Int?
+        /// Unique identifier for the video media file.
+        public var mediaId: Swift.String?
+        /// The MIME type of the video file (e.g., video/mp4, video/avi).
+        public var mediaMimeType: Swift.String?
+        /// The starting timestamp in milliseconds for the relevant video segment.
+        public var startTimeMilliseconds: Swift.Int?
+        /// The type of video extraction performed on the content.
+        public var videoExtractionType: QBusinessClientTypes.VideoExtractionType?
+
+        public init(
+            endTimeMilliseconds: Swift.Int? = nil,
+            mediaId: Swift.String? = nil,
+            mediaMimeType: Swift.String? = nil,
+            startTimeMilliseconds: Swift.Int? = nil,
+            videoExtractionType: QBusinessClientTypes.VideoExtractionType? = nil
+        ) {
+            self.endTimeMilliseconds = endTimeMilliseconds
+            self.mediaId = mediaId
+            self.mediaMimeType = mediaMimeType
+            self.startTimeMilliseconds = startTimeMilliseconds
+            self.videoExtractionType = videoExtractionType
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Container for details about different types of media sources (image, audio, or video).
+    public enum SourceDetails: Swift.Sendable {
+        /// Details specific to image content within the source.
+        case imagesourcedetails(QBusinessClientTypes.ImageSourceDetails)
+        /// Details specific to audio content within the source.
+        case audiosourcedetails(QBusinessClientTypes.AudioSourceDetails)
+        /// Details specific to video content within the source.
+        case videosourcedetails(QBusinessClientTypes.VideoSourceDetails)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -4827,18 +5872,31 @@ extension QBusinessClientTypes {
         public var beginOffset: Swift.Int?
         /// The zero-based location in the response string where the source attribution ends.
         public var endOffset: Swift.Int?
+        /// The identifier of the media object associated with the text segment in the source attribution.
+        @available(*, deprecated, message: "Deprecated in favor of using mediaId within the respective sourceDetails field. API deprecated since 2025-02-28")
+        public var mediaId: Swift.String?
+        /// The MIME type (image/png) of the media object associated with the text segment in the source attribution.
+        @available(*, deprecated, message: "Deprecated in favor of using mediaMimeType within the respective sourceDetails field. API deprecated since 2025-02-28")
+        public var mediaMimeType: Swift.String?
         /// The relevant text excerpt from a source that was used to generate a citation text segment in an Amazon Q Business chat response.
         public var snippetExcerpt: QBusinessClientTypes.SnippetExcerpt?
+        /// Source information for a segment of extracted text, including its media type.
+        public var sourceDetails: QBusinessClientTypes.SourceDetails?
 
         public init(
             beginOffset: Swift.Int? = nil,
             endOffset: Swift.Int? = nil,
-            snippetExcerpt: QBusinessClientTypes.SnippetExcerpt? = nil
-        )
-        {
+            mediaId: Swift.String? = nil,
+            mediaMimeType: Swift.String? = nil,
+            snippetExcerpt: QBusinessClientTypes.SnippetExcerpt? = nil,
+            sourceDetails: QBusinessClientTypes.SourceDetails? = nil
+        ) {
             self.beginOffset = beginOffset
             self.endOffset = endOffset
+            self.mediaId = mediaId
+            self.mediaMimeType = mediaMimeType
             self.snippetExcerpt = snippetExcerpt
+            self.sourceDetails = sourceDetails
         }
     }
 }
@@ -4849,6 +5907,12 @@ extension QBusinessClientTypes {
     public struct SourceAttribution: Swift.Sendable {
         /// The number attached to a citation in an Amazon Q Business generated response.
         public var citationNumber: Swift.Int?
+        /// The identifier of the data source from which the document was ingested. This field is not present if the document is ingested by directly calling the BatchPutDocument API (similar to checkDocumentAccess). If the document is from a file-upload data source, the datasource will be "uploaded-docs-file-stat-datasourceid".
+        public var datasourceId: Swift.String?
+        /// The unique identifier of the source document used in the citation, obtained from the Amazon Q Business index during chat response generation. This ID is used as input to the GetDocumentContent API to retrieve the actual document content for user verification.
+        public var documentId: Swift.String?
+        /// The identifier of the index containing the source document's metadata and access control information. This links the citation back to the specific Amazon Q Business index where the document's searchable content and permissions are stored.
+        public var indexId: Swift.String?
         /// The content extract from the document on which the generated response is based.
         public var snippet: Swift.String?
         /// A text extract from a source document that is used for source attribution.
@@ -4862,14 +5926,19 @@ extension QBusinessClientTypes {
 
         public init(
             citationNumber: Swift.Int? = nil,
+            datasourceId: Swift.String? = nil,
+            documentId: Swift.String? = nil,
+            indexId: Swift.String? = nil,
             snippet: Swift.String? = nil,
             textMessageSegments: [QBusinessClientTypes.TextSegment]? = nil,
             title: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.citationNumber = citationNumber
+            self.datasourceId = datasourceId
+            self.documentId = documentId
+            self.indexId = indexId
             self.snippet = snippet
             self.textMessageSegments = textMessageSegments
             self.title = title
@@ -4900,13 +5969,41 @@ extension QBusinessClientTypes {
             sourceAttributions: [QBusinessClientTypes.SourceAttribution?]? = nil,
             systemMessageId: Swift.String? = nil,
             userMessageId: Swift.String? = nil
-        )
-        {
+        ) {
             self.conversationId = conversationId
             self.finalTextMessage = finalTextMessage
             self.sourceAttributions = sourceAttributions
             self.systemMessageId = systemMessageId
             self.userMessageId = userMessageId
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum SystemMessageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case groundedResponse
+        case response
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SystemMessageType] {
+            return [
+                .groundedResponse,
+                .response
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .groundedResponse: return "GROUNDED_RESPONSE"
+            case .response: return "RESPONSE"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -4921,6 +6018,12 @@ extension QBusinessClientTypes {
         public var systemMessage: Swift.String?
         /// The identifier of an AI-generated message in a TextOutputEvent.
         public var systemMessageId: Swift.String?
+        /// The type of AI-generated message in a TextOutputEvent. Amazon Q Business currently supports two types of messages:
+        ///
+        /// * RESPONSE - The Amazon Q Business system response.
+        ///
+        /// * GROUNDED_RESPONSE - The corrected, hallucination-reduced, response returned by Amazon Q Business. Available only if hallucination reduction is supported and configured for the application and detected in the end user chat query by Amazon Q Business.
+        public var systemMessageType: QBusinessClientTypes.SystemMessageType?
         /// The identifier of an end user message in a TextOutputEvent.
         public var userMessageId: Swift.String?
 
@@ -4928,12 +6031,13 @@ extension QBusinessClientTypes {
             conversationId: Swift.String? = nil,
             systemMessage: Swift.String? = nil,
             systemMessageId: Swift.String? = nil,
+            systemMessageType: QBusinessClientTypes.SystemMessageType? = nil,
             userMessageId: Swift.String? = nil
-        )
-        {
+        ) {
             self.conversationId = conversationId
             self.systemMessage = systemMessage
             self.systemMessageId = systemMessageId
+            self.systemMessageType = systemMessageType
             self.userMessageId = userMessageId
         }
     }
@@ -4963,9 +6067,201 @@ public struct ChatOutput: Swift.Sendable {
 
     public init(
         outputStream: AsyncThrowingStream<QBusinessClientTypes.ChatOutputStream, Swift.Error>? = nil
-    )
-    {
+    ) {
         self.outputStream = outputStream
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum ChatResponseConfigurationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case failed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChatResponseConfigurationStatus] {
+            return [
+                .active,
+                .creating,
+                .failed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .failed: return "FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration details that define how Amazon Q Business generates and formats responses to user queries in chat interactions. This configuration allows administrators to customize response characteristics to meet specific organizational needs and communication standards.
+    public struct ChatResponseConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the chat response configuration, which uniquely identifies the resource across all Amazon Web Services services and accounts.
+        /// This member is required.
+        public var chatResponseConfigurationArn: Swift.String?
+        /// A unique identifier for your chat response configuration settings, used to reference and manage the configuration within the Amazon Q Business service.
+        /// This member is required.
+        public var chatResponseConfigurationId: Swift.String?
+        /// The timestamp indicating when the chat response configuration was initially created, useful for tracking the lifecycle of configuration resources.
+        public var createdAt: Foundation.Date?
+        /// A human-readable name for the chat response configuration, making it easier to identify and manage multiple configurations within an organization.
+        /// This member is required.
+        public var displayName: Swift.String?
+        /// A summary of the response configuration settings, providing a concise overview of the key parameters that define how responses are generated and formatted.
+        public var responseConfigurationSummary: Swift.String?
+        /// The current status of the chat response configuration, indicating whether it is active, pending, or in another state that affects its availability for use in chat interactions.
+        /// This member is required.
+        public var status: QBusinessClientTypes.ChatResponseConfigurationStatus?
+        /// The timestamp indicating when the chat response configuration was last modified, helping administrators track changes and maintain version awareness.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            chatResponseConfigurationArn: Swift.String? = nil,
+            chatResponseConfigurationId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            displayName: Swift.String? = nil,
+            responseConfigurationSummary: Swift.String? = nil,
+            status: QBusinessClientTypes.ChatResponseConfigurationStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.chatResponseConfigurationArn = chatResponseConfigurationArn
+            self.chatResponseConfigurationId = chatResponseConfigurationId
+            self.createdAt = createdAt
+            self.displayName = displayName
+            self.responseConfigurationSummary = responseConfigurationSummary
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum ResponseConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResponseConfigurationType] {
+            return [
+                .all
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// A set of instructions that define how Amazon Q Business should generate and format responses to user queries. This collection includes parameters for controlling response characteristics such as length, audience targeting, perspective, style, identity, tone, and custom instructions.
+    public struct InstructionCollection: Swift.Sendable {
+        /// Allows administrators to provide specific, custom instructions that guide how Amazon Q Business should respond in particular scenarios or to certain types of queries, enabling fine-grained control over response generation.
+        public var customInstructions: Swift.String?
+        /// Provides sample responses or templates that Amazon Q Business can reference when generating responses, helping to establish consistent patterns and formats for different types of user queries.
+        public var examples: Swift.String?
+        /// Defines the persona or identity that Amazon Q Business should adopt when responding to users, allowing for customization of the assistant's character, role, or representation within an organization.
+        public var identity: Swift.String?
+        /// Specifies the formatting and structural style of responses, such as bullet points, paragraphs, step-by-step instructions, or other organizational formats that enhance readability and comprehension.
+        public var outputStyle: Swift.String?
+        /// Determines the point of view or perspective from which Amazon Q Business generates responses, such as first-person, second-person, or third-person perspective, affecting how information is presented to users.
+        public var perspective: Swift.String?
+        /// Specifies the desired length of responses generated by Amazon Q Business. This parameter allows administrators to control whether responses are concise and brief or more detailed and comprehensive.
+        public var responseLength: Swift.String?
+        /// Defines the intended audience for the responses, allowing Amazon Q Business to tailor its language, terminology, and explanations appropriately. This could range from technical experts to general users with varying levels of domain knowledge.
+        public var targetAudience: Swift.String?
+        /// Controls the emotional tone and communication style of responses, such as formal, casual, technical, friendly, or professional, to align with organizational communication standards and user expectations.
+        public var tone: Swift.String?
+
+        public init(
+            customInstructions: Swift.String? = nil,
+            examples: Swift.String? = nil,
+            identity: Swift.String? = nil,
+            outputStyle: Swift.String? = nil,
+            perspective: Swift.String? = nil,
+            responseLength: Swift.String? = nil,
+            targetAudience: Swift.String? = nil,
+            tone: Swift.String? = nil
+        ) {
+            self.customInstructions = customInstructions
+            self.examples = examples
+            self.identity = identity
+            self.outputStyle = outputStyle
+            self.perspective = perspective
+            self.responseLength = responseLength
+            self.targetAudience = targetAudience
+            self.tone = tone
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration settings to define how Amazon Q Business generates and formats responses to user queries. This includes customization options for response style, tone, length, and other characteristics.
+    public struct ResponseConfiguration: Swift.Sendable {
+        /// A collection of instructions that guide how Amazon Q Business generates responses, including parameters for response length, target audience, perspective, output style, identity, tone, and custom instructions.
+        public var instructionCollection: QBusinessClientTypes.InstructionCollection?
+
+        public init(
+            instructionCollection: QBusinessClientTypes.InstructionCollection? = nil
+        ) {
+            self.instructionCollection = instructionCollection
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Detailed information about a chat response configuration, including comprehensive settings and parameters that define how Amazon Q Business generates and formats responses.
+    public struct ChatResponseConfigurationDetail: Swift.Sendable {
+        /// Provides information about a Amazon Q Business request error.
+        public var error: QBusinessClientTypes.ErrorDetail?
+        /// A summary of the response configuration details, providing a concise overview of the key parameters and settings that define the response generation behavior.
+        public var responseConfigurationSummary: Swift.String?
+        /// A collection of specific response configuration settings that collectively define how responses are generated, formatted, and presented to users in chat interactions.
+        public var responseConfigurations: [Swift.String: QBusinessClientTypes.ResponseConfiguration]?
+        /// The current status of the chat response configuration, indicating whether it is active, pending, or in another state that affects its availability for use.
+        public var status: QBusinessClientTypes.ChatResponseConfigurationStatus?
+        /// The timestamp indicating when the detailed chat response configuration was last modified, helping administrators track changes and maintain version awareness.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            error: QBusinessClientTypes.ErrorDetail? = nil,
+            responseConfigurationSummary: Swift.String? = nil,
+            responseConfigurations: [Swift.String: QBusinessClientTypes.ResponseConfiguration]? = nil,
+            status: QBusinessClientTypes.ChatResponseConfigurationStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.error = error
+            self.responseConfigurationSummary = responseConfigurationSummary
+            self.responseConfigurations = responseConfigurations
+            self.status = status
+            self.updatedAt = updatedAt
+        }
     }
 }
 
@@ -4996,8 +6292,7 @@ public struct ChatSyncOutput: Swift.Sendable {
         systemMessage: Swift.String? = nil,
         systemMessageId: Swift.String? = nil,
         userMessageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionReview = actionReview
         self.authChallengeRequest = authChallengeRequest
         self.conversationId = conversationId
@@ -5006,6 +6301,159 @@ public struct ChatSyncOutput: Swift.Sendable {
         self.systemMessage = systemMessage
         self.systemMessageId = systemMessageId
         self.userMessageId = userMessageId
+    }
+}
+
+public struct CheckDocumentAccessInput: Swift.Sendable {
+    /// The unique identifier of the application. This is required to identify the specific Amazon Q Business application context for the document access check.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the data source. Identifies the specific data source from which the document originates. Should not be used when a document is uploaded directly with BatchPutDocument, as no dataSourceId is available or necessary.
+    public var dataSourceId: Swift.String?
+    /// The unique identifier of the document. Specifies which document's access permissions are being checked.
+    /// This member is required.
+    public var documentId: Swift.String?
+    /// The unique identifier of the index. Used to locate the correct index within the application where the document is stored.
+    /// This member is required.
+    public var indexId: Swift.String?
+    /// The unique identifier of the user. Used to check the access permissions for this specific user against the document's ACL.
+    /// This member is required.
+    public var userId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        dataSourceId: Swift.String? = nil,
+        documentId: Swift.String? = nil,
+        indexId: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.dataSourceId = dataSourceId
+        self.documentId = documentId
+        self.indexId = indexId
+        self.userId = userId
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents a group in the document's ACL, used to define access permissions for multiple users collectively.
+    public struct DocumentAclGroup: Swift.Sendable {
+        /// The name of the group in the document's ACL. This is used to identify the group when applying access rules.
+        public var name: Swift.String?
+        /// The type of the group. This indicates the scope of the group's applicability in access control.
+        public var type: QBusinessClientTypes.MembershipType?
+
+        public init(
+            name: Swift.String? = nil,
+            type: QBusinessClientTypes.MembershipType? = nil
+        ) {
+            self.name = name
+            self.type = type
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents a user in the document's ACL, used to define access permissions for individual users.
+    public struct DocumentAclUser: Swift.Sendable {
+        /// The unique identifier of the user in the document's ACL. This is used to identify the user when applying access rules.
+        public var id: Swift.String?
+        /// The type of the user. This indicates the scope of the user's applicability in access control.
+        public var type: QBusinessClientTypes.MembershipType?
+
+        public init(
+            id: Swift.String? = nil,
+            type: QBusinessClientTypes.MembershipType? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents a condition in the document's ACL, specifying access rules for users and groups.
+    public struct DocumentAclCondition: Swift.Sendable {
+        /// An array of group identifiers that this condition applies to. Groups listed here are subject to the access rule defined by this condition.
+        public var groups: [QBusinessClientTypes.DocumentAclGroup]?
+        /// The logical relation between members in the condition, determining how multiple user or group conditions are combined.
+        public var memberRelation: QBusinessClientTypes.MemberRelation?
+        /// An array of user identifiers that this condition applies to. Users listed here are subject to the access rule defined by this condition.
+        public var users: [QBusinessClientTypes.DocumentAclUser]?
+
+        public init(
+            groups: [QBusinessClientTypes.DocumentAclGroup]? = nil,
+            memberRelation: QBusinessClientTypes.MemberRelation? = nil,
+            users: [QBusinessClientTypes.DocumentAclUser]? = nil
+        ) {
+            self.groups = groups
+            self.memberRelation = memberRelation
+            self.users = users
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents membership rules in the document's ACL, defining how users or groups are associated with access permissions.
+    public struct DocumentAclMembership: Swift.Sendable {
+        /// An array of conditions that define the membership rules. Each condition specifies criteria for users or groups to be included in this membership.
+        public var conditions: [QBusinessClientTypes.DocumentAclCondition]?
+        /// The logical relation between members in the membership rule, determining how multiple conditions are combined.
+        public var memberRelation: QBusinessClientTypes.MemberRelation?
+
+        public init(
+            conditions: [QBusinessClientTypes.DocumentAclCondition]? = nil,
+            memberRelation: QBusinessClientTypes.MemberRelation? = nil
+        ) {
+            self.conditions = conditions
+            self.memberRelation = memberRelation
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents the Access Control List (ACL) for a document, containing both allowlist and denylist conditions.
+    public struct DocumentAcl: Swift.Sendable {
+        /// The allowlist conditions for the document. Users or groups matching these conditions are granted access to the document.
+        public var allowlist: QBusinessClientTypes.DocumentAclMembership?
+        /// The denylist conditions for the document. Users or groups matching these conditions are denied access to the document, overriding allowlist permissions.
+        public var denyList: QBusinessClientTypes.DocumentAclMembership?
+
+        public init(
+            allowlist: QBusinessClientTypes.DocumentAclMembership? = nil,
+            denyList: QBusinessClientTypes.DocumentAclMembership? = nil
+        ) {
+            self.allowlist = allowlist
+            self.denyList = denyList
+        }
+    }
+}
+
+public struct CheckDocumentAccessOutput: Swift.Sendable {
+    /// The Access Control List (ACL) associated with the document. Includes allowlist and denylist conditions that determine user access.
+    public var documentAcl: QBusinessClientTypes.DocumentAcl?
+    /// A boolean value indicating whether the specified user has access to the document, either direct access or transitive access via groups and aliases attached to the document.
+    public var hasAccess: Swift.Bool?
+    /// An array of aliases associated with the user. This includes both global and local aliases, each with a name and type.
+    public var userAliases: [QBusinessClientTypes.AssociatedUser]?
+    /// An array of groups the user is part of for the specified data source. Each group has a name and type.
+    public var userGroups: [QBusinessClientTypes.AssociatedGroup]?
+
+    public init(
+        documentAcl: QBusinessClientTypes.DocumentAcl? = nil,
+        hasAccess: Swift.Bool? = nil,
+        userAliases: [QBusinessClientTypes.AssociatedUser]? = nil,
+        userGroups: [QBusinessClientTypes.AssociatedGroup]? = nil
+    ) {
+        self.documentAcl = documentAcl
+        self.hasAccess = hasAccess
+        self.userAliases = userAliases
+        self.userGroups = userGroups
     }
 }
 
@@ -5018,8 +6466,7 @@ extension QBusinessClientTypes {
 
         public init(
             systemMessageOverride: Swift.String? = nil
-        )
-        {
+        ) {
             self.systemMessageOverride = systemMessageOverride
         }
     }
@@ -5037,8 +6484,7 @@ extension QBusinessClientTypes {
         public init(
             dataSourceId: Swift.String? = nil,
             indexId: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataSourceId = dataSourceId
             self.indexId = indexId
         }
@@ -5054,10 +6500,35 @@ extension QBusinessClientTypes {
 
         public init(
             eligibleDataSources: [QBusinessClientTypes.EligibleDataSource]? = nil
-        )
-        {
+        ) {
             self.eligibleDataSources = eligibleDataSources
         }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Specifies a retriever as the content source for a search.
+    public struct RetrieverContentSource: Swift.Sendable {
+        /// The unique identifier of the retriever to use as the content source.
+        /// This member is required.
+        public var retrieverId: Swift.String?
+
+        public init(
+            retrieverId: Swift.String? = nil
+        ) {
+            self.retrieverId = retrieverId
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Specifies the source of content to search in.
+    public enum ContentSource: Swift.Sendable {
+        /// The retriever to use as the content source.
+        case retriever(QBusinessClientTypes.RetrieverContentSource)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -5076,12 +6547,151 @@ extension QBusinessClientTypes {
             conversationId: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.conversationId = conversationId
             self.startTime = startTime
             self.title = title
         }
+    }
+}
+
+public struct CreateAnonymousWebExperienceUrlInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business application environment attached to the web experience.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The duration of the session associated with the unique URL for the web experience.
+    public var sessionDurationInMinutes: Swift.Int?
+    /// The identifier of the web experience.
+    /// This member is required.
+    public var webExperienceId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        sessionDurationInMinutes: Swift.Int? = nil,
+        webExperienceId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.sessionDurationInMinutes = sessionDurationInMinutes
+        self.webExperienceId = webExperienceId
+    }
+}
+
+public struct CreateAnonymousWebExperienceUrlOutput: Swift.Sendable {
+    /// The unique URL for accessing the web experience. This URL can only be used once and must be used within 5 minutes after it's generated.
+    public var anonymousUrl: Swift.String?
+
+    public init(
+        anonymousUrl: Swift.String? = nil
+    ) {
+        self.anonymousUrl = anonymousUrl
+    }
+}
+
+public struct CreateChatResponseConfigurationInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application for which to create the new chat response configuration.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// A unique, case-sensitive identifier to ensure idempotency of the request. This helps prevent the same configuration from being created multiple times if retries occur.
+    public var clientToken: Swift.String?
+    /// A human-readable name for the new chat response configuration, making it easier to identify and manage among multiple configurations.
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// A collection of response configuration settings that define how Amazon Q Business will generate and format responses to user queries in chat interactions.
+    /// This member is required.
+    public var responseConfigurations: [Swift.String: QBusinessClientTypes.ResponseConfiguration]?
+    /// A list of key-value pairs to apply as tags to the new chat response configuration, enabling categorization and management of resources across Amazon Web Services services.
+    public var tags: [QBusinessClientTypes.Tag]?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        responseConfigurations: [Swift.String: QBusinessClientTypes.ResponseConfiguration]? = nil,
+        tags: [QBusinessClientTypes.Tag]? = nil
+    ) {
+        self.applicationId = applicationId
+        self.clientToken = clientToken
+        self.displayName = displayName
+        self.responseConfigurations = responseConfigurations
+        self.tags = tags
+    }
+}
+
+public struct CreateChatResponseConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the newly created chat response configuration, which uniquely identifies the resource across all Amazon Web Services services.
+    /// This member is required.
+    public var chatResponseConfigurationArn: Swift.String?
+    /// The unique identifier assigned to a newly created chat response configuration, used for subsequent operations on this resource.
+    /// This member is required.
+    public var chatResponseConfigurationId: Swift.String?
+
+    public init(
+        chatResponseConfigurationArn: Swift.String? = nil,
+        chatResponseConfigurationId: Swift.String? = nil
+    ) {
+        self.chatResponseConfigurationArn = chatResponseConfigurationArn
+        self.chatResponseConfigurationId = chatResponseConfigurationId
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// A user or group in the IAM Identity Center instance connected to the Amazon Q Business application.
+    public enum SubscriptionPrincipal: Swift.Sendable {
+        /// The identifier of a user in the IAM Identity Center instance connected to the Amazon Q Business application.
+        case user(Swift.String)
+        /// The identifier of a group in the IAM Identity Center instance connected to the Amazon Q Business application.
+        case group(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateSubscriptionInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business application the subscription should be added to.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// A token that you provide to identify the request to create a subscription for your Amazon Q Business application.
+    public var clientToken: Swift.String?
+    /// The IAM Identity Center UserId or GroupId of a user or group in the IAM Identity Center instance connected to the Amazon Q Business application.
+    /// This member is required.
+    public var principal: QBusinessClientTypes.SubscriptionPrincipal?
+    /// The type of Amazon Q Business subscription you want to create.
+    /// This member is required.
+    public var type: QBusinessClientTypes.SubscriptionType?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        principal: QBusinessClientTypes.SubscriptionPrincipal? = nil,
+        type: QBusinessClientTypes.SubscriptionType? = nil
+    ) {
+        self.applicationId = applicationId
+        self.clientToken = clientToken
+        self.principal = principal
+        self.type = type
+    }
+}
+
+public struct CreateSubscriptionOutput: Swift.Sendable {
+    /// The type of your current Amazon Q Business subscription.
+    public var currentSubscription: QBusinessClientTypes.SubscriptionDetails?
+    /// The type of the Amazon Q Business subscription for the next month.
+    public var nextSubscription: QBusinessClientTypes.SubscriptionDetails?
+    /// The Amazon Resource Name (ARN) of the Amazon Q Business subscription created.
+    public var subscriptionArn: Swift.String?
+    /// The identifier of the Amazon Q Business subscription created.
+    public var subscriptionId: Swift.String?
+
+    public init(
+        currentSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+        nextSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+        subscriptionArn: Swift.String? = nil,
+        subscriptionId: Swift.String? = nil
+    ) {
+        self.currentSubscription = currentSubscription
+        self.nextSubscription = nextSubscription
+        self.subscriptionArn = subscriptionArn
+        self.subscriptionId = subscriptionId
     }
 }
 
@@ -5101,8 +6711,7 @@ extension QBusinessClientTypes {
             dataSourceId: Swift.String? = nil,
             indexId: Swift.String? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataSourceId = dataSourceId
             self.indexId = indexId
             self.userId = userId
@@ -5127,8 +6736,7 @@ public struct CreateUserInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         userAliases: [QBusinessClientTypes.UserAlias]? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.clientToken = clientToken
         self.userAliases = userAliases
@@ -5151,8 +6759,7 @@ extension QBusinessClientTypes {
 
         public init(
             creatorModeControl: QBusinessClientTypes.CreatorModeControl? = nil
-        )
-        {
+        ) {
             self.creatorModeControl = creatorModeControl
         }
     }
@@ -5179,8 +6786,7 @@ extension QBusinessClientTypes {
             documentsFailed: Swift.String? = nil,
             documentsModified: Swift.String? = nil,
             documentsScanned: Swift.String? = nil
-        )
-        {
+        ) {
             self.documentsAdded = documentsAdded
             self.documentsDeleted = documentsDeleted
             self.documentsFailed = documentsFailed
@@ -5261,8 +6867,7 @@ extension QBusinessClientTypes {
             metrics: QBusinessClientTypes.DataSourceSyncJobMetrics? = nil,
             startTime: Foundation.Date? = nil,
             status: QBusinessClientTypes.DataSourceSyncJobStatus? = nil
-        )
-        {
+        ) {
             self.dataSourceErrorCode = dataSourceErrorCode
             self.endTime = endTime
             self.error = error
@@ -5274,6 +6879,37 @@ extension QBusinessClientTypes {
     }
 }
 
+public struct DeleteAttachmentInput: Swift.Sendable {
+    /// The unique identifier for the Amazon Q Business application environment.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier for the attachment.
+    /// This member is required.
+    public var attachmentId: Swift.String?
+    /// The unique identifier of the conversation.
+    /// This member is required.
+    public var conversationId: Swift.String?
+    /// The unique identifier of the user involved in the conversation.
+    public var userId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        attachmentId: Swift.String? = nil,
+        conversationId: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.attachmentId = attachmentId
+        self.conversationId = conversationId
+        self.userId = userId
+    }
+}
+
+public struct DeleteAttachmentOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteChatControlsConfigurationInput: Swift.Sendable {
     /// The identifier of the application the chat controls have been configured for.
     /// This member is required.
@@ -5281,13 +6917,34 @@ public struct DeleteChatControlsConfigurationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
 
 public struct DeleteChatControlsConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteChatResponseConfigurationInput: Swift.Sendable {
+    /// The unique identifier of theAmazon Q Business application from which to delete the chat response configuration.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the chat response configuration to delete from the specified application.
+    /// This member is required.
+    public var chatResponseConfigurationId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        chatResponseConfigurationId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.chatResponseConfigurationId = chatResponseConfigurationId
+    }
+}
+
+public struct DeleteChatResponseConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -5306,8 +6963,7 @@ public struct DeleteConversationInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         conversationId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.conversationId = conversationId
         self.userId = userId
@@ -5337,8 +6993,7 @@ public struct DeleteGroupInput: Swift.Sendable {
         dataSourceId: Swift.String? = nil,
         groupName: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.groupName = groupName
@@ -5362,14 +7017,35 @@ public struct DeleteUserInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.userId = userId
     }
 }
 
 public struct DeleteUserOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisassociatePermissionInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The statement ID of the permission to remove.
+    /// This member is required.
+    public var statementId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        statementId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.statementId = statementId
+    }
+}
+
+public struct DisassociatePermissionOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -5442,8 +7118,7 @@ extension QBusinessClientTypes {
             error: QBusinessClientTypes.ErrorDetail? = nil,
             status: QBusinessClientTypes.DocumentStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.documentId = documentId
             self.error = error
@@ -5466,11 +7141,54 @@ public struct GetChatControlsConfigurationInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum HallucinationReductionControl: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [HallucinationReductionControl] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration information required to setup hallucination reduction. For more information, see [ hallucination reduction](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/hallucination-reduction.html). The hallucination reduction feature won't work if chat orchestration controls are enabled for your application.
+    public struct HallucinationReductionConfiguration: Swift.Sendable {
+        /// Controls whether hallucination reduction has been enabled or disabled for your application. The default status is DISABLED.
+        public var hallucinationReductionControl: QBusinessClientTypes.HallucinationReductionControl?
+
+        public init(
+            hallucinationReductionControl: QBusinessClientTypes.HallucinationReductionControl? = nil
+        ) {
+            self.hallucinationReductionControl = hallucinationReductionControl
+        }
     }
 }
 
@@ -5515,8 +7233,7 @@ extension QBusinessClientTypes {
         public init(
             userGroups: [Swift.String]? = nil,
             userIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.userGroups = userGroups
             self.userIds = userIds
         }
@@ -5583,8 +7300,7 @@ extension QBusinessClientTypes {
             includedUsersAndGroups: QBusinessClientTypes.UsersAndGroups? = nil,
             ruleConfiguration: QBusinessClientTypes.RuleConfiguration? = nil,
             ruleType: QBusinessClientTypes.RuleType? = nil
-        )
-        {
+        ) {
             self.excludedUsersAndGroups = excludedUsersAndGroups
             self.includedUsersAndGroups = includedUsersAndGroups
             self.ruleConfiguration = ruleConfiguration
@@ -5613,8 +7329,7 @@ extension QBusinessClientTypes {
             exampleChatMessages: [Swift.String]? = nil,
             name: Swift.String? = nil,
             rules: [QBusinessClientTypes.Rule]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.exampleChatMessages = exampleChatMessages
             self.name = name
@@ -5628,8 +7343,12 @@ public struct GetChatControlsConfigurationOutput: Swift.Sendable {
     public var blockedPhrases: QBusinessClientTypes.BlockedPhrasesConfiguration?
     /// The configuration details for CREATOR_MODE.
     public var creatorModeConfiguration: QBusinessClientTypes.AppliedCreatorModeConfiguration?
+    /// The hallucination reduction settings for your application.
+    public var hallucinationReductionConfiguration: QBusinessClientTypes.HallucinationReductionConfiguration?
     /// If the maxResults response was incomplete because there is more data to retrieve, Amazon Q Business returns a pagination token in the response. You can use this pagination token to retrieve the next set of Amazon Q Business chat controls configured.
     public var nextToken: Swift.String?
+    /// The chat response orchestration settings for your application. Chat orchestration is optimized to work for English language content. For more details on language support in Amazon Q Business, see [Supported languages](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/supported-languages.html).
+    public var orchestrationConfiguration: QBusinessClientTypes.AppliedOrchestrationConfiguration?
     /// The response scope configured for a Amazon Q Business application. This determines whether your application uses its retrieval augmented generation (RAG) system to generate answers only from your enterprise data, or also uses the large language models (LLM) knowledge to respons to end user questions in chat.
     public var responseScope: QBusinessClientTypes.ResponseScope?
     /// The topic specific controls configured for a Amazon Q Business application.
@@ -5638,16 +7357,143 @@ public struct GetChatControlsConfigurationOutput: Swift.Sendable {
     public init(
         blockedPhrases: QBusinessClientTypes.BlockedPhrasesConfiguration? = nil,
         creatorModeConfiguration: QBusinessClientTypes.AppliedCreatorModeConfiguration? = nil,
+        hallucinationReductionConfiguration: QBusinessClientTypes.HallucinationReductionConfiguration? = nil,
         nextToken: Swift.String? = nil,
+        orchestrationConfiguration: QBusinessClientTypes.AppliedOrchestrationConfiguration? = nil,
         responseScope: QBusinessClientTypes.ResponseScope? = nil,
         topicConfigurations: [QBusinessClientTypes.TopicConfiguration]? = nil
-    )
-    {
+    ) {
         self.blockedPhrases = blockedPhrases
         self.creatorModeConfiguration = creatorModeConfiguration
+        self.hallucinationReductionConfiguration = hallucinationReductionConfiguration
         self.nextToken = nextToken
+        self.orchestrationConfiguration = orchestrationConfiguration
         self.responseScope = responseScope
         self.topicConfigurations = topicConfigurations
+    }
+}
+
+public struct GetChatResponseConfigurationInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application containing the chat response configuration to retrieve.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the chat response configuration to retrieve from the specified application.
+    /// This member is required.
+    public var chatResponseConfigurationId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        chatResponseConfigurationId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.chatResponseConfigurationId = chatResponseConfigurationId
+    }
+}
+
+public struct GetChatResponseConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the retrieved chat response configuration, which uniquely identifies the resource across all Amazon Web Services services.
+    public var chatResponseConfigurationArn: Swift.String?
+    /// The unique identifier of the retrieved chat response configuration.
+    public var chatResponseConfigurationId: Swift.String?
+    /// The timestamp indicating when the chat response configuration was initially created.
+    public var createdAt: Foundation.Date?
+    /// The human-readable name of the retrieved chat response configuration, making it easier to identify among multiple configurations.
+    public var displayName: Swift.String?
+    /// The currently active configuration settings that are being used to generate responses in the Amazon Q Business application.
+    public var inUseConfiguration: QBusinessClientTypes.ChatResponseConfigurationDetail?
+    /// Information about the most recent update to the configuration, including timestamp and modification details.
+    public var lastUpdateConfiguration: QBusinessClientTypes.ChatResponseConfigurationDetail?
+
+    public init(
+        chatResponseConfigurationArn: Swift.String? = nil,
+        chatResponseConfigurationId: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        displayName: Swift.String? = nil,
+        inUseConfiguration: QBusinessClientTypes.ChatResponseConfigurationDetail? = nil,
+        lastUpdateConfiguration: QBusinessClientTypes.ChatResponseConfigurationDetail? = nil
+    ) {
+        self.chatResponseConfigurationArn = chatResponseConfigurationArn
+        self.chatResponseConfigurationId = chatResponseConfigurationId
+        self.createdAt = createdAt
+        self.displayName = displayName
+        self.inUseConfiguration = inUseConfiguration
+        self.lastUpdateConfiguration = lastUpdateConfiguration
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum OutputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case extracted
+        case raw
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OutputFormat] {
+            return [
+                .extracted,
+                .raw
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .extracted: return "EXTRACTED"
+            case .raw: return "RAW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetDocumentContentInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application containing the document. This ensures the request is scoped to the correct application environment and its associated security policies.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The identifier of the data source from which the document was ingested. This field is not present if the document is ingested by directly calling the BatchPutDocument API. If the document is from a file-upload data source, the datasource will be "uploaded-docs-file-stat-datasourceid".
+    public var dataSourceId: Swift.String?
+    /// The unique identifier of the document that is indexed via BatchPutDocument API or file-upload or connector sync. It is also found in chat or chatSync response.
+    /// This member is required.
+    public var documentId: Swift.String?
+    /// The identifier of the index where documents are indexed.
+    /// This member is required.
+    public var indexId: Swift.String?
+    /// Document outputFormat. Defaults to RAW if not selected.
+    public var outputFormat: QBusinessClientTypes.OutputFormat?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        dataSourceId: Swift.String? = nil,
+        documentId: Swift.String? = nil,
+        indexId: Swift.String? = nil,
+        outputFormat: QBusinessClientTypes.OutputFormat? = nil
+    ) {
+        self.applicationId = applicationId
+        self.dataSourceId = dataSourceId
+        self.documentId = documentId
+        self.indexId = indexId
+        self.outputFormat = outputFormat
+    }
+}
+
+public struct GetDocumentContentOutput: Swift.Sendable {
+    /// The MIME type of the document content. When outputFormat is RAW, this corresponds to the original document's MIME type (e.g., application/pdf, text/plain, application/vnd.openxmlformats-officedocument.wordprocessingml.document). When outputFormat is EXTRACTED, the MIME type is always application/json.
+    /// This member is required.
+    public var mimeType: Swift.String?
+    /// A pre-signed URL that provides temporary access to download the document content directly from Amazon Q Business. The URL expires after 5 minutes for security purposes. This URL is generated only after successful ACL validation.
+    /// This member is required.
+    public var presignedUrl: Swift.String?
+
+    public init(
+        mimeType: Swift.String? = nil,
+        presignedUrl: Swift.String? = nil
+    ) {
+        self.mimeType = mimeType
+        self.presignedUrl = presignedUrl
     }
 }
 
@@ -5669,8 +7515,7 @@ public struct GetGroupInput: Swift.Sendable {
         dataSourceId: Swift.String? = nil,
         groupName: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.groupName = groupName
@@ -5731,8 +7576,7 @@ extension QBusinessClientTypes {
             errorDetail: QBusinessClientTypes.ErrorDetail? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             status: QBusinessClientTypes.GroupStatus? = nil
-        )
-        {
+        ) {
             self.errorDetail = errorDetail
             self.lastUpdatedAt = lastUpdatedAt
             self.status = status
@@ -5749,10 +7593,98 @@ public struct GetGroupOutput: Swift.Sendable {
     public init(
         status: QBusinessClientTypes.GroupStatusDetail? = nil,
         statusHistory: [QBusinessClientTypes.GroupStatusDetail]? = nil
-    )
-    {
+    ) {
         self.status = status
         self.statusHistory = statusHistory
+    }
+}
+
+/// The requested media object is too large to be returned.
+public struct MediaTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "MediaTooLargeException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct GetMediaInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business which contains the media object.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The identifier of the Amazon Q Business conversation.
+    /// This member is required.
+    public var conversationId: Swift.String?
+    /// The identifier of the media object. You can find this in the sourceAttributions returned by the Chat, ChatSync, and ListMessages API responses.
+    /// This member is required.
+    public var mediaId: Swift.String?
+    /// The identifier of the Amazon Q Business message.
+    /// This member is required.
+    public var messageId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        conversationId: Swift.String? = nil,
+        mediaId: Swift.String? = nil,
+        messageId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.conversationId = conversationId
+        self.mediaId = mediaId
+        self.messageId = messageId
+    }
+}
+
+public struct GetMediaOutput: Swift.Sendable {
+    /// The base64-encoded bytes of the media object.
+    public var mediaBytes: Foundation.Data?
+    /// The MIME type of the media object (image/png).
+    public var mediaMimeType: Swift.String?
+
+    public init(
+        mediaBytes: Foundation.Data? = nil,
+        mediaMimeType: Swift.String? = nil
+    ) {
+        self.mediaBytes = mediaBytes
+        self.mediaMimeType = mediaMimeType
+    }
+}
+
+public struct GetPolicyInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+    }
+}
+
+public struct GetPolicyOutput: Swift.Sendable {
+    /// The JSON representation of the permission policy.
+    public var policy: Swift.String?
+
+    public init(
+        policy: Swift.String? = nil
+    ) {
+        self.policy = policy
     }
 }
 
@@ -5767,8 +7699,7 @@ public struct GetUserInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.userId = userId
     }
@@ -5780,9 +7711,86 @@ public struct GetUserOutput: Swift.Sendable {
 
     public init(
         userAliases: [QBusinessClientTypes.UserAlias]? = nil
-    )
-    {
+    ) {
         self.userAliases = userAliases
+    }
+}
+
+public struct ListAttachmentsInput: Swift.Sendable {
+    /// The unique identifier for the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the Amazon Q Business web experience conversation.
+    public var conversationId: Swift.String?
+    /// The maximum number of attachements to return.
+    public var maxResults: Swift.Int?
+    /// If the number of attachments returned exceeds maxResults, Amazon Q Business returns a next token as a pagination token to retrieve the next set of attachments.
+    public var nextToken: Swift.String?
+    /// The unique identifier of the user involved in the Amazon Q Business web experience conversation.
+    public var userId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        conversationId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        userId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.conversationId = conversationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.userId = userId
+    }
+}
+
+public struct ListAttachmentsOutput: Swift.Sendable {
+    /// An array of information on one or more attachments.
+    public var attachments: [QBusinessClientTypes.Attachment]?
+    /// If the response is truncated, Amazon Q Business returns this token, which you can use in a later request to list the next set of attachments.
+    public var nextToken: Swift.String?
+
+    public init(
+        attachments: [QBusinessClientTypes.Attachment]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.attachments = attachments
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListChatResponseConfigurationsInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application for which to list available chat response configurations.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The maximum number of chat response configurations to return in a single response. This parameter helps control pagination of results when many configurations exist.
+    public var maxResults: Swift.Int?
+    /// A pagination token used to retrieve the next set of results when the number of configurations exceeds the specified maxResults value.
+    public var nextToken: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListChatResponseConfigurationsOutput: Swift.Sendable {
+    /// A list of chat response configuration summaries, each containing key information about an available configuration in the specified application.
+    public var chatResponseConfigurations: [QBusinessClientTypes.ChatResponseConfiguration]?
+    /// A pagination token that can be used in a subsequent request to retrieve additional chat response configurations if the results were truncated due to the maxResults parameter.
+    public var nextToken: Swift.String?
+
+    public init(
+        chatResponseConfigurations: [QBusinessClientTypes.ChatResponseConfiguration]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.chatResponseConfigurations = chatResponseConfigurations
+        self.nextToken = nextToken
     }
 }
 
@@ -5802,8 +7810,7 @@ public struct ListConversationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5820,8 +7827,7 @@ public struct ListConversationsOutput: Swift.Sendable {
     public init(
         conversations: [QBusinessClientTypes.Conversation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.conversations = conversations
         self.nextToken = nextToken
     }
@@ -5857,8 +7863,7 @@ public struct ListDataSourceSyncJobsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         statusFilter: QBusinessClientTypes.DataSourceSyncJobStatus? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.endTime = endTime
@@ -5879,8 +7884,7 @@ public struct ListDataSourceSyncJobsOutput: Swift.Sendable {
     public init(
         history: [QBusinessClientTypes.DataSourceSyncJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.history = history
         self.nextToken = nextToken
     }
@@ -5906,8 +7910,7 @@ public struct ListDocumentsInput: Swift.Sendable {
         indexId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceIds = dataSourceIds
         self.indexId = indexId
@@ -5925,8 +7928,7 @@ public struct ListDocumentsOutput: Swift.Sendable {
     public init(
         documentDetailList: [QBusinessClientTypes.DocumentDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentDetailList = documentDetailList
         self.nextToken = nextToken
     }
@@ -5956,8 +7958,7 @@ public struct ListGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         updatedEarlierThan: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.indexId = indexId
@@ -5976,8 +7977,7 @@ extension QBusinessClientTypes {
 
         public init(
             groupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupName = groupName
         }
     }
@@ -5992,8 +7992,7 @@ public struct ListGroupsOutput: Swift.Sendable {
     public init(
         items: [QBusinessClientTypes.GroupSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -6008,7 +8007,7 @@ public struct ListMessagesInput: Swift.Sendable {
     public var conversationId: Swift.String?
     /// The maximum number of messages to return.
     public var maxResults: Swift.Int?
-    /// If the number of retrievers returned exceeds maxResults, Amazon Q Business returns a next token as a pagination token to retrieve the next set of messages.
+    /// If the number of messages returned exceeds maxResults, Amazon Q Business returns a next token as a pagination token to retrieve the next set of messages.
     public var nextToken: Swift.String?
     /// The identifier of the user involved in the Amazon Q Business web experience conversation.
     public var userId: Swift.String?
@@ -6019,8 +8018,7 @@ public struct ListMessagesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.conversationId = conversationId
         self.maxResults = maxResults
@@ -6088,8 +8086,7 @@ extension QBusinessClientTypes {
             sourceAttribution: [QBusinessClientTypes.SourceAttribution?]? = nil,
             time: Foundation.Date? = nil,
             type: QBusinessClientTypes.MessageType? = nil
-        )
-        {
+        ) {
             self.actionExecution = actionExecution
             self.actionReview = actionReview
             self.attachments = attachments
@@ -6111,10 +8108,241 @@ public struct ListMessagesOutput: Swift.Sendable {
     public init(
         messages: [QBusinessClientTypes.Message]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.messages = messages
         self.nextToken = nextToken
+    }
+}
+
+public struct ListPluginActionsInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business application the plugin is attached to.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The maximum number of plugin actions to return.
+    public var maxResults: Swift.Int?
+    /// If the number of plugin actions returned exceeds maxResults, Amazon Q Business returns a next token as a pagination token to retrieve the next set of plugin actions.
+    public var nextToken: Swift.String?
+    /// The identifier of the Amazon Q Business plugin.
+    /// This member is required.
+    public var pluginId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        pluginId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.pluginId = pluginId
+    }
+}
+
+public struct ListPluginActionsOutput: Swift.Sendable {
+    /// An array of information on one or more plugin actions.
+    public var items: [QBusinessClientTypes.ActionSummary]?
+    /// If the response is truncated, Amazon Q Business returns this token, which you can use in a later request to list the next set of plugin actions.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [QBusinessClientTypes.ActionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListPluginTypeActionsInput: Swift.Sendable {
+    /// The maximum number of plugins to return.
+    public var maxResults: Swift.Int?
+    /// If the number of plugins returned exceeds maxResults, Amazon Q Business returns a next token as a pagination token to retrieve the next set of plugins.
+    public var nextToken: Swift.String?
+    /// The type of the plugin.
+    /// This member is required.
+    public var pluginType: QBusinessClientTypes.PluginType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        pluginType: QBusinessClientTypes.PluginType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.pluginType = pluginType
+    }
+}
+
+public struct ListPluginTypeActionsOutput: Swift.Sendable {
+    /// An array of information on one or more plugins.
+    public var items: [QBusinessClientTypes.ActionSummary]?
+    /// If the response is truncated, Amazon Q Business returns this token, which you can use in a later request to list the next set of plugins.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [QBusinessClientTypes.ActionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListPluginTypeMetadataInput: Swift.Sendable {
+    /// The maximum number of plugin metadata items to return.
+    public var maxResults: Swift.Int?
+    /// If the metadata returned exceeds maxResults, Amazon Q Business returns a next token as a pagination token to retrieve the next set of metadata.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension QBusinessClientTypes {
+
+    public enum PluginTypeCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case communication
+        case crm
+        case productivity
+        case projectManagement
+        case ticketingManagement
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PluginTypeCategory] {
+            return [
+                .communication,
+                .crm,
+                .productivity,
+                .projectManagement,
+                .ticketingManagement
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .communication: return "Communication"
+            case .crm: return "Customer relationship management (CRM)"
+            case .productivity: return "Productivity"
+            case .projectManagement: return "Project management"
+            case .ticketingManagement: return "Ticketing and incident management"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Summary metadata information for a Amazon Q Business plugin.
+    public struct PluginTypeMetadataSummary: Swift.Sendable {
+        /// The category of the plugin type.
+        public var category: QBusinessClientTypes.PluginTypeCategory?
+        /// The description assigned by Amazon Q Business to a plugin. You can't modify this value.
+        public var description: Swift.String?
+        /// The type of the plugin.
+        public var type: QBusinessClientTypes.PluginType?
+
+        public init(
+            category: QBusinessClientTypes.PluginTypeCategory? = nil,
+            description: Swift.String? = nil,
+            type: QBusinessClientTypes.PluginType? = nil
+        ) {
+            self.category = category
+            self.description = description
+            self.type = type
+        }
+    }
+}
+
+public struct ListPluginTypeMetadataOutput: Swift.Sendable {
+    /// An array of information on plugin metadata.
+    public var items: [QBusinessClientTypes.PluginTypeMetadataSummary]?
+    /// If the response is truncated, Amazon Q Business returns this token, which you can use in a later request to list the next set of plugin metadata.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [QBusinessClientTypes.PluginTypeMetadataSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListSubscriptionsInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business application linked to the subscription.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The maximum number of Amazon Q Business subscriptions to return.
+    public var maxResults: Swift.Int?
+    /// If the maxResults response was incomplete because there is more data to retrieve, Amazon Q Business returns a pagination token in the response. You can use this pagination token to retrieve the next set of Amazon Q Business subscriptions.
+    public var nextToken: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Information about an Amazon Q Business subscription. Subscriptions are used to provide access for an IAM Identity Center user or a group to an Amazon Q Business application. Amazon Q Business offers two subscription tiers: Q_LITE and Q_BUSINESS. Subscription tier determines feature access for the user. For more information on subscriptions and pricing tiers, see [Amazon Q Business pricing](https://aws.amazon.com/q/business/pricing/).
+    public struct Subscription: Swift.Sendable {
+        /// The type of your current Amazon Q Business subscription.
+        public var currentSubscription: QBusinessClientTypes.SubscriptionDetails?
+        /// The type of the Amazon Q Business subscription for the next month.
+        public var nextSubscription: QBusinessClientTypes.SubscriptionDetails?
+        /// The IAM Identity Center UserId or GroupId of a user or group in the IAM Identity Center instance connected to the Amazon Q Business application.
+        public var principal: QBusinessClientTypes.SubscriptionPrincipal?
+        /// The Amazon Resource Name (ARN) of the Amazon Q Business subscription that was updated.
+        public var subscriptionArn: Swift.String?
+        /// The identifier of the Amazon Q Business subscription to be updated.
+        public var subscriptionId: Swift.String?
+
+        public init(
+            currentSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+            nextSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+            principal: QBusinessClientTypes.SubscriptionPrincipal? = nil,
+            subscriptionArn: Swift.String? = nil,
+            subscriptionId: Swift.String? = nil
+        ) {
+            self.currentSubscription = currentSubscription
+            self.nextSubscription = nextSubscription
+            self.principal = principal
+            self.subscriptionArn = subscriptionArn
+            self.subscriptionId = subscriptionId
+        }
+    }
+}
+
+public struct ListSubscriptionsOutput: Swift.Sendable {
+    /// If the response is truncated, Amazon Q Business returns this token. You can use this token in a subsequent request to retrieve the next set of subscriptions.
+    public var nextToken: Swift.String?
+    /// An array of summary information on the subscriptions configured for an Amazon Q Business application.
+    public var subscriptions: [QBusinessClientTypes.Subscription]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        subscriptions: [QBusinessClientTypes.Subscription]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.subscriptions = subscriptions
     }
 }
 
@@ -6125,8 +8353,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
     }
 }
@@ -6137,8 +8364,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [QBusinessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -6251,8 +8477,7 @@ extension QBusinessClientTypes {
             reason: QBusinessClientTypes.MessageUsefulnessReason? = nil,
             submittedAt: Foundation.Date? = nil,
             usefulness: QBusinessClientTypes.MessageUsefulness? = nil
-        )
-        {
+        ) {
             self.comment = comment
             self.reason = reason
             self.submittedAt = submittedAt
@@ -6285,8 +8510,7 @@ public struct PutFeedbackInput: Swift.Sendable {
         messageId: Swift.String? = nil,
         messageUsefulness: QBusinessClientTypes.MessageUsefulnessFeedback? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.conversationId = conversationId
         self.messageCopiedAt = messageCopiedAt
@@ -6309,8 +8533,7 @@ extension QBusinessClientTypes {
         public init(
             groupName: Swift.String? = nil,
             type: QBusinessClientTypes.MembershipType? = nil
-        )
-        {
+        ) {
             self.groupName = groupName
             self.type = type
         }
@@ -6330,8 +8553,7 @@ extension QBusinessClientTypes {
         public init(
             type: QBusinessClientTypes.MembershipType? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.userId = userId
         }
@@ -6353,8 +8575,7 @@ extension QBusinessClientTypes {
             memberGroups: [QBusinessClientTypes.MemberGroup]? = nil,
             memberUsers: [QBusinessClientTypes.MemberUser]? = nil,
             s3PathForGroupMembers: QBusinessClientTypes.S3? = nil
-        )
-        {
+        ) {
             self.memberGroups = memberGroups
             self.memberUsers = memberUsers
             self.s3PathForGroupMembers = s3PathForGroupMembers
@@ -6377,7 +8598,7 @@ public struct PutGroupInput: Swift.Sendable {
     /// The identifier of the index in which you want to map users to their groups.
     /// This member is required.
     public var indexId: Swift.String?
-    /// The Amazon Resource Name (ARN) of an IAM role that has access to the S3 file that contains your list of users that belong to a group.The Amazon Resource Name (ARN) of an IAM role that has access to the S3 file that contains your list of users that belong to a group.
+    /// The Amazon Resource Name (ARN) of an IAM role that has access to the S3 file that contains your list of users that belong to a group.
     public var roleArn: Swift.String?
     /// The type of the group.
     /// This member is required.
@@ -6391,8 +8612,7 @@ public struct PutGroupInput: Swift.Sendable {
         indexId: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         type: QBusinessClientTypes.MembershipType? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.groupMembers = groupMembers
@@ -6406,6 +8626,109 @@ public struct PutGroupInput: Swift.Sendable {
 public struct PutGroupOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension QBusinessClientTypes {
+
+    public enum ScoreConfidence: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case notAvailable
+        case veryHigh
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoreConfidence] {
+            return [
+                .high,
+                .low,
+                .medium,
+                .notAvailable,
+                .veryHigh
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .notAvailable: return "NOT_AVAILABLE"
+            case .veryHigh: return "VERY_HIGH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Provides information about the relevance score of content.
+    public struct ScoreAttributes: Swift.Sendable {
+        /// The confidence level of the relevance score.
+        public var scoreConfidence: QBusinessClientTypes.ScoreConfidence?
+
+        public init(
+            scoreConfidence: QBusinessClientTypes.ScoreConfidence? = nil
+        ) {
+            self.scoreConfidence = scoreConfidence
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Represents a piece of content that is relevant to a search query.
+    public struct RelevantContent: Swift.Sendable {
+        /// The actual content of the relevant item.
+        public var content: Swift.String?
+        /// Additional attributes of the document containing the relevant content.
+        public var documentAttributes: [QBusinessClientTypes.DocumentAttribute]?
+        /// The unique identifier of the document containing the relevant content.
+        public var documentId: Swift.String?
+        /// The title of the document containing the relevant content.
+        public var documentTitle: Swift.String?
+        /// The URI of the document containing the relevant content.
+        public var documentUri: Swift.String?
+        /// Attributes related to the relevance score of the content.
+        public var scoreAttributes: QBusinessClientTypes.ScoreAttributes?
+
+        public init(
+            content: Swift.String? = nil,
+            documentAttributes: [QBusinessClientTypes.DocumentAttribute]? = nil,
+            documentId: Swift.String? = nil,
+            documentTitle: Swift.String? = nil,
+            documentUri: Swift.String? = nil,
+            scoreAttributes: QBusinessClientTypes.ScoreAttributes? = nil
+        ) {
+            self.content = content
+            self.documentAttributes = documentAttributes
+            self.documentId = documentId
+            self.documentTitle = documentTitle
+            self.documentUri = documentUri
+            self.scoreAttributes = scoreAttributes
+        }
+    }
+}
+
+public struct SearchRelevantContentOutput: Swift.Sendable {
+    /// The token to use to retrieve the next set of results, if there are any.
+    public var nextToken: Swift.String?
+    /// The list of relevant content items found.
+    public var relevantContent: [QBusinessClientTypes.RelevantContent]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        relevantContent: [QBusinessClientTypes.RelevantContent]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.relevantContent = relevantContent
+    }
 }
 
 public struct StartDataSourceSyncJobInput: Swift.Sendable {
@@ -6423,8 +8746,7 @@ public struct StartDataSourceSyncJobInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         dataSourceId: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.indexId = indexId
@@ -6437,8 +8759,7 @@ public struct StartDataSourceSyncJobOutput: Swift.Sendable {
 
     public init(
         executionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionId = executionId
     }
 }
@@ -6458,8 +8779,7 @@ public struct StopDataSourceSyncJobInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         dataSourceId: Swift.String? = nil,
         indexId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSourceId = dataSourceId
         self.indexId = indexId
@@ -6482,8 +8802,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [QBusinessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -6505,8 +8824,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -6515,6 +8833,22 @@ public struct UntagResourceInput: Swift.Sendable {
 public struct UntagResourceOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension QBusinessClientTypes {
+
+    /// Configuration information required to enable chat orchestration for your Amazon Q Business application. Chat orchestration is optimized to work for English language content. For more details on language support in Amazon Q Business, see [Supported languages](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/supported-languages.html).
+    public struct OrchestrationConfiguration: Swift.Sendable {
+        /// Status information about whether chat orchestration is activated or deactivated for your Amazon Q Business application.
+        /// This member is required.
+        public var control: QBusinessClientTypes.OrchestrationControl?
+
+        public init(
+            control: QBusinessClientTypes.OrchestrationControl? = nil
+        ) {
+            self.control = control
+        }
+    }
 }
 
 public struct UpdateChatControlsConfigurationInput: Swift.Sendable {
@@ -6527,6 +8861,10 @@ public struct UpdateChatControlsConfigurationInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The configuration details for CREATOR_MODE.
     public var creatorModeConfiguration: QBusinessClientTypes.CreatorModeConfiguration?
+    /// The hallucination reduction settings for your application.
+    public var hallucinationReductionConfiguration: QBusinessClientTypes.HallucinationReductionConfiguration?
+    /// The chat response orchestration settings for your application.
+    public var orchestrationConfiguration: QBusinessClientTypes.OrchestrationConfiguration?
     /// The response scope configured for your application. This determines whether your application uses its retrieval augmented generation (RAG) system to generate answers only from your enterprise data, or also uses the large language models (LLM) knowledge to respons to end user questions in chat.
     public var responseScope: QBusinessClientTypes.ResponseScope?
     /// The configured topic specific chat controls you want to update.
@@ -6539,15 +8877,18 @@ public struct UpdateChatControlsConfigurationInput: Swift.Sendable {
         blockedPhrasesConfigurationUpdate: QBusinessClientTypes.BlockedPhrasesConfigurationUpdate? = nil,
         clientToken: Swift.String? = nil,
         creatorModeConfiguration: QBusinessClientTypes.CreatorModeConfiguration? = nil,
+        hallucinationReductionConfiguration: QBusinessClientTypes.HallucinationReductionConfiguration? = nil,
+        orchestrationConfiguration: QBusinessClientTypes.OrchestrationConfiguration? = nil,
         responseScope: QBusinessClientTypes.ResponseScope? = nil,
         topicConfigurationsToCreateOrUpdate: [QBusinessClientTypes.TopicConfiguration]? = nil,
         topicConfigurationsToDelete: [QBusinessClientTypes.TopicConfiguration]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.blockedPhrasesConfigurationUpdate = blockedPhrasesConfigurationUpdate
         self.clientToken = clientToken
         self.creatorModeConfiguration = creatorModeConfiguration
+        self.hallucinationReductionConfiguration = hallucinationReductionConfiguration
+        self.orchestrationConfiguration = orchestrationConfiguration
         self.responseScope = responseScope
         self.topicConfigurationsToCreateOrUpdate = topicConfigurationsToCreateOrUpdate
         self.topicConfigurationsToDelete = topicConfigurationsToDelete
@@ -6557,6 +8898,82 @@ public struct UpdateChatControlsConfigurationInput: Swift.Sendable {
 public struct UpdateChatControlsConfigurationOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct UpdateChatResponseConfigurationInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application containing the chat response configuration to update.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The unique identifier of the chat response configuration to update within the specified application.
+    /// This member is required.
+    public var chatResponseConfigurationId: Swift.String?
+    /// A unique, case-sensitive identifier to ensure idempotency of the request. This helps prevent the same update from being processed multiple times if retries occur.
+    public var clientToken: Swift.String?
+    /// The new human-readable name to assign to the chat response configuration, making it easier to identify among multiple configurations.
+    public var displayName: Swift.String?
+    /// The updated collection of response configuration settings that define how Amazon Q Business generates and formats responses to user queries.
+    /// This member is required.
+    public var responseConfigurations: [Swift.String: QBusinessClientTypes.ResponseConfiguration]?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        chatResponseConfigurationId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        responseConfigurations: [Swift.String: QBusinessClientTypes.ResponseConfiguration]? = nil
+    ) {
+        self.applicationId = applicationId
+        self.chatResponseConfigurationId = chatResponseConfigurationId
+        self.clientToken = clientToken
+        self.displayName = displayName
+        self.responseConfigurations = responseConfigurations
+    }
+}
+
+public struct UpdateChatResponseConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateSubscriptionInput: Swift.Sendable {
+    /// The identifier of the Amazon Q Business application where the subscription update should take effect.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The identifier of the Amazon Q Business subscription to be updated.
+    /// This member is required.
+    public var subscriptionId: Swift.String?
+    /// The type of the Amazon Q Business subscription to be updated.
+    /// This member is required.
+    public var type: QBusinessClientTypes.SubscriptionType?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        subscriptionId: Swift.String? = nil,
+        type: QBusinessClientTypes.SubscriptionType? = nil
+    ) {
+        self.applicationId = applicationId
+        self.subscriptionId = subscriptionId
+        self.type = type
+    }
+}
+
+public struct UpdateSubscriptionOutput: Swift.Sendable {
+    /// The type of your current Amazon Q Business subscription.
+    public var currentSubscription: QBusinessClientTypes.SubscriptionDetails?
+    /// The type of the Amazon Q Business subscription for the next month.
+    public var nextSubscription: QBusinessClientTypes.SubscriptionDetails?
+    /// The Amazon Resource Name (ARN) of the Amazon Q Business subscription that was updated.
+    public var subscriptionArn: Swift.String?
+
+    public init(
+        currentSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+        nextSubscription: QBusinessClientTypes.SubscriptionDetails? = nil,
+        subscriptionArn: Swift.String? = nil
+    ) {
+        self.currentSubscription = currentSubscription
+        self.nextSubscription = nextSubscription
+        self.subscriptionArn = subscriptionArn
+    }
 }
 
 public struct UpdateUserInput: Swift.Sendable {
@@ -6576,8 +8993,7 @@ public struct UpdateUserInput: Swift.Sendable {
         userAliasesToDelete: [QBusinessClientTypes.UserAlias]? = nil,
         userAliasesToUpdate: [QBusinessClientTypes.UserAlias]? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.userAliasesToDelete = userAliasesToDelete
         self.userAliasesToUpdate = userAliasesToUpdate
@@ -6597,8 +9013,7 @@ public struct UpdateUserOutput: Swift.Sendable {
         userAliasesAdded: [QBusinessClientTypes.UserAlias]? = nil,
         userAliasesDeleted: [QBusinessClientTypes.UserAlias]? = nil,
         userAliasesUpdated: [QBusinessClientTypes.UserAlias]? = nil
-    )
-    {
+    ) {
         self.userAliasesAdded = userAliasesAdded
         self.userAliasesDeleted = userAliasesDeleted
         self.userAliasesUpdated = userAliasesUpdated
@@ -6641,8 +9056,7 @@ extension QBusinessClientTypes {
             lessThanOrEquals: QBusinessClientTypes.DocumentAttribute? = nil,
             notFilter: QBusinessClientTypes.AttributeFilter? = nil,
             orAllFilters: [QBusinessClientTypes.AttributeFilter]? = nil
-        )
-        {
+        ) {
             self.andAllFilters = andAllFilters
             self.containsAll = containsAll
             self.containsAny = containsAny
@@ -6653,6 +9067,22 @@ extension QBusinessClientTypes {
             self.lessThanOrEquals = lessThanOrEquals
             self.notFilter = notFilter
             self.orAllFilters = orAllFilters
+        }
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Specifies filters to apply to an allowed action.
+    public struct ActionFilterConfiguration: Swift.Sendable {
+        /// Enables filtering of responses based on document attributes or metadata fields.
+        /// This member is required.
+        public var documentAttributeFilter: QBusinessClientTypes.AttributeFilter?
+
+        public init(
+            documentAttributeFilter: QBusinessClientTypes.AttributeFilter? = nil
+        ) {
+            self.documentAttributeFilter = documentAttributeFilter
         }
     }
 }
@@ -6681,8 +9111,7 @@ extension QBusinessClientTypes {
             attributeFilter: QBusinessClientTypes.AttributeFilter? = nil,
             chatMode: QBusinessClientTypes.ChatMode? = nil,
             chatModeConfiguration: QBusinessClientTypes.ChatModeConfiguration? = nil
-        )
-        {
+        ) {
             self.attributeFilter = attributeFilter
             self.chatMode = chatMode
             self.chatModeConfiguration = chatModeConfiguration
@@ -6702,16 +9131,16 @@ public struct ChatSyncInput: Swift.Sendable {
     public var attributeFilter: QBusinessClientTypes.AttributeFilter?
     /// An authentication verification event response by a third party authentication server to Amazon Q Business.
     public var authChallengeResponse: QBusinessClientTypes.AuthChallengeResponse?
-    /// The chat modes available to an Amazon Q Business end user.
+    /// The chatMode parameter determines the chat modes available to Amazon Q Business users:
     ///
-    /// * RETRIEVAL_MODE - The default chat mode for an Amazon Q Business application. When this mode is enabled, Amazon Q Business generates responses only from data sources connected to an Amazon Q Business application.
+    /// * RETRIEVAL_MODE - If you choose this mode, Amazon Q generates responses solely from the data sources connected and indexed by the application. If an answer is not found in the data sources or there are no data sources available, Amazon Q will respond with a "No Answer Found" message, unless LLM knowledge has been enabled. In that case, Amazon Q will generate a response from the LLM knowledge
     ///
-    /// * CREATOR_MODE - By selecting this mode, users can choose to generate responses only from the LLM knowledge, without consulting connected data sources, for a chat request.
+    /// * CREATOR_MODE - By selecting this mode, you can choose to generate responses only from the LLM knowledge. You can also attach files and have Amazon Q generate a response based on the data in those files. If the attached files do not contain an answer for the query, Amazon Q will automatically fall back to generating a response from the LLM knowledge.
     ///
-    /// * PLUGIN_MODE - By selecting this mode, users can choose to use plugins in chat.
+    /// * PLUGIN_MODE - By selecting this mode, users can choose to use plugins in chat to get their responses.
     ///
     ///
-    /// For more information, see [Admin controls and guardrails](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/guardrails.html), [Plugins](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/plugins.html), and [Conversation settings](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/using-web-experience.html#chat-source-scope).
+    /// If none of the modes are selected, Amazon Q will only respond using the information from the attached files. For more information, see [Admin controls and guardrails](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/guardrails.html), [Plugins](https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/plugins.html), and [Response sources](https://docs.aws.amazon.com/amazonq/latest/business-use-dg/using-web-experience.html#chat-source-scope).
     public var chatMode: QBusinessClientTypes.ChatMode?
     /// The chat mode configuration for an Amazon Q Business application.
     public var chatModeConfiguration: QBusinessClientTypes.ChatModeConfiguration?
@@ -6742,8 +9171,7 @@ public struct ChatSyncInput: Swift.Sendable {
         userGroups: [Swift.String]? = nil,
         userId: Swift.String? = nil,
         userMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionExecution = actionExecution
         self.applicationId = applicationId
         self.attachments = attachments
@@ -6757,6 +9185,60 @@ public struct ChatSyncInput: Swift.Sendable {
         self.userGroups = userGroups
         self.userId = userId
         self.userMessage = userMessage
+    }
+}
+
+public struct SearchRelevantContentInput: Swift.Sendable {
+    /// The unique identifier of the Amazon Q Business application to search.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// Enables filtering of responses based on document attributes or metadata fields.
+    public var attributeFilter: QBusinessClientTypes.AttributeFilter?
+    /// The source of content to search in.
+    /// This member is required.
+    public var contentSource: QBusinessClientTypes.ContentSource?
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. (You received this token from a previous call.)
+    public var nextToken: Swift.String?
+    /// The text to search for.
+    /// This member is required.
+    public var queryText: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        attributeFilter: QBusinessClientTypes.AttributeFilter? = nil,
+        contentSource: QBusinessClientTypes.ContentSource? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        queryText: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.attributeFilter = attributeFilter
+        self.contentSource = contentSource
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.queryText = queryText
+    }
+}
+
+extension QBusinessClientTypes {
+
+    /// Specifies an allowed action and its associated filter configuration.
+    public struct ActionConfiguration: Swift.Sendable {
+        /// The Amazon Q Business action that is allowed.
+        /// This member is required.
+        public var action: Swift.String?
+        /// The filter configuration for the action, if any.
+        public var filterConfiguration: QBusinessClientTypes.ActionFilterConfiguration?
+
+        public init(
+            action: Swift.String? = nil,
+            filterConfiguration: QBusinessClientTypes.ActionFilterConfiguration? = nil
+        ) {
+            self.action = action
+            self.filterConfiguration = filterConfiguration
+        }
     }
 }
 
@@ -6805,8 +9287,7 @@ public struct ChatInput: Swift.Sendable {
         parentMessageId: Swift.String? = nil,
         userGroups: [Swift.String]? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.clientToken = clientToken
         self.conversationId = conversationId
@@ -6814,6 +9295,147 @@ public struct ChatInput: Swift.Sendable {
         self.parentMessageId = parentMessageId
         self.userGroups = userGroups
         self.userId = userId
+    }
+}
+
+public struct CreateDataAccessorInput: Swift.Sendable {
+    /// A list of action configurations specifying the allowed actions and any associated filters.
+    /// This member is required.
+    public var actionConfigurations: [QBusinessClientTypes.ActionConfiguration]?
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The authentication configuration details for the data accessor. This specifies how the ISV will authenticate when accessing data through this data accessor.
+    public var authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail?
+    /// A unique, case-sensitive identifier you provide to ensure idempotency of the request.
+    public var clientToken: Swift.String?
+    /// A friendly name for the data accessor.
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role for the ISV that will be accessing the data.
+    /// This member is required.
+    public var principal: Swift.String?
+    /// The tags to associate with the data accessor.
+    public var tags: [QBusinessClientTypes.Tag]?
+
+    public init(
+        actionConfigurations: [QBusinessClientTypes.ActionConfiguration]? = nil,
+        applicationId: Swift.String? = nil,
+        authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail? = nil,
+        clientToken: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        principal: Swift.String? = nil,
+        tags: [QBusinessClientTypes.Tag]? = nil
+    ) {
+        self.actionConfigurations = actionConfigurations
+        self.applicationId = applicationId
+        self.authenticationDetail = authenticationDetail
+        self.clientToken = clientToken
+        self.displayName = displayName
+        self.principal = principal
+        self.tags = tags
+    }
+}
+
+extension CreateDataAccessorInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateDataAccessorInput(actionConfigurations: \(Swift.String(describing: actionConfigurations)), applicationId: \(Swift.String(describing: applicationId)), authenticationDetail: \(Swift.String(describing: authenticationDetail)), clientToken: \(Swift.String(describing: clientToken)), principal: \(Swift.String(describing: principal)), tags: \(Swift.String(describing: tags)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetDataAccessorOutput: Swift.Sendable {
+    /// The list of action configurations specifying the allowed actions and any associated filters.
+    public var actionConfigurations: [QBusinessClientTypes.ActionConfiguration]?
+    /// The unique identifier of the Amazon Q Business application associated with this data accessor.
+    public var applicationId: Swift.String?
+    /// The authentication configuration details for the data accessor. This specifies how the ISV authenticates when accessing data through this data accessor.
+    public var authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail?
+    /// The timestamp when the data accessor was created.
+    public var createdAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the data accessor.
+    public var dataAccessorArn: Swift.String?
+    /// The unique identifier of the data accessor.
+    public var dataAccessorId: Swift.String?
+    /// The friendly name of the data accessor.
+    public var displayName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center application associated with this data accessor.
+    public var idcApplicationArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role for the ISV associated with this data accessor.
+    public var principal: Swift.String?
+    /// The timestamp when the data accessor was last updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        actionConfigurations: [QBusinessClientTypes.ActionConfiguration]? = nil,
+        applicationId: Swift.String? = nil,
+        authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail? = nil,
+        createdAt: Foundation.Date? = nil,
+        dataAccessorArn: Swift.String? = nil,
+        dataAccessorId: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        idcApplicationArn: Swift.String? = nil,
+        principal: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.actionConfigurations = actionConfigurations
+        self.applicationId = applicationId
+        self.authenticationDetail = authenticationDetail
+        self.createdAt = createdAt
+        self.dataAccessorArn = dataAccessorArn
+        self.dataAccessorId = dataAccessorId
+        self.displayName = displayName
+        self.idcApplicationArn = idcApplicationArn
+        self.principal = principal
+        self.updatedAt = updatedAt
+    }
+}
+
+extension GetDataAccessorOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDataAccessorOutput(actionConfigurations: \(Swift.String(describing: actionConfigurations)), applicationId: \(Swift.String(describing: applicationId)), authenticationDetail: \(Swift.String(describing: authenticationDetail)), createdAt: \(Swift.String(describing: createdAt)), dataAccessorArn: \(Swift.String(describing: dataAccessorArn)), dataAccessorId: \(Swift.String(describing: dataAccessorId)), idcApplicationArn: \(Swift.String(describing: idcApplicationArn)), principal: \(Swift.String(describing: principal)), updatedAt: \(Swift.String(describing: updatedAt)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateDataAccessorInput: Swift.Sendable {
+    /// The updated list of action configurations specifying the allowed actions and any associated filters.
+    /// This member is required.
+    public var actionConfigurations: [QBusinessClientTypes.ActionConfiguration]?
+    /// The unique identifier of the Amazon Q Business application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The updated authentication configuration details for the data accessor. This specifies how the ISV will authenticate when accessing data through this data accessor.
+    public var authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail?
+    /// The unique identifier of the data accessor to update.
+    /// This member is required.
+    public var dataAccessorId: Swift.String?
+    /// The updated friendly name for the data accessor.
+    public var displayName: Swift.String?
+
+    public init(
+        actionConfigurations: [QBusinessClientTypes.ActionConfiguration]? = nil,
+        applicationId: Swift.String? = nil,
+        authenticationDetail: QBusinessClientTypes.DataAccessorAuthenticationDetail? = nil,
+        dataAccessorId: Swift.String? = nil,
+        displayName: Swift.String? = nil
+    ) {
+        self.actionConfigurations = actionConfigurations
+        self.applicationId = applicationId
+        self.authenticationDetail = authenticationDetail
+        self.dataAccessorId = dataAccessorId
+        self.displayName = displayName
+    }
+}
+
+extension UpdateDataAccessorInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateDataAccessorInput(actionConfigurations: \(Swift.String(describing: actionConfigurations)), applicationId: \(Swift.String(describing: applicationId)), authenticationDetail: \(Swift.String(describing: authenticationDetail)), dataAccessorId: \(Swift.String(describing: dataAccessorId)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+extension AssociatePermissionInput {
+
+    static func urlPathProvider(_ value: AssociatePermissionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/policy"
     }
 }
 
@@ -6840,6 +9462,19 @@ extension BatchPutDocumentInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/indices/\(indexId.urlPercentEncoding())/documents"
+    }
+}
+
+extension CancelSubscriptionInput {
+
+    static func urlPathProvider(_ value: CancelSubscriptionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let subscriptionId = value.subscriptionId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/subscriptions/\(subscriptionId.urlPercentEncoding())"
     }
 }
 
@@ -6912,10 +9547,74 @@ extension ChatSyncInput {
     }
 }
 
+extension CheckDocumentAccessInput {
+
+    static func urlPathProvider(_ value: CheckDocumentAccessInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let indexId = value.indexId else {
+            return nil
+        }
+        guard let userId = value.userId else {
+            return nil
+        }
+        guard let documentId = value.documentId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/index/\(indexId.urlPercentEncoding())/users/\(userId.urlPercentEncoding())/documents/\(documentId.urlPercentEncoding())/check-document-access"
+    }
+}
+
+extension CheckDocumentAccessInput {
+
+    static func queryItemProvider(_ value: CheckDocumentAccessInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let dataSourceId = value.dataSourceId {
+            let dataSourceIdQueryItem = Smithy.URIQueryItem(name: "dataSourceId".urlPercentEncoding(), value: Swift.String(dataSourceId).urlPercentEncoding())
+            items.append(dataSourceIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension CreateAnonymousWebExperienceUrlInput {
+
+    static func urlPathProvider(_ value: CreateAnonymousWebExperienceUrlInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let webExperienceId = value.webExperienceId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/experiences/\(webExperienceId.urlPercentEncoding())/anonymous-url"
+    }
+}
+
 extension CreateApplicationInput {
 
     static func urlPathProvider(_ value: CreateApplicationInput) -> Swift.String? {
         return "/applications"
+    }
+}
+
+extension CreateChatResponseConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateChatResponseConfigurationInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/chatresponseconfigurations"
+    }
+}
+
+extension CreateDataAccessorInput {
+
+    static func urlPathProvider(_ value: CreateDataAccessorInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataaccessors"
     }
 }
 
@@ -6962,6 +9661,16 @@ extension CreateRetrieverInput {
     }
 }
 
+extension CreateSubscriptionInput {
+
+    static func urlPathProvider(_ value: CreateSubscriptionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/subscriptions"
+    }
+}
+
 extension CreateUserInput {
 
     static func urlPathProvider(_ value: CreateUserInput) -> Swift.String? {
@@ -6992,6 +9701,34 @@ extension DeleteApplicationInput {
     }
 }
 
+extension DeleteAttachmentInput {
+
+    static func urlPathProvider(_ value: DeleteAttachmentInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let conversationId = value.conversationId else {
+            return nil
+        }
+        guard let attachmentId = value.attachmentId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/conversations/\(conversationId.urlPercentEncoding())/attachments/\(attachmentId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteAttachmentInput {
+
+    static func queryItemProvider(_ value: DeleteAttachmentInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let userId = value.userId {
+            let userIdQueryItem = Smithy.URIQueryItem(name: "userId".urlPercentEncoding(), value: Swift.String(userId).urlPercentEncoding())
+            items.append(userIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteChatControlsConfigurationInput {
 
     static func urlPathProvider(_ value: DeleteChatControlsConfigurationInput) -> Swift.String? {
@@ -6999,6 +9736,19 @@ extension DeleteChatControlsConfigurationInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/chatcontrols"
+    }
+}
+
+extension DeleteChatResponseConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteChatResponseConfigurationInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let chatResponseConfigurationId = value.chatResponseConfigurationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/chatresponseconfigurations/\(chatResponseConfigurationId.urlPercentEncoding())"
     }
 }
 
@@ -7024,6 +9774,19 @@ extension DeleteConversationInput {
             items.append(userIdQueryItem)
         }
         return items
+    }
+}
+
+extension DeleteDataAccessorInput {
+
+    static func urlPathProvider(_ value: DeleteDataAccessorInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let dataAccessorId = value.dataAccessorId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataaccessors/\(dataAccessorId.urlPercentEncoding())"
     }
 }
 
@@ -7136,6 +9899,19 @@ extension DeleteWebExperienceInput {
     }
 }
 
+extension DisassociatePermissionInput {
+
+    static func urlPathProvider(_ value: DisassociatePermissionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let statementId = value.statementId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/policy/\(statementId.urlPercentEncoding())"
+    }
+}
+
 extension GetApplicationInput {
 
     static func urlPathProvider(_ value: GetApplicationInput) -> Swift.String? {
@@ -7172,6 +9948,32 @@ extension GetChatControlsConfigurationInput {
     }
 }
 
+extension GetChatResponseConfigurationInput {
+
+    static func urlPathProvider(_ value: GetChatResponseConfigurationInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let chatResponseConfigurationId = value.chatResponseConfigurationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/chatresponseconfigurations/\(chatResponseConfigurationId.urlPercentEncoding())"
+    }
+}
+
+extension GetDataAccessorInput {
+
+    static func urlPathProvider(_ value: GetDataAccessorInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let dataAccessorId = value.dataAccessorId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataaccessors/\(dataAccessorId.urlPercentEncoding())"
+    }
+}
+
 extension GetDataSourceInput {
 
     static func urlPathProvider(_ value: GetDataSourceInput) -> Swift.String? {
@@ -7185,6 +9987,38 @@ extension GetDataSourceInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/indices/\(indexId.urlPercentEncoding())/datasources/\(dataSourceId.urlPercentEncoding())"
+    }
+}
+
+extension GetDocumentContentInput {
+
+    static func urlPathProvider(_ value: GetDocumentContentInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let indexId = value.indexId else {
+            return nil
+        }
+        guard let documentId = value.documentId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/index/\(indexId.urlPercentEncoding())/documents/\(documentId.urlPercentEncoding())/content"
+    }
+}
+
+extension GetDocumentContentInput {
+
+    static func queryItemProvider(_ value: GetDocumentContentInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let dataSourceId = value.dataSourceId {
+            let dataSourceIdQueryItem = Smithy.URIQueryItem(name: "dataSourceId".urlPercentEncoding(), value: Swift.String(dataSourceId).urlPercentEncoding())
+            items.append(dataSourceIdQueryItem)
+        }
+        if let outputFormat = value.outputFormat {
+            let outputFormatQueryItem = Smithy.URIQueryItem(name: "outputFormat".urlPercentEncoding(), value: Swift.String(outputFormat.rawValue).urlPercentEncoding())
+            items.append(outputFormatQueryItem)
+        }
+        return items
     }
 }
 
@@ -7229,6 +10063,25 @@ extension GetIndexInput {
     }
 }
 
+extension GetMediaInput {
+
+    static func urlPathProvider(_ value: GetMediaInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let conversationId = value.conversationId else {
+            return nil
+        }
+        guard let messageId = value.messageId else {
+            return nil
+        }
+        guard let mediaId = value.mediaId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/conversations/\(conversationId.urlPercentEncoding())/messages/\(messageId.urlPercentEncoding())/media/\(mediaId.urlPercentEncoding())"
+    }
+}
+
 extension GetPluginInput {
 
     static func urlPathProvider(_ value: GetPluginInput) -> Swift.String? {
@@ -7239,6 +10092,16 @@ extension GetPluginInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/plugins/\(pluginId.urlPercentEncoding())"
+    }
+}
+
+extension GetPolicyInput {
+
+    static func urlPathProvider(_ value: GetPolicyInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/policy"
     }
 }
 
@@ -7304,6 +10167,66 @@ extension ListApplicationsInput {
     }
 }
 
+extension ListAttachmentsInput {
+
+    static func urlPathProvider(_ value: ListAttachmentsInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/attachments"
+    }
+}
+
+extension ListAttachmentsInput {
+
+    static func queryItemProvider(_ value: ListAttachmentsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let conversationId = value.conversationId {
+            let conversationIdQueryItem = Smithy.URIQueryItem(name: "conversationId".urlPercentEncoding(), value: Swift.String(conversationId).urlPercentEncoding())
+            items.append(conversationIdQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let userId = value.userId {
+            let userIdQueryItem = Smithy.URIQueryItem(name: "userId".urlPercentEncoding(), value: Swift.String(userId).urlPercentEncoding())
+            items.append(userIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListChatResponseConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListChatResponseConfigurationsInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/chatresponseconfigurations"
+    }
+}
+
+extension ListChatResponseConfigurationsInput {
+
+    static func queryItemProvider(_ value: ListChatResponseConfigurationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListConversationsInput {
 
     static func urlPathProvider(_ value: ListConversationsInput) -> Swift.String? {
@@ -7329,6 +10252,32 @@ extension ListConversationsInput {
         if let userId = value.userId {
             let userIdQueryItem = Smithy.URIQueryItem(name: "userId".urlPercentEncoding(), value: Swift.String(userId).urlPercentEncoding())
             items.append(userIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDataAccessorsInput {
+
+    static func urlPathProvider(_ value: ListDataAccessorsInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataaccessors"
+    }
+}
+
+extension ListDataAccessorsInput {
+
+    static func queryItemProvider(_ value: ListDataAccessorsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
         }
         return items
     }
@@ -7540,6 +10489,35 @@ extension ListMessagesInput {
     }
 }
 
+extension ListPluginActionsInput {
+
+    static func urlPathProvider(_ value: ListPluginActionsInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let pluginId = value.pluginId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/plugins/\(pluginId.urlPercentEncoding())/actions"
+    }
+}
+
+extension ListPluginActionsInput {
+
+    static func queryItemProvider(_ value: ListPluginActionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListPluginsInput {
 
     static func urlPathProvider(_ value: ListPluginsInput) -> Swift.String? {
@@ -7566,6 +10544,55 @@ extension ListPluginsInput {
     }
 }
 
+extension ListPluginTypeActionsInput {
+
+    static func urlPathProvider(_ value: ListPluginTypeActionsInput) -> Swift.String? {
+        guard let pluginType = value.pluginType else {
+            return nil
+        }
+        return "/pluginTypes/\(pluginType.rawValue.urlPercentEncoding())/actions"
+    }
+}
+
+extension ListPluginTypeActionsInput {
+
+    static func queryItemProvider(_ value: ListPluginTypeActionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListPluginTypeMetadataInput {
+
+    static func urlPathProvider(_ value: ListPluginTypeMetadataInput) -> Swift.String? {
+        return "/pluginTypeMetadata"
+    }
+}
+
+extension ListPluginTypeMetadataInput {
+
+    static func queryItemProvider(_ value: ListPluginTypeMetadataInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListRetrieversInput {
 
     static func urlPathProvider(_ value: ListRetrieversInput) -> Swift.String? {
@@ -7579,6 +10606,32 @@ extension ListRetrieversInput {
 extension ListRetrieversInput {
 
     static func queryItemProvider(_ value: ListRetrieversInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSubscriptionsInput {
+
+    static func urlPathProvider(_ value: ListSubscriptionsInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/subscriptions"
+    }
+}
+
+extension ListSubscriptionsInput {
+
+    static func queryItemProvider(_ value: ListSubscriptionsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -7666,6 +10719,16 @@ extension PutGroupInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/indices/\(indexId.urlPercentEncoding())/groups"
+    }
+}
+
+extension SearchRelevantContentInput {
+
+    static func urlPathProvider(_ value: SearchRelevantContentInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/relevant-content"
     }
 }
 
@@ -7757,6 +10820,32 @@ extension UpdateChatControlsConfigurationInput {
     }
 }
 
+extension UpdateChatResponseConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateChatResponseConfigurationInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let chatResponseConfigurationId = value.chatResponseConfigurationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/chatresponseconfigurations/\(chatResponseConfigurationId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateDataAccessorInput {
+
+    static func urlPathProvider(_ value: UpdateDataAccessorInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let dataAccessorId = value.dataAccessorId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataaccessors/\(dataAccessorId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateDataSourceInput {
 
     static func urlPathProvider(_ value: UpdateDataSourceInput) -> Swift.String? {
@@ -7812,6 +10901,19 @@ extension UpdateRetrieverInput {
     }
 }
 
+extension UpdateSubscriptionInput {
+
+    static func urlPathProvider(_ value: UpdateSubscriptionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let subscriptionId = value.subscriptionId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/subscriptions/\(subscriptionId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateUserInput {
 
     static func urlPathProvider(_ value: UpdateUserInput) -> Swift.String? {
@@ -7835,6 +10937,17 @@ extension UpdateWebExperienceInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/experiences/\(webExperienceId.urlPercentEncoding())"
+    }
+}
+
+extension AssociatePermissionInput {
+
+    static func write(value: AssociatePermissionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actions"].writeList(value.actions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["conditions"].writeList(value.conditions, memberWritingClosure: QBusinessClientTypes.PermissionCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["principal"].write(value.principal)
+        try writer["statementId"].write(value.statementId)
     }
 }
 
@@ -7874,6 +10987,14 @@ extension ChatSyncInput {
     }
 }
 
+extension CreateAnonymousWebExperienceUrlInput {
+
+    static func write(value: CreateAnonymousWebExperienceUrlInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sessionDurationInMinutes"].write(value.sessionDurationInMinutes)
+    }
+}
+
 extension CreateApplicationInput {
 
     static func write(value: CreateApplicationInput?, to writer: SmithyJSON.Writer) throws {
@@ -7889,7 +11010,32 @@ extension CreateApplicationInput {
         try writer["identityType"].write(value.identityType)
         try writer["personalizationConfiguration"].write(value.personalizationConfiguration, with: QBusinessClientTypes.PersonalizationConfiguration.write(value:to:))
         try writer["qAppsConfiguration"].write(value.qAppsConfiguration, with: QBusinessClientTypes.QAppsConfiguration.write(value:to:))
+        try writer["quickSightConfiguration"].write(value.quickSightConfiguration, with: QBusinessClientTypes.QuickSightConfiguration.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: QBusinessClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateChatResponseConfigurationInput {
+
+    static func write(value: CreateChatResponseConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["displayName"].write(value.displayName)
+        try writer["responseConfigurations"].writeMap(value.responseConfigurations, valueWritingClosure: QBusinessClientTypes.ResponseConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: QBusinessClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateDataAccessorInput {
+
+    static func write(value: CreateDataAccessorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionConfigurations"].writeList(value.actionConfigurations, memberWritingClosure: QBusinessClientTypes.ActionConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["authenticationDetail"].write(value.authenticationDetail, with: QBusinessClientTypes.DataAccessorAuthenticationDetail.write(value:to:))
+        try writer["clientToken"].write(value.clientToken)
+        try writer["displayName"].write(value.displayName)
+        try writer["principal"].write(value.principal)
         try writer["tags"].writeList(value.tags, memberWritingClosure: QBusinessClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -7903,6 +11049,7 @@ extension CreateDataSourceInput {
         try writer["description"].write(value.description)
         try writer["displayName"].write(value.displayName)
         try writer["documentEnrichmentConfiguration"].write(value.documentEnrichmentConfiguration, with: QBusinessClientTypes.DocumentEnrichmentConfiguration.write(value:to:))
+        try writer["mediaExtractionConfiguration"].write(value.mediaExtractionConfiguration, with: QBusinessClientTypes.MediaExtractionConfiguration.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
         try writer["syncSchedule"].write(value.syncSchedule)
         try writer["tags"].writeList(value.tags, memberWritingClosure: QBusinessClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -7950,6 +11097,16 @@ extension CreateRetrieverInput {
     }
 }
 
+extension CreateSubscriptionInput {
+
+    static func write(value: CreateSubscriptionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["principal"].write(value.principal, with: QBusinessClientTypes.SubscriptionPrincipal.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
 extension CreateUserInput {
 
     static func write(value: CreateUserInput?, to writer: SmithyJSON.Writer) throws {
@@ -7964,7 +11121,9 @@ extension CreateWebExperienceInput {
 
     static func write(value: CreateWebExperienceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["browserExtensionConfiguration"].write(value.browserExtensionConfiguration, with: QBusinessClientTypes.BrowserExtensionConfiguration.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["customizationConfiguration"].write(value.customizationConfiguration, with: QBusinessClientTypes.CustomizationConfiguration.write(value:to:))
         try writer["identityProviderConfiguration"].write(value.identityProviderConfiguration, with: QBusinessClientTypes.IdentityProviderConfiguration.write(value:to:))
         try writer["origins"].writeList(value.origins, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
@@ -7994,6 +11153,18 @@ extension PutGroupInput {
         try writer["groupName"].write(value.groupName)
         try writer["roleArn"].write(value.roleArn)
         try writer["type"].write(value.type)
+    }
+}
+
+extension SearchRelevantContentInput {
+
+    static func write(value: SearchRelevantContentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeFilter"].write(value.attributeFilter, with: QBusinessClientTypes.AttributeFilter.write(value:to:))
+        try writer["contentSource"].write(value.contentSource, with: QBusinessClientTypes.ContentSource.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["queryText"].write(value.queryText)
     }
 }
 
@@ -8027,9 +11198,31 @@ extension UpdateChatControlsConfigurationInput {
         try writer["blockedPhrasesConfigurationUpdate"].write(value.blockedPhrasesConfigurationUpdate, with: QBusinessClientTypes.BlockedPhrasesConfigurationUpdate.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
         try writer["creatorModeConfiguration"].write(value.creatorModeConfiguration, with: QBusinessClientTypes.CreatorModeConfiguration.write(value:to:))
+        try writer["hallucinationReductionConfiguration"].write(value.hallucinationReductionConfiguration, with: QBusinessClientTypes.HallucinationReductionConfiguration.write(value:to:))
+        try writer["orchestrationConfiguration"].write(value.orchestrationConfiguration, with: QBusinessClientTypes.OrchestrationConfiguration.write(value:to:))
         try writer["responseScope"].write(value.responseScope)
         try writer["topicConfigurationsToCreateOrUpdate"].writeList(value.topicConfigurationsToCreateOrUpdate, memberWritingClosure: QBusinessClientTypes.TopicConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["topicConfigurationsToDelete"].writeList(value.topicConfigurationsToDelete, memberWritingClosure: QBusinessClientTypes.TopicConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension UpdateChatResponseConfigurationInput {
+
+    static func write(value: UpdateChatResponseConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["displayName"].write(value.displayName)
+        try writer["responseConfigurations"].writeMap(value.responseConfigurations, valueWritingClosure: QBusinessClientTypes.ResponseConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateDataAccessorInput {
+
+    static func write(value: UpdateDataAccessorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionConfigurations"].writeList(value.actionConfigurations, memberWritingClosure: QBusinessClientTypes.ActionConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["authenticationDetail"].write(value.authenticationDetail, with: QBusinessClientTypes.DataAccessorAuthenticationDetail.write(value:to:))
+        try writer["displayName"].write(value.displayName)
     }
 }
 
@@ -8041,6 +11234,7 @@ extension UpdateDataSourceInput {
         try writer["description"].write(value.description)
         try writer["displayName"].write(value.displayName)
         try writer["documentEnrichmentConfiguration"].write(value.documentEnrichmentConfiguration, with: QBusinessClientTypes.DocumentEnrichmentConfiguration.write(value:to:))
+        try writer["mediaExtractionConfiguration"].write(value.mediaExtractionConfiguration, with: QBusinessClientTypes.MediaExtractionConfiguration.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
         try writer["syncSchedule"].write(value.syncSchedule)
         try writer["vpcConfiguration"].write(value.vpcConfiguration, with: QBusinessClientTypes.DataSourceVpcConfiguration.write(value:to:))
@@ -8080,6 +11274,14 @@ extension UpdateRetrieverInput {
     }
 }
 
+extension UpdateSubscriptionInput {
+
+    static func write(value: UpdateSubscriptionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+    }
+}
+
 extension UpdateUserInput {
 
     static func write(value: UpdateUserInput?, to writer: SmithyJSON.Writer) throws {
@@ -8094,6 +11296,8 @@ extension UpdateWebExperienceInput {
     static func write(value: UpdateWebExperienceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["authenticationConfiguration"].write(value.authenticationConfiguration, with: QBusinessClientTypes.WebExperienceAuthConfiguration.write(value:to:))
+        try writer["browserExtensionConfiguration"].write(value.browserExtensionConfiguration, with: QBusinessClientTypes.BrowserExtensionConfiguration.write(value:to:))
+        try writer["customizationConfiguration"].write(value.customizationConfiguration, with: QBusinessClientTypes.CustomizationConfiguration.write(value:to:))
         try writer["identityProviderConfiguration"].write(value.identityProviderConfiguration, with: QBusinessClientTypes.IdentityProviderConfiguration.write(value:to:))
         try writer["origins"].writeList(value.origins, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
@@ -8101,6 +11305,18 @@ extension UpdateWebExperienceInput {
         try writer["subtitle"].write(value.subtitle)
         try writer["title"].write(value.title)
         try writer["welcomeMessage"].write(value.welcomeMessage)
+    }
+}
+
+extension AssociatePermissionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociatePermissionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociatePermissionOutput()
+        value.statement = try reader["statement"].readIfPresent()
+        return value
     }
 }
 
@@ -8124,6 +11340,20 @@ extension BatchPutDocumentOutput {
         let reader = responseReader
         var value = BatchPutDocumentOutput()
         value.failedDocuments = try reader["failedDocuments"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.FailedDocument.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CancelSubscriptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelSubscriptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelSubscriptionOutput()
+        value.currentSubscription = try reader["currentSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.nextSubscription = try reader["nextSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.subscriptionArn = try reader["subscriptionArn"].readIfPresent()
         return value
     }
 }
@@ -8160,6 +11390,33 @@ extension ChatSyncOutput {
     }
 }
 
+extension CheckDocumentAccessOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CheckDocumentAccessOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CheckDocumentAccessOutput()
+        value.documentAcl = try reader["documentAcl"].readIfPresent(with: QBusinessClientTypes.DocumentAcl.read(from:))
+        value.hasAccess = try reader["hasAccess"].readIfPresent()
+        value.userAliases = try reader["userAliases"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.AssociatedUser.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userGroups = try reader["userGroups"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.AssociatedGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateAnonymousWebExperienceUrlOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAnonymousWebExperienceUrlOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAnonymousWebExperienceUrlOutput()
+        value.anonymousUrl = try reader["anonymousUrl"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateApplicationOutput {
@@ -8169,6 +11426,33 @@ extension CreateApplicationOutput {
         var value = CreateApplicationOutput()
         value.applicationArn = try reader["applicationArn"].readIfPresent()
         value.applicationId = try reader["applicationId"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateChatResponseConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateChatResponseConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateChatResponseConfigurationOutput()
+        value.chatResponseConfigurationArn = try reader["chatResponseConfigurationArn"].readIfPresent() ?? ""
+        value.chatResponseConfigurationId = try reader["chatResponseConfigurationId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateDataAccessorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDataAccessorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDataAccessorOutput()
+        value.dataAccessorArn = try reader["dataAccessorArn"].readIfPresent() ?? ""
+        value.dataAccessorId = try reader["dataAccessorId"].readIfPresent() ?? ""
+        value.idcApplicationArn = try reader["idcApplicationArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -8226,6 +11510,21 @@ extension CreateRetrieverOutput {
     }
 }
 
+extension CreateSubscriptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSubscriptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSubscriptionOutput()
+        value.currentSubscription = try reader["currentSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.nextSubscription = try reader["nextSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.subscriptionArn = try reader["subscriptionArn"].readIfPresent()
+        value.subscriptionId = try reader["subscriptionId"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateUserOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateUserOutput {
@@ -8253,6 +11552,13 @@ extension DeleteApplicationOutput {
     }
 }
 
+extension DeleteAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAttachmentOutput {
+        return DeleteAttachmentOutput()
+    }
+}
+
 extension DeleteChatControlsConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteChatControlsConfigurationOutput {
@@ -8260,10 +11566,24 @@ extension DeleteChatControlsConfigurationOutput {
     }
 }
 
+extension DeleteChatResponseConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteChatResponseConfigurationOutput {
+        return DeleteChatResponseConfigurationOutput()
+    }
+}
+
 extension DeleteConversationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteConversationOutput {
         return DeleteConversationOutput()
+    }
+}
+
+extension DeleteDataAccessorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDataAccessorOutput {
+        return DeleteDataAccessorOutput()
     }
 }
 
@@ -8316,6 +11636,13 @@ extension DeleteWebExperienceOutput {
     }
 }
 
+extension DisassociatePermissionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociatePermissionOutput {
+        return DisassociatePermissionOutput()
+    }
+}
+
 extension GetApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetApplicationOutput {
@@ -8338,6 +11665,7 @@ extension GetApplicationOutput {
         value.identityType = try reader["identityType"].readIfPresent()
         value.personalizationConfiguration = try reader["personalizationConfiguration"].readIfPresent(with: QBusinessClientTypes.PersonalizationConfiguration.read(from:))
         value.qAppsConfiguration = try reader["qAppsConfiguration"].readIfPresent(with: QBusinessClientTypes.QAppsConfiguration.read(from:))
+        value.quickSightConfiguration = try reader["quickSightConfiguration"].readIfPresent(with: QBusinessClientTypes.QuickSightConfiguration.read(from:))
         value.roleArn = try reader["roleArn"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -8354,9 +11682,49 @@ extension GetChatControlsConfigurationOutput {
         var value = GetChatControlsConfigurationOutput()
         value.blockedPhrases = try reader["blockedPhrases"].readIfPresent(with: QBusinessClientTypes.BlockedPhrasesConfiguration.read(from:))
         value.creatorModeConfiguration = try reader["creatorModeConfiguration"].readIfPresent(with: QBusinessClientTypes.AppliedCreatorModeConfiguration.read(from:))
+        value.hallucinationReductionConfiguration = try reader["hallucinationReductionConfiguration"].readIfPresent(with: QBusinessClientTypes.HallucinationReductionConfiguration.read(from:))
         value.nextToken = try reader["nextToken"].readIfPresent()
+        value.orchestrationConfiguration = try reader["orchestrationConfiguration"].readIfPresent(with: QBusinessClientTypes.AppliedOrchestrationConfiguration.read(from:))
         value.responseScope = try reader["responseScope"].readIfPresent()
         value.topicConfigurations = try reader["topicConfigurations"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.TopicConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetChatResponseConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetChatResponseConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetChatResponseConfigurationOutput()
+        value.chatResponseConfigurationArn = try reader["chatResponseConfigurationArn"].readIfPresent()
+        value.chatResponseConfigurationId = try reader["chatResponseConfigurationId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.inUseConfiguration = try reader["inUseConfiguration"].readIfPresent(with: QBusinessClientTypes.ChatResponseConfigurationDetail.read(from:))
+        value.lastUpdateConfiguration = try reader["lastUpdateConfiguration"].readIfPresent(with: QBusinessClientTypes.ChatResponseConfigurationDetail.read(from:))
+        return value
+    }
+}
+
+extension GetDataAccessorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDataAccessorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDataAccessorOutput()
+        value.actionConfigurations = try reader["actionConfigurations"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.ActionConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.authenticationDetail = try reader["authenticationDetail"].readIfPresent(with: QBusinessClientTypes.DataAccessorAuthenticationDetail.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dataAccessorArn = try reader["dataAccessorArn"].readIfPresent()
+        value.dataAccessorId = try reader["dataAccessorId"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.idcApplicationArn = try reader["idcApplicationArn"].readIfPresent()
+        value.principal = try reader["principal"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -8378,12 +11746,26 @@ extension GetDataSourceOutput {
         value.documentEnrichmentConfiguration = try reader["documentEnrichmentConfiguration"].readIfPresent(with: QBusinessClientTypes.DocumentEnrichmentConfiguration.read(from:))
         value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
         value.indexId = try reader["indexId"].readIfPresent()
+        value.mediaExtractionConfiguration = try reader["mediaExtractionConfiguration"].readIfPresent(with: QBusinessClientTypes.MediaExtractionConfiguration.read(from:))
         value.roleArn = try reader["roleArn"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.syncSchedule = try reader["syncSchedule"].readIfPresent()
         value.type = try reader["type"].readIfPresent()
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.vpcConfiguration = try reader["vpcConfiguration"].readIfPresent(with: QBusinessClientTypes.DataSourceVpcConfiguration.read(from:))
+        return value
+    }
+}
+
+extension GetDocumentContentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDocumentContentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDocumentContentOutput()
+        value.mimeType = try reader["mimeType"].readIfPresent() ?? ""
+        value.presignedUrl = try reader["presignedUrl"].readIfPresent() ?? ""
         return value
     }
 }
@@ -8425,6 +11807,19 @@ extension GetIndexOutput {
     }
 }
 
+extension GetMediaOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetMediaOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetMediaOutput()
+        value.mediaBytes = try reader["mediaBytes"].readIfPresent()
+        value.mediaMimeType = try reader["mediaMimeType"].readIfPresent()
+        return value
+    }
+}
+
 extension GetPluginOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPluginOutput {
@@ -8444,6 +11839,18 @@ extension GetPluginOutput {
         value.state = try reader["state"].readIfPresent()
         value.type = try reader["type"].readIfPresent()
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GetPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPolicyOutput()
+        value.policy = try reader["policy"].readIfPresent()
         return value
     }
 }
@@ -8490,7 +11897,9 @@ extension GetWebExperienceOutput {
         var value = GetWebExperienceOutput()
         value.applicationId = try reader["applicationId"].readIfPresent()
         value.authenticationConfiguration = try reader["authenticationConfiguration"].readIfPresent(with: QBusinessClientTypes.WebExperienceAuthConfiguration.read(from:))
+        value.browserExtensionConfiguration = try reader["browserExtensionConfiguration"].readIfPresent(with: QBusinessClientTypes.BrowserExtensionConfiguration.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.customizationConfiguration = try reader["customizationConfiguration"].readIfPresent(with: QBusinessClientTypes.CustomizationConfiguration.read(from:))
         value.defaultEndpoint = try reader["defaultEndpoint"].readIfPresent()
         value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
         value.identityProviderConfiguration = try reader["identityProviderConfiguration"].readIfPresent(with: QBusinessClientTypes.IdentityProviderConfiguration.read(from:))
@@ -8521,6 +11930,32 @@ extension ListApplicationsOutput {
     }
 }
 
+extension ListAttachmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAttachmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAttachmentsOutput()
+        value.attachments = try reader["attachments"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.Attachment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListChatResponseConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListChatResponseConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListChatResponseConfigurationsOutput()
+        value.chatResponseConfigurations = try reader["chatResponseConfigurations"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.ChatResponseConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListConversationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConversationsOutput {
@@ -8529,6 +11964,19 @@ extension ListConversationsOutput {
         let reader = responseReader
         var value = ListConversationsOutput()
         value.conversations = try reader["conversations"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.Conversation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListDataAccessorsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDataAccessorsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDataAccessorsOutput()
+        value.dataAccessors = try reader["dataAccessors"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.DataAccessor.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
@@ -8612,6 +12060,19 @@ extension ListMessagesOutput {
     }
 }
 
+extension ListPluginActionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPluginActionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPluginActionsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.ActionSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListPluginsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPluginsOutput {
@@ -8625,6 +12086,32 @@ extension ListPluginsOutput {
     }
 }
 
+extension ListPluginTypeActionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPluginTypeActionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPluginTypeActionsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.ActionSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListPluginTypeMetadataOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPluginTypeMetadataOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPluginTypeMetadataOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.PluginTypeMetadataSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListRetrieversOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRetrieversOutput {
@@ -8634,6 +12121,19 @@ extension ListRetrieversOutput {
         var value = ListRetrieversOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.retrievers = try reader["retrievers"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.Retriever.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListSubscriptionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSubscriptionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSubscriptionsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.subscriptions = try reader["subscriptions"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.Subscription.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -8674,6 +12174,19 @@ extension PutGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutGroupOutput {
         return PutGroupOutput()
+    }
+}
+
+extension SearchRelevantContentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SearchRelevantContentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SearchRelevantContentOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.relevantContent = try reader["relevantContent"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.RelevantContent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
@@ -8724,6 +12237,20 @@ extension UpdateChatControlsConfigurationOutput {
     }
 }
 
+extension UpdateChatResponseConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateChatResponseConfigurationOutput {
+        return UpdateChatResponseConfigurationOutput()
+    }
+}
+
+extension UpdateDataAccessorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDataAccessorOutput {
+        return UpdateDataAccessorOutput()
+    }
+}
+
 extension UpdateDataSourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDataSourceOutput {
@@ -8752,6 +12279,20 @@ extension UpdateRetrieverOutput {
     }
 }
 
+extension UpdateSubscriptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSubscriptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSubscriptionOutput()
+        value.currentSubscription = try reader["currentSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.nextSubscription = try reader["nextSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.subscriptionArn = try reader["subscriptionArn"].readIfPresent()
+        return value
+    }
+}
+
 extension UpdateUserOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateUserOutput {
@@ -8773,12 +12314,32 @@ extension UpdateWebExperienceOutput {
     }
 }
 
+enum AssociatePermissionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum BatchDeleteDocumentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8797,7 +12358,7 @@ enum BatchPutDocumentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8812,16 +12373,35 @@ enum BatchPutDocumentOutputError {
     }
 }
 
+enum CancelSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ChatOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ExternalResourceException": return try ExternalResourceException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -8837,14 +12417,52 @@ enum ChatSyncOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ExternalResourceException": return try ExternalResourceException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CheckDocumentAccessOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateAnonymousWebExperienceUrlOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8857,7 +12475,47 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateChatResponseConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDataAccessorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8877,7 +12535,7 @@ enum CreateDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8897,7 +12555,7 @@ enum CreateIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8917,7 +12575,7 @@ enum CreatePluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8937,7 +12595,7 @@ enum CreateRetrieverOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8952,12 +12610,31 @@ enum CreateRetrieverOutputError {
     }
 }
 
+enum CreateSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateUserOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8977,7 +12654,7 @@ enum CreateWebExperienceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8997,7 +12674,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9011,15 +12688,53 @@ enum DeleteApplicationOutputError {
     }
 }
 
+enum DeleteAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteChatControlsConfigurationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteChatResponseConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -9034,12 +12749,32 @@ enum DeleteConversationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDataAccessorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -9053,7 +12788,7 @@ enum DeleteDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9072,7 +12807,7 @@ enum DeleteGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9091,7 +12826,7 @@ enum DeleteIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9110,7 +12845,7 @@ enum DeletePluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9129,7 +12864,7 @@ enum DeleteRetrieverOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9148,7 +12883,7 @@ enum DeleteUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9167,7 +12902,26 @@ enum DeleteWebExperienceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociatePermissionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9186,7 +12940,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9204,7 +12958,43 @@ enum GetChatControlsConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetChatResponseConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDataAccessorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9222,7 +13012,25 @@ enum GetDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDocumentContentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9240,7 +13048,7 @@ enum GetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9259,11 +13067,31 @@ enum GetIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetMediaOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
+            case "MediaTooLargeException": return try MediaTooLargeException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -9277,7 +13105,25 @@ enum GetPluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9295,7 +13141,7 @@ enum GetRetrieverOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9313,7 +13159,7 @@ enum GetUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9332,7 +13178,7 @@ enum GetWebExperienceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9350,7 +13196,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9362,12 +13208,12 @@ enum ListApplicationsOutputError {
     }
 }
 
-enum ListConversationsOutputError {
+enum ListAttachmentsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9381,12 +13227,67 @@ enum ListConversationsOutputError {
     }
 }
 
+enum ListChatResponseConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConversationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDataAccessorsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListDataSourcesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9404,10 +13305,11 @@ enum ListDataSourceSyncJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -9422,7 +13324,7 @@ enum ListDocumentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9440,7 +13342,7 @@ enum ListGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9459,7 +13361,7 @@ enum ListIndicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9477,7 +13379,7 @@ enum ListMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9491,12 +13393,12 @@ enum ListMessagesOutputError {
     }
 }
 
-enum ListPluginsOutputError {
+enum ListPluginActionsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9509,15 +13411,86 @@ enum ListPluginsOutputError {
     }
 }
 
+enum ListPluginsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListPluginTypeActionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListPluginTypeMetadataOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListRetrieversOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSubscriptionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -9532,7 +13505,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9550,7 +13523,7 @@ enum ListWebExperiencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9568,7 +13541,7 @@ enum PutFeedbackOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9586,7 +13559,7 @@ enum PutGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9601,12 +13574,31 @@ enum PutGroupOutputError {
     }
 }
 
+enum SearchRelevantContentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "LicenseNotFoundException": return try LicenseNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartDataSourceSyncJobOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9626,10 +13618,11 @@ enum StopDataSourceSyncJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -9644,7 +13637,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9663,7 +13656,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9681,7 +13674,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9700,7 +13693,7 @@ enum UpdateChatControlsConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9715,12 +13708,50 @@ enum UpdateChatControlsConfigurationOutputError {
     }
 }
 
+enum UpdateChatResponseConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateDataAccessorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateDataSourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9739,7 +13770,7 @@ enum UpdateIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9759,7 +13790,7 @@ enum UpdatePluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9779,7 +13810,7 @@ enum UpdateRetrieverOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9794,15 +13825,35 @@ enum UpdateRetrieverOutputError {
     }
 }
 
+enum UpdateSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateUserOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
@@ -9818,7 +13869,7 @@ enum UpdateWebExperienceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9832,9 +13883,22 @@ enum UpdateWebExperienceOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9847,37 +13911,9 @@ extension ConflictException {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9890,7 +13926,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9903,22 +13939,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9931,11 +13954,65 @@ extension ServiceQuotaExceededException {
     }
 }
 
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ExternalResourceException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ExternalResourceException {
+        let reader = baseError.errorBodyReader
+        var value = ExternalResourceException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension LicenseNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LicenseNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LicenseNotFoundException {
         let reader = baseError.errorBodyReader
         var value = LicenseNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MediaTooLargeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MediaTooLargeException {
+        let reader = baseError.errorBodyReader
+        var value = MediaTooLargeException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10038,60 +14115,109 @@ extension QBusinessClientTypes.ChatOutputStream {
     }
 }
 
-extension QBusinessClientTypes.FailedDocument {
+extension QBusinessClientTypes.AccessConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.FailedDocument {
+    static func write(value: QBusinessClientTypes.AccessConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessControls"].writeList(value.accessControls, memberWritingClosure: QBusinessClientTypes.AccessControl.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["memberRelation"].write(value.memberRelation)
+    }
+}
+
+extension QBusinessClientTypes.AccessControl {
+
+    static func write(value: QBusinessClientTypes.AccessControl?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["memberRelation"].write(value.memberRelation)
+        try writer["principals"].writeList(value.principals, memberWritingClosure: QBusinessClientTypes.Principal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension QBusinessClientTypes.ActionConfiguration {
+
+    static func write(value: QBusinessClientTypes.ActionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["action"].write(value.action)
+        try writer["filterConfiguration"].write(value.filterConfiguration, with: QBusinessClientTypes.ActionFilterConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.FailedDocument()
-        value.id = try reader["id"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
-        value.dataSourceId = try reader["dataSourceId"].readIfPresent()
+        var value = QBusinessClientTypes.ActionConfiguration()
+        value.action = try reader["action"].readIfPresent() ?? ""
+        value.filterConfiguration = try reader["filterConfiguration"].readIfPresent(with: QBusinessClientTypes.ActionFilterConfiguration.read(from:))
         return value
     }
 }
 
-extension QBusinessClientTypes.ErrorDetail {
+extension QBusinessClientTypes.ActionExecution {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ErrorDetail {
+    static func write(value: QBusinessClientTypes.ActionExecution?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["payload"].writeMap(value.payload, valueWritingClosure: QBusinessClientTypes.ActionExecutionPayloadField.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["payloadFieldNameSeparator"].write(value.payloadFieldNameSeparator)
+        try writer["pluginId"].write(value.pluginId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionExecution {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ErrorDetail()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
+        var value = QBusinessClientTypes.ActionExecution()
+        value.pluginId = try reader["pluginId"].readIfPresent() ?? ""
+        value.payload = try reader["payload"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.ActionExecutionPayloadField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.payloadFieldNameSeparator = try reader["payloadFieldNameSeparator"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension QBusinessClientTypes.AuthChallengeRequestEvent {
+extension QBusinessClientTypes.ActionExecutionEvent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AuthChallengeRequestEvent {
+    static func write(value: QBusinessClientTypes.ActionExecutionEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["payload"].writeMap(value.payload, valueWritingClosure: QBusinessClientTypes.ActionExecutionPayloadField.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["payloadFieldNameSeparator"].write(value.payloadFieldNameSeparator)
+        try writer["pluginId"].write(value.pluginId)
+    }
+}
+
+extension QBusinessClientTypes.ActionExecutionPayloadField {
+
+    static func write(value: QBusinessClientTypes.ActionExecutionPayloadField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionExecutionPayloadField {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.AuthChallengeRequestEvent()
-        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent() ?? ""
+        var value = QBusinessClientTypes.ActionExecutionPayloadField()
+        value.value = try reader["value"].readIfPresent() ?? [:]
         return value
     }
 }
 
-extension QBusinessClientTypes.FailedAttachmentEvent {
+extension QBusinessClientTypes.ActionFilterConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.FailedAttachmentEvent {
+    static func write(value: QBusinessClientTypes.ActionFilterConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["documentAttributeFilter"].write(value.documentAttributeFilter, with: QBusinessClientTypes.AttributeFilter.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionFilterConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.FailedAttachmentEvent()
-        value.conversationId = try reader["conversationId"].readIfPresent()
-        value.userMessageId = try reader["userMessageId"].readIfPresent()
-        value.systemMessageId = try reader["systemMessageId"].readIfPresent()
-        value.attachment = try reader["attachment"].readIfPresent(with: QBusinessClientTypes.AttachmentOutput.read(from:))
+        var value = QBusinessClientTypes.ActionFilterConfiguration()
+        value.documentAttributeFilter = try reader["documentAttributeFilter"].readIfPresent(with: QBusinessClientTypes.AttributeFilter.read(from:))
         return value
     }
 }
 
-extension QBusinessClientTypes.AttachmentOutput {
+extension QBusinessClientTypes.ActionReview {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AttachmentOutput {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionReview {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.AttachmentOutput()
-        value.name = try reader["name"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        var value = QBusinessClientTypes.ActionReview()
+        value.pluginId = try reader["pluginId"].readIfPresent()
+        value.pluginType = try reader["pluginType"].readIfPresent()
+        value.payload = try reader["payload"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.ActionReviewPayloadField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.payloadFieldNameSeparator = try reader["payloadFieldNameSeparator"].readIfPresent()
         return value
     }
 }
@@ -10141,104 +14267,59 @@ extension QBusinessClientTypes.ActionReviewPayloadFieldAllowedValue {
     }
 }
 
-extension QBusinessClientTypes.MetadataEvent {
+extension QBusinessClientTypes.ActionSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.MetadataEvent {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.MetadataEvent()
-        value.conversationId = try reader["conversationId"].readIfPresent()
-        value.userMessageId = try reader["userMessageId"].readIfPresent()
-        value.systemMessageId = try reader["systemMessageId"].readIfPresent()
-        value.sourceAttributions = try reader["sourceAttributions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: QBusinessClientTypes.SourceAttribution.read(from:)), memberNodeInfo: "member", isFlattened: false)
-        value.finalTextMessage = try reader["finalTextMessage"].readIfPresent()
+        var value = QBusinessClientTypes.ActionSummary()
+        value.actionIdentifier = try reader["actionIdentifier"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.instructionExample = try reader["instructionExample"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
         return value
     }
 }
 
-extension QBusinessClientTypes.SourceAttribution {
+extension QBusinessClientTypes.APISchema {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SourceAttribution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.SourceAttribution()
-        value.title = try reader["title"].readIfPresent()
-        value.snippet = try reader["snippet"].readIfPresent()
-        value.url = try reader["url"].readIfPresent()
-        value.citationNumber = try reader["citationNumber"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.textMessageSegments = try reader["textMessageSegments"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.TextSegment.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.TextSegment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TextSegment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.TextSegment()
-        value.beginOffset = try reader["beginOffset"].readIfPresent()
-        value.endOffset = try reader["endOffset"].readIfPresent()
-        value.snippetExcerpt = try reader["snippetExcerpt"].readIfPresent(with: QBusinessClientTypes.SnippetExcerpt.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.SnippetExcerpt {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SnippetExcerpt {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.SnippetExcerpt()
-        value.text = try reader["text"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.TextOutputEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TextOutputEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.TextOutputEvent()
-        value.conversationId = try reader["conversationId"].readIfPresent()
-        value.userMessageId = try reader["userMessageId"].readIfPresent()
-        value.systemMessageId = try reader["systemMessageId"].readIfPresent()
-        value.systemMessage = try reader["systemMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.ActionReview {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionReview {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ActionReview()
-        value.pluginId = try reader["pluginId"].readIfPresent()
-        value.pluginType = try reader["pluginType"].readIfPresent()
-        value.payload = try reader["payload"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.ActionReviewPayloadField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.payloadFieldNameSeparator = try reader["payloadFieldNameSeparator"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.AuthChallengeRequest {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AuthChallengeRequest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.AuthChallengeRequest()
-        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.EncryptionConfiguration {
-
-    static func write(value: QBusinessClientTypes.EncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: QBusinessClientTypes.APISchema?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["kmsKeyId"].write(value.kmsKeyId)
+        switch value {
+            case let .payload(payload):
+                try writer["payload"].write(payload)
+            case let .s3(s3):
+                try writer["s3"].write(s3, with: QBusinessClientTypes.S3.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.EncryptionConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.APISchema {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.EncryptionConfiguration()
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "payload":
+                return .payload(try reader["payload"].read())
+            case "s3":
+                return .s3(try reader["s3"].read(with: QBusinessClientTypes.S3.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.Application {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Application {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Application()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.identityType = try reader["identityType"].readIfPresent()
+        value.quickSightConfiguration = try reader["quickSightConfiguration"].readIfPresent(with: QBusinessClientTypes.QuickSightConfiguration.read(from:))
         return value
     }
 }
@@ -10253,33 +14334,202 @@ extension QBusinessClientTypes.AppliedAttachmentsConfiguration {
     }
 }
 
-extension QBusinessClientTypes.QAppsConfiguration {
+extension QBusinessClientTypes.AppliedCreatorModeConfiguration {
 
-    static func write(value: QBusinessClientTypes.QAppsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["qAppsControlMode"].write(value.qAppsControlMode)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.QAppsConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AppliedCreatorModeConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.QAppsConfiguration()
-        value.qAppsControlMode = try reader["qAppsControlMode"].readIfPresent() ?? .sdkUnknown("")
+        var value = QBusinessClientTypes.AppliedCreatorModeConfiguration()
+        value.creatorModeControl = try reader["creatorModeControl"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension QBusinessClientTypes.PersonalizationConfiguration {
+extension QBusinessClientTypes.AppliedOrchestrationConfiguration {
 
-    static func write(value: QBusinessClientTypes.PersonalizationConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AppliedOrchestrationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AppliedOrchestrationConfiguration()
+        value.control = try reader["control"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AssociatedGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AssociatedGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AssociatedGroup()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AssociatedUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AssociatedUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AssociatedUser()
+        value.id = try reader["id"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.Attachment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Attachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Attachment()
+        value.attachmentId = try reader["attachmentId"].readIfPresent()
+        value.conversationId = try reader["conversationId"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.copyFrom = try reader["copyFrom"].readIfPresent(with: QBusinessClientTypes.CopyFromSource.read(from:))
+        value.fileType = try reader["fileType"].readIfPresent()
+        value.fileSize = try reader["fileSize"].readIfPresent()
+        value.md5chksum = try reader["md5chksum"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AttachmentInput {
+
+    static func write(value: QBusinessClientTypes.AttachmentInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["personalizationControlMode"].write(value.personalizationControlMode)
+        try writer["copyFrom"].write(value.copyFrom, with: QBusinessClientTypes.CopyFromSource.write(value:to:))
+        try writer["data"].write(value.data)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension QBusinessClientTypes.AttachmentInputEvent {
+
+    static func write(value: QBusinessClientTypes.AttachmentInputEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attachment"].write(value.attachment, with: QBusinessClientTypes.AttachmentInput.write(value:to:))
+    }
+}
+
+extension QBusinessClientTypes.AttachmentOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AttachmentOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AttachmentOutput()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        value.attachmentId = try reader["attachmentId"].readIfPresent()
+        value.conversationId = try reader["conversationId"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AttachmentsConfiguration {
+
+    static func write(value: QBusinessClientTypes.AttachmentsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attachmentsControlMode"].write(value.attachmentsControlMode)
+    }
+}
+
+extension QBusinessClientTypes.AttributeFilter {
+
+    static func write(value: QBusinessClientTypes.AttributeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["andAllFilters"].writeList(value.andAllFilters, memberWritingClosure: QBusinessClientTypes.AttributeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["containsAll"].write(value.containsAll, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["containsAny"].write(value.containsAny, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["equalsTo"].write(value.equalsTo, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["greaterThan"].write(value.greaterThan, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["greaterThanOrEquals"].write(value.greaterThanOrEquals, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["lessThan"].write(value.lessThan, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["lessThanOrEquals"].write(value.lessThanOrEquals, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
+        try writer["notFilter"].write(value.notFilter, with: QBusinessClientTypes.AttributeFilter.write(value:to:))
+        try writer["orAllFilters"].writeList(value.orAllFilters, memberWritingClosure: QBusinessClientTypes.AttributeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.PersonalizationConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AttributeFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.PersonalizationConfiguration()
-        value.personalizationControlMode = try reader["personalizationControlMode"].readIfPresent() ?? .sdkUnknown("")
+        var value = QBusinessClientTypes.AttributeFilter()
+        value.andAllFilters = try reader["andAllFilters"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.AttributeFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.orAllFilters = try reader["orAllFilters"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.AttributeFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.notFilter = try reader["notFilter"].readIfPresent(with: QBusinessClientTypes.AttributeFilter.read(from:))
+        value.equalsTo = try reader["equalsTo"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
+        value.containsAll = try reader["containsAll"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
+        value.containsAny = try reader["containsAny"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
+        value.greaterThan = try reader["greaterThan"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
+        value.greaterThanOrEquals = try reader["greaterThanOrEquals"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
+        value.lessThan = try reader["lessThan"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
+        value.lessThanOrEquals = try reader["lessThanOrEquals"].readIfPresent(with: QBusinessClientTypes.DocumentAttribute.read(from:))
         return value
+    }
+}
+
+extension QBusinessClientTypes.AudioExtractionConfiguration {
+
+    static func write(value: QBusinessClientTypes.AudioExtractionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["audioExtractionStatus"].write(value.audioExtractionStatus)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AudioExtractionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AudioExtractionConfiguration()
+        value.audioExtractionStatus = try reader["audioExtractionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AudioSourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AudioSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AudioSourceDetails()
+        value.mediaId = try reader["mediaId"].readIfPresent()
+        value.mediaMimeType = try reader["mediaMimeType"].readIfPresent()
+        value.startTimeMilliseconds = try reader["startTimeMilliseconds"].readIfPresent()
+        value.endTimeMilliseconds = try reader["endTimeMilliseconds"].readIfPresent()
+        value.audioExtractionType = try reader["audioExtractionType"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AuthChallengeRequest {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AuthChallengeRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AuthChallengeRequest()
+        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AuthChallengeRequestEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AuthChallengeRequestEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.AuthChallengeRequestEvent()
+        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.AuthChallengeResponse {
+
+    static func write(value: QBusinessClientTypes.AuthChallengeResponse?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["responseMap"].writeMap(value.responseMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension QBusinessClientTypes.AuthChallengeResponseEvent {
+
+    static func write(value: QBusinessClientTypes.AuthChallengeResponseEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["responseMap"].writeMap(value.responseMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -10300,6 +14550,23 @@ extension QBusinessClientTypes.AutoSubscriptionConfiguration {
     }
 }
 
+extension QBusinessClientTypes.BasicAuthConfiguration {
+
+    static func write(value: QBusinessClientTypes.BasicAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["roleArn"].write(value.roleArn)
+        try writer["secretArn"].write(value.secretArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.BasicAuthConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.BasicAuthConfiguration()
+        value.secretArn = try reader["secretArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension QBusinessClientTypes.BlockedPhrasesConfiguration {
 
     static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.BlockedPhrasesConfiguration {
@@ -10311,24 +14578,1386 @@ extension QBusinessClientTypes.BlockedPhrasesConfiguration {
     }
 }
 
-extension QBusinessClientTypes.TopicConfiguration {
+extension QBusinessClientTypes.BlockedPhrasesConfigurationUpdate {
 
-    static func write(value: QBusinessClientTypes.TopicConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: QBusinessClientTypes.BlockedPhrasesConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["description"].write(value.description)
-        try writer["exampleChatMessages"].writeList(value.exampleChatMessages, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["name"].write(value.name)
-        try writer["rules"].writeList(value.rules, memberWritingClosure: QBusinessClientTypes.Rule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["blockedPhrasesToCreateOrUpdate"].writeList(value.blockedPhrasesToCreateOrUpdate, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["blockedPhrasesToDelete"].writeList(value.blockedPhrasesToDelete, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["systemMessageOverride"].write(value.systemMessageOverride)
+    }
+}
+
+extension QBusinessClientTypes.BrowserExtensionConfiguration {
+
+    static func write(value: QBusinessClientTypes.BrowserExtensionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabledBrowserExtensions"].writeList(value.enabledBrowserExtensions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<QBusinessClientTypes.BrowserExtension>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TopicConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.BrowserExtensionConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.TopicConfiguration()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.exampleChatMessages = try reader["exampleChatMessages"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.Rule.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = QBusinessClientTypes.BrowserExtensionConfiguration()
+        value.enabledBrowserExtensions = try reader["enabledBrowserExtensions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<QBusinessClientTypes.BrowserExtension>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
+    }
+}
+
+extension QBusinessClientTypes.ChatModeConfiguration {
+
+    static func write(value: QBusinessClientTypes.ChatModeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .pluginconfiguration(pluginconfiguration):
+                try writer["pluginConfiguration"].write(pluginconfiguration, with: QBusinessClientTypes.PluginConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension QBusinessClientTypes.ChatResponseConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ChatResponseConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ChatResponseConfiguration()
+        value.chatResponseConfigurationId = try reader["chatResponseConfigurationId"].readIfPresent() ?? ""
+        value.chatResponseConfigurationArn = try reader["chatResponseConfigurationArn"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent() ?? ""
+        value.responseConfigurationSummary = try reader["responseConfigurationSummary"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ChatResponseConfigurationDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ChatResponseConfigurationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ChatResponseConfigurationDetail()
+        value.responseConfigurations = try reader["responseConfigurations"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.ResponseConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseConfigurationSummary = try reader["responseConfigurationSummary"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ConfigurationEvent {
+
+    static func write(value: QBusinessClientTypes.ConfigurationEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeFilter"].write(value.attributeFilter, with: QBusinessClientTypes.AttributeFilter.write(value:to:))
+        try writer["chatMode"].write(value.chatMode)
+        try writer["chatModeConfiguration"].write(value.chatModeConfiguration, with: QBusinessClientTypes.ChatModeConfiguration.write(value:to:))
+    }
+}
+
+extension QBusinessClientTypes.ContentBlockerRule {
+
+    static func write(value: QBusinessClientTypes.ContentBlockerRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["systemMessageOverride"].write(value.systemMessageOverride)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ContentBlockerRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ContentBlockerRule()
+        value.systemMessageOverride = try reader["systemMessageOverride"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ContentRetrievalRule {
+
+    static func write(value: QBusinessClientTypes.ContentRetrievalRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eligibleDataSources"].writeList(value.eligibleDataSources, memberWritingClosure: QBusinessClientTypes.EligibleDataSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ContentRetrievalRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ContentRetrievalRule()
+        value.eligibleDataSources = try reader["eligibleDataSources"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.EligibleDataSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ContentSource {
+
+    static func write(value: QBusinessClientTypes.ContentSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .retriever(retriever):
+                try writer["retriever"].write(retriever, with: QBusinessClientTypes.RetrieverContentSource.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension QBusinessClientTypes.Conversation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Conversation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Conversation()
+        value.conversationId = try reader["conversationId"].readIfPresent()
+        value.title = try reader["title"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ConversationSource {
+
+    static func write(value: QBusinessClientTypes.ConversationSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attachmentId"].write(value.attachmentId)
+        try writer["conversationId"].write(value.conversationId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ConversationSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ConversationSource()
+        value.conversationId = try reader["conversationId"].readIfPresent() ?? ""
+        value.attachmentId = try reader["attachmentId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.CopyFromSource {
+
+    static func write(value: QBusinessClientTypes.CopyFromSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .conversation(conversation):
+                try writer["conversation"].write(conversation, with: QBusinessClientTypes.ConversationSource.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.CopyFromSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "conversation":
+                return .conversation(try reader["conversation"].read(with: QBusinessClientTypes.ConversationSource.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.CreatorModeConfiguration {
+
+    static func write(value: QBusinessClientTypes.CreatorModeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["creatorModeControl"].write(value.creatorModeControl)
+    }
+}
+
+extension QBusinessClientTypes.CustomizationConfiguration {
+
+    static func write(value: QBusinessClientTypes.CustomizationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customCSSUrl"].write(value.customCSSUrl)
+        try writer["faviconUrl"].write(value.faviconUrl)
+        try writer["fontUrl"].write(value.fontUrl)
+        try writer["logoUrl"].write(value.logoUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.CustomizationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.CustomizationConfiguration()
+        value.customCSSUrl = try reader["customCSSUrl"].readIfPresent()
+        value.logoUrl = try reader["logoUrl"].readIfPresent()
+        value.fontUrl = try reader["fontUrl"].readIfPresent()
+        value.faviconUrl = try reader["faviconUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.CustomPluginConfiguration {
+
+    static func write(value: QBusinessClientTypes.CustomPluginConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiSchema"].write(value.apiSchema, with: QBusinessClientTypes.APISchema.write(value:to:))
+        try writer["apiSchemaType"].write(value.apiSchemaType)
+        try writer["description"].write(value.description)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.CustomPluginConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.CustomPluginConfiguration()
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.apiSchemaType = try reader["apiSchemaType"].readIfPresent() ?? .sdkUnknown("")
+        value.apiSchema = try reader["apiSchema"].readIfPresent(with: QBusinessClientTypes.APISchema.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataAccessor {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataAccessor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataAccessor()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.dataAccessorId = try reader["dataAccessorId"].readIfPresent()
+        value.dataAccessorArn = try reader["dataAccessorArn"].readIfPresent()
+        value.idcApplicationArn = try reader["idcApplicationArn"].readIfPresent()
+        value.principal = try reader["principal"].readIfPresent()
+        value.authenticationDetail = try reader["authenticationDetail"].readIfPresent(with: QBusinessClientTypes.DataAccessorAuthenticationDetail.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataAccessorAuthenticationConfiguration {
+
+    static func write(value: QBusinessClientTypes.DataAccessorAuthenticationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .idctrustedtokenissuerconfiguration(idctrustedtokenissuerconfiguration):
+                try writer["idcTrustedTokenIssuerConfiguration"].write(idctrustedtokenissuerconfiguration, with: QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataAccessorAuthenticationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "idcTrustedTokenIssuerConfiguration":
+                return .idctrustedtokenissuerconfiguration(try reader["idcTrustedTokenIssuerConfiguration"].read(with: QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.DataAccessorAuthenticationDetail {
+
+    static func write(value: QBusinessClientTypes.DataAccessorAuthenticationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authenticationConfiguration"].write(value.authenticationConfiguration, with: QBusinessClientTypes.DataAccessorAuthenticationConfiguration.write(value:to:))
+        try writer["authenticationType"].write(value.authenticationType)
+        try writer["externalIds"].writeList(value.externalIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataAccessorAuthenticationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataAccessorAuthenticationDetail()
+        value.authenticationType = try reader["authenticationType"].readIfPresent() ?? .sdkUnknown("")
+        value.authenticationConfiguration = try reader["authenticationConfiguration"].readIfPresent(with: QBusinessClientTypes.DataAccessorAuthenticationConfiguration.read(from:))
+        value.externalIds = try reader["externalIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration {
+
+    static func write(value: QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["idcTrustedTokenIssuerArn"].write(value.idcTrustedTokenIssuerArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataAccessorIdcTrustedTokenIssuerConfiguration()
+        value.idcTrustedTokenIssuerArn = try reader["idcTrustedTokenIssuerArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataSource()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.dataSourceId = try reader["dataSourceId"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataSourceSyncJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSourceSyncJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataSourceSyncJob()
+        value.executionId = try reader["executionId"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        value.dataSourceErrorCode = try reader["dataSourceErrorCode"].readIfPresent()
+        value.metrics = try reader["metrics"].readIfPresent(with: QBusinessClientTypes.DataSourceSyncJobMetrics.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataSourceSyncJobMetrics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSourceSyncJobMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataSourceSyncJobMetrics()
+        value.documentsAdded = try reader["documentsAdded"].readIfPresent()
+        value.documentsModified = try reader["documentsModified"].readIfPresent()
+        value.documentsDeleted = try reader["documentsDeleted"].readIfPresent()
+        value.documentsFailed = try reader["documentsFailed"].readIfPresent()
+        value.documentsScanned = try reader["documentsScanned"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DataSourceVpcConfiguration {
+
+    static func write(value: QBusinessClientTypes.DataSourceVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSourceVpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DataSourceVpcConfiguration()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DateAttributeBoostingConfiguration {
+
+    static func write(value: QBusinessClientTypes.DateAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["boostingDurationInSeconds"].write(value.boostingDurationInSeconds)
+        try writer["boostingLevel"].write(value.boostingLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DateAttributeBoostingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DateAttributeBoostingConfiguration()
+        value.boostingLevel = try reader["boostingLevel"].readIfPresent() ?? .sdkUnknown("")
+        value.boostingDurationInSeconds = try reader["boostingDurationInSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DeleteDocument {
+
+    static func write(value: QBusinessClientTypes.DeleteDocument?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["documentId"].write(value.documentId)
+    }
+}
+
+extension QBusinessClientTypes.Document {
+
+    static func write(value: QBusinessClientTypes.Document?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessConfiguration"].write(value.accessConfiguration, with: QBusinessClientTypes.AccessConfiguration.write(value:to:))
+        try writer["attributes"].writeList(value.attributes, memberWritingClosure: QBusinessClientTypes.DocumentAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["content"].write(value.content, with: QBusinessClientTypes.DocumentContent.write(value:to:))
+        try writer["contentType"].write(value.contentType)
+        try writer["documentEnrichmentConfiguration"].write(value.documentEnrichmentConfiguration, with: QBusinessClientTypes.DocumentEnrichmentConfiguration.write(value:to:))
+        try writer["id"].write(value.id)
+        try writer["mediaExtractionConfiguration"].write(value.mediaExtractionConfiguration, with: QBusinessClientTypes.MediaExtractionConfiguration.write(value:to:))
+        try writer["title"].write(value.title)
+    }
+}
+
+extension QBusinessClientTypes.DocumentAcl {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAcl {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAcl()
+        value.allowlist = try reader["allowlist"].readIfPresent(with: QBusinessClientTypes.DocumentAclMembership.read(from:))
+        value.denyList = try reader["denyList"].readIfPresent(with: QBusinessClientTypes.DocumentAclMembership.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAclCondition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAclCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAclCondition()
+        value.memberRelation = try reader["memberRelation"].readIfPresent()
+        value.users = try reader["users"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.DocumentAclUser.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.DocumentAclGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAclGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAclGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAclGroup()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAclMembership {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAclMembership {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAclMembership()
+        value.memberRelation = try reader["memberRelation"].readIfPresent()
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.DocumentAclCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAclUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAclUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAclUser()
+        value.id = try reader["id"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAttribute {
+
+    static func write(value: QBusinessClientTypes.DocumentAttribute?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value, with: QBusinessClientTypes.DocumentAttributeValue.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAttribute()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeValue.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAttributeBoostingConfiguration {
+
+    static func write(value: QBusinessClientTypes.DocumentAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .dateconfiguration(dateconfiguration):
+                try writer["dateConfiguration"].write(dateconfiguration, with: QBusinessClientTypes.DateAttributeBoostingConfiguration.write(value:to:))
+            case let .numberconfiguration(numberconfiguration):
+                try writer["numberConfiguration"].write(numberconfiguration, with: QBusinessClientTypes.NumberAttributeBoostingConfiguration.write(value:to:))
+            case let .stringconfiguration(stringconfiguration):
+                try writer["stringConfiguration"].write(stringconfiguration, with: QBusinessClientTypes.StringAttributeBoostingConfiguration.write(value:to:))
+            case let .stringlistconfiguration(stringlistconfiguration):
+                try writer["stringListConfiguration"].write(stringlistconfiguration, with: QBusinessClientTypes.StringListAttributeBoostingConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeBoostingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "numberConfiguration":
+                return .numberconfiguration(try reader["numberConfiguration"].read(with: QBusinessClientTypes.NumberAttributeBoostingConfiguration.read(from:)))
+            case "stringConfiguration":
+                return .stringconfiguration(try reader["stringConfiguration"].read(with: QBusinessClientTypes.StringAttributeBoostingConfiguration.read(from:)))
+            case "dateConfiguration":
+                return .dateconfiguration(try reader["dateConfiguration"].read(with: QBusinessClientTypes.DateAttributeBoostingConfiguration.read(from:)))
+            case "stringListConfiguration":
+                return .stringlistconfiguration(try reader["stringListConfiguration"].read(with: QBusinessClientTypes.StringListAttributeBoostingConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.DocumentAttributeCondition {
+
+    static func write(value: QBusinessClientTypes.DocumentAttributeCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["operator"].write(value.`operator`)
+        try writer["value"].write(value.value, with: QBusinessClientTypes.DocumentAttributeValue.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAttributeCondition()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.`operator` = try reader["operator"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeValue.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAttributeConfiguration {
+
+    static func write(value: QBusinessClientTypes.DocumentAttributeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["search"].write(value.search)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAttributeConfiguration()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.search = try reader["search"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAttributeTarget {
+
+    static func write(value: QBusinessClientTypes.DocumentAttributeTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeValueOperator"].write(value.attributeValueOperator)
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value, with: QBusinessClientTypes.DocumentAttributeValue.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentAttributeTarget()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeValue.read(from:))
+        value.attributeValueOperator = try reader["attributeValueOperator"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentAttributeValue {
+
+    static func write(value: QBusinessClientTypes.DocumentAttributeValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .datevalue(datevalue):
+                try writer["dateValue"].writeTimestamp(datevalue, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+            case let .longvalue(longvalue):
+                try writer["longValue"].write(longvalue)
+            case let .stringlistvalue(stringlistvalue):
+                try writer["stringListValue"].writeList(stringlistvalue, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .stringvalue(stringvalue):
+                try writer["stringValue"].write(stringvalue)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "stringValue":
+                return .stringvalue(try reader["stringValue"].read())
+            case "stringListValue":
+                return .stringlistvalue(try reader["stringListValue"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
+            case "longValue":
+                return .longvalue(try reader["longValue"].read())
+            case "dateValue":
+                return .datevalue(try reader["dateValue"].readTimestamp(format: SmithyTimestamps.TimestampFormat.epochSeconds))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.DocumentContent {
+
+    static func write(value: QBusinessClientTypes.DocumentContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .blob(blob):
+                try writer["blob"].write(blob)
+            case let .s3(s3):
+                try writer["s3"].write(s3, with: QBusinessClientTypes.S3.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension QBusinessClientTypes.DocumentDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentDetails()
+        value.documentId = try reader["documentId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.DocumentEnrichmentConfiguration {
+
+    static func write(value: QBusinessClientTypes.DocumentEnrichmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["inlineConfigurations"].writeList(value.inlineConfigurations, memberWritingClosure: QBusinessClientTypes.InlineDocumentEnrichmentConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["postExtractionHookConfiguration"].write(value.postExtractionHookConfiguration, with: QBusinessClientTypes.HookConfiguration.write(value:to:))
+        try writer["preExtractionHookConfiguration"].write(value.preExtractionHookConfiguration, with: QBusinessClientTypes.HookConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentEnrichmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.DocumentEnrichmentConfiguration()
+        value.inlineConfigurations = try reader["inlineConfigurations"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.InlineDocumentEnrichmentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.preExtractionHookConfiguration = try reader["preExtractionHookConfiguration"].readIfPresent(with: QBusinessClientTypes.HookConfiguration.read(from:))
+        value.postExtractionHookConfiguration = try reader["postExtractionHookConfiguration"].readIfPresent(with: QBusinessClientTypes.HookConfiguration.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.EligibleDataSource {
+
+    static func write(value: QBusinessClientTypes.EligibleDataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataSourceId"].write(value.dataSourceId)
+        try writer["indexId"].write(value.indexId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.EligibleDataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.EligibleDataSource()
+        value.indexId = try reader["indexId"].readIfPresent()
+        value.dataSourceId = try reader["dataSourceId"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.EncryptionConfiguration {
+
+    static func write(value: QBusinessClientTypes.EncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.EncryptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.EncryptionConfiguration()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.EndOfInputEvent {
+
+    static func write(value: QBusinessClientTypes.EndOfInputEvent?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension QBusinessClientTypes.ErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ErrorDetail()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.FailedAttachmentEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.FailedAttachmentEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.FailedAttachmentEvent()
+        value.conversationId = try reader["conversationId"].readIfPresent()
+        value.userMessageId = try reader["userMessageId"].readIfPresent()
+        value.systemMessageId = try reader["systemMessageId"].readIfPresent()
+        value.attachment = try reader["attachment"].readIfPresent(with: QBusinessClientTypes.AttachmentOutput.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.FailedDocument {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.FailedDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.FailedDocument()
+        value.id = try reader["id"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        value.dataSourceId = try reader["dataSourceId"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.GroupMembers {
+
+    static func write(value: QBusinessClientTypes.GroupMembers?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["memberGroups"].writeList(value.memberGroups, memberWritingClosure: QBusinessClientTypes.MemberGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["memberUsers"].writeList(value.memberUsers, memberWritingClosure: QBusinessClientTypes.MemberUser.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["s3PathForGroupMembers"].write(value.s3PathForGroupMembers, with: QBusinessClientTypes.S3.write(value:to:))
+    }
+}
+
+extension QBusinessClientTypes.GroupStatusDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.GroupStatusDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.GroupStatusDetail()
+        value.status = try reader["status"].readIfPresent()
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.errorDetail = try reader["errorDetail"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.GroupSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.GroupSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.GroupSummary()
+        value.groupName = try reader["groupName"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.HallucinationReductionConfiguration {
+
+    static func write(value: QBusinessClientTypes.HallucinationReductionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["hallucinationReductionControl"].write(value.hallucinationReductionControl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.HallucinationReductionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.HallucinationReductionConfiguration()
+        value.hallucinationReductionControl = try reader["hallucinationReductionControl"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.HookConfiguration {
+
+    static func write(value: QBusinessClientTypes.HookConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["invocationCondition"].write(value.invocationCondition, with: QBusinessClientTypes.DocumentAttributeCondition.write(value:to:))
+        try writer["lambdaArn"].write(value.lambdaArn)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["s3BucketName"].write(value.s3BucketName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.HookConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.HookConfiguration()
+        value.invocationCondition = try reader["invocationCondition"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeCondition.read(from:))
+        value.lambdaArn = try reader["lambdaArn"].readIfPresent()
+        value.s3BucketName = try reader["s3BucketName"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.IdcAuthConfiguration {
+
+    static func write(value: QBusinessClientTypes.IdcAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["idcApplicationArn"].write(value.idcApplicationArn)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IdcAuthConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.IdcAuthConfiguration()
+        value.idcApplicationArn = try reader["idcApplicationArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.IdentityProviderConfiguration {
+
+    static func write(value: QBusinessClientTypes.IdentityProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .openidconnectconfiguration(openidconnectconfiguration):
+                try writer["openIDConnectConfiguration"].write(openidconnectconfiguration, with: QBusinessClientTypes.OpenIDConnectProviderConfiguration.write(value:to:))
+            case let .samlconfiguration(samlconfiguration):
+                try writer["samlConfiguration"].write(samlconfiguration, with: QBusinessClientTypes.SamlProviderConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IdentityProviderConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "samlConfiguration":
+                return .samlconfiguration(try reader["samlConfiguration"].read(with: QBusinessClientTypes.SamlProviderConfiguration.read(from:)))
+            case "openIDConnectConfiguration":
+                return .openidconnectconfiguration(try reader["openIDConnectConfiguration"].read(with: QBusinessClientTypes.OpenIDConnectProviderConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.ImageExtractionConfiguration {
+
+    static func write(value: QBusinessClientTypes.ImageExtractionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["imageExtractionStatus"].write(value.imageExtractionStatus)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ImageExtractionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ImageExtractionConfiguration()
+        value.imageExtractionStatus = try reader["imageExtractionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ImageSourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ImageSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ImageSourceDetails()
+        value.mediaId = try reader["mediaId"].readIfPresent()
+        value.mediaMimeType = try reader["mediaMimeType"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.Index {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Index {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Index()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.indexId = try reader["indexId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.IndexCapacityConfiguration {
+
+    static func write(value: QBusinessClientTypes.IndexCapacityConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["units"].write(value.units)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IndexCapacityConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.IndexCapacityConfiguration()
+        value.units = try reader["units"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.IndexStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IndexStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.IndexStatistics()
+        value.textDocumentStatistics = try reader["textDocumentStatistics"].readIfPresent(with: QBusinessClientTypes.TextDocumentStatistics.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.InlineDocumentEnrichmentConfiguration {
+
+    static func write(value: QBusinessClientTypes.InlineDocumentEnrichmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["condition"].write(value.condition, with: QBusinessClientTypes.DocumentAttributeCondition.write(value:to:))
+        try writer["documentContentOperator"].write(value.documentContentOperator)
+        try writer["target"].write(value.target, with: QBusinessClientTypes.DocumentAttributeTarget.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.InlineDocumentEnrichmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.InlineDocumentEnrichmentConfiguration()
+        value.condition = try reader["condition"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeCondition.read(from:))
+        value.target = try reader["target"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeTarget.read(from:))
+        value.documentContentOperator = try reader["documentContentOperator"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.InstructionCollection {
+
+    static func write(value: QBusinessClientTypes.InstructionCollection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customInstructions"].write(value.customInstructions)
+        try writer["examples"].write(value.examples)
+        try writer["identity"].write(value.identity)
+        try writer["outputStyle"].write(value.outputStyle)
+        try writer["perspective"].write(value.perspective)
+        try writer["responseLength"].write(value.responseLength)
+        try writer["targetAudience"].write(value.targetAudience)
+        try writer["tone"].write(value.tone)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.InstructionCollection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.InstructionCollection()
+        value.responseLength = try reader["responseLength"].readIfPresent()
+        value.targetAudience = try reader["targetAudience"].readIfPresent()
+        value.perspective = try reader["perspective"].readIfPresent()
+        value.outputStyle = try reader["outputStyle"].readIfPresent()
+        value.identity = try reader["identity"].readIfPresent()
+        value.tone = try reader["tone"].readIfPresent()
+        value.customInstructions = try reader["customInstructions"].readIfPresent()
+        value.examples = try reader["examples"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.KendraIndexConfiguration {
+
+    static func write(value: QBusinessClientTypes.KendraIndexConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["indexId"].write(value.indexId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.KendraIndexConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.KendraIndexConfiguration()
+        value.indexId = try reader["indexId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.MediaExtractionConfiguration {
+
+    static func write(value: QBusinessClientTypes.MediaExtractionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["audioExtractionConfiguration"].write(value.audioExtractionConfiguration, with: QBusinessClientTypes.AudioExtractionConfiguration.write(value:to:))
+        try writer["imageExtractionConfiguration"].write(value.imageExtractionConfiguration, with: QBusinessClientTypes.ImageExtractionConfiguration.write(value:to:))
+        try writer["videoExtractionConfiguration"].write(value.videoExtractionConfiguration, with: QBusinessClientTypes.VideoExtractionConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.MediaExtractionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.MediaExtractionConfiguration()
+        value.imageExtractionConfiguration = try reader["imageExtractionConfiguration"].readIfPresent(with: QBusinessClientTypes.ImageExtractionConfiguration.read(from:))
+        value.audioExtractionConfiguration = try reader["audioExtractionConfiguration"].readIfPresent(with: QBusinessClientTypes.AudioExtractionConfiguration.read(from:))
+        value.videoExtractionConfiguration = try reader["videoExtractionConfiguration"].readIfPresent(with: QBusinessClientTypes.VideoExtractionConfiguration.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.MemberGroup {
+
+    static func write(value: QBusinessClientTypes.MemberGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["groupName"].write(value.groupName)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension QBusinessClientTypes.MemberUser {
+
+    static func write(value: QBusinessClientTypes.MemberUser?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+        try writer["userId"].write(value.userId)
+    }
+}
+
+extension QBusinessClientTypes.Message {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Message {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Message()
+        value.messageId = try reader["messageId"].readIfPresent()
+        value.body = try reader["body"].readIfPresent()
+        value.time = try reader["time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.type = try reader["type"].readIfPresent()
+        value.attachments = try reader["attachments"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.AttachmentOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceAttribution = try reader["sourceAttribution"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: QBusinessClientTypes.SourceAttribution.read(from:)), memberNodeInfo: "member", isFlattened: false)
+        value.actionReview = try reader["actionReview"].readIfPresent(with: QBusinessClientTypes.ActionReview.read(from:))
+        value.actionExecution = try reader["actionExecution"].readIfPresent(with: QBusinessClientTypes.ActionExecution.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.MessageUsefulnessFeedback {
+
+    static func write(value: QBusinessClientTypes.MessageUsefulnessFeedback?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comment"].write(value.comment)
+        try writer["reason"].write(value.reason)
+        try writer["submittedAt"].writeTimestamp(value.submittedAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["usefulness"].write(value.usefulness)
+    }
+}
+
+extension QBusinessClientTypes.MetadataEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.MetadataEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.MetadataEvent()
+        value.conversationId = try reader["conversationId"].readIfPresent()
+        value.userMessageId = try reader["userMessageId"].readIfPresent()
+        value.systemMessageId = try reader["systemMessageId"].readIfPresent()
+        value.sourceAttributions = try reader["sourceAttributions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: QBusinessClientTypes.SourceAttribution.read(from:)), memberNodeInfo: "member", isFlattened: false)
+        value.finalTextMessage = try reader["finalTextMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.NativeIndexConfiguration {
+
+    static func write(value: QBusinessClientTypes.NativeIndexConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["boostingOverride"].writeMap(value.boostingOverride, valueWritingClosure: QBusinessClientTypes.DocumentAttributeBoostingConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["indexId"].write(value.indexId)
+        try writer["version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.NativeIndexConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.NativeIndexConfiguration()
+        value.indexId = try reader["indexId"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent()
+        value.boostingOverride = try reader["boostingOverride"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.DocumentAttributeBoostingConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.NoAuthConfiguration {
+
+    static func write(value: QBusinessClientTypes.NoAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.NoAuthConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return QBusinessClientTypes.NoAuthConfiguration()
+    }
+}
+
+extension QBusinessClientTypes.NumberAttributeBoostingConfiguration {
+
+    static func write(value: QBusinessClientTypes.NumberAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["boostingLevel"].write(value.boostingLevel)
+        try writer["boostingType"].write(value.boostingType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.NumberAttributeBoostingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.NumberAttributeBoostingConfiguration()
+        value.boostingLevel = try reader["boostingLevel"].readIfPresent() ?? .sdkUnknown("")
+        value.boostingType = try reader["boostingType"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.OAuth2ClientCredentialConfiguration {
+
+    static func write(value: QBusinessClientTypes.OAuth2ClientCredentialConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authorizationUrl"].write(value.authorizationUrl)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["secretArn"].write(value.secretArn)
+        try writer["tokenUrl"].write(value.tokenUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.OAuth2ClientCredentialConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.OAuth2ClientCredentialConfiguration()
+        value.secretArn = try reader["secretArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent()
+        value.tokenUrl = try reader["tokenUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.OpenIDConnectProviderConfiguration {
+
+    static func write(value: QBusinessClientTypes.OpenIDConnectProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["secretsArn"].write(value.secretsArn)
+        try writer["secretsRole"].write(value.secretsRole)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.OpenIDConnectProviderConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.OpenIDConnectProviderConfiguration()
+        value.secretsArn = try reader["secretsArn"].readIfPresent() ?? ""
+        value.secretsRole = try reader["secretsRole"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.OrchestrationConfiguration {
+
+    static func write(value: QBusinessClientTypes.OrchestrationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["control"].write(value.control)
+    }
+}
+
+extension QBusinessClientTypes.PermissionCondition {
+
+    static func write(value: QBusinessClientTypes.PermissionCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["conditionKey"].write(value.conditionKey)
+        try writer["conditionOperator"].write(value.conditionOperator)
+        try writer["conditionValues"].writeList(value.conditionValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension QBusinessClientTypes.PersonalizationConfiguration {
+
+    static func write(value: QBusinessClientTypes.PersonalizationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["personalizationControlMode"].write(value.personalizationControlMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.PersonalizationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.PersonalizationConfiguration()
+        value.personalizationControlMode = try reader["personalizationControlMode"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension QBusinessClientTypes.Plugin {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Plugin {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Plugin()
+        value.pluginId = try reader["pluginId"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.serverUrl = try reader["serverUrl"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.buildStatus = try reader["buildStatus"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension QBusinessClientTypes.PluginAuthConfiguration {
+
+    static func write(value: QBusinessClientTypes.PluginAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .basicauthconfiguration(basicauthconfiguration):
+                try writer["basicAuthConfiguration"].write(basicauthconfiguration, with: QBusinessClientTypes.BasicAuthConfiguration.write(value:to:))
+            case let .idcauthconfiguration(idcauthconfiguration):
+                try writer["idcAuthConfiguration"].write(idcauthconfiguration, with: QBusinessClientTypes.IdcAuthConfiguration.write(value:to:))
+            case let .noauthconfiguration(noauthconfiguration):
+                try writer["noAuthConfiguration"].write(noauthconfiguration, with: QBusinessClientTypes.NoAuthConfiguration.write(value:to:))
+            case let .oauth2clientcredentialconfiguration(oauth2clientcredentialconfiguration):
+                try writer["oAuth2ClientCredentialConfiguration"].write(oauth2clientcredentialconfiguration, with: QBusinessClientTypes.OAuth2ClientCredentialConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.PluginAuthConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "basicAuthConfiguration":
+                return .basicauthconfiguration(try reader["basicAuthConfiguration"].read(with: QBusinessClientTypes.BasicAuthConfiguration.read(from:)))
+            case "oAuth2ClientCredentialConfiguration":
+                return .oauth2clientcredentialconfiguration(try reader["oAuth2ClientCredentialConfiguration"].read(with: QBusinessClientTypes.OAuth2ClientCredentialConfiguration.read(from:)))
+            case "noAuthConfiguration":
+                return .noauthconfiguration(try reader["noAuthConfiguration"].read(with: QBusinessClientTypes.NoAuthConfiguration.read(from:)))
+            case "idcAuthConfiguration":
+                return .idcauthconfiguration(try reader["idcAuthConfiguration"].read(with: QBusinessClientTypes.IdcAuthConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.PluginConfiguration {
+
+    static func write(value: QBusinessClientTypes.PluginConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["pluginId"].write(value.pluginId)
+    }
+}
+
+extension QBusinessClientTypes.PluginTypeMetadataSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.PluginTypeMetadataSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.PluginTypeMetadataSummary()
+        value.type = try reader["type"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.Principal {
+
+    static func write(value: QBusinessClientTypes.Principal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .group(group):
+                try writer["group"].write(group, with: QBusinessClientTypes.PrincipalGroup.write(value:to:))
+            case let .user(user):
+                try writer["user"].write(user, with: QBusinessClientTypes.PrincipalUser.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension QBusinessClientTypes.PrincipalGroup {
+
+    static func write(value: QBusinessClientTypes.PrincipalGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["access"].write(value.access)
+        try writer["membershipType"].write(value.membershipType)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension QBusinessClientTypes.PrincipalUser {
+
+    static func write(value: QBusinessClientTypes.PrincipalUser?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["access"].write(value.access)
+        try writer["id"].write(value.id)
+        try writer["membershipType"].write(value.membershipType)
+    }
+}
+
+extension QBusinessClientTypes.QAppsConfiguration {
+
+    static func write(value: QBusinessClientTypes.QAppsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["qAppsControlMode"].write(value.qAppsControlMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.QAppsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.QAppsConfiguration()
+        value.qAppsControlMode = try reader["qAppsControlMode"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension QBusinessClientTypes.QuickSightConfiguration {
+
+    static func write(value: QBusinessClientTypes.QuickSightConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientNamespace"].write(value.clientNamespace)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.QuickSightConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.QuickSightConfiguration()
+        value.clientNamespace = try reader["clientNamespace"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.RelevantContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.RelevantContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.RelevantContent()
+        value.content = try reader["content"].readIfPresent()
+        value.documentId = try reader["documentId"].readIfPresent()
+        value.documentTitle = try reader["documentTitle"].readIfPresent()
+        value.documentUri = try reader["documentUri"].readIfPresent()
+        value.documentAttributes = try reader["documentAttributes"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.DocumentAttribute.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scoreAttributes = try reader["scoreAttributes"].readIfPresent(with: QBusinessClientTypes.ScoreAttributes.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ResponseConfiguration {
+
+    static func write(value: QBusinessClientTypes.ResponseConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instructionCollection"].write(value.instructionCollection, with: QBusinessClientTypes.InstructionCollection.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ResponseConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ResponseConfiguration()
+        value.instructionCollection = try reader["instructionCollection"].readIfPresent(with: QBusinessClientTypes.InstructionCollection.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.Retriever {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Retriever {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Retriever()
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.retrieverId = try reader["retrieverId"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.RetrieverConfiguration {
+
+    static func write(value: QBusinessClientTypes.RetrieverConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .kendraindexconfiguration(kendraindexconfiguration):
+                try writer["kendraIndexConfiguration"].write(kendraindexconfiguration, with: QBusinessClientTypes.KendraIndexConfiguration.write(value:to:))
+            case let .nativeindexconfiguration(nativeindexconfiguration):
+                try writer["nativeIndexConfiguration"].write(nativeindexconfiguration, with: QBusinessClientTypes.NativeIndexConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.RetrieverConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "nativeIndexConfiguration":
+                return .nativeindexconfiguration(try reader["nativeIndexConfiguration"].read(with: QBusinessClientTypes.NativeIndexConfiguration.read(from:)))
+            case "kendraIndexConfiguration":
+                return .kendraindexconfiguration(try reader["kendraIndexConfiguration"].read(with: QBusinessClientTypes.KendraIndexConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.RetrieverContentSource {
+
+    static func write(value: QBusinessClientTypes.RetrieverContentSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["retrieverId"].write(value.retrieverId)
     }
 }
 
@@ -10381,423 +16010,6 @@ extension QBusinessClientTypes.RuleConfiguration {
     }
 }
 
-extension QBusinessClientTypes.ContentRetrievalRule {
-
-    static func write(value: QBusinessClientTypes.ContentRetrievalRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eligibleDataSources"].writeList(value.eligibleDataSources, memberWritingClosure: QBusinessClientTypes.EligibleDataSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ContentRetrievalRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ContentRetrievalRule()
-        value.eligibleDataSources = try reader["eligibleDataSources"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.EligibleDataSource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.EligibleDataSource {
-
-    static func write(value: QBusinessClientTypes.EligibleDataSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dataSourceId"].write(value.dataSourceId)
-        try writer["indexId"].write(value.indexId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.EligibleDataSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.EligibleDataSource()
-        value.indexId = try reader["indexId"].readIfPresent()
-        value.dataSourceId = try reader["dataSourceId"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.ContentBlockerRule {
-
-    static func write(value: QBusinessClientTypes.ContentBlockerRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["systemMessageOverride"].write(value.systemMessageOverride)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ContentBlockerRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ContentBlockerRule()
-        value.systemMessageOverride = try reader["systemMessageOverride"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.UsersAndGroups {
-
-    static func write(value: QBusinessClientTypes.UsersAndGroups?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["userGroups"].writeList(value.userGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["userIds"].writeList(value.userIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.UsersAndGroups {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.UsersAndGroups()
-        value.userIds = try reader["userIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.userGroups = try reader["userGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.AppliedCreatorModeConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.AppliedCreatorModeConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.AppliedCreatorModeConfiguration()
-        value.creatorModeControl = try reader["creatorModeControl"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DataSourceVpcConfiguration {
-
-    static func write(value: QBusinessClientTypes.DataSourceVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSourceVpcConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DataSourceVpcConfiguration()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentEnrichmentConfiguration {
-
-    static func write(value: QBusinessClientTypes.DocumentEnrichmentConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["inlineConfigurations"].writeList(value.inlineConfigurations, memberWritingClosure: QBusinessClientTypes.InlineDocumentEnrichmentConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["postExtractionHookConfiguration"].write(value.postExtractionHookConfiguration, with: QBusinessClientTypes.HookConfiguration.write(value:to:))
-        try writer["preExtractionHookConfiguration"].write(value.preExtractionHookConfiguration, with: QBusinessClientTypes.HookConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentEnrichmentConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DocumentEnrichmentConfiguration()
-        value.inlineConfigurations = try reader["inlineConfigurations"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.InlineDocumentEnrichmentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.preExtractionHookConfiguration = try reader["preExtractionHookConfiguration"].readIfPresent(with: QBusinessClientTypes.HookConfiguration.read(from:))
-        value.postExtractionHookConfiguration = try reader["postExtractionHookConfiguration"].readIfPresent(with: QBusinessClientTypes.HookConfiguration.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.HookConfiguration {
-
-    static func write(value: QBusinessClientTypes.HookConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["invocationCondition"].write(value.invocationCondition, with: QBusinessClientTypes.DocumentAttributeCondition.write(value:to:))
-        try writer["lambdaArn"].write(value.lambdaArn)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["s3BucketName"].write(value.s3BucketName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.HookConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.HookConfiguration()
-        value.invocationCondition = try reader["invocationCondition"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeCondition.read(from:))
-        value.lambdaArn = try reader["lambdaArn"].readIfPresent()
-        value.s3BucketName = try reader["s3BucketName"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentAttributeCondition {
-
-    static func write(value: QBusinessClientTypes.DocumentAttributeCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["operator"].write(value.`operator`)
-        try writer["value"].write(value.value, with: QBusinessClientTypes.DocumentAttributeValue.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DocumentAttributeCondition()
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.`operator` = try reader["operator"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["value"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeValue.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentAttributeValue {
-
-    static func write(value: QBusinessClientTypes.DocumentAttributeValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .datevalue(datevalue):
-                try writer["dateValue"].writeTimestamp(datevalue, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-            case let .longvalue(longvalue):
-                try writer["longValue"].write(longvalue)
-            case let .stringlistvalue(stringlistvalue):
-                try writer["stringListValue"].writeList(stringlistvalue, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .stringvalue(stringvalue):
-                try writer["stringValue"].write(stringvalue)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "stringValue":
-                return .stringvalue(try reader["stringValue"].read())
-            case "stringListValue":
-                return .stringlistvalue(try reader["stringListValue"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
-            case "longValue":
-                return .longvalue(try reader["longValue"].read())
-            case "dateValue":
-                return .datevalue(try reader["dateValue"].readTimestamp(format: SmithyTimestamps.TimestampFormat.epochSeconds))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension QBusinessClientTypes.InlineDocumentEnrichmentConfiguration {
-
-    static func write(value: QBusinessClientTypes.InlineDocumentEnrichmentConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["condition"].write(value.condition, with: QBusinessClientTypes.DocumentAttributeCondition.write(value:to:))
-        try writer["documentContentOperator"].write(value.documentContentOperator)
-        try writer["target"].write(value.target, with: QBusinessClientTypes.DocumentAttributeTarget.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.InlineDocumentEnrichmentConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.InlineDocumentEnrichmentConfiguration()
-        value.condition = try reader["condition"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeCondition.read(from:))
-        value.target = try reader["target"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeTarget.read(from:))
-        value.documentContentOperator = try reader["documentContentOperator"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentAttributeTarget {
-
-    static func write(value: QBusinessClientTypes.DocumentAttributeTarget?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeValueOperator"].write(value.attributeValueOperator)
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value, with: QBusinessClientTypes.DocumentAttributeValue.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DocumentAttributeTarget()
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent(with: QBusinessClientTypes.DocumentAttributeValue.read(from:))
-        value.attributeValueOperator = try reader["attributeValueOperator"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.GroupStatusDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.GroupStatusDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.GroupStatusDetail()
-        value.status = try reader["status"].readIfPresent()
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.errorDetail = try reader["errorDetail"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.IndexCapacityConfiguration {
-
-    static func write(value: QBusinessClientTypes.IndexCapacityConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["units"].write(value.units)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IndexCapacityConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.IndexCapacityConfiguration()
-        value.units = try reader["units"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentAttributeConfiguration {
-
-    static func write(value: QBusinessClientTypes.DocumentAttributeConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["search"].write(value.search)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DocumentAttributeConfiguration()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.search = try reader["search"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.IndexStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IndexStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.IndexStatistics()
-        value.textDocumentStatistics = try reader["textDocumentStatistics"].readIfPresent(with: QBusinessClientTypes.TextDocumentStatistics.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.TextDocumentStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TextDocumentStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.TextDocumentStatistics()
-        value.indexedTextBytes = try reader["indexedTextBytes"].readIfPresent()
-        value.indexedTextDocumentCount = try reader["indexedTextDocumentCount"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.PluginAuthConfiguration {
-
-    static func write(value: QBusinessClientTypes.PluginAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .basicauthconfiguration(basicauthconfiguration):
-                try writer["basicAuthConfiguration"].write(basicauthconfiguration, with: QBusinessClientTypes.BasicAuthConfiguration.write(value:to:))
-            case let .noauthconfiguration(noauthconfiguration):
-                try writer["noAuthConfiguration"].write(noauthconfiguration, with: QBusinessClientTypes.NoAuthConfiguration.write(value:to:))
-            case let .oauth2clientcredentialconfiguration(oauth2clientcredentialconfiguration):
-                try writer["oAuth2ClientCredentialConfiguration"].write(oauth2clientcredentialconfiguration, with: QBusinessClientTypes.OAuth2ClientCredentialConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.PluginAuthConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "basicAuthConfiguration":
-                return .basicauthconfiguration(try reader["basicAuthConfiguration"].read(with: QBusinessClientTypes.BasicAuthConfiguration.read(from:)))
-            case "oAuth2ClientCredentialConfiguration":
-                return .oauth2clientcredentialconfiguration(try reader["oAuth2ClientCredentialConfiguration"].read(with: QBusinessClientTypes.OAuth2ClientCredentialConfiguration.read(from:)))
-            case "noAuthConfiguration":
-                return .noauthconfiguration(try reader["noAuthConfiguration"].read(with: QBusinessClientTypes.NoAuthConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension QBusinessClientTypes.NoAuthConfiguration {
-
-    static func write(value: QBusinessClientTypes.NoAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.NoAuthConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return QBusinessClientTypes.NoAuthConfiguration()
-    }
-}
-
-extension QBusinessClientTypes.OAuth2ClientCredentialConfiguration {
-
-    static func write(value: QBusinessClientTypes.OAuth2ClientCredentialConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["roleArn"].write(value.roleArn)
-        try writer["secretArn"].write(value.secretArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.OAuth2ClientCredentialConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.OAuth2ClientCredentialConfiguration()
-        value.secretArn = try reader["secretArn"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.BasicAuthConfiguration {
-
-    static func write(value: QBusinessClientTypes.BasicAuthConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["roleArn"].write(value.roleArn)
-        try writer["secretArn"].write(value.secretArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.BasicAuthConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.BasicAuthConfiguration()
-        value.secretArn = try reader["secretArn"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.CustomPluginConfiguration {
-
-    static func write(value: QBusinessClientTypes.CustomPluginConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiSchema"].write(value.apiSchema, with: QBusinessClientTypes.APISchema.write(value:to:))
-        try writer["apiSchemaType"].write(value.apiSchemaType)
-        try writer["description"].write(value.description)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.CustomPluginConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.CustomPluginConfiguration()
-        value.description = try reader["description"].readIfPresent() ?? ""
-        value.apiSchemaType = try reader["apiSchemaType"].readIfPresent() ?? .sdkUnknown("")
-        value.apiSchema = try reader["apiSchema"].readIfPresent(with: QBusinessClientTypes.APISchema.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.APISchema {
-
-    static func write(value: QBusinessClientTypes.APISchema?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .payload(payload):
-                try writer["payload"].write(payload)
-            case let .s3(s3):
-                try writer["s3"].write(s3, with: QBusinessClientTypes.S3.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.APISchema {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "payload":
-                return .payload(try reader["payload"].read())
-            case "s3":
-                return .s3(try reader["s3"].read(with: QBusinessClientTypes.S3.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
 extension QBusinessClientTypes.S3 {
 
     static func write(value: QBusinessClientTypes.S3?, to writer: SmithyJSON.Writer) throws {
@@ -10815,131 +16027,95 @@ extension QBusinessClientTypes.S3 {
     }
 }
 
-extension QBusinessClientTypes.RetrieverConfiguration {
+extension QBusinessClientTypes.SamlConfiguration {
 
-    static func write(value: QBusinessClientTypes.RetrieverConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: QBusinessClientTypes.SamlConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .kendraindexconfiguration(kendraindexconfiguration):
-                try writer["kendraIndexConfiguration"].write(kendraindexconfiguration, with: QBusinessClientTypes.KendraIndexConfiguration.write(value:to:))
-            case let .nativeindexconfiguration(nativeindexconfiguration):
-                try writer["nativeIndexConfiguration"].write(nativeindexconfiguration, with: QBusinessClientTypes.NativeIndexConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+        try writer["metadataXML"].write(value.metadataXML)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["userGroupAttribute"].write(value.userGroupAttribute)
+        try writer["userIdAttribute"].write(value.userIdAttribute)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.RetrieverConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SamlConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.SamlConfiguration()
+        value.metadataXML = try reader["metadataXML"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.userIdAttribute = try reader["userIdAttribute"].readIfPresent() ?? ""
+        value.userGroupAttribute = try reader["userGroupAttribute"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.SamlProviderConfiguration {
+
+    static func write(value: QBusinessClientTypes.SamlProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authenticationUrl"].write(value.authenticationUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SamlProviderConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.SamlProviderConfiguration()
+        value.authenticationUrl = try reader["authenticationUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.ScoreAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ScoreAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ScoreAttributes()
+        value.scoreConfidence = try reader["scoreConfidence"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.SnippetExcerpt {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SnippetExcerpt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.SnippetExcerpt()
+        value.text = try reader["text"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.SourceAttribution {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SourceAttribution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.SourceAttribution()
+        value.title = try reader["title"].readIfPresent()
+        value.snippet = try reader["snippet"].readIfPresent()
+        value.url = try reader["url"].readIfPresent()
+        value.citationNumber = try reader["citationNumber"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.textMessageSegments = try reader["textMessageSegments"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.TextSegment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.documentId = try reader["documentId"].readIfPresent()
+        value.indexId = try reader["indexId"].readIfPresent()
+        value.datasourceId = try reader["datasourceId"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.SourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SourceDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "nativeIndexConfiguration":
-                return .nativeindexconfiguration(try reader["nativeIndexConfiguration"].read(with: QBusinessClientTypes.NativeIndexConfiguration.read(from:)))
-            case "kendraIndexConfiguration":
-                return .kendraindexconfiguration(try reader["kendraIndexConfiguration"].read(with: QBusinessClientTypes.KendraIndexConfiguration.read(from:)))
+            case "imageSourceDetails":
+                return .imagesourcedetails(try reader["imageSourceDetails"].read(with: QBusinessClientTypes.ImageSourceDetails.read(from:)))
+            case "audioSourceDetails":
+                return .audiosourcedetails(try reader["audioSourceDetails"].read(with: QBusinessClientTypes.AudioSourceDetails.read(from:)))
+            case "videoSourceDetails":
+                return .videosourcedetails(try reader["videoSourceDetails"].read(with: QBusinessClientTypes.VideoSourceDetails.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
-    }
-}
-
-extension QBusinessClientTypes.KendraIndexConfiguration {
-
-    static func write(value: QBusinessClientTypes.KendraIndexConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["indexId"].write(value.indexId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.KendraIndexConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.KendraIndexConfiguration()
-        value.indexId = try reader["indexId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.NativeIndexConfiguration {
-
-    static func write(value: QBusinessClientTypes.NativeIndexConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["boostingOverride"].writeMap(value.boostingOverride, valueWritingClosure: QBusinessClientTypes.DocumentAttributeBoostingConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["indexId"].write(value.indexId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.NativeIndexConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.NativeIndexConfiguration()
-        value.indexId = try reader["indexId"].readIfPresent() ?? ""
-        value.boostingOverride = try reader["boostingOverride"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.DocumentAttributeBoostingConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentAttributeBoostingConfiguration {
-
-    static func write(value: QBusinessClientTypes.DocumentAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .dateconfiguration(dateconfiguration):
-                try writer["dateConfiguration"].write(dateconfiguration, with: QBusinessClientTypes.DateAttributeBoostingConfiguration.write(value:to:))
-            case let .numberconfiguration(numberconfiguration):
-                try writer["numberConfiguration"].write(numberconfiguration, with: QBusinessClientTypes.NumberAttributeBoostingConfiguration.write(value:to:))
-            case let .stringconfiguration(stringconfiguration):
-                try writer["stringConfiguration"].write(stringconfiguration, with: QBusinessClientTypes.StringAttributeBoostingConfiguration.write(value:to:))
-            case let .stringlistconfiguration(stringlistconfiguration):
-                try writer["stringListConfiguration"].write(stringlistconfiguration, with: QBusinessClientTypes.StringListAttributeBoostingConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentAttributeBoostingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "numberConfiguration":
-                return .numberconfiguration(try reader["numberConfiguration"].read(with: QBusinessClientTypes.NumberAttributeBoostingConfiguration.read(from:)))
-            case "stringConfiguration":
-                return .stringconfiguration(try reader["stringConfiguration"].read(with: QBusinessClientTypes.StringAttributeBoostingConfiguration.read(from:)))
-            case "dateConfiguration":
-                return .dateconfiguration(try reader["dateConfiguration"].read(with: QBusinessClientTypes.DateAttributeBoostingConfiguration.read(from:)))
-            case "stringListConfiguration":
-                return .stringlistconfiguration(try reader["stringListConfiguration"].read(with: QBusinessClientTypes.StringListAttributeBoostingConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension QBusinessClientTypes.StringListAttributeBoostingConfiguration {
-
-    static func write(value: QBusinessClientTypes.StringListAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["boostingLevel"].write(value.boostingLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.StringListAttributeBoostingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.StringListAttributeBoostingConfiguration()
-        value.boostingLevel = try reader["boostingLevel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DateAttributeBoostingConfiguration {
-
-    static func write(value: QBusinessClientTypes.DateAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["boostingDurationInSeconds"].write(value.boostingDurationInSeconds)
-        try writer["boostingLevel"].write(value.boostingLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DateAttributeBoostingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DateAttributeBoostingConfiguration()
-        value.boostingLevel = try reader["boostingLevel"].readIfPresent() ?? .sdkUnknown("")
-        value.boostingDurationInSeconds = try reader["boostingDurationInSeconds"].readIfPresent()
-        return value
     }
 }
 
@@ -10960,19 +16136,155 @@ extension QBusinessClientTypes.StringAttributeBoostingConfiguration {
     }
 }
 
-extension QBusinessClientTypes.NumberAttributeBoostingConfiguration {
+extension QBusinessClientTypes.StringListAttributeBoostingConfiguration {
 
-    static func write(value: QBusinessClientTypes.NumberAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: QBusinessClientTypes.StringListAttributeBoostingConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["boostingLevel"].write(value.boostingLevel)
-        try writer["boostingType"].write(value.boostingType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.NumberAttributeBoostingConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.StringListAttributeBoostingConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.NumberAttributeBoostingConfiguration()
+        var value = QBusinessClientTypes.StringListAttributeBoostingConfiguration()
         value.boostingLevel = try reader["boostingLevel"].readIfPresent() ?? .sdkUnknown("")
-        value.boostingType = try reader["boostingType"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.Subscription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Subscription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Subscription()
+        value.subscriptionId = try reader["subscriptionId"].readIfPresent()
+        value.subscriptionArn = try reader["subscriptionArn"].readIfPresent()
+        value.principal = try reader["principal"].readIfPresent(with: QBusinessClientTypes.SubscriptionPrincipal.read(from:))
+        value.currentSubscription = try reader["currentSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        value.nextSubscription = try reader["nextSubscription"].readIfPresent(with: QBusinessClientTypes.SubscriptionDetails.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.SubscriptionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SubscriptionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.SubscriptionDetails()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.SubscriptionPrincipal {
+
+    static func write(value: QBusinessClientTypes.SubscriptionPrincipal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .group(group):
+                try writer["group"].write(group)
+            case let .user(user):
+                try writer["user"].write(user)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SubscriptionPrincipal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "user":
+                return .user(try reader["user"].read())
+            case "group":
+                return .group(try reader["group"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension QBusinessClientTypes.Tag {
+
+    static func write(value: QBusinessClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.Tag()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.TextDocumentStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TextDocumentStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.TextDocumentStatistics()
+        value.indexedTextBytes = try reader["indexedTextBytes"].readIfPresent()
+        value.indexedTextDocumentCount = try reader["indexedTextDocumentCount"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.TextInputEvent {
+
+    static func write(value: QBusinessClientTypes.TextInputEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["userMessage"].write(value.userMessage)
+    }
+}
+
+extension QBusinessClientTypes.TextOutputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TextOutputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.TextOutputEvent()
+        value.systemMessageType = try reader["systemMessageType"].readIfPresent()
+        value.conversationId = try reader["conversationId"].readIfPresent()
+        value.userMessageId = try reader["userMessageId"].readIfPresent()
+        value.systemMessageId = try reader["systemMessageId"].readIfPresent()
+        value.systemMessage = try reader["systemMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.TextSegment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TextSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.TextSegment()
+        value.beginOffset = try reader["beginOffset"].readIfPresent()
+        value.endOffset = try reader["endOffset"].readIfPresent()
+        value.snippetExcerpt = try reader["snippetExcerpt"].readIfPresent(with: QBusinessClientTypes.SnippetExcerpt.read(from:))
+        value.mediaId = try reader["mediaId"].readIfPresent()
+        value.mediaMimeType = try reader["mediaMimeType"].readIfPresent()
+        value.sourceDetails = try reader["sourceDetails"].readIfPresent(with: QBusinessClientTypes.SourceDetails.read(from:))
+        return value
+    }
+}
+
+extension QBusinessClientTypes.TopicConfiguration {
+
+    static func write(value: QBusinessClientTypes.TopicConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["exampleChatMessages"].writeList(value.exampleChatMessages, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["rules"].writeList(value.rules, memberWritingClosure: QBusinessClientTypes.Rule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.TopicConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.TopicConfiguration()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.exampleChatMessages = try reader["exampleChatMessages"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.Rule.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -10996,62 +16308,73 @@ extension QBusinessClientTypes.UserAlias {
     }
 }
 
-extension QBusinessClientTypes.IdentityProviderConfiguration {
+extension QBusinessClientTypes.UsersAndGroups {
 
-    static func write(value: QBusinessClientTypes.IdentityProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: QBusinessClientTypes.UsersAndGroups?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .openidconnectconfiguration(openidconnectconfiguration):
-                try writer["openIDConnectConfiguration"].write(openidconnectconfiguration, with: QBusinessClientTypes.OpenIDConnectProviderConfiguration.write(value:to:))
-            case let .samlconfiguration(samlconfiguration):
-                try writer["samlConfiguration"].write(samlconfiguration, with: QBusinessClientTypes.SamlProviderConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+        try writer["userGroups"].writeList(value.userGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["userIds"].writeList(value.userIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.IdentityProviderConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.UsersAndGroups {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "samlConfiguration":
-                return .samlconfiguration(try reader["samlConfiguration"].read(with: QBusinessClientTypes.SamlProviderConfiguration.read(from:)))
-            case "openIDConnectConfiguration":
-                return .openidconnectconfiguration(try reader["openIDConnectConfiguration"].read(with: QBusinessClientTypes.OpenIDConnectProviderConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension QBusinessClientTypes.OpenIDConnectProviderConfiguration {
-
-    static func write(value: QBusinessClientTypes.OpenIDConnectProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["secretsArn"].write(value.secretsArn)
-        try writer["secretsRole"].write(value.secretsRole)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.OpenIDConnectProviderConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.OpenIDConnectProviderConfiguration()
-        value.secretsArn = try reader["secretsArn"].readIfPresent() ?? ""
-        value.secretsRole = try reader["secretsRole"].readIfPresent() ?? ""
+        var value = QBusinessClientTypes.UsersAndGroups()
+        value.userIds = try reader["userIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userGroups = try reader["userGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension QBusinessClientTypes.SamlProviderConfiguration {
+extension QBusinessClientTypes.ValidationExceptionField {
 
-    static func write(value: QBusinessClientTypes.SamlProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension QBusinessClientTypes.VideoExtractionConfiguration {
+
+    static func write(value: QBusinessClientTypes.VideoExtractionConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["authenticationUrl"].write(value.authenticationUrl)
+        try writer["videoExtractionStatus"].write(value.videoExtractionStatus)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SamlProviderConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.VideoExtractionConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.SamlProviderConfiguration()
-        value.authenticationUrl = try reader["authenticationUrl"].readIfPresent() ?? ""
+        var value = QBusinessClientTypes.VideoExtractionConfiguration()
+        value.videoExtractionStatus = try reader["videoExtractionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension QBusinessClientTypes.VideoSourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.VideoSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.VideoSourceDetails()
+        value.mediaId = try reader["mediaId"].readIfPresent()
+        value.mediaMimeType = try reader["mediaMimeType"].readIfPresent()
+        value.startTimeMilliseconds = try reader["startTimeMilliseconds"].readIfPresent()
+        value.endTimeMilliseconds = try reader["endTimeMilliseconds"].readIfPresent()
+        value.videoExtractionType = try reader["videoExtractionType"].readIfPresent()
+        return value
+    }
+}
+
+extension QBusinessClientTypes.WebExperience {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.WebExperience {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = QBusinessClientTypes.WebExperience()
+        value.webExperienceId = try reader["webExperienceId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.defaultEndpoint = try reader["defaultEndpoint"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -11077,532 +16400,6 @@ extension QBusinessClientTypes.WebExperienceAuthConfiguration {
             default:
                 return .sdkUnknown(name ?? "")
         }
-    }
-}
-
-extension QBusinessClientTypes.SamlConfiguration {
-
-    static func write(value: QBusinessClientTypes.SamlConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["metadataXML"].write(value.metadataXML)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["userGroupAttribute"].write(value.userGroupAttribute)
-        try writer["userIdAttribute"].write(value.userIdAttribute)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.SamlConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.SamlConfiguration()
-        value.metadataXML = try reader["metadataXML"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.userIdAttribute = try reader["userIdAttribute"].readIfPresent() ?? ""
-        value.userGroupAttribute = try reader["userGroupAttribute"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Application {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Application {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Application()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.applicationId = try reader["applicationId"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.identityType = try reader["identityType"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Conversation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Conversation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Conversation()
-        value.conversationId = try reader["conversationId"].readIfPresent()
-        value.title = try reader["title"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DataSource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DataSource()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.dataSourceId = try reader["dataSourceId"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DataSourceSyncJob {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSourceSyncJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DataSourceSyncJob()
-        value.executionId = try reader["executionId"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
-        value.dataSourceErrorCode = try reader["dataSourceErrorCode"].readIfPresent()
-        value.metrics = try reader["metrics"].readIfPresent(with: QBusinessClientTypes.DataSourceSyncJobMetrics.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DataSourceSyncJobMetrics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DataSourceSyncJobMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DataSourceSyncJobMetrics()
-        value.documentsAdded = try reader["documentsAdded"].readIfPresent()
-        value.documentsModified = try reader["documentsModified"].readIfPresent()
-        value.documentsDeleted = try reader["documentsDeleted"].readIfPresent()
-        value.documentsFailed = try reader["documentsFailed"].readIfPresent()
-        value.documentsScanned = try reader["documentsScanned"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DocumentDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.DocumentDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.DocumentDetails()
-        value.documentId = try reader["documentId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: QBusinessClientTypes.ErrorDetail.read(from:))
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.GroupSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.GroupSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.GroupSummary()
-        value.groupName = try reader["groupName"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Index {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Index {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Index()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.indexId = try reader["indexId"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Message {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Message {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Message()
-        value.messageId = try reader["messageId"].readIfPresent()
-        value.body = try reader["body"].readIfPresent()
-        value.time = try reader["time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.type = try reader["type"].readIfPresent()
-        value.attachments = try reader["attachments"].readListIfPresent(memberReadingClosure: QBusinessClientTypes.AttachmentOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sourceAttribution = try reader["sourceAttribution"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: QBusinessClientTypes.SourceAttribution.read(from:)), memberNodeInfo: "member", isFlattened: false)
-        value.actionReview = try reader["actionReview"].readIfPresent(with: QBusinessClientTypes.ActionReview.read(from:))
-        value.actionExecution = try reader["actionExecution"].readIfPresent(with: QBusinessClientTypes.ActionExecution.read(from:))
-        return value
-    }
-}
-
-extension QBusinessClientTypes.ActionExecution {
-
-    static func write(value: QBusinessClientTypes.ActionExecution?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["payload"].writeMap(value.payload, valueWritingClosure: QBusinessClientTypes.ActionExecutionPayloadField.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["payloadFieldNameSeparator"].write(value.payloadFieldNameSeparator)
-        try writer["pluginId"].write(value.pluginId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionExecution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ActionExecution()
-        value.pluginId = try reader["pluginId"].readIfPresent() ?? ""
-        value.payload = try reader["payload"].readMapIfPresent(valueReadingClosure: QBusinessClientTypes.ActionExecutionPayloadField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.payloadFieldNameSeparator = try reader["payloadFieldNameSeparator"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.ActionExecutionPayloadField {
-
-    static func write(value: QBusinessClientTypes.ActionExecutionPayloadField?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ActionExecutionPayloadField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ActionExecutionPayloadField()
-        value.value = try reader["value"].readIfPresent() ?? [:]
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Plugin {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Plugin {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Plugin()
-        value.pluginId = try reader["pluginId"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.serverUrl = try reader["serverUrl"].readIfPresent()
-        value.state = try reader["state"].readIfPresent()
-        value.buildStatus = try reader["buildStatus"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Retriever {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Retriever {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Retriever()
-        value.applicationId = try reader["applicationId"].readIfPresent()
-        value.retrieverId = try reader["retrieverId"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.Tag {
-
-    static func write(value: QBusinessClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.Tag()
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.WebExperience {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.WebExperience {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.WebExperience()
-        value.webExperienceId = try reader["webExperienceId"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.defaultEndpoint = try reader["defaultEndpoint"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension QBusinessClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> QBusinessClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = QBusinessClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension QBusinessClientTypes.DeleteDocument {
-
-    static func write(value: QBusinessClientTypes.DeleteDocument?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["documentId"].write(value.documentId)
-    }
-}
-
-extension QBusinessClientTypes.Document {
-
-    static func write(value: QBusinessClientTypes.Document?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessConfiguration"].write(value.accessConfiguration, with: QBusinessClientTypes.AccessConfiguration.write(value:to:))
-        try writer["attributes"].writeList(value.attributes, memberWritingClosure: QBusinessClientTypes.DocumentAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["content"].write(value.content, with: QBusinessClientTypes.DocumentContent.write(value:to:))
-        try writer["contentType"].write(value.contentType)
-        try writer["documentEnrichmentConfiguration"].write(value.documentEnrichmentConfiguration, with: QBusinessClientTypes.DocumentEnrichmentConfiguration.write(value:to:))
-        try writer["id"].write(value.id)
-        try writer["title"].write(value.title)
-    }
-}
-
-extension QBusinessClientTypes.AccessConfiguration {
-
-    static func write(value: QBusinessClientTypes.AccessConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessControls"].writeList(value.accessControls, memberWritingClosure: QBusinessClientTypes.AccessControl.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["memberRelation"].write(value.memberRelation)
-    }
-}
-
-extension QBusinessClientTypes.AccessControl {
-
-    static func write(value: QBusinessClientTypes.AccessControl?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["memberRelation"].write(value.memberRelation)
-        try writer["principals"].writeList(value.principals, memberWritingClosure: QBusinessClientTypes.Principal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension QBusinessClientTypes.Principal {
-
-    static func write(value: QBusinessClientTypes.Principal?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .group(group):
-                try writer["group"].write(group, with: QBusinessClientTypes.PrincipalGroup.write(value:to:))
-            case let .user(user):
-                try writer["user"].write(user, with: QBusinessClientTypes.PrincipalUser.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension QBusinessClientTypes.PrincipalGroup {
-
-    static func write(value: QBusinessClientTypes.PrincipalGroup?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["access"].write(value.access)
-        try writer["membershipType"].write(value.membershipType)
-        try writer["name"].write(value.name)
-    }
-}
-
-extension QBusinessClientTypes.PrincipalUser {
-
-    static func write(value: QBusinessClientTypes.PrincipalUser?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["access"].write(value.access)
-        try writer["id"].write(value.id)
-        try writer["membershipType"].write(value.membershipType)
-    }
-}
-
-extension QBusinessClientTypes.DocumentContent {
-
-    static func write(value: QBusinessClientTypes.DocumentContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .blob(blob):
-                try writer["blob"].write(blob)
-            case let .s3(s3):
-                try writer["s3"].write(s3, with: QBusinessClientTypes.S3.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension QBusinessClientTypes.DocumentAttribute {
-
-    static func write(value: QBusinessClientTypes.DocumentAttribute?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value, with: QBusinessClientTypes.DocumentAttributeValue.write(value:to:))
-    }
-}
-
-extension QBusinessClientTypes.AuthChallengeResponseEvent {
-
-    static func write(value: QBusinessClientTypes.AuthChallengeResponseEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["responseMap"].writeMap(value.responseMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension QBusinessClientTypes.EndOfInputEvent {
-
-    static func write(value: QBusinessClientTypes.EndOfInputEvent?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-}
-
-extension QBusinessClientTypes.ActionExecutionEvent {
-
-    static func write(value: QBusinessClientTypes.ActionExecutionEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["payload"].writeMap(value.payload, valueWritingClosure: QBusinessClientTypes.ActionExecutionPayloadField.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["payloadFieldNameSeparator"].write(value.payloadFieldNameSeparator)
-        try writer["pluginId"].write(value.pluginId)
-    }
-}
-
-extension QBusinessClientTypes.AttachmentInputEvent {
-
-    static func write(value: QBusinessClientTypes.AttachmentInputEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attachment"].write(value.attachment, with: QBusinessClientTypes.AttachmentInput.write(value:to:))
-    }
-}
-
-extension QBusinessClientTypes.AttachmentInput {
-
-    static func write(value: QBusinessClientTypes.AttachmentInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["data"].write(value.data)
-        try writer["name"].write(value.name)
-    }
-}
-
-extension QBusinessClientTypes.TextInputEvent {
-
-    static func write(value: QBusinessClientTypes.TextInputEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["userMessage"].write(value.userMessage)
-    }
-}
-
-extension QBusinessClientTypes.ConfigurationEvent {
-
-    static func write(value: QBusinessClientTypes.ConfigurationEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeFilter"].write(value.attributeFilter, with: QBusinessClientTypes.AttributeFilter.write(value:to:))
-        try writer["chatMode"].write(value.chatMode)
-        try writer["chatModeConfiguration"].write(value.chatModeConfiguration, with: QBusinessClientTypes.ChatModeConfiguration.write(value:to:))
-    }
-}
-
-extension QBusinessClientTypes.AttributeFilter {
-
-    static func write(value: QBusinessClientTypes.AttributeFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["andAllFilters"].writeList(value.andAllFilters, memberWritingClosure: QBusinessClientTypes.AttributeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["containsAll"].write(value.containsAll, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["containsAny"].write(value.containsAny, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["equalsTo"].write(value.equalsTo, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["greaterThan"].write(value.greaterThan, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["greaterThanOrEquals"].write(value.greaterThanOrEquals, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["lessThan"].write(value.lessThan, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["lessThanOrEquals"].write(value.lessThanOrEquals, with: QBusinessClientTypes.DocumentAttribute.write(value:to:))
-        try writer["notFilter"].write(value.notFilter, with: QBusinessClientTypes.AttributeFilter.write(value:to:))
-        try writer["orAllFilters"].writeList(value.orAllFilters, memberWritingClosure: QBusinessClientTypes.AttributeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension QBusinessClientTypes.ChatModeConfiguration {
-
-    static func write(value: QBusinessClientTypes.ChatModeConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .pluginconfiguration(pluginconfiguration):
-                try writer["pluginConfiguration"].write(pluginconfiguration, with: QBusinessClientTypes.PluginConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension QBusinessClientTypes.PluginConfiguration {
-
-    static func write(value: QBusinessClientTypes.PluginConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["pluginId"].write(value.pluginId)
-    }
-}
-
-extension QBusinessClientTypes.AuthChallengeResponse {
-
-    static func write(value: QBusinessClientTypes.AuthChallengeResponse?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["responseMap"].writeMap(value.responseMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension QBusinessClientTypes.AttachmentsConfiguration {
-
-    static func write(value: QBusinessClientTypes.AttachmentsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attachmentsControlMode"].write(value.attachmentsControlMode)
-    }
-}
-
-extension QBusinessClientTypes.MessageUsefulnessFeedback {
-
-    static func write(value: QBusinessClientTypes.MessageUsefulnessFeedback?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comment"].write(value.comment)
-        try writer["reason"].write(value.reason)
-        try writer["submittedAt"].writeTimestamp(value.submittedAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["usefulness"].write(value.usefulness)
-    }
-}
-
-extension QBusinessClientTypes.GroupMembers {
-
-    static func write(value: QBusinessClientTypes.GroupMembers?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["memberGroups"].writeList(value.memberGroups, memberWritingClosure: QBusinessClientTypes.MemberGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["memberUsers"].writeList(value.memberUsers, memberWritingClosure: QBusinessClientTypes.MemberUser.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["s3PathForGroupMembers"].write(value.s3PathForGroupMembers, with: QBusinessClientTypes.S3.write(value:to:))
-    }
-}
-
-extension QBusinessClientTypes.MemberUser {
-
-    static func write(value: QBusinessClientTypes.MemberUser?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["type"].write(value.type)
-        try writer["userId"].write(value.userId)
-    }
-}
-
-extension QBusinessClientTypes.MemberGroup {
-
-    static func write(value: QBusinessClientTypes.MemberGroup?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["groupName"].write(value.groupName)
-        try writer["type"].write(value.type)
-    }
-}
-
-extension QBusinessClientTypes.BlockedPhrasesConfigurationUpdate {
-
-    static func write(value: QBusinessClientTypes.BlockedPhrasesConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["blockedPhrasesToCreateOrUpdate"].writeList(value.blockedPhrasesToCreateOrUpdate, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["blockedPhrasesToDelete"].writeList(value.blockedPhrasesToDelete, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["systemMessageOverride"].write(value.systemMessageOverride)
-    }
-}
-
-extension QBusinessClientTypes.CreatorModeConfiguration {
-
-    static func write(value: QBusinessClientTypes.CreatorModeConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["creatorModeControl"].write(value.creatorModeControl)
     }
 }
 

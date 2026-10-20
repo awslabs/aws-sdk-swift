@@ -14,11 +14,14 @@ import software.amazon.smithy.aws.swift.codegen.shouldSyntacticSanityCheck
 import software.amazon.smithy.aws.traits.protocols.Ec2QueryTrait
 
 class Ec2QueryHttpResponseBindingErrorGeneratorTests {
-
     @Test
     fun `002 GreetingWithErrorsOutputError+HttpResponseBinding has with correct cases`() {
         val context = setupTests("ec2query/query-error.smithy", "aws.protocoltests.ec2#AwsEc2")
-        val contents = TestUtils.getFileContents(context.manifest, "Sources/Example/models/GreetingWithErrorsOutputError+HttpResponseErrorBinding.swift")
+        val contents =
+            TestUtils.getFileContents(
+                context.manifest,
+                "Example/Sources/Example/models/GreetingWithErrorsOutputError+HttpResponseErrorBinding.swift",
+            )
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 enum GreetingWithErrorsOutputError {
@@ -26,7 +29,7 @@ enum GreetingWithErrorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.EC2QueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -43,12 +46,12 @@ enum GreetingWithErrorsOutputError {
     @Test
     fun `003 ComplexError+Init`() {
         val context = setupTests("ec2query/query-error.smithy", "aws.protocoltests.ec2#AwsEc2")
-        val contents = TestUtils.getFileContents(context.manifest, "Sources/Example/models/ComplexError+Init.swift")
+        val contents = TestUtils.getFileContents(context.manifest, "Example/Sources/Example/models/ComplexError+Init.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 extension ComplexError {
 
-    static func makeError(baseError: AWSClientRuntime.EC2QueryError) throws -> ComplexError {
+    static func makeError(baseError: ClientRuntime.EC2QueryError) throws -> ComplexError {
         let reader = baseError.errorBodyReader
         var value = ComplexError()
         value.properties.nested = try reader["Nested"].readIfPresent(with: EC2ProtocolClientTypes.ComplexNestedErrorData.read(from:))
@@ -66,12 +69,12 @@ extension ComplexError {
     @Test
     fun `004 ComplexError constructor conforms to AWSHttpServiceError`() {
         val context = setupTests("ec2query/query-error.smithy", "aws.protocoltests.ec2#AwsEc2")
-        val contents = TestUtils.getFileContents(context.manifest, "Sources/Example/models/ComplexError.swift")
+        val contents = TestUtils.getFileContents(context.manifest, "Example/Sources/Example/models/ComplexError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var nested: EC2ProtocolClientTypes.ComplexNestedErrorData? = nil
         public internal(set) var topLevel: Swift.String? = nil
     }
@@ -81,15 +84,14 @@ public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServ
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         nested: EC2ProtocolClientTypes.ComplexNestedErrorData? = nil,
         topLevel: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.nested = nested
         self.properties.topLevel = topLevel
     }
@@ -101,10 +103,10 @@ public struct ComplexError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServ
     @Test
     fun `005 AwsEc2+ServiceErrorHelperMethod AWSHttpServiceError`() {
         val context = setupTests("ec2query/query-error.smithy", "aws.protocoltests.ec2#AwsEc2")
-        val contents = TestUtils.getFileContents(context.manifest, "Sources/Example/models/AwsEc2+HTTPServiceError.swift")
+        val contents = TestUtils.getFileContents(context.manifest, "Example/Sources/Example/models/AwsEc2+HTTPServiceError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-func httpServiceError(baseError: AWSClientRuntime.EC2QueryError) throws -> Swift.Error? {
+func httpServiceError(baseError: ClientRuntime.EC2QueryError) throws -> Swift.Error? {
     switch baseError.code {
         case "ExampleServiceError": return try ExampleServiceError.makeError(baseError: baseError)
         default: return nil
@@ -114,7 +116,10 @@ func httpServiceError(baseError: AWSClientRuntime.EC2QueryError) throws -> Swift
         contents.shouldContainOnlyOnce(expectedContents)
     }
 
-    private fun setupTests(smithyFile: String, serviceShapeId: String): TestContext {
+    private fun setupTests(
+        smithyFile: String,
+        serviceShapeId: String,
+    ): TestContext {
         val context =
             TestUtils.executeDirectedCodegen(smithyFile, serviceShapeId, Ec2QueryTrait.ID)
 

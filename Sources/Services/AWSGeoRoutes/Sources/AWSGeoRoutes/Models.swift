@@ -22,16 +22,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You don't have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -41,22 +41,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request processing has failed because of an unknown error, exception or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -66,22 +65,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -91,14 +89,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -117,8 +114,7 @@ extension GeoRoutesClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -128,9 +124,7 @@ extension GeoRoutesClientTypes {
 extension GeoRoutesClientTypes {
 
     public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The input cannot be parsed. For example a required JSON document, ARN identifier, date value, or numeric field cannot be parsed.
         case cannotParse
-        /// The input is present and parsable, but it is otherwise invalid. For example, a required numeric argument is outside the allowed range.
         case fieldValidationFailed
         /// The required input is missing.
         case missing
@@ -173,9 +167,9 @@ extension GeoRoutesClientTypes {
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The field where the invalid entry was detected.
         /// This member is required.
         public internal(set) var fieldList: [GeoRoutesClientTypes.ValidationExceptionField]? = nil
@@ -191,16 +185,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [GeoRoutesClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: GeoRoutesClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -209,22 +202,26 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
 
 extension GeoRoutesClientTypes {
 
-    /// Features that are allowed while calculating. a route
+    /// Special road types or features that should be considered available for routing. For example, this attribute can be used to allow the use of HOV (high-occupancy vehicle) or HOT (high-occupancy toll) lanes, even if they would otherwise not be.
     public struct IsolineAllowOptions: Swift.Sendable {
-        /// Allow Hot (High Occupancy Toll) lanes while calculating the route.
+        /// When true, allows the use of HOT (high-occupancy toll) lanes, which may affect travel times and reachable areas. Default value: false
         public var hot: Swift.Bool?
-        /// Allow Hov (High Occupancy vehicle) lanes while calculating the route.
+        /// When true, allows the use of HOV (high-occupancy vehicle) lanes, which may affect travel times and reachable areas. Default value: false
         public var hov: Swift.Bool?
 
         public init(
             hot: Swift.Bool? = nil,
             hov: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.hot = hot
             self.hov = hov
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineAllowOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineAllowOptions(hot: \"CONTENT_REDACTED\", hov: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -241,8 +238,7 @@ extension GeoRoutesClientTypes {
         public init(
             lineString: [[Swift.Double]]? = nil,
             radius: Swift.Int? = nil
-        )
-        {
+        ) {
             self.lineString = lineString
             self.radius = radius
         }
@@ -262,15 +258,14 @@ extension GeoRoutesClientTypes {
         /// An ordered list of positions used to plot a route on a map in a lossy compression format. LineString and Polyline are mutually exclusive properties.
         /// This member is required.
         public var polyline: Swift.String?
-        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: Meters
+        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: meters
         /// This member is required.
         public var radius: Swift.Int?
 
         public init(
             polyline: Swift.String? = nil,
             radius: Swift.Int? = nil
-        )
-        {
+        ) {
             self.polyline = polyline
             self.radius = radius
         }
@@ -285,17 +280,17 @@ extension GeoRoutesClientTypes.PolylineCorridor: Swift.CustomDebugStringConverti
 
 extension GeoRoutesClientTypes {
 
-    /// The avoidance geometry, to be included while calculating the route.
+    /// Defines an area to avoid during calculations using one of several supported geometry types. The service will prefer routes that avoid these areas when possible.
     public struct IsolineAvoidanceAreaGeometry: Swift.Sendable {
-        /// Geometry defined as a bounding box. The first pair represents the X and Y coordinates (longitude and latitude,) of the southwest corner of the bounding box; the second pair represents the X and Y coordinates (longitude and latitude) of the northeast corner.
+        /// A rectangular area defined by its southwest and northeast corners: [min longitude, min latitude, max longitude, max latitude].
         public var boundingBox: [Swift.Double]?
-        /// Geometry defined as a corridor - a LineString with a radius that defines the width of the corridor.
+        /// A buffer zone around a line, defined by a series of coordinates and a radius in meters.
         public var corridor: GeoRoutesClientTypes.Corridor?
-        /// A list of Polygon will be excluded for calculating isolines, the list can only contain 1 polygon.
+        /// A polygon defined by a list of coordinate rings. The first ring defines the outer boundary; subsequent rings will be ignored.
         public var polygon: [[[Swift.Double]]]?
-        /// Geometry defined as an encoded corridor – a polyline with a radius that defines the width of the corridor. For more information on polyline encoding, see [https://github.com/heremaps/flexiblepolyline/blob/master/README.md](https://github.com/heremaps/flexiblepolyline/blob/master/README.md).
+        /// A buffer zone around a compressed polyline, defined by an encoded polyline string and a radius in meters. For more information on polyline encoding, see [https://github.com/aws-geospatial/polyline](https://github.com/aws-geospatial/polyline).
         public var polylineCorridor: GeoRoutesClientTypes.PolylineCorridor?
-        /// A list of PolylinePolygon's that are excluded for calculating isolines, the list can only contain 1 polygon. For more information on polyline encoding, see [https://github.com/heremaps/flexiblepolyline/blob/master/README.md](https://github.com/heremaps/flexiblepolyline/blob/master/README.md).
+        /// A polygon defined by encoded polyline strings. The first string defines the outer boundary; subsequent strings will be ignored. For more information on polyline encoding, see [https://github.com/aws-geospatial/polyline](https://github.com/aws-geospatial/polyline).
         public var polylinePolygon: [Swift.String]?
 
         public init(
@@ -304,8 +299,7 @@ extension GeoRoutesClientTypes {
             polygon: [[[Swift.Double]]]? = nil,
             polylineCorridor: GeoRoutesClientTypes.PolylineCorridor? = nil,
             polylinePolygon: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.corridor = corridor
             self.polygon = polygon
@@ -322,19 +316,18 @@ extension GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry: Swift.CustomDebugSt
 
 extension GeoRoutesClientTypes {
 
-    /// The area to be avoided.
+    /// Defines an area to avoid when calculating routes. Consists of a primary geometry to avoid, with the ability to specify exception areas within that geometry where travel is permitted.
     public struct IsolineAvoidanceArea: Swift.Sendable {
-        /// Exceptions to the provided avoidance geometry, to be included while calculating the route.
+        /// Areas within the primary avoidance geometry where travel is allowed. For example, you might want to avoid a neighborhood but allow travel on a major road that passes through it.
         public var except: [GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry]?
-        /// Geometry of the area to be avoided.
+        /// The primary area to avoid, specified using a bounding box, corridor, polygon, or polyline corridor.
         /// This member is required.
         public var geometry: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry?
 
         public init(
             except: [GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry]? = nil,
             geometry: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry? = nil
-        )
-        {
+        ) {
             self.except = except
             self.geometry = geometry
         }
@@ -375,15 +368,14 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Zone category to be avoided.
+    /// Types of regulated zones that may affect routing.
     public struct IsolineAvoidanceZoneCategory: Swift.Sendable {
-        /// Zone category to be avoided.
+        /// The type of regulated zone: CongestionPricing for toll zones based on traffic levels, Environmental for low-emission zones, or Vignette for areas requiring special permits or stickers.
         public var category: GeoRoutesClientTypes.IsolineZoneCategory?
 
         public init(
             category: GeoRoutesClientTypes.IsolineZoneCategory? = nil
-        )
-        {
+        ) {
             self.category = category
         }
     }
@@ -391,31 +383,31 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, it violates the avoidance and the returned response produces a notice for the violation.
+    /// Specifies features of the road network to avoid when calculating reachable areas. These preferences guide route calculations but may be overridden when no reasonable alternative exists. For example, if avoiding toll roads would make an area unreachable, toll roads may still be used. Avoidance options include physical features (like ferries and tunnels), road characteristics (like dirt roads and highways), and regulated areas (like congestion zones). They can be combined to match specific routing needs, such as avoiding both toll roads and ferries.
     public struct IsolineAvoidanceOptions: Swift.Sendable {
-        /// Areas to be avoided.
+        /// Specifies geographic areas to avoid where possible. Routes may still pass through these areas if no reasonable alternative exists.
         public var areas: [GeoRoutesClientTypes.IsolineAvoidanceArea]?
-        /// Avoid car-shuttle-trains while calculating the route.
+        /// Indicates a preference to avoid car shuttle trains (auto trains) where possible. These may still be included if no reasonable alternative route exists.
         public var carShuttleTrains: Swift.Bool?
-        /// Avoid controlled access highways while calculating the route.
+        /// Indicates a preference to avoid controlled-access highways (such as interstate highways or motorways) where possible. If a viable route cannot be calculated using only local roads, controlled-access highways may still be included.
         public var controlledAccessHighways: Swift.Bool?
-        /// Avoid dirt roads while calculating the route.
+        /// Indicates a preference to avoid unpaved or dirt roads where possible. Routes may still include dirt roads if no reasonable paved alternative exists.
         public var dirtRoads: Swift.Bool?
-        /// Avoid ferries while calculating the route.
+        /// Indicates a preference to avoid ferries where possible. If a viable route cannot be calculated without using ferries, they may still be included.
         public var ferries: Swift.Bool?
-        /// Avoid roads that have seasonal closure while calculating the route.
+        /// Indicates a preference to avoid roads that may be subject to seasonal closures where possible. These roads may still be included if no reasonable year-round alternative exists.
         public var seasonalClosure: Swift.Bool?
-        /// Avoids roads where the specified toll transponders are the only mode of payment.
+        /// Indicates a preference to avoid toll roads where possible. If a viable route cannot be calculated without using toll roads, they may still be included.
         public var tollRoads: Swift.Bool?
-        /// Avoids roads where the specified toll transponders are the only mode of payment.
+        /// Indicates a preference to avoid roads that require electronic toll collection transponders where possible. These roads may still be included if no viable alternative route exists.
         public var tollTransponders: Swift.Bool?
-        /// Truck road type identifiers. BK1 through BK4 apply only to Sweden. A2,A4,B2,B4,C,D,ET2,ET4 apply only to Mexico. There are currently no other supported values as of 26th April 2024.
+        /// For truck travel modes, indicates specific road classification types in Sweden ( BK1 through BK4) and Mexico (A2, A4, B2, B4, C, D, ET2, ET4) to avoid where possible. These road types may still be used if no reasonable alternative exists. There are currently no other supported values as of 26th April 2024.
         public var truckRoadTypes: [Swift.String]?
-        /// Avoid tunnels while calculating the route.
+        /// Indicates a preference to avoid tunnels where possible. If a viable route cannot be calculated without using tunnels, they may still be included.
         public var tunnels: Swift.Bool?
-        /// Avoid U-turns for calculation on highways and motorways.
+        /// Indicates a preference to avoid U-turns where possible. U-turns may still be included if necessary to reach certain areas or when no reasonable alternative exists.
         public var uTurns: Swift.Bool?
-        /// Zone categories to be avoided.
+        /// Indicates types of regulated zones (such as congestion pricing or environmental zones) to avoid where possible. Routes may still pass through these zones if no reasonable alternative exists.
         public var zoneCategories: [GeoRoutesClientTypes.IsolineAvoidanceZoneCategory]?
 
         public init(
@@ -431,8 +423,7 @@ extension GeoRoutesClientTypes {
             tunnels: Swift.Bool? = nil,
             uTurns: Swift.Bool? = nil,
             zoneCategories: [GeoRoutesClientTypes.IsolineAvoidanceZoneCategory]? = nil
-        )
-        {
+        ) {
             self.areas = areas
             self.carShuttleTrains = carShuttleTrains
             self.controlledAccessHighways = controlledAccessHighways
@@ -447,6 +438,11 @@ extension GeoRoutesClientTypes {
             self.zoneCategories = zoneCategories
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineAvoidanceOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineAvoidanceOptions(areas: \(Swift.String(describing: areas)), zoneCategories: \(Swift.String(describing: zoneCategories)), carShuttleTrains: \"CONTENT_REDACTED\", controlledAccessHighways: \"CONTENT_REDACTED\", dirtRoads: \"CONTENT_REDACTED\", ferries: \"CONTENT_REDACTED\", seasonalClosure: \"CONTENT_REDACTED\", tollRoads: \"CONTENT_REDACTED\", tollTransponders: \"CONTENT_REDACTED\", truckRoadTypes: \"CONTENT_REDACTED\", tunnels: \"CONTENT_REDACTED\", uTurns: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -480,15 +476,15 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Isoline matching related options.
+    /// Controls how origin and destination points are matched to the road network when they don't fall exactly on a road. Matching options help ensure realistic routing by connecting points to appropriate roads.
     public struct IsolineMatchingOptions: Swift.Sendable {
-        /// Attempts to match the provided position to a road similar to the provided name.
+        /// The expected street name near the point. Helps disambiguate matching when multiple roads are within range.
         public var nameHint: Swift.String?
-        /// If the distance to a highway/bridge/tunnel/sliproad is within threshold, the waypoint will be snapped to the highway/bridge/tunnel/sliproad. Unit: meters
+        /// The maximum distance in meters that a point can be from a road while still being considered "on" that road. Points further than this distance require explicit matching. Unit: meters
         public var onRoadThreshold: Swift.Int
-        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: Meters
+        /// The maximum distance in meters to search for roads to match to. Points with no roads within this radius will fail to match. The roads that are considered within this radius are determined by the specified Strategy Unit: meters
         public var radius: Swift.Int
-        /// Strategy that defines matching of the position onto the road network. MatchAny considers all roads possible, whereas MatchMostSignificantRoad matches to the most significant road.
+        /// Determines how points are matched to the road network. MatchAny finds the nearest viable road segment, while MatchMostSignificantRoad prioritizes major roads.
         public var strategy: GeoRoutesClientTypes.MatchingStrategy?
 
         public init(
@@ -496,8 +492,7 @@ extension GeoRoutesClientTypes {
             onRoadThreshold: Swift.Int = 0,
             radius: Swift.Int = 0,
             strategy: GeoRoutesClientTypes.MatchingStrategy? = nil
-        )
-        {
+        ) {
             self.nameHint = nameHint
             self.onRoadThreshold = onRoadThreshold
             self.radius = radius
@@ -508,7 +503,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.IsolineMatchingOptions: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "IsolineMatchingOptions(onRoadThreshold: \(Swift.String(describing: onRoadThreshold)), radius: \(Swift.String(describing: radius)), strategy: \(Swift.String(describing: strategy)), nameHint: \"CONTENT_REDACTED\")"}
+        "IsolineMatchingOptions(strategy: \(Swift.String(describing: strategy)), nameHint: \"CONTENT_REDACTED\", onRoadThreshold: \"CONTENT_REDACTED\", radius: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -542,19 +537,18 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Options to configure matching the provided position to a side of the street.
+    /// Controls how points are matched to specific sides of streets. This is important when the side of the street matters for accessibility - for example, when building entrances or parking lot access points can only be reached from one side of a divided road.
     public struct IsolineSideOfStreetOptions: Swift.Sendable {
-        /// Position defined as [longitude, latitude].
+        /// The [longitude, latitude] coordinates of the point that should be matched to a specific side of the street.
         /// This member is required.
         public var position: [Swift.Double]?
-        /// Strategy that defines when the side of street position should be used. AnyStreet will always use the provided position. Default Value: DividedStreetOnly
+        /// Controls whether side-of-street matching is applied to any street (AnyStreet) or only to divided roads (DividedStreetOnly). This is important when the exact side of the street matters - for example, if a building entrance is only accessible from one side of a divided highway, or if a parking lot can only be entered from northbound lanes. Without correct side-of-street matching, travel time estimates may be inaccurate because they don't account for necessary U-turns or detours to reach the correct side. Default value: DividedStreetOnly
         public var useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy?
 
         public init(
             position: [Swift.Double]? = nil,
             useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy? = nil
-        )
-        {
+        ) {
             self.position = position
             self.useWith = useWith
         }
@@ -568,15 +562,15 @@ extension GeoRoutesClientTypes.IsolineSideOfStreetOptions: Swift.CustomDebugStri
 
 extension GeoRoutesClientTypes {
 
-    /// Destination related options.
+    /// Options that control how the destination point is interpreted and matched to the road network when calculating reachable areas. This affects which roads are considered accessible near the destination and how the final approach is calculated.
     public struct IsolineDestinationOptions: Swift.Sendable {
-        /// Avoids actions for the provided distance. This is typically to consider for users in moving vehicles who may not have sufficient time to make an action at an origin or a destination.
+        /// The distance in meters from the destination point within which certain routing actions (such as U-turns or left turns across traffic) are restricted. This helps generate more practical routes by avoiding potentially dangerous maneuvers near the endpoint.
         public var avoidActionsForDistance: Swift.Int
-        /// GPS Heading at the position.
+        /// The initial direction of travel in degrees (0-360, where 0 is north). This can affect which road segments are considered accessible from the starting point.
         public var heading: Swift.Double
-        /// Options to configure matching the provided position to the road network.
+        /// Controls how the destination point is matched to the road network, including search radius and name-based matching preferences.
         public var matching: GeoRoutesClientTypes.IsolineMatchingOptions?
-        /// Options to configure matching the provided position to a side of the street.
+        /// Specifies which side of the street should be considered accessible, which is important when building entrances or parking access points are only reachable from one side of the road.
         public var sideOfStreet: GeoRoutesClientTypes.IsolineSideOfStreetOptions?
 
         public init(
@@ -584,14 +578,18 @@ extension GeoRoutesClientTypes {
             heading: Swift.Double = 0.0,
             matching: GeoRoutesClientTypes.IsolineMatchingOptions? = nil,
             sideOfStreet: GeoRoutesClientTypes.IsolineSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.heading = heading
             self.matching = matching
             self.sideOfStreet = sideOfStreet
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineDestinationOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineDestinationOptions(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -625,22 +623,26 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Isoline granularity related options.
+    /// Controls the detail level and smoothness of generated isolines. More detailed isolines provide better visual representation of reachable areas but require more processing time and result in larger responses.
     public struct IsolineGranularityOptions: Swift.Sendable {
-        /// Maximum number of points of returned Isoline.
+        /// The maximum number of points used to define each isoline. Higher values create smoother, more detailed shapes.
         public var maxPoints: Swift.Int?
-        /// Maximum resolution of the returned isoline. Unit: centimeters
+        /// The maximum distance in meters between points along the isoline. Smaller values create more detailed shapes. Unit: meters
         public var maxResolution: Swift.Int
 
         public init(
             maxPoints: Swift.Int? = nil,
             maxResolution: Swift.Int = 0
-        )
-        {
+        ) {
             self.maxPoints = maxPoints
             self.maxResolution = maxResolution
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineGranularityOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineGranularityOptions(maxPoints: \(Swift.String(describing: maxPoints)), maxResolution: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -706,15 +708,15 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Options for the property.
+    /// Options that control how the origin point is interpreted when calculating reachable areas. These options affect which roads are considered accessible from the starting point and how initial routing decisions are made.
     public struct IsolineOriginOptions: Swift.Sendable {
-        /// Avoids actions for the provided distance. This is typically to consider for users in moving vehicles who may not have sufficient time to make an action at an origin or a destination.
+        /// The distance in meters from the origin point within which certain routing actions (such as U-turns or left turns across traffic) are restricted. This helps generate more practical routes by avoiding potentially dangerous maneuvers near the starting point.
         public var avoidActionsForDistance: Swift.Int
-        /// GPS Heading at the position.
+        /// Initial direction of travel in degrees (0-360, where 0 is north). This affects which road segments are considered accessible from the starting point and is particularly useful when the origin is on a divided road or at a complex intersection.
         public var heading: Swift.Double
-        /// Options to configure matching the provided position to the road network.
+        /// Controls how the origin point is matched to the road network, including search radius and matching strategy.
         public var matching: GeoRoutesClientTypes.IsolineMatchingOptions?
-        /// Options to configure matching the provided position to a side of the street.
+        /// Controls which side of the street is considered accessible from the origin point, particularly important for divided roads where building entrances or parking access may only be available from one direction.
         public var sideOfStreet: GeoRoutesClientTypes.IsolineSideOfStreetOptions?
 
         public init(
@@ -722,8 +724,7 @@ extension GeoRoutesClientTypes {
             heading: Swift.Double = 0.0,
             matching: GeoRoutesClientTypes.IsolineMatchingOptions? = nil,
             sideOfStreet: GeoRoutesClientTypes.IsolineSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.heading = heading
             self.matching = matching
@@ -732,24 +733,33 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.IsolineOriginOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineOriginOptions(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Threshold to be used for the isoline calculation. Up to 3 thresholds per provided type can be requested.
+    /// Specifies the time or distance limits used to calculate reachable areas. You can provide up to five thresholds for a single type to generate multiple isolines in a single request. For example, you might request areas reachable within 5, 10, and 15 minutes, or within 1, 2, and 5 kilometers.
     public struct IsolineThresholds: Swift.Sendable {
-        /// Distance to be used for the isoline calculation.
+        /// List of travel distances in meters. For example, [1000, 2000, 5000] would calculate areas reachable within 1, 2, and 5 kilometers.
         public var distance: [Swift.Int]?
-        /// Time to be used for the isoline calculation.
+        /// List of travel times in seconds. For example, [300, 600, 900] would calculate areas reachable within 5, 10, and 15 minutes.
         public var time: [Swift.Int]?
 
         public init(
             distance: [Swift.Int]? = nil,
             time: [Swift.Int]? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.time = time
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineThresholds: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineThresholds(distance: \"CONTENT_REDACTED\", time: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -783,22 +793,26 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Options related to traffic.
+    /// Controls how real-time and historical traffic data is used when calculating reachable areas. This affects both the size and shape of isolines by accounting for expected travel speeds based on congestion patterns.
     public struct IsolineTrafficOptions: Swift.Sendable {
-        /// Duration for which flow traffic is considered valid. For this period, the flow traffic is used over historical traffic data. Flow traffic refers to congestion, which changes very quickly. Duration in seconds for which flow traffic event would be considered valid. While flow traffic event is valid it will be used over the historical traffic data. Unit: seconds
+        /// The duration in seconds that real-time congestion data is considered valid before reverting to historical traffic patterns. This helps balance between using current conditions and more predictable historical data when calculating travel times. Unit: seconds
         public var flowEventThresholdOverride: Swift.Int
-        /// Determines if traffic should be used or ignored while calculating the route. Default Value: UseTrafficData
+        /// Controls whether traffic data is used in calculations. UseTrafficData considers both real-time congestion and historical patterns, while IgnoreTrafficData calculates routes based solely on road types and speed limits. Using traffic data provides more accurate real-world estimates but may produce different results at different times of day. Default value: UseTrafficData
         public var usage: GeoRoutesClientTypes.TrafficUsage?
 
         public init(
             flowEventThresholdOverride: Swift.Int = 0,
             usage: GeoRoutesClientTypes.TrafficUsage? = nil
-        )
-        {
+        ) {
             self.flowEventThresholdOverride = flowEventThresholdOverride
             self.usage = usage
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineTrafficOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineTrafficOptions(usage: \(Swift.String(describing: usage)), flowEventThresholdOverride: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -870,40 +884,50 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// The vehicle license plate.
+    /// License plate information used in regions where road access or routing restrictions are based on license plate numbers.
     public struct IsolineVehicleLicensePlate: Swift.Sendable {
-        /// The last character of the License Plate.
+        /// The last character of the vehicle's license plate. Used to determine road access restrictions in regions with license plate-based traffic management systems.
         public var lastCharacter: Swift.String?
 
         public init(
             lastCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastCharacter = lastCharacter
         }
     }
 }
 
+extension GeoRoutesClientTypes.IsolineVehicleLicensePlate: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Options for vehicles.
+    /// Vehicle characteristics and preferences that affect routing for passenger cars. This includes vehicle type, occupancy, and speed restrictions that may influence which roads can be used and expected travel times.
     public struct IsolineCarOptions: Swift.Sendable {
-        /// Engine type of the vehicle.
+        /// The type of engine powering the vehicle, which may affect route calculation due to road restrictions or vehicle characteristics.
+        ///
+        /// * INTERNAL_COMBUSTION—Standard gasoline or diesel engine.
+        ///
+        /// * ELECTRIC—Battery electric vehicle.
+        ///
+        /// * PLUGIN_HYBRID—Combination of electric and internal combustion engines with plug-in charging capability.
         public var engineType: GeoRoutesClientTypes.IsolineEngineType?
-        /// The vehicle License Plate.
+        /// License plate information used in regions where road access or routing restrictions are based on license plate numbers.
         public var licensePlate: GeoRoutesClientTypes.IsolineVehicleLicensePlate?
-        /// Maximum speed. Unit: KilometersPerHour
+        /// The maximum speed of the vehicle in kilometers per hour. When specified, routes will not include roads with higher speed limits. Valid values range from 3.6 km/h (1 m/s) to 252 km/h (70 m/s). Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. This can affect route calculations by enabling the use of high-occupancy vehicle (HOV) lanes where minimum occupancy requirements are met. Default value: 1
         public var occupancy: Swift.Int?
 
         public init(
             engineType: GeoRoutesClientTypes.IsolineEngineType? = nil,
             licensePlate: GeoRoutesClientTypes.IsolineVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil
-        )
-        {
+        ) {
             self.engineType = engineType
             self.licensePlate = licensePlate
             self.maxSpeed = maxSpeed
@@ -912,32 +936,47 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.IsolineCarOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineCarOptions(engineType: \"CONTENT_REDACTED\", licensePlate: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Options for the property.
+    /// Vehicle characteristics that affect which roads and paths can be used when calculating reachable areas for scooters. This includes areas such as bike lanes, shared paths, and roads where scooters are permitted.
     public struct IsolineScooterOptions: Swift.Sendable {
-        /// Engine type of the vehicle.
+        /// The type of engine powering the vehicle, which may affect route calculation due to road restrictions or vehicle characteristics.
+        ///
+        /// * INTERNAL_COMBUSTION—Standard gasoline or diesel engine.
+        ///
+        /// * ELECTRIC—Battery electric vehicle.
+        ///
+        /// * PLUGIN_HYBRID—Combination of electric and internal combustion engines with plug-in charging capability.
         public var engineType: GeoRoutesClientTypes.IsolineEngineType?
-        /// The vehicle License Plate.
+        /// License plate information used in regions where road access or routing restrictions are based on license plate numbers.
         public var licensePlate: GeoRoutesClientTypes.IsolineVehicleLicensePlate?
-        /// Maximum speed specified. Unit: KilometersPerHour
+        /// The maximum speed of the vehicle in kilometers per hour. When specified, routes will not include roads with higher speed limits. Valid values range from 3.6 km/h (1 m/s) to 252 km/h (70 m/s). Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. This can affect route calculations by enabling the use of high-occupancy vehicle (HOV) lanes where minimum occupancy requirements are met. Default value: 1
         public var occupancy: Swift.Int?
 
         public init(
             engineType: GeoRoutesClientTypes.IsolineEngineType? = nil,
             licensePlate: GeoRoutesClientTypes.IsolineVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil
-        )
-        {
+        ) {
             self.engineType = engineType
             self.licensePlate = licensePlate
             self.maxSpeed = maxSpeed
             self.occupancy = occupancy
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineScooterOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineScooterOptions(engineType: \"CONTENT_REDACTED\", licensePlate: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -998,22 +1037,26 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Trailer options corresponding to the vehicle.
+    /// Additional specifications when the vehicle includes one or more trailers.
     public struct IsolineTrailerOptions: Swift.Sendable {
-        /// Total number of axles of the vehicle.
+        /// The total number of axles across all trailers. Used for weight distribution calculations and road restrictions.
         public var axleCount: Swift.Int?
-        /// Number of trailers attached to the vehicle. Default Value: 0
+        /// The number of trailers being pulled. Affects which roads can be used based on local regulations. Default value: 0
         public var trailerCount: Swift.Int?
 
         public init(
             axleCount: Swift.Int? = nil,
             trailerCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.axleCount = axleCount
             self.trailerCount = trailerCount
         }
     }
+}
+
+extension GeoRoutesClientTypes.IsolineTrailerOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineTrailerOptions(axleCount: \"CONTENT_REDACTED\", trailerCount: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -1050,17 +1093,17 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Specifies the total weight for the specified axle group. Meant for usage in countries that have different regulations based on the axle group type. Unit: Kilograms
+    /// Specifies the total weight for different axle group configurations. Used in regions where regulations set different weight limits based on axle group types. Unit: kilograms
     public struct WeightPerAxleGroup: Swift.Sendable {
-        /// Weight for quad axle group. Unit: Kilograms
+        /// Total weight in kilograms for quad (four adjacent) axle configurations. Unit: kilograms
         public var quad: Swift.Int
-        /// Weight for quad quint group. Unit: Kilograms
+        /// Total weight in kilograms for quint (five adjacent) axle configurations. Unit: kilograms
         public var quint: Swift.Int
-        /// Weight for single axle group. Unit: Kilograms
+        /// Total weight in kilograms for single axle configurations. Unit: kilograms
         public var single: Swift.Int
-        /// Weight for tandem axle group. Unit: Kilograms
+        /// Total weight in kilograms for tandem (two adjacent) axle configurations. Unit: kilograms
         public var tandem: Swift.Int
-        /// Weight for triple axle group. Unit: Kilograms
+        /// Total weight in kilograms for triple (three adjacent) axle configurations. Unit: kilograms
         public var triple: Swift.Int
 
         public init(
@@ -1069,8 +1112,7 @@ extension GeoRoutesClientTypes {
             single: Swift.Int = 0,
             tandem: Swift.Int = 0,
             triple: Swift.Int = 0
-        )
-        {
+        ) {
             self.quad = quad
             self.quint = quint
             self.single = single
@@ -1080,39 +1122,72 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.WeightPerAxleGroup: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WeightPerAxleGroup(quad: \"CONTENT_REDACTED\", quint: \"CONTENT_REDACTED\", single: \"CONTENT_REDACTED\", tandem: \"CONTENT_REDACTED\", triple: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Truck"
+    /// Vehicle characteristics and restrictions that affect which roads can be used when calculating reachable areas for trucks. These details ensure that routes respect physical limitations and legal requirements. These apply when the provided travel mode is Truck
     public struct IsolineTruckOptions: Swift.Sendable {
-        /// Total number of axles of the vehicle.
+        /// The total number of axles on the vehicle. Required for certain road restrictions and weight limit calculations.
         public var axleCount: Swift.Int?
-        /// Engine type of the vehicle.
+        /// The type of engine powering the vehicle, which may affect route calculation due to road restrictions or vehicle characteristics.
+        ///
+        /// * INTERNAL_COMBUSTION—Standard gasoline or diesel engine.
+        ///
+        /// * ELECTRIC—Battery electric vehicle.
+        ///
+        /// * PLUGIN_HYBRID—Combination of electric and internal combustion engines with plug-in charging capability.
         public var engineType: GeoRoutesClientTypes.IsolineEngineType?
-        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: Kilograms
+        /// The gross vehicle weight (the maximum weight a vehicle can safely operate at, as specified by the manufacturer) in kilograms. Used to avoid roads with weight restrictions and ensure compliance with maximum allowed vehicle weight regulations. Unit: kilograms
         public var grossWeight: Swift.Int
-        /// List of Hazardous cargo contained in the vehicle.
+        /// Types of hazardous materials being transported. This affects which roads and tunnels can be used based on local regulations.
+        ///
+        /// * Combustible—Materials that can burn readily
+        ///
+        /// * Corrosive—Materials that can destroy or irreversibly damage other substances
+        ///
+        /// * Explosive—Materials that can produce an explosion by chemical reaction
+        ///
+        /// * Flammable—Materials that can easily ignite
+        ///
+        /// * Gas—Hazardous materials in gaseous form
+        ///
+        /// * HarmfulToWater—Materials that pose a risk to water sources if released
+        ///
+        /// * Organic—Hazardous organic compounds
+        ///
+        /// * Other—Hazardous materials not covered by other categories
+        ///
+        /// * Poison—Toxic materials
+        ///
+        /// * PoisonousInhalation—Materials that are toxic when inhaled
+        ///
+        /// * Radioactive—Materials that emit ionizing radiation
         public var hazardousCargos: [GeoRoutesClientTypes.IsolineHazardousCargoType]?
-        /// Height of the vehicle. Unit: centimeters
+        /// The vehicle height in centimeters. Used to avoid routes with low bridges or other height restrictions. Unit: centimeters
         public var height: Swift.Int
-        /// Height of the vehicle above its first axle. Unit: centimeters
+        /// The height in centimeters measured from the ground to the highest point above the first axle. Used for specific bridge and tunnel clearance restrictions. Unit: centimeters
         public var heightAboveFirstAxle: Swift.Int
-        /// Kingpin to rear axle length of the vehicle. Unit: centimeters
+        /// The kingpin to rear axle (KPRA) length in centimeters. Used to determine if the vehicle can safely navigate turns and intersections. Unit: centimeters
         public var kpraLength: Swift.Int
-        /// Length of the vehicle. Unit: centimeters
+        /// The total vehicle length in centimeters. Used to avoid roads with length restrictions and determine if the vehicle can safely navigate turns. Unit: centimeters
         public var length: Swift.Int
-        /// The vehicle License Plate.
+        /// License plate information used in regions where road access or routing restrictions are based on license plate numbers.
         public var licensePlate: GeoRoutesClientTypes.IsolineVehicleLicensePlate?
-        /// Maximum speed specified. Unit: KilometersPerHour
+        /// The maximum speed in kilometers per hour at which the vehicle can or is permitted to travel. This affects travel time calculations and may result in different reachable areas compared to using default speed limits. Value must be between 3.6 and 252 kilometers per hour. Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. This can affect route calculations by enabling the use of high-occupancy vehicle (HOV) lanes where minimum occupancy requirements are met. Default value: 1
         public var occupancy: Swift.Int?
-        /// Payload capacity of the vehicle and trailers attached. Unit: kilograms
+        /// The maximum cargo weight in kilograms that the vehicle (including attached trailers) is rated to carry. Unit: kilograms
         public var payloadCapacity: Swift.Int
-        /// Number of tires on the vehicle.
+        /// The total number of tires on the vehicle.
         public var tireCount: Swift.Int?
-        /// Trailer options corresponding to the vehicle.
+        /// Optional specifications for attached trailers. When provided, trailer characteristics affect route calculations to ensure compliance with trailer-specific restrictions such as length limits, weight distribution requirements, and access restrictions for multi-trailer configurations.
         public var trailer: GeoRoutesClientTypes.IsolineTrailerOptions?
-        /// Type of the truck.
+        /// The type of truck: LightTruck for smaller delivery vehicles,  StraightTruck  for rigid body trucks, or Tractor for tractor-trailer combinations.
         public var truckType: GeoRoutesClientTypes.IsolineTruckType?
         /// The tunnel restriction code. Tunnel categories in this list indicate the restrictions which apply to certain tunnels in Great Britain. They relate to the types of dangerous goods that can be transported through them.
         ///
@@ -1149,11 +1224,11 @@ extension GeoRoutesClientTypes {
         ///
         /// * Restrictions: Restricted tunnel
         public var tunnelRestrictionCode: Swift.String?
-        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: Kilograms
+        /// The heaviest weight per axle in kilograms, regardless of axle type or grouping. Used for roads with axle-weight restrictions in regions where regulations don't distinguish between different axle configurations. Unit: kilograms
         public var weightPerAxle: Swift.Int
-        /// Specifies the total weight for the specified axle group. Meant for usage in countries that have different regulations based on the axle group type. Unit: Kilograms
+        /// Specifies the total weight for different axle group configurations. Used in regions where regulations set different weight limits based on axle group types. Unit: kilograms
         public var weightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup?
-        /// Width of the vehicle. Unit: centimeters
+        /// The vehicle width in centimeters. Used to avoid routes with width restrictions. Unit: centimeters
         public var width: Swift.Int
 
         public init(
@@ -1166,7 +1241,7 @@ extension GeoRoutesClientTypes {
             kpraLength: Swift.Int = 0,
             length: Swift.Int = 0,
             licensePlate: GeoRoutesClientTypes.IsolineVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil,
             payloadCapacity: Swift.Int = 0,
             tireCount: Swift.Int? = nil,
@@ -1176,8 +1251,7 @@ extension GeoRoutesClientTypes {
             weightPerAxle: Swift.Int = 0,
             weightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup? = nil,
             width: Swift.Int = 0
-        )
-        {
+        ) {
             self.axleCount = axleCount
             self.engineType = engineType
             self.grossWeight = grossWeight
@@ -1201,23 +1275,27 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.IsolineTruckOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IsolineTruckOptions(trailer: \(Swift.String(describing: trailer)), truckType: \(Swift.String(describing: truckType)), weightPerAxleGroup: \(Swift.String(describing: weightPerAxleGroup)), axleCount: \"CONTENT_REDACTED\", engineType: \"CONTENT_REDACTED\", grossWeight: \"CONTENT_REDACTED\", hazardousCargos: \"CONTENT_REDACTED\", height: \"CONTENT_REDACTED\", heightAboveFirstAxle: \"CONTENT_REDACTED\", kpraLength: \"CONTENT_REDACTED\", length: \"CONTENT_REDACTED\", licensePlate: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\", payloadCapacity: \"CONTENT_REDACTED\", tireCount: \"CONTENT_REDACTED\", tunnelRestrictionCode: \"CONTENT_REDACTED\", weightPerAxle: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Travel mode related options for the provided travel mode.
+    /// Mode-specific routing options that further refine how reachable areas are calculated. Options are only considered when they match the selected travel mode.
     public struct IsolineTravelModeOptions: Swift.Sendable {
-        /// Travel mode options when the provided travel mode is "Car"
+        /// Options specific to passenger vehicle routing (Car, such as vehicle characteristics and license plate restrictions.
         public var car: GeoRoutesClientTypes.IsolineCarOptions?
-        /// Travel mode options when the provided travel mode is "Scooter"
+        /// Options specific to scooter routing (Scooter, such as vehicle characteristics and license plate restrictions. When using the Scooter travel mode, controlled-access highways are automatically avoided unless explicitly allowed.
         public var scooter: GeoRoutesClientTypes.IsolineScooterOptions?
-        /// Travel mode options when the provided travel mode is "Truck"
+        /// Options specific to commercial truck routing (Truck, including vehicle dimensions, weight limits, and hazardous cargo specifications.
         public var truck: GeoRoutesClientTypes.IsolineTruckOptions?
 
         public init(
             car: GeoRoutesClientTypes.IsolineCarOptions? = nil,
             scooter: GeoRoutesClientTypes.IsolineScooterOptions? = nil,
             truck: GeoRoutesClientTypes.IsolineTruckOptions? = nil
-        )
-        {
+        ) {
             self.car = car
             self.scooter = scooter
             self.truck = truck
@@ -1226,44 +1304,64 @@ extension GeoRoutesClientTypes {
 }
 
 public struct CalculateIsolinesInput: Swift.Sendable {
-    /// Features that are allowed while calculating. a route
+    /// Enables special road types or features that should be considered for routing even if they might be restricted by default for the selected travel mode. These include high-occupancy vehicle and toll lanes.
     public var allow: GeoRoutesClientTypes.IsolineAllowOptions?
-    /// Time of arrival at the destination. Time format: YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Determine areas from which Destination can be reached by this time, taking into account predicted traffic conditions and working backward to account for congestion patterns. This attribute cannot be used together with DepartureTime or DepartNow. Specified as an ISO-8601 timestamp with timezone offset. Time format: YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var arrivalTime: Swift.String?
-    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, it violates the avoidance and the returned response produces a notice for the violation.
+    /// Specifies road types, features, or areas to avoid (if possible) when calculating reachable areas. These are treated as preferences rather than strict constraints—if a route cannot be calculated without using an avoided feature, that avoidance preference may be ignored.
     public var avoid: GeoRoutesClientTypes.IsolineAvoidanceOptions?
-    /// Uses the current time as the time of departure.
+    /// When true, uses the current time as the departure time and takes current traffic conditions into account. This attribute cannot be used together with DepartureTime or ArrivalTime.
     public var departNow: Swift.Bool?
-    /// Time of departure from thr origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Determine areas that can be reached when departing at this time, taking into account predicted traffic conditions. This attribute cannot be used together with ArrivalTime or DepartNow. Specified as an ISO-8601 timestamp with timezone offset. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var departureTime: Swift.String?
-    /// The final position for the route. In the World Geodetic System (WGS 84) format: [longitude, latitude].
+    /// An optional destination point, specified as [longitude, latitude] coordinates. When provided, the service calculates areas from which this destination can be reached within the specified thresholds. This reverses the usual isoline calculation to show areas that could reach your location, rather than areas you could reach from your location. Either Origin or Destination must be provided.
     public var destination: [Swift.Double]?
-    /// Destination related options.
+    /// Options that control how the destination point is matched to the road network and how routes can approach it. These options help improve travel time accuracy by accounting for real-world access to the destination.
     public var destinationOptions: GeoRoutesClientTypes.IsolineDestinationOptions?
-    /// The format of the returned IsolineGeometry. Default Value:FlexiblePolyline
+    /// The format of the returned IsolineGeometry. Default value:FlexiblePolyline
     public var isolineGeometryFormat: GeoRoutesClientTypes.GeometryFormat?
-    /// Defines the granularity of the returned Isoline
+    /// Controls the detail level of the generated isolines. Higher granularity produces smoother shapes but requires more processing time and results in larger responses.
     public var isolineGranularity: GeoRoutesClientTypes.IsolineGranularityOptions?
-    /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
+    /// An Amazon Location Service API Key with access to this action. If omitted, the request must be signed using Signature Version 4.
     public var key: Swift.String?
-    /// Specifies the optimization criteria for when calculating an isoline. AccurateCalculation generates an isoline of higher granularity that is more precise. FastCalculation generates an isoline faster by reducing the granularity, and in turn the quality of the isoline. BalancedCalculation generates an isoline by balancing between quality and performance. Default Value: BalancedCalculation
+    /// Controls the trade-off between calculation speed and isoline precision. Choose  FastCalculation for quicker results with less detail, AccurateCalculation for more precise results, or BalancedCalculation for a middle ground. Default value: BalancedCalculation
     public var optimizeIsolineFor: GeoRoutesClientTypes.IsolineOptimizationObjective?
-    /// Specifies the optimization criteria for calculating a route. Default Value: FastestRoute
+    /// Determines whether routes prioritize shortest travel time (FastestRoute) or shortest physical distance (ShortestRoute) when calculating reachable areas. Default value: FastestRoute
     public var optimizeRoutingFor: GeoRoutesClientTypes.RoutingObjective?
-    /// The start position for the route.
+    /// The starting point for isoline calculations, specified as [longitude, latitude] coordinates. For example, this could be a store location, service center, or any point from which you want to calculate reachable areas. Either Origin or Destination must be provided.
     public var origin: [Swift.Double]?
-    /// Origin related options.
+    /// Options that control how the origin point is matched to the road network and how routes can depart from it. These options help improve travel time accuracy by accounting for real-world access from the origin.
     public var originOptions: GeoRoutesClientTypes.IsolineOriginOptions?
-    /// Threshold to be used for the isoline calculation. Up to 3 thresholds per provided type can be requested.
+    /// The distance or time thresholds used to determine reachable areas. You can specify up to five thresholds (which all must be the same type) to calculate multiple isolines in a single request. For example, to determine the areas that are reachable within 10 and 20 minutes of the origin, specify time thresholds of 600 and 1200 seconds. You incur a calculation charge for each threshold. Using a large number of thresholds in a request can lead to unexpected charges. For more information, see [Routes pricing](https://docs.aws.amazon.com/location/latest/developerguide/routes-pricing.html) in the Amazon Location Service Developer Guide.
     /// This member is required.
     public var thresholds: GeoRoutesClientTypes.IsolineThresholds?
-    /// Traffic related options.
+    /// Configures how real-time and historical traffic data affects isoline calculations. Traffic patterns can significantly impact reachable areas, especially during peak hours.
     public var traffic: GeoRoutesClientTypes.IsolineTrafficOptions?
-    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. The mode Scooter also applies to motorcycles, set to Scooter when wanted to calculate options for motorcycles. Default Value: Car
+    /// The mode of transportation to use for calculations. This affects which road types or features can be used, estimated speed, and the traffic levels that are applied.
+    ///
+    /// * Car—Standard passenger vehicle routing using roads accessible to cars
+    ///
+    /// * Pedestrian—Walking routes using pedestrian paths, sidewalks, and crossings
+    ///
+    /// * Scooter—Light two-wheeled vehicle routing using roads and paths accessible to scooters
+    ///
+    /// * Truck—Commercial truck routing considering vehicle dimensions, weight restrictions, and hazardous material regulations
+    ///
+    ///
+    /// The mode Scooter also applies to motorcycles; set this to Scooter when calculating isolines for motorcycles. Default value: Car
     public var travelMode: GeoRoutesClientTypes.IsolineTravelMode?
-    /// Travel mode related options for the provided travel mode.
+    /// Additional attributes that refine how reachable areas are calculated based on specific vehicle characteristics. These options help produce more accurate results by accounting for real-world constraints and capabilities. For example:
+    ///
+    /// * For trucks (Truck), specify dimensions, weight limits, and hazardous cargo restrictions to ensure isolines only include roads that can physically and legally accommodate the vehicle
+    ///
+    /// * For cars (Car), set maximum speed capabilities or indicate high-occupancy vehicle eligibility to better estimate reachable areas
+    ///
+    /// * For scooters (Scooter), specify engine type and speed limitations to more accurately model their travel capabilities
+    ///
+    ///
+    /// Without these options, calculations use default assumptions that may not match your specific use case.
     public var travelModeOptions: GeoRoutesClientTypes.IsolineTravelModeOptions?
 
     public init(
@@ -1285,8 +1383,7 @@ public struct CalculateIsolinesInput: Swift.Sendable {
         traffic: GeoRoutesClientTypes.IsolineTrafficOptions? = nil,
         travelMode: GeoRoutesClientTypes.IsolineTravelMode? = nil,
         travelModeOptions: GeoRoutesClientTypes.IsolineTravelModeOptions? = nil
-    )
-    {
+    ) {
         self.allow = allow
         self.arrivalTime = arrivalTime
         self.avoid = avoid
@@ -1310,23 +1407,22 @@ public struct CalculateIsolinesInput: Swift.Sendable {
 
 extension CalculateIsolinesInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateIsolinesInput(allow: \(Swift.String(describing: allow)), arrivalTime: \(Swift.String(describing: arrivalTime)), avoid: \(Swift.String(describing: avoid)), departNow: \(Swift.String(describing: departNow)), departureTime: \(Swift.String(describing: departureTime)), destinationOptions: \(Swift.String(describing: destinationOptions)), isolineGeometryFormat: \(Swift.String(describing: isolineGeometryFormat)), isolineGranularity: \(Swift.String(describing: isolineGranularity)), optimizeIsolineFor: \(Swift.String(describing: optimizeIsolineFor)), optimizeRoutingFor: \(Swift.String(describing: optimizeRoutingFor)), originOptions: \(Swift.String(describing: originOptions)), thresholds: \(Swift.String(describing: thresholds)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), destination: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", origin: \"CONTENT_REDACTED\")"}
+        "CalculateIsolinesInput(allow: \(Swift.String(describing: allow)), avoid: \(Swift.String(describing: avoid)), destinationOptions: \(Swift.String(describing: destinationOptions)), isolineGeometryFormat: \(Swift.String(describing: isolineGeometryFormat)), isolineGranularity: \(Swift.String(describing: isolineGranularity)), optimizeIsolineFor: \(Swift.String(describing: optimizeIsolineFor)), optimizeRoutingFor: \(Swift.String(describing: optimizeRoutingFor)), originOptions: \(Swift.String(describing: originOptions)), thresholds: \(Swift.String(describing: thresholds)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), arrivalTime: \"CONTENT_REDACTED\", departNow: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", destination: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", origin: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
-    /// Geometry of the connection between different Isoline components.
+    /// Represents the geometry of connections between non-contiguous parts of an isoline. These connections can be provided in either coordinate pairs (LineString) or encoded (Polyline) format, matching the format specified in the request.
     public struct IsolineConnectionGeometry: Swift.Sendable {
-        /// An ordered list of positions used to plot a route on a map. LineString and Polyline are mutually exclusive properties.
+        /// A series of [longitude, latitude] coordinate pairs defining the connection path when Simple geometry format is requested. These coordinates can be directly used as the coordinates array in a GeoJSON LineString without transformation. LineString and Polyline are mutually exclusive properties.
         public var lineString: [[Swift.Double]]?
-        /// An ordered list of positions used to plot a route on a map in a lossy compression format. LineString and Polyline are mutually exclusive properties.
+        /// An encoded representation of the connection path when FlexiblePolyline geometry format is requested. This provides a more compact representation suitable for transmission and storage. To convert to GeoJSON, first decode to obtain coordinate pairs, then use those coordinates as the coordinates array in a GeoJSON LineString. LineString and Polyline are mutually exclusive properties.
         public var polyline: Swift.String?
 
         public init(
             lineString: [[Swift.Double]]? = nil,
             polyline: Swift.String? = nil
-        )
-        {
+        ) {
             self.lineString = lineString
             self.polyline = polyline
         }
@@ -1340,15 +1436,15 @@ extension GeoRoutesClientTypes.IsolineConnectionGeometry: Swift.CustomDebugStrin
 
 extension GeoRoutesClientTypes {
 
-    /// Isolines may contain multiple components, if these components are connected by ferry links. These components are returned as separate polygons while the ferry links are returned as connections.
+    /// Represents a segment of the transportation network that connects separate parts of a reachable area. These connections show how discontinuous areas are linked, such as by ferry routes or bridges crossing unroutable terrain.
     public struct IsolineConnection: Swift.Sendable {
-        /// Index of the polygon corresponding to the "from" component of the connection. The polygon is available from Isoline[].Geometries.
+        /// The index of the starting polygon in the isoline's Geometries list.
         /// This member is required.
         public var fromPolygonIndex: Swift.Int?
-        /// The isoline geometry.
+        /// The shape of the connection, representing the actual path through the transportation network that links the polygons.
         /// This member is required.
         public var geometry: GeoRoutesClientTypes.IsolineConnectionGeometry?
-        /// Index of the polygon corresponding to the "to" component of the connection. The polygon is available from Isoline[].Geometries.
+        /// The index of the ending polygon in the isoline's Geometries list.
         /// This member is required.
         public var toPolygonIndex: Swift.Int?
 
@@ -1356,8 +1452,7 @@ extension GeoRoutesClientTypes {
             fromPolygonIndex: Swift.Int? = nil,
             geometry: GeoRoutesClientTypes.IsolineConnectionGeometry? = nil,
             toPolygonIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.fromPolygonIndex = fromPolygonIndex
             self.geometry = geometry
             self.toPolygonIndex = toPolygonIndex
@@ -1367,18 +1462,17 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Geometry of the connection between different Isoline components.
+    /// Represents the shape of a reachable area. The geometry can be provided either as coordinate pairs (Polygon) or in encoded format (PolylinePolygon), matching the format specified in the request.
     public struct IsolineShapeGeometry: Swift.Sendable {
-        /// A list of Isoline Polygons, for each isoline polygon, it contains polygons of the first linear ring (the outer ring) and from 2nd item to the last item (the inner rings).
+        /// A series of coordinate rings defining the reachable area when Simple geometry format is requested. Each ring is a list of [longitude, latitude] coordinate pairs. The first ring defines the outer boundary; subsequent rings define holes representing unreachable areas. Polygon and PolylinePolygon are mutually exclusive properties.
         public var polygon: [[[Swift.Double]]]?
-        /// A list of Isoline PolylinePolygon, for each isoline PolylinePolygon, it contains PolylinePolygon of the first linear ring (the outer ring) and from 2nd item to the last item (the inner rings). For more information on polyline encoding, see [https://github.com/heremaps/flexiblepolyline/blob/master/README.md](https://github.com/heremaps/flexiblepolyline/blob/master/README.md).
+        /// An encoded representation of the reachable area when FlexiblePolyline geometry format is requested. Provides a compact representation suitable for transmission and storage. The first string defines the outer boundary; subsequent strings define holes representing unreachable areas. For more information on polyline encoding, see [https://github.com/aws-geospatial/polyline](https://github.com/aws-geospatial/polyline). Polygon and PolylinePolygon are mutually exclusive properties.
         public var polylinePolygon: [Swift.String]?
 
         public init(
             polygon: [[[Swift.Double]]]? = nil,
             polylinePolygon: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.polygon = polygon
             self.polylinePolygon = polylinePolygon
         }
@@ -1392,17 +1486,17 @@ extension GeoRoutesClientTypes.IsolineShapeGeometry: Swift.CustomDebugStringConv
 
 extension GeoRoutesClientTypes {
 
-    /// Calculated isolines and associated properties.
+    /// Represents a single reachable area calculated for a specific threshold.
     public struct Isoline: Swift.Sendable {
-        /// Isolines may contain multiple components, if these components are connected by ferry links. These components are returned as separate polygons while the ferry links are returned as connections.
+        /// Lines connecting separate parts of the reachable area that can be reached within the same threshold. These occur when areas are reachable but not contiguous, such as when separated by water or unroutable areas. When present, these lines represent actual transportation network segments (such as ferry routes or bridges) that connect the separated areas.
         /// This member is required.
         public var connections: [GeoRoutesClientTypes.IsolineConnection]?
-        /// Distance threshold corresponding to the calculated Isoline.
+        /// The travel distance in meters used to calculate this isoline, if distance-based thresholds were specified in the request.
         public var distanceThreshold: Swift.Int
-        /// Geometries for the Calculated isolines.
+        /// The shapes that define the reachable area, provided in the requested geometry format.
         /// This member is required.
         public var geometries: [GeoRoutesClientTypes.IsolineShapeGeometry]?
-        /// Time threshold corresponding to the calculated isoline.
+        /// The travel time in seconds used to calculate this isoline, if time-based thresholds were specified in the request.
         public var timeThreshold: Swift.Int
 
         public init(
@@ -1410,8 +1504,7 @@ extension GeoRoutesClientTypes {
             distanceThreshold: Swift.Int = 0,
             geometries: [GeoRoutesClientTypes.IsolineShapeGeometry]? = nil,
             timeThreshold: Swift.Int = 0
-        )
-        {
+        ) {
             self.connections = connections
             self.distanceThreshold = distanceThreshold
             self.geometries = geometries
@@ -1420,25 +1513,30 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.Isoline: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Isoline(connections: \(Swift.String(describing: connections)), geometries: \(Swift.String(describing: geometries)), distanceThreshold: \"CONTENT_REDACTED\", timeThreshold: \"CONTENT_REDACTED\")"}
+}
+
 public struct CalculateIsolinesOutput: Swift.Sendable {
-    /// Time of arrival at the destination. This parameter is returned only if the Destination parameters was provided in the request. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Time of arrival at the destination, used for traffic calculations. This attribute is returned only if the Destination and ArrivalTime attributes were provided in the request. Time format: YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var arrivalTime: Swift.String?
-    /// Time of departure from thr origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Time of departure from the origin, used for traffic calculations. This attribute is returned when Origin was provided in the request and either a specific departure time was requested (DepartureTime) or DepartNow was set to true. Time format: YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var departureTime: Swift.String?
-    /// The format of the returned IsolineGeometry. Default Value:FlexiblePolyline
+    /// The format of the returned geometries, matching the format specified in the request. Either  FlexiblePolyline for compact encoding or Simple for GeoJSON-compatible coordinates. Default value:FlexiblePolyline
     /// This member is required.
     public var isolineGeometryFormat: GeoRoutesClientTypes.GeometryFormat?
-    /// Calculated isolines and associated properties.
+    /// Reachable areas, or isolines, for each threshold specified in the request.
     /// This member is required.
     public var isolines: [GeoRoutesClientTypes.Isoline]?
-    /// The pricing bucket for which the query is charged at.
+    /// The pricing bucket applied to this calculation. Different buckets apply based on the travel mode and thresholds used.
     /// This member is required.
     public var pricingBucket: Swift.String?
-    /// Snapped destination that was used for the Isoline calculation.
+    /// The actual point on the road network used for calculations, which may differ from the requested destination if Destination was not directly on a road.
     public var snappedDestination: [Swift.Double]?
-    /// Snapped origin that was used for the Isoline calculation.
+    /// The actual point on the road network used for calculations, which may differ from the requested origin if Origin was not directly on a road.
     public var snappedOrigin: [Swift.Double]?
 
     public init(
@@ -1449,8 +1547,7 @@ public struct CalculateIsolinesOutput: Swift.Sendable {
         pricingBucket: Swift.String? = nil,
         snappedDestination: [Swift.Double]? = nil,
         snappedOrigin: [Swift.Double]? = nil
-    )
-    {
+    ) {
         self.arrivalTime = arrivalTime
         self.departureTime = departureTime
         self.isolineGeometryFormat = isolineGeometryFormat
@@ -1463,26 +1560,31 @@ public struct CalculateIsolinesOutput: Swift.Sendable {
 
 extension CalculateIsolinesOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateIsolinesOutput(arrivalTime: \(Swift.String(describing: arrivalTime)), departureTime: \(Swift.String(describing: departureTime)), isolineGeometryFormat: \(Swift.String(describing: isolineGeometryFormat)), isolines: \(Swift.String(describing: isolines)), pricingBucket: \(Swift.String(describing: pricingBucket)), snappedDestination: \"CONTENT_REDACTED\", snappedOrigin: \"CONTENT_REDACTED\")"}
+        "CalculateIsolinesOutput(isolineGeometryFormat: \(Swift.String(describing: isolineGeometryFormat)), isolines: \(Swift.String(describing: isolines)), pricingBucket: \(Swift.String(describing: pricingBucket)), arrivalTime: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", snappedDestination: \"CONTENT_REDACTED\", snappedOrigin: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
     /// Allow Options related to the route matrix.
     public struct RouteMatrixAllowOptions: Swift.Sendable {
-        /// Allow Hot (High Occupancy Toll) lanes while calculating the route.
+        /// Allow Hot (High Occupancy Toll) lanes while calculating the route. Default value: false
         public var hot: Swift.Bool?
-        /// Allow Hov (High Occupancy vehicle) lanes while calculating the route.
+        /// Allow Hov (High Occupancy vehicle) lanes while calculating the route. Default value: false
         public var hov: Swift.Bool?
 
         public init(
             hot: Swift.Bool? = nil,
             hov: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.hot = hot
             self.hov = hov
         }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAllowOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -1494,15 +1596,14 @@ extension GeoRoutesClientTypes {
         public var boundingBox: [Swift.Double]?
         /// Geometry defined as a polygon with only one linear ring.
         public var polygon: [[[Swift.Double]]]?
-        /// A list of Isoline PolylinePolygon, for each isoline PolylinePolygon, it contains PolylinePolygon of the first linear ring (the outer ring) and from second item to the last item (the inner rings). For more information on polyline encoding, see [https://github.com/heremaps/flexiblepolyline/blob/master/README.md](https://github.com/heremaps/flexiblepolyline/blob/master/README.md).
+        /// A list of Isoline PolylinePolygon, for each isoline PolylinePolygon, it contains PolylinePolygon of the first linear ring (the outer ring) and from second item to the last item (the inner rings). For more information on polyline encoding, see [https://github.com/aws-geospatial/polyline](https://github.com/aws-geospatial/polyline).
         public var polylinePolygon: [Swift.String]?
 
         public init(
             boundingBox: [Swift.Double]? = nil,
             polygon: [[[Swift.Double]]]? = nil,
             polylinePolygon: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.polygon = polygon
             self.polylinePolygon = polylinePolygon
@@ -1525,8 +1626,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             geometry: GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry? = nil
-        )
-        {
+        ) {
             self.geometry = geometry
         }
     }
@@ -1573,16 +1673,20 @@ extension GeoRoutesClientTypes {
 
         public init(
             category: GeoRoutesClientTypes.RouteMatrixZoneCategory? = nil
-        )
-        {
+        ) {
             self.category = category
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixAvoidanceZoneCategory(category: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Options related to the route matrix.
+    /// Specifies options for areas to avoid when calculating the route. This is a best-effort avoidance setting, meaning the router will try to honor the avoidance preferences but may still include restricted areas if no feasible alternative route exists. If avoidance options are not followed, the response will indicate that the avoidance criteria were violated.
     public struct RouteMatrixAvoidanceOptions: Swift.Sendable {
         /// Areas to be avoided.
         public var areas: [GeoRoutesClientTypes.RouteMatrixAvoidanceArea]?
@@ -1619,8 +1723,7 @@ extension GeoRoutesClientTypes {
             tunnels: Swift.Bool? = nil,
             uTurns: Swift.Bool? = nil,
             zoneCategories: [GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory]? = nil
-        )
-        {
+        ) {
             self.areas = areas
             self.carShuttleTrains = carShuttleTrains
             self.controlledAccessHighways = controlledAccessHighways
@@ -1636,6 +1739,11 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixAvoidanceOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixAvoidanceOptions(areas: \(Swift.String(describing: areas)), zoneCategories: \(Swift.String(describing: zoneCategories)), carShuttleTrains: \"CONTENT_REDACTED\", controlledAccessHighways: \"CONTENT_REDACTED\", dirtRoads: \"CONTENT_REDACTED\", ferries: \"CONTENT_REDACTED\", tollRoads: \"CONTENT_REDACTED\", tollTransponders: \"CONTENT_REDACTED\", truckRoadTypes: \"CONTENT_REDACTED\", tunnels: \"CONTENT_REDACTED\", uTurns: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Matching options.
@@ -1644,7 +1752,7 @@ extension GeoRoutesClientTypes {
         public var nameHint: Swift.String?
         /// If the distance to a highway/bridge/tunnel/sliproad is within threshold, the waypoint will be snapped to the highway/bridge/tunnel/sliproad. Unit: meters
         public var onRoadThreshold: Swift.Int
-        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: Meters
+        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: meters
         public var radius: Swift.Int
         /// Strategy that defines matching of the position onto the road network. MatchAny considers all roads possible, whereas MatchMostSignificantRoad matches to the most significant road.
         public var strategy: GeoRoutesClientTypes.MatchingStrategy?
@@ -1654,8 +1762,7 @@ extension GeoRoutesClientTypes {
             onRoadThreshold: Swift.Int = 0,
             radius: Swift.Int = 0,
             strategy: GeoRoutesClientTypes.MatchingStrategy? = nil
-        )
-        {
+        ) {
             self.nameHint = nameHint
             self.onRoadThreshold = onRoadThreshold
             self.radius = radius
@@ -1666,24 +1773,23 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RouteMatrixMatchingOptions: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RouteMatrixMatchingOptions(onRoadThreshold: \(Swift.String(describing: onRoadThreshold)), radius: \(Swift.String(describing: radius)), strategy: \(Swift.String(describing: strategy)), nameHint: \"CONTENT_REDACTED\")"}
+        "RouteMatrixMatchingOptions(strategy: \(Swift.String(describing: strategy)), nameHint: \"CONTENT_REDACTED\", onRoadThreshold: \"CONTENT_REDACTED\", radius: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
     /// Options to configure matching the provided position to a side of the street.
     public struct RouteMatrixSideOfStreetOptions: Swift.Sendable {
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
-        /// Strategy that defines when the side of street position should be used. AnyStreet will always use the provided position. Default Value: DividedStreetOnly
+        /// Strategy that defines when the side of street position should be used. AnyStreet will always use the provided position. Default value: DividedStreetOnly
         public var useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy?
 
         public init(
             position: [Swift.Double]? = nil,
             useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy? = nil
-        )
-        {
+        ) {
             self.position = position
             self.useWith = useWith
         }
@@ -1713,8 +1819,7 @@ extension GeoRoutesClientTypes {
             heading: Swift.Double = 0.0,
             matching: GeoRoutesClientTypes.RouteMatrixMatchingOptions? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteMatrixSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.heading = heading
             self.matching = matching
@@ -1723,21 +1828,25 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixDestinationOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixDestinationOptions(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// The route destination.
     public struct RouteMatrixDestination: Swift.Sendable {
-        /// Destination related options.
+        /// Destination related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var options: GeoRoutesClientTypes.RouteMatrixDestinationOptions?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
 
         public init(
             options: GeoRoutesClientTypes.RouteMatrixDestinationOptions? = nil,
             position: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.options = options
             self.position = position
         }
@@ -1751,7 +1860,7 @@ extension GeoRoutesClientTypes.RouteMatrixDestination: Swift.CustomDebugStringCo
 
 extension GeoRoutesClientTypes {
 
-    /// Exclusion options.
+    /// Specifies strict exclusion options for the route calculation. This setting mandates that the router will avoid any routes that include the specified options, rather than merely attempting to minimize them.
     public struct RouteMatrixExclusionOptions: Swift.Sendable {
         /// List of countries to be avoided defined by two-letter or three-letter country codes.
         /// This member is required.
@@ -1759,11 +1868,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             countries: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.countries = countries
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixExclusionOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixExclusionOptions(countries: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -1784,8 +1897,7 @@ extension GeoRoutesClientTypes {
             heading: Swift.Double = 0.0,
             matching: GeoRoutesClientTypes.RouteMatrixMatchingOptions? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteMatrixSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.heading = heading
             self.matching = matching
@@ -1794,21 +1906,25 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixOriginOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixOriginOptions(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// The start position for the route.
+    /// The start position for the route in World Geodetic System (WGS 84) format: [longitude, latitude].
     public struct RouteMatrixOrigin: Swift.Sendable {
-        /// Origin related options.
+        /// Origin related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var options: GeoRoutesClientTypes.RouteMatrixOriginOptions?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
 
         public init(
             options: GeoRoutesClientTypes.RouteMatrixOriginOptions? = nil,
             position: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.options = options
             self.position = position
         }
@@ -1822,40 +1938,43 @@ extension GeoRoutesClientTypes.RouteMatrixOrigin: Swift.CustomDebugStringConvert
 
 extension GeoRoutesClientTypes {
 
-    /// Provides the circle that was used while calculating the route.
+    /// AutoCircle requests the route matrix service to define a Circle boundary that best attempts to include most waypoints (Origins and Destinations) using the AutoCircle settings. Any waypoints outside of the auto-defined Circle boundary will be considered out of the routing boundary, which results in a route matrix entry error. AutoCircle is only used in the request to configure a Circle for the route calculation. The derived Circle will also be provided in the response.
     public struct RouteMatrixAutoCircle: Swift.Sendable {
-        /// The margin provided for the calculation.
+        /// The minimal distance, in meters, between any waypoint and the perimeter of the circle auto-defined for the boundary. Some margin is usually recommended so that the routing has enough leeway to travel from one waypoint to another optimally without conflicting with the routing boundary. The total of MaxRadius and Margin must be less than or equal to 200,000 meters.
         public var margin: Swift.Int
-        /// The maximum size of the radius provided for the calculation.
+        /// The maximum radius, in meters, that the auto-defined Circle boundary should have, before the Margin distance is added to the circle. The total of MaxRadius and Margin must be less than or equal to 200,000 meters.
         public var maxRadius: Swift.Int
 
         public init(
             margin: Swift.Int = 0,
             maxRadius: Swift.Int = 0
-        )
-        {
+        ) {
             self.margin = margin
             self.maxRadius = maxRadius
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixAutoCircle: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixAutoCircle(margin: \"CONTENT_REDACTED\", maxRadius: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Geometry defined as a circle. When request routing boundary was set as AutoCircle, the response routing boundary will return Circle derived from the AutoCircle settings.
+    /// Geometry defined as a circle. The circle defines the routing boundary area. Any waypoints outside the circle will result in a route matrix entry error. You can specify a Circle directly in the request, or it will be auto-derived when AutoCircle is used. When AutoCircle is set in the request, the response routing boundary will return Circle derived from the AutoCircle settings.
     public struct Circle: Swift.Sendable {
-        /// Center of the Circle defined in longitude and latitude coordinates. Example: [-123.1174, 49.2847] represents the position with longitude -123.1174 and latitude 49.2847.
+        /// Center of the Circle in World Geodetic System (WGS 84) format: [longitude, latitude]. Example: [-123.1174, 49.2847] represents the position with longitude -123.1174 and latitude 49.2847.
         /// This member is required.
         public var center: [Swift.Double]?
-        /// Radius of the Circle. Unit: meters
+        /// Radius of the Circle. Unit: meters Valid Range: Minimum value of 0. Maximum value of 200000.
         /// This member is required.
         public var radius: Swift.Double?
 
         public init(
             center: [Swift.Double]? = nil,
             radius: Swift.Double? = nil
-        )
-        {
+        ) {
             self.center = center
             self.radius = radius
         }
@@ -1872,13 +1991,13 @@ extension GeoRoutesClientTypes {
 
     /// Geometry of the routing boundary.
     public struct RouteMatrixBoundaryGeometry: Swift.Sendable {
-        /// Provides the circle that was used while calculating the route.
+        /// AutoCircle requests the route matrix service to define a Circle boundary that best attempts to include most waypoints (Origins and Destinations) using the AutoCircle settings. Any waypoints outside of the auto-defined Circle boundary will be considered out of the routing boundary, which results in a route matrix entry error. AutoCircle is only used in the request to configure a Circle for the route calculation. The derived Circle will also be provided in the response.
         public var autoCircle: GeoRoutesClientTypes.RouteMatrixAutoCircle?
-        /// Geometry defined as a bounding box. The first pair represents the X and Y coordinates (longitude and latitude,) of the southwest corner of the bounding box; the second pair represents the X and Y coordinates (longitude and latitude) of the northeast corner.
+        /// Geometry defined as a bounding box. The first pair represents the X and Y coordinates (longitude and latitude,) of the southwest corner of the bounding box; the second pair represents the X and Y coordinates (longitude and latitude) of the northeast corner. Diagonal distance of the bounding box must be less than or equal to 400,000 meters.
         public var boundingBox: [Swift.Double]?
-        /// Geometry defined as a circle. When request routing boundary was set as AutoCircle, the response routing boundary will return Circle derived from the AutoCircle settings.
+        /// Geometry defined as a circle. The circle defines the routing boundary area. Any waypoints outside the circle will result in a route matrix entry error. You can specify a Circle directly in the request, or it will be auto-derived when AutoCircle is used. When AutoCircle is set in the request, the response routing boundary will return Circle derived from the AutoCircle settings.
         public var circle: GeoRoutesClientTypes.Circle?
-        /// Geometry defined as a polygon with only one linear ring.
+        /// Geometry defined as a polygon with only one linear ring. A linear ring is a closed sequence of four or more coordinates. The first and last coordinates are the same, forming a closed boundary. Each coordinate is a position in [longitude, latitude] format. The structure is an array of linear rings (only 1 allowed). Each linear ring is an array of coordinates (minimum 4), and each coordinate is an array of two doubles [longitude, latitude]. Maximum distance between any two vertices must be less than or equal to 400,000 meters.
         public var polygon: [[[Swift.Double]]]?
 
         public init(
@@ -1886,8 +2005,7 @@ extension GeoRoutesClientTypes {
             boundingBox: [Swift.Double]? = nil,
             circle: GeoRoutesClientTypes.Circle? = nil,
             polygon: [[[Swift.Double]]]? = nil
-        )
-        {
+        ) {
             self.autoCircle = autoCircle
             self.boundingBox = boundingBox
             self.circle = circle
@@ -1913,12 +2031,16 @@ extension GeoRoutesClientTypes {
         public init(
             geometry: GeoRoutesClientTypes.RouteMatrixBoundaryGeometry? = nil,
             unbounded: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.geometry = geometry
             self.unbounded = unbounded
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixBoundary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixBoundary(geometry: \(Swift.String(describing: geometry)), unbounded: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -1927,18 +2049,22 @@ extension GeoRoutesClientTypes {
     public struct RouteMatrixTrafficOptions: Swift.Sendable {
         /// Duration for which flow traffic is considered valid. For this period, the flow traffic is used over historical traffic data. Flow traffic refers to congestion, which changes very quickly. Duration in seconds for which flow traffic event would be considered valid. While flow traffic event is valid it will be used over the historical traffic data.
         public var flowEventThresholdOverride: Swift.Int
-        /// Determines if traffic should be used or ignored while calculating the route. Default Value: UseTrafficData
+        /// Determines if traffic should be used or ignored while calculating the route. Default value: UseTrafficData
         public var usage: GeoRoutesClientTypes.TrafficUsage?
 
         public init(
             flowEventThresholdOverride: Swift.Int = 0,
             usage: GeoRoutesClientTypes.TrafficUsage? = nil
-        )
-        {
+        ) {
             self.flowEventThresholdOverride = flowEventThresholdOverride
             self.usage = usage
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixTrafficOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixTrafficOptions(usage: \(Swift.String(describing: usage)), flowEventThresholdOverride: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -1985,30 +2111,34 @@ extension GeoRoutesClientTypes {
 
         public init(
             lastCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastCharacter = lastCharacter
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Options related to the car.
+    /// Travel mode options when the provided travel mode is Car.
     public struct RouteMatrixCarOptions: Swift.Sendable {
         /// The vehicle License Plate.
         public var licensePlate: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate?
-        /// Maximum speed Unit: KilometersPerHour
+        /// Maximum speed Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Default value: 1
         public var occupancy: Swift.Int?
 
         public init(
             licensePlate: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil
-        )
-        {
+        ) {
             self.licensePlate = licensePlate
             self.maxSpeed = maxSpeed
             self.occupancy = occupancy
@@ -2016,28 +2146,37 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixCarOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixCarOptions(licensePlate: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Scooter"
+    /// Travel mode options when the provided travel mode is Scooter.
     public struct RouteMatrixScooterOptions: Swift.Sendable {
         /// The vehicle License Plate.
         public var licensePlate: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate?
-        /// Maximum speed. Unit: KilometersPerHour
+        /// Maximum speed. Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Default value: 1
         public var occupancy: Swift.Int?
 
         public init(
             licensePlate: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil
-        )
-        {
+        ) {
             self.licensePlate = licensePlate
             self.maxSpeed = maxSpeed
             self.occupancy = occupancy
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixScooterOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixScooterOptions(licensePlate: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2100,16 +2239,20 @@ extension GeoRoutesClientTypes {
 
     /// Trailer options corresponding to the vehicle.
     public struct RouteMatrixTrailerOptions: Swift.Sendable {
-        /// Number of trailers attached to the vehicle. Default Value: 0
+        /// Number of trailers attached to the vehicle. Default value: 0
         public var trailerCount: Swift.Int?
 
         public init(
             trailerCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.trailerCount = trailerCount
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixTrailerOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixTrailerOptions(trailerCount: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2146,11 +2289,11 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Truck"
+    /// Travel mode options when the provided travel mode is Truck.
     public struct RouteMatrixTruckOptions: Swift.Sendable {
         /// Total number of axles of the vehicle.
         public var axleCount: Swift.Int?
-        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: Kilograms
+        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: kilograms
         public var grossWeight: Swift.Int
         /// List of Hazardous cargo contained in the vehicle.
         public var hazardousCargos: [GeoRoutesClientTypes.RouteMatrixHazardousCargoType]?
@@ -2162,15 +2305,15 @@ extension GeoRoutesClientTypes {
         public var length: Swift.Int
         /// The vehicle License Plate.
         public var licensePlate: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate?
-        /// Maximum speed Unit: KilometersPerHour
+        /// Maximum speed Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Default value: 1
         public var occupancy: Swift.Int?
         /// Payload capacity of the vehicle and trailers attached. Unit: kilograms
         public var payloadCapacity: Swift.Int
         /// Trailer options corresponding to the vehicle.
         public var trailer: GeoRoutesClientTypes.RouteMatrixTrailerOptions?
-        /// Type of the truck.
+        /// The type of truck: LightTruck for smaller delivery vehicles,  StraightTruck for rigid body trucks, or Tractor for tractor-trailer combinations.
         public var truckType: GeoRoutesClientTypes.RouteMatrixTruckType?
         /// The tunnel restriction code. Tunnel categories in this list indicate the restrictions which apply to certain tunnels in Great Britain. They relate to the types of dangerous goods that can be transported through them.
         ///
@@ -2207,7 +2350,7 @@ extension GeoRoutesClientTypes {
         ///
         /// * Restrictions: Restricted tunnel
         public var tunnelRestrictionCode: Swift.String?
-        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: Kilograms
+        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: kilograms
         public var weightPerAxle: Swift.Int
         /// Specifies the total weight for the specified axle group. Meant for usage in countries that have different regulations based on the axle group type.
         public var weightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup?
@@ -2222,7 +2365,7 @@ extension GeoRoutesClientTypes {
             kpraLength: Swift.Int = 0,
             length: Swift.Int = 0,
             licensePlate: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil,
             payloadCapacity: Swift.Int = 0,
             trailer: GeoRoutesClientTypes.RouteMatrixTrailerOptions? = nil,
@@ -2231,8 +2374,7 @@ extension GeoRoutesClientTypes {
             weightPerAxle: Swift.Int = 0,
             weightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup? = nil,
             width: Swift.Int = 0
-        )
-        {
+        ) {
             self.axleCount = axleCount
             self.grossWeight = grossWeight
             self.hazardousCargos = hazardousCargos
@@ -2253,23 +2395,27 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixTruckOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixTruckOptions(trailer: \(Swift.String(describing: trailer)), weightPerAxleGroup: \(Swift.String(describing: weightPerAxleGroup)), axleCount: \"CONTENT_REDACTED\", grossWeight: \"CONTENT_REDACTED\", hazardousCargos: \"CONTENT_REDACTED\", height: \"CONTENT_REDACTED\", kpraLength: \"CONTENT_REDACTED\", length: \"CONTENT_REDACTED\", licensePlate: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\", payloadCapacity: \"CONTENT_REDACTED\", truckType: \"CONTENT_REDACTED\", tunnelRestrictionCode: \"CONTENT_REDACTED\", weightPerAxle: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Travel mode related options for the provided travel mode.
     public struct RouteMatrixTravelModeOptions: Swift.Sendable {
-        /// Travel mode options when the provided travel mode is "Car"
+        /// Travel mode options when the provided travel mode is Car.
         public var car: GeoRoutesClientTypes.RouteMatrixCarOptions?
-        /// Travel mode options when the provided travel mode is "Scooter"
+        /// Travel mode options when the provided travel mode is Scooter. When travel mode is set to Scooter, then the avoidance option ControlledAccessHighways defaults to true.
         public var scooter: GeoRoutesClientTypes.RouteMatrixScooterOptions?
-        /// Travel mode options when the provided travel mode is "Truck"
+        /// Travel mode options when the provided travel mode is Truck.
         public var truck: GeoRoutesClientTypes.RouteMatrixTruckOptions?
 
         public init(
             car: GeoRoutesClientTypes.RouteMatrixCarOptions? = nil,
             scooter: GeoRoutesClientTypes.RouteMatrixScooterOptions? = nil,
             truck: GeoRoutesClientTypes.RouteMatrixTruckOptions? = nil
-        )
-        {
+        ) {
             self.car = car
             self.scooter = scooter
             self.truck = truck
@@ -2278,35 +2424,64 @@ extension GeoRoutesClientTypes {
 }
 
 public struct CalculateRouteMatrixInput: Swift.Sendable {
-    /// Features that are allowed while calculating. a route
+    /// Features that are allowed while calculating a route.
     public var allow: GeoRoutesClientTypes.RouteMatrixAllowOptions?
-    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, it violates the avoidance and the returned response produces a notice for the violation.
+    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, it violates the avoidance and the returned response produces a notice for the violation. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only TollRoads, Ferries, and ControlledAccessHighways.
     public var avoid: GeoRoutesClientTypes.RouteMatrixAvoidanceOptions?
     /// Uses the current time as the time of departure.
     public var departNow: Swift.Bool?
-    /// Time of departure from thr origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Time of departure from the origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var departureTime: Swift.String?
-    /// List of destinations for the route.
+    /// List of destinations for the route in World Geodetic System (WGS 84) format: [longitude, latitude]. Route calculations are billed for each origin and destination pair. If you use a large matrix of origins and destinations, your costs will increase accordingly. For more information, see [Routes pricing](https://docs.aws.amazon.com/location/latest/developerguide/routes-pricing.html) in the Amazon Location Service Developer Guide. The maximum number of destinations depends on the routing boundary configuration:
+    ///
+    /// * With RoutingBoundary.Geometry set: maximum 500 destinations
+    ///
+    /// * With RoutingBoundary.Unbounded set to true: maximum 100 destinations
+    ///
+    /// * For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers in ap-southeast-1 and ap-southeast-5: maximum 350 destinations
+    ///
+    ///
+    /// The total matrix size (origins × destinations) must not exceed:
+    ///
+    /// * With RoutingBoundary.Geometry: 160,000
+    ///
+    /// * With RoutingBoundary.Unbounded: 100
+    ///
+    /// * For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers in ap-southeast-1 and ap-southeast-5: 122,500
     /// This member is required.
     public var destinations: [GeoRoutesClientTypes.RouteMatrixDestination]?
-    /// Features to be strictly excluded while calculating the route.
+    /// Features to be strictly excluded while calculating the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var exclude: GeoRoutesClientTypes.RouteMatrixExclusionOptions?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// Specifies the optimization criteria for calculating a route. Default Value: FastestRoute
+    /// Controls the trade-off between finding the shortest travel time (FastestRoute) and the shortest distance (ShortestRoute) when calculating reachable areas. Default value: FastestRoute
     public var optimizeRoutingFor: GeoRoutesClientTypes.RoutingObjective?
-    /// The position in longitude and latitude for the origin.
+    /// List of origins for the route in World Geodetic System (WGS 84) format: [longitude, latitude]. Route calculations are billed for each origin and destination pair. Using a large amount of Origins in a request can lead you to incur unexpected charges. For more information, see [Routes pricing](https://docs.aws.amazon.com/location/latest/developerguide/routes-pricing.html) in the Amazon Location Service Developer Guide. The maximum number of origins depends on the routing boundary configuration:
+    ///
+    /// * With RoutingBoundary.Geometry set: maximum 500 origins
+    ///
+    /// * With RoutingBoundary.Unbounded set to true: maximum 15 origins
+    ///
+    /// * For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers in ap-southeast-1 and ap-southeast-5: maximum 350 origins
+    ///
+    ///
+    /// The total matrix size (origins × destinations) must not exceed:
+    ///
+    /// * With RoutingBoundary.Geometry: 160,000
+    ///
+    /// * With RoutingBoundary.Unbounded: 100
+    ///
+    /// * For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers in ap-southeast-1 and ap-southeast-5: 122,500
     /// This member is required.
     public var origins: [GeoRoutesClientTypes.RouteMatrixOrigin]?
-    /// Boundary within which the matrix is to be calculated. All data, origins and destinations outside the boundary are considered invalid. When request routing boundary was set as AutoCircle, the response routing boundary will return Circle derived from the AutoCircle settings.
-    /// This member is required.
+    /// Boundary within which the matrix is to be calculated. All data, origins and destinations outside the boundary are considered invalid. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only Unbounded set to true. Default value: Unbounded set to true When AutoCircle is set in the request, the response routing boundary will return Circle derived from the AutoCircle settings.
     public var routingBoundary: GeoRoutesClientTypes.RouteMatrixBoundary?
-    /// Traffic related options.
+    /// Traffic related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var traffic: GeoRoutesClientTypes.RouteMatrixTrafficOptions?
-    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default Value: Car
+    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only Car, Pedestrian, and Scooter. Default value: Car
     public var travelMode: GeoRoutesClientTypes.RouteMatrixTravelMode?
-    /// Travel mode related options for the provided travel mode.
+    /// Travel mode related options for the provided travel mode. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var travelModeOptions: GeoRoutesClientTypes.RouteMatrixTravelModeOptions?
 
     public init(
@@ -2323,8 +2498,7 @@ public struct CalculateRouteMatrixInput: Swift.Sendable {
         traffic: GeoRoutesClientTypes.RouteMatrixTrafficOptions? = nil,
         travelMode: GeoRoutesClientTypes.RouteMatrixTravelMode? = nil,
         travelModeOptions: GeoRoutesClientTypes.RouteMatrixTravelModeOptions? = nil
-    )
-    {
+    ) {
         self.allow = allow
         self.avoid = avoid
         self.departNow = departNow
@@ -2343,7 +2517,7 @@ public struct CalculateRouteMatrixInput: Swift.Sendable {
 
 extension CalculateRouteMatrixInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateRouteMatrixInput(allow: \(Swift.String(describing: allow)), avoid: \(Swift.String(describing: avoid)), departNow: \(Swift.String(describing: departNow)), departureTime: \(Swift.String(describing: departureTime)), destinations: \(Swift.String(describing: destinations)), exclude: \(Swift.String(describing: exclude)), optimizeRoutingFor: \(Swift.String(describing: optimizeRoutingFor)), origins: \(Swift.String(describing: origins)), routingBoundary: \(Swift.String(describing: routingBoundary)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), key: \"CONTENT_REDACTED\")"}
+        "CalculateRouteMatrixInput(avoid: \(Swift.String(describing: avoid)), destinations: \(Swift.String(describing: destinations)), exclude: \(Swift.String(describing: exclude)), optimizeRoutingFor: \(Swift.String(describing: optimizeRoutingFor)), origins: \(Swift.String(describing: origins)), routingBoundary: \(Swift.String(describing: routingBoundary)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), allow: \"CONTENT_REDACTED\", departNow: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2413,13 +2587,17 @@ extension GeoRoutesClientTypes {
             distance: Swift.Int = 0,
             duration: Swift.Int = 0,
             error: GeoRoutesClientTypes.RouteMatrixErrorCode? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.duration = duration
             self.error = error
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixEntry(error: \(Swift.String(describing: error)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
 }
 
 public struct CalculateRouteMatrixOutput: Swift.Sendable {
@@ -2432,7 +2610,7 @@ public struct CalculateRouteMatrixOutput: Swift.Sendable {
     /// The calculated route matrix containing the results for all pairs of Origins to Destination positions. Each row corresponds to one entry in Origins. Each entry in the row corresponds to the route from that entry in Origins to an entry in Destination positions.
     /// This member is required.
     public var routeMatrix: [[GeoRoutesClientTypes.RouteMatrixEntry]]?
-    /// Boundary within which the matrix is to be calculated. All data, origins and destinations outside the boundary are considered invalid. When request routing boundary was set as AutoCircle, the response routing boundary will return Circle derived from the AutoCircle settings.
+    /// Boundary within which the matrix is to be calculated. All data, origins and destinations outside the boundary are considered invalid. When AutoCircle is set in the request, the response routing boundary will return Circle derived from the AutoCircle settings.
     /// This member is required.
     public var routingBoundary: GeoRoutesClientTypes.RouteMatrixBoundary?
 
@@ -2441,8 +2619,7 @@ public struct CalculateRouteMatrixOutput: Swift.Sendable {
         pricingBucket: Swift.String? = nil,
         routeMatrix: [[GeoRoutesClientTypes.RouteMatrixEntry]]? = nil,
         routingBoundary: GeoRoutesClientTypes.RouteMatrixBoundary? = nil
-    )
-    {
+    ) {
         self.errorCount = errorCount
         self.pricingBucket = pricingBucket
         self.routeMatrix = routeMatrix
@@ -2452,22 +2629,26 @@ public struct CalculateRouteMatrixOutput: Swift.Sendable {
 
 extension GeoRoutesClientTypes {
 
-    /// Features that are allowed while calculating. a route
+    /// Features that are allowed while calculating a route.
     public struct RouteAllowOptions: Swift.Sendable {
-        /// Allow Hot (High Occupancy Toll) lanes while calculating the route.
+        /// Allow Hot (High Occupancy Toll) lanes while calculating the route. Default value: false
         public var hot: Swift.Bool?
-        /// Allow Hov (High Occupancy vehicle) lanes while calculating the route.
+        /// Allow Hov (High Occupancy vehicle) lanes while calculating the route. Default value: false
         public var hov: Swift.Bool?
 
         public init(
             hot: Swift.Bool? = nil,
             hov: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.hot = hot
             self.hov = hov
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteAllowOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteAllowOptions(hot: \"CONTENT_REDACTED\", hov: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2482,7 +2663,7 @@ extension GeoRoutesClientTypes {
         public var polygon: [[[Swift.Double]]]?
         /// Geometry defined as an encoded corridor - an encoded polyline with a radius that defines the width of the corridor.
         public var polylineCorridor: GeoRoutesClientTypes.PolylineCorridor?
-        /// A list of Isoline PolylinePolygon, for each isoline PolylinePolygon, it contains PolylinePolygon of the first linear ring (the outer ring) and from 2nd item to the last item (the inner rings). For more information on polyline encoding, see [https://github.com/heremaps/flexiblepolyline/blob/master/README.md](https://github.com/heremaps/flexiblepolyline/blob/master/README.md).
+        /// A list of Isoline PolylinePolygon, for each isoline PolylinePolygon, it contains PolylinePolygon of the first linear ring (the outer ring) and from 2nd item to the last item (the inner rings). For more information on polyline encoding, see [https://github.com/aws-geospatial/polyline](https://github.com/aws-geospatial/polyline).
         public var polylinePolygon: [Swift.String]?
 
         public init(
@@ -2491,8 +2672,7 @@ extension GeoRoutesClientTypes {
             polygon: [[[Swift.Double]]]? = nil,
             polylineCorridor: GeoRoutesClientTypes.PolylineCorridor? = nil,
             polylinePolygon: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.corridor = corridor
             self.polygon = polygon
@@ -2520,8 +2700,7 @@ extension GeoRoutesClientTypes {
         public init(
             except: [GeoRoutesClientTypes.RouteAvoidanceAreaGeometry]? = nil,
             geometry: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry? = nil
-        )
-        {
+        ) {
             self.except = except
             self.geometry = geometry
         }
@@ -2562,7 +2741,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Zone categories to be avoided.
+    /// Zone categories to be avoided. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public struct RouteAvoidanceZoneCategory: Swift.Sendable {
         /// Zone category to be avoided.
         /// This member is required.
@@ -2570,40 +2749,44 @@ extension GeoRoutesClientTypes {
 
         public init(
             category: GeoRoutesClientTypes.RouteZoneCategory? = nil
-        )
-        {
+        ) {
             self.category = category
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteAvoidanceZoneCategory: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteAvoidanceZoneCategory(category: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Options related to areas to be avoided.
+    /// Specifies options for areas to avoid when calculating the route. This is a best-effort avoidance setting, meaning the router will try to honor the avoidance preferences but may still include restricted areas if no feasible alternative route exists. If avoidance options are not followed, the response will indicate that the avoidance criteria were violated.
     public struct RouteAvoidanceOptions: Swift.Sendable {
-        /// Areas to be avoided.
+        /// Areas to be avoided. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var areas: [GeoRoutesClientTypes.RouteAvoidanceArea]?
-        /// Avoid car-shuttle-trains while calculating the route.
+        /// Avoid car-shuttle-trains while calculating the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var carShuttleTrains: Swift.Bool?
         /// Avoid controlled access highways while calculating the route.
         public var controlledAccessHighways: Swift.Bool?
-        /// Avoid dirt roads while calculating the route.
+        /// Avoid dirt roads while calculating the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var dirtRoads: Swift.Bool?
         /// Avoid ferries while calculating the route.
         public var ferries: Swift.Bool?
-        /// Avoid roads that have seasonal closure while calculating the route.
+        /// Avoid roads that have seasonal closure while calculating the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var seasonalClosure: Swift.Bool?
         /// Avoids roads where the specified toll transponders are the only mode of payment.
         public var tollRoads: Swift.Bool?
-        /// Avoids roads where the specified toll transponders are the only mode of payment.
+        /// Avoids roads where the specified toll transponders are the only mode of payment. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var tollTransponders: Swift.Bool?
-        /// Truck road type identifiers. BK1 through BK4 apply only to Sweden. A2,A4,B2,B4,C,D,ET2,ET4 apply only to Mexico. There are currently no other supported values as of 26th April 2024.
+        /// Truck road type identifiers. BK1 through BK4 apply only to Sweden. A2,A4,B2,B4,C,D,ET2,ET4 apply only to Mexico. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. There are currently no other supported values as of 26th April 2024.
         public var truckRoadTypes: [Swift.String]?
-        /// Avoid tunnels while calculating the route.
+        /// Avoid tunnels while calculating the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var tunnels: Swift.Bool?
-        /// Avoid U-turns for calculation on highways and motorways.
+        /// Avoid U-turns for calculation on highways and motorways. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var uTurns: Swift.Bool?
-        /// Zone categories to be avoided.
+        /// Zone categories to be avoided. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var zoneCategories: [GeoRoutesClientTypes.RouteAvoidanceZoneCategory]?
 
         public init(
@@ -2619,8 +2802,7 @@ extension GeoRoutesClientTypes {
             tunnels: Swift.Bool? = nil,
             uTurns: Swift.Bool? = nil,
             zoneCategories: [GeoRoutesClientTypes.RouteAvoidanceZoneCategory]? = nil
-        )
-        {
+        ) {
             self.areas = areas
             self.carShuttleTrains = carShuttleTrains
             self.controlledAccessHighways = controlledAccessHighways
@@ -2637,6 +2819,11 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteAvoidanceOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteAvoidanceOptions(areas: \(Swift.String(describing: areas)), zoneCategories: \(Swift.String(describing: zoneCategories)), carShuttleTrains: \"CONTENT_REDACTED\", controlledAccessHighways: \"CONTENT_REDACTED\", dirtRoads: \"CONTENT_REDACTED\", ferries: \"CONTENT_REDACTED\", seasonalClosure: \"CONTENT_REDACTED\", tollRoads: \"CONTENT_REDACTED\", tollTransponders: \"CONTENT_REDACTED\", truckRoadTypes: \"CONTENT_REDACTED\", tunnels: \"CONTENT_REDACTED\", uTurns: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Options related to route matching.
@@ -2645,7 +2832,7 @@ extension GeoRoutesClientTypes {
         public var nameHint: Swift.String?
         /// If the distance to a highway/bridge/tunnel/sliproad is within threshold, the waypoint will be snapped to the highway/bridge/tunnel/sliproad. Unit: meters
         public var onRoadThreshold: Swift.Int
-        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: Meters
+        /// Considers all roads within the provided radius to match the provided destination to. The roads that are considered are determined by the provided Strategy. Unit: meters
         public var radius: Swift.Int
         /// Strategy that defines matching of the position onto the road network. MatchAny considers all roads possible, whereas MatchMostSignificantRoad matches to the most significant road.
         public var strategy: GeoRoutesClientTypes.MatchingStrategy?
@@ -2655,8 +2842,7 @@ extension GeoRoutesClientTypes {
             onRoadThreshold: Swift.Int = 0,
             radius: Swift.Int = 0,
             strategy: GeoRoutesClientTypes.MatchingStrategy? = nil
-        )
-        {
+        ) {
             self.nameHint = nameHint
             self.onRoadThreshold = onRoadThreshold
             self.radius = radius
@@ -2667,24 +2853,23 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RouteMatchingOptions: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RouteMatchingOptions(onRoadThreshold: \(Swift.String(describing: onRoadThreshold)), radius: \(Swift.String(describing: radius)), strategy: \(Swift.String(describing: strategy)), nameHint: \"CONTENT_REDACTED\")"}
+        "RouteMatchingOptions(strategy: \(Swift.String(describing: strategy)), nameHint: \"CONTENT_REDACTED\", onRoadThreshold: \"CONTENT_REDACTED\", radius: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
     /// Options to configure matching the provided position to a side of the street.
     public struct RouteSideOfStreetOptions: Swift.Sendable {
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
-        /// Strategy that defines when the side of street position should be used. Default Value: DividedStreetOnly
+        /// Strategy that defines when the side of street position should be used. Default value: DividedStreetOnly
         public var useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy?
 
         public init(
             position: [Swift.Double]? = nil,
             useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy? = nil
-        )
-        {
+        ) {
             self.position = position
             self.useWith = useWith
         }
@@ -2700,7 +2885,7 @@ extension GeoRoutesClientTypes {
 
     /// Options related to the destination.
     public struct RouteDestinationOptions: Swift.Sendable {
-        /// Avoids actions for the provided distance. This is typically to consider for users in moving vehicles who may not have sufficient time to make an action at an origin or a destination.
+        /// The distance in meters from the destination point within which certain routing actions (such as U-turns or left turns across traffic) are restricted. This helps generate more practical routes by avoiding potentially dangerous maneuvers near the endpoint.
         public var avoidActionsForDistance: Swift.Int
         /// Avoid U-turns for calculation on highways and motorways.
         public var avoidUTurns: Swift.Bool?
@@ -2720,8 +2905,7 @@ extension GeoRoutesClientTypes {
             matching: GeoRoutesClientTypes.RouteMatchingOptions? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreetOptions? = nil,
             stopDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.avoidUTurns = avoidUTurns
             self.heading = heading
@@ -2730,6 +2914,11 @@ extension GeoRoutesClientTypes {
             self.stopDuration = stopDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteDestinationOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteDestinationOptions(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", avoidUTurns: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\", stopDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2746,12 +2935,16 @@ extension GeoRoutesClientTypes {
         public init(
             driveDuration: Swift.Int = 0,
             restDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.driveDuration = driveDuration
             self.restDuration = restDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteDriverScheduleInterval: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteDriverScheduleInterval(driveDuration: \"CONTENT_REDACTED\", restDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2763,8 +2956,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             schedule: [GeoRoutesClientTypes.RouteDriverScheduleInterval]? = nil
-        )
-        {
+        ) {
             self.schedule = schedule
         }
     }
@@ -2772,7 +2964,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Exclusion options for the route.
+    /// Specifies strict exclusion options for the route calculation. This setting mandates that the router will avoid any routes that include the specified options, rather than merely attempting to minimize them.
     public struct RouteExclusionOptions: Swift.Sendable {
         /// List of countries to be avoided defined by two-letter or three-letter country codes.
         /// This member is required.
@@ -2780,11 +2972,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             countries: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.countries = countries
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteExclusionOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteExclusionOptions(countries: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -2819,8 +3015,11 @@ extension GeoRoutesClientTypes {
 extension GeoRoutesClientTypes {
 
     public enum RouteLegAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bookings
         case elevation
         case incidents
+        case intermediateStops
+        case nextDepartures
         case passThroughWaypoints
         case summary
         case tolls
@@ -2832,8 +3031,11 @@ extension GeoRoutesClientTypes {
 
         public static var allCases: [RouteLegAdditionalFeature] {
             return [
+                .bookings,
                 .elevation,
                 .incidents,
+                .intermediateStops,
+                .nextDepartures,
                 .passThroughWaypoints,
                 .summary,
                 .tolls,
@@ -2851,8 +3053,11 @@ extension GeoRoutesClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .bookings: return "Bookings"
             case .elevation: return "Elevation"
             case .incidents: return "Incidents"
+            case .intermediateStops: return "IntermediateStops"
+            case .nextDepartures: return "NextDepartures"
             case .passThroughWaypoints: return "PassThroughWaypoints"
             case .summary: return "Summary"
             case .tolls: return "Tolls"
@@ -2887,8 +3092,7 @@ extension GeoRoutesClientTypes {
             heading: Swift.Double = 0.0,
             matching: GeoRoutesClientTypes.RouteMatchingOptions? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.avoidUTurns = avoidUTurns
             self.heading = heading
@@ -2896,6 +3100,11 @@ extension GeoRoutesClientTypes {
             self.sideOfStreet = sideOfStreet
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteOriginOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteOriginOptions(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", avoidUTurns: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3006,12 +3215,16 @@ extension GeoRoutesClientTypes {
         public init(
             co2EmissionClass: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.co2EmissionClass = co2EmissionClass
             self.type = type
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteEmissionType: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteEmissionType(co2EmissionClass: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3061,8 +3274,7 @@ extension GeoRoutesClientTypes {
             currency: Swift.String? = nil,
             emissionType: GeoRoutesClientTypes.RouteEmissionType? = nil,
             vehicleCategory: GeoRoutesClientTypes.RouteTollVehicleCategory? = nil
-        )
-        {
+        ) {
             self.allTransponders = allTransponders
             self.allVignettes = allVignettes
             self.currency = currency
@@ -3072,40 +3284,64 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteTollOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollOptions(currency: \(Swift.String(describing: currency)), emissionType: \(Swift.String(describing: emissionType)), allTransponders: \"CONTENT_REDACTED\", allVignettes: \"CONTENT_REDACTED\", vehicleCategory: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Traffic options for the route.
     public struct RouteTrafficOptions: Swift.Sendable {
         /// Duration for which flow traffic is considered valid. For this period, the flow traffic is used over historical traffic data. Flow traffic refers to congestion, which changes very quickly. Duration in seconds for which flow traffic event would be considered valid. While flow traffic event is valid it will be used over the historical traffic data.
         public var flowEventThresholdOverride: Swift.Int
-        /// Determines if traffic should be used or ignored while calculating the route. Default Value: UseTrafficData
+        /// Specifies how traffic data should be used when calculating routes. Default Value: UseTrafficData Traffic data usage depends on the time parameters in your route request:
+        ///
+        /// * When Usage is set to UseTrafficData:
+        ///
+        /// * If DepartNow is set to true, or if you specify DepartureTime or ArrivalTime, then all traffic data is considered (including live traffic and closures).
+        ///
+        /// * If DepartNow, DepartureTime, and ArrivalTime are all unspecified, then only long-term closures are considered, regardless of this setting.
+        ///
+        ///
+        ///
+        ///
+        /// * When Usage is set to IgnoreTrafficData, then all traffic data is ignored regardless of the time parameters in your route request.
         public var usage: GeoRoutesClientTypes.TrafficUsage?
 
         public init(
             flowEventThresholdOverride: Swift.Int = 0,
             usage: GeoRoutesClientTypes.TrafficUsage? = nil
-        )
-        {
+        ) {
             self.flowEventThresholdOverride = flowEventThresholdOverride
             self.usage = usage
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteTrafficOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTrafficOptions(usage: \(Swift.String(describing: usage)), flowEventThresholdOverride: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     public enum RouteTravelMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case car
+        case intermodal
         case pedestrian
         case scooter
+        case transit
         case truck
         case sdkUnknown(Swift.String)
 
         public static var allCases: [RouteTravelMode] {
             return [
                 .car,
+                .intermodal,
                 .pedestrian,
                 .scooter,
+                .transit,
                 .truck
             ]
         }
@@ -3118,8 +3354,10 @@ extension GeoRoutesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .car: return "Car"
+            case .intermodal: return "Intermodal"
             case .pedestrian: return "Pedestrian"
             case .scooter: return "Scooter"
+            case .transit: return "Transit"
             case .truck: return "Truck"
             case let .sdkUnknown(s): return s
             }
@@ -3168,33 +3406,36 @@ extension GeoRoutesClientTypes {
 
         public init(
             lastCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastCharacter = lastCharacter
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteVehicleLicensePlate: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleLicensePlate(lastCharacter: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Car"
+    /// Travel mode options when the provided travel mode is Car. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only LicensePlate options.
     public struct RouteCarOptions: Swift.Sendable {
-        /// Engine type of the vehicle.
+        /// Engine type of the vehicle. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var engineType: GeoRoutesClientTypes.RouteEngineType?
         /// The vehicle License Plate.
         public var licensePlate: GeoRoutesClientTypes.RouteVehicleLicensePlate?
-        /// Maximum speed specified. Unit: KilometersPerHour
+        /// Maximum speed specified. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Default value: 1
         public var occupancy: Swift.Int?
 
         public init(
             engineType: GeoRoutesClientTypes.RouteEngineType? = nil,
             licensePlate: GeoRoutesClientTypes.RouteVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil
-        )
-        {
+        ) {
             self.engineType = engineType
             self.licensePlate = licensePlate
             self.maxSpeed = maxSpeed
@@ -3203,48 +3444,552 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteCarOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteCarOptions(licensePlate: \(Swift.String(describing: licensePlate)), engineType: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Options related to the pedestrian.
-    public struct RoutePedestrianOptions: Swift.Sendable {
-        /// Walking speed in Kilometers per hour.
+    public enum RouteAccessibilityAttribute: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case wheelchair
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteAccessibilityAttribute] {
+            return [
+                .wheelchair
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .wheelchair: return "Wheelchair"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for the pedestrian leg of the intermodal route.
+    public struct RouteIntermodalPedestrianOptions: Swift.Sendable {
+        /// Maximum walking distance allowed. Unit: meters
+        public var maxDistance: Swift.Int?
+        /// Walking speed. Unit: kilometers per hour
         public var speed: Swift.Double?
 
         public init(
-            speed: Swift.Double? = 0.0
-        )
-        {
+            maxDistance: Swift.Int? = nil,
+            speed: Swift.Double? = nil
+        ) {
+            self.maxDistance = maxDistance
             self.speed = speed
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteIntermodalPedestrianOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteIntermodalPedestrianOptions(maxDistance: \"CONTENT_REDACTED\", speed: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Scooter"
+    public enum RouteRentalMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case car
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteRentalMode] {
+            return [
+                .all,
+                .car
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "All"
+            case .car: return "Car"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteIntermodalEnabledLegs: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case entireRoute
+        case firstLeg
+        case lastLeg
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteIntermodalEnabledLegs] {
+            return [
+                .entireRoute,
+                .firstLeg,
+                .lastLeg,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .entireRoute: return "EntireRoute"
+            case .firstLeg: return "FirstLeg"
+            case .lastLeg: return "LastLeg"
+            case .none: return "None"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for the rental leg of the intermodal route.
+    public struct RouteIntermodalRentalOptions: Swift.Sendable {
+        /// Allowed rental transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with ExcludedModes.
+        public var allowedModes: [GeoRoutesClientTypes.RouteRentalMode]?
+        /// Specifies the portion of the route for which this leg type is enabled. By default, the leg type is enabled for all legs. Valid values:
+        ///
+        /// * FirstLeg - Enable this leg type for the first non-pedestrian leg of the route.
+        ///
+        /// * LastLeg - Enable this leg type for the last non-pedestrian leg of the route.
+        ///
+        /// * EntireRoute - Enable this leg type for the entire route.
+        ///
+        /// * None - Disable this leg type entirely.
+        public var enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]?
+        /// Excluded rental transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with AllowedModes.
+        public var excludedModes: [GeoRoutesClientTypes.RouteRentalMode]?
+
+        public init(
+            allowedModes: [GeoRoutesClientTypes.RouteRentalMode]? = nil,
+            enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]? = nil,
+            excludedModes: [GeoRoutesClientTypes.RouteRentalMode]? = nil
+        ) {
+            self.allowedModes = allowedModes
+            self.enabledFor = enabledFor
+            self.excludedModes = excludedModes
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalRentalOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteIntermodalRentalOptions(allowedModes: \"CONTENT_REDACTED\", enabledFor: \"CONTENT_REDACTED\", excludedModes: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTaxiMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case car
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTaxiMode] {
+            return [
+                .all,
+                .car
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "All"
+            case .car: return "Car"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for the taxi leg of the intermodal route.
+    public struct RouteIntermodalTaxiOptions: Swift.Sendable {
+        /// Allowed taxi transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with ExcludedModes.
+        public var allowedModes: [GeoRoutesClientTypes.RouteTaxiMode]?
+        /// Specifies the portion of the route for which this leg type is enabled. By default, the leg type is enabled for all legs. Valid values:
+        ///
+        /// * FirstLeg - Enable this leg type for the first non-pedestrian leg of the route.
+        ///
+        /// * LastLeg - Enable this leg type for the last non-pedestrian leg of the route.
+        ///
+        /// * EntireRoute - Enable this leg type for the entire route.
+        ///
+        /// * None - Disable this leg type entirely.
+        public var enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]?
+        /// Excluded taxi transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with AllowedModes.
+        public var excludedModes: [GeoRoutesClientTypes.RouteTaxiMode]?
+
+        public init(
+            allowedModes: [GeoRoutesClientTypes.RouteTaxiMode]? = nil,
+            enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]? = nil,
+            excludedModes: [GeoRoutesClientTypes.RouteTaxiMode]? = nil
+        ) {
+            self.allowedModes = allowedModes
+            self.enabledFor = enabledFor
+            self.excludedModes = excludedModes
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalTaxiOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteIntermodalTaxiOptions(allowedModes: \"CONTENT_REDACTED\", enabledFor: \"CONTENT_REDACTED\", excludedModes: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aerialTramway
+        case airplane
+        case all
+        case bus
+        case busRapidTransit
+        case cityTrain
+        case ferry
+        case funicularRailway
+        case highSpeedTrain
+        case intercityTrain
+        case interregionalTrain
+        case lightRail
+        case monorail
+        case privateBus
+        case regionalTrain
+        case subway
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitMode] {
+            return [
+                .aerialTramway,
+                .airplane,
+                .all,
+                .bus,
+                .busRapidTransit,
+                .cityTrain,
+                .ferry,
+                .funicularRailway,
+                .highSpeedTrain,
+                .intercityTrain,
+                .interregionalTrain,
+                .lightRail,
+                .monorail,
+                .privateBus,
+                .regionalTrain,
+                .subway
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aerialTramway: return "AerialTramway"
+            case .airplane: return "Airplane"
+            case .all: return "All"
+            case .bus: return "Bus"
+            case .busRapidTransit: return "BusRapidTransit"
+            case .cityTrain: return "CityTrain"
+            case .ferry: return "Ferry"
+            case .funicularRailway: return "FunicularRailway"
+            case .highSpeedTrain: return "HighSpeedTrain"
+            case .intercityTrain: return "IntercityTrain"
+            case .interregionalTrain: return "InterregionalTrain"
+            case .lightRail: return "LightRail"
+            case .monorail: return "Monorail"
+            case .privateBus: return "PrivateBus"
+            case .regionalTrain: return "RegionalTrain"
+            case .subway: return "Subway"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for the transit leg of the intermodal route.
+    public struct RouteIntermodalTransitOptions: Swift.Sendable {
+        /// Allowed transit transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with ExcludedModes.
+        public var allowedModes: [GeoRoutesClientTypes.RouteTransitMode]?
+        /// Specifies the portion of the route for which this leg type is enabled. By default, the leg type is enabled for all legs. Valid values:
+        ///
+        /// * FirstLeg - Enable this leg type for the first non-pedestrian leg of the route.
+        ///
+        /// * LastLeg - Enable this leg type for the last non-pedestrian leg of the route.
+        ///
+        /// * EntireRoute - Enable this leg type for the entire route.
+        ///
+        /// * None - Disable this leg type entirely.
+        public var enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]?
+        /// Excluded transit transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with AllowedModes.
+        public var excludedModes: [GeoRoutesClientTypes.RouteTransitMode]?
+
+        public init(
+            allowedModes: [GeoRoutesClientTypes.RouteTransitMode]? = nil,
+            enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]? = nil,
+            excludedModes: [GeoRoutesClientTypes.RouteTransitMode]? = nil
+        ) {
+            self.allowedModes = allowedModes
+            self.enabledFor = enabledFor
+            self.excludedModes = excludedModes
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalTransitOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteIntermodalTransitOptions(allowedModes: \"CONTENT_REDACTED\", enabledFor: \"CONTENT_REDACTED\", excludedModes: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteVehicleMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case car
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteVehicleMode] {
+            return [
+                .all,
+                .car
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "All"
+            case .car: return "Car"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for the vehicle leg of the intermodal route.
+    public struct RouteIntermodalVehicleOptions: Swift.Sendable {
+        /// Allowed vehicle transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with ExcludedModes.
+        public var allowedModes: [GeoRoutesClientTypes.RouteVehicleMode]?
+        /// Specifies the portion of the route for which this leg type is enabled. By default, the leg type is enabled for all legs. Valid values:
+        ///
+        /// * FirstLeg - Enable this leg type for the first non-pedestrian leg of the route.
+        ///
+        /// * LastLeg - Enable this leg type for the last non-pedestrian leg of the route.
+        ///
+        /// * EntireRoute - Enable this leg type for the entire route.
+        ///
+        /// * None - Disable this leg type entirely.
+        public var enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]?
+        /// Excluded vehicle transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with AllowedModes.
+        public var excludedModes: [GeoRoutesClientTypes.RouteVehicleMode]?
+
+        public init(
+            allowedModes: [GeoRoutesClientTypes.RouteVehicleMode]? = nil,
+            enabledFor: [GeoRoutesClientTypes.RouteIntermodalEnabledLegs]? = nil,
+            excludedModes: [GeoRoutesClientTypes.RouteVehicleMode]? = nil
+        ) {
+            self.allowedModes = allowedModes
+            self.enabledFor = enabledFor
+            self.excludedModes = excludedModes
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalVehicleOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteIntermodalVehicleOptions(allowedModes: \"CONTENT_REDACTED\", enabledFor: \"CONTENT_REDACTED\", excludedModes: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options related to intermodal routing. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+    public struct RouteIntermodalOptions: Swift.Sendable {
+        /// Accessibility attributes to consider when calculating the route.
+        public var accessibilityAttributes: [GeoRoutesClientTypes.RouteAccessibilityAttribute]?
+        /// Maximum number of transfers allowed when calculating the route.
+        public var maxTransfers: Swift.Int?
+        /// Options for the pedestrian leg of the intermodal route.
+        public var pedestrian: GeoRoutesClientTypes.RouteIntermodalPedestrianOptions?
+        /// Options for the rental leg of the intermodal route.
+        public var rental: GeoRoutesClientTypes.RouteIntermodalRentalOptions?
+        /// Options for the taxi leg of the intermodal route.
+        public var taxi: GeoRoutesClientTypes.RouteIntermodalTaxiOptions?
+        /// Options for the transit leg of the intermodal route.
+        public var transit: GeoRoutesClientTypes.RouteIntermodalTransitOptions?
+        /// Options for the vehicle leg of the intermodal route.
+        public var vehicle: GeoRoutesClientTypes.RouteIntermodalVehicleOptions?
+
+        public init(
+            accessibilityAttributes: [GeoRoutesClientTypes.RouteAccessibilityAttribute]? = nil,
+            maxTransfers: Swift.Int? = nil,
+            pedestrian: GeoRoutesClientTypes.RouteIntermodalPedestrianOptions? = nil,
+            rental: GeoRoutesClientTypes.RouteIntermodalRentalOptions? = nil,
+            taxi: GeoRoutesClientTypes.RouteIntermodalTaxiOptions? = nil,
+            transit: GeoRoutesClientTypes.RouteIntermodalTransitOptions? = nil,
+            vehicle: GeoRoutesClientTypes.RouteIntermodalVehicleOptions? = nil
+        ) {
+            self.accessibilityAttributes = accessibilityAttributes
+            self.maxTransfers = maxTransfers
+            self.pedestrian = pedestrian
+            self.rental = rental
+            self.taxi = taxi
+            self.transit = transit
+            self.vehicle = vehicle
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteIntermodalOptions(maxTransfers: \(Swift.String(describing: maxTransfers)), pedestrian: \(Swift.String(describing: pedestrian)), rental: \(Swift.String(describing: rental)), taxi: \(Swift.String(describing: taxi)), transit: \(Swift.String(describing: transit)), vehicle: \(Swift.String(describing: vehicle)), accessibilityAttributes: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options related to the pedestrian. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+    public struct RoutePedestrianOptions: Swift.Sendable {
+        /// Walking speed in Kilometers per hour.
+        public var speed: Swift.Double?
+
+        public init(
+            speed: Swift.Double? = nil
+        ) {
+            self.speed = speed
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianOptions(speed: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Travel mode options when the provided travel mode is Scooter. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only LicensePlate options.
     public struct RouteScooterOptions: Swift.Sendable {
-        /// Engine type of the vehicle.
+        /// Engine type of the vehicle. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var engineType: GeoRoutesClientTypes.RouteEngineType?
         /// The vehicle License Plate.
         public var licensePlate: GeoRoutesClientTypes.RouteVehicleLicensePlate?
-        /// Maximum speed Unit: KilometersPerHour
+        /// Maximum speed Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Default value: 1
         public var occupancy: Swift.Int?
 
         public init(
             engineType: GeoRoutesClientTypes.RouteEngineType? = nil,
             licensePlate: GeoRoutesClientTypes.RouteVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil
-        )
-        {
+        ) {
             self.engineType = engineType
             self.licensePlate = licensePlate
             self.maxSpeed = maxSpeed
             self.occupancy = occupancy
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteScooterOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteScooterOptions(licensePlate: \(Swift.String(describing: licensePlate)), engineType: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for the pedestrian leg of the transit route.
+    public struct RouteTransitPedestrianOptions: Swift.Sendable {
+        /// Maximum walking distance allowed. Unit: meters
+        public var maxDistance: Swift.Int?
+        /// Walking speed. Unit: kilometers per hour
+        public var speed: Swift.Double?
+
+        public init(
+            maxDistance: Swift.Int? = nil,
+            speed: Swift.Double? = nil
+        ) {
+            self.maxDistance = maxDistance
+            self.speed = speed
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitPedestrianOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitPedestrianOptions(maxDistance: \"CONTENT_REDACTED\", speed: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options related to transit routing. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+    public struct RouteTransitOptions: Swift.Sendable {
+        /// Accessibility attributes to consider when calculating the route.
+        public var accessibilityAttributes: [GeoRoutesClientTypes.RouteAccessibilityAttribute]?
+        /// Allowed transit transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with ExcludedModes.
+        public var allowedModes: [GeoRoutesClientTypes.RouteTransitMode]?
+        /// Excluded transit transport modes when calculating the route. By default, all transport modes are allowed. Cannot be used together with AllowedModes.
+        public var excludedModes: [GeoRoutesClientTypes.RouteTransitMode]?
+        /// Maximum number of transfers allowed when calculating the route.
+        public var maxTransfers: Swift.Int?
+        /// Options for the pedestrian leg of the transit route.
+        public var pedestrian: GeoRoutesClientTypes.RouteTransitPedestrianOptions?
+
+        public init(
+            accessibilityAttributes: [GeoRoutesClientTypes.RouteAccessibilityAttribute]? = nil,
+            allowedModes: [GeoRoutesClientTypes.RouteTransitMode]? = nil,
+            excludedModes: [GeoRoutesClientTypes.RouteTransitMode]? = nil,
+            maxTransfers: Swift.Int? = nil,
+            pedestrian: GeoRoutesClientTypes.RouteTransitPedestrianOptions? = nil
+        ) {
+            self.accessibilityAttributes = accessibilityAttributes
+            self.allowedModes = allowedModes
+            self.excludedModes = excludedModes
+            self.maxTransfers = maxTransfers
+            self.pedestrian = pedestrian
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitOptions(maxTransfers: \(Swift.String(describing: maxTransfers)), pedestrian: \(Swift.String(describing: pedestrian)), accessibilityAttributes: \"CONTENT_REDACTED\", allowedModes: \"CONTENT_REDACTED\", excludedModes: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3309,18 +4054,22 @@ extension GeoRoutesClientTypes {
     public struct RouteTrailerOptions: Swift.Sendable {
         /// Total number of axles of the vehicle.
         public var axleCount: Swift.Int?
-        /// Number of trailers attached to the vehicle. Default Value: 0
+        /// Number of trailers attached to the vehicle. Default value: 0
         public var trailerCount: Swift.Int?
 
         public init(
             axleCount: Swift.Int? = nil,
             trailerCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.axleCount = axleCount
             self.trailerCount = trailerCount
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTrailerOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTrailerOptions(axleCount: \"CONTENT_REDACTED\", trailerCount: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3357,13 +4106,13 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Truck"
+    /// Travel mode options when the provided travel mode is Truck. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public struct RouteTruckOptions: Swift.Sendable {
         /// Total number of axles of the vehicle.
         public var axleCount: Swift.Int?
         /// Engine type of the vehicle.
         public var engineType: GeoRoutesClientTypes.RouteEngineType?
-        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: Kilograms
+        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: kilograms
         public var grossWeight: Swift.Int
         /// List of Hazardous cargo contained in the vehicle.
         public var hazardousCargos: [GeoRoutesClientTypes.RouteHazardousCargoType]?
@@ -3377,9 +4126,9 @@ extension GeoRoutesClientTypes {
         public var length: Swift.Int
         /// The vehicle License Plate.
         public var licensePlate: GeoRoutesClientTypes.RouteVehicleLicensePlate?
-        /// Maximum speed Unit: KilometersPerHour
+        /// Maximum speed Unit: kilometers per hour
         public var maxSpeed: Swift.Double?
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Default value: 1
         public var occupancy: Swift.Int?
         /// Payload capacity of the vehicle and trailers attached. Unit: kilograms
         public var payloadCapacity: Swift.Int
@@ -3387,7 +4136,7 @@ extension GeoRoutesClientTypes {
         public var tireCount: Swift.Int?
         /// Trailer options corresponding to the vehicle.
         public var trailer: GeoRoutesClientTypes.RouteTrailerOptions?
-        /// Type of the truck.
+        /// The type of truck: LightTruck for smaller delivery vehicles,  StraightTruck for rigid body trucks, or Tractor for tractor-trailer combinations.
         public var truckType: GeoRoutesClientTypes.RouteTruckType?
         /// The tunnel restriction code. Tunnel categories in this list indicate the restrictions which apply to certain tunnels in Great Britain. They relate to the types of dangerous goods that can be transported through them.
         ///
@@ -3424,9 +4173,9 @@ extension GeoRoutesClientTypes {
         ///
         /// * Restrictions: Restricted tunnel
         public var tunnelRestrictionCode: Swift.String?
-        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: Kilograms
+        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: kilograms
         public var weightPerAxle: Swift.Int
-        /// Specifies the total weight for the specified axle group. Meant for usage in countries that have different regulations based on the axle group type. Unit: Kilograms
+        /// Specifies the total weight for the specified axle group. Meant for usage in countries that have different regulations based on the axle group type. Unit: kilograms
         public var weightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup?
         /// Width of the vehicle. Unit: centimeters
         public var width: Swift.Int
@@ -3441,7 +4190,7 @@ extension GeoRoutesClientTypes {
             kpraLength: Swift.Int = 0,
             length: Swift.Int = 0,
             licensePlate: GeoRoutesClientTypes.RouteVehicleLicensePlate? = nil,
-            maxSpeed: Swift.Double? = 0.0,
+            maxSpeed: Swift.Double? = nil,
             occupancy: Swift.Int? = nil,
             payloadCapacity: Swift.Int = 0,
             tireCount: Swift.Int? = nil,
@@ -3451,8 +4200,7 @@ extension GeoRoutesClientTypes {
             weightPerAxle: Swift.Int = 0,
             weightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup? = nil,
             width: Swift.Int = 0
-        )
-        {
+        ) {
             self.axleCount = axleCount
             self.engineType = engineType
             self.grossWeight = grossWeight
@@ -3476,29 +4224,41 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteTruckOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTruckOptions(licensePlate: \(Swift.String(describing: licensePlate)), trailer: \(Swift.String(describing: trailer)), weightPerAxleGroup: \(Swift.String(describing: weightPerAxleGroup)), axleCount: \"CONTENT_REDACTED\", engineType: \"CONTENT_REDACTED\", grossWeight: \"CONTENT_REDACTED\", hazardousCargos: \"CONTENT_REDACTED\", height: \"CONTENT_REDACTED\", heightAboveFirstAxle: \"CONTENT_REDACTED\", kpraLength: \"CONTENT_REDACTED\", length: \"CONTENT_REDACTED\", maxSpeed: \"CONTENT_REDACTED\", occupancy: \"CONTENT_REDACTED\", payloadCapacity: \"CONTENT_REDACTED\", tireCount: \"CONTENT_REDACTED\", truckType: \"CONTENT_REDACTED\", tunnelRestrictionCode: \"CONTENT_REDACTED\", weightPerAxle: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Travel mode related options for the provided travel mode.
     public struct RouteTravelModeOptions: Swift.Sendable {
-        /// Travel mode options when the provided travel mode is "Car"
+        /// Travel mode options when the provided travel mode is Car.
         public var car: GeoRoutesClientTypes.RouteCarOptions?
-        /// Travel mode options when the provided travel mode is "Pedestrian"
+        /// Travel mode options when the provided travel mode is Intermodal. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+        public var intermodal: GeoRoutesClientTypes.RouteIntermodalOptions?
+        /// Travel mode options when the provided travel mode is Pedestrian.
         public var pedestrian: GeoRoutesClientTypes.RoutePedestrianOptions?
-        /// Travel mode options when the provided travel mode is "Scooter"
+        /// Travel mode options when the provided travel mode is Scooter. When travel mode is set to Scooter, then the avoidance option ControlledAccessHighways defaults to true.
         public var scooter: GeoRoutesClientTypes.RouteScooterOptions?
-        /// Travel mode options when the provided travel mode is "Truck"
+        /// Travel mode options when the provided travel mode is Transit. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+        public var transit: GeoRoutesClientTypes.RouteTransitOptions?
+        /// Travel mode options when the provided travel mode is Truck.
         public var truck: GeoRoutesClientTypes.RouteTruckOptions?
 
         public init(
             car: GeoRoutesClientTypes.RouteCarOptions? = nil,
+            intermodal: GeoRoutesClientTypes.RouteIntermodalOptions? = nil,
             pedestrian: GeoRoutesClientTypes.RoutePedestrianOptions? = nil,
             scooter: GeoRoutesClientTypes.RouteScooterOptions? = nil,
+            transit: GeoRoutesClientTypes.RouteTransitOptions? = nil,
             truck: GeoRoutesClientTypes.RouteTruckOptions? = nil
-        )
-        {
+        ) {
             self.car = car
+            self.intermodal = intermodal
             self.pedestrian = pedestrian
             self.scooter = scooter
+            self.transit = transit
             self.truck = truck
         }
     }
@@ -3537,22 +4297,22 @@ extension GeoRoutesClientTypes {
 
     /// Waypoint between the Origin and Destination.
     public struct RouteWaypoint: Swift.Sendable {
-        /// Avoids actions for the provided distance. This is typically to consider for users in moving vehicles who may not have sufficient time to make an action at an origin or a destination.
+        /// Avoids actions for the provided distance. This is typically to consider for users in moving vehicles who may not have sufficient time to make an action at an origin or a destination. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var avoidActionsForDistance: Swift.Int
-        /// Avoid U-turns for calculation on highways and motorways.
+        /// Avoid U-turns for calculation on highways and motorways. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var avoidUTurns: Swift.Bool?
-        /// GPS Heading at the position.
+        /// GPS Heading at the position. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var heading: Swift.Double
-        /// Options to configure matching the provided position to the road network.
+        /// Options to configure matching the provided position to the road network. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var matching: GeoRoutesClientTypes.RouteMatchingOptions?
-        /// If the waypoint should not be treated as a stop. If yes, the waypoint is passed through and doesn't split the route into different legs.
+        /// If the waypoint should not be treated as a stop. If yes, the waypoint is passed through and doesn't split the route into different legs. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var passThrough: Swift.Bool?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
-        /// Options to configure matching the provided position to a side of the street.
+        /// Options to configure matching the provided position to a side of the street. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreetOptions?
-        /// Duration of the stop. Unit: seconds
+        /// Duration of the stop. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Unit: seconds
         public var stopDuration: Swift.Int
 
         public init(
@@ -3564,8 +4324,7 @@ extension GeoRoutesClientTypes {
             position: [Swift.Double]? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreetOptions? = nil,
             stopDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.avoidActionsForDistance = avoidActionsForDistance
             self.avoidUTurns = avoidUTurns
             self.heading = heading
@@ -3580,38 +4339,38 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RouteWaypoint: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RouteWaypoint(avoidActionsForDistance: \(Swift.String(describing: avoidActionsForDistance)), avoidUTurns: \(Swift.String(describing: avoidUTurns)), heading: \(Swift.String(describing: heading)), matching: \(Swift.String(describing: matching)), passThrough: \(Swift.String(describing: passThrough)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), stopDuration: \(Swift.String(describing: stopDuration)), position: \"CONTENT_REDACTED\")"}
+        "RouteWaypoint(matching: \(Swift.String(describing: matching)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), avoidActionsForDistance: \"CONTENT_REDACTED\", avoidUTurns: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\", passThrough: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", stopDuration: \"CONTENT_REDACTED\")"}
 }
 
 public struct CalculateRoutesInput: Swift.Sendable {
-    /// Features that are allowed while calculating. a route
+    /// Features that are allowed while calculating a route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var allow: GeoRoutesClientTypes.RouteAllowOptions?
-    /// Time of arrival at the destination. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Time of arrival at the destination. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var arrivalTime: Swift.String?
-    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, it violates the avoidance and the returned response produces a notice for the violation.
+    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, it violates the avoidance and the returned response produces a notice for the violation. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only ControlledAccessHighways, Ferries, and TollRoads
     public var avoid: GeoRoutesClientTypes.RouteAvoidanceOptions?
     /// Uses the current time as the time of departure.
     public var departNow: Swift.Bool?
-    /// Time of departure from thr origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+    /// Time of departure from the origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var departureTime: Swift.String?
     /// The final position for the route. In the World Geodetic System (WGS 84) format: [longitude, latitude].
     /// This member is required.
     public var destination: [Swift.Double]?
-    /// Destination related options.
+    /// Destination related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var destinationOptions: GeoRoutesClientTypes.RouteDestinationOptions?
-    /// Driver related options.
+    /// Driver related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var driver: GeoRoutesClientTypes.RouteDriverOptions?
-    /// Features to be strictly excluded while calculating the route.
+    /// Features to be strictly excluded while calculating the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var exclude: GeoRoutesClientTypes.RouteExclusionOptions?
     /// Measurement system to be used for instructions within steps in the response.
     public var instructionsMeasurementSystem: GeoRoutesClientTypes.MeasurementSystem?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// List of languages for instructions within steps in the response. Instructions in the requested language are returned only if they are available.
+    /// List of languages for instructions within steps in the response. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Instructions in the requested language are returned only if they are available.
     public var languages: [Swift.String]?
-    /// A list of optional additional parameters such as timezone that can be requested for each result.
+    /// A list of optional additional parameters such as timezone that can be requested for each result. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only PassThroughWaypoints, Summary, and TravelStepInstructions
     ///
     /// * Elevation: Retrieves the elevation information for each location.
     ///
@@ -3631,30 +4390,30 @@ public struct CalculateRoutesInput: Swift.Sendable {
     ///
     /// * Zones: Specifies the time zone information for each waypoint.
     public var legAdditionalFeatures: [GeoRoutesClientTypes.RouteLegAdditionalFeature]?
-    /// Specifies the format of the geometry returned for each leg of the route. You can choose between two different geometry encoding formats. FlexiblePolyline: A compact and precise encoding format for the leg geometry. For more information on the format, see the GitHub repository for [FlexiblePolyline](https://github.com/heremaps/flexible-polyline). Simple: A less compact encoding, which is easier to decode but may be less precise and result in larger payloads.
+    /// Specifies the format of the geometry returned for each leg of the route. You can choose between two different geometry encoding formats. FlexiblePolyline: A compact and precise encoding format for the leg geometry. For more information on the format, see the GitHub repository for [https://github.com/aws-geospatial/polyline](https://github.com/aws-geospatial/polyline). Simple: A less compact encoding, which is easier to decode but may be less precise and result in larger payloads.
     public var legGeometryFormat: GeoRoutesClientTypes.GeometryFormat?
-    /// Maximum number of alternative routes to be provided in the response, if available.
+    /// Maximum number of alternative routes to be provided in the response, if available. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only up to 3 alternative routes.
     public var maxAlternatives: Swift.Int?
-    /// Specifies the optimization criteria for calculating a route. Default Value: FastestRoute
+    /// Controls the trade-off between achieving the shortest travel time (FastestRoute) and achieving the shortest physical distance ((ShortestRoute) when calculating each route in the matrix. Default value: FastestRoute
     public var optimizeRoutingFor: GeoRoutesClientTypes.RoutingObjective?
-    /// The start position for the route.
+    /// The start position for the route in World Geodetic System (WGS 84) format: [longitude, latitude].
     /// This member is required.
     public var origin: [Swift.Double]?
-    /// Origin related options.
+    /// Specifies how the origin point should be matched to the road network and any routing constraints that apply when the traveler is departing the origin. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var originOptions: GeoRoutesClientTypes.RouteOriginOptions?
-    /// A list of optional features such as SpeedLimit that can be requested for a Span. A span is a section of a Leg for which the requested features have the same values.
+    /// A list of optional features such as SpeedLimit that can be requested for a Span. A span is a section of a Leg for which the requested features have the same values. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var spanAdditionalFeatures: [GeoRoutesClientTypes.RouteSpanAdditionalFeature]?
-    /// Toll related options.
+    /// Toll related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var tolls: GeoRoutesClientTypes.RouteTollOptions?
-    /// Traffic related options.
+    /// Traffic related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var traffic: GeoRoutesClientTypes.RouteTrafficOptions?
-    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default Value: Car
+    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only Car, Pedestrian, and Scooter values. Default value: Car
     public var travelMode: GeoRoutesClientTypes.RouteTravelMode?
-    /// Travel mode related options for the provided travel mode.
+    /// Travel mode related options for the provided travel mode. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only Car and Pedestrian travel mode options.
     public var travelModeOptions: GeoRoutesClientTypes.RouteTravelModeOptions?
-    /// Type of step returned by the response. Default provides basic steps intended for web based applications. TurnByTurn provides detailed instructions with more granularity intended for a turn based naviagtion system.
+    /// Type of step returned by the response. Default provides basic steps intended for web based applications. TurnByTurn provides detailed instructions with more granularity intended for a turn based navigation system. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions Default does not return any steps.
     public var travelStepType: GeoRoutesClientTypes.RouteTravelStepType?
-    /// List of waypoints between the Origin and Destination.
+    /// List of waypoints between the Origin and Destination. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions max length is 100. Max length: 23
     public var waypoints: [GeoRoutesClientTypes.RouteWaypoint]?
 
     public init(
@@ -3683,8 +4442,7 @@ public struct CalculateRoutesInput: Swift.Sendable {
         travelModeOptions: GeoRoutesClientTypes.RouteTravelModeOptions? = nil,
         travelStepType: GeoRoutesClientTypes.RouteTravelStepType? = nil,
         waypoints: [GeoRoutesClientTypes.RouteWaypoint]? = nil
-    )
-    {
+    ) {
         self.allow = allow
         self.arrivalTime = arrivalTime
         self.avoid = avoid
@@ -3715,21 +4473,27 @@ public struct CalculateRoutesInput: Swift.Sendable {
 
 extension CalculateRoutesInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateRoutesInput(allow: \(Swift.String(describing: allow)), arrivalTime: \(Swift.String(describing: arrivalTime)), avoid: \(Swift.String(describing: avoid)), departNow: \(Swift.String(describing: departNow)), departureTime: \(Swift.String(describing: departureTime)), destinationOptions: \(Swift.String(describing: destinationOptions)), driver: \(Swift.String(describing: driver)), exclude: \(Swift.String(describing: exclude)), instructionsMeasurementSystem: \(Swift.String(describing: instructionsMeasurementSystem)), languages: \(Swift.String(describing: languages)), legAdditionalFeatures: \(Swift.String(describing: legAdditionalFeatures)), legGeometryFormat: \(Swift.String(describing: legGeometryFormat)), maxAlternatives: \(Swift.String(describing: maxAlternatives)), optimizeRoutingFor: \(Swift.String(describing: optimizeRoutingFor)), originOptions: \(Swift.String(describing: originOptions)), spanAdditionalFeatures: \(Swift.String(describing: spanAdditionalFeatures)), tolls: \(Swift.String(describing: tolls)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), travelStepType: \(Swift.String(describing: travelStepType)), waypoints: \(Swift.String(describing: waypoints)), destination: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", origin: \"CONTENT_REDACTED\")"}
+        "CalculateRoutesInput(allow: \(Swift.String(describing: allow)), avoid: \(Swift.String(describing: avoid)), destinationOptions: \(Swift.String(describing: destinationOptions)), driver: \(Swift.String(describing: driver)), exclude: \(Swift.String(describing: exclude)), instructionsMeasurementSystem: \(Swift.String(describing: instructionsMeasurementSystem)), languages: \(Swift.String(describing: languages)), legGeometryFormat: \(Swift.String(describing: legGeometryFormat)), maxAlternatives: \(Swift.String(describing: maxAlternatives)), optimizeRoutingFor: \(Swift.String(describing: optimizeRoutingFor)), originOptions: \(Swift.String(describing: originOptions)), spanAdditionalFeatures: \(Swift.String(describing: spanAdditionalFeatures)), tolls: \(Swift.String(describing: tolls)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), travelStepType: \(Swift.String(describing: travelStepType)), waypoints: \(Swift.String(describing: waypoints)), arrivalTime: \"CONTENT_REDACTED\", departNow: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", destination: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", legAdditionalFeatures: \"CONTENT_REDACTED\", origin: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
     public enum RouteResponseNoticeCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case mainLanguageNotFound
+        case noTransitStationsFound
         case other
+        case transitDataUnavailable
+        case transitRouteUnavailable
         case travelTimeExceedsDriverWorkHours
         case sdkUnknown(Swift.String)
 
         public static var allCases: [RouteResponseNoticeCode] {
             return [
                 .mainLanguageNotFound,
+                .noTransitStationsFound,
                 .other,
+                .transitDataUnavailable,
+                .transitRouteUnavailable,
                 .travelTimeExceedsDriverWorkHours
             ]
         }
@@ -3742,7 +4506,10 @@ extension GeoRoutesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .mainLanguageNotFound: return "MainLanguageNotFound"
+            case .noTransitStationsFound: return "NoTransitStationsFound"
             case .other: return "Other"
+            case .transitDataUnavailable: return "TransitDataUnavailable"
+            case .transitRouteUnavailable: return "TransitRouteUnavailable"
             case .travelTimeExceedsDriverWorkHours: return "TravelTimeExceedsDriverWorkHours"
             case let .sdkUnknown(s): return s
             }
@@ -3792,8 +4559,7 @@ extension GeoRoutesClientTypes {
         public init(
             code: GeoRoutesClientTypes.RouteResponseNoticeCode? = nil,
             impact: GeoRoutesClientTypes.RouteNoticeImpact? = nil
-        )
-        {
+        ) {
             self.code = code
             self.impact = impact
         }
@@ -3843,13 +4609,17 @@ extension GeoRoutesClientTypes {
             duration: Swift.Int = 0,
             instruction: Swift.String? = nil,
             type: GeoRoutesClientTypes.RouteFerryAfterTravelStepType? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.instruction = instruction
             self.type = type
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteFerryAfterTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryAfterTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3860,7 +4630,7 @@ extension GeoRoutesClientTypes {
         public var name: Swift.String?
         /// Position provided in the request.
         public var originalPosition: [Swift.Double]?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
         /// Index of the waypoint in the request.
@@ -3871,8 +4641,7 @@ extension GeoRoutesClientTypes {
             originalPosition: [Swift.Double]? = nil,
             position: [Swift.Double]? = nil,
             waypointIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.name = name
             self.originalPosition = originalPosition
             self.position = position
@@ -3883,28 +4652,32 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RouteFerryPlace: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RouteFerryPlace(name: \(Swift.String(describing: name)), waypointIndex: \(Swift.String(describing: waypointIndex)), originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "RouteFerryPlace(name: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
     /// Details corresponding to the arrival for the leg.
     public struct RouteFerryArrival: Swift.Sendable {
-        /// The place details.
+        /// Place details corresponding to the arrival.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RouteFerryPlace?
-        /// The time.
+        /// The arrival time.
         public var time: Swift.String?
 
         public init(
             place: GeoRoutesClientTypes.RouteFerryPlace? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.place = place
             self.time = time
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteFerryArrival: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryArrival(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3950,8 +4723,7 @@ extension GeoRoutesClientTypes {
             duration: Swift.Int = 0,
             instruction: Swift.String? = nil,
             type: GeoRoutesClientTypes.RouteFerryBeforeTravelStepType? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.instruction = instruction
             self.type = type
@@ -3959,25 +4731,34 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteFerryBeforeTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryBeforeTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Details corresponding to the departure for the leg.
     public struct RouteFerryDeparture: Swift.Sendable {
-        /// The place details.
+        /// Place details corresponding to the departure.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RouteFerryPlace?
-        /// The time.
+        /// The departure time.
         public var time: Swift.String?
 
         public init(
             place: GeoRoutesClientTypes.RouteFerryPlace? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.place = place
             self.time = time
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteFerryDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryDeparture(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -3986,8 +4767,12 @@ extension GeoRoutesClientTypes {
         case accuratePolylineUnavailable
         case noSchedule
         case other
+        case potentialViolatedVehicleRestrictionUsage
+        case seasonalClosure
+        case violatedAvoidAreas
         case violatedAvoidFerry
         case violatedAvoidRailFerry
+        case violatedVehicleRestriction
         case sdkUnknown(Swift.String)
 
         public static var allCases: [RouteFerryNoticeCode] {
@@ -3995,8 +4780,12 @@ extension GeoRoutesClientTypes {
                 .accuratePolylineUnavailable,
                 .noSchedule,
                 .other,
+                .potentialViolatedVehicleRestrictionUsage,
+                .seasonalClosure,
+                .violatedAvoidAreas,
                 .violatedAvoidFerry,
-                .violatedAvoidRailFerry
+                .violatedAvoidRailFerry,
+                .violatedVehicleRestriction
             ]
         }
 
@@ -4010,8 +4799,12 @@ extension GeoRoutesClientTypes {
             case .accuratePolylineUnavailable: return "AccuratePolylineUnavailable"
             case .noSchedule: return "NoSchedule"
             case .other: return "Other"
+            case .potentialViolatedVehicleRestrictionUsage: return "PotentialViolatedVehicleRestrictionUsage"
+            case .seasonalClosure: return "SeasonalClosure"
+            case .violatedAvoidAreas: return "ViolatedAvoidAreas"
             case .violatedAvoidFerry: return "ViolatedAvoidFerry"
             case .violatedAvoidRailFerry: return "ViolatedAvoidRailFerry"
+            case .violatedVehicleRestriction: return "ViolatedVehicleRestriction"
             case let .sdkUnknown(s): return s
             }
         }
@@ -4031,8 +4824,7 @@ extension GeoRoutesClientTypes {
         public init(
             code: GeoRoutesClientTypes.RouteFerryNoticeCode? = nil,
             impact: GeoRoutesClientTypes.RouteNoticeImpact? = nil
-        )
-        {
+        ) {
             self.code = code
             self.impact = impact
         }
@@ -4045,7 +4837,7 @@ extension GeoRoutesClientTypes {
     public struct RoutePassThroughPlace: Swift.Sendable {
         /// Position provided in the request.
         public var originalPosition: [Swift.Double]?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
         /// Index of the waypoint in the request.
@@ -4055,8 +4847,7 @@ extension GeoRoutesClientTypes {
             originalPosition: [Swift.Double]? = nil,
             position: [Swift.Double]? = nil,
             waypointIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.originalPosition = originalPosition
             self.position = position
             self.waypointIndex = waypointIndex
@@ -4066,7 +4857,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RoutePassThroughPlace: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RoutePassThroughPlace(waypointIndex: \(Swift.String(describing: waypointIndex)), originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "RoutePassThroughPlace(originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4075,15 +4866,14 @@ extension GeoRoutesClientTypes {
     public struct RoutePassThroughWaypoint: Swift.Sendable {
         /// Offset in the leg geometry corresponding to the start of this step.
         public var geometryOffset: Swift.Int?
-        /// The place details.
+        /// Place details corresponding to the pass-through waypoint.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RoutePassThroughPlace?
 
         public init(
             geometryOffset: Swift.Int? = nil,
             place: GeoRoutesClientTypes.RoutePassThroughPlace? = nil
-        )
-        {
+        ) {
             self.geometryOffset = geometryOffset
             self.place = place
         }
@@ -4103,12 +4893,16 @@ extension GeoRoutesClientTypes {
         public init(
             language: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.language = language
             self.value = value
         }
     }
+}
+
+extension GeoRoutesClientTypes.LocalizedString: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "LocalizedString(language: \(Swift.String(describing: language)), value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4117,13 +4911,13 @@ extension GeoRoutesClientTypes {
     public struct RouteFerrySpan: Swift.Sendable {
         /// 3 letter Country code corresponding to the Span.
         public var country: Swift.String?
-        /// Distance of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties.
+        /// Distance of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties. Unit: meters
         public var distance: Swift.Int
         /// Duration of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties. Unit: seconds
         public var duration: Swift.Int
         /// Offset in the leg geometry corresponding to the start of this span.
         public var geometryOffset: Swift.Int?
-        /// Provides an array of names of the ferry span in available languages.
+        /// Names of the ferry span in available languages.
         public var names: [GeoRoutesClientTypes.LocalizedString]?
         /// 2-3 letter Region code corresponding to the Span. This is either a province or a state.
         public var region: Swift.String?
@@ -4135,8 +4929,7 @@ extension GeoRoutesClientTypes {
             geometryOffset: Swift.Int? = nil,
             names: [GeoRoutesClientTypes.LocalizedString]? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.country = country
             self.distance = distance
             self.duration = duration
@@ -4147,26 +4940,35 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteFerrySpan: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerrySpan(geometryOffset: \(Swift.String(describing: geometryOffset)), names: \(Swift.String(describing: names)), country: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", region: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Summarized details of the leg.
+    /// Summary including duration and distance for the entire leg.
     public struct RouteFerryOverviewSummary: Swift.Sendable {
-        /// Distance of the step.
+        /// Distance of the entire leg. Unit: meters
         /// This member is required.
         public var distance: Swift.Int
-        /// Duration of the step. Unit: seconds
+        /// Duration of the entire leg. Unit: seconds
         /// This member is required.
         public var duration: Swift.Int
 
         public init(
             distance: Swift.Int = 0,
             duration: Swift.Int = 0
-        )
-        {
+        ) {
             self.distance = distance
             self.duration = duration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteFerryOverviewSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryOverviewSummary(distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4179,11 +4981,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             duration: Swift.Int = 0
-        )
-        {
+        ) {
             self.duration = duration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteFerryTravelOnlySummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryTravelOnlySummary(duration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4198,8 +5004,7 @@ extension GeoRoutesClientTypes {
         public init(
             overview: GeoRoutesClientTypes.RouteFerryOverviewSummary? = nil,
             travelOnly: GeoRoutesClientTypes.RouteFerryTravelOnlySummary? = nil
-        )
-        {
+        ) {
             self.overview = overview
             self.travelOnly = travelOnly
         }
@@ -4261,8 +5066,7 @@ extension GeoRoutesClientTypes {
             geometryOffset: Swift.Int? = nil,
             instruction: Swift.String? = nil,
             type: GeoRoutesClientTypes.RouteFerryTravelStepType? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.duration = duration
             self.geometryOffset = geometryOffset
@@ -4272,9 +5076,14 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteFerryTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryTravelStep(geometryOffset: \(Swift.String(describing: geometryOffset)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// FerryLegDetails is populated when the Leg type is Ferry, and provides additional information that is specific
+    /// FerryLegDetails is populated when the Leg type is Ferry, and provides additional information that is specific to ferry travel.
     public struct RouteFerryLegDetails: Swift.Sendable {
         /// Steps of a leg that must be performed after the travel portion of the leg.
         /// This member is required.
@@ -4316,8 +5125,7 @@ extension GeoRoutesClientTypes {
             spans: [GeoRoutesClientTypes.RouteFerrySpan]? = nil,
             summary: GeoRoutesClientTypes.RouteFerrySummary? = nil,
             travelSteps: [GeoRoutesClientTypes.RouteFerryTravelStep]? = nil
-        )
-        {
+        ) {
             self.afterTravelSteps = afterTravelSteps
             self.arrival = arrival
             self.beforeTravelSteps = beforeTravelSteps
@@ -4332,6 +5140,11 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteFerryLegDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteFerryLegDetails(afterTravelSteps: \(Swift.String(describing: afterTravelSteps)), arrival: \(Swift.String(describing: arrival)), beforeTravelSteps: \(Swift.String(describing: beforeTravelSteps)), departure: \(Swift.String(describing: departure)), notices: \(Swift.String(describing: notices)), passThroughWaypoints: \(Swift.String(describing: passThroughWaypoints)), spans: \(Swift.String(describing: spans)), summary: \(Swift.String(describing: summary)), travelSteps: \(Swift.String(describing: travelSteps)), routeName: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// The returned Route leg geometry.
@@ -4344,8 +5157,7 @@ extension GeoRoutesClientTypes {
         public init(
             lineString: [[Swift.Double]]? = nil,
             polyline: Swift.String? = nil
-        )
-        {
+        ) {
             self.lineString = lineString
             self.polyline = polyline
         }
@@ -4355,6 +5167,127 @@ extension GeoRoutesClientTypes {
 extension GeoRoutesClientTypes.RouteLegGeometry: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "RouteLegGeometry(lineString: \"CONTENT_REDACTED\", polyline: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RoutePedestrianAfterTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case wait
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RoutePedestrianAfterTravelStepType] {
+            return [
+                .wait
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .wait: return "Wait"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Steps of a leg that must be performed after the travel portion of the leg.
+    public struct RoutePedestrianAfterTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language. Only available when the TravelStepType is Default.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RoutePedestrianAfterTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RoutePedestrianAfterTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianAfterTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianAfterTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteAccessibilityAvailability: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case limited
+        case unavailable
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteAccessibilityAvailability] {
+            return [
+                .available,
+                .limited,
+                .unavailable,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "Available"
+            case .limited: return "Limited"
+            case .unavailable: return "Unavailable"
+            case .unknown: return "Unknown"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details about the availability of accessibility features.
+    public struct RouteAccessibilityAvailabilityDetails: Swift.Sendable {
+        /// Wheelchair accessibility status.
+        public var wheelchair: GeoRoutesClientTypes.RouteAccessibilityAvailability?
+
+        public init(
+            wheelchair: GeoRoutesClientTypes.RouteAccessibilityAvailability? = nil
+        ) {
+            self.wheelchair = wheelchair
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details of the access point.
+    public struct RouteAccessPointDetails: Swift.Sendable {
+        /// Wheelchair accessibility information for the access point.
+        public var accessibility: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails?
+
+        public init(
+            accessibility: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails? = nil
+        ) {
+            self.accessibility = accessibility
+        }
+    }
 }
 
 extension GeoRoutesClientTypes {
@@ -4388,32 +5321,106 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
+    /// Details about the station.
+    public struct RouteStationDetails: Swift.Sendable {
+        /// Wheelchair accessibility information for the station.
+        public var accessibility: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails?
+        /// Platform name or number.
+        public var platformName: Swift.String?
+        /// Short text or a number that identifies the station.
+        public var shortName: Swift.String?
+
+        public init(
+            accessibility: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails? = nil,
+            platformName: Swift.String? = nil,
+            shortName: Swift.String? = nil
+        ) {
+            self.accessibility = accessibility
+            self.platformName = platformName
+            self.shortName = shortName
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteStationDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteStationDetails(accessibility: \(Swift.String(describing: accessibility)), platformName: \"CONTENT_REDACTED\", shortName: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RoutePedestrianPlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessPoint
+        case dockingStation
+        case parkingLot
+        case station
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RoutePedestrianPlaceType] {
+            return [
+                .accessPoint,
+                .dockingStation,
+                .parkingLot,
+                .station
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessPoint: return "AccessPoint"
+            case .dockingStation: return "DockingStation"
+            case .parkingLot: return "ParkingLot"
+            case .station: return "Station"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
     /// Place details corresponding to the arrival or departure.
     public struct RoutePedestrianPlace: Swift.Sendable {
+        /// Details of the access point.
+        public var accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails?
         /// The name of the place.
         public var name: Swift.String?
         /// Position provided in the request.
         public var originalPosition: [Swift.Double]?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
         /// Options to configure matching the provided position to a side of the street.
         public var sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreet?
+        /// Details about the station.
+        public var stationDetails: GeoRoutesClientTypes.RouteStationDetails?
+        /// The type of the place.
+        public var type: GeoRoutesClientTypes.RoutePedestrianPlaceType?
         /// Index of the waypoint in the request.
         public var waypointIndex: Swift.Int?
 
         public init(
+            accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails? = nil,
             name: Swift.String? = nil,
             originalPosition: [Swift.Double]? = nil,
             position: [Swift.Double]? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreet? = nil,
+            stationDetails: GeoRoutesClientTypes.RouteStationDetails? = nil,
+            type: GeoRoutesClientTypes.RoutePedestrianPlaceType? = nil,
             waypointIndex: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.accessPointDetails = accessPointDetails
             self.name = name
             self.originalPosition = originalPosition
             self.position = position
             self.sideOfStreet = sideOfStreet
+            self.stationDetails = stationDetails
+            self.type = type
             self.waypointIndex = waypointIndex
         }
     }
@@ -4421,7 +5428,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RoutePedestrianPlace: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RoutePedestrianPlace(name: \(Swift.String(describing: name)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), waypointIndex: \(Swift.String(describing: waypointIndex)), originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "RoutePedestrianPlace(accessPointDetails: \(Swift.String(describing: accessPointDetails)), stationDetails: \(Swift.String(describing: stationDetails)), name: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", sideOfStreet: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4429,21 +5436,25 @@ extension GeoRoutesClientTypes {
     /// Details corresponding to the arrival for a leg. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public struct RoutePedestrianArrival: Swift.Sendable {
-        /// The place details.
+        /// Place details corresponding to the arrival.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RoutePedestrianPlace?
-        /// The time.
+        /// The arrival time.
         public var time: Swift.String?
 
         public init(
             place: GeoRoutesClientTypes.RoutePedestrianPlace? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.place = place
             self.time = time
         }
     }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianArrival: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianArrival(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4451,21 +5462,25 @@ extension GeoRoutesClientTypes {
     /// Details corresponding to the departure for a leg. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public struct RoutePedestrianDeparture: Swift.Sendable {
-        /// The place details.
+        /// Place details corresponding to the departure.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RoutePedestrianPlace?
-        /// The time.
+        /// The departure time.
         public var time: Swift.String?
 
         public init(
             place: GeoRoutesClientTypes.RoutePedestrianPlace? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.place = place
             self.time = time
         }
     }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianDeparture(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4473,6 +5488,7 @@ extension GeoRoutesClientTypes {
     public enum RoutePedestrianNoticeCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accuratePolylineUnavailable
         case other
+        case violatedAvoidAreas
         case violatedAvoidDirtRoad
         case violatedAvoidTunnel
         case violatedPedestrianOption
@@ -4482,6 +5498,7 @@ extension GeoRoutesClientTypes {
             return [
                 .accuratePolylineUnavailable,
                 .other,
+                .violatedAvoidAreas,
                 .violatedAvoidDirtRoad,
                 .violatedAvoidTunnel,
                 .violatedPedestrianOption
@@ -4497,6 +5514,7 @@ extension GeoRoutesClientTypes {
             switch self {
             case .accuratePolylineUnavailable: return "AccuratePolylineUnavailable"
             case .other: return "Other"
+            case .violatedAvoidAreas: return "ViolatedAvoidAreas"
             case .violatedAvoidDirtRoad: return "ViolatedAvoidDirtRoad"
             case .violatedAvoidTunnel: return "ViolatedAvoidTunnel"
             case .violatedPedestrianOption: return "ViolatedPedestrianOption"
@@ -4519,8 +5537,7 @@ extension GeoRoutesClientTypes {
         public init(
             code: GeoRoutesClientTypes.RoutePedestrianNoticeCode? = nil,
             impact: GeoRoutesClientTypes.RouteNoticeImpact? = nil
-        )
-        {
+        ) {
             self.code = code
             self.impact = impact
         }
@@ -4529,26 +5546,30 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Details about the dynamic speed. Unit: KilometersPerHour
+    /// Details about the dynamic speed. Unit: kilometers per hour
     public struct RouteSpanDynamicSpeedDetails: Swift.Sendable {
-        /// Estimated speed while traversing the span without traffic congestion. Unit: KilometersPerHour
+        /// Estimated speed while traversing the span without traffic congestion. Unit: kilometers per hour
         public var bestCaseSpeed: Swift.Double
         /// Estimated time to turn from this span into the next. Unit: seconds
         public var turnDuration: Swift.Int
-        /// Estimated speed while traversing the span under typical traffic congestion. Unit: KilometersPerHour
+        /// Estimated speed while traversing the span under typical traffic congestion. Unit: kilometers per hour
         public var typicalSpeed: Swift.Double
 
         public init(
             bestCaseSpeed: Swift.Double = 0.0,
             turnDuration: Swift.Int = 0,
             typicalSpeed: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.bestCaseSpeed = bestCaseSpeed
             self.turnDuration = turnDuration
             self.typicalSpeed = typicalSpeed
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteSpanDynamicSpeedDetails(bestCaseSpeed: \"CONTENT_REDACTED\", turnDuration: \"CONTENT_REDACTED\", typicalSpeed: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4702,8 +5723,7 @@ extension GeoRoutesClientTypes {
             direction: GeoRoutesClientTypes.RouteDirection? = nil,
             language: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.direction = direction
             self.language = language
             self.value = value
@@ -4711,11 +5731,16 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteNumber: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteNumber(language: \(Swift.String(describing: language)), direction: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Details about the speed limit corresponding to the span. Unit: KilometersPerHour
+    /// Details about the speed limit corresponding to the span. Unit: kilometers per hour
     public struct RouteSpanSpeedLimitDetails: Swift.Sendable {
-        /// Maximum speed. Unit: KilometersPerHour
+        /// Maximum speed. Unit: kilometers per hour
         public var maxSpeed: Swift.Double
         /// If the span doesn't have a speed limit like the Autobahn.
         public var unlimited: Swift.Bool?
@@ -4723,12 +5748,16 @@ extension GeoRoutesClientTypes {
         public init(
             maxSpeed: Swift.Double = 0.0,
             unlimited: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.maxSpeed = maxSpeed
             self.unlimited = unlimited
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteSpanSpeedLimitDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteSpanSpeedLimitDetails(maxSpeed: \"CONTENT_REDACTED\", unlimited: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4743,9 +5772,19 @@ extension GeoRoutesClientTypes {
         public var distance: Swift.Int
         /// Duration of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties. Unit: seconds
         public var duration: Swift.Int
-        /// Dynamic speed details corresponding to the span. Unit: KilometersPerHour
+        /// Dynamic speed details corresponding to the span. Unit: kilometers per hour
         public var dynamicSpeed: GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails?
-        /// Functional classification of the road segment corresponding to the span.
+        /// A numerical value indicating the functional classification of the road segment corresponding to the span. Classification values are part of the hierarchical network that helps determine a logical and efficient route, and have the following definitions:
+        ///
+        /// * Roads that allow for high volume, maximum speed traffic movement between and through major metropolitan areas.
+        ///
+        /// * Roads that are used to channel traffic to functional class 1 roads for travel between and through cities in the shortest amount of time.
+        ///
+        /// * Roads that intersect functional class 2 roads and provide a high volume of traffic movement at a lower level of mobility than functional class 2 roads.
+        ///
+        /// * Roads that provide for a high volume of traffic movement at moderate speeds between neighborhoods.
+        ///
+        /// * Roads with volume and traffic movement below the level of any other functional class.
         public var functionalClassification: Swift.Int?
         /// Offset in the leg geometry corresponding to the start of this span.
         public var geometryOffset: Swift.Int?
@@ -4761,7 +5800,7 @@ extension GeoRoutesClientTypes {
         public var roadAttributes: [GeoRoutesClientTypes.RouteSpanRoadAttribute]?
         /// Designated route name or number corresponding to the span.
         public var routeNumbers: [GeoRoutesClientTypes.RouteNumber]?
-        /// Speed limit details corresponding to the span. Unit: KilometersPerHour
+        /// Speed limit details corresponding to the span. Unit: kilometers per hour
         public var speedLimit: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails?
         /// Duration of the computed span under typical traffic congestion. Unit: seconds
         public var typicalDuration: Swift.Int
@@ -4782,8 +5821,7 @@ extension GeoRoutesClientTypes {
             routeNumbers: [GeoRoutesClientTypes.RouteNumber]? = nil,
             speedLimit: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails? = nil,
             typicalDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.bestCaseDuration = bestCaseDuration
             self.country = country
             self.distance = distance
@@ -4803,26 +5841,35 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RoutePedestrianSpan: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianSpan(dynamicSpeed: \(Swift.String(describing: dynamicSpeed)), geometryOffset: \(Swift.String(describing: geometryOffset)), incidents: \(Swift.String(describing: incidents)), names: \(Swift.String(describing: names)), routeNumbers: \(Swift.String(describing: routeNumbers)), speedLimit: \(Swift.String(describing: speedLimit)), bestCaseDuration: \"CONTENT_REDACTED\", country: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", functionalClassification: \"CONTENT_REDACTED\", pedestrianAccess: \"CONTENT_REDACTED\", region: \"CONTENT_REDACTED\", roadAttributes: \"CONTENT_REDACTED\", typicalDuration: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Provides a summary of a pedestrian route step.
+    /// Summary including duration and distance for the entire leg.
     public struct RoutePedestrianOverviewSummary: Swift.Sendable {
-        /// Distance of the step.
+        /// Distance of the entire leg. Unit: meters
         /// This member is required.
         public var distance: Swift.Int
-        /// Duration of the step.
+        /// Duration of the entire leg. Unit: seconds
         /// This member is required.
         public var duration: Swift.Int
 
         public init(
             distance: Swift.Int = 0,
             duration: Swift.Int = 0
-        )
-        {
+        ) {
             self.distance = distance
             self.duration = duration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianOverviewSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianOverviewSummary(distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4835,11 +5882,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             duration: Swift.Int = 0
-        )
-        {
+        ) {
             self.duration = duration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianTravelOnlySummary(duration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -4854,8 +5905,7 @@ extension GeoRoutesClientTypes {
         public init(
             overview: GeoRoutesClientTypes.RoutePedestrianOverviewSummary? = nil,
             travelOnly: GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary? = nil
-        )
-        {
+        ) {
             self.overview = overview
             self.travelOnly = travelOnly
         }
@@ -4872,8 +5922,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             intersection: [GeoRoutesClientTypes.LocalizedString]? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
         }
     }
@@ -4932,14 +5981,18 @@ extension GeoRoutesClientTypes {
             routeNumber: [GeoRoutesClientTypes.RouteNumber]? = nil,
             towards: [GeoRoutesClientTypes.LocalizedString]? = nil,
             type: GeoRoutesClientTypes.RouteRoadType? = nil
-        )
-        {
+        ) {
             self.roadName = roadName
             self.routeNumber = routeNumber
             self.towards = towards
             self.type = type
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteRoad: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRoad(roadName: \(Swift.String(describing: roadName)), routeNumber: \(Swift.String(describing: routeNumber)), towards: \(Swift.String(describing: towards)), type: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5025,14 +6078,18 @@ extension GeoRoutesClientTypes {
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
             turnAngle: Swift.Double = 0.0,
             turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.steeringDirection = steeringDirection
             self.turnAngle = turnAngle
             self.turnIntensity = turnIntensity
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteKeepStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteKeepStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5054,14 +6111,18 @@ extension GeoRoutesClientTypes {
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
             turnAngle: Swift.Double = 0.0,
             turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.steeringDirection = steeringDirection
             self.turnAngle = turnAngle
             self.turnIntensity = turnIntensity
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRoundaboutEnterStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5083,14 +6144,18 @@ extension GeoRoutesClientTypes {
             relativeExit: Swift.Int? = nil,
             roundaboutAngle: Swift.Double = 0.0,
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.relativeExit = relativeExit
             self.roundaboutAngle = roundaboutAngle
             self.steeringDirection = steeringDirection
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteRoundaboutExitStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRoundaboutExitStepDetails(intersection: \(Swift.String(describing: intersection)), roundaboutAngle: \(Swift.String(describing: roundaboutAngle)), relativeExit: \"CONTENT_REDACTED\", steeringDirection: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5112,14 +6177,18 @@ extension GeoRoutesClientTypes {
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
             turnAngle: Swift.Double = 0.0,
             turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.steeringDirection = steeringDirection
             self.turnAngle = turnAngle
             self.turnIntensity = turnIntensity
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteRoundaboutPassStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRoundaboutPassStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5134,8 +6203,7 @@ extension GeoRoutesClientTypes {
         public init(
             routeNumber: GeoRoutesClientTypes.RouteNumber? = nil,
             text: GeoRoutesClientTypes.LocalizedString? = nil
-        )
-        {
+        ) {
             self.routeNumber = routeNumber
             self.text = text
         }
@@ -5152,8 +6220,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             labels: [GeoRoutesClientTypes.RouteSignpostLabel]? = nil
-        )
-        {
+        ) {
             self.labels = labels
         }
     }
@@ -5178,8 +6245,7 @@ extension GeoRoutesClientTypes {
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
             turnAngle: Swift.Double = 0.0,
             turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.steeringDirection = steeringDirection
             self.turnAngle = turnAngle
@@ -5188,20 +6254,22 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteTurnStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTurnStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     public enum RoutePedestrianTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case arrive
         case `continue`
         case depart
-        case exit
         case keep
-        case ramp
         case roundaboutEnter
         case roundaboutExit
         case roundaboutPass
         case turn
-        case uTurn
         case sdkUnknown(Swift.String)
 
         public static var allCases: [RoutePedestrianTravelStepType] {
@@ -5209,14 +6277,11 @@ extension GeoRoutesClientTypes {
                 .arrive,
                 .continue,
                 .depart,
-                .exit,
                 .keep,
-                .ramp,
                 .roundaboutEnter,
                 .roundaboutExit,
                 .roundaboutPass,
-                .turn,
-                .uTurn
+                .turn
             ]
         }
 
@@ -5230,14 +6295,11 @@ extension GeoRoutesClientTypes {
             case .arrive: return "Arrive"
             case .continue: return "Continue"
             case .depart: return "Depart"
-            case .exit: return "Exit"
             case .keep: return "Keep"
-            case .ramp: return "Ramp"
             case .roundaboutEnter: return "RoundaboutEnter"
             case .roundaboutExit: return "RoundaboutExit"
             case .roundaboutPass: return "RoundaboutPass"
             case .turn: return "Turn"
-            case .uTurn: return "UTurn"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5297,8 +6359,7 @@ extension GeoRoutesClientTypes {
             signpost: GeoRoutesClientTypes.RouteSignpost? = nil,
             turnStepDetails: GeoRoutesClientTypes.RouteTurnStepDetails? = nil,
             type: GeoRoutesClientTypes.RoutePedestrianTravelStepType? = nil
-        )
-        {
+        ) {
             self.continueStepDetails = continueStepDetails
             self.currentRoad = currentRoad
             self.distance = distance
@@ -5318,23 +6379,31 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RoutePedestrianTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoutePedestrianTravelStep(continueStepDetails: \(Swift.String(describing: continueStepDetails)), currentRoad: \(Swift.String(describing: currentRoad)), exitNumber: \(Swift.String(describing: exitNumber)), geometryOffset: \(Swift.String(describing: geometryOffset)), keepStepDetails: \(Swift.String(describing: keepStepDetails)), nextRoad: \(Swift.String(describing: nextRoad)), roundaboutEnterStepDetails: \(Swift.String(describing: roundaboutEnterStepDetails)), roundaboutExitStepDetails: \(Swift.String(describing: roundaboutExitStepDetails)), roundaboutPassStepDetails: \(Swift.String(describing: roundaboutPassStepDetails)), signpost: \(Swift.String(describing: signpost)), turnStepDetails: \(Swift.String(describing: turnStepDetails)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Details that are specific to a pedestrian leg.
     public struct RoutePedestrianLegDetails: Swift.Sendable {
+        /// Steps of a leg that must be performed after the travel portion of the leg.
+        /// This member is required.
+        public var afterTravelSteps: [GeoRoutesClientTypes.RoutePedestrianAfterTravelStep]?
         /// Details corresponding to the arrival for the leg.
         /// This member is required.
         public var arrival: GeoRoutesClientTypes.RoutePedestrianArrival?
         /// Details corresponding to the departure for the leg.
         /// This member is required.
         public var departure: GeoRoutesClientTypes.RoutePedestrianDeparture?
-        /// Notices are additional information returned that indicate issues that occurred during route calculation.
+        /// Notices are additional information returned that indicate issues that occurred during route calculation. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var notices: [GeoRoutesClientTypes.RoutePedestrianNotice]?
         /// Waypoints that were passed through during the leg. This includes the waypoints that were configured with the PassThrough option.
         /// This member is required.
         public var passThroughWaypoints: [GeoRoutesClientTypes.RoutePassThroughWaypoint]?
-        /// Spans that were computed for the requested SpanAdditionalFeatures.
+        /// Spans that were computed for the requested SpanAdditionalFeatures. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var spans: [GeoRoutesClientTypes.RoutePedestrianSpan]?
         /// Summarized details of the leg.
@@ -5344,6 +6413,7 @@ extension GeoRoutesClientTypes {
         public var travelSteps: [GeoRoutesClientTypes.RoutePedestrianTravelStep]?
 
         public init(
+            afterTravelSteps: [GeoRoutesClientTypes.RoutePedestrianAfterTravelStep]? = [],
             arrival: GeoRoutesClientTypes.RoutePedestrianArrival? = nil,
             departure: GeoRoutesClientTypes.RoutePedestrianDeparture? = nil,
             notices: [GeoRoutesClientTypes.RoutePedestrianNotice]? = nil,
@@ -5351,8 +6421,8 @@ extension GeoRoutesClientTypes {
             spans: [GeoRoutesClientTypes.RoutePedestrianSpan]? = nil,
             summary: GeoRoutesClientTypes.RoutePedestrianSummary? = nil,
             travelSteps: [GeoRoutesClientTypes.RoutePedestrianTravelStep]? = nil
-        )
-        {
+        ) {
+            self.afterTravelSteps = afterTravelSteps
             self.arrival = arrival
             self.departure = departure
             self.notices = notices
@@ -5366,20 +6436,2413 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
+    public enum RouteRentalAfterTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case park
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteRentalAfterTravelStepType] {
+            return [
+                .park
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .park: return "Park"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed after the travel portion of the leg.
+    public struct RouteRentalAfterTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteRentalAfterTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteRentalAfterTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalAfterTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalAfterTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details about the rental agency.
+    public struct RouteRentalAgency: Swift.Sendable {
+        /// Name of the agency.
+        /// This member is required.
+        public var name: Swift.String?
+        /// URL to the agency's website.
+        public var url: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.name = name
+            self.url = url
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalAgency: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalAgency(name: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteRentalPlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessPoint
+        case dockingStation
+        case parkingLot
+        case station
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteRentalPlaceType] {
+            return [
+                .accessPoint,
+                .dockingStation,
+                .parkingLot,
+                .station
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessPoint: return "AccessPoint"
+            case .dockingStation: return "DockingStation"
+            case .parkingLot: return "ParkingLot"
+            case .station: return "Station"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Place details corresponding to the arrival or departure.
+    public struct RouteRentalPlace: Swift.Sendable {
+        /// Details of the access point.
+        public var accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails?
+        /// The name of the place.
+        public var name: Swift.String?
+        /// Position provided in the request.
+        public var originalPosition: [Swift.Double]?
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
+        /// This member is required.
+        public var position: [Swift.Double]?
+        /// Details about the station.
+        public var stationDetails: GeoRoutesClientTypes.RouteStationDetails?
+        /// The type of the place.
+        public var type: GeoRoutesClientTypes.RouteRentalPlaceType?
+        /// Index of the waypoint in the request.
+        public var waypointIndex: Swift.Int?
+
+        public init(
+            accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails? = nil,
+            name: Swift.String? = nil,
+            originalPosition: [Swift.Double]? = nil,
+            position: [Swift.Double]? = nil,
+            stationDetails: GeoRoutesClientTypes.RouteStationDetails? = nil,
+            type: GeoRoutesClientTypes.RouteRentalPlaceType? = nil,
+            waypointIndex: Swift.Int? = nil
+        ) {
+            self.accessPointDetails = accessPointDetails
+            self.name = name
+            self.originalPosition = originalPosition
+            self.position = position
+            self.stationDetails = stationDetails
+            self.type = type
+            self.waypointIndex = waypointIndex
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalPlace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalPlace(accessPointDetails: \(Swift.String(describing: accessPointDetails)), stationDetails: \(Swift.String(describing: stationDetails)), name: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details corresponding to the arrival for the leg.
+    public struct RouteRentalArrival: Swift.Sendable {
+        /// Place details corresponding to the arrival.
+        /// This member is required.
+        public var place: GeoRoutesClientTypes.RouteRentalPlace?
+        /// The arrival time.
+        public var time: Swift.String?
+
+        public init(
+            place: GeoRoutesClientTypes.RouteRentalPlace? = nil,
+            time: Swift.String? = nil
+        ) {
+            self.place = place
+            self.time = time
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalArrival: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalArrival(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteAttributionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disclaimer
+        case tariff
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteAttributionType] {
+            return [
+                .disclaimer,
+                .tariff
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disclaimer: return "Disclaimer"
+            case .tariff: return "Tariff"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteWebLinkDeviceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case android
+        case ios
+        case web
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteWebLinkDeviceType] {
+            return [
+                .android,
+                .ios,
+                .web
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .android: return "Android"
+            case .ios: return "Ios"
+            case .web: return "Web"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// The URL to an external resource.
+    public struct RouteWebLink: Swift.Sendable {
+        /// The interactive or clickable portion of the text.
+        public var anchorText: Swift.String?
+        /// Text describing the URL.
+        /// This member is required.
+        public var description: Swift.String?
+        /// Device type for which the link is intended.
+        public var deviceType: GeoRoutesClientTypes.RouteWebLinkDeviceType?
+        /// The URL of the link.
+        public var url: Swift.String?
+
+        public init(
+            anchorText: Swift.String? = nil,
+            description: Swift.String? = nil,
+            deviceType: GeoRoutesClientTypes.RouteWebLinkDeviceType? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.anchorText = anchorText
+            self.description = description
+            self.deviceType = deviceType
+            self.url = url
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteWebLink: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteWebLink(anchorText: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", deviceType: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Required attribution to display.
+    public struct RouteAttribution: Swift.Sendable {
+        /// The type of the attribution link.
+        public var attributionType: GeoRoutesClientTypes.RouteAttributionType?
+        /// The URL to an external resource.
+        /// This member is required.
+        public var webLink: GeoRoutesClientTypes.RouteWebLink?
+
+        public init(
+            attributionType: GeoRoutesClientTypes.RouteAttributionType? = nil,
+            webLink: GeoRoutesClientTypes.RouteWebLink? = nil
+        ) {
+            self.attributionType = attributionType
+            self.webLink = webLink
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAttribution: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteAttribution(webLink: \(Swift.String(describing: webLink)), attributionType: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteRentalBeforeTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case setup
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteRentalBeforeTravelStepType] {
+            return [
+                .setup
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .setup: return "Setup"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed before the travel portion of the leg.
+    public struct RouteRentalBeforeTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteRentalBeforeTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteRentalBeforeTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalBeforeTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalBeforeTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details corresponding to the departure for the leg.
+    public struct RouteRentalDeparture: Swift.Sendable {
+        /// Place details corresponding to the departure.
+        /// This member is required.
+        public var place: GeoRoutesClientTypes.RouteRentalPlace?
+        /// The departure time.
+        public var time: Swift.String?
+
+        public init(
+            place: GeoRoutesClientTypes.RouteRentalPlace? = nil,
+            time: Swift.String? = nil
+        ) {
+            self.place = place
+            self.time = time
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalDeparture(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary including duration and distance for the entire leg.
+    public struct RouteRentalOverviewSummary: Swift.Sendable {
+        /// Distance of the entire leg. Unit: meters
+        /// This member is required.
+        public var distance: Swift.Int?
+        /// Duration of the entire leg. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+
+        public init(
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil
+        ) {
+            self.distance = distance
+            self.duration = duration
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalOverviewSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalOverviewSummary(distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary including duration and distance for the travel portion of the leg only.
+    public struct RouteRentalTravelOnlySummary: Swift.Sendable {
+        /// Duration of the travel portion of the rental leg. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+
+        public init(
+            duration: Swift.Int? = nil
+        ) {
+            self.duration = duration
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalTravelOnlySummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalTravelOnlySummary(duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary of the rental leg.
+    public struct RouteRentalSummary: Swift.Sendable {
+        /// Summary including duration and distance for the entire leg.
+        public var overview: GeoRoutesClientTypes.RouteRentalOverviewSummary?
+        /// Summary including duration and distance for the travel portion of the leg only.
+        public var travelOnly: GeoRoutesClientTypes.RouteRentalTravelOnlySummary?
+
+        public init(
+            overview: GeoRoutesClientTypes.RouteRentalOverviewSummary? = nil,
+            travelOnly: GeoRoutesClientTypes.RouteRentalTravelOnlySummary? = nil
+        ) {
+            self.overview = overview
+            self.travelOnly = travelOnly
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Transport mode details for the rental leg.
+    public struct RouteRentalTransportModeDetails: Swift.Sendable {
+        /// Number of available seats in the vehicle.
+        public var availableSeats: Swift.Int?
+        /// Human readable transport category.
+        public var category: Swift.String?
+        /// Color of the transport polyline and background for the transport name.
+        public var color: Swift.String?
+        /// Vehicle engine type.
+        public var engine: GeoRoutesClientTypes.RouteEngineType?
+        /// Vehicle license plate number.
+        public var licensePlate: Swift.String?
+        /// Mode of the rental transport.
+        /// This member is required.
+        public var mode: GeoRoutesClientTypes.RouteRentalMode?
+        /// Vehicle model.
+        public var model: Swift.String?
+        /// Vehicle name or mobility provider name.
+        public var name: Swift.String?
+        /// Color of the transport name text.
+        public var textColor: Swift.String?
+
+        public init(
+            availableSeats: Swift.Int? = nil,
+            category: Swift.String? = nil,
+            color: Swift.String? = nil,
+            engine: GeoRoutesClientTypes.RouteEngineType? = nil,
+            licensePlate: Swift.String? = nil,
+            mode: GeoRoutesClientTypes.RouteRentalMode? = nil,
+            model: Swift.String? = nil,
+            name: Swift.String? = nil,
+            textColor: Swift.String? = nil
+        ) {
+            self.availableSeats = availableSeats
+            self.category = category
+            self.color = color
+            self.engine = engine
+            self.licensePlate = licensePlate
+            self.mode = mode
+            self.model = model
+            self.name = name
+            self.textColor = textColor
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalTransportModeDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalTransportModeDetails(availableSeats: \"CONTENT_REDACTED\", category: \"CONTENT_REDACTED\", color: \"CONTENT_REDACTED\", engine: \"CONTENT_REDACTED\", licensePlate: \"CONTENT_REDACTED\", mode: \"CONTENT_REDACTED\", model: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", textColor: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details related to the exit step.
+    public struct RouteExitStepDetails: Swift.Sendable {
+        /// Name of the intersection, if applicable to the step.
+        /// This member is required.
+        public var intersection: [GeoRoutesClientTypes.LocalizedString]?
+        /// Exit to be taken.
+        public var relativeExit: Swift.Int?
+        /// Steering direction for the step.
+        public var steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection?
+        /// Angle of the turn.
+        public var turnAngle: Swift.Double
+        /// Intensity of the turn.
+        public var turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity?
+
+        public init(
+            intersection: [GeoRoutesClientTypes.LocalizedString]? = nil,
+            relativeExit: Swift.Int? = nil,
+            steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
+            turnAngle: Swift.Double = 0.0,
+            turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
+        ) {
+            self.intersection = intersection
+            self.relativeExit = relativeExit
+            self.steeringDirection = steeringDirection
+            self.turnAngle = turnAngle
+            self.turnIntensity = turnIntensity
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteExitStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteExitStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), relativeExit: \"CONTENT_REDACTED\", steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details that are specific to a ramp step.
+    public struct RouteRampStepDetails: Swift.Sendable {
+        /// Name of the intersection, if applicable to the step.
+        /// This member is required.
+        public var intersection: [GeoRoutesClientTypes.LocalizedString]?
+        /// Steering direction for the step.
+        public var steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection?
+        /// Angle of the turn.
+        public var turnAngle: Swift.Double
+        /// Intensity of the turn.
+        public var turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity?
+
+        public init(
+            intersection: [GeoRoutesClientTypes.LocalizedString]? = nil,
+            steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
+            turnAngle: Swift.Double = 0.0,
+            turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
+        ) {
+            self.intersection = intersection
+            self.steeringDirection = steeringDirection
+            self.turnAngle = turnAngle
+            self.turnIntensity = turnIntensity
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRampStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRampStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteRentalTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arrive
+        case `continue`
+        case depart
+        case exit
+        case keep
+        case ramp
+        case roundaboutEnter
+        case roundaboutExit
+        case roundaboutPass
+        case turn
+        case uTurn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteRentalTravelStepType] {
+            return [
+                .arrive,
+                .continue,
+                .depart,
+                .exit,
+                .keep,
+                .ramp,
+                .roundaboutEnter,
+                .roundaboutExit,
+                .roundaboutPass,
+                .turn,
+                .uTurn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arrive: return "Arrive"
+            case .continue: return "Continue"
+            case .depart: return "Depart"
+            case .exit: return "Exit"
+            case .keep: return "Keep"
+            case .ramp: return "Ramp"
+            case .roundaboutEnter: return "RoundaboutEnter"
+            case .roundaboutExit: return "RoundaboutExit"
+            case .roundaboutPass: return "RoundaboutPass"
+            case .turn: return "Turn"
+            case .uTurn: return "UTurn"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details related to the U-turn step.
+    public struct RouteUTurnStepDetails: Swift.Sendable {
+        /// Name of the intersection, if applicable to the step.
+        /// This member is required.
+        public var intersection: [GeoRoutesClientTypes.LocalizedString]?
+        /// Steering direction for the step.
+        public var steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection?
+        /// Angle of the turn.
+        public var turnAngle: Swift.Double
+        /// Intensity of the turn.
+        public var turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity?
+
+        public init(
+            intersection: [GeoRoutesClientTypes.LocalizedString]? = nil,
+            steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
+            turnAngle: Swift.Double = 0.0,
+            turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
+        ) {
+            self.intersection = intersection
+            self.steeringDirection = steeringDirection
+            self.turnAngle = turnAngle
+            self.turnIntensity = turnIntensity
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteUTurnStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteUTurnStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed during the travel portion of the leg.
+    public struct RouteRentalTravelStep: Swift.Sendable {
+        /// Details related to the continue step.
+        public var continueStepDetails: GeoRoutesClientTypes.RouteContinueStepDetails?
+        /// Distance of the step. Unit: meters
+        public var distance: Swift.Int?
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Details related to the exit step.
+        public var exitStepDetails: GeoRoutesClientTypes.RouteExitStepDetails?
+        /// Offset in the leg geometry corresponding to the start of this step.
+        public var geometryOffset: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Details that are specific to a Keep step.
+        public var keepStepDetails: GeoRoutesClientTypes.RouteKeepStepDetails?
+        /// Details that are specific to a ramp step.
+        public var rampStepDetails: GeoRoutesClientTypes.RouteRampStepDetails?
+        /// Details about the roundabout leg.
+        public var roundaboutEnterStepDetails: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails?
+        /// Details about the roundabout step.
+        public var roundaboutExitStepDetails: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails?
+        /// Details about the step.
+        public var roundaboutPassStepDetails: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails?
+        /// Details related to the turn step.
+        public var turnStepDetails: GeoRoutesClientTypes.RouteTurnStepDetails?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteRentalTravelStepType?
+        /// Details related to the U-turn step.
+        public var uTurnStepDetails: GeoRoutesClientTypes.RouteUTurnStepDetails?
+
+        public init(
+            continueStepDetails: GeoRoutesClientTypes.RouteContinueStepDetails? = nil,
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil,
+            exitStepDetails: GeoRoutesClientTypes.RouteExitStepDetails? = nil,
+            geometryOffset: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            keepStepDetails: GeoRoutesClientTypes.RouteKeepStepDetails? = nil,
+            rampStepDetails: GeoRoutesClientTypes.RouteRampStepDetails? = nil,
+            roundaboutEnterStepDetails: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails? = nil,
+            roundaboutExitStepDetails: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails? = nil,
+            roundaboutPassStepDetails: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails? = nil,
+            turnStepDetails: GeoRoutesClientTypes.RouteTurnStepDetails? = nil,
+            type: GeoRoutesClientTypes.RouteRentalTravelStepType? = nil,
+            uTurnStepDetails: GeoRoutesClientTypes.RouteUTurnStepDetails? = nil
+        ) {
+            self.continueStepDetails = continueStepDetails
+            self.distance = distance
+            self.duration = duration
+            self.exitStepDetails = exitStepDetails
+            self.geometryOffset = geometryOffset
+            self.instruction = instruction
+            self.keepStepDetails = keepStepDetails
+            self.rampStepDetails = rampStepDetails
+            self.roundaboutEnterStepDetails = roundaboutEnterStepDetails
+            self.roundaboutExitStepDetails = roundaboutExitStepDetails
+            self.roundaboutPassStepDetails = roundaboutPassStepDetails
+            self.turnStepDetails = turnStepDetails
+            self.type = type
+            self.uTurnStepDetails = uTurnStepDetails
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteRentalTravelStep(continueStepDetails: \(Swift.String(describing: continueStepDetails)), exitStepDetails: \(Swift.String(describing: exitStepDetails)), geometryOffset: \(Swift.String(describing: geometryOffset)), keepStepDetails: \(Swift.String(describing: keepStepDetails)), rampStepDetails: \(Swift.String(describing: rampStepDetails)), roundaboutEnterStepDetails: \(Swift.String(describing: roundaboutEnterStepDetails)), roundaboutExitStepDetails: \(Swift.String(describing: roundaboutExitStepDetails)), roundaboutPassStepDetails: \(Swift.String(describing: roundaboutPassStepDetails)), turnStepDetails: \(Swift.String(describing: turnStepDetails)), uTurnStepDetails: \(Swift.String(describing: uTurnStepDetails)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Populated when the Leg type is Rental, and provides additional information that is specific to rental vehicle travel.
+    public struct RouteRentalLegDetails: Swift.Sendable {
+        /// Steps of a leg that must be performed after the travel portion of the leg.
+        /// This member is required.
+        public var afterTravelSteps: [GeoRoutesClientTypes.RouteRentalAfterTravelStep]?
+        /// Details about the rental agency.
+        /// This member is required.
+        public var agency: GeoRoutesClientTypes.RouteRentalAgency?
+        /// Details corresponding to the arrival for the leg.
+        /// This member is required.
+        public var arrival: GeoRoutesClientTypes.RouteRentalArrival?
+        /// List of required attributions to display.
+        /// This member is required.
+        public var attributions: [GeoRoutesClientTypes.RouteAttribution]?
+        /// Steps of a leg that must be performed before the travel portion of the leg.
+        /// This member is required.
+        public var beforeTravelSteps: [GeoRoutesClientTypes.RouteRentalBeforeTravelStep]?
+        /// Web links to external ticket booking services for the rental.
+        /// This member is required.
+        public var bookingWebLinks: [GeoRoutesClientTypes.RouteWebLink]?
+        /// Details corresponding to the departure for the leg.
+        /// This member is required.
+        public var departure: GeoRoutesClientTypes.RouteRentalDeparture?
+        /// Summary of the rental leg.
+        public var summary: GeoRoutesClientTypes.RouteRentalSummary?
+        /// Transport mode details for the rental leg.
+        /// This member is required.
+        public var transport: GeoRoutesClientTypes.RouteRentalTransportModeDetails?
+        /// Steps of a leg that must be performed during the travel portion of the leg.
+        /// This member is required.
+        public var travelSteps: [GeoRoutesClientTypes.RouteRentalTravelStep]?
+
+        public init(
+            afterTravelSteps: [GeoRoutesClientTypes.RouteRentalAfterTravelStep]? = nil,
+            agency: GeoRoutesClientTypes.RouteRentalAgency? = nil,
+            arrival: GeoRoutesClientTypes.RouteRentalArrival? = nil,
+            attributions: [GeoRoutesClientTypes.RouteAttribution]? = nil,
+            beforeTravelSteps: [GeoRoutesClientTypes.RouteRentalBeforeTravelStep]? = nil,
+            bookingWebLinks: [GeoRoutesClientTypes.RouteWebLink]? = nil,
+            departure: GeoRoutesClientTypes.RouteRentalDeparture? = nil,
+            summary: GeoRoutesClientTypes.RouteRentalSummary? = nil,
+            transport: GeoRoutesClientTypes.RouteRentalTransportModeDetails? = nil,
+            travelSteps: [GeoRoutesClientTypes.RouteRentalTravelStep]? = nil
+        ) {
+            self.afterTravelSteps = afterTravelSteps
+            self.agency = agency
+            self.arrival = arrival
+            self.attributions = attributions
+            self.beforeTravelSteps = beforeTravelSteps
+            self.bookingWebLinks = bookingWebLinks
+            self.departure = departure
+            self.summary = summary
+            self.transport = transport
+            self.travelSteps = travelSteps
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTaxiAfterTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case park
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTaxiAfterTravelStepType] {
+            return [
+                .park
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .park: return "Park"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed after the travel portion of the leg.
+    public struct RouteTaxiAfterTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTaxiAfterTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteTaxiAfterTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiAfterTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiAfterTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details about the taxi agency.
+    public struct RouteTaxiAgency: Swift.Sendable {
+        /// Name of the agency.
+        /// This member is required.
+        public var name: Swift.String?
+        /// URL to the agency's website.
+        public var url: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.name = name
+            self.url = url
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiAgency: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiAgency(name: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTaxiPlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessPoint
+        case station
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTaxiPlaceType] {
+            return [
+                .accessPoint,
+                .station
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessPoint: return "AccessPoint"
+            case .station: return "Station"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Place details corresponding to the arrival or departure.
+    public struct RouteTaxiPlace: Swift.Sendable {
+        /// Details of the access point.
+        public var accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails?
+        /// The name of the place.
+        public var name: Swift.String?
+        /// Position provided in the request.
+        public var originalPosition: [Swift.Double]?
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
+        /// This member is required.
+        public var position: [Swift.Double]?
+        /// Details about the station.
+        public var stationDetails: GeoRoutesClientTypes.RouteStationDetails?
+        /// The type of the place.
+        public var type: GeoRoutesClientTypes.RouteTaxiPlaceType?
+        /// Index of the waypoint in the request.
+        public var waypointIndex: Swift.Int?
+
+        public init(
+            accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails? = nil,
+            name: Swift.String? = nil,
+            originalPosition: [Swift.Double]? = nil,
+            position: [Swift.Double]? = nil,
+            stationDetails: GeoRoutesClientTypes.RouteStationDetails? = nil,
+            type: GeoRoutesClientTypes.RouteTaxiPlaceType? = nil,
+            waypointIndex: Swift.Int? = nil
+        ) {
+            self.accessPointDetails = accessPointDetails
+            self.name = name
+            self.originalPosition = originalPosition
+            self.position = position
+            self.stationDetails = stationDetails
+            self.type = type
+            self.waypointIndex = waypointIndex
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiPlace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiPlace(accessPointDetails: \(Swift.String(describing: accessPointDetails)), stationDetails: \(Swift.String(describing: stationDetails)), name: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details corresponding to the arrival for the leg.
+    public struct RouteTaxiArrival: Swift.Sendable {
+        /// Place details corresponding to the arrival.
+        /// This member is required.
+        public var place: GeoRoutesClientTypes.RouteTaxiPlace?
+        /// The arrival time.
+        public var time: Swift.String?
+
+        public init(
+            place: GeoRoutesClientTypes.RouteTaxiPlace? = nil,
+            time: Swift.String? = nil
+        ) {
+            self.place = place
+            self.time = time
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiArrival: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiArrival(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTaxiBeforeTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case wait
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTaxiBeforeTravelStepType] {
+            return [
+                .wait
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .wait: return "Wait"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed before the travel portion of the leg.
+    public struct RouteTaxiBeforeTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTaxiBeforeTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteTaxiBeforeTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiBeforeTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiBeforeTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details corresponding to the departure for the leg.
+    public struct RouteTaxiDeparture: Swift.Sendable {
+        /// Place details corresponding to the departure.
+        /// This member is required.
+        public var place: GeoRoutesClientTypes.RouteTaxiPlace?
+        /// The departure time.
+        public var time: Swift.String?
+
+        public init(
+            place: GeoRoutesClientTypes.RouteTaxiPlace? = nil,
+            time: Swift.String? = nil
+        ) {
+            self.place = place
+            self.time = time
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiDeparture(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTaxiNoticeCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accuratePolylineUnavailable
+        case other
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTaxiNoticeCode] {
+            return [
+                .accuratePolylineUnavailable,
+                .other
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accuratePolylineUnavailable: return "AccuratePolylineUnavailable"
+            case .other: return "Other"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A notice that indicates an issue that occurred during route calculation.
+    public struct RouteTaxiNotice: Swift.Sendable {
+        /// Code corresponding to the issue.
+        /// This member is required.
+        public var code: GeoRoutesClientTypes.RouteTaxiNoticeCode?
+        /// Impact corresponding to the issue. While Low impact notices can be safely ignored, High impact notices must be evaluated further to determine the impact.
+        public var impact: GeoRoutesClientTypes.RouteNoticeImpact?
+
+        public init(
+            code: GeoRoutesClientTypes.RouteTaxiNoticeCode? = nil,
+            impact: GeoRoutesClientTypes.RouteNoticeImpact? = nil
+        ) {
+            self.code = code
+            self.impact = impact
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary including duration and distance for the entire leg.
+    public struct RouteTaxiOverviewSummary: Swift.Sendable {
+        /// Distance of the entire leg. Unit: meters
+        /// This member is required.
+        public var distance: Swift.Int?
+        /// Duration of the entire leg. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+
+        public init(
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil
+        ) {
+            self.distance = distance
+            self.duration = duration
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiOverviewSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiOverviewSummary(distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary including duration and distance for the travel portion of the leg only.
+    public struct RouteTaxiTravelOnlySummary: Swift.Sendable {
+        /// Duration of the travel portion of the taxi leg. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+
+        public init(
+            duration: Swift.Int? = nil
+        ) {
+            self.duration = duration
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiTravelOnlySummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiTravelOnlySummary(duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary of the taxi leg.
+    public struct RouteTaxiSummary: Swift.Sendable {
+        /// Summary including duration and distance for the entire leg.
+        public var overview: GeoRoutesClientTypes.RouteTaxiOverviewSummary?
+        /// Summary including duration and distance for the travel portion of the leg only.
+        public var travelOnly: GeoRoutesClientTypes.RouteTaxiTravelOnlySummary?
+
+        public init(
+            overview: GeoRoutesClientTypes.RouteTaxiOverviewSummary? = nil,
+            travelOnly: GeoRoutesClientTypes.RouteTaxiTravelOnlySummary? = nil
+        ) {
+            self.overview = overview
+            self.travelOnly = travelOnly
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Transport mode details for the taxi leg.
+    public struct RouteTaxiTransportModeDetails: Swift.Sendable {
+        /// Number of available seats in the vehicle.
+        public var availableSeats: Swift.Int?
+        /// Human readable transport category.
+        public var category: Swift.String?
+        /// Color of the transport polyline and background for the transport name.
+        public var color: Swift.String?
+        /// Vehicle engine type.
+        public var engine: GeoRoutesClientTypes.RouteEngineType?
+        /// Vehicle license plate number.
+        public var licensePlate: Swift.String?
+        /// Mode of the taxi transport.
+        /// This member is required.
+        public var mode: GeoRoutesClientTypes.RouteTaxiMode?
+        /// Vehicle model.
+        public var model: Swift.String?
+        /// Vehicle name or mobility provider name.
+        public var name: Swift.String?
+        /// Color of the transport name text.
+        public var textColor: Swift.String?
+
+        public init(
+            availableSeats: Swift.Int? = nil,
+            category: Swift.String? = nil,
+            color: Swift.String? = nil,
+            engine: GeoRoutesClientTypes.RouteEngineType? = nil,
+            licensePlate: Swift.String? = nil,
+            mode: GeoRoutesClientTypes.RouteTaxiMode? = nil,
+            model: Swift.String? = nil,
+            name: Swift.String? = nil,
+            textColor: Swift.String? = nil
+        ) {
+            self.availableSeats = availableSeats
+            self.category = category
+            self.color = color
+            self.engine = engine
+            self.licensePlate = licensePlate
+            self.mode = mode
+            self.model = model
+            self.name = name
+            self.textColor = textColor
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiTransportModeDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiTransportModeDetails(availableSeats: \"CONTENT_REDACTED\", category: \"CONTENT_REDACTED\", color: \"CONTENT_REDACTED\", engine: \"CONTENT_REDACTED\", licensePlate: \"CONTENT_REDACTED\", mode: \"CONTENT_REDACTED\", model: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", textColor: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTaxiTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arrive
+        case `continue`
+        case depart
+        case exit
+        case keep
+        case ramp
+        case roundaboutEnter
+        case roundaboutExit
+        case roundaboutPass
+        case turn
+        case uTurn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTaxiTravelStepType] {
+            return [
+                .arrive,
+                .continue,
+                .depart,
+                .exit,
+                .keep,
+                .ramp,
+                .roundaboutEnter,
+                .roundaboutExit,
+                .roundaboutPass,
+                .turn,
+                .uTurn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arrive: return "Arrive"
+            case .continue: return "Continue"
+            case .depart: return "Depart"
+            case .exit: return "Exit"
+            case .keep: return "Keep"
+            case .ramp: return "Ramp"
+            case .roundaboutEnter: return "RoundaboutEnter"
+            case .roundaboutExit: return "RoundaboutExit"
+            case .roundaboutPass: return "RoundaboutPass"
+            case .turn: return "Turn"
+            case .uTurn: return "UTurn"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed during the travel portion of the leg.
+    public struct RouteTaxiTravelStep: Swift.Sendable {
+        /// Details related to the continue step.
+        public var continueStepDetails: GeoRoutesClientTypes.RouteContinueStepDetails?
+        /// Distance of the step. Unit: meters
+        public var distance: Swift.Int?
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Details related to the exit step.
+        public var exitStepDetails: GeoRoutesClientTypes.RouteExitStepDetails?
+        /// Offset in the leg geometry corresponding to the start of this step.
+        public var geometryOffset: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Details that are specific to a Keep step.
+        public var keepStepDetails: GeoRoutesClientTypes.RouteKeepStepDetails?
+        /// Details that are specific to a ramp step.
+        public var rampStepDetails: GeoRoutesClientTypes.RouteRampStepDetails?
+        /// Details about the roundabout leg.
+        public var roundaboutEnterStepDetails: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails?
+        /// Details about the roundabout step.
+        public var roundaboutExitStepDetails: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails?
+        /// Details about the step.
+        public var roundaboutPassStepDetails: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails?
+        /// Details related to the turn step.
+        public var turnStepDetails: GeoRoutesClientTypes.RouteTurnStepDetails?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTaxiTravelStepType?
+        /// Details related to the U-turn step.
+        public var uTurnStepDetails: GeoRoutesClientTypes.RouteUTurnStepDetails?
+
+        public init(
+            continueStepDetails: GeoRoutesClientTypes.RouteContinueStepDetails? = nil,
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil,
+            exitStepDetails: GeoRoutesClientTypes.RouteExitStepDetails? = nil,
+            geometryOffset: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            keepStepDetails: GeoRoutesClientTypes.RouteKeepStepDetails? = nil,
+            rampStepDetails: GeoRoutesClientTypes.RouteRampStepDetails? = nil,
+            roundaboutEnterStepDetails: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails? = nil,
+            roundaboutExitStepDetails: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails? = nil,
+            roundaboutPassStepDetails: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails? = nil,
+            turnStepDetails: GeoRoutesClientTypes.RouteTurnStepDetails? = nil,
+            type: GeoRoutesClientTypes.RouteTaxiTravelStepType? = nil,
+            uTurnStepDetails: GeoRoutesClientTypes.RouteUTurnStepDetails? = nil
+        ) {
+            self.continueStepDetails = continueStepDetails
+            self.distance = distance
+            self.duration = duration
+            self.exitStepDetails = exitStepDetails
+            self.geometryOffset = geometryOffset
+            self.instruction = instruction
+            self.keepStepDetails = keepStepDetails
+            self.rampStepDetails = rampStepDetails
+            self.roundaboutEnterStepDetails = roundaboutEnterStepDetails
+            self.roundaboutExitStepDetails = roundaboutExitStepDetails
+            self.roundaboutPassStepDetails = roundaboutPassStepDetails
+            self.turnStepDetails = turnStepDetails
+            self.type = type
+            self.uTurnStepDetails = uTurnStepDetails
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTaxiTravelStep(continueStepDetails: \(Swift.String(describing: continueStepDetails)), exitStepDetails: \(Swift.String(describing: exitStepDetails)), geometryOffset: \(Swift.String(describing: geometryOffset)), keepStepDetails: \(Swift.String(describing: keepStepDetails)), rampStepDetails: \(Swift.String(describing: rampStepDetails)), roundaboutEnterStepDetails: \(Swift.String(describing: roundaboutEnterStepDetails)), roundaboutExitStepDetails: \(Swift.String(describing: roundaboutExitStepDetails)), roundaboutPassStepDetails: \(Swift.String(describing: roundaboutPassStepDetails)), turnStepDetails: \(Swift.String(describing: turnStepDetails)), uTurnStepDetails: \(Swift.String(describing: uTurnStepDetails)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Populated when the Leg type is Taxi, and provides additional information that is specific to taxi travel.
+    public struct RouteTaxiLegDetails: Swift.Sendable {
+        /// Steps of a leg that must be performed after the travel portion of the leg.
+        /// This member is required.
+        public var afterTravelSteps: [GeoRoutesClientTypes.RouteTaxiAfterTravelStep]?
+        /// Details about the taxi agency.
+        /// This member is required.
+        public var agency: GeoRoutesClientTypes.RouteTaxiAgency?
+        /// Details corresponding to the arrival for the leg.
+        /// This member is required.
+        public var arrival: GeoRoutesClientTypes.RouteTaxiArrival?
+        /// List of required attributions to display.
+        /// This member is required.
+        public var attributions: [GeoRoutesClientTypes.RouteAttribution]?
+        /// Steps of a leg that must be performed before the travel portion of the leg.
+        /// This member is required.
+        public var beforeTravelSteps: [GeoRoutesClientTypes.RouteTaxiBeforeTravelStep]?
+        /// Web links to external ticket booking services for the taxi.
+        /// This member is required.
+        public var bookingWebLinks: [GeoRoutesClientTypes.RouteWebLink]?
+        /// Details corresponding to the departure for the leg.
+        /// This member is required.
+        public var departure: GeoRoutesClientTypes.RouteTaxiDeparture?
+        /// List of notices that indicate issues that occurred during route calculation.
+        /// This member is required.
+        public var notices: [GeoRoutesClientTypes.RouteTaxiNotice]?
+        /// Summary of the taxi leg.
+        public var summary: GeoRoutesClientTypes.RouteTaxiSummary?
+        /// Transport mode details for the taxi leg.
+        /// This member is required.
+        public var transport: GeoRoutesClientTypes.RouteTaxiTransportModeDetails?
+        /// Steps of a leg that must be performed during the travel portion of the leg.
+        /// This member is required.
+        public var travelSteps: [GeoRoutesClientTypes.RouteTaxiTravelStep]?
+
+        public init(
+            afterTravelSteps: [GeoRoutesClientTypes.RouteTaxiAfterTravelStep]? = nil,
+            agency: GeoRoutesClientTypes.RouteTaxiAgency? = nil,
+            arrival: GeoRoutesClientTypes.RouteTaxiArrival? = nil,
+            attributions: [GeoRoutesClientTypes.RouteAttribution]? = nil,
+            beforeTravelSteps: [GeoRoutesClientTypes.RouteTaxiBeforeTravelStep]? = nil,
+            bookingWebLinks: [GeoRoutesClientTypes.RouteWebLink]? = nil,
+            departure: GeoRoutesClientTypes.RouteTaxiDeparture? = nil,
+            notices: [GeoRoutesClientTypes.RouteTaxiNotice]? = nil,
+            summary: GeoRoutesClientTypes.RouteTaxiSummary? = nil,
+            transport: GeoRoutesClientTypes.RouteTaxiTransportModeDetails? = nil,
+            travelSteps: [GeoRoutesClientTypes.RouteTaxiTravelStep]? = nil
+        ) {
+            self.afterTravelSteps = afterTravelSteps
+            self.agency = agency
+            self.arrival = arrival
+            self.attributions = attributions
+            self.beforeTravelSteps = beforeTravelSteps
+            self.bookingWebLinks = bookingWebLinks
+            self.departure = departure
+            self.notices = notices
+            self.summary = summary
+            self.transport = transport
+            self.travelSteps = travelSteps
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitAfterTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deboard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitAfterTravelStepType] {
+            return [
+                .deboard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deboard: return "Deboard"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed after the travel portion of the leg.
+    public struct RouteTransitAfterTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTransitAfterTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteTransitAfterTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitAfterTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitAfterTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details about the transit agency.
+    public struct RouteTransitAgency: Swift.Sendable {
+        /// Name of the agency.
+        /// This member is required.
+        public var name: Swift.String?
+        /// URL to the agency's website.
+        public var url: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.name = name
+            self.url = url
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitAgency: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitAgency(name: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitPlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case station
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitPlaceType] {
+            return [
+                .station
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .station: return "Station"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Place details corresponding to the arrival or departure.
+    public struct RouteTransitPlace: Swift.Sendable {
+        /// The name of the place.
+        public var name: Swift.String?
+        /// Position provided in the request.
+        public var originalPosition: [Swift.Double]?
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
+        /// This member is required.
+        public var position: [Swift.Double]?
+        /// Details about the station.
+        public var stationDetails: GeoRoutesClientTypes.RouteStationDetails?
+        /// The type of the place.
+        public var type: GeoRoutesClientTypes.RouteTransitPlaceType?
+        /// Index of the waypoint in the request.
+        public var waypointIndex: Swift.Int?
+
+        public init(
+            name: Swift.String? = nil,
+            originalPosition: [Swift.Double]? = nil,
+            position: [Swift.Double]? = nil,
+            stationDetails: GeoRoutesClientTypes.RouteStationDetails? = nil,
+            type: GeoRoutesClientTypes.RouteTransitPlaceType? = nil,
+            waypointIndex: Swift.Int? = nil
+        ) {
+            self.name = name
+            self.originalPosition = originalPosition
+            self.position = position
+            self.stationDetails = stationDetails
+            self.type = type
+            self.waypointIndex = waypointIndex
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitPlace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitPlace(stationDetails: \(Swift.String(describing: stationDetails)), name: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitTripStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case added
+        case cancelled
+        case replaced
+        case scheduled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitTripStatus] {
+            return [
+                .added,
+                .cancelled,
+                .replaced,
+                .scheduled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .added: return "Added"
+            case .cancelled: return "Cancelled"
+            case .replaced: return "Replaced"
+            case .scheduled: return "Scheduled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details corresponding to the arrival for the leg.
+    public struct RouteTransitArrival: Swift.Sendable {
+        /// The delay from the scheduled arrival time. Unit: seconds
+        public var delay: Swift.Int?
+        /// Place details corresponding to the arrival.
+        /// This member is required.
+        public var place: GeoRoutesClientTypes.RouteTransitPlace?
+        /// The status of the arrival.
+        public var status: GeoRoutesClientTypes.RouteTransitTripStatus?
+        /// The arrival time.
+        public var time: Swift.String?
+
+        public init(
+            delay: Swift.Int? = nil,
+            place: GeoRoutesClientTypes.RouteTransitPlace? = nil,
+            status: GeoRoutesClientTypes.RouteTransitTripStatus? = nil,
+            time: Swift.String? = nil
+        ) {
+            self.delay = delay
+            self.place = place
+            self.status = status
+            self.time = time
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitArrival: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitArrival(place: \(Swift.String(describing: place)), delay: \"CONTENT_REDACTED\", status: \"CONTENT_REDACTED\", time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitBeforeTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case board
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitBeforeTravelStepType] {
+            return [
+                .board
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .board: return "Board"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed before the travel portion of the leg.
+    public struct RouteTransitBeforeTravelStep: Swift.Sendable {
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTransitBeforeTravelStepType?
+
+        public init(
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteTransitBeforeTravelStepType? = nil
+        ) {
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitBeforeTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitBeforeTravelStep(duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details corresponding to the departure for the leg.
+    public struct RouteTransitDeparture: Swift.Sendable {
+        /// The delay from the scheduled departure time. Unit: seconds
+        public var delay: Swift.Int?
+        /// Place details corresponding to the departure.
+        /// This member is required.
+        public var place: GeoRoutesClientTypes.RouteTransitPlace?
+        /// The status of the departure.
+        public var status: GeoRoutesClientTypes.RouteTransitTripStatus?
+        /// The departure time.
+        public var time: Swift.String?
+
+        public init(
+            delay: Swift.Int? = nil,
+            place: GeoRoutesClientTypes.RouteTransitPlace? = nil,
+            status: GeoRoutesClientTypes.RouteTransitTripStatus? = nil,
+            time: Swift.String? = nil
+        ) {
+            self.delay = delay
+            self.place = place
+            self.status = status
+            self.time = time
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitDeparture(place: \(Swift.String(describing: place)), delay: \"CONTENT_REDACTED\", status: \"CONTENT_REDACTED\", time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitIncidentEffect: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case delayed
+        case detoured
+        case other
+        case serviceAdded
+        case serviceCancelled
+        case serviceModified
+        case serviceReduced
+        case stopMoved
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitIncidentEffect] {
+            return [
+                .delayed,
+                .detoured,
+                .other,
+                .serviceAdded,
+                .serviceCancelled,
+                .serviceModified,
+                .serviceReduced,
+                .stopMoved
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .delayed: return "Delayed"
+            case .detoured: return "Detoured"
+            case .other: return "Other"
+            case .serviceAdded: return "ServiceAdded"
+            case .serviceCancelled: return "ServiceCancelled"
+            case .serviceModified: return "ServiceModified"
+            case .serviceReduced: return "ServiceReduced"
+            case .stopMoved: return "StopMoved"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitIncidentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accident
+        case construction
+        case demonstration
+        case holiday
+        case maintenance
+        case medicalEmergency
+        case other
+        case policeActivity
+        case strike
+        case technicalProblem
+        case weather
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitIncidentType] {
+            return [
+                .accident,
+                .construction,
+                .demonstration,
+                .holiday,
+                .maintenance,
+                .medicalEmergency,
+                .other,
+                .policeActivity,
+                .strike,
+                .technicalProblem,
+                .weather
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accident: return "Accident"
+            case .construction: return "Construction"
+            case .demonstration: return "Demonstration"
+            case .holiday: return "Holiday"
+            case .maintenance: return "Maintenance"
+            case .medicalEmergency: return "MedicalEmergency"
+            case .other: return "Other"
+            case .policeActivity: return "PoliceActivity"
+            case .strike: return "Strike"
+            case .technicalProblem: return "TechnicalProblem"
+            case .weather: return "Weather"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// An incident describes disruptions on the transit route.
+    public struct RouteTransitIncident: Swift.Sendable {
+        /// A human readable description of the incident.
+        public var description: Swift.String?
+        /// The effect of the incident on the transit service.
+        /// This member is required.
+        public var effect: GeoRoutesClientTypes.RouteTransitIncidentEffect?
+        /// The end time of the incident.
+        public var endTime: Swift.String?
+        /// The start time of the incident.
+        public var startTime: Swift.String?
+        /// Type of the incident.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTransitIncidentType?
+        /// URL to the original incident published at the agency website.
+        public var url: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            effect: GeoRoutesClientTypes.RouteTransitIncidentEffect? = nil,
+            endTime: Swift.String? = nil,
+            startTime: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteTransitIncidentType? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.description = description
+            self.effect = effect
+            self.endTime = endTime
+            self.startTime = startTime
+            self.type = type
+            self.url = url
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitIncident: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitIncident(description: \"CONTENT_REDACTED\", effect: \"CONTENT_REDACTED\", endTime: \"CONTENT_REDACTED\", startTime: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", url: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitIntermediateStopAttribute: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case noEntry
+        case noExit
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitIntermediateStopAttribute] {
+            return [
+                .noEntry,
+                .noExit
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .noEntry: return "NoEntry"
+            case .noExit: return "NoExit"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Transport mode details for the transit leg.
+    public struct RouteTransitTransportModeDetails: Swift.Sendable {
+        /// Wheelchair accessibility information for the transit vehicle.
+        public var accessibility: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails?
+        /// Color of the transport polyline and background for the transport name.
+        public var color: Swift.String?
+        /// Transit route headsign.
+        public var headsign: Swift.String?
+        /// Long name of the transit route.
+        public var longRouteName: Swift.String?
+        /// Mode of the transit transport.
+        /// This member is required.
+        public var mode: GeoRoutesClientTypes.RouteTransitMode?
+        /// Transit route name.
+        public var routeName: Swift.String?
+        /// Short name of the transit route.
+        public var shortRouteName: Swift.String?
+        /// Color of the transport name text.
+        public var textColor: Swift.String?
+
+        public init(
+            accessibility: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails? = nil,
+            color: Swift.String? = nil,
+            headsign: Swift.String? = nil,
+            longRouteName: Swift.String? = nil,
+            mode: GeoRoutesClientTypes.RouteTransitMode? = nil,
+            routeName: Swift.String? = nil,
+            shortRouteName: Swift.String? = nil,
+            textColor: Swift.String? = nil
+        ) {
+            self.accessibility = accessibility
+            self.color = color
+            self.headsign = headsign
+            self.longRouteName = longRouteName
+            self.mode = mode
+            self.routeName = routeName
+            self.shortRouteName = shortRouteName
+            self.textColor = textColor
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitTransportModeDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitTransportModeDetails(accessibility: \(Swift.String(describing: accessibility)), color: \"CONTENT_REDACTED\", headsign: \"CONTENT_REDACTED\", longRouteName: \"CONTENT_REDACTED\", mode: \"CONTENT_REDACTED\", routeName: \"CONTENT_REDACTED\", shortRouteName: \"CONTENT_REDACTED\", textColor: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// An intermediate stop between departure and destination of the transit route.
+    public struct RouteTransitIntermediateStop: Swift.Sendable {
+        /// Attributes of the intermediate stop.
+        public var attributes: [GeoRoutesClientTypes.RouteTransitIntermediateStopAttribute]?
+        /// Departure details for the intermediate stop.
+        /// This member is required.
+        public var departure: GeoRoutesClientTypes.RouteTransitDeparture?
+        /// Duration of the stop. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Offset in the leg geometry corresponding to the start of this stop.
+        public var geometryOffset: Swift.Int?
+        /// Transport mode details at the intermediate stop.
+        public var transport: GeoRoutesClientTypes.RouteTransitTransportModeDetails?
+
+        public init(
+            attributes: [GeoRoutesClientTypes.RouteTransitIntermediateStopAttribute]? = nil,
+            departure: GeoRoutesClientTypes.RouteTransitDeparture? = nil,
+            duration: Swift.Int? = nil,
+            geometryOffset: Swift.Int? = nil,
+            transport: GeoRoutesClientTypes.RouteTransitTransportModeDetails? = nil
+        ) {
+            self.attributes = attributes
+            self.departure = departure
+            self.duration = duration
+            self.geometryOffset = geometryOffset
+            self.transport = transport
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitIntermediateStop: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitIntermediateStop(departure: \(Swift.String(describing: departure)), geometryOffset: \(Swift.String(describing: geometryOffset)), transport: \(Swift.String(describing: transport)), attributes: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details about the next available departure for the transit service.
+    public struct RouteTransitNextDeparture: Swift.Sendable {
+        /// The delay from the scheduled departure time. Unit: seconds
+        public var delay: Swift.Int?
+        /// Platform name or number for the departure.
+        public var platformName: Swift.String?
+        /// The status of the departure.
+        public var status: GeoRoutesClientTypes.RouteTransitTripStatus?
+        /// The departure time.
+        /// This member is required.
+        public var time: Swift.String?
+        /// Transport mode details for this departure.
+        public var transport: GeoRoutesClientTypes.RouteTransitTransportModeDetails?
+
+        public init(
+            delay: Swift.Int? = nil,
+            platformName: Swift.String? = nil,
+            status: GeoRoutesClientTypes.RouteTransitTripStatus? = nil,
+            time: Swift.String? = nil,
+            transport: GeoRoutesClientTypes.RouteTransitTransportModeDetails? = nil
+        ) {
+            self.delay = delay
+            self.platformName = platformName
+            self.status = status
+            self.time = time
+            self.transport = transport
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitNextDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitNextDeparture(transport: \(Swift.String(describing: transport)), delay: \"CONTENT_REDACTED\", platformName: \"CONTENT_REDACTED\", status: \"CONTENT_REDACTED\", time: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitNoticeCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accuratePolylineUnavailable
+        case intermediateStopsUnavailable
+        case noSchedule
+        case other
+        case potentialViolatedVehicleRestrictionUsage
+        case scheduledTimes
+        case seasonalClosure
+        case violatedAvoidAreas
+        case violatedAvoidFerry
+        case violatedAvoidRailFerry
+        case violatedExcludedTransitMode
+        case violatedVehicleRestriction
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitNoticeCode] {
+            return [
+                .accuratePolylineUnavailable,
+                .intermediateStopsUnavailable,
+                .noSchedule,
+                .other,
+                .potentialViolatedVehicleRestrictionUsage,
+                .scheduledTimes,
+                .seasonalClosure,
+                .violatedAvoidAreas,
+                .violatedAvoidFerry,
+                .violatedAvoidRailFerry,
+                .violatedExcludedTransitMode,
+                .violatedVehicleRestriction
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accuratePolylineUnavailable: return "AccuratePolylineUnavailable"
+            case .intermediateStopsUnavailable: return "IntermediateStopsUnavailable"
+            case .noSchedule: return "NoSchedule"
+            case .other: return "Other"
+            case .potentialViolatedVehicleRestrictionUsage: return "PotentialViolatedVehicleRestrictionUsage"
+            case .scheduledTimes: return "ScheduledTimes"
+            case .seasonalClosure: return "SeasonalClosure"
+            case .violatedAvoidAreas: return "ViolatedAvoidAreas"
+            case .violatedAvoidFerry: return "ViolatedAvoidFerry"
+            case .violatedAvoidRailFerry: return "ViolatedAvoidRailFerry"
+            case .violatedExcludedTransitMode: return "ViolatedExcludedTransitMode"
+            case .violatedVehicleRestriction: return "ViolatedVehicleRestriction"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A notice that indicates an issue that occurred during route calculation.
+    public struct RouteTransitNotice: Swift.Sendable {
+        /// Code corresponding to the issue.
+        /// This member is required.
+        public var code: GeoRoutesClientTypes.RouteTransitNoticeCode?
+        /// Impact corresponding to the issue. While Low impact notices can be safely ignored, High impact notices must be evaluated further to determine the impact.
+        public var impact: GeoRoutesClientTypes.RouteNoticeImpact?
+
+        public init(
+            code: GeoRoutesClientTypes.RouteTransitNoticeCode? = nil,
+            impact: GeoRoutesClientTypes.RouteNoticeImpact? = nil
+        ) {
+            self.code = code
+            self.impact = impact
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Span computed for the requested SpanAdditionalFeatures.
+    public struct RouteTransitSpan: Swift.Sendable {
+        /// 3 letter Country code corresponding to the Span.
+        public var country: Swift.String?
+        /// Distance of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties. Unit: meters
+        public var distance: Swift.Int?
+        /// Duration of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties. Unit: seconds
+        public var duration: Swift.Int?
+        /// Offset in the leg geometry corresponding to the start of this span.
+        public var geometryOffset: Swift.Int?
+        /// Names of the transit span in available languages.
+        public var names: [GeoRoutesClientTypes.LocalizedString]?
+        /// 2-3 letter Region code corresponding to the Span. This is either a province or a state.
+        public var region: Swift.String?
+
+        public init(
+            country: Swift.String? = nil,
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil,
+            geometryOffset: Swift.Int? = nil,
+            names: [GeoRoutesClientTypes.LocalizedString]? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.country = country
+            self.distance = distance
+            self.duration = duration
+            self.geometryOffset = geometryOffset
+            self.names = names
+            self.region = region
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitSpan: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitSpan(geometryOffset: \(Swift.String(describing: geometryOffset)), names: \(Swift.String(describing: names)), country: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", region: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary including duration and distance for the entire leg.
+    public struct RouteTransitOverviewSummary: Swift.Sendable {
+        /// Distance of the entire leg. Unit: meters
+        /// This member is required.
+        public var distance: Swift.Int?
+        /// Duration of the entire leg. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+
+        public init(
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil
+        ) {
+            self.distance = distance
+            self.duration = duration
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitOverviewSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitOverviewSummary(distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary including duration and distance for the travel portion of the leg only.
+    public struct RouteTransitTravelOnlySummary: Swift.Sendable {
+        /// Duration of the travel portion of the transit leg. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+
+        public init(
+            duration: Swift.Int? = nil
+        ) {
+            self.duration = duration
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitTravelOnlySummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitTravelOnlySummary(duration: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Summary of the transit leg.
+    public struct RouteTransitSummary: Swift.Sendable {
+        /// Summary including duration and distance for the entire leg.
+        public var overview: GeoRoutesClientTypes.RouteTransitOverviewSummary?
+        /// Summary including duration and distance for the travel portion of the leg only.
+        public var travelOnly: GeoRoutesClientTypes.RouteTransitTravelOnlySummary?
+
+        public init(
+            overview: GeoRoutesClientTypes.RouteTransitOverviewSummary? = nil,
+            travelOnly: GeoRoutesClientTypes.RouteTransitTravelOnlySummary? = nil
+        ) {
+            self.overview = overview
+            self.travelOnly = travelOnly
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteTransitTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case depart
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteTransitTravelStepType] {
+            return [
+                .depart
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .depart: return "Depart"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// A step that must be performed during the travel portion of the leg.
+    public struct RouteTransitTravelStep: Swift.Sendable {
+        /// Distance of the step. Unit: meters
+        public var distance: Swift.Int?
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Offset in the leg geometry corresponding to the start of this step.
+        public var geometryOffset: Swift.Int?
+        /// Brief description of the step in the requested language.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteTransitTravelStepType?
+
+        public init(
+            distance: Swift.Int? = nil,
+            duration: Swift.Int? = nil,
+            geometryOffset: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteTransitTravelStepType? = nil
+        ) {
+            self.distance = distance
+            self.duration = duration
+            self.geometryOffset = geometryOffset
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransitTravelStep(geometryOffset: \(Swift.String(describing: geometryOffset)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Populated when the Leg type is Transit, and provides additional information that is specific to public transit travel.
+    public struct RouteTransitLegDetails: Swift.Sendable {
+        /// Steps of a leg that must be performed after the travel portion of the leg.
+        /// This member is required.
+        public var afterTravelSteps: [GeoRoutesClientTypes.RouteTransitAfterTravelStep]?
+        /// Details about the transit agency.
+        public var agency: GeoRoutesClientTypes.RouteTransitAgency?
+        /// Details corresponding to the arrival for the leg.
+        /// This member is required.
+        public var arrival: GeoRoutesClientTypes.RouteTransitArrival?
+        /// List of required attributions to display.
+        /// This member is required.
+        public var attributions: [GeoRoutesClientTypes.RouteAttribution]?
+        /// Steps of a leg that must be performed before the travel portion of the leg.
+        /// This member is required.
+        public var beforeTravelSteps: [GeoRoutesClientTypes.RouteTransitBeforeTravelStep]?
+        /// Web links to external ticket booking services for the transit.
+        /// This member is required.
+        public var bookingWebLinks: [GeoRoutesClientTypes.RouteWebLink]?
+        /// Details corresponding to the departure for the leg.
+        /// This member is required.
+        public var departure: GeoRoutesClientTypes.RouteTransitDeparture?
+        /// Incidents affecting this leg of the transit route.
+        /// This member is required.
+        public var incidents: [GeoRoutesClientTypes.RouteTransitIncident]?
+        /// Intermediate stops between departure and destination of the transit route.
+        /// This member is required.
+        public var intermediateStops: [GeoRoutesClientTypes.RouteTransitIntermediateStop]?
+        /// List of next departures that cover the same section of the route.
+        /// This member is required.
+        public var nextDepartures: [GeoRoutesClientTypes.RouteTransitNextDeparture]?
+        /// List of notices that indicate issues that occurred during route calculation.
+        /// This member is required.
+        public var notices: [GeoRoutesClientTypes.RouteTransitNotice]?
+        /// Waypoints that were passed through during the leg. This includes the waypoints that were configured with the PassThrough option. Not populated when the TravelMode is Transit or Intermodal.
+        /// This member is required.
+        public var passThroughWaypoints: [GeoRoutesClientTypes.RoutePassThroughWaypoint]?
+        /// Spans that were computed for the requested SpanAdditionalFeatures. Not populated when the TravelMode is Transit or Intermodal.
+        /// This member is required.
+        public var spans: [GeoRoutesClientTypes.RouteTransitSpan]?
+        /// Summary of the transit leg.
+        public var summary: GeoRoutesClientTypes.RouteTransitSummary?
+        /// Transport mode details for the transit leg.
+        /// This member is required.
+        public var transport: GeoRoutesClientTypes.RouteTransitTransportModeDetails?
+        /// Steps of a leg that must be performed during the travel portion of the leg.
+        /// This member is required.
+        public var travelSteps: [GeoRoutesClientTypes.RouteTransitTravelStep]?
+
+        public init(
+            afterTravelSteps: [GeoRoutesClientTypes.RouteTransitAfterTravelStep]? = nil,
+            agency: GeoRoutesClientTypes.RouteTransitAgency? = nil,
+            arrival: GeoRoutesClientTypes.RouteTransitArrival? = nil,
+            attributions: [GeoRoutesClientTypes.RouteAttribution]? = nil,
+            beforeTravelSteps: [GeoRoutesClientTypes.RouteTransitBeforeTravelStep]? = nil,
+            bookingWebLinks: [GeoRoutesClientTypes.RouteWebLink]? = nil,
+            departure: GeoRoutesClientTypes.RouteTransitDeparture? = nil,
+            incidents: [GeoRoutesClientTypes.RouteTransitIncident]? = nil,
+            intermediateStops: [GeoRoutesClientTypes.RouteTransitIntermediateStop]? = nil,
+            nextDepartures: [GeoRoutesClientTypes.RouteTransitNextDeparture]? = nil,
+            notices: [GeoRoutesClientTypes.RouteTransitNotice]? = nil,
+            passThroughWaypoints: [GeoRoutesClientTypes.RoutePassThroughWaypoint]? = nil,
+            spans: [GeoRoutesClientTypes.RouteTransitSpan]? = nil,
+            summary: GeoRoutesClientTypes.RouteTransitSummary? = nil,
+            transport: GeoRoutesClientTypes.RouteTransitTransportModeDetails? = nil,
+            travelSteps: [GeoRoutesClientTypes.RouteTransitTravelStep]? = nil
+        ) {
+            self.afterTravelSteps = afterTravelSteps
+            self.agency = agency
+            self.arrival = arrival
+            self.attributions = attributions
+            self.beforeTravelSteps = beforeTravelSteps
+            self.bookingWebLinks = bookingWebLinks
+            self.departure = departure
+            self.incidents = incidents
+            self.intermediateStops = intermediateStops
+            self.nextDepartures = nextDepartures
+            self.notices = notices
+            self.passThroughWaypoints = passThroughWaypoints
+            self.spans = spans
+            self.summary = summary
+            self.transport = transport
+            self.travelSteps = travelSteps
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
     public enum RouteLegTravelMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aerialTramway
+        case airplane
+        case bus
+        case busRapidTransit
         case car
+        case carShuttleTrain
+        case cityTrain
         case ferry
+        case funicularRailway
+        case highSpeedTrain
+        case intercityTrain
+        case interregionalTrain
+        case lightRail
+        case monorail
         case pedestrian
+        case privateBus
+        case regionalTrain
         case scooter
+        case subway
         case truck
         case sdkUnknown(Swift.String)
 
         public static var allCases: [RouteLegTravelMode] {
             return [
+                .aerialTramway,
+                .airplane,
+                .bus,
+                .busRapidTransit,
                 .car,
+                .carShuttleTrain,
+                .cityTrain,
                 .ferry,
+                .funicularRailway,
+                .highSpeedTrain,
+                .intercityTrain,
+                .interregionalTrain,
+                .lightRail,
+                .monorail,
                 .pedestrian,
+                .privateBus,
+                .regionalTrain,
                 .scooter,
+                .subway,
                 .truck
             ]
         }
@@ -5391,10 +8854,25 @@ extension GeoRoutesClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aerialTramway: return "AerialTramway"
+            case .airplane: return "Airplane"
+            case .bus: return "Bus"
+            case .busRapidTransit: return "BusRapidTransit"
             case .car: return "Car"
+            case .carShuttleTrain: return "CarShuttleTrain"
+            case .cityTrain: return "CityTrain"
             case .ferry: return "Ferry"
+            case .funicularRailway: return "FunicularRailway"
+            case .highSpeedTrain: return "HighSpeedTrain"
+            case .intercityTrain: return "IntercityTrain"
+            case .interregionalTrain: return "InterregionalTrain"
+            case .lightRail: return "LightRail"
+            case .monorail: return "Monorail"
             case .pedestrian: return "Pedestrian"
+            case .privateBus: return "PrivateBus"
+            case .regionalTrain: return "RegionalTrain"
             case .scooter: return "Scooter"
+            case .subway: return "Subway"
             case .truck: return "Truck"
             case let .sdkUnknown(s): return s
             }
@@ -5407,6 +8885,9 @@ extension GeoRoutesClientTypes {
     public enum RouteLegType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ferry
         case pedestrian
+        case rental
+        case taxi
+        case transit
         case vehicle
         case sdkUnknown(Swift.String)
 
@@ -5414,6 +8895,9 @@ extension GeoRoutesClientTypes {
             return [
                 .ferry,
                 .pedestrian,
+                .rental,
+                .taxi,
+                .transit,
                 .vehicle
             ]
         }
@@ -5427,7 +8911,133 @@ extension GeoRoutesClientTypes {
             switch self {
             case .ferry: return "Ferry"
             case .pedestrian: return "Pedestrian"
+            case .rental: return "Rental"
+            case .taxi: return "Taxi"
+            case .transit: return "Transit"
             case .vehicle: return "Vehicle"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Details about the EV charge at the current step.
+    public struct RouteChargeStepDetails: Swift.Sendable {
+        /// Estimated vehicle battery charge before this step (in kWh).
+        public var arrivalCharge: Swift.Double?
+        /// Maximum charging power available to the vehicle. Unit: KwH
+        public var consumablePower: Swift.Double?
+        /// Details that are specific to a Charge step. Unit: KwH
+        public var desiredCharge: Swift.Double?
+
+        public init(
+            arrivalCharge: Swift.Double? = nil,
+            consumablePower: Swift.Double? = nil,
+            desiredCharge: Swift.Double? = nil
+        ) {
+            self.arrivalCharge = arrivalCharge
+            self.consumablePower = consumablePower
+            self.desiredCharge = desiredCharge
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteChargeStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteChargeStepDetails(arrivalCharge: \"CONTENT_REDACTED\", consumablePower: \"CONTENT_REDACTED\", desiredCharge: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteVehicleAfterTravelStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case park
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteVehicleAfterTravelStepType] {
+            return [
+                .park
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .park: return "Park"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Steps of a leg that must be performed after the travel portion of the leg.
+    public struct RouteVehicleAfterTravelStep: Swift.Sendable {
+        /// Details that are specific to a Charge step. Unit: KwH
+        public var chargeStepDetails: GeoRoutesClientTypes.RouteChargeStepDetails?
+        /// Duration of the step. Unit: seconds
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// Brief description of the step in the requested language. Only available when the TravelStepType is Default.
+        public var instruction: Swift.String?
+        /// Type of the step.
+        /// This member is required.
+        public var type: GeoRoutesClientTypes.RouteVehicleAfterTravelStepType?
+
+        public init(
+            chargeStepDetails: GeoRoutesClientTypes.RouteChargeStepDetails? = nil,
+            duration: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            type: GeoRoutesClientTypes.RouteVehicleAfterTravelStepType? = nil
+        ) {
+            self.chargeStepDetails = chargeStepDetails
+            self.duration = duration
+            self.instruction = instruction
+            self.type = type
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleAfterTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleAfterTravelStep(chargeStepDetails: \(Swift.String(describing: chargeStepDetails)), duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum RouteVehiclePlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessPoint
+        case dockingStation
+        case parkingLot
+        case station
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RouteVehiclePlaceType] {
+            return [
+                .accessPoint,
+                .dockingStation,
+                .parkingLot,
+                .station
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessPoint: return "AccessPoint"
+            case .dockingStation: return "DockingStation"
+            case .parkingLot: return "ParkingLot"
+            case .station: return "Station"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5438,30 +9048,41 @@ extension GeoRoutesClientTypes {
 
     /// Place details corresponding to the arrival or departure.
     public struct RouteVehiclePlace: Swift.Sendable {
+        /// Details of the access point.
+        public var accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails?
         /// The name of the place.
         public var name: Swift.String?
         /// Position provided in the request.
         public var originalPosition: [Swift.Double]?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
         /// Options to configure matching the provided position to a side of the street.
         public var sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreet?
+        /// Details about the station.
+        public var stationDetails: GeoRoutesClientTypes.RouteStationDetails?
+        /// The type of the place.
+        public var type: GeoRoutesClientTypes.RouteVehiclePlaceType?
         /// Index of the waypoint in the request.
         public var waypointIndex: Swift.Int?
 
         public init(
+            accessPointDetails: GeoRoutesClientTypes.RouteAccessPointDetails? = nil,
             name: Swift.String? = nil,
             originalPosition: [Swift.Double]? = nil,
             position: [Swift.Double]? = nil,
             sideOfStreet: GeoRoutesClientTypes.RouteSideOfStreet? = nil,
+            stationDetails: GeoRoutesClientTypes.RouteStationDetails? = nil,
+            type: GeoRoutesClientTypes.RouteVehiclePlaceType? = nil,
             waypointIndex: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.accessPointDetails = accessPointDetails
             self.name = name
             self.originalPosition = originalPosition
             self.position = position
             self.sideOfStreet = sideOfStreet
+            self.stationDetails = stationDetails
+            self.type = type
             self.waypointIndex = waypointIndex
         }
     }
@@ -5469,35 +9090,39 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RouteVehiclePlace: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RouteVehiclePlace(name: \(Swift.String(describing: name)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), waypointIndex: \(Swift.String(describing: waypointIndex)), originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "RouteVehiclePlace(accessPointDetails: \(Swift.String(describing: accessPointDetails)), stationDetails: \(Swift.String(describing: stationDetails)), name: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", sideOfStreet: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\", waypointIndex: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
 
     /// Details corresponding to the arrival for a leg.
     public struct RouteVehicleArrival: Swift.Sendable {
-        /// The place details.
+        /// Place details corresponding to the arrival.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RouteVehiclePlace?
-        /// The time.
+        /// The arrival time.
         public var time: Swift.String?
 
         public init(
             place: GeoRoutesClientTypes.RouteVehiclePlace? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.place = place
             self.time = time
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteVehicleArrival: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleArrival(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Details corresponding to the departure for the leg.
     public struct RouteVehicleDeparture: Swift.Sendable {
-        /// The place details.
+        /// Place details corresponding to the departure.
         /// This member is required.
         public var place: GeoRoutesClientTypes.RouteVehiclePlace?
         /// The departure time.
@@ -5506,12 +9131,16 @@ extension GeoRoutesClientTypes {
         public init(
             place: GeoRoutesClientTypes.RouteVehiclePlace? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.place = place
             self.time = time
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleDeparture: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleDeparture(place: \(Swift.String(describing: place)), time: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5626,8 +9255,7 @@ extension GeoRoutesClientTypes {
             severity: GeoRoutesClientTypes.RouteVehicleIncidentSeverity? = nil,
             startTime: Swift.String? = nil,
             type: GeoRoutesClientTypes.RouteVehicleIncidentType? = nil
-        )
-        {
+        ) {
             self.description = description
             self.endTime = endTime
             self.severity = severity
@@ -5635,6 +9263,11 @@ extension GeoRoutesClientTypes {
             self.type = type
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleIncident: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleIncident(description: \"CONTENT_REDACTED\", endTime: \"CONTENT_REDACTED\", severity: \"CONTENT_REDACTED\", startTime: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5651,6 +9284,7 @@ extension GeoRoutesClientTypes {
         case tollsDataTemporarilyUnavailable
         case tollsDataUnavailable
         case tollTransponder
+        case travelTimeExceedsDriverWorkHours
         case violatedAvoidControlledAccessHighway
         case violatedAvoidDifficultTurns
         case violatedAvoidDirtRoad
@@ -5682,6 +9316,7 @@ extension GeoRoutesClientTypes {
                 .tollsDataTemporarilyUnavailable,
                 .tollsDataUnavailable,
                 .tollTransponder,
+                .travelTimeExceedsDriverWorkHours,
                 .violatedAvoidControlledAccessHighway,
                 .violatedAvoidDifficultTurns,
                 .violatedAvoidDirtRoad,
@@ -5719,6 +9354,7 @@ extension GeoRoutesClientTypes {
             case .tollsDataTemporarilyUnavailable: return "TollsDataTemporarilyUnavailable"
             case .tollsDataUnavailable: return "TollsDataUnavailable"
             case .tollTransponder: return "TollTransponder"
+            case .travelTimeExceedsDriverWorkHours: return "TravelTimeExceedsDriverWorkHours"
             case .violatedAvoidControlledAccessHighway: return "ViolatedAvoidControlledAccessHighway"
             case .violatedAvoidDifficultTurns: return "ViolatedAvoidDifficultTurns"
             case .violatedAvoidDirtRoad: return "ViolatedAvoidDirtRoad"
@@ -5753,8 +9389,7 @@ extension GeoRoutesClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -5795,24 +9430,28 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// The weight constraint for the route. Unit: Kilograms
+    /// The weight constraint for the route. Unit: kilograms
     public struct RouteWeightConstraint: Swift.Sendable {
         /// The type of constraint.
         /// This member is required.
         public var type: GeoRoutesClientTypes.RouteWeightConstraintType?
-        /// The constraint value. Unit: Kilograms
+        /// The constraint value. Unit: kilograms
         /// This member is required.
         public var value: Swift.Int
 
         public init(
             type: GeoRoutesClientTypes.RouteWeightConstraintType? = nil,
             value: Swift.Int = 0
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteWeightConstraint: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteWeightConstraint(type: \(Swift.String(describing: type)), value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5834,27 +9473,27 @@ extension GeoRoutesClientTypes {
         public var maxLength: Swift.Int
         /// The maximum load capacity of the vehicle. Unit: kilograms
         public var maxPayloadCapacity: Swift.Int
-        /// The maximum weight of the route. Unit: Kilograms
+        /// The maximum weight of the route. Unit: kilograms
         public var maxWeight: GeoRoutesClientTypes.RouteWeightConstraint?
-        /// The maximum weight per axle of the vehicle. Unit: Kilograms
+        /// The maximum weight per axle of the vehicle. Unit: kilograms
         public var maxWeightPerAxle: Swift.Int
-        /// The maximum weight per axle group of the vehicle. Unit: Kilograms
+        /// The maximum weight per axle group of the vehicle. Unit: kilograms
         public var maxWeightPerAxleGroup: GeoRoutesClientTypes.WeightPerAxleGroup?
         /// The maximum width of the vehicle.
         public var maxWidth: Swift.Int
-        /// The number of occupants in the vehicle. Default Value: 1
+        /// The number of occupants in the vehicle. Default value: 1
         public var occupancy: GeoRoutesClientTypes.RouteNoticeDetailRange?
         /// Access radius restrictions based on time.
         public var restrictedTimes: Swift.String?
         /// The time dependent constraint.
         public var timeDependent: Swift.Bool?
-        /// Number of trailers attached to the vehicle. Default Value: 0
+        /// Number of trailers attached to the vehicle. Default value: 0
         public var trailerCount: GeoRoutesClientTypes.RouteNoticeDetailRange?
         /// Travel mode corresponding to the leg.
         public var travelMode: Swift.Bool?
         /// Truck road type identifiers. BK1 through BK4 apply only to Sweden. A2,A4,B2,B4,C,D,ET2,ET4 apply only to Mexico. There are currently no other supported values as of 26th April 2024.
         public var truckRoadType: Swift.String?
-        /// Type of the truck.
+        /// The type of truck: LightTruck for smaller delivery vehicles,  StraightTruck for rigid body trucks, or Tractor for tractor-trailer combinations.
         public var truckType: GeoRoutesClientTypes.RouteTruckType?
         /// The tunnel restriction code. Tunnel categories in this list indicate the restrictions which apply to certain tunnels in Great Britain. They relate to the types of dangerous goods that can be transported through them.
         ///
@@ -5912,8 +9551,7 @@ extension GeoRoutesClientTypes {
             truckRoadType: Swift.String? = nil,
             truckType: GeoRoutesClientTypes.RouteTruckType? = nil,
             tunnelRestrictionCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.allHazardsRestricted = allHazardsRestricted
             self.axleCount = axleCount
             self.hazardousCargos = hazardousCargos
@@ -5937,6 +9575,11 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteViolatedConstraints: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteViolatedConstraints(axleCount: \(Swift.String(describing: axleCount)), maxWeight: \(Swift.String(describing: maxWeight)), maxWeightPerAxleGroup: \(Swift.String(describing: maxWeightPerAxleGroup)), occupancy: \(Swift.String(describing: occupancy)), restrictedTimes: \(Swift.String(describing: restrictedTimes)), trailerCount: \(Swift.String(describing: trailerCount)), truckRoadType: \(Swift.String(describing: truckRoadType)), allHazardsRestricted: \"CONTENT_REDACTED\", hazardousCargos: \"CONTENT_REDACTED\", maxHeight: \"CONTENT_REDACTED\", maxKpraLength: \"CONTENT_REDACTED\", maxLength: \"CONTENT_REDACTED\", maxPayloadCapacity: \"CONTENT_REDACTED\", maxWeightPerAxle: \"CONTENT_REDACTED\", maxWidth: \"CONTENT_REDACTED\", timeDependent: \"CONTENT_REDACTED\", travelMode: \"CONTENT_REDACTED\", truckType: \"CONTENT_REDACTED\", tunnelRestrictionCode: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Additional details of the notice.
@@ -5949,12 +9592,16 @@ extension GeoRoutesClientTypes {
         public init(
             title: Swift.String? = nil,
             violatedConstraints: GeoRoutesClientTypes.RouteViolatedConstraints? = nil
-        )
-        {
+        ) {
             self.title = title
             self.violatedConstraints = violatedConstraints
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleNoticeDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleNoticeDetail(violatedConstraints: \(Swift.String(describing: violatedConstraints)), title: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -5974,8 +9621,7 @@ extension GeoRoutesClientTypes {
             code: GeoRoutesClientTypes.RouteVehicleNoticeCode? = nil,
             details: [GeoRoutesClientTypes.RouteVehicleNoticeDetail]? = nil,
             impact: GeoRoutesClientTypes.RouteNoticeImpact? = nil
-        )
-        {
+        ) {
             self.code = code
             self.details = details
             self.impact = impact
@@ -6154,9 +9800,19 @@ extension GeoRoutesClientTypes {
         public var distance: Swift.Int
         /// Duration of the computed span. This feature doesn't split a span, but is always computed on a span split by other properties. Unit: seconds
         public var duration: Swift.Int
-        /// Dynamic speed details corresponding to the span. Unit: KilometersPerHour
+        /// Dynamic speed details corresponding to the span. Unit: kilometers per hour
         public var dynamicSpeed: GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails?
-        /// Functional classification of the road segment corresponding to the span.
+        /// A numerical value indicating the functional classification of the road segment corresponding to the span. Classification values are part of the hierarchical network that helps determine a logical and efficient route, and have the following definitions:
+        ///
+        /// * Roads that allow for high volume, maximum speed traffic movement between and through major metropolitan areas.
+        ///
+        /// * Roads that are used to channel traffic to functional class 1 roads for travel between and through cities in the shortest amount of time.
+        ///
+        /// * Roads that intersect functional class 2 roads and provide a high volume of traffic movement at a lower level of mobility than functional class 2 roads.
+        ///
+        /// * Roads that provide for a high volume of traffic movement at moderate speeds between neighborhoods.
+        ///
+        /// * Roads with volume and traffic movement below the level of any other functional class.
         public var functionalClassification: Swift.Int?
         /// Attributes corresponding to a gate. The gate is present at the end of the returned span.
         public var gate: GeoRoutesClientTypes.RouteSpanGateAttribute?
@@ -6178,7 +9834,7 @@ extension GeoRoutesClientTypes {
         public var routeNumbers: [GeoRoutesClientTypes.RouteNumber]?
         /// Access attributes for a scooter corresponding to the span.
         public var scooterAccess: [GeoRoutesClientTypes.RouteSpanScooterAccessAttribute]?
-        /// Speed limit details corresponding to the span. Unit: KilometersPerHour
+        /// Speed limit details corresponding to the span. Unit: kilometers per hour
         public var speedLimit: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails?
         /// Toll systems are authorities that collect payments for the toll.
         public var tollSystems: [Swift.Int]?
@@ -6215,8 +9871,7 @@ extension GeoRoutesClientTypes {
             truckRoadTypes: [Swift.Int]? = nil,
             typicalDuration: Swift.Int = 0,
             zones: [Swift.Int]? = nil
-        )
-        {
+        ) {
             self.bestCaseDuration = bestCaseDuration
             self.carAccess = carAccess
             self.country = country
@@ -6244,19 +9899,24 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteVehicleSpan: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleSpan(dynamicSpeed: \(Swift.String(describing: dynamicSpeed)), geometryOffset: \(Swift.String(describing: geometryOffset)), incidents: \(Swift.String(describing: incidents)), names: \(Swift.String(describing: names)), notices: \(Swift.String(describing: notices)), routeNumbers: \(Swift.String(describing: routeNumbers)), speedLimit: \(Swift.String(describing: speedLimit)), tollSystems: \(Swift.String(describing: tollSystems)), truckRoadTypes: \(Swift.String(describing: truckRoadTypes)), zones: \(Swift.String(describing: zones)), bestCaseDuration: \"CONTENT_REDACTED\", carAccess: \"CONTENT_REDACTED\", country: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", functionalClassification: \"CONTENT_REDACTED\", gate: \"CONTENT_REDACTED\", railwayCrossing: \"CONTENT_REDACTED\", region: \"CONTENT_REDACTED\", roadAttributes: \"CONTENT_REDACTED\", scooterAccess: \"CONTENT_REDACTED\", truckAccess: \"CONTENT_REDACTED\", typicalDuration: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Summarized details of the leg.
+    /// Summary including duration and distance for the entire leg.
     public struct RouteVehicleOverviewSummary: Swift.Sendable {
         /// Total duration in free flowing traffic, which is the best case or shortest duration possible to cover the leg. Unit: seconds
         public var bestCaseDuration: Swift.Int
-        /// Distance of the step.
+        /// Distance of the entire leg. Unit: meters
         /// This member is required.
         public var distance: Swift.Int
-        /// Duration of the step. Unit: seconds
+        /// Duration of the entire leg. Unit: seconds
         /// This member is required.
         public var duration: Swift.Int
-        /// Duration of the computed span under typical traffic congestion. Unit: seconds
+        /// Duration of the leg under typical traffic congestion. Unit: seconds
         public var typicalDuration: Swift.Int
 
         public init(
@@ -6264,14 +9924,18 @@ extension GeoRoutesClientTypes {
             distance: Swift.Int = 0,
             duration: Swift.Int = 0,
             typicalDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.bestCaseDuration = bestCaseDuration
             self.distance = distance
             self.duration = duration
             self.typicalDuration = typicalDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleOverviewSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleOverviewSummary(bestCaseDuration: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", typicalDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6283,20 +9947,24 @@ extension GeoRoutesClientTypes {
         /// Duration of the step. Unit: seconds
         /// This member is required.
         public var duration: Swift.Int
-        /// Duration of the computed span under typical traffic congestion. Unit: seconds
+        /// Duration of the leg under typical traffic congestion. Unit: seconds
         public var typicalDuration: Swift.Int
 
         public init(
             bestCaseDuration: Swift.Int = 0,
             duration: Swift.Int = 0,
             typicalDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.bestCaseDuration = bestCaseDuration
             self.duration = duration
             self.typicalDuration = typicalDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleTravelOnlySummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleTravelOnlySummary(bestCaseDuration: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", typicalDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6311,8 +9979,7 @@ extension GeoRoutesClientTypes {
         public init(
             overview: GeoRoutesClientTypes.RouteVehicleOverviewSummary? = nil,
             travelOnly: GeoRoutesClientTypes.RouteVehicleTravelOnlySummary? = nil
-        )
-        {
+        ) {
             self.overview = overview
             self.travelOnly = travelOnly
         }
@@ -6325,15 +9992,14 @@ extension GeoRoutesClientTypes {
     public struct RouteTollPaymentSite: Swift.Sendable {
         /// Name of the payment site.
         public var name: Swift.String?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
 
         public init(
             name: Swift.String? = nil,
             position: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.position = position
         }
@@ -6359,12 +10025,16 @@ extension GeoRoutesClientTypes {
         public init(
             max: Swift.Double? = nil,
             min: Swift.Double? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollPriceValueRange: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollPriceValueRange(max: \"CONTENT_REDACTED\", min: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6395,8 +10065,7 @@ extension GeoRoutesClientTypes {
             range: Swift.Bool? = nil,
             rangeValue: GeoRoutesClientTypes.RouteTollPriceValueRange? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.estimate = estimate
             self.perDuration = perDuration
@@ -6405,6 +10074,11 @@ extension GeoRoutesClientTypes {
             self.value = value
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollPrice: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollPrice(currency: \(Swift.String(describing: currency)), rangeValue: \(Swift.String(describing: rangeValue)), estimate: \"CONTENT_REDACTED\", perDuration: \"CONTENT_REDACTED\", range: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6458,12 +10132,16 @@ extension GeoRoutesClientTypes {
         public init(
             period: GeoRoutesClientTypes.RouteTollPassValidityPeriodType? = nil,
             periodCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.period = period
             self.periodCount = periodCount
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollPassValidityPeriod: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollPassValidityPeriod(period: \"CONTENT_REDACTED\", periodCount: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6487,8 +10165,7 @@ extension GeoRoutesClientTypes {
             transferCount: Swift.Int? = nil,
             tripCount: Swift.Int? = nil,
             validityPeriod: GeoRoutesClientTypes.RouteTollPassValidityPeriod? = nil
-        )
-        {
+        ) {
             self.includesReturnTrip = includesReturnTrip
             self.seniorPass = seniorPass
             self.transferCount = transferCount
@@ -6496,6 +10173,11 @@ extension GeoRoutesClientTypes {
             self.validityPeriod = validityPeriod
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollPass: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollPass(validityPeriod: \(Swift.String(describing: validityPeriod)), includesReturnTrip: \"CONTENT_REDACTED\", seniorPass: \"CONTENT_REDACTED\", transferCount: \"CONTENT_REDACTED\", tripCount: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6554,11 +10236,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             systemName: Swift.String? = nil
-        )
-        {
+        ) {
             self.systemName = systemName
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTransponder: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTransponder(systemName: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6596,8 +10282,7 @@ extension GeoRoutesClientTypes {
             pass: GeoRoutesClientTypes.RouteTollPass? = nil,
             paymentMethods: [GeoRoutesClientTypes.RouteTollPaymentMethod]? = nil,
             transponders: [GeoRoutesClientTypes.RouteTransponder]? = nil
-        )
-        {
+        ) {
             self.applicableTimes = applicableTimes
             self.convertedPrice = convertedPrice
             self.id = id
@@ -6608,6 +10293,11 @@ extension GeoRoutesClientTypes {
             self.transponders = transponders
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollRate: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollRate(convertedPrice: \(Swift.String(describing: convertedPrice)), localPrice: \(Swift.String(describing: localPrice)), pass: \(Swift.String(describing: pass)), transponders: \(Swift.String(describing: transponders)), applicableTimes: \"CONTENT_REDACTED\", id: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", paymentMethods: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6631,14 +10321,18 @@ extension GeoRoutesClientTypes {
             paymentSites: [GeoRoutesClientTypes.RouteTollPaymentSite]? = nil,
             rates: [GeoRoutesClientTypes.RouteTollRate]? = nil,
             systems: [Swift.Int]? = nil
-        )
-        {
+        ) {
             self.country = country
             self.paymentSites = paymentSites
             self.rates = rates
             self.systems = systems
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteToll: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteToll(paymentSites: \(Swift.String(describing: paymentSites)), rates: \(Swift.String(describing: rates)), systems: \(Swift.String(describing: systems)), country: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6650,11 +10344,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollSystem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollSystem(name: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6676,14 +10374,18 @@ extension GeoRoutesClientTypes {
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
             turnAngle: Swift.Double = 0.0,
             turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.steeringDirection = steeringDirection
             self.turnAngle = turnAngle
             self.turnIntensity = turnIntensity
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteContinueHighwayStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteContinueHighwayStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6705,8 +10407,7 @@ extension GeoRoutesClientTypes {
             steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
             turnAngle: Swift.Double = 0.0,
             turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
+        ) {
             self.intersection = intersection
             self.steeringDirection = steeringDirection
             self.turnAngle = turnAngle
@@ -6715,66 +10416,9 @@ extension GeoRoutesClientTypes {
     }
 }
 
-extension GeoRoutesClientTypes {
-
-    /// Details related to the exit step.
-    public struct RouteExitStepDetails: Swift.Sendable {
-        /// Name of the intersection, if applicable to the step.
-        /// This member is required.
-        public var intersection: [GeoRoutesClientTypes.LocalizedString]?
-        /// Exit to be taken.
-        public var relativeExit: Swift.Int?
-        /// Steering direction for the step.
-        public var steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection?
-        /// Angle of the turn.
-        public var turnAngle: Swift.Double
-        /// Intensity of the turn.
-        public var turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity?
-
-        public init(
-            intersection: [GeoRoutesClientTypes.LocalizedString]? = nil,
-            relativeExit: Swift.Int? = nil,
-            steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
-            turnAngle: Swift.Double = 0.0,
-            turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
-            self.intersection = intersection
-            self.relativeExit = relativeExit
-            self.steeringDirection = steeringDirection
-            self.turnAngle = turnAngle
-            self.turnIntensity = turnIntensity
-        }
-    }
-}
-
-extension GeoRoutesClientTypes {
-
-    /// Details that are specific to a ramp step.
-    public struct RouteRampStepDetails: Swift.Sendable {
-        /// Name of the intersection, if applicable to the step.
-        /// This member is required.
-        public var intersection: [GeoRoutesClientTypes.LocalizedString]?
-        /// Steering direction for the step.
-        public var steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection?
-        /// Angle of the turn.
-        public var turnAngle: Swift.Double
-        /// Intensity of the turn.
-        public var turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity?
-
-        public init(
-            intersection: [GeoRoutesClientTypes.LocalizedString]? = nil,
-            steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
-            turnAngle: Swift.Double = 0.0,
-            turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
-            self.intersection = intersection
-            self.steeringDirection = steeringDirection
-            self.turnAngle = turnAngle
-            self.turnIntensity = turnIntensity
-        }
-    }
+extension GeoRoutesClientTypes.RouteEnterHighwayStepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteEnterHighwayStepDetails(intersection: \(Swift.String(describing: intersection)), turnAngle: \(Swift.String(describing: turnAngle)), steeringDirection: \"CONTENT_REDACTED\", turnIntensity: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -6835,35 +10479,6 @@ extension GeoRoutesClientTypes {
             case .uTurn: return "UTurn"
             case let .sdkUnknown(s): return s
             }
-        }
-    }
-}
-
-extension GeoRoutesClientTypes {
-
-    /// Details related to the U-turn step.
-    public struct RouteUTurnStepDetails: Swift.Sendable {
-        /// Name of the intersection, if applicable to the step.
-        /// This member is required.
-        public var intersection: [GeoRoutesClientTypes.LocalizedString]?
-        /// Steering direction for the step.
-        public var steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection?
-        /// Angle of the turn.
-        public var turnAngle: Swift.Double
-        /// Intensity of the turn.
-        public var turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity?
-
-        public init(
-            intersection: [GeoRoutesClientTypes.LocalizedString]? = nil,
-            steeringDirection: GeoRoutesClientTypes.RouteSteeringDirection? = nil,
-            turnAngle: Swift.Double = 0.0,
-            turnIntensity: GeoRoutesClientTypes.RouteTurnIntensity? = nil
-        )
-        {
-            self.intersection = intersection
-            self.steeringDirection = steeringDirection
-            self.turnAngle = turnAngle
-            self.turnIntensity = turnIntensity
         }
     }
 }
@@ -6936,8 +10551,7 @@ extension GeoRoutesClientTypes {
             turnStepDetails: GeoRoutesClientTypes.RouteTurnStepDetails? = nil,
             type: GeoRoutesClientTypes.RouteVehicleTravelStepType? = nil,
             uTurnStepDetails: GeoRoutesClientTypes.RouteUTurnStepDetails? = nil
-        )
-        {
+        ) {
             self.continueHighwayStepDetails = continueHighwayStepDetails
             self.continueStepDetails = continueStepDetails
             self.currentRoad = currentRoad
@@ -6962,6 +10576,11 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteVehicleTravelStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleTravelStep(continueHighwayStepDetails: \(Swift.String(describing: continueHighwayStepDetails)), continueStepDetails: \(Swift.String(describing: continueStepDetails)), currentRoad: \(Swift.String(describing: currentRoad)), enterHighwayStepDetails: \(Swift.String(describing: enterHighwayStepDetails)), exitNumber: \(Swift.String(describing: exitNumber)), exitStepDetails: \(Swift.String(describing: exitStepDetails)), geometryOffset: \(Swift.String(describing: geometryOffset)), keepStepDetails: \(Swift.String(describing: keepStepDetails)), nextRoad: \(Swift.String(describing: nextRoad)), rampStepDetails: \(Swift.String(describing: rampStepDetails)), roundaboutEnterStepDetails: \(Swift.String(describing: roundaboutEnterStepDetails)), roundaboutExitStepDetails: \(Swift.String(describing: roundaboutExitStepDetails)), roundaboutPassStepDetails: \(Swift.String(describing: roundaboutPassStepDetails)), signpost: \(Swift.String(describing: signpost)), turnStepDetails: \(Swift.String(describing: turnStepDetails)), uTurnStepDetails: \(Swift.String(describing: uTurnStepDetails)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// The zone.
@@ -6974,55 +10593,63 @@ extension GeoRoutesClientTypes {
         public init(
             category: GeoRoutesClientTypes.RouteZoneCategory? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.category = category
             self.name = name
         }
     }
 }
 
+extension GeoRoutesClientTypes.RouteZone: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteZone(category: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Steps of a leg that correspond to the travel portion of the leg.
     public struct RouteVehicleLegDetails: Swift.Sendable {
+        /// Steps of a leg that must be performed after the travel portion of the leg.
+        /// This member is required.
+        public var afterTravelSteps: [GeoRoutesClientTypes.RouteVehicleAfterTravelStep]?
         /// Details corresponding to the arrival for the leg.
         /// This member is required.
         public var arrival: GeoRoutesClientTypes.RouteVehicleArrival?
         /// Details corresponding to the departure for the leg.
         /// This member is required.
         public var departure: GeoRoutesClientTypes.RouteVehicleDeparture?
-        /// Incidents corresponding to this leg of the route.
+        /// Incidents corresponding to this leg of the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var incidents: [GeoRoutesClientTypes.RouteVehicleIncident]?
-        /// Notices are additional information returned that indicate issues that occurred during route calculation.
+        /// Notices are additional information returned that indicate issues that occurred during route calculation. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var notices: [GeoRoutesClientTypes.RouteVehicleNotice]?
         /// Waypoints that were passed through during the leg. This includes the waypoints that were configured with the PassThrough option.
         /// This member is required.
         public var passThroughWaypoints: [GeoRoutesClientTypes.RoutePassThroughWaypoint]?
-        /// Spans that were computed for the requested SpanAdditionalFeatures.
+        /// Spans that were computed for the requested SpanAdditionalFeatures. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var spans: [GeoRoutesClientTypes.RouteVehicleSpan]?
         /// Summarized details of the leg.
         public var summary: GeoRoutesClientTypes.RouteVehicleSummary?
-        /// Toll systems are authorities that collect payments for the toll.
+        /// Toll systems are authorities that collect payments for the toll. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var tollSystems: [GeoRoutesClientTypes.RouteTollSystem]?
-        /// Toll related options.
+        /// Toll related options. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var tolls: [GeoRoutesClientTypes.RouteToll]?
         /// Steps of a leg that must be performed before the travel portion of the leg.
         /// This member is required.
         public var travelSteps: [GeoRoutesClientTypes.RouteVehicleTravelStep]?
-        /// Truck road type identifiers. BK1 through BK4 apply only to Sweden. A2,A4,B2,B4,C,D,ET2,ET4 apply only to Mexico. There are currently no other supported values as of 26th April 2024.
+        /// Truck road type identifiers. BK1 through BK4 apply only to Sweden. A2,A4,B2,B4,C,D,ET2,ET4 apply only to Mexico. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. There are currently no other supported values as of 26th April 2024.
         /// This member is required.
         public var truckRoadTypes: [Swift.String]?
-        /// Zones corresponding to this leg of the route.
+        /// Zones corresponding to this leg of the route. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         /// This member is required.
         public var zones: [GeoRoutesClientTypes.RouteZone]?
 
         public init(
+            afterTravelSteps: [GeoRoutesClientTypes.RouteVehicleAfterTravelStep]? = [],
             arrival: GeoRoutesClientTypes.RouteVehicleArrival? = nil,
             departure: GeoRoutesClientTypes.RouteVehicleDeparture? = nil,
             incidents: [GeoRoutesClientTypes.RouteVehicleIncident]? = nil,
@@ -7035,8 +10662,8 @@ extension GeoRoutesClientTypes {
             travelSteps: [GeoRoutesClientTypes.RouteVehicleTravelStep]? = nil,
             truckRoadTypes: [Swift.String]? = nil,
             zones: [GeoRoutesClientTypes.RouteZone]? = nil
-        )
-        {
+        ) {
+            self.afterTravelSteps = afterTravelSteps
             self.arrival = arrival
             self.departure = departure
             self.incidents = incidents
@@ -7053,20 +10680,31 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RouteVehicleLegDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteVehicleLegDetails(afterTravelSteps: \(Swift.String(describing: afterTravelSteps)), arrival: \(Swift.String(describing: arrival)), departure: \(Swift.String(describing: departure)), incidents: \(Swift.String(describing: incidents)), notices: \(Swift.String(describing: notices)), passThroughWaypoints: \(Swift.String(describing: passThroughWaypoints)), spans: \(Swift.String(describing: spans)), summary: \(Swift.String(describing: summary)), tollSystems: \(Swift.String(describing: tollSystems)), tolls: \(Swift.String(describing: tolls)), travelSteps: \(Swift.String(describing: travelSteps)), zones: \(Swift.String(describing: zones)), truckRoadTypes: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// A leg is a section of a route from one waypoint to the next. A leg could be of type Vehicle, Pedestrian or Ferry. Legs of different types could occur together within a single route. For example, a car employing the use of a Ferry will contain Vehicle legs corresponding to journey on land, and Ferry legs corresponding to the journey via Ferry.
     public struct RouteLeg: Swift.Sendable {
-        /// FerryLegDetails is populated when the Leg type is Ferry, and provides additional information that is specific
+        /// FerryLegDetails is populated when the Leg type is Ferry, and provides additional information that is specific to ferry travel. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var ferryLegDetails: GeoRoutesClientTypes.RouteFerryLegDetails?
         /// Geometry of the area to be avoided.
         /// This member is required.
         public var geometry: GeoRoutesClientTypes.RouteLegGeometry?
-        /// List of languages for instructions within steps in the response.
+        /// List of languages for instructions within steps in the response. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var language: Swift.String?
         /// Details related to the pedestrian leg.
         public var pedestrianLegDetails: GeoRoutesClientTypes.RoutePedestrianLegDetails?
-        /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default Value: Car
+        /// Details related to the rental leg. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+        public var rentalLegDetails: GeoRoutesClientTypes.RouteRentalLegDetails?
+        /// Details related to the taxi leg. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+        public var taxiLegDetails: GeoRoutesClientTypes.RouteTaxiLegDetails?
+        /// Details related to the transit leg.
+        public var transitLegDetails: GeoRoutesClientTypes.RouteTransitLegDetails?
+        /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default value: Car
         /// This member is required.
         public var travelMode: GeoRoutesClientTypes.RouteLegTravelMode?
         /// Type of the leg.
@@ -7080,20 +10718,30 @@ extension GeoRoutesClientTypes {
             geometry: GeoRoutesClientTypes.RouteLegGeometry? = nil,
             language: Swift.String? = nil,
             pedestrianLegDetails: GeoRoutesClientTypes.RoutePedestrianLegDetails? = nil,
+            rentalLegDetails: GeoRoutesClientTypes.RouteRentalLegDetails? = nil,
+            taxiLegDetails: GeoRoutesClientTypes.RouteTaxiLegDetails? = nil,
+            transitLegDetails: GeoRoutesClientTypes.RouteTransitLegDetails? = nil,
             travelMode: GeoRoutesClientTypes.RouteLegTravelMode? = nil,
             type: GeoRoutesClientTypes.RouteLegType? = nil,
             vehicleLegDetails: GeoRoutesClientTypes.RouteVehicleLegDetails? = nil
-        )
-        {
+        ) {
             self.ferryLegDetails = ferryLegDetails
             self.geometry = geometry
             self.language = language
             self.pedestrianLegDetails = pedestrianLegDetails
+            self.rentalLegDetails = rentalLegDetails
+            self.taxiLegDetails = taxiLegDetails
+            self.transitLegDetails = transitLegDetails
             self.travelMode = travelMode
             self.type = type
             self.vehicleLegDetails = vehicleLegDetails
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteLeg: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteLeg(ferryLegDetails: \(Swift.String(describing: ferryLegDetails)), geometry: \(Swift.String(describing: geometry)), language: \(Swift.String(describing: language)), pedestrianLegDetails: \(Swift.String(describing: pedestrianLegDetails)), rentalLegDetails: \(Swift.String(describing: rentalLegDetails)), taxiLegDetails: \(Swift.String(describing: taxiLegDetails)), transitLegDetails: \(Swift.String(describing: transitLegDetails)), vehicleLegDetails: \(Swift.String(describing: vehicleLegDetails)), travelMode: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7108,8 +10756,7 @@ extension GeoRoutesClientTypes {
         public init(
             roadName: GeoRoutesClientTypes.LocalizedString? = nil,
             routeNumber: GeoRoutesClientTypes.RouteNumber? = nil
-        )
-        {
+        ) {
             self.roadName = roadName
             self.routeNumber = routeNumber
         }
@@ -7141,8 +10788,7 @@ extension GeoRoutesClientTypes {
             range: Swift.Bool? = nil,
             rangeValue: GeoRoutesClientTypes.RouteTollPriceValueRange? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.estimate = estimate
             self.range = range
@@ -7150,6 +10796,11 @@ extension GeoRoutesClientTypes {
             self.value = value
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteTollPriceSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteTollPriceSummary(currency: \(Swift.String(describing: currency)), rangeValue: \(Swift.String(describing: rangeValue)), estimate: \"CONTENT_REDACTED\", range: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7161,8 +10812,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             total: GeoRoutesClientTypes.RouteTollPriceSummary? = nil
-        )
-        {
+        ) {
             self.total = total
         }
     }
@@ -7183,13 +10833,17 @@ extension GeoRoutesClientTypes {
             distance: Swift.Int = 0,
             duration: Swift.Int = 0,
             tolls: GeoRoutesClientTypes.RouteTollSummary? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.duration = duration
             self.tolls = tolls
         }
     }
+}
+
+extension GeoRoutesClientTypes.RouteSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteSummary(tolls: \(Swift.String(describing: tolls)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7209,8 +10863,7 @@ extension GeoRoutesClientTypes {
             legs: [GeoRoutesClientTypes.RouteLeg]? = nil,
             majorRoadLabels: [GeoRoutesClientTypes.RouteMajorRoadLabel]? = nil,
             summary: GeoRoutesClientTypes.RouteSummary? = nil
-        )
-        {
+        ) {
             self.legs = legs
             self.majorRoadLabels = majorRoadLabels
             self.summary = summary
@@ -7222,7 +10875,7 @@ public struct CalculateRoutesOutput: Swift.Sendable {
     /// Specifies the format of the geometry returned for each leg of the route.
     /// This member is required.
     public var legGeometryFormat: GeoRoutesClientTypes.GeometryFormat?
-    /// Notices are additional information returned that indicate issues that occurred during route calculation.
+    /// Notices are additional information returned that indicate issues that occurred during route calculation. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     /// This member is required.
     public var notices: [GeoRoutesClientTypes.RouteResponseNotice]?
     /// The pricing bucket for which the query is charged at.
@@ -7237,8 +10890,7 @@ public struct CalculateRoutesOutput: Swift.Sendable {
         notices: [GeoRoutesClientTypes.RouteResponseNotice]? = nil,
         pricingBucket: Swift.String? = nil,
         routes: [GeoRoutesClientTypes.Route]? = nil
-    )
-    {
+    ) {
         self.legGeometryFormat = legGeometryFormat
         self.notices = notices
         self.pricingBucket = pricingBucket
@@ -7299,8 +10951,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             boundingBox: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
         }
     }
@@ -7321,8 +10972,7 @@ extension GeoRoutesClientTypes {
 
         public init(
             geometry: GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry? = nil
-        )
-        {
+        ) {
             self.geometry = geometry
         }
     }
@@ -7330,7 +10980,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Options for WaypointOptimizationAvoidance.
+    /// Specifies options for areas to avoid. This is a best-effort avoidance setting, meaning the router will try to honor the avoidance preferences but may still include restricted areas if no feasible alternative route exists. If avoidance options are not followed, the response will indicate that the avoidance criteria were violated.
     public struct WaypointOptimizationAvoidanceOptions: Swift.Sendable {
         /// Areas to be avoided.
         public var areas: [GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea]?
@@ -7358,8 +11008,7 @@ extension GeoRoutesClientTypes {
             tollRoads: Swift.Bool? = nil,
             tunnels: Swift.Bool? = nil,
             uTurns: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.areas = areas
             self.carShuttleTrains = carShuttleTrains
             self.controlledAccessHighways = controlledAccessHighways
@@ -7370,6 +11019,81 @@ extension GeoRoutesClientTypes {
             self.uTurns = uTurns
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationAvoidanceOptions(areas: \(Swift.String(describing: areas)), carShuttleTrains: \"CONTENT_REDACTED\", controlledAccessHighways: \"CONTENT_REDACTED\", dirtRoads: \"CONTENT_REDACTED\", ferries: \"CONTENT_REDACTED\", tollRoads: \"CONTENT_REDACTED\", tunnels: \"CONTENT_REDACTED\", uTurns: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoRoutesClientTypes {
+
+    public enum WaypointOptimizationClusteringAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case drivingDistance
+        case topologySegment
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WaypointOptimizationClusteringAlgorithm] {
+            return [
+                .drivingDistance,
+                .topologySegment
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .drivingDistance: return "DrivingDistance"
+            case .topologySegment: return "TopologySegment"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Driving distance related options.
+    public struct WaypointOptimizationDrivingDistanceOptions: Swift.Sendable {
+        /// DrivingDistance assigns all the waypoints that are within driving distance of each other into a single cluster.
+        /// This member is required.
+        public var drivingDistance: Swift.Int?
+
+        public init(
+            drivingDistance: Swift.Int? = 5
+        ) {
+            self.drivingDistance = drivingDistance
+        }
+    }
+}
+
+extension GeoRoutesClientTypes {
+
+    /// Options for WaypointOptimizationClustering.
+    public struct WaypointOptimizationClusteringOptions: Swift.Sendable {
+        /// The algorithm to be used. DrivingDistance assigns all the waypoints that are within driving distance of each other into a single cluster. TopologySegment assigns all the waypoints that are within the same topology segment into a single cluster. A Topology segment is a linear stretch of road between two junctions.
+        /// This member is required.
+        public var algorithm: GeoRoutesClientTypes.WaypointOptimizationClusteringAlgorithm?
+        /// Driving distance options to be used when the clustering algorithm is DrivingDistance.
+        public var drivingDistanceOptions: GeoRoutesClientTypes.WaypointOptimizationDrivingDistanceOptions?
+
+        public init(
+            algorithm: GeoRoutesClientTypes.WaypointOptimizationClusteringAlgorithm? = nil,
+            drivingDistanceOptions: GeoRoutesClientTypes.WaypointOptimizationDrivingDistanceOptions? = nil
+        ) {
+            self.algorithm = algorithm
+            self.drivingDistanceOptions = drivingDistanceOptions
+        }
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationClusteringOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationClusteringOptions(drivingDistanceOptions: \(Swift.String(describing: drivingDistanceOptions)), algorithm: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7386,12 +11110,16 @@ extension GeoRoutesClientTypes {
         public init(
             dayOfWeek: GeoRoutesClientTypes.DayOfWeek? = nil,
             timeOfDay: Swift.String? = nil
-        )
-        {
+        ) {
             self.dayOfWeek = dayOfWeek
             self.timeOfDay = timeOfDay
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationAccessHoursEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationAccessHoursEntry(dayOfWeek: \"CONTENT_REDACTED\", timeOfDay: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7408,8 +11136,7 @@ extension GeoRoutesClientTypes {
         public init(
             from: GeoRoutesClientTypes.WaypointOptimizationAccessHoursEntry? = nil,
             to: GeoRoutesClientTypes.WaypointOptimizationAccessHoursEntry? = nil
-        )
-        {
+        ) {
             self.from = from
             self.to = to
         }
@@ -7420,17 +11147,16 @@ extension GeoRoutesClientTypes {
 
     /// Options to configure matching the provided position to a side of the street.
     public struct WaypointOptimizationSideOfStreetOptions: Swift.Sendable {
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
-        /// Strategy that defines when the side of street position should be used. AnyStreet will always use the provided position. Default Value: DividedStreetOnly
+        /// Strategy that defines when the side of street position should be used. AnyStreet will always use the provided position. Default value: DividedStreetOnly
         public var useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy?
 
         public init(
             position: [Swift.Double]? = nil,
             useWith: GeoRoutesClientTypes.SideOfStreetMatchingStrategy? = nil
-        )
-        {
+        ) {
             self.position = position
             self.useWith = useWith
         }
@@ -7466,8 +11192,7 @@ extension GeoRoutesClientTypes {
             id: Swift.String? = nil,
             serviceDuration: Swift.Int = 0,
             sideOfStreet: GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.accessHours = accessHours
             self.appointmentTime = appointmentTime
             self.heading = heading
@@ -7476,6 +11201,11 @@ extension GeoRoutesClientTypes {
             self.sideOfStreet = sideOfStreet
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationDestinationOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationDestinationOptions(accessHours: \(Swift.String(describing: accessHours)), id: \(Swift.String(describing: id)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), appointmentTime: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\", serviceDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7492,12 +11222,16 @@ extension GeoRoutesClientTypes {
         public init(
             restDuration: Swift.Int = 0,
             workDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.restDuration = restDuration
             self.workDuration = workDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationRestCycleDurations(restDuration: \"CONTENT_REDACTED\", workDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7514,8 +11248,7 @@ extension GeoRoutesClientTypes {
         public init(
             longCycle: GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations? = nil,
             shortCycle: GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations? = nil
-        )
-        {
+        ) {
             self.longCycle = longCycle
             self.shortCycle = shortCycle
         }
@@ -7532,11 +11265,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             profile: Swift.String? = nil
-        )
-        {
+        ) {
             self.profile = profile
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationRestProfile: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationRestProfile(profile: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7583,8 +11320,7 @@ extension GeoRoutesClientTypes {
             restCycles: GeoRoutesClientTypes.WaypointOptimizationRestCycles? = nil,
             restProfile: GeoRoutesClientTypes.WaypointOptimizationRestProfile? = nil,
             treatServiceTimeAs: GeoRoutesClientTypes.WaypointOptimizationServiceTimeTreatment? = nil
-        )
-        {
+        ) {
             self.restCycles = restCycles
             self.restProfile = restProfile
             self.treatServiceTimeAs = treatServiceTimeAs
@@ -7592,9 +11328,14 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.WaypointOptimizationDriverOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationDriverOptions(restCycles: \(Swift.String(describing: restCycles)), restProfile: \(Swift.String(describing: restProfile)), treatServiceTimeAs: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Exclusion options.
+    /// Specifies strict exclusion options for the route calculation. This setting mandates that the router will avoid any routes that include the specified options, rather than merely attempting to minimize them.
     public struct WaypointOptimizationExclusionOptions: Swift.Sendable {
         /// List of countries to be avoided defined by two-letter or three-letter country codes.
         /// This member is required.
@@ -7602,11 +11343,15 @@ extension GeoRoutesClientTypes {
 
         public init(
             countries: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.countries = countries
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationExclusionOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationExclusionOptions(countries: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7640,15 +11385,14 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Options related to the origin.
+    /// Origin related options.
     public struct WaypointOptimizationOriginOptions: Swift.Sendable {
         /// The Origin Id.
         public var id: Swift.String?
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -7658,13 +11402,12 @@ extension GeoRoutesClientTypes {
 
     /// Options related to traffic.
     public struct WaypointOptimizationTrafficOptions: Swift.Sendable {
-        /// Determines if traffic should be used or ignored while calculating the route. Default Value: UseTrafficData
+        /// Determines if traffic should be used or ignored while calculating the route. Default value: UseTrafficData
         public var usage: GeoRoutesClientTypes.TrafficUsage?
 
         public init(
             usage: GeoRoutesClientTypes.TrafficUsage? = nil
-        )
-        {
+        ) {
             self.usage = usage
         }
     }
@@ -7709,16 +11452,20 @@ extension GeoRoutesClientTypes {
 
     /// Options related to a pedestrian.
     public struct WaypointOptimizationPedestrianOptions: Swift.Sendable {
-        /// Walking speed. Unit: KilometersPerHour
+        /// Walking speed. Unit: kilometers per hour
         public var speed: Swift.Double?
 
         public init(
-            speed: Swift.Double? = 0.0
-        )
-        {
+            speed: Swift.Double? = nil
+        ) {
             self.speed = speed
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationPedestrianOptions(speed: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7781,16 +11528,20 @@ extension GeoRoutesClientTypes {
 
     /// Trailer options corresponding to the vehicle.
     public struct WaypointOptimizationTrailerOptions: Swift.Sendable {
-        /// Number of trailers attached to the vehicle. Default Value: 0
+        /// Number of trailers attached to the vehicle. Default value: 0
         public var trailerCount: Swift.Int?
 
         public init(
             trailerCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.trailerCount = trailerCount
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationTrailerOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationTrailerOptions(trailerCount: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -7824,9 +11575,9 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Truck"
+    /// Travel mode options when the provided travel mode is Truck.
     public struct WaypointOptimizationTruckOptions: Swift.Sendable {
-        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: Kilograms
+        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: kilograms
         public var grossWeight: Swift.Int
         /// List of Hazardous cargo contained in the vehicle.
         public var hazardousCargos: [GeoRoutesClientTypes.WaypointOptimizationHazardousCargoType]?
@@ -7836,7 +11587,7 @@ extension GeoRoutesClientTypes {
         public var length: Swift.Int
         /// Trailer options corresponding to the vehicle.
         public var trailer: GeoRoutesClientTypes.WaypointOptimizationTrailerOptions?
-        /// Type of the truck.
+        /// The type of truck: LightTruck for smaller delivery vehicles,  StraightTruck for rigid body trucks, or Tractor for tractor-trailer combinations.
         public var truckType: GeoRoutesClientTypes.WaypointOptimizationTruckType?
         /// The tunnel restriction code. Tunnel categories in this list indicate the restrictions which apply to certain tunnels in Great Britain. They relate to the types of dangerous goods that can be transported through them.
         ///
@@ -7873,7 +11624,7 @@ extension GeoRoutesClientTypes {
         ///
         /// * Restrictions: Restricted tunnel
         public var tunnelRestrictionCode: Swift.String?
-        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: Kilograms
+        /// Heaviest weight per axle irrespective of the axle type or the axle group. Meant for usage in countries where the differences in axle types or axle groups are not distinguished. Unit: kilograms
         public var weightPerAxle: Swift.Int
         /// Width of the vehicle. Unit: centimeters
         public var width: Swift.Int
@@ -7888,8 +11639,7 @@ extension GeoRoutesClientTypes {
             tunnelRestrictionCode: Swift.String? = nil,
             weightPerAxle: Swift.Int = 0,
             width: Swift.Int = 0
-        )
-        {
+        ) {
             self.grossWeight = grossWeight
             self.hazardousCargos = hazardousCargos
             self.height = height
@@ -7903,20 +11653,24 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.WaypointOptimizationTruckOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationTruckOptions(trailer: \(Swift.String(describing: trailer)), grossWeight: \"CONTENT_REDACTED\", hazardousCargos: \"CONTENT_REDACTED\", height: \"CONTENT_REDACTED\", length: \"CONTENT_REDACTED\", truckType: \"CONTENT_REDACTED\", tunnelRestrictionCode: \"CONTENT_REDACTED\", weightPerAxle: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Travel mode related options for the provided travel mode.
     public struct WaypointOptimizationTravelModeOptions: Swift.Sendable {
-        /// Travel mode options when the provided travel mode is "Pedestrian"
+        /// Travel mode options when the provided travel mode is Pedestrian.
         public var pedestrian: GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions?
-        /// Travel mode options when the provided travel mode is "Truck"
+        /// Travel mode options when the provided travel mode is Truck.
         public var truck: GeoRoutesClientTypes.WaypointOptimizationTruckOptions?
 
         public init(
             pedestrian: GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions? = nil,
             truck: GeoRoutesClientTypes.WaypointOptimizationTruckOptions? = nil
-        )
-        {
+        ) {
             self.pedestrian = pedestrian
             self.truck = truck
         }
@@ -7937,7 +11691,7 @@ extension GeoRoutesClientTypes {
         public var heading: Swift.Double
         /// The waypoint Id.
         public var id: Swift.String?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
         /// Service time spent at the waypoint. At an appointment, the service time should be the appointment duration. Unit: seconds
@@ -7954,8 +11708,7 @@ extension GeoRoutesClientTypes {
             position: [Swift.Double]? = nil,
             serviceDuration: Swift.Int = 0,
             sideOfStreet: GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions? = nil
-        )
-        {
+        ) {
             self.accessHours = accessHours
             self.appointmentTime = appointmentTime
             self.before = before
@@ -7970,12 +11723,14 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.WaypointOptimizationWaypoint: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "WaypointOptimizationWaypoint(accessHours: \(Swift.String(describing: accessHours)), appointmentTime: \(Swift.String(describing: appointmentTime)), before: \(Swift.String(describing: before)), heading: \(Swift.String(describing: heading)), id: \(Swift.String(describing: id)), serviceDuration: \(Swift.String(describing: serviceDuration)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), position: \"CONTENT_REDACTED\")"}
+        "WaypointOptimizationWaypoint(accessHours: \(Swift.String(describing: accessHours)), before: \(Swift.String(describing: before)), id: \(Swift.String(describing: id)), sideOfStreet: \(Swift.String(describing: sideOfStreet)), appointmentTime: \"CONTENT_REDACTED\", heading: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", serviceDuration: \"CONTENT_REDACTED\")"}
 }
 
 public struct OptimizeWaypointsInput: Swift.Sendable {
-    /// Features that are avoided while calculating a route. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, this setting is ignored.
+    /// Features that are avoided. Avoidance is on a best-case basis. If an avoidance can't be satisfied for a particular case, this setting is ignored.
     public var avoid: GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions?
+    /// Clustering allows you to specify how nearby waypoints can be clustered to improve the optimized sequence.
+    public var clustering: GeoRoutesClientTypes.WaypointOptimizationClusteringOptions?
     /// Departure time from the waypoint. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
     ///     2020-04-22T17:57:24+02:00
     public var departureTime: Swift.String?
@@ -7989,24 +11744,29 @@ public struct OptimizeWaypointsInput: Swift.Sendable {
     public var exclude: GeoRoutesClientTypes.WaypointOptimizationExclusionOptions?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// Specifies the optimization criteria for the calculated sequence. Default Value: FastestRoute.
+    /// Specifies the optimization criteria for the calculated sequence. Default value: FastestRoute.
     public var optimizeSequencingFor: GeoRoutesClientTypes.WaypointOptimizationSequencingObjective?
-    /// The start position for the route.
+    /// The start position for the route in World Geodetic System (WGS 84) format: [longitude, latitude].
     /// This member is required.
     public var origin: [Swift.Double]?
     /// Origin related options.
     public var originOptions: GeoRoutesClientTypes.WaypointOptimizationOriginOptions?
     /// Traffic-related options.
     public var traffic: GeoRoutesClientTypes.WaypointOptimizationTrafficOptions?
-    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default Value: Car
+    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default value: Car
     public var travelMode: GeoRoutesClientTypes.WaypointOptimizationTravelMode?
     /// Travel mode related options for the provided travel mode.
     public var travelModeOptions: GeoRoutesClientTypes.WaypointOptimizationTravelModeOptions?
-    /// List of waypoints between the Origin and Destination.
+    /// List of waypoints between the Origin and Destination, in World Geodetic System (WGS 84) format: [longitude, latitude]. The maximum number of waypoints allowed per request:
+    ///
+    /// * Maximum 50 waypoints per request
+    ///
+    /// * Maximum 20 waypoints when using constraints (AccessHours, AppointmentTime, ServiceDuration, Heading, SideOfStreet, Before)
     public var waypoints: [GeoRoutesClientTypes.WaypointOptimizationWaypoint]?
 
     public init(
         avoid: GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions? = nil,
+        clustering: GeoRoutesClientTypes.WaypointOptimizationClusteringOptions? = nil,
         departureTime: Swift.String? = nil,
         destination: [Swift.Double]? = nil,
         destinationOptions: GeoRoutesClientTypes.WaypointOptimizationDestinationOptions? = nil,
@@ -8020,9 +11780,9 @@ public struct OptimizeWaypointsInput: Swift.Sendable {
         travelMode: GeoRoutesClientTypes.WaypointOptimizationTravelMode? = nil,
         travelModeOptions: GeoRoutesClientTypes.WaypointOptimizationTravelModeOptions? = nil,
         waypoints: [GeoRoutesClientTypes.WaypointOptimizationWaypoint]? = nil
-    )
-    {
+    ) {
         self.avoid = avoid
+        self.clustering = clustering
         self.departureTime = departureTime
         self.destination = destination
         self.destinationOptions = destinationOptions
@@ -8041,7 +11801,7 @@ public struct OptimizeWaypointsInput: Swift.Sendable {
 
 extension OptimizeWaypointsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "OptimizeWaypointsInput(avoid: \(Swift.String(describing: avoid)), departureTime: \(Swift.String(describing: departureTime)), destinationOptions: \(Swift.String(describing: destinationOptions)), driver: \(Swift.String(describing: driver)), exclude: \(Swift.String(describing: exclude)), optimizeSequencingFor: \(Swift.String(describing: optimizeSequencingFor)), originOptions: \(Swift.String(describing: originOptions)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), waypoints: \(Swift.String(describing: waypoints)), destination: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", origin: \"CONTENT_REDACTED\")"}
+        "OptimizeWaypointsInput(avoid: \(Swift.String(describing: avoid)), clustering: \(Swift.String(describing: clustering)), destinationOptions: \(Swift.String(describing: destinationOptions)), driver: \(Swift.String(describing: driver)), exclude: \(Swift.String(describing: exclude)), optimizeSequencingFor: \(Swift.String(describing: optimizeSequencingFor)), originOptions: \(Swift.String(describing: originOptions)), traffic: \(Swift.String(describing: traffic)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), waypoints: \(Swift.String(describing: waypoints)), departureTime: \"CONTENT_REDACTED\", destination: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", origin: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8074,8 +11834,7 @@ extension GeoRoutesClientTypes {
             to: Swift.String? = nil,
             travelDuration: Swift.Int = 0,
             waitDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.distance = distance
             self.from = from
             self.restDuration = restDuration
@@ -8084,6 +11843,11 @@ extension GeoRoutesClientTypes {
             self.waitDuration = waitDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationConnection: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationConnection(from: \(Swift.String(describing: from)), to: \(Swift.String(describing: to)), distance: \"CONTENT_REDACTED\", restDuration: \"CONTENT_REDACTED\", travelDuration: \"CONTENT_REDACTED\", waitDuration: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8139,12 +11903,16 @@ extension GeoRoutesClientTypes {
         public init(
             constraint: GeoRoutesClientTypes.WaypointOptimizationConstraint? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.constraint = constraint
             self.reason = reason
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationFailedConstraint: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationFailedConstraint(constraint: \"CONTENT_REDACTED\", reason: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8157,7 +11925,7 @@ extension GeoRoutesClientTypes {
         /// The waypoint Id.
         /// This member is required.
         public var id: Swift.String?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
 
@@ -8165,8 +11933,7 @@ extension GeoRoutesClientTypes {
             failedConstraints: [GeoRoutesClientTypes.WaypointOptimizationFailedConstraint]? = nil,
             id: Swift.String? = nil,
             position: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.failedConstraints = failedConstraints
             self.id = id
             self.position = position
@@ -8186,25 +11953,28 @@ extension GeoRoutesClientTypes {
         /// Estimated time of arrival at the destination. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
         ///     2020-04-22T17:57:24+02:00
         public var arrivalTime: Swift.String?
-        /// Estimated time of departure from thr origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
+        /// Index of the cluster the waypoint is associated with. The index is included in the response only if clustering was performed while processing the request.
+        public var clusterIndex: Swift.Int?
+        /// Estimated time of departure from the origin. Time format:YYYY-MM-DDThh:mm:ss.sssZ | YYYY-MM-DDThh:mm:ss.sss+hh:mm Examples: 2020-04-22T17:57:24Z
         ///     2020-04-22T17:57:24+02:00
         /// This member is required.
         public var departureTime: Swift.String?
         /// The waypoint Id.
         /// This member is required.
         public var id: Swift.String?
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
 
         public init(
             arrivalTime: Swift.String? = nil,
+            clusterIndex: Swift.Int? = nil,
             departureTime: Swift.String? = nil,
             id: Swift.String? = nil,
             position: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.arrivalTime = arrivalTime
+            self.clusterIndex = clusterIndex
             self.departureTime = departureTime
             self.id = id
             self.position = position
@@ -8214,7 +11984,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "WaypointOptimizationOptimizedWaypoint(arrivalTime: \(Swift.String(describing: arrivalTime)), departureTime: \(Swift.String(describing: departureTime)), id: \(Swift.String(describing: id)), position: \"CONTENT_REDACTED\")"}
+        "WaypointOptimizationOptimizedWaypoint(clusterIndex: \(Swift.String(describing: clusterIndex)), id: \(Swift.String(describing: id)), arrivalTime: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8239,14 +12009,18 @@ extension GeoRoutesClientTypes {
             serviceDuration: Swift.Int = 0,
             travelDuration: Swift.Int = 0,
             waitDuration: Swift.Int = 0
-        )
-        {
+        ) {
             self.restDuration = restDuration
             self.serviceDuration = serviceDuration
             self.travelDuration = travelDuration
             self.waitDuration = waitDuration
         }
     }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WaypointOptimizationTimeBreakdown(restDuration: \"CONTENT_REDACTED\", serviceDuration: \"CONTENT_REDACTED\", travelDuration: \"CONTENT_REDACTED\", waitDuration: \"CONTENT_REDACTED\")"}
 }
 
 public struct OptimizeWaypointsOutput: Swift.Sendable {
@@ -8280,8 +12054,7 @@ public struct OptimizeWaypointsOutput: Swift.Sendable {
         optimizedWaypoints: [GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint]? = nil,
         pricingBucket: Swift.String? = nil,
         timeBreakdown: GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown? = nil
-    )
-    {
+    ) {
         self.connections = connections
         self.distance = distance
         self.duration = duration
@@ -8292,16 +12065,21 @@ public struct OptimizeWaypointsOutput: Swift.Sendable {
     }
 }
 
+extension OptimizeWaypointsOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "OptimizeWaypointsOutput(connections: \(Swift.String(describing: connections)), impedingWaypoints: \(Swift.String(describing: impedingWaypoints)), optimizedWaypoints: \(Swift.String(describing: optimizedWaypoints)), pricingBucket: \(Swift.String(describing: pricingBucket)), timeBreakdown: \(Swift.String(describing: timeBreakdown)), distance: \"CONTENT_REDACTED\", duration: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// TracePoint indices for which the provided notice code corresponds to.
     public struct RoadSnapTracePoint: Swift.Sendable {
         /// GPS Heading at the position.
         public var heading: Swift.Double
-        /// Position defined as [longitude, latitude].
+        /// Position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var position: [Swift.Double]?
-        /// Speed at the specified trace point . Unit: KilometersPerHour
+        /// Speed at the specified trace point . Unit: kilometers per hour
         public var speed: Swift.Double
         /// Timestamp of the event.
         public var timestamp: Swift.String?
@@ -8311,8 +12089,7 @@ extension GeoRoutesClientTypes {
             position: [Swift.Double]? = nil,
             speed: Swift.Double = 0.0,
             timestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.heading = heading
             self.position = position
             self.speed = speed
@@ -8323,7 +12100,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RoadSnapTracePoint: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RoadSnapTracePoint(heading: \(Swift.String(describing: heading)), speed: \(Swift.String(describing: speed)), timestamp: \(Swift.String(describing: timestamp)), position: \"CONTENT_REDACTED\")"}
+        "RoadSnapTracePoint(heading: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", speed: \"CONTENT_REDACTED\", timestamp: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8421,23 +12198,27 @@ extension GeoRoutesClientTypes {
 
     /// Trailer options corresponding to the vehicle.
     public struct RoadSnapTrailerOptions: Swift.Sendable {
-        /// Number of trailers attached to the vehicle. Default Value: 0
+        /// Number of trailers attached to the vehicle. Default value: 0
         public var trailerCount: Swift.Int?
 
         public init(
             trailerCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.trailerCount = trailerCount
         }
     }
 }
 
+extension GeoRoutesClientTypes.RoadSnapTrailerOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoadSnapTrailerOptions(trailerCount: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
-    /// Travel mode options when the provided travel mode is "Truck".
+    /// Travel mode options when the provided travel mode is Truck.
     public struct RoadSnapTruckOptions: Swift.Sendable {
-        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: Kilograms
+        /// Gross weight of the vehicle including trailers, and goods at capacity. Unit: kilograms
         public var grossWeight: Swift.Int
         /// List of Hazardous cargos contained in the vehicle.
         public var hazardousCargos: [GeoRoutesClientTypes.RoadSnapHazardousCargoType]?
@@ -8482,7 +12263,7 @@ extension GeoRoutesClientTypes {
         ///
         /// * Restrictions: Restricted tunnel
         public var tunnelRestrictionCode: Swift.String?
-        /// Width of the vehicle in centimenters.
+        /// Width of the vehicle in centimeters.
         public var width: Swift.Int
 
         public init(
@@ -8493,8 +12274,7 @@ extension GeoRoutesClientTypes {
             trailer: GeoRoutesClientTypes.RoadSnapTrailerOptions? = nil,
             tunnelRestrictionCode: Swift.String? = nil,
             width: Swift.Int = 0
-        )
-        {
+        ) {
             self.grossWeight = grossWeight
             self.hazardousCargos = hazardousCargos
             self.height = height
@@ -8506,17 +12286,21 @@ extension GeoRoutesClientTypes {
     }
 }
 
+extension GeoRoutesClientTypes.RoadSnapTruckOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoadSnapTruckOptions(trailer: \(Swift.String(describing: trailer)), grossWeight: \"CONTENT_REDACTED\", hazardousCargos: \"CONTENT_REDACTED\", height: \"CONTENT_REDACTED\", length: \"CONTENT_REDACTED\", tunnelRestrictionCode: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoRoutesClientTypes {
 
     /// Travel mode related options for the provided travel mode.
     public struct RoadSnapTravelModeOptions: Swift.Sendable {
-        /// Travel mode options when the provided travel mode is "Truck".
+        /// Travel mode options when the provided travel mode is Truck.
         public var truck: GeoRoutesClientTypes.RoadSnapTruckOptions?
 
         public init(
             truck: GeoRoutesClientTypes.RoadSnapTruckOptions? = nil
-        )
-        {
+        ) {
             self.truck = truck
         }
     }
@@ -8527,12 +12311,12 @@ public struct SnapToRoadsInput: Swift.Sendable {
     public var key: Swift.String?
     /// The radius around the provided tracepoint that is considered for snapping. Unit: meters Default value: 300
     public var snapRadius: Swift.Int?
-    /// Chooses what the returned SnappedGeometry format should be. Default Value: FlexiblePolyline
+    /// Chooses what the returned SnappedGeometry format should be. Default value: FlexiblePolyline
     public var snappedGeometryFormat: GeoRoutesClientTypes.GeometryFormat?
     /// List of trace points to be snapped onto the road network.
     /// This member is required.
     public var tracePoints: [GeoRoutesClientTypes.RoadSnapTracePoint]?
-    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default Value: Car
+    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. Default value: Car
     public var travelMode: GeoRoutesClientTypes.RoadSnapTravelMode?
     /// Travel mode related options for the provided travel mode.
     public var travelModeOptions: GeoRoutesClientTypes.RoadSnapTravelModeOptions?
@@ -8544,8 +12328,7 @@ public struct SnapToRoadsInput: Swift.Sendable {
         tracePoints: [GeoRoutesClientTypes.RoadSnapTracePoint]? = nil,
         travelMode: GeoRoutesClientTypes.RoadSnapTravelMode? = nil,
         travelModeOptions: GeoRoutesClientTypes.RoadSnapTravelModeOptions? = nil
-    )
-    {
+    ) {
         self.key = key
         self.snapRadius = snapRadius
         self.snappedGeometryFormat = snappedGeometryFormat
@@ -8557,7 +12340,7 @@ public struct SnapToRoadsInput: Swift.Sendable {
 
 extension SnapToRoadsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SnapToRoadsInput(snapRadius: \(Swift.String(describing: snapRadius)), snappedGeometryFormat: \(Swift.String(describing: snappedGeometryFormat)), tracePoints: \(Swift.String(describing: tracePoints)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), key: \"CONTENT_REDACTED\")"}
+        "SnapToRoadsInput(snappedGeometryFormat: \(Swift.String(describing: snappedGeometryFormat)), tracePoints: \(Swift.String(describing: tracePoints)), travelMode: \(Swift.String(describing: travelMode)), travelModeOptions: \(Swift.String(describing: travelModeOptions)), key: \"CONTENT_REDACTED\", snapRadius: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8622,13 +12405,17 @@ extension GeoRoutesClientTypes {
             code: GeoRoutesClientTypes.RoadSnapNoticeCode? = nil,
             title: Swift.String? = nil,
             tracePointIndexes: [Swift.Int]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.title = title
             self.tracePointIndexes = tracePointIndexes
         }
     }
+}
+
+extension GeoRoutesClientTypes.RoadSnapNotice: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RoadSnapNotice(code: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\", tracePointIndexes: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoRoutesClientTypes {
@@ -8643,8 +12430,7 @@ extension GeoRoutesClientTypes {
         public init(
             lineString: [[Swift.Double]]? = nil,
             polyline: Swift.String? = nil
-        )
-        {
+        ) {
             self.lineString = lineString
             self.polyline = polyline
         }
@@ -8674,8 +12460,7 @@ extension GeoRoutesClientTypes {
             confidence: Swift.Double? = nil,
             originalPosition: [Swift.Double]? = nil,
             snappedPosition: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.confidence = confidence
             self.originalPosition = originalPosition
             self.snappedPosition = snappedPosition
@@ -8685,7 +12470,7 @@ extension GeoRoutesClientTypes {
 
 extension GeoRoutesClientTypes.RoadSnapSnappedTracePoint: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RoadSnapSnappedTracePoint(confidence: \(Swift.String(describing: confidence)), originalPosition: \"CONTENT_REDACTED\", snappedPosition: \"CONTENT_REDACTED\")"}
+        "RoadSnapSnappedTracePoint(confidence: \"CONTENT_REDACTED\", originalPosition: \"CONTENT_REDACTED\", snappedPosition: \"CONTENT_REDACTED\")"}
 }
 
 public struct SnapToRoadsOutput: Swift.Sendable {
@@ -8710,8 +12495,7 @@ public struct SnapToRoadsOutput: Swift.Sendable {
         snappedGeometry: GeoRoutesClientTypes.RoadSnapSnappedGeometry? = nil,
         snappedGeometryFormat: GeoRoutesClientTypes.GeometryFormat? = nil,
         snappedTracePoints: [GeoRoutesClientTypes.RoadSnapSnappedTracePoint]? = nil
-    )
-    {
+    ) {
         self.notices = notices
         self.pricingBucket = pricingBucket
         self.snappedGeometry = snappedGeometry
@@ -8723,7 +12507,7 @@ public struct SnapToRoadsOutput: Swift.Sendable {
 extension CalculateIsolinesInput {
 
     static func urlPathProvider(_ value: CalculateIsolinesInput) -> Swift.String? {
-        return "/isolines"
+        return "/v2/isolines"
     }
 }
 
@@ -8742,7 +12526,7 @@ extension CalculateIsolinesInput {
 extension CalculateRouteMatrixInput {
 
     static func urlPathProvider(_ value: CalculateRouteMatrixInput) -> Swift.String? {
-        return "/route-matrix"
+        return "/v2/route-matrix"
     }
 }
 
@@ -8761,7 +12545,7 @@ extension CalculateRouteMatrixInput {
 extension CalculateRoutesInput {
 
     static func urlPathProvider(_ value: CalculateRoutesInput) -> Swift.String? {
-        return "/routes"
+        return "/v2/routes"
     }
 }
 
@@ -8780,7 +12564,7 @@ extension CalculateRoutesInput {
 extension OptimizeWaypointsInput {
 
     static func urlPathProvider(_ value: OptimizeWaypointsInput) -> Swift.String? {
-        return "/optimize-waypoints"
+        return "/v2/optimize-waypoints"
     }
 }
 
@@ -8799,7 +12583,7 @@ extension OptimizeWaypointsInput {
 extension SnapToRoadsInput {
 
     static func urlPathProvider(_ value: SnapToRoadsInput) -> Swift.String? {
-        return "/snap-to-roads"
+        return "/v2/snap-to-roads"
     }
 }
 
@@ -8894,6 +12678,7 @@ extension OptimizeWaypointsInput {
     static func write(value: OptimizeWaypointsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Avoid"].write(value.avoid, with: GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions.write(value:to:))
+        try writer["Clustering"].write(value.clustering, with: GeoRoutesClientTypes.WaypointOptimizationClusteringOptions.write(value:to:))
         try writer["DepartureTime"].write(value.departureTime)
         try writer["Destination"].writeList(value.destination, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["DestinationOptions"].write(value.destinationOptions, with: GeoRoutesClientTypes.WaypointOptimizationDestinationOptions.write(value:to:))
@@ -9018,7 +12803,7 @@ enum CalculateIsolinesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9035,7 +12820,7 @@ enum CalculateRouteMatrixOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9052,7 +12837,7 @@ enum CalculateRoutesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9069,7 +12854,7 @@ enum OptimizeWaypointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9086,7 +12871,7 @@ enum SnapToRoadsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9098,9 +12883,22 @@ enum SnapToRoadsOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9111,9 +12909,22 @@ extension InternalServerException {
     }
 }
 
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
@@ -9126,29 +12937,29 @@ extension ValidationException {
     }
 }
 
-extension ThrottlingException {
+extension GeoRoutesClientTypes.Circle {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func write(value: GeoRoutesClientTypes.Circle?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Center"].writeList(value.center, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Radius"].write(value.radius)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.Circle {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.Circle()
+        value.center = try reader["Center"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.radius = try reader["Radius"].readIfPresent() ?? 0.0
         return value
     }
 }
 
-extension AccessDeniedException {
+extension GeoRoutesClientTypes.Corridor {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func write(value: GeoRoutesClientTypes.Corridor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LineString"].writeList(value.lineString, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["Radius"].write(value.radius)
     }
 }
 
@@ -9165,14 +12976,71 @@ extension GeoRoutesClientTypes.Isoline {
     }
 }
 
-extension GeoRoutesClientTypes.IsolineShapeGeometry {
+extension GeoRoutesClientTypes.IsolineAllowOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.IsolineShapeGeometry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.IsolineShapeGeometry()
-        value.polygon = try reader["Polygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.polylinePolygon = try reader["PolylinePolygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+    static func write(value: GeoRoutesClientTypes.IsolineAllowOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Hot"].write(value.hot)
+        try writer["Hov"].write(value.hov)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineAvoidanceArea {
+
+    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Except"].writeList(value.except, memberWritingClosure: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry {
+
+    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Corridor"].write(value.corridor, with: GeoRoutesClientTypes.Corridor.write(value:to:))
+        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["PolylineCorridor"].write(value.polylineCorridor, with: GeoRoutesClientTypes.PolylineCorridor.write(value:to:))
+        try writer["PolylinePolygon"].writeList(value.polylinePolygon, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineAvoidanceOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.IsolineAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
+        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
+        try writer["DirtRoads"].write(value.dirtRoads)
+        try writer["Ferries"].write(value.ferries)
+        try writer["SeasonalClosure"].write(value.seasonalClosure)
+        try writer["TollRoads"].write(value.tollRoads)
+        try writer["TollTransponders"].write(value.tollTransponders)
+        try writer["TruckRoadTypes"].writeList(value.truckRoadTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tunnels"].write(value.tunnels)
+        try writer["UTurns"].write(value.uTurns)
+        try writer["ZoneCategories"].writeList(value.zoneCategories, memberWritingClosure: GeoRoutesClientTypes.IsolineAvoidanceZoneCategory.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineAvoidanceZoneCategory {
+
+    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceZoneCategory?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Category"].write(value.category)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineCarOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineCarOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EngineType"].write(value.engineType)
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.IsolineVehicleLicensePlate.write(value:to:))
+        try writer["MaxSpeed"].write(value.maxSpeed)
+        try writer["Occupancy"].write(value.occupancy)
     }
 }
 
@@ -9199,15 +13067,811 @@ extension GeoRoutesClientTypes.IsolineConnectionGeometry {
     }
 }
 
-extension GeoRoutesClientTypes.RouteMatrixEntry {
+extension GeoRoutesClientTypes.IsolineDestinationOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteMatrixEntry {
+    static func write(value: GeoRoutesClientTypes.IsolineDestinationOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvoidActionsForDistance"].write(value.avoidActionsForDistance)
+        try writer["Heading"].write(value.heading)
+        try writer["Matching"].write(value.matching, with: GeoRoutesClientTypes.IsolineMatchingOptions.write(value:to:))
+        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.IsolineSideOfStreetOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineGranularityOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineGranularityOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxPoints"].write(value.maxPoints)
+        try writer["MaxResolution"].write(value.maxResolution)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineMatchingOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineMatchingOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NameHint"].write(value.nameHint)
+        try writer["OnRoadThreshold"].write(value.onRoadThreshold)
+        try writer["Radius"].write(value.radius)
+        try writer["Strategy"].write(value.strategy)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineOriginOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineOriginOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvoidActionsForDistance"].write(value.avoidActionsForDistance)
+        try writer["Heading"].write(value.heading)
+        try writer["Matching"].write(value.matching, with: GeoRoutesClientTypes.IsolineMatchingOptions.write(value:to:))
+        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.IsolineSideOfStreetOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineScooterOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineScooterOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EngineType"].write(value.engineType)
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.IsolineVehicleLicensePlate.write(value:to:))
+        try writer["MaxSpeed"].write(value.maxSpeed)
+        try writer["Occupancy"].write(value.occupancy)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineShapeGeometry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.IsolineShapeGeometry {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteMatrixEntry()
+        var value = GeoRoutesClientTypes.IsolineShapeGeometry()
+        value.polygon = try reader["Polygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.polylinePolygon = try reader["PolylinePolygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineSideOfStreetOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseWith"].write(value.useWith)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineThresholds {
+
+    static func write(value: GeoRoutesClientTypes.IsolineThresholds?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Distance"].writeList(value.distance, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Time"].writeList(value.time, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineTrafficOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineTrafficOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FlowEventThresholdOverride"].write(value.flowEventThresholdOverride)
+        try writer["Usage"].write(value.usage)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineTrailerOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineTrailerOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AxleCount"].write(value.axleCount)
+        try writer["TrailerCount"].write(value.trailerCount)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineTravelModeOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineTravelModeOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Car"].write(value.car, with: GeoRoutesClientTypes.IsolineCarOptions.write(value:to:))
+        try writer["Scooter"].write(value.scooter, with: GeoRoutesClientTypes.IsolineScooterOptions.write(value:to:))
+        try writer["Truck"].write(value.truck, with: GeoRoutesClientTypes.IsolineTruckOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineTruckOptions {
+
+    static func write(value: GeoRoutesClientTypes.IsolineTruckOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AxleCount"].write(value.axleCount)
+        try writer["EngineType"].write(value.engineType)
+        try writer["GrossWeight"].write(value.grossWeight)
+        try writer["HazardousCargos"].writeList(value.hazardousCargos, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.IsolineHazardousCargoType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Height"].write(value.height)
+        try writer["HeightAboveFirstAxle"].write(value.heightAboveFirstAxle)
+        try writer["KpraLength"].write(value.kpraLength)
+        try writer["Length"].write(value.length)
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.IsolineVehicleLicensePlate.write(value:to:))
+        try writer["MaxSpeed"].write(value.maxSpeed)
+        try writer["Occupancy"].write(value.occupancy)
+        try writer["PayloadCapacity"].write(value.payloadCapacity)
+        try writer["TireCount"].write(value.tireCount)
+        try writer["Trailer"].write(value.trailer, with: GeoRoutesClientTypes.IsolineTrailerOptions.write(value:to:))
+        try writer["TruckType"].write(value.truckType)
+        try writer["TunnelRestrictionCode"].write(value.tunnelRestrictionCode)
+        try writer["WeightPerAxle"].write(value.weightPerAxle)
+        try writer["WeightPerAxleGroup"].write(value.weightPerAxleGroup, with: GeoRoutesClientTypes.WeightPerAxleGroup.write(value:to:))
+        try writer["Width"].write(value.width)
+    }
+}
+
+extension GeoRoutesClientTypes.IsolineVehicleLicensePlate {
+
+    static func write(value: GeoRoutesClientTypes.IsolineVehicleLicensePlate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LastCharacter"].write(value.lastCharacter)
+    }
+}
+
+extension GeoRoutesClientTypes.LocalizedString {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.LocalizedString {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.LocalizedString()
+        value.language = try reader["Language"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.PolylineCorridor {
+
+    static func write(value: GeoRoutesClientTypes.PolylineCorridor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Polyline"].write(value.polyline)
+        try writer["Radius"].write(value.radius)
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapNotice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoadSnapNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoadSnapNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.tracePointIndexes = try reader["TracePointIndexes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapSnappedGeometry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoadSnapSnappedGeometry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoadSnapSnappedGeometry()
+        value.lineString = try reader["LineString"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.polyline = try reader["Polyline"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapSnappedTracePoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoadSnapSnappedTracePoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoadSnapSnappedTracePoint()
+        value.confidence = try reader["Confidence"].readIfPresent() ?? 0.0
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.snappedPosition = try reader["SnappedPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapTracePoint {
+
+    static func write(value: GeoRoutesClientTypes.RoadSnapTracePoint?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Heading"].write(value.heading)
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Speed"].write(value.speed)
+        try writer["Timestamp"].write(value.timestamp)
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapTrailerOptions {
+
+    static func write(value: GeoRoutesClientTypes.RoadSnapTrailerOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TrailerCount"].write(value.trailerCount)
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapTravelModeOptions {
+
+    static func write(value: GeoRoutesClientTypes.RoadSnapTravelModeOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Truck"].write(value.truck, with: GeoRoutesClientTypes.RoadSnapTruckOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.RoadSnapTruckOptions {
+
+    static func write(value: GeoRoutesClientTypes.RoadSnapTruckOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GrossWeight"].write(value.grossWeight)
+        try writer["HazardousCargos"].writeList(value.hazardousCargos, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RoadSnapHazardousCargoType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Height"].write(value.height)
+        try writer["Length"].write(value.length)
+        try writer["Trailer"].write(value.trailer, with: GeoRoutesClientTypes.RoadSnapTrailerOptions.write(value:to:))
+        try writer["TunnelRestrictionCode"].write(value.tunnelRestrictionCode)
+        try writer["Width"].write(value.width)
+    }
+}
+
+extension GeoRoutesClientTypes.Route {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.Route {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.Route()
+        value.legs = try reader["Legs"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteLeg.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.majorRoadLabels = try reader["MajorRoadLabels"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteMajorRoadLabel.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteSummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails()
+        value.wheelchair = try reader["Wheelchair"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAccessPointDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteAccessPointDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteAccessPointDetails()
+        value.accessibility = try reader["Accessibility"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAllowOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteAllowOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Hot"].write(value.hot)
+        try writer["Hov"].write(value.hov)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAttribution {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteAttribution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteAttribution()
+        value.attributionType = try reader["AttributionType"].readIfPresent()
+        value.webLink = try reader["WebLink"].readIfPresent(with: GeoRoutesClientTypes.RouteWebLink.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAvoidanceArea {
+
+    static func write(value: GeoRoutesClientTypes.RouteAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Except"].writeList(value.except, memberWritingClosure: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAvoidanceAreaGeometry {
+
+    static func write(value: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Corridor"].write(value.corridor, with: GeoRoutesClientTypes.Corridor.write(value:to:))
+        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["PolylineCorridor"].write(value.polylineCorridor, with: GeoRoutesClientTypes.PolylineCorridor.write(value:to:))
+        try writer["PolylinePolygon"].writeList(value.polylinePolygon, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAvoidanceOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.RouteAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
+        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
+        try writer["DirtRoads"].write(value.dirtRoads)
+        try writer["Ferries"].write(value.ferries)
+        try writer["SeasonalClosure"].write(value.seasonalClosure)
+        try writer["TollRoads"].write(value.tollRoads)
+        try writer["TollTransponders"].write(value.tollTransponders)
+        try writer["TruckRoadTypes"].writeList(value.truckRoadTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tunnels"].write(value.tunnels)
+        try writer["UTurns"].write(value.uTurns)
+        try writer["ZoneCategories"].writeList(value.zoneCategories, memberWritingClosure: GeoRoutesClientTypes.RouteAvoidanceZoneCategory.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteAvoidanceZoneCategory {
+
+    static func write(value: GeoRoutesClientTypes.RouteAvoidanceZoneCategory?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Category"].write(value.category)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteCarOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteCarOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EngineType"].write(value.engineType)
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteVehicleLicensePlate.write(value:to:))
+        try writer["MaxSpeed"].write(value.maxSpeed)
+        try writer["Occupancy"].write(value.occupancy)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteChargeStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteChargeStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteChargeStepDetails()
+        value.arrivalCharge = try reader["ArrivalCharge"].readIfPresent()
+        value.consumablePower = try reader["ConsumablePower"].readIfPresent()
+        value.desiredCharge = try reader["DesiredCharge"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteContinueHighwayStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteContinueHighwayStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteContinueHighwayStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteContinueStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteContinueStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteContinueStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteDestinationOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteDestinationOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvoidActionsForDistance"].write(value.avoidActionsForDistance)
+        try writer["AvoidUTurns"].write(value.avoidUTurns)
+        try writer["Heading"].write(value.heading)
+        try writer["Matching"].write(value.matching, with: GeoRoutesClientTypes.RouteMatchingOptions.write(value:to:))
+        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.RouteSideOfStreetOptions.write(value:to:))
+        try writer["StopDuration"].write(value.stopDuration)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteDriverOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteDriverOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Schedule"].writeList(value.schedule, memberWritingClosure: GeoRoutesClientTypes.RouteDriverScheduleInterval.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteDriverScheduleInterval {
+
+    static func write(value: GeoRoutesClientTypes.RouteDriverScheduleInterval?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DriveDuration"].write(value.driveDuration)
+        try writer["RestDuration"].write(value.restDuration)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteEmissionType {
+
+    static func write(value: GeoRoutesClientTypes.RouteEmissionType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Co2EmissionClass"].write(value.co2EmissionClass)
+        try writer["Type"].write(value.type)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteEnterHighwayStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteEnterHighwayStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteEnterHighwayStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteExclusionOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteExclusionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Countries"].writeList(value.countries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteExitStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteExitStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteExitStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.relativeExit = try reader["RelativeExit"].readIfPresent()
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryAfterTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryAfterTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryAfterTravelStep()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryArrival {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryArrival {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryArrival()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryBeforeTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryBeforeTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryBeforeTravelStep()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryDeparture()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryLegDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryLegDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryLegDetails()
+        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryArrival.read(from:))
+        value.beforeTravelSteps = try reader["BeforeTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryBeforeTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryDeparture.read(from:))
+        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.routeName = try reader["RouteName"].readIfPresent()
+        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerrySpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteFerrySummary.read(from:))
+        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryNotice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.impact = try reader["Impact"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryOverviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryOverviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryOverviewSummary()
         value.distance = try reader["Distance"].readIfPresent() ?? 0
         value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.error = try reader["Error"].readIfPresent()
         return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryPlace()
+        value.name = try reader["Name"].readIfPresent()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerrySpan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerrySpan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerrySpan()
+        value.country = try reader["Country"].readIfPresent()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.region = try reader["Region"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerrySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerrySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerrySummary()
+        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryOverviewSummary.read(from:))
+        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryTravelOnlySummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryTravelOnlySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryTravelOnlySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryTravelOnlySummary()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteFerryTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteFerryTravelStep()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteIntermodalOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessibilityAttributes"].writeList(value.accessibilityAttributes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteAccessibilityAttribute>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MaxTransfers"].write(value.maxTransfers)
+        try writer["Pedestrian"].write(value.pedestrian, with: GeoRoutesClientTypes.RouteIntermodalPedestrianOptions.write(value:to:))
+        try writer["Rental"].write(value.rental, with: GeoRoutesClientTypes.RouteIntermodalRentalOptions.write(value:to:))
+        try writer["Taxi"].write(value.taxi, with: GeoRoutesClientTypes.RouteIntermodalTaxiOptions.write(value:to:))
+        try writer["Transit"].write(value.transit, with: GeoRoutesClientTypes.RouteIntermodalTransitOptions.write(value:to:))
+        try writer["Vehicle"].write(value.vehicle, with: GeoRoutesClientTypes.RouteIntermodalVehicleOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalPedestrianOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteIntermodalPedestrianOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxDistance"].write(value.maxDistance)
+        try writer["Speed"].write(value.speed)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalRentalOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteIntermodalRentalOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedModes"].writeList(value.allowedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteRentalMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EnabledFor"].writeList(value.enabledFor, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteIntermodalEnabledLegs>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludedModes"].writeList(value.excludedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteRentalMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalTaxiOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteIntermodalTaxiOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedModes"].writeList(value.allowedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteTaxiMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EnabledFor"].writeList(value.enabledFor, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteIntermodalEnabledLegs>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludedModes"].writeList(value.excludedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteTaxiMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalTransitOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteIntermodalTransitOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedModes"].writeList(value.allowedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteTransitMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EnabledFor"].writeList(value.enabledFor, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteIntermodalEnabledLegs>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludedModes"].writeList(value.excludedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteTransitMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteIntermodalVehicleOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteIntermodalVehicleOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedModes"].writeList(value.allowedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteVehicleMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EnabledFor"].writeList(value.enabledFor, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteIntermodalEnabledLegs>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludedModes"].writeList(value.excludedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteVehicleMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteKeepStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteKeepStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteKeepStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteLeg {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteLeg {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteLeg()
+        value.ferryLegDetails = try reader["FerryLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryLegDetails.read(from:))
+        value.geometry = try reader["Geometry"].readIfPresent(with: GeoRoutesClientTypes.RouteLegGeometry.read(from:))
+        value.language = try reader["Language"].readIfPresent()
+        value.pedestrianLegDetails = try reader["PedestrianLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianLegDetails.read(from:))
+        value.travelMode = try reader["TravelMode"].readIfPresent() ?? .sdkUnknown("")
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.vehicleLegDetails = try reader["VehicleLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleLegDetails.read(from:))
+        value.rentalLegDetails = try reader["RentalLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalLegDetails.read(from:))
+        value.taxiLegDetails = try reader["TaxiLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiLegDetails.read(from:))
+        value.transitLegDetails = try reader["TransitLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitLegDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteLegGeometry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteLegGeometry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteLegGeometry()
+        value.lineString = try reader["LineString"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.polyline = try reader["Polyline"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMajorRoadLabel {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteMajorRoadLabel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteMajorRoadLabel()
+        value.roadName = try reader["RoadName"].readIfPresent(with: GeoRoutesClientTypes.LocalizedString.read(from:))
+        value.routeNumber = try reader["RouteNumber"].readIfPresent(with: GeoRoutesClientTypes.RouteNumber.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatchingOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatchingOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NameHint"].write(value.nameHint)
+        try writer["OnRoadThreshold"].write(value.onRoadThreshold)
+        try writer["Radius"].write(value.radius)
+        try writer["Strategy"].write(value.strategy)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAllowOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixAllowOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Hot"].write(value.hot)
+        try writer["Hov"].write(value.hov)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAutoCircle {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixAutoCircle?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Margin"].write(value.margin)
+        try writer["MaxRadius"].write(value.maxRadius)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteMatrixAutoCircle {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteMatrixAutoCircle()
+        value.margin = try reader["Margin"].readIfPresent() ?? 0
+        value.maxRadius = try reader["MaxRadius"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAvoidanceArea {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["PolylinePolygon"].writeList(value.polylinePolygon, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAvoidanceOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.RouteMatrixAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
+        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
+        try writer["DirtRoads"].write(value.dirtRoads)
+        try writer["Ferries"].write(value.ferries)
+        try writer["TollRoads"].write(value.tollRoads)
+        try writer["TollTransponders"].write(value.tollTransponders)
+        try writer["TruckRoadTypes"].writeList(value.truckRoadTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tunnels"].write(value.tunnels)
+        try writer["UTurns"].write(value.uTurns)
+        try writer["ZoneCategories"].writeList(value.zoneCategories, memberWritingClosure: GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Category"].write(value.category)
     }
 }
 
@@ -9249,1440 +13913,13 @@ extension GeoRoutesClientTypes.RouteMatrixBoundaryGeometry {
     }
 }
 
-extension GeoRoutesClientTypes.Circle {
+extension GeoRoutesClientTypes.RouteMatrixCarOptions {
 
-    static func write(value: GeoRoutesClientTypes.Circle?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GeoRoutesClientTypes.RouteMatrixCarOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Center"].writeList(value.center, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Radius"].write(value.radius)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.Circle {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.Circle()
-        value.center = try reader["Center"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.radius = try reader["Radius"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixAutoCircle {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixAutoCircle?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Margin"].write(value.margin)
-        try writer["MaxRadius"].write(value.maxRadius)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteMatrixAutoCircle {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteMatrixAutoCircle()
-        value.margin = try reader["Margin"].readIfPresent() ?? 0
-        value.maxRadius = try reader["MaxRadius"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteResponseNotice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteResponseNotice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteResponseNotice()
-        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
-        value.impact = try reader["Impact"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.Route {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.Route {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.Route()
-        value.legs = try reader["Legs"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteLeg.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.majorRoadLabels = try reader["MajorRoadLabels"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteMajorRoadLabel.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteSummary.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteSummary()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.tolls = try reader["Tolls"].readIfPresent(with: GeoRoutesClientTypes.RouteTollSummary.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollSummary()
-        value.total = try reader["Total"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPriceSummary.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollPriceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPriceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollPriceSummary()
-        value.currency = try reader["Currency"].readIfPresent() ?? ""
-        value.estimate = try reader["Estimate"].readIfPresent() ?? false
-        value.range = try reader["Range"].readIfPresent() ?? false
-        value.rangeValue = try reader["RangeValue"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPriceValueRange.read(from:))
-        value.value = try reader["Value"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollPriceValueRange {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPriceValueRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollPriceValueRange()
-        value.min = try reader["Min"].readIfPresent() ?? 0.0
-        value.max = try reader["Max"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMajorRoadLabel {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteMajorRoadLabel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteMajorRoadLabel()
-        value.roadName = try reader["RoadName"].readIfPresent(with: GeoRoutesClientTypes.LocalizedString.read(from:))
-        value.routeNumber = try reader["RouteNumber"].readIfPresent(with: GeoRoutesClientTypes.RouteNumber.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteNumber {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteNumber {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteNumber()
-        value.direction = try reader["Direction"].readIfPresent()
-        value.language = try reader["Language"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.LocalizedString {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.LocalizedString {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.LocalizedString()
-        value.language = try reader["Language"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteLeg {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteLeg {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteLeg()
-        value.ferryLegDetails = try reader["FerryLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryLegDetails.read(from:))
-        value.geometry = try reader["Geometry"].readIfPresent(with: GeoRoutesClientTypes.RouteLegGeometry.read(from:))
-        value.language = try reader["Language"].readIfPresent()
-        value.pedestrianLegDetails = try reader["PedestrianLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianLegDetails.read(from:))
-        value.travelMode = try reader["TravelMode"].readIfPresent() ?? .sdkUnknown("")
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.vehicleLegDetails = try reader["VehicleLegDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleLegDetails.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleLegDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleLegDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleLegDetails()
-        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleArrival.read(from:))
-        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleDeparture.read(from:))
-        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleIncident.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleSpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleSummary.read(from:))
-        value.tolls = try reader["Tolls"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteToll.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.tollSystems = try reader["TollSystems"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTollSystem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.truckRoadTypes = try reader["TruckRoadTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.zones = try reader["Zones"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteZone.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteZone {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteZone {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteZone()
-        value.category = try reader["Category"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleTravelStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleTravelStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleTravelStep()
-        value.continueHighwayStepDetails = try reader["ContinueHighwayStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueHighwayStepDetails.read(from:))
-        value.continueStepDetails = try reader["ContinueStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueStepDetails.read(from:))
-        value.currentRoad = try reader["CurrentRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.enterHighwayStepDetails = try reader["EnterHighwayStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteEnterHighwayStepDetails.read(from:))
-        value.exitNumber = try reader["ExitNumber"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.exitStepDetails = try reader["ExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteExitStepDetails.read(from:))
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.instruction = try reader["Instruction"].readIfPresent()
-        value.keepStepDetails = try reader["KeepStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteKeepStepDetails.read(from:))
-        value.nextRoad = try reader["NextRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
-        value.rampStepDetails = try reader["RampStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRampStepDetails.read(from:))
-        value.roundaboutEnterStepDetails = try reader["RoundaboutEnterStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails.read(from:))
-        value.roundaboutExitStepDetails = try reader["RoundaboutExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails.read(from:))
-        value.roundaboutPassStepDetails = try reader["RoundaboutPassStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails.read(from:))
-        value.signpost = try reader["Signpost"].readIfPresent(with: GeoRoutesClientTypes.RouteSignpost.read(from:))
-        value.turnStepDetails = try reader["TurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTurnStepDetails.read(from:))
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.uTurnStepDetails = try reader["UTurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteUTurnStepDetails.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteUTurnStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteUTurnStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteUTurnStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTurnStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTurnStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTurnStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteSignpost {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSignpost {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteSignpost()
-        value.labels = try reader["Labels"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteSignpostLabel.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteSignpostLabel {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSignpostLabel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteSignpostLabel()
-        value.routeNumber = try reader["RouteNumber"].readIfPresent(with: GeoRoutesClientTypes.RouteNumber.read(from:))
-        value.text = try reader["Text"].readIfPresent(with: GeoRoutesClientTypes.LocalizedString.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteRoundaboutPassStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoundaboutPassStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteRoundaboutPassStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteRoundaboutExitStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoundaboutExitStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteRoundaboutExitStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.relativeExit = try reader["RelativeExit"].readIfPresent()
-        value.roundaboutAngle = try reader["RoundaboutAngle"].readIfPresent() ?? 0
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteRampStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRampStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteRampStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteRoad {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoad {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteRoad()
-        value.roadName = try reader["RoadName"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.routeNumber = try reader["RouteNumber"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteNumber.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.towards = try reader["Towards"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteKeepStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteKeepStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteKeepStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteExitStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteExitStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteExitStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.relativeExit = try reader["RelativeExit"].readIfPresent()
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteEnterHighwayStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteEnterHighwayStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteEnterHighwayStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteContinueStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteContinueStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteContinueStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteContinueHighwayStepDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteContinueHighwayStepDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteContinueHighwayStepDetails()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
-        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
-        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollSystem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollSystem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollSystem()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteToll {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteToll {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteToll()
-        value.country = try reader["Country"].readIfPresent()
-        value.paymentSites = try reader["PaymentSites"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTollPaymentSite.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.rates = try reader["Rates"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTollRate.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.systems = try reader["Systems"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollRate {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollRate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollRate()
-        value.applicableTimes = try reader["ApplicableTimes"].readIfPresent()
-        value.convertedPrice = try reader["ConvertedPrice"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPrice.read(from:))
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.localPrice = try reader["LocalPrice"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPrice.read(from:))
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.pass = try reader["Pass"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPass.read(from:))
-        value.paymentMethods = try reader["PaymentMethods"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteTollPaymentMethod>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.transponders = try reader["Transponders"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransponder.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTransponder {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransponder {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTransponder()
-        value.systemName = try reader["SystemName"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollPass {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPass {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollPass()
-        value.includesReturnTrip = try reader["IncludesReturnTrip"].readIfPresent()
-        value.seniorPass = try reader["SeniorPass"].readIfPresent()
-        value.transferCount = try reader["TransferCount"].readIfPresent()
-        value.tripCount = try reader["TripCount"].readIfPresent()
-        value.validityPeriod = try reader["ValidityPeriod"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPassValidityPeriod.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollPassValidityPeriod {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPassValidityPeriod {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollPassValidityPeriod()
-        value.period = try reader["Period"].readIfPresent() ?? .sdkUnknown("")
-        value.periodCount = try reader["PeriodCount"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollPrice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPrice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollPrice()
-        value.currency = try reader["Currency"].readIfPresent() ?? ""
-        value.estimate = try reader["Estimate"].readIfPresent() ?? false
-        value.perDuration = try reader["PerDuration"].readIfPresent() ?? 0
-        value.range = try reader["Range"].readIfPresent() ?? false
-        value.rangeValue = try reader["RangeValue"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPriceValueRange.read(from:))
-        value.value = try reader["Value"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteTollPaymentSite {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPaymentSite {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteTollPaymentSite()
-        value.name = try reader["Name"].readIfPresent()
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleSummary()
-        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleOverviewSummary.read(from:))
-        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleTravelOnlySummary.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleTravelOnlySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleTravelOnlySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleTravelOnlySummary()
-        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleOverviewSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleOverviewSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleOverviewSummary()
-        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleSpan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleSpan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleSpan()
-        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
-        value.carAccess = try reader["CarAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanCarAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.country = try reader["Country"].readIfPresent()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.dynamicSpeed = try reader["DynamicSpeed"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails.read(from:))
-        value.functionalClassification = try reader["FunctionalClassification"].readIfPresent()
-        value.gate = try reader["Gate"].readIfPresent()
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.railwayCrossing = try reader["RailwayCrossing"].readIfPresent()
-        value.region = try reader["Region"].readIfPresent()
-        value.roadAttributes = try reader["RoadAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanRoadAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.routeNumbers = try reader["RouteNumbers"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteNumber.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scooterAccess = try reader["ScooterAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanScooterAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.speedLimit = try reader["SpeedLimit"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails.read(from:))
-        value.tollSystems = try reader["TollSystems"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.truckAccess = try reader["TruckAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanTruckAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.truckRoadTypes = try reader["TruckRoadTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
-        value.zones = try reader["Zones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteSpanSpeedLimitDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSpanSpeedLimitDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteSpanSpeedLimitDetails()
-        value.maxSpeed = try reader["MaxSpeed"].readIfPresent() ?? 0
-        value.unlimited = try reader["Unlimited"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails()
-        value.bestCaseSpeed = try reader["BestCaseSpeed"].readIfPresent() ?? 0
-        value.turnDuration = try reader["TurnDuration"].readIfPresent() ?? 0
-        value.typicalSpeed = try reader["TypicalSpeed"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePassThroughWaypoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePassThroughWaypoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePassThroughWaypoint()
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RoutePassThroughPlace.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePassThroughPlace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePassThroughPlace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePassThroughPlace()
-        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleNotice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleNotice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleNotice()
-        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
-        value.details = try reader["Details"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleNoticeDetail.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.impact = try reader["Impact"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleNoticeDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleNoticeDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleNoticeDetail()
-        value.title = try reader["Title"].readIfPresent()
-        value.violatedConstraints = try reader["ViolatedConstraints"].readIfPresent(with: GeoRoutesClientTypes.RouteViolatedConstraints.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteViolatedConstraints {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteViolatedConstraints {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteViolatedConstraints()
-        value.allHazardsRestricted = try reader["AllHazardsRestricted"].readIfPresent()
-        value.axleCount = try reader["AxleCount"].readIfPresent(with: GeoRoutesClientTypes.RouteNoticeDetailRange.read(from:))
-        value.hazardousCargos = try reader["HazardousCargos"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteHazardousCargoType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.maxHeight = try reader["MaxHeight"].readIfPresent() ?? 0
-        value.maxKpraLength = try reader["MaxKpraLength"].readIfPresent() ?? 0
-        value.maxLength = try reader["MaxLength"].readIfPresent() ?? 0
-        value.maxPayloadCapacity = try reader["MaxPayloadCapacity"].readIfPresent() ?? 0
-        value.maxWeight = try reader["MaxWeight"].readIfPresent(with: GeoRoutesClientTypes.RouteWeightConstraint.read(from:))
-        value.maxWeightPerAxle = try reader["MaxWeightPerAxle"].readIfPresent() ?? 0
-        value.maxWeightPerAxleGroup = try reader["MaxWeightPerAxleGroup"].readIfPresent(with: GeoRoutesClientTypes.WeightPerAxleGroup.read(from:))
-        value.maxWidth = try reader["MaxWidth"].readIfPresent() ?? 0
-        value.occupancy = try reader["Occupancy"].readIfPresent(with: GeoRoutesClientTypes.RouteNoticeDetailRange.read(from:))
-        value.restrictedTimes = try reader["RestrictedTimes"].readIfPresent()
-        value.timeDependent = try reader["TimeDependent"].readIfPresent()
-        value.trailerCount = try reader["TrailerCount"].readIfPresent(with: GeoRoutesClientTypes.RouteNoticeDetailRange.read(from:))
-        value.travelMode = try reader["TravelMode"].readIfPresent()
-        value.truckRoadType = try reader["TruckRoadType"].readIfPresent()
-        value.truckType = try reader["TruckType"].readIfPresent()
-        value.tunnelRestrictionCode = try reader["TunnelRestrictionCode"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteNoticeDetailRange {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteNoticeDetailRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteNoticeDetailRange()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.WeightPerAxleGroup {
-
-    static func write(value: GeoRoutesClientTypes.WeightPerAxleGroup?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Quad"].write(value.quad)
-        try writer["Quint"].write(value.quint)
-        try writer["Single"].write(value.single)
-        try writer["Tandem"].write(value.tandem)
-        try writer["Triple"].write(value.triple)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WeightPerAxleGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.WeightPerAxleGroup()
-        value.single = try reader["Single"].readIfPresent() ?? 0
-        value.tandem = try reader["Tandem"].readIfPresent() ?? 0
-        value.triple = try reader["Triple"].readIfPresent() ?? 0
-        value.quad = try reader["Quad"].readIfPresent() ?? 0
-        value.quint = try reader["Quint"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteWeightConstraint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteWeightConstraint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteWeightConstraint()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleIncident {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleIncident {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleIncident()
-        value.description = try reader["Description"].readIfPresent()
-        value.endTime = try reader["EndTime"].readIfPresent()
-        value.severity = try reader["Severity"].readIfPresent()
-        value.startTime = try reader["StartTime"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleDeparture {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleDeparture {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleDeparture()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteVehiclePlace.read(from:))
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehiclePlace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehiclePlace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehiclePlace()
-        value.name = try reader["Name"].readIfPresent()
-        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.sideOfStreet = try reader["SideOfStreet"].readIfPresent()
-        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteVehicleArrival {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleArrival {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteVehicleArrival()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteVehiclePlace.read(from:))
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianLegDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianLegDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianLegDetails()
-        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianArrival.read(from:))
-        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianDeparture.read(from:))
-        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianSpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianSummary.read(from:))
-        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianTravelStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianTravelStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianTravelStep()
-        value.continueStepDetails = try reader["ContinueStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueStepDetails.read(from:))
-        value.currentRoad = try reader["CurrentRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.exitNumber = try reader["ExitNumber"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.instruction = try reader["Instruction"].readIfPresent()
-        value.keepStepDetails = try reader["KeepStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteKeepStepDetails.read(from:))
-        value.nextRoad = try reader["NextRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
-        value.roundaboutEnterStepDetails = try reader["RoundaboutEnterStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails.read(from:))
-        value.roundaboutExitStepDetails = try reader["RoundaboutExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails.read(from:))
-        value.roundaboutPassStepDetails = try reader["RoundaboutPassStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails.read(from:))
-        value.signpost = try reader["Signpost"].readIfPresent(with: GeoRoutesClientTypes.RouteSignpost.read(from:))
-        value.turnStepDetails = try reader["TurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTurnStepDetails.read(from:))
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianSummary()
-        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianOverviewSummary.read(from:))
-        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary()
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianOverviewSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianOverviewSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianOverviewSummary()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianSpan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianSpan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianSpan()
-        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
-        value.country = try reader["Country"].readIfPresent()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.dynamicSpeed = try reader["DynamicSpeed"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails.read(from:))
-        value.functionalClassification = try reader["FunctionalClassification"].readIfPresent()
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.pedestrianAccess = try reader["PedestrianAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanPedestrianAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.region = try reader["Region"].readIfPresent()
-        value.roadAttributes = try reader["RoadAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanRoadAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.routeNumbers = try reader["RouteNumbers"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteNumber.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.speedLimit = try reader["SpeedLimit"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails.read(from:))
-        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianNotice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianNotice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianNotice()
-        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
-        value.impact = try reader["Impact"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianDeparture {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianDeparture {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianDeparture()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianPlace.read(from:))
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianPlace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianPlace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianPlace()
-        value.name = try reader["Name"].readIfPresent()
-        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.sideOfStreet = try reader["SideOfStreet"].readIfPresent()
-        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoutePedestrianArrival {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianArrival {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoutePedestrianArrival()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianPlace.read(from:))
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteLegGeometry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteLegGeometry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteLegGeometry()
-        value.lineString = try reader["LineString"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.polyline = try reader["Polyline"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryLegDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryLegDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryLegDetails()
-        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryArrival.read(from:))
-        value.beforeTravelSteps = try reader["BeforeTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryBeforeTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryDeparture.read(from:))
-        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.routeName = try reader["RouteName"].readIfPresent()
-        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerrySpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteFerrySummary.read(from:))
-        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteFerryTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryTravelStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryTravelStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryTravelStep()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.instruction = try reader["Instruction"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerrySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerrySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerrySummary()
-        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryOverviewSummary.read(from:))
-        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryTravelOnlySummary.read(from:))
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryTravelOnlySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryTravelOnlySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryTravelOnlySummary()
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryOverviewSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryOverviewSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryOverviewSummary()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerrySpan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerrySpan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerrySpan()
-        value.country = try reader["Country"].readIfPresent()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.region = try reader["Region"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryNotice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryNotice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryNotice()
-        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
-        value.impact = try reader["Impact"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryDeparture {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryDeparture {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryDeparture()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryPlace.read(from:))
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryPlace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryPlace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryPlace()
-        value.name = try reader["Name"].readIfPresent()
-        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryBeforeTravelStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryBeforeTravelStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryBeforeTravelStep()
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.instruction = try reader["Instruction"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryArrival {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryArrival {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryArrival()
-        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteFerryPlace.read(from:))
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RouteFerryAfterTravelStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteFerryAfterTravelStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RouteFerryAfterTravelStep()
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.instruction = try reader["Instruction"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationConnection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationConnection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.WaypointOptimizationConnection()
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.from = try reader["From"].readIfPresent() ?? ""
-        value.restDuration = try reader["RestDuration"].readIfPresent() ?? 0
-        value.to = try reader["To"].readIfPresent() ?? ""
-        value.travelDuration = try reader["TravelDuration"].readIfPresent() ?? 0
-        value.waitDuration = try reader["WaitDuration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationImpedingWaypoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationImpedingWaypoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.WaypointOptimizationImpedingWaypoint()
-        value.failedConstraints = try reader["FailedConstraints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.WaypointOptimizationFailedConstraint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationFailedConstraint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationFailedConstraint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.WaypointOptimizationFailedConstraint()
-        value.constraint = try reader["Constraint"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint()
-        value.arrivalTime = try reader["ArrivalTime"].readIfPresent()
-        value.departureTime = try reader["DepartureTime"].readIfPresent() ?? ""
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown()
-        value.restDuration = try reader["RestDuration"].readIfPresent() ?? 0
-        value.serviceDuration = try reader["ServiceDuration"].readIfPresent() ?? 0
-        value.travelDuration = try reader["TravelDuration"].readIfPresent() ?? 0
-        value.waitDuration = try reader["WaitDuration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoadSnapNotice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoadSnapNotice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoadSnapNotice()
-        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.tracePointIndexes = try reader["TracePointIndexes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoadSnapSnappedGeometry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoadSnapSnappedGeometry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoadSnapSnappedGeometry()
-        value.lineString = try reader["LineString"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.polyline = try reader["Polyline"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.RoadSnapSnappedTracePoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoadSnapSnappedTracePoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.RoadSnapSnappedTracePoint()
-        value.confidence = try reader["Confidence"].readIfPresent() ?? 0.0
-        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.snappedPosition = try reader["SnappedPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoRoutesClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineAllowOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineAllowOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Hot"].write(value.hot)
-        try writer["Hov"].write(value.hov)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineAvoidanceOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.IsolineAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
-        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
-        try writer["DirtRoads"].write(value.dirtRoads)
-        try writer["Ferries"].write(value.ferries)
-        try writer["SeasonalClosure"].write(value.seasonalClosure)
-        try writer["TollRoads"].write(value.tollRoads)
-        try writer["TollTransponders"].write(value.tollTransponders)
-        try writer["TruckRoadTypes"].writeList(value.truckRoadTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Tunnels"].write(value.tunnels)
-        try writer["UTurns"].write(value.uTurns)
-        try writer["ZoneCategories"].writeList(value.zoneCategories, memberWritingClosure: GeoRoutesClientTypes.IsolineAvoidanceZoneCategory.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineAvoidanceZoneCategory {
-
-    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceZoneCategory?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Category"].write(value.category)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineAvoidanceArea {
-
-    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Except"].writeList(value.except, memberWritingClosure: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry {
-
-    static func write(value: GeoRoutesClientTypes.IsolineAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Corridor"].write(value.corridor, with: GeoRoutesClientTypes.Corridor.write(value:to:))
-        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        try writer["PolylineCorridor"].write(value.polylineCorridor, with: GeoRoutesClientTypes.PolylineCorridor.write(value:to:))
-        try writer["PolylinePolygon"].writeList(value.polylinePolygon, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.PolylineCorridor {
-
-    static func write(value: GeoRoutesClientTypes.PolylineCorridor?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Polyline"].write(value.polyline)
-        try writer["Radius"].write(value.radius)
-    }
-}
-
-extension GeoRoutesClientTypes.Corridor {
-
-    static func write(value: GeoRoutesClientTypes.Corridor?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LineString"].writeList(value.lineString, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        try writer["Radius"].write(value.radius)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineDestinationOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineDestinationOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvoidActionsForDistance"].write(value.avoidActionsForDistance)
-        try writer["Heading"].write(value.heading)
-        try writer["Matching"].write(value.matching, with: GeoRoutesClientTypes.IsolineMatchingOptions.write(value:to:))
-        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.IsolineSideOfStreetOptions.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineSideOfStreetOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["UseWith"].write(value.useWith)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineMatchingOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineMatchingOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["NameHint"].write(value.nameHint)
-        try writer["OnRoadThreshold"].write(value.onRoadThreshold)
-        try writer["Radius"].write(value.radius)
-        try writer["Strategy"].write(value.strategy)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineGranularityOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineGranularityOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxPoints"].write(value.maxPoints)
-        try writer["MaxResolution"].write(value.maxResolution)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineOriginOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineOriginOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvoidActionsForDistance"].write(value.avoidActionsForDistance)
-        try writer["Heading"].write(value.heading)
-        try writer["Matching"].write(value.matching, with: GeoRoutesClientTypes.IsolineMatchingOptions.write(value:to:))
-        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.IsolineSideOfStreetOptions.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineThresholds {
-
-    static func write(value: GeoRoutesClientTypes.IsolineThresholds?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Distance"].writeList(value.distance, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Time"].writeList(value.time, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineTrafficOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineTrafficOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FlowEventThresholdOverride"].write(value.flowEventThresholdOverride)
-        try writer["Usage"].write(value.usage)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineTravelModeOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineTravelModeOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Car"].write(value.car, with: GeoRoutesClientTypes.IsolineCarOptions.write(value:to:))
-        try writer["Scooter"].write(value.scooter, with: GeoRoutesClientTypes.IsolineScooterOptions.write(value:to:))
-        try writer["Truck"].write(value.truck, with: GeoRoutesClientTypes.IsolineTruckOptions.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineTruckOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineTruckOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AxleCount"].write(value.axleCount)
-        try writer["EngineType"].write(value.engineType)
-        try writer["GrossWeight"].write(value.grossWeight)
-        try writer["HazardousCargos"].writeList(value.hazardousCargos, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.IsolineHazardousCargoType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Height"].write(value.height)
-        try writer["HeightAboveFirstAxle"].write(value.heightAboveFirstAxle)
-        try writer["KpraLength"].write(value.kpraLength)
-        try writer["Length"].write(value.length)
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.IsolineVehicleLicensePlate.write(value:to:))
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate.write(value:to:))
         try writer["MaxSpeed"].write(value.maxSpeed)
         try writer["Occupancy"].write(value.occupancy)
-        try writer["PayloadCapacity"].write(value.payloadCapacity)
-        try writer["TireCount"].write(value.tireCount)
-        try writer["Trailer"].write(value.trailer, with: GeoRoutesClientTypes.IsolineTrailerOptions.write(value:to:))
-        try writer["TruckType"].write(value.truckType)
-        try writer["TunnelRestrictionCode"].write(value.tunnelRestrictionCode)
-        try writer["WeightPerAxle"].write(value.weightPerAxle)
-        try writer["WeightPerAxleGroup"].write(value.weightPerAxleGroup, with: GeoRoutesClientTypes.WeightPerAxleGroup.write(value:to:))
-        try writer["Width"].write(value.width)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineTrailerOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineTrailerOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AxleCount"].write(value.axleCount)
-        try writer["TrailerCount"].write(value.trailerCount)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineVehicleLicensePlate {
-
-    static func write(value: GeoRoutesClientTypes.IsolineVehicleLicensePlate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LastCharacter"].write(value.lastCharacter)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineScooterOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineScooterOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EngineType"].write(value.engineType)
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.IsolineVehicleLicensePlate.write(value:to:))
-        try writer["MaxSpeed"].write(value.maxSpeed)
-        try writer["Occupancy"].write(value.occupancy)
-    }
-}
-
-extension GeoRoutesClientTypes.IsolineCarOptions {
-
-    static func write(value: GeoRoutesClientTypes.IsolineCarOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EngineType"].write(value.engineType)
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.IsolineVehicleLicensePlate.write(value:to:))
-        try writer["MaxSpeed"].write(value.maxSpeed)
-        try writer["Occupancy"].write(value.occupancy)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixAllowOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixAllowOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Hot"].write(value.hot)
-        try writer["Hov"].write(value.hov)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixAvoidanceOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.RouteMatrixAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
-        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
-        try writer["DirtRoads"].write(value.dirtRoads)
-        try writer["Ferries"].write(value.ferries)
-        try writer["TollRoads"].write(value.tollRoads)
-        try writer["TollTransponders"].write(value.tollTransponders)
-        try writer["TruckRoadTypes"].writeList(value.truckRoadTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Tunnels"].write(value.tunnels)
-        try writer["UTurns"].write(value.uTurns)
-        try writer["ZoneCategories"].writeList(value.zoneCategories, memberWritingClosure: GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceZoneCategory?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Category"].write(value.category)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixAvoidanceArea {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        try writer["PolylinePolygon"].writeList(value.polylinePolygon, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -10706,12 +13943,23 @@ extension GeoRoutesClientTypes.RouteMatrixDestinationOptions {
     }
 }
 
-extension GeoRoutesClientTypes.RouteMatrixSideOfStreetOptions {
+extension GeoRoutesClientTypes.RouteMatrixEntry {
 
-    static func write(value: GeoRoutesClientTypes.RouteMatrixSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteMatrixEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteMatrixEntry()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.error = try reader["Error"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixExclusionOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixExclusionOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["UseWith"].write(value.useWith)
+        try writer["Countries"].writeList(value.countries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -10723,14 +13971,6 @@ extension GeoRoutesClientTypes.RouteMatrixMatchingOptions {
         try writer["OnRoadThreshold"].write(value.onRoadThreshold)
         try writer["Radius"].write(value.radius)
         try writer["Strategy"].write(value.strategy)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatrixExclusionOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixExclusionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Countries"].writeList(value.countries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -10754,12 +13994,39 @@ extension GeoRoutesClientTypes.RouteMatrixOriginOptions {
     }
 }
 
+extension GeoRoutesClientTypes.RouteMatrixScooterOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixScooterOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate.write(value:to:))
+        try writer["MaxSpeed"].write(value.maxSpeed)
+        try writer["Occupancy"].write(value.occupancy)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixSideOfStreetOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseWith"].write(value.useWith)
+    }
+}
+
 extension GeoRoutesClientTypes.RouteMatrixTrafficOptions {
 
     static func write(value: GeoRoutesClientTypes.RouteMatrixTrafficOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["FlowEventThresholdOverride"].write(value.flowEventThresholdOverride)
         try writer["Usage"].write(value.usage)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteMatrixTrailerOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteMatrixTrailerOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TrailerCount"].write(value.trailerCount)
     }
 }
 
@@ -10796,14 +14063,6 @@ extension GeoRoutesClientTypes.RouteMatrixTruckOptions {
     }
 }
 
-extension GeoRoutesClientTypes.RouteMatrixTrailerOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatrixTrailerOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TrailerCount"].write(value.trailerCount)
-    }
-}
-
 extension GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate {
 
     static func write(value: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate?, to writer: SmithyJSON.Writer) throws {
@@ -10812,138 +14071,26 @@ extension GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate {
     }
 }
 
-extension GeoRoutesClientTypes.RouteMatrixScooterOptions {
+extension GeoRoutesClientTypes.RouteNoticeDetailRange {
 
-    static func write(value: GeoRoutesClientTypes.RouteMatrixScooterOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate.write(value:to:))
-        try writer["MaxSpeed"].write(value.maxSpeed)
-        try writer["Occupancy"].write(value.occupancy)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteNoticeDetailRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteNoticeDetailRange()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
     }
 }
 
-extension GeoRoutesClientTypes.RouteMatrixCarOptions {
+extension GeoRoutesClientTypes.RouteNumber {
 
-    static func write(value: GeoRoutesClientTypes.RouteMatrixCarOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteMatrixVehicleLicensePlate.write(value:to:))
-        try writer["MaxSpeed"].write(value.maxSpeed)
-        try writer["Occupancy"].write(value.occupancy)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteAllowOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteAllowOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Hot"].write(value.hot)
-        try writer["Hov"].write(value.hov)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteAvoidanceOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.RouteAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
-        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
-        try writer["DirtRoads"].write(value.dirtRoads)
-        try writer["Ferries"].write(value.ferries)
-        try writer["SeasonalClosure"].write(value.seasonalClosure)
-        try writer["TollRoads"].write(value.tollRoads)
-        try writer["TollTransponders"].write(value.tollTransponders)
-        try writer["TruckRoadTypes"].writeList(value.truckRoadTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Tunnels"].write(value.tunnels)
-        try writer["UTurns"].write(value.uTurns)
-        try writer["ZoneCategories"].writeList(value.zoneCategories, memberWritingClosure: GeoRoutesClientTypes.RouteAvoidanceZoneCategory.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteAvoidanceZoneCategory {
-
-    static func write(value: GeoRoutesClientTypes.RouteAvoidanceZoneCategory?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Category"].write(value.category)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteAvoidanceArea {
-
-    static func write(value: GeoRoutesClientTypes.RouteAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Except"].writeList(value.except, memberWritingClosure: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.RouteAvoidanceAreaGeometry {
-
-    static func write(value: GeoRoutesClientTypes.RouteAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Corridor"].write(value.corridor, with: GeoRoutesClientTypes.Corridor.write(value:to:))
-        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        try writer["PolylineCorridor"].write(value.polylineCorridor, with: GeoRoutesClientTypes.PolylineCorridor.write(value:to:))
-        try writer["PolylinePolygon"].writeList(value.polylinePolygon, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteDestinationOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteDestinationOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvoidActionsForDistance"].write(value.avoidActionsForDistance)
-        try writer["AvoidUTurns"].write(value.avoidUTurns)
-        try writer["Heading"].write(value.heading)
-        try writer["Matching"].write(value.matching, with: GeoRoutesClientTypes.RouteMatchingOptions.write(value:to:))
-        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.RouteSideOfStreetOptions.write(value:to:))
-        try writer["StopDuration"].write(value.stopDuration)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteSideOfStreetOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["UseWith"].write(value.useWith)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteMatchingOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteMatchingOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["NameHint"].write(value.nameHint)
-        try writer["OnRoadThreshold"].write(value.onRoadThreshold)
-        try writer["Radius"].write(value.radius)
-        try writer["Strategy"].write(value.strategy)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteDriverOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteDriverOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Schedule"].writeList(value.schedule, memberWritingClosure: GeoRoutesClientTypes.RouteDriverScheduleInterval.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteDriverScheduleInterval {
-
-    static func write(value: GeoRoutesClientTypes.RouteDriverScheduleInterval?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DriveDuration"].write(value.driveDuration)
-        try writer["RestDuration"].write(value.restDuration)
-    }
-}
-
-extension GeoRoutesClientTypes.RouteExclusionOptions {
-
-    static func write(value: GeoRoutesClientTypes.RouteExclusionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Countries"].writeList(value.countries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteNumber {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteNumber()
+        value.direction = try reader["Direction"].readIfPresent()
+        value.language = try reader["Language"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -10959,6 +14106,715 @@ extension GeoRoutesClientTypes.RouteOriginOptions {
     }
 }
 
+extension GeoRoutesClientTypes.RoutePassThroughPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePassThroughPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePassThroughPlace()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePassThroughWaypoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePassThroughWaypoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePassThroughWaypoint()
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RoutePassThroughPlace.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianAfterTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianAfterTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianAfterTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianArrival {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianArrival {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianArrival()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianDeparture()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianLegDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianLegDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianLegDetails()
+        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianArrival.read(from:))
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianDeparture.read(from:))
+        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianSpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianSummary.read(from:))
+        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePedestrianTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianNotice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.impact = try reader["Impact"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianOptions {
+
+    static func write(value: GeoRoutesClientTypes.RoutePedestrianOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Speed"].write(value.speed)
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianOverviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianOverviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianOverviewSummary()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianPlace()
+        value.accessPointDetails = try reader["AccessPointDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessPointDetails.read(from:))
+        value.name = try reader["Name"].readIfPresent()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sideOfStreet = try reader["SideOfStreet"].readIfPresent()
+        value.stationDetails = try reader["StationDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteStationDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianSpan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianSpan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianSpan()
+        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
+        value.country = try reader["Country"].readIfPresent()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.dynamicSpeed = try reader["DynamicSpeed"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails.read(from:))
+        value.functionalClassification = try reader["FunctionalClassification"].readIfPresent()
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pedestrianAccess = try reader["PedestrianAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanPedestrianAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.region = try reader["Region"].readIfPresent()
+        value.roadAttributes = try reader["RoadAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanRoadAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.routeNumbers = try reader["RouteNumbers"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteNumber.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.speedLimit = try reader["SpeedLimit"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails.read(from:))
+        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianSummary()
+        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianOverviewSummary.read(from:))
+        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianTravelOnlySummary()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RoutePedestrianTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RoutePedestrianTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RoutePedestrianTravelStep()
+        value.continueStepDetails = try reader["ContinueStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueStepDetails.read(from:))
+        value.currentRoad = try reader["CurrentRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.exitNumber = try reader["ExitNumber"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.keepStepDetails = try reader["KeepStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteKeepStepDetails.read(from:))
+        value.nextRoad = try reader["NextRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
+        value.roundaboutEnterStepDetails = try reader["RoundaboutEnterStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails.read(from:))
+        value.roundaboutExitStepDetails = try reader["RoundaboutExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails.read(from:))
+        value.roundaboutPassStepDetails = try reader["RoundaboutPassStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails.read(from:))
+        value.signpost = try reader["Signpost"].readIfPresent(with: GeoRoutesClientTypes.RouteSignpost.read(from:))
+        value.turnStepDetails = try reader["TurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTurnStepDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRampStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRampStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRampStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalAfterTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalAfterTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalAfterTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalAgency {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalAgency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalAgency()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalArrival {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalArrival {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalArrival()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalBeforeTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalBeforeTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalBeforeTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalDeparture()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalLegDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalLegDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalLegDetails()
+        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteRentalAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.agency = try reader["Agency"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalAgency.read(from:))
+        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalArrival.read(from:))
+        value.attributions = try reader["Attributions"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteAttribution.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.beforeTravelSteps = try reader["BeforeTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteRentalBeforeTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.bookingWebLinks = try reader["BookingWebLinks"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteWebLink.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalDeparture.read(from:))
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalSummary.read(from:))
+        value.transport = try reader["Transport"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalTransportModeDetails.read(from:))
+        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteRentalTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalOverviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalOverviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalOverviewSummary()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.distance = try reader["Distance"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalPlace()
+        value.accessPointDetails = try reader["AccessPointDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessPointDetails.read(from:))
+        value.name = try reader["Name"].readIfPresent()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.stationDetails = try reader["StationDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteStationDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalSummary()
+        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalOverviewSummary.read(from:))
+        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteRentalTravelOnlySummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalTransportModeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalTransportModeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalTransportModeDetails()
+        value.availableSeats = try reader["AvailableSeats"].readIfPresent()
+        value.category = try reader["Category"].readIfPresent()
+        value.color = try reader["Color"].readIfPresent()
+        value.engine = try reader["Engine"].readIfPresent()
+        value.licensePlate = try reader["LicensePlate"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent() ?? .sdkUnknown("")
+        value.model = try reader["Model"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.textColor = try reader["TextColor"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalTravelOnlySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalTravelOnlySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalTravelOnlySummary()
+        value.duration = try reader["Duration"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRentalTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRentalTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRentalTravelStep()
+        value.continueStepDetails = try reader["ContinueStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueStepDetails.read(from:))
+        value.distance = try reader["Distance"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.exitStepDetails = try reader["ExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteExitStepDetails.read(from:))
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.keepStepDetails = try reader["KeepStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteKeepStepDetails.read(from:))
+        value.rampStepDetails = try reader["RampStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRampStepDetails.read(from:))
+        value.roundaboutEnterStepDetails = try reader["RoundaboutEnterStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails.read(from:))
+        value.roundaboutExitStepDetails = try reader["RoundaboutExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails.read(from:))
+        value.roundaboutPassStepDetails = try reader["RoundaboutPassStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails.read(from:))
+        value.turnStepDetails = try reader["TurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTurnStepDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.uTurnStepDetails = try reader["UTurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteUTurnStepDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteResponseNotice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteResponseNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteResponseNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.impact = try reader["Impact"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRoad {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoad {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRoad()
+        value.roadName = try reader["RoadName"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.routeNumber = try reader["RouteNumber"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteNumber.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.towards = try reader["Towards"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRoundaboutExitStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoundaboutExitStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRoundaboutExitStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.relativeExit = try reader["RelativeExit"].readIfPresent()
+        value.roundaboutAngle = try reader["RoundaboutAngle"].readIfPresent() ?? 0
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteRoundaboutPassStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteRoundaboutPassStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteRoundaboutPassStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteScooterOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteScooterOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EngineType"].write(value.engineType)
+        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteVehicleLicensePlate.write(value:to:))
+        try writer["MaxSpeed"].write(value.maxSpeed)
+        try writer["Occupancy"].write(value.occupancy)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteSideOfStreetOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseWith"].write(value.useWith)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteSignpost {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSignpost {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteSignpost()
+        value.labels = try reader["Labels"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteSignpostLabel.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteSignpostLabel {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSignpostLabel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteSignpostLabel()
+        value.routeNumber = try reader["RouteNumber"].readIfPresent(with: GeoRoutesClientTypes.RouteNumber.read(from:))
+        value.text = try reader["Text"].readIfPresent(with: GeoRoutesClientTypes.LocalizedString.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails()
+        value.bestCaseSpeed = try reader["BestCaseSpeed"].readIfPresent() ?? 0
+        value.turnDuration = try reader["TurnDuration"].readIfPresent() ?? 0
+        value.typicalSpeed = try reader["TypicalSpeed"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteSpanSpeedLimitDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSpanSpeedLimitDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteSpanSpeedLimitDetails()
+        value.maxSpeed = try reader["MaxSpeed"].readIfPresent() ?? 0
+        value.unlimited = try reader["Unlimited"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteStationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteStationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteStationDetails()
+        value.accessibility = try reader["Accessibility"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails.read(from:))
+        value.platformName = try reader["PlatformName"].readIfPresent()
+        value.shortName = try reader["ShortName"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteSummary()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.tolls = try reader["Tolls"].readIfPresent(with: GeoRoutesClientTypes.RouteTollSummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiAfterTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiAfterTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiAfterTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiAgency {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiAgency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiAgency()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiArrival {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiArrival {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiArrival()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiBeforeTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiBeforeTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiBeforeTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiDeparture()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiPlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiLegDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiLegDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiLegDetails()
+        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTaxiAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.agency = try reader["Agency"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiAgency.read(from:))
+        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiArrival.read(from:))
+        value.attributions = try reader["Attributions"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteAttribution.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.beforeTravelSteps = try reader["BeforeTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTaxiBeforeTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.bookingWebLinks = try reader["BookingWebLinks"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteWebLink.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiDeparture.read(from:))
+        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTaxiNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiSummary.read(from:))
+        value.transport = try reader["Transport"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiTransportModeDetails.read(from:))
+        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTaxiTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiNotice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.impact = try reader["Impact"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiOverviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiOverviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiOverviewSummary()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.distance = try reader["Distance"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiPlace()
+        value.accessPointDetails = try reader["AccessPointDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessPointDetails.read(from:))
+        value.name = try reader["Name"].readIfPresent()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.stationDetails = try reader["StationDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteStationDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiSummary()
+        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiOverviewSummary.read(from:))
+        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteTaxiTravelOnlySummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiTransportModeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiTransportModeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiTransportModeDetails()
+        value.availableSeats = try reader["AvailableSeats"].readIfPresent()
+        value.category = try reader["Category"].readIfPresent()
+        value.color = try reader["Color"].readIfPresent()
+        value.engine = try reader["Engine"].readIfPresent()
+        value.licensePlate = try reader["LicensePlate"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent() ?? .sdkUnknown("")
+        value.model = try reader["Model"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.textColor = try reader["TextColor"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiTravelOnlySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiTravelOnlySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiTravelOnlySummary()
+        value.duration = try reader["Duration"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTaxiTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTaxiTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTaxiTravelStep()
+        value.continueStepDetails = try reader["ContinueStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueStepDetails.read(from:))
+        value.distance = try reader["Distance"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.exitStepDetails = try reader["ExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteExitStepDetails.read(from:))
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.keepStepDetails = try reader["KeepStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteKeepStepDetails.read(from:))
+        value.rampStepDetails = try reader["RampStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRampStepDetails.read(from:))
+        value.roundaboutEnterStepDetails = try reader["RoundaboutEnterStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails.read(from:))
+        value.roundaboutExitStepDetails = try reader["RoundaboutExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails.read(from:))
+        value.roundaboutPassStepDetails = try reader["RoundaboutPassStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails.read(from:))
+        value.turnStepDetails = try reader["TurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTurnStepDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.uTurnStepDetails = try reader["UTurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteUTurnStepDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteToll {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteToll {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteToll()
+        value.country = try reader["Country"].readIfPresent()
+        value.paymentSites = try reader["PaymentSites"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTollPaymentSite.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.rates = try reader["Rates"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTollRate.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.systems = try reader["Systems"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension GeoRoutesClientTypes.RouteTollOptions {
 
     static func write(value: GeoRoutesClientTypes.RouteTollOptions?, to writer: SmithyJSON.Writer) throws {
@@ -10971,12 +14827,116 @@ extension GeoRoutesClientTypes.RouteTollOptions {
     }
 }
 
-extension GeoRoutesClientTypes.RouteEmissionType {
+extension GeoRoutesClientTypes.RouteTollPass {
 
-    static func write(value: GeoRoutesClientTypes.RouteEmissionType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Co2EmissionClass"].write(value.co2EmissionClass)
-        try writer["Type"].write(value.type)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPass {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollPass()
+        value.includesReturnTrip = try reader["IncludesReturnTrip"].readIfPresent()
+        value.seniorPass = try reader["SeniorPass"].readIfPresent()
+        value.transferCount = try reader["TransferCount"].readIfPresent()
+        value.tripCount = try reader["TripCount"].readIfPresent()
+        value.validityPeriod = try reader["ValidityPeriod"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPassValidityPeriod.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollPassValidityPeriod {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPassValidityPeriod {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollPassValidityPeriod()
+        value.period = try reader["Period"].readIfPresent() ?? .sdkUnknown("")
+        value.periodCount = try reader["PeriodCount"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollPaymentSite {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPaymentSite {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollPaymentSite()
+        value.name = try reader["Name"].readIfPresent()
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollPrice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPrice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollPrice()
+        value.currency = try reader["Currency"].readIfPresent() ?? ""
+        value.estimate = try reader["Estimate"].readIfPresent() ?? false
+        value.perDuration = try reader["PerDuration"].readIfPresent() ?? 0
+        value.range = try reader["Range"].readIfPresent() ?? false
+        value.rangeValue = try reader["RangeValue"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPriceValueRange.read(from:))
+        value.value = try reader["Value"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollPriceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPriceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollPriceSummary()
+        value.currency = try reader["Currency"].readIfPresent() ?? ""
+        value.estimate = try reader["Estimate"].readIfPresent() ?? false
+        value.range = try reader["Range"].readIfPresent() ?? false
+        value.rangeValue = try reader["RangeValue"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPriceValueRange.read(from:))
+        value.value = try reader["Value"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollPriceValueRange {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollPriceValueRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollPriceValueRange()
+        value.min = try reader["Min"].readIfPresent() ?? 0.0
+        value.max = try reader["Max"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollRate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollRate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollRate()
+        value.applicableTimes = try reader["ApplicableTimes"].readIfPresent()
+        value.convertedPrice = try reader["ConvertedPrice"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPrice.read(from:))
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.localPrice = try reader["LocalPrice"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPrice.read(from:))
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.pass = try reader["Pass"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPass.read(from:))
+        value.paymentMethods = try reader["PaymentMethods"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteTollPaymentMethod>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.transponders = try reader["Transponders"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransponder.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollSummary()
+        value.total = try reader["Total"].readIfPresent(with: GeoRoutesClientTypes.RouteTollPriceSummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTollSystem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTollSystem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTollSystem()
+        value.name = try reader["Name"].readIfPresent()
+        return value
     }
 }
 
@@ -10989,13 +14949,288 @@ extension GeoRoutesClientTypes.RouteTrafficOptions {
     }
 }
 
+extension GeoRoutesClientTypes.RouteTrailerOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteTrailerOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AxleCount"].write(value.axleCount)
+        try writer["TrailerCount"].write(value.trailerCount)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitAfterTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitAfterTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitAfterTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitAgency {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitAgency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitAgency()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitArrival {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitArrival {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitArrival()
+        value.delay = try reader["Delay"].readIfPresent()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitPlace.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitBeforeTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitBeforeTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitBeforeTravelStep()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitDeparture()
+        value.delay = try reader["Delay"].readIfPresent()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitPlace.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitIncident {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitIncident {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitIncident()
+        value.description = try reader["Description"].readIfPresent()
+        value.effect = try reader["Effect"].readIfPresent() ?? .sdkUnknown("")
+        value.endTime = try reader["EndTime"].readIfPresent()
+        value.startTime = try reader["StartTime"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitIntermediateStop {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitIntermediateStop {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitIntermediateStop()
+        value.attributes = try reader["Attributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteTransitIntermediateStopAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitDeparture.read(from:))
+        value.duration = try reader["Duration"].readIfPresent()
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.transport = try reader["Transport"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitTransportModeDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitLegDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitLegDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitLegDetails()
+        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.agency = try reader["Agency"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitAgency.read(from:))
+        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitArrival.read(from:))
+        value.attributions = try reader["Attributions"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteAttribution.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.beforeTravelSteps = try reader["BeforeTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitBeforeTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.bookingWebLinks = try reader["BookingWebLinks"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteWebLink.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitDeparture.read(from:))
+        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitIncident.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.intermediateStops = try reader["IntermediateStops"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitIntermediateStop.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextDepartures = try reader["NextDepartures"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitNextDeparture.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitSpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitSummary.read(from:))
+        value.transport = try reader["Transport"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitTransportModeDetails.read(from:))
+        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTransitTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitNextDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitNextDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitNextDeparture()
+        value.delay = try reader["Delay"].readIfPresent()
+        value.platformName = try reader["PlatformName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.time = try reader["Time"].readIfPresent() ?? ""
+        value.transport = try reader["Transport"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitTransportModeDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitNotice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.impact = try reader["Impact"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteTransitOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessibilityAttributes"].writeList(value.accessibilityAttributes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteAccessibilityAttribute>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AllowedModes"].writeList(value.allowedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteTransitMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludedModes"].writeList(value.excludedModes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RouteTransitMode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MaxTransfers"].write(value.maxTransfers)
+        try writer["Pedestrian"].write(value.pedestrian, with: GeoRoutesClientTypes.RouteTransitPedestrianOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitOverviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitOverviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitOverviewSummary()
+        value.distance = try reader["Distance"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitPedestrianOptions {
+
+    static func write(value: GeoRoutesClientTypes.RouteTransitPedestrianOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxDistance"].write(value.maxDistance)
+        try writer["Speed"].write(value.speed)
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitPlace()
+        value.name = try reader["Name"].readIfPresent()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.stationDetails = try reader["StationDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteStationDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitSpan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitSpan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitSpan()
+        value.country = try reader["Country"].readIfPresent()
+        value.distance = try reader["Distance"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.region = try reader["Region"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitSummary()
+        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitOverviewSummary.read(from:))
+        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteTransitTravelOnlySummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitTransportModeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitTransportModeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitTransportModeDetails()
+        value.accessibility = try reader["Accessibility"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessibilityAvailabilityDetails.read(from:))
+        value.color = try reader["Color"].readIfPresent()
+        value.headsign = try reader["Headsign"].readIfPresent()
+        value.longRouteName = try reader["LongRouteName"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent() ?? .sdkUnknown("")
+        value.routeName = try reader["RouteName"].readIfPresent()
+        value.shortRouteName = try reader["ShortRouteName"].readIfPresent()
+        value.textColor = try reader["TextColor"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitTravelOnlySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitTravelOnlySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitTravelOnlySummary()
+        value.duration = try reader["Duration"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransitTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransitTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransitTravelStep()
+        value.distance = try reader["Distance"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteTransponder {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTransponder {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTransponder()
+        value.systemName = try reader["SystemName"].readIfPresent()
+        return value
+    }
+}
+
 extension GeoRoutesClientTypes.RouteTravelModeOptions {
 
     static func write(value: GeoRoutesClientTypes.RouteTravelModeOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Car"].write(value.car, with: GeoRoutesClientTypes.RouteCarOptions.write(value:to:))
+        try writer["Intermodal"].write(value.intermodal, with: GeoRoutesClientTypes.RouteIntermodalOptions.write(value:to:))
         try writer["Pedestrian"].write(value.pedestrian, with: GeoRoutesClientTypes.RoutePedestrianOptions.write(value:to:))
         try writer["Scooter"].write(value.scooter, with: GeoRoutesClientTypes.RouteScooterOptions.write(value:to:))
+        try writer["Transit"].write(value.transit, with: GeoRoutesClientTypes.RouteTransitOptions.write(value:to:))
         try writer["Truck"].write(value.truck, with: GeoRoutesClientTypes.RouteTruckOptions.write(value:to:))
     }
 }
@@ -11026,12 +15261,100 @@ extension GeoRoutesClientTypes.RouteTruckOptions {
     }
 }
 
-extension GeoRoutesClientTypes.RouteTrailerOptions {
+extension GeoRoutesClientTypes.RouteTurnStepDetails {
 
-    static func write(value: GeoRoutesClientTypes.RouteTrailerOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AxleCount"].write(value.axleCount)
-        try writer["TrailerCount"].write(value.trailerCount)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteTurnStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteTurnStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteUTurnStepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteUTurnStepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteUTurnStepDetails()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.steeringDirection = try reader["SteeringDirection"].readIfPresent()
+        value.turnAngle = try reader["TurnAngle"].readIfPresent() ?? 0
+        value.turnIntensity = try reader["TurnIntensity"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleAfterTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleAfterTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleAfterTravelStep()
+        value.chargeStepDetails = try reader["ChargeStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteChargeStepDetails.read(from:))
+        value.duration = try reader["Duration"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleArrival {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleArrival {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleArrival()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteVehiclePlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleDeparture {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleDeparture {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleDeparture()
+        value.place = try reader["Place"].readIfPresent(with: GeoRoutesClientTypes.RouteVehiclePlace.read(from:))
+        value.time = try reader["Time"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleIncident {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleIncident {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleIncident()
+        value.description = try reader["Description"].readIfPresent()
+        value.endTime = try reader["EndTime"].readIfPresent()
+        value.severity = try reader["Severity"].readIfPresent()
+        value.startTime = try reader["StartTime"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleLegDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleLegDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleLegDetails()
+        value.afterTravelSteps = try reader["AfterTravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleAfterTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arrival = try reader["Arrival"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleArrival.read(from:))
+        value.departure = try reader["Departure"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleDeparture.read(from:))
+        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleIncident.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleNotice.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.passThroughWaypoints = try reader["PassThroughWaypoints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RoutePassThroughWaypoint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleSpan.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.summary = try reader["Summary"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleSummary.read(from:))
+        value.tolls = try reader["Tolls"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteToll.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tollSystems = try reader["TollSystems"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteTollSystem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.travelSteps = try reader["TravelSteps"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleTravelStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.truckRoadTypes = try reader["TruckRoadTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.zones = try reader["Zones"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteZone.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
     }
 }
 
@@ -11043,33 +15366,168 @@ extension GeoRoutesClientTypes.RouteVehicleLicensePlate {
     }
 }
 
-extension GeoRoutesClientTypes.RouteScooterOptions {
+extension GeoRoutesClientTypes.RouteVehicleNotice {
 
-    static func write(value: GeoRoutesClientTypes.RouteScooterOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EngineType"].write(value.engineType)
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteVehicleLicensePlate.write(value:to:))
-        try writer["MaxSpeed"].write(value.maxSpeed)
-        try writer["Occupancy"].write(value.occupancy)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleNotice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleNotice()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.details = try reader["Details"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteVehicleNoticeDetail.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.impact = try reader["Impact"].readIfPresent()
+        return value
     }
 }
 
-extension GeoRoutesClientTypes.RoutePedestrianOptions {
+extension GeoRoutesClientTypes.RouteVehicleNoticeDetail {
 
-    static func write(value: GeoRoutesClientTypes.RoutePedestrianOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Speed"].write(value.speed)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleNoticeDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleNoticeDetail()
+        value.title = try reader["Title"].readIfPresent()
+        value.violatedConstraints = try reader["ViolatedConstraints"].readIfPresent(with: GeoRoutesClientTypes.RouteViolatedConstraints.read(from:))
+        return value
     }
 }
 
-extension GeoRoutesClientTypes.RouteCarOptions {
+extension GeoRoutesClientTypes.RouteVehicleOverviewSummary {
 
-    static func write(value: GeoRoutesClientTypes.RouteCarOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EngineType"].write(value.engineType)
-        try writer["LicensePlate"].write(value.licensePlate, with: GeoRoutesClientTypes.RouteVehicleLicensePlate.write(value:to:))
-        try writer["MaxSpeed"].write(value.maxSpeed)
-        try writer["Occupancy"].write(value.occupancy)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleOverviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleOverviewSummary()
+        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehiclePlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehiclePlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehiclePlace()
+        value.name = try reader["Name"].readIfPresent()
+        value.originalPosition = try reader["OriginalPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sideOfStreet = try reader["SideOfStreet"].readIfPresent()
+        value.waypointIndex = try reader["WaypointIndex"].readIfPresent()
+        value.accessPointDetails = try reader["AccessPointDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteAccessPointDetails.read(from:))
+        value.stationDetails = try reader["StationDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteStationDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleSpan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleSpan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleSpan()
+        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
+        value.carAccess = try reader["CarAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanCarAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.country = try reader["Country"].readIfPresent()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.dynamicSpeed = try reader["DynamicSpeed"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanDynamicSpeedDetails.read(from:))
+        value.functionalClassification = try reader["FunctionalClassification"].readIfPresent()
+        value.gate = try reader["Gate"].readIfPresent()
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.incidents = try reader["Incidents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.notices = try reader["Notices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.railwayCrossing = try reader["RailwayCrossing"].readIfPresent()
+        value.region = try reader["Region"].readIfPresent()
+        value.roadAttributes = try reader["RoadAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanRoadAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.routeNumbers = try reader["RouteNumbers"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.RouteNumber.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scooterAccess = try reader["ScooterAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanScooterAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.speedLimit = try reader["SpeedLimit"].readIfPresent(with: GeoRoutesClientTypes.RouteSpanSpeedLimitDetails.read(from:))
+        value.tollSystems = try reader["TollSystems"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.truckAccess = try reader["TruckAccess"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteSpanTruckAccessAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.truckRoadTypes = try reader["TruckRoadTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
+        value.zones = try reader["Zones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleSummary()
+        value.overview = try reader["Overview"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleOverviewSummary.read(from:))
+        value.travelOnly = try reader["TravelOnly"].readIfPresent(with: GeoRoutesClientTypes.RouteVehicleTravelOnlySummary.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleTravelOnlySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleTravelOnlySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleTravelOnlySummary()
+        value.bestCaseDuration = try reader["BestCaseDuration"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.typicalDuration = try reader["TypicalDuration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteVehicleTravelStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteVehicleTravelStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteVehicleTravelStep()
+        value.continueHighwayStepDetails = try reader["ContinueHighwayStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueHighwayStepDetails.read(from:))
+        value.continueStepDetails = try reader["ContinueStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteContinueStepDetails.read(from:))
+        value.currentRoad = try reader["CurrentRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.enterHighwayStepDetails = try reader["EnterHighwayStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteEnterHighwayStepDetails.read(from:))
+        value.exitNumber = try reader["ExitNumber"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.LocalizedString.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.exitStepDetails = try reader["ExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteExitStepDetails.read(from:))
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
+        value.instruction = try reader["Instruction"].readIfPresent()
+        value.keepStepDetails = try reader["KeepStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteKeepStepDetails.read(from:))
+        value.nextRoad = try reader["NextRoad"].readIfPresent(with: GeoRoutesClientTypes.RouteRoad.read(from:))
+        value.rampStepDetails = try reader["RampStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRampStepDetails.read(from:))
+        value.roundaboutEnterStepDetails = try reader["RoundaboutEnterStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutEnterStepDetails.read(from:))
+        value.roundaboutExitStepDetails = try reader["RoundaboutExitStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutExitStepDetails.read(from:))
+        value.roundaboutPassStepDetails = try reader["RoundaboutPassStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteRoundaboutPassStepDetails.read(from:))
+        value.signpost = try reader["Signpost"].readIfPresent(with: GeoRoutesClientTypes.RouteSignpost.read(from:))
+        value.turnStepDetails = try reader["TurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteTurnStepDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.uTurnStepDetails = try reader["UTurnStepDetails"].readIfPresent(with: GeoRoutesClientTypes.RouteUTurnStepDetails.read(from:))
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.RouteViolatedConstraints {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteViolatedConstraints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteViolatedConstraints()
+        value.allHazardsRestricted = try reader["AllHazardsRestricted"].readIfPresent()
+        value.axleCount = try reader["AxleCount"].readIfPresent(with: GeoRoutesClientTypes.RouteNoticeDetailRange.read(from:))
+        value.hazardousCargos = try reader["HazardousCargos"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoRoutesClientTypes.RouteHazardousCargoType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.maxHeight = try reader["MaxHeight"].readIfPresent() ?? 0
+        value.maxKpraLength = try reader["MaxKpraLength"].readIfPresent() ?? 0
+        value.maxLength = try reader["MaxLength"].readIfPresent() ?? 0
+        value.maxPayloadCapacity = try reader["MaxPayloadCapacity"].readIfPresent() ?? 0
+        value.maxWeight = try reader["MaxWeight"].readIfPresent(with: GeoRoutesClientTypes.RouteWeightConstraint.read(from:))
+        value.maxWeightPerAxle = try reader["MaxWeightPerAxle"].readIfPresent() ?? 0
+        value.maxWeightPerAxleGroup = try reader["MaxWeightPerAxleGroup"].readIfPresent(with: GeoRoutesClientTypes.WeightPerAxleGroup.read(from:))
+        value.maxWidth = try reader["MaxWidth"].readIfPresent() ?? 0
+        value.occupancy = try reader["Occupancy"].readIfPresent(with: GeoRoutesClientTypes.RouteNoticeDetailRange.read(from:))
+        value.restrictedTimes = try reader["RestrictedTimes"].readIfPresent()
+        value.timeDependent = try reader["TimeDependent"].readIfPresent()
+        value.trailerCount = try reader["TrailerCount"].readIfPresent(with: GeoRoutesClientTypes.RouteNoticeDetailRange.read(from:))
+        value.travelMode = try reader["TravelMode"].readIfPresent()
+        value.truckRoadType = try reader["TruckRoadType"].readIfPresent()
+        value.truckType = try reader["TruckType"].readIfPresent()
+        value.tunnelRestrictionCode = try reader["TunnelRestrictionCode"].readIfPresent()
+        return value
     }
 }
 
@@ -11088,56 +15546,49 @@ extension GeoRoutesClientTypes.RouteWaypoint {
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions {
+extension GeoRoutesClientTypes.RouteWebLink {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
-        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
-        try writer["DirtRoads"].write(value.dirtRoads)
-        try writer["Ferries"].write(value.ferries)
-        try writer["TollRoads"].write(value.tollRoads)
-        try writer["Tunnels"].write(value.tunnels)
-        try writer["UTurns"].write(value.uTurns)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteWebLink {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteWebLink()
+        value.anchorText = try reader["AnchorText"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.deviceType = try reader["DeviceType"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent()
+        return value
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea {
+extension GeoRoutesClientTypes.RouteWeightConstraint {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteWeightConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteWeightConstraint()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        return value
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry {
+extension GeoRoutesClientTypes.RouteZone {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.RouteZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.RouteZone()
+        value.category = try reader["Category"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationDestinationOptions {
+extension GeoRoutesClientTypes.ValidationExceptionField {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationDestinationOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AccessHours"].write(value.accessHours, with: GeoRoutesClientTypes.WaypointOptimizationAccessHours.write(value:to:))
-        try writer["AppointmentTime"].write(value.appointmentTime)
-        try writer["Heading"].write(value.heading)
-        try writer["Id"].write(value.id)
-        try writer["ServiceDuration"].write(value.serviceDuration)
-        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions {
-
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["UseWith"].write(value.useWith)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -11159,6 +15610,74 @@ extension GeoRoutesClientTypes.WaypointOptimizationAccessHoursEntry {
     }
 }
 
+extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Geometry"].write(value.geometry, with: GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationAvoidanceAreaGeometry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationAvoidanceOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Areas"].writeList(value.areas, memberWritingClosure: GeoRoutesClientTypes.WaypointOptimizationAvoidanceArea.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CarShuttleTrains"].write(value.carShuttleTrains)
+        try writer["ControlledAccessHighways"].write(value.controlledAccessHighways)
+        try writer["DirtRoads"].write(value.dirtRoads)
+        try writer["Ferries"].write(value.ferries)
+        try writer["TollRoads"].write(value.tollRoads)
+        try writer["Tunnels"].write(value.tunnels)
+        try writer["UTurns"].write(value.uTurns)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationClusteringOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationClusteringOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Algorithm"].write(value.algorithm)
+        try writer["DrivingDistanceOptions"].write(value.drivingDistanceOptions, with: GeoRoutesClientTypes.WaypointOptimizationDrivingDistanceOptions.write(value:to:))
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationConnection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationConnection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.WaypointOptimizationConnection()
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.from = try reader["From"].readIfPresent() ?? ""
+        value.restDuration = try reader["RestDuration"].readIfPresent() ?? 0
+        value.to = try reader["To"].readIfPresent() ?? ""
+        value.travelDuration = try reader["TravelDuration"].readIfPresent() ?? 0
+        value.waitDuration = try reader["WaitDuration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationDestinationOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationDestinationOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessHours"].write(value.accessHours, with: GeoRoutesClientTypes.WaypointOptimizationAccessHours.write(value:to:))
+        try writer["AppointmentTime"].write(value.appointmentTime)
+        try writer["Heading"].write(value.heading)
+        try writer["Id"].write(value.id)
+        try writer["ServiceDuration"].write(value.serviceDuration)
+        try writer["SideOfStreet"].write(value.sideOfStreet, with: GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions.write(value:to:))
+    }
+}
+
 extension GeoRoutesClientTypes.WaypointOptimizationDriverOptions {
 
     static func write(value: GeoRoutesClientTypes.WaypointOptimizationDriverOptions?, to writer: SmithyJSON.Writer) throws {
@@ -11169,20 +15688,72 @@ extension GeoRoutesClientTypes.WaypointOptimizationDriverOptions {
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationRestProfile {
+extension GeoRoutesClientTypes.WaypointOptimizationDrivingDistanceOptions {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationRestProfile?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationDrivingDistanceOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Profile"].write(value.profile)
+        try writer["DrivingDistance"].write(value.drivingDistance)
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationRestCycles {
+extension GeoRoutesClientTypes.WaypointOptimizationExclusionOptions {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationRestCycles?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationExclusionOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["LongCycle"].write(value.longCycle, with: GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations.write(value:to:))
-        try writer["ShortCycle"].write(value.shortCycle, with: GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations.write(value:to:))
+        try writer["Countries"].writeList(value.countries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationFailedConstraint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationFailedConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.WaypointOptimizationFailedConstraint()
+        value.constraint = try reader["Constraint"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationImpedingWaypoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationImpedingWaypoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.WaypointOptimizationImpedingWaypoint()
+        value.failedConstraints = try reader["FailedConstraints"].readListIfPresent(memberReadingClosure: GeoRoutesClientTypes.WaypointOptimizationFailedConstraint.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.WaypointOptimizationOptimizedWaypoint()
+        value.arrivalTime = try reader["ArrivalTime"].readIfPresent()
+        value.clusterIndex = try reader["ClusterIndex"].readIfPresent()
+        value.departureTime = try reader["DepartureTime"].readIfPresent() ?? ""
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationOriginOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationOriginOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Id"].write(value.id)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Speed"].write(value.speed)
     }
 }
 
@@ -11195,19 +15766,42 @@ extension GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations {
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationExclusionOptions {
+extension GeoRoutesClientTypes.WaypointOptimizationRestCycles {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationExclusionOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationRestCycles?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Countries"].writeList(value.countries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LongCycle"].write(value.longCycle, with: GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations.write(value:to:))
+        try writer["ShortCycle"].write(value.shortCycle, with: GeoRoutesClientTypes.WaypointOptimizationRestCycleDurations.write(value:to:))
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationOriginOptions {
+extension GeoRoutesClientTypes.WaypointOptimizationRestProfile {
 
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationOriginOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationRestProfile?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Id"].write(value.id)
+        try writer["Profile"].write(value.profile)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationSideOfStreetOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseWith"].write(value.useWith)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.WaypointOptimizationTimeBreakdown()
+        value.restDuration = try reader["RestDuration"].readIfPresent() ?? 0
+        value.serviceDuration = try reader["ServiceDuration"].readIfPresent() ?? 0
+        value.travelDuration = try reader["TravelDuration"].readIfPresent() ?? 0
+        value.waitDuration = try reader["WaitDuration"].readIfPresent() ?? 0
+        return value
     }
 }
 
@@ -11216,6 +15810,14 @@ extension GeoRoutesClientTypes.WaypointOptimizationTrafficOptions {
     static func write(value: GeoRoutesClientTypes.WaypointOptimizationTrafficOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Usage"].write(value.usage)
+    }
+}
+
+extension GeoRoutesClientTypes.WaypointOptimizationTrailerOptions {
+
+    static func write(value: GeoRoutesClientTypes.WaypointOptimizationTrailerOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TrailerCount"].write(value.trailerCount)
     }
 }
 
@@ -11244,22 +15846,6 @@ extension GeoRoutesClientTypes.WaypointOptimizationTruckOptions {
     }
 }
 
-extension GeoRoutesClientTypes.WaypointOptimizationTrailerOptions {
-
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationTrailerOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TrailerCount"].write(value.trailerCount)
-    }
-}
-
-extension GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions {
-
-    static func write(value: GeoRoutesClientTypes.WaypointOptimizationPedestrianOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Speed"].write(value.speed)
-    }
-}
-
 extension GeoRoutesClientTypes.WaypointOptimizationWaypoint {
 
     static func write(value: GeoRoutesClientTypes.WaypointOptimizationWaypoint?, to writer: SmithyJSON.Writer) throws {
@@ -11275,44 +15861,26 @@ extension GeoRoutesClientTypes.WaypointOptimizationWaypoint {
     }
 }
 
-extension GeoRoutesClientTypes.RoadSnapTracePoint {
+extension GeoRoutesClientTypes.WeightPerAxleGroup {
 
-    static func write(value: GeoRoutesClientTypes.RoadSnapTracePoint?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GeoRoutesClientTypes.WeightPerAxleGroup?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Heading"].write(value.heading)
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Speed"].write(value.speed)
-        try writer["Timestamp"].write(value.timestamp)
+        try writer["Quad"].write(value.quad)
+        try writer["Quint"].write(value.quint)
+        try writer["Single"].write(value.single)
+        try writer["Tandem"].write(value.tandem)
+        try writer["Triple"].write(value.triple)
     }
-}
 
-extension GeoRoutesClientTypes.RoadSnapTravelModeOptions {
-
-    static func write(value: GeoRoutesClientTypes.RoadSnapTravelModeOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Truck"].write(value.truck, with: GeoRoutesClientTypes.RoadSnapTruckOptions.write(value:to:))
-    }
-}
-
-extension GeoRoutesClientTypes.RoadSnapTruckOptions {
-
-    static func write(value: GeoRoutesClientTypes.RoadSnapTruckOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GrossWeight"].write(value.grossWeight)
-        try writer["HazardousCargos"].writeList(value.hazardousCargos, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoRoutesClientTypes.RoadSnapHazardousCargoType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Height"].write(value.height)
-        try writer["Length"].write(value.length)
-        try writer["Trailer"].write(value.trailer, with: GeoRoutesClientTypes.RoadSnapTrailerOptions.write(value:to:))
-        try writer["TunnelRestrictionCode"].write(value.tunnelRestrictionCode)
-        try writer["Width"].write(value.width)
-    }
-}
-
-extension GeoRoutesClientTypes.RoadSnapTrailerOptions {
-
-    static func write(value: GeoRoutesClientTypes.RoadSnapTrailerOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TrailerCount"].write(value.trailerCount)
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoRoutesClientTypes.WeightPerAxleGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoRoutesClientTypes.WeightPerAxleGroup()
+        value.single = try reader["Single"].readIfPresent() ?? 0
+        value.tandem = try reader["Tandem"].readIfPresent() ?? 0
+        value.triple = try reader["Triple"].readIfPresent() ?? 0
+        value.quad = try reader["Quad"].readIfPresent() ?? 0
+        value.quint = try reader["Quint"].readIfPresent() ?? 0
+        return value
     }
 }
 

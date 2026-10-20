@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension FisClientTypes {
@@ -66,9 +66,8 @@ extension FisClientTypes {
 
         public init(
             description: Swift.String? = nil,
-            `required`: Swift.Bool? = false
-        )
-        {
+            `required`: Swift.Bool? = nil
+        ) {
             self.description = description
             self.`required` = `required`
         }
@@ -84,8 +83,7 @@ extension FisClientTypes {
 
         public init(
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceType = resourceType
         }
     }
@@ -115,8 +113,7 @@ extension FisClientTypes {
             parameters: [Swift.String: FisClientTypes.ActionParameter]? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             targets: [Swift.String: FisClientTypes.ActionTarget]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.id = id
@@ -177,8 +174,7 @@ extension FisClientTypes {
             id: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             targets: [Swift.String: FisClientTypes.ActionTarget]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.id = id
@@ -189,9 +185,9 @@ extension FisClientTypes {
 }
 
 /// The request could not be processed because of a conflict.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -200,22 +196,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource cannot be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -224,22 +219,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded your service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -248,22 +242,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified input is not valid, or fails to satisfy the constraints for the request.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -272,14 +265,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -306,8 +298,7 @@ extension FisClientTypes {
             parameters: [Swift.String: Swift.String]? = nil,
             startAfter: [Swift.String]? = nil,
             targets: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.description = description
             self.parameters = parameters
@@ -358,10 +349,100 @@ extension FisClientTypes {
         public init(
             accountTargeting: FisClientTypes.AccountTargeting? = nil,
             emptyTargetResolutionMode: FisClientTypes.EmptyTargetResolutionMode? = nil
-        )
-        {
+        ) {
             self.accountTargeting = accountTargeting
             self.emptyTargetResolutionMode = emptyTargetResolutionMode
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the CloudWatch dashboard for the experiment report.
+    public struct ReportConfigurationCloudWatchDashboardInput: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the CloudWatch dashboard to include in the experiment report.
+        public var dashboardIdentifier: Swift.String?
+
+        public init(
+            dashboardIdentifier: Swift.String? = nil
+        ) {
+            self.dashboardIdentifier = dashboardIdentifier
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the data sources for the experiment report.
+    public struct ExperimentTemplateReportConfigurationDataSourcesInput: Swift.Sendable {
+        /// The CloudWatch dashboards to include as data sources in the experiment report.
+        public var cloudWatchDashboards: [FisClientTypes.ReportConfigurationCloudWatchDashboardInput]?
+
+        public init(
+            cloudWatchDashboards: [FisClientTypes.ReportConfigurationCloudWatchDashboardInput]? = nil
+        ) {
+            self.cloudWatchDashboards = cloudWatchDashboards
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the S3 destination for the experiment report.
+    public struct ReportConfigurationS3OutputInput: Swift.Sendable {
+        /// The name of the S3 bucket where the experiment report will be stored.
+        public var bucketName: Swift.String?
+        /// The prefix of the S3 bucket where the experiment report will be stored.
+        public var `prefix`: Swift.String?
+
+        public init(
+            bucketName: Swift.String? = nil,
+            `prefix`: Swift.String? = nil
+        ) {
+            self.bucketName = bucketName
+            self.`prefix` = `prefix`
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the outputs for the experiment templates.
+    public struct ExperimentTemplateReportConfigurationOutputsInput: Swift.Sendable {
+        /// The S3 destination for the experiment report.
+        public var s3Configuration: FisClientTypes.ReportConfigurationS3OutputInput?
+
+        public init(
+            s3Configuration: FisClientTypes.ReportConfigurationS3OutputInput? = nil
+        ) {
+            self.s3Configuration = s3Configuration
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the configuration for experiment reports.
+    public struct CreateExperimentTemplateReportConfigurationInput: Swift.Sendable {
+        /// The data sources for the experiment report.
+        public var dataSources: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput?
+        /// The output destinations of the experiment report.
+        public var outputs: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput?
+        /// The duration after the experiment end time for the data sources to include in the report.
+        public var postExperimentDuration: Swift.String?
+        /// The duration before the experiment start time for the data sources to include in the report.
+        public var preExperimentDuration: Swift.String?
+
+        public init(
+            dataSources: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput? = nil,
+            outputs: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput? = nil,
+            postExperimentDuration: Swift.String? = nil,
+            preExperimentDuration: Swift.String? = nil
+        ) {
+            self.dataSources = dataSources
+            self.outputs = outputs
+            self.postExperimentDuration = postExperimentDuration
+            self.preExperimentDuration = preExperimentDuration
         }
     }
 }
@@ -376,8 +457,7 @@ extension FisClientTypes {
 
         public init(
             logGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupArn = logGroupArn
         }
     }
@@ -396,8 +476,7 @@ extension FisClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.`prefix` = `prefix`
         }
@@ -420,8 +499,7 @@ extension FisClientTypes {
             cloudWatchLogsConfiguration: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput? = nil,
             logSchemaVersion: Swift.Int? = nil,
             s3Configuration: FisClientTypes.ExperimentTemplateS3LogConfigurationInput? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsConfiguration = cloudWatchLogsConfiguration
             self.logSchemaVersion = logSchemaVersion
             self.s3Configuration = s3Configuration
@@ -442,8 +520,7 @@ extension FisClientTypes {
         public init(
             source: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
             self.value = value
         }
@@ -464,8 +541,7 @@ extension FisClientTypes {
         public init(
             path: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.path = path
             self.values = values
         }
@@ -504,8 +580,7 @@ extension FisClientTypes {
             resourceTags: [Swift.String: Swift.String]? = nil,
             resourceType: Swift.String? = nil,
             selectionMode: Swift.String? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.parameters = parameters
             self.resourceArns = resourceArns
@@ -528,6 +603,8 @@ public struct CreateExperimentTemplateInput: Swift.Sendable {
     public var description: Swift.String?
     /// The experiment options for the experiment template.
     public var experimentOptions: FisClientTypes.CreateExperimentTemplateExperimentOptionsInput?
+    /// The experiment report configuration for the experiment template.
+    public var experimentReportConfiguration: FisClientTypes.CreateExperimentTemplateReportConfigurationInput?
     /// The configuration for experiment logging.
     public var logConfiguration: FisClientTypes.CreateExperimentTemplateLogConfigurationInput?
     /// The Amazon Resource Name (ARN) of an IAM role that grants the FIS service permission to perform service actions on your behalf.
@@ -546,17 +623,18 @@ public struct CreateExperimentTemplateInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
         experimentOptions: FisClientTypes.CreateExperimentTemplateExperimentOptionsInput? = nil,
+        experimentReportConfiguration: FisClientTypes.CreateExperimentTemplateReportConfigurationInput? = nil,
         logConfiguration: FisClientTypes.CreateExperimentTemplateLogConfigurationInput? = nil,
         roleArn: Swift.String? = nil,
         stopConditions: [FisClientTypes.CreateExperimentTemplateStopConditionInput]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targets: [Swift.String: FisClientTypes.CreateExperimentTemplateTargetInput]? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.clientToken = clientToken
         self.description = description
         self.experimentOptions = experimentOptions
+        self.experimentReportConfiguration = experimentReportConfiguration
         self.logConfiguration = logConfiguration
         self.roleArn = roleArn
         self.stopConditions = stopConditions
@@ -586,8 +664,7 @@ extension FisClientTypes {
             parameters: [Swift.String: Swift.String]? = nil,
             startAfter: [Swift.String]? = nil,
             targets: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.description = description
             self.parameters = parameters
@@ -609,10 +686,100 @@ extension FisClientTypes {
         public init(
             accountTargeting: FisClientTypes.AccountTargeting? = nil,
             emptyTargetResolutionMode: FisClientTypes.EmptyTargetResolutionMode? = nil
-        )
-        {
+        ) {
             self.accountTargeting = accountTargeting
             self.emptyTargetResolutionMode = emptyTargetResolutionMode
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// The CloudWatch dashboards to include as data sources in the experiment report.
+    public struct ExperimentTemplateReportConfigurationCloudWatchDashboard: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the CloudWatch dashboard to include in the experiment report.
+        public var dashboardIdentifier: Swift.String?
+
+        public init(
+            dashboardIdentifier: Swift.String? = nil
+        ) {
+            self.dashboardIdentifier = dashboardIdentifier
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the data sources for the experiment report.
+    public struct ExperimentTemplateReportConfigurationDataSources: Swift.Sendable {
+        /// The CloudWatch dashboards to include as data sources in the experiment report.
+        public var cloudWatchDashboards: [FisClientTypes.ExperimentTemplateReportConfigurationCloudWatchDashboard]?
+
+        public init(
+            cloudWatchDashboards: [FisClientTypes.ExperimentTemplateReportConfigurationCloudWatchDashboard]? = nil
+        ) {
+            self.cloudWatchDashboards = cloudWatchDashboards
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the S3 destination for the experiment report.
+    public struct ReportConfigurationS3Output: Swift.Sendable {
+        /// The name of the S3 bucket where the experiment report will be stored.
+        public var bucketName: Swift.String?
+        /// The prefix of the S3 bucket where the experiment report will be stored.
+        public var `prefix`: Swift.String?
+
+        public init(
+            bucketName: Swift.String? = nil,
+            `prefix`: Swift.String? = nil
+        ) {
+            self.bucketName = bucketName
+            self.`prefix` = `prefix`
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// The output destinations of the experiment report.
+    public struct ExperimentTemplateReportConfigurationOutputs: Swift.Sendable {
+        /// The S3 destination for the experiment report.
+        public var s3Configuration: FisClientTypes.ReportConfigurationS3Output?
+
+        public init(
+            s3Configuration: FisClientTypes.ReportConfigurationS3Output? = nil
+        ) {
+            self.s3Configuration = s3Configuration
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the experiment report configuration. For more information, see [Experiment report configurations for AWS FIS](https://docs.aws.amazon.com/fis/latest/userguide/experiment-report-configuration).
+    public struct ExperimentTemplateReportConfiguration: Swift.Sendable {
+        /// The data sources for the experiment report.
+        public var dataSources: FisClientTypes.ExperimentTemplateReportConfigurationDataSources?
+        /// Describes the output destinations of the experiment report.
+        public var outputs: FisClientTypes.ExperimentTemplateReportConfigurationOutputs?
+        /// The duration after the experiment end time for the data sources to include in the report.
+        public var postExperimentDuration: Swift.String?
+        /// The duration before the experiment start time for the data sources to include in the report.
+        public var preExperimentDuration: Swift.String?
+
+        public init(
+            dataSources: FisClientTypes.ExperimentTemplateReportConfigurationDataSources? = nil,
+            outputs: FisClientTypes.ExperimentTemplateReportConfigurationOutputs? = nil,
+            postExperimentDuration: Swift.String? = nil,
+            preExperimentDuration: Swift.String? = nil
+        ) {
+            self.dataSources = dataSources
+            self.outputs = outputs
+            self.postExperimentDuration = postExperimentDuration
+            self.preExperimentDuration = preExperimentDuration
         }
     }
 }
@@ -626,8 +793,7 @@ extension FisClientTypes {
 
         public init(
             logGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupArn = logGroupArn
         }
     }
@@ -645,8 +811,7 @@ extension FisClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.`prefix` = `prefix`
         }
@@ -668,8 +833,7 @@ extension FisClientTypes {
             cloudWatchLogsConfiguration: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration? = nil,
             logSchemaVersion: Swift.Int? = nil,
             s3Configuration: FisClientTypes.ExperimentTemplateS3LogConfiguration? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsConfiguration = cloudWatchLogsConfiguration
             self.logSchemaVersion = logSchemaVersion
             self.s3Configuration = s3Configuration
@@ -689,8 +853,7 @@ extension FisClientTypes {
         public init(
             source: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
             self.value = value
         }
@@ -709,8 +872,7 @@ extension FisClientTypes {
         public init(
             path: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.path = path
             self.values = values
         }
@@ -741,8 +903,7 @@ extension FisClientTypes {
             resourceTags: [Swift.String: Swift.String]? = nil,
             resourceType: Swift.String? = nil,
             selectionMode: Swift.String? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.parameters = parameters
             self.resourceArns = resourceArns
@@ -767,6 +928,8 @@ extension FisClientTypes {
         public var description: Swift.String?
         /// The experiment options for an experiment template.
         public var experimentOptions: FisClientTypes.ExperimentTemplateExperimentOptions?
+        /// Describes the report configuration for the experiment template.
+        public var experimentReportConfiguration: FisClientTypes.ExperimentTemplateReportConfiguration?
         /// The ID of the experiment template.
         public var id: Swift.String?
         /// The time the experiment template was last updated.
@@ -790,6 +953,7 @@ extension FisClientTypes {
             creationTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
             experimentOptions: FisClientTypes.ExperimentTemplateExperimentOptions? = nil,
+            experimentReportConfiguration: FisClientTypes.ExperimentTemplateReportConfiguration? = nil,
             id: Swift.String? = nil,
             lastUpdateTime: Foundation.Date? = nil,
             logConfiguration: FisClientTypes.ExperimentTemplateLogConfiguration? = nil,
@@ -798,13 +962,13 @@ extension FisClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             targetAccountConfigurationsCount: Swift.Int? = nil,
             targets: [Swift.String: FisClientTypes.ExperimentTemplateTarget]? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
             self.experimentOptions = experimentOptions
+            self.experimentReportConfiguration = experimentReportConfiguration
             self.id = id
             self.lastUpdateTime = lastUpdateTime
             self.logConfiguration = logConfiguration
@@ -823,8 +987,7 @@ public struct CreateExperimentTemplateOutput: Swift.Sendable {
 
     public init(
         experimentTemplate: FisClientTypes.ExperimentTemplate? = nil
-    )
-    {
+    ) {
         self.experimentTemplate = experimentTemplate
     }
 }
@@ -850,8 +1013,7 @@ public struct CreateTargetAccountConfigurationInput: Swift.Sendable {
         description: Swift.String? = nil,
         experimentTemplateId: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clientToken = clientToken
         self.description = description
@@ -875,8 +1037,7 @@ extension FisClientTypes {
             accountId: Swift.String? = nil,
             description: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.description = description
             self.roleArn = roleArn
@@ -890,8 +1051,7 @@ public struct CreateTargetAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         targetAccountConfiguration: FisClientTypes.TargetAccountConfiguration? = nil
-    )
-    {
+    ) {
         self.targetAccountConfiguration = targetAccountConfiguration
     }
 }
@@ -903,8 +1063,7 @@ public struct DeleteExperimentTemplateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -915,8 +1074,7 @@ public struct DeleteExperimentTemplateOutput: Swift.Sendable {
 
     public init(
         experimentTemplate: FisClientTypes.ExperimentTemplate? = nil
-    )
-    {
+    ) {
         self.experimentTemplate = experimentTemplate
     }
 }
@@ -932,8 +1090,7 @@ public struct DeleteTargetAccountConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         experimentTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.experimentTemplateId = experimentTemplateId
     }
@@ -945,8 +1102,7 @@ public struct DeleteTargetAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         targetAccountConfiguration: FisClientTypes.TargetAccountConfiguration? = nil
-    )
-    {
+    ) {
         self.targetAccountConfiguration = targetAccountConfiguration
     }
 }
@@ -1013,8 +1169,7 @@ extension FisClientTypes {
         public init(
             reason: Swift.String? = nil,
             status: FisClientTypes.ExperimentActionStatus? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.status = status
         }
@@ -1051,8 +1206,7 @@ extension FisClientTypes {
             startTime: Foundation.Date? = nil,
             state: FisClientTypes.ExperimentActionState? = nil,
             targets: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.description = description
             self.endTime = endTime
@@ -1080,11 +1234,215 @@ extension FisClientTypes {
             accountTargeting: FisClientTypes.AccountTargeting? = nil,
             actionsMode: FisClientTypes.ActionsMode? = nil,
             emptyTargetResolutionMode: FisClientTypes.EmptyTargetResolutionMode? = nil
-        )
-        {
+        ) {
             self.accountTargeting = accountTargeting
             self.actionsMode = actionsMode
             self.emptyTargetResolutionMode = emptyTargetResolutionMode
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the S3 destination for the report.
+    public struct ExperimentReportS3Report: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the generated report.
+        public var arn: Swift.String?
+        /// The report type for the experiment report.
+        public var reportType: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            reportType: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.reportType = reportType
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the error when experiment report generation has failed.
+    public struct ExperimentReportError: Swift.Sendable {
+        /// The error code for the failed experiment report generation.
+        public var code: Swift.String?
+
+        public init(
+            code: Swift.String? = nil
+        ) {
+            self.code = code
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    public enum ExperimentReportStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case completed
+        case failed
+        case pending
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentReportStatus] {
+            return [
+                .cancelled,
+                .completed,
+                .failed,
+                .pending,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "cancelled"
+            case .completed: return "completed"
+            case .failed: return "failed"
+            case .pending: return "pending"
+            case .running: return "running"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the state of the experiment report generation.
+    public struct ExperimentReportState: Swift.Sendable {
+        /// The error information of the experiment when the experiment report generation has failed.
+        public var error: FisClientTypes.ExperimentReportError?
+        /// The reason for the state of the experiment report generation.
+        public var reason: Swift.String?
+        /// The state of the experiment report generation.
+        public var status: FisClientTypes.ExperimentReportStatus?
+
+        public init(
+            error: FisClientTypes.ExperimentReportError? = nil,
+            reason: Swift.String? = nil,
+            status: FisClientTypes.ExperimentReportStatus? = nil
+        ) {
+            self.error = error
+            self.reason = reason
+            self.status = status
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the experiment report.
+    public struct ExperimentReport: Swift.Sendable {
+        /// The S3 destination of the experiment report.
+        public var s3Reports: [FisClientTypes.ExperimentReportS3Report]?
+        /// The state of the experiment report.
+        public var state: FisClientTypes.ExperimentReportState?
+
+        public init(
+            s3Reports: [FisClientTypes.ExperimentReportS3Report]? = nil,
+            state: FisClientTypes.ExperimentReportState? = nil
+        ) {
+            self.s3Reports = s3Reports
+            self.state = state
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the CloudWatch dashboard to include in the experiment report. The dashboard widgets will be captured as snapshot graphs within the report.
+    public struct ExperimentReportConfigurationCloudWatchDashboard: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the CloudWatch dashboard to include in the experiment report.
+        public var dashboardIdentifier: Swift.String?
+
+        public init(
+            dashboardIdentifier: Swift.String? = nil
+        ) {
+            self.dashboardIdentifier = dashboardIdentifier
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the data sources for the experiment report.
+    public struct ExperimentReportConfigurationDataSources: Swift.Sendable {
+        /// The CloudWatch dashboards to include as data sources in the experiment report.
+        public var cloudWatchDashboards: [FisClientTypes.ExperimentReportConfigurationCloudWatchDashboard]?
+
+        public init(
+            cloudWatchDashboards: [FisClientTypes.ExperimentReportConfigurationCloudWatchDashboard]? = nil
+        ) {
+            self.cloudWatchDashboards = cloudWatchDashboards
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the S3 destination for the experiment report.
+    public struct ExperimentReportConfigurationOutputsS3Configuration: Swift.Sendable {
+        /// The name of the S3 bucket where the experiment report will be stored.
+        public var bucketName: Swift.String?
+        /// The prefix of the S3 bucket where the experiment report will be stored.
+        public var `prefix`: Swift.String?
+
+        public init(
+            bucketName: Swift.String? = nil,
+            `prefix`: Swift.String? = nil
+        ) {
+            self.bucketName = bucketName
+            self.`prefix` = `prefix`
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the output destinations of the experiment report.
+    public struct ExperimentReportConfigurationOutputs: Swift.Sendable {
+        /// The S3 destination for the experiment report.
+        public var s3Configuration: FisClientTypes.ExperimentReportConfigurationOutputsS3Configuration?
+
+        public init(
+            s3Configuration: FisClientTypes.ExperimentReportConfigurationOutputsS3Configuration? = nil
+        ) {
+            self.s3Configuration = s3Configuration
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Describes the report configuration for the experiment. For more information, see [Experiment report configurations for AWS FIS](https://docs.aws.amazon.com/fis/latest/userguide/experiment-report-configuration).
+    public struct ExperimentReportConfiguration: Swift.Sendable {
+        /// The data sources for the experiment report.
+        public var dataSources: FisClientTypes.ExperimentReportConfigurationDataSources?
+        /// The output destinations of the experiment report.
+        public var outputs: FisClientTypes.ExperimentReportConfigurationOutputs?
+        /// The duration after the experiment end time for the data sources to include in the report.
+        public var postExperimentDuration: Swift.String?
+        /// The duration before the experiment start time for the data sources to include in the report.
+        public var preExperimentDuration: Swift.String?
+
+        public init(
+            dataSources: FisClientTypes.ExperimentReportConfigurationDataSources? = nil,
+            outputs: FisClientTypes.ExperimentReportConfigurationOutputs? = nil,
+            postExperimentDuration: Swift.String? = nil,
+            preExperimentDuration: Swift.String? = nil
+        ) {
+            self.dataSources = dataSources
+            self.outputs = outputs
+            self.postExperimentDuration = postExperimentDuration
+            self.preExperimentDuration = preExperimentDuration
         }
     }
 }
@@ -1098,8 +1456,7 @@ extension FisClientTypes {
 
         public init(
             logGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupArn = logGroupArn
         }
     }
@@ -1117,8 +1474,7 @@ extension FisClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.`prefix` = `prefix`
         }
@@ -1140,8 +1496,7 @@ extension FisClientTypes {
             cloudWatchLogsConfiguration: FisClientTypes.ExperimentCloudWatchLogsLogConfiguration? = nil,
             logSchemaVersion: Swift.Int? = nil,
             s3Configuration: FisClientTypes.ExperimentS3LogConfiguration? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsConfiguration = cloudWatchLogsConfiguration
             self.logSchemaVersion = logSchemaVersion
             self.s3Configuration = s3Configuration
@@ -1164,8 +1519,7 @@ extension FisClientTypes {
             accountId: Swift.String? = nil,
             code: Swift.String? = nil,
             location: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.code = code
             self.location = location
@@ -1235,8 +1589,7 @@ extension FisClientTypes {
             error: FisClientTypes.ExperimentError? = nil,
             reason: Swift.String? = nil,
             status: FisClientTypes.ExperimentStatus? = nil
-        )
-        {
+        ) {
             self.error = error
             self.reason = reason
             self.status = status
@@ -1256,8 +1609,7 @@ extension FisClientTypes {
         public init(
             source: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
             self.value = value
         }
@@ -1276,8 +1628,7 @@ extension FisClientTypes {
         public init(
             path: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.path = path
             self.values = values
         }
@@ -1308,8 +1659,7 @@ extension FisClientTypes {
             resourceTags: [Swift.String: Swift.String]? = nil,
             resourceType: Swift.String? = nil,
             selectionMode: Swift.String? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.parameters = parameters
             self.resourceArns = resourceArns
@@ -1334,6 +1684,10 @@ extension FisClientTypes {
         public var endTime: Foundation.Date?
         /// The experiment options for the experiment.
         public var experimentOptions: FisClientTypes.ExperimentOptions?
+        /// The experiment report for the experiment.
+        public var experimentReport: FisClientTypes.ExperimentReport?
+        /// The experiment report configuration for the experiment.
+        public var experimentReportConfiguration: FisClientTypes.ExperimentReportConfiguration?
         /// The ID of the experiment template.
         public var experimentTemplateId: Swift.String?
         /// The ID of the experiment.
@@ -1361,6 +1715,8 @@ extension FisClientTypes {
             creationTime: Foundation.Date? = nil,
             endTime: Foundation.Date? = nil,
             experimentOptions: FisClientTypes.ExperimentOptions? = nil,
+            experimentReport: FisClientTypes.ExperimentReport? = nil,
+            experimentReportConfiguration: FisClientTypes.ExperimentReportConfiguration? = nil,
             experimentTemplateId: Swift.String? = nil,
             id: Swift.String? = nil,
             logConfiguration: FisClientTypes.ExperimentLogConfiguration? = nil,
@@ -1371,13 +1727,14 @@ extension FisClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             targetAccountConfigurationsCount: Swift.Int? = nil,
             targets: [Swift.String: FisClientTypes.ExperimentTarget]? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.arn = arn
             self.creationTime = creationTime
             self.endTime = endTime
             self.experimentOptions = experimentOptions
+            self.experimentReport = experimentReport
+            self.experimentReportConfiguration = experimentReportConfiguration
             self.experimentTemplateId = experimentTemplateId
             self.id = id
             self.logConfiguration = logConfiguration
@@ -1419,8 +1776,7 @@ extension FisClientTypes {
             id: Swift.String? = nil,
             state: FisClientTypes.ExperimentState? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.experimentOptions = experimentOptions
@@ -1447,8 +1803,7 @@ extension FisClientTypes {
             accountId: Swift.String? = nil,
             description: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.description = description
             self.roleArn = roleArn
@@ -1471,8 +1826,7 @@ extension FisClientTypes {
             accountId: Swift.String? = nil,
             description: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.description = description
             self.roleArn = roleArn
@@ -1504,8 +1858,7 @@ extension FisClientTypes {
             id: Swift.String? = nil,
             lastUpdateTime: Foundation.Date? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -1523,8 +1876,7 @@ public struct GetActionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1535,8 +1887,7 @@ public struct GetActionOutput: Swift.Sendable {
 
     public init(
         action: FisClientTypes.Action? = nil
-    )
-    {
+    ) {
         self.action = action
     }
 }
@@ -1548,8 +1899,7 @@ public struct GetExperimentInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1560,8 +1910,7 @@ public struct GetExperimentOutput: Swift.Sendable {
 
     public init(
         experiment: FisClientTypes.Experiment? = nil
-    )
-    {
+    ) {
         self.experiment = experiment
     }
 }
@@ -1577,8 +1926,7 @@ public struct GetExperimentTargetAccountConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         experimentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.experimentId = experimentId
     }
@@ -1590,8 +1938,7 @@ public struct GetExperimentTargetAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         targetAccountConfiguration: FisClientTypes.ExperimentTargetAccountConfiguration? = nil
-    )
-    {
+    ) {
         self.targetAccountConfiguration = targetAccountConfiguration
     }
 }
@@ -1603,8 +1950,7 @@ public struct GetExperimentTemplateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1615,8 +1961,7 @@ public struct GetExperimentTemplateOutput: Swift.Sendable {
 
     public init(
         experimentTemplate: FisClientTypes.ExperimentTemplate? = nil
-    )
-    {
+    ) {
         self.experimentTemplate = experimentTemplate
     }
 }
@@ -1628,8 +1973,7 @@ public struct GetSafetyLeverInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1678,8 +2022,7 @@ extension FisClientTypes {
         public init(
             reason: Swift.String? = nil,
             status: FisClientTypes.SafetyLeverStatus? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.status = status
         }
@@ -1701,8 +2044,7 @@ extension FisClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             state: FisClientTypes.SafetyLeverState? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.state = state
@@ -1716,8 +2058,7 @@ public struct GetSafetyLeverOutput: Swift.Sendable {
 
     public init(
         safetyLever: FisClientTypes.SafetyLever? = nil
-    )
-    {
+    ) {
         self.safetyLever = safetyLever
     }
 }
@@ -1733,8 +2074,7 @@ public struct GetTargetAccountConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         experimentTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.experimentTemplateId = experimentTemplateId
     }
@@ -1746,8 +2086,7 @@ public struct GetTargetAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         targetAccountConfiguration: FisClientTypes.TargetAccountConfiguration? = nil
-    )
-    {
+    ) {
         self.targetAccountConfiguration = targetAccountConfiguration
     }
 }
@@ -1759,8 +2098,7 @@ public struct GetTargetResourceTypeInput: Swift.Sendable {
 
     public init(
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceType = resourceType
     }
 }
@@ -1776,9 +2114,8 @@ extension FisClientTypes {
 
         public init(
             description: Swift.String? = nil,
-            `required`: Swift.Bool? = false
-        )
-        {
+            `required`: Swift.Bool? = nil
+        ) {
             self.description = description
             self.`required` = `required`
         }
@@ -1800,8 +2137,7 @@ extension FisClientTypes {
             description: Swift.String? = nil,
             parameters: [Swift.String: FisClientTypes.TargetResourceTypeParameter]? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.parameters = parameters
             self.resourceType = resourceType
@@ -1815,8 +2151,7 @@ public struct GetTargetResourceTypeOutput: Swift.Sendable {
 
     public init(
         targetResourceType: FisClientTypes.TargetResourceType? = nil
-    )
-    {
+    ) {
         self.targetResourceType = targetResourceType
     }
 }
@@ -1830,8 +2165,7 @@ public struct ListActionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1846,8 +2180,7 @@ public struct ListActionsOutput: Swift.Sendable {
     public init(
         actions: [FisClientTypes.ActionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.nextToken = nextToken
     }
@@ -1869,8 +2202,7 @@ public struct ListExperimentResolvedTargetsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         targetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.experimentId = experimentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1893,8 +2225,7 @@ extension FisClientTypes {
             resourceType: Swift.String? = nil,
             targetInformation: [Swift.String: Swift.String]? = nil,
             targetName: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceType = resourceType
             self.targetInformation = targetInformation
             self.targetName = targetName
@@ -1911,8 +2242,7 @@ public struct ListExperimentResolvedTargetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resolvedTargets: [FisClientTypes.ResolvedTarget]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resolvedTargets = resolvedTargets
     }
@@ -1930,8 +2260,7 @@ public struct ListExperimentsInput: Swift.Sendable {
         experimentTemplateId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.experimentTemplateId = experimentTemplateId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1947,8 +2276,7 @@ public struct ListExperimentsOutput: Swift.Sendable {
     public init(
         experiments: [FisClientTypes.ExperimentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.experiments = experiments
         self.nextToken = nextToken
     }
@@ -1964,8 +2292,7 @@ public struct ListExperimentTargetAccountConfigurationsInput: Swift.Sendable {
     public init(
         experimentId: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.experimentId = experimentId
         self.nextToken = nextToken
     }
@@ -1980,8 +2307,7 @@ public struct ListExperimentTargetAccountConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         targetAccountConfigurations: [FisClientTypes.ExperimentTargetAccountConfigurationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.targetAccountConfigurations = targetAccountConfigurations
     }
@@ -1996,8 +2322,7 @@ public struct ListExperimentTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2012,8 +2337,7 @@ public struct ListExperimentTemplatesOutput: Swift.Sendable {
     public init(
         experimentTemplates: [FisClientTypes.ExperimentTemplateSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.experimentTemplates = experimentTemplates
         self.nextToken = nextToken
     }
@@ -2026,8 +2350,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2038,8 +2361,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2057,8 +2379,7 @@ public struct ListTargetAccountConfigurationsInput: Swift.Sendable {
         experimentTemplateId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.experimentTemplateId = experimentTemplateId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2080,8 +2401,7 @@ extension FisClientTypes {
             accountId: Swift.String? = nil,
             description: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.description = description
             self.roleArn = roleArn
@@ -2098,8 +2418,7 @@ public struct ListTargetAccountConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         targetAccountConfigurations: [FisClientTypes.TargetAccountConfigurationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.targetAccountConfigurations = targetAccountConfigurations
     }
@@ -2114,8 +2433,7 @@ public struct ListTargetResourceTypesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2133,8 +2451,7 @@ extension FisClientTypes {
         public init(
             description: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.resourceType = resourceType
         }
@@ -2150,8 +2467,7 @@ public struct ListTargetResourceTypesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         targetResourceTypes: [FisClientTypes.TargetResourceTypeSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.targetResourceTypes = targetResourceTypes
     }
@@ -2166,8 +2482,7 @@ extension FisClientTypes {
 
         public init(
             actionsMode: FisClientTypes.ActionsMode? = nil
-        )
-        {
+        ) {
             self.actionsMode = actionsMode
         }
     }
@@ -2190,8 +2505,7 @@ public struct StartExperimentInput: Swift.Sendable {
         experimentOptions: FisClientTypes.StartExperimentExperimentOptionsInput? = nil,
         experimentTemplateId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.experimentOptions = experimentOptions
         self.experimentTemplateId = experimentTemplateId
@@ -2205,8 +2519,7 @@ public struct StartExperimentOutput: Swift.Sendable {
 
     public init(
         experiment: FisClientTypes.Experiment? = nil
-    )
-    {
+    ) {
         self.experiment = experiment
     }
 }
@@ -2218,8 +2531,7 @@ public struct StopExperimentInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2230,8 +2542,7 @@ public struct StopExperimentOutput: Swift.Sendable {
 
     public init(
         experiment: FisClientTypes.Experiment? = nil
-    )
-    {
+    ) {
         self.experiment = experiment
     }
 }
@@ -2247,8 +2558,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2269,8 +2579,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2302,8 +2611,7 @@ extension FisClientTypes {
             parameters: [Swift.String: Swift.String]? = nil,
             startAfter: [Swift.String]? = nil,
             targets: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.description = description
             self.parameters = parameters
@@ -2322,9 +2630,35 @@ extension FisClientTypes {
 
         public init(
             emptyTargetResolutionMode: FisClientTypes.EmptyTargetResolutionMode? = nil
-        )
-        {
+        ) {
             self.emptyTargetResolutionMode = emptyTargetResolutionMode
+        }
+    }
+}
+
+extension FisClientTypes {
+
+    /// Specifies the input for the experiment report configuration.
+    public struct UpdateExperimentTemplateReportConfigurationInput: Swift.Sendable {
+        /// The data sources for the experiment report.
+        public var dataSources: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput?
+        /// Describes the output destinations of the experiment report.
+        public var outputs: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput?
+        /// The duration after the experiment end time for the data sources to include in the report.
+        public var postExperimentDuration: Swift.String?
+        /// The duration before the experiment start time for the data sources to include in the report.
+        public var preExperimentDuration: Swift.String?
+
+        public init(
+            dataSources: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput? = nil,
+            outputs: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput? = nil,
+            postExperimentDuration: Swift.String? = nil,
+            preExperimentDuration: Swift.String? = nil
+        ) {
+            self.dataSources = dataSources
+            self.outputs = outputs
+            self.postExperimentDuration = postExperimentDuration
+            self.preExperimentDuration = preExperimentDuration
         }
     }
 }
@@ -2344,8 +2678,7 @@ extension FisClientTypes {
             cloudWatchLogsConfiguration: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput? = nil,
             logSchemaVersion: Swift.Int? = nil,
             s3Configuration: FisClientTypes.ExperimentTemplateS3LogConfigurationInput? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsConfiguration = cloudWatchLogsConfiguration
             self.logSchemaVersion = logSchemaVersion
             self.s3Configuration = s3Configuration
@@ -2366,8 +2699,7 @@ extension FisClientTypes {
         public init(
             source: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
             self.value = value
         }
@@ -2400,8 +2732,7 @@ extension FisClientTypes {
             resourceTags: [Swift.String: Swift.String]? = nil,
             resourceType: Swift.String? = nil,
             selectionMode: Swift.String? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.parameters = parameters
             self.resourceArns = resourceArns
@@ -2419,6 +2750,8 @@ public struct UpdateExperimentTemplateInput: Swift.Sendable {
     public var description: Swift.String?
     /// The experiment options for the experiment template.
     public var experimentOptions: FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput?
+    /// The experiment report configuration for the experiment template.
+    public var experimentReportConfiguration: FisClientTypes.UpdateExperimentTemplateReportConfigurationInput?
     /// The ID of the experiment template.
     /// This member is required.
     public var id: Swift.String?
@@ -2435,16 +2768,17 @@ public struct UpdateExperimentTemplateInput: Swift.Sendable {
         actions: [Swift.String: FisClientTypes.UpdateExperimentTemplateActionInputItem]? = nil,
         description: Swift.String? = nil,
         experimentOptions: FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput? = nil,
+        experimentReportConfiguration: FisClientTypes.UpdateExperimentTemplateReportConfigurationInput? = nil,
         id: Swift.String? = nil,
         logConfiguration: FisClientTypes.UpdateExperimentTemplateLogConfigurationInput? = nil,
         roleArn: Swift.String? = nil,
         stopConditions: [FisClientTypes.UpdateExperimentTemplateStopConditionInput]? = nil,
         targets: [Swift.String: FisClientTypes.UpdateExperimentTemplateTargetInput]? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.description = description
         self.experimentOptions = experimentOptions
+        self.experimentReportConfiguration = experimentReportConfiguration
         self.id = id
         self.logConfiguration = logConfiguration
         self.roleArn = roleArn
@@ -2459,8 +2793,7 @@ public struct UpdateExperimentTemplateOutput: Swift.Sendable {
 
     public init(
         experimentTemplate: FisClientTypes.ExperimentTemplate? = nil
-    )
-    {
+    ) {
         self.experimentTemplate = experimentTemplate
     }
 }
@@ -2508,8 +2841,7 @@ extension FisClientTypes {
         public init(
             reason: Swift.String? = nil,
             status: FisClientTypes.SafetyLeverStatusInput? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.status = status
         }
@@ -2527,8 +2859,7 @@ public struct UpdateSafetyLeverStateInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         state: FisClientTypes.UpdateSafetyLeverStateInput? = nil
-    )
-    {
+    ) {
         self.id = id
         self.state = state
     }
@@ -2540,8 +2871,7 @@ public struct UpdateSafetyLeverStateOutput: Swift.Sendable {
 
     public init(
         safetyLever: FisClientTypes.SafetyLever? = nil
-    )
-    {
+    ) {
         self.safetyLever = safetyLever
     }
 }
@@ -2563,8 +2893,7 @@ public struct UpdateTargetAccountConfigurationInput: Swift.Sendable {
         description: Swift.String? = nil,
         experimentTemplateId: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.description = description
         self.experimentTemplateId = experimentTemplateId
@@ -2578,8 +2907,7 @@ public struct UpdateTargetAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         targetAccountConfiguration: FisClientTypes.TargetAccountConfiguration? = nil
-    )
-    {
+    ) {
         self.targetAccountConfiguration = targetAccountConfiguration
     }
 }
@@ -2979,6 +3307,7 @@ extension CreateExperimentTemplateInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["description"].write(value.description)
         try writer["experimentOptions"].write(value.experimentOptions, with: FisClientTypes.CreateExperimentTemplateExperimentOptionsInput.write(value:to:))
+        try writer["experimentReportConfiguration"].write(value.experimentReportConfiguration, with: FisClientTypes.CreateExperimentTemplateReportConfigurationInput.write(value:to:))
         try writer["logConfiguration"].write(value.logConfiguration, with: FisClientTypes.CreateExperimentTemplateLogConfigurationInput.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
         try writer["stopConditions"].writeList(value.stopConditions, memberWritingClosure: FisClientTypes.CreateExperimentTemplateStopConditionInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -3023,6 +3352,7 @@ extension UpdateExperimentTemplateInput {
         try writer["actions"].writeMap(value.actions, valueWritingClosure: FisClientTypes.UpdateExperimentTemplateActionInputItem.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["description"].write(value.description)
         try writer["experimentOptions"].write(value.experimentOptions, with: FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput.write(value:to:))
+        try writer["experimentReportConfiguration"].write(value.experimentReportConfiguration, with: FisClientTypes.UpdateExperimentTemplateReportConfigurationInput.write(value:to:))
         try writer["logConfiguration"].write(value.logConfiguration, with: FisClientTypes.UpdateExperimentTemplateLogConfigurationInput.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
         try writer["stopConditions"].writeList(value.stopConditions, memberWritingClosure: FisClientTypes.UpdateExperimentTemplateStopConditionInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -3361,7 +3691,7 @@ enum CreateExperimentTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3378,7 +3708,7 @@ enum CreateTargetAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3395,7 +3725,7 @@ enum DeleteExperimentTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3410,7 +3740,7 @@ enum DeleteTargetAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3425,7 +3755,7 @@ enum GetActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3440,7 +3770,7 @@ enum GetExperimentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3455,7 +3785,7 @@ enum GetExperimentTargetAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3470,7 +3800,7 @@ enum GetExperimentTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3485,7 +3815,7 @@ enum GetSafetyLeverOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3499,7 +3829,7 @@ enum GetTargetAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3514,7 +3844,7 @@ enum GetTargetResourceTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3529,7 +3859,7 @@ enum ListActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -3543,7 +3873,7 @@ enum ListExperimentResolvedTargetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3558,7 +3888,7 @@ enum ListExperimentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -3572,7 +3902,7 @@ enum ListExperimentTargetAccountConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3587,7 +3917,7 @@ enum ListExperimentTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -3601,7 +3931,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3614,7 +3944,7 @@ enum ListTargetAccountConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3629,7 +3959,7 @@ enum ListTargetResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -3643,7 +3973,7 @@ enum StartExperimentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3660,7 +3990,7 @@ enum StopExperimentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3675,7 +4005,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3688,7 +4018,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3701,7 +4031,7 @@ enum UpdateExperimentTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3717,7 +4047,7 @@ enum UpdateSafetyLeverStateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3733,7 +4063,7 @@ enum UpdateTargetAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -3743,35 +4073,9 @@ enum UpdateTargetAccountConfigurationOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3782,11 +4086,11 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -3795,131 +4099,28 @@ extension ValidationException {
     }
 }
 
-extension FisClientTypes.ExperimentTemplate {
+extension ServiceQuotaExceededException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplate()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.targets = try reader["targets"].readMapIfPresent(valueReadingClosure: FisClientTypes.ExperimentTemplateTarget.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.actions = try reader["actions"].readMapIfPresent(valueReadingClosure: FisClientTypes.ExperimentTemplateAction.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.stopConditions = try reader["stopConditions"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTemplateStopCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdateTime = try reader["lastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: FisClientTypes.ExperimentTemplateLogConfiguration.read(from:))
-        value.experimentOptions = try reader["experimentOptions"].readIfPresent(with: FisClientTypes.ExperimentTemplateExperimentOptions.read(from:))
-        value.targetAccountConfigurationsCount = try reader["targetAccountConfigurationsCount"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension FisClientTypes.ExperimentTemplateExperimentOptions {
+extension ValidationException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateExperimentOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateExperimentOptions()
-        value.accountTargeting = try reader["accountTargeting"].readIfPresent()
-        value.emptyTargetResolutionMode = try reader["emptyTargetResolutionMode"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateLogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateLogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateLogConfiguration()
-        value.cloudWatchLogsConfiguration = try reader["cloudWatchLogsConfiguration"].readIfPresent(with: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration.read(from:))
-        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: FisClientTypes.ExperimentTemplateS3LogConfiguration.read(from:))
-        value.logSchemaVersion = try reader["logSchemaVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateS3LogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateS3LogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateS3LogConfiguration()
-        value.bucketName = try reader["bucketName"].readIfPresent()
-        value.`prefix` = try reader["prefix"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration()
-        value.logGroupArn = try reader["logGroupArn"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateStopCondition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateStopCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateStopCondition()
-        value.source = try reader["source"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateAction()
-        value.actionId = try reader["actionId"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.targets = try reader["targets"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.startAfter = try reader["startAfter"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateTarget {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateTarget()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.resourceArns = try reader["resourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resourceTags = try reader["resourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTemplateTargetFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.selectionMode = try reader["selectionMode"].readIfPresent()
-        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateTargetFilter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateTargetFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateTargetFilter()
-        value.path = try reader["path"].readIfPresent()
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.TargetAccountConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.TargetAccountConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.TargetAccountConfiguration()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -3939,6 +4140,31 @@ extension FisClientTypes.Action {
     }
 }
 
+extension FisClientTypes.ActionParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ActionParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ActionParameter()
+        value.description = try reader["description"].readIfPresent()
+        value.`required` = try reader["required"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ActionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ActionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ActionSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.targets = try reader["targets"].readMapIfPresent(valueReadingClosure: FisClientTypes.ActionTarget.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension FisClientTypes.ActionTarget {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ActionTarget {
@@ -3949,14 +4175,67 @@ extension FisClientTypes.ActionTarget {
     }
 }
 
-extension FisClientTypes.ActionParameter {
+extension FisClientTypes.CreateExperimentTemplateActionInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ActionParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ActionParameter()
-        value.description = try reader["description"].readIfPresent()
-        value.`required` = try reader["required"].readIfPresent()
-        return value
+    static func write(value: FisClientTypes.CreateExperimentTemplateActionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionId"].write(value.actionId)
+        try writer["description"].write(value.description)
+        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["startAfter"].writeList(value.startAfter, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targets"].writeMap(value.targets, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension FisClientTypes.CreateExperimentTemplateExperimentOptionsInput {
+
+    static func write(value: FisClientTypes.CreateExperimentTemplateExperimentOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountTargeting"].write(value.accountTargeting)
+        try writer["emptyTargetResolutionMode"].write(value.emptyTargetResolutionMode)
+    }
+}
+
+extension FisClientTypes.CreateExperimentTemplateLogConfigurationInput {
+
+    static func write(value: FisClientTypes.CreateExperimentTemplateLogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudWatchLogsConfiguration"].write(value.cloudWatchLogsConfiguration, with: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput.write(value:to:))
+        try writer["logSchemaVersion"].write(value.logSchemaVersion)
+        try writer["s3Configuration"].write(value.s3Configuration, with: FisClientTypes.ExperimentTemplateS3LogConfigurationInput.write(value:to:))
+    }
+}
+
+extension FisClientTypes.CreateExperimentTemplateReportConfigurationInput {
+
+    static func write(value: FisClientTypes.CreateExperimentTemplateReportConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataSources"].write(value.dataSources, with: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput.write(value:to:))
+        try writer["outputs"].write(value.outputs, with: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput.write(value:to:))
+        try writer["postExperimentDuration"].write(value.postExperimentDuration)
+        try writer["preExperimentDuration"].write(value.preExperimentDuration)
+    }
+}
+
+extension FisClientTypes.CreateExperimentTemplateStopConditionInput {
+
+    static func write(value: FisClientTypes.CreateExperimentTemplateStopConditionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["source"].write(value.source)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension FisClientTypes.CreateExperimentTemplateTargetInput {
+
+    static func write(value: FisClientTypes.CreateExperimentTemplateTargetInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: FisClientTypes.ExperimentTemplateTargetInputFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["resourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceTags"].writeMap(value.resourceTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["resourceType"].write(value.resourceType)
+        try writer["selectionMode"].write(value.selectionMode)
     }
 }
 
@@ -3980,62 +4259,8 @@ extension FisClientTypes.Experiment {
         value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: FisClientTypes.ExperimentLogConfiguration.read(from:))
         value.experimentOptions = try reader["experimentOptions"].readIfPresent(with: FisClientTypes.ExperimentOptions.read(from:))
         value.targetAccountConfigurationsCount = try reader["targetAccountConfigurationsCount"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentOptions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentOptions()
-        value.accountTargeting = try reader["accountTargeting"].readIfPresent()
-        value.emptyTargetResolutionMode = try reader["emptyTargetResolutionMode"].readIfPresent()
-        value.actionsMode = try reader["actionsMode"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentLogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentLogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentLogConfiguration()
-        value.cloudWatchLogsConfiguration = try reader["cloudWatchLogsConfiguration"].readIfPresent(with: FisClientTypes.ExperimentCloudWatchLogsLogConfiguration.read(from:))
-        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: FisClientTypes.ExperimentS3LogConfiguration.read(from:))
-        value.logSchemaVersion = try reader["logSchemaVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentS3LogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentS3LogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentS3LogConfiguration()
-        value.bucketName = try reader["bucketName"].readIfPresent()
-        value.`prefix` = try reader["prefix"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentCloudWatchLogsLogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentCloudWatchLogsLogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentCloudWatchLogsLogConfiguration()
-        value.logGroupArn = try reader["logGroupArn"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentStopCondition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentStopCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentStopCondition()
-        value.source = try reader["source"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
+        value.experimentReportConfiguration = try reader["experimentReportConfiguration"].readIfPresent(with: FisClientTypes.ExperimentReportConfiguration.read(from:))
+        value.experimentReport = try reader["experimentReport"].readIfPresent(with: FisClientTypes.ExperimentReport.read(from:))
         return value
     }
 }
@@ -4068,40 +4293,12 @@ extension FisClientTypes.ExperimentActionState {
     }
 }
 
-extension FisClientTypes.ExperimentTarget {
+extension FisClientTypes.ExperimentCloudWatchLogsLogConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTarget {
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentCloudWatchLogsLogConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTarget()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.resourceArns = try reader["resourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resourceTags = try reader["resourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTargetFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.selectionMode = try reader["selectionMode"].readIfPresent()
-        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTargetFilter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTargetFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTargetFilter()
-        value.path = try reader["path"].readIfPresent()
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentState {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentState()
-        value.status = try reader["status"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: FisClientTypes.ExperimentError.read(from:))
+        var value = FisClientTypes.ExperimentCloudWatchLogsLogConfiguration()
+        value.logGroupArn = try reader["logGroupArn"].readIfPresent()
         return value
     }
 }
@@ -4118,6 +4315,193 @@ extension FisClientTypes.ExperimentError {
     }
 }
 
+extension FisClientTypes.ExperimentLogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentLogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentLogConfiguration()
+        value.cloudWatchLogsConfiguration = try reader["cloudWatchLogsConfiguration"].readIfPresent(with: FisClientTypes.ExperimentCloudWatchLogsLogConfiguration.read(from:))
+        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: FisClientTypes.ExperimentS3LogConfiguration.read(from:))
+        value.logSchemaVersion = try reader["logSchemaVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentOptions()
+        value.accountTargeting = try reader["accountTargeting"].readIfPresent()
+        value.emptyTargetResolutionMode = try reader["emptyTargetResolutionMode"].readIfPresent()
+        value.actionsMode = try reader["actionsMode"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReport {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReport()
+        value.state = try reader["state"].readIfPresent(with: FisClientTypes.ExperimentReportState.read(from:))
+        value.s3Reports = try reader["s3Reports"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentReportS3Report.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportConfiguration()
+        value.outputs = try reader["outputs"].readIfPresent(with: FisClientTypes.ExperimentReportConfigurationOutputs.read(from:))
+        value.dataSources = try reader["dataSources"].readIfPresent(with: FisClientTypes.ExperimentReportConfigurationDataSources.read(from:))
+        value.preExperimentDuration = try reader["preExperimentDuration"].readIfPresent()
+        value.postExperimentDuration = try reader["postExperimentDuration"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportConfigurationCloudWatchDashboard {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportConfigurationCloudWatchDashboard {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportConfigurationCloudWatchDashboard()
+        value.dashboardIdentifier = try reader["dashboardIdentifier"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportConfigurationDataSources {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportConfigurationDataSources {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportConfigurationDataSources()
+        value.cloudWatchDashboards = try reader["cloudWatchDashboards"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentReportConfigurationCloudWatchDashboard.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportConfigurationOutputs {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportConfigurationOutputs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportConfigurationOutputs()
+        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: FisClientTypes.ExperimentReportConfigurationOutputsS3Configuration.read(from:))
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportConfigurationOutputsS3Configuration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportConfigurationOutputsS3Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportConfigurationOutputsS3Configuration()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportError()
+        value.code = try reader["code"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportS3Report {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportS3Report {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportS3Report()
+        value.arn = try reader["arn"].readIfPresent()
+        value.reportType = try reader["reportType"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentReportState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentReportState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentReportState()
+        value.status = try reader["status"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: FisClientTypes.ExperimentReportError.read(from:))
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentS3LogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentS3LogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentS3LogConfiguration()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentState()
+        value.status = try reader["status"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: FisClientTypes.ExperimentError.read(from:))
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentStopCondition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentStopCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentStopCondition()
+        value.source = try reader["source"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.experimentTemplateId = try reader["experimentTemplateId"].readIfPresent()
+        value.state = try reader["state"].readIfPresent(with: FisClientTypes.ExperimentState.read(from:))
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.experimentOptions = try reader["experimentOptions"].readIfPresent(with: FisClientTypes.ExperimentOptions.read(from:))
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTarget {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTarget()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.resourceArns = try reader["resourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceTags = try reader["resourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTargetFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.selectionMode = try reader["selectionMode"].readIfPresent()
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension FisClientTypes.ExperimentTargetAccountConfiguration {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTargetAccountConfiguration {
@@ -4126,6 +4510,287 @@ extension FisClientTypes.ExperimentTargetAccountConfiguration {
         value.roleArn = try reader["roleArn"].readIfPresent()
         value.accountId = try reader["accountId"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTargetAccountConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTargetAccountConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTargetAccountConfigurationSummary()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTargetFilter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTargetFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTargetFilter()
+        value.path = try reader["path"].readIfPresent()
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplate()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.targets = try reader["targets"].readMapIfPresent(valueReadingClosure: FisClientTypes.ExperimentTemplateTarget.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.actions = try reader["actions"].readMapIfPresent(valueReadingClosure: FisClientTypes.ExperimentTemplateAction.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.stopConditions = try reader["stopConditions"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTemplateStopCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdateTime = try reader["lastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: FisClientTypes.ExperimentTemplateLogConfiguration.read(from:))
+        value.experimentOptions = try reader["experimentOptions"].readIfPresent(with: FisClientTypes.ExperimentTemplateExperimentOptions.read(from:))
+        value.targetAccountConfigurationsCount = try reader["targetAccountConfigurationsCount"].readIfPresent()
+        value.experimentReportConfiguration = try reader["experimentReportConfiguration"].readIfPresent(with: FisClientTypes.ExperimentTemplateReportConfiguration.read(from:))
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateAction()
+        value.actionId = try reader["actionId"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.targets = try reader["targets"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.startAfter = try reader["startAfter"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration()
+        value.logGroupArn = try reader["logGroupArn"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput {
+
+    static func write(value: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["logGroupArn"].write(value.logGroupArn)
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateExperimentOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateExperimentOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateExperimentOptions()
+        value.accountTargeting = try reader["accountTargeting"].readIfPresent()
+        value.emptyTargetResolutionMode = try reader["emptyTargetResolutionMode"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateLogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateLogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateLogConfiguration()
+        value.cloudWatchLogsConfiguration = try reader["cloudWatchLogsConfiguration"].readIfPresent(with: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfiguration.read(from:))
+        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: FisClientTypes.ExperimentTemplateS3LogConfiguration.read(from:))
+        value.logSchemaVersion = try reader["logSchemaVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateReportConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateReportConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateReportConfiguration()
+        value.outputs = try reader["outputs"].readIfPresent(with: FisClientTypes.ExperimentTemplateReportConfigurationOutputs.read(from:))
+        value.dataSources = try reader["dataSources"].readIfPresent(with: FisClientTypes.ExperimentTemplateReportConfigurationDataSources.read(from:))
+        value.preExperimentDuration = try reader["preExperimentDuration"].readIfPresent()
+        value.postExperimentDuration = try reader["postExperimentDuration"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateReportConfigurationCloudWatchDashboard {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateReportConfigurationCloudWatchDashboard {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateReportConfigurationCloudWatchDashboard()
+        value.dashboardIdentifier = try reader["dashboardIdentifier"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateReportConfigurationDataSources {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateReportConfigurationDataSources {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateReportConfigurationDataSources()
+        value.cloudWatchDashboards = try reader["cloudWatchDashboards"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTemplateReportConfigurationCloudWatchDashboard.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput {
+
+    static func write(value: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudWatchDashboards"].writeList(value.cloudWatchDashboards, memberWritingClosure: FisClientTypes.ReportConfigurationCloudWatchDashboardInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateReportConfigurationOutputs {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateReportConfigurationOutputs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateReportConfigurationOutputs()
+        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: FisClientTypes.ReportConfigurationS3Output.read(from:))
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput {
+
+    static func write(value: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Configuration"].write(value.s3Configuration, with: FisClientTypes.ReportConfigurationS3OutputInput.write(value:to:))
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateS3LogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateS3LogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateS3LogConfiguration()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateS3LogConfigurationInput {
+
+    static func write(value: FisClientTypes.ExperimentTemplateS3LogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["prefix"].write(value.`prefix`)
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateStopCondition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateStopCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateStopCondition()
+        value.source = try reader["source"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdateTime = try reader["lastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateTarget {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateTarget()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.resourceArns = try reader["resourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceTags = try reader["resourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: FisClientTypes.ExperimentTemplateTargetFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.selectionMode = try reader["selectionMode"].readIfPresent()
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateTargetFilter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateTargetFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ExperimentTemplateTargetFilter()
+        value.path = try reader["path"].readIfPresent()
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FisClientTypes.ExperimentTemplateTargetInputFilter {
+
+    static func write(value: FisClientTypes.ExperimentTemplateTargetInputFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["path"].write(value.path)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension FisClientTypes.ReportConfigurationCloudWatchDashboardInput {
+
+    static func write(value: FisClientTypes.ReportConfigurationCloudWatchDashboardInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dashboardIdentifier"].write(value.dashboardIdentifier)
+    }
+}
+
+extension FisClientTypes.ReportConfigurationS3Output {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ReportConfigurationS3Output {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ReportConfigurationS3Output()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.ReportConfigurationS3OutputInput {
+
+    static func write(value: FisClientTypes.ReportConfigurationS3OutputInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["prefix"].write(value.`prefix`)
+    }
+}
+
+extension FisClientTypes.ResolvedTarget {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ResolvedTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.ResolvedTarget()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.targetName = try reader["targetName"].readIfPresent()
+        value.targetInformation = try reader["targetInformation"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -4153,6 +4818,38 @@ extension FisClientTypes.SafetyLeverState {
     }
 }
 
+extension FisClientTypes.StartExperimentExperimentOptionsInput {
+
+    static func write(value: FisClientTypes.StartExperimentExperimentOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionsMode"].write(value.actionsMode)
+    }
+}
+
+extension FisClientTypes.TargetAccountConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.TargetAccountConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.TargetAccountConfiguration()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension FisClientTypes.TargetAccountConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.TargetAccountConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FisClientTypes.TargetAccountConfigurationSummary()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
 extension FisClientTypes.TargetResourceType {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.TargetResourceType {
@@ -4176,87 +4873,6 @@ extension FisClientTypes.TargetResourceTypeParameter {
     }
 }
 
-extension FisClientTypes.ActionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ActionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ActionSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.targets = try reader["targets"].readMapIfPresent(valueReadingClosure: FisClientTypes.ActionTarget.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.ResolvedTarget {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ResolvedTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ResolvedTarget()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.targetName = try reader["targetName"].readIfPresent()
-        value.targetInformation = try reader["targetInformation"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.experimentTemplateId = try reader["experimentTemplateId"].readIfPresent()
-        value.state = try reader["state"].readIfPresent(with: FisClientTypes.ExperimentState.read(from:))
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.experimentOptions = try reader["experimentOptions"].readIfPresent(with: FisClientTypes.ExperimentOptions.read(from:))
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTargetAccountConfigurationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTargetAccountConfigurationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTargetAccountConfigurationSummary()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.ExperimentTemplateSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.ExperimentTemplateSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdateTime = try reader["lastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension FisClientTypes.TargetAccountConfigurationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.TargetAccountConfigurationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FisClientTypes.TargetAccountConfigurationSummary()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
 extension FisClientTypes.TargetResourceTypeSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FisClientTypes.TargetResourceTypeSummary {
@@ -4268,40 +4884,9 @@ extension FisClientTypes.TargetResourceTypeSummary {
     }
 }
 
-extension FisClientTypes.CreateExperimentTemplateStopConditionInput {
+extension FisClientTypes.UpdateExperimentTemplateActionInputItem {
 
-    static func write(value: FisClientTypes.CreateExperimentTemplateStopConditionInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["source"].write(value.source)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension FisClientTypes.CreateExperimentTemplateTargetInput {
-
-    static func write(value: FisClientTypes.CreateExperimentTemplateTargetInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filters"].writeList(value.filters, memberWritingClosure: FisClientTypes.ExperimentTemplateTargetInputFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["resourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceTags"].writeMap(value.resourceTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["resourceType"].write(value.resourceType)
-        try writer["selectionMode"].write(value.selectionMode)
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateTargetInputFilter {
-
-    static func write(value: FisClientTypes.ExperimentTemplateTargetInputFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["path"].write(value.path)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension FisClientTypes.CreateExperimentTemplateActionInput {
-
-    static func write(value: FisClientTypes.CreateExperimentTemplateActionInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FisClientTypes.UpdateExperimentTemplateActionInputItem?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["actionId"].write(value.actionId)
         try writer["description"].write(value.description)
@@ -4311,9 +4896,17 @@ extension FisClientTypes.CreateExperimentTemplateActionInput {
     }
 }
 
-extension FisClientTypes.CreateExperimentTemplateLogConfigurationInput {
+extension FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput {
 
-    static func write(value: FisClientTypes.CreateExperimentTemplateLogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["emptyTargetResolutionMode"].write(value.emptyTargetResolutionMode)
+    }
+}
+
+extension FisClientTypes.UpdateExperimentTemplateLogConfigurationInput {
+
+    static func write(value: FisClientTypes.UpdateExperimentTemplateLogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["cloudWatchLogsConfiguration"].write(value.cloudWatchLogsConfiguration, with: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput.write(value:to:))
         try writer["logSchemaVersion"].write(value.logSchemaVersion)
@@ -4321,37 +4914,14 @@ extension FisClientTypes.CreateExperimentTemplateLogConfigurationInput {
     }
 }
 
-extension FisClientTypes.ExperimentTemplateS3LogConfigurationInput {
+extension FisClientTypes.UpdateExperimentTemplateReportConfigurationInput {
 
-    static func write(value: FisClientTypes.ExperimentTemplateS3LogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FisClientTypes.UpdateExperimentTemplateReportConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["prefix"].write(value.`prefix`)
-    }
-}
-
-extension FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput {
-
-    static func write(value: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["logGroupArn"].write(value.logGroupArn)
-    }
-}
-
-extension FisClientTypes.CreateExperimentTemplateExperimentOptionsInput {
-
-    static func write(value: FisClientTypes.CreateExperimentTemplateExperimentOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountTargeting"].write(value.accountTargeting)
-        try writer["emptyTargetResolutionMode"].write(value.emptyTargetResolutionMode)
-    }
-}
-
-extension FisClientTypes.StartExperimentExperimentOptionsInput {
-
-    static func write(value: FisClientTypes.StartExperimentExperimentOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["actionsMode"].write(value.actionsMode)
+        try writer["dataSources"].write(value.dataSources, with: FisClientTypes.ExperimentTemplateReportConfigurationDataSourcesInput.write(value:to:))
+        try writer["outputs"].write(value.outputs, with: FisClientTypes.ExperimentTemplateReportConfigurationOutputsInput.write(value:to:))
+        try writer["postExperimentDuration"].write(value.postExperimentDuration)
+        try writer["preExperimentDuration"].write(value.preExperimentDuration)
     }
 }
 
@@ -4374,36 +4944,6 @@ extension FisClientTypes.UpdateExperimentTemplateTargetInput {
         try writer["resourceTags"].writeMap(value.resourceTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["resourceType"].write(value.resourceType)
         try writer["selectionMode"].write(value.selectionMode)
-    }
-}
-
-extension FisClientTypes.UpdateExperimentTemplateActionInputItem {
-
-    static func write(value: FisClientTypes.UpdateExperimentTemplateActionInputItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["actionId"].write(value.actionId)
-        try writer["description"].write(value.description)
-        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["startAfter"].writeList(value.startAfter, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targets"].writeMap(value.targets, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension FisClientTypes.UpdateExperimentTemplateLogConfigurationInput {
-
-    static func write(value: FisClientTypes.UpdateExperimentTemplateLogConfigurationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cloudWatchLogsConfiguration"].write(value.cloudWatchLogsConfiguration, with: FisClientTypes.ExperimentTemplateCloudWatchLogsLogConfigurationInput.write(value:to:))
-        try writer["logSchemaVersion"].write(value.logSchemaVersion)
-        try writer["s3Configuration"].write(value.s3Configuration, with: FisClientTypes.ExperimentTemplateS3LogConfigurationInput.write(value:to:))
-    }
-}
-
-extension FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput {
-
-    static func write(value: FisClientTypes.UpdateExperimentTemplateExperimentOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["emptyTargetResolutionMode"].write(value.emptyTargetResolutionMode)
     }
 }
 

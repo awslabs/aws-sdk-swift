@@ -21,7 +21,7 @@ import software.amazon.smithy.swift.codegen.model.toUpperCamelCase
 import software.amazon.smithy.swift.codegen.swiftmodules.FoundationTypes
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyHTTPAPITypes
 import software.amazon.smithy.swift.codegen.swiftmodules.SmithyTypes
-import software.amazon.smithy.swift.codegen.utils.ModelFileUtils
+import software.amazon.smithy.swift.codegen.utils.SDKFileUtils
 
 data class PresignableOperation(
     val serviceId: String,
@@ -29,41 +29,40 @@ data class PresignableOperation(
 )
 
 class PresignerGenerator : SwiftIntegration {
-    override fun writeAdditionalFiles(ctx: SwiftCodegenContext, protoCtx: ProtocolGenerator.GenerationContext, delegator: SwiftDelegator) {
+    override fun writeAdditionalFiles(
+        ctx: SwiftCodegenContext,
+        protoCtx: ProtocolGenerator.GenerationContext,
+        delegator: SwiftDelegator,
+    ) {
         val service = ctx.model.expectShape<ServiceShape>(ctx.settings.service)
 
         if (!AWSAuthUtils.isSupportedAuthentication(ctx.model, service)) return
-        val presignOperations = service.allOperations
-            .map { ctx.model.expectShape<OperationShape>(it) }
-            .filter { operationShape -> operationShape.hasTrait(Presignable.ID) }
-            .map { operationShape ->
-                check(AWSAuthUtils.hasSigV4AuthScheme(ctx.model, service, operationShape)) { "Operation does not have valid auth trait" }
-                PresignableOperation(service.id.toString(), operationShape.id.toString())
-            }
+        val presignOperations =
+            service.allOperations
+                .map { ctx.model.expectShape<OperationShape>(it) }
+                .filter { operationShape -> operationShape.hasTrait(Presignable.ID) }
+                .map { operationShape ->
+                    check(
+                        AWSAuthUtils.hasSigV4AuthScheme(ctx.model, service, operationShape),
+                    ) { "Operation does not have valid auth trait" }
+                    PresignableOperation(service.id.toString(), operationShape.id.toString())
+                }
         presignOperations.forEach { presignableOperation ->
             val op = ctx.model.expectShape<OperationShape>(presignableOperation.operationId)
             val inputType = op.input.get().getName()
             val outputType = op.output.get().getName()
-            val filename = ModelFileUtils.filename(ctx.settings, "$inputType+Presigner")
+            val filename = SDKFileUtils(ctx.settings).modelFilePath("$inputType+Presigner")
             delegator.useFileWriter(filename) { writer ->
                 var serviceConfig = AWSServiceConfig(writer, protoCtx)
                 renderPresigner(writer, ctx, delegator, op, inputType, outputType, serviceConfig)
             }
             // Expose presign-request as a method for service client object
             val symbol = protoCtx.symbolProvider.toSymbol(protoCtx.service)
-            val clientFilename = "Sources/${ctx.settings.moduleName}/${symbol.name}.swift"
+            val clientFilename = SDKFileUtils(ctx.settings).sourcesDirFilePath(symbol.name)
             protoCtx.delegator.useFileWriter(clientFilename) { writer ->
                 renderPresignAPIInServiceClient(writer, symbol.name, op, inputType)
             }
         }
-//        // Import FoundationNetworking statement with preprocessor commands
-//        if (presignOperations.isNotEmpty()) {
-//            val symbol = protoCtx.symbolProvider.toSymbol(protoCtx.service)
-//            protoCtx.delegator.useFileWriter("Sources/${ctx.settings.moduleName}/${symbol.name}.swift") { writer ->
-//                // In Linux, Foundation.URLRequest is moved to FoundationNetworking.
-//                writer.addImport(packageName = "FoundationNetworking", importOnlyIfCanImport = true)
-//            }
-//        }
     }
 
     private fun renderPresigner(
@@ -73,18 +72,32 @@ class PresignerGenerator : SwiftIntegration {
         op: OperationShape,
         inputType: String,
         outputType: String,
-        serviceConfig: AWSServiceConfig
+        serviceConfig: AWSServiceConfig,
     ) {
         val serviceShape = ctx.model.expectShape<ServiceShape>(ctx.settings.service)
         val protocolGenerator = ctx.protocolGenerator?.let { it } ?: run { return }
         val protocolGeneratorContext = ctx.toProtocolGenerationContext(serviceShape, delegator)?.let { it } ?: run { return }
-        val operationMiddleware = protocolGenerator.operationMiddleware
+        // Presigned requests do not execute, so retry strategy is not needed; removing also
+        // avoids the codegen template's `self.retryStrategy` reference, which is unavailable
+        // in the Input extension where presigner code is rendered.
+        val operationMiddleware = protocolGenerator.operationMiddleware.clone()
+        operationMiddleware.removeMiddleware(op, "RetryMiddleware")
 
-        val httpBindingResolver = protocolGenerator.getProtocolHttpBindingResolver(protocolGeneratorContext, protocolGenerator.defaultContentType)
+        val httpBindingResolver =
+            protocolGenerator.getProtocolHttpBindingResolver(
+                protocolGeneratorContext,
+                protocolGenerator.defaultContentType,
+            )
 
         writer.openBlock("extension $inputType {", "}") {
-            writer.openBlock("public func presign(config: \$L, expiration: \$N) async throws -> \$T {", "}", serviceConfig.typeName, FoundationTypes.TimeInterval, SmithyHTTPAPITypes.HTTPRequest) {
-                writer.write("let serviceName = \$S", ctx.settings.sdkId)
+            writer.openBlock(
+                "${ctx.settings.visibility} func presign(config: \$L, expiration: \$N) async throws -> \$T {",
+                "}",
+                serviceConfig.sendableTypeName,
+                FoundationTypes.TimeInterval,
+                SmithyHTTPAPITypes.HTTPRequest,
+            ) {
+                writer.write("let serviceName = \$S", ctx.settings.sdkIdStrippingService)
                 writer.write("let input = self")
                 writer.openBlock(
                     "let client: (\$N, \$N) async throws -> \$N = { (_, _) in",
@@ -95,24 +108,38 @@ class PresignerGenerator : SwiftIntegration {
                 ) {
                     writer.write(
                         "throw \$N.unknownError(\"No HTTP client configured for presigned request\")",
-                        SmithyTypes.ClientError
+                        SmithyTypes.ClientError,
                     )
                 }
 
                 val operationStackName = "operation"
-                val generator = MiddlewareExecutionGenerator(
-                    protocolGeneratorContext,
-                    writer,
-                    httpBindingResolver,
-                    protocolGenerator.customizations,
-                    operationMiddleware,
-                    operationStackName
-                )
-                generator.render(serviceShape, op, PRESIGN_REQUEST) { writer, _ ->
-                    writer.write("return nil")
-                }
-
+                val generator =
+                    MiddlewareExecutionGenerator(
+                        protocolGeneratorContext,
+                        writer,
+                        httpBindingResolver,
+                        protocolGenerator.customizations,
+                        operationMiddleware,
+                        operationStackName,
+                    )
+                generator.render(serviceShape, op, PRESIGN_REQUEST)
                 writer.write("return try await op.presignRequest(input: input)")
+            }
+
+            // Add deprecated overload for backward compatibility
+            writer.write("")
+            writer.write(
+                "@available(*, deprecated, message: \"Use presign(config: \$L, expiration:) instead\")",
+                serviceConfig.sendableTypeName,
+            )
+            writer.openBlock(
+                "${ctx.settings.visibility} func presign(config: \$L, expiration: \$N) async throws -> \$T {",
+                "}",
+                serviceConfig.typeName,
+                FoundationTypes.TimeInterval,
+                SmithyHTTPAPITypes.HTTPRequest,
+            ) {
+                writer.write("return try await self.presign(config: config.toSendable(), expiration: expiration)")
             }
         }
     }
@@ -121,7 +148,7 @@ class PresignerGenerator : SwiftIntegration {
         writer: SwiftWriter,
         clientName: String,
         op: OperationShape,
-        inputType: String
+        inputType: String,
     ) {
         writer.apply {
             openBlock("extension $clientName {", "}") {
@@ -135,7 +162,10 @@ class PresignerGenerator : SwiftIntegration {
                 ) {
                     write("let presignedRequest = try await input.presign(config: config, expiration: expiration)")
                     openBlock("guard let presignedRequest else {", "}") {
-                        write("throw \$N.unknownError(\"Could not presign the request for the operation ${op.toUpperCamelCase()}.\")", SmithyTypes.ClientError)
+                        write(
+                            "throw \$N.unknownError(\"Could not presign the request for the operation ${op.toUpperCamelCase()}.\")",
+                            SmithyTypes.ClientError,
+                        )
                     }
                     write(
                         "return try await \$N.makeURLRequest(from: presignedRequest)",
@@ -146,7 +176,11 @@ class PresignerGenerator : SwiftIntegration {
         }
     }
 
-    private fun renderDocForPresignAPI(writer: SwiftWriter, op: OperationShape, inputType: String) {
+    private fun renderDocForPresignAPI(
+        writer: SwiftWriter,
+        op: OperationShape,
+        inputType: String,
+    ) {
         writer.apply {
             write("/// Presigns the request for ${op.toUpperCamelCase()} operation with the given input object $inputType.")
             write("/// The presigned request will be valid for the given expiration, in seconds.")

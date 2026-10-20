@@ -24,17 +24,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// The message can't be sent because the account's ability to send email has been permanently restricted.
-public struct AccountSuspendedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccountSuspendedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -43,22 +43,21 @@ public struct AccountSuspendedException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource specified in your request already exists.
-public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -67,22 +66,21 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input you provided is invalid.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -91,22 +89,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource is being modified by another operation or thread.
-public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -115,22 +112,21 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There are too many instances of the specified resource type.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -139,22 +135,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource you attempted to access doesn't exist.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -163,22 +158,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Too many requests have been made to the operation.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -187,14 +181,13 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -241,8 +234,7 @@ extension PinpointEmailClientTypes {
         public init(
             sendingPoolName: Swift.String? = nil,
             tlsPolicy: PinpointEmailClientTypes.TlsPolicy? = nil
-        )
-        {
+        ) {
             self.sendingPoolName = sendingPoolName
             self.tlsPolicy = tlsPolicy
         }
@@ -261,8 +253,7 @@ extension PinpointEmailClientTypes {
         public init(
             lastFreshStart: Foundation.Date? = nil,
             reputationMetricsEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.lastFreshStart = lastFreshStart
             self.reputationMetricsEnabled = reputationMetricsEnabled
         }
@@ -278,8 +269,7 @@ extension PinpointEmailClientTypes {
 
         public init(
             sendingEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.sendingEnabled = sendingEnabled
         }
     }
@@ -307,8 +297,7 @@ extension PinpointEmailClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -325,8 +314,7 @@ extension PinpointEmailClientTypes {
 
         public init(
             customRedirectDomain: Swift.String? = nil
-        )
-        {
+        ) {
             self.customRedirectDomain = customRedirectDomain
         }
     }
@@ -355,8 +343,7 @@ public struct CreateConfigurationSetInput: Swift.Sendable {
         sendingOptions: PinpointEmailClientTypes.SendingOptions? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil,
         trackingOptions: PinpointEmailClientTypes.TrackingOptions? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.deliveryOptions = deliveryOptions
         self.reputationOptions = reputationOptions
@@ -431,8 +418,7 @@ extension PinpointEmailClientTypes {
             defaultDimensionValue: Swift.String? = nil,
             dimensionName: Swift.String? = nil,
             dimensionValueSource: PinpointEmailClientTypes.DimensionValueSource? = nil
-        )
-        {
+        ) {
             self.defaultDimensionValue = defaultDimensionValue
             self.dimensionName = dimensionName
             self.dimensionValueSource = dimensionValueSource
@@ -450,8 +436,7 @@ extension PinpointEmailClientTypes {
 
         public init(
             dimensionConfigurations: [PinpointEmailClientTypes.CloudWatchDimensionConfiguration]? = nil
-        )
-        {
+        ) {
             self.dimensionConfigurations = dimensionConfigurations
         }
     }
@@ -471,8 +456,7 @@ extension PinpointEmailClientTypes {
         public init(
             deliveryStreamArn: Swift.String? = nil,
             iamRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryStreamArn = deliveryStreamArn
             self.iamRoleArn = iamRoleArn
         }
@@ -536,8 +520,7 @@ extension PinpointEmailClientTypes {
 
         public init(
             applicationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationArn = applicationArn
         }
     }
@@ -553,8 +536,7 @@ extension PinpointEmailClientTypes {
 
         public init(
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicArn = topicArn
         }
     }
@@ -584,8 +566,7 @@ extension PinpointEmailClientTypes {
             matchingEventTypes: [PinpointEmailClientTypes.EventType]? = nil,
             pinpointDestination: PinpointEmailClientTypes.PinpointDestination? = nil,
             snsDestination: PinpointEmailClientTypes.SnsDestination? = nil
-        )
-        {
+        ) {
             self.cloudWatchDestination = cloudWatchDestination
             self.enabled = enabled
             self.kinesisFirehoseDestination = kinesisFirehoseDestination
@@ -612,8 +593,7 @@ public struct CreateConfigurationSetEventDestinationInput: Swift.Sendable {
         configurationSetName: Swift.String? = nil,
         eventDestination: PinpointEmailClientTypes.EventDestinationDefinition? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestination = eventDestination
         self.eventDestinationName = eventDestinationName
@@ -637,8 +617,7 @@ public struct CreateDedicatedIpPoolInput: Swift.Sendable {
     public init(
         poolName: Swift.String? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.poolName = poolName
         self.tags = tags
     }
@@ -651,9 +630,9 @@ public struct CreateDedicatedIpPoolOutput: Swift.Sendable {
 }
 
 /// The message can't be sent because the sending domain isn't verified.
-public struct MailFromDomainNotVerifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MailFromDomainNotVerifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -662,22 +641,21 @@ public struct MailFromDomainNotVerifiedException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The message can't be sent because it contains invalid content.
-public struct MessageRejected: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MessageRejected: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -686,22 +664,21 @@ public struct MessageRejected: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The message can't be sent because the account's ability to send email is currently paused.
-public struct SendingPausedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SendingPausedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -710,14 +687,13 @@ public struct SendingPausedException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -746,8 +722,7 @@ extension PinpointEmailClientTypes {
 
         public init(
             data: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.data = data
         }
     }
@@ -766,8 +741,7 @@ extension PinpointEmailClientTypes {
         public init(
             charset: Swift.String? = nil,
             data: Swift.String? = nil
-        )
-        {
+        ) {
             self.charset = charset
             self.data = data
         }
@@ -786,8 +760,7 @@ extension PinpointEmailClientTypes {
         public init(
             html: PinpointEmailClientTypes.Content? = nil,
             text: PinpointEmailClientTypes.Content? = nil
-        )
-        {
+        ) {
             self.html = html
             self.text = text
         }
@@ -808,8 +781,7 @@ extension PinpointEmailClientTypes {
         public init(
             body: PinpointEmailClientTypes.Body? = nil,
             subject: PinpointEmailClientTypes.Content? = nil
-        )
-        {
+        ) {
             self.body = body
             self.subject = subject
         }
@@ -827,8 +799,7 @@ extension PinpointEmailClientTypes {
         public init(
             templateArn: Swift.String? = nil,
             templateData: Swift.String? = nil
-        )
-        {
+        ) {
             self.templateArn = templateArn
             self.templateData = templateData
         }
@@ -864,8 +835,7 @@ extension PinpointEmailClientTypes {
             raw: PinpointEmailClientTypes.RawMessage? = nil,
             simple: PinpointEmailClientTypes.Message? = nil,
             template: PinpointEmailClientTypes.Template? = nil
-        )
-        {
+        ) {
             self.raw = raw
             self.simple = simple
             self.template = template
@@ -891,8 +861,7 @@ public struct CreateDeliverabilityTestReportInput: Swift.Sendable {
         fromEmailAddress: Swift.String? = nil,
         reportName: Swift.String? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.content = content
         self.fromEmailAddress = fromEmailAddress
         self.reportName = reportName
@@ -942,8 +911,7 @@ public struct CreateDeliverabilityTestReportOutput: Swift.Sendable {
     public init(
         deliverabilityTestStatus: PinpointEmailClientTypes.DeliverabilityTestStatus? = nil,
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deliverabilityTestStatus = deliverabilityTestStatus
         self.reportId = reportId
     }
@@ -960,8 +928,7 @@ public struct CreateEmailIdentityInput: Swift.Sendable {
     public init(
         emailIdentity: Swift.String? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.emailIdentity = emailIdentity
         self.tags = tags
     }
@@ -1041,8 +1008,7 @@ extension PinpointEmailClientTypes {
             signingEnabled: Swift.Bool = false,
             status: PinpointEmailClientTypes.DkimStatus? = nil,
             tokens: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.signingEnabled = signingEnabled
             self.status = status
             self.tokens = tokens
@@ -1100,8 +1066,7 @@ public struct CreateEmailIdentityOutput: Swift.Sendable {
         dkimAttributes: PinpointEmailClientTypes.DkimAttributes? = nil,
         identityType: PinpointEmailClientTypes.IdentityType? = nil,
         verifiedForSendingStatus: Swift.Bool = false
-    )
-    {
+    ) {
         self.dkimAttributes = dkimAttributes
         self.identityType = identityType
         self.verifiedForSendingStatus = verifiedForSendingStatus
@@ -1116,8 +1081,7 @@ public struct DeleteConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -1140,8 +1104,7 @@ public struct DeleteConfigurationSetEventDestinationInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestinationName = eventDestinationName
     }
@@ -1161,8 +1124,7 @@ public struct DeleteDedicatedIpPoolInput: Swift.Sendable {
 
     public init(
         poolName: Swift.String? = nil
-    )
-    {
+    ) {
         self.poolName = poolName
     }
 }
@@ -1181,8 +1143,7 @@ public struct DeleteEmailIdentityInput: Swift.Sendable {
 
     public init(
         emailIdentity: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailIdentity = emailIdentity
     }
 }
@@ -1214,8 +1175,7 @@ extension PinpointEmailClientTypes {
             max24HourSend: Swift.Double = 0.0,
             maxSendRate: Swift.Double = 0.0,
             sentLast24Hours: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.max24HourSend = max24HourSend
             self.maxSendRate = maxSendRate
             self.sentLast24Hours = sentLast24Hours
@@ -1248,8 +1208,7 @@ public struct GetAccountOutput: Swift.Sendable {
         productionAccessEnabled: Swift.Bool = false,
         sendQuota: PinpointEmailClientTypes.SendQuota? = nil,
         sendingEnabled: Swift.Bool = false
-    )
-    {
+    ) {
         self.dedicatedIpAutoWarmupEnabled = dedicatedIpAutoWarmupEnabled
         self.enforcementStatus = enforcementStatus
         self.productionAccessEnabled = productionAccessEnabled
@@ -1266,8 +1225,7 @@ public struct GetBlacklistReportsInput: Swift.Sendable {
 
     public init(
         blacklistItemNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.blacklistItemNames = blacklistItemNames
     }
 }
@@ -1287,8 +1245,7 @@ extension PinpointEmailClientTypes {
             description: Swift.String? = nil,
             listingTime: Foundation.Date? = nil,
             rblName: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.listingTime = listingTime
             self.rblName = rblName
@@ -1304,8 +1261,7 @@ public struct GetBlacklistReportsOutput: Swift.Sendable {
 
     public init(
         blacklistReport: [Swift.String: [PinpointEmailClientTypes.BlacklistEntry]]? = nil
-    )
-    {
+    ) {
         self.blacklistReport = blacklistReport
     }
 }
@@ -1318,8 +1274,7 @@ public struct GetConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -1346,8 +1301,7 @@ public struct GetConfigurationSetOutput: Swift.Sendable {
         sendingOptions: PinpointEmailClientTypes.SendingOptions? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil,
         trackingOptions: PinpointEmailClientTypes.TrackingOptions? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.deliveryOptions = deliveryOptions
         self.reputationOptions = reputationOptions
@@ -1365,8 +1319,7 @@ public struct GetConfigurationSetEventDestinationsInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -1400,8 +1353,7 @@ extension PinpointEmailClientTypes {
             name: Swift.String? = nil,
             pinpointDestination: PinpointEmailClientTypes.PinpointDestination? = nil,
             snsDestination: PinpointEmailClientTypes.SnsDestination? = nil
-        )
-        {
+        ) {
             self.cloudWatchDestination = cloudWatchDestination
             self.enabled = enabled
             self.kinesisFirehoseDestination = kinesisFirehoseDestination
@@ -1420,8 +1372,7 @@ public struct GetConfigurationSetEventDestinationsOutput: Swift.Sendable {
 
     public init(
         eventDestinations: [PinpointEmailClientTypes.EventDestination]? = nil
-    )
-    {
+    ) {
         self.eventDestinations = eventDestinations
     }
 }
@@ -1434,8 +1385,7 @@ public struct GetDedicatedIpInput: Swift.Sendable {
 
     public init(
         ip: Swift.String? = nil
-    )
-    {
+    ) {
         self.ip = ip
     }
 }
@@ -1495,8 +1445,7 @@ extension PinpointEmailClientTypes {
             poolName: Swift.String? = nil,
             warmupPercentage: Swift.Int? = nil,
             warmupStatus: PinpointEmailClientTypes.WarmupStatus? = nil
-        )
-        {
+        ) {
             self.ip = ip
             self.poolName = poolName
             self.warmupPercentage = warmupPercentage
@@ -1512,8 +1461,7 @@ public struct GetDedicatedIpOutput: Swift.Sendable {
 
     public init(
         dedicatedIp: PinpointEmailClientTypes.DedicatedIp? = nil
-    )
-    {
+    ) {
         self.dedicatedIp = dedicatedIp
     }
 }
@@ -1531,8 +1479,7 @@ public struct GetDedicatedIpsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         poolName: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
         self.poolName = poolName
@@ -1549,8 +1496,7 @@ public struct GetDedicatedIpsOutput: Swift.Sendable {
     public init(
         dedicatedIps: [PinpointEmailClientTypes.DedicatedIp]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dedicatedIps = dedicatedIps
         self.nextToken = nextToken
     }
@@ -1607,8 +1553,7 @@ extension PinpointEmailClientTypes {
         public init(
             global: Swift.Bool = false,
             trackedIsps: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.global = global
             self.trackedIsps = trackedIsps
         }
@@ -1630,8 +1575,7 @@ extension PinpointEmailClientTypes {
             domain: Swift.String? = nil,
             inboxPlacementTrackingOption: PinpointEmailClientTypes.InboxPlacementTrackingOption? = nil,
             subscriptionStartDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.domain = domain
             self.inboxPlacementTrackingOption = inboxPlacementTrackingOption
             self.subscriptionStartDate = subscriptionStartDate
@@ -1659,8 +1603,7 @@ public struct GetDeliverabilityDashboardOptionsOutput: Swift.Sendable {
         dashboardEnabled: Swift.Bool = false,
         pendingExpirationSubscribedDomains: [PinpointEmailClientTypes.DomainDeliverabilityTrackingOption]? = nil,
         subscriptionExpiryDate: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.accountStatus = accountStatus
         self.activeSubscribedDomains = activeSubscribedDomains
         self.dashboardEnabled = dashboardEnabled
@@ -1677,8 +1620,7 @@ public struct GetDeliverabilityTestReportInput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -1707,8 +1649,7 @@ extension PinpointEmailClientTypes {
             reportId: Swift.String? = nil,
             reportName: Swift.String? = nil,
             subject: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
             self.deliverabilityTestStatus = deliverabilityTestStatus
             self.fromEmailAddress = fromEmailAddress
@@ -1740,8 +1681,7 @@ extension PinpointEmailClientTypes {
             missingPercentage: Swift.Double? = nil,
             spamPercentage: Swift.Double? = nil,
             spfPercentage: Swift.Double? = nil
-        )
-        {
+        ) {
             self.dkimPercentage = dkimPercentage
             self.inboxPercentage = inboxPercentage
             self.missingPercentage = missingPercentage
@@ -1763,8 +1703,7 @@ extension PinpointEmailClientTypes {
         public init(
             ispName: Swift.String? = nil,
             placementStatistics: PinpointEmailClientTypes.PlacementStatistics? = nil
-        )
-        {
+        ) {
             self.ispName = ispName
             self.placementStatistics = placementStatistics
         }
@@ -1793,8 +1732,7 @@ public struct GetDeliverabilityTestReportOutput: Swift.Sendable {
         message: Swift.String? = nil,
         overallPlacement: PinpointEmailClientTypes.PlacementStatistics? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.deliverabilityTestReport = deliverabilityTestReport
         self.ispPlacements = ispPlacements
         self.message = message
@@ -1811,8 +1749,7 @@ public struct GetDomainDeliverabilityCampaignInput: Swift.Sendable {
 
     public init(
         campaignId: Swift.String? = nil
-    )
-    {
+    ) {
         self.campaignId = campaignId
     }
 }
@@ -1865,8 +1802,7 @@ extension PinpointEmailClientTypes {
             sendingIps: [Swift.String]? = nil,
             spamCount: Swift.Int? = nil,
             subject: Swift.String? = nil
-        )
-        {
+        ) {
             self.campaignId = campaignId
             self.deleteRate = deleteRate
             self.esps = esps
@@ -1893,8 +1829,7 @@ public struct GetDomainDeliverabilityCampaignOutput: Swift.Sendable {
 
     public init(
         domainDeliverabilityCampaign: PinpointEmailClientTypes.DomainDeliverabilityCampaign? = nil
-    )
-    {
+    ) {
         self.domainDeliverabilityCampaign = domainDeliverabilityCampaign
     }
 }
@@ -1915,8 +1850,7 @@ public struct GetDomainStatisticsReportInput: Swift.Sendable {
         domain: Swift.String? = nil,
         endDate: Foundation.Date? = nil,
         startDate: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.endDate = endDate
         self.startDate = startDate
@@ -1944,8 +1878,7 @@ extension PinpointEmailClientTypes {
             ispName: Swift.String? = nil,
             spamPercentage: Swift.Double? = nil,
             spamRawCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.inboxPercentage = inboxPercentage
             self.inboxRawCount = inboxRawCount
             self.ispName = ispName
@@ -1973,8 +1906,7 @@ extension PinpointEmailClientTypes {
             projectedInbox: Swift.Int? = nil,
             projectedSpam: Swift.Int? = nil,
             spamRawCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.inboxRawCount = inboxRawCount
             self.projectedInbox = projectedInbox
             self.projectedSpam = projectedSpam
@@ -1998,8 +1930,7 @@ extension PinpointEmailClientTypes {
             domainIspPlacements: [PinpointEmailClientTypes.DomainIspPlacement]? = nil,
             startDate: Foundation.Date? = nil,
             volumeStatistics: PinpointEmailClientTypes.VolumeStatistics? = nil
-        )
-        {
+        ) {
             self.domainIspPlacements = domainIspPlacements
             self.startDate = startDate
             self.volumeStatistics = volumeStatistics
@@ -2022,8 +1953,7 @@ extension PinpointEmailClientTypes {
             domainIspPlacements: [PinpointEmailClientTypes.DomainIspPlacement]? = nil,
             readRatePercent: Swift.Double? = nil,
             volumeStatistics: PinpointEmailClientTypes.VolumeStatistics? = nil
-        )
-        {
+        ) {
             self.domainIspPlacements = domainIspPlacements
             self.readRatePercent = readRatePercent
             self.volumeStatistics = volumeStatistics
@@ -2043,8 +1973,7 @@ public struct GetDomainStatisticsReportOutput: Swift.Sendable {
     public init(
         dailyVolumes: [PinpointEmailClientTypes.DailyVolume]? = nil,
         overallVolume: PinpointEmailClientTypes.OverallVolume? = nil
-    )
-    {
+    ) {
         self.dailyVolumes = dailyVolumes
         self.overallVolume = overallVolume
     }
@@ -2058,8 +1987,7 @@ public struct GetEmailIdentityInput: Swift.Sendable {
 
     public init(
         emailIdentity: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailIdentity = emailIdentity
     }
 }
@@ -2164,8 +2092,7 @@ extension PinpointEmailClientTypes {
             behaviorOnMxFailure: PinpointEmailClientTypes.BehaviorOnMxFailure? = nil,
             mailFromDomain: Swift.String? = nil,
             mailFromDomainStatus: PinpointEmailClientTypes.MailFromDomainStatus? = nil
-        )
-        {
+        ) {
             self.behaviorOnMxFailure = behaviorOnMxFailure
             self.mailFromDomain = mailFromDomain
             self.mailFromDomainStatus = mailFromDomainStatus
@@ -2195,8 +2122,7 @@ public struct GetEmailIdentityOutput: Swift.Sendable {
         mailFromAttributes: PinpointEmailClientTypes.MailFromAttributes? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil,
         verifiedForSendingStatus: Swift.Bool = false
-    )
-    {
+    ) {
         self.dkimAttributes = dkimAttributes
         self.feedbackForwardingStatus = feedbackForwardingStatus
         self.identityType = identityType
@@ -2216,8 +2142,7 @@ public struct ListConfigurationSetsInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
     }
@@ -2233,8 +2158,7 @@ public struct ListConfigurationSetsOutput: Swift.Sendable {
     public init(
         configurationSets: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSets = configurationSets
         self.nextToken = nextToken
     }
@@ -2250,8 +2174,7 @@ public struct ListDedicatedIpPoolsInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
     }
@@ -2267,8 +2190,7 @@ public struct ListDedicatedIpPoolsOutput: Swift.Sendable {
     public init(
         dedicatedIpPools: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dedicatedIpPools = dedicatedIpPools
         self.nextToken = nextToken
     }
@@ -2284,8 +2206,7 @@ public struct ListDeliverabilityTestReportsInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
     }
@@ -2302,8 +2223,7 @@ public struct ListDeliverabilityTestReportsOutput: Swift.Sendable {
     public init(
         deliverabilityTestReports: [PinpointEmailClientTypes.DeliverabilityTestReport]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deliverabilityTestReports = deliverabilityTestReports
         self.nextToken = nextToken
     }
@@ -2331,8 +2251,7 @@ public struct ListDomainDeliverabilityCampaignsInput: Swift.Sendable {
         pageSize: Swift.Int? = nil,
         startDate: Foundation.Date? = nil,
         subscribedDomain: Swift.String? = nil
-    )
-    {
+    ) {
         self.endDate = endDate
         self.nextToken = nextToken
         self.pageSize = pageSize
@@ -2352,8 +2271,7 @@ public struct ListDomainDeliverabilityCampaignsOutput: Swift.Sendable {
     public init(
         domainDeliverabilityCampaigns: [PinpointEmailClientTypes.DomainDeliverabilityCampaign]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainDeliverabilityCampaigns = domainDeliverabilityCampaigns
         self.nextToken = nextToken
     }
@@ -2369,8 +2287,7 @@ public struct ListEmailIdentitiesInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
     }
@@ -2397,8 +2314,7 @@ extension PinpointEmailClientTypes {
             identityName: Swift.String? = nil,
             identityType: PinpointEmailClientTypes.IdentityType? = nil,
             sendingEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.identityName = identityName
             self.identityType = identityType
             self.sendingEnabled = sendingEnabled
@@ -2416,8 +2332,7 @@ public struct ListEmailIdentitiesOutput: Swift.Sendable {
     public init(
         emailIdentities: [PinpointEmailClientTypes.IdentityInfo]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailIdentities = emailIdentities
         self.nextToken = nextToken
     }
@@ -2430,8 +2345,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2443,8 +2357,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [PinpointEmailClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2456,8 +2369,7 @@ public struct PutAccountDedicatedIpWarmupAttributesInput: Swift.Sendable {
 
     public init(
         autoWarmupEnabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.autoWarmupEnabled = autoWarmupEnabled
     }
 }
@@ -2475,8 +2387,7 @@ public struct PutAccountSendingAttributesInput: Swift.Sendable {
 
     public init(
         sendingEnabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.sendingEnabled = sendingEnabled
     }
 }
@@ -2501,8 +2412,7 @@ public struct PutConfigurationSetDeliveryOptionsInput: Swift.Sendable {
         configurationSetName: Swift.String? = nil,
         sendingPoolName: Swift.String? = nil,
         tlsPolicy: PinpointEmailClientTypes.TlsPolicy? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.sendingPoolName = sendingPoolName
         self.tlsPolicy = tlsPolicy
@@ -2526,8 +2436,7 @@ public struct PutConfigurationSetReputationOptionsInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         reputationMetricsEnabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.reputationMetricsEnabled = reputationMetricsEnabled
     }
@@ -2550,8 +2459,7 @@ public struct PutConfigurationSetSendingOptionsInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         sendingEnabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.sendingEnabled = sendingEnabled
     }
@@ -2574,8 +2482,7 @@ public struct PutConfigurationSetTrackingOptionsInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         customRedirectDomain: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.customRedirectDomain = customRedirectDomain
     }
@@ -2599,8 +2506,7 @@ public struct PutDedicatedIpInPoolInput: Swift.Sendable {
     public init(
         destinationPoolName: Swift.String? = nil,
         ip: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationPoolName = destinationPoolName
         self.ip = ip
     }
@@ -2624,8 +2530,7 @@ public struct PutDedicatedIpWarmupAttributesInput: Swift.Sendable {
     public init(
         ip: Swift.String? = nil,
         warmupPercentage: Swift.Int? = nil
-    )
-    {
+    ) {
         self.ip = ip
         self.warmupPercentage = warmupPercentage
     }
@@ -2648,8 +2553,7 @@ public struct PutDeliverabilityDashboardOptionInput: Swift.Sendable {
     public init(
         dashboardEnabled: Swift.Bool? = false,
         subscribedDomains: [PinpointEmailClientTypes.DomainDeliverabilityTrackingOption]? = nil
-    )
-    {
+    ) {
         self.dashboardEnabled = dashboardEnabled
         self.subscribedDomains = subscribedDomains
     }
@@ -2672,8 +2576,7 @@ public struct PutEmailIdentityDkimAttributesInput: Swift.Sendable {
     public init(
         emailIdentity: Swift.String? = nil,
         signingEnabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.emailIdentity = emailIdentity
         self.signingEnabled = signingEnabled
     }
@@ -2696,8 +2599,7 @@ public struct PutEmailIdentityFeedbackAttributesInput: Swift.Sendable {
     public init(
         emailForwardingEnabled: Swift.Bool? = false,
         emailIdentity: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailForwardingEnabled = emailForwardingEnabled
         self.emailIdentity = emailIdentity
     }
@@ -2729,8 +2631,7 @@ public struct PutEmailIdentityMailFromAttributesInput: Swift.Sendable {
         behaviorOnMxFailure: PinpointEmailClientTypes.BehaviorOnMxFailure? = nil,
         emailIdentity: Swift.String? = nil,
         mailFromDomain: Swift.String? = nil
-    )
-    {
+    ) {
         self.behaviorOnMxFailure = behaviorOnMxFailure
         self.emailIdentity = emailIdentity
         self.mailFromDomain = mailFromDomain
@@ -2758,8 +2659,7 @@ extension PinpointEmailClientTypes {
             bccAddresses: [Swift.String]? = nil,
             ccAddresses: [Swift.String]? = nil,
             toAddresses: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.bccAddresses = bccAddresses
             self.ccAddresses = ccAddresses
             self.toAddresses = toAddresses
@@ -2789,8 +2689,7 @@ extension PinpointEmailClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -2824,8 +2723,7 @@ public struct SendEmailInput: Swift.Sendable {
         feedbackForwardingEmailAddress: Swift.String? = nil,
         fromEmailAddress: Swift.String? = nil,
         replyToAddresses: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.content = content
         self.destination = destination
@@ -2843,8 +2741,7 @@ public struct SendEmailOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -2860,8 +2757,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [PinpointEmailClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2883,8 +2779,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2911,8 +2806,7 @@ public struct UpdateConfigurationSetEventDestinationInput: Swift.Sendable {
         configurationSetName: Swift.String? = nil,
         eventDestination: PinpointEmailClientTypes.EventDestinationDefinition? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestination = eventDestination
         self.eventDestinationName = eventDestinationName
@@ -4090,7 +3984,7 @@ enum CreateConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -4109,7 +4003,7 @@ enum CreateConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -4127,7 +4021,7 @@ enum CreateDedicatedIpPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -4145,7 +4039,7 @@ enum CreateDeliverabilityTestReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountSuspendedException": return try AccountSuspendedException.makeError(baseError: baseError)
@@ -4167,7 +4061,7 @@ enum CreateEmailIdentityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4184,7 +4078,7 @@ enum DeleteConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4201,7 +4095,7 @@ enum DeleteConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4217,7 +4111,7 @@ enum DeleteDedicatedIpPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4234,7 +4128,7 @@ enum DeleteEmailIdentityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4251,7 +4145,7 @@ enum GetAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4266,7 +4160,7 @@ enum GetBlacklistReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4282,7 +4176,7 @@ enum GetConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4298,7 +4192,7 @@ enum GetConfigurationSetEventDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4314,7 +4208,7 @@ enum GetDedicatedIpOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4330,7 +4224,7 @@ enum GetDedicatedIpsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4346,7 +4240,7 @@ enum GetDeliverabilityDashboardOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4362,7 +4256,7 @@ enum GetDeliverabilityTestReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4378,7 +4272,7 @@ enum GetDomainDeliverabilityCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4394,7 +4288,7 @@ enum GetDomainStatisticsReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4410,7 +4304,7 @@ enum GetEmailIdentityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4426,7 +4320,7 @@ enum ListConfigurationSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4441,7 +4335,7 @@ enum ListDedicatedIpPoolsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4456,7 +4350,7 @@ enum ListDeliverabilityTestReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4472,7 +4366,7 @@ enum ListDomainDeliverabilityCampaignsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4488,7 +4382,7 @@ enum ListEmailIdentitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4503,7 +4397,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4519,7 +4413,7 @@ enum PutAccountDedicatedIpWarmupAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4534,7 +4428,7 @@ enum PutAccountSendingAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4549,7 +4443,7 @@ enum PutConfigurationSetDeliveryOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4565,7 +4459,7 @@ enum PutConfigurationSetReputationOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4581,7 +4475,7 @@ enum PutConfigurationSetSendingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4597,7 +4491,7 @@ enum PutConfigurationSetTrackingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4613,7 +4507,7 @@ enum PutDedicatedIpInPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4629,7 +4523,7 @@ enum PutDedicatedIpWarmupAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4645,7 +4539,7 @@ enum PutDeliverabilityDashboardOptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -4663,7 +4557,7 @@ enum PutEmailIdentityDkimAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4679,7 +4573,7 @@ enum PutEmailIdentityFeedbackAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4695,7 +4589,7 @@ enum PutEmailIdentityMailFromAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4711,7 +4605,7 @@ enum SendEmailOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountSuspendedException": return try AccountSuspendedException.makeError(baseError: baseError)
@@ -4732,7 +4626,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4749,7 +4643,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4766,7 +4660,7 @@ enum UpdateConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4777,22 +4671,9 @@ enum UpdateConfigurationSetEventDestinationOutputError {
     }
 }
 
-extension TooManyRequestsException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyRequestsException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = AlreadyExistsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4803,9 +4684,35 @@ extension AlreadyExistsException {
     }
 }
 
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConcurrentModificationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
+        let reader = baseError.errorBodyReader
+        var value = ConcurrentModificationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4818,7 +4725,7 @@ extension LimitExceededException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4829,50 +4736,11 @@ extension NotFoundException {
     }
 }
 
-extension ConcurrentModificationException {
+extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
-        var value = ConcurrentModificationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SendingPausedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SendingPausedException {
-        let reader = baseError.errorBodyReader
-        var value = SendingPausedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension MessageRejected {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MessageRejected {
-        let reader = baseError.errorBodyReader
-        var value = MessageRejected()
+        var value = TooManyRequestsException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4883,7 +4751,7 @@ extension MessageRejected {
 
 extension AccountSuspendedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccountSuspendedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccountSuspendedException {
         let reader = baseError.errorBodyReader
         var value = AccountSuspendedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4896,7 +4764,7 @@ extension AccountSuspendedException {
 
 extension MailFromDomainNotVerifiedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MailFromDomainNotVerifiedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MailFromDomainNotVerifiedException {
         let reader = baseError.errorBodyReader
         var value = MailFromDomainNotVerifiedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4907,26 +4775,28 @@ extension MailFromDomainNotVerifiedException {
     }
 }
 
-extension PinpointEmailClientTypes.DkimAttributes {
+extension MessageRejected {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DkimAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.DkimAttributes()
-        value.signingEnabled = try reader["SigningEnabled"].readIfPresent() ?? false
-        value.status = try reader["Status"].readIfPresent()
-        value.tokens = try reader["Tokens"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MessageRejected {
+        let reader = baseError.errorBodyReader
+        var value = MessageRejected()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension PinpointEmailClientTypes.SendQuota {
+extension SendingPausedException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.SendQuota {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.SendQuota()
-        value.max24HourSend = try reader["Max24HourSend"].readIfPresent() ?? 0
-        value.maxSendRate = try reader["MaxSendRate"].readIfPresent() ?? 0
-        value.sentLast24Hours = try reader["SentLast24Hours"].readIfPresent() ?? 0
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SendingPausedException {
+        let reader = baseError.errorBodyReader
+        var value = SendingPausedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -4943,130 +4813,12 @@ extension PinpointEmailClientTypes.BlacklistEntry {
     }
 }
 
-extension PinpointEmailClientTypes.TrackingOptions {
+extension PinpointEmailClientTypes.Body {
 
-    static func write(value: PinpointEmailClientTypes.TrackingOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointEmailClientTypes.Body?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CustomRedirectDomain"].write(value.customRedirectDomain)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.TrackingOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.TrackingOptions()
-        value.customRedirectDomain = try reader["CustomRedirectDomain"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.DeliveryOptions {
-
-    static func write(value: PinpointEmailClientTypes.DeliveryOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SendingPoolName"].write(value.sendingPoolName)
-        try writer["TlsPolicy"].write(value.tlsPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DeliveryOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.DeliveryOptions()
-        value.tlsPolicy = try reader["TlsPolicy"].readIfPresent()
-        value.sendingPoolName = try reader["SendingPoolName"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.ReputationOptions {
-
-    static func write(value: PinpointEmailClientTypes.ReputationOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LastFreshStart"].writeTimestamp(value.lastFreshStart, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["ReputationMetricsEnabled"].write(value.reputationMetricsEnabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.ReputationOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.ReputationOptions()
-        value.reputationMetricsEnabled = try reader["ReputationMetricsEnabled"].readIfPresent() ?? false
-        value.lastFreshStart = try reader["LastFreshStart"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.SendingOptions {
-
-    static func write(value: PinpointEmailClientTypes.SendingOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SendingEnabled"].write(value.sendingEnabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.SendingOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.SendingOptions()
-        value.sendingEnabled = try reader["SendingEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.Tag {
-
-    static func write(value: PinpointEmailClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.EventDestination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.EventDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.EventDestination()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        value.matchingEventTypes = try reader["MatchingEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointEmailClientTypes.EventType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.kinesisFirehoseDestination = try reader["KinesisFirehoseDestination"].readIfPresent(with: PinpointEmailClientTypes.KinesisFirehoseDestination.read(from:))
-        value.cloudWatchDestination = try reader["CloudWatchDestination"].readIfPresent(with: PinpointEmailClientTypes.CloudWatchDestination.read(from:))
-        value.snsDestination = try reader["SnsDestination"].readIfPresent(with: PinpointEmailClientTypes.SnsDestination.read(from:))
-        value.pinpointDestination = try reader["PinpointDestination"].readIfPresent(with: PinpointEmailClientTypes.PinpointDestination.read(from:))
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.PinpointDestination {
-
-    static func write(value: PinpointEmailClientTypes.PinpointDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationArn"].write(value.applicationArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.PinpointDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.PinpointDestination()
-        value.applicationArn = try reader["ApplicationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.SnsDestination {
-
-    static func write(value: PinpointEmailClientTypes.SnsDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.SnsDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.SnsDestination()
-        value.topicArn = try reader["TopicArn"].readIfPresent() ?? ""
-        return value
+        try writer["Html"].write(value.html, with: PinpointEmailClientTypes.Content.write(value:to:))
+        try writer["Text"].write(value.text, with: PinpointEmailClientTypes.Content.write(value:to:))
     }
 }
 
@@ -5104,19 +4856,23 @@ extension PinpointEmailClientTypes.CloudWatchDimensionConfiguration {
     }
 }
 
-extension PinpointEmailClientTypes.KinesisFirehoseDestination {
+extension PinpointEmailClientTypes.Content {
 
-    static func write(value: PinpointEmailClientTypes.KinesisFirehoseDestination?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointEmailClientTypes.Content?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DeliveryStreamArn"].write(value.deliveryStreamArn)
-        try writer["IamRoleArn"].write(value.iamRoleArn)
+        try writer["Charset"].write(value.charset)
+        try writer["Data"].write(value.data)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.KinesisFirehoseDestination {
+extension PinpointEmailClientTypes.DailyVolume {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DailyVolume {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.KinesisFirehoseDestination()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
-        value.deliveryStreamArn = try reader["DeliveryStreamArn"].readIfPresent() ?? ""
+        var value = PinpointEmailClientTypes.DailyVolume()
+        value.startDate = try reader["StartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.volumeStatistics = try reader["VolumeStatistics"].readIfPresent(with: PinpointEmailClientTypes.VolumeStatistics.read(from:))
+        value.domainIspPlacements = try reader["DomainIspPlacements"].readListIfPresent(memberReadingClosure: PinpointEmailClientTypes.DomainIspPlacement.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5130,42 +4886,6 @@ extension PinpointEmailClientTypes.DedicatedIp {
         value.warmupStatus = try reader["WarmupStatus"].readIfPresent() ?? .sdkUnknown("")
         value.warmupPercentage = try reader["WarmupPercentage"].readIfPresent() ?? 0
         value.poolName = try reader["PoolName"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.DomainDeliverabilityTrackingOption {
-
-    static func write(value: PinpointEmailClientTypes.DomainDeliverabilityTrackingOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Domain"].write(value.domain)
-        try writer["InboxPlacementTrackingOption"].write(value.inboxPlacementTrackingOption, with: PinpointEmailClientTypes.InboxPlacementTrackingOption.write(value:to:))
-        try writer["SubscriptionStartDate"].writeTimestamp(value.subscriptionStartDate, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DomainDeliverabilityTrackingOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.DomainDeliverabilityTrackingOption()
-        value.domain = try reader["Domain"].readIfPresent()
-        value.subscriptionStartDate = try reader["SubscriptionStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.inboxPlacementTrackingOption = try reader["InboxPlacementTrackingOption"].readIfPresent(with: PinpointEmailClientTypes.InboxPlacementTrackingOption.read(from:))
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.InboxPlacementTrackingOption {
-
-    static func write(value: PinpointEmailClientTypes.InboxPlacementTrackingOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Global"].write(value.global)
-        try writer["TrackedIsps"].writeList(value.trackedIsps, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.InboxPlacementTrackingOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.InboxPlacementTrackingOption()
-        value.global = try reader["Global"].readIfPresent() ?? false
-        value.trackedIsps = try reader["TrackedIsps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5185,27 +4905,41 @@ extension PinpointEmailClientTypes.DeliverabilityTestReport {
     }
 }
 
-extension PinpointEmailClientTypes.PlacementStatistics {
+extension PinpointEmailClientTypes.DeliveryOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.PlacementStatistics {
+    static func write(value: PinpointEmailClientTypes.DeliveryOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SendingPoolName"].write(value.sendingPoolName)
+        try writer["TlsPolicy"].write(value.tlsPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DeliveryOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.PlacementStatistics()
-        value.inboxPercentage = try reader["InboxPercentage"].readIfPresent()
-        value.spamPercentage = try reader["SpamPercentage"].readIfPresent()
-        value.missingPercentage = try reader["MissingPercentage"].readIfPresent()
-        value.spfPercentage = try reader["SpfPercentage"].readIfPresent()
-        value.dkimPercentage = try reader["DkimPercentage"].readIfPresent()
+        var value = PinpointEmailClientTypes.DeliveryOptions()
+        value.tlsPolicy = try reader["TlsPolicy"].readIfPresent()
+        value.sendingPoolName = try reader["SendingPoolName"].readIfPresent()
         return value
     }
 }
 
-extension PinpointEmailClientTypes.IspPlacement {
+extension PinpointEmailClientTypes.Destination {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.IspPlacement {
+    static func write(value: PinpointEmailClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BccAddresses"].writeList(value.bccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CcAddresses"].writeList(value.ccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ToAddresses"].writeList(value.toAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension PinpointEmailClientTypes.DkimAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DkimAttributes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.IspPlacement()
-        value.ispName = try reader["IspName"].readIfPresent()
-        value.placementStatistics = try reader["PlacementStatistics"].readIfPresent(with: PinpointEmailClientTypes.PlacementStatistics.read(from:))
+        var value = PinpointEmailClientTypes.DkimAttributes()
+        value.signingEnabled = try reader["SigningEnabled"].readIfPresent() ?? false
+        value.status = try reader["Status"].readIfPresent()
+        value.tokens = try reader["Tokens"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5233,14 +4967,21 @@ extension PinpointEmailClientTypes.DomainDeliverabilityCampaign {
     }
 }
 
-extension PinpointEmailClientTypes.OverallVolume {
+extension PinpointEmailClientTypes.DomainDeliverabilityTrackingOption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.OverallVolume {
+    static func write(value: PinpointEmailClientTypes.DomainDeliverabilityTrackingOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Domain"].write(value.domain)
+        try writer["InboxPlacementTrackingOption"].write(value.inboxPlacementTrackingOption, with: PinpointEmailClientTypes.InboxPlacementTrackingOption.write(value:to:))
+        try writer["SubscriptionStartDate"].writeTimestamp(value.subscriptionStartDate, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DomainDeliverabilityTrackingOption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.OverallVolume()
-        value.volumeStatistics = try reader["VolumeStatistics"].readIfPresent(with: PinpointEmailClientTypes.VolumeStatistics.read(from:))
-        value.readRatePercent = try reader["ReadRatePercent"].readIfPresent()
-        value.domainIspPlacements = try reader["DomainIspPlacements"].readListIfPresent(memberReadingClosure: PinpointEmailClientTypes.DomainIspPlacement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = PinpointEmailClientTypes.DomainDeliverabilityTrackingOption()
+        value.domain = try reader["Domain"].readIfPresent()
+        value.subscriptionStartDate = try reader["SubscriptionStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inboxPlacementTrackingOption = try reader["InboxPlacementTrackingOption"].readIfPresent(with: PinpointEmailClientTypes.InboxPlacementTrackingOption.read(from:))
         return value
     }
 }
@@ -5259,51 +5000,28 @@ extension PinpointEmailClientTypes.DomainIspPlacement {
     }
 }
 
-extension PinpointEmailClientTypes.VolumeStatistics {
+extension PinpointEmailClientTypes.EmailContent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.VolumeStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.VolumeStatistics()
-        value.inboxRawCount = try reader["InboxRawCount"].readIfPresent()
-        value.spamRawCount = try reader["SpamRawCount"].readIfPresent()
-        value.projectedInbox = try reader["ProjectedInbox"].readIfPresent()
-        value.projectedSpam = try reader["ProjectedSpam"].readIfPresent()
-        return value
+    static func write(value: PinpointEmailClientTypes.EmailContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Raw"].write(value.raw, with: PinpointEmailClientTypes.RawMessage.write(value:to:))
+        try writer["Simple"].write(value.simple, with: PinpointEmailClientTypes.Message.write(value:to:))
+        try writer["Template"].write(value.template, with: PinpointEmailClientTypes.Template.write(value:to:))
     }
 }
 
-extension PinpointEmailClientTypes.DailyVolume {
+extension PinpointEmailClientTypes.EventDestination {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.DailyVolume {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.EventDestination {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.DailyVolume()
-        value.startDate = try reader["StartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.volumeStatistics = try reader["VolumeStatistics"].readIfPresent(with: PinpointEmailClientTypes.VolumeStatistics.read(from:))
-        value.domainIspPlacements = try reader["DomainIspPlacements"].readListIfPresent(memberReadingClosure: PinpointEmailClientTypes.DomainIspPlacement.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.MailFromAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.MailFromAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.MailFromAttributes()
-        value.mailFromDomain = try reader["MailFromDomain"].readIfPresent() ?? ""
-        value.mailFromDomainStatus = try reader["MailFromDomainStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.behaviorOnMxFailure = try reader["BehaviorOnMxFailure"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension PinpointEmailClientTypes.IdentityInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.IdentityInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointEmailClientTypes.IdentityInfo()
-        value.identityType = try reader["IdentityType"].readIfPresent()
-        value.identityName = try reader["IdentityName"].readIfPresent()
-        value.sendingEnabled = try reader["SendingEnabled"].readIfPresent() ?? false
+        var value = PinpointEmailClientTypes.EventDestination()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.matchingEventTypes = try reader["MatchingEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointEmailClientTypes.EventType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.kinesisFirehoseDestination = try reader["KinesisFirehoseDestination"].readIfPresent(with: PinpointEmailClientTypes.KinesisFirehoseDestination.read(from:))
+        value.cloudWatchDestination = try reader["CloudWatchDestination"].readIfPresent(with: PinpointEmailClientTypes.CloudWatchDestination.read(from:))
+        value.snsDestination = try reader["SnsDestination"].readIfPresent(with: PinpointEmailClientTypes.SnsDestination.read(from:))
+        value.pinpointDestination = try reader["PinpointDestination"].readIfPresent(with: PinpointEmailClientTypes.PinpointDestination.read(from:))
         return value
     }
 }
@@ -5321,30 +5039,72 @@ extension PinpointEmailClientTypes.EventDestinationDefinition {
     }
 }
 
-extension PinpointEmailClientTypes.EmailContent {
+extension PinpointEmailClientTypes.IdentityInfo {
 
-    static func write(value: PinpointEmailClientTypes.EmailContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Raw"].write(value.raw, with: PinpointEmailClientTypes.RawMessage.write(value:to:))
-        try writer["Simple"].write(value.simple, with: PinpointEmailClientTypes.Message.write(value:to:))
-        try writer["Template"].write(value.template, with: PinpointEmailClientTypes.Template.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.IdentityInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.IdentityInfo()
+        value.identityType = try reader["IdentityType"].readIfPresent()
+        value.identityName = try reader["IdentityName"].readIfPresent()
+        value.sendingEnabled = try reader["SendingEnabled"].readIfPresent() ?? false
+        return value
     }
 }
 
-extension PinpointEmailClientTypes.Template {
+extension PinpointEmailClientTypes.InboxPlacementTrackingOption {
 
-    static func write(value: PinpointEmailClientTypes.Template?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointEmailClientTypes.InboxPlacementTrackingOption?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["TemplateArn"].write(value.templateArn)
-        try writer["TemplateData"].write(value.templateData)
+        try writer["Global"].write(value.global)
+        try writer["TrackedIsps"].writeList(value.trackedIsps, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.InboxPlacementTrackingOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.InboxPlacementTrackingOption()
+        value.global = try reader["Global"].readIfPresent() ?? false
+        value.trackedIsps = try reader["TrackedIsps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension PinpointEmailClientTypes.RawMessage {
+extension PinpointEmailClientTypes.IspPlacement {
 
-    static func write(value: PinpointEmailClientTypes.RawMessage?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.IspPlacement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.IspPlacement()
+        value.ispName = try reader["IspName"].readIfPresent()
+        value.placementStatistics = try reader["PlacementStatistics"].readIfPresent(with: PinpointEmailClientTypes.PlacementStatistics.read(from:))
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.KinesisFirehoseDestination {
+
+    static func write(value: PinpointEmailClientTypes.KinesisFirehoseDestination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Data"].write(value.data)
+        try writer["DeliveryStreamArn"].write(value.deliveryStreamArn)
+        try writer["IamRoleArn"].write(value.iamRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.KinesisFirehoseDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.KinesisFirehoseDestination()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
+        value.deliveryStreamArn = try reader["DeliveryStreamArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.MailFromAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.MailFromAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.MailFromAttributes()
+        value.mailFromDomain = try reader["MailFromDomain"].readIfPresent() ?? ""
+        value.mailFromDomainStatus = try reader["MailFromDomainStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.behaviorOnMxFailure = try reader["BehaviorOnMxFailure"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -5357,40 +5117,174 @@ extension PinpointEmailClientTypes.Message {
     }
 }
 
-extension PinpointEmailClientTypes.Body {
-
-    static func write(value: PinpointEmailClientTypes.Body?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Html"].write(value.html, with: PinpointEmailClientTypes.Content.write(value:to:))
-        try writer["Text"].write(value.text, with: PinpointEmailClientTypes.Content.write(value:to:))
-    }
-}
-
-extension PinpointEmailClientTypes.Content {
-
-    static func write(value: PinpointEmailClientTypes.Content?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Charset"].write(value.charset)
-        try writer["Data"].write(value.data)
-    }
-}
-
-extension PinpointEmailClientTypes.Destination {
-
-    static func write(value: PinpointEmailClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BccAddresses"].writeList(value.bccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CcAddresses"].writeList(value.ccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ToAddresses"].writeList(value.toAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
 extension PinpointEmailClientTypes.MessageTag {
 
     static func write(value: PinpointEmailClientTypes.MessageTag?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Name"].write(value.name)
         try writer["Value"].write(value.value)
+    }
+}
+
+extension PinpointEmailClientTypes.OverallVolume {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.OverallVolume {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.OverallVolume()
+        value.volumeStatistics = try reader["VolumeStatistics"].readIfPresent(with: PinpointEmailClientTypes.VolumeStatistics.read(from:))
+        value.readRatePercent = try reader["ReadRatePercent"].readIfPresent()
+        value.domainIspPlacements = try reader["DomainIspPlacements"].readListIfPresent(memberReadingClosure: PinpointEmailClientTypes.DomainIspPlacement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.PinpointDestination {
+
+    static func write(value: PinpointEmailClientTypes.PinpointDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationArn"].write(value.applicationArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.PinpointDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.PinpointDestination()
+        value.applicationArn = try reader["ApplicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.PlacementStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.PlacementStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.PlacementStatistics()
+        value.inboxPercentage = try reader["InboxPercentage"].readIfPresent()
+        value.spamPercentage = try reader["SpamPercentage"].readIfPresent()
+        value.missingPercentage = try reader["MissingPercentage"].readIfPresent()
+        value.spfPercentage = try reader["SpfPercentage"].readIfPresent()
+        value.dkimPercentage = try reader["DkimPercentage"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.RawMessage {
+
+    static func write(value: PinpointEmailClientTypes.RawMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Data"].write(value.data)
+    }
+}
+
+extension PinpointEmailClientTypes.ReputationOptions {
+
+    static func write(value: PinpointEmailClientTypes.ReputationOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LastFreshStart"].writeTimestamp(value.lastFreshStart, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["ReputationMetricsEnabled"].write(value.reputationMetricsEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.ReputationOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.ReputationOptions()
+        value.reputationMetricsEnabled = try reader["ReputationMetricsEnabled"].readIfPresent() ?? false
+        value.lastFreshStart = try reader["LastFreshStart"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.SendingOptions {
+
+    static func write(value: PinpointEmailClientTypes.SendingOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SendingEnabled"].write(value.sendingEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.SendingOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.SendingOptions()
+        value.sendingEnabled = try reader["SendingEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.SendQuota {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.SendQuota {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.SendQuota()
+        value.max24HourSend = try reader["Max24HourSend"].readIfPresent() ?? 0
+        value.maxSendRate = try reader["MaxSendRate"].readIfPresent() ?? 0
+        value.sentLast24Hours = try reader["SentLast24Hours"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.SnsDestination {
+
+    static func write(value: PinpointEmailClientTypes.SnsDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.SnsDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.SnsDestination()
+        value.topicArn = try reader["TopicArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.Tag {
+
+    static func write(value: PinpointEmailClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.Template {
+
+    static func write(value: PinpointEmailClientTypes.Template?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TemplateArn"].write(value.templateArn)
+        try writer["TemplateData"].write(value.templateData)
+    }
+}
+
+extension PinpointEmailClientTypes.TrackingOptions {
+
+    static func write(value: PinpointEmailClientTypes.TrackingOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomRedirectDomain"].write(value.customRedirectDomain)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.TrackingOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.TrackingOptions()
+        value.customRedirectDomain = try reader["CustomRedirectDomain"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PinpointEmailClientTypes.VolumeStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointEmailClientTypes.VolumeStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointEmailClientTypes.VolumeStatistics()
+        value.inboxRawCount = try reader["InboxRawCount"].readIfPresent()
+        value.spamRawCount = try reader["SpamRawCount"].readIfPresent()
+        value.projectedInbox = try reader["ProjectedInbox"].readIfPresent()
+        value.projectedSpam = try reader["ProjectedSpam"].readIfPresent()
+        return value
     }
 }
 

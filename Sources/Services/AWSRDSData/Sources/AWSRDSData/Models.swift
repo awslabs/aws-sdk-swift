@@ -18,18 +18,20 @@ import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyReadWrite) import func SmithyReadWrite.listReadingClosure
 @_spi(SmithyReadWrite) import func SmithyReadWrite.listWritingClosure
+@_spi(SmithyReadWrite) import func SmithyReadWrite.optionalFormOf
+@_spi(SmithyReadWrite) import func SmithyReadWrite.sparseFormOf
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 /// You don't have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -38,22 +40,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// There is an error in the call or in a SQL statement. (This error only appears in calls from Aurora Serverless v1 databases.)
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// There is an error in the call or in a SQL statement. This exception is deprecated.
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message returned by this BadRequestException error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -63,22 +64,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There was an error in processing the SQL statement.
-public struct DatabaseErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DatabaseErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -87,22 +87,21 @@ public struct DatabaseErrorException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The DB cluster doesn't have a DB instance.
-public struct DatabaseNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DatabaseNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -111,35 +110,57 @@ public struct DatabaseNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// A request was cancelled because the Aurora Serverless DB instance was paused. The Data API request automatically resumes the DB instance. Wait a few seconds and try again.
+public struct DatabaseResumingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DatabaseResumingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
         self.properties.message = message
     }
 }
 
 /// The writer instance in the DB cluster isn't available.
-public struct DatabaseUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DatabaseUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "DatabaseUnavailableException" }
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init() { }
 }
 
 /// There are insufficient privileges to make the call.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message returned by this ForbiddenException error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -149,22 +170,21 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The HTTP endpoint for using RDS Data API isn't enabled for the DB cluster.
-public struct HttpEndpointNotEnabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HttpEndpointNotEnabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -173,35 +193,57 @@ public struct HttpEndpointNotEnabledException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An internal error occurred.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "InternalServerErrorException" }
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init() { }
 }
 
-/// The Secrets Manager secret used with the request isn't valid.
-public struct InvalidSecretException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The resource is in an invalid state.
+public struct InvalidResourceStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidResourceStateException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The Secrets Manager secret used with the request isn't valid.
+public struct InvalidSecretException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -210,14 +252,13 @@ public struct InvalidSecretException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -229,9 +270,9 @@ public struct InvalidSecretException: ClientRuntime.ModeledError, AWSClientRunti
 /// * The secret provided wasn't found.
 ///
 /// * The secret couldn't be decrypted.
-public struct SecretsErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SecretsErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -240,35 +281,34 @@ public struct SecretsErrorException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The service specified by the resourceArn parameter isn't available.
-public struct ServiceUnavailableError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "ServiceUnavailableError" }
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init() { }
 }
 
 /// The execution of the SQL statement timed out.
-public struct StatementTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct StatementTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The database connection ID that executed the SQL statement.
         public internal(set) var dbConnectionId: Swift.Int = 0
         /// The error message returned by this StatementTimeoutException error.
@@ -280,24 +320,23 @@ public struct StatementTimeoutException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         dbConnectionId: Swift.Int = 0,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.dbConnectionId = dbConnectionId
         self.properties.message = message
     }
 }
 
 /// The transaction ID wasn't found.
-public struct TransactionNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TransactionNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -306,14 +345,13 @@ public struct TransactionNotFoundException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -377,8 +415,7 @@ public struct BeginTransactionInput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         schema: Swift.String? = nil,
         secretArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.database = database
         self.resourceArn = resourceArn
         self.schema = schema
@@ -393,8 +430,7 @@ public struct BeginTransactionOutput: Swift.Sendable {
 
     public init(
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionId = transactionId
     }
 }
@@ -447,8 +483,7 @@ extension RDSDataClientTypes {
             tableName: Swift.String? = nil,
             type: Swift.Int = 0,
             typeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.arrayBaseColumnType = arrayBaseColumnType
             self.isAutoIncrement = isAutoIncrement
             self.isCaseSensitive = isCaseSensitive
@@ -468,9 +503,9 @@ extension RDSDataClientTypes {
 }
 
 /// The resourceArn, secretArn, or transactionId value can't be found.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error message returned by this NotFoundException error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -480,14 +515,13 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -508,8 +542,7 @@ public struct CommitTransactionInput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         secretArn: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.secretArn = secretArn
         self.transactionId = transactionId
@@ -523,8 +556,7 @@ public struct CommitTransactionOutput: Swift.Sendable {
 
     public init(
         transactionStatus: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionStatus = transactionStatus
     }
 }
@@ -565,9 +597,9 @@ extension RDSDataClientTypes {
 /// * It contained a multidimensional array.
 ///
 /// * The size was too large.
-public struct UnsupportedResultException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedResultException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -576,14 +608,13 @@ public struct UnsupportedResultException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -658,8 +689,7 @@ extension RDSDataClientTypes {
         public init(
             decimalReturnType: RDSDataClientTypes.DecimalReturnType? = nil,
             longReturnType: RDSDataClientTypes.LongReturnType? = nil
-        )
-        {
+        ) {
             self.decimalReturnType = decimalReturnType
             self.longReturnType = longReturnType
         }
@@ -682,8 +712,7 @@ public struct RollbackTransactionInput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         secretArn: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.secretArn = secretArn
         self.transactionId = transactionId
@@ -697,8 +726,7 @@ public struct RollbackTransactionOutput: Swift.Sendable {
 
     public init(
         transactionStatus: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionStatus = transactionStatus
     }
 }
@@ -707,16 +735,16 @@ extension RDSDataClientTypes {
 
     /// Contains an array.
     public indirect enum ArrayValue: Swift.Sendable {
-        /// An array of Boolean values.
-        case booleanvalues([Swift.Bool])
-        /// An array of integers.
-        case longvalues([Swift.Int])
-        /// An array of floating-point numbers.
-        case doublevalues([Swift.Double])
-        /// An array of strings.
-        case stringvalues([Swift.String])
-        /// An array of arrays.
-        case arrayvalues([RDSDataClientTypes.ArrayValue])
+        /// An array of Boolean values. Can contain null values.
+        case booleanvalues([Swift.Bool?])
+        /// An array of integers. Can contain null values.
+        case longvalues([Swift.Int?])
+        /// An array of floating-point numbers. Can contain null values.
+        case doublevalues([Swift.Double?])
+        /// An array of strings. Can contain null values.
+        case stringvalues([Swift.String?])
+        /// An array of arrays. Can contain null values.
+        case arrayvalues([RDSDataClientTypes.ArrayValue?])
         case sdkUnknown(Swift.String)
     }
 }
@@ -770,8 +798,7 @@ extension RDSDataClientTypes {
             name: Swift.String? = nil,
             typeHint: RDSDataClientTypes.TypeHint? = nil,
             value: RDSDataClientTypes.Field? = nil
-        )
-        {
+        ) {
             self.name = name
             self.typeHint = typeHint
             self.value = value
@@ -788,8 +815,7 @@ extension RDSDataClientTypes {
 
         public init(
             generatedFields: [RDSDataClientTypes.Field]? = nil
-        )
-        {
+        ) {
             self.generatedFields = generatedFields
         }
     }
@@ -814,7 +840,7 @@ public struct ExecuteStatementInput: Swift.Sendable {
     public var resultSetOptions: RDSDataClientTypes.ResultSetOptions?
     /// The name of the database schema. Currently, the schema parameter isn't supported.
     public var schema: Swift.String?
-    /// The ARN of the secret that enables access to the DB cluster. Enter the database user name and password for the credentials in the secret. For information about creating the secret, see [Create a database secret](https://docs.aws.amazon.com/secretsmanager/latest/userguide/create_database_secret.html).
+    /// The ARN of the secret that enables access to the DB cluster. Enter the database user name and password for the credentials in the secret. For information about creating the secret, see [Create a database secret](https://docs.aws.amazon.com/secretsmanager/latest/userguide/create_database_secret.html). When you use the CLI on Linux to reference a secret created in the RDS console, the ARN might include special characters like rds!cluster. If you enclose the ARN in double quotes, the ! character might trigger a shell expansion error, such as -bash: !cluster: event not found. To avoid this, escape the exclamation mark (\!) in the ARN or enclose the entire ARN in single quotes (') instead of double quotes. Alternatively, disable shell history expansion by running set +H before you execute the command.
     /// This member is required.
     public var secretArn: Swift.String?
     /// The SQL statement to run.
@@ -835,8 +861,7 @@ public struct ExecuteStatementInput: Swift.Sendable {
         secretArn: Swift.String? = nil,
         sql: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.continueAfterTimeout = continueAfterTimeout
         self.database = database
         self.formatRecordsAs = formatRecordsAs
@@ -886,8 +911,7 @@ public struct BatchExecuteStatementInput: Swift.Sendable {
         secretArn: Swift.String? = nil,
         sql: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.database = database
         self.parameterSets = parameterSets
         self.resourceArn = resourceArn
@@ -905,8 +929,7 @@ public struct BatchExecuteStatementOutput: Swift.Sendable {
 
     public init(
         updateResults: [RDSDataClientTypes.UpdateResult]? = nil
-    )
-    {
+    ) {
         self.updateResults = updateResults
     }
 }
@@ -930,8 +953,7 @@ public struct ExecuteStatementOutput: Swift.Sendable {
         generatedFields: [RDSDataClientTypes.Field]? = nil,
         numberOfRecordsUpdated: Swift.Int = 0,
         records: [[RDSDataClientTypes.Field]]? = nil
-    )
-    {
+    ) {
         self.columnMetadata = columnMetadata
         self.formattedRecords = formattedRecords
         self.generatedFields = generatedFields
@@ -1107,17 +1129,19 @@ enum BatchExecuteStatementOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "DatabaseErrorException": return try DatabaseErrorException.makeError(baseError: baseError)
             case "DatabaseNotFoundException": return try DatabaseNotFoundException.makeError(baseError: baseError)
+            case "DatabaseResumingException": return try DatabaseResumingException.makeError(baseError: baseError)
             case "DatabaseUnavailableException": return try DatabaseUnavailableException.makeError(baseError: baseError)
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "HttpEndpointNotEnabledException": return try HttpEndpointNotEnabledException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "InvalidResourceStateException": return try InvalidResourceStateException.makeError(baseError: baseError)
             case "InvalidSecretException": return try InvalidSecretException.makeError(baseError: baseError)
             case "SecretsErrorException": return try SecretsErrorException.makeError(baseError: baseError)
             case "ServiceUnavailableError": return try ServiceUnavailableError.makeError(baseError: baseError)
@@ -1133,17 +1157,19 @@ enum BeginTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "DatabaseErrorException": return try DatabaseErrorException.makeError(baseError: baseError)
             case "DatabaseNotFoundException": return try DatabaseNotFoundException.makeError(baseError: baseError)
+            case "DatabaseResumingException": return try DatabaseResumingException.makeError(baseError: baseError)
             case "DatabaseUnavailableException": return try DatabaseUnavailableException.makeError(baseError: baseError)
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "HttpEndpointNotEnabledException": return try HttpEndpointNotEnabledException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "InvalidResourceStateException": return try InvalidResourceStateException.makeError(baseError: baseError)
             case "InvalidSecretException": return try InvalidSecretException.makeError(baseError: baseError)
             case "SecretsErrorException": return try SecretsErrorException.makeError(baseError: baseError)
             case "ServiceUnavailableError": return try ServiceUnavailableError.makeError(baseError: baseError)
@@ -1159,7 +1185,7 @@ enum CommitTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1170,6 +1196,7 @@ enum CommitTransactionOutputError {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "HttpEndpointNotEnabledException": return try HttpEndpointNotEnabledException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "InvalidResourceStateException": return try InvalidResourceStateException.makeError(baseError: baseError)
             case "InvalidSecretException": return try InvalidSecretException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "SecretsErrorException": return try SecretsErrorException.makeError(baseError: baseError)
@@ -1186,17 +1213,19 @@ enum ExecuteStatementOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "DatabaseErrorException": return try DatabaseErrorException.makeError(baseError: baseError)
             case "DatabaseNotFoundException": return try DatabaseNotFoundException.makeError(baseError: baseError)
+            case "DatabaseResumingException": return try DatabaseResumingException.makeError(baseError: baseError)
             case "DatabaseUnavailableException": return try DatabaseUnavailableException.makeError(baseError: baseError)
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "HttpEndpointNotEnabledException": return try HttpEndpointNotEnabledException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "InvalidResourceStateException": return try InvalidResourceStateException.makeError(baseError: baseError)
             case "InvalidSecretException": return try InvalidSecretException.makeError(baseError: baseError)
             case "SecretsErrorException": return try SecretsErrorException.makeError(baseError: baseError)
             case "ServiceUnavailableError": return try ServiceUnavailableError.makeError(baseError: baseError)
@@ -1213,7 +1242,7 @@ enum RollbackTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1224,6 +1253,7 @@ enum RollbackTransactionOutputError {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "HttpEndpointNotEnabledException": return try HttpEndpointNotEnabledException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "InvalidResourceStateException": return try InvalidResourceStateException.makeError(baseError: baseError)
             case "InvalidSecretException": return try InvalidSecretException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "SecretsErrorException": return try SecretsErrorException.makeError(baseError: baseError)
@@ -1235,33 +1265,9 @@ enum RollbackTransactionOutputError {
     }
 }
 
-extension DatabaseNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DatabaseNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = DatabaseNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension DatabaseUnavailableException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DatabaseUnavailableException {
-        var value = DatabaseUnavailableException()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1272,11 +1278,11 @@ extension AccessDeniedException {
     }
 }
 
-extension TransactionNotFoundException {
+extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TransactionNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
-        var value = TransactionNotFoundException()
+        var value = BadRequestException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -1287,7 +1293,7 @@ extension TransactionNotFoundException {
 
 extension DatabaseErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DatabaseErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DatabaseErrorException {
         let reader = baseError.errorBodyReader
         var value = DatabaseErrorException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1298,9 +1304,59 @@ extension DatabaseErrorException {
     }
 }
 
+extension DatabaseNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DatabaseNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = DatabaseNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DatabaseResumingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DatabaseResumingException {
+        let reader = baseError.errorBodyReader
+        var value = DatabaseResumingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DatabaseUnavailableException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DatabaseUnavailableException {
+        var value = DatabaseUnavailableException()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ForbiddenException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
+        let reader = baseError.errorBodyReader
+        var value = ForbiddenException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension HttpEndpointNotEnabledException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> HttpEndpointNotEnabledException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> HttpEndpointNotEnabledException {
         let reader = baseError.errorBodyReader
         var value = HttpEndpointNotEnabledException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1313,8 +1369,58 @@ extension HttpEndpointNotEnabledException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         var value = InternalServerErrorException()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidResourceStateException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidResourceStateException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidResourceStateException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidSecretException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidSecretException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidSecretException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SecretsErrorException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SecretsErrorException {
+        let reader = baseError.errorBodyReader
+        var value = SecretsErrorException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceUnavailableError {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableError {
+        var value = ServiceUnavailableError()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -1324,7 +1430,7 @@ extension InternalServerErrorException {
 
 extension StatementTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> StatementTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> StatementTimeoutException {
         let reader = baseError.errorBodyReader
         var value = StatementTimeoutException()
         value.properties.dbConnectionId = try reader["dbConnectionId"].readIfPresent() ?? 0
@@ -1336,61 +1442,11 @@ extension StatementTimeoutException {
     }
 }
 
-extension ServiceUnavailableError {
+extension TransactionNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableError {
-        var value = ServiceUnavailableError()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidSecretException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidSecretException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TransactionNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = InvalidSecretException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ForbiddenException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
-        let reader = baseError.errorBodyReader
-        var value = ForbiddenException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SecretsErrorException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SecretsErrorException {
-        let reader = baseError.errorBodyReader
-        var value = SecretsErrorException()
+        var value = TransactionNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -1401,7 +1457,7 @@ extension SecretsErrorException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1414,7 +1470,7 @@ extension NotFoundException {
 
 extension UnsupportedResultException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedResultException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedResultException {
         let reader = baseError.errorBodyReader
         var value = UnsupportedResultException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1425,12 +1481,65 @@ extension UnsupportedResultException {
     }
 }
 
-extension RDSDataClientTypes.UpdateResult {
+extension RDSDataClientTypes.ArrayValue {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> RDSDataClientTypes.UpdateResult {
+    static func write(value: RDSDataClientTypes.ArrayValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .arrayvalues(arrayvalues):
+                try writer["arrayValues"].writeList(arrayvalues, memberWritingClosure: SmithyReadWrite.sparseFormOf(writingClosure: RDSDataClientTypes.ArrayValue.write(value:to:)), memberNodeInfo: "member", isFlattened: false)
+            case let .booleanvalues(booleanvalues):
+                try writer["booleanValues"].writeList(booleanvalues, memberWritingClosure: SmithyReadWrite.sparseFormOf(writingClosure: SmithyReadWrite.WritingClosures.writeBool(value:to:)), memberNodeInfo: "member", isFlattened: false)
+            case let .doublevalues(doublevalues):
+                try writer["doubleValues"].writeList(doublevalues, memberWritingClosure: SmithyReadWrite.sparseFormOf(writingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:)), memberNodeInfo: "member", isFlattened: false)
+            case let .longvalues(longvalues):
+                try writer["longValues"].writeList(longvalues, memberWritingClosure: SmithyReadWrite.sparseFormOf(writingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:)), memberNodeInfo: "member", isFlattened: false)
+            case let .stringvalues(stringvalues):
+                try writer["stringValues"].writeList(stringvalues, memberWritingClosure: SmithyReadWrite.sparseFormOf(writingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:)), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RDSDataClientTypes.ArrayValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RDSDataClientTypes.UpdateResult()
-        value.generatedFields = try reader["generatedFields"].readListIfPresent(memberReadingClosure: RDSDataClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "booleanValues":
+                return .booleanvalues(try reader["booleanValues"].readList(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readBool(from:)), memberNodeInfo: "member", isFlattened: false))
+            case "longValues":
+                return .longvalues(try reader["longValues"].readList(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readInt(from:)), memberNodeInfo: "member", isFlattened: false))
+            case "doubleValues":
+                return .doublevalues(try reader["doubleValues"].readList(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:)), memberNodeInfo: "member", isFlattened: false))
+            case "stringValues":
+                return .stringvalues(try reader["stringValues"].readList(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), memberNodeInfo: "member", isFlattened: false))
+            case "arrayValues":
+                return .arrayvalues(try reader["arrayValues"].readList(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: RDSDataClientTypes.ArrayValue.read(from:)), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension RDSDataClientTypes.ColumnMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RDSDataClientTypes.ColumnMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSDataClientTypes.ColumnMetadata()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent() ?? 0
+        value.typeName = try reader["typeName"].readIfPresent()
+        value.label = try reader["label"].readIfPresent()
+        value.schemaName = try reader["schemaName"].readIfPresent()
+        value.tableName = try reader["tableName"].readIfPresent()
+        value.isAutoIncrement = try reader["isAutoIncrement"].readIfPresent() ?? false
+        value.isSigned = try reader["isSigned"].readIfPresent() ?? false
+        value.isCurrency = try reader["isCurrency"].readIfPresent() ?? false
+        value.isCaseSensitive = try reader["isCaseSensitive"].readIfPresent() ?? false
+        value.nullable = try reader["nullable"].readIfPresent() ?? 0
+        value.precision = try reader["precision"].readIfPresent() ?? 0
+        value.scale = try reader["scale"].readIfPresent() ?? 0
+        value.arrayBaseColumnType = try reader["arrayBaseColumnType"].readIfPresent() ?? 0
         return value
     }
 }
@@ -1483,66 +1592,12 @@ extension RDSDataClientTypes.Field {
     }
 }
 
-extension RDSDataClientTypes.ArrayValue {
+extension RDSDataClientTypes.ResultSetOptions {
 
-    static func write(value: RDSDataClientTypes.ArrayValue?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: RDSDataClientTypes.ResultSetOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .arrayvalues(arrayvalues):
-                try writer["arrayValues"].writeList(arrayvalues, memberWritingClosure: RDSDataClientTypes.ArrayValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .booleanvalues(booleanvalues):
-                try writer["booleanValues"].writeList(booleanvalues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeBool(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .doublevalues(doublevalues):
-                try writer["doubleValues"].writeList(doublevalues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .longvalues(longvalues):
-                try writer["longValues"].writeList(longvalues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .stringvalues(stringvalues):
-                try writer["stringValues"].writeList(stringvalues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RDSDataClientTypes.ArrayValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "booleanValues":
-                return .booleanvalues(try reader["booleanValues"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readBool(from:), memberNodeInfo: "member", isFlattened: false))
-            case "longValues":
-                return .longvalues(try reader["longValues"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false))
-            case "doubleValues":
-                return .doublevalues(try reader["doubleValues"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false))
-            case "stringValues":
-                return .stringvalues(try reader["stringValues"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
-            case "arrayValues":
-                return .arrayvalues(try reader["arrayValues"].readList(memberReadingClosure: RDSDataClientTypes.ArrayValue.read(from:), memberNodeInfo: "member", isFlattened: false))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension RDSDataClientTypes.ColumnMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RDSDataClientTypes.ColumnMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RDSDataClientTypes.ColumnMetadata()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent() ?? 0
-        value.typeName = try reader["typeName"].readIfPresent()
-        value.label = try reader["label"].readIfPresent()
-        value.schemaName = try reader["schemaName"].readIfPresent()
-        value.tableName = try reader["tableName"].readIfPresent()
-        value.isAutoIncrement = try reader["isAutoIncrement"].readIfPresent() ?? false
-        value.isSigned = try reader["isSigned"].readIfPresent() ?? false
-        value.isCurrency = try reader["isCurrency"].readIfPresent() ?? false
-        value.isCaseSensitive = try reader["isCaseSensitive"].readIfPresent() ?? false
-        value.nullable = try reader["nullable"].readIfPresent() ?? 0
-        value.precision = try reader["precision"].readIfPresent() ?? 0
-        value.scale = try reader["scale"].readIfPresent() ?? 0
-        value.arrayBaseColumnType = try reader["arrayBaseColumnType"].readIfPresent() ?? 0
-        return value
+        try writer["decimalReturnType"].write(value.decimalReturnType)
+        try writer["longReturnType"].write(value.longReturnType)
     }
 }
 
@@ -1556,12 +1611,13 @@ extension RDSDataClientTypes.SqlParameter {
     }
 }
 
-extension RDSDataClientTypes.ResultSetOptions {
+extension RDSDataClientTypes.UpdateResult {
 
-    static func write(value: RDSDataClientTypes.ResultSetOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["decimalReturnType"].write(value.decimalReturnType)
-        try writer["longReturnType"].write(value.longReturnType)
+    static func read(from reader: SmithyJSON.Reader) throws -> RDSDataClientTypes.UpdateResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RDSDataClientTypes.UpdateResult()
+        value.generatedFields = try reader["generatedFields"].readListIfPresent(memberReadingClosure: RDSDataClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.timestreamquery#Timestream_20181101",
+    "modelPath": "codegen/sdk-codegen/aws-models/timestream-query.json"
+}

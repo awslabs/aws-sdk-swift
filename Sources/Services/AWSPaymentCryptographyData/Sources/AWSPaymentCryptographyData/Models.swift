@@ -18,13 +18,13 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -33,14 +33,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -59,8 +58,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             currentEncryptedPinBlock: Swift.String? = nil,
             currentPinPekIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.currentEncryptedPinBlock = currentEncryptedPinBlock
             self.currentPinPekIdentifier = currentPinPekIdentifier
         }
@@ -130,8 +128,7 @@ extension PaymentCryptographyDataClientTypes {
             majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode? = nil,
             panSequenceNumber: Swift.String? = nil,
             primaryAccountNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.authorizationRequestKeyIdentifier = authorizationRequestKeyIdentifier
             self.currentPinAttributes = currentPinAttributes
@@ -157,8 +154,7 @@ extension PaymentCryptographyDataClientTypes {
 
         public init(
             cardExpiryDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.cardExpiryDate = cardExpiryDate
         }
     }
@@ -183,8 +179,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             cardExpiryDate: Swift.String? = nil,
             serviceCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.cardExpiryDate = cardExpiryDate
             self.serviceCode = serviceCode
         }
@@ -194,6 +189,162 @@ extension PaymentCryptographyDataClientTypes {
 extension PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion2: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "AmexCardSecurityCodeVersion2(cardExpiryDate: \"CONTENT_REDACTED\", serviceCode: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    public enum SymmetricKeyAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aes128
+        case aes192
+        case aes256
+        case hmacSha224
+        case hmacSha256
+        case hmacSha384
+        case hmacSha512
+        case tdes2key
+        case tdes3key
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SymmetricKeyAlgorithm] {
+            return [
+                .aes128,
+                .aes192,
+                .aes256,
+                .hmacSha224,
+                .hmacSha256,
+                .hmacSha384,
+                .hmacSha512,
+                .tdes2key,
+                .tdes3key
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aes128: return "AES_128"
+            case .aes192: return "AES_192"
+            case .aes256: return "AES_256"
+            case .hmacSha224: return "HMAC_SHA224"
+            case .hmacSha256: return "HMAC_SHA256"
+            case .hmacSha384: return "HMAC_SHA384"
+            case .hmacSha512: return "HMAC_SHA512"
+            case .tdes2key: return "TDES_2KEY"
+            case .tdes3key: return "TDES_3KEY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    public enum RandomKeyMaxLength: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bytes16
+        case bytes24
+        case bytes8
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RandomKeyMaxLength] {
+            return [
+                .bytes16,
+                .bytes24,
+                .bytes8
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bytes16: return "BYTES_16"
+            case .bytes24: return "BYTES_24"
+            case .bytes8: return "BYTES_8"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information for generating a KEK validation request during node-to-node initialization.
+    public struct KekValidationRequest: Swift.Sendable {
+        /// The key derivation algorithm to use for generating a KEK validation request.
+        /// This member is required.
+        public var deriveKeyAlgorithm: PaymentCryptographyDataClientTypes.SymmetricKeyAlgorithm?
+        /// The maximum length of the random key to generate for a KEK validation request.
+        public var randomKeyMaxLength: PaymentCryptographyDataClientTypes.RandomKeyMaxLength?
+
+        public init(
+            deriveKeyAlgorithm: PaymentCryptographyDataClientTypes.SymmetricKeyAlgorithm? = nil,
+            randomKeyMaxLength: PaymentCryptographyDataClientTypes.RandomKeyMaxLength? = nil
+        ) {
+            self.deriveKeyAlgorithm = deriveKeyAlgorithm
+            self.randomKeyMaxLength = randomKeyMaxLength
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information for generating a KEK validation response during node-to-node initialization.
+    public struct KekValidationResponse: Swift.Sendable {
+        /// The random key send value received from the initiating node to generate a KEK validation response.
+        /// This member is required.
+        public var randomKeySend: Swift.String?
+
+        public init(
+            randomKeySend: Swift.String? = nil
+        ) {
+            self.randomKeySend = randomKeySend
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.KekValidationResponse: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "KekValidationResponse(randomKeySend: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information for generating a random key for KEK validation to perform node-to-node initialization.
+    public enum As2805KekValidationType: Swift.Sendable {
+        /// Parameter information for generating a KEK validation request during node-to-node initialization.
+        case kekvalidationrequest(PaymentCryptographyDataClientTypes.KekValidationRequest)
+        /// Parameter information for generating a KEK validation response during node-to-node initialization.
+        case kekvalidationresponse(PaymentCryptographyDataClientTypes.KekValidationResponse)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information to use a PEK derived using AS2805.
+    public struct As2805PekDerivationAttributes: Swift.Sendable {
+        /// The system trace audit number for the transaction.
+        /// This member is required.
+        public var systemTraceAuditNumber: Swift.String?
+        /// The transaction amount for the transaction.
+        /// This member is required.
+        public var transactionAmount: Swift.String?
+
+        public init(
+            systemTraceAuditNumber: Swift.String? = nil,
+            transactionAmount: Swift.String? = nil
+        ) {
+            self.systemTraceAuditNumber = systemTraceAuditNumber
+            self.transactionAmount = transactionAmount
+        }
+    }
 }
 
 extension PaymentCryptographyDataClientTypes {
@@ -240,8 +391,7 @@ extension PaymentCryptographyDataClientTypes {
 
         public init(
             paddingType: PaymentCryptographyDataClientTypes.PaddingType? = nil
-        )
-        {
+        ) {
             self.paddingType = paddingType
         }
     }
@@ -265,8 +415,7 @@ extension PaymentCryptographyDataClientTypes {
             applicationTransactionCounter: Swift.String? = nil,
             panSequenceNumber: Swift.String? = nil,
             unpredictableNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.panSequenceNumber = panSequenceNumber
             self.unpredictableNumber = unpredictableNumber
@@ -288,8 +437,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             cardExpiryDate: Swift.String? = nil,
             serviceCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.cardExpiryDate = cardExpiryDate
             self.serviceCode = serviceCode
         }
@@ -311,8 +459,7 @@ extension PaymentCryptographyDataClientTypes {
 
         public init(
             cardExpiryDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.cardExpiryDate = cardExpiryDate
         }
     }
@@ -345,8 +492,7 @@ extension PaymentCryptographyDataClientTypes {
             panSequenceNumber: Swift.String? = nil,
             trackData: Swift.String? = nil,
             unpredictableNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.panSequenceNumber = panSequenceNumber
             self.trackData = trackData
@@ -382,8 +528,7 @@ extension PaymentCryptographyDataClientTypes {
             cardExpiryDate: Swift.String? = nil,
             panSequenceNumber: Swift.String? = nil,
             serviceCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.cardExpiryDate = cardExpiryDate
             self.panSequenceNumber = panSequenceNumber
@@ -437,8 +582,7 @@ extension PaymentCryptographyDataClientTypes {
             applicationTransactionCounter: Swift.String? = nil,
             cardExpiryDate: Swift.String? = nil,
             unpredictableNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.cardExpiryDate = cardExpiryDate
             self.unpredictableNumber = unpredictableNumber
@@ -485,8 +629,7 @@ extension PaymentCryptographyDataClientTypes {
 
         public init(
             authResponseCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.authResponseCode = authResponseCode
         }
     }
@@ -505,8 +648,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             cardStatusUpdate: Swift.String? = nil,
             proprietaryAuthenticationData: Swift.String? = nil
-        )
-        {
+        ) {
             self.cardStatusUpdate = cardStatusUpdate
             self.proprietaryAuthenticationData = proprietaryAuthenticationData
         }
@@ -531,9 +673,9 @@ extension PaymentCryptographyDataClientTypes {
 }
 
 /// The request processing has failed because of an unknown error, exception, or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -542,22 +684,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to an invalid resource error.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The resource that is missing.
         public internal(set) var resourceId: Swift.String? = nil
     }
@@ -567,22 +708,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.resourceId = resourceId
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -591,14 +731,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -617,8 +756,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             message: Swift.String? = nil,
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.path = path
         }
@@ -626,9 +764,9 @@ extension PaymentCryptographyDataClientTypes {
 }
 
 /// The request was denied due to an invalid request error.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The request was denied due to an invalid request error.
         public internal(set) var fieldList: [PaymentCryptographyDataClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -640,15 +778,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [PaymentCryptographyDataClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
     }
@@ -775,8 +912,7 @@ extension PaymentCryptographyDataClientTypes {
             initializationVector: Swift.String? = nil,
             keySerialNumber: Swift.String? = nil,
             mode: PaymentCryptographyDataClientTypes.DukptEncryptionMode? = nil
-        )
-        {
+        ) {
             self.dukptKeyDerivationType = dukptKeyDerivationType
             self.dukptKeyVariant = dukptKeyVariant
             self.initializationVector = initializationVector
@@ -877,8 +1013,7 @@ extension PaymentCryptographyDataClientTypes {
             panSequenceNumber: Swift.String? = nil,
             primaryAccountNumber: Swift.String? = nil,
             sessionDerivationData: Swift.String? = nil
-        )
-        {
+        ) {
             self.initializationVector = initializationVector
             self.majorKeyDerivationMode = majorKeyDerivationMode
             self.mode = mode
@@ -957,8 +1092,7 @@ extension PaymentCryptographyDataClientTypes {
             initializationVector: Swift.String? = nil,
             mode: PaymentCryptographyDataClientTypes.EncryptionMode? = nil,
             paddingType: PaymentCryptographyDataClientTypes.PaddingType? = nil
-        )
-        {
+        ) {
             self.initializationVector = initializationVector
             self.mode = mode
             self.paddingType = paddingType
@@ -992,12 +1126,16 @@ extension PaymentCryptographyDataClientTypes {
     public enum KeyCheckValueAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ansiX924
         case cmac
+        case hmac
+        case sha1
         case sdkUnknown(Swift.String)
 
         public static var allCases: [KeyCheckValueAlgorithm] {
             return [
                 .ansiX924,
-                .cmac
+                .cmac,
+                .hmac,
+                .sha1
             ]
         }
 
@@ -1010,44 +1148,8 @@ extension PaymentCryptographyDataClientTypes {
             switch self {
             case .ansiX924: return "ANSI_X9_24"
             case .cmac: return "CMAC"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    public enum SymmetricKeyAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case aes128
-        case aes192
-        case aes256
-        case tdes2key
-        case tdes3key
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [SymmetricKeyAlgorithm] {
-            return [
-                .aes128,
-                .aes192,
-                .aes256,
-                .tdes2key,
-                .tdes3key
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .aes128: return "AES_128"
-            case .aes192: return "AES_192"
-            case .aes256: return "AES_256"
-            case .tdes2key: return "TDES_2KEY"
-            case .tdes3key: return "TDES_3KEY"
+            case .hmac: return "HMAC"
+            case .sha1: return "SHA_1"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1145,8 +1247,7 @@ extension PaymentCryptographyDataClientTypes {
             keyDerivationHashAlgorithm: PaymentCryptographyDataClientTypes.KeyDerivationHashAlgorithm? = nil,
             publicKeyCertificate: Swift.String? = nil,
             sharedInformation: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateAuthorityPublicKeyIdentifier = certificateAuthorityPublicKeyIdentifier
             self.keyAlgorithm = keyAlgorithm
             self.keyDerivationFunction = keyDerivationFunction
@@ -1155,11 +1256,6 @@ extension PaymentCryptographyDataClientTypes {
             self.sharedInformation = sharedInformation
         }
     }
-}
-
-extension PaymentCryptographyDataClientTypes.EcdhDerivationAttributes: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "EcdhDerivationAttributes(certificateAuthorityPublicKeyIdentifier: \(Swift.String(describing: certificateAuthorityPublicKeyIdentifier)), keyAlgorithm: \(Swift.String(describing: keyAlgorithm)), keyDerivationFunction: \(Swift.String(describing: keyDerivationFunction)), keyDerivationHashAlgorithm: \(Swift.String(describing: keyDerivationHashAlgorithm)), sharedInformation: \(Swift.String(describing: sharedInformation)), publicKeyCertificate: \"CONTENT_REDACTED\")"}
 }
 
 extension PaymentCryptographyDataClientTypes {
@@ -1187,8 +1283,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             keyCheckValueAlgorithm: PaymentCryptographyDataClientTypes.KeyCheckValueAlgorithm? = nil,
             wrappedKeyMaterial: PaymentCryptographyDataClientTypes.WrappedKeyMaterial? = nil
-        )
-        {
+        ) {
             self.keyCheckValueAlgorithm = keyCheckValueAlgorithm
             self.wrappedKeyMaterial = wrappedKeyMaterial
         }
@@ -1213,8 +1308,7 @@ public struct DecryptDataInput: Swift.Sendable {
         decryptionAttributes: PaymentCryptographyDataClientTypes.EncryptionDecryptionAttributes? = nil,
         keyIdentifier: Swift.String? = nil,
         wrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil
-    )
-    {
+    ) {
         self.cipherText = cipherText
         self.decryptionAttributes = decryptionAttributes
         self.keyIdentifier = keyIdentifier
@@ -1242,8 +1336,7 @@ public struct DecryptDataOutput: Swift.Sendable {
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil,
         plainText: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
         self.plainText = plainText
@@ -1277,8 +1370,7 @@ extension PaymentCryptographyDataClientTypes {
             majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode? = nil,
             panSequenceNumber: Swift.String? = nil,
             primaryAccountNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.majorKeyDerivationMode = majorKeyDerivationMode
             self.panSequenceNumber = panSequenceNumber
@@ -1384,8 +1476,7 @@ extension PaymentCryptographyDataClientTypes {
             pinBlockLengthPosition: PaymentCryptographyDataClientTypes.PinBlockLengthPosition? = nil,
             pinBlockPaddingType: PaymentCryptographyDataClientTypes.PinBlockPaddingType? = nil,
             primaryAccountNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationCryptogram = applicationCryptogram
             self.majorKeyDerivationMode = majorKeyDerivationMode
             self.mode = mode
@@ -1424,8 +1515,7 @@ extension PaymentCryptographyDataClientTypes {
             majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode? = nil,
             panSequenceNumber: Swift.String? = nil,
             primaryAccountNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationCryptogram = applicationCryptogram
             self.majorKeyDerivationMode = majorKeyDerivationMode
             self.panSequenceNumber = panSequenceNumber
@@ -1468,8 +1558,7 @@ extension PaymentCryptographyDataClientTypes {
             majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode? = nil,
             panSequenceNumber: Swift.String? = nil,
             primaryAccountNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTransactionCounter = applicationTransactionCounter
             self.authorizationRequestKeyIdentifier = authorizationRequestKeyIdentifier
             self.currentPinAttributes = currentPinAttributes
@@ -1505,6 +1594,16 @@ extension PaymentCryptographyDataClientTypes {
 
 extension PaymentCryptographyDataClientTypes {
 
+    /// The shared information used when deriving a key using ECDH.
+    public enum DiffieHellmanDerivationData: Swift.Sendable {
+        /// A string containing information that binds the ECDH derived key to the two parties involved or to the context of the key. It may include details like identities of the two parties deriving the key, context of the operation, session IDs, and optionally a nonce. It must not contain zero bytes. It is not recommended to reuse shared information for multiple ECDH key derivations, as it could result in derived key material being the same across different derivations.
+        case sharedinformation(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
     /// Parameters that are used for Derived Unique Key Per Transaction (DUKPT) derivation algorithm.
     public struct DukptAttributes: Swift.Sendable {
         /// The key type derived using DUKPT from a Base Derivation Key (BDK) and Key Serial Number (KSN). This must be less than or equal to the strength of the BDK. For example, you can't use AES_128 as a derivation type for a BDK of AES_128 or TDES_2KEY.
@@ -1517,8 +1616,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             dukptDerivationType: PaymentCryptographyDataClientTypes.DukptDerivationType? = nil,
             keySerialNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.dukptDerivationType = dukptDerivationType
             self.keySerialNumber = keySerialNumber
         }
@@ -1541,8 +1639,7 @@ extension PaymentCryptographyDataClientTypes {
             dukptKeyDerivationType: PaymentCryptographyDataClientTypes.DukptDerivationType? = nil,
             dukptKeyVariant: PaymentCryptographyDataClientTypes.DukptKeyVariant? = nil,
             keySerialNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.dukptKeyDerivationType = dukptKeyDerivationType
             self.dukptKeyVariant = dukptKeyVariant
             self.keySerialNumber = keySerialNumber
@@ -1568,8 +1665,7 @@ public struct EncryptDataInput: Swift.Sendable {
         keyIdentifier: Swift.String? = nil,
         plainText: Swift.String? = nil,
         wrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil
-    )
-    {
+    ) {
         self.encryptionAttributes = encryptionAttributes
         self.keyIdentifier = keyIdentifier
         self.plainText = plainText
@@ -1596,8 +1692,7 @@ public struct EncryptDataOutput: Swift.Sendable {
         cipherText: Swift.String? = nil,
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.cipherText = cipherText
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
@@ -1607,6 +1702,349 @@ public struct EncryptDataOutput: Swift.Sendable {
 extension EncryptDataOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "EncryptDataOutput(keyArn: \(Swift.String(describing: keyArn)), keyCheckValue: \(Swift.String(describing: keyCheckValue)), cipherText: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    public enum RandomKeySendVariantMask: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case variantMask82
+        case variantMask82c0
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RandomKeySendVariantMask] {
+            return [
+                .variantMask82,
+                .variantMask82c0
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .variantMask82: return "VARIANT_MASK_82"
+            case .variantMask82c0: return "VARIANT_MASK_82C0"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GenerateAs2805KekValidationInput: Swift.Sendable {
+    /// Defines whether to generate a KEK validation request or KEK validation response for node-to-node initialization.
+    /// This member is required.
+    public var kekValidationType: PaymentCryptographyDataClientTypes.As2805KekValidationType?
+    /// The keyARN of sending KEK that Amazon Web Services Payment Cryptography uses for node-to-node initialization
+    /// This member is required.
+    public var keyIdentifier: Swift.String?
+    /// The key variant to use for generating a random key for KEK validation during node-to-node initialization.
+    /// This member is required.
+    public var randomKeySendVariantMask: PaymentCryptographyDataClientTypes.RandomKeySendVariantMask?
+
+    public init(
+        kekValidationType: PaymentCryptographyDataClientTypes.As2805KekValidationType? = nil,
+        keyIdentifier: Swift.String? = nil,
+        randomKeySendVariantMask: PaymentCryptographyDataClientTypes.RandomKeySendVariantMask? = nil
+    ) {
+        self.kekValidationType = kekValidationType
+        self.keyIdentifier = keyIdentifier
+        self.randomKeySendVariantMask = randomKeySendVariantMask
+    }
+}
+
+public struct GenerateAs2805KekValidationOutput: Swift.Sendable {
+    /// The keyARN of sending KEK that Amazon Web Services Payment Cryptography validates for node-to-node initialization
+    /// This member is required.
+    public var keyArn: Swift.String?
+    /// The key check value (KCV) of the sending KEK that Amazon Web Services Payment Cryptography validates for node-to-node initialization.
+    /// This member is required.
+    public var keyCheckValue: Swift.String?
+    /// The random key generated for receiving KEK validation. The initiating node sends this key to its partner node for validation.
+    /// This member is required.
+    public var randomKeyReceive: Swift.String?
+    /// The random key generated for sending KEK validation.
+    /// This member is required.
+    public var randomKeySend: Swift.String?
+
+    public init(
+        keyArn: Swift.String? = nil,
+        keyCheckValue: Swift.String? = nil,
+        randomKeyReceive: Swift.String? = nil,
+        randomKeySend: Swift.String? = nil
+    ) {
+        self.keyArn = keyArn
+        self.keyCheckValue = keyCheckValue
+        self.randomKeyReceive = randomKeyReceive
+        self.randomKeySend = randomKeySend
+    }
+}
+
+extension GenerateAs2805KekValidationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GenerateAs2805KekValidationOutput(keyArn: \(Swift.String(describing: keyArn)), keyCheckValue: \(Swift.String(describing: keyCheckValue)), randomKeyReceive: \"CONTENT_REDACTED\", randomKeySend: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive session key for an Amex payment card.
+    public struct SessionKeyAmex: Swift.Sendable {
+        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
+        /// This member is required.
+        public var panSequenceNumber: Swift.String?
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+
+        public init(
+            panSequenceNumber: Swift.String? = nil,
+            primaryAccountNumber: Swift.String? = nil
+        ) {
+            self.panSequenceNumber = panSequenceNumber
+            self.primaryAccountNumber = primaryAccountNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyAmex: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionKeyAmex(panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive session key for an Emv2000 payment card for ARQC verification.
+    public struct SessionKeyEmv2000: Swift.Sendable {
+        /// The transaction counter that is provided by the terminal during transaction processing.
+        /// This member is required.
+        public var applicationTransactionCounter: Swift.String?
+        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
+        /// This member is required.
+        public var panSequenceNumber: Swift.String?
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+
+        public init(
+            applicationTransactionCounter: Swift.String? = nil,
+            panSequenceNumber: Swift.String? = nil,
+            primaryAccountNumber: Swift.String? = nil
+        ) {
+            self.applicationTransactionCounter = applicationTransactionCounter
+            self.panSequenceNumber = panSequenceNumber
+            self.primaryAccountNumber = primaryAccountNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyEmv2000: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionKeyEmv2000(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive session key for an Emv common payment card for ARQC verification.
+    public struct SessionKeyEmvCommon: Swift.Sendable {
+        /// The transaction counter that is provided by the terminal during transaction processing.
+        /// This member is required.
+        public var applicationTransactionCounter: Swift.String?
+        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
+        /// This member is required.
+        public var panSequenceNumber: Swift.String?
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+
+        public init(
+            applicationTransactionCounter: Swift.String? = nil,
+            panSequenceNumber: Swift.String? = nil,
+            primaryAccountNumber: Swift.String? = nil
+        ) {
+            self.applicationTransactionCounter = applicationTransactionCounter
+            self.panSequenceNumber = panSequenceNumber
+            self.primaryAccountNumber = primaryAccountNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyEmvCommon: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionKeyEmvCommon(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive session key for Mastercard payment card for ARQC verification.
+    public struct SessionKeyMastercard: Swift.Sendable {
+        /// The transaction counter that is provided by the terminal during transaction processing.
+        /// This member is required.
+        public var applicationTransactionCounter: Swift.String?
+        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
+        /// This member is required.
+        public var panSequenceNumber: Swift.String?
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+        /// A random number generated by the issuer.
+        /// This member is required.
+        public var unpredictableNumber: Swift.String?
+
+        public init(
+            applicationTransactionCounter: Swift.String? = nil,
+            panSequenceNumber: Swift.String? = nil,
+            primaryAccountNumber: Swift.String? = nil,
+            unpredictableNumber: Swift.String? = nil
+        ) {
+            self.applicationTransactionCounter = applicationTransactionCounter
+            self.panSequenceNumber = panSequenceNumber
+            self.primaryAccountNumber = primaryAccountNumber
+            self.unpredictableNumber = unpredictableNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyMastercard: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionKeyMastercard(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), unpredictableNumber: \(Swift.String(describing: unpredictableNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive session key for a UnionPay payment card for Authorization Request Cryptogram (ARQC) generation and verification.
+    public struct SessionKeyUnionPay: Swift.Sendable {
+        /// The transaction counter that the terminal provides during transaction processing. This value is in hexadecimal format. For example, enter a decimal counter of 109 as 006D.
+        /// This member is required.
+        public var applicationTransactionCounter: Swift.String?
+        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN). If not used, enter 00.
+        /// This member is required.
+        public var panSequenceNumber: Swift.String?
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+
+        public init(
+            applicationTransactionCounter: Swift.String? = nil,
+            panSequenceNumber: Swift.String? = nil,
+            primaryAccountNumber: Swift.String? = nil
+        ) {
+            self.applicationTransactionCounter = applicationTransactionCounter
+            self.panSequenceNumber = panSequenceNumber
+            self.primaryAccountNumber = primaryAccountNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyUnionPay: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionKeyUnionPay(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive session key for Visa payment card for ARQC verification.
+    public struct SessionKeyVisa: Swift.Sendable {
+        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
+        /// This member is required.
+        public var panSequenceNumber: Swift.String?
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+
+        public init(
+            panSequenceNumber: Swift.String? = nil,
+            primaryAccountNumber: Swift.String? = nil
+        ) {
+            self.panSequenceNumber = panSequenceNumber
+            self.primaryAccountNumber = primaryAccountNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyVisa: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionKeyVisa(panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters to derive a session key for Authorization Response Cryptogram (ARQC) verification.
+    public enum SessionKeyDerivation: Swift.Sendable {
+        /// Parameters to derive session key for an Emv common payment card for ARQC verification.
+        case emvcommon(PaymentCryptographyDataClientTypes.SessionKeyEmvCommon)
+        /// Parameters to derive session key for a Mastercard payment card for ARQC verification.
+        case mastercard(PaymentCryptographyDataClientTypes.SessionKeyMastercard)
+        /// Parameters to derive session key for an Emv2000 payment card for ARQC verification.
+        case emv2000(PaymentCryptographyDataClientTypes.SessionKeyEmv2000)
+        /// Parameters to derive session key for an Amex payment card for ARQC verification.
+        case amex(PaymentCryptographyDataClientTypes.SessionKeyAmex)
+        /// Parameters to derive session key for a Visa payment cardfor ARQC verification.
+        case visa(PaymentCryptographyDataClientTypes.SessionKeyVisa)
+        /// Parameters to derive session key for a UnionPay payment card for Authorization Request Cryptogram (ARQC) generation and verification.
+        case unionpay(PaymentCryptographyDataClientTypes.SessionKeyUnionPay)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct GenerateAuthRequestCryptogramInput: Swift.Sendable {
+    /// The keyARN of the IMK-AC (TR31_E0_EMV_MKEY_APP_CRYPTOGRAMS) that Amazon Web Services Payment Cryptography uses to generate the ARQC.
+    /// This member is required.
+    public var keyIdentifier: Swift.String?
+    /// The method to use when deriving the major encryption key for ARQC generation within Amazon Web Services Payment Cryptography.
+    /// This member is required.
+    public var majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode?
+    /// The attributes and values to use for deriving a session key for ARQC generation within Amazon Web Services Payment Cryptography.
+    /// This member is required.
+    public var sessionKeyDerivationAttributes: PaymentCryptographyDataClientTypes.SessionKeyDerivation?
+    /// The transaction data that Amazon Web Services Payment Cryptography uses for ARQC generation. The same transaction data is used for ARQC verification by the issuer using [VerifyAuthRequestCryptogram].
+    /// This member is required.
+    public var transactionData: Swift.String?
+
+    public init(
+        keyIdentifier: Swift.String? = nil,
+        majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode? = nil,
+        sessionKeyDerivationAttributes: PaymentCryptographyDataClientTypes.SessionKeyDerivation? = nil,
+        transactionData: Swift.String? = nil
+    ) {
+        self.keyIdentifier = keyIdentifier
+        self.majorKeyDerivationMode = majorKeyDerivationMode
+        self.sessionKeyDerivationAttributes = sessionKeyDerivationAttributes
+        self.transactionData = transactionData
+    }
+}
+
+extension GenerateAuthRequestCryptogramInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GenerateAuthRequestCryptogramInput(keyIdentifier: \(Swift.String(describing: keyIdentifier)), majorKeyDerivationMode: \(Swift.String(describing: majorKeyDerivationMode)), sessionKeyDerivationAttributes: \(Swift.String(describing: sessionKeyDerivationAttributes)), transactionData: \"CONTENT_REDACTED\")"}
+}
+
+public struct GenerateAuthRequestCryptogramOutput: Swift.Sendable {
+    /// The Authorization Request Cryptogram (ARQC) generated by Amazon Web Services Payment Cryptography using the specified key and transaction data.
+    /// This member is required.
+    public var authRequestCryptogram: Swift.String?
+    /// The keyARN of the IMK-AC that Amazon Web Services Payment Cryptography uses for ARQC generation.
+    /// This member is required.
+    public var keyArn: Swift.String?
+    /// The key check value (KCV) of the encryption key. The KCV is used to check if all parties holding a given key have the same key or to detect that a key has changed. Amazon Web Services Payment Cryptography computes the KCV according to the CMAC specification.
+    /// This member is required.
+    public var keyCheckValue: Swift.String?
+
+    public init(
+        authRequestCryptogram: Swift.String? = nil,
+        keyArn: Swift.String? = nil,
+        keyCheckValue: Swift.String? = nil
+    ) {
+        self.authRequestCryptogram = authRequestCryptogram
+        self.keyArn = keyArn
+        self.keyCheckValue = keyCheckValue
+    }
+}
+
+extension GenerateAuthRequestCryptogramOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GenerateAuthRequestCryptogramOutput(keyArn: \(Swift.String(describing: keyArn)), keyCheckValue: \(Swift.String(describing: keyCheckValue)), authRequestCryptogram: \"CONTENT_REDACTED\")"}
 }
 
 public struct GenerateCardValidationDataInput: Swift.Sendable {
@@ -1627,8 +2065,7 @@ public struct GenerateCardValidationDataInput: Swift.Sendable {
         keyIdentifier: Swift.String? = nil,
         primaryAccountNumber: Swift.String? = nil,
         validationDataLength: Swift.Int? = nil
-    )
-    {
+    ) {
         self.generationAttributes = generationAttributes
         self.keyIdentifier = keyIdentifier
         self.primaryAccountNumber = primaryAccountNumber
@@ -1656,8 +2093,7 @@ public struct GenerateCardValidationDataOutput: Swift.Sendable {
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil,
         validationData: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
         self.validationData = validationData
@@ -1672,7 +2108,9 @@ extension GenerateCardValidationDataOutput: Swift.CustomDebugStringConvertible {
 extension PaymentCryptographyDataClientTypes {
 
     public enum MacAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case as280541
         case cmac
+        case hmac
         case hmacSha224
         case hmacSha256
         case hmacSha384
@@ -1683,7 +2121,9 @@ extension PaymentCryptographyDataClientTypes {
 
         public static var allCases: [MacAlgorithm] {
             return [
+                .as280541,
                 .cmac,
+                .hmac,
                 .hmacSha224,
                 .hmacSha256,
                 .hmacSha384,
@@ -1700,7 +2140,9 @@ extension PaymentCryptographyDataClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .as280541: return "AS2805_4_1"
             case .cmac: return "CMAC"
+            case .hmac: return "HMAC"
             case .hmacSha224: return "HMAC_SHA224"
             case .hmacSha256: return "HMAC_SHA256"
             case .hmacSha384: return "HMAC_SHA384"
@@ -1730,8 +2172,7 @@ extension PaymentCryptographyDataClientTypes {
             dukptDerivationType: PaymentCryptographyDataClientTypes.DukptDerivationType? = nil,
             dukptKeyVariant: PaymentCryptographyDataClientTypes.DukptKeyVariant? = nil,
             keySerialNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.dukptDerivationType = dukptDerivationType
             self.dukptKeyVariant = dukptKeyVariant
             self.keySerialNumber = keySerialNumber
@@ -1746,6 +2187,7 @@ extension PaymentCryptographyDataClientTypes {
         case emv2000
         case emvCommonSessionKey
         case mastercardSessionKey
+        case unionPay
         case visa
         case sdkUnknown(Swift.String)
 
@@ -1755,6 +2197,7 @@ extension PaymentCryptographyDataClientTypes {
                 .emv2000,
                 .emvCommonSessionKey,
                 .mastercardSessionKey,
+                .unionPay,
                 .visa
             ]
         }
@@ -1770,6 +2213,7 @@ extension PaymentCryptographyDataClientTypes {
             case .emv2000: return "EMV2000"
             case .emvCommonSessionKey: return "EMV_COMMON_SESSION_KEY"
             case .mastercardSessionKey: return "MASTERCARD_SESSION_KEY"
+            case .unionPay: return "UNION_PAY"
             case .visa: return "VISA"
             case let .sdkUnknown(s): return s
             }
@@ -1815,8 +2259,7 @@ extension PaymentCryptographyDataClientTypes {
             primaryAccountNumber: Swift.String? = nil,
             sessionKeyDerivationMode: PaymentCryptographyDataClientTypes.SessionKeyDerivationMode? = nil,
             sessionKeyDerivationValue: PaymentCryptographyDataClientTypes.SessionKeyDerivationValue? = nil
-        )
-        {
+        ) {
             self.majorKeyDerivationMode = majorKeyDerivationMode
             self.panSequenceNumber = panSequenceNumber
             self.primaryAccountNumber = primaryAccountNumber
@@ -1867,8 +2310,7 @@ public struct GenerateMacInput: Swift.Sendable {
         keyIdentifier: Swift.String? = nil,
         macLength: Swift.Int? = nil,
         messageData: Swift.String? = nil
-    )
-    {
+    ) {
         self.generationAttributes = generationAttributes
         self.keyIdentifier = keyIdentifier
         self.macLength = macLength
@@ -1896,8 +2338,7 @@ public struct GenerateMacOutput: Swift.Sendable {
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil,
         mac: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
         self.mac = mac
@@ -1972,8 +2413,7 @@ public struct GenerateMacEmvPinChangeInput: Swift.Sendable {
         pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForEmvPinChange? = nil,
         secureMessagingConfidentialityKeyIdentifier: Swift.String? = nil,
         secureMessagingIntegrityKeyIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.derivationMethodAttributes = derivationMethodAttributes
         self.messageData = messageData
         self.newEncryptedPinBlock = newEncryptedPinBlock
@@ -2009,8 +2449,7 @@ extension PaymentCryptographyDataClientTypes {
             authorizationRequestKeyCheckValue: Swift.String? = nil,
             currentPinPekArn: Swift.String? = nil,
             currentPinPekKeyCheckValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.authorizationRequestKeyArn = authorizationRequestKeyArn
             self.authorizationRequestKeyCheckValue = authorizationRequestKeyCheckValue
             self.currentPinPekArn = currentPinPekArn
@@ -2057,8 +2496,7 @@ public struct GenerateMacEmvPinChangeOutput: Swift.Sendable {
         secureMessagingIntegrityKeyArn: Swift.String? = nil,
         secureMessagingIntegrityKeyCheckValue: Swift.String? = nil,
         visaAmexDerivationOutputs: PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs? = nil
-    )
-    {
+    ) {
         self.encryptedPinBlock = encryptedPinBlock
         self.mac = mac
         self.newPinPekArn = newPinPekArn
@@ -2094,8 +2532,7 @@ extension PaymentCryptographyDataClientTypes {
             decimalizationTable: Swift.String? = nil,
             pinValidationData: Swift.String? = nil,
             pinValidationDataPadCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.decimalizationTable = decimalizationTable
             self.pinValidationData = pinValidationData
             self.pinValidationDataPadCharacter = pinValidationDataPadCharacter
@@ -2130,8 +2567,7 @@ extension PaymentCryptographyDataClientTypes {
             pinOffset: Swift.String? = nil,
             pinValidationData: Swift.String? = nil,
             pinValidationDataPadCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.decimalizationTable = decimalizationTable
             self.pinOffset = pinOffset
             self.pinValidationData = pinValidationData
@@ -2167,8 +2603,7 @@ extension PaymentCryptographyDataClientTypes {
             encryptedPinBlock: Swift.String? = nil,
             pinValidationData: Swift.String? = nil,
             pinValidationDataPadCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.decimalizationTable = decimalizationTable
             self.encryptedPinBlock = encryptedPinBlock
             self.pinValidationData = pinValidationData
@@ -2200,8 +2635,7 @@ extension PaymentCryptographyDataClientTypes {
             decimalizationTable: Swift.String? = nil,
             pinValidationData: Swift.String? = nil,
             pinValidationDataPadCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.decimalizationTable = decimalizationTable
             self.pinValidationData = pinValidationData
             self.pinValidationDataPadCharacter = pinValidationDataPadCharacter
@@ -2224,8 +2658,7 @@ extension PaymentCryptographyDataClientTypes {
 
         public init(
             pinVerificationKeyIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.pinVerificationKeyIndex = pinVerificationKeyIndex
         }
     }
@@ -2245,8 +2678,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             encryptedPinBlock: Swift.String? = nil,
             pinVerificationKeyIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.encryptedPinBlock = encryptedPinBlock
             self.pinVerificationKeyIndex = pinVerificationKeyIndex
         }
@@ -2282,6 +2714,7 @@ extension PaymentCryptographyDataClientTypes {
 
     public enum PinBlockFormatForPinData: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case isoFormat0
+        case isoFormat1
         case isoFormat3
         case isoFormat4
         case sdkUnknown(Swift.String)
@@ -2289,6 +2722,7 @@ extension PaymentCryptographyDataClientTypes {
         public static var allCases: [PinBlockFormatForPinData] {
             return [
                 .isoFormat0,
+                .isoFormat1,
                 .isoFormat3,
                 .isoFormat4
             ]
@@ -2302,6 +2736,7 @@ extension PaymentCryptographyDataClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .isoFormat0: return "ISO_FORMAT_0"
+            case .isoFormat1: return "ISO_FORMAT_1"
             case .isoFormat3: return "ISO_FORMAT_3"
             case .isoFormat4: return "ISO_FORMAT_4"
             case let .sdkUnknown(s): return s
@@ -2322,13 +2757,12 @@ public struct GeneratePinDataInput: Swift.Sendable {
     /// The keyARN of the PEK that Amazon Web Services Payment Cryptography uses for pin data generation.
     /// This member is required.
     public var generationKeyIdentifier: Swift.String?
-    /// The PIN encoding format for pin data generation as specified in ISO 9564. Amazon Web Services Payment Cryptography supports ISO_Format_0 and ISO_Format_3. The ISO_Format_0 PIN block format is equivalent to the ANSI X9.8, VISA-1, and ECI-1 PIN block formats. It is similar to a VISA-4 PIN block format. It supports a PIN from 4 to 12 digits in length. The ISO_Format_3 PIN block format is the same as ISO_Format_0 except that the fill digits are random values from 10 to 15.
+    /// The PIN encoding format for pin data generation as specified in ISO 9564. Amazon Web Services Payment Cryptography supports ISO_Format_0, ISO_Format_3 and ISO_Format_4. The ISO_Format_0 PIN block format is equivalent to the ANSI X9.8, VISA-1, and ECI-1 PIN block formats. It is similar to a VISA-4 PIN block format. It supports a PIN from 4 to 12 digits in length. The ISO_Format_3 PIN block format is the same as ISO_Format_0 except that the fill digits are random values from 10 to 15. The ISO_Format_4 PIN block format is the only one supporting AES encryption.
     /// This member is required.
     public var pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData?
     /// The length of PIN under generation.
     public var pinDataLength: Swift.Int?
     /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder.
-    /// This member is required.
     public var primaryAccountNumber: Swift.String?
 
     public init(
@@ -2339,8 +2773,7 @@ public struct GeneratePinDataInput: Swift.Sendable {
         pinBlockFormat: PaymentCryptographyDataClientTypes.PinBlockFormatForPinData? = nil,
         pinDataLength: Swift.Int? = nil,
         primaryAccountNumber: Swift.String? = nil
-    )
-    {
+    ) {
         self.encryptionKeyIdentifier = encryptionKeyIdentifier
         self.encryptionWrappedKey = encryptionWrappedKey
         self.generationAttributes = generationAttributes
@@ -2395,8 +2828,7 @@ public struct GeneratePinDataOutput: Swift.Sendable {
         generationKeyArn: Swift.String? = nil,
         generationKeyCheckValue: Swift.String? = nil,
         pinData: PaymentCryptographyDataClientTypes.PinData? = nil
-    )
-    {
+    ) {
         self.encryptedPinBlock = encryptedPinBlock
         self.encryptionKeyArn = encryptionKeyArn
         self.encryptionKeyCheckValue = encryptionKeyCheckValue
@@ -2433,8 +2865,7 @@ extension PaymentCryptographyDataClientTypes {
             pinOffset: Swift.String? = nil,
             pinValidationData: Swift.String? = nil,
             pinValidationDataPadCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.decimalizationTable = decimalizationTable
             self.pinOffset = pinOffset
             self.pinValidationData = pinValidationData
@@ -2450,11 +2881,105 @@ extension PaymentCryptographyDataClientTypes.Ibm3624PinVerification: Swift.Custo
 
 extension PaymentCryptographyDataClientTypes {
 
+    /// Parameter information of a TR31KeyBlock wrapped using an ECDH derived key.
+    public struct IncomingDiffieHellmanTr31KeyBlock: Swift.Sendable {
+        /// The keyArn of the certificate that signed the client's PublicKeyCertificate.
+        /// This member is required.
+        public var certificateAuthorityPublicKeyIdentifier: Swift.String?
+        /// The shared information used when deriving a key using ECDH.
+        /// This member is required.
+        public var derivationData: PaymentCryptographyDataClientTypes.DiffieHellmanDerivationData?
+        /// The key algorithm of the derived ECDH key.
+        /// This member is required.
+        public var deriveKeyAlgorithm: PaymentCryptographyDataClientTypes.SymmetricKeyAlgorithm?
+        /// The key derivation function to use for deriving a key using ECDH.
+        /// This member is required.
+        public var keyDerivationFunction: PaymentCryptographyDataClientTypes.KeyDerivationFunction?
+        /// The hash type to use for deriving a key using ECDH.
+        /// This member is required.
+        public var keyDerivationHashAlgorithm: PaymentCryptographyDataClientTypes.KeyDerivationHashAlgorithm?
+        /// The keyARN of the asymmetric ECC key pair.
+        /// This member is required.
+        public var privateKeyIdentifier: Swift.String?
+        /// The client's public key certificate in PEM format (base64 encoded) to use for ECDH key derivation.
+        /// This member is required.
+        public var publicKeyCertificate: Swift.String?
+        /// The WrappedKeyBlock containing the transaction key wrapped using an ECDH dervied key.
+        /// This member is required.
+        public var wrappedKeyBlock: Swift.String?
+
+        public init(
+            certificateAuthorityPublicKeyIdentifier: Swift.String? = nil,
+            derivationData: PaymentCryptographyDataClientTypes.DiffieHellmanDerivationData? = nil,
+            deriveKeyAlgorithm: PaymentCryptographyDataClientTypes.SymmetricKeyAlgorithm? = nil,
+            keyDerivationFunction: PaymentCryptographyDataClientTypes.KeyDerivationFunction? = nil,
+            keyDerivationHashAlgorithm: PaymentCryptographyDataClientTypes.KeyDerivationHashAlgorithm? = nil,
+            privateKeyIdentifier: Swift.String? = nil,
+            publicKeyCertificate: Swift.String? = nil,
+            wrappedKeyBlock: Swift.String? = nil
+        ) {
+            self.certificateAuthorityPublicKeyIdentifier = certificateAuthorityPublicKeyIdentifier
+            self.derivationData = derivationData
+            self.deriveKeyAlgorithm = deriveKeyAlgorithm
+            self.keyDerivationFunction = keyDerivationFunction
+            self.keyDerivationHashAlgorithm = keyDerivationHashAlgorithm
+            self.privateKeyIdentifier = privateKeyIdentifier
+            self.publicKeyCertificate = publicKeyCertificate
+            self.wrappedKeyBlock = wrappedKeyBlock
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.IncomingDiffieHellmanTr31KeyBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "IncomingDiffieHellmanTr31KeyBlock(certificateAuthorityPublicKeyIdentifier: \(Swift.String(describing: certificateAuthorityPublicKeyIdentifier)), derivationData: \(Swift.String(describing: derivationData)), deriveKeyAlgorithm: \(Swift.String(describing: deriveKeyAlgorithm)), keyDerivationFunction: \(Swift.String(describing: keyDerivationFunction)), keyDerivationHashAlgorithm: \(Swift.String(describing: keyDerivationHashAlgorithm)), privateKeyIdentifier: \(Swift.String(describing: privateKeyIdentifier)), publicKeyCertificate: \(Swift.String(describing: publicKeyCertificate)), wrappedKeyBlock: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information of the incoming WrappedKeyBlock containing the transaction key.
+    public enum IncomingKeyMaterial: Swift.Sendable {
+        /// Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using an ECDH dervied key.
+        case diffiehellmantr31keyblock(PaymentCryptographyDataClientTypes.IncomingDiffieHellmanTr31KeyBlock)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using a KEK.
+    public struct OutgoingTr31KeyBlock: Swift.Sendable {
+        /// The keyARN of the KEK used to wrap the transaction key.
+        /// This member is required.
+        public var wrappingKeyIdentifier: Swift.String?
+
+        public init(
+            wrappingKeyIdentifier: Swift.String? = nil
+        ) {
+            self.wrappingKeyIdentifier = wrappingKeyIdentifier
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameter information of the outgoing TR31WrappedKeyBlock containing the transaction key.
+    public enum OutgoingKeyMaterial: Swift.Sendable {
+        /// Parameter information of the TR31WrappedKeyBlock containing the transaction key wrapped using a KEK.
+        case tr31keyblock(PaymentCryptographyDataClientTypes.OutgoingTr31KeyBlock)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
     /// Parameters that are required to perform reencryption operation.
     public enum ReEncryptionAttributes: Swift.Sendable {
-        /// Parameters that are required to encrypt data using symmetric keys.
+        /// Specifies the parameters required to encrypt data using symmetric keys.
         case symmetric(PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes)
-        /// Parameters that are required to encrypt plaintext data using DUKPT.
+        /// Specifies the parameters required to encrypt data using an asymmetric key pair. You must specify a PaddingType.
+        case asymmetric(PaymentCryptographyDataClientTypes.AsymmetricEncryptionAttributes)
+        /// Specifies the parameters required to encrypt data using DUKPT.
         case dukpt(PaymentCryptographyDataClientTypes.DukptEncryptionAttributes)
         case sdkUnknown(Swift.String)
     }
@@ -2489,8 +3014,7 @@ public struct ReEncryptDataInput: Swift.Sendable {
         outgoingEncryptionAttributes: PaymentCryptographyDataClientTypes.ReEncryptionAttributes? = nil,
         outgoingKeyIdentifier: Swift.String? = nil,
         outgoingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil
-    )
-    {
+    ) {
         self.cipherText = cipherText
         self.incomingEncryptionAttributes = incomingEncryptionAttributes
         self.incomingKeyIdentifier = incomingKeyIdentifier
@@ -2521,8 +3045,7 @@ public struct ReEncryptDataOutput: Swift.Sendable {
         cipherText: Swift.String? = nil,
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.cipherText = cipherText
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
@@ -2534,9 +3057,126 @@ extension ReEncryptDataOutput: Swift.CustomDebugStringConvertible {
         "ReEncryptDataOutput(keyArn: \(Swift.String(describing: keyArn)), keyCheckValue: \(Swift.String(describing: keyCheckValue)), cipherText: \"CONTENT_REDACTED\")"}
 }
 
+public struct TranslateKeyMaterialInput: Swift.Sendable {
+    /// Parameter information of the TR31WrappedKeyBlock containing the transaction key.
+    /// This member is required.
+    public var incomingKeyMaterial: PaymentCryptographyDataClientTypes.IncomingKeyMaterial?
+    /// The key check value (KCV) algorithm used for calculating the KCV of the derived key.
+    public var keyCheckValueAlgorithm: PaymentCryptographyDataClientTypes.KeyCheckValueAlgorithm?
+    /// Parameter information of the wrapping key used to wrap the transaction key in the outgoing TR31WrappedKeyBlock.
+    /// This member is required.
+    public var outgoingKeyMaterial: PaymentCryptographyDataClientTypes.OutgoingKeyMaterial?
+
+    public init(
+        incomingKeyMaterial: PaymentCryptographyDataClientTypes.IncomingKeyMaterial? = nil,
+        keyCheckValueAlgorithm: PaymentCryptographyDataClientTypes.KeyCheckValueAlgorithm? = nil,
+        outgoingKeyMaterial: PaymentCryptographyDataClientTypes.OutgoingKeyMaterial? = nil
+    ) {
+        self.incomingKeyMaterial = incomingKeyMaterial
+        self.keyCheckValueAlgorithm = keyCheckValueAlgorithm
+        self.outgoingKeyMaterial = outgoingKeyMaterial
+    }
+}
+
 extension PaymentCryptographyDataClientTypes {
 
-    /// Parameters that are required for tranlation between ISO9564 PIN format 0,3,4 tranlation.
+    public enum WrappedKeyMaterialFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case keyCryptogram
+        case tr31KeyBlock
+        case tr34KeyBlock
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WrappedKeyMaterialFormat] {
+            return [
+                .keyCryptogram,
+                .tr31KeyBlock,
+                .tr34KeyBlock
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .keyCryptogram: return "KEY_CRYPTOGRAM"
+            case .tr31KeyBlock: return "TR31_KEY_BLOCK"
+            case .tr34KeyBlock: return "TR34_KEY_BLOCK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// The parameter information of the outgoing wrapped key block.
+    public struct WrappedWorkingKey: Swift.Sendable {
+        /// The key check value (KCV) of the key contained within the outgoing TR31WrappedKeyBlock. The KCV is used to check if all parties holding a given key have the same key or to detect that a key has changed. For more information on KCV, see [KCV](https://docs.aws.amazon.com/payment-cryptography/latest/userguide/terminology.html#terms.kcv) in the Amazon Web Services Payment Cryptography User Guide.
+        /// This member is required.
+        public var keyCheckValue: Swift.String?
+        /// The wrapped key block of the outgoing transaction key.
+        /// This member is required.
+        public var wrappedKeyMaterial: Swift.String?
+        /// The key block format of the wrapped key.
+        /// This member is required.
+        public var wrappedKeyMaterialFormat: PaymentCryptographyDataClientTypes.WrappedKeyMaterialFormat?
+
+        public init(
+            keyCheckValue: Swift.String? = nil,
+            wrappedKeyMaterial: Swift.String? = nil,
+            wrappedKeyMaterialFormat: PaymentCryptographyDataClientTypes.WrappedKeyMaterialFormat? = nil
+        ) {
+            self.keyCheckValue = keyCheckValue
+            self.wrappedKeyMaterial = wrappedKeyMaterial
+            self.wrappedKeyMaterialFormat = wrappedKeyMaterialFormat
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.WrappedWorkingKey: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WrappedWorkingKey(keyCheckValue: \(Swift.String(describing: keyCheckValue)), wrappedKeyMaterialFormat: \(Swift.String(describing: wrappedKeyMaterialFormat)), wrappedKeyMaterial: \"CONTENT_REDACTED\")"}
+}
+
+public struct TranslateKeyMaterialOutput: Swift.Sendable {
+    /// The outgoing KEK wrapped TR31WrappedKeyBlock.
+    /// This member is required.
+    public var wrappedKey: PaymentCryptographyDataClientTypes.WrappedWorkingKey?
+
+    public init(
+        wrappedKey: PaymentCryptographyDataClientTypes.WrappedWorkingKey? = nil
+    ) {
+        self.wrappedKey = wrappedKey
+    }
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters that are required for translation between AS2805 PIN format 0 translation.
+    public struct TranslationPinDataAs2805Format0: Swift.Sendable {
+        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
+        /// This member is required.
+        public var primaryAccountNumber: Swift.String?
+
+        public init(
+            primaryAccountNumber: Swift.String? = nil
+        ) {
+            self.primaryAccountNumber = primaryAccountNumber
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.TranslationPinDataAs2805Format0: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TranslationPinDataAs2805Format0(primaryAccountNumber: \"CONTENT_REDACTED\")"}
+}
+
+extension PaymentCryptographyDataClientTypes {
+
+    /// Parameters that are required for translation between ISO9564 PIN format 0,3,4 translation.
     public struct TranslationPinDataIsoFormat034: Swift.Sendable {
         /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
         /// This member is required.
@@ -2544,8 +3184,7 @@ extension PaymentCryptographyDataClientTypes {
 
         public init(
             primaryAccountNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.primaryAccountNumber = primaryAccountNumber
         }
     }
@@ -2558,7 +3197,7 @@ extension PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034: Swi
 
 extension PaymentCryptographyDataClientTypes {
 
-    /// Parameters that are required for ISO9564 PIN format 1 tranlation.
+    /// Parameters that are required for ISO9564 PIN format 1 translation.
     public struct TranslationPinDataIsoFormat1: Swift.Sendable {
 
         public init() { }
@@ -2569,14 +3208,16 @@ extension PaymentCryptographyDataClientTypes {
 
     /// Parameters that are required for translation between ISO9564 PIN block formats 0,1,3,4.
     public enum TranslationIsoFormats: Swift.Sendable {
-        /// Parameters that are required for ISO9564 PIN format 0 tranlation.
+        /// Parameters that are required for ISO9564 PIN format 0 translation.
         case isoformat0(PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034)
-        /// Parameters that are required for ISO9564 PIN format 1 tranlation.
+        /// Parameters that are required for ISO9564 PIN format 1 translation.
         case isoformat1(PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1)
-        /// Parameters that are required for ISO9564 PIN format 3 tranlation.
+        /// Parameters that are required for ISO9564 PIN format 3 translation.
         case isoformat3(PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034)
-        /// Parameters that are required for ISO9564 PIN format 4 tranlation.
+        /// Parameters that are required for ISO9564 PIN format 4 translation.
         case isoformat4(PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034)
+        /// Parameters that are required for AS2805 PIN format 0 translation.
+        case as2805format0(PaymentCryptographyDataClientTypes.TranslationPinDataAs2805Format0)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2585,6 +3226,8 @@ public struct TranslatePinDataInput: Swift.Sendable {
     /// The encrypted PIN block data that Amazon Web Services Payment Cryptography translates.
     /// This member is required.
     public var encryptedPinBlock: Swift.String?
+    /// The attributes and values to use for incoming AS2805 encryption key for PIN block translation.
+    public var incomingAs2805Attributes: PaymentCryptographyDataClientTypes.As2805PekDerivationAttributes?
     /// The attributes and values to use for incoming DUKPT encryption key for PIN block translation.
     public var incomingDukptAttributes: PaymentCryptographyDataClientTypes.DukptDerivationAttributes?
     /// The keyARN of the encryption key under which incoming PIN block data is encrypted. This key type can be PEK or BDK. For dynamic keys, it is the keyARN of KEK of the TR-31 wrapped PEK. For ECDH, it is the keyARN of the asymmetric ECC key.
@@ -2608,6 +3251,7 @@ public struct TranslatePinDataInput: Swift.Sendable {
 
     public init(
         encryptedPinBlock: Swift.String? = nil,
+        incomingAs2805Attributes: PaymentCryptographyDataClientTypes.As2805PekDerivationAttributes? = nil,
         incomingDukptAttributes: PaymentCryptographyDataClientTypes.DukptDerivationAttributes? = nil,
         incomingKeyIdentifier: Swift.String? = nil,
         incomingTranslationAttributes: PaymentCryptographyDataClientTypes.TranslationIsoFormats? = nil,
@@ -2616,9 +3260,9 @@ public struct TranslatePinDataInput: Swift.Sendable {
         outgoingKeyIdentifier: Swift.String? = nil,
         outgoingTranslationAttributes: PaymentCryptographyDataClientTypes.TranslationIsoFormats? = nil,
         outgoingWrappedKey: PaymentCryptographyDataClientTypes.WrappedKey? = nil
-    )
-    {
+    ) {
         self.encryptedPinBlock = encryptedPinBlock
+        self.incomingAs2805Attributes = incomingAs2805Attributes
         self.incomingDukptAttributes = incomingDukptAttributes
         self.incomingKeyIdentifier = incomingKeyIdentifier
         self.incomingTranslationAttributes = incomingTranslationAttributes
@@ -2632,7 +3276,7 @@ public struct TranslatePinDataInput: Swift.Sendable {
 
 extension TranslatePinDataInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "TranslatePinDataInput(incomingDukptAttributes: \(Swift.String(describing: incomingDukptAttributes)), incomingKeyIdentifier: \(Swift.String(describing: incomingKeyIdentifier)), incomingTranslationAttributes: \(Swift.String(describing: incomingTranslationAttributes)), incomingWrappedKey: \(Swift.String(describing: incomingWrappedKey)), outgoingDukptAttributes: \(Swift.String(describing: outgoingDukptAttributes)), outgoingKeyIdentifier: \(Swift.String(describing: outgoingKeyIdentifier)), outgoingTranslationAttributes: \(Swift.String(describing: outgoingTranslationAttributes)), outgoingWrappedKey: \(Swift.String(describing: outgoingWrappedKey)), encryptedPinBlock: \"CONTENT_REDACTED\")"}
+        "TranslatePinDataInput(incomingAs2805Attributes: \(Swift.String(describing: incomingAs2805Attributes)), incomingDukptAttributes: \(Swift.String(describing: incomingDukptAttributes)), incomingKeyIdentifier: \(Swift.String(describing: incomingKeyIdentifier)), incomingTranslationAttributes: \(Swift.String(describing: incomingTranslationAttributes)), incomingWrappedKey: \(Swift.String(describing: incomingWrappedKey)), outgoingDukptAttributes: \(Swift.String(describing: outgoingDukptAttributes)), outgoingKeyIdentifier: \(Swift.String(describing: outgoingKeyIdentifier)), outgoingTranslationAttributes: \(Swift.String(describing: outgoingTranslationAttributes)), outgoingWrappedKey: \(Swift.String(describing: outgoingWrappedKey)), encryptedPinBlock: \"CONTENT_REDACTED\")"}
 }
 
 public struct TranslatePinDataOutput: Swift.Sendable {
@@ -2650,8 +3294,7 @@ public struct TranslatePinDataOutput: Swift.Sendable {
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil,
         pinBlock: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
         self.pinBlock = pinBlock
@@ -2699,9 +3342,9 @@ extension PaymentCryptographyDataClientTypes {
 }
 
 /// This request failed verification.
-public struct VerificationFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct VerificationFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The reason for the exception.
@@ -2714,190 +3357,16 @@ public struct VerificationFailedException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: PaymentCryptographyDataClientTypes.VerificationFailedReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
-    }
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    /// Parameters to derive session key for an Amex payment card.
-    public struct SessionKeyAmex: Swift.Sendable {
-        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
-        /// This member is required.
-        public var panSequenceNumber: Swift.String?
-        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
-        /// This member is required.
-        public var primaryAccountNumber: Swift.String?
-
-        public init(
-            panSequenceNumber: Swift.String? = nil,
-            primaryAccountNumber: Swift.String? = nil
-        )
-        {
-            self.panSequenceNumber = panSequenceNumber
-            self.primaryAccountNumber = primaryAccountNumber
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyAmex: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SessionKeyAmex(panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    /// Parameters to derive session key for an Emv2000 payment card for ARQC verification.
-    public struct SessionKeyEmv2000: Swift.Sendable {
-        /// The transaction counter that is provided by the terminal during transaction processing.
-        /// This member is required.
-        public var applicationTransactionCounter: Swift.String?
-        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
-        /// This member is required.
-        public var panSequenceNumber: Swift.String?
-        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
-        /// This member is required.
-        public var primaryAccountNumber: Swift.String?
-
-        public init(
-            applicationTransactionCounter: Swift.String? = nil,
-            panSequenceNumber: Swift.String? = nil,
-            primaryAccountNumber: Swift.String? = nil
-        )
-        {
-            self.applicationTransactionCounter = applicationTransactionCounter
-            self.panSequenceNumber = panSequenceNumber
-            self.primaryAccountNumber = primaryAccountNumber
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyEmv2000: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SessionKeyEmv2000(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    /// Parameters to derive session key for an Emv common payment card for ARQC verification.
-    public struct SessionKeyEmvCommon: Swift.Sendable {
-        /// The transaction counter that is provided by the terminal during transaction processing.
-        /// This member is required.
-        public var applicationTransactionCounter: Swift.String?
-        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
-        /// This member is required.
-        public var panSequenceNumber: Swift.String?
-        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
-        /// This member is required.
-        public var primaryAccountNumber: Swift.String?
-
-        public init(
-            applicationTransactionCounter: Swift.String? = nil,
-            panSequenceNumber: Swift.String? = nil,
-            primaryAccountNumber: Swift.String? = nil
-        )
-        {
-            self.applicationTransactionCounter = applicationTransactionCounter
-            self.panSequenceNumber = panSequenceNumber
-            self.primaryAccountNumber = primaryAccountNumber
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyEmvCommon: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SessionKeyEmvCommon(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    /// Parameters to derive session key for Mastercard payment card for ARQC verification.
-    public struct SessionKeyMastercard: Swift.Sendable {
-        /// The transaction counter that is provided by the terminal during transaction processing.
-        /// This member is required.
-        public var applicationTransactionCounter: Swift.String?
-        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
-        /// This member is required.
-        public var panSequenceNumber: Swift.String?
-        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
-        /// This member is required.
-        public var primaryAccountNumber: Swift.String?
-        /// A random number generated by the issuer.
-        /// This member is required.
-        public var unpredictableNumber: Swift.String?
-
-        public init(
-            applicationTransactionCounter: Swift.String? = nil,
-            panSequenceNumber: Swift.String? = nil,
-            primaryAccountNumber: Swift.String? = nil,
-            unpredictableNumber: Swift.String? = nil
-        )
-        {
-            self.applicationTransactionCounter = applicationTransactionCounter
-            self.panSequenceNumber = panSequenceNumber
-            self.primaryAccountNumber = primaryAccountNumber
-            self.unpredictableNumber = unpredictableNumber
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyMastercard: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SessionKeyMastercard(applicationTransactionCounter: \(Swift.String(describing: applicationTransactionCounter)), panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), unpredictableNumber: \(Swift.String(describing: unpredictableNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    /// Parameters to derive session key for Visa payment card for ARQC verification.
-    public struct SessionKeyVisa: Swift.Sendable {
-        /// A number that identifies and differentiates payment cards with the same Primary Account Number (PAN).
-        /// This member is required.
-        public var panSequenceNumber: Swift.String?
-        /// The Primary Account Number (PAN) of the cardholder. A PAN is a unique identifier for a payment credit or debit card and associates the card to a specific account holder.
-        /// This member is required.
-        public var primaryAccountNumber: Swift.String?
-
-        public init(
-            panSequenceNumber: Swift.String? = nil,
-            primaryAccountNumber: Swift.String? = nil
-        )
-        {
-            self.panSequenceNumber = panSequenceNumber
-            self.primaryAccountNumber = primaryAccountNumber
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyVisa: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SessionKeyVisa(panSequenceNumber: \(Swift.String(describing: panSequenceNumber)), primaryAccountNumber: \"CONTENT_REDACTED\")"}
-}
-
-extension PaymentCryptographyDataClientTypes {
-
-    /// Parameters to derive a session key for Authorization Response Cryptogram (ARQC) verification.
-    public enum SessionKeyDerivation: Swift.Sendable {
-        /// Parameters to derive session key for an Emv common payment card for ARQC verification.
-        case emvcommon(PaymentCryptographyDataClientTypes.SessionKeyEmvCommon)
-        /// Parameters to derive session key for a Mastercard payment card for ARQC verification.
-        case mastercard(PaymentCryptographyDataClientTypes.SessionKeyMastercard)
-        /// Parameters to derive session key for an Emv2000 payment card for ARQC verification.
-        case emv2000(PaymentCryptographyDataClientTypes.SessionKeyEmv2000)
-        /// Parameters to derive session key for an Amex payment card for ARQC verification.
-        case amex(PaymentCryptographyDataClientTypes.SessionKeyAmex)
-        /// Parameters to derive session key for a Visa payment cardfor ARQC verification.
-        case visa(PaymentCryptographyDataClientTypes.SessionKeyVisa)
-        case sdkUnknown(Swift.String)
     }
 }
 
@@ -2927,8 +3396,7 @@ public struct VerifyAuthRequestCryptogramInput: Swift.Sendable {
         majorKeyDerivationMode: PaymentCryptographyDataClientTypes.MajorKeyDerivationMode? = nil,
         sessionKeyDerivationAttributes: PaymentCryptographyDataClientTypes.SessionKeyDerivation? = nil,
         transactionData: Swift.String? = nil
-    )
-    {
+    ) {
         self.authRequestCryptogram = authRequestCryptogram
         self.authResponseAttributes = authResponseAttributes
         self.keyIdentifier = keyIdentifier
@@ -2957,8 +3425,7 @@ public struct VerifyAuthRequestCryptogramOutput: Swift.Sendable {
         authResponseValue: Swift.String? = nil,
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.authResponseValue = authResponseValue
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
@@ -2989,8 +3456,7 @@ public struct VerifyCardValidationDataInput: Swift.Sendable {
         primaryAccountNumber: Swift.String? = nil,
         validationData: Swift.String? = nil,
         verificationAttributes: PaymentCryptographyDataClientTypes.CardVerificationAttributes? = nil
-    )
-    {
+    ) {
         self.keyIdentifier = keyIdentifier
         self.primaryAccountNumber = primaryAccountNumber
         self.validationData = validationData
@@ -3014,8 +3480,7 @@ public struct VerifyCardValidationDataOutput: Swift.Sendable {
     public init(
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
     }
@@ -3043,8 +3508,7 @@ public struct VerifyMacInput: Swift.Sendable {
         macLength: Swift.Int? = nil,
         messageData: Swift.String? = nil,
         verificationAttributes: PaymentCryptographyDataClientTypes.MacAttributes? = nil
-    )
-    {
+    ) {
         self.keyIdentifier = keyIdentifier
         self.mac = mac
         self.macLength = macLength
@@ -3069,8 +3533,7 @@ public struct VerifyMacOutput: Swift.Sendable {
     public init(
         keyArn: Swift.String? = nil,
         keyCheckValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyCheckValue = keyCheckValue
     }
@@ -3090,8 +3553,7 @@ extension PaymentCryptographyDataClientTypes {
         public init(
             pinVerificationKeyIndex: Swift.Int? = nil,
             verificationValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.pinVerificationKeyIndex = pinVerificationKeyIndex
             self.verificationValue = verificationValue
         }
@@ -3132,7 +3594,6 @@ public struct VerifyPinDataInput: Swift.Sendable {
     /// The length of PIN being verified.
     public var pinDataLength: Swift.Int?
     /// The Primary Account Number (PAN), a unique identifier for a payment credit or debit card that associates the card with a specific account holder.
-    /// This member is required.
     public var primaryAccountNumber: Swift.String?
     /// The attributes and values for PIN data verification.
     /// This member is required.
@@ -3151,8 +3612,7 @@ public struct VerifyPinDataInput: Swift.Sendable {
         primaryAccountNumber: Swift.String? = nil,
         verificationAttributes: PaymentCryptographyDataClientTypes.PinVerificationAttributes? = nil,
         verificationKeyIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.dukptAttributes = dukptAttributes
         self.encryptedPinBlock = encryptedPinBlock
         self.encryptionKeyIdentifier = encryptionKeyIdentifier
@@ -3189,8 +3649,7 @@ public struct VerifyPinDataOutput: Swift.Sendable {
         encryptionKeyCheckValue: Swift.String? = nil,
         verificationKeyArn: Swift.String? = nil,
         verificationKeyCheckValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.encryptionKeyArn = encryptionKeyArn
         self.encryptionKeyCheckValue = encryptionKeyCheckValue
         self.verificationKeyArn = verificationKeyArn
@@ -3215,6 +3674,20 @@ extension EncryptDataInput {
             return nil
         }
         return "/keys/\(keyIdentifier.urlPercentEncoding())/encrypt"
+    }
+}
+
+extension GenerateAs2805KekValidationInput {
+
+    static func urlPathProvider(_ value: GenerateAs2805KekValidationInput) -> Swift.String? {
+        return "/as2805kekvalidation/generate"
+    }
+}
+
+extension GenerateAuthRequestCryptogramInput {
+
+    static func urlPathProvider(_ value: GenerateAuthRequestCryptogramInput) -> Swift.String? {
+        return "/cryptogram/generate"
     }
 }
 
@@ -3253,6 +3726,13 @@ extension ReEncryptDataInput {
             return nil
         }
         return "/keys/\(incomingKeyIdentifier.urlPercentEncoding())/reencrypt"
+    }
+}
+
+extension TranslateKeyMaterialInput {
+
+    static func urlPathProvider(_ value: TranslateKeyMaterialInput) -> Swift.String? {
+        return "/keymaterial/translate"
     }
 }
 
@@ -3308,6 +3788,27 @@ extension EncryptDataInput {
         try writer["EncryptionAttributes"].write(value.encryptionAttributes, with: PaymentCryptographyDataClientTypes.EncryptionDecryptionAttributes.write(value:to:))
         try writer["PlainText"].write(value.plainText)
         try writer["WrappedKey"].write(value.wrappedKey, with: PaymentCryptographyDataClientTypes.WrappedKey.write(value:to:))
+    }
+}
+
+extension GenerateAs2805KekValidationInput {
+
+    static func write(value: GenerateAs2805KekValidationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KekValidationType"].write(value.kekValidationType, with: PaymentCryptographyDataClientTypes.As2805KekValidationType.write(value:to:))
+        try writer["KeyIdentifier"].write(value.keyIdentifier)
+        try writer["RandomKeySendVariantMask"].write(value.randomKeySendVariantMask)
+    }
+}
+
+extension GenerateAuthRequestCryptogramInput {
+
+    static func write(value: GenerateAuthRequestCryptogramInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KeyIdentifier"].write(value.keyIdentifier)
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["SessionKeyDerivationAttributes"].write(value.sessionKeyDerivationAttributes, with: PaymentCryptographyDataClientTypes.SessionKeyDerivation.write(value:to:))
+        try writer["TransactionData"].write(value.transactionData)
     }
 }
 
@@ -3374,11 +3875,22 @@ extension ReEncryptDataInput {
     }
 }
 
+extension TranslateKeyMaterialInput {
+
+    static func write(value: TranslateKeyMaterialInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IncomingKeyMaterial"].write(value.incomingKeyMaterial, with: PaymentCryptographyDataClientTypes.IncomingKeyMaterial.write(value:to:))
+        try writer["KeyCheckValueAlgorithm"].write(value.keyCheckValueAlgorithm)
+        try writer["OutgoingKeyMaterial"].write(value.outgoingKeyMaterial, with: PaymentCryptographyDataClientTypes.OutgoingKeyMaterial.write(value:to:))
+    }
+}
+
 extension TranslatePinDataInput {
 
     static func write(value: TranslatePinDataInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["EncryptedPinBlock"].write(value.encryptedPinBlock)
+        try writer["IncomingAs2805Attributes"].write(value.incomingAs2805Attributes, with: PaymentCryptographyDataClientTypes.As2805PekDerivationAttributes.write(value:to:))
         try writer["IncomingDukptAttributes"].write(value.incomingDukptAttributes, with: PaymentCryptographyDataClientTypes.DukptDerivationAttributes.write(value:to:))
         try writer["IncomingKeyIdentifier"].write(value.incomingKeyIdentifier)
         try writer["IncomingTranslationAttributes"].write(value.incomingTranslationAttributes, with: PaymentCryptographyDataClientTypes.TranslationIsoFormats.write(value:to:))
@@ -3470,6 +3982,35 @@ extension EncryptDataOutput {
     }
 }
 
+extension GenerateAs2805KekValidationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GenerateAs2805KekValidationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GenerateAs2805KekValidationOutput()
+        value.keyArn = try reader["KeyArn"].readIfPresent() ?? ""
+        value.keyCheckValue = try reader["KeyCheckValue"].readIfPresent() ?? ""
+        value.randomKeyReceive = try reader["RandomKeyReceive"].readIfPresent() ?? ""
+        value.randomKeySend = try reader["RandomKeySend"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GenerateAuthRequestCryptogramOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GenerateAuthRequestCryptogramOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GenerateAuthRequestCryptogramOutput()
+        value.authRequestCryptogram = try reader["AuthRequestCryptogram"].readIfPresent() ?? ""
+        value.keyArn = try reader["KeyArn"].readIfPresent() ?? ""
+        value.keyCheckValue = try reader["KeyCheckValue"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension GenerateCardValidationDataOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GenerateCardValidationDataOutput {
@@ -3549,6 +4090,18 @@ extension ReEncryptDataOutput {
     }
 }
 
+extension TranslateKeyMaterialOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TranslateKeyMaterialOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = TranslateKeyMaterialOutput()
+        value.wrappedKey = try reader["WrappedKey"].readIfPresent(with: PaymentCryptographyDataClientTypes.WrappedWorkingKey.read(from:))
+        return value
+    }
+}
+
 extension TranslatePinDataOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TranslatePinDataOutput {
@@ -3623,7 +4176,7 @@ enum DecryptDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3641,7 +4194,43 @@ enum EncryptDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GenerateAs2805KekValidationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GenerateAuthRequestCryptogramOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3659,7 +4248,7 @@ enum GenerateCardValidationDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3677,7 +4266,7 @@ enum GenerateMacOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3695,7 +4284,7 @@ enum GenerateMacEmvPinChangeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3713,7 +4302,7 @@ enum GeneratePinDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3731,7 +4320,25 @@ enum ReEncryptDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TranslateKeyMaterialOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3749,7 +4356,7 @@ enum TranslatePinDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3767,7 +4374,7 @@ enum VerifyAuthRequestCryptogramOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3786,7 +4393,7 @@ enum VerifyCardValidationDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3805,7 +4412,7 @@ enum VerifyMacOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3824,7 +4431,7 @@ enum VerifyPinDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3838,9 +4445,61 @@ enum VerifyPinDataOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: PaymentCryptographyDataClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -3852,61 +4511,9 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension VerificationFailedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> VerificationFailedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> VerificationFailedException {
         let reader = baseError.errorBodyReader
         var value = VerificationFailedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -3918,87 +4525,57 @@ extension VerificationFailedException {
     }
 }
 
-extension PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs {
+extension PaymentCryptographyDataClientTypes.AmexAttributes {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs()
-        value.authorizationRequestKeyArn = try reader["AuthorizationRequestKeyArn"].readIfPresent() ?? ""
-        value.authorizationRequestKeyCheckValue = try reader["AuthorizationRequestKeyCheckValue"].readIfPresent() ?? ""
-        value.currentPinPekArn = try reader["CurrentPinPekArn"].readIfPresent()
-        value.currentPinPekKeyCheckValue = try reader["CurrentPinPekKeyCheckValue"].readIfPresent()
-        return value
+    static func write(value: PaymentCryptographyDataClientTypes.AmexAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["AuthorizationRequestKeyIdentifier"].write(value.authorizationRequestKeyIdentifier)
+        try writer["CurrentPinAttributes"].write(value.currentPinAttributes, with: PaymentCryptographyDataClientTypes.CurrentPinAttributes.write(value:to:))
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
     }
 }
 
-extension PaymentCryptographyDataClientTypes.PinData {
+extension PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion1 {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.PinData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "PinOffset":
-                return .pinoffset(try reader["PinOffset"].read())
-            case "VerificationValue":
-                return .verificationvalue(try reader["VerificationValue"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
+    static func write(value: PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion1?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CardExpiryDate"].write(value.cardExpiryDate)
     }
 }
 
-extension PaymentCryptographyDataClientTypes.ValidationExceptionField {
+extension PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion2 {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PaymentCryptographyDataClientTypes.ValidationExceptionField()
-        value.path = try reader["path"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
+    static func write(value: PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CardExpiryDate"].write(value.cardExpiryDate)
+        try writer["ServiceCode"].write(value.serviceCode)
     }
 }
 
-extension PaymentCryptographyDataClientTypes.EncryptionDecryptionAttributes {
+extension PaymentCryptographyDataClientTypes.As2805KekValidationType {
 
-    static func write(value: PaymentCryptographyDataClientTypes.EncryptionDecryptionAttributes?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PaymentCryptographyDataClientTypes.As2805KekValidationType?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .asymmetric(asymmetric):
-                try writer["Asymmetric"].write(asymmetric, with: PaymentCryptographyDataClientTypes.AsymmetricEncryptionAttributes.write(value:to:))
-            case let .dukpt(dukpt):
-                try writer["Dukpt"].write(dukpt, with: PaymentCryptographyDataClientTypes.DukptEncryptionAttributes.write(value:to:))
-            case let .emv(emv):
-                try writer["Emv"].write(emv, with: PaymentCryptographyDataClientTypes.EmvEncryptionAttributes.write(value:to:))
-            case let .symmetric(symmetric):
-                try writer["Symmetric"].write(symmetric, with: PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes.write(value:to:))
+            case let .kekvalidationrequest(kekvalidationrequest):
+                try writer["KekValidationRequest"].write(kekvalidationrequest, with: PaymentCryptographyDataClientTypes.KekValidationRequest.write(value:to:))
+            case let .kekvalidationresponse(kekvalidationresponse):
+                try writer["KekValidationResponse"].write(kekvalidationresponse, with: PaymentCryptographyDataClientTypes.KekValidationResponse.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 }
 
-extension PaymentCryptographyDataClientTypes.EmvEncryptionAttributes {
+extension PaymentCryptographyDataClientTypes.As2805PekDerivationAttributes {
 
-    static func write(value: PaymentCryptographyDataClientTypes.EmvEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PaymentCryptographyDataClientTypes.As2805PekDerivationAttributes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["InitializationVector"].write(value.initializationVector)
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["Mode"].write(value.mode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-        try writer["SessionDerivationData"].write(value.sessionDerivationData)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.DukptEncryptionAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.DukptEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DukptKeyDerivationType"].write(value.dukptKeyDerivationType)
-        try writer["DukptKeyVariant"].write(value.dukptKeyVariant)
-        try writer["InitializationVector"].write(value.initializationVector)
-        try writer["KeySerialNumber"].write(value.keySerialNumber)
-        try writer["Mode"].write(value.mode)
+        try writer["SystemTraceAuditNumber"].write(value.systemTraceAuditNumber)
+        try writer["TransactionAmount"].write(value.transactionAmount)
     }
 }
 
@@ -4007,53 +4584,6 @@ extension PaymentCryptographyDataClientTypes.AsymmetricEncryptionAttributes {
     static func write(value: PaymentCryptographyDataClientTypes.AsymmetricEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["PaddingType"].write(value.paddingType)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InitializationVector"].write(value.initializationVector)
-        try writer["Mode"].write(value.mode)
-        try writer["PaddingType"].write(value.paddingType)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.WrappedKey {
-
-    static func write(value: PaymentCryptographyDataClientTypes.WrappedKey?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KeyCheckValueAlgorithm"].write(value.keyCheckValueAlgorithm)
-        try writer["WrappedKeyMaterial"].write(value.wrappedKeyMaterial, with: PaymentCryptographyDataClientTypes.WrappedKeyMaterial.write(value:to:))
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.WrappedKeyMaterial {
-
-    static func write(value: PaymentCryptographyDataClientTypes.WrappedKeyMaterial?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .diffiehellmansymmetrickey(diffiehellmansymmetrickey):
-                try writer["DiffieHellmanSymmetricKey"].write(diffiehellmansymmetrickey, with: PaymentCryptographyDataClientTypes.EcdhDerivationAttributes.write(value:to:))
-            case let .tr31keyblock(tr31keyblock):
-                try writer["Tr31KeyBlock"].write(tr31keyblock)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.EcdhDerivationAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.EcdhDerivationAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CertificateAuthorityPublicKeyIdentifier"].write(value.certificateAuthorityPublicKeyIdentifier)
-        try writer["KeyAlgorithm"].write(value.keyAlgorithm)
-        try writer["KeyDerivationFunction"].write(value.keyDerivationFunction)
-        try writer["KeyDerivationHashAlgorithm"].write(value.keyDerivationHashAlgorithm)
-        try writer["PublicKeyCertificate"].write(value.publicKeyCertificate)
-        try writer["SharedInformation"].write(value.sharedInformation)
     }
 }
 
@@ -4082,28 +4612,6 @@ extension PaymentCryptographyDataClientTypes.CardGenerationAttributes {
     }
 }
 
-extension PaymentCryptographyDataClientTypes.DynamicCardVerificationValue {
-
-    static func write(value: PaymentCryptographyDataClientTypes.DynamicCardVerificationValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["CardExpiryDate"].write(value.cardExpiryDate)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["ServiceCode"].write(value.serviceCode)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.DynamicCardVerificationCode {
-
-    static func write(value: PaymentCryptographyDataClientTypes.DynamicCardVerificationCode?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["TrackData"].write(value.trackData)
-        try writer["UnpredictableNumber"].write(value.unpredictableNumber)
-    }
-}
-
 extension PaymentCryptographyDataClientTypes.CardHolderVerificationValue {
 
     static func write(value: PaymentCryptographyDataClientTypes.CardHolderVerificationValue?, to writer: SmithyJSON.Writer) throws {
@@ -4111,434 +4619,6 @@ extension PaymentCryptographyDataClientTypes.CardHolderVerificationValue {
         try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
         try writer["PanSequenceNumber"].write(value.panSequenceNumber)
         try writer["UnpredictableNumber"].write(value.unpredictableNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.CardVerificationValue2 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.CardVerificationValue2?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CardExpiryDate"].write(value.cardExpiryDate)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.CardVerificationValue1 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.CardVerificationValue1?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CardExpiryDate"].write(value.cardExpiryDate)
-        try writer["ServiceCode"].write(value.serviceCode)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion2 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion2?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CardExpiryDate"].write(value.cardExpiryDate)
-        try writer["ServiceCode"].write(value.serviceCode)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion1 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.AmexCardSecurityCodeVersion1?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CardExpiryDate"].write(value.cardExpiryDate)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.MacAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.MacAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .algorithm(algorithm):
-                try writer["Algorithm"].write(algorithm)
-            case let .dukptcmac(dukptcmac):
-                try writer["DukptCmac"].write(dukptcmac, with: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt.write(value:to:))
-            case let .dukptiso9797algorithm1(dukptiso9797algorithm1):
-                try writer["DukptIso9797Algorithm1"].write(dukptiso9797algorithm1, with: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt.write(value:to:))
-            case let .dukptiso9797algorithm3(dukptiso9797algorithm3):
-                try writer["DukptIso9797Algorithm3"].write(dukptiso9797algorithm3, with: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt.write(value:to:))
-            case let .emvmac(emvmac):
-                try writer["EmvMac"].write(emvmac, with: PaymentCryptographyDataClientTypes.MacAlgorithmEmv.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.MacAlgorithmDukpt {
-
-    static func write(value: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DukptDerivationType"].write(value.dukptDerivationType)
-        try writer["DukptKeyVariant"].write(value.dukptKeyVariant)
-        try writer["KeySerialNumber"].write(value.keySerialNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.MacAlgorithmEmv {
-
-    static func write(value: PaymentCryptographyDataClientTypes.MacAlgorithmEmv?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-        try writer["SessionKeyDerivationMode"].write(value.sessionKeyDerivationMode)
-        try writer["SessionKeyDerivationValue"].write(value.sessionKeyDerivationValue, with: PaymentCryptographyDataClientTypes.SessionKeyDerivationValue.write(value:to:))
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyDerivationValue {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyDerivationValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .applicationcryptogram(applicationcryptogram):
-                try writer["ApplicationCryptogram"].write(applicationcryptogram)
-            case let .applicationtransactioncounter(applicationtransactioncounter):
-                try writer["ApplicationTransactionCounter"].write(applicationtransactioncounter)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.DerivationMethodAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.DerivationMethodAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .amex(amex):
-                try writer["Amex"].write(amex, with: PaymentCryptographyDataClientTypes.AmexAttributes.write(value:to:))
-            case let .emv2000(emv2000):
-                try writer["Emv2000"].write(emv2000, with: PaymentCryptographyDataClientTypes.Emv2000Attributes.write(value:to:))
-            case let .emvcommon(emvcommon):
-                try writer["EmvCommon"].write(emvcommon, with: PaymentCryptographyDataClientTypes.EmvCommonAttributes.write(value:to:))
-            case let .mastercard(mastercard):
-                try writer["Mastercard"].write(mastercard, with: PaymentCryptographyDataClientTypes.MasterCardAttributes.write(value:to:))
-            case let .visa(visa):
-                try writer["Visa"].write(visa, with: PaymentCryptographyDataClientTypes.VisaAttributes.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.MasterCardAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.MasterCardAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationCryptogram"].write(value.applicationCryptogram)
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.Emv2000Attributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.Emv2000Attributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.VisaAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.VisaAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["AuthorizationRequestKeyIdentifier"].write(value.authorizationRequestKeyIdentifier)
-        try writer["CurrentPinAttributes"].write(value.currentPinAttributes, with: PaymentCryptographyDataClientTypes.CurrentPinAttributes.write(value:to:))
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.CurrentPinAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.CurrentPinAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CurrentEncryptedPinBlock"].write(value.currentEncryptedPinBlock)
-        try writer["CurrentPinPekIdentifier"].write(value.currentPinPekIdentifier)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.AmexAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.AmexAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["AuthorizationRequestKeyIdentifier"].write(value.authorizationRequestKeyIdentifier)
-        try writer["CurrentPinAttributes"].write(value.currentPinAttributes, with: PaymentCryptographyDataClientTypes.CurrentPinAttributes.write(value:to:))
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.EmvCommonAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.EmvCommonAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationCryptogram"].write(value.applicationCryptogram)
-        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
-        try writer["Mode"].write(value.mode)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PinBlockLengthPosition"].write(value.pinBlockLengthPosition)
-        try writer["PinBlockPaddingType"].write(value.pinBlockPaddingType)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.PinGenerationAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.PinGenerationAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .ibm3624naturalpin(ibm3624naturalpin):
-                try writer["Ibm3624NaturalPin"].write(ibm3624naturalpin, with: PaymentCryptographyDataClientTypes.Ibm3624NaturalPin.write(value:to:))
-            case let .ibm3624pinfromoffset(ibm3624pinfromoffset):
-                try writer["Ibm3624PinFromOffset"].write(ibm3624pinfromoffset, with: PaymentCryptographyDataClientTypes.Ibm3624PinFromOffset.write(value:to:))
-            case let .ibm3624pinoffset(ibm3624pinoffset):
-                try writer["Ibm3624PinOffset"].write(ibm3624pinoffset, with: PaymentCryptographyDataClientTypes.Ibm3624PinOffset.write(value:to:))
-            case let .ibm3624randompin(ibm3624randompin):
-                try writer["Ibm3624RandomPin"].write(ibm3624randompin, with: PaymentCryptographyDataClientTypes.Ibm3624RandomPin.write(value:to:))
-            case let .visapin(visapin):
-                try writer["VisaPin"].write(visapin, with: PaymentCryptographyDataClientTypes.VisaPin.write(value:to:))
-            case let .visapinverificationvalue(visapinverificationvalue):
-                try writer["VisaPinVerificationValue"].write(visapinverificationvalue, with: PaymentCryptographyDataClientTypes.VisaPinVerificationValue.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.Ibm3624PinFromOffset {
-
-    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624PinFromOffset?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DecimalizationTable"].write(value.decimalizationTable)
-        try writer["PinOffset"].write(value.pinOffset)
-        try writer["PinValidationData"].write(value.pinValidationData)
-        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.Ibm3624RandomPin {
-
-    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624RandomPin?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DecimalizationTable"].write(value.decimalizationTable)
-        try writer["PinValidationData"].write(value.pinValidationData)
-        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.Ibm3624NaturalPin {
-
-    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624NaturalPin?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DecimalizationTable"].write(value.decimalizationTable)
-        try writer["PinValidationData"].write(value.pinValidationData)
-        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.Ibm3624PinOffset {
-
-    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624PinOffset?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DecimalizationTable"].write(value.decimalizationTable)
-        try writer["EncryptedPinBlock"].write(value.encryptedPinBlock)
-        try writer["PinValidationData"].write(value.pinValidationData)
-        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.VisaPinVerificationValue {
-
-    static func write(value: PaymentCryptographyDataClientTypes.VisaPinVerificationValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EncryptedPinBlock"].write(value.encryptedPinBlock)
-        try writer["PinVerificationKeyIndex"].write(value.pinVerificationKeyIndex)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.VisaPin {
-
-    static func write(value: PaymentCryptographyDataClientTypes.VisaPin?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PinVerificationKeyIndex"].write(value.pinVerificationKeyIndex)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.ReEncryptionAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.ReEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .dukpt(dukpt):
-                try writer["Dukpt"].write(dukpt, with: PaymentCryptographyDataClientTypes.DukptEncryptionAttributes.write(value:to:))
-            case let .symmetric(symmetric):
-                try writer["Symmetric"].write(symmetric, with: PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.TranslationIsoFormats {
-
-    static func write(value: PaymentCryptographyDataClientTypes.TranslationIsoFormats?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .isoformat0(isoformat0):
-                try writer["IsoFormat0"].write(isoformat0, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034.write(value:to:))
-            case let .isoformat1(isoformat1):
-                try writer["IsoFormat1"].write(isoformat1, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1.write(value:to:))
-            case let .isoformat3(isoformat3):
-                try writer["IsoFormat3"].write(isoformat3, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034.write(value:to:))
-            case let .isoformat4(isoformat4):
-                try writer["IsoFormat4"].write(isoformat4, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.DukptDerivationAttributes {
-
-    static func write(value: PaymentCryptographyDataClientTypes.DukptDerivationAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DukptKeyDerivationType"].write(value.dukptKeyDerivationType)
-        try writer["DukptKeyVariant"].write(value.dukptKeyVariant)
-        try writer["KeySerialNumber"].write(value.keySerialNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyDerivation {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyDerivation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .amex(amex):
-                try writer["Amex"].write(amex, with: PaymentCryptographyDataClientTypes.SessionKeyAmex.write(value:to:))
-            case let .emv2000(emv2000):
-                try writer["Emv2000"].write(emv2000, with: PaymentCryptographyDataClientTypes.SessionKeyEmv2000.write(value:to:))
-            case let .emvcommon(emvcommon):
-                try writer["EmvCommon"].write(emvcommon, with: PaymentCryptographyDataClientTypes.SessionKeyEmvCommon.write(value:to:))
-            case let .mastercard(mastercard):
-                try writer["Mastercard"].write(mastercard, with: PaymentCryptographyDataClientTypes.SessionKeyMastercard.write(value:to:))
-            case let .visa(visa):
-                try writer["Visa"].write(visa, with: PaymentCryptographyDataClientTypes.SessionKeyVisa.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyVisa {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyVisa?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyAmex {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyAmex?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyEmv2000 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyEmv2000?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyMastercard {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyMastercard?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-        try writer["UnpredictableNumber"].write(value.unpredictableNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.SessionKeyEmvCommon {
-
-    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyEmvCommon?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
-        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
-        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.CryptogramAuthResponse {
-
-    static func write(value: PaymentCryptographyDataClientTypes.CryptogramAuthResponse?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .arpcmethod1(arpcmethod1):
-                try writer["ArpcMethod1"].write(arpcmethod1, with: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod1.write(value:to:))
-            case let .arpcmethod2(arpcmethod2):
-                try writer["ArpcMethod2"].write(arpcmethod2, with: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod2.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod2 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod2?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CardStatusUpdate"].write(value.cardStatusUpdate)
-        try writer["ProprietaryAuthenticationData"].write(value.proprietaryAuthenticationData)
-    }
-}
-
-extension PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod1 {
-
-    static func write(value: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod1?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AuthResponseCode"].write(value.authResponseCode)
     }
 }
 
@@ -4569,6 +4649,98 @@ extension PaymentCryptographyDataClientTypes.CardVerificationAttributes {
     }
 }
 
+extension PaymentCryptographyDataClientTypes.CardVerificationValue1 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.CardVerificationValue1?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CardExpiryDate"].write(value.cardExpiryDate)
+        try writer["ServiceCode"].write(value.serviceCode)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.CardVerificationValue2 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.CardVerificationValue2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CardExpiryDate"].write(value.cardExpiryDate)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.CryptogramAuthResponse {
+
+    static func write(value: PaymentCryptographyDataClientTypes.CryptogramAuthResponse?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .arpcmethod1(arpcmethod1):
+                try writer["ArpcMethod1"].write(arpcmethod1, with: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod1.write(value:to:))
+            case let .arpcmethod2(arpcmethod2):
+                try writer["ArpcMethod2"].write(arpcmethod2, with: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod2.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod1 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod1?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AuthResponseCode"].write(value.authResponseCode)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod2 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.CryptogramVerificationArpcMethod2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CardStatusUpdate"].write(value.cardStatusUpdate)
+        try writer["ProprietaryAuthenticationData"].write(value.proprietaryAuthenticationData)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.CurrentPinAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.CurrentPinAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CurrentEncryptedPinBlock"].write(value.currentEncryptedPinBlock)
+        try writer["CurrentPinPekIdentifier"].write(value.currentPinPekIdentifier)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DerivationMethodAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DerivationMethodAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .amex(amex):
+                try writer["Amex"].write(amex, with: PaymentCryptographyDataClientTypes.AmexAttributes.write(value:to:))
+            case let .emv2000(emv2000):
+                try writer["Emv2000"].write(emv2000, with: PaymentCryptographyDataClientTypes.Emv2000Attributes.write(value:to:))
+            case let .emvcommon(emvcommon):
+                try writer["EmvCommon"].write(emvcommon, with: PaymentCryptographyDataClientTypes.EmvCommonAttributes.write(value:to:))
+            case let .mastercard(mastercard):
+                try writer["Mastercard"].write(mastercard, with: PaymentCryptographyDataClientTypes.MasterCardAttributes.write(value:to:))
+            case let .visa(visa):
+                try writer["Visa"].write(visa, with: PaymentCryptographyDataClientTypes.VisaAttributes.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DiffieHellmanDerivationData {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DiffieHellmanDerivationData?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .sharedinformation(sharedinformation):
+                try writer["SharedInformation"].write(sharedinformation)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
 extension PaymentCryptographyDataClientTypes.DiscoverDynamicCardVerificationCode {
 
     static func write(value: PaymentCryptographyDataClientTypes.DiscoverDynamicCardVerificationCode?, to writer: SmithyJSON.Writer) throws {
@@ -4576,6 +4748,341 @@ extension PaymentCryptographyDataClientTypes.DiscoverDynamicCardVerificationCode
         try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
         try writer["CardExpiryDate"].write(value.cardExpiryDate)
         try writer["UnpredictableNumber"].write(value.unpredictableNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DukptAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DukptAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DukptDerivationType"].write(value.dukptDerivationType)
+        try writer["KeySerialNumber"].write(value.keySerialNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DukptDerivationAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DukptDerivationAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DukptKeyDerivationType"].write(value.dukptKeyDerivationType)
+        try writer["DukptKeyVariant"].write(value.dukptKeyVariant)
+        try writer["KeySerialNumber"].write(value.keySerialNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DukptEncryptionAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DukptEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DukptKeyDerivationType"].write(value.dukptKeyDerivationType)
+        try writer["DukptKeyVariant"].write(value.dukptKeyVariant)
+        try writer["InitializationVector"].write(value.initializationVector)
+        try writer["KeySerialNumber"].write(value.keySerialNumber)
+        try writer["Mode"].write(value.mode)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DynamicCardVerificationCode {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DynamicCardVerificationCode?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["TrackData"].write(value.trackData)
+        try writer["UnpredictableNumber"].write(value.unpredictableNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.DynamicCardVerificationValue {
+
+    static func write(value: PaymentCryptographyDataClientTypes.DynamicCardVerificationValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["CardExpiryDate"].write(value.cardExpiryDate)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["ServiceCode"].write(value.serviceCode)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.EcdhDerivationAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.EcdhDerivationAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateAuthorityPublicKeyIdentifier"].write(value.certificateAuthorityPublicKeyIdentifier)
+        try writer["KeyAlgorithm"].write(value.keyAlgorithm)
+        try writer["KeyDerivationFunction"].write(value.keyDerivationFunction)
+        try writer["KeyDerivationHashAlgorithm"].write(value.keyDerivationHashAlgorithm)
+        try writer["PublicKeyCertificate"].write(value.publicKeyCertificate)
+        try writer["SharedInformation"].write(value.sharedInformation)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.Emv2000Attributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.Emv2000Attributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.EmvCommonAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.EmvCommonAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationCryptogram"].write(value.applicationCryptogram)
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["Mode"].write(value.mode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PinBlockLengthPosition"].write(value.pinBlockLengthPosition)
+        try writer["PinBlockPaddingType"].write(value.pinBlockPaddingType)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.EmvEncryptionAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.EmvEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InitializationVector"].write(value.initializationVector)
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["Mode"].write(value.mode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+        try writer["SessionDerivationData"].write(value.sessionDerivationData)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.EncryptionDecryptionAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.EncryptionDecryptionAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .asymmetric(asymmetric):
+                try writer["Asymmetric"].write(asymmetric, with: PaymentCryptographyDataClientTypes.AsymmetricEncryptionAttributes.write(value:to:))
+            case let .dukpt(dukpt):
+                try writer["Dukpt"].write(dukpt, with: PaymentCryptographyDataClientTypes.DukptEncryptionAttributes.write(value:to:))
+            case let .emv(emv):
+                try writer["Emv"].write(emv, with: PaymentCryptographyDataClientTypes.EmvEncryptionAttributes.write(value:to:))
+            case let .symmetric(symmetric):
+                try writer["Symmetric"].write(symmetric, with: PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.Ibm3624NaturalPin {
+
+    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624NaturalPin?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DecimalizationTable"].write(value.decimalizationTable)
+        try writer["PinValidationData"].write(value.pinValidationData)
+        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.Ibm3624PinFromOffset {
+
+    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624PinFromOffset?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DecimalizationTable"].write(value.decimalizationTable)
+        try writer["PinOffset"].write(value.pinOffset)
+        try writer["PinValidationData"].write(value.pinValidationData)
+        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.Ibm3624PinOffset {
+
+    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624PinOffset?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DecimalizationTable"].write(value.decimalizationTable)
+        try writer["EncryptedPinBlock"].write(value.encryptedPinBlock)
+        try writer["PinValidationData"].write(value.pinValidationData)
+        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.Ibm3624PinVerification {
+
+    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624PinVerification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DecimalizationTable"].write(value.decimalizationTable)
+        try writer["PinOffset"].write(value.pinOffset)
+        try writer["PinValidationData"].write(value.pinValidationData)
+        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.Ibm3624RandomPin {
+
+    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624RandomPin?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DecimalizationTable"].write(value.decimalizationTable)
+        try writer["PinValidationData"].write(value.pinValidationData)
+        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.IncomingDiffieHellmanTr31KeyBlock {
+
+    static func write(value: PaymentCryptographyDataClientTypes.IncomingDiffieHellmanTr31KeyBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateAuthorityPublicKeyIdentifier"].write(value.certificateAuthorityPublicKeyIdentifier)
+        try writer["DerivationData"].write(value.derivationData, with: PaymentCryptographyDataClientTypes.DiffieHellmanDerivationData.write(value:to:))
+        try writer["DeriveKeyAlgorithm"].write(value.deriveKeyAlgorithm)
+        try writer["KeyDerivationFunction"].write(value.keyDerivationFunction)
+        try writer["KeyDerivationHashAlgorithm"].write(value.keyDerivationHashAlgorithm)
+        try writer["PrivateKeyIdentifier"].write(value.privateKeyIdentifier)
+        try writer["PublicKeyCertificate"].write(value.publicKeyCertificate)
+        try writer["WrappedKeyBlock"].write(value.wrappedKeyBlock)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.IncomingKeyMaterial {
+
+    static func write(value: PaymentCryptographyDataClientTypes.IncomingKeyMaterial?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .diffiehellmantr31keyblock(diffiehellmantr31keyblock):
+                try writer["DiffieHellmanTr31KeyBlock"].write(diffiehellmantr31keyblock, with: PaymentCryptographyDataClientTypes.IncomingDiffieHellmanTr31KeyBlock.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.KekValidationRequest {
+
+    static func write(value: PaymentCryptographyDataClientTypes.KekValidationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeriveKeyAlgorithm"].write(value.deriveKeyAlgorithm)
+        try writer["RandomKeyMaxLength"].write(value.randomKeyMaxLength)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.KekValidationResponse {
+
+    static func write(value: PaymentCryptographyDataClientTypes.KekValidationResponse?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RandomKeySend"].write(value.randomKeySend)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.MacAlgorithmDukpt {
+
+    static func write(value: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DukptDerivationType"].write(value.dukptDerivationType)
+        try writer["DukptKeyVariant"].write(value.dukptKeyVariant)
+        try writer["KeySerialNumber"].write(value.keySerialNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.MacAlgorithmEmv {
+
+    static func write(value: PaymentCryptographyDataClientTypes.MacAlgorithmEmv?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+        try writer["SessionKeyDerivationMode"].write(value.sessionKeyDerivationMode)
+        try writer["SessionKeyDerivationValue"].write(value.sessionKeyDerivationValue, with: PaymentCryptographyDataClientTypes.SessionKeyDerivationValue.write(value:to:))
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.MacAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.MacAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .algorithm(algorithm):
+                try writer["Algorithm"].write(algorithm)
+            case let .dukptcmac(dukptcmac):
+                try writer["DukptCmac"].write(dukptcmac, with: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt.write(value:to:))
+            case let .dukptiso9797algorithm1(dukptiso9797algorithm1):
+                try writer["DukptIso9797Algorithm1"].write(dukptiso9797algorithm1, with: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt.write(value:to:))
+            case let .dukptiso9797algorithm3(dukptiso9797algorithm3):
+                try writer["DukptIso9797Algorithm3"].write(dukptiso9797algorithm3, with: PaymentCryptographyDataClientTypes.MacAlgorithmDukpt.write(value:to:))
+            case let .emvmac(emvmac):
+                try writer["EmvMac"].write(emvmac, with: PaymentCryptographyDataClientTypes.MacAlgorithmEmv.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.MasterCardAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.MasterCardAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationCryptogram"].write(value.applicationCryptogram)
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.OutgoingKeyMaterial {
+
+    static func write(value: PaymentCryptographyDataClientTypes.OutgoingKeyMaterial?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .tr31keyblock(tr31keyblock):
+                try writer["Tr31KeyBlock"].write(tr31keyblock, with: PaymentCryptographyDataClientTypes.OutgoingTr31KeyBlock.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.OutgoingTr31KeyBlock {
+
+    static func write(value: PaymentCryptographyDataClientTypes.OutgoingTr31KeyBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WrappingKeyIdentifier"].write(value.wrappingKeyIdentifier)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.PinData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.PinData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "PinOffset":
+                return .pinoffset(try reader["PinOffset"].read())
+            case "VerificationValue":
+                return .verificationvalue(try reader["VerificationValue"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.PinGenerationAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.PinGenerationAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .ibm3624naturalpin(ibm3624naturalpin):
+                try writer["Ibm3624NaturalPin"].write(ibm3624naturalpin, with: PaymentCryptographyDataClientTypes.Ibm3624NaturalPin.write(value:to:))
+            case let .ibm3624pinfromoffset(ibm3624pinfromoffset):
+                try writer["Ibm3624PinFromOffset"].write(ibm3624pinfromoffset, with: PaymentCryptographyDataClientTypes.Ibm3624PinFromOffset.write(value:to:))
+            case let .ibm3624pinoffset(ibm3624pinoffset):
+                try writer["Ibm3624PinOffset"].write(ibm3624pinoffset, with: PaymentCryptographyDataClientTypes.Ibm3624PinOffset.write(value:to:))
+            case let .ibm3624randompin(ibm3624randompin):
+                try writer["Ibm3624RandomPin"].write(ibm3624randompin, with: PaymentCryptographyDataClientTypes.Ibm3624RandomPin.write(value:to:))
+            case let .visapin(visapin):
+                try writer["VisaPin"].write(visapin, with: PaymentCryptographyDataClientTypes.VisaPin.write(value:to:))
+            case let .visapinverificationvalue(visapinverificationvalue):
+                try writer["VisaPinVerificationValue"].write(visapinverificationvalue, with: PaymentCryptographyDataClientTypes.VisaPinVerificationValue.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 }
 
@@ -4594,14 +5101,217 @@ extension PaymentCryptographyDataClientTypes.PinVerificationAttributes {
     }
 }
 
-extension PaymentCryptographyDataClientTypes.Ibm3624PinVerification {
+extension PaymentCryptographyDataClientTypes.ReEncryptionAttributes {
 
-    static func write(value: PaymentCryptographyDataClientTypes.Ibm3624PinVerification?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PaymentCryptographyDataClientTypes.ReEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DecimalizationTable"].write(value.decimalizationTable)
-        try writer["PinOffset"].write(value.pinOffset)
-        try writer["PinValidationData"].write(value.pinValidationData)
-        try writer["PinValidationDataPadCharacter"].write(value.pinValidationDataPadCharacter)
+        switch value {
+            case let .asymmetric(asymmetric):
+                try writer["Asymmetric"].write(asymmetric, with: PaymentCryptographyDataClientTypes.AsymmetricEncryptionAttributes.write(value:to:))
+            case let .dukpt(dukpt):
+                try writer["Dukpt"].write(dukpt, with: PaymentCryptographyDataClientTypes.DukptEncryptionAttributes.write(value:to:))
+            case let .symmetric(symmetric):
+                try writer["Symmetric"].write(symmetric, with: PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyAmex {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyAmex?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyDerivation {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyDerivation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .amex(amex):
+                try writer["Amex"].write(amex, with: PaymentCryptographyDataClientTypes.SessionKeyAmex.write(value:to:))
+            case let .emv2000(emv2000):
+                try writer["Emv2000"].write(emv2000, with: PaymentCryptographyDataClientTypes.SessionKeyEmv2000.write(value:to:))
+            case let .emvcommon(emvcommon):
+                try writer["EmvCommon"].write(emvcommon, with: PaymentCryptographyDataClientTypes.SessionKeyEmvCommon.write(value:to:))
+            case let .mastercard(mastercard):
+                try writer["Mastercard"].write(mastercard, with: PaymentCryptographyDataClientTypes.SessionKeyMastercard.write(value:to:))
+            case let .unionpay(unionpay):
+                try writer["UnionPay"].write(unionpay, with: PaymentCryptographyDataClientTypes.SessionKeyUnionPay.write(value:to:))
+            case let .visa(visa):
+                try writer["Visa"].write(visa, with: PaymentCryptographyDataClientTypes.SessionKeyVisa.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyDerivationValue {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyDerivationValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .applicationcryptogram(applicationcryptogram):
+                try writer["ApplicationCryptogram"].write(applicationcryptogram)
+            case let .applicationtransactioncounter(applicationtransactioncounter):
+                try writer["ApplicationTransactionCounter"].write(applicationtransactioncounter)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyEmv2000 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyEmv2000?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyEmvCommon {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyEmvCommon?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyMastercard {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyMastercard?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+        try writer["UnpredictableNumber"].write(value.unpredictableNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyUnionPay {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyUnionPay?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SessionKeyVisa {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SessionKeyVisa?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.SymmetricEncryptionAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InitializationVector"].write(value.initializationVector)
+        try writer["Mode"].write(value.mode)
+        try writer["PaddingType"].write(value.paddingType)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.TranslationIsoFormats {
+
+    static func write(value: PaymentCryptographyDataClientTypes.TranslationIsoFormats?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .as2805format0(as2805format0):
+                try writer["As2805Format0"].write(as2805format0, with: PaymentCryptographyDataClientTypes.TranslationPinDataAs2805Format0.write(value:to:))
+            case let .isoformat0(isoformat0):
+                try writer["IsoFormat0"].write(isoformat0, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034.write(value:to:))
+            case let .isoformat1(isoformat1):
+                try writer["IsoFormat1"].write(isoformat1, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1.write(value:to:))
+            case let .isoformat3(isoformat3):
+                try writer["IsoFormat3"].write(isoformat3, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034.write(value:to:))
+            case let .isoformat4(isoformat4):
+                try writer["IsoFormat4"].write(isoformat4, with: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.TranslationPinDataAs2805Format0 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.TranslationPinDataAs2805Format0?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat034?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1 {
+
+    static func write(value: PaymentCryptographyDataClientTypes.TranslationPinDataIsoFormat1?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PaymentCryptographyDataClientTypes.ValidationExceptionField()
+        value.path = try reader["path"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PaymentCryptographyDataClientTypes.VisaAmexDerivationOutputs()
+        value.authorizationRequestKeyArn = try reader["AuthorizationRequestKeyArn"].readIfPresent() ?? ""
+        value.authorizationRequestKeyCheckValue = try reader["AuthorizationRequestKeyCheckValue"].readIfPresent() ?? ""
+        value.currentPinPekArn = try reader["CurrentPinPekArn"].readIfPresent()
+        value.currentPinPekKeyCheckValue = try reader["CurrentPinPekKeyCheckValue"].readIfPresent()
+        return value
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.VisaAttributes {
+
+    static func write(value: PaymentCryptographyDataClientTypes.VisaAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationTransactionCounter"].write(value.applicationTransactionCounter)
+        try writer["AuthorizationRequestKeyIdentifier"].write(value.authorizationRequestKeyIdentifier)
+        try writer["CurrentPinAttributes"].write(value.currentPinAttributes, with: PaymentCryptographyDataClientTypes.CurrentPinAttributes.write(value:to:))
+        try writer["MajorKeyDerivationMode"].write(value.majorKeyDerivationMode)
+        try writer["PanSequenceNumber"].write(value.panSequenceNumber)
+        try writer["PrimaryAccountNumber"].write(value.primaryAccountNumber)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.VisaPin {
+
+    static func write(value: PaymentCryptographyDataClientTypes.VisaPin?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PinVerificationKeyIndex"].write(value.pinVerificationKeyIndex)
     }
 }
 
@@ -4614,12 +5324,48 @@ extension PaymentCryptographyDataClientTypes.VisaPinVerification {
     }
 }
 
-extension PaymentCryptographyDataClientTypes.DukptAttributes {
+extension PaymentCryptographyDataClientTypes.VisaPinVerificationValue {
 
-    static func write(value: PaymentCryptographyDataClientTypes.DukptAttributes?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PaymentCryptographyDataClientTypes.VisaPinVerificationValue?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DukptDerivationType"].write(value.dukptDerivationType)
-        try writer["KeySerialNumber"].write(value.keySerialNumber)
+        try writer["EncryptedPinBlock"].write(value.encryptedPinBlock)
+        try writer["PinVerificationKeyIndex"].write(value.pinVerificationKeyIndex)
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.WrappedKey {
+
+    static func write(value: PaymentCryptographyDataClientTypes.WrappedKey?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KeyCheckValueAlgorithm"].write(value.keyCheckValueAlgorithm)
+        try writer["WrappedKeyMaterial"].write(value.wrappedKeyMaterial, with: PaymentCryptographyDataClientTypes.WrappedKeyMaterial.write(value:to:))
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.WrappedKeyMaterial {
+
+    static func write(value: PaymentCryptographyDataClientTypes.WrappedKeyMaterial?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .diffiehellmansymmetrickey(diffiehellmansymmetrickey):
+                try writer["DiffieHellmanSymmetricKey"].write(diffiehellmansymmetrickey, with: PaymentCryptographyDataClientTypes.EcdhDerivationAttributes.write(value:to:))
+            case let .tr31keyblock(tr31keyblock):
+                try writer["Tr31KeyBlock"].write(tr31keyblock)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension PaymentCryptographyDataClientTypes.WrappedWorkingKey {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PaymentCryptographyDataClientTypes.WrappedWorkingKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PaymentCryptographyDataClientTypes.WrappedWorkingKey()
+        value.wrappedKeyMaterial = try reader["WrappedKeyMaterial"].readIfPresent() ?? ""
+        value.keyCheckValue = try reader["KeyCheckValue"].readIfPresent() ?? ""
+        value.wrappedKeyMaterialFormat = try reader["WrappedKeyMaterialFormat"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 

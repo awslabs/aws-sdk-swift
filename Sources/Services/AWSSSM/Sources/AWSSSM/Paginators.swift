@@ -1166,6 +1166,37 @@ extension PaginatorSequence where OperationStackInput == ListAssociationVersions
     }
 }
 extension SSMClient {
+    /// Paginate over `[ListCloudConnectorsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCloudConnectorsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCloudConnectorsOutput`
+    public func listCloudConnectorsPaginated(input: ListCloudConnectorsInput) -> ClientRuntime.PaginatorSequence<ListCloudConnectorsInput, ListCloudConnectorsOutput> {
+        return ClientRuntime.PaginatorSequence<ListCloudConnectorsInput, ListCloudConnectorsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCloudConnectors(input:))
+    }
+}
+
+extension ListCloudConnectorsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCloudConnectorsInput {
+        return ListCloudConnectorsInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCloudConnectorsInput, OperationStackOutput == ListCloudConnectorsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCloudConnectorsPaginated`
+    /// to access the nested member `[SSMClientTypes.CloudConnectorSummary]`
+    /// - Returns: `[SSMClientTypes.CloudConnectorSummary]`
+    public func cloudConnectors() async throws -> [SSMClientTypes.CloudConnectorSummary] {
+        return try await self.asyncCompactMap { item in item.cloudConnectors }
+    }
+}
+extension SSMClient {
     /// Paginate over `[ListCommandInvocationsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1360,6 +1391,71 @@ extension PaginatorSequence where OperationStackInput == ListDocumentVersionsInp
     }
 }
 extension SSMClient {
+    /// Paginate over `[ListNodesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListNodesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListNodesOutput`
+    public func listNodesPaginated(input: ListNodesInput) -> ClientRuntime.PaginatorSequence<ListNodesInput, ListNodesOutput> {
+        return ClientRuntime.PaginatorSequence<ListNodesInput, ListNodesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listNodes(input:))
+    }
+}
+
+extension ListNodesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListNodesInput {
+        return ListNodesInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            syncName: self.syncName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListNodesInput, OperationStackOutput == ListNodesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listNodesPaginated`
+    /// to access the nested member `[SSMClientTypes.Node]`
+    /// - Returns: `[SSMClientTypes.Node]`
+    public func nodes() async throws -> [SSMClientTypes.Node] {
+        return try await self.asyncCompactMap { item in item.nodes }
+    }
+}
+extension SSMClient {
+    /// Paginate over `[ListNodesSummaryOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListNodesSummaryInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListNodesSummaryOutput`
+    public func listNodesSummaryPaginated(input: ListNodesSummaryInput) -> ClientRuntime.PaginatorSequence<ListNodesSummaryInput, ListNodesSummaryOutput> {
+        return ClientRuntime.PaginatorSequence<ListNodesSummaryInput, ListNodesSummaryOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listNodesSummary(input:))
+    }
+}
+
+extension ListNodesSummaryInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListNodesSummaryInput {
+        return ListNodesSummaryInput(
+            aggregators: self.aggregators,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            syncName: self.syncName
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListNodesSummaryInput, OperationStackOutput == ListNodesSummaryOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listNodesSummaryPaginated`
+    /// to access the nested member `[[Swift.String: Swift.String]]`
+    /// - Returns: `[[Swift.String: Swift.String]]`
+    public func summary() async throws -> [[Swift.String: Swift.String]] {
+        return try await self.asyncCompactMap { item in item.summary }
+    }
+}
+extension SSMClient {
     /// Paginate over `[ListOpsItemEventsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1513,5 +1609,36 @@ extension PaginatorSequence where OperationStackInput == ListResourceDataSyncInp
     /// - Returns: `[SSMClientTypes.ResourceDataSyncItem]`
     public func resourceDataSyncItems() async throws -> [SSMClientTypes.ResourceDataSyncItem] {
         return try await self.asyncCompactMap { item in item.resourceDataSyncItems }
+    }
+}
+extension SSMClient {
+    /// Paginate over `[ValidateCloudConnectorOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ValidateCloudConnectorInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ValidateCloudConnectorOutput`
+    public func validateCloudConnectorPaginated(input: ValidateCloudConnectorInput) -> ClientRuntime.PaginatorSequence<ValidateCloudConnectorInput, ValidateCloudConnectorOutput> {
+        return ClientRuntime.PaginatorSequence<ValidateCloudConnectorInput, ValidateCloudConnectorOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.validateCloudConnector(input:))
+    }
+}
+
+extension ValidateCloudConnectorInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ValidateCloudConnectorInput {
+        return ValidateCloudConnectorInput(
+            cloudConnectorId: self.cloudConnectorId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ValidateCloudConnectorInput, OperationStackOutput == ValidateCloudConnectorOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `validateCloudConnectorPaginated`
+    /// to access the nested member `[SSMClientTypes.ValidationFinding]`
+    /// - Returns: `[SSMClientTypes.ValidationFinding]`
+    public func validationFindings() async throws -> [SSMClientTypes.ValidationFinding] {
+        return try await self.asyncCompactMap { item in item.validationFindings }
     }
 }

@@ -25,15 +25,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -43,22 +43,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There was a conflict processing the request. Updating or deleting the resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -74,16 +73,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -91,9 +89,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// The request has failed due to an internal error.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Indicates when to retry the request.
@@ -105,24 +103,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The specified resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The specified resource could not be found.
         public internal(set) var context: [Swift.String: Swift.String]? = nil
         /// This member is required.
@@ -140,17 +137,16 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         context: [Swift.String: Swift.String]? = nil,
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.context = context
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -159,9 +155,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Indicates when to retry the request.
@@ -173,15 +169,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -201,8 +196,7 @@ extension NetworkManagerClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -245,9 +239,9 @@ extension NetworkManagerClientTypes {
 }
 
 /// The input fails to satisfy the constraints.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The fields that caused the error, if applicable.
         public internal(set) var fields: [NetworkManagerClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -261,16 +255,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [NetworkManagerClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: NetworkManagerClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -284,8 +277,7 @@ public struct AcceptAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -294,6 +286,7 @@ extension NetworkManagerClientTypes {
 
     public enum AttachmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case connect
+        case directConnectGateway
         case siteToSiteVpn
         case transitGatewayRouteTable
         case vpc
@@ -302,6 +295,7 @@ extension NetworkManagerClientTypes {
         public static var allCases: [AttachmentType] {
             return [
                 .connect,
+                .directConnectGateway,
                 .siteToSiteVpn,
                 .transitGatewayRouteTable,
                 .vpc
@@ -316,6 +310,7 @@ extension NetworkManagerClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .connect: return "CONNECT"
+            case .directConnectGateway: return "DIRECT_CONNECT_GATEWAY"
             case .siteToSiteVpn: return "SITE_TO_SITE_VPN"
             case .transitGatewayRouteTable: return "TRANSIT_GATEWAY_ROUTE_TABLE"
             case .vpc: return "VPC"
@@ -328,6 +323,9 @@ extension NetworkManagerClientTypes {
 extension NetworkManagerClientTypes {
 
     public enum AttachmentErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case directConnectGatewayExistingAttachments
+        case directConnectGatewayNotFound
+        case directConnectGatewayNoPrivateVif
         case maximumNoEncapLimitExceeded
         case subnetDuplicatedInAvailabilityZone
         case subnetNotFound
@@ -335,11 +333,16 @@ extension NetworkManagerClientTypes {
         case subnetNoIpv6Cidrs
         case subnetUnsupportedAvailabilityZone
         case vpcNotFound
+        case vpcUnsupportedFeatures
         case vpnConnectionNotFound
+        case vpnExistingAssociations
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AttachmentErrorCode] {
             return [
+                .directConnectGatewayExistingAttachments,
+                .directConnectGatewayNotFound,
+                .directConnectGatewayNoPrivateVif,
                 .maximumNoEncapLimitExceeded,
                 .subnetDuplicatedInAvailabilityZone,
                 .subnetNotFound,
@@ -347,7 +350,9 @@ extension NetworkManagerClientTypes {
                 .subnetNoIpv6Cidrs,
                 .subnetUnsupportedAvailabilityZone,
                 .vpcNotFound,
-                .vpnConnectionNotFound
+                .vpcUnsupportedFeatures,
+                .vpnConnectionNotFound,
+                .vpnExistingAssociations
             ]
         }
 
@@ -358,6 +363,9 @@ extension NetworkManagerClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .directConnectGatewayExistingAttachments: return "DIRECT_CONNECT_GATEWAY_EXISTING_ATTACHMENTS"
+            case .directConnectGatewayNotFound: return "DIRECT_CONNECT_GATEWAY_NOT_FOUND"
+            case .directConnectGatewayNoPrivateVif: return "DIRECT_CONNECT_GATEWAY_NO_PRIVATE_VIF"
             case .maximumNoEncapLimitExceeded: return "MAXIMUM_NO_ENCAP_LIMIT_EXCEEDED"
             case .subnetDuplicatedInAvailabilityZone: return "SUBNET_DUPLICATED_IN_AVAILABILITY_ZONE"
             case .subnetNotFound: return "SUBNET_NOT_FOUND"
@@ -365,7 +373,9 @@ extension NetworkManagerClientTypes {
             case .subnetNoIpv6Cidrs: return "SUBNET_NO_IPV6_CIDRS"
             case .subnetUnsupportedAvailabilityZone: return "SUBNET_UNSUPPORTED_AVAILABILITY_ZONE"
             case .vpcNotFound: return "VPC_NOT_FOUND"
+            case .vpcUnsupportedFeatures: return "VPC_UNSUPPORTED_FEATURES"
             case .vpnConnectionNotFound: return "VPN_CONNECTION_NOT_FOUND"
+            case .vpnExistingAssociations: return "VPN_EXISTING_ASSOCIATIONS"
             case let .sdkUnknown(s): return s
             }
         }
@@ -390,8 +400,7 @@ extension NetworkManagerClientTypes {
             message: Swift.String? = nil,
             requestId: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.requestId = requestId
@@ -412,8 +421,7 @@ extension NetworkManagerClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -435,8 +443,7 @@ extension NetworkManagerClientTypes {
             attachmentPolicyRuleNumber: Swift.Int? = nil,
             networkFunctionGroupName: Swift.String? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.attachmentPolicyRuleNumber = attachmentPolicyRuleNumber
             self.networkFunctionGroupName = networkFunctionGroupName
             self.tags = tags
@@ -459,8 +466,7 @@ extension NetworkManagerClientTypes {
             attachmentPolicyRuleNumber: Swift.Int? = nil,
             segmentName: Swift.String? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.attachmentPolicyRuleNumber = attachmentPolicyRuleNumber
             self.segmentName = segmentName
             self.tags = tags
@@ -534,8 +540,10 @@ extension NetworkManagerClientTypes {
         public var coreNetworkId: Swift.String?
         /// The timestamp when the attachment was created.
         public var createdAt: Foundation.Date?
-        /// The Region where the edge is located.
+        /// The Region where the edge is located. This is returned for all attachment types except a Direct Connect gateway attachment, which instead returns EdgeLocations.
         public var edgeLocation: Swift.String?
+        /// The edge locations that the Direct Connect gateway is associated with. This is returned only for Direct Connect gateway attachments. All other attachment types retrun EdgeLocation.
+        public var edgeLocations: [Swift.String]?
         /// Describes the error associated with the attachment request.
         public var lastModificationErrors: [NetworkManagerClientTypes.AttachmentError]?
         /// The name of the network function group.
@@ -565,6 +573,7 @@ extension NetworkManagerClientTypes {
             coreNetworkId: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             edgeLocation: Swift.String? = nil,
+            edgeLocations: [Swift.String]? = nil,
             lastModificationErrors: [NetworkManagerClientTypes.AttachmentError]? = nil,
             networkFunctionGroupName: Swift.String? = nil,
             ownerAccountId: Swift.String? = nil,
@@ -575,8 +584,7 @@ extension NetworkManagerClientTypes {
             state: NetworkManagerClientTypes.AttachmentState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.attachmentId = attachmentId
             self.attachmentPolicyRuleNumber = attachmentPolicyRuleNumber
             self.attachmentType = attachmentType
@@ -584,6 +592,7 @@ extension NetworkManagerClientTypes {
             self.coreNetworkId = coreNetworkId
             self.createdAt = createdAt
             self.edgeLocation = edgeLocation
+            self.edgeLocations = edgeLocations
             self.lastModificationErrors = lastModificationErrors
             self.networkFunctionGroupName = networkFunctionGroupName
             self.ownerAccountId = ownerAccountId
@@ -604,8 +613,7 @@ public struct AcceptAttachmentOutput: Swift.Sendable {
 
     public init(
         attachment: NetworkManagerClientTypes.Attachment? = nil
-    )
-    {
+    ) {
         self.attachment = attachment
     }
 }
@@ -622,8 +630,7 @@ extension NetworkManagerClientTypes {
         public init(
             accountId: Swift.String? = nil,
             slrDeploymentStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.slrDeploymentStatus = slrDeploymentStatus
         }
@@ -631,9 +638,9 @@ extension NetworkManagerClientTypes {
 }
 
 /// A service limit was exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The limit code.
         /// This member is required.
         public internal(set) var limitCode: Swift.String? = nil
@@ -654,9 +661,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         limitCode: Swift.String? = nil,
@@ -664,8 +671,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.limitCode = limitCode
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -692,8 +698,7 @@ public struct AssociateConnectPeerInput: Swift.Sendable {
         deviceId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeerId = connectPeerId
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
@@ -757,8 +762,7 @@ extension NetworkManagerClientTypes {
             globalNetworkId: Swift.String? = nil,
             linkId: Swift.String? = nil,
             state: NetworkManagerClientTypes.ConnectPeerAssociationState? = nil
-        )
-        {
+        ) {
             self.connectPeerId = connectPeerId
             self.deviceId = deviceId
             self.globalNetworkId = globalNetworkId
@@ -774,8 +778,7 @@ public struct AssociateConnectPeerOutput: Swift.Sendable {
 
     public init(
         connectPeerAssociation: NetworkManagerClientTypes.ConnectPeerAssociation? = nil
-    )
-    {
+    ) {
         self.connectPeerAssociation = connectPeerAssociation
     }
 }
@@ -798,8 +801,7 @@ public struct AssociateCustomerGatewayInput: Swift.Sendable {
         deviceId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.customerGatewayArn = customerGatewayArn
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
@@ -863,8 +865,7 @@ extension NetworkManagerClientTypes {
             globalNetworkId: Swift.String? = nil,
             linkId: Swift.String? = nil,
             state: NetworkManagerClientTypes.CustomerGatewayAssociationState? = nil
-        )
-        {
+        ) {
             self.customerGatewayArn = customerGatewayArn
             self.deviceId = deviceId
             self.globalNetworkId = globalNetworkId
@@ -880,8 +881,7 @@ public struct AssociateCustomerGatewayOutput: Swift.Sendable {
 
     public init(
         customerGatewayAssociation: NetworkManagerClientTypes.CustomerGatewayAssociation? = nil
-    )
-    {
+    ) {
         self.customerGatewayAssociation = customerGatewayAssociation
     }
 }
@@ -901,8 +901,7 @@ public struct AssociateLinkInput: Swift.Sendable {
         deviceId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
         self.linkId = linkId
@@ -962,8 +961,7 @@ extension NetworkManagerClientTypes {
             globalNetworkId: Swift.String? = nil,
             linkAssociationState: NetworkManagerClientTypes.LinkAssociationState? = nil,
             linkId: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.globalNetworkId = globalNetworkId
             self.linkAssociationState = linkAssociationState
@@ -978,8 +976,7 @@ public struct AssociateLinkOutput: Swift.Sendable {
 
     public init(
         linkAssociation: NetworkManagerClientTypes.LinkAssociation? = nil
-    )
-    {
+    ) {
         self.linkAssociation = linkAssociation
     }
 }
@@ -1002,8 +999,7 @@ public struct AssociateTransitGatewayConnectPeerInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil,
         transitGatewayConnectPeerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
         self.linkId = linkId
@@ -1067,8 +1063,7 @@ extension NetworkManagerClientTypes {
             linkId: Swift.String? = nil,
             state: NetworkManagerClientTypes.TransitGatewayConnectPeerAssociationState? = nil,
             transitGatewayConnectPeerArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.globalNetworkId = globalNetworkId
             self.linkId = linkId
@@ -1084,9 +1079,35 @@ public struct AssociateTransitGatewayConnectPeerOutput: Swift.Sendable {
 
     public init(
         transitGatewayConnectPeerAssociation: NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation? = nil
-    )
-    {
+    ) {
         self.transitGatewayConnectPeerAssociation = transitGatewayConnectPeerAssociation
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Summary information about routing policy associations for an attachment.
+    public struct AttachmentRoutingPolicyAssociationSummary: Swift.Sendable {
+        /// The list of routing policies currently associated with the attachment.
+        public var associatedRoutingPolicies: [Swift.String]?
+        /// The ID of the attachment associated with the routing policy.
+        public var attachmentId: Swift.String?
+        /// The list of routing policies that are pending association with the attachment.
+        public var pendingRoutingPolicies: [Swift.String]?
+        /// The routing policy label associated with the attachment.
+        public var routingPolicyLabel: Swift.String?
+
+        public init(
+            associatedRoutingPolicies: [Swift.String]? = nil,
+            attachmentId: Swift.String? = nil,
+            pendingRoutingPolicies: [Swift.String]? = nil,
+            routingPolicyLabel: Swift.String? = nil
+        ) {
+            self.associatedRoutingPolicies = associatedRoutingPolicies
+            self.attachmentId = attachmentId
+            self.pendingRoutingPolicies = pendingRoutingPolicies
+            self.routingPolicyLabel = routingPolicyLabel
+        }
     }
 }
 
@@ -1102,8 +1123,7 @@ extension NetworkManagerClientTypes {
         public init(
             subnetArn: Swift.String? = nil,
             zone: Swift.String? = nil
-        )
-        {
+        ) {
             self.subnetArn = subnetArn
             self.zone = zone
         }
@@ -1122,8 +1142,7 @@ extension NetworkManagerClientTypes {
         public init(
             downloadSpeed: Swift.Int? = nil,
             uploadSpeed: Swift.Int? = nil
-        )
-        {
+        ) {
             self.downloadSpeed = downloadSpeed
             self.uploadSpeed = uploadSpeed
         }
@@ -1139,8 +1158,7 @@ extension NetworkManagerClientTypes {
 
         public init(
             peerAsn: Swift.Int? = nil
-        )
-        {
+        ) {
             self.peerAsn = peerAsn
         }
     }
@@ -1265,6 +1283,10 @@ extension NetworkManagerClientTypes {
         case coreNetworkEdge
         case coreNetworkSegment
         case networkFunctionGroup
+        case routingPolicy
+        case routingPolicyAttachmentAssociation
+        case routingPolicyEdgeAssociation
+        case routingPolicySegmentAssociation
         case segmentsConfiguration
         case segmentActionsConfiguration
         case sdkUnknown(Swift.String)
@@ -1279,6 +1301,10 @@ extension NetworkManagerClientTypes {
                 .coreNetworkEdge,
                 .coreNetworkSegment,
                 .networkFunctionGroup,
+                .routingPolicy,
+                .routingPolicyAttachmentAssociation,
+                .routingPolicyEdgeAssociation,
+                .routingPolicySegmentAssociation,
                 .segmentsConfiguration,
                 .segmentActionsConfiguration
             ]
@@ -1299,6 +1325,10 @@ extension NetworkManagerClientTypes {
             case .coreNetworkEdge: return "CORE_NETWORK_EDGE"
             case .coreNetworkSegment: return "CORE_NETWORK_SEGMENT"
             case .networkFunctionGroup: return "NETWORK_FUNCTION_GROUP"
+            case .routingPolicy: return "ROUTING_POLICY"
+            case .routingPolicyAttachmentAssociation: return "ROUTING_POLICY_ATTACHMENT_ASSOCIATION"
+            case .routingPolicyEdgeAssociation: return "ROUTING_POLICY_EDGE_ASSOCIATION"
+            case .routingPolicySegmentAssociation: return "ROUTING_POLICY_SEGMENT_ASSOCIATION"
             case .segmentsConfiguration: return "SEGMENTS_CONFIGURATION"
             case .segmentActionsConfiguration: return "SEGMENT_ACTIONS_CONFIGURATION"
             case let .sdkUnknown(s): return s
@@ -1345,8 +1375,7 @@ extension NetworkManagerClientTypes {
 
         public init(
             `protocol`: NetworkManagerClientTypes.TunnelProtocol? = nil
-        )
-        {
+        ) {
             self.`protocol` = `protocol`
         }
     }
@@ -1367,8 +1396,7 @@ extension NetworkManagerClientTypes {
             attachment: NetworkManagerClientTypes.Attachment? = nil,
             options: NetworkManagerClientTypes.ConnectAttachmentOptions? = nil,
             transportAttachmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachment = attachment
             self.options = options
             self.transportAttachmentId = transportAttachmentId
@@ -1450,8 +1478,7 @@ extension NetworkManagerClientTypes {
             linkId: Swift.String? = nil,
             state: NetworkManagerClientTypes.ConnectionState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.connectedDeviceId = connectedDeviceId
             self.connectedLinkId = connectedLinkId
             self.connectionArn = connectionArn
@@ -1540,8 +1567,7 @@ extension NetworkManagerClientTypes {
             status: NetworkManagerClientTypes.ConnectionStatus? = nil,
             timestamp: Foundation.Date? = nil,
             type: NetworkManagerClientTypes.ConnectionType? = nil
-        )
-        {
+        ) {
             self.status = status
             self.timestamp = timestamp
             self.type = type
@@ -1567,8 +1593,7 @@ extension NetworkManagerClientTypes {
             coreNetworkAsn: Swift.Int? = nil,
             peerAddress: Swift.String? = nil,
             peerAsn: Swift.Int? = nil
-        )
-        {
+        ) {
             self.coreNetworkAddress = coreNetworkAddress
             self.coreNetworkAsn = coreNetworkAsn
             self.peerAddress = peerAddress
@@ -1598,8 +1623,7 @@ extension NetworkManagerClientTypes {
             insideCidrBlocks: [Swift.String]? = nil,
             peerAddress: Swift.String? = nil,
             `protocol`: NetworkManagerClientTypes.TunnelProtocol? = nil
-        )
-        {
+        ) {
             self.bgpConfigurations = bgpConfigurations
             self.coreNetworkAddress = coreNetworkAddress
             self.insideCidrBlocks = insideCidrBlocks
@@ -1668,8 +1692,7 @@ extension NetworkManagerClientTypes {
             message: Swift.String? = nil,
             requestId: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.requestId = requestId
@@ -1749,8 +1772,7 @@ extension NetworkManagerClientTypes {
             state: NetworkManagerClientTypes.ConnectPeerState? = nil,
             subnetArn: Swift.String? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.connectAttachmentId = connectAttachmentId
             self.connectPeerId = connectPeerId
@@ -1795,8 +1817,7 @@ extension NetworkManagerClientTypes {
             edgeLocation: Swift.String? = nil,
             subnetArn: Swift.String? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.connectAttachmentId = connectAttachmentId
             self.connectPeerId = connectPeerId
             self.connectPeerState = connectPeerState
@@ -1824,8 +1845,7 @@ extension NetworkManagerClientTypes {
             asn: Swift.Int? = nil,
             edgeLocation: Swift.String? = nil,
             insideCidrBlocks: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.asn = asn
             self.edgeLocation = edgeLocation
             self.insideCidrBlocks = insideCidrBlocks
@@ -1845,8 +1865,7 @@ extension NetworkManagerClientTypes {
         public init(
             sendTo: [Swift.String]? = nil,
             sendVia: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.sendTo = sendTo
             self.sendVia = sendVia
         }
@@ -1868,8 +1887,7 @@ extension NetworkManagerClientTypes {
             edgeLocations: [Swift.String]? = nil,
             name: Swift.String? = nil,
             segments: NetworkManagerClientTypes.ServiceInsertionSegments? = nil
-        )
-        {
+        ) {
             self.edgeLocations = edgeLocations
             self.name = name
             self.segments = segments
@@ -1892,8 +1910,7 @@ extension NetworkManagerClientTypes {
             edgeLocations: [Swift.String]? = nil,
             name: Swift.String? = nil,
             sharedSegments: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.edgeLocations = edgeLocations
             self.name = name
             self.sharedSegments = sharedSegments
@@ -1972,8 +1989,7 @@ extension NetworkManagerClientTypes {
             segments: [NetworkManagerClientTypes.CoreNetworkSegment]? = nil,
             state: NetworkManagerClientTypes.CoreNetworkState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.coreNetworkArn = coreNetworkArn
             self.coreNetworkId = coreNetworkId
             self.createdAt = createdAt
@@ -1984,6 +2000,54 @@ extension NetworkManagerClientTypes {
             self.segments = segments
             self.state = state
             self.tags = tags
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Information about a routing policy association.
+    public struct RoutingPolicyAssociationDetail: Swift.Sendable {
+        /// The names of the routing policies in the association.
+        public var routingPolicyNames: [Swift.String]?
+        /// The names of the segments that are shared with each other in the association.
+        public var sharedSegments: [Swift.String]?
+
+        public init(
+            routingPolicyNames: [Swift.String]? = nil,
+            sharedSegments: [Swift.String]? = nil
+        ) {
+            self.routingPolicyNames = routingPolicyNames
+            self.sharedSegments = sharedSegments
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    public enum RoutingPolicyDirection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inbound
+        case outbound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RoutingPolicyDirection] {
+            return [
+                .inbound,
+                .outbound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inbound: return "inbound"
+            case .outbound: return "outbound"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2055,8 +2119,7 @@ extension NetworkManagerClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -2074,8 +2137,7 @@ extension NetworkManagerClientTypes {
         public init(
             edgeSets: [[Swift.String]]? = nil,
             useEdge: Swift.String? = nil
-        )
-        {
+        ) {
             self.edgeSets = edgeSets
             self.useEdge = useEdge
         }
@@ -2094,8 +2156,7 @@ extension NetworkManagerClientTypes {
         public init(
             networkFunctionGroups: [NetworkManagerClientTypes.NetworkFunctionGroup]? = nil,
             withEdgeOverrides: [NetworkManagerClientTypes.EdgeOverride]? = nil
-        )
-        {
+        ) {
             self.networkFunctionGroups = networkFunctionGroups
             self.withEdgeOverrides = withEdgeOverrides
         }
@@ -2111,8 +2172,7 @@ extension NetworkManagerClientTypes {
 
         public init(
             whenSentToSegmentsList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.whenSentToSegmentsList = whenSentToSegmentsList
         }
     }
@@ -2136,8 +2196,7 @@ extension NetworkManagerClientTypes {
             mode: NetworkManagerClientTypes.SendViaMode? = nil,
             via: NetworkManagerClientTypes.Via? = nil,
             whenSentTo: NetworkManagerClientTypes.WhenSentTo? = nil
-        )
-        {
+        ) {
             self.action = action
             self.mode = mode
             self.via = via
@@ -2152,44 +2211,75 @@ extension NetworkManagerClientTypes {
     public struct CoreNetworkChangeValues: Swift.Sendable {
         /// The ASN of a core network.
         public var asn: Swift.Int?
+        /// The attachment identifier in the core network change values.
+        public var attachmentId: Swift.String?
         /// The IP addresses used for a core network.
         public var cidr: Swift.String?
         /// The ID of the destination.
         public var destinationIdentifier: Swift.String?
+        /// Indicates whether public DNS support is supported. The default is true.
+        public var dnsSupport: Swift.Bool
         /// The Regions where edges are located in a core network.
         public var edgeLocations: [Swift.String]?
         /// The inside IP addresses used for core network change values.
         public var insideCidrBlocks: [Swift.String]?
         /// The network function group name if the change event is associated with a network function group.
         public var networkFunctionGroupName: Swift.String?
+        /// The edge locations of peers in the core network change values.
+        public var peerEdgeLocations: [Swift.String]?
+        /// The routing policy configuration in the core network change values.
+        public var routingPolicy: Swift.String?
+        /// The names of the routing policies and other association details in the core network change values.
+        public var routingPolicyAssociationDetails: [NetworkManagerClientTypes.RoutingPolicyAssociationDetail]?
+        /// The routing policy direction (inbound/outbound) in a core network change event.
+        public var routingPolicyDirection: NetworkManagerClientTypes.RoutingPolicyDirection?
+        /// Indicates whether security group referencing is enabled for the core network.
+        public var securityGroupReferencingSupport: Swift.Bool
         /// The names of the segments in a core network.
         public var segmentName: Swift.String?
         /// Describes the service insertion action.
         public var serviceInsertionActions: [NetworkManagerClientTypes.ServiceInsertionAction]?
         /// The shared segments for a core network change value.
         public var sharedSegments: [Swift.String]?
+        /// Indicates whether Equal Cost Multipath (ECMP) is enabled for the core network.
+        public var vpnEcmpSupport: Swift.Bool
 
         public init(
             asn: Swift.Int? = nil,
+            attachmentId: Swift.String? = nil,
             cidr: Swift.String? = nil,
             destinationIdentifier: Swift.String? = nil,
+            dnsSupport: Swift.Bool = false,
             edgeLocations: [Swift.String]? = nil,
             insideCidrBlocks: [Swift.String]? = nil,
             networkFunctionGroupName: Swift.String? = nil,
+            peerEdgeLocations: [Swift.String]? = nil,
+            routingPolicy: Swift.String? = nil,
+            routingPolicyAssociationDetails: [NetworkManagerClientTypes.RoutingPolicyAssociationDetail]? = nil,
+            routingPolicyDirection: NetworkManagerClientTypes.RoutingPolicyDirection? = nil,
+            securityGroupReferencingSupport: Swift.Bool = false,
             segmentName: Swift.String? = nil,
             serviceInsertionActions: [NetworkManagerClientTypes.ServiceInsertionAction]? = nil,
-            sharedSegments: [Swift.String]? = nil
-        )
-        {
+            sharedSegments: [Swift.String]? = nil,
+            vpnEcmpSupport: Swift.Bool = false
+        ) {
             self.asn = asn
+            self.attachmentId = attachmentId
             self.cidr = cidr
             self.destinationIdentifier = destinationIdentifier
+            self.dnsSupport = dnsSupport
             self.edgeLocations = edgeLocations
             self.insideCidrBlocks = insideCidrBlocks
             self.networkFunctionGroupName = networkFunctionGroupName
+            self.peerEdgeLocations = peerEdgeLocations
+            self.routingPolicy = routingPolicy
+            self.routingPolicyAssociationDetails = routingPolicyAssociationDetails
+            self.routingPolicyDirection = routingPolicyDirection
+            self.securityGroupReferencingSupport = securityGroupReferencingSupport
             self.segmentName = segmentName
             self.serviceInsertionActions = serviceInsertionActions
             self.sharedSegments = sharedSegments
+            self.vpnEcmpSupport = vpnEcmpSupport
         }
     }
 }
@@ -2218,8 +2308,7 @@ extension NetworkManagerClientTypes {
             newValues: NetworkManagerClientTypes.CoreNetworkChangeValues? = nil,
             previousValues: NetworkManagerClientTypes.CoreNetworkChangeValues? = nil,
             type: NetworkManagerClientTypes.ChangeType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.identifier = identifier
             self.identifierPath = identifierPath
@@ -2242,6 +2331,12 @@ extension NetworkManagerClientTypes {
         public var edgeLocation: Swift.String?
         /// The changed network function group name.
         public var networkFunctionGroupName: Swift.String?
+        /// The edge location of the peer in a core network change event.
+        public var peerEdgeLocation: Swift.String?
+        /// The names of the routing policies and other association details in the core network change values.
+        public var routingPolicyAssociationDetails: [NetworkManagerClientTypes.RoutingPolicyAssociationDetail]?
+        /// The routing policy direction (inbound/outbound) in a core network change event.
+        public var routingPolicyDirection: NetworkManagerClientTypes.RoutingPolicyDirection?
         /// The segment name if the change event is associated with a segment.
         public var segmentName: Swift.String?
 
@@ -2250,13 +2345,18 @@ extension NetworkManagerClientTypes {
             cidr: Swift.String? = nil,
             edgeLocation: Swift.String? = nil,
             networkFunctionGroupName: Swift.String? = nil,
+            peerEdgeLocation: Swift.String? = nil,
+            routingPolicyAssociationDetails: [NetworkManagerClientTypes.RoutingPolicyAssociationDetail]? = nil,
+            routingPolicyDirection: NetworkManagerClientTypes.RoutingPolicyDirection? = nil,
             segmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachmentId = attachmentId
             self.cidr = cidr
             self.edgeLocation = edgeLocation
             self.networkFunctionGroupName = networkFunctionGroupName
+            self.peerEdgeLocation = peerEdgeLocation
+            self.routingPolicyAssociationDetails = routingPolicyAssociationDetails
+            self.routingPolicyDirection = routingPolicyDirection
             self.segmentName = segmentName
         }
     }
@@ -2286,8 +2386,7 @@ extension NetworkManagerClientTypes {
             status: NetworkManagerClientTypes.ChangeStatus? = nil,
             type: NetworkManagerClientTypes.ChangeType? = nil,
             values: NetworkManagerClientTypes.CoreNetworkChangeEventValues? = nil
-        )
-        {
+        ) {
             self.action = action
             self.eventTime = eventTime
             self.identifierPath = identifierPath
@@ -2313,8 +2412,7 @@ extension NetworkManagerClientTypes {
             coreNetworkId: Swift.String? = nil,
             edgeLocation: Swift.String? = nil,
             networkFunctionGroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.coreNetworkId = coreNetworkId
             self.edgeLocation = edgeLocation
             self.networkFunctionGroupName = networkFunctionGroupName
@@ -2368,8 +2466,7 @@ extension NetworkManagerClientTypes {
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil,
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
             self.path = path
@@ -2407,8 +2504,7 @@ extension NetworkManagerClientTypes {
             policyDocument: Swift.String? = nil,
             policyErrors: [NetworkManagerClientTypes.CoreNetworkPolicyError]? = nil,
             policyVersionId: Swift.Int? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.changeSetState = changeSetState
             self.coreNetworkId = coreNetworkId
@@ -2422,9 +2518,9 @@ extension NetworkManagerClientTypes {
 }
 
 /// Describes a core network policy exception.
-public struct CoreNetworkPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CoreNetworkPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Describes a core network policy exception.
         public internal(set) var errors: [NetworkManagerClientTypes.CoreNetworkPolicyError]? = nil
         /// This member is required.
@@ -2436,15 +2532,14 @@ public struct CoreNetworkPolicyException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errors: [NetworkManagerClientTypes.CoreNetworkPolicyError]? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errors = errors
         self.properties.message = message
     }
@@ -2474,14 +2569,83 @@ extension NetworkManagerClientTypes {
             createdAt: Foundation.Date? = nil,
             description: Swift.String? = nil,
             policyVersionId: Swift.Int? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.changeSetState = changeSetState
             self.coreNetworkId = coreNetworkId
             self.createdAt = createdAt
             self.description = description
             self.policyVersionId = policyVersionId
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Information about the next hop for a route in the core network.
+    public struct RoutingInformationNextHop: Swift.Sendable {
+        /// The ID of the core network attachment for the next hop.
+        public var coreNetworkAttachmentId: Swift.String?
+        /// The edge location for the next hop.
+        public var edgeLocation: Swift.String?
+        /// The IP address of the next hop.
+        public var ipAddress: Swift.String?
+        /// The ID of the resource for the next hop.
+        public var resourceId: Swift.String?
+        /// The type of resource for the next hop.
+        public var resourceType: Swift.String?
+        /// The name of the segment for the next hop.
+        public var segmentName: Swift.String?
+
+        public init(
+            coreNetworkAttachmentId: Swift.String? = nil,
+            edgeLocation: Swift.String? = nil,
+            ipAddress: Swift.String? = nil,
+            resourceId: Swift.String? = nil,
+            resourceType: Swift.String? = nil,
+            segmentName: Swift.String? = nil
+        ) {
+            self.coreNetworkAttachmentId = coreNetworkAttachmentId
+            self.edgeLocation = edgeLocation
+            self.ipAddress = ipAddress
+            self.resourceId = resourceId
+            self.resourceType = resourceType
+            self.segmentName = segmentName
+        }
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Routing information for a core network, including route details and BGP attributes.
+    public struct CoreNetworkRoutingInformation: Swift.Sendable {
+        /// The BGP AS path for the route.
+        public var asPath: [Swift.String]?
+        /// The BGP community values for the route.
+        public var communities: [Swift.String]?
+        /// The BGP local preference value for the route.
+        public var localPreference: Swift.String?
+        /// The BGP Multi-Exit Discriminator (MED) value for the route.
+        public var med: Swift.String?
+        /// The next hop information for the route.
+        public var nextHop: NetworkManagerClientTypes.RoutingInformationNextHop?
+        /// The IP prefix for the route.
+        public var `prefix`: Swift.String?
+
+        public init(
+            asPath: [Swift.String]? = nil,
+            communities: [Swift.String]? = nil,
+            localPreference: Swift.String? = nil,
+            med: Swift.String? = nil,
+            nextHop: NetworkManagerClientTypes.RoutingInformationNextHop? = nil,
+            `prefix`: Swift.String? = nil
+        ) {
+            self.asPath = asPath
+            self.communities = communities
+            self.localPreference = localPreference
+            self.med = med
+            self.nextHop = nextHop
+            self.`prefix` = `prefix`
         }
     }
 }
@@ -2501,8 +2665,7 @@ extension NetworkManagerClientTypes {
             coreNetworkId: Swift.String? = nil,
             edgeLocation: Swift.String? = nil,
             segmentName: Swift.String? = nil
-        )
-        {
+        ) {
             self.coreNetworkId = coreNetworkId
             self.edgeLocation = edgeLocation
             self.segmentName = segmentName
@@ -2537,8 +2700,7 @@ extension NetworkManagerClientTypes {
             ownerAccountId: Swift.String? = nil,
             state: NetworkManagerClientTypes.CoreNetworkState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.coreNetworkArn = coreNetworkArn
             self.coreNetworkId = coreNetworkId
             self.description = description
@@ -2562,6 +2724,8 @@ public struct CreateConnectAttachmentInput: Swift.Sendable {
     /// Options for creating an attachment.
     /// This member is required.
     public var options: NetworkManagerClientTypes.ConnectAttachmentOptions?
+    /// The routing policy label to apply to the Connect attachment for traffic routing decisions.
+    public var routingPolicyLabel: Swift.String?
     /// The list of key-value tags associated with the request.
     public var tags: [NetworkManagerClientTypes.Tag]?
     /// The ID of the attachment between the two connections.
@@ -2573,14 +2737,15 @@ public struct CreateConnectAttachmentInput: Swift.Sendable {
         coreNetworkId: Swift.String? = nil,
         edgeLocation: Swift.String? = nil,
         options: NetworkManagerClientTypes.ConnectAttachmentOptions? = nil,
+        routingPolicyLabel: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         transportAttachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.coreNetworkId = coreNetworkId
         self.edgeLocation = edgeLocation
         self.options = options
+        self.routingPolicyLabel = routingPolicyLabel
         self.tags = tags
         self.transportAttachmentId = transportAttachmentId
     }
@@ -2592,8 +2757,7 @@ public struct CreateConnectAttachmentOutput: Swift.Sendable {
 
     public init(
         connectAttachment: NetworkManagerClientTypes.ConnectAttachment? = nil
-    )
-    {
+    ) {
         self.connectAttachment = connectAttachment
     }
 }
@@ -2625,8 +2789,7 @@ public struct CreateConnectionInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.connectedDeviceId = connectedDeviceId
         self.connectedLinkId = connectedLinkId
         self.description = description
@@ -2643,8 +2806,7 @@ public struct CreateConnectionOutput: Swift.Sendable {
 
     public init(
         connection: NetworkManagerClientTypes.Connection? = nil
-    )
-    {
+    ) {
         self.connection = connection
     }
 }
@@ -2678,8 +2840,7 @@ public struct CreateConnectPeerInput: Swift.Sendable {
         peerAddress: Swift.String? = nil,
         subnetArn: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.bgpOptions = bgpOptions
         self.clientToken = clientToken
         self.connectAttachmentId = connectAttachmentId
@@ -2697,8 +2858,7 @@ public struct CreateConnectPeerOutput: Swift.Sendable {
 
     public init(
         connectPeer: NetworkManagerClientTypes.ConnectPeer? = nil
-    )
-    {
+    ) {
         self.connectPeer = connectPeer
     }
 }
@@ -2722,8 +2882,7 @@ public struct CreateCoreNetworkInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.globalNetworkId = globalNetworkId
@@ -2738,9 +2897,53 @@ public struct CreateCoreNetworkOutput: Swift.Sendable {
 
     public init(
         coreNetwork: NetworkManagerClientTypes.CoreNetwork? = nil
-    )
-    {
+    ) {
         self.coreNetwork = coreNetwork
+    }
+}
+
+public struct CreateCoreNetworkPrefixListAssociationInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The ID of the core network to associate with the prefix list.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// An optional alias for the prefix list association.
+    /// This member is required.
+    public var prefixListAlias: Swift.String?
+    /// The ARN of the prefix list to associate with the core network.
+    /// This member is required.
+    public var prefixListArn: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        prefixListAlias: Swift.String? = nil,
+        prefixListArn: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.coreNetworkId = coreNetworkId
+        self.prefixListAlias = prefixListAlias
+        self.prefixListArn = prefixListArn
+    }
+}
+
+public struct CreateCoreNetworkPrefixListAssociationOutput: Swift.Sendable {
+    /// The ID of the core network associated with the prefix list.
+    public var coreNetworkId: Swift.String?
+    /// The alias of the prefix list association, if provided.
+    public var prefixListAlias: Swift.String?
+    /// The ARN of the prefix list that was associated with the core network.
+    public var prefixListArn: Swift.String?
+
+    public init(
+        coreNetworkId: Swift.String? = nil,
+        prefixListAlias: Swift.String? = nil,
+        prefixListArn: Swift.String? = nil
+    ) {
+        self.coreNetworkId = coreNetworkId
+        self.prefixListAlias = prefixListAlias
+        self.prefixListArn = prefixListArn
     }
 }
 
@@ -2759,8 +2962,7 @@ extension NetworkManagerClientTypes {
             address: Swift.String? = nil,
             latitude: Swift.String? = nil,
             longitude: Swift.String? = nil
-        )
-        {
+        ) {
             self.address = address
             self.latitude = latitude
             self.longitude = longitude
@@ -2808,8 +3010,7 @@ public struct CreateDeviceInput: Swift.Sendable {
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         type: Swift.String? = nil,
         vendor: Swift.String? = nil
-    )
-    {
+    ) {
         self.awsLocation = awsLocation
         self.description = description
         self.globalNetworkId = globalNetworkId
@@ -2911,8 +3112,7 @@ extension NetworkManagerClientTypes {
             tags: [NetworkManagerClientTypes.Tag]? = nil,
             type: Swift.String? = nil,
             vendor: Swift.String? = nil
-        )
-        {
+        ) {
             self.awsLocation = awsLocation
             self.createdAt = createdAt
             self.description = description
@@ -2942,9 +3142,72 @@ public struct CreateDeviceOutput: Swift.Sendable {
 
     public init(
         device: NetworkManagerClientTypes.Device? = nil
-    )
-    {
+    ) {
         self.device = device
+    }
+}
+
+public struct CreateDirectConnectGatewayAttachmentInput: Swift.Sendable {
+    /// client token
+    public var clientToken: Swift.String?
+    /// The ID of the Cloud WAN core network that the Direct Connect gateway attachment should be attached to.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The ARN of the Direct Connect gateway attachment.
+    /// This member is required.
+    public var directConnectGatewayArn: Swift.String?
+    /// One or more core network edge locations that the Direct Connect gateway attachment is associated with.
+    /// This member is required.
+    public var edgeLocations: [Swift.String]?
+    /// The routing policy label to apply to the Direct Connect Gateway attachment for traffic routing decisions.
+    public var routingPolicyLabel: Swift.String?
+    /// The key value tags to apply to the Direct Connect gateway attachment during creation.
+    public var tags: [NetworkManagerClientTypes.Tag]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        directConnectGatewayArn: Swift.String? = nil,
+        edgeLocations: [Swift.String]? = nil,
+        routingPolicyLabel: Swift.String? = nil,
+        tags: [NetworkManagerClientTypes.Tag]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.coreNetworkId = coreNetworkId
+        self.directConnectGatewayArn = directConnectGatewayArn
+        self.edgeLocations = edgeLocations
+        self.routingPolicyLabel = routingPolicyLabel
+        self.tags = tags
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Describes a Direct Connect gateway attachment.
+    public struct DirectConnectGatewayAttachment: Swift.Sendable {
+        /// Describes a core network attachment.
+        public var attachment: NetworkManagerClientTypes.Attachment?
+        /// The Direct Connect gateway attachment ARN.
+        public var directConnectGatewayArn: Swift.String?
+
+        public init(
+            attachment: NetworkManagerClientTypes.Attachment? = nil,
+            directConnectGatewayArn: Swift.String? = nil
+        ) {
+            self.attachment = attachment
+            self.directConnectGatewayArn = directConnectGatewayArn
+        }
+    }
+}
+
+public struct CreateDirectConnectGatewayAttachmentOutput: Swift.Sendable {
+    /// Describes the details of a CreateDirectConnectGatewayAttachment request.
+    public var directConnectGatewayAttachment: NetworkManagerClientTypes.DirectConnectGatewayAttachment?
+
+    public init(
+        directConnectGatewayAttachment: NetworkManagerClientTypes.DirectConnectGatewayAttachment? = nil
+    ) {
+        self.directConnectGatewayAttachment = directConnectGatewayAttachment
     }
 }
 
@@ -2957,8 +3220,7 @@ public struct CreateGlobalNetworkInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.tags = tags
     }
@@ -3023,8 +3285,7 @@ extension NetworkManagerClientTypes {
             globalNetworkId: Swift.String? = nil,
             state: NetworkManagerClientTypes.GlobalNetworkState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.globalNetworkArn = globalNetworkArn
@@ -3041,8 +3302,7 @@ public struct CreateGlobalNetworkOutput: Swift.Sendable {
 
     public init(
         globalNetwork: NetworkManagerClientTypes.GlobalNetwork? = nil
-    )
-    {
+    ) {
         self.globalNetwork = globalNetwork
     }
 }
@@ -3074,8 +3334,7 @@ public struct CreateLinkInput: Swift.Sendable {
         siteId: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.bandwidth = bandwidth
         self.description = description
         self.globalNetworkId = globalNetworkId
@@ -3160,8 +3419,7 @@ extension NetworkManagerClientTypes {
             state: NetworkManagerClientTypes.LinkState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.bandwidth = bandwidth
             self.createdAt = createdAt
             self.description = description
@@ -3183,8 +3441,7 @@ public struct CreateLinkOutput: Swift.Sendable {
 
     public init(
         link: NetworkManagerClientTypes.Link? = nil
-    )
-    {
+    ) {
         self.link = link
     }
 }
@@ -3211,8 +3468,7 @@ public struct CreateSiteInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         location: NetworkManagerClientTypes.Location? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.globalNetworkId = globalNetworkId
         self.location = location
@@ -3290,8 +3546,7 @@ extension NetworkManagerClientTypes {
             siteId: Swift.String? = nil,
             state: NetworkManagerClientTypes.SiteState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.globalNetworkId = globalNetworkId
@@ -3315,8 +3570,7 @@ public struct CreateSiteOutput: Swift.Sendable {
 
     public init(
         site: NetworkManagerClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
     }
 }
@@ -3327,6 +3581,8 @@ public struct CreateSiteToSiteVpnAttachmentInput: Swift.Sendable {
     /// The ID of a core network where you're creating a site-to-site VPN attachment.
     /// This member is required.
     public var coreNetworkId: Swift.String?
+    /// The routing policy label to apply to the Site-to-Site VPN attachment for traffic routing decisions.
+    public var routingPolicyLabel: Swift.String?
     /// The tags associated with the request.
     public var tags: [NetworkManagerClientTypes.Tag]?
     /// The ARN identifying the VPN attachment.
@@ -3336,12 +3592,13 @@ public struct CreateSiteToSiteVpnAttachmentInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         coreNetworkId: Swift.String? = nil,
+        routingPolicyLabel: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         vpnConnectionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.coreNetworkId = coreNetworkId
+        self.routingPolicyLabel = routingPolicyLabel
         self.tags = tags
         self.vpnConnectionArn = vpnConnectionArn
     }
@@ -3359,8 +3616,7 @@ extension NetworkManagerClientTypes {
         public init(
             attachment: NetworkManagerClientTypes.Attachment? = nil,
             vpnConnectionArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachment = attachment
             self.vpnConnectionArn = vpnConnectionArn
         }
@@ -3373,8 +3629,7 @@ public struct CreateSiteToSiteVpnAttachmentOutput: Swift.Sendable {
 
     public init(
         siteToSiteVpnAttachment: NetworkManagerClientTypes.SiteToSiteVpnAttachment? = nil
-    )
-    {
+    ) {
         self.siteToSiteVpnAttachment = siteToSiteVpnAttachment
     }
 }
@@ -3396,8 +3651,7 @@ public struct CreateTransitGatewayPeeringInput: Swift.Sendable {
         coreNetworkId: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         transitGatewayArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.coreNetworkId = coreNetworkId
         self.tags = tags
@@ -3455,8 +3709,7 @@ extension NetworkManagerClientTypes {
 
         public init(
             missingPermission: Swift.String? = nil
-        )
-        {
+        ) {
             self.missingPermission = missingPermission
         }
     }
@@ -3483,8 +3736,7 @@ extension NetworkManagerClientTypes {
             missingPermissionsContext: NetworkManagerClientTypes.PermissionsErrorContext? = nil,
             requestId: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.missingPermissionsContext = missingPermissionsContext
@@ -3594,8 +3846,7 @@ extension NetworkManagerClientTypes {
             resourceArn: Swift.String? = nil,
             state: NetworkManagerClientTypes.PeeringState? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.coreNetworkArn = coreNetworkArn
             self.coreNetworkId = coreNetworkId
             self.createdAt = createdAt
@@ -3626,8 +3877,7 @@ extension NetworkManagerClientTypes {
             peering: NetworkManagerClientTypes.Peering? = nil,
             transitGatewayArn: Swift.String? = nil,
             transitGatewayPeeringAttachmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.peering = peering
             self.transitGatewayArn = transitGatewayArn
             self.transitGatewayPeeringAttachmentId = transitGatewayPeeringAttachmentId
@@ -3641,8 +3891,7 @@ public struct CreateTransitGatewayPeeringOutput: Swift.Sendable {
 
     public init(
         transitGatewayPeering: NetworkManagerClientTypes.TransitGatewayPeering? = nil
-    )
-    {
+    ) {
         self.transitGatewayPeering = transitGatewayPeering
     }
 }
@@ -3653,6 +3902,8 @@ public struct CreateTransitGatewayRouteTableAttachmentInput: Swift.Sendable {
     /// The ID of the peer for the
     /// This member is required.
     public var peeringId: Swift.String?
+    /// The routing policy label to apply to the Transit Gateway route table attachment for traffic routing decisions.
+    public var routingPolicyLabel: Swift.String?
     /// The list of key-value tags associated with the request.
     public var tags: [NetworkManagerClientTypes.Tag]?
     /// The ARN of the transit gateway route table for the attachment request. For example, "TransitGatewayRouteTableArn": "arn:aws:ec2:us-west-2:123456789012:transit-gateway-route-table/tgw-rtb-9876543210123456".
@@ -3662,12 +3913,13 @@ public struct CreateTransitGatewayRouteTableAttachmentInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         peeringId: Swift.String? = nil,
+        routingPolicyLabel: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         transitGatewayRouteTableArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.peeringId = peeringId
+        self.routingPolicyLabel = routingPolicyLabel
         self.tags = tags
         self.transitGatewayRouteTableArn = transitGatewayRouteTableArn
     }
@@ -3688,8 +3940,7 @@ extension NetworkManagerClientTypes {
             attachment: NetworkManagerClientTypes.Attachment? = nil,
             peeringId: Swift.String? = nil,
             transitGatewayRouteTableArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachment = attachment
             self.peeringId = peeringId
             self.transitGatewayRouteTableArn = transitGatewayRouteTableArn
@@ -3703,8 +3954,7 @@ public struct CreateTransitGatewayRouteTableAttachmentOutput: Swift.Sendable {
 
     public init(
         transitGatewayRouteTableAttachment: NetworkManagerClientTypes.TransitGatewayRouteTableAttachment? = nil
-    )
-    {
+    ) {
         self.transitGatewayRouteTableAttachment = transitGatewayRouteTableAttachment
     }
 }
@@ -3715,16 +3965,23 @@ extension NetworkManagerClientTypes {
     public struct VpcOptions: Swift.Sendable {
         /// Indicates whether appliance mode is supported. If enabled, traffic flow between a source and destination use the same Availability Zone for the VPC attachment for the lifetime of that flow. The default value is false.
         public var applianceModeSupport: Swift.Bool
+        /// Indicates whether DNS is supported.
+        public var dnsSupport: Swift.Bool
         /// Indicates whether IPv6 is supported.
         public var ipv6Support: Swift.Bool
+        /// Indicates whether security group referencing is enabled for this VPC attachment. The default is true. However, at the core network policy-level the default is set to false.
+        public var securityGroupReferencingSupport: Swift.Bool
 
         public init(
             applianceModeSupport: Swift.Bool = false,
-            ipv6Support: Swift.Bool = false
-        )
-        {
+            dnsSupport: Swift.Bool = false,
+            ipv6Support: Swift.Bool = false,
+            securityGroupReferencingSupport: Swift.Bool = false
+        ) {
             self.applianceModeSupport = applianceModeSupport
+            self.dnsSupport = dnsSupport
             self.ipv6Support = ipv6Support
+            self.securityGroupReferencingSupport = securityGroupReferencingSupport
         }
     }
 }
@@ -3737,6 +3994,8 @@ public struct CreateVpcAttachmentInput: Swift.Sendable {
     public var coreNetworkId: Swift.String?
     /// Options for the VPC attachment.
     public var options: NetworkManagerClientTypes.VpcOptions?
+    /// The routing policy label to apply to the VPC attachment for traffic routing decisions.
+    public var routingPolicyLabel: Swift.String?
     /// The subnet ARN of the VPC attachment.
     /// This member is required.
     public var subnetArns: [Swift.String]?
@@ -3750,14 +4009,15 @@ public struct CreateVpcAttachmentInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         coreNetworkId: Swift.String? = nil,
         options: NetworkManagerClientTypes.VpcOptions? = nil,
+        routingPolicyLabel: Swift.String? = nil,
         subnetArns: [Swift.String]? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil,
         vpcArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.coreNetworkId = coreNetworkId
         self.options = options
+        self.routingPolicyLabel = routingPolicyLabel
         self.subnetArns = subnetArns
         self.tags = tags
         self.vpcArn = vpcArn
@@ -3779,8 +4039,7 @@ extension NetworkManagerClientTypes {
             attachment: NetworkManagerClientTypes.Attachment? = nil,
             options: NetworkManagerClientTypes.VpcOptions? = nil,
             subnetArns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.attachment = attachment
             self.options = options
             self.subnetArns = subnetArns
@@ -3794,8 +4053,7 @@ public struct CreateVpcAttachmentOutput: Swift.Sendable {
 
     public init(
         vpcAttachment: NetworkManagerClientTypes.VpcAttachment? = nil
-    )
-    {
+    ) {
         self.vpcAttachment = vpcAttachment
     }
 }
@@ -3807,8 +4065,7 @@ public struct DeleteAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -3819,8 +4076,7 @@ public struct DeleteAttachmentOutput: Swift.Sendable {
 
     public init(
         attachment: NetworkManagerClientTypes.Attachment? = nil
-    )
-    {
+    ) {
         self.attachment = attachment
     }
 }
@@ -3836,8 +4092,7 @@ public struct DeleteConnectionInput: Swift.Sendable {
     public init(
         connectionId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
         self.globalNetworkId = globalNetworkId
     }
@@ -3849,8 +4104,7 @@ public struct DeleteConnectionOutput: Swift.Sendable {
 
     public init(
         connection: NetworkManagerClientTypes.Connection? = nil
-    )
-    {
+    ) {
         self.connection = connection
     }
 }
@@ -3862,8 +4116,7 @@ public struct DeleteConnectPeerInput: Swift.Sendable {
 
     public init(
         connectPeerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeerId = connectPeerId
     }
 }
@@ -3874,8 +4127,7 @@ public struct DeleteConnectPeerOutput: Swift.Sendable {
 
     public init(
         connectPeer: NetworkManagerClientTypes.ConnectPeer? = nil
-    )
-    {
+    ) {
         self.connectPeer = connectPeer
     }
 }
@@ -3887,8 +4139,7 @@ public struct DeleteCoreNetworkInput: Swift.Sendable {
 
     public init(
         coreNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
     }
 }
@@ -3899,8 +4150,7 @@ public struct DeleteCoreNetworkOutput: Swift.Sendable {
 
     public init(
         coreNetwork: NetworkManagerClientTypes.CoreNetwork? = nil
-    )
-    {
+    ) {
         self.coreNetwork = coreNetwork
     }
 }
@@ -3916,8 +4166,7 @@ public struct DeleteCoreNetworkPolicyVersionInput: Swift.Sendable {
     public init(
         coreNetworkId: Swift.String? = nil,
         policyVersionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.policyVersionId = policyVersionId
     }
@@ -3929,9 +4178,40 @@ public struct DeleteCoreNetworkPolicyVersionOutput: Swift.Sendable {
 
     public init(
         coreNetworkPolicy: NetworkManagerClientTypes.CoreNetworkPolicy? = nil
-    )
-    {
+    ) {
         self.coreNetworkPolicy = coreNetworkPolicy
+    }
+}
+
+public struct DeleteCoreNetworkPrefixListAssociationInput: Swift.Sendable {
+    /// The ID of the core network from which to delete the prefix list association.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The ARN of the prefix list to disassociate from the core network.
+    /// This member is required.
+    public var prefixListArn: Swift.String?
+
+    public init(
+        coreNetworkId: Swift.String? = nil,
+        prefixListArn: Swift.String? = nil
+    ) {
+        self.coreNetworkId = coreNetworkId
+        self.prefixListArn = prefixListArn
+    }
+}
+
+public struct DeleteCoreNetworkPrefixListAssociationOutput: Swift.Sendable {
+    /// The ID of the core network from which the prefix list association was deleted.
+    public var coreNetworkId: Swift.String?
+    /// The ARN of the prefix list that was disassociated from the core network.
+    public var prefixListArn: Swift.String?
+
+    public init(
+        coreNetworkId: Swift.String? = nil,
+        prefixListArn: Swift.String? = nil
+    ) {
+        self.coreNetworkId = coreNetworkId
+        self.prefixListArn = prefixListArn
     }
 }
 
@@ -3946,8 +4226,7 @@ public struct DeleteDeviceInput: Swift.Sendable {
     public init(
         deviceId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
     }
@@ -3959,8 +4238,7 @@ public struct DeleteDeviceOutput: Swift.Sendable {
 
     public init(
         device: NetworkManagerClientTypes.Device? = nil
-    )
-    {
+    ) {
         self.device = device
     }
 }
@@ -3972,8 +4250,7 @@ public struct DeleteGlobalNetworkInput: Swift.Sendable {
 
     public init(
         globalNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
     }
 }
@@ -3984,8 +4261,7 @@ public struct DeleteGlobalNetworkOutput: Swift.Sendable {
 
     public init(
         globalNetwork: NetworkManagerClientTypes.GlobalNetwork? = nil
-    )
-    {
+    ) {
         self.globalNetwork = globalNetwork
     }
 }
@@ -4001,8 +4277,7 @@ public struct DeleteLinkInput: Swift.Sendable {
     public init(
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.linkId = linkId
     }
@@ -4014,8 +4289,7 @@ public struct DeleteLinkOutput: Swift.Sendable {
 
     public init(
         link: NetworkManagerClientTypes.Link? = nil
-    )
-    {
+    ) {
         self.link = link
     }
 }
@@ -4027,8 +4301,7 @@ public struct DeletePeeringInput: Swift.Sendable {
 
     public init(
         peeringId: Swift.String? = nil
-    )
-    {
+    ) {
         self.peeringId = peeringId
     }
 }
@@ -4039,8 +4312,7 @@ public struct DeletePeeringOutput: Swift.Sendable {
 
     public init(
         peering: NetworkManagerClientTypes.Peering? = nil
-    )
-    {
+    ) {
         self.peering = peering
     }
 }
@@ -4052,8 +4324,7 @@ public struct DeleteResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4074,8 +4345,7 @@ public struct DeleteSiteInput: Swift.Sendable {
     public init(
         globalNetworkId: Swift.String? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.siteId = siteId
     }
@@ -4087,8 +4357,7 @@ public struct DeleteSiteOutput: Swift.Sendable {
 
     public init(
         site: NetworkManagerClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
     }
 }
@@ -4104,8 +4373,7 @@ public struct DeregisterTransitGatewayInput: Swift.Sendable {
     public init(
         globalNetworkId: Swift.String? = nil,
         transitGatewayArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.transitGatewayArn = transitGatewayArn
     }
@@ -4161,8 +4429,7 @@ extension NetworkManagerClientTypes {
         public init(
             code: NetworkManagerClientTypes.TransitGatewayRegistrationState? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -4184,8 +4451,7 @@ extension NetworkManagerClientTypes {
             globalNetworkId: Swift.String? = nil,
             state: NetworkManagerClientTypes.TransitGatewayRegistrationStateReason? = nil,
             transitGatewayArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.globalNetworkId = globalNetworkId
             self.state = state
             self.transitGatewayArn = transitGatewayArn
@@ -4199,8 +4465,7 @@ public struct DeregisterTransitGatewayOutput: Swift.Sendable {
 
     public init(
         transitGatewayRegistration: NetworkManagerClientTypes.TransitGatewayRegistration? = nil
-    )
-    {
+    ) {
         self.transitGatewayRegistration = transitGatewayRegistration
     }
 }
@@ -4217,8 +4482,7 @@ public struct DescribeGlobalNetworksInput: Swift.Sendable {
         globalNetworkIds: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkIds = globalNetworkIds
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4234,8 +4498,7 @@ public struct DescribeGlobalNetworksOutput: Swift.Sendable {
     public init(
         globalNetworks: [NetworkManagerClientTypes.GlobalNetwork]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworks = globalNetworks
         self.nextToken = nextToken
     }
@@ -4252,8 +4515,7 @@ public struct DisassociateConnectPeerInput: Swift.Sendable {
     public init(
         connectPeerId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeerId = connectPeerId
         self.globalNetworkId = globalNetworkId
     }
@@ -4265,8 +4527,7 @@ public struct DisassociateConnectPeerOutput: Swift.Sendable {
 
     public init(
         connectPeerAssociation: NetworkManagerClientTypes.ConnectPeerAssociation? = nil
-    )
-    {
+    ) {
         self.connectPeerAssociation = connectPeerAssociation
     }
 }
@@ -4282,8 +4543,7 @@ public struct DisassociateCustomerGatewayInput: Swift.Sendable {
     public init(
         customerGatewayArn: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.customerGatewayArn = customerGatewayArn
         self.globalNetworkId = globalNetworkId
     }
@@ -4295,8 +4555,7 @@ public struct DisassociateCustomerGatewayOutput: Swift.Sendable {
 
     public init(
         customerGatewayAssociation: NetworkManagerClientTypes.CustomerGatewayAssociation? = nil
-    )
-    {
+    ) {
         self.customerGatewayAssociation = customerGatewayAssociation
     }
 }
@@ -4316,8 +4575,7 @@ public struct DisassociateLinkInput: Swift.Sendable {
         deviceId: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
         self.linkId = linkId
@@ -4330,8 +4588,7 @@ public struct DisassociateLinkOutput: Swift.Sendable {
 
     public init(
         linkAssociation: NetworkManagerClientTypes.LinkAssociation? = nil
-    )
-    {
+    ) {
         self.linkAssociation = linkAssociation
     }
 }
@@ -4347,8 +4604,7 @@ public struct DisassociateTransitGatewayConnectPeerInput: Swift.Sendable {
     public init(
         globalNetworkId: Swift.String? = nil,
         transitGatewayConnectPeerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.transitGatewayConnectPeerArn = transitGatewayConnectPeerArn
     }
@@ -4360,8 +4616,7 @@ public struct DisassociateTransitGatewayConnectPeerOutput: Swift.Sendable {
 
     public init(
         transitGatewayConnectPeerAssociation: NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation? = nil
-    )
-    {
+    ) {
         self.transitGatewayConnectPeerAssociation = transitGatewayConnectPeerAssociation
     }
 }
@@ -4377,8 +4632,7 @@ public struct ExecuteCoreNetworkChangeSetInput: Swift.Sendable {
     public init(
         coreNetworkId: Swift.String? = nil,
         policyVersionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.policyVersionId = policyVersionId
     }
@@ -4396,8 +4650,7 @@ public struct GetConnectAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -4408,8 +4661,7 @@ public struct GetConnectAttachmentOutput: Swift.Sendable {
 
     public init(
         connectAttachment: NetworkManagerClientTypes.ConnectAttachment? = nil
-    )
-    {
+    ) {
         self.connectAttachment = connectAttachment
     }
 }
@@ -4433,8 +4685,7 @@ public struct GetConnectionsInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionIds = connectionIds
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
@@ -4452,8 +4703,7 @@ public struct GetConnectionsOutput: Swift.Sendable {
     public init(
         connections: [NetworkManagerClientTypes.Connection]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connections = connections
         self.nextToken = nextToken
     }
@@ -4466,8 +4716,7 @@ public struct GetConnectPeerInput: Swift.Sendable {
 
     public init(
         connectPeerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeerId = connectPeerId
     }
 }
@@ -4478,8 +4727,7 @@ public struct GetConnectPeerOutput: Swift.Sendable {
 
     public init(
         connectPeer: NetworkManagerClientTypes.ConnectPeer? = nil
-    )
-    {
+    ) {
         self.connectPeer = connectPeer
     }
 }
@@ -4500,8 +4748,7 @@ public struct GetConnectPeerAssociationsInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeerIds = connectPeerIds
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
@@ -4518,8 +4765,7 @@ public struct GetConnectPeerAssociationsOutput: Swift.Sendable {
     public init(
         connectPeerAssociations: [NetworkManagerClientTypes.ConnectPeerAssociation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeerAssociations = connectPeerAssociations
         self.nextToken = nextToken
     }
@@ -4532,8 +4778,7 @@ public struct GetCoreNetworkInput: Swift.Sendable {
 
     public init(
         coreNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
     }
 }
@@ -4544,8 +4789,7 @@ public struct GetCoreNetworkOutput: Swift.Sendable {
 
     public init(
         coreNetwork: NetworkManagerClientTypes.CoreNetwork? = nil
-    )
-    {
+    ) {
         self.coreNetwork = coreNetwork
     }
 }
@@ -4567,8 +4811,7 @@ public struct GetCoreNetworkChangeEventsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         policyVersionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4585,8 +4828,7 @@ public struct GetCoreNetworkChangeEventsOutput: Swift.Sendable {
     public init(
         coreNetworkChangeEvents: [NetworkManagerClientTypes.CoreNetworkChangeEvent]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkChangeEvents = coreNetworkChangeEvents
         self.nextToken = nextToken
     }
@@ -4609,8 +4851,7 @@ public struct GetCoreNetworkChangeSetInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         policyVersionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4627,8 +4868,7 @@ public struct GetCoreNetworkChangeSetOutput: Swift.Sendable {
     public init(
         coreNetworkChanges: [NetworkManagerClientTypes.CoreNetworkChange]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkChanges = coreNetworkChanges
         self.nextToken = nextToken
     }
@@ -4647,8 +4887,7 @@ public struct GetCoreNetworkPolicyInput: Swift.Sendable {
         alias: NetworkManagerClientTypes.CoreNetworkPolicyAlias? = nil,
         coreNetworkId: Swift.String? = nil,
         policyVersionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.coreNetworkId = coreNetworkId
         self.policyVersionId = policyVersionId
@@ -4661,8 +4900,7 @@ public struct GetCoreNetworkPolicyOutput: Swift.Sendable {
 
     public init(
         coreNetworkPolicy: NetworkManagerClientTypes.CoreNetworkPolicy? = nil
-    )
-    {
+    ) {
         self.coreNetworkPolicy = coreNetworkPolicy
     }
 }
@@ -4683,8 +4921,7 @@ public struct GetCustomerGatewayAssociationsInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.customerGatewayArns = customerGatewayArns
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
@@ -4701,8 +4938,7 @@ public struct GetCustomerGatewayAssociationsOutput: Swift.Sendable {
     public init(
         customerGatewayAssociations: [NetworkManagerClientTypes.CustomerGatewayAssociation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.customerGatewayAssociations = customerGatewayAssociations
         self.nextToken = nextToken
     }
@@ -4727,8 +4963,7 @@ public struct GetDevicesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceIds = deviceIds
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
@@ -4746,10 +4981,32 @@ public struct GetDevicesOutput: Swift.Sendable {
     public init(
         devices: [NetworkManagerClientTypes.Device]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.devices = devices
         self.nextToken = nextToken
+    }
+}
+
+public struct GetDirectConnectGatewayAttachmentInput: Swift.Sendable {
+    /// The ID of the Direct Connect gateway attachment that you want to see details about.
+    /// This member is required.
+    public var attachmentId: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+    }
+}
+
+public struct GetDirectConnectGatewayAttachmentOutput: Swift.Sendable {
+    /// Shows details about the Direct Connect gateway attachment.
+    public var directConnectGatewayAttachment: NetworkManagerClientTypes.DirectConnectGatewayAttachment?
+
+    public init(
+        directConnectGatewayAttachment: NetworkManagerClientTypes.DirectConnectGatewayAttachment? = nil
+    ) {
+        self.directConnectGatewayAttachment = directConnectGatewayAttachment
     }
 }
 
@@ -4772,8 +5029,7 @@ public struct GetLinkAssociationsInput: Swift.Sendable {
         linkId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.globalNetworkId = globalNetworkId
         self.linkId = linkId
@@ -4791,8 +5047,7 @@ public struct GetLinkAssociationsOutput: Swift.Sendable {
     public init(
         linkAssociations: [NetworkManagerClientTypes.LinkAssociation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.linkAssociations = linkAssociations
         self.nextToken = nextToken
     }
@@ -4823,8 +5078,7 @@ public struct GetLinksInput: Swift.Sendable {
         provider: Swift.String? = nil,
         siteId: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.linkIds = linkIds
         self.maxResults = maxResults
@@ -4844,8 +5098,7 @@ public struct GetLinksOutput: Swift.Sendable {
     public init(
         links: [NetworkManagerClientTypes.Link]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.links = links
         self.nextToken = nextToken
     }
@@ -4907,8 +5160,7 @@ public struct GetNetworkResourceCountsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4928,8 +5180,7 @@ extension NetworkManagerClientTypes {
         public init(
             count: Swift.Int? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.resourceType = resourceType
         }
@@ -4945,8 +5196,7 @@ public struct GetNetworkResourceCountsOutput: Swift.Sendable {
     public init(
         networkResourceCounts: [NetworkManagerClientTypes.NetworkResourceCount]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkResourceCounts = networkResourceCounts
         self.nextToken = nextToken
     }
@@ -5023,8 +5273,7 @@ public struct GetNetworkResourceRelationshipsInput: Swift.Sendable {
         registeredGatewayArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.awsRegion = awsRegion
         self.coreNetworkId = coreNetworkId
@@ -5049,8 +5298,7 @@ extension NetworkManagerClientTypes {
         public init(
             from: Swift.String? = nil,
             to: Swift.String? = nil
-        )
-        {
+        ) {
             self.from = from
             self.to = to
         }
@@ -5066,8 +5314,7 @@ public struct GetNetworkResourceRelationshipsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         relationships: [NetworkManagerClientTypes.Relationship]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.relationships = relationships
     }
@@ -5144,8 +5391,7 @@ public struct GetNetworkResourcesInput: Swift.Sendable {
         registeredGatewayArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.awsRegion = awsRegion
         self.coreNetworkId = coreNetworkId
@@ -5237,8 +5483,7 @@ extension NetworkManagerClientTypes {
             resourceId: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             tags: [NetworkManagerClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.awsRegion = awsRegion
             self.coreNetworkId = coreNetworkId
@@ -5263,8 +5508,7 @@ public struct GetNetworkResourcesOutput: Swift.Sendable {
     public init(
         networkResources: [NetworkManagerClientTypes.NetworkResource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkResources = networkResources
         self.nextToken = nextToken
     }
@@ -5285,8 +5529,7 @@ extension NetworkManagerClientTypes {
             coreNetworkNetworkFunctionGroup: NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier? = nil,
             coreNetworkSegmentEdge: NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier? = nil,
             transitGatewayRouteTableArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.coreNetworkNetworkFunctionGroup = coreNetworkNetworkFunctionGroup
             self.coreNetworkSegmentEdge = coreNetworkSegmentEdge
             self.transitGatewayRouteTableArn = transitGatewayRouteTableArn
@@ -5387,8 +5630,7 @@ public struct GetNetworkRoutesInput: Swift.Sendable {
         subnetOfMatches: [Swift.String]? = nil,
         supernetOfMatches: [Swift.String]? = nil,
         types: [NetworkManagerClientTypes.RouteType]? = nil
-    )
-    {
+    ) {
         self.destinationFilters = destinationFilters
         self.exactCidrMatches = exactCidrMatches
         self.globalNetworkId = globalNetworkId
@@ -5429,8 +5671,7 @@ extension NetworkManagerClientTypes {
             resourceType: Swift.String? = nil,
             segmentName: Swift.String? = nil,
             transitGatewayAttachmentId: Swift.String? = nil
-        )
-        {
+        ) {
             self.coreNetworkAttachmentId = coreNetworkAttachmentId
             self.edgeLocation = edgeLocation
             self.networkFunctionGroupName = networkFunctionGroupName
@@ -5463,8 +5704,7 @@ extension NetworkManagerClientTypes {
             prefixListId: Swift.String? = nil,
             state: NetworkManagerClientTypes.RouteState? = nil,
             type: NetworkManagerClientTypes.RouteType? = nil
-        )
-        {
+        ) {
             self.destinationCidrBlock = destinationCidrBlock
             self.destinations = destinations
             self.prefixListId = prefixListId
@@ -5524,8 +5764,7 @@ public struct GetNetworkRoutesOutput: Swift.Sendable {
         routeTableArn: Swift.String? = nil,
         routeTableTimestamp: Foundation.Date? = nil,
         routeTableType: NetworkManagerClientTypes.RouteTableType? = nil
-    )
-    {
+    ) {
         self.coreNetworkSegmentEdge = coreNetworkSegmentEdge
         self.networkRoutes = networkRoutes
         self.routeTableArn = routeTableArn
@@ -5571,8 +5810,7 @@ public struct GetNetworkTelemetryInput: Swift.Sendable {
         registeredGatewayArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.awsRegion = awsRegion
         self.coreNetworkId = coreNetworkId
@@ -5618,8 +5856,7 @@ extension NetworkManagerClientTypes {
             resourceArn: Swift.String? = nil,
             resourceId: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.address = address
             self.awsRegion = awsRegion
@@ -5642,8 +5879,7 @@ public struct GetNetworkTelemetryOutput: Swift.Sendable {
     public init(
         networkTelemetry: [NetworkManagerClientTypes.NetworkTelemetry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkTelemetry = networkTelemetry
         self.nextToken = nextToken
     }
@@ -5656,8 +5892,7 @@ public struct GetResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -5668,8 +5903,7 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
 
     public init(
         policyDocument: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
     }
 }
@@ -5685,8 +5919,7 @@ public struct GetRouteAnalysisInput: Swift.Sendable {
     public init(
         globalNetworkId: Swift.String? = nil,
         routeAnalysisId: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.routeAnalysisId = routeAnalysisId
     }
@@ -5707,8 +5940,7 @@ extension NetworkManagerClientTypes {
             ipAddress: Swift.String? = nil,
             transitGatewayArn: Swift.String? = nil,
             transitGatewayAttachmentArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipAddress = ipAddress
             self.transitGatewayArn = transitGatewayArn
             self.transitGatewayAttachmentArn = transitGatewayAttachmentArn
@@ -5834,8 +6066,7 @@ extension NetworkManagerClientTypes {
             reasonCode: NetworkManagerClientTypes.RouteAnalysisCompletionReasonCode? = nil,
             reasonContext: [Swift.String: Swift.String]? = nil,
             resultCode: NetworkManagerClientTypes.RouteAnalysisCompletionResultCode? = nil
-        )
-        {
+        ) {
             self.reasonCode = reasonCode
             self.reasonContext = reasonContext
             self.resultCode = resultCode
@@ -5867,8 +6098,7 @@ extension NetworkManagerClientTypes {
             registeredGatewayArn: Swift.String? = nil,
             resourceArn: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.definition = definition
             self.isMiddlebox = isMiddlebox
             self.nameTag = nameTag
@@ -5894,8 +6124,7 @@ extension NetworkManagerClientTypes {
             destinationCidrBlock: Swift.String? = nil,
             resource: NetworkManagerClientTypes.NetworkResourceSummary? = nil,
             sequence: Swift.Int? = nil
-        )
-        {
+        ) {
             self.destinationCidrBlock = destinationCidrBlock
             self.resource = resource
             self.sequence = sequence
@@ -5915,8 +6144,7 @@ extension NetworkManagerClientTypes {
         public init(
             completionStatus: NetworkManagerClientTypes.RouteAnalysisCompletion? = nil,
             path: [NetworkManagerClientTypes.PathComponent]? = nil
-        )
-        {
+        ) {
             self.completionStatus = completionStatus
             self.path = path
         }
@@ -5994,8 +6222,7 @@ extension NetworkManagerClientTypes {
             startTimestamp: Foundation.Date? = nil,
             status: NetworkManagerClientTypes.RouteAnalysisStatus? = nil,
             useMiddleboxes: Swift.Bool = false
-        )
-        {
+        ) {
             self.destination = destination
             self.forwardPath = forwardPath
             self.globalNetworkId = globalNetworkId
@@ -6017,8 +6244,7 @@ public struct GetRouteAnalysisOutput: Swift.Sendable {
 
     public init(
         routeAnalysis: NetworkManagerClientTypes.RouteAnalysis? = nil
-    )
-    {
+    ) {
         self.routeAnalysis = routeAnalysis
     }
 }
@@ -6039,8 +6265,7 @@ public struct GetSitesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         siteIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6057,8 +6282,7 @@ public struct GetSitesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sites: [NetworkManagerClientTypes.Site]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sites = sites
     }
@@ -6071,8 +6295,7 @@ public struct GetSiteToSiteVpnAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -6083,8 +6306,7 @@ public struct GetSiteToSiteVpnAttachmentOutput: Swift.Sendable {
 
     public init(
         siteToSiteVpnAttachment: NetworkManagerClientTypes.SiteToSiteVpnAttachment? = nil
-    )
-    {
+    ) {
         self.siteToSiteVpnAttachment = siteToSiteVpnAttachment
     }
 }
@@ -6105,8 +6327,7 @@ public struct GetTransitGatewayConnectPeerAssociationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         transitGatewayConnectPeerArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6123,8 +6344,7 @@ public struct GetTransitGatewayConnectPeerAssociationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         transitGatewayConnectPeerAssociations: [NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.transitGatewayConnectPeerAssociations = transitGatewayConnectPeerAssociations
     }
@@ -6137,8 +6357,7 @@ public struct GetTransitGatewayPeeringInput: Swift.Sendable {
 
     public init(
         peeringId: Swift.String? = nil
-    )
-    {
+    ) {
         self.peeringId = peeringId
     }
 }
@@ -6149,8 +6368,7 @@ public struct GetTransitGatewayPeeringOutput: Swift.Sendable {
 
     public init(
         transitGatewayPeering: NetworkManagerClientTypes.TransitGatewayPeering? = nil
-    )
-    {
+    ) {
         self.transitGatewayPeering = transitGatewayPeering
     }
 }
@@ -6171,8 +6389,7 @@ public struct GetTransitGatewayRegistrationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         transitGatewayArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6189,8 +6406,7 @@ public struct GetTransitGatewayRegistrationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         transitGatewayRegistrations: [NetworkManagerClientTypes.TransitGatewayRegistration]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.transitGatewayRegistrations = transitGatewayRegistrations
     }
@@ -6203,8 +6419,7 @@ public struct GetTransitGatewayRouteTableAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -6215,8 +6430,7 @@ public struct GetTransitGatewayRouteTableAttachmentOutput: Swift.Sendable {
 
     public init(
         transitGatewayRouteTableAttachment: NetworkManagerClientTypes.TransitGatewayRouteTableAttachment? = nil
-    )
-    {
+    ) {
         self.transitGatewayRouteTableAttachment = transitGatewayRouteTableAttachment
     }
 }
@@ -6228,8 +6442,7 @@ public struct GetVpcAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -6240,9 +6453,47 @@ public struct GetVpcAttachmentOutput: Swift.Sendable {
 
     public init(
         vpcAttachment: NetworkManagerClientTypes.VpcAttachment? = nil
-    )
-    {
+    ) {
         self.vpcAttachment = vpcAttachment
+    }
+}
+
+public struct ListAttachmentRoutingPolicyAssociationsInput: Swift.Sendable {
+    /// The ID of a specific attachment to filter the routing policy associations.
+    public var attachmentId: Swift.String?
+    /// The ID of the core network to list attachment routing policy associations for.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The maximum number of results to return in a single page.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+        self.coreNetworkId = coreNetworkId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAttachmentRoutingPolicyAssociationsOutput: Swift.Sendable {
+    /// The list of attachment routing policy associations.
+    public var attachmentRoutingPolicyAssociations: [NetworkManagerClientTypes.AttachmentRoutingPolicyAssociationSummary]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        attachmentRoutingPolicyAssociations: [NetworkManagerClientTypes.AttachmentRoutingPolicyAssociationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.attachmentRoutingPolicyAssociations = attachmentRoutingPolicyAssociations
+        self.nextToken = nextToken
     }
 }
 
@@ -6267,8 +6518,7 @@ public struct ListAttachmentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         state: NetworkManagerClientTypes.AttachmentState? = nil
-    )
-    {
+    ) {
         self.attachmentType = attachmentType
         self.coreNetworkId = coreNetworkId
         self.edgeLocation = edgeLocation
@@ -6287,8 +6537,7 @@ public struct ListAttachmentsOutput: Swift.Sendable {
     public init(
         attachments: [NetworkManagerClientTypes.Attachment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachments = attachments
         self.nextToken = nextToken
     }
@@ -6309,8 +6558,7 @@ public struct ListConnectPeersInput: Swift.Sendable {
         coreNetworkId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectAttachmentId = connectAttachmentId
         self.coreNetworkId = coreNetworkId
         self.maxResults = maxResults
@@ -6327,8 +6575,7 @@ public struct ListConnectPeersOutput: Swift.Sendable {
     public init(
         connectPeers: [NetworkManagerClientTypes.ConnectPeerSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectPeers = connectPeers
         self.nextToken = nextToken
     }
@@ -6347,8 +6594,7 @@ public struct ListCoreNetworkPolicyVersionsInput: Swift.Sendable {
         coreNetworkId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6364,9 +6610,135 @@ public struct ListCoreNetworkPolicyVersionsOutput: Swift.Sendable {
     public init(
         coreNetworkPolicyVersions: [NetworkManagerClientTypes.CoreNetworkPolicyVersion]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkPolicyVersions = coreNetworkPolicyVersions
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCoreNetworkPrefixListAssociationsInput: Swift.Sendable {
+    /// The ID of the core network to list prefix list associations for.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The maximum number of results to return in a single page.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ARN of a specific prefix list to filter the associations.
+    public var prefixListArn: Swift.String?
+
+    public init(
+        coreNetworkId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        prefixListArn: Swift.String? = nil
+    ) {
+        self.coreNetworkId = coreNetworkId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.prefixListArn = prefixListArn
+    }
+}
+
+extension NetworkManagerClientTypes {
+
+    /// Information about a prefix list association with a core network.
+    public struct PrefixListAssociation: Swift.Sendable {
+        /// The core network id in the association.
+        public var coreNetworkId: Swift.String?
+        /// The alias of the prefix list in the association.
+        public var prefixListAlias: Swift.String?
+        /// The ARN of the prefix list in the association.
+        public var prefixListArn: Swift.String?
+
+        public init(
+            coreNetworkId: Swift.String? = nil,
+            prefixListAlias: Swift.String? = nil,
+            prefixListArn: Swift.String? = nil
+        ) {
+            self.coreNetworkId = coreNetworkId
+            self.prefixListAlias = prefixListAlias
+            self.prefixListArn = prefixListArn
+        }
+    }
+}
+
+public struct ListCoreNetworkPrefixListAssociationsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The list of prefix list associations for the core network.
+    public var prefixListAssociations: [NetworkManagerClientTypes.PrefixListAssociation]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        prefixListAssociations: [NetworkManagerClientTypes.PrefixListAssociation]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.prefixListAssociations = prefixListAssociations
+    }
+}
+
+public struct ListCoreNetworkRoutingInformationInput: Swift.Sendable {
+    /// BGP community values to match when filtering routing information.
+    public var communityMatches: [Swift.String]?
+    /// The ID of the core network to retrieve routing information for.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The edge location to filter routing information by.
+    /// This member is required.
+    public var edgeLocation: Swift.String?
+    /// Exact AS path values to match when filtering routing information.
+    public var exactAsPathMatches: [Swift.String]?
+    /// Local preference values to match when filtering routing information.
+    public var localPreferenceMatches: [Swift.String]?
+    /// The maximum number of routing information entries to return in a single page.
+    public var maxResults: Swift.Int?
+    /// Multi-Exit Discriminator (MED) values to match when filtering routing information.
+    public var medMatches: [Swift.String]?
+    /// Filters to apply based on next hop information.
+    public var nextHopFilters: [Swift.String: [Swift.String]]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The name of the segment to filter routing information by.
+    /// This member is required.
+    public var segmentName: Swift.String?
+
+    public init(
+        communityMatches: [Swift.String]? = nil,
+        coreNetworkId: Swift.String? = nil,
+        edgeLocation: Swift.String? = nil,
+        exactAsPathMatches: [Swift.String]? = nil,
+        localPreferenceMatches: [Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        medMatches: [Swift.String]? = nil,
+        nextHopFilters: [Swift.String: [Swift.String]]? = nil,
+        nextToken: Swift.String? = nil,
+        segmentName: Swift.String? = nil
+    ) {
+        self.communityMatches = communityMatches
+        self.coreNetworkId = coreNetworkId
+        self.edgeLocation = edgeLocation
+        self.exactAsPathMatches = exactAsPathMatches
+        self.localPreferenceMatches = localPreferenceMatches
+        self.maxResults = maxResults
+        self.medMatches = medMatches
+        self.nextHopFilters = nextHopFilters
+        self.nextToken = nextToken
+        self.segmentName = segmentName
+    }
+}
+
+public struct ListCoreNetworkRoutingInformationOutput: Swift.Sendable {
+    /// The list of routing information for the core network.
+    public var coreNetworkRoutingInformation: [NetworkManagerClientTypes.CoreNetworkRoutingInformation]?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        coreNetworkRoutingInformation: [NetworkManagerClientTypes.CoreNetworkRoutingInformation]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.coreNetworkRoutingInformation = coreNetworkRoutingInformation
         self.nextToken = nextToken
     }
 }
@@ -6380,8 +6752,7 @@ public struct ListCoreNetworksInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6396,8 +6767,7 @@ public struct ListCoreNetworksOutput: Swift.Sendable {
     public init(
         coreNetworks: [NetworkManagerClientTypes.CoreNetworkSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworks = coreNetworks
         self.nextToken = nextToken
     }
@@ -6412,8 +6782,7 @@ public struct ListOrganizationServiceAccessStatusInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6437,8 +6806,7 @@ extension NetworkManagerClientTypes {
             organizationAwsServiceAccessStatus: Swift.String? = nil,
             organizationId: Swift.String? = nil,
             slrDeploymentStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountStatusList = accountStatusList
             self.organizationAwsServiceAccessStatus = organizationAwsServiceAccessStatus
             self.organizationId = organizationId
@@ -6456,8 +6824,7 @@ public struct ListOrganizationServiceAccessStatusOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         organizationStatus: NetworkManagerClientTypes.OrganizationStatus? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.organizationStatus = organizationStatus
     }
@@ -6484,8 +6851,7 @@ public struct ListPeeringsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         peeringType: NetworkManagerClientTypes.PeeringType? = nil,
         state: NetworkManagerClientTypes.PeeringState? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.edgeLocation = edgeLocation
         self.maxResults = maxResults
@@ -6504,8 +6870,7 @@ public struct ListPeeringsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         peerings: [NetworkManagerClientTypes.Peering]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.peerings = peerings
     }
@@ -6518,8 +6883,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -6530,9 +6894,53 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tagList: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tagList = tagList
+    }
+}
+
+public struct PutAttachmentRoutingPolicyLabelInput: Swift.Sendable {
+    /// The ID of the attachment to apply the routing policy label to.
+    /// This member is required.
+    public var attachmentId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The ID of the core network containing the attachment.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+    /// The routing policy label to apply to the attachment.
+    /// This member is required.
+    public var routingPolicyLabel: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        routingPolicyLabel: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+        self.clientToken = clientToken
+        self.coreNetworkId = coreNetworkId
+        self.routingPolicyLabel = routingPolicyLabel
+    }
+}
+
+public struct PutAttachmentRoutingPolicyLabelOutput: Swift.Sendable {
+    /// The ID of the attachment that received the routing policy label.
+    public var attachmentId: Swift.String?
+    /// The ID of the core network containing the attachment.
+    public var coreNetworkId: Swift.String?
+    /// The routing policy label that was applied to the attachment.
+    public var routingPolicyLabel: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        routingPolicyLabel: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+        self.coreNetworkId = coreNetworkId
+        self.routingPolicyLabel = routingPolicyLabel
     }
 }
 
@@ -6556,8 +6964,7 @@ public struct PutCoreNetworkPolicyInput: Swift.Sendable {
         description: Swift.String? = nil,
         latestVersionId: Swift.Int? = nil,
         policyDocument: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.coreNetworkId = coreNetworkId
         self.description = description
@@ -6572,8 +6979,7 @@ public struct PutCoreNetworkPolicyOutput: Swift.Sendable {
 
     public init(
         coreNetworkPolicy: NetworkManagerClientTypes.CoreNetworkPolicy? = nil
-    )
-    {
+    ) {
         self.coreNetworkPolicy = coreNetworkPolicy
     }
 }
@@ -6589,8 +6995,7 @@ public struct PutResourcePolicyInput: Swift.Sendable {
     public init(
         policyDocument: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.resourceArn = resourceArn
     }
@@ -6612,8 +7017,7 @@ public struct RegisterTransitGatewayInput: Swift.Sendable {
     public init(
         globalNetworkId: Swift.String? = nil,
         transitGatewayArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.transitGatewayArn = transitGatewayArn
     }
@@ -6625,8 +7029,7 @@ public struct RegisterTransitGatewayOutput: Swift.Sendable {
 
     public init(
         transitGatewayRegistration: NetworkManagerClientTypes.TransitGatewayRegistration? = nil
-    )
-    {
+    ) {
         self.transitGatewayRegistration = transitGatewayRegistration
     }
 }
@@ -6638,8 +7041,7 @@ public struct RejectAttachmentInput: Swift.Sendable {
 
     public init(
         attachmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
     }
 }
@@ -6650,9 +7052,44 @@ public struct RejectAttachmentOutput: Swift.Sendable {
 
     public init(
         attachment: NetworkManagerClientTypes.Attachment? = nil
-    )
-    {
+    ) {
         self.attachment = attachment
+    }
+}
+
+public struct RemoveAttachmentRoutingPolicyLabelInput: Swift.Sendable {
+    /// The ID of the attachment to remove the routing policy label from.
+    /// This member is required.
+    public var attachmentId: Swift.String?
+    /// The ID of the core network containing the attachment.
+    /// This member is required.
+    public var coreNetworkId: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+        self.coreNetworkId = coreNetworkId
+    }
+}
+
+public struct RemoveAttachmentRoutingPolicyLabelOutput: Swift.Sendable {
+    /// The ID of the attachment from which the routing policy label was removed.
+    public var attachmentId: Swift.String?
+    /// The ID of the core network containing the attachment.
+    public var coreNetworkId: Swift.String?
+    /// The routing policy label that was removed from the attachment.
+    public var routingPolicyLabel: Swift.String?
+
+    public init(
+        attachmentId: Swift.String? = nil,
+        coreNetworkId: Swift.String? = nil,
+        routingPolicyLabel: Swift.String? = nil
+    ) {
+        self.attachmentId = attachmentId
+        self.coreNetworkId = coreNetworkId
+        self.routingPolicyLabel = routingPolicyLabel
     }
 }
 
@@ -6667,8 +7104,7 @@ public struct RestoreCoreNetworkPolicyVersionInput: Swift.Sendable {
     public init(
         coreNetworkId: Swift.String? = nil,
         policyVersionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.policyVersionId = policyVersionId
     }
@@ -6680,8 +7116,7 @@ public struct RestoreCoreNetworkPolicyVersionOutput: Swift.Sendable {
 
     public init(
         coreNetworkPolicy: NetworkManagerClientTypes.CoreNetworkPolicy? = nil
-    )
-    {
+    ) {
         self.coreNetworkPolicy = coreNetworkPolicy
     }
 }
@@ -6693,8 +7128,7 @@ public struct StartOrganizationServiceAccessUpdateInput: Swift.Sendable {
 
     public init(
         action: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
     }
 }
@@ -6705,8 +7139,7 @@ public struct StartOrganizationServiceAccessUpdateOutput: Swift.Sendable {
 
     public init(
         organizationStatus: NetworkManagerClientTypes.OrganizationStatus? = nil
-    )
-    {
+    ) {
         self.organizationStatus = organizationStatus
     }
 }
@@ -6723,8 +7156,7 @@ extension NetworkManagerClientTypes {
         public init(
             ipAddress: Swift.String? = nil,
             transitGatewayAttachmentArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipAddress = ipAddress
             self.transitGatewayAttachmentArn = transitGatewayAttachmentArn
         }
@@ -6752,8 +7184,7 @@ public struct StartRouteAnalysisInput: Swift.Sendable {
         includeReturnPath: Swift.Bool? = false,
         source: NetworkManagerClientTypes.RouteAnalysisEndpointOptionsSpecification? = nil,
         useMiddleboxes: Swift.Bool? = false
-    )
-    {
+    ) {
         self.destination = destination
         self.globalNetworkId = globalNetworkId
         self.includeReturnPath = includeReturnPath
@@ -6768,8 +7199,7 @@ public struct StartRouteAnalysisOutput: Swift.Sendable {
 
     public init(
         routeAnalysis: NetworkManagerClientTypes.RouteAnalysis? = nil
-    )
-    {
+    ) {
         self.routeAnalysis = routeAnalysis
     }
 }
@@ -6785,8 +7215,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [NetworkManagerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -6808,8 +7237,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -6840,8 +7268,7 @@ public struct UpdateConnectionInput: Swift.Sendable {
         description: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil,
         linkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectedLinkId = connectedLinkId
         self.connectionId = connectionId
         self.description = description
@@ -6856,8 +7283,7 @@ public struct UpdateConnectionOutput: Swift.Sendable {
 
     public init(
         connection: NetworkManagerClientTypes.Connection? = nil
-    )
-    {
+    ) {
         self.connection = connection
     }
 }
@@ -6872,8 +7298,7 @@ public struct UpdateCoreNetworkInput: Swift.Sendable {
     public init(
         coreNetworkId: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreNetworkId = coreNetworkId
         self.description = description
     }
@@ -6885,8 +7310,7 @@ public struct UpdateCoreNetworkOutput: Swift.Sendable {
 
     public init(
         coreNetwork: NetworkManagerClientTypes.CoreNetwork? = nil
-    )
-    {
+    ) {
         self.coreNetwork = coreNetwork
     }
 }
@@ -6926,8 +7350,7 @@ public struct UpdateDeviceInput: Swift.Sendable {
         siteId: Swift.String? = nil,
         type: Swift.String? = nil,
         vendor: Swift.String? = nil
-    )
-    {
+    ) {
         self.awsLocation = awsLocation
         self.description = description
         self.deviceId = deviceId
@@ -6952,9 +7375,35 @@ public struct UpdateDeviceOutput: Swift.Sendable {
 
     public init(
         device: NetworkManagerClientTypes.Device? = nil
-    )
-    {
+    ) {
         self.device = device
+    }
+}
+
+public struct UpdateDirectConnectGatewayAttachmentInput: Swift.Sendable {
+    /// The ID of the Direct Connect gateway attachment for the updated edge locations.
+    /// This member is required.
+    public var attachmentId: Swift.String?
+    /// One or more edge locations to update for the Direct Connect gateway attachment. The updated array of edge locations overwrites the previous array of locations. EdgeLocations is only used for Direct Connect gateway attachments.
+    public var edgeLocations: [Swift.String]?
+
+    public init(
+        attachmentId: Swift.String? = nil,
+        edgeLocations: [Swift.String]? = nil
+    ) {
+        self.attachmentId = attachmentId
+        self.edgeLocations = edgeLocations
+    }
+}
+
+public struct UpdateDirectConnectGatewayAttachmentOutput: Swift.Sendable {
+    /// Returns details of the Direct Connect gateway attachment with the updated edge locations.
+    public var directConnectGatewayAttachment: NetworkManagerClientTypes.DirectConnectGatewayAttachment?
+
+    public init(
+        directConnectGatewayAttachment: NetworkManagerClientTypes.DirectConnectGatewayAttachment? = nil
+    ) {
+        self.directConnectGatewayAttachment = directConnectGatewayAttachment
     }
 }
 
@@ -6968,8 +7417,7 @@ public struct UpdateGlobalNetworkInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         globalNetworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.globalNetworkId = globalNetworkId
     }
@@ -6981,8 +7429,7 @@ public struct UpdateGlobalNetworkOutput: Swift.Sendable {
 
     public init(
         globalNetwork: NetworkManagerClientTypes.GlobalNetwork? = nil
-    )
-    {
+    ) {
         self.globalNetwork = globalNetwork
     }
 }
@@ -7010,8 +7457,7 @@ public struct UpdateLinkInput: Swift.Sendable {
         linkId: Swift.String? = nil,
         provider: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.bandwidth = bandwidth
         self.description = description
         self.globalNetworkId = globalNetworkId
@@ -7027,8 +7473,7 @@ public struct UpdateLinkOutput: Swift.Sendable {
 
     public init(
         link: NetworkManagerClientTypes.Link? = nil
-    )
-    {
+    ) {
         self.link = link
     }
 }
@@ -7048,8 +7493,7 @@ public struct UpdateNetworkResourceMetadataInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         metadata: [Swift.String: Swift.String]? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.globalNetworkId = globalNetworkId
         self.metadata = metadata
         self.resourceArn = resourceArn
@@ -7065,8 +7509,7 @@ public struct UpdateNetworkResourceMetadataOutput: Swift.Sendable {
     public init(
         metadata: [Swift.String: Swift.String]? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.metadata = metadata
         self.resourceArn = resourceArn
     }
@@ -7095,8 +7538,7 @@ public struct UpdateSiteInput: Swift.Sendable {
         globalNetworkId: Swift.String? = nil,
         location: NetworkManagerClientTypes.Location? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.globalNetworkId = globalNetworkId
         self.location = location
@@ -7115,8 +7557,7 @@ public struct UpdateSiteOutput: Swift.Sendable {
 
     public init(
         site: NetworkManagerClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
     }
 }
@@ -7137,8 +7578,7 @@ public struct UpdateVpcAttachmentInput: Swift.Sendable {
         attachmentId: Swift.String? = nil,
         options: NetworkManagerClientTypes.VpcOptions? = nil,
         removeSubnetArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.addSubnetArns = addSubnetArns
         self.attachmentId = attachmentId
         self.options = options
@@ -7152,8 +7592,7 @@ public struct UpdateVpcAttachmentOutput: Swift.Sendable {
 
     public init(
         vpcAttachment: NetworkManagerClientTypes.VpcAttachment? = nil
-    )
-    {
+    ) {
         self.vpcAttachment = vpcAttachment
     }
 }
@@ -7239,6 +7678,13 @@ extension CreateCoreNetworkInput {
     }
 }
 
+extension CreateCoreNetworkPrefixListAssociationInput {
+
+    static func urlPathProvider(_ value: CreateCoreNetworkPrefixListAssociationInput) -> Swift.String? {
+        return "/prefix-list"
+    }
+}
+
 extension CreateDeviceInput {
 
     static func urlPathProvider(_ value: CreateDeviceInput) -> Swift.String? {
@@ -7246,6 +7692,13 @@ extension CreateDeviceInput {
             return nil
         }
         return "/global-networks/\(globalNetworkId.urlPercentEncoding())/devices"
+    }
+}
+
+extension CreateDirectConnectGatewayAttachmentInput {
+
+    static func urlPathProvider(_ value: CreateDirectConnectGatewayAttachmentInput) -> Swift.String? {
+        return "/direct-connect-gateway-attachments"
     }
 }
 
@@ -7357,6 +7810,19 @@ extension DeleteCoreNetworkPolicyVersionInput {
             return nil
         }
         return "/core-networks/\(coreNetworkId.urlPercentEncoding())/core-network-policy-versions/\(policyVersionId)"
+    }
+}
+
+extension DeleteCoreNetworkPrefixListAssociationInput {
+
+    static func urlPathProvider(_ value: DeleteCoreNetworkPrefixListAssociationInput) -> Swift.String? {
+        guard let prefixListArn = value.prefixListArn else {
+            return nil
+        }
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        return "/prefix-list/\(prefixListArn.urlPercentEncoding())/core-network/\(coreNetworkId.urlPercentEncoding())"
     }
 }
 
@@ -7803,6 +8269,16 @@ extension GetDevicesInput {
     }
 }
 
+extension GetDirectConnectGatewayAttachmentInput {
+
+    static func urlPathProvider(_ value: GetDirectConnectGatewayAttachmentInput) -> Swift.String? {
+        guard let attachmentId = value.attachmentId else {
+            return nil
+        }
+        return "/direct-connect-gateway-attachments/\(attachmentId.urlPercentEncoding())"
+    }
+}
+
 extension GetLinkAssociationsInput {
 
     static func urlPathProvider(_ value: GetLinkAssociationsInput) -> Swift.String? {
@@ -8230,6 +8706,36 @@ extension GetVpcAttachmentInput {
     }
 }
 
+extension ListAttachmentRoutingPolicyAssociationsInput {
+
+    static func urlPathProvider(_ value: ListAttachmentRoutingPolicyAssociationsInput) -> Swift.String? {
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        return "/routing-policy-label/core-network/\(coreNetworkId.urlPercentEncoding())"
+    }
+}
+
+extension ListAttachmentRoutingPolicyAssociationsInput {
+
+    static func queryItemProvider(_ value: ListAttachmentRoutingPolicyAssociationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let attachmentId = value.attachmentId {
+            let attachmentIdQueryItem = Smithy.URIQueryItem(name: "attachmentId".urlPercentEncoding(), value: Swift.String(attachmentId).urlPercentEncoding())
+            items.append(attachmentIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListAttachmentsInput {
 
     static func urlPathProvider(_ value: ListAttachmentsInput) -> Swift.String? {
@@ -8313,6 +8819,62 @@ extension ListCoreNetworkPolicyVersionsInput {
 extension ListCoreNetworkPolicyVersionsInput {
 
     static func queryItemProvider(_ value: ListCoreNetworkPolicyVersionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCoreNetworkPrefixListAssociationsInput {
+
+    static func urlPathProvider(_ value: ListCoreNetworkPrefixListAssociationsInput) -> Swift.String? {
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        return "/prefix-list/core-network/\(coreNetworkId.urlPercentEncoding())"
+    }
+}
+
+extension ListCoreNetworkPrefixListAssociationsInput {
+
+    static func queryItemProvider(_ value: ListCoreNetworkPrefixListAssociationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let prefixListArn = value.prefixListArn {
+            let prefixListArnQueryItem = Smithy.URIQueryItem(name: "prefixListArn".urlPercentEncoding(), value: Swift.String(prefixListArn).urlPercentEncoding())
+            items.append(prefixListArnQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCoreNetworkRoutingInformationInput {
+
+    static func urlPathProvider(_ value: ListCoreNetworkRoutingInformationInput) -> Swift.String? {
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        return "/core-networks/\(coreNetworkId.urlPercentEncoding())/core-network-routing-information"
+    }
+}
+
+extension ListCoreNetworkRoutingInformationInput {
+
+    static func queryItemProvider(_ value: ListCoreNetworkRoutingInformationInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -8421,6 +8983,13 @@ extension ListTagsForResourceInput {
     }
 }
 
+extension PutAttachmentRoutingPolicyLabelInput {
+
+    static func urlPathProvider(_ value: PutAttachmentRoutingPolicyLabelInput) -> Swift.String? {
+        return "/routing-policy-label"
+    }
+}
+
 extension PutCoreNetworkPolicyInput {
 
     static func urlPathProvider(_ value: PutCoreNetworkPolicyInput) -> Swift.String? {
@@ -8458,6 +9027,19 @@ extension RejectAttachmentInput {
             return nil
         }
         return "/attachments/\(attachmentId.urlPercentEncoding())/reject"
+    }
+}
+
+extension RemoveAttachmentRoutingPolicyLabelInput {
+
+    static func urlPathProvider(_ value: RemoveAttachmentRoutingPolicyLabelInput) -> Swift.String? {
+        guard let coreNetworkId = value.coreNetworkId else {
+            return nil
+        }
+        guard let attachmentId = value.attachmentId else {
+            return nil
+        }
+        return "/routing-policy-label/core-network/\(coreNetworkId.urlPercentEncoding())/attachment/\(attachmentId.urlPercentEncoding())"
     }
 }
 
@@ -8560,6 +9142,16 @@ extension UpdateDeviceInput {
             return nil
         }
         return "/global-networks/\(globalNetworkId.urlPercentEncoding())/devices/\(deviceId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateDirectConnectGatewayAttachmentInput {
+
+    static func urlPathProvider(_ value: UpdateDirectConnectGatewayAttachmentInput) -> Swift.String? {
+        guard let attachmentId = value.attachmentId else {
+            return nil
+        }
+        return "/direct-connect-gateway-attachments/\(attachmentId.urlPercentEncoding())"
     }
 }
 
@@ -8669,6 +9261,7 @@ extension CreateConnectAttachmentInput {
         try writer["CoreNetworkId"].write(value.coreNetworkId)
         try writer["EdgeLocation"].write(value.edgeLocation)
         try writer["Options"].write(value.options, with: NetworkManagerClientTypes.ConnectAttachmentOptions.write(value:to:))
+        try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TransportAttachmentId"].write(value.transportAttachmentId)
     }
@@ -8714,6 +9307,17 @@ extension CreateCoreNetworkInput {
     }
 }
 
+extension CreateCoreNetworkPrefixListAssociationInput {
+
+    static func write(value: CreateCoreNetworkPrefixListAssociationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["PrefixListAlias"].write(value.prefixListAlias)
+        try writer["PrefixListArn"].write(value.prefixListArn)
+    }
+}
+
 extension CreateDeviceInput {
 
     static func write(value: CreateDeviceInput?, to writer: SmithyJSON.Writer) throws {
@@ -8727,6 +9331,19 @@ extension CreateDeviceInput {
         try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Type"].write(value.type)
         try writer["Vendor"].write(value.vendor)
+    }
+}
+
+extension CreateDirectConnectGatewayAttachmentInput {
+
+    static func write(value: CreateDirectConnectGatewayAttachmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["DirectConnectGatewayArn"].write(value.directConnectGatewayArn)
+        try writer["EdgeLocations"].writeList(value.edgeLocations, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -8768,6 +9385,7 @@ extension CreateSiteToSiteVpnAttachmentInput {
         guard let value else { return }
         try writer["ClientToken"].write(value.clientToken)
         try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["VpnConnectionArn"].write(value.vpnConnectionArn)
     }
@@ -8790,6 +9408,7 @@ extension CreateTransitGatewayRouteTableAttachmentInput {
         guard let value else { return }
         try writer["ClientToken"].write(value.clientToken)
         try writer["PeeringId"].write(value.peeringId)
+        try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TransitGatewayRouteTableArn"].write(value.transitGatewayRouteTableArn)
     }
@@ -8802,6 +9421,7 @@ extension CreateVpcAttachmentInput {
         try writer["ClientToken"].write(value.clientToken)
         try writer["CoreNetworkId"].write(value.coreNetworkId)
         try writer["Options"].write(value.options, with: NetworkManagerClientTypes.VpcOptions.write(value:to:))
+        try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
         try writer["SubnetArns"].writeList(value.subnetArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: NetworkManagerClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["VpcArn"].write(value.vpcArn)
@@ -8821,6 +9441,31 @@ extension GetNetworkRoutesInput {
         try writer["SubnetOfMatches"].writeList(value.subnetOfMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["SupernetOfMatches"].writeList(value.supernetOfMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<NetworkManagerClientTypes.RouteType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ListCoreNetworkRoutingInformationInput {
+
+    static func write(value: ListCoreNetworkRoutingInformationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CommunityMatches"].writeList(value.communityMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EdgeLocation"].write(value.edgeLocation)
+        try writer["ExactAsPathMatches"].writeList(value.exactAsPathMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LocalPreferenceMatches"].writeList(value.localPreferenceMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MedMatches"].writeList(value.medMatches, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NextHopFilters"].writeMap(value.nextHopFilters, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["SegmentName"].write(value.segmentName)
+    }
+}
+
+extension PutAttachmentRoutingPolicyLabelInput {
+
+    static func write(value: PutAttachmentRoutingPolicyLabelInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttachmentId"].write(value.attachmentId)
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["RoutingPolicyLabel"].write(value.routingPolicyLabel)
     }
 }
 
@@ -8908,6 +9553,14 @@ extension UpdateDeviceInput {
         try writer["SiteId"].write(value.siteId)
         try writer["Type"].write(value.type)
         try writer["Vendor"].write(value.vendor)
+    }
+}
+
+extension UpdateDirectConnectGatewayAttachmentInput {
+
+    static func write(value: UpdateDirectConnectGatewayAttachmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EdgeLocations"].writeList(value.edgeLocations, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -9065,6 +9718,20 @@ extension CreateCoreNetworkOutput {
     }
 }
 
+extension CreateCoreNetworkPrefixListAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCoreNetworkPrefixListAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCoreNetworkPrefixListAssociationOutput()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.prefixListAlias = try reader["PrefixListAlias"].readIfPresent()
+        value.prefixListArn = try reader["PrefixListArn"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateDeviceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDeviceOutput {
@@ -9073,6 +9740,18 @@ extension CreateDeviceOutput {
         let reader = responseReader
         var value = CreateDeviceOutput()
         value.device = try reader["Device"].readIfPresent(with: NetworkManagerClientTypes.Device.read(from:))
+        return value
+    }
+}
+
+extension CreateDirectConnectGatewayAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDirectConnectGatewayAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDirectConnectGatewayAttachmentOutput()
+        value.directConnectGatewayAttachment = try reader["DirectConnectGatewayAttachment"].readIfPresent(with: NetworkManagerClientTypes.DirectConnectGatewayAttachment.read(from:))
         return value
     }
 }
@@ -9217,6 +9896,19 @@ extension DeleteCoreNetworkPolicyVersionOutput {
         let reader = responseReader
         var value = DeleteCoreNetworkPolicyVersionOutput()
         value.coreNetworkPolicy = try reader["CoreNetworkPolicy"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkPolicy.read(from:))
+        return value
+    }
+}
+
+extension DeleteCoreNetworkPrefixListAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCoreNetworkPrefixListAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteCoreNetworkPrefixListAssociationOutput()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.prefixListArn = try reader["PrefixListArn"].readIfPresent()
         return value
     }
 }
@@ -9494,6 +10186,18 @@ extension GetDevicesOutput {
     }
 }
 
+extension GetDirectConnectGatewayAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDirectConnectGatewayAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDirectConnectGatewayAttachmentOutput()
+        value.directConnectGatewayAttachment = try reader["DirectConnectGatewayAttachment"].readIfPresent(with: NetworkManagerClientTypes.DirectConnectGatewayAttachment.read(from:))
+        return value
+    }
+}
+
 extension GetLinkAssociationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetLinkAssociationsOutput {
@@ -9699,6 +10403,19 @@ extension GetVpcAttachmentOutput {
     }
 }
 
+extension ListAttachmentRoutingPolicyAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAttachmentRoutingPolicyAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAttachmentRoutingPolicyAssociationsOutput()
+        value.attachmentRoutingPolicyAssociations = try reader["AttachmentRoutingPolicyAssociations"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.AttachmentRoutingPolicyAssociationSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListAttachmentsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAttachmentsOutput {
@@ -9733,6 +10450,32 @@ extension ListCoreNetworkPolicyVersionsOutput {
         let reader = responseReader
         var value = ListCoreNetworkPolicyVersionsOutput()
         value.coreNetworkPolicyVersions = try reader["CoreNetworkPolicyVersions"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkPolicyVersion.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCoreNetworkPrefixListAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCoreNetworkPrefixListAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCoreNetworkPrefixListAssociationsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.prefixListAssociations = try reader["PrefixListAssociations"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.PrefixListAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListCoreNetworkRoutingInformationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCoreNetworkRoutingInformationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCoreNetworkRoutingInformationOutput()
+        value.coreNetworkRoutingInformation = try reader["CoreNetworkRoutingInformation"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkRoutingInformation.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -9789,6 +10532,20 @@ extension ListTagsForResourceOutput {
     }
 }
 
+extension PutAttachmentRoutingPolicyLabelOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAttachmentRoutingPolicyLabelOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutAttachmentRoutingPolicyLabelOutput()
+        value.attachmentId = try reader["AttachmentId"].readIfPresent()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.routingPolicyLabel = try reader["RoutingPolicyLabel"].readIfPresent()
+        return value
+    }
+}
+
 extension PutCoreNetworkPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutCoreNetworkPolicyOutput {
@@ -9828,6 +10585,20 @@ extension RejectAttachmentOutput {
         let reader = responseReader
         var value = RejectAttachmentOutput()
         value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
+        return value
+    }
+}
+
+extension RemoveAttachmentRoutingPolicyLabelOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RemoveAttachmentRoutingPolicyLabelOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RemoveAttachmentRoutingPolicyLabelOutput()
+        value.attachmentId = try reader["AttachmentId"].readIfPresent()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.routingPolicyLabel = try reader["RoutingPolicyLabel"].readIfPresent()
         return value
     }
 }
@@ -9918,6 +10689,18 @@ extension UpdateDeviceOutput {
     }
 }
 
+extension UpdateDirectConnectGatewayAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDirectConnectGatewayAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateDirectConnectGatewayAttachmentOutput()
+        value.directConnectGatewayAttachment = try reader["DirectConnectGatewayAttachment"].readIfPresent(with: NetworkManagerClientTypes.DirectConnectGatewayAttachment.read(from:))
+        return value
+    }
+}
+
 extension UpdateGlobalNetworkOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateGlobalNetworkOutput {
@@ -9984,7 +10767,7 @@ enum AcceptAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10003,7 +10786,7 @@ enum AssociateConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10023,7 +10806,7 @@ enum AssociateCustomerGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10043,7 +10826,7 @@ enum AssociateLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10063,7 +10846,7 @@ enum AssociateTransitGatewayConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10083,7 +10866,7 @@ enum CreateConnectAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10102,7 +10885,7 @@ enum CreateConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10121,7 +10904,7 @@ enum CreateConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10140,7 +10923,7 @@ enum CreateCoreNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10155,12 +10938,12 @@ enum CreateCoreNetworkOutputError {
     }
 }
 
-enum CreateDeviceOutputError {
+enum CreateCoreNetworkPrefixListAssociationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10175,12 +10958,51 @@ enum CreateDeviceOutputError {
     }
 }
 
+enum CreateDeviceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDirectConnectGatewayAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateGlobalNetworkOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10199,7 +11021,7 @@ enum CreateLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10219,7 +11041,7 @@ enum CreateSiteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10239,7 +11061,7 @@ enum CreateSiteToSiteVpnAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10258,7 +11080,7 @@ enum CreateTransitGatewayPeeringOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10277,7 +11099,7 @@ enum CreateTransitGatewayRouteTableAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10296,7 +11118,7 @@ enum CreateVpcAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10315,7 +11137,7 @@ enum DeleteAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10334,7 +11156,7 @@ enum DeleteConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10353,7 +11175,7 @@ enum DeleteConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10372,7 +11194,7 @@ enum DeleteCoreNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10391,7 +11213,7 @@ enum DeleteCoreNetworkPolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10405,12 +11227,32 @@ enum DeleteCoreNetworkPolicyVersionOutputError {
     }
 }
 
+enum DeleteCoreNetworkPrefixListAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteDeviceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10429,7 +11271,7 @@ enum DeleteGlobalNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10448,7 +11290,7 @@ enum DeleteLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10467,7 +11309,7 @@ enum DeletePeeringOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10486,7 +11328,7 @@ enum DeleteResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10504,7 +11346,7 @@ enum DeleteSiteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10523,7 +11365,7 @@ enum DeregisterTransitGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10542,7 +11384,7 @@ enum DescribeGlobalNetworksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10560,7 +11402,7 @@ enum DisassociateConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10579,7 +11421,7 @@ enum DisassociateCustomerGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10598,7 +11440,7 @@ enum DisassociateLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10617,7 +11459,7 @@ enum DisassociateTransitGatewayConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10636,7 +11478,7 @@ enum ExecuteCoreNetworkChangeSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10655,7 +11497,7 @@ enum GetConnectAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10673,7 +11515,7 @@ enum GetConnectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10691,7 +11533,7 @@ enum GetConnectPeerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10709,7 +11551,7 @@ enum GetConnectPeerAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10728,7 +11570,7 @@ enum GetCoreNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10746,7 +11588,7 @@ enum GetCoreNetworkChangeEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10764,7 +11606,7 @@ enum GetCoreNetworkChangeSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10782,7 +11624,7 @@ enum GetCoreNetworkPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10800,7 +11642,7 @@ enum GetCustomerGatewayAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10819,7 +11661,25 @@ enum GetDevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDirectConnectGatewayAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10837,7 +11697,7 @@ enum GetLinkAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10855,7 +11715,7 @@ enum GetLinksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10873,7 +11733,7 @@ enum GetNetworkResourceCountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10890,7 +11750,7 @@ enum GetNetworkResourceRelationshipsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10908,7 +11768,7 @@ enum GetNetworkResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10926,7 +11786,7 @@ enum GetNetworkRoutesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10944,7 +11804,7 @@ enum GetNetworkTelemetryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10962,7 +11822,7 @@ enum GetResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10979,7 +11839,7 @@ enum GetRouteAnalysisOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10997,7 +11857,7 @@ enum GetSitesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11015,7 +11875,7 @@ enum GetSiteToSiteVpnAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11033,7 +11893,7 @@ enum GetTransitGatewayConnectPeerAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11052,7 +11912,7 @@ enum GetTransitGatewayPeeringOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11070,7 +11930,7 @@ enum GetTransitGatewayRegistrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11088,7 +11948,7 @@ enum GetTransitGatewayRouteTableAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11106,7 +11966,25 @@ enum GetVpcAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAttachmentRoutingPolicyAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11124,7 +12002,7 @@ enum ListAttachmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11141,7 +12019,7 @@ enum ListConnectPeersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11158,7 +12036,43 @@ enum ListCoreNetworkPolicyVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCoreNetworkPrefixListAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCoreNetworkRoutingInformationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11176,7 +12090,7 @@ enum ListCoreNetworksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11193,7 +12107,7 @@ enum ListOrganizationServiceAccessStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11206,7 +12120,7 @@ enum ListPeeringsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11223,7 +12137,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11236,12 +12150,32 @@ enum ListTagsForResourceOutputError {
     }
 }
 
+enum PutAttachmentRoutingPolicyLabelOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PutCoreNetworkPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11261,7 +12195,7 @@ enum PutResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11280,7 +12214,7 @@ enum RegisterTransitGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11299,7 +12233,7 @@ enum RejectAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11313,12 +12247,32 @@ enum RejectAttachmentOutputError {
     }
 }
 
+enum RemoveAttachmentRoutingPolicyLabelOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum RestoreCoreNetworkPolicyVersionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11337,7 +12291,7 @@ enum StartOrganizationServiceAccessUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11356,7 +12310,7 @@ enum StartRouteAnalysisOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11375,7 +12329,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11395,7 +12349,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11414,7 +12368,7 @@ enum UpdateConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11433,7 +12387,7 @@ enum UpdateCoreNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11452,7 +12406,26 @@ enum UpdateDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateDirectConnectGatewayAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11471,7 +12444,7 @@ enum UpdateGlobalNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11490,7 +12463,7 @@ enum UpdateLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11510,7 +12483,7 @@ enum UpdateNetworkResourceMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11529,7 +12502,7 @@ enum UpdateSiteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11548,7 +12521,7 @@ enum UpdateVpcAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11562,26 +12535,9 @@ enum UpdateVpcAttachmentOutputError {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ThrottlingException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -11594,7 +12550,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -11607,25 +12563,9 @@ extension ConflictException {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.context = try reader["Context"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -11640,9 +12580,42 @@ extension InternalServerException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.context = try reader["Context"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ThrottlingException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -11657,7 +12630,7 @@ extension ValidationException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.limitCode = try reader["LimitCode"].readIfPresent() ?? ""
@@ -11674,7 +12647,7 @@ extension ServiceQuotaExceededException {
 
 extension CoreNetworkPolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CoreNetworkPolicyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CoreNetworkPolicyException {
         let reader = baseError.errorBodyReader
         var value = CoreNetworkPolicyException()
         value.properties.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkPolicyError.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -11682,6 +12655,17 @@ extension CoreNetworkPolicyException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.AccountStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.AccountStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.AccountStatus()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.slrDeploymentStatus = try reader["SLRDeploymentStatus"].readIfPresent()
         return value
     }
 }
@@ -11698,6 +12682,7 @@ extension NetworkManagerClientTypes.Attachment {
         value.attachmentType = try reader["AttachmentType"].readIfPresent()
         value.state = try reader["State"].readIfPresent()
         value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
+        value.edgeLocations = try reader["EdgeLocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.resourceArn = try reader["ResourceArn"].readIfPresent()
         value.attachmentPolicyRuleNumber = try reader["AttachmentPolicyRuleNumber"].readIfPresent()
         value.segmentName = try reader["SegmentName"].readIfPresent()
@@ -11725,99 +12710,58 @@ extension NetworkManagerClientTypes.AttachmentError {
     }
 }
 
-extension NetworkManagerClientTypes.ProposedNetworkFunctionGroupChange {
+extension NetworkManagerClientTypes.AttachmentRoutingPolicyAssociationSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ProposedNetworkFunctionGroupChange {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.AttachmentRoutingPolicyAssociationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ProposedNetworkFunctionGroupChange()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attachmentPolicyRuleNumber = try reader["AttachmentPolicyRuleNumber"].readIfPresent()
-        value.networkFunctionGroupName = try reader["NetworkFunctionGroupName"].readIfPresent()
+        var value = NetworkManagerClientTypes.AttachmentRoutingPolicyAssociationSummary()
+        value.attachmentId = try reader["AttachmentId"].readIfPresent()
+        value.pendingRoutingPolicies = try reader["PendingRoutingPolicies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.associatedRoutingPolicies = try reader["AssociatedRoutingPolicies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.routingPolicyLabel = try reader["RoutingPolicyLabel"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.Tag {
+extension NetworkManagerClientTypes.AWSLocation {
 
-    static func write(value: NetworkManagerClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: NetworkManagerClientTypes.AWSLocation?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
+        try writer["SubnetArn"].write(value.subnetArn)
+        try writer["Zone"].write(value.zone)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Tag {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.AWSLocation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
+        var value = NetworkManagerClientTypes.AWSLocation()
+        value.zone = try reader["Zone"].readIfPresent()
+        value.subnetArn = try reader["SubnetArn"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.ProposedSegmentChange {
+extension NetworkManagerClientTypes.Bandwidth {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ProposedSegmentChange {
+    static func write(value: NetworkManagerClientTypes.Bandwidth?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DownloadSpeed"].write(value.downloadSpeed)
+        try writer["UploadSpeed"].write(value.uploadSpeed)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Bandwidth {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ProposedSegmentChange()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attachmentPolicyRuleNumber = try reader["AttachmentPolicyRuleNumber"].readIfPresent()
-        value.segmentName = try reader["SegmentName"].readIfPresent()
+        var value = NetworkManagerClientTypes.Bandwidth()
+        value.uploadSpeed = try reader["UploadSpeed"].readIfPresent()
+        value.downloadSpeed = try reader["DownloadSpeed"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.ConnectPeerAssociation {
+extension NetworkManagerClientTypes.BgpOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ConnectPeerAssociation()
-        value.connectPeerId = try reader["ConnectPeerId"].readIfPresent()
-        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.deviceId = try reader["DeviceId"].readIfPresent()
-        value.linkId = try reader["LinkId"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CustomerGatewayAssociation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CustomerGatewayAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CustomerGatewayAssociation()
-        value.customerGatewayArn = try reader["CustomerGatewayArn"].readIfPresent()
-        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.deviceId = try reader["DeviceId"].readIfPresent()
-        value.linkId = try reader["LinkId"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.LinkAssociation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.LinkAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.LinkAssociation()
-        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.deviceId = try reader["DeviceId"].readIfPresent()
-        value.linkId = try reader["LinkId"].readIfPresent()
-        value.linkAssociationState = try reader["LinkAssociationState"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation()
-        value.transitGatewayConnectPeerArn = try reader["TransitGatewayConnectPeerArn"].readIfPresent()
-        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.deviceId = try reader["DeviceId"].readIfPresent()
-        value.linkId = try reader["LinkId"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        return value
+    static func write(value: NetworkManagerClientTypes.BgpOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PeerAsn"].write(value.peerAsn)
     }
 }
 
@@ -11868,6 +12812,18 @@ extension NetworkManagerClientTypes.Connection {
     }
 }
 
+extension NetworkManagerClientTypes.ConnectionHealth {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectionHealth {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.ConnectionHealth()
+        value.type = try reader["Type"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension NetworkManagerClientTypes.ConnectPeer {
 
     static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeer {
@@ -11887,15 +12843,29 @@ extension NetworkManagerClientTypes.ConnectPeer {
     }
 }
 
-extension NetworkManagerClientTypes.ConnectPeerError {
+extension NetworkManagerClientTypes.ConnectPeerAssociation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerError {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerAssociation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ConnectPeerError()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.requestId = try reader["RequestId"].readIfPresent()
+        var value = NetworkManagerClientTypes.ConnectPeerAssociation()
+        value.connectPeerId = try reader["ConnectPeerId"].readIfPresent()
+        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
+        value.deviceId = try reader["DeviceId"].readIfPresent()
+        value.linkId = try reader["LinkId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.ConnectPeerBgpConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerBgpConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.ConnectPeerBgpConfiguration()
+        value.coreNetworkAsn = try reader["CoreNetworkAsn"].readIfPresent()
+        value.peerAsn = try reader["PeerAsn"].readIfPresent()
+        value.coreNetworkAddress = try reader["CoreNetworkAddress"].readIfPresent()
+        value.peerAddress = try reader["PeerAddress"].readIfPresent()
         return value
     }
 }
@@ -11914,15 +12884,32 @@ extension NetworkManagerClientTypes.ConnectPeerConfiguration {
     }
 }
 
-extension NetworkManagerClientTypes.ConnectPeerBgpConfiguration {
+extension NetworkManagerClientTypes.ConnectPeerError {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerBgpConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ConnectPeerBgpConfiguration()
-        value.coreNetworkAsn = try reader["CoreNetworkAsn"].readIfPresent()
-        value.peerAsn = try reader["PeerAsn"].readIfPresent()
-        value.coreNetworkAddress = try reader["CoreNetworkAddress"].readIfPresent()
-        value.peerAddress = try reader["PeerAddress"].readIfPresent()
+        var value = NetworkManagerClientTypes.ConnectPeerError()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.requestId = try reader["RequestId"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.ConnectPeerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.ConnectPeerSummary()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.connectAttachmentId = try reader["ConnectAttachmentId"].readIfPresent()
+        value.connectPeerId = try reader["ConnectPeerId"].readIfPresent()
+        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
+        value.connectPeerState = try reader["ConnectPeerState"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subnetArn = try reader["SubnetArn"].readIfPresent()
         return value
     }
 }
@@ -11942,6 +12929,79 @@ extension NetworkManagerClientTypes.CoreNetwork {
         value.networkFunctionGroups = try reader["NetworkFunctionGroups"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.edges = try reader["Edges"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkEdge.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkChange {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkChange()
+        value.type = try reader["Type"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent()
+        value.identifier = try reader["Identifier"].readIfPresent()
+        value.previousValues = try reader["PreviousValues"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkChangeValues.read(from:))
+        value.newValues = try reader["NewValues"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkChangeValues.read(from:))
+        value.identifierPath = try reader["IdentifierPath"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkChangeEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChangeEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkChangeEvent()
+        value.type = try reader["Type"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent()
+        value.identifierPath = try reader["IdentifierPath"].readIfPresent()
+        value.eventTime = try reader["EventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent()
+        value.values = try reader["Values"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkChangeEventValues.read(from:))
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkChangeEventValues {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChangeEventValues {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkChangeEventValues()
+        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
+        value.peerEdgeLocation = try reader["PeerEdgeLocation"].readIfPresent()
+        value.routingPolicyDirection = try reader["RoutingPolicyDirection"].readIfPresent()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
+        value.networkFunctionGroupName = try reader["NetworkFunctionGroupName"].readIfPresent()
+        value.attachmentId = try reader["AttachmentId"].readIfPresent()
+        value.cidr = try reader["Cidr"].readIfPresent()
+        value.routingPolicyAssociationDetails = try reader["RoutingPolicyAssociationDetails"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.RoutingPolicyAssociationDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkChangeValues {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChangeValues {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkChangeValues()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
+        value.networkFunctionGroupName = try reader["NetworkFunctionGroupName"].readIfPresent()
+        value.edgeLocations = try reader["EdgeLocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.asn = try reader["Asn"].readIfPresent()
+        value.cidr = try reader["Cidr"].readIfPresent()
+        value.destinationIdentifier = try reader["DestinationIdentifier"].readIfPresent()
+        value.insideCidrBlocks = try reader["InsideCidrBlocks"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sharedSegments = try reader["SharedSegments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.serviceInsertionActions = try reader["ServiceInsertionActions"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.ServiceInsertionAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpnEcmpSupport = try reader["VpnEcmpSupport"].readIfPresent() ?? false
+        value.dnsSupport = try reader["DnsSupport"].readIfPresent() ?? false
+        value.securityGroupReferencingSupport = try reader["SecurityGroupReferencingSupport"].readIfPresent() ?? false
+        value.routingPolicyDirection = try reader["RoutingPolicyDirection"].readIfPresent()
+        value.routingPolicy = try reader["RoutingPolicy"].readIfPresent()
+        value.peerEdgeLocations = try reader["PeerEdgeLocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachmentId = try reader["AttachmentId"].readIfPresent()
+        value.routingPolicyAssociationDetails = try reader["RoutingPolicyAssociationDetails"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.RoutingPolicyAssociationDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -11970,13 +13030,71 @@ extension NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroup {
     }
 }
 
-extension NetworkManagerClientTypes.ServiceInsertionSegments {
+extension NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ServiceInsertionSegments {
+    static func write(value: NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["EdgeLocation"].write(value.edgeLocation)
+        try writer["NetworkFunctionGroupName"].write(value.networkFunctionGroupName)
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkPolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ServiceInsertionSegments()
-        value.sendVia = try reader["SendVia"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sendTo = try reader["SendTo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = NetworkManagerClientTypes.CoreNetworkPolicy()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.policyVersionId = try reader["PolicyVersionId"].readIfPresent()
+        value.alias = try reader["Alias"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.changeSetState = try reader["ChangeSetState"].readIfPresent()
+        value.policyErrors = try reader["PolicyErrors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkPolicyError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkPolicyError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkPolicyError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkPolicyError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        value.path = try reader["Path"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkPolicyVersion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkPolicyVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkPolicyVersion()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.policyVersionId = try reader["PolicyVersionId"].readIfPresent()
+        value.alias = try reader["Alias"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.changeSetState = try reader["ChangeSetState"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkRoutingInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkRoutingInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkRoutingInformation()
+        value.`prefix` = try reader["Prefix"].readIfPresent()
+        value.nextHop = try reader["NextHop"].readIfPresent(with: NetworkManagerClientTypes.RoutingInformationNextHop.read(from:))
+        value.localPreference = try reader["LocalPreference"].readIfPresent()
+        value.med = try reader["Med"].readIfPresent()
+        value.asPath = try reader["AsPath"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.communities = try reader["Communities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -11989,6 +13107,55 @@ extension NetworkManagerClientTypes.CoreNetworkSegment {
         value.name = try reader["Name"].readIfPresent()
         value.edgeLocations = try reader["EdgeLocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.sharedSegments = try reader["SharedSegments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier {
+
+    static func write(value: NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CoreNetworkId"].write(value.coreNetworkId)
+        try writer["EdgeLocation"].write(value.edgeLocation)
+        try writer["SegmentName"].write(value.segmentName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
+        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CoreNetworkSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CoreNetworkSummary()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.coreNetworkArn = try reader["CoreNetworkArn"].readIfPresent()
+        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
+        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.CustomerGatewayAssociation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CustomerGatewayAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.CustomerGatewayAssociation()
+        value.customerGatewayArn = try reader["CustomerGatewayArn"].readIfPresent()
+        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
+        value.deviceId = try reader["DeviceId"].readIfPresent()
+        value.linkId = try reader["LinkId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
         return value
     }
 }
@@ -12016,38 +13183,24 @@ extension NetworkManagerClientTypes.Device {
     }
 }
 
-extension NetworkManagerClientTypes.Location {
+extension NetworkManagerClientTypes.DirectConnectGatewayAttachment {
 
-    static func write(value: NetworkManagerClientTypes.Location?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Address"].write(value.address)
-        try writer["Latitude"].write(value.latitude)
-        try writer["Longitude"].write(value.longitude)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Location {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.DirectConnectGatewayAttachment {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Location()
-        value.address = try reader["Address"].readIfPresent()
-        value.latitude = try reader["Latitude"].readIfPresent()
-        value.longitude = try reader["Longitude"].readIfPresent()
+        var value = NetworkManagerClientTypes.DirectConnectGatewayAttachment()
+        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
+        value.directConnectGatewayArn = try reader["DirectConnectGatewayArn"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.AWSLocation {
+extension NetworkManagerClientTypes.EdgeOverride {
 
-    static func write(value: NetworkManagerClientTypes.AWSLocation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SubnetArn"].write(value.subnetArn)
-        try writer["Zone"].write(value.zone)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.AWSLocation {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.EdgeOverride {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.AWSLocation()
-        value.zone = try reader["Zone"].readIfPresent()
-        value.subnetArn = try reader["SubnetArn"].readIfPresent()
+        var value = NetworkManagerClientTypes.EdgeOverride()
+        value.edgeSets = try reader["EdgeSets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.useEdge = try reader["UseEdge"].readIfPresent()
         return value
     }
 }
@@ -12087,293 +13240,34 @@ extension NetworkManagerClientTypes.Link {
     }
 }
 
-extension NetworkManagerClientTypes.Bandwidth {
+extension NetworkManagerClientTypes.LinkAssociation {
 
-    static func write(value: NetworkManagerClientTypes.Bandwidth?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DownloadSpeed"].write(value.downloadSpeed)
-        try writer["UploadSpeed"].write(value.uploadSpeed)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Bandwidth {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.LinkAssociation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Bandwidth()
-        value.uploadSpeed = try reader["UploadSpeed"].readIfPresent()
-        value.downloadSpeed = try reader["DownloadSpeed"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.Site {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Site {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Site()
-        value.siteId = try reader["SiteId"].readIfPresent()
-        value.siteArn = try reader["SiteArn"].readIfPresent()
+        var value = NetworkManagerClientTypes.LinkAssociation()
         value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.location = try reader["Location"].readIfPresent(with: NetworkManagerClientTypes.Location.read(from:))
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.state = try reader["State"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.deviceId = try reader["DeviceId"].readIfPresent()
+        value.linkId = try reader["LinkId"].readIfPresent()
+        value.linkAssociationState = try reader["LinkAssociationState"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.SiteToSiteVpnAttachment {
+extension NetworkManagerClientTypes.Location {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SiteToSiteVpnAttachment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.SiteToSiteVpnAttachment()
-        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
-        value.vpnConnectionArn = try reader["VpnConnectionArn"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.TransitGatewayPeering {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayPeering {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.TransitGatewayPeering()
-        value.peering = try reader["Peering"].readIfPresent(with: NetworkManagerClientTypes.Peering.read(from:))
-        value.transitGatewayArn = try reader["TransitGatewayArn"].readIfPresent()
-        value.transitGatewayPeeringAttachmentId = try reader["TransitGatewayPeeringAttachmentId"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.Peering {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Peering {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Peering()
-        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
-        value.coreNetworkArn = try reader["CoreNetworkArn"].readIfPresent()
-        value.peeringId = try reader["PeeringId"].readIfPresent()
-        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
-        value.peeringType = try reader["PeeringType"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModificationErrors = try reader["LastModificationErrors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.PeeringError.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.PeeringError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PeeringError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.PeeringError()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.requestId = try reader["RequestId"].readIfPresent()
-        value.missingPermissionsContext = try reader["MissingPermissionsContext"].readIfPresent(with: NetworkManagerClientTypes.PermissionsErrorContext.read(from:))
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.PermissionsErrorContext {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PermissionsErrorContext {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.PermissionsErrorContext()
-        value.missingPermission = try reader["MissingPermission"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.TransitGatewayRouteTableAttachment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayRouteTableAttachment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.TransitGatewayRouteTableAttachment()
-        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
-        value.peeringId = try reader["PeeringId"].readIfPresent()
-        value.transitGatewayRouteTableArn = try reader["TransitGatewayRouteTableArn"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.VpcAttachment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.VpcAttachment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.VpcAttachment()
-        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
-        value.subnetArns = try reader["SubnetArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.options = try reader["Options"].readIfPresent(with: NetworkManagerClientTypes.VpcOptions.read(from:))
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.VpcOptions {
-
-    static func write(value: NetworkManagerClientTypes.VpcOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: NetworkManagerClientTypes.Location?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ApplianceModeSupport"].write(value.applianceModeSupport)
-        try writer["Ipv6Support"].write(value.ipv6Support)
+        try writer["Address"].write(value.address)
+        try writer["Latitude"].write(value.latitude)
+        try writer["Longitude"].write(value.longitude)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.VpcOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Location {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.VpcOptions()
-        value.ipv6Support = try reader["Ipv6Support"].readIfPresent() ?? false
-        value.applianceModeSupport = try reader["ApplianceModeSupport"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CoreNetworkPolicy {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkPolicy()
-        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
-        value.policyVersionId = try reader["PolicyVersionId"].readIfPresent()
-        value.alias = try reader["Alias"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.changeSetState = try reader["ChangeSetState"].readIfPresent()
-        value.policyErrors = try reader["PolicyErrors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.CoreNetworkPolicyError.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CoreNetworkPolicyError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkPolicyError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkPolicyError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.message = try reader["Message"].readIfPresent() ?? ""
-        value.path = try reader["Path"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.TransitGatewayRegistration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayRegistration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.TransitGatewayRegistration()
-        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.transitGatewayArn = try reader["TransitGatewayArn"].readIfPresent()
-        value.state = try reader["State"].readIfPresent(with: NetworkManagerClientTypes.TransitGatewayRegistrationStateReason.read(from:))
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.TransitGatewayRegistrationStateReason {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayRegistrationStateReason {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.TransitGatewayRegistrationStateReason()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CoreNetworkChangeEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChangeEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkChangeEvent()
-        value.type = try reader["Type"].readIfPresent()
-        value.action = try reader["Action"].readIfPresent()
-        value.identifierPath = try reader["IdentifierPath"].readIfPresent()
-        value.eventTime = try reader["EventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["Status"].readIfPresent()
-        value.values = try reader["Values"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkChangeEventValues.read(from:))
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CoreNetworkChangeEventValues {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChangeEventValues {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkChangeEventValues()
-        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
-        value.segmentName = try reader["SegmentName"].readIfPresent()
-        value.networkFunctionGroupName = try reader["NetworkFunctionGroupName"].readIfPresent()
-        value.attachmentId = try reader["AttachmentId"].readIfPresent()
-        value.cidr = try reader["Cidr"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CoreNetworkChange {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkChange()
-        value.type = try reader["Type"].readIfPresent()
-        value.action = try reader["Action"].readIfPresent()
-        value.identifier = try reader["Identifier"].readIfPresent()
-        value.previousValues = try reader["PreviousValues"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkChangeValues.read(from:))
-        value.newValues = try reader["NewValues"].readIfPresent(with: NetworkManagerClientTypes.CoreNetworkChangeValues.read(from:))
-        value.identifierPath = try reader["IdentifierPath"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.CoreNetworkChangeValues {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkChangeValues {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkChangeValues()
-        value.segmentName = try reader["SegmentName"].readIfPresent()
-        value.networkFunctionGroupName = try reader["NetworkFunctionGroupName"].readIfPresent()
-        value.edgeLocations = try reader["EdgeLocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.asn = try reader["Asn"].readIfPresent()
-        value.cidr = try reader["Cidr"].readIfPresent()
-        value.destinationIdentifier = try reader["DestinationIdentifier"].readIfPresent()
-        value.insideCidrBlocks = try reader["InsideCidrBlocks"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sharedSegments = try reader["SharedSegments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.serviceInsertionActions = try reader["ServiceInsertionActions"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.ServiceInsertionAction.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.ServiceInsertionAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ServiceInsertionAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ServiceInsertionAction()
-        value.action = try reader["Action"].readIfPresent()
-        value.mode = try reader["Mode"].readIfPresent()
-        value.whenSentTo = try reader["WhenSentTo"].readIfPresent(with: NetworkManagerClientTypes.WhenSentTo.read(from:))
-        value.via = try reader["Via"].readIfPresent(with: NetworkManagerClientTypes.Via.read(from:))
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.Via {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Via {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Via()
-        value.networkFunctionGroups = try reader["NetworkFunctionGroups"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.NetworkFunctionGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.withEdgeOverrides = try reader["WithEdgeOverrides"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.EdgeOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.EdgeOverride {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.EdgeOverride {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.EdgeOverride()
-        value.edgeSets = try reader["EdgeSets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.useEdge = try reader["UseEdge"].readIfPresent()
+        var value = NetworkManagerClientTypes.Location()
+        value.address = try reader["Address"].readIfPresent()
+        value.latitude = try reader["Latitude"].readIfPresent()
+        value.longitude = try reader["Longitude"].readIfPresent()
         return value
     }
 }
@@ -12384,38 +13278,6 @@ extension NetworkManagerClientTypes.NetworkFunctionGroup {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = NetworkManagerClientTypes.NetworkFunctionGroup()
         value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.WhenSentTo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.WhenSentTo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.WhenSentTo()
-        value.whenSentToSegmentsList = try reader["WhenSentToSegmentsList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.NetworkResourceCount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkResourceCount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.NetworkResourceCount()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.count = try reader["Count"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.Relationship {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Relationship {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.Relationship()
-        value.from = try reader["From"].readIfPresent()
-        value.to = try reader["To"].readIfPresent()
         return value
     }
 }
@@ -12440,21 +13302,28 @@ extension NetworkManagerClientTypes.NetworkResource {
     }
 }
 
-extension NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier {
+extension NetworkManagerClientTypes.NetworkResourceCount {
 
-    static func write(value: NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CoreNetworkId"].write(value.coreNetworkId)
-        try writer["EdgeLocation"].write(value.edgeLocation)
-        try writer["SegmentName"].write(value.segmentName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkResourceCount {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier()
-        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
-        value.segmentName = try reader["SegmentName"].readIfPresent()
-        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
+        var value = NetworkManagerClientTypes.NetworkResourceCount()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.count = try reader["Count"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.NetworkResourceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkResourceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.NetworkResourceSummary()
+        value.registeredGatewayArn = try reader["RegisteredGatewayArn"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.definition = try reader["Definition"].readIfPresent()
+        value.nameTag = try reader["NameTag"].readIfPresent()
+        value.isMiddlebox = try reader["IsMiddlebox"].readIfPresent() ?? false
         return value
     }
 }
@@ -12507,14 +13376,118 @@ extension NetworkManagerClientTypes.NetworkTelemetry {
     }
 }
 
-extension NetworkManagerClientTypes.ConnectionHealth {
+extension NetworkManagerClientTypes.OrganizationStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectionHealth {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.OrganizationStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ConnectionHealth()
-        value.type = try reader["Type"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = NetworkManagerClientTypes.OrganizationStatus()
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        value.organizationAwsServiceAccessStatus = try reader["OrganizationAwsServiceAccessStatus"].readIfPresent()
+        value.slrDeploymentStatus = try reader["SLRDeploymentStatus"].readIfPresent()
+        value.accountStatusList = try reader["AccountStatusList"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.AccountStatus.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.PathComponent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PathComponent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.PathComponent()
+        value.sequence = try reader["Sequence"].readIfPresent()
+        value.resource = try reader["Resource"].readIfPresent(with: NetworkManagerClientTypes.NetworkResourceSummary.read(from:))
+        value.destinationCidrBlock = try reader["DestinationCidrBlock"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.Peering {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Peering {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.Peering()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.coreNetworkArn = try reader["CoreNetworkArn"].readIfPresent()
+        value.peeringId = try reader["PeeringId"].readIfPresent()
+        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
+        value.peeringType = try reader["PeeringType"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModificationErrors = try reader["LastModificationErrors"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.PeeringError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.PeeringError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PeeringError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.PeeringError()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.requestId = try reader["RequestId"].readIfPresent()
+        value.missingPermissionsContext = try reader["MissingPermissionsContext"].readIfPresent(with: NetworkManagerClientTypes.PermissionsErrorContext.read(from:))
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.PermissionsErrorContext {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PermissionsErrorContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.PermissionsErrorContext()
+        value.missingPermission = try reader["MissingPermission"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.PrefixListAssociation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PrefixListAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.PrefixListAssociation()
+        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
+        value.prefixListArn = try reader["PrefixListArn"].readIfPresent()
+        value.prefixListAlias = try reader["PrefixListAlias"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.ProposedNetworkFunctionGroupChange {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ProposedNetworkFunctionGroupChange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.ProposedNetworkFunctionGroupChange()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachmentPolicyRuleNumber = try reader["AttachmentPolicyRuleNumber"].readIfPresent()
+        value.networkFunctionGroupName = try reader["NetworkFunctionGroupName"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.ProposedSegmentChange {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ProposedSegmentChange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.ProposedSegmentChange()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachmentPolicyRuleNumber = try reader["AttachmentPolicyRuleNumber"].readIfPresent()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.Relationship {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Relationship {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.Relationship()
+        value.from = try reader["From"].readIfPresent()
+        value.to = try reader["To"].readIfPresent()
         return value
     }
 }
@@ -12535,44 +13508,6 @@ extension NetworkManagerClientTypes.RouteAnalysis {
         value.useMiddleboxes = try reader["UseMiddleboxes"].readIfPresent() ?? false
         value.forwardPath = try reader["ForwardPath"].readIfPresent(with: NetworkManagerClientTypes.RouteAnalysisPath.read(from:))
         value.returnPath = try reader["ReturnPath"].readIfPresent(with: NetworkManagerClientTypes.RouteAnalysisPath.read(from:))
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.RouteAnalysisPath {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.RouteAnalysisPath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.RouteAnalysisPath()
-        value.completionStatus = try reader["CompletionStatus"].readIfPresent(with: NetworkManagerClientTypes.RouteAnalysisCompletion.read(from:))
-        value.path = try reader["Path"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.PathComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.PathComponent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.PathComponent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.PathComponent()
-        value.sequence = try reader["Sequence"].readIfPresent()
-        value.resource = try reader["Resource"].readIfPresent(with: NetworkManagerClientTypes.NetworkResourceSummary.read(from:))
-        value.destinationCidrBlock = try reader["DestinationCidrBlock"].readIfPresent()
-        return value
-    }
-}
-
-extension NetworkManagerClientTypes.NetworkResourceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.NetworkResourceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.NetworkResourceSummary()
-        value.registeredGatewayArn = try reader["RegisteredGatewayArn"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.definition = try reader["Definition"].readIfPresent()
-        value.nameTag = try reader["NameTag"].readIfPresent()
-        value.isMiddlebox = try reader["IsMiddlebox"].readIfPresent() ?? false
         return value
     }
 }
@@ -12601,74 +13536,188 @@ extension NetworkManagerClientTypes.RouteAnalysisEndpointOptions {
     }
 }
 
-extension NetworkManagerClientTypes.ConnectPeerSummary {
+extension NetworkManagerClientTypes.RouteAnalysisEndpointOptionsSpecification {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ConnectPeerSummary {
+    static func write(value: NetworkManagerClientTypes.RouteAnalysisEndpointOptionsSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IpAddress"].write(value.ipAddress)
+        try writer["TransitGatewayAttachmentArn"].write(value.transitGatewayAttachmentArn)
+    }
+}
+
+extension NetworkManagerClientTypes.RouteAnalysisPath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.RouteAnalysisPath {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.ConnectPeerSummary()
-        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
-        value.connectAttachmentId = try reader["ConnectAttachmentId"].readIfPresent()
-        value.connectPeerId = try reader["ConnectPeerId"].readIfPresent()
+        var value = NetworkManagerClientTypes.RouteAnalysisPath()
+        value.completionStatus = try reader["CompletionStatus"].readIfPresent(with: NetworkManagerClientTypes.RouteAnalysisCompletion.read(from:))
+        value.path = try reader["Path"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.PathComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.RouteTableIdentifier {
+
+    static func write(value: NetworkManagerClientTypes.RouteTableIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CoreNetworkNetworkFunctionGroup"].write(value.coreNetworkNetworkFunctionGroup, with: NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier.write(value:to:))
+        try writer["CoreNetworkSegmentEdge"].write(value.coreNetworkSegmentEdge, with: NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier.write(value:to:))
+        try writer["TransitGatewayRouteTableArn"].write(value.transitGatewayRouteTableArn)
+    }
+}
+
+extension NetworkManagerClientTypes.RoutingInformationNextHop {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.RoutingInformationNextHop {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.RoutingInformationNextHop()
+        value.ipAddress = try reader["IpAddress"].readIfPresent()
+        value.coreNetworkAttachmentId = try reader["CoreNetworkAttachmentId"].readIfPresent()
+        value.resourceId = try reader["ResourceId"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
         value.edgeLocation = try reader["EdgeLocation"].readIfPresent()
-        value.connectPeerState = try reader["ConnectPeerState"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subnetArn = try reader["SubnetArn"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.CoreNetworkPolicyVersion {
+extension NetworkManagerClientTypes.RoutingPolicyAssociationDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkPolicyVersion {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.RoutingPolicyAssociationDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkPolicyVersion()
-        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
-        value.policyVersionId = try reader["PolicyVersionId"].readIfPresent()
-        value.alias = try reader["Alias"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.changeSetState = try reader["ChangeSetState"].readIfPresent()
+        var value = NetworkManagerClientTypes.RoutingPolicyAssociationDetail()
+        value.routingPolicyNames = try reader["RoutingPolicyNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sharedSegments = try reader["SharedSegments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension NetworkManagerClientTypes.CoreNetworkSummary {
+extension NetworkManagerClientTypes.ServiceInsertionAction {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.CoreNetworkSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ServiceInsertionAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.CoreNetworkSummary()
-        value.coreNetworkId = try reader["CoreNetworkId"].readIfPresent()
-        value.coreNetworkArn = try reader["CoreNetworkArn"].readIfPresent()
+        var value = NetworkManagerClientTypes.ServiceInsertionAction()
+        value.action = try reader["Action"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.whenSentTo = try reader["WhenSentTo"].readIfPresent(with: NetworkManagerClientTypes.WhenSentTo.read(from:))
+        value.via = try reader["Via"].readIfPresent(with: NetworkManagerClientTypes.Via.read(from:))
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.ServiceInsertionSegments {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.ServiceInsertionSegments {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.ServiceInsertionSegments()
+        value.sendVia = try reader["SendVia"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sendTo = try reader["SendTo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.Site {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Site {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.Site()
+        value.siteId = try reader["SiteId"].readIfPresent()
+        value.siteArn = try reader["SiteArn"].readIfPresent()
         value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
-        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
+        value.location = try reader["Location"].readIfPresent(with: NetworkManagerClientTypes.Location.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.state = try reader["State"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension NetworkManagerClientTypes.OrganizationStatus {
+extension NetworkManagerClientTypes.SiteToSiteVpnAttachment {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.OrganizationStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.SiteToSiteVpnAttachment {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.OrganizationStatus()
-        value.organizationId = try reader["OrganizationId"].readIfPresent()
-        value.organizationAwsServiceAccessStatus = try reader["OrganizationAwsServiceAccessStatus"].readIfPresent()
-        value.slrDeploymentStatus = try reader["SLRDeploymentStatus"].readIfPresent()
-        value.accountStatusList = try reader["AccountStatusList"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.AccountStatus.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = NetworkManagerClientTypes.SiteToSiteVpnAttachment()
+        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
+        value.vpnConnectionArn = try reader["VpnConnectionArn"].readIfPresent()
         return value
     }
 }
 
-extension NetworkManagerClientTypes.AccountStatus {
+extension NetworkManagerClientTypes.Tag {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.AccountStatus {
+    static func write(value: NetworkManagerClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Tag {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NetworkManagerClientTypes.AccountStatus()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.slrDeploymentStatus = try reader["SLRDeploymentStatus"].readIfPresent()
+        var value = NetworkManagerClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.TransitGatewayConnectPeerAssociation()
+        value.transitGatewayConnectPeerArn = try reader["TransitGatewayConnectPeerArn"].readIfPresent()
+        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
+        value.deviceId = try reader["DeviceId"].readIfPresent()
+        value.linkId = try reader["LinkId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.TransitGatewayPeering {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayPeering {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.TransitGatewayPeering()
+        value.peering = try reader["Peering"].readIfPresent(with: NetworkManagerClientTypes.Peering.read(from:))
+        value.transitGatewayArn = try reader["TransitGatewayArn"].readIfPresent()
+        value.transitGatewayPeeringAttachmentId = try reader["TransitGatewayPeeringAttachmentId"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.TransitGatewayRegistration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayRegistration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.TransitGatewayRegistration()
+        value.globalNetworkId = try reader["GlobalNetworkId"].readIfPresent()
+        value.transitGatewayArn = try reader["TransitGatewayArn"].readIfPresent()
+        value.state = try reader["State"].readIfPresent(with: NetworkManagerClientTypes.TransitGatewayRegistrationStateReason.read(from:))
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.TransitGatewayRegistrationStateReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayRegistrationStateReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.TransitGatewayRegistrationStateReason()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension NetworkManagerClientTypes.TransitGatewayRouteTableAttachment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.TransitGatewayRouteTableAttachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.TransitGatewayRouteTableAttachment()
+        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
+        value.peeringId = try reader["PeeringId"].readIfPresent()
+        value.transitGatewayRouteTableArn = try reader["TransitGatewayRouteTableArn"].readIfPresent()
         return value
     }
 }
@@ -12684,40 +13733,57 @@ extension NetworkManagerClientTypes.ValidationExceptionField {
     }
 }
 
-extension NetworkManagerClientTypes.BgpOptions {
+extension NetworkManagerClientTypes.Via {
 
-    static func write(value: NetworkManagerClientTypes.BgpOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PeerAsn"].write(value.peerAsn)
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.Via {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.Via()
+        value.networkFunctionGroups = try reader["NetworkFunctionGroups"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.NetworkFunctionGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.withEdgeOverrides = try reader["WithEdgeOverrides"].readListIfPresent(memberReadingClosure: NetworkManagerClientTypes.EdgeOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension NetworkManagerClientTypes.RouteTableIdentifier {
+extension NetworkManagerClientTypes.VpcAttachment {
 
-    static func write(value: NetworkManagerClientTypes.RouteTableIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CoreNetworkNetworkFunctionGroup"].write(value.coreNetworkNetworkFunctionGroup, with: NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier.write(value:to:))
-        try writer["CoreNetworkSegmentEdge"].write(value.coreNetworkSegmentEdge, with: NetworkManagerClientTypes.CoreNetworkSegmentEdgeIdentifier.write(value:to:))
-        try writer["TransitGatewayRouteTableArn"].write(value.transitGatewayRouteTableArn)
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.VpcAttachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.VpcAttachment()
+        value.attachment = try reader["Attachment"].readIfPresent(with: NetworkManagerClientTypes.Attachment.read(from:))
+        value.subnetArns = try reader["SubnetArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.options = try reader["Options"].readIfPresent(with: NetworkManagerClientTypes.VpcOptions.read(from:))
+        return value
     }
 }
 
-extension NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier {
+extension NetworkManagerClientTypes.VpcOptions {
 
-    static func write(value: NetworkManagerClientTypes.CoreNetworkNetworkFunctionGroupIdentifier?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: NetworkManagerClientTypes.VpcOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CoreNetworkId"].write(value.coreNetworkId)
-        try writer["EdgeLocation"].write(value.edgeLocation)
-        try writer["NetworkFunctionGroupName"].write(value.networkFunctionGroupName)
+        try writer["ApplianceModeSupport"].write(value.applianceModeSupport)
+        try writer["DnsSupport"].write(value.dnsSupport)
+        try writer["Ipv6Support"].write(value.ipv6Support)
+        try writer["SecurityGroupReferencingSupport"].write(value.securityGroupReferencingSupport)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.VpcOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.VpcOptions()
+        value.ipv6Support = try reader["Ipv6Support"].readIfPresent() ?? false
+        value.applianceModeSupport = try reader["ApplianceModeSupport"].readIfPresent() ?? false
+        value.dnsSupport = try reader["DnsSupport"].readIfPresent() ?? false
+        value.securityGroupReferencingSupport = try reader["SecurityGroupReferencingSupport"].readIfPresent() ?? false
+        return value
     }
 }
 
-extension NetworkManagerClientTypes.RouteAnalysisEndpointOptionsSpecification {
+extension NetworkManagerClientTypes.WhenSentTo {
 
-    static func write(value: NetworkManagerClientTypes.RouteAnalysisEndpointOptionsSpecification?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IpAddress"].write(value.ipAddress)
-        try writer["TransitGatewayAttachmentArn"].write(value.transitGatewayAttachmentArn)
+    static func read(from reader: SmithyJSON.Reader) throws -> NetworkManagerClientTypes.WhenSentTo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NetworkManagerClientTypes.WhenSentTo()
+        value.whenSentToSegmentsList = try reader["WhenSentToSegmentsList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

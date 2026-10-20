@@ -17,6 +17,7 @@ import struct Smithy.AttributeKey
 import struct SmithyHTTPAuthAPI.AuthOption
 
 public struct EventBridgeAuthSchemeResolverParameters: SmithyHTTPAuthAPI.AuthSchemeResolverParameters {
+    public let authSchemePreference: [String]?
     public let operation: Swift.String
     /// Override the endpoint used to send this request
     public let endpoint: Swift.String?
@@ -28,6 +29,8 @@ public struct EventBridgeAuthSchemeResolverParameters: SmithyHTTPAuthAPI.AuthSch
     public let useDualStack: Swift.Bool
     /// When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.
     public let useFIPS: Swift.Bool
+    /// The client's configured endpoint resolver, used to resolve auth schemes from endpoint rules.
+    public let endpointResolver: (any EndpointResolver)?
 }
 
 public protocol EventBridgeAuthSchemeResolver: SmithyHTTPAuthAPI.AuthSchemeResolver {
@@ -45,15 +48,15 @@ private struct InternalModeledEventBridgeAuthSchemeResolver: EventBridgeAuthSche
         }
         switch serviceParams.operation {
             default:
-                var sigV4Option = SmithyHTTPAuthAPI.AuthOption(schemeID: "aws.auth#sigv4")
-                sigV4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.signingName, value: "events")
+                var sigv4Option = SmithyHTTPAuthAPI.AuthOption(schemeID: "aws.auth#sigv4")
+                sigv4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.signingName, value: "events")
                 guard let region = serviceParams.region else {
                     throw Smithy.ClientError.authError("Missing region in auth scheme parameters for SigV4 auth scheme.")
                 }
-                sigV4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.signingRegion, value: region)
-                validAuthOptions.append(sigV4Option)
+                sigv4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.signingRegion, value: region)
+                validAuthOptions.append(sigv4Option)
         }
-        return validAuthOptions
+        return self.reprioritizeAuthOptions(authSchemePreference: serviceParams.authSchemePreference, authOptions: validAuthOptions)
     }
 
     public func constructParameters(context: Smithy.Context) throws -> SmithyHTTPAuthAPI.AuthSchemeResolverParameters {
@@ -69,7 +72,8 @@ public struct DefaultEventBridgeAuthSchemeResolver: EventBridgeAuthSchemeResolve
             throw Smithy.ClientError.authError("Service specific auth scheme parameters type must be passed to auth scheme resolver.")
         }
         let endpointParams = EndpointParams(authSchemeParams: serviceParams)
-        let endpoint = try DefaultEndpointResolver().resolve(params: endpointParams)
+        let endpointResolver = try serviceParams.endpointResolver ?? DefaultEndpointResolver()
+        let endpoint = try endpointResolver.resolve(params: endpointParams)
         guard let authSchemes = endpoint.authSchemes() else {
             return try InternalModeledEventBridgeAuthSchemeResolver().resolveAuthScheme(params: params)
         }
@@ -85,6 +89,7 @@ public struct DefaultEventBridgeAuthSchemeResolver: EventBridgeAuthSchemeResolve
                     var sigV4Option = SmithyHTTPAuthAPI.AuthOption(schemeID: "aws.auth#sigv4a")
                     sigV4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.signingName, value: param.signingName)
                     sigV4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.signingRegion, value: param.signingRegionSet?[0])
+                    sigV4Option.signingProperties.set(key: SmithyHTTPAuthAPI.SigningPropertyKeys.sigV4aSigningRegionSet, value: param.signingRegionSet)
                     validAuthOptions.append(sigV4Option)
                 default:
                     throw Smithy.ClientError.authError("Unknown auth scheme name: \(scheme.name)")
@@ -97,9 +102,10 @@ public struct DefaultEventBridgeAuthSchemeResolver: EventBridgeAuthSchemeResolve
         guard let opName = context.getOperation() else {
             throw Smithy.ClientError.dataNotFound("Operation name not configured in middleware context for auth scheme resolver params construction.")
         }
-        guard let endpointParam = context.attributes.get(key: Smithy.AttributeKey<EndpointParams>(name: "EndpointParams")) else {
+        guard let endpointParam = context.get(key: Smithy.AttributeKey<EndpointParams>(name: "EndpointParams")) else {
             throw Smithy.ClientError.dataNotFound("Endpoint param not configured in middleware context for rules-based auth scheme resolver params construction.")
         }
-        return EventBridgeAuthSchemeResolverParameters(operation: opName, endpoint: endpointParam.endpoint, endpointId: endpointParam.endpointId, region: endpointParam.region, useDualStack: endpointParam.useDualStack, useFIPS: endpointParam.useFIPS)
+        let authSchemePreference = context.getAuthSchemePreference()
+        return EventBridgeAuthSchemeResolverParameters(authSchemePreference: authSchemePreference, operation: opName, endpoint: endpointParam.endpoint, endpointId: endpointParam.endpointId, region: endpointParam.region, useDualStack: endpointParam.useDualStack, useFIPS: endpointParam.useFIPS, endpointResolver: (context.clientConfig as? EventBridgeClient.EventBridgeClientConfig)?.endpointResolver)
     }
 }

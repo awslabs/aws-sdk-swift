@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.memorydb#AmazonMemoryDB",
+    "modelPath": "codegen/sdk-codegen/aws-models/memorydb.json"
+}

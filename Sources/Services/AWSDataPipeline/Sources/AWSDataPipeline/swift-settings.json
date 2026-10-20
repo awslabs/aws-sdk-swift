@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.datapipeline#DataPipeline",
+    "modelPath": "codegen/sdk-codegen/aws-models/data-pipeline.json"
+}

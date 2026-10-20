@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -162,8 +162,7 @@ extension ChimeSDKMessagingClientTypes {
             readMarkerTimestamp: Foundation.Date? = nil,
             subChannelId: Swift.String? = nil,
             type: ChimeSDKMessagingClientTypes.ChannelMembershipType? = nil
-        )
-        {
+        ) {
             self.readMarkerTimestamp = readMarkerTimestamp
             self.subChannelId = subChannelId
             self.type = type
@@ -240,9 +239,9 @@ extension ChimeSDKMessagingClientTypes {
 }
 
 /// The input parameters don't match the service's restrictions.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -252,24 +251,23 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The request could not be processed because of conflict in the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -279,24 +277,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client is permanently forbidden from making the request.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -306,24 +303,23 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// One or more of the resources in the request does not exist in the system.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -333,24 +329,23 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The service encountered an unexpected error.
-public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -360,24 +355,23 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The service is currently unavailable.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -387,24 +381,23 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client exceeded its request rate limit.
-public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -414,24 +407,23 @@ public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client is not currently authorized to make the request.
-public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -441,15 +433,14 @@ public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -470,8 +461,7 @@ public struct AssociateChannelFlowInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelFlowArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelFlowArn = channelFlowArn
         self.chimeBearer = chimeBearer
@@ -490,8 +480,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -524,8 +513,7 @@ extension ChimeSDKMessagingClientTypes {
             members: [ChimeSDKMessagingClientTypes.Identity]? = nil,
             subChannelId: Swift.String? = nil,
             type: ChimeSDKMessagingClientTypes.ChannelMembershipType? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.invitedBy = invitedBy
             self.members = members
@@ -536,9 +524,9 @@ extension ChimeSDKMessagingClientTypes {
 }
 
 /// The request exceeds the resource limit.
-public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMessagingClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -548,15 +536,14 @@ public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -583,8 +570,7 @@ public struct BatchCreateChannelMembershipInput: Swift.Sendable {
         memberArns: [Swift.String]? = nil,
         subChannelId: Swift.String? = nil,
         type: ChimeSDKMessagingClientTypes.ChannelMembershipType? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArns = memberArns
@@ -608,8 +594,7 @@ extension ChimeSDKMessagingClientTypes {
             errorCode: ChimeSDKMessagingClientTypes.ErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             memberArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.memberArn = memberArn
@@ -626,8 +611,7 @@ public struct BatchCreateChannelMembershipOutput: Swift.Sendable {
     public init(
         batchChannelMemberships: ChimeSDKMessagingClientTypes.BatchChannelMemberships? = nil,
         errors: [ChimeSDKMessagingClientTypes.BatchCreateChannelMembershipError]? = nil
-    )
-    {
+    ) {
         self.batchChannelMemberships = batchChannelMemberships
         self.errors = errors
     }
@@ -651,8 +635,7 @@ extension ChimeSDKMessagingClientTypes {
             maximumSubChannels: Swift.Int? = nil,
             minimumMembershipPercentage: Swift.Int? = nil,
             targetMembershipsPerSubChannel: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maximumSubChannels = maximumSubChannels
             self.minimumMembershipPercentage = minimumMembershipPercentage
             self.targetMembershipsPerSubChannel = targetMembershipsPerSubChannel
@@ -703,8 +686,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             expirationCriterion: ChimeSDKMessagingClientTypes.ExpirationCriterion? = nil,
             expirationDays: Swift.Int? = nil
-        )
-        {
+        ) {
             self.expirationCriterion = expirationCriterion
             self.expirationDays = expirationDays
         }
@@ -811,8 +793,7 @@ extension ChimeSDKMessagingClientTypes {
             mode: ChimeSDKMessagingClientTypes.ChannelMode? = nil,
             name: Swift.String? = nil,
             privacy: ChimeSDKMessagingClientTypes.ChannelPrivacy? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.channelFlowArn = channelFlowArn
             self.createdBy = createdBy
@@ -855,8 +836,7 @@ extension ChimeSDKMessagingClientTypes {
             mode: ChimeSDKMessagingClientTypes.ChannelMode? = nil,
             name: Swift.String? = nil,
             privacy: ChimeSDKMessagingClientTypes.ChannelPrivacy? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.metadata = metadata
             self.mode = mode
@@ -889,8 +869,7 @@ extension ChimeSDKMessagingClientTypes {
             createdBy: ChimeSDKMessagingClientTypes.Identity? = nil,
             createdTimestamp: Foundation.Date? = nil,
             member: ChimeSDKMessagingClientTypes.Identity? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.createdBy = createdBy
             self.createdTimestamp = createdTimestamp
@@ -908,8 +887,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             member: ChimeSDKMessagingClientTypes.Identity? = nil
-        )
-        {
+        ) {
             self.member = member
         }
     }
@@ -955,8 +933,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             invocationType: ChimeSDKMessagingClientTypes.InvocationType? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.invocationType = invocationType
             self.resourceArn = resourceArn
         }
@@ -973,8 +950,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             lambda: ChimeSDKMessagingClientTypes.LambdaConfiguration? = nil
-        )
-        {
+        ) {
             self.lambda = lambda
         }
     }
@@ -1031,8 +1007,7 @@ extension ChimeSDKMessagingClientTypes {
             executionOrder: Swift.Int? = nil,
             fallbackAction: ChimeSDKMessagingClientTypes.FallbackAction? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.executionOrder = executionOrder
             self.fallbackAction = fallbackAction
@@ -1067,8 +1042,7 @@ extension ChimeSDKMessagingClientTypes {
             lastUpdatedTimestamp: Foundation.Date? = nil,
             name: Swift.String? = nil,
             processors: [ChimeSDKMessagingClientTypes.Processor]? = nil
-        )
-        {
+        ) {
             self.channelFlowArn = channelFlowArn
             self.createdTimestamp = createdTimestamp
             self.lastUpdatedTimestamp = lastUpdatedTimestamp
@@ -1092,8 +1066,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             stringValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.stringValues = stringValues
         }
     }
@@ -1148,8 +1121,7 @@ extension ChimeSDKMessagingClientTypes {
             body: Swift.String? = nil,
             title: Swift.String? = nil,
             type: ChimeSDKMessagingClientTypes.PushNotificationType? = nil
-        )
-        {
+        ) {
             self.body = body
             self.title = title
             self.type = type
@@ -1190,8 +1162,7 @@ extension ChimeSDKMessagingClientTypes {
             metadata: Swift.String? = nil,
             pushNotification: ChimeSDKMessagingClientTypes.PushNotificationConfiguration? = nil,
             subChannelId: Swift.String? = nil
-        )
-        {
+        ) {
             self.content = content
             self.contentType = contentType
             self.messageAttributes = messageAttributes
@@ -1226,8 +1197,7 @@ public struct ChannelFlowCallbackInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelMessage: ChimeSDKMessagingClientTypes.ChannelMessageCallback? = nil,
         deleteResource: Swift.Bool? = false
-    )
-    {
+    ) {
         self.callbackId = callbackId
         self.channelArn = channelArn
         self.channelMessage = channelMessage
@@ -1244,8 +1214,7 @@ public struct ChannelFlowCallbackOutput: Swift.Sendable {
     public init(
         callbackId: Swift.String? = nil,
         channelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.callbackId = callbackId
         self.channelArn = channelArn
     }
@@ -1266,8 +1235,7 @@ extension ChimeSDKMessagingClientTypes {
             channelFlowArn: Swift.String? = nil,
             name: Swift.String? = nil,
             processors: [ChimeSDKMessagingClientTypes.Processor]? = nil
-        )
-        {
+        ) {
             self.channelFlowArn = channelFlowArn
             self.name = name
             self.processors = processors
@@ -1307,8 +1275,7 @@ extension ChimeSDKMessagingClientTypes {
             member: ChimeSDKMessagingClientTypes.Identity? = nil,
             subChannelId: Swift.String? = nil,
             type: ChimeSDKMessagingClientTypes.ChannelMembershipType? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.createdTimestamp = createdTimestamp
             self.invitedBy = invitedBy
@@ -1344,8 +1311,7 @@ extension ChimeSDKMessagingClientTypes {
             mode: ChimeSDKMessagingClientTypes.ChannelMode? = nil,
             name: Swift.String? = nil,
             privacy: ChimeSDKMessagingClientTypes.ChannelPrivacy? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.lastMessageTimestamp = lastMessageTimestamp
             self.metadata = metadata
@@ -1373,8 +1339,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             appInstanceUserMembershipSummary: ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary? = nil,
             channelSummary: ChimeSDKMessagingClientTypes.ChannelSummary? = nil
-        )
-        {
+        ) {
             self.appInstanceUserMembershipSummary = appInstanceUserMembershipSummary
             self.channelSummary = channelSummary
         }
@@ -1394,8 +1359,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             allowNotifications: ChimeSDKMessagingClientTypes.AllowNotifications? = nil,
             filterRule: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowNotifications = allowNotifications
             self.filterRule = filterRule
         }
@@ -1416,8 +1380,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             pushNotifications: ChimeSDKMessagingClientTypes.PushNotificationPreferences? = nil
-        )
-        {
+        ) {
             self.pushNotifications = pushNotifications
         }
     }
@@ -1432,8 +1395,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             member: ChimeSDKMessagingClientTypes.Identity? = nil
-        )
-        {
+        ) {
             self.member = member
         }
     }
@@ -1515,8 +1477,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             detail: Swift.String? = nil,
             value: ChimeSDKMessagingClientTypes.ChannelMessageStatus? = nil
-        )
-        {
+        ) {
             self.detail = detail
             self.value = value
         }
@@ -1532,8 +1493,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             memberArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.memberArn = memberArn
         }
     }
@@ -1622,8 +1582,7 @@ extension ChimeSDKMessagingClientTypes {
             subChannelId: Swift.String? = nil,
             target: [ChimeSDKMessagingClientTypes.Target]? = nil,
             type: ChimeSDKMessagingClientTypes.ChannelMessageType? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.content = content
             self.contentType = contentType
@@ -1694,8 +1653,7 @@ extension ChimeSDKMessagingClientTypes {
             status: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure? = nil,
             target: [ChimeSDKMessagingClientTypes.Target]? = nil,
             type: ChimeSDKMessagingClientTypes.ChannelMessageType? = nil
-        )
-        {
+        ) {
             self.content = content
             self.contentType = contentType
             self.createdTimestamp = createdTimestamp
@@ -1727,8 +1685,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             channelSummary: ChimeSDKMessagingClientTypes.ChannelSummary? = nil
-        )
-        {
+        ) {
             self.channelSummary = channelSummary
         }
     }
@@ -1752,8 +1709,7 @@ extension ChimeSDKMessagingClientTypes {
             createdBy: ChimeSDKMessagingClientTypes.Identity? = nil,
             createdTimestamp: Foundation.Date? = nil,
             moderator: ChimeSDKMessagingClientTypes.Identity? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.createdBy = createdBy
             self.createdTimestamp = createdTimestamp
@@ -1771,8 +1727,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             moderator: ChimeSDKMessagingClientTypes.Identity? = nil
-        )
-        {
+        ) {
             self.moderator = moderator
         }
     }
@@ -1792,8 +1747,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1809,7 +1763,7 @@ public struct CreateChannelInput: Swift.Sendable {
     /// The ARN of the channel request.
     /// This member is required.
     public var appInstanceArn: Swift.String?
-    /// The ID of the channel in the request.
+    /// An ID for the channel being created. If you do not specify an ID, a UUID will be created for the channel.
     public var channelId: Swift.String?
     /// The ARN of the AppInstanceUser or AppInstanceBot that makes the API call.
     /// This member is required.
@@ -1851,8 +1805,7 @@ public struct CreateChannelInput: Swift.Sendable {
         name: Swift.String? = nil,
         privacy: ChimeSDKMessagingClientTypes.ChannelPrivacy? = nil,
         tags: [ChimeSDKMessagingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.channelId = channelId
         self.chimeBearer = chimeBearer
@@ -1880,8 +1833,7 @@ public struct CreateChannelOutput: Swift.Sendable {
 
     public init(
         channelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
     }
 }
@@ -1901,8 +1853,7 @@ public struct CreateChannelBanInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -1918,8 +1869,7 @@ public struct CreateChannelBanOutput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         member: ChimeSDKMessagingClientTypes.Identity? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.member = member
     }
@@ -1947,8 +1897,7 @@ public struct CreateChannelFlowInput: Swift.Sendable {
         name: Swift.String? = nil,
         processors: [ChimeSDKMessagingClientTypes.Processor]? = nil,
         tags: [ChimeSDKMessagingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.clientRequestToken = clientRequestToken
         self.name = name
@@ -1968,8 +1917,7 @@ public struct CreateChannelFlowOutput: Swift.Sendable {
 
     public init(
         channelFlowArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelFlowArn = channelFlowArn
     }
 }
@@ -1996,8 +1944,7 @@ public struct CreateChannelMembershipInput: Swift.Sendable {
         memberArn: Swift.String? = nil,
         subChannelId: Swift.String? = nil,
         type: ChimeSDKMessagingClientTypes.ChannelMembershipType? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -2018,8 +1965,7 @@ public struct CreateChannelMembershipOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         member: ChimeSDKMessagingClientTypes.Identity? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.member = member
         self.subChannelId = subChannelId
@@ -2041,8 +1987,7 @@ public struct CreateChannelModeratorInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelModeratorArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelModeratorArn = channelModeratorArn
         self.chimeBearer = chimeBearer
@@ -2058,8 +2003,7 @@ public struct CreateChannelModeratorOutput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         channelModerator: ChimeSDKMessagingClientTypes.Identity? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelModerator = channelModerator
     }
@@ -2076,8 +2020,7 @@ public struct DeleteChannelInput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
     }
@@ -2098,8 +2041,7 @@ public struct DeleteChannelBanInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -2113,8 +2055,7 @@ public struct DeleteChannelFlowInput: Swift.Sendable {
 
     public init(
         channelFlowArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelFlowArn = channelFlowArn
     }
 }
@@ -2137,8 +2078,7 @@ public struct DeleteChannelMembershipInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -2164,8 +2104,7 @@ public struct DeleteChannelMessageInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         messageId: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.messageId = messageId
@@ -2188,8 +2127,7 @@ public struct DeleteChannelModeratorInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelModeratorArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelModeratorArn = channelModeratorArn
         self.chimeBearer = chimeBearer
@@ -2203,8 +2141,7 @@ public struct DeleteMessagingStreamingConfigurationsInput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -2220,8 +2157,7 @@ public struct DescribeChannelInput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
     }
@@ -2233,8 +2169,7 @@ public struct DescribeChannelOutput: Swift.Sendable {
 
     public init(
         channel: ChimeSDKMessagingClientTypes.Channel? = nil
-    )
-    {
+    ) {
         self.channel = channel
     }
 }
@@ -2254,8 +2189,7 @@ public struct DescribeChannelBanInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -2268,8 +2202,7 @@ public struct DescribeChannelBanOutput: Swift.Sendable {
 
     public init(
         channelBan: ChimeSDKMessagingClientTypes.ChannelBan? = nil
-    )
-    {
+    ) {
         self.channelBan = channelBan
     }
 }
@@ -2281,8 +2214,7 @@ public struct DescribeChannelFlowInput: Swift.Sendable {
 
     public init(
         channelFlowArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelFlowArn = channelFlowArn
     }
 }
@@ -2293,8 +2225,7 @@ public struct DescribeChannelFlowOutput: Swift.Sendable {
 
     public init(
         channelFlow: ChimeSDKMessagingClientTypes.ChannelFlow? = nil
-    )
-    {
+    ) {
         self.channelFlow = channelFlow
     }
 }
@@ -2317,8 +2248,7 @@ public struct DescribeChannelMembershipInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -2332,8 +2262,7 @@ public struct DescribeChannelMembershipOutput: Swift.Sendable {
 
     public init(
         channelMembership: ChimeSDKMessagingClientTypes.ChannelMembership? = nil
-    )
-    {
+    ) {
         self.channelMembership = channelMembership
     }
 }
@@ -2353,8 +2282,7 @@ public struct DescribeChannelMembershipForAppInstanceUserInput: Swift.Sendable {
         appInstanceUserArn: Swift.String? = nil,
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
@@ -2367,8 +2295,7 @@ public struct DescribeChannelMembershipForAppInstanceUserOutput: Swift.Sendable 
 
     public init(
         channelMembership: ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary? = nil
-    )
-    {
+    ) {
         self.channelMembership = channelMembership
     }
 }
@@ -2388,8 +2315,7 @@ public struct DescribeChannelModeratedByAppInstanceUserInput: Swift.Sendable {
         appInstanceUserArn: Swift.String? = nil,
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
@@ -2402,8 +2328,7 @@ public struct DescribeChannelModeratedByAppInstanceUserOutput: Swift.Sendable {
 
     public init(
         channel: ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary? = nil
-    )
-    {
+    ) {
         self.channel = channel
     }
 }
@@ -2423,8 +2348,7 @@ public struct DescribeChannelModeratorInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelModeratorArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelModeratorArn = channelModeratorArn
         self.chimeBearer = chimeBearer
@@ -2437,8 +2361,7 @@ public struct DescribeChannelModeratorOutput: Swift.Sendable {
 
     public init(
         channelModerator: ChimeSDKMessagingClientTypes.ChannelModerator? = nil
-    )
-    {
+    ) {
         self.channelModerator = channelModerator
     }
 }
@@ -2458,8 +2381,7 @@ public struct DisassociateChannelFlowInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelFlowArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelFlowArn = channelFlowArn
         self.chimeBearer = chimeBearer
@@ -2481,8 +2403,7 @@ public struct GetChannelMembershipPreferencesInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -2501,8 +2422,7 @@ public struct GetChannelMembershipPreferencesOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         member: ChimeSDKMessagingClientTypes.Identity? = nil,
         preferences: ChimeSDKMessagingClientTypes.ChannelMembershipPreferences? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.member = member
         self.preferences = preferences
@@ -2527,8 +2447,7 @@ public struct GetChannelMessageInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         messageId: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.messageId = messageId
@@ -2542,8 +2461,7 @@ public struct GetChannelMessageOutput: Swift.Sendable {
 
     public init(
         channelMessage: ChimeSDKMessagingClientTypes.ChannelMessage? = nil
-    )
-    {
+    ) {
         self.channelMessage = channelMessage
     }
 }
@@ -2566,8 +2484,7 @@ public struct GetChannelMessageStatusInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         messageId: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.messageId = messageId
@@ -2581,15 +2498,49 @@ public struct GetChannelMessageStatusOutput: Swift.Sendable {
 
     public init(
         status: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
 
-public struct GetMessagingSessionEndpointInput: Swift.Sendable {
+extension ChimeSDKMessagingClientTypes {
 
-    public init() { }
+    public enum NetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualStack
+        case ipv4Only
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkType] {
+            return [
+                .dualStack,
+                .ipv4Only
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualStack: return "DUAL_STACK"
+            case .ipv4Only: return "IPV4_ONLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetMessagingSessionEndpointInput: Swift.Sendable {
+    /// The type of network for the messaging session endpoint. Either IPv4 only or dual-stack (IPv4 and IPv6).
+    public var networkType: ChimeSDKMessagingClientTypes.NetworkType?
+
+    public init(
+        networkType: ChimeSDKMessagingClientTypes.NetworkType? = nil
+    ) {
+        self.networkType = networkType
+    }
 }
 
 extension ChimeSDKMessagingClientTypes {
@@ -2601,8 +2552,7 @@ extension ChimeSDKMessagingClientTypes {
 
         public init(
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.url = url
         }
     }
@@ -2614,8 +2564,7 @@ public struct GetMessagingSessionEndpointOutput: Swift.Sendable {
 
     public init(
         endpoint: ChimeSDKMessagingClientTypes.MessagingSessionEndpoint? = nil
-    )
-    {
+    ) {
         self.endpoint = endpoint
     }
 }
@@ -2627,8 +2576,7 @@ public struct GetMessagingStreamingConfigurationsInput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -2676,8 +2624,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             dataType: ChimeSDKMessagingClientTypes.MessagingDataType? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataType = dataType
             self.resourceArn = resourceArn
         }
@@ -2690,8 +2637,7 @@ public struct GetMessagingStreamingConfigurationsOutput: Swift.Sendable {
 
     public init(
         streamingConfigurations: [ChimeSDKMessagingClientTypes.StreamingConfiguration]? = nil
-    )
-    {
+    ) {
         self.streamingConfigurations = streamingConfigurations
     }
 }
@@ -2713,8 +2659,7 @@ public struct ListChannelBansInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -2739,8 +2684,7 @@ public struct ListChannelBansOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelBans: [ChimeSDKMessagingClientTypes.ChannelBanSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelBans = channelBans
         self.nextToken = nextToken
@@ -2765,8 +2709,7 @@ public struct ListChannelFlowsInput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2787,8 +2730,7 @@ public struct ListChannelFlowsOutput: Swift.Sendable {
     public init(
         channelFlows: [ChimeSDKMessagingClientTypes.ChannelFlowSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelFlows = channelFlows
         self.nextToken = nextToken
     }
@@ -2822,8 +2764,7 @@ public struct ListChannelMembershipsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         subChannelId: Swift.String? = nil,
         type: ChimeSDKMessagingClientTypes.ChannelMembershipType? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -2850,8 +2791,7 @@ public struct ListChannelMembershipsOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelMemberships: [ChimeSDKMessagingClientTypes.ChannelMembershipSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelMemberships = channelMemberships
         self.nextToken = nextToken
@@ -2879,8 +2819,7 @@ public struct ListChannelMembershipsForAppInstanceUserInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -2902,8 +2841,7 @@ public struct ListChannelMembershipsForAppInstanceUserOutput: Swift.Sendable {
     public init(
         channelMemberships: [ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelMemberships = channelMemberships
         self.nextToken = nextToken
     }
@@ -2972,8 +2910,7 @@ public struct ListChannelMessagesInput: Swift.Sendable {
         notBefore: Foundation.Date? = nil,
         sortOrder: ChimeSDKMessagingClientTypes.SortOrder? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -3005,8 +2942,7 @@ public struct ListChannelMessagesOutput: Swift.Sendable {
         channelMessages: [ChimeSDKMessagingClientTypes.ChannelMessageSummary]? = nil,
         nextToken: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelMessages = channelMessages
         self.nextToken = nextToken
@@ -3036,8 +2972,7 @@ public struct ListChannelModeratorsInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -3062,8 +2997,7 @@ public struct ListChannelModeratorsOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         channelModerators: [ChimeSDKMessagingClientTypes.ChannelModeratorSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.channelModerators = channelModerators
         self.nextToken = nextToken
@@ -3095,8 +3029,7 @@ public struct ListChannelsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         privacy: ChimeSDKMessagingClientTypes.ChannelPrivacy? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -3119,8 +3052,7 @@ public struct ListChannelsOutput: Swift.Sendable {
     public init(
         channels: [ChimeSDKMessagingClientTypes.ChannelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.nextToken = nextToken
     }
@@ -3144,8 +3076,7 @@ public struct ListChannelsAssociatedWithChannelFlowInput: Swift.Sendable {
         channelFlowArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelFlowArn = channelFlowArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3166,8 +3097,7 @@ public struct ListChannelsAssociatedWithChannelFlowOutput: Swift.Sendable {
     public init(
         channels: [ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.nextToken = nextToken
     }
@@ -3194,8 +3124,7 @@ public struct ListChannelsModeratedByAppInstanceUserInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -3217,8 +3146,7 @@ public struct ListChannelsModeratedByAppInstanceUserOutput: Swift.Sendable {
     public init(
         channels: [ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.nextToken = nextToken
     }
@@ -3246,8 +3174,7 @@ public struct ListSubChannelsInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.maxResults = maxResults
@@ -3272,8 +3199,7 @@ extension ChimeSDKMessagingClientTypes {
         public init(
             membershipCount: Swift.Int? = nil,
             subChannelId: Swift.String? = nil
-        )
-        {
+        ) {
             self.membershipCount = membershipCount
             self.subChannelId = subChannelId
         }
@@ -3292,8 +3218,7 @@ public struct ListSubChannelsOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         subChannels: [ChimeSDKMessagingClientTypes.SubChannelSummary]? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.nextToken = nextToken
         self.subChannels = subChannels
@@ -3312,8 +3237,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
     }
 }
@@ -3324,8 +3248,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [ChimeSDKMessagingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3343,8 +3266,7 @@ public struct PutChannelExpirationSettingsInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil,
         expirationSettings: ChimeSDKMessagingClientTypes.ExpirationSettings? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.expirationSettings = expirationSettings
@@ -3360,8 +3282,7 @@ public struct PutChannelExpirationSettingsOutput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         expirationSettings: ChimeSDKMessagingClientTypes.ExpirationSettings? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.expirationSettings = expirationSettings
     }
@@ -3386,8 +3307,7 @@ public struct PutChannelMembershipPreferencesInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         memberArn: Swift.String? = nil,
         preferences: ChimeSDKMessagingClientTypes.ChannelMembershipPreferences? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.memberArn = memberArn
@@ -3407,8 +3327,7 @@ public struct PutChannelMembershipPreferencesOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         member: ChimeSDKMessagingClientTypes.Identity? = nil,
         preferences: ChimeSDKMessagingClientTypes.ChannelMembershipPreferences? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.member = member
         self.preferences = preferences
@@ -3426,8 +3345,7 @@ public struct PutMessagingStreamingConfigurationsInput: Swift.Sendable {
     public init(
         appInstanceArn: Swift.String? = nil,
         streamingConfigurations: [ChimeSDKMessagingClientTypes.StreamingConfiguration]? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.streamingConfigurations = streamingConfigurations
     }
@@ -3439,8 +3357,7 @@ public struct PutMessagingStreamingConfigurationsOutput: Swift.Sendable {
 
     public init(
         streamingConfigurations: [ChimeSDKMessagingClientTypes.StreamingConfiguration]? = nil
-    )
-    {
+    ) {
         self.streamingConfigurations = streamingConfigurations
     }
 }
@@ -3463,8 +3380,7 @@ public struct RedactChannelMessageInput: Swift.Sendable {
         chimeBearer: Swift.String? = nil,
         messageId: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.messageId = messageId
@@ -3484,8 +3400,7 @@ public struct RedactChannelMessageOutput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         messageId: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.messageId = messageId
         self.subChannelId = subChannelId
@@ -3549,7 +3464,7 @@ extension ChimeSDKMessagingClientTypes {
 
 extension ChimeSDKMessagingClientTypes {
 
-    /// A Field of the channel that you want to search.
+    /// A Field of the channel that you want to search. This operation isn't supported for AppInstanceUsers with a large number of memberships.
     public struct SearchField: Swift.Sendable {
         /// An enum value that indicates the key to search the channel on. MEMBERS allows you to search channels based on memberships. You can use it with the EQUALS operator to get channels whose memberships are equal to the specified values, and with the INCLUDES operator to get channels whose memberships include the specified values.
         /// This member is required.
@@ -3557,7 +3472,7 @@ extension ChimeSDKMessagingClientTypes {
         /// The operator used to compare field values, currently EQUALS or INCLUDES. Use the EQUALS operator to find channels whose memberships equal the specified values. Use the INCLUDES operator to find channels whose memberships include the specified values.
         /// This member is required.
         public var `operator`: ChimeSDKMessagingClientTypes.SearchFieldOperator?
-        /// The values that you want to search for, a list of strings. The values must be AppInstanceUserArns specified as a list of strings. This operation isn't supported for AppInstanceUsers with large number of memberships.
+        /// The values that you want to search for, a list of strings. The values must be AppInstanceUserArns specified as a list of strings. This operation isn't supported for AppInstanceUsers with a large number of memberships.
         /// This member is required.
         public var values: [Swift.String]?
 
@@ -3565,8 +3480,7 @@ extension ChimeSDKMessagingClientTypes {
             key: ChimeSDKMessagingClientTypes.SearchFieldKey? = nil,
             `operator`: ChimeSDKMessagingClientTypes.SearchFieldOperator? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.key = key
             self.`operator` = `operator`
             self.values = values
@@ -3590,8 +3504,7 @@ public struct SearchChannelsInput: Swift.Sendable {
         fields: [ChimeSDKMessagingClientTypes.SearchField]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.chimeBearer = chimeBearer
         self.fields = fields
         self.maxResults = maxResults
@@ -3613,8 +3526,7 @@ public struct SearchChannelsOutput: Swift.Sendable {
     public init(
         channels: [ChimeSDKMessagingClientTypes.ChannelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.nextToken = nextToken
     }
@@ -3670,8 +3582,7 @@ public struct SendChannelMessageInput: Swift.Sendable {
         subChannelId: Swift.String? = nil,
         target: [ChimeSDKMessagingClientTypes.Target]? = nil,
         type: ChimeSDKMessagingClientTypes.ChannelMessageType? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.clientRequestToken = clientRequestToken
@@ -3707,8 +3618,7 @@ public struct SendChannelMessageOutput: Swift.Sendable {
         messageId: Swift.String? = nil,
         status: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.messageId = messageId
         self.status = status
@@ -3727,8 +3637,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [ChimeSDKMessagingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -3745,8 +3654,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -3777,8 +3685,7 @@ public struct UpdateChannelInput: Swift.Sendable {
         metadata: Swift.String? = nil,
         mode: ChimeSDKMessagingClientTypes.ChannelMode? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.metadata = metadata
@@ -3798,8 +3705,7 @@ public struct UpdateChannelOutput: Swift.Sendable {
 
     public init(
         channelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
     }
 }
@@ -3819,8 +3725,7 @@ public struct UpdateChannelFlowInput: Swift.Sendable {
         channelFlowArn: Swift.String? = nil,
         name: Swift.String? = nil,
         processors: [ChimeSDKMessagingClientTypes.Processor]? = nil
-    )
-    {
+    ) {
         self.channelFlowArn = channelFlowArn
         self.name = name
         self.processors = processors
@@ -3838,8 +3743,7 @@ public struct UpdateChannelFlowOutput: Swift.Sendable {
 
     public init(
         channelFlowArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelFlowArn = channelFlowArn
     }
 }
@@ -3872,8 +3776,7 @@ public struct UpdateChannelMessageInput: Swift.Sendable {
         messageId: Swift.String? = nil,
         metadata: Swift.String? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
         self.content = content
@@ -3904,8 +3807,7 @@ public struct UpdateChannelMessageOutput: Swift.Sendable {
         messageId: Swift.String? = nil,
         status: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure? = nil,
         subChannelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.messageId = messageId
         self.status = status
@@ -3924,8 +3826,7 @@ public struct UpdateChannelReadMarkerInput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         chimeBearer: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.chimeBearer = chimeBearer
     }
@@ -3937,8 +3838,7 @@ public struct UpdateChannelReadMarkerOutput: Swift.Sendable {
 
     public init(
         channelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
     }
 }
@@ -4574,6 +4474,18 @@ extension GetMessagingSessionEndpointInput {
 
     static func urlPathProvider(_ value: GetMessagingSessionEndpointInput) -> Swift.String? {
         return "/endpoints/messaging-session"
+    }
+}
+
+extension GetMessagingSessionEndpointInput {
+
+    static func queryItemProvider(_ value: GetMessagingSessionEndpointInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let networkType = value.networkType {
+            let networkTypeQueryItem = Smithy.URIQueryItem(name: "network-type".urlPercentEncoding(), value: Swift.String(networkType.rawValue).urlPercentEncoding())
+            items.append(networkTypeQueryItem)
+        }
+        return items
     }
 }
 
@@ -6038,7 +5950,7 @@ enum AssociateChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6059,7 +5971,7 @@ enum BatchCreateChannelMembershipOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6080,7 +5992,7 @@ enum ChannelFlowCallbackOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6100,7 +6012,7 @@ enum CreateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6121,7 +6033,7 @@ enum CreateChannelBanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6142,7 +6054,7 @@ enum CreateChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6163,7 +6075,7 @@ enum CreateChannelMembershipOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6185,7 +6097,7 @@ enum CreateChannelModeratorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6206,7 +6118,7 @@ enum DeleteChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6226,7 +6138,7 @@ enum DeleteChannelBanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6245,7 +6157,7 @@ enum DeleteChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6265,7 +6177,7 @@ enum DeleteChannelMembershipOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6285,7 +6197,7 @@ enum DeleteChannelMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6304,7 +6216,7 @@ enum DeleteChannelModeratorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6323,7 +6235,7 @@ enum DeleteMessagingStreamingConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6342,7 +6254,7 @@ enum DescribeChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6361,7 +6273,7 @@ enum DescribeChannelBanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6381,7 +6293,7 @@ enum DescribeChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6400,7 +6312,7 @@ enum DescribeChannelMembershipOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6420,7 +6332,7 @@ enum DescribeChannelMembershipForAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6439,7 +6351,7 @@ enum DescribeChannelModeratedByAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6458,7 +6370,7 @@ enum DescribeChannelModeratorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6478,7 +6390,7 @@ enum DisassociateChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6499,7 +6411,7 @@ enum GetChannelMembershipPreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6518,7 +6430,7 @@ enum GetChannelMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6538,7 +6450,7 @@ enum GetChannelMessageStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6557,7 +6469,7 @@ enum GetMessagingSessionEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -6575,7 +6487,7 @@ enum GetMessagingStreamingConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6595,7 +6507,7 @@ enum ListChannelBansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6614,7 +6526,7 @@ enum ListChannelFlowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6633,7 +6545,7 @@ enum ListChannelMembershipsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6652,7 +6564,7 @@ enum ListChannelMembershipsForAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6671,7 +6583,7 @@ enum ListChannelMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6690,7 +6602,7 @@ enum ListChannelModeratorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6709,7 +6621,7 @@ enum ListChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6728,7 +6640,7 @@ enum ListChannelsAssociatedWithChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6747,7 +6659,7 @@ enum ListChannelsModeratedByAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6766,7 +6678,7 @@ enum ListSubChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6785,7 +6697,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6804,7 +6716,7 @@ enum PutChannelExpirationSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6824,7 +6736,7 @@ enum PutChannelMembershipPreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6844,7 +6756,7 @@ enum PutMessagingStreamingConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6865,7 +6777,7 @@ enum RedactChannelMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6885,7 +6797,7 @@ enum SearchChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6904,7 +6816,7 @@ enum SendChannelMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6924,7 +6836,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6944,7 +6856,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6963,7 +6875,7 @@ enum UpdateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6983,7 +6895,7 @@ enum UpdateChannelFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -7003,7 +6915,7 @@ enum UpdateChannelMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -7023,7 +6935,7 @@ enum UpdateChannelReadMarkerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -7038,11 +6950,25 @@ enum UpdateChannelReadMarkerOutputError {
     }
 }
 
-extension UnauthorizedClientException {
+extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
-        var value = UnauthorizedClientException()
+        var value = BadRequestException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
         value.properties.code = try reader["Code"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -7054,7 +6980,7 @@ extension UnauthorizedClientException {
 
 extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
         var value = ForbiddenException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -7068,7 +6994,7 @@ extension ForbiddenException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -7080,51 +7006,9 @@ extension NotFoundException {
     }
 }
 
-extension ThrottledClientException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottledClientException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottledClientException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceUnavailableException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceUnavailableException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceFailureException {
         let reader = baseError.errorBodyReader
         var value = ServiceFailureException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -7136,11 +7020,39 @@ extension ServiceFailureException {
     }
 }
 
-extension ConflictException {
+extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
-        var value = ConflictException()
+        var value = ServiceUnavailableException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottledClientException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottledClientException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottledClientException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnauthorizedClientException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
+        let reader = baseError.errorBodyReader
+        var value = UnauthorizedClientException()
         value.properties.code = try reader["Code"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -7152,7 +7064,7 @@ extension ConflictException {
 
 extension ResourceLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = ResourceLimitExceededException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -7160,6 +7072,18 @@ extension ResourceLimitExceededException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary()
+        value.type = try reader["Type"].readIfPresent()
+        value.readMarkerTimestamp = try reader["ReadMarkerTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.subChannelId = try reader["SubChannelId"].readIfPresent()
         return value
     }
 }
@@ -7174,17 +7098,6 @@ extension ChimeSDKMessagingClientTypes.BatchChannelMemberships {
         value.members = try reader["Members"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Identity.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.channelArn = try reader["ChannelArn"].readIfPresent()
         value.subChannelId = try reader["SubChannelId"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.Identity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.Identity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.Identity()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
@@ -7222,19 +7135,237 @@ extension ChimeSDKMessagingClientTypes.Channel {
     }
 }
 
-extension ChimeSDKMessagingClientTypes.ExpirationSettings {
+extension ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary {
 
-    static func write(value: ChimeSDKMessagingClientTypes.ExpirationSettings?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary()
+        value.name = try reader["Name"].readIfPresent()
+        value.channelArn = try reader["ChannelArn"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.privacy = try reader["Privacy"].readIfPresent()
+        value.metadata = try reader["Metadata"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelBan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelBan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelBan()
+        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        value.channelArn = try reader["ChannelArn"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["CreatedBy"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelBanSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelBanSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelBanSummary()
+        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelFlow {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelFlow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelFlow()
+        value.channelFlowArn = try reader["ChannelFlowArn"].readIfPresent()
+        value.processors = try reader["Processors"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Processor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["Name"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelFlowSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelFlowSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelFlowSummary()
+        value.channelFlowArn = try reader["ChannelFlowArn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.processors = try reader["Processors"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Processor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMembership {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembership {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelMembership()
+        value.invitedBy = try reader["InvitedBy"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        value.channelArn = try reader["ChannelArn"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.subChannelId = try reader["SubChannelId"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary()
+        value.channelSummary = try reader["ChannelSummary"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelSummary.read(from:))
+        value.appInstanceUserMembershipSummary = try reader["AppInstanceUserMembershipSummary"].readIfPresent(with: ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMembershipPreferences {
+
+    static func write(value: ChimeSDKMessagingClientTypes.ChannelMembershipPreferences?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ExpirationCriterion"].write(value.expirationCriterion)
-        try writer["ExpirationDays"].write(value.expirationDays)
+        try writer["PushNotifications"].write(value.pushNotifications, with: ChimeSDKMessagingClientTypes.PushNotificationPreferences.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ExpirationSettings {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembershipPreferences {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ExpirationSettings()
-        value.expirationDays = try reader["ExpirationDays"].readIfPresent() ?? 0
-        value.expirationCriterion = try reader["ExpirationCriterion"].readIfPresent() ?? .sdkUnknown("")
+        var value = ChimeSDKMessagingClientTypes.ChannelMembershipPreferences()
+        value.pushNotifications = try reader["PushNotifications"].readIfPresent(with: ChimeSDKMessagingClientTypes.PushNotificationPreferences.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMembershipSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembershipSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelMembershipSummary()
+        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMessage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelMessage()
+        value.channelArn = try reader["ChannelArn"].readIfPresent()
+        value.messageId = try reader["MessageId"].readIfPresent()
+        value.content = try reader["Content"].readIfPresent()
+        value.metadata = try reader["Metadata"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastEditedTimestamp = try reader["LastEditedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sender = try reader["Sender"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        value.redacted = try reader["Redacted"].readIfPresent() ?? false
+        value.persistence = try reader["Persistence"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure.read(from:))
+        value.messageAttributes = try reader["MessageAttributes"].readMapIfPresent(valueReadingClosure: ChimeSDKMessagingClientTypes.MessageAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.subChannelId = try reader["SubChannelId"].readIfPresent()
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.target = try reader["Target"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Target.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMessageCallback {
+
+    static func write(value: ChimeSDKMessagingClientTypes.ChannelMessageCallback?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Content"].write(value.content)
+        try writer["ContentType"].write(value.contentType)
+        try writer["MessageAttributes"].writeMap(value.messageAttributes, valueWritingClosure: ChimeSDKMessagingClientTypes.MessageAttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MessageId"].write(value.messageId)
+        try writer["Metadata"].write(value.metadata)
+        try writer["PushNotification"].write(value.pushNotification, with: ChimeSDKMessagingClientTypes.PushNotificationConfiguration.write(value:to:))
+        try writer["SubChannelId"].write(value.subChannelId)
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure()
+        value.value = try reader["Value"].readIfPresent()
+        value.detail = try reader["Detail"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelMessageSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMessageSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelMessageSummary()
+        value.messageId = try reader["MessageId"].readIfPresent()
+        value.content = try reader["Content"].readIfPresent()
+        value.metadata = try reader["Metadata"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastEditedTimestamp = try reader["LastEditedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sender = try reader["Sender"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        value.redacted = try reader["Redacted"].readIfPresent() ?? false
+        value.status = try reader["Status"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure.read(from:))
+        value.messageAttributes = try reader["MessageAttributes"].readMapIfPresent(valueReadingClosure: ChimeSDKMessagingClientTypes.MessageAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.target = try reader["Target"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Target.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary()
+        value.channelSummary = try reader["ChannelSummary"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelSummary.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelModerator {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelModerator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelModerator()
+        value.moderator = try reader["Moderator"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        value.channelArn = try reader["ChannelArn"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["CreatedBy"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelModeratorSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelModeratorSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelModeratorSummary()
+        value.moderator = try reader["Moderator"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.ChannelSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.ChannelSummary()
+        value.name = try reader["Name"].readIfPresent()
+        value.channelArn = try reader["ChannelArn"].readIfPresent()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.privacy = try reader["Privacy"].readIfPresent()
+        value.metadata = try reader["Metadata"].readIfPresent()
+        value.lastMessageTimestamp = try reader["LastMessageTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -7258,29 +7389,72 @@ extension ChimeSDKMessagingClientTypes.ElasticChannelConfiguration {
     }
 }
 
-extension ChimeSDKMessagingClientTypes.ChannelBan {
+extension ChimeSDKMessagingClientTypes.ExpirationSettings {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelBan {
+    static func write(value: ChimeSDKMessagingClientTypes.ExpirationSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExpirationCriterion"].write(value.expirationCriterion)
+        try writer["ExpirationDays"].write(value.expirationDays)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ExpirationSettings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelBan()
-        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        value.channelArn = try reader["ChannelArn"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdBy = try reader["CreatedBy"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
+        var value = ChimeSDKMessagingClientTypes.ExpirationSettings()
+        value.expirationDays = try reader["ExpirationDays"].readIfPresent() ?? 0
+        value.expirationCriterion = try reader["ExpirationCriterion"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension ChimeSDKMessagingClientTypes.ChannelFlow {
+extension ChimeSDKMessagingClientTypes.Identity {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelFlow {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.Identity {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelFlow()
-        value.channelFlowArn = try reader["ChannelFlowArn"].readIfPresent()
-        value.processors = try reader["Processors"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Processor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ChimeSDKMessagingClientTypes.Identity()
+        value.arn = try reader["Arn"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.LambdaConfiguration {
+
+    static func write(value: ChimeSDKMessagingClientTypes.LambdaConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InvocationType"].write(value.invocationType)
+        try writer["ResourceArn"].write(value.resourceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.LambdaConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.LambdaConfiguration()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.invocationType = try reader["InvocationType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.MessageAttributeValue {
+
+    static func write(value: ChimeSDKMessagingClientTypes.MessageAttributeValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StringValues"].writeList(value.stringValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.MessageAttributeValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.MessageAttributeValue()
+        value.stringValues = try reader["StringValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ChimeSDKMessagingClientTypes.MessagingSessionEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.MessagingSessionEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.MessagingSessionEndpoint()
+        value.url = try reader["Url"].readIfPresent()
         return value
     }
 }
@@ -7321,112 +7495,13 @@ extension ChimeSDKMessagingClientTypes.ProcessorConfiguration {
     }
 }
 
-extension ChimeSDKMessagingClientTypes.LambdaConfiguration {
+extension ChimeSDKMessagingClientTypes.PushNotificationConfiguration {
 
-    static func write(value: ChimeSDKMessagingClientTypes.LambdaConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMessagingClientTypes.PushNotificationConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["InvocationType"].write(value.invocationType)
-        try writer["ResourceArn"].write(value.resourceArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.LambdaConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.LambdaConfiguration()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
-        value.invocationType = try reader["InvocationType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelMembership {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembership {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMembership()
-        value.invitedBy = try reader["InvitedBy"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        value.type = try reader["Type"].readIfPresent()
-        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        value.channelArn = try reader["ChannelArn"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.subChannelId = try reader["SubChannelId"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMembershipForAppInstanceUserSummary()
-        value.channelSummary = try reader["ChannelSummary"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelSummary.read(from:))
-        value.appInstanceUserMembershipSummary = try reader["AppInstanceUserMembershipSummary"].readIfPresent(with: ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.AppInstanceUserMembershipSummary()
-        value.type = try reader["Type"].readIfPresent()
-        value.readMarkerTimestamp = try reader["ReadMarkerTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.subChannelId = try reader["SubChannelId"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelSummary()
-        value.name = try reader["Name"].readIfPresent()
-        value.channelArn = try reader["ChannelArn"].readIfPresent()
-        value.mode = try reader["Mode"].readIfPresent()
-        value.privacy = try reader["Privacy"].readIfPresent()
-        value.metadata = try reader["Metadata"].readIfPresent()
-        value.lastMessageTimestamp = try reader["LastMessageTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelModeratedByAppInstanceUserSummary()
-        value.channelSummary = try reader["ChannelSummary"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelSummary.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelModerator {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelModerator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelModerator()
-        value.moderator = try reader["Moderator"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        value.channelArn = try reader["ChannelArn"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdBy = try reader["CreatedBy"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelMembershipPreferences {
-
-    static func write(value: ChimeSDKMessagingClientTypes.ChannelMembershipPreferences?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PushNotifications"].write(value.pushNotifications, with: ChimeSDKMessagingClientTypes.PushNotificationPreferences.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembershipPreferences {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMembershipPreferences()
-        value.pushNotifications = try reader["PushNotifications"].readIfPresent(with: ChimeSDKMessagingClientTypes.PushNotificationPreferences.read(from:))
-        return value
+        try writer["Body"].write(value.body)
+        try writer["Title"].write(value.title)
+        try writer["Type"].write(value.type)
     }
 }
 
@@ -7447,79 +7522,13 @@ extension ChimeSDKMessagingClientTypes.PushNotificationPreferences {
     }
 }
 
-extension ChimeSDKMessagingClientTypes.ChannelMessage {
+extension ChimeSDKMessagingClientTypes.SearchField {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMessage()
-        value.channelArn = try reader["ChannelArn"].readIfPresent()
-        value.messageId = try reader["MessageId"].readIfPresent()
-        value.content = try reader["Content"].readIfPresent()
-        value.metadata = try reader["Metadata"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastEditedTimestamp = try reader["LastEditedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.sender = try reader["Sender"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        value.redacted = try reader["Redacted"].readIfPresent() ?? false
-        value.persistence = try reader["Persistence"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure.read(from:))
-        value.messageAttributes = try reader["MessageAttributes"].readMapIfPresent(valueReadingClosure: ChimeSDKMessagingClientTypes.MessageAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.subChannelId = try reader["SubChannelId"].readIfPresent()
-        value.contentType = try reader["ContentType"].readIfPresent()
-        value.target = try reader["Target"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Target.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.Target {
-
-    static func write(value: ChimeSDKMessagingClientTypes.Target?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMessagingClientTypes.SearchField?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["MemberArn"].write(value.memberArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.Target {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.Target()
-        value.memberArn = try reader["MemberArn"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.MessageAttributeValue {
-
-    static func write(value: ChimeSDKMessagingClientTypes.MessageAttributeValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["StringValues"].writeList(value.stringValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.MessageAttributeValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.MessageAttributeValue()
-        value.stringValues = try reader["StringValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure()
-        value.value = try reader["Value"].readIfPresent()
-        value.detail = try reader["Detail"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.MessagingSessionEndpoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.MessagingSessionEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.MessagingSessionEndpoint()
-        value.url = try reader["Url"].readIfPresent()
-        return value
+        try writer["Key"].write(value.key)
+        try writer["Operator"].write(value.`operator`)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -7536,84 +7545,6 @@ extension ChimeSDKMessagingClientTypes.StreamingConfiguration {
         var value = ChimeSDKMessagingClientTypes.StreamingConfiguration()
         value.dataType = try reader["DataType"].readIfPresent() ?? .sdkUnknown("")
         value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelBanSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelBanSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelBanSummary()
-        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelFlowSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelFlowSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelFlowSummary()
-        value.channelFlowArn = try reader["ChannelFlowArn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.processors = try reader["Processors"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Processor.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelMembershipSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMembershipSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMembershipSummary()
-        value.member = try reader["Member"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelMessageSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelMessageSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelMessageSummary()
-        value.messageId = try reader["MessageId"].readIfPresent()
-        value.content = try reader["Content"].readIfPresent()
-        value.metadata = try reader["Metadata"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastEditedTimestamp = try reader["LastEditedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.sender = try reader["Sender"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        value.redacted = try reader["Redacted"].readIfPresent() ?? false
-        value.status = try reader["Status"].readIfPresent(with: ChimeSDKMessagingClientTypes.ChannelMessageStatusStructure.read(from:))
-        value.messageAttributes = try reader["MessageAttributes"].readMapIfPresent(valueReadingClosure: ChimeSDKMessagingClientTypes.MessageAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.contentType = try reader["ContentType"].readIfPresent()
-        value.target = try reader["Target"].readListIfPresent(memberReadingClosure: ChimeSDKMessagingClientTypes.Target.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelModeratorSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelModeratorSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelModeratorSummary()
-        value.moderator = try reader["Moderator"].readIfPresent(with: ChimeSDKMessagingClientTypes.Identity.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMessagingClientTypes.ChannelAssociatedWithFlowSummary()
-        value.name = try reader["Name"].readIfPresent()
-        value.channelArn = try reader["ChannelArn"].readIfPresent()
-        value.mode = try reader["Mode"].readIfPresent()
-        value.privacy = try reader["Privacy"].readIfPresent()
-        value.metadata = try reader["Metadata"].readIfPresent()
         return value
     }
 }
@@ -7646,37 +7577,18 @@ extension ChimeSDKMessagingClientTypes.Tag {
     }
 }
 
-extension ChimeSDKMessagingClientTypes.ChannelMessageCallback {
+extension ChimeSDKMessagingClientTypes.Target {
 
-    static func write(value: ChimeSDKMessagingClientTypes.ChannelMessageCallback?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMessagingClientTypes.Target?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Content"].write(value.content)
-        try writer["ContentType"].write(value.contentType)
-        try writer["MessageAttributes"].writeMap(value.messageAttributes, valueWritingClosure: ChimeSDKMessagingClientTypes.MessageAttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MessageId"].write(value.messageId)
-        try writer["Metadata"].write(value.metadata)
-        try writer["PushNotification"].write(value.pushNotification, with: ChimeSDKMessagingClientTypes.PushNotificationConfiguration.write(value:to:))
-        try writer["SubChannelId"].write(value.subChannelId)
+        try writer["MemberArn"].write(value.memberArn)
     }
-}
 
-extension ChimeSDKMessagingClientTypes.PushNotificationConfiguration {
-
-    static func write(value: ChimeSDKMessagingClientTypes.PushNotificationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Body"].write(value.body)
-        try writer["Title"].write(value.title)
-        try writer["Type"].write(value.type)
-    }
-}
-
-extension ChimeSDKMessagingClientTypes.SearchField {
-
-    static func write(value: ChimeSDKMessagingClientTypes.SearchField?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Operator"].write(value.`operator`)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMessagingClientTypes.Target {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMessagingClientTypes.Target()
+        value.memberArn = try reader["MemberArn"].readIfPresent()
+        return value
     }
 }
 

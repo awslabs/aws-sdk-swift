@@ -23,16 +23,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -41,14 +41,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -83,9 +82,9 @@ extension WorkSpacesThinClientClientTypes {
 }
 
 /// The requested operation would cause a conflict with the current state of a service resource associated with the request. Resolve the conflict before retrying this request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource associated with the request.
         public internal(set) var resourceId: Swift.String? = nil
@@ -98,16 +97,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -115,9 +113,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// The server encountered an internal error and is unable to complete the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The number of seconds to wait before retrying the next request.
         public internal(set) var retryAfterSeconds: Swift.Int? = nil
@@ -128,24 +126,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The resource specified in the request was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource associated with the request.
         public internal(set) var resourceId: Swift.String? = nil
@@ -158,16 +155,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -175,9 +171,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Your request exceeds a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The code for the quota in [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html).
         public internal(set) var quotaCode: Swift.String? = nil
@@ -194,9 +190,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -204,8 +200,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -215,9 +210,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The code for the quota in [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html).
         public internal(set) var quotaCode: Swift.String? = nil
@@ -232,17 +227,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -264,8 +258,7 @@ extension WorkSpacesThinClientClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -308,9 +301,9 @@ extension WorkSpacesThinClientClientTypes {
 }
 
 /// The input fails to satisfy the specified constraints.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A list of fields that didn't validate.
         public internal(set) var fieldList: [WorkSpacesThinClientClientTypes.ValidationExceptionField]? = nil
         public internal(set) var message: Swift.String? = nil
@@ -323,16 +316,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [WorkSpacesThinClientClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: WorkSpacesThinClientClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -429,6 +421,7 @@ extension WorkSpacesThinClientClientTypes {
         /// The minutes past the hour for the maintenance window start (00-59).
         public var startTimeMinute: Swift.Int?
         /// An option to select the default or custom maintenance window.
+        /// This member is required.
         public var type: WorkSpacesThinClientClientTypes.MaintenanceWindowType?
 
         public init(
@@ -439,8 +432,7 @@ extension WorkSpacesThinClientClientTypes {
             startTimeHour: Swift.Int? = nil,
             startTimeMinute: Swift.Int? = nil,
             type: WorkSpacesThinClientClientTypes.MaintenanceWindowType? = nil
-        )
-        {
+        ) {
             self.applyTimeOf = applyTimeOf
             self.daysOfTheWeek = daysOfTheWeek
             self.endTimeHour = endTimeHour
@@ -515,7 +507,7 @@ public struct CreateEnvironmentInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The ID of the software set to apply.
     public var desiredSoftwareSetId: Swift.String?
-    /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Web, or AppStream 2.0.
+    /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Secure Browser, or AppStream 2.0.
     /// This member is required.
     public var desktopArn: Swift.String?
     /// The URL for the identity provider login (only for environments that use AppStream 2.0).
@@ -547,8 +539,7 @@ public struct CreateEnvironmentInput: Swift.Sendable {
         softwareSetUpdateMode: WorkSpacesThinClientClientTypes.SoftwareSetUpdateMode? = nil,
         softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.desiredSoftwareSetId = desiredSoftwareSetId
         self.desktopArn = desktopArn
@@ -612,7 +603,7 @@ extension WorkSpacesThinClientClientTypes {
         public var createdAt: Foundation.Date?
         /// The ID of the software set to apply.
         public var desiredSoftwareSetId: Swift.String?
-        /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Web, or AppStream 2.0.
+        /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Secure Browser, or AppStream 2.0.
         public var desktopArn: Swift.String?
         /// The URL for the identity provider login (only for environments that use AppStream 2.0).
         public var desktopEndpoint: Swift.String?
@@ -648,8 +639,7 @@ extension WorkSpacesThinClientClientTypes {
             softwareSetUpdateMode: WorkSpacesThinClientClientTypes.SoftwareSetUpdateMode? = nil,
             softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.activationCode = activationCode
             self.arn = arn
             self.createdAt = createdAt
@@ -670,7 +660,7 @@ extension WorkSpacesThinClientClientTypes {
 
 extension WorkSpacesThinClientClientTypes.EnvironmentSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "EnvironmentSummary(activationCode: \(Swift.String(describing: activationCode)), arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), desktopArn: \(Swift.String(describing: desktopArn)), desktopType: \(Swift.String(describing: desktopType)), id: \(Swift.String(describing: id)), maintenanceWindow: \(Swift.String(describing: maintenanceWindow)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), softwareSetUpdateMode: \(Swift.String(describing: softwareSetUpdateMode)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), updatedAt: \(Swift.String(describing: updatedAt)), desktopEndpoint: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "EnvironmentSummary(arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), desktopArn: \(Swift.String(describing: desktopArn)), desktopType: \(Swift.String(describing: desktopType)), id: \(Swift.String(describing: id)), maintenanceWindow: \(Swift.String(describing: maintenanceWindow)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), softwareSetUpdateMode: \(Swift.String(describing: softwareSetUpdateMode)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), updatedAt: \(Swift.String(describing: updatedAt)), activationCode: \"CONTENT_REDACTED\", desktopEndpoint: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateEnvironmentOutput: Swift.Sendable {
@@ -679,8 +669,7 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
 
     public init(
         environment: WorkSpacesThinClientClientTypes.EnvironmentSummary? = nil
-    )
-    {
+    ) {
         self.environment = environment
     }
 }
@@ -695,8 +684,7 @@ public struct DeleteDeviceInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.id = id
     }
@@ -717,8 +705,7 @@ public struct DeleteEnvironmentInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.id = id
     }
@@ -771,8 +758,7 @@ public struct DeregisterDeviceInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         id: Swift.String? = nil,
         targetDeviceStatus: WorkSpacesThinClientClientTypes.TargetDeviceStatus? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.id = id
         self.targetDeviceStatus = targetDeviceStatus
@@ -907,6 +893,8 @@ extension WorkSpacesThinClientClientTypes {
         public var lastConnectedAt: Foundation.Date?
         /// The timestamp of the most recent check-in of the device.
         public var lastPostureAt: Foundation.Date?
+        /// The user ID of the most recent session on the device.
+        public var lastUserId: Swift.String?
         /// The model number of the device.
         public var model: Swift.String?
         /// The name of the device.
@@ -925,8 +913,6 @@ extension WorkSpacesThinClientClientTypes {
         public var softwareSetUpdateStatus: WorkSpacesThinClientClientTypes.SoftwareSetUpdateStatus?
         /// The status of the device.
         public var status: WorkSpacesThinClientClientTypes.DeviceStatus?
-        /// The tag keys and optional values for the resource.
-        public var tags: [Swift.String: Swift.String]?
         /// The timestamp of when the device was updated.
         public var updatedAt: Foundation.Date?
 
@@ -941,6 +927,7 @@ extension WorkSpacesThinClientClientTypes {
             kmsKeyArn: Swift.String? = nil,
             lastConnectedAt: Foundation.Date? = nil,
             lastPostureAt: Foundation.Date? = nil,
+            lastUserId: Swift.String? = nil,
             model: Swift.String? = nil,
             name: Swift.String? = nil,
             pendingSoftwareSetId: Swift.String? = nil,
@@ -950,10 +937,8 @@ extension WorkSpacesThinClientClientTypes {
             softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil,
             softwareSetUpdateStatus: WorkSpacesThinClientClientTypes.SoftwareSetUpdateStatus? = nil,
             status: WorkSpacesThinClientClientTypes.DeviceStatus? = nil,
-            tags: [Swift.String: Swift.String]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.currentSoftwareSetId = currentSoftwareSetId
@@ -964,6 +949,7 @@ extension WorkSpacesThinClientClientTypes {
             self.kmsKeyArn = kmsKeyArn
             self.lastConnectedAt = lastConnectedAt
             self.lastPostureAt = lastPostureAt
+            self.lastUserId = lastUserId
             self.model = model
             self.name = name
             self.pendingSoftwareSetId = pendingSoftwareSetId
@@ -973,7 +959,6 @@ extension WorkSpacesThinClientClientTypes {
             self.softwareSetUpdateSchedule = softwareSetUpdateSchedule
             self.softwareSetUpdateStatus = softwareSetUpdateStatus
             self.status = status
-            self.tags = tags
             self.updatedAt = updatedAt
         }
     }
@@ -981,7 +966,7 @@ extension WorkSpacesThinClientClientTypes {
 
 extension WorkSpacesThinClientClientTypes.Device: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "Device(arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), currentSoftwareSetId: \(Swift.String(describing: currentSoftwareSetId)), currentSoftwareSetVersion: \(Swift.String(describing: currentSoftwareSetVersion)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), environmentId: \(Swift.String(describing: environmentId)), id: \(Swift.String(describing: id)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), lastConnectedAt: \(Swift.String(describing: lastConnectedAt)), lastPostureAt: \(Swift.String(describing: lastPostureAt)), model: \(Swift.String(describing: model)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), pendingSoftwareSetVersion: \(Swift.String(describing: pendingSoftwareSetVersion)), serialNumber: \(Swift.String(describing: serialNumber)), softwareSetComplianceStatus: \(Swift.String(describing: softwareSetComplianceStatus)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), softwareSetUpdateStatus: \(Swift.String(describing: softwareSetUpdateStatus)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), name: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "Device(arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), currentSoftwareSetId: \(Swift.String(describing: currentSoftwareSetId)), currentSoftwareSetVersion: \(Swift.String(describing: currentSoftwareSetVersion)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), environmentId: \(Swift.String(describing: environmentId)), id: \(Swift.String(describing: id)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), lastConnectedAt: \(Swift.String(describing: lastConnectedAt)), lastPostureAt: \(Swift.String(describing: lastPostureAt)), model: \(Swift.String(describing: model)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), pendingSoftwareSetVersion: \(Swift.String(describing: pendingSoftwareSetVersion)), serialNumber: \(Swift.String(describing: serialNumber)), softwareSetComplianceStatus: \(Swift.String(describing: softwareSetComplianceStatus)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), softwareSetUpdateStatus: \(Swift.String(describing: softwareSetUpdateStatus)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), lastUserId: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 extension WorkSpacesThinClientClientTypes {
@@ -1004,6 +989,8 @@ extension WorkSpacesThinClientClientTypes {
         public var lastConnectedAt: Foundation.Date?
         /// The timestamp of the most recent check-in of the device.
         public var lastPostureAt: Foundation.Date?
+        /// The user ID of the most recent session on the device.
+        public var lastUserId: Swift.String?
         /// The model number of the device.
         public var model: Swift.String?
         /// The name of the device.
@@ -1028,6 +1015,7 @@ extension WorkSpacesThinClientClientTypes {
             id: Swift.String? = nil,
             lastConnectedAt: Foundation.Date? = nil,
             lastPostureAt: Foundation.Date? = nil,
+            lastUserId: Swift.String? = nil,
             model: Swift.String? = nil,
             name: Swift.String? = nil,
             pendingSoftwareSetId: Swift.String? = nil,
@@ -1035,8 +1023,7 @@ extension WorkSpacesThinClientClientTypes {
             softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil,
             status: WorkSpacesThinClientClientTypes.DeviceStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.currentSoftwareSetId = currentSoftwareSetId
@@ -1045,6 +1032,7 @@ extension WorkSpacesThinClientClientTypes {
             self.id = id
             self.lastConnectedAt = lastConnectedAt
             self.lastPostureAt = lastPostureAt
+            self.lastUserId = lastUserId
             self.model = model
             self.name = name
             self.pendingSoftwareSetId = pendingSoftwareSetId
@@ -1058,7 +1046,7 @@ extension WorkSpacesThinClientClientTypes {
 
 extension WorkSpacesThinClientClientTypes.DeviceSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DeviceSummary(arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), currentSoftwareSetId: \(Swift.String(describing: currentSoftwareSetId)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), environmentId: \(Swift.String(describing: environmentId)), id: \(Swift.String(describing: id)), lastConnectedAt: \(Swift.String(describing: lastConnectedAt)), lastPostureAt: \(Swift.String(describing: lastPostureAt)), model: \(Swift.String(describing: model)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), serialNumber: \(Swift.String(describing: serialNumber)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), name: \"CONTENT_REDACTED\")"}
+        "DeviceSummary(arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), currentSoftwareSetId: \(Swift.String(describing: currentSoftwareSetId)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), environmentId: \(Swift.String(describing: environmentId)), id: \(Swift.String(describing: id)), lastConnectedAt: \(Swift.String(describing: lastConnectedAt)), lastPostureAt: \(Swift.String(describing: lastPostureAt)), model: \(Swift.String(describing: model)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), serialNumber: \(Swift.String(describing: serialNumber)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), lastUserId: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 extension WorkSpacesThinClientClientTypes {
@@ -1105,7 +1093,7 @@ extension WorkSpacesThinClientClientTypes {
         public var createdAt: Foundation.Date?
         /// The ID of the software set to apply.
         public var desiredSoftwareSetId: Swift.String?
-        /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Web, or AppStream 2.0.
+        /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Secure Browser, or AppStream 2.0.
         public var desktopArn: Swift.String?
         /// The URL for the identity provider login (only for environments that use AppStream 2.0).
         public var desktopEndpoint: Swift.String?
@@ -1133,8 +1121,6 @@ extension WorkSpacesThinClientClientTypes {
         public var softwareSetUpdateMode: WorkSpacesThinClientClientTypes.SoftwareSetUpdateMode?
         /// An option to define if software updates should be applied within a maintenance window.
         public var softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule?
-        /// The tag keys and optional values for the resource.
-        public var tags: [Swift.String: Swift.String]?
         /// The timestamp of when the device was updated.
         public var updatedAt: Foundation.Date?
 
@@ -1157,10 +1143,8 @@ extension WorkSpacesThinClientClientTypes {
             softwareSetComplianceStatus: WorkSpacesThinClientClientTypes.EnvironmentSoftwareSetComplianceStatus? = nil,
             softwareSetUpdateMode: WorkSpacesThinClientClientTypes.SoftwareSetUpdateMode? = nil,
             softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil,
-            tags: [Swift.String: Swift.String]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.activationCode = activationCode
             self.arn = arn
             self.createdAt = createdAt
@@ -1179,7 +1163,6 @@ extension WorkSpacesThinClientClientTypes {
             self.softwareSetComplianceStatus = softwareSetComplianceStatus
             self.softwareSetUpdateMode = softwareSetUpdateMode
             self.softwareSetUpdateSchedule = softwareSetUpdateSchedule
-            self.tags = tags
             self.updatedAt = updatedAt
         }
     }
@@ -1187,7 +1170,7 @@ extension WorkSpacesThinClientClientTypes {
 
 extension WorkSpacesThinClientClientTypes.Environment: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "Environment(activationCode: \(Swift.String(describing: activationCode)), arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), desktopArn: \(Swift.String(describing: desktopArn)), desktopType: \(Swift.String(describing: desktopType)), id: \(Swift.String(describing: id)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), maintenanceWindow: \(Swift.String(describing: maintenanceWindow)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), pendingSoftwareSetVersion: \(Swift.String(describing: pendingSoftwareSetVersion)), registeredDevicesCount: \(Swift.String(describing: registeredDevicesCount)), softwareSetComplianceStatus: \(Swift.String(describing: softwareSetComplianceStatus)), softwareSetUpdateMode: \(Swift.String(describing: softwareSetUpdateMode)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), updatedAt: \(Swift.String(describing: updatedAt)), desktopEndpoint: \"CONTENT_REDACTED\", deviceCreationTags: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "Environment(arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), desiredSoftwareSetId: \(Swift.String(describing: desiredSoftwareSetId)), desktopArn: \(Swift.String(describing: desktopArn)), desktopType: \(Swift.String(describing: desktopType)), id: \(Swift.String(describing: id)), kmsKeyArn: \(Swift.String(describing: kmsKeyArn)), maintenanceWindow: \(Swift.String(describing: maintenanceWindow)), pendingSoftwareSetId: \(Swift.String(describing: pendingSoftwareSetId)), pendingSoftwareSetVersion: \(Swift.String(describing: pendingSoftwareSetVersion)), registeredDevicesCount: \(Swift.String(describing: registeredDevicesCount)), softwareSetComplianceStatus: \(Swift.String(describing: softwareSetComplianceStatus)), softwareSetUpdateMode: \(Swift.String(describing: softwareSetUpdateMode)), softwareSetUpdateSchedule: \(Swift.String(describing: softwareSetUpdateSchedule)), updatedAt: \(Swift.String(describing: updatedAt)), activationCode: \"CONTENT_REDACTED\", desktopEndpoint: \"CONTENT_REDACTED\", deviceCreationTags: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetDeviceInput: Swift.Sendable {
@@ -1197,8 +1180,7 @@ public struct GetDeviceInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1209,8 +1191,7 @@ public struct GetDeviceOutput: Swift.Sendable {
 
     public init(
         device: WorkSpacesThinClientClientTypes.Device? = nil
-    )
-    {
+    ) {
         self.device = device
     }
 }
@@ -1222,8 +1203,7 @@ public struct GetEnvironmentInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1234,8 +1214,7 @@ public struct GetEnvironmentOutput: Swift.Sendable {
 
     public init(
         environment: WorkSpacesThinClientClientTypes.Environment? = nil
-    )
-    {
+    ) {
         self.environment = environment
     }
 }
@@ -1247,8 +1226,7 @@ public struct GetSoftwareSetInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1265,8 +1243,7 @@ extension WorkSpacesThinClientClientTypes {
         public init(
             name: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.version = version
         }
@@ -1316,8 +1293,6 @@ extension WorkSpacesThinClientClientTypes {
         public var software: [WorkSpacesThinClientClientTypes.Software]?
         /// The timestamp of the end of support for the software set.
         public var supportedUntil: Foundation.Date?
-        /// The tag keys and optional values for the resource.
-        public var tags: [Swift.String: Swift.String]?
         /// An option to define if the software set has been validated.
         public var validationStatus: WorkSpacesThinClientClientTypes.SoftwareSetValidationStatus?
         /// The version of the software set.
@@ -1329,26 +1304,18 @@ extension WorkSpacesThinClientClientTypes {
             releasedAt: Foundation.Date? = nil,
             software: [WorkSpacesThinClientClientTypes.Software]? = nil,
             supportedUntil: Foundation.Date? = nil,
-            tags: [Swift.String: Swift.String]? = nil,
             validationStatus: WorkSpacesThinClientClientTypes.SoftwareSetValidationStatus? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.releasedAt = releasedAt
             self.software = software
             self.supportedUntil = supportedUntil
-            self.tags = tags
             self.validationStatus = validationStatus
             self.version = version
         }
     }
-}
-
-extension WorkSpacesThinClientClientTypes.SoftwareSet: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "SoftwareSet(arn: \(Swift.String(describing: arn)), id: \(Swift.String(describing: id)), releasedAt: \(Swift.String(describing: releasedAt)), software: \(Swift.String(describing: software)), supportedUntil: \(Swift.String(describing: supportedUntil)), validationStatus: \(Swift.String(describing: validationStatus)), version: \(Swift.String(describing: version)), tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetSoftwareSetOutput: Swift.Sendable {
@@ -1357,8 +1324,7 @@ public struct GetSoftwareSetOutput: Swift.Sendable {
 
     public init(
         softwareSet: WorkSpacesThinClientClientTypes.SoftwareSet? = nil
-    )
-    {
+    ) {
         self.softwareSet = softwareSet
     }
 }
@@ -1372,8 +1338,7 @@ public struct ListDevicesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1388,8 +1353,7 @@ public struct ListDevicesOutput: Swift.Sendable {
     public init(
         devices: [WorkSpacesThinClientClientTypes.DeviceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.devices = devices
         self.nextToken = nextToken
     }
@@ -1404,8 +1368,7 @@ public struct ListEnvironmentsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1420,8 +1383,7 @@ public struct ListEnvironmentsOutput: Swift.Sendable {
     public init(
         environments: [WorkSpacesThinClientClientTypes.EnvironmentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environments = environments
         self.nextToken = nextToken
     }
@@ -1436,8 +1398,7 @@ public struct ListSoftwareSetsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1467,8 +1428,7 @@ extension WorkSpacesThinClientClientTypes {
             supportedUntil: Foundation.Date? = nil,
             validationStatus: WorkSpacesThinClientClientTypes.SoftwareSetValidationStatus? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.releasedAt = releasedAt
@@ -1488,8 +1448,7 @@ public struct ListSoftwareSetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         softwareSets: [WorkSpacesThinClientClientTypes.SoftwareSetSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.softwareSets = softwareSets
     }
@@ -1502,8 +1461,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1514,8 +1472,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1536,8 +1493,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1564,8 +1520,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1597,8 +1552,7 @@ public struct UpdateDeviceInput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil
-    )
-    {
+    ) {
         self.desiredSoftwareSetId = desiredSoftwareSetId
         self.id = id
         self.name = name
@@ -1617,8 +1571,7 @@ public struct UpdateDeviceOutput: Swift.Sendable {
 
     public init(
         device: WorkSpacesThinClientClientTypes.DeviceSummary? = nil
-    )
-    {
+    ) {
         self.device = device
     }
 }
@@ -1626,7 +1579,7 @@ public struct UpdateDeviceOutput: Swift.Sendable {
 public struct UpdateEnvironmentInput: Swift.Sendable {
     /// The ID of the software set to apply.
     public var desiredSoftwareSetId: Swift.String?
-    /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Web, or AppStream 2.0.
+    /// The Amazon Resource Name (ARN) of the desktop to stream from Amazon WorkSpaces, WorkSpaces Secure Browser, or AppStream 2.0.
     public var desktopArn: Swift.String?
     /// The URL for the identity provider login (only for environments that use AppStream 2.0).
     public var desktopEndpoint: Swift.String?
@@ -1654,8 +1607,7 @@ public struct UpdateEnvironmentInput: Swift.Sendable {
         name: Swift.String? = nil,
         softwareSetUpdateMode: WorkSpacesThinClientClientTypes.SoftwareSetUpdateMode? = nil,
         softwareSetUpdateSchedule: WorkSpacesThinClientClientTypes.SoftwareSetUpdateSchedule? = nil
-    )
-    {
+    ) {
         self.desiredSoftwareSetId = desiredSoftwareSetId
         self.desktopArn = desktopArn
         self.desktopEndpoint = desktopEndpoint
@@ -1679,8 +1631,7 @@ public struct UpdateEnvironmentOutput: Swift.Sendable {
 
     public init(
         environment: WorkSpacesThinClientClientTypes.EnvironmentSummary? = nil
-    )
-    {
+    ) {
         self.environment = environment
     }
 }
@@ -1696,8 +1647,7 @@ public struct UpdateSoftwareSetInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         validationStatus: WorkSpacesThinClientClientTypes.SoftwareSetValidationStatus? = nil
-    )
-    {
+    ) {
         self.id = id
         self.validationStatus = validationStatus
     }
@@ -2182,7 +2132,7 @@ enum CreateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2202,7 +2152,7 @@ enum DeleteDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2221,7 +2171,7 @@ enum DeleteEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2240,7 +2190,7 @@ enum DeregisterDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2259,7 +2209,7 @@ enum GetDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2277,7 +2227,7 @@ enum GetEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2295,7 +2245,7 @@ enum GetSoftwareSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2313,7 +2263,7 @@ enum ListDevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2330,7 +2280,7 @@ enum ListEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2347,7 +2297,7 @@ enum ListSoftwareSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2364,7 +2314,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2382,7 +2332,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2401,7 +2351,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2420,7 +2370,7 @@ enum UpdateDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2438,10 +2388,11 @@ enum UpdateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -2456,7 +2407,7 @@ enum UpdateSoftwareSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2469,9 +2420,37 @@ enum UpdateSoftwareSetOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceId = try reader["resourceId"].readIfPresent()
+        value.properties.resourceType = try reader["resourceType"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -2486,11 +2465,11 @@ extension InternalServerException {
     }
 }
 
-extension ConflictException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = ConflictException()
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.properties.resourceId = try reader["resourceId"].readIfPresent()
         value.properties.resourceType = try reader["resourceType"].readIfPresent()
@@ -2503,7 +2482,7 @@ extension ConflictException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2518,52 +2497,9 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: WorkSpacesThinClientClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.reason = try reader["reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.resourceId = try reader["resourceId"].readIfPresent()
-        value.properties.resourceType = try reader["resourceType"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -2576,6 +2512,104 @@ extension ThrottlingException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: WorkSpacesThinClientClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension WorkSpacesThinClientClientTypes.Device {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.Device {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesThinClientClientTypes.Device()
+        value.id = try reader["id"].readIfPresent()
+        value.serialNumber = try reader["serialNumber"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.model = try reader["model"].readIfPresent()
+        value.environmentId = try reader["environmentId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.currentSoftwareSetId = try reader["currentSoftwareSetId"].readIfPresent()
+        value.currentSoftwareSetVersion = try reader["currentSoftwareSetVersion"].readIfPresent()
+        value.desiredSoftwareSetId = try reader["desiredSoftwareSetId"].readIfPresent()
+        value.pendingSoftwareSetId = try reader["pendingSoftwareSetId"].readIfPresent()
+        value.pendingSoftwareSetVersion = try reader["pendingSoftwareSetVersion"].readIfPresent()
+        value.softwareSetUpdateSchedule = try reader["softwareSetUpdateSchedule"].readIfPresent()
+        value.softwareSetComplianceStatus = try reader["softwareSetComplianceStatus"].readIfPresent()
+        value.softwareSetUpdateStatus = try reader["softwareSetUpdateStatus"].readIfPresent()
+        value.lastConnectedAt = try reader["lastConnectedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastPostureAt = try reader["lastPostureAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.arn = try reader["arn"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.lastUserId = try reader["lastUserId"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesThinClientClientTypes.DeviceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.DeviceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesThinClientClientTypes.DeviceSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.serialNumber = try reader["serialNumber"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.model = try reader["model"].readIfPresent()
+        value.environmentId = try reader["environmentId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.currentSoftwareSetId = try reader["currentSoftwareSetId"].readIfPresent()
+        value.desiredSoftwareSetId = try reader["desiredSoftwareSetId"].readIfPresent()
+        value.pendingSoftwareSetId = try reader["pendingSoftwareSetId"].readIfPresent()
+        value.softwareSetUpdateSchedule = try reader["softwareSetUpdateSchedule"].readIfPresent()
+        value.lastConnectedAt = try reader["lastConnectedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastPostureAt = try reader["lastPostureAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.arn = try reader["arn"].readIfPresent()
+        value.lastUserId = try reader["lastUserId"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesThinClientClientTypes.Environment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.Environment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesThinClientClientTypes.Environment()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.desktopArn = try reader["desktopArn"].readIfPresent()
+        value.desktopEndpoint = try reader["desktopEndpoint"].readIfPresent()
+        value.desktopType = try reader["desktopType"].readIfPresent()
+        value.activationCode = try reader["activationCode"].readIfPresent()
+        value.registeredDevicesCount = try reader["registeredDevicesCount"].readIfPresent()
+        value.softwareSetUpdateSchedule = try reader["softwareSetUpdateSchedule"].readIfPresent()
+        value.maintenanceWindow = try reader["maintenanceWindow"].readIfPresent(with: WorkSpacesThinClientClientTypes.MaintenanceWindow.read(from:))
+        value.softwareSetUpdateMode = try reader["softwareSetUpdateMode"].readIfPresent()
+        value.desiredSoftwareSetId = try reader["desiredSoftwareSetId"].readIfPresent()
+        value.pendingSoftwareSetId = try reader["pendingSoftwareSetId"].readIfPresent()
+        value.pendingSoftwareSetVersion = try reader["pendingSoftwareSetVersion"].readIfPresent()
+        value.softwareSetComplianceStatus = try reader["softwareSetComplianceStatus"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.arn = try reader["arn"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.deviceCreationTags = try reader["deviceCreationTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -2619,89 +2653,13 @@ extension WorkSpacesThinClientClientTypes.MaintenanceWindow {
     static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.MaintenanceWindow {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = WorkSpacesThinClientClientTypes.MaintenanceWindow()
-        value.type = try reader["type"].readIfPresent()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.startTimeHour = try reader["startTimeHour"].readIfPresent()
         value.startTimeMinute = try reader["startTimeMinute"].readIfPresent()
         value.endTimeHour = try reader["endTimeHour"].readIfPresent()
         value.endTimeMinute = try reader["endTimeMinute"].readIfPresent()
         value.daysOfTheWeek = try reader["daysOfTheWeek"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WorkSpacesThinClientClientTypes.DayOfWeek>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.applyTimeOf = try reader["applyTimeOf"].readIfPresent()
-        return value
-    }
-}
-
-extension WorkSpacesThinClientClientTypes.Device {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.Device {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesThinClientClientTypes.Device()
-        value.id = try reader["id"].readIfPresent()
-        value.serialNumber = try reader["serialNumber"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.model = try reader["model"].readIfPresent()
-        value.environmentId = try reader["environmentId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.currentSoftwareSetId = try reader["currentSoftwareSetId"].readIfPresent()
-        value.currentSoftwareSetVersion = try reader["currentSoftwareSetVersion"].readIfPresent()
-        value.desiredSoftwareSetId = try reader["desiredSoftwareSetId"].readIfPresent()
-        value.pendingSoftwareSetId = try reader["pendingSoftwareSetId"].readIfPresent()
-        value.pendingSoftwareSetVersion = try reader["pendingSoftwareSetVersion"].readIfPresent()
-        value.softwareSetUpdateSchedule = try reader["softwareSetUpdateSchedule"].readIfPresent()
-        value.softwareSetComplianceStatus = try reader["softwareSetComplianceStatus"].readIfPresent()
-        value.softwareSetUpdateStatus = try reader["softwareSetUpdateStatus"].readIfPresent()
-        value.lastConnectedAt = try reader["lastConnectedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastPostureAt = try reader["lastPostureAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.arn = try reader["arn"].readIfPresent()
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WorkSpacesThinClientClientTypes.Environment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.Environment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesThinClientClientTypes.Environment()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.desktopArn = try reader["desktopArn"].readIfPresent()
-        value.desktopEndpoint = try reader["desktopEndpoint"].readIfPresent()
-        value.desktopType = try reader["desktopType"].readIfPresent()
-        value.activationCode = try reader["activationCode"].readIfPresent()
-        value.registeredDevicesCount = try reader["registeredDevicesCount"].readIfPresent()
-        value.softwareSetUpdateSchedule = try reader["softwareSetUpdateSchedule"].readIfPresent()
-        value.maintenanceWindow = try reader["maintenanceWindow"].readIfPresent(with: WorkSpacesThinClientClientTypes.MaintenanceWindow.read(from:))
-        value.softwareSetUpdateMode = try reader["softwareSetUpdateMode"].readIfPresent()
-        value.desiredSoftwareSetId = try reader["desiredSoftwareSetId"].readIfPresent()
-        value.pendingSoftwareSetId = try reader["pendingSoftwareSetId"].readIfPresent()
-        value.pendingSoftwareSetVersion = try reader["pendingSoftwareSetVersion"].readIfPresent()
-        value.softwareSetComplianceStatus = try reader["softwareSetComplianceStatus"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.arn = try reader["arn"].readIfPresent()
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.deviceCreationTags = try reader["deviceCreationTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WorkSpacesThinClientClientTypes.SoftwareSet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.SoftwareSet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesThinClientClientTypes.SoftwareSet()
-        value.id = try reader["id"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.releasedAt = try reader["releasedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.supportedUntil = try reader["supportedUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.validationStatus = try reader["validationStatus"].readIfPresent()
-        value.software = try reader["software"].readListIfPresent(memberReadingClosure: WorkSpacesThinClientClientTypes.Software.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.arn = try reader["arn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -2717,25 +2675,17 @@ extension WorkSpacesThinClientClientTypes.Software {
     }
 }
 
-extension WorkSpacesThinClientClientTypes.DeviceSummary {
+extension WorkSpacesThinClientClientTypes.SoftwareSet {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.DeviceSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesThinClientClientTypes.SoftwareSet {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesThinClientClientTypes.DeviceSummary()
+        var value = WorkSpacesThinClientClientTypes.SoftwareSet()
         value.id = try reader["id"].readIfPresent()
-        value.serialNumber = try reader["serialNumber"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.model = try reader["model"].readIfPresent()
-        value.environmentId = try reader["environmentId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.currentSoftwareSetId = try reader["currentSoftwareSetId"].readIfPresent()
-        value.desiredSoftwareSetId = try reader["desiredSoftwareSetId"].readIfPresent()
-        value.pendingSoftwareSetId = try reader["pendingSoftwareSetId"].readIfPresent()
-        value.softwareSetUpdateSchedule = try reader["softwareSetUpdateSchedule"].readIfPresent()
-        value.lastConnectedAt = try reader["lastConnectedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastPostureAt = try reader["lastPostureAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.version = try reader["version"].readIfPresent()
+        value.releasedAt = try reader["releasedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.supportedUntil = try reader["supportedUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.validationStatus = try reader["validationStatus"].readIfPresent()
+        value.software = try reader["software"].readListIfPresent(memberReadingClosure: WorkSpacesThinClientClientTypes.Software.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.arn = try reader["arn"].readIfPresent()
         return value
     }

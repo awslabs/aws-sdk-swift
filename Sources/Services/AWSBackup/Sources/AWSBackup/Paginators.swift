@@ -12,6 +12,98 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension BackupClient {
+    /// Paginate over `[ListBackupAccessPointsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListBackupAccessPointsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListBackupAccessPointsOutput`
+    public func listBackupAccessPointsPaginated(input: ListBackupAccessPointsInput) -> ClientRuntime.PaginatorSequence<ListBackupAccessPointsInput, ListBackupAccessPointsOutput> {
+        return ClientRuntime.PaginatorSequence<ListBackupAccessPointsInput, ListBackupAccessPointsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBackupAccessPoints(input:))
+    }
+}
+
+extension ListBackupAccessPointsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListBackupAccessPointsInput {
+        return ListBackupAccessPointsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListBackupAccessPointsInput, OperationStackOutput == ListBackupAccessPointsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listBackupAccessPointsPaginated`
+    /// to access the nested member `[BackupClientTypes.ListAccessPointsMember]`
+    /// - Returns: `[BackupClientTypes.ListAccessPointsMember]`
+    public func backupAccessPoints() async throws -> [BackupClientTypes.ListAccessPointsMember] {
+        return try await self.asyncCompactMap { item in item.backupAccessPoints }
+    }
+}
+extension BackupClient {
+    /// Paginate over `[ListBackupAccessPointsByRecoveryPointOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListBackupAccessPointsByRecoveryPointInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListBackupAccessPointsByRecoveryPointOutput`
+    public func listBackupAccessPointsByRecoveryPointPaginated(input: ListBackupAccessPointsByRecoveryPointInput) -> ClientRuntime.PaginatorSequence<ListBackupAccessPointsByRecoveryPointInput, ListBackupAccessPointsByRecoveryPointOutput> {
+        return ClientRuntime.PaginatorSequence<ListBackupAccessPointsByRecoveryPointInput, ListBackupAccessPointsByRecoveryPointOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBackupAccessPointsByRecoveryPoint(input:))
+    }
+}
+
+extension ListBackupAccessPointsByRecoveryPointInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListBackupAccessPointsByRecoveryPointInput {
+        return ListBackupAccessPointsByRecoveryPointInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            recoveryPointArn: self.recoveryPointArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListBackupAccessPointsByRecoveryPointInput, OperationStackOutput == ListBackupAccessPointsByRecoveryPointOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listBackupAccessPointsByRecoveryPointPaginated`
+    /// to access the nested member `[BackupClientTypes.ListAccessPointsMember]`
+    /// - Returns: `[BackupClientTypes.ListAccessPointsMember]`
+    public func backupAccessPoints() async throws -> [BackupClientTypes.ListAccessPointsMember] {
+        return try await self.asyncCompactMap { item in item.backupAccessPoints }
+    }
+}
+extension BackupClient {
+    /// Paginate over `[ListBackupAccessPointsByResourceOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListBackupAccessPointsByResourceInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListBackupAccessPointsByResourceOutput`
+    public func listBackupAccessPointsByResourcePaginated(input: ListBackupAccessPointsByResourceInput) -> ClientRuntime.PaginatorSequence<ListBackupAccessPointsByResourceInput, ListBackupAccessPointsByResourceOutput> {
+        return ClientRuntime.PaginatorSequence<ListBackupAccessPointsByResourceInput, ListBackupAccessPointsByResourceOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBackupAccessPointsByResource(input:))
+    }
+}
+
+extension ListBackupAccessPointsByResourceInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListBackupAccessPointsByResourceInput {
+        return ListBackupAccessPointsByResourceInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            resourceArn: self.resourceArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListBackupAccessPointsByResourceInput, OperationStackOutput == ListBackupAccessPointsByResourceOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listBackupAccessPointsByResourcePaginated`
+    /// to access the nested member `[BackupClientTypes.ListAccessPointsMember]`
+    /// - Returns: `[BackupClientTypes.ListAccessPointsMember]`
+    public func backupAccessPoints() async throws -> [BackupClientTypes.ListAccessPointsMember] {
+        return try await self.asyncCompactMap { item in item.backupAccessPoints }
+    }
+}
+extension BackupClient {
     /// Paginate over `[ListBackupJobsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -260,6 +352,7 @@ extension ListCopyJobsInput: ClientRuntime.PaginateToken {
             byParentJobId: self.byParentJobId,
             byResourceArn: self.byResourceArn,
             byResourceType: self.byResourceType,
+            bySourceRecoveryPointArn: self.bySourceRecoveryPointArn,
             byState: self.byState,
             maxResults: self.maxResults,
             nextToken: token
@@ -320,6 +413,41 @@ extension ListFrameworksInput: ClientRuntime.PaginateToken {
             maxResults: self.maxResults,
             nextToken: token
         )}
+}
+extension BackupClient {
+    /// Paginate over `[ListIndexedRecoveryPointsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListIndexedRecoveryPointsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListIndexedRecoveryPointsOutput`
+    public func listIndexedRecoveryPointsPaginated(input: ListIndexedRecoveryPointsInput) -> ClientRuntime.PaginatorSequence<ListIndexedRecoveryPointsInput, ListIndexedRecoveryPointsOutput> {
+        return ClientRuntime.PaginatorSequence<ListIndexedRecoveryPointsInput, ListIndexedRecoveryPointsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listIndexedRecoveryPoints(input:))
+    }
+}
+
+extension ListIndexedRecoveryPointsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListIndexedRecoveryPointsInput {
+        return ListIndexedRecoveryPointsInput(
+            createdAfter: self.createdAfter,
+            createdBefore: self.createdBefore,
+            indexStatus: self.indexStatus,
+            maxResults: self.maxResults,
+            nextToken: token,
+            resourceType: self.resourceType,
+            sourceResourceArn: self.sourceResourceArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListIndexedRecoveryPointsInput, OperationStackOutput == ListIndexedRecoveryPointsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listIndexedRecoveryPointsPaginated`
+    /// to access the nested member `[BackupClientTypes.IndexedRecoveryPoint]`
+    /// - Returns: `[BackupClientTypes.IndexedRecoveryPoint]`
+    public func indexedRecoveryPoints() async throws -> [BackupClientTypes.IndexedRecoveryPoint] {
+        return try await self.asyncCompactMap { item in item.indexedRecoveryPoints }
+    }
 }
 extension BackupClient {
     /// Paginate over `[ListLegalHoldsOutput]` results.
@@ -561,6 +689,37 @@ extension ListReportPlansInput: ClientRuntime.PaginateToken {
         )}
 }
 extension BackupClient {
+    /// Paginate over `[ListRestoreAccessBackupVaultsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListRestoreAccessBackupVaultsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListRestoreAccessBackupVaultsOutput`
+    public func listRestoreAccessBackupVaultsPaginated(input: ListRestoreAccessBackupVaultsInput) -> ClientRuntime.PaginatorSequence<ListRestoreAccessBackupVaultsInput, ListRestoreAccessBackupVaultsOutput> {
+        return ClientRuntime.PaginatorSequence<ListRestoreAccessBackupVaultsInput, ListRestoreAccessBackupVaultsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listRestoreAccessBackupVaults(input:))
+    }
+}
+
+extension ListRestoreAccessBackupVaultsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListRestoreAccessBackupVaultsInput {
+        return ListRestoreAccessBackupVaultsInput(
+            backupVaultName: self.backupVaultName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListRestoreAccessBackupVaultsInput, OperationStackOutput == ListRestoreAccessBackupVaultsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listRestoreAccessBackupVaultsPaginated`
+    /// to access the nested member `[BackupClientTypes.RestoreAccessBackupVaultListMember]`
+    /// - Returns: `[BackupClientTypes.RestoreAccessBackupVaultListMember]`
+    public func restoreAccessBackupVaults() async throws -> [BackupClientTypes.RestoreAccessBackupVaultListMember] {
+        return try await self.asyncCompactMap { item in item.restoreAccessBackupVaults }
+    }
+}
+extension BackupClient {
     /// Paginate over `[ListRestoreJobsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -582,6 +741,7 @@ extension ListRestoreJobsInput: ClientRuntime.PaginateToken {
             byCompleteBefore: self.byCompleteBefore,
             byCreatedAfter: self.byCreatedAfter,
             byCreatedBefore: self.byCreatedBefore,
+            byParentJobId: self.byParentJobId,
             byResourceType: self.byResourceType,
             byRestoreTestingPlanArn: self.byRestoreTestingPlanArn,
             byStatus: self.byStatus,
@@ -719,6 +879,82 @@ extension PaginatorSequence where OperationStackInput == ListRestoreTestingSelec
     }
 }
 extension BackupClient {
+    /// Paginate over `[ListScanJobsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListScanJobsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListScanJobsOutput`
+    public func listScanJobsPaginated(input: ListScanJobsInput) -> ClientRuntime.PaginatorSequence<ListScanJobsInput, ListScanJobsOutput> {
+        return ClientRuntime.PaginatorSequence<ListScanJobsInput, ListScanJobsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listScanJobs(input:))
+    }
+}
+
+extension ListScanJobsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListScanJobsInput {
+        return ListScanJobsInput(
+            byAccountId: self.byAccountId,
+            byBackupVaultName: self.byBackupVaultName,
+            byCompleteAfter: self.byCompleteAfter,
+            byCompleteBefore: self.byCompleteBefore,
+            byMalwareScanner: self.byMalwareScanner,
+            byRecoveryPointArn: self.byRecoveryPointArn,
+            byResourceArn: self.byResourceArn,
+            byResourceType: self.byResourceType,
+            byScanResultStatus: self.byScanResultStatus,
+            byState: self.byState,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListScanJobsInput, OperationStackOutput == ListScanJobsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listScanJobsPaginated`
+    /// to access the nested member `[BackupClientTypes.ScanJob]`
+    /// - Returns: `[BackupClientTypes.ScanJob]`
+    public func scanJobs() async throws -> [BackupClientTypes.ScanJob] {
+        return try await self.asyncCompactMap { item in item.scanJobs }
+    }
+}
+extension BackupClient {
+    /// Paginate over `[ListScanJobSummariesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListScanJobSummariesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListScanJobSummariesOutput`
+    public func listScanJobSummariesPaginated(input: ListScanJobSummariesInput) -> ClientRuntime.PaginatorSequence<ListScanJobSummariesInput, ListScanJobSummariesOutput> {
+        return ClientRuntime.PaginatorSequence<ListScanJobSummariesInput, ListScanJobSummariesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listScanJobSummaries(input:))
+    }
+}
+
+extension ListScanJobSummariesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListScanJobSummariesInput {
+        return ListScanJobSummariesInput(
+            accountId: self.accountId,
+            aggregationPeriod: self.aggregationPeriod,
+            malwareScanner: self.malwareScanner,
+            maxResults: self.maxResults,
+            nextToken: token,
+            resourceType: self.resourceType,
+            scanResultStatus: self.scanResultStatus,
+            state: self.state
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListScanJobSummariesInput, OperationStackOutput == ListScanJobSummariesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listScanJobSummariesPaginated`
+    /// to access the nested member `[BackupClientTypes.ScanJobSummary]`
+    /// - Returns: `[BackupClientTypes.ScanJobSummary]`
+    public func scanJobSummaries() async throws -> [BackupClientTypes.ScanJobSummary] {
+        return try await self.asyncCompactMap { item in item.scanJobSummaries }
+    }
+}
+extension BackupClient {
     /// Paginate over `[ListTagsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -739,4 +975,34 @@ extension ListTagsInput: ClientRuntime.PaginateToken {
             nextToken: token,
             resourceArn: self.resourceArn
         )}
+}
+extension BackupClient {
+    /// Paginate over `[ListTieringConfigurationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTieringConfigurationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTieringConfigurationsOutput`
+    public func listTieringConfigurationsPaginated(input: ListTieringConfigurationsInput) -> ClientRuntime.PaginatorSequence<ListTieringConfigurationsInput, ListTieringConfigurationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListTieringConfigurationsInput, ListTieringConfigurationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTieringConfigurations(input:))
+    }
+}
+
+extension ListTieringConfigurationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTieringConfigurationsInput {
+        return ListTieringConfigurationsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTieringConfigurationsInput, OperationStackOutput == ListTieringConfigurationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listTieringConfigurationsPaginated`
+    /// to access the nested member `[BackupClientTypes.TieringConfigurationsListMember]`
+    /// - Returns: `[BackupClientTypes.TieringConfigurationsListMember]`
+    public func tieringConfigurations() async throws -> [BackupClientTypes.TieringConfigurationsListMember] {
+        return try await self.asyncCompactMap { item in item.tieringConfigurations }
+    }
 }

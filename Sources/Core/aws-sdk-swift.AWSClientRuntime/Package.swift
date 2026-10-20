@@ -1,18 +1,18 @@
-// swift-tools-version: 5.9
+// swift-tools-version: 6.0
 
 import PackageDescription
 
-let sdkVersion: Version = "0.15.1"
-let smithySwiftVersion: Version = "0.54.0"
-let crtVersion: Version = "0.32.0"
+let sdkVersion: Version = "1.8.11"
+let smithySwiftVersion: Version = "0.259.0"
+let crtVersion: Version = "0.64.0"
 
 let package = Package(
     name: "AWSClientRuntime",
     platforms: [
-        .macOS(.v10_15),
-        .iOS(.v13),
-        .tvOS(.v13),
-        .watchOS(.v6)
+        .macOS(.v11),
+        .iOS(.v15),
+        .tvOS(.v15),
+        .watchOS(.v8),
     ],
     products: [
         .library(name: "AWSClientRuntime", targets: ["AWSClientRuntime"]),
@@ -20,9 +20,10 @@ let package = Package(
     dependencies: [
         .package(id: "aws-sdk-swift.AWSSDKCommon", exact: sdkVersion),
         .package(id: "aws-sdk-swift.AWSSDKHTTPAuth", exact: sdkVersion),
-        .package(id: "aws-sdk-swift.AWSSDKIdentity", exact: sdkVersion),
+        .package(id: "aws-sdk-swift.AWSSDKChecksums", exact: sdkVersion),
+        .package(id: "aws-sdk-swift.AWSSDKDynamic", exact: sdkVersion),
         .package(url: "https://github.com/awslabs/aws-crt-swift", exact: crtVersion),
-        .package(url: "https://github.com/awslabs/smithy-swift", exact: smithySwiftVersion),
+        .package(url: "https://github.com/smithy-lang/smithy-swift", exact: smithySwiftVersion),
     ],
     targets: [
         .target(
@@ -30,14 +31,17 @@ let package = Package(
             dependencies: [
                 .product(name: "AwsCommonRuntimeKit", package: "aws-crt-swift"),
                 .product(name: "ClientRuntime", package: "smithy-swift"),
+                .product(name: "SmithyIdentityAPI", package: "smithy-swift"),
+                .product(name: "SmithyIdentity", package: "smithy-swift"),
                 .product(name: "SmithyRetriesAPI", package: "smithy-swift"),
                 .product(name: "SmithyRetries", package: "smithy-swift"),
-                .product(name: "SmithyEventStreamsAPI", package: "smithy-swift"),
-                .product(name: "SmithyEventStreamsAuthAPI", package: "smithy-swift"),
+                .product(name: "SmithyTimestamps", package: "smithy-swift"),
                 .product(name: "AWSSDKCommon", package: "aws-sdk-swift.AWSSDKCommon"),
                 .product(name: "AWSSDKHTTPAuth", package: "aws-sdk-swift.AWSSDKHTTPAuth"),
-                .product(name: "AWSSDKIdentity", package: "aws-sdk-swift.AWSSDKIdentity"),
+                .product(name: "AWSSDKChecksums", package: "aws-sdk-swift.AWSSDKChecksums"),
+                .product(name: "AWSSDKDynamic", package: "aws-sdk-swift.AWSSDKDynamic"),
             ],
+            path: "Sources/AWSClientRuntime",
             resources: [.process("Resources")]
         ),
         .testTarget(
@@ -48,6 +52,7 @@ let package = Package(
                 .product(name: "SmithyTestUtil", package: "smithy-swift"),
                 .product(name: "AWSSDKCommon", package: "aws-sdk-swift.AWSSDKCommon"),
             ],
+            path: "Tests/AWSClientRuntimeTests",
             resources: [.process("Resources")]
         ),
     ]

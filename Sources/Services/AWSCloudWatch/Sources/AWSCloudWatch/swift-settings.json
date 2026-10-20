@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.cloudwatch#GraniteServiceVersion20100801",
+    "modelPath": "codegen/sdk-codegen/aws-models/cloudwatch.json"
+}

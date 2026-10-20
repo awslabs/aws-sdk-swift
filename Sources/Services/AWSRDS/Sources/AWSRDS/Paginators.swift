@@ -449,6 +449,38 @@ extension PaginatorSequence where OperationStackInput == DescribeDBLogFilesInput
     }
 }
 extension RDSClient {
+    /// Paginate over `[DescribeDBMajorEngineVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeDBMajorEngineVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeDBMajorEngineVersionsOutput`
+    public func describeDBMajorEngineVersionsPaginated(input: DescribeDBMajorEngineVersionsInput) -> ClientRuntime.PaginatorSequence<DescribeDBMajorEngineVersionsInput, DescribeDBMajorEngineVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeDBMajorEngineVersionsInput, DescribeDBMajorEngineVersionsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeDBMajorEngineVersions(input:))
+    }
+}
+
+extension DescribeDBMajorEngineVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeDBMajorEngineVersionsInput {
+        return DescribeDBMajorEngineVersionsInput(
+            engine: self.engine,
+            majorEngineVersion: self.majorEngineVersion,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeDBMajorEngineVersionsInput, OperationStackOutput == DescribeDBMajorEngineVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeDBMajorEngineVersionsPaginated`
+    /// to access the nested member `[RDSClientTypes.DBMajorEngineVersion]`
+    /// - Returns: `[RDSClientTypes.DBMajorEngineVersion]`
+    public func dbMajorEngineVersions() async throws -> [RDSClientTypes.DBMajorEngineVersion] {
+        return try await self.asyncCompactMap { item in item.dbMajorEngineVersions }
+    }
+}
+extension RDSClient {
     /// Paginate over `[DescribeDBParameterGroupsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -812,6 +844,38 @@ extension PaginatorSequence where OperationStackInput == DescribeDBSubnetGroupsI
     /// - Returns: `[RDSClientTypes.DBSubnetGroup]`
     public func dbSubnetGroups() async throws -> [RDSClientTypes.DBSubnetGroup] {
         return try await self.asyncCompactMap { item in item.dbSubnetGroups }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeEngineDefaultClusterParametersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeEngineDefaultClusterParametersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeEngineDefaultClusterParametersOutput`
+    public func describeEngineDefaultClusterParametersPaginated(input: DescribeEngineDefaultClusterParametersInput) -> ClientRuntime.PaginatorSequence<DescribeEngineDefaultClusterParametersInput, DescribeEngineDefaultClusterParametersOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeEngineDefaultClusterParametersInput, DescribeEngineDefaultClusterParametersOutput>(input: input, inputKey: \.marker, outputKey: \.engineDefaults?.marker, paginationFunction: self.describeEngineDefaultClusterParameters(input:))
+    }
+}
+
+extension DescribeEngineDefaultClusterParametersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeEngineDefaultClusterParametersInput {
+        return DescribeEngineDefaultClusterParametersInput(
+            dbParameterGroupFamily: self.dbParameterGroupFamily,
+            filters: self.filters,
+            marker: token,
+            maxRecords: self.maxRecords
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeEngineDefaultClusterParametersInput, OperationStackOutput == DescribeEngineDefaultClusterParametersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeEngineDefaultClusterParametersPaginated`
+    /// to access the nested member `[RDSClientTypes.Parameter]`
+    /// - Returns: `[RDSClientTypes.Parameter]`
+    public func parameters() async throws -> [RDSClientTypes.Parameter] {
+        return try await self.asyncCompactMap { item in item.engineDefaults?.parameters }
     }
 }
 extension RDSClient {
@@ -1223,6 +1287,41 @@ extension PaginatorSequence where OperationStackInput == DescribeReservedDBInsta
     /// - Returns: `[RDSClientTypes.ReservedDBInstancesOffering]`
     public func reservedDBInstancesOfferings() async throws -> [RDSClientTypes.ReservedDBInstancesOffering] {
         return try await self.asyncCompactMap { item in item.reservedDBInstancesOfferings }
+    }
+}
+extension RDSClient {
+    /// Paginate over `[DescribeServerlessV2PlatformVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeServerlessV2PlatformVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeServerlessV2PlatformVersionsOutput`
+    public func describeServerlessV2PlatformVersionsPaginated(input: DescribeServerlessV2PlatformVersionsInput) -> ClientRuntime.PaginatorSequence<DescribeServerlessV2PlatformVersionsInput, DescribeServerlessV2PlatformVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeServerlessV2PlatformVersionsInput, DescribeServerlessV2PlatformVersionsOutput>(input: input, inputKey: \.marker, outputKey: \.marker, paginationFunction: self.describeServerlessV2PlatformVersions(input:))
+    }
+}
+
+extension DescribeServerlessV2PlatformVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeServerlessV2PlatformVersionsInput {
+        return DescribeServerlessV2PlatformVersionsInput(
+            defaultOnly: self.defaultOnly,
+            engine: self.engine,
+            filters: self.filters,
+            includeAll: self.includeAll,
+            marker: token,
+            maxRecords: self.maxRecords,
+            serverlessV2PlatformVersion: self.serverlessV2PlatformVersion
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeServerlessV2PlatformVersionsInput, OperationStackOutput == DescribeServerlessV2PlatformVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeServerlessV2PlatformVersionsPaginated`
+    /// to access the nested member `[RDSClientTypes.ServerlessV2PlatformVersionInfo]`
+    /// - Returns: `[RDSClientTypes.ServerlessV2PlatformVersionInfo]`
+    public func serverlessV2PlatformVersions() async throws -> [RDSClientTypes.ServerlessV2PlatformVersionInfo] {
+        return try await self.asyncCompactMap { item in item.serverlessV2PlatformVersions }
     }
 }
 extension RDSClient {

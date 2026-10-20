@@ -26,17 +26,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// The operation did not succeed because of an unauthorized access attempt.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -46,14 +46,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -167,8 +166,7 @@ extension CodeartifactClientTypes {
             hashes: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.hashes = hashes
             self.name = name
             self.size = size
@@ -271,19 +269,18 @@ extension CodeartifactClientTypes {
         /// * Python, NuGet, Ruby, and Cargo package versions do not contain a corresponding component, package versions of those formats do not have a namespace.
         public var namespace: Swift.String?
         /// The name of the associated package.
-        public var package: Swift.String?
+        public var `package`: Swift.String?
 
         public init(
             associationType: CodeartifactClientTypes.PackageGroupAssociationType? = nil,
             format: CodeartifactClientTypes.PackageFormat? = nil,
             namespace: Swift.String? = nil,
-            package: Swift.String? = nil
-        )
-        {
+            `package`: Swift.String? = nil
+        ) {
             self.associationType = associationType
             self.format = format
             self.namespace = namespace
-            self.package = package
+            self.`package` = `package`
         }
     }
 }
@@ -293,7 +290,7 @@ extension CodeartifactClientTypes {
     public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case asset
         case domain
-        case package
+        case `package`
         case packageVersion
         case repository
         case sdkUnknown(Swift.String)
@@ -327,9 +324,9 @@ extension CodeartifactClientTypes {
 }
 
 /// The operation did not succeed because prerequisites are not met.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -343,16 +340,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: CodeartifactClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -360,9 +356,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// The operation did not succeed because of an error that occurred inside CodeArtifact.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -372,22 +368,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation did not succeed because the resource requested is not found in the service.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -401,16 +396,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: CodeartifactClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -418,9 +412,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The operation did not succeed because it would have exceeded a service limit for your account.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -434,16 +428,15 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: CodeartifactClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -451,9 +444,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The operation did not succeed because too many requests are sent to the service.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The time period, in seconds, to wait before retrying the request.
@@ -465,15 +458,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -518,9 +510,9 @@ extension CodeartifactClientTypes {
 }
 
 /// The operation did not succeed because a parameter in the request was sent with an invalid value.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         ///
@@ -532,15 +524,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: CodeartifactClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -584,8 +575,7 @@ public struct AssociateExternalConnectionInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         externalConnection: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.externalConnection = externalConnection
@@ -650,8 +640,7 @@ extension CodeartifactClientTypes {
             externalConnectionName: Swift.String? = nil,
             packageFormat: CodeartifactClientTypes.PackageFormat? = nil,
             status: CodeartifactClientTypes.ExternalConnectionStatus? = nil
-        )
-        {
+        ) {
             self.externalConnectionName = externalConnectionName
             self.packageFormat = packageFormat
             self.status = status
@@ -668,8 +657,7 @@ extension CodeartifactClientTypes {
 
         public init(
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.repositoryName = repositoryName
         }
     }
@@ -708,8 +696,7 @@ extension CodeartifactClientTypes {
             externalConnections: [CodeartifactClientTypes.RepositoryExternalConnectionInfo]? = nil,
             name: Swift.String? = nil,
             upstreams: [CodeartifactClientTypes.UpstreamRepositoryInfo]? = nil
-        )
-        {
+        ) {
             self.administratorAccount = administratorAccount
             self.arn = arn
             self.createdTime = createdTime
@@ -729,8 +716,7 @@ public struct AssociateExternalConnectionOutput: Swift.Sendable {
 
     public init(
         repository: CodeartifactClientTypes.RepositoryDescription? = nil
-    )
-    {
+    ) {
         self.repository = repository
     }
 }
@@ -772,7 +758,7 @@ public struct CopyPackageVersionsInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package that contains the versions to be copied.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the package versions to be copied.
     /// This member is required.
     public var sourceRepository: Swift.String?
@@ -789,12 +775,11 @@ public struct CopyPackageVersionsInput: Swift.Sendable {
         format: CodeartifactClientTypes.PackageFormat? = nil,
         includeFromUpstream: Swift.Bool? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         sourceRepository: Swift.String? = nil,
         versionRevisions: [Swift.String: Swift.String]? = nil,
         versions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.allowOverwrite = allowOverwrite
         self.destinationRepository = destinationRepository
         self.domain = domain
@@ -802,7 +787,7 @@ public struct CopyPackageVersionsInput: Swift.Sendable {
         self.format = format
         self.includeFromUpstream = includeFromUpstream
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.sourceRepository = sourceRepository
         self.versionRevisions = versionRevisions
         self.versions = versions
@@ -874,8 +859,7 @@ extension CodeartifactClientTypes {
         public init(
             errorCode: CodeartifactClientTypes.PackageVersionErrorCode? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -935,8 +919,7 @@ extension CodeartifactClientTypes {
         public init(
             revision: Swift.String? = nil,
             status: CodeartifactClientTypes.PackageVersionStatus? = nil
-        )
-        {
+        ) {
             self.revision = revision
             self.status = status
         }
@@ -964,8 +947,7 @@ public struct CopyPackageVersionsOutput: Swift.Sendable {
     public init(
         failedVersions: [Swift.String: CodeartifactClientTypes.PackageVersionError]? = nil,
         successfulVersions: [Swift.String: CodeartifactClientTypes.SuccessfulPackageVersionInfo]? = nil
-    )
-    {
+    ) {
         self.failedVersions = failedVersions
         self.successfulVersions = successfulVersions
     }
@@ -985,8 +967,7 @@ extension CodeartifactClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1006,8 +987,7 @@ public struct CreateDomainInput: Swift.Sendable {
         domain: Swift.String? = nil,
         encryptionKey: Swift.String? = nil,
         tags: [CodeartifactClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.encryptionKey = encryptionKey
         self.tags = tags
@@ -1076,8 +1056,7 @@ extension CodeartifactClientTypes {
             repositoryCount: Swift.Int = 0,
             s3BucketArn: Swift.String? = nil,
             status: CodeartifactClientTypes.DomainStatus? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.assetSizeBytes = assetSizeBytes
             self.createdTime = createdTime
@@ -1097,8 +1076,7 @@ public struct CreateDomainOutput: Swift.Sendable {
 
     public init(
         domain: CodeartifactClientTypes.DomainDescription? = nil
-    )
-    {
+    ) {
         self.domain = domain
     }
 }
@@ -1126,8 +1104,7 @@ public struct CreatePackageGroupInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         packageGroup: Swift.String? = nil,
         tags: [CodeartifactClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.contactInfo = contactInfo
         self.description = description
         self.domain = domain
@@ -1216,8 +1193,7 @@ extension CodeartifactClientTypes {
         public init(
             arn: Swift.String? = nil,
             pattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.pattern = pattern
         }
@@ -1242,8 +1218,7 @@ extension CodeartifactClientTypes {
             inheritedFrom: CodeartifactClientTypes.PackageGroupReference? = nil,
             mode: CodeartifactClientTypes.PackageGroupOriginRestrictionMode? = nil,
             repositoriesCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.effectiveMode = effectiveMode
             self.inheritedFrom = inheritedFrom
             self.mode = mode
@@ -1261,8 +1236,7 @@ extension CodeartifactClientTypes {
 
         public init(
             restrictions: [Swift.String: CodeartifactClientTypes.PackageGroupOriginRestriction]? = nil
-        )
-        {
+        ) {
             self.restrictions = restrictions
         }
     }
@@ -1301,8 +1275,7 @@ extension CodeartifactClientTypes {
             originConfiguration: CodeartifactClientTypes.PackageGroupOriginConfiguration? = nil,
             parent: CodeartifactClientTypes.PackageGroupReference? = nil,
             pattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.contactInfo = contactInfo
             self.createdTime = createdTime
@@ -1322,8 +1295,7 @@ public struct CreatePackageGroupOutput: Swift.Sendable {
 
     public init(
         packageGroup: CodeartifactClientTypes.PackageGroupDescription? = nil
-    )
-    {
+    ) {
         self.packageGroup = packageGroup
     }
 }
@@ -1338,8 +1310,7 @@ extension CodeartifactClientTypes {
 
         public init(
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.repositoryName = repositoryName
         }
     }
@@ -1368,8 +1339,7 @@ public struct CreateRepositoryInput: Swift.Sendable {
         repository: Swift.String? = nil,
         tags: [CodeartifactClientTypes.Tag]? = nil,
         upstreams: [CodeartifactClientTypes.UpstreamRepository]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.domain = domain
         self.domainOwner = domainOwner
@@ -1385,8 +1355,7 @@ public struct CreateRepositoryOutput: Swift.Sendable {
 
     public init(
         repository: CodeartifactClientTypes.RepositoryDescription? = nil
-    )
-    {
+    ) {
         self.repository = repository
     }
 }
@@ -1401,8 +1370,7 @@ public struct DeleteDomainInput: Swift.Sendable {
     public init(
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
     }
@@ -1414,8 +1382,7 @@ public struct DeleteDomainOutput: Swift.Sendable {
 
     public init(
         domain: CodeartifactClientTypes.DomainDescription? = nil
-    )
-    {
+    ) {
         self.domain = domain
     }
 }
@@ -1433,8 +1400,7 @@ public struct DeleteDomainPermissionsPolicyInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         policyRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.policyRevision = policyRevision
@@ -1456,8 +1422,7 @@ extension CodeartifactClientTypes {
             document: Swift.String? = nil,
             resourceArn: Swift.String? = nil,
             revision: Swift.String? = nil
-        )
-        {
+        ) {
             self.document = document
             self.resourceArn = resourceArn
             self.revision = revision
@@ -1471,8 +1436,7 @@ public struct DeleteDomainPermissionsPolicyOutput: Swift.Sendable {
 
     public init(
         policy: CodeartifactClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1507,7 +1471,7 @@ public struct DeletePackageInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package to delete.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the package to delete.
     /// This member is required.
     public var repository: Swift.String?
@@ -1517,15 +1481,14 @@ public struct DeletePackageInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
     }
 }
@@ -1544,8 +1507,7 @@ extension CodeartifactClientTypes {
         public init(
             publish: CodeartifactClientTypes.AllowPublish? = nil,
             upstream: CodeartifactClientTypes.AllowUpstream? = nil
-        )
-        {
+        ) {
             self.publish = publish
             self.upstream = upstream
         }
@@ -1561,8 +1523,7 @@ extension CodeartifactClientTypes {
 
         public init(
             restrictions: CodeartifactClientTypes.PackageOriginRestrictions? = nil
-        )
-        {
+        ) {
             self.restrictions = restrictions
         }
     }
@@ -1587,19 +1548,18 @@ extension CodeartifactClientTypes {
         /// A [PackageOriginConfiguration](https://docs.aws.amazon.com/codeartifact/latest/APIReference/API_PackageOriginConfiguration.html) object that contains a [PackageOriginRestrictions](https://docs.aws.amazon.com/codeartifact/latest/APIReference/API_PackageOriginRestrictions.html) object that contains information about the upstream and publish package origin restrictions.
         public var originConfiguration: CodeartifactClientTypes.PackageOriginConfiguration?
         /// The name of the package.
-        public var package: Swift.String?
+        public var `package`: Swift.String?
 
         public init(
             format: CodeartifactClientTypes.PackageFormat? = nil,
             namespace: Swift.String? = nil,
             originConfiguration: CodeartifactClientTypes.PackageOriginConfiguration? = nil,
-            package: Swift.String? = nil
-        )
-        {
+            `package`: Swift.String? = nil
+        ) {
             self.format = format
             self.namespace = namespace
             self.originConfiguration = originConfiguration
-            self.package = package
+            self.`package` = `package`
         }
     }
 }
@@ -1610,8 +1570,7 @@ public struct DeletePackageOutput: Swift.Sendable {
 
     public init(
         deletedPackage: CodeartifactClientTypes.PackageSummary? = nil
-    )
-    {
+    ) {
         self.deletedPackage = deletedPackage
     }
 }
@@ -1630,8 +1589,7 @@ public struct DeletePackageGroupInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         packageGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.packageGroup = packageGroup
@@ -1644,8 +1602,7 @@ public struct DeletePackageGroupOutput: Swift.Sendable {
 
     public init(
         packageGroup: CodeartifactClientTypes.PackageGroupDescription? = nil
-    )
-    {
+    ) {
         self.packageGroup = packageGroup
     }
 }
@@ -1682,7 +1639,7 @@ public struct DeletePackageVersionsInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package with the versions to delete.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the package versions to delete.
     /// This member is required.
     public var repository: Swift.String?
@@ -1696,17 +1653,16 @@ public struct DeletePackageVersionsInput: Swift.Sendable {
         expectedStatus: CodeartifactClientTypes.PackageVersionStatus? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil,
         versions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.expectedStatus = expectedStatus
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
         self.versions = versions
     }
@@ -1733,8 +1689,7 @@ public struct DeletePackageVersionsOutput: Swift.Sendable {
     public init(
         failedVersions: [Swift.String: CodeartifactClientTypes.PackageVersionError]? = nil,
         successfulVersions: [Swift.String: CodeartifactClientTypes.SuccessfulPackageVersionInfo]? = nil
-    )
-    {
+    ) {
         self.failedVersions = failedVersions
         self.successfulVersions = successfulVersions
     }
@@ -1754,8 +1709,7 @@ public struct DeleteRepositoryInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.repository = repository
@@ -1768,8 +1722,7 @@ public struct DeleteRepositoryOutput: Swift.Sendable {
 
     public init(
         repository: CodeartifactClientTypes.RepositoryDescription? = nil
-    )
-    {
+    ) {
         self.repository = repository
     }
 }
@@ -1791,8 +1744,7 @@ public struct DeleteRepositoryPermissionsPolicyInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         policyRevision: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.policyRevision = policyRevision
@@ -1806,8 +1758,7 @@ public struct DeleteRepositoryPermissionsPolicyOutput: Swift.Sendable {
 
     public init(
         policy: CodeartifactClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1822,8 +1773,7 @@ public struct DescribeDomainInput: Swift.Sendable {
     public init(
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
     }
@@ -1835,8 +1785,7 @@ public struct DescribeDomainOutput: Swift.Sendable {
 
     public init(
         domain: CodeartifactClientTypes.DomainDescription? = nil
-    )
-    {
+    ) {
         self.domain = domain
     }
 }
@@ -1871,7 +1820,7 @@ public struct DescribePackageInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the requested package.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the requested package.
     /// This member is required.
     public var repository: Swift.String?
@@ -1881,15 +1830,14 @@ public struct DescribePackageInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
     }
 }
@@ -1920,8 +1868,7 @@ extension CodeartifactClientTypes {
             name: Swift.String? = nil,
             namespace: Swift.String? = nil,
             originConfiguration: CodeartifactClientTypes.PackageOriginConfiguration? = nil
-        )
-        {
+        ) {
             self.format = format
             self.name = name
             self.namespace = namespace
@@ -1933,13 +1880,12 @@ extension CodeartifactClientTypes {
 public struct DescribePackageOutput: Swift.Sendable {
     /// A [PackageDescription](https://docs.aws.amazon.com/codeartifact/latest/APIReference/API_PackageDescription.html) object that contains information about the requested package.
     /// This member is required.
-    public var package: CodeartifactClientTypes.PackageDescription?
+    public var `package`: CodeartifactClientTypes.PackageDescription?
 
     public init(
-        package: CodeartifactClientTypes.PackageDescription? = nil
-    )
-    {
-        self.package = package
+        `package`: CodeartifactClientTypes.PackageDescription? = nil
+    ) {
+        self.`package` = `package`
     }
 }
 
@@ -1957,8 +1903,7 @@ public struct DescribePackageGroupInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         packageGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.packageGroup = packageGroup
@@ -1971,8 +1916,7 @@ public struct DescribePackageGroupOutput: Swift.Sendable {
 
     public init(
         packageGroup: CodeartifactClientTypes.PackageGroupDescription? = nil
-    )
-    {
+    ) {
         self.packageGroup = packageGroup
     }
 }
@@ -2007,7 +1951,7 @@ public struct DescribePackageVersionInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the requested package version.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// A string that contains the package version (for example, 3.5.2).
     /// This member is required.
     public var packageVersion: Swift.String?
@@ -2020,16 +1964,15 @@ public struct DescribePackageVersionInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.packageVersion = packageVersion
         self.repository = repository
     }
@@ -2047,8 +1990,7 @@ extension CodeartifactClientTypes {
         public init(
             name: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.url = url
         }
@@ -2067,8 +2009,7 @@ extension CodeartifactClientTypes {
         public init(
             externalConnectionName: Swift.String? = nil,
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.externalConnectionName = externalConnectionName
             self.repositoryName = repositoryName
         }
@@ -2119,8 +2060,7 @@ extension CodeartifactClientTypes {
         public init(
             domainEntryPoint: CodeartifactClientTypes.DomainEntryPoint? = nil,
             originType: CodeartifactClientTypes.PackageVersionOriginType? = nil
-        )
-        {
+        ) {
             self.domainEntryPoint = domainEntryPoint
             self.originType = originType
         }
@@ -2180,8 +2120,7 @@ extension CodeartifactClientTypes {
             status: CodeartifactClientTypes.PackageVersionStatus? = nil,
             summary: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.displayName = displayName
             self.format = format
             self.homePage = homePage
@@ -2206,8 +2145,7 @@ public struct DescribePackageVersionOutput: Swift.Sendable {
 
     public init(
         packageVersion: CodeartifactClientTypes.PackageVersionDescription? = nil
-    )
-    {
+    ) {
         self.packageVersion = packageVersion
     }
 }
@@ -2226,8 +2164,7 @@ public struct DescribeRepositoryInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.repository = repository
@@ -2240,8 +2177,7 @@ public struct DescribeRepositoryOutput: Swift.Sendable {
 
     public init(
         repository: CodeartifactClientTypes.RepositoryDescription? = nil
-    )
-    {
+    ) {
         self.repository = repository
     }
 }
@@ -2264,8 +2200,7 @@ public struct DisassociateExternalConnectionInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         externalConnection: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.externalConnection = externalConnection
@@ -2279,8 +2214,7 @@ public struct DisassociateExternalConnectionOutput: Swift.Sendable {
 
     public init(
         repository: CodeartifactClientTypes.RepositoryDescription? = nil
-    )
-    {
+    ) {
         self.repository = repository
     }
 }
@@ -2317,7 +2251,7 @@ public struct DisposePackageVersionsInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package with the versions you want to dispose.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the package versions you want to dispose.
     /// This member is required.
     public var repository: Swift.String?
@@ -2333,18 +2267,17 @@ public struct DisposePackageVersionsInput: Swift.Sendable {
         expectedStatus: CodeartifactClientTypes.PackageVersionStatus? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil,
         versionRevisions: [Swift.String: Swift.String]? = nil,
         versions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.expectedStatus = expectedStatus
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
         self.versionRevisions = versionRevisions
         self.versions = versions
@@ -2372,8 +2305,7 @@ public struct DisposePackageVersionsOutput: Swift.Sendable {
     public init(
         failedVersions: [Swift.String: CodeartifactClientTypes.PackageVersionError]? = nil,
         successfulVersions: [Swift.String: CodeartifactClientTypes.SuccessfulPackageVersionInfo]? = nil
-    )
-    {
+    ) {
         self.failedVersions = failedVersions
         self.successfulVersions = successfulVersions
     }
@@ -2409,21 +2341,20 @@ public struct GetAssociatedPackageGroupInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The package from which to get the associated package group.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
 
     public init(
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil
-    )
-    {
+        `package`: Swift.String? = nil
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
     }
 }
 
@@ -2436,8 +2367,7 @@ public struct GetAssociatedPackageGroupOutput: Swift.Sendable {
     public init(
         associationType: CodeartifactClientTypes.PackageGroupAssociationType? = nil,
         packageGroup: CodeartifactClientTypes.PackageGroupDescription? = nil
-    )
-    {
+    ) {
         self.associationType = associationType
         self.packageGroup = packageGroup
     }
@@ -2456,8 +2386,7 @@ public struct GetAuthorizationTokenInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         durationSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.durationSeconds = durationSeconds
@@ -2473,8 +2402,7 @@ public struct GetAuthorizationTokenOutput: Swift.Sendable {
     public init(
         authorizationToken: Swift.String? = nil,
         expiration: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.authorizationToken = authorizationToken
         self.expiration = expiration
     }
@@ -2496,8 +2424,7 @@ public struct GetDomainPermissionsPolicyInput: Swift.Sendable {
     public init(
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
     }
@@ -2509,8 +2436,7 @@ public struct GetDomainPermissionsPolicyOutput: Swift.Sendable {
 
     public init(
         policy: CodeartifactClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -2548,7 +2474,7 @@ public struct GetPackageVersionAssetInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package that contains the requested asset.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// A string that contains the package version (for example, 3.5.2).
     /// This member is required.
     public var packageVersion: Swift.String?
@@ -2564,18 +2490,17 @@ public struct GetPackageVersionAssetInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         packageVersionRevision: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.asset = asset
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.packageVersion = packageVersion
         self.packageVersionRevision = packageVersionRevision
         self.repository = repository
@@ -2593,12 +2518,11 @@ public struct GetPackageVersionAssetOutput: Swift.Sendable {
     public var packageVersionRevision: Swift.String?
 
     public init(
-        asset: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8)),
+        asset: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: "")),
         assetName: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         packageVersionRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.asset = asset
         self.assetName = assetName
         self.packageVersion = packageVersion
@@ -2636,7 +2560,7 @@ public struct GetPackageVersionReadmeInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package version that contains the requested readme file.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// A string that contains the package version (for example, 3.5.2).
     /// This member is required.
     public var packageVersion: Swift.String?
@@ -2649,16 +2573,15 @@ public struct GetPackageVersionReadmeInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.packageVersion = packageVersion
         self.repository = repository
     }
@@ -2678,7 +2601,7 @@ public struct GetPackageVersionReadmeOutput: Swift.Sendable {
     /// * Python, NuGet, Ruby, and Cargo package versions do not contain a corresponding component, package versions of those formats do not have a namespace.
     public var namespace: Swift.String?
     /// The name of the package that contains the returned readme file.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The text of the returned readme file.
     public var readme: Swift.String?
     /// The version of the package with the requested readme file.
@@ -2689,15 +2612,14 @@ public struct GetPackageVersionReadmeOutput: Swift.Sendable {
     public init(
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         readme: Swift.String? = nil,
         version: Swift.String? = nil,
         versionRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.readme = readme
         self.version = version
         self.versionRevision = versionRevision
@@ -2754,8 +2676,7 @@ public struct GetRepositoryEndpointInput: Swift.Sendable {
         endpointType: CodeartifactClientTypes.EndpointType? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.endpointType = endpointType
@@ -2770,8 +2691,7 @@ public struct GetRepositoryEndpointOutput: Swift.Sendable {
 
     public init(
         repositoryEndpoint: Swift.String? = nil
-    )
-    {
+    ) {
         self.repositoryEndpoint = repositoryEndpoint
     }
 }
@@ -2790,8 +2710,7 @@ public struct GetRepositoryPermissionsPolicyInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.repository = repository
@@ -2804,8 +2723,7 @@ public struct GetRepositoryPermissionsPolicyOutput: Swift.Sendable {
 
     public init(
         policy: CodeartifactClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -2834,8 +2752,7 @@ public struct ListAllowedRepositoriesForGroupInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         originRestrictionType: CodeartifactClientTypes.PackageGroupOriginRestrictionType? = nil,
         packageGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.maxResults = maxResults
@@ -2854,8 +2771,7 @@ public struct ListAllowedRepositoriesForGroupOutput: Swift.Sendable {
     public init(
         allowedRepositories: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowedRepositories = allowedRepositories
         self.nextToken = nextToken
     }
@@ -2884,8 +2800,7 @@ public struct ListAssociatedPackagesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         packageGroup: Swift.String? = nil,
         preview: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.maxResults = maxResults
@@ -2904,8 +2819,7 @@ public struct ListAssociatedPackagesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packages: [CodeartifactClientTypes.AssociatedPackage]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packages = packages
     }
@@ -2920,8 +2834,7 @@ public struct ListDomainsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2951,8 +2864,7 @@ extension CodeartifactClientTypes {
             name: Swift.String? = nil,
             owner: Swift.String? = nil,
             status: CodeartifactClientTypes.DomainStatus? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdTime = createdTime
             self.encryptionKey = encryptionKey
@@ -2972,8 +2884,7 @@ public struct ListDomainsOutput: Swift.Sendable {
     public init(
         domains: [CodeartifactClientTypes.DomainSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domains = domains
         self.nextToken = nextToken
     }
@@ -2998,8 +2909,7 @@ public struct ListPackageGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         `prefix`: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.maxResults = maxResults
@@ -3041,8 +2951,7 @@ extension CodeartifactClientTypes {
             originConfiguration: CodeartifactClientTypes.PackageGroupOriginConfiguration? = nil,
             parent: CodeartifactClientTypes.PackageGroupReference? = nil,
             pattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.contactInfo = contactInfo
             self.createdTime = createdTime
@@ -3065,8 +2974,7 @@ public struct ListPackageGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packageGroups: [CodeartifactClientTypes.PackageGroupSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageGroups = packageGroups
     }
@@ -3115,8 +3023,7 @@ public struct ListPackagesInput: Swift.Sendable {
         publish: CodeartifactClientTypes.AllowPublish? = nil,
         repository: Swift.String? = nil,
         upstream: CodeartifactClientTypes.AllowUpstream? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
@@ -3139,8 +3046,7 @@ public struct ListPackagesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packages: [CodeartifactClientTypes.PackageSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packages = packages
     }
@@ -3180,7 +3086,7 @@ public struct ListPackageVersionAssetsInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The name of the package that contains the requested package version assets.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// A string that contains the package version (for example, 3.5.2).
     /// This member is required.
     public var packageVersion: Swift.String?
@@ -3195,18 +3101,17 @@ public struct ListPackageVersionAssetsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.maxResults = maxResults
         self.namespace = namespace
         self.nextToken = nextToken
-        self.package = package
+        self.`package` = `package`
         self.packageVersion = packageVersion
         self.repository = repository
     }
@@ -3230,7 +3135,7 @@ public struct ListPackageVersionAssetsOutput: Swift.Sendable {
     /// If there are additional results, this is the token for the next set of results.
     public var nextToken: Swift.String?
     /// The name of the package that contains the requested package version assets.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The version of the package associated with the requested assets.
     public var version: Swift.String?
     /// The current revision associated with the package version.
@@ -3241,16 +3146,15 @@ public struct ListPackageVersionAssetsOutput: Swift.Sendable {
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         version: Swift.String? = nil,
         versionRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.assets = assets
         self.format = format
         self.namespace = namespace
         self.nextToken = nextToken
-        self.package = package
+        self.`package` = `package`
         self.version = version
         self.versionRevision = versionRevision
     }
@@ -3282,7 +3186,7 @@ public struct ListPackageVersionDependenciesInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The name of the package versions' package.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// A string that contains the package version (for example, 3.5.2).
     /// This member is required.
     public var packageVersion: Swift.String?
@@ -3296,17 +3200,16 @@ public struct ListPackageVersionDependenciesInput: Swift.Sendable {
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
         self.nextToken = nextToken
-        self.package = package
+        self.`package` = `package`
         self.packageVersion = packageVersion
         self.repository = repository
     }
@@ -3337,20 +3240,19 @@ extension CodeartifactClientTypes {
         /// * Python, NuGet, Ruby, and Cargo package versions do not contain a corresponding component, package versions of those formats do not have a namespace.
         public var namespace: Swift.String?
         /// The name of the package that this package depends on.
-        public var package: Swift.String?
+        public var `package`: Swift.String?
         /// The required version, or version range, of the package that this package depends on. The version format is specific to the package type. For example, the following are possible valid required versions: 1.2.3, ^2.3.4, or 4.x.
         public var versionRequirement: Swift.String?
 
         public init(
             dependencyType: Swift.String? = nil,
             namespace: Swift.String? = nil,
-            package: Swift.String? = nil,
+            `package`: Swift.String? = nil,
             versionRequirement: Swift.String? = nil
-        )
-        {
+        ) {
             self.dependencyType = dependencyType
             self.namespace = namespace
-            self.package = package
+            self.`package` = `package`
             self.versionRequirement = versionRequirement
         }
     }
@@ -3377,7 +3279,7 @@ public struct ListPackageVersionDependenciesOutput: Swift.Sendable {
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
     public var nextToken: Swift.String?
     /// The name of the package that contains the returned package versions dependencies.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The version of the package that is specified in the request.
     public var version: Swift.String?
     /// The current revision associated with the package version.
@@ -3388,16 +3290,15 @@ public struct ListPackageVersionDependenciesOutput: Swift.Sendable {
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         version: Swift.String? = nil,
         versionRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.dependencies = dependencies
         self.format = format
         self.namespace = namespace
         self.nextToken = nextToken
-        self.package = package
+        self.`package` = `package`
         self.version = version
         self.versionRevision = versionRevision
     }
@@ -3465,7 +3366,7 @@ public struct ListPackageVersionsInput: Swift.Sendable {
     public var originType: CodeartifactClientTypes.PackageVersionOriginType?
     /// The name of the package for which you want to request package versions.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the requested package versions.
     /// This member is required.
     public var repository: Swift.String?
@@ -3482,12 +3383,11 @@ public struct ListPackageVersionsInput: Swift.Sendable {
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         originType: CodeartifactClientTypes.PackageVersionOriginType? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil,
         sortBy: CodeartifactClientTypes.PackageVersionSortType? = nil,
         status: CodeartifactClientTypes.PackageVersionStatus? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
@@ -3495,7 +3395,7 @@ public struct ListPackageVersionsInput: Swift.Sendable {
         self.namespace = namespace
         self.nextToken = nextToken
         self.originType = originType
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
         self.sortBy = sortBy
         self.status = status
@@ -3522,8 +3422,7 @@ extension CodeartifactClientTypes {
             revision: Swift.String? = nil,
             status: CodeartifactClientTypes.PackageVersionStatus? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.origin = origin
             self.revision = revision
             self.status = status
@@ -3554,7 +3453,7 @@ public struct ListPackageVersionsOutput: Swift.Sendable {
     /// If there are additional results, this is the token for the next set of results.
     public var nextToken: Swift.String?
     /// The name of the package.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The returned list of [PackageVersionSummary](https://docs.aws.amazon.com/codeartifact/latest/APIReference/API_PackageVersionSummary.html) objects.
     public var versions: [CodeartifactClientTypes.PackageVersionSummary]?
 
@@ -3563,15 +3462,14 @@ public struct ListPackageVersionsOutput: Swift.Sendable {
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         versions: [CodeartifactClientTypes.PackageVersionSummary]? = nil
-    )
-    {
+    ) {
         self.defaultDisplayVersion = defaultDisplayVersion
         self.format = format
         self.namespace = namespace
         self.nextToken = nextToken
-        self.package = package
+        self.`package` = `package`
         self.versions = versions
     }
 }
@@ -3588,8 +3486,7 @@ public struct ListRepositoriesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         repositoryPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.repositoryPrefix = repositoryPrefix
@@ -3623,8 +3520,7 @@ extension CodeartifactClientTypes {
             domainName: Swift.String? = nil,
             domainOwner: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.administratorAccount = administratorAccount
             self.arn = arn
             self.createdTime = createdTime
@@ -3645,8 +3541,7 @@ public struct ListRepositoriesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         repositories: [CodeartifactClientTypes.RepositorySummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.repositories = repositories
     }
@@ -3674,8 +3569,7 @@ public struct ListRepositoriesInDomainInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         repositoryPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.administratorAccount = administratorAccount
         self.domain = domain
         self.domainOwner = domainOwner
@@ -3694,8 +3588,7 @@ public struct ListRepositoriesInDomainOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         repositories: [CodeartifactClientTypes.RepositorySummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.repositories = repositories
     }
@@ -3721,8 +3614,7 @@ public struct ListSubPackageGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         packageGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.maxResults = maxResults
@@ -3740,8 +3632,7 @@ public struct ListSubPackageGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packageGroups: [CodeartifactClientTypes.PackageGroupSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageGroups = packageGroups
     }
@@ -3754,8 +3645,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3766,8 +3656,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [CodeartifactClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3794,7 +3683,7 @@ public struct PublishPackageVersionInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package version to publish.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The package version to publish (for example, 3.5.2).
     /// This member is required.
     public var packageVersion: Swift.String?
@@ -3812,12 +3701,11 @@ public struct PublishPackageVersionInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         packageVersion: Swift.String? = nil,
         repository: Swift.String? = nil,
         unfinished: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.assetContent = assetContent
         self.assetName = assetName
         self.assetSHA256 = assetSHA256
@@ -3825,7 +3713,7 @@ public struct PublishPackageVersionInput: Swift.Sendable {
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.packageVersion = packageVersion
         self.repository = repository
         self.unfinished = unfinished
@@ -3840,7 +3728,7 @@ public struct PublishPackageVersionOutput: Swift.Sendable {
     /// The namespace of the package version.
     public var namespace: Swift.String?
     /// The name of the package.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// A string that contains the status of the package version. For more information, see [Package version status](https://docs.aws.amazon.com/codeartifact/latest/ug/packages-overview.html#package-version-status.html#package-version-status) in the CodeArtifact User Guide.
     public var status: CodeartifactClientTypes.PackageVersionStatus?
     /// The version of the package.
@@ -3852,16 +3740,15 @@ public struct PublishPackageVersionOutput: Swift.Sendable {
         asset: CodeartifactClientTypes.AssetSummary? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         status: CodeartifactClientTypes.PackageVersionStatus? = nil,
         version: Swift.String? = nil,
         versionRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.asset = asset
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.status = status
         self.version = version
         self.versionRevision = versionRevision
@@ -3885,8 +3772,7 @@ public struct PutDomainPermissionsPolicyInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         policyRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.policyDocument = policyDocument
@@ -3900,8 +3786,7 @@ public struct PutDomainPermissionsPolicyOutput: Swift.Sendable {
 
     public init(
         policy: CodeartifactClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -3927,7 +3812,7 @@ public struct PutPackageOriginConfigurationInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package to be updated.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The name of the repository that contains the package.
     /// This member is required.
     public var repository: Swift.String?
@@ -3940,16 +3825,15 @@ public struct PutPackageOriginConfigurationInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil,
         restrictions: CodeartifactClientTypes.PackageOriginRestrictions? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
         self.restrictions = restrictions
     }
@@ -3961,8 +3845,7 @@ public struct PutPackageOriginConfigurationOutput: Swift.Sendable {
 
     public init(
         originConfiguration: CodeartifactClientTypes.PackageOriginConfiguration? = nil
-    )
-    {
+    ) {
         self.originConfiguration = originConfiguration
     }
 }
@@ -3988,8 +3871,7 @@ public struct PutRepositoryPermissionsPolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyRevision: Swift.String? = nil,
         repository: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.policyDocument = policyDocument
@@ -4004,8 +3886,7 @@ public struct PutRepositoryPermissionsPolicyOutput: Swift.Sendable {
 
     public init(
         policy: CodeartifactClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -4021,8 +3902,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [CodeartifactClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4044,8 +3924,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4076,8 +3955,7 @@ public struct UpdatePackageGroupInput: Swift.Sendable {
         domain: Swift.String? = nil,
         domainOwner: Swift.String? = nil,
         packageGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.contactInfo = contactInfo
         self.description = description
         self.domain = domain
@@ -4092,8 +3970,7 @@ public struct UpdatePackageGroupOutput: Swift.Sendable {
 
     public init(
         packageGroup: CodeartifactClientTypes.PackageGroupDescription? = nil
-    )
-    {
+    ) {
         self.packageGroup = packageGroup
     }
 }
@@ -4110,8 +3987,7 @@ extension CodeartifactClientTypes {
         public init(
             originRestrictionType: CodeartifactClientTypes.PackageGroupOriginRestrictionType? = nil,
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.originRestrictionType = originRestrictionType
             self.repositoryName = repositoryName
         }
@@ -4141,8 +4017,7 @@ public struct UpdatePackageGroupOriginConfigurationInput: Swift.Sendable {
         packageGroup: Swift.String? = nil,
         removeAllowedRepositories: [CodeartifactClientTypes.PackageGroupAllowedRepository]? = nil,
         restrictions: [Swift.String: CodeartifactClientTypes.PackageGroupOriginRestrictionMode]? = nil
-    )
-    {
+    ) {
         self.addAllowedRepositories = addAllowedRepositories
         self.domain = domain
         self.domainOwner = domainOwner
@@ -4190,8 +4065,7 @@ public struct UpdatePackageGroupOriginConfigurationOutput: Swift.Sendable {
     public init(
         allowedRepositoryUpdates: [Swift.String: [Swift.String: [Swift.String]]]? = nil,
         packageGroup: CodeartifactClientTypes.PackageGroupDescription? = nil
-    )
-    {
+    ) {
         self.allowedRepositoryUpdates = allowedRepositoryUpdates
         self.packageGroup = packageGroup
     }
@@ -4220,7 +4094,7 @@ public struct UpdatePackageVersionsStatusInput: Swift.Sendable {
     public var namespace: Swift.String?
     /// The name of the package with the version statuses to update.
     /// This member is required.
-    public var package: Swift.String?
+    public var `package`: Swift.String?
     /// The repository that contains the package versions with the status you want to update.
     /// This member is required.
     public var repository: Swift.String?
@@ -4239,19 +4113,18 @@ public struct UpdatePackageVersionsStatusInput: Swift.Sendable {
         expectedStatus: CodeartifactClientTypes.PackageVersionStatus? = nil,
         format: CodeartifactClientTypes.PackageFormat? = nil,
         namespace: Swift.String? = nil,
-        package: Swift.String? = nil,
+        `package`: Swift.String? = nil,
         repository: Swift.String? = nil,
         targetStatus: CodeartifactClientTypes.PackageVersionStatus? = nil,
         versionRevisions: [Swift.String: Swift.String]? = nil,
         versions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domain = domain
         self.domainOwner = domainOwner
         self.expectedStatus = expectedStatus
         self.format = format
         self.namespace = namespace
-        self.package = package
+        self.`package` = `package`
         self.repository = repository
         self.targetStatus = targetStatus
         self.versionRevisions = versionRevisions
@@ -4268,8 +4141,7 @@ public struct UpdatePackageVersionsStatusOutput: Swift.Sendable {
     public init(
         failedVersions: [Swift.String: CodeartifactClientTypes.PackageVersionError]? = nil,
         successfulVersions: [Swift.String: CodeartifactClientTypes.SuccessfulPackageVersionInfo]? = nil
-    )
-    {
+    ) {
         self.failedVersions = failedVersions
         self.successfulVersions = successfulVersions
     }
@@ -4295,8 +4167,7 @@ public struct UpdateRepositoryInput: Swift.Sendable {
         domainOwner: Swift.String? = nil,
         repository: Swift.String? = nil,
         upstreams: [CodeartifactClientTypes.UpstreamRepository]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.domain = domain
         self.domainOwner = domainOwner
@@ -4311,8 +4182,7 @@ public struct UpdateRepositoryOutput: Swift.Sendable {
 
     public init(
         repository: CodeartifactClientTypes.RepositoryDescription? = nil
-    )
-    {
+    ) {
         self.repository = repository
     }
 }
@@ -4377,11 +4247,11 @@ extension CopyPackageVersionsInput {
         }
         let destinationRepositoryQueryItem = Smithy.URIQueryItem(name: "destination-repository".urlPercentEncoding(), value: Swift.String(destinationRepository).urlPercentEncoding())
         items.append(destinationRepositoryQueryItem)
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -4549,11 +4419,11 @@ extension DeletePackageInput {
 
     static func queryItemProvider(_ value: DeletePackageInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -4627,11 +4497,11 @@ extension DeletePackageVersionsInput {
 
     static func queryItemProvider(_ value: DeletePackageVersionsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -4765,11 +4635,11 @@ extension DescribePackageInput {
 
     static func queryItemProvider(_ value: DescribePackageInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -4843,11 +4713,11 @@ extension DescribePackageVersionInput {
 
     static func queryItemProvider(_ value: DescribePackageVersionInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -4964,11 +4834,11 @@ extension DisposePackageVersionsInput {
 
     static func queryItemProvider(_ value: DisposePackageVersionsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -5011,11 +4881,11 @@ extension GetAssociatedPackageGroupInput {
 
     static func queryItemProvider(_ value: GetAssociatedPackageGroupInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -5106,11 +4976,11 @@ extension GetPackageVersionAssetInput {
 
     static func queryItemProvider(_ value: GetPackageVersionAssetInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -5169,11 +5039,11 @@ extension GetPackageVersionReadmeInput {
 
     static func queryItemProvider(_ value: GetPackageVersionReadmeInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -5485,11 +5355,11 @@ extension ListPackageVersionAssetsInput {
 
     static func queryItemProvider(_ value: ListPackageVersionAssetsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
@@ -5546,11 +5416,11 @@ extension ListPackageVersionDependenciesInput {
 
     static func queryItemProvider(_ value: ListPackageVersionDependenciesInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -5607,11 +5477,11 @@ extension ListPackageVersionsInput {
             let originTypeQueryItem = Smithy.URIQueryItem(name: "originType".urlPercentEncoding(), value: Swift.String(originType.rawValue).urlPercentEncoding())
             items.append(originTypeQueryItem)
         }
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
@@ -5809,11 +5679,11 @@ extension PublishPackageVersionInput {
 
     static func queryItemProvider(_ value: PublishPackageVersionInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -5879,11 +5749,11 @@ extension PutPackageOriginConfigurationInput {
 
     static func queryItemProvider(_ value: PutPackageOriginConfigurationInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -6055,11 +5925,11 @@ extension UpdatePackageVersionsStatusInput {
 
     static func queryItemProvider(_ value: UpdatePackageVersionsStatusInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        guard let package = value.package else {
-            let message = "Creating a URL Query Item failed. package is required and must not be nil."
+        guard let `package` = value.`package` else {
+            let message = "Creating a URL Query Item failed. `package` is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
         }
-        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(package).urlPercentEncoding())
+        let packageQueryItem = Smithy.URIQueryItem(name: "package".urlPercentEncoding(), value: Swift.String(`package`).urlPercentEncoding())
         items.append(packageQueryItem)
         guard let domain = value.domain else {
             let message = "Creating a URL Query Item failed. domain is required and must not be nil."
@@ -6448,7 +6318,7 @@ extension DescribePackageOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = DescribePackageOutput()
-        value.package = try reader["package"].readIfPresent(with: CodeartifactClientTypes.PackageDescription.read(from:))
+        value.`package` = try reader["package"].readIfPresent(with: CodeartifactClientTypes.PackageDescription.read(from:))
         return value
     }
 }
@@ -6586,7 +6456,7 @@ extension GetPackageVersionReadmeOutput {
         var value = GetPackageVersionReadmeOutput()
         value.format = try reader["format"].readIfPresent()
         value.namespace = try reader["namespace"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
         value.readme = try reader["readme"].readIfPresent()
         value.version = try reader["version"].readIfPresent()
         value.versionRevision = try reader["versionRevision"].readIfPresent()
@@ -6694,7 +6564,7 @@ extension ListPackageVersionAssetsOutput {
         value.format = try reader["format"].readIfPresent()
         value.namespace = try reader["namespace"].readIfPresent()
         value.nextToken = try reader["nextToken"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
         value.version = try reader["version"].readIfPresent()
         value.versionRevision = try reader["versionRevision"].readIfPresent()
         return value
@@ -6712,7 +6582,7 @@ extension ListPackageVersionDependenciesOutput {
         value.format = try reader["format"].readIfPresent()
         value.namespace = try reader["namespace"].readIfPresent()
         value.nextToken = try reader["nextToken"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
         value.version = try reader["version"].readIfPresent()
         value.versionRevision = try reader["versionRevision"].readIfPresent()
         return value
@@ -6730,7 +6600,7 @@ extension ListPackageVersionsOutput {
         value.format = try reader["format"].readIfPresent()
         value.namespace = try reader["namespace"].readIfPresent()
         value.nextToken = try reader["nextToken"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
         value.versions = try reader["versions"].readListIfPresent(memberReadingClosure: CodeartifactClientTypes.PackageVersionSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
@@ -6797,7 +6667,7 @@ extension PublishPackageVersionOutput {
         value.asset = try reader["asset"].readIfPresent(with: CodeartifactClientTypes.AssetSummary.read(from:))
         value.format = try reader["format"].readIfPresent()
         value.namespace = try reader["namespace"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.version = try reader["version"].readIfPresent()
         value.versionRevision = try reader["versionRevision"].readIfPresent()
@@ -6910,7 +6780,7 @@ enum AssociateExternalConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6930,7 +6800,7 @@ enum CopyPackageVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6950,7 +6820,7 @@ enum CreateDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6970,7 +6840,7 @@ enum CreatePackageGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6990,7 +6860,7 @@ enum CreateRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7010,7 +6880,7 @@ enum DeleteDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7028,7 +6898,7 @@ enum DeleteDomainPermissionsPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7047,7 +6917,7 @@ enum DeletePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7066,7 +6936,7 @@ enum DeletePackageGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7086,7 +6956,7 @@ enum DeletePackageVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7105,7 +6975,7 @@ enum DeleteRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7124,7 +6994,7 @@ enum DeleteRepositoryPermissionsPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7143,7 +7013,7 @@ enum DescribeDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7161,7 +7031,7 @@ enum DescribePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7179,7 +7049,7 @@ enum DescribePackageGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7197,7 +7067,7 @@ enum DescribePackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7216,7 +7086,7 @@ enum DescribeRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7234,7 +7104,7 @@ enum DisassociateExternalConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7254,7 +7124,7 @@ enum DisposePackageVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7273,7 +7143,7 @@ enum GetAssociatedPackageGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7290,7 +7160,7 @@ enum GetAuthorizationTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7308,7 +7178,7 @@ enum GetDomainPermissionsPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7326,7 +7196,7 @@ enum GetPackageVersionAssetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7345,7 +7215,7 @@ enum GetPackageVersionReadmeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7363,7 +7233,7 @@ enum GetRepositoryEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7381,7 +7251,7 @@ enum GetRepositoryPermissionsPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7399,7 +7269,7 @@ enum ListAllowedRepositoriesForGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7418,7 +7288,7 @@ enum ListAssociatedPackagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7435,7 +7305,7 @@ enum ListDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7452,7 +7322,7 @@ enum ListPackageGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7470,7 +7340,7 @@ enum ListPackagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7488,7 +7358,7 @@ enum ListPackageVersionAssetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7506,7 +7376,7 @@ enum ListPackageVersionDependenciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7524,7 +7394,7 @@ enum ListPackageVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7542,7 +7412,7 @@ enum ListRepositoriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7559,7 +7429,7 @@ enum ListRepositoriesInDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7577,7 +7447,7 @@ enum ListSubPackageGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7595,7 +7465,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7612,7 +7482,7 @@ enum PublishPackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7632,7 +7502,7 @@ enum PutDomainPermissionsPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7652,7 +7522,7 @@ enum PutPackageOriginConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7670,7 +7540,7 @@ enum PutRepositoryPermissionsPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7690,7 +7560,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7708,7 +7578,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7725,7 +7595,7 @@ enum UpdatePackageGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7744,7 +7614,7 @@ enum UpdatePackageGroupOriginConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7763,7 +7633,7 @@ enum UpdatePackageVersionsStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7782,7 +7652,7 @@ enum UpdateRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7797,9 +7667,37 @@ enum UpdateRepositoryOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent()
+        value.properties.resourceType = try reader["resourceType"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -7812,7 +7710,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -7825,13 +7723,14 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ValidationException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
+        var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent()
+        value.properties.resourceId = try reader["resourceId"].readIfPresent()
+        value.properties.resourceType = try reader["resourceType"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -7841,7 +7740,7 @@ extension ValidationException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -7856,12 +7755,13 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -7869,32 +7769,284 @@ extension AccessDeniedException {
     }
 }
 
-extension ConflictException {
+extension CodeartifactClientTypes.AssetSummary {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent()
-        value.properties.resourceType = try reader["resourceType"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.AssetSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.AssetSummary()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.size = try reader["size"].readIfPresent()
+        value.hashes = try reader["hashes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension ServiceQuotaExceededException {
+extension CodeartifactClientTypes.AssociatedPackage {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent()
-        value.properties.resourceType = try reader["resourceType"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.AssociatedPackage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.AssociatedPackage()
+        value.format = try reader["format"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
+        value.associationType = try reader["associationType"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.DomainDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.DomainDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.DomainDescription()
+        value.name = try reader["name"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.encryptionKey = try reader["encryptionKey"].readIfPresent()
+        value.repositoryCount = try reader["repositoryCount"].readIfPresent() ?? 0
+        value.assetSizeBytes = try reader["assetSizeBytes"].readIfPresent() ?? 0
+        value.s3BucketArn = try reader["s3BucketArn"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.DomainEntryPoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.DomainEntryPoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.DomainEntryPoint()
+        value.repositoryName = try reader["repositoryName"].readIfPresent()
+        value.externalConnectionName = try reader["externalConnectionName"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.DomainSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.DomainSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.DomainSummary()
+        value.name = try reader["name"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.encryptionKey = try reader["encryptionKey"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.LicenseInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.LicenseInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.LicenseInfo()
+        value.name = try reader["name"].readIfPresent()
+        value.url = try reader["url"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageDependency {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageDependency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageDependency()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
+        value.dependencyType = try reader["dependencyType"].readIfPresent()
+        value.versionRequirement = try reader["versionRequirement"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageDescription()
+        value.format = try reader["format"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageOriginConfiguration.read(from:))
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageGroupAllowedRepository {
+
+    static func write(value: CodeartifactClientTypes.PackageGroupAllowedRepository?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["originRestrictionType"].write(value.originRestrictionType)
+        try writer["repositoryName"].write(value.repositoryName)
+    }
+}
+
+extension CodeartifactClientTypes.PackageGroupDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageGroupDescription()
+        value.arn = try reader["arn"].readIfPresent()
+        value.pattern = try reader["pattern"].readIfPresent()
+        value.domainName = try reader["domainName"].readIfPresent()
+        value.domainOwner = try reader["domainOwner"].readIfPresent()
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.contactInfo = try reader["contactInfo"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageGroupOriginConfiguration.read(from:))
+        value.parent = try reader["parent"].readIfPresent(with: CodeartifactClientTypes.PackageGroupReference.read(from:))
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageGroupOriginConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupOriginConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageGroupOriginConfiguration()
+        value.restrictions = try reader["restrictions"].readMapIfPresent(valueReadingClosure: CodeartifactClientTypes.PackageGroupOriginRestriction.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageGroupOriginRestriction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupOriginRestriction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageGroupOriginRestriction()
+        value.mode = try reader["mode"].readIfPresent()
+        value.effectiveMode = try reader["effectiveMode"].readIfPresent()
+        value.inheritedFrom = try reader["inheritedFrom"].readIfPresent(with: CodeartifactClientTypes.PackageGroupReference.read(from:))
+        value.repositoriesCount = try reader["repositoriesCount"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageGroupReference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageGroupReference()
+        value.arn = try reader["arn"].readIfPresent()
+        value.pattern = try reader["pattern"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageGroupSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageGroupSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.pattern = try reader["pattern"].readIfPresent()
+        value.domainName = try reader["domainName"].readIfPresent()
+        value.domainOwner = try reader["domainOwner"].readIfPresent()
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.contactInfo = try reader["contactInfo"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageGroupOriginConfiguration.read(from:))
+        value.parent = try reader["parent"].readIfPresent(with: CodeartifactClientTypes.PackageGroupReference.read(from:))
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageOriginConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageOriginConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageOriginConfiguration()
+        value.restrictions = try reader["restrictions"].readIfPresent(with: CodeartifactClientTypes.PackageOriginRestrictions.read(from:))
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageOriginRestrictions {
+
+    static func write(value: CodeartifactClientTypes.PackageOriginRestrictions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["publish"].write(value.publish)
+        try writer["upstream"].write(value.upstream)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageOriginRestrictions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageOriginRestrictions()
+        value.publish = try reader["publish"].readIfPresent() ?? .sdkUnknown("")
+        value.upstream = try reader["upstream"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageSummary()
+        value.format = try reader["format"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.`package` = try reader["package"].readIfPresent()
+        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageOriginConfiguration.read(from:))
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageVersionDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageVersionDescription()
+        value.format = try reader["format"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.packageName = try reader["packageName"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.summary = try reader["summary"].readIfPresent()
+        value.homePage = try reader["homePage"].readIfPresent()
+        value.sourceCodeRepository = try reader["sourceCodeRepository"].readIfPresent()
+        value.publishedTime = try reader["publishedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.licenses = try reader["licenses"].readListIfPresent(memberReadingClosure: CodeartifactClientTypes.LicenseInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.revision = try reader["revision"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.origin = try reader["origin"].readIfPresent(with: CodeartifactClientTypes.PackageVersionOrigin.read(from:))
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageVersionError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageVersionError()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageVersionOrigin {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionOrigin {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageVersionOrigin()
+        value.domainEntryPoint = try reader["domainEntryPoint"].readIfPresent(with: CodeartifactClientTypes.DomainEntryPoint.read(from:))
+        value.originType = try reader["originType"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeartifactClientTypes.PackageVersionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.PackageVersionSummary()
+        value.version = try reader["version"].readIfPresent() ?? ""
+        value.revision = try reader["revision"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.origin = try reader["origin"].readIfPresent(with: CodeartifactClientTypes.PackageVersionOrigin.read(from:))
         return value
     }
 }
@@ -7929,104 +8081,18 @@ extension CodeartifactClientTypes.RepositoryExternalConnectionInfo {
     }
 }
 
-extension CodeartifactClientTypes.UpstreamRepositoryInfo {
+extension CodeartifactClientTypes.RepositorySummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.UpstreamRepositoryInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.RepositorySummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.UpstreamRepositoryInfo()
-        value.repositoryName = try reader["repositoryName"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.SuccessfulPackageVersionInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.SuccessfulPackageVersionInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.SuccessfulPackageVersionInfo()
-        value.revision = try reader["revision"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageVersionError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageVersionError()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.DomainDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.DomainDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.DomainDescription()
+        var value = CodeartifactClientTypes.RepositorySummary()
         value.name = try reader["name"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.encryptionKey = try reader["encryptionKey"].readIfPresent()
-        value.repositoryCount = try reader["repositoryCount"].readIfPresent() ?? 0
-        value.assetSizeBytes = try reader["assetSizeBytes"].readIfPresent() ?? 0
-        value.s3BucketArn = try reader["s3BucketArn"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageGroupDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageGroupDescription()
-        value.arn = try reader["arn"].readIfPresent()
-        value.pattern = try reader["pattern"].readIfPresent()
+        value.administratorAccount = try reader["administratorAccount"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
         value.domainOwner = try reader["domainOwner"].readIfPresent()
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.contactInfo = try reader["contactInfo"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageGroupOriginConfiguration.read(from:))
-        value.parent = try reader["parent"].readIfPresent(with: CodeartifactClientTypes.PackageGroupReference.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageGroupReference {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupReference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageGroupReference()
         value.arn = try reader["arn"].readIfPresent()
-        value.pattern = try reader["pattern"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageGroupOriginConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupOriginConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageGroupOriginConfiguration()
-        value.restrictions = try reader["restrictions"].readMapIfPresent(valueReadingClosure: CodeartifactClientTypes.PackageGroupOriginRestriction.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageGroupOriginRestriction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupOriginRestriction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageGroupOriginRestriction()
-        value.mode = try reader["mode"].readIfPresent()
-        value.effectiveMode = try reader["effectiveMode"].readIfPresent()
-        value.inheritedFrom = try reader["inheritedFrom"].readIfPresent(with: CodeartifactClientTypes.PackageGroupReference.read(from:))
-        value.repositoriesCount = try reader["repositoriesCount"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -8043,210 +8109,13 @@ extension CodeartifactClientTypes.ResourcePolicy {
     }
 }
 
-extension CodeartifactClientTypes.PackageSummary {
+extension CodeartifactClientTypes.SuccessfulPackageVersionInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.SuccessfulPackageVersionInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageSummary()
-        value.format = try reader["format"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
-        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageOriginConfiguration.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageOriginConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageOriginConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageOriginConfiguration()
-        value.restrictions = try reader["restrictions"].readIfPresent(with: CodeartifactClientTypes.PackageOriginRestrictions.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageOriginRestrictions {
-
-    static func write(value: CodeartifactClientTypes.PackageOriginRestrictions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["publish"].write(value.publish)
-        try writer["upstream"].write(value.upstream)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageOriginRestrictions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageOriginRestrictions()
-        value.publish = try reader["publish"].readIfPresent() ?? .sdkUnknown("")
-        value.upstream = try reader["upstream"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageDescription()
-        value.format = try reader["format"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageOriginConfiguration.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageVersionDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageVersionDescription()
-        value.format = try reader["format"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.packageName = try reader["packageName"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.summary = try reader["summary"].readIfPresent()
-        value.homePage = try reader["homePage"].readIfPresent()
-        value.sourceCodeRepository = try reader["sourceCodeRepository"].readIfPresent()
-        value.publishedTime = try reader["publishedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.licenses = try reader["licenses"].readListIfPresent(memberReadingClosure: CodeartifactClientTypes.LicenseInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = CodeartifactClientTypes.SuccessfulPackageVersionInfo()
         value.revision = try reader["revision"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
-        value.origin = try reader["origin"].readIfPresent(with: CodeartifactClientTypes.PackageVersionOrigin.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageVersionOrigin {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionOrigin {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageVersionOrigin()
-        value.domainEntryPoint = try reader["domainEntryPoint"].readIfPresent(with: CodeartifactClientTypes.DomainEntryPoint.read(from:))
-        value.originType = try reader["originType"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.DomainEntryPoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.DomainEntryPoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.DomainEntryPoint()
-        value.repositoryName = try reader["repositoryName"].readIfPresent()
-        value.externalConnectionName = try reader["externalConnectionName"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.LicenseInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.LicenseInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.LicenseInfo()
-        value.name = try reader["name"].readIfPresent()
-        value.url = try reader["url"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.AssociatedPackage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.AssociatedPackage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.AssociatedPackage()
-        value.format = try reader["format"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
-        value.associationType = try reader["associationType"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.DomainSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.DomainSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.DomainSummary()
-        value.name = try reader["name"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.encryptionKey = try reader["encryptionKey"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageGroupSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageGroupSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageGroupSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.pattern = try reader["pattern"].readIfPresent()
-        value.domainName = try reader["domainName"].readIfPresent()
-        value.domainOwner = try reader["domainOwner"].readIfPresent()
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.contactInfo = try reader["contactInfo"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.originConfiguration = try reader["originConfiguration"].readIfPresent(with: CodeartifactClientTypes.PackageGroupOriginConfiguration.read(from:))
-        value.parent = try reader["parent"].readIfPresent(with: CodeartifactClientTypes.PackageGroupReference.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.AssetSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.AssetSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.AssetSummary()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.size = try reader["size"].readIfPresent()
-        value.hashes = try reader["hashes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageDependency {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageDependency {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageDependency()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.package = try reader["package"].readIfPresent()
-        value.dependencyType = try reader["dependencyType"].readIfPresent()
-        value.versionRequirement = try reader["versionRequirement"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.PackageVersionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.PackageVersionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.PackageVersionSummary()
-        value.version = try reader["version"].readIfPresent() ?? ""
-        value.revision = try reader["revision"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.origin = try reader["origin"].readIfPresent(with: CodeartifactClientTypes.PackageVersionOrigin.read(from:))
-        return value
-    }
-}
-
-extension CodeartifactClientTypes.RepositorySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.RepositorySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeartifactClientTypes.RepositorySummary()
-        value.name = try reader["name"].readIfPresent()
-        value.administratorAccount = try reader["administratorAccount"].readIfPresent()
-        value.domainName = try reader["domainName"].readIfPresent()
-        value.domainOwner = try reader["domainOwner"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -8276,12 +8145,13 @@ extension CodeartifactClientTypes.UpstreamRepository {
     }
 }
 
-extension CodeartifactClientTypes.PackageGroupAllowedRepository {
+extension CodeartifactClientTypes.UpstreamRepositoryInfo {
 
-    static func write(value: CodeartifactClientTypes.PackageGroupAllowedRepository?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["originRestrictionType"].write(value.originRestrictionType)
-        try writer["repositoryName"].write(value.repositoryName)
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeartifactClientTypes.UpstreamRepositoryInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeartifactClientTypes.UpstreamRepositoryInfo()
+        value.repositoryName = try reader["repositoryName"].readIfPresent()
+        return value
     }
 }
 

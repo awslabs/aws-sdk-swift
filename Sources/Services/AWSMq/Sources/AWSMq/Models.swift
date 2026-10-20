@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
@@ -52,8 +52,7 @@ extension MqClientTypes {
         public init(
             actionRequiredCode: Swift.String? = nil,
             actionRequiredInfo: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionRequiredCode = actionRequiredCode
             self.actionRequiredInfo = actionRequiredInfo
         }
@@ -69,8 +68,7 @@ extension MqClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -115,8 +113,7 @@ extension MqClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -134,8 +131,7 @@ extension MqClientTypes {
         public init(
             engineType: MqClientTypes.EngineType? = nil,
             engineVersions: [MqClientTypes.EngineVersion]? = nil
-        )
-        {
+        ) {
             self.engineType = engineType
             self.engineVersions = engineVersions
         }
@@ -157,8 +153,7 @@ extension MqClientTypes {
             consoleURL: Swift.String? = nil,
             endpoints: [Swift.String]? = nil,
             ipAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.consoleURL = consoleURL
             self.endpoints = endpoints
             self.ipAddress = ipAddress
@@ -253,8 +248,7 @@ extension MqClientTypes {
             storageType: MqClientTypes.BrokerStorageType? = nil,
             supportedDeploymentModes: [MqClientTypes.DeploymentMode]? = nil,
             supportedEngineVersions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.availabilityZones = availabilityZones
             self.engineType = engineType
             self.hostInstanceType = hostInstanceType
@@ -342,8 +336,7 @@ extension MqClientTypes {
             deploymentMode: MqClientTypes.DeploymentMode? = nil,
             engineType: MqClientTypes.EngineType? = nil,
             hostInstanceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.brokerArn = brokerArn
             self.brokerId = brokerId
             self.brokerName = brokerName
@@ -360,12 +353,14 @@ extension MqClientTypes {
 
     /// Optional. The authentication strategy used to secure the broker. The default is SIMPLE.
     public enum AuthenticationStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case configManaged
         case ldap
         case simple
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AuthenticationStrategy] {
             return [
+                .configManaged,
                 .ldap,
                 .simple
             ]
@@ -378,6 +373,7 @@ extension MqClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .configManaged: return "CONFIG_MANAGED"
             case .ldap: return "LDAP"
             case .simple: return "SIMPLE"
             case let .sdkUnknown(s): return s
@@ -403,8 +399,7 @@ extension MqClientTypes {
             created: Foundation.Date? = nil,
             description: Swift.String? = nil,
             revision: Swift.Int? = nil
-        )
-        {
+        ) {
             self.created = created
             self.description = description
             self.revision = revision
@@ -457,8 +452,7 @@ extension MqClientTypes {
             latestRevision: MqClientTypes.ConfigurationRevision? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.authenticationStrategy = authenticationStrategy
             self.created = created
@@ -486,10 +480,32 @@ extension MqClientTypes {
         public init(
             id: Swift.String? = nil,
             revision: Swift.Int? = nil
-        )
-        {
+        ) {
             self.id = id
             self.revision = revision
+        }
+    }
+}
+
+extension MqClientTypes {
+
+    /// Returns info about the resource share error after updating the broker.
+    public struct ResourceShareError: Swift.Sendable {
+        /// The error code of the resource share.
+        public var errorCode: Swift.String?
+        /// The ARN of the resource share.
+        public var resourceShareArn: Swift.String?
+        /// The status of the resource share.
+        public var status: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            resourceShareArn: Swift.String? = nil,
+            status: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.resourceShareArn = resourceShareArn
+            self.status = status
         }
     }
 }
@@ -543,11 +559,186 @@ extension MqClientTypes {
             attributeName: Swift.String? = nil,
             elementName: Swift.String? = nil,
             reason: MqClientTypes.SanitizationWarningReason? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.elementName = elementName
             self.reason = reason
+        }
+    }
+}
+
+extension MqClientTypes {
+
+    /// The error code associated with the error.
+    public enum SharedResourceErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case azMismatch
+        case internalError
+        case inviteFailed
+        case quotaExceeded
+        case resourceConfigurationNotFound
+        case setupIncomplete
+        case shareNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SharedResourceErrorCode] {
+            return [
+                .azMismatch,
+                .internalError,
+                .inviteFailed,
+                .quotaExceeded,
+                .resourceConfigurationNotFound,
+                .setupIncomplete,
+                .shareNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .azMismatch: return "AZ_MISMATCH"
+            case .internalError: return "INTERNAL_ERROR"
+            case .inviteFailed: return "INVITE_FAILED"
+            case .quotaExceeded: return "QUOTA_EXCEEDED"
+            case .resourceConfigurationNotFound: return "RESOURCE_CONFIGURATION_NOT_FOUND"
+            case .setupIncomplete: return "SETUP_INCOMPLETE"
+            case .shareNotFound: return "SHARE_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MqClientTypes {
+
+    /// Information on the error encountered by the resource.
+    public struct SharedResourceError: Swift.Sendable {
+        /// The error code associated with the error.
+        /// This member is required.
+        public var code: MqClientTypes.SharedResourceErrorCode?
+        /// The error message.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: MqClientTypes.SharedResourceErrorCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension MqClientTypes {
+
+    /// The status of the shared resource.
+    public enum SharedResourceStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case deletionInProgress
+        case error
+        case pendingCreate
+        case pendingDelete
+        case setupInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SharedResourceStatus] {
+            return [
+                .available,
+                .deletionInProgress,
+                .error,
+                .pendingCreate,
+                .pendingDelete,
+                .setupInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .deletionInProgress: return "DELETION_IN_PROGRESS"
+            case .error: return "ERROR"
+            case .pendingCreate: return "PENDING_CREATE"
+            case .pendingDelete: return "PENDING_DELETE"
+            case .setupInProgress: return "SETUP_IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MqClientTypes {
+
+    /// The type of shared resource.
+    public enum SharedResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case resource
+        case resourceShare
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SharedResourceType] {
+            return [
+                .resource,
+                .resourceShare
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .resource: return "RESOURCE"
+            case .resourceShare: return "RESOURCE_SHARE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MqClientTypes {
+
+    /// Represents a resource that is shared with the broker, including its type, ARN, and current status.
+    public struct SharedResource: Swift.Sendable {
+        /// The DNS names accessible by the broker.
+        public var dnsNames: [Swift.String]?
+        /// Information on the error encountered by the resource.
+        public var error: MqClientTypes.SharedResourceError?
+        /// The ARN of the shared resource.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+        /// The resource share ARNs to which the resource belongs.
+        public var resourceShareArns: [Swift.String]?
+        /// The status of the shared resource.
+        /// This member is required.
+        public var status: MqClientTypes.SharedResourceStatus?
+        /// The type of shared resource.
+        /// This member is required.
+        public var type: MqClientTypes.SharedResourceType?
+
+        public init(
+            dnsNames: [Swift.String]? = nil,
+            error: MqClientTypes.SharedResourceError? = nil,
+            resourceArn: Swift.String? = nil,
+            resourceShareArns: [Swift.String]? = nil,
+            status: MqClientTypes.SharedResourceStatus? = nil,
+            type: MqClientTypes.SharedResourceType? = nil
+        ) {
+            self.dnsNames = dnsNames
+            self.error = error
+            self.resourceArn = resourceArn
+            self.resourceShareArns = resourceShareArns
+            self.status = status
+            self.type = type
         }
     }
 }
@@ -582,8 +773,7 @@ extension MqClientTypes {
             password: Swift.String? = nil,
             replicationUser: Swift.Bool? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.consoleAccess = consoleAccess
             self.groups = groups
             self.password = password
@@ -639,8 +829,7 @@ extension MqClientTypes {
         public init(
             pendingChange: MqClientTypes.ChangeType? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.pendingChange = pendingChange
             self.username = username
         }
@@ -648,13 +837,15 @@ extension MqClientTypes {
 }
 
 /// Returns information about an error.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The attribute which caused the error.
         public internal(set) var errorAttribute: Swift.String? = nil
         /// The explanation of the error.
         public internal(set) var message: Swift.String? = nil
+        /// The list of resource share errors.
+        public internal(set) var resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -662,17 +853,18 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorAttribute: Swift.String? = nil,
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
+    ) {
         self.properties.errorAttribute = errorAttribute
         self.properties.message = message
+        self.properties.resourceShareErrors = resourceShareErrors
     }
 }
 
@@ -691,8 +883,7 @@ extension MqClientTypes {
             current: MqClientTypes.ConfigurationId? = nil,
             history: [MqClientTypes.ConfigurationId]? = nil,
             pending: MqClientTypes.ConfigurationId? = nil
-        )
-        {
+        ) {
             self.current = current
             self.history = history
             self.pending = pending
@@ -701,13 +892,15 @@ extension MqClientTypes {
 }
 
 /// Returns information about an error.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The attribute which caused the error.
         public internal(set) var errorAttribute: Swift.String? = nil
         /// The explanation of the error.
         public internal(set) var message: Swift.String? = nil
+        /// The list of resource share errors.
+        public internal(set) var resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -715,28 +908,31 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorAttribute: Swift.String? = nil,
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
+    ) {
         self.properties.errorAttribute = errorAttribute
         self.properties.message = message
+        self.properties.resourceShareErrors = resourceShareErrors
     }
 }
 
 /// Returns information about an error.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The attribute which caused the error.
         public internal(set) var errorAttribute: Swift.String? = nil
         /// The explanation of the error.
         public internal(set) var message: Swift.String? = nil
+        /// The list of resource share errors.
+        public internal(set) var resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -744,28 +940,31 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorAttribute: Swift.String? = nil,
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
+    ) {
         self.properties.errorAttribute = errorAttribute
         self.properties.message = message
+        self.properties.resourceShareErrors = resourceShareErrors
     }
 }
 
 /// Returns information about an error.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The attribute which caused the error.
         public internal(set) var errorAttribute: Swift.String? = nil
         /// The explanation of the error.
         public internal(set) var message: Swift.String? = nil
+        /// The list of resource share errors.
+        public internal(set) var resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -773,28 +972,31 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorAttribute: Swift.String? = nil,
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
+    ) {
         self.properties.errorAttribute = errorAttribute
         self.properties.message = message
+        self.properties.resourceShareErrors = resourceShareErrors
     }
 }
 
 /// Returns information about an error.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The attribute which caused the error.
         public internal(set) var errorAttribute: Swift.String? = nil
         /// The explanation of the error.
         public internal(set) var message: Swift.String? = nil
+        /// The list of resource share errors.
+        public internal(set) var resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -802,17 +1004,18 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorAttribute: Swift.String? = nil,
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
+    ) {
         self.properties.errorAttribute = errorAttribute
         self.properties.message = message
+        self.properties.resourceShareErrors = resourceShareErrors
     }
 }
 
@@ -859,8 +1062,7 @@ extension MqClientTypes {
         public init(
             kmsKeyId: Swift.String? = nil,
             useAwsOwnedKey: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.useAwsOwnedKey = useAwsOwnedKey
         }
@@ -913,8 +1115,7 @@ extension MqClientTypes {
             userRoleName: Swift.String? = nil,
             userSearchMatching: Swift.String? = nil,
             userSearchSubtree: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.hosts = hosts
             self.roleBase = roleBase
             self.roleName = roleName
@@ -942,8 +1143,7 @@ extension MqClientTypes {
         public init(
             audit: Swift.Bool? = nil,
             general: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.audit = audit
             self.general = general
         }
@@ -1011,8 +1211,7 @@ extension MqClientTypes {
             dayOfWeek: MqClientTypes.DayOfWeek? = nil,
             timeOfDay: Swift.String? = nil,
             timeZone: Swift.String? = nil
-        )
-        {
+        ) {
             self.dayOfWeek = dayOfWeek
             self.timeOfDay = timeOfDay
             self.timeZone = timeZone
@@ -1061,14 +1260,15 @@ public struct CreateBrokerInput: Swift.Sendable {
     public var publiclyAccessible: Swift.Bool?
     /// The list of rules (1 minimum, 125 maximum) that authorize connections to brokers.
     public var securityGroups: [Swift.String]?
+    /// The broker's storage size in GB.
+    public var storageSize: Swift.Int?
     /// The broker's storage type.
     public var storageType: MqClientTypes.BrokerStorageType?
     /// The list of groups that define which subnets and IP ranges the broker can use from different Availability Zones. If you specify more than one subnet, the subnets must be in different Availability Zones. Amazon MQ will not be able to create VPC endpoints for your broker with multiple subnets in the same Availability Zone. A SINGLE_INSTANCE deployment requires one subnet (for example, the default subnet). An ACTIVE_STANDBY_MULTI_AZ Amazon MQ for ActiveMQ deployment requires two subnets. A CLUSTER_MULTI_AZ Amazon MQ for RabbitMQ deployment has no subnet requirements when deployed with public accessibility. Deployment without public accessibility requires at least one subnet. If you specify subnets in a [shared VPC](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html) for a RabbitMQ broker, the associated VPC to which the specified subnets belong must be owned by your Amazon Web Services account. Amazon MQ will not be able to create VPC endpoints in VPCs that are not owned by your Amazon Web Services account.
     public var subnetIds: [Swift.String]?
     /// Create tags when creating the broker.
     public var tags: [Swift.String: Swift.String]?
-    /// The list of broker users (persons or applications) who can access queues and topics. For Amazon MQ for RabbitMQ brokers, one and only one administrative user is accepted and created when a broker is first provisioned. All subsequent broker users are created by making RabbitMQ API calls directly to brokers or via the RabbitMQ web console.
-    /// This member is required.
+    /// The list of broker users (persons or applications) who can access queues and topics. For Amazon MQ for RabbitMQ brokers, an administrative user is required if using simple authentication and authorization. For brokers using OAuth2, this user is optional. When provided, one and only one administrative user is accepted and created when a broker is first provisioned. All subsequent broker users are created by making RabbitMQ API calls directly to brokers or via the RabbitMQ web console.
     public var users: [MqClientTypes.User]?
 
     public init(
@@ -1089,12 +1289,12 @@ public struct CreateBrokerInput: Swift.Sendable {
         maintenanceWindowStartTime: MqClientTypes.WeeklyStartTime? = nil,
         publiclyAccessible: Swift.Bool? = nil,
         securityGroups: [Swift.String]? = nil,
+        storageSize: Swift.Int? = nil,
         storageType: MqClientTypes.BrokerStorageType? = nil,
         subnetIds: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         users: [MqClientTypes.User]? = nil
-    )
-    {
+    ) {
         self.authenticationStrategy = authenticationStrategy
         self.autoMinorVersionUpgrade = autoMinorVersionUpgrade
         self.brokerName = brokerName
@@ -1112,6 +1312,7 @@ public struct CreateBrokerInput: Swift.Sendable {
         self.maintenanceWindowStartTime = maintenanceWindowStartTime
         self.publiclyAccessible = publiclyAccessible
         self.securityGroups = securityGroups
+        self.storageSize = storageSize
         self.storageType = storageType
         self.subnetIds = subnetIds
         self.tags = tags
@@ -1128,8 +1329,7 @@ public struct CreateBrokerOutput: Swift.Sendable {
     public init(
         brokerArn: Swift.String? = nil,
         brokerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerArn = brokerArn
         self.brokerId = brokerId
     }
@@ -1156,8 +1356,7 @@ public struct CreateConfigurationInput: Swift.Sendable {
         engineVersion: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.authenticationStrategy = authenticationStrategy
         self.engineType = engineType
         self.engineVersion = engineVersion
@@ -1187,8 +1386,7 @@ public struct CreateConfigurationOutput: Swift.Sendable {
         id: Swift.String? = nil,
         latestRevision: MqClientTypes.ConfigurationRevision? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.authenticationStrategy = authenticationStrategy
         self.created = created
@@ -1199,13 +1397,15 @@ public struct CreateConfigurationOutput: Swift.Sendable {
 }
 
 /// Returns information about an error.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The attribute which caused the error.
         public internal(set) var errorAttribute: Swift.String? = nil
         /// The explanation of the error.
         public internal(set) var message: Swift.String? = nil
+        /// The list of resource share errors.
+        public internal(set) var resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -1213,17 +1413,18 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorAttribute: Swift.String? = nil,
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        resourceShareErrors: [MqClientTypes.ResourceShareError]? = nil
+    ) {
         self.properties.errorAttribute = errorAttribute
         self.properties.message = message
+        self.properties.resourceShareErrors = resourceShareErrors
     }
 }
 
@@ -1238,8 +1439,7 @@ public struct CreateTagsInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1270,8 +1470,7 @@ public struct CreateUserInput: Swift.Sendable {
         password: Swift.String? = nil,
         replicationUser: Swift.Bool? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.consoleAccess = consoleAccess
         self.groups = groups
@@ -1300,8 +1499,7 @@ extension MqClientTypes {
         public init(
             brokerId: Swift.String? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.brokerId = brokerId
             self.region = region
         }
@@ -1321,8 +1519,7 @@ extension MqClientTypes {
         public init(
             dataReplicationCounterpart: MqClientTypes.DataReplicationCounterpart? = nil,
             dataReplicationRole: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataReplicationCounterpart = dataReplicationCounterpart
             self.dataReplicationRole = dataReplicationRole
         }
@@ -1336,8 +1533,7 @@ public struct DeleteBrokerInput: Swift.Sendable {
 
     public init(
         brokerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
     }
 }
@@ -1348,9 +1544,31 @@ public struct DeleteBrokerOutput: Swift.Sendable {
 
     public init(
         brokerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
+    }
+}
+
+public struct DeleteConfigurationInput: Swift.Sendable {
+    /// The unique ID that Amazon MQ generates for the configuration.
+    /// This member is required.
+    public var configurationId: Swift.String?
+
+    public init(
+        configurationId: Swift.String? = nil
+    ) {
+        self.configurationId = configurationId
+    }
+}
+
+public struct DeleteConfigurationOutput: Swift.Sendable {
+    /// The unique ID that Amazon MQ generates for the configuration.
+    public var configurationId: Swift.String?
+
+    public init(
+        configurationId: Swift.String? = nil
+    ) {
+        self.configurationId = configurationId
     }
 }
 
@@ -1365,8 +1583,7 @@ public struct DeleteTagsInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1383,8 +1600,7 @@ public struct DeleteUserInput: Swift.Sendable {
     public init(
         brokerId: Swift.String? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.username = username
     }
@@ -1402,8 +1618,7 @@ public struct DescribeBrokerInput: Swift.Sendable {
 
     public init(
         brokerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
     }
 }
@@ -1450,8 +1665,7 @@ extension MqClientTypes {
             userRoleName: Swift.String? = nil,
             userSearchMatching: Swift.String? = nil,
             userSearchSubtree: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.hosts = hosts
             self.roleBase = roleBase
             self.roleName = roleName
@@ -1478,8 +1692,7 @@ extension MqClientTypes {
         public init(
             audit: Swift.Bool? = nil,
             general: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.audit = audit
             self.general = general
         }
@@ -1509,8 +1722,7 @@ extension MqClientTypes {
             general: Swift.Bool? = nil,
             generalLogGroup: Swift.String? = nil,
             pending: MqClientTypes.PendingLogs? = nil
-        )
-        {
+        ) {
             self.audit = audit
             self.auditLogGroup = auditLogGroup
             self.general = general
@@ -1575,10 +1787,14 @@ public struct DescribeBrokerOutput: Swift.Sendable {
     public var pendingLdapServerMetadata: MqClientTypes.LdapServerMetadataOutput?
     /// The list of pending security groups to authorize connections to brokers.
     public var pendingSecurityGroups: [Swift.String]?
+    /// The pending storage size in GB, to be applied on the next broker restart.
+    public var pendingStorageSize: Swift.Int?
     /// Enables connections from applications outside of the VPC that hosts the broker's subnets.
     public var publiclyAccessible: Swift.Bool?
     /// The list of rules (1 minimum, 125 maximum) that authorize connections to brokers.
     public var securityGroups: [Swift.String]?
+    /// The broker's storage size in GB.
+    public var storageSize: Swift.Int?
     /// The broker's storage type.
     public var storageType: MqClientTypes.BrokerStorageType?
     /// The list of groups that define which subnets and IP ranges the broker can use from different Availability Zones.
@@ -1616,14 +1832,15 @@ public struct DescribeBrokerOutput: Swift.Sendable {
         pendingHostInstanceType: Swift.String? = nil,
         pendingLdapServerMetadata: MqClientTypes.LdapServerMetadataOutput? = nil,
         pendingSecurityGroups: [Swift.String]? = nil,
+        pendingStorageSize: Swift.Int? = nil,
         publiclyAccessible: Swift.Bool? = nil,
         securityGroups: [Swift.String]? = nil,
+        storageSize: Swift.Int? = nil,
         storageType: MqClientTypes.BrokerStorageType? = nil,
         subnetIds: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         users: [MqClientTypes.UserSummary]? = nil
-    )
-    {
+    ) {
         self.actionsRequired = actionsRequired
         self.authenticationStrategy = authenticationStrategy
         self.autoMinorVersionUpgrade = autoMinorVersionUpgrade
@@ -1651,8 +1868,10 @@ public struct DescribeBrokerOutput: Swift.Sendable {
         self.pendingHostInstanceType = pendingHostInstanceType
         self.pendingLdapServerMetadata = pendingLdapServerMetadata
         self.pendingSecurityGroups = pendingSecurityGroups
+        self.pendingStorageSize = pendingStorageSize
         self.publiclyAccessible = publiclyAccessible
         self.securityGroups = securityGroups
+        self.storageSize = storageSize
         self.storageType = storageType
         self.subnetIds = subnetIds
         self.tags = tags
@@ -1672,8 +1891,7 @@ public struct DescribeBrokerEngineTypesInput: Swift.Sendable {
         engineType: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.engineType = engineType
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1692,8 +1910,7 @@ public struct DescribeBrokerEngineTypesOutput: Swift.Sendable {
         brokerEngineTypes: [MqClientTypes.BrokerEngineType]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerEngineTypes = brokerEngineTypes
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1718,8 +1935,7 @@ public struct DescribeBrokerInstanceOptionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         storageType: Swift.String? = nil
-    )
-    {
+    ) {
         self.engineType = engineType
         self.hostInstanceType = hostInstanceType
         self.maxResults = maxResults
@@ -1740,8 +1956,7 @@ public struct DescribeBrokerInstanceOptionsOutput: Swift.Sendable {
         brokerInstanceOptions: [MqClientTypes.BrokerInstanceOption]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerInstanceOptions = brokerInstanceOptions
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1755,8 +1970,7 @@ public struct DescribeConfigurationInput: Swift.Sendable {
 
     public init(
         configurationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationId = configurationId
     }
 }
@@ -1794,8 +2008,7 @@ public struct DescribeConfigurationOutput: Swift.Sendable {
         latestRevision: MqClientTypes.ConfigurationRevision? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.authenticationStrategy = authenticationStrategy
         self.created = created
@@ -1820,8 +2033,7 @@ public struct DescribeConfigurationRevisionInput: Swift.Sendable {
     public init(
         configurationId: Swift.String? = nil,
         configurationRevision: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationId = configurationId
         self.configurationRevision = configurationRevision
     }
@@ -1842,12 +2054,46 @@ public struct DescribeConfigurationRevisionOutput: Swift.Sendable {
         created: Foundation.Date? = nil,
         data: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationId = configurationId
         self.created = created
         self.data = data
         self.description = description
+    }
+}
+
+public struct DescribeSharedResourcesInput: Swift.Sendable {
+    /// The unique ID that Amazon MQ generates for the broker.
+    /// This member is required.
+    public var brokerId: Swift.String?
+    /// The maximum number of resources that Amazon MQ can return per page (20 by default). This value must be an integer from 5 to 100.
+    public var maxResults: Swift.Int?
+    /// The token that specifies the next page of results Amazon MQ should return. To request the first page, leave nextToken empty.
+    public var nextToken: Swift.String?
+
+    public init(
+        brokerId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.brokerId = brokerId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct DescribeSharedResourcesOutput: Swift.Sendable {
+    /// The token that specifies the next page of results Amazon MQ should return. To request the first page, leave nextToken empty.
+    public var nextToken: Swift.String?
+    /// A list of resources shared to the broker.
+    public var sharedResources: [MqClientTypes.SharedResource]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sharedResources: [MqClientTypes.SharedResource]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sharedResources = sharedResources
     }
 }
 
@@ -1862,8 +2108,7 @@ public struct DescribeUserInput: Swift.Sendable {
     public init(
         brokerId: Swift.String? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.username = username
     }
@@ -1885,8 +2130,7 @@ extension MqClientTypes {
             consoleAccess: Swift.Bool? = nil,
             groups: [Swift.String]? = nil,
             pendingChange: MqClientTypes.ChangeType? = nil
-        )
-        {
+        ) {
             self.consoleAccess = consoleAccess
             self.groups = groups
             self.pendingChange = pendingChange
@@ -1915,8 +2159,7 @@ public struct DescribeUserOutput: Swift.Sendable {
         pending: MqClientTypes.UserPendingChanges? = nil,
         replicationUser: Swift.Bool? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.consoleAccess = consoleAccess
         self.groups = groups
@@ -1935,8 +2178,7 @@ public struct ListBrokersInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1951,8 +2193,7 @@ public struct ListBrokersOutput: Swift.Sendable {
     public init(
         brokerSummaries: [MqClientTypes.BrokerSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerSummaries = brokerSummaries
         self.nextToken = nextToken
     }
@@ -1971,8 +2212,7 @@ public struct ListConfigurationRevisionsInput: Swift.Sendable {
         configurationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationId = configurationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1994,8 +2234,7 @@ public struct ListConfigurationRevisionsOutput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         revisions: [MqClientTypes.ConfigurationRevision]? = nil
-    )
-    {
+    ) {
         self.configurationId = configurationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2012,8 +2251,7 @@ public struct ListConfigurationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2031,8 +2269,7 @@ public struct ListConfigurationsOutput: Swift.Sendable {
         configurations: [MqClientTypes.Configuration]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurations = configurations
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2046,8 +2283,7 @@ public struct ListTagsInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2058,8 +2294,7 @@ public struct ListTagsOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2077,8 +2312,7 @@ public struct ListUsersInput: Swift.Sendable {
         brokerId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2100,8 +2334,7 @@ public struct ListUsersOutput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         users: [MqClientTypes.UserSummary]? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2151,8 +2384,7 @@ public struct PromoteInput: Swift.Sendable {
     public init(
         brokerId: Swift.String? = nil,
         mode: MqClientTypes.PromoteMode? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.mode = mode
     }
@@ -2164,8 +2396,7 @@ public struct PromoteOutput: Swift.Sendable {
 
     public init(
         brokerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
     }
 }
@@ -2177,8 +2408,7 @@ public struct RebootBrokerInput: Swift.Sendable {
 
     public init(
         brokerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
     }
 }
@@ -2211,8 +2441,12 @@ public struct UpdateBrokerInput: Swift.Sendable {
     public var logs: MqClientTypes.Logs?
     /// The parameters that determine the WeeklyStartTime.
     public var maintenanceWindowStartTime: MqClientTypes.WeeklyStartTime?
+    /// The list of resource shares to update on the broker
+    public var resourceShareArns: [Swift.String]?
     /// The list of security groups (1 minimum, 5 maximum) that authorizes connections to brokers.
     public var securityGroups: [Swift.String]?
+    /// The broker's storage size in GB.
+    public var storageSize: Swift.Int?
 
     public init(
         authenticationStrategy: MqClientTypes.AuthenticationStrategy? = nil,
@@ -2225,9 +2459,10 @@ public struct UpdateBrokerInput: Swift.Sendable {
         ldapServerMetadata: MqClientTypes.LdapServerMetadataInput? = nil,
         logs: MqClientTypes.Logs? = nil,
         maintenanceWindowStartTime: MqClientTypes.WeeklyStartTime? = nil,
-        securityGroups: [Swift.String]? = nil
-    )
-    {
+        resourceShareArns: [Swift.String]? = nil,
+        securityGroups: [Swift.String]? = nil,
+        storageSize: Swift.Int? = nil
+    ) {
         self.authenticationStrategy = authenticationStrategy
         self.autoMinorVersionUpgrade = autoMinorVersionUpgrade
         self.brokerId = brokerId
@@ -2238,7 +2473,9 @@ public struct UpdateBrokerInput: Swift.Sendable {
         self.ldapServerMetadata = ldapServerMetadata
         self.logs = logs
         self.maintenanceWindowStartTime = maintenanceWindowStartTime
+        self.resourceShareArns = resourceShareArns
         self.securityGroups = securityGroups
+        self.storageSize = storageSize
     }
 }
 
@@ -2269,8 +2506,12 @@ public struct UpdateBrokerOutput: Swift.Sendable {
     public var pendingDataReplicationMetadata: MqClientTypes.DataReplicationMetadataOutput?
     /// Describes whether this broker will be a part of a data replication pair after reboot.
     public var pendingDataReplicationMode: MqClientTypes.DataReplicationMode?
+    /// The pending broker's target list of resource shares
+    public var resourceShareArns: [Swift.String]?
     /// The list of security groups (1 minimum, 5 maximum) that authorizes connections to brokers.
     public var securityGroups: [Swift.String]?
+    /// The broker's storage size in GB.
+    public var storageSize: Swift.Int?
 
     public init(
         authenticationStrategy: MqClientTypes.AuthenticationStrategy? = nil,
@@ -2286,9 +2527,10 @@ public struct UpdateBrokerOutput: Swift.Sendable {
         maintenanceWindowStartTime: MqClientTypes.WeeklyStartTime? = nil,
         pendingDataReplicationMetadata: MqClientTypes.DataReplicationMetadataOutput? = nil,
         pendingDataReplicationMode: MqClientTypes.DataReplicationMode? = nil,
-        securityGroups: [Swift.String]? = nil
-    )
-    {
+        resourceShareArns: [Swift.String]? = nil,
+        securityGroups: [Swift.String]? = nil,
+        storageSize: Swift.Int? = nil
+    ) {
         self.authenticationStrategy = authenticationStrategy
         self.autoMinorVersionUpgrade = autoMinorVersionUpgrade
         self.brokerId = brokerId
@@ -2302,7 +2544,9 @@ public struct UpdateBrokerOutput: Swift.Sendable {
         self.maintenanceWindowStartTime = maintenanceWindowStartTime
         self.pendingDataReplicationMetadata = pendingDataReplicationMetadata
         self.pendingDataReplicationMode = pendingDataReplicationMode
+        self.resourceShareArns = resourceShareArns
         self.securityGroups = securityGroups
+        self.storageSize = storageSize
     }
 }
 
@@ -2321,8 +2565,7 @@ public struct UpdateConfigurationInput: Swift.Sendable {
         configurationId: Swift.String? = nil,
         data: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationId = configurationId
         self.data = data
         self.description = description
@@ -2350,8 +2593,7 @@ public struct UpdateConfigurationOutput: Swift.Sendable {
         latestRevision: MqClientTypes.ConfigurationRevision? = nil,
         name: Swift.String? = nil,
         warnings: [MqClientTypes.SanitizationWarning]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.created = created
         self.id = id
@@ -2385,8 +2627,7 @@ public struct UpdateUserInput: Swift.Sendable {
         password: Swift.String? = nil,
         replicationUser: Swift.Bool? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.brokerId = brokerId
         self.consoleAccess = consoleAccess
         self.groups = groups
@@ -2445,6 +2686,16 @@ extension DeleteBrokerInput {
             return nil
         }
         return "/v1/brokers/\(brokerId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteConfigurationInput) -> Swift.String? {
+        guard let configurationId = value.configurationId else {
+            return nil
+        }
+        return "/v1/configurations/\(configurationId.urlPercentEncoding())"
     }
 }
 
@@ -2579,6 +2830,32 @@ extension DescribeConfigurationRevisionInput {
             return nil
         }
         return "/v1/configurations/\(configurationId.urlPercentEncoding())/revisions/\(configurationRevision.urlPercentEncoding())"
+    }
+}
+
+extension DescribeSharedResourcesInput {
+
+    static func urlPathProvider(_ value: DescribeSharedResourcesInput) -> Swift.String? {
+        guard let brokerId = value.brokerId else {
+            return nil
+        }
+        return "/v1/brokers/\(brokerId.urlPercentEncoding())/shared-resources"
+    }
+}
+
+extension DescribeSharedResourcesInput {
+
+    static func queryItemProvider(_ value: DescribeSharedResourcesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
     }
 }
 
@@ -2777,6 +3054,7 @@ extension CreateBrokerInput {
         try writer["maintenanceWindowStartTime"].write(value.maintenanceWindowStartTime, with: MqClientTypes.WeeklyStartTime.write(value:to:))
         try writer["publiclyAccessible"].write(value.publiclyAccessible)
         try writer["securityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["storageSize"].write(value.storageSize)
         try writer["storageType"].write(value.storageType)
         try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -2836,7 +3114,9 @@ extension UpdateBrokerInput {
         try writer["ldapServerMetadata"].write(value.ldapServerMetadata, with: MqClientTypes.LdapServerMetadataInput.write(value:to:))
         try writer["logs"].write(value.logs, with: MqClientTypes.Logs.write(value:to:))
         try writer["maintenanceWindowStartTime"].write(value.maintenanceWindowStartTime, with: MqClientTypes.WeeklyStartTime.write(value:to:))
+        try writer["resourceShareArns"].writeList(value.resourceShareArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["securityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["storageSize"].write(value.storageSize)
     }
 }
 
@@ -2916,6 +3196,18 @@ extension DeleteBrokerOutput {
     }
 }
 
+extension DeleteConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteConfigurationOutput()
+        value.configurationId = try reader["configurationId"].readIfPresent()
+        return value
+    }
+}
+
 extension DeleteTagsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTagsOutput {
@@ -2964,8 +3256,10 @@ extension DescribeBrokerOutput {
         value.pendingHostInstanceType = try reader["pendingHostInstanceType"].readIfPresent()
         value.pendingLdapServerMetadata = try reader["pendingLdapServerMetadata"].readIfPresent(with: MqClientTypes.LdapServerMetadataOutput.read(from:))
         value.pendingSecurityGroups = try reader["pendingSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pendingStorageSize = try reader["pendingStorageSize"].readIfPresent()
         value.publiclyAccessible = try reader["publiclyAccessible"].readIfPresent()
         value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.storageSize = try reader["storageSize"].readIfPresent()
         value.storageType = try reader["storageType"].readIfPresent()
         value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -3034,6 +3328,19 @@ extension DescribeConfigurationRevisionOutput {
         value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.data = try reader["data"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeSharedResourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeSharedResourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeSharedResourcesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.sharedResources = try reader["sharedResources"].readListIfPresent(memberReadingClosure: MqClientTypes.SharedResource.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -3163,7 +3470,9 @@ extension UpdateBrokerOutput {
         value.maintenanceWindowStartTime = try reader["maintenanceWindowStartTime"].readIfPresent(with: MqClientTypes.WeeklyStartTime.read(from:))
         value.pendingDataReplicationMetadata = try reader["pendingDataReplicationMetadata"].readIfPresent(with: MqClientTypes.DataReplicationMetadataOutput.read(from:))
         value.pendingDataReplicationMode = try reader["pendingDataReplicationMode"].readIfPresent()
+        value.resourceShareArns = try reader["resourceShareArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.storageSize = try reader["storageSize"].readIfPresent()
         return value
     }
 }
@@ -3197,7 +3506,7 @@ enum CreateBrokerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3215,7 +3524,7 @@ enum CreateConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3232,7 +3541,7 @@ enum CreateTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3249,7 +3558,7 @@ enum CreateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3267,10 +3576,28 @@ enum DeleteBrokerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
             case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -3284,7 +3611,7 @@ enum DeleteTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3301,7 +3628,7 @@ enum DeleteUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3318,7 +3645,7 @@ enum DescribeBrokerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3335,7 +3662,7 @@ enum DescribeBrokerEngineTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3351,7 +3678,7 @@ enum DescribeBrokerInstanceOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3367,7 +3694,7 @@ enum DescribeConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3384,7 +3711,24 @@ enum DescribeConfigurationRevisionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeSharedResourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3401,7 +3745,7 @@ enum DescribeUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3418,7 +3762,7 @@ enum ListBrokersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3434,7 +3778,7 @@ enum ListConfigurationRevisionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3451,7 +3795,7 @@ enum ListConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3467,7 +3811,7 @@ enum ListTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3484,7 +3828,7 @@ enum ListUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3501,7 +3845,7 @@ enum PromoteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3518,7 +3862,7 @@ enum RebootBrokerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3535,7 +3879,7 @@ enum UpdateBrokerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3553,7 +3897,7 @@ enum UpdateConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3571,7 +3915,7 @@ enum UpdateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3584,13 +3928,14 @@ enum UpdateUserOutputError {
     }
 }
 
-extension ConflictException {
+extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
-        var value = ConflictException()
+        var value = BadRequestException()
         value.properties.errorAttribute = try reader["errorAttribute"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceShareErrors = try reader["resourceShareErrors"].readListIfPresent(memberReadingClosure: MqClientTypes.ResourceShareError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3598,13 +3943,14 @@ extension ConflictException {
     }
 }
 
-extension BadRequestException {
+extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
-        var value = BadRequestException()
+        var value = ConflictException()
         value.properties.errorAttribute = try reader["errorAttribute"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceShareErrors = try reader["resourceShareErrors"].readListIfPresent(memberReadingClosure: MqClientTypes.ResourceShareError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3614,11 +3960,12 @@ extension BadRequestException {
 
 extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
         var value = ForbiddenException()
         value.properties.errorAttribute = try reader["errorAttribute"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceShareErrors = try reader["resourceShareErrors"].readListIfPresent(memberReadingClosure: MqClientTypes.ResourceShareError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3628,11 +3975,12 @@ extension ForbiddenException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServerErrorException()
         value.properties.errorAttribute = try reader["errorAttribute"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceShareErrors = try reader["resourceShareErrors"].readListIfPresent(memberReadingClosure: MqClientTypes.ResourceShareError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3642,11 +3990,12 @@ extension InternalServerErrorException {
 
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.errorAttribute = try reader["errorAttribute"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceShareErrors = try reader["resourceShareErrors"].readListIfPresent(memberReadingClosure: MqClientTypes.ResourceShareError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3656,26 +4005,15 @@ extension UnauthorizedException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.errorAttribute = try reader["errorAttribute"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceShareErrors = try reader["resourceShareErrors"].readListIfPresent(memberReadingClosure: MqClientTypes.ResourceShareError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension MqClientTypes.ConfigurationRevision {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.ConfigurationRevision {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.ConfigurationRevision()
-        value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.description = try reader["description"].readIfPresent()
-        value.revision = try reader["revision"].readIfPresent() ?? 0
         return value
     }
 }
@@ -3687,6 +4025,27 @@ extension MqClientTypes.ActionRequired {
         var value = MqClientTypes.ActionRequired()
         value.actionRequiredCode = try reader["actionRequiredCode"].readIfPresent()
         value.actionRequiredInfo = try reader["actionRequiredInfo"].readIfPresent()
+        return value
+    }
+}
+
+extension MqClientTypes.AvailabilityZone {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.AvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.AvailabilityZone()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension MqClientTypes.BrokerEngineType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.BrokerEngineType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.BrokerEngineType()
+        value.engineType = try reader["engineType"].readIfPresent()
+        value.engineVersions = try reader["engineVersions"].readListIfPresent(memberReadingClosure: MqClientTypes.EngineVersion.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -3703,169 +4062,6 @@ extension MqClientTypes.BrokerInstance {
     }
 }
 
-extension MqClientTypes.Configurations {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.Configurations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.Configurations()
-        value.current = try reader["current"].readIfPresent(with: MqClientTypes.ConfigurationId.read(from:))
-        value.history = try reader["history"].readListIfPresent(memberReadingClosure: MqClientTypes.ConfigurationId.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.pending = try reader["pending"].readIfPresent(with: MqClientTypes.ConfigurationId.read(from:))
-        return value
-    }
-}
-
-extension MqClientTypes.ConfigurationId {
-
-    static func write(value: MqClientTypes.ConfigurationId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["id"].write(value.id)
-        try writer["revision"].write(value.revision)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.ConfigurationId {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.ConfigurationId()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.revision = try reader["revision"].readIfPresent()
-        return value
-    }
-}
-
-extension MqClientTypes.EncryptionOptions {
-
-    static func write(value: MqClientTypes.EncryptionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-        try writer["useAwsOwnedKey"].write(value.useAwsOwnedKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.EncryptionOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.EncryptionOptions()
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        value.useAwsOwnedKey = try reader["useAwsOwnedKey"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension MqClientTypes.LdapServerMetadataOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.LdapServerMetadataOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.LdapServerMetadataOutput()
-        value.hosts = try reader["hosts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.roleBase = try reader["roleBase"].readIfPresent() ?? ""
-        value.roleName = try reader["roleName"].readIfPresent()
-        value.roleSearchMatching = try reader["roleSearchMatching"].readIfPresent() ?? ""
-        value.roleSearchSubtree = try reader["roleSearchSubtree"].readIfPresent()
-        value.serviceAccountUsername = try reader["serviceAccountUsername"].readIfPresent() ?? ""
-        value.userBase = try reader["userBase"].readIfPresent() ?? ""
-        value.userRoleName = try reader["userRoleName"].readIfPresent()
-        value.userSearchMatching = try reader["userSearchMatching"].readIfPresent() ?? ""
-        value.userSearchSubtree = try reader["userSearchSubtree"].readIfPresent()
-        return value
-    }
-}
-
-extension MqClientTypes.LogsSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.LogsSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.LogsSummary()
-        value.audit = try reader["audit"].readIfPresent()
-        value.auditLogGroup = try reader["auditLogGroup"].readIfPresent()
-        value.general = try reader["general"].readIfPresent() ?? false
-        value.generalLogGroup = try reader["generalLogGroup"].readIfPresent() ?? ""
-        value.pending = try reader["pending"].readIfPresent(with: MqClientTypes.PendingLogs.read(from:))
-        return value
-    }
-}
-
-extension MqClientTypes.PendingLogs {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.PendingLogs {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.PendingLogs()
-        value.audit = try reader["audit"].readIfPresent()
-        value.general = try reader["general"].readIfPresent()
-        return value
-    }
-}
-
-extension MqClientTypes.WeeklyStartTime {
-
-    static func write(value: MqClientTypes.WeeklyStartTime?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dayOfWeek"].write(value.dayOfWeek)
-        try writer["timeOfDay"].write(value.timeOfDay)
-        try writer["timeZone"].write(value.timeZone)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.WeeklyStartTime {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.WeeklyStartTime()
-        value.dayOfWeek = try reader["dayOfWeek"].readIfPresent() ?? .sdkUnknown("")
-        value.timeOfDay = try reader["timeOfDay"].readIfPresent() ?? ""
-        value.timeZone = try reader["timeZone"].readIfPresent()
-        return value
-    }
-}
-
-extension MqClientTypes.UserSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.UserSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.UserSummary()
-        value.pendingChange = try reader["pendingChange"].readIfPresent()
-        value.username = try reader["username"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MqClientTypes.DataReplicationMetadataOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.DataReplicationMetadataOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.DataReplicationMetadataOutput()
-        value.dataReplicationCounterpart = try reader["dataReplicationCounterpart"].readIfPresent(with: MqClientTypes.DataReplicationCounterpart.read(from:))
-        value.dataReplicationRole = try reader["dataReplicationRole"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MqClientTypes.DataReplicationCounterpart {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.DataReplicationCounterpart {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.DataReplicationCounterpart()
-        value.brokerId = try reader["brokerId"].readIfPresent() ?? ""
-        value.region = try reader["region"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MqClientTypes.BrokerEngineType {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.BrokerEngineType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.BrokerEngineType()
-        value.engineType = try reader["engineType"].readIfPresent()
-        value.engineVersions = try reader["engineVersions"].readListIfPresent(memberReadingClosure: MqClientTypes.EngineVersion.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MqClientTypes.EngineVersion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.EngineVersion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.EngineVersion()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
 extension MqClientTypes.BrokerInstanceOption {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.BrokerInstanceOption {
@@ -3877,28 +4073,6 @@ extension MqClientTypes.BrokerInstanceOption {
         value.storageType = try reader["storageType"].readIfPresent()
         value.supportedDeploymentModes = try reader["supportedDeploymentModes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MqClientTypes.DeploymentMode>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.supportedEngineVersions = try reader["supportedEngineVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MqClientTypes.AvailabilityZone {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.AvailabilityZone {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.AvailabilityZone()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension MqClientTypes.UserPendingChanges {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.UserPendingChanges {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.UserPendingChanges()
-        value.consoleAccess = try reader["consoleAccess"].readIfPresent()
-        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.pendingChange = try reader["pendingChange"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -3939,31 +4113,92 @@ extension MqClientTypes.Configuration {
     }
 }
 
-extension MqClientTypes.Logs {
+extension MqClientTypes.ConfigurationId {
 
-    static func write(value: MqClientTypes.Logs?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MqClientTypes.ConfigurationId?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["audit"].write(value.audit)
-        try writer["general"].write(value.general)
+        try writer["id"].write(value.id)
+        try writer["revision"].write(value.revision)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.Logs {
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.ConfigurationId {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.Logs()
-        value.audit = try reader["audit"].readIfPresent()
-        value.general = try reader["general"].readIfPresent()
+        var value = MqClientTypes.ConfigurationId()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.revision = try reader["revision"].readIfPresent()
         return value
     }
 }
 
-extension MqClientTypes.SanitizationWarning {
+extension MqClientTypes.ConfigurationRevision {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.SanitizationWarning {
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.ConfigurationRevision {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MqClientTypes.SanitizationWarning()
-        value.attributeName = try reader["attributeName"].readIfPresent()
-        value.elementName = try reader["elementName"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        var value = MqClientTypes.ConfigurationRevision()
+        value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        value.revision = try reader["revision"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension MqClientTypes.Configurations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.Configurations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.Configurations()
+        value.current = try reader["current"].readIfPresent(with: MqClientTypes.ConfigurationId.read(from:))
+        value.history = try reader["history"].readListIfPresent(memberReadingClosure: MqClientTypes.ConfigurationId.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pending = try reader["pending"].readIfPresent(with: MqClientTypes.ConfigurationId.read(from:))
+        return value
+    }
+}
+
+extension MqClientTypes.DataReplicationCounterpart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.DataReplicationCounterpart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.DataReplicationCounterpart()
+        value.brokerId = try reader["brokerId"].readIfPresent() ?? ""
+        value.region = try reader["region"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MqClientTypes.DataReplicationMetadataOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.DataReplicationMetadataOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.DataReplicationMetadataOutput()
+        value.dataReplicationCounterpart = try reader["dataReplicationCounterpart"].readIfPresent(with: MqClientTypes.DataReplicationCounterpart.read(from:))
+        value.dataReplicationRole = try reader["dataReplicationRole"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MqClientTypes.EncryptionOptions {
+
+    static func write(value: MqClientTypes.EncryptionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+        try writer["useAwsOwnedKey"].write(value.useAwsOwnedKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.EncryptionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.EncryptionOptions()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        value.useAwsOwnedKey = try reader["useAwsOwnedKey"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension MqClientTypes.EngineVersion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.EngineVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.EngineVersion()
+        value.name = try reader["name"].readIfPresent()
         return value
     }
 }
@@ -3986,6 +4221,117 @@ extension MqClientTypes.LdapServerMetadataInput {
     }
 }
 
+extension MqClientTypes.LdapServerMetadataOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.LdapServerMetadataOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.LdapServerMetadataOutput()
+        value.hosts = try reader["hosts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.roleBase = try reader["roleBase"].readIfPresent() ?? ""
+        value.roleName = try reader["roleName"].readIfPresent()
+        value.roleSearchMatching = try reader["roleSearchMatching"].readIfPresent() ?? ""
+        value.roleSearchSubtree = try reader["roleSearchSubtree"].readIfPresent()
+        value.serviceAccountUsername = try reader["serviceAccountUsername"].readIfPresent() ?? ""
+        value.userBase = try reader["userBase"].readIfPresent() ?? ""
+        value.userRoleName = try reader["userRoleName"].readIfPresent()
+        value.userSearchMatching = try reader["userSearchMatching"].readIfPresent() ?? ""
+        value.userSearchSubtree = try reader["userSearchSubtree"].readIfPresent()
+        return value
+    }
+}
+
+extension MqClientTypes.Logs {
+
+    static func write(value: MqClientTypes.Logs?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["audit"].write(value.audit)
+        try writer["general"].write(value.general)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.Logs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.Logs()
+        value.audit = try reader["audit"].readIfPresent()
+        value.general = try reader["general"].readIfPresent()
+        return value
+    }
+}
+
+extension MqClientTypes.LogsSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.LogsSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.LogsSummary()
+        value.audit = try reader["audit"].readIfPresent()
+        value.auditLogGroup = try reader["auditLogGroup"].readIfPresent()
+        value.general = try reader["general"].readIfPresent() ?? false
+        value.generalLogGroup = try reader["generalLogGroup"].readIfPresent() ?? ""
+        value.pending = try reader["pending"].readIfPresent(with: MqClientTypes.PendingLogs.read(from:))
+        return value
+    }
+}
+
+extension MqClientTypes.PendingLogs {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.PendingLogs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.PendingLogs()
+        value.audit = try reader["audit"].readIfPresent()
+        value.general = try reader["general"].readIfPresent()
+        return value
+    }
+}
+
+extension MqClientTypes.ResourceShareError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.ResourceShareError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.ResourceShareError()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension MqClientTypes.SanitizationWarning {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.SanitizationWarning {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.SanitizationWarning()
+        value.attributeName = try reader["attributeName"].readIfPresent()
+        value.elementName = try reader["elementName"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension MqClientTypes.SharedResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.SharedResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.SharedResource()
+        value.dnsNames = try reader["dnsNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.error = try reader["error"].readIfPresent(with: MqClientTypes.SharedResourceError.read(from:))
+        value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
+        value.resourceShareArns = try reader["resourceShareArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension MqClientTypes.SharedResourceError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.SharedResourceError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.SharedResourceError()
+        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension MqClientTypes.User {
 
     static func write(value: MqClientTypes.User?, to writer: SmithyJSON.Writer) throws {
@@ -3995,6 +4341,48 @@ extension MqClientTypes.User {
         try writer["password"].write(value.password)
         try writer["replicationUser"].write(value.replicationUser)
         try writer["username"].write(value.username)
+    }
+}
+
+extension MqClientTypes.UserPendingChanges {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.UserPendingChanges {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.UserPendingChanges()
+        value.consoleAccess = try reader["consoleAccess"].readIfPresent()
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pendingChange = try reader["pendingChange"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension MqClientTypes.UserSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.UserSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.UserSummary()
+        value.pendingChange = try reader["pendingChange"].readIfPresent()
+        value.username = try reader["username"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MqClientTypes.WeeklyStartTime {
+
+    static func write(value: MqClientTypes.WeeklyStartTime?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dayOfWeek"].write(value.dayOfWeek)
+        try writer["timeOfDay"].write(value.timeOfDay)
+        try writer["timeZone"].write(value.timeZone)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MqClientTypes.WeeklyStartTime {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MqClientTypes.WeeklyStartTime()
+        value.dayOfWeek = try reader["dayOfWeek"].readIfPresent() ?? .sdkUnknown("")
+        value.timeOfDay = try reader["timeOfDay"].readIfPresent() ?? ""
+        value.timeZone = try reader["timeZone"].readIfPresent()
+        return value
     }
 }
 

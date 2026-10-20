@@ -15,22 +15,26 @@ import class SmithyHTTPAPI.HTTPResponse
 import enum ClientRuntime.ErrorFault
 import enum Smithy.ClientError
 import enum SmithyReadWrite.ReaderError
+@_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
+@_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 extension ArtifactClientTypes {
 
     public enum AcceptanceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         /// Require explicit click-through acceptance of the Term associated with this Report.
         case explicit
-        /// Do not require explicit click-through acceptance of the Term associated with this Report.
+        /// Do not require explicit click-through acceptance of the Term associated with this Report
         case passthrough
         case sdkUnknown(Swift.String)
 
@@ -57,9 +61,9 @@ extension ArtifactClientTypes {
 }
 
 /// User does not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -69,14 +73,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -84,9 +87,7 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
 extension ArtifactClientTypes {
 
     public enum NotificationSubscriptionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The account is not subscribed for notification.
         case notSubscribed
-        /// The account is subscribed for notification.
         case subscribed
         case sdkUnknown(Swift.String)
 
@@ -121,17 +122,16 @@ extension ArtifactClientTypes {
 
         public init(
             notificationSubscriptionStatus: ArtifactClientTypes.NotificationSubscriptionStatus? = nil
-        )
-        {
+        ) {
             self.notificationSubscriptionStatus = notificationSubscriptionStatus
         }
     }
 }
 
 /// Request to create/modify content would result in a conflict.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Identifier of the affected resource.
@@ -147,16 +147,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -164,9 +163,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An unknown server exception has occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Number of seconds in which the caller can retry the request.
@@ -178,24 +177,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// Request references a resource which does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Identifier of the affected resource.
@@ -211,16 +209,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -228,9 +225,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Code for the affected quota.
@@ -252,9 +249,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -262,8 +259,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -273,9 +269,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// Request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Code for the affected quota.
@@ -291,17 +287,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -323,8 +318,7 @@ extension ArtifactClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -370,9 +364,9 @@ extension ArtifactClientTypes {
 }
 
 /// Request fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The field that caused the error, if applicable.
         public internal(set) var fieldList: [ArtifactClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -387,16 +381,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [ArtifactClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: ArtifactClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -414,8 +407,7 @@ public struct GetAccountSettingsOutput: Swift.Sendable {
 
     public init(
         accountSettings: ArtifactClientTypes.AccountSettings? = nil
-    )
-    {
+    ) {
         self.accountSettings = accountSettings
     }
 }
@@ -426,8 +418,7 @@ public struct PutAccountSettingsInput: Swift.Sendable {
 
     public init(
         notificationSubscriptionStatus: ArtifactClientTypes.NotificationSubscriptionStatus? = nil
-    )
-    {
+    ) {
         self.notificationSubscriptionStatus = notificationSubscriptionStatus
     }
 }
@@ -438,9 +429,946 @@ public struct PutAccountSettingsOutput: Swift.Sendable {
 
     public init(
         accountSettings: ArtifactClientTypes.AccountSettings? = nil
-    )
-    {
+    ) {
         self.accountSettings = accountSettings
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum AgreementType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case `default`
+        case modified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgreementType] {
+            return [
+                .custom,
+                .default,
+                .modified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .default: return "DEFAULT"
+            case .modified: return "MODIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// File content structure for compliance inquiry uploads.
+    public struct InquiryFileContent: Swift.Sendable {
+        /// Binary content of the uploaded file.
+        /// This member is required.
+        public var content: Foundation.Data?
+        /// List of file sections/sheets to process.
+        public var fileSections: [Swift.String]?
+
+        public init(
+            content: Foundation.Data? = nil,
+            fileSections: [Swift.String]? = nil
+        ) {
+            self.content = content
+            self.fileSections = fileSections
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// Content for creating a compliance inquiry - either a single query or file content.
+    public enum InquiryContent: Swift.Sendable {
+        /// Single text query for AI-generated answer.
+        case query(Swift.String)
+        /// File content with multiple questions.
+        case filecontent(ArtifactClientTypes.InquiryFileContent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum InquirySupportMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aiOnly
+        case fullSupport
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InquirySupportMode] {
+            return [
+                .aiOnly,
+                .fullSupport
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aiOnly: return "AI_ONLY"
+            case .fullSupport: return "FULL_SUPPORT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateComplianceInquiryInput: Swift.Sendable {
+    /// Idempotency token for the request.
+    public var clientToken: Swift.String?
+    /// Content for creating a compliance inquiry - either a single query or file content.
+    /// This member is required.
+    public var inquiryContent: ArtifactClientTypes.InquiryContent?
+    /// Title of the inquiry.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Support mode for inquiry processing. Only supported for file upload mode. Defaults to AI_ONLY if not specified.
+    public var supportMode: ArtifactClientTypes.InquirySupportMode?
+    /// Tags to associate with the compliance inquiry resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        inquiryContent: ArtifactClientTypes.InquiryContent? = nil,
+        name: Swift.String? = nil,
+        supportMode: ArtifactClientTypes.InquirySupportMode? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.inquiryContent = inquiryContent
+        self.name = name
+        self.supportMode = supportMode
+        self.tags = tags
+    }
+}
+
+extension CreateComplianceInquiryInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateComplianceInquiryInput(clientToken: \(Swift.String(describing: clientToken)), supportMode: \(Swift.String(describing: supportMode)), tags: \(Swift.String(describing: tags)), inquiryContent: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+}
+
+extension ArtifactClientTypes {
+
+    public enum InputSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case file
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InputSource] {
+            return [
+                .file,
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .file: return "FILE"
+            case .text: return "TEXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum InquiryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case humanReview
+        case processing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InquiryStatus] {
+            return [
+                .completed,
+                .failed,
+                .humanReview,
+                .processing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .humanReview: return "HUMAN_REVIEW"
+            case .processing: return "PROCESSING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum InquiryStatusMessage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completedWithErrors
+        case humanReviewInProgress
+        case internalError
+        case inProgress
+        case malwareDetectedError
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InquiryStatusMessage] {
+            return [
+                .completedWithErrors,
+                .humanReviewInProgress,
+                .internalError,
+                .inProgress,
+                .malwareDetectedError,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completedWithErrors: return "Compliance inquiry processing is complete. One or more queries encountered errors during processing."
+            case .humanReviewInProgress: return "Human review is in progress."
+            case .internalError: return "An internal error occurred while processing the inquiry. Try again at a later time."
+            case .inProgress: return "Compliance inquiry processing is in-progress."
+            case .malwareDetectedError: return "Malware was detected on the file. Provide a new file and try again."
+            case .success: return "Compliance inquiry processing is complete."
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// Summary information about a compliance inquiry.
+    public struct InquirySummary: Swift.Sendable {
+        /// ARN of the compliance inquiry resource.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// Timestamp indicating when the resource was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// Unique resource ID for the compliance inquiry.
+        /// This member is required.
+        public var id: Swift.String?
+        /// Type of inquiry content (text or file).
+        /// This member is required.
+        public var inputSource: ArtifactClientTypes.InputSource?
+        /// Title of the inquiry.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Current processing status of the inquiry.
+        /// This member is required.
+        public var status: ArtifactClientTypes.InquiryStatus?
+        /// Status message providing additional context.
+        /// This member is required.
+        public var statusMessage: ArtifactClientTypes.InquiryStatusMessage?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            inputSource: ArtifactClientTypes.InputSource? = nil,
+            name: Swift.String? = nil,
+            status: ArtifactClientTypes.InquiryStatus? = nil,
+            statusMessage: ArtifactClientTypes.InquiryStatusMessage? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.id = id
+            self.inputSource = inputSource
+            self.name = name
+            self.status = status
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+public struct CreateComplianceInquiryOutput: Swift.Sendable {
+    /// Summary information about the created compliance inquiry.
+    public var complianceInquirySummary: ArtifactClientTypes.InquirySummary?
+    /// Tags associated with the compliance inquiry resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        complianceInquirySummary: ArtifactClientTypes.InquirySummary? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.complianceInquirySummary = complianceInquirySummary
+        self.tags = tags
+    }
+}
+
+public struct ExportComplianceInquiryInput: Swift.Sendable {
+    /// Unique resource ID for the compliance inquiry.
+    /// This member is required.
+    public var complianceInquiryId: Swift.String?
+    /// When true, include citations in the exported document.
+    public var includeCitations: Swift.Bool?
+    /// List of query identifiers to include in the export.
+    public var queryIdentifiers: [Swift.Int]?
+
+    public init(
+        complianceInquiryId: Swift.String? = nil,
+        includeCitations: Swift.Bool? = nil,
+        queryIdentifiers: [Swift.Int]? = nil
+    ) {
+        self.complianceInquiryId = complianceInquiryId
+        self.includeCitations = includeCitations
+        self.queryIdentifiers = queryIdentifiers
+    }
+}
+
+public struct ExportComplianceInquiryOutput: Swift.Sendable {
+    /// Presigned S3 URL to access the exported compliance inquiry report.
+    public var documentPresignedUrl: Swift.String?
+    /// Tags associated with the compliance inquiry resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        documentPresignedUrl: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.documentPresignedUrl = documentPresignedUrl
+        self.tags = tags
+    }
+}
+
+extension ExportComplianceInquiryOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ExportComplianceInquiryOutput(tags: \(Swift.String(describing: tags)), documentPresignedUrl: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetComplianceInquiryMetadataInput: Swift.Sendable {
+    /// Unique resource ID for the compliance inquiry.
+    /// This member is required.
+    public var complianceInquiryId: Swift.String?
+
+    public init(
+        complianceInquiryId: Swift.String? = nil
+    ) {
+        self.complianceInquiryId = complianceInquiryId
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// Detailed information about a compliance inquiry.
+    public struct InquiryDetail: Swift.Sendable {
+        /// ARN of the compliance inquiry resource.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// Timestamp indicating when the resource was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// Unique resource ID for the compliance inquiry.
+        /// This member is required.
+        public var id: Swift.String?
+        /// Type of inquiry content (text or file).
+        /// This member is required.
+        public var inputSource: ArtifactClientTypes.InputSource?
+        /// Title of the inquiry.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Current processing status of the inquiry.
+        /// This member is required.
+        public var status: ArtifactClientTypes.InquiryStatus?
+        /// Status message providing additional context.
+        /// This member is required.
+        public var statusMessage: ArtifactClientTypes.InquiryStatusMessage?
+        /// Support mode for this inquiry. AI_ONLY provides AI-generated responses. FULL_SUPPORT includes human expert review.
+        public var supportMode: ArtifactClientTypes.InquirySupportMode?
+        /// Timestamp indicating when the resource was last modified.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            inputSource: ArtifactClientTypes.InputSource? = nil,
+            name: Swift.String? = nil,
+            status: ArtifactClientTypes.InquiryStatus? = nil,
+            statusMessage: ArtifactClientTypes.InquiryStatusMessage? = nil,
+            supportMode: ArtifactClientTypes.InquirySupportMode? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.arn = arn
+            self.createdAt = createdAt
+            self.id = id
+            self.inputSource = inputSource
+            self.name = name
+            self.status = status
+            self.statusMessage = statusMessage
+            self.supportMode = supportMode
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct GetComplianceInquiryMetadataOutput: Swift.Sendable {
+    /// Detailed information about the compliance inquiry.
+    public var complianceInquiryDetail: ArtifactClientTypes.InquiryDetail?
+    /// Tags associated with the compliance inquiry resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        complianceInquiryDetail: ArtifactClientTypes.InquiryDetail? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.complianceInquiryDetail = complianceInquiryDetail
+        self.tags = tags
+    }
+}
+
+public struct ListComplianceInquiriesInput: Swift.Sendable {
+    /// Maximum number of resources to return in the paginated response.
+    public var maxResults: Swift.Int?
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListComplianceInquiriesOutput: Swift.Sendable {
+    /// List of compliance inquiry resources.
+    public var complianceInquiries: [ArtifactClientTypes.InquirySummary]?
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+
+    public init(
+        complianceInquiries: [ArtifactClientTypes.InquirySummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.complianceInquiries = complianceInquiries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListComplianceInquiryQueriesInput: Swift.Sendable {
+    /// Unique resource ID for the compliance inquiry.
+    /// This member is required.
+    public var complianceInquiryId: Swift.String?
+    /// Maximum number of resources to return in the paginated response.
+    public var maxResults: Swift.Int?
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+
+    public init(
+        complianceInquiryId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.complianceInquiryId = complianceInquiryId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// Citation information for AI-generated responses.
+    public struct Citation: Swift.Sendable {
+        /// Content text from the compliance source.
+        public var sourceContent: Swift.String?
+        /// Label identifying the compliance source.
+        public var sourceLabel: Swift.String?
+        /// Link to the compliance source.
+        public var sourceLink: Swift.String?
+
+        public init(
+            sourceContent: Swift.String? = nil,
+            sourceLabel: Swift.String? = nil,
+            sourceLink: Swift.String? = nil
+        ) {
+            self.sourceContent = sourceContent
+            self.sourceLabel = sourceLabel
+            self.sourceLink = sourceLink
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum ReviewType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ai
+        case human
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReviewType] {
+            return [
+                .ai,
+                .human
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ai: return "AI"
+            case .human: return "HUMAN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum QueryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case processing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QueryStatus] {
+            return [
+                .completed,
+                .failed,
+                .processing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .processing: return "PROCESSING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum QueryStatusMessage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalError
+        case inProgress
+        case pendingHumanReview
+        case restricted
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QueryStatusMessage] {
+            return [
+                .internalError,
+                .inProgress,
+                .pendingHumanReview,
+                .restricted,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalError: return "An internal error occurred while processing the query. Try again at a later time."
+            case .inProgress: return "Query processing is in-progress."
+            case .pendingHumanReview: return "Query is pending human review."
+            case .restricted: return "Query contains restricted or unsupported content."
+            case .success: return "Query processing is complete."
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// A versioned snapshot of a response edit.
+    public struct ResponseVersion: Swift.Sendable {
+        /// The response text for this version.
+        /// This member is required.
+        public var responseText: Swift.String?
+        /// ISO 8601 timestamp of when this edit was made.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            responseText: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.responseText = responseText
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// Summary information about a single query within a compliance inquiry.
+    public struct QuerySummary: Swift.Sendable {
+        /// Supporting citations for the response.
+        public var citations: [ArtifactClientTypes.Citation]?
+        /// Timestamp when the query was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The actual query text.
+        /// This member is required.
+        public var query: Swift.String?
+        /// Sequential identifier of the query within the inquiry.
+        /// This member is required.
+        public var queryIdentifier: Swift.Int?
+        /// Generated response to the query.
+        public var response: Swift.String?
+        /// Type of review for the response.
+        public var reviewType: ArtifactClientTypes.ReviewType?
+        /// Current processing status of the query.
+        /// This member is required.
+        public var status: ArtifactClientTypes.QueryStatus?
+        /// Descriptive status message.
+        /// This member is required.
+        public var statusMessage: ArtifactClientTypes.QueryStatusMessage?
+        /// Ordered list of response version history entries, oldest first.
+        public var updatedResponseVersions: [ArtifactClientTypes.ResponseVersion]?
+
+        public init(
+            citations: [ArtifactClientTypes.Citation]? = nil,
+            createdAt: Foundation.Date? = nil,
+            query: Swift.String? = nil,
+            queryIdentifier: Swift.Int? = nil,
+            response: Swift.String? = nil,
+            reviewType: ArtifactClientTypes.ReviewType? = nil,
+            status: ArtifactClientTypes.QueryStatus? = nil,
+            statusMessage: ArtifactClientTypes.QueryStatusMessage? = nil,
+            updatedResponseVersions: [ArtifactClientTypes.ResponseVersion]? = nil
+        ) {
+            self.citations = citations
+            self.createdAt = createdAt
+            self.query = query
+            self.queryIdentifier = queryIdentifier
+            self.response = response
+            self.reviewType = reviewType
+            self.status = status
+            self.statusMessage = statusMessage
+            self.updatedResponseVersions = updatedResponseVersions
+        }
+    }
+}
+
+public struct ListComplianceInquiryQueriesOutput: Swift.Sendable {
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+    /// List of compliance query summaries.
+    public var queries: [ArtifactClientTypes.QuerySummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        queries: [ArtifactClientTypes.QuerySummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.queries = queries
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum FeedbackRating: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case thumbsDown
+        case thumbsUp
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeedbackRating] {
+            return [
+                .thumbsDown,
+                .thumbsUp
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .thumbsDown: return "THUMBS_DOWN"
+            case .thumbsUp: return "THUMBS_UP"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum FeedbackReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case irrelevantResponse
+        case other
+        case partialResponse
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeedbackReasonCode] {
+            return [
+                .irrelevantResponse,
+                .other,
+                .partialResponse
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .irrelevantResponse: return "IRRELEVANT_RESPONSE"
+            case .other: return "OTHER"
+            case .partialResponse: return "PARTIAL_RESPONSE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct PutComplianceInquiryFeedbackInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, the service ignores the request, but does not return an error.
+    public var clientToken: Swift.String?
+    /// An optional comment for the feedback.
+    public var comment: Swift.String?
+    /// The unique identifier for the compliance inquiry.
+    /// This member is required.
+    public var complianceInquiryId: Swift.String?
+    /// The sequential identifier of the query to provide feedback on.
+    public var queryIdentifier: Swift.Int?
+    /// The rating for the feedback. Valid values are THUMBS_UP and THUMBS_DOWN.
+    /// This member is required.
+    public var rating: ArtifactClientTypes.FeedbackRating?
+    /// The reason codes that describe why you rated the response. Valid values are OTHER, PARTIAL_RESPONSE, and IRRELEVANT_RESPONSE.
+    public var reasonCodes: [ArtifactClientTypes.FeedbackReasonCode]?
+    /// The response revision ID. Use this value to prevent submitting feedback on a stale response.
+    public var responseRevisionId: Swift.Int?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        comment: Swift.String? = nil,
+        complianceInquiryId: Swift.String? = nil,
+        queryIdentifier: Swift.Int? = nil,
+        rating: ArtifactClientTypes.FeedbackRating? = nil,
+        reasonCodes: [ArtifactClientTypes.FeedbackReasonCode]? = nil,
+        responseRevisionId: Swift.Int? = nil
+    ) {
+        self.clientToken = clientToken
+        self.comment = comment
+        self.complianceInquiryId = complianceInquiryId
+        self.queryIdentifier = queryIdentifier
+        self.rating = rating
+        self.reasonCodes = reasonCodes
+        self.responseRevisionId = responseRevisionId
+    }
+}
+
+extension PutComplianceInquiryFeedbackInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PutComplianceInquiryFeedbackInput(clientToken: \(Swift.String(describing: clientToken)), complianceInquiryId: \(Swift.String(describing: complianceInquiryId)), queryIdentifier: \(Swift.String(describing: queryIdentifier)), rating: \(Swift.String(describing: rating)), reasonCodes: \(Swift.String(describing: reasonCodes)), responseRevisionId: \(Swift.String(describing: responseRevisionId)), comment: \"CONTENT_REDACTED\")"}
+}
+
+public struct PutComplianceInquiryFeedbackOutput: Swift.Sendable {
+    /// The timestamp when the feedback was submitted.
+    /// This member is required.
+    public var submittedAt: Foundation.Date?
+
+    public init(
+        submittedAt: Foundation.Date? = nil
+    ) {
+        self.submittedAt = submittedAt
+    }
+}
+
+public struct ListCustomerAgreementsInput: Swift.Sendable {
+    /// Maximum number of resources to return in the paginated response.
+    public var maxResults: Swift.Int?
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ArtifactClientTypes {
+
+    public enum CustomerAgreementState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case awsTerminated
+        case customerTerminated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CustomerAgreementState] {
+            return [
+                .active,
+                .awsTerminated,
+                .customerTerminated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .awsTerminated: return "AWS_TERMINATED"
+            case .customerTerminated: return "CUSTOMER_TERMINATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ArtifactClientTypes {
+
+    /// Summary for customer-agreement resource.
+    public struct CustomerAgreementSummary: Swift.Sendable {
+        /// Terms required to accept the agreement resource.
+        public var acceptanceTerms: [Swift.String]?
+        /// ARN of the agreement resource the customer-agreement resource represents.
+        public var agreementArn: Swift.String?
+        /// ARN of the customer-agreement resource.
+        public var arn: Swift.String?
+        /// AWS account Id that owns the resource.
+        public var awsAccountId: Swift.String?
+        /// Description of the resource.
+        public var description: Swift.String?
+        /// Timestamp indicating when the agreement was terminated.
+        public var effectiveEnd: Foundation.Date?
+        /// Timestamp indicating when the agreement became effective.
+        public var effectiveStart: Foundation.Date?
+        /// Identifier of the customer-agreement resource.
+        public var id: Swift.String?
+        /// Name of the customer-agreement resource.
+        public var name: Swift.String?
+        /// ARN of the organization that owns the resource.
+        public var organizationArn: Swift.String?
+        /// State of the resource.
+        public var state: ArtifactClientTypes.CustomerAgreementState?
+        /// Terms required to terminate the customer-agreement resource.
+        public var terminateTerms: [Swift.String]?
+        /// Type of the customer-agreement resource.
+        public var type: ArtifactClientTypes.AgreementType?
+
+        public init(
+            acceptanceTerms: [Swift.String]? = nil,
+            agreementArn: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            awsAccountId: Swift.String? = nil,
+            description: Swift.String? = nil,
+            effectiveEnd: Foundation.Date? = nil,
+            effectiveStart: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            organizationArn: Swift.String? = nil,
+            state: ArtifactClientTypes.CustomerAgreementState? = nil,
+            terminateTerms: [Swift.String]? = nil,
+            type: ArtifactClientTypes.AgreementType? = nil
+        ) {
+            self.acceptanceTerms = acceptanceTerms
+            self.agreementArn = agreementArn
+            self.arn = arn
+            self.awsAccountId = awsAccountId
+            self.description = description
+            self.effectiveEnd = effectiveEnd
+            self.effectiveStart = effectiveStart
+            self.id = id
+            self.name = name
+            self.organizationArn = organizationArn
+            self.state = state
+            self.terminateTerms = terminateTerms
+            self.type = type
+        }
+    }
+}
+
+public struct ListCustomerAgreementsOutput: Swift.Sendable {
+    /// List of customer-agreement resources.
+    /// This member is required.
+    public var customerAgreements: [ArtifactClientTypes.CustomerAgreementSummary]?
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+
+    public init(
+        customerAgreements: [ArtifactClientTypes.CustomerAgreementSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.customerAgreements = customerAgreements
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListTagsForResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+
+    public init(
+        resourceArn: Swift.String? = nil
+    ) {
+        self.resourceArn = resourceArn
+    }
+}
+
+public struct ListTagsForResourceOutput: Swift.Sendable {
+    /// Tags associated with the resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.tags = tags
     }
 }
 
@@ -458,8 +1386,7 @@ public struct GetReportInput: Swift.Sendable {
         reportId: Swift.String? = nil,
         reportVersion: Swift.Int? = nil,
         termToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
         self.reportVersion = reportVersion
         self.termToken = termToken
@@ -472,8 +1399,7 @@ public struct GetReportOutput: Swift.Sendable {
 
     public init(
         documentPresignedUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentPresignedUrl = documentPresignedUrl
     }
 }
@@ -488,8 +1414,7 @@ public struct GetReportMetadataInput: Swift.Sendable {
     public init(
         reportId: Swift.String? = nil,
         reportVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
         self.reportVersion = reportVersion
     }
@@ -498,9 +1423,7 @@ public struct GetReportMetadataInput: Swift.Sendable {
 extension ArtifactClientTypes {
 
     public enum PublishedState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The resource is published for consumption.
         case published
-        /// The resource is not published for consumption.
         case unpublished
         case sdkUnknown(Swift.String)
 
@@ -627,8 +1550,7 @@ extension ArtifactClientTypes {
             termArn: Swift.String? = nil,
             uploadState: ArtifactClientTypes.UploadState? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.acceptanceType = acceptanceType
             self.arn = arn
             self.category = category
@@ -659,8 +1581,7 @@ public struct GetReportMetadataOutput: Swift.Sendable {
 
     public init(
         reportDetails: ArtifactClientTypes.ReportDetail? = nil
-    )
-    {
+    ) {
         self.reportDetails = reportDetails
     }
 }
@@ -675,8 +1596,7 @@ public struct GetTermForReportInput: Swift.Sendable {
     public init(
         reportId: Swift.String? = nil,
         reportVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
         self.reportVersion = reportVersion
     }
@@ -691,8 +1611,7 @@ public struct GetTermForReportOutput: Swift.Sendable {
     public init(
         documentPresignedUrl: Swift.String? = nil,
         termToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentPresignedUrl = documentPresignedUrl
         self.termToken = termToken
     }
@@ -707,8 +1626,7 @@ public struct ListReportsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -765,8 +1683,7 @@ extension ArtifactClientTypes {
             statusMessage: Swift.String? = nil,
             uploadState: ArtifactClientTypes.UploadState? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.acceptanceType = acceptanceType
             self.arn = arn
             self.category = category
@@ -795,10 +1712,103 @@ public struct ListReportsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reports: [ArtifactClientTypes.ReportSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reports = reports
+    }
+}
+
+public struct ListReportVersionsInput: Swift.Sendable {
+    /// Maximum number of resources to return in the paginated response.
+    public var maxResults: Swift.Int?
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+    /// Unique resource ID for the report resource.
+    /// This member is required.
+    public var reportId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        reportId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.reportId = reportId
+    }
+}
+
+public struct ListReportVersionsOutput: Swift.Sendable {
+    /// Pagination token to request the next page of resources.
+    public var nextToken: Swift.String?
+    /// List of report resources.
+    /// This member is required.
+    public var reports: [ArtifactClientTypes.ReportSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        reports: [ArtifactClientTypes.ReportSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.reports = reports
+    }
+}
+
+public struct TagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// Tags to add to the resource.
+    /// This member is required.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tags = tags
+    }
+}
+
+public struct TagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UntagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// Tag keys to remove from the resource.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tagKeys: [Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tagKeys = tagKeys
+    }
+}
+
+public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension CreateComplianceInquiryInput {
+
+    static func urlPathProvider(_ value: CreateComplianceInquiryInput) -> Swift.String? {
+        return "/v1/compliance-inquiry/create"
+    }
+}
+
+extension ExportComplianceInquiryInput {
+
+    static func urlPathProvider(_ value: ExportComplianceInquiryInput) -> Swift.String? {
+        return "/v1/compliance-inquiry/export"
     }
 }
 
@@ -806,6 +1816,27 @@ extension GetAccountSettingsInput {
 
     static func urlPathProvider(_ value: GetAccountSettingsInput) -> Swift.String? {
         return "/v1/account-settings/get"
+    }
+}
+
+extension GetComplianceInquiryMetadataInput {
+
+    static func urlPathProvider(_ value: GetComplianceInquiryMetadataInput) -> Swift.String? {
+        return "/v1/compliance-inquiry/getMetadata"
+    }
+}
+
+extension GetComplianceInquiryMetadataInput {
+
+    static func queryItemProvider(_ value: GetComplianceInquiryMetadataInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let complianceInquiryId = value.complianceInquiryId else {
+            let message = "Creating a URL Query Item failed. complianceInquiryId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let complianceInquiryIdQueryItem = Smithy.URIQueryItem(name: "complianceInquiryId".urlPercentEncoding(), value: Swift.String(complianceInquiryId).urlPercentEncoding())
+        items.append(complianceInquiryIdQueryItem)
+        return items
     }
 }
 
@@ -890,6 +1921,81 @@ extension GetTermForReportInput {
     }
 }
 
+extension ListComplianceInquiriesInput {
+
+    static func urlPathProvider(_ value: ListComplianceInquiriesInput) -> Swift.String? {
+        return "/v1/compliance-inquiry/list"
+    }
+}
+
+extension ListComplianceInquiriesInput {
+
+    static func queryItemProvider(_ value: ListComplianceInquiriesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListComplianceInquiryQueriesInput {
+
+    static func urlPathProvider(_ value: ListComplianceInquiryQueriesInput) -> Swift.String? {
+        return "/v1/compliance-inquiry/listQueries"
+    }
+}
+
+extension ListComplianceInquiryQueriesInput {
+
+    static func queryItemProvider(_ value: ListComplianceInquiryQueriesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        guard let complianceInquiryId = value.complianceInquiryId else {
+            let message = "Creating a URL Query Item failed. complianceInquiryId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let complianceInquiryIdQueryItem = Smithy.URIQueryItem(name: "complianceInquiryId".urlPercentEncoding(), value: Swift.String(complianceInquiryId).urlPercentEncoding())
+        items.append(complianceInquiryIdQueryItem)
+        return items
+    }
+}
+
+extension ListCustomerAgreementsInput {
+
+    static func urlPathProvider(_ value: ListCustomerAgreementsInput) -> Swift.String? {
+        return "/v1/customer-agreement/list"
+    }
+}
+
+extension ListCustomerAgreementsInput {
+
+    static func queryItemProvider(_ value: ListCustomerAgreementsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListReportsInput {
 
     static func urlPathProvider(_ value: ListReportsInput) -> Swift.String? {
@@ -913,10 +2019,114 @@ extension ListReportsInput {
     }
 }
 
+extension ListReportVersionsInput {
+
+    static func urlPathProvider(_ value: ListReportVersionsInput) -> Swift.String? {
+        return "/v1/report/listVersions"
+    }
+}
+
+extension ListReportVersionsInput {
+
+    static func queryItemProvider(_ value: ListReportVersionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let reportId = value.reportId else {
+            let message = "Creating a URL Query Item failed. reportId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let reportIdQueryItem = Smithy.URIQueryItem(name: "reportId".urlPercentEncoding(), value: Swift.String(reportId).urlPercentEncoding())
+        items.append(reportIdQueryItem)
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListTagsForResourceInput {
+
+    static func urlPathProvider(_ value: ListTagsForResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
 extension PutAccountSettingsInput {
 
     static func urlPathProvider(_ value: PutAccountSettingsInput) -> Swift.String? {
         return "/v1/account-settings/put"
+    }
+}
+
+extension PutComplianceInquiryFeedbackInput {
+
+    static func urlPathProvider(_ value: PutComplianceInquiryFeedbackInput) -> Swift.String? {
+        return "/v1/compliance-inquiry/putFeedback"
+    }
+}
+
+extension TagResourceInput {
+
+    static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func urlPathProvider(_ value: UntagResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func queryItemProvider(_ value: UntagResourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let tagKeys = value.tagKeys else {
+            let message = "Creating a URL Query Item failed. tagKeys is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        tagKeys.forEach { queryItemValue in
+            let queryItem = Smithy.URIQueryItem(name: "tagKeys".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+            items.append(queryItem)
+        }
+        return items
+    }
+}
+
+extension CreateComplianceInquiryInput {
+
+    static func write(value: CreateComplianceInquiryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["inquiryContent"].write(value.inquiryContent, with: ArtifactClientTypes.InquiryContent.write(value:to:))
+        try writer["name"].write(value.name)
+        try writer["supportMode"].write(value.supportMode)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension ExportComplianceInquiryInput {
+
+    static func write(value: ExportComplianceInquiryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["complianceInquiryId"].write(value.complianceInquiryId)
+        try writer["includeCitations"].write(value.includeCitations)
+        try writer["queryIdentifiers"].writeList(value.queryIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -928,6 +2138,54 @@ extension PutAccountSettingsInput {
     }
 }
 
+extension PutComplianceInquiryFeedbackInput {
+
+    static func write(value: PutComplianceInquiryFeedbackInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["comment"].write(value.comment)
+        try writer["complianceInquiryId"].write(value.complianceInquiryId)
+        try writer["queryIdentifier"].write(value.queryIdentifier)
+        try writer["rating"].write(value.rating)
+        try writer["reasonCodes"].writeList(value.reasonCodes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ArtifactClientTypes.FeedbackReasonCode>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["responseRevisionId"].write(value.responseRevisionId)
+    }
+}
+
+extension TagResourceInput {
+
+    static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateComplianceInquiryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateComplianceInquiryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateComplianceInquiryOutput()
+        value.complianceInquirySummary = try reader["complianceInquirySummary"].readIfPresent(with: ArtifactClientTypes.InquirySummary.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ExportComplianceInquiryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ExportComplianceInquiryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ExportComplianceInquiryOutput()
+        value.documentPresignedUrl = try reader["documentPresignedUrl"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension GetAccountSettingsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAccountSettingsOutput {
@@ -936,6 +2194,19 @@ extension GetAccountSettingsOutput {
         let reader = responseReader
         var value = GetAccountSettingsOutput()
         value.accountSettings = try reader["accountSettings"].readIfPresent(with: ArtifactClientTypes.AccountSettings.read(from:))
+        return value
+    }
+}
+
+extension GetComplianceInquiryMetadataOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetComplianceInquiryMetadataOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetComplianceInquiryMetadataOutput()
+        value.complianceInquiryDetail = try reader["complianceInquiryDetail"].readIfPresent(with: ArtifactClientTypes.InquiryDetail.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -977,6 +2248,45 @@ extension GetTermForReportOutput {
     }
 }
 
+extension ListComplianceInquiriesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListComplianceInquiriesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListComplianceInquiriesOutput()
+        value.complianceInquiries = try reader["complianceInquiries"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.InquirySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListComplianceInquiryQueriesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListComplianceInquiryQueriesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListComplianceInquiryQueriesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.queries = try reader["queries"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.QuerySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListCustomerAgreementsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCustomerAgreementsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCustomerAgreementsOutput()
+        value.customerAgreements = try reader["customerAgreements"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.CustomerAgreementSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListReportsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListReportsOutput {
@@ -986,6 +2296,31 @@ extension ListReportsOutput {
         var value = ListReportsOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.reports = try reader["reports"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.ReportSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListReportVersionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListReportVersionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListReportVersionsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.reports = try reader["reports"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.ReportSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListTagsForResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTagsForResourceOutput()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -1002,12 +2337,74 @@ extension PutAccountSettingsOutput {
     }
 }
 
+extension PutComplianceInquiryFeedbackOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutComplianceInquiryFeedbackOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutComplianceInquiryFeedbackOutput()
+        value.submittedAt = try reader["submittedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension TagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
+        return TagResourceOutput()
+    }
+}
+
+extension UntagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagResourceOutput {
+        return UntagResourceOutput()
+    }
+}
+
+enum CreateComplianceInquiryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ExportComplianceInquiryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetAccountSettingsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1022,12 +2419,30 @@ enum GetAccountSettingsOutputError {
     }
 }
 
+enum GetComplianceInquiryMetadataOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetReportOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1047,7 +2462,7 @@ enum GetReportMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1066,7 +2481,7 @@ enum GetTermForReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1074,6 +2489,59 @@ enum GetTermForReportOutputError {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListComplianceInquiriesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListComplianceInquiryQueriesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCustomerAgreementsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -1086,7 +2554,7 @@ enum ListReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1100,12 +2568,49 @@ enum ListReportsOutputError {
     }
 }
 
+enum ListReportVersionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListTagsForResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PutAccountSettingsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1120,9 +2625,109 @@ enum PutAccountSettingsOutputError {
     }
 }
 
+enum PutComplianceInquiryFeedbackOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UntagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -1141,7 +2746,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -1154,41 +2759,9 @@ extension ValidationException {
     }
 }
 
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = InternalServerException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -1201,22 +2774,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -1237,6 +2797,116 @@ extension ArtifactClientTypes.AccountSettings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ArtifactClientTypes.AccountSettings()
         value.notificationSubscriptionStatus = try reader["notificationSubscriptionStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension ArtifactClientTypes.Citation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ArtifactClientTypes.Citation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ArtifactClientTypes.Citation()
+        value.sourceLabel = try reader["sourceLabel"].readIfPresent()
+        value.sourceContent = try reader["sourceContent"].readIfPresent()
+        value.sourceLink = try reader["sourceLink"].readIfPresent()
+        return value
+    }
+}
+
+extension ArtifactClientTypes.CustomerAgreementSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ArtifactClientTypes.CustomerAgreementSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ArtifactClientTypes.CustomerAgreementSummary()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.agreementArn = try reader["agreementArn"].readIfPresent()
+        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
+        value.organizationArn = try reader["organizationArn"].readIfPresent()
+        value.effectiveStart = try reader["effectiveStart"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.effectiveEnd = try reader["effectiveEnd"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.state = try reader["state"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.acceptanceTerms = try reader["acceptanceTerms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.terminateTerms = try reader["terminateTerms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension ArtifactClientTypes.InquiryContent {
+
+    static func write(value: ArtifactClientTypes.InquiryContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .filecontent(filecontent):
+                try writer["fileContent"].write(filecontent, with: ArtifactClientTypes.InquiryFileContent.write(value:to:))
+            case let .query(query):
+                try writer["query"].write(query)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ArtifactClientTypes.InquiryDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ArtifactClientTypes.InquiryDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ArtifactClientTypes.InquiryDetail()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent() ?? .sdkUnknown("")
+        value.inputSource = try reader["inputSource"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.supportMode = try reader["supportMode"].readIfPresent()
+        return value
+    }
+}
+
+extension ArtifactClientTypes.InquiryFileContent {
+
+    static func write(value: ArtifactClientTypes.InquiryFileContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].write(value.content)
+        try writer["fileSections"].writeList(value.fileSections, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ArtifactClientTypes.InquirySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ArtifactClientTypes.InquirySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ArtifactClientTypes.InquirySummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent() ?? .sdkUnknown("")
+        value.inputSource = try reader["inputSource"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ArtifactClientTypes.QuerySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ArtifactClientTypes.QuerySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ArtifactClientTypes.QuerySummary()
+        value.queryIdentifier = try reader["queryIdentifier"].readIfPresent() ?? 0
+        value.query = try reader["query"].readIfPresent() ?? ""
+        value.response = try reader["response"].readIfPresent()
+        value.reviewType = try reader["reviewType"].readIfPresent()
+        value.citations = try reader["citations"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.Citation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedResponseVersions = try reader["updatedResponseVersions"].readListIfPresent(memberReadingClosure: ArtifactClientTypes.ResponseVersion.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -1290,6 +2960,17 @@ extension ArtifactClientTypes.ReportSummary {
         value.productName = try reader["productName"].readIfPresent()
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.acceptanceType = try reader["acceptanceType"].readIfPresent()
+        return value
+    }
+}
+
+extension ArtifactClientTypes.ResponseVersion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ArtifactClientTypes.ResponseVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ArtifactClientTypes.ResponseVersion()
+        value.responseText = try reader["responseText"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }

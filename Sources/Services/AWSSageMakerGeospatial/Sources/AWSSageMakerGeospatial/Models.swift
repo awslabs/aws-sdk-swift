@@ -26,17 +26,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -46,14 +46,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -253,8 +252,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             coordinates: [[[[Swift.Double]]]]? = nil
-        )
-        {
+        ) {
             self.coordinates = coordinates
         }
     }
@@ -275,8 +273,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             coordinates: [[[Swift.Double]]]? = nil
-        )
-        {
+        ) {
             self.coordinates = coordinates
         }
     }
@@ -318,8 +315,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             href: Swift.String? = nil
-        )
-        {
+        ) {
             self.href = href
         }
     }
@@ -385,8 +381,7 @@ extension SageMakerGeospatialClientTypes {
             equation: Swift.String? = nil,
             name: Swift.String? = nil,
             outputType: SageMakerGeospatialClientTypes.OutputType? = nil
-        )
-        {
+        ) {
             self.equation = equation
             self.name = name
             self.outputType = outputType
@@ -403,8 +398,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             operations: [SageMakerGeospatialClientTypes.Operation]? = nil
-        )
-        {
+        ) {
             self.operations = operations
         }
     }
@@ -422,8 +416,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             customIndices: SageMakerGeospatialClientTypes.CustomIndicesInput? = nil,
             predefinedIndices: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.customIndices = customIndices
             self.predefinedIndices = predefinedIndices
         }
@@ -454,8 +447,7 @@ extension SageMakerGeospatialClientTypes {
             algorithmName: SageMakerGeospatialClientTypes.AlgorithmNameCloudRemoval? = nil,
             interpolationValue: Swift.String? = nil,
             targetBands: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.algorithmName = algorithmName
             self.interpolationValue = interpolationValue
             self.targetBands = targetBands
@@ -499,9 +491,9 @@ extension SageMakerGeospatialClientTypes {
 }
 
 /// Updating or deleting a resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Identifier of the resource affected.
@@ -513,15 +505,14 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
@@ -547,8 +538,7 @@ extension SageMakerGeospatialClientTypes {
             minimum: Swift.Float? = nil,
             name: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.maximum = maximum
             self.minimum = minimum
             self.name = name
@@ -624,8 +614,7 @@ extension SageMakerGeospatialClientTypes {
             supportedFilters: [SageMakerGeospatialClientTypes.Filter]? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: SageMakerGeospatialClientTypes.DataCollectionType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.descriptionPageUrl = descriptionPageUrl
@@ -638,9 +627,9 @@ extension SageMakerGeospatialClientTypes {
 }
 
 /// The request processing has failed because of an unknown error, exception, or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         ///
@@ -652,24 +641,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
 }
 
 /// The request references a resource which does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Identifier of the resource that was not found.
@@ -681,24 +669,23 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         ///
@@ -710,24 +697,23 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
 }
 
 /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         ///
@@ -739,15 +725,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
@@ -760,8 +745,7 @@ public struct DeleteEarthObservationJobInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -778,8 +762,7 @@ public struct DeleteVectorEnrichmentJobInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -790,9 +773,9 @@ public struct DeleteVectorEnrichmentJobOutput: Swift.Sendable {
 }
 
 /// You have exceeded the service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Identifier of the resource affected.
@@ -804,15 +787,14 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
@@ -831,8 +813,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             kmsKeyId: Swift.String? = nil,
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.s3Uri = s3Uri
         }
@@ -849,8 +830,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             s3Data: SageMakerGeospatialClientTypes.ExportS3DataInput? = nil
-        )
-        {
+        ) {
             self.s3Data = s3Data
         }
     }
@@ -877,8 +857,7 @@ public struct ExportEarthObservationJobInput: Swift.Sendable {
         executionRoleArn: Swift.String? = nil,
         exportSourceImages: Swift.Bool? = nil,
         outputConfig: SageMakerGeospatialClientTypes.OutputConfigInput? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.clientToken = clientToken
         self.executionRoleArn = executionRoleArn
@@ -948,8 +927,7 @@ public struct ExportEarthObservationJobOutput: Swift.Sendable {
         exportSourceImages: Swift.Bool? = nil,
         exportStatus: SageMakerGeospatialClientTypes.EarthObservationJobExportStatus? = nil,
         outputConfig: SageMakerGeospatialClientTypes.OutputConfigInput? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.executionRoleArn = executionRoleArn
@@ -966,8 +944,7 @@ public struct GetEarthObservationJobInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1015,8 +992,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             message: Swift.String? = nil,
             type: SageMakerGeospatialClientTypes.EarthObservationJobErrorType? = nil
-        )
-        {
+        ) {
             self.message = message
             self.type = type
         }
@@ -1066,8 +1042,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             message: Swift.String? = nil,
             type: SageMakerGeospatialClientTypes.ExportErrorType? = nil
-        )
-        {
+        ) {
             self.message = message
             self.type = type
         }
@@ -1086,8 +1061,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             exportResults: SageMakerGeospatialClientTypes.ExportErrorDetailsOutput? = nil,
             exportSourceImages: SageMakerGeospatialClientTypes.ExportErrorDetailsOutput? = nil
-        )
-        {
+        ) {
             self.exportResults = exportResults
             self.exportSourceImages = exportSourceImages
         }
@@ -1135,8 +1109,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             lowerBound: Swift.Float? = nil,
             upperBound: Swift.Float? = nil
-        )
-        {
+        ) {
             self.lowerBound = lowerBound
             self.upperBound = upperBound
         }
@@ -1157,8 +1130,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             lowerBound: Swift.Float? = nil,
             upperBound: Swift.Float? = nil
-        )
-        {
+        ) {
             self.lowerBound = lowerBound
             self.upperBound = upperBound
         }
@@ -1178,8 +1150,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             comparisonOperator: SageMakerGeospatialClientTypes.ComparisonOperator? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.value = value
         }
@@ -1200,8 +1171,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             lowerBound: Swift.Float? = nil,
             upperBound: Swift.Float? = nil
-        )
-        {
+        ) {
             self.lowerBound = lowerBound
             self.upperBound = upperBound
         }
@@ -1222,8 +1192,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             lowerBound: Swift.Float? = nil,
             upperBound: Swift.Float? = nil
-        )
-        {
+        ) {
             self.lowerBound = lowerBound
             self.upperBound = upperBound
         }
@@ -1244,8 +1213,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             lowerBound: Swift.Float? = nil,
             upperBound: Swift.Float? = nil
-        )
-        {
+        ) {
             self.lowerBound = lowerBound
             self.upperBound = upperBound
         }
@@ -1282,8 +1250,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             property: SageMakerGeospatialClientTypes.Property? = nil
-        )
-        {
+        ) {
             self.property = property
         }
     }
@@ -1301,8 +1268,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             logicalOperator: SageMakerGeospatialClientTypes.LogicalOperator? = nil,
             properties: [SageMakerGeospatialClientTypes.PropertyFilter]? = nil
-        )
-        {
+        ) {
             self.logicalOperator = logicalOperator
             self.properties = properties
         }
@@ -1323,8 +1289,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
         }
@@ -1361,8 +1326,7 @@ extension SageMakerGeospatialClientTypes {
             rasterDataCollectionArn: Swift.String? = nil,
             rasterDataCollectionName: Swift.String? = nil,
             timeRangeFilter: SageMakerGeospatialClientTypes.TimeRangeFilterOutput? = nil
-        )
-        {
+        ) {
             self.areaOfInterest = areaOfInterest
             self.propertyFilters = propertyFilters
             self.rasterDataCollectionArn = rasterDataCollectionArn
@@ -1389,8 +1353,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             previousEarthObservationJobArn: Swift.String? = nil,
             rasterDataCollectionQuery: SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput? = nil
-        )
-        {
+        ) {
             self.previousEarthObservationJobArn = previousEarthObservationJobArn
             self.rasterDataCollectionQuery = rasterDataCollectionQuery
         }
@@ -1409,8 +1372,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             algorithmName: SageMakerGeospatialClientTypes.AlgorithmNameGeoMosaic? = nil,
             targetBands: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.algorithmName = algorithmName
             self.targetBands = targetBands
         }
@@ -1467,8 +1429,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             unit: SageMakerGeospatialClientTypes.Unit? = nil,
             value: Swift.Float? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -1485,8 +1446,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             userDefined: SageMakerGeospatialClientTypes.UserDefined? = nil
-        )
-        {
+        ) {
             self.userDefined = userDefined
         }
     }
@@ -1508,8 +1468,7 @@ extension SageMakerGeospatialClientTypes {
             algorithmName: SageMakerGeospatialClientTypes.AlgorithmNameResampling? = nil,
             outputResolution: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput? = nil,
             targetBands: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.algorithmName = algorithmName
             self.outputResolution = outputResolution
             self.targetBands = targetBands
@@ -1564,8 +1523,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             predefined: SageMakerGeospatialClientTypes.PredefinedResolution? = nil,
             userDefined: SageMakerGeospatialClientTypes.UserDefined? = nil
-        )
-        {
+        ) {
             self.predefined = predefined
             self.userDefined = userDefined
         }
@@ -1584,8 +1542,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             outputResolution: SageMakerGeospatialClientTypes.OutputResolutionStackInput? = nil,
             targetBands: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.outputResolution = outputResolution
             self.targetBands = targetBands
         }
@@ -1674,8 +1631,7 @@ extension SageMakerGeospatialClientTypes {
             groupBy: SageMakerGeospatialClientTypes.GroupBy? = nil,
             statistics: [SageMakerGeospatialClientTypes.TemporalStatistics]? = nil,
             targetBands: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.groupBy = groupBy
             self.statistics = statistics
             self.targetBands = targetBands
@@ -1757,8 +1713,7 @@ extension SageMakerGeospatialClientTypes {
             targetBands: [Swift.String]? = nil,
             zoneS3Path: Swift.String? = nil,
             zoneS3PathKmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.statistics = statistics
             self.targetBands = targetBands
             self.zoneS3Path = zoneS3Path
@@ -1807,8 +1762,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             bandName: Swift.String? = nil,
             outputDataType: SageMakerGeospatialClientTypes.OutputType? = nil
-        )
-        {
+        ) {
             self.bandName = bandName
             self.outputDataType = outputDataType
         }
@@ -1922,8 +1876,7 @@ public struct GetEarthObservationJobOutput: Swift.Sendable {
         outputBands: [SageMakerGeospatialClientTypes.OutputBand]? = nil,
         status: SageMakerGeospatialClientTypes.EarthObservationJobStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.durationInSeconds = durationInSeconds
@@ -2017,8 +1970,7 @@ public struct GetTileInput: Swift.Sendable {
         x: Swift.Int? = nil,
         y: Swift.Int? = nil,
         z: Swift.Int? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.executionRoleArn = executionRoleArn
         self.imageAssets = imageAssets
@@ -2039,9 +1991,8 @@ public struct GetTileOutput: Swift.Sendable {
     public var binaryFile: Smithy.ByteStream?
 
     public init(
-        binaryFile: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8))
-    )
-    {
+        binaryFile: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: ""))
+    ) {
         self.binaryFile = binaryFile
     }
 }
@@ -2095,8 +2046,7 @@ public struct ListEarthObservationJobsInput: Swift.Sendable {
         sortBy: Swift.String? = nil,
         sortOrder: SageMakerGeospatialClientTypes.SortOrder? = nil,
         statusEquals: SageMakerGeospatialClientTypes.EarthObservationJobStatus? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sortBy = sortBy
@@ -2143,8 +2093,7 @@ extension SageMakerGeospatialClientTypes {
             operationType: Swift.String? = nil,
             status: SageMakerGeospatialClientTypes.EarthObservationJobStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.durationInSeconds = durationInSeconds
@@ -2166,8 +2115,7 @@ public struct ListEarthObservationJobsOutput: Swift.Sendable {
     public init(
         earthObservationJobSummaries: [SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.earthObservationJobSummaries = earthObservationJobSummaries
         self.nextToken = nextToken
     }
@@ -2192,8 +2140,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
         }
@@ -2226,8 +2173,7 @@ extension SageMakerGeospatialClientTypes {
             propertyFilters: SageMakerGeospatialClientTypes.PropertyFilters? = nil,
             rasterDataCollectionArn: Swift.String? = nil,
             timeRangeFilter: SageMakerGeospatialClientTypes.TimeRangeFilterInput? = nil
-        )
-        {
+        ) {
             self.areaOfInterest = areaOfInterest
             self.propertyFilters = propertyFilters
             self.rasterDataCollectionArn = rasterDataCollectionArn
@@ -2253,8 +2199,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             previousEarthObservationJobArn: Swift.String? = nil,
             rasterDataCollectionQuery: SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput? = nil
-        )
-        {
+        ) {
             self.previousEarthObservationJobArn = previousEarthObservationJobArn
             self.rasterDataCollectionQuery = rasterDataCollectionQuery
         }
@@ -2289,8 +2234,7 @@ public struct StartEarthObservationJobInput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.executionRoleArn = executionRoleArn
         self.inputConfig = inputConfig
@@ -2341,8 +2285,7 @@ public struct StartEarthObservationJobOutput: Swift.Sendable {
         name: Swift.String? = nil,
         status: SageMakerGeospatialClientTypes.EarthObservationJobStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.durationInSeconds = durationInSeconds
@@ -2363,8 +2306,7 @@ public struct StopEarthObservationJobInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2387,8 +2329,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             kmsKeyId: Swift.String? = nil,
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.s3Uri = s3Uri
         }
@@ -2405,8 +2346,7 @@ extension SageMakerGeospatialClientTypes {
 
         public init(
             s3Data: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data? = nil
-        )
-        {
+        ) {
             self.s3Data = s3Data
         }
     }
@@ -2430,8 +2370,7 @@ public struct ExportVectorEnrichmentJobInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         executionRoleArn: Swift.String? = nil,
         outputConfig: SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.clientToken = clientToken
         self.executionRoleArn = executionRoleArn
@@ -2494,8 +2433,7 @@ public struct ExportVectorEnrichmentJobOutput: Swift.Sendable {
         executionRoleArn: Swift.String? = nil,
         exportStatus: SageMakerGeospatialClientTypes.VectorEnrichmentJobExportStatus? = nil,
         outputConfig: SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.executionRoleArn = executionRoleArn
@@ -2518,8 +2456,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             coordinates: [[[Swift.Double]]]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.coordinates = coordinates
             self.type = type
         }
@@ -2538,8 +2475,7 @@ public struct GetRasterDataCollectionInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2578,8 +2514,7 @@ public struct GetRasterDataCollectionOutput: Swift.Sendable {
         supportedFilters: [SageMakerGeospatialClientTypes.Filter]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: SageMakerGeospatialClientTypes.DataCollectionType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.descriptionPageUrl = descriptionPageUrl
@@ -2598,8 +2533,7 @@ public struct GetVectorEnrichmentJobInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2647,8 +2581,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             errorMessage: Swift.String? = nil,
             errorType: SageMakerGeospatialClientTypes.VectorEnrichmentJobErrorType? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.errorType = errorType
         }
@@ -2696,8 +2629,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             message: Swift.String? = nil,
             type: SageMakerGeospatialClientTypes.VectorEnrichmentJobExportErrorType? = nil
-        )
-        {
+        ) {
             self.message = message
             self.type = type
         }
@@ -2754,8 +2686,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             dataSourceConfig: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput? = nil,
             documentType: SageMakerGeospatialClientTypes.VectorEnrichmentJobDocumentType? = nil
-        )
-        {
+        ) {
             self.dataSourceConfig = dataSourceConfig
             self.documentType = documentType
         }
@@ -2784,8 +2715,7 @@ extension SageMakerGeospatialClientTypes {
             timestampAttributeName: Swift.String? = nil,
             xAttributeName: Swift.String? = nil,
             yAttributeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.idAttributeName = idAttributeName
             self.timestampAttributeName = timestampAttributeName
             self.xAttributeName = xAttributeName
@@ -2808,8 +2738,7 @@ extension SageMakerGeospatialClientTypes {
         public init(
             xAttributeName: Swift.String? = nil,
             yAttributeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.xAttributeName = xAttributeName
             self.yAttributeName = yAttributeName
         }
@@ -2958,8 +2887,7 @@ public struct GetVectorEnrichmentJobOutput: Swift.Sendable {
         status: SageMakerGeospatialClientTypes.VectorEnrichmentJobStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: SageMakerGeospatialClientTypes.VectorEnrichmentJobType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.durationInSeconds = durationInSeconds
@@ -3001,8 +2929,7 @@ extension SageMakerGeospatialClientTypes {
             viewOffNadir: Swift.Float? = nil,
             viewSunAzimuth: Swift.Float? = nil,
             viewSunElevation: Swift.Float? = nil
-        )
-        {
+        ) {
             self.eoCloudCover = eoCloudCover
             self.landsatCloudCoverLand = landsatCloudCoverLand
             self.platform = platform
@@ -3037,8 +2964,7 @@ extension SageMakerGeospatialClientTypes {
             geometry: SageMakerGeospatialClientTypes.Geometry? = nil,
             id: Swift.String? = nil,
             properties: SageMakerGeospatialClientTypes.Properties? = nil
-        )
-        {
+        ) {
             self.assets = assets
             self.dateTime = dateTime
             self.geometry = geometry
@@ -3057,8 +2983,7 @@ public struct ListRasterDataCollectionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3079,8 +3004,7 @@ public struct ListRasterDataCollectionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         rasterDataCollectionSummaries: [SageMakerGeospatialClientTypes.RasterDataCollectionMetadata]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.rasterDataCollectionSummaries = rasterDataCollectionSummaries
     }
@@ -3098,8 +3022,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3110,8 +3033,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3149,8 +3071,7 @@ extension SageMakerGeospatialClientTypes {
             status: SageMakerGeospatialClientTypes.VectorEnrichmentJobStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: SageMakerGeospatialClientTypes.VectorEnrichmentJobType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.durationInSeconds = durationInSeconds
@@ -3180,8 +3101,7 @@ public struct ListVectorEnrichmentJobsInput: Swift.Sendable {
         sortBy: Swift.String? = nil,
         sortOrder: SageMakerGeospatialClientTypes.SortOrder? = nil,
         statusEquals: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sortBy = sortBy
@@ -3205,8 +3125,7 @@ public struct ListVectorEnrichmentJobsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         vectorEnrichmentJobSummaries: [SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.vectorEnrichmentJobSummaries = vectorEnrichmentJobSummaries
     }
@@ -3236,8 +3155,7 @@ extension SageMakerGeospatialClientTypes {
             bandFilter: [Swift.String]? = nil,
             propertyFilters: SageMakerGeospatialClientTypes.PropertyFilters? = nil,
             timeRangeFilter: SageMakerGeospatialClientTypes.TimeRangeFilterInput? = nil
-        )
-        {
+        ) {
             self.areaOfInterest = areaOfInterest
             self.bandFilter = bandFilter
             self.propertyFilters = propertyFilters
@@ -3265,8 +3183,7 @@ public struct SearchRasterDataCollectionInput: Swift.Sendable {
         arn: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         rasterDataCollectionQuery: SageMakerGeospatialClientTypes.RasterDataCollectionQueryWithBandFilterInput? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.nextToken = nextToken
         self.rasterDataCollectionQuery = rasterDataCollectionQuery
@@ -3291,8 +3208,7 @@ public struct SearchRasterDataCollectionOutput: Swift.Sendable {
         approximateResultCount: Swift.Int? = nil,
         items: [SageMakerGeospatialClientTypes.ItemSource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.approximateResultCount = approximateResultCount
         self.items = items
         self.nextToken = nextToken
@@ -3315,8 +3231,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3338,8 +3253,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3378,8 +3292,7 @@ public struct StartVectorEnrichmentJobInput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.executionRoleArn = executionRoleArn
         self.inputConfig = inputConfig
@@ -3435,8 +3348,7 @@ public struct StartVectorEnrichmentJobOutput: Swift.Sendable {
         status: SageMakerGeospatialClientTypes.VectorEnrichmentJobStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: SageMakerGeospatialClientTypes.VectorEnrichmentJobType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.durationInSeconds = durationInSeconds
@@ -3458,8 +3370,7 @@ public struct StopVectorEnrichmentJobInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -4101,7 +4012,7 @@ enum DeleteEarthObservationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4120,7 +4031,7 @@ enum DeleteVectorEnrichmentJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4139,7 +4050,7 @@ enum ExportEarthObservationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4159,7 +4070,7 @@ enum ExportVectorEnrichmentJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4179,7 +4090,7 @@ enum GetEarthObservationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4197,7 +4108,7 @@ enum GetRasterDataCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4215,7 +4126,7 @@ enum GetTileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4233,7 +4144,7 @@ enum GetVectorEnrichmentJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4251,7 +4162,7 @@ enum ListEarthObservationJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4269,7 +4180,7 @@ enum ListRasterDataCollectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4287,7 +4198,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4305,7 +4216,7 @@ enum ListVectorEnrichmentJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4323,7 +4234,7 @@ enum SearchRasterDataCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4341,7 +4252,7 @@ enum StartEarthObservationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4361,7 +4272,7 @@ enum StartVectorEnrichmentJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4381,7 +4292,7 @@ enum StopEarthObservationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4400,7 +4311,7 @@ enum StopVectorEnrichmentJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4419,7 +4330,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4437,7 +4348,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4450,9 +4361,22 @@ enum UntagResourceOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4464,22 +4388,9 @@ extension ConflictException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4491,23 +4402,9 @@ extension InternalServerException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4521,7 +4418,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4533,11 +4430,11 @@ extension ThrottlingException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
+        var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
         value.properties.resourceId = try reader["ResourceId"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -4547,269 +4444,16 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension SageMakerGeospatialClientTypes.OutputConfigInput {
+extension ServiceQuotaExceededException {
 
-    static func write(value: SageMakerGeospatialClientTypes.OutputConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3Data"].write(value.s3Data, with: SageMakerGeospatialClientTypes.ExportS3DataInput.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.OutputConfigInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.OutputConfigInput()
-        value.s3Data = try reader["S3Data"].readIfPresent(with: SageMakerGeospatialClientTypes.ExportS3DataInput.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ExportS3DataInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.ExportS3DataInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KmsKeyId"].write(value.kmsKeyId)
-        try writer["S3Uri"].write(value.s3Uri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportS3DataInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ExportS3DataInput()
-        value.s3Uri = try reader["S3Uri"].readIfPresent() ?? ""
-        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig {
-
-    static func write(value: SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3Data"].write(value.s3Data, with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig()
-        value.s3Data = try reader["S3Data"].readIfPresent(with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data {
-
-    static func write(value: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KmsKeyId"].write(value.kmsKeyId)
-        try writer["S3Uri"].write(value.s3Uri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data()
-        value.s3Uri = try reader["S3Uri"].readIfPresent() ?? ""
-        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.InputConfigOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.InputConfigOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.InputConfigOutput()
-        value.previousEarthObservationJobArn = try reader["PreviousEarthObservationJobArn"].readIfPresent()
-        value.rasterDataCollectionQuery = try reader["RasterDataCollectionQuery"].readIfPresent(with: SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput()
-        value.rasterDataCollectionArn = try reader["RasterDataCollectionArn"].readIfPresent() ?? ""
-        value.rasterDataCollectionName = try reader["RasterDataCollectionName"].readIfPresent() ?? ""
-        value.timeRangeFilter = try reader["TimeRangeFilter"].readIfPresent(with: SageMakerGeospatialClientTypes.TimeRangeFilterOutput.read(from:))
-        value.areaOfInterest = try reader["AreaOfInterest"].readIfPresent(with: SageMakerGeospatialClientTypes.AreaOfInterest.read(from:))
-        value.propertyFilters = try reader["PropertyFilters"].readIfPresent(with: SageMakerGeospatialClientTypes.PropertyFilters.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.PropertyFilters {
-
-    static func write(value: SageMakerGeospatialClientTypes.PropertyFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LogicalOperator"].write(value.logicalOperator)
-        try writer["Properties"].writeList(value.properties, memberWritingClosure: SageMakerGeospatialClientTypes.PropertyFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PropertyFilters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.PropertyFilters()
-        value.properties = try reader["Properties"].readListIfPresent(memberReadingClosure: SageMakerGeospatialClientTypes.PropertyFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.logicalOperator = try reader["LogicalOperator"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.PropertyFilter {
-
-    static func write(value: SageMakerGeospatialClientTypes.PropertyFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Property"].write(value.property, with: SageMakerGeospatialClientTypes.Property.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PropertyFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.PropertyFilter()
-        value.property = try reader["Property"].readIfPresent(with: SageMakerGeospatialClientTypes.Property.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.Property {
-
-    static func write(value: SageMakerGeospatialClientTypes.Property?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .eocloudcover(eocloudcover):
-                try writer["EoCloudCover"].write(eocloudcover, with: SageMakerGeospatialClientTypes.EoCloudCoverInput.write(value:to:))
-            case let .landsatcloudcoverland(landsatcloudcoverland):
-                try writer["LandsatCloudCoverLand"].write(landsatcloudcoverland, with: SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput.write(value:to:))
-            case let .platform(platform):
-                try writer["Platform"].write(platform, with: SageMakerGeospatialClientTypes.PlatformInput.write(value:to:))
-            case let .viewoffnadir(viewoffnadir):
-                try writer["ViewOffNadir"].write(viewoffnadir, with: SageMakerGeospatialClientTypes.ViewOffNadirInput.write(value:to:))
-            case let .viewsunazimuth(viewsunazimuth):
-                try writer["ViewSunAzimuth"].write(viewsunazimuth, with: SageMakerGeospatialClientTypes.ViewSunAzimuthInput.write(value:to:))
-            case let .viewsunelevation(viewsunelevation):
-                try writer["ViewSunElevation"].write(viewsunelevation, with: SageMakerGeospatialClientTypes.ViewSunElevationInput.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Property {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "EoCloudCover":
-                return .eocloudcover(try reader["EoCloudCover"].read(with: SageMakerGeospatialClientTypes.EoCloudCoverInput.read(from:)))
-            case "ViewOffNadir":
-                return .viewoffnadir(try reader["ViewOffNadir"].read(with: SageMakerGeospatialClientTypes.ViewOffNadirInput.read(from:)))
-            case "ViewSunAzimuth":
-                return .viewsunazimuth(try reader["ViewSunAzimuth"].read(with: SageMakerGeospatialClientTypes.ViewSunAzimuthInput.read(from:)))
-            case "ViewSunElevation":
-                return .viewsunelevation(try reader["ViewSunElevation"].read(with: SageMakerGeospatialClientTypes.ViewSunElevationInput.read(from:)))
-            case "Platform":
-                return .platform(try reader["Platform"].read(with: SageMakerGeospatialClientTypes.PlatformInput.read(from:)))
-            case "LandsatCloudCoverLand":
-                return .landsatcloudcoverland(try reader["LandsatCloudCoverLand"].read(with: SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LowerBound"].write(value.lowerBound)
-        try writer["UpperBound"].write(value.upperBound)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput()
-        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
-        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.PlatformInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.PlatformInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PlatformInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.PlatformInput()
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ViewSunElevationInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.ViewSunElevationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LowerBound"].write(value.lowerBound)
-        try writer["UpperBound"].write(value.upperBound)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ViewSunElevationInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ViewSunElevationInput()
-        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
-        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ViewSunAzimuthInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.ViewSunAzimuthInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LowerBound"].write(value.lowerBound)
-        try writer["UpperBound"].write(value.upperBound)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ViewSunAzimuthInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ViewSunAzimuthInput()
-        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
-        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ViewOffNadirInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.ViewOffNadirInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LowerBound"].write(value.lowerBound)
-        try writer["UpperBound"].write(value.upperBound)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ViewOffNadirInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ViewOffNadirInput()
-        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
-        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.EoCloudCoverInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.EoCloudCoverInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LowerBound"].write(value.lowerBound)
-        try writer["UpperBound"].write(value.upperBound)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.EoCloudCoverInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.EoCloudCoverInput()
-        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
-        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -4866,43 +4510,233 @@ extension SageMakerGeospatialClientTypes.AreaOfInterestGeometry {
     }
 }
 
-extension SageMakerGeospatialClientTypes.MultiPolygonGeometryInput {
+extension SageMakerGeospatialClientTypes.AssetValue {
 
-    static func write(value: SageMakerGeospatialClientTypes.MultiPolygonGeometryInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Coordinates"].writeList(value.coordinates, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.MultiPolygonGeometryInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.AssetValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.MultiPolygonGeometryInput()
-        value.coordinates = try reader["Coordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = SageMakerGeospatialClientTypes.AssetValue()
+        value.href = try reader["Href"].readIfPresent()
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.PolygonGeometryInput {
+extension SageMakerGeospatialClientTypes.BandMathConfigInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.PolygonGeometryInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.BandMathConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Coordinates"].writeList(value.coordinates, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["CustomIndices"].write(value.customIndices, with: SageMakerGeospatialClientTypes.CustomIndicesInput.write(value:to:))
+        try writer["PredefinedIndices"].writeList(value.predefinedIndices, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PolygonGeometryInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.BandMathConfigInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.PolygonGeometryInput()
+        var value = SageMakerGeospatialClientTypes.BandMathConfigInput()
+        value.predefinedIndices = try reader["PredefinedIndices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customIndices = try reader["CustomIndices"].readIfPresent(with: SageMakerGeospatialClientTypes.CustomIndicesInput.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.CloudMaskingConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.CloudMaskingConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.CloudMaskingConfigInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return SageMakerGeospatialClientTypes.CloudMaskingConfigInput()
+    }
+}
+
+extension SageMakerGeospatialClientTypes.CloudRemovalConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.CloudRemovalConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AlgorithmName"].write(value.algorithmName)
+        try writer["InterpolationValue"].write(value.interpolationValue)
+        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.CloudRemovalConfigInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.CloudRemovalConfigInput()
+        value.algorithmName = try reader["AlgorithmName"].readIfPresent()
+        value.interpolationValue = try reader["InterpolationValue"].readIfPresent()
+        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.CustomIndicesInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.CustomIndicesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Operations"].writeList(value.operations, memberWritingClosure: SageMakerGeospatialClientTypes.Operation.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.CustomIndicesInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.CustomIndicesInput()
+        value.operations = try reader["Operations"].readListIfPresent(memberReadingClosure: SageMakerGeospatialClientTypes.Operation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.EarthObservationJobErrorDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.EarthObservationJobErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.EarthObservationJobErrorDetails()
+        value.type = try reader["Type"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.EoCloudCoverInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.EoCloudCoverInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LowerBound"].write(value.lowerBound)
+        try writer["UpperBound"].write(value.upperBound)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.EoCloudCoverInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.EoCloudCoverInput()
+        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
+        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ExportErrorDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ExportErrorDetails()
+        value.exportResults = try reader["ExportResults"].readIfPresent(with: SageMakerGeospatialClientTypes.ExportErrorDetailsOutput.read(from:))
+        value.exportSourceImages = try reader["ExportSourceImages"].readIfPresent(with: SageMakerGeospatialClientTypes.ExportErrorDetailsOutput.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ExportErrorDetailsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportErrorDetailsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ExportErrorDetailsOutput()
+        value.type = try reader["Type"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ExportS3DataInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.ExportS3DataInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["S3Uri"].write(value.s3Uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportS3DataInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ExportS3DataInput()
+        value.s3Uri = try reader["S3Uri"].readIfPresent() ?? ""
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig {
+
+    static func write(value: SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3Data"].write(value.s3Data, with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ExportVectorEnrichmentJobOutputConfig()
+        value.s3Data = try reader["S3Data"].readIfPresent(with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.Filter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Filter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.Filter()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        value.minimum = try reader["Minimum"].readIfPresent()
+        value.maximum = try reader["Maximum"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.Geometry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Geometry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.Geometry()
+        value.type = try reader["Type"].readIfPresent() ?? ""
         value.coordinates = try reader["Coordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.TimeRangeFilterOutput {
+extension SageMakerGeospatialClientTypes.GeoMosaicConfigInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.TimeRangeFilterOutput {
+    static func write(value: SageMakerGeospatialClientTypes.GeoMosaicConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AlgorithmName"].write(value.algorithmName)
+        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.GeoMosaicConfigInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.TimeRangeFilterOutput()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        var value = SageMakerGeospatialClientTypes.GeoMosaicConfigInput()
+        value.algorithmName = try reader["AlgorithmName"].readIfPresent()
+        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.InputConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.InputConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PreviousEarthObservationJobArn"].write(value.previousEarthObservationJobArn)
+        try writer["RasterDataCollectionQuery"].write(value.rasterDataCollectionQuery, with: SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput.write(value:to:))
+    }
+}
+
+extension SageMakerGeospatialClientTypes.InputConfigOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.InputConfigOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.InputConfigOutput()
+        value.previousEarthObservationJobArn = try reader["PreviousEarthObservationJobArn"].readIfPresent()
+        value.rasterDataCollectionQuery = try reader["RasterDataCollectionQuery"].readIfPresent(with: SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ItemSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ItemSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ItemSource()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.geometry = try reader["Geometry"].readIfPresent(with: SageMakerGeospatialClientTypes.Geometry.read(from:))
+        value.assets = try reader["Assets"].readMapIfPresent(valueReadingClosure: SageMakerGeospatialClientTypes.AssetValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.dateTime = try reader["DateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.properties = try reader["Properties"].readIfPresent(with: SageMakerGeospatialClientTypes.Properties.read(from:))
         return value
     }
 }
@@ -4976,208 +4810,87 @@ extension SageMakerGeospatialClientTypes.LandCoverSegmentationConfigInput {
     }
 }
 
-extension SageMakerGeospatialClientTypes.CloudMaskingConfigInput {
+extension SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.CloudMaskingConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.CloudMaskingConfigInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return SageMakerGeospatialClientTypes.CloudMaskingConfigInput()
-    }
-}
-
-extension SageMakerGeospatialClientTypes.StackConfigInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.StackConfigInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["OutputResolution"].write(value.outputResolution, with: SageMakerGeospatialClientTypes.OutputResolutionStackInput.write(value:to:))
-        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LowerBound"].write(value.lowerBound)
+        try writer["UpperBound"].write(value.upperBound)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.StackConfigInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.StackConfigInput()
-        value.outputResolution = try reader["OutputResolution"].readIfPresent(with: SageMakerGeospatialClientTypes.OutputResolutionStackInput.read(from:))
-        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput()
+        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
+        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.OutputResolutionStackInput {
+extension SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig {
 
-    static func write(value: SageMakerGeospatialClientTypes.OutputResolutionStackInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Predefined"].write(value.predefined)
-        try writer["UserDefined"].write(value.userDefined, with: SageMakerGeospatialClientTypes.UserDefined.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.OutputResolutionStackInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.OutputResolutionStackInput()
-        value.predefined = try reader["Predefined"].readIfPresent()
-        value.userDefined = try reader["UserDefined"].readIfPresent(with: SageMakerGeospatialClientTypes.UserDefined.read(from:))
+        var value = SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent() ?? 0
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.operationType = try reader["OperationType"].readIfPresent() ?? ""
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.UserDefined {
+extension SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig {
 
-    static func write(value: SageMakerGeospatialClientTypes.UserDefined?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Unit"].write(value.unit)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.UserDefined {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.UserDefined()
-        value.value = try reader["Value"].readIfPresent() ?? 0.0
-        value.unit = try reader["Unit"].readIfPresent() ?? .sdkUnknown("")
+        var value = SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent() ?? 0
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.GeoMosaicConfigInput {
+extension SageMakerGeospatialClientTypes.MapMatchingConfig {
 
-    static func write(value: SageMakerGeospatialClientTypes.GeoMosaicConfigInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.MapMatchingConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AlgorithmName"].write(value.algorithmName)
-        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IdAttributeName"].write(value.idAttributeName)
+        try writer["TimestampAttributeName"].write(value.timestampAttributeName)
+        try writer["XAttributeName"].write(value.xAttributeName)
+        try writer["YAttributeName"].write(value.yAttributeName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.GeoMosaicConfigInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.MapMatchingConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.GeoMosaicConfigInput()
-        value.algorithmName = try reader["AlgorithmName"].readIfPresent()
-        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = SageMakerGeospatialClientTypes.MapMatchingConfig()
+        value.idAttributeName = try reader["IdAttributeName"].readIfPresent() ?? ""
+        value.yAttributeName = try reader["YAttributeName"].readIfPresent() ?? ""
+        value.xAttributeName = try reader["XAttributeName"].readIfPresent() ?? ""
+        value.timestampAttributeName = try reader["TimestampAttributeName"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput {
+extension SageMakerGeospatialClientTypes.MultiPolygonGeometryInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.MultiPolygonGeometryInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Statistics"].writeList(value.statistics, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SageMakerGeospatialClientTypes.ZonalStatistics>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ZoneS3Path"].write(value.zoneS3Path)
-        try writer["ZoneS3PathKmsKeyId"].write(value.zoneS3PathKmsKeyId)
+        try writer["Coordinates"].writeList(value.coordinates, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.MultiPolygonGeometryInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput()
-        value.zoneS3Path = try reader["ZoneS3Path"].readIfPresent() ?? ""
-        value.statistics = try reader["Statistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SageMakerGeospatialClientTypes.ZonalStatistics>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.zoneS3PathKmsKeyId = try reader["ZoneS3PathKmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.CloudRemovalConfigInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.CloudRemovalConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AlgorithmName"].write(value.algorithmName)
-        try writer["InterpolationValue"].write(value.interpolationValue)
-        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.CloudRemovalConfigInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.CloudRemovalConfigInput()
-        value.algorithmName = try reader["AlgorithmName"].readIfPresent()
-        value.interpolationValue = try reader["InterpolationValue"].readIfPresent()
-        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GroupBy"].write(value.groupBy)
-        try writer["Statistics"].writeList(value.statistics, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SageMakerGeospatialClientTypes.TemporalStatistics>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput()
-        value.groupBy = try reader["GroupBy"].readIfPresent()
-        value.statistics = try reader["Statistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SageMakerGeospatialClientTypes.TemporalStatistics>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ResamplingConfigInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.ResamplingConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AlgorithmName"].write(value.algorithmName)
-        try writer["OutputResolution"].write(value.outputResolution, with: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput.write(value:to:))
-        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ResamplingConfigInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ResamplingConfigInput()
-        value.outputResolution = try reader["OutputResolution"].readIfPresent(with: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput.read(from:))
-        value.algorithmName = try reader["AlgorithmName"].readIfPresent()
-        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.OutputResolutionResamplingInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["UserDefined"].write(value.userDefined, with: SageMakerGeospatialClientTypes.UserDefined.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.OutputResolutionResamplingInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.OutputResolutionResamplingInput()
-        value.userDefined = try reader["UserDefined"].readIfPresent(with: SageMakerGeospatialClientTypes.UserDefined.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.BandMathConfigInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.BandMathConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CustomIndices"].write(value.customIndices, with: SageMakerGeospatialClientTypes.CustomIndicesInput.write(value:to:))
-        try writer["PredefinedIndices"].writeList(value.predefinedIndices, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.BandMathConfigInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.BandMathConfigInput()
-        value.predefinedIndices = try reader["PredefinedIndices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customIndices = try reader["CustomIndices"].readIfPresent(with: SageMakerGeospatialClientTypes.CustomIndicesInput.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.CustomIndicesInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.CustomIndicesInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Operations"].writeList(value.operations, memberWritingClosure: SageMakerGeospatialClientTypes.Operation.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.CustomIndicesInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.CustomIndicesInput()
-        value.operations = try reader["Operations"].readListIfPresent(memberReadingClosure: SageMakerGeospatialClientTypes.Operation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = SageMakerGeospatialClientTypes.MultiPolygonGeometryInput()
+        value.coordinates = try reader["Coordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -5212,90 +4925,334 @@ extension SageMakerGeospatialClientTypes.OutputBand {
     }
 }
 
-extension SageMakerGeospatialClientTypes.EarthObservationJobErrorDetails {
+extension SageMakerGeospatialClientTypes.OutputConfigInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.EarthObservationJobErrorDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.EarthObservationJobErrorDetails()
-        value.type = try reader["Type"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ExportErrorDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportErrorDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ExportErrorDetails()
-        value.exportResults = try reader["ExportResults"].readIfPresent(with: SageMakerGeospatialClientTypes.ExportErrorDetailsOutput.read(from:))
-        value.exportSourceImages = try reader["ExportSourceImages"].readIfPresent(with: SageMakerGeospatialClientTypes.ExportErrorDetailsOutput.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ExportErrorDetailsOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ExportErrorDetailsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ExportErrorDetailsOutput()
-        value.type = try reader["Type"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.Filter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Filter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.Filter()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? ""
-        value.minimum = try reader["Minimum"].readIfPresent()
-        value.maximum = try reader["Maximum"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig {
-
-    static func write(value: SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.OutputConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DataSourceConfig"].write(value.dataSourceConfig, with: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput.write(value:to:))
-        try writer["DocumentType"].write(value.documentType)
+        try writer["S3Data"].write(value.s3Data, with: SageMakerGeospatialClientTypes.ExportS3DataInput.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.OutputConfigInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig()
-        value.documentType = try reader["DocumentType"].readIfPresent() ?? .sdkUnknown("")
-        value.dataSourceConfig = try reader["DataSourceConfig"].readIfPresent(with: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput.read(from:))
+        var value = SageMakerGeospatialClientTypes.OutputConfigInput()
+        value.s3Data = try reader["S3Data"].readIfPresent(with: SageMakerGeospatialClientTypes.ExportS3DataInput.read(from:))
         return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput {
+extension SageMakerGeospatialClientTypes.OutputResolutionResamplingInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["UserDefined"].write(value.userDefined, with: SageMakerGeospatialClientTypes.UserDefined.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.OutputResolutionResamplingInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.OutputResolutionResamplingInput()
+        value.userDefined = try reader["UserDefined"].readIfPresent(with: SageMakerGeospatialClientTypes.UserDefined.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.OutputResolutionStackInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.OutputResolutionStackInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Predefined"].write(value.predefined)
+        try writer["UserDefined"].write(value.userDefined, with: SageMakerGeospatialClientTypes.UserDefined.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.OutputResolutionStackInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.OutputResolutionStackInput()
+        value.predefined = try reader["Predefined"].readIfPresent()
+        value.userDefined = try reader["UserDefined"].readIfPresent(with: SageMakerGeospatialClientTypes.UserDefined.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.PlatformInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.PlatformInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PlatformInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.PlatformInput()
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.PolygonGeometryInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.PolygonGeometryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Coordinates"].writeList(value.coordinates, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PolygonGeometryInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.PolygonGeometryInput()
+        value.coordinates = try reader["Coordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.Properties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Properties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.Properties()
+        value.eoCloudCover = try reader["EoCloudCover"].readIfPresent()
+        value.viewOffNadir = try reader["ViewOffNadir"].readIfPresent()
+        value.viewSunAzimuth = try reader["ViewSunAzimuth"].readIfPresent()
+        value.viewSunElevation = try reader["ViewSunElevation"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent()
+        value.landsatCloudCoverLand = try reader["LandsatCloudCoverLand"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.Property {
+
+    static func write(value: SageMakerGeospatialClientTypes.Property?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .s3data(s3data):
-                try writer["S3Data"].write(s3data, with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.write(value:to:))
+            case let .eocloudcover(eocloudcover):
+                try writer["EoCloudCover"].write(eocloudcover, with: SageMakerGeospatialClientTypes.EoCloudCoverInput.write(value:to:))
+            case let .landsatcloudcoverland(landsatcloudcoverland):
+                try writer["LandsatCloudCoverLand"].write(landsatcloudcoverland, with: SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput.write(value:to:))
+            case let .platform(platform):
+                try writer["Platform"].write(platform, with: SageMakerGeospatialClientTypes.PlatformInput.write(value:to:))
+            case let .viewoffnadir(viewoffnadir):
+                try writer["ViewOffNadir"].write(viewoffnadir, with: SageMakerGeospatialClientTypes.ViewOffNadirInput.write(value:to:))
+            case let .viewsunazimuth(viewsunazimuth):
+                try writer["ViewSunAzimuth"].write(viewsunazimuth, with: SageMakerGeospatialClientTypes.ViewSunAzimuthInput.write(value:to:))
+            case let .viewsunelevation(viewsunelevation):
+                try writer["ViewSunElevation"].write(viewsunelevation, with: SageMakerGeospatialClientTypes.ViewSunElevationInput.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Property {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "S3Data":
-                return .s3data(try reader["S3Data"].read(with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.read(from:)))
+            case "EoCloudCover":
+                return .eocloudcover(try reader["EoCloudCover"].read(with: SageMakerGeospatialClientTypes.EoCloudCoverInput.read(from:)))
+            case "ViewOffNadir":
+                return .viewoffnadir(try reader["ViewOffNadir"].read(with: SageMakerGeospatialClientTypes.ViewOffNadirInput.read(from:)))
+            case "ViewSunAzimuth":
+                return .viewsunazimuth(try reader["ViewSunAzimuth"].read(with: SageMakerGeospatialClientTypes.ViewSunAzimuthInput.read(from:)))
+            case "ViewSunElevation":
+                return .viewsunelevation(try reader["ViewSunElevation"].read(with: SageMakerGeospatialClientTypes.ViewSunElevationInput.read(from:)))
+            case "Platform":
+                return .platform(try reader["Platform"].read(with: SageMakerGeospatialClientTypes.PlatformInput.read(from:)))
+            case "LandsatCloudCoverLand":
+                return .landsatcloudcoverland(try reader["LandsatCloudCoverLand"].read(with: SageMakerGeospatialClientTypes.LandsatCloudCoverLandInput.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension SageMakerGeospatialClientTypes.PropertyFilter {
+
+    static func write(value: SageMakerGeospatialClientTypes.PropertyFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Property"].write(value.property, with: SageMakerGeospatialClientTypes.Property.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PropertyFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.PropertyFilter()
+        value.property = try reader["Property"].readIfPresent(with: SageMakerGeospatialClientTypes.Property.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.PropertyFilters {
+
+    static func write(value: SageMakerGeospatialClientTypes.PropertyFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LogicalOperator"].write(value.logicalOperator)
+        try writer["Properties"].writeList(value.properties, memberWritingClosure: SageMakerGeospatialClientTypes.PropertyFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.PropertyFilters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.PropertyFilters()
+        value.properties = try reader["Properties"].readListIfPresent(memberReadingClosure: SageMakerGeospatialClientTypes.PropertyFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.logicalOperator = try reader["LogicalOperator"].readIfPresent()
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.RasterDataCollectionMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.RasterDataCollectionMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.RasterDataCollectionMetadata()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.descriptionPageUrl = try reader["DescriptionPageUrl"].readIfPresent()
+        value.supportedFilters = try reader["SupportedFilters"].readListIfPresent(memberReadingClosure: SageMakerGeospatialClientTypes.Filter.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AreaOfInterest"].write(value.areaOfInterest, with: SageMakerGeospatialClientTypes.AreaOfInterest.write(value:to:))
+        try writer["PropertyFilters"].write(value.propertyFilters, with: SageMakerGeospatialClientTypes.PropertyFilters.write(value:to:))
+        try writer["RasterDataCollectionArn"].write(value.rasterDataCollectionArn)
+        try writer["TimeRangeFilter"].write(value.timeRangeFilter, with: SageMakerGeospatialClientTypes.TimeRangeFilterInput.write(value:to:))
+    }
+}
+
+extension SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.RasterDataCollectionQueryOutput()
+        value.rasterDataCollectionArn = try reader["RasterDataCollectionArn"].readIfPresent() ?? ""
+        value.rasterDataCollectionName = try reader["RasterDataCollectionName"].readIfPresent() ?? ""
+        value.timeRangeFilter = try reader["TimeRangeFilter"].readIfPresent(with: SageMakerGeospatialClientTypes.TimeRangeFilterOutput.read(from:))
+        value.areaOfInterest = try reader["AreaOfInterest"].readIfPresent(with: SageMakerGeospatialClientTypes.AreaOfInterest.read(from:))
+        value.propertyFilters = try reader["PropertyFilters"].readIfPresent(with: SageMakerGeospatialClientTypes.PropertyFilters.read(from:))
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.RasterDataCollectionQueryWithBandFilterInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.RasterDataCollectionQueryWithBandFilterInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AreaOfInterest"].write(value.areaOfInterest, with: SageMakerGeospatialClientTypes.AreaOfInterest.write(value:to:))
+        try writer["BandFilter"].writeList(value.bandFilter, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PropertyFilters"].write(value.propertyFilters, with: SageMakerGeospatialClientTypes.PropertyFilters.write(value:to:))
+        try writer["TimeRangeFilter"].write(value.timeRangeFilter, with: SageMakerGeospatialClientTypes.TimeRangeFilterInput.write(value:to:))
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ResamplingConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.ResamplingConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AlgorithmName"].write(value.algorithmName)
+        try writer["OutputResolution"].write(value.outputResolution, with: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput.write(value:to:))
+        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ResamplingConfigInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ResamplingConfigInput()
+        value.outputResolution = try reader["OutputResolution"].readIfPresent(with: SageMakerGeospatialClientTypes.OutputResolutionResamplingInput.read(from:))
+        value.algorithmName = try reader["AlgorithmName"].readIfPresent()
+        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ReverseGeocodingConfig {
+
+    static func write(value: SageMakerGeospatialClientTypes.ReverseGeocodingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["XAttributeName"].write(value.xAttributeName)
+        try writer["YAttributeName"].write(value.yAttributeName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ReverseGeocodingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ReverseGeocodingConfig()
+        value.yAttributeName = try reader["YAttributeName"].readIfPresent() ?? ""
+        value.xAttributeName = try reader["XAttributeName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.StackConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.StackConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["OutputResolution"].write(value.outputResolution, with: SageMakerGeospatialClientTypes.OutputResolutionStackInput.write(value:to:))
+        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.StackConfigInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.StackConfigInput()
+        value.outputResolution = try reader["OutputResolution"].readIfPresent(with: SageMakerGeospatialClientTypes.OutputResolutionStackInput.read(from:))
+        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GroupBy"].write(value.groupBy)
+        try writer["Statistics"].writeList(value.statistics, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SageMakerGeospatialClientTypes.TemporalStatistics>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.TemporalStatisticsConfigInput()
+        value.groupBy = try reader["GroupBy"].readIfPresent()
+        value.statistics = try reader["Statistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SageMakerGeospatialClientTypes.TemporalStatistics>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.TimeRangeFilterInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.TimeRangeFilterInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension SageMakerGeospatialClientTypes.TimeRangeFilterOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.TimeRangeFilterOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.TimeRangeFilterOutput()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.UserDefined {
+
+    static func write(value: SageMakerGeospatialClientTypes.UserDefined?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Unit"].write(value.unit)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.UserDefined {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.UserDefined()
+        value.value = try reader["Value"].readIfPresent() ?? 0.0
+        value.unit = try reader["Unit"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -5327,41 +5284,27 @@ extension SageMakerGeospatialClientTypes.VectorEnrichmentJobConfig {
     }
 }
 
-extension SageMakerGeospatialClientTypes.MapMatchingConfig {
+extension SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.MapMatchingConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["IdAttributeName"].write(value.idAttributeName)
-        try writer["TimestampAttributeName"].write(value.timestampAttributeName)
-        try writer["XAttributeName"].write(value.xAttributeName)
-        try writer["YAttributeName"].write(value.yAttributeName)
+        switch value {
+            case let .s3data(s3data):
+                try writer["S3Data"].write(s3data, with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.MapMatchingConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.MapMatchingConfig()
-        value.idAttributeName = try reader["IdAttributeName"].readIfPresent() ?? ""
-        value.yAttributeName = try reader["YAttributeName"].readIfPresent() ?? ""
-        value.xAttributeName = try reader["XAttributeName"].readIfPresent() ?? ""
-        value.timestampAttributeName = try reader["TimestampAttributeName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ReverseGeocodingConfig {
-
-    static func write(value: SageMakerGeospatialClientTypes.ReverseGeocodingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["XAttributeName"].write(value.xAttributeName)
-        try writer["YAttributeName"].write(value.yAttributeName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ReverseGeocodingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ReverseGeocodingConfig()
-        value.yAttributeName = try reader["YAttributeName"].readIfPresent() ?? ""
-        value.xAttributeName = try reader["XAttributeName"].readIfPresent() ?? ""
-        return value
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "S3Data":
+                return .s3data(try reader["S3Data"].read(with: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -5387,141 +5330,109 @@ extension SageMakerGeospatialClientTypes.VectorEnrichmentJobExportErrorDetails {
     }
 }
 
-extension SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig {
+extension SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ListEarthObservationJobOutputConfig()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent() ?? 0
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.operationType = try reader["OperationType"].readIfPresent() ?? ""
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.RasterDataCollectionMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.RasterDataCollectionMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.RasterDataCollectionMetadata()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.description = try reader["Description"].readIfPresent() ?? ""
-        value.descriptionPageUrl = try reader["DescriptionPageUrl"].readIfPresent()
-        value.supportedFilters = try reader["SupportedFilters"].readListIfPresent(memberReadingClosure: SageMakerGeospatialClientTypes.Filter.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ListVectorEnrichmentJobOutputConfig()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent() ?? 0
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.ItemSource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ItemSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.ItemSource()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.geometry = try reader["Geometry"].readIfPresent(with: SageMakerGeospatialClientTypes.Geometry.read(from:))
-        value.assets = try reader["Assets"].readMapIfPresent(valueReadingClosure: SageMakerGeospatialClientTypes.AssetValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.dateTime = try reader["DateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.properties = try reader["Properties"].readIfPresent(with: SageMakerGeospatialClientTypes.Properties.read(from:))
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.Properties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Properties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.Properties()
-        value.eoCloudCover = try reader["EoCloudCover"].readIfPresent()
-        value.viewOffNadir = try reader["ViewOffNadir"].readIfPresent()
-        value.viewSunAzimuth = try reader["ViewSunAzimuth"].readIfPresent()
-        value.viewSunElevation = try reader["ViewSunElevation"].readIfPresent()
-        value.platform = try reader["Platform"].readIfPresent()
-        value.landsatCloudCoverLand = try reader["LandsatCloudCoverLand"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.AssetValue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.AssetValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.AssetValue()
-        value.href = try reader["Href"].readIfPresent()
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.Geometry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.Geometry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SageMakerGeospatialClientTypes.Geometry()
-        value.type = try reader["Type"].readIfPresent() ?? ""
-        value.coordinates = try reader["Coordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension SageMakerGeospatialClientTypes.RasterDataCollectionQueryWithBandFilterInput {
-
-    static func write(value: SageMakerGeospatialClientTypes.RasterDataCollectionQueryWithBandFilterInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AreaOfInterest"].write(value.areaOfInterest, with: SageMakerGeospatialClientTypes.AreaOfInterest.write(value:to:))
-        try writer["BandFilter"].writeList(value.bandFilter, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["PropertyFilters"].write(value.propertyFilters, with: SageMakerGeospatialClientTypes.PropertyFilters.write(value:to:))
-        try writer["TimeRangeFilter"].write(value.timeRangeFilter, with: SageMakerGeospatialClientTypes.TimeRangeFilterInput.write(value:to:))
+        try writer["DataSourceConfig"].write(value.dataSourceConfig, with: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput.write(value:to:))
+        try writer["DocumentType"].write(value.documentType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.VectorEnrichmentJobInputConfig()
+        value.documentType = try reader["DocumentType"].readIfPresent() ?? .sdkUnknown("")
+        value.dataSourceConfig = try reader["DataSourceConfig"].readIfPresent(with: SageMakerGeospatialClientTypes.VectorEnrichmentJobDataSourceConfigInput.read(from:))
+        return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.TimeRangeFilterInput {
+extension SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data {
 
-    static func write(value: SageMakerGeospatialClientTypes.TimeRangeFilterInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["S3Uri"].write(value.s3Uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.VectorEnrichmentJobS3Data()
+        value.s3Uri = try reader["S3Uri"].readIfPresent() ?? ""
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.InputConfigInput {
+extension SageMakerGeospatialClientTypes.ViewOffNadirInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.InputConfigInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.ViewOffNadirInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["PreviousEarthObservationJobArn"].write(value.previousEarthObservationJobArn)
-        try writer["RasterDataCollectionQuery"].write(value.rasterDataCollectionQuery, with: SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput.write(value:to:))
+        try writer["LowerBound"].write(value.lowerBound)
+        try writer["UpperBound"].write(value.upperBound)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ViewOffNadirInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ViewOffNadirInput()
+        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
+        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
+        return value
     }
 }
 
-extension SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput {
+extension SageMakerGeospatialClientTypes.ViewSunAzimuthInput {
 
-    static func write(value: SageMakerGeospatialClientTypes.RasterDataCollectionQueryInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SageMakerGeospatialClientTypes.ViewSunAzimuthInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AreaOfInterest"].write(value.areaOfInterest, with: SageMakerGeospatialClientTypes.AreaOfInterest.write(value:to:))
-        try writer["PropertyFilters"].write(value.propertyFilters, with: SageMakerGeospatialClientTypes.PropertyFilters.write(value:to:))
-        try writer["RasterDataCollectionArn"].write(value.rasterDataCollectionArn)
-        try writer["TimeRangeFilter"].write(value.timeRangeFilter, with: SageMakerGeospatialClientTypes.TimeRangeFilterInput.write(value:to:))
+        try writer["LowerBound"].write(value.lowerBound)
+        try writer["UpperBound"].write(value.upperBound)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ViewSunAzimuthInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ViewSunAzimuthInput()
+        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
+        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ViewSunElevationInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.ViewSunElevationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LowerBound"].write(value.lowerBound)
+        try writer["UpperBound"].write(value.upperBound)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ViewSunElevationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ViewSunElevationInput()
+        value.lowerBound = try reader["LowerBound"].readIfPresent() ?? 0.0
+        value.upperBound = try reader["UpperBound"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput {
+
+    static func write(value: SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Statistics"].writeList(value.statistics, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SageMakerGeospatialClientTypes.ZonalStatistics>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TargetBands"].writeList(value.targetBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ZoneS3Path"].write(value.zoneS3Path)
+        try writer["ZoneS3PathKmsKeyId"].write(value.zoneS3PathKmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SageMakerGeospatialClientTypes.ZonalStatisticsConfigInput()
+        value.zoneS3Path = try reader["ZoneS3Path"].readIfPresent() ?? ""
+        value.statistics = try reader["Statistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SageMakerGeospatialClientTypes.ZonalStatistics>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.targetBands = try reader["TargetBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.zoneS3PathKmsKeyId = try reader["ZoneS3PathKmsKeyId"].readIfPresent()
+        return value
     }
 }
 

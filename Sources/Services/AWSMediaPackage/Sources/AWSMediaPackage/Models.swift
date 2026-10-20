@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -120,8 +120,7 @@ extension MediaPackageClientTypes {
 
         public init(
             logGroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupName = logGroupName
         }
     }
@@ -145,8 +144,7 @@ extension MediaPackageClientTypes {
             password: Swift.String? = nil,
             url: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.password = password
             self.url = url
@@ -169,8 +167,7 @@ extension MediaPackageClientTypes {
 
         public init(
             ingestEndpoints: [MediaPackageClientTypes.IngestEndpoint]? = nil
-        )
-        {
+        ) {
             self.ingestEndpoints = ingestEndpoints
         }
     }
@@ -185,8 +182,7 @@ extension MediaPackageClientTypes {
 
         public init(
             logGroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupName = logGroupName
         }
     }
@@ -222,8 +218,7 @@ extension MediaPackageClientTypes {
             id: Swift.String? = nil,
             ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.description = description
@@ -254,8 +249,7 @@ extension MediaPackageClientTypes {
             bucketName: Swift.String? = nil,
             manifestKey: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.manifestKey = manifestKey
             self.roleArn = roleArn
@@ -328,8 +322,7 @@ extension MediaPackageClientTypes {
             s3Destination: MediaPackageClientTypes.S3Destination? = nil,
             startTime: Swift.String? = nil,
             status: MediaPackageClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.channelId = channelId
             self.createdAt = createdAt
@@ -483,8 +476,7 @@ extension MediaPackageClientTypes {
             playlistWindowSeconds: Swift.Int? = nil,
             programDateTimeIntervalSeconds: Swift.Int? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.adMarkers = adMarkers
             self.adTriggers = adTriggers
             self.adsOnDeliveryRestrictions = adsOnDeliveryRestrictions
@@ -533,8 +525,7 @@ extension MediaPackageClientTypes {
             playlistType: MediaPackageClientTypes.PlaylistType? = nil,
             playlistWindowSeconds: Swift.Int? = nil,
             programDateTimeIntervalSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.adMarkers = adMarkers
             self.adTriggers = adTriggers
             self.adsOnDeliveryRestrictions = adsOnDeliveryRestrictions
@@ -562,8 +553,7 @@ extension MediaPackageClientTypes {
         public init(
             cdnIdentifierSecret: Swift.String? = nil,
             secretsRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.cdnIdentifierSecret = cdnIdentifierSecret
             self.secretsRoleArn = secretsRoleArn
         }
@@ -705,8 +695,7 @@ extension MediaPackageClientTypes {
         public init(
             presetSpeke20Audio: MediaPackageClientTypes.PresetSpeke20Audio? = nil,
             presetSpeke20Video: MediaPackageClientTypes.PresetSpeke20Video? = nil
-        )
-        {
+        ) {
             self.presetSpeke20Audio = presetSpeke20Audio
             self.presetSpeke20Video = presetSpeke20Video
         }
@@ -741,8 +730,7 @@ extension MediaPackageClientTypes {
             roleArn: Swift.String? = nil,
             systemIds: [Swift.String]? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.encryptionContractConfiguration = encryptionContractConfiguration
             self.resourceId = resourceId
@@ -772,8 +760,7 @@ extension MediaPackageClientTypes {
             encryptionMethod: MediaPackageClientTypes.CmafEncryptionMethod? = nil,
             keyRotationIntervalSeconds: Swift.Int? = nil,
             spekeKeyProvider: MediaPackageClientTypes.SpekeKeyProvider? = nil
-        )
-        {
+        ) {
             self.constantInitializationVector = constantInitializationVector
             self.encryptionMethod = encryptionMethod
             self.keyRotationIntervalSeconds = keyRotationIntervalSeconds
@@ -829,8 +816,7 @@ extension MediaPackageClientTypes {
             maxVideoBitsPerSecond: Swift.Int? = nil,
             minVideoBitsPerSecond: Swift.Int? = nil,
             streamOrder: MediaPackageClientTypes.StreamOrder? = nil
-        )
-        {
+        ) {
             self.maxVideoBitsPerSecond = maxVideoBitsPerSecond
             self.minVideoBitsPerSecond = minVideoBitsPerSecond
             self.streamOrder = streamOrder
@@ -859,8 +845,7 @@ extension MediaPackageClientTypes {
             segmentDurationSeconds: Swift.Int? = nil,
             segmentPrefix: Swift.String? = nil,
             streamSelection: MediaPackageClientTypes.StreamSelection? = nil
-        )
-        {
+        ) {
             self.encryption = encryption
             self.hlsManifests = hlsManifests
             self.segmentDurationSeconds = segmentDurationSeconds
@@ -883,8 +868,7 @@ extension MediaPackageClientTypes {
         public init(
             keyRotationIntervalSeconds: Swift.Int? = nil,
             spekeKeyProvider: MediaPackageClientTypes.SpekeKeyProvider? = nil
-        )
-        {
+        ) {
             self.keyRotationIntervalSeconds = keyRotationIntervalSeconds
             self.spekeKeyProvider = spekeKeyProvider
         }
@@ -1079,8 +1063,7 @@ extension MediaPackageClientTypes {
             suggestedPresentationDelaySeconds: Swift.Int? = nil,
             utcTiming: MediaPackageClientTypes.UtcTiming? = nil,
             utcTimingUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.adTriggers = adTriggers
             self.adsOnDeliveryRestrictions = adsOnDeliveryRestrictions
             self.encryption = encryption
@@ -1152,8 +1135,7 @@ extension MediaPackageClientTypes {
             keyRotationIntervalSeconds: Swift.Int? = nil,
             repeatExtXKey: Swift.Bool? = nil,
             spekeKeyProvider: MediaPackageClientTypes.SpekeKeyProvider? = nil
-        )
-        {
+        ) {
             self.constantInitializationVector = constantInitializationVector
             self.encryptionMethod = encryptionMethod
             self.keyRotationIntervalSeconds = keyRotationIntervalSeconds
@@ -1205,8 +1187,7 @@ extension MediaPackageClientTypes {
             segmentDurationSeconds: Swift.Int? = nil,
             streamSelection: MediaPackageClientTypes.StreamSelection? = nil,
             useAudioRenditionGroup: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.adMarkers = adMarkers
             self.adTriggers = adTriggers
             self.adsOnDeliveryRestrictions = adsOnDeliveryRestrictions
@@ -1233,8 +1214,7 @@ extension MediaPackageClientTypes {
 
         public init(
             spekeKeyProvider: MediaPackageClientTypes.SpekeKeyProvider? = nil
-        )
-        {
+        ) {
             self.spekeKeyProvider = spekeKeyProvider
         }
     }
@@ -1258,8 +1238,7 @@ extension MediaPackageClientTypes {
             manifestWindowSeconds: Swift.Int? = nil,
             segmentDurationSeconds: Swift.Int? = nil,
             streamSelection: MediaPackageClientTypes.StreamSelection? = nil
-        )
-        {
+        ) {
             self.encryption = encryption
             self.manifestWindowSeconds = manifestWindowSeconds
             self.segmentDurationSeconds = segmentDurationSeconds
@@ -1354,8 +1333,7 @@ extension MediaPackageClientTypes {
             timeDelaySeconds: Swift.Int? = nil,
             url: Swift.String? = nil,
             whitelist: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.authorization = authorization
             self.channelId = channelId
@@ -1398,8 +1376,7 @@ extension MediaPackageClientTypes {
             segmentDurationSeconds: Swift.Int? = nil,
             segmentPrefix: Swift.String? = nil,
             streamSelection: MediaPackageClientTypes.StreamSelection? = nil
-        )
-        {
+        ) {
             self.encryption = encryption
             self.hlsManifests = hlsManifests
             self.segmentDurationSeconds = segmentDurationSeconds
@@ -1410,9 +1387,9 @@ extension MediaPackageClientTypes {
 }
 
 /// The client is not authorized to access the requested resource.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1421,22 +1398,21 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error occurred.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1445,22 +1421,21 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested resource does not exist.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1469,22 +1444,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error occurred.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1493,22 +1467,21 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The client has exceeded their resource or throttling limits.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1517,22 +1490,21 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The parameters sent in the request are not valid.
-public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1541,14 +1513,13 @@ public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1567,8 +1538,7 @@ public struct ConfigureLogsInput: Swift.Sendable {
         egressAccessLogs: MediaPackageClientTypes.EgressAccessLogs? = nil,
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil
-    )
-    {
+    ) {
         self.egressAccessLogs = egressAccessLogs
         self.id = id
         self.ingressAccessLogs = ingressAccessLogs
@@ -1602,8 +1572,7 @@ public struct ConfigureLogsOutput: Swift.Sendable {
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -1629,8 +1598,7 @@ public struct CreateChannelInput: Swift.Sendable {
         description: Swift.String? = nil,
         id: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.tags = tags
@@ -1664,8 +1632,7 @@ public struct CreateChannelOutput: Swift.Sendable {
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -1701,8 +1668,7 @@ public struct CreateHarvestJobInput: Swift.Sendable {
         originEndpointId: Swift.String? = nil,
         s3Destination: MediaPackageClientTypes.S3Destination? = nil,
         startTime: Swift.String? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.id = id
         self.originEndpointId = originEndpointId
@@ -1741,8 +1707,7 @@ public struct CreateHarvestJobOutput: Swift.Sendable {
         s3Destination: MediaPackageClientTypes.S3Destination? = nil,
         startTime: Swift.String? = nil,
         status: MediaPackageClientTypes.Status? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.channelId = channelId
         self.createdAt = createdAt
@@ -1803,8 +1768,7 @@ public struct CreateOriginEndpointInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         timeDelaySeconds: Swift.Int? = nil,
         whitelist: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.authorization = authorization
         self.channelId = channelId
         self.cmafPackage = cmafPackage
@@ -1876,8 +1840,7 @@ public struct CreateOriginEndpointOutput: Swift.Sendable {
         timeDelaySeconds: Swift.Int? = nil,
         url: Swift.String? = nil,
         whitelist: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.authorization = authorization
         self.channelId = channelId
@@ -1905,8 +1868,7 @@ public struct DeleteChannelInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1923,8 +1885,7 @@ public struct DeleteOriginEndpointInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1941,8 +1902,7 @@ public struct DescribeChannelInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1974,8 +1934,7 @@ public struct DescribeChannelOutput: Swift.Sendable {
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -1994,8 +1953,7 @@ public struct DescribeHarvestJobInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2030,8 +1988,7 @@ public struct DescribeHarvestJobOutput: Swift.Sendable {
         s3Destination: MediaPackageClientTypes.S3Destination? = nil,
         startTime: Swift.String? = nil,
         status: MediaPackageClientTypes.Status? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.channelId = channelId
         self.createdAt = createdAt
@@ -2051,8 +2008,7 @@ public struct DescribeOriginEndpointInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2111,8 +2067,7 @@ public struct DescribeOriginEndpointOutput: Swift.Sendable {
         timeDelaySeconds: Swift.Int? = nil,
         url: Swift.String? = nil,
         whitelist: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.authorization = authorization
         self.channelId = channelId
@@ -2142,8 +2097,7 @@ public struct ListChannelsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2158,8 +2112,7 @@ public struct ListChannelsOutput: Swift.Sendable {
     public init(
         channels: [MediaPackageClientTypes.Channel]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.nextToken = nextToken
     }
@@ -2180,8 +2133,7 @@ public struct ListHarvestJobsInput: Swift.Sendable {
         includeStatus: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.includeChannelId = includeChannelId
         self.includeStatus = includeStatus
         self.maxResults = maxResults
@@ -2198,8 +2150,7 @@ public struct ListHarvestJobsOutput: Swift.Sendable {
     public init(
         harvestJobs: [MediaPackageClientTypes.HarvestJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.harvestJobs = harvestJobs
         self.nextToken = nextToken
     }
@@ -2217,8 +2168,7 @@ public struct ListOriginEndpointsInput: Swift.Sendable {
         channelId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelId = channelId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2234,8 +2184,7 @@ public struct ListOriginEndpointsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         originEndpoints: [MediaPackageClientTypes.OriginEndpoint]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.originEndpoints = originEndpoints
     }
@@ -2247,8 +2196,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2258,8 +2206,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2272,8 +2219,7 @@ public struct RotateChannelCredentialsInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2306,8 +2252,7 @@ public struct RotateChannelCredentialsOutput: Swift.Sendable {
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -2330,8 +2275,7 @@ public struct RotateIngestEndpointCredentialsInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         ingestEndpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.ingestEndpointId = ingestEndpointId
     }
@@ -2364,8 +2308,7 @@ public struct RotateIngestEndpointCredentialsOutput: Swift.Sendable {
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -2386,8 +2329,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2403,8 +2345,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2421,8 +2362,7 @@ public struct UpdateChannelInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
     }
@@ -2455,8 +2395,7 @@ public struct UpdateChannelOutput: Swift.Sendable {
         id: Swift.String? = nil,
         ingressAccessLogs: MediaPackageClientTypes.IngressAccessLogs? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -2509,8 +2448,7 @@ public struct UpdateOriginEndpointInput: Swift.Sendable {
         startoverWindowSeconds: Swift.Int? = nil,
         timeDelaySeconds: Swift.Int? = nil,
         whitelist: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.authorization = authorization
         self.cmafPackage = cmafPackage
         self.dashPackage = dashPackage
@@ -2580,8 +2518,7 @@ public struct UpdateOriginEndpointOutput: Swift.Sendable {
         timeDelaySeconds: Swift.Int? = nil,
         url: Swift.String? = nil,
         whitelist: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.authorization = authorization
         self.channelId = channelId
@@ -3261,7 +3198,7 @@ enum ConfigureLogsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3280,7 +3217,7 @@ enum CreateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3299,7 +3236,7 @@ enum CreateHarvestJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3318,7 +3255,7 @@ enum CreateOriginEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3337,7 +3274,7 @@ enum DeleteChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3356,7 +3293,7 @@ enum DeleteOriginEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3375,7 +3312,7 @@ enum DescribeChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3394,7 +3331,7 @@ enum DescribeHarvestJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3413,7 +3350,7 @@ enum DescribeOriginEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3432,7 +3369,7 @@ enum ListChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3451,7 +3388,7 @@ enum ListHarvestJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3470,7 +3407,7 @@ enum ListOriginEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3489,7 +3426,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3502,7 +3439,7 @@ enum RotateChannelCredentialsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3521,7 +3458,7 @@ enum RotateIngestEndpointCredentialsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3540,7 +3477,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3553,7 +3490,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3566,7 +3503,7 @@ enum UpdateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3585,7 +3522,7 @@ enum UpdateOriginEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
@@ -3599,9 +3536,48 @@ enum UpdateOriginEndpointOutputError {
     }
 }
 
+extension ForbiddenException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
+        let reader = baseError.errorBodyReader
+        var value = ForbiddenException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerErrorException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerErrorException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = NotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         var value = ServiceUnavailableException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3614,7 +3590,7 @@ extension ServiceUnavailableException {
 
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3625,126 +3601,15 @@ extension TooManyRequestsException {
     }
 }
 
-extension InternalServerErrorException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerErrorException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension UnprocessableEntityException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
         let reader = baseError.errorBodyReader
         var value = UnprocessableEntityException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension ForbiddenException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
-        let reader = baseError.errorBodyReader
-        var value = ForbiddenException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension NotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = NotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.EgressAccessLogs {
-
-    static func write(value: MediaPackageClientTypes.EgressAccessLogs?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["logGroupName"].write(value.logGroupName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.EgressAccessLogs {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.EgressAccessLogs()
-        value.logGroupName = try reader["logGroupName"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.HlsIngest {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HlsIngest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.HlsIngest()
-        value.ingestEndpoints = try reader["ingestEndpoints"].readListIfPresent(memberReadingClosure: MediaPackageClientTypes.IngestEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.IngestEndpoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.IngestEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.IngestEndpoint()
-        value.id = try reader["id"].readIfPresent()
-        value.password = try reader["password"].readIfPresent()
-        value.url = try reader["url"].readIfPresent()
-        value.username = try reader["username"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.IngressAccessLogs {
-
-    static func write(value: MediaPackageClientTypes.IngressAccessLogs?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["logGroupName"].write(value.logGroupName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.IngressAccessLogs {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.IngressAccessLogs()
-        value.logGroupName = try reader["logGroupName"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.S3Destination {
-
-    static func write(value: MediaPackageClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["manifestKey"].write(value.manifestKey)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.S3Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.S3Destination()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.manifestKey = try reader["manifestKey"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -3766,54 +3631,19 @@ extension MediaPackageClientTypes.Authorization {
     }
 }
 
-extension MediaPackageClientTypes.CmafPackage {
+extension MediaPackageClientTypes.Channel {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.CmafPackage {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.Channel {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.CmafPackage()
-        value.encryption = try reader["encryption"].readIfPresent(with: MediaPackageClientTypes.CmafEncryption.read(from:))
-        value.hlsManifests = try reader["hlsManifests"].readListIfPresent(memberReadingClosure: MediaPackageClientTypes.HlsManifest.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.segmentDurationSeconds = try reader["segmentDurationSeconds"].readIfPresent()
-        value.segmentPrefix = try reader["segmentPrefix"].readIfPresent()
-        value.streamSelection = try reader["streamSelection"].readIfPresent(with: MediaPackageClientTypes.StreamSelection.read(from:))
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.StreamSelection {
-
-    static func write(value: MediaPackageClientTypes.StreamSelection?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxVideoBitsPerSecond"].write(value.maxVideoBitsPerSecond)
-        try writer["minVideoBitsPerSecond"].write(value.minVideoBitsPerSecond)
-        try writer["streamOrder"].write(value.streamOrder)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.StreamSelection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.StreamSelection()
-        value.maxVideoBitsPerSecond = try reader["maxVideoBitsPerSecond"].readIfPresent()
-        value.minVideoBitsPerSecond = try reader["minVideoBitsPerSecond"].readIfPresent()
-        value.streamOrder = try reader["streamOrder"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.HlsManifest {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HlsManifest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.HlsManifest()
-        value.adMarkers = try reader["adMarkers"].readIfPresent()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.includeIframeOnlyStream = try reader["includeIframeOnlyStream"].readIfPresent()
-        value.manifestName = try reader["manifestName"].readIfPresent()
-        value.playlistType = try reader["playlistType"].readIfPresent()
-        value.playlistWindowSeconds = try reader["playlistWindowSeconds"].readIfPresent()
-        value.programDateTimeIntervalSeconds = try reader["programDateTimeIntervalSeconds"].readIfPresent()
-        value.url = try reader["url"].readIfPresent()
-        value.adTriggers = try reader["adTriggers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaPackageClientTypes.__AdTriggersElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.adsOnDeliveryRestrictions = try reader["adsOnDeliveryRestrictions"].readIfPresent()
+        var value = MediaPackageClientTypes.Channel()
+        value.arn = try reader["arn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.egressAccessLogs = try reader["egressAccessLogs"].readIfPresent(with: MediaPackageClientTypes.EgressAccessLogs.read(from:))
+        value.hlsIngest = try reader["hlsIngest"].readIfPresent(with: MediaPackageClientTypes.HlsIngest.read(from:))
+        value.id = try reader["id"].readIfPresent()
+        value.ingressAccessLogs = try reader["ingressAccessLogs"].readIfPresent(with: MediaPackageClientTypes.IngressAccessLogs.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -3839,44 +3669,45 @@ extension MediaPackageClientTypes.CmafEncryption {
     }
 }
 
-extension MediaPackageClientTypes.SpekeKeyProvider {
+extension MediaPackageClientTypes.CmafPackage {
 
-    static func write(value: MediaPackageClientTypes.SpekeKeyProvider?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["certificateArn"].write(value.certificateArn)
-        try writer["encryptionContractConfiguration"].write(value.encryptionContractConfiguration, with: MediaPackageClientTypes.EncryptionContractConfiguration.write(value:to:))
-        try writer["resourceId"].write(value.resourceId)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["systemIds"].writeList(value.systemIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.SpekeKeyProvider {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.CmafPackage {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.SpekeKeyProvider()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.encryptionContractConfiguration = try reader["encryptionContractConfiguration"].readIfPresent(with: MediaPackageClientTypes.EncryptionContractConfiguration.read(from:))
-        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.systemIds = try reader["systemIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.url = try reader["url"].readIfPresent() ?? ""
+        var value = MediaPackageClientTypes.CmafPackage()
+        value.encryption = try reader["encryption"].readIfPresent(with: MediaPackageClientTypes.CmafEncryption.read(from:))
+        value.hlsManifests = try reader["hlsManifests"].readListIfPresent(memberReadingClosure: MediaPackageClientTypes.HlsManifest.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.segmentDurationSeconds = try reader["segmentDurationSeconds"].readIfPresent()
+        value.segmentPrefix = try reader["segmentPrefix"].readIfPresent()
+        value.streamSelection = try reader["streamSelection"].readIfPresent(with: MediaPackageClientTypes.StreamSelection.read(from:))
         return value
     }
 }
 
-extension MediaPackageClientTypes.EncryptionContractConfiguration {
+extension MediaPackageClientTypes.CmafPackageCreateOrUpdateParameters {
 
-    static func write(value: MediaPackageClientTypes.EncryptionContractConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaPackageClientTypes.CmafPackageCreateOrUpdateParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["presetSpeke20Audio"].write(value.presetSpeke20Audio)
-        try writer["presetSpeke20Video"].write(value.presetSpeke20Video)
+        try writer["encryption"].write(value.encryption, with: MediaPackageClientTypes.CmafEncryption.write(value:to:))
+        try writer["hlsManifests"].writeList(value.hlsManifests, memberWritingClosure: MediaPackageClientTypes.HlsManifestCreateOrUpdateParameters.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["segmentDurationSeconds"].write(value.segmentDurationSeconds)
+        try writer["segmentPrefix"].write(value.segmentPrefix)
+        try writer["streamSelection"].write(value.streamSelection, with: MediaPackageClientTypes.StreamSelection.write(value:to:))
+    }
+}
+
+extension MediaPackageClientTypes.DashEncryption {
+
+    static func write(value: MediaPackageClientTypes.DashEncryption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["keyRotationIntervalSeconds"].write(value.keyRotationIntervalSeconds)
+        try writer["spekeKeyProvider"].write(value.spekeKeyProvider, with: MediaPackageClientTypes.SpekeKeyProvider.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.EncryptionContractConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.DashEncryption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.EncryptionContractConfiguration()
-        value.presetSpeke20Audio = try reader["presetSpeke20Audio"].readIfPresent() ?? .sdkUnknown("")
-        value.presetSpeke20Video = try reader["presetSpeke20Video"].readIfPresent() ?? .sdkUnknown("")
+        var value = MediaPackageClientTypes.DashEncryption()
+        value.keyRotationIntervalSeconds = try reader["keyRotationIntervalSeconds"].readIfPresent()
+        value.spekeKeyProvider = try reader["spekeKeyProvider"].readIfPresent(with: MediaPackageClientTypes.SpekeKeyProvider.read(from:))
         return value
     }
 }
@@ -3926,20 +3757,121 @@ extension MediaPackageClientTypes.DashPackage {
     }
 }
 
-extension MediaPackageClientTypes.DashEncryption {
+extension MediaPackageClientTypes.EgressAccessLogs {
 
-    static func write(value: MediaPackageClientTypes.DashEncryption?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaPackageClientTypes.EgressAccessLogs?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["logGroupName"].write(value.logGroupName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.EgressAccessLogs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.EgressAccessLogs()
+        value.logGroupName = try reader["logGroupName"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.EncryptionContractConfiguration {
+
+    static func write(value: MediaPackageClientTypes.EncryptionContractConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["presetSpeke20Audio"].write(value.presetSpeke20Audio)
+        try writer["presetSpeke20Video"].write(value.presetSpeke20Video)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.EncryptionContractConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.EncryptionContractConfiguration()
+        value.presetSpeke20Audio = try reader["presetSpeke20Audio"].readIfPresent() ?? .sdkUnknown("")
+        value.presetSpeke20Video = try reader["presetSpeke20Video"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.HarvestJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HarvestJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.HarvestJob()
+        value.arn = try reader["arn"].readIfPresent()
+        value.channelId = try reader["channelId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.endTime = try reader["endTime"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.originEndpointId = try reader["originEndpointId"].readIfPresent()
+        value.s3Destination = try reader["s3Destination"].readIfPresent(with: MediaPackageClientTypes.S3Destination.read(from:))
+        value.startTime = try reader["startTime"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.HlsEncryption {
+
+    static func write(value: MediaPackageClientTypes.HlsEncryption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["constantInitializationVector"].write(value.constantInitializationVector)
+        try writer["encryptionMethod"].write(value.encryptionMethod)
         try writer["keyRotationIntervalSeconds"].write(value.keyRotationIntervalSeconds)
+        try writer["repeatExtXKey"].write(value.repeatExtXKey)
         try writer["spekeKeyProvider"].write(value.spekeKeyProvider, with: MediaPackageClientTypes.SpekeKeyProvider.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.DashEncryption {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HlsEncryption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.DashEncryption()
+        var value = MediaPackageClientTypes.HlsEncryption()
+        value.constantInitializationVector = try reader["constantInitializationVector"].readIfPresent()
+        value.encryptionMethod = try reader["encryptionMethod"].readIfPresent()
         value.keyRotationIntervalSeconds = try reader["keyRotationIntervalSeconds"].readIfPresent()
+        value.repeatExtXKey = try reader["repeatExtXKey"].readIfPresent()
         value.spekeKeyProvider = try reader["spekeKeyProvider"].readIfPresent(with: MediaPackageClientTypes.SpekeKeyProvider.read(from:))
         return value
+    }
+}
+
+extension MediaPackageClientTypes.HlsIngest {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HlsIngest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.HlsIngest()
+        value.ingestEndpoints = try reader["ingestEndpoints"].readListIfPresent(memberReadingClosure: MediaPackageClientTypes.IngestEndpoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.HlsManifest {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HlsManifest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.HlsManifest()
+        value.adMarkers = try reader["adMarkers"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.includeIframeOnlyStream = try reader["includeIframeOnlyStream"].readIfPresent()
+        value.manifestName = try reader["manifestName"].readIfPresent()
+        value.playlistType = try reader["playlistType"].readIfPresent()
+        value.playlistWindowSeconds = try reader["playlistWindowSeconds"].readIfPresent()
+        value.programDateTimeIntervalSeconds = try reader["programDateTimeIntervalSeconds"].readIfPresent()
+        value.url = try reader["url"].readIfPresent()
+        value.adTriggers = try reader["adTriggers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaPackageClientTypes.__AdTriggersElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.adsOnDeliveryRestrictions = try reader["adsOnDeliveryRestrictions"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.HlsManifestCreateOrUpdateParameters {
+
+    static func write(value: MediaPackageClientTypes.HlsManifestCreateOrUpdateParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["adMarkers"].write(value.adMarkers)
+        try writer["adTriggers"].writeList(value.adTriggers, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaPackageClientTypes.__AdTriggersElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["adsOnDeliveryRestrictions"].write(value.adsOnDeliveryRestrictions)
+        try writer["id"].write(value.id)
+        try writer["includeIframeOnlyStream"].write(value.includeIframeOnlyStream)
+        try writer["manifestName"].write(value.manifestName)
+        try writer["playlistType"].write(value.playlistType)
+        try writer["playlistWindowSeconds"].write(value.playlistWindowSeconds)
+        try writer["programDateTimeIntervalSeconds"].write(value.programDateTimeIntervalSeconds)
     }
 }
 
@@ -3980,24 +3912,44 @@ extension MediaPackageClientTypes.HlsPackage {
     }
 }
 
-extension MediaPackageClientTypes.HlsEncryption {
+extension MediaPackageClientTypes.IngestEndpoint {
 
-    static func write(value: MediaPackageClientTypes.HlsEncryption?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.IngestEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.IngestEndpoint()
+        value.id = try reader["id"].readIfPresent()
+        value.password = try reader["password"].readIfPresent()
+        value.url = try reader["url"].readIfPresent()
+        value.username = try reader["username"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.IngressAccessLogs {
+
+    static func write(value: MediaPackageClientTypes.IngressAccessLogs?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["constantInitializationVector"].write(value.constantInitializationVector)
-        try writer["encryptionMethod"].write(value.encryptionMethod)
-        try writer["keyRotationIntervalSeconds"].write(value.keyRotationIntervalSeconds)
-        try writer["repeatExtXKey"].write(value.repeatExtXKey)
+        try writer["logGroupName"].write(value.logGroupName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.IngressAccessLogs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.IngressAccessLogs()
+        value.logGroupName = try reader["logGroupName"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.MssEncryption {
+
+    static func write(value: MediaPackageClientTypes.MssEncryption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
         try writer["spekeKeyProvider"].write(value.spekeKeyProvider, with: MediaPackageClientTypes.SpekeKeyProvider.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HlsEncryption {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.MssEncryption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.HlsEncryption()
-        value.constantInitializationVector = try reader["constantInitializationVector"].readIfPresent()
-        value.encryptionMethod = try reader["encryptionMethod"].readIfPresent()
-        value.keyRotationIntervalSeconds = try reader["keyRotationIntervalSeconds"].readIfPresent()
-        value.repeatExtXKey = try reader["repeatExtXKey"].readIfPresent()
+        var value = MediaPackageClientTypes.MssEncryption()
         value.spekeKeyProvider = try reader["spekeKeyProvider"].readIfPresent(with: MediaPackageClientTypes.SpekeKeyProvider.read(from:))
         return value
     }
@@ -4020,56 +3972,6 @@ extension MediaPackageClientTypes.MssPackage {
         value.manifestWindowSeconds = try reader["manifestWindowSeconds"].readIfPresent()
         value.segmentDurationSeconds = try reader["segmentDurationSeconds"].readIfPresent()
         value.streamSelection = try reader["streamSelection"].readIfPresent(with: MediaPackageClientTypes.StreamSelection.read(from:))
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.MssEncryption {
-
-    static func write(value: MediaPackageClientTypes.MssEncryption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["spekeKeyProvider"].write(value.spekeKeyProvider, with: MediaPackageClientTypes.SpekeKeyProvider.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.MssEncryption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.MssEncryption()
-        value.spekeKeyProvider = try reader["spekeKeyProvider"].readIfPresent(with: MediaPackageClientTypes.SpekeKeyProvider.read(from:))
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.Channel {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.Channel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.Channel()
-        value.arn = try reader["arn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.egressAccessLogs = try reader["egressAccessLogs"].readIfPresent(with: MediaPackageClientTypes.EgressAccessLogs.read(from:))
-        value.hlsIngest = try reader["hlsIngest"].readIfPresent(with: MediaPackageClientTypes.HlsIngest.read(from:))
-        value.id = try reader["id"].readIfPresent()
-        value.ingressAccessLogs = try reader["ingressAccessLogs"].readIfPresent(with: MediaPackageClientTypes.IngressAccessLogs.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension MediaPackageClientTypes.HarvestJob {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.HarvestJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaPackageClientTypes.HarvestJob()
-        value.arn = try reader["arn"].readIfPresent()
-        value.channelId = try reader["channelId"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readIfPresent()
-        value.endTime = try reader["endTime"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.originEndpointId = try reader["originEndpointId"].readIfPresent()
-        value.s3Destination = try reader["s3Destination"].readIfPresent(with: MediaPackageClientTypes.S3Destination.read(from:))
-        value.startTime = try reader["startTime"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -4100,31 +4002,66 @@ extension MediaPackageClientTypes.OriginEndpoint {
     }
 }
 
-extension MediaPackageClientTypes.CmafPackageCreateOrUpdateParameters {
+extension MediaPackageClientTypes.S3Destination {
 
-    static func write(value: MediaPackageClientTypes.CmafPackageCreateOrUpdateParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaPackageClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["encryption"].write(value.encryption, with: MediaPackageClientTypes.CmafEncryption.write(value:to:))
-        try writer["hlsManifests"].writeList(value.hlsManifests, memberWritingClosure: MediaPackageClientTypes.HlsManifestCreateOrUpdateParameters.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["segmentDurationSeconds"].write(value.segmentDurationSeconds)
-        try writer["segmentPrefix"].write(value.segmentPrefix)
-        try writer["streamSelection"].write(value.streamSelection, with: MediaPackageClientTypes.StreamSelection.write(value:to:))
+        try writer["bucketName"].write(value.bucketName)
+        try writer["manifestKey"].write(value.manifestKey)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.S3Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.S3Destination()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.manifestKey = try reader["manifestKey"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension MediaPackageClientTypes.HlsManifestCreateOrUpdateParameters {
+extension MediaPackageClientTypes.SpekeKeyProvider {
 
-    static func write(value: MediaPackageClientTypes.HlsManifestCreateOrUpdateParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaPackageClientTypes.SpekeKeyProvider?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["adMarkers"].write(value.adMarkers)
-        try writer["adTriggers"].writeList(value.adTriggers, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaPackageClientTypes.__AdTriggersElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["adsOnDeliveryRestrictions"].write(value.adsOnDeliveryRestrictions)
-        try writer["id"].write(value.id)
-        try writer["includeIframeOnlyStream"].write(value.includeIframeOnlyStream)
-        try writer["manifestName"].write(value.manifestName)
-        try writer["playlistType"].write(value.playlistType)
-        try writer["playlistWindowSeconds"].write(value.playlistWindowSeconds)
-        try writer["programDateTimeIntervalSeconds"].write(value.programDateTimeIntervalSeconds)
+        try writer["certificateArn"].write(value.certificateArn)
+        try writer["encryptionContractConfiguration"].write(value.encryptionContractConfiguration, with: MediaPackageClientTypes.EncryptionContractConfiguration.write(value:to:))
+        try writer["resourceId"].write(value.resourceId)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["systemIds"].writeList(value.systemIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.SpekeKeyProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.SpekeKeyProvider()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.encryptionContractConfiguration = try reader["encryptionContractConfiguration"].readIfPresent(with: MediaPackageClientTypes.EncryptionContractConfiguration.read(from:))
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.systemIds = try reader["systemIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.url = try reader["url"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MediaPackageClientTypes.StreamSelection {
+
+    static func write(value: MediaPackageClientTypes.StreamSelection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxVideoBitsPerSecond"].write(value.maxVideoBitsPerSecond)
+        try writer["minVideoBitsPerSecond"].write(value.minVideoBitsPerSecond)
+        try writer["streamOrder"].write(value.streamOrder)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaPackageClientTypes.StreamSelection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaPackageClientTypes.StreamSelection()
+        value.maxVideoBitsPerSecond = try reader["maxVideoBitsPerSecond"].readIfPresent()
+        value.minVideoBitsPerSecond = try reader["minVideoBitsPerSecond"].readIfPresent()
+        value.streamOrder = try reader["streamOrder"].readIfPresent()
+        return value
     }
 }
 

@@ -20,8 +20,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 
 public struct SendHeartbeatOutput: Swift.Sendable {
@@ -30,9 +30,9 @@ public struct SendHeartbeatOutput: Swift.Sendable {
 }
 
 /// An internal failure occurred. Try your request again. If the problem persists, contact Amazon Web Services customer support.
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -41,14 +41,13 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -64,8 +63,7 @@ public struct GetDeploymentsInput: Swift.Sendable {
     public init(
         deviceFleetName: Swift.String? = nil,
         deviceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceFleetName = deviceFleetName
         self.deviceName = deviceName
     }
@@ -109,8 +107,7 @@ extension SagemakerEdgeClientTypes {
         public init(
             sum: Swift.String? = nil,
             type: SagemakerEdgeClientTypes.ChecksumType? = nil
-        )
-        {
+        ) {
             self.sum = sum
             self.type = type
         }
@@ -164,8 +161,7 @@ extension SagemakerEdgeClientTypes {
             modelHandle: Swift.String? = nil,
             s3Url: Swift.String? = nil,
             state: SagemakerEdgeClientTypes.ModelState? = nil
-        )
-        {
+        ) {
             self.checksum = checksum
             self.modelHandle = modelHandle
             self.s3Url = s3Url
@@ -247,8 +243,7 @@ extension SagemakerEdgeClientTypes {
             deploymentName: Swift.String? = nil,
             failureHandlingPolicy: SagemakerEdgeClientTypes.FailureHandlingPolicy? = nil,
             type: SagemakerEdgeClientTypes.DeploymentType? = nil
-        )
-        {
+        ) {
             self.definitions = definitions
             self.deploymentName = deploymentName
             self.failureHandlingPolicy = failureHandlingPolicy
@@ -263,8 +258,7 @@ public struct GetDeploymentsOutput: Swift.Sendable {
 
     public init(
         deployments: [SagemakerEdgeClientTypes.EdgeDeployment]? = nil
-    )
-    {
+    ) {
         self.deployments = deployments
     }
 }
@@ -280,8 +274,7 @@ public struct GetDeviceRegistrationInput: Swift.Sendable {
     public init(
         deviceFleetName: Swift.String? = nil,
         deviceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceFleetName = deviceFleetName
         self.deviceName = deviceName
     }
@@ -296,8 +289,7 @@ public struct GetDeviceRegistrationOutput: Swift.Sendable {
     public init(
         cacheTTL: Swift.String? = nil,
         deviceRegistration: Swift.String? = nil
-    )
-    {
+    ) {
         self.cacheTTL = cacheTTL
         self.deviceRegistration = deviceRegistration
     }
@@ -321,8 +313,7 @@ extension SagemakerEdgeClientTypes {
             metricName: Swift.String? = nil,
             timestamp: Foundation.Date? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.dimension = dimension
             self.metricName = metricName
             self.timestamp = timestamp
@@ -390,8 +381,7 @@ extension SagemakerEdgeClientTypes {
             state: SagemakerEdgeClientTypes.ModelState? = nil,
             status: SagemakerEdgeClientTypes.DeploymentStatus? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.desiredState = desiredState
             self.modelHandle = modelHandle
             self.modelName = modelName
@@ -428,8 +418,7 @@ extension SagemakerEdgeClientTypes {
             deploymentStartTime: Foundation.Date? = nil,
             deploymentStatus: Swift.String? = nil,
             deploymentStatusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.deploymentEndTime = deploymentEndTime
             self.deploymentModels = deploymentModels
             self.deploymentName = deploymentName
@@ -461,8 +450,7 @@ extension SagemakerEdgeClientTypes {
             modelMetrics: [SagemakerEdgeClientTypes.EdgeMetric]? = nil,
             modelName: Swift.String? = nil,
             modelVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.latestInference = latestInference
             self.latestSampleTime = latestSampleTime
             self.modelMetrics = modelMetrics
@@ -496,8 +484,7 @@ public struct SendHeartbeatInput: Swift.Sendable {
         deviceFleetName: Swift.String? = nil,
         deviceName: Swift.String? = nil,
         models: [SagemakerEdgeClientTypes.Model]? = nil
-    )
-    {
+    ) {
         self.agentMetrics = agentMetrics
         self.agentVersion = agentVersion
         self.deploymentResult = deploymentResult
@@ -596,7 +583,7 @@ enum GetDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -610,7 +597,7 @@ enum GetDeviceRegistrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -624,7 +611,7 @@ enum SendHeartbeatOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -635,7 +622,7 @@ enum SendHeartbeatOutputError {
 
 extension InternalServiceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
         let reader = baseError.errorBodyReader
         var value = InternalServiceException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -646,15 +633,13 @@ extension InternalServiceException {
     }
 }
 
-extension SagemakerEdgeClientTypes.EdgeDeployment {
+extension SagemakerEdgeClientTypes.Checksum {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SagemakerEdgeClientTypes.EdgeDeployment {
+    static func read(from reader: SmithyJSON.Reader) throws -> SagemakerEdgeClientTypes.Checksum {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SagemakerEdgeClientTypes.EdgeDeployment()
-        value.deploymentName = try reader["DeploymentName"].readIfPresent()
+        var value = SagemakerEdgeClientTypes.Checksum()
         value.type = try reader["Type"].readIfPresent()
-        value.failureHandlingPolicy = try reader["FailureHandlingPolicy"].readIfPresent()
-        value.definitions = try reader["Definitions"].readListIfPresent(memberReadingClosure: SagemakerEdgeClientTypes.Definition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sum = try reader["Sum"].readIfPresent()
         return value
     }
 }
@@ -672,13 +657,43 @@ extension SagemakerEdgeClientTypes.Definition {
     }
 }
 
-extension SagemakerEdgeClientTypes.Checksum {
+extension SagemakerEdgeClientTypes.DeploymentModel {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SagemakerEdgeClientTypes.Checksum {
+    static func write(value: SagemakerEdgeClientTypes.DeploymentModel?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredState"].write(value.desiredState)
+        try writer["ModelHandle"].write(value.modelHandle)
+        try writer["ModelName"].write(value.modelName)
+        try writer["ModelVersion"].write(value.modelVersion)
+        try writer["RollbackFailureReason"].write(value.rollbackFailureReason)
+        try writer["State"].write(value.state)
+        try writer["Status"].write(value.status)
+        try writer["StatusReason"].write(value.statusReason)
+    }
+}
+
+extension SagemakerEdgeClientTypes.DeploymentResult {
+
+    static func write(value: SagemakerEdgeClientTypes.DeploymentResult?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeploymentEndTime"].writeTimestamp(value.deploymentEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["DeploymentModels"].writeList(value.deploymentModels, memberWritingClosure: SagemakerEdgeClientTypes.DeploymentModel.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["DeploymentName"].write(value.deploymentName)
+        try writer["DeploymentStartTime"].writeTimestamp(value.deploymentStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["DeploymentStatus"].write(value.deploymentStatus)
+        try writer["DeploymentStatusMessage"].write(value.deploymentStatusMessage)
+    }
+}
+
+extension SagemakerEdgeClientTypes.EdgeDeployment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SagemakerEdgeClientTypes.EdgeDeployment {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SagemakerEdgeClientTypes.Checksum()
+        var value = SagemakerEdgeClientTypes.EdgeDeployment()
+        value.deploymentName = try reader["DeploymentName"].readIfPresent()
         value.type = try reader["Type"].readIfPresent()
-        value.sum = try reader["Sum"].readIfPresent()
+        value.failureHandlingPolicy = try reader["FailureHandlingPolicy"].readIfPresent()
+        value.definitions = try reader["Definitions"].readListIfPresent(memberReadingClosure: SagemakerEdgeClientTypes.Definition.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -703,34 +718,6 @@ extension SagemakerEdgeClientTypes.Model {
         try writer["ModelMetrics"].writeList(value.modelMetrics, memberWritingClosure: SagemakerEdgeClientTypes.EdgeMetric.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ModelName"].write(value.modelName)
         try writer["ModelVersion"].write(value.modelVersion)
-    }
-}
-
-extension SagemakerEdgeClientTypes.DeploymentResult {
-
-    static func write(value: SagemakerEdgeClientTypes.DeploymentResult?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeploymentEndTime"].writeTimestamp(value.deploymentEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["DeploymentModels"].writeList(value.deploymentModels, memberWritingClosure: SagemakerEdgeClientTypes.DeploymentModel.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["DeploymentName"].write(value.deploymentName)
-        try writer["DeploymentStartTime"].writeTimestamp(value.deploymentStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["DeploymentStatus"].write(value.deploymentStatus)
-        try writer["DeploymentStatusMessage"].write(value.deploymentStatusMessage)
-    }
-}
-
-extension SagemakerEdgeClientTypes.DeploymentModel {
-
-    static func write(value: SagemakerEdgeClientTypes.DeploymentModel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DesiredState"].write(value.desiredState)
-        try writer["ModelHandle"].write(value.modelHandle)
-        try writer["ModelName"].write(value.modelName)
-        try writer["ModelVersion"].write(value.modelVersion)
-        try writer["RollbackFailureReason"].write(value.rollbackFailureReason)
-        try writer["State"].write(value.state)
-        try writer["Status"].write(value.status)
-        try writer["StatusReason"].write(value.statusReason)
     }
 }
 

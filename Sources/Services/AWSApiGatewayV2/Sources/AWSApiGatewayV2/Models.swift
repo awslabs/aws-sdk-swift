@@ -25,9 +25,10 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
 public struct DeleteAccessLogSettingsOutput: Swift.Sendable {
@@ -80,6 +81,31 @@ public struct DeleteModelOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeletePortalOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeletePortalProductOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeletePortalProductSharingPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteProductPageOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteProductRestEndpointPageOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteRouteOutput: Swift.Sendable {
 
     public init() { }
@@ -100,7 +126,17 @@ public struct DeleteRouteSettingsOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteRoutingRuleOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteStageOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisablePortalOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -139,14 +175,43 @@ extension ApiGatewayV2ClientTypes {
             allowOrigins: [Swift.String]? = nil,
             exposeHeaders: [Swift.String]? = nil,
             maxAge: Swift.Int? = nil
-        )
-        {
+        ) {
             self.allowCredentials = allowCredentials
             self.allowHeaders = allowHeaders
             self.allowMethods = allowMethods
             self.allowOrigins = allowOrigins
             self.exposeHeaders = exposeHeaders
             self.maxAge = maxAge
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The IP address types that can invoke your API or domain name.
+    public enum IpAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualstack
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IpAddressType] {
+            return [
+                .dualstack,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualstack: return "dualstack"
+            case .ipv4: return "ipv4"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -205,6 +270,8 @@ extension ApiGatewayV2ClientTypes {
         public var disableSchemaValidation: Swift.Bool?
         /// The validation information during API import. This may include particular properties of your OpenAPI definition which are ignored during import. Supported only for HTTP APIs.
         public var importInfo: [Swift.String]?
+        /// The IP address types that can invoke the API.
+        public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
         /// The name of the API.
         /// This member is required.
         public var name: Swift.String?
@@ -232,14 +299,14 @@ extension ApiGatewayV2ClientTypes {
             disableExecuteApiEndpoint: Swift.Bool? = nil,
             disableSchemaValidation: Swift.Bool? = nil,
             importInfo: [Swift.String]? = nil,
+            ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
             name: Swift.String? = nil,
             protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
             routeSelectionExpression: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             version: Swift.String? = nil,
             warnings: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.apiEndpoint = apiEndpoint
             self.apiGatewayManaged = apiGatewayManaged
             self.apiId = apiId
@@ -250,6 +317,7 @@ extension ApiGatewayV2ClientTypes {
             self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
             self.disableSchemaValidation = disableSchemaValidation
             self.importInfo = importInfo
+            self.ipAddressType = ipAddressType
             self.name = name
             self.protocolType = protocolType
             self.routeSelectionExpression = routeSelectionExpression
@@ -280,8 +348,7 @@ extension ApiGatewayV2ClientTypes {
             apiMappingId: Swift.String? = nil,
             apiMappingKey: Swift.String? = nil,
             stage: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiId = apiId
             self.apiMappingId = apiMappingId
             self.apiMappingKey = apiMappingKey
@@ -332,8 +399,7 @@ extension ApiGatewayV2ClientTypes {
         public init(
             audience: [Swift.String]? = nil,
             issuer: Swift.String? = nil
-        )
-        {
+        ) {
             self.audience = audience
             self.issuer = issuer
         }
@@ -380,8 +446,7 @@ extension ApiGatewayV2ClientTypes {
             identityValidationExpression: Swift.String? = nil,
             jwtConfiguration: ApiGatewayV2ClientTypes.JWTConfiguration? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.authorizerCredentialsArn = authorizerCredentialsArn
             self.authorizerId = authorizerId
             self.authorizerPayloadFormatVersion = authorizerPayloadFormatVersion
@@ -454,8 +519,7 @@ extension ApiGatewayV2ClientTypes {
             deploymentStatus: ApiGatewayV2ClientTypes.DeploymentStatus? = nil,
             deploymentStatusMessage: Swift.String? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.autoDeployed = autoDeployed
             self.createdDate = createdDate
             self.deploymentId = deploymentId
@@ -582,6 +646,8 @@ extension ApiGatewayV2ClientTypes {
         public var endpointType: ApiGatewayV2ClientTypes.EndpointType?
         /// The Amazon Route 53 Hosted Zone ID of the endpoint.
         public var hostedZoneId: Swift.String?
+        /// The IP address types that can invoke the domain name. Use ipv4 to allow only IPv4 addresses to invoke your domain name, or use dualstack to allow both IPv4 and IPv6 addresses to invoke your domain name.
+        public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
         /// The ARN of the public certificate issued by ACM to validate ownership of your custom domain. Only required when configuring mutual TLS and using an ACM imported or private CA certificate ARN as the regionalCertificateArn
         public var ownershipVerificationCertificateArn: Swift.String?
         /// The Transport Layer Security (TLS) version of the security policy for this domain name. The valid values are TLS_1_0 and TLS_1_2.
@@ -596,10 +662,10 @@ extension ApiGatewayV2ClientTypes {
             domainNameStatusMessage: Swift.String? = nil,
             endpointType: ApiGatewayV2ClientTypes.EndpointType? = nil,
             hostedZoneId: Swift.String? = nil,
+            ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
             ownershipVerificationCertificateArn: Swift.String? = nil,
             securityPolicy: ApiGatewayV2ClientTypes.SecurityPolicy? = nil
-        )
-        {
+        ) {
             self.apiGatewayDomainName = apiGatewayDomainName
             self.certificateArn = certificateArn
             self.certificateName = certificateName
@@ -608,6 +674,7 @@ extension ApiGatewayV2ClientTypes {
             self.domainNameStatusMessage = domainNameStatusMessage
             self.endpointType = endpointType
             self.hostedZoneId = hostedZoneId
+            self.ipAddressType = ipAddressType
             self.ownershipVerificationCertificateArn = ownershipVerificationCertificateArn
             self.securityPolicy = securityPolicy
         }
@@ -628,11 +695,42 @@ extension ApiGatewayV2ClientTypes {
             truststoreUri: Swift.String? = nil,
             truststoreVersion: Swift.String? = nil,
             truststoreWarnings: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.truststoreUri = truststoreUri
             self.truststoreVersion = truststoreVersion
             self.truststoreWarnings = truststoreWarnings
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    public enum RoutingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiMappingOnly
+        case routingRuleOnly
+        case routingRuleThenApiMapping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RoutingMode] {
+            return [
+                .apiMappingOnly,
+                .routingRuleOnly,
+                .routingRuleThenApiMapping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiMappingOnly: return "API_MAPPING_ONLY"
+            case .routingRuleOnly: return "ROUTING_RULE_ONLY"
+            case .routingRuleThenApiMapping: return "ROUTING_RULE_THEN_API_MAPPING"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -646,25 +744,32 @@ extension ApiGatewayV2ClientTypes {
         /// The name of the DomainName resource.
         /// This member is required.
         public var domainName: Swift.String?
+        /// Represents an Amazon Resource Name (ARN).
+        public var domainNameArn: Swift.String?
         /// The domain name configurations.
         public var domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]?
         /// The mutual TLS authentication configuration for a custom domain name.
         public var mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication?
+        /// The routing mode.
+        public var routingMode: ApiGatewayV2ClientTypes.RoutingMode?
         /// The collection of tags associated with a domain name.
         public var tags: [Swift.String: Swift.String]?
 
         public init(
             apiMappingSelectionExpression: Swift.String? = nil,
             domainName: Swift.String? = nil,
+            domainNameArn: Swift.String? = nil,
             domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]? = nil,
             mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication? = nil,
+            routingMode: ApiGatewayV2ClientTypes.RoutingMode? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.apiMappingSelectionExpression = apiMappingSelectionExpression
             self.domainName = domainName
+            self.domainNameArn = domainNameArn
             self.domainNameConfigurations = domainNameConfigurations
             self.mutualTlsAuthentication = mutualTlsAuthentication
+            self.routingMode = routingMode
             self.tags = tags
         }
     }
@@ -811,8 +916,7 @@ extension ApiGatewayV2ClientTypes {
 
         public init(
             serverNameToVerify: Swift.String? = nil
-        )
-        {
+        ) {
             self.serverNameToVerify = serverNameToVerify
         }
     }
@@ -848,7 +952,7 @@ extension ApiGatewayV2ClientTypes {
         public var integrationUri: Swift.String?
         /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER. Supported only for WebSocket APIs. WHEN_NO_MATCH passes the request body for unmapped content types through to the integration backend without transformation. NEVER rejects unmapped content types with an HTTP 415 Unsupported Media Type response. WHEN_NO_TEMPLATES allows pass-through when the integration has no content types mapped to templates. However, if there is at least one content type defined, unmapped content types will be rejected with the same HTTP 415 Unsupported Media Type response.
         public var passthroughBehavior: ApiGatewayV2ClientTypes.PassthroughBehavior?
-        /// Specifies the format of the payload sent to an integration. Required for HTTP APIs.
+        /// Specifies the format of the payload sent to an integration. Required for HTTP APIs. Supported values for Lambda proxy integrations are 1.0 and 2.0. For all other integrations, 1.0 is the only supported value. To learn more, see [Working with AWS Lambda proxy integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
         public var payloadFormatVersion: Swift.String?
         /// For WebSocket APIs, a key-value map specifying request parameters that are passed from the method request to the backend. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the backend. The method request parameter value must match the pattern of method.request.{location}.{name} , where {location} is querystring, path, or header; and {name} must be a valid and unique method request parameter name. For HTTP API integrations with a specified integrationSubtype, request parameters are a key-value map specifying parameters that are passed to AWS_PROXY integrations. You can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Working with AWS service integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html). For HTTP API integrations, without a specified integrationSubtype request parameters are a key-value map specifying how to transform HTTP requests before sending them to backend integrations. The key should follow the pattern <action>:<header|querystring|path>.<location>. The action can be append, overwrite or remove. For values, you can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Transforming API requests and responses](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-parameter-mapping.html).
         public var requestParameters: [Swift.String: Swift.String]?
@@ -884,8 +988,7 @@ extension ApiGatewayV2ClientTypes {
             templateSelectionExpression: Swift.String? = nil,
             timeoutInMillis: Swift.Int? = nil,
             tlsConfig: ApiGatewayV2ClientTypes.TlsConfig? = nil
-        )
-        {
+        ) {
             self.apiGatewayManaged = apiGatewayManaged
             self.connectionId = connectionId
             self.connectionType = connectionType
@@ -935,8 +1038,7 @@ extension ApiGatewayV2ClientTypes {
             responseParameters: [Swift.String: Swift.String]? = nil,
             responseTemplates: [Swift.String: Swift.String]? = nil,
             templateSelectionExpression: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentHandlingStrategy = contentHandlingStrategy
             self.integrationResponseId = integrationResponseId
             self.integrationResponseKey = integrationResponseKey
@@ -969,13 +1071,607 @@ extension ApiGatewayV2ClientTypes {
             modelId: Swift.String? = nil,
             name: Swift.String? = nil,
             schema: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.description = description
             self.modelId = modelId
             self.name = name
             self.schema = schema
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a portal product.
+    public struct PortalProductSummary: Swift.Sendable {
+        /// The description.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The display name of a portal product.
+        /// This member is required.
+        public var displayName: Swift.String?
+        /// The timestamp when the portal product was last modified.
+        /// This member is required.
+        public var lastModified: Foundation.Date?
+        /// The ARN of a portal product.
+        /// This member is required.
+        public var portalProductArn: Swift.String?
+        /// The portal product identifier.
+        /// This member is required.
+        public var portalProductId: Swift.String?
+        /// The collection of tags. Each tag element is associated with a given resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            lastModified: Foundation.Date? = nil,
+            portalProductArn: Swift.String? = nil,
+            portalProductId: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.description = description
+            self.displayName = displayName
+            self.lastModified = lastModified
+            self.portalProductArn = portalProductArn
+            self.portalProductId = portalProductId
+            self.tags = tags
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The configuration for using Amazon Cognito user pools to control access to your portal.
+    public struct CognitoConfig: Swift.Sendable {
+        /// The app client ID.
+        /// This member is required.
+        public var appClientId: Swift.String?
+        /// The user pool ARN.
+        /// This member is required.
+        public var userPoolArn: Swift.String?
+        /// The user pool domain.
+        /// This member is required.
+        public var userPoolDomain: Swift.String?
+
+        public init(
+            appClientId: Swift.String? = nil,
+            userPoolArn: Swift.String? = nil,
+            userPoolDomain: Swift.String? = nil
+        ) {
+            self.appClientId = appClientId
+            self.userPoolArn = userPoolArn
+            self.userPoolDomain = userPoolDomain
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The none option.
+    public struct None: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents an authorization configuration for a portal.
+    public struct Authorization: Swift.Sendable {
+        /// The Amazon Cognito configuration.
+        public var cognitoConfig: ApiGatewayV2ClientTypes.CognitoConfig?
+        /// Provide no authorization for your portal. This makes your portal publicly accesible on the web.
+        public var `none`: ApiGatewayV2ClientTypes.None?
+
+        public init(
+            cognitoConfig: ApiGatewayV2ClientTypes.CognitoConfig? = nil,
+            `none`: ApiGatewayV2ClientTypes.None? = nil
+        ) {
+            self.cognitoConfig = cognitoConfig
+            self.`none` = `none`
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents an endpoint configuration.
+    public struct EndpointConfigurationResponse: Swift.Sendable {
+        /// The ARN of the ACM certificate.
+        public var certificateArn: Swift.String?
+        /// The domain name.
+        public var domainName: Swift.String?
+        /// The portal default domain name. This domain name is generated and managed by API Gateway.
+        /// This member is required.
+        public var portalDefaultDomainName: Swift.String?
+        /// The portal domain hosted zone identifier.
+        /// This member is required.
+        public var portalDomainHostedZoneId: Swift.String?
+
+        public init(
+            certificateArn: Swift.String? = nil,
+            domainName: Swift.String? = nil,
+            portalDefaultDomainName: Swift.String? = nil,
+            portalDomainHostedZoneId: Swift.String? = nil
+        ) {
+            self.certificateArn = certificateArn
+            self.domainName = domainName
+            self.portalDefaultDomainName = portalDefaultDomainName
+            self.portalDomainHostedZoneId = portalDomainHostedZoneId
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents custom colors for a published portal.
+    public struct CustomColors: Swift.Sendable {
+        /// Represents the accent color.
+        /// This member is required.
+        public var accentColor: Swift.String?
+        /// Represents the background color.
+        /// This member is required.
+        public var backgroundColor: Swift.String?
+        /// The errorValidationColor.
+        /// This member is required.
+        public var errorValidationColor: Swift.String?
+        /// Represents the header color.
+        /// This member is required.
+        public var headerColor: Swift.String?
+        /// Represents the navigation color.
+        /// This member is required.
+        public var navigationColor: Swift.String?
+        /// Represents the text color.
+        /// This member is required.
+        public var textColor: Swift.String?
+
+        public init(
+            accentColor: Swift.String? = nil,
+            backgroundColor: Swift.String? = nil,
+            errorValidationColor: Swift.String? = nil,
+            headerColor: Swift.String? = nil,
+            navigationColor: Swift.String? = nil,
+            textColor: Swift.String? = nil
+        ) {
+            self.accentColor = accentColor
+            self.backgroundColor = backgroundColor
+            self.errorValidationColor = errorValidationColor
+            self.headerColor = headerColor
+            self.navigationColor = navigationColor
+            self.textColor = textColor
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Defines the theme for a portal.
+    public struct PortalTheme: Swift.Sendable {
+        /// Defines custom color values.
+        /// This member is required.
+        public var customColors: ApiGatewayV2ClientTypes.CustomColors?
+        /// The timestamp when the logo was last uploaded.
+        public var logoLastUploaded: Foundation.Date?
+
+        public init(
+            customColors: ApiGatewayV2ClientTypes.CustomColors? = nil,
+            logoLastUploaded: Foundation.Date? = nil
+        ) {
+            self.customColors = customColors
+            self.logoLastUploaded = logoLastUploaded
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Contains the content that is visible to portal consumers including the themes, display names, and description.
+    public struct PortalContent: Swift.Sendable {
+        /// A description of the portal.
+        public var description: Swift.String?
+        /// The display name for the portal.
+        /// This member is required.
+        public var displayName: Swift.String?
+        /// The theme for the portal.
+        /// This member is required.
+        public var theme: ApiGatewayV2ClientTypes.PortalTheme?
+
+        public init(
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            theme: ApiGatewayV2ClientTypes.PortalTheme? = nil
+        ) {
+            self.description = description
+            self.displayName = displayName
+            self.theme = theme
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents the preview status.
+    public enum PreviewStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case previewFailed
+        case previewInProgress
+        case previewReady
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PreviewStatus] {
+            return [
+                .previewFailed,
+                .previewInProgress,
+                .previewReady
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .previewFailed: return "PREVIEW_FAILED"
+            case .previewInProgress: return "PREVIEW_IN_PROGRESS"
+            case .previewReady: return "PREVIEW_READY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a StatusException.
+    public struct StatusException: Swift.Sendable {
+        /// The exception.
+        public var exception: Swift.String?
+        /// The error message.
+        public var message: Swift.String?
+
+        public init(
+            exception: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.exception = exception
+            self.message = message
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Contains the preview status and preview URL.
+    public struct Preview: Swift.Sendable {
+        /// The status of the preview.
+        /// This member is required.
+        public var previewStatus: ApiGatewayV2ClientTypes.PreviewStatus?
+        /// The URL of the preview.
+        public var previewUrl: Swift.String?
+        /// The status exception information.
+        public var statusException: ApiGatewayV2ClientTypes.StatusException?
+
+        public init(
+            previewStatus: ApiGatewayV2ClientTypes.PreviewStatus? = nil,
+            previewUrl: Swift.String? = nil,
+            statusException: ApiGatewayV2ClientTypes.StatusException? = nil
+        ) {
+            self.previewStatus = previewStatus
+            self.previewUrl = previewUrl
+            self.statusException = statusException
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a publish status.
+    public enum PublishStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case disableFailed
+        case disableInProgress
+        case published
+        case publishFailed
+        case publishInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PublishStatus] {
+            return [
+                .disabled,
+                .disableFailed,
+                .disableInProgress,
+                .published,
+                .publishFailed,
+                .publishInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .disableFailed: return "DISABLE_FAILED"
+            case .disableInProgress: return "DISABLE_IN_PROGRESS"
+            case .published: return "PUBLISHED"
+            case .publishFailed: return "PUBLISH_FAILED"
+            case .publishInProgress: return "PUBLISH_IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a portal summary.
+    public struct PortalSummary: Swift.Sendable {
+        /// The authorization of the portal.
+        /// This member is required.
+        public var authorization: ApiGatewayV2ClientTypes.Authorization?
+        /// The endpoint configuration of the portal.
+        /// This member is required.
+        public var endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse?
+        /// The ARNs of the portal products included in the portal.
+        /// This member is required.
+        public var includedPortalProductArns: [Swift.String]?
+        /// The timestamp when the portal was last modified.
+        /// This member is required.
+        public var lastModified: Foundation.Date?
+        /// The timestamp when the portal was last published.
+        public var lastPublished: Foundation.Date?
+        /// The description of the portal the last time it was published.
+        public var lastPublishedDescription: Swift.String?
+        /// The ARN of the portal.
+        /// This member is required.
+        public var portalArn: Swift.String?
+        /// Contains the content that is visible to portal consumers including the themes, display names, and description.
+        /// This member is required.
+        public var portalContent: ApiGatewayV2ClientTypes.PortalContent?
+        /// The portal identifier.
+        /// This member is required.
+        public var portalId: Swift.String?
+        /// Represents the preview endpoint and the any possible error messages during preview generation.
+        public var preview: ApiGatewayV2ClientTypes.Preview?
+        /// The publish status.
+        public var publishStatus: ApiGatewayV2ClientTypes.PublishStatus?
+        /// The CloudWatch RUM app monitor name.
+        public var rumAppMonitorName: Swift.String?
+        /// The status exception information.
+        public var statusException: ApiGatewayV2ClientTypes.StatusException?
+        /// The collection of tags. Each tag element is associated with a given resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            authorization: ApiGatewayV2ClientTypes.Authorization? = nil,
+            endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse? = nil,
+            includedPortalProductArns: [Swift.String]? = nil,
+            lastModified: Foundation.Date? = nil,
+            lastPublished: Foundation.Date? = nil,
+            lastPublishedDescription: Swift.String? = nil,
+            portalArn: Swift.String? = nil,
+            portalContent: ApiGatewayV2ClientTypes.PortalContent? = nil,
+            portalId: Swift.String? = nil,
+            preview: ApiGatewayV2ClientTypes.Preview? = nil,
+            publishStatus: ApiGatewayV2ClientTypes.PublishStatus? = nil,
+            rumAppMonitorName: Swift.String? = nil,
+            statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.authorization = authorization
+            self.endpointConfiguration = endpointConfiguration
+            self.includedPortalProductArns = includedPortalProductArns
+            self.lastModified = lastModified
+            self.lastPublished = lastPublished
+            self.lastPublishedDescription = lastPublishedDescription
+            self.portalArn = portalArn
+            self.portalContent = portalContent
+            self.portalId = portalId
+            self.preview = preview
+            self.publishStatus = publishStatus
+            self.rumAppMonitorName = rumAppMonitorName
+            self.statusException = statusException
+            self.tags = tags
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a product page summary without listing any page content.
+    public struct ProductPageSummaryNoBody: Swift.Sendable {
+        /// The timestamp when the product page was last modified.
+        /// This member is required.
+        public var lastModified: Foundation.Date?
+        /// The page title.
+        /// This member is required.
+        public var pageTitle: Swift.String?
+        /// The ARN of the product page.
+        /// This member is required.
+        public var productPageArn: Swift.String?
+        /// The product page identifier.
+        /// This member is required.
+        public var productPageId: Swift.String?
+
+        public init(
+            lastModified: Foundation.Date? = nil,
+            pageTitle: Swift.String? = nil,
+            productPageArn: Swift.String? = nil,
+            productPageId: Swift.String? = nil
+        ) {
+            self.lastModified = lastModified
+            self.pageTitle = pageTitle
+            self.productPageArn = productPageArn
+            self.productPageId = productPageId
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The identifier parts of a product REST endpoint.
+    public struct IdentifierParts: Swift.Sendable {
+        /// The method of the product REST endpoint.
+        /// This member is required.
+        public var method: Swift.String?
+        /// The path of the product REST endpoint.
+        /// This member is required.
+        public var path: Swift.String?
+        /// The REST API ID of the product REST endpoint.
+        /// This member is required.
+        public var restApiId: Swift.String?
+        /// The stage of the product REST endpoint.
+        /// This member is required.
+        public var stage: Swift.String?
+
+        public init(
+            method: Swift.String? = nil,
+            path: Swift.String? = nil,
+            restApiId: Swift.String? = nil,
+            stage: Swift.String? = nil
+        ) {
+            self.method = method
+            self.path = path
+            self.restApiId = restApiId
+            self.stage = stage
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The REST API endpoint identifier.
+    public struct RestEndpointIdentifier: Swift.Sendable {
+        /// The identifier parts of the REST endpoint identifier.
+        public var identifierParts: ApiGatewayV2ClientTypes.IdentifierParts?
+
+        public init(
+            identifierParts: ApiGatewayV2ClientTypes.IdentifierParts? = nil
+        ) {
+            self.identifierParts = identifierParts
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The status.
+    public enum Status: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Status] {
+            return [
+                .available,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents the try it state for a product REST endpoint page.
+    public enum TryItState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TryItState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// A summary of a product REST endpoint page, without providing the page content.
+    public struct ProductRestEndpointPageSummaryNoBody: Swift.Sendable {
+        /// The endpoint of the product REST endpoint page.
+        /// This member is required.
+        public var endpoint: Swift.String?
+        /// The timestamp when the product REST endpoint page was last modified.
+        /// This member is required.
+        public var lastModified: Foundation.Date?
+        /// The operation name of the product REST endpoint.
+        public var operationName: Swift.String?
+        /// The ARN of the product REST endpoint page.
+        /// This member is required.
+        public var productRestEndpointPageArn: Swift.String?
+        /// The product REST endpoint page identifier.
+        /// This member is required.
+        public var productRestEndpointPageId: Swift.String?
+        /// The REST endpoint identifier.
+        /// This member is required.
+        public var restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier?
+        /// The status.
+        /// This member is required.
+        public var status: ApiGatewayV2ClientTypes.Status?
+        /// The status exception information.
+        public var statusException: ApiGatewayV2ClientTypes.StatusException?
+        /// The try it state of a product REST endpoint page.
+        /// This member is required.
+        public var tryItState: ApiGatewayV2ClientTypes.TryItState?
+
+        public init(
+            endpoint: Swift.String? = nil,
+            lastModified: Foundation.Date? = nil,
+            operationName: Swift.String? = nil,
+            productRestEndpointPageArn: Swift.String? = nil,
+            productRestEndpointPageId: Swift.String? = nil,
+            restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier? = nil,
+            status: ApiGatewayV2ClientTypes.Status? = nil,
+            statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+            tryItState: ApiGatewayV2ClientTypes.TryItState? = nil
+        ) {
+            self.endpoint = endpoint
+            self.lastModified = lastModified
+            self.operationName = operationName
+            self.productRestEndpointPageArn = productRestEndpointPageArn
+            self.productRestEndpointPageId = productRestEndpointPageId
+            self.restEndpointIdentifier = restEndpointIdentifier
+            self.status = status
+            self.statusException = statusException
+            self.tryItState = tryItState
         }
     }
 }
@@ -1025,8 +1721,7 @@ extension ApiGatewayV2ClientTypes {
 
         public init(
             `required`: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.`required` = `required`
         }
     }
@@ -1078,8 +1773,7 @@ extension ApiGatewayV2ClientTypes {
             routeKey: Swift.String? = nil,
             routeResponseSelectionExpression: Swift.String? = nil,
             target: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiGatewayManaged = apiGatewayManaged
             self.apiKeyRequired = apiKeyRequired
             self.authorizationScopes = authorizationScopes
@@ -1119,13 +1813,177 @@ extension ApiGatewayV2ClientTypes {
             responseParameters: [Swift.String: ApiGatewayV2ClientTypes.ParameterConstraints]? = nil,
             routeResponseId: Swift.String? = nil,
             routeResponseKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.modelSelectionExpression = modelSelectionExpression
             self.responseModels = responseModels
             self.responseParameters = responseParameters
             self.routeResponseId = routeResponseId
             self.routeResponseKey = routeResponseKey
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents an InvokeApi action.
+    public struct RoutingRuleActionInvokeApi: Swift.Sendable {
+        /// The identifier.
+        /// This member is required.
+        public var apiId: Swift.String?
+        /// A string with a length between [1-128].
+        /// This member is required.
+        public var stage: Swift.String?
+        /// The strip base path setting.
+        public var stripBasePath: Swift.Bool?
+
+        public init(
+            apiId: Swift.String? = nil,
+            stage: Swift.String? = nil,
+            stripBasePath: Swift.Bool? = nil
+        ) {
+            self.apiId = apiId
+            self.stage = stage
+            self.stripBasePath = stripBasePath
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The routing rule action.
+    public struct RoutingRuleAction: Swift.Sendable {
+        /// Represents an InvokeApi action.
+        /// This member is required.
+        public var invokeApi: ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi?
+
+        public init(
+            invokeApi: ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi? = nil
+        ) {
+            self.invokeApi = invokeApi
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a MatchBasePaths condition.
+    public struct RoutingRuleMatchBasePaths: Swift.Sendable {
+        /// The string of the case sensitive base path to be matched.
+        /// This member is required.
+        public var anyOf: [Swift.String]?
+
+        public init(
+            anyOf: [Swift.String]? = nil
+        ) {
+            self.anyOf = anyOf
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a MatchHeaderValue.
+    public struct RoutingRuleMatchHeaderValue: Swift.Sendable {
+        /// After evaluating a selection expression, the result is compared against one or more selection keys to find a matching key. See [Selection Expressions](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api-selection-expressions.html#apigateway-websocket-api-apikey-selection-expressions) for a list of expressions and each expression's associated selection key type.
+        /// This member is required.
+        public var header: Swift.String?
+        /// An expression used to extract information at runtime. See [Selection Expressions](https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-websocket-api-selection-expressions.html#apigateway-websocket-api-apikey-selection-expressions) for more information.
+        /// This member is required.
+        public var valueGlob: Swift.String?
+
+        public init(
+            header: Swift.String? = nil,
+            valueGlob: Swift.String? = nil
+        ) {
+            self.header = header
+            self.valueGlob = valueGlob
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a MatchHeaders condition.
+    public struct RoutingRuleMatchHeaders: Swift.Sendable {
+        /// The header name and header value glob to be matched. The matchHeaders condition is matched if any of the header name and header value globs are matched.
+        /// This member is required.
+        public var anyOf: [ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue]?
+
+        public init(
+            anyOf: [ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue]? = nil
+        ) {
+            self.anyOf = anyOf
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a routing rule condition.
+    public struct RoutingRuleCondition: Swift.Sendable {
+        /// The base path to be matched.
+        public var matchBasePaths: ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths?
+        /// The headers to be matched.
+        public var matchHeaders: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders?
+
+        public init(
+            matchBasePaths: ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths? = nil,
+            matchHeaders: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders? = nil
+        ) {
+            self.matchBasePaths = matchBasePaths
+            self.matchHeaders = matchHeaders
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents a routing rule.
+    public struct RoutingRule: Swift.Sendable {
+        /// The routing rule action.
+        public var actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]?
+        /// The routing rule condition.
+        public var conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]?
+        /// The routing rule priority.
+        public var priority: Swift.Int?
+        /// The routing rule ARN.
+        public var routingRuleArn: Swift.String?
+        /// The routing rule ID.
+        public var routingRuleId: Swift.String?
+
+        public init(
+            actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]? = nil,
+            conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]? = nil,
+            priority: Swift.Int? = nil,
+            routingRuleArn: Swift.String? = nil,
+            routingRuleId: Swift.String? = nil
+        ) {
+            self.actions = actions
+            self.conditions = conditions
+            self.priority = priority
+            self.routingRuleArn = routingRuleArn
+            self.routingRuleId = routingRuleId
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Contains the section name and list of product REST endpoints for a product.
+    public struct Section: Swift.Sendable {
+        /// The ARNs of the product REST endpoint pages in a portal product.
+        /// This member is required.
+        public var productRestEndpointPageArns: [Swift.String]?
+        /// The section name.
+        /// This member is required.
+        public var sectionName: Swift.String?
+
+        public init(
+            productRestEndpointPageArns: [Swift.String]? = nil,
+            sectionName: Swift.String? = nil
+        ) {
+            self.productRestEndpointPageArns = productRestEndpointPageArns
+            self.sectionName = sectionName
         }
     }
 }
@@ -1142,8 +2000,7 @@ extension ApiGatewayV2ClientTypes {
         public init(
             destinationArn: Swift.String? = nil,
             format: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationArn = destinationArn
             self.format = format
         }
@@ -1204,8 +2061,7 @@ extension ApiGatewayV2ClientTypes {
             loggingLevel: ApiGatewayV2ClientTypes.LoggingLevel? = nil,
             throttlingBurstLimit: Swift.Int? = nil,
             throttlingRateLimit: Swift.Double? = nil
-        )
-        {
+        ) {
             self.dataTraceEnabled = dataTraceEnabled
             self.detailedMetricsEnabled = detailedMetricsEnabled
             self.loggingLevel = loggingLevel
@@ -1264,8 +2120,7 @@ extension ApiGatewayV2ClientTypes {
             stageName: Swift.String? = nil,
             stageVariables: [Swift.String: Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accessLogSettings = accessLogSettings
             self.apiGatewayManaged = apiGatewayManaged
             self.autoDeploy = autoDeploy
@@ -1387,8 +2242,7 @@ extension ApiGatewayV2ClientTypes {
             vpcLinkStatus: ApiGatewayV2ClientTypes.VpcLinkStatus? = nil,
             vpcLinkStatusMessage: Swift.String? = nil,
             vpcLinkVersion: ApiGatewayV2ClientTypes.VpcLinkVersion? = nil
-        )
-        {
+        ) {
             self.createdDate = createdDate
             self.name = name
             self.securityGroupIds = securityGroupIds
@@ -1402,9 +2256,9 @@ extension ApiGatewayV2ClientTypes {
     }
 }
 
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1413,22 +2267,42 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The request is not valid, for example, the input is incomplete or incorrect. See the accompanying error message for details.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension ApiGatewayV2ClientTypes {
 
-    public struct Properties {
+    /// Represents a domain name and certificate for a portal.
+    public struct ACMManaged: Swift.Sendable {
+        /// The certificate ARN.
+        /// This member is required.
+        public var certificateArn: Swift.String?
+        /// The domain name.
+        /// This member is required.
+        public var domainName: Swift.String?
+
+        public init(
+            certificateArn: Swift.String? = nil,
+            domainName: Swift.String? = nil
+        ) {
+            self.certificateArn = certificateArn
+            self.domainName = domainName
+        }
+    }
+}
+
+/// The request is not valid, for example, the input is incomplete or incorrect. See the accompanying error message for details.
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// Describes the error encountered.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1438,22 +2312,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested operation would cause a conflict with the current state of a service resource associated with the request. Resolve the conflict before retrying this request. See the accompanying error message for details.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Describes the error encountered.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1463,22 +2336,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource specified in the request was not found. See the message field for more information.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Describes the error encountered.
         public internal(set) var message: Swift.String? = nil
         /// The resource type.
@@ -1490,24 +2362,23 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceType = resourceType
     }
 }
 
 /// A limit has been exceeded. See the accompanying error message for details.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The limit type.
         public internal(set) var limitType: Swift.String? = nil
         /// Describes the error encountered.
@@ -1519,15 +2390,14 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         limitType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.limitType = limitType
         self.properties.message = message
     }
@@ -1547,6 +2417,8 @@ public struct CreateApiInput: Swift.Sendable {
     public var disableExecuteApiEndpoint: Swift.Bool?
     /// Avoid validating models when creating a deployment. Supported only for WebSocket APIs.
     public var disableSchemaValidation: Swift.Bool?
+    /// The IP address types that can invoke the API.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     /// This member is required.
     public var name: Swift.String?
@@ -1571,6 +2443,7 @@ public struct CreateApiInput: Swift.Sendable {
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
         routeKey: Swift.String? = nil,
@@ -1578,14 +2451,14 @@ public struct CreateApiInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         target: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKeySelectionExpression = apiKeySelectionExpression
         self.corsConfiguration = corsConfiguration
         self.credentialsArn = credentialsArn
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
+        self.ipAddressType = ipAddressType
         self.name = name
         self.protocolType = protocolType
         self.routeKey = routeKey
@@ -1617,6 +2490,8 @@ public struct CreateApiOutput: Swift.Sendable {
     public var disableSchemaValidation: Swift.Bool?
     /// The validation information during API import. This may include particular properties of your OpenAPI definition which are ignored during import. Supported only for HTTP APIs.
     public var importInfo: [Swift.String]?
+    /// The IP address types that can invoke the API.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     public var name: Swift.String?
     /// The API protocol.
@@ -1641,14 +2516,14 @@ public struct CreateApiOutput: Swift.Sendable {
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
         importInfo: [Swift.String]? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
         routeSelectionExpression: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiEndpoint = apiEndpoint
         self.apiGatewayManaged = apiGatewayManaged
         self.apiId = apiId
@@ -1659,6 +2534,7 @@ public struct CreateApiOutput: Swift.Sendable {
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
         self.importInfo = importInfo
+        self.ipAddressType = ipAddressType
         self.name = name
         self.protocolType = protocolType
         self.routeSelectionExpression = routeSelectionExpression
@@ -1687,8 +2563,7 @@ public struct CreateApiMappingInput: Swift.Sendable {
         apiMappingKey: Swift.String? = nil,
         domainName: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiMappingKey = apiMappingKey
         self.domainName = domainName
@@ -1711,8 +2586,7 @@ public struct CreateApiMappingOutput: Swift.Sendable {
         apiMappingId: Swift.String? = nil,
         apiMappingKey: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiMappingId = apiMappingId
         self.apiMappingKey = apiMappingKey
@@ -1761,8 +2635,7 @@ public struct CreateAuthorizerInput: Swift.Sendable {
         identityValidationExpression: Swift.String? = nil,
         jwtConfiguration: ApiGatewayV2ClientTypes.JWTConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.authorizerCredentialsArn = authorizerCredentialsArn
         self.authorizerPayloadFormatVersion = authorizerPayloadFormatVersion
@@ -1813,8 +2686,7 @@ public struct CreateAuthorizerOutput: Swift.Sendable {
         identityValidationExpression: Swift.String? = nil,
         jwtConfiguration: ApiGatewayV2ClientTypes.JWTConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerCredentialsArn = authorizerCredentialsArn
         self.authorizerId = authorizerId
         self.authorizerPayloadFormatVersion = authorizerPayloadFormatVersion
@@ -1843,8 +2715,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         description: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.description = description
         self.stageName = stageName
@@ -1872,8 +2743,7 @@ public struct CreateDeploymentOutput: Swift.Sendable {
         deploymentStatus: ApiGatewayV2ClientTypes.DeploymentStatus? = nil,
         deploymentStatusMessage: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoDeployed = autoDeployed
         self.createdDate = createdDate
         self.deploymentId = deploymentId
@@ -1894,8 +2764,7 @@ extension ApiGatewayV2ClientTypes {
         public init(
             truststoreUri: Swift.String? = nil,
             truststoreVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.truststoreUri = truststoreUri
             self.truststoreVersion = truststoreVersion
         }
@@ -1911,6 +2780,8 @@ public struct CreateDomainNameInput: Swift.Sendable {
     public var domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]?
     /// The mutual TLS authentication configuration for a custom domain name.
     public var mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput?
+    /// The routing mode.
+    public var routingMode: ApiGatewayV2ClientTypes.RoutingMode?
     /// The collection of tags associated with a domain name.
     public var tags: [Swift.String: Swift.String]?
 
@@ -1918,12 +2789,13 @@ public struct CreateDomainNameInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]? = nil,
         mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput? = nil,
+        routingMode: ApiGatewayV2ClientTypes.RoutingMode? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.domainNameConfigurations = domainNameConfigurations
         self.mutualTlsAuthentication = mutualTlsAuthentication
+        self.routingMode = routingMode
         self.tags = tags
     }
 }
@@ -1933,25 +2805,32 @@ public struct CreateDomainNameOutput: Swift.Sendable {
     public var apiMappingSelectionExpression: Swift.String?
     /// The name of the DomainName resource.
     public var domainName: Swift.String?
+    /// Represents an Amazon Resource Name (ARN).
+    public var domainNameArn: Swift.String?
     /// The domain name configurations.
     public var domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]?
     /// The mutual TLS authentication configuration for a custom domain name.
     public var mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication?
+    /// The routing mode.
+    public var routingMode: ApiGatewayV2ClientTypes.RoutingMode?
     /// The collection of tags associated with a domain name.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         apiMappingSelectionExpression: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
         domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]? = nil,
         mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication? = nil,
+        routingMode: ApiGatewayV2ClientTypes.RoutingMode? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiMappingSelectionExpression = apiMappingSelectionExpression
         self.domainName = domainName
+        self.domainNameArn = domainNameArn
         self.domainNameConfigurations = domainNameConfigurations
         self.mutualTlsAuthentication = mutualTlsAuthentication
+        self.routingMode = routingMode
         self.tags = tags
     }
 }
@@ -1965,8 +2844,7 @@ extension ApiGatewayV2ClientTypes {
 
         public init(
             serverNameToVerify: Swift.String? = nil
-        )
-        {
+        ) {
             self.serverNameToVerify = serverNameToVerify
         }
     }
@@ -1998,7 +2876,7 @@ public struct CreateIntegrationInput: Swift.Sendable {
     public var integrationUri: Swift.String?
     /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER. Supported only for WebSocket APIs. WHEN_NO_MATCH passes the request body for unmapped content types through to the integration backend without transformation. NEVER rejects unmapped content types with an HTTP 415 Unsupported Media Type response. WHEN_NO_TEMPLATES allows pass-through when the integration has no content types mapped to templates. However, if there is at least one content type defined, unmapped content types will be rejected with the same HTTP 415 Unsupported Media Type response.
     public var passthroughBehavior: ApiGatewayV2ClientTypes.PassthroughBehavior?
-    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs.
+    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs. Supported values for Lambda proxy integrations are 1.0 and 2.0. For all other integrations, 1.0 is the only supported value. To learn more, see [Working with AWS Lambda proxy integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
     public var payloadFormatVersion: Swift.String?
     /// For WebSocket APIs, a key-value map specifying request parameters that are passed from the method request to the backend. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the backend. The method request parameter value must match the pattern of method.request.{location}.{name} , where {location} is querystring, path, or header; and {name} must be a valid and unique method request parameter name. For HTTP API integrations with a specified integrationSubtype, request parameters are a key-value map specifying parameters that are passed to AWS_PROXY integrations. You can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Working with AWS service integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html). For HTTP API integrations without a specified integrationSubtype request parameters are a key-value map specifying how to transform HTTP requests before sending them to the backend. The key should follow the pattern <action>:<header|querystring|path>.<location> where action can be append, overwrite or remove. For values, you can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Transforming API requests and responses](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-parameter-mapping.html).
     public var requestParameters: [Swift.String: Swift.String]?
@@ -2032,8 +2910,7 @@ public struct CreateIntegrationInput: Swift.Sendable {
         templateSelectionExpression: Swift.String? = nil,
         timeoutInMillis: Swift.Int? = nil,
         tlsConfig: ApiGatewayV2ClientTypes.TlsConfigInput? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.connectionId = connectionId
         self.connectionType = connectionType
@@ -2082,7 +2959,7 @@ public struct CreateIntegrationOutput: Swift.Sendable {
     public var integrationUri: Swift.String?
     /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER. Supported only for WebSocket APIs. WHEN_NO_MATCH passes the request body for unmapped content types through to the integration backend without transformation. NEVER rejects unmapped content types with an HTTP 415 Unsupported Media Type response. WHEN_NO_TEMPLATES allows pass-through when the integration has no content types mapped to templates. However, if there is at least one content type defined, unmapped content types will be rejected with the same HTTP 415 Unsupported Media Type response.
     public var passthroughBehavior: ApiGatewayV2ClientTypes.PassthroughBehavior?
-    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs.
+    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs. Supported values for Lambda proxy integrations are 1.0 and 2.0. For all other integrations, 1.0 is the only supported value. To learn more, see [Working with AWS Lambda proxy integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
     public var payloadFormatVersion: Swift.String?
     /// For WebSocket APIs, a key-value map specifying request parameters that are passed from the method request to the backend. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the backend. The method request parameter value must match the pattern of method.request.{location}.{name} , where {location} is querystring, path, or header; and {name} must be a valid and unique method request parameter name. For HTTP API integrations with a specified integrationSubtype, request parameters are a key-value map specifying parameters that are passed to AWS_PROXY integrations. You can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Working with AWS service integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html). For HTTP API integrations, without a specified integrationSubtype request parameters are a key-value map specifying how to transform HTTP requests before sending them to backend integrations. The key should follow the pattern <action>:<header|querystring|path>.<location>. The action can be append, overwrite or remove. For values, you can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Transforming API requests and responses](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-parameter-mapping.html).
     public var requestParameters: [Swift.String: Swift.String]?
@@ -2118,8 +2995,7 @@ public struct CreateIntegrationOutput: Swift.Sendable {
         templateSelectionExpression: Swift.String? = nil,
         timeoutInMillis: Swift.Int? = nil,
         tlsConfig: ApiGatewayV2ClientTypes.TlsConfig? = nil
-    )
-    {
+    ) {
         self.apiGatewayManaged = apiGatewayManaged
         self.connectionId = connectionId
         self.connectionType = connectionType
@@ -2171,8 +3047,7 @@ public struct CreateIntegrationResponseInput: Swift.Sendable {
         responseParameters: [Swift.String: Swift.String]? = nil,
         responseTemplates: [Swift.String: Swift.String]? = nil,
         templateSelectionExpression: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.contentHandlingStrategy = contentHandlingStrategy
         self.integrationId = integrationId
@@ -2204,8 +3079,7 @@ public struct CreateIntegrationResponseOutput: Swift.Sendable {
         responseParameters: [Swift.String: Swift.String]? = nil,
         responseTemplates: [Swift.String: Swift.String]? = nil,
         templateSelectionExpression: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandlingStrategy = contentHandlingStrategy
         self.integrationResponseId = integrationResponseId
         self.integrationResponseKey = integrationResponseKey
@@ -2237,8 +3111,7 @@ public struct CreateModelInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.contentType = contentType
         self.description = description
@@ -2265,13 +3138,401 @@ public struct CreateModelOutput: Swift.Sendable {
         modelId: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.modelId = modelId
         self.name = name
         self.schema = schema
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents an endpoint configuration.
+    public struct EndpointConfigurationRequest: Swift.Sendable {
+        /// Represents a domain name and certificate for a portal.
+        public var acmManaged: ApiGatewayV2ClientTypes.ACMManaged?
+        /// Use the default portal domain name that is generated and managed by API Gateway.
+        public var `none`: ApiGatewayV2ClientTypes.None?
+
+        public init(
+            acmManaged: ApiGatewayV2ClientTypes.ACMManaged? = nil,
+            `none`: ApiGatewayV2ClientTypes.None? = nil
+        ) {
+            self.acmManaged = acmManaged
+            self.`none` = `none`
+        }
+    }
+}
+
+/// The request body for the post operation.
+public struct CreatePortalInput: Swift.Sendable {
+    /// The authentication configuration for the portal.
+    /// This member is required.
+    public var authorization: ApiGatewayV2ClientTypes.Authorization?
+    /// The domain configuration for the portal. Use a default domain provided by API Gateway or provide a fully-qualified domain name that you own.
+    /// This member is required.
+    public var endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationRequest?
+    /// The ARNs of the portal products included in the portal.
+    public var includedPortalProductArns: [Swift.String]?
+    /// The URI for the portal logo image that is displayed in the portal header.
+    public var logoUri: Swift.String?
+    /// The content of the portal.
+    /// This member is required.
+    public var portalContent: ApiGatewayV2ClientTypes.PortalContent?
+    /// The name of the Amazon CloudWatch RUM app monitor for the portal.
+    public var rumAppMonitorName: Swift.String?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        authorization: ApiGatewayV2ClientTypes.Authorization? = nil,
+        endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationRequest? = nil,
+        includedPortalProductArns: [Swift.String]? = nil,
+        logoUri: Swift.String? = nil,
+        portalContent: ApiGatewayV2ClientTypes.PortalContent? = nil,
+        rumAppMonitorName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.authorization = authorization
+        self.endpointConfiguration = endpointConfiguration
+        self.includedPortalProductArns = includedPortalProductArns
+        self.logoUri = logoUri
+        self.portalContent = portalContent
+        self.rumAppMonitorName = rumAppMonitorName
+        self.tags = tags
+    }
+}
+
+public struct CreatePortalOutput: Swift.Sendable {
+    /// The authorization for the portal. Supports Cognito-based user authentication or no authentication.
+    public var authorization: ApiGatewayV2ClientTypes.Authorization?
+    /// The endpoint configuration.
+    public var endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse?
+    /// The ARNs of the portal products included in the portal.
+    public var includedPortalProductArns: [Swift.String]?
+    /// The timestamp when the portal configuration was last modified.
+    public var lastModified: Foundation.Date?
+    /// The timestamp when the portal was last published.
+    public var lastPublished: Foundation.Date?
+    /// A user-written description of the changes made in the last published version of the portal.
+    public var lastPublishedDescription: Swift.String?
+    /// The ARN of the portal.
+    public var portalArn: Swift.String?
+    /// The name, description, and theme for the portal.
+    public var portalContent: ApiGatewayV2ClientTypes.PortalContent?
+    /// The portal identifier.
+    public var portalId: Swift.String?
+    /// The current publishing status of the portal.
+    public var publishStatus: ApiGatewayV2ClientTypes.PublishStatus?
+    /// The name of the Amazon CloudWatch RUM app monitor.
+    public var rumAppMonitorName: Swift.String?
+    /// Error information for failed portal operations. Contains details about any issues encountered during portal creation or publishing.
+    public var statusException: ApiGatewayV2ClientTypes.StatusException?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        authorization: ApiGatewayV2ClientTypes.Authorization? = nil,
+        endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse? = nil,
+        includedPortalProductArns: [Swift.String]? = nil,
+        lastModified: Foundation.Date? = nil,
+        lastPublished: Foundation.Date? = nil,
+        lastPublishedDescription: Swift.String? = nil,
+        portalArn: Swift.String? = nil,
+        portalContent: ApiGatewayV2ClientTypes.PortalContent? = nil,
+        portalId: Swift.String? = nil,
+        publishStatus: ApiGatewayV2ClientTypes.PublishStatus? = nil,
+        rumAppMonitorName: Swift.String? = nil,
+        statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.authorization = authorization
+        self.endpointConfiguration = endpointConfiguration
+        self.includedPortalProductArns = includedPortalProductArns
+        self.lastModified = lastModified
+        self.lastPublished = lastPublished
+        self.lastPublishedDescription = lastPublishedDescription
+        self.portalArn = portalArn
+        self.portalContent = portalContent
+        self.portalId = portalId
+        self.publishStatus = publishStatus
+        self.rumAppMonitorName = rumAppMonitorName
+        self.statusException = statusException
+        self.tags = tags
+    }
+}
+
+/// The request body for the post operation.
+public struct CreatePortalProductInput: Swift.Sendable {
+    /// A description of the portal product.
+    public var description: Swift.String?
+    /// The name of the portal product as it appears in a published portal.
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.tags = tags
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The display order.
+    public struct DisplayOrder: Swift.Sendable {
+        /// Represents a list of sections which include section name and list of product REST endpoints for a product.
+        public var contents: [ApiGatewayV2ClientTypes.Section]?
+        /// The ARN of the overview page.
+        public var overviewPageArn: Swift.String?
+        /// The product page ARNs.
+        public var productPageArns: [Swift.String]?
+
+        public init(
+            contents: [ApiGatewayV2ClientTypes.Section]? = nil,
+            overviewPageArn: Swift.String? = nil,
+            productPageArns: [Swift.String]? = nil
+        ) {
+            self.contents = contents
+            self.overviewPageArn = overviewPageArn
+            self.productPageArns = productPageArns
+        }
+    }
+}
+
+public struct CreatePortalProductOutput: Swift.Sendable {
+    /// A description of the portal product.
+    public var description: Swift.String?
+    /// The display name for the portal product.
+    public var displayName: Swift.String?
+    /// The visual ordering of the product pages and product REST endpoint pages in a published portal.
+    public var displayOrder: ApiGatewayV2ClientTypes.DisplayOrder?
+    /// The timestamp when the portal product was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the portal product.
+    public var portalProductArn: Swift.String?
+    /// The portal product identifier.
+    public var portalProductId: Swift.String?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        displayOrder: ApiGatewayV2ClientTypes.DisplayOrder? = nil,
+        lastModified: Foundation.Date? = nil,
+        portalProductArn: Swift.String? = nil,
+        portalProductId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.displayOrder = displayOrder
+        self.lastModified = lastModified
+        self.portalProductArn = portalProductArn
+        self.portalProductId = portalProductId
+        self.tags = tags
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The content of the product page.
+    public struct DisplayContent: Swift.Sendable {
+        /// The body.
+        /// This member is required.
+        public var body: Swift.String?
+        /// The title.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            body: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.body = body
+            self.title = title
+        }
+    }
+}
+
+/// The request body for the post operation.
+public struct CreateProductPageInput: Swift.Sendable {
+    /// The content of the product page.
+    /// This member is required.
+    public var displayContent: ApiGatewayV2ClientTypes.DisplayContent?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.DisplayContent? = nil,
+        portalProductId: Swift.String? = nil
+    ) {
+        self.displayContent = displayContent
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct CreateProductPageOutput: Swift.Sendable {
+    /// The content of the product page.
+    public var displayContent: ApiGatewayV2ClientTypes.DisplayContent?
+    /// The timestamp when the product page was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the product page.
+    public var productPageArn: Swift.String?
+    /// The product page identifier.
+    public var productPageId: Swift.String?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.DisplayContent? = nil,
+        lastModified: Foundation.Date? = nil,
+        productPageArn: Swift.String? = nil,
+        productPageId: Swift.String? = nil
+    ) {
+        self.displayContent = displayContent
+        self.lastModified = lastModified
+        self.productPageArn = productPageArn
+        self.productPageId = productPageId
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Contains any values that override the default configuration generated from API Gateway.
+    public struct DisplayContentOverrides: Swift.Sendable {
+        /// By default, this is the documentation of your REST API from API Gateway. You can provide custom documentation to override this value.
+        public var body: Swift.String?
+        /// The URL for your REST API. By default, API Gateway uses the default execute API endpoint. You can provide a custom domain to override this value.
+        public var endpoint: Swift.String?
+        /// The operation name of the product REST endpoint.
+        public var operationName: Swift.String?
+
+        public init(
+            body: Swift.String? = nil,
+            endpoint: Swift.String? = nil,
+            operationName: Swift.String? = nil
+        ) {
+            self.body = body
+            self.endpoint = endpoint
+            self.operationName = operationName
+        }
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// Represents the endpoint display content.
+    public struct EndpointDisplayContent: Swift.Sendable {
+        /// If your product REST endpoint contains no overrides, the none object is returned.
+        public var `none`: ApiGatewayV2ClientTypes.None?
+        /// The overrides for endpoint display content.
+        public var overrides: ApiGatewayV2ClientTypes.DisplayContentOverrides?
+
+        public init(
+            `none`: ApiGatewayV2ClientTypes.None? = nil,
+            overrides: ApiGatewayV2ClientTypes.DisplayContentOverrides? = nil
+        ) {
+            self.`none` = `none`
+            self.overrides = overrides
+        }
+    }
+}
+
+/// The request body for the post operation.
+public struct CreateProductRestEndpointPageInput: Swift.Sendable {
+    /// The content of the product REST endpoint page.
+    public var displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContent?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The REST endpoint identifier.
+    /// This member is required.
+    public var restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier?
+    /// The try it state of the product REST endpoint page.
+    public var tryItState: ApiGatewayV2ClientTypes.TryItState?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContent? = nil,
+        portalProductId: Swift.String? = nil,
+        restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier? = nil,
+        tryItState: ApiGatewayV2ClientTypes.TryItState? = nil
+    ) {
+        self.displayContent = displayContent
+        self.portalProductId = portalProductId
+        self.restEndpointIdentifier = restEndpointIdentifier
+        self.tryItState = tryItState
+    }
+}
+
+extension ApiGatewayV2ClientTypes {
+
+    /// The product REST endpoint page.
+    public struct EndpointDisplayContentResponse: Swift.Sendable {
+        /// The API documentation.
+        public var body: Swift.String?
+        /// The URL to invoke your REST API.
+        /// This member is required.
+        public var endpoint: Swift.String?
+        /// The operation name.
+        public var operationName: Swift.String?
+
+        public init(
+            body: Swift.String? = nil,
+            endpoint: Swift.String? = nil,
+            operationName: Swift.String? = nil
+        ) {
+            self.body = body
+            self.endpoint = endpoint
+            self.operationName = operationName
+        }
+    }
+}
+
+public struct CreateProductRestEndpointPageOutput: Swift.Sendable {
+    /// The display content.
+    public var displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse?
+    /// The timestamp when the product REST endpoint page was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the product REST endpoint page.
+    public var productRestEndpointPageArn: Swift.String?
+    /// The product REST endpoint page identifier.
+    public var productRestEndpointPageId: Swift.String?
+    /// The REST endpoint identifier.
+    public var restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier?
+    /// The status.
+    public var status: ApiGatewayV2ClientTypes.Status?
+    /// The status exception information.
+    public var statusException: ApiGatewayV2ClientTypes.StatusException?
+    /// The try it state.
+    public var tryItState: ApiGatewayV2ClientTypes.TryItState?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse? = nil,
+        lastModified: Foundation.Date? = nil,
+        productRestEndpointPageArn: Swift.String? = nil,
+        productRestEndpointPageId: Swift.String? = nil,
+        restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier? = nil,
+        status: ApiGatewayV2ClientTypes.Status? = nil,
+        statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+        tryItState: ApiGatewayV2ClientTypes.TryItState? = nil
+    ) {
+        self.displayContent = displayContent
+        self.lastModified = lastModified
+        self.productRestEndpointPageArn = productRestEndpointPageArn
+        self.productRestEndpointPageId = productRestEndpointPageId
+        self.restEndpointIdentifier = restEndpointIdentifier
+        self.status = status
+        self.statusException = statusException
+        self.tryItState = tryItState
     }
 }
 
@@ -2317,8 +3578,7 @@ public struct CreateRouteInput: Swift.Sendable {
         routeKey: Swift.String? = nil,
         routeResponseSelectionExpression: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
@@ -2376,8 +3636,7 @@ public struct CreateRouteOutput: Swift.Sendable {
         routeKey: Swift.String? = nil,
         routeResponseSelectionExpression: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiGatewayManaged = apiGatewayManaged
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
@@ -2419,8 +3678,7 @@ public struct CreateRouteResponseInput: Swift.Sendable {
         responseParameters: [Swift.String: ApiGatewayV2ClientTypes.ParameterConstraints]? = nil,
         routeId: Swift.String? = nil,
         routeResponseKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.modelSelectionExpression = modelSelectionExpression
         self.responseModels = responseModels
@@ -2448,13 +3706,70 @@ public struct CreateRouteResponseOutput: Swift.Sendable {
         responseParameters: [Swift.String: ApiGatewayV2ClientTypes.ParameterConstraints]? = nil,
         routeResponseId: Swift.String? = nil,
         routeResponseKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.modelSelectionExpression = modelSelectionExpression
         self.responseModels = responseModels
         self.responseParameters = responseParameters
         self.routeResponseId = routeResponseId
         self.routeResponseKey = routeResponseKey
+    }
+}
+
+public struct CreateRoutingRuleInput: Swift.Sendable {
+    /// Represents a routing rule action. The only supported action is invokeApi.
+    /// This member is required.
+    public var actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]?
+    /// Represents a condition. Conditions can contain up to two matchHeaders conditions and one matchBasePaths conditions. API Gateway evaluates header conditions and base path conditions together. You can only use AND between header and base path conditions.
+    /// This member is required.
+    public var conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]?
+    /// The domain name.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The domain name ID.
+    public var domainNameId: Swift.String?
+    /// Represents the priority of the routing rule.
+    /// This member is required.
+    public var priority: Swift.Int?
+
+    public init(
+        actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]? = nil,
+        conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]? = nil,
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
+        priority: Swift.Int? = nil
+    ) {
+        self.actions = actions
+        self.conditions = conditions
+        self.domainName = domainName
+        self.domainNameId = domainNameId
+        self.priority = priority
+    }
+}
+
+public struct CreateRoutingRuleOutput: Swift.Sendable {
+    /// Represents a routing rule action. The only supported action is invokeApi.
+    public var actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]?
+    /// Represents a condition. Conditions can contain up to two matchHeaders conditions and one matchBasePaths conditions. API Gateway evaluates header conditions and base path conditions together. You can only use AND between header and base path conditions.
+    public var conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]?
+    /// Represents the priority of the routing rule.
+    public var priority: Swift.Int?
+    /// The ARN of the domain name.
+    public var routingRuleArn: Swift.String?
+    /// The routing rule ID.
+    public var routingRuleId: Swift.String?
+
+    public init(
+        actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]? = nil,
+        conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]? = nil,
+        priority: Swift.Int? = nil,
+        routingRuleArn: Swift.String? = nil,
+        routingRuleId: Swift.String? = nil
+    ) {
+        self.actions = actions
+        self.conditions = conditions
+        self.priority = priority
+        self.routingRuleArn = routingRuleArn
+        self.routingRuleId = routingRuleId
     }
 }
 
@@ -2497,8 +3812,7 @@ public struct CreateStageInput: Swift.Sendable {
         stageName: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.apiId = apiId
         self.autoDeploy = autoDeploy
@@ -2558,8 +3872,7 @@ public struct CreateStageOutput: Swift.Sendable {
         stageName: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.apiGatewayManaged = apiGatewayManaged
         self.autoDeploy = autoDeploy
@@ -2595,8 +3908,7 @@ public struct CreateVpcLinkInput: Swift.Sendable {
         securityGroupIds: [Swift.String]? = nil,
         subnetIds: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.securityGroupIds = securityGroupIds
         self.subnetIds = subnetIds
@@ -2634,8 +3946,7 @@ public struct CreateVpcLinkOutput: Swift.Sendable {
         vpcLinkStatus: ApiGatewayV2ClientTypes.VpcLinkStatus? = nil,
         vpcLinkStatusMessage: Swift.String? = nil,
         vpcLinkVersion: ApiGatewayV2ClientTypes.VpcLinkVersion? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.name = name
         self.securityGroupIds = securityGroupIds
@@ -2659,8 +3970,7 @@ public struct DeleteAccessLogSettingsInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.stageName = stageName
     }
@@ -2673,8 +3983,7 @@ public struct DeleteApiInput: Swift.Sendable {
 
     public init(
         apiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
     }
 }
@@ -2690,8 +3999,7 @@ public struct DeleteApiMappingInput: Swift.Sendable {
     public init(
         apiMappingId: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiMappingId = apiMappingId
         self.domainName = domainName
     }
@@ -2708,8 +4016,7 @@ public struct DeleteAuthorizerInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         authorizerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.authorizerId = authorizerId
     }
@@ -2722,8 +4029,7 @@ public struct DeleteCorsConfigurationInput: Swift.Sendable {
 
     public init(
         apiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
     }
 }
@@ -2739,8 +4045,7 @@ public struct DeleteDeploymentInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.deploymentId = deploymentId
     }
@@ -2753,8 +4058,7 @@ public struct DeleteDomainNameInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -2770,8 +4074,7 @@ public struct DeleteIntegrationInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         integrationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.integrationId = integrationId
     }
@@ -2792,8 +4095,7 @@ public struct DeleteIntegrationResponseInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         integrationId: Swift.String? = nil,
         integrationResponseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.integrationId = integrationId
         self.integrationResponseId = integrationResponseId
@@ -2811,10 +4113,79 @@ public struct DeleteModelInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         modelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.modelId = modelId
+    }
+}
+
+public struct DeletePortalInput: Swift.Sendable {
+    /// The portal identifier.
+    /// This member is required.
+    public var portalId: Swift.String?
+
+    public init(
+        portalId: Swift.String? = nil
+    ) {
+        self.portalId = portalId
+    }
+}
+
+public struct DeletePortalProductInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct DeletePortalProductSharingPolicyInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct DeleteProductPageInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var productPageId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil,
+        productPageId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+        self.productPageId = productPageId
+    }
+}
+
+public struct DeleteProductRestEndpointPageInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The product REST endpoint identifier.
+    /// This member is required.
+    public var productRestEndpointPageId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil,
+        productRestEndpointPageId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+        self.productRestEndpointPageId = productRestEndpointPageId
     }
 }
 
@@ -2829,8 +4200,7 @@ public struct DeleteRouteInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         routeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.routeId = routeId
     }
@@ -2851,8 +4221,7 @@ public struct DeleteRouteRequestParameterInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         requestParameterKey: Swift.String? = nil,
         routeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.requestParameterKey = requestParameterKey
         self.routeId = routeId
@@ -2874,8 +4243,7 @@ public struct DeleteRouteResponseInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         routeId: Swift.String? = nil,
         routeResponseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.routeId = routeId
         self.routeResponseId = routeResponseId
@@ -2897,11 +4265,31 @@ public struct DeleteRouteSettingsInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         routeKey: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.routeKey = routeKey
         self.stageName = stageName
+    }
+}
+
+public struct DeleteRoutingRuleInput: Swift.Sendable {
+    /// The domain name.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The domain name ID.
+    public var domainNameId: Swift.String?
+    /// The routing rule ID.
+    /// This member is required.
+    public var routingRuleId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
+        routingRuleId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.domainNameId = domainNameId
+        self.routingRuleId = routingRuleId
     }
 }
 
@@ -2916,8 +4304,7 @@ public struct DeleteStageInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.stageName = stageName
     }
@@ -2930,8 +4317,7 @@ public struct DeleteVpcLinkInput: Swift.Sendable {
 
     public init(
         vpcLinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.vpcLinkId = vpcLinkId
     }
 }
@@ -2939,6 +4325,18 @@ public struct DeleteVpcLinkInput: Swift.Sendable {
 public struct DeleteVpcLinkOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct DisablePortalInput: Swift.Sendable {
+    /// The portal identifier.
+    /// This member is required.
+    public var portalId: Swift.String?
+
+    public init(
+        portalId: Swift.String? = nil
+    ) {
+        self.portalId = portalId
+    }
 }
 
 public struct ExportApiInput: Swift.Sendable {
@@ -2965,8 +4363,7 @@ public struct ExportApiInput: Swift.Sendable {
         outputType: Swift.String? = nil,
         specification: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.exportVersion = exportVersion
         self.includeExtensions = includeExtensions
@@ -2982,8 +4379,7 @@ public struct ExportApiOutput: Swift.Sendable {
 
     public init(
         body: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.body = body
     }
 }
@@ -2995,8 +4391,7 @@ public struct GetApiInput: Swift.Sendable {
 
     public init(
         apiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
     }
 }
@@ -3022,6 +4417,8 @@ public struct GetApiOutput: Swift.Sendable {
     public var disableSchemaValidation: Swift.Bool?
     /// The validation information during API import. This may include particular properties of your OpenAPI definition which are ignored during import. Supported only for HTTP APIs.
     public var importInfo: [Swift.String]?
+    /// The IP address types that can invoke the API.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     public var name: Swift.String?
     /// The API protocol.
@@ -3046,14 +4443,14 @@ public struct GetApiOutput: Swift.Sendable {
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
         importInfo: [Swift.String]? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
         routeSelectionExpression: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiEndpoint = apiEndpoint
         self.apiGatewayManaged = apiGatewayManaged
         self.apiId = apiId
@@ -3064,6 +4461,7 @@ public struct GetApiOutput: Swift.Sendable {
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
         self.importInfo = importInfo
+        self.ipAddressType = ipAddressType
         self.name = name
         self.protocolType = protocolType
         self.routeSelectionExpression = routeSelectionExpression
@@ -3084,8 +4482,7 @@ public struct GetApiMappingInput: Swift.Sendable {
     public init(
         apiMappingId: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiMappingId = apiMappingId
         self.domainName = domainName
     }
@@ -3106,8 +4503,7 @@ public struct GetApiMappingOutput: Swift.Sendable {
         apiMappingId: Swift.String? = nil,
         apiMappingKey: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiMappingId = apiMappingId
         self.apiMappingKey = apiMappingKey
@@ -3128,8 +4524,7 @@ public struct GetApiMappingsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3145,8 +4540,7 @@ public struct GetApiMappingsOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.ApiMapping]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3161,8 +4555,7 @@ public struct GetApisInput: Swift.Sendable {
     public init(
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3177,8 +4570,7 @@ public struct GetApisOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Api]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3195,8 +4587,7 @@ public struct GetAuthorizerInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         authorizerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.authorizerId = authorizerId
     }
@@ -3238,8 +4629,7 @@ public struct GetAuthorizerOutput: Swift.Sendable {
         identityValidationExpression: Swift.String? = nil,
         jwtConfiguration: ApiGatewayV2ClientTypes.JWTConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerCredentialsArn = authorizerCredentialsArn
         self.authorizerId = authorizerId
         self.authorizerPayloadFormatVersion = authorizerPayloadFormatVersion
@@ -3267,8 +4657,7 @@ public struct GetAuthorizersInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3284,8 +4673,7 @@ public struct GetAuthorizersOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Authorizer]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3302,8 +4690,7 @@ public struct GetDeploymentInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.deploymentId = deploymentId
     }
@@ -3330,8 +4717,7 @@ public struct GetDeploymentOutput: Swift.Sendable {
         deploymentStatus: ApiGatewayV2ClientTypes.DeploymentStatus? = nil,
         deploymentStatusMessage: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoDeployed = autoDeployed
         self.createdDate = createdDate
         self.deploymentId = deploymentId
@@ -3354,8 +4740,7 @@ public struct GetDeploymentsInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3371,8 +4756,7 @@ public struct GetDeploymentsOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Deployment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3385,8 +4769,7 @@ public struct GetDomainNameInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -3396,25 +4779,32 @@ public struct GetDomainNameOutput: Swift.Sendable {
     public var apiMappingSelectionExpression: Swift.String?
     /// The name of the DomainName resource.
     public var domainName: Swift.String?
+    /// The ARN of the DomainName resource.
+    public var domainNameArn: Swift.String?
     /// The domain name configurations.
     public var domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]?
     /// The mutual TLS authentication configuration for a custom domain name.
     public var mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication?
+    /// The routing mode.
+    public var routingMode: ApiGatewayV2ClientTypes.RoutingMode?
     /// The collection of tags associated with a domain name.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         apiMappingSelectionExpression: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
         domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]? = nil,
         mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication? = nil,
+        routingMode: ApiGatewayV2ClientTypes.RoutingMode? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiMappingSelectionExpression = apiMappingSelectionExpression
         self.domainName = domainName
+        self.domainNameArn = domainNameArn
         self.domainNameConfigurations = domainNameConfigurations
         self.mutualTlsAuthentication = mutualTlsAuthentication
+        self.routingMode = routingMode
         self.tags = tags
     }
 }
@@ -3428,8 +4818,7 @@ public struct GetDomainNamesInput: Swift.Sendable {
     public init(
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3444,8 +4833,7 @@ public struct GetDomainNamesOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.DomainName]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3462,8 +4850,7 @@ public struct GetIntegrationInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         integrationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.integrationId = integrationId
     }
@@ -3496,7 +4883,7 @@ public struct GetIntegrationOutput: Swift.Sendable {
     public var integrationUri: Swift.String?
     /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER. Supported only for WebSocket APIs. WHEN_NO_MATCH passes the request body for unmapped content types through to the integration backend without transformation. NEVER rejects unmapped content types with an HTTP 415 Unsupported Media Type response. WHEN_NO_TEMPLATES allows pass-through when the integration has no content types mapped to templates. However, if there is at least one content type defined, unmapped content types will be rejected with the same HTTP 415 Unsupported Media Type response.
     public var passthroughBehavior: ApiGatewayV2ClientTypes.PassthroughBehavior?
-    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs.
+    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs. Supported values for Lambda proxy integrations are 1.0 and 2.0. For all other integrations, 1.0 is the only supported value. To learn more, see [Working with AWS Lambda proxy integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
     public var payloadFormatVersion: Swift.String?
     /// For WebSocket APIs, a key-value map specifying request parameters that are passed from the method request to the backend. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the backend. The method request parameter value must match the pattern of method.request.{location}.{name} , where {location} is querystring, path, or header; and {name} must be a valid and unique method request parameter name. For HTTP API integrations with a specified integrationSubtype, request parameters are a key-value map specifying parameters that are passed to AWS_PROXY integrations. You can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Working with AWS service integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html). For HTTP API integrations, without a specified integrationSubtype request parameters are a key-value map specifying how to transform HTTP requests before sending them to backend integrations. The key should follow the pattern <action>:<header|querystring|path>.<location>. The action can be append, overwrite or remove. For values, you can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Transforming API requests and responses](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-parameter-mapping.html).
     public var requestParameters: [Swift.String: Swift.String]?
@@ -3532,8 +4919,7 @@ public struct GetIntegrationOutput: Swift.Sendable {
         templateSelectionExpression: Swift.String? = nil,
         timeoutInMillis: Swift.Int? = nil,
         tlsConfig: ApiGatewayV2ClientTypes.TlsConfig? = nil
-    )
-    {
+    ) {
         self.apiGatewayManaged = apiGatewayManaged
         self.connectionId = connectionId
         self.connectionType = connectionType
@@ -3572,8 +4958,7 @@ public struct GetIntegrationResponseInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         integrationId: Swift.String? = nil,
         integrationResponseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.integrationId = integrationId
         self.integrationResponseId = integrationResponseId
@@ -3601,8 +4986,7 @@ public struct GetIntegrationResponseOutput: Swift.Sendable {
         responseParameters: [Swift.String: Swift.String]? = nil,
         responseTemplates: [Swift.String: Swift.String]? = nil,
         templateSelectionExpression: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandlingStrategy = contentHandlingStrategy
         self.integrationResponseId = integrationResponseId
         self.integrationResponseKey = integrationResponseKey
@@ -3629,8 +5013,7 @@ public struct GetIntegrationResponsesInput: Swift.Sendable {
         integrationId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.integrationId = integrationId
         self.maxResults = maxResults
@@ -3647,8 +5030,7 @@ public struct GetIntegrationResponsesOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.IntegrationResponse]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3667,8 +5049,7 @@ public struct GetIntegrationsInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3684,8 +5065,7 @@ public struct GetIntegrationsOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Integration]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3702,8 +5082,7 @@ public struct GetModelInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         modelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.modelId = modelId
     }
@@ -3727,8 +5106,7 @@ public struct GetModelOutput: Swift.Sendable {
         modelId: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.modelId = modelId
@@ -3750,8 +5128,7 @@ public struct GetModelsInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3767,8 +5144,7 @@ public struct GetModelsOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Model]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3785,8 +5161,7 @@ public struct GetModelTemplateInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         modelId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.modelId = modelId
     }
@@ -3798,9 +5173,273 @@ public struct GetModelTemplateOutput: Swift.Sendable {
 
     public init(
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.value = value
+    }
+}
+
+public struct GetPortalInput: Swift.Sendable {
+    /// The portal identifier.
+    /// This member is required.
+    public var portalId: Swift.String?
+
+    public init(
+        portalId: Swift.String? = nil
+    ) {
+        self.portalId = portalId
+    }
+}
+
+public struct GetPortalOutput: Swift.Sendable {
+    /// The authorization for the portal.
+    public var authorization: ApiGatewayV2ClientTypes.Authorization?
+    /// The endpoint configuration.
+    public var endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse?
+    /// The ARNs of the portal products included in the portal.
+    public var includedPortalProductArns: [Swift.String]?
+    /// The timestamp when the portal was last modified.
+    public var lastModified: Foundation.Date?
+    /// The timestamp when the portal was last published.
+    public var lastPublished: Foundation.Date?
+    /// The publish description used when the portal was last published.
+    public var lastPublishedDescription: Swift.String?
+    /// The ARN of the portal.
+    public var portalArn: Swift.String?
+    /// Contains the content that is visible to portal consumers including the themes, display names, and description.
+    public var portalContent: ApiGatewayV2ClientTypes.PortalContent?
+    /// The portal identifier.
+    public var portalId: Swift.String?
+    /// Represents the preview endpoint and the any possible error messages during preview generation.
+    public var preview: ApiGatewayV2ClientTypes.Preview?
+    /// The publish status of a portal.
+    public var publishStatus: ApiGatewayV2ClientTypes.PublishStatus?
+    /// The CloudWatch RUM app monitor name.
+    public var rumAppMonitorName: Swift.String?
+    /// The status exception information.
+    public var statusException: ApiGatewayV2ClientTypes.StatusException?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        authorization: ApiGatewayV2ClientTypes.Authorization? = nil,
+        endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse? = nil,
+        includedPortalProductArns: [Swift.String]? = nil,
+        lastModified: Foundation.Date? = nil,
+        lastPublished: Foundation.Date? = nil,
+        lastPublishedDescription: Swift.String? = nil,
+        portalArn: Swift.String? = nil,
+        portalContent: ApiGatewayV2ClientTypes.PortalContent? = nil,
+        portalId: Swift.String? = nil,
+        preview: ApiGatewayV2ClientTypes.Preview? = nil,
+        publishStatus: ApiGatewayV2ClientTypes.PublishStatus? = nil,
+        rumAppMonitorName: Swift.String? = nil,
+        statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.authorization = authorization
+        self.endpointConfiguration = endpointConfiguration
+        self.includedPortalProductArns = includedPortalProductArns
+        self.lastModified = lastModified
+        self.lastPublished = lastPublished
+        self.lastPublishedDescription = lastPublishedDescription
+        self.portalArn = portalArn
+        self.portalContent = portalContent
+        self.portalId = portalId
+        self.preview = preview
+        self.publishStatus = publishStatus
+        self.rumAppMonitorName = rumAppMonitorName
+        self.statusException = statusException
+        self.tags = tags
+    }
+}
+
+public struct GetPortalProductInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The account ID of the resource owner of the portal product.
+    public var resourceOwnerAccountId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil,
+        resourceOwnerAccountId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+        self.resourceOwnerAccountId = resourceOwnerAccountId
+    }
+}
+
+public struct GetPortalProductOutput: Swift.Sendable {
+    /// The description of a portal product.
+    public var description: Swift.String?
+    /// The display name.
+    public var displayName: Swift.String?
+    /// The display order.
+    public var displayOrder: ApiGatewayV2ClientTypes.DisplayOrder?
+    /// The timestamp when the portal product was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the portal product.
+    public var portalProductArn: Swift.String?
+    /// The portal product identifier.
+    public var portalProductId: Swift.String?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        displayOrder: ApiGatewayV2ClientTypes.DisplayOrder? = nil,
+        lastModified: Foundation.Date? = nil,
+        portalProductArn: Swift.String? = nil,
+        portalProductId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.displayOrder = displayOrder
+        self.lastModified = lastModified
+        self.portalProductArn = portalProductArn
+        self.portalProductId = portalProductId
+        self.tags = tags
+    }
+}
+
+public struct GetPortalProductSharingPolicyInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct GetPortalProductSharingPolicyOutput: Swift.Sendable {
+    /// The product sharing policy.
+    public var policyDocument: Swift.String?
+    /// The portal product identifier.
+    public var portalProductId: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        portalProductId: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct GetProductPageInput: Swift.Sendable {
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var productPageId: Swift.String?
+    /// The account ID of the resource owner of the portal product.
+    public var resourceOwnerAccountId: Swift.String?
+
+    public init(
+        portalProductId: Swift.String? = nil,
+        productPageId: Swift.String? = nil,
+        resourceOwnerAccountId: Swift.String? = nil
+    ) {
+        self.portalProductId = portalProductId
+        self.productPageId = productPageId
+        self.resourceOwnerAccountId = resourceOwnerAccountId
+    }
+}
+
+public struct GetProductPageOutput: Swift.Sendable {
+    /// The content of the product page.
+    public var displayContent: ApiGatewayV2ClientTypes.DisplayContent?
+    /// The timestamp when the product page was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the product page.
+    public var productPageArn: Swift.String?
+    /// The product page identifier.
+    public var productPageId: Swift.String?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.DisplayContent? = nil,
+        lastModified: Foundation.Date? = nil,
+        productPageArn: Swift.String? = nil,
+        productPageId: Swift.String? = nil
+    ) {
+        self.displayContent = displayContent
+        self.lastModified = lastModified
+        self.productPageArn = productPageArn
+        self.productPageId = productPageId
+    }
+}
+
+public struct GetProductRestEndpointPageInput: Swift.Sendable {
+    /// The query parameter to include raw display content.
+    public var includeRawDisplayContent: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The product REST endpoint identifier.
+    /// This member is required.
+    public var productRestEndpointPageId: Swift.String?
+    /// The account ID of the resource owner of the portal product.
+    public var resourceOwnerAccountId: Swift.String?
+
+    public init(
+        includeRawDisplayContent: Swift.String? = nil,
+        portalProductId: Swift.String? = nil,
+        productRestEndpointPageId: Swift.String? = nil,
+        resourceOwnerAccountId: Swift.String? = nil
+    ) {
+        self.includeRawDisplayContent = includeRawDisplayContent
+        self.portalProductId = portalProductId
+        self.productRestEndpointPageId = productRestEndpointPageId
+        self.resourceOwnerAccountId = resourceOwnerAccountId
+    }
+}
+
+public struct GetProductRestEndpointPageOutput: Swift.Sendable {
+    /// The content of the product REST endpoint page.
+    public var displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse?
+    /// The timestamp when the product REST endpoint page was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the product REST endpoint page.
+    public var productRestEndpointPageArn: Swift.String?
+    /// The product REST endpoint page identifier.
+    public var productRestEndpointPageId: Swift.String?
+    /// The raw display content of the product REST endpoint page.
+    public var rawDisplayContent: Swift.String?
+    /// The REST endpoint identifier.
+    public var restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier?
+    /// The status of the product REST endpoint page.
+    public var status: ApiGatewayV2ClientTypes.Status?
+    /// The status exception information.
+    public var statusException: ApiGatewayV2ClientTypes.StatusException?
+    /// The try it state.
+    public var tryItState: ApiGatewayV2ClientTypes.TryItState?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse? = nil,
+        lastModified: Foundation.Date? = nil,
+        productRestEndpointPageArn: Swift.String? = nil,
+        productRestEndpointPageId: Swift.String? = nil,
+        rawDisplayContent: Swift.String? = nil,
+        restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier? = nil,
+        status: ApiGatewayV2ClientTypes.Status? = nil,
+        statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+        tryItState: ApiGatewayV2ClientTypes.TryItState? = nil
+    ) {
+        self.displayContent = displayContent
+        self.lastModified = lastModified
+        self.productRestEndpointPageArn = productRestEndpointPageArn
+        self.productRestEndpointPageId = productRestEndpointPageId
+        self.rawDisplayContent = rawDisplayContent
+        self.restEndpointIdentifier = restEndpointIdentifier
+        self.status = status
+        self.statusException = statusException
+        self.tryItState = tryItState
     }
 }
 
@@ -3815,8 +5454,7 @@ public struct GetRouteInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         routeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.routeId = routeId
     }
@@ -3864,8 +5502,7 @@ public struct GetRouteOutput: Swift.Sendable {
         routeKey: Swift.String? = nil,
         routeResponseSelectionExpression: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiGatewayManaged = apiGatewayManaged
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
@@ -3897,8 +5534,7 @@ public struct GetRouteResponseInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         routeId: Swift.String? = nil,
         routeResponseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.routeId = routeId
         self.routeResponseId = routeResponseId
@@ -3923,8 +5559,7 @@ public struct GetRouteResponseOutput: Swift.Sendable {
         responseParameters: [Swift.String: ApiGatewayV2ClientTypes.ParameterConstraints]? = nil,
         routeResponseId: Swift.String? = nil,
         routeResponseKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.modelSelectionExpression = modelSelectionExpression
         self.responseModels = responseModels
         self.responseParameters = responseParameters
@@ -3950,8 +5585,7 @@ public struct GetRouteResponsesInput: Swift.Sendable {
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         routeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3968,8 +5602,7 @@ public struct GetRouteResponsesOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.RouteResponse]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3988,8 +5621,7 @@ public struct GetRoutesInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4005,10 +5637,57 @@ public struct GetRoutesOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Route]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
+    }
+}
+
+public struct GetRoutingRuleInput: Swift.Sendable {
+    /// The domain name.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The domain name ID.
+    public var domainNameId: Swift.String?
+    /// The routing rule ID.
+    /// This member is required.
+    public var routingRuleId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
+        routingRuleId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.domainNameId = domainNameId
+        self.routingRuleId = routingRuleId
+    }
+}
+
+public struct GetRoutingRuleOutput: Swift.Sendable {
+    /// The resulting action based on matching a routing rules condition. Only InvokeApi is supported.
+    public var actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]?
+    /// The conditions of the routing rule.
+    public var conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]?
+    /// The order in which API Gateway evaluates a rule. Priority is evaluated from the lowest value to the highest value.
+    public var priority: Swift.Int?
+    /// The routing rule ARN.
+    public var routingRuleArn: Swift.String?
+    /// The routing rule ID.
+    public var routingRuleId: Swift.String?
+
+    public init(
+        actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]? = nil,
+        conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]? = nil,
+        priority: Swift.Int? = nil,
+        routingRuleArn: Swift.String? = nil,
+        routingRuleId: Swift.String? = nil
+    ) {
+        self.actions = actions
+        self.conditions = conditions
+        self.priority = priority
+        self.routingRuleArn = routingRuleArn
+        self.routingRuleId = routingRuleId
     }
 }
 
@@ -4023,8 +5702,7 @@ public struct GetStageInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.stageName = stageName
     }
@@ -4075,8 +5753,7 @@ public struct GetStageOutput: Swift.Sendable {
         stageName: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.apiGatewayManaged = apiGatewayManaged
         self.autoDeploy = autoDeploy
@@ -4107,8 +5784,7 @@ public struct GetStagesInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4124,8 +5800,7 @@ public struct GetStagesOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.Stage]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4138,8 +5813,7 @@ public struct GetTagsInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4150,8 +5824,7 @@ public struct GetTagsOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4163,8 +5836,7 @@ public struct GetVpcLinkInput: Swift.Sendable {
 
     public init(
         vpcLinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.vpcLinkId = vpcLinkId
     }
 }
@@ -4199,8 +5871,7 @@ public struct GetVpcLinkOutput: Swift.Sendable {
         vpcLinkStatus: ApiGatewayV2ClientTypes.VpcLinkStatus? = nil,
         vpcLinkStatusMessage: Swift.String? = nil,
         vpcLinkVersion: ApiGatewayV2ClientTypes.VpcLinkVersion? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.name = name
         self.securityGroupIds = securityGroupIds
@@ -4222,8 +5893,7 @@ public struct GetVpcLinksInput: Swift.Sendable {
     public init(
         maxResults: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4238,8 +5908,7 @@ public struct GetVpcLinksOutput: Swift.Sendable {
     public init(
         items: [ApiGatewayV2ClientTypes.VpcLink]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4259,8 +5928,7 @@ public struct ImportApiInput: Swift.Sendable {
         basepath: Swift.String? = nil,
         body: Swift.String? = nil,
         failOnWarnings: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.basepath = basepath
         self.body = body
         self.failOnWarnings = failOnWarnings
@@ -4288,6 +5956,8 @@ public struct ImportApiOutput: Swift.Sendable {
     public var disableSchemaValidation: Swift.Bool?
     /// The validation information during API import. This may include particular properties of your OpenAPI definition which are ignored during import. Supported only for HTTP APIs.
     public var importInfo: [Swift.String]?
+    /// The IP address types that can invoke the API.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     public var name: Swift.String?
     /// The API protocol.
@@ -4312,14 +5982,14 @@ public struct ImportApiOutput: Swift.Sendable {
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
         importInfo: [Swift.String]? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
         routeSelectionExpression: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiEndpoint = apiEndpoint
         self.apiGatewayManaged = apiGatewayManaged
         self.apiId = apiId
@@ -4330,12 +6000,319 @@ public struct ImportApiOutput: Swift.Sendable {
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
         self.importInfo = importInfo
+        self.ipAddressType = ipAddressType
         self.name = name
         self.protocolType = protocolType
         self.routeSelectionExpression = routeSelectionExpression
         self.tags = tags
         self.version = version
         self.warnings = warnings
+    }
+}
+
+public struct ListPortalProductsInput: Swift.Sendable {
+    /// The maximum number of elements to be returned for this resource.
+    public var maxResults: Swift.String?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+    /// The resource owner of the portal product.
+    public var resourceOwner: Swift.String?
+
+    public init(
+        maxResults: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        resourceOwner: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.resourceOwner = resourceOwner
+    }
+}
+
+public struct ListPortalProductsOutput: Swift.Sendable {
+    /// The elements from this collection.
+    public var items: [ApiGatewayV2ClientTypes.PortalProductSummary]?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [ApiGatewayV2ClientTypes.PortalProductSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListPortalsInput: Swift.Sendable {
+    /// The maximum number of elements to be returned for this resource.
+    public var maxResults: Swift.String?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.String? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListPortalsOutput: Swift.Sendable {
+    /// The elements from this collection.
+    public var items: [ApiGatewayV2ClientTypes.PortalSummary]?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [ApiGatewayV2ClientTypes.PortalSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListProductPagesInput: Swift.Sendable {
+    /// The maximum number of elements to be returned for this resource.
+    public var maxResults: Swift.String?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The account ID of the resource owner of the portal product.
+    public var resourceOwnerAccountId: Swift.String?
+
+    public init(
+        maxResults: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        portalProductId: Swift.String? = nil,
+        resourceOwnerAccountId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.portalProductId = portalProductId
+        self.resourceOwnerAccountId = resourceOwnerAccountId
+    }
+}
+
+public struct ListProductPagesOutput: Swift.Sendable {
+    /// The elements from this collection.
+    public var items: [ApiGatewayV2ClientTypes.ProductPageSummaryNoBody]?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [ApiGatewayV2ClientTypes.ProductPageSummaryNoBody]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListProductRestEndpointPagesInput: Swift.Sendable {
+    /// The maximum number of elements to be returned for this resource.
+    public var maxResults: Swift.String?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The account ID of the resource owner of the portal product.
+    public var resourceOwnerAccountId: Swift.String?
+
+    public init(
+        maxResults: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        portalProductId: Swift.String? = nil,
+        resourceOwnerAccountId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.portalProductId = portalProductId
+        self.resourceOwnerAccountId = resourceOwnerAccountId
+    }
+}
+
+public struct ListProductRestEndpointPagesOutput: Swift.Sendable {
+    /// The elements from this collection.
+    public var items: [ApiGatewayV2ClientTypes.ProductRestEndpointPageSummaryNoBody]?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [ApiGatewayV2ClientTypes.ProductRestEndpointPageSummaryNoBody]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListRoutingRulesInput: Swift.Sendable {
+    /// The domain name.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The domain name ID.
+    public var domainNameId: Swift.String?
+    /// The maximum number of elements to be returned for this resource.
+    public var maxResults: Swift.Int?
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.domainNameId = domainNameId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListRoutingRulesOutput: Swift.Sendable {
+    /// The next page of elements from this collection. Not valid for the last element of the collection.
+    public var nextToken: Swift.String?
+    /// The routing rules.
+    public var routingRules: [ApiGatewayV2ClientTypes.RoutingRule]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        routingRules: [ApiGatewayV2ClientTypes.RoutingRule]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.routingRules = routingRules
+    }
+}
+
+public struct PreviewPortalInput: Swift.Sendable {
+    /// The portal identifier.
+    /// This member is required.
+    public var portalId: Swift.String?
+
+    public init(
+        portalId: Swift.String? = nil
+    ) {
+        self.portalId = portalId
+    }
+}
+
+public struct PreviewPortalOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// The request body for the post operation.
+public struct PublishPortalInput: Swift.Sendable {
+    /// The description of the portal. When the portal is published, this description becomes the last published description.
+    public var description: Swift.String?
+    /// The portal identifier.
+    /// This member is required.
+    public var portalId: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        portalId: Swift.String? = nil
+    ) {
+        self.description = description
+        self.portalId = portalId
+    }
+}
+
+public struct PublishPortalOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// The request body for the put operation.
+public struct PutPortalProductSharingPolicyInput: Swift.Sendable {
+    /// The product sharing policy.
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        portalProductId: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct PutPortalProductSharingPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct PutRoutingRuleInput: Swift.Sendable {
+    /// The routing rule action.
+    /// This member is required.
+    public var actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]?
+    /// The routing rule condition.
+    /// This member is required.
+    public var conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]?
+    /// The domain name.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The domain name ID.
+    public var domainNameId: Swift.String?
+    /// The routing rule priority.
+    /// This member is required.
+    public var priority: Swift.Int?
+    /// The routing rule ID.
+    /// This member is required.
+    public var routingRuleId: Swift.String?
+
+    public init(
+        actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]? = nil,
+        conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]? = nil,
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
+        priority: Swift.Int? = nil,
+        routingRuleId: Swift.String? = nil
+    ) {
+        self.actions = actions
+        self.conditions = conditions
+        self.domainName = domainName
+        self.domainNameId = domainNameId
+        self.priority = priority
+        self.routingRuleId = routingRuleId
+    }
+}
+
+public struct PutRoutingRuleOutput: Swift.Sendable {
+    /// The routing rule action.
+    public var actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]?
+    /// The conditions of the routing rule.
+    public var conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]?
+    /// The routing rule priority.
+    public var priority: Swift.Int?
+    /// The routing rule ARN.
+    public var routingRuleArn: Swift.String?
+    /// The routing rule ID.
+    public var routingRuleId: Swift.String?
+
+    public init(
+        actions: [ApiGatewayV2ClientTypes.RoutingRuleAction]? = nil,
+        conditions: [ApiGatewayV2ClientTypes.RoutingRuleCondition]? = nil,
+        priority: Swift.Int? = nil,
+        routingRuleArn: Swift.String? = nil,
+        routingRuleId: Swift.String? = nil
+    ) {
+        self.actions = actions
+        self.conditions = conditions
+        self.priority = priority
+        self.routingRuleArn = routingRuleArn
+        self.routingRuleId = routingRuleId
     }
 }
 
@@ -4357,8 +6334,7 @@ public struct ReimportApiInput: Swift.Sendable {
         basepath: Swift.String? = nil,
         body: Swift.String? = nil,
         failOnWarnings: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.basepath = basepath
         self.body = body
@@ -4387,6 +6363,8 @@ public struct ReimportApiOutput: Swift.Sendable {
     public var disableSchemaValidation: Swift.Bool?
     /// The validation information during API import. This may include particular properties of your OpenAPI definition which are ignored during import. Supported only for HTTP APIs.
     public var importInfo: [Swift.String]?
+    /// The IP address types that can invoke the API.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     public var name: Swift.String?
     /// The API protocol.
@@ -4411,14 +6389,14 @@ public struct ReimportApiOutput: Swift.Sendable {
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
         importInfo: [Swift.String]? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
         routeSelectionExpression: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiEndpoint = apiEndpoint
         self.apiGatewayManaged = apiGatewayManaged
         self.apiId = apiId
@@ -4429,6 +6407,7 @@ public struct ReimportApiOutput: Swift.Sendable {
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
         self.importInfo = importInfo
+        self.ipAddressType = ipAddressType
         self.name = name
         self.protocolType = protocolType
         self.routeSelectionExpression = routeSelectionExpression
@@ -4449,8 +6428,7 @@ public struct ResetAuthorizersCacheInput: Swift.Sendable {
     public init(
         apiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.stageName = stageName
     }
@@ -4467,8 +6445,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4490,8 +6467,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4514,6 +6490,8 @@ public struct UpdateApiInput: Swift.Sendable {
     public var disableExecuteApiEndpoint: Swift.Bool?
     /// Avoid validating models when creating a deployment. Supported only for WebSocket APIs.
     public var disableSchemaValidation: Swift.Bool?
+    /// The IP address types that can invoke your API or domain name.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     public var name: Swift.String?
     /// This property is part of quick create. If not specified, the route created using quick create is kept. Otherwise, this value replaces the route key of the quick create route. Additional routes may still be added after the API is updated. Supported only for HTTP APIs.
@@ -4533,13 +6511,13 @@ public struct UpdateApiInput: Swift.Sendable {
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         routeKey: Swift.String? = nil,
         routeSelectionExpression: Swift.String? = nil,
         target: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiKeySelectionExpression = apiKeySelectionExpression
         self.corsConfiguration = corsConfiguration
@@ -4547,6 +6525,7 @@ public struct UpdateApiInput: Swift.Sendable {
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
+        self.ipAddressType = ipAddressType
         self.name = name
         self.routeKey = routeKey
         self.routeSelectionExpression = routeSelectionExpression
@@ -4576,6 +6555,8 @@ public struct UpdateApiOutput: Swift.Sendable {
     public var disableSchemaValidation: Swift.Bool?
     /// The validation information during API import. This may include particular properties of your OpenAPI definition which are ignored during import. Supported only for HTTP APIs.
     public var importInfo: [Swift.String]?
+    /// The IP address types that can invoke the API.
+    public var ipAddressType: ApiGatewayV2ClientTypes.IpAddressType?
     /// The name of the API.
     public var name: Swift.String?
     /// The API protocol.
@@ -4600,14 +6581,14 @@ public struct UpdateApiOutput: Swift.Sendable {
         disableExecuteApiEndpoint: Swift.Bool? = nil,
         disableSchemaValidation: Swift.Bool? = nil,
         importInfo: [Swift.String]? = nil,
+        ipAddressType: ApiGatewayV2ClientTypes.IpAddressType? = nil,
         name: Swift.String? = nil,
         protocolType: ApiGatewayV2ClientTypes.ProtocolType? = nil,
         routeSelectionExpression: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiEndpoint = apiEndpoint
         self.apiGatewayManaged = apiGatewayManaged
         self.apiId = apiId
@@ -4618,6 +6599,7 @@ public struct UpdateApiOutput: Swift.Sendable {
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
         self.disableSchemaValidation = disableSchemaValidation
         self.importInfo = importInfo
+        self.ipAddressType = ipAddressType
         self.name = name
         self.protocolType = protocolType
         self.routeSelectionExpression = routeSelectionExpression
@@ -4649,8 +6631,7 @@ public struct UpdateApiMappingInput: Swift.Sendable {
         apiMappingKey: Swift.String? = nil,
         domainName: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiMappingId = apiMappingId
         self.apiMappingKey = apiMappingKey
@@ -4674,8 +6655,7 @@ public struct UpdateApiMappingOutput: Swift.Sendable {
         apiMappingId: Swift.String? = nil,
         apiMappingKey: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiMappingId = apiMappingId
         self.apiMappingKey = apiMappingKey
@@ -4725,8 +6705,7 @@ public struct UpdateAuthorizerInput: Swift.Sendable {
         identityValidationExpression: Swift.String? = nil,
         jwtConfiguration: ApiGatewayV2ClientTypes.JWTConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.authorizerCredentialsArn = authorizerCredentialsArn
         self.authorizerId = authorizerId
@@ -4778,8 +6757,7 @@ public struct UpdateAuthorizerOutput: Swift.Sendable {
         identityValidationExpression: Swift.String? = nil,
         jwtConfiguration: ApiGatewayV2ClientTypes.JWTConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerCredentialsArn = authorizerCredentialsArn
         self.authorizerId = authorizerId
         self.authorizerPayloadFormatVersion = authorizerPayloadFormatVersion
@@ -4809,8 +6787,7 @@ public struct UpdateDeploymentInput: Swift.Sendable {
         apiId: Swift.String? = nil,
         deploymentId: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.deploymentId = deploymentId
         self.description = description
@@ -4838,8 +6815,7 @@ public struct UpdateDeploymentOutput: Swift.Sendable {
         deploymentStatus: ApiGatewayV2ClientTypes.DeploymentStatus? = nil,
         deploymentStatusMessage: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoDeployed = autoDeployed
         self.createdDate = createdDate
         self.deploymentId = deploymentId
@@ -4858,16 +6834,19 @@ public struct UpdateDomainNameInput: Swift.Sendable {
     public var domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]?
     /// The mutual TLS authentication configuration for a custom domain name.
     public var mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput?
+    /// The routing mode.
+    public var routingMode: ApiGatewayV2ClientTypes.RoutingMode?
 
     public init(
         domainName: Swift.String? = nil,
         domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]? = nil,
-        mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput? = nil
-    )
-    {
+        mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput? = nil,
+        routingMode: ApiGatewayV2ClientTypes.RoutingMode? = nil
+    ) {
         self.domainName = domainName
         self.domainNameConfigurations = domainNameConfigurations
         self.mutualTlsAuthentication = mutualTlsAuthentication
+        self.routingMode = routingMode
     }
 }
 
@@ -4876,25 +6855,32 @@ public struct UpdateDomainNameOutput: Swift.Sendable {
     public var apiMappingSelectionExpression: Swift.String?
     /// The name of the DomainName resource.
     public var domainName: Swift.String?
+    /// The ARN of the DomainName resource.
+    public var domainNameArn: Swift.String?
     /// The domain name configurations.
     public var domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]?
     /// The mutual TLS authentication configuration for a custom domain name.
     public var mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication?
+    /// The routing mode.
+    public var routingMode: ApiGatewayV2ClientTypes.RoutingMode?
     /// The collection of tags associated with a domain name.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         apiMappingSelectionExpression: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
         domainNameConfigurations: [ApiGatewayV2ClientTypes.DomainNameConfiguration]? = nil,
         mutualTlsAuthentication: ApiGatewayV2ClientTypes.MutualTlsAuthentication? = nil,
+        routingMode: ApiGatewayV2ClientTypes.RoutingMode? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiMappingSelectionExpression = apiMappingSelectionExpression
         self.domainName = domainName
+        self.domainNameArn = domainNameArn
         self.domainNameConfigurations = domainNameConfigurations
         self.mutualTlsAuthentication = mutualTlsAuthentication
+        self.routingMode = routingMode
         self.tags = tags
     }
 }
@@ -4927,7 +6913,7 @@ public struct UpdateIntegrationInput: Swift.Sendable {
     public var integrationUri: Swift.String?
     /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER. Supported only for WebSocket APIs. WHEN_NO_MATCH passes the request body for unmapped content types through to the integration backend without transformation. NEVER rejects unmapped content types with an HTTP 415 Unsupported Media Type response. WHEN_NO_TEMPLATES allows pass-through when the integration has no content types mapped to templates. However, if there is at least one content type defined, unmapped content types will be rejected with the same HTTP 415 Unsupported Media Type response.
     public var passthroughBehavior: ApiGatewayV2ClientTypes.PassthroughBehavior?
-    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs.
+    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs. Supported values for Lambda proxy integrations are 1.0 and 2.0. For all other integrations, 1.0 is the only supported value. To learn more, see [Working with AWS Lambda proxy integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
     public var payloadFormatVersion: Swift.String?
     /// For WebSocket APIs, a key-value map specifying request parameters that are passed from the method request to the backend. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the backend. The method request parameter value must match the pattern of method.request.{location}.{name} , where {location} is querystring, path, or header; and {name} must be a valid and unique method request parameter name. For HTTP API integrations with a specified integrationSubtype, request parameters are a key-value map specifying parameters that are passed to AWS_PROXY integrations. You can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Working with AWS service integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html). For HTTP API integrations, without a specified integrationSubtype request parameters are a key-value map specifying how to transform HTTP requests before sending them to the backend. The key should follow the pattern <action>:<header|querystring|path>.<location> where action can be append, overwrite or remove. For values, you can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Transforming API requests and responses](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-parameter-mapping.html).
     public var requestParameters: [Swift.String: Swift.String]?
@@ -4962,8 +6948,7 @@ public struct UpdateIntegrationInput: Swift.Sendable {
         templateSelectionExpression: Swift.String? = nil,
         timeoutInMillis: Swift.Int? = nil,
         tlsConfig: ApiGatewayV2ClientTypes.TlsConfigInput? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.connectionId = connectionId
         self.connectionType = connectionType
@@ -5013,7 +6998,7 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
     public var integrationUri: Swift.String?
     /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER. Supported only for WebSocket APIs. WHEN_NO_MATCH passes the request body for unmapped content types through to the integration backend without transformation. NEVER rejects unmapped content types with an HTTP 415 Unsupported Media Type response. WHEN_NO_TEMPLATES allows pass-through when the integration has no content types mapped to templates. However, if there is at least one content type defined, unmapped content types will be rejected with the same HTTP 415 Unsupported Media Type response.
     public var passthroughBehavior: ApiGatewayV2ClientTypes.PassthroughBehavior?
-    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs.
+    /// Specifies the format of the payload sent to an integration. Required for HTTP APIs. Supported values for Lambda proxy integrations are 1.0 and 2.0. For all other integrations, 1.0 is the only supported value. To learn more, see [Working with AWS Lambda proxy integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-lambda.html).
     public var payloadFormatVersion: Swift.String?
     /// For WebSocket APIs, a key-value map specifying request parameters that are passed from the method request to the backend. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the backend. The method request parameter value must match the pattern of method.request.{location}.{name} , where {location} is querystring, path, or header; and {name} must be a valid and unique method request parameter name. For HTTP API integrations with a specified integrationSubtype, request parameters are a key-value map specifying parameters that are passed to AWS_PROXY integrations. You can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Working with AWS service integrations for HTTP APIs](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-develop-integrations-aws-services.html). For HTTP API integrations, without a specified integrationSubtype request parameters are a key-value map specifying how to transform HTTP requests before sending them to backend integrations. The key should follow the pattern <action>:<header|querystring|path>.<location>. The action can be append, overwrite or remove. For values, you can provide static values, or map request data, stage variables, or context variables that are evaluated at runtime. To learn more, see [Transforming API requests and responses](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-parameter-mapping.html).
     public var requestParameters: [Swift.String: Swift.String]?
@@ -5049,8 +7034,7 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
         templateSelectionExpression: Swift.String? = nil,
         timeoutInMillis: Swift.Int? = nil,
         tlsConfig: ApiGatewayV2ClientTypes.TlsConfig? = nil
-    )
-    {
+    ) {
         self.apiGatewayManaged = apiGatewayManaged
         self.connectionId = connectionId
         self.connectionType = connectionType
@@ -5105,8 +7089,7 @@ public struct UpdateIntegrationResponseInput: Swift.Sendable {
         responseParameters: [Swift.String: Swift.String]? = nil,
         responseTemplates: [Swift.String: Swift.String]? = nil,
         templateSelectionExpression: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.contentHandlingStrategy = contentHandlingStrategy
         self.integrationId = integrationId
@@ -5139,8 +7122,7 @@ public struct UpdateIntegrationResponseOutput: Swift.Sendable {
         responseParameters: [Swift.String: Swift.String]? = nil,
         responseTemplates: [Swift.String: Swift.String]? = nil,
         templateSelectionExpression: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandlingStrategy = contentHandlingStrategy
         self.integrationResponseId = integrationResponseId
         self.integrationResponseKey = integrationResponseKey
@@ -5174,8 +7156,7 @@ public struct UpdateModelInput: Swift.Sendable {
         modelId: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.contentType = contentType
         self.description = description
@@ -5203,13 +7184,282 @@ public struct UpdateModelOutput: Swift.Sendable {
         modelId: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.modelId = modelId
         self.name = name
         self.schema = schema
+    }
+}
+
+/// The request body for the patch operation.
+public struct UpdatePortalInput: Swift.Sendable {
+    /// The authorization of the portal.
+    public var authorization: ApiGatewayV2ClientTypes.Authorization?
+    /// Represents an endpoint configuration.
+    public var endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationRequest?
+    /// The ARNs of the portal products included in the portal.
+    public var includedPortalProductArns: [Swift.String]?
+    /// The logo URI.
+    public var logoUri: Swift.String?
+    /// Contains the content that is visible to portal consumers including the themes, display names, and description.
+    public var portalContent: ApiGatewayV2ClientTypes.PortalContent?
+    /// The portal identifier.
+    /// This member is required.
+    public var portalId: Swift.String?
+    /// The CloudWatch RUM app monitor name.
+    public var rumAppMonitorName: Swift.String?
+
+    public init(
+        authorization: ApiGatewayV2ClientTypes.Authorization? = nil,
+        endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationRequest? = nil,
+        includedPortalProductArns: [Swift.String]? = nil,
+        logoUri: Swift.String? = nil,
+        portalContent: ApiGatewayV2ClientTypes.PortalContent? = nil,
+        portalId: Swift.String? = nil,
+        rumAppMonitorName: Swift.String? = nil
+    ) {
+        self.authorization = authorization
+        self.endpointConfiguration = endpointConfiguration
+        self.includedPortalProductArns = includedPortalProductArns
+        self.logoUri = logoUri
+        self.portalContent = portalContent
+        self.portalId = portalId
+        self.rumAppMonitorName = rumAppMonitorName
+    }
+}
+
+public struct UpdatePortalOutput: Swift.Sendable {
+    /// The authorization for the portal.
+    public var authorization: ApiGatewayV2ClientTypes.Authorization?
+    /// The endpoint configuration.
+    public var endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse?
+    /// The ARNs of the portal products included in the portal.
+    public var includedPortalProductArns: [Swift.String]?
+    /// The timestamp when the portal was last modified.
+    public var lastModified: Foundation.Date?
+    /// The timestamp when the portal was last published.
+    public var lastPublished: Foundation.Date?
+    /// The description associated with the last time the portal was published.
+    public var lastPublishedDescription: Swift.String?
+    /// The ARN of the portal.
+    public var portalArn: Swift.String?
+    /// Contains the content that is visible to portal consumers including the themes, display names, and description.
+    public var portalContent: ApiGatewayV2ClientTypes.PortalContent?
+    /// The portal identifier.
+    public var portalId: Swift.String?
+    /// Represents the preview endpoint and the any possible error messages during preview generation.
+    public var preview: ApiGatewayV2ClientTypes.Preview?
+    /// The publishStatus.
+    public var publishStatus: ApiGatewayV2ClientTypes.PublishStatus?
+    /// The CloudWatch RUM app monitor name.
+    public var rumAppMonitorName: Swift.String?
+    /// The status exception information.
+    public var statusException: ApiGatewayV2ClientTypes.StatusException?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        authorization: ApiGatewayV2ClientTypes.Authorization? = nil,
+        endpointConfiguration: ApiGatewayV2ClientTypes.EndpointConfigurationResponse? = nil,
+        includedPortalProductArns: [Swift.String]? = nil,
+        lastModified: Foundation.Date? = nil,
+        lastPublished: Foundation.Date? = nil,
+        lastPublishedDescription: Swift.String? = nil,
+        portalArn: Swift.String? = nil,
+        portalContent: ApiGatewayV2ClientTypes.PortalContent? = nil,
+        portalId: Swift.String? = nil,
+        preview: ApiGatewayV2ClientTypes.Preview? = nil,
+        publishStatus: ApiGatewayV2ClientTypes.PublishStatus? = nil,
+        rumAppMonitorName: Swift.String? = nil,
+        statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.authorization = authorization
+        self.endpointConfiguration = endpointConfiguration
+        self.includedPortalProductArns = includedPortalProductArns
+        self.lastModified = lastModified
+        self.lastPublished = lastPublished
+        self.lastPublishedDescription = lastPublishedDescription
+        self.portalArn = portalArn
+        self.portalContent = portalContent
+        self.portalId = portalId
+        self.preview = preview
+        self.publishStatus = publishStatus
+        self.rumAppMonitorName = rumAppMonitorName
+        self.statusException = statusException
+        self.tags = tags
+    }
+}
+
+/// The request body for the patch operation.
+public struct UpdatePortalProductInput: Swift.Sendable {
+    /// The description.
+    public var description: Swift.String?
+    /// The displayName.
+    public var displayName: Swift.String?
+    /// The display order.
+    public var displayOrder: ApiGatewayV2ClientTypes.DisplayOrder?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        displayOrder: ApiGatewayV2ClientTypes.DisplayOrder? = nil,
+        portalProductId: Swift.String? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.displayOrder = displayOrder
+        self.portalProductId = portalProductId
+    }
+}
+
+public struct UpdatePortalProductOutput: Swift.Sendable {
+    /// The description of the portal product.
+    public var description: Swift.String?
+    /// The display name of a portal product.
+    public var displayName: Swift.String?
+    /// The display order that the portal products will appear in a portal.
+    public var displayOrder: ApiGatewayV2ClientTypes.DisplayOrder?
+    /// The timestamp when the portal product was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the portal product.
+    public var portalProductArn: Swift.String?
+    /// The portal product identifier.
+    public var portalProductId: Swift.String?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        displayOrder: ApiGatewayV2ClientTypes.DisplayOrder? = nil,
+        lastModified: Foundation.Date? = nil,
+        portalProductArn: Swift.String? = nil,
+        portalProductId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.displayOrder = displayOrder
+        self.lastModified = lastModified
+        self.portalProductArn = portalProductArn
+        self.portalProductId = portalProductId
+        self.tags = tags
+    }
+}
+
+/// The request body for the patch operation.
+public struct UpdateProductPageInput: Swift.Sendable {
+    /// The content of the product page.
+    public var displayContent: ApiGatewayV2ClientTypes.DisplayContent?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The portal product identifier.
+    /// This member is required.
+    public var productPageId: Swift.String?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.DisplayContent? = nil,
+        portalProductId: Swift.String? = nil,
+        productPageId: Swift.String? = nil
+    ) {
+        self.displayContent = displayContent
+        self.portalProductId = portalProductId
+        self.productPageId = productPageId
+    }
+}
+
+public struct UpdateProductPageOutput: Swift.Sendable {
+    /// The content of the product page.
+    public var displayContent: ApiGatewayV2ClientTypes.DisplayContent?
+    /// The timestamp when the product page was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the product page.
+    public var productPageArn: Swift.String?
+    /// The product page identifier.
+    public var productPageId: Swift.String?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.DisplayContent? = nil,
+        lastModified: Foundation.Date? = nil,
+        productPageArn: Swift.String? = nil,
+        productPageId: Swift.String? = nil
+    ) {
+        self.displayContent = displayContent
+        self.lastModified = lastModified
+        self.productPageArn = productPageArn
+        self.productPageId = productPageId
+    }
+}
+
+/// The request body for the patch operation.
+public struct UpdateProductRestEndpointPageInput: Swift.Sendable {
+    /// The display content.
+    public var displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContent?
+    /// The portal product identifier.
+    /// This member is required.
+    public var portalProductId: Swift.String?
+    /// The product REST endpoint identifier.
+    /// This member is required.
+    public var productRestEndpointPageId: Swift.String?
+    /// The try it state of a product REST endpoint page.
+    public var tryItState: ApiGatewayV2ClientTypes.TryItState?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContent? = nil,
+        portalProductId: Swift.String? = nil,
+        productRestEndpointPageId: Swift.String? = nil,
+        tryItState: ApiGatewayV2ClientTypes.TryItState? = nil
+    ) {
+        self.displayContent = displayContent
+        self.portalProductId = portalProductId
+        self.productRestEndpointPageId = productRestEndpointPageId
+        self.tryItState = tryItState
+    }
+}
+
+public struct UpdateProductRestEndpointPageOutput: Swift.Sendable {
+    /// The content of the product REST endpoint page.
+    public var displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse?
+    /// The timestamp when the product REST endpoint page was last modified.
+    public var lastModified: Foundation.Date?
+    /// The ARN of the product REST endpoint page.
+    public var productRestEndpointPageArn: Swift.String?
+    /// The product REST endpoint page identifier.
+    public var productRestEndpointPageId: Swift.String?
+    /// The REST endpoint identifier.
+    public var restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier?
+    /// The status.
+    public var status: ApiGatewayV2ClientTypes.Status?
+    /// The status exception information.
+    public var statusException: ApiGatewayV2ClientTypes.StatusException?
+    /// The try it state of a product REST endpoint page.
+    public var tryItState: ApiGatewayV2ClientTypes.TryItState?
+
+    public init(
+        displayContent: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse? = nil,
+        lastModified: Foundation.Date? = nil,
+        productRestEndpointPageArn: Swift.String? = nil,
+        productRestEndpointPageId: Swift.String? = nil,
+        restEndpointIdentifier: ApiGatewayV2ClientTypes.RestEndpointIdentifier? = nil,
+        status: ApiGatewayV2ClientTypes.Status? = nil,
+        statusException: ApiGatewayV2ClientTypes.StatusException? = nil,
+        tryItState: ApiGatewayV2ClientTypes.TryItState? = nil
+    ) {
+        self.displayContent = displayContent
+        self.lastModified = lastModified
+        self.productRestEndpointPageArn = productRestEndpointPageArn
+        self.productRestEndpointPageId = productRestEndpointPageId
+        self.restEndpointIdentifier = restEndpointIdentifier
+        self.status = status
+        self.statusException = statusException
+        self.tryItState = tryItState
     }
 }
 
@@ -5258,8 +7508,7 @@ public struct UpdateRouteInput: Swift.Sendable {
         routeKey: Swift.String? = nil,
         routeResponseSelectionExpression: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
@@ -5318,8 +7567,7 @@ public struct UpdateRouteOutput: Swift.Sendable {
         routeKey: Swift.String? = nil,
         routeResponseSelectionExpression: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiGatewayManaged = apiGatewayManaged
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
@@ -5364,8 +7612,7 @@ public struct UpdateRouteResponseInput: Swift.Sendable {
         routeId: Swift.String? = nil,
         routeResponseId: Swift.String? = nil,
         routeResponseKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiId = apiId
         self.modelSelectionExpression = modelSelectionExpression
         self.responseModels = responseModels
@@ -5394,8 +7641,7 @@ public struct UpdateRouteResponseOutput: Swift.Sendable {
         responseParameters: [Swift.String: ApiGatewayV2ClientTypes.ParameterConstraints]? = nil,
         routeResponseId: Swift.String? = nil,
         routeResponseKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.modelSelectionExpression = modelSelectionExpression
         self.responseModels = responseModels
         self.responseParameters = responseParameters
@@ -5440,8 +7686,7 @@ public struct UpdateStageInput: Swift.Sendable {
         routeSettings: [Swift.String: ApiGatewayV2ClientTypes.RouteSettings]? = nil,
         stageName: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.apiId = apiId
         self.autoDeploy = autoDeploy
@@ -5500,8 +7745,7 @@ public struct UpdateStageOutput: Swift.Sendable {
         stageName: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.apiGatewayManaged = apiGatewayManaged
         self.autoDeploy = autoDeploy
@@ -5530,8 +7774,7 @@ public struct UpdateVpcLinkInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         vpcLinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.vpcLinkId = vpcLinkId
     }
@@ -5567,8 +7810,7 @@ public struct UpdateVpcLinkOutput: Swift.Sendable {
         vpcLinkStatus: ApiGatewayV2ClientTypes.VpcLinkStatus? = nil,
         vpcLinkStatusMessage: Swift.String? = nil,
         vpcLinkVersion: ApiGatewayV2ClientTypes.VpcLinkVersion? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.name = name
         self.securityGroupIds = securityGroupIds
@@ -5658,6 +7900,40 @@ extension CreateModelInput {
     }
 }
 
+extension CreatePortalInput {
+
+    static func urlPathProvider(_ value: CreatePortalInput) -> Swift.String? {
+        return "/v2/portals"
+    }
+}
+
+extension CreatePortalProductInput {
+
+    static func urlPathProvider(_ value: CreatePortalProductInput) -> Swift.String? {
+        return "/v2/portalproducts"
+    }
+}
+
+extension CreateProductPageInput {
+
+    static func urlPathProvider(_ value: CreateProductPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productpages"
+    }
+}
+
+extension CreateProductRestEndpointPageInput {
+
+    static func urlPathProvider(_ value: CreateProductRestEndpointPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productrestendpointpages"
+    }
+}
+
 extension CreateRouteInput {
 
     static func urlPathProvider(_ value: CreateRouteInput) -> Swift.String? {
@@ -5678,6 +7954,28 @@ extension CreateRouteResponseInput {
             return nil
         }
         return "/v2/apis/\(apiId.urlPercentEncoding())/routes/\(routeId.urlPercentEncoding())/routeresponses"
+    }
+}
+
+extension CreateRoutingRuleInput {
+
+    static func urlPathProvider(_ value: CreateRoutingRuleInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/v2/domainnames/\(domainName.urlPercentEncoding())/routingrules"
+    }
+}
+
+extension CreateRoutingRuleInput {
+
+    static func queryItemProvider(_ value: CreateRoutingRuleInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
     }
 }
 
@@ -5822,6 +8120,62 @@ extension DeleteModelInput {
     }
 }
 
+extension DeletePortalInput {
+
+    static func urlPathProvider(_ value: DeletePortalInput) -> Swift.String? {
+        guard let portalId = value.portalId else {
+            return nil
+        }
+        return "/v2/portals/\(portalId.urlPercentEncoding())"
+    }
+}
+
+extension DeletePortalProductInput {
+
+    static func urlPathProvider(_ value: DeletePortalProductInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())"
+    }
+}
+
+extension DeletePortalProductSharingPolicyInput {
+
+    static func urlPathProvider(_ value: DeletePortalProductSharingPolicyInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/sharingpolicy"
+    }
+}
+
+extension DeleteProductPageInput {
+
+    static func urlPathProvider(_ value: DeleteProductPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        guard let productPageId = value.productPageId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productpages/\(productPageId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteProductRestEndpointPageInput {
+
+    static func urlPathProvider(_ value: DeleteProductRestEndpointPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        guard let productRestEndpointPageId = value.productRestEndpointPageId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productrestendpointpages/\(productRestEndpointPageId.urlPercentEncoding())"
+    }
+}
+
 extension DeleteRouteInput {
 
     static func urlPathProvider(_ value: DeleteRouteInput) -> Swift.String? {
@@ -5883,6 +8237,31 @@ extension DeleteRouteSettingsInput {
     }
 }
 
+extension DeleteRoutingRuleInput {
+
+    static func urlPathProvider(_ value: DeleteRoutingRuleInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let routingRuleId = value.routingRuleId else {
+            return nil
+        }
+        return "/v2/domainnames/\(domainName.urlPercentEncoding())/routingrules/\(routingRuleId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteRoutingRuleInput {
+
+    static func queryItemProvider(_ value: DeleteRoutingRuleInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteStageInput {
 
     static func urlPathProvider(_ value: DeleteStageInput) -> Swift.String? {
@@ -5903,6 +8282,16 @@ extension DeleteVpcLinkInput {
             return nil
         }
         return "/v2/vpclinks/\(vpcLinkId.urlPercentEncoding())"
+    }
+}
+
+extension DisablePortalInput {
+
+    static func urlPathProvider(_ value: DisablePortalInput) -> Swift.String? {
+        guard let portalId = value.portalId else {
+            return nil
+        }
+        return "/v2/portals/\(portalId.urlPercentEncoding())/publish"
     }
 }
 
@@ -6264,6 +8653,102 @@ extension GetModelTemplateInput {
     }
 }
 
+extension GetPortalInput {
+
+    static func urlPathProvider(_ value: GetPortalInput) -> Swift.String? {
+        guard let portalId = value.portalId else {
+            return nil
+        }
+        return "/v2/portals/\(portalId.urlPercentEncoding())"
+    }
+}
+
+extension GetPortalProductInput {
+
+    static func urlPathProvider(_ value: GetPortalProductInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())"
+    }
+}
+
+extension GetPortalProductInput {
+
+    static func queryItemProvider(_ value: GetPortalProductInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let resourceOwnerAccountId = value.resourceOwnerAccountId {
+            let resourceOwnerAccountIdQueryItem = Smithy.URIQueryItem(name: "resourceOwnerAccountId".urlPercentEncoding(), value: Swift.String(resourceOwnerAccountId).urlPercentEncoding())
+            items.append(resourceOwnerAccountIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetPortalProductSharingPolicyInput {
+
+    static func urlPathProvider(_ value: GetPortalProductSharingPolicyInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/sharingpolicy"
+    }
+}
+
+extension GetProductPageInput {
+
+    static func urlPathProvider(_ value: GetProductPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        guard let productPageId = value.productPageId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productpages/\(productPageId.urlPercentEncoding())"
+    }
+}
+
+extension GetProductPageInput {
+
+    static func queryItemProvider(_ value: GetProductPageInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let resourceOwnerAccountId = value.resourceOwnerAccountId {
+            let resourceOwnerAccountIdQueryItem = Smithy.URIQueryItem(name: "resourceOwnerAccountId".urlPercentEncoding(), value: Swift.String(resourceOwnerAccountId).urlPercentEncoding())
+            items.append(resourceOwnerAccountIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetProductRestEndpointPageInput {
+
+    static func urlPathProvider(_ value: GetProductRestEndpointPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        guard let productRestEndpointPageId = value.productRestEndpointPageId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productrestendpointpages/\(productRestEndpointPageId.urlPercentEncoding())"
+    }
+}
+
+extension GetProductRestEndpointPageInput {
+
+    static func queryItemProvider(_ value: GetProductRestEndpointPageInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let resourceOwnerAccountId = value.resourceOwnerAccountId {
+            let resourceOwnerAccountIdQueryItem = Smithy.URIQueryItem(name: "resourceOwnerAccountId".urlPercentEncoding(), value: Swift.String(resourceOwnerAccountId).urlPercentEncoding())
+            items.append(resourceOwnerAccountIdQueryItem)
+        }
+        if let includeRawDisplayContent = value.includeRawDisplayContent {
+            let includeRawDisplayContentQueryItem = Smithy.URIQueryItem(name: "includeRawDisplayContent".urlPercentEncoding(), value: Swift.String(includeRawDisplayContent).urlPercentEncoding())
+            items.append(includeRawDisplayContentQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetRouteInput {
 
     static func urlPathProvider(_ value: GetRouteInput) -> Swift.String? {
@@ -6343,6 +8828,31 @@ extension GetRoutesInput {
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetRoutingRuleInput {
+
+    static func urlPathProvider(_ value: GetRoutingRuleInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let routingRuleId = value.routingRuleId else {
+            return nil
+        }
+        return "/v2/domainnames/\(domainName.urlPercentEncoding())/routingrules/\(routingRuleId.urlPercentEncoding())"
+    }
+}
+
+extension GetRoutingRuleInput {
+
+    static func queryItemProvider(_ value: GetRoutingRuleInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
         }
         return items
     }
@@ -6448,6 +8958,201 @@ extension ImportApiInput {
         if let basepath = value.basepath {
             let basepathQueryItem = Smithy.URIQueryItem(name: "basepath".urlPercentEncoding(), value: Swift.String(basepath).urlPercentEncoding())
             items.append(basepathQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListPortalProductsInput {
+
+    static func urlPathProvider(_ value: ListPortalProductsInput) -> Swift.String? {
+        return "/v2/portalproducts"
+    }
+}
+
+extension ListPortalProductsInput {
+
+    static func queryItemProvider(_ value: ListPortalProductsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let resourceOwner = value.resourceOwner {
+            let resourceOwnerQueryItem = Smithy.URIQueryItem(name: "resourceOwner".urlPercentEncoding(), value: Swift.String(resourceOwner).urlPercentEncoding())
+            items.append(resourceOwnerQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListPortalsInput {
+
+    static func urlPathProvider(_ value: ListPortalsInput) -> Swift.String? {
+        return "/v2/portals"
+    }
+}
+
+extension ListPortalsInput {
+
+    static func queryItemProvider(_ value: ListPortalsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListProductPagesInput {
+
+    static func urlPathProvider(_ value: ListProductPagesInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productpages"
+    }
+}
+
+extension ListProductPagesInput {
+
+    static func queryItemProvider(_ value: ListProductPagesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let resourceOwnerAccountId = value.resourceOwnerAccountId {
+            let resourceOwnerAccountIdQueryItem = Smithy.URIQueryItem(name: "resourceOwnerAccountId".urlPercentEncoding(), value: Swift.String(resourceOwnerAccountId).urlPercentEncoding())
+            items.append(resourceOwnerAccountIdQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListProductRestEndpointPagesInput {
+
+    static func urlPathProvider(_ value: ListProductRestEndpointPagesInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productrestendpointpages"
+    }
+}
+
+extension ListProductRestEndpointPagesInput {
+
+    static func queryItemProvider(_ value: ListProductRestEndpointPagesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let resourceOwnerAccountId = value.resourceOwnerAccountId {
+            let resourceOwnerAccountIdQueryItem = Smithy.URIQueryItem(name: "resourceOwnerAccountId".urlPercentEncoding(), value: Swift.String(resourceOwnerAccountId).urlPercentEncoding())
+            items.append(resourceOwnerAccountIdQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListRoutingRulesInput {
+
+    static func urlPathProvider(_ value: ListRoutingRulesInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/v2/domainnames/\(domainName.urlPercentEncoding())/routingrules"
+    }
+}
+
+extension ListRoutingRulesInput {
+
+    static func queryItemProvider(_ value: ListRoutingRulesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension PreviewPortalInput {
+
+    static func urlPathProvider(_ value: PreviewPortalInput) -> Swift.String? {
+        guard let portalId = value.portalId else {
+            return nil
+        }
+        return "/v2/portals/\(portalId.urlPercentEncoding())/preview"
+    }
+}
+
+extension PublishPortalInput {
+
+    static func urlPathProvider(_ value: PublishPortalInput) -> Swift.String? {
+        guard let portalId = value.portalId else {
+            return nil
+        }
+        return "/v2/portals/\(portalId.urlPercentEncoding())/publish"
+    }
+}
+
+extension PutPortalProductSharingPolicyInput {
+
+    static func urlPathProvider(_ value: PutPortalProductSharingPolicyInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/sharingpolicy"
+    }
+}
+
+extension PutRoutingRuleInput {
+
+    static func urlPathProvider(_ value: PutRoutingRuleInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let routingRuleId = value.routingRuleId else {
+            return nil
+        }
+        return "/v2/domainnames/\(domainName.urlPercentEncoding())/routingrules/\(routingRuleId.urlPercentEncoding())"
+    }
+}
+
+extension PutRoutingRuleInput {
+
+    static func queryItemProvider(_ value: PutRoutingRuleInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
         }
         return items
     }
@@ -6629,6 +9334,52 @@ extension UpdateModelInput {
     }
 }
 
+extension UpdatePortalInput {
+
+    static func urlPathProvider(_ value: UpdatePortalInput) -> Swift.String? {
+        guard let portalId = value.portalId else {
+            return nil
+        }
+        return "/v2/portals/\(portalId.urlPercentEncoding())"
+    }
+}
+
+extension UpdatePortalProductInput {
+
+    static func urlPathProvider(_ value: UpdatePortalProductInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateProductPageInput {
+
+    static func urlPathProvider(_ value: UpdateProductPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        guard let productPageId = value.productPageId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productpages/\(productPageId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateProductRestEndpointPageInput {
+
+    static func urlPathProvider(_ value: UpdateProductRestEndpointPageInput) -> Swift.String? {
+        guard let portalProductId = value.portalProductId else {
+            return nil
+        }
+        guard let productRestEndpointPageId = value.productRestEndpointPageId else {
+            return nil
+        }
+        return "/v2/portalproducts/\(portalProductId.urlPercentEncoding())/productrestendpointpages/\(productRestEndpointPageId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateRouteInput {
 
     static func urlPathProvider(_ value: UpdateRouteInput) -> Swift.String? {
@@ -6691,6 +9442,7 @@ extension CreateApiInput {
         try writer["description"].write(value.description)
         try writer["disableExecuteApiEndpoint"].write(value.disableExecuteApiEndpoint)
         try writer["disableSchemaValidation"].write(value.disableSchemaValidation)
+        try writer["ipAddressType"].write(value.ipAddressType)
         try writer["name"].write(value.name)
         try writer["protocolType"].write(value.protocolType)
         try writer["routeKey"].write(value.routeKey)
@@ -6744,6 +9496,7 @@ extension CreateDomainNameInput {
         try writer["domainName"].write(value.domainName)
         try writer["domainNameConfigurations"].writeList(value.domainNameConfigurations, memberWritingClosure: ApiGatewayV2ClientTypes.DomainNameConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["mutualTlsAuthentication"].write(value.mutualTlsAuthentication, with: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput.write(value:to:))
+        try writer["routingMode"].write(value.routingMode)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -6795,6 +9548,48 @@ extension CreateModelInput {
     }
 }
 
+extension CreatePortalInput {
+
+    static func write(value: CreatePortalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authorization"].write(value.authorization, with: ApiGatewayV2ClientTypes.Authorization.write(value:to:))
+        try writer["endpointConfiguration"].write(value.endpointConfiguration, with: ApiGatewayV2ClientTypes.EndpointConfigurationRequest.write(value:to:))
+        try writer["includedPortalProductArns"].writeList(value.includedPortalProductArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["logoUri"].write(value.logoUri)
+        try writer["portalContent"].write(value.portalContent, with: ApiGatewayV2ClientTypes.PortalContent.write(value:to:))
+        try writer["rumAppMonitorName"].write(value.rumAppMonitorName)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreatePortalProductInput {
+
+    static func write(value: CreatePortalProductInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateProductPageInput {
+
+    static func write(value: CreateProductPageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["displayContent"].write(value.displayContent, with: ApiGatewayV2ClientTypes.DisplayContent.write(value:to:))
+    }
+}
+
+extension CreateProductRestEndpointPageInput {
+
+    static func write(value: CreateProductRestEndpointPageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["displayContent"].write(value.displayContent, with: ApiGatewayV2ClientTypes.EndpointDisplayContent.write(value:to:))
+        try writer["restEndpointIdentifier"].write(value.restEndpointIdentifier, with: ApiGatewayV2ClientTypes.RestEndpointIdentifier.write(value:to:))
+        try writer["tryItState"].write(value.tryItState)
+    }
+}
+
 extension CreateRouteInput {
 
     static func write(value: CreateRouteInput?, to writer: SmithyJSON.Writer) throws {
@@ -6821,6 +9616,16 @@ extension CreateRouteResponseInput {
         try writer["responseModels"].writeMap(value.responseModels, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["responseParameters"].writeMap(value.responseParameters, valueWritingClosure: ApiGatewayV2ClientTypes.ParameterConstraints.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["routeResponseKey"].write(value.routeResponseKey)
+    }
+}
+
+extension CreateRoutingRuleInput {
+
+    static func write(value: CreateRoutingRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actions"].writeList(value.actions, memberWritingClosure: ApiGatewayV2ClientTypes.RoutingRuleAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["conditions"].writeList(value.conditions, memberWritingClosure: ApiGatewayV2ClientTypes.RoutingRuleCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["priority"].write(value.priority)
     }
 }
 
@@ -6860,6 +9665,32 @@ extension ImportApiInput {
     }
 }
 
+extension PublishPortalInput {
+
+    static func write(value: PublishPortalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+    }
+}
+
+extension PutPortalProductSharingPolicyInput {
+
+    static func write(value: PutPortalProductSharingPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["policyDocument"].write(value.policyDocument)
+    }
+}
+
+extension PutRoutingRuleInput {
+
+    static func write(value: PutRoutingRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actions"].writeList(value.actions, memberWritingClosure: ApiGatewayV2ClientTypes.RoutingRuleAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["conditions"].writeList(value.conditions, memberWritingClosure: ApiGatewayV2ClientTypes.RoutingRuleCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["priority"].write(value.priority)
+    }
+}
+
 extension ReimportApiInput {
 
     static func write(value: ReimportApiInput?, to writer: SmithyJSON.Writer) throws {
@@ -6886,6 +9717,7 @@ extension UpdateApiInput {
         try writer["description"].write(value.description)
         try writer["disableExecuteApiEndpoint"].write(value.disableExecuteApiEndpoint)
         try writer["disableSchemaValidation"].write(value.disableSchemaValidation)
+        try writer["ipAddressType"].write(value.ipAddressType)
         try writer["name"].write(value.name)
         try writer["routeKey"].write(value.routeKey)
         try writer["routeSelectionExpression"].write(value.routeSelectionExpression)
@@ -6935,6 +9767,7 @@ extension UpdateDomainNameInput {
         guard let value else { return }
         try writer["domainNameConfigurations"].writeList(value.domainNameConfigurations, memberWritingClosure: ApiGatewayV2ClientTypes.DomainNameConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["mutualTlsAuthentication"].write(value.mutualTlsAuthentication, with: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput.write(value:to:))
+        try writer["routingMode"].write(value.routingMode)
     }
 }
 
@@ -6982,6 +9815,46 @@ extension UpdateModelInput {
         try writer["description"].write(value.description)
         try writer["name"].write(value.name)
         try writer["schema"].write(value.schema)
+    }
+}
+
+extension UpdatePortalInput {
+
+    static func write(value: UpdatePortalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authorization"].write(value.authorization, with: ApiGatewayV2ClientTypes.Authorization.write(value:to:))
+        try writer["endpointConfiguration"].write(value.endpointConfiguration, with: ApiGatewayV2ClientTypes.EndpointConfigurationRequest.write(value:to:))
+        try writer["includedPortalProductArns"].writeList(value.includedPortalProductArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["logoUri"].write(value.logoUri)
+        try writer["portalContent"].write(value.portalContent, with: ApiGatewayV2ClientTypes.PortalContent.write(value:to:))
+        try writer["rumAppMonitorName"].write(value.rumAppMonitorName)
+    }
+}
+
+extension UpdatePortalProductInput {
+
+    static func write(value: UpdatePortalProductInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["displayOrder"].write(value.displayOrder, with: ApiGatewayV2ClientTypes.DisplayOrder.write(value:to:))
+    }
+}
+
+extension UpdateProductPageInput {
+
+    static func write(value: UpdateProductPageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["displayContent"].write(value.displayContent, with: ApiGatewayV2ClientTypes.DisplayContent.write(value:to:))
+    }
+}
+
+extension UpdateProductRestEndpointPageInput {
+
+    static func write(value: UpdateProductRestEndpointPageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["displayContent"].write(value.displayContent, with: ApiGatewayV2ClientTypes.EndpointDisplayContent.write(value:to:))
+        try writer["tryItState"].write(value.tryItState)
     }
 }
 
@@ -7054,6 +9927,7 @@ extension CreateApiOutput {
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
         value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
         value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.protocolType = try reader["protocolType"].readIfPresent()
         value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent()
@@ -7127,8 +10001,10 @@ extension CreateDomainNameOutput {
         var value = CreateDomainNameOutput()
         value.apiMappingSelectionExpression = try reader["apiMappingSelectionExpression"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
         value.domainNameConfigurations = try reader["domainNameConfigurations"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.DomainNameConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: ApiGatewayV2ClientTypes.MutualTlsAuthentication.read(from:))
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -7198,6 +10074,82 @@ extension CreateModelOutput {
     }
 }
 
+extension CreatePortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreatePortalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreatePortalOutput()
+        value.authorization = try reader["authorization"].readIfPresent(with: ApiGatewayV2ClientTypes.Authorization.read(from:))
+        value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointConfigurationResponse.read(from:))
+        value.includedPortalProductArns = try reader["includedPortalProductArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublished = try reader["lastPublished"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublishedDescription = try reader["lastPublishedDescription"].readIfPresent()
+        value.portalArn = try reader["portalArn"].readIfPresent()
+        value.portalContent = try reader["portalContent"].readIfPresent(with: ApiGatewayV2ClientTypes.PortalContent.read(from:))
+        value.portalId = try reader["portalId"].readIfPresent()
+        value.publishStatus = try reader["publishStatus"].readIfPresent()
+        value.rumAppMonitorName = try reader["rumAppMonitorName"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreatePortalProductOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreatePortalProductOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreatePortalProductOutput()
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.displayOrder = try reader["displayOrder"].readIfPresent(with: ApiGatewayV2ClientTypes.DisplayOrder.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.portalProductArn = try reader["portalProductArn"].readIfPresent()
+        value.portalProductId = try reader["portalProductId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateProductPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateProductPageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateProductPageOutput()
+        value.displayContent = try reader["displayContent"].readIfPresent(with: ApiGatewayV2ClientTypes.DisplayContent.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.productPageArn = try reader["productPageArn"].readIfPresent()
+        value.productPageId = try reader["productPageId"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateProductRestEndpointPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateProductRestEndpointPageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateProductRestEndpointPageOutput()
+        value.displayContent = try reader["displayContent"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.productRestEndpointPageArn = try reader["productRestEndpointPageArn"].readIfPresent()
+        value.productRestEndpointPageId = try reader["productRestEndpointPageId"].readIfPresent()
+        value.restEndpointIdentifier = try reader["restEndpointIdentifier"].readIfPresent(with: ApiGatewayV2ClientTypes.RestEndpointIdentifier.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tryItState = try reader["tryItState"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateRouteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRouteOutput {
@@ -7234,6 +10186,22 @@ extension CreateRouteResponseOutput {
         value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: ApiGatewayV2ClientTypes.ParameterConstraints.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.routeResponseId = try reader["routeResponseId"].readIfPresent()
         value.routeResponseKey = try reader["routeResponseKey"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateRoutingRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRoutingRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRoutingRuleOutput()
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.priority = try reader["priority"].readIfPresent()
+        value.routingRuleArn = try reader["routingRuleArn"].readIfPresent()
+        value.routingRuleId = try reader["routingRuleId"].readIfPresent()
         return value
     }
 }
@@ -7353,6 +10321,41 @@ extension DeleteModelOutput {
     }
 }
 
+extension DeletePortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePortalOutput {
+        return DeletePortalOutput()
+    }
+}
+
+extension DeletePortalProductOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePortalProductOutput {
+        return DeletePortalProductOutput()
+    }
+}
+
+extension DeletePortalProductSharingPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePortalProductSharingPolicyOutput {
+        return DeletePortalProductSharingPolicyOutput()
+    }
+}
+
+extension DeleteProductPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteProductPageOutput {
+        return DeleteProductPageOutput()
+    }
+}
+
+extension DeleteProductRestEndpointPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteProductRestEndpointPageOutput {
+        return DeleteProductRestEndpointPageOutput()
+    }
+}
+
 extension DeleteRouteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRouteOutput {
@@ -7381,6 +10384,13 @@ extension DeleteRouteSettingsOutput {
     }
 }
 
+extension DeleteRoutingRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRoutingRuleOutput {
+        return DeleteRoutingRuleOutput()
+    }
+}
+
 extension DeleteStageOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteStageOutput {
@@ -7392,6 +10402,13 @@ extension DeleteVpcLinkOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteVpcLinkOutput {
         return DeleteVpcLinkOutput()
+    }
+}
+
+extension DisablePortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisablePortalOutput {
+        return DisablePortalOutput()
     }
 }
 
@@ -7428,6 +10445,7 @@ extension GetApiOutput {
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
         value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
         value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.protocolType = try reader["protocolType"].readIfPresent()
         value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent()
@@ -7553,8 +10571,10 @@ extension GetDomainNameOutput {
         var value = GetDomainNameOutput()
         value.apiMappingSelectionExpression = try reader["apiMappingSelectionExpression"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
         value.domainNameConfigurations = try reader["domainNameConfigurations"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.DomainNameConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: ApiGatewayV2ClientTypes.MutualTlsAuthentication.read(from:))
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -7688,6 +10708,97 @@ extension GetModelTemplateOutput {
     }
 }
 
+extension GetPortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPortalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPortalOutput()
+        value.authorization = try reader["authorization"].readIfPresent(with: ApiGatewayV2ClientTypes.Authorization.read(from:))
+        value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointConfigurationResponse.read(from:))
+        value.includedPortalProductArns = try reader["includedPortalProductArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublished = try reader["lastPublished"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublishedDescription = try reader["lastPublishedDescription"].readIfPresent()
+        value.portalArn = try reader["portalArn"].readIfPresent()
+        value.portalContent = try reader["portalContent"].readIfPresent(with: ApiGatewayV2ClientTypes.PortalContent.read(from:))
+        value.portalId = try reader["portalId"].readIfPresent()
+        value.preview = try reader["preview"].readIfPresent(with: ApiGatewayV2ClientTypes.Preview.read(from:))
+        value.publishStatus = try reader["publishStatus"].readIfPresent()
+        value.rumAppMonitorName = try reader["rumAppMonitorName"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetPortalProductOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPortalProductOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPortalProductOutput()
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.displayOrder = try reader["displayOrder"].readIfPresent(with: ApiGatewayV2ClientTypes.DisplayOrder.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.portalProductArn = try reader["portalProductArn"].readIfPresent()
+        value.portalProductId = try reader["portalProductId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetPortalProductSharingPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPortalProductSharingPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPortalProductSharingPolicyOutput()
+        value.policyDocument = try reader["policyDocument"].readIfPresent()
+        value.portalProductId = try reader["portalProductId"].readIfPresent()
+        return value
+    }
+}
+
+extension GetProductPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetProductPageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetProductPageOutput()
+        value.displayContent = try reader["displayContent"].readIfPresent(with: ApiGatewayV2ClientTypes.DisplayContent.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.productPageArn = try reader["productPageArn"].readIfPresent()
+        value.productPageId = try reader["productPageId"].readIfPresent()
+        return value
+    }
+}
+
+extension GetProductRestEndpointPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetProductRestEndpointPageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetProductRestEndpointPageOutput()
+        value.displayContent = try reader["displayContent"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.productRestEndpointPageArn = try reader["productRestEndpointPageArn"].readIfPresent()
+        value.productRestEndpointPageId = try reader["productRestEndpointPageId"].readIfPresent()
+        value.rawDisplayContent = try reader["rawDisplayContent"].readIfPresent()
+        value.restEndpointIdentifier = try reader["restEndpointIdentifier"].readIfPresent(with: ApiGatewayV2ClientTypes.RestEndpointIdentifier.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tryItState = try reader["tryItState"].readIfPresent()
+        return value
+    }
+}
+
 extension GetRouteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRouteOutput {
@@ -7750,6 +10861,22 @@ extension GetRoutesOutput {
         var value = GetRoutesOutput()
         value.items = try reader["items"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.Route.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetRoutingRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRoutingRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRoutingRuleOutput()
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.priority = try reader["priority"].readIfPresent()
+        value.routingRuleArn = try reader["routingRuleArn"].readIfPresent()
+        value.routingRuleId = try reader["routingRuleId"].readIfPresent()
         return value
     }
 }
@@ -7854,12 +10981,115 @@ extension ImportApiOutput {
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
         value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
         value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.protocolType = try reader["protocolType"].readIfPresent()
         value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent()
         value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListPortalProductsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPortalProductsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPortalProductsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.PortalProductSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListPortalsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPortalsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPortalsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.PortalSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListProductPagesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListProductPagesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListProductPagesOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.ProductPageSummaryNoBody.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListProductRestEndpointPagesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListProductRestEndpointPagesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListProductRestEndpointPagesOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.ProductRestEndpointPageSummaryNoBody.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListRoutingRulesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRoutingRulesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRoutingRulesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.routingRules = try reader["routingRules"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PreviewPortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PreviewPortalOutput {
+        return PreviewPortalOutput()
+    }
+}
+
+extension PublishPortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PublishPortalOutput {
+        return PublishPortalOutput()
+    }
+}
+
+extension PutPortalProductSharingPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutPortalProductSharingPolicyOutput {
+        return PutPortalProductSharingPolicyOutput()
+    }
+}
+
+extension PutRoutingRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutRoutingRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutRoutingRuleOutput()
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.priority = try reader["priority"].readIfPresent()
+        value.routingRuleArn = try reader["routingRuleArn"].readIfPresent()
+        value.routingRuleId = try reader["routingRuleId"].readIfPresent()
         return value
     }
 }
@@ -7881,6 +11111,7 @@ extension ReimportApiOutput {
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
         value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
         value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.protocolType = try reader["protocolType"].readIfPresent()
         value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent()
@@ -7929,6 +11160,7 @@ extension UpdateApiOutput {
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
         value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
         value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.protocolType = try reader["protocolType"].readIfPresent()
         value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent()
@@ -8002,8 +11234,10 @@ extension UpdateDomainNameOutput {
         var value = UpdateDomainNameOutput()
         value.apiMappingSelectionExpression = try reader["apiMappingSelectionExpression"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
         value.domainNameConfigurations = try reader["domainNameConfigurations"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.DomainNameConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: ApiGatewayV2ClientTypes.MutualTlsAuthentication.read(from:))
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -8069,6 +11303,83 @@ extension UpdateModelOutput {
         value.modelId = try reader["modelId"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.schema = try reader["schema"].readIfPresent()
+        return value
+    }
+}
+
+extension UpdatePortalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdatePortalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdatePortalOutput()
+        value.authorization = try reader["authorization"].readIfPresent(with: ApiGatewayV2ClientTypes.Authorization.read(from:))
+        value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointConfigurationResponse.read(from:))
+        value.includedPortalProductArns = try reader["includedPortalProductArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublished = try reader["lastPublished"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublishedDescription = try reader["lastPublishedDescription"].readIfPresent()
+        value.portalArn = try reader["portalArn"].readIfPresent()
+        value.portalContent = try reader["portalContent"].readIfPresent(with: ApiGatewayV2ClientTypes.PortalContent.read(from:))
+        value.portalId = try reader["portalId"].readIfPresent()
+        value.preview = try reader["preview"].readIfPresent(with: ApiGatewayV2ClientTypes.Preview.read(from:))
+        value.publishStatus = try reader["publishStatus"].readIfPresent()
+        value.rumAppMonitorName = try reader["rumAppMonitorName"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension UpdatePortalProductOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdatePortalProductOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdatePortalProductOutput()
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.displayOrder = try reader["displayOrder"].readIfPresent(with: ApiGatewayV2ClientTypes.DisplayOrder.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.portalProductArn = try reader["portalProductArn"].readIfPresent()
+        value.portalProductId = try reader["portalProductId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension UpdateProductPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateProductPageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateProductPageOutput()
+        value.displayContent = try reader["displayContent"].readIfPresent(with: ApiGatewayV2ClientTypes.DisplayContent.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.productPageArn = try reader["productPageArn"].readIfPresent()
+        value.productPageId = try reader["productPageId"].readIfPresent()
+        return value
+    }
+}
+
+extension UpdateProductRestEndpointPageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateProductRestEndpointPageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateProductRestEndpointPageOutput()
+        value.displayContent = try reader["displayContent"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointDisplayContentResponse.read(from:))
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.productRestEndpointPageArn = try reader["productRestEndpointPageArn"].readIfPresent()
+        value.productRestEndpointPageId = try reader["productRestEndpointPageId"].readIfPresent()
+        value.restEndpointIdentifier = try reader["restEndpointIdentifier"].readIfPresent(with: ApiGatewayV2ClientTypes.RestEndpointIdentifier.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tryItState = try reader["tryItState"].readIfPresent()
         return value
     }
 }
@@ -8163,7 +11474,7 @@ enum CreateApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8180,7 +11491,7 @@ enum CreateApiMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8197,7 +11508,7 @@ enum CreateAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8214,7 +11525,7 @@ enum CreateDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8231,7 +11542,7 @@ enum CreateDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8249,7 +11560,7 @@ enum CreateIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8266,7 +11577,7 @@ enum CreateIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8283,11 +11594,77 @@ enum CreateModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreatePortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreatePortalProductOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateProductPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateProductRestEndpointPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8300,7 +11677,7 @@ enum CreateRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8317,7 +11694,24 @@ enum CreateRouteResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRoutingRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8334,7 +11728,7 @@ enum CreateStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8351,7 +11745,7 @@ enum CreateVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8366,7 +11760,7 @@ enum DeleteAccessLogSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8381,7 +11775,7 @@ enum DeleteApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8396,7 +11790,7 @@ enum DeleteApiMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8412,7 +11806,7 @@ enum DeleteAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8427,7 +11821,7 @@ enum DeleteCorsConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8442,7 +11836,7 @@ enum DeleteDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8457,7 +11851,7 @@ enum DeleteDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8472,7 +11866,7 @@ enum DeleteIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8487,7 +11881,7 @@ enum DeleteIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8502,9 +11896,93 @@ enum DeleteModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeletePortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeletePortalProductOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeletePortalProductSharingPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteProductPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteProductRestEndpointPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8517,7 +11995,7 @@ enum DeleteRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8532,7 +12010,7 @@ enum DeleteRouteRequestParameterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8547,7 +12025,7 @@ enum DeleteRouteResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8562,9 +12040,25 @@ enum DeleteRouteSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRoutingRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8577,7 +12071,7 @@ enum DeleteStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8592,9 +12086,27 @@ enum DeleteVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisablePortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8607,7 +12119,7 @@ enum ExportApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8623,7 +12135,7 @@ enum GetApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8638,7 +12150,7 @@ enum GetApiMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8654,7 +12166,7 @@ enum GetApiMappingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8670,7 +12182,7 @@ enum GetApisOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8686,7 +12198,7 @@ enum GetAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8701,7 +12213,7 @@ enum GetAuthorizersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8717,7 +12229,7 @@ enum GetDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8732,7 +12244,7 @@ enum GetDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8748,7 +12260,7 @@ enum GetDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8763,7 +12275,7 @@ enum GetDomainNamesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8779,7 +12291,7 @@ enum GetIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8794,7 +12306,7 @@ enum GetIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8809,7 +12321,7 @@ enum GetIntegrationResponsesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8825,7 +12337,7 @@ enum GetIntegrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8841,7 +12353,7 @@ enum GetModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8856,7 +12368,7 @@ enum GetModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8872,9 +12384,94 @@ enum GetModelTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPortalProductOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPortalProductSharingPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetProductPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetProductRestEndpointPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8887,7 +12484,7 @@ enum GetRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8902,7 +12499,7 @@ enum GetRouteResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8917,7 +12514,7 @@ enum GetRouteResponsesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8933,7 +12530,23 @@ enum GetRoutesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRoutingRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8949,7 +12562,7 @@ enum GetStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -8964,7 +12577,7 @@ enum GetStagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8980,7 +12593,7 @@ enum GetTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8997,7 +12610,7 @@ enum GetVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -9012,7 +12625,7 @@ enum GetVpcLinksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9027,7 +12640,159 @@ enum ImportApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListPortalProductsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListPortalsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListProductPagesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListProductRestEndpointPagesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRoutingRulesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PreviewPortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PublishPortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutPortalProductSharingPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutRoutingRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9044,7 +12809,7 @@ enum ReimportApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9061,7 +12826,7 @@ enum ResetAuthorizersCacheOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -9076,7 +12841,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9093,7 +12858,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9110,7 +12875,7 @@ enum UpdateApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9127,7 +12892,7 @@ enum UpdateApiMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9144,7 +12909,7 @@ enum UpdateAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9161,7 +12926,7 @@ enum UpdateDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9178,7 +12943,7 @@ enum UpdateDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9195,7 +12960,7 @@ enum UpdateIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9212,7 +12977,7 @@ enum UpdateIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9229,11 +12994,80 @@ enum UpdateModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdatePortalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdatePortalProductOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateProductPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateProductRestEndpointPageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -9246,7 +13080,7 @@ enum UpdateRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9263,7 +13097,7 @@ enum UpdateRouteResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9280,7 +13114,7 @@ enum UpdateStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9297,7 +13131,7 @@ enum UpdateVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9308,12 +13142,24 @@ enum UpdateVpcLinkOutputError {
     }
 }
 
-extension TooManyRequestsException {
+extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
-        var value = TooManyRequestsException()
-        value.properties.limitType = try reader["limitType"].readIfPresent()
+        var value = BadRequestException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -9324,7 +13170,7 @@ extension TooManyRequestsException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9336,24 +13182,12 @@ extension NotFoundException {
     }
 }
 
-extension ConflictException {
+extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
+        var value = TooManyRequestsException()
+        value.properties.limitType = try reader["limitType"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -9364,13 +13198,134 @@ extension BadRequestException {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.AccessLogSettings {
+
+    static func write(value: ApiGatewayV2ClientTypes.AccessLogSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationArn"].write(value.destinationArn)
+        try writer["format"].write(value.format)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.AccessLogSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.AccessLogSettings()
+        value.destinationArn = try reader["destinationArn"].readIfPresent()
+        value.format = try reader["format"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.ACMManaged {
+
+    static func write(value: ApiGatewayV2ClientTypes.ACMManaged?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["certificateArn"].write(value.certificateArn)
+        try writer["domainName"].write(value.domainName)
+    }
+}
+
+extension ApiGatewayV2ClientTypes.Api {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Api {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.Api()
+        value.apiEndpoint = try reader["apiEndpoint"].readIfPresent()
+        value.apiGatewayManaged = try reader["apiGatewayManaged"].readIfPresent()
+        value.apiId = try reader["apiId"].readIfPresent()
+        value.apiKeySelectionExpression = try reader["apiKeySelectionExpression"].readIfPresent()
+        value.corsConfiguration = try reader["corsConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.Cors.read(from:))
+        value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
+        value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
+        value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.protocolType = try reader["protocolType"].readIfPresent() ?? .sdkUnknown("")
+        value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.version = try reader["version"].readIfPresent()
+        value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.ApiMapping {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.ApiMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.ApiMapping()
+        value.apiId = try reader["apiId"].readIfPresent() ?? ""
+        value.apiMappingId = try reader["apiMappingId"].readIfPresent()
+        value.apiMappingKey = try reader["apiMappingKey"].readIfPresent()
+        value.stage = try reader["stage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.Authorization {
+
+    static func write(value: ApiGatewayV2ClientTypes.Authorization?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cognitoConfig"].write(value.cognitoConfig, with: ApiGatewayV2ClientTypes.CognitoConfig.write(value:to:))
+        try writer["none"].write(value.`none`, with: ApiGatewayV2ClientTypes.None.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Authorization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.Authorization()
+        value.cognitoConfig = try reader["cognitoConfig"].readIfPresent(with: ApiGatewayV2ClientTypes.CognitoConfig.read(from:))
+        value.`none` = try reader["none"].readIfPresent(with: ApiGatewayV2ClientTypes.None.read(from:))
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.Authorizer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Authorizer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.Authorizer()
+        value.authorizerCredentialsArn = try reader["authorizerCredentialsArn"].readIfPresent()
+        value.authorizerId = try reader["authorizerId"].readIfPresent()
+        value.authorizerPayloadFormatVersion = try reader["authorizerPayloadFormatVersion"].readIfPresent()
+        value.authorizerResultTtlInSeconds = try reader["authorizerResultTtlInSeconds"].readIfPresent()
+        value.authorizerType = try reader["authorizerType"].readIfPresent()
+        value.authorizerUri = try reader["authorizerUri"].readIfPresent()
+        value.enableSimpleResponses = try reader["enableSimpleResponses"].readIfPresent()
+        value.identitySource = try reader["identitySource"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.identityValidationExpression = try reader["identityValidationExpression"].readIfPresent()
+        value.jwtConfiguration = try reader["jwtConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.JWTConfiguration.read(from:))
+        value.name = try reader["name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.CognitoConfig {
+
+    static func write(value: ApiGatewayV2ClientTypes.CognitoConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["appClientId"].write(value.appClientId)
+        try writer["userPoolArn"].write(value.userPoolArn)
+        try writer["userPoolDomain"].write(value.userPoolDomain)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.CognitoConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.CognitoConfig()
+        value.appClientId = try reader["appClientId"].readIfPresent() ?? ""
+        value.userPoolArn = try reader["userPoolArn"].readIfPresent() ?? ""
+        value.userPoolDomain = try reader["userPoolDomain"].readIfPresent() ?? ""
         return value
     }
 }
@@ -9400,187 +13355,27 @@ extension ApiGatewayV2ClientTypes.Cors {
     }
 }
 
-extension ApiGatewayV2ClientTypes.JWTConfiguration {
+extension ApiGatewayV2ClientTypes.CustomColors {
 
-    static func write(value: ApiGatewayV2ClientTypes.JWTConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ApiGatewayV2ClientTypes.CustomColors?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["audience"].writeList(value.audience, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["issuer"].write(value.issuer)
+        try writer["accentColor"].write(value.accentColor)
+        try writer["backgroundColor"].write(value.backgroundColor)
+        try writer["errorValidationColor"].write(value.errorValidationColor)
+        try writer["headerColor"].write(value.headerColor)
+        try writer["navigationColor"].write(value.navigationColor)
+        try writer["textColor"].write(value.textColor)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.JWTConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.CustomColors {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.JWTConfiguration()
-        value.audience = try reader["audience"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.issuer = try reader["issuer"].readIfPresent()
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.DomainNameConfiguration {
-
-    static func write(value: ApiGatewayV2ClientTypes.DomainNameConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiGatewayDomainName"].write(value.apiGatewayDomainName)
-        try writer["certificateArn"].write(value.certificateArn)
-        try writer["certificateName"].write(value.certificateName)
-        try writer["certificateUploadDate"].writeTimestamp(value.certificateUploadDate, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["domainNameStatus"].write(value.domainNameStatus)
-        try writer["domainNameStatusMessage"].write(value.domainNameStatusMessage)
-        try writer["endpointType"].write(value.endpointType)
-        try writer["hostedZoneId"].write(value.hostedZoneId)
-        try writer["ownershipVerificationCertificateArn"].write(value.ownershipVerificationCertificateArn)
-        try writer["securityPolicy"].write(value.securityPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.DomainNameConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.DomainNameConfiguration()
-        value.apiGatewayDomainName = try reader["apiGatewayDomainName"].readIfPresent()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.certificateName = try reader["certificateName"].readIfPresent()
-        value.certificateUploadDate = try reader["certificateUploadDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.domainNameStatus = try reader["domainNameStatus"].readIfPresent()
-        value.domainNameStatusMessage = try reader["domainNameStatusMessage"].readIfPresent()
-        value.endpointType = try reader["endpointType"].readIfPresent()
-        value.hostedZoneId = try reader["hostedZoneId"].readIfPresent()
-        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
-        value.ownershipVerificationCertificateArn = try reader["ownershipVerificationCertificateArn"].readIfPresent()
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.MutualTlsAuthentication {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.MutualTlsAuthentication {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.MutualTlsAuthentication()
-        value.truststoreUri = try reader["truststoreUri"].readIfPresent()
-        value.truststoreVersion = try reader["truststoreVersion"].readIfPresent()
-        value.truststoreWarnings = try reader["truststoreWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.TlsConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.TlsConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.TlsConfig()
-        value.serverNameToVerify = try reader["serverNameToVerify"].readIfPresent()
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.ParameterConstraints {
-
-    static func write(value: ApiGatewayV2ClientTypes.ParameterConstraints?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["required"].write(value.`required`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.ParameterConstraints {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.ParameterConstraints()
-        value.`required` = try reader["required"].readIfPresent()
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.AccessLogSettings {
-
-    static func write(value: ApiGatewayV2ClientTypes.AccessLogSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destinationArn"].write(value.destinationArn)
-        try writer["format"].write(value.format)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.AccessLogSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.AccessLogSettings()
-        value.destinationArn = try reader["destinationArn"].readIfPresent()
-        value.format = try reader["format"].readIfPresent()
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.RouteSettings {
-
-    static func write(value: ApiGatewayV2ClientTypes.RouteSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dataTraceEnabled"].write(value.dataTraceEnabled)
-        try writer["detailedMetricsEnabled"].write(value.detailedMetricsEnabled)
-        try writer["loggingLevel"].write(value.loggingLevel)
-        try writer["throttlingBurstLimit"].write(value.throttlingBurstLimit)
-        try writer["throttlingRateLimit"].write(value.throttlingRateLimit)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RouteSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.RouteSettings()
-        value.dataTraceEnabled = try reader["dataTraceEnabled"].readIfPresent()
-        value.detailedMetricsEnabled = try reader["detailedMetricsEnabled"].readIfPresent()
-        value.loggingLevel = try reader["loggingLevel"].readIfPresent()
-        value.throttlingBurstLimit = try reader["throttlingBurstLimit"].readIfPresent()
-        value.throttlingRateLimit = try reader["throttlingRateLimit"].readIfPresent()
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.ApiMapping {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.ApiMapping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.ApiMapping()
-        value.apiId = try reader["apiId"].readIfPresent() ?? ""
-        value.apiMappingId = try reader["apiMappingId"].readIfPresent()
-        value.apiMappingKey = try reader["apiMappingKey"].readIfPresent()
-        value.stage = try reader["stage"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.Api {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Api {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.Api()
-        value.apiEndpoint = try reader["apiEndpoint"].readIfPresent()
-        value.apiGatewayManaged = try reader["apiGatewayManaged"].readIfPresent()
-        value.apiId = try reader["apiId"].readIfPresent()
-        value.apiKeySelectionExpression = try reader["apiKeySelectionExpression"].readIfPresent()
-        value.corsConfiguration = try reader["corsConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.Cors.read(from:))
-        value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.disableSchemaValidation = try reader["disableSchemaValidation"].readIfPresent()
-        value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent()
-        value.importInfo = try reader["importInfo"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.protocolType = try reader["protocolType"].readIfPresent() ?? .sdkUnknown("")
-        value.routeSelectionExpression = try reader["routeSelectionExpression"].readIfPresent() ?? ""
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.version = try reader["version"].readIfPresent()
-        value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.Authorizer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Authorizer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.Authorizer()
-        value.authorizerCredentialsArn = try reader["authorizerCredentialsArn"].readIfPresent()
-        value.authorizerId = try reader["authorizerId"].readIfPresent()
-        value.authorizerPayloadFormatVersion = try reader["authorizerPayloadFormatVersion"].readIfPresent()
-        value.authorizerResultTtlInSeconds = try reader["authorizerResultTtlInSeconds"].readIfPresent()
-        value.authorizerType = try reader["authorizerType"].readIfPresent()
-        value.authorizerUri = try reader["authorizerUri"].readIfPresent()
-        value.enableSimpleResponses = try reader["enableSimpleResponses"].readIfPresent()
-        value.identitySource = try reader["identitySource"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.identityValidationExpression = try reader["identityValidationExpression"].readIfPresent()
-        value.jwtConfiguration = try reader["jwtConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.JWTConfiguration.read(from:))
-        value.name = try reader["name"].readIfPresent() ?? ""
+        var value = ApiGatewayV2ClientTypes.CustomColors()
+        value.accentColor = try reader["accentColor"].readIfPresent() ?? ""
+        value.backgroundColor = try reader["backgroundColor"].readIfPresent() ?? ""
+        value.errorValidationColor = try reader["errorValidationColor"].readIfPresent() ?? ""
+        value.headerColor = try reader["headerColor"].readIfPresent() ?? ""
+        value.navigationColor = try reader["navigationColor"].readIfPresent() ?? ""
+        value.textColor = try reader["textColor"].readIfPresent() ?? ""
         return value
     }
 }
@@ -9600,6 +13395,52 @@ extension ApiGatewayV2ClientTypes.Deployment {
     }
 }
 
+extension ApiGatewayV2ClientTypes.DisplayContent {
+
+    static func write(value: ApiGatewayV2ClientTypes.DisplayContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["body"].write(value.body)
+        try writer["title"].write(value.title)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.DisplayContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.DisplayContent()
+        value.body = try reader["body"].readIfPresent() ?? ""
+        value.title = try reader["title"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.DisplayContentOverrides {
+
+    static func write(value: ApiGatewayV2ClientTypes.DisplayContentOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["body"].write(value.body)
+        try writer["endpoint"].write(value.endpoint)
+        try writer["operationName"].write(value.operationName)
+    }
+}
+
+extension ApiGatewayV2ClientTypes.DisplayOrder {
+
+    static func write(value: ApiGatewayV2ClientTypes.DisplayOrder?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contents"].writeList(value.contents, memberWritingClosure: ApiGatewayV2ClientTypes.Section.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["overviewPageArn"].write(value.overviewPageArn)
+        try writer["productPageArns"].writeList(value.productPageArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.DisplayOrder {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.DisplayOrder()
+        value.contents = try reader["contents"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.Section.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.overviewPageArn = try reader["overviewPageArn"].readIfPresent()
+        value.productPageArns = try reader["productPageArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ApiGatewayV2ClientTypes.DomainName {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.DomainName {
@@ -9607,24 +13448,110 @@ extension ApiGatewayV2ClientTypes.DomainName {
         var value = ApiGatewayV2ClientTypes.DomainName()
         value.apiMappingSelectionExpression = try reader["apiMappingSelectionExpression"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent() ?? ""
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
         value.domainNameConfigurations = try reader["domainNameConfigurations"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.DomainNameConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: ApiGatewayV2ClientTypes.MutualTlsAuthentication.read(from:))
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension ApiGatewayV2ClientTypes.IntegrationResponse {
+extension ApiGatewayV2ClientTypes.DomainNameConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.IntegrationResponse {
+    static func write(value: ApiGatewayV2ClientTypes.DomainNameConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiGatewayDomainName"].write(value.apiGatewayDomainName)
+        try writer["certificateArn"].write(value.certificateArn)
+        try writer["certificateName"].write(value.certificateName)
+        try writer["certificateUploadDate"].writeTimestamp(value.certificateUploadDate, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["domainNameStatus"].write(value.domainNameStatus)
+        try writer["domainNameStatusMessage"].write(value.domainNameStatusMessage)
+        try writer["endpointType"].write(value.endpointType)
+        try writer["hostedZoneId"].write(value.hostedZoneId)
+        try writer["ipAddressType"].write(value.ipAddressType)
+        try writer["ownershipVerificationCertificateArn"].write(value.ownershipVerificationCertificateArn)
+        try writer["securityPolicy"].write(value.securityPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.DomainNameConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.IntegrationResponse()
-        value.contentHandlingStrategy = try reader["contentHandlingStrategy"].readIfPresent()
-        value.integrationResponseId = try reader["integrationResponseId"].readIfPresent()
-        value.integrationResponseKey = try reader["integrationResponseKey"].readIfPresent() ?? ""
-        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.responseTemplates = try reader["responseTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.templateSelectionExpression = try reader["templateSelectionExpression"].readIfPresent()
+        var value = ApiGatewayV2ClientTypes.DomainNameConfiguration()
+        value.apiGatewayDomainName = try reader["apiGatewayDomainName"].readIfPresent()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.certificateName = try reader["certificateName"].readIfPresent()
+        value.certificateUploadDate = try reader["certificateUploadDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.domainNameStatus = try reader["domainNameStatus"].readIfPresent()
+        value.domainNameStatusMessage = try reader["domainNameStatusMessage"].readIfPresent()
+        value.endpointType = try reader["endpointType"].readIfPresent()
+        value.hostedZoneId = try reader["hostedZoneId"].readIfPresent()
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
+        value.ownershipVerificationCertificateArn = try reader["ownershipVerificationCertificateArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.EndpointConfigurationRequest {
+
+    static func write(value: ApiGatewayV2ClientTypes.EndpointConfigurationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["acmManaged"].write(value.acmManaged, with: ApiGatewayV2ClientTypes.ACMManaged.write(value:to:))
+        try writer["none"].write(value.`none`, with: ApiGatewayV2ClientTypes.None.write(value:to:))
+    }
+}
+
+extension ApiGatewayV2ClientTypes.EndpointConfigurationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.EndpointConfigurationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.EndpointConfigurationResponse()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.domainName = try reader["domainName"].readIfPresent()
+        value.portalDefaultDomainName = try reader["portalDefaultDomainName"].readIfPresent() ?? ""
+        value.portalDomainHostedZoneId = try reader["portalDomainHostedZoneId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.EndpointDisplayContent {
+
+    static func write(value: ApiGatewayV2ClientTypes.EndpointDisplayContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["none"].write(value.`none`, with: ApiGatewayV2ClientTypes.None.write(value:to:))
+        try writer["overrides"].write(value.overrides, with: ApiGatewayV2ClientTypes.DisplayContentOverrides.write(value:to:))
+    }
+}
+
+extension ApiGatewayV2ClientTypes.EndpointDisplayContentResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.EndpointDisplayContentResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.EndpointDisplayContentResponse()
+        value.body = try reader["body"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.operationName = try reader["operationName"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.IdentifierParts {
+
+    static func write(value: ApiGatewayV2ClientTypes.IdentifierParts?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["method"].write(value.method)
+        try writer["path"].write(value.path)
+        try writer["restApiId"].write(value.restApiId)
+        try writer["stage"].write(value.stage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.IdentifierParts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.IdentifierParts()
+        value.method = try reader["method"].readIfPresent() ?? ""
+        value.path = try reader["path"].readIfPresent() ?? ""
+        value.restApiId = try reader["restApiId"].readIfPresent() ?? ""
+        value.stage = try reader["stage"].readIfPresent() ?? ""
         return value
     }
 }
@@ -9658,6 +13585,38 @@ extension ApiGatewayV2ClientTypes.Integration {
     }
 }
 
+extension ApiGatewayV2ClientTypes.IntegrationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.IntegrationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.IntegrationResponse()
+        value.contentHandlingStrategy = try reader["contentHandlingStrategy"].readIfPresent()
+        value.integrationResponseId = try reader["integrationResponseId"].readIfPresent()
+        value.integrationResponseKey = try reader["integrationResponseKey"].readIfPresent() ?? ""
+        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseTemplates = try reader["responseTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.templateSelectionExpression = try reader["templateSelectionExpression"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.JWTConfiguration {
+
+    static func write(value: ApiGatewayV2ClientTypes.JWTConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["audience"].writeList(value.audience, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["issuer"].write(value.issuer)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.JWTConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.JWTConfiguration()
+        value.audience = try reader["audience"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.issuer = try reader["issuer"].readIfPresent()
+        return value
+    }
+}
+
 extension ApiGatewayV2ClientTypes.Model {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Model {
@@ -9672,16 +13631,183 @@ extension ApiGatewayV2ClientTypes.Model {
     }
 }
 
-extension ApiGatewayV2ClientTypes.RouteResponse {
+extension ApiGatewayV2ClientTypes.MutualTlsAuthentication {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RouteResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.MutualTlsAuthentication {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApiGatewayV2ClientTypes.RouteResponse()
-        value.modelSelectionExpression = try reader["modelSelectionExpression"].readIfPresent()
-        value.responseModels = try reader["responseModels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: ApiGatewayV2ClientTypes.ParameterConstraints.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.routeResponseId = try reader["routeResponseId"].readIfPresent()
-        value.routeResponseKey = try reader["routeResponseKey"].readIfPresent() ?? ""
+        var value = ApiGatewayV2ClientTypes.MutualTlsAuthentication()
+        value.truststoreUri = try reader["truststoreUri"].readIfPresent()
+        value.truststoreVersion = try reader["truststoreVersion"].readIfPresent()
+        value.truststoreWarnings = try reader["truststoreWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput {
+
+    static func write(value: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["truststoreUri"].write(value.truststoreUri)
+        try writer["truststoreVersion"].write(value.truststoreVersion)
+    }
+}
+
+extension ApiGatewayV2ClientTypes.None {
+
+    static func write(value: ApiGatewayV2ClientTypes.None?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.None {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return ApiGatewayV2ClientTypes.None()
+    }
+}
+
+extension ApiGatewayV2ClientTypes.ParameterConstraints {
+
+    static func write(value: ApiGatewayV2ClientTypes.ParameterConstraints?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["required"].write(value.`required`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.ParameterConstraints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.ParameterConstraints()
+        value.`required` = try reader["required"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.PortalContent {
+
+    static func write(value: ApiGatewayV2ClientTypes.PortalContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["theme"].write(value.theme, with: ApiGatewayV2ClientTypes.PortalTheme.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.PortalContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.PortalContent()
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent() ?? ""
+        value.theme = try reader["theme"].readIfPresent(with: ApiGatewayV2ClientTypes.PortalTheme.read(from:))
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.PortalProductSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.PortalProductSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.PortalProductSummary()
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent() ?? ""
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.portalProductArn = try reader["portalProductArn"].readIfPresent() ?? ""
+        value.portalProductId = try reader["portalProductId"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.PortalSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.PortalSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.PortalSummary()
+        value.authorization = try reader["authorization"].readIfPresent(with: ApiGatewayV2ClientTypes.Authorization.read(from:))
+        value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: ApiGatewayV2ClientTypes.EndpointConfigurationResponse.read(from:))
+        value.includedPortalProductArns = try reader["includedPortalProductArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastPublished = try reader["lastPublished"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastPublishedDescription = try reader["lastPublishedDescription"].readIfPresent()
+        value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
+        value.portalContent = try reader["portalContent"].readIfPresent(with: ApiGatewayV2ClientTypes.PortalContent.read(from:))
+        value.portalId = try reader["portalId"].readIfPresent() ?? ""
+        value.preview = try reader["preview"].readIfPresent(with: ApiGatewayV2ClientTypes.Preview.read(from:))
+        value.publishStatus = try reader["publishStatus"].readIfPresent()
+        value.rumAppMonitorName = try reader["rumAppMonitorName"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.PortalTheme {
+
+    static func write(value: ApiGatewayV2ClientTypes.PortalTheme?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customColors"].write(value.customColors, with: ApiGatewayV2ClientTypes.CustomColors.write(value:to:))
+        try writer["logoLastUploaded"].writeTimestamp(value.logoLastUploaded, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.PortalTheme {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.PortalTheme()
+        value.customColors = try reader["customColors"].readIfPresent(with: ApiGatewayV2ClientTypes.CustomColors.read(from:))
+        value.logoLastUploaded = try reader["logoLastUploaded"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.Preview {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Preview {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.Preview()
+        value.previewStatus = try reader["previewStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.previewUrl = try reader["previewUrl"].readIfPresent()
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.ProductPageSummaryNoBody {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.ProductPageSummaryNoBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.ProductPageSummaryNoBody()
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.pageTitle = try reader["pageTitle"].readIfPresent() ?? ""
+        value.productPageArn = try reader["productPageArn"].readIfPresent() ?? ""
+        value.productPageId = try reader["productPageId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.ProductRestEndpointPageSummaryNoBody {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.ProductRestEndpointPageSummaryNoBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.ProductRestEndpointPageSummaryNoBody()
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.operationName = try reader["operationName"].readIfPresent()
+        value.productRestEndpointPageArn = try reader["productRestEndpointPageArn"].readIfPresent() ?? ""
+        value.productRestEndpointPageId = try reader["productRestEndpointPageId"].readIfPresent() ?? ""
+        value.restEndpointIdentifier = try reader["restEndpointIdentifier"].readIfPresent(with: ApiGatewayV2ClientTypes.RestEndpointIdentifier.read(from:))
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusException = try reader["statusException"].readIfPresent(with: ApiGatewayV2ClientTypes.StatusException.read(from:))
+        value.tryItState = try reader["tryItState"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RestEndpointIdentifier {
+
+    static func write(value: ApiGatewayV2ClientTypes.RestEndpointIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["identifierParts"].write(value.identifierParts, with: ApiGatewayV2ClientTypes.IdentifierParts.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RestEndpointIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RestEndpointIdentifier()
+        value.identifierParts = try reader["identifierParts"].readIfPresent(with: ApiGatewayV2ClientTypes.IdentifierParts.read(from:))
         return value
     }
 }
@@ -9704,6 +13830,172 @@ extension ApiGatewayV2ClientTypes.Route {
         value.routeKey = try reader["routeKey"].readIfPresent() ?? ""
         value.routeResponseSelectionExpression = try reader["routeResponseSelectionExpression"].readIfPresent()
         value.target = try reader["target"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RouteResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RouteResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RouteResponse()
+        value.modelSelectionExpression = try reader["modelSelectionExpression"].readIfPresent()
+        value.responseModels = try reader["responseModels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: ApiGatewayV2ClientTypes.ParameterConstraints.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.routeResponseId = try reader["routeResponseId"].readIfPresent()
+        value.routeResponseKey = try reader["routeResponseKey"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RouteSettings {
+
+    static func write(value: ApiGatewayV2ClientTypes.RouteSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataTraceEnabled"].write(value.dataTraceEnabled)
+        try writer["detailedMetricsEnabled"].write(value.detailedMetricsEnabled)
+        try writer["loggingLevel"].write(value.loggingLevel)
+        try writer["throttlingBurstLimit"].write(value.throttlingBurstLimit)
+        try writer["throttlingRateLimit"].write(value.throttlingRateLimit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RouteSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RouteSettings()
+        value.dataTraceEnabled = try reader["dataTraceEnabled"].readIfPresent()
+        value.detailedMetricsEnabled = try reader["detailedMetricsEnabled"].readIfPresent()
+        value.loggingLevel = try reader["loggingLevel"].readIfPresent()
+        value.throttlingBurstLimit = try reader["throttlingBurstLimit"].readIfPresent()
+        value.throttlingRateLimit = try reader["throttlingRateLimit"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRule()
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.priority = try reader["priority"].readIfPresent()
+        value.routingRuleArn = try reader["routingRuleArn"].readIfPresent()
+        value.routingRuleId = try reader["routingRuleId"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRuleAction {
+
+    static func write(value: ApiGatewayV2ClientTypes.RoutingRuleAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["invokeApi"].write(value.invokeApi, with: ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRuleAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRuleAction()
+        value.invokeApi = try reader["invokeApi"].readIfPresent(with: ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi.read(from:))
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi {
+
+    static func write(value: ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiId"].write(value.apiId)
+        try writer["stage"].write(value.stage)
+        try writer["stripBasePath"].write(value.stripBasePath)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRuleActionInvokeApi()
+        value.apiId = try reader["apiId"].readIfPresent() ?? ""
+        value.stage = try reader["stage"].readIfPresent() ?? ""
+        value.stripBasePath = try reader["stripBasePath"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRuleCondition {
+
+    static func write(value: ApiGatewayV2ClientTypes.RoutingRuleCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["matchBasePaths"].write(value.matchBasePaths, with: ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths.write(value:to:))
+        try writer["matchHeaders"].write(value.matchHeaders, with: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRuleCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRuleCondition()
+        value.matchBasePaths = try reader["matchBasePaths"].readIfPresent(with: ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths.read(from:))
+        value.matchHeaders = try reader["matchHeaders"].readIfPresent(with: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders.read(from:))
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths {
+
+    static func write(value: ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["anyOf"].writeList(value.anyOf, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRuleMatchBasePaths()
+        value.anyOf = try reader["anyOf"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders {
+
+    static func write(value: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["anyOf"].writeList(value.anyOf, memberWritingClosure: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRuleMatchHeaders()
+        value.anyOf = try reader["anyOf"].readListIfPresent(memberReadingClosure: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue {
+
+    static func write(value: ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["header"].write(value.header)
+        try writer["valueGlob"].write(value.valueGlob)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.RoutingRuleMatchHeaderValue()
+        value.header = try reader["header"].readIfPresent() ?? ""
+        value.valueGlob = try reader["valueGlob"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.Section {
+
+    static func write(value: ApiGatewayV2ClientTypes.Section?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["productRestEndpointPageArns"].writeList(value.productRestEndpointPageArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sectionName"].write(value.sectionName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.Section {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.Section()
+        value.productRestEndpointPageArns = try reader["productRestEndpointPageArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sectionName = try reader["sectionName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -9731,6 +14023,35 @@ extension ApiGatewayV2ClientTypes.Stage {
     }
 }
 
+extension ApiGatewayV2ClientTypes.StatusException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.StatusException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.StatusException()
+        value.exception = try reader["exception"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.TlsConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.TlsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApiGatewayV2ClientTypes.TlsConfig()
+        value.serverNameToVerify = try reader["serverNameToVerify"].readIfPresent()
+        return value
+    }
+}
+
+extension ApiGatewayV2ClientTypes.TlsConfigInput {
+
+    static func write(value: ApiGatewayV2ClientTypes.TlsConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["serverNameToVerify"].write(value.serverNameToVerify)
+    }
+}
+
 extension ApiGatewayV2ClientTypes.VpcLink {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ApiGatewayV2ClientTypes.VpcLink {
@@ -9746,23 +14067,6 @@ extension ApiGatewayV2ClientTypes.VpcLink {
         value.vpcLinkStatusMessage = try reader["vpcLinkStatusMessage"].readIfPresent()
         value.vpcLinkVersion = try reader["vpcLinkVersion"].readIfPresent()
         return value
-    }
-}
-
-extension ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput {
-
-    static func write(value: ApiGatewayV2ClientTypes.MutualTlsAuthenticationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["truststoreUri"].write(value.truststoreUri)
-        try writer["truststoreVersion"].write(value.truststoreVersion)
-    }
-}
-
-extension ApiGatewayV2ClientTypes.TlsConfigInput {
-
-    static func write(value: ApiGatewayV2ClientTypes.TlsConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["serverNameToVerify"].write(value.serverNameToVerify)
     }
 }
 

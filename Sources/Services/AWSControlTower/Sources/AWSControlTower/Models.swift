@@ -24,16 +24,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -43,22 +44,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error occurred during processing of a request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -68,22 +68,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request references a resource that does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -93,22 +92,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the service quota that was exceeded.
@@ -124,17 +122,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -143,9 +140,9 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// The input does not satisfy the constraints specified by an Amazon Web Services service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -155,14 +152,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -174,8 +170,7 @@ public struct GetBaselineOperationInput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -271,8 +266,7 @@ extension ControlTowerClientTypes {
             startTime: Foundation.Date? = nil,
             status: ControlTowerClientTypes.BaselineOperationStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.operationIdentifier = operationIdentifier
             self.operationType = operationType
@@ -290,8 +284,7 @@ public struct GetBaselineOperationOutput: Swift.Sendable {
 
     public init(
         baselineOperation: ControlTowerClientTypes.BaselineOperation? = nil
-    )
-    {
+    ) {
         self.baselineOperation = baselineOperation
     }
 }
@@ -303,8 +296,7 @@ public struct GetBaselineInput: Swift.Sendable {
 
     public init(
         baselineIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.baselineIdentifier = baselineIdentifier
     }
 }
@@ -323,8 +315,7 @@ public struct GetBaselineOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.name = name
@@ -340,8 +331,7 @@ public struct ListBaselinesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -364,8 +354,7 @@ extension ControlTowerClientTypes {
             arn: Swift.String? = nil,
             description: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.name = name
@@ -383,8 +372,7 @@ public struct ListBaselinesOutput: Swift.Sendable {
     public init(
         baselines: [ControlTowerClientTypes.BaselineSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.baselines = baselines
         self.nextToken = nextToken
     }
@@ -397,8 +385,7 @@ public struct GetControlOperationInput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -408,6 +395,7 @@ extension ControlTowerClientTypes {
     public enum ControlOperationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case disableControl
         case enableControl
+        case resetEnabledControl
         case updateEnabledControl
         case sdkUnknown(Swift.String)
 
@@ -415,6 +403,7 @@ extension ControlTowerClientTypes {
             return [
                 .disableControl,
                 .enableControl,
+                .resetEnabledControl,
                 .updateEnabledControl
             ]
         }
@@ -428,6 +417,7 @@ extension ControlTowerClientTypes {
             switch self {
             case .disableControl: return "DISABLE_CONTROL"
             case .enableControl: return "ENABLE_CONTROL"
+            case .resetEnabledControl: return "RESET_ENABLED_CONTROL"
             case .updateEnabledControl: return "UPDATE_ENABLED_CONTROL"
             case let .sdkUnknown(s): return s
             }
@@ -500,8 +490,7 @@ extension ControlTowerClientTypes {
             status: ControlTowerClientTypes.ControlOperationStatus? = nil,
             statusMessage: Swift.String? = nil,
             targetIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.controlIdentifier = controlIdentifier
             self.enabledControlIdentifier = enabledControlIdentifier
             self.endTime = endTime
@@ -522,8 +511,7 @@ public struct GetControlOperationOutput: Swift.Sendable {
 
     public init(
         controlOperation: ControlTowerClientTypes.ControlOperation? = nil
-    )
-    {
+    ) {
         self.controlOperation = controlOperation
     }
 }
@@ -549,8 +537,7 @@ extension ControlTowerClientTypes {
             enabledControlIdentifiers: [Swift.String]? = nil,
             statuses: [ControlTowerClientTypes.ControlOperationStatus]? = nil,
             targetIdentifiers: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.controlIdentifiers = controlIdentifiers
             self.controlOperationTypes = controlOperationTypes
             self.enabledControlIdentifiers = enabledControlIdentifiers
@@ -572,8 +559,7 @@ public struct ListControlOperationsInput: Swift.Sendable {
         filter: ControlTowerClientTypes.ControlOperationFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -613,8 +599,7 @@ extension ControlTowerClientTypes {
             status: ControlTowerClientTypes.ControlOperationStatus? = nil,
             statusMessage: Swift.String? = nil,
             targetIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.controlIdentifier = controlIdentifier
             self.enabledControlIdentifier = enabledControlIdentifier
             self.endTime = endTime
@@ -638,17 +623,16 @@ public struct ListControlOperationsOutput: Swift.Sendable {
     public init(
         controlOperations: [ControlTowerClientTypes.ControlOperationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlOperations = controlOperations
         self.nextToken = nextToken
     }
 }
 
 /// Updating or deleting the resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -658,22 +642,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The request would cause a service quota to be exceeded. The limit is 10 concurrent operations.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request would cause a service quota to be exceeded. See [Service quotas](https://docs.aws.amazon.com/controltower/latest/userguide/request-an-increase.html).
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -683,32 +666,32 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 public struct DisableControlInput: Swift.Sendable {
     /// The ARN of the control. Only Strongly recommended and Elective controls are permitted, with the exception of the Region deny control. For information on how to find the controlIdentifier, see [the overview page](https://docs.aws.amazon.com/controltower/latest/APIReference/Welcome.html).
-    /// This member is required.
     public var controlIdentifier: Swift.String?
+    /// The ARN of the enabled control to be disabled, which uniquely identifies the control instance on the target organizational unit.
+    public var enabledControlIdentifier: Swift.String?
     /// The ARN of the organizational unit. For information on how to find the targetIdentifier, see [the overview page](https://docs.aws.amazon.com/controltower/latest/APIReference/Welcome.html).
-    /// This member is required.
     public var targetIdentifier: Swift.String?
 
     public init(
         controlIdentifier: Swift.String? = nil,
+        enabledControlIdentifier: Swift.String? = nil,
         targetIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlIdentifier = controlIdentifier
+        self.enabledControlIdentifier = enabledControlIdentifier
         self.targetIdentifier = targetIdentifier
     }
 }
@@ -720,8 +703,7 @@ public struct DisableControlOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -733,8 +715,7 @@ public struct DisableBaselineInput: Swift.Sendable {
 
     public init(
         enabledBaselineIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabledBaselineIdentifier = enabledBaselineIdentifier
     }
 }
@@ -746,8 +727,7 @@ public struct DisableBaselineOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -766,8 +746,7 @@ extension ControlTowerClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -795,8 +774,7 @@ public struct EnableBaselineInput: Swift.Sendable {
         parameters: [ControlTowerClientTypes.EnabledBaselineParameter]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.baselineIdentifier = baselineIdentifier
         self.baselineVersion = baselineVersion
         self.parameters = parameters
@@ -816,8 +794,7 @@ public struct EnableBaselineOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.operationIdentifier = operationIdentifier
     }
@@ -830,9 +807,89 @@ public struct GetEnabledBaselineInput: Swift.Sendable {
 
     public init(
         enabledBaselineIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabledBaselineIdentifier = enabledBaselineIdentifier
+    }
+}
+
+extension ControlTowerClientTypes {
+
+    public enum EnabledBaselineDriftStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case drifted
+        case inSync
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EnabledBaselineDriftStatus] {
+            return [
+                .drifted,
+                .inSync
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .drifted: return "DRIFTED"
+            case .inSync: return "IN_SYNC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ControlTowerClientTypes {
+
+    /// The inheritance drift summary for the enabled baseline. Inheritance drift occurs when any accounts in the target OU do not match the baseline configuration defined on that OU.
+    public struct EnabledBaselineInheritanceDrift: Swift.Sendable {
+        /// The inheritance drift status for enabled baselines.
+        public var status: ControlTowerClientTypes.EnabledBaselineDriftStatus?
+
+        public init(
+            status: ControlTowerClientTypes.EnabledBaselineDriftStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+extension ControlTowerClientTypes {
+
+    /// The types of drift that can be detected for an enabled baseline.
+    ///
+    /// * Amazon Web Services Control Tower detects inheritance drift on the enabled baselines that target OUs: AWSControlTowerBaseline and BackupBaseline.
+    ///
+    /// * Amazon Web Services Control Tower does not detect drift on the baselines that apply to your landing zone: IdentityCenterBaseline, AuditBaseline, LogArchiveBaseline, BackupCentralVaultBaseline, or BackupAdminBaseline. For more information, see [Types of baselines](https://docs.aws.amazon.com/controltower/latest/userguide/types-of-baselines.html).
+    ///
+    ///
+    /// Baselines enabled on an OU are inherited by its member accounts as child EnabledBaseline resources. The baseline on the OU serves as the parent EnabledBaseline, which governs the configuration of each child EnabledBaseline. If the baseline configuration of a member account in an OU does not match the configuration of the parent OU, the parent and child baseline is in a state of inheritance drift. This drift could occur in the AWSControlTowerBaseline or the BackupBaseline related to that account.
+    public struct EnabledBaselineDriftTypes: Swift.Sendable {
+        /// At least one account within the target OU does not match the baseline configuration defined on that OU. An account is in inheritance drift when it does not match the configuration of a parent OU, possibly a new parent OU, if the account is moved.
+        public var inheritance: ControlTowerClientTypes.EnabledBaselineInheritanceDrift?
+
+        public init(
+            inheritance: ControlTowerClientTypes.EnabledBaselineInheritanceDrift? = nil
+        ) {
+            self.inheritance = inheritance
+        }
+    }
+}
+
+extension ControlTowerClientTypes {
+
+    /// The drift summary of the enabled baseline. Amazon Web Services Control Tower reports inheritance drift when an enabled baseline configuration of a member account is different than the configuration that applies to the OU. Amazon Web Services Control Tower reports this type of drift for a parent or child enabled baseline. One way to repair this drift by resetting the parent enabled baseline, on the OU. For example, you may see this type of drift if you move accounts between OUs, but the accounts are not yet (re-)enrolled.
+    public struct EnabledBaselineDriftStatusSummary: Swift.Sendable {
+        /// The types of drift that can be detected for an enabled baseline. Amazon Web Services Control Tower detects inheritance drift on enabled baselines that apply at the OU level.
+        public var types: ControlTowerClientTypes.EnabledBaselineDriftTypes?
+
+        public init(
+            types: ControlTowerClientTypes.EnabledBaselineDriftTypes? = nil
+        ) {
+            self.types = types
+        }
     }
 }
 
@@ -850,8 +907,7 @@ extension ControlTowerClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -908,8 +964,7 @@ extension ControlTowerClientTypes {
         public init(
             lastOperationIdentifier: Swift.String? = nil,
             status: ControlTowerClientTypes.EnablementStatus? = nil
-        )
-        {
+        ) {
             self.lastOperationIdentifier = lastOperationIdentifier
             self.status = status
         }
@@ -928,8 +983,12 @@ extension ControlTowerClientTypes {
         public var baselineIdentifier: Swift.String?
         /// The enabled version of the Baseline.
         public var baselineVersion: Swift.String?
+        /// The drift status of the enabled baseline.
+        public var driftStatusSummary: ControlTowerClientTypes.EnabledBaselineDriftStatusSummary?
         /// Shows the parameters that are applied when enabling this Baseline.
         public var parameters: [ControlTowerClientTypes.EnabledBaselineParameterSummary]?
+        /// An ARN that represents the parent EnabledBaseline at the Organizational Unit (OU) level, from which the child EnabledBaseline inherits its configuration. The value is returned by GetEnabledBaseline.
+        public var parentIdentifier: Swift.String?
         /// The deployment summary of an EnabledControl or EnabledBaseline resource.
         /// This member is required.
         public var statusSummary: ControlTowerClientTypes.EnablementStatusSummary?
@@ -941,15 +1000,18 @@ extension ControlTowerClientTypes {
             arn: Swift.String? = nil,
             baselineIdentifier: Swift.String? = nil,
             baselineVersion: Swift.String? = nil,
+            driftStatusSummary: ControlTowerClientTypes.EnabledBaselineDriftStatusSummary? = nil,
             parameters: [ControlTowerClientTypes.EnabledBaselineParameterSummary]? = nil,
+            parentIdentifier: Swift.String? = nil,
             statusSummary: ControlTowerClientTypes.EnablementStatusSummary? = nil,
             targetIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.baselineIdentifier = baselineIdentifier
             self.baselineVersion = baselineVersion
+            self.driftStatusSummary = driftStatusSummary
             self.parameters = parameters
+            self.parentIdentifier = parentIdentifier
             self.statusSummary = statusSummary
             self.targetIdentifier = targetIdentifier
         }
@@ -962,8 +1024,7 @@ public struct GetEnabledBaselineOutput: Swift.Sendable {
 
     public init(
         enabledBaselineDetails: ControlTowerClientTypes.EnabledBaselineDetails? = nil
-    )
-    {
+    ) {
         self.enabledBaselineDetails = enabledBaselineDetails
     }
 }
@@ -974,15 +1035,26 @@ extension ControlTowerClientTypes {
     public struct EnabledBaselineFilter: Swift.Sendable {
         /// Identifiers for the Baseline objects returned as part of the filter operation.
         public var baselineIdentifiers: [Swift.String]?
+        /// A list of EnabledBaselineDriftStatus items for enabled baselines.
+        public var inheritanceDriftStatuses: [ControlTowerClientTypes.EnabledBaselineDriftStatus]?
+        /// An optional filter that sets up a list of parentIdentifiers to filter the results of the ListEnabledBaseline output.
+        public var parentIdentifiers: [Swift.String]?
+        /// A list of EnablementStatus items.
+        public var statuses: [ControlTowerClientTypes.EnablementStatus]?
         /// Identifiers for the targets of the Baseline filter operation.
         public var targetIdentifiers: [Swift.String]?
 
         public init(
             baselineIdentifiers: [Swift.String]? = nil,
+            inheritanceDriftStatuses: [ControlTowerClientTypes.EnabledBaselineDriftStatus]? = nil,
+            parentIdentifiers: [Swift.String]? = nil,
+            statuses: [ControlTowerClientTypes.EnablementStatus]? = nil,
             targetIdentifiers: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.baselineIdentifiers = baselineIdentifiers
+            self.inheritanceDriftStatuses = inheritanceDriftStatuses
+            self.parentIdentifiers = parentIdentifiers
+            self.statuses = statuses
             self.targetIdentifiers = targetIdentifiers
         }
     }
@@ -991,6 +1063,8 @@ extension ControlTowerClientTypes {
 public struct ListEnabledBaselinesInput: Swift.Sendable {
     /// A filter applied on the ListEnabledBaseline operation. Allowed filters are baselineIdentifiers and targetIdentifiers. The filter can be applied for either, or both.
     public var filter: ControlTowerClientTypes.EnabledBaselineFilter?
+    /// A value that can be set to include the child enabled baselines in responses. The default value is false.
+    public var includeChildren: Swift.Bool?
     /// The maximum number of results to be shown.
     public var maxResults: Swift.Int?
     /// A pagination token.
@@ -998,11 +1072,12 @@ public struct ListEnabledBaselinesInput: Swift.Sendable {
 
     public init(
         filter: ControlTowerClientTypes.EnabledBaselineFilter? = nil,
+        includeChildren: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
+        self.includeChildren = includeChildren
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1020,6 +1095,10 @@ extension ControlTowerClientTypes {
         public var baselineIdentifier: Swift.String?
         /// The enabled version of the baseline.
         public var baselineVersion: Swift.String?
+        /// The drift status of the enabled baseline.
+        public var driftStatusSummary: ControlTowerClientTypes.EnabledBaselineDriftStatusSummary?
+        /// An ARN that represents an object returned by ListEnabledBaseline, to describe an enabled baseline.
+        public var parentIdentifier: Swift.String?
         /// The deployment summary of an EnabledControl or EnabledBaseline resource.
         /// This member is required.
         public var statusSummary: ControlTowerClientTypes.EnablementStatusSummary?
@@ -1031,13 +1110,16 @@ extension ControlTowerClientTypes {
             arn: Swift.String? = nil,
             baselineIdentifier: Swift.String? = nil,
             baselineVersion: Swift.String? = nil,
+            driftStatusSummary: ControlTowerClientTypes.EnabledBaselineDriftStatusSummary? = nil,
+            parentIdentifier: Swift.String? = nil,
             statusSummary: ControlTowerClientTypes.EnablementStatusSummary? = nil,
             targetIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.baselineIdentifier = baselineIdentifier
             self.baselineVersion = baselineVersion
+            self.driftStatusSummary = driftStatusSummary
+            self.parentIdentifier = parentIdentifier
             self.statusSummary = statusSummary
             self.targetIdentifier = targetIdentifier
         }
@@ -1054,8 +1136,7 @@ public struct ListEnabledBaselinesOutput: Swift.Sendable {
     public init(
         enabledBaselines: [ControlTowerClientTypes.EnabledBaselineSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabledBaselines = enabledBaselines
         self.nextToken = nextToken
     }
@@ -1068,8 +1149,7 @@ public struct ResetEnabledBaselineInput: Swift.Sendable {
 
     public init(
         enabledBaselineIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabledBaselineIdentifier = enabledBaselineIdentifier
     }
 }
@@ -1081,8 +1161,7 @@ public struct ResetEnabledBaselineOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -1101,8 +1180,7 @@ public struct UpdateEnabledBaselineInput: Swift.Sendable {
         baselineVersion: Swift.String? = nil,
         enabledBaselineIdentifier: Swift.String? = nil,
         parameters: [ControlTowerClientTypes.EnabledBaselineParameter]? = nil
-    )
-    {
+    ) {
         self.baselineVersion = baselineVersion
         self.enabledBaselineIdentifier = enabledBaselineIdentifier
         self.parameters = parameters
@@ -1116,8 +1194,7 @@ public struct UpdateEnabledBaselineOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -1136,8 +1213,7 @@ extension ControlTowerClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1161,8 +1237,7 @@ public struct EnableControlInput: Swift.Sendable {
         parameters: [ControlTowerClientTypes.EnabledControlParameter]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlIdentifier = controlIdentifier
         self.parameters = parameters
         self.tags = tags
@@ -1180,8 +1255,7 @@ public struct EnableControlOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.operationIdentifier = operationIdentifier
     }
@@ -1194,8 +1268,7 @@ public struct GetEnabledControlInput: Swift.Sendable {
 
     public init(
         enabledControlIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabledControlIdentifier = enabledControlIdentifier
     }
 }
@@ -1237,6 +1310,55 @@ extension ControlTowerClientTypes {
 
 extension ControlTowerClientTypes {
 
+    /// Represents drift information related to control inheritance between organizational units.
+    public struct EnabledControlInheritanceDrift: Swift.Sendable {
+        /// The status of inheritance drift for the enabled control, indicating whether inheritance configuration matches expectations.
+        public var status: ControlTowerClientTypes.DriftStatus?
+
+        public init(
+            status: ControlTowerClientTypes.DriftStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+extension ControlTowerClientTypes {
+
+    /// Represents drift information related to the underlying Amazon Web Services resources managed by the control.
+    public struct EnabledControlResourceDrift: Swift.Sendable {
+        /// The status of resource drift for the enabled control, indicating whether the underlying resources match the expected configuration.
+        public var status: ControlTowerClientTypes.DriftStatus?
+
+        public init(
+            status: ControlTowerClientTypes.DriftStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+extension ControlTowerClientTypes {
+
+    /// Defines the various categories of drift that can occur for an enabled control resource.
+    public struct EnabledControlDriftTypes: Swift.Sendable {
+        /// Indicates drift related to inheritance configuration between parent and child controls.
+        public var inheritance: ControlTowerClientTypes.EnabledControlInheritanceDrift?
+        /// Indicates drift related to the underlying Amazon Web Services resources managed by the control.
+        public var resource: ControlTowerClientTypes.EnabledControlResourceDrift?
+
+        public init(
+            inheritance: ControlTowerClientTypes.EnabledControlInheritanceDrift? = nil,
+            resource: ControlTowerClientTypes.EnabledControlResourceDrift? = nil
+        ) {
+            self.inheritance = inheritance
+            self.resource = resource
+        }
+    }
+}
+
+extension ControlTowerClientTypes {
+
     /// The drift summary of the enabled control. Amazon Web Services Control Tower expects the enabled control configuration to include all supported and governed Regions. If the enabled control differs from the expected configuration, it is defined to be in a state of drift. You can repair this drift by resetting the enabled control.
     public struct DriftStatusSummary: Swift.Sendable {
         /// The drift status of the enabled control. Valid values:
@@ -1249,12 +1371,15 @@ extension ControlTowerClientTypes {
         ///
         /// * UNKNOWN: Amazon Web Services Control Tower is not able to check the drift status for the enabled control.
         public var driftStatus: ControlTowerClientTypes.DriftStatus?
+        /// An object that categorizes the different types of drift detected for the enabled control.
+        public var types: ControlTowerClientTypes.EnabledControlDriftTypes?
 
         public init(
-            driftStatus: ControlTowerClientTypes.DriftStatus? = nil
-        )
-        {
+            driftStatus: ControlTowerClientTypes.DriftStatus? = nil,
+            types: ControlTowerClientTypes.EnabledControlDriftTypes? = nil
+        ) {
             self.driftStatus = driftStatus
+            self.types = types
         }
     }
 }
@@ -1273,8 +1398,7 @@ extension ControlTowerClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1290,8 +1414,7 @@ extension ControlTowerClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -1309,6 +1432,8 @@ extension ControlTowerClientTypes {
         public var driftStatusSummary: ControlTowerClientTypes.DriftStatusSummary?
         /// Array of EnabledControlParameter objects.
         public var parameters: [ControlTowerClientTypes.EnabledControlParameterSummary]?
+        /// The ARN of the parent enabled control from which this control inherits its configuration, if applicable.
+        public var parentIdentifier: Swift.String?
         /// The deployment summary of the enabled control.
         public var statusSummary: ControlTowerClientTypes.EnablementStatusSummary?
         /// The ARN of the organizational unit. For information on how to find the targetIdentifier, see [the overview page](https://docs.aws.amazon.com/controltower/latest/APIReference/Welcome.html).
@@ -1321,15 +1446,16 @@ extension ControlTowerClientTypes {
             controlIdentifier: Swift.String? = nil,
             driftStatusSummary: ControlTowerClientTypes.DriftStatusSummary? = nil,
             parameters: [ControlTowerClientTypes.EnabledControlParameterSummary]? = nil,
+            parentIdentifier: Swift.String? = nil,
             statusSummary: ControlTowerClientTypes.EnablementStatusSummary? = nil,
             targetIdentifier: Swift.String? = nil,
             targetRegions: [ControlTowerClientTypes.Region]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.controlIdentifier = controlIdentifier
             self.driftStatusSummary = driftStatusSummary
             self.parameters = parameters
+            self.parentIdentifier = parentIdentifier
             self.statusSummary = statusSummary
             self.targetIdentifier = targetIdentifier
             self.targetRegions = targetRegions
@@ -1344,8 +1470,7 @@ public struct GetEnabledControlOutput: Swift.Sendable {
 
     public init(
         enabledControlDetails: ControlTowerClientTypes.EnabledControlDetails? = nil
-    )
-    {
+    ) {
         self.enabledControlDetails = enabledControlDetails
     }
 }
@@ -1358,17 +1483,28 @@ extension ControlTowerClientTypes {
         public var controlIdentifiers: [Swift.String]?
         /// A list of DriftStatus items.
         public var driftStatuses: [ControlTowerClientTypes.DriftStatus]?
+        /// Filters enabled controls by their inheritance drift status, allowing you to find controls with specific inheritance-related drift conditions.
+        public var inheritanceDriftStatuses: [ControlTowerClientTypes.DriftStatus]?
+        /// Filters enabled controls by their parent control identifiers, allowing you to find child controls of specific parent controls.
+        public var parentIdentifiers: [Swift.String]?
+        /// Filters enabled controls by their resource drift status, allowing you to find controls with specific resource-related drift conditions.
+        public var resourceDriftStatuses: [ControlTowerClientTypes.DriftStatus]?
         /// A list of EnablementStatus items.
         public var statuses: [ControlTowerClientTypes.EnablementStatus]?
 
         public init(
             controlIdentifiers: [Swift.String]? = nil,
             driftStatuses: [ControlTowerClientTypes.DriftStatus]? = nil,
+            inheritanceDriftStatuses: [ControlTowerClientTypes.DriftStatus]? = nil,
+            parentIdentifiers: [Swift.String]? = nil,
+            resourceDriftStatuses: [ControlTowerClientTypes.DriftStatus]? = nil,
             statuses: [ControlTowerClientTypes.EnablementStatus]? = nil
-        )
-        {
+        ) {
             self.controlIdentifiers = controlIdentifiers
             self.driftStatuses = driftStatuses
+            self.inheritanceDriftStatuses = inheritanceDriftStatuses
+            self.parentIdentifiers = parentIdentifiers
+            self.resourceDriftStatuses = resourceDriftStatuses
             self.statuses = statuses
         }
     }
@@ -1377,21 +1513,31 @@ extension ControlTowerClientTypes {
 public struct ListEnabledControlsInput: Swift.Sendable {
     /// An input filter for the ListEnabledControls API that lets you select the types of control operations to view.
     public var filter: ControlTowerClientTypes.EnabledControlFilter?
+    /// Specifies whether to include enabled controls from child organizational units and child accounts in the response.
+    public var includeChildren: Swift.Bool?
     /// How many results to return per API call.
     public var maxResults: Swift.Int?
     /// The token to continue the list from a previous API call with the same parameters.
     public var nextToken: Swift.String?
-    /// The ARN of the organizational unit. For information on how to find the targetIdentifier, see [the overview page](https://docs.aws.amazon.com/controltower/latest/APIReference/Welcome.html).
+    /// The ARN of the target. The value depends on the target type:
+    ///
+    /// * Organizational unit (OU) – Specify the ARN of the OU.
+    ///
+    /// * Account – Specify the ARN of the account.
+    ///
+    ///
+    /// For information on how to find the targetIdentifier, see [the overview page](https://docs.aws.amazon.com/controltower/latest/APIReference/Welcome.html).
     public var targetIdentifier: Swift.String?
 
     public init(
         filter: ControlTowerClientTypes.EnabledControlFilter? = nil,
+        includeChildren: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         targetIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
+        self.includeChildren = includeChildren
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.targetIdentifier = targetIdentifier
@@ -1408,6 +1554,8 @@ extension ControlTowerClientTypes {
         public var controlIdentifier: Swift.String?
         /// The drift status of the enabled control.
         public var driftStatusSummary: ControlTowerClientTypes.DriftStatusSummary?
+        /// The ARN of the parent enabled control from which this control inherits its configuration, if applicable.
+        public var parentIdentifier: Swift.String?
         /// A short description of the status of the enabled control.
         public var statusSummary: ControlTowerClientTypes.EnablementStatusSummary?
         /// The ARN of the organizational unit.
@@ -1417,13 +1565,14 @@ extension ControlTowerClientTypes {
             arn: Swift.String? = nil,
             controlIdentifier: Swift.String? = nil,
             driftStatusSummary: ControlTowerClientTypes.DriftStatusSummary? = nil,
+            parentIdentifier: Swift.String? = nil,
             statusSummary: ControlTowerClientTypes.EnablementStatusSummary? = nil,
             targetIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.controlIdentifier = controlIdentifier
             self.driftStatusSummary = driftStatusSummary
+            self.parentIdentifier = parentIdentifier
             self.statusSummary = statusSummary
             self.targetIdentifier = targetIdentifier
         }
@@ -1440,10 +1589,33 @@ public struct ListEnabledControlsOutput: Swift.Sendable {
     public init(
         enabledControls: [ControlTowerClientTypes.EnabledControlSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabledControls = enabledControls
         self.nextToken = nextToken
+    }
+}
+
+public struct ResetEnabledControlInput: Swift.Sendable {
+    /// The ARN of the enabled control to be reset.
+    /// This member is required.
+    public var enabledControlIdentifier: Swift.String?
+
+    public init(
+        enabledControlIdentifier: Swift.String? = nil
+    ) {
+        self.enabledControlIdentifier = enabledControlIdentifier
+    }
+}
+
+public struct ResetEnabledControlOutput: Swift.Sendable {
+    /// The operation identifier for this ResetEnabledControl operation.
+    /// This member is required.
+    public var operationIdentifier: Swift.String?
+
+    public init(
+        operationIdentifier: Swift.String? = nil
+    ) {
+        self.operationIdentifier = operationIdentifier
     }
 }
 
@@ -1458,8 +1630,7 @@ public struct UpdateEnabledControlInput: Swift.Sendable {
     public init(
         enabledControlIdentifier: Swift.String? = nil,
         parameters: [ControlTowerClientTypes.EnabledControlParameter]? = nil
-    )
-    {
+    ) {
         self.enabledControlIdentifier = enabledControlIdentifier
         self.parameters = parameters
     }
@@ -1472,8 +1643,7 @@ public struct UpdateEnabledControlOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -1485,8 +1655,7 @@ public struct GetLandingZoneOperationInput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -1596,8 +1765,7 @@ extension ControlTowerClientTypes {
             startTime: Foundation.Date? = nil,
             status: ControlTowerClientTypes.LandingZoneOperationStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.operationIdentifier = operationIdentifier
             self.operationType = operationType
@@ -1615,8 +1783,7 @@ public struct GetLandingZoneOperationOutput: Swift.Sendable {
 
     public init(
         operationDetails: ControlTowerClientTypes.LandingZoneOperationDetail? = nil
-    )
-    {
+    ) {
         self.operationDetails = operationDetails
     }
 }
@@ -1633,8 +1800,7 @@ extension ControlTowerClientTypes {
         public init(
             statuses: [ControlTowerClientTypes.LandingZoneOperationStatus]? = nil,
             types: [ControlTowerClientTypes.LandingZoneOperationType]? = nil
-        )
-        {
+        ) {
             self.statuses = statuses
             self.types = types
         }
@@ -1653,8 +1819,7 @@ public struct ListLandingZoneOperationsInput: Swift.Sendable {
         filter: ControlTowerClientTypes.LandingZoneOperationFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1676,8 +1841,7 @@ extension ControlTowerClientTypes {
             operationIdentifier: Swift.String? = nil,
             operationType: ControlTowerClientTypes.LandingZoneOperationType? = nil,
             status: ControlTowerClientTypes.LandingZoneOperationStatus? = nil
-        )
-        {
+        ) {
             self.operationIdentifier = operationIdentifier
             self.operationType = operationType
             self.status = status
@@ -1695,17 +1859,43 @@ public struct ListLandingZoneOperationsOutput: Swift.Sendable {
     public init(
         landingZoneOperations: [ControlTowerClientTypes.LandingZoneOperationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.landingZoneOperations = landingZoneOperations
         self.nextToken = nextToken
     }
 }
 
+extension ControlTowerClientTypes {
+
+    public enum RemediationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inheritanceDrift
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RemediationType] {
+            return [
+                .inheritanceDrift
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inheritanceDrift: return "INHERITANCE_DRIFT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct CreateLandingZoneInput: Swift.Sendable {
     /// The manifest JSON file is a text file that describes your Amazon Web Services resources. For examples, review [Launch your landing zone](https://docs.aws.amazon.com/controltower/latest/userguide/lz-api-launch).
-    /// This member is required.
     public var manifest: Smithy.Document?
+    /// Specifies the types of remediation actions to apply when creating the landing zone, such as automatic drift correction or compliance enforcement.
+    public var remediationTypes: [ControlTowerClientTypes.RemediationType]?
     /// Tags to be applied to the landing zone.
     public var tags: [Swift.String: Swift.String]?
     /// The landing zone version, for example, 3.0.
@@ -1714,11 +1904,12 @@ public struct CreateLandingZoneInput: Swift.Sendable {
 
     public init(
         manifest: Smithy.Document? = nil,
+        remediationTypes: [ControlTowerClientTypes.RemediationType]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.manifest = manifest
+        self.remediationTypes = remediationTypes
         self.tags = tags
         self.version = version
     }
@@ -1735,8 +1926,7 @@ public struct CreateLandingZoneOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.operationIdentifier = operationIdentifier
     }
@@ -1749,8 +1939,7 @@ public struct DeleteLandingZoneInput: Swift.Sendable {
 
     public init(
         landingZoneIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.landingZoneIdentifier = landingZoneIdentifier
     }
 }
@@ -1762,8 +1951,7 @@ public struct DeleteLandingZoneOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -1775,8 +1963,7 @@ public struct GetLandingZoneInput: Swift.Sendable {
 
     public init(
         landingZoneIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.landingZoneIdentifier = landingZoneIdentifier
     }
 }
@@ -1823,8 +2010,7 @@ extension ControlTowerClientTypes {
 
         public init(
             status: ControlTowerClientTypes.LandingZoneDriftStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -1875,6 +2061,8 @@ extension ControlTowerClientTypes {
         /// The landing zone manifest JSON text file that specifies the landing zone configurations.
         /// This member is required.
         public var manifest: Smithy.Document?
+        /// The types of remediation actions configured for the landing zone, such as automatic drift correction or compliance enforcement.
+        public var remediationTypes: [ControlTowerClientTypes.RemediationType]?
         /// The landing zone deployment status. One of ACTIVE, PROCESSING, FAILED.
         public var status: ControlTowerClientTypes.LandingZoneStatus?
         /// The landing zone's current deployed version.
@@ -1886,14 +2074,15 @@ extension ControlTowerClientTypes {
             driftStatus: ControlTowerClientTypes.LandingZoneDriftStatusSummary? = nil,
             latestAvailableVersion: Swift.String? = nil,
             manifest: Smithy.Document? = nil,
+            remediationTypes: [ControlTowerClientTypes.RemediationType]? = nil,
             status: ControlTowerClientTypes.LandingZoneStatus? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.driftStatus = driftStatus
             self.latestAvailableVersion = latestAvailableVersion
             self.manifest = manifest
+            self.remediationTypes = remediationTypes
             self.status = status
             self.version = version
         }
@@ -1907,8 +2096,7 @@ public struct GetLandingZoneOutput: Swift.Sendable {
 
     public init(
         landingZone: ControlTowerClientTypes.LandingZoneDetail? = nil
-    )
-    {
+    ) {
         self.landingZone = landingZone
     }
 }
@@ -1922,8 +2110,7 @@ public struct ListLandingZonesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1938,8 +2125,7 @@ extension ControlTowerClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -1955,8 +2141,7 @@ public struct ListLandingZonesOutput: Swift.Sendable {
     public init(
         landingZones: [ControlTowerClientTypes.LandingZoneSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.landingZones = landingZones
         self.nextToken = nextToken
     }
@@ -1969,8 +2154,7 @@ public struct ResetLandingZoneInput: Swift.Sendable {
 
     public init(
         landingZoneIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.landingZoneIdentifier = landingZoneIdentifier
     }
 }
@@ -1982,8 +2166,7 @@ public struct ResetLandingZoneOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -1993,8 +2176,9 @@ public struct UpdateLandingZoneInput: Swift.Sendable {
     /// This member is required.
     public var landingZoneIdentifier: Swift.String?
     /// The manifest file (JSON) is a text file that describes your Amazon Web Services resources. For an example, review [Launch your landing zone](https://docs.aws.amazon.com/controltower/latest/userguide/lz-api-launch). The example manifest file contains each of the available parameters. The schema for the landing zone's JSON manifest file is not published, by design.
-    /// This member is required.
     public var manifest: Smithy.Document?
+    /// Specifies the types of remediation actions to apply when updating the landing zone configuration.
+    public var remediationTypes: [ControlTowerClientTypes.RemediationType]?
     /// The landing zone version, for example, 3.2.
     /// This member is required.
     public var version: Swift.String?
@@ -2002,11 +2186,12 @@ public struct UpdateLandingZoneInput: Swift.Sendable {
     public init(
         landingZoneIdentifier: Swift.String? = nil,
         manifest: Smithy.Document? = nil,
+        remediationTypes: [ControlTowerClientTypes.RemediationType]? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.landingZoneIdentifier = landingZoneIdentifier
         self.manifest = manifest
+        self.remediationTypes = remediationTypes
         self.version = version
     }
 }
@@ -2018,8 +2203,7 @@ public struct UpdateLandingZoneOutput: Swift.Sendable {
 
     public init(
         operationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.operationIdentifier = operationIdentifier
     }
 }
@@ -2031,8 +2215,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2044,8 +2227,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2061,8 +2243,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2084,8 +2265,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2246,6 +2426,13 @@ extension ResetEnabledBaselineInput {
     }
 }
 
+extension ResetEnabledControlInput {
+
+    static func urlPathProvider(_ value: ResetEnabledControlInput) -> Swift.String? {
+        return "/reset-enabled-control"
+    }
+}
+
 extension ResetLandingZoneInput {
 
     static func urlPathProvider(_ value: ResetLandingZoneInput) -> Swift.String? {
@@ -2315,6 +2502,7 @@ extension CreateLandingZoneInput {
     static func write(value: CreateLandingZoneInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["manifest"].write(value.manifest)
+        try writer["remediationTypes"].writeList(value.remediationTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.RemediationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["version"].write(value.version)
     }
@@ -2341,6 +2529,7 @@ extension DisableControlInput {
     static func write(value: DisableControlInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["controlIdentifier"].write(value.controlIdentifier)
+        try writer["enabledControlIdentifier"].write(value.enabledControlIdentifier)
         try writer["targetIdentifier"].write(value.targetIdentifier)
     }
 }
@@ -2448,6 +2637,7 @@ extension ListEnabledBaselinesInput {
     static func write(value: ListEnabledBaselinesInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["filter"].write(value.filter, with: ControlTowerClientTypes.EnabledBaselineFilter.write(value:to:))
+        try writer["includeChildren"].write(value.includeChildren)
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
     }
@@ -2458,6 +2648,7 @@ extension ListEnabledControlsInput {
     static func write(value: ListEnabledControlsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["filter"].write(value.filter, with: ControlTowerClientTypes.EnabledControlFilter.write(value:to:))
+        try writer["includeChildren"].write(value.includeChildren)
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
         try writer["targetIdentifier"].write(value.targetIdentifier)
@@ -2488,6 +2679,14 @@ extension ResetEnabledBaselineInput {
     static func write(value: ResetEnabledBaselineInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["enabledBaselineIdentifier"].write(value.enabledBaselineIdentifier)
+    }
+}
+
+extension ResetEnabledControlInput {
+
+    static func write(value: ResetEnabledControlInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabledControlIdentifier"].write(value.enabledControlIdentifier)
     }
 }
 
@@ -2532,6 +2731,7 @@ extension UpdateLandingZoneInput {
         guard let value else { return }
         try writer["landingZoneIdentifier"].write(value.landingZoneIdentifier)
         try writer["manifest"].write(value.manifest)
+        try writer["remediationTypes"].writeList(value.remediationTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.RemediationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["version"].write(value.version)
     }
 }
@@ -2799,6 +2999,18 @@ extension ResetEnabledBaselineOutput {
     }
 }
 
+extension ResetEnabledControlOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResetEnabledControlOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ResetEnabledControlOutput()
+        value.operationIdentifier = try reader["operationIdentifier"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension ResetLandingZoneOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResetLandingZoneOutput {
@@ -2866,7 +3078,7 @@ enum CreateLandingZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2884,7 +3096,7 @@ enum DeleteLandingZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2903,7 +3115,7 @@ enum DisableBaselineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2923,7 +3135,7 @@ enum DisableControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2943,7 +3155,7 @@ enum EnableBaselineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2963,7 +3175,7 @@ enum EnableControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2983,7 +3195,7 @@ enum GetBaselineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3001,7 +3213,7 @@ enum GetBaselineOperationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3019,7 +3231,7 @@ enum GetControlOperationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3037,7 +3249,7 @@ enum GetEnabledBaselineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3055,7 +3267,7 @@ enum GetEnabledControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3073,7 +3285,7 @@ enum GetLandingZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3091,7 +3303,7 @@ enum GetLandingZoneOperationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3109,7 +3321,7 @@ enum ListBaselinesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3126,7 +3338,7 @@ enum ListControlOperationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3143,7 +3355,7 @@ enum ListEnabledBaselinesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3160,7 +3372,7 @@ enum ListEnabledControlsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3178,7 +3390,7 @@ enum ListLandingZoneOperationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3195,7 +3407,7 @@ enum ListLandingZonesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3212,7 +3424,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3228,7 +3440,27 @@ enum ResetEnabledBaselineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ResetEnabledControlOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3248,7 +3480,7 @@ enum ResetLandingZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3267,7 +3499,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3283,7 +3515,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3299,7 +3531,7 @@ enum UpdateEnabledBaselineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3319,7 +3551,7 @@ enum UpdateEnabledControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3339,7 +3571,7 @@ enum UpdateLandingZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3353,9 +3585,48 @@ enum UpdateLandingZoneOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -3372,48 +3643,9 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3426,7 +3658,7 @@ extension ValidationException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3439,7 +3671,7 @@ extension ResourceNotFoundException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3465,6 +3697,18 @@ extension ControlTowerClientTypes.BaselineOperation {
     }
 }
 
+extension ControlTowerClientTypes.BaselineSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.BaselineSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.BaselineSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
 extension ControlTowerClientTypes.ControlOperation {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.ControlOperation {
@@ -3483,6 +3727,47 @@ extension ControlTowerClientTypes.ControlOperation {
     }
 }
 
+extension ControlTowerClientTypes.ControlOperationFilter {
+
+    static func write(value: ControlTowerClientTypes.ControlOperationFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["controlIdentifiers"].writeList(value.controlIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["controlOperationTypes"].writeList(value.controlOperationTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.ControlOperationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["enabledControlIdentifiers"].writeList(value.enabledControlIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.ControlOperationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetIdentifiers"].writeList(value.targetIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlTowerClientTypes.ControlOperationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.ControlOperationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.ControlOperationSummary()
+        value.operationType = try reader["operationType"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.operationIdentifier = try reader["operationIdentifier"].readIfPresent()
+        value.controlIdentifier = try reader["controlIdentifier"].readIfPresent()
+        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent()
+        value.enabledControlIdentifier = try reader["enabledControlIdentifier"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.DriftStatusSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.DriftStatusSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.DriftStatusSummary()
+        value.driftStatus = try reader["driftStatus"].readIfPresent()
+        value.types = try reader["types"].readIfPresent(with: ControlTowerClientTypes.EnabledControlDriftTypes.read(from:))
+        return value
+    }
+}
+
 extension ControlTowerClientTypes.EnabledBaselineDetails {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledBaselineDetails {
@@ -3491,10 +3776,63 @@ extension ControlTowerClientTypes.EnabledBaselineDetails {
         value.arn = try reader["arn"].readIfPresent() ?? ""
         value.baselineIdentifier = try reader["baselineIdentifier"].readIfPresent() ?? ""
         value.baselineVersion = try reader["baselineVersion"].readIfPresent()
+        value.driftStatusSummary = try reader["driftStatusSummary"].readIfPresent(with: ControlTowerClientTypes.EnabledBaselineDriftStatusSummary.read(from:))
         value.targetIdentifier = try reader["targetIdentifier"].readIfPresent() ?? ""
+        value.parentIdentifier = try reader["parentIdentifier"].readIfPresent()
         value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
         value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: ControlTowerClientTypes.EnabledBaselineParameterSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledBaselineDriftStatusSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledBaselineDriftStatusSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledBaselineDriftStatusSummary()
+        value.types = try reader["types"].readIfPresent(with: ControlTowerClientTypes.EnabledBaselineDriftTypes.read(from:))
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledBaselineDriftTypes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledBaselineDriftTypes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledBaselineDriftTypes()
+        value.inheritance = try reader["inheritance"].readIfPresent(with: ControlTowerClientTypes.EnabledBaselineInheritanceDrift.read(from:))
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledBaselineFilter {
+
+    static func write(value: ControlTowerClientTypes.EnabledBaselineFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["baselineIdentifiers"].writeList(value.baselineIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["inheritanceDriftStatuses"].writeList(value.inheritanceDriftStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.EnabledBaselineDriftStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["parentIdentifiers"].writeList(value.parentIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.EnablementStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetIdentifiers"].writeList(value.targetIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlTowerClientTypes.EnabledBaselineInheritanceDrift {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledBaselineInheritanceDrift {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledBaselineInheritanceDrift()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledBaselineParameter {
+
+    static func write(value: ControlTowerClientTypes.EnabledBaselineParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
     }
 }
 
@@ -3505,6 +3843,118 @@ extension ControlTowerClientTypes.EnabledBaselineParameterSummary {
         var value = ControlTowerClientTypes.EnabledBaselineParameterSummary()
         value.key = try reader["key"].readIfPresent() ?? ""
         value.value = try reader["value"].readIfPresent() ?? [:]
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledBaselineSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledBaselineSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledBaselineSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.baselineIdentifier = try reader["baselineIdentifier"].readIfPresent() ?? ""
+        value.baselineVersion = try reader["baselineVersion"].readIfPresent()
+        value.driftStatusSummary = try reader["driftStatusSummary"].readIfPresent(with: ControlTowerClientTypes.EnabledBaselineDriftStatusSummary.read(from:))
+        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent() ?? ""
+        value.parentIdentifier = try reader["parentIdentifier"].readIfPresent()
+        value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledControlDetails()
+        value.arn = try reader["arn"].readIfPresent()
+        value.controlIdentifier = try reader["controlIdentifier"].readIfPresent()
+        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent()
+        value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
+        value.driftStatusSummary = try reader["driftStatusSummary"].readIfPresent(with: ControlTowerClientTypes.DriftStatusSummary.read(from:))
+        value.parentIdentifier = try reader["parentIdentifier"].readIfPresent()
+        value.targetRegions = try reader["targetRegions"].readListIfPresent(memberReadingClosure: ControlTowerClientTypes.Region.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: ControlTowerClientTypes.EnabledControlParameterSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlDriftTypes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlDriftTypes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledControlDriftTypes()
+        value.inheritance = try reader["inheritance"].readIfPresent(with: ControlTowerClientTypes.EnabledControlInheritanceDrift.read(from:))
+        value.resource = try reader["resource"].readIfPresent(with: ControlTowerClientTypes.EnabledControlResourceDrift.read(from:))
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlFilter {
+
+    static func write(value: ControlTowerClientTypes.EnabledControlFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["controlIdentifiers"].writeList(value.controlIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["driftStatuses"].writeList(value.driftStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.DriftStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["inheritanceDriftStatuses"].writeList(value.inheritanceDriftStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.DriftStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["parentIdentifiers"].writeList(value.parentIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceDriftStatuses"].writeList(value.resourceDriftStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.DriftStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.EnablementStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlInheritanceDrift {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlInheritanceDrift {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledControlInheritanceDrift()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlParameter {
+
+    static func write(value: ControlTowerClientTypes.EnabledControlParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlParameterSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlParameterSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledControlParameterSummary()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? [:]
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlResourceDrift {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlResourceDrift {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledControlResourceDrift()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlTowerClientTypes.EnabledControlSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.EnabledControlSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.controlIdentifier = try reader["controlIdentifier"].readIfPresent()
+        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent()
+        value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
+        value.driftStatusSummary = try reader["driftStatusSummary"].readIfPresent(with: ControlTowerClientTypes.DriftStatusSummary.read(from:))
+        value.parentIdentifier = try reader["parentIdentifier"].readIfPresent()
         return value
     }
 }
@@ -3520,64 +3970,18 @@ extension ControlTowerClientTypes.EnablementStatusSummary {
     }
 }
 
-extension ControlTowerClientTypes.EnabledControlDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.EnabledControlDetails()
-        value.arn = try reader["arn"].readIfPresent()
-        value.controlIdentifier = try reader["controlIdentifier"].readIfPresent()
-        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent()
-        value.targetRegions = try reader["targetRegions"].readListIfPresent(memberReadingClosure: ControlTowerClientTypes.Region.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
-        value.driftStatusSummary = try reader["driftStatusSummary"].readIfPresent(with: ControlTowerClientTypes.DriftStatusSummary.read(from:))
-        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: ControlTowerClientTypes.EnabledControlParameterSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ControlTowerClientTypes.EnabledControlParameterSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlParameterSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.EnabledControlParameterSummary()
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? [:]
-        return value
-    }
-}
-
-extension ControlTowerClientTypes.DriftStatusSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.DriftStatusSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.DriftStatusSummary()
-        value.driftStatus = try reader["driftStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension ControlTowerClientTypes.Region {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.Region {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.Region()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
 extension ControlTowerClientTypes.LandingZoneDetail {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.LandingZoneDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ControlTowerClientTypes.LandingZoneDetail()
         value.version = try reader["version"].readIfPresent() ?? ""
-        value.manifest = try reader["manifest"].readIfPresent() ?? [:]
+        value.remediationTypes = try reader["remediationTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<ControlTowerClientTypes.RemediationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.arn = try reader["arn"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.latestAvailableVersion = try reader["latestAvailableVersion"].readIfPresent()
         value.driftStatus = try reader["driftStatus"].readIfPresent(with: ControlTowerClientTypes.LandingZoneDriftStatusSummary.read(from:))
+        value.manifest = try reader["manifest"].readIfPresent() ?? [:]
         return value
     }
 }
@@ -3607,61 +4011,12 @@ extension ControlTowerClientTypes.LandingZoneOperationDetail {
     }
 }
 
-extension ControlTowerClientTypes.BaselineSummary {
+extension ControlTowerClientTypes.LandingZoneOperationFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.BaselineSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.BaselineSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension ControlTowerClientTypes.ControlOperationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.ControlOperationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.ControlOperationSummary()
-        value.operationType = try reader["operationType"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.operationIdentifier = try reader["operationIdentifier"].readIfPresent()
-        value.controlIdentifier = try reader["controlIdentifier"].readIfPresent()
-        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent()
-        value.enabledControlIdentifier = try reader["enabledControlIdentifier"].readIfPresent()
-        return value
-    }
-}
-
-extension ControlTowerClientTypes.EnabledBaselineSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledBaselineSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.EnabledBaselineSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.baselineIdentifier = try reader["baselineIdentifier"].readIfPresent() ?? ""
-        value.baselineVersion = try reader["baselineVersion"].readIfPresent()
-        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent() ?? ""
-        value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
-        return value
-    }
-}
-
-extension ControlTowerClientTypes.EnabledControlSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.EnabledControlSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlTowerClientTypes.EnabledControlSummary()
-        value.controlIdentifier = try reader["controlIdentifier"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.targetIdentifier = try reader["targetIdentifier"].readIfPresent()
-        value.statusSummary = try reader["statusSummary"].readIfPresent(with: ControlTowerClientTypes.EnablementStatusSummary.read(from:))
-        value.driftStatusSummary = try reader["driftStatusSummary"].readIfPresent(with: ControlTowerClientTypes.DriftStatusSummary.read(from:))
-        return value
+    static func write(value: ControlTowerClientTypes.LandingZoneOperationFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.LandingZoneOperationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.LandingZoneOperationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -3687,61 +4042,13 @@ extension ControlTowerClientTypes.LandingZoneSummary {
     }
 }
 
-extension ControlTowerClientTypes.EnabledBaselineParameter {
+extension ControlTowerClientTypes.Region {
 
-    static func write(value: ControlTowerClientTypes.EnabledBaselineParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension ControlTowerClientTypes.EnabledControlParameter {
-
-    static func write(value: ControlTowerClientTypes.EnabledControlParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension ControlTowerClientTypes.ControlOperationFilter {
-
-    static func write(value: ControlTowerClientTypes.ControlOperationFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["controlIdentifiers"].writeList(value.controlIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["controlOperationTypes"].writeList(value.controlOperationTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.ControlOperationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["enabledControlIdentifiers"].writeList(value.enabledControlIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.ControlOperationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetIdentifiers"].writeList(value.targetIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ControlTowerClientTypes.EnabledBaselineFilter {
-
-    static func write(value: ControlTowerClientTypes.EnabledBaselineFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["baselineIdentifiers"].writeList(value.baselineIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetIdentifiers"].writeList(value.targetIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ControlTowerClientTypes.EnabledControlFilter {
-
-    static func write(value: ControlTowerClientTypes.EnabledControlFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["controlIdentifiers"].writeList(value.controlIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["driftStatuses"].writeList(value.driftStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.DriftStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.EnablementStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ControlTowerClientTypes.LandingZoneOperationFilter {
-
-    static func write(value: ControlTowerClientTypes.LandingZoneOperationFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.LandingZoneOperationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlTowerClientTypes.LandingZoneOperationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlTowerClientTypes.Region {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlTowerClientTypes.Region()
+        value.name = try reader["name"].readIfPresent()
+        return value
     }
 }
 

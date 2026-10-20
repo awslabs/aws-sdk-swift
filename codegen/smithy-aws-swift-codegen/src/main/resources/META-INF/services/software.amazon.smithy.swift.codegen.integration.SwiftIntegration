@@ -2,6 +2,7 @@ software.amazon.smithy.aws.swift.codegen.AddProtocols
 software.amazon.smithy.aws.swift.codegen.customization.s3.S3ErrorIntegration
 software.amazon.smithy.aws.swift.codegen.customization.s3.S3ErrorWith200StatusIntegration
 software.amazon.smithy.aws.swift.codegen.customization.s3.S3Expires
+software.amazon.smithy.aws.swift.codegen.customization.s3.S3ExpressIntegration
 software.amazon.smithy.aws.swift.codegen.customization.s3.TruncatablePaginationIntegration
 software.amazon.smithy.aws.swift.codegen.customization.route53.Route53TrimHostedZone
 software.amazon.smithy.aws.swift.codegen.customization.route53.Route53InvalidBatchErrorIntegration
@@ -23,6 +24,11 @@ software.amazon.smithy.aws.swift.codegen.model.AWSHttpTraitTransformer
 software.amazon.smithy.aws.swift.codegen.model.AWSEndpointTraitTransformer
 software.amazon.smithy.aws.swift.codegen.model.AWSDeprecatedShapeRemover
 software.amazon.smithy.aws.swift.codegen.AWSClientConfigurationIntegration
-software.amazon.smithy.swift.codegen.swiftintegrations.InitialRequestIntegration
-software.amazon.smithy.aws.swift.codegen.swiftintegrations.RegistryConfigIntegration
 software.amazon.smithy.aws.swift.codegen.swiftintegrations.AmzSdkRetryHeadersIntegration
+software.amazon.smithy.aws.swift.codegen.customization.rds.AuthTokenGeneratorIntegration
+software.amazon.smithy.aws.swift.codegen.customization.dsql.AuthTokenGeneratorIntegration
+software.amazon.smithy.aws.swift.codegen.customization.credentialresolverservices.InternalModelIntegration
+software.amazon.smithy.aws.swift.codegen.swiftintegrations.PackageManifestJSONIntegration
+software.amazon.smithy.aws.swift.codegen.customization.BedrockAPIKeyIntegration
+software.amazon.smithy.aws.swift.codegen.swiftintegrations.AWSRetryCustomizationIntegration
+software.amazon.smithy.aws.swift.codegen.swiftintegrations.RegistryConfigIntegration

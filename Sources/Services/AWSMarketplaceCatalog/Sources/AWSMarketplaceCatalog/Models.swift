@@ -21,17 +21,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// Access is denied. HTTP status code: 403
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -40,14 +40,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -61,8 +60,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -80,8 +78,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -97,8 +94,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -116,8 +112,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -168,8 +163,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.AmiProductVisibilityString]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -193,8 +187,7 @@ extension MarketplaceCatalogClientTypes {
             lastModifiedDate: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter? = nil,
             productTitle: MarketplaceCatalogClientTypes.AmiProductTitleFilter? = nil,
             visibility: MarketplaceCatalogClientTypes.AmiProductVisibilityFilter? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
             self.lastModifiedDate = lastModifiedDate
             self.productTitle = productTitle
@@ -279,8 +272,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             sortBy: MarketplaceCatalogClientTypes.AmiProductSortBy? = nil,
             sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -299,18 +291,184 @@ extension MarketplaceCatalogClientTypes {
         public init(
             productTitle: Swift.String? = nil,
             visibility: MarketplaceCatalogClientTypes.AmiProductVisibilityString? = nil
-        )
-        {
+        ) {
             self.productTitle = productTitle
             self.visibility = visibility
         }
     }
 }
 
-/// There was an internal service exception. HTTP status code: 500
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension MarketplaceCatalogClientTypes {
 
-    public struct Properties {
+    /// Filters that apply to assessments performed against the AMI Security framework.
+    public struct AMISecurityFilters: Swift.Sendable {
+        /// The unique ID of the delivery option whose AMI Security assessments you want to list.
+        public var deliveryOptionId: Swift.String?
+
+        public init(
+            deliveryOptionId: Swift.String? = nil
+        ) {
+            self.deliveryOptionId = deliveryOptionId
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The details of the resource assessed under the AMI Security framework.
+    public struct AMISecuritySummary: Swift.Sendable {
+        /// The unique ID of the delivery option that was evaluated.
+        public var deliveryOptionId: Swift.String?
+
+        public init(
+            deliveryOptionId: Swift.String? = nil
+        ) {
+            self.deliveryOptionId = deliveryOptionId
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum AssessmentResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fail
+        case pass
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssessmentResult] {
+            return [
+                .fail,
+                .pass
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fail: return "FAIL"
+            case .pass: return "PASS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Identifies the entity or change set that was assessed.
+    public struct AssessmentTargetSummary: Swift.Sendable {
+        /// The unique ID of the change set that was assessed.
+        public var changeSetId: Swift.String?
+        /// The unique ID of the entity that was assessed.
+        public var entityId: Swift.String?
+
+        public init(
+            changeSetId: Swift.String? = nil,
+            entityId: Swift.String? = nil
+        ) {
+            self.changeSetId = changeSetId
+            self.entityId = entityId
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The details of the resource assessed under the Container Security framework.
+    public struct ContainerSecuritySummary: Swift.Sendable {
+        /// The unique ID of the delivery option that was evaluated.
+        public var deliveryOptionId: Swift.String?
+
+        public init(
+            deliveryOptionId: Swift.String? = nil
+        ) {
+            self.deliveryOptionId = deliveryOptionId
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The framework-specific details of the assessed resource. Exactly one member is set, corresponding to the framework that was assessed.
+    public enum FrameworkSummary: Swift.Sendable {
+        /// The details of the resource assessed under the AMI Security framework.
+        case amisecuritysummary(MarketplaceCatalogClientTypes.AMISecuritySummary)
+        /// The details of the resource assessed under the Container Security framework.
+        case containersecuritysummary(MarketplaceCatalogClientTypes.ContainerSecuritySummary)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Summarized information about an assessment.
+    public struct AssessmentSummary: Swift.Sendable {
+        /// The ARN associated with the assessment.
+        public var assessmentArn: Swift.String?
+        /// The unique ID of the assessment.
+        public var assessmentId: Swift.String?
+        /// The overall result of the assessment.
+        public var assessmentResult: MarketplaceCatalogClientTypes.AssessmentResult?
+        /// Identifies the entity or change set that was assessed.
+        public var assessmentTargetSummary: MarketplaceCatalogClientTypes.AssessmentTargetSummary?
+        /// The date and time the assessment was created, in ISO 8601 format (2018-02-27T13:45:22Z).
+        public var createdAt: Swift.String?
+        /// The date and time the assessment expires, in ISO 8601 format (2018-02-27T13:45:22Z).
+        public var expiresAt: Swift.String?
+        /// The identifier of the framework that was evaluated by this assessment, in the format frameworkId@version (for example, AMISecurity@1.0).
+        public var frameworkId: Swift.String?
+        /// The framework-specific details of the assessed resource. The set member corresponds to the framework identified by FrameworkId.
+        public var frameworkSummary: MarketplaceCatalogClientTypes.FrameworkSummary?
+
+        public init(
+            assessmentArn: Swift.String? = nil,
+            assessmentId: Swift.String? = nil,
+            assessmentResult: MarketplaceCatalogClientTypes.AssessmentResult? = nil,
+            assessmentTargetSummary: MarketplaceCatalogClientTypes.AssessmentTargetSummary? = nil,
+            createdAt: Swift.String? = nil,
+            expiresAt: Swift.String? = nil,
+            frameworkId: Swift.String? = nil,
+            frameworkSummary: MarketplaceCatalogClientTypes.FrameworkSummary? = nil
+        ) {
+            self.assessmentArn = assessmentArn
+            self.assessmentId = assessmentId
+            self.assessmentResult = assessmentResult
+            self.assessmentTargetSummary = assessmentTargetSummary
+            self.createdAt = createdAt
+            self.expiresAt = expiresAt
+            self.frameworkId = frameworkId
+            self.frameworkSummary = frameworkSummary
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Filters assessment list results by the resource that was assessed. Provide an entity identifier, a change set identifier, or both.
+    public struct AssessmentTargetFilter: Swift.Sendable {
+        /// The unique ID of the change set that triggered the assessments you want to list.
+        public var changeSetId: Swift.String?
+        /// The unique ID of the entity whose assessments you want to list.
+        public var entityId: Swift.String?
+
+        public init(
+            changeSetId: Swift.String? = nil,
+            entityId: Swift.String? = nil
+        ) {
+            self.changeSetId = changeSetId
+            self.entityId = entityId
+        }
+    }
+}
+
+/// There was an internal service exception. HTTP status code: 500
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -319,22 +477,21 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Too many requests. HTTP status code: 429
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -343,23 +500,94 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// An error occurred during validation. HTTP status code: 422
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension MarketplaceCatalogClientTypes {
 
-    public struct Properties {
+    public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cannotParse
+        case fieldValidationFailed
+        case other
+        case unknownOperation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidationExceptionReason] {
+            return [
+                .cannotParse,
+                .fieldValidationFailed,
+                .other,
+                .unknownOperation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cannotParse: return "CannotParse"
+            case .fieldValidationFailed: return "FieldValidationFailed"
+            case .other: return "Other"
+            case .unknownOperation: return "UnknownOperation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Detailed information about a single request field that failed validation, including the field's location, the reason it failed, and a human-readable message.
+    public struct ValidationExceptionField: Swift.Sendable {
+        /// The change type the failing field applies to, if the field is part of a change request. For example, AddDeliveryOptions.
+        public var changeType: Swift.String?
+        /// The entity identifier the failing field applies to, if the field is on a specific entity.
+        public var entityId: Swift.String?
+        /// The entity type the failing field applies to, if the field is on a specific entity. For example, AmiProduct@1.0.
+        public var entityType: Swift.String?
+        /// The name of the request field that failed validation, expressed as a JSON path (for example, Details.DeliveryOptions[0].Type).
+        public var field: Swift.String?
+        /// A human-readable message describing why the field failed validation.
+        public var message: Swift.String?
+        /// The reason the field failed validation.
+        public var reason: MarketplaceCatalogClientTypes.ValidationExceptionReason?
+
+        public init(
+            changeType: Swift.String? = nil,
+            entityId: Swift.String? = nil,
+            entityType: Swift.String? = nil,
+            field: Swift.String? = nil,
+            message: Swift.String? = nil,
+            reason: MarketplaceCatalogClientTypes.ValidationExceptionReason? = nil
+        ) {
+            self.changeType = changeType
+            self.entityId = entityId
+            self.entityType = entityType
+            self.field = field
+            self.message = message
+            self.reason = reason
+        }
+    }
+}
+
+/// An error occurred during validation. HTTP status code: 422
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
+        /// A list of detailed entries describing the request fields that failed validation. Present when the failure can be attributed to one or more specific fields.
+        public internal(set) var validationExceptionFieldList: [MarketplaceCatalogClientTypes.ValidationExceptionField]? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -367,15 +595,16 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        validationExceptionFieldList: [MarketplaceCatalogClientTypes.ValidationExceptionField]? = nil
+    ) {
         self.properties.message = message
+        self.properties.validationExceptionFieldList = validationExceptionFieldList
     }
 }
 
@@ -393,8 +622,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             catalog: Swift.String? = nil,
             entityId: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalog = catalog
             self.entityId = entityId
         }
@@ -408,8 +636,7 @@ public struct BatchDescribeEntitiesInput: Swift.Sendable {
 
     public init(
         entityRequestList: [MarketplaceCatalogClientTypes.EntityRequest]? = nil
-    )
-    {
+    ) {
         self.entityRequestList = entityRequestList
     }
 }
@@ -435,8 +662,7 @@ extension MarketplaceCatalogClientTypes {
             entityIdentifier: Swift.String? = nil,
             entityType: Swift.String? = nil,
             lastModifiedDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.detailsDocument = detailsDocument
             self.entityArn = entityArn
             self.entityIdentifier = entityIdentifier
@@ -458,8 +684,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -475,17 +700,16 @@ public struct BatchDescribeEntitiesOutput: Swift.Sendable {
     public init(
         entityDetails: [Swift.String: MarketplaceCatalogClientTypes.EntityDetail]? = nil,
         errors: [Swift.String: MarketplaceCatalogClientTypes.BatchDescribeErrorDetail]? = nil
-    )
-    {
+    ) {
         self.entityDetails = entityDetails
         self.errors = errors
     }
 }
 
 /// The resource is currently in use.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -494,22 +718,21 @@ public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource wasn't found. HTTP status code: 404
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -518,14 +741,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -541,8 +763,7 @@ public struct CancelChangeSetInput: Swift.Sendable {
     public init(
         catalog: Swift.String? = nil,
         changeSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalog = catalog
         self.changeSetId = changeSetId
     }
@@ -557,8 +778,7 @@ public struct CancelChangeSetOutput: Swift.Sendable {
     public init(
         changeSetArn: Swift.String? = nil,
         changeSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeSetArn = changeSetArn
         self.changeSetId = changeSetId
     }
@@ -571,8 +791,7 @@ public struct DeleteResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -580,6 +799,178 @@ public struct DeleteResourcePolicyInput: Swift.Sendable {
 public struct DeleteResourcePolicyOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct DescribeAssessmentInput: Swift.Sendable {
+    /// The unique identifier of the assessment to describe. You can provide either the assessment ID (for example, assessment-12345) or the full assessment ARN (for example, arn:aws:aws-marketplace:us-east-1::AWSMarketplace/Assessment/assessment-12345).
+    /// This member is required.
+    public var assessmentIdentifier: Swift.String?
+    /// The catalog related to the request. Fixed value: AWSMarketplace
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// Specifies the upper limit of ControlAssessment elements returned on a single page. If a value isn't provided, the default value is 50. Valid values range from 1 to 100.
+    public var maxResults: Swift.Int?
+    /// The value of the next token, if it exists. null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        assessmentIdentifier: Swift.String? = nil,
+        catalog: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.assessmentIdentifier = assessmentIdentifier
+        self.catalog = catalog
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum ControlAssessmentResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exemptionPass
+        case fail
+        case notExecuted
+        case pass
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ControlAssessmentResult] {
+            return [
+                .exemptionPass,
+                .fail,
+                .notExecuted,
+                .pass
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exemptionPass: return "EXEMPTION_PASS"
+            case .fail: return "FAIL"
+            case .notExecuted: return "NOT_EXECUTED"
+            case .pass: return "PASS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// A name-value pair that identifies the resource or attribute that a ControlError applies to.
+    public struct ErrorScope: Swift.Sendable {
+        /// The name of the resource field the error applies to (for example, AMI_ID, FILE_PATH, or PACKAGE_NAME).
+        public var name: Swift.String?
+        /// The value of the resource field the error applies to.
+        public var value: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.name = name
+            self.value = value
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// An error reported during the evaluation of a single control.
+    public struct ControlError: Swift.Sendable {
+        /// The error code that identifies the type of error.
+        public var code: Swift.String?
+        /// The message for the error.
+        public var message: Swift.String?
+        /// The list of name-value pairs that identify the resource or attribute that the error applies to.
+        public var scope: [MarketplaceCatalogClientTypes.ErrorScope]?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil,
+            scope: [MarketplaceCatalogClientTypes.ErrorScope]? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.scope = scope
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The result of evaluating a single control as part of an assessment.
+    public struct ControlAssessment: Swift.Sendable {
+        /// The result of the control evaluation.
+        public var controlAssessmentResult: MarketplaceCatalogClientTypes.ControlAssessmentResult?
+        /// The unique ID of the control that was evaluated.
+        public var controlId: Swift.String?
+        /// An array of ControlError objects associated with the control evaluation.
+        public var errors: [MarketplaceCatalogClientTypes.ControlError]?
+
+        public init(
+            controlAssessmentResult: MarketplaceCatalogClientTypes.ControlAssessmentResult? = nil,
+            controlId: Swift.String? = nil,
+            errors: [MarketplaceCatalogClientTypes.ControlError]? = nil
+        ) {
+            self.controlAssessmentResult = controlAssessmentResult
+            self.controlId = controlId
+            self.errors = errors
+        }
+    }
+}
+
+public struct DescribeAssessmentOutput: Swift.Sendable {
+    /// The ARN associated with the assessment.
+    public var assessmentArn: Swift.String?
+    /// The unique ID of the assessment.
+    public var assessmentId: Swift.String?
+    /// The overall result of the assessment.
+    public var assessmentResult: MarketplaceCatalogClientTypes.AssessmentResult?
+    /// Identifies the entity or change set that was assessed.
+    public var assessmentTargetSummary: MarketplaceCatalogClientTypes.AssessmentTargetSummary?
+    /// An array of ControlAssessment objects, each containing the result of an individual control evaluated as part of the assessment.
+    public var controlAssessments: [MarketplaceCatalogClientTypes.ControlAssessment]?
+    /// The date and time the assessment was created, in ISO 8601 format (2018-02-27T13:45:22Z).
+    public var createdAt: Swift.String?
+    /// The date and time the assessment expires, in ISO 8601 format (2018-02-27T13:45:22Z).
+    public var expiresAt: Swift.String?
+    /// The identifier of the framework that was evaluated by this assessment, in the format frameworkId@version (for example, AMISecurity@1.0).
+    public var frameworkId: Swift.String?
+    /// The framework-specific details of the assessed resource. The set member corresponds to the framework identified by FrameworkId.
+    public var frameworkSummary: MarketplaceCatalogClientTypes.FrameworkSummary?
+    /// The value of the next token, if it exists. null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        assessmentArn: Swift.String? = nil,
+        assessmentId: Swift.String? = nil,
+        assessmentResult: MarketplaceCatalogClientTypes.AssessmentResult? = nil,
+        assessmentTargetSummary: MarketplaceCatalogClientTypes.AssessmentTargetSummary? = nil,
+        controlAssessments: [MarketplaceCatalogClientTypes.ControlAssessment]? = nil,
+        createdAt: Swift.String? = nil,
+        expiresAt: Swift.String? = nil,
+        frameworkId: Swift.String? = nil,
+        frameworkSummary: MarketplaceCatalogClientTypes.FrameworkSummary? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.assessmentArn = assessmentArn
+        self.assessmentId = assessmentId
+        self.assessmentResult = assessmentResult
+        self.assessmentTargetSummary = assessmentTargetSummary
+        self.controlAssessments = controlAssessments
+        self.createdAt = createdAt
+        self.expiresAt = expiresAt
+        self.frameworkId = frameworkId
+        self.frameworkSummary = frameworkSummary
+        self.nextToken = nextToken
+    }
 }
 
 public struct DescribeChangeSetInput: Swift.Sendable {
@@ -593,8 +984,7 @@ public struct DescribeChangeSetInput: Swift.Sendable {
     public init(
         catalog: Swift.String? = nil,
         changeSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalog = catalog
         self.changeSetId = changeSetId
     }
@@ -613,8 +1003,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             identifier: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.identifier = identifier
             self.type = type
         }
@@ -633,8 +1022,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -651,7 +1039,7 @@ extension MarketplaceCatalogClientTypes {
         public var changeType: Swift.String?
         /// This object contains details specific to the change type of the requested change.
         public var details: Swift.String?
-        /// The JSON value of the details specific to the change type of the requested change.
+        /// The JSON value of the details specific to the change type of the requested change. To download the "DetailsDocument" shapes, see the [Python](https://github.com/awslabs/aws-marketplace-catalog-api-shapes-for-python) and [Java](https://github.com/awslabs/aws-marketplace-catalog-api-shapes-for-java/tree/main) shapes on GitHub.
         public var detailsDocument: Smithy.Document?
         /// The entity to be changed.
         public var entity: MarketplaceCatalogClientTypes.Entity?
@@ -665,8 +1053,7 @@ extension MarketplaceCatalogClientTypes {
             detailsDocument: Smithy.Document? = nil,
             entity: MarketplaceCatalogClientTypes.Entity? = nil,
             errorDetailList: [MarketplaceCatalogClientTypes.ErrorDetail]? = nil
-        )
-        {
+        ) {
             self.changeName = changeName
             self.changeType = changeType
             self.details = details
@@ -806,8 +1193,7 @@ public struct DescribeChangeSetOutput: Swift.Sendable {
         intent: MarketplaceCatalogClientTypes.Intent? = nil,
         startTime: Swift.String? = nil,
         status: MarketplaceCatalogClientTypes.ChangeStatus? = nil
-    )
-    {
+    ) {
         self.changeSet = changeSet
         self.changeSetArn = changeSetArn
         self.changeSetId = changeSetId
@@ -822,9 +1208,9 @@ public struct DescribeChangeSetOutput: Swift.Sendable {
 }
 
 /// Currently, the specified resource is not supported.
-public struct ResourceNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -833,14 +1219,13 @@ public struct ResourceNotSupportedException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -856,8 +1241,7 @@ public struct DescribeEntityInput: Swift.Sendable {
     public init(
         catalog: Swift.String? = nil,
         entityId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalog = catalog
         self.entityId = entityId
     }
@@ -866,7 +1250,7 @@ public struct DescribeEntityInput: Swift.Sendable {
 public struct DescribeEntityOutput: Swift.Sendable {
     /// This stringified JSON object includes the details of the entity.
     public var details: Swift.String?
-    /// The JSON value of the details specific to the entity.
+    /// The JSON value of the details specific to the entity. To download "DetailsDocument" shapes, see the [Python](https://github.com/awslabs/aws-marketplace-catalog-api-shapes-for-python) and [Java](https://github.com/awslabs/aws-marketplace-catalog-api-shapes-for-java/tree/main) shapes on GitHub.
     public var detailsDocument: Smithy.Document?
     /// The ARN associated to the unique identifier for the entity referenced in this request.
     public var entityArn: Swift.String?
@@ -884,8 +1268,7 @@ public struct DescribeEntityOutput: Swift.Sendable {
         entityIdentifier: Swift.String? = nil,
         entityType: Swift.String? = nil,
         lastModifiedDate: Swift.String? = nil
-    )
-    {
+    ) {
         self.details = details
         self.detailsDocument = detailsDocument
         self.entityArn = entityArn
@@ -902,8 +1285,7 @@ public struct GetResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -914,9 +1296,82 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Filters that apply to assessments performed against the Container Security framework.
+    public struct ContainerSecurityFilters: Swift.Sendable {
+        /// The unique ID of the delivery option whose Container Security assessments you want to list.
+        public var deliveryOptionId: Swift.String?
+
+        public init(
+            deliveryOptionId: Swift.String? = nil
+        ) {
+            self.deliveryOptionId = deliveryOptionId
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Framework-specific filters used to scope ListAssessments results. Set exactly one member, corresponding to the framework you want to filter by.
+    public enum FrameworkFilters: Swift.Sendable {
+        /// Filters that apply to assessments performed against the AMI Security framework.
+        case amisecurityfilters(MarketplaceCatalogClientTypes.AMISecurityFilters)
+        /// Filters that apply to assessments performed against the Container Security framework.
+        case containersecurityfilters(MarketplaceCatalogClientTypes.ContainerSecurityFilters)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct ListAssessmentsInput: Swift.Sendable {
+    /// Filters the list of assessments to those performed against a specific entity or change set.
+    public var assessmentTargetFilter: MarketplaceCatalogClientTypes.AssessmentTargetFilter?
+    /// The catalog related to the request. Fixed value: AWSMarketplace
+    /// This member is required.
+    public var catalog: Swift.String?
+    /// Framework-specific filters. Set exactly one member to filter results to assessments performed against that framework.
+    public var frameworkFilters: MarketplaceCatalogClientTypes.FrameworkFilters?
+    /// The unique identifier of a framework. When specified, only assessments performed against this framework are returned. For example, AMISecurity.
+    public var frameworkId: Swift.String?
+    /// Specifies the upper limit of the elements on a single page. If a value isn't provided, the default value is 20. Valid values range from 1 to 100.
+    public var maxResults: Swift.Int?
+    /// The value of the next token, if it exists. null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        assessmentTargetFilter: MarketplaceCatalogClientTypes.AssessmentTargetFilter? = nil,
+        catalog: Swift.String? = nil,
+        frameworkFilters: MarketplaceCatalogClientTypes.FrameworkFilters? = nil,
+        frameworkId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.assessmentTargetFilter = assessmentTargetFilter
+        self.catalog = catalog
+        self.frameworkFilters = frameworkFilters
+        self.frameworkId = frameworkId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAssessmentsOutput: Swift.Sendable {
+    /// An array of AssessmentSummary objects.
+    public var assessmentSummaryList: [MarketplaceCatalogClientTypes.AssessmentSummary]?
+    /// The value of the next token, if it exists. null if there are no more results.
+    public var nextToken: Swift.String?
+
+    public init(
+        assessmentSummaryList: [MarketplaceCatalogClientTypes.AssessmentSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.assessmentSummaryList = assessmentSummaryList
+        self.nextToken = nextToken
     }
 }
 
@@ -946,8 +1401,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             name: Swift.String? = nil,
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.valueList = valueList
         }
@@ -966,8 +1420,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             sortBy: Swift.String? = nil,
             sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -993,8 +1446,7 @@ public struct ListChangeSetsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sort: MarketplaceCatalogClientTypes.Sort? = nil
-    )
-    {
+    ) {
         self.catalog = catalog
         self.filterList = filterList
         self.maxResults = maxResults
@@ -1033,8 +1485,7 @@ extension MarketplaceCatalogClientTypes {
             failureCode: MarketplaceCatalogClientTypes.FailureCode? = nil,
             startTime: Swift.String? = nil,
             status: MarketplaceCatalogClientTypes.ChangeStatus? = nil
-        )
-        {
+        ) {
             self.changeSetArn = changeSetArn
             self.changeSetId = changeSetId
             self.changeSetName = changeSetName
@@ -1056,8 +1507,7 @@ public struct ListChangeSetsOutput: Swift.Sendable {
     public init(
         changeSetSummaryList: [MarketplaceCatalogClientTypes.ChangeSetSummaryListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeSetSummaryList = changeSetSummaryList
         self.nextToken = nextToken
     }
@@ -1072,8 +1522,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1091,8 +1540,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1108,8 +1556,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -1127,8 +1574,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1179,8 +1625,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.ContainerProductVisibilityString]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1204,8 +1649,7 @@ extension MarketplaceCatalogClientTypes {
             lastModifiedDate: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter? = nil,
             productTitle: MarketplaceCatalogClientTypes.ContainerProductTitleFilter? = nil,
             visibility: MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
             self.lastModifiedDate = lastModifiedDate
             self.productTitle = productTitle
@@ -1223,8 +1667,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1242,8 +1685,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1259,8 +1701,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -1278,8 +1719,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1333,8 +1773,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.DataProductVisibilityString]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1358,8 +1797,161 @@ extension MarketplaceCatalogClientTypes {
             lastModifiedDate: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter? = nil,
             productTitle: MarketplaceCatalogClientTypes.DataProductTitleFilter? = nil,
             visibility: MarketplaceCatalogClientTypes.DataProductVisibilityFilter? = nil
-        )
-        {
+        ) {
+            self.entityId = entityId
+            self.lastModifiedDate = lastModifiedDate
+            self.productTitle = productTitle
+            self.visibility = visibility
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The filter for machine learning product entity IDs.
+    public struct MachineLearningProductEntityIdFilter: Swift.Sendable {
+        /// A list of entity IDs to filter by. The operation returns machine learning products with entity IDs that match the values in this list.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// A date range for filtering machine learning products by their last modified date.
+    public struct MachineLearningProductLastModifiedDateFilterDateRange: Swift.Sendable {
+        /// The start date (inclusive) of the date range. The operation returns machine learning products with last modified dates on or after this date.
+        public var afterValue: Swift.String?
+        /// The end date (inclusive) of the date range. The operation returns machine learning products with last modified dates on or before this date.
+        public var beforeValue: Swift.String?
+
+        public init(
+            afterValue: Swift.String? = nil,
+            beforeValue: Swift.String? = nil
+        ) {
+            self.afterValue = afterValue
+            self.beforeValue = beforeValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The filter for machine learning product last modified date.
+    public struct MachineLearningProductLastModifiedDateFilter: Swift.Sendable {
+        /// A date range to filter by. The operation returns machine learning products with last modified dates that fall within this range.
+        public var dateRange: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilterDateRange?
+
+        public init(
+            dateRange: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilterDateRange? = nil
+        ) {
+            self.dateRange = dateRange
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The filter for machine learning product titles.
+    public struct MachineLearningProductTitleFilter: Swift.Sendable {
+        /// A list of product titles to filter by. The operation returns machine learning products with titles that exactly match the values in this list.
+        public var valueList: [Swift.String]?
+        /// A wildcard value to filter product titles. The operation returns machine learning products with titles that match this wildcard pattern.
+        public var wildCardValue: Swift.String?
+
+        public init(
+            valueList: [Swift.String]? = nil,
+            wildCardValue: Swift.String? = nil
+        ) {
+            self.valueList = valueList
+            self.wildCardValue = wildCardValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The visibility status of a machine learning product. Valid values are:
+    ///
+    /// * Limited - The product is available to a limited set of buyers.
+    ///
+    /// * Public - The product is publicly available to all buyers.
+    ///
+    /// * Restricted - The product has restricted availability.
+    ///
+    /// * Draft - The product is in draft state and not yet available to buyers.
+    public enum MachineLearningProductVisibilityString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case draft
+        case limited
+        case `public`
+        case restricted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MachineLearningProductVisibilityString] {
+            return [
+                .draft,
+                .limited,
+                .public,
+                .restricted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .draft: return "Draft"
+            case .limited: return "Limited"
+            case .public: return "Public"
+            case .restricted: return "Restricted"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The filter for machine learning product visibility status.
+    public struct MachineLearningProductVisibilityFilter: Swift.Sendable {
+        /// A list of visibility values to filter by. The operation returns machine learning products with visibility status that match the values in this list.
+        public var valueList: [MarketplaceCatalogClientTypes.MachineLearningProductVisibilityString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.MachineLearningProductVisibilityString]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// The filters that you can use with the ListEntities operation to filter machine learning products. You can filter by EntityId, astModifiedDate, ProductTitle, and Visibility.
+    public struct MachineLearningProductFilters: Swift.Sendable {
+        /// Filter machine learning products by their entity IDs.
+        public var entityId: MarketplaceCatalogClientTypes.MachineLearningProductEntityIdFilter?
+        /// Filter machine learning products by their last modified date.
+        public var lastModifiedDate: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilter?
+        /// Filter machine learning products by their product titles.
+        public var productTitle: MarketplaceCatalogClientTypes.MachineLearningProductTitleFilter?
+        /// Filter machine learning products by their visibility status.
+        public var visibility: MarketplaceCatalogClientTypes.MachineLearningProductVisibilityFilter?
+
+        public init(
+            entityId: MarketplaceCatalogClientTypes.MachineLearningProductEntityIdFilter? = nil,
+            lastModifiedDate: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilter? = nil,
+            productTitle: MarketplaceCatalogClientTypes.MachineLearningProductTitleFilter? = nil,
+            visibility: MarketplaceCatalogClientTypes.MachineLearningProductVisibilityFilter? = nil
+        ) {
             self.entityId = entityId
             self.lastModifiedDate = lastModifiedDate
             self.productTitle = productTitle
@@ -1380,8 +1972,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1397,8 +1988,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -1413,9 +2003,52 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.wildCardValue = wildCardValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum OfferCreatedBySourceString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsmarketplace
+        case seller
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OfferCreatedBySourceString] {
+            return [
+                .awsmarketplace,
+                .seller
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsmarketplace: return "AwsMarketplace"
+            case .seller: return "Seller"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the CreatedBySource of an offer.
+    public struct OfferCreatedBySourceFilter: Swift.Sendable {
+        /// Allows filtering on the CreatedBySource of an offer with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.OfferCreatedBySourceString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.OfferCreatedBySourceString]? = nil
+        ) {
+            self.valueList = valueList
         }
     }
 }
@@ -1429,8 +2062,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1448,8 +2080,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1465,8 +2096,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -1484,10 +2114,24 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the OfferSetId of an offer.
+    public struct OfferSetIdFilter: Swift.Sendable {
+        /// Allows filtering on the OfferSetId of an offer.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
         }
     }
 }
@@ -1501,8 +2145,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1520,8 +2163,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1537,8 +2179,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -1553,8 +2194,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1598,8 +2238,63 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.OfferStateString]? = nil
-        )
-        {
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the TargetAgreementId of an offer.
+    public struct OfferTargetAgreementIdFilter: Swift.Sendable {
+        /// Allows filtering on the TargetAgreementId of an offer with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum OfferTargetAgreementIntentString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case renew
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OfferTargetAgreementIntentString] {
+            return [
+                .renew
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .renew: return "Renew"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the TargetAgreementIntent of an offer.
+    public struct OfferTargetAgreementIntentFilter: Swift.Sendable {
+        /// Allows filtering on the TargetAgreementIntent of an offer with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.OfferTargetAgreementIntentString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.OfferTargetAgreementIntentString]? = nil
+        ) {
             self.valueList = valueList
         }
     }
@@ -1649,8 +2344,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.OfferTargetingString]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1664,12 +2358,16 @@ extension MarketplaceCatalogClientTypes {
         public var availabilityEndDate: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter?
         /// Allows filtering on the BuyerAccounts of an offer.
         public var buyerAccounts: MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter?
+        /// Allows filtering on the CreatedBySource of an offer.
+        public var createdBySource: MarketplaceCatalogClientTypes.OfferCreatedBySourceFilter?
         /// Allows filtering on EntityId of an offer.
         public var entityId: MarketplaceCatalogClientTypes.OfferEntityIdFilter?
         /// Allows filtering on the LastModifiedDate of an offer.
         public var lastModifiedDate: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter?
         /// Allows filtering on the Name of an offer.
         public var name: MarketplaceCatalogClientTypes.OfferNameFilter?
+        /// Allows filtering on the OfferSetId of an offer.
+        public var offerSetId: MarketplaceCatalogClientTypes.OfferSetIdFilter?
         /// Allows filtering on the ProductId of an offer.
         public var productId: MarketplaceCatalogClientTypes.OfferProductIdFilter?
         /// Allows filtering on the ReleaseDate of an offer.
@@ -1678,32 +2376,254 @@ extension MarketplaceCatalogClientTypes {
         public var resaleAuthorizationId: MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter?
         /// Allows filtering on the State of an offer.
         public var state: MarketplaceCatalogClientTypes.OfferStateFilter?
+        /// Allows filtering on the TargetAgreementId of an offer.
+        public var targetAgreementId: MarketplaceCatalogClientTypes.OfferTargetAgreementIdFilter?
+        /// Allows filtering on the TargetAgreementIntent of an offer.
+        public var targetAgreementIntent: MarketplaceCatalogClientTypes.OfferTargetAgreementIntentFilter?
         /// Allows filtering on the Targeting of an offer.
         public var targeting: MarketplaceCatalogClientTypes.OfferTargetingFilter?
 
         public init(
             availabilityEndDate: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter? = nil,
             buyerAccounts: MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter? = nil,
+            createdBySource: MarketplaceCatalogClientTypes.OfferCreatedBySourceFilter? = nil,
             entityId: MarketplaceCatalogClientTypes.OfferEntityIdFilter? = nil,
             lastModifiedDate: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter? = nil,
             name: MarketplaceCatalogClientTypes.OfferNameFilter? = nil,
+            offerSetId: MarketplaceCatalogClientTypes.OfferSetIdFilter? = nil,
             productId: MarketplaceCatalogClientTypes.OfferProductIdFilter? = nil,
             releaseDate: MarketplaceCatalogClientTypes.OfferReleaseDateFilter? = nil,
             resaleAuthorizationId: MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter? = nil,
             state: MarketplaceCatalogClientTypes.OfferStateFilter? = nil,
+            targetAgreementId: MarketplaceCatalogClientTypes.OfferTargetAgreementIdFilter? = nil,
+            targetAgreementIntent: MarketplaceCatalogClientTypes.OfferTargetAgreementIntentFilter? = nil,
             targeting: MarketplaceCatalogClientTypes.OfferTargetingFilter? = nil
-        )
-        {
+        ) {
             self.availabilityEndDate = availabilityEndDate
             self.buyerAccounts = buyerAccounts
+            self.createdBySource = createdBySource
             self.entityId = entityId
             self.lastModifiedDate = lastModifiedDate
             self.name = name
+            self.offerSetId = offerSetId
             self.productId = productId
             self.releaseDate = releaseDate
             self.resaleAuthorizationId = resaleAuthorizationId
             self.state = state
+            self.targetAgreementId = targetAgreementId
+            self.targetAgreementIntent = targetAgreementIntent
             self.targeting = targeting
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the AssociatedOfferIds of an offer set.
+    public struct OfferSetAssociatedOfferIdsFilter: Swift.Sendable {
+        /// Allows filtering on the AssociatedOfferIds of an offer set with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the entity id of an offer set.
+    public struct OfferSetEntityIdFilter: Swift.Sendable {
+        /// Allows filtering on entity id of an offer set with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the LastModifiedDate of an offer set with date range as input.
+    public struct OfferSetLastModifiedDateFilterDateRange: Swift.Sendable {
+        /// Allows filtering on the LastModifiedDate of an offer set after a date.
+        public var afterValue: Swift.String?
+        /// Allows filtering on the LastModifiedDate of an offer set before a date.
+        public var beforeValue: Swift.String?
+
+        public init(
+            afterValue: Swift.String? = nil,
+            beforeValue: Swift.String? = nil
+        ) {
+            self.afterValue = afterValue
+            self.beforeValue = beforeValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the LastModifiedDate of an offer set.
+    public struct OfferSetLastModifiedDateFilter: Swift.Sendable {
+        /// Allows filtering on the LastModifiedDate of an offer set with date range as input.
+        public var dateRange: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilterDateRange?
+
+        public init(
+            dateRange: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilterDateRange? = nil
+        ) {
+            self.dateRange = dateRange
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the Name of an offer set.
+    public struct OfferSetNameFilter: Swift.Sendable {
+        /// Allows filtering on the Name of an offer set with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the ReleaseDate of an offer set with date range as input.
+    public struct OfferSetReleaseDateFilterDateRange: Swift.Sendable {
+        /// Allows filtering on the ReleaseDate of offer set after a date.
+        public var afterValue: Swift.String?
+        /// Allows filtering on the ReleaseDate of offer set before a date.
+        public var beforeValue: Swift.String?
+
+        public init(
+            afterValue: Swift.String? = nil,
+            beforeValue: Swift.String? = nil
+        ) {
+            self.afterValue = afterValue
+            self.beforeValue = beforeValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the ReleaseDate of an offer set.
+    public struct OfferSetReleaseDateFilter: Swift.Sendable {
+        /// Allows filtering on the ReleaseDate of an offer set with date range as input.
+        public var dateRange: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilterDateRange?
+
+        public init(
+            dateRange: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilterDateRange? = nil
+        ) {
+            self.dateRange = dateRange
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the SolutionId of an offer set.
+    public struct OfferSetSolutionIdFilter: Swift.Sendable {
+        /// Allows filtering on the SolutionId of an offer set with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum OfferSetStateString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case draft
+        case released
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OfferSetStateString] {
+            return [
+                .draft,
+                .released
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .draft: return "Draft"
+            case .released: return "Released"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the State of an offer set.
+    public struct OfferSetStateFilter: Swift.Sendable {
+        /// Allows filtering on the State of an offer set with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.OfferSetStateString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.OfferSetStateString]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Object containing all the filter fields for offer sets entity. Client can add a maximum of 8 filters in a single ListEntities request.
+    public struct OfferSetFilters: Swift.Sendable {
+        /// Allows filtering on the AssociatedOfferIds of an offer set.
+        public var associatedOfferIds: MarketplaceCatalogClientTypes.OfferSetAssociatedOfferIdsFilter?
+        /// Allows filtering on EntityId of an offer set.
+        public var entityId: MarketplaceCatalogClientTypes.OfferSetEntityIdFilter?
+        /// Allows filtering on the LastModifiedDate of an offer set.
+        public var lastModifiedDate: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilter?
+        /// Allows filtering on the Name of an offer set.
+        public var name: MarketplaceCatalogClientTypes.OfferSetNameFilter?
+        /// Allows filtering on the ReleaseDate of an offer set.
+        public var releaseDate: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilter?
+        /// Allows filtering on the SolutionId of an offer set.
+        public var solutionId: MarketplaceCatalogClientTypes.OfferSetSolutionIdFilter?
+        /// Allows filtering on the State of an offer set.
+        public var state: MarketplaceCatalogClientTypes.OfferSetStateFilter?
+
+        public init(
+            associatedOfferIds: MarketplaceCatalogClientTypes.OfferSetAssociatedOfferIdsFilter? = nil,
+            entityId: MarketplaceCatalogClientTypes.OfferSetEntityIdFilter? = nil,
+            lastModifiedDate: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilter? = nil,
+            name: MarketplaceCatalogClientTypes.OfferSetNameFilter? = nil,
+            releaseDate: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilter? = nil,
+            solutionId: MarketplaceCatalogClientTypes.OfferSetSolutionIdFilter? = nil,
+            state: MarketplaceCatalogClientTypes.OfferSetStateFilter? = nil
+        ) {
+            self.associatedOfferIds = associatedOfferIds
+            self.entityId = entityId
+            self.lastModifiedDate = lastModifiedDate
+            self.name = name
+            self.releaseDate = releaseDate
+            self.solutionId = solutionId
+            self.state = state
         }
     }
 }
@@ -1720,8 +2640,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1740,8 +2659,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             dateRange: MarketplaceCatalogClientTypes.ResaleAuthorizationAvailabilityEndDateFilterDateRange? = nil,
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
             self.valueList = valueList
         }
@@ -1760,8 +2678,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1780,8 +2697,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             dateRange: MarketplaceCatalogClientTypes.ResaleAuthorizationCreatedDateFilterDateRange? = nil,
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
             self.valueList = valueList
         }
@@ -1797,8 +2713,22 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the IssuerAccountId of a ResaleAuthorization.
+    public struct ResaleAuthorizationIssuerAccountIdFilter: Swift.Sendable {
+        /// Allows filtering on the IssuerAccountId of a ResaleAuthorization with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
             self.valueList = valueList
         }
     }
@@ -1816,8 +2746,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -1833,8 +2762,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -1852,8 +2780,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1872,8 +2799,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1892,8 +2818,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1909,8 +2834,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -1928,8 +2852,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1948,8 +2871,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1968,8 +2890,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -1988,10 +2909,68 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum ResaleAuthorizationResellerRoleString: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case channelpartner
+        case distributor
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResaleAuthorizationResellerRoleString] {
+            return [
+                .channelpartner,
+                .distributor
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .channelpartner: return "ChannelPartner"
+            case .distributor: return "Distributor"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the ResellerRole of a ResaleAuthorization.
+    public struct ResaleAuthorizationResellerRoleFilter: Swift.Sendable {
+        /// Allows filtering on the ResellerRole of a ResaleAuthorization with list input.
+        public var valueList: [MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleString]?
+
+        public init(
+            valueList: [MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleString]? = nil
+        ) {
+            self.valueList = valueList
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows filtering on the SourceAuthorization of a ResaleAuthorization.
+    public struct ResaleAuthorizationSourceAuthorizationFilter: Swift.Sendable {
+        /// Allows filtering on the SourceAuthorization of a ResaleAuthorization with list input.
+        public var valueList: [Swift.String]?
+
+        public init(
+            valueList: [Swift.String]? = nil
+        ) {
+            self.valueList = valueList
         }
     }
 }
@@ -2037,8 +3016,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.ResaleAuthorizationStatusString]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -2054,6 +3032,8 @@ extension MarketplaceCatalogClientTypes {
         public var createdDate: MarketplaceCatalogClientTypes.ResaleAuthorizationCreatedDateFilter?
         /// Allows filtering on the EntityId of a ResaleAuthorization.
         public var entityId: MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter?
+        /// Allows filtering on the IssuerAccountId of a ResaleAuthorization.
+        public var issuerAccountId: MarketplaceCatalogClientTypes.ResaleAuthorizationIssuerAccountIdFilter?
         /// Allows filtering on the LastModifiedDate of a ResaleAuthorization.
         public var lastModifiedDate: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter?
         /// Allows filtering on the ManufacturerAccountId of a ResaleAuthorization.
@@ -2072,6 +3052,10 @@ extension MarketplaceCatalogClientTypes {
         public var resellerAccountID: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter?
         /// Allows filtering on the ResellerLegalName of a ResaleAuthorization.
         public var resellerLegalName: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter?
+        /// Allows filtering on the ResellerRole of a ResaleAuthorization.
+        public var resellerRole: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleFilter?
+        /// Allows filtering on the SourceAuthorization of a ResaleAuthorization.
+        public var sourceAuthorization: MarketplaceCatalogClientTypes.ResaleAuthorizationSourceAuthorizationFilter?
         /// Allows filtering on the Status of a ResaleAuthorization.
         public var status: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter?
 
@@ -2079,6 +3063,7 @@ extension MarketplaceCatalogClientTypes {
             availabilityEndDate: MarketplaceCatalogClientTypes.ResaleAuthorizationAvailabilityEndDateFilter? = nil,
             createdDate: MarketplaceCatalogClientTypes.ResaleAuthorizationCreatedDateFilter? = nil,
             entityId: MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter? = nil,
+            issuerAccountId: MarketplaceCatalogClientTypes.ResaleAuthorizationIssuerAccountIdFilter? = nil,
             lastModifiedDate: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter? = nil,
             manufacturerAccountId: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter? = nil,
             manufacturerLegalName: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter? = nil,
@@ -2088,12 +3073,14 @@ extension MarketplaceCatalogClientTypes {
             productName: MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter? = nil,
             resellerAccountID: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter? = nil,
             resellerLegalName: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter? = nil,
+            resellerRole: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleFilter? = nil,
+            sourceAuthorization: MarketplaceCatalogClientTypes.ResaleAuthorizationSourceAuthorizationFilter? = nil,
             status: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter? = nil
-        )
-        {
+        ) {
             self.availabilityEndDate = availabilityEndDate
             self.createdDate = createdDate
             self.entityId = entityId
+            self.issuerAccountId = issuerAccountId
             self.lastModifiedDate = lastModifiedDate
             self.manufacturerAccountId = manufacturerAccountId
             self.manufacturerLegalName = manufacturerLegalName
@@ -2103,6 +3090,8 @@ extension MarketplaceCatalogClientTypes {
             self.productName = productName
             self.resellerAccountID = resellerAccountID
             self.resellerLegalName = resellerLegalName
+            self.resellerRole = resellerRole
+            self.sourceAuthorization = sourceAuthorization
             self.status = status
         }
     }
@@ -2117,8 +3106,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -2136,8 +3124,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             afterValue: Swift.String? = nil,
             beforeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.afterValue = afterValue
             self.beforeValue = beforeValue
         }
@@ -2153,8 +3140,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             dateRange: MarketplaceCatalogClientTypes.SaaSProductLastModifiedDateFilterDateRange? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
         }
     }
@@ -2172,8 +3158,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             valueList: [Swift.String]? = nil,
             wildCardValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
             self.wildCardValue = wildCardValue
         }
@@ -2224,8 +3209,7 @@ extension MarketplaceCatalogClientTypes {
 
         public init(
             valueList: [MarketplaceCatalogClientTypes.SaaSProductVisibilityString]? = nil
-        )
-        {
+        ) {
             self.valueList = valueList
         }
     }
@@ -2249,8 +3233,7 @@ extension MarketplaceCatalogClientTypes {
             lastModifiedDate: MarketplaceCatalogClientTypes.SaaSProductLastModifiedDateFilter? = nil,
             productTitle: MarketplaceCatalogClientTypes.SaaSProductTitleFilter? = nil,
             visibility: MarketplaceCatalogClientTypes.SaaSProductVisibilityFilter? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
             self.lastModifiedDate = lastModifiedDate
             self.productTitle = productTitle
@@ -2275,6 +3258,10 @@ extension MarketplaceCatalogClientTypes {
         case containerproductfilters(MarketplaceCatalogClientTypes.ContainerProductFilters)
         /// A filter for Resale Authorizations.
         case resaleauthorizationfilters(MarketplaceCatalogClientTypes.ResaleAuthorizationFilters)
+        /// The filters that you can use with the ListEntities operation to filter machine learning products. You can filter by EntityId, astModifiedDate, ProductTitle, and Visibility.
+        case machinelearningproductfilters(MarketplaceCatalogClientTypes.MachineLearningProductFilters)
+        /// A filter for offer sets.
+        case offersetfilters(MarketplaceCatalogClientTypes.OfferSetFilters)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2282,6 +3269,7 @@ extension MarketplaceCatalogClientTypes {
 extension MarketplaceCatalogClientTypes {
 
     public enum ContainerProductSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case compatibleawsservices
         case entityid
         case lastmodifieddate
         case producttitle
@@ -2290,6 +3278,7 @@ extension MarketplaceCatalogClientTypes {
 
         public static var allCases: [ContainerProductSortBy] {
             return [
+                .compatibleawsservices,
                 .entityid,
                 .lastmodifieddate,
                 .producttitle,
@@ -2304,6 +3293,7 @@ extension MarketplaceCatalogClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .compatibleawsservices: return "CompatibleAWSServices"
             case .entityid: return "EntityId"
             case .lastmodifieddate: return "LastModifiedDate"
             case .producttitle: return "ProductTitle"
@@ -2326,8 +3316,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             sortBy: MarketplaceCatalogClientTypes.ContainerProductSortBy? = nil,
             sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -2381,8 +3370,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             sortBy: MarketplaceCatalogClientTypes.DataProductSortBy? = nil,
             sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -2391,169 +3379,15 @@ extension MarketplaceCatalogClientTypes {
 
 extension MarketplaceCatalogClientTypes {
 
-    public enum OfferSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case availabilityenddate
-        case buyeraccounts
-        case entityid
-        case lastmodifieddate
-        case name
-        case productid
-        case releasedate
-        case resaleauthorizationid
-        case state
-        case targeting
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [OfferSortBy] {
-            return [
-                .availabilityenddate,
-                .buyeraccounts,
-                .entityid,
-                .lastmodifieddate,
-                .name,
-                .productid,
-                .releasedate,
-                .resaleauthorizationid,
-                .state,
-                .targeting
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .availabilityenddate: return "AvailabilityEndDate"
-            case .buyeraccounts: return "BuyerAccounts"
-            case .entityid: return "EntityId"
-            case .lastmodifieddate: return "LastModifiedDate"
-            case .name: return "Name"
-            case .productid: return "ProductId"
-            case .releasedate: return "ReleaseDate"
-            case .resaleauthorizationid: return "ResaleAuthorizationId"
-            case .state: return "State"
-            case .targeting: return "Targeting"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension MarketplaceCatalogClientTypes {
-
-    /// Allows to sort offers.
-    public struct OfferSort: Swift.Sendable {
-        /// Allows to sort offers.
-        public var sortBy: MarketplaceCatalogClientTypes.OfferSortBy?
-        /// Allows to sort offers.
-        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
-
-        public init(
-            sortBy: MarketplaceCatalogClientTypes.OfferSortBy? = nil,
-            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
-            self.sortBy = sortBy
-            self.sortOrder = sortOrder
-        }
-    }
-}
-
-extension MarketplaceCatalogClientTypes {
-
-    public enum ResaleAuthorizationSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case availabilityenddate
-        case createddate
-        case entityid
-        case lastmodifieddate
-        case manufactureraccountid
-        case manufacturerlegalname
-        case name
-        case offerextendedstatus
-        case productid
-        case productname
-        case reselleraccountid
-        case resellerlegalname
-        case status
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ResaleAuthorizationSortBy] {
-            return [
-                .availabilityenddate,
-                .createddate,
-                .entityid,
-                .lastmodifieddate,
-                .manufactureraccountid,
-                .manufacturerlegalname,
-                .name,
-                .offerextendedstatus,
-                .productid,
-                .productname,
-                .reselleraccountid,
-                .resellerlegalname,
-                .status
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .availabilityenddate: return "AvailabilityEndDate"
-            case .createddate: return "CreatedDate"
-            case .entityid: return "EntityId"
-            case .lastmodifieddate: return "LastModifiedDate"
-            case .manufactureraccountid: return "ManufacturerAccountId"
-            case .manufacturerlegalname: return "ManufacturerLegalName"
-            case .name: return "Name"
-            case .offerextendedstatus: return "OfferExtendedStatus"
-            case .productid: return "ProductId"
-            case .productname: return "ProductName"
-            case .reselleraccountid: return "ResellerAccountID"
-            case .resellerlegalname: return "ResellerLegalName"
-            case .status: return "Status"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension MarketplaceCatalogClientTypes {
-
-    /// Allows to sort ResaleAuthorization.
-    public struct ResaleAuthorizationSort: Swift.Sendable {
-        /// Allows to sort ResaleAuthorization.
-        public var sortBy: MarketplaceCatalogClientTypes.ResaleAuthorizationSortBy?
-        /// Allows to sort ResaleAuthorization.
-        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
-
-        public init(
-            sortBy: MarketplaceCatalogClientTypes.ResaleAuthorizationSortBy? = nil,
-            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
-            self.sortBy = sortBy
-            self.sortOrder = sortOrder
-        }
-    }
-}
-
-extension MarketplaceCatalogClientTypes {
-
-    public enum SaaSProductSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+    /// The fields that you can sort machine learning products by.
+    public enum MachineLearningProductSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case entityid
         case lastmodifieddate
         case producttitle
         case visibility
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [SaaSProductSortBy] {
+        public static var allCases: [MachineLearningProductSortBy] {
             return [
                 .entityid,
                 .lastmodifieddate,
@@ -2581,6 +3415,297 @@ extension MarketplaceCatalogClientTypes {
 
 extension MarketplaceCatalogClientTypes {
 
+    /// The sort options for machine learning products.
+    public struct MachineLearningProductSort: Swift.Sendable {
+        /// The field to sort by. Valid values: EntityId, LastModifiedDate, ProductTitle, and Visibility.
+        public var sortBy: MarketplaceCatalogClientTypes.MachineLearningProductSortBy?
+        /// The sort order. Valid values are ASC (ascending) and DESC (descending).
+        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
+
+        public init(
+            sortBy: MarketplaceCatalogClientTypes.MachineLearningProductSortBy? = nil,
+            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
+        ) {
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum OfferSetSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case entityid
+        case lastmodifieddate
+        case name
+        case releasedate
+        case solutionid
+        case state
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OfferSetSortBy] {
+            return [
+                .entityid,
+                .lastmodifieddate,
+                .name,
+                .releasedate,
+                .solutionid,
+                .state
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .entityid: return "EntityId"
+            case .lastmodifieddate: return "LastModifiedDate"
+            case .name: return "Name"
+            case .releasedate: return "ReleaseDate"
+            case .solutionid: return "SolutionId"
+            case .state: return "State"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows to sort offer sets.
+    public struct OfferSetSort: Swift.Sendable {
+        /// Allows to sort offer sets.
+        public var sortBy: MarketplaceCatalogClientTypes.OfferSetSortBy?
+        /// Allows to sort offer sets.
+        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
+
+        public init(
+            sortBy: MarketplaceCatalogClientTypes.OfferSetSortBy? = nil,
+            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
+        ) {
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum OfferSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case availabilityenddate
+        case buyeraccounts
+        case createdbysource
+        case entityid
+        case lastmodifieddate
+        case name
+        case offersetid
+        case productid
+        case releasedate
+        case resaleauthorizationid
+        case state
+        case targetagreementid
+        case targetagreementintent
+        case targeting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OfferSortBy] {
+            return [
+                .availabilityenddate,
+                .buyeraccounts,
+                .createdbysource,
+                .entityid,
+                .lastmodifieddate,
+                .name,
+                .offersetid,
+                .productid,
+                .releasedate,
+                .resaleauthorizationid,
+                .state,
+                .targetagreementid,
+                .targetagreementintent,
+                .targeting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .availabilityenddate: return "AvailabilityEndDate"
+            case .buyeraccounts: return "BuyerAccounts"
+            case .createdbysource: return "CreatedBySource"
+            case .entityid: return "EntityId"
+            case .lastmodifieddate: return "LastModifiedDate"
+            case .name: return "Name"
+            case .offersetid: return "OfferSetId"
+            case .productid: return "ProductId"
+            case .releasedate: return "ReleaseDate"
+            case .resaleauthorizationid: return "ResaleAuthorizationId"
+            case .state: return "State"
+            case .targetagreementid: return "TargetAgreementId"
+            case .targetagreementintent: return "TargetAgreementIntent"
+            case .targeting: return "Targeting"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows to sort offers.
+    public struct OfferSort: Swift.Sendable {
+        /// Allows to sort offers.
+        public var sortBy: MarketplaceCatalogClientTypes.OfferSortBy?
+        /// Allows to sort offers.
+        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
+
+        public init(
+            sortBy: MarketplaceCatalogClientTypes.OfferSortBy? = nil,
+            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
+        ) {
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum ResaleAuthorizationSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case availabilityenddate
+        case createddate
+        case entityid
+        case issueraccountid
+        case lastmodifieddate
+        case manufactureraccountid
+        case manufacturerlegalname
+        case name
+        case offerextendedstatus
+        case productid
+        case productname
+        case reselleraccountid
+        case resellerlegalname
+        case resellerrole
+        case sourceauthorization
+        case status
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResaleAuthorizationSortBy] {
+            return [
+                .availabilityenddate,
+                .createddate,
+                .entityid,
+                .issueraccountid,
+                .lastmodifieddate,
+                .manufactureraccountid,
+                .manufacturerlegalname,
+                .name,
+                .offerextendedstatus,
+                .productid,
+                .productname,
+                .reselleraccountid,
+                .resellerlegalname,
+                .resellerrole,
+                .sourceauthorization,
+                .status
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .availabilityenddate: return "AvailabilityEndDate"
+            case .createddate: return "CreatedDate"
+            case .entityid: return "EntityId"
+            case .issueraccountid: return "IssuerAccountId"
+            case .lastmodifieddate: return "LastModifiedDate"
+            case .manufactureraccountid: return "ManufacturerAccountId"
+            case .manufacturerlegalname: return "ManufacturerLegalName"
+            case .name: return "Name"
+            case .offerextendedstatus: return "OfferExtendedStatus"
+            case .productid: return "ProductId"
+            case .productname: return "ProductName"
+            case .reselleraccountid: return "ResellerAccountID"
+            case .resellerlegalname: return "ResellerLegalName"
+            case .resellerrole: return "ResellerRole"
+            case .sourceauthorization: return "SourceAuthorization"
+            case .status: return "Status"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Allows to sort ResaleAuthorization.
+    public struct ResaleAuthorizationSort: Swift.Sendable {
+        /// Allows to sort ResaleAuthorization.
+        public var sortBy: MarketplaceCatalogClientTypes.ResaleAuthorizationSortBy?
+        /// Allows to sort ResaleAuthorization.
+        public var sortOrder: MarketplaceCatalogClientTypes.SortOrder?
+
+        public init(
+            sortBy: MarketplaceCatalogClientTypes.ResaleAuthorizationSortBy? = nil,
+            sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
+        ) {
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    public enum SaaSProductSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deliveryoptiontypes
+        case entityid
+        case lastmodifieddate
+        case producttitle
+        case visibility
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SaaSProductSortBy] {
+            return [
+                .deliveryoptiontypes,
+                .entityid,
+                .lastmodifieddate,
+                .producttitle,
+                .visibility
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deliveryoptiontypes: return "DeliveryOptionTypes"
+            case .entityid: return "EntityId"
+            case .lastmodifieddate: return "LastModifiedDate"
+            case .producttitle: return "ProductTitle"
+            case .visibility: return "Visibility"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
     /// Objects that allows sorting on SaaS products based on certain fields and sorting order.
     public struct SaaSProductSort: Swift.Sendable {
         /// Field to sort the SaaS products by.
@@ -2591,8 +3716,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             sortBy: MarketplaceCatalogClientTypes.SaaSProductSortBy? = nil,
             sortOrder: MarketplaceCatalogClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -2615,6 +3739,10 @@ extension MarketplaceCatalogClientTypes {
         case containerproductsort(MarketplaceCatalogClientTypes.ContainerProductSort)
         /// A sort for Resale Authorizations.
         case resaleauthorizationsort(MarketplaceCatalogClientTypes.ResaleAuthorizationSort)
+        /// The sort options for machine learning products.
+        case machinelearningproductsort(MarketplaceCatalogClientTypes.MachineLearningProductSort)
+        /// A sort for offer sets.
+        case offersetsort(MarketplaceCatalogClientTypes.OfferSetSort)
         case sdkUnknown(Swift.String)
     }
 }
@@ -2652,7 +3780,7 @@ public struct ListEntitiesInput: Swift.Sendable {
     /// The catalog related to the request. Fixed value: AWSMarketplace
     /// This member is required.
     public var catalog: Swift.String?
-    /// The type of entities to retrieve. Valid values are: AmiProduct, ContainerProduct, DataProduct, SaaSProduct, ProcurementPolicy, Experience, Audience, BrandingSettings, Offer, Seller, ResaleAuthorization.
+    /// The type of entities to retrieve. Valid values are: AmiProduct, ContainerProduct, DataProduct, SaaSProduct, ProcurementPolicy, Experience, Audience, BrandingSettings, Offer, OfferSet, Seller, ResaleAuthorization, Solution.
     /// This member is required.
     public var entityType: Swift.String?
     /// A Union object containing filter shapes for all EntityTypes. Each EntityTypeFilter shape will have filters applicable for that EntityType that can be used to search or filter entities.
@@ -2680,8 +3808,7 @@ public struct ListEntitiesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         ownershipType: MarketplaceCatalogClientTypes.OwnershipType? = nil,
         sort: MarketplaceCatalogClientTypes.Sort? = nil
-    )
-    {
+    ) {
         self.catalog = catalog
         self.entityType = entityType
         self.entityTypeFilters = entityTypeFilters
@@ -2706,8 +3833,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             productTitle: Swift.String? = nil,
             visibility: MarketplaceCatalogClientTypes.ContainerProductVisibilityString? = nil
-        )
-        {
+        ) {
             self.productTitle = productTitle
             self.visibility = visibility
         }
@@ -2726,10 +3852,59 @@ extension MarketplaceCatalogClientTypes {
         public init(
             productTitle: Swift.String? = nil,
             visibility: MarketplaceCatalogClientTypes.DataProductVisibilityString? = nil
-        )
-        {
+        ) {
             self.productTitle = productTitle
             self.visibility = visibility
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// A summary of a machine learning product.
+    public struct MachineLearningProductSummary: Swift.Sendable {
+        /// The title of the machine learning product.
+        public var productTitle: Swift.String?
+        /// The visibility status of the machine learning product. Valid values are Limited, Public, Restricted, and Draft.
+        public var visibility: MarketplaceCatalogClientTypes.MachineLearningProductVisibilityString?
+
+        public init(
+            productTitle: Swift.String? = nil,
+            visibility: MarketplaceCatalogClientTypes.MachineLearningProductVisibilityString? = nil
+        ) {
+            self.productTitle = productTitle
+            self.visibility = visibility
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes {
+
+    /// Summarized information about an offer set.
+    public struct OfferSetSummary: Swift.Sendable {
+        /// The list of offer IDs associated with the offer set.
+        public var associatedOfferIds: [Swift.String]?
+        /// The name of the offer set.
+        public var name: Swift.String?
+        /// The release date of the offer set.
+        public var releaseDate: Swift.String?
+        /// The solution ID associated with the offer set.
+        public var solutionId: Swift.String?
+        /// The state of the offer set.
+        public var state: MarketplaceCatalogClientTypes.OfferSetStateString?
+
+        public init(
+            associatedOfferIds: [Swift.String]? = nil,
+            name: Swift.String? = nil,
+            releaseDate: Swift.String? = nil,
+            solutionId: Swift.String? = nil,
+            state: MarketplaceCatalogClientTypes.OfferSetStateString? = nil
+        ) {
+            self.associatedOfferIds = associatedOfferIds
+            self.name = name
+            self.releaseDate = releaseDate
+            self.solutionId = solutionId
+            self.state = state
         }
     }
 }
@@ -2742,8 +3917,12 @@ extension MarketplaceCatalogClientTypes {
         public var availabilityEndDate: Swift.String?
         /// The buyer accounts in the offer.
         public var buyerAccounts: [Swift.String]?
+        /// The creation source of the offer.
+        public var createdBySource: MarketplaceCatalogClientTypes.OfferCreatedBySourceString?
         /// The name of the offer.
         public var name: Swift.String?
+        /// The offer set ID of the offer.
+        public var offerSetId: Swift.String?
         /// The product ID of the offer.
         public var productId: Swift.String?
         /// The release date of the offer.
@@ -2752,27 +3931,38 @@ extension MarketplaceCatalogClientTypes {
         public var resaleAuthorizationId: Swift.String?
         /// The status of the offer.
         public var state: MarketplaceCatalogClientTypes.OfferStateString?
+        /// The target agreement ID of the offer.
+        public var targetAgreementId: Swift.String?
+        /// The target agreement intent of the offer.
+        public var targetAgreementIntent: MarketplaceCatalogClientTypes.OfferTargetAgreementIntentString?
         /// The targeting in the offer.
         public var targeting: [MarketplaceCatalogClientTypes.OfferTargetingString]?
 
         public init(
             availabilityEndDate: Swift.String? = nil,
             buyerAccounts: [Swift.String]? = nil,
+            createdBySource: MarketplaceCatalogClientTypes.OfferCreatedBySourceString? = nil,
             name: Swift.String? = nil,
+            offerSetId: Swift.String? = nil,
             productId: Swift.String? = nil,
             releaseDate: Swift.String? = nil,
             resaleAuthorizationId: Swift.String? = nil,
             state: MarketplaceCatalogClientTypes.OfferStateString? = nil,
+            targetAgreementId: Swift.String? = nil,
+            targetAgreementIntent: MarketplaceCatalogClientTypes.OfferTargetAgreementIntentString? = nil,
             targeting: [MarketplaceCatalogClientTypes.OfferTargetingString]? = nil
-        )
-        {
+        ) {
             self.availabilityEndDate = availabilityEndDate
             self.buyerAccounts = buyerAccounts
+            self.createdBySource = createdBySource
             self.name = name
+            self.offerSetId = offerSetId
             self.productId = productId
             self.releaseDate = releaseDate
             self.resaleAuthorizationId = resaleAuthorizationId
             self.state = state
+            self.targetAgreementId = targetAgreementId
+            self.targetAgreementIntent = targetAgreementIntent
             self.targeting = targeting
         }
     }
@@ -2786,6 +3976,8 @@ extension MarketplaceCatalogClientTypes {
         public var availabilityEndDate: Swift.String?
         /// The created date of the ResaleAuthorization.
         public var createdDate: Swift.String?
+        /// The issuer account ID of the ResaleAuthorization.
+        public var issuerAccountId: Swift.String?
         /// The manufacturer account ID of the ResaleAuthorization.
         public var manufacturerAccountId: Swift.String?
         /// The manufacturer legal name of the ResaleAuthorization.
@@ -2802,12 +3994,17 @@ extension MarketplaceCatalogClientTypes {
         public var resellerAccountID: Swift.String?
         /// The reseller legal name of the ResaleAuthorization
         public var resellerLegalName: Swift.String?
+        /// The reseller role of the ResaleAuthorization.
+        public var resellerRole: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleString?
+        /// The source authorization of the ResaleAuthorization.
+        public var sourceAuthorization: Swift.String?
         /// The status of the ResaleAuthorization.
         public var status: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusString?
 
         public init(
             availabilityEndDate: Swift.String? = nil,
             createdDate: Swift.String? = nil,
+            issuerAccountId: Swift.String? = nil,
             manufacturerAccountId: Swift.String? = nil,
             manufacturerLegalName: Swift.String? = nil,
             name: Swift.String? = nil,
@@ -2816,11 +4013,13 @@ extension MarketplaceCatalogClientTypes {
             productName: Swift.String? = nil,
             resellerAccountID: Swift.String? = nil,
             resellerLegalName: Swift.String? = nil,
+            resellerRole: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleString? = nil,
+            sourceAuthorization: Swift.String? = nil,
             status: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusString? = nil
-        )
-        {
+        ) {
             self.availabilityEndDate = availabilityEndDate
             self.createdDate = createdDate
+            self.issuerAccountId = issuerAccountId
             self.manufacturerAccountId = manufacturerAccountId
             self.manufacturerLegalName = manufacturerLegalName
             self.name = name
@@ -2829,6 +4028,8 @@ extension MarketplaceCatalogClientTypes {
             self.productName = productName
             self.resellerAccountID = resellerAccountID
             self.resellerLegalName = resellerLegalName
+            self.resellerRole = resellerRole
+            self.sourceAuthorization = sourceAuthorization
             self.status = status
         }
     }
@@ -2846,8 +4047,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             productTitle: Swift.String? = nil,
             visibility: MarketplaceCatalogClientTypes.SaaSProductVisibilityString? = nil
-        )
-        {
+        ) {
             self.productTitle = productTitle
             self.visibility = visibility
         }
@@ -2872,8 +4072,12 @@ extension MarketplaceCatalogClientTypes {
         public var entityType: Swift.String?
         /// The last time the entity was published, using ISO 8601 format (2018-02-27T13:45:22Z).
         public var lastModifiedDate: Swift.String?
+        /// A summary of a machine learning product.
+        public var machineLearningProductSummary: MarketplaceCatalogClientTypes.MachineLearningProductSummary?
         /// The name for the entity. This value is not unique. It is defined by the seller.
         public var name: Swift.String?
+        /// An object that contains summary information about the offer set.
+        public var offerSetSummary: MarketplaceCatalogClientTypes.OfferSetSummary?
         /// An object that contains summary information about the offer.
         public var offerSummary: MarketplaceCatalogClientTypes.OfferSummary?
         /// An object that contains summary information about the Resale Authorization.
@@ -2891,13 +4095,14 @@ extension MarketplaceCatalogClientTypes {
             entityId: Swift.String? = nil,
             entityType: Swift.String? = nil,
             lastModifiedDate: Swift.String? = nil,
+            machineLearningProductSummary: MarketplaceCatalogClientTypes.MachineLearningProductSummary? = nil,
             name: Swift.String? = nil,
+            offerSetSummary: MarketplaceCatalogClientTypes.OfferSetSummary? = nil,
             offerSummary: MarketplaceCatalogClientTypes.OfferSummary? = nil,
             resaleAuthorizationSummary: MarketplaceCatalogClientTypes.ResaleAuthorizationSummary? = nil,
             saaSProductSummary: MarketplaceCatalogClientTypes.SaaSProductSummary? = nil,
             visibility: Swift.String? = nil
-        )
-        {
+        ) {
             self.amiProductSummary = amiProductSummary
             self.containerProductSummary = containerProductSummary
             self.dataProductSummary = dataProductSummary
@@ -2905,7 +4110,9 @@ extension MarketplaceCatalogClientTypes {
             self.entityId = entityId
             self.entityType = entityType
             self.lastModifiedDate = lastModifiedDate
+            self.machineLearningProductSummary = machineLearningProductSummary
             self.name = name
+            self.offerSetSummary = offerSetSummary
             self.offerSummary = offerSummary
             self.resaleAuthorizationSummary = resaleAuthorizationSummary
             self.saaSProductSummary = saaSProductSummary
@@ -2923,8 +4130,7 @@ public struct ListEntitiesOutput: Swift.Sendable {
     public init(
         entitySummaryList: [MarketplaceCatalogClientTypes.EntitySummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entitySummaryList = entitySummaryList
         self.nextToken = nextToken
     }
@@ -2937,8 +4143,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2957,8 +4162,7 @@ extension MarketplaceCatalogClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -2974,8 +4178,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [MarketplaceCatalogClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2992,8 +4195,7 @@ public struct PutResourcePolicyInput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.resourceArn = resourceArn
     }
@@ -3005,9 +4207,9 @@ public struct PutResourcePolicyOutput: Swift.Sendable {
 }
 
 /// The maximum number of open requests per account has been exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3016,14 +4218,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3039,7 +4240,7 @@ extension MarketplaceCatalogClientTypes {
         public var changeType: Swift.String?
         /// This object contains details specific to the change type of the requested change. For more information about change types available for single-AMI products, see [Working with single-AMI products](https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/ami-products.html#working-with-single-AMI-products). Also, for more information about change types available for container-based products, see [Working with container products](https://docs.aws.amazon.com/marketplace-catalog/latest/api-reference/container-products.html#working-with-container-products).
         public var details: Swift.String?
-        /// Alternative field that accepts a JSON value instead of a string for ChangeType details. You can use either Details or DetailsDocument, but not both.
+        /// Alternative field that accepts a JSON value instead of a string for ChangeType details. You can use either Details or DetailsDocument, but not both. To download the "DetailsDocument" shapes, see the [Python](https://github.com/awslabs/aws-marketplace-catalog-api-shapes-for-python) and [Java](https://github.com/awslabs/aws-marketplace-catalog-api-shapes-for-java/tree/main) shapes on GitHub.
         public var detailsDocument: Smithy.Document?
         /// The entity to be changed.
         /// This member is required.
@@ -3054,8 +4255,7 @@ extension MarketplaceCatalogClientTypes {
             detailsDocument: Smithy.Document? = nil,
             entity: MarketplaceCatalogClientTypes.Entity? = nil,
             entityTags: [MarketplaceCatalogClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.changeName = changeName
             self.changeType = changeType
             self.details = details
@@ -3089,8 +4289,7 @@ public struct StartChangeSetInput: Swift.Sendable {
         changeSetTags: [MarketplaceCatalogClientTypes.Tag]? = nil,
         clientRequestToken: Swift.String? = nil,
         intent: MarketplaceCatalogClientTypes.Intent? = nil
-    )
-    {
+    ) {
         self.catalog = catalog
         self.changeSet = changeSet
         self.changeSetName = changeSetName
@@ -3109,8 +4308,7 @@ public struct StartChangeSetOutput: Swift.Sendable {
     public init(
         changeSetArn: Swift.String? = nil,
         changeSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeSetArn = changeSetArn
         self.changeSetId = changeSetId
     }
@@ -3127,8 +4325,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [MarketplaceCatalogClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3150,8 +4347,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3214,6 +4410,13 @@ extension DeleteResourcePolicyInput {
         let resourceArnQueryItem = Smithy.URIQueryItem(name: "resourceArn".urlPercentEncoding(), value: Swift.String(resourceArn).urlPercentEncoding())
         items.append(resourceArnQueryItem)
         return items
+    }
+}
+
+extension DescribeAssessmentInput {
+
+    static func urlPathProvider(_ value: DescribeAssessmentInput) -> Swift.String? {
+        return "/DescribeAssessment"
     }
 }
 
@@ -3292,6 +4495,13 @@ extension GetResourcePolicyInput {
     }
 }
 
+extension ListAssessmentsInput {
+
+    static func urlPathProvider(_ value: ListAssessmentsInput) -> Swift.String? {
+        return "/ListAssessments"
+    }
+}
+
 extension ListChangeSetsInput {
 
     static func urlPathProvider(_ value: ListChangeSetsInput) -> Swift.String? {
@@ -3346,6 +4556,30 @@ extension BatchDescribeEntitiesInput {
     static func write(value: BatchDescribeEntitiesInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["EntityRequestList"].writeList(value.entityRequestList, memberWritingClosure: MarketplaceCatalogClientTypes.EntityRequest.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension DescribeAssessmentInput {
+
+    static func write(value: DescribeAssessmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssessmentIdentifier"].write(value.assessmentIdentifier)
+        try writer["Catalog"].write(value.catalog)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension ListAssessmentsInput {
+
+    static func write(value: ListAssessmentsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssessmentTargetFilter"].write(value.assessmentTargetFilter, with: MarketplaceCatalogClientTypes.AssessmentTargetFilter.write(value:to:))
+        try writer["Catalog"].write(value.catalog)
+        try writer["FrameworkFilters"].write(value.frameworkFilters, with: MarketplaceCatalogClientTypes.FrameworkFilters.write(value:to:))
+        try writer["FrameworkId"].write(value.frameworkId)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
     }
 }
 
@@ -3458,6 +4692,27 @@ extension DeleteResourcePolicyOutput {
     }
 }
 
+extension DescribeAssessmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeAssessmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeAssessmentOutput()
+        value.assessmentArn = try reader["AssessmentArn"].readIfPresent()
+        value.assessmentId = try reader["AssessmentId"].readIfPresent()
+        value.assessmentResult = try reader["AssessmentResult"].readIfPresent()
+        value.assessmentTargetSummary = try reader["AssessmentTargetSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.AssessmentTargetSummary.read(from:))
+        value.controlAssessments = try reader["ControlAssessments"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.ControlAssessment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["CreatedAt"].readIfPresent()
+        value.expiresAt = try reader["ExpiresAt"].readIfPresent()
+        value.frameworkId = try reader["FrameworkId"].readIfPresent()
+        value.frameworkSummary = try reader["FrameworkSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.FrameworkSummary.read(from:))
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension DescribeChangeSetOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeChangeSetOutput {
@@ -3504,6 +4759,19 @@ extension GetResourcePolicyOutput {
         let reader = responseReader
         var value = GetResourcePolicyOutput()
         value.policy = try reader["Policy"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAssessmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAssessmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAssessmentsOutput()
+        value.assessmentSummaryList = try reader["AssessmentSummaryList"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.AssessmentSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
@@ -3586,7 +4854,7 @@ enum BatchDescribeEntitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3603,7 +4871,7 @@ enum CancelChangeSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3622,7 +4890,25 @@ enum DeleteResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeAssessmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3640,7 +4926,7 @@ enum DescribeChangeSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3658,7 +4944,7 @@ enum DescribeEntityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3677,7 +4963,7 @@ enum GetResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3690,12 +4976,29 @@ enum GetResourcePolicyOutputError {
     }
 }
 
+enum ListAssessmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListChangeSetsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3712,7 +5015,7 @@ enum ListEntitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3730,7 +5033,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3748,7 +5051,7 @@ enum PutResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3766,7 +5069,7 @@ enum StartChangeSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3786,7 +5089,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3804,7 +5107,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3817,9 +5120,35 @@ enum UntagResourceOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServiceException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServiceException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3832,49 +5161,11 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServiceException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServiceException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.validationExceptionFieldList = try reader["ValidationExceptionFieldList"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3884,7 +5175,7 @@ extension ResourceNotFoundException {
 
 extension ResourceInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceInUseException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceInUseException {
         let reader = baseError.errorBodyReader
         var value = ResourceInUseException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3895,9 +5186,22 @@ extension ResourceInUseException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotSupportedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotSupportedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotSupportedException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotSupportedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3910,7 +5214,7 @@ extension ResourceNotSupportedException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3921,16 +5225,130 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension MarketplaceCatalogClientTypes.EntityDetail {
+extension MarketplaceCatalogClientTypes.AmiProductEntityIdFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.EntityDetail {
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.AmiProductEntityIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter.write(value:to:))
+        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.AmiProductTitleFilter.write(value:to:))
+        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.AmiProductVisibilityFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.AmiProductSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.EntityDetail()
-        value.entityType = try reader["EntityType"].readIfPresent()
-        value.entityArn = try reader["EntityArn"].readIfPresent()
-        value.entityIdentifier = try reader["EntityIdentifier"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
-        value.detailsDocument = try reader["DetailsDocument"].readIfPresent()
+        var value = MarketplaceCatalogClientTypes.AmiProductSummary()
+        value.productTitle = try reader["ProductTitle"].readIfPresent()
+        value.visibility = try reader["Visibility"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductTitleFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AmiProductVisibilityFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.AmiProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.AmiProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AMISecurityFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.AMISecurityFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeliveryOptionId"].write(value.deliveryOptionId)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AMISecuritySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.AMISecuritySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.AMISecuritySummary()
+        value.deliveryOptionId = try reader["DeliveryOptionId"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AssessmentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.AssessmentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.AssessmentSummary()
+        value.assessmentArn = try reader["AssessmentArn"].readIfPresent()
+        value.assessmentId = try reader["AssessmentId"].readIfPresent()
+        value.frameworkId = try reader["FrameworkId"].readIfPresent()
+        value.assessmentTargetSummary = try reader["AssessmentTargetSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.AssessmentTargetSummary.read(from:))
+        value.frameworkSummary = try reader["FrameworkSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.FrameworkSummary.read(from:))
+        value.assessmentResult = try reader["AssessmentResult"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readIfPresent()
+        value.expiresAt = try reader["ExpiresAt"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AssessmentTargetFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.AssessmentTargetFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ChangeSetId"].write(value.changeSetId)
+        try writer["EntityId"].write(value.entityId)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.AssessmentTargetSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.AssessmentTargetSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.AssessmentTargetSummary()
+        value.entityId = try reader["EntityId"].readIfPresent()
+        value.changeSetId = try reader["ChangeSetId"].readIfPresent()
         return value
     }
 }
@@ -3946,46 +5364,16 @@ extension MarketplaceCatalogClientTypes.BatchDescribeErrorDetail {
     }
 }
 
-extension MarketplaceCatalogClientTypes.ChangeSummary {
+extension MarketplaceCatalogClientTypes.Change {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ChangeSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.ChangeSummary()
-        value.changeType = try reader["ChangeType"].readIfPresent()
-        value.entity = try reader["Entity"].readIfPresent(with: MarketplaceCatalogClientTypes.Entity.read(from:))
-        value.details = try reader["Details"].readIfPresent()
-        value.detailsDocument = try reader["DetailsDocument"].readIfPresent()
-        value.errorDetailList = try reader["ErrorDetailList"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.ErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.changeName = try reader["ChangeName"].readIfPresent()
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ErrorDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ErrorDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.ErrorDetail()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.Entity {
-
-    static func write(value: MarketplaceCatalogClientTypes.Entity?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.Change?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Identifier"].write(value.identifier)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.Entity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.Entity()
-        value.type = try reader["Type"].readIfPresent() ?? ""
-        value.identifier = try reader["Identifier"].readIfPresent()
-        return value
+        try writer["ChangeName"].write(value.changeName)
+        try writer["ChangeType"].write(value.changeType)
+        try writer["Details"].write(value.details)
+        try writer["DetailsDocument"].write(value.detailsDocument)
+        try writer["Entity"].write(value.entity, with: MarketplaceCatalogClientTypes.Entity.write(value:to:))
+        try writer["EntityTags"].writeList(value.entityTags, memberWritingClosure: MarketplaceCatalogClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -4006,6 +5394,249 @@ extension MarketplaceCatalogClientTypes.ChangeSetSummaryListItem {
     }
 }
 
+extension MarketplaceCatalogClientTypes.ChangeSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ChangeSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ChangeSummary()
+        value.changeType = try reader["ChangeType"].readIfPresent()
+        value.entity = try reader["Entity"].readIfPresent(with: MarketplaceCatalogClientTypes.Entity.read(from:))
+        value.details = try reader["Details"].readIfPresent()
+        value.detailsDocument = try reader["DetailsDocument"].readIfPresent()
+        value.errorDetailList = try reader["ErrorDetailList"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.ErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.changeName = try reader["ChangeName"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductEntityIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.ContainerProductEntityIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter.write(value:to:))
+        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.ContainerProductTitleFilter.write(value:to:))
+        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ContainerProductSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ContainerProductSummary()
+        value.productTitle = try reader["ProductTitle"].readIfPresent()
+        value.visibility = try reader["Visibility"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductTitleFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.ContainerProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerSecurityFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.ContainerSecurityFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeliveryOptionId"].write(value.deliveryOptionId)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ContainerSecuritySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ContainerSecuritySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ContainerSecuritySummary()
+        value.deliveryOptionId = try reader["DeliveryOptionId"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ControlAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ControlAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ControlAssessment()
+        value.controlId = try reader["ControlId"].readIfPresent()
+        value.controlAssessmentResult = try reader["ControlAssessmentResult"].readIfPresent()
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.ControlError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ControlError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ControlError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ControlError()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.scope = try reader["Scope"].readListIfPresent(memberReadingClosure: MarketplaceCatalogClientTypes.ErrorScope.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductEntityIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.DataProductEntityIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter.write(value:to:))
+        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.DataProductTitleFilter.write(value:to:))
+        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.DataProductVisibilityFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.DataProductSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.DataProductSummary()
+        value.productTitle = try reader["ProductTitle"].readIfPresent()
+        value.visibility = try reader["Visibility"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductTitleFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.DataProductVisibilityFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.DataProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.DataProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.Entity {
+
+    static func write(value: MarketplaceCatalogClientTypes.Entity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Identifier"].write(value.identifier)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.Entity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.Entity()
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        value.identifier = try reader["Identifier"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.EntityDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.EntityDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.EntityDetail()
+        value.entityType = try reader["EntityType"].readIfPresent()
+        value.entityArn = try reader["EntityArn"].readIfPresent()
+        value.entityIdentifier = try reader["EntityIdentifier"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readIfPresent()
+        value.detailsDocument = try reader["DetailsDocument"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.EntityRequest {
+
+    static func write(value: MarketplaceCatalogClientTypes.EntityRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Catalog"].write(value.catalog)
+        try writer["EntityId"].write(value.entityId)
+    }
+}
+
 extension MarketplaceCatalogClientTypes.EntitySummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.EntitySummary {
@@ -4023,27 +5654,455 @@ extension MarketplaceCatalogClientTypes.EntitySummary {
         value.saaSProductSummary = try reader["SaaSProductSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.SaaSProductSummary.read(from:))
         value.offerSummary = try reader["OfferSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.OfferSummary.read(from:))
         value.resaleAuthorizationSummary = try reader["ResaleAuthorizationSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.ResaleAuthorizationSummary.read(from:))
+        value.machineLearningProductSummary = try reader["MachineLearningProductSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.MachineLearningProductSummary.read(from:))
+        value.offerSetSummary = try reader["OfferSetSummary"].readIfPresent(with: MarketplaceCatalogClientTypes.OfferSetSummary.read(from:))
         return value
     }
 }
 
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationSummary {
+extension MarketplaceCatalogClientTypes.EntityTypeFilters {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ResaleAuthorizationSummary {
+    static func write(value: MarketplaceCatalogClientTypes.EntityTypeFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .amiproductfilters(amiproductfilters):
+                try writer["AmiProductFilters"].write(amiproductfilters, with: MarketplaceCatalogClientTypes.AmiProductFilters.write(value:to:))
+            case let .containerproductfilters(containerproductfilters):
+                try writer["ContainerProductFilters"].write(containerproductfilters, with: MarketplaceCatalogClientTypes.ContainerProductFilters.write(value:to:))
+            case let .dataproductfilters(dataproductfilters):
+                try writer["DataProductFilters"].write(dataproductfilters, with: MarketplaceCatalogClientTypes.DataProductFilters.write(value:to:))
+            case let .machinelearningproductfilters(machinelearningproductfilters):
+                try writer["MachineLearningProductFilters"].write(machinelearningproductfilters, with: MarketplaceCatalogClientTypes.MachineLearningProductFilters.write(value:to:))
+            case let .offerfilters(offerfilters):
+                try writer["OfferFilters"].write(offerfilters, with: MarketplaceCatalogClientTypes.OfferFilters.write(value:to:))
+            case let .offersetfilters(offersetfilters):
+                try writer["OfferSetFilters"].write(offersetfilters, with: MarketplaceCatalogClientTypes.OfferSetFilters.write(value:to:))
+            case let .resaleauthorizationfilters(resaleauthorizationfilters):
+                try writer["ResaleAuthorizationFilters"].write(resaleauthorizationfilters, with: MarketplaceCatalogClientTypes.ResaleAuthorizationFilters.write(value:to:))
+            case let .saasproductfilters(saasproductfilters):
+                try writer["SaaSProductFilters"].write(saasproductfilters, with: MarketplaceCatalogClientTypes.SaaSProductFilters.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes.EntityTypeSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.EntityTypeSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .amiproductsort(amiproductsort):
+                try writer["AmiProductSort"].write(amiproductsort, with: MarketplaceCatalogClientTypes.AmiProductSort.write(value:to:))
+            case let .containerproductsort(containerproductsort):
+                try writer["ContainerProductSort"].write(containerproductsort, with: MarketplaceCatalogClientTypes.ContainerProductSort.write(value:to:))
+            case let .dataproductsort(dataproductsort):
+                try writer["DataProductSort"].write(dataproductsort, with: MarketplaceCatalogClientTypes.DataProductSort.write(value:to:))
+            case let .machinelearningproductsort(machinelearningproductsort):
+                try writer["MachineLearningProductSort"].write(machinelearningproductsort, with: MarketplaceCatalogClientTypes.MachineLearningProductSort.write(value:to:))
+            case let .offersetsort(offersetsort):
+                try writer["OfferSetSort"].write(offersetsort, with: MarketplaceCatalogClientTypes.OfferSetSort.write(value:to:))
+            case let .offersort(offersort):
+                try writer["OfferSort"].write(offersort, with: MarketplaceCatalogClientTypes.OfferSort.write(value:to:))
+            case let .resaleauthorizationsort(resaleauthorizationsort):
+                try writer["ResaleAuthorizationSort"].write(resaleauthorizationsort, with: MarketplaceCatalogClientTypes.ResaleAuthorizationSort.write(value:to:))
+            case let .saasproductsort(saasproductsort):
+                try writer["SaaSProductSort"].write(saasproductsort, with: MarketplaceCatalogClientTypes.SaaSProductSort.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ErrorDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.ResaleAuthorizationSummary()
-        value.name = try reader["Name"].readIfPresent()
-        value.productId = try reader["ProductId"].readIfPresent()
-        value.productName = try reader["ProductName"].readIfPresent()
-        value.manufacturerAccountId = try reader["ManufacturerAccountId"].readIfPresent()
-        value.manufacturerLegalName = try reader["ManufacturerLegalName"].readIfPresent()
-        value.resellerAccountID = try reader["ResellerAccountID"].readIfPresent()
-        value.resellerLegalName = try reader["ResellerLegalName"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.offerExtendedStatus = try reader["OfferExtendedStatus"].readIfPresent()
-        value.createdDate = try reader["CreatedDate"].readIfPresent()
-        value.availabilityEndDate = try reader["AvailabilityEndDate"].readIfPresent()
+        var value = MarketplaceCatalogClientTypes.ErrorDetail()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ErrorScope {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ErrorScope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ErrorScope()
+        value.name = try reader["Name"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.Filter {
+
+    static func write(value: MarketplaceCatalogClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.FrameworkFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.FrameworkFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .amisecurityfilters(amisecurityfilters):
+                try writer["AMISecurityFilters"].write(amisecurityfilters, with: MarketplaceCatalogClientTypes.AMISecurityFilters.write(value:to:))
+            case let .containersecurityfilters(containersecurityfilters):
+                try writer["ContainerSecurityFilters"].write(containersecurityfilters, with: MarketplaceCatalogClientTypes.ContainerSecurityFilters.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes.FrameworkSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.FrameworkSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "AMISecuritySummary":
+                return .amisecuritysummary(try reader["AMISecuritySummary"].read(with: MarketplaceCatalogClientTypes.AMISecuritySummary.read(from:)))
+            case "ContainerSecuritySummary":
+                return .containersecuritysummary(try reader["ContainerSecuritySummary"].read(with: MarketplaceCatalogClientTypes.ContainerSecuritySummary.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductEntityIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.MachineLearningProductEntityIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilter.write(value:to:))
+        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.MachineLearningProductTitleFilter.write(value:to:))
+        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.MachineLearningProductVisibilityFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.MachineLearningProductSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.MachineLearningProductSummary()
+        value.productTitle = try reader["ProductTitle"].readIfPresent()
+        value.visibility = try reader["Visibility"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductTitleFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.MachineLearningProductVisibilityFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.MachineLearningProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.MachineLearningProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferCreatedBySourceFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferCreatedBySourceFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferCreatedBySourceString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferEntityIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityEndDate"].write(value.availabilityEndDate, with: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter.write(value:to:))
+        try writer["BuyerAccounts"].write(value.buyerAccounts, with: MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter.write(value:to:))
+        try writer["CreatedBySource"].write(value.createdBySource, with: MarketplaceCatalogClientTypes.OfferCreatedBySourceFilter.write(value:to:))
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.OfferEntityIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter.write(value:to:))
+        try writer["Name"].write(value.name, with: MarketplaceCatalogClientTypes.OfferNameFilter.write(value:to:))
+        try writer["OfferSetId"].write(value.offerSetId, with: MarketplaceCatalogClientTypes.OfferSetIdFilter.write(value:to:))
+        try writer["ProductId"].write(value.productId, with: MarketplaceCatalogClientTypes.OfferProductIdFilter.write(value:to:))
+        try writer["ReleaseDate"].write(value.releaseDate, with: MarketplaceCatalogClientTypes.OfferReleaseDateFilter.write(value:to:))
+        try writer["ResaleAuthorizationId"].write(value.resaleAuthorizationId, with: MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter.write(value:to:))
+        try writer["State"].write(value.state, with: MarketplaceCatalogClientTypes.OfferStateFilter.write(value:to:))
+        try writer["TargetAgreementId"].write(value.targetAgreementId, with: MarketplaceCatalogClientTypes.OfferTargetAgreementIdFilter.write(value:to:))
+        try writer["TargetAgreementIntent"].write(value.targetAgreementIntent, with: MarketplaceCatalogClientTypes.OfferTargetAgreementIntentFilter.write(value:to:))
+        try writer["Targeting"].write(value.targeting, with: MarketplaceCatalogClientTypes.OfferTargetingFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferNameFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferNameFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferProductIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferProductIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferReleaseDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferReleaseDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetAssociatedOfferIdsFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetAssociatedOfferIdsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetEntityIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssociatedOfferIds"].write(value.associatedOfferIds, with: MarketplaceCatalogClientTypes.OfferSetAssociatedOfferIdsFilter.write(value:to:))
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.OfferSetEntityIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilter.write(value:to:))
+        try writer["Name"].write(value.name, with: MarketplaceCatalogClientTypes.OfferSetNameFilter.write(value:to:))
+        try writer["ReleaseDate"].write(value.releaseDate, with: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilter.write(value:to:))
+        try writer["SolutionId"].write(value.solutionId, with: MarketplaceCatalogClientTypes.OfferSetSolutionIdFilter.write(value:to:))
+        try writer["State"].write(value.state, with: MarketplaceCatalogClientTypes.OfferSetStateFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetNameFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetNameFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetReleaseDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetReleaseDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetReleaseDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetSolutionIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetSolutionIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetStateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSetStateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferSetStateString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSetSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.OfferSetSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.OfferSetSummary()
+        value.name = try reader["Name"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.releaseDate = try reader["ReleaseDate"].readIfPresent()
+        value.associatedOfferIds = try reader["AssociatedOfferIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.solutionId = try reader["SolutionId"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferSort {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.OfferStateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.OfferStateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferStateString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -4060,216 +6119,35 @@ extension MarketplaceCatalogClientTypes.OfferSummary {
         value.buyerAccounts = try reader["BuyerAccounts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.state = try reader["State"].readIfPresent()
         value.targeting = try reader["Targeting"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MarketplaceCatalogClientTypes.OfferTargetingString>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.offerSetId = try reader["OfferSetId"].readIfPresent()
+        value.targetAgreementId = try reader["TargetAgreementId"].readIfPresent()
+        value.targetAgreementIntent = try reader["TargetAgreementIntent"].readIfPresent()
+        value.createdBySource = try reader["CreatedBySource"].readIfPresent()
         return value
     }
 }
 
-extension MarketplaceCatalogClientTypes.SaaSProductSummary {
+extension MarketplaceCatalogClientTypes.OfferTargetAgreementIdFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.SaaSProductSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.SaaSProductSummary()
-        value.productTitle = try reader["ProductTitle"].readIfPresent()
-        value.visibility = try reader["Visibility"].readIfPresent()
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.DataProductSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.DataProductSummary()
-        value.productTitle = try reader["ProductTitle"].readIfPresent()
-        value.visibility = try reader["Visibility"].readIfPresent()
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ContainerProductSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ContainerProductSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.ContainerProductSummary()
-        value.productTitle = try reader["ProductTitle"].readIfPresent()
-        value.visibility = try reader["Visibility"].readIfPresent()
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.AmiProductSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.AmiProductSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.AmiProductSummary()
-        value.productTitle = try reader["ProductTitle"].readIfPresent()
-        value.visibility = try reader["Visibility"].readIfPresent()
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.Tag {
-
-    static func write(value: MarketplaceCatalogClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MarketplaceCatalogClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MarketplaceCatalogClientTypes.EntityRequest {
-
-    static func write(value: MarketplaceCatalogClientTypes.EntityRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Catalog"].write(value.catalog)
-        try writer["EntityId"].write(value.entityId)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.Filter {
-
-    static func write(value: MarketplaceCatalogClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.Sort {
-
-    static func write(value: MarketplaceCatalogClientTypes.Sort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SortBy"].write(value.sortBy)
-        try writer["SortOrder"].write(value.sortOrder)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.EntityTypeFilters {
-
-    static func write(value: MarketplaceCatalogClientTypes.EntityTypeFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .amiproductfilters(amiproductfilters):
-                try writer["AmiProductFilters"].write(amiproductfilters, with: MarketplaceCatalogClientTypes.AmiProductFilters.write(value:to:))
-            case let .containerproductfilters(containerproductfilters):
-                try writer["ContainerProductFilters"].write(containerproductfilters, with: MarketplaceCatalogClientTypes.ContainerProductFilters.write(value:to:))
-            case let .dataproductfilters(dataproductfilters):
-                try writer["DataProductFilters"].write(dataproductfilters, with: MarketplaceCatalogClientTypes.DataProductFilters.write(value:to:))
-            case let .offerfilters(offerfilters):
-                try writer["OfferFilters"].write(offerfilters, with: MarketplaceCatalogClientTypes.OfferFilters.write(value:to:))
-            case let .resaleauthorizationfilters(resaleauthorizationfilters):
-                try writer["ResaleAuthorizationFilters"].write(resaleauthorizationfilters, with: MarketplaceCatalogClientTypes.ResaleAuthorizationFilters.write(value:to:))
-            case let .saasproductfilters(saasproductfilters):
-                try writer["SaaSProductFilters"].write(saasproductfilters, with: MarketplaceCatalogClientTypes.SaaSProductFilters.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationFilters {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvailabilityEndDate"].write(value.availabilityEndDate, with: MarketplaceCatalogClientTypes.ResaleAuthorizationAvailabilityEndDateFilter.write(value:to:))
-        try writer["CreatedDate"].write(value.createdDate, with: MarketplaceCatalogClientTypes.ResaleAuthorizationCreatedDateFilter.write(value:to:))
-        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter.write(value:to:))
-        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter.write(value:to:))
-        try writer["ManufacturerAccountId"].write(value.manufacturerAccountId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter.write(value:to:))
-        try writer["ManufacturerLegalName"].write(value.manufacturerLegalName, with: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter.write(value:to:))
-        try writer["Name"].write(value.name, with: MarketplaceCatalogClientTypes.ResaleAuthorizationNameFilter.write(value:to:))
-        try writer["OfferExtendedStatus"].write(value.offerExtendedStatus, with: MarketplaceCatalogClientTypes.ResaleAuthorizationOfferExtendedStatusFilter.write(value:to:))
-        try writer["ProductId"].write(value.productId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationProductIdFilter.write(value:to:))
-        try writer["ProductName"].write(value.productName, with: MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter.write(value:to:))
-        try writer["ResellerAccountID"].write(value.resellerAccountID, with: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter.write(value:to:))
-        try writer["ResellerLegalName"].write(value.resellerLegalName, with: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter.write(value:to:))
-        try writer["Status"].write(value.status, with: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationOfferExtendedStatusFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationOfferExtendedStatusFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.OfferTargetAgreementIdFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter {
+extension MarketplaceCatalogClientTypes.OfferTargetAgreementIntentFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.OfferTargetAgreementIntentFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.ResaleAuthorizationStatusString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferTargetAgreementIntentString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter {
+extension MarketplaceCatalogClientTypes.OfferTargetingFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.OfferTargetingFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WildCardValue"].write(value.wildCardValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WildCardValue"].write(value.wildCardValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WildCardValue"].write(value.wildCardValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WildCardValue"].write(value.wildCardValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WildCardValue"].write(value.wildCardValue)
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferTargetingString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -4309,9 +6187,74 @@ extension MarketplaceCatalogClientTypes.ResaleAuthorizationCreatedDateFilterDate
     }
 }
 
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationProductIdFilter {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationProductIdFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationFilters {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityEndDate"].write(value.availabilityEndDate, with: MarketplaceCatalogClientTypes.ResaleAuthorizationAvailabilityEndDateFilter.write(value:to:))
+        try writer["CreatedDate"].write(value.createdDate, with: MarketplaceCatalogClientTypes.ResaleAuthorizationCreatedDateFilter.write(value:to:))
+        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter.write(value:to:))
+        try writer["IssuerAccountId"].write(value.issuerAccountId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationIssuerAccountIdFilter.write(value:to:))
+        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter.write(value:to:))
+        try writer["ManufacturerAccountId"].write(value.manufacturerAccountId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter.write(value:to:))
+        try writer["ManufacturerLegalName"].write(value.manufacturerLegalName, with: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter.write(value:to:))
+        try writer["Name"].write(value.name, with: MarketplaceCatalogClientTypes.ResaleAuthorizationNameFilter.write(value:to:))
+        try writer["OfferExtendedStatus"].write(value.offerExtendedStatus, with: MarketplaceCatalogClientTypes.ResaleAuthorizationOfferExtendedStatusFilter.write(value:to:))
+        try writer["ProductId"].write(value.productId, with: MarketplaceCatalogClientTypes.ResaleAuthorizationProductIdFilter.write(value:to:))
+        try writer["ProductName"].write(value.productName, with: MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter.write(value:to:))
+        try writer["ResellerAccountID"].write(value.resellerAccountID, with: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter.write(value:to:))
+        try writer["ResellerLegalName"].write(value.resellerLegalName, with: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter.write(value:to:))
+        try writer["ResellerRole"].write(value.resellerRole, with: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleFilter.write(value:to:))
+        try writer["SourceAuthorization"].write(value.sourceAuthorization, with: MarketplaceCatalogClientTypes.ResaleAuthorizationSourceAuthorizationFilter.write(value:to:))
+        try writer["Status"].write(value.status, with: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationIssuerAccountIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationIssuerAccountIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange.write(value:to:))
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AfterValue"].write(value.afterValue)
+        try writer["BeforeValue"].write(value.beforeValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerAccountIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationManufacturerLegalNameFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["WildCardValue"].write(value.wildCardValue)
@@ -4327,240 +6270,109 @@ extension MarketplaceCatalogClientTypes.ResaleAuthorizationNameFilter {
     }
 }
 
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationOfferExtendedStatusFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationOfferExtendedStatusFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension MarketplaceCatalogClientTypes.ContainerProductFilters {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationProductIdFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.ContainerProductEntityIdFilter.write(value:to:))
-        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter.write(value:to:))
-        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.ContainerProductTitleFilter.write(value:to:))
-        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.ContainerProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ContainerProductTitleFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationProductIdFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["WildCardValue"].write(value.wildCardValue)
     }
 }
 
-extension MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange {
-
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ContainerProductEntityIdFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferFilters {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvailabilityEndDate"].write(value.availabilityEndDate, with: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter.write(value:to:))
-        try writer["BuyerAccounts"].write(value.buyerAccounts, with: MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter.write(value:to:))
-        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.OfferEntityIdFilter.write(value:to:))
-        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter.write(value:to:))
-        try writer["Name"].write(value.name, with: MarketplaceCatalogClientTypes.OfferNameFilter.write(value:to:))
-        try writer["ProductId"].write(value.productId, with: MarketplaceCatalogClientTypes.OfferProductIdFilter.write(value:to:))
-        try writer["ReleaseDate"].write(value.releaseDate, with: MarketplaceCatalogClientTypes.OfferReleaseDateFilter.write(value:to:))
-        try writer["ResaleAuthorizationId"].write(value.resaleAuthorizationId, with: MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter.write(value:to:))
-        try writer["State"].write(value.state, with: MarketplaceCatalogClientTypes.OfferStateFilter.write(value:to:))
-        try writer["Targeting"].write(value.targeting, with: MarketplaceCatalogClientTypes.OfferTargetingFilter.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferTargetingFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferTargetingFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferTargetingString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferStateFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferStateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.OfferStateString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferBuyerAccountsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["WildCardValue"].write(value.wildCardValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferAvailabilityEndDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferReleaseDateFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferReleaseDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferReleaseDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferResaleAuthorizationIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferProductIdFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferProductIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.OfferNameFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.OfferNameFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationProductNameFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["WildCardValue"].write(value.wildCardValue)
     }
 }
 
-extension MarketplaceCatalogClientTypes.OfferEntityIdFilter {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.OfferEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.AmiProductFilters {
-
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.AmiProductEntityIdFilter.write(value:to:))
-        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter.write(value:to:))
-        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.AmiProductTitleFilter.write(value:to:))
-        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.AmiProductVisibilityFilter.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.AmiProductVisibilityFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.AmiProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.AmiProductTitleFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerAccountIDFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["WildCardValue"].write(value.wildCardValue)
     }
 }
 
-extension MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerLegalNameFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange.write(value:to:))
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WildCardValue"].write(value.wildCardValue)
     }
 }
 
-extension MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.ResaleAuthorizationResellerRoleString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension MarketplaceCatalogClientTypes.AmiProductEntityIdFilter {
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationSort {
 
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationSourceAuthorizationFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationSourceAuthorizationFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationStatusFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.ResaleAuthorizationStatusString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.ResaleAuthorizationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ResaleAuthorizationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ResaleAuthorizationSummary()
+        value.name = try reader["Name"].readIfPresent()
+        value.productId = try reader["ProductId"].readIfPresent()
+        value.productName = try reader["ProductName"].readIfPresent()
+        value.manufacturerAccountId = try reader["ManufacturerAccountId"].readIfPresent()
+        value.manufacturerLegalName = try reader["ManufacturerLegalName"].readIfPresent()
+        value.resellerAccountID = try reader["ResellerAccountID"].readIfPresent()
+        value.resellerLegalName = try reader["ResellerLegalName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.offerExtendedStatus = try reader["OfferExtendedStatus"].readIfPresent()
+        value.createdDate = try reader["CreatedDate"].readIfPresent()
+        value.availabilityEndDate = try reader["AvailabilityEndDate"].readIfPresent()
+        value.resellerRole = try reader["ResellerRole"].readIfPresent()
+        value.sourceAuthorization = try reader["SourceAuthorization"].readIfPresent()
+        value.issuerAccountId = try reader["IssuerAccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension MarketplaceCatalogClientTypes.SaaSProductEntityIdFilter {
+
+    static func write(value: MarketplaceCatalogClientTypes.SaaSProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -4594,11 +6406,23 @@ extension MarketplaceCatalogClientTypes.SaaSProductLastModifiedDateFilterDateRan
     }
 }
 
-extension MarketplaceCatalogClientTypes.SaaSProductVisibilityFilter {
+extension MarketplaceCatalogClientTypes.SaaSProductSort {
 
-    static func write(value: MarketplaceCatalogClientTypes.SaaSProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.SaaSProductSort?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.SaaSProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SortBy"].write(value.sortBy)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension MarketplaceCatalogClientTypes.SaaSProductSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.SaaSProductSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.SaaSProductSummary()
+        value.productTitle = try reader["ProductTitle"].readIfPresent()
+        value.visibility = try reader["Visibility"].readIfPresent()
+        return value
     }
 }
 
@@ -4611,154 +6435,52 @@ extension MarketplaceCatalogClientTypes.SaaSProductTitleFilter {
     }
 }
 
-extension MarketplaceCatalogClientTypes.SaaSProductEntityIdFilter {
+extension MarketplaceCatalogClientTypes.SaaSProductVisibilityFilter {
 
-    static func write(value: MarketplaceCatalogClientTypes.SaaSProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.SaaSProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.SaaSProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension MarketplaceCatalogClientTypes.DataProductFilters {
+extension MarketplaceCatalogClientTypes.Sort {
 
-    static func write(value: MarketplaceCatalogClientTypes.DataProductFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EntityId"].write(value.entityId, with: MarketplaceCatalogClientTypes.DataProductEntityIdFilter.write(value:to:))
-        try writer["LastModifiedDate"].write(value.lastModifiedDate, with: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter.write(value:to:))
-        try writer["ProductTitle"].write(value.productTitle, with: MarketplaceCatalogClientTypes.DataProductTitleFilter.write(value:to:))
-        try writer["Visibility"].write(value.visibility, with: MarketplaceCatalogClientTypes.DataProductVisibilityFilter.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange.write(value:to:))
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange {
-
-    static func write(value: MarketplaceCatalogClientTypes.DataProductLastModifiedDateFilterDateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AfterValue"].write(value.afterValue)
-        try writer["BeforeValue"].write(value.beforeValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductVisibilityFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.DataProductVisibilityFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MarketplaceCatalogClientTypes.DataProductVisibilityString>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductTitleFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.DataProductTitleFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WildCardValue"].write(value.wildCardValue)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductEntityIdFilter {
-
-    static func write(value: MarketplaceCatalogClientTypes.DataProductEntityIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ValueList"].writeList(value.valueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.EntityTypeSort {
-
-    static func write(value: MarketplaceCatalogClientTypes.EntityTypeSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .amiproductsort(amiproductsort):
-                try writer["AmiProductSort"].write(amiproductsort, with: MarketplaceCatalogClientTypes.AmiProductSort.write(value:to:))
-            case let .containerproductsort(containerproductsort):
-                try writer["ContainerProductSort"].write(containerproductsort, with: MarketplaceCatalogClientTypes.ContainerProductSort.write(value:to:))
-            case let .dataproductsort(dataproductsort):
-                try writer["DataProductSort"].write(dataproductsort, with: MarketplaceCatalogClientTypes.DataProductSort.write(value:to:))
-            case let .offersort(offersort):
-                try writer["OfferSort"].write(offersort, with: MarketplaceCatalogClientTypes.OfferSort.write(value:to:))
-            case let .resaleauthorizationsort(resaleauthorizationsort):
-                try writer["ResaleAuthorizationSort"].write(resaleauthorizationsort, with: MarketplaceCatalogClientTypes.ResaleAuthorizationSort.write(value:to:))
-            case let .saasproductsort(saasproductsort):
-                try writer["SaaSProductSort"].write(saasproductsort, with: MarketplaceCatalogClientTypes.SaaSProductSort.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension MarketplaceCatalogClientTypes.ResaleAuthorizationSort {
-
-    static func write(value: MarketplaceCatalogClientTypes.ResaleAuthorizationSort?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.Sort?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["SortBy"].write(value.sortBy)
         try writer["SortOrder"].write(value.sortOrder)
     }
 }
 
-extension MarketplaceCatalogClientTypes.ContainerProductSort {
+extension MarketplaceCatalogClientTypes.Tag {
 
-    static func write(value: MarketplaceCatalogClientTypes.ContainerProductSort?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MarketplaceCatalogClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["SortBy"].write(value.sortBy)
-        try writer["SortOrder"].write(value.sortOrder)
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension MarketplaceCatalogClientTypes.OfferSort {
+extension MarketplaceCatalogClientTypes.ValidationExceptionField {
 
-    static func write(value: MarketplaceCatalogClientTypes.OfferSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SortBy"].write(value.sortBy)
-        try writer["SortOrder"].write(value.sortOrder)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.AmiProductSort {
-
-    static func write(value: MarketplaceCatalogClientTypes.AmiProductSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SortBy"].write(value.sortBy)
-        try writer["SortOrder"].write(value.sortOrder)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.SaaSProductSort {
-
-    static func write(value: MarketplaceCatalogClientTypes.SaaSProductSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SortBy"].write(value.sortBy)
-        try writer["SortOrder"].write(value.sortOrder)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.DataProductSort {
-
-    static func write(value: MarketplaceCatalogClientTypes.DataProductSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SortBy"].write(value.sortBy)
-        try writer["SortOrder"].write(value.sortOrder)
-    }
-}
-
-extension MarketplaceCatalogClientTypes.Change {
-
-    static func write(value: MarketplaceCatalogClientTypes.Change?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ChangeName"].write(value.changeName)
-        try writer["ChangeType"].write(value.changeType)
-        try writer["Details"].write(value.details)
-        try writer["DetailsDocument"].write(value.detailsDocument)
-        try writer["Entity"].write(value.entity, with: MarketplaceCatalogClientTypes.Entity.write(value:to:))
-        try writer["EntityTags"].writeList(value.entityTags, memberWritingClosure: MarketplaceCatalogClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> MarketplaceCatalogClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MarketplaceCatalogClientTypes.ValidationExceptionField()
+        value.reason = try reader["Reason"].readIfPresent()
+        value.entityType = try reader["EntityType"].readIfPresent()
+        value.entityId = try reader["EntityId"].readIfPresent()
+        value.changeType = try reader["ChangeType"].readIfPresent()
+        value.field = try reader["Field"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
     }
 }
 

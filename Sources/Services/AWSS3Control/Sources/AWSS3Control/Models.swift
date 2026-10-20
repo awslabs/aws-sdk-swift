@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestXMLError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestXMLError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -79,6 +79,11 @@ public struct DeleteAccessPointPolicyForObjectLambdaOutput: Swift.Sendable {
 }
 
 public struct DeleteAccessPointPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteAccessPointScopeOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -143,6 +148,11 @@ public struct PutAccessPointPolicyOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct PutAccessPointScopeOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct PutBucketLifecycleConfigurationOutput: Swift.Sendable {
 
     public init() { }
@@ -192,8 +202,7 @@ extension S3ControlClientTypes {
 
         public init(
             daysAfterInitiation: Swift.Int = 0
-        )
-        {
+        ) {
             self.daysAfterInitiation = daysAfterInitiation
         }
     }
@@ -235,8 +244,7 @@ extension S3ControlClientTypes {
 
         public init(
             owner: S3ControlClientTypes.OwnerOverride? = nil
-        )
-        {
+        ) {
             self.owner = owner
         }
     }
@@ -267,8 +275,7 @@ extension S3ControlClientTypes {
             identityCenterApplicationArn: Swift.String? = nil,
             identityCenterArn: Swift.String? = nil,
             identityCenterInstanceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessGrantsInstanceArn = accessGrantsInstanceArn
             self.accessGrantsInstanceId = accessGrantsInstanceId
             self.createdAt = createdAt
@@ -288,8 +295,7 @@ extension S3ControlClientTypes {
 
         public init(
             s3SubPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3SubPrefix = s3SubPrefix
         }
     }
@@ -345,8 +351,7 @@ extension S3ControlClientTypes {
         public init(
             granteeIdentifier: Swift.String? = nil,
             granteeType: S3ControlClientTypes.GranteeType? = nil
-        )
-        {
+        ) {
             self.granteeIdentifier = granteeIdentifier
             self.granteeType = granteeType
         }
@@ -424,8 +429,7 @@ extension S3ControlClientTypes {
             grantScope: Swift.String? = nil,
             grantee: S3ControlClientTypes.Grantee? = nil,
             permission: S3ControlClientTypes.Permission? = nil
-        )
-        {
+        ) {
             self.accessGrantArn = accessGrantArn
             self.accessGrantId = accessGrantId
             self.accessGrantsLocationConfiguration = accessGrantsLocationConfiguration
@@ -460,8 +464,7 @@ extension S3ControlClientTypes {
             createdAt: Foundation.Date? = nil,
             iamRoleArn: Swift.String? = nil,
             locationScope: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessGrantsLocationArn = accessGrantsLocationArn
             self.accessGrantsLocationId = accessGrantsLocationId
             self.createdAt = createdAt
@@ -510,8 +513,7 @@ extension S3ControlClientTypes {
 
         public init(
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.vpcId = vpcId
         }
     }
@@ -530,6 +532,10 @@ extension S3ControlClientTypes {
         public var bucket: Swift.String?
         /// The Amazon Web Services account ID associated with the S3 bucket associated with this access point.
         public var bucketAccountId: Swift.String?
+        /// A unique identifier for the data source of the access point.
+        public var dataSourceId: Swift.String?
+        /// The type of the data source that the access point is attached to.
+        public var dataSourceType: Swift.String?
         /// The name of this access point.
         /// This member is required.
         public var name: Swift.String?
@@ -544,15 +550,18 @@ extension S3ControlClientTypes {
             alias: Swift.String? = nil,
             bucket: Swift.String? = nil,
             bucketAccountId: Swift.String? = nil,
+            dataSourceId: Swift.String? = nil,
+            dataSourceType: Swift.String? = nil,
             name: Swift.String? = nil,
             networkOrigin: S3ControlClientTypes.NetworkOrigin? = nil,
             vpcConfiguration: S3ControlClientTypes.VpcConfiguration? = nil
-        )
-        {
+        ) {
             self.accessPointArn = accessPointArn
             self.alias = alias
             self.bucket = bucket
             self.bucketAccountId = bucketAccountId
+            self.dataSourceId = dataSourceId
+            self.dataSourceType = dataSourceType
             self.name = name
             self.networkOrigin = networkOrigin
             self.vpcConfiguration = vpcConfiguration
@@ -569,8 +578,7 @@ extension S3ControlClientTypes {
 
         public init(
             isEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.isEnabled = isEnabled
         }
     }
@@ -585,8 +593,7 @@ extension S3ControlClientTypes {
 
         public init(
             isEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.isEnabled = isEnabled
         }
     }
@@ -601,8 +608,22 @@ extension S3ControlClientTypes {
 
         public init(
             isEnabled: Swift.Bool = false
-        )
-        {
+        ) {
+            self.isEnabled = isEnabled
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// The container element for S3 Storage Lens advanced performance metrics. Advanced performance metrics provide insights into application performance, such as request efficiency and access patterns. These metrics help you optimize your S3 storage for both cost and performance by providing detailed analytics on how your applications interact with S3 resources. For more information about S3 Storage Lens, see [Assessing your storage activity and usage with S3 Storage Lens](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html) in the Amazon S3 User Guide. For a complete list of S3 Storage Lens metrics, see [S3 Storage Lens metrics glossary](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_metrics_glossary.html) in the Amazon S3 User Guide.
+    public struct AdvancedPerformanceMetrics: Swift.Sendable {
+        /// A container that indicates whether S3 Storage Lens advanced performance metrics are enabled.
+        public var isEnabled: Swift.Bool
+
+        public init(
+            isEnabled: Swift.Bool = false
+        ) {
             self.isEnabled = isEnabled
         }
     }
@@ -617,8 +638,7 @@ extension S3ControlClientTypes {
 
         public init(
             isEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.isEnabled = isEnabled
         }
     }
@@ -632,15 +652,14 @@ extension S3ControlClientTypes {
         public var delimiter: Swift.String?
         /// The max depth of the selection criteria
         public var maxDepth: Swift.Int?
-        /// The minimum number of storage bytes percentage whose metrics will be selected. You must choose a value greater than or equal to 1.0.
+        /// The minimum percentage of total bucket storage that a prefix must hold for its metrics to be included.
         public var minStorageBytesPercentage: Swift.Double?
 
         public init(
             delimiter: Swift.String? = nil,
             maxDepth: Swift.Int? = nil,
             minStorageBytesPercentage: Swift.Double? = nil
-        )
-        {
+        ) {
             self.delimiter = delimiter
             self.maxDepth = maxDepth
             self.minStorageBytesPercentage = minStorageBytesPercentage
@@ -660,8 +679,7 @@ extension S3ControlClientTypes {
         public init(
             isEnabled: Swift.Bool = false,
             selectionCriteria: S3ControlClientTypes.SelectionCriteria? = nil
-        )
-        {
+        ) {
             self.isEnabled = isEnabled
             self.selectionCriteria = selectionCriteria
         }
@@ -678,8 +696,7 @@ extension S3ControlClientTypes {
 
         public init(
             storageMetrics: S3ControlClientTypes.PrefixLevelStorageMetrics? = nil
-        )
-        {
+        ) {
             self.storageMetrics = storageMetrics
         }
     }
@@ -695,6 +712,8 @@ extension S3ControlClientTypes {
         public var advancedCostOptimizationMetrics: S3ControlClientTypes.AdvancedCostOptimizationMetrics?
         /// A container for bucket-level advanced data-protection metrics for S3 Storage Lens.
         public var advancedDataProtectionMetrics: S3ControlClientTypes.AdvancedDataProtectionMetrics?
+        /// A container for bucket-level advanced performance metrics for S3 Storage Lens.
+        public var advancedPerformanceMetrics: S3ControlClientTypes.AdvancedPerformanceMetrics?
         /// A container for bucket-level detailed status code metrics for S3 Storage Lens.
         public var detailedStatusCodesMetrics: S3ControlClientTypes.DetailedStatusCodesMetrics?
         /// A container for the prefix-level metrics for S3 Storage Lens.
@@ -704,13 +723,14 @@ extension S3ControlClientTypes {
             activityMetrics: S3ControlClientTypes.ActivityMetrics? = nil,
             advancedCostOptimizationMetrics: S3ControlClientTypes.AdvancedCostOptimizationMetrics? = nil,
             advancedDataProtectionMetrics: S3ControlClientTypes.AdvancedDataProtectionMetrics? = nil,
+            advancedPerformanceMetrics: S3ControlClientTypes.AdvancedPerformanceMetrics? = nil,
             detailedStatusCodesMetrics: S3ControlClientTypes.DetailedStatusCodesMetrics? = nil,
             prefixLevel: S3ControlClientTypes.PrefixLevel? = nil
-        )
-        {
+        ) {
             self.activityMetrics = activityMetrics
             self.advancedCostOptimizationMetrics = advancedCostOptimizationMetrics
             self.advancedDataProtectionMetrics = advancedDataProtectionMetrics
+            self.advancedPerformanceMetrics = advancedPerformanceMetrics
             self.detailedStatusCodesMetrics = detailedStatusCodesMetrics
             self.prefixLevel = prefixLevel
         }
@@ -729,8 +749,7 @@ extension S3ControlClientTypes {
         public init(
             exclude: [Swift.String]? = nil,
             include: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.exclude = exclude
             self.include = include
         }
@@ -746,8 +765,7 @@ extension S3ControlClientTypes {
 
         public init(
             selectionCriteria: S3ControlClientTypes.StorageLensGroupLevelSelectionCriteria? = nil
-        )
-        {
+        ) {
             self.selectionCriteria = selectionCriteria
         }
     }
@@ -755,7 +773,7 @@ extension S3ControlClientTypes {
 
 extension S3ControlClientTypes {
 
-    /// A container element for the account-level Amazon S3 Storage Lens configuration. For more information about S3 Storage Lens, see [Assessing your storage activity and usage with S3 Storage Lens](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html) in the Amazon S3 User Guide. For a complete list of S3 Storage Lens metrics, see [S3 Storage Lens metrics glossary](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_metrics_glossary.html) in the Amazon S3 User Guide.
+    /// A container element for the account-level Amazon S3 Storage Lens configuration. You must enable Storage Lens metrics consistently at both the account level and bucket level, or your request will fail. For more information about S3 Storage Lens, see [Assessing your storage activity and usage with S3 Storage Lens](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html) in the Amazon S3 User Guide. For a complete list of S3 Storage Lens metrics, see [S3 Storage Lens metrics glossary](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens_metrics_glossary.html) in the Amazon S3 User Guide.
     public struct AccountLevel: Swift.Sendable {
         /// A container element for S3 Storage Lens activity metrics.
         public var activityMetrics: S3ControlClientTypes.ActivityMetrics?
@@ -763,6 +781,8 @@ extension S3ControlClientTypes {
         public var advancedCostOptimizationMetrics: S3ControlClientTypes.AdvancedCostOptimizationMetrics?
         /// A container element for S3 Storage Lens advanced data-protection metrics.
         public var advancedDataProtectionMetrics: S3ControlClientTypes.AdvancedDataProtectionMetrics?
+        /// A container element for S3 Storage Lens advanced performance metrics.
+        public var advancedPerformanceMetrics: S3ControlClientTypes.AdvancedPerformanceMetrics?
         /// A container element for the S3 Storage Lens bucket-level configuration.
         /// This member is required.
         public var bucketLevel: S3ControlClientTypes.BucketLevel?
@@ -775,14 +795,15 @@ extension S3ControlClientTypes {
             activityMetrics: S3ControlClientTypes.ActivityMetrics? = nil,
             advancedCostOptimizationMetrics: S3ControlClientTypes.AdvancedCostOptimizationMetrics? = nil,
             advancedDataProtectionMetrics: S3ControlClientTypes.AdvancedDataProtectionMetrics? = nil,
+            advancedPerformanceMetrics: S3ControlClientTypes.AdvancedPerformanceMetrics? = nil,
             bucketLevel: S3ControlClientTypes.BucketLevel? = nil,
             detailedStatusCodesMetrics: S3ControlClientTypes.DetailedStatusCodesMetrics? = nil,
             storageLensGroupLevel: S3ControlClientTypes.StorageLensGroupLevel? = nil
-        )
-        {
+        ) {
             self.activityMetrics = activityMetrics
             self.advancedCostOptimizationMetrics = advancedCostOptimizationMetrics
             self.advancedDataProtectionMetrics = advancedDataProtectionMetrics
+            self.advancedPerformanceMetrics = advancedPerformanceMetrics
             self.bucketLevel = bucketLevel
             self.detailedStatusCodesMetrics = detailedStatusCodesMetrics
             self.storageLensGroupLevel = storageLensGroupLevel
@@ -801,8 +822,7 @@ public struct AssociateAccessGrantsIdentityCenterInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         identityCenterArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.identityCenterArn = identityCenterArn
     }
@@ -826,8 +846,7 @@ extension S3ControlClientTypes {
             message: Swift.String? = nil,
             requestId: Swift.String? = nil,
             resource: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.requestId = requestId
@@ -895,8 +914,7 @@ extension S3ControlClientTypes {
             blockPublicPolicy: Swift.Bool = false,
             ignorePublicAcls: Swift.Bool = false,
             restrictPublicBuckets: Swift.Bool = false
-        )
-        {
+        ) {
             self.blockPublicAcls = blockPublicAcls
             self.blockPublicPolicy = blockPublicPolicy
             self.ignorePublicAcls = ignorePublicAcls
@@ -918,8 +936,7 @@ extension S3ControlClientTypes {
         public init(
             bucket: Swift.String? = nil,
             bucketAccountId: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.bucketAccountId = bucketAccountId
         }
@@ -943,8 +960,7 @@ extension S3ControlClientTypes {
             name: Swift.String? = nil,
             publicAccessBlock: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil,
             regions: [S3ControlClientTypes.Region]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.publicAccessBlock = publicAccessBlock
             self.regions = regions
@@ -962,8 +978,7 @@ extension S3ControlClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -983,8 +998,7 @@ extension S3ControlClientTypes {
         public init(
             name: Swift.String? = nil,
             policy: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.policy = policy
         }
@@ -1006,8 +1020,7 @@ extension S3ControlClientTypes {
             createMultiRegionAccessPointRequest: S3ControlClientTypes.CreateMultiRegionAccessPointInput? = nil,
             deleteMultiRegionAccessPointRequest: S3ControlClientTypes.DeleteMultiRegionAccessPointInput? = nil,
             putMultiRegionAccessPointPolicyRequest: S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput? = nil
-        )
-        {
+        ) {
             self.createMultiRegionAccessPointRequest = createMultiRegionAccessPointRequest
             self.deleteMultiRegionAccessPointRequest = deleteMultiRegionAccessPointRequest
             self.putMultiRegionAccessPointPolicyRequest = putMultiRegionAccessPointPolicyRequest
@@ -1027,8 +1040,7 @@ extension S3ControlClientTypes {
         public init(
             name: Swift.String? = nil,
             requestStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.requestStatus = requestStatus
         }
@@ -1044,8 +1056,7 @@ extension S3ControlClientTypes {
 
         public init(
             regions: [S3ControlClientTypes.MultiRegionAccessPointRegionalResponse]? = nil
-        )
-        {
+        ) {
             self.regions = regions
         }
     }
@@ -1063,8 +1074,7 @@ extension S3ControlClientTypes {
         public init(
             errorDetails: S3ControlClientTypes.AsyncErrorDetails? = nil,
             multiRegionAccessPointDetails: S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse? = nil
-        )
-        {
+        ) {
             self.errorDetails = errorDetails
             self.multiRegionAccessPointDetails = multiRegionAccessPointDetails
         }
@@ -1095,8 +1105,7 @@ extension S3ControlClientTypes {
             requestStatus: Swift.String? = nil,
             requestTokenARN: Swift.String? = nil,
             responseDetails: S3ControlClientTypes.AsyncResponseDetails? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.operation = operation
             self.requestParameters = requestParameters
@@ -1120,8 +1129,7 @@ extension S3ControlClientTypes {
         public init(
             functionArn: Swift.String? = nil,
             functionPayload: Swift.String? = nil
-        )
-        {
+        ) {
             self.functionArn = functionArn
             self.functionPayload = functionPayload
         }
@@ -1156,7 +1164,7 @@ extension S3ControlClientTypes {
 
 extension S3ControlClientTypes {
 
-    /// An Amazon Web Services resource tag that's associated with your S3 resource. You can add tags to new objects when you upload them, or you can add object tags to existing objects. This operation is only supported for [S3 Storage Lens groups](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-lens-groups.html) and for [S3 Access Grants](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-grants-tagging.html). The tagged resource can be an S3 Storage Lens group or S3 Access Grants instance, registered location, or grant.
+    /// A key-value pair that you use to label your resources. You can add tags to new resources when you create them, or you can add tags to existing resources. Tags can help you organize, track costs for, and control access to resources.
     public struct Tag: Swift.Sendable {
         /// The key of the key-value pair of a tag added to your Amazon Web Services resource. A tag key can be up to 128 Unicode characters in length and is case-sensitive. System created tags that begin with aws: aren’t supported.
         /// This member is required.
@@ -1168,8 +1176,7 @@ extension S3ControlClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1213,8 +1220,7 @@ public struct CreateAccessGrantInput: Swift.Sendable {
         permission: S3ControlClientTypes.Permission? = nil,
         s3PrefixType: S3ControlClientTypes.S3PrefixType? = nil,
         tags: [S3ControlClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationConfiguration = accessGrantsLocationConfiguration
         self.accessGrantsLocationId = accessGrantsLocationId
         self.accountId = accountId
@@ -1262,8 +1268,7 @@ public struct CreateAccessGrantOutput: Swift.Sendable {
         grantScope: Swift.String? = nil,
         grantee: S3ControlClientTypes.Grantee? = nil,
         permission: S3ControlClientTypes.Permission? = nil
-    )
-    {
+    ) {
         self.accessGrantArn = accessGrantArn
         self.accessGrantId = accessGrantId
         self.accessGrantsLocationConfiguration = accessGrantsLocationConfiguration
@@ -1289,8 +1294,7 @@ public struct CreateAccessGrantsInstanceInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         identityCenterArn: Swift.String? = nil,
         tags: [S3ControlClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.identityCenterArn = identityCenterArn
         self.tags = tags
@@ -1319,8 +1323,7 @@ public struct CreateAccessGrantsInstanceOutput: Swift.Sendable {
         identityCenterApplicationArn: Swift.String? = nil,
         identityCenterArn: Swift.String? = nil,
         identityCenterInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsInstanceArn = accessGrantsInstanceArn
         self.accessGrantsInstanceId = accessGrantsInstanceId
         self.createdAt = createdAt
@@ -1348,8 +1351,7 @@ public struct CreateAccessGrantsLocationInput: Swift.Sendable {
         iamRoleArn: Swift.String? = nil,
         locationScope: Swift.String? = nil,
         tags: [S3ControlClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.iamRoleArn = iamRoleArn
         self.locationScope = locationScope
@@ -1375,13 +1377,78 @@ public struct CreateAccessGrantsLocationOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         iamRoleArn: Swift.String? = nil,
         locationScope: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationArn = accessGrantsLocationArn
         self.accessGrantsLocationId = accessGrantsLocationId
         self.createdAt = createdAt
         self.iamRoleArn = iamRoleArn
         self.locationScope = locationScope
+    }
+}
+
+extension S3ControlClientTypes {
+
+    public enum ScopePermission: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case abortmultipartupload
+        case deleteobject
+        case getobject
+        case getobjectattributes
+        case listbucket
+        case listbucketmultipartuploads
+        case listmultipartuploadparts
+        case putobject
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScopePermission] {
+            return [
+                .abortmultipartupload,
+                .deleteobject,
+                .getobject,
+                .getobjectattributes,
+                .listbucket,
+                .listbucketmultipartuploads,
+                .listmultipartuploadparts,
+                .putobject
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .abortmultipartupload: return "AbortMultipartUpload"
+            case .deleteobject: return "DeleteObject"
+            case .getobject: return "GetObject"
+            case .getobjectattributes: return "GetObjectAttributes"
+            case .listbucket: return "ListBucket"
+            case .listbucketmultipartuploads: return "ListBucketMultipartUploads"
+            case .listmultipartuploadparts: return "ListMultipartUploadParts"
+            case .putobject: return "PutObject"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// You can use the access point scope to restrict access to specific prefixes, API operations, or a combination of both. For more information, see [Manage the scope of your access points for directory buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets-manage-scope.html).
+    public struct Scope: Swift.Sendable {
+        /// You can include one or more API operations as permissions.
+        public var permissions: [S3ControlClientTypes.ScopePermission]?
+        /// You can specify any amount of prefixes, but the total length of characters of all prefixes must be less than 256 bytes in size.
+        public var prefixes: [Swift.String]?
+
+        public init(
+            permissions: [S3ControlClientTypes.ScopePermission]? = nil,
+            prefixes: [Swift.String]? = nil
+        ) {
+            self.permissions = permissions
+            self.prefixes = prefixes
+        }
     }
 }
 
@@ -1394,11 +1461,15 @@ public struct CreateAccessPointInput: Swift.Sendable {
     public var bucket: Swift.String?
     /// The Amazon Web Services account ID associated with the S3 bucket associated with this access point. For same account access point when your bucket and access point belong to the same account owner, the BucketAccountId is not required. For cross-account access point when your bucket and access point are not in the same account, the BucketAccountId is required.
     public var bucketAccountId: Swift.String?
-    /// The name you want to assign to this access point.
+    /// The name you want to assign to this access point. For directory buckets, the access point name must consist of a base name that you provide and suffix that includes the ZoneID (Amazon Web Services Availability Zone or Local Zone) of your bucket location, followed by --xa-s3. For more information, see [Managing access to shared datasets in directory buckets with access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets.html) in the Amazon S3 User Guide.
     /// This member is required.
     public var name: Swift.String?
     /// The PublicAccessBlock configuration that you want to apply to the access point.
     public var publicAccessBlockConfiguration: S3ControlClientTypes.PublicAccessBlockConfiguration?
+    /// For directory buckets, you can filter access control to specific prefixes, API operations, or a combination of both. For more information, see [Managing access to shared datasets in directory buckets with access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets.html) in the Amazon S3 User Guide. Scope is only supported for access points attached to directory buckets.
+    public var scope: S3ControlClientTypes.Scope?
+    /// An array of tags that you can apply to an access point. Tags are key-value pairs of metadata used to control access to your access points. For more information about tags, see [Using tags with Amazon S3](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html). For information about tagging access points, see [Using tags for attribute-based access control (ABAC)](https://docs.aws.amazon.com/AmazonS3/latest/userguide/tagging.html#using-tags-for-abac).
+    public var tags: [S3ControlClientTypes.Tag]?
     /// If you include this field, Amazon S3 restricts access to this access point to requests from the specified virtual private cloud (VPC). This is required for creating an access point for Amazon S3 on Outposts buckets.
     public var vpcConfiguration: S3ControlClientTypes.VpcConfiguration?
 
@@ -1408,14 +1479,17 @@ public struct CreateAccessPointInput: Swift.Sendable {
         bucketAccountId: Swift.String? = nil,
         name: Swift.String? = nil,
         publicAccessBlockConfiguration: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil,
+        scope: S3ControlClientTypes.Scope? = nil,
+        tags: [S3ControlClientTypes.Tag]? = nil,
         vpcConfiguration: S3ControlClientTypes.VpcConfiguration? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
         self.bucketAccountId = bucketAccountId
         self.name = name
         self.publicAccessBlockConfiguration = publicAccessBlockConfiguration
+        self.scope = scope
+        self.tags = tags
         self.vpcConfiguration = vpcConfiguration
     }
 }
@@ -1429,8 +1503,7 @@ public struct CreateAccessPointOutput: Swift.Sendable {
     public init(
         accessPointArn: Swift.String? = nil,
         alias: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPointArn = accessPointArn
         self.alias = alias
     }
@@ -1530,8 +1603,7 @@ extension S3ControlClientTypes {
         public init(
             actions: [S3ControlClientTypes.ObjectLambdaTransformationConfigurationAction]? = nil,
             contentTransformation: S3ControlClientTypes.ObjectLambdaContentTransformation? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.contentTransformation = contentTransformation
         }
@@ -1558,8 +1630,7 @@ extension S3ControlClientTypes {
             cloudWatchMetricsEnabled: Swift.Bool = false,
             supportingAccessPoint: Swift.String? = nil,
             transformationConfigurations: [S3ControlClientTypes.ObjectLambdaTransformationConfiguration]? = nil
-        )
-        {
+        ) {
             self.allowedFeatures = allowedFeatures
             self.cloudWatchMetricsEnabled = cloudWatchMetricsEnabled
             self.supportingAccessPoint = supportingAccessPoint
@@ -1583,8 +1654,7 @@ public struct CreateAccessPointForObjectLambdaInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         configuration: S3ControlClientTypes.ObjectLambdaConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configuration = configuration
         self.name = name
@@ -1632,8 +1702,7 @@ extension S3ControlClientTypes {
         public init(
             status: S3ControlClientTypes.ObjectLambdaAccessPointAliasStatus? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.value = value
         }
@@ -1649,35 +1718,34 @@ public struct CreateAccessPointForObjectLambdaOutput: Swift.Sendable {
     public init(
         alias: S3ControlClientTypes.ObjectLambdaAccessPointAlias? = nil,
         objectLambdaAccessPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.objectLambdaAccessPointArn = objectLambdaAccessPointArn
     }
 }
 
 /// The requested Outposts bucket name is not available. The bucket namespace is shared by all users of the Outposts in this Region. Select a different name and try again.
-public struct BucketAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BucketAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "BucketAlreadyExists" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init() { }
 }
 
 /// The Outposts bucket you tried to create already exists, and you own it.
-public struct BucketAlreadyOwnedByYou: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BucketAlreadyOwnedByYou: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "BucketAlreadyOwnedByYou" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init() { }
 }
@@ -1782,8 +1850,7 @@ extension S3ControlClientTypes {
 
         public init(
             locationConstraint: S3ControlClientTypes.BucketLocationConstraint? = nil
-        )
-        {
+        ) {
             self.locationConstraint = locationConstraint
         }
     }
@@ -1823,8 +1890,7 @@ public struct CreateBucketInput: Swift.Sendable {
         grantWriteACP: Swift.String? = nil,
         objectLockEnabledForBucket: Swift.Bool? = false,
         outpostId: Swift.String? = nil
-    )
-    {
+    ) {
         self.acl = acl
         self.bucket = bucket
         self.createBucketConfiguration = createBucketConfiguration
@@ -1847,17 +1913,16 @@ public struct CreateBucketOutput: Swift.Sendable {
     public init(
         bucketArn: Swift.String? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.bucketArn = bucketArn
         self.location = location
     }
 }
 
 ///
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1866,22 +1931,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct IdempotencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IdempotencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1890,22 +1954,21 @@ public struct IdempotencyException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1914,22 +1977,21 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1938,14 +2000,13 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1967,8 +2028,7 @@ extension S3ControlClientTypes {
             eTag: Swift.String? = nil,
             objectArn: Swift.String? = nil,
             objectVersionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.eTag = eTag
             self.objectArn = objectArn
             self.objectVersionId = objectVersionId
@@ -2053,8 +2113,7 @@ extension S3ControlClientTypes {
         public init(
             fields: [S3ControlClientTypes.JobManifestFieldName]? = nil,
             format: S3ControlClientTypes.JobManifestFormat? = nil
-        )
-        {
+        ) {
             self.fields = fields
             self.format = format
         }
@@ -2075,8 +2134,7 @@ extension S3ControlClientTypes {
         public init(
             location: S3ControlClientTypes.JobManifestLocation? = nil,
             spec: S3ControlClientTypes.JobManifestSpec? = nil
-        )
-        {
+        ) {
             self.location = location
             self.spec = spec
         }
@@ -2098,12 +2156,90 @@ extension S3ControlClientTypes {
             matchAnyPrefix: [Swift.String]? = nil,
             matchAnySubstring: [Swift.String]? = nil,
             matchAnySuffix: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.matchAnyPrefix = matchAnyPrefix
             self.matchAnySubstring = matchAnySubstring
             self.matchAnySuffix = matchAnySuffix
         }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// A filter that returns objects that are encrypted by dual-layer server-side encryption with Amazon Web Services Key Management Service (KMS) keys (DSSE-KMS). You can further refine your filtering by optionally providing a KMS Key ARN to filter objects encrypted by a specific key.
+    public struct DSSEKMSFilter: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the customer managed KMS key to use for the filter to return objects that are encrypted by the specified key. For best performance, use keys in the same Region as the S3 Batch Operations job.
+        public var kmsKeyArn: Swift.String?
+
+        public init(
+            kmsKeyArn: Swift.String? = nil
+        ) {
+            self.kmsKeyArn = kmsKeyArn
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// A filter that returns objects that aren't server-side encrypted.
+    public struct NotSSEFilter: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// A filter that returns objects that are encrypted by server-side encryption with customer-provided keys (SSE-C).
+    public struct SSECFilter: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// A filter that returns objects that are encrypted by server-side encryption with Amazon Web Services KMS (SSE-KMS).
+    public struct SSEKMSFilter: Swift.Sendable {
+        /// Specifies whether Amazon S3 should use an S3 Bucket Key for object encryption with server-side encryption using Amazon Web Services Key Management Service (Amazon Web Services KMS) keys (SSE-KMS). If specified, will filter SSE-KMS encrypted objects by S3 Bucket Key status.
+        public var bucketKeyEnabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the customer managed KMS key to use for the filter to return objects that are encrypted by the specified key. For best performance, use keys in the same Region as the S3 Batch Operations job.
+        public var kmsKeyArn: Swift.String?
+
+        public init(
+            bucketKeyEnabled: Swift.Bool? = nil,
+            kmsKeyArn: Swift.String? = nil
+        ) {
+            self.bucketKeyEnabled = bucketKeyEnabled
+            self.kmsKeyArn = kmsKeyArn
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// A filter that returns objects that are encrypted by server-side encryption with Amazon S3 managed keys (SSE-S3).
+    public struct SSES3Filter: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// An optional filter for the S3JobManifestGenerator that identifies the subset of objects by encryption type.
+    public enum ObjectEncryptionFilter: Swift.Sendable {
+        /// Filters for objects that are encrypted by server-side encryption with Amazon S3 managed keys (SSE-S3).
+        case sses3(S3ControlClientTypes.SSES3Filter)
+        /// Filters for objects that are encrypted by server-side encryption with Amazon Web Services Key Management Service (KMS) keys (SSE-KMS).
+        case ssekms(S3ControlClientTypes.SSEKMSFilter)
+        /// Filters for objects that are encrypted by dual-layer server-side encryption with Amazon Web Services Key Management Service (KMS) keys (DSSE-KMS).
+        case dssekms(S3ControlClientTypes.DSSEKMSFilter)
+        /// Filters for objects that are encrypted by server-side encryption with customer-provided keys (SSE-C).
+        case ssec(S3ControlClientTypes.SSECFilter)
+        /// Filters for objects that are not encrypted by server-side encryption.
+        case notsse(S3ControlClientTypes.NotSSEFilter)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -2198,6 +2334,8 @@ extension S3ControlClientTypes {
         public var eligibleForReplication: Swift.Bool?
         /// If provided, the generated manifest includes only source bucket objects whose object keys match the string constraints specified for MatchAnyPrefix, MatchAnySuffix, and MatchAnySubstring.
         public var keyNameConstraint: S3ControlClientTypes.KeyNameConstraint?
+        /// If provided, the generated object list includes only source bucket objects with the indicated server-side encryption type (SSE-S3, SSE-KMS, DSSE-KMS, SSE-C, or NOT-SSE).
+        public var matchAnyObjectEncryption: [S3ControlClientTypes.ObjectEncryptionFilter]?
         /// If provided, the generated manifest includes only source bucket objects that are stored with the specified storage class.
         public var matchAnyStorageClass: [S3ControlClientTypes.S3StorageClass]?
         /// If provided, the generated manifest includes only source bucket objects that have one of the specified Replication statuses.
@@ -2210,18 +2348,19 @@ extension S3ControlClientTypes {
         public init(
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
-            eligibleForReplication: Swift.Bool? = false,
+            eligibleForReplication: Swift.Bool? = nil,
             keyNameConstraint: S3ControlClientTypes.KeyNameConstraint? = nil,
+            matchAnyObjectEncryption: [S3ControlClientTypes.ObjectEncryptionFilter]? = nil,
             matchAnyStorageClass: [S3ControlClientTypes.S3StorageClass]? = nil,
             objectReplicationStatuses: [S3ControlClientTypes.ReplicationStatus]? = nil,
-            objectSizeGreaterThanBytes: Swift.Int? = 0,
-            objectSizeLessThanBytes: Swift.Int? = 0
-        )
-        {
+            objectSizeGreaterThanBytes: Swift.Int? = nil,
+            objectSizeLessThanBytes: Swift.Int? = nil
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.eligibleForReplication = eligibleForReplication
             self.keyNameConstraint = keyNameConstraint
+            self.matchAnyObjectEncryption = matchAnyObjectEncryption
             self.matchAnyStorageClass = matchAnyStorageClass
             self.objectReplicationStatuses = objectReplicationStatuses
             self.objectSizeGreaterThanBytes = objectSizeGreaterThanBytes
@@ -2240,8 +2379,7 @@ extension S3ControlClientTypes {
 
         public init(
             keyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.keyId = keyId
         }
     }
@@ -2268,8 +2406,7 @@ extension S3ControlClientTypes {
         public init(
             ssekms: S3ControlClientTypes.SSEKMSEncryption? = nil,
             sses3: S3ControlClientTypes.SSES3Encryption? = nil
-        )
-        {
+        ) {
             self.ssekms = ssekms
             self.sses3 = sses3
         }
@@ -2325,8 +2462,7 @@ extension S3ControlClientTypes {
             manifestEncryption: S3ControlClientTypes.GeneratedManifestEncryption? = nil,
             manifestFormat: S3ControlClientTypes.GeneratedManifestFormat? = nil,
             manifestPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.expectedManifestBucketOwner = expectedManifestBucketOwner
             self.manifestEncryption = manifestEncryption
@@ -2343,7 +2479,7 @@ extension S3ControlClientTypes {
         /// Determines whether or not to write the job's generated manifest to a bucket.
         /// This member is required.
         public var enableManifestOutput: Swift.Bool
-        /// The Amazon Web Services account ID that owns the bucket the generated manifest is written to. If provided the generated manifest bucket's owner Amazon Web Services account ID must match this value, else the job fails.
+        /// The Amazon Web Services account ID that owns the source bucket specified in SourceBucket. If provided, the manifest source bucket owner's Amazon Web Services account ID must match this value, else the job fails.
         public var expectedBucketOwner: Swift.String?
         /// Specifies rules the S3JobManifestGenerator should use to decide whether an object in the source bucket should or should not be included in the generated job manifest.
         public var filter: S3ControlClientTypes.JobManifestGeneratorFilter?
@@ -2359,8 +2495,7 @@ extension S3ControlClientTypes {
             filter: S3ControlClientTypes.JobManifestGeneratorFilter? = nil,
             manifestOutputLocation: S3ControlClientTypes.S3ManifestOutputLocation? = nil,
             sourceBucket: Swift.String? = nil
-        )
-        {
+        ) {
             self.enableManifestOutput = enableManifestOutput
             self.expectedBucketOwner = expectedBucketOwner
             self.filter = filter
@@ -2395,11 +2530,111 @@ extension S3ControlClientTypes {
             functionArn: Swift.String? = nil,
             invocationSchemaVersion: Swift.String? = nil,
             userArguments: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.functionArn = functionArn
             self.invocationSchemaVersion = invocationSchemaVersion
             self.userArguments = userArguments
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    public enum ComputeObjectChecksumAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case crc32
+        case crc32c
+        case crc64nvme
+        case md5
+        case sha1
+        case sha256
+        case sha512
+        case xxhash128
+        case xxhash3
+        case xxhash64
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ComputeObjectChecksumAlgorithm] {
+            return [
+                .crc32,
+                .crc32c,
+                .crc64nvme,
+                .md5,
+                .sha1,
+                .sha256,
+                .sha512,
+                .xxhash128,
+                .xxhash3,
+                .xxhash64
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .crc32: return "CRC32"
+            case .crc32c: return "CRC32C"
+            case .crc64nvme: return "CRC64NVME"
+            case .md5: return "MD5"
+            case .sha1: return "SHA1"
+            case .sha256: return "SHA256"
+            case .sha512: return "SHA512"
+            case .xxhash128: return "XXHASH128"
+            case .xxhash3: return "XXHASH3"
+            case .xxhash64: return "XXHASH64"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    public enum ComputeObjectChecksumType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case composite
+        case fullObject
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ComputeObjectChecksumType] {
+            return [
+                .composite,
+                .fullObject
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .composite: return "COMPOSITE"
+            case .fullObject: return "FULL_OBJECT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// Directs the specified job to invoke the ComputeObjectChecksum operation on every object listed in the job's manifest.
+    public struct S3ComputeObjectChecksumOperation: Swift.Sendable {
+        /// Indicates the algorithm that you want Amazon S3 to use to create the checksum. For more information, see [Checking object integrity](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html) in the Amazon S3 User Guide.
+        public var checksumAlgorithm: S3ControlClientTypes.ComputeObjectChecksumAlgorithm?
+        /// Indicates the checksum type that you want Amazon S3 to use to calculate the object's checksum value. For more information, see [Checking object integrity](https://docs.aws.amazon.com/AmazonS3/latest/userguide/checking-object-integrity.html) in the Amazon S3 User Guide.
+        public var checksumType: S3ControlClientTypes.ComputeObjectChecksumType?
+
+        public init(
+            checksumAlgorithm: S3ControlClientTypes.ComputeObjectChecksumAlgorithm? = nil,
+            checksumType: S3ControlClientTypes.ComputeObjectChecksumType? = nil
+        ) {
+            self.checksumAlgorithm = checksumAlgorithm
+            self.checksumType = checksumType
         }
     }
 }
@@ -2452,10 +2687,9 @@ extension S3ControlClientTypes {
         public var glacierJobTier: S3ControlClientTypes.S3GlacierJobTier?
 
         public init(
-            expirationInDays: Swift.Int? = 0,
+            expirationInDays: Swift.Int? = nil,
             glacierJobTier: S3ControlClientTypes.S3GlacierJobTier? = nil
-        )
-        {
+        ) {
             self.expirationInDays = expirationInDays
             self.glacierJobTier = glacierJobTier
         }
@@ -2509,8 +2743,7 @@ extension S3ControlClientTypes {
             displayName: Swift.String? = nil,
             identifier: Swift.String? = nil,
             typeIdentifier: S3ControlClientTypes.S3GranteeTypeIdentifier? = nil
-        )
-        {
+        ) {
             self.displayName = displayName
             self.identifier = identifier
             self.typeIdentifier = typeIdentifier
@@ -2568,8 +2801,7 @@ extension S3ControlClientTypes {
         public init(
             grantee: S3ControlClientTypes.S3Grantee? = nil,
             permission: S3ControlClientTypes.S3Permission? = nil
-        )
-        {
+        ) {
             self.grantee = grantee
             self.permission = permission
         }
@@ -2588,8 +2820,7 @@ extension S3ControlClientTypes {
         public init(
             displayName: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.displayName = displayName
             self.id = id
         }
@@ -2609,8 +2840,7 @@ extension S3ControlClientTypes {
         public init(
             grants: [S3ControlClientTypes.S3Grant]? = nil,
             owner: S3ControlClientTypes.S3ObjectOwner? = nil
-        )
-        {
+        ) {
             self.grants = grants
             self.owner = owner
         }
@@ -2673,8 +2903,7 @@ extension S3ControlClientTypes {
         public init(
             accessControlList: S3ControlClientTypes.S3AccessControlList? = nil,
             cannedAccessControlList: S3ControlClientTypes.S3CannedAccessControlList? = nil
-        )
-        {
+        ) {
             self.accessControlList = accessControlList
             self.cannedAccessControlList = cannedAccessControlList
         }
@@ -2690,9 +2919,37 @@ extension S3ControlClientTypes {
 
         public init(
             accessControlPolicy: S3ControlClientTypes.S3AccessControlPolicy? = nil
-        )
-        {
+        ) {
             self.accessControlPolicy = accessControlPolicy
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    public enum S3AnnotationDirective: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case copy
+        case exclude
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [S3AnnotationDirective] {
+            return [
+                .copy,
+                .exclude
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .copy: return "COPY"
+            case .exclude: return "EXCLUDE"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2702,16 +2959,28 @@ extension S3ControlClientTypes {
     public enum S3ChecksumAlgorithm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case crc32
         case crc32c
+        case crc64nvme
+        case md5
         case sha1
         case sha256
+        case sha512
+        case xxhash128
+        case xxhash3
+        case xxhash64
         case sdkUnknown(Swift.String)
 
         public static var allCases: [S3ChecksumAlgorithm] {
             return [
                 .crc32,
                 .crc32c,
+                .crc64nvme,
+                .md5,
                 .sha1,
-                .sha256
+                .sha256,
+                .sha512,
+                .xxhash128,
+                .xxhash3,
+                .xxhash64
             ]
         }
 
@@ -2724,8 +2993,14 @@ extension S3ControlClientTypes {
             switch self {
             case .crc32: return "CRC32"
             case .crc32c: return "CRC32C"
+            case .crc64nvme: return "CRC64NVME"
+            case .md5: return "MD5"
             case .sha1: return "SHA1"
             case .sha256: return "SHA256"
+            case .sha512: return "SHA512"
+            case .xxhash128: return "XXHASH128"
+            case .xxhash3: return "XXHASH3"
+            case .xxhash64: return "XXHASH64"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2812,7 +3087,7 @@ extension S3ControlClientTypes {
         public var httpExpiresDate: Foundation.Date?
         /// This member has been deprecated.
         public var requesterCharged: Swift.Bool
-        /// For directory buckets, only the server-side encryption with Amazon S3 managed keys (SSE-S3) (AES256) is supported.
+        /// The server-side encryption algorithm used when storing objects in Amazon S3. Directory buckets - For directory buckets, there are only two supported options for server-side encryption: server-side encryption with Amazon S3 managed keys (SSE-S3) (AES256) and server-side encryption with KMS keys (SSE-KMS) (KMS). For more information, see [Protecting data with server-side encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-serv-side-encryption.html) in the Amazon S3 User Guide. For [the Copy operation in Batch Operations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-objects-Batch-Ops), see [S3CopyObjectOperation](https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_S3CopyObjectOperation.html).
         public var sseAlgorithm: S3ControlClientTypes.S3SSEAlgorithm?
         ///
         public var userMetadata: [Swift.String: Swift.String]?
@@ -2822,15 +3097,14 @@ extension S3ControlClientTypes {
             contentDisposition: Swift.String? = nil,
             contentEncoding: Swift.String? = nil,
             contentLanguage: Swift.String? = nil,
-            contentLength: Swift.Int? = 0,
+            contentLength: Swift.Int? = nil,
             contentMD5: Swift.String? = nil,
             contentType: Swift.String? = nil,
             httpExpiresDate: Foundation.Date? = nil,
             requesterCharged: Swift.Bool = false,
             sseAlgorithm: S3ControlClientTypes.S3SSEAlgorithm? = nil,
             userMetadata: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.cacheControl = cacheControl
             self.contentDisposition = contentDisposition
             self.contentEncoding = contentEncoding
@@ -2860,10 +3134,57 @@ extension S3ControlClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    public enum S3ObjectLockEventHold: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case off
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [S3ObjectLockEventHold] {
+            return [
+                .off,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .off: return "OFF"
+            case .on: return "ON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// Contains the duration configuration for an event hold, specified in either days or years.
+    public struct S3ObjectLockEventHoldDuration: Swift.Sendable {
+        /// The number of days for the event hold duration. The minimum value is 1 and the maximum value is 36,500.
+        public var days: Swift.Int?
+        /// The number of years for the event hold duration. The minimum value is 1 and the maximum value is 100.
+        public var years: Swift.Int?
+
+        public init(
+            days: Swift.Int? = nil,
+            years: Swift.Int? = nil
+        ) {
+            self.days = days
+            self.years = years
         }
     }
 }
@@ -2932,7 +3253,9 @@ extension S3ControlClientTypes {
     public struct S3CopyObjectOperation: Swift.Sendable {
         /// This functionality is not supported by directory buckets.
         public var accessControlGrants: [S3ControlClientTypes.S3Grant]?
-        /// Specifies whether Amazon S3 should use an S3 Bucket Key for object encryption with server-side encryption using Amazon Web Services KMS (SSE-KMS). Setting this header to true causes Amazon S3 to use an S3 Bucket Key for object encryption with SSE-KMS. Specifying this header with an object action doesn’t affect bucket-level settings for S3 Bucket Key. This functionality is not supported by directory buckets.
+        /// Specifies whether the Batch Operations copy job copies object annotations from the source object or skips them. If this property isn't specified, COPY is the default behavior. Valid Values: COPY | EXCLUDE This functionality is not supported by directory buckets.
+        public var annotationDirective: S3ControlClientTypes.S3AnnotationDirective?
+        /// Specifies whether Amazon S3 should use an S3 Bucket Key for object encryption with server-side encryption using Amazon Web Services KMS (SSE-KMS). Setting this header to true causes Amazon S3 to use an S3 Bucket Key for object encryption with SSE-KMS. Specifying this header with an Copy action doesn’t affect bucket-level settings for S3 Bucket Key. Directory buckets - S3 Bucket Keys aren't supported, when you copy SSE-KMS encrypted objects from general purpose buckets to directory buckets, from directory buckets to general purpose buckets, or between directory buckets, through [the Copy operation in Batch Operations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/directory-buckets-objects-Batch-Ops). In this case, Amazon S3 makes a call to KMS every time a copy request is made for a KMS-encrypted object.
         public var bucketKeyEnabled: Swift.Bool
         /// This functionality is not supported by directory buckets.
         public var cannedAccessControlList: S3ControlClientTypes.S3CannedAccessControlList?
@@ -2946,6 +3269,10 @@ extension S3ControlClientTypes {
         public var newObjectMetadata: S3ControlClientTypes.S3ObjectMetadata?
         /// Specifies a list of tags to add to the destination objects after they are copied. If NewObjectTagging is not specified, the tags of the source objects are copied to destination objects by default. Directory buckets - Tags aren't supported by directory buckets. If your source objects have tags and your destination bucket is a directory bucket, specify an empty tag set in the NewObjectTagging field to prevent copying the source object tags to the directory bucket.
         public var newObjectTagging: [S3ControlClientTypes.S3Tag]?
+        /// The event hold status to be applied to all objects in the Batch Operations copy job. Set to ON to enable an event hold or OFF to disable it. This functionality is not supported by directory buckets.
+        public var objectLockEventHold: S3ControlClientTypes.S3ObjectLockEventHold?
+        /// The event hold duration to be applied to all objects in the Batch Operations copy job. The duration specifies how long the object remains protected after the event hold is released. This functionality is not supported by directory buckets.
+        public var objectLockEventHoldDuration: S3ControlClientTypes.S3ObjectLockEventHoldDuration?
         /// The legal hold status to be applied to all objects in the Batch Operations job. This functionality is not supported by directory buckets.
         public var objectLockLegalHoldStatus: S3ControlClientTypes.S3ObjectLockLegalHoldStatus?
         /// The retention mode to be applied to all objects in the Batch Operations job. This functionality is not supported by directory buckets.
@@ -2956,7 +3283,7 @@ extension S3ControlClientTypes {
         public var redirectLocation: Swift.String?
         /// This functionality is not supported by directory buckets.
         public var requesterPays: Swift.Bool
-        /// This functionality is not supported by directory buckets.
+        /// Specifies the KMS key ID (Key ID, Key ARN, or Key Alias) to use for object encryption. If the KMS key doesn't exist in the same account that's issuing the command, you must use the full Key ARN not the Key ID. Directory buckets - If you specify SSEAlgorithm with KMS, you must specify the  SSEAwsKmsKeyId parameter with the ID (Key ID or Key ARN) of the KMS symmetric encryption customer managed key to use. Otherwise, you get an HTTP 400 Bad Request error. The key alias format of the KMS key isn't supported. To encrypt new object copies in a directory bucket with SSE-KMS, you must specify SSE-KMS as the directory bucket's default encryption configuration with a KMS key (specifically, a [customer managed key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#customer-cmk)). The [Amazon Web Services managed key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-managed-cmk) (aws/s3) isn't supported. Your SSE-KMS configuration can only support 1 [customer managed key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#customer-cmk) per directory bucket for the lifetime of the bucket. After you specify a customer managed key for SSE-KMS as the bucket default encryption, you can't override the customer managed key for the bucket's SSE-KMS configuration. Then, when you specify server-side encryption settings for new object copies with SSE-KMS, you must make sure the encryption key is the same customer managed key that you specified for the directory bucket's default encryption configuration.
         public var sseAwsKmsKeyId: Swift.String?
         /// Specify the storage class for the destination objects in a Copy operation. Directory buckets - This functionality is not supported by directory buckets.
         public var storageClass: S3ControlClientTypes.S3StorageClass?
@@ -2966,13 +3293,14 @@ extension S3ControlClientTypes {
         ///
         /// * General purpose buckets - For example, to copy objects to a general purpose bucket named destinationBucket, set the TargetResource property to arn:aws:s3:::destinationBucket.
         ///
-        /// * Directory buckets - For example, to copy objects to a directory bucket named destinationBucket in the Availability Zone; identified by the AZ ID usw2-az1, set the TargetResource property to arn:aws:s3express:region:account_id:/bucket/destination_bucket_base_name--usw2-az1--x-s3.
+        /// * Directory buckets - For example, to copy objects to a directory bucket named destinationBucket in the Availability Zone identified by the AZ ID usw2-az1, set the TargetResource property to arn:aws:s3express:region:account_id:/bucket/destination_bucket_base_name--usw2-az1--x-s3. A directory bucket as a destination bucket can be in Availability Zone or Local Zone. Copying objects across different Amazon Web Services Regions isn't supported when the source or destination bucket is in Amazon Web Services Local Zones. The source and destination buckets must have the same parent Amazon Web Services Region. Otherwise, you get an HTTP 400 Bad Request error with the error code InvalidRequest.
         public var targetResource: Swift.String?
         ///
         public var unModifiedSinceConstraint: Foundation.Date?
 
         public init(
             accessControlGrants: [S3ControlClientTypes.S3Grant]? = nil,
+            annotationDirective: S3ControlClientTypes.S3AnnotationDirective? = nil,
             bucketKeyEnabled: Swift.Bool = false,
             cannedAccessControlList: S3ControlClientTypes.S3CannedAccessControlList? = nil,
             checksumAlgorithm: S3ControlClientTypes.S3ChecksumAlgorithm? = nil,
@@ -2980,6 +3308,8 @@ extension S3ControlClientTypes {
             modifiedSinceConstraint: Foundation.Date? = nil,
             newObjectMetadata: S3ControlClientTypes.S3ObjectMetadata? = nil,
             newObjectTagging: [S3ControlClientTypes.S3Tag]? = nil,
+            objectLockEventHold: S3ControlClientTypes.S3ObjectLockEventHold? = nil,
+            objectLockEventHoldDuration: S3ControlClientTypes.S3ObjectLockEventHoldDuration? = nil,
             objectLockLegalHoldStatus: S3ControlClientTypes.S3ObjectLockLegalHoldStatus? = nil,
             objectLockMode: S3ControlClientTypes.S3ObjectLockMode? = nil,
             objectLockRetainUntilDate: Foundation.Date? = nil,
@@ -2990,9 +3320,9 @@ extension S3ControlClientTypes {
             targetKeyPrefix: Swift.String? = nil,
             targetResource: Swift.String? = nil,
             unModifiedSinceConstraint: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accessControlGrants = accessControlGrants
+            self.annotationDirective = annotationDirective
             self.bucketKeyEnabled = bucketKeyEnabled
             self.cannedAccessControlList = cannedAccessControlList
             self.checksumAlgorithm = checksumAlgorithm
@@ -3000,6 +3330,8 @@ extension S3ControlClientTypes {
             self.modifiedSinceConstraint = modifiedSinceConstraint
             self.newObjectMetadata = newObjectMetadata
             self.newObjectTagging = newObjectTagging
+            self.objectLockEventHold = objectLockEventHold
+            self.objectLockEventHoldDuration = objectLockEventHoldDuration
             self.objectLockLegalHoldStatus = objectLockLegalHoldStatus
             self.objectLockMode = objectLockMode
             self.objectLockRetainUntilDate = objectLockRetainUntilDate
@@ -3024,8 +3356,7 @@ extension S3ControlClientTypes {
 
         public init(
             status: S3ControlClientTypes.S3ObjectLockLegalHoldStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -3041,9 +3372,56 @@ extension S3ControlClientTypes {
 
         public init(
             legalHold: S3ControlClientTypes.S3ObjectLockLegalHold? = nil
-        )
-        {
+        ) {
             self.legalHold = legalHold
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    public enum S3ObjectLockRetentionEventHold: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case off
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [S3ObjectLockRetentionEventHold] {
+            return [
+                .off,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .off: return "OFF"
+            case .on: return "ON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// Contains the duration configuration for an event hold, specified in either days or years.
+    public struct S3ObjectLockRetentionEventHoldDuration: Swift.Sendable {
+        /// The number of days for the event hold duration. The minimum value is 1 and the maximum value is 36,500.
+        public var days: Swift.Int?
+        /// The number of years for the event hold duration. The minimum value is 1 and the maximum value is 100.
+        public var years: Swift.Int?
+
+        public init(
+            days: Swift.Int? = nil,
+            years: Swift.Int? = nil
+        ) {
+            self.days = days
+            self.years = years
         }
     }
 }
@@ -3081,16 +3459,23 @@ extension S3ControlClientTypes {
 
     /// Contains the S3 Object Lock retention mode to be applied to all objects in the S3 Batch Operations job. If you don't provide Mode and RetainUntilDate data types in your operation, you will remove the retention from your objects. For more information, see [Using S3 Object Lock retention with S3 Batch Operations](https://docs.aws.amazon.com/AmazonS3/latest/dev/batch-ops-retention-date.html) in the Amazon S3 User Guide.
     public struct S3Retention: Swift.Sendable {
+        /// The event hold status to be applied to all objects in the Batch Operations job. Set to ON to enable an event hold or OFF to disable it.
+        public var eventHold: S3ControlClientTypes.S3ObjectLockRetentionEventHold?
+        /// The event hold duration to be applied to all objects in the Batch Operations job. The duration specifies how long the object remains protected after the event hold is released.
+        public var eventHoldDuration: S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration?
         /// The Object Lock retention mode to be applied to all objects in the Batch Operations job.
         public var mode: S3ControlClientTypes.S3ObjectLockRetentionMode?
         /// The date when the applied Object Lock retention will expire on all objects set by the Batch Operations job.
         public var retainUntilDate: Foundation.Date?
 
         public init(
+            eventHold: S3ControlClientTypes.S3ObjectLockRetentionEventHold? = nil,
+            eventHoldDuration: S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration? = nil,
             mode: S3ControlClientTypes.S3ObjectLockRetentionMode? = nil,
             retainUntilDate: Foundation.Date? = nil
-        )
-        {
+        ) {
+            self.eventHold = eventHold
+            self.eventHoldDuration = eventHoldDuration
             self.mode = mode
             self.retainUntilDate = retainUntilDate
         }
@@ -3108,10 +3493,9 @@ extension S3ControlClientTypes {
         public var retention: S3ControlClientTypes.S3Retention?
 
         public init(
-            bypassGovernanceRetention: Swift.Bool? = false,
+            bypassGovernanceRetention: Swift.Bool? = nil,
             retention: S3ControlClientTypes.S3Retention? = nil
-        )
-        {
+        ) {
             self.bypassGovernanceRetention = bypassGovernanceRetention
             self.retention = retention
         }
@@ -3127,8 +3511,7 @@ extension S3ControlClientTypes {
 
         public init(
             tagSet: [S3ControlClientTypes.S3Tag]? = nil
-        )
-        {
+        ) {
             self.tagSet = tagSet
         }
     }
@@ -3145,10 +3528,62 @@ extension S3ControlClientTypes {
 
 extension S3ControlClientTypes {
 
+    /// If SSEKMS is specified for UpdateObjectEncryption, this data type specifies the Amazon Web Services KMS key Amazon Resource Name (ARN) to use and whether to use an S3 Bucket Key for server-side encryption using Key Management Service (KMS) keys (SSE-KMS).
+    public struct S3UpdateObjectEncryptionSSEKMS: Swift.Sendable {
+        /// Specifies whether Amazon S3 should use an S3 Bucket Key for object encryption with server-side encryption using Key Management Service (KMS) keys (SSE-KMS). If this value isn't specified, it defaults to false. Setting this value to true causes Amazon S3 to use an S3 Bucket Key for update object encryption with SSE-KMS.
+        public var bucketKeyEnabled: Swift.Bool?
+        /// Specifies the Amazon Web Services KMS key Amazon Resource Name (ARN) to use for the updated server-side encryption type. Required if UpdateObjectEncryption specifies SSEKMS.
+        /// This member is required.
+        public var kmsKeyArn: Swift.String?
+
+        public init(
+            bucketKeyEnabled: Swift.Bool? = nil,
+            kmsKeyArn: Swift.String? = nil
+        ) {
+            self.bucketKeyEnabled = bucketKeyEnabled
+            self.kmsKeyArn = kmsKeyArn
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// The updated server-side encryption type for this object. The UpdateObjectEncryption operation supports the SSE-KMS encryption type. Valid Values: SSEKMS
+    public struct ObjectEncryption: Swift.Sendable {
+        /// Specifies to update the object encryption type to server-side encryption with Key Management Service (KMS) keys (SSE-KMS).
+        public var ssekms: S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS?
+
+        public init(
+            ssekms: S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS? = nil
+        ) {
+            self.ssekms = ssekms
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// With the UpdateObjectEncryption operation, you can atomically update the server-side encryption type of an existing object in a general purpose bucket without any data movement.
+    public struct S3UpdateObjectEncryptionOperation: Swift.Sendable {
+        /// The updated server-side encryption type for this S3 object. The UpdateObjectEncryption operation supports the SSE-KMS encryption type.
+        public var objectEncryption: S3ControlClientTypes.ObjectEncryption?
+
+        public init(
+            objectEncryption: S3ControlClientTypes.ObjectEncryption? = nil
+        ) {
+            self.objectEncryption = objectEncryption
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
     /// The operation that you want this job to perform on every object listed in the manifest. For more information about the available operations, see [Operations](https://docs.aws.amazon.com/AmazonS3/latest/dev/batch-ops-operations.html) in the Amazon S3 User Guide.
     public struct JobOperation: Swift.Sendable {
         /// Directs the specified job to invoke an Lambda function on every object in the manifest.
         public var lambdaInvoke: S3ControlClientTypes.LambdaInvokeOperation?
+        /// Directs the specified job to compute checksum values for every object in the manifest.
+        public var s3ComputeObjectChecksum: S3ControlClientTypes.S3ComputeObjectChecksumOperation?
         /// Directs the specified job to execute a DELETE Object tagging call on every object in the manifest. This functionality is not supported by directory buckets.
         public var s3DeleteObjectTagging: S3ControlClientTypes.S3DeleteObjectTaggingOperation?
         /// Directs the specified job to initiate restore requests for every archived object in the manifest. This functionality is not supported by directory buckets.
@@ -3165,9 +3600,12 @@ extension S3ControlClientTypes {
         public var s3PutObjectTagging: S3ControlClientTypes.S3SetObjectTaggingOperation?
         /// Directs the specified job to invoke ReplicateObject on every object in the job's manifest. This functionality is not supported by directory buckets.
         public var s3ReplicateObject: S3ControlClientTypes.S3ReplicateObjectOperation?
+        /// Updates the server-side encryption type of an existing encrypted object in a general purpose bucket. You can use the UpdateObjectEncryption operation to change encrypted objects from server-side encryption with Amazon S3 managed keys (SSE-S3) to server-side encryption with Key Management Service (KMS) keys (SSE-KMS), or to apply S3 Bucket Keys. You can also use the UpdateObjectEncryption operation to change the customer-managed KMS key used to encrypt your data so that you can comply with custom key-rotation standards.
+        public var s3UpdateObjectEncryption: S3ControlClientTypes.S3UpdateObjectEncryptionOperation?
 
         public init(
             lambdaInvoke: S3ControlClientTypes.LambdaInvokeOperation? = nil,
+            s3ComputeObjectChecksum: S3ControlClientTypes.S3ComputeObjectChecksumOperation? = nil,
             s3DeleteObjectTagging: S3ControlClientTypes.S3DeleteObjectTaggingOperation? = nil,
             s3InitiateRestoreObject: S3ControlClientTypes.S3InitiateRestoreObjectOperation? = nil,
             s3PutObjectAcl: S3ControlClientTypes.S3SetObjectAclOperation? = nil,
@@ -3175,10 +3613,11 @@ extension S3ControlClientTypes {
             s3PutObjectLegalHold: S3ControlClientTypes.S3SetObjectLegalHoldOperation? = nil,
             s3PutObjectRetention: S3ControlClientTypes.S3SetObjectRetentionOperation? = nil,
             s3PutObjectTagging: S3ControlClientTypes.S3SetObjectTaggingOperation? = nil,
-            s3ReplicateObject: S3ControlClientTypes.S3ReplicateObjectOperation? = nil
-        )
-        {
+            s3ReplicateObject: S3ControlClientTypes.S3ReplicateObjectOperation? = nil,
+            s3UpdateObjectEncryption: S3ControlClientTypes.S3UpdateObjectEncryptionOperation? = nil
+        ) {
             self.lambdaInvoke = lambdaInvoke
+            self.s3ComputeObjectChecksum = s3ComputeObjectChecksum
             self.s3DeleteObjectTagging = s3DeleteObjectTagging
             self.s3InitiateRestoreObject = s3InitiateRestoreObject
             self.s3PutObjectAcl = s3PutObjectAcl
@@ -3187,6 +3626,7 @@ extension S3ControlClientTypes {
             self.s3PutObjectRetention = s3PutObjectRetention
             self.s3PutObjectTagging = s3PutObjectTagging
             self.s3ReplicateObject = s3ReplicateObject
+            self.s3UpdateObjectEncryption = s3UpdateObjectEncryption
         }
     }
 }
@@ -3255,6 +3695,8 @@ extension S3ControlClientTypes {
         /// Indicates whether the specified job will generate a job-completion report.
         /// This member is required.
         public var enabled: Swift.Bool
+        /// Lists the Amazon Web Services account ID that owns the target bucket, where the completion report is received.
+        public var expectedBucketOwner: Swift.String?
         /// The format of the specified job-completion report.
         public var format: S3ControlClientTypes.JobReportFormat?
         /// An optional prefix to describe where in the specified bucket the job-completion report will be stored. Amazon S3 stores the job-completion report at /job-/report.json.
@@ -3265,13 +3707,14 @@ extension S3ControlClientTypes {
         public init(
             bucket: Swift.String? = nil,
             enabled: Swift.Bool = false,
+            expectedBucketOwner: Swift.String? = nil,
             format: S3ControlClientTypes.JobReportFormat? = nil,
             `prefix`: Swift.String? = nil,
             reportScope: S3ControlClientTypes.JobReportScope? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.enabled = enabled
+            self.expectedBucketOwner = expectedBucketOwner
             self.format = format
             self.`prefix` = `prefix`
             self.reportScope = reportScope
@@ -3294,7 +3737,7 @@ public struct CreateJobInput: Swift.Sendable {
     public var manifest: S3ControlClientTypes.JobManifest?
     /// The attribute container for the ManifestGenerator details. Jobs must be created with either a manifest file or a ManifestGenerator, but not both.
     public var manifestGenerator: S3ControlClientTypes.JobManifestGenerator?
-    /// The action that you want this job to perform on every object listed in the manifest. For more information about the available actions, see [Operations](https://docs.aws.amazon.com/AmazonS3/latest/dev/batch-ops-actions.html) in the Amazon S3 User Guide.
+    /// The action that you want this job to perform on every object listed in the manifest. For more information about the available actions, see [Operations](https://docs.aws.amazon.com/AmazonS3/latest/dev/batch-ops-operations.html) in the Amazon S3 User Guide.
     /// This member is required.
     public var operation: S3ControlClientTypes.JobOperation?
     /// The numerical priority for this job. Higher numbers indicate higher priority.
@@ -3312,17 +3755,16 @@ public struct CreateJobInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         clientRequestToken: Swift.String? = nil,
-        confirmationRequired: Swift.Bool? = false,
+        confirmationRequired: Swift.Bool? = nil,
         description: Swift.String? = nil,
         manifest: S3ControlClientTypes.JobManifest? = nil,
         manifestGenerator: S3ControlClientTypes.JobManifestGenerator? = nil,
         operation: S3ControlClientTypes.JobOperation? = nil,
-        priority: Swift.Int? = 0,
+        priority: Swift.Int? = nil,
         report: S3ControlClientTypes.JobReport? = nil,
         roleArn: Swift.String? = nil,
         tags: [S3ControlClientTypes.S3Tag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clientRequestToken = clientRequestToken
         self.confirmationRequired = confirmationRequired
@@ -3343,8 +3785,7 @@ public struct CreateJobOutput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -3364,8 +3805,7 @@ public struct CreateMultiRegionAccessPointInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         details: S3ControlClientTypes.CreateMultiRegionAccessPointInput? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clientToken = clientToken
         self.details = details
@@ -3378,8 +3818,7 @@ public struct CreateMultiRegionAccessPointOutput: Swift.Sendable {
 
     public init(
         requestTokenARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.requestTokenARN = requestTokenARN
     }
 }
@@ -3396,8 +3835,7 @@ extension S3ControlClientTypes {
         public init(
             daysGreaterThan: Swift.Int = 0,
             daysLessThan: Swift.Int = 0
-        )
-        {
+        ) {
             self.daysGreaterThan = daysGreaterThan
             self.daysLessThan = daysLessThan
         }
@@ -3408,16 +3846,15 @@ extension S3ControlClientTypes {
 
     /// A filter condition that specifies the object size range of included objects in bytes. Only integers are supported.
     public struct MatchObjectSize: Swift.Sendable {
-        /// Specifies the minimum object size in Bytes. The value must be a positive number, greater than 0 and less than 5 TB.
+        /// Specifies the minimum object size in Bytes. The value must be a positive number, greater than 0 and less than 50 TB.
         public var bytesGreaterThan: Swift.Int
-        /// Specifies the maximum object size in Bytes. The value must be a positive number, greater than the minimum object size and less than 5 TB.
+        /// Specifies the maximum object size in Bytes. The value must be a positive number, greater than the minimum object size and less than 50 TB.
         public var bytesLessThan: Swift.Int
 
         public init(
             bytesGreaterThan: Swift.Int = 0,
             bytesLessThan: Swift.Int = 0
-        )
-        {
+        ) {
             self.bytesGreaterThan = bytesGreaterThan
             self.bytesLessThan = bytesLessThan
         }
@@ -3445,8 +3882,7 @@ extension S3ControlClientTypes {
             matchAnyTag: [S3ControlClientTypes.S3Tag]? = nil,
             matchObjectAge: S3ControlClientTypes.MatchObjectAge? = nil,
             matchObjectSize: S3ControlClientTypes.MatchObjectSize? = nil
-        )
-        {
+        ) {
             self.matchAnyPrefix = matchAnyPrefix
             self.matchAnySuffix = matchAnySuffix
             self.matchAnyTag = matchAnyTag
@@ -3477,8 +3913,7 @@ extension S3ControlClientTypes {
             matchAnyTag: [S3ControlClientTypes.S3Tag]? = nil,
             matchObjectAge: S3ControlClientTypes.MatchObjectAge? = nil,
             matchObjectSize: S3ControlClientTypes.MatchObjectSize? = nil
-        )
-        {
+        ) {
             self.matchAnyPrefix = matchAnyPrefix
             self.matchAnySuffix = matchAnySuffix
             self.matchAnyTag = matchAnyTag
@@ -3515,8 +3950,7 @@ extension S3ControlClientTypes {
             matchObjectAge: S3ControlClientTypes.MatchObjectAge? = nil,
             matchObjectSize: S3ControlClientTypes.MatchObjectSize? = nil,
             or: S3ControlClientTypes.StorageLensGroupOrOperator? = nil
-        )
-        {
+        ) {
             self.and = and
             self.matchAnyPrefix = matchAnyPrefix
             self.matchAnySuffix = matchAnySuffix
@@ -3545,8 +3979,7 @@ extension S3ControlClientTypes {
             filter: S3ControlClientTypes.StorageLensGroupFilter? = nil,
             name: Swift.String? = nil,
             storageLensGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.filter = filter
             self.name = name
             self.storageLensGroupArn = storageLensGroupArn
@@ -3568,8 +4001,7 @@ public struct CreateStorageLensGroupInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         storageLensGroup: S3ControlClientTypes.StorageLensGroup? = nil,
         tags: [S3ControlClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.storageLensGroup = storageLensGroup
         self.tags = tags
@@ -3587,8 +4019,7 @@ public struct DeleteAccessGrantInput: Swift.Sendable {
     public init(
         accessGrantId: Swift.String? = nil,
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantId = accessGrantId
         self.accountId = accountId
     }
@@ -3601,8 +4032,7 @@ public struct DeleteAccessGrantsInstanceInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -3614,8 +4044,7 @@ public struct DeleteAccessGrantsInstanceResourcePolicyInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -3631,8 +4060,7 @@ public struct DeleteAccessGrantsLocationInput: Swift.Sendable {
     public init(
         accessGrantsLocationId: Swift.String? = nil,
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationId = accessGrantsLocationId
         self.accountId = accountId
     }
@@ -3649,8 +4077,7 @@ public struct DeleteAccessPointInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -3667,8 +4094,7 @@ public struct DeleteAccessPointForObjectLambdaInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -3685,8 +4111,7 @@ public struct DeleteAccessPointPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -3703,8 +4128,24 @@ public struct DeleteAccessPointPolicyForObjectLambdaInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
+        self.accountId = accountId
+        self.name = name
+    }
+}
+
+public struct DeleteAccessPointScopeInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that owns the access point with the scope that you want to delete.
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// The name of the access point with the scope that you want to delete.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        accountId: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -3721,8 +4162,7 @@ public struct DeleteBucketInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -3739,8 +4179,7 @@ public struct DeleteBucketLifecycleConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -3757,8 +4196,7 @@ public struct DeleteBucketPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -3775,8 +4213,7 @@ public struct DeleteBucketReplicationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -3793,17 +4230,16 @@ public struct DeleteBucketTaggingInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
 }
 
 ///
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3812,14 +4248,13 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3835,8 +4270,7 @@ public struct DeleteJobTaggingInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
     }
@@ -3862,8 +4296,7 @@ public struct DeleteMultiRegionAccessPointInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         details: S3ControlClientTypes.DeleteMultiRegionAccessPointInput? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clientToken = clientToken
         self.details = details
@@ -3876,8 +4309,7 @@ public struct DeleteMultiRegionAccessPointOutput: Swift.Sendable {
 
     public init(
         requestTokenARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.requestTokenARN = requestTokenARN
     }
 }
@@ -3889,8 +4321,7 @@ public struct DeletePublicAccessBlockInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -3906,8 +4337,7 @@ public struct DeleteStorageLensConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         configId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configId = configId
     }
@@ -3924,8 +4354,7 @@ public struct DeleteStorageLensConfigurationTaggingInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         configId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configId = configId
     }
@@ -3947,8 +4376,7 @@ public struct DeleteStorageLensGroupInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -3965,8 +4393,7 @@ public struct DescribeJobInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
     }
@@ -3984,8 +4411,7 @@ extension S3ControlClientTypes {
         public init(
             failureCode: Swift.String? = nil,
             failureReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.failureCode = failureCode
             self.failureReason = failureReason
         }
@@ -4004,8 +4430,7 @@ extension S3ControlClientTypes {
         public init(
             format: S3ControlClientTypes.GeneratedManifestFormat? = nil,
             location: S3ControlClientTypes.JobManifestLocation? = nil
-        )
-        {
+        ) {
             self.format = format
             self.location = location
         }
@@ -4020,9 +4445,8 @@ extension S3ControlClientTypes {
         public var elapsedTimeInActiveSeconds: Swift.Int?
 
         public init(
-            elapsedTimeInActiveSeconds: Swift.Int? = 0
-        )
-        {
+            elapsedTimeInActiveSeconds: Swift.Int? = nil
+        ) {
             self.elapsedTimeInActiveSeconds = elapsedTimeInActiveSeconds
         }
     }
@@ -4042,12 +4466,11 @@ extension S3ControlClientTypes {
         public var totalNumberOfTasks: Swift.Int?
 
         public init(
-            numberOfTasksFailed: Swift.Int? = 0,
-            numberOfTasksSucceeded: Swift.Int? = 0,
+            numberOfTasksFailed: Swift.Int? = nil,
+            numberOfTasksSucceeded: Swift.Int? = nil,
             timers: S3ControlClientTypes.JobTimers? = nil,
-            totalNumberOfTasks: Swift.Int? = 0
-        )
-        {
+            totalNumberOfTasks: Swift.Int? = nil
+        ) {
             self.numberOfTasksFailed = numberOfTasksFailed
             self.numberOfTasksSucceeded = numberOfTasksSucceeded
             self.timers = timers
@@ -4162,7 +4585,7 @@ extension S3ControlClientTypes {
         public var terminationDate: Foundation.Date?
 
         public init(
-            confirmationRequired: Swift.Bool? = false,
+            confirmationRequired: Swift.Bool? = nil,
             creationTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
             failureReasons: [S3ControlClientTypes.JobFailure]? = nil,
@@ -4181,8 +4604,7 @@ extension S3ControlClientTypes {
             suspendedCause: Swift.String? = nil,
             suspendedDate: Foundation.Date? = nil,
             terminationDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.confirmationRequired = confirmationRequired
             self.creationTime = creationTime
             self.description = description
@@ -4212,8 +4634,7 @@ public struct DescribeJobOutput: Swift.Sendable {
 
     public init(
         job: S3ControlClientTypes.JobDescriptor? = nil
-    )
-    {
+    ) {
         self.job = job
     }
 }
@@ -4229,8 +4650,7 @@ public struct DescribeMultiRegionAccessPointOperationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         requestTokenARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.requestTokenARN = requestTokenARN
     }
@@ -4242,8 +4662,7 @@ public struct DescribeMultiRegionAccessPointOperationOutput: Swift.Sendable {
 
     public init(
         asyncOperation: S3ControlClientTypes.AsyncOperation? = nil
-    )
-    {
+    ) {
         self.asyncOperation = asyncOperation
     }
 }
@@ -4255,8 +4674,7 @@ public struct DissociateAccessGrantsIdentityCenterInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -4272,8 +4690,7 @@ public struct GetAccessGrantInput: Swift.Sendable {
     public init(
         accessGrantId: Swift.String? = nil,
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantId = accessGrantId
         self.accountId = accountId
     }
@@ -4315,8 +4732,7 @@ public struct GetAccessGrantOutput: Swift.Sendable {
         grantScope: Swift.String? = nil,
         grantee: S3ControlClientTypes.Grantee? = nil,
         permission: S3ControlClientTypes.Permission? = nil
-    )
-    {
+    ) {
         self.accessGrantArn = accessGrantArn
         self.accessGrantId = accessGrantId
         self.accessGrantsLocationConfiguration = accessGrantsLocationConfiguration
@@ -4336,8 +4752,7 @@ public struct GetAccessGrantsInstanceInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -4364,8 +4779,7 @@ public struct GetAccessGrantsInstanceOutput: Swift.Sendable {
         identityCenterApplicationArn: Swift.String? = nil,
         identityCenterArn: Swift.String? = nil,
         identityCenterInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsInstanceArn = accessGrantsInstanceArn
         self.accessGrantsInstanceId = accessGrantsInstanceId
         self.createdAt = createdAt
@@ -4386,8 +4800,7 @@ public struct GetAccessGrantsInstanceForPrefixInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         s3Prefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.s3Prefix = s3Prefix
     }
@@ -4402,8 +4815,7 @@ public struct GetAccessGrantsInstanceForPrefixOutput: Swift.Sendable {
     public init(
         accessGrantsInstanceArn: Swift.String? = nil,
         accessGrantsInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsInstanceArn = accessGrantsInstanceArn
         self.accessGrantsInstanceId = accessGrantsInstanceId
     }
@@ -4416,8 +4828,7 @@ public struct GetAccessGrantsInstanceResourcePolicyInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -4434,8 +4845,7 @@ public struct GetAccessGrantsInstanceResourcePolicyOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         organization: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.organization = organization
         self.policy = policy
@@ -4453,8 +4863,7 @@ public struct GetAccessGrantsLocationInput: Swift.Sendable {
     public init(
         accessGrantsLocationId: Swift.String? = nil,
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationId = accessGrantsLocationId
         self.accountId = accountId
     }
@@ -4478,8 +4887,7 @@ public struct GetAccessGrantsLocationOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         iamRoleArn: Swift.String? = nil,
         locationScope: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationArn = accessGrantsLocationArn
         self.accessGrantsLocationId = accessGrantsLocationId
         self.createdAt = createdAt
@@ -4499,8 +4907,7 @@ public struct GetAccessPointInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4517,6 +4924,10 @@ public struct GetAccessPointOutput: Swift.Sendable {
     public var bucketAccountId: Swift.String?
     /// The date and time when the specified access point was created.
     public var creationDate: Foundation.Date?
+    /// The unique identifier for the data source of the access point.
+    public var dataSourceId: Swift.String?
+    /// The type of the data source that the access point is attached to.
+    public var dataSourceType: Swift.String?
     /// The VPC endpoint for the access point.
     public var endpoints: [Swift.String: Swift.String]?
     /// The name of the specified access point.
@@ -4534,18 +4945,21 @@ public struct GetAccessPointOutput: Swift.Sendable {
         bucket: Swift.String? = nil,
         bucketAccountId: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
+        dataSourceId: Swift.String? = nil,
+        dataSourceType: Swift.String? = nil,
         endpoints: [Swift.String: Swift.String]? = nil,
         name: Swift.String? = nil,
         networkOrigin: S3ControlClientTypes.NetworkOrigin? = nil,
         publicAccessBlockConfiguration: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil,
         vpcConfiguration: S3ControlClientTypes.VpcConfiguration? = nil
-    )
-    {
+    ) {
         self.accessPointArn = accessPointArn
         self.alias = alias
         self.bucket = bucket
         self.bucketAccountId = bucketAccountId
         self.creationDate = creationDate
+        self.dataSourceId = dataSourceId
+        self.dataSourceType = dataSourceType
         self.endpoints = endpoints
         self.name = name
         self.networkOrigin = networkOrigin
@@ -4565,8 +4979,7 @@ public struct GetAccessPointConfigurationForObjectLambdaInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4578,8 +4991,7 @@ public struct GetAccessPointConfigurationForObjectLambdaOutput: Swift.Sendable {
 
     public init(
         configuration: S3ControlClientTypes.ObjectLambdaConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -4595,8 +5007,7 @@ public struct GetAccessPointForObjectLambdaInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4617,8 +5028,7 @@ public struct GetAccessPointForObjectLambdaOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         name: Swift.String? = nil,
         publicAccessBlockConfiguration: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.creationDate = creationDate
         self.name = name
@@ -4637,8 +5047,7 @@ public struct GetAccessPointPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4650,8 +5059,7 @@ public struct GetAccessPointPolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -4667,8 +5075,7 @@ public struct GetAccessPointPolicyForObjectLambdaInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4680,8 +5087,7 @@ public struct GetAccessPointPolicyForObjectLambdaOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -4697,8 +5103,7 @@ public struct GetAccessPointPolicyStatusInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4713,8 +5118,7 @@ extension S3ControlClientTypes {
 
         public init(
             isPublic: Swift.Bool = false
-        )
-        {
+        ) {
             self.isPublic = isPublic
         }
     }
@@ -4726,8 +5130,7 @@ public struct GetAccessPointPolicyStatusOutput: Swift.Sendable {
 
     public init(
         policyStatus: S3ControlClientTypes.PolicyStatus? = nil
-    )
-    {
+    ) {
         self.policyStatus = policyStatus
     }
 }
@@ -4743,8 +5146,7 @@ public struct GetAccessPointPolicyStatusForObjectLambdaInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -4756,9 +5158,36 @@ public struct GetAccessPointPolicyStatusForObjectLambdaOutput: Swift.Sendable {
 
     public init(
         policyStatus: S3ControlClientTypes.PolicyStatus? = nil
-    )
-    {
+    ) {
         self.policyStatus = policyStatus
+    }
+}
+
+public struct GetAccessPointScopeInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that owns the access point with the scope that you want to retrieve.
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// The name of the access point with the scope you want to retrieve.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        accountId: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.accountId = accountId
+        self.name = name
+    }
+}
+
+public struct GetAccessPointScopeOutput: Swift.Sendable {
+    /// The contents of the access point scope.
+    public var scope: S3ControlClientTypes.Scope?
+
+    public init(
+        scope: S3ControlClientTypes.Scope? = nil
+    ) {
+        self.scope = scope
     }
 }
 
@@ -4773,8 +5202,7 @@ public struct GetBucketInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -4792,8 +5220,7 @@ public struct GetBucketOutput: Swift.Sendable {
         bucket: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
         publicAccessBlockEnabled: Swift.Bool = false
-    )
-    {
+    ) {
         self.bucket = bucket
         self.creationDate = creationDate
         self.publicAccessBlockEnabled = publicAccessBlockEnabled
@@ -4811,8 +5238,7 @@ public struct GetBucketLifecycleConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -4826,15 +5252,14 @@ extension S3ControlClientTypes {
         public var date: Foundation.Date?
         /// Indicates the lifetime, in days, of the objects that are subject to the rule. The value must be a non-zero positive integer.
         public var days: Swift.Int
-        /// Indicates whether Amazon S3 will remove a delete marker with no noncurrent versions. If set to true, the delete marker will be expired. If set to false, the policy takes no action. This cannot be specified with Days or Date in a Lifecycle Expiration Policy.
+        /// Indicates whether Amazon S3 will remove a delete marker with no noncurrent versions. If set to true, the delete marker will be expired. If set to false, the policy takes no action. This cannot be specified with Days or Date in a Lifecycle Expiration Policy. To learn more about delete markers, see [Working with delete markers](https://docs.aws.amazon.com/AmazonS3/latest/userguide/DeleteMarker.html).
         public var expiredObjectDeleteMarker: Swift.Bool
 
         public init(
             date: Foundation.Date? = nil,
             days: Swift.Int = 0,
             expiredObjectDeleteMarker: Swift.Bool = false
-        )
-        {
+        ) {
             self.date = date
             self.days = days
             self.expiredObjectDeleteMarker = expiredObjectDeleteMarker
@@ -4856,12 +5281,11 @@ extension S3ControlClientTypes {
         public var tags: [S3ControlClientTypes.S3Tag]?
 
         public init(
-            objectSizeGreaterThan: Swift.Int? = 0,
-            objectSizeLessThan: Swift.Int? = 0,
+            objectSizeGreaterThan: Swift.Int? = nil,
+            objectSizeLessThan: Swift.Int? = nil,
             `prefix`: Swift.String? = nil,
             tags: [S3ControlClientTypes.S3Tag]? = nil
-        )
-        {
+        ) {
             self.objectSizeGreaterThan = objectSizeGreaterThan
             self.objectSizeLessThan = objectSizeLessThan
             self.`prefix` = `prefix`
@@ -4887,12 +5311,11 @@ extension S3ControlClientTypes {
 
         public init(
             and: S3ControlClientTypes.LifecycleRuleAndOperator? = nil,
-            objectSizeGreaterThan: Swift.Int? = 0,
-            objectSizeLessThan: Swift.Int? = 0,
+            objectSizeGreaterThan: Swift.Int? = nil,
+            objectSizeLessThan: Swift.Int? = nil,
             `prefix`: Swift.String? = nil,
             tag: S3ControlClientTypes.S3Tag? = nil
-        )
-        {
+        ) {
             self.and = and
             self.objectSizeGreaterThan = objectSizeGreaterThan
             self.objectSizeLessThan = objectSizeLessThan
@@ -4912,10 +5335,9 @@ extension S3ControlClientTypes {
         public var noncurrentDays: Swift.Int
 
         public init(
-            newerNoncurrentVersions: Swift.Int? = 0,
+            newerNoncurrentVersions: Swift.Int? = nil,
             noncurrentDays: Swift.Int = 0
-        )
-        {
+        ) {
             self.newerNoncurrentVersions = newerNoncurrentVersions
             self.noncurrentDays = noncurrentDays
         }
@@ -4972,8 +5394,7 @@ extension S3ControlClientTypes {
         public init(
             noncurrentDays: Swift.Int = 0,
             storageClass: S3ControlClientTypes.TransitionStorageClass? = nil
-        )
-        {
+        ) {
             self.noncurrentDays = noncurrentDays
             self.storageClass = storageClass
         }
@@ -5024,8 +5445,7 @@ extension S3ControlClientTypes {
             date: Foundation.Date? = nil,
             days: Swift.Int = 0,
             storageClass: S3ControlClientTypes.TransitionStorageClass? = nil
-        )
-        {
+        ) {
             self.date = date
             self.days = days
             self.storageClass = storageClass
@@ -5064,8 +5484,7 @@ extension S3ControlClientTypes {
             noncurrentVersionTransitions: [S3ControlClientTypes.NoncurrentVersionTransition]? = nil,
             status: S3ControlClientTypes.ExpirationStatus? = nil,
             transitions: [S3ControlClientTypes.Transition]? = nil
-        )
-        {
+        ) {
             self.abortIncompleteMultipartUpload = abortIncompleteMultipartUpload
             self.expiration = expiration
             self.filter = filter
@@ -5084,8 +5503,7 @@ public struct GetBucketLifecycleConfigurationOutput: Swift.Sendable {
 
     public init(
         rules: [S3ControlClientTypes.LifecycleRule]? = nil
-    )
-    {
+    ) {
         self.rules = rules
     }
 }
@@ -5101,8 +5519,7 @@ public struct GetBucketPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -5114,8 +5531,7 @@ public struct GetBucketPolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -5131,8 +5547,7 @@ public struct GetBucketReplicationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -5177,8 +5592,7 @@ extension S3ControlClientTypes {
 
         public init(
             status: S3ControlClientTypes.DeleteMarkerReplicationStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -5193,8 +5607,7 @@ extension S3ControlClientTypes {
 
         public init(
             replicaKmsKeyID: Swift.String? = nil
-        )
-        {
+        ) {
             self.replicaKmsKeyID = replicaKmsKeyID
         }
     }
@@ -5208,9 +5621,8 @@ extension S3ControlClientTypes {
         public var minutes: Swift.Int?
 
         public init(
-            minutes: Swift.Int? = 0
-        )
-        {
+            minutes: Swift.Int? = nil
+        ) {
             self.minutes = minutes
         }
     }
@@ -5258,8 +5670,7 @@ extension S3ControlClientTypes {
         public init(
             eventThreshold: S3ControlClientTypes.ReplicationTimeValue? = nil,
             status: S3ControlClientTypes.MetricsStatus? = nil
-        )
-        {
+        ) {
             self.eventThreshold = eventThreshold
             self.status = status
         }
@@ -5309,8 +5720,7 @@ extension S3ControlClientTypes {
         public init(
             status: S3ControlClientTypes.ReplicationTimeStatus? = nil,
             time: S3ControlClientTypes.ReplicationTimeValue? = nil
-        )
-        {
+        ) {
             self.status = status
             self.time = time
         }
@@ -5395,8 +5805,7 @@ extension S3ControlClientTypes {
             metrics: S3ControlClientTypes.Metrics? = nil,
             replicationTime: S3ControlClientTypes.ReplicationTime? = nil,
             storageClass: S3ControlClientTypes.ReplicationStorageClass? = nil
-        )
-        {
+        ) {
             self.accessControlTranslation = accessControlTranslation
             self.account = account
             self.bucket = bucket
@@ -5447,8 +5856,7 @@ extension S3ControlClientTypes {
 
         public init(
             status: S3ControlClientTypes.ExistingObjectReplicationStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -5470,8 +5878,7 @@ extension S3ControlClientTypes {
         public init(
             `prefix`: Swift.String? = nil,
             tags: [S3ControlClientTypes.S3Tag]? = nil
-        )
-        {
+        ) {
             self.`prefix` = `prefix`
             self.tags = tags
         }
@@ -5497,8 +5904,7 @@ extension S3ControlClientTypes {
             and: S3ControlClientTypes.ReplicationRuleAndOperator? = nil,
             `prefix`: Swift.String? = nil,
             tag: S3ControlClientTypes.S3Tag? = nil
-        )
-        {
+        ) {
             self.and = and
             self.`prefix` = `prefix`
             self.tag = tag
@@ -5545,8 +5951,7 @@ extension S3ControlClientTypes {
 
         public init(
             status: S3ControlClientTypes.ReplicaModificationsStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -5591,8 +5996,7 @@ extension S3ControlClientTypes {
 
         public init(
             status: S3ControlClientTypes.SseKmsEncryptedObjectsStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -5610,8 +6014,7 @@ extension S3ControlClientTypes {
         public init(
             replicaModifications: S3ControlClientTypes.ReplicaModifications? = nil,
             sseKmsEncryptedObjects: S3ControlClientTypes.SseKmsEncryptedObjects? = nil
-        )
-        {
+        ) {
             self.replicaModifications = replicaModifications
             self.sseKmsEncryptedObjects = sseKmsEncryptedObjects
         }
@@ -5684,11 +6087,10 @@ extension S3ControlClientTypes {
             filter: S3ControlClientTypes.ReplicationRuleFilter? = nil,
             id: Swift.String? = nil,
             `prefix`: Swift.String? = nil,
-            priority: Swift.Int? = 0,
+            priority: Swift.Int? = nil,
             sourceSelectionCriteria: S3ControlClientTypes.SourceSelectionCriteria? = nil,
             status: S3ControlClientTypes.ReplicationRuleStatus? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.deleteMarkerReplication = deleteMarkerReplication
             self.destination = destination
@@ -5717,8 +6119,7 @@ extension S3ControlClientTypes {
         public init(
             role: Swift.String? = nil,
             rules: [S3ControlClientTypes.ReplicationRule]? = nil
-        )
-        {
+        ) {
             self.role = role
             self.rules = rules
         }
@@ -5731,8 +6132,7 @@ public struct GetBucketReplicationOutput: Swift.Sendable {
 
     public init(
         replicationConfiguration: S3ControlClientTypes.ReplicationConfiguration? = nil
-    )
-    {
+    ) {
         self.replicationConfiguration = replicationConfiguration
     }
 }
@@ -5748,8 +6148,7 @@ public struct GetBucketTaggingInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -5762,8 +6161,7 @@ public struct GetBucketTaggingOutput: Swift.Sendable {
 
     public init(
         tagSet: [S3ControlClientTypes.S3Tag]? = nil
-    )
-    {
+    ) {
         self.tagSet = tagSet
     }
 }
@@ -5779,8 +6177,7 @@ public struct GetBucketVersioningInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
     }
@@ -5853,8 +6250,7 @@ public struct GetBucketVersioningOutput: Swift.Sendable {
     public init(
         mfaDelete: S3ControlClientTypes.MFADeleteStatus? = nil,
         status: S3ControlClientTypes.BucketVersioningStatus? = nil
-    )
-    {
+    ) {
         self.mfaDelete = mfaDelete
         self.status = status
     }
@@ -5893,6 +6289,8 @@ public struct GetDataAccessInput: Swift.Sendable {
     /// The Amazon Web Services account ID of the S3 Access Grants instance.
     /// This member is required.
     public var accountId: Swift.String?
+    /// The context to identify the job or query associated with the credential request. This information will be displayed in CloudTrail log in your account.
+    public var auditContext: Swift.String?
     /// The session duration, in seconds, of the temporary access credential that S3 Access Grants vends to the grantee or client application. The default value is 1 hour, but the grantee can specify a range from 900 seconds (15 minutes) up to 43200 seconds (12 hours). If the grantee requests a value higher than this maximum, the operation fails.
     public var durationSeconds: Swift.Int?
     /// The type of permission granted to your S3 data, which can be set to one of the following values:
@@ -5918,14 +6316,15 @@ public struct GetDataAccessInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil,
+        auditContext: Swift.String? = nil,
         durationSeconds: Swift.Int? = nil,
         permission: S3ControlClientTypes.Permission? = nil,
         privilege: S3ControlClientTypes.Privilege? = nil,
         target: Swift.String? = nil,
         targetType: S3ControlClientTypes.S3PrefixType? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
+        self.auditContext = auditContext
         self.durationSeconds = durationSeconds
         self.permission = permission
         self.privilege = privilege
@@ -5952,8 +6351,7 @@ extension S3ControlClientTypes {
             expiration: Foundation.Date? = nil,
             secretAccessKey: Swift.String? = nil,
             sessionToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.expiration = expiration
             self.secretAccessKey = secretAccessKey
@@ -5971,22 +6369,25 @@ extension S3ControlClientTypes.Credentials: Swift.CustomDebugStringConvertible {
 public struct GetDataAccessOutput: Swift.Sendable {
     /// The temporary credential token that S3 Access Grants vends.
     public var credentials: S3ControlClientTypes.Credentials?
+    /// The user, group, or role that was granted access to the S3 location scope. For directory identities, this API also returns the grants of the IAM role used for the identity-aware request. For more information on identity-aware sessions, see [Granting permissions to use identity-aware console sessions](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_sts-setcontext.html).
+    public var grantee: S3ControlClientTypes.Grantee?
     /// The S3 URI path of the data to which you are being granted temporary access credentials.
     public var matchedGrantTarget: Swift.String?
 
     public init(
         credentials: S3ControlClientTypes.Credentials? = nil,
+        grantee: S3ControlClientTypes.Grantee? = nil,
         matchedGrantTarget: Swift.String? = nil
-    )
-    {
+    ) {
         self.credentials = credentials
+        self.grantee = grantee
         self.matchedGrantTarget = matchedGrantTarget
     }
 }
 
 extension GetDataAccessOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetDataAccessOutput(matchedGrantTarget: \(Swift.String(describing: matchedGrantTarget)), credentials: \"CONTENT_REDACTED\")"}
+        "GetDataAccessOutput(grantee: \(Swift.String(describing: grantee)), matchedGrantTarget: \(Swift.String(describing: matchedGrantTarget)), credentials: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetJobTaggingInput: Swift.Sendable {
@@ -6000,8 +6401,7 @@ public struct GetJobTaggingInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
     }
@@ -6013,8 +6413,7 @@ public struct GetJobTaggingOutput: Swift.Sendable {
 
     public init(
         tags: [S3ControlClientTypes.S3Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -6030,8 +6429,7 @@ public struct GetMultiRegionAccessPointInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -6052,8 +6450,7 @@ extension S3ControlClientTypes {
             bucket: Swift.String? = nil,
             bucketAccountId: Swift.String? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.bucketAccountId = bucketAccountId
             self.region = region
@@ -6126,8 +6523,7 @@ extension S3ControlClientTypes {
             publicAccessBlock: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil,
             regions: [S3ControlClientTypes.RegionReport]? = nil,
             status: S3ControlClientTypes.MultiRegionAccessPointStatus? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.createdAt = createdAt
             self.name = name
@@ -6144,8 +6540,7 @@ public struct GetMultiRegionAccessPointOutput: Swift.Sendable {
 
     public init(
         accessPoint: S3ControlClientTypes.MultiRegionAccessPointReport? = nil
-    )
-    {
+    ) {
         self.accessPoint = accessPoint
     }
 }
@@ -6161,8 +6556,7 @@ public struct GetMultiRegionAccessPointPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -6177,8 +6571,7 @@ extension S3ControlClientTypes {
 
         public init(
             policy: Swift.String? = nil
-        )
-        {
+        ) {
             self.policy = policy
         }
     }
@@ -6193,8 +6586,7 @@ extension S3ControlClientTypes {
 
         public init(
             policy: Swift.String? = nil
-        )
-        {
+        ) {
             self.policy = policy
         }
     }
@@ -6212,8 +6604,7 @@ extension S3ControlClientTypes {
         public init(
             established: S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy? = nil,
             proposed: S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy? = nil
-        )
-        {
+        ) {
             self.established = established
             self.proposed = proposed
         }
@@ -6226,8 +6617,7 @@ public struct GetMultiRegionAccessPointPolicyOutput: Swift.Sendable {
 
     public init(
         policy: S3ControlClientTypes.MultiRegionAccessPointPolicyDocument? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -6243,8 +6633,7 @@ public struct GetMultiRegionAccessPointPolicyStatusInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -6256,8 +6645,7 @@ public struct GetMultiRegionAccessPointPolicyStatusOutput: Swift.Sendable {
 
     public init(
         established: S3ControlClientTypes.PolicyStatus? = nil
-    )
-    {
+    ) {
         self.established = established
     }
 }
@@ -6273,8 +6661,7 @@ public struct GetMultiRegionAccessPointRoutesInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         mrap: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.mrap = mrap
     }
@@ -6296,8 +6683,7 @@ extension S3ControlClientTypes {
             bucket: Swift.String? = nil,
             region: Swift.String? = nil,
             trafficDialPercentage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.region = region
             self.trafficDialPercentage = trafficDialPercentage
@@ -6314,17 +6700,16 @@ public struct GetMultiRegionAccessPointRoutesOutput: Swift.Sendable {
     public init(
         mrap: Swift.String? = nil,
         routes: [S3ControlClientTypes.MultiRegionAccessPointRoute]? = nil
-    )
-    {
+    ) {
         self.mrap = mrap
         self.routes = routes
     }
 }
 
 /// Amazon S3 throws this exception if you make a GetPublicAccessBlock request against an account that doesn't have a PublicAccessBlockConfiguration set.
-public struct NoSuchPublicAccessBlockConfiguration: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchPublicAccessBlockConfiguration: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6333,14 +6718,13 @@ public struct NoSuchPublicAccessBlockConfiguration: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6352,8 +6736,7 @@ public struct GetPublicAccessBlockInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -6364,8 +6747,7 @@ public struct GetPublicAccessBlockOutput: Swift.Sendable {
 
     public init(
         publicAccessBlockConfiguration: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil
-    )
-    {
+    ) {
         self.publicAccessBlockConfiguration = publicAccessBlockConfiguration
     }
 }
@@ -6381,8 +6763,7 @@ public struct GetStorageLensConfigurationInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         configId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configId = configId
     }
@@ -6398,8 +6779,7 @@ extension S3ControlClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -6415,8 +6795,7 @@ extension S3ControlClientTypes {
 
         public init(
             isEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.isEnabled = isEnabled
         }
     }
@@ -6432,8 +6811,7 @@ extension S3ControlClientTypes {
 
         public init(
             keyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.keyId = keyId
         }
     }
@@ -6460,8 +6838,7 @@ extension S3ControlClientTypes {
         public init(
             ssekms: S3ControlClientTypes.SSEKMS? = nil,
             sses3: S3ControlClientTypes.SSES3? = nil
-        )
-        {
+        ) {
             self.ssekms = ssekms
             self.sses3 = sses3
         }
@@ -6551,8 +6928,7 @@ extension S3ControlClientTypes {
             format: S3ControlClientTypes.Format? = nil,
             outputSchemaVersion: S3ControlClientTypes.OutputSchemaVersion? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.encryption = encryption
@@ -6565,20 +6941,43 @@ extension S3ControlClientTypes {
 
 extension S3ControlClientTypes {
 
+    /// A container for configuring your S3 Storage Lens reports to export to read-only S3 table buckets. This parameter enables you to store your Storage Lens metrics in a structured, queryable table format in Apache Iceberg. For more information about S3 Storage Lens, see [Assessing your storage activity and usage with S3 Storage Lens](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage_lens.html) in the Amazon S3 User Guide.
+    public struct StorageLensTableDestination: Swift.Sendable {
+        /// A container for the encryption of the S3 Storage Lens metrics exports.
+        public var encryption: S3ControlClientTypes.StorageLensDataExportEncryption?
+        /// A container that indicates whether the export to read-only S3 table buckets is enabled for your S3 Storage Lens configuration. When set to true, Storage Lens reports are automatically exported to tables in addition to other configured destinations.
+        /// This member is required.
+        public var isEnabled: Swift.Bool
+
+        public init(
+            encryption: S3ControlClientTypes.StorageLensDataExportEncryption? = nil,
+            isEnabled: Swift.Bool = false
+        ) {
+            self.encryption = encryption
+            self.isEnabled = isEnabled
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
     /// A container to specify the properties of your S3 Storage Lens metrics export, including the destination, schema, and format.
     public struct StorageLensDataExport: Swift.Sendable {
         /// A container for enabling Amazon CloudWatch publishing for S3 Storage Lens metrics.
         public var cloudWatchMetrics: S3ControlClientTypes.CloudWatchMetrics?
         /// A container for the bucket where the S3 Storage Lens metrics export will be located. This bucket must be located in the same Region as the storage lens configuration.
         public var s3BucketDestination: S3ControlClientTypes.S3BucketDestination?
+        /// A container for configuring S3 Storage Lens data exports to read-only S3 table buckets.
+        public var storageLensTableDestination: S3ControlClientTypes.StorageLensTableDestination?
 
         public init(
             cloudWatchMetrics: S3ControlClientTypes.CloudWatchMetrics? = nil,
-            s3BucketDestination: S3ControlClientTypes.S3BucketDestination? = nil
-        )
-        {
+            s3BucketDestination: S3ControlClientTypes.S3BucketDestination? = nil,
+            storageLensTableDestination: S3ControlClientTypes.StorageLensTableDestination? = nil
+        ) {
             self.cloudWatchMetrics = cloudWatchMetrics
             self.s3BucketDestination = s3BucketDestination
+            self.storageLensTableDestination = storageLensTableDestination
         }
     }
 }
@@ -6595,10 +6994,28 @@ extension S3ControlClientTypes {
         public init(
             buckets: [Swift.String]? = nil,
             regions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.buckets = buckets
             self.regions = regions
+        }
+    }
+}
+
+extension S3ControlClientTypes {
+
+    /// A container for your S3 Storage Lens expanded prefix metrics report configuration. Unlike the default Storage Lens metrics report, the enhanced prefix metrics report includes all S3 Storage Lens storage and activity data related to the full list of prefixes in your Storage Lens configuration.
+    public struct StorageLensExpandedPrefixesDataExport: Swift.Sendable {
+        /// A container for the bucket where the Amazon S3 Storage Lens metrics export files are located.
+        public var s3BucketDestination: S3ControlClientTypes.S3BucketDestination?
+        /// A container for the bucket where the S3 Storage Lens metric export files are located. At least one export destination must be specified.
+        public var storageLensTableDestination: S3ControlClientTypes.StorageLensTableDestination?
+
+        public init(
+            s3BucketDestination: S3ControlClientTypes.S3BucketDestination? = nil,
+            storageLensTableDestination: S3ControlClientTypes.StorageLensTableDestination? = nil
+        ) {
+            self.s3BucketDestination = s3BucketDestination
+            self.storageLensTableDestination = storageLensTableDestination
         }
     }
 }
@@ -6615,8 +7032,7 @@ extension S3ControlClientTypes {
         public init(
             buckets: [Swift.String]? = nil,
             regions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.buckets = buckets
             self.regions = regions
         }
@@ -6636,6 +7052,8 @@ extension S3ControlClientTypes {
         public var dataExport: S3ControlClientTypes.StorageLensDataExport?
         /// A container for what is excluded in this configuration. This container can only be valid if there is no Include container submitted, and it's not empty.
         public var exclude: S3ControlClientTypes.Exclude?
+        /// A container that configures your S3 Storage Lens expanded prefixes metrics report.
+        public var expandedPrefixesDataExport: S3ControlClientTypes.StorageLensExpandedPrefixesDataExport?
         /// A container for the Amazon S3 Storage Lens configuration ID.
         /// This member is required.
         public var id: Swift.String?
@@ -6644,6 +7062,14 @@ extension S3ControlClientTypes {
         /// A container for whether the S3 Storage Lens configuration is enabled.
         /// This member is required.
         public var isEnabled: Swift.Bool
+        /// A container for all prefix delimiters that are used for object keys in this S3 Storage Lens configuration. The prefix delimiters determine how S3 Storage Lens counts prefix depth, by separating the hierarchical levels in object keys.
+        ///
+        /// * If either a prefix delimiter or existing delimiter is undefined, Amazon S3 uses the delimiter that’s defined.
+        ///
+        /// * If both the prefix delimiter and existing delimiter are undefined, S3 uses / as the default delimiter.
+        ///
+        /// * When custom delimiters are used, both the prefix delimiter and existing delimiter must specify the same special character. Otherwise, your request results in an error.
+        public var prefixDelimiter: Swift.String?
         /// The Amazon Resource Name (ARN) of the S3 Storage Lens configuration. This property is read-only and follows the following format:  arn:aws:s3:us-east-1:example-account-id:storage-lens/your-dashboard-name
         public var storageLensArn: Swift.String?
 
@@ -6652,19 +7078,22 @@ extension S3ControlClientTypes {
             awsOrg: S3ControlClientTypes.StorageLensAwsOrg? = nil,
             dataExport: S3ControlClientTypes.StorageLensDataExport? = nil,
             exclude: S3ControlClientTypes.Exclude? = nil,
+            expandedPrefixesDataExport: S3ControlClientTypes.StorageLensExpandedPrefixesDataExport? = nil,
             id: Swift.String? = nil,
             include: S3ControlClientTypes.Include? = nil,
             isEnabled: Swift.Bool = false,
+            prefixDelimiter: Swift.String? = nil,
             storageLensArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountLevel = accountLevel
             self.awsOrg = awsOrg
             self.dataExport = dataExport
             self.exclude = exclude
+            self.expandedPrefixesDataExport = expandedPrefixesDataExport
             self.id = id
             self.include = include
             self.isEnabled = isEnabled
+            self.prefixDelimiter = prefixDelimiter
             self.storageLensArn = storageLensArn
         }
     }
@@ -6676,8 +7105,7 @@ public struct GetStorageLensConfigurationOutput: Swift.Sendable {
 
     public init(
         storageLensConfiguration: S3ControlClientTypes.StorageLensConfiguration? = nil
-    )
-    {
+    ) {
         self.storageLensConfiguration = storageLensConfiguration
     }
 }
@@ -6693,8 +7121,7 @@ public struct GetStorageLensConfigurationTaggingInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         configId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configId = configId
     }
@@ -6714,8 +7141,7 @@ extension S3ControlClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -6728,8 +7154,7 @@ public struct GetStorageLensConfigurationTaggingOutput: Swift.Sendable {
 
     public init(
         tags: [S3ControlClientTypes.StorageLensTag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -6745,8 +7170,7 @@ public struct GetStorageLensGroupInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
     }
@@ -6758,8 +7182,7 @@ public struct GetStorageLensGroupOutput: Swift.Sendable {
 
     public init(
         storageLensGroup: S3ControlClientTypes.StorageLensGroup? = nil
-    )
-    {
+    ) {
         self.storageLensGroup = storageLensGroup
     }
 }
@@ -6804,8 +7227,7 @@ public struct ListAccessGrantsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         permission: S3ControlClientTypes.Permission? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.applicationArn = applicationArn
         self.grantScope = grantScope
@@ -6826,8 +7248,7 @@ public struct ListAccessGrantsOutput: Swift.Sendable {
     public init(
         accessGrantsList: [S3ControlClientTypes.ListAccessGrantEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsList = accessGrantsList
         self.nextToken = nextToken
     }
@@ -6846,8 +7267,7 @@ public struct ListAccessGrantsInstancesInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6863,8 +7283,7 @@ public struct ListAccessGrantsInstancesOutput: Swift.Sendable {
     public init(
         accessGrantsInstancesList: [S3ControlClientTypes.ListAccessGrantsInstanceEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsInstancesList = accessGrantsInstancesList
         self.nextToken = nextToken
     }
@@ -6886,8 +7305,7 @@ public struct ListAccessGrantsLocationsInput: Swift.Sendable {
         locationScope: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.locationScope = locationScope
         self.maxResults = maxResults
@@ -6904,8 +7322,7 @@ public struct ListAccessGrantsLocationsOutput: Swift.Sendable {
     public init(
         accessGrantsLocationsList: [S3ControlClientTypes.ListAccessGrantsLocationsEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationsList = accessGrantsLocationsList
         self.nextToken = nextToken
     }
@@ -6917,6 +7334,10 @@ public struct ListAccessPointsInput: Swift.Sendable {
     public var accountId: Swift.String?
     /// The name of the bucket whose associated access points you want to list. For using this parameter with Amazon S3 on Outposts with the REST API, you must specify the name and the x-amz-outpost-id as well. For using this parameter with S3 on Outposts with the Amazon Web Services SDK and CLI, you must specify the ARN of the bucket accessed in the format arn:aws:s3-outposts:::outpost//bucket/. For example, to access the bucket reports through Outpost my-outpost owned by account 123456789012 in Region us-west-2, use the URL encoding of arn:aws:s3-outposts:us-west-2:123456789012:outpost/my-outpost/bucket/reports. The value must be URL encoded.
     public var bucket: Swift.String?
+    /// The unique identifier for the data source of the access point.
+    public var dataSourceId: Swift.String?
+    /// The type of the data source that the access point is attached to. Returns only access points attached to S3 buckets by default. To return all access points specify DataSourceType as ALL.
+    public var dataSourceType: Swift.String?
     /// The maximum number of access points that you want to include in the list. If the specified bucket has more than this number of access points, then the response will include a continuation token in the NextToken field that you can use to retrieve the next page of access points.
     public var maxResults: Swift.Int?
     /// A continuation token. If a previous call to ListAccessPoints returned a continuation token in the NextToken field, then providing that value here causes Amazon S3 to retrieve the next page of results.
@@ -6925,12 +7346,15 @@ public struct ListAccessPointsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil,
+        dataSourceId: Swift.String? = nil,
+        dataSourceType: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
+        self.dataSourceId = dataSourceId
+        self.dataSourceType = dataSourceType
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6945,8 +7369,46 @@ public struct ListAccessPointsOutput: Swift.Sendable {
     public init(
         accessPointList: [S3ControlClientTypes.AccessPoint]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.accessPointList = accessPointList
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAccessPointsForDirectoryBucketsInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that owns the access points.
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// The name of the directory bucket associated with the access points you want to list.
+    public var directoryBucket: Swift.String?
+    /// The maximum number of access points that you would like returned in the ListAccessPointsForDirectoryBuckets response. If the directory bucket is associated with more than this number of access points, the results include the pagination token NextToken. Make another call using the NextToken to retrieve more results.
+    public var maxResults: Swift.Int?
+    /// If NextToken is returned, there are more access points available than requested in the maxResults value. The value of NextToken is a unique pagination token for each page. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours.
+    public var nextToken: Swift.String?
+
+    public init(
+        accountId: Swift.String? = nil,
+        directoryBucket: Swift.String? = nil,
+        maxResults: Swift.Int? = 0,
+        nextToken: Swift.String? = nil
+    ) {
+        self.accountId = accountId
+        self.directoryBucket = directoryBucket
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAccessPointsForDirectoryBucketsOutput: Swift.Sendable {
+    /// Contains identification and configuration information for one or more access points associated with the directory bucket.
+    public var accessPointList: [S3ControlClientTypes.AccessPoint]?
+    /// If NextToken is returned, there are more access points available than requested in the maxResults value. The value of NextToken is a unique pagination token for each page. Make the call again using the returned token to retrieve the next page. Keep all other arguments unchanged. Each pagination token expires after 24 hours.
+    public var nextToken: Swift.String?
+
+    public init(
+        accessPointList: [S3ControlClientTypes.AccessPoint]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
         self.accessPointList = accessPointList
         self.nextToken = nextToken
     }
@@ -6965,8 +7427,7 @@ public struct ListAccessPointsForObjectLambdaInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6989,8 +7450,7 @@ extension S3ControlClientTypes {
             alias: S3ControlClientTypes.ObjectLambdaAccessPointAlias? = nil,
             name: Swift.String? = nil,
             objectLambdaAccessPointArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.name = name
             self.objectLambdaAccessPointArn = objectLambdaAccessPointArn
@@ -7007,8 +7467,7 @@ public struct ListAccessPointsForObjectLambdaOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         objectLambdaAccessPointList: [S3ControlClientTypes.ObjectLambdaAccessPoint]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.objectLambdaAccessPointList = objectLambdaAccessPointList
     }
@@ -7033,8 +7492,7 @@ public struct ListCallerAccessGrantsInput: Swift.Sendable {
         grantScope: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.allowedByApplication = allowedByApplication
         self.grantScope = grantScope
@@ -7064,8 +7522,7 @@ extension S3ControlClientTypes {
             applicationArn: Swift.String? = nil,
             grantScope: Swift.String? = nil,
             permission: S3ControlClientTypes.Permission? = nil
-        )
-        {
+        ) {
             self.applicationArn = applicationArn
             self.grantScope = grantScope
             self.permission = permission
@@ -7082,17 +7539,16 @@ public struct ListCallerAccessGrantsOutput: Swift.Sendable {
     public init(
         callerAccessGrantsList: [S3ControlClientTypes.ListCallerAccessGrantsEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.callerAccessGrantsList = callerAccessGrantsList
         self.nextToken = nextToken
     }
 }
 
 ///
-public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7101,22 +7557,21 @@ public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7125,14 +7580,13 @@ public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7151,10 +7605,9 @@ public struct ListJobsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         jobStatuses: [S3ControlClientTypes.JobStatus]? = nil,
-        maxResults: Swift.Int? = 0,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobStatuses = jobStatuses
         self.maxResults = maxResults
@@ -7166,6 +7619,7 @@ extension S3ControlClientTypes {
 
     public enum OperationName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case lambdainvoke
+        case s3computeobjectchecksum
         case s3deleteobjecttagging
         case s3initiaterestoreobject
         case s3putobjectacl
@@ -7174,11 +7628,13 @@ extension S3ControlClientTypes {
         case s3putobjectretention
         case s3putobjecttagging
         case s3replicateobject
+        case s3updateobjectencryption
         case sdkUnknown(Swift.String)
 
         public static var allCases: [OperationName] {
             return [
                 .lambdainvoke,
+                .s3computeobjectchecksum,
                 .s3deleteobjecttagging,
                 .s3initiaterestoreobject,
                 .s3putobjectacl,
@@ -7186,7 +7642,8 @@ extension S3ControlClientTypes {
                 .s3putobjectlegalhold,
                 .s3putobjectretention,
                 .s3putobjecttagging,
-                .s3replicateobject
+                .s3replicateobject,
+                .s3updateobjectencryption
             ]
         }
 
@@ -7198,6 +7655,7 @@ extension S3ControlClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .lambdainvoke: return "LambdaInvoke"
+            case .s3computeobjectchecksum: return "S3ComputeObjectChecksum"
             case .s3deleteobjecttagging: return "S3DeleteObjectTagging"
             case .s3initiaterestoreobject: return "S3InitiateRestoreObject"
             case .s3putobjectacl: return "S3PutObjectAcl"
@@ -7206,6 +7664,7 @@ extension S3ControlClientTypes {
             case .s3putobjectretention: return "S3PutObjectRetention"
             case .s3putobjecttagging: return "S3PutObjectTagging"
             case .s3replicateobject: return "S3ReplicateObject"
+            case .s3updateobjectencryption: return "S3UpdateObjectEncryption"
             case let .sdkUnknown(s): return s
             }
         }
@@ -7242,8 +7701,7 @@ extension S3ControlClientTypes {
             progressSummary: S3ControlClientTypes.JobProgressSummary? = nil,
             status: S3ControlClientTypes.JobStatus? = nil,
             terminationDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.jobId = jobId
@@ -7265,8 +7723,7 @@ public struct ListJobsOutput: Swift.Sendable {
     public init(
         jobs: [S3ControlClientTypes.JobListDescriptor]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -7285,8 +7742,7 @@ public struct ListMultiRegionAccessPointsInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7302,8 +7758,7 @@ public struct ListMultiRegionAccessPointsOutput: Swift.Sendable {
     public init(
         accessPoints: [S3ControlClientTypes.MultiRegionAccessPointReport]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPoints = accessPoints
         self.nextToken = nextToken
     }
@@ -7325,8 +7780,7 @@ public struct ListRegionalBucketsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         outpostId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7358,8 +7812,7 @@ extension S3ControlClientTypes {
             creationDate: Foundation.Date? = nil,
             outpostId: Swift.String? = nil,
             publicAccessBlockEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.bucket = bucket
             self.bucketArn = bucketArn
             self.creationDate = creationDate
@@ -7378,8 +7831,7 @@ public struct ListRegionalBucketsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         regionalBucketList: [S3ControlClientTypes.RegionalBucket]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.regionalBucketList = regionalBucketList
     }
@@ -7395,8 +7847,7 @@ public struct ListStorageLensConfigurationsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.nextToken = nextToken
     }
@@ -7423,8 +7874,7 @@ extension S3ControlClientTypes {
             id: Swift.String? = nil,
             isEnabled: Swift.Bool = false,
             storageLensArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.homeRegion = homeRegion
             self.id = id
             self.isEnabled = isEnabled
@@ -7442,8 +7892,7 @@ public struct ListStorageLensConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         storageLensConfigurationList: [S3ControlClientTypes.ListStorageLensConfigurationEntry]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.storageLensConfigurationList = storageLensConfigurationList
     }
@@ -7459,8 +7908,7 @@ public struct ListStorageLensGroupsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.nextToken = nextToken
     }
@@ -7484,8 +7932,7 @@ extension S3ControlClientTypes {
             homeRegion: Swift.String? = nil,
             name: Swift.String? = nil,
             storageLensGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.homeRegion = homeRegion
             self.name = name
             self.storageLensGroupArn = storageLensGroupArn
@@ -7502,8 +7949,7 @@ public struct ListStorageLensGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         storageLensGroupList: [S3ControlClientTypes.ListStorageLensGroupEntry]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.storageLensGroupList = storageLensGroupList
     }
@@ -7513,15 +7959,14 @@ public struct ListTagsForResourceInput: Swift.Sendable {
     /// The Amazon Web Services account ID of the resource owner.
     /// This member is required.
     public var accountId: Swift.String?
-    /// The Amazon Resource Name (ARN) of the S3 resource that you want to list the tags for. The tagged resource can be an S3 Storage Lens group or S3 Access Grants instance, registered location, or grant.
+    /// The Amazon Resource Name (ARN) of the S3 resource that you want to list tags for. The tagged resource can be a directory bucket, S3 Storage Lens group or S3 Access Grants instance, registered location, or grant.
     /// This member is required.
     public var resourceArn: Swift.String?
 
     public init(
         accountId: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.resourceArn = resourceArn
     }
@@ -7533,8 +7978,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [S3ControlClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -7553,8 +7997,7 @@ public struct PutAccessGrantsInstanceResourcePolicyInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         organization: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.organization = organization
         self.policy = policy
@@ -7573,8 +8016,7 @@ public struct PutAccessGrantsInstanceResourcePolicyOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         organization: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.organization = organization
         self.policy = policy
@@ -7596,8 +8038,7 @@ public struct PutAccessPointConfigurationForObjectLambdaInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         configuration: S3ControlClientTypes.ObjectLambdaConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configuration = configuration
         self.name = name
@@ -7611,7 +8052,7 @@ public struct PutAccessPointPolicyInput: Swift.Sendable {
     /// The name of the access point that you want to associate with the specified policy. For using this parameter with Amazon S3 on Outposts with the REST API, you must specify the name and the x-amz-outpost-id as well. For using this parameter with S3 on Outposts with the Amazon Web Services SDK and CLI, you must specify the ARN of the access point accessed in the format arn:aws:s3-outposts:::outpost//accesspoint/. For example, to access the access point reports-ap through Outpost my-outpost owned by account 123456789012 in Region us-west-2, use the URL encoding of arn:aws:s3-outposts:us-west-2:123456789012:outpost/my-outpost/accesspoint/reports-ap. The value must be URL encoded.
     /// This member is required.
     public var name: Swift.String?
-    /// The policy that you want to apply to the specified access point. For more information about access point policies, see [Managing data access with Amazon S3 access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html) in the Amazon S3 User Guide.
+    /// The policy that you want to apply to the specified access point. For more information about access point policies, see [Managing data access with Amazon S3 access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points.html) or [Managing access to shared datasets in directory buckets with access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets.html) in the Amazon S3 User Guide.
     /// This member is required.
     public var policy: Swift.String?
 
@@ -7619,8 +8060,7 @@ public struct PutAccessPointPolicyInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
         self.policy = policy
@@ -7642,11 +8082,32 @@ public struct PutAccessPointPolicyForObjectLambdaInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
         self.policy = policy
+    }
+}
+
+public struct PutAccessPointScopeInput: Swift.Sendable {
+    /// The Amazon Web Services account ID that owns the access point with scope that you want to create or replace.
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// The name of the access point with the scope that you want to create or replace.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Object prefixes, API operations, or a combination of both.
+    /// This member is required.
+    public var scope: S3ControlClientTypes.Scope?
+
+    public init(
+        accountId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        scope: S3ControlClientTypes.Scope? = nil
+    ) {
+        self.accountId = accountId
+        self.name = name
+        self.scope = scope
     }
 }
 
@@ -7659,8 +8120,7 @@ extension S3ControlClientTypes {
 
         public init(
             rules: [S3ControlClientTypes.LifecycleRule]? = nil
-        )
-        {
+        ) {
             self.rules = rules
         }
     }
@@ -7680,8 +8140,7 @@ public struct PutBucketLifecycleConfigurationInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil,
         lifecycleConfiguration: S3ControlClientTypes.LifecycleConfiguration? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
         self.lifecycleConfiguration = lifecycleConfiguration
@@ -7706,8 +8165,7 @@ public struct PutBucketPolicyInput: Swift.Sendable {
         bucket: Swift.String? = nil,
         confirmRemoveSelfBucketAccess: Swift.Bool? = false,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
         self.confirmRemoveSelfBucketAccess = confirmRemoveSelfBucketAccess
@@ -7730,8 +8188,7 @@ public struct PutBucketReplicationInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil,
         replicationConfiguration: S3ControlClientTypes.ReplicationConfiguration? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
         self.replicationConfiguration = replicationConfiguration
@@ -7748,8 +8205,7 @@ extension S3ControlClientTypes {
 
         public init(
             tagSet: [S3ControlClientTypes.S3Tag]? = nil
-        )
-        {
+        ) {
             self.tagSet = tagSet
         }
     }
@@ -7770,8 +8226,7 @@ public struct PutBucketTaggingInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         bucket: Swift.String? = nil,
         tagging: S3ControlClientTypes.Tagging? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
         self.tagging = tagging
@@ -7819,8 +8274,7 @@ extension S3ControlClientTypes {
         public init(
             mfaDelete: S3ControlClientTypes.MFADelete? = nil,
             status: S3ControlClientTypes.BucketVersioningStatus? = nil
-        )
-        {
+        ) {
             self.mfaDelete = mfaDelete
             self.status = status
         }
@@ -7845,8 +8299,7 @@ public struct PutBucketVersioningInput: Swift.Sendable {
         bucket: Swift.String? = nil,
         mfa: Swift.String? = nil,
         versioningConfiguration: S3ControlClientTypes.VersioningConfiguration? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.bucket = bucket
         self.mfa = mfa
@@ -7855,9 +8308,9 @@ public struct PutBucketVersioningInput: Swift.Sendable {
 }
 
 /// Amazon S3 throws this exception if you have too many tags in your tag set.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7866,14 +8319,13 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7893,8 +8345,7 @@ public struct PutJobTaggingInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         jobId: Swift.String? = nil,
         tags: [S3ControlClientTypes.S3Tag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
         self.tags = tags
@@ -7921,8 +8372,7 @@ public struct PutMultiRegionAccessPointPolicyInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         details: S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clientToken = clientToken
         self.details = details
@@ -7935,8 +8385,7 @@ public struct PutMultiRegionAccessPointPolicyOutput: Swift.Sendable {
 
     public init(
         requestTokenARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.requestTokenARN = requestTokenARN
     }
 }
@@ -7952,8 +8401,7 @@ public struct PutPublicAccessBlockInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         publicAccessBlockConfiguration: S3ControlClientTypes.PublicAccessBlockConfiguration? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.publicAccessBlockConfiguration = publicAccessBlockConfiguration
     }
@@ -7977,8 +8425,7 @@ public struct PutStorageLensConfigurationInput: Swift.Sendable {
         configId: Swift.String? = nil,
         storageLensConfiguration: S3ControlClientTypes.StorageLensConfiguration? = nil,
         tags: [S3ControlClientTypes.StorageLensTag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configId = configId
         self.storageLensConfiguration = storageLensConfiguration
@@ -8001,8 +8448,7 @@ public struct PutStorageLensConfigurationTaggingInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         configId: Swift.String? = nil,
         tags: [S3ControlClientTypes.StorageLensTag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.configId = configId
         self.tags = tags
@@ -8029,8 +8475,7 @@ public struct SubmitMultiRegionAccessPointRoutesInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         mrap: Swift.String? = nil,
         routeUpdates: [S3ControlClientTypes.MultiRegionAccessPointRoute]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.mrap = mrap
         self.routeUpdates = routeUpdates
@@ -8046,7 +8491,7 @@ public struct TagResourceInput: Swift.Sendable {
     /// The Amazon Web Services account ID that created the S3 resource that you're trying to add tags to or the requester's account ID.
     /// This member is required.
     public var accountId: Swift.String?
-    /// The Amazon Resource Name (ARN) of the S3 resource that you're trying to add tags to. The tagged resource can be an S3 Storage Lens group or S3 Access Grants instance, registered location, or grant.
+    /// The Amazon Resource Name (ARN) of the S3 resource that you're applying tags to. The tagged resource can be a directory bucket, S3 Storage Lens group or S3 Access Grants instance, registered location, or grant.
     /// This member is required.
     public var resourceArn: Swift.String?
     /// The Amazon Web Services resource tags that you want to add to the specified S3 resource.
@@ -8057,8 +8502,7 @@ public struct TagResourceInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         tags: [S3ControlClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.resourceArn = resourceArn
         self.tags = tags
@@ -8074,7 +8518,7 @@ public struct UntagResourceInput: Swift.Sendable {
     /// The Amazon Web Services account ID that owns the resource that you're trying to remove the tags from.
     /// This member is required.
     public var accountId: Swift.String?
-    /// The Amazon Resource Name (ARN) of the S3 resource that you're trying to remove the tags from.
+    /// The Amazon Resource Name (ARN) of the S3 resource that you're removing tags from. The tagged resource can be a directory bucket, S3 Storage Lens group or S3 Access Grants instance, registered location, or grant.
     /// This member is required.
     public var resourceArn: Swift.String?
     /// The array of tag key-value pairs that you're trying to remove from of the S3 resource.
@@ -8085,8 +8529,7 @@ public struct UntagResourceInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
@@ -8113,8 +8556,7 @@ public struct UpdateAccessGrantsLocationInput: Swift.Sendable {
         accessGrantsLocationId: Swift.String? = nil,
         accountId: Swift.String? = nil,
         iamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationId = accessGrantsLocationId
         self.accountId = accountId
         self.iamRoleArn = iamRoleArn
@@ -8139,8 +8581,7 @@ public struct UpdateAccessGrantsLocationOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         iamRoleArn: Swift.String? = nil,
         locationScope: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessGrantsLocationArn = accessGrantsLocationArn
         self.accessGrantsLocationId = accessGrantsLocationId
         self.createdAt = createdAt
@@ -8164,8 +8605,7 @@ public struct UpdateJobPriorityInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         jobId: Swift.String? = nil,
         priority: Swift.Int? = 0
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
         self.priority = priority
@@ -8183,17 +8623,16 @@ public struct UpdateJobPriorityOutput: Swift.Sendable {
     public init(
         jobId: Swift.String? = nil,
         priority: Swift.Int = 0
-    )
-    {
+    ) {
         self.jobId = jobId
         self.priority = priority
     }
 }
 
 ///
-public struct JobStatusException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct JobStatusException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8202,14 +8641,13 @@ public struct JobStatusException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8261,8 +8699,7 @@ public struct UpdateJobStatusInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         requestedJobStatus: S3ControlClientTypes.RequestedJobStatus? = nil,
         statusUpdateReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
         self.requestedJobStatus = requestedJobStatus
@@ -8282,8 +8719,7 @@ public struct UpdateJobStatusOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         status: S3ControlClientTypes.JobStatus? = nil,
         statusUpdateReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.status = status
         self.statusUpdateReason = statusUpdateReason
@@ -8305,8 +8741,7 @@ public struct UpdateStorageLensGroupInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         name: Swift.String? = nil,
         storageLensGroup: S3ControlClientTypes.StorageLensGroup? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.name = name
         self.storageLensGroup = storageLensGroup
@@ -8677,6 +9112,27 @@ extension DeleteAccessPointPolicyForObjectLambdaInput {
 extension DeleteAccessPointPolicyForObjectLambdaInput {
 
     static func headerProvider(_ value: DeleteAccessPointPolicyForObjectLambdaInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let accountId = value.accountId {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-account-id", value: Swift.String(accountId)))
+        }
+        return items
+    }
+}
+
+extension DeleteAccessPointScopeInput {
+
+    static func urlPathProvider(_ value: DeleteAccessPointScopeInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/v20180820/accesspoint/\(name.urlPercentEncoding())/scope"
+    }
+}
+
+extension DeleteAccessPointScopeInput {
+
+    static func headerProvider(_ value: DeleteAccessPointScopeInput) -> SmithyHTTPAPI.Headers {
         var items = SmithyHTTPAPI.Headers()
         if let accountId = value.accountId {
             items.add(SmithyHTTPAPI.Header(name: "x-amz-account-id", value: Swift.String(accountId)))
@@ -9227,6 +9683,27 @@ extension GetAccessPointPolicyStatusForObjectLambdaInput {
     }
 }
 
+extension GetAccessPointScopeInput {
+
+    static func urlPathProvider(_ value: GetAccessPointScopeInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/v20180820/accesspoint/\(name.urlPercentEncoding())/scope"
+    }
+}
+
+extension GetAccessPointScopeInput {
+
+    static func headerProvider(_ value: GetAccessPointScopeInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let accountId = value.accountId {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-account-id", value: Swift.String(accountId)))
+        }
+        return items
+    }
+}
+
 extension GetBucketInput {
 
     static func urlPathProvider(_ value: GetBucketInput) -> Swift.String? {
@@ -9398,6 +9875,10 @@ extension GetDataAccessInput {
         if let privilege = value.privilege {
             let privilegeQueryItem = Smithy.URIQueryItem(name: "privilege".urlPercentEncoding(), value: Swift.String(privilege.rawValue).urlPercentEncoding())
             items.append(privilegeQueryItem)
+        }
+        if let auditContext = value.auditContext {
+            let auditContextQueryItem = Smithy.URIQueryItem(name: "auditContext".urlPercentEncoding(), value: Swift.String(auditContext).urlPercentEncoding())
+            items.append(auditContextQueryItem)
         }
         return items
     }
@@ -9749,6 +10230,52 @@ extension ListAccessPointsInput {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
+        if let dataSourceType = value.dataSourceType {
+            let dataSourceTypeQueryItem = Smithy.URIQueryItem(name: "dataSourceType".urlPercentEncoding(), value: Swift.String(dataSourceType).urlPercentEncoding())
+            items.append(dataSourceTypeQueryItem)
+        }
+        if let dataSourceId = value.dataSourceId {
+            let dataSourceIdQueryItem = Smithy.URIQueryItem(name: "dataSourceId".urlPercentEncoding(), value: Swift.String(dataSourceId).urlPercentEncoding())
+            items.append(dataSourceIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListAccessPointsForDirectoryBucketsInput {
+
+    static func urlPathProvider(_ value: ListAccessPointsForDirectoryBucketsInput) -> Swift.String? {
+        return "/v20180820/accesspointfordirectory"
+    }
+}
+
+extension ListAccessPointsForDirectoryBucketsInput {
+
+    static func headerProvider(_ value: ListAccessPointsForDirectoryBucketsInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let accountId = value.accountId {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-account-id", value: Swift.String(accountId)))
+        }
+        return items
+    }
+}
+
+extension ListAccessPointsForDirectoryBucketsInput {
+
+    static func queryItemProvider(_ value: ListAccessPointsForDirectoryBucketsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let directoryBucket = value.directoryBucket {
+            let directoryBucketQueryItem = Smithy.URIQueryItem(name: "directoryBucket".urlPercentEncoding(), value: Swift.String(directoryBucket).urlPercentEncoding())
+            items.append(directoryBucketQueryItem)
+        }
         return items
     }
 }
@@ -10094,6 +10621,27 @@ extension PutAccessPointPolicyForObjectLambdaInput {
 extension PutAccessPointPolicyForObjectLambdaInput {
 
     static func headerProvider(_ value: PutAccessPointPolicyForObjectLambdaInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let accountId = value.accountId {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-account-id", value: Swift.String(accountId)))
+        }
+        return items
+    }
+}
+
+extension PutAccessPointScopeInput {
+
+    static func urlPathProvider(_ value: PutAccessPointScopeInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/v20180820/accesspoint/\(name.urlPercentEncoding())/scope"
+    }
+}
+
+extension PutAccessPointScopeInput {
+
+    static func headerProvider(_ value: PutAccessPointScopeInput) -> SmithyHTTPAPI.Headers {
         var items = SmithyHTTPAPI.Headers()
         if let accountId = value.accountId {
             items.add(SmithyHTTPAPI.Header(name: "x-amz-account-id", value: Swift.String(accountId)))
@@ -10555,6 +11103,8 @@ extension CreateAccessPointInput {
         try writer["Bucket"].write(value.bucket)
         try writer["BucketAccountId"].write(value.bucketAccountId)
         try writer["PublicAccessBlockConfiguration"].write(value.publicAccessBlockConfiguration, with: S3ControlClientTypes.PublicAccessBlockConfiguration.write(value:to:))
+        try writer["Scope"].write(value.scope, with: S3ControlClientTypes.Scope.write(value:to:))
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: S3ControlClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
         try writer["VpcConfiguration"].write(value.vpcConfiguration, with: S3ControlClientTypes.VpcConfiguration.write(value:to:))
     }
 }
@@ -10649,6 +11199,14 @@ extension PutAccessPointPolicyForObjectLambdaInput {
     static func write(value: PutAccessPointPolicyForObjectLambdaInput?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
         try writer["Policy"].write(value.policy)
+    }
+}
+
+extension PutAccessPointScopeInput {
+
+    static func write(value: PutAccessPointScopeInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Scope"].write(value.scope, with: S3ControlClientTypes.Scope.write(value:to:))
     }
 }
 
@@ -10954,6 +11512,13 @@ extension DeleteAccessPointPolicyForObjectLambdaOutput {
     }
 }
 
+extension DeleteAccessPointScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAccessPointScopeOutput {
+        return DeleteAccessPointScopeOutput()
+    }
+}
+
 extension DeleteBucketOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteBucketOutput {
@@ -11159,6 +11724,8 @@ extension GetAccessPointOutput {
         value.bucket = try reader["Bucket"].readIfPresent()
         value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.dataSourceId = try reader["DataSourceId"].readIfPresent()
+        value.dataSourceType = try reader["DataSourceType"].readIfPresent()
         value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.name = try reader["Name"].readIfPresent()
         value.networkOrigin = try reader["NetworkOrigin"].readIfPresent()
@@ -11239,6 +11806,18 @@ extension GetAccessPointPolicyStatusForObjectLambdaOutput {
         let reader = responseReader
         var value = GetAccessPointPolicyStatusForObjectLambdaOutput()
         value.policyStatus = try reader["PolicyStatus"].readIfPresent(with: S3ControlClientTypes.PolicyStatus.read(from:))
+        return value
+    }
+}
+
+extension GetAccessPointScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAccessPointScopeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAccessPointScopeOutput()
+        value.scope = try reader["Scope"].readIfPresent(with: S3ControlClientTypes.Scope.read(from:))
         return value
     }
 }
@@ -11326,6 +11905,7 @@ extension GetDataAccessOutput {
         let reader = responseReader
         var value = GetDataAccessOutput()
         value.credentials = try reader["Credentials"].readIfPresent(with: S3ControlClientTypes.Credentials.read(from:))
+        value.grantee = try reader["Grantee"].readIfPresent(with: S3ControlClientTypes.Grantee.read(from:))
         value.matchedGrantTarget = try reader["MatchedGrantTarget"].readIfPresent()
         return value
     }
@@ -11492,6 +12072,19 @@ extension ListAccessPointsOutput {
     }
 }
 
+extension ListAccessPointsForDirectoryBucketsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAccessPointsForDirectoryBucketsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAccessPointsForDirectoryBucketsOutput()
+        value.accessPointList = try reader["AccessPointList"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.AccessPoint.read(from:), memberNodeInfo: "AccessPoint", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListAccessPointsForObjectLambdaOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAccessPointsForObjectLambdaOutput {
@@ -11627,6 +12220,13 @@ extension PutAccessPointPolicyForObjectLambdaOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAccessPointPolicyForObjectLambdaOutput {
         return PutAccessPointPolicyForObjectLambdaOutput()
+    }
+}
+
+extension PutAccessPointScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAccessPointScopeOutput {
+        return PutAccessPointScopeOutput()
     }
 }
 
@@ -11781,7 +12381,7 @@ enum AssociateAccessGrantsIdentityCenterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11794,7 +12394,7 @@ enum CreateAccessGrantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11807,7 +12407,7 @@ enum CreateAccessGrantsInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11820,7 +12420,7 @@ enum CreateAccessGrantsLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11833,7 +12433,7 @@ enum CreateAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11846,7 +12446,7 @@ enum CreateAccessPointForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11859,7 +12459,7 @@ enum CreateBucketOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BucketAlreadyExists": return try BucketAlreadyExists.makeError(baseError: baseError)
@@ -11874,7 +12474,7 @@ enum CreateJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -11891,7 +12491,7 @@ enum CreateMultiRegionAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11904,7 +12504,7 @@ enum CreateStorageLensGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11917,7 +12517,7 @@ enum DeleteAccessGrantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11930,7 +12530,7 @@ enum DeleteAccessGrantsInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11943,7 +12543,7 @@ enum DeleteAccessGrantsInstanceResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11956,7 +12556,7 @@ enum DeleteAccessGrantsLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11969,7 +12569,7 @@ enum DeleteAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11982,7 +12582,7 @@ enum DeleteAccessPointForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11995,7 +12595,7 @@ enum DeleteAccessPointPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12008,7 +12608,20 @@ enum DeleteAccessPointPolicyForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteAccessPointScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12021,7 +12634,7 @@ enum DeleteBucketOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12034,7 +12647,7 @@ enum DeleteBucketLifecycleConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12047,7 +12660,7 @@ enum DeleteBucketPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12060,7 +12673,7 @@ enum DeleteBucketReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12073,7 +12686,7 @@ enum DeleteBucketTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12086,7 +12699,7 @@ enum DeleteJobTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -12102,7 +12715,7 @@ enum DeleteMultiRegionAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12115,7 +12728,7 @@ enum DeletePublicAccessBlockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12128,7 +12741,7 @@ enum DeleteStorageLensConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12141,7 +12754,7 @@ enum DeleteStorageLensConfigurationTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12154,7 +12767,7 @@ enum DeleteStorageLensGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12167,7 +12780,7 @@ enum DescribeJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12184,7 +12797,7 @@ enum DescribeMultiRegionAccessPointOperationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12197,7 +12810,7 @@ enum DissociateAccessGrantsIdentityCenterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12210,7 +12823,7 @@ enum GetAccessGrantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12223,7 +12836,7 @@ enum GetAccessGrantsInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12236,7 +12849,7 @@ enum GetAccessGrantsInstanceForPrefixOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12249,7 +12862,7 @@ enum GetAccessGrantsInstanceResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12262,7 +12875,7 @@ enum GetAccessGrantsLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12275,7 +12888,7 @@ enum GetAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12288,7 +12901,7 @@ enum GetAccessPointConfigurationForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12301,7 +12914,7 @@ enum GetAccessPointForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12314,7 +12927,7 @@ enum GetAccessPointPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12327,7 +12940,7 @@ enum GetAccessPointPolicyForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12340,7 +12953,7 @@ enum GetAccessPointPolicyStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12353,7 +12966,20 @@ enum GetAccessPointPolicyStatusForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAccessPointScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12366,7 +12992,7 @@ enum GetBucketOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12379,7 +13005,7 @@ enum GetBucketLifecycleConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12392,7 +13018,7 @@ enum GetBucketPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12405,7 +13031,7 @@ enum GetBucketReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12418,7 +13044,7 @@ enum GetBucketTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12431,7 +13057,7 @@ enum GetBucketVersioningOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12444,7 +13070,7 @@ enum GetDataAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12457,7 +13083,7 @@ enum GetJobTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -12473,7 +13099,7 @@ enum GetMultiRegionAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12486,7 +13112,7 @@ enum GetMultiRegionAccessPointPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12499,7 +13125,7 @@ enum GetMultiRegionAccessPointPolicyStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12512,7 +13138,7 @@ enum GetMultiRegionAccessPointRoutesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12525,7 +13151,7 @@ enum GetPublicAccessBlockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchPublicAccessBlockConfiguration": return try NoSuchPublicAccessBlockConfiguration.makeError(baseError: baseError)
@@ -12539,7 +13165,7 @@ enum GetStorageLensConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12552,7 +13178,7 @@ enum GetStorageLensConfigurationTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12565,7 +13191,7 @@ enum GetStorageLensGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12578,7 +13204,7 @@ enum ListAccessGrantsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12591,7 +13217,7 @@ enum ListAccessGrantsInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12604,7 +13230,7 @@ enum ListAccessGrantsLocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12617,7 +13243,20 @@ enum ListAccessPointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAccessPointsForDirectoryBucketsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12630,7 +13269,7 @@ enum ListAccessPointsForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12643,7 +13282,7 @@ enum ListCallerAccessGrantsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12656,7 +13295,7 @@ enum ListJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -12672,7 +13311,7 @@ enum ListMultiRegionAccessPointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12685,7 +13324,7 @@ enum ListRegionalBucketsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12698,7 +13337,7 @@ enum ListStorageLensConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12711,7 +13350,7 @@ enum ListStorageLensGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12724,7 +13363,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12737,7 +13376,7 @@ enum PutAccessGrantsInstanceResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12750,7 +13389,7 @@ enum PutAccessPointConfigurationForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12763,7 +13402,7 @@ enum PutAccessPointPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12776,7 +13415,20 @@ enum PutAccessPointPolicyForObjectLambdaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutAccessPointScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12789,7 +13441,7 @@ enum PutBucketLifecycleConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12802,7 +13454,7 @@ enum PutBucketPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12815,7 +13467,7 @@ enum PutBucketReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12828,7 +13480,7 @@ enum PutBucketTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12841,7 +13493,7 @@ enum PutBucketVersioningOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12854,7 +13506,7 @@ enum PutJobTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -12871,7 +13523,7 @@ enum PutMultiRegionAccessPointPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12884,7 +13536,7 @@ enum PutPublicAccessBlockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12897,7 +13549,7 @@ enum PutStorageLensConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12910,7 +13562,7 @@ enum PutStorageLensConfigurationTaggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12923,7 +13575,7 @@ enum SubmitMultiRegionAccessPointRoutesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12936,7 +13588,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12949,7 +13601,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12962,7 +13614,7 @@ enum UpdateAccessGrantsLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12975,7 +13627,7 @@ enum UpdateJobPriorityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12992,7 +13644,7 @@ enum UpdateJobStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13010,7 +13662,7 @@ enum UpdateStorageLensGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -13020,7 +13672,7 @@ enum UpdateStorageLensGroupOutputError {
 
 extension BucketAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> BucketAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> BucketAlreadyExists {
         var value = BucketAlreadyExists()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -13031,8 +13683,34 @@ extension BucketAlreadyExists {
 
 extension BucketAlreadyOwnedByYou {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> BucketAlreadyOwnedByYou {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> BucketAlreadyOwnedByYou {
         var value = BucketAlreadyOwnedByYou()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension IdempotencyException {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> IdempotencyException {
+        let reader = baseError.errorBodyReader
+        var value = IdempotencyException()
+        value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13042,7 +13720,7 @@ extension BucketAlreadyOwnedByYou {
 
 extension InternalServiceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InternalServiceException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InternalServiceException {
         let reader = baseError.errorBodyReader
         var value = InternalServiceException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13055,7 +13733,7 @@ extension InternalServiceException {
 
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13066,35 +13744,9 @@ extension TooManyRequestsException {
     }
 }
 
-extension IdempotencyException {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> IdempotencyException {
-        let reader = baseError.errorBodyReader
-        var value = IdempotencyException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13107,7 +13759,7 @@ extension NotFoundException {
 
 extension NoSuchPublicAccessBlockConfiguration {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchPublicAccessBlockConfiguration {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchPublicAccessBlockConfiguration {
         let reader = baseError.errorBodyReader
         var value = NoSuchPublicAccessBlockConfiguration()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13118,22 +13770,9 @@ extension NoSuchPublicAccessBlockConfiguration {
     }
 }
 
-extension InvalidRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidRequestException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidRequestException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidNextTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidNextTokenException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidNextTokenException {
         let reader = baseError.errorBodyReader
         var value = InvalidNextTokenException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13144,9 +13783,22 @@ extension InvalidNextTokenException {
     }
 }
 
+extension InvalidRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidRequestException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidRequestException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13159,13 +13811,472 @@ extension TooManyTagsException {
 
 extension JobStatusException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> JobStatusException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> JobStatusException {
         let reader = baseError.errorBodyReader
         var value = JobStatusException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AbortIncompleteMultipartUpload {
+
+    static func write(value: S3ControlClientTypes.AbortIncompleteMultipartUpload?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["DaysAfterInitiation"].write(value.daysAfterInitiation)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AbortIncompleteMultipartUpload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AbortIncompleteMultipartUpload()
+        value.daysAfterInitiation = try reader["DaysAfterInitiation"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AccessControlTranslation {
+
+    static func write(value: S3ControlClientTypes.AccessControlTranslation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Owner"].write(value.owner)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccessControlTranslation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AccessControlTranslation()
+        value.owner = try reader["Owner"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AccessGrantsLocationConfiguration {
+
+    static func write(value: S3ControlClientTypes.AccessGrantsLocationConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["S3SubPrefix"].write(value.s3SubPrefix)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccessGrantsLocationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AccessGrantsLocationConfiguration()
+        value.s3SubPrefix = try reader["S3SubPrefix"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AccessPoint {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccessPoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AccessPoint()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.networkOrigin = try reader["NetworkOrigin"].readIfPresent() ?? .sdkUnknown("")
+        value.vpcConfiguration = try reader["VpcConfiguration"].readIfPresent(with: S3ControlClientTypes.VpcConfiguration.read(from:))
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.accessPointArn = try reader["AccessPointArn"].readIfPresent()
+        value.alias = try reader["Alias"].readIfPresent()
+        value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
+        value.dataSourceId = try reader["DataSourceId"].readIfPresent()
+        value.dataSourceType = try reader["DataSourceType"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AccountLevel {
+
+    static func write(value: S3ControlClientTypes.AccountLevel?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ActivityMetrics"].write(value.activityMetrics, with: S3ControlClientTypes.ActivityMetrics.write(value:to:))
+        try writer["AdvancedCostOptimizationMetrics"].write(value.advancedCostOptimizationMetrics, with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.write(value:to:))
+        try writer["AdvancedDataProtectionMetrics"].write(value.advancedDataProtectionMetrics, with: S3ControlClientTypes.AdvancedDataProtectionMetrics.write(value:to:))
+        try writer["AdvancedPerformanceMetrics"].write(value.advancedPerformanceMetrics, with: S3ControlClientTypes.AdvancedPerformanceMetrics.write(value:to:))
+        try writer["BucketLevel"].write(value.bucketLevel, with: S3ControlClientTypes.BucketLevel.write(value:to:))
+        try writer["DetailedStatusCodesMetrics"].write(value.detailedStatusCodesMetrics, with: S3ControlClientTypes.DetailedStatusCodesMetrics.write(value:to:))
+        try writer["StorageLensGroupLevel"].write(value.storageLensGroupLevel, with: S3ControlClientTypes.StorageLensGroupLevel.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccountLevel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AccountLevel()
+        value.activityMetrics = try reader["ActivityMetrics"].readIfPresent(with: S3ControlClientTypes.ActivityMetrics.read(from:))
+        value.bucketLevel = try reader["BucketLevel"].readIfPresent(with: S3ControlClientTypes.BucketLevel.read(from:))
+        value.advancedCostOptimizationMetrics = try reader["AdvancedCostOptimizationMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.read(from:))
+        value.advancedDataProtectionMetrics = try reader["AdvancedDataProtectionMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedDataProtectionMetrics.read(from:))
+        value.detailedStatusCodesMetrics = try reader["DetailedStatusCodesMetrics"].readIfPresent(with: S3ControlClientTypes.DetailedStatusCodesMetrics.read(from:))
+        value.advancedPerformanceMetrics = try reader["AdvancedPerformanceMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedPerformanceMetrics.read(from:))
+        value.storageLensGroupLevel = try reader["StorageLensGroupLevel"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupLevel.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ActivityMetrics {
+
+    static func write(value: S3ControlClientTypes.ActivityMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ActivityMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ActivityMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AdvancedCostOptimizationMetrics {
+
+    static func write(value: S3ControlClientTypes.AdvancedCostOptimizationMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AdvancedCostOptimizationMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AdvancedCostOptimizationMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AdvancedDataProtectionMetrics {
+
+    static func write(value: S3ControlClientTypes.AdvancedDataProtectionMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AdvancedDataProtectionMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AdvancedDataProtectionMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AdvancedPerformanceMetrics {
+
+    static func write(value: S3ControlClientTypes.AdvancedPerformanceMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AdvancedPerformanceMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AdvancedPerformanceMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AsyncErrorDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AsyncErrorDetails()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.resource = try reader["Resource"].readIfPresent()
+        value.requestId = try reader["RequestId"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AsyncOperation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AsyncOperation()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.operation = try reader["Operation"].readIfPresent()
+        value.requestTokenARN = try reader["RequestTokenARN"].readIfPresent()
+        value.requestParameters = try reader["RequestParameters"].readIfPresent(with: S3ControlClientTypes.AsyncRequestParameters.read(from:))
+        value.requestStatus = try reader["RequestStatus"].readIfPresent()
+        value.responseDetails = try reader["ResponseDetails"].readIfPresent(with: S3ControlClientTypes.AsyncResponseDetails.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AsyncRequestParameters {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncRequestParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AsyncRequestParameters()
+        value.createMultiRegionAccessPointRequest = try reader["CreateMultiRegionAccessPointRequest"].readIfPresent(with: S3ControlClientTypes.CreateMultiRegionAccessPointInput.read(from:))
+        value.deleteMultiRegionAccessPointRequest = try reader["DeleteMultiRegionAccessPointRequest"].readIfPresent(with: S3ControlClientTypes.DeleteMultiRegionAccessPointInput.read(from:))
+        value.putMultiRegionAccessPointPolicyRequest = try reader["PutMultiRegionAccessPointPolicyRequest"].readIfPresent(with: S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AsyncResponseDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncResponseDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AsyncResponseDetails()
+        value.multiRegionAccessPointDetails = try reader["MultiRegionAccessPointDetails"].readIfPresent(with: S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse.read(from:))
+        value.errorDetails = try reader["ErrorDetails"].readIfPresent(with: S3ControlClientTypes.AsyncErrorDetails.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.AwsLambdaTransformation {
+
+    static func write(value: S3ControlClientTypes.AwsLambdaTransformation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["FunctionArn"].write(value.functionArn)
+        try writer["FunctionPayload"].write(value.functionPayload)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AwsLambdaTransformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.AwsLambdaTransformation()
+        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
+        value.functionPayload = try reader["FunctionPayload"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.BucketLevel {
+
+    static func write(value: S3ControlClientTypes.BucketLevel?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ActivityMetrics"].write(value.activityMetrics, with: S3ControlClientTypes.ActivityMetrics.write(value:to:))
+        try writer["AdvancedCostOptimizationMetrics"].write(value.advancedCostOptimizationMetrics, with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.write(value:to:))
+        try writer["AdvancedDataProtectionMetrics"].write(value.advancedDataProtectionMetrics, with: S3ControlClientTypes.AdvancedDataProtectionMetrics.write(value:to:))
+        try writer["AdvancedPerformanceMetrics"].write(value.advancedPerformanceMetrics, with: S3ControlClientTypes.AdvancedPerformanceMetrics.write(value:to:))
+        try writer["DetailedStatusCodesMetrics"].write(value.detailedStatusCodesMetrics, with: S3ControlClientTypes.DetailedStatusCodesMetrics.write(value:to:))
+        try writer["PrefixLevel"].write(value.prefixLevel, with: S3ControlClientTypes.PrefixLevel.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.BucketLevel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.BucketLevel()
+        value.activityMetrics = try reader["ActivityMetrics"].readIfPresent(with: S3ControlClientTypes.ActivityMetrics.read(from:))
+        value.prefixLevel = try reader["PrefixLevel"].readIfPresent(with: S3ControlClientTypes.PrefixLevel.read(from:))
+        value.advancedCostOptimizationMetrics = try reader["AdvancedCostOptimizationMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.read(from:))
+        value.advancedDataProtectionMetrics = try reader["AdvancedDataProtectionMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedDataProtectionMetrics.read(from:))
+        value.detailedStatusCodesMetrics = try reader["DetailedStatusCodesMetrics"].readIfPresent(with: S3ControlClientTypes.DetailedStatusCodesMetrics.read(from:))
+        value.advancedPerformanceMetrics = try reader["AdvancedPerformanceMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedPerformanceMetrics.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.CloudWatchMetrics {
+
+    static func write(value: S3ControlClientTypes.CloudWatchMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.CloudWatchMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.CloudWatchMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.CreateBucketConfiguration {
+
+    static func write(value: S3ControlClientTypes.CreateBucketConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["LocationConstraint"].write(value.locationConstraint)
+    }
+}
+
+extension S3ControlClientTypes.CreateMultiRegionAccessPointInput {
+
+    static func write(value: S3ControlClientTypes.CreateMultiRegionAccessPointInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["PublicAccessBlock"].write(value.publicAccessBlock, with: S3ControlClientTypes.PublicAccessBlockConfiguration.write(value:to:))
+        try writer["Regions"].writeList(value.regions, memberWritingClosure: S3ControlClientTypes.Region.write(value:to:), memberNodeInfo: "Region", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.CreateMultiRegionAccessPointInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.CreateMultiRegionAccessPointInput()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.publicAccessBlock = try reader["PublicAccessBlock"].readIfPresent(with: S3ControlClientTypes.PublicAccessBlockConfiguration.read(from:))
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.Region.read(from:), memberNodeInfo: "Region", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension S3ControlClientTypes.Credentials {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Credentials {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Credentials()
+        value.accessKeyId = try reader["AccessKeyId"].readIfPresent()
+        value.secretAccessKey = try reader["SecretAccessKey"].readIfPresent()
+        value.sessionToken = try reader["SessionToken"].readIfPresent()
+        value.expiration = try reader["Expiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.DeleteMarkerReplication {
+
+    static func write(value: S3ControlClientTypes.DeleteMarkerReplication?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DeleteMarkerReplication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.DeleteMarkerReplication()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3ControlClientTypes.DeleteMultiRegionAccessPointInput {
+
+    static func write(value: S3ControlClientTypes.DeleteMultiRegionAccessPointInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DeleteMultiRegionAccessPointInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.DeleteMultiRegionAccessPointInput()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3ControlClientTypes.Destination {
+
+    static func write(value: S3ControlClientTypes.Destination?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["AccessControlTranslation"].write(value.accessControlTranslation, with: S3ControlClientTypes.AccessControlTranslation.write(value:to:))
+        try writer["Account"].write(value.account)
+        try writer["Bucket"].write(value.bucket)
+        try writer["EncryptionConfiguration"].write(value.encryptionConfiguration, with: S3ControlClientTypes.EncryptionConfiguration.write(value:to:))
+        try writer["Metrics"].write(value.metrics, with: S3ControlClientTypes.Metrics.write(value:to:))
+        try writer["ReplicationTime"].write(value.replicationTime, with: S3ControlClientTypes.ReplicationTime.write(value:to:))
+        try writer["StorageClass"].write(value.storageClass)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Destination()
+        value.account = try reader["Account"].readIfPresent()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.replicationTime = try reader["ReplicationTime"].readIfPresent(with: S3ControlClientTypes.ReplicationTime.read(from:))
+        value.accessControlTranslation = try reader["AccessControlTranslation"].readIfPresent(with: S3ControlClientTypes.AccessControlTranslation.read(from:))
+        value.encryptionConfiguration = try reader["EncryptionConfiguration"].readIfPresent(with: S3ControlClientTypes.EncryptionConfiguration.read(from:))
+        value.metrics = try reader["Metrics"].readIfPresent(with: S3ControlClientTypes.Metrics.read(from:))
+        value.storageClass = try reader["StorageClass"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.DetailedStatusCodesMetrics {
+
+    static func write(value: S3ControlClientTypes.DetailedStatusCodesMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DetailedStatusCodesMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.DetailedStatusCodesMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.DSSEKMSFilter {
+
+    static func write(value: S3ControlClientTypes.DSSEKMSFilter?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DSSEKMSFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.DSSEKMSFilter()
+        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.EncryptionConfiguration {
+
+    static func write(value: S3ControlClientTypes.EncryptionConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ReplicaKmsKeyID"].write(value.replicaKmsKeyID)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.EncryptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.EncryptionConfiguration()
+        value.replicaKmsKeyID = try reader["ReplicaKmsKeyID"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy()
+        value.policy = try reader["Policy"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.Exclude {
+
+    static func write(value: S3ControlClientTypes.Exclude?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Buckets"].writeList(value.buckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Arn", isFlattened: false)
+        try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Region", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Exclude {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Exclude()
+        value.buckets = try reader["Buckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Arn", isFlattened: false)
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Region", isFlattened: false)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ExistingObjectReplication {
+
+    static func write(value: S3ControlClientTypes.ExistingObjectReplication?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ExistingObjectReplication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ExistingObjectReplication()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3ControlClientTypes.GeneratedManifestEncryption {
+
+    static func write(value: S3ControlClientTypes.GeneratedManifestEncryption?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["SSE-KMS"].write(value.ssekms, with: S3ControlClientTypes.SSEKMSEncryption.write(value:to:))
+        try writer["SSE-S3"].write(value.sses3, with: S3ControlClientTypes.SSES3Encryption.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.GeneratedManifestEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.GeneratedManifestEncryption()
+        value.sses3 = try reader["SSE-S3"].readIfPresent(with: S3ControlClientTypes.SSES3Encryption.read(from:))
+        value.ssekms = try reader["SSE-KMS"].readIfPresent(with: S3ControlClientTypes.SSEKMSEncryption.read(from:))
         return value
     }
 }
@@ -13187,28 +14298,19 @@ extension S3ControlClientTypes.Grantee {
     }
 }
 
-extension S3ControlClientTypes.AccessGrantsLocationConfiguration {
+extension S3ControlClientTypes.Include {
 
-    static func write(value: S3ControlClientTypes.AccessGrantsLocationConfiguration?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.Include?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["S3SubPrefix"].write(value.s3SubPrefix)
+        try writer["Buckets"].writeList(value.buckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Arn", isFlattened: false)
+        try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Region", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccessGrantsLocationConfiguration {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Include {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AccessGrantsLocationConfiguration()
-        value.s3SubPrefix = try reader["S3SubPrefix"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ObjectLambdaAccessPointAlias {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaAccessPointAlias {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ObjectLambdaAccessPointAlias()
-        value.value = try reader["Value"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
+        var value = S3ControlClientTypes.Include()
+        value.buckets = try reader["Buckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Arn", isFlattened: false)
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Region", isFlattened: false)
         return value
     }
 }
@@ -13241,32 +14343,47 @@ extension S3ControlClientTypes.JobDescriptor {
     }
 }
 
-extension S3ControlClientTypes.S3GeneratedManifestDescriptor {
+extension S3ControlClientTypes.JobFailure {
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3GeneratedManifestDescriptor {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobFailure {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3GeneratedManifestDescriptor()
-        value.format = try reader["Format"].readIfPresent()
-        value.location = try reader["Location"].readIfPresent(with: S3ControlClientTypes.JobManifestLocation.read(from:))
+        var value = S3ControlClientTypes.JobFailure()
+        value.failureCode = try reader["FailureCode"].readIfPresent()
+        value.failureReason = try reader["FailureReason"].readIfPresent()
         return value
     }
 }
 
-extension S3ControlClientTypes.JobManifestLocation {
+extension S3ControlClientTypes.JobListDescriptor {
 
-    static func write(value: S3ControlClientTypes.JobManifestLocation?, to writer: SmithyXML.Writer) throws {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobListDescriptor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobListDescriptor()
+        value.jobId = try reader["JobId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.operation = try reader["Operation"].readIfPresent()
+        value.priority = try reader["Priority"].readIfPresent() ?? 0
+        value.status = try reader["Status"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.terminationDate = try reader["TerminationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.progressSummary = try reader["ProgressSummary"].readIfPresent(with: S3ControlClientTypes.JobProgressSummary.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobManifest {
+
+    static func write(value: S3ControlClientTypes.JobManifest?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["ETag"].write(value.eTag)
-        try writer["ObjectArn"].write(value.objectArn)
-        try writer["ObjectVersionId"].write(value.objectVersionId)
+        try writer["Location"].write(value.location, with: S3ControlClientTypes.JobManifestLocation.write(value:to:))
+        try writer["Spec"].write(value.spec, with: S3ControlClientTypes.JobManifestSpec.write(value:to:))
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobManifestLocation {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobManifest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobManifestLocation()
-        value.objectArn = try reader["ObjectArn"].readIfPresent() ?? ""
-        value.objectVersionId = try reader["ObjectVersionId"].readIfPresent()
-        value.eTag = try reader["ETag"].readIfPresent() ?? ""
+        var value = S3ControlClientTypes.JobManifest()
+        value.spec = try reader["Spec"].readIfPresent(with: S3ControlClientTypes.JobManifestSpec.read(from:))
+        value.location = try reader["Location"].readIfPresent(with: S3ControlClientTypes.JobManifestLocation.read(from:))
         return value
     }
 }
@@ -13295,29 +14412,6 @@ extension S3ControlClientTypes.JobManifestGenerator {
     }
 }
 
-extension S3ControlClientTypes.S3JobManifestGenerator {
-
-    static func write(value: S3ControlClientTypes.S3JobManifestGenerator?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["EnableManifestOutput"].write(value.enableManifestOutput)
-        try writer["ExpectedBucketOwner"].write(value.expectedBucketOwner)
-        try writer["Filter"].write(value.filter, with: S3ControlClientTypes.JobManifestGeneratorFilter.write(value:to:))
-        try writer["ManifestOutputLocation"].write(value.manifestOutputLocation, with: S3ControlClientTypes.S3ManifestOutputLocation.write(value:to:))
-        try writer["SourceBucket"].write(value.sourceBucket)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3JobManifestGenerator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3JobManifestGenerator()
-        value.expectedBucketOwner = try reader["ExpectedBucketOwner"].readIfPresent()
-        value.sourceBucket = try reader["SourceBucket"].readIfPresent() ?? ""
-        value.manifestOutputLocation = try reader["ManifestOutputLocation"].readIfPresent(with: S3ControlClientTypes.S3ManifestOutputLocation.read(from:))
-        value.filter = try reader["Filter"].readIfPresent(with: S3ControlClientTypes.JobManifestGeneratorFilter.read(from:))
-        value.enableManifestOutput = try reader["EnableManifestOutput"].readIfPresent() ?? false
-        return value
-    }
-}
-
 extension S3ControlClientTypes.JobManifestGeneratorFilter {
 
     static func write(value: S3ControlClientTypes.JobManifestGeneratorFilter?, to writer: SmithyXML.Writer) throws {
@@ -13326,6 +14420,7 @@ extension S3ControlClientTypes.JobManifestGeneratorFilter {
         try writer["CreatedBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
         try writer["EligibleForReplication"].write(value.eligibleForReplication)
         try writer["KeyNameConstraint"].write(value.keyNameConstraint, with: S3ControlClientTypes.KeyNameConstraint.write(value:to:))
+        try writer["MatchAnyObjectEncryption"].writeList(value.matchAnyObjectEncryption, memberWritingClosure: S3ControlClientTypes.ObjectEncryptionFilter.write(value:to:), memberNodeInfo: "ObjectEncryption", isFlattened: false)
         try writer["MatchAnyStorageClass"].writeList(value.matchAnyStorageClass, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.S3StorageClass>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ObjectReplicationStatuses"].writeList(value.objectReplicationStatuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.ReplicationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ObjectSizeGreaterThanBytes"].write(value.objectSizeGreaterThanBytes)
@@ -13343,6 +14438,126 @@ extension S3ControlClientTypes.JobManifestGeneratorFilter {
         value.objectSizeGreaterThanBytes = try reader["ObjectSizeGreaterThanBytes"].readIfPresent()
         value.objectSizeLessThanBytes = try reader["ObjectSizeLessThanBytes"].readIfPresent()
         value.matchAnyStorageClass = try reader["MatchAnyStorageClass"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.S3StorageClass>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.matchAnyObjectEncryption = try reader["MatchAnyObjectEncryption"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.ObjectEncryptionFilter.read(from:), memberNodeInfo: "ObjectEncryption", isFlattened: false)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobManifestLocation {
+
+    static func write(value: S3ControlClientTypes.JobManifestLocation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ETag"].write(value.eTag)
+        try writer["ObjectArn"].write(value.objectArn)
+        try writer["ObjectVersionId"].write(value.objectVersionId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobManifestLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobManifestLocation()
+        value.objectArn = try reader["ObjectArn"].readIfPresent() ?? ""
+        value.objectVersionId = try reader["ObjectVersionId"].readIfPresent()
+        value.eTag = try reader["ETag"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobManifestSpec {
+
+    static func write(value: S3ControlClientTypes.JobManifestSpec?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Fields"].writeList(value.fields, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.JobManifestFieldName>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Format"].write(value.format)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobManifestSpec {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobManifestSpec()
+        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
+        value.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.JobManifestFieldName>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobOperation {
+
+    static func write(value: S3ControlClientTypes.JobOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["LambdaInvoke"].write(value.lambdaInvoke, with: S3ControlClientTypes.LambdaInvokeOperation.write(value:to:))
+        try writer["S3ComputeObjectChecksum"].write(value.s3ComputeObjectChecksum, with: S3ControlClientTypes.S3ComputeObjectChecksumOperation.write(value:to:))
+        try writer["S3DeleteObjectTagging"].write(value.s3DeleteObjectTagging, with: S3ControlClientTypes.S3DeleteObjectTaggingOperation.write(value:to:))
+        try writer["S3InitiateRestoreObject"].write(value.s3InitiateRestoreObject, with: S3ControlClientTypes.S3InitiateRestoreObjectOperation.write(value:to:))
+        try writer["S3PutObjectAcl"].write(value.s3PutObjectAcl, with: S3ControlClientTypes.S3SetObjectAclOperation.write(value:to:))
+        try writer["S3PutObjectCopy"].write(value.s3PutObjectCopy, with: S3ControlClientTypes.S3CopyObjectOperation.write(value:to:))
+        try writer["S3PutObjectLegalHold"].write(value.s3PutObjectLegalHold, with: S3ControlClientTypes.S3SetObjectLegalHoldOperation.write(value:to:))
+        try writer["S3PutObjectRetention"].write(value.s3PutObjectRetention, with: S3ControlClientTypes.S3SetObjectRetentionOperation.write(value:to:))
+        try writer["S3PutObjectTagging"].write(value.s3PutObjectTagging, with: S3ControlClientTypes.S3SetObjectTaggingOperation.write(value:to:))
+        try writer["S3ReplicateObject"].write(value.s3ReplicateObject, with: S3ControlClientTypes.S3ReplicateObjectOperation.write(value:to:))
+        try writer["S3UpdateObjectEncryption"].write(value.s3UpdateObjectEncryption, with: S3ControlClientTypes.S3UpdateObjectEncryptionOperation.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobOperation()
+        value.lambdaInvoke = try reader["LambdaInvoke"].readIfPresent(with: S3ControlClientTypes.LambdaInvokeOperation.read(from:))
+        value.s3PutObjectCopy = try reader["S3PutObjectCopy"].readIfPresent(with: S3ControlClientTypes.S3CopyObjectOperation.read(from:))
+        value.s3PutObjectAcl = try reader["S3PutObjectAcl"].readIfPresent(with: S3ControlClientTypes.S3SetObjectAclOperation.read(from:))
+        value.s3PutObjectTagging = try reader["S3PutObjectTagging"].readIfPresent(with: S3ControlClientTypes.S3SetObjectTaggingOperation.read(from:))
+        value.s3DeleteObjectTagging = try reader["S3DeleteObjectTagging"].readIfPresent(with: S3ControlClientTypes.S3DeleteObjectTaggingOperation.read(from:))
+        value.s3InitiateRestoreObject = try reader["S3InitiateRestoreObject"].readIfPresent(with: S3ControlClientTypes.S3InitiateRestoreObjectOperation.read(from:))
+        value.s3PutObjectLegalHold = try reader["S3PutObjectLegalHold"].readIfPresent(with: S3ControlClientTypes.S3SetObjectLegalHoldOperation.read(from:))
+        value.s3PutObjectRetention = try reader["S3PutObjectRetention"].readIfPresent(with: S3ControlClientTypes.S3SetObjectRetentionOperation.read(from:))
+        value.s3ReplicateObject = try reader["S3ReplicateObject"].readIfPresent(with: S3ControlClientTypes.S3ReplicateObjectOperation.read(from:))
+        value.s3ComputeObjectChecksum = try reader["S3ComputeObjectChecksum"].readIfPresent(with: S3ControlClientTypes.S3ComputeObjectChecksumOperation.read(from:))
+        value.s3UpdateObjectEncryption = try reader["S3UpdateObjectEncryption"].readIfPresent(with: S3ControlClientTypes.S3UpdateObjectEncryptionOperation.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobProgressSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobProgressSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobProgressSummary()
+        value.totalNumberOfTasks = try reader["TotalNumberOfTasks"].readIfPresent()
+        value.numberOfTasksSucceeded = try reader["NumberOfTasksSucceeded"].readIfPresent()
+        value.numberOfTasksFailed = try reader["NumberOfTasksFailed"].readIfPresent()
+        value.timers = try reader["Timers"].readIfPresent(with: S3ControlClientTypes.JobTimers.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobReport {
+
+    static func write(value: S3ControlClientTypes.JobReport?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["Enabled"].write(value.enabled)
+        try writer["ExpectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["Format"].write(value.format)
+        try writer["Prefix"].write(value.`prefix`)
+        try writer["ReportScope"].write(value.reportScope)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobReport()
+        value.bucket = try reader["Bucket"].readIfPresent()
+        value.format = try reader["Format"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.`prefix` = try reader["Prefix"].readIfPresent()
+        value.reportScope = try reader["ReportScope"].readIfPresent()
+        value.expectedBucketOwner = try reader["ExpectedBucketOwner"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.JobTimers {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobTimers {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.JobTimers()
+        value.elapsedTimeInActiveSeconds = try reader["ElapsedTimeInActiveSeconds"].readIfPresent()
         return value
     }
 }
@@ -13366,487 +14581,6 @@ extension S3ControlClientTypes.KeyNameConstraint {
     }
 }
 
-extension S3ControlClientTypes.S3ManifestOutputLocation {
-
-    static func write(value: S3ControlClientTypes.S3ManifestOutputLocation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Bucket"].write(value.bucket)
-        try writer["ExpectedManifestBucketOwner"].write(value.expectedManifestBucketOwner)
-        try writer["ManifestEncryption"].write(value.manifestEncryption, with: S3ControlClientTypes.GeneratedManifestEncryption.write(value:to:))
-        try writer["ManifestFormat"].write(value.manifestFormat)
-        try writer["ManifestPrefix"].write(value.manifestPrefix)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ManifestOutputLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3ManifestOutputLocation()
-        value.expectedManifestBucketOwner = try reader["ExpectedManifestBucketOwner"].readIfPresent()
-        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
-        value.manifestPrefix = try reader["ManifestPrefix"].readIfPresent()
-        value.manifestEncryption = try reader["ManifestEncryption"].readIfPresent(with: S3ControlClientTypes.GeneratedManifestEncryption.read(from:))
-        value.manifestFormat = try reader["ManifestFormat"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension S3ControlClientTypes.GeneratedManifestEncryption {
-
-    static func write(value: S3ControlClientTypes.GeneratedManifestEncryption?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["SSE-KMS"].write(value.ssekms, with: S3ControlClientTypes.SSEKMSEncryption.write(value:to:))
-        try writer["SSE-S3"].write(value.sses3, with: S3ControlClientTypes.SSES3Encryption.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.GeneratedManifestEncryption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.GeneratedManifestEncryption()
-        value.sses3 = try reader["SSE-S3"].readIfPresent(with: S3ControlClientTypes.SSES3Encryption.read(from:))
-        value.ssekms = try reader["SSE-KMS"].readIfPresent(with: S3ControlClientTypes.SSEKMSEncryption.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.SSEKMSEncryption {
-
-    static func write(value: S3ControlClientTypes.SSEKMSEncryption?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["KeyId"].write(value.keyId)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSEKMSEncryption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.SSEKMSEncryption()
-        value.keyId = try reader["KeyId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.SSES3Encryption {
-
-    static func write(value: S3ControlClientTypes.SSES3Encryption?, to writer: SmithyXML.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSES3Encryption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return S3ControlClientTypes.SSES3Encryption()
-    }
-}
-
-extension S3ControlClientTypes.JobReport {
-
-    static func write(value: S3ControlClientTypes.JobReport?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Bucket"].write(value.bucket)
-        try writer["Enabled"].write(value.enabled)
-        try writer["Format"].write(value.format)
-        try writer["Prefix"].write(value.`prefix`)
-        try writer["ReportScope"].write(value.reportScope)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobReport {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobReport()
-        value.bucket = try reader["Bucket"].readIfPresent()
-        value.format = try reader["Format"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        value.`prefix` = try reader["Prefix"].readIfPresent()
-        value.reportScope = try reader["ReportScope"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.JobFailure {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobFailure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobFailure()
-        value.failureCode = try reader["FailureCode"].readIfPresent()
-        value.failureReason = try reader["FailureReason"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.JobProgressSummary {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobProgressSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobProgressSummary()
-        value.totalNumberOfTasks = try reader["TotalNumberOfTasks"].readIfPresent()
-        value.numberOfTasksSucceeded = try reader["NumberOfTasksSucceeded"].readIfPresent()
-        value.numberOfTasksFailed = try reader["NumberOfTasksFailed"].readIfPresent()
-        value.timers = try reader["Timers"].readIfPresent(with: S3ControlClientTypes.JobTimers.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.JobTimers {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobTimers {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobTimers()
-        value.elapsedTimeInActiveSeconds = try reader["ElapsedTimeInActiveSeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.JobOperation {
-
-    static func write(value: S3ControlClientTypes.JobOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["LambdaInvoke"].write(value.lambdaInvoke, with: S3ControlClientTypes.LambdaInvokeOperation.write(value:to:))
-        try writer["S3DeleteObjectTagging"].write(value.s3DeleteObjectTagging, with: S3ControlClientTypes.S3DeleteObjectTaggingOperation.write(value:to:))
-        try writer["S3InitiateRestoreObject"].write(value.s3InitiateRestoreObject, with: S3ControlClientTypes.S3InitiateRestoreObjectOperation.write(value:to:))
-        try writer["S3PutObjectAcl"].write(value.s3PutObjectAcl, with: S3ControlClientTypes.S3SetObjectAclOperation.write(value:to:))
-        try writer["S3PutObjectCopy"].write(value.s3PutObjectCopy, with: S3ControlClientTypes.S3CopyObjectOperation.write(value:to:))
-        try writer["S3PutObjectLegalHold"].write(value.s3PutObjectLegalHold, with: S3ControlClientTypes.S3SetObjectLegalHoldOperation.write(value:to:))
-        try writer["S3PutObjectRetention"].write(value.s3PutObjectRetention, with: S3ControlClientTypes.S3SetObjectRetentionOperation.write(value:to:))
-        try writer["S3PutObjectTagging"].write(value.s3PutObjectTagging, with: S3ControlClientTypes.S3SetObjectTaggingOperation.write(value:to:))
-        try writer["S3ReplicateObject"].write(value.s3ReplicateObject, with: S3ControlClientTypes.S3ReplicateObjectOperation.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobOperation()
-        value.lambdaInvoke = try reader["LambdaInvoke"].readIfPresent(with: S3ControlClientTypes.LambdaInvokeOperation.read(from:))
-        value.s3PutObjectCopy = try reader["S3PutObjectCopy"].readIfPresent(with: S3ControlClientTypes.S3CopyObjectOperation.read(from:))
-        value.s3PutObjectAcl = try reader["S3PutObjectAcl"].readIfPresent(with: S3ControlClientTypes.S3SetObjectAclOperation.read(from:))
-        value.s3PutObjectTagging = try reader["S3PutObjectTagging"].readIfPresent(with: S3ControlClientTypes.S3SetObjectTaggingOperation.read(from:))
-        value.s3DeleteObjectTagging = try reader["S3DeleteObjectTagging"].readIfPresent(with: S3ControlClientTypes.S3DeleteObjectTaggingOperation.read(from:))
-        value.s3InitiateRestoreObject = try reader["S3InitiateRestoreObject"].readIfPresent(with: S3ControlClientTypes.S3InitiateRestoreObjectOperation.read(from:))
-        value.s3PutObjectLegalHold = try reader["S3PutObjectLegalHold"].readIfPresent(with: S3ControlClientTypes.S3SetObjectLegalHoldOperation.read(from:))
-        value.s3PutObjectRetention = try reader["S3PutObjectRetention"].readIfPresent(with: S3ControlClientTypes.S3SetObjectRetentionOperation.read(from:))
-        value.s3ReplicateObject = try reader["S3ReplicateObject"].readIfPresent(with: S3ControlClientTypes.S3ReplicateObjectOperation.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3ReplicateObjectOperation {
-
-    static func write(value: S3ControlClientTypes.S3ReplicateObjectOperation?, to writer: SmithyXML.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ReplicateObjectOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return S3ControlClientTypes.S3ReplicateObjectOperation()
-    }
-}
-
-extension S3ControlClientTypes.S3SetObjectRetentionOperation {
-
-    static func write(value: S3ControlClientTypes.S3SetObjectRetentionOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["BypassGovernanceRetention"].write(value.bypassGovernanceRetention)
-        try writer["Retention"].write(value.retention, with: S3ControlClientTypes.S3Retention.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectRetentionOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3SetObjectRetentionOperation()
-        value.bypassGovernanceRetention = try reader["BypassGovernanceRetention"].readIfPresent()
-        value.retention = try reader["Retention"].readIfPresent(with: S3ControlClientTypes.S3Retention.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3Retention {
-
-    static func write(value: S3ControlClientTypes.S3Retention?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Mode"].write(value.mode)
-        try writer["RetainUntilDate"].writeTimestamp(value.retainUntilDate, format: SmithyTimestamps.TimestampFormat.dateTime)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Retention {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3Retention()
-        value.retainUntilDate = try reader["RetainUntilDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.mode = try reader["Mode"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3SetObjectLegalHoldOperation {
-
-    static func write(value: S3ControlClientTypes.S3SetObjectLegalHoldOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["LegalHold"].write(value.legalHold, with: S3ControlClientTypes.S3ObjectLockLegalHold.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectLegalHoldOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3SetObjectLegalHoldOperation()
-        value.legalHold = try reader["LegalHold"].readIfPresent(with: S3ControlClientTypes.S3ObjectLockLegalHold.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3ObjectLockLegalHold {
-
-    static func write(value: S3ControlClientTypes.S3ObjectLockLegalHold?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectLockLegalHold {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3ObjectLockLegalHold()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3InitiateRestoreObjectOperation {
-
-    static func write(value: S3ControlClientTypes.S3InitiateRestoreObjectOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["ExpirationInDays"].write(value.expirationInDays)
-        try writer["GlacierJobTier"].write(value.glacierJobTier)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3InitiateRestoreObjectOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3InitiateRestoreObjectOperation()
-        value.expirationInDays = try reader["ExpirationInDays"].readIfPresent()
-        value.glacierJobTier = try reader["GlacierJobTier"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3DeleteObjectTaggingOperation {
-
-    static func write(value: S3ControlClientTypes.S3DeleteObjectTaggingOperation?, to writer: SmithyXML.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3DeleteObjectTaggingOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return S3ControlClientTypes.S3DeleteObjectTaggingOperation()
-    }
-}
-
-extension S3ControlClientTypes.S3SetObjectTaggingOperation {
-
-    static func write(value: S3ControlClientTypes.S3SetObjectTaggingOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["TagSet"].writeList(value.tagSet, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectTaggingOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3SetObjectTaggingOperation()
-        value.tagSet = try reader["TagSet"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3Tag {
-
-    static func write(value: S3ControlClientTypes.S3Tag?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3SetObjectAclOperation {
-
-    static func write(value: S3ControlClientTypes.S3SetObjectAclOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["AccessControlPolicy"].write(value.accessControlPolicy, with: S3ControlClientTypes.S3AccessControlPolicy.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectAclOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3SetObjectAclOperation()
-        value.accessControlPolicy = try reader["AccessControlPolicy"].readIfPresent(with: S3ControlClientTypes.S3AccessControlPolicy.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3AccessControlPolicy {
-
-    static func write(value: S3ControlClientTypes.S3AccessControlPolicy?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["AccessControlList"].write(value.accessControlList, with: S3ControlClientTypes.S3AccessControlList.write(value:to:))
-        try writer["CannedAccessControlList"].write(value.cannedAccessControlList)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3AccessControlPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3AccessControlPolicy()
-        value.accessControlList = try reader["AccessControlList"].readIfPresent(with: S3ControlClientTypes.S3AccessControlList.read(from:))
-        value.cannedAccessControlList = try reader["CannedAccessControlList"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3AccessControlList {
-
-    static func write(value: S3ControlClientTypes.S3AccessControlList?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Grants"].writeList(value.grants, memberWritingClosure: S3ControlClientTypes.S3Grant.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Owner"].write(value.owner, with: S3ControlClientTypes.S3ObjectOwner.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3AccessControlList {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3AccessControlList()
-        value.owner = try reader["Owner"].readIfPresent(with: S3ControlClientTypes.S3ObjectOwner.read(from:))
-        value.grants = try reader["Grants"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Grant.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3Grant {
-
-    static func write(value: S3ControlClientTypes.S3Grant?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Grantee"].write(value.grantee, with: S3ControlClientTypes.S3Grantee.write(value:to:))
-        try writer["Permission"].write(value.permission)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Grant {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3Grant()
-        value.grantee = try reader["Grantee"].readIfPresent(with: S3ControlClientTypes.S3Grantee.read(from:))
-        value.permission = try reader["Permission"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3Grantee {
-
-    static func write(value: S3ControlClientTypes.S3Grantee?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["DisplayName"].write(value.displayName)
-        try writer["Identifier"].write(value.identifier)
-        try writer["TypeIdentifier"].write(value.typeIdentifier)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Grantee {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3Grantee()
-        value.typeIdentifier = try reader["TypeIdentifier"].readIfPresent()
-        value.identifier = try reader["Identifier"].readIfPresent()
-        value.displayName = try reader["DisplayName"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3ObjectOwner {
-
-    static func write(value: S3ControlClientTypes.S3ObjectOwner?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["DisplayName"].write(value.displayName)
-        try writer["ID"].write(value.id)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectOwner {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3ObjectOwner()
-        value.id = try reader["ID"].readIfPresent()
-        value.displayName = try reader["DisplayName"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3CopyObjectOperation {
-
-    static func write(value: S3ControlClientTypes.S3CopyObjectOperation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["AccessControlGrants"].writeList(value.accessControlGrants, memberWritingClosure: S3ControlClientTypes.S3Grant.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["BucketKeyEnabled"].write(value.bucketKeyEnabled)
-        try writer["CannedAccessControlList"].write(value.cannedAccessControlList)
-        try writer["ChecksumAlgorithm"].write(value.checksumAlgorithm)
-        try writer["MetadataDirective"].write(value.metadataDirective)
-        try writer["ModifiedSinceConstraint"].writeTimestamp(value.modifiedSinceConstraint, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["NewObjectMetadata"].write(value.newObjectMetadata, with: S3ControlClientTypes.S3ObjectMetadata.write(value:to:))
-        try writer["NewObjectTagging"].writeList(value.newObjectTagging, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ObjectLockLegalHoldStatus"].write(value.objectLockLegalHoldStatus)
-        try writer["ObjectLockMode"].write(value.objectLockMode)
-        try writer["ObjectLockRetainUntilDate"].writeTimestamp(value.objectLockRetainUntilDate, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["RedirectLocation"].write(value.redirectLocation)
-        try writer["RequesterPays"].write(value.requesterPays)
-        try writer["SSEAwsKmsKeyId"].write(value.sseAwsKmsKeyId)
-        try writer["StorageClass"].write(value.storageClass)
-        try writer["TargetKeyPrefix"].write(value.targetKeyPrefix)
-        try writer["TargetResource"].write(value.targetResource)
-        try writer["UnModifiedSinceConstraint"].writeTimestamp(value.unModifiedSinceConstraint, format: SmithyTimestamps.TimestampFormat.dateTime)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3CopyObjectOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3CopyObjectOperation()
-        value.targetResource = try reader["TargetResource"].readIfPresent()
-        value.cannedAccessControlList = try reader["CannedAccessControlList"].readIfPresent()
-        value.accessControlGrants = try reader["AccessControlGrants"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Grant.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.metadataDirective = try reader["MetadataDirective"].readIfPresent()
-        value.modifiedSinceConstraint = try reader["ModifiedSinceConstraint"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.newObjectMetadata = try reader["NewObjectMetadata"].readIfPresent(with: S3ControlClientTypes.S3ObjectMetadata.read(from:))
-        value.newObjectTagging = try reader["NewObjectTagging"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.redirectLocation = try reader["RedirectLocation"].readIfPresent()
-        value.requesterPays = try reader["RequesterPays"].readIfPresent() ?? false
-        value.storageClass = try reader["StorageClass"].readIfPresent()
-        value.unModifiedSinceConstraint = try reader["UnModifiedSinceConstraint"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.sseAwsKmsKeyId = try reader["SSEAwsKmsKeyId"].readIfPresent()
-        value.targetKeyPrefix = try reader["TargetKeyPrefix"].readIfPresent()
-        value.objectLockLegalHoldStatus = try reader["ObjectLockLegalHoldStatus"].readIfPresent()
-        value.objectLockMode = try reader["ObjectLockMode"].readIfPresent()
-        value.objectLockRetainUntilDate = try reader["ObjectLockRetainUntilDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.bucketKeyEnabled = try reader["BucketKeyEnabled"].readIfPresent() ?? false
-        value.checksumAlgorithm = try reader["ChecksumAlgorithm"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.S3ObjectMetadata {
-
-    static func write(value: S3ControlClientTypes.S3ObjectMetadata?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["CacheControl"].write(value.cacheControl)
-        try writer["ContentDisposition"].write(value.contentDisposition)
-        try writer["ContentEncoding"].write(value.contentEncoding)
-        try writer["ContentLanguage"].write(value.contentLanguage)
-        try writer["ContentLength"].write(value.contentLength)
-        try writer["ContentMD5"].write(value.contentMD5)
-        try writer["ContentType"].write(value.contentType)
-        try writer["HttpExpiresDate"].writeTimestamp(value.httpExpiresDate, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["RequesterCharged"].write(value.requesterCharged)
-        try writer["SSEAlgorithm"].write(value.sseAlgorithm)
-        try writer["UserMetadata"].writeMap(value.userMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.S3ObjectMetadata()
-        value.cacheControl = try reader["CacheControl"].readIfPresent()
-        value.contentDisposition = try reader["ContentDisposition"].readIfPresent()
-        value.contentEncoding = try reader["ContentEncoding"].readIfPresent()
-        value.contentLanguage = try reader["ContentLanguage"].readIfPresent()
-        value.userMetadata = try reader["UserMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.contentLength = try reader["ContentLength"].readIfPresent()
-        value.contentMD5 = try reader["ContentMD5"].readIfPresent()
-        value.contentType = try reader["ContentType"].readIfPresent()
-        value.httpExpiresDate = try reader["HttpExpiresDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.requesterCharged = try reader["RequesterCharged"].readIfPresent() ?? false
-        value.sseAlgorithm = try reader["SSEAlgorithm"].readIfPresent()
-        return value
-    }
-}
-
 extension S3ControlClientTypes.LambdaInvokeOperation {
 
     static func write(value: S3ControlClientTypes.LambdaInvokeOperation?, to writer: SmithyXML.Writer) throws {
@@ -13866,301 +14600,29 @@ extension S3ControlClientTypes.LambdaInvokeOperation {
     }
 }
 
-extension S3ControlClientTypes.JobManifest {
+extension S3ControlClientTypes.LifecycleConfiguration {
 
-    static func write(value: S3ControlClientTypes.JobManifest?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.LifecycleConfiguration?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Location"].write(value.location, with: S3ControlClientTypes.JobManifestLocation.write(value:to:))
-        try writer["Spec"].write(value.spec, with: S3ControlClientTypes.JobManifestSpec.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobManifest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobManifest()
-        value.spec = try reader["Spec"].readIfPresent(with: S3ControlClientTypes.JobManifestSpec.read(from:))
-        value.location = try reader["Location"].readIfPresent(with: S3ControlClientTypes.JobManifestLocation.read(from:))
-        return value
+        try writer["Rules"].writeList(value.rules, memberWritingClosure: S3ControlClientTypes.LifecycleRule.write(value:to:), memberNodeInfo: "Rule", isFlattened: false)
     }
 }
 
-extension S3ControlClientTypes.JobManifestSpec {
+extension S3ControlClientTypes.LifecycleExpiration {
 
-    static func write(value: S3ControlClientTypes.JobManifestSpec?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.LifecycleExpiration?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Fields"].writeList(value.fields, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.JobManifestFieldName>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Format"].write(value.format)
+        try writer["Date"].writeTimestamp(value.date, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["Days"].write(value.days)
+        try writer["ExpiredObjectDeleteMarker"].write(value.expiredObjectDeleteMarker)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobManifestSpec {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.LifecycleExpiration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobManifestSpec()
-        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
-        value.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.JobManifestFieldName>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AsyncOperation {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AsyncOperation()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.operation = try reader["Operation"].readIfPresent()
-        value.requestTokenARN = try reader["RequestTokenARN"].readIfPresent()
-        value.requestParameters = try reader["RequestParameters"].readIfPresent(with: S3ControlClientTypes.AsyncRequestParameters.read(from:))
-        value.requestStatus = try reader["RequestStatus"].readIfPresent()
-        value.responseDetails = try reader["ResponseDetails"].readIfPresent(with: S3ControlClientTypes.AsyncResponseDetails.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AsyncResponseDetails {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncResponseDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AsyncResponseDetails()
-        value.multiRegionAccessPointDetails = try reader["MultiRegionAccessPointDetails"].readIfPresent(with: S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse.read(from:))
-        value.errorDetails = try reader["ErrorDetails"].readIfPresent(with: S3ControlClientTypes.AsyncErrorDetails.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AsyncErrorDetails {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncErrorDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AsyncErrorDetails()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.resource = try reader["Resource"].readIfPresent()
-        value.requestId = try reader["RequestId"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse()
-        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.MultiRegionAccessPointRegionalResponse.read(from:), memberNodeInfo: "Region", isFlattened: false)
-        return value
-    }
-}
-
-extension S3ControlClientTypes.MultiRegionAccessPointRegionalResponse {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointRegionalResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MultiRegionAccessPointRegionalResponse()
-        value.name = try reader["Name"].readIfPresent()
-        value.requestStatus = try reader["RequestStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AsyncRequestParameters {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AsyncRequestParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AsyncRequestParameters()
-        value.createMultiRegionAccessPointRequest = try reader["CreateMultiRegionAccessPointRequest"].readIfPresent(with: S3ControlClientTypes.CreateMultiRegionAccessPointInput.read(from:))
-        value.deleteMultiRegionAccessPointRequest = try reader["DeleteMultiRegionAccessPointRequest"].readIfPresent(with: S3ControlClientTypes.DeleteMultiRegionAccessPointInput.read(from:))
-        value.putMultiRegionAccessPointPolicyRequest = try reader["PutMultiRegionAccessPointPolicyRequest"].readIfPresent(with: S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput {
-
-    static func write(value: S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Policy"].write(value.policy)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.policy = try reader["Policy"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.DeleteMultiRegionAccessPointInput {
-
-    static func write(value: S3ControlClientTypes.DeleteMultiRegionAccessPointInput?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DeleteMultiRegionAccessPointInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.DeleteMultiRegionAccessPointInput()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.CreateMultiRegionAccessPointInput {
-
-    static func write(value: S3ControlClientTypes.CreateMultiRegionAccessPointInput?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["PublicAccessBlock"].write(value.publicAccessBlock, with: S3ControlClientTypes.PublicAccessBlockConfiguration.write(value:to:))
-        try writer["Regions"].writeList(value.regions, memberWritingClosure: S3ControlClientTypes.Region.write(value:to:), memberNodeInfo: "Region", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.CreateMultiRegionAccessPointInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.CreateMultiRegionAccessPointInput()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.publicAccessBlock = try reader["PublicAccessBlock"].readIfPresent(with: S3ControlClientTypes.PublicAccessBlockConfiguration.read(from:))
-        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.Region.read(from:), memberNodeInfo: "Region", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension S3ControlClientTypes.Region {
-
-    static func write(value: S3ControlClientTypes.Region?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Bucket"].write(value.bucket)
-        try writer["BucketAccountId"].write(value.bucketAccountId)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Region {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Region()
-        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
-        value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.PublicAccessBlockConfiguration {
-
-    static func write(value: S3ControlClientTypes.PublicAccessBlockConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["BlockPublicAcls"].write(value.blockPublicAcls)
-        try writer["BlockPublicPolicy"].write(value.blockPublicPolicy)
-        try writer["IgnorePublicAcls"].write(value.ignorePublicAcls)
-        try writer["RestrictPublicBuckets"].write(value.restrictPublicBuckets)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PublicAccessBlockConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.PublicAccessBlockConfiguration()
-        value.blockPublicAcls = try reader["BlockPublicAcls"].readIfPresent() ?? false
-        value.ignorePublicAcls = try reader["IgnorePublicAcls"].readIfPresent() ?? false
-        value.blockPublicPolicy = try reader["BlockPublicPolicy"].readIfPresent() ?? false
-        value.restrictPublicBuckets = try reader["RestrictPublicBuckets"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension S3ControlClientTypes.VpcConfiguration {
-
-    static func write(value: S3ControlClientTypes.VpcConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["VpcId"].write(value.vpcId)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.VpcConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.VpcConfiguration()
-        value.vpcId = try reader["VpcId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ObjectLambdaConfiguration {
-
-    static func write(value: S3ControlClientTypes.ObjectLambdaConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["AllowedFeatures"].writeList(value.allowedFeatures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.ObjectLambdaAllowedFeature>().write(value:to:), memberNodeInfo: "AllowedFeature", isFlattened: false)
-        try writer["CloudWatchMetricsEnabled"].write(value.cloudWatchMetricsEnabled)
-        try writer["SupportingAccessPoint"].write(value.supportingAccessPoint)
-        try writer["TransformationConfigurations"].writeList(value.transformationConfigurations, memberWritingClosure: S3ControlClientTypes.ObjectLambdaTransformationConfiguration.write(value:to:), memberNodeInfo: "TransformationConfiguration", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ObjectLambdaConfiguration()
-        value.supportingAccessPoint = try reader["SupportingAccessPoint"].readIfPresent() ?? ""
-        value.cloudWatchMetricsEnabled = try reader["CloudWatchMetricsEnabled"].readIfPresent() ?? false
-        value.allowedFeatures = try reader["AllowedFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.ObjectLambdaAllowedFeature>().read(from:), memberNodeInfo: "AllowedFeature", isFlattened: false)
-        value.transformationConfigurations = try reader["TransformationConfigurations"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.ObjectLambdaTransformationConfiguration.read(from:), memberNodeInfo: "TransformationConfiguration", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ObjectLambdaTransformationConfiguration {
-
-    static func write(value: S3ControlClientTypes.ObjectLambdaTransformationConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Actions"].writeList(value.actions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.ObjectLambdaTransformationConfigurationAction>().write(value:to:), memberNodeInfo: "Action", isFlattened: false)
-        try writer["ContentTransformation"].write(value.contentTransformation, with: S3ControlClientTypes.ObjectLambdaContentTransformation.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaTransformationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ObjectLambdaTransformationConfiguration()
-        value.actions = try reader["Actions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.ObjectLambdaTransformationConfigurationAction>().read(from:), memberNodeInfo: "Action", isFlattened: false) ?? []
-        value.contentTransformation = try reader["ContentTransformation"].readIfPresent(with: S3ControlClientTypes.ObjectLambdaContentTransformation.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ObjectLambdaContentTransformation {
-
-    static func write(value: S3ControlClientTypes.ObjectLambdaContentTransformation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .awslambda(awslambda):
-                try writer["AwsLambda"].write(awslambda, with: S3ControlClientTypes.AwsLambdaTransformation.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaContentTransformation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "AwsLambda":
-                return .awslambda(try reader["AwsLambda"].read(with: S3ControlClientTypes.AwsLambdaTransformation.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension S3ControlClientTypes.AwsLambdaTransformation {
-
-    static func write(value: S3ControlClientTypes.AwsLambdaTransformation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["FunctionArn"].write(value.functionArn)
-        try writer["FunctionPayload"].write(value.functionPayload)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AwsLambdaTransformation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AwsLambdaTransformation()
-        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
-        value.functionPayload = try reader["FunctionPayload"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.PolicyStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PolicyStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.PolicyStatus()
-        value.isPublic = try reader["IsPublic"].readIfPresent() ?? false
+        var value = S3ControlClientTypes.LifecycleExpiration()
+        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.days = try reader["Days"].readIfPresent() ?? 0
+        value.expiredObjectDeleteMarker = try reader["ExpiredObjectDeleteMarker"].readIfPresent() ?? false
         return value
     }
 }
@@ -14194,17 +14656,247 @@ extension S3ControlClientTypes.LifecycleRule {
     }
 }
 
-extension S3ControlClientTypes.AbortIncompleteMultipartUpload {
+extension S3ControlClientTypes.LifecycleRuleAndOperator {
 
-    static func write(value: S3ControlClientTypes.AbortIncompleteMultipartUpload?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.LifecycleRuleAndOperator?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["DaysAfterInitiation"].write(value.daysAfterInitiation)
+        try writer["ObjectSizeGreaterThan"].write(value.objectSizeGreaterThan)
+        try writer["ObjectSizeLessThan"].write(value.objectSizeLessThan)
+        try writer["Prefix"].write(value.`prefix`)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AbortIncompleteMultipartUpload {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.LifecycleRuleAndOperator {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AbortIncompleteMultipartUpload()
-        value.daysAfterInitiation = try reader["DaysAfterInitiation"].readIfPresent() ?? 0
+        var value = S3ControlClientTypes.LifecycleRuleAndOperator()
+        value.`prefix` = try reader["Prefix"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.objectSizeGreaterThan = try reader["ObjectSizeGreaterThan"].readIfPresent()
+        value.objectSizeLessThan = try reader["ObjectSizeLessThan"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.LifecycleRuleFilter {
+
+    static func write(value: S3ControlClientTypes.LifecycleRuleFilter?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["And"].write(value.and, with: S3ControlClientTypes.LifecycleRuleAndOperator.write(value:to:))
+        try writer["ObjectSizeGreaterThan"].write(value.objectSizeGreaterThan)
+        try writer["ObjectSizeLessThan"].write(value.objectSizeLessThan)
+        try writer["Prefix"].write(value.`prefix`)
+        try writer["Tag"].write(value.tag, with: S3ControlClientTypes.S3Tag.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.LifecycleRuleFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.LifecycleRuleFilter()
+        value.`prefix` = try reader["Prefix"].readIfPresent()
+        value.tag = try reader["Tag"].readIfPresent(with: S3ControlClientTypes.S3Tag.read(from:))
+        value.and = try reader["And"].readIfPresent(with: S3ControlClientTypes.LifecycleRuleAndOperator.read(from:))
+        value.objectSizeGreaterThan = try reader["ObjectSizeGreaterThan"].readIfPresent()
+        value.objectSizeLessThan = try reader["ObjectSizeLessThan"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ListAccessGrantEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListAccessGrantEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ListAccessGrantEntry()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.accessGrantId = try reader["AccessGrantId"].readIfPresent()
+        value.accessGrantArn = try reader["AccessGrantArn"].readIfPresent()
+        value.grantee = try reader["Grantee"].readIfPresent(with: S3ControlClientTypes.Grantee.read(from:))
+        value.permission = try reader["Permission"].readIfPresent()
+        value.accessGrantsLocationId = try reader["AccessGrantsLocationId"].readIfPresent()
+        value.accessGrantsLocationConfiguration = try reader["AccessGrantsLocationConfiguration"].readIfPresent(with: S3ControlClientTypes.AccessGrantsLocationConfiguration.read(from:))
+        value.grantScope = try reader["GrantScope"].readIfPresent()
+        value.applicationArn = try reader["ApplicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ListAccessGrantsInstanceEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListAccessGrantsInstanceEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ListAccessGrantsInstanceEntry()
+        value.accessGrantsInstanceId = try reader["AccessGrantsInstanceId"].readIfPresent()
+        value.accessGrantsInstanceArn = try reader["AccessGrantsInstanceArn"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.identityCenterArn = try reader["IdentityCenterArn"].readIfPresent()
+        value.identityCenterInstanceArn = try reader["IdentityCenterInstanceArn"].readIfPresent()
+        value.identityCenterApplicationArn = try reader["IdentityCenterApplicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ListAccessGrantsLocationsEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListAccessGrantsLocationsEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ListAccessGrantsLocationsEntry()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.accessGrantsLocationId = try reader["AccessGrantsLocationId"].readIfPresent()
+        value.accessGrantsLocationArn = try reader["AccessGrantsLocationArn"].readIfPresent()
+        value.locationScope = try reader["LocationScope"].readIfPresent()
+        value.iamRoleArn = try reader["IAMRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ListCallerAccessGrantsEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListCallerAccessGrantsEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ListCallerAccessGrantsEntry()
+        value.permission = try reader["Permission"].readIfPresent()
+        value.grantScope = try reader["GrantScope"].readIfPresent()
+        value.applicationArn = try reader["ApplicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ListStorageLensConfigurationEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListStorageLensConfigurationEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ListStorageLensConfigurationEntry()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.storageLensArn = try reader["StorageLensArn"].readIfPresent() ?? ""
+        value.homeRegion = try reader["HomeRegion"].readIfPresent() ?? ""
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ListStorageLensGroupEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListStorageLensGroupEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ListStorageLensGroupEntry()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.storageLensGroupArn = try reader["StorageLensGroupArn"].readIfPresent() ?? ""
+        value.homeRegion = try reader["HomeRegion"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MatchObjectAge {
+
+    static func write(value: S3ControlClientTypes.MatchObjectAge?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["DaysGreaterThan"].write(value.daysGreaterThan)
+        try writer["DaysLessThan"].write(value.daysLessThan)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MatchObjectAge {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MatchObjectAge()
+        value.daysGreaterThan = try reader["DaysGreaterThan"].readIfPresent() ?? 0
+        value.daysLessThan = try reader["DaysLessThan"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MatchObjectSize {
+
+    static func write(value: S3ControlClientTypes.MatchObjectSize?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["BytesGreaterThan"].write(value.bytesGreaterThan)
+        try writer["BytesLessThan"].write(value.bytesLessThan)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MatchObjectSize {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MatchObjectSize()
+        value.bytesGreaterThan = try reader["BytesGreaterThan"].readIfPresent() ?? 0
+        value.bytesLessThan = try reader["BytesLessThan"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension S3ControlClientTypes.Metrics {
+
+    static func write(value: S3ControlClientTypes.Metrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["EventThreshold"].write(value.eventThreshold, with: S3ControlClientTypes.ReplicationTimeValue.write(value:to:))
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Metrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Metrics()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.eventThreshold = try reader["EventThreshold"].readIfPresent(with: S3ControlClientTypes.ReplicationTimeValue.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MultiRegionAccessPointPolicyDocument {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointPolicyDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MultiRegionAccessPointPolicyDocument()
+        value.established = try reader["Established"].readIfPresent(with: S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy.read(from:))
+        value.proposed = try reader["Proposed"].readIfPresent(with: S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MultiRegionAccessPointRegionalResponse {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointRegionalResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MultiRegionAccessPointRegionalResponse()
+        value.name = try reader["Name"].readIfPresent()
+        value.requestStatus = try reader["RequestStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MultiRegionAccessPointReport {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MultiRegionAccessPointReport()
+        value.name = try reader["Name"].readIfPresent()
+        value.alias = try reader["Alias"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.publicAccessBlock = try reader["PublicAccessBlock"].readIfPresent(with: S3ControlClientTypes.PublicAccessBlockConfiguration.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.RegionReport.read(from:), memberNodeInfo: "Region", isFlattened: false)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MultiRegionAccessPointRoute {
+
+    static func write(value: S3ControlClientTypes.MultiRegionAccessPointRoute?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["Region"].write(value.region)
+        try writer["TrafficDialPercentage"].write(value.trafficDialPercentage)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointRoute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MultiRegionAccessPointRoute()
+        value.bucket = try reader["Bucket"].readIfPresent()
+        value.region = try reader["Region"].readIfPresent()
+        value.trafficDialPercentage = try reader["TrafficDialPercentage"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.MultiRegionAccessPointsAsyncResponse()
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.MultiRegionAccessPointRegionalResponse.read(from:), memberNodeInfo: "Region", isFlattened: false)
         return value
     }
 }
@@ -14243,84 +14935,303 @@ extension S3ControlClientTypes.NoncurrentVersionTransition {
     }
 }
 
-extension S3ControlClientTypes.Transition {
+extension S3ControlClientTypes.NotSSEFilter {
 
-    static func write(value: S3ControlClientTypes.Transition?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Date"].writeTimestamp(value.date, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["Days"].write(value.days)
-        try writer["StorageClass"].write(value.storageClass)
+    static func write(value: S3ControlClientTypes.NotSSEFilter?, to writer: SmithyXML.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Transition {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.NotSSEFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Transition()
-        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.days = try reader["Days"].readIfPresent() ?? 0
-        value.storageClass = try reader["StorageClass"].readIfPresent()
+        return S3ControlClientTypes.NotSSEFilter()
+    }
+}
+
+extension S3ControlClientTypes.ObjectEncryption {
+
+    static func write(value: S3ControlClientTypes.ObjectEncryption?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["SSE-KMS"].write(value.ssekms, with: S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ObjectEncryption()
+        value.ssekms = try reader["SSE-KMS"].readIfPresent(with: S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS.read(from:))
         return value
     }
 }
 
-extension S3ControlClientTypes.LifecycleRuleFilter {
+extension S3ControlClientTypes.ObjectEncryptionFilter {
 
-    static func write(value: S3ControlClientTypes.LifecycleRuleFilter?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.ObjectEncryptionFilter?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["And"].write(value.and, with: S3ControlClientTypes.LifecycleRuleAndOperator.write(value:to:))
-        try writer["ObjectSizeGreaterThan"].write(value.objectSizeGreaterThan)
-        try writer["ObjectSizeLessThan"].write(value.objectSizeLessThan)
-        try writer["Prefix"].write(value.`prefix`)
-        try writer["Tag"].write(value.tag, with: S3ControlClientTypes.S3Tag.write(value:to:))
+        switch value {
+            case let .dssekms(dssekms):
+                try writer["DSSE-KMS"].write(dssekms, with: S3ControlClientTypes.DSSEKMSFilter.write(value:to:))
+            case let .notsse(notsse):
+                try writer["NOT-SSE"].write(notsse, with: S3ControlClientTypes.NotSSEFilter.write(value:to:))
+            case let .ssec(ssec):
+                try writer["SSE-C"].write(ssec, with: S3ControlClientTypes.SSECFilter.write(value:to:))
+            case let .ssekms(ssekms):
+                try writer["SSE-KMS"].write(ssekms, with: S3ControlClientTypes.SSEKMSFilter.write(value:to:))
+            case let .sses3(sses3):
+                try writer["SSE-S3"].write(sses3, with: S3ControlClientTypes.SSES3Filter.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.LifecycleRuleFilter {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectEncryptionFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.LifecycleRuleFilter()
-        value.`prefix` = try reader["Prefix"].readIfPresent()
-        value.tag = try reader["Tag"].readIfPresent(with: S3ControlClientTypes.S3Tag.read(from:))
-        value.and = try reader["And"].readIfPresent(with: S3ControlClientTypes.LifecycleRuleAndOperator.read(from:))
-        value.objectSizeGreaterThan = try reader["ObjectSizeGreaterThan"].readIfPresent()
-        value.objectSizeLessThan = try reader["ObjectSizeLessThan"].readIfPresent()
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "SSES3":
+                return .sses3(try reader["SSE-S3"].read(with: S3ControlClientTypes.SSES3Filter.read(from:)))
+            case "SSEKMS":
+                return .ssekms(try reader["SSE-KMS"].read(with: S3ControlClientTypes.SSEKMSFilter.read(from:)))
+            case "DSSEKMS":
+                return .dssekms(try reader["DSSE-KMS"].read(with: S3ControlClientTypes.DSSEKMSFilter.read(from:)))
+            case "SSEC":
+                return .ssec(try reader["SSE-C"].read(with: S3ControlClientTypes.SSECFilter.read(from:)))
+            case "NOTSSE":
+                return .notsse(try reader["NOT-SSE"].read(with: S3ControlClientTypes.NotSSEFilter.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension S3ControlClientTypes.ObjectLambdaAccessPoint {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaAccessPoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ObjectLambdaAccessPoint()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.objectLambdaAccessPointArn = try reader["ObjectLambdaAccessPointArn"].readIfPresent()
+        value.alias = try reader["Alias"].readIfPresent(with: S3ControlClientTypes.ObjectLambdaAccessPointAlias.read(from:))
         return value
     }
 }
 
-extension S3ControlClientTypes.LifecycleRuleAndOperator {
+extension S3ControlClientTypes.ObjectLambdaAccessPointAlias {
 
-    static func write(value: S3ControlClientTypes.LifecycleRuleAndOperator?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["ObjectSizeGreaterThan"].write(value.objectSizeGreaterThan)
-        try writer["ObjectSizeLessThan"].write(value.objectSizeLessThan)
-        try writer["Prefix"].write(value.`prefix`)
-        try writer["Tags"].writeList(value.tags, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.LifecycleRuleAndOperator {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaAccessPointAlias {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.LifecycleRuleAndOperator()
-        value.`prefix` = try reader["Prefix"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.objectSizeGreaterThan = try reader["ObjectSizeGreaterThan"].readIfPresent()
-        value.objectSizeLessThan = try reader["ObjectSizeLessThan"].readIfPresent()
+        var value = S3ControlClientTypes.ObjectLambdaAccessPointAlias()
+        value.value = try reader["Value"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
 
-extension S3ControlClientTypes.LifecycleExpiration {
+extension S3ControlClientTypes.ObjectLambdaConfiguration {
 
-    static func write(value: S3ControlClientTypes.LifecycleExpiration?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.ObjectLambdaConfiguration?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Date"].writeTimestamp(value.date, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["Days"].write(value.days)
-        try writer["ExpiredObjectDeleteMarker"].write(value.expiredObjectDeleteMarker)
+        try writer["AllowedFeatures"].writeList(value.allowedFeatures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.ObjectLambdaAllowedFeature>().write(value:to:), memberNodeInfo: "AllowedFeature", isFlattened: false)
+        try writer["CloudWatchMetricsEnabled"].write(value.cloudWatchMetricsEnabled)
+        try writer["SupportingAccessPoint"].write(value.supportingAccessPoint)
+        try writer["TransformationConfigurations"].writeList(value.transformationConfigurations, memberWritingClosure: S3ControlClientTypes.ObjectLambdaTransformationConfiguration.write(value:to:), memberNodeInfo: "TransformationConfiguration", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.LifecycleExpiration {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.LifecycleExpiration()
-        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.days = try reader["Days"].readIfPresent() ?? 0
-        value.expiredObjectDeleteMarker = try reader["ExpiredObjectDeleteMarker"].readIfPresent() ?? false
+        var value = S3ControlClientTypes.ObjectLambdaConfiguration()
+        value.supportingAccessPoint = try reader["SupportingAccessPoint"].readIfPresent() ?? ""
+        value.cloudWatchMetricsEnabled = try reader["CloudWatchMetricsEnabled"].readIfPresent() ?? false
+        value.allowedFeatures = try reader["AllowedFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.ObjectLambdaAllowedFeature>().read(from:), memberNodeInfo: "AllowedFeature", isFlattened: false)
+        value.transformationConfigurations = try reader["TransformationConfigurations"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.ObjectLambdaTransformationConfiguration.read(from:), memberNodeInfo: "TransformationConfiguration", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ObjectLambdaContentTransformation {
+
+    static func write(value: S3ControlClientTypes.ObjectLambdaContentTransformation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .awslambda(awslambda):
+                try writer["AwsLambda"].write(awslambda, with: S3ControlClientTypes.AwsLambdaTransformation.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaContentTransformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "AwsLambda":
+                return .awslambda(try reader["AwsLambda"].read(with: S3ControlClientTypes.AwsLambdaTransformation.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension S3ControlClientTypes.ObjectLambdaTransformationConfiguration {
+
+    static func write(value: S3ControlClientTypes.ObjectLambdaTransformationConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Actions"].writeList(value.actions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.ObjectLambdaTransformationConfigurationAction>().write(value:to:), memberNodeInfo: "Action", isFlattened: false)
+        try writer["ContentTransformation"].write(value.contentTransformation, with: S3ControlClientTypes.ObjectLambdaContentTransformation.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaTransformationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ObjectLambdaTransformationConfiguration()
+        value.actions = try reader["Actions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.ObjectLambdaTransformationConfigurationAction>().read(from:), memberNodeInfo: "Action", isFlattened: false) ?? []
+        value.contentTransformation = try reader["ContentTransformation"].readIfPresent(with: S3ControlClientTypes.ObjectLambdaContentTransformation.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.PolicyStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PolicyStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.PolicyStatus()
+        value.isPublic = try reader["IsPublic"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.PrefixLevel {
+
+    static func write(value: S3ControlClientTypes.PrefixLevel?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["StorageMetrics"].write(value.storageMetrics, with: S3ControlClientTypes.PrefixLevelStorageMetrics.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PrefixLevel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.PrefixLevel()
+        value.storageMetrics = try reader["StorageMetrics"].readIfPresent(with: S3ControlClientTypes.PrefixLevelStorageMetrics.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.PrefixLevelStorageMetrics {
+
+    static func write(value: S3ControlClientTypes.PrefixLevelStorageMetrics?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["IsEnabled"].write(value.isEnabled)
+        try writer["SelectionCriteria"].write(value.selectionCriteria, with: S3ControlClientTypes.SelectionCriteria.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PrefixLevelStorageMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.PrefixLevelStorageMetrics()
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        value.selectionCriteria = try reader["SelectionCriteria"].readIfPresent(with: S3ControlClientTypes.SelectionCriteria.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy()
+        value.policy = try reader["Policy"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.PublicAccessBlockConfiguration {
+
+    static func write(value: S3ControlClientTypes.PublicAccessBlockConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["BlockPublicAcls"].write(value.blockPublicAcls)
+        try writer["BlockPublicPolicy"].write(value.blockPublicPolicy)
+        try writer["IgnorePublicAcls"].write(value.ignorePublicAcls)
+        try writer["RestrictPublicBuckets"].write(value.restrictPublicBuckets)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PublicAccessBlockConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.PublicAccessBlockConfiguration()
+        value.blockPublicAcls = try reader["BlockPublicAcls"].readIfPresent() ?? false
+        value.ignorePublicAcls = try reader["IgnorePublicAcls"].readIfPresent() ?? false
+        value.blockPublicPolicy = try reader["BlockPublicPolicy"].readIfPresent() ?? false
+        value.restrictPublicBuckets = try reader["RestrictPublicBuckets"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput {
+
+    static func write(value: S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Policy"].write(value.policy)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.PutMultiRegionAccessPointPolicyInput()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.policy = try reader["Policy"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3ControlClientTypes.Region {
+
+    static func write(value: S3ControlClientTypes.Region?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["BucketAccountId"].write(value.bucketAccountId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Region {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Region()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.RegionalBucket {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.RegionalBucket {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.RegionalBucket()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.bucketArn = try reader["BucketArn"].readIfPresent()
+        value.publicAccessBlockEnabled = try reader["PublicAccessBlockEnabled"].readIfPresent() ?? false
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.outpostId = try reader["OutpostId"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.RegionReport {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.RegionReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.RegionReport()
+        value.bucket = try reader["Bucket"].readIfPresent()
+        value.region = try reader["Region"].readIfPresent()
+        value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.ReplicaModifications {
+
+    static func write(value: S3ControlClientTypes.ReplicaModifications?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicaModifications {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.ReplicaModifications()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -14375,185 +15286,19 @@ extension S3ControlClientTypes.ReplicationRule {
     }
 }
 
-extension S3ControlClientTypes.DeleteMarkerReplication {
+extension S3ControlClientTypes.ReplicationRuleAndOperator {
 
-    static func write(value: S3ControlClientTypes.DeleteMarkerReplication?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.ReplicationRuleAndOperator?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Status"].write(value.status)
+        try writer["Prefix"].write(value.`prefix`)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DeleteMarkerReplication {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicationRuleAndOperator {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.DeleteMarkerReplication()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension S3ControlClientTypes.Destination {
-
-    static func write(value: S3ControlClientTypes.Destination?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["AccessControlTranslation"].write(value.accessControlTranslation, with: S3ControlClientTypes.AccessControlTranslation.write(value:to:))
-        try writer["Account"].write(value.account)
-        try writer["Bucket"].write(value.bucket)
-        try writer["EncryptionConfiguration"].write(value.encryptionConfiguration, with: S3ControlClientTypes.EncryptionConfiguration.write(value:to:))
-        try writer["Metrics"].write(value.metrics, with: S3ControlClientTypes.Metrics.write(value:to:))
-        try writer["ReplicationTime"].write(value.replicationTime, with: S3ControlClientTypes.ReplicationTime.write(value:to:))
-        try writer["StorageClass"].write(value.storageClass)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Destination()
-        value.account = try reader["Account"].readIfPresent()
-        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
-        value.replicationTime = try reader["ReplicationTime"].readIfPresent(with: S3ControlClientTypes.ReplicationTime.read(from:))
-        value.accessControlTranslation = try reader["AccessControlTranslation"].readIfPresent(with: S3ControlClientTypes.AccessControlTranslation.read(from:))
-        value.encryptionConfiguration = try reader["EncryptionConfiguration"].readIfPresent(with: S3ControlClientTypes.EncryptionConfiguration.read(from:))
-        value.metrics = try reader["Metrics"].readIfPresent(with: S3ControlClientTypes.Metrics.read(from:))
-        value.storageClass = try reader["StorageClass"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.Metrics {
-
-    static func write(value: S3ControlClientTypes.Metrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["EventThreshold"].write(value.eventThreshold, with: S3ControlClientTypes.ReplicationTimeValue.write(value:to:))
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Metrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Metrics()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.eventThreshold = try reader["EventThreshold"].readIfPresent(with: S3ControlClientTypes.ReplicationTimeValue.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ReplicationTimeValue {
-
-    static func write(value: S3ControlClientTypes.ReplicationTimeValue?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Minutes"].write(value.minutes)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicationTimeValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ReplicationTimeValue()
-        value.minutes = try reader["Minutes"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.EncryptionConfiguration {
-
-    static func write(value: S3ControlClientTypes.EncryptionConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["ReplicaKmsKeyID"].write(value.replicaKmsKeyID)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.EncryptionConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.EncryptionConfiguration()
-        value.replicaKmsKeyID = try reader["ReplicaKmsKeyID"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AccessControlTranslation {
-
-    static func write(value: S3ControlClientTypes.AccessControlTranslation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Owner"].write(value.owner)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccessControlTranslation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AccessControlTranslation()
-        value.owner = try reader["Owner"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ReplicationTime {
-
-    static func write(value: S3ControlClientTypes.ReplicationTime?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-        try writer["Time"].write(value.time, with: S3ControlClientTypes.ReplicationTimeValue.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicationTime {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ReplicationTime()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.time = try reader["Time"].readIfPresent(with: S3ControlClientTypes.ReplicationTimeValue.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ExistingObjectReplication {
-
-    static func write(value: S3ControlClientTypes.ExistingObjectReplication?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ExistingObjectReplication {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ExistingObjectReplication()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension S3ControlClientTypes.SourceSelectionCriteria {
-
-    static func write(value: S3ControlClientTypes.SourceSelectionCriteria?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["ReplicaModifications"].write(value.replicaModifications, with: S3ControlClientTypes.ReplicaModifications.write(value:to:))
-        try writer["SseKmsEncryptedObjects"].write(value.sseKmsEncryptedObjects, with: S3ControlClientTypes.SseKmsEncryptedObjects.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SourceSelectionCriteria {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.SourceSelectionCriteria()
-        value.sseKmsEncryptedObjects = try reader["SseKmsEncryptedObjects"].readIfPresent(with: S3ControlClientTypes.SseKmsEncryptedObjects.read(from:))
-        value.replicaModifications = try reader["ReplicaModifications"].readIfPresent(with: S3ControlClientTypes.ReplicaModifications.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ReplicaModifications {
-
-    static func write(value: S3ControlClientTypes.ReplicaModifications?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicaModifications {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ReplicaModifications()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension S3ControlClientTypes.SseKmsEncryptedObjects {
-
-    static func write(value: S3ControlClientTypes.SseKmsEncryptedObjects?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SseKmsEncryptedObjects {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.SseKmsEncryptedObjects()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        var value = S3ControlClientTypes.ReplicationRuleAndOperator()
+        value.`prefix` = try reader["Prefix"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -14577,185 +15322,68 @@ extension S3ControlClientTypes.ReplicationRuleFilter {
     }
 }
 
-extension S3ControlClientTypes.ReplicationRuleAndOperator {
+extension S3ControlClientTypes.ReplicationTime {
 
-    static func write(value: S3ControlClientTypes.ReplicationRuleAndOperator?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.ReplicationTime?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Prefix"].write(value.`prefix`)
-        try writer["Tags"].writeList(value.tags, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Status"].write(value.status)
+        try writer["Time"].write(value.time, with: S3ControlClientTypes.ReplicationTimeValue.write(value:to:))
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicationRuleAndOperator {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicationTime {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ReplicationRuleAndOperator()
-        value.`prefix` = try reader["Prefix"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = S3ControlClientTypes.ReplicationTime()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.time = try reader["Time"].readIfPresent(with: S3ControlClientTypes.ReplicationTimeValue.read(from:))
         return value
     }
 }
 
-extension S3ControlClientTypes.Credentials {
+extension S3ControlClientTypes.ReplicationTimeValue {
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Credentials {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Credentials()
-        value.accessKeyId = try reader["AccessKeyId"].readIfPresent()
-        value.secretAccessKey = try reader["SecretAccessKey"].readIfPresent()
-        value.sessionToken = try reader["SessionToken"].readIfPresent()
-        value.expiration = try reader["Expiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension S3ControlClientTypes.MultiRegionAccessPointReport {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointReport {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MultiRegionAccessPointReport()
-        value.name = try reader["Name"].readIfPresent()
-        value.alias = try reader["Alias"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.publicAccessBlock = try reader["PublicAccessBlock"].readIfPresent(with: S3ControlClientTypes.PublicAccessBlockConfiguration.read(from:))
-        value.status = try reader["Status"].readIfPresent()
-        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.RegionReport.read(from:), memberNodeInfo: "Region", isFlattened: false)
-        return value
-    }
-}
-
-extension S3ControlClientTypes.RegionReport {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.RegionReport {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.RegionReport()
-        value.bucket = try reader["Bucket"].readIfPresent()
-        value.region = try reader["Region"].readIfPresent()
-        value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.MultiRegionAccessPointPolicyDocument {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointPolicyDocument {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MultiRegionAccessPointPolicyDocument()
-        value.established = try reader["Established"].readIfPresent(with: S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy.read(from:))
-        value.proposed = try reader["Proposed"].readIfPresent(with: S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ProposedMultiRegionAccessPointPolicy()
-        value.policy = try reader["Policy"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.EstablishedMultiRegionAccessPointPolicy()
-        value.policy = try reader["Policy"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.MultiRegionAccessPointRoute {
-
-    static func write(value: S3ControlClientTypes.MultiRegionAccessPointRoute?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.ReplicationTimeValue?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Bucket"].write(value.bucket)
-        try writer["Region"].write(value.region)
-        try writer["TrafficDialPercentage"].write(value.trafficDialPercentage)
+        try writer["Minutes"].write(value.minutes)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MultiRegionAccessPointRoute {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ReplicationTimeValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MultiRegionAccessPointRoute()
-        value.bucket = try reader["Bucket"].readIfPresent()
-        value.region = try reader["Region"].readIfPresent()
-        value.trafficDialPercentage = try reader["TrafficDialPercentage"].readIfPresent() ?? 0
+        var value = S3ControlClientTypes.ReplicationTimeValue()
+        value.minutes = try reader["Minutes"].readIfPresent()
         return value
     }
 }
 
-extension S3ControlClientTypes.StorageLensConfiguration {
+extension S3ControlClientTypes.S3AccessControlList {
 
-    static func write(value: S3ControlClientTypes.StorageLensConfiguration?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.S3AccessControlList?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["AccountLevel"].write(value.accountLevel, with: S3ControlClientTypes.AccountLevel.write(value:to:))
-        try writer["AwsOrg"].write(value.awsOrg, with: S3ControlClientTypes.StorageLensAwsOrg.write(value:to:))
-        try writer["DataExport"].write(value.dataExport, with: S3ControlClientTypes.StorageLensDataExport.write(value:to:))
-        try writer["Exclude"].write(value.exclude, with: S3ControlClientTypes.Exclude.write(value:to:))
-        try writer["Id"].write(value.id)
-        try writer["Include"].write(value.include, with: S3ControlClientTypes.Include.write(value:to:))
-        try writer["IsEnabled"].write(value.isEnabled)
-        try writer["StorageLensArn"].write(value.storageLensArn)
+        try writer["Grants"].writeList(value.grants, memberWritingClosure: S3ControlClientTypes.S3Grant.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Owner"].write(value.owner, with: S3ControlClientTypes.S3ObjectOwner.write(value:to:))
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensConfiguration {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3AccessControlList {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensConfiguration()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.accountLevel = try reader["AccountLevel"].readIfPresent(with: S3ControlClientTypes.AccountLevel.read(from:))
-        value.include = try reader["Include"].readIfPresent(with: S3ControlClientTypes.Include.read(from:))
-        value.exclude = try reader["Exclude"].readIfPresent(with: S3ControlClientTypes.Exclude.read(from:))
-        value.dataExport = try reader["DataExport"].readIfPresent(with: S3ControlClientTypes.StorageLensDataExport.read(from:))
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
-        value.awsOrg = try reader["AwsOrg"].readIfPresent(with: S3ControlClientTypes.StorageLensAwsOrg.read(from:))
-        value.storageLensArn = try reader["StorageLensArn"].readIfPresent()
+        var value = S3ControlClientTypes.S3AccessControlList()
+        value.owner = try reader["Owner"].readIfPresent(with: S3ControlClientTypes.S3ObjectOwner.read(from:))
+        value.grants = try reader["Grants"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Grant.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension S3ControlClientTypes.StorageLensAwsOrg {
+extension S3ControlClientTypes.S3AccessControlPolicy {
 
-    static func write(value: S3ControlClientTypes.StorageLensAwsOrg?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.S3AccessControlPolicy?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Arn"].write(value.arn)
+        try writer["AccessControlList"].write(value.accessControlList, with: S3ControlClientTypes.S3AccessControlList.write(value:to:))
+        try writer["CannedAccessControlList"].write(value.cannedAccessControlList)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensAwsOrg {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3AccessControlPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensAwsOrg()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.StorageLensDataExport {
-
-    static func write(value: S3ControlClientTypes.StorageLensDataExport?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["CloudWatchMetrics"].write(value.cloudWatchMetrics, with: S3ControlClientTypes.CloudWatchMetrics.write(value:to:))
-        try writer["S3BucketDestination"].write(value.s3BucketDestination, with: S3ControlClientTypes.S3BucketDestination.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensDataExport {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensDataExport()
-        value.s3BucketDestination = try reader["S3BucketDestination"].readIfPresent(with: S3ControlClientTypes.S3BucketDestination.read(from:))
-        value.cloudWatchMetrics = try reader["CloudWatchMetrics"].readIfPresent(with: S3ControlClientTypes.CloudWatchMetrics.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.CloudWatchMetrics {
-
-    static func write(value: S3ControlClientTypes.CloudWatchMetrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["IsEnabled"].write(value.isEnabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.CloudWatchMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.CloudWatchMetrics()
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        var value = S3ControlClientTypes.S3AccessControlPolicy()
+        value.accessControlList = try reader["AccessControlList"].readIfPresent(with: S3ControlClientTypes.S3AccessControlList.read(from:))
+        value.cannedAccessControlList = try reader["CannedAccessControlList"].readIfPresent()
         return value
     }
 }
@@ -14785,20 +15413,510 @@ extension S3ControlClientTypes.S3BucketDestination {
     }
 }
 
-extension S3ControlClientTypes.StorageLensDataExportEncryption {
+extension S3ControlClientTypes.S3ComputeObjectChecksumOperation {
 
-    static func write(value: S3ControlClientTypes.StorageLensDataExportEncryption?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.S3ComputeObjectChecksumOperation?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["SSE-KMS"].write(value.ssekms, with: S3ControlClientTypes.SSEKMS.write(value:to:))
-        try writer["SSE-S3"].write(value.sses3, with: S3ControlClientTypes.SSES3.write(value:to:))
+        try writer["ChecksumAlgorithm"].write(value.checksumAlgorithm)
+        try writer["ChecksumType"].write(value.checksumType)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensDataExportEncryption {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ComputeObjectChecksumOperation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensDataExportEncryption()
-        value.sses3 = try reader["SSE-S3"].readIfPresent(with: S3ControlClientTypes.SSES3.read(from:))
-        value.ssekms = try reader["SSE-KMS"].readIfPresent(with: S3ControlClientTypes.SSEKMS.read(from:))
+        var value = S3ControlClientTypes.S3ComputeObjectChecksumOperation()
+        value.checksumAlgorithm = try reader["ChecksumAlgorithm"].readIfPresent()
+        value.checksumType = try reader["ChecksumType"].readIfPresent()
         return value
+    }
+}
+
+extension S3ControlClientTypes.S3CopyObjectOperation {
+
+    static func write(value: S3ControlClientTypes.S3CopyObjectOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["AccessControlGrants"].writeList(value.accessControlGrants, memberWritingClosure: S3ControlClientTypes.S3Grant.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AnnotationDirective"].write(value.annotationDirective)
+        try writer["BucketKeyEnabled"].write(value.bucketKeyEnabled)
+        try writer["CannedAccessControlList"].write(value.cannedAccessControlList)
+        try writer["ChecksumAlgorithm"].write(value.checksumAlgorithm)
+        try writer["MetadataDirective"].write(value.metadataDirective)
+        try writer["ModifiedSinceConstraint"].writeTimestamp(value.modifiedSinceConstraint, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["NewObjectMetadata"].write(value.newObjectMetadata, with: S3ControlClientTypes.S3ObjectMetadata.write(value:to:))
+        try writer["NewObjectTagging"].writeList(value.newObjectTagging, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ObjectLockEventHold"].write(value.objectLockEventHold)
+        try writer["ObjectLockEventHoldDuration"].write(value.objectLockEventHoldDuration, with: S3ControlClientTypes.S3ObjectLockEventHoldDuration.write(value:to:))
+        try writer["ObjectLockLegalHoldStatus"].write(value.objectLockLegalHoldStatus)
+        try writer["ObjectLockMode"].write(value.objectLockMode)
+        try writer["ObjectLockRetainUntilDate"].writeTimestamp(value.objectLockRetainUntilDate, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["RedirectLocation"].write(value.redirectLocation)
+        try writer["RequesterPays"].write(value.requesterPays)
+        try writer["SSEAwsKmsKeyId"].write(value.sseAwsKmsKeyId)
+        try writer["StorageClass"].write(value.storageClass)
+        try writer["TargetKeyPrefix"].write(value.targetKeyPrefix)
+        try writer["TargetResource"].write(value.targetResource)
+        try writer["UnModifiedSinceConstraint"].writeTimestamp(value.unModifiedSinceConstraint, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3CopyObjectOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3CopyObjectOperation()
+        value.targetResource = try reader["TargetResource"].readIfPresent()
+        value.cannedAccessControlList = try reader["CannedAccessControlList"].readIfPresent()
+        value.accessControlGrants = try reader["AccessControlGrants"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Grant.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metadataDirective = try reader["MetadataDirective"].readIfPresent()
+        value.annotationDirective = try reader["AnnotationDirective"].readIfPresent()
+        value.modifiedSinceConstraint = try reader["ModifiedSinceConstraint"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.newObjectMetadata = try reader["NewObjectMetadata"].readIfPresent(with: S3ControlClientTypes.S3ObjectMetadata.read(from:))
+        value.newObjectTagging = try reader["NewObjectTagging"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.redirectLocation = try reader["RedirectLocation"].readIfPresent()
+        value.requesterPays = try reader["RequesterPays"].readIfPresent() ?? false
+        value.storageClass = try reader["StorageClass"].readIfPresent()
+        value.unModifiedSinceConstraint = try reader["UnModifiedSinceConstraint"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.sseAwsKmsKeyId = try reader["SSEAwsKmsKeyId"].readIfPresent()
+        value.targetKeyPrefix = try reader["TargetKeyPrefix"].readIfPresent()
+        value.objectLockLegalHoldStatus = try reader["ObjectLockLegalHoldStatus"].readIfPresent()
+        value.objectLockMode = try reader["ObjectLockMode"].readIfPresent()
+        value.objectLockRetainUntilDate = try reader["ObjectLockRetainUntilDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.bucketKeyEnabled = try reader["BucketKeyEnabled"].readIfPresent() ?? false
+        value.checksumAlgorithm = try reader["ChecksumAlgorithm"].readIfPresent()
+        value.objectLockEventHold = try reader["ObjectLockEventHold"].readIfPresent()
+        value.objectLockEventHoldDuration = try reader["ObjectLockEventHoldDuration"].readIfPresent(with: S3ControlClientTypes.S3ObjectLockEventHoldDuration.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3DeleteObjectTaggingOperation {
+
+    static func write(value: S3ControlClientTypes.S3DeleteObjectTaggingOperation?, to writer: SmithyXML.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3DeleteObjectTaggingOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return S3ControlClientTypes.S3DeleteObjectTaggingOperation()
+    }
+}
+
+extension S3ControlClientTypes.S3GeneratedManifestDescriptor {
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3GeneratedManifestDescriptor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3GeneratedManifestDescriptor()
+        value.format = try reader["Format"].readIfPresent()
+        value.location = try reader["Location"].readIfPresent(with: S3ControlClientTypes.JobManifestLocation.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3Grant {
+
+    static func write(value: S3ControlClientTypes.S3Grant?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Grantee"].write(value.grantee, with: S3ControlClientTypes.S3Grantee.write(value:to:))
+        try writer["Permission"].write(value.permission)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Grant {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3Grant()
+        value.grantee = try reader["Grantee"].readIfPresent(with: S3ControlClientTypes.S3Grantee.read(from:))
+        value.permission = try reader["Permission"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3Grantee {
+
+    static func write(value: S3ControlClientTypes.S3Grantee?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["DisplayName"].write(value.displayName)
+        try writer["Identifier"].write(value.identifier)
+        try writer["TypeIdentifier"].write(value.typeIdentifier)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Grantee {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3Grantee()
+        value.typeIdentifier = try reader["TypeIdentifier"].readIfPresent()
+        value.identifier = try reader["Identifier"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3InitiateRestoreObjectOperation {
+
+    static func write(value: S3ControlClientTypes.S3InitiateRestoreObjectOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ExpirationInDays"].write(value.expirationInDays)
+        try writer["GlacierJobTier"].write(value.glacierJobTier)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3InitiateRestoreObjectOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3InitiateRestoreObjectOperation()
+        value.expirationInDays = try reader["ExpirationInDays"].readIfPresent()
+        value.glacierJobTier = try reader["GlacierJobTier"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3JobManifestGenerator {
+
+    static func write(value: S3ControlClientTypes.S3JobManifestGenerator?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["EnableManifestOutput"].write(value.enableManifestOutput)
+        try writer["ExpectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["Filter"].write(value.filter, with: S3ControlClientTypes.JobManifestGeneratorFilter.write(value:to:))
+        try writer["ManifestOutputLocation"].write(value.manifestOutputLocation, with: S3ControlClientTypes.S3ManifestOutputLocation.write(value:to:))
+        try writer["SourceBucket"].write(value.sourceBucket)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3JobManifestGenerator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3JobManifestGenerator()
+        value.expectedBucketOwner = try reader["ExpectedBucketOwner"].readIfPresent()
+        value.sourceBucket = try reader["SourceBucket"].readIfPresent() ?? ""
+        value.manifestOutputLocation = try reader["ManifestOutputLocation"].readIfPresent(with: S3ControlClientTypes.S3ManifestOutputLocation.read(from:))
+        value.filter = try reader["Filter"].readIfPresent(with: S3ControlClientTypes.JobManifestGeneratorFilter.read(from:))
+        value.enableManifestOutput = try reader["EnableManifestOutput"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ManifestOutputLocation {
+
+    static func write(value: S3ControlClientTypes.S3ManifestOutputLocation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["ExpectedManifestBucketOwner"].write(value.expectedManifestBucketOwner)
+        try writer["ManifestEncryption"].write(value.manifestEncryption, with: S3ControlClientTypes.GeneratedManifestEncryption.write(value:to:))
+        try writer["ManifestFormat"].write(value.manifestFormat)
+        try writer["ManifestPrefix"].write(value.manifestPrefix)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ManifestOutputLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3ManifestOutputLocation()
+        value.expectedManifestBucketOwner = try reader["ExpectedManifestBucketOwner"].readIfPresent()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.manifestPrefix = try reader["ManifestPrefix"].readIfPresent()
+        value.manifestEncryption = try reader["ManifestEncryption"].readIfPresent(with: S3ControlClientTypes.GeneratedManifestEncryption.read(from:))
+        value.manifestFormat = try reader["ManifestFormat"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ObjectLockEventHoldDuration {
+
+    static func write(value: S3ControlClientTypes.S3ObjectLockEventHoldDuration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Days"].write(value.days)
+        try writer["Years"].write(value.years)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectLockEventHoldDuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3ObjectLockEventHoldDuration()
+        value.days = try reader["Days"].readIfPresent()
+        value.years = try reader["Years"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ObjectLockLegalHold {
+
+    static func write(value: S3ControlClientTypes.S3ObjectLockLegalHold?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectLockLegalHold {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3ObjectLockLegalHold()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration {
+
+    static func write(value: S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Days"].write(value.days)
+        try writer["Years"].write(value.years)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration()
+        value.days = try reader["Days"].readIfPresent()
+        value.years = try reader["Years"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ObjectMetadata {
+
+    static func write(value: S3ControlClientTypes.S3ObjectMetadata?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["CacheControl"].write(value.cacheControl)
+        try writer["ContentDisposition"].write(value.contentDisposition)
+        try writer["ContentEncoding"].write(value.contentEncoding)
+        try writer["ContentLanguage"].write(value.contentLanguage)
+        try writer["ContentLength"].write(value.contentLength)
+        try writer["ContentMD5"].write(value.contentMD5)
+        try writer["ContentType"].write(value.contentType)
+        try writer["HttpExpiresDate"].writeTimestamp(value.httpExpiresDate, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["RequesterCharged"].write(value.requesterCharged)
+        try writer["SSEAlgorithm"].write(value.sseAlgorithm)
+        try writer["UserMetadata"].writeMap(value.userMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3ObjectMetadata()
+        value.cacheControl = try reader["CacheControl"].readIfPresent()
+        value.contentDisposition = try reader["ContentDisposition"].readIfPresent()
+        value.contentEncoding = try reader["ContentEncoding"].readIfPresent()
+        value.contentLanguage = try reader["ContentLanguage"].readIfPresent()
+        value.userMetadata = try reader["UserMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.contentLength = try reader["ContentLength"].readIfPresent()
+        value.contentMD5 = try reader["ContentMD5"].readIfPresent()
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.httpExpiresDate = try reader["HttpExpiresDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.requesterCharged = try reader["RequesterCharged"].readIfPresent() ?? false
+        value.sseAlgorithm = try reader["SSEAlgorithm"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ObjectOwner {
+
+    static func write(value: S3ControlClientTypes.S3ObjectOwner?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["DisplayName"].write(value.displayName)
+        try writer["ID"].write(value.id)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ObjectOwner {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3ObjectOwner()
+        value.id = try reader["ID"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3ReplicateObjectOperation {
+
+    static func write(value: S3ControlClientTypes.S3ReplicateObjectOperation?, to writer: SmithyXML.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3ReplicateObjectOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return S3ControlClientTypes.S3ReplicateObjectOperation()
+    }
+}
+
+extension S3ControlClientTypes.S3Retention {
+
+    static func write(value: S3ControlClientTypes.S3Retention?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["EventHold"].write(value.eventHold)
+        try writer["EventHoldDuration"].write(value.eventHoldDuration, with: S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration.write(value:to:))
+        try writer["Mode"].write(value.mode)
+        try writer["RetainUntilDate"].writeTimestamp(value.retainUntilDate, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Retention {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3Retention()
+        value.retainUntilDate = try reader["RetainUntilDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.mode = try reader["Mode"].readIfPresent()
+        value.eventHold = try reader["EventHold"].readIfPresent()
+        value.eventHoldDuration = try reader["EventHoldDuration"].readIfPresent(with: S3ControlClientTypes.S3ObjectLockRetentionEventHoldDuration.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3SetObjectAclOperation {
+
+    static func write(value: S3ControlClientTypes.S3SetObjectAclOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["AccessControlPolicy"].write(value.accessControlPolicy, with: S3ControlClientTypes.S3AccessControlPolicy.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectAclOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3SetObjectAclOperation()
+        value.accessControlPolicy = try reader["AccessControlPolicy"].readIfPresent(with: S3ControlClientTypes.S3AccessControlPolicy.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3SetObjectLegalHoldOperation {
+
+    static func write(value: S3ControlClientTypes.S3SetObjectLegalHoldOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["LegalHold"].write(value.legalHold, with: S3ControlClientTypes.S3ObjectLockLegalHold.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectLegalHoldOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3SetObjectLegalHoldOperation()
+        value.legalHold = try reader["LegalHold"].readIfPresent(with: S3ControlClientTypes.S3ObjectLockLegalHold.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3SetObjectRetentionOperation {
+
+    static func write(value: S3ControlClientTypes.S3SetObjectRetentionOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["BypassGovernanceRetention"].write(value.bypassGovernanceRetention)
+        try writer["Retention"].write(value.retention, with: S3ControlClientTypes.S3Retention.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectRetentionOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3SetObjectRetentionOperation()
+        value.bypassGovernanceRetention = try reader["BypassGovernanceRetention"].readIfPresent()
+        value.retention = try reader["Retention"].readIfPresent(with: S3ControlClientTypes.S3Retention.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3SetObjectTaggingOperation {
+
+    static func write(value: S3ControlClientTypes.S3SetObjectTaggingOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["TagSet"].writeList(value.tagSet, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3SetObjectTaggingOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3SetObjectTaggingOperation()
+        value.tagSet = try reader["TagSet"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3Tag {
+
+    static func write(value: S3ControlClientTypes.S3Tag?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3UpdateObjectEncryptionOperation {
+
+    static func write(value: S3ControlClientTypes.S3UpdateObjectEncryptionOperation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ObjectEncryption"].write(value.objectEncryption, with: S3ControlClientTypes.ObjectEncryption.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3UpdateObjectEncryptionOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3UpdateObjectEncryptionOperation()
+        value.objectEncryption = try reader["ObjectEncryption"].readIfPresent(with: S3ControlClientTypes.ObjectEncryption.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS {
+
+    static func write(value: S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["BucketKeyEnabled"].write(value.bucketKeyEnabled)
+        try writer["KMSKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.S3UpdateObjectEncryptionSSEKMS()
+        value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent() ?? ""
+        value.bucketKeyEnabled = try reader["BucketKeyEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.Scope {
+
+    static func write(value: S3ControlClientTypes.Scope?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<S3ControlClientTypes.ScopePermission>().write(value:to:), memberNodeInfo: "Permission", isFlattened: false)
+        try writer["Prefixes"].writeList(value.prefixes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Prefix", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Scope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Scope()
+        value.prefixes = try reader["Prefixes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Prefix", isFlattened: false)
+        value.permissions = try reader["Permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<S3ControlClientTypes.ScopePermission>().read(from:), memberNodeInfo: "Permission", isFlattened: false)
+        return value
+    }
+}
+
+extension S3ControlClientTypes.SelectionCriteria {
+
+    static func write(value: S3ControlClientTypes.SelectionCriteria?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Delimiter"].write(value.delimiter)
+        try writer["MaxDepth"].write(value.maxDepth)
+        try writer["MinStorageBytesPercentage"].write(value.minStorageBytesPercentage)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SelectionCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.SelectionCriteria()
+        value.delimiter = try reader["Delimiter"].readIfPresent()
+        value.maxDepth = try reader["MaxDepth"].readIfPresent()
+        value.minStorageBytesPercentage = try reader["MinStorageBytesPercentage"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.SourceSelectionCriteria {
+
+    static func write(value: S3ControlClientTypes.SourceSelectionCriteria?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ReplicaModifications"].write(value.replicaModifications, with: S3ControlClientTypes.ReplicaModifications.write(value:to:))
+        try writer["SseKmsEncryptedObjects"].write(value.sseKmsEncryptedObjects, with: S3ControlClientTypes.SseKmsEncryptedObjects.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SourceSelectionCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.SourceSelectionCriteria()
+        value.sseKmsEncryptedObjects = try reader["SseKmsEncryptedObjects"].readIfPresent(with: S3ControlClientTypes.SseKmsEncryptedObjects.read(from:))
+        value.replicaModifications = try reader["ReplicaModifications"].readIfPresent(with: S3ControlClientTypes.ReplicaModifications.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.SSECFilter {
+
+    static func write(value: S3ControlClientTypes.SSECFilter?, to writer: SmithyXML.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSECFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return S3ControlClientTypes.SSECFilter()
     }
 }
 
@@ -14817,6 +15935,53 @@ extension S3ControlClientTypes.SSEKMS {
     }
 }
 
+extension S3ControlClientTypes.SseKmsEncryptedObjects {
+
+    static func write(value: S3ControlClientTypes.SseKmsEncryptedObjects?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SseKmsEncryptedObjects {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.SseKmsEncryptedObjects()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension S3ControlClientTypes.SSEKMSEncryption {
+
+    static func write(value: S3ControlClientTypes.SSEKMSEncryption?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["KeyId"].write(value.keyId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSEKMSEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.SSEKMSEncryption()
+        value.keyId = try reader["KeyId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension S3ControlClientTypes.SSEKMSFilter {
+
+    static func write(value: S3ControlClientTypes.SSEKMSFilter?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["BucketKeyEnabled"].write(value.bucketKeyEnabled)
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSEKMSFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.SSEKMSFilter()
+        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
+        value.bucketKeyEnabled = try reader["BucketKeyEnabled"].readIfPresent()
+        return value
+    }
+}
+
 extension S3ControlClientTypes.SSES3 {
 
     static func write(value: S3ControlClientTypes.SSES3?, to writer: SmithyXML.Writer) throws {
@@ -14830,61 +15995,198 @@ extension S3ControlClientTypes.SSES3 {
     }
 }
 
-extension S3ControlClientTypes.Exclude {
+extension S3ControlClientTypes.SSES3Encryption {
 
-    static func write(value: S3ControlClientTypes.Exclude?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Buckets"].writeList(value.buckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Arn", isFlattened: false)
-        try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Region", isFlattened: false)
+    static func write(value: S3ControlClientTypes.SSES3Encryption?, to writer: SmithyXML.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Exclude {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSES3Encryption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Exclude()
-        value.buckets = try reader["Buckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Arn", isFlattened: false)
-        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Region", isFlattened: false)
+        return S3ControlClientTypes.SSES3Encryption()
+    }
+}
+
+extension S3ControlClientTypes.SSES3Filter {
+
+    static func write(value: S3ControlClientTypes.SSES3Filter?, to writer: SmithyXML.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SSES3Filter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return S3ControlClientTypes.SSES3Filter()
+    }
+}
+
+extension S3ControlClientTypes.StorageLensAwsOrg {
+
+    static func write(value: S3ControlClientTypes.StorageLensAwsOrg?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensAwsOrg {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.StorageLensAwsOrg()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension S3ControlClientTypes.Include {
+extension S3ControlClientTypes.StorageLensConfiguration {
 
-    static func write(value: S3ControlClientTypes.Include?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.StorageLensConfiguration?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Buckets"].writeList(value.buckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Arn", isFlattened: false)
-        try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Region", isFlattened: false)
+        try writer["AccountLevel"].write(value.accountLevel, with: S3ControlClientTypes.AccountLevel.write(value:to:))
+        try writer["AwsOrg"].write(value.awsOrg, with: S3ControlClientTypes.StorageLensAwsOrg.write(value:to:))
+        try writer["DataExport"].write(value.dataExport, with: S3ControlClientTypes.StorageLensDataExport.write(value:to:))
+        try writer["Exclude"].write(value.exclude, with: S3ControlClientTypes.Exclude.write(value:to:))
+        try writer["ExpandedPrefixesDataExport"].write(value.expandedPrefixesDataExport, with: S3ControlClientTypes.StorageLensExpandedPrefixesDataExport.write(value:to:))
+        try writer["Id"].write(value.id)
+        try writer["Include"].write(value.include, with: S3ControlClientTypes.Include.write(value:to:))
+        try writer["IsEnabled"].write(value.isEnabled)
+        try writer["PrefixDelimiter"].write(value.prefixDelimiter)
+        try writer["StorageLensArn"].write(value.storageLensArn)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Include {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.Include()
-        value.buckets = try reader["Buckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Arn", isFlattened: false)
-        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Region", isFlattened: false)
+        var value = S3ControlClientTypes.StorageLensConfiguration()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.accountLevel = try reader["AccountLevel"].readIfPresent(with: S3ControlClientTypes.AccountLevel.read(from:))
+        value.include = try reader["Include"].readIfPresent(with: S3ControlClientTypes.Include.read(from:))
+        value.exclude = try reader["Exclude"].readIfPresent(with: S3ControlClientTypes.Exclude.read(from:))
+        value.dataExport = try reader["DataExport"].readIfPresent(with: S3ControlClientTypes.StorageLensDataExport.read(from:))
+        value.expandedPrefixesDataExport = try reader["ExpandedPrefixesDataExport"].readIfPresent(with: S3ControlClientTypes.StorageLensExpandedPrefixesDataExport.read(from:))
+        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        value.awsOrg = try reader["AwsOrg"].readIfPresent(with: S3ControlClientTypes.StorageLensAwsOrg.read(from:))
+        value.storageLensArn = try reader["StorageLensArn"].readIfPresent()
+        value.prefixDelimiter = try reader["PrefixDelimiter"].readIfPresent()
         return value
     }
 }
 
-extension S3ControlClientTypes.AccountLevel {
+extension S3ControlClientTypes.StorageLensDataExport {
 
-    static func write(value: S3ControlClientTypes.AccountLevel?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.StorageLensDataExport?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["ActivityMetrics"].write(value.activityMetrics, with: S3ControlClientTypes.ActivityMetrics.write(value:to:))
-        try writer["AdvancedCostOptimizationMetrics"].write(value.advancedCostOptimizationMetrics, with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.write(value:to:))
-        try writer["AdvancedDataProtectionMetrics"].write(value.advancedDataProtectionMetrics, with: S3ControlClientTypes.AdvancedDataProtectionMetrics.write(value:to:))
-        try writer["BucketLevel"].write(value.bucketLevel, with: S3ControlClientTypes.BucketLevel.write(value:to:))
-        try writer["DetailedStatusCodesMetrics"].write(value.detailedStatusCodesMetrics, with: S3ControlClientTypes.DetailedStatusCodesMetrics.write(value:to:))
-        try writer["StorageLensGroupLevel"].write(value.storageLensGroupLevel, with: S3ControlClientTypes.StorageLensGroupLevel.write(value:to:))
+        try writer["CloudWatchMetrics"].write(value.cloudWatchMetrics, with: S3ControlClientTypes.CloudWatchMetrics.write(value:to:))
+        try writer["S3BucketDestination"].write(value.s3BucketDestination, with: S3ControlClientTypes.S3BucketDestination.write(value:to:))
+        try writer["StorageLensTableDestination"].write(value.storageLensTableDestination, with: S3ControlClientTypes.StorageLensTableDestination.write(value:to:))
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccountLevel {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensDataExport {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AccountLevel()
-        value.activityMetrics = try reader["ActivityMetrics"].readIfPresent(with: S3ControlClientTypes.ActivityMetrics.read(from:))
-        value.bucketLevel = try reader["BucketLevel"].readIfPresent(with: S3ControlClientTypes.BucketLevel.read(from:))
-        value.advancedCostOptimizationMetrics = try reader["AdvancedCostOptimizationMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.read(from:))
-        value.advancedDataProtectionMetrics = try reader["AdvancedDataProtectionMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedDataProtectionMetrics.read(from:))
-        value.detailedStatusCodesMetrics = try reader["DetailedStatusCodesMetrics"].readIfPresent(with: S3ControlClientTypes.DetailedStatusCodesMetrics.read(from:))
-        value.storageLensGroupLevel = try reader["StorageLensGroupLevel"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupLevel.read(from:))
+        var value = S3ControlClientTypes.StorageLensDataExport()
+        value.s3BucketDestination = try reader["S3BucketDestination"].readIfPresent(with: S3ControlClientTypes.S3BucketDestination.read(from:))
+        value.cloudWatchMetrics = try reader["CloudWatchMetrics"].readIfPresent(with: S3ControlClientTypes.CloudWatchMetrics.read(from:))
+        value.storageLensTableDestination = try reader["StorageLensTableDestination"].readIfPresent(with: S3ControlClientTypes.StorageLensTableDestination.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.StorageLensDataExportEncryption {
+
+    static func write(value: S3ControlClientTypes.StorageLensDataExportEncryption?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["SSE-KMS"].write(value.ssekms, with: S3ControlClientTypes.SSEKMS.write(value:to:))
+        try writer["SSE-S3"].write(value.sses3, with: S3ControlClientTypes.SSES3.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensDataExportEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.StorageLensDataExportEncryption()
+        value.sses3 = try reader["SSE-S3"].readIfPresent(with: S3ControlClientTypes.SSES3.read(from:))
+        value.ssekms = try reader["SSE-KMS"].readIfPresent(with: S3ControlClientTypes.SSEKMS.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.StorageLensExpandedPrefixesDataExport {
+
+    static func write(value: S3ControlClientTypes.StorageLensExpandedPrefixesDataExport?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["S3BucketDestination"].write(value.s3BucketDestination, with: S3ControlClientTypes.S3BucketDestination.write(value:to:))
+        try writer["StorageLensTableDestination"].write(value.storageLensTableDestination, with: S3ControlClientTypes.StorageLensTableDestination.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensExpandedPrefixesDataExport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.StorageLensExpandedPrefixesDataExport()
+        value.s3BucketDestination = try reader["S3BucketDestination"].readIfPresent(with: S3ControlClientTypes.S3BucketDestination.read(from:))
+        value.storageLensTableDestination = try reader["StorageLensTableDestination"].readIfPresent(with: S3ControlClientTypes.StorageLensTableDestination.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.StorageLensGroup {
+
+    static func write(value: S3ControlClientTypes.StorageLensGroup?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter, with: S3ControlClientTypes.StorageLensGroupFilter.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["StorageLensGroupArn"].write(value.storageLensGroupArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.StorageLensGroup()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.filter = try reader["Filter"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupFilter.read(from:))
+        value.storageLensGroupArn = try reader["StorageLensGroupArn"].readIfPresent()
+        return value
+    }
+}
+
+extension S3ControlClientTypes.StorageLensGroupAndOperator {
+
+    static func write(value: S3ControlClientTypes.StorageLensGroupAndOperator?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["MatchAnyPrefix"].writeList(value.matchAnyPrefix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Prefix", isFlattened: false)
+        try writer["MatchAnySuffix"].writeList(value.matchAnySuffix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Suffix", isFlattened: false)
+        try writer["MatchAnyTag"].writeList(value.matchAnyTag, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["MatchObjectAge"].write(value.matchObjectAge, with: S3ControlClientTypes.MatchObjectAge.write(value:to:))
+        try writer["MatchObjectSize"].write(value.matchObjectSize, with: S3ControlClientTypes.MatchObjectSize.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensGroupAndOperator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.StorageLensGroupAndOperator()
+        value.matchAnyPrefix = try reader["MatchAnyPrefix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Prefix", isFlattened: false)
+        value.matchAnySuffix = try reader["MatchAnySuffix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Suffix", isFlattened: false)
+        value.matchAnyTag = try reader["MatchAnyTag"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.matchObjectAge = try reader["MatchObjectAge"].readIfPresent(with: S3ControlClientTypes.MatchObjectAge.read(from:))
+        value.matchObjectSize = try reader["MatchObjectSize"].readIfPresent(with: S3ControlClientTypes.MatchObjectSize.read(from:))
+        return value
+    }
+}
+
+extension S3ControlClientTypes.StorageLensGroupFilter {
+
+    static func write(value: S3ControlClientTypes.StorageLensGroupFilter?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["And"].write(value.and, with: S3ControlClientTypes.StorageLensGroupAndOperator.write(value:to:))
+        try writer["MatchAnyPrefix"].writeList(value.matchAnyPrefix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Prefix", isFlattened: false)
+        try writer["MatchAnySuffix"].writeList(value.matchAnySuffix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Suffix", isFlattened: false)
+        try writer["MatchAnyTag"].writeList(value.matchAnyTag, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["MatchObjectAge"].write(value.matchObjectAge, with: S3ControlClientTypes.MatchObjectAge.write(value:to:))
+        try writer["MatchObjectSize"].write(value.matchObjectSize, with: S3ControlClientTypes.MatchObjectSize.write(value:to:))
+        try writer["Or"].write(value.or, with: S3ControlClientTypes.StorageLensGroupOrOperator.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensGroupFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.StorageLensGroupFilter()
+        value.matchAnyPrefix = try reader["MatchAnyPrefix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Prefix", isFlattened: false)
+        value.matchAnySuffix = try reader["MatchAnySuffix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Suffix", isFlattened: false)
+        value.matchAnyTag = try reader["MatchAnyTag"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.matchObjectAge = try reader["MatchObjectAge"].readIfPresent(with: S3ControlClientTypes.MatchObjectAge.read(from:))
+        value.matchObjectSize = try reader["MatchObjectSize"].readIfPresent(with: S3ControlClientTypes.MatchObjectSize.read(from:))
+        value.and = try reader["And"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupAndOperator.read(from:))
+        value.or = try reader["Or"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupOrOperator.read(from:))
         return value
     }
 }
@@ -14921,203 +16223,6 @@ extension S3ControlClientTypes.StorageLensGroupLevelSelectionCriteria {
     }
 }
 
-extension S3ControlClientTypes.DetailedStatusCodesMetrics {
-
-    static func write(value: S3ControlClientTypes.DetailedStatusCodesMetrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["IsEnabled"].write(value.isEnabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.DetailedStatusCodesMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.DetailedStatusCodesMetrics()
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AdvancedDataProtectionMetrics {
-
-    static func write(value: S3ControlClientTypes.AdvancedDataProtectionMetrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["IsEnabled"].write(value.isEnabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AdvancedDataProtectionMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AdvancedDataProtectionMetrics()
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AdvancedCostOptimizationMetrics {
-
-    static func write(value: S3ControlClientTypes.AdvancedCostOptimizationMetrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["IsEnabled"].write(value.isEnabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AdvancedCostOptimizationMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AdvancedCostOptimizationMetrics()
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension S3ControlClientTypes.BucketLevel {
-
-    static func write(value: S3ControlClientTypes.BucketLevel?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["ActivityMetrics"].write(value.activityMetrics, with: S3ControlClientTypes.ActivityMetrics.write(value:to:))
-        try writer["AdvancedCostOptimizationMetrics"].write(value.advancedCostOptimizationMetrics, with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.write(value:to:))
-        try writer["AdvancedDataProtectionMetrics"].write(value.advancedDataProtectionMetrics, with: S3ControlClientTypes.AdvancedDataProtectionMetrics.write(value:to:))
-        try writer["DetailedStatusCodesMetrics"].write(value.detailedStatusCodesMetrics, with: S3ControlClientTypes.DetailedStatusCodesMetrics.write(value:to:))
-        try writer["PrefixLevel"].write(value.prefixLevel, with: S3ControlClientTypes.PrefixLevel.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.BucketLevel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.BucketLevel()
-        value.activityMetrics = try reader["ActivityMetrics"].readIfPresent(with: S3ControlClientTypes.ActivityMetrics.read(from:))
-        value.prefixLevel = try reader["PrefixLevel"].readIfPresent(with: S3ControlClientTypes.PrefixLevel.read(from:))
-        value.advancedCostOptimizationMetrics = try reader["AdvancedCostOptimizationMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedCostOptimizationMetrics.read(from:))
-        value.advancedDataProtectionMetrics = try reader["AdvancedDataProtectionMetrics"].readIfPresent(with: S3ControlClientTypes.AdvancedDataProtectionMetrics.read(from:))
-        value.detailedStatusCodesMetrics = try reader["DetailedStatusCodesMetrics"].readIfPresent(with: S3ControlClientTypes.DetailedStatusCodesMetrics.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.PrefixLevel {
-
-    static func write(value: S3ControlClientTypes.PrefixLevel?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["StorageMetrics"].write(value.storageMetrics, with: S3ControlClientTypes.PrefixLevelStorageMetrics.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PrefixLevel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.PrefixLevel()
-        value.storageMetrics = try reader["StorageMetrics"].readIfPresent(with: S3ControlClientTypes.PrefixLevelStorageMetrics.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.PrefixLevelStorageMetrics {
-
-    static func write(value: S3ControlClientTypes.PrefixLevelStorageMetrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["IsEnabled"].write(value.isEnabled)
-        try writer["SelectionCriteria"].write(value.selectionCriteria, with: S3ControlClientTypes.SelectionCriteria.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.PrefixLevelStorageMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.PrefixLevelStorageMetrics()
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
-        value.selectionCriteria = try reader["SelectionCriteria"].readIfPresent(with: S3ControlClientTypes.SelectionCriteria.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.SelectionCriteria {
-
-    static func write(value: S3ControlClientTypes.SelectionCriteria?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Delimiter"].write(value.delimiter)
-        try writer["MaxDepth"].write(value.maxDepth)
-        try writer["MinStorageBytesPercentage"].write(value.minStorageBytesPercentage)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.SelectionCriteria {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.SelectionCriteria()
-        value.delimiter = try reader["Delimiter"].readIfPresent()
-        value.maxDepth = try reader["MaxDepth"].readIfPresent()
-        value.minStorageBytesPercentage = try reader["MinStorageBytesPercentage"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ActivityMetrics {
-
-    static func write(value: S3ControlClientTypes.ActivityMetrics?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["IsEnabled"].write(value.isEnabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ActivityMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ActivityMetrics()
-        value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension S3ControlClientTypes.StorageLensTag {
-
-    static func write(value: S3ControlClientTypes.StorageLensTag?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensTag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensTag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension S3ControlClientTypes.StorageLensGroup {
-
-    static func write(value: S3ControlClientTypes.StorageLensGroup?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Filter"].write(value.filter, with: S3ControlClientTypes.StorageLensGroupFilter.write(value:to:))
-        try writer["Name"].write(value.name)
-        try writer["StorageLensGroupArn"].write(value.storageLensGroupArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensGroup()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.filter = try reader["Filter"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupFilter.read(from:))
-        value.storageLensGroupArn = try reader["StorageLensGroupArn"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.StorageLensGroupFilter {
-
-    static func write(value: S3ControlClientTypes.StorageLensGroupFilter?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["And"].write(value.and, with: S3ControlClientTypes.StorageLensGroupAndOperator.write(value:to:))
-        try writer["MatchAnyPrefix"].writeList(value.matchAnyPrefix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Prefix", isFlattened: false)
-        try writer["MatchAnySuffix"].writeList(value.matchAnySuffix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Suffix", isFlattened: false)
-        try writer["MatchAnyTag"].writeList(value.matchAnyTag, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
-        try writer["MatchObjectAge"].write(value.matchObjectAge, with: S3ControlClientTypes.MatchObjectAge.write(value:to:))
-        try writer["MatchObjectSize"].write(value.matchObjectSize, with: S3ControlClientTypes.MatchObjectSize.write(value:to:))
-        try writer["Or"].write(value.or, with: S3ControlClientTypes.StorageLensGroupOrOperator.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensGroupFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensGroupFilter()
-        value.matchAnyPrefix = try reader["MatchAnyPrefix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Prefix", isFlattened: false)
-        value.matchAnySuffix = try reader["MatchAnySuffix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Suffix", isFlattened: false)
-        value.matchAnyTag = try reader["MatchAnyTag"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        value.matchObjectAge = try reader["MatchObjectAge"].readIfPresent(with: S3ControlClientTypes.MatchObjectAge.read(from:))
-        value.matchObjectSize = try reader["MatchObjectSize"].readIfPresent(with: S3ControlClientTypes.MatchObjectSize.read(from:))
-        value.and = try reader["And"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupAndOperator.read(from:))
-        value.or = try reader["Or"].readIfPresent(with: S3ControlClientTypes.StorageLensGroupOrOperator.read(from:))
-        return value
-    }
-}
-
 extension S3ControlClientTypes.StorageLensGroupOrOperator {
 
     static func write(value: S3ControlClientTypes.StorageLensGroupOrOperator?, to writer: SmithyXML.Writer) throws {
@@ -15141,202 +16246,36 @@ extension S3ControlClientTypes.StorageLensGroupOrOperator {
     }
 }
 
-extension S3ControlClientTypes.MatchObjectSize {
+extension S3ControlClientTypes.StorageLensTableDestination {
 
-    static func write(value: S3ControlClientTypes.MatchObjectSize?, to writer: SmithyXML.Writer) throws {
+    static func write(value: S3ControlClientTypes.StorageLensTableDestination?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["BytesGreaterThan"].write(value.bytesGreaterThan)
-        try writer["BytesLessThan"].write(value.bytesLessThan)
+        try writer["Encryption"].write(value.encryption, with: S3ControlClientTypes.StorageLensDataExportEncryption.write(value:to:))
+        try writer["IsEnabled"].write(value.isEnabled)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MatchObjectSize {
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensTableDestination {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MatchObjectSize()
-        value.bytesGreaterThan = try reader["BytesGreaterThan"].readIfPresent() ?? 0
-        value.bytesLessThan = try reader["BytesLessThan"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension S3ControlClientTypes.MatchObjectAge {
-
-    static func write(value: S3ControlClientTypes.MatchObjectAge?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["DaysGreaterThan"].write(value.daysGreaterThan)
-        try writer["DaysLessThan"].write(value.daysLessThan)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.MatchObjectAge {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.MatchObjectAge()
-        value.daysGreaterThan = try reader["DaysGreaterThan"].readIfPresent() ?? 0
-        value.daysLessThan = try reader["DaysLessThan"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension S3ControlClientTypes.StorageLensGroupAndOperator {
-
-    static func write(value: S3ControlClientTypes.StorageLensGroupAndOperator?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["MatchAnyPrefix"].writeList(value.matchAnyPrefix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Prefix", isFlattened: false)
-        try writer["MatchAnySuffix"].writeList(value.matchAnySuffix, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Suffix", isFlattened: false)
-        try writer["MatchAnyTag"].writeList(value.matchAnyTag, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
-        try writer["MatchObjectAge"].write(value.matchObjectAge, with: S3ControlClientTypes.MatchObjectAge.write(value:to:))
-        try writer["MatchObjectSize"].write(value.matchObjectSize, with: S3ControlClientTypes.MatchObjectSize.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensGroupAndOperator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.StorageLensGroupAndOperator()
-        value.matchAnyPrefix = try reader["MatchAnyPrefix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Prefix", isFlattened: false)
-        value.matchAnySuffix = try reader["MatchAnySuffix"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "Suffix", isFlattened: false)
-        value.matchAnyTag = try reader["MatchAnyTag"].readListIfPresent(memberReadingClosure: S3ControlClientTypes.S3Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        value.matchObjectAge = try reader["MatchObjectAge"].readIfPresent(with: S3ControlClientTypes.MatchObjectAge.read(from:))
-        value.matchObjectSize = try reader["MatchObjectSize"].readIfPresent(with: S3ControlClientTypes.MatchObjectSize.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ListAccessGrantEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListAccessGrantEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ListAccessGrantEntry()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.accessGrantId = try reader["AccessGrantId"].readIfPresent()
-        value.accessGrantArn = try reader["AccessGrantArn"].readIfPresent()
-        value.grantee = try reader["Grantee"].readIfPresent(with: S3ControlClientTypes.Grantee.read(from:))
-        value.permission = try reader["Permission"].readIfPresent()
-        value.accessGrantsLocationId = try reader["AccessGrantsLocationId"].readIfPresent()
-        value.accessGrantsLocationConfiguration = try reader["AccessGrantsLocationConfiguration"].readIfPresent(with: S3ControlClientTypes.AccessGrantsLocationConfiguration.read(from:))
-        value.grantScope = try reader["GrantScope"].readIfPresent()
-        value.applicationArn = try reader["ApplicationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ListAccessGrantsInstanceEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListAccessGrantsInstanceEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ListAccessGrantsInstanceEntry()
-        value.accessGrantsInstanceId = try reader["AccessGrantsInstanceId"].readIfPresent()
-        value.accessGrantsInstanceArn = try reader["AccessGrantsInstanceArn"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.identityCenterArn = try reader["IdentityCenterArn"].readIfPresent()
-        value.identityCenterInstanceArn = try reader["IdentityCenterInstanceArn"].readIfPresent()
-        value.identityCenterApplicationArn = try reader["IdentityCenterApplicationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ListAccessGrantsLocationsEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListAccessGrantsLocationsEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ListAccessGrantsLocationsEntry()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.accessGrantsLocationId = try reader["AccessGrantsLocationId"].readIfPresent()
-        value.accessGrantsLocationArn = try reader["AccessGrantsLocationArn"].readIfPresent()
-        value.locationScope = try reader["LocationScope"].readIfPresent()
-        value.iamRoleArn = try reader["IAMRoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.AccessPoint {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.AccessPoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.AccessPoint()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.networkOrigin = try reader["NetworkOrigin"].readIfPresent() ?? .sdkUnknown("")
-        value.vpcConfiguration = try reader["VpcConfiguration"].readIfPresent(with: S3ControlClientTypes.VpcConfiguration.read(from:))
-        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
-        value.accessPointArn = try reader["AccessPointArn"].readIfPresent()
-        value.alias = try reader["Alias"].readIfPresent()
-        value.bucketAccountId = try reader["BucketAccountId"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ObjectLambdaAccessPoint {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ObjectLambdaAccessPoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ObjectLambdaAccessPoint()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.objectLambdaAccessPointArn = try reader["ObjectLambdaAccessPointArn"].readIfPresent()
-        value.alias = try reader["Alias"].readIfPresent(with: S3ControlClientTypes.ObjectLambdaAccessPointAlias.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ListCallerAccessGrantsEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListCallerAccessGrantsEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ListCallerAccessGrantsEntry()
-        value.permission = try reader["Permission"].readIfPresent()
-        value.grantScope = try reader["GrantScope"].readIfPresent()
-        value.applicationArn = try reader["ApplicationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.JobListDescriptor {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.JobListDescriptor {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.JobListDescriptor()
-        value.jobId = try reader["JobId"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.operation = try reader["Operation"].readIfPresent()
-        value.priority = try reader["Priority"].readIfPresent() ?? 0
-        value.status = try reader["Status"].readIfPresent()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.terminationDate = try reader["TerminationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.progressSummary = try reader["ProgressSummary"].readIfPresent(with: S3ControlClientTypes.JobProgressSummary.read(from:))
-        return value
-    }
-}
-
-extension S3ControlClientTypes.RegionalBucket {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.RegionalBucket {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.RegionalBucket()
-        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
-        value.bucketArn = try reader["BucketArn"].readIfPresent()
-        value.publicAccessBlockEnabled = try reader["PublicAccessBlockEnabled"].readIfPresent() ?? false
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.outpostId = try reader["OutpostId"].readIfPresent()
-        return value
-    }
-}
-
-extension S3ControlClientTypes.ListStorageLensConfigurationEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListStorageLensConfigurationEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ListStorageLensConfigurationEntry()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.storageLensArn = try reader["StorageLensArn"].readIfPresent() ?? ""
-        value.homeRegion = try reader["HomeRegion"].readIfPresent() ?? ""
+        var value = S3ControlClientTypes.StorageLensTableDestination()
         value.isEnabled = try reader["IsEnabled"].readIfPresent() ?? false
+        value.encryption = try reader["Encryption"].readIfPresent(with: S3ControlClientTypes.StorageLensDataExportEncryption.read(from:))
         return value
     }
 }
 
-extension S3ControlClientTypes.ListStorageLensGroupEntry {
+extension S3ControlClientTypes.StorageLensTag {
 
-    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.ListStorageLensGroupEntry {
+    static func write(value: S3ControlClientTypes.StorageLensTag?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.StorageLensTag {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = S3ControlClientTypes.ListStorageLensGroupEntry()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.storageLensGroupArn = try reader["StorageLensGroupArn"].readIfPresent() ?? ""
-        value.homeRegion = try reader["HomeRegion"].readIfPresent() ?? ""
+        var value = S3ControlClientTypes.StorageLensTag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
         return value
     }
 }
@@ -15358,27 +16297,30 @@ extension S3ControlClientTypes.Tag {
     }
 }
 
-extension S3ControlClientTypes.CreateBucketConfiguration {
-
-    static func write(value: S3ControlClientTypes.CreateBucketConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["LocationConstraint"].write(value.locationConstraint)
-    }
-}
-
-extension S3ControlClientTypes.LifecycleConfiguration {
-
-    static func write(value: S3ControlClientTypes.LifecycleConfiguration?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Rules"].writeList(value.rules, memberWritingClosure: S3ControlClientTypes.LifecycleRule.write(value:to:), memberNodeInfo: "Rule", isFlattened: false)
-    }
-}
-
 extension S3ControlClientTypes.Tagging {
 
     static func write(value: S3ControlClientTypes.Tagging?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
         try writer["TagSet"].writeList(value.tagSet, memberWritingClosure: S3ControlClientTypes.S3Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension S3ControlClientTypes.Transition {
+
+    static func write(value: S3ControlClientTypes.Transition?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Date"].writeTimestamp(value.date, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["Days"].write(value.days)
+        try writer["StorageClass"].write(value.storageClass)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.Transition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.Transition()
+        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.days = try reader["Days"].readIfPresent() ?? 0
+        value.storageClass = try reader["StorageClass"].readIfPresent()
+        return value
     }
 }
 
@@ -15388,6 +16330,21 @@ extension S3ControlClientTypes.VersioningConfiguration {
         guard let value else { return }
         try writer["MfaDelete"].write(value.mfaDelete)
         try writer["Status"].write(value.status)
+    }
+}
+
+extension S3ControlClientTypes.VpcConfiguration {
+
+    static func write(value: S3ControlClientTypes.VpcConfiguration?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["VpcId"].write(value.vpcId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> S3ControlClientTypes.VpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = S3ControlClientTypes.VpcConfiguration()
+        value.vpcId = try reader["VpcId"].readIfPresent() ?? ""
+        return value
     }
 }
 

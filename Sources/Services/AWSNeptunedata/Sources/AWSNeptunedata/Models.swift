@@ -24,8 +24,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
@@ -58,9 +58,9 @@ public struct GetSparqlStatisticsInput: Swift.Sendable {
 }
 
 /// Raised in case of an authentication or authorization failure.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -77,16 +77,15 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -123,9 +122,9 @@ extension NeptunedataClientTypes {
 }
 
 /// Raised when a request is submitted that cannot be processed.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -142,16 +141,15 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -159,9 +157,9 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// Raised when a request timed out in the client.
-public struct ClientTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClientTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -178,16 +176,15 @@ public struct ClientTimeoutException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -195,9 +192,9 @@ public struct ClientTimeoutException: ClientRuntime.ModeledError, AWSClientRunti
 }
 
 /// Raised when a request attempts to modify data that is concurrently being modified by another process.
-public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -214,16 +211,15 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -231,9 +227,9 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSCl
 }
 
 /// Raised when a value in a request field did not satisfy required constraints.
-public struct ConstraintViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConstraintViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -250,16 +246,15 @@ public struct ConstraintViolationException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -267,9 +262,9 @@ public struct ConstraintViolationException: ClientRuntime.ModeledError, AWSClien
 }
 
 /// Raised when a request fails.
-public struct FailureByQueryException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct FailureByQueryException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -286,16 +281,15 @@ public struct FailureByQueryException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -303,9 +297,9 @@ public struct FailureByQueryException: ClientRuntime.ModeledError, AWSClientRunt
 }
 
 /// Raised when an argument in a request is not supported.
-public struct IllegalArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IllegalArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -322,16 +316,15 @@ public struct IllegalArgumentException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -339,9 +332,9 @@ public struct IllegalArgumentException: ClientRuntime.ModeledError, AWSClientRun
 }
 
 /// Raised when an argument in a request has an invalid value.
-public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -358,16 +351,15 @@ public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -375,9 +367,9 @@ public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRun
 }
 
 /// Raised when a parameter value is not valid.
-public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -394,16 +386,15 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -411,9 +402,9 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Raised when a required parameter is missing.
-public struct MissingParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MissingParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -430,16 +421,15 @@ public struct MissingParameterException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -447,9 +437,9 @@ public struct MissingParameterException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Raised when a parsing issue is encountered.
-public struct ParsingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ParsingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -466,16 +456,15 @@ public struct ParsingException: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -483,9 +472,9 @@ public struct ParsingException: ClientRuntime.ModeledError, AWSClientRuntime.AWS
 }
 
 /// Raised when a precondition for processing a request is not satisfied.
-public struct PreconditionsFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PreconditionsFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -502,16 +491,15 @@ public struct PreconditionsFailedException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -519,9 +507,9 @@ public struct PreconditionsFailedException: ClientRuntime.ModeledError, AWSClien
 }
 
 /// Raised when the an operation exceeds the time limit allowed for it.
-public struct TimeLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TimeLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -538,16 +526,15 @@ public struct TimeLimitExceededException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -555,9 +542,9 @@ public struct TimeLimitExceededException: ClientRuntime.ModeledError, AWSClientR
 }
 
 /// Raised when the number of requests being processed exceeds the limit.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -574,16 +561,15 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -591,9 +577,9 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
 }
 
 /// Raised when a request attempts to initiate an operation that is not supported.
-public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -610,16 +596,15 @@ public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -633,8 +618,7 @@ public struct CancelGremlinQueryInput: Swift.Sendable {
 
     public init(
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
     }
 }
@@ -645,16 +629,15 @@ public struct CancelGremlinQueryOutput: Swift.Sendable {
 
     public init(
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
 
 /// Raised when a specified bulk-load job ID cannot be found.
-public struct BulkLoadIdNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BulkLoadIdNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -671,16 +654,15 @@ public struct BulkLoadIdNotFoundException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -688,9 +670,9 @@ public struct BulkLoadIdNotFoundException: ClientRuntime.ModeledError, AWSClient
 }
 
 /// Raised when the processing of the request failed unexpectedly.
-public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -707,16 +689,15 @@ public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -724,9 +705,9 @@ public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRun
 }
 
 /// Raised when access is denied to a specified load URL.
-public struct LoadUrlAccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LoadUrlAccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -743,16 +724,15 @@ public struct LoadUrlAccessDeniedException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -766,8 +746,7 @@ public struct CancelLoaderJobInput: Swift.Sendable {
 
     public init(
         loadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.loadId = loadId
     }
 }
@@ -778,16 +757,15 @@ public struct CancelLoaderJobOutput: Swift.Sendable {
 
     public init(
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
 
 /// Raised when a specified machine-learning resource could not be found.
-public struct MLResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MLResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -804,16 +782,15 @@ public struct MLResourceNotFoundException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -833,8 +810,7 @@ public struct CancelMLDataProcessingJobInput: Swift.Sendable {
         clean: Swift.Bool? = nil,
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clean = clean
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
@@ -847,8 +823,7 @@ public struct CancelMLDataProcessingJobOutput: Swift.Sendable {
 
     public init(
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -866,8 +841,7 @@ public struct CancelMLModelTrainingJobInput: Swift.Sendable {
         clean: Swift.Bool? = nil,
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clean = clean
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
@@ -880,8 +854,7 @@ public struct CancelMLModelTrainingJobOutput: Swift.Sendable {
 
     public init(
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -899,8 +872,7 @@ public struct CancelMLModelTransformJobInput: Swift.Sendable {
         clean: Swift.Bool? = nil,
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clean = clean
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
@@ -913,16 +885,15 @@ public struct CancelMLModelTransformJobOutput: Swift.Sendable {
 
     public init(
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
 
 /// Raised when invalid numerical data is encountered when servicing a request.
-public struct InvalidNumericDataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNumericDataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -939,16 +910,15 @@ public struct InvalidNumericDataException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -965,8 +935,7 @@ public struct CancelOpenCypherQueryInput: Swift.Sendable {
     public init(
         queryId: Swift.String? = nil,
         silent: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
         self.silent = silent
     }
@@ -981,8 +950,7 @@ public struct CancelOpenCypherQueryOutput: Swift.Sendable {
     public init(
         payload: Swift.Bool? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
@@ -1018,8 +986,7 @@ public struct CreateMLEndpointInput: Swift.Sendable {
         neptuneIamRoleArn: Swift.String? = nil,
         update: Swift.Bool? = nil,
         volumeEncryptionKMSKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.instanceCount = instanceCount
         self.instanceType = instanceType
@@ -1044,8 +1011,7 @@ public struct CreateMLEndpointOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         creationTimeInMillis: Swift.Int? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTimeInMillis = creationTimeInMillis
         self.id = id
@@ -1065,8 +1031,7 @@ public struct DeleteMLEndpointInput: Swift.Sendable {
         clean: Swift.Bool? = nil,
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clean = clean
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
@@ -1079,16 +1044,15 @@ public struct DeleteMLEndpointOutput: Swift.Sendable {
 
     public init(
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
 
 /// Raised when a request attempts to write to a read-only resource.
-public struct ReadOnlyViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReadOnlyViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1105,16 +1069,15 @@ public struct ReadOnlyViolationException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1122,9 +1085,9 @@ public struct ReadOnlyViolationException: ClientRuntime.ModeledError, AWSClientR
 }
 
 /// Raised when statistics needed to satisfy a request are not available.
-public struct StatisticsNotAvailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct StatisticsNotAvailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1141,16 +1104,15 @@ public struct StatisticsNotAvailableException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1169,8 +1131,7 @@ extension NeptunedataClientTypes {
         public init(
             active: Swift.Bool? = nil,
             statisticsId: Swift.String? = nil
-        )
-        {
+        ) {
             self.active = active
             self.statisticsId = statisticsId
         }
@@ -1189,8 +1150,7 @@ public struct DeletePropertygraphStatisticsOutput: Swift.Sendable {
         payload: NeptunedataClientTypes.DeleteStatisticsValueMap? = nil,
         status: Swift.String? = nil,
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
         self.statusCode = statusCode
@@ -1209,8 +1169,7 @@ public struct DeleteSparqlStatisticsOutput: Swift.Sendable {
         payload: NeptunedataClientTypes.DeleteStatisticsValueMap? = nil,
         status: Swift.String? = nil,
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
         self.statusCode = statusCode
@@ -1218,9 +1177,9 @@ public struct DeleteSparqlStatisticsOutput: Swift.Sendable {
 }
 
 /// Raised when the HTTP method used by a request is not supported by the endpoint being used.
-public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1237,16 +1196,15 @@ public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1254,9 +1212,9 @@ public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Raised when the server shuts down while processing a request.
-public struct ServerShutdownException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServerShutdownException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1273,16 +1231,15 @@ public struct ServerShutdownException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1292,9 +1249,9 @@ public struct ServerShutdownException: ClientRuntime.ModeledError, AWSClientRunt
 public struct ExecuteFastResetInput: Swift.Sendable {
     /// The fast reset action. One of the following values:
     ///
-    /// * initiateDatabaseReset – This action generates a unique token needed to actually perform the fast reset.
+    /// * initiateDatabaseReset - This action generates a unique token needed to actually perform the fast reset.
     ///
-    /// * performDatabaseReset – This action uses the token generated by the initiateDatabaseReset action to actually perform the fast reset.
+    /// * performDatabaseReset - This action uses the token generated by the initiateDatabaseReset action to actually perform the fast reset.
     /// This member is required.
     public var action: NeptunedataClientTypes.Action?
     /// The fast-reset token to initiate the reset.
@@ -1303,8 +1260,7 @@ public struct ExecuteFastResetInput: Swift.Sendable {
     public init(
         action: NeptunedataClientTypes.Action? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.token = token
     }
@@ -1319,8 +1275,7 @@ extension NeptunedataClientTypes {
 
         public init(
             token: Swift.String? = nil
-        )
-        {
+        ) {
             self.token = token
         }
     }
@@ -1336,17 +1291,16 @@ public struct ExecuteFastResetOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.FastResetToken? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
 }
 
 /// Raised when a user cancelled a request.
-public struct CancelledByUserException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CancelledByUserException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1363,16 +1317,15 @@ public struct CancelledByUserException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1380,9 +1333,9 @@ public struct CancelledByUserException: ClientRuntime.ModeledError, AWSClientRun
 }
 
 /// Raised when a query is submitted that is syntactically incorrect or does not pass additional validation.
-public struct MalformedQueryException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MalformedQueryException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1399,16 +1352,15 @@ public struct MalformedQueryException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1416,9 +1368,9 @@ public struct MalformedQueryException: ClientRuntime.ModeledError, AWSClientRunt
 }
 
 /// Raised when a request fails because of insufficient memory resources. The request can be retried.
-public struct MemoryLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MemoryLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1435,16 +1387,15 @@ public struct MemoryLimitExceededException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1452,9 +1403,9 @@ public struct MemoryLimitExceededException: ClientRuntime.ModeledError, AWSClien
 }
 
 /// Raised when the number of active queries exceeds what the server can process. The query in question can be retried when the system is less busy.
-public struct QueryLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct QueryLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1471,16 +1422,15 @@ public struct QueryLimitExceededException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1488,9 +1438,9 @@ public struct QueryLimitExceededException: ClientRuntime.ModeledError, AWSClient
 }
 
 /// Raised when the size of a query exceeds the system limit.
-public struct QueryLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct QueryLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1507,16 +1457,15 @@ public struct QueryLimitException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1524,9 +1473,9 @@ public struct QueryLimitException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// Raised when the body of a query is too large.
-public struct QueryTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct QueryTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -1543,16 +1492,15 @@ public struct QueryTooLargeException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -1566,8 +1514,7 @@ public struct ExecuteGremlinExplainQueryInput: Swift.Sendable {
 
     public init(
         gremlinQuery: Swift.String? = nil
-    )
-    {
+    ) {
         self.gremlinQuery = gremlinQuery
     }
 }
@@ -1578,8 +1525,7 @@ public struct ExecuteGremlinExplainQueryOutput: Swift.Sendable {
 
     public init(
         output: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.output = output
     }
 }
@@ -1603,8 +1549,7 @@ public struct ExecuteGremlinProfileQueryInput: Swift.Sendable {
         indexOps: Swift.Bool? = nil,
         results: Swift.Bool? = nil,
         serializer: Swift.String? = nil
-    )
-    {
+    ) {
         self.chop = chop
         self.gremlinQuery = gremlinQuery
         self.indexOps = indexOps
@@ -1619,8 +1564,7 @@ public struct ExecuteGremlinProfileQueryOutput: Swift.Sendable {
 
     public init(
         output: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.output = output
     }
 }
@@ -1635,8 +1579,7 @@ public struct ExecuteGremlinQueryInput: Swift.Sendable {
     public init(
         gremlinQuery: Swift.String? = nil,
         serializer: Swift.String? = nil
-    )
-    {
+    ) {
         self.gremlinQuery = gremlinQuery
         self.serializer = serializer
     }
@@ -1657,8 +1600,7 @@ extension NeptunedataClientTypes {
             attributes: Smithy.Document? = nil,
             code: Swift.Int? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.code = code
             self.message = message
@@ -1681,8 +1623,7 @@ public struct ExecuteGremlinQueryOutput: Swift.Sendable {
         requestId: Swift.String? = nil,
         result: Smithy.Document? = nil,
         status: NeptunedataClientTypes.GremlinQueryStatusAttributes? = nil
-    )
-    {
+    ) {
         self.meta = meta
         self.requestId = requestId
         self.result = result
@@ -1736,8 +1677,7 @@ public struct ExecuteOpenCypherExplainQueryInput: Swift.Sendable {
         explainMode: NeptunedataClientTypes.OpenCypherExplainMode? = nil,
         openCypherQuery: Swift.String? = nil,
         parameters: Swift.String? = nil
-    )
-    {
+    ) {
         self.explainMode = explainMode
         self.openCypherQuery = openCypherQuery
         self.parameters = parameters
@@ -1751,8 +1691,7 @@ public struct ExecuteOpenCypherExplainQueryOutput: Swift.Sendable {
 
     public init(
         results: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.results = results
     }
 }
@@ -1767,8 +1706,7 @@ public struct ExecuteOpenCypherQueryInput: Swift.Sendable {
     public init(
         openCypherQuery: Swift.String? = nil,
         parameters: Swift.String? = nil
-    )
-    {
+    ) {
         self.openCypherQuery = openCypherQuery
         self.parameters = parameters
     }
@@ -1781,8 +1719,7 @@ public struct ExecuteOpenCypherQueryOutput: Swift.Sendable {
 
     public init(
         results: Smithy.Document? = nil
-    )
-    {
+    ) {
         self.results = results
     }
 }
@@ -1797,8 +1734,7 @@ extension NeptunedataClientTypes {
 
         public init(
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.version = version
         }
     }
@@ -1846,8 +1782,7 @@ public struct GetEngineStatusOutput: Swift.Sendable {
         sparql: NeptunedataClientTypes.QueryLanguageVersion? = nil,
         startTime: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.dbEngineVersion = dbEngineVersion
         self.dfeQueryEngine = dfeQueryEngine
         self.features = features
@@ -1871,8 +1806,7 @@ public struct GetGremlinQueryStatusInput: Swift.Sendable {
 
     public init(
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
     }
 }
@@ -1895,8 +1829,7 @@ extension NeptunedataClientTypes {
             elapsed: Swift.Int? = nil,
             subqueries: Smithy.Document? = nil,
             waited: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cancelled = cancelled
             self.elapsed = elapsed
             self.subqueries = subqueries
@@ -1917,8 +1850,7 @@ public struct GetGremlinQueryStatusOutput: Swift.Sendable {
         queryEvalStats: NeptunedataClientTypes.QueryEvalStats? = nil,
         queryId: Swift.String? = nil,
         queryString: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryEvalStats = queryEvalStats
         self.queryId = queryId
         self.queryString = queryString
@@ -1944,8 +1876,7 @@ public struct GetLoaderJobStatusInput: Swift.Sendable {
         errorsPerPage: Swift.Int? = nil,
         loadId: Swift.String? = nil,
         page: Swift.Int? = nil
-    )
-    {
+    ) {
         self.details = details
         self.errors = errors
         self.errorsPerPage = errorsPerPage
@@ -1965,8 +1896,7 @@ public struct GetLoaderJobStatusOutput: Swift.Sendable {
     public init(
         payload: Smithy.Document? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
@@ -1982,8 +1912,7 @@ public struct GetMLDataProcessingJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -2013,8 +1942,7 @@ extension NeptunedataClientTypes {
             name: Swift.String? = nil,
             outputLocation: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.cloudwatchLogUrl = cloudwatchLogUrl
             self.failureReason = failureReason
@@ -2037,8 +1965,7 @@ public struct GetMLDataProcessingJobOutput: Swift.Sendable {
         id: Swift.String? = nil,
         processingJob: NeptunedataClientTypes.MlResourceDefinition? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.processingJob = processingJob
         self.status = status
@@ -2055,8 +1982,7 @@ public struct GetMLEndpointInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -2074,8 +2000,7 @@ extension NeptunedataClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -2097,8 +2022,7 @@ public struct GetMLEndpointOutput: Swift.Sendable {
         endpointConfig: NeptunedataClientTypes.MlConfigDefinition? = nil,
         id: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpoint = endpoint
         self.endpointConfig = endpointConfig
         self.id = id
@@ -2116,8 +2040,7 @@ public struct GetMLModelTrainingJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -2144,8 +2067,7 @@ public struct GetMLModelTrainingJobOutput: Swift.Sendable {
         modelTransformJob: NeptunedataClientTypes.MlResourceDefinition? = nil,
         processingJob: NeptunedataClientTypes.MlResourceDefinition? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.hpoJob = hpoJob
         self.id = id
         self.mlModels = mlModels
@@ -2165,8 +2087,7 @@ public struct GetMLModelTransformJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -2190,8 +2111,7 @@ public struct GetMLModelTransformJobOutput: Swift.Sendable {
         models: [NeptunedataClientTypes.MlConfigDefinition]? = nil,
         remoteModelTransformJob: NeptunedataClientTypes.MlResourceDefinition? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.baseProcessingJob = baseProcessingJob
         self.id = id
         self.models = models
@@ -2207,8 +2127,7 @@ public struct GetOpenCypherQueryStatusInput: Swift.Sendable {
 
     public init(
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
     }
 }
@@ -2225,8 +2144,7 @@ public struct GetOpenCypherQueryStatusOutput: Swift.Sendable {
         queryEvalStats: NeptunedataClientTypes.QueryEvalStats? = nil,
         queryId: Swift.String? = nil,
         queryString: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryEvalStats = queryEvalStats
         self.queryId = queryId
         self.queryString = queryString
@@ -2248,8 +2166,7 @@ extension NeptunedataClientTypes {
             instanceCount: Swift.Int? = nil,
             predicateCount: Swift.Int? = nil,
             signatureCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.instanceCount = instanceCount
             self.predicateCount = predicateCount
             self.signatureCount = signatureCount
@@ -2287,8 +2204,7 @@ extension NeptunedataClientTypes {
             note: Swift.String? = nil,
             signatureInfo: NeptunedataClientTypes.StatisticsSummary? = nil,
             statisticsId: Swift.String? = nil
-        )
-        {
+        ) {
             self.active = active
             self.autoCompute = autoCompute
             self.date = date
@@ -2310,17 +2226,16 @@ public struct GetPropertygraphStatisticsOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.Statistics? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
 }
 
 /// Raised when a request attempts to access an stream that has expired.
-public struct ExpiredStreamException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ExpiredStreamException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -2337,16 +2252,15 @@ public struct ExpiredStreamException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -2354,9 +2268,9 @@ public struct ExpiredStreamException: ClientRuntime.ModeledError, AWSClientRunti
 }
 
 /// Raised when stream records requested by a query cannot be found.
-public struct StreamRecordsNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct StreamRecordsNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -2373,16 +2287,15 @@ public struct StreamRecordsNotFoundException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -2390,9 +2303,9 @@ public struct StreamRecordsNotFoundException: ClientRuntime.ModeledError, AWSCli
 }
 
 /// Raised when the rate of requests exceeds the maximum throughput. Requests can be retried after encountering this exception.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -2409,16 +2322,15 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -2493,13 +2405,13 @@ public struct GetPropertygraphStreamInput: Swift.Sendable {
     public var encoding: NeptunedataClientTypes.Encoding?
     /// Can be one of:
     ///
-    /// * AT_SEQUENCE_NUMBER – Indicates that reading should start from the event sequence number specified jointly by the commitNum and opNum parameters.
+    /// * AT_SEQUENCE_NUMBER - Indicates that reading should start from the event sequence number specified jointly by the commitNum and opNum parameters.
     ///
-    /// * AFTER_SEQUENCE_NUMBER – Indicates that reading should start right after the event sequence number specified jointly by the commitNum and opNum parameters.
+    /// * AFTER_SEQUENCE_NUMBER - Indicates that reading should start right after the event sequence number specified jointly by the commitNum and opNum parameters.
     ///
-    /// * TRIM_HORIZON – Indicates that reading should start at the last untrimmed record in the system, which is the oldest unexpired (not yet deleted) record in the change-log stream.
+    /// * TRIM_HORIZON - Indicates that reading should start at the last untrimmed record in the system, which is the oldest unexpired (not yet deleted) record in the change-log stream.
     ///
-    /// * LATEST – Indicates that reading should start at the most recent record in the system, which is the latest unexpired (not yet deleted) record in the change-log stream.
+    /// * LATEST - Indicates that reading should start at the most recent record in the system, which is the latest unexpired (not yet deleted) record in the change-log stream.
     public var iteratorType: NeptunedataClientTypes.IteratorType?
     /// Specifies the maximum number of records to return. There is also a size limit of 10 MB on the response that can't be modified and that takes precedence over the number of records specified in the limit parameter. The response does include a threshold-breaching record if the 10 MB limit was reached. The range for limit is 1 to 100,000, with a default of 10.
     public var limit: Swift.Int?
@@ -2512,8 +2424,7 @@ public struct GetPropertygraphStreamInput: Swift.Sendable {
         iteratorType: NeptunedataClientTypes.IteratorType? = nil,
         limit: Swift.Int? = nil,
         opNum: Swift.Int? = nil
-    )
-    {
+    ) {
         self.commitNum = commitNum
         self.encoding = encoding
         self.iteratorType = iteratorType
@@ -2558,8 +2469,7 @@ extension NeptunedataClientTypes {
             to: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.from = from
             self.id = id
             self.key = key
@@ -2595,8 +2505,7 @@ extension NeptunedataClientTypes {
             eventId: [Swift.String: Swift.String]? = nil,
             isLastOp: Swift.Bool? = nil,
             op: Swift.String? = nil
-        )
-        {
+        ) {
             self.commitTimestampInMillis = commitTimestampInMillis
             self.data = data
             self.eventId = eventId
@@ -2629,8 +2538,7 @@ public struct GetPropertygraphStreamOutput: Swift.Sendable {
         lastTrxTimestampInMillis: Swift.Int? = nil,
         records: [NeptunedataClientTypes.PropertygraphRecord]? = nil,
         totalRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.format = format
         self.lastEventId = lastEventId
         self.lastTrxTimestampInMillis = lastTrxTimestampInMillis
@@ -2674,8 +2582,7 @@ public struct GetPropertygraphSummaryInput: Swift.Sendable {
 
     public init(
         mode: NeptunedataClientTypes.GraphSummaryType? = nil
-    )
-    {
+    ) {
         self.mode = mode
     }
 }
@@ -2692,8 +2599,7 @@ extension NeptunedataClientTypes {
         public init(
             count: Swift.Int? = nil,
             edgeProperties: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.count = count
             self.edgeProperties = edgeProperties
         }
@@ -2715,8 +2621,7 @@ extension NeptunedataClientTypes {
             count: Swift.Int? = nil,
             distinctOutgoingEdgeLabels: [Swift.String]? = nil,
             nodeProperties: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.count = count
             self.distinctOutgoingEdgeLabels = distinctOutgoingEdgeLabels
             self.nodeProperties = nodeProperties
@@ -2772,8 +2677,7 @@ extension NeptunedataClientTypes {
             numNodes: Swift.Int? = nil,
             totalEdgePropertyValues: Swift.Int? = nil,
             totalNodePropertyValues: Swift.Int? = nil
-        )
-        {
+        ) {
             self.edgeLabels = edgeLabels
             self.edgeProperties = edgeProperties
             self.edgeStructures = edgeStructures
@@ -2807,8 +2711,7 @@ extension NeptunedataClientTypes {
             graphSummary: NeptunedataClientTypes.PropertygraphSummary? = nil,
             lastStatisticsComputationTime: Foundation.Date? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.graphSummary = graphSummary
             self.lastStatisticsComputationTime = lastStatisticsComputationTime
             self.version = version
@@ -2825,8 +2728,7 @@ public struct GetPropertygraphSummaryOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.PropertygraphSummaryValueMap? = nil,
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.statusCode = statusCode
     }
@@ -2838,8 +2740,7 @@ public struct GetRDFGraphSummaryInput: Swift.Sendable {
 
     public init(
         mode: NeptunedataClientTypes.GraphSummaryType? = nil
-    )
-    {
+    ) {
         self.mode = mode
     }
 }
@@ -2856,8 +2757,7 @@ extension NeptunedataClientTypes {
         public init(
             count: Swift.Int? = nil,
             predicates: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.count = count
             self.predicates = predicates
         }
@@ -2891,8 +2791,7 @@ extension NeptunedataClientTypes {
             numQuads: Swift.Int? = nil,
             predicates: [[Swift.String: Swift.Int]]? = nil,
             subjectStructures: [NeptunedataClientTypes.SubjectStructure]? = nil
-        )
-        {
+        ) {
             self.classes = classes
             self.numClasses = numClasses
             self.numDistinctPredicates = numDistinctPredicates
@@ -2919,8 +2818,7 @@ extension NeptunedataClientTypes {
             graphSummary: NeptunedataClientTypes.RDFGraphSummary? = nil,
             lastStatisticsComputationTime: Foundation.Date? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.graphSummary = graphSummary
             self.lastStatisticsComputationTime = lastStatisticsComputationTime
             self.version = version
@@ -2937,8 +2835,7 @@ public struct GetRDFGraphSummaryOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.RDFGraphSummaryValueMap? = nil,
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.statusCode = statusCode
     }
@@ -2955,8 +2852,7 @@ public struct GetSparqlStatisticsOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.Statistics? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
@@ -2969,13 +2865,13 @@ public struct GetSparqlStreamInput: Swift.Sendable {
     public var encoding: NeptunedataClientTypes.Encoding?
     /// Can be one of:
     ///
-    /// * AT_SEQUENCE_NUMBER – Indicates that reading should start from the event sequence number specified jointly by the commitNum and opNum parameters.
+    /// * AT_SEQUENCE_NUMBER - Indicates that reading should start from the event sequence number specified jointly by the commitNum and opNum parameters.
     ///
-    /// * AFTER_SEQUENCE_NUMBER – Indicates that reading should start right after the event sequence number specified jointly by the commitNum and opNum parameters.
+    /// * AFTER_SEQUENCE_NUMBER - Indicates that reading should start right after the event sequence number specified jointly by the commitNum and opNum parameters.
     ///
-    /// * TRIM_HORIZON – Indicates that reading should start at the last untrimmed record in the system, which is the oldest unexpired (not yet deleted) record in the change-log stream.
+    /// * TRIM_HORIZON - Indicates that reading should start at the last untrimmed record in the system, which is the oldest unexpired (not yet deleted) record in the change-log stream.
     ///
-    /// * LATEST – Indicates that reading should start at the most recent record in the system, which is the latest unexpired (not yet deleted) record in the change-log stream.
+    /// * LATEST - Indicates that reading should start at the most recent record in the system, which is the latest unexpired (not yet deleted) record in the change-log stream.
     public var iteratorType: NeptunedataClientTypes.IteratorType?
     /// Specifies the maximum number of records to return. There is also a size limit of 10 MB on the response that can't be modified and that takes precedence over the number of records specified in the limit parameter. The response does include a threshold-breaching record if the 10 MB limit was reached. The range for limit is 1 to 100,000, with a default of 10.
     public var limit: Swift.Int?
@@ -2988,8 +2884,7 @@ public struct GetSparqlStreamInput: Swift.Sendable {
         iteratorType: NeptunedataClientTypes.IteratorType? = nil,
         limit: Swift.Int? = nil,
         opNum: Swift.Int? = nil
-    )
-    {
+    ) {
         self.commitNum = commitNum
         self.encoding = encoding
         self.iteratorType = iteratorType
@@ -3008,8 +2903,7 @@ extension NeptunedataClientTypes {
 
         public init(
             stmt: Swift.String? = nil
-        )
-        {
+        ) {
             self.stmt = stmt
         }
     }
@@ -3040,8 +2934,7 @@ extension NeptunedataClientTypes {
             eventId: [Swift.String: Swift.String]? = nil,
             isLastOp: Swift.Bool? = nil,
             op: Swift.String? = nil
-        )
-        {
+        ) {
             self.commitTimestampInMillis = commitTimestampInMillis
             self.data = data
             self.eventId = eventId
@@ -3074,8 +2967,7 @@ public struct GetSparqlStreamOutput: Swift.Sendable {
         lastTrxTimestampInMillis: Swift.Int? = nil,
         records: [NeptunedataClientTypes.SparqlRecord]? = nil,
         totalRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.format = format
         self.lastEventId = lastEventId
         self.lastTrxTimestampInMillis = lastTrxTimestampInMillis
@@ -3090,8 +2982,7 @@ public struct ListGremlinQueriesInput: Swift.Sendable {
 
     public init(
         includeWaiting: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.includeWaiting = includeWaiting
     }
 }
@@ -3111,8 +3002,7 @@ extension NeptunedataClientTypes {
             queryEvalStats: NeptunedataClientTypes.QueryEvalStats? = nil,
             queryId: Swift.String? = nil,
             queryString: Swift.String? = nil
-        )
-        {
+        ) {
             self.queryEvalStats = queryEvalStats
             self.queryId = queryId
             self.queryString = queryString
@@ -3132,8 +3022,7 @@ public struct ListGremlinQueriesOutput: Swift.Sendable {
         acceptedQueryCount: Swift.Int? = nil,
         queries: [NeptunedataClientTypes.GremlinQueryStatus]? = nil,
         runningQueryCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.acceptedQueryCount = acceptedQueryCount
         self.queries = queries
         self.runningQueryCount = runningQueryCount
@@ -3149,8 +3038,7 @@ public struct ListLoaderJobsInput: Swift.Sendable {
     public init(
         includeQueuedLoads: Swift.Bool? = nil,
         limit: Swift.Int? = nil
-    )
-    {
+    ) {
         self.includeQueuedLoads = includeQueuedLoads
         self.limit = limit
     }
@@ -3165,8 +3053,7 @@ extension NeptunedataClientTypes {
 
         public init(
             loadIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.loadIds = loadIds
         }
     }
@@ -3183,8 +3070,7 @@ public struct ListLoaderJobsOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.LoaderIdResult? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
@@ -3199,8 +3085,7 @@ public struct ListMLDataProcessingJobsInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -3212,8 +3097,7 @@ public struct ListMLDataProcessingJobsOutput: Swift.Sendable {
 
     public init(
         ids: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
     }
 }
@@ -3227,8 +3111,7 @@ public struct ListMLEndpointsInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -3240,8 +3123,7 @@ public struct ListMLEndpointsOutput: Swift.Sendable {
 
     public init(
         ids: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
     }
 }
@@ -3255,8 +3137,7 @@ public struct ListMLModelTrainingJobsInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -3268,8 +3149,7 @@ public struct ListMLModelTrainingJobsOutput: Swift.Sendable {
 
     public init(
         ids: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
     }
 }
@@ -3283,8 +3163,7 @@ public struct ListMLModelTransformJobsInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         neptuneIamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.neptuneIamRoleArn = neptuneIamRoleArn
     }
@@ -3296,8 +3175,7 @@ public struct ListMLModelTransformJobsOutput: Swift.Sendable {
 
     public init(
         ids: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
     }
 }
@@ -3308,8 +3186,7 @@ public struct ListOpenCypherQueriesInput: Swift.Sendable {
 
     public init(
         includeWaiting: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.includeWaiting = includeWaiting
     }
 }
@@ -3326,8 +3203,7 @@ public struct ListOpenCypherQueriesOutput: Swift.Sendable {
         acceptedQueryCount: Swift.Int? = nil,
         queries: [NeptunedataClientTypes.GremlinQueryStatus]? = nil,
         runningQueryCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.acceptedQueryCount = acceptedQueryCount
         self.queries = queries
         self.runningQueryCount = runningQueryCount
@@ -3372,8 +3248,7 @@ public struct ManagePropertygraphStatisticsInput: Swift.Sendable {
 
     public init(
         mode: NeptunedataClientTypes.StatisticsAutoGenerationMode? = nil
-    )
-    {
+    ) {
         self.mode = mode
     }
 }
@@ -3387,8 +3262,7 @@ extension NeptunedataClientTypes {
 
         public init(
             statisticsId: Swift.String? = nil
-        )
-        {
+        ) {
             self.statisticsId = statisticsId
         }
     }
@@ -3404,8 +3278,7 @@ public struct ManagePropertygraphStatisticsOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.RefreshStatisticsIdMap? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
@@ -3417,8 +3290,7 @@ public struct ManageSparqlStatisticsInput: Swift.Sendable {
 
     public init(
         mode: NeptunedataClientTypes.StatisticsAutoGenerationMode? = nil
-    )
-    {
+    ) {
         self.mode = mode
     }
 }
@@ -3433,17 +3305,16 @@ public struct ManageSparqlStatisticsOutput: Swift.Sendable {
     public init(
         payload: NeptunedataClientTypes.RefreshStatisticsIdMap? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
 }
 
 /// Raised when there is a problem accessing Amazon S3.
-public struct S3Exception: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct S3Exception: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The HTTP status code returned with the exception.
         /// This member is required.
         public internal(set) var code: Swift.String? = nil
@@ -3460,16 +3331,15 @@ public struct S3Exception: ClientRuntime.ModeledError, AWSClientRuntime.AWSServi
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         detailedMessage: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.detailedMessage = detailedMessage
         self.properties.requestId = requestId
@@ -3589,20 +3459,33 @@ extension NeptunedataClientTypes {
     public enum S3BucketRegion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case afSouth1
         case apEast1
+        case apEast2
         case apNortheast1
         case apNortheast2
+        case apNortheast3
         case apSoutheast1
         case apSoutheast2
+        case apSoutheast3
+        case apSoutheast4
+        case apSoutheast5
+        case apSoutheast7
         case apSouth1
+        case apSouth2
         case caCentral1
+        case caWest1
         case cnNorthwest1
         case cnNorth1
         case euCentral1
+        case euCentral2
         case euNorth1
+        case euSouth2
         case euWest1
         case euWest2
         case euWest3
+        case ilCentral1
+        case meCentral1
         case meSouth1
+        case mxCentral1
         case saEast1
         case usEast1
         case usEast2
@@ -3616,20 +3499,33 @@ extension NeptunedataClientTypes {
             return [
                 .afSouth1,
                 .apEast1,
+                .apEast2,
                 .apNortheast1,
                 .apNortheast2,
+                .apNortheast3,
                 .apSoutheast1,
                 .apSoutheast2,
+                .apSoutheast3,
+                .apSoutheast4,
+                .apSoutheast5,
+                .apSoutheast7,
                 .apSouth1,
+                .apSouth2,
                 .caCentral1,
+                .caWest1,
                 .cnNorthwest1,
                 .cnNorth1,
                 .euCentral1,
+                .euCentral2,
                 .euNorth1,
+                .euSouth2,
                 .euWest1,
                 .euWest2,
                 .euWest3,
+                .ilCentral1,
+                .meCentral1,
                 .meSouth1,
+                .mxCentral1,
                 .saEast1,
                 .usEast1,
                 .usEast2,
@@ -3649,20 +3545,33 @@ extension NeptunedataClientTypes {
             switch self {
             case .afSouth1: return "af-south-1"
             case .apEast1: return "ap-east-1"
+            case .apEast2: return "ap-east-2"
             case .apNortheast1: return "ap-northeast-1"
             case .apNortheast2: return "ap-northeast-2"
+            case .apNortheast3: return "ap-northeast-3"
             case .apSoutheast1: return "ap-southeast-1"
             case .apSoutheast2: return "ap-southeast-2"
+            case .apSoutheast3: return "ap-southeast-3"
+            case .apSoutheast4: return "ap-southeast-4"
+            case .apSoutheast5: return "ap-southeast-5"
+            case .apSoutheast7: return "ap-southeast-7"
             case .apSouth1: return "ap-south-1"
+            case .apSouth2: return "ap-south-2"
             case .caCentral1: return "ca-central-1"
+            case .caWest1: return "ca-west-1"
             case .cnNorthwest1: return "cn-northwest-1"
             case .cnNorth1: return "cn-north-1"
             case .euCentral1: return "eu-central-1"
+            case .euCentral2: return "eu-central-2"
             case .euNorth1: return "eu-north-1"
+            case .euSouth2: return "eu-south-2"
             case .euWest1: return "eu-west-1"
             case .euWest2: return "eu-west-2"
             case .euWest3: return "eu-west-3"
+            case .ilCentral1: return "il-central-1"
+            case .meCentral1: return "me-central-1"
             case .meSouth1: return "me-south-1"
+            case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
@@ -3686,7 +3595,9 @@ public struct StartLoaderJobInput: Swift.Sendable {
     ///
     /// Because of the dependencies parameter, the bulk loader will not start Job-C until Job-A and Job-B have completed successfully. If either one of them fails, Job-C will not be executed, and its status will be set to LOAD_FAILED_BECAUSE_DEPENDENCY_NOT_SATISFIED. You can set up multiple levels of dependency in this way, so that the failure of one job will cause all requests that are directly or indirectly dependent on it to be cancelled.
     public var dependencies: [Swift.String]?
-    /// failOnError – A flag to toggle a complete stop on an error. Allowed values: "TRUE", "FALSE". Default value: "TRUE". When this parameter is set to "FALSE", the loader tries to load all the data in the location specified, skipping any entries with errors. When this parameter is set to "TRUE", the loader stops as soon as it encounters an error. Data loaded up to that point persists.
+    /// edgeOnlyLoad - A flag that controls file processing order during bulk loading. Allowed values: "TRUE", "FALSE". Default value: "FALSE". When this parameter is set to "FALSE", the loader automatically loads vertex files first, then edge files afterwards. It does this by first scanning all files to determine their contents (vertices or edges). When this parameter is set to "TRUE", the loader skips the initial scanning phase and immediately loads all files in the order they appear.
+    public var edgeOnlyLoad: Swift.Bool?
+    /// failOnError - A flag to toggle a complete stop on an error. Allowed values: "TRUE", "FALSE". Default value: "TRUE". When this parameter is set to "FALSE", the loader tries to load all the data in the location specified, skipping any entries with errors. When this parameter is set to "TRUE", the loader stops as soon as it encounters an error. Data loaded up to that point persists.
     public var failOnError: Swift.Bool?
     /// The format of the data. For more information about data formats for the Neptune Loader command, see [Load Data Formats](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format.html). Allowed values
     ///
@@ -3708,11 +3619,11 @@ public struct StartLoaderJobInput: Swift.Sendable {
     public var iamRoleArn: Swift.String?
     /// The load job mode. Allowed values: RESUME, NEW, AUTO. Default value: AUTO.
     ///
-    /// * RESUME – In RESUME mode, the loader looks for a previous load from this source, and if it finds one, resumes that load job. If no previous load job is found, the loader stops. The loader avoids reloading files that were successfully loaded in a previous job. It only tries to process failed files. If you dropped previously loaded data from your Neptune cluster, that data is not reloaded in this mode. If a previous load job loaded all files from the same source successfully, nothing is reloaded, and the loader returns success.
+    /// * RESUME - In RESUME mode, the loader looks for a previous load from this source, and if it finds one, resumes that load job. If no previous load job is found, the loader stops. The loader avoids reloading files that were successfully loaded in a previous job. It only tries to process failed files. If you dropped previously loaded data from your Neptune cluster, that data is not reloaded in this mode. If a previous load job loaded all files from the same source successfully, nothing is reloaded, and the loader returns success.
     ///
-    /// * NEW – In NEW mode, the creates a new load request regardless of any previous loads. You can use this mode to reload all the data from a source after dropping previously loaded data from your Neptune cluster, or to load new data available at the same source.
+    /// * NEW - In NEW mode, the creates a new load request regardless of any previous loads. You can use this mode to reload all the data from a source after dropping previously loaded data from your Neptune cluster, or to load new data available at the same source.
     ///
-    /// * AUTO – In AUTO mode, the loader looks for a previous load job from the same source, and if it finds one, resumes that job, just as in RESUME mode. If the loader doesn't find a previous load job from the same source, it loads all data from the source, just as in NEW mode.
+    /// * AUTO - In AUTO mode, the loader looks for a previous load job from the same source, and if it finds one, resumes that job, just as in RESUME mode. If the loader doesn't find a previous load job from the same source, it loads all data from the source, just as in NEW mode.
     public var mode: NeptunedataClientTypes.Mode?
     /// The optional parallelism parameter can be set to reduce the number of threads used by the bulk load process. Allowed values:
     ///
@@ -3729,11 +3640,11 @@ public struct StartLoaderJobInput: Swift.Sendable {
     public var parallelism: NeptunedataClientTypes.Parallelism?
     /// parserConfiguration – An optional object with additional parser configuration values. Each of the child parameters is also optional:
     ///
-    /// * namedGraphUri – The default graph for all RDF formats when no graph is specified (for non-quads formats and NQUAD entries with no graph). The default is https://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph.
+    /// * namedGraphUri - The default graph for all RDF formats when no graph is specified (for non-quads formats and NQUAD entries with no graph). The default is https://aws.amazon.com/neptune/vocab/v01/DefaultNamedGraph.
     ///
-    /// * baseUri – The base URI for RDF/XML and Turtle formats. The default is https://aws.amazon.com/neptune/default.
+    /// * baseUri - The base URI for RDF/XML and Turtle formats. The default is https://aws.amazon.com/neptune/default.
     ///
-    /// * allowEmptyStrings – Gremlin users need to be able to pass empty string values("") as node and edge properties when loading CSV data. If allowEmptyStrings is set to false (the default), such empty strings are treated as nulls and are not loaded. If allowEmptyStrings is set to true, the loader treats empty strings as valid property values and loads them accordingly.
+    /// * allowEmptyStrings - Gremlin users need to be able to pass empty string values("") as node and edge properties when loading CSV data. If allowEmptyStrings is set to false (the default), such empty strings are treated as nulls and are not loaded. If allowEmptyStrings is set to true, the loader treats empty strings as valid property values and loads them accordingly.
     public var parserConfiguration: [Swift.String: Swift.String]?
     /// This is an optional flag parameter that indicates whether the load request can be queued up or not. You don't have to wait for one load job to complete before issuing the next one, because Neptune can queue up as many as 64 jobs at a time, provided that their queueRequest parameters are all set to "TRUE". The queue order of the jobs will be first-in-first-out (FIFO). If the queueRequest parameter is omitted or set to "FALSE", the load request will fail if another load job is already running. Allowed values: "TRUE", "FALSE". Default value: "FALSE".
     public var queueRequest: Swift.Bool?
@@ -3759,6 +3670,7 @@ public struct StartLoaderJobInput: Swift.Sendable {
 
     public init(
         dependencies: [Swift.String]? = nil,
+        edgeOnlyLoad: Swift.Bool? = nil,
         failOnError: Swift.Bool? = nil,
         format: NeptunedataClientTypes.Format? = nil,
         iamRoleArn: Swift.String? = nil,
@@ -3770,9 +3682,9 @@ public struct StartLoaderJobInput: Swift.Sendable {
         source: Swift.String? = nil,
         updateSingleCardinalityProperties: Swift.Bool? = nil,
         userProvidedEdgeIds: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.dependencies = dependencies
+        self.edgeOnlyLoad = edgeOnlyLoad
         self.failOnError = failOnError
         self.format = format
         self.iamRoleArn = iamRoleArn
@@ -3798,8 +3710,7 @@ public struct StartLoaderJobOutput: Swift.Sendable {
     public init(
         payload: [Swift.String: Swift.String]? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.status = status
     }
@@ -3855,8 +3766,7 @@ public struct StartMLDataProcessingJobInput: Swift.Sendable {
         securityGroupIds: [Swift.String]? = nil,
         subnets: [Swift.String]? = nil,
         volumeEncryptionKMSKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.configFileName = configFileName
         self.id = id
         self.inputDataS3Location = inputDataS3Location
@@ -3887,8 +3797,7 @@ public struct StartMLDataProcessingJobOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         creationTimeInMillis: Swift.Int? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTimeInMillis = creationTimeInMillis
         self.id = id
@@ -3911,8 +3820,7 @@ extension NeptunedataClientTypes {
             sourceS3DirectoryPath: Swift.String? = nil,
             trainingEntryPointScript: Swift.String? = nil,
             transformEntryPointScript: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceS3DirectoryPath = sourceS3DirectoryPath
             self.trainingEntryPointScript = trainingEntryPointScript
             self.transformEntryPointScript = transformEntryPointScript
@@ -3979,8 +3887,7 @@ public struct StartMLModelTrainingJobInput: Swift.Sendable {
         trainingInstanceVolumeSizeInGB: Swift.Int? = nil,
         trainingTimeOutInSeconds: Swift.Int? = nil,
         volumeEncryptionKMSKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.baseProcessingInstanceType = baseProcessingInstanceType
         self.customModelTrainingParameters = customModelTrainingParameters
         self.dataProcessingJobId = dataProcessingJobId
@@ -4014,8 +3921,7 @@ public struct StartMLModelTrainingJobOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         creationTimeInMillis: Swift.Int? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTimeInMillis = creationTimeInMillis
         self.id = id
@@ -4035,8 +3941,7 @@ extension NeptunedataClientTypes {
         public init(
             sourceS3DirectoryPath: Swift.String? = nil,
             transformEntryPointScript: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceS3DirectoryPath = sourceS3DirectoryPath
             self.transformEntryPointScript = transformEntryPointScript
         }
@@ -4089,8 +3994,7 @@ public struct StartMLModelTransformJobInput: Swift.Sendable {
         subnets: [Swift.String]? = nil,
         trainingJobName: Swift.String? = nil,
         volumeEncryptionKMSKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.baseProcessingInstanceType = baseProcessingInstanceType
         self.baseProcessingInstanceVolumeSizeInGB = baseProcessingInstanceVolumeSizeInGB
         self.customModelTransformParameters = customModelTransformParameters
@@ -4120,8 +4024,7 @@ public struct StartMLModelTransformJobOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         creationTimeInMillis: Swift.Int? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTimeInMillis = creationTimeInMillis
         self.id = id
@@ -4921,6 +4824,7 @@ extension StartLoaderJobInput {
     static func write(value: StartLoaderJobInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["dependencies"].writeList(value.dependencies, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["edgeOnlyLoad"].write(value.edgeOnlyLoad)
         try writer["failOnError"].write(value.failOnError)
         try writer["format"].write(value.format)
         try writer["iamRoleArn"].write(value.iamRoleArn)
@@ -5604,7 +5508,7 @@ enum CancelGremlinQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5631,7 +5535,7 @@ enum CancelLoaderJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5657,7 +5561,7 @@ enum CancelMLDataProcessingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5681,7 +5585,7 @@ enum CancelMLModelTrainingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5705,7 +5609,7 @@ enum CancelMLModelTransformJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5729,7 +5633,7 @@ enum CancelOpenCypherQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5757,7 +5661,7 @@ enum CreateMLEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5781,7 +5685,7 @@ enum DeleteMLEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5805,7 +5709,7 @@ enum DeletePropertygraphStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5831,7 +5735,7 @@ enum DeleteSparqlStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5857,7 +5761,7 @@ enum ExecuteFastResetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5883,7 +5787,7 @@ enum ExecuteGremlinExplainQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5916,7 +5820,7 @@ enum ExecuteGremlinProfileQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5949,7 +5853,7 @@ enum ExecuteGremlinQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5982,7 +5886,7 @@ enum ExecuteOpenCypherExplainQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6016,7 +5920,7 @@ enum ExecuteOpenCypherQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6050,7 +5954,7 @@ enum GetEngineStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientTimeoutException": return try ClientTimeoutException.makeError(baseError: baseError)
@@ -6071,7 +5975,7 @@ enum GetGremlinQueryStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6100,7 +6004,7 @@ enum GetLoaderJobStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6126,7 +6030,7 @@ enum GetMLDataProcessingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6150,7 +6054,7 @@ enum GetMLEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6174,7 +6078,7 @@ enum GetMLModelTrainingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6198,7 +6102,7 @@ enum GetMLModelTransformJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6222,7 +6126,7 @@ enum GetOpenCypherQueryStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6252,7 +6156,7 @@ enum GetPropertygraphStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6278,7 +6182,7 @@ enum GetPropertygraphStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientTimeoutException": return try ClientTimeoutException.makeError(baseError: baseError)
@@ -6303,7 +6207,7 @@ enum GetPropertygraphSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6329,7 +6233,7 @@ enum GetRDFGraphSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6355,7 +6259,7 @@ enum GetSparqlStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6381,7 +6285,7 @@ enum GetSparqlStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientTimeoutException": return try ClientTimeoutException.makeError(baseError: baseError)
@@ -6406,7 +6310,7 @@ enum ListGremlinQueriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6435,7 +6339,7 @@ enum ListLoaderJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6460,7 +6364,7 @@ enum ListMLDataProcessingJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6484,7 +6388,7 @@ enum ListMLEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6508,7 +6412,7 @@ enum ListMLModelTrainingJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6532,7 +6436,7 @@ enum ListMLModelTransformJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6556,7 +6460,7 @@ enum ListOpenCypherQueriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6586,7 +6490,7 @@ enum ManagePropertygraphStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6612,7 +6516,7 @@ enum ManageSparqlStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6638,7 +6542,7 @@ enum StartLoaderJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6665,7 +6569,7 @@ enum StartMLDataProcessingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6689,7 +6593,7 @@ enum StartMLModelTrainingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6713,7 +6617,7 @@ enum StartMLModelTransformJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6732,129 +6636,9 @@ enum StartMLModelTransformJobOutputError {
     }
 }
 
-extension ParsingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ParsingException {
-        let reader = baseError.errorBodyReader
-        var value = ParsingException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnsupportedOperationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedOperationException {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedOperationException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidArgumentException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidArgumentException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidArgumentException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidParameterException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidParameterException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConcurrentModificationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
-        let reader = baseError.errorBodyReader
-        var value = ConcurrentModificationException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension MissingParameterException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MissingParameterException {
-        let reader = baseError.errorBodyReader
-        var value = MissingParameterException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TimeLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TimeLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = TimeLimitExceededException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension PreconditionsFailedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PreconditionsFailedException {
-        let reader = baseError.errorBodyReader
-        var value = PreconditionsFailedException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6867,24 +6651,9 @@ extension BadRequestException {
     }
 }
 
-extension ConstraintViolationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConstraintViolationException {
-        let reader = baseError.errorBodyReader
-        var value = ConstraintViolationException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ClientTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ClientTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ClientTimeoutException {
         let reader = baseError.errorBodyReader
         var value = ClientTimeoutException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6897,9 +6666,39 @@ extension ClientTimeoutException {
     }
 }
 
+extension ConcurrentModificationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
+        let reader = baseError.errorBodyReader
+        var value = ConcurrentModificationException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConstraintViolationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConstraintViolationException {
+        let reader = baseError.errorBodyReader
+        var value = ConstraintViolationException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension FailureByQueryException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> FailureByQueryException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> FailureByQueryException {
         let reader = baseError.errorBodyReader
         var value = FailureByQueryException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6914,7 +6713,7 @@ extension FailureByQueryException {
 
 extension IllegalArgumentException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> IllegalArgumentException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> IllegalArgumentException {
         let reader = baseError.errorBodyReader
         var value = IllegalArgumentException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6927,9 +6726,99 @@ extension IllegalArgumentException {
     }
 }
 
+extension InvalidArgumentException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidArgumentException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidArgumentException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidParameterException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidParameterException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MissingParameterException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MissingParameterException {
+        let reader = baseError.errorBodyReader
+        var value = MissingParameterException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ParsingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ParsingException {
+        let reader = baseError.errorBodyReader
+        var value = ParsingException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PreconditionsFailedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PreconditionsFailedException {
+        let reader = baseError.errorBodyReader
+        var value = PreconditionsFailedException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TimeLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TimeLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = TimeLimitExceededException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6942,9 +6831,39 @@ extension TooManyRequestsException {
     }
 }
 
+extension UnsupportedOperationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedOperationException {
+        let reader = baseError.errorBodyReader
+        var value = UnsupportedOperationException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension BulkLoadIdNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BulkLoadIdNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = BulkLoadIdNotFoundException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalFailureException {
         let reader = baseError.errorBodyReader
         var value = InternalFailureException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6959,7 +6878,7 @@ extension InternalFailureException {
 
 extension LoadUrlAccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LoadUrlAccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LoadUrlAccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = LoadUrlAccessDeniedException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -6972,24 +6891,9 @@ extension LoadUrlAccessDeniedException {
     }
 }
 
-extension BulkLoadIdNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BulkLoadIdNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = BulkLoadIdNotFoundException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MLResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MLResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MLResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = MLResourceNotFoundException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7004,7 +6908,7 @@ extension MLResourceNotFoundException {
 
 extension InvalidNumericDataException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidNumericDataException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidNumericDataException {
         let reader = baseError.errorBodyReader
         var value = InvalidNumericDataException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7017,9 +6921,24 @@ extension InvalidNumericDataException {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ReadOnlyViolationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ReadOnlyViolationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ReadOnlyViolationException {
         let reader = baseError.errorBodyReader
         var value = ReadOnlyViolationException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7034,7 +6953,7 @@ extension ReadOnlyViolationException {
 
 extension StatisticsNotAvailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> StatisticsNotAvailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> StatisticsNotAvailableException {
         let reader = baseError.errorBodyReader
         var value = StatisticsNotAvailableException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7047,24 +6966,9 @@ extension StatisticsNotAvailableException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MethodNotAllowedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
         let reader = baseError.errorBodyReader
         var value = MethodNotAllowedException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7079,7 +6983,7 @@ extension MethodNotAllowedException {
 
 extension ServerShutdownException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServerShutdownException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServerShutdownException {
         let reader = baseError.errorBodyReader
         var value = ServerShutdownException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7092,24 +6996,9 @@ extension ServerShutdownException {
     }
 }
 
-extension MemoryLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MemoryLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = MemoryLimitExceededException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension CancelledByUserException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CancelledByUserException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CancelledByUserException {
         let reader = baseError.errorBodyReader
         var value = CancelledByUserException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7124,7 +7013,7 @@ extension CancelledByUserException {
 
 extension MalformedQueryException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MalformedQueryException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MalformedQueryException {
         let reader = baseError.errorBodyReader
         var value = MalformedQueryException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7137,9 +7026,24 @@ extension MalformedQueryException {
     }
 }
 
+extension MemoryLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MemoryLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = MemoryLimitExceededException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension QueryLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> QueryLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> QueryLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = QueryLimitExceededException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7154,7 +7058,7 @@ extension QueryLimitExceededException {
 
 extension QueryLimitException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> QueryLimitException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> QueryLimitException {
         let reader = baseError.errorBodyReader
         var value = QueryLimitException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7169,7 +7073,7 @@ extension QueryLimitException {
 
 extension QueryTooLargeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> QueryTooLargeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> QueryTooLargeException {
         let reader = baseError.errorBodyReader
         var value = QueryTooLargeException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7184,7 +7088,7 @@ extension QueryTooLargeException {
 
 extension ExpiredStreamException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ExpiredStreamException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ExpiredStreamException {
         let reader = baseError.errorBodyReader
         var value = ExpiredStreamException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7197,24 +7101,9 @@ extension ExpiredStreamException {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.code = try reader["code"].readIfPresent() ?? ""
-        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
-        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension StreamRecordsNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> StreamRecordsNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> StreamRecordsNotFoundException {
         let reader = baseError.errorBodyReader
         var value = StreamRecordsNotFoundException()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7227,9 +7116,24 @@ extension StreamRecordsNotFoundException {
     }
 }
 
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.code = try reader["code"].readIfPresent() ?? ""
+        value.properties.detailedMessage = try reader["detailedMessage"].readIfPresent() ?? ""
+        value.properties.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension S3Exception {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> S3Exception {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> S3Exception {
         let reader = baseError.errorBodyReader
         var value = S3Exception()
         value.properties.code = try reader["code"].readIfPresent() ?? ""
@@ -7239,6 +7143,25 @@ extension S3Exception {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension NeptunedataClientTypes.CustomModelTrainingParameters {
+
+    static func write(value: NeptunedataClientTypes.CustomModelTrainingParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourceS3DirectoryPath"].write(value.sourceS3DirectoryPath)
+        try writer["trainingEntryPointScript"].write(value.trainingEntryPointScript)
+        try writer["transformEntryPointScript"].write(value.transformEntryPointScript)
+    }
+}
+
+extension NeptunedataClientTypes.CustomModelTransformParameters {
+
+    static func write(value: NeptunedataClientTypes.CustomModelTransformParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourceS3DirectoryPath"].write(value.sourceS3DirectoryPath)
+        try writer["transformEntryPointScript"].write(value.transformEntryPointScript)
     }
 }
 
@@ -7253,12 +7176,35 @@ extension NeptunedataClientTypes.DeleteStatisticsValueMap {
     }
 }
 
+extension NeptunedataClientTypes.EdgeStructure {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.EdgeStructure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.EdgeStructure()
+        value.count = try reader["count"].readIfPresent()
+        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension NeptunedataClientTypes.FastResetToken {
 
     static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.FastResetToken {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = NeptunedataClientTypes.FastResetToken()
         value.token = try reader["token"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.GremlinQueryStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.GremlinQueryStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.GremlinQueryStatus()
+        value.queryId = try reader["queryId"].readIfPresent()
+        value.queryString = try reader["queryString"].readIfPresent()
+        value.queryEvalStats = try reader["queryEvalStats"].readIfPresent(with: NeptunedataClientTypes.QueryEvalStats.read(from:))
         return value
     }
 }
@@ -7275,25 +7221,23 @@ extension NeptunedataClientTypes.GremlinQueryStatusAttributes {
     }
 }
 
-extension NeptunedataClientTypes.QueryLanguageVersion {
+extension NeptunedataClientTypes.LoaderIdResult {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.QueryLanguageVersion {
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.LoaderIdResult {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.QueryLanguageVersion()
-        value.version = try reader["version"].readIfPresent() ?? ""
+        var value = NeptunedataClientTypes.LoaderIdResult()
+        value.loadIds = try reader["loadIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension NeptunedataClientTypes.QueryEvalStats {
+extension NeptunedataClientTypes.MlConfigDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.QueryEvalStats {
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.MlConfigDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.QueryEvalStats()
-        value.waited = try reader["waited"].readIfPresent()
-        value.elapsed = try reader["elapsed"].readIfPresent()
-        value.cancelled = try reader["cancelled"].readIfPresent()
-        value.subqueries = try reader["subqueries"].readIfPresent()
+        var value = NeptunedataClientTypes.MlConfigDefinition()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
         return value
     }
 }
@@ -7313,13 +7257,163 @@ extension NeptunedataClientTypes.MlResourceDefinition {
     }
 }
 
-extension NeptunedataClientTypes.MlConfigDefinition {
+extension NeptunedataClientTypes.NodeStructure {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.MlConfigDefinition {
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.NodeStructure {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.MlConfigDefinition()
-        value.name = try reader["name"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
+        var value = NeptunedataClientTypes.NodeStructure()
+        value.count = try reader["count"].readIfPresent()
+        value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.distinctOutgoingEdgeLabels = try reader["distinctOutgoingEdgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.PropertygraphData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.PropertygraphData()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? [:]
+        value.from = try reader["from"].readIfPresent()
+        value.to = try reader["to"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.PropertygraphRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.PropertygraphRecord()
+        value.commitTimestampInMillis = try reader["commitTimestamp"].readIfPresent() ?? 0
+        value.eventId = try reader["eventId"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.data = try reader["data"].readIfPresent(with: NeptunedataClientTypes.PropertygraphData.read(from:))
+        value.op = try reader["op"].readIfPresent() ?? ""
+        value.isLastOp = try reader["isLastOp"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.PropertygraphSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.PropertygraphSummary()
+        value.numNodes = try reader["numNodes"].readIfPresent()
+        value.numEdges = try reader["numEdges"].readIfPresent()
+        value.numNodeLabels = try reader["numNodeLabels"].readIfPresent()
+        value.numEdgeLabels = try reader["numEdgeLabels"].readIfPresent()
+        value.nodeLabels = try reader["nodeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.edgeLabels = try reader["edgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.numNodeProperties = try reader["numNodeProperties"].readIfPresent()
+        value.numEdgeProperties = try reader["numEdgeProperties"].readIfPresent()
+        value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.totalNodePropertyValues = try reader["totalNodePropertyValues"].readIfPresent()
+        value.totalEdgePropertyValues = try reader["totalEdgePropertyValues"].readIfPresent()
+        value.nodeStructures = try reader["nodeStructures"].readListIfPresent(memberReadingClosure: NeptunedataClientTypes.NodeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.edgeStructures = try reader["edgeStructures"].readListIfPresent(memberReadingClosure: NeptunedataClientTypes.EdgeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.PropertygraphSummaryValueMap {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphSummaryValueMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.PropertygraphSummaryValueMap()
+        value.version = try reader["version"].readIfPresent()
+        value.lastStatisticsComputationTime = try reader["lastStatisticsComputationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.graphSummary = try reader["graphSummary"].readIfPresent(with: NeptunedataClientTypes.PropertygraphSummary.read(from:))
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.QueryEvalStats {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.QueryEvalStats {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.QueryEvalStats()
+        value.waited = try reader["waited"].readIfPresent()
+        value.elapsed = try reader["elapsed"].readIfPresent()
+        value.cancelled = try reader["cancelled"].readIfPresent()
+        value.subqueries = try reader["subqueries"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.QueryLanguageVersion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.QueryLanguageVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.QueryLanguageVersion()
+        value.version = try reader["version"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.RDFGraphSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.RDFGraphSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.RDFGraphSummary()
+        value.numDistinctSubjects = try reader["numDistinctSubjects"].readIfPresent()
+        value.numDistinctPredicates = try reader["numDistinctPredicates"].readIfPresent()
+        value.numQuads = try reader["numQuads"].readIfPresent()
+        value.numClasses = try reader["numClasses"].readIfPresent()
+        value.classes = try reader["classes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.predicates = try reader["predicates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.subjectStructures = try reader["subjectStructures"].readListIfPresent(memberReadingClosure: NeptunedataClientTypes.SubjectStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.RDFGraphSummaryValueMap {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.RDFGraphSummaryValueMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.RDFGraphSummaryValueMap()
+        value.version = try reader["version"].readIfPresent()
+        value.lastStatisticsComputationTime = try reader["lastStatisticsComputationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.graphSummary = try reader["graphSummary"].readIfPresent(with: NeptunedataClientTypes.RDFGraphSummary.read(from:))
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.RefreshStatisticsIdMap {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.RefreshStatisticsIdMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.RefreshStatisticsIdMap()
+        value.statisticsId = try reader["statisticsId"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.SparqlData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.SparqlData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.SparqlData()
+        value.stmt = try reader["stmt"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension NeptunedataClientTypes.SparqlRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.SparqlRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptunedataClientTypes.SparqlRecord()
+        value.commitTimestampInMillis = try reader["commitTimestamp"].readIfPresent() ?? 0
+        value.eventId = try reader["eventId"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.data = try reader["data"].readIfPresent(with: NeptunedataClientTypes.SparqlData.read(from:))
+        value.op = try reader["op"].readIfPresent() ?? ""
+        value.isLastOp = try reader["isLastOp"].readIfPresent()
         return value
     }
 }
@@ -7351,121 +7445,6 @@ extension NeptunedataClientTypes.StatisticsSummary {
     }
 }
 
-extension NeptunedataClientTypes.PropertygraphRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.PropertygraphRecord()
-        value.commitTimestampInMillis = try reader["commitTimestamp"].readIfPresent() ?? 0
-        value.eventId = try reader["eventId"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.data = try reader["data"].readIfPresent(with: NeptunedataClientTypes.PropertygraphData.read(from:))
-        value.op = try reader["op"].readIfPresent() ?? ""
-        value.isLastOp = try reader["isLastOp"].readIfPresent()
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.PropertygraphData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.PropertygraphData()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? [:]
-        value.from = try reader["from"].readIfPresent()
-        value.to = try reader["to"].readIfPresent()
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.PropertygraphSummaryValueMap {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphSummaryValueMap {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.PropertygraphSummaryValueMap()
-        value.version = try reader["version"].readIfPresent()
-        value.lastStatisticsComputationTime = try reader["lastStatisticsComputationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.graphSummary = try reader["graphSummary"].readIfPresent(with: NeptunedataClientTypes.PropertygraphSummary.read(from:))
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.PropertygraphSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.PropertygraphSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.PropertygraphSummary()
-        value.numNodes = try reader["numNodes"].readIfPresent()
-        value.numEdges = try reader["numEdges"].readIfPresent()
-        value.numNodeLabels = try reader["numNodeLabels"].readIfPresent()
-        value.numEdgeLabels = try reader["numEdgeLabels"].readIfPresent()
-        value.nodeLabels = try reader["nodeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.edgeLabels = try reader["edgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.numNodeProperties = try reader["numNodeProperties"].readIfPresent()
-        value.numEdgeProperties = try reader["numEdgeProperties"].readIfPresent()
-        value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.totalNodePropertyValues = try reader["totalNodePropertyValues"].readIfPresent()
-        value.totalEdgePropertyValues = try reader["totalEdgePropertyValues"].readIfPresent()
-        value.nodeStructures = try reader["nodeStructures"].readListIfPresent(memberReadingClosure: NeptunedataClientTypes.NodeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.edgeStructures = try reader["edgeStructures"].readListIfPresent(memberReadingClosure: NeptunedataClientTypes.EdgeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.EdgeStructure {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.EdgeStructure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.EdgeStructure()
-        value.count = try reader["count"].readIfPresent()
-        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.NodeStructure {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.NodeStructure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.NodeStructure()
-        value.count = try reader["count"].readIfPresent()
-        value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.distinctOutgoingEdgeLabels = try reader["distinctOutgoingEdgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.RDFGraphSummaryValueMap {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.RDFGraphSummaryValueMap {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.RDFGraphSummaryValueMap()
-        value.version = try reader["version"].readIfPresent()
-        value.lastStatisticsComputationTime = try reader["lastStatisticsComputationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.graphSummary = try reader["graphSummary"].readIfPresent(with: NeptunedataClientTypes.RDFGraphSummary.read(from:))
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.RDFGraphSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.RDFGraphSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.RDFGraphSummary()
-        value.numDistinctSubjects = try reader["numDistinctSubjects"].readIfPresent()
-        value.numDistinctPredicates = try reader["numDistinctPredicates"].readIfPresent()
-        value.numQuads = try reader["numQuads"].readIfPresent()
-        value.numClasses = try reader["numClasses"].readIfPresent()
-        value.classes = try reader["classes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.predicates = try reader["predicates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.subjectStructures = try reader["subjectStructures"].readListIfPresent(memberReadingClosure: NeptunedataClientTypes.SubjectStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension NeptunedataClientTypes.SubjectStructure {
 
     static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.SubjectStructure {
@@ -7474,81 +7453,6 @@ extension NeptunedataClientTypes.SubjectStructure {
         value.count = try reader["count"].readIfPresent()
         value.predicates = try reader["predicates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
-    }
-}
-
-extension NeptunedataClientTypes.SparqlRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.SparqlRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.SparqlRecord()
-        value.commitTimestampInMillis = try reader["commitTimestamp"].readIfPresent() ?? 0
-        value.eventId = try reader["eventId"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.data = try reader["data"].readIfPresent(with: NeptunedataClientTypes.SparqlData.read(from:))
-        value.op = try reader["op"].readIfPresent() ?? ""
-        value.isLastOp = try reader["isLastOp"].readIfPresent()
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.SparqlData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.SparqlData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.SparqlData()
-        value.stmt = try reader["stmt"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.GremlinQueryStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.GremlinQueryStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.GremlinQueryStatus()
-        value.queryId = try reader["queryId"].readIfPresent()
-        value.queryString = try reader["queryString"].readIfPresent()
-        value.queryEvalStats = try reader["queryEvalStats"].readIfPresent(with: NeptunedataClientTypes.QueryEvalStats.read(from:))
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.LoaderIdResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.LoaderIdResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.LoaderIdResult()
-        value.loadIds = try reader["loadIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.RefreshStatisticsIdMap {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptunedataClientTypes.RefreshStatisticsIdMap {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptunedataClientTypes.RefreshStatisticsIdMap()
-        value.statisticsId = try reader["statisticsId"].readIfPresent()
-        return value
-    }
-}
-
-extension NeptunedataClientTypes.CustomModelTrainingParameters {
-
-    static func write(value: NeptunedataClientTypes.CustomModelTrainingParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sourceS3DirectoryPath"].write(value.sourceS3DirectoryPath)
-        try writer["trainingEntryPointScript"].write(value.trainingEntryPointScript)
-        try writer["transformEntryPointScript"].write(value.transformEntryPointScript)
-    }
-}
-
-extension NeptunedataClientTypes.CustomModelTransformParameters {
-
-    static func write(value: NeptunedataClientTypes.CustomModelTransformParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sourceS3DirectoryPath"].write(value.sourceS3DirectoryPath)
-        try writer["transformEntryPointScript"].write(value.transformEntryPointScript)
     }
 }
 

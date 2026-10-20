@@ -6,8 +6,7 @@
 //
 
 import SmithyHTTPAPI
-import ClientRuntime
-import SmithyTestUtil
+@_spi(SmithyReadWrite) import ClientRuntime
 import XCTest
 @_spi(SmithyReadWrite) import SmithyXML
 @_spi(SmithyReadWrite) @testable import AWSClientRuntime

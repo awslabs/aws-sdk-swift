@@ -20,8 +20,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 
@@ -50,8 +50,7 @@ extension ServerlessApplicationRepositoryClientTypes {
         public init(
             applicationId: Swift.String? = nil,
             semanticVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.semanticVersion = semanticVersion
         }
@@ -78,8 +77,7 @@ extension ServerlessApplicationRepositoryClientTypes {
             principalOrgIDs: [Swift.String]? = nil,
             principals: [Swift.String]? = nil,
             statementId: Swift.String? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.principalOrgIDs = principalOrgIDs
             self.principals = principals
@@ -122,8 +120,7 @@ extension ServerlessApplicationRepositoryClientTypes {
             labels: [Swift.String]? = nil,
             name: Swift.String? = nil,
             spdxLicenseId: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.author = author
             self.creationTime = creationTime
@@ -219,8 +216,7 @@ extension ServerlessApplicationRepositoryClientTypes {
             noEcho: Swift.Bool? = nil,
             referencedByResources: [Swift.String]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowedPattern = allowedPattern
             self.allowedValues = allowedValues
             self.constraintDescription = constraintDescription
@@ -252,8 +248,7 @@ extension ServerlessApplicationRepositoryClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -274,8 +269,7 @@ extension ServerlessApplicationRepositoryClientTypes {
         public init(
             arn: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.type = type
         }
@@ -296,8 +290,7 @@ extension ServerlessApplicationRepositoryClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -325,8 +318,7 @@ extension ServerlessApplicationRepositoryClientTypes {
             creationTime: Swift.String? = nil,
             semanticVersion: Swift.String? = nil,
             sourceCodeUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationTime = creationTime
             self.semanticVersion = semanticVersion
@@ -336,9 +328,9 @@ extension ServerlessApplicationRepositoryClientTypes {
 }
 
 /// One of the parameters in the request is invalid.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 400
         public internal(set) var errorCode: Swift.String? = nil
         /// One of the parameters in the request is invalid.
@@ -350,24 +342,23 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// The resource already exists.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 409
         public internal(set) var errorCode: Swift.String? = nil
         /// The resource already exists.
@@ -379,24 +370,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// The client is not authenticated.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 403
         public internal(set) var errorCode: Swift.String? = nil
         /// The client is not authenticated.
@@ -408,24 +398,23 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// The AWS Serverless Application Repository service encountered an internal error.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 500
         public internal(set) var errorCode: Swift.String? = nil
         /// The AWS Serverless Application Repository service encountered an internal error.
@@ -437,24 +426,23 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// The client is sending more than the allowed number of requests per unit of time.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 429
         public internal(set) var errorCode: Swift.String? = nil
         /// The client is sending more than the allowed number of requests per unit of time.
@@ -466,15 +454,14 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -531,8 +518,7 @@ public struct CreateApplicationInput: Swift.Sendable {
         spdxLicenseId: Swift.String? = nil,
         templateBody: Swift.String? = nil,
         templateUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.author = author
         self.description = description
         self.homePageUrl = homePageUrl
@@ -591,8 +577,7 @@ extension ServerlessApplicationRepositoryClientTypes {
             sourceCodeArchiveUrl: Swift.String? = nil,
             sourceCodeUrl: Swift.String? = nil,
             templateUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.creationTime = creationTime
             self.parameterDefinitions = parameterDefinitions
@@ -648,8 +633,7 @@ public struct CreateApplicationOutput: Swift.Sendable {
         spdxLicenseId: Swift.String? = nil,
         verifiedAuthorUrl: Swift.String? = nil,
         version: ServerlessApplicationRepositoryClientTypes.Version? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.author = author
         self.creationTime = creationTime
@@ -689,8 +673,7 @@ public struct CreateApplicationVersionInput: Swift.Sendable {
         sourceCodeUrl: Swift.String? = nil,
         templateBody: Swift.String? = nil,
         templateUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.semanticVersion = semanticVersion
         self.sourceCodeArchiveUrl = sourceCodeArchiveUrl
@@ -730,8 +713,7 @@ public struct CreateApplicationVersionOutput: Swift.Sendable {
         sourceCodeArchiveUrl: Swift.String? = nil,
         sourceCodeUrl: Swift.String? = nil,
         templateUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.creationTime = creationTime
         self.parameterDefinitions = parameterDefinitions
@@ -756,8 +738,7 @@ extension ServerlessApplicationRepositoryClientTypes {
         public init(
             monitoringTimeInMinutes: Swift.Int? = nil,
             rollbackTriggers: [ServerlessApplicationRepositoryClientTypes.RollbackTrigger]? = nil
-        )
-        {
+        ) {
             self.monitoringTimeInMinutes = monitoringTimeInMinutes
             self.rollbackTriggers = rollbackTriggers
         }
@@ -808,8 +789,7 @@ public struct CreateCloudFormationChangeSetInput: Swift.Sendable {
         stackName: Swift.String? = nil,
         tags: [ServerlessApplicationRepositoryClientTypes.Tag]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.capabilities = capabilities
         self.changeSetName = changeSetName
@@ -841,8 +821,7 @@ public struct CreateCloudFormationChangeSetOutput: Swift.Sendable {
         changeSetId: Swift.String? = nil,
         semanticVersion: Swift.String? = nil,
         stackId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.changeSetId = changeSetId
         self.semanticVersion = semanticVersion
@@ -851,9 +830,9 @@ public struct CreateCloudFormationChangeSetOutput: Swift.Sendable {
 }
 
 /// The resource (for example, an access policy statement) specified in the request doesn't exist.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 404
         public internal(set) var errorCode: Swift.String? = nil
         /// The resource (for example, an access policy statement) specified in the request doesn't exist.
@@ -865,15 +844,14 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -889,8 +867,7 @@ public struct CreateCloudFormationTemplateInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         semanticVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.semanticVersion = semanticVersion
     }
@@ -952,8 +929,7 @@ public struct CreateCloudFormationTemplateOutput: Swift.Sendable {
         status: ServerlessApplicationRepositoryClientTypes.Status? = nil,
         templateId: Swift.String? = nil,
         templateUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.creationTime = creationTime
         self.expirationTime = expirationTime
@@ -971,8 +947,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -987,8 +962,7 @@ public struct GetApplicationInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         semanticVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.semanticVersion = semanticVersion
     }
@@ -1036,8 +1010,7 @@ public struct GetApplicationOutput: Swift.Sendable {
         spdxLicenseId: Swift.String? = nil,
         verifiedAuthorUrl: Swift.String? = nil,
         version: ServerlessApplicationRepositoryClientTypes.Version? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.author = author
         self.creationTime = creationTime
@@ -1061,8 +1034,7 @@ public struct GetApplicationPolicyInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -1073,8 +1045,7 @@ public struct GetApplicationPolicyOutput: Swift.Sendable {
 
     public init(
         statements: [ServerlessApplicationRepositoryClientTypes.ApplicationPolicyStatement]? = nil
-    )
-    {
+    ) {
         self.statements = statements
     }
 }
@@ -1090,8 +1061,7 @@ public struct GetCloudFormationTemplateInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.templateId = templateId
     }
@@ -1121,8 +1091,7 @@ public struct GetCloudFormationTemplateOutput: Swift.Sendable {
         status: ServerlessApplicationRepositoryClientTypes.Status? = nil,
         templateId: Swift.String? = nil,
         templateUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.creationTime = creationTime
         self.expirationTime = expirationTime
@@ -1149,8 +1118,7 @@ public struct ListApplicationDependenciesInput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         semanticVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxItems = maxItems
         self.nextToken = nextToken
@@ -1167,8 +1135,7 @@ public struct ListApplicationDependenciesOutput: Swift.Sendable {
     public init(
         dependencies: [ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dependencies = dependencies
         self.nextToken = nextToken
     }
@@ -1183,8 +1150,7 @@ public struct ListApplicationsInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.nextToken = nextToken
     }
@@ -1199,8 +1165,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applications: [ServerlessApplicationRepositoryClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applications = applications
         self.nextToken = nextToken
     }
@@ -1219,8 +1184,7 @@ public struct ListApplicationVersionsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxItems = maxItems
         self.nextToken = nextToken
@@ -1236,8 +1200,7 @@ public struct ListApplicationVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         versions: [ServerlessApplicationRepositoryClientTypes.VersionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.versions = versions
     }
@@ -1254,8 +1217,7 @@ public struct PutApplicationPolicyInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         statements: [ServerlessApplicationRepositoryClientTypes.ApplicationPolicyStatement]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.statements = statements
     }
@@ -1267,8 +1229,7 @@ public struct PutApplicationPolicyOutput: Swift.Sendable {
 
     public init(
         statements: [ServerlessApplicationRepositoryClientTypes.ApplicationPolicyStatement]? = nil
-    )
-    {
+    ) {
         self.statements = statements
     }
 }
@@ -1284,8 +1245,7 @@ public struct UnshareApplicationInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         organizationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.organizationId = organizationId
     }
@@ -1316,8 +1276,7 @@ public struct UpdateApplicationInput: Swift.Sendable {
         labels: [Swift.String]? = nil,
         readmeBody: Swift.String? = nil,
         readmeUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.author = author
         self.description = description
@@ -1370,8 +1329,7 @@ public struct UpdateApplicationOutput: Swift.Sendable {
         spdxLicenseId: Swift.String? = nil,
         verifiedAuthorUrl: Swift.String? = nil,
         version: ServerlessApplicationRepositoryClientTypes.Version? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.author = author
         self.creationTime = creationTime
@@ -1906,7 +1864,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -1924,7 +1882,7 @@ enum CreateApplicationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -1942,7 +1900,7 @@ enum CreateCloudFormationChangeSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -1959,7 +1917,7 @@ enum CreateCloudFormationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -1977,7 +1935,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -1996,7 +1954,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2014,7 +1972,7 @@ enum GetApplicationPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2032,7 +1990,7 @@ enum GetCloudFormationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2050,7 +2008,7 @@ enum ListApplicationDependenciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2068,7 +2026,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2085,7 +2043,7 @@ enum ListApplicationVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2103,7 +2061,7 @@ enum PutApplicationPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2121,7 +2079,7 @@ enum UnshareApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2139,7 +2097,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2153,9 +2111,37 @@ enum UpdateApplicationOutputError {
     }
 }
 
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.errorCode = try reader["errorCode"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.errorCode = try reader["errorCode"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
         var value = ForbiddenException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent()
@@ -2169,7 +2155,7 @@ extension ForbiddenException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServerErrorException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent()
@@ -2181,37 +2167,9 @@ extension InternalServerErrorException {
     }
 }
 
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.errorCode = try reader["errorCode"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.errorCode = try reader["errorCode"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent()
@@ -2225,7 +2183,7 @@ extension TooManyRequestsException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent()
@@ -2237,42 +2195,13 @@ extension NotFoundException {
     }
 }
 
-extension ServerlessApplicationRepositoryClientTypes.Version {
+extension ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.Version {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServerlessApplicationRepositoryClientTypes.Version()
+        var value = ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary()
         value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.creationTime = try reader["creationTime"].readIfPresent() ?? ""
-        value.parameterDefinitions = try reader["parameterDefinitions"].readListIfPresent(memberReadingClosure: ServerlessApplicationRepositoryClientTypes.ParameterDefinition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.requiredCapabilities = try reader["requiredCapabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<ServerlessApplicationRepositoryClientTypes.Capability>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.resourcesSupported = try reader["resourcesSupported"].readIfPresent() ?? false
         value.semanticVersion = try reader["semanticVersion"].readIfPresent() ?? ""
-        value.sourceCodeArchiveUrl = try reader["sourceCodeArchiveUrl"].readIfPresent()
-        value.sourceCodeUrl = try reader["sourceCodeUrl"].readIfPresent()
-        value.templateUrl = try reader["templateUrl"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ServerlessApplicationRepositoryClientTypes.ParameterDefinition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.ParameterDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServerlessApplicationRepositoryClientTypes.ParameterDefinition()
-        value.allowedPattern = try reader["allowedPattern"].readIfPresent()
-        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.constraintDescription = try reader["constraintDescription"].readIfPresent()
-        value.defaultValue = try reader["defaultValue"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.maxLength = try reader["maxLength"].readIfPresent()
-        value.maxValue = try reader["maxValue"].readIfPresent()
-        value.minLength = try reader["minLength"].readIfPresent()
-        value.minValue = try reader["minValue"].readIfPresent()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.noEcho = try reader["noEcho"].readIfPresent()
-        value.referencedByResources = try reader["referencedByResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
@@ -2298,17 +2227,6 @@ extension ServerlessApplicationRepositoryClientTypes.ApplicationPolicyStatement 
     }
 }
 
-extension ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServerlessApplicationRepositoryClientTypes.ApplicationDependencySummary()
-        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.semanticVersion = try reader["semanticVersion"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension ServerlessApplicationRepositoryClientTypes.ApplicationSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.ApplicationSummary {
@@ -2326,15 +2244,24 @@ extension ServerlessApplicationRepositoryClientTypes.ApplicationSummary {
     }
 }
 
-extension ServerlessApplicationRepositoryClientTypes.VersionSummary {
+extension ServerlessApplicationRepositoryClientTypes.ParameterDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.VersionSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.ParameterDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServerlessApplicationRepositoryClientTypes.VersionSummary()
-        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.creationTime = try reader["creationTime"].readIfPresent() ?? ""
-        value.semanticVersion = try reader["semanticVersion"].readIfPresent() ?? ""
-        value.sourceCodeUrl = try reader["sourceCodeUrl"].readIfPresent()
+        var value = ServerlessApplicationRepositoryClientTypes.ParameterDefinition()
+        value.allowedPattern = try reader["allowedPattern"].readIfPresent()
+        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.constraintDescription = try reader["constraintDescription"].readIfPresent()
+        value.defaultValue = try reader["defaultValue"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.maxLength = try reader["maxLength"].readIfPresent()
+        value.maxValue = try reader["maxValue"].readIfPresent()
+        value.minLength = try reader["minLength"].readIfPresent()
+        value.minValue = try reader["minValue"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.noEcho = try reader["noEcho"].readIfPresent()
+        value.referencedByResources = try reader["referencedByResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
@@ -2372,6 +2299,37 @@ extension ServerlessApplicationRepositoryClientTypes.Tag {
         guard let value else { return }
         try writer["key"].write(value.key)
         try writer["value"].write(value.value)
+    }
+}
+
+extension ServerlessApplicationRepositoryClientTypes.Version {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.Version {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServerlessApplicationRepositoryClientTypes.Version()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.creationTime = try reader["creationTime"].readIfPresent() ?? ""
+        value.parameterDefinitions = try reader["parameterDefinitions"].readListIfPresent(memberReadingClosure: ServerlessApplicationRepositoryClientTypes.ParameterDefinition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.requiredCapabilities = try reader["requiredCapabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<ServerlessApplicationRepositoryClientTypes.Capability>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.resourcesSupported = try reader["resourcesSupported"].readIfPresent() ?? false
+        value.semanticVersion = try reader["semanticVersion"].readIfPresent() ?? ""
+        value.sourceCodeArchiveUrl = try reader["sourceCodeArchiveUrl"].readIfPresent()
+        value.sourceCodeUrl = try reader["sourceCodeUrl"].readIfPresent()
+        value.templateUrl = try reader["templateUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ServerlessApplicationRepositoryClientTypes.VersionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServerlessApplicationRepositoryClientTypes.VersionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServerlessApplicationRepositoryClientTypes.VersionSummary()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.creationTime = try reader["creationTime"].readIfPresent() ?? ""
+        value.semanticVersion = try reader["semanticVersion"].readIfPresent() ?? ""
+        value.sourceCodeUrl = try reader["sourceCodeUrl"].readIfPresent()
+        return value
     }
 }
 

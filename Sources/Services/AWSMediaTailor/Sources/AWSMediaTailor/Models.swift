@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -45,6 +45,228 @@ public struct UntagResourceOutput: Swift.Sendable {
 
 extension MediaTailorClientTypes {
 
+    /// An ADS interaction log event type that MediaTailor emits by default and that you can suppress. For descriptions of each event type, see [MediaTailor ADS logs description and event types](https://docs.aws.amazon.com/mediatailor/latest/ug/ads-log-format.html) in Elemental MediaTailor User Guide.
+    public enum AdsInteractionExcludeEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case adMarkerFound
+        case beaconFired
+        case beaconReceived
+        case emptyVastResponse
+        case emptyVmapResponse
+        case errorAdsInvalidResponse
+        case errorAdsIo
+        case errorAdsResponseParse
+        case errorAdsResponseUnknownRootElement
+        case errorAdsTimeout
+        case errorDisallowedHost
+        case errorFiringBeaconFailed
+        case errorPersonalizationDisabled
+        case errorUnknown
+        case errorUnknownHost
+        case errorVastInvalidMediaFile
+        case errorVastInvalidVastAdTagUri
+        case errorVastMissingCreatives
+        case errorVastMissingImpression
+        case errorVastMissingMediafiles
+        case errorVastMissingOverlays
+        case errorVastMultipleLinear
+        case errorVastMultipleTrackingEvents
+        case errorVastRedirectEmptyResponse
+        case errorVastRedirectFailed
+        case errorVastRedirectMultipleVast
+        case filledAvail
+        case filledOverlayAvail
+        case interstitialVodFailure
+        case interstitialVodSuccess
+        case makingAdsRequest
+        case modifiedTargetUrl
+        case nonAdMarkerFound
+        case postAdsResponseFunctionError
+        case postAdsResponseHookError
+        case preAdsRequestFunctionError
+        case preAdsRequestHookError
+        case preManifestInsertionFunctionError
+        case preManifestInsertionHookError
+        case redirectedVastResponse
+        case vastRedirect
+        case vastResponse
+        case vodTimeBasedAvailPlanSuccess
+        case vodTimeBasedAvailPlanVastResponseForOffset
+        case vodTimeBasedAvailPlanWarningNoAdvertisements
+        case warningNoAdvertisements
+        case warningUrlVariableSubstitutionFailed
+        case warningVpaidAdDropped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdsInteractionExcludeEventType] {
+            return [
+                .adMarkerFound,
+                .beaconFired,
+                .beaconReceived,
+                .emptyVastResponse,
+                .emptyVmapResponse,
+                .errorAdsInvalidResponse,
+                .errorAdsIo,
+                .errorAdsResponseParse,
+                .errorAdsResponseUnknownRootElement,
+                .errorAdsTimeout,
+                .errorDisallowedHost,
+                .errorFiringBeaconFailed,
+                .errorPersonalizationDisabled,
+                .errorUnknown,
+                .errorUnknownHost,
+                .errorVastInvalidMediaFile,
+                .errorVastInvalidVastAdTagUri,
+                .errorVastMissingCreatives,
+                .errorVastMissingImpression,
+                .errorVastMissingMediafiles,
+                .errorVastMissingOverlays,
+                .errorVastMultipleLinear,
+                .errorVastMultipleTrackingEvents,
+                .errorVastRedirectEmptyResponse,
+                .errorVastRedirectFailed,
+                .errorVastRedirectMultipleVast,
+                .filledAvail,
+                .filledOverlayAvail,
+                .interstitialVodFailure,
+                .interstitialVodSuccess,
+                .makingAdsRequest,
+                .modifiedTargetUrl,
+                .nonAdMarkerFound,
+                .postAdsResponseFunctionError,
+                .postAdsResponseHookError,
+                .preAdsRequestFunctionError,
+                .preAdsRequestHookError,
+                .preManifestInsertionFunctionError,
+                .preManifestInsertionHookError,
+                .redirectedVastResponse,
+                .vastRedirect,
+                .vastResponse,
+                .vodTimeBasedAvailPlanSuccess,
+                .vodTimeBasedAvailPlanVastResponseForOffset,
+                .vodTimeBasedAvailPlanWarningNoAdvertisements,
+                .warningNoAdvertisements,
+                .warningUrlVariableSubstitutionFailed,
+                .warningVpaidAdDropped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .adMarkerFound: return "AD_MARKER_FOUND"
+            case .beaconFired: return "BEACON_FIRED"
+            case .beaconReceived: return "BEACON_RECEIVED"
+            case .emptyVastResponse: return "EMPTY_VAST_RESPONSE"
+            case .emptyVmapResponse: return "EMPTY_VMAP_RESPONSE"
+            case .errorAdsInvalidResponse: return "ERROR_ADS_INVALID_RESPONSE"
+            case .errorAdsIo: return "ERROR_ADS_IO"
+            case .errorAdsResponseParse: return "ERROR_ADS_RESPONSE_PARSE"
+            case .errorAdsResponseUnknownRootElement: return "ERROR_ADS_RESPONSE_UNKNOWN_ROOT_ELEMENT"
+            case .errorAdsTimeout: return "ERROR_ADS_TIMEOUT"
+            case .errorDisallowedHost: return "ERROR_DISALLOWED_HOST"
+            case .errorFiringBeaconFailed: return "ERROR_FIRING_BEACON_FAILED"
+            case .errorPersonalizationDisabled: return "ERROR_PERSONALIZATION_DISABLED"
+            case .errorUnknown: return "ERROR_UNKNOWN"
+            case .errorUnknownHost: return "ERROR_UNKNOWN_HOST"
+            case .errorVastInvalidMediaFile: return "ERROR_VAST_INVALID_MEDIA_FILE"
+            case .errorVastInvalidVastAdTagUri: return "ERROR_VAST_INVALID_VAST_AD_TAG_URI"
+            case .errorVastMissingCreatives: return "ERROR_VAST_MISSING_CREATIVES"
+            case .errorVastMissingImpression: return "ERROR_VAST_MISSING_IMPRESSION"
+            case .errorVastMissingMediafiles: return "ERROR_VAST_MISSING_MEDIAFILES"
+            case .errorVastMissingOverlays: return "ERROR_VAST_MISSING_OVERLAYS"
+            case .errorVastMultipleLinear: return "ERROR_VAST_MULTIPLE_LINEAR"
+            case .errorVastMultipleTrackingEvents: return "ERROR_VAST_MULTIPLE_TRACKING_EVENTS"
+            case .errorVastRedirectEmptyResponse: return "ERROR_VAST_REDIRECT_EMPTY_RESPONSE"
+            case .errorVastRedirectFailed: return "ERROR_VAST_REDIRECT_FAILED"
+            case .errorVastRedirectMultipleVast: return "ERROR_VAST_REDIRECT_MULTIPLE_VAST"
+            case .filledAvail: return "FILLED_AVAIL"
+            case .filledOverlayAvail: return "FILLED_OVERLAY_AVAIL"
+            case .interstitialVodFailure: return "INTERSTITIAL_VOD_FAILURE"
+            case .interstitialVodSuccess: return "INTERSTITIAL_VOD_SUCCESS"
+            case .makingAdsRequest: return "MAKING_ADS_REQUEST"
+            case .modifiedTargetUrl: return "MODIFIED_TARGET_URL"
+            case .nonAdMarkerFound: return "NON_AD_MARKER_FOUND"
+            case .postAdsResponseFunctionError: return "POST_ADS_RESPONSE_FUNCTION_ERROR"
+            case .postAdsResponseHookError: return "POST_ADS_RESPONSE_HOOK_ERROR"
+            case .preAdsRequestFunctionError: return "PRE_ADS_REQUEST_FUNCTION_ERROR"
+            case .preAdsRequestHookError: return "PRE_ADS_REQUEST_HOOK_ERROR"
+            case .preManifestInsertionFunctionError: return "PRE_MANIFEST_INSERTION_FUNCTION_ERROR"
+            case .preManifestInsertionHookError: return "PRE_MANIFEST_INSERTION_HOOK_ERROR"
+            case .redirectedVastResponse: return "REDIRECTED_VAST_RESPONSE"
+            case .vastRedirect: return "VAST_REDIRECT"
+            case .vastResponse: return "VAST_RESPONSE"
+            case .vodTimeBasedAvailPlanSuccess: return "VOD_TIME_BASED_AVAIL_PLAN_SUCCESS"
+            case .vodTimeBasedAvailPlanVastResponseForOffset: return "VOD_TIME_BASED_AVAIL_PLAN_VAST_RESPONSE_FOR_OFFSET"
+            case .vodTimeBasedAvailPlanWarningNoAdvertisements: return "VOD_TIME_BASED_AVAIL_PLAN_WARNING_NO_ADVERTISEMENTS"
+            case .warningNoAdvertisements: return "WARNING_NO_ADVERTISEMENTS"
+            case .warningUrlVariableSubstitutionFailed: return "WARNING_URL_VARIABLE_SUBSTITUTION_FAILED"
+            case .warningVpaidAdDropped: return "WARNING_VPAID_AD_DROPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// An ADS interaction log event type that MediaTailor emits only when you opt in to it. For descriptions of each event type, see [MediaTailor ADS logs description and event types](https://docs.aws.amazon.com/mediatailor/latest/ug/ads-log-format.html) in Elemental MediaTailor User Guide.
+    public enum AdsInteractionPublishOptInEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case postAdsResponseFunctionCompleted
+        case postAdsResponseHookSummary
+        case preAdsRequestFunctionCompleted
+        case preAdsRequestHookSummary
+        case preManifestInsertionFunctionCompleted
+        case preManifestInsertionHookSummary
+        case rawAdsRequest
+        case rawAdsResponse
+        case rawBidRequest
+        case rawBidResponse
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdsInteractionPublishOptInEventType] {
+            return [
+                .postAdsResponseFunctionCompleted,
+                .postAdsResponseHookSummary,
+                .preAdsRequestFunctionCompleted,
+                .preAdsRequestHookSummary,
+                .preManifestInsertionFunctionCompleted,
+                .preManifestInsertionHookSummary,
+                .rawAdsRequest,
+                .rawAdsResponse,
+                .rawBidRequest,
+                .rawBidResponse
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .postAdsResponseFunctionCompleted: return "POST_ADS_RESPONSE_FUNCTION_COMPLETED"
+            case .postAdsResponseHookSummary: return "POST_ADS_RESPONSE_HOOK_SUMMARY"
+            case .preAdsRequestFunctionCompleted: return "PRE_ADS_REQUEST_FUNCTION_COMPLETED"
+            case .preAdsRequestHookSummary: return "PRE_ADS_REQUEST_HOOK_SUMMARY"
+            case .preManifestInsertionFunctionCompleted: return "PRE_MANIFEST_INSERTION_FUNCTION_COMPLETED"
+            case .preManifestInsertionHookSummary: return "PRE_MANIFEST_INSERTION_HOOK_SUMMARY"
+            case .rawAdsRequest: return "RAW_ADS_REQUEST"
+            case .rawAdsResponse: return "RAW_ADS_RESPONSE"
+            case .rawBidRequest: return "RAW_BID_REQUEST"
+            case .rawBidResponse: return "RAW_BID_RESPONSE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
     /// For SCTE35_ENHANCED output, defines a key and corresponding value. MediaTailor generates these pairs within the EXT-X-ASSETtag.
     public struct KeyValuePair: Swift.Sendable {
         /// For SCTE35_ENHANCED output, defines a key. MediaTailor takes this key, and its associated value, and generates the key/value pair within the EXT-X-ASSETtag. If you specify a key, you must also specify a corresponding value.
@@ -57,8 +279,7 @@ extension MediaTailorClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -106,8 +327,7 @@ extension MediaTailorClientTypes {
         public init(
             sourceLocationName: Swift.String? = nil,
             vodSourceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceLocationName = sourceLocationName
             self.vodSourceName = vodSourceName
         }
@@ -132,8 +352,7 @@ extension MediaTailorClientTypes {
             availsExpected: Swift.Int? = nil,
             spliceEventId: Swift.Int? = nil,
             uniqueProgramId: Swift.Int? = nil
-        )
-        {
+        ) {
             self.availNum = availNum
             self.availsExpected = availsExpected
             self.spliceEventId = spliceEventId
@@ -172,8 +391,7 @@ extension MediaTailorClientTypes {
             segmentsExpected: Swift.Int? = nil,
             subSegmentNum: Swift.Int? = nil,
             subSegmentsExpected: Swift.Int? = nil
-        )
-        {
+        ) {
             self.segmentNum = segmentNum
             self.segmentationEventId = segmentationEventId
             self.segmentationTypeId = segmentationTypeId
@@ -195,8 +413,7 @@ extension MediaTailorClientTypes {
 
         public init(
             segmentationDescriptors: [MediaTailorClientTypes.SegmentationDescriptor]? = nil
-        )
-        {
+        ) {
             self.segmentationDescriptors = segmentationDescriptors
         }
     }
@@ -227,8 +444,7 @@ extension MediaTailorClientTypes {
             slate: MediaTailorClientTypes.SlateSource? = nil,
             spliceInsertMessage: MediaTailorClientTypes.SpliceInsertMessage? = nil,
             timeSignalMessage: MediaTailorClientTypes.TimeSignalMessage? = nil
-        )
-        {
+        ) {
             self.adBreakMetadata = adBreakMetadata
             self.messageType = messageType
             self.offsetMillis = offsetMillis
@@ -300,8 +516,7 @@ extension MediaTailorClientTypes {
             lastModifiedTime: Foundation.Date? = nil,
             relatedResourceArns: [Swift.String]? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.alertCode = alertCode
             self.alertMessage = alertMessage
             self.category = category
@@ -324,8 +539,7 @@ extension MediaTailorClientTypes {
         public init(
             endOffsetMillis: Swift.Int? = nil,
             startOffsetMillis: Swift.Int? = nil
-        )
-        {
+        ) {
             self.endOffsetMillis = endOffsetMillis
             self.startOffsetMillis = startOffsetMillis
         }
@@ -359,8 +573,7 @@ extension MediaTailorClientTypes {
             scheduledStartTimeMillis: Swift.Int? = nil,
             sourceLocationName: Swift.String? = nil,
             vodSourceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.adBreaks = adBreaks
             self.clipRange = clipRange
             self.durationMillis = durationMillis
@@ -384,8 +597,7 @@ extension MediaTailorClientTypes {
         public init(
             alternateMedia: [MediaTailorClientTypes.AlternateMedia]? = nil,
             audience: Swift.String? = nil
-        )
-        {
+        ) {
             self.alternateMedia = alternateMedia
             self.audience = audience
         }
@@ -432,8 +644,7 @@ extension MediaTailorClientTypes {
         public init(
             dynamicVariable: Swift.String? = nil,
             `operator`: MediaTailorClientTypes.Operator? = nil
-        )
-        {
+        ) {
             self.dynamicVariable = dynamicVariable
             self.`operator` = `operator`
         }
@@ -475,8 +686,7 @@ extension MediaTailorClientTypes {
 
         public init(
             logTypes: [MediaTailorClientTypes.LogType]? = nil
-        )
-        {
+        ) {
             self.logTypes = logTypes
         }
     }
@@ -500,8 +710,7 @@ extension MediaTailorClientTypes {
             minBufferTimeSeconds: Swift.Int? = nil,
             minUpdatePeriodSeconds: Swift.Int? = nil,
             suggestedPresentationDelaySeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.manifestWindowSeconds = manifestWindowSeconds
             self.minBufferTimeSeconds = minBufferTimeSeconds
             self.minUpdatePeriodSeconds = minUpdatePeriodSeconds
@@ -551,8 +760,7 @@ extension MediaTailorClientTypes {
         public init(
             adMarkupType: [MediaTailorClientTypes.AdMarkupType]? = nil,
             manifestWindowSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.adMarkupType = adMarkupType
             self.manifestWindowSeconds = manifestWindowSeconds
         }
@@ -565,12 +773,14 @@ extension MediaTailorClientTypes {
     public struct ResponseOutputItem: Swift.Sendable {
         /// DASH manifest configuration settings.
         public var dashPlaylistSettings: MediaTailorClientTypes.DashPlaylistSettings?
+        /// The dual-stack (IPv4 and IPv6) URL that your player uses for playback.
+        public var dualStackPlaybackUrl: Swift.String?
         /// HLS manifest configuration settings.
         public var hlsPlaylistSettings: MediaTailorClientTypes.HlsPlaylistSettings?
         /// The name of the manifest for the channel that will appear in the channel output's playback URL.
         /// This member is required.
         public var manifestName: Swift.String?
-        /// The URL used for playback by content players.
+        /// The URL that your player uses for playback.
         /// This member is required.
         public var playbackUrl: Swift.String?
         /// A string used to associate a package configuration source group with a channel output.
@@ -579,13 +789,14 @@ extension MediaTailorClientTypes {
 
         public init(
             dashPlaylistSettings: MediaTailorClientTypes.DashPlaylistSettings? = nil,
+            dualStackPlaybackUrl: Swift.String? = nil,
             hlsPlaylistSettings: MediaTailorClientTypes.HlsPlaylistSettings? = nil,
             manifestName: Swift.String? = nil,
             playbackUrl: Swift.String? = nil,
             sourceGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.dashPlaylistSettings = dashPlaylistSettings
+            self.dualStackPlaybackUrl = dualStackPlaybackUrl
             self.hlsPlaylistSettings = hlsPlaylistSettings
             self.manifestName = manifestName
             self.playbackUrl = playbackUrl
@@ -643,8 +854,7 @@ extension MediaTailorClientTypes {
             playbackMode: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             tier: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.audiences = audiences
             self.channelName = channelName
@@ -657,6 +867,449 @@ extension MediaTailorClientTypes {
             self.playbackMode = playbackMode
             self.tags = tags
             self.tier = tier
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// A reference to a child function within a SEQUENTIAL_EXECUTOR function.
+    public struct FunctionRef: Swift.Sendable {
+        /// An optional alternate name for the function within the executor. If omitted, MediaTailor uses the function identifier.
+        public var alias: Swift.String?
+        /// The identifier of the child function to execute in this step.
+        public var functionId: Swift.String?
+        /// An optional expression that evaluates to a boolean. MediaTailor evaluates this expression immediately before running the step, using the accumulated state at that point in the sequence. If the expression evaluates to false, MediaTailor skips the step and moves to the next one. If omitted, the step always runs.
+        public var runCondition: Swift.String?
+
+        public init(
+            alias: Swift.String? = nil,
+            functionId: Swift.String? = nil,
+            runCondition: Swift.String? = nil
+        ) {
+            self.alias = alias
+            self.functionId = functionId
+            self.runCondition = runCondition
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The optional response-caching configuration shared by the HTTP-based function types (HTTP_REQUEST, AWS_SERVICE_REQUEST, and VAST_REQUEST). When you provide this configuration, MediaTailor caches the function's responses that have one of the following HTTP status codes: 200, 203, 204, 404, 405, 410, 414, and 501. For a cacheable response, MediaTailor caches it for the number of seconds given by the response's Cache-Controlmax-age directive, limited to the range between TtlMinimumSeconds and TtlMaximumSeconds. If the response has no Cache-Controlmax-age directive, MediaTailor caches it for TtlMinimumSeconds seconds. Cached HTTP responses are scoped per playback configuration, not per function.
+    public struct HttpRequestCacheConfiguration: Swift.Sendable {
+        /// A JSONata expression that MediaTailor evaluates to a custom cache key. By default, the cache key is a hash of the HTTP URL, the request body, and the HTTP method; request headers are not included. You can specify a custom cache key expression to vary caching by request headers and more. The evaluated key must be smaller than 1 KB; otherwise the HTTP function will fail.
+        public var key: Swift.String?
+        /// The upper bound, in seconds, on how long MediaTailor caches a response. This value must be greater than or equal to TtlMinimumSeconds.
+        /// This member is required.
+        public var ttlMaximumSeconds: Swift.Int?
+        /// The lower bound, in seconds, on how long MediaTailor caches a response. MediaTailor also uses this value as the cache duration when a response has no Cache-Controlmax-age directive.
+        /// This member is required.
+        public var ttlMinimumSeconds: Swift.Int?
+
+        public init(
+            key: Swift.String? = nil,
+            ttlMaximumSeconds: Swift.Int? = nil,
+            ttlMinimumSeconds: Swift.Int? = nil
+        ) {
+            self.key = key
+            self.ttlMaximumSeconds = ttlMaximumSeconds
+            self.ttlMinimumSeconds = ttlMinimumSeconds
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum MethodType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `get`
+        case post
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MethodType] {
+            return [
+                .get,
+                .post
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .get: return "GET"
+            case .post: return "POST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum RuntimeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case jsonata
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuntimeType] {
+            return [
+                .jsonata
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .jsonata: return "JSONATA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for an AWS_SERVICE_REQUEST function. Contains the target service, target Region, and request parameters that the function uses to call an AWS service API. For more information, see [AWS_SERVICE_REQUEST](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types-aws-service-request.html) in the MediaTailor User Guide.
+    public struct AwsServiceRequestConfiguration: Swift.Sendable {
+        /// An expression that evaluates to the request body for the AWS service API call. The body must conform to the input format that the target service operation expects. Applies only when the target operation accepts a request body. The maximum size after evaluation is 64 KB.
+        public var body: Swift.String?
+        /// The optional response-caching configuration for the function. When present, MediaTailor caches the responses that the function receives from the AWS service, within the time-to-live (TTL) bounds that you specify. Omit this configuration to disable response caching.
+        public var cache: MediaTailorClientTypes.HttpRequestCacheConfiguration?
+        /// A map of HTTP header names to expression values. MediaTailor evaluates each header value expression at runtime and includes the result in the outbound request to the AWS service. Use this to pass any headers required by the target service operation. You can include a maximum of 50 headers.
+        public var headers: [Swift.String: Swift.String]?
+        /// Specifies how the function sends the request to the target service. The value must match what the target service operation requires. Valid values:
+        ///
+        /// * GET – Retrieves data from the target service.
+        ///
+        /// * POST – Submits a request body to the target service.
+        /// This member is required.
+        public var methodType: MediaTailorClientTypes.MethodType?
+        /// A map of output bindings. Each key is a namespaced output path, such as player_params.device_type. Each value is an expression that MediaTailor evaluates at runtime and can reference the response object from the target service. For more information, see [JSONata expression reference](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-jsonata.html) in the MediaTailor User Guide.
+        public var output: [Swift.String: Swift.String]?
+        /// The maximum time, in milliseconds, that MediaTailor waits for a response from the AWS service. If the call exceeds this timeout, MediaTailor sets the response status code to null and proceeds with output expression evaluation. Valid values: 100 to 2000.
+        /// This member is required.
+        public var requestTimeoutMilliseconds: Swift.Int?
+        /// The expression language used to evaluate expressions in the function configuration. The only supported value is JSONata.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+        /// The AWS Region for the target service. Specify a static Region code (for example, us-east-1) or a JSONata expression that resolves to a Region code at runtime (for example, {%inference.region%}).
+        /// This member is required.
+        public var targetRegion: Swift.String?
+        /// The AWS service to call. Valid value: elemental-inference (AWS Elemental Inference).
+        /// This member is required.
+        public var targetService: Swift.String?
+        /// An expression that evaluates to the endpoint URL for the target AWS service API operation. Use {%...%} delimiters for dynamic expressions. The URL must correspond to a valid endpoint for the service specified in TargetService. The maximum length after evaluation is 2,048 characters.
+        /// This member is required.
+        public var url: Swift.String?
+
+        public init(
+            body: Swift.String? = nil,
+            cache: MediaTailorClientTypes.HttpRequestCacheConfiguration? = nil,
+            headers: [Swift.String: Swift.String]? = nil,
+            methodType: MediaTailorClientTypes.MethodType? = nil,
+            output: [Swift.String: Swift.String]? = nil,
+            requestTimeoutMilliseconds: Swift.Int? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil,
+            targetRegion: Swift.String? = nil,
+            targetService: Swift.String? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.body = body
+            self.cache = cache
+            self.headers = headers
+            self.methodType = methodType
+            self.output = output
+            self.requestTimeoutMilliseconds = requestTimeoutMilliseconds
+            self.runtime = runtime
+            self.targetRegion = targetRegion
+            self.targetService = targetService
+            self.url = url
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for a CONCURRENT_EXECUTOR function. A CONCURRENT_EXECUTOR runs a set of child functions in parallel, up to a maximum concurrency, and combines their output when all functions complete. For more information about functions, see [Working with functions](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions.html) in the MediaTailor User Guide.
+    public struct ConcurrentExecutorConfiguration: Swift.Sendable {
+        /// The list of child functions that MediaTailor runs in parallel. Each entry specifies a child function to execute and an optional run condition expression that controls whether the function runs.
+        /// This member is required.
+        public var functionList: [MediaTailorClientTypes.FunctionRef]?
+        /// The maximum number of child functions that MediaTailor runs simultaneously. When the list contains more functions than MaxConcurrency, MediaTailor starts additional functions as running ones complete, so that no more than MaxConcurrency functions run at the same time.
+        /// This member is required.
+        public var maxConcurrency: Swift.Int?
+        /// A map of output bindings that controls which bindings the executor commits to the session state after all child functions complete. Each key is a namespaced output path, and each value is an expression that MediaTailor evaluates against the combined results of the child functions.
+        /// This member is required.
+        public var output: [Swift.String: Swift.String]?
+        /// The expression language used to evaluate expressions in the function configuration. Set this to JSONata.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+        /// The maximum time, in milliseconds, for all child functions to complete. This timeout covers every function in the list, including any HTTP calls the child functions make. If the executor exceeds this timeout, MediaTailor discards all output from the executor and proceeds with default behavior.
+        /// This member is required.
+        public var timeoutMilliseconds: Swift.Int?
+
+        public init(
+            functionList: [MediaTailorClientTypes.FunctionRef]? = nil,
+            maxConcurrency: Swift.Int? = nil,
+            output: [Swift.String: Swift.String]? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil,
+            timeoutMilliseconds: Swift.Int? = nil
+        ) {
+            self.functionList = functionList
+            self.maxConcurrency = maxConcurrency
+            self.output = output
+            self.runtime = runtime
+            self.timeoutMilliseconds = timeoutMilliseconds
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for a CUSTOM_OUTPUT function. MediaTailor evaluates the output expressions against the current session state and commits the results as output bindings. CUSTOM_OUTPUT functions do not make external calls. For more information, see [CUSTOM_OUTPUT](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types-custom-output.html) in the MediaTailor User Guide.
+    public struct CustomOutputConfiguration: Swift.Sendable {
+        /// A map of output bindings. Each key is a namespaced output path (such as player_params.device_type or temp.variant), and each value is an expression that MediaTailor evaluates at runtime against the current session state. For more information about expression syntax, see [JSONata expression reference](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-jsonata.html) in the MediaTailor User Guide.
+        public var output: [Swift.String: Swift.String]?
+        /// The expression language used to evaluate expressions in the function configuration. Set this to JSONata.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+
+        public init(
+            output: [Swift.String: Swift.String]? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil
+        ) {
+            self.output = output
+            self.runtime = runtime
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The type of a function, which determines what the function can do at runtime. For more information, see [Function types and composition](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types.html) in the MediaTailor User Guide.
+    public enum FunctionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsServiceRequest
+        case concurrentExecutor
+        case customOutput
+        case httpRequest
+        case sequentialExecutor
+        case vastRequest
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FunctionType] {
+            return [
+                .awsServiceRequest,
+                .concurrentExecutor,
+                .customOutput,
+                .httpRequest,
+                .sequentialExecutor,
+                .vastRequest
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsServiceRequest: return "AWS_SERVICE_REQUEST"
+            case .concurrentExecutor: return "CONCURRENT_EXECUTOR"
+            case .customOutput: return "CUSTOM_OUTPUT"
+            case .httpRequest: return "HTTP_REQUEST"
+            case .sequentialExecutor: return "SEQUENTIAL_EXECUTOR"
+            case .vastRequest: return "VAST_REQUEST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for an HTTP_REQUEST function. Specifies the HTTP method, URL, headers, body, timeout, and output expressions for the request. For more information, see [HTTP_REQUEST](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types-http-request.html) in the MediaTailor User Guide.
+    public struct HttpRequestConfiguration: Swift.Sendable {
+        /// An expression that evaluates to the request body. Used with POST requests. The maximum size after evaluation is 64 KB.
+        public var body: Swift.String?
+        /// The optional response-caching configuration for the function. When present, MediaTailor caches the responses that the function receives from the HTTP endpoint, within the time-to-live (TTL) bounds that you specify. Omit this configuration to disable response caching.
+        public var cache: MediaTailorClientTypes.HttpRequestCacheConfiguration?
+        /// A map of HTTP header names to expression values. MediaTailor evaluates each header value expression at runtime and includes the result in the outbound HTTP request. Maximum 50 headers.
+        public var headers: [Swift.String: Swift.String]?
+        /// The HTTP method for the request. Valid values: GET and POST.
+        /// This member is required.
+        public var methodType: MediaTailorClientTypes.MethodType?
+        /// A map of output bindings. Each key is a namespaced output path (such as player_params.device_type or temp.identity), and each value is an expression that MediaTailor evaluates at runtime. Output expressions in an HTTP_REQUEST function can reference the response object returned by the HTTP call. For more information about expression syntax, see [JSONata expression reference](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-jsonata.html) in the MediaTailor User Guide.
+        public var output: [Swift.String: Swift.String]?
+        /// The maximum time, in milliseconds, that MediaTailor waits for a response from the external service. If the call exceeds this timeout, MediaTailor sets the response status code to null and proceeds with output expression evaluation. Valid values: 100 to 2000.
+        /// This member is required.
+        public var requestTimeoutMilliseconds: Swift.Int?
+        /// The expression language used to evaluate expressions in the function configuration. Set this to JSONata.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+        /// An expression that evaluates to the request URL. Use {%...%} delimiters for dynamic expressions. The maximum length after evaluation is 2,048 characters.
+        /// This member is required.
+        public var url: Swift.String?
+
+        public init(
+            body: Swift.String? = nil,
+            cache: MediaTailorClientTypes.HttpRequestCacheConfiguration? = nil,
+            headers: [Swift.String: Swift.String]? = nil,
+            methodType: MediaTailorClientTypes.MethodType? = nil,
+            output: [Swift.String: Swift.String]? = nil,
+            requestTimeoutMilliseconds: Swift.Int? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.body = body
+            self.cache = cache
+            self.headers = headers
+            self.methodType = methodType
+            self.output = output
+            self.requestTimeoutMilliseconds = requestTimeoutMilliseconds
+            self.runtime = runtime
+            self.url = url
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for a SEQUENTIAL_EXECUTOR function. A SEQUENTIAL_EXECUTOR runs a sequence of child functions in order, passing data between steps through temporary data. For more information, see [SEQUENTIAL_EXECUTOR](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types-sequential-executor.html) in the MediaTailor User Guide.
+    public struct SequentialExecutorConfiguration: Swift.Sendable {
+        /// An ordered list of 1 to 10 steps. Each step specifies a child function to execute and an optional run condition expression that controls whether the step runs. MediaTailor executes steps in order, passing data between steps through temporary data.
+        /// This member is required.
+        public var functionList: [MediaTailorClientTypes.FunctionRef]?
+        /// An optional map of output bindings that controls which bindings the sequence commits to the session state after all steps complete. If omitted, MediaTailor commits all accumulated output bindings from all child steps.
+        public var output: [Swift.String: Swift.String]?
+        /// The expression language used to evaluate expressions in the function configuration. Set this to JSONata.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+        /// The maximum time, in milliseconds, for the entire sequence to complete. This timeout covers all steps, including any HTTP calls made by child functions. If the sequence exceeds this timeout, MediaTailor discards all output from the sequence and proceeds with default behavior.
+        /// This member is required.
+        public var timeoutMilliseconds: Swift.Int?
+
+        public init(
+            functionList: [MediaTailorClientTypes.FunctionRef]? = nil,
+            output: [Swift.String: Swift.String]? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil,
+            timeoutMilliseconds: Swift.Int? = nil
+        ) {
+            self.functionList = functionList
+            self.output = output
+            self.runtime = runtime
+            self.timeoutMilliseconds = timeoutMilliseconds
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for a VAST_REQUEST function. Specifies the HTTP method, URL, headers, body, timeout, and output expressions for a request to a VAST endpoint. MediaTailor parses the response as VAST and resolves wrapper redirects, then makes the parsed ads available to the function's output expressions. For more information, see [Function types and composition](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types.html) in the MediaTailor User Guide.
+    public struct VastRequestConfiguration: Swift.Sendable {
+        /// An expression that evaluates to the request body, for example to send an OpenRTB bid request. The expression can be up to 100,000 characters, and the body after evaluation can be up to 64 KB.
+        public var body: Swift.String?
+        /// The optional response-caching configuration for the function. When present, MediaTailor caches the responses that the function receives from the HTTP endpoint, within the time-to-live (TTL) bounds that you specify. Omit this configuration to disable response caching.
+        public var cache: MediaTailorClientTypes.HttpRequestCacheConfiguration?
+        /// A map of HTTP header names to expression values. MediaTailor evaluates each header value expression at runtime and includes the result in the outbound request. Headers beginning with X-Amz- are reserved by the service, and method override headers are not allowed.
+        public var headers: [Swift.String: Swift.String]?
+        /// The HTTP method for the request to the VAST endpoint. Valid values: GET and POST. Use POST to send a bid request body, such as an OpenRTB payload.
+        /// This member is required.
+        public var methodType: MediaTailorClientTypes.MethodType?
+        /// A map of output bindings. Each key is a namespaced output path (such as temp.wrappedAds), and each value is an expression that MediaTailor evaluates at runtime. Output expressions in a VAST_REQUEST function can reference the response object, which exposes response.parsedAds — the ads parsed from the VAST response after schema validation and wrapper resolution — and response.statusCode. For more information about expression syntax, see [JSONata expression reference](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-jsonata.html) in the MediaTailor User Guide.
+        public var output: [Swift.String: Swift.String]?
+        /// The maximum time, in milliseconds, that MediaTailor waits for a response from the VAST endpoint. The timeout covers the entire response, including any wrapper redirects that MediaTailor follows. If the call exceeds this timeout, MediaTailor proceeds with an empty ad list and continues output expression evaluation. Valid values: 100 to 2000.
+        /// This member is required.
+        public var requestTimeoutMilliseconds: Swift.Int?
+        /// The expression language used to evaluate expressions in the function configuration. Set this to JSONata.
+        /// This member is required.
+        public var runtime: MediaTailorClientTypes.RuntimeType?
+        /// An expression that evaluates to the VAST endpoint URL. Use {%...%} delimiters for dynamic expressions. A literal value must be an https:// URL. The expression can be up to 25,000 characters, and the URL after evaluation can be up to 2,048 characters.
+        /// This member is required.
+        public var url: Swift.String?
+
+        public init(
+            body: Swift.String? = nil,
+            cache: MediaTailorClientTypes.HttpRequestCacheConfiguration? = nil,
+            headers: [Swift.String: Swift.String]? = nil,
+            methodType: MediaTailorClientTypes.MethodType? = nil,
+            output: [Swift.String: Swift.String]? = nil,
+            requestTimeoutMilliseconds: Swift.Int? = nil,
+            runtime: MediaTailorClientTypes.RuntimeType? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.body = body
+            self.cache = cache
+            self.headers = headers
+            self.methodType = methodType
+            self.output = output
+            self.requestTimeoutMilliseconds = requestTimeoutMilliseconds
+            self.runtime = runtime
+            self.url = url
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Defines reusable logic that MediaTailor executes at lifecycle hooks during ad insertion. The FunctionType determines the function's runtime behavior. For more information about functions, see [Working with functions](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions.html) in the MediaTailor User Guide.
+    public struct Function: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the function.
+        public var arn: Swift.String?
+        /// The configuration for an AWS_SERVICE_REQUEST function. Specifies the target service, target Region, and request parameters.
+        public var awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration?
+        /// The configuration for a CONCURRENT_EXECUTOR function.
+        public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
+        /// The configuration for a CUSTOM_OUTPUT function.
+        public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+        /// A description of the function.
+        public var description: Swift.String?
+        /// The identifier of the function.
+        /// This member is required.
+        public var functionId: Swift.String?
+        /// The type of the function.
+        /// This member is required.
+        public var functionType: MediaTailorClientTypes.FunctionType?
+        /// The configuration for an HTTP_REQUEST function.
+        public var httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration?
+        /// The configuration for a SEQUENTIAL_EXECUTOR function.
+        public var sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration?
+        /// The tags assigned to the function. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+        public var tags: [Swift.String: Swift.String]?
+        /// The configuration for a VAST_REQUEST function.
+        public var vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration?
+
+        public init(
+            arn: Swift.String? = nil,
+            awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
+            concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
+            customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+            description: Swift.String? = nil,
+            functionId: Swift.String? = nil,
+            functionType: MediaTailorClientTypes.FunctionType? = nil,
+            httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration? = nil,
+            sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration? = nil
+        ) {
+            self.arn = arn
+            self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
+            self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
+            self.customOutputConfiguration = customOutputConfiguration
+            self.description = description
+            self.functionId = functionId
+            self.functionType = functionType
+            self.httpRequestConfiguration = httpRequestConfiguration
+            self.sequentialExecutorConfiguration = sequentialExecutorConfiguration
+            self.tags = tags
+            self.vastRequestConfiguration = vastRequestConfiguration
         }
     }
 }
@@ -708,8 +1361,7 @@ extension MediaTailorClientTypes {
             path: Swift.String? = nil,
             sourceGroup: Swift.String? = nil,
             type: MediaTailorClientTypes.ModelType? = nil
-        )
-        {
+        ) {
             self.path = path
             self.sourceGroup = sourceGroup
             self.type = type
@@ -748,8 +1400,7 @@ extension MediaTailorClientTypes {
             liveSourceName: Swift.String? = nil,
             sourceLocationName: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.httpPackageConfigurations = httpPackageConfigurations
@@ -757,6 +1408,284 @@ extension MediaTailorClientTypes {
             self.liveSourceName = liveSourceName
             self.sourceLocationName = sourceLocationName
             self.tags = tags
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum LoggingStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case legacyCloudwatch
+        case vendedLogs
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LoggingStrategy] {
+            return [
+                .legacyCloudwatch,
+                .vendedLogs
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .legacyCloudwatch: return "LEGACY_CLOUDWATCH"
+            case .vendedLogs: return "VENDED_LOGS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum StreamingMediaFileConditioning: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case transcode
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StreamingMediaFileConditioning] {
+            return [
+                .none,
+                .transcode
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "NONE"
+            case .transcode: return "TRANSCODE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The setting that indicates what conditioning MediaTailor will perform on ads that the ad decision server (ADS) returns.
+    public struct AdConditioningConfiguration: Swift.Sendable {
+        /// For ads that have media files with streaming delivery and supported file extensions, indicates what transcoding action MediaTailor takes when it first receives these ads from the ADS. TRANSCODE indicates that MediaTailor must transcode the ads. NONE indicates that you have already transcoded the ads outside of MediaTailor and don't need them transcoded as part of the ad insertion workflow. For more information about ad conditioning see [Using preconditioned ads](https://docs.aws.amazon.com/mediatailor/latest/ug/precondition-ads.html) in the Elemental MediaTailor user guide.
+        /// This member is required.
+        public var streamingMediaFileConditioning: MediaTailorClientTypes.StreamingMediaFileConditioning?
+
+        public init(
+            streamingMediaFileConditioning: MediaTailorClientTypes.StreamingMediaFileConditioning? = nil
+        ) {
+            self.streamingMediaFileConditioning = streamingMediaFileConditioning
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum CompressionMethod: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case gzip
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CompressionMethod] {
+            return [
+                .gzip,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .gzip: return "GZIP"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum Method: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `get`
+        case post
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Method] {
+            return [
+                .get,
+                .post
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .get: return "GET"
+            case .post: return "POST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// HTTP request configuration parameters that define how MediaTailor communicates with the ad decision server.
+    public struct HttpRequest: Swift.Sendable {
+        /// The request body content to send with HTTP requests to the ad decision server. This value is only eligible for POST requests.
+        public var body: Swift.String?
+        /// The compression method to apply to requests sent to the ad decision server. Supported values are NONE and GZIP. This value is only eligible for POST requests.
+        public var compressRequest: MediaTailorClientTypes.CompressionMethod?
+        /// Custom HTTP headers to include in requests to the ad decision server. Specify headers as key-value pairs. This value is only eligible for POST requests.
+        public var headers: [Swift.String: Swift.String]?
+        /// The HTTP method to use when making requests to the ad decision server. Supported values are GET and POST.
+        public var method: MediaTailorClientTypes.Method?
+
+        public init(
+            body: Swift.String? = nil,
+            compressRequest: MediaTailorClientTypes.CompressionMethod? = nil,
+            headers: [Swift.String: Swift.String]? = nil,
+            method: MediaTailorClientTypes.Method? = nil
+        ) {
+            self.body = body
+            self.compressRequest = compressRequest
+            self.headers = headers
+            self.method = method
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum AdSequencingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case followAdSequence
+        case followAdSequenceOnlyLive
+        case followAdSequenceOnlyVod
+        case ignoreAdSequence
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdSequencingMode] {
+            return [
+                .followAdSequence,
+                .followAdSequenceOnlyLive,
+                .followAdSequenceOnlyVod,
+                .ignoreAdSequence
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .followAdSequence: return "FOLLOW_AD_SEQUENCE"
+            case .followAdSequenceOnlyLive: return "FOLLOW_AD_SEQUENCE_ONLY_LIVE"
+            case .followAdSequenceOnlyVod: return "FOLLOW_AD_SEQUENCE_ONLY_VOD"
+            case .ignoreAdSequence: return "IGNORE_AD_SEQUENCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The settings that control how MediaTailor processes VAST responses from the ad decision server.
+    public struct VastResponse: Swift.Sendable {
+        /// The ad sequencing mode that controls how MediaTailor handles sequenced and standalone ads in VAST responses. FOLLOW_AD_SEQUENCE inserts sequenced ads in increasing order for both live and VOD workflows, using standalone ads only as replacements when a sequenced ad fails. FOLLOW_AD_SEQUENCE_ONLY_LIVE enables ad sequencing for live workflows only. FOLLOW_AD_SEQUENCE_ONLY_VOD enables ad sequencing for VOD workflows only. IGNORE_AD_SEQUENCE inserts ads in the order they appear in the VAST response, regardless of sequence attributes. The default behavior is IGNORE_AD_SEQUENCE.
+        public var adSequencingMode: MediaTailorClientTypes.AdSequencingMode?
+
+        public init(
+            adSequencingMode: MediaTailorClientTypes.AdSequencingMode? = nil
+        ) {
+            self.adSequencingMode = adSequencingMode
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Configuration parameters for customizing HTTP requests sent to the ad decision server (ADS). This allows you to specify the HTTP method, headers, request body, and compression settings for ADS requests.
+    public struct AdDecisionServerConfiguration: Swift.Sendable {
+        /// The HTTP request configuration parameters for the ad decision server.
+        public var httpRequest: MediaTailorClientTypes.HttpRequest?
+        /// The settings that control how MediaTailor processes VAST responses from the ad decision server.
+        public var vastResponse: MediaTailorClientTypes.VastResponse?
+
+        public init(
+            httpRequest: MediaTailorClientTypes.HttpRequest? = nil,
+            vastResponse: MediaTailorClientTypes.VastResponse? = nil
+        ) {
+            self.httpRequest = httpRequest
+            self.vastResponse = vastResponse
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The concurrency settings for ad decision server interactions during ad personalization.
+    public struct AdsPersonalizationConcurrency: Swift.Sendable {
+        /// Enables parallel processing of ad decision server requests in VOD workflows when the ADS returns VAST responses. The default is false.
+        public var enableVodVastParallelization: Swift.Bool?
+        /// The maximum number of simultaneous requests that MediaTailor makes to the ad decision server per manifest request. The default is 1.
+        public var maxConcurrentAdsRequests: Swift.Int?
+
+        public init(
+            enableVodVastParallelization: Swift.Bool? = nil,
+            maxConcurrentAdsRequests: Swift.Int? = nil
+        ) {
+            self.enableVodVastParallelization = enableVodVastParallelization
+            self.maxConcurrentAdsRequests = maxConcurrentAdsRequests
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The timeout settings for ad decision server interactions during ad personalization.
+    public struct AdsPersonalizationTimeouts: Swift.Sendable {
+        /// The maximum time, in milliseconds, that MediaTailor waits for a single ad decision server response during live or VOD playback. The default is 3000.
+        public var adsRequestTimeoutMilliseconds: Swift.Int?
+        /// The maximum total time, in milliseconds, that MediaTailor spends on ad decision server activity for live manifests, including making requests, waiting for responses, and following VAST wrapper redirects. The default is 10000.
+        public var liveMaximumAdsPersonalizationTimeMilliseconds: Swift.Int?
+        /// The maximum time, in milliseconds, that MediaTailor waits for a single ad decision server response during prefetch retrieval. If not set, the value of AdsRequestTimeoutMilliseconds is used.
+        public var prefetchAdsRequestTimeoutMilliseconds: Swift.Int?
+        /// The maximum total time, in milliseconds, that MediaTailor spends on ad decision server activity during prefetch retrieval, including making requests, waiting for responses, and following VAST wrapper redirects.
+        public var prefetchMaximumAdsPersonalizationTimeMilliseconds: Swift.Int?
+        /// The maximum total time, in milliseconds, that MediaTailor spends on ad decision server activity for VOD manifests, including making requests, waiting for responses, and following VAST wrapper redirects. The default is 10000.
+        public var vodMaximumAdsPersonalizationTimeMilliseconds: Swift.Int?
+
+        public init(
+            adsRequestTimeoutMilliseconds: Swift.Int? = nil,
+            liveMaximumAdsPersonalizationTimeMilliseconds: Swift.Int? = nil,
+            prefetchAdsRequestTimeoutMilliseconds: Swift.Int? = nil,
+            prefetchMaximumAdsPersonalizationTimeMilliseconds: Swift.Int? = nil,
+            vodMaximumAdsPersonalizationTimeMilliseconds: Swift.Int? = nil
+        ) {
+            self.adsRequestTimeoutMilliseconds = adsRequestTimeoutMilliseconds
+            self.liveMaximumAdsPersonalizationTimeMilliseconds = liveMaximumAdsPersonalizationTimeMilliseconds
+            self.prefetchAdsRequestTimeoutMilliseconds = prefetchAdsRequestTimeoutMilliseconds
+            self.prefetchMaximumAdsPersonalizationTimeMilliseconds = prefetchMaximumAdsPersonalizationTimeMilliseconds
+            self.vodMaximumAdsPersonalizationTimeMilliseconds = vodMaximumAdsPersonalizationTimeMilliseconds
         }
     }
 }
@@ -837,11 +1766,119 @@ extension MediaTailorClientTypes {
             fillPolicy: MediaTailorClientTypes.FillPolicy? = nil,
             mode: MediaTailorClientTypes.Mode? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.fillPolicy = fillPolicy
             self.mode = mode
             self.value = value
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// A player operation event that MediaTailor can report on. Only the player can detect when a viewer performs this action, so MediaTailor doesn't send these beacons itself.
+    public enum BeaconEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case mute
+        case pause
+        case skip
+        case unmute
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BeaconEventType] {
+            return [
+                .mute,
+                .pause,
+                .skip,
+                .unmute
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .mute: return "MUTE"
+            case .pause: return "PAUSE"
+            case .skip: return "SKIP"
+            case .unmute: return "UNMUTE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum ClientSideBeaconingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Tracking response returned unmodified.
+        case disabled
+        /// EMT beacon URLs added alongside the ad server's. Effective default when BeaconingConfiguration is absent.
+        case insights
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ClientSideBeaconingMode] {
+            return [
+                .disabled,
+                .insights
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .insights: return "INSIGHTS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The beaconing settings that apply to client-side reporting sessions: whether MediaTailor includes its beacons in the ad tracking response, and which player operation events it reports on.
+    public struct ClientSideBeaconingConfiguration: Swift.Sendable {
+        /// The player operation events to report on, in addition to the ad progress events that MediaTailor always reports on. The default is an empty list. This parameter is valid only when ReportingMode is INSIGHTS. MediaTailor rejects the request if you specify a value while ReportingMode is DISABLED, or if you specify duplicate values.
+        public var additionalEventTypes: [MediaTailorClientTypes.BeaconEventType]?
+        /// Specifies whether MediaTailor includes its beacons in the ad tracking response. Valid values, which are case-sensitive:
+        ///
+        /// * INSIGHTS – MediaTailor includes its beacons in the ad tracking response.
+        ///
+        /// * DISABLED – MediaTailor doesn't include its beacons in the ad tracking response.
+        ///
+        ///
+        /// If you send a ClientSide object, this setting is required. If you omit BeaconingConfiguration or ClientSide entirely, MediaTailor uses INSIGHTS. PutPlaybackConfiguration replaces the whole playback configuration. To keep beaconing off, include DISABLED in every subsequent write.
+        /// This member is required.
+        public var reportingMode: MediaTailorClientTypes.ClientSideBeaconingMode?
+
+        public init(
+            additionalEventTypes: [MediaTailorClientTypes.BeaconEventType]? = nil,
+            reportingMode: MediaTailorClientTypes.ClientSideBeaconingMode? = nil
+        ) {
+            self.additionalEventTypes = additionalEventTypes
+            self.reportingMode = reportingMode
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The beaconing configuration for a playback configuration. Beaconing controls whether MediaTailor includes its own beacons in the ad tracking response, in addition to the ad server beacons.
+    public struct BeaconingConfiguration: Swift.Sendable {
+        /// The beaconing settings for client-side reporting sessions. If you omit this object, MediaTailor uses INSIGHTS reporting mode.
+        public var clientSide: MediaTailorClientTypes.ClientSideBeaconingConfiguration?
+
+        public init(
+            clientSide: MediaTailorClientTypes.ClientSideBeaconingConfiguration? = nil
+        ) {
+            self.clientSide = clientSide
         }
     }
 }
@@ -858,8 +1895,7 @@ extension MediaTailorClientTypes {
         public init(
             endUrl: Swift.String? = nil,
             startUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.endUrl = endUrl
             self.startUrl = startUrl
         }
@@ -878,8 +1914,7 @@ extension MediaTailorClientTypes {
         public init(
             adSegmentUrlPrefix: Swift.String? = nil,
             contentSegmentUrlPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.adSegmentUrlPrefix = adSegmentUrlPrefix
             self.contentSegmentUrlPrefix = contentSegmentUrlPrefix
         }
@@ -919,7 +1954,9 @@ extension MediaTailorClientTypes {
 
     /// The configuration for DASH content.
     public struct DashConfiguration: Swift.Sendable {
-        /// The URL generated by MediaTailor to initiate a playback session. The session uses server-side reporting. This setting is ignored in PUT operations.
+        /// The dual-stack (IPv4 and IPv6) URL that MediaTailor generates to initiate a playback session. The session uses server-side reporting.
+        public var dualStackManifestEndpointPrefix: Swift.String?
+        /// The URL that MediaTailor generates to initiate a playback session. The session uses server-side reporting.
         public var manifestEndpointPrefix: Swift.String?
         /// The setting that controls whether MediaTailor includes the Location tag in DASH manifests. MediaTailor populates the Location tag with the URL for manifest update requests, to be used by players that don't support sticky redirects. Disable this if you have CDN routing rules set up for accessing MediaTailor manifests, and you are either using client-side reporting or your players support sticky HTTP redirects. Valid values are DISABLED and EMT_DEFAULT. The EMT_DEFAULT setting enables the inclusion of the tag and is the default value.
         public var mpdLocation: Swift.String?
@@ -927,11 +1964,12 @@ extension MediaTailorClientTypes {
         public var originManifestType: MediaTailorClientTypes.OriginManifestType?
 
         public init(
+            dualStackManifestEndpointPrefix: Swift.String? = nil,
             manifestEndpointPrefix: Swift.String? = nil,
             mpdLocation: Swift.String? = nil,
             originManifestType: MediaTailorClientTypes.OriginManifestType? = nil
-        )
-        {
+        ) {
+            self.dualStackManifestEndpointPrefix = dualStackManifestEndpointPrefix
             self.manifestEndpointPrefix = manifestEndpointPrefix
             self.mpdLocation = mpdLocation
             self.originManifestType = originManifestType
@@ -941,15 +1979,53 @@ extension MediaTailorClientTypes {
 
 extension MediaTailorClientTypes {
 
+    public enum EventName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case postAdsResponse
+        case preAdsRequest
+        case preManifestInsertion
+        case preSessionInitialization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventName] {
+            return [
+                .postAdsResponse,
+                .preAdsRequest,
+                .preManifestInsertion,
+                .preSessionInitialization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .postAdsResponse: return "POST_ADS_RESPONSE"
+            case .preAdsRequest: return "PRE_ADS_REQUEST"
+            case .preManifestInsertion: return "PRE_MANIFEST_INSERTION"
+            case .preSessionInitialization: return "PRE_SESSION_INITIALIZATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
     /// The configuration for HLS content.
     public struct HlsConfiguration: Swift.Sendable {
-        /// The URL that is used to initiate a playback session for devices that support Apple HLS. The session uses server-side reporting.
+        /// The dual-stack (IPv4 and IPv6) URL that MediaTailor generates to initiate a playback session for devices that support Apple HLS. The session uses server-side reporting.
+        public var dualStackManifestEndpointPrefix: Swift.String?
+        /// The URL that MediaTailor generates to initiate a playback session for devices that support Apple HLS. The session uses server-side reporting.
         public var manifestEndpointPrefix: Swift.String?
 
         public init(
+            dualStackManifestEndpointPrefix: Swift.String? = nil,
             manifestEndpointPrefix: Swift.String? = nil
-        )
-        {
+        ) {
+            self.dualStackManifestEndpointPrefix = dualStackManifestEndpointPrefix
             self.manifestEndpointPrefix = manifestEndpointPrefix
         }
     }
@@ -987,18 +2063,80 @@ extension MediaTailorClientTypes {
 
 extension MediaTailorClientTypes {
 
+    public enum PreRollAdSequencingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case followAdSequence
+        case ignoreAdSequence
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PreRollAdSequencingMode] {
+            return [
+                .followAdSequence,
+                .ignoreAdSequence
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .followAdSequence: return "FOLLOW_AD_SEQUENCE"
+            case .ignoreAdSequence: return "IGNORE_AD_SEQUENCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The settings that control how MediaTailor processes VAST responses from the ad decision server for live pre-roll ad breaks.
+    public struct PreRollVastResponse: Swift.Sendable {
+        /// The ad sequencing mode for live pre-roll ads. FOLLOW_AD_SEQUENCE inserts sequenced ads in increasing order and uses standalone ads only as replacements when a sequenced ad fails. IGNORE_AD_SEQUENCE inserts ads in the order they appear in the VAST response, regardless of sequence attributes. The default behavior is IGNORE_AD_SEQUENCE.
+        public var adSequencingMode: MediaTailorClientTypes.PreRollAdSequencingMode?
+
+        public init(
+            adSequencingMode: MediaTailorClientTypes.PreRollAdSequencingMode? = nil
+        ) {
+            self.adSequencingMode = adSequencingMode
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The ad decision server configuration for live pre-roll ads. It contains settings that control how MediaTailor processes VAST responses for pre-roll ad breaks.
+    public struct PreRollAdDecisionServerConfiguration: Swift.Sendable {
+        /// The settings that control how MediaTailor processes VAST responses for live pre-roll ad breaks.
+        public var vastResponse: MediaTailorClientTypes.PreRollVastResponse?
+
+        public init(
+            vastResponse: MediaTailorClientTypes.PreRollVastResponse? = nil
+        ) {
+            self.vastResponse = vastResponse
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
     /// The configuration for pre-roll ad insertion.
     public struct LivePreRollConfiguration: Swift.Sendable {
+        /// The configuration for the ad decision server (ADS) for live pre-roll ads. The configuration contains settings that control how MediaTailor processes VAST responses for pre-roll ad breaks.
+        public var adDecisionServerConfiguration: MediaTailorClientTypes.PreRollAdDecisionServerConfiguration?
         /// The URL for the ad decision server (ADS) for pre-roll ads. This includes the specification of static parameters and placeholders for dynamic parameters. AWS Elemental MediaTailor substitutes player-specific and session-specific parameters as needed when calling the ADS. Alternately, for testing, you can provide a static VAST URL. The maximum length is 25,000 characters.
         public var adDecisionServerUrl: Swift.String?
         /// The maximum allowed duration for the pre-roll ad avail. AWS Elemental MediaTailor won't play pre-roll ads to exceed this duration, regardless of the total duration of ads that the ADS returns.
         public var maxDurationSeconds: Swift.Int?
 
         public init(
+            adDecisionServerConfiguration: MediaTailorClientTypes.PreRollAdDecisionServerConfiguration? = nil,
             adDecisionServerUrl: Swift.String? = nil,
             maxDurationSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.adDecisionServerConfiguration = adDecisionServerConfiguration
             self.adDecisionServerUrl = adDecisionServerUrl
             self.maxDurationSeconds = maxDurationSeconds
         }
@@ -1007,16 +2145,220 @@ extension MediaTailorClientTypes {
 
 extension MediaTailorClientTypes {
 
-    /// Returns Amazon CloudWatch log settings for a playback configuration.
+    /// Settings for customizing what events are included in logs for interactions with the ad decision server (ADS). For more information about ADS logs, inlcuding descriptions of the event types, see [MediaTailor ADS logs description and event types](https://docs.aws.amazon.com/mediatailor/latest/ug/ads-log-format.html) in Elemental MediaTailor User Guide.
+    public struct AdsInteractionLog: Swift.Sendable {
+        /// Indicates that MediaTailor won't emit the selected events in the logs for playback sessions that are initialized with this configuration.
+        public var excludeEventTypes: [MediaTailorClientTypes.AdsInteractionExcludeEventType]?
+        /// Indicates that MediaTailor will emit the selected events in the logs for playback sessions that are initialized with this configuration. These events are not emitted by default and must be explicitly opted in. For descriptions of each event type, see [MediaTailor ADS logs description and event types](https://docs.aws.amazon.com/mediatailor/latest/ug/ads-log-format.html) in Elemental MediaTailor User Guide.
+        public var publishOptInEventTypes: [MediaTailorClientTypes.AdsInteractionPublishOptInEventType]?
+
+        public init(
+            excludeEventTypes: [MediaTailorClientTypes.AdsInteractionExcludeEventType]? = nil,
+            publishOptInEventTypes: [MediaTailorClientTypes.AdsInteractionPublishOptInEventType]? = nil
+        ) {
+            self.excludeEventTypes = excludeEventTypes
+            self.publishOptInEventTypes = publishOptInEventTypes
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum ManifestServiceExcludeEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case configSecurityError
+        case configSyntaxError
+        case connectionError
+        case errorAdsInterpolation
+        case errorBumperEndInterpolation
+        case errorBumperStartInterpolation
+        case errorCdnAdSegmentInterpolation
+        case errorCdnContentSegmentInterpolation
+        case errorLivePreRollAdsInterpolation
+        case errorOriginPrefixInterpolation
+        case errorProfileNameInterpolation
+        case errorSlateAdUrlInterpolation
+        case generatedManifest
+        case hostDisallowed
+        case incompatibleHlsVersion
+        case invalidSinglePeriodDashManifest
+        case ioError
+        case lastPeriodMissingAudio
+        case lastPeriodMissingAudioWarning
+        case manifestError
+        case noMasterOrMediaPlaylist
+        case noMasterPlaylist
+        case noMediaPlaylist
+        case originManifest
+        case parsingError
+        case preSessionInitFunctionError
+        case preSessionInitHookError
+        case scte35ParsingError
+        case sessionInitialized
+        case timeoutError
+        case trackingResponse
+        case unknownError
+        case unknownHost
+        case unsupportedSinglePeriodDashManifest
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ManifestServiceExcludeEventType] {
+            return [
+                .configSecurityError,
+                .configSyntaxError,
+                .connectionError,
+                .errorAdsInterpolation,
+                .errorBumperEndInterpolation,
+                .errorBumperStartInterpolation,
+                .errorCdnAdSegmentInterpolation,
+                .errorCdnContentSegmentInterpolation,
+                .errorLivePreRollAdsInterpolation,
+                .errorOriginPrefixInterpolation,
+                .errorProfileNameInterpolation,
+                .errorSlateAdUrlInterpolation,
+                .generatedManifest,
+                .hostDisallowed,
+                .incompatibleHlsVersion,
+                .invalidSinglePeriodDashManifest,
+                .ioError,
+                .lastPeriodMissingAudio,
+                .lastPeriodMissingAudioWarning,
+                .manifestError,
+                .noMasterOrMediaPlaylist,
+                .noMasterPlaylist,
+                .noMediaPlaylist,
+                .originManifest,
+                .parsingError,
+                .preSessionInitFunctionError,
+                .preSessionInitHookError,
+                .scte35ParsingError,
+                .sessionInitialized,
+                .timeoutError,
+                .trackingResponse,
+                .unknownError,
+                .unknownHost,
+                .unsupportedSinglePeriodDashManifest
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .configSecurityError: return "CONFIG_SECURITY_ERROR"
+            case .configSyntaxError: return "CONFIG_SYNTAX_ERROR"
+            case .connectionError: return "CONNECTION_ERROR"
+            case .errorAdsInterpolation: return "ERROR_ADS_INTERPOLATION"
+            case .errorBumperEndInterpolation: return "ERROR_BUMPER_END_INTERPOLATION"
+            case .errorBumperStartInterpolation: return "ERROR_BUMPER_START_INTERPOLATION"
+            case .errorCdnAdSegmentInterpolation: return "ERROR_CDN_AD_SEGMENT_INTERPOLATION"
+            case .errorCdnContentSegmentInterpolation: return "ERROR_CDN_CONTENT_SEGMENT_INTERPOLATION"
+            case .errorLivePreRollAdsInterpolation: return "ERROR_LIVE_PRE_ROLL_ADS_INTERPOLATION"
+            case .errorOriginPrefixInterpolation: return "ERROR_ORIGIN_PREFIX_INTERPOLATION"
+            case .errorProfileNameInterpolation: return "ERROR_PROFILE_NAME_INTERPOLATION"
+            case .errorSlateAdUrlInterpolation: return "ERROR_SLATE_AD_URL_INTERPOLATION"
+            case .generatedManifest: return "GENERATED_MANIFEST"
+            case .hostDisallowed: return "HOST_DISALLOWED"
+            case .incompatibleHlsVersion: return "INCOMPATIBLE_HLS_VERSION"
+            case .invalidSinglePeriodDashManifest: return "INVALID_SINGLE_PERIOD_DASH_MANIFEST"
+            case .ioError: return "IO_ERROR"
+            case .lastPeriodMissingAudio: return "LAST_PERIOD_MISSING_AUDIO"
+            case .lastPeriodMissingAudioWarning: return "LAST_PERIOD_MISSING_AUDIO_WARNING"
+            case .manifestError: return "MANIFEST_ERROR"
+            case .noMasterOrMediaPlaylist: return "NO_MASTER_OR_MEDIA_PLAYLIST"
+            case .noMasterPlaylist: return "NO_MASTER_PLAYLIST"
+            case .noMediaPlaylist: return "NO_MEDIA_PLAYLIST"
+            case .originManifest: return "ORIGIN_MANIFEST"
+            case .parsingError: return "PARSING_ERROR"
+            case .preSessionInitFunctionError: return "PRE_SESSION_INIT_FUNCTION_ERROR"
+            case .preSessionInitHookError: return "PRE_SESSION_INIT_HOOK_ERROR"
+            case .scte35ParsingError: return "SCTE35_PARSING_ERROR"
+            case .sessionInitialized: return "SESSION_INITIALIZED"
+            case .timeoutError: return "TIMEOUT_ERROR"
+            case .trackingResponse: return "TRACKING_RESPONSE"
+            case .unknownError: return "UNKNOWN_ERROR"
+            case .unknownHost: return "UNKNOWN_HOST"
+            case .unsupportedSinglePeriodDashManifest: return "UNSUPPORTED_SINGLE_PERIOD_DASH_MANIFEST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum ManifestServicePublishOptInEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case preSessionInitFunctionCompleted
+        case preSessionInitHookSummary
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ManifestServicePublishOptInEventType] {
+            return [
+                .preSessionInitFunctionCompleted,
+                .preSessionInitHookSummary
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .preSessionInitFunctionCompleted: return "PRE_SESSION_INIT_FUNCTION_COMPLETED"
+            case .preSessionInitHookSummary: return "PRE_SESSION_INIT_HOOK_SUMMARY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Settings for customizing what events are included in logs for interactions with the origin server. For more information about manifest service logs, including descriptions of the event types, see [MediaTailor manifest logs description and event types](https://docs.aws.amazon.com/mediatailor/latest/ug/log-types.html) in Elemental MediaTailor User Guide.
+    public struct ManifestServiceInteractionLog: Swift.Sendable {
+        /// Indicates that MediaTailor won't emit the selected events in the logs for playback sessions that are initialized with this configuration.
+        public var excludeEventTypes: [MediaTailorClientTypes.ManifestServiceExcludeEventType]?
+        /// Indicates that MediaTailor will emit the selected events in the logs for playback sessions that are initialized with this configuration. These events are not emitted by default and must be explicitly opted in.
+        public var publishOptInEventTypes: [MediaTailorClientTypes.ManifestServicePublishOptInEventType]?
+
+        public init(
+            excludeEventTypes: [MediaTailorClientTypes.ManifestServiceExcludeEventType]? = nil,
+            publishOptInEventTypes: [MediaTailorClientTypes.ManifestServicePublishOptInEventType]? = nil
+        ) {
+            self.excludeEventTypes = excludeEventTypes
+            self.publishOptInEventTypes = publishOptInEventTypes
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Defines where AWS Elemental MediaTailor sends logs for the playback configuration.
     public struct LogConfiguration: Swift.Sendable {
-        /// The percentage of session logs that MediaTailor sends to your Cloudwatch Logs account. For example, if your playback configuration has 1000 sessions and percentEnabled is set to 60, MediaTailor sends logs for 600 of the sessions to CloudWatch Logs. MediaTailor decides at random which of the playback configuration sessions to send logs for. If you want to view logs for a specific session, you can use the [debug log mode](https://docs.aws.amazon.com/mediatailor/latest/ug/debug-log-mode.html). Valid values: 0 - 100
+        /// Settings for customizing what events are included in logs for interactions with the ad decision server (ADS).
+        public var adsInteractionLog: MediaTailorClientTypes.AdsInteractionLog?
+        /// The method used for collecting logs from AWS Elemental MediaTailor. LEGACY_CLOUDWATCH indicates that MediaTailor is sending logs directly to Amazon CloudWatch Logs. VENDED_LOGS indicates that MediaTailor is sending logs to CloudWatch, which then vends the logs to your destination of choice. Supported destinations are CloudWatch Logs log group, Amazon S3 bucket, and Amazon Data Firehose stream.
+        /// This member is required.
+        public var enabledLoggingStrategies: [MediaTailorClientTypes.LoggingStrategy]?
+        /// Settings for customizing what events are included in logs for interactions with the origin server.
+        public var manifestServiceInteractionLog: MediaTailorClientTypes.ManifestServiceInteractionLog?
+        /// The percentage of session logs that MediaTailor sends to your configured log destination. For example, if your playback configuration has 1000 sessions and percentEnabled is set to 60, MediaTailor sends logs for 600 of the sessions to CloudWatch Logs. MediaTailor decides at random which of the playback configuration sessions to send logs for. If you want to view logs for a specific session, you can use the [debug log mode](https://docs.aws.amazon.com/mediatailor/latest/ug/debug-log-mode.html). Valid values: 0 - 100
         /// This member is required.
         public var percentEnabled: Swift.Int?
 
         public init(
+            adsInteractionLog: MediaTailorClientTypes.AdsInteractionLog? = nil,
+            enabledLoggingStrategies: [MediaTailorClientTypes.LoggingStrategy]? = nil,
+            manifestServiceInteractionLog: MediaTailorClientTypes.ManifestServiceInteractionLog? = nil,
             percentEnabled: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.adsInteractionLog = adsInteractionLog
+            self.enabledLoggingStrategies = enabledLoggingStrategies
+            self.manifestServiceInteractionLog = manifestServiceInteractionLog
             self.percentEnabled = percentEnabled
         }
     }
@@ -1031,8 +2373,7 @@ extension MediaTailorClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -1047,9 +2388,72 @@ extension MediaTailorClientTypes {
 
         public init(
             adMarkerPassthrough: MediaTailorClientTypes.AdMarkerPassthrough? = nil
-        )
-        {
+        ) {
             self.adMarkerPassthrough = adMarkerPassthrough
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Supported Amazon Publisher Services regions for yield optimization integration. The region selection affects latency and ad inventory availability, so choose the region closest to your primary audience.
+    public enum ApsRegion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case americas
+        case asiaPacific
+        case europe
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApsRegion] {
+            return [
+                .americas,
+                .asiaPacific,
+                .europe
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .americas: return "AMERICAS"
+            case .asiaPacific: return "ASIA_PACIFIC"
+            case .europe: return "EUROPE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// Configuration for Yield Optimization, which fills unsold ad inventory in ad breaks with programmatic ads from Amazon Publisher Services (APS).
+    public struct YieldOptimizationConfiguration: Swift.Sendable {
+        /// The minimum unfilled duration, in seconds, that must remain in an ad break before MediaTailor requests additional ads from Amazon Publisher Services (APS). For example, if set to 6 seconds, yield optimization triggers only when at least 6 seconds of unfilled time remains after the primary ad server response.
+        /// This member is required.
+        public var minimumUnfilledDuration: Swift.Int?
+        /// The OpenRTB bid request template, in JSON, that MediaTailor sends to Amazon Publisher Services (APS). The template must include an imp array with one impression specifying bidfloor, an app object specifying bundle and storeurl, and a device object specifying ua and ip. Use double curly braces (for example, {{player_params.user_agent}}) to insert session variables and player parameters.
+        /// This member is required.
+        public var openRtbTemplate: Swift.String?
+        /// Publisher ID for an existing Amazon Publisher Services configuration. This ID must be obtained by registering with APS prior to using the Yield Optimization feature. The Publisher ID identifies your account in the APS system and is required for all bid requests.
+        /// This member is required.
+        public var publisherId: Swift.String?
+        /// The Amazon Publisher Services (APS) region that MediaTailor sends bid requests to. Choose the region closest to your primary audience, because the selection affects both latency and the ad inventory available to you. This setting applies to the entire playback configuration, not to individual viewers. If you serve traffic across multiple regions, create a separate playback configuration for each APS region.
+        /// This member is required.
+        public var region: MediaTailorClientTypes.ApsRegion?
+
+        public init(
+            minimumUnfilledDuration: Swift.Int? = nil,
+            openRtbTemplate: Swift.String? = nil,
+            publisherId: Swift.String? = nil,
+            region: MediaTailorClientTypes.ApsRegion? = nil
+        ) {
+            self.minimumUnfilledDuration = minimumUnfilledDuration
+            self.openRtbTemplate = openRtbTemplate
+            self.publisherId = publisherId
+            self.region = region
         }
     }
 }
@@ -1058,25 +2462,41 @@ extension MediaTailorClientTypes {
 
     /// A playback configuration. For information about MediaTailor configurations, see [Working with configurations in AWS Elemental MediaTailor](https://docs.aws.amazon.com/mediatailor/latest/ug/configurations.html).
     public struct PlaybackConfiguration: Swift.Sendable {
+        /// The setting that indicates what conditioning MediaTailor will perform on ads that the ad decision server (ADS) returns, and what priority MediaTailor uses when inserting ads.
+        public var adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration?
+        /// Configuration parameters for customizing HTTP requests sent to the ad decision server (ADS). This allows you to specify the HTTP method, headers, request body, and compression settings for ADS requests.
+        public var adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration?
         /// The URL for the ad decision server (ADS). This includes the specification of static parameters and placeholders for dynamic parameters. AWS Elemental MediaTailor substitutes player-specific and session-specific parameters as needed when calling the ADS. Alternately, for testing you can provide a static VAST URL. The maximum length is 25,000 characters.
         public var adDecisionServerUrl: Swift.String?
+        /// The concurrency settings for ad decision server interactions. These settings control how many simultaneous ADS requests MediaTailor makes per manifest request.
+        public var adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency?
+        /// The timeout settings for ad decision server interactions. These settings control how long MediaTailor waits for ADS responses and the total time budget for ad personalization across live, VOD, and prefetch workflows.
+        public var adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts?
         /// The configuration for avail suppression, also known as ad suppression. For more information about ad suppression, see [Ad Suppression](https://docs.aws.amazon.com/mediatailor/latest/ug/ad-behavior.html).
         public var availSuppression: MediaTailorClientTypes.AvailSuppression?
+        /// The beaconing configuration for this playback configuration, which controls whether MediaTailor includes beacons of its own in the ad tracking response.
+        public var beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration?
         /// The configuration for bumpers. Bumpers are short audio or video clips that play at the start or before the end of an ad break. To learn more about bumpers, see [Bumpers](https://docs.aws.amazon.com/mediatailor/latest/ug/bumpers.html).
         public var bumper: MediaTailorClientTypes.Bumper?
         /// The configuration for using a content delivery network (CDN), like Amazon CloudFront, for content and ad segment management.
         public var cdnConfiguration: MediaTailorClientTypes.CdnConfiguration?
-        /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domain.html).
+        /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domains.html).
         public var configurationAliases: [Swift.String: [Swift.String: Swift.String]]?
         /// The configuration for a DASH source.
         public var dashConfiguration: MediaTailorClientTypes.DashConfiguration?
+        /// The dual-stack (IPv4 and IPv6) URL that your player accesses to get a manifest from AWS Elemental MediaTailor.
+        public var dualStackPlaybackEndpointPrefix: Swift.String?
+        /// The dual-stack (IPv4 and IPv6) URL that your player uses to initialize a session that uses client-side reporting.
+        public var dualStackSessionInitializationEndpointPrefix: Swift.String?
+        /// A map of lifecycle hook event names to function identifiers. The function mapping specifies which function MediaTailor executes at each lifecycle hook during ad insertion. Valid keys are PRE_SESSION_INITIALIZATION, PRE_ADS_REQUEST, POST_ADS_RESPONSE, and PRE_MANIFEST_INSERTION. For more information, see [Functions lifecycle hooks](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-hooks.html) in the MediaTailor User Guide.
+        public var functionMapping: [Swift.String: Swift.String]?
         /// The configuration for HLS content.
         public var hlsConfiguration: MediaTailorClientTypes.HlsConfiguration?
         /// The setting that controls whether players can use stitched or guided ad insertion. The default, STITCHED_ONLY, forces all player sessions to use stitched (server-side) ad insertion. Choosing PLAYER_SELECT allows players to select either stitched or guided ad insertion at session-initialization time. The default for players that do not specify an insertion mode is stitched.
         public var insertionMode: MediaTailorClientTypes.InsertionMode?
         /// The configuration for pre-roll ad insertion.
         public var livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration?
-        /// The Amazon CloudWatch log settings for a playback configuration.
+        /// Defines where AWS Elemental MediaTailor sends logs for the playback configuration.
         public var logConfiguration: MediaTailorClientTypes.LogConfiguration?
         /// The configuration for manifest processing rules. Manifest processing rules enable customization of the personalized manifests created by MediaTailor.
         public var manifestProcessingRules: MediaTailorClientTypes.ManifestProcessingRules?
@@ -1086,9 +2506,9 @@ extension MediaTailorClientTypes {
         public var personalizationThresholdSeconds: Swift.Int?
         /// The Amazon Resource Name (ARN) for the playback configuration.
         public var playbackConfigurationArn: Swift.String?
-        /// The URL that the player accesses to get a manifest from AWS Elemental MediaTailor.
+        /// The URL that your player accesses to get a manifest from AWS Elemental MediaTailor.
         public var playbackEndpointPrefix: Swift.String?
-        /// The URL that the player uses to initialize a session that uses client-side reporting.
+        /// The URL that your player uses to initialize a session that uses client-side reporting.
         public var sessionInitializationEndpointPrefix: Swift.String?
         /// The URL for a video asset to transcode and use to fill in time that's not used by ads. AWS Elemental MediaTailor shows the slate to fill in gaps in media content. Configuring the slate is optional for non-VPAID playback configurations. For VPAID, the slate is required because MediaTailor provides it in the slots designated for dynamic ad content. The slate must be a high-quality asset that contains both audio and video.
         public var slateAdUrl: Swift.String?
@@ -1098,14 +2518,24 @@ extension MediaTailorClientTypes {
         public var transcodeProfileName: Swift.String?
         /// The URL prefix for the parent manifest for the stream, minus the asset ID. The maximum length is 512 characters.
         public var videoContentSourceUrl: Swift.String?
+        /// Configuration for Yield Optimization, which fills unsold ad inventory in ad breaks with programmatic ads from Amazon Publisher Services (APS).
+        public var yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration?
 
         public init(
+            adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration? = nil,
+            adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration? = nil,
             adDecisionServerUrl: Swift.String? = nil,
+            adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency? = nil,
+            adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts? = nil,
             availSuppression: MediaTailorClientTypes.AvailSuppression? = nil,
+            beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration? = nil,
             bumper: MediaTailorClientTypes.Bumper? = nil,
             cdnConfiguration: MediaTailorClientTypes.CdnConfiguration? = nil,
             configurationAliases: [Swift.String: [Swift.String: Swift.String]]? = nil,
             dashConfiguration: MediaTailorClientTypes.DashConfiguration? = nil,
+            dualStackPlaybackEndpointPrefix: Swift.String? = nil,
+            dualStackSessionInitializationEndpointPrefix: Swift.String? = nil,
+            functionMapping: [Swift.String: Swift.String]? = nil,
             hlsConfiguration: MediaTailorClientTypes.HlsConfiguration? = nil,
             insertionMode: MediaTailorClientTypes.InsertionMode? = nil,
             livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration? = nil,
@@ -1119,15 +2549,23 @@ extension MediaTailorClientTypes {
             slateAdUrl: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             transcodeProfileName: Swift.String? = nil,
-            videoContentSourceUrl: Swift.String? = nil
-        )
-        {
+            videoContentSourceUrl: Swift.String? = nil,
+            yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration? = nil
+        ) {
+            self.adConditioningConfiguration = adConditioningConfiguration
+            self.adDecisionServerConfiguration = adDecisionServerConfiguration
             self.adDecisionServerUrl = adDecisionServerUrl
+            self.adsPersonalizationConcurrency = adsPersonalizationConcurrency
+            self.adsPersonalizationTimeouts = adsPersonalizationTimeouts
             self.availSuppression = availSuppression
+            self.beaconingConfiguration = beaconingConfiguration
             self.bumper = bumper
             self.cdnConfiguration = cdnConfiguration
             self.configurationAliases = configurationAliases
             self.dashConfiguration = dashConfiguration
+            self.dualStackPlaybackEndpointPrefix = dualStackPlaybackEndpointPrefix
+            self.dualStackSessionInitializationEndpointPrefix = dualStackSessionInitializationEndpointPrefix
+            self.functionMapping = functionMapping
             self.hlsConfiguration = hlsConfiguration
             self.insertionMode = insertionMode
             self.livePreRollConfiguration = livePreRollConfiguration
@@ -1142,30 +2580,173 @@ extension MediaTailorClientTypes {
             self.tags = tags
             self.transcodeProfileName = transcodeProfileName
             self.videoContentSourceUrl = videoContentSourceUrl
+            self.yieldOptimizationConfiguration = yieldOptimizationConfiguration
         }
     }
 }
 
 extension MediaTailorClientTypes {
 
-    /// A complex type that contains settings that determine how and when that MediaTailor places prefetched ads into upcoming ad breaks.
+    /// For single prefetch, describes how and when that MediaTailor places prefetched ads into upcoming ad breaks.
     public struct PrefetchConsumption: Swift.Sendable {
         /// If you only want MediaTailor to insert prefetched ads into avails (ad breaks) that match specific dynamic variables, such as scte.event_id, set the avail matching criteria.
         public var availMatchingCriteria: [MediaTailorClientTypes.AvailMatchingCriteria]?
         /// The time when MediaTailor no longer considers the prefetched ads for use in an ad break. MediaTailor automatically deletes prefetch schedules no less than seven days after the end time. If you'd like to manually delete the prefetch schedule, you can call DeletePrefetchSchedule.
         /// This member is required.
         public var endTime: Foundation.Date?
-        /// The time when prefetched ads are considered for use in an ad break. If you don't specify StartTime, the prefetched ads are available after MediaTailor retrives them from the ad decision server.
+        /// The time when prefetched ads are considered for use in an ad break. If you don't specify StartTime, the prefetched ads are available after MediaTailor retrieves them from the ad decision server.
         public var startTime: Foundation.Date?
 
         public init(
             availMatchingCriteria: [MediaTailorClientTypes.AvailMatchingCriteria]? = nil,
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.availMatchingCriteria = availMatchingCriteria
             self.endTime = endTime
+            self.startTime = startTime
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The settings that determine how and when MediaTailor places prefetched ads into upcoming ad breaks for recurring prefetch scedules.
+    public struct RecurringConsumption: Swift.Sendable {
+        /// The configuration for the dynamic variables that determine which ad breaks that MediaTailor inserts prefetched ads in.
+        public var availMatchingCriteria: [MediaTailorClientTypes.AvailMatchingCriteria]?
+        /// The number of seconds that an ad is available for insertion after it was prefetched.
+        public var retrievedAdExpirationSeconds: Swift.Int?
+
+        public init(
+            availMatchingCriteria: [MediaTailorClientTypes.AvailMatchingCriteria]? = nil,
+            retrievedAdExpirationSeconds: Swift.Int? = nil
+        ) {
+            self.availMatchingCriteria = availMatchingCriteria
+            self.retrievedAdExpirationSeconds = retrievedAdExpirationSeconds
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration that tells Elemental MediaTailor how many seconds to spread out requests to the ad decision server (ADS). Instead of sending ADS requests for all sessions at the same time, MediaTailor spreads the requests across the amount of time specified in the retrieval window.
+    public struct TrafficShapingRetrievalWindow: Swift.Sendable {
+        /// The amount of time, in seconds, that MediaTailor spreads prefetch requests to the ADS.
+        public var retrievalWindowDurationSeconds: Swift.Int?
+
+        public init(
+            retrievalWindowDurationSeconds: Swift.Int? = nil
+        ) {
+            self.retrievalWindowDurationSeconds = retrievalWindowDurationSeconds
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration for TPS-based traffic shaping. This approach limits requests to the ad decision server (ADS) based on transactions per second and concurrent users.
+    public struct TrafficShapingTpsConfiguration: Swift.Sendable {
+        /// The expected peak number of concurrent viewers for your content. MediaTailor uses this value along with peak TPS to determine how to distribute prefetch requests across the available capacity without exceeding your ADS limits.
+        public var peakConcurrentUsers: Swift.Int?
+        /// The maximum number of transactions per second (TPS) that your ad decision server (ADS) can handle. MediaTailor uses this value along with concurrent users and headroom multiplier to calculate optimal traffic distribution and prevent ADS overload.
+        public var peakTps: Swift.Int?
+
+        public init(
+            peakConcurrentUsers: Swift.Int? = nil,
+            peakTps: Swift.Int? = nil
+        ) {
+            self.peakConcurrentUsers = peakConcurrentUsers
+            self.peakTps = peakTps
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum TrafficShapingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case retrievalWindow
+        case tps
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrafficShapingType] {
+            return [
+                .retrievalWindow,
+                .tps
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .retrievalWindow: return "RETRIEVAL_WINDOW"
+            case .tps: return "TPS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// With recurring prefetch, MediaTailor automatically prefetches ads for every avail that occurs during the retrieval window. The following configurations describe the MediaTailor behavior when prefetching ads for a live event.
+    public struct RecurringRetrieval: Swift.Sendable {
+        /// The number of seconds that MediaTailor waits after an ad avail before prefetching ads for the next avail. If not set, the default is 0 (no delay).
+        public var delayAfterAvailEndSeconds: Swift.Int?
+        /// The dynamic variables to use for substitution during prefetch requests to the ADS.
+        public var dynamicVariables: [Swift.String: Swift.String]?
+        /// The configuration that tells Elemental MediaTailor how many seconds to spread out requests to the ad decision server (ADS). Instead of sending ADS requests for all sessions at the same time, MediaTailor spreads the requests across the amount of time specified in the retrieval window.
+        public var trafficShapingRetrievalWindow: MediaTailorClientTypes.TrafficShapingRetrievalWindow?
+        /// The configuration for TPS-based traffic shaping. This approach limits requests to the ad decision server (ADS) based on transactions per second and concurrent users.
+        public var trafficShapingTpsConfiguration: MediaTailorClientTypes.TrafficShapingTpsConfiguration?
+        /// Indicates the type of traffic shaping used to limit the number of requests to the ADS at one time.
+        public var trafficShapingType: MediaTailorClientTypes.TrafficShapingType?
+
+        public init(
+            delayAfterAvailEndSeconds: Swift.Int? = nil,
+            dynamicVariables: [Swift.String: Swift.String]? = nil,
+            trafficShapingRetrievalWindow: MediaTailorClientTypes.TrafficShapingRetrievalWindow? = nil,
+            trafficShapingTpsConfiguration: MediaTailorClientTypes.TrafficShapingTpsConfiguration? = nil,
+            trafficShapingType: MediaTailorClientTypes.TrafficShapingType? = nil
+        ) {
+            self.delayAfterAvailEndSeconds = delayAfterAvailEndSeconds
+            self.dynamicVariables = dynamicVariables
+            self.trafficShapingRetrievalWindow = trafficShapingRetrievalWindow
+            self.trafficShapingTpsConfiguration = trafficShapingTpsConfiguration
+            self.trafficShapingType = trafficShapingType
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    /// The configuration that defines how MediaTailor performs recurring prefetch.
+    public struct RecurringPrefetchConfiguration: Swift.Sendable {
+        /// The end time for the window that MediaTailor prefetches and inserts ads in a live event.
+        /// This member is required.
+        public var endTime: Foundation.Date?
+        /// The settings that determine how and when MediaTailor places prefetched ads into upcoming ad breaks for recurring prefetch scedules.
+        /// This member is required.
+        public var recurringConsumption: MediaTailorClientTypes.RecurringConsumption?
+        /// The configuration for prefetch ad retrieval from the ADS.
+        /// This member is required.
+        public var recurringRetrieval: MediaTailorClientTypes.RecurringRetrieval?
+        /// The start time for the window that MediaTailor prefetches and inserts ads in a live event.
+        public var startTime: Foundation.Date?
+
+        public init(
+            endTime: Foundation.Date? = nil,
+            recurringConsumption: MediaTailorClientTypes.RecurringConsumption? = nil,
+            recurringRetrieval: MediaTailorClientTypes.RecurringRetrieval? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.endTime = endTime
+            self.recurringConsumption = recurringConsumption
+            self.recurringRetrieval = recurringRetrieval
             self.startTime = startTime
         }
     }
@@ -1182,16 +2763,56 @@ extension MediaTailorClientTypes {
         public var endTime: Foundation.Date?
         /// The time when prefetch retrievals can start for this break. Ad prefetching will be attempted for manifest requests that occur at or after this time. Defaults to the current time. If not specified, the prefetch retrieval starts as soon as possible.
         public var startTime: Foundation.Date?
+        /// The configuration that tells Elemental MediaTailor how many seconds to spread out requests to the ad decision server (ADS). Instead of sending ADS requests for all sessions at the same time, MediaTailor spreads the requests across the amount of time specified in the retrieval window.
+        public var trafficShapingRetrievalWindow: MediaTailorClientTypes.TrafficShapingRetrievalWindow?
+        /// The configuration for TPS-based traffic shaping. This approach limits requests to the ad decision server (ADS) based on transactions per second and concurrent users.
+        public var trafficShapingTpsConfiguration: MediaTailorClientTypes.TrafficShapingTpsConfiguration?
+        /// Indicates the type of traffic shaping used to limit the number of requests to the ADS at one time.
+        public var trafficShapingType: MediaTailorClientTypes.TrafficShapingType?
 
         public init(
             dynamicVariables: [Swift.String: Swift.String]? = nil,
             endTime: Foundation.Date? = nil,
-            startTime: Foundation.Date? = nil
-        )
-        {
+            startTime: Foundation.Date? = nil,
+            trafficShapingRetrievalWindow: MediaTailorClientTypes.TrafficShapingRetrievalWindow? = nil,
+            trafficShapingTpsConfiguration: MediaTailorClientTypes.TrafficShapingTpsConfiguration? = nil,
+            trafficShapingType: MediaTailorClientTypes.TrafficShapingType? = nil
+        ) {
             self.dynamicVariables = dynamicVariables
             self.endTime = endTime
             self.startTime = startTime
+            self.trafficShapingRetrievalWindow = trafficShapingRetrievalWindow
+            self.trafficShapingTpsConfiguration = trafficShapingTpsConfiguration
+            self.trafficShapingType = trafficShapingType
+        }
+    }
+}
+
+extension MediaTailorClientTypes {
+
+    public enum PrefetchScheduleType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case recurring
+        case single
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrefetchScheduleType] {
+            return [
+                .recurring,
+                .single
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .recurring: return "RECURRING"
+            case .single: return "SINGLE"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1203,8 +2824,7 @@ extension MediaTailorClientTypes {
         /// The Amazon Resource Name (ARN) of the prefetch schedule.
         /// This member is required.
         public var arn: Swift.String?
-        /// Consumption settings determine how, and when, MediaTailor places the prefetched ads into ad breaks. Ad consumption occurs within a span of time that you define, called a consumption window. You can designate which ad breaks that MediaTailor fills with prefetch ads by setting avail matching criteria.
-        /// This member is required.
+        /// Consumption settings determine how, and when, MediaTailor places the prefetched ads into ad breaks for single prefetch schedules. Ad consumption occurs within a span of time that you define, called a consumption window. You can designate which ad breaks that MediaTailor fills with prefetch ads by setting avail matching criteria.
         public var consumption: MediaTailorClientTypes.PrefetchConsumption?
         /// The name of the prefetch schedule. The name must be unique among all prefetch schedules that are associated with the specified playback configuration.
         /// This member is required.
@@ -1212,27 +2832,37 @@ extension MediaTailorClientTypes {
         /// The name of the playback configuration to create the prefetch schedule for.
         /// This member is required.
         public var playbackConfigurationName: Swift.String?
+        /// The settings that determine how and when MediaTailor prefetches ads and inserts them into ad breaks.
+        public var recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration?
         /// A complex type that contains settings for prefetch retrieval from the ad decision server (ADS).
-        /// This member is required.
         public var retrieval: MediaTailorClientTypes.PrefetchRetrieval?
+        /// The frequency that MediaTailor creates prefetch schedules. SINGLE indicates that this schedule applies to one ad break. RECURRING indicates that MediaTailor automatically creates a schedule for each ad avail in a live event. For more information about the prefetch types and when you might use each, see [Prefetching ads in Elemental MediaTailor.](https://docs.aws.amazon.com/mediatailor/latest/ug/prefetching-ads.html)
+        public var scheduleType: MediaTailorClientTypes.PrefetchScheduleType?
         /// An optional stream identifier that you can specify in order to prefetch for multiple streams that use the same playback configuration.
         public var streamId: Swift.String?
+        /// The tags assigned to the prefetch schedule. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+        public var tags: [Swift.String: Swift.String]?
 
         public init(
             arn: Swift.String? = nil,
             consumption: MediaTailorClientTypes.PrefetchConsumption? = nil,
             name: Swift.String? = nil,
             playbackConfigurationName: Swift.String? = nil,
+            recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration? = nil,
             retrieval: MediaTailorClientTypes.PrefetchRetrieval? = nil,
-            streamId: Swift.String? = nil
-        )
-        {
+            scheduleType: MediaTailorClientTypes.PrefetchScheduleType? = nil,
+            streamId: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
             self.arn = arn
             self.consumption = consumption
             self.name = name
             self.playbackConfigurationName = playbackConfigurationName
+            self.recurringPrefetchConfiguration = recurringPrefetchConfiguration
             self.retrieval = retrieval
+            self.scheduleType = scheduleType
             self.streamId = streamId
+            self.tags = tags
         }
     }
 }
@@ -1255,8 +2885,7 @@ extension MediaTailorClientTypes {
             approximateStartTime: Foundation.Date? = nil,
             sourceLocationName: Swift.String? = nil,
             vodSourceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.approximateDurationSeconds = approximateDurationSeconds
             self.approximateStartTime = approximateStartTime
             self.sourceLocationName = sourceLocationName
@@ -1340,8 +2969,7 @@ extension MediaTailorClientTypes {
             scheduleEntryType: MediaTailorClientTypes.ScheduleEntryType? = nil,
             sourceLocationName: Swift.String? = nil,
             vodSourceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.approximateDurationSeconds = approximateDurationSeconds
             self.approximateStartTime = approximateStartTime
             self.arn = arn
@@ -1369,8 +2997,7 @@ extension MediaTailorClientTypes {
         public init(
             baseUrl: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.baseUrl = baseUrl
             self.name = name
         }
@@ -1424,8 +3051,7 @@ extension MediaTailorClientTypes {
             headerName: Swift.String? = nil,
             secretArn: Swift.String? = nil,
             secretStringKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.headerName = headerName
             self.secretArn = secretArn
             self.secretStringKey = secretStringKey
@@ -1445,8 +3071,7 @@ extension MediaTailorClientTypes {
         public init(
             accessType: MediaTailorClientTypes.AccessType? = nil,
             secretsManagerAccessTokenConfiguration: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration? = nil
-        )
-        {
+        ) {
             self.accessType = accessType
             self.secretsManagerAccessTokenConfiguration = secretsManagerAccessTokenConfiguration
         }
@@ -1462,8 +3087,7 @@ extension MediaTailorClientTypes {
 
         public init(
             baseUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.baseUrl = baseUrl
         }
     }
@@ -1479,8 +3103,7 @@ extension MediaTailorClientTypes {
 
         public init(
             baseUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.baseUrl = baseUrl
         }
     }
@@ -1522,8 +3145,7 @@ extension MediaTailorClientTypes {
             segmentDeliveryConfigurations: [MediaTailorClientTypes.SegmentDeliveryConfiguration]? = nil,
             sourceLocationName: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accessConfiguration = accessConfiguration
             self.arn = arn
             self.creationTime = creationTime
@@ -1568,8 +3190,7 @@ extension MediaTailorClientTypes {
             sourceLocationName: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             vodSourceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.httpPackageConfigurations = httpPackageConfigurations
@@ -1591,17 +3212,16 @@ extension MediaTailorClientTypes {
 
         public init(
             offsetMillis: Swift.Int? = nil
-        )
-        {
+        ) {
             self.offsetMillis = offsetMillis
         }
     }
 }
 
 /// A request contains unexpected data.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1610,14 +3230,13 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1629,8 +3248,7 @@ public struct DeleteChannelPolicyInput: Swift.Sendable {
 
     public init(
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
     }
 }
@@ -1647,8 +3265,7 @@ public struct GetChannelPolicyInput: Swift.Sendable {
 
     public init(
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
     }
 }
@@ -1659,8 +3276,7 @@ public struct GetChannelPolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1676,8 +3292,7 @@ public struct PutChannelPolicyInput: Swift.Sendable {
     public init(
         channelName: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
         self.policy = policy
     }
@@ -1699,8 +3314,7 @@ public struct ConfigureLogsForChannelInput: Swift.Sendable {
     public init(
         channelName: Swift.String? = nil,
         logTypes: [MediaTailorClientTypes.LogType]? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
         self.logTypes = logTypes
     }
@@ -1715,8 +3329,7 @@ public struct ConfigureLogsForChannelOutput: Swift.Sendable {
     public init(
         channelName: Swift.String? = nil,
         logTypes: [MediaTailorClientTypes.LogType]? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
         self.logTypes = logTypes
     }
@@ -1742,8 +3355,7 @@ extension MediaTailorClientTypes {
             hlsPlaylistSettings: MediaTailorClientTypes.HlsPlaylistSettings? = nil,
             manifestName: Swift.String? = nil,
             sourceGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.dashPlaylistSettings = dashPlaylistSettings
             self.hlsPlaylistSettings = hlsPlaylistSettings
             self.manifestName = manifestName
@@ -1820,8 +3432,7 @@ extension MediaTailorClientTypes {
 
         public init(
             maxTimeDelaySeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxTimeDelaySeconds = maxTimeDelaySeconds
         }
     }
@@ -1857,8 +3468,7 @@ public struct CreateChannelInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tier: MediaTailorClientTypes.Tier? = nil,
         timeShiftConfiguration: MediaTailorClientTypes.TimeShiftConfiguration? = nil
-    )
-    {
+    ) {
         self.audiences = audiences
         self.channelName = channelName
         self.fillerSlate = fillerSlate
@@ -1938,8 +3548,7 @@ public struct CreateChannelOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tier: Swift.String? = nil,
         timeShiftConfiguration: MediaTailorClientTypes.TimeShiftConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.audiences = audiences
         self.channelName = channelName
@@ -1962,8 +3571,7 @@ public struct DeleteChannelInput: Swift.Sendable {
 
     public init(
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
     }
 }
@@ -1980,8 +3588,7 @@ public struct DescribeChannelInput: Swift.Sendable {
 
     public init(
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
     }
 }
@@ -2029,8 +3636,7 @@ public struct DescribeChannelOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tier: Swift.String? = nil,
         timeShiftConfiguration: MediaTailorClientTypes.TimeShiftConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.audiences = audiences
         self.channelName = channelName
@@ -2066,8 +3672,7 @@ public struct GetChannelScheduleInput: Swift.Sendable {
         durationMinutes: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.audience = audience
         self.channelName = channelName
         self.durationMinutes = durationMinutes
@@ -2085,24 +3690,22 @@ public struct GetChannelScheduleOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.ScheduleEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 public struct ListChannelsInput: Swift.Sendable {
-    /// The maximum number of channels that you want MediaTailor to return in response to the current request. If there are more than MaxResults channels, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of channels that you want MediaTailor to return in response to the current request. If there are more than MaxResults channels, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListChannels request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
 
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2117,8 +3720,7 @@ public struct ListChannelsOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.Channel]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2176,8 +3778,7 @@ extension MediaTailorClientTypes {
             relativeProgram: Swift.String? = nil,
             scheduledStartTimeMillis: Swift.Int? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.durationMillis = durationMillis
             self.relativePosition = relativePosition
             self.relativeProgram = relativeProgram
@@ -2200,8 +3801,7 @@ extension MediaTailorClientTypes {
         public init(
             clipRange: MediaTailorClientTypes.ClipRange? = nil,
             transition: MediaTailorClientTypes.Transition? = nil
-        )
-        {
+        ) {
             self.clipRange = clipRange
             self.transition = transition
         }
@@ -2227,6 +3827,8 @@ public struct CreateProgramInput: Swift.Sendable {
     /// The name of the source location.
     /// This member is required.
     public var sourceLocationName: Swift.String?
+    /// The tags to assign to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
     /// The name that's used to refer to a VOD source.
     public var vodSourceName: Swift.String?
 
@@ -2238,9 +3840,9 @@ public struct CreateProgramInput: Swift.Sendable {
         programName: Swift.String? = nil,
         scheduleConfiguration: MediaTailorClientTypes.ScheduleConfiguration? = nil,
         sourceLocationName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.adBreaks = adBreaks
         self.audienceMedia = audienceMedia
         self.channelName = channelName
@@ -2248,6 +3850,7 @@ public struct CreateProgramInput: Swift.Sendable {
         self.programName = programName
         self.scheduleConfiguration = scheduleConfiguration
         self.sourceLocationName = sourceLocationName
+        self.tags = tags
         self.vodSourceName = vodSourceName
     }
 }
@@ -2275,6 +3878,8 @@ public struct CreateProgramOutput: Swift.Sendable {
     public var scheduledStartTime: Foundation.Date?
     /// The name to assign to the source location for this program.
     public var sourceLocationName: Swift.String?
+    /// The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
     /// The name that's used to refer to a VOD source.
     public var vodSourceName: Swift.String?
 
@@ -2290,9 +3895,9 @@ public struct CreateProgramOutput: Swift.Sendable {
         programName: Swift.String? = nil,
         scheduledStartTime: Foundation.Date? = nil,
         sourceLocationName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.adBreaks = adBreaks
         self.arn = arn
         self.audienceMedia = audienceMedia
@@ -2304,6 +3909,7 @@ public struct CreateProgramOutput: Swift.Sendable {
         self.programName = programName
         self.scheduledStartTime = scheduledStartTime
         self.sourceLocationName = sourceLocationName
+        self.tags = tags
         self.vodSourceName = vodSourceName
     }
 }
@@ -2319,8 +3925,7 @@ public struct DeleteProgramInput: Swift.Sendable {
     public init(
         channelName: Swift.String? = nil,
         programName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
         self.programName = programName
     }
@@ -2342,8 +3947,7 @@ public struct DescribeProgramInput: Swift.Sendable {
     public init(
         channelName: Swift.String? = nil,
         programName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
         self.programName = programName
     }
@@ -2372,6 +3976,8 @@ public struct DescribeProgramOutput: Swift.Sendable {
     public var scheduledStartTime: Foundation.Date?
     /// The source location name.
     public var sourceLocationName: Swift.String?
+    /// The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
     /// The name that's used to refer to a VOD source.
     public var vodSourceName: Swift.String?
 
@@ -2387,9 +3993,9 @@ public struct DescribeProgramOutput: Swift.Sendable {
         programName: Swift.String? = nil,
         scheduledStartTime: Foundation.Date? = nil,
         sourceLocationName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.adBreaks = adBreaks
         self.arn = arn
         self.audienceMedia = audienceMedia
@@ -2401,6 +4007,7 @@ public struct DescribeProgramOutput: Swift.Sendable {
         self.programName = programName
         self.scheduledStartTime = scheduledStartTime
         self.sourceLocationName = sourceLocationName
+        self.tags = tags
         self.vodSourceName = vodSourceName
     }
 }
@@ -2417,8 +4024,7 @@ extension MediaTailorClientTypes {
         public init(
             durationMillis: Swift.Int? = nil,
             scheduledStartTimeMillis: Swift.Int? = nil
-        )
-        {
+        ) {
             self.durationMillis = durationMillis
             self.scheduledStartTimeMillis = scheduledStartTimeMillis
         }
@@ -2437,8 +4043,7 @@ extension MediaTailorClientTypes {
         public init(
             clipRange: MediaTailorClientTypes.ClipRange? = nil,
             transition: MediaTailorClientTypes.UpdateProgramTransition? = nil
-        )
-        {
+        ) {
             self.clipRange = clipRange
             self.transition = transition
         }
@@ -2466,8 +4071,7 @@ public struct UpdateProgramInput: Swift.Sendable {
         channelName: Swift.String? = nil,
         programName: Swift.String? = nil,
         scheduleConfiguration: MediaTailorClientTypes.UpdateProgramScheduleConfiguration? = nil
-    )
-    {
+    ) {
         self.adBreaks = adBreaks
         self.audienceMedia = audienceMedia
         self.channelName = channelName
@@ -2499,6 +4103,8 @@ public struct UpdateProgramOutput: Swift.Sendable {
     public var scheduledStartTime: Foundation.Date?
     /// The name to assign to the source location for this program.
     public var sourceLocationName: Swift.String?
+    /// The tags assigned to the program. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
     /// The name that's used to refer to a VOD source.
     public var vodSourceName: Swift.String?
 
@@ -2514,9 +4120,9 @@ public struct UpdateProgramOutput: Swift.Sendable {
         programName: Swift.String? = nil,
         scheduledStartTime: Foundation.Date? = nil,
         sourceLocationName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.adBreaks = adBreaks
         self.arn = arn
         self.audienceMedia = audienceMedia
@@ -2528,6 +4134,7 @@ public struct UpdateProgramOutput: Swift.Sendable {
         self.programName = programName
         self.scheduledStartTime = scheduledStartTime
         self.sourceLocationName = sourceLocationName
+        self.tags = tags
         self.vodSourceName = vodSourceName
     }
 }
@@ -2539,8 +4146,7 @@ public struct StartChannelInput: Swift.Sendable {
 
     public init(
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
     }
 }
@@ -2557,8 +4163,7 @@ public struct StopChannelInput: Swift.Sendable {
 
     public init(
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
     }
 }
@@ -2588,8 +4193,7 @@ public struct UpdateChannelInput: Swift.Sendable {
         fillerSlate: MediaTailorClientTypes.SlateSource? = nil,
         outputs: [MediaTailorClientTypes.RequestOutputItem]? = nil,
         timeShiftConfiguration: MediaTailorClientTypes.TimeShiftConfiguration? = nil
-    )
-    {
+    ) {
         self.audiences = audiences
         self.channelName = channelName
         self.fillerSlate = fillerSlate
@@ -2637,8 +4241,7 @@ public struct UpdateChannelOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tier: Swift.String? = nil,
         timeShiftConfiguration: MediaTailorClientTypes.TimeShiftConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.audiences = audiences
         self.channelName = channelName
@@ -2656,7 +4259,13 @@ public struct UpdateChannelOutput: Swift.Sendable {
 
 /// Configures Amazon CloudWatch log settings for a playback configuration.
 public struct ConfigureLogsForPlaybackConfigurationInput: Swift.Sendable {
-    /// The percentage of session logs that MediaTailor sends to your Cloudwatch Logs account. For example, if your playback configuration has 1000 sessions and percentEnabled is set to 60, MediaTailor sends logs for 600 of the sessions to CloudWatch Logs. MediaTailor decides at random which of the playback configuration sessions to send logs for. If you want to view logs for a specific session, you can use the [debug log mode](https://docs.aws.amazon.com/mediatailor/latest/ug/debug-log-mode.html). Valid values: 0 - 100
+    /// The event types that MediaTailor emits in logs for interactions with the ADS.
+    public var adsInteractionLog: MediaTailorClientTypes.AdsInteractionLog?
+    /// The method used for collecting logs from AWS Elemental MediaTailor. To configure MediaTailor to send logs directly to Amazon CloudWatch Logs, choose LEGACY_CLOUDWATCH. To configure MediaTailor to send logs to CloudWatch, which then vends the logs to your destination of choice, choose VENDED_LOGS. Supported destinations are CloudWatch Logs log group, Amazon S3 bucket, and Amazon Data Firehose stream. To use vended logs, you must configure the delivery destination in Amazon CloudWatch, as described in [Enable logging from AWS services, Logging that requires additional permissions [V2]](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AWS-logs-and-resource-policy.html#AWS-vended-logs-permissions-V2).
+    public var enabledLoggingStrategies: [MediaTailorClientTypes.LoggingStrategy]?
+    /// The event types that MediaTailor emits in logs for interactions with the origin server.
+    public var manifestServiceInteractionLog: MediaTailorClientTypes.ManifestServiceInteractionLog?
+    /// The percentage of session logs that MediaTailor sends to your CloudWatch Logs account. For example, if your playback configuration has 1000 sessions and percentEnabled is set to 60, MediaTailor sends logs for 600 of the sessions to CloudWatch Logs. MediaTailor decides at random which of the playback configuration sessions to send logs for. If you want to view logs for a specific session, you can use the [debug log mode](https://docs.aws.amazon.com/mediatailor/latest/ug/debug-log-mode.html). Valid values: 0 - 100
     /// This member is required.
     public var percentEnabled: Swift.Int?
     /// The name of the playback configuration.
@@ -2664,16 +4273,27 @@ public struct ConfigureLogsForPlaybackConfigurationInput: Swift.Sendable {
     public var playbackConfigurationName: Swift.String?
 
     public init(
+        adsInteractionLog: MediaTailorClientTypes.AdsInteractionLog? = nil,
+        enabledLoggingStrategies: [MediaTailorClientTypes.LoggingStrategy]? = nil,
+        manifestServiceInteractionLog: MediaTailorClientTypes.ManifestServiceInteractionLog? = nil,
         percentEnabled: Swift.Int? = nil,
         playbackConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
+        self.adsInteractionLog = adsInteractionLog
+        self.enabledLoggingStrategies = enabledLoggingStrategies
+        self.manifestServiceInteractionLog = manifestServiceInteractionLog
         self.percentEnabled = percentEnabled
         self.playbackConfigurationName = playbackConfigurationName
     }
 }
 
 public struct ConfigureLogsForPlaybackConfigurationOutput: Swift.Sendable {
+    /// The event types that MediaTailor emits in logs for interactions with the ADS.
+    public var adsInteractionLog: MediaTailorClientTypes.AdsInteractionLog?
+    /// The method used for collecting logs from AWS Elemental MediaTailor. LEGACY_CLOUDWATCH indicates that MediaTailor is sending logs directly to Amazon CloudWatch Logs. VENDED_LOGS indicates that MediaTailor is sending logs to CloudWatch, which then vends the logs to your destination of choice. Supported destinations are CloudWatch Logs log group, Amazon S3 bucket, and Amazon Data Firehose stream.
+    public var enabledLoggingStrategies: [MediaTailorClientTypes.LoggingStrategy]?
+    /// The event types that MediaTailor emits in logs for interactions with the origin server.
+    public var manifestServiceInteractionLog: MediaTailorClientTypes.ManifestServiceInteractionLog?
     /// The percentage of session logs that MediaTailor sends to your Cloudwatch Logs account.
     /// This member is required.
     public var percentEnabled: Swift.Int?
@@ -2681,10 +4301,15 @@ public struct ConfigureLogsForPlaybackConfigurationOutput: Swift.Sendable {
     public var playbackConfigurationName: Swift.String?
 
     public init(
+        adsInteractionLog: MediaTailorClientTypes.AdsInteractionLog? = nil,
+        enabledLoggingStrategies: [MediaTailorClientTypes.LoggingStrategy]? = nil,
+        manifestServiceInteractionLog: MediaTailorClientTypes.ManifestServiceInteractionLog? = nil,
         percentEnabled: Swift.Int? = nil,
         playbackConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
+        self.adsInteractionLog = adsInteractionLog
+        self.enabledLoggingStrategies = enabledLoggingStrategies
+        self.manifestServiceInteractionLog = manifestServiceInteractionLog
         self.percentEnabled = percentEnabled
         self.playbackConfigurationName = playbackConfigurationName
     }
@@ -2708,8 +4333,7 @@ public struct CreateLiveSourceInput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.httpPackageConfigurations = httpPackageConfigurations
         self.liveSourceName = liveSourceName
         self.sourceLocationName = sourceLocationName
@@ -2741,8 +4365,7 @@ public struct CreateLiveSourceOutput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.httpPackageConfigurations = httpPackageConfigurations
@@ -2754,8 +4377,7 @@ public struct CreateLiveSourceOutput: Swift.Sendable {
 }
 
 public struct CreatePrefetchScheduleInput: Swift.Sendable {
-    /// The configuration settings for MediaTailor's consumption of the prefetched ads from the ad decision server. Each consumption configuration contains an end time and an optional start time that define the consumption window. Prefetch schedules automatically expire no earlier than seven days after the end time.
-    /// This member is required.
+    /// The configuration settings for how and when MediaTailor consumes prefetched ads from the ad decision server for single prefetch schedules. Each consumption configuration contains an end time and an optional start time that define the consumption window. Prefetch schedules automatically expire no earlier than seven days after the end time.
     public var consumption: MediaTailorClientTypes.PrefetchConsumption?
     /// The name to assign to the schedule request.
     /// This member is required.
@@ -2763,57 +4385,78 @@ public struct CreatePrefetchScheduleInput: Swift.Sendable {
     /// The name to assign to the playback configuration.
     /// This member is required.
     public var playbackConfigurationName: Swift.String?
+    /// The configuration that defines how and when MediaTailor performs ad prefetching in a live event.
+    public var recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration?
     /// The configuration settings for retrieval of prefetched ads from the ad decision server. Only one set of prefetched ads will be retrieved and subsequently consumed for each ad break.
-    /// This member is required.
     public var retrieval: MediaTailorClientTypes.PrefetchRetrieval?
+    /// The frequency that MediaTailor creates prefetch schedules. SINGLE indicates that this schedule applies to one ad break. RECURRING indicates that MediaTailor automatically creates a schedule for each ad avail in a live event. For more information about the prefetch types and when you might use each, see [Prefetching ads in Elemental MediaTailor.](https://docs.aws.amazon.com/mediatailor/latest/ug/prefetching-ads.html)
+    public var scheduleType: MediaTailorClientTypes.PrefetchScheduleType?
     /// An optional stream identifier that MediaTailor uses to prefetch ads for multiple streams that use the same playback configuration. If StreamId is specified, MediaTailor returns all of the prefetch schedules with an exact match on StreamId. If not specified, MediaTailor returns all of the prefetch schedules for the playback configuration, regardless of StreamId.
     public var streamId: Swift.String?
+    /// The tags to assign to the prefetch schedule. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         consumption: MediaTailorClientTypes.PrefetchConsumption? = nil,
         name: Swift.String? = nil,
         playbackConfigurationName: Swift.String? = nil,
+        recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration? = nil,
         retrieval: MediaTailorClientTypes.PrefetchRetrieval? = nil,
-        streamId: Swift.String? = nil
-    )
-    {
+        scheduleType: MediaTailorClientTypes.PrefetchScheduleType? = nil,
+        streamId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
         self.consumption = consumption
         self.name = name
         self.playbackConfigurationName = playbackConfigurationName
+        self.recurringPrefetchConfiguration = recurringPrefetchConfiguration
         self.retrieval = retrieval
+        self.scheduleType = scheduleType
         self.streamId = streamId
+        self.tags = tags
     }
 }
 
 public struct CreatePrefetchScheduleOutput: Swift.Sendable {
     /// The ARN to assign to the prefetch schedule.
     public var arn: Swift.String?
-    /// The configuration settings for MediaTailor's consumption of the prefetched ads from the ad decision server. Each consumption configuration contains an end time and an optional start time that define the consumption window. Prefetch schedules automatically expire no earlier than seven days after the end time.
+    /// The configuration settings for how and when MediaTailor consumes prefetched ads from the ad decision server for single prefetch schedules. Each consumption configuration contains an end time and an optional start time that define the consumption window. Prefetch schedules automatically expire no earlier than seven days after the end time.
     public var consumption: MediaTailorClientTypes.PrefetchConsumption?
     /// The name to assign to the prefetch schedule.
     public var name: Swift.String?
     /// The name to assign to the playback configuration.
     public var playbackConfigurationName: Swift.String?
+    /// The configuration that defines how MediaTailor performs recurring prefetch.
+    public var recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration?
     /// The configuration settings for retrieval of prefetched ads from the ad decision server. Only one set of prefetched ads will be retrieved and subsequently consumed for each ad break.
     public var retrieval: MediaTailorClientTypes.PrefetchRetrieval?
+    /// The frequency that MediaTailor creates prefetch schedules. SINGLE indicates that this schedule applies to one ad break. RECURRING indicates that MediaTailor automatically creates a schedule for each ad avail in a live event.
+    public var scheduleType: MediaTailorClientTypes.PrefetchScheduleType?
     /// An optional stream identifier that MediaTailor uses to prefetch ads for multiple streams that use the same playback configuration. If StreamId is specified, MediaTailor returns all of the prefetch schedules with an exact match on StreamId. If not specified, MediaTailor returns all of the prefetch schedules for the playback configuration, regardless of StreamId.
     public var streamId: Swift.String?
+    /// The tags assigned to the prefetch schedule. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         arn: Swift.String? = nil,
         consumption: MediaTailorClientTypes.PrefetchConsumption? = nil,
         name: Swift.String? = nil,
         playbackConfigurationName: Swift.String? = nil,
+        recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration? = nil,
         retrieval: MediaTailorClientTypes.PrefetchRetrieval? = nil,
-        streamId: Swift.String? = nil
-    )
-    {
+        scheduleType: MediaTailorClientTypes.PrefetchScheduleType? = nil,
+        streamId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
         self.arn = arn
         self.consumption = consumption
         self.name = name
         self.playbackConfigurationName = playbackConfigurationName
+        self.recurringPrefetchConfiguration = recurringPrefetchConfiguration
         self.retrieval = retrieval
+        self.scheduleType = scheduleType
         self.streamId = streamId
+        self.tags = tags
     }
 }
 
@@ -2840,8 +4483,7 @@ public struct CreateSourceLocationInput: Swift.Sendable {
         segmentDeliveryConfigurations: [MediaTailorClientTypes.SegmentDeliveryConfiguration]? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessConfiguration = accessConfiguration
         self.defaultSegmentDeliveryConfiguration = defaultSegmentDeliveryConfiguration
         self.httpConfiguration = httpConfiguration
@@ -2881,8 +4523,7 @@ public struct CreateSourceLocationOutput: Swift.Sendable {
         segmentDeliveryConfigurations: [MediaTailorClientTypes.SegmentDeliveryConfiguration]? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessConfiguration = accessConfiguration
         self.arn = arn
         self.creationTime = creationTime
@@ -2913,8 +4554,7 @@ public struct CreateVodSourceInput: Swift.Sendable {
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpPackageConfigurations = httpPackageConfigurations
         self.sourceLocationName = sourceLocationName
         self.tags = tags
@@ -2946,8 +4586,7 @@ public struct CreateVodSourceOutput: Swift.Sendable {
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.httpPackageConfigurations = httpPackageConfigurations
@@ -2970,12 +4609,28 @@ extension MediaTailorClientTypes {
         public init(
             mpdLocation: Swift.String? = nil,
             originManifestType: MediaTailorClientTypes.OriginManifestType? = nil
-        )
-        {
+        ) {
             self.mpdLocation = mpdLocation
             self.originManifestType = originManifestType
         }
     }
+}
+
+public struct DeleteFunctionInput: Swift.Sendable {
+    /// The identifier of the function to delete.
+    /// This member is required.
+    public var functionId: Swift.String?
+
+    public init(
+        functionId: Swift.String? = nil
+    ) {
+        self.functionId = functionId
+    }
+}
+
+public struct DeleteFunctionOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteLiveSourceInput: Swift.Sendable {
@@ -2989,8 +4644,7 @@ public struct DeleteLiveSourceInput: Swift.Sendable {
     public init(
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.liveSourceName = liveSourceName
         self.sourceLocationName = sourceLocationName
     }
@@ -3008,8 +4662,7 @@ public struct DeletePlaybackConfigurationInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3030,8 +4683,7 @@ public struct DeletePrefetchScheduleInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         playbackConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.playbackConfigurationName = playbackConfigurationName
     }
@@ -3049,8 +4701,7 @@ public struct DeleteSourceLocationInput: Swift.Sendable {
 
     public init(
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceLocationName = sourceLocationName
     }
 }
@@ -3071,8 +4722,7 @@ public struct DeleteVodSourceInput: Swift.Sendable {
     public init(
         sourceLocationName: Swift.String? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceLocationName = sourceLocationName
         self.vodSourceName = vodSourceName
     }
@@ -3094,8 +4744,7 @@ public struct DescribeLiveSourceInput: Swift.Sendable {
     public init(
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.liveSourceName = liveSourceName
         self.sourceLocationName = sourceLocationName
     }
@@ -3125,8 +4774,7 @@ public struct DescribeLiveSourceOutput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.httpPackageConfigurations = httpPackageConfigurations
@@ -3144,8 +4792,7 @@ public struct DescribeSourceLocationInput: Swift.Sendable {
 
     public init(
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceLocationName = sourceLocationName
     }
 }
@@ -3180,8 +4827,7 @@ public struct DescribeSourceLocationOutput: Swift.Sendable {
         segmentDeliveryConfigurations: [MediaTailorClientTypes.SegmentDeliveryConfiguration]? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessConfiguration = accessConfiguration
         self.arn = arn
         self.creationTime = creationTime
@@ -3205,8 +4851,7 @@ public struct DescribeVodSourceInput: Swift.Sendable {
     public init(
         sourceLocationName: Swift.String? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceLocationName = sourceLocationName
         self.vodSourceName = vodSourceName
     }
@@ -3239,8 +4884,7 @@ public struct DescribeVodSourceOutput: Swift.Sendable {
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.adBreakOpportunities = adBreakOpportunities
         self.arn = arn
         self.creationTime = creationTime
@@ -3252,6 +4896,222 @@ public struct DescribeVodSourceOutput: Swift.Sendable {
     }
 }
 
+/// -- Request/Response DataStructures --
+public struct GetFunctionInput: Swift.Sendable {
+    /// The identifier of the function.
+    /// This member is required.
+    public var functionId: Swift.String?
+
+    public init(
+        functionId: Swift.String? = nil
+    ) {
+        self.functionId = functionId
+    }
+}
+
+/// -- Define Mixin --
+public struct GetFunctionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the function.
+    public var arn: Swift.String?
+    /// The configuration for an AWS_SERVICE_REQUEST function. Specifies the target service, target Region, and request parameters.
+    public var awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration?
+    /// The configuration for a CONCURRENT_EXECUTOR function.
+    public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
+    /// The configuration for a CUSTOM_OUTPUT function.
+    public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+    /// A description of the function.
+    public var description: Swift.String?
+    /// The identifier of the function.
+    /// This member is required.
+    public var functionId: Swift.String?
+    /// The type of the function.
+    /// This member is required.
+    public var functionType: MediaTailorClientTypes.FunctionType?
+    /// The configuration for an HTTP_REQUEST function.
+    public var httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration?
+    /// The configuration for a SEQUENTIAL_EXECUTOR function.
+    public var sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration?
+    /// The tags assigned to the function. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The configuration for a VAST_REQUEST function.
+    public var vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration?
+
+    public init(
+        arn: Swift.String? = nil,
+        awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
+        concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
+        customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+        description: Swift.String? = nil,
+        functionId: Swift.String? = nil,
+        functionType: MediaTailorClientTypes.FunctionType? = nil,
+        httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration? = nil,
+        sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration? = nil
+    ) {
+        self.arn = arn
+        self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
+        self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
+        self.customOutputConfiguration = customOutputConfiguration
+        self.description = description
+        self.functionId = functionId
+        self.functionType = functionType
+        self.httpRequestConfiguration = httpRequestConfiguration
+        self.sequentialExecutorConfiguration = sequentialExecutorConfiguration
+        self.tags = tags
+        self.vastRequestConfiguration = vastRequestConfiguration
+    }
+}
+
+public struct ListFunctionsInput: Swift.Sendable {
+    /// The maximum number of functions that you want MediaTailor to return in response to the current request. If there are more than MaxResults functions, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses token-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
+    public var maxResults: Swift.Int?
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListFunctions request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListFunctionsOutput: Swift.Sendable {
+    /// A list of functions associated with your account in the current Region.
+    public var items: [MediaTailorClientTypes.Function]?
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListFunctions request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [MediaTailorClientTypes.Function]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+/// -- Define Mixin --
+public struct PutFunctionInput: Swift.Sendable {
+    /// The configuration for an AWS_SERVICE_REQUEST function. You must specify this parameter when FunctionType is AWS_SERVICE_REQUEST.
+    public var awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration?
+    /// The configuration for a CONCURRENT_EXECUTOR function. Specifies the list of child functions to run in parallel, the maximum concurrency, an optional output block, and a timeout. Required when FunctionType is CONCURRENT_EXECUTOR.
+    public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
+    /// The configuration for a CUSTOM_OUTPUT function. Specifies the runtime and output expressions. Required when FunctionType is CUSTOM_OUTPUT.
+    public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+    /// A description of the function.
+    public var description: Swift.String?
+    /// The identifier of the function. The identifier must be unique within your account.
+    /// This member is required.
+    public var functionId: Swift.String?
+    /// The type of the function, which determines what the function can do at runtime. Valid values:
+    ///
+    /// * CUSTOM_OUTPUT – Evaluates expressions and produces output bindings with no external calls.
+    ///
+    /// * HTTP_REQUEST – Makes an HTTP call to an external service and evaluates output expressions that can reference the response.
+    ///
+    /// * AWS_SERVICE_REQUEST – Makes an authenticated request to a supported AWS service API and evaluates output expressions that can reference the response.
+    ///
+    /// * VAST_REQUEST – Calls a VAST endpoint, parses the response as VAST, and makes the parsed ads available to output expressions.
+    ///
+    /// * SEQUENTIAL_EXECUTOR – Runs a sequence of child functions in order, passing data between steps through temporary data.
+    ///
+    /// * CONCURRENT_EXECUTOR – Runs a set of child functions in parallel, up to a maximum concurrency, and combines their output when all functions complete.
+    ///
+    ///
+    /// For more information, see [Function types and composition](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-types.html) in the MediaTailor User Guide.
+    /// This member is required.
+    public var functionType: MediaTailorClientTypes.FunctionType?
+    /// The configuration for an HTTP_REQUEST function. Specifies the HTTP method, URL, headers, body, timeout, and output expressions. Required when FunctionType is HTTP_REQUEST.
+    public var httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration?
+    /// The configuration for a SEQUENTIAL_EXECUTOR function. Specifies the ordered list of child functions to execute, an optional output block, and a timeout. Required when FunctionType is SEQUENTIAL_EXECUTOR.
+    public var sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration?
+    /// The tags to assign to the function. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The configuration for a VAST_REQUEST function. Specifies the HTTP method, URL, headers, body, timeout, and output expressions. Required when FunctionType is VAST_REQUEST.
+    public var vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration?
+
+    public init(
+        awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
+        concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
+        customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+        description: Swift.String? = nil,
+        functionId: Swift.String? = nil,
+        functionType: MediaTailorClientTypes.FunctionType? = nil,
+        httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration? = nil,
+        sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration? = nil
+    ) {
+        self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
+        self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
+        self.customOutputConfiguration = customOutputConfiguration
+        self.description = description
+        self.functionId = functionId
+        self.functionType = functionType
+        self.httpRequestConfiguration = httpRequestConfiguration
+        self.sequentialExecutorConfiguration = sequentialExecutorConfiguration
+        self.tags = tags
+        self.vastRequestConfiguration = vastRequestConfiguration
+    }
+}
+
+/// -- Define Mixin --
+public struct PutFunctionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the function.
+    public var arn: Swift.String?
+    /// The configuration for an AWS_SERVICE_REQUEST function. Specifies the target service, target Region, and request parameters.
+    public var awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration?
+    /// The configuration for a CONCURRENT_EXECUTOR function.
+    public var concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration?
+    /// The configuration for a CUSTOM_OUTPUT function.
+    public var customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration?
+    /// A description of the function.
+    public var description: Swift.String?
+    /// The identifier of the function.
+    /// This member is required.
+    public var functionId: Swift.String?
+    /// The type of the function.
+    /// This member is required.
+    public var functionType: MediaTailorClientTypes.FunctionType?
+    /// The configuration for an HTTP_REQUEST function.
+    public var httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration?
+    /// The configuration for a SEQUENTIAL_EXECUTOR function.
+    public var sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration?
+    /// The tags assigned to the function. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The configuration for a VAST_REQUEST function.
+    public var vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration?
+
+    public init(
+        arn: Swift.String? = nil,
+        awsServiceRequestConfiguration: MediaTailorClientTypes.AwsServiceRequestConfiguration? = nil,
+        concurrentExecutorConfiguration: MediaTailorClientTypes.ConcurrentExecutorConfiguration? = nil,
+        customOutputConfiguration: MediaTailorClientTypes.CustomOutputConfiguration? = nil,
+        description: Swift.String? = nil,
+        functionId: Swift.String? = nil,
+        functionType: MediaTailorClientTypes.FunctionType? = nil,
+        httpRequestConfiguration: MediaTailorClientTypes.HttpRequestConfiguration? = nil,
+        sequentialExecutorConfiguration: MediaTailorClientTypes.SequentialExecutorConfiguration? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        vastRequestConfiguration: MediaTailorClientTypes.VastRequestConfiguration? = nil
+    ) {
+        self.arn = arn
+        self.awsServiceRequestConfiguration = awsServiceRequestConfiguration
+        self.concurrentExecutorConfiguration = concurrentExecutorConfiguration
+        self.customOutputConfiguration = customOutputConfiguration
+        self.description = description
+        self.functionId = functionId
+        self.functionType = functionType
+        self.httpRequestConfiguration = httpRequestConfiguration
+        self.sequentialExecutorConfiguration = sequentialExecutorConfiguration
+        self.tags = tags
+        self.vastRequestConfiguration = vastRequestConfiguration
+    }
+}
+
 public struct GetPlaybackConfigurationInput: Swift.Sendable {
     /// The identifier for the playback configuration.
     /// This member is required.
@@ -3259,32 +5119,47 @@ public struct GetPlaybackConfigurationInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
 
 public struct GetPlaybackConfigurationOutput: Swift.Sendable {
+    /// The setting that indicates what conditioning MediaTailor will perform on ads that the ad decision server (ADS) returns, and what priority MediaTailor uses when inserting ads.
+    public var adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration?
+    /// The configuration for customizing HTTP requests to the ad decision server (ADS). This includes settings for request method, headers, body content, and compression options.
+    public var adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration?
     /// The URL for the ad decision server (ADS). This includes the specification of static parameters and placeholders for dynamic parameters. AWS Elemental MediaTailor substitutes player-specific and session-specific parameters as needed when calling the ADS. Alternately, for testing, you can provide a static VAST URL. The maximum length is 25,000 characters.
     public var adDecisionServerUrl: Swift.String?
+    /// The concurrency settings for ad decision server interactions. These settings control how many simultaneous ADS requests MediaTailor makes per manifest request.
+    public var adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency?
+    /// The timeout settings for ad decision server interactions. These settings control how long MediaTailor waits for ADS responses and the total time budget for ad personalization across live, VOD, and prefetch workflows.
+    public var adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts?
     /// The configuration for avail suppression, also known as ad suppression. For more information about ad suppression, see [Ad Suppression](https://docs.aws.amazon.com/mediatailor/latest/ug/ad-behavior.html).
     public var availSuppression: MediaTailorClientTypes.AvailSuppression?
+    /// The beaconing configuration for this playback configuration, which controls whether MediaTailor includes beacons of its own in the ad tracking response. MediaTailor always returns this setting. If you created the playback configuration before this setting existed, MediaTailor reports ReportingMode as INSIGHTS. This is also the value MediaTailor uses for that configuration at playback time.
+    public var beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration?
     /// The configuration for bumpers. Bumpers are short audio or video clips that play at the start or before the end of an ad break. To learn more about bumpers, see [Bumpers](https://docs.aws.amazon.com/mediatailor/latest/ug/bumpers.html).
     public var bumper: MediaTailorClientTypes.Bumper?
     /// The configuration for using a content delivery network (CDN), like Amazon CloudFront, for content and ad segment management.
     public var cdnConfiguration: MediaTailorClientTypes.CdnConfiguration?
-    /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domain.html).
+    /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domains.html).
     public var configurationAliases: [Swift.String: [Swift.String: Swift.String]]?
     /// The configuration for DASH content.
     public var dashConfiguration: MediaTailorClientTypes.DashConfiguration?
+    /// The dual-stack (IPv4 and IPv6) URL that your player accesses to get a manifest from AWS Elemental MediaTailor. The session uses server-side reporting.
+    public var dualStackPlaybackEndpointPrefix: Swift.String?
+    /// The dual-stack (IPv4 and IPv6) URL that your player uses to initialize a session that uses client-side reporting.
+    public var dualStackSessionInitializationEndpointPrefix: Swift.String?
+    /// A map of lifecycle hook event names to function identifiers. The function mapping specifies which function MediaTailor executes at each lifecycle hook during ad insertion. Valid keys are PRE_SESSION_INITIALIZATION, PRE_ADS_REQUEST, POST_ADS_RESPONSE, and PRE_MANIFEST_INSERTION. For more information, see [Functions lifecycle hooks](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-hooks.html) in the MediaTailor User Guide.
+    public var functionMapping: [Swift.String: Swift.String]?
     /// The configuration for HLS content.
     public var hlsConfiguration: MediaTailorClientTypes.HlsConfiguration?
     /// The setting that controls whether players can use stitched or guided ad insertion. The default, STITCHED_ONLY, forces all player sessions to use stitched (server-side) ad insertion. Choosing PLAYER_SELECT allows players to select either stitched or guided ad insertion at session-initialization time. The default for players that do not specify an insertion mode is stitched.
     public var insertionMode: MediaTailorClientTypes.InsertionMode?
     /// The configuration for pre-roll ad insertion.
     public var livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration?
-    /// The Amazon CloudWatch log settings for a playback configuration.
+    /// The configuration that defines where AWS Elemental MediaTailor sends logs for the playback configuration.
     public var logConfiguration: MediaTailorClientTypes.LogConfiguration?
     /// The configuration for manifest processing rules. Manifest processing rules enable customization of the personalized manifests created by MediaTailor.
     public var manifestProcessingRules: MediaTailorClientTypes.ManifestProcessingRules?
@@ -3294,9 +5169,9 @@ public struct GetPlaybackConfigurationOutput: Swift.Sendable {
     public var personalizationThresholdSeconds: Swift.Int?
     /// The Amazon Resource Name (ARN) for the playback configuration.
     public var playbackConfigurationArn: Swift.String?
-    /// The URL that the player accesses to get a manifest from AWS Elemental MediaTailor. This session will use server-side reporting.
+    /// The URL that your player accesses to get a manifest from AWS Elemental MediaTailor. The session uses server-side reporting.
     public var playbackEndpointPrefix: Swift.String?
-    /// The URL that the player uses to initialize a session that uses client-side reporting.
+    /// The URL that your player uses to initialize a session that uses client-side reporting.
     public var sessionInitializationEndpointPrefix: Swift.String?
     /// The URL for a high-quality video asset to transcode and use to fill in time that's not used by ads. AWS Elemental MediaTailor shows the slate to fill in gaps in media content. Configuring the slate is optional for non-VPAID playback configurations. For VPAID, the slate is required because MediaTailor provides it in the slots designated for dynamic ad content. The slate must be a high-quality asset that contains both audio and video.
     public var slateAdUrl: Swift.String?
@@ -3306,14 +5181,24 @@ public struct GetPlaybackConfigurationOutput: Swift.Sendable {
     public var transcodeProfileName: Swift.String?
     /// The URL prefix for the parent manifest for the stream, minus the asset ID. The maximum length is 512 characters.
     public var videoContentSourceUrl: Swift.String?
+    /// Configuration for Yield Optimization, which fills unsold ad inventory in ad breaks with programmatic ads from Amazon Publisher Services (APS).
+    public var yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration?
 
     public init(
+        adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration? = nil,
+        adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration? = nil,
         adDecisionServerUrl: Swift.String? = nil,
+        adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency? = nil,
+        adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts? = nil,
         availSuppression: MediaTailorClientTypes.AvailSuppression? = nil,
+        beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration? = nil,
         bumper: MediaTailorClientTypes.Bumper? = nil,
         cdnConfiguration: MediaTailorClientTypes.CdnConfiguration? = nil,
         configurationAliases: [Swift.String: [Swift.String: Swift.String]]? = nil,
         dashConfiguration: MediaTailorClientTypes.DashConfiguration? = nil,
+        dualStackPlaybackEndpointPrefix: Swift.String? = nil,
+        dualStackSessionInitializationEndpointPrefix: Swift.String? = nil,
+        functionMapping: [Swift.String: Swift.String]? = nil,
         hlsConfiguration: MediaTailorClientTypes.HlsConfiguration? = nil,
         insertionMode: MediaTailorClientTypes.InsertionMode? = nil,
         livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration? = nil,
@@ -3327,15 +5212,23 @@ public struct GetPlaybackConfigurationOutput: Swift.Sendable {
         slateAdUrl: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         transcodeProfileName: Swift.String? = nil,
-        videoContentSourceUrl: Swift.String? = nil
-    )
-    {
+        videoContentSourceUrl: Swift.String? = nil,
+        yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration? = nil
+    ) {
+        self.adConditioningConfiguration = adConditioningConfiguration
+        self.adDecisionServerConfiguration = adDecisionServerConfiguration
         self.adDecisionServerUrl = adDecisionServerUrl
+        self.adsPersonalizationConcurrency = adsPersonalizationConcurrency
+        self.adsPersonalizationTimeouts = adsPersonalizationTimeouts
         self.availSuppression = availSuppression
+        self.beaconingConfiguration = beaconingConfiguration
         self.bumper = bumper
         self.cdnConfiguration = cdnConfiguration
         self.configurationAliases = configurationAliases
         self.dashConfiguration = dashConfiguration
+        self.dualStackPlaybackEndpointPrefix = dualStackPlaybackEndpointPrefix
+        self.dualStackSessionInitializationEndpointPrefix = dualStackSessionInitializationEndpointPrefix
+        self.functionMapping = functionMapping
         self.hlsConfiguration = hlsConfiguration
         self.insertionMode = insertionMode
         self.livePreRollConfiguration = livePreRollConfiguration
@@ -3350,6 +5243,7 @@ public struct GetPlaybackConfigurationOutput: Swift.Sendable {
         self.tags = tags
         self.transcodeProfileName = transcodeProfileName
         self.videoContentSourceUrl = videoContentSourceUrl
+        self.yieldOptimizationConfiguration = yieldOptimizationConfiguration
     }
 }
 
@@ -3364,8 +5258,7 @@ public struct GetPrefetchScheduleInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         playbackConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.playbackConfigurationName = playbackConfigurationName
     }
@@ -3374,39 +5267,50 @@ public struct GetPrefetchScheduleInput: Swift.Sendable {
 public struct GetPrefetchScheduleOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the prefetch schedule.
     public var arn: Swift.String?
-    /// Consumption settings determine how, and when, MediaTailor places the prefetched ads into ad breaks. Ad consumption occurs within a span of time that you define, called a consumption window. You can designate which ad breaks that MediaTailor fills with prefetch ads by setting avail matching criteria.
+    /// The configuration settings for how and when MediaTailor consumes prefetched ads from the ad decision server for single prefetch schedules. Each consumption configuration contains an end time and an optional start time that define the consumption window. Prefetch schedules automatically expire no earlier than seven days after the end time.
     public var consumption: MediaTailorClientTypes.PrefetchConsumption?
     /// The name of the prefetch schedule. The name must be unique among all prefetch schedules that are associated with the specified playback configuration.
     public var name: Swift.String?
     /// The name of the playback configuration to create the prefetch schedule for.
     public var playbackConfigurationName: Swift.String?
+    /// The configuration that defines how and when MediaTailor performs ad prefetching in a live event.
+    public var recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration?
     /// A complex type that contains settings for prefetch retrieval from the ad decision server (ADS).
     public var retrieval: MediaTailorClientTypes.PrefetchRetrieval?
+    /// The frequency that MediaTailor creates prefetch schedules. SINGLE indicates that this schedule applies to one ad break. RECURRING indicates that MediaTailor automatically creates a schedule for each ad avail in a live event.
+    public var scheduleType: MediaTailorClientTypes.PrefetchScheduleType?
     /// An optional stream identifier that you can specify in order to prefetch for multiple streams that use the same playback configuration.
     public var streamId: Swift.String?
+    /// The tags assigned to the prefetch schedule. Tags are key-value pairs that you can associate with Amazon resources to help with organization, access control, and cost tracking. For more information, see [Tagging AWS Elemental MediaTailor Resources](https://docs.aws.amazon.com/mediatailor/latest/ug/tagging.html).
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
         arn: Swift.String? = nil,
         consumption: MediaTailorClientTypes.PrefetchConsumption? = nil,
         name: Swift.String? = nil,
         playbackConfigurationName: Swift.String? = nil,
+        recurringPrefetchConfiguration: MediaTailorClientTypes.RecurringPrefetchConfiguration? = nil,
         retrieval: MediaTailorClientTypes.PrefetchRetrieval? = nil,
-        streamId: Swift.String? = nil
-    )
-    {
+        scheduleType: MediaTailorClientTypes.PrefetchScheduleType? = nil,
+        streamId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
         self.arn = arn
         self.consumption = consumption
         self.name = name
         self.playbackConfigurationName = playbackConfigurationName
+        self.recurringPrefetchConfiguration = recurringPrefetchConfiguration
         self.retrieval = retrieval
+        self.scheduleType = scheduleType
         self.streamId = streamId
+        self.tags = tags
     }
 }
 
 public struct ListAlertsInput: Swift.Sendable {
-    /// The maximum number of alerts that you want MediaTailor to return in response to the current request. If there are more than MaxResults alerts, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of alerts that you want MediaTailor to return in response to the current request. If there are more than MaxResults alerts, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListAlerts request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
     /// The Amazon Resource Name (ARN) of the resource.
     /// This member is required.
@@ -3416,8 +5320,7 @@ public struct ListAlertsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceArn = resourceArn
@@ -3433,17 +5336,16 @@ public struct ListAlertsOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.Alert]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 public struct ListLiveSourcesInput: Swift.Sendable {
-    /// The maximum number of live sources that you want MediaTailor to return in response to the current request. If there are more than MaxResults live sources, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of live sources that you want MediaTailor to return in response to the current request. If there are more than MaxResults live sources, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListLiveSources request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
     /// The name of the source location associated with this Live Sources list.
     /// This member is required.
@@ -3453,8 +5355,7 @@ public struct ListLiveSourcesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sourceLocationName = sourceLocationName
@@ -3470,24 +5371,22 @@ public struct ListLiveSourcesOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.LiveSource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 public struct ListPlaybackConfigurationsInput: Swift.Sendable {
-    /// The maximum number of playback configurations that you want MediaTailor to return in response to the current request. If there are more than MaxResults playback configurations, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of playback configurations that you want MediaTailor to return in response to the current request. If there are more than MaxResults playback configurations, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListPlaybackConfigurations request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
 
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3502,21 +5401,54 @@ public struct ListPlaybackConfigurationsOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.PlaybackConfiguration]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
+extension MediaTailorClientTypes {
+
+    public enum ListPrefetchScheduleType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case recurring
+        case single
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ListPrefetchScheduleType] {
+            return [
+                .all,
+                .recurring,
+                .single
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .recurring: return "RECURRING"
+            case .single: return "SINGLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct ListPrefetchSchedulesInput: Swift.Sendable {
-    /// The maximum number of prefetch schedules that you want MediaTailor to return in response to the current request. If there are more than MaxResults prefetch schedules, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of prefetch schedules that you want MediaTailor to return in response to the current request. If there are more than MaxResults prefetch schedules, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// (Optional) If the playback configuration has more than MaxResults prefetch schedules, use NextToken to get the second and subsequent pages of results. For the first ListPrefetchSchedulesRequest request, omit this value. For the second and subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. If the previous response didn't include a NextToken element, there are no more prefetch schedules to get.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListPrefetchSchedules request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
     /// Retrieves the prefetch schedule(s) for a specific playback configuration.
     /// This member is required.
     public var playbackConfigurationName: Swift.String?
+    /// The type of prefetch schedules that you want to list. SINGLE indicates that you want to list the configured single prefetch schedules. RECURRING indicates that you want to list the configured recurring prefetch schedules. ALL indicates that you want to list all configured prefetch schedules.
+    public var scheduleType: MediaTailorClientTypes.ListPrefetchScheduleType?
     /// An optional filtering parameter whereby MediaTailor filters the prefetch schedules to include only specific streams.
     public var streamId: Swift.String?
 
@@ -3524,12 +5456,13 @@ public struct ListPrefetchSchedulesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         playbackConfigurationName: Swift.String? = nil,
+        scheduleType: MediaTailorClientTypes.ListPrefetchScheduleType? = nil,
         streamId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.playbackConfigurationName = playbackConfigurationName
+        self.scheduleType = scheduleType
         self.streamId = streamId
     }
 }
@@ -3543,24 +5476,22 @@ public struct ListPrefetchSchedulesOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.PrefetchSchedule]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 public struct ListSourceLocationsInput: Swift.Sendable {
-    /// The maximum number of source locations that you want MediaTailor to return in response to the current request. If there are more than MaxResults source locations, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of source locations that you want MediaTailor to return in response to the current request. If there are more than MaxResults source locations, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListSourceLocations request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
 
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3575,8 +5506,7 @@ public struct ListSourceLocationsOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.SourceLocation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3589,8 +5519,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3601,16 +5530,15 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 public struct ListVodSourcesInput: Swift.Sendable {
-    /// The maximum number of VOD sources that you want MediaTailor to return in response to the current request. If there are more than MaxResults VOD sources, use the value of NextToken in the response to get the next page of results.
+    /// The maximum number of VOD sources that you want MediaTailor to return in response to the current request. If there are more than MaxResults VOD sources, use the value of NextToken in the response to get the next page of results. The default value is 100. MediaTailor uses DynamoDB-based pagination, which means that a response might contain fewer than MaxResults items, including 0 items, even when more results are available. To retrieve all results, you must continue making requests using the NextToken value from each response until the response no longer includes a NextToken value.
     public var maxResults: Swift.Int?
-    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results.
+    /// Pagination token returned by the list request when results exceed the maximum allowed. Use the token to fetch the next page of results. For the first ListVodSources request, omit this value. For subsequent requests, get the value of NextToken from the previous response and specify that value for NextToken in the request. Continue making requests until the response no longer includes a NextToken value, which indicates that all results have been retrieved.
     public var nextToken: Swift.String?
     /// The name of the source location associated with this VOD Source list.
     /// This member is required.
@@ -3620,8 +5548,7 @@ public struct ListVodSourcesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sourceLocationName = sourceLocationName
@@ -3637,8 +5564,7 @@ public struct ListVodSourcesOutput: Swift.Sendable {
     public init(
         items: [MediaTailorClientTypes.VodSource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3659,8 +5585,7 @@ public struct UpdateLiveSourceInput: Swift.Sendable {
         httpPackageConfigurations: [MediaTailorClientTypes.HttpPackageConfiguration]? = nil,
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpPackageConfigurations = httpPackageConfigurations
         self.liveSourceName = liveSourceName
         self.sourceLocationName = sourceLocationName
@@ -3691,8 +5616,7 @@ public struct UpdateLiveSourceOutput: Swift.Sendable {
         liveSourceName: Swift.String? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.httpPackageConfigurations = httpPackageConfigurations
@@ -3704,18 +5628,30 @@ public struct UpdateLiveSourceOutput: Swift.Sendable {
 }
 
 public struct PutPlaybackConfigurationInput: Swift.Sendable {
+    /// The setting that indicates what conditioning MediaTailor will perform on ads that the ad decision server (ADS) returns, and what priority MediaTailor uses when inserting ads.
+    public var adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration?
+    /// The configuration for customizing HTTP requests to the ad decision server (ADS). This includes settings for request method, headers, body content, and compression options.
+    public var adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration?
     /// The URL for the ad decision server (ADS). This includes the specification of static parameters and placeholders for dynamic parameters. AWS Elemental MediaTailor substitutes player-specific and session-specific parameters as needed when calling the ADS. Alternately, for testing you can provide a static VAST URL. The maximum length is 25,000 characters.
     public var adDecisionServerUrl: Swift.String?
+    /// The concurrency settings for ad decision server interactions. These settings control how many simultaneous ADS requests MediaTailor makes per manifest request.
+    public var adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency?
+    /// The timeout settings for ad decision server interactions. These settings control how long MediaTailor waits for ADS responses and the total time budget for ad personalization across live, VOD, and prefetch workflows.
+    public var adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts?
     /// The configuration for avail suppression, also known as ad suppression. For more information about ad suppression, see [Ad Suppression](https://docs.aws.amazon.com/mediatailor/latest/ug/ad-behavior.html).
     public var availSuppression: MediaTailorClientTypes.AvailSuppression?
+    /// The beaconing configuration for this playback configuration, which controls whether MediaTailor includes beacons of its own in the ad tracking response. If you omit this setting, MediaTailor uses INSIGHTS.
+    public var beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration?
     /// The configuration for bumpers. Bumpers are short audio or video clips that play at the start or before the end of an ad break. To learn more about bumpers, see [Bumpers](https://docs.aws.amazon.com/mediatailor/latest/ug/bumpers.html).
     public var bumper: MediaTailorClientTypes.Bumper?
     /// The configuration for using a content delivery network (CDN), like Amazon CloudFront, for content and ad segment management.
     public var cdnConfiguration: MediaTailorClientTypes.CdnConfiguration?
-    /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domain.html).
+    /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domains.html).
     public var configurationAliases: [Swift.String: [Swift.String: Swift.String]]?
     /// The configuration for DASH content.
     public var dashConfiguration: MediaTailorClientTypes.DashConfigurationForPut?
+    /// A map of lifecycle hook event names to function identifiers. The function mapping specifies which function MediaTailor executes at each lifecycle hook during ad insertion. Valid keys are PRE_SESSION_INITIALIZATION, PRE_ADS_REQUEST, POST_ADS_RESPONSE, and PRE_MANIFEST_INSERTION. For more information, see [Functions lifecycle hooks](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-hooks.html) in the MediaTailor User Guide.
+    public var functionMapping: [Swift.String: Swift.String]?
     /// The setting that controls whether players can use stitched or guided ad insertion. The default, STITCHED_ONLY, forces all player sessions to use stitched (server-side) ad insertion. Choosing PLAYER_SELECT allows players to select either stitched or guided ad insertion at session-initialization time. The default for players that do not specify an insertion mode is stitched.
     public var insertionMode: MediaTailorClientTypes.InsertionMode?
     /// The configuration for pre-roll ad insertion.
@@ -3735,14 +5671,22 @@ public struct PutPlaybackConfigurationInput: Swift.Sendable {
     public var transcodeProfileName: Swift.String?
     /// The URL prefix for the parent manifest for the stream, minus the asset ID. The maximum length is 512 characters.
     public var videoContentSourceUrl: Swift.String?
+    /// Configuration for Yield Optimization, which fills unsold ad inventory in ad breaks with programmatic ads from Amazon Publisher Services (APS).
+    public var yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration?
 
     public init(
+        adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration? = nil,
+        adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration? = nil,
         adDecisionServerUrl: Swift.String? = nil,
+        adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency? = nil,
+        adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts? = nil,
         availSuppression: MediaTailorClientTypes.AvailSuppression? = nil,
+        beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration? = nil,
         bumper: MediaTailorClientTypes.Bumper? = nil,
         cdnConfiguration: MediaTailorClientTypes.CdnConfiguration? = nil,
         configurationAliases: [Swift.String: [Swift.String: Swift.String]]? = nil,
         dashConfiguration: MediaTailorClientTypes.DashConfigurationForPut? = nil,
+        functionMapping: [Swift.String: Swift.String]? = nil,
         insertionMode: MediaTailorClientTypes.InsertionMode? = nil,
         livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration? = nil,
         manifestProcessingRules: MediaTailorClientTypes.ManifestProcessingRules? = nil,
@@ -3751,15 +5695,21 @@ public struct PutPlaybackConfigurationInput: Swift.Sendable {
         slateAdUrl: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         transcodeProfileName: Swift.String? = nil,
-        videoContentSourceUrl: Swift.String? = nil
-    )
-    {
+        videoContentSourceUrl: Swift.String? = nil,
+        yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration? = nil
+    ) {
+        self.adConditioningConfiguration = adConditioningConfiguration
+        self.adDecisionServerConfiguration = adDecisionServerConfiguration
         self.adDecisionServerUrl = adDecisionServerUrl
+        self.adsPersonalizationConcurrency = adsPersonalizationConcurrency
+        self.adsPersonalizationTimeouts = adsPersonalizationTimeouts
         self.availSuppression = availSuppression
+        self.beaconingConfiguration = beaconingConfiguration
         self.bumper = bumper
         self.cdnConfiguration = cdnConfiguration
         self.configurationAliases = configurationAliases
         self.dashConfiguration = dashConfiguration
+        self.functionMapping = functionMapping
         self.insertionMode = insertionMode
         self.livePreRollConfiguration = livePreRollConfiguration
         self.manifestProcessingRules = manifestProcessingRules
@@ -3769,29 +5719,46 @@ public struct PutPlaybackConfigurationInput: Swift.Sendable {
         self.tags = tags
         self.transcodeProfileName = transcodeProfileName
         self.videoContentSourceUrl = videoContentSourceUrl
+        self.yieldOptimizationConfiguration = yieldOptimizationConfiguration
     }
 }
 
 public struct PutPlaybackConfigurationOutput: Swift.Sendable {
+    /// The setting that indicates what conditioning MediaTailor will perform on ads that the ad decision server (ADS) returns, and what priority MediaTailor uses when inserting ads.
+    public var adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration?
+    /// The configuration for customizing HTTP requests to the ad decision server (ADS). This includes settings for request method, headers, body content, and compression options.
+    public var adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration?
     /// The URL for the ad decision server (ADS). This includes the specification of static parameters and placeholders for dynamic parameters. AWS Elemental MediaTailor substitutes player-specific and session-specific parameters as needed when calling the ADS. Alternately, for testing you can provide a static VAST URL. The maximum length is 25,000 characters.
     public var adDecisionServerUrl: Swift.String?
+    /// The concurrency settings for ad decision server interactions. These settings control how many simultaneous ADS requests MediaTailor makes per manifest request.
+    public var adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency?
+    /// The timeout settings for ad decision server interactions. These settings control how long MediaTailor waits for ADS responses and the total time budget for ad personalization across live, VOD, and prefetch workflows.
+    public var adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts?
     /// The configuration for avail suppression, also known as ad suppression. For more information about ad suppression, see [Ad Suppression](https://docs.aws.amazon.com/mediatailor/latest/ug/ad-behavior.html).
     public var availSuppression: MediaTailorClientTypes.AvailSuppression?
+    /// The beaconing configuration for this playback configuration, which controls whether MediaTailor includes beacons of its own in the ad tracking response.
+    public var beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration?
     /// The configuration for bumpers. Bumpers are short audio or video clips that play at the start or before the end of an ad break. To learn more about bumpers, see [Bumpers](https://docs.aws.amazon.com/mediatailor/latest/ug/bumpers.html).
     public var bumper: MediaTailorClientTypes.Bumper?
     /// The configuration for using a content delivery network (CDN), like Amazon CloudFront, for content and ad segment management.
     public var cdnConfiguration: MediaTailorClientTypes.CdnConfiguration?
-    /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domain.html).
+    /// The player parameters and aliases used as dynamic variables during session initialization. For more information, see [Domain Variables](https://docs.aws.amazon.com/mediatailor/latest/ug/variables-domains.html).
     public var configurationAliases: [Swift.String: [Swift.String: Swift.String]]?
     /// The configuration for DASH content.
     public var dashConfiguration: MediaTailorClientTypes.DashConfiguration?
+    /// The dual-stack (IPv4 and IPv6) playback endpoint prefix associated with the playback configuration.
+    public var dualStackPlaybackEndpointPrefix: Swift.String?
+    /// The dual-stack (IPv4 and IPv6) session initialization endpoint prefix associated with the playback configuration.
+    public var dualStackSessionInitializationEndpointPrefix: Swift.String?
+    /// A map of lifecycle hook event names to function identifiers. The function mapping specifies which function MediaTailor executes at each lifecycle hook during ad insertion. Valid keys are PRE_SESSION_INITIALIZATION, PRE_ADS_REQUEST, POST_ADS_RESPONSE, and PRE_MANIFEST_INSERTION. For more information, see [Functions lifecycle hooks](https://docs.aws.amazon.com/mediatailor/latest/ug/monetization-functions-hooks.html) in the MediaTailor User Guide.
+    public var functionMapping: [Swift.String: Swift.String]?
     /// The configuration for HLS content.
     public var hlsConfiguration: MediaTailorClientTypes.HlsConfiguration?
     /// The setting that controls whether players can use stitched or guided ad insertion. The default, STITCHED_ONLY, forces all player sessions to use stitched (server-side) ad insertion. Choosing PLAYER_SELECT allows players to select either stitched or guided ad insertion at session-initialization time. The default for players that do not specify an insertion mode is stitched.
     public var insertionMode: MediaTailorClientTypes.InsertionMode?
     /// The configuration for pre-roll ad insertion.
     public var livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration?
-    /// The Amazon CloudWatch log settings for a playback configuration.
+    /// The configuration that defines where AWS Elemental MediaTailor sends logs for the playback configuration.
     public var logConfiguration: MediaTailorClientTypes.LogConfiguration?
     /// The configuration for manifest processing rules. Manifest processing rules enable customization of the personalized manifests created by MediaTailor.
     public var manifestProcessingRules: MediaTailorClientTypes.ManifestProcessingRules?
@@ -3813,14 +5780,24 @@ public struct PutPlaybackConfigurationOutput: Swift.Sendable {
     public var transcodeProfileName: Swift.String?
     /// The URL prefix for the parent manifest for the stream, minus the asset ID. The maximum length is 512 characters.
     public var videoContentSourceUrl: Swift.String?
+    /// Configuration for Yield Optimization, which fills unsold ad inventory in ad breaks with programmatic ads from Amazon Publisher Services (APS).
+    public var yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration?
 
     public init(
+        adConditioningConfiguration: MediaTailorClientTypes.AdConditioningConfiguration? = nil,
+        adDecisionServerConfiguration: MediaTailorClientTypes.AdDecisionServerConfiguration? = nil,
         adDecisionServerUrl: Swift.String? = nil,
+        adsPersonalizationConcurrency: MediaTailorClientTypes.AdsPersonalizationConcurrency? = nil,
+        adsPersonalizationTimeouts: MediaTailorClientTypes.AdsPersonalizationTimeouts? = nil,
         availSuppression: MediaTailorClientTypes.AvailSuppression? = nil,
+        beaconingConfiguration: MediaTailorClientTypes.BeaconingConfiguration? = nil,
         bumper: MediaTailorClientTypes.Bumper? = nil,
         cdnConfiguration: MediaTailorClientTypes.CdnConfiguration? = nil,
         configurationAliases: [Swift.String: [Swift.String: Swift.String]]? = nil,
         dashConfiguration: MediaTailorClientTypes.DashConfiguration? = nil,
+        dualStackPlaybackEndpointPrefix: Swift.String? = nil,
+        dualStackSessionInitializationEndpointPrefix: Swift.String? = nil,
+        functionMapping: [Swift.String: Swift.String]? = nil,
         hlsConfiguration: MediaTailorClientTypes.HlsConfiguration? = nil,
         insertionMode: MediaTailorClientTypes.InsertionMode? = nil,
         livePreRollConfiguration: MediaTailorClientTypes.LivePreRollConfiguration? = nil,
@@ -3834,15 +5811,23 @@ public struct PutPlaybackConfigurationOutput: Swift.Sendable {
         slateAdUrl: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         transcodeProfileName: Swift.String? = nil,
-        videoContentSourceUrl: Swift.String? = nil
-    )
-    {
+        videoContentSourceUrl: Swift.String? = nil,
+        yieldOptimizationConfiguration: MediaTailorClientTypes.YieldOptimizationConfiguration? = nil
+    ) {
+        self.adConditioningConfiguration = adConditioningConfiguration
+        self.adDecisionServerConfiguration = adDecisionServerConfiguration
         self.adDecisionServerUrl = adDecisionServerUrl
+        self.adsPersonalizationConcurrency = adsPersonalizationConcurrency
+        self.adsPersonalizationTimeouts = adsPersonalizationTimeouts
         self.availSuppression = availSuppression
+        self.beaconingConfiguration = beaconingConfiguration
         self.bumper = bumper
         self.cdnConfiguration = cdnConfiguration
         self.configurationAliases = configurationAliases
         self.dashConfiguration = dashConfiguration
+        self.dualStackPlaybackEndpointPrefix = dualStackPlaybackEndpointPrefix
+        self.dualStackSessionInitializationEndpointPrefix = dualStackSessionInitializationEndpointPrefix
+        self.functionMapping = functionMapping
         self.hlsConfiguration = hlsConfiguration
         self.insertionMode = insertionMode
         self.livePreRollConfiguration = livePreRollConfiguration
@@ -3857,6 +5842,7 @@ public struct PutPlaybackConfigurationOutput: Swift.Sendable {
         self.tags = tags
         self.transcodeProfileName = transcodeProfileName
         self.videoContentSourceUrl = videoContentSourceUrl
+        self.yieldOptimizationConfiguration = yieldOptimizationConfiguration
     }
 }
 
@@ -3880,8 +5866,7 @@ public struct UpdateSourceLocationInput: Swift.Sendable {
         httpConfiguration: MediaTailorClientTypes.HttpConfiguration? = nil,
         segmentDeliveryConfigurations: [MediaTailorClientTypes.SegmentDeliveryConfiguration]? = nil,
         sourceLocationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessConfiguration = accessConfiguration
         self.defaultSegmentDeliveryConfiguration = defaultSegmentDeliveryConfiguration
         self.httpConfiguration = httpConfiguration
@@ -3920,8 +5905,7 @@ public struct UpdateSourceLocationOutput: Swift.Sendable {
         segmentDeliveryConfigurations: [MediaTailorClientTypes.SegmentDeliveryConfiguration]? = nil,
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessConfiguration = accessConfiguration
         self.arn = arn
         self.creationTime = creationTime
@@ -3945,8 +5929,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3963,8 +5946,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3985,8 +5967,7 @@ public struct UpdateVodSourceInput: Swift.Sendable {
         httpPackageConfigurations: [MediaTailorClientTypes.HttpPackageConfiguration]? = nil,
         sourceLocationName: Swift.String? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpPackageConfigurations = httpPackageConfigurations
         self.sourceLocationName = sourceLocationName
         self.vodSourceName = vodSourceName
@@ -4017,8 +5998,7 @@ public struct UpdateVodSourceOutput: Swift.Sendable {
         sourceLocationName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vodSourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.httpPackageConfigurations = httpPackageConfigurations
@@ -4132,6 +6112,16 @@ extension DeleteChannelPolicyInput {
             return nil
         }
         return "/channel/\(channelName.urlPercentEncoding())/policy"
+    }
+}
+
+extension DeleteFunctionInput {
+
+    static func urlPathProvider(_ value: DeleteFunctionInput) -> Swift.String? {
+        guard let functionId = value.functionId else {
+            return nil
+        }
+        return "/function/\(functionId.urlPercentEncoding())"
     }
 }
 
@@ -4310,6 +6300,16 @@ extension GetChannelScheduleInput {
     }
 }
 
+extension GetFunctionInput {
+
+    static func urlPathProvider(_ value: GetFunctionInput) -> Swift.String? {
+        guard let functionId = value.functionId else {
+            return nil
+        }
+        return "/function/\(functionId.urlPercentEncoding())"
+    }
+}
+
 extension GetPlaybackConfigurationInput {
 
     static func urlPathProvider(_ value: GetPlaybackConfigurationInput) -> Swift.String? {
@@ -4379,6 +6379,29 @@ extension ListChannelsInput {
         }
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListFunctionsInput {
+
+    static func urlPathProvider(_ value: ListFunctionsInput) -> Swift.String? {
+        return "/functions"
+    }
+}
+
+extension ListFunctionsInput {
+
+    static func queryItemProvider(_ value: ListFunctionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
         return items
@@ -4510,6 +6533,16 @@ extension PutChannelPolicyInput {
             return nil
         }
         return "/channel/\(channelName.urlPercentEncoding())/policy"
+    }
+}
+
+extension PutFunctionInput {
+
+    static func urlPathProvider(_ value: PutFunctionInput) -> Swift.String? {
+        guard let functionId = value.functionId else {
+            return nil
+        }
+        return "/function/\(functionId.urlPercentEncoding())"
     }
 }
 
@@ -4648,6 +6681,9 @@ extension ConfigureLogsForPlaybackConfigurationInput {
 
     static func write(value: ConfigureLogsForPlaybackConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AdsInteractionLog"].write(value.adsInteractionLog, with: MediaTailorClientTypes.AdsInteractionLog.write(value:to:))
+        try writer["EnabledLoggingStrategies"].writeList(value.enabledLoggingStrategies, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.LoggingStrategy>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ManifestServiceInteractionLog"].write(value.manifestServiceInteractionLog, with: MediaTailorClientTypes.ManifestServiceInteractionLog.write(value:to:))
         try writer["PercentEnabled"].write(value.percentEnabled)
         try writer["PlaybackConfigurationName"].write(value.playbackConfigurationName)
     }
@@ -4681,8 +6717,11 @@ extension CreatePrefetchScheduleInput {
     static func write(value: CreatePrefetchScheduleInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Consumption"].write(value.consumption, with: MediaTailorClientTypes.PrefetchConsumption.write(value:to:))
+        try writer["RecurringPrefetchConfiguration"].write(value.recurringPrefetchConfiguration, with: MediaTailorClientTypes.RecurringPrefetchConfiguration.write(value:to:))
         try writer["Retrieval"].write(value.retrieval, with: MediaTailorClientTypes.PrefetchRetrieval.write(value:to:))
+        try writer["ScheduleType"].write(value.scheduleType)
         try writer["StreamId"].write(value.streamId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -4695,6 +6734,7 @@ extension CreateProgramInput {
         try writer["LiveSourceName"].write(value.liveSourceName)
         try writer["ScheduleConfiguration"].write(value.scheduleConfiguration, with: MediaTailorClientTypes.ScheduleConfiguration.write(value:to:))
         try writer["SourceLocationName"].write(value.sourceLocationName)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["VodSourceName"].write(value.vodSourceName)
     }
 }
@@ -4726,6 +6766,7 @@ extension ListPrefetchSchedulesInput {
         guard let value else { return }
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
+        try writer["ScheduleType"].write(value.scheduleType)
         try writer["StreamId"].write(value.streamId)
     }
 }
@@ -4738,16 +6779,38 @@ extension PutChannelPolicyInput {
     }
 }
 
+extension PutFunctionInput {
+
+    static func write(value: PutFunctionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AwsServiceRequestConfiguration"].write(value.awsServiceRequestConfiguration, with: MediaTailorClientTypes.AwsServiceRequestConfiguration.write(value:to:))
+        try writer["ConcurrentExecutorConfiguration"].write(value.concurrentExecutorConfiguration, with: MediaTailorClientTypes.ConcurrentExecutorConfiguration.write(value:to:))
+        try writer["CustomOutputConfiguration"].write(value.customOutputConfiguration, with: MediaTailorClientTypes.CustomOutputConfiguration.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["FunctionType"].write(value.functionType)
+        try writer["HttpRequestConfiguration"].write(value.httpRequestConfiguration, with: MediaTailorClientTypes.HttpRequestConfiguration.write(value:to:))
+        try writer["SequentialExecutorConfiguration"].write(value.sequentialExecutorConfiguration, with: MediaTailorClientTypes.SequentialExecutorConfiguration.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["VastRequestConfiguration"].write(value.vastRequestConfiguration, with: MediaTailorClientTypes.VastRequestConfiguration.write(value:to:))
+    }
+}
+
 extension PutPlaybackConfigurationInput {
 
     static func write(value: PutPlaybackConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AdConditioningConfiguration"].write(value.adConditioningConfiguration, with: MediaTailorClientTypes.AdConditioningConfiguration.write(value:to:))
+        try writer["AdDecisionServerConfiguration"].write(value.adDecisionServerConfiguration, with: MediaTailorClientTypes.AdDecisionServerConfiguration.write(value:to:))
         try writer["AdDecisionServerUrl"].write(value.adDecisionServerUrl)
+        try writer["AdsPersonalizationConcurrency"].write(value.adsPersonalizationConcurrency, with: MediaTailorClientTypes.AdsPersonalizationConcurrency.write(value:to:))
+        try writer["AdsPersonalizationTimeouts"].write(value.adsPersonalizationTimeouts, with: MediaTailorClientTypes.AdsPersonalizationTimeouts.write(value:to:))
         try writer["AvailSuppression"].write(value.availSuppression, with: MediaTailorClientTypes.AvailSuppression.write(value:to:))
+        try writer["BeaconingConfiguration"].write(value.beaconingConfiguration, with: MediaTailorClientTypes.BeaconingConfiguration.write(value:to:))
         try writer["Bumper"].write(value.bumper, with: MediaTailorClientTypes.Bumper.write(value:to:))
         try writer["CdnConfiguration"].write(value.cdnConfiguration, with: MediaTailorClientTypes.CdnConfiguration.write(value:to:))
         try writer["ConfigurationAliases"].writeMap(value.configurationAliases, valueWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["DashConfiguration"].write(value.dashConfiguration, with: MediaTailorClientTypes.DashConfigurationForPut.write(value:to:))
+        try writer["FunctionMapping"].writeMap(value.functionMapping, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["InsertionMode"].write(value.insertionMode)
         try writer["LivePreRollConfiguration"].write(value.livePreRollConfiguration, with: MediaTailorClientTypes.LivePreRollConfiguration.write(value:to:))
         try writer["ManifestProcessingRules"].write(value.manifestProcessingRules, with: MediaTailorClientTypes.ManifestProcessingRules.write(value:to:))
@@ -4757,6 +6820,7 @@ extension PutPlaybackConfigurationInput {
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["TranscodeProfileName"].write(value.transcodeProfileName)
         try writer["VideoContentSourceUrl"].write(value.videoContentSourceUrl)
+        try writer["YieldOptimizationConfiguration"].write(value.yieldOptimizationConfiguration, with: MediaTailorClientTypes.YieldOptimizationConfiguration.write(value:to:))
     }
 }
 
@@ -4836,6 +6900,9 @@ extension ConfigureLogsForPlaybackConfigurationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = ConfigureLogsForPlaybackConfigurationOutput()
+        value.adsInteractionLog = try reader["AdsInteractionLog"].readIfPresent(with: MediaTailorClientTypes.AdsInteractionLog.read(from:))
+        value.enabledLoggingStrategies = try reader["EnabledLoggingStrategies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.LoggingStrategy>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.manifestServiceInteractionLog = try reader["ManifestServiceInteractionLog"].readIfPresent(with: MediaTailorClientTypes.ManifestServiceInteractionLog.read(from:))
         value.percentEnabled = try reader["PercentEnabled"].readIfPresent() ?? 0
         value.playbackConfigurationName = try reader["PlaybackConfigurationName"].readIfPresent()
         return value
@@ -4894,8 +6961,11 @@ extension CreatePrefetchScheduleOutput {
         value.consumption = try reader["Consumption"].readIfPresent(with: MediaTailorClientTypes.PrefetchConsumption.read(from:))
         value.name = try reader["Name"].readIfPresent()
         value.playbackConfigurationName = try reader["PlaybackConfigurationName"].readIfPresent()
+        value.recurringPrefetchConfiguration = try reader["RecurringPrefetchConfiguration"].readIfPresent(with: MediaTailorClientTypes.RecurringPrefetchConfiguration.read(from:))
         value.retrieval = try reader["Retrieval"].readIfPresent(with: MediaTailorClientTypes.PrefetchRetrieval.read(from:))
+        value.scheduleType = try reader["ScheduleType"].readIfPresent()
         value.streamId = try reader["StreamId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -4918,6 +6988,7 @@ extension CreateProgramOutput {
         value.programName = try reader["ProgramName"].readIfPresent()
         value.scheduledStartTime = try reader["ScheduledStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.vodSourceName = try reader["VodSourceName"].readIfPresent()
         return value
     }
@@ -4972,6 +7043,13 @@ extension DeleteChannelPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteChannelPolicyOutput {
         return DeleteChannelPolicyOutput()
+    }
+}
+
+extension DeleteFunctionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteFunctionOutput {
+        return DeleteFunctionOutput()
     }
 }
 
@@ -5077,6 +7155,7 @@ extension DescribeProgramOutput {
         value.programName = try reader["ProgramName"].readIfPresent()
         value.scheduledStartTime = try reader["ScheduledStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.vodSourceName = try reader["VodSourceName"].readIfPresent()
         return value
     }
@@ -5146,6 +7225,28 @@ extension GetChannelScheduleOutput {
     }
 }
 
+extension GetFunctionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetFunctionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetFunctionOutput()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.awsServiceRequestConfiguration = try reader["AwsServiceRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.AwsServiceRequestConfiguration.read(from:))
+        value.concurrentExecutorConfiguration = try reader["ConcurrentExecutorConfiguration"].readIfPresent(with: MediaTailorClientTypes.ConcurrentExecutorConfiguration.read(from:))
+        value.customOutputConfiguration = try reader["CustomOutputConfiguration"].readIfPresent(with: MediaTailorClientTypes.CustomOutputConfiguration.read(from:))
+        value.description = try reader["Description"].readIfPresent()
+        value.functionId = try reader["FunctionId"].readIfPresent() ?? ""
+        value.functionType = try reader["FunctionType"].readIfPresent() ?? .sdkUnknown("")
+        value.httpRequestConfiguration = try reader["HttpRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.HttpRequestConfiguration.read(from:))
+        value.sequentialExecutorConfiguration = try reader["SequentialExecutorConfiguration"].readIfPresent(with: MediaTailorClientTypes.SequentialExecutorConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.vastRequestConfiguration = try reader["VastRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.VastRequestConfiguration.read(from:))
+        return value
+    }
+}
+
 extension GetPlaybackConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPlaybackConfigurationOutput {
@@ -5153,14 +7254,22 @@ extension GetPlaybackConfigurationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetPlaybackConfigurationOutput()
+        value.adConditioningConfiguration = try reader["AdConditioningConfiguration"].readIfPresent(with: MediaTailorClientTypes.AdConditioningConfiguration.read(from:))
+        value.adDecisionServerConfiguration = try reader["AdDecisionServerConfiguration"].readIfPresent(with: MediaTailorClientTypes.AdDecisionServerConfiguration.read(from:))
         value.adDecisionServerUrl = try reader["AdDecisionServerUrl"].readIfPresent()
+        value.adsPersonalizationConcurrency = try reader["AdsPersonalizationConcurrency"].readIfPresent(with: MediaTailorClientTypes.AdsPersonalizationConcurrency.read(from:))
+        value.adsPersonalizationTimeouts = try reader["AdsPersonalizationTimeouts"].readIfPresent(with: MediaTailorClientTypes.AdsPersonalizationTimeouts.read(from:))
         value.availSuppression = try reader["AvailSuppression"].readIfPresent(with: MediaTailorClientTypes.AvailSuppression.read(from:))
+        value.beaconingConfiguration = try reader["BeaconingConfiguration"].readIfPresent(with: MediaTailorClientTypes.BeaconingConfiguration.read(from:))
         value.bumper = try reader["Bumper"].readIfPresent(with: MediaTailorClientTypes.Bumper.read(from:))
         value.cdnConfiguration = try reader["CdnConfiguration"].readIfPresent(with: MediaTailorClientTypes.CdnConfiguration.read(from:))
         value.configurationAliases = try reader["ConfigurationAliases"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.dashConfiguration = try reader["DashConfiguration"].readIfPresent(with: MediaTailorClientTypes.DashConfiguration.read(from:))
+        value.dualStackPlaybackEndpointPrefix = try reader["DualStackPlaybackEndpointPrefix"].readIfPresent()
+        value.dualStackSessionInitializationEndpointPrefix = try reader["DualStackSessionInitializationEndpointPrefix"].readIfPresent()
+        value.functionMapping = try reader["FunctionMapping"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.hlsConfiguration = try reader["HlsConfiguration"].readIfPresent(with: MediaTailorClientTypes.HlsConfiguration.read(from:))
-        value.insertionMode = try reader["InsertionMode"].readIfPresent() ?? .stitchedOnly
+        value.insertionMode = try reader["InsertionMode"].readIfPresent() ?? MediaTailorClientTypes.InsertionMode.stitchedOnly
         value.livePreRollConfiguration = try reader["LivePreRollConfiguration"].readIfPresent(with: MediaTailorClientTypes.LivePreRollConfiguration.read(from:))
         value.logConfiguration = try reader["LogConfiguration"].readIfPresent(with: MediaTailorClientTypes.LogConfiguration.read(from:))
         value.manifestProcessingRules = try reader["ManifestProcessingRules"].readIfPresent(with: MediaTailorClientTypes.ManifestProcessingRules.read(from:))
@@ -5173,6 +7282,7 @@ extension GetPlaybackConfigurationOutput {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.transcodeProfileName = try reader["TranscodeProfileName"].readIfPresent()
         value.videoContentSourceUrl = try reader["VideoContentSourceUrl"].readIfPresent()
+        value.yieldOptimizationConfiguration = try reader["YieldOptimizationConfiguration"].readIfPresent(with: MediaTailorClientTypes.YieldOptimizationConfiguration.read(from:))
         return value
     }
 }
@@ -5188,8 +7298,11 @@ extension GetPrefetchScheduleOutput {
         value.consumption = try reader["Consumption"].readIfPresent(with: MediaTailorClientTypes.PrefetchConsumption.read(from:))
         value.name = try reader["Name"].readIfPresent()
         value.playbackConfigurationName = try reader["PlaybackConfigurationName"].readIfPresent()
+        value.recurringPrefetchConfiguration = try reader["RecurringPrefetchConfiguration"].readIfPresent(with: MediaTailorClientTypes.RecurringPrefetchConfiguration.read(from:))
         value.retrieval = try reader["Retrieval"].readIfPresent(with: MediaTailorClientTypes.PrefetchRetrieval.read(from:))
+        value.scheduleType = try reader["ScheduleType"].readIfPresent()
         value.streamId = try reader["StreamId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -5215,6 +7328,19 @@ extension ListChannelsOutput {
         let reader = responseReader
         var value = ListChannelsOutput()
         value.items = try reader["Items"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.Channel.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListFunctionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListFunctionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListFunctionsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.Function.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -5304,6 +7430,28 @@ extension PutChannelPolicyOutput {
     }
 }
 
+extension PutFunctionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutFunctionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutFunctionOutput()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.awsServiceRequestConfiguration = try reader["AwsServiceRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.AwsServiceRequestConfiguration.read(from:))
+        value.concurrentExecutorConfiguration = try reader["ConcurrentExecutorConfiguration"].readIfPresent(with: MediaTailorClientTypes.ConcurrentExecutorConfiguration.read(from:))
+        value.customOutputConfiguration = try reader["CustomOutputConfiguration"].readIfPresent(with: MediaTailorClientTypes.CustomOutputConfiguration.read(from:))
+        value.description = try reader["Description"].readIfPresent()
+        value.functionId = try reader["FunctionId"].readIfPresent() ?? ""
+        value.functionType = try reader["FunctionType"].readIfPresent() ?? .sdkUnknown("")
+        value.httpRequestConfiguration = try reader["HttpRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.HttpRequestConfiguration.read(from:))
+        value.sequentialExecutorConfiguration = try reader["SequentialExecutorConfiguration"].readIfPresent(with: MediaTailorClientTypes.SequentialExecutorConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.vastRequestConfiguration = try reader["VastRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.VastRequestConfiguration.read(from:))
+        return value
+    }
+}
+
 extension PutPlaybackConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutPlaybackConfigurationOutput {
@@ -5311,14 +7459,22 @@ extension PutPlaybackConfigurationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = PutPlaybackConfigurationOutput()
+        value.adConditioningConfiguration = try reader["AdConditioningConfiguration"].readIfPresent(with: MediaTailorClientTypes.AdConditioningConfiguration.read(from:))
+        value.adDecisionServerConfiguration = try reader["AdDecisionServerConfiguration"].readIfPresent(with: MediaTailorClientTypes.AdDecisionServerConfiguration.read(from:))
         value.adDecisionServerUrl = try reader["AdDecisionServerUrl"].readIfPresent()
+        value.adsPersonalizationConcurrency = try reader["AdsPersonalizationConcurrency"].readIfPresent(with: MediaTailorClientTypes.AdsPersonalizationConcurrency.read(from:))
+        value.adsPersonalizationTimeouts = try reader["AdsPersonalizationTimeouts"].readIfPresent(with: MediaTailorClientTypes.AdsPersonalizationTimeouts.read(from:))
         value.availSuppression = try reader["AvailSuppression"].readIfPresent(with: MediaTailorClientTypes.AvailSuppression.read(from:))
+        value.beaconingConfiguration = try reader["BeaconingConfiguration"].readIfPresent(with: MediaTailorClientTypes.BeaconingConfiguration.read(from:))
         value.bumper = try reader["Bumper"].readIfPresent(with: MediaTailorClientTypes.Bumper.read(from:))
         value.cdnConfiguration = try reader["CdnConfiguration"].readIfPresent(with: MediaTailorClientTypes.CdnConfiguration.read(from:))
         value.configurationAliases = try reader["ConfigurationAliases"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.dashConfiguration = try reader["DashConfiguration"].readIfPresent(with: MediaTailorClientTypes.DashConfiguration.read(from:))
+        value.dualStackPlaybackEndpointPrefix = try reader["DualStackPlaybackEndpointPrefix"].readIfPresent()
+        value.dualStackSessionInitializationEndpointPrefix = try reader["DualStackSessionInitializationEndpointPrefix"].readIfPresent()
+        value.functionMapping = try reader["FunctionMapping"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.hlsConfiguration = try reader["HlsConfiguration"].readIfPresent(with: MediaTailorClientTypes.HlsConfiguration.read(from:))
-        value.insertionMode = try reader["InsertionMode"].readIfPresent() ?? .stitchedOnly
+        value.insertionMode = try reader["InsertionMode"].readIfPresent() ?? MediaTailorClientTypes.InsertionMode.stitchedOnly
         value.livePreRollConfiguration = try reader["LivePreRollConfiguration"].readIfPresent(with: MediaTailorClientTypes.LivePreRollConfiguration.read(from:))
         value.logConfiguration = try reader["LogConfiguration"].readIfPresent(with: MediaTailorClientTypes.LogConfiguration.read(from:))
         value.manifestProcessingRules = try reader["ManifestProcessingRules"].readIfPresent(with: MediaTailorClientTypes.ManifestProcessingRules.read(from:))
@@ -5331,6 +7487,7 @@ extension PutPlaybackConfigurationOutput {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.transcodeProfileName = try reader["TranscodeProfileName"].readIfPresent()
         value.videoContentSourceUrl = try reader["VideoContentSourceUrl"].readIfPresent()
+        value.yieldOptimizationConfiguration = try reader["YieldOptimizationConfiguration"].readIfPresent(with: MediaTailorClientTypes.YieldOptimizationConfiguration.read(from:))
         return value
     }
 }
@@ -5422,6 +7579,7 @@ extension UpdateProgramOutput {
         value.programName = try reader["ProgramName"].readIfPresent()
         value.scheduledStartTime = try reader["ScheduledStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.vodSourceName = try reader["VodSourceName"].readIfPresent()
         return value
     }
@@ -5470,7 +7628,7 @@ enum ConfigureLogsForChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5483,7 +7641,7 @@ enum ConfigureLogsForPlaybackConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5496,7 +7654,7 @@ enum CreateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5509,7 +7667,7 @@ enum CreateLiveSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5522,7 +7680,7 @@ enum CreatePrefetchScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5535,7 +7693,7 @@ enum CreateProgramOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5548,7 +7706,7 @@ enum CreateSourceLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5561,7 +7719,7 @@ enum CreateVodSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5574,7 +7732,7 @@ enum DeleteChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5587,7 +7745,20 @@ enum DeleteChannelPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteFunctionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5600,7 +7771,7 @@ enum DeleteLiveSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5613,7 +7784,7 @@ enum DeletePlaybackConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5626,7 +7797,7 @@ enum DeletePrefetchScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5639,7 +7810,7 @@ enum DeleteProgramOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5652,7 +7823,7 @@ enum DeleteSourceLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5665,7 +7836,7 @@ enum DeleteVodSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5678,7 +7849,7 @@ enum DescribeChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5691,7 +7862,7 @@ enum DescribeLiveSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5704,7 +7875,7 @@ enum DescribeProgramOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5717,7 +7888,7 @@ enum DescribeSourceLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5730,7 +7901,7 @@ enum DescribeVodSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5743,7 +7914,7 @@ enum GetChannelPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5756,7 +7927,20 @@ enum GetChannelScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetFunctionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5769,7 +7953,7 @@ enum GetPlaybackConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5782,7 +7966,7 @@ enum GetPrefetchScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5795,7 +7979,7 @@ enum ListAlertsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5808,7 +7992,20 @@ enum ListChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListFunctionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5821,7 +8018,7 @@ enum ListLiveSourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5834,7 +8031,7 @@ enum ListPlaybackConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5847,7 +8044,7 @@ enum ListPrefetchSchedulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5860,7 +8057,7 @@ enum ListSourceLocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5873,7 +8070,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5887,7 +8084,7 @@ enum ListVodSourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5900,7 +8097,20 @@ enum PutChannelPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutFunctionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5913,7 +8123,7 @@ enum PutPlaybackConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5926,7 +8136,7 @@ enum StartChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5939,7 +8149,7 @@ enum StopChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5952,7 +8162,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5966,7 +8176,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5980,7 +8190,7 @@ enum UpdateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5993,7 +8203,7 @@ enum UpdateLiveSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6006,7 +8216,7 @@ enum UpdateProgramOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6019,7 +8229,7 @@ enum UpdateSourceLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6032,7 +8242,7 @@ enum UpdateVodSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6042,7 +8252,7 @@ enum UpdateVodSourceOutputError {
 
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -6053,160 +8263,19 @@ extension BadRequestException {
     }
 }
 
-extension MediaTailorClientTypes.SlateSource {
+extension MediaTailorClientTypes.AccessConfiguration {
 
-    static func write(value: MediaTailorClientTypes.SlateSource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AccessConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["SourceLocationName"].write(value.sourceLocationName)
-        try writer["VodSourceName"].write(value.vodSourceName)
+        try writer["AccessType"].write(value.accessType)
+        try writer["SecretsManagerAccessTokenConfiguration"].write(value.secretsManagerAccessTokenConfiguration, with: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SlateSource {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AccessConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.SlateSource()
-        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
-        value.vodSourceName = try reader["VodSourceName"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.ResponseOutputItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ResponseOutputItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.ResponseOutputItem()
-        value.dashPlaylistSettings = try reader["DashPlaylistSettings"].readIfPresent(with: MediaTailorClientTypes.DashPlaylistSettings.read(from:))
-        value.hlsPlaylistSettings = try reader["HlsPlaylistSettings"].readIfPresent(with: MediaTailorClientTypes.HlsPlaylistSettings.read(from:))
-        value.manifestName = try reader["ManifestName"].readIfPresent() ?? ""
-        value.playbackUrl = try reader["PlaybackUrl"].readIfPresent() ?? ""
-        value.sourceGroup = try reader["SourceGroup"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.HlsPlaylistSettings {
-
-    static func write(value: MediaTailorClientTypes.HlsPlaylistSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdMarkupType"].writeList(value.adMarkupType, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.AdMarkupType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ManifestWindowSeconds"].write(value.manifestWindowSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HlsPlaylistSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.HlsPlaylistSettings()
-        value.manifestWindowSeconds = try reader["ManifestWindowSeconds"].readIfPresent()
-        value.adMarkupType = try reader["AdMarkupType"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.AdMarkupType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.DashPlaylistSettings {
-
-    static func write(value: MediaTailorClientTypes.DashPlaylistSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ManifestWindowSeconds"].write(value.manifestWindowSeconds)
-        try writer["MinBufferTimeSeconds"].write(value.minBufferTimeSeconds)
-        try writer["MinUpdatePeriodSeconds"].write(value.minUpdatePeriodSeconds)
-        try writer["SuggestedPresentationDelaySeconds"].write(value.suggestedPresentationDelaySeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.DashPlaylistSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.DashPlaylistSettings()
-        value.manifestWindowSeconds = try reader["ManifestWindowSeconds"].readIfPresent()
-        value.minBufferTimeSeconds = try reader["MinBufferTimeSeconds"].readIfPresent()
-        value.minUpdatePeriodSeconds = try reader["MinUpdatePeriodSeconds"].readIfPresent()
-        value.suggestedPresentationDelaySeconds = try reader["SuggestedPresentationDelaySeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.TimeShiftConfiguration {
-
-    static func write(value: MediaTailorClientTypes.TimeShiftConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxTimeDelaySeconds"].write(value.maxTimeDelaySeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.TimeShiftConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.TimeShiftConfiguration()
-        value.maxTimeDelaySeconds = try reader["MaxTimeDelaySeconds"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.HttpPackageConfiguration {
-
-    static func write(value: MediaTailorClientTypes.HttpPackageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Path"].write(value.path)
-        try writer["SourceGroup"].write(value.sourceGroup)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpPackageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.HttpPackageConfiguration()
-        value.path = try reader["Path"].readIfPresent() ?? ""
-        value.sourceGroup = try reader["SourceGroup"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.PrefetchConsumption {
-
-    static func write(value: MediaTailorClientTypes.PrefetchConsumption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvailMatchingCriteria"].writeList(value.availMatchingCriteria, memberWritingClosure: MediaTailorClientTypes.AvailMatchingCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PrefetchConsumption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.PrefetchConsumption()
-        value.availMatchingCriteria = try reader["AvailMatchingCriteria"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.AvailMatchingCriteria.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.AvailMatchingCriteria {
-
-    static func write(value: MediaTailorClientTypes.AvailMatchingCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DynamicVariable"].write(value.dynamicVariable)
-        try writer["Operator"].write(value.`operator`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AvailMatchingCriteria {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.AvailMatchingCriteria()
-        value.dynamicVariable = try reader["DynamicVariable"].readIfPresent() ?? ""
-        value.`operator` = try reader["Operator"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.PrefetchRetrieval {
-
-    static func write(value: MediaTailorClientTypes.PrefetchRetrieval?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DynamicVariables"].writeMap(value.dynamicVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PrefetchRetrieval {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.PrefetchRetrieval()
-        value.dynamicVariables = try reader["DynamicVariables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = MediaTailorClientTypes.AccessConfiguration()
+        value.accessType = try reader["AccessType"].readIfPresent()
+        value.secretsManagerAccessTokenConfiguration = try reader["SecretsManagerAccessTokenConfiguration"].readIfPresent(with: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration.read(from:))
         return value
     }
 }
@@ -6236,118 +8305,131 @@ extension MediaTailorClientTypes.AdBreak {
     }
 }
 
-extension MediaTailorClientTypes.KeyValuePair {
+extension MediaTailorClientTypes.AdBreakOpportunity {
 
-    static func write(value: MediaTailorClientTypes.KeyValuePair?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.KeyValuePair {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdBreakOpportunity {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.KeyValuePair()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        var value = MediaTailorClientTypes.AdBreakOpportunity()
+        value.offsetMillis = try reader["OffsetMillis"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension MediaTailorClientTypes.TimeSignalMessage {
+extension MediaTailorClientTypes.AdConditioningConfiguration {
 
-    static func write(value: MediaTailorClientTypes.TimeSignalMessage?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AdConditioningConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["SegmentationDescriptors"].writeList(value.segmentationDescriptors, memberWritingClosure: MediaTailorClientTypes.SegmentationDescriptor.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StreamingMediaFileConditioning"].write(value.streamingMediaFileConditioning)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.TimeSignalMessage {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdConditioningConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.TimeSignalMessage()
-        value.segmentationDescriptors = try reader["SegmentationDescriptors"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.SegmentationDescriptor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = MediaTailorClientTypes.AdConditioningConfiguration()
+        value.streamingMediaFileConditioning = try reader["StreamingMediaFileConditioning"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension MediaTailorClientTypes.SegmentationDescriptor {
+extension MediaTailorClientTypes.AdDecisionServerConfiguration {
 
-    static func write(value: MediaTailorClientTypes.SegmentationDescriptor?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AdDecisionServerConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["SegmentNum"].write(value.segmentNum)
-        try writer["SegmentationEventId"].write(value.segmentationEventId)
-        try writer["SegmentationTypeId"].write(value.segmentationTypeId)
-        try writer["SegmentationUpid"].write(value.segmentationUpid)
-        try writer["SegmentationUpidType"].write(value.segmentationUpidType)
-        try writer["SegmentsExpected"].write(value.segmentsExpected)
-        try writer["SubSegmentNum"].write(value.subSegmentNum)
-        try writer["SubSegmentsExpected"].write(value.subSegmentsExpected)
+        try writer["HttpRequest"].write(value.httpRequest, with: MediaTailorClientTypes.HttpRequest.write(value:to:))
+        try writer["VastResponse"].write(value.vastResponse, with: MediaTailorClientTypes.VastResponse.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SegmentationDescriptor {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdDecisionServerConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.SegmentationDescriptor()
-        value.segmentationEventId = try reader["SegmentationEventId"].readIfPresent()
-        value.segmentationUpidType = try reader["SegmentationUpidType"].readIfPresent()
-        value.segmentationUpid = try reader["SegmentationUpid"].readIfPresent()
-        value.segmentationTypeId = try reader["SegmentationTypeId"].readIfPresent()
-        value.segmentNum = try reader["SegmentNum"].readIfPresent()
-        value.segmentsExpected = try reader["SegmentsExpected"].readIfPresent()
-        value.subSegmentNum = try reader["SubSegmentNum"].readIfPresent()
-        value.subSegmentsExpected = try reader["SubSegmentsExpected"].readIfPresent()
+        var value = MediaTailorClientTypes.AdDecisionServerConfiguration()
+        value.httpRequest = try reader["HttpRequest"].readIfPresent(with: MediaTailorClientTypes.HttpRequest.read(from:))
+        value.vastResponse = try reader["VastResponse"].readIfPresent(with: MediaTailorClientTypes.VastResponse.read(from:))
         return value
     }
 }
 
-extension MediaTailorClientTypes.SpliceInsertMessage {
+extension MediaTailorClientTypes.AdMarkerPassthrough {
 
-    static func write(value: MediaTailorClientTypes.SpliceInsertMessage?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AdMarkerPassthrough?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AvailNum"].write(value.availNum)
-        try writer["AvailsExpected"].write(value.availsExpected)
-        try writer["SpliceEventId"].write(value.spliceEventId)
-        try writer["UniqueProgramId"].write(value.uniqueProgramId)
+        try writer["Enabled"].write(value.enabled)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SpliceInsertMessage {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdMarkerPassthrough {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.SpliceInsertMessage()
-        value.availNum = try reader["AvailNum"].readIfPresent()
-        value.availsExpected = try reader["AvailsExpected"].readIfPresent()
-        value.spliceEventId = try reader["SpliceEventId"].readIfPresent()
-        value.uniqueProgramId = try reader["UniqueProgramId"].readIfPresent()
+        var value = MediaTailorClientTypes.AdMarkerPassthrough()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
         return value
     }
 }
 
-extension MediaTailorClientTypes.ClipRange {
+extension MediaTailorClientTypes.AdsInteractionLog {
 
-    static func write(value: MediaTailorClientTypes.ClipRange?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AdsInteractionLog?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EndOffsetMillis"].write(value.endOffsetMillis)
-        try writer["StartOffsetMillis"].write(value.startOffsetMillis)
+        try writer["ExcludeEventTypes"].writeList(value.excludeEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.AdsInteractionExcludeEventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PublishOptInEventTypes"].writeList(value.publishOptInEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.AdsInteractionPublishOptInEventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ClipRange {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdsInteractionLog {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.ClipRange()
-        value.endOffsetMillis = try reader["EndOffsetMillis"].readIfPresent() ?? 0
-        value.startOffsetMillis = try reader["StartOffsetMillis"].readIfPresent()
+        var value = MediaTailorClientTypes.AdsInteractionLog()
+        value.publishOptInEventTypes = try reader["PublishOptInEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.AdsInteractionPublishOptInEventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.excludeEventTypes = try reader["ExcludeEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.AdsInteractionExcludeEventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension MediaTailorClientTypes.AudienceMedia {
+extension MediaTailorClientTypes.AdsPersonalizationConcurrency {
 
-    static func write(value: MediaTailorClientTypes.AudienceMedia?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AdsPersonalizationConcurrency?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AlternateMedia"].writeList(value.alternateMedia, memberWritingClosure: MediaTailorClientTypes.AlternateMedia.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Audience"].write(value.audience)
+        try writer["EnableVodVastParallelization"].write(value.enableVodVastParallelization)
+        try writer["MaxConcurrentAdsRequests"].write(value.maxConcurrentAdsRequests)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AudienceMedia {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdsPersonalizationConcurrency {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.AudienceMedia()
-        value.audience = try reader["Audience"].readIfPresent()
-        value.alternateMedia = try reader["AlternateMedia"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.AlternateMedia.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = MediaTailorClientTypes.AdsPersonalizationConcurrency()
+        value.maxConcurrentAdsRequests = try reader["MaxConcurrentAdsRequests"].readIfPresent()
+        value.enableVodVastParallelization = try reader["EnableVodVastParallelization"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.AdsPersonalizationTimeouts {
+
+    static func write(value: MediaTailorClientTypes.AdsPersonalizationTimeouts?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdsRequestTimeoutMilliseconds"].write(value.adsRequestTimeoutMilliseconds)
+        try writer["LiveMaximumAdsPersonalizationTimeMilliseconds"].write(value.liveMaximumAdsPersonalizationTimeMilliseconds)
+        try writer["PrefetchAdsRequestTimeoutMilliseconds"].write(value.prefetchAdsRequestTimeoutMilliseconds)
+        try writer["PrefetchMaximumAdsPersonalizationTimeMilliseconds"].write(value.prefetchMaximumAdsPersonalizationTimeMilliseconds)
+        try writer["VodMaximumAdsPersonalizationTimeMilliseconds"].write(value.vodMaximumAdsPersonalizationTimeMilliseconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdsPersonalizationTimeouts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.AdsPersonalizationTimeouts()
+        value.adsRequestTimeoutMilliseconds = try reader["AdsRequestTimeoutMilliseconds"].readIfPresent()
+        value.liveMaximumAdsPersonalizationTimeMilliseconds = try reader["LiveMaximumAdsPersonalizationTimeMilliseconds"].readIfPresent()
+        value.vodMaximumAdsPersonalizationTimeMilliseconds = try reader["VodMaximumAdsPersonalizationTimeMilliseconds"].readIfPresent()
+        value.prefetchAdsRequestTimeoutMilliseconds = try reader["PrefetchAdsRequestTimeoutMilliseconds"].readIfPresent()
+        value.prefetchMaximumAdsPersonalizationTimeMilliseconds = try reader["PrefetchMaximumAdsPersonalizationTimeMilliseconds"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.Alert {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.Alert {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.Alert()
+        value.alertCode = try reader["AlertCode"].readIfPresent() ?? ""
+        value.alertMessage = try reader["AlertMessage"].readIfPresent() ?? ""
+        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.relatedResourceArns = try reader["RelatedResourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.category = try reader["Category"].readIfPresent()
         return value
     }
 }
@@ -6379,138 +8461,36 @@ extension MediaTailorClientTypes.AlternateMedia {
     }
 }
 
-extension MediaTailorClientTypes.AccessConfiguration {
+extension MediaTailorClientTypes.AudienceMedia {
 
-    static func write(value: MediaTailorClientTypes.AccessConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AudienceMedia?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AccessType"].write(value.accessType)
-        try writer["SecretsManagerAccessTokenConfiguration"].write(value.secretsManagerAccessTokenConfiguration, with: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration.write(value:to:))
+        try writer["AlternateMedia"].writeList(value.alternateMedia, memberWritingClosure: MediaTailorClientTypes.AlternateMedia.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Audience"].write(value.audience)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AccessConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AudienceMedia {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.AccessConfiguration()
-        value.accessType = try reader["AccessType"].readIfPresent()
-        value.secretsManagerAccessTokenConfiguration = try reader["SecretsManagerAccessTokenConfiguration"].readIfPresent(with: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration.read(from:))
+        var value = MediaTailorClientTypes.AudienceMedia()
+        value.audience = try reader["Audience"].readIfPresent()
+        value.alternateMedia = try reader["AlternateMedia"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.AlternateMedia.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration {
+extension MediaTailorClientTypes.AvailMatchingCriteria {
 
-    static func write(value: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.AvailMatchingCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["HeaderName"].write(value.headerName)
-        try writer["SecretArn"].write(value.secretArn)
-        try writer["SecretStringKey"].write(value.secretStringKey)
+        try writer["DynamicVariable"].write(value.dynamicVariable)
+        try writer["Operator"].write(value.`operator`)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AvailMatchingCriteria {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration()
-        value.headerName = try reader["HeaderName"].readIfPresent()
-        value.secretArn = try reader["SecretArn"].readIfPresent()
-        value.secretStringKey = try reader["SecretStringKey"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration {
-
-    static func write(value: MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BaseUrl"].write(value.baseUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration()
-        value.baseUrl = try reader["BaseUrl"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.HttpConfiguration {
-
-    static func write(value: MediaTailorClientTypes.HttpConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BaseUrl"].write(value.baseUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.HttpConfiguration()
-        value.baseUrl = try reader["BaseUrl"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.SegmentDeliveryConfiguration {
-
-    static func write(value: MediaTailorClientTypes.SegmentDeliveryConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BaseUrl"].write(value.baseUrl)
-        try writer["Name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SegmentDeliveryConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.SegmentDeliveryConfiguration()
-        value.baseUrl = try reader["BaseUrl"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.LogConfigurationForChannel {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LogConfigurationForChannel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.LogConfigurationForChannel()
-        value.logTypes = try reader["LogTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.LogType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.AdBreakOpportunity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdBreakOpportunity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.AdBreakOpportunity()
-        value.offsetMillis = try reader["OffsetMillis"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.ScheduleEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ScheduleEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.ScheduleEntry()
-        value.approximateDurationSeconds = try reader["ApproximateDurationSeconds"].readIfPresent()
-        value.approximateStartTime = try reader["ApproximateStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.channelName = try reader["ChannelName"].readIfPresent() ?? ""
-        value.liveSourceName = try reader["LiveSourceName"].readIfPresent()
-        value.programName = try reader["ProgramName"].readIfPresent() ?? ""
-        value.scheduleAdBreaks = try reader["ScheduleAdBreaks"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.ScheduleAdBreak.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scheduleEntryType = try reader["ScheduleEntryType"].readIfPresent()
-        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent() ?? ""
-        value.vodSourceName = try reader["VodSourceName"].readIfPresent()
-        value.audiences = try reader["Audiences"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.ScheduleAdBreak {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ScheduleAdBreak {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.ScheduleAdBreak()
-        value.approximateDurationSeconds = try reader["ApproximateDurationSeconds"].readIfPresent()
-        value.approximateStartTime = try reader["ApproximateStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
-        value.vodSourceName = try reader["VodSourceName"].readIfPresent()
+        var value = MediaTailorClientTypes.AvailMatchingCriteria()
+        value.dynamicVariable = try reader["DynamicVariable"].readIfPresent() ?? ""
+        value.`operator` = try reader["Operator"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -6530,6 +8510,54 @@ extension MediaTailorClientTypes.AvailSuppression {
         value.mode = try reader["Mode"].readIfPresent()
         value.value = try reader["Value"].readIfPresent()
         value.fillPolicy = try reader["FillPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.AwsServiceRequestConfiguration {
+
+    static func write(value: MediaTailorClientTypes.AwsServiceRequestConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["Cache"].write(value.cache, with: MediaTailorClientTypes.HttpRequestCacheConfiguration.write(value:to:))
+        try writer["Headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MethodType"].write(value.methodType)
+        try writer["Output"].writeMap(value.output, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RequestTimeoutMilliseconds"].write(value.requestTimeoutMilliseconds)
+        try writer["Runtime"].write(value.runtime)
+        try writer["TargetRegion"].write(value.targetRegion)
+        try writer["TargetService"].write(value.targetService)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AwsServiceRequestConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.AwsServiceRequestConfiguration()
+        value.runtime = try reader["Runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.output = try reader["Output"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.methodType = try reader["MethodType"].readIfPresent() ?? .sdkUnknown("")
+        value.requestTimeoutMilliseconds = try reader["RequestTimeoutMilliseconds"].readIfPresent() ?? 0
+        value.url = try reader["Url"].readIfPresent() ?? ""
+        value.body = try reader["Body"].readIfPresent()
+        value.headers = try reader["Headers"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.cache = try reader["Cache"].readIfPresent(with: MediaTailorClientTypes.HttpRequestCacheConfiguration.read(from:))
+        value.targetService = try reader["TargetService"].readIfPresent() ?? ""
+        value.targetRegion = try reader["TargetRegion"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.BeaconingConfiguration {
+
+    static func write(value: MediaTailorClientTypes.BeaconingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientSide"].write(value.clientSide, with: MediaTailorClientTypes.ClientSideBeaconingConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.BeaconingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.BeaconingConfiguration()
+        value.clientSide = try reader["ClientSide"].readIfPresent(with: MediaTailorClientTypes.ClientSideBeaconingConfiguration.read(from:))
         return value
     }
 }
@@ -6568,100 +8596,6 @@ extension MediaTailorClientTypes.CdnConfiguration {
     }
 }
 
-extension MediaTailorClientTypes.DashConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.DashConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.DashConfiguration()
-        value.manifestEndpointPrefix = try reader["ManifestEndpointPrefix"].readIfPresent()
-        value.mpdLocation = try reader["MpdLocation"].readIfPresent()
-        value.originManifestType = try reader["OriginManifestType"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.HlsConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HlsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.HlsConfiguration()
-        value.manifestEndpointPrefix = try reader["ManifestEndpointPrefix"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.LivePreRollConfiguration {
-
-    static func write(value: MediaTailorClientTypes.LivePreRollConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdDecisionServerUrl"].write(value.adDecisionServerUrl)
-        try writer["MaxDurationSeconds"].write(value.maxDurationSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LivePreRollConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.LivePreRollConfiguration()
-        value.adDecisionServerUrl = try reader["AdDecisionServerUrl"].readIfPresent()
-        value.maxDurationSeconds = try reader["MaxDurationSeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.LogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.LogConfiguration()
-        value.percentEnabled = try reader["PercentEnabled"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.ManifestProcessingRules {
-
-    static func write(value: MediaTailorClientTypes.ManifestProcessingRules?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdMarkerPassthrough"].write(value.adMarkerPassthrough, with: MediaTailorClientTypes.AdMarkerPassthrough.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ManifestProcessingRules {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.ManifestProcessingRules()
-        value.adMarkerPassthrough = try reader["AdMarkerPassthrough"].readIfPresent(with: MediaTailorClientTypes.AdMarkerPassthrough.read(from:))
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.AdMarkerPassthrough {
-
-    static func write(value: MediaTailorClientTypes.AdMarkerPassthrough?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.AdMarkerPassthrough {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.AdMarkerPassthrough()
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension MediaTailorClientTypes.Alert {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.Alert {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.Alert()
-        value.alertCode = try reader["AlertCode"].readIfPresent() ?? ""
-        value.alertMessage = try reader["AlertMessage"].readIfPresent() ?? ""
-        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.relatedResourceArns = try reader["RelatedResourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
-        value.category = try reader["Category"].readIfPresent()
-        return value
-    }
-}
-
 extension MediaTailorClientTypes.Channel {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.Channel {
@@ -6683,6 +8617,344 @@ extension MediaTailorClientTypes.Channel {
     }
 }
 
+extension MediaTailorClientTypes.ClientSideBeaconingConfiguration {
+
+    static func write(value: MediaTailorClientTypes.ClientSideBeaconingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalEventTypes"].writeList(value.additionalEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.BeaconEventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ReportingMode"].write(value.reportingMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ClientSideBeaconingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ClientSideBeaconingConfiguration()
+        value.reportingMode = try reader["ReportingMode"].readIfPresent() ?? .sdkUnknown("")
+        value.additionalEventTypes = try reader["AdditionalEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.BeaconEventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.ClipRange {
+
+    static func write(value: MediaTailorClientTypes.ClipRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndOffsetMillis"].write(value.endOffsetMillis)
+        try writer["StartOffsetMillis"].write(value.startOffsetMillis)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ClipRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ClipRange()
+        value.endOffsetMillis = try reader["EndOffsetMillis"].readIfPresent() ?? 0
+        value.startOffsetMillis = try reader["StartOffsetMillis"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.ConcurrentExecutorConfiguration {
+
+    static func write(value: MediaTailorClientTypes.ConcurrentExecutorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FunctionList"].writeList(value.functionList, memberWritingClosure: MediaTailorClientTypes.FunctionRef.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MaxConcurrency"].write(value.maxConcurrency)
+        try writer["Output"].writeMap(value.output, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Runtime"].write(value.runtime)
+        try writer["TimeoutMilliseconds"].write(value.timeoutMilliseconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ConcurrentExecutorConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ConcurrentExecutorConfiguration()
+        value.runtime = try reader["Runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.output = try reader["Output"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.functionList = try reader["FunctionList"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.FunctionRef.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.timeoutMilliseconds = try reader["TimeoutMilliseconds"].readIfPresent() ?? 0
+        value.maxConcurrency = try reader["MaxConcurrency"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.CustomOutputConfiguration {
+
+    static func write(value: MediaTailorClientTypes.CustomOutputConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Output"].writeMap(value.output, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Runtime"].write(value.runtime)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.CustomOutputConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.CustomOutputConfiguration()
+        value.runtime = try reader["Runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.output = try reader["Output"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.DashConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.DashConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.DashConfiguration()
+        value.manifestEndpointPrefix = try reader["ManifestEndpointPrefix"].readIfPresent()
+        value.dualStackManifestEndpointPrefix = try reader["DualStackManifestEndpointPrefix"].readIfPresent()
+        value.mpdLocation = try reader["MpdLocation"].readIfPresent()
+        value.originManifestType = try reader["OriginManifestType"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.DashConfigurationForPut {
+
+    static func write(value: MediaTailorClientTypes.DashConfigurationForPut?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MpdLocation"].write(value.mpdLocation)
+        try writer["OriginManifestType"].write(value.originManifestType)
+    }
+}
+
+extension MediaTailorClientTypes.DashPlaylistSettings {
+
+    static func write(value: MediaTailorClientTypes.DashPlaylistSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ManifestWindowSeconds"].write(value.manifestWindowSeconds)
+        try writer["MinBufferTimeSeconds"].write(value.minBufferTimeSeconds)
+        try writer["MinUpdatePeriodSeconds"].write(value.minUpdatePeriodSeconds)
+        try writer["SuggestedPresentationDelaySeconds"].write(value.suggestedPresentationDelaySeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.DashPlaylistSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.DashPlaylistSettings()
+        value.manifestWindowSeconds = try reader["ManifestWindowSeconds"].readIfPresent()
+        value.minBufferTimeSeconds = try reader["MinBufferTimeSeconds"].readIfPresent()
+        value.minUpdatePeriodSeconds = try reader["MinUpdatePeriodSeconds"].readIfPresent()
+        value.suggestedPresentationDelaySeconds = try reader["SuggestedPresentationDelaySeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration {
+
+    static func write(value: MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BaseUrl"].write(value.baseUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.DefaultSegmentDeliveryConfiguration()
+        value.baseUrl = try reader["BaseUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.Function {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.Function {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.Function()
+        value.functionId = try reader["FunctionId"].readIfPresent() ?? ""
+        value.functionType = try reader["FunctionType"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["Description"].readIfPresent()
+        value.httpRequestConfiguration = try reader["HttpRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.HttpRequestConfiguration.read(from:))
+        value.awsServiceRequestConfiguration = try reader["AwsServiceRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.AwsServiceRequestConfiguration.read(from:))
+        value.customOutputConfiguration = try reader["CustomOutputConfiguration"].readIfPresent(with: MediaTailorClientTypes.CustomOutputConfiguration.read(from:))
+        value.concurrentExecutorConfiguration = try reader["ConcurrentExecutorConfiguration"].readIfPresent(with: MediaTailorClientTypes.ConcurrentExecutorConfiguration.read(from:))
+        value.sequentialExecutorConfiguration = try reader["SequentialExecutorConfiguration"].readIfPresent(with: MediaTailorClientTypes.SequentialExecutorConfiguration.read(from:))
+        value.vastRequestConfiguration = try reader["VastRequestConfiguration"].readIfPresent(with: MediaTailorClientTypes.VastRequestConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.FunctionRef {
+
+    static func write(value: MediaTailorClientTypes.FunctionRef?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Alias"].write(value.alias)
+        try writer["FunctionId"].write(value.functionId)
+        try writer["RunCondition"].write(value.runCondition)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.FunctionRef {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.FunctionRef()
+        value.runCondition = try reader["RunCondition"].readIfPresent()
+        value.functionId = try reader["FunctionId"].readIfPresent()
+        value.alias = try reader["Alias"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HlsConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HlsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HlsConfiguration()
+        value.manifestEndpointPrefix = try reader["ManifestEndpointPrefix"].readIfPresent()
+        value.dualStackManifestEndpointPrefix = try reader["DualStackManifestEndpointPrefix"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HlsPlaylistSettings {
+
+    static func write(value: MediaTailorClientTypes.HlsPlaylistSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdMarkupType"].writeList(value.adMarkupType, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.AdMarkupType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ManifestWindowSeconds"].write(value.manifestWindowSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HlsPlaylistSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HlsPlaylistSettings()
+        value.manifestWindowSeconds = try reader["ManifestWindowSeconds"].readIfPresent()
+        value.adMarkupType = try reader["AdMarkupType"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.AdMarkupType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HttpConfiguration {
+
+    static func write(value: MediaTailorClientTypes.HttpConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BaseUrl"].write(value.baseUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HttpConfiguration()
+        value.baseUrl = try reader["BaseUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HttpPackageConfiguration {
+
+    static func write(value: MediaTailorClientTypes.HttpPackageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Path"].write(value.path)
+        try writer["SourceGroup"].write(value.sourceGroup)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpPackageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HttpPackageConfiguration()
+        value.path = try reader["Path"].readIfPresent() ?? ""
+        value.sourceGroup = try reader["SourceGroup"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HttpRequest {
+
+    static func write(value: MediaTailorClientTypes.HttpRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["CompressRequest"].write(value.compressRequest)
+        try writer["Headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Method"].write(value.method)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HttpRequest()
+        value.method = try reader["Method"].readIfPresent()
+        value.body = try reader["Body"].readIfPresent()
+        value.headers = try reader["Headers"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.compressRequest = try reader["CompressRequest"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HttpRequestCacheConfiguration {
+
+    static func write(value: MediaTailorClientTypes.HttpRequestCacheConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["TtlMaximumSeconds"].write(value.ttlMaximumSeconds)
+        try writer["TtlMinimumSeconds"].write(value.ttlMinimumSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpRequestCacheConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HttpRequestCacheConfiguration()
+        value.ttlMinimumSeconds = try reader["TtlMinimumSeconds"].readIfPresent() ?? 0
+        value.ttlMaximumSeconds = try reader["TtlMaximumSeconds"].readIfPresent() ?? 0
+        value.key = try reader["Key"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.HttpRequestConfiguration {
+
+    static func write(value: MediaTailorClientTypes.HttpRequestConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["Cache"].write(value.cache, with: MediaTailorClientTypes.HttpRequestCacheConfiguration.write(value:to:))
+        try writer["Headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MethodType"].write(value.methodType)
+        try writer["Output"].writeMap(value.output, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RequestTimeoutMilliseconds"].write(value.requestTimeoutMilliseconds)
+        try writer["Runtime"].write(value.runtime)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.HttpRequestConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.HttpRequestConfiguration()
+        value.runtime = try reader["Runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.output = try reader["Output"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.methodType = try reader["MethodType"].readIfPresent() ?? .sdkUnknown("")
+        value.requestTimeoutMilliseconds = try reader["RequestTimeoutMilliseconds"].readIfPresent() ?? 0
+        value.url = try reader["Url"].readIfPresent() ?? ""
+        value.body = try reader["Body"].readIfPresent()
+        value.headers = try reader["Headers"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.cache = try reader["Cache"].readIfPresent(with: MediaTailorClientTypes.HttpRequestCacheConfiguration.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.KeyValuePair {
+
+    static func write(value: MediaTailorClientTypes.KeyValuePair?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.KeyValuePair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.KeyValuePair()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.LivePreRollConfiguration {
+
+    static func write(value: MediaTailorClientTypes.LivePreRollConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdDecisionServerConfiguration"].write(value.adDecisionServerConfiguration, with: MediaTailorClientTypes.PreRollAdDecisionServerConfiguration.write(value:to:))
+        try writer["AdDecisionServerUrl"].write(value.adDecisionServerUrl)
+        try writer["MaxDurationSeconds"].write(value.maxDurationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LivePreRollConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.LivePreRollConfiguration()
+        value.adDecisionServerUrl = try reader["AdDecisionServerUrl"].readIfPresent()
+        value.maxDurationSeconds = try reader["MaxDurationSeconds"].readIfPresent()
+        value.adDecisionServerConfiguration = try reader["AdDecisionServerConfiguration"].readIfPresent(with: MediaTailorClientTypes.PreRollAdDecisionServerConfiguration.read(from:))
+        return value
+    }
+}
+
 extension MediaTailorClientTypes.LiveSource {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LiveSource {
@@ -6699,6 +8971,61 @@ extension MediaTailorClientTypes.LiveSource {
     }
 }
 
+extension MediaTailorClientTypes.LogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.LogConfiguration()
+        value.percentEnabled = try reader["PercentEnabled"].readIfPresent() ?? 0
+        value.enabledLoggingStrategies = try reader["EnabledLoggingStrategies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.LoggingStrategy>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.adsInteractionLog = try reader["AdsInteractionLog"].readIfPresent(with: MediaTailorClientTypes.AdsInteractionLog.read(from:))
+        value.manifestServiceInteractionLog = try reader["ManifestServiceInteractionLog"].readIfPresent(with: MediaTailorClientTypes.ManifestServiceInteractionLog.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.LogConfigurationForChannel {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.LogConfigurationForChannel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.LogConfigurationForChannel()
+        value.logTypes = try reader["LogTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.LogType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.ManifestProcessingRules {
+
+    static func write(value: MediaTailorClientTypes.ManifestProcessingRules?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdMarkerPassthrough"].write(value.adMarkerPassthrough, with: MediaTailorClientTypes.AdMarkerPassthrough.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ManifestProcessingRules {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ManifestProcessingRules()
+        value.adMarkerPassthrough = try reader["AdMarkerPassthrough"].readIfPresent(with: MediaTailorClientTypes.AdMarkerPassthrough.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.ManifestServiceInteractionLog {
+
+    static func write(value: MediaTailorClientTypes.ManifestServiceInteractionLog?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExcludeEventTypes"].writeList(value.excludeEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.ManifestServiceExcludeEventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PublishOptInEventTypes"].writeList(value.publishOptInEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MediaTailorClientTypes.ManifestServicePublishOptInEventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ManifestServiceInteractionLog {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ManifestServiceInteractionLog()
+        value.publishOptInEventTypes = try reader["PublishOptInEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.ManifestServicePublishOptInEventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.excludeEventTypes = try reader["ExcludeEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MediaTailorClientTypes.ManifestServiceExcludeEventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension MediaTailorClientTypes.PlaybackConfiguration {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PlaybackConfiguration {
@@ -6711,7 +9038,7 @@ extension MediaTailorClientTypes.PlaybackConfiguration {
         value.configurationAliases = try reader["ConfigurationAliases"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.dashConfiguration = try reader["DashConfiguration"].readIfPresent(with: MediaTailorClientTypes.DashConfiguration.read(from:))
         value.hlsConfiguration = try reader["HlsConfiguration"].readIfPresent(with: MediaTailorClientTypes.HlsConfiguration.read(from:))
-        value.insertionMode = try reader["InsertionMode"].readIfPresent() ?? .stitchedOnly
+        value.insertionMode = try reader["InsertionMode"].readIfPresent() ?? MediaTailorClientTypes.InsertionMode.stitchedOnly
         value.livePreRollConfiguration = try reader["LivePreRollConfiguration"].readIfPresent(with: MediaTailorClientTypes.LivePreRollConfiguration.read(from:))
         value.logConfiguration = try reader["LogConfiguration"].readIfPresent(with: MediaTailorClientTypes.LogConfiguration.read(from:))
         value.manifestProcessingRules = try reader["ManifestProcessingRules"].readIfPresent(with: MediaTailorClientTypes.ManifestProcessingRules.read(from:))
@@ -6719,11 +9046,64 @@ extension MediaTailorClientTypes.PlaybackConfiguration {
         value.personalizationThresholdSeconds = try reader["PersonalizationThresholdSeconds"].readIfPresent()
         value.playbackConfigurationArn = try reader["PlaybackConfigurationArn"].readIfPresent()
         value.playbackEndpointPrefix = try reader["PlaybackEndpointPrefix"].readIfPresent()
+        value.dualStackPlaybackEndpointPrefix = try reader["DualStackPlaybackEndpointPrefix"].readIfPresent()
         value.sessionInitializationEndpointPrefix = try reader["SessionInitializationEndpointPrefix"].readIfPresent()
+        value.dualStackSessionInitializationEndpointPrefix = try reader["DualStackSessionInitializationEndpointPrefix"].readIfPresent()
         value.slateAdUrl = try reader["SlateAdUrl"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.transcodeProfileName = try reader["TranscodeProfileName"].readIfPresent()
         value.videoContentSourceUrl = try reader["VideoContentSourceUrl"].readIfPresent()
+        value.adConditioningConfiguration = try reader["AdConditioningConfiguration"].readIfPresent(with: MediaTailorClientTypes.AdConditioningConfiguration.read(from:))
+        value.adDecisionServerConfiguration = try reader["AdDecisionServerConfiguration"].readIfPresent(with: MediaTailorClientTypes.AdDecisionServerConfiguration.read(from:))
+        value.yieldOptimizationConfiguration = try reader["YieldOptimizationConfiguration"].readIfPresent(with: MediaTailorClientTypes.YieldOptimizationConfiguration.read(from:))
+        value.functionMapping = try reader["FunctionMapping"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.adsPersonalizationTimeouts = try reader["AdsPersonalizationTimeouts"].readIfPresent(with: MediaTailorClientTypes.AdsPersonalizationTimeouts.read(from:))
+        value.adsPersonalizationConcurrency = try reader["AdsPersonalizationConcurrency"].readIfPresent(with: MediaTailorClientTypes.AdsPersonalizationConcurrency.read(from:))
+        value.beaconingConfiguration = try reader["BeaconingConfiguration"].readIfPresent(with: MediaTailorClientTypes.BeaconingConfiguration.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.PrefetchConsumption {
+
+    static func write(value: MediaTailorClientTypes.PrefetchConsumption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvailMatchingCriteria"].writeList(value.availMatchingCriteria, memberWritingClosure: MediaTailorClientTypes.AvailMatchingCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PrefetchConsumption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.PrefetchConsumption()
+        value.availMatchingCriteria = try reader["AvailMatchingCriteria"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.AvailMatchingCriteria.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.PrefetchRetrieval {
+
+    static func write(value: MediaTailorClientTypes.PrefetchRetrieval?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DynamicVariables"].writeMap(value.dynamicVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["TrafficShapingRetrievalWindow"].write(value.trafficShapingRetrievalWindow, with: MediaTailorClientTypes.TrafficShapingRetrievalWindow.write(value:to:))
+        try writer["TrafficShapingTpsConfiguration"].write(value.trafficShapingTpsConfiguration, with: MediaTailorClientTypes.TrafficShapingTpsConfiguration.write(value:to:))
+        try writer["TrafficShapingType"].write(value.trafficShapingType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PrefetchRetrieval {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.PrefetchRetrieval()
+        value.dynamicVariables = try reader["DynamicVariables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.trafficShapingType = try reader["TrafficShapingType"].readIfPresent()
+        value.trafficShapingRetrievalWindow = try reader["TrafficShapingRetrievalWindow"].readIfPresent(with: MediaTailorClientTypes.TrafficShapingRetrievalWindow.read(from:))
+        value.trafficShapingTpsConfiguration = try reader["TrafficShapingTpsConfiguration"].readIfPresent(with: MediaTailorClientTypes.TrafficShapingTpsConfiguration.read(from:))
         return value
     }
 }
@@ -6738,7 +9118,272 @@ extension MediaTailorClientTypes.PrefetchSchedule {
         value.name = try reader["Name"].readIfPresent() ?? ""
         value.playbackConfigurationName = try reader["PlaybackConfigurationName"].readIfPresent() ?? ""
         value.retrieval = try reader["Retrieval"].readIfPresent(with: MediaTailorClientTypes.PrefetchRetrieval.read(from:))
+        value.scheduleType = try reader["ScheduleType"].readIfPresent()
+        value.recurringPrefetchConfiguration = try reader["RecurringPrefetchConfiguration"].readIfPresent(with: MediaTailorClientTypes.RecurringPrefetchConfiguration.read(from:))
         value.streamId = try reader["StreamId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.PreRollAdDecisionServerConfiguration {
+
+    static func write(value: MediaTailorClientTypes.PreRollAdDecisionServerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["VastResponse"].write(value.vastResponse, with: MediaTailorClientTypes.PreRollVastResponse.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PreRollAdDecisionServerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.PreRollAdDecisionServerConfiguration()
+        value.vastResponse = try reader["VastResponse"].readIfPresent(with: MediaTailorClientTypes.PreRollVastResponse.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.PreRollVastResponse {
+
+    static func write(value: MediaTailorClientTypes.PreRollVastResponse?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdSequencingMode"].write(value.adSequencingMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.PreRollVastResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.PreRollVastResponse()
+        value.adSequencingMode = try reader["AdSequencingMode"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.RecurringConsumption {
+
+    static func write(value: MediaTailorClientTypes.RecurringConsumption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvailMatchingCriteria"].writeList(value.availMatchingCriteria, memberWritingClosure: MediaTailorClientTypes.AvailMatchingCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RetrievedAdExpirationSeconds"].write(value.retrievedAdExpirationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.RecurringConsumption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.RecurringConsumption()
+        value.retrievedAdExpirationSeconds = try reader["RetrievedAdExpirationSeconds"].readIfPresent()
+        value.availMatchingCriteria = try reader["AvailMatchingCriteria"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.AvailMatchingCriteria.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.RecurringPrefetchConfiguration {
+
+    static func write(value: MediaTailorClientTypes.RecurringPrefetchConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["RecurringConsumption"].write(value.recurringConsumption, with: MediaTailorClientTypes.RecurringConsumption.write(value:to:))
+        try writer["RecurringRetrieval"].write(value.recurringRetrieval, with: MediaTailorClientTypes.RecurringRetrieval.write(value:to:))
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.RecurringPrefetchConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.RecurringPrefetchConfiguration()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.recurringConsumption = try reader["RecurringConsumption"].readIfPresent(with: MediaTailorClientTypes.RecurringConsumption.read(from:))
+        value.recurringRetrieval = try reader["RecurringRetrieval"].readIfPresent(with: MediaTailorClientTypes.RecurringRetrieval.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.RecurringRetrieval {
+
+    static func write(value: MediaTailorClientTypes.RecurringRetrieval?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DelayAfterAvailEndSeconds"].write(value.delayAfterAvailEndSeconds)
+        try writer["DynamicVariables"].writeMap(value.dynamicVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TrafficShapingRetrievalWindow"].write(value.trafficShapingRetrievalWindow, with: MediaTailorClientTypes.TrafficShapingRetrievalWindow.write(value:to:))
+        try writer["TrafficShapingTpsConfiguration"].write(value.trafficShapingTpsConfiguration, with: MediaTailorClientTypes.TrafficShapingTpsConfiguration.write(value:to:))
+        try writer["TrafficShapingType"].write(value.trafficShapingType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.RecurringRetrieval {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.RecurringRetrieval()
+        value.dynamicVariables = try reader["DynamicVariables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.delayAfterAvailEndSeconds = try reader["DelayAfterAvailEndSeconds"].readIfPresent()
+        value.trafficShapingType = try reader["TrafficShapingType"].readIfPresent()
+        value.trafficShapingRetrievalWindow = try reader["TrafficShapingRetrievalWindow"].readIfPresent(with: MediaTailorClientTypes.TrafficShapingRetrievalWindow.read(from:))
+        value.trafficShapingTpsConfiguration = try reader["TrafficShapingTpsConfiguration"].readIfPresent(with: MediaTailorClientTypes.TrafficShapingTpsConfiguration.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.RequestOutputItem {
+
+    static func write(value: MediaTailorClientTypes.RequestOutputItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DashPlaylistSettings"].write(value.dashPlaylistSettings, with: MediaTailorClientTypes.DashPlaylistSettings.write(value:to:))
+        try writer["HlsPlaylistSettings"].write(value.hlsPlaylistSettings, with: MediaTailorClientTypes.HlsPlaylistSettings.write(value:to:))
+        try writer["ManifestName"].write(value.manifestName)
+        try writer["SourceGroup"].write(value.sourceGroup)
+    }
+}
+
+extension MediaTailorClientTypes.ResponseOutputItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ResponseOutputItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ResponseOutputItem()
+        value.dashPlaylistSettings = try reader["DashPlaylistSettings"].readIfPresent(with: MediaTailorClientTypes.DashPlaylistSettings.read(from:))
+        value.hlsPlaylistSettings = try reader["HlsPlaylistSettings"].readIfPresent(with: MediaTailorClientTypes.HlsPlaylistSettings.read(from:))
+        value.manifestName = try reader["ManifestName"].readIfPresent() ?? ""
+        value.playbackUrl = try reader["PlaybackUrl"].readIfPresent() ?? ""
+        value.dualStackPlaybackUrl = try reader["DualStackPlaybackUrl"].readIfPresent()
+        value.sourceGroup = try reader["SourceGroup"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.ScheduleAdBreak {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ScheduleAdBreak {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ScheduleAdBreak()
+        value.approximateDurationSeconds = try reader["ApproximateDurationSeconds"].readIfPresent()
+        value.approximateStartTime = try reader["ApproximateStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
+        value.vodSourceName = try reader["VodSourceName"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.ScheduleConfiguration {
+
+    static func write(value: MediaTailorClientTypes.ScheduleConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClipRange"].write(value.clipRange, with: MediaTailorClientTypes.ClipRange.write(value:to:))
+        try writer["Transition"].write(value.transition, with: MediaTailorClientTypes.Transition.write(value:to:))
+    }
+}
+
+extension MediaTailorClientTypes.ScheduleEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.ScheduleEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.ScheduleEntry()
+        value.approximateDurationSeconds = try reader["ApproximateDurationSeconds"].readIfPresent()
+        value.approximateStartTime = try reader["ApproximateStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.channelName = try reader["ChannelName"].readIfPresent() ?? ""
+        value.liveSourceName = try reader["LiveSourceName"].readIfPresent()
+        value.programName = try reader["ProgramName"].readIfPresent() ?? ""
+        value.scheduleAdBreaks = try reader["ScheduleAdBreaks"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.ScheduleAdBreak.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scheduleEntryType = try reader["ScheduleEntryType"].readIfPresent()
+        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent() ?? ""
+        value.vodSourceName = try reader["VodSourceName"].readIfPresent()
+        value.audiences = try reader["Audiences"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration {
+
+    static func write(value: MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["HeaderName"].write(value.headerName)
+        try writer["SecretArn"].write(value.secretArn)
+        try writer["SecretStringKey"].write(value.secretStringKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.SecretsManagerAccessTokenConfiguration()
+        value.headerName = try reader["HeaderName"].readIfPresent()
+        value.secretArn = try reader["SecretArn"].readIfPresent()
+        value.secretStringKey = try reader["SecretStringKey"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.SegmentationDescriptor {
+
+    static func write(value: MediaTailorClientTypes.SegmentationDescriptor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SegmentNum"].write(value.segmentNum)
+        try writer["SegmentationEventId"].write(value.segmentationEventId)
+        try writer["SegmentationTypeId"].write(value.segmentationTypeId)
+        try writer["SegmentationUpid"].write(value.segmentationUpid)
+        try writer["SegmentationUpidType"].write(value.segmentationUpidType)
+        try writer["SegmentsExpected"].write(value.segmentsExpected)
+        try writer["SubSegmentNum"].write(value.subSegmentNum)
+        try writer["SubSegmentsExpected"].write(value.subSegmentsExpected)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SegmentationDescriptor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.SegmentationDescriptor()
+        value.segmentationEventId = try reader["SegmentationEventId"].readIfPresent()
+        value.segmentationUpidType = try reader["SegmentationUpidType"].readIfPresent()
+        value.segmentationUpid = try reader["SegmentationUpid"].readIfPresent()
+        value.segmentationTypeId = try reader["SegmentationTypeId"].readIfPresent()
+        value.segmentNum = try reader["SegmentNum"].readIfPresent()
+        value.segmentsExpected = try reader["SegmentsExpected"].readIfPresent()
+        value.subSegmentNum = try reader["SubSegmentNum"].readIfPresent()
+        value.subSegmentsExpected = try reader["SubSegmentsExpected"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.SegmentDeliveryConfiguration {
+
+    static func write(value: MediaTailorClientTypes.SegmentDeliveryConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BaseUrl"].write(value.baseUrl)
+        try writer["Name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SegmentDeliveryConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.SegmentDeliveryConfiguration()
+        value.baseUrl = try reader["BaseUrl"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.SequentialExecutorConfiguration {
+
+    static func write(value: MediaTailorClientTypes.SequentialExecutorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FunctionList"].writeList(value.functionList, memberWritingClosure: MediaTailorClientTypes.FunctionRef.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Output"].writeMap(value.output, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Runtime"].write(value.runtime)
+        try writer["TimeoutMilliseconds"].write(value.timeoutMilliseconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SequentialExecutorConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.SequentialExecutorConfiguration()
+        value.runtime = try reader["Runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.output = try reader["Output"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.functionList = try reader["FunctionList"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.FunctionRef.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.timeoutMilliseconds = try reader["TimeoutMilliseconds"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.SlateSource {
+
+    static func write(value: MediaTailorClientTypes.SlateSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SourceLocationName"].write(value.sourceLocationName)
+        try writer["VodSourceName"].write(value.vodSourceName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SlateSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.SlateSource()
+        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent()
+        value.vodSourceName = try reader["VodSourceName"].readIfPresent()
         return value
     }
 }
@@ -6761,39 +9406,86 @@ extension MediaTailorClientTypes.SourceLocation {
     }
 }
 
-extension MediaTailorClientTypes.VodSource {
+extension MediaTailorClientTypes.SpliceInsertMessage {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.VodSource {
+    static func write(value: MediaTailorClientTypes.SpliceInsertMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvailNum"].write(value.availNum)
+        try writer["AvailsExpected"].write(value.availsExpected)
+        try writer["SpliceEventId"].write(value.spliceEventId)
+        try writer["UniqueProgramId"].write(value.uniqueProgramId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.SpliceInsertMessage {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MediaTailorClientTypes.VodSource()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.httpPackageConfigurations = try reader["HttpPackageConfigurations"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.HttpPackageConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent() ?? ""
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.vodSourceName = try reader["VodSourceName"].readIfPresent() ?? ""
+        var value = MediaTailorClientTypes.SpliceInsertMessage()
+        value.availNum = try reader["AvailNum"].readIfPresent()
+        value.availsExpected = try reader["AvailsExpected"].readIfPresent()
+        value.spliceEventId = try reader["SpliceEventId"].readIfPresent()
+        value.uniqueProgramId = try reader["UniqueProgramId"].readIfPresent()
         return value
     }
 }
 
-extension MediaTailorClientTypes.RequestOutputItem {
+extension MediaTailorClientTypes.TimeShiftConfiguration {
 
-    static func write(value: MediaTailorClientTypes.RequestOutputItem?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.TimeShiftConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DashPlaylistSettings"].write(value.dashPlaylistSettings, with: MediaTailorClientTypes.DashPlaylistSettings.write(value:to:))
-        try writer["HlsPlaylistSettings"].write(value.hlsPlaylistSettings, with: MediaTailorClientTypes.HlsPlaylistSettings.write(value:to:))
-        try writer["ManifestName"].write(value.manifestName)
-        try writer["SourceGroup"].write(value.sourceGroup)
+        try writer["MaxTimeDelaySeconds"].write(value.maxTimeDelaySeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.TimeShiftConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.TimeShiftConfiguration()
+        value.maxTimeDelaySeconds = try reader["MaxTimeDelaySeconds"].readIfPresent() ?? 0
+        return value
     }
 }
 
-extension MediaTailorClientTypes.ScheduleConfiguration {
+extension MediaTailorClientTypes.TimeSignalMessage {
 
-    static func write(value: MediaTailorClientTypes.ScheduleConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MediaTailorClientTypes.TimeSignalMessage?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ClipRange"].write(value.clipRange, with: MediaTailorClientTypes.ClipRange.write(value:to:))
-        try writer["Transition"].write(value.transition, with: MediaTailorClientTypes.Transition.write(value:to:))
+        try writer["SegmentationDescriptors"].writeList(value.segmentationDescriptors, memberWritingClosure: MediaTailorClientTypes.SegmentationDescriptor.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.TimeSignalMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.TimeSignalMessage()
+        value.segmentationDescriptors = try reader["SegmentationDescriptors"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.SegmentationDescriptor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.TrafficShapingRetrievalWindow {
+
+    static func write(value: MediaTailorClientTypes.TrafficShapingRetrievalWindow?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RetrievalWindowDurationSeconds"].write(value.retrievalWindowDurationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.TrafficShapingRetrievalWindow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.TrafficShapingRetrievalWindow()
+        value.retrievalWindowDurationSeconds = try reader["RetrievalWindowDurationSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.TrafficShapingTpsConfiguration {
+
+    static func write(value: MediaTailorClientTypes.TrafficShapingTpsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PeakConcurrentUsers"].write(value.peakConcurrentUsers)
+        try writer["PeakTps"].write(value.peakTps)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.TrafficShapingTpsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.TrafficShapingTpsConfiguration()
+        value.peakTps = try reader["PeakTps"].readIfPresent()
+        value.peakConcurrentUsers = try reader["PeakConcurrentUsers"].readIfPresent()
+        return value
     }
 }
 
@@ -6806,15 +9498,6 @@ extension MediaTailorClientTypes.Transition {
         try writer["RelativeProgram"].write(value.relativeProgram)
         try writer["ScheduledStartTimeMillis"].write(value.scheduledStartTimeMillis)
         try writer["Type"].write(value.type)
-    }
-}
-
-extension MediaTailorClientTypes.DashConfigurationForPut {
-
-    static func write(value: MediaTailorClientTypes.DashConfigurationForPut?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MpdLocation"].write(value.mpdLocation)
-        try writer["OriginManifestType"].write(value.originManifestType)
     }
 }
 
@@ -6833,6 +9516,87 @@ extension MediaTailorClientTypes.UpdateProgramTransition {
         guard let value else { return }
         try writer["DurationMillis"].write(value.durationMillis)
         try writer["ScheduledStartTimeMillis"].write(value.scheduledStartTimeMillis)
+    }
+}
+
+extension MediaTailorClientTypes.VastRequestConfiguration {
+
+    static func write(value: MediaTailorClientTypes.VastRequestConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body)
+        try writer["Cache"].write(value.cache, with: MediaTailorClientTypes.HttpRequestCacheConfiguration.write(value:to:))
+        try writer["Headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MethodType"].write(value.methodType)
+        try writer["Output"].writeMap(value.output, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RequestTimeoutMilliseconds"].write(value.requestTimeoutMilliseconds)
+        try writer["Runtime"].write(value.runtime)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.VastRequestConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.VastRequestConfiguration()
+        value.runtime = try reader["Runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.output = try reader["Output"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.methodType = try reader["MethodType"].readIfPresent() ?? .sdkUnknown("")
+        value.requestTimeoutMilliseconds = try reader["RequestTimeoutMilliseconds"].readIfPresent() ?? 0
+        value.url = try reader["Url"].readIfPresent() ?? ""
+        value.body = try reader["Body"].readIfPresent()
+        value.headers = try reader["Headers"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.cache = try reader["Cache"].readIfPresent(with: MediaTailorClientTypes.HttpRequestCacheConfiguration.read(from:))
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.VastResponse {
+
+    static func write(value: MediaTailorClientTypes.VastResponse?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdSequencingMode"].write(value.adSequencingMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.VastResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.VastResponse()
+        value.adSequencingMode = try reader["AdSequencingMode"].readIfPresent()
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.VodSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.VodSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.VodSource()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.httpPackageConfigurations = try reader["HttpPackageConfigurations"].readListIfPresent(memberReadingClosure: MediaTailorClientTypes.HttpPackageConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sourceLocationName = try reader["SourceLocationName"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.vodSourceName = try reader["VodSourceName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MediaTailorClientTypes.YieldOptimizationConfiguration {
+
+    static func write(value: MediaTailorClientTypes.YieldOptimizationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MinimumUnfilledDuration"].write(value.minimumUnfilledDuration)
+        try writer["OpenRtbTemplate"].write(value.openRtbTemplate)
+        try writer["PublisherId"].write(value.publisherId)
+        try writer["Region"].write(value.region)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MediaTailorClientTypes.YieldOptimizationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MediaTailorClientTypes.YieldOptimizationConfiguration()
+        value.minimumUnfilledDuration = try reader["MinimumUnfilledDuration"].readIfPresent() ?? 0
+        value.publisherId = try reader["PublisherId"].readIfPresent() ?? ""
+        value.region = try reader["Region"].readIfPresent() ?? .sdkUnknown("")
+        value.openRtbTemplate = try reader["OpenRtbTemplate"].readIfPresent() ?? ""
+        return value
     }
 }
 

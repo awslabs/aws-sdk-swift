@@ -23,14 +23,51 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
-/// An internal error has occurred. Retry your request, but if the problem persists, contact us with details by posting a question on [re:Post](https://repost.aws/).
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension LaunchWizardClientTypes {
 
-    public struct Properties {
+    /// The deployment must be initiated from a delegated administrator account for the specified service principal.
+    public struct DelegatedAdminConstraint: Swift.Sendable {
+        /// The service principal for which the account must be a delegated administrator. For example, stacksets.cloudformation.amazonaws.com.
+        /// This member is required.
+        public var servicePrincipal: Swift.String?
+
+        public init(
+            servicePrincipal: Swift.String? = nil
+        ) {
+            self.servicePrincipal = servicePrincipal
+        }
+    }
+}
+
+extension LaunchWizardClientTypes {
+
+    /// The deployment must be initiated from the AWS Organizations management account.
+    public struct ManagementAccountConstraint: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension LaunchWizardClientTypes {
+
+    /// A constraint on which AWS account a deployment can be initiated from. Specify one of the supported constraint types.
+    public enum AccountConstraint: Swift.Sendable {
+        /// The deployment must be initiated from the AWS Organizations management account.
+        case managementaccount(LaunchWizardClientTypes.ManagementAccountConstraint)
+        /// The deployment must be initiated from a delegated administrator account for the specified service principal.
+        case delegatedadmin(LaunchWizardClientTypes.DelegatedAdminConstraint)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// An internal error has occurred. Retry your request, but if the problem persists, contact us with details by posting a question on [re:Post](https://repost.aws/).
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,22 +76,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded an Launch Wizard resource limit. For example, you might have too many deployments in progress.
-public struct ResourceLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -63,22 +99,21 @@ public struct ResourceLimitException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified workload or deployment resource can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -87,22 +122,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -111,14 +145,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -148,8 +181,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         specifications: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workloadName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentPatternName = deploymentPatternName
         self.dryRun = dryRun
         self.name = name
@@ -170,8 +202,7 @@ public struct CreateDeploymentOutput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -183,8 +214,7 @@ public struct DeleteDeploymentInput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -200,6 +230,11 @@ extension LaunchWizardClientTypes {
         case deleteInProgress
         case failed
         case inProgress
+        case updateCompleted
+        case updateFailed
+        case updateInProgress
+        case updateRollbackCompleted
+        case updateRollbackFailed
         case validating
         case sdkUnknown(Swift.String)
 
@@ -213,6 +248,11 @@ extension LaunchWizardClientTypes {
                 .deleteInProgress,
                 .failed,
                 .inProgress,
+                .updateCompleted,
+                .updateFailed,
+                .updateInProgress,
+                .updateRollbackCompleted,
+                .updateRollbackFailed,
                 .validating
             ]
         }
@@ -232,6 +272,11 @@ extension LaunchWizardClientTypes {
             case .deleteInProgress: return "DELETE_IN_PROGRESS"
             case .failed: return "FAILED"
             case .inProgress: return "IN_PROGRESS"
+            case .updateCompleted: return "UPDATE_COMPLETED"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updateInProgress: return "UPDATE_IN_PROGRESS"
+            case .updateRollbackCompleted: return "UPDATE_ROLLBACK_COMPLETED"
+            case .updateRollbackFailed: return "UPDATE_ROLLBACK_FAILED"
             case .validating: return "VALIDATING"
             case let .sdkUnknown(s): return s
             }
@@ -248,8 +293,7 @@ public struct DeleteDeploymentOutput: Swift.Sendable {
     public init(
         status: LaunchWizardClientTypes.DeploymentStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.statusReason = statusReason
     }
@@ -268,8 +312,7 @@ public struct ListDeploymentEventsInput: Swift.Sendable {
         deploymentId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -329,6 +372,8 @@ extension LaunchWizardClientTypes {
     public struct DeploymentEventDataSummary: Swift.Sendable {
         /// The description of the deployment event.
         public var description: Swift.String?
+        /// A map of metadata key-value pairs associated with a deployment event. For error detection events, contains workload context and log excerpts used for troubleshooting.
+        public var metadata: [Swift.String: Swift.String]?
         /// The name of the deployment event.
         public var name: Swift.String?
         /// The status of the deployment event.
@@ -340,13 +385,14 @@ extension LaunchWizardClientTypes {
 
         public init(
             description: Swift.String? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
             status: LaunchWizardClientTypes.EventStatus? = nil,
             statusReason: Swift.String? = nil,
             timestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.description = description
+            self.metadata = metadata
             self.name = name
             self.status = status
             self.statusReason = statusReason
@@ -364,8 +410,7 @@ public struct ListDeploymentEventsOutput: Swift.Sendable {
     public init(
         deploymentEvents: [LaunchWizardClientTypes.DeploymentEventDataSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentEvents = deploymentEvents
         self.nextToken = nextToken
     }
@@ -378,8 +423,7 @@ public struct GetDeploymentInput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -396,6 +440,8 @@ extension LaunchWizardClientTypes {
         public var deploymentArn: Swift.String?
         /// The ID of the deployment.
         public var id: Swift.String?
+        /// The time the deployment was last modified.
+        public var modifiedAt: Foundation.Date?
         /// The name of the deployment.
         public var name: Swift.String?
         /// The pattern name of the deployment.
@@ -416,6 +462,7 @@ extension LaunchWizardClientTypes {
             deletedAt: Foundation.Date? = nil,
             deploymentArn: Swift.String? = nil,
             id: Swift.String? = nil,
+            modifiedAt: Foundation.Date? = nil,
             name: Swift.String? = nil,
             patternName: Swift.String? = nil,
             resourceGroup: Swift.String? = nil,
@@ -423,12 +470,12 @@ extension LaunchWizardClientTypes {
             status: LaunchWizardClientTypes.DeploymentStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.deletedAt = deletedAt
             self.deploymentArn = deploymentArn
             self.id = id
+            self.modifiedAt = modifiedAt
             self.name = name
             self.patternName = patternName
             self.resourceGroup = resourceGroup
@@ -442,7 +489,7 @@ extension LaunchWizardClientTypes {
 
 extension LaunchWizardClientTypes.DeploymentData: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DeploymentData(createdAt: \(Swift.String(describing: createdAt)), deletedAt: \(Swift.String(describing: deletedAt)), deploymentArn: \(Swift.String(describing: deploymentArn)), id: \(Swift.String(describing: id)), name: \(Swift.String(describing: name)), patternName: \(Swift.String(describing: patternName)), resourceGroup: \(Swift.String(describing: resourceGroup)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), workloadName: \(Swift.String(describing: workloadName)), specifications: \"CONTENT_REDACTED\")"}
+        "DeploymentData(createdAt: \(Swift.String(describing: createdAt)), deletedAt: \(Swift.String(describing: deletedAt)), deploymentArn: \(Swift.String(describing: deploymentArn)), id: \(Swift.String(describing: id)), modifiedAt: \(Swift.String(describing: modifiedAt)), name: \(Swift.String(describing: name)), patternName: \(Swift.String(describing: patternName)), resourceGroup: \(Swift.String(describing: resourceGroup)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), workloadName: \(Swift.String(describing: workloadName)), specifications: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetDeploymentOutput: Swift.Sendable {
@@ -451,8 +498,7 @@ public struct GetDeploymentOutput: Swift.Sendable {
 
     public init(
         deployment: LaunchWizardClientTypes.DeploymentData? = nil
-    )
-    {
+    ) {
         self.deployment = deployment
     }
 }
@@ -498,8 +544,7 @@ extension LaunchWizardClientTypes {
         public init(
             name: LaunchWizardClientTypes.DeploymentFilterKey? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -522,8 +567,7 @@ public struct ListDeploymentsInput: Swift.Sendable {
         filters: [LaunchWizardClientTypes.DeploymentFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -538,6 +582,8 @@ extension LaunchWizardClientTypes {
         public var createdAt: Foundation.Date?
         /// The ID of the deployment.
         public var id: Swift.String?
+        /// The time the deployment was last modified.
+        public var modifiedAt: Foundation.Date?
         /// The name of the deployment
         public var name: Swift.String?
         /// The name of the workload deployment pattern.
@@ -550,14 +596,15 @@ extension LaunchWizardClientTypes {
         public init(
             createdAt: Foundation.Date? = nil,
             id: Swift.String? = nil,
+            modifiedAt: Foundation.Date? = nil,
             name: Swift.String? = nil,
             patternName: Swift.String? = nil,
             status: LaunchWizardClientTypes.DeploymentStatus? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.id = id
+            self.modifiedAt = modifiedAt
             self.name = name
             self.patternName = patternName
             self.status = status
@@ -575,10 +622,58 @@ public struct ListDeploymentsOutput: Swift.Sendable {
     public init(
         deployments: [LaunchWizardClientTypes.DeploymentDataSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deployments = deployments
         self.nextToken = nextToken
+    }
+}
+
+public struct UpdateDeploymentInput: Swift.Sendable {
+    /// The ID of the deployment.
+    /// This member is required.
+    public var deploymentId: Swift.String?
+    /// The name of the deployment pattern version.
+    public var deploymentPatternVersionName: Swift.String?
+    /// Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. If you have the required permissions, the error response is DryRunOperation. Otherwise, it is UnauthorizedOperation.
+    public var dryRun: Swift.Bool?
+    /// Forces the update even if validation warnings are present.
+    public var force: Swift.Bool?
+    /// The settings specified for the deployment. These settings define how to deploy and configure your resources created by the deployment. For more information about the specifications required for creating a deployment for a SAP workload, see [SAP deployment specifications](https://docs.aws.amazon.com/launchwizard/latest/APIReference/launch-wizard-specifications-sap.html). To retrieve the specifications required to create a deployment for other workloads, use the [GetWorkloadDeploymentPattern](https://docs.aws.amazon.com/launchwizard/latest/APIReference/API_GetWorkloadDeploymentPattern.html) operation.
+    /// This member is required.
+    public var specifications: [Swift.String: Swift.String]?
+    /// The name of the workload version.
+    public var workloadVersionName: Swift.String?
+
+    public init(
+        deploymentId: Swift.String? = nil,
+        deploymentPatternVersionName: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        force: Swift.Bool? = nil,
+        specifications: [Swift.String: Swift.String]? = nil,
+        workloadVersionName: Swift.String? = nil
+    ) {
+        self.deploymentId = deploymentId
+        self.deploymentPatternVersionName = deploymentPatternVersionName
+        self.dryRun = dryRun
+        self.force = force
+        self.specifications = specifications
+        self.workloadVersionName = workloadVersionName
+    }
+}
+
+extension UpdateDeploymentInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateDeploymentInput(deploymentId: \(Swift.String(describing: deploymentId)), deploymentPatternVersionName: \(Swift.String(describing: deploymentPatternVersionName)), dryRun: \(Swift.String(describing: dryRun)), force: \(Swift.String(describing: force)), workloadVersionName: \(Swift.String(describing: workloadVersionName)), specifications: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateDeploymentOutput: Swift.Sendable {
+    /// The deployment.
+    public var deployment: LaunchWizardClientTypes.DeploymentDataSummary?
+
+    public init(
+        deployment: LaunchWizardClientTypes.DeploymentDataSummary? = nil
+    ) {
+        self.deployment = deployment
     }
 }
 
@@ -597,12 +692,166 @@ extension LaunchWizardClientTypes {
             comparator: Swift.String? = nil,
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.name = name
             self.value = value
         }
+    }
+}
+
+public struct GetDeploymentPatternVersionInput: Swift.Sendable {
+    /// The name of the deployment pattern. You can use the [ListWorkloadDeploymentPatterns](https://docs.aws.amazon.com/launchwizard/latest/APIReference/API_ListWorkloadDeploymentPatterns.html) operation to discover supported values for this parameter.
+    /// This member is required.
+    public var deploymentPatternName: Swift.String?
+    /// The name of the deployment pattern version.
+    /// This member is required.
+    public var deploymentPatternVersionName: Swift.String?
+    /// The name of the workload. You can use the [ListWorkloads](https://docs.aws.amazon.com/launchwizard/latest/APIReference/API_ListWorkloads.html) operation to discover supported values for this parameter.
+    /// This member is required.
+    public var workloadName: Swift.String?
+
+    public init(
+        deploymentPatternName: Swift.String? = nil,
+        deploymentPatternVersionName: Swift.String? = nil,
+        workloadName: Swift.String? = nil
+    ) {
+        self.deploymentPatternName = deploymentPatternName
+        self.deploymentPatternVersionName = deploymentPatternVersionName
+        self.workloadName = workloadName
+    }
+}
+
+extension LaunchWizardClientTypes {
+
+    /// Describes a deployment pattern version summary.
+    public struct DeploymentPatternVersionDataSummary: Swift.Sendable {
+        /// The name of the deployment pattern.
+        public var deploymentPatternName: Swift.String?
+        /// The name of the deployment pattern version.
+        public var deploymentPatternVersionName: Swift.String?
+        /// The description of the deployment pattern version.
+        public var description: Swift.String?
+        /// The URL of the documentation for the deployment pattern version.
+        public var documentationUrl: Swift.String?
+        /// The name of the workload.
+        public var workloadName: Swift.String?
+
+        public init(
+            deploymentPatternName: Swift.String? = nil,
+            deploymentPatternVersionName: Swift.String? = nil,
+            description: Swift.String? = nil,
+            documentationUrl: Swift.String? = nil,
+            workloadName: Swift.String? = nil
+        ) {
+            self.deploymentPatternName = deploymentPatternName
+            self.deploymentPatternVersionName = deploymentPatternVersionName
+            self.description = description
+            self.documentationUrl = documentationUrl
+            self.workloadName = workloadName
+        }
+    }
+}
+
+public struct GetDeploymentPatternVersionOutput: Swift.Sendable {
+    /// The deployment pattern version.
+    public var deploymentPatternVersion: LaunchWizardClientTypes.DeploymentPatternVersionDataSummary?
+
+    public init(
+        deploymentPatternVersion: LaunchWizardClientTypes.DeploymentPatternVersionDataSummary? = nil
+    ) {
+        self.deploymentPatternVersion = deploymentPatternVersion
+    }
+}
+
+extension LaunchWizardClientTypes {
+
+    public enum DeploymentPatternVersionFilterKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deploymentPatternVersionName
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentPatternVersionFilterKey] {
+            return [
+                .deploymentPatternVersionName
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deploymentPatternVersionName: return "updateFromVersion"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LaunchWizardClientTypes {
+
+    /// A filter for deployment pattern versions. Use this filter to specify criteria for querying deployment pattern versions in Launch Wizard.
+    public struct DeploymentPatternVersionFilter: Swift.Sendable {
+        /// The name of the filter attribute. Specifies which attribute to filter on when querying deployment pattern versions.
+        /// This member is required.
+        public var name: LaunchWizardClientTypes.DeploymentPatternVersionFilterKey?
+        /// The values to filter by. Contains the specific values to match against when filtering deployment pattern versions.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            name: LaunchWizardClientTypes.DeploymentPatternVersionFilterKey? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+public struct ListDeploymentPatternVersionsInput: Swift.Sendable {
+    /// The name of the deployment pattern. You can use the [ListWorkloadDeploymentPatterns](https://docs.aws.amazon.com/launchwizard/latest/APIReference/API_ListWorkloadDeploymentPatterns.html) operation to discover supported values for this parameter.
+    /// This member is required.
+    public var deploymentPatternName: Swift.String?
+    /// Filters to apply when listing deployment pattern versions.
+    public var filters: [LaunchWizardClientTypes.DeploymentPatternVersionFilter]?
+    /// The maximum number of deployment pattern versions to list.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results.
+    public var nextToken: Swift.String?
+    /// The name of the workload. You can use the [ListWorkloads](https://docs.aws.amazon.com/launchwizard/latest/APIReference/API_ListWorkloads.html) operation to discover supported values for this parameter.
+    /// This member is required.
+    public var workloadName: Swift.String?
+
+    public init(
+        deploymentPatternName: Swift.String? = nil,
+        filters: [LaunchWizardClientTypes.DeploymentPatternVersionFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        workloadName: Swift.String? = nil
+    ) {
+        self.deploymentPatternName = deploymentPatternName
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.workloadName = workloadName
+    }
+}
+
+public struct ListDeploymentPatternVersionsOutput: Swift.Sendable {
+    /// The deployment pattern versions.
+    public var deploymentPatternVersions: [LaunchWizardClientTypes.DeploymentPatternVersionDataSummary]?
+    /// The token for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        deploymentPatternVersions: [LaunchWizardClientTypes.DeploymentPatternVersionDataSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.deploymentPatternVersions = deploymentPatternVersions
+        self.nextToken = nextToken
     }
 }
 
@@ -627,8 +876,7 @@ extension LaunchWizardClientTypes {
             description: Swift.String? = nil,
             name: Swift.String? = nil,
             `required`: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowedValues = allowedValues
             self.conditionals = conditionals
             self.description = description
@@ -645,8 +893,7 @@ public struct GetWorkloadInput: Swift.Sendable {
 
     public init(
         workloadName: Swift.String? = nil
-    )
-    {
+    ) {
         self.workloadName = workloadName
     }
 }
@@ -690,6 +937,8 @@ extension LaunchWizardClientTypes {
 
     /// Describes a workload.
     public struct WorkloadData: Swift.Sendable {
+        /// Optional list of constraints describing what kind of AWS account is allowed to deploy this workload or deployment pattern. Within a single list the semantics are OR: an account satisfies the list if it satisfies any entry. Workload-level and pattern-level lists combine with AND at deployment time. An absent or empty list at this level means no constraint at this level.
+        public var accountConstraints: [LaunchWizardClientTypes.AccountConstraint]?
         /// The description of a workload.
         public var description: Swift.String?
         /// The display name of a workload.
@@ -698,7 +947,7 @@ extension LaunchWizardClientTypes {
         public var documentationUrl: Swift.String?
         /// The URL of a workload icon.
         public var iconUrl: Swift.String?
-        /// The status of a workload.
+        /// The status of a workload. You can list deployments in the DISABLED status.
         public var status: LaunchWizardClientTypes.WorkloadStatus?
         /// The message about a workload's status.
         public var statusMessage: Swift.String?
@@ -706,6 +955,7 @@ extension LaunchWizardClientTypes {
         public var workloadName: Swift.String?
 
         public init(
+            accountConstraints: [LaunchWizardClientTypes.AccountConstraint]? = nil,
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             documentationUrl: Swift.String? = nil,
@@ -713,8 +963,8 @@ extension LaunchWizardClientTypes {
             status: LaunchWizardClientTypes.WorkloadStatus? = nil,
             statusMessage: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accountConstraints = accountConstraints
             self.description = description
             self.displayName = displayName
             self.documentationUrl = documentationUrl
@@ -732,8 +982,7 @@ public struct GetWorkloadOutput: Swift.Sendable {
 
     public init(
         workload: LaunchWizardClientTypes.WorkloadData? = nil
-    )
-    {
+    ) {
         self.workload = workload
     }
 }
@@ -749,8 +998,7 @@ public struct GetWorkloadDeploymentPatternInput: Swift.Sendable {
     public init(
         deploymentPatternName: Swift.String? = nil,
         workloadName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentPatternName = deploymentPatternName
         self.workloadName = workloadName
     }
@@ -795,8 +1043,12 @@ extension LaunchWizardClientTypes {
 
     /// The data that details a workload deployment pattern.
     public struct WorkloadDeploymentPatternData: Swift.Sendable {
+        /// Optional list of constraints describing what kind of AWS account is allowed to deploy this workload or deployment pattern. Within a single list the semantics are OR: an account satisfies the list if it satisfies any entry. Workload-level and pattern-level lists combine with AND at deployment time. An absent or empty list at this level means no constraint at this level.
+        public var accountConstraints: [LaunchWizardClientTypes.AccountConstraint]?
         /// The name of the deployment pattern.
         public var deploymentPatternName: Swift.String?
+        /// The version name of the deployment pattern.
+        public var deploymentPatternVersionName: Swift.String?
         /// The description of the deployment pattern.
         public var description: Swift.String?
         /// The display name of the deployment pattern.
@@ -813,7 +1065,9 @@ extension LaunchWizardClientTypes {
         public var workloadVersionName: Swift.String?
 
         public init(
+            accountConstraints: [LaunchWizardClientTypes.AccountConstraint]? = nil,
             deploymentPatternName: Swift.String? = nil,
+            deploymentPatternVersionName: Swift.String? = nil,
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             specifications: [LaunchWizardClientTypes.DeploymentSpecificationsField]? = nil,
@@ -821,9 +1075,10 @@ extension LaunchWizardClientTypes {
             statusMessage: Swift.String? = nil,
             workloadName: Swift.String? = nil,
             workloadVersionName: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accountConstraints = accountConstraints
             self.deploymentPatternName = deploymentPatternName
+            self.deploymentPatternVersionName = deploymentPatternVersionName
             self.description = description
             self.displayName = displayName
             self.specifications = specifications
@@ -841,8 +1096,7 @@ public struct GetWorkloadDeploymentPatternOutput: Swift.Sendable {
 
     public init(
         workloadDeploymentPattern: LaunchWizardClientTypes.WorkloadDeploymentPatternData? = nil
-    )
-    {
+    ) {
         self.workloadDeploymentPattern = workloadDeploymentPattern
     }
 }
@@ -854,8 +1108,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -866,8 +1119,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -883,8 +1135,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -906,8 +1157,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -927,8 +1177,7 @@ public struct ListWorkloadsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -938,17 +1187,24 @@ extension LaunchWizardClientTypes {
 
     /// Describes workload data.
     public struct WorkloadDataSummary: Swift.Sendable {
+        /// Optional list of constraints describing what kind of AWS account is allowed to deploy this workload or deployment pattern. Within a single list the semantics are OR: an account satisfies the list if it satisfies any entry. Workload-level and pattern-level lists combine with AND at deployment time. An absent or empty list at this level means no constraint at this level.
+        public var accountConstraints: [LaunchWizardClientTypes.AccountConstraint]?
         /// The display name of the workload data.
         public var displayName: Swift.String?
+        /// The status of the workload.
+        public var status: LaunchWizardClientTypes.WorkloadStatus?
         /// The name of the workload.
         public var workloadName: Swift.String?
 
         public init(
+            accountConstraints: [LaunchWizardClientTypes.AccountConstraint]? = nil,
             displayName: Swift.String? = nil,
+            status: LaunchWizardClientTypes.WorkloadStatus? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accountConstraints = accountConstraints
             self.displayName = displayName
+            self.status = status
             self.workloadName = workloadName
         }
     }
@@ -963,8 +1219,7 @@ public struct ListWorkloadsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workloads: [LaunchWizardClientTypes.WorkloadDataSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workloads = workloads
     }
@@ -983,8 +1238,7 @@ public struct ListWorkloadDeploymentPatternsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workloadName = workloadName
@@ -995,8 +1249,12 @@ extension LaunchWizardClientTypes {
 
     /// Describes a workload deployment pattern.
     public struct WorkloadDeploymentPatternDataSummary: Swift.Sendable {
+        /// Optional list of constraints describing what kind of AWS account is allowed to deploy this workload or deployment pattern. Within a single list the semantics are OR: an account satisfies the list if it satisfies any entry. Workload-level and pattern-level lists combine with AND at deployment time. An absent or empty list at this level means no constraint at this level.
+        public var accountConstraints: [LaunchWizardClientTypes.AccountConstraint]?
         /// The name of a workload deployment pattern.
         public var deploymentPatternName: Swift.String?
+        /// The version name of a workload deployment pattern.
+        public var deploymentPatternVersionName: Swift.String?
         /// The description of a workload deployment pattern.
         public var description: Swift.String?
         /// The display name of a workload deployment pattern.
@@ -1011,16 +1269,19 @@ extension LaunchWizardClientTypes {
         public var workloadVersionName: Swift.String?
 
         public init(
+            accountConstraints: [LaunchWizardClientTypes.AccountConstraint]? = nil,
             deploymentPatternName: Swift.String? = nil,
+            deploymentPatternVersionName: Swift.String? = nil,
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             status: LaunchWizardClientTypes.WorkloadDeploymentPatternStatus? = nil,
             statusMessage: Swift.String? = nil,
             workloadName: Swift.String? = nil,
             workloadVersionName: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accountConstraints = accountConstraints
             self.deploymentPatternName = deploymentPatternName
+            self.deploymentPatternVersionName = deploymentPatternVersionName
             self.description = description
             self.displayName = displayName
             self.status = status
@@ -1040,8 +1301,7 @@ public struct ListWorkloadDeploymentPatternsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workloadDeploymentPatterns: [LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workloadDeploymentPatterns = workloadDeploymentPatterns
     }
@@ -1068,6 +1328,13 @@ extension GetDeploymentInput {
     }
 }
 
+extension GetDeploymentPatternVersionInput {
+
+    static func urlPathProvider(_ value: GetDeploymentPatternVersionInput) -> Swift.String? {
+        return "/getDeploymentPatternVersion"
+    }
+}
+
 extension GetWorkloadInput {
 
     static func urlPathProvider(_ value: GetWorkloadInput) -> Swift.String? {
@@ -1086,6 +1353,13 @@ extension ListDeploymentEventsInput {
 
     static func urlPathProvider(_ value: ListDeploymentEventsInput) -> Swift.String? {
         return "/listDeploymentEvents"
+    }
+}
+
+extension ListDeploymentPatternVersionsInput {
+
+    static func urlPathProvider(_ value: ListDeploymentPatternVersionsInput) -> Swift.String? {
+        return "/listDeploymentPatternVersions"
     }
 }
 
@@ -1156,6 +1430,13 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateDeploymentInput {
+
+    static func urlPathProvider(_ value: UpdateDeploymentInput) -> Swift.String? {
+        return "/updateDeployment"
+    }
+}
+
 extension CreateDeploymentInput {
 
     static func write(value: CreateDeploymentInput?, to writer: SmithyJSON.Writer) throws {
@@ -1185,6 +1466,16 @@ extension GetDeploymentInput {
     }
 }
 
+extension GetDeploymentPatternVersionInput {
+
+    static func write(value: GetDeploymentPatternVersionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deploymentPatternName"].write(value.deploymentPatternName)
+        try writer["deploymentPatternVersionName"].write(value.deploymentPatternVersionName)
+        try writer["workloadName"].write(value.workloadName)
+    }
+}
+
 extension GetWorkloadInput {
 
     static func write(value: GetWorkloadInput?, to writer: SmithyJSON.Writer) throws {
@@ -1209,6 +1500,18 @@ extension ListDeploymentEventsInput {
         try writer["deploymentId"].write(value.deploymentId)
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListDeploymentPatternVersionsInput {
+
+    static func write(value: ListDeploymentPatternVersionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deploymentPatternName"].write(value.deploymentPatternName)
+        try writer["filters"].writeList(value.filters, memberWritingClosure: LaunchWizardClientTypes.DeploymentPatternVersionFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["workloadName"].write(value.workloadName)
     }
 }
 
@@ -1249,6 +1552,19 @@ extension TagResourceInput {
     }
 }
 
+extension UpdateDeploymentInput {
+
+    static func write(value: UpdateDeploymentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deploymentId"].write(value.deploymentId)
+        try writer["deploymentPatternVersionName"].write(value.deploymentPatternVersionName)
+        try writer["dryRun"].write(value.dryRun)
+        try writer["force"].write(value.force)
+        try writer["specifications"].writeMap(value.specifications, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["workloadVersionName"].write(value.workloadVersionName)
+    }
+}
+
 extension CreateDeploymentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDeploymentOutput {
@@ -1286,6 +1602,18 @@ extension GetDeploymentOutput {
     }
 }
 
+extension GetDeploymentPatternVersionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDeploymentPatternVersionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDeploymentPatternVersionOutput()
+        value.deploymentPatternVersion = try reader["deploymentPatternVersion"].readIfPresent(with: LaunchWizardClientTypes.DeploymentPatternVersionDataSummary.read(from:))
+        return value
+    }
+}
+
 extension GetWorkloadOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkloadOutput {
@@ -1318,6 +1646,19 @@ extension ListDeploymentEventsOutput {
         let reader = responseReader
         var value = ListDeploymentEventsOutput()
         value.deploymentEvents = try reader["deploymentEvents"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.DeploymentEventDataSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListDeploymentPatternVersionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDeploymentPatternVersionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDeploymentPatternVersionsOutput()
+        value.deploymentPatternVersions = try reader["deploymentPatternVersions"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.DeploymentPatternVersionDataSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
@@ -1388,12 +1729,24 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateDeploymentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDeploymentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateDeploymentOutput()
+        value.deployment = try reader["deployment"].readIfPresent(with: LaunchWizardClientTypes.DeploymentDataSummary.read(from:))
+        return value
+    }
+}
+
 enum CreateDeploymentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1410,7 +1763,7 @@ enum DeleteDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1427,7 +1780,7 @@ enum GetDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1438,12 +1791,27 @@ enum GetDeploymentOutputError {
     }
 }
 
+enum GetDeploymentPatternVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetWorkloadOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1459,7 +1827,7 @@ enum GetWorkloadDeploymentPatternOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1475,7 +1843,23 @@ enum ListDeploymentEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDeploymentPatternVersionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1491,7 +1875,7 @@ enum ListDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1506,7 +1890,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1522,7 +1906,7 @@ enum ListWorkloadDeploymentPatternsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1538,7 +1922,7 @@ enum ListWorkloadsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1553,7 +1937,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1569,7 +1953,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1580,22 +1964,26 @@ enum UntagResourceOutputError {
     }
 }
 
-extension ValidationException {
+enum UpdateDeploymentOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceLimitException": return try ResourceLimitException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1608,7 +1996,7 @@ extension InternalServerException {
 
 extension ResourceLimitException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceLimitException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceLimitException {
         let reader = baseError.errorBodyReader
         var value = ResourceLimitException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1621,13 +2009,64 @@ extension ResourceLimitException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension LaunchWizardClientTypes.AccountConstraint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.AccountConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "managementAccount":
+                return .managementaccount(try reader["managementAccount"].read(with: LaunchWizardClientTypes.ManagementAccountConstraint.read(from:)))
+            case "delegatedAdmin":
+                return .delegatedadmin(try reader["delegatedAdmin"].read(with: LaunchWizardClientTypes.DelegatedAdminConstraint.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension LaunchWizardClientTypes.DelegatedAdminConstraint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DelegatedAdminConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LaunchWizardClientTypes.DelegatedAdminConstraint()
+        value.servicePrincipal = try reader["servicePrincipal"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LaunchWizardClientTypes.DeploymentConditionalField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentConditionalField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LaunchWizardClientTypes.DeploymentConditionalField()
+        value.name = try reader["name"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        value.comparator = try reader["comparator"].readIfPresent()
         return value
     }
 }
@@ -1643,6 +2082,7 @@ extension LaunchWizardClientTypes.DeploymentData {
         value.patternName = try reader["patternName"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.specifications = try reader["specifications"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.resourceGroup = try reader["resourceGroup"].readIfPresent()
         value.deletedAt = try reader["deletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -1652,36 +2092,66 @@ extension LaunchWizardClientTypes.DeploymentData {
     }
 }
 
-extension LaunchWizardClientTypes.WorkloadData {
+extension LaunchWizardClientTypes.DeploymentDataSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.WorkloadData {
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentDataSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LaunchWizardClientTypes.WorkloadData()
+        var value = LaunchWizardClientTypes.DeploymentDataSummary()
+        value.name = try reader["name"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
         value.workloadName = try reader["workloadName"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.documentationUrl = try reader["documentationUrl"].readIfPresent()
-        value.iconUrl = try reader["iconUrl"].readIfPresent()
+        value.patternName = try reader["patternName"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension LaunchWizardClientTypes.WorkloadDeploymentPatternData {
+extension LaunchWizardClientTypes.DeploymentEventDataSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.WorkloadDeploymentPatternData {
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentEventDataSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LaunchWizardClientTypes.WorkloadDeploymentPatternData()
-        value.workloadName = try reader["workloadName"].readIfPresent()
-        value.deploymentPatternName = try reader["deploymentPatternName"].readIfPresent()
-        value.workloadVersionName = try reader["workloadVersionName"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
+        var value = LaunchWizardClientTypes.DeploymentEventDataSummary()
+        value.name = try reader["name"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.specifications = try reader["specifications"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.DeploymentSpecificationsField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
+    }
+}
+
+extension LaunchWizardClientTypes.DeploymentFilter {
+
+    static func write(value: LaunchWizardClientTypes.DeploymentFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension LaunchWizardClientTypes.DeploymentPatternVersionDataSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentPatternVersionDataSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LaunchWizardClientTypes.DeploymentPatternVersionDataSummary()
+        value.deploymentPatternVersionName = try reader["deploymentPatternVersionName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.documentationUrl = try reader["documentationUrl"].readIfPresent()
+        value.workloadName = try reader["workloadName"].readIfPresent()
+        value.deploymentPatternName = try reader["deploymentPatternName"].readIfPresent()
+        return value
+    }
+}
+
+extension LaunchWizardClientTypes.DeploymentPatternVersionFilter {
+
+    static func write(value: LaunchWizardClientTypes.DeploymentPatternVersionFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -1699,58 +2169,26 @@ extension LaunchWizardClientTypes.DeploymentSpecificationsField {
     }
 }
 
-extension LaunchWizardClientTypes.DeploymentConditionalField {
+extension LaunchWizardClientTypes.ManagementAccountConstraint {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentConditionalField {
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.ManagementAccountConstraint {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LaunchWizardClientTypes.DeploymentConditionalField()
-        value.name = try reader["name"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        value.comparator = try reader["comparator"].readIfPresent()
-        return value
+        return LaunchWizardClientTypes.ManagementAccountConstraint()
     }
 }
 
-extension LaunchWizardClientTypes.DeploymentEventDataSummary {
+extension LaunchWizardClientTypes.WorkloadData {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentEventDataSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.WorkloadData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LaunchWizardClientTypes.DeploymentEventDataSummary()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension LaunchWizardClientTypes.DeploymentDataSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.DeploymentDataSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LaunchWizardClientTypes.DeploymentDataSummary()
-        value.name = try reader["name"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
+        var value = LaunchWizardClientTypes.WorkloadData()
         value.workloadName = try reader["workloadName"].readIfPresent()
-        value.patternName = try reader["patternName"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary()
-        value.workloadName = try reader["workloadName"].readIfPresent()
-        value.deploymentPatternName = try reader["deploymentPatternName"].readIfPresent()
-        value.workloadVersionName = try reader["workloadVersionName"].readIfPresent()
         value.displayName = try reader["displayName"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
+        value.accountConstraints = try reader["accountConstraints"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.AccountConstraint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.description = try reader["description"].readIfPresent()
+        value.documentationUrl = try reader["documentationUrl"].readIfPresent()
+        value.iconUrl = try reader["iconUrl"].readIfPresent()
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         return value
     }
@@ -1763,16 +2201,46 @@ extension LaunchWizardClientTypes.WorkloadDataSummary {
         var value = LaunchWizardClientTypes.WorkloadDataSummary()
         value.workloadName = try reader["workloadName"].readIfPresent()
         value.displayName = try reader["displayName"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.accountConstraints = try reader["accountConstraints"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.AccountConstraint.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension LaunchWizardClientTypes.DeploymentFilter {
+extension LaunchWizardClientTypes.WorkloadDeploymentPatternData {
 
-    static func write(value: LaunchWizardClientTypes.DeploymentFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.WorkloadDeploymentPatternData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LaunchWizardClientTypes.WorkloadDeploymentPatternData()
+        value.workloadName = try reader["workloadName"].readIfPresent()
+        value.deploymentPatternName = try reader["deploymentPatternName"].readIfPresent()
+        value.workloadVersionName = try reader["workloadVersionName"].readIfPresent()
+        value.deploymentPatternVersionName = try reader["deploymentPatternVersionName"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.accountConstraints = try reader["accountConstraints"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.AccountConstraint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.specifications = try reader["specifications"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.DeploymentSpecificationsField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LaunchWizardClientTypes.WorkloadDeploymentPatternDataSummary()
+        value.workloadName = try reader["workloadName"].readIfPresent()
+        value.deploymentPatternName = try reader["deploymentPatternName"].readIfPresent()
+        value.workloadVersionName = try reader["workloadVersionName"].readIfPresent()
+        value.deploymentPatternVersionName = try reader["deploymentPatternVersionName"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.accountConstraints = try reader["accountConstraints"].readListIfPresent(memberReadingClosure: LaunchWizardClientTypes.AccountConstraint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

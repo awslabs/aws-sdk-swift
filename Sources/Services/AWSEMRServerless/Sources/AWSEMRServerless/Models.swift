@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
@@ -68,8 +68,7 @@ extension EMRServerlessClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -87,8 +86,7 @@ extension EMRServerlessClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             idleTimeoutMinutes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.idleTimeoutMinutes = idleTimeoutMinutes
         }
@@ -97,8 +95,52 @@ extension EMRServerlessClientTypes {
 
 extension EMRServerlessClientTypes {
 
+    /// The configuration object that allows encrypting local disks.
+    public struct DiskEncryptionConfiguration: Swift.Sendable {
+        /// Specifies the optional encryption context that will be used when encrypting the data. An encryption context is a collection of non-secret key-value pairs that represent additional authenticated data.
+        public var encryptionContext: [Swift.String: Swift.String]?
+        /// The KMS key ARN to encrypt local disks.
+        public var encryptionKeyArn: Swift.String?
+
+        public init(
+            encryptionContext: [Swift.String: Swift.String]? = nil,
+            encryptionKeyArn: Swift.String? = nil
+        ) {
+            self.encryptionContext = encryptionContext
+            self.encryptionKeyArn = encryptionKeyArn
+        }
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// The IAM Identity Center Configuration accepts the Identity Center instance parameter required to enable trusted identity propagation. This configuration allows identity propagation between integrated services and the Identity Center instance.
+    public struct IdentityCenterConfiguration: Swift.Sendable {
+        /// The ARN of the EMR Serverless created IAM Identity Center Application that provides trusted-identity propagation.
+        public var identityCenterApplicationArn: Swift.String?
+        /// The ARN of the IAM Identity Center instance.
+        public var identityCenterInstanceArn: Swift.String?
+        /// Enables user background sessions for this application so Livy sessions can continue running after users log out of their interactive notebook or their Identity Center sessions expire.
+        public var userBackgroundSessionsEnabled: Swift.Bool?
+
+        public init(
+            identityCenterApplicationArn: Swift.String? = nil,
+            identityCenterInstanceArn: Swift.String? = nil,
+            userBackgroundSessionsEnabled: Swift.Bool? = nil
+        ) {
+            self.identityCenterApplicationArn = identityCenterApplicationArn
+            self.identityCenterInstanceArn = identityCenterInstanceArn
+            self.userBackgroundSessionsEnabled = userBackgroundSessionsEnabled
+        }
+    }
+}
+
+extension EMRServerlessClientTypes {
+
     /// The applied image configuration.
     public struct ImageConfiguration: Swift.Sendable {
+        /// Boolean value indicating if the digest resolution is application level or workload level. If true, a custom image URI is resolved at application start time and all workloads submitted will use that image digest. If false, the custom image URI is resolved at the workload submission time.
+        public var applicationLevelDigestResolution: Swift.Bool?
         /// The image URI.
         /// This member is required.
         public var imageUri: Swift.String?
@@ -106,10 +148,11 @@ extension EMRServerlessClientTypes {
         public var resolvedImageDigest: Swift.String?
 
         public init(
+            applicationLevelDigestResolution: Swift.Bool? = nil,
             imageUri: Swift.String? = nil,
             resolvedImageDigest: Swift.String? = nil
-        )
-        {
+        ) {
+            self.applicationLevelDigestResolution = applicationLevelDigestResolution
             self.imageUri = imageUri
             self.resolvedImageDigest = resolvedImageDigest
         }
@@ -136,8 +179,7 @@ extension EMRServerlessClientTypes {
             disk: Swift.String? = nil,
             diskType: Swift.String? = nil,
             memory: Swift.String? = nil
-        )
-        {
+        ) {
             self.cpu = cpu
             self.disk = disk
             self.diskType = diskType
@@ -159,8 +201,7 @@ extension EMRServerlessClientTypes {
         public init(
             workerConfiguration: EMRServerlessClientTypes.WorkerResourceConfig? = nil,
             workerCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.workerConfiguration = workerConfiguration
             self.workerCount = workerCount
         }
@@ -173,16 +214,34 @@ extension EMRServerlessClientTypes {
     public struct InteractiveConfiguration: Swift.Sendable {
         /// Enables an Apache Livy endpoint that you can connect to and run interactive jobs.
         public var livyEndpointEnabled: Swift.Bool?
+        /// Enables interactive sessions on the application. When set to true, you can start interactive sessions using the StartSession operation.
+        public var sessionEnabled: Swift.Bool?
         /// Enables you to connect an application to Amazon EMR Studio to run interactive workloads in a notebook.
         public var studioEnabled: Swift.Bool?
 
         public init(
             livyEndpointEnabled: Swift.Bool? = nil,
+            sessionEnabled: Swift.Bool? = nil,
             studioEnabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.livyEndpointEnabled = livyEndpointEnabled
+            self.sessionEnabled = sessionEnabled
             self.studioEnabled = studioEnabled
+        }
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// The configuration object that enables job level cost allocation.
+    public struct JobLevelCostAllocationConfiguration: Swift.Sendable {
+        /// Enables job level cost allocation for the application.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
         }
     }
 }
@@ -204,8 +263,7 @@ extension EMRServerlessClientTypes {
             cpu: Swift.String? = nil,
             disk: Swift.String? = nil,
             memory: Swift.String? = nil
-        )
-        {
+        ) {
             self.cpu = cpu
             self.disk = disk
             self.memory = memory
@@ -239,8 +297,7 @@ extension EMRServerlessClientTypes {
             logGroupName: Swift.String? = nil,
             logStreamNamePrefix: Swift.String? = nil,
             logTypes: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.encryptionKeyArn = encryptionKeyArn
             self.logGroupName = logGroupName
@@ -262,8 +319,7 @@ extension EMRServerlessClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             encryptionKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.encryptionKeyArn = encryptionKeyArn
         }
@@ -279,8 +335,7 @@ extension EMRServerlessClientTypes {
 
         public init(
             remoteWriteUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.remoteWriteUrl = remoteWriteUrl
         }
     }
@@ -298,8 +353,7 @@ extension EMRServerlessClientTypes {
         public init(
             encryptionKeyArn: Swift.String? = nil,
             logUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.encryptionKeyArn = encryptionKeyArn
             self.logUri = logUri
         }
@@ -324,8 +378,7 @@ extension EMRServerlessClientTypes {
             managedPersistenceMonitoringConfiguration: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration? = nil,
             prometheusMonitoringConfiguration: EMRServerlessClientTypes.PrometheusMonitoringConfiguration? = nil,
             s3MonitoringConfiguration: EMRServerlessClientTypes.S3MonitoringConfiguration? = nil
-        )
-        {
+        ) {
             self.cloudWatchLoggingConfiguration = cloudWatchLoggingConfiguration
             self.managedPersistenceMonitoringConfiguration = managedPersistenceMonitoringConfiguration
             self.prometheusMonitoringConfiguration = prometheusMonitoringConfiguration
@@ -346,8 +399,7 @@ extension EMRServerlessClientTypes {
         public init(
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
         }
@@ -366,8 +418,7 @@ extension EMRServerlessClientTypes {
         public init(
             maxConcurrentRuns: Swift.Int? = nil,
             queueTimeoutMinutes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxConcurrentRuns = maxConcurrentRuns
             self.queueTimeoutMinutes = queueTimeoutMinutes
         }
@@ -427,8 +478,7 @@ extension EMRServerlessClientTypes {
 
         public init(
             imageConfiguration: EMRServerlessClientTypes.ImageConfiguration? = nil
-        )
-        {
+        ) {
             self.imageConfiguration = imageConfiguration
         }
     }
@@ -477,8 +527,7 @@ extension EMRServerlessClientTypes {
             stateDetails: Swift.String? = nil,
             type: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.architecture = architecture
             self.arn = arn
             self.createdAt = createdAt
@@ -494,9 +543,9 @@ extension EMRServerlessClientTypes {
 }
 
 /// The request could not be processed because of conflict in the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -506,22 +555,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Request processing failed because of an error or failure with the service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -531,22 +579,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -556,22 +603,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -581,15 +627,33 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// The IAM Identity Center Configuration accepts the Identity Center instance parameter required to enable trusted identity propagation. This configuration allows identity propagation between integrated services and the Identity Center instance.
+    public struct IdentityCenterConfigurationInput: Swift.Sendable {
+        /// The ARN of the IAM Identity Center instance.
+        public var identityCenterInstanceArn: Swift.String?
+        /// Enables user background sessions for this application so Livy sessions can continue running after users log out of their interactive notebook or their Identity Center sessions expire.
+        public var userBackgroundSessionsEnabled: Swift.Bool?
+
+        public init(
+            identityCenterInstanceArn: Swift.String? = nil,
+            userBackgroundSessionsEnabled: Swift.Bool? = nil
+        ) {
+            self.identityCenterInstanceArn = identityCenterInstanceArn
+            self.userBackgroundSessionsEnabled = userBackgroundSessionsEnabled
+        }
     }
 }
 
@@ -597,13 +661,16 @@ extension EMRServerlessClientTypes {
 
     /// The image configuration.
     public struct ImageConfigurationInput: Swift.Sendable {
+        /// Boolean value indicating if the digest resolution is application level or workload level. If true, a custom image URI is resolved at application start time and all workloads submitted will use that image digest. If false, the custom image URI is resolved at the workload submission time.
+        public var applicationLevelDigestResolution: Swift.Bool?
         /// The URI of an image in the Amazon ECR registry. This field is required when you create a new application. If you leave this field blank in an update, Amazon EMR will remove the image configuration.
         public var imageUri: Swift.String?
 
         public init(
+            applicationLevelDigestResolution: Swift.Bool? = nil,
             imageUri: Swift.String? = nil
-        )
-        {
+        ) {
+            self.applicationLevelDigestResolution = applicationLevelDigestResolution
             self.imageUri = imageUri
         }
     }
@@ -618,8 +685,7 @@ extension EMRServerlessClientTypes {
 
         public init(
             imageConfiguration: EMRServerlessClientTypes.ImageConfigurationInput? = nil
-        )
-        {
+        ) {
             self.imageConfiguration = imageConfiguration
         }
     }
@@ -639,8 +705,7 @@ public struct CreateApplicationOutput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         arn: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.name = name
@@ -654,8 +719,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -672,9 +736,71 @@ public struct GetApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case session
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResourceType] {
+            return [
+                .session
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .session: return "SESSION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetResourceDashboardInput: Swift.Sendable {
+    /// Allows access to system profile logs for Lake Formation-enabled sessions. Default is false.
+    public var accessSystemProfileLogs: Swift.Bool?
+    /// The ID of the application that the resource belongs to.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The ID of the resource.
+    /// This member is required.
+    public var resourceId: Swift.String?
+    /// The type of resource to access the dashboard for. Currently, only Session is supported.
+    /// This member is required.
+    public var resourceType: EMRServerlessClientTypes.ResourceType?
+
+    public init(
+        accessSystemProfileLogs: Swift.Bool? = nil,
+        applicationId: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: EMRServerlessClientTypes.ResourceType? = nil
+    ) {
+        self.accessSystemProfileLogs = accessSystemProfileLogs
+        self.applicationId = applicationId
+        self.resourceId = resourceId
+        self.resourceType = resourceType
+    }
+}
+
+public struct GetResourceDashboardOutput: Swift.Sendable {
+    /// A URL to the resource dashboard. For an active resource, this URL opens the live application UI. For a terminated resource, this URL opens the persistent application UI. This value is not included in the response if the URL is not available.
+    public var url: Swift.String?
+
+    public init(
+        url: Swift.String? = nil
+    ) {
+        self.url = url
     }
 }
 
@@ -690,8 +816,7 @@ public struct ListApplicationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         states: [EMRServerlessClientTypes.ApplicationState]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.states = states
@@ -708,17 +833,16 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applications: [EMRServerlessClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applications = applications
         self.nextToken = nextToken
     }
 }
 
 /// The maximum number of resources per account has been reached.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -728,14 +852,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -747,8 +870,7 @@ public struct StartApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -765,8 +887,7 @@ public struct StopApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -783,14 +904,17 @@ public struct CancelJobRunInput: Swift.Sendable {
     /// The ID of the job run to cancel.
     /// This member is required.
     public var jobRunId: Swift.String?
+    /// The duration in seconds to wait before forcefully terminating the job after cancellation is requested.
+    public var shutdownGracePeriodInSeconds: Swift.Int?
 
     public init(
         applicationId: Swift.String? = nil,
-        jobRunId: Swift.String? = nil
-    )
-    {
+        jobRunId: Swift.String? = nil,
+        shutdownGracePeriodInSeconds: Swift.Int? = nil
+    ) {
         self.applicationId = applicationId
         self.jobRunId = jobRunId
+        self.shutdownGracePeriodInSeconds = shutdownGracePeriodInSeconds
     }
 }
 
@@ -805,14 +929,15 @@ public struct CancelJobRunOutput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         jobRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.jobRunId = jobRunId
     }
 }
 
 public struct GetDashboardForJobRunInput: Swift.Sendable {
+    /// Allows access to system profile logs for Lake Formation-enabled jobs. Default is false.
+    public var accessSystemProfileLogs: Swift.Bool?
     /// The ID of the application.
     /// This member is required.
     public var applicationId: Swift.String?
@@ -823,11 +948,12 @@ public struct GetDashboardForJobRunInput: Swift.Sendable {
     public var jobRunId: Swift.String?
 
     public init(
+        accessSystemProfileLogs: Swift.Bool? = nil,
         applicationId: Swift.String? = nil,
         attempt: Swift.Int? = nil,
         jobRunId: Swift.String? = nil
-    )
-    {
+    ) {
+        self.accessSystemProfileLogs = accessSystemProfileLogs
         self.applicationId = applicationId
         self.attempt = attempt
         self.jobRunId = jobRunId
@@ -840,8 +966,7 @@ public struct GetDashboardForJobRunOutput: Swift.Sendable {
 
     public init(
         url: Swift.String? = nil
-    )
-    {
+    ) {
         self.url = url
     }
 }
@@ -860,8 +985,7 @@ public struct GetJobRunInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         attempt: Swift.Int? = nil,
         jobRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.attempt = attempt
         self.jobRunId = jobRunId
@@ -883,11 +1007,29 @@ extension EMRServerlessClientTypes {
             memoryGBHour: Swift.Double? = nil,
             storageGBHour: Swift.Double? = nil,
             vCPUHour: Swift.Double? = nil
-        )
-        {
+        ) {
             self.memoryGBHour = memoryGBHour
             self.storageGBHour = storageGBHour
             self.vCPUHour = vCPUHour
+        }
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// Optional IAM policy. The resulting job IAM role permissions will be an intersection of the policies passed and the policy associated with your job execution role.
+    public struct JobRunExecutionIamPolicy: Swift.Sendable {
+        /// An IAM inline policy to use as an execution IAM policy.
+        public var policy: Swift.String?
+        /// A list of Amazon Resource Names (ARNs) to use as an execution IAM policy.
+        public var policyArns: [Swift.String]?
+
+        public init(
+            policy: Swift.String? = nil,
+            policyArns: [Swift.String]? = nil
+        ) {
+            self.policy = policy
+            self.policyArns = policyArns
         }
     }
 }
@@ -908,8 +1050,7 @@ extension EMRServerlessClientTypes {
             initQueryFile: Swift.String? = nil,
             parameters: Swift.String? = nil,
             query: Swift.String? = nil
-        )
-        {
+        ) {
             self.initQueryFile = initQueryFile
             self.parameters = parameters
             self.query = query
@@ -938,8 +1079,7 @@ extension EMRServerlessClientTypes {
             entryPoint: Swift.String? = nil,
             entryPointArguments: [Swift.String]? = nil,
             sparkSubmitParameters: Swift.String? = nil
-        )
-        {
+        ) {
             self.entryPoint = entryPoint
             self.entryPointArguments = entryPointArguments
             self.sparkSubmitParameters = sparkSubmitParameters
@@ -1005,8 +1145,7 @@ extension EMRServerlessClientTypes {
         public init(
             maxAttempts: Swift.Int? = nil,
             maxFailedAttemptsPerHour: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxAttempts = maxAttempts
             self.maxFailedAttemptsPerHour = maxFailedAttemptsPerHour
         }
@@ -1078,8 +1217,7 @@ extension EMRServerlessClientTypes {
             memoryGBHour: Swift.Double? = nil,
             storageGBHour: Swift.Double? = nil,
             vCPUHour: Swift.Double? = nil
-        )
-        {
+        ) {
             self.memoryGBHour = memoryGBHour
             self.storageGBHour = storageGBHour
             self.vCPUHour = vCPUHour
@@ -1104,8 +1242,7 @@ public struct ListJobRunAttemptsInput: Swift.Sendable {
         jobRunId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.jobRunId = jobRunId
         self.maxResults = maxResults
@@ -1175,8 +1312,7 @@ extension EMRServerlessClientTypes {
             stateDetails: Swift.String? = nil,
             type: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.attempt = attempt
@@ -1206,8 +1342,7 @@ public struct ListJobRunAttemptsOutput: Swift.Sendable {
     public init(
         jobRunAttempts: [EMRServerlessClientTypes.JobRunAttemptSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobRunAttempts = jobRunAttempts
         self.nextToken = nextToken
     }
@@ -1238,8 +1373,7 @@ public struct ListJobRunsInput: Swift.Sendable {
         mode: EMRServerlessClientTypes.JobRunMode? = nil,
         nextToken: Swift.String? = nil,
         states: [EMRServerlessClientTypes.JobRunState]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.createdAtAfter = createdAtAfter
         self.createdAtBefore = createdAtBefore
@@ -1314,8 +1448,7 @@ extension EMRServerlessClientTypes {
             stateDetails: Swift.String? = nil,
             type: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.attempt = attempt
@@ -1346,8 +1479,7 @@ public struct ListJobRunsOutput: Swift.Sendable {
     public init(
         jobRuns: [EMRServerlessClientTypes.JobRunSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobRuns = jobRuns
         self.nextToken = nextToken
     }
@@ -1368,8 +1500,7 @@ public struct StartJobRunOutput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         arn: Swift.String? = nil,
         jobRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.jobRunId = jobRunId
@@ -1383,8 +1514,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1395,9 +1525,295 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
+    }
+}
+
+public struct GetSessionInput: Swift.Sendable {
+    /// The ID of the application that the session belongs to.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The ID of the session.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.sessionId = sessionId
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    public enum SessionState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case busy
+        case failed
+        case idle
+        case started
+        case starting
+        case submitted
+        case terminated
+        case terminating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SessionState] {
+            return [
+                .busy,
+                .failed,
+                .idle,
+                .started,
+                .starting,
+                .submitted,
+                .terminated,
+                .terminating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .busy: return "BUSY"
+            case .failed: return "FAILED"
+            case .idle: return "IDLE"
+            case .started: return "STARTED"
+            case .starting: return "STARTING"
+            case .submitted: return "SUBMITTED"
+            case .terminated: return "TERMINATED"
+            case .terminating: return "TERMINATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetSessionEndpointInput: Swift.Sendable {
+    /// The ID of the application that the session belongs to.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The ID of the session.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.sessionId = sessionId
+    }
+}
+
+public struct GetSessionEndpointOutput: Swift.Sendable {
+    /// The output contains the ID of the application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The authentication token for connecting to the session endpoint. Call GetSessionEndpoint again to obtain a new token before it expires.
+    /// This member is required.
+    public var authToken: Swift.String?
+    /// The expiration time of the authentication token.
+    /// This member is required.
+    public var authTokenExpiresAt: Foundation.Date?
+    /// The endpoint URL for connecting to the session.
+    /// This member is required.
+    public var endpoint: Swift.String?
+    /// The output contains the ID of the session.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        authToken: Swift.String? = nil,
+        authTokenExpiresAt: Foundation.Date? = nil,
+        endpoint: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.authToken = authToken
+        self.authTokenExpiresAt = authTokenExpiresAt
+        self.endpoint = endpoint
+        self.sessionId = sessionId
+    }
+}
+
+extension GetSessionEndpointOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetSessionEndpointOutput(applicationId: \(Swift.String(describing: applicationId)), authTokenExpiresAt: \(Swift.String(describing: authTokenExpiresAt)), endpoint: \(Swift.String(describing: endpoint)), sessionId: \(Swift.String(describing: sessionId)), authToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListSessionsInput: Swift.Sendable {
+    /// The ID of the application to list sessions for.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The lower bound of the option to filter by creation date and time.
+    public var createdAtAfter: Foundation.Date?
+    /// The upper bound of the option to filter by creation date and time.
+    public var createdAtBefore: Foundation.Date?
+    /// The maximum number of sessions to return in each page of results.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of session results.
+    public var nextToken: Swift.String?
+    /// An optional filter for session states. Note that if this filter contains multiple states, the resulting list will be grouped by the state.
+    public var states: [EMRServerlessClientTypes.SessionState]?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        createdAtAfter: Foundation.Date? = nil,
+        createdAtBefore: Foundation.Date? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        states: [EMRServerlessClientTypes.SessionState]? = nil
+    ) {
+        self.applicationId = applicationId
+        self.createdAtAfter = createdAtAfter
+        self.createdAtBefore = createdAtBefore
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.states = states
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// The summary of attributes associated with a session.
+    public struct SessionSummary: Swift.Sendable {
+        /// The ID of the application that the session belongs to.
+        /// This member is required.
+        public var applicationId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the session.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The date and time that the session was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The IAM principal that created the session.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// The Amazon Resource Name (ARN) of the execution role for the session.
+        /// This member is required.
+        public var executionRoleArn: Swift.String?
+        /// The optional name of the session.
+        public var name: Swift.String?
+        /// The Amazon EMR release label associated with the session.
+        /// This member is required.
+        public var releaseLabel: Swift.String?
+        /// The ID of the session.
+        /// This member is required.
+        public var sessionId: Swift.String?
+        /// The state of the session.
+        /// This member is required.
+        public var state: EMRServerlessClientTypes.SessionState?
+        /// Additional details about the current state of the session.
+        /// This member is required.
+        public var stateDetails: Swift.String?
+        /// The date and time that the session was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            executionRoleArn: Swift.String? = nil,
+            name: Swift.String? = nil,
+            releaseLabel: Swift.String? = nil,
+            sessionId: Swift.String? = nil,
+            state: EMRServerlessClientTypes.SessionState? = nil,
+            stateDetails: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.applicationId = applicationId
+            self.arn = arn
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.executionRoleArn = executionRoleArn
+            self.name = name
+            self.releaseLabel = releaseLabel
+            self.sessionId = sessionId
+            self.state = state
+            self.stateDetails = stateDetails
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListSessionsOutput: Swift.Sendable {
+    /// The output displays the token for the next set of session results. This is required for pagination and is available as a response of the previous request.
+    public var nextToken: Swift.String?
+    /// The output lists information about the specified sessions.
+    /// This member is required.
+    public var sessions: [EMRServerlessClientTypes.SessionSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sessions: [EMRServerlessClientTypes.SessionSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sessions = sessions
+    }
+}
+
+public struct StartSessionOutput: Swift.Sendable {
+    /// The output contains the application ID on which the session was started.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The output contains the ARN of the session.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The output contains the ID of the session.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.arn = arn
+        self.sessionId = sessionId
+    }
+}
+
+public struct TerminateSessionInput: Swift.Sendable {
+    /// The ID of the application that the session belongs to.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The ID of the session to terminate.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.sessionId = sessionId
+    }
+}
+
+public struct TerminateSessionOutput: Swift.Sendable {
+    /// The output contains the application ID on which the session was terminated.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The output contains the ID of the terminated session.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.sessionId = sessionId
     }
 }
 
@@ -1412,8 +1828,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1435,8 +1850,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1463,8 +1877,7 @@ extension EMRServerlessClientTypes {
             classification: Swift.String? = nil,
             configurations: [EMRServerlessClientTypes.Configuration]? = nil,
             properties: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.classification = classification
             self.configurations = configurations
             self.properties = properties
@@ -1496,12 +1909,18 @@ extension EMRServerlessClientTypes {
         /// The date and time when the application run was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
+        /// The configuration object that allows encrypting local disks.
+        public var diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration?
+        /// The IAM Identity Center configuration applied to enable trusted identity propagation.
+        public var identityCenterConfiguration: EMRServerlessClientTypes.IdentityCenterConfiguration?
         /// The image configuration applied to all worker types.
         public var imageConfiguration: EMRServerlessClientTypes.ImageConfiguration?
         /// The initial capacity of the application.
         public var initialCapacity: [Swift.String: EMRServerlessClientTypes.InitialCapacityConfig]?
         /// The interactive configuration object that enables the interactive use cases for an application.
         public var interactiveConfiguration: EMRServerlessClientTypes.InteractiveConfiguration?
+        /// The configuration object that enables job level cost allocation.
+        public var jobLevelCostAllocationConfiguration: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration?
         /// The maximum capacity of the application. This is cumulative across all workers at any given point in time during the lifespan of the application is created. No new resources will be created once any one of the defined limits is hit.
         public var maximumCapacity: EMRServerlessClientTypes.MaximumAllowedResources?
         /// The configuration setting for monitoring.
@@ -1540,9 +1959,12 @@ extension EMRServerlessClientTypes {
             autoStartConfiguration: EMRServerlessClientTypes.AutoStartConfig? = nil,
             autoStopConfiguration: EMRServerlessClientTypes.AutoStopConfig? = nil,
             createdAt: Foundation.Date? = nil,
+            diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration? = nil,
+            identityCenterConfiguration: EMRServerlessClientTypes.IdentityCenterConfiguration? = nil,
             imageConfiguration: EMRServerlessClientTypes.ImageConfiguration? = nil,
             initialCapacity: [Swift.String: EMRServerlessClientTypes.InitialCapacityConfig]? = nil,
             interactiveConfiguration: EMRServerlessClientTypes.InteractiveConfiguration? = nil,
+            jobLevelCostAllocationConfiguration: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration? = nil,
             maximumCapacity: EMRServerlessClientTypes.MaximumAllowedResources? = nil,
             monitoringConfiguration: EMRServerlessClientTypes.MonitoringConfiguration? = nil,
             name: Swift.String? = nil,
@@ -1556,17 +1978,19 @@ extension EMRServerlessClientTypes {
             type: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil,
             workerTypeSpecifications: [Swift.String: EMRServerlessClientTypes.WorkerTypeSpecification]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.architecture = architecture
             self.arn = arn
             self.autoStartConfiguration = autoStartConfiguration
             self.autoStopConfiguration = autoStopConfiguration
             self.createdAt = createdAt
+            self.diskEncryptionConfiguration = diskEncryptionConfiguration
+            self.identityCenterConfiguration = identityCenterConfiguration
             self.imageConfiguration = imageConfiguration
             self.initialCapacity = initialCapacity
             self.interactiveConfiguration = interactiveConfiguration
+            self.jobLevelCostAllocationConfiguration = jobLevelCostAllocationConfiguration
             self.maximumCapacity = maximumCapacity
             self.monitoringConfiguration = monitoringConfiguration
             self.name = name
@@ -1590,16 +2014,34 @@ extension EMRServerlessClientTypes {
     public struct ConfigurationOverrides: Swift.Sendable {
         /// The override configurations for the application.
         public var applicationConfiguration: [EMRServerlessClientTypes.Configuration]?
+        /// The override configuration to encrypt local disks.
+        public var diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration?
         /// The override configurations for monitoring.
         public var monitoringConfiguration: EMRServerlessClientTypes.MonitoringConfiguration?
 
         public init(
             applicationConfiguration: [EMRServerlessClientTypes.Configuration]? = nil,
+            diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration? = nil,
             monitoringConfiguration: EMRServerlessClientTypes.MonitoringConfiguration? = nil
-        )
-        {
+        ) {
             self.applicationConfiguration = applicationConfiguration
+            self.diskEncryptionConfiguration = diskEncryptionConfiguration
             self.monitoringConfiguration = monitoringConfiguration
+        }
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// The configuration overrides for a session.
+    public struct SessionConfigurationOverrides: Swift.Sendable {
+        /// The runtime configuration for the session. Contains Spark configuration properties specified at session creation time.
+        public var runtimeConfiguration: [EMRServerlessClientTypes.Configuration]?
+
+        public init(
+            runtimeConfiguration: [EMRServerlessClientTypes.Configuration]? = nil
+        ) {
+            self.runtimeConfiguration = runtimeConfiguration
         }
     }
 }
@@ -1614,12 +2056,18 @@ public struct CreateApplicationInput: Swift.Sendable {
     /// The client idempotency token of the application to create. Its value must be unique for each request.
     /// This member is required.
     public var clientToken: Swift.String?
+    /// The configuration object that allows encrypting local disks.
+    public var diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration?
+    /// The IAM Identity Center Configuration accepts the Identity Center instance parameter required to enable trusted identity propagation. This configuration allows identity propagation between integrated services and the Identity Center instance.
+    public var identityCenterConfiguration: EMRServerlessClientTypes.IdentityCenterConfigurationInput?
     /// The image configuration for all worker types. You can either set this parameter or imageConfiguration for each worker type in workerTypeSpecifications.
     public var imageConfiguration: EMRServerlessClientTypes.ImageConfigurationInput?
     /// The capacity to initialize when the application is created.
     public var initialCapacity: [Swift.String: EMRServerlessClientTypes.InitialCapacityConfig]?
     /// The interactive configuration object that enables the interactive use cases to use when running an application.
     public var interactiveConfiguration: EMRServerlessClientTypes.InteractiveConfiguration?
+    /// The configuration object that enables job level cost allocation.
+    public var jobLevelCostAllocationConfiguration: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration?
     /// The maximum capacity to allocate when the application is created. This is cumulative across all workers at any given point in time, not just when an application is created. No new resources will be created once any one of the defined limits is hit.
     public var maximumCapacity: EMRServerlessClientTypes.MaximumAllowedResources?
     /// The configuration setting for monitoring.
@@ -1648,9 +2096,12 @@ public struct CreateApplicationInput: Swift.Sendable {
         autoStartConfiguration: EMRServerlessClientTypes.AutoStartConfig? = nil,
         autoStopConfiguration: EMRServerlessClientTypes.AutoStopConfig? = nil,
         clientToken: Swift.String? = nil,
+        diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration? = nil,
+        identityCenterConfiguration: EMRServerlessClientTypes.IdentityCenterConfigurationInput? = nil,
         imageConfiguration: EMRServerlessClientTypes.ImageConfigurationInput? = nil,
         initialCapacity: [Swift.String: EMRServerlessClientTypes.InitialCapacityConfig]? = nil,
         interactiveConfiguration: EMRServerlessClientTypes.InteractiveConfiguration? = nil,
+        jobLevelCostAllocationConfiguration: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration? = nil,
         maximumCapacity: EMRServerlessClientTypes.MaximumAllowedResources? = nil,
         monitoringConfiguration: EMRServerlessClientTypes.MonitoringConfiguration? = nil,
         name: Swift.String? = nil,
@@ -1661,15 +2112,17 @@ public struct CreateApplicationInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         type: Swift.String? = nil,
         workerTypeSpecifications: [Swift.String: EMRServerlessClientTypes.WorkerTypeSpecificationInput]? = nil
-    )
-    {
+    ) {
         self.architecture = architecture
         self.autoStartConfiguration = autoStartConfiguration
         self.autoStopConfiguration = autoStopConfiguration
         self.clientToken = clientToken
+        self.diskEncryptionConfiguration = diskEncryptionConfiguration
+        self.identityCenterConfiguration = identityCenterConfiguration
         self.imageConfiguration = imageConfiguration
         self.initialCapacity = initialCapacity
         self.interactiveConfiguration = interactiveConfiguration
+        self.jobLevelCostAllocationConfiguration = jobLevelCostAllocationConfiguration
         self.maximumCapacity = maximumCapacity
         self.monitoringConfiguration = monitoringConfiguration
         self.name = name
@@ -1696,12 +2149,18 @@ public struct UpdateApplicationInput: Swift.Sendable {
     /// The client idempotency token of the application to update. Its value must be unique for each request.
     /// This member is required.
     public var clientToken: Swift.String?
+    /// The configuration object that allows encrypting local disks.
+    public var diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration?
+    /// Specifies the IAM Identity Center configuration used to enable or disable trusted identity propagation. When provided, this configuration determines how the application interacts with IAM Identity Center for user authentication and access control.
+    public var identityCenterConfiguration: EMRServerlessClientTypes.IdentityCenterConfigurationInput?
     /// The image configuration to be used for all worker types. You can either set this parameter or imageConfiguration for each worker type in WorkerTypeSpecificationInput.
     public var imageConfiguration: EMRServerlessClientTypes.ImageConfigurationInput?
     /// The capacity to initialize when the application is updated.
     public var initialCapacity: [Swift.String: EMRServerlessClientTypes.InitialCapacityConfig]?
     /// The interactive configuration object that contains new interactive use cases when the application is updated.
     public var interactiveConfiguration: EMRServerlessClientTypes.InteractiveConfiguration?
+    /// The configuration object that enables job level cost allocation.
+    public var jobLevelCostAllocationConfiguration: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration?
     /// The maximum capacity to allocate when the application is updated. This is cumulative across all workers at any given point in time during the lifespan of the application. No new resources will be created once any one of the defined limits is hit.
     public var maximumCapacity: EMRServerlessClientTypes.MaximumAllowedResources?
     /// The configuration setting for monitoring.
@@ -1723,9 +2182,12 @@ public struct UpdateApplicationInput: Swift.Sendable {
         autoStartConfiguration: EMRServerlessClientTypes.AutoStartConfig? = nil,
         autoStopConfiguration: EMRServerlessClientTypes.AutoStopConfig? = nil,
         clientToken: Swift.String? = nil,
+        diskEncryptionConfiguration: EMRServerlessClientTypes.DiskEncryptionConfiguration? = nil,
+        identityCenterConfiguration: EMRServerlessClientTypes.IdentityCenterConfigurationInput? = nil,
         imageConfiguration: EMRServerlessClientTypes.ImageConfigurationInput? = nil,
         initialCapacity: [Swift.String: EMRServerlessClientTypes.InitialCapacityConfig]? = nil,
         interactiveConfiguration: EMRServerlessClientTypes.InteractiveConfiguration? = nil,
+        jobLevelCostAllocationConfiguration: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration? = nil,
         maximumCapacity: EMRServerlessClientTypes.MaximumAllowedResources? = nil,
         monitoringConfiguration: EMRServerlessClientTypes.MonitoringConfiguration? = nil,
         networkConfiguration: EMRServerlessClientTypes.NetworkConfiguration? = nil,
@@ -1733,16 +2195,18 @@ public struct UpdateApplicationInput: Swift.Sendable {
         runtimeConfiguration: [EMRServerlessClientTypes.Configuration]? = nil,
         schedulerConfiguration: EMRServerlessClientTypes.SchedulerConfiguration? = nil,
         workerTypeSpecifications: [Swift.String: EMRServerlessClientTypes.WorkerTypeSpecificationInput]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.architecture = architecture
         self.autoStartConfiguration = autoStartConfiguration
         self.autoStopConfiguration = autoStopConfiguration
         self.clientToken = clientToken
+        self.diskEncryptionConfiguration = diskEncryptionConfiguration
+        self.identityCenterConfiguration = identityCenterConfiguration
         self.imageConfiguration = imageConfiguration
         self.initialCapacity = initialCapacity
         self.interactiveConfiguration = interactiveConfiguration
+        self.jobLevelCostAllocationConfiguration = jobLevelCostAllocationConfiguration
         self.maximumCapacity = maximumCapacity
         self.monitoringConfiguration = monitoringConfiguration
         self.networkConfiguration = networkConfiguration
@@ -1781,11 +2245,15 @@ extension EMRServerlessClientTypes {
         public var createdBy: Swift.String?
         /// The date and time when the job was terminated.
         public var endedAt: Foundation.Date?
+        /// Optional IAM policy. The resulting job IAM role permissions will be an intersection of the policies passed and the policy associated with your job execution role.
+        public var executionIamPolicy: EMRServerlessClientTypes.JobRunExecutionIamPolicy?
         /// The execution role ARN of the job run.
         /// This member is required.
         public var executionRole: Swift.String?
-        /// Returns the job run timeout value from the StartJobRun call. If no timeout was specified, then it returns the default timeout of 720 minutes.
+        /// Returns the job run timeout value from the StartJobRun call. If you didn't specify a timeout, this value defaults to 720 minutes. For BATCH mode job runs, the maximum value is 10080 minutes (7 days) starting with Amazon EMR release 7.11.
         public var executionTimeoutMinutes: Swift.Int?
+        /// The applied image configuration.
+        public var imageConfiguration: EMRServerlessClientTypes.ImageConfiguration?
         /// The job driver for the job run.
         /// This member is required.
         public var jobDriver: EMRServerlessClientTypes.JobDriver?
@@ -1822,6 +2290,8 @@ extension EMRServerlessClientTypes {
         /// The date and time when the job run was updated.
         /// This member is required.
         public var updatedAt: Foundation.Date?
+        /// The specification applied to each worker type. Includes the JobRun-level ImageConfiguration when the applicationLevelDigestResolution is false for the application.
+        public var workerTypeSpecifications: [Swift.String: EMRServerlessClientTypes.WorkerTypeSpecification]?
 
         public init(
             applicationId: Swift.String? = nil,
@@ -1834,8 +2304,10 @@ extension EMRServerlessClientTypes {
             createdAt: Foundation.Date? = nil,
             createdBy: Swift.String? = nil,
             endedAt: Foundation.Date? = nil,
+            executionIamPolicy: EMRServerlessClientTypes.JobRunExecutionIamPolicy? = nil,
             executionRole: Swift.String? = nil,
-            executionTimeoutMinutes: Swift.Int? = 0,
+            executionTimeoutMinutes: Swift.Int? = nil,
+            imageConfiguration: EMRServerlessClientTypes.ImageConfiguration? = nil,
             jobDriver: EMRServerlessClientTypes.JobDriver? = nil,
             jobRunId: Swift.String? = nil,
             mode: EMRServerlessClientTypes.JobRunMode? = nil,
@@ -1850,9 +2322,9 @@ extension EMRServerlessClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             totalExecutionDurationSeconds: Swift.Int? = nil,
             totalResourceUtilization: EMRServerlessClientTypes.TotalResourceUtilization? = nil,
-            updatedAt: Foundation.Date? = nil
-        )
-        {
+            updatedAt: Foundation.Date? = nil,
+            workerTypeSpecifications: [Swift.String: EMRServerlessClientTypes.WorkerTypeSpecification]? = nil
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.attempt = attempt
@@ -1863,8 +2335,10 @@ extension EMRServerlessClientTypes {
             self.createdAt = createdAt
             self.createdBy = createdBy
             self.endedAt = endedAt
+            self.executionIamPolicy = executionIamPolicy
             self.executionRole = executionRole
             self.executionTimeoutMinutes = executionTimeoutMinutes
+            self.imageConfiguration = imageConfiguration
             self.jobDriver = jobDriver
             self.jobRunId = jobRunId
             self.mode = mode
@@ -1873,6 +2347,112 @@ extension EMRServerlessClientTypes {
             self.queuedDurationMilliseconds = queuedDurationMilliseconds
             self.releaseLabel = releaseLabel
             self.retryPolicy = retryPolicy
+            self.startedAt = startedAt
+            self.state = state
+            self.stateDetails = stateDetails
+            self.tags = tags
+            self.totalExecutionDurationSeconds = totalExecutionDurationSeconds
+            self.totalResourceUtilization = totalResourceUtilization
+            self.updatedAt = updatedAt
+            self.workerTypeSpecifications = workerTypeSpecifications
+        }
+    }
+}
+
+extension EMRServerlessClientTypes {
+
+    /// Information about a session, including the session state, configuration, and timestamps.
+    public struct Session: Swift.Sendable {
+        /// The ID of the application that the session belongs to.
+        /// This member is required.
+        public var applicationId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the session.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The aggregate vCPU, memory, and storage that Amazon Web Services has billed for the session. The billed resources include a 1-minute minimum usage for workers, plus additional storage over 20 GB per worker. Note that billed resources do not include usage for idle pre-initialized workers.
+        public var billedResourceUtilization: EMRServerlessClientTypes.ResourceUtilization?
+        /// The configuration overrides for the session, including runtime configuration properties.
+        public var configurationOverrides: EMRServerlessClientTypes.SessionConfigurationOverrides?
+        /// The date and time that the session was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The IAM principal that created the session.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// The date and time that the session was terminated or failed.
+        public var endedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the execution role for the session.
+        /// This member is required.
+        public var executionRoleArn: Swift.String?
+        /// The date and time that the session became idle.
+        public var idleSince: Foundation.Date?
+        /// The idle timeout in minutes for the session. After the session remains idle for this duration, it is automatically terminated.
+        public var idleTimeoutMinutes: Swift.Int?
+        /// The optional name of the session.
+        public var name: Swift.String?
+        /// The network configuration for customer VPC connectivity for the session.
+        public var networkConfiguration: EMRServerlessClientTypes.NetworkConfiguration?
+        /// The Amazon EMR release label associated with the session.
+        /// This member is required.
+        public var releaseLabel: Swift.String?
+        /// The ID of the session.
+        /// This member is required.
+        public var sessionId: Swift.String?
+        /// The date and time that the session moved to a running state.
+        public var startedAt: Foundation.Date?
+        /// The state of the session.
+        /// This member is required.
+        public var state: EMRServerlessClientTypes.SessionState?
+        /// Additional details about the current state of the session.
+        /// This member is required.
+        public var stateDetails: Swift.String?
+        /// The tags assigned to the session.
+        public var tags: [Swift.String: Swift.String]?
+        /// The total execution duration of the session in seconds.
+        public var totalExecutionDurationSeconds: Swift.Int?
+        /// The aggregate vCPU, memory, and storage resources used from the time the session starts to execute, until the time the session terminates, rounded up to the nearest second.
+        public var totalResourceUtilization: EMRServerlessClientTypes.TotalResourceUtilization?
+        /// The date and time that the session was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            billedResourceUtilization: EMRServerlessClientTypes.ResourceUtilization? = nil,
+            configurationOverrides: EMRServerlessClientTypes.SessionConfigurationOverrides? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            endedAt: Foundation.Date? = nil,
+            executionRoleArn: Swift.String? = nil,
+            idleSince: Foundation.Date? = nil,
+            idleTimeoutMinutes: Swift.Int? = nil,
+            name: Swift.String? = nil,
+            networkConfiguration: EMRServerlessClientTypes.NetworkConfiguration? = nil,
+            releaseLabel: Swift.String? = nil,
+            sessionId: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            state: EMRServerlessClientTypes.SessionState? = nil,
+            stateDetails: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            totalExecutionDurationSeconds: Swift.Int? = nil,
+            totalResourceUtilization: EMRServerlessClientTypes.TotalResourceUtilization? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.applicationId = applicationId
+            self.arn = arn
+            self.billedResourceUtilization = billedResourceUtilization
+            self.configurationOverrides = configurationOverrides
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.endedAt = endedAt
+            self.executionRoleArn = executionRoleArn
+            self.idleSince = idleSince
+            self.idleTimeoutMinutes = idleTimeoutMinutes
+            self.name = name
+            self.networkConfiguration = networkConfiguration
+            self.releaseLabel = releaseLabel
+            self.sessionId = sessionId
             self.startedAt = startedAt
             self.state = state
             self.stateDetails = stateDetails
@@ -1891,8 +2471,7 @@ public struct GetApplicationOutput: Swift.Sendable {
 
     public init(
         application: EMRServerlessClientTypes.Application? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -1906,10 +2485,12 @@ public struct StartJobRunInput: Swift.Sendable {
     public var clientToken: Swift.String?
     /// The configuration overrides for the job run.
     public var configurationOverrides: EMRServerlessClientTypes.ConfigurationOverrides?
+    /// You can pass an optional IAM policy. The resulting job IAM role permissions will be an intersection of this policy and the policy associated with your job execution role.
+    public var executionIamPolicy: EMRServerlessClientTypes.JobRunExecutionIamPolicy?
     /// The execution role ARN for the job run.
     /// This member is required.
     public var executionRoleArn: Swift.String?
-    /// The maximum duration for the job run to run. If the job run runs beyond this duration, it will be automatically cancelled.
+    /// The maximum duration, in minutes, for the job run. If the job run exceeds this duration, Amazon EMR Serverless cancels it automatically. For BATCH mode job runs, the maximum value is 10080 minutes (7 days) starting with Amazon EMR release 7.11. Setting a value of 0 to disable the timeout is no longer supported for BATCH mode job runs.
     public var executionTimeoutMinutes: Swift.Int?
     /// The job driver for the job run.
     public var jobDriver: EMRServerlessClientTypes.JobDriver?
@@ -1926,24 +2507,63 @@ public struct StartJobRunInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         configurationOverrides: EMRServerlessClientTypes.ConfigurationOverrides? = nil,
+        executionIamPolicy: EMRServerlessClientTypes.JobRunExecutionIamPolicy? = nil,
         executionRoleArn: Swift.String? = nil,
-        executionTimeoutMinutes: Swift.Int? = 0,
+        executionTimeoutMinutes: Swift.Int? = nil,
         jobDriver: EMRServerlessClientTypes.JobDriver? = nil,
         mode: EMRServerlessClientTypes.JobRunMode? = nil,
         name: Swift.String? = nil,
         retryPolicy: EMRServerlessClientTypes.RetryPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.clientToken = clientToken
         self.configurationOverrides = configurationOverrides
+        self.executionIamPolicy = executionIamPolicy
         self.executionRoleArn = executionRoleArn
         self.executionTimeoutMinutes = executionTimeoutMinutes
         self.jobDriver = jobDriver
         self.mode = mode
         self.name = name
         self.retryPolicy = retryPolicy
+        self.tags = tags
+    }
+}
+
+public struct StartSessionInput: Swift.Sendable {
+    /// The ID of the application on which to start the session.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. If you retry a request that completed successfully using the same client token, the server returns the successful response without performing the operation again.
+    /// This member is required.
+    public var clientToken: Swift.String?
+    /// The configuration overrides for the session. Only runtime configuration overrides are supported.
+    public var configurationOverrides: EMRServerlessClientTypes.SessionConfigurationOverrides?
+    /// The execution role ARN for the session. Amazon EMR Serverless uses this role to access Amazon Web Services resources on your behalf during session execution.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// The idle timeout in minutes for the session. After the session remains idle for this duration, Amazon EMR Serverless automatically terminates it.
+    public var idleTimeoutMinutes: Swift.Int?
+    /// The optional name for the session.
+    public var name: Swift.String?
+    /// The tags to assign to the session.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        configurationOverrides: EMRServerlessClientTypes.SessionConfigurationOverrides? = nil,
+        executionRoleArn: Swift.String? = nil,
+        idleTimeoutMinutes: Swift.Int? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.applicationId = applicationId
+        self.clientToken = clientToken
+        self.configurationOverrides = configurationOverrides
+        self.executionRoleArn = executionRoleArn
+        self.idleTimeoutMinutes = idleTimeoutMinutes
+        self.name = name
         self.tags = tags
     }
 }
@@ -1955,8 +2575,7 @@ public struct UpdateApplicationOutput: Swift.Sendable {
 
     public init(
         application: EMRServerlessClientTypes.Application? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -1968,9 +2587,20 @@ public struct GetJobRunOutput: Swift.Sendable {
 
     public init(
         jobRun: EMRServerlessClientTypes.JobRun? = nil
-    )
-    {
+    ) {
         self.jobRun = jobRun
+    }
+}
+
+public struct GetSessionOutput: Swift.Sendable {
+    /// The output displays information about the session.
+    /// This member is required.
+    public var session: EMRServerlessClientTypes.Session?
+
+    public init(
+        session: EMRServerlessClientTypes.Session? = nil
+    ) {
+        self.session = session
     }
 }
 
@@ -1984,6 +2614,18 @@ extension CancelJobRunInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/jobruns/\(jobRunId.urlPercentEncoding())"
+    }
+}
+
+extension CancelJobRunInput {
+
+    static func queryItemProvider(_ value: CancelJobRunInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let shutdownGracePeriodInSeconds = value.shutdownGracePeriodInSeconds {
+            let shutdownGracePeriodInSecondsQueryItem = Smithy.URIQueryItem(name: "shutdownGracePeriodInSeconds".urlPercentEncoding(), value: Swift.String(shutdownGracePeriodInSeconds).urlPercentEncoding())
+            items.append(shutdownGracePeriodInSecondsQueryItem)
+        }
+        return items
     }
 }
 
@@ -2031,6 +2673,10 @@ extension GetDashboardForJobRunInput {
 
     static func queryItemProvider(_ value: GetDashboardForJobRunInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let accessSystemProfileLogs = value.accessSystemProfileLogs {
+            let accessSystemProfileLogsQueryItem = Smithy.URIQueryItem(name: "accessSystemProfileLogs".urlPercentEncoding(), value: Swift.String(accessSystemProfileLogs).urlPercentEncoding())
+            items.append(accessSystemProfileLogsQueryItem)
+        }
         if let attempt = value.attempt {
             let attemptQueryItem = Smithy.URIQueryItem(name: "attempt".urlPercentEncoding(), value: Swift.String(attempt).urlPercentEncoding())
             items.append(attemptQueryItem)
@@ -2061,6 +2707,66 @@ extension GetJobRunInput {
             items.append(attemptQueryItem)
         }
         return items
+    }
+}
+
+extension GetResourceDashboardInput {
+
+    static func urlPathProvider(_ value: GetResourceDashboardInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dashboard"
+    }
+}
+
+extension GetResourceDashboardInput {
+
+    static func queryItemProvider(_ value: GetResourceDashboardInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let resourceId = value.resourceId else {
+            let message = "Creating a URL Query Item failed. resourceId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let resourceIdQueryItem = Smithy.URIQueryItem(name: "resourceId".urlPercentEncoding(), value: Swift.String(resourceId).urlPercentEncoding())
+        items.append(resourceIdQueryItem)
+        if let accessSystemProfileLogs = value.accessSystemProfileLogs {
+            let accessSystemProfileLogsQueryItem = Smithy.URIQueryItem(name: "accessSystemProfileLogs".urlPercentEncoding(), value: Swift.String(accessSystemProfileLogs).urlPercentEncoding())
+            items.append(accessSystemProfileLogsQueryItem)
+        }
+        guard let resourceType = value.resourceType else {
+            let message = "Creating a URL Query Item failed. resourceType is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let resourceTypeQueryItem = Smithy.URIQueryItem(name: "resourceType".urlPercentEncoding(), value: Swift.String(resourceType.rawValue).urlPercentEncoding())
+        items.append(resourceTypeQueryItem)
+        return items
+    }
+}
+
+extension GetSessionInput {
+
+    static func urlPathProvider(_ value: GetSessionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let sessionId = value.sessionId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/sessions/\(sessionId.urlPercentEncoding())"
+    }
+}
+
+extension GetSessionEndpointInput {
+
+    static func urlPathProvider(_ value: GetSessionEndpointInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let sessionId = value.sessionId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/sessions/\(sessionId.urlPercentEncoding())/endpoint"
     }
 }
 
@@ -2166,6 +2872,46 @@ extension ListJobRunsInput {
     }
 }
 
+extension ListSessionsInput {
+
+    static func urlPathProvider(_ value: ListSessionsInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/sessions"
+    }
+}
+
+extension ListSessionsInput {
+
+    static func queryItemProvider(_ value: ListSessionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let createdAtAfter = value.createdAtAfter {
+            let createdAtAfterQueryItem = Smithy.URIQueryItem(name: "createdAtAfter".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: createdAtAfter)).urlPercentEncoding())
+            items.append(createdAtAfterQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let createdAtBefore = value.createdAtBefore {
+            let createdAtBeforeQueryItem = Smithy.URIQueryItem(name: "createdAtBefore".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: createdAtBefore)).urlPercentEncoding())
+            items.append(createdAtBeforeQueryItem)
+        }
+        if let states = value.states {
+            states.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "states".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        return items
+    }
+}
+
 extension ListTagsForResourceInput {
 
     static func urlPathProvider(_ value: ListTagsForResourceInput) -> Swift.String? {
@@ -2196,6 +2942,16 @@ extension StartJobRunInput {
     }
 }
 
+extension StartSessionInput {
+
+    static func urlPathProvider(_ value: StartSessionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/sessions"
+    }
+}
+
 extension StopApplicationInput {
 
     static func urlPathProvider(_ value: StopApplicationInput) -> Swift.String? {
@@ -2213,6 +2969,19 @@ extension TagResourceInput {
             return nil
         }
         return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension TerminateSessionInput {
+
+    static func urlPathProvider(_ value: TerminateSessionInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let sessionId = value.sessionId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/sessions/\(sessionId.urlPercentEncoding())"
     }
 }
 
@@ -2260,9 +3029,12 @@ extension CreateApplicationInput {
         try writer["autoStartConfiguration"].write(value.autoStartConfiguration, with: EMRServerlessClientTypes.AutoStartConfig.write(value:to:))
         try writer["autoStopConfiguration"].write(value.autoStopConfiguration, with: EMRServerlessClientTypes.AutoStopConfig.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["diskEncryptionConfiguration"].write(value.diskEncryptionConfiguration, with: EMRServerlessClientTypes.DiskEncryptionConfiguration.write(value:to:))
+        try writer["identityCenterConfiguration"].write(value.identityCenterConfiguration, with: EMRServerlessClientTypes.IdentityCenterConfigurationInput.write(value:to:))
         try writer["imageConfiguration"].write(value.imageConfiguration, with: EMRServerlessClientTypes.ImageConfigurationInput.write(value:to:))
         try writer["initialCapacity"].writeMap(value.initialCapacity, valueWritingClosure: EMRServerlessClientTypes.InitialCapacityConfig.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["interactiveConfiguration"].write(value.interactiveConfiguration, with: EMRServerlessClientTypes.InteractiveConfiguration.write(value:to:))
+        try writer["jobLevelCostAllocationConfiguration"].write(value.jobLevelCostAllocationConfiguration, with: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration.write(value:to:))
         try writer["maximumCapacity"].write(value.maximumCapacity, with: EMRServerlessClientTypes.MaximumAllowedResources.write(value:to:))
         try writer["monitoringConfiguration"].write(value.monitoringConfiguration, with: EMRServerlessClientTypes.MonitoringConfiguration.write(value:to:))
         try writer["name"].write(value.name)
@@ -2282,12 +3054,26 @@ extension StartJobRunInput {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
         try writer["configurationOverrides"].write(value.configurationOverrides, with: EMRServerlessClientTypes.ConfigurationOverrides.write(value:to:))
+        try writer["executionIamPolicy"].write(value.executionIamPolicy, with: EMRServerlessClientTypes.JobRunExecutionIamPolicy.write(value:to:))
         try writer["executionRoleArn"].write(value.executionRoleArn)
         try writer["executionTimeoutMinutes"].write(value.executionTimeoutMinutes)
         try writer["jobDriver"].write(value.jobDriver, with: EMRServerlessClientTypes.JobDriver.write(value:to:))
         try writer["mode"].write(value.mode)
         try writer["name"].write(value.name)
         try writer["retryPolicy"].write(value.retryPolicy, with: EMRServerlessClientTypes.RetryPolicy.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension StartSessionInput {
+
+    static func write(value: StartSessionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["configurationOverrides"].write(value.configurationOverrides, with: EMRServerlessClientTypes.SessionConfigurationOverrides.write(value:to:))
+        try writer["executionRoleArn"].write(value.executionRoleArn)
+        try writer["idleTimeoutMinutes"].write(value.idleTimeoutMinutes)
+        try writer["name"].write(value.name)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -2308,9 +3094,12 @@ extension UpdateApplicationInput {
         try writer["autoStartConfiguration"].write(value.autoStartConfiguration, with: EMRServerlessClientTypes.AutoStartConfig.write(value:to:))
         try writer["autoStopConfiguration"].write(value.autoStopConfiguration, with: EMRServerlessClientTypes.AutoStopConfig.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
+        try writer["diskEncryptionConfiguration"].write(value.diskEncryptionConfiguration, with: EMRServerlessClientTypes.DiskEncryptionConfiguration.write(value:to:))
+        try writer["identityCenterConfiguration"].write(value.identityCenterConfiguration, with: EMRServerlessClientTypes.IdentityCenterConfigurationInput.write(value:to:))
         try writer["imageConfiguration"].write(value.imageConfiguration, with: EMRServerlessClientTypes.ImageConfigurationInput.write(value:to:))
         try writer["initialCapacity"].writeMap(value.initialCapacity, valueWritingClosure: EMRServerlessClientTypes.InitialCapacityConfig.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["interactiveConfiguration"].write(value.interactiveConfiguration, with: EMRServerlessClientTypes.InteractiveConfiguration.write(value:to:))
+        try writer["jobLevelCostAllocationConfiguration"].write(value.jobLevelCostAllocationConfiguration, with: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration.write(value:to:))
         try writer["maximumCapacity"].write(value.maximumCapacity, with: EMRServerlessClientTypes.MaximumAllowedResources.write(value:to:))
         try writer["monitoringConfiguration"].write(value.monitoringConfiguration, with: EMRServerlessClientTypes.MonitoringConfiguration.write(value:to:))
         try writer["networkConfiguration"].write(value.networkConfiguration, with: EMRServerlessClientTypes.NetworkConfiguration.write(value:to:))
@@ -2391,6 +3180,46 @@ extension GetJobRunOutput {
     }
 }
 
+extension GetResourceDashboardOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetResourceDashboardOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetResourceDashboardOutput()
+        value.url = try reader["url"].readIfPresent()
+        return value
+    }
+}
+
+extension GetSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSessionOutput()
+        value.session = try reader["session"].readIfPresent(with: EMRServerlessClientTypes.Session.read(from:))
+        return value
+    }
+}
+
+extension GetSessionEndpointOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSessionEndpointOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSessionEndpointOutput()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.authToken = try reader["authToken"].readIfPresent() ?? ""
+        value.authTokenExpiresAt = try reader["authTokenExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension ListApplicationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListApplicationsOutput {
@@ -2430,6 +3259,19 @@ extension ListJobRunsOutput {
     }
 }
 
+extension ListSessionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSessionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSessionsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.sessions = try reader["sessions"].readListIfPresent(memberReadingClosure: EMRServerlessClientTypes.SessionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ListTagsForResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
@@ -2463,6 +3305,20 @@ extension StartJobRunOutput {
     }
 }
 
+extension StartSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartSessionOutput()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension StopApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopApplicationOutput {
@@ -2474,6 +3330,19 @@ extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
         return TagResourceOutput()
+    }
+}
+
+extension TerminateSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TerminateSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = TerminateSessionOutput()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -2501,7 +3370,7 @@ enum CancelJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2517,7 +3386,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2534,7 +3403,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2550,7 +3419,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2566,7 +3435,7 @@ enum GetDashboardForJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2582,7 +3451,55 @@ enum GetJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetResourceDashboardOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSessionEndpointOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2598,7 +3515,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2613,7 +3530,7 @@ enum ListJobRunAttemptsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2629,10 +3546,26 @@ enum ListJobRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSessionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2644,7 +3577,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2660,7 +3593,7 @@ enum StartApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2677,7 +3610,7 @@ enum StartJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2689,12 +3622,30 @@ enum StartJobRunOutputError {
     }
 }
 
+enum StartSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StopApplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2710,7 +3661,23 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TerminateSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2726,7 +3693,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2742,7 +3709,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2753,35 +3720,9 @@ enum UpdateApplicationOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2792,9 +3733,35 @@ extension InternalServerException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2807,7 +3774,7 @@ extension ConflictException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2843,78 +3810,62 @@ extension EMRServerlessClientTypes.Application {
         value.workerTypeSpecifications = try reader["workerTypeSpecifications"].readMapIfPresent(valueReadingClosure: EMRServerlessClientTypes.WorkerTypeSpecification.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.runtimeConfiguration = try reader["runtimeConfiguration"].readListIfPresent(memberReadingClosure: EMRServerlessClientTypes.Configuration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.monitoringConfiguration = try reader["monitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.MonitoringConfiguration.read(from:))
+        value.diskEncryptionConfiguration = try reader["diskEncryptionConfiguration"].readIfPresent(with: EMRServerlessClientTypes.DiskEncryptionConfiguration.read(from:))
         value.interactiveConfiguration = try reader["interactiveConfiguration"].readIfPresent(with: EMRServerlessClientTypes.InteractiveConfiguration.read(from:))
         value.schedulerConfiguration = try reader["schedulerConfiguration"].readIfPresent(with: EMRServerlessClientTypes.SchedulerConfiguration.read(from:))
+        value.identityCenterConfiguration = try reader["identityCenterConfiguration"].readIfPresent(with: EMRServerlessClientTypes.IdentityCenterConfiguration.read(from:))
+        value.jobLevelCostAllocationConfiguration = try reader["jobLevelCostAllocationConfiguration"].readIfPresent(with: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration.read(from:))
         return value
     }
 }
 
-extension EMRServerlessClientTypes.SchedulerConfiguration {
+extension EMRServerlessClientTypes.ApplicationSummary {
 
-    static func write(value: EMRServerlessClientTypes.SchedulerConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxConcurrentRuns"].write(value.maxConcurrentRuns)
-        try writer["queueTimeoutMinutes"].write(value.queueTimeoutMinutes)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.SchedulerConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ApplicationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.SchedulerConfiguration()
-        value.queueTimeoutMinutes = try reader["queueTimeoutMinutes"].readIfPresent()
-        value.maxConcurrentRuns = try reader["maxConcurrentRuns"].readIfPresent()
+        var value = EMRServerlessClientTypes.ApplicationSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.stateDetails = try reader["stateDetails"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.architecture = try reader["architecture"].readIfPresent()
         return value
     }
 }
 
-extension EMRServerlessClientTypes.InteractiveConfiguration {
+extension EMRServerlessClientTypes.AutoStartConfig {
 
-    static func write(value: EMRServerlessClientTypes.InteractiveConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EMRServerlessClientTypes.AutoStartConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["livyEndpointEnabled"].write(value.livyEndpointEnabled)
-        try writer["studioEnabled"].write(value.studioEnabled)
+        try writer["enabled"].write(value.enabled)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.InteractiveConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.AutoStartConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.InteractiveConfiguration()
-        value.studioEnabled = try reader["studioEnabled"].readIfPresent()
-        value.livyEndpointEnabled = try reader["livyEndpointEnabled"].readIfPresent()
+        var value = EMRServerlessClientTypes.AutoStartConfig()
+        value.enabled = try reader["enabled"].readIfPresent()
         return value
     }
 }
 
-extension EMRServerlessClientTypes.MonitoringConfiguration {
+extension EMRServerlessClientTypes.AutoStopConfig {
 
-    static func write(value: EMRServerlessClientTypes.MonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EMRServerlessClientTypes.AutoStopConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["cloudWatchLoggingConfiguration"].write(value.cloudWatchLoggingConfiguration, with: EMRServerlessClientTypes.CloudWatchLoggingConfiguration.write(value:to:))
-        try writer["managedPersistenceMonitoringConfiguration"].write(value.managedPersistenceMonitoringConfiguration, with: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration.write(value:to:))
-        try writer["prometheusMonitoringConfiguration"].write(value.prometheusMonitoringConfiguration, with: EMRServerlessClientTypes.PrometheusMonitoringConfiguration.write(value:to:))
-        try writer["s3MonitoringConfiguration"].write(value.s3MonitoringConfiguration, with: EMRServerlessClientTypes.S3MonitoringConfiguration.write(value:to:))
+        try writer["enabled"].write(value.enabled)
+        try writer["idleTimeoutMinutes"].write(value.idleTimeoutMinutes)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.MonitoringConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.AutoStopConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.MonitoringConfiguration()
-        value.s3MonitoringConfiguration = try reader["s3MonitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.S3MonitoringConfiguration.read(from:))
-        value.managedPersistenceMonitoringConfiguration = try reader["managedPersistenceMonitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration.read(from:))
-        value.cloudWatchLoggingConfiguration = try reader["cloudWatchLoggingConfiguration"].readIfPresent(with: EMRServerlessClientTypes.CloudWatchLoggingConfiguration.read(from:))
-        value.prometheusMonitoringConfiguration = try reader["prometheusMonitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.PrometheusMonitoringConfiguration.read(from:))
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.PrometheusMonitoringConfiguration {
-
-    static func write(value: EMRServerlessClientTypes.PrometheusMonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["remoteWriteUrl"].write(value.remoteWriteUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.PrometheusMonitoringConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.PrometheusMonitoringConfiguration()
-        value.remoteWriteUrl = try reader["remoteWriteUrl"].readIfPresent()
+        var value = EMRServerlessClientTypes.AutoStopConfig()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.idleTimeoutMinutes = try reader["idleTimeoutMinutes"].readIfPresent()
         return value
     }
 }
@@ -2942,40 +3893,6 @@ extension EMRServerlessClientTypes.CloudWatchLoggingConfiguration {
     }
 }
 
-extension EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration {
-
-    static func write(value: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration()
-        value.enabled = try reader["enabled"].readIfPresent()
-        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.S3MonitoringConfiguration {
-
-    static func write(value: EMRServerlessClientTypes.S3MonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
-        try writer["logUri"].write(value.logUri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.S3MonitoringConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.S3MonitoringConfiguration()
-        value.logUri = try reader["logUri"].readIfPresent()
-        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
-        return value
-    }
-}
-
 extension EMRServerlessClientTypes.Configuration {
 
     static func write(value: EMRServerlessClientTypes.Configuration?, to writer: SmithyJSON.Writer) throws {
@@ -2995,13 +3912,79 @@ extension EMRServerlessClientTypes.Configuration {
     }
 }
 
-extension EMRServerlessClientTypes.WorkerTypeSpecification {
+extension EMRServerlessClientTypes.ConfigurationOverrides {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.WorkerTypeSpecification {
+    static func write(value: EMRServerlessClientTypes.ConfigurationOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["applicationConfiguration"].writeList(value.applicationConfiguration, memberWritingClosure: EMRServerlessClientTypes.Configuration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["diskEncryptionConfiguration"].write(value.diskEncryptionConfiguration, with: EMRServerlessClientTypes.DiskEncryptionConfiguration.write(value:to:))
+        try writer["monitoringConfiguration"].write(value.monitoringConfiguration, with: EMRServerlessClientTypes.MonitoringConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ConfigurationOverrides {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.WorkerTypeSpecification()
-        value.imageConfiguration = try reader["imageConfiguration"].readIfPresent(with: EMRServerlessClientTypes.ImageConfiguration.read(from:))
+        var value = EMRServerlessClientTypes.ConfigurationOverrides()
+        value.applicationConfiguration = try reader["applicationConfiguration"].readListIfPresent(memberReadingClosure: EMRServerlessClientTypes.Configuration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.monitoringConfiguration = try reader["monitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.MonitoringConfiguration.read(from:))
+        value.diskEncryptionConfiguration = try reader["diskEncryptionConfiguration"].readIfPresent(with: EMRServerlessClientTypes.DiskEncryptionConfiguration.read(from:))
         return value
+    }
+}
+
+extension EMRServerlessClientTypes.DiskEncryptionConfiguration {
+
+    static func write(value: EMRServerlessClientTypes.DiskEncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encryptionContext"].writeMap(value.encryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.DiskEncryptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.DiskEncryptionConfiguration()
+        value.encryptionContext = try reader["encryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.Hive {
+
+    static func write(value: EMRServerlessClientTypes.Hive?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["initQueryFile"].write(value.initQueryFile)
+        try writer["parameters"].write(value.parameters)
+        try writer["query"].write(value.query)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.Hive {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.Hive()
+        value.query = try reader["query"].readIfPresent() ?? ""
+        value.initQueryFile = try reader["initQueryFile"].readIfPresent()
+        value.parameters = try reader["parameters"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.IdentityCenterConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.IdentityCenterConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.IdentityCenterConfiguration()
+        value.identityCenterInstanceArn = try reader["identityCenterInstanceArn"].readIfPresent()
+        value.identityCenterApplicationArn = try reader["identityCenterApplicationArn"].readIfPresent()
+        value.userBackgroundSessionsEnabled = try reader["userBackgroundSessionsEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.IdentityCenterConfigurationInput {
+
+    static func write(value: EMRServerlessClientTypes.IdentityCenterConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["identityCenterInstanceArn"].write(value.identityCenterInstanceArn)
+        try writer["userBackgroundSessionsEnabled"].write(value.userBackgroundSessionsEnabled)
     }
 }
 
@@ -3012,75 +3995,17 @@ extension EMRServerlessClientTypes.ImageConfiguration {
         var value = EMRServerlessClientTypes.ImageConfiguration()
         value.imageUri = try reader["imageUri"].readIfPresent() ?? ""
         value.resolvedImageDigest = try reader["resolvedImageDigest"].readIfPresent()
+        value.applicationLevelDigestResolution = try reader["applicationLevelDigestResolution"].readIfPresent()
         return value
     }
 }
 
-extension EMRServerlessClientTypes.NetworkConfiguration {
+extension EMRServerlessClientTypes.ImageConfigurationInput {
 
-    static func write(value: EMRServerlessClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EMRServerlessClientTypes.ImageConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.NetworkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.NetworkConfiguration()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.AutoStopConfig {
-
-    static func write(value: EMRServerlessClientTypes.AutoStopConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["idleTimeoutMinutes"].write(value.idleTimeoutMinutes)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.AutoStopConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.AutoStopConfig()
-        value.enabled = try reader["enabled"].readIfPresent()
-        value.idleTimeoutMinutes = try reader["idleTimeoutMinutes"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.AutoStartConfig {
-
-    static func write(value: EMRServerlessClientTypes.AutoStartConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.AutoStartConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.AutoStartConfig()
-        value.enabled = try reader["enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.MaximumAllowedResources {
-
-    static func write(value: EMRServerlessClientTypes.MaximumAllowedResources?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpu"].write(value.cpu)
-        try writer["disk"].write(value.disk)
-        try writer["memory"].write(value.memory)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.MaximumAllowedResources {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.MaximumAllowedResources()
-        value.cpu = try reader["cpu"].readIfPresent() ?? ""
-        value.memory = try reader["memory"].readIfPresent() ?? ""
-        value.disk = try reader["disk"].readIfPresent()
-        return value
+        try writer["applicationLevelDigestResolution"].write(value.applicationLevelDigestResolution)
+        try writer["imageUri"].write(value.imageUri)
     }
 }
 
@@ -3101,100 +4026,21 @@ extension EMRServerlessClientTypes.InitialCapacityConfig {
     }
 }
 
-extension EMRServerlessClientTypes.WorkerResourceConfig {
+extension EMRServerlessClientTypes.InteractiveConfiguration {
 
-    static func write(value: EMRServerlessClientTypes.WorkerResourceConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EMRServerlessClientTypes.InteractiveConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["cpu"].write(value.cpu)
-        try writer["disk"].write(value.disk)
-        try writer["diskType"].write(value.diskType)
-        try writer["memory"].write(value.memory)
+        try writer["livyEndpointEnabled"].write(value.livyEndpointEnabled)
+        try writer["sessionEnabled"].write(value.sessionEnabled)
+        try writer["studioEnabled"].write(value.studioEnabled)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.WorkerResourceConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.InteractiveConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.WorkerResourceConfig()
-        value.cpu = try reader["cpu"].readIfPresent() ?? ""
-        value.memory = try reader["memory"].readIfPresent() ?? ""
-        value.disk = try reader["disk"].readIfPresent()
-        value.diskType = try reader["diskType"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.JobRun {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.JobRun {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.JobRun()
-        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.jobRunId = try reader["jobRunId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.executionRole = try reader["executionRole"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.stateDetails = try reader["stateDetails"].readIfPresent() ?? ""
-        value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
-        value.configurationOverrides = try reader["configurationOverrides"].readIfPresent(with: EMRServerlessClientTypes.ConfigurationOverrides.read(from:))
-        value.jobDriver = try reader["jobDriver"].readIfPresent(with: EMRServerlessClientTypes.JobDriver.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.totalResourceUtilization = try reader["totalResourceUtilization"].readIfPresent(with: EMRServerlessClientTypes.TotalResourceUtilization.read(from:))
-        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: EMRServerlessClientTypes.NetworkConfiguration.read(from:))
-        value.totalExecutionDurationSeconds = try reader["totalExecutionDurationSeconds"].readIfPresent()
-        value.executionTimeoutMinutes = try reader["executionTimeoutMinutes"].readIfPresent()
-        value.billedResourceUtilization = try reader["billedResourceUtilization"].readIfPresent(with: EMRServerlessClientTypes.ResourceUtilization.read(from:))
-        value.mode = try reader["mode"].readIfPresent()
-        value.retryPolicy = try reader["retryPolicy"].readIfPresent(with: EMRServerlessClientTypes.RetryPolicy.read(from:))
-        value.attempt = try reader["attempt"].readIfPresent()
-        value.attemptCreatedAt = try reader["attemptCreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.attemptUpdatedAt = try reader["attemptUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.queuedDurationMilliseconds = try reader["queuedDurationMilliseconds"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.RetryPolicy {
-
-    static func write(value: EMRServerlessClientTypes.RetryPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxAttempts"].write(value.maxAttempts)
-        try writer["maxFailedAttemptsPerHour"].write(value.maxFailedAttemptsPerHour)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.RetryPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.RetryPolicy()
-        value.maxAttempts = try reader["maxAttempts"].readIfPresent()
-        value.maxFailedAttemptsPerHour = try reader["maxFailedAttemptsPerHour"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.ResourceUtilization {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ResourceUtilization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.ResourceUtilization()
-        value.vCPUHour = try reader["vCPUHour"].readIfPresent()
-        value.memoryGBHour = try reader["memoryGBHour"].readIfPresent()
-        value.storageGBHour = try reader["storageGBHour"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.TotalResourceUtilization {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.TotalResourceUtilization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.TotalResourceUtilization()
-        value.vCPUHour = try reader["vCPUHour"].readIfPresent()
-        value.memoryGBHour = try reader["memoryGBHour"].readIfPresent()
-        value.storageGBHour = try reader["storageGBHour"].readIfPresent()
+        var value = EMRServerlessClientTypes.InteractiveConfiguration()
+        value.studioEnabled = try reader["studioEnabled"].readIfPresent()
+        value.livyEndpointEnabled = try reader["livyEndpointEnabled"].readIfPresent()
+        value.sessionEnabled = try reader["sessionEnabled"].readIfPresent()
         return value
     }
 }
@@ -3227,76 +4073,56 @@ extension EMRServerlessClientTypes.JobDriver {
     }
 }
 
-extension EMRServerlessClientTypes.Hive {
+extension EMRServerlessClientTypes.JobLevelCostAllocationConfiguration {
 
-    static func write(value: EMRServerlessClientTypes.Hive?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EMRServerlessClientTypes.JobLevelCostAllocationConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["initQueryFile"].write(value.initQueryFile)
-        try writer["parameters"].write(value.parameters)
-        try writer["query"].write(value.query)
+        try writer["enabled"].write(value.enabled)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.Hive {
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.JobLevelCostAllocationConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.Hive()
-        value.query = try reader["query"].readIfPresent() ?? ""
-        value.initQueryFile = try reader["initQueryFile"].readIfPresent()
-        value.parameters = try reader["parameters"].readIfPresent()
+        var value = EMRServerlessClientTypes.JobLevelCostAllocationConfiguration()
+        value.enabled = try reader["enabled"].readIfPresent()
         return value
     }
 }
 
-extension EMRServerlessClientTypes.SparkSubmit {
+extension EMRServerlessClientTypes.JobRun {
 
-    static func write(value: EMRServerlessClientTypes.SparkSubmit?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["entryPoint"].write(value.entryPoint)
-        try writer["entryPointArguments"].writeList(value.entryPointArguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sparkSubmitParameters"].write(value.sparkSubmitParameters)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.SparkSubmit {
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.JobRun {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.SparkSubmit()
-        value.entryPoint = try reader["entryPoint"].readIfPresent() ?? ""
-        value.entryPointArguments = try reader["entryPointArguments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sparkSubmitParameters = try reader["sparkSubmitParameters"].readIfPresent()
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.ConfigurationOverrides {
-
-    static func write(value: EMRServerlessClientTypes.ConfigurationOverrides?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["applicationConfiguration"].writeList(value.applicationConfiguration, memberWritingClosure: EMRServerlessClientTypes.Configuration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["monitoringConfiguration"].write(value.monitoringConfiguration, with: EMRServerlessClientTypes.MonitoringConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ConfigurationOverrides {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.ConfigurationOverrides()
-        value.applicationConfiguration = try reader["applicationConfiguration"].readListIfPresent(memberReadingClosure: EMRServerlessClientTypes.Configuration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.monitoringConfiguration = try reader["monitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.MonitoringConfiguration.read(from:))
-        return value
-    }
-}
-
-extension EMRServerlessClientTypes.ApplicationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ApplicationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EMRServerlessClientTypes.ApplicationSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
+        var value = EMRServerlessClientTypes.JobRun()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.jobRunId = try reader["jobRunId"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent()
         value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.stateDetails = try reader["stateDetails"].readIfPresent()
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.architecture = try reader["architecture"].readIfPresent()
+        value.executionRole = try reader["executionRole"].readIfPresent() ?? ""
+        value.executionIamPolicy = try reader["executionIamPolicy"].readIfPresent(with: EMRServerlessClientTypes.JobRunExecutionIamPolicy.read(from:))
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.stateDetails = try reader["stateDetails"].readIfPresent() ?? ""
+        value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
+        value.configurationOverrides = try reader["configurationOverrides"].readIfPresent(with: EMRServerlessClientTypes.ConfigurationOverrides.read(from:))
+        value.jobDriver = try reader["jobDriver"].readIfPresent(with: EMRServerlessClientTypes.JobDriver.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.totalResourceUtilization = try reader["totalResourceUtilization"].readIfPresent(with: EMRServerlessClientTypes.TotalResourceUtilization.read(from:))
+        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: EMRServerlessClientTypes.NetworkConfiguration.read(from:))
+        value.totalExecutionDurationSeconds = try reader["totalExecutionDurationSeconds"].readIfPresent()
+        value.executionTimeoutMinutes = try reader["executionTimeoutMinutes"].readIfPresent()
+        value.billedResourceUtilization = try reader["billedResourceUtilization"].readIfPresent(with: EMRServerlessClientTypes.ResourceUtilization.read(from:))
+        value.mode = try reader["mode"].readIfPresent()
+        value.retryPolicy = try reader["retryPolicy"].readIfPresent(with: EMRServerlessClientTypes.RetryPolicy.read(from:))
+        value.attempt = try reader["attempt"].readIfPresent()
+        value.attemptCreatedAt = try reader["attemptCreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.attemptUpdatedAt = try reader["attemptUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.queuedDurationMilliseconds = try reader["queuedDurationMilliseconds"].readIfPresent()
+        value.imageConfiguration = try reader["imageConfiguration"].readIfPresent(with: EMRServerlessClientTypes.ImageConfiguration.read(from:))
+        value.workerTypeSpecifications = try reader["workerTypeSpecifications"].readMapIfPresent(valueReadingClosure: EMRServerlessClientTypes.WorkerTypeSpecification.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -3321,6 +4147,23 @@ extension EMRServerlessClientTypes.JobRunAttemptSummary {
         value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
         value.type = try reader["type"].readIfPresent()
         value.attempt = try reader["attempt"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.JobRunExecutionIamPolicy {
+
+    static func write(value: EMRServerlessClientTypes.JobRunExecutionIamPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["policy"].write(value.policy)
+        try writer["policyArns"].writeList(value.policyArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.JobRunExecutionIamPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.JobRunExecutionIamPolicy()
+        value.policy = try reader["policy"].readIfPresent()
+        value.policyArns = try reader["policyArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -3350,11 +4193,282 @@ extension EMRServerlessClientTypes.JobRunSummary {
     }
 }
 
-extension EMRServerlessClientTypes.ImageConfigurationInput {
+extension EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration {
 
-    static func write(value: EMRServerlessClientTypes.ImageConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["imageUri"].write(value.imageUri)
+        try writer["enabled"].write(value.enabled)
+        try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.MaximumAllowedResources {
+
+    static func write(value: EMRServerlessClientTypes.MaximumAllowedResources?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpu"].write(value.cpu)
+        try writer["disk"].write(value.disk)
+        try writer["memory"].write(value.memory)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.MaximumAllowedResources {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.MaximumAllowedResources()
+        value.cpu = try reader["cpu"].readIfPresent() ?? ""
+        value.memory = try reader["memory"].readIfPresent() ?? ""
+        value.disk = try reader["disk"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.MonitoringConfiguration {
+
+    static func write(value: EMRServerlessClientTypes.MonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudWatchLoggingConfiguration"].write(value.cloudWatchLoggingConfiguration, with: EMRServerlessClientTypes.CloudWatchLoggingConfiguration.write(value:to:))
+        try writer["managedPersistenceMonitoringConfiguration"].write(value.managedPersistenceMonitoringConfiguration, with: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration.write(value:to:))
+        try writer["prometheusMonitoringConfiguration"].write(value.prometheusMonitoringConfiguration, with: EMRServerlessClientTypes.PrometheusMonitoringConfiguration.write(value:to:))
+        try writer["s3MonitoringConfiguration"].write(value.s3MonitoringConfiguration, with: EMRServerlessClientTypes.S3MonitoringConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.MonitoringConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.MonitoringConfiguration()
+        value.s3MonitoringConfiguration = try reader["s3MonitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.S3MonitoringConfiguration.read(from:))
+        value.managedPersistenceMonitoringConfiguration = try reader["managedPersistenceMonitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.ManagedPersistenceMonitoringConfiguration.read(from:))
+        value.cloudWatchLoggingConfiguration = try reader["cloudWatchLoggingConfiguration"].readIfPresent(with: EMRServerlessClientTypes.CloudWatchLoggingConfiguration.read(from:))
+        value.prometheusMonitoringConfiguration = try reader["prometheusMonitoringConfiguration"].readIfPresent(with: EMRServerlessClientTypes.PrometheusMonitoringConfiguration.read(from:))
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.NetworkConfiguration {
+
+    static func write(value: EMRServerlessClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.NetworkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.NetworkConfiguration()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.PrometheusMonitoringConfiguration {
+
+    static func write(value: EMRServerlessClientTypes.PrometheusMonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["remoteWriteUrl"].write(value.remoteWriteUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.PrometheusMonitoringConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.PrometheusMonitoringConfiguration()
+        value.remoteWriteUrl = try reader["remoteWriteUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.ResourceUtilization {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.ResourceUtilization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.ResourceUtilization()
+        value.vCPUHour = try reader["vCPUHour"].readIfPresent()
+        value.memoryGBHour = try reader["memoryGBHour"].readIfPresent()
+        value.storageGBHour = try reader["storageGBHour"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.RetryPolicy {
+
+    static func write(value: EMRServerlessClientTypes.RetryPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxAttempts"].write(value.maxAttempts)
+        try writer["maxFailedAttemptsPerHour"].write(value.maxFailedAttemptsPerHour)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.RetryPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.RetryPolicy()
+        value.maxAttempts = try reader["maxAttempts"].readIfPresent()
+        value.maxFailedAttemptsPerHour = try reader["maxFailedAttemptsPerHour"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.S3MonitoringConfiguration {
+
+    static func write(value: EMRServerlessClientTypes.S3MonitoringConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
+        try writer["logUri"].write(value.logUri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.S3MonitoringConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.S3MonitoringConfiguration()
+        value.logUri = try reader["logUri"].readIfPresent()
+        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.SchedulerConfiguration {
+
+    static func write(value: EMRServerlessClientTypes.SchedulerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxConcurrentRuns"].write(value.maxConcurrentRuns)
+        try writer["queueTimeoutMinutes"].write(value.queueTimeoutMinutes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.SchedulerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.SchedulerConfiguration()
+        value.queueTimeoutMinutes = try reader["queueTimeoutMinutes"].readIfPresent()
+        value.maxConcurrentRuns = try reader["maxConcurrentRuns"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.Session {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.Session {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.Session()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.stateDetails = try reader["stateDetails"].readIfPresent() ?? ""
+        value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.idleSince = try reader["idleSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.configurationOverrides = try reader["configurationOverrides"].readIfPresent(with: EMRServerlessClientTypes.SessionConfigurationOverrides.read(from:))
+        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: EMRServerlessClientTypes.NetworkConfiguration.read(from:))
+        value.idleTimeoutMinutes = try reader["idleTimeoutMinutes"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.totalResourceUtilization = try reader["totalResourceUtilization"].readIfPresent(with: EMRServerlessClientTypes.TotalResourceUtilization.read(from:))
+        value.billedResourceUtilization = try reader["billedResourceUtilization"].readIfPresent(with: EMRServerlessClientTypes.ResourceUtilization.read(from:))
+        value.totalExecutionDurationSeconds = try reader["totalExecutionDurationSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.SessionConfigurationOverrides {
+
+    static func write(value: EMRServerlessClientTypes.SessionConfigurationOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["runtimeConfiguration"].writeList(value.runtimeConfiguration, memberWritingClosure: EMRServerlessClientTypes.Configuration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.SessionConfigurationOverrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.SessionConfigurationOverrides()
+        value.runtimeConfiguration = try reader["runtimeConfiguration"].readListIfPresent(memberReadingClosure: EMRServerlessClientTypes.Configuration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.SessionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.SessionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.SessionSummary()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.stateDetails = try reader["stateDetails"].readIfPresent() ?? ""
+        value.releaseLabel = try reader["releaseLabel"].readIfPresent() ?? ""
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.SparkSubmit {
+
+    static func write(value: EMRServerlessClientTypes.SparkSubmit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["entryPoint"].write(value.entryPoint)
+        try writer["entryPointArguments"].writeList(value.entryPointArguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sparkSubmitParameters"].write(value.sparkSubmitParameters)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.SparkSubmit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.SparkSubmit()
+        value.entryPoint = try reader["entryPoint"].readIfPresent() ?? ""
+        value.entryPointArguments = try reader["entryPointArguments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sparkSubmitParameters = try reader["sparkSubmitParameters"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.TotalResourceUtilization {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.TotalResourceUtilization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.TotalResourceUtilization()
+        value.vCPUHour = try reader["vCPUHour"].readIfPresent()
+        value.memoryGBHour = try reader["memoryGBHour"].readIfPresent()
+        value.storageGBHour = try reader["storageGBHour"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.WorkerResourceConfig {
+
+    static func write(value: EMRServerlessClientTypes.WorkerResourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpu"].write(value.cpu)
+        try writer["disk"].write(value.disk)
+        try writer["diskType"].write(value.diskType)
+        try writer["memory"].write(value.memory)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.WorkerResourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.WorkerResourceConfig()
+        value.cpu = try reader["cpu"].readIfPresent() ?? ""
+        value.memory = try reader["memory"].readIfPresent() ?? ""
+        value.disk = try reader["disk"].readIfPresent()
+        value.diskType = try reader["diskType"].readIfPresent()
+        return value
+    }
+}
+
+extension EMRServerlessClientTypes.WorkerTypeSpecification {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EMRServerlessClientTypes.WorkerTypeSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EMRServerlessClientTypes.WorkerTypeSpecification()
+        value.imageConfiguration = try reader["imageConfiguration"].readIfPresent(with: EMRServerlessClientTypes.ImageConfiguration.read(from:))
+        return value
     }
 }
 

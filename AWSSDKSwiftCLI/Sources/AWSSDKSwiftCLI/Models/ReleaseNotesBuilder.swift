@@ -14,25 +14,40 @@ struct ReleaseNotesBuilder {
     let newVersion: Version
     let repoOrg: PrepareRelease.Org
     let repoType: PrepareRelease.Repo
+    let announcements: [String]
     let commits: [String]
-    let features: Features
+    let buildRequest: BuildRequest
     let featuresIDToServiceName: [String: String]
 
     // MARK: - Build
 
     func build() throws -> String {
+        let announcements = buildAnnouncements()
         let sdkChanges: [String] = buildSDKChangeSection()
         let serviceClientChanges = repoType == .awsSdkSwift ? (try buildServiceChangeSection()) : []
         let fullCommitLogLink = [
             "\n**Full Changelog**: https://github.com/\(repoOrg.rawValue)/\(repoType.rawValue)/compare/\(previousVersion)...\(newVersion)"
         ]
-        let contents = ["## What's Changed"] + serviceClientChanges + sdkChanges + fullCommitLogLink
+        let contents = announcements + ["## What's Changed"] + serviceClientChanges + sdkChanges + fullCommitLogLink
         return contents.joined(separator: .newline)
+    }
+
+    func buildAnnouncements() -> [String] {
+        let header = "## Announcements"
+        if self.announcements.isEmpty {
+            return []
+        } else if self.announcements.count == 1 {
+            // For a single announcement, print it unbulleted under the header
+            return [header] + self.announcements
+        } else {
+            // For multiple announcements, print them each bulleted under the header
+            return [header] + self.announcements.map { "* \($0)" }
+        }
     }
 
     func buildSDKChangeSection() -> [String] {
         let formattedCommits = commits
-            .filter { $0.hasPrefix("feat") || $0.hasPrefix("fix") }
+            .filter { commit in ["fix", "feat", "docs", "refactor", "perf", "test"].contains { commit.hasPrefix("\($0):") } }
             .map { "* \($0)" }
             .joined(separator: .newline)
         if (!formattedCommits.isEmpty) {
@@ -42,14 +57,14 @@ struct ReleaseNotesBuilder {
     }
 
     func buildServiceChangeSection() throws -> [String] {
-        return buildServiceFeatureSection(features, featuresIDToServiceName) + buildServiceDocSection(features, featuresIDToServiceName)
+        return buildServiceFeatureSection(buildRequest, featuresIDToServiceName) + buildServiceDocSection(buildRequest, featuresIDToServiceName)
     }
 
     private func buildServiceFeatureSection(
-        _ features: Features,
+        _ buildRequest: BuildRequest,
         _ mapping: [String: String]
     ) -> [String] {
-        let formattedFeatures = features.features
+        let formattedFeatures = (buildRequest.features ?? [])
             .filter { $0.featureMetadata.trebuchet.featureType == "NEW_FEATURE" }
             .map { "* **AWS \(mapping[$0.featureMetadata.trebuchet.featureId]!)**: \($0.releaseNotes ?? "No description provided.")" }
             .joined(separator: .newline)
@@ -60,10 +75,10 @@ struct ReleaseNotesBuilder {
     }
 
     private func buildServiceDocSection(
-        _ features: Features,
+        _ buildRequest: BuildRequest,
         _ mapping: [String: String]
     ) -> [String] {
-        let formattedDocUpdates = features.features
+        let formattedDocUpdates = (buildRequest.features ?? [])
             .filter { $0.featureMetadata.trebuchet.featureType == "DOC_UPDATE" }
             .map { "* **AWS \(mapping[$0.featureMetadata.trebuchet.featureId]!)**: \($0.releaseNotes ?? "No description provided.")" }
             .joined(separator: .newline)

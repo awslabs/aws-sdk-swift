@@ -15,11 +15,11 @@ import software.amazon.smithy.aws.swift.codegen.shouldSyntacticSanityCheck
 import software.amazon.smithy.aws.traits.protocols.RestXmlTrait
 
 class AWSRestXMLHTTPResponseBindingErrorGeneratorTests {
-
     @Test
     fun `002 GreetingWithErrorsOutputError+HttpResponseBinding`() {
         val context = setupTests("restxml/xml-errors.smithy", "aws.protocoltests.restxml#RestXml")
-        val contents = getFileContents(context.manifest, "Sources/Example/models/GreetingWithErrorsOutputError+HttpResponseErrorBinding.swift")
+        val contents =
+            getFileContents(context.manifest, "Example/Sources/Example/models/GreetingWithErrorsOutputError+HttpResponseErrorBinding.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 enum GreetingWithErrorsOutputError {
@@ -27,7 +27,7 @@ enum GreetingWithErrorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -40,15 +40,16 @@ enum GreetingWithErrorsOutputError {
 """
         contents.shouldContainOnlyOnce(expectedContents)
     }
+
     @Test
     fun `003 ComplexXMLError+Init`() {
         val context = setupTests("restxml/xml-errors.smithy", "aws.protocoltests.restxml#RestXml")
-        val contents = getFileContents(context.manifest, "Sources/Example/models/ComplexXMLError+Init.swift")
+        val contents = getFileContents(context.manifest, "Example/Sources/Example/models/ComplexXMLError+Init.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 extension ComplexXMLError {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> ComplexXMLError {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ComplexXMLError {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ComplexXMLError()
@@ -66,15 +67,16 @@ extension ComplexXMLError {
 """
         contents.shouldContainOnlyOnce(expectedContents)
     }
+
     @Test
     fun `004 ComplexXMLError extends from AWSHttpServiceError`() {
         val context = setupTests("restxml/xml-errors.smithy", "aws.protocoltests.restxml#RestXml")
-        val contents = getFileContents(context.manifest, "/Sources/Example/models/ComplexXMLError.swift")
+        val contents = getFileContents(context.manifest, "Example/Sources/Example/models/ComplexXMLError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-public struct ComplexXMLError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ComplexXMLError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var header: Swift.String? = nil
         public internal(set) var nested: RestXmlerrorsClientTypes.ComplexXMLNestedErrorData? = nil
         public internal(set) var topLevel: Swift.String? = nil
@@ -85,16 +87,15 @@ public struct ComplexXMLError: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         header: Swift.String? = nil,
         nested: RestXmlerrorsClientTypes.ComplexXMLNestedErrorData? = nil,
         topLevel: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.header = header
         self.properties.nested = nested
         self.properties.topLevel = topLevel
@@ -103,15 +104,16 @@ public struct ComplexXMLError: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
 """
         contents.shouldContainOnlyOnce(expectedContents)
     }
+
     @Test
     fun `005 ComplexXMLErrorNoErrorWrapping Init renders without container`() {
         val context = setupTests("restxml/xml-errors-noerrorwrapping.smithy", "aws.protocoltests.restxml#RestXml")
-        val contents = getFileContents(context.manifest, "Sources/Example/models/ComplexXMLErrorNoErrorWrapping+Init.swift")
+        val contents = getFileContents(context.manifest, "Example/Sources/Example/models/ComplexXMLErrorNoErrorWrapping+Init.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 extension ComplexXMLErrorNoErrorWrapping {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> ComplexXMLErrorNoErrorWrapping {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ComplexXMLErrorNoErrorWrapping {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ComplexXMLErrorNoErrorWrapping()
@@ -133,10 +135,10 @@ extension ComplexXMLErrorNoErrorWrapping {
     @Test
     fun `006 RestXml+ServiceErrorHelperMethod AWSHttpServiceError`() {
         val context = setupTests("restxml/xml-errors.smithy", "aws.protocoltests.restxml#RestXml")
-        val contents = getFileContents(context.manifest, "Sources/Example/models/RestXml+HTTPServiceError.swift")
+        val contents = getFileContents(context.manifest, "Example/Sources/Example/models/RestXml+HTTPServiceError.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-func httpServiceError(baseError: AWSClientRuntime.RestXMLError) throws -> Swift.Error? {
+func httpServiceError(baseError: ClientRuntime.RestXMLError) throws -> Swift.Error? {
     switch baseError.code {
         case "ExampleServiceError": return try ExampleServiceError.makeError(baseError: baseError)
         default: return nil
@@ -146,7 +148,10 @@ func httpServiceError(baseError: AWSClientRuntime.RestXMLError) throws -> Swift.
         contents.shouldContainOnlyOnce(expectedContents)
     }
 
-    private fun setupTests(smithyFile: String, serviceShapeId: String): TestContext {
+    private fun setupTests(
+        smithyFile: String,
+        serviceShapeId: String,
+    ): TestContext {
         val context = executeDirectedCodegen(smithyFile, serviceShapeId, RestXmlTrait.ID)
 
         RestXMLProtocolGenerator().run {

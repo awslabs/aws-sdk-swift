@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension IotDeviceAdvisorClientTypes {
@@ -57,9 +57,9 @@ extension IotDeviceAdvisorClientTypes {
 }
 
 /// Sends a Conflict Exception.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Sends a Conflict Exception message.
         public internal(set) var message: Swift.String? = nil
     }
@@ -69,22 +69,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Sends an Internal Failure exception.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Sends an Internal Failure Exception message.
         public internal(set) var message: Swift.String? = nil
     }
@@ -94,22 +93,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Sends a validation exception.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Sends a Validation Exception message.
         public internal(set) var message: Swift.String? = nil
     }
@@ -119,14 +117,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -146,8 +143,7 @@ extension IotDeviceAdvisorClientTypes {
             certificateArn: Swift.String? = nil,
             deviceRoleArn: Swift.String? = nil,
             thingArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.deviceRoleArn = deviceRoleArn
             self.thingArn = thingArn
@@ -220,8 +216,7 @@ extension IotDeviceAdvisorClientTypes {
             `protocol`: IotDeviceAdvisorClientTypes.ModelProtocol? = nil,
             rootGroup: Swift.String? = nil,
             suiteDefinitionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.devicePermissionRoleArn = devicePermissionRoleArn
             self.devices = devices
             self.intendedForQualification = intendedForQualification
@@ -246,8 +241,7 @@ public struct CreateSuiteDefinitionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         suiteDefinitionConfiguration: IotDeviceAdvisorClientTypes.SuiteDefinitionConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.suiteDefinitionConfiguration = suiteDefinitionConfiguration
         self.tags = tags
@@ -269,8 +263,7 @@ public struct CreateSuiteDefinitionOutput: Swift.Sendable {
         suiteDefinitionArn: Swift.String? = nil,
         suiteDefinitionId: Swift.String? = nil,
         suiteDefinitionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.suiteDefinitionArn = suiteDefinitionArn
         self.suiteDefinitionId = suiteDefinitionId
@@ -285,8 +278,7 @@ public struct DeleteSuiteDefinitionInput: Swift.Sendable {
 
     public init(
         suiteDefinitionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionId = suiteDefinitionId
     }
 }
@@ -297,9 +289,9 @@ public struct DeleteSuiteDefinitionOutput: Swift.Sendable {
 }
 
 /// Sends a Resource Not Found exception.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Sends a Resource Not Found Exception message.
         public internal(set) var message: Swift.String? = nil
     }
@@ -309,14 +301,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -336,8 +327,7 @@ public struct GetEndpointInput: Swift.Sendable {
         certificateArn: Swift.String? = nil,
         deviceRoleArn: Swift.String? = nil,
         thingArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationMethod = authenticationMethod
         self.certificateArn = certificateArn
         self.deviceRoleArn = deviceRoleArn
@@ -351,8 +341,7 @@ public struct GetEndpointOutput: Swift.Sendable {
 
     public init(
         endpoint: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpoint = endpoint
     }
 }
@@ -367,8 +356,7 @@ public struct GetSuiteDefinitionInput: Swift.Sendable {
     public init(
         suiteDefinitionId: Swift.String? = nil,
         suiteDefinitionVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionId = suiteDefinitionId
         self.suiteDefinitionVersion = suiteDefinitionVersion
     }
@@ -401,8 +389,7 @@ public struct GetSuiteDefinitionOutput: Swift.Sendable {
         suiteDefinitionId: Swift.String? = nil,
         suiteDefinitionVersion: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.lastModifiedAt = lastModifiedAt
         self.latestVersion = latestVersion
@@ -425,8 +412,7 @@ public struct GetSuiteRunInput: Swift.Sendable {
     public init(
         suiteDefinitionId: Swift.String? = nil,
         suiteRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionId = suiteDefinitionId
         self.suiteRunId = suiteRunId
     }
@@ -498,8 +484,7 @@ extension IotDeviceAdvisorClientTypes {
             parallelRun: Swift.Bool? = nil,
             primaryDevice: IotDeviceAdvisorClientTypes.DeviceUnderTest? = nil,
             selectedTestList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.parallelRun = parallelRun
             self.primaryDevice = primaryDevice
             self.selectedTestList = selectedTestList
@@ -677,8 +662,7 @@ extension IotDeviceAdvisorClientTypes {
             systemMessage: Swift.String? = nil,
             testCaseScenarioId: Swift.String? = nil,
             testCaseScenarioType: IotDeviceAdvisorClientTypes.TestCaseScenarioType? = nil
-        )
-        {
+        ) {
             self.failure = failure
             self.status = status
             self.systemMessage = systemMessage
@@ -740,8 +724,7 @@ extension IotDeviceAdvisorClientTypes {
             testCaseRunId: Swift.String? = nil,
             testScenarios: [IotDeviceAdvisorClientTypes.TestCaseScenario]? = nil,
             warnings: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.failure = failure
             self.logUrl = logUrl
@@ -771,8 +754,7 @@ extension IotDeviceAdvisorClientTypes {
             groupId: Swift.String? = nil,
             groupName: Swift.String? = nil,
             tests: [IotDeviceAdvisorClientTypes.TestCaseRun]? = nil
-        )
-        {
+        ) {
             self.groupId = groupId
             self.groupName = groupName
             self.tests = tests
@@ -789,8 +771,7 @@ extension IotDeviceAdvisorClientTypes {
 
         public init(
             groups: [IotDeviceAdvisorClientTypes.GroupResult]? = nil
-        )
-        {
+        ) {
             self.groups = groups
         }
     }
@@ -832,8 +813,7 @@ public struct GetSuiteRunOutput: Swift.Sendable {
         suiteRunId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         testResult: IotDeviceAdvisorClientTypes.TestResult? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.errorReason = errorReason
         self.startTime = startTime
@@ -859,8 +839,7 @@ public struct GetSuiteRunReportInput: Swift.Sendable {
     public init(
         suiteDefinitionId: Swift.String? = nil,
         suiteRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionId = suiteDefinitionId
         self.suiteRunId = suiteRunId
     }
@@ -872,8 +851,7 @@ public struct GetSuiteRunReportOutput: Swift.Sendable {
 
     public init(
         qualificationReportDownloadUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.qualificationReportDownloadUrl = qualificationReportDownloadUrl
     }
 }
@@ -887,8 +865,7 @@ public struct ListSuiteDefinitionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -921,8 +898,7 @@ extension IotDeviceAdvisorClientTypes {
             `protocol`: IotDeviceAdvisorClientTypes.ModelProtocol? = nil,
             suiteDefinitionId: Swift.String? = nil,
             suiteDefinitionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.defaultDevices = defaultDevices
             self.intendedForQualification = intendedForQualification
@@ -943,8 +919,7 @@ public struct ListSuiteDefinitionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         suiteDefinitionInformationList: [IotDeviceAdvisorClientTypes.SuiteDefinitionInformation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.suiteDefinitionInformationList = suiteDefinitionInformationList
     }
@@ -965,8 +940,7 @@ public struct ListSuiteRunsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         suiteDefinitionId: Swift.String? = nil,
         suiteDefinitionVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.suiteDefinitionId = suiteDefinitionId
@@ -1010,8 +984,7 @@ extension IotDeviceAdvisorClientTypes {
             suiteDefinitionName: Swift.String? = nil,
             suiteDefinitionVersion: Swift.String? = nil,
             suiteRunId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.endAt = endAt
             self.failed = failed
@@ -1035,8 +1008,7 @@ public struct ListSuiteRunsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         suiteRunsList: [IotDeviceAdvisorClientTypes.SuiteRunInformation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.suiteRunsList = suiteRunsList
     }
@@ -1049,8 +1021,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1061,8 +1032,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1084,8 +1054,7 @@ public struct StartSuiteRunInput: Swift.Sendable {
         suiteDefinitionVersion: Swift.String? = nil,
         suiteRunConfiguration: IotDeviceAdvisorClientTypes.SuiteRunConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionId = suiteDefinitionId
         self.suiteDefinitionVersion = suiteDefinitionVersion
         self.suiteRunConfiguration = suiteRunConfiguration
@@ -1108,8 +1077,7 @@ public struct StartSuiteRunOutput: Swift.Sendable {
         endpoint: Swift.String? = nil,
         suiteRunArn: Swift.String? = nil,
         suiteRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.endpoint = endpoint
         self.suiteRunArn = suiteRunArn
@@ -1128,8 +1096,7 @@ public struct StopSuiteRunInput: Swift.Sendable {
     public init(
         suiteDefinitionId: Swift.String? = nil,
         suiteRunId: Swift.String? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionId = suiteDefinitionId
         self.suiteRunId = suiteRunId
     }
@@ -1151,8 +1118,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1174,8 +1140,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1197,8 +1162,7 @@ public struct UpdateSuiteDefinitionInput: Swift.Sendable {
     public init(
         suiteDefinitionConfiguration: IotDeviceAdvisorClientTypes.SuiteDefinitionConfiguration? = nil,
         suiteDefinitionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.suiteDefinitionConfiguration = suiteDefinitionConfiguration
         self.suiteDefinitionId = suiteDefinitionId
     }
@@ -1225,8 +1189,7 @@ public struct UpdateSuiteDefinitionOutput: Swift.Sendable {
         suiteDefinitionId: Swift.String? = nil,
         suiteDefinitionName: Swift.String? = nil,
         suiteDefinitionVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.lastUpdatedAt = lastUpdatedAt
         self.suiteDefinitionArn = suiteDefinitionArn
@@ -1684,7 +1647,7 @@ enum CreateSuiteDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1699,7 +1662,7 @@ enum DeleteSuiteDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1714,7 +1677,7 @@ enum GetEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1730,7 +1693,7 @@ enum GetSuiteDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1746,7 +1709,7 @@ enum GetSuiteRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1762,7 +1725,7 @@ enum GetSuiteRunReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1778,7 +1741,7 @@ enum ListSuiteDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1793,7 +1756,7 @@ enum ListSuiteRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1808,7 +1771,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1824,7 +1787,7 @@ enum StartSuiteRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1840,7 +1803,7 @@ enum StopSuiteRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1856,7 +1819,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1872,7 +1835,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1888,7 +1851,7 @@ enum UpdateSuiteDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1898,22 +1861,9 @@ enum UpdateSuiteDefinitionOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1924,9 +1874,22 @@ extension InternalServerException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1939,13 +1902,44 @@ extension ResourceNotFoundException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension IotDeviceAdvisorClientTypes.DeviceUnderTest {
+
+    static func write(value: IotDeviceAdvisorClientTypes.DeviceUnderTest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["certificateArn"].write(value.certificateArn)
+        try writer["deviceRoleArn"].write(value.deviceRoleArn)
+        try writer["thingArn"].write(value.thingArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.DeviceUnderTest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IotDeviceAdvisorClientTypes.DeviceUnderTest()
+        value.thingArn = try reader["thingArn"].readIfPresent()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.deviceRoleArn = try reader["deviceRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IotDeviceAdvisorClientTypes.GroupResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.GroupResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IotDeviceAdvisorClientTypes.GroupResult()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.groupName = try reader["groupName"].readIfPresent()
+        value.tests = try reader["tests"].readListIfPresent(memberReadingClosure: IotDeviceAdvisorClientTypes.TestCaseRun.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -1977,21 +1971,18 @@ extension IotDeviceAdvisorClientTypes.SuiteDefinitionConfiguration {
     }
 }
 
-extension IotDeviceAdvisorClientTypes.DeviceUnderTest {
+extension IotDeviceAdvisorClientTypes.SuiteDefinitionInformation {
 
-    static func write(value: IotDeviceAdvisorClientTypes.DeviceUnderTest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["certificateArn"].write(value.certificateArn)
-        try writer["deviceRoleArn"].write(value.deviceRoleArn)
-        try writer["thingArn"].write(value.thingArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.DeviceUnderTest {
+    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.SuiteDefinitionInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IotDeviceAdvisorClientTypes.DeviceUnderTest()
-        value.thingArn = try reader["thingArn"].readIfPresent()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.deviceRoleArn = try reader["deviceRoleArn"].readIfPresent()
+        var value = IotDeviceAdvisorClientTypes.SuiteDefinitionInformation()
+        value.suiteDefinitionId = try reader["suiteDefinitionId"].readIfPresent()
+        value.suiteDefinitionName = try reader["suiteDefinitionName"].readIfPresent()
+        value.defaultDevices = try reader["defaultDevices"].readListIfPresent(memberReadingClosure: IotDeviceAdvisorClientTypes.DeviceUnderTest.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.intendedForQualification = try reader["intendedForQualification"].readIfPresent()
+        value.isLongDurationTest = try reader["isLongDurationTest"].readIfPresent()
+        value.`protocol` = try reader["protocol"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -2015,24 +2006,21 @@ extension IotDeviceAdvisorClientTypes.SuiteRunConfiguration {
     }
 }
 
-extension IotDeviceAdvisorClientTypes.TestResult {
+extension IotDeviceAdvisorClientTypes.SuiteRunInformation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.TestResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.SuiteRunInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IotDeviceAdvisorClientTypes.TestResult()
-        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: IotDeviceAdvisorClientTypes.GroupResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IotDeviceAdvisorClientTypes.GroupResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.GroupResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IotDeviceAdvisorClientTypes.GroupResult()
-        value.groupId = try reader["groupId"].readIfPresent()
-        value.groupName = try reader["groupName"].readIfPresent()
-        value.tests = try reader["tests"].readListIfPresent(memberReadingClosure: IotDeviceAdvisorClientTypes.TestCaseRun.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = IotDeviceAdvisorClientTypes.SuiteRunInformation()
+        value.suiteDefinitionId = try reader["suiteDefinitionId"].readIfPresent()
+        value.suiteDefinitionVersion = try reader["suiteDefinitionVersion"].readIfPresent()
+        value.suiteDefinitionName = try reader["suiteDefinitionName"].readIfPresent()
+        value.suiteRunId = try reader["suiteRunId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endAt = try reader["endAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.passed = try reader["passed"].readIfPresent()
+        value.failed = try reader["failed"].readIfPresent()
         return value
     }
 }
@@ -2070,37 +2058,12 @@ extension IotDeviceAdvisorClientTypes.TestCaseScenario {
     }
 }
 
-extension IotDeviceAdvisorClientTypes.SuiteDefinitionInformation {
+extension IotDeviceAdvisorClientTypes.TestResult {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.SuiteDefinitionInformation {
+    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.TestResult {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IotDeviceAdvisorClientTypes.SuiteDefinitionInformation()
-        value.suiteDefinitionId = try reader["suiteDefinitionId"].readIfPresent()
-        value.suiteDefinitionName = try reader["suiteDefinitionName"].readIfPresent()
-        value.defaultDevices = try reader["defaultDevices"].readListIfPresent(memberReadingClosure: IotDeviceAdvisorClientTypes.DeviceUnderTest.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.intendedForQualification = try reader["intendedForQualification"].readIfPresent()
-        value.isLongDurationTest = try reader["isLongDurationTest"].readIfPresent()
-        value.`protocol` = try reader["protocol"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IotDeviceAdvisorClientTypes.SuiteRunInformation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IotDeviceAdvisorClientTypes.SuiteRunInformation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IotDeviceAdvisorClientTypes.SuiteRunInformation()
-        value.suiteDefinitionId = try reader["suiteDefinitionId"].readIfPresent()
-        value.suiteDefinitionVersion = try reader["suiteDefinitionVersion"].readIfPresent()
-        value.suiteDefinitionName = try reader["suiteDefinitionName"].readIfPresent()
-        value.suiteRunId = try reader["suiteRunId"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endAt = try reader["endAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.passed = try reader["passed"].readIfPresent()
-        value.failed = try reader["failed"].readIfPresent()
+        var value = IotDeviceAdvisorClientTypes.TestResult()
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: IotDeviceAdvisorClientTypes.GroupResult.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }

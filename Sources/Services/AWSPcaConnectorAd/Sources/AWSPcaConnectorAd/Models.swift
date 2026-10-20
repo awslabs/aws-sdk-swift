@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -124,8 +124,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             autoEnroll: PcaConnectorAdClientTypes.AccessRight? = nil,
             enroll: PcaConnectorAdClientTypes.AccessRight? = nil
-        )
-        {
+        ) {
             self.autoEnroll = autoEnroll
             self.enroll = enroll
         }
@@ -156,8 +155,7 @@ extension PcaConnectorAdClientTypes {
             groupSecurityIdentifier: Swift.String? = nil,
             templateArn: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accessRights = accessRights
             self.createdAt = createdAt
             self.groupDisplayName = groupDisplayName
@@ -192,8 +190,7 @@ extension PcaConnectorAdClientTypes {
             groupSecurityIdentifier: Swift.String? = nil,
             templateArn: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accessRights = accessRights
             self.createdAt = createdAt
             self.groupDisplayName = groupDisplayName
@@ -205,9 +202,9 @@ extension PcaConnectorAdClientTypes {
 }
 
 /// You can receive this error if you attempt to create a resource share when you don't have the required permissions. This can be caused by insufficient permissions in policies attached to your Amazon Web Services Identity and Access Management (IAM) principal. It can also happen because of restrictions in place from an Amazon Web Services Organizations service control policy (SCP) that affects your Amazon Web Services account.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -217,14 +214,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -478,8 +474,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             critical: Swift.Bool? = nil,
             policies: [PcaConnectorAdClientTypes.ApplicationPolicy]? = nil
-        )
-        {
+        ) {
             self.critical = critical
             self.policies = policies
         }
@@ -538,8 +533,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             period: Swift.Int? = nil,
             periodType: PcaConnectorAdClientTypes.ValidityPeriodType? = nil
-        )
-        {
+        ) {
             self.period = period
             self.periodType = periodType
         }
@@ -560,8 +554,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             renewalPeriod: PcaConnectorAdClientTypes.ValidityPeriod? = nil,
             validityPeriod: PcaConnectorAdClientTypes.ValidityPeriod? = nil
-        )
-        {
+        ) {
             self.renewalPeriod = renewalPeriod
             self.validityPeriod = validityPeriod
         }
@@ -680,9 +673,9 @@ extension PcaConnectorAdClientTypes {
 }
 
 /// This request cannot be completed for one of the following reasons because the requested resource was being concurrently modified by another request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the Amazon Web Services resource.
@@ -698,16 +691,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -752,8 +744,11 @@ extension PcaConnectorAdClientTypes {
 extension PcaConnectorAdClientTypes {
 
     public enum ConnectorStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case caCertificateRegistrationFailed
         case directoryAccessDenied
+        case insufficientFreeAddresses
         case internalFailure
+        case invalidSubnetIpProtocol
         case privatecaAccessDenied
         case privatecaResourceNotFound
         case securityGroupNotInVpc
@@ -764,8 +759,11 @@ extension PcaConnectorAdClientTypes {
 
         public static var allCases: [ConnectorStatusReason] {
             return [
+                .caCertificateRegistrationFailed,
                 .directoryAccessDenied,
+                .insufficientFreeAddresses,
                 .internalFailure,
+                .invalidSubnetIpProtocol,
                 .privatecaAccessDenied,
                 .privatecaResourceNotFound,
                 .securityGroupNotInVpc,
@@ -782,8 +780,11 @@ extension PcaConnectorAdClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .caCertificateRegistrationFailed: return "CA_CERTIFICATE_REGISTRATION_FAILED"
             case .directoryAccessDenied: return "DIRECTORY_ACCESS_DENIED"
+            case .insufficientFreeAddresses: return "INSUFFICIENT_FREE_ADDRESSES"
             case .internalFailure: return "INTERNAL_FAILURE"
+            case .invalidSubnetIpProtocol: return "INVALID_SUBNET_IP_PROTOCOL"
             case .privatecaAccessDenied: return "PRIVATECA_ACCESS_DENIED"
             case .privatecaResourceNotFound: return "PRIVATECA_RESOURCE_NOT_FOUND"
             case .securityGroupNotInVpc: return "SECURITY_GROUP_NOT_IN_VPC"
@@ -798,16 +799,48 @@ extension PcaConnectorAdClientTypes {
 
 extension PcaConnectorAdClientTypes {
 
+    public enum IpAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualstack
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IpAddressType] {
+            return [
+                .dualstack,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualstack: return "DUALSTACK"
+            case .ipv4: return "IPV4"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PcaConnectorAdClientTypes {
+
     /// Information about your VPC and security groups used with the connector.
     public struct VpcInformation: Swift.Sendable {
+        /// The VPC IP address type.
+        public var ipAddressType: PcaConnectorAdClientTypes.IpAddressType?
         /// The security groups used with the connector. You can use a maximum of 4 security groups with a connector.
         /// This member is required.
         public var securityGroupIds: [Swift.String]?
 
         public init(
+            ipAddressType: PcaConnectorAdClientTypes.IpAddressType? = nil,
             securityGroupIds: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.ipAddressType = ipAddressType
             self.securityGroupIds = securityGroupIds
         }
     }
@@ -846,8 +879,7 @@ extension PcaConnectorAdClientTypes {
             statusReason: PcaConnectorAdClientTypes.ConnectorStatusReason? = nil,
             updatedAt: Foundation.Date? = nil,
             vpcInformation: PcaConnectorAdClientTypes.VpcInformation? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.certificateAuthorityArn = certificateAuthorityArn
             self.certificateEnrollmentPolicyServerEndpoint = certificateEnrollmentPolicyServerEndpoint
@@ -894,8 +926,7 @@ extension PcaConnectorAdClientTypes {
             statusReason: PcaConnectorAdClientTypes.ConnectorStatusReason? = nil,
             updatedAt: Foundation.Date? = nil,
             vpcInformation: PcaConnectorAdClientTypes.VpcInformation? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.certificateAuthorityArn = certificateAuthorityArn
             self.certificateEnrollmentPolicyServerEndpoint = certificateEnrollmentPolicyServerEndpoint
@@ -910,9 +941,9 @@ extension PcaConnectorAdClientTypes {
 }
 
 /// The request processing has failed because of an unknown error, exception or failure with an internal server.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -922,22 +953,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation tried to access a nonexistent resource. The resource might not be specified correctly, or its status might not be ACTIVE.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the Amazon Web Services resource.
@@ -953,16 +983,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -970,9 +999,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The code associated with the service quota.
@@ -994,9 +1023,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -1004,8 +1033,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -1015,9 +1043,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The limit on the number of requests per second was exceeded.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The code associated with the quota.
@@ -1031,16 +1059,15 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.serviceCode = serviceCode
@@ -1051,6 +1078,7 @@ extension PcaConnectorAdClientTypes {
 
     public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case fieldValidationFailed
+        case invalidCaSubject
         case invalidPermission
         case invalidState
         case mismatchedConnector
@@ -1063,6 +1091,7 @@ extension PcaConnectorAdClientTypes {
         public static var allCases: [ValidationExceptionReason] {
             return [
                 .fieldValidationFailed,
+                .invalidCaSubject,
                 .invalidPermission,
                 .invalidState,
                 .mismatchedConnector,
@@ -1081,6 +1110,7 @@ extension PcaConnectorAdClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .fieldValidationFailed: return "FIELD_VALIDATION_FAILED"
+            case .invalidCaSubject: return "INVALID_CA_SUBJECT"
             case .invalidPermission: return "INVALID_PERMISSION"
             case .invalidState: return "INVALID_STATE"
             case .mismatchedConnector: return "MISMATCHED_CONNECTOR"
@@ -1095,9 +1125,9 @@ extension PcaConnectorAdClientTypes {
 }
 
 /// An input validation error occurred. For example, invalid characters in a template name, or if a pagination token is invalid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The reason for the validation error. This won't be return for every validation exception.
@@ -1109,15 +1139,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: PcaConnectorAdClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -1134,7 +1163,7 @@ public struct CreateConnectorInput: Swift.Sendable {
     public var directoryId: Swift.String?
     /// Metadata assigned to a connector consisting of a key-value pair.
     public var tags: [Swift.String: Swift.String]?
-    /// Security group IDs that describe the inbound and outbound rules.
+    /// Information about your VPC and security groups used with the connector.
     /// This member is required.
     public var vpcInformation: PcaConnectorAdClientTypes.VpcInformation?
 
@@ -1144,8 +1173,7 @@ public struct CreateConnectorInput: Swift.Sendable {
         directoryId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcInformation: PcaConnectorAdClientTypes.VpcInformation? = nil
-    )
-    {
+    ) {
         self.certificateAuthorityArn = certificateAuthorityArn
         self.clientToken = clientToken
         self.directoryId = directoryId
@@ -1160,8 +1188,7 @@ public struct CreateConnectorOutput: Swift.Sendable {
 
     public init(
         connectorArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
     }
 }
@@ -1173,8 +1200,7 @@ public struct DeleteConnectorInput: Swift.Sendable {
 
     public init(
         connectorArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
     }
 }
@@ -1186,8 +1212,7 @@ public struct GetConnectorInput: Swift.Sendable {
 
     public init(
         connectorArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
     }
 }
@@ -1198,8 +1223,7 @@ public struct GetConnectorOutput: Swift.Sendable {
 
     public init(
         connector: PcaConnectorAdClientTypes.Connector? = nil
-    )
-    {
+    ) {
         self.connector = connector
     }
 }
@@ -1213,8 +1237,7 @@ public struct ListConnectorsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1229,8 +1252,7 @@ public struct ListConnectorsOutput: Swift.Sendable {
     public init(
         connectors: [PcaConnectorAdClientTypes.ConnectorSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectors = connectors
         self.nextToken = nextToken
     }
@@ -1249,8 +1271,7 @@ public struct CreateDirectoryRegistrationInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         directoryId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.tags = tags
@@ -1263,8 +1284,7 @@ public struct CreateDirectoryRegistrationOutput: Swift.Sendable {
 
     public init(
         directoryRegistrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryRegistrationArn = directoryRegistrationArn
     }
 }
@@ -1283,8 +1303,7 @@ public struct CreateServicePrincipalNameInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         connectorArn: Swift.String? = nil,
         directoryRegistrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectorArn = connectorArn
         self.directoryRegistrationArn = directoryRegistrationArn
@@ -1312,8 +1331,7 @@ extension PcaConnectorAdClientTypes {
             noSecurityExtension: Swift.Bool? = nil,
             removeInvalidCertificateFromPersonalStore: Swift.Bool? = nil,
             userInteractionRequired: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enableKeyReuseOnNtTokenKeysetStorageFull = enableKeyReuseOnNtTokenKeysetStorageFull
             self.includeSymmetricAlgorithms = includeSymmetricAlgorithms
             self.noSecurityExtension = noSecurityExtension
@@ -1344,8 +1362,7 @@ extension PcaConnectorAdClientTypes {
             keyAgreement: Swift.Bool? = nil,
             keyEncipherment: Swift.Bool? = nil,
             nonRepudiation: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.dataEncipherment = dataEncipherment
             self.digitalSignature = digitalSignature
             self.keyAgreement = keyAgreement
@@ -1368,8 +1385,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             critical: Swift.Bool? = nil,
             usageFlags: PcaConnectorAdClientTypes.KeyUsageFlags? = nil
-        )
-        {
+        ) {
             self.critical = critical
             self.usageFlags = usageFlags
         }
@@ -1389,8 +1405,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             applicationPolicies: PcaConnectorAdClientTypes.ApplicationPolicies? = nil,
             keyUsage: PcaConnectorAdClientTypes.KeyUsage? = nil
-        )
-        {
+        ) {
             self.applicationPolicies = applicationPolicies
             self.keyUsage = keyUsage
         }
@@ -1409,8 +1424,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             autoEnrollment: Swift.Bool? = nil,
             machineType: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnrollment = autoEnrollment
             self.machineType = machineType
         }
@@ -1463,8 +1477,7 @@ extension PcaConnectorAdClientTypes {
             cryptoProviders: [Swift.String]? = nil,
             keySpec: PcaConnectorAdClientTypes.KeySpec? = nil,
             minimalKeyLength: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cryptoProviders = cryptoProviders
             self.keySpec = keySpec
             self.minimalKeyLength = minimalKeyLength
@@ -1488,8 +1501,7 @@ extension PcaConnectorAdClientTypes {
             clientVersion: PcaConnectorAdClientTypes.ClientCompatibilityV2? = nil,
             exportableKey: Swift.Bool? = nil,
             strongKeyProtectionRequired: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.clientVersion = clientVersion
             self.exportableKey = exportableKey
             self.strongKeyProtectionRequired = strongKeyProtectionRequired
@@ -1533,8 +1545,7 @@ extension PcaConnectorAdClientTypes {
             sanRequireEmail: Swift.Bool? = nil,
             sanRequireSpn: Swift.Bool? = nil,
             sanRequireUpn: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.requireCommonName = requireCommonName
             self.requireDirectoryPath = requireDirectoryPath
             self.requireDnsAsCn = requireDnsAsCn
@@ -1586,8 +1597,7 @@ extension PcaConnectorAdClientTypes {
             privateKeyFlags: PcaConnectorAdClientTypes.PrivateKeyFlagsV2? = nil,
             subjectNameFlags: PcaConnectorAdClientTypes.SubjectNameFlagsV2? = nil,
             supersededTemplates: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.certificateValidity = certificateValidity
             self.enrollmentFlags = enrollmentFlags
             self.extensions = extensions
@@ -1621,8 +1631,7 @@ extension PcaConnectorAdClientTypes {
             noSecurityExtension: Swift.Bool? = nil,
             removeInvalidCertificateFromPersonalStore: Swift.Bool? = nil,
             userInteractionRequired: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enableKeyReuseOnNtTokenKeysetStorageFull = enableKeyReuseOnNtTokenKeysetStorageFull
             self.includeSymmetricAlgorithms = includeSymmetricAlgorithms
             self.noSecurityExtension = noSecurityExtension
@@ -1645,8 +1654,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             applicationPolicies: PcaConnectorAdClientTypes.ApplicationPolicies? = nil,
             keyUsage: PcaConnectorAdClientTypes.KeyUsage? = nil
-        )
-        {
+        ) {
             self.applicationPolicies = applicationPolicies
             self.keyUsage = keyUsage
         }
@@ -1665,8 +1673,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             autoEnrollment: Swift.Bool? = nil,
             machineType: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnrollment = autoEnrollment
             self.machineType = machineType
         }
@@ -1755,8 +1762,7 @@ extension PcaConnectorAdClientTypes {
             decrypt: Swift.Bool? = nil,
             keyAgreement: Swift.Bool? = nil,
             sign: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.decrypt = decrypt
             self.keyAgreement = keyAgreement
             self.sign = sign
@@ -1827,8 +1833,7 @@ extension PcaConnectorAdClientTypes {
             keySpec: PcaConnectorAdClientTypes.KeySpec? = nil,
             keyUsageProperty: PcaConnectorAdClientTypes.KeyUsageProperty? = nil,
             minimalKeyLength: Swift.Int? = nil
-        )
-        {
+        ) {
             self.algorithm = algorithm
             self.cryptoProviders = cryptoProviders
             self.keySpec = keySpec
@@ -1857,8 +1862,7 @@ extension PcaConnectorAdClientTypes {
             exportableKey: Swift.Bool? = nil,
             requireAlternateSignatureAlgorithm: Swift.Bool? = nil,
             strongKeyProtectionRequired: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.clientVersion = clientVersion
             self.exportableKey = exportableKey
             self.requireAlternateSignatureAlgorithm = requireAlternateSignatureAlgorithm
@@ -1903,8 +1907,7 @@ extension PcaConnectorAdClientTypes {
             sanRequireEmail: Swift.Bool? = nil,
             sanRequireSpn: Swift.Bool? = nil,
             sanRequireUpn: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.requireCommonName = requireCommonName
             self.requireDirectoryPath = requireDirectoryPath
             self.requireDnsAsCn = requireDnsAsCn
@@ -1960,8 +1963,7 @@ extension PcaConnectorAdClientTypes {
             privateKeyFlags: PcaConnectorAdClientTypes.PrivateKeyFlagsV3? = nil,
             subjectNameFlags: PcaConnectorAdClientTypes.SubjectNameFlagsV3? = nil,
             supersededTemplates: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.certificateValidity = certificateValidity
             self.enrollmentFlags = enrollmentFlags
             self.extensions = extensions
@@ -1996,8 +1998,7 @@ extension PcaConnectorAdClientTypes {
             noSecurityExtension: Swift.Bool? = nil,
             removeInvalidCertificateFromPersonalStore: Swift.Bool? = nil,
             userInteractionRequired: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enableKeyReuseOnNtTokenKeysetStorageFull = enableKeyReuseOnNtTokenKeysetStorageFull
             self.includeSymmetricAlgorithms = includeSymmetricAlgorithms
             self.noSecurityExtension = noSecurityExtension
@@ -2020,8 +2021,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             applicationPolicies: PcaConnectorAdClientTypes.ApplicationPolicies? = nil,
             keyUsage: PcaConnectorAdClientTypes.KeyUsage? = nil
-        )
-        {
+        ) {
             self.applicationPolicies = applicationPolicies
             self.keyUsage = keyUsage
         }
@@ -2040,8 +2040,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             autoEnrollment: Swift.Bool? = nil,
             machineType: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.autoEnrollment = autoEnrollment
             self.machineType = machineType
         }
@@ -2071,8 +2070,7 @@ extension PcaConnectorAdClientTypes {
             keySpec: PcaConnectorAdClientTypes.KeySpec? = nil,
             keyUsageProperty: PcaConnectorAdClientTypes.KeyUsageProperty? = nil,
             minimalKeyLength: Swift.Int? = nil
-        )
-        {
+        ) {
             self.algorithm = algorithm
             self.cryptoProviders = cryptoProviders
             self.keySpec = keySpec
@@ -2107,8 +2105,7 @@ extension PcaConnectorAdClientTypes {
             requireSameKeyRenewal: Swift.Bool? = nil,
             strongKeyProtectionRequired: Swift.Bool? = nil,
             useLegacyProvider: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.clientVersion = clientVersion
             self.exportableKey = exportableKey
             self.requireAlternateSignatureAlgorithm = requireAlternateSignatureAlgorithm
@@ -2155,8 +2152,7 @@ extension PcaConnectorAdClientTypes {
             sanRequireEmail: Swift.Bool? = nil,
             sanRequireSpn: Swift.Bool? = nil,
             sanRequireUpn: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.requireCommonName = requireCommonName
             self.requireDirectoryPath = requireDirectoryPath
             self.requireDnsAsCn = requireDnsAsCn
@@ -2211,8 +2207,7 @@ extension PcaConnectorAdClientTypes {
             privateKeyFlags: PcaConnectorAdClientTypes.PrivateKeyFlagsV4? = nil,
             subjectNameFlags: PcaConnectorAdClientTypes.SubjectNameFlagsV4? = nil,
             supersededTemplates: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.certificateValidity = certificateValidity
             self.enrollmentFlags = enrollmentFlags
             self.extensions = extensions
@@ -2261,8 +2256,7 @@ public struct CreateTemplateInput: Swift.Sendable {
         definition: PcaConnectorAdClientTypes.TemplateDefinition? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectorArn = connectorArn
         self.definition = definition
@@ -2277,8 +2271,7 @@ public struct CreateTemplateOutput: Swift.Sendable {
 
     public init(
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateArn = templateArn
     }
 }
@@ -2305,8 +2298,7 @@ public struct CreateTemplateGroupAccessControlEntryInput: Swift.Sendable {
         groupDisplayName: Swift.String? = nil,
         groupSecurityIdentifier: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessRights = accessRights
         self.clientToken = clientToken
         self.groupDisplayName = groupDisplayName
@@ -2322,8 +2314,7 @@ public struct DeleteDirectoryRegistrationInput: Swift.Sendable {
 
     public init(
         directoryRegistrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryRegistrationArn = directoryRegistrationArn
     }
 }
@@ -2339,8 +2330,7 @@ public struct DeleteServicePrincipalNameInput: Swift.Sendable {
     public init(
         connectorArn: Swift.String? = nil,
         directoryRegistrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
         self.directoryRegistrationArn = directoryRegistrationArn
     }
@@ -2353,8 +2343,7 @@ public struct DeleteTemplateInput: Swift.Sendable {
 
     public init(
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateArn = templateArn
     }
 }
@@ -2370,8 +2359,7 @@ public struct DeleteTemplateGroupAccessControlEntryInput: Swift.Sendable {
     public init(
         groupSecurityIdentifier: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupSecurityIdentifier = groupSecurityIdentifier
         self.templateArn = templateArn
     }
@@ -2477,8 +2465,7 @@ extension PcaConnectorAdClientTypes {
             status: PcaConnectorAdClientTypes.DirectoryRegistrationStatus? = nil,
             statusReason: PcaConnectorAdClientTypes.DirectoryRegistrationStatusReason? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.directoryId = directoryId
@@ -2513,8 +2500,7 @@ extension PcaConnectorAdClientTypes {
             status: PcaConnectorAdClientTypes.DirectoryRegistrationStatus? = nil,
             statusReason: PcaConnectorAdClientTypes.DirectoryRegistrationStatusReason? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.directoryId = directoryId
@@ -2532,8 +2518,7 @@ public struct GetDirectoryRegistrationInput: Swift.Sendable {
 
     public init(
         directoryRegistrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryRegistrationArn = directoryRegistrationArn
     }
 }
@@ -2544,8 +2529,7 @@ public struct GetDirectoryRegistrationOutput: Swift.Sendable {
 
     public init(
         directoryRegistration: PcaConnectorAdClientTypes.DirectoryRegistration? = nil
-    )
-    {
+    ) {
         self.directoryRegistration = directoryRegistration
     }
 }
@@ -2559,8 +2543,7 @@ public struct ListDirectoryRegistrationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2575,8 +2558,7 @@ public struct ListDirectoryRegistrationsOutput: Swift.Sendable {
     public init(
         directoryRegistrations: [PcaConnectorAdClientTypes.DirectoryRegistrationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryRegistrations = directoryRegistrations
         self.nextToken = nextToken
     }
@@ -2593,8 +2575,7 @@ public struct GetServicePrincipalNameInput: Swift.Sendable {
     public init(
         connectorArn: Swift.String? = nil,
         directoryRegistrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
         self.directoryRegistrationArn = directoryRegistrationArn
     }
@@ -2643,6 +2624,7 @@ extension PcaConnectorAdClientTypes {
         case directoryResourceNotFound
         case internalFailure
         case spnExistsOnDifferentAdObject
+        case spnLimitExceeded
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ServicePrincipalNameStatusReason] {
@@ -2651,7 +2633,8 @@ extension PcaConnectorAdClientTypes {
                 .directoryNotReachable,
                 .directoryResourceNotFound,
                 .internalFailure,
-                .spnExistsOnDifferentAdObject
+                .spnExistsOnDifferentAdObject,
+                .spnLimitExceeded
             ]
         }
 
@@ -2667,6 +2650,7 @@ extension PcaConnectorAdClientTypes {
             case .directoryResourceNotFound: return "DIRECTORY_RESOURCE_NOT_FOUND"
             case .internalFailure: return "INTERNAL_FAILURE"
             case .spnExistsOnDifferentAdObject: return "SPN_EXISTS_ON_DIFFERENT_AD_OBJECT"
+            case .spnLimitExceeded: return "SPN_LIMIT_EXCEEDED"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2697,8 +2681,7 @@ extension PcaConnectorAdClientTypes {
             status: PcaConnectorAdClientTypes.ServicePrincipalNameStatus? = nil,
             statusReason: PcaConnectorAdClientTypes.ServicePrincipalNameStatusReason? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.connectorArn = connectorArn
             self.createdAt = createdAt
             self.directoryRegistrationArn = directoryRegistrationArn
@@ -2715,8 +2698,7 @@ public struct GetServicePrincipalNameOutput: Swift.Sendable {
 
     public init(
         servicePrincipalName: PcaConnectorAdClientTypes.ServicePrincipalName? = nil
-    )
-    {
+    ) {
         self.servicePrincipalName = servicePrincipalName
     }
 }
@@ -2728,8 +2710,7 @@ public struct GetTemplateInput: Swift.Sendable {
 
     public init(
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateArn = templateArn
     }
 }
@@ -2748,8 +2729,7 @@ extension PcaConnectorAdClientTypes {
         public init(
             majorRevision: Swift.Int? = nil,
             minorRevision: Swift.Int? = nil
-        )
-        {
+        ) {
             self.majorRevision = majorRevision
             self.minorRevision = minorRevision
         }
@@ -2821,8 +2801,7 @@ extension PcaConnectorAdClientTypes {
             revision: PcaConnectorAdClientTypes.TemplateRevision? = nil,
             status: PcaConnectorAdClientTypes.TemplateStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.connectorArn = connectorArn
             self.createdAt = createdAt
@@ -2843,8 +2822,7 @@ public struct GetTemplateOutput: Swift.Sendable {
 
     public init(
         template: PcaConnectorAdClientTypes.Template? = nil
-    )
-    {
+    ) {
         self.template = template
     }
 }
@@ -2860,8 +2838,7 @@ public struct GetTemplateGroupAccessControlEntryInput: Swift.Sendable {
     public init(
         groupSecurityIdentifier: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupSecurityIdentifier = groupSecurityIdentifier
         self.templateArn = templateArn
     }
@@ -2873,8 +2850,7 @@ public struct GetTemplateGroupAccessControlEntryOutput: Swift.Sendable {
 
     public init(
         accessControlEntry: PcaConnectorAdClientTypes.AccessControlEntry? = nil
-    )
-    {
+    ) {
         self.accessControlEntry = accessControlEntry
     }
 }
@@ -2892,8 +2868,7 @@ public struct ListServicePrincipalNamesInput: Swift.Sendable {
         directoryRegistrationArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryRegistrationArn = directoryRegistrationArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2924,8 +2899,7 @@ extension PcaConnectorAdClientTypes {
             status: PcaConnectorAdClientTypes.ServicePrincipalNameStatus? = nil,
             statusReason: PcaConnectorAdClientTypes.ServicePrincipalNameStatusReason? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.connectorArn = connectorArn
             self.createdAt = createdAt
             self.directoryRegistrationArn = directoryRegistrationArn
@@ -2945,8 +2919,7 @@ public struct ListServicePrincipalNamesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         servicePrincipalNames: [PcaConnectorAdClientTypes.ServicePrincipalNameSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.servicePrincipalNames = servicePrincipalNames
     }
@@ -2959,8 +2932,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2971,8 +2943,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2990,8 +2961,7 @@ public struct ListTemplateGroupAccessControlEntriesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.templateArn = templateArn
@@ -3007,8 +2977,7 @@ public struct ListTemplateGroupAccessControlEntriesOutput: Swift.Sendable {
     public init(
         accessControlEntries: [PcaConnectorAdClientTypes.AccessControlEntrySummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessControlEntries = accessControlEntries
         self.nextToken = nextToken
     }
@@ -3027,8 +2996,7 @@ public struct ListTemplatesInput: Swift.Sendable {
         connectorArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3071,8 +3039,7 @@ extension PcaConnectorAdClientTypes {
             revision: PcaConnectorAdClientTypes.TemplateRevision? = nil,
             status: PcaConnectorAdClientTypes.TemplateStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.connectorArn = connectorArn
             self.createdAt = createdAt
@@ -3096,8 +3063,7 @@ public struct ListTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templates: [PcaConnectorAdClientTypes.TemplateSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templates = templates
     }
@@ -3114,8 +3080,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3138,8 +3103,7 @@ public struct UpdateTemplateGroupAccessControlEntryInput: Swift.Sendable {
         groupDisplayName: Swift.String? = nil,
         groupSecurityIdentifier: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessRights = accessRights
         self.groupDisplayName = groupDisplayName
         self.groupSecurityIdentifier = groupSecurityIdentifier
@@ -3160,8 +3124,7 @@ public struct UpdateTemplateInput: Swift.Sendable {
         definition: PcaConnectorAdClientTypes.TemplateDefinition? = nil,
         reenrollAllCertificateHolders: Swift.Bool? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.definition = definition
         self.reenrollAllCertificateHolders = reenrollAllCertificateHolders
         self.templateArn = templateArn
@@ -3179,8 +3142,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3872,7 +3834,7 @@ enum CreateConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3892,7 +3854,7 @@ enum CreateDirectoryRegistrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3911,7 +3873,7 @@ enum CreateServicePrincipalNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3930,7 +3892,7 @@ enum CreateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3950,7 +3912,7 @@ enum CreateTemplateGroupAccessControlEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3970,7 +3932,7 @@ enum DeleteConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3989,7 +3951,7 @@ enum DeleteDirectoryRegistrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4007,7 +3969,7 @@ enum DeleteServicePrincipalNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4025,7 +3987,7 @@ enum DeleteTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4044,7 +4006,7 @@ enum DeleteTemplateGroupAccessControlEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4063,7 +4025,7 @@ enum GetConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4081,7 +4043,7 @@ enum GetDirectoryRegistrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4099,7 +4061,7 @@ enum GetServicePrincipalNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4117,7 +4079,7 @@ enum GetTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4135,7 +4097,7 @@ enum GetTemplateGroupAccessControlEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4153,7 +4115,7 @@ enum ListConnectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4170,7 +4132,7 @@ enum ListDirectoryRegistrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4187,7 +4149,7 @@ enum ListServicePrincipalNamesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4205,7 +4167,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4223,7 +4185,7 @@ enum ListTemplateGroupAccessControlEntriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4241,7 +4203,7 @@ enum ListTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4259,7 +4221,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4277,7 +4239,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4295,7 +4257,7 @@ enum UpdateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4314,7 +4276,7 @@ enum UpdateTemplateGroupAccessControlEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4330,7 +4292,7 @@ enum UpdateTemplateGroupAccessControlEntryOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4343,7 +4305,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4356,9 +4318,22 @@ extension ConflictException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4371,51 +4346,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.quotaCode = try reader["QuotaCode"].readIfPresent()
-        value.properties.serviceCode = try reader["ServiceCode"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["Reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4430,175 +4363,78 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension PcaConnectorAdClientTypes.Connector {
+extension ThrottlingException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.Connector {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["QuotaCode"].readIfPresent()
+        value.properties.serviceCode = try reader["ServiceCode"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["Reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.AccessControlEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.AccessControlEntry {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.Connector()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.certificateAuthorityArn = try reader["CertificateAuthorityArn"].readIfPresent()
-        value.certificateEnrollmentPolicyServerEndpoint = try reader["CertificateEnrollmentPolicyServerEndpoint"].readIfPresent()
-        value.directoryId = try reader["DirectoryId"].readIfPresent()
-        value.vpcInformation = try reader["VpcInformation"].readIfPresent(with: PcaConnectorAdClientTypes.VpcInformation.read(from:))
-        value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
+        var value = PcaConnectorAdClientTypes.AccessControlEntry()
+        value.groupDisplayName = try reader["GroupDisplayName"].readIfPresent()
+        value.groupSecurityIdentifier = try reader["GroupSecurityIdentifier"].readIfPresent()
+        value.accessRights = try reader["AccessRights"].readIfPresent(with: PcaConnectorAdClientTypes.AccessRights.read(from:))
+        value.templateArn = try reader["TemplateArn"].readIfPresent()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.VpcInformation {
+extension PcaConnectorAdClientTypes.AccessControlEntrySummary {
 
-    static func write(value: PcaConnectorAdClientTypes.VpcInformation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SecurityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.VpcInformation {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.AccessControlEntrySummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.VpcInformation()
-        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.DirectoryRegistration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.DirectoryRegistration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.DirectoryRegistration()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.directoryId = try reader["DirectoryId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
+        var value = PcaConnectorAdClientTypes.AccessControlEntrySummary()
+        value.groupDisplayName = try reader["GroupDisplayName"].readIfPresent()
+        value.groupSecurityIdentifier = try reader["GroupSecurityIdentifier"].readIfPresent()
+        value.accessRights = try reader["AccessRights"].readIfPresent(with: PcaConnectorAdClientTypes.AccessRights.read(from:))
+        value.templateArn = try reader["TemplateArn"].readIfPresent()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.ServicePrincipalName {
+extension PcaConnectorAdClientTypes.AccessRights {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ServicePrincipalName {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ServicePrincipalName()
-        value.directoryRegistrationArn = try reader["DirectoryRegistrationArn"].readIfPresent()
-        value.connectorArn = try reader["ConnectorArn"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.Template {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.Template {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.Template()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.connectorArn = try reader["ConnectorArn"].readIfPresent()
-        value.definition = try reader["Definition"].readIfPresent(with: PcaConnectorAdClientTypes.TemplateDefinition.read(from:))
-        value.name = try reader["Name"].readIfPresent()
-        value.objectIdentifier = try reader["ObjectIdentifier"].readIfPresent()
-        value.policySchema = try reader["PolicySchema"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.revision = try reader["Revision"].readIfPresent(with: PcaConnectorAdClientTypes.TemplateRevision.read(from:))
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.TemplateRevision {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateRevision {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.TemplateRevision()
-        value.majorRevision = try reader["MajorRevision"].readIfPresent() ?? 0
-        value.minorRevision = try reader["MinorRevision"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.TemplateDefinition {
-
-    static func write(value: PcaConnectorAdClientTypes.TemplateDefinition?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.AccessRights?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .templatev2(templatev2):
-                try writer["TemplateV2"].write(templatev2, with: PcaConnectorAdClientTypes.TemplateV2.write(value:to:))
-            case let .templatev3(templatev3):
-                try writer["TemplateV3"].write(templatev3, with: PcaConnectorAdClientTypes.TemplateV3.write(value:to:))
-            case let .templatev4(templatev4):
-                try writer["TemplateV4"].write(templatev4, with: PcaConnectorAdClientTypes.TemplateV4.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+        try writer["AutoEnroll"].write(value.autoEnroll)
+        try writer["Enroll"].write(value.enroll)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateDefinition {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.AccessRights {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "TemplateV2":
-                return .templatev2(try reader["TemplateV2"].read(with: PcaConnectorAdClientTypes.TemplateV2.read(from:)))
-            case "TemplateV3":
-                return .templatev3(try reader["TemplateV3"].read(with: PcaConnectorAdClientTypes.TemplateV3.read(from:)))
-            case "TemplateV4":
-                return .templatev4(try reader["TemplateV4"].read(with: PcaConnectorAdClientTypes.TemplateV4.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension PcaConnectorAdClientTypes.TemplateV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.TemplateV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CertificateValidity"].write(value.certificateValidity, with: PcaConnectorAdClientTypes.CertificateValidity.write(value:to:))
-        try writer["EnrollmentFlags"].write(value.enrollmentFlags, with: PcaConnectorAdClientTypes.EnrollmentFlagsV4.write(value:to:))
-        try writer["Extensions"].write(value.extensions, with: PcaConnectorAdClientTypes.ExtensionsV4.write(value:to:))
-        try writer["GeneralFlags"].write(value.generalFlags, with: PcaConnectorAdClientTypes.GeneralFlagsV4.write(value:to:))
-        try writer["HashAlgorithm"].write(value.hashAlgorithm)
-        try writer["PrivateKeyAttributes"].write(value.privateKeyAttributes, with: PcaConnectorAdClientTypes.PrivateKeyAttributesV4.write(value:to:))
-        try writer["PrivateKeyFlags"].write(value.privateKeyFlags, with: PcaConnectorAdClientTypes.PrivateKeyFlagsV4.write(value:to:))
-        try writer["SubjectNameFlags"].write(value.subjectNameFlags, with: PcaConnectorAdClientTypes.SubjectNameFlagsV4.write(value:to:))
-        try writer["SupersededTemplates"].writeList(value.supersededTemplates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.TemplateV4()
-        value.certificateValidity = try reader["CertificateValidity"].readIfPresent(with: PcaConnectorAdClientTypes.CertificateValidity.read(from:))
-        value.supersededTemplates = try reader["SupersededTemplates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.privateKeyAttributes = try reader["PrivateKeyAttributes"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyAttributesV4.read(from:))
-        value.privateKeyFlags = try reader["PrivateKeyFlags"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyFlagsV4.read(from:))
-        value.enrollmentFlags = try reader["EnrollmentFlags"].readIfPresent(with: PcaConnectorAdClientTypes.EnrollmentFlagsV4.read(from:))
-        value.subjectNameFlags = try reader["SubjectNameFlags"].readIfPresent(with: PcaConnectorAdClientTypes.SubjectNameFlagsV4.read(from:))
-        value.generalFlags = try reader["GeneralFlags"].readIfPresent(with: PcaConnectorAdClientTypes.GeneralFlagsV4.read(from:))
-        value.hashAlgorithm = try reader["HashAlgorithm"].readIfPresent()
-        value.extensions = try reader["Extensions"].readIfPresent(with: PcaConnectorAdClientTypes.ExtensionsV4.read(from:))
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.ExtensionsV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.ExtensionsV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationPolicies"].write(value.applicationPolicies, with: PcaConnectorAdClientTypes.ApplicationPolicies.write(value:to:))
-        try writer["KeyUsage"].write(value.keyUsage, with: PcaConnectorAdClientTypes.KeyUsage.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ExtensionsV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ExtensionsV4()
-        value.keyUsage = try reader["KeyUsage"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsage.read(from:))
-        value.applicationPolicies = try reader["ApplicationPolicies"].readIfPresent(with: PcaConnectorAdClientTypes.ApplicationPolicies.read(from:))
+        var value = PcaConnectorAdClientTypes.AccessRights()
+        value.enroll = try reader["Enroll"].readIfPresent()
+        value.autoEnroll = try reader["AutoEnroll"].readIfPresent()
         return value
     }
 }
@@ -4648,6 +4484,260 @@ extension PcaConnectorAdClientTypes.ApplicationPolicy {
     }
 }
 
+extension PcaConnectorAdClientTypes.CertificateValidity {
+
+    static func write(value: PcaConnectorAdClientTypes.CertificateValidity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RenewalPeriod"].write(value.renewalPeriod, with: PcaConnectorAdClientTypes.ValidityPeriod.write(value:to:))
+        try writer["ValidityPeriod"].write(value.validityPeriod, with: PcaConnectorAdClientTypes.ValidityPeriod.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.CertificateValidity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.CertificateValidity()
+        value.validityPeriod = try reader["ValidityPeriod"].readIfPresent(with: PcaConnectorAdClientTypes.ValidityPeriod.read(from:))
+        value.renewalPeriod = try reader["RenewalPeriod"].readIfPresent(with: PcaConnectorAdClientTypes.ValidityPeriod.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.Connector {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.Connector {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.Connector()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.certificateAuthorityArn = try reader["CertificateAuthorityArn"].readIfPresent()
+        value.certificateEnrollmentPolicyServerEndpoint = try reader["CertificateEnrollmentPolicyServerEndpoint"].readIfPresent()
+        value.directoryId = try reader["DirectoryId"].readIfPresent()
+        value.vpcInformation = try reader["VpcInformation"].readIfPresent(with: PcaConnectorAdClientTypes.VpcInformation.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ConnectorSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ConnectorSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ConnectorSummary()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.certificateAuthorityArn = try reader["CertificateAuthorityArn"].readIfPresent()
+        value.certificateEnrollmentPolicyServerEndpoint = try reader["CertificateEnrollmentPolicyServerEndpoint"].readIfPresent()
+        value.directoryId = try reader["DirectoryId"].readIfPresent()
+        value.vpcInformation = try reader["VpcInformation"].readIfPresent(with: PcaConnectorAdClientTypes.VpcInformation.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.DirectoryRegistration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.DirectoryRegistration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.DirectoryRegistration()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.directoryId = try reader["DirectoryId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.DirectoryRegistrationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.DirectoryRegistrationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.DirectoryRegistrationSummary()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.directoryId = try reader["DirectoryId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.EnrollmentFlagsV2 {
+
+    static func write(value: PcaConnectorAdClientTypes.EnrollmentFlagsV2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EnableKeyReuseOnNtTokenKeysetStorageFull"].write(value.enableKeyReuseOnNtTokenKeysetStorageFull)
+        try writer["IncludeSymmetricAlgorithms"].write(value.includeSymmetricAlgorithms)
+        try writer["NoSecurityExtension"].write(value.noSecurityExtension)
+        try writer["RemoveInvalidCertificateFromPersonalStore"].write(value.removeInvalidCertificateFromPersonalStore)
+        try writer["UserInteractionRequired"].write(value.userInteractionRequired)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.EnrollmentFlagsV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.EnrollmentFlagsV2()
+        value.includeSymmetricAlgorithms = try reader["IncludeSymmetricAlgorithms"].readIfPresent()
+        value.userInteractionRequired = try reader["UserInteractionRequired"].readIfPresent()
+        value.removeInvalidCertificateFromPersonalStore = try reader["RemoveInvalidCertificateFromPersonalStore"].readIfPresent()
+        value.noSecurityExtension = try reader["NoSecurityExtension"].readIfPresent()
+        value.enableKeyReuseOnNtTokenKeysetStorageFull = try reader["EnableKeyReuseOnNtTokenKeysetStorageFull"].readIfPresent()
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.EnrollmentFlagsV3 {
+
+    static func write(value: PcaConnectorAdClientTypes.EnrollmentFlagsV3?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EnableKeyReuseOnNtTokenKeysetStorageFull"].write(value.enableKeyReuseOnNtTokenKeysetStorageFull)
+        try writer["IncludeSymmetricAlgorithms"].write(value.includeSymmetricAlgorithms)
+        try writer["NoSecurityExtension"].write(value.noSecurityExtension)
+        try writer["RemoveInvalidCertificateFromPersonalStore"].write(value.removeInvalidCertificateFromPersonalStore)
+        try writer["UserInteractionRequired"].write(value.userInteractionRequired)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.EnrollmentFlagsV3 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.EnrollmentFlagsV3()
+        value.includeSymmetricAlgorithms = try reader["IncludeSymmetricAlgorithms"].readIfPresent()
+        value.userInteractionRequired = try reader["UserInteractionRequired"].readIfPresent()
+        value.removeInvalidCertificateFromPersonalStore = try reader["RemoveInvalidCertificateFromPersonalStore"].readIfPresent()
+        value.noSecurityExtension = try reader["NoSecurityExtension"].readIfPresent()
+        value.enableKeyReuseOnNtTokenKeysetStorageFull = try reader["EnableKeyReuseOnNtTokenKeysetStorageFull"].readIfPresent()
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.EnrollmentFlagsV4 {
+
+    static func write(value: PcaConnectorAdClientTypes.EnrollmentFlagsV4?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EnableKeyReuseOnNtTokenKeysetStorageFull"].write(value.enableKeyReuseOnNtTokenKeysetStorageFull)
+        try writer["IncludeSymmetricAlgorithms"].write(value.includeSymmetricAlgorithms)
+        try writer["NoSecurityExtension"].write(value.noSecurityExtension)
+        try writer["RemoveInvalidCertificateFromPersonalStore"].write(value.removeInvalidCertificateFromPersonalStore)
+        try writer["UserInteractionRequired"].write(value.userInteractionRequired)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.EnrollmentFlagsV4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.EnrollmentFlagsV4()
+        value.includeSymmetricAlgorithms = try reader["IncludeSymmetricAlgorithms"].readIfPresent()
+        value.userInteractionRequired = try reader["UserInteractionRequired"].readIfPresent()
+        value.removeInvalidCertificateFromPersonalStore = try reader["RemoveInvalidCertificateFromPersonalStore"].readIfPresent()
+        value.noSecurityExtension = try reader["NoSecurityExtension"].readIfPresent()
+        value.enableKeyReuseOnNtTokenKeysetStorageFull = try reader["EnableKeyReuseOnNtTokenKeysetStorageFull"].readIfPresent()
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ExtensionsV2 {
+
+    static func write(value: PcaConnectorAdClientTypes.ExtensionsV2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationPolicies"].write(value.applicationPolicies, with: PcaConnectorAdClientTypes.ApplicationPolicies.write(value:to:))
+        try writer["KeyUsage"].write(value.keyUsage, with: PcaConnectorAdClientTypes.KeyUsage.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ExtensionsV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ExtensionsV2()
+        value.keyUsage = try reader["KeyUsage"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsage.read(from:))
+        value.applicationPolicies = try reader["ApplicationPolicies"].readIfPresent(with: PcaConnectorAdClientTypes.ApplicationPolicies.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ExtensionsV3 {
+
+    static func write(value: PcaConnectorAdClientTypes.ExtensionsV3?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationPolicies"].write(value.applicationPolicies, with: PcaConnectorAdClientTypes.ApplicationPolicies.write(value:to:))
+        try writer["KeyUsage"].write(value.keyUsage, with: PcaConnectorAdClientTypes.KeyUsage.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ExtensionsV3 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ExtensionsV3()
+        value.keyUsage = try reader["KeyUsage"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsage.read(from:))
+        value.applicationPolicies = try reader["ApplicationPolicies"].readIfPresent(with: PcaConnectorAdClientTypes.ApplicationPolicies.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ExtensionsV4 {
+
+    static func write(value: PcaConnectorAdClientTypes.ExtensionsV4?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationPolicies"].write(value.applicationPolicies, with: PcaConnectorAdClientTypes.ApplicationPolicies.write(value:to:))
+        try writer["KeyUsage"].write(value.keyUsage, with: PcaConnectorAdClientTypes.KeyUsage.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ExtensionsV4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ExtensionsV4()
+        value.keyUsage = try reader["KeyUsage"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsage.read(from:))
+        value.applicationPolicies = try reader["ApplicationPolicies"].readIfPresent(with: PcaConnectorAdClientTypes.ApplicationPolicies.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.GeneralFlagsV2 {
+
+    static func write(value: PcaConnectorAdClientTypes.GeneralFlagsV2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutoEnrollment"].write(value.autoEnrollment)
+        try writer["MachineType"].write(value.machineType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.GeneralFlagsV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.GeneralFlagsV2()
+        value.autoEnrollment = try reader["AutoEnrollment"].readIfPresent()
+        value.machineType = try reader["MachineType"].readIfPresent()
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.GeneralFlagsV3 {
+
+    static func write(value: PcaConnectorAdClientTypes.GeneralFlagsV3?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutoEnrollment"].write(value.autoEnrollment)
+        try writer["MachineType"].write(value.machineType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.GeneralFlagsV3 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.GeneralFlagsV3()
+        value.autoEnrollment = try reader["AutoEnrollment"].readIfPresent()
+        value.machineType = try reader["MachineType"].readIfPresent()
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.GeneralFlagsV4 {
+
+    static func write(value: PcaConnectorAdClientTypes.GeneralFlagsV4?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutoEnrollment"].write(value.autoEnrollment)
+        try writer["MachineType"].write(value.machineType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.GeneralFlagsV4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.GeneralFlagsV4()
+        value.autoEnrollment = try reader["AutoEnrollment"].readIfPresent()
+        value.machineType = try reader["MachineType"].readIfPresent()
+        return value
+    }
+}
+
 extension PcaConnectorAdClientTypes.KeyUsage {
 
     static func write(value: PcaConnectorAdClientTypes.KeyUsage?, to writer: SmithyJSON.Writer) throws {
@@ -4684,127 +4774,6 @@ extension PcaConnectorAdClientTypes.KeyUsageFlags {
         value.keyEncipherment = try reader["KeyEncipherment"].readIfPresent()
         value.dataEncipherment = try reader["DataEncipherment"].readIfPresent()
         value.keyAgreement = try reader["KeyAgreement"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.GeneralFlagsV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.GeneralFlagsV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutoEnrollment"].write(value.autoEnrollment)
-        try writer["MachineType"].write(value.machineType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.GeneralFlagsV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.GeneralFlagsV4()
-        value.autoEnrollment = try reader["AutoEnrollment"].readIfPresent()
-        value.machineType = try reader["MachineType"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.SubjectNameFlagsV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.SubjectNameFlagsV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RequireCommonName"].write(value.requireCommonName)
-        try writer["RequireDirectoryPath"].write(value.requireDirectoryPath)
-        try writer["RequireDnsAsCn"].write(value.requireDnsAsCn)
-        try writer["RequireEmail"].write(value.requireEmail)
-        try writer["SanRequireDirectoryGuid"].write(value.sanRequireDirectoryGuid)
-        try writer["SanRequireDns"].write(value.sanRequireDns)
-        try writer["SanRequireDomainDns"].write(value.sanRequireDomainDns)
-        try writer["SanRequireEmail"].write(value.sanRequireEmail)
-        try writer["SanRequireSpn"].write(value.sanRequireSpn)
-        try writer["SanRequireUpn"].write(value.sanRequireUpn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.SubjectNameFlagsV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.SubjectNameFlagsV4()
-        value.sanRequireDomainDns = try reader["SanRequireDomainDns"].readIfPresent()
-        value.sanRequireSpn = try reader["SanRequireSpn"].readIfPresent()
-        value.sanRequireDirectoryGuid = try reader["SanRequireDirectoryGuid"].readIfPresent()
-        value.sanRequireUpn = try reader["SanRequireUpn"].readIfPresent()
-        value.sanRequireEmail = try reader["SanRequireEmail"].readIfPresent()
-        value.sanRequireDns = try reader["SanRequireDns"].readIfPresent()
-        value.requireDnsAsCn = try reader["RequireDnsAsCn"].readIfPresent()
-        value.requireEmail = try reader["RequireEmail"].readIfPresent()
-        value.requireCommonName = try reader["RequireCommonName"].readIfPresent()
-        value.requireDirectoryPath = try reader["RequireDirectoryPath"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.EnrollmentFlagsV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.EnrollmentFlagsV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EnableKeyReuseOnNtTokenKeysetStorageFull"].write(value.enableKeyReuseOnNtTokenKeysetStorageFull)
-        try writer["IncludeSymmetricAlgorithms"].write(value.includeSymmetricAlgorithms)
-        try writer["NoSecurityExtension"].write(value.noSecurityExtension)
-        try writer["RemoveInvalidCertificateFromPersonalStore"].write(value.removeInvalidCertificateFromPersonalStore)
-        try writer["UserInteractionRequired"].write(value.userInteractionRequired)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.EnrollmentFlagsV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.EnrollmentFlagsV4()
-        value.includeSymmetricAlgorithms = try reader["IncludeSymmetricAlgorithms"].readIfPresent()
-        value.userInteractionRequired = try reader["UserInteractionRequired"].readIfPresent()
-        value.removeInvalidCertificateFromPersonalStore = try reader["RemoveInvalidCertificateFromPersonalStore"].readIfPresent()
-        value.noSecurityExtension = try reader["NoSecurityExtension"].readIfPresent()
-        value.enableKeyReuseOnNtTokenKeysetStorageFull = try reader["EnableKeyReuseOnNtTokenKeysetStorageFull"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.PrivateKeyFlagsV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.PrivateKeyFlagsV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ClientVersion"].write(value.clientVersion)
-        try writer["ExportableKey"].write(value.exportableKey)
-        try writer["RequireAlternateSignatureAlgorithm"].write(value.requireAlternateSignatureAlgorithm)
-        try writer["RequireSameKeyRenewal"].write(value.requireSameKeyRenewal)
-        try writer["StrongKeyProtectionRequired"].write(value.strongKeyProtectionRequired)
-        try writer["UseLegacyProvider"].write(value.useLegacyProvider)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyFlagsV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.PrivateKeyFlagsV4()
-        value.exportableKey = try reader["ExportableKey"].readIfPresent()
-        value.strongKeyProtectionRequired = try reader["StrongKeyProtectionRequired"].readIfPresent()
-        value.requireAlternateSignatureAlgorithm = try reader["RequireAlternateSignatureAlgorithm"].readIfPresent()
-        value.requireSameKeyRenewal = try reader["RequireSameKeyRenewal"].readIfPresent()
-        value.useLegacyProvider = try reader["UseLegacyProvider"].readIfPresent()
-        value.clientVersion = try reader["ClientVersion"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.PrivateKeyAttributesV4 {
-
-    static func write(value: PcaConnectorAdClientTypes.PrivateKeyAttributesV4?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Algorithm"].write(value.algorithm)
-        try writer["CryptoProviders"].writeList(value.cryptoProviders, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["KeySpec"].write(value.keySpec)
-        try writer["KeyUsageProperty"].write(value.keyUsageProperty, with: PcaConnectorAdClientTypes.KeyUsageProperty.write(value:to:))
-        try writer["MinimalKeyLength"].write(value.minimalKeyLength)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyAttributesV4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.PrivateKeyAttributesV4()
-        value.minimalKeyLength = try reader["MinimalKeyLength"].readIfPresent() ?? 0
-        value.keySpec = try reader["KeySpec"].readIfPresent() ?? .sdkUnknown("")
-        value.cryptoProviders = try reader["CryptoProviders"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.keyUsageProperty = try reader["KeyUsageProperty"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsageProperty.read(from:))
-        value.algorithm = try reader["Algorithm"].readIfPresent()
         return value
     }
 }
@@ -4856,178 +4825,21 @@ extension PcaConnectorAdClientTypes.KeyUsagePropertyFlags {
     }
 }
 
-extension PcaConnectorAdClientTypes.CertificateValidity {
+extension PcaConnectorAdClientTypes.PrivateKeyAttributesV2 {
 
-    static func write(value: PcaConnectorAdClientTypes.CertificateValidity?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.PrivateKeyAttributesV2?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["RenewalPeriod"].write(value.renewalPeriod, with: PcaConnectorAdClientTypes.ValidityPeriod.write(value:to:))
-        try writer["ValidityPeriod"].write(value.validityPeriod, with: PcaConnectorAdClientTypes.ValidityPeriod.write(value:to:))
+        try writer["CryptoProviders"].writeList(value.cryptoProviders, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["KeySpec"].write(value.keySpec)
+        try writer["MinimalKeyLength"].write(value.minimalKeyLength)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.CertificateValidity {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyAttributesV2 {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.CertificateValidity()
-        value.validityPeriod = try reader["ValidityPeriod"].readIfPresent(with: PcaConnectorAdClientTypes.ValidityPeriod.read(from:))
-        value.renewalPeriod = try reader["RenewalPeriod"].readIfPresent(with: PcaConnectorAdClientTypes.ValidityPeriod.read(from:))
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.ValidityPeriod {
-
-    static func write(value: PcaConnectorAdClientTypes.ValidityPeriod?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Period"].write(value.period)
-        try writer["PeriodType"].write(value.periodType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ValidityPeriod {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ValidityPeriod()
-        value.periodType = try reader["PeriodType"].readIfPresent() ?? .sdkUnknown("")
-        value.period = try reader["Period"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.TemplateV3 {
-
-    static func write(value: PcaConnectorAdClientTypes.TemplateV3?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CertificateValidity"].write(value.certificateValidity, with: PcaConnectorAdClientTypes.CertificateValidity.write(value:to:))
-        try writer["EnrollmentFlags"].write(value.enrollmentFlags, with: PcaConnectorAdClientTypes.EnrollmentFlagsV3.write(value:to:))
-        try writer["Extensions"].write(value.extensions, with: PcaConnectorAdClientTypes.ExtensionsV3.write(value:to:))
-        try writer["GeneralFlags"].write(value.generalFlags, with: PcaConnectorAdClientTypes.GeneralFlagsV3.write(value:to:))
-        try writer["HashAlgorithm"].write(value.hashAlgorithm)
-        try writer["PrivateKeyAttributes"].write(value.privateKeyAttributes, with: PcaConnectorAdClientTypes.PrivateKeyAttributesV3.write(value:to:))
-        try writer["PrivateKeyFlags"].write(value.privateKeyFlags, with: PcaConnectorAdClientTypes.PrivateKeyFlagsV3.write(value:to:))
-        try writer["SubjectNameFlags"].write(value.subjectNameFlags, with: PcaConnectorAdClientTypes.SubjectNameFlagsV3.write(value:to:))
-        try writer["SupersededTemplates"].writeList(value.supersededTemplates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateV3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.TemplateV3()
-        value.certificateValidity = try reader["CertificateValidity"].readIfPresent(with: PcaConnectorAdClientTypes.CertificateValidity.read(from:))
-        value.supersededTemplates = try reader["SupersededTemplates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.privateKeyAttributes = try reader["PrivateKeyAttributes"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyAttributesV3.read(from:))
-        value.privateKeyFlags = try reader["PrivateKeyFlags"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyFlagsV3.read(from:))
-        value.enrollmentFlags = try reader["EnrollmentFlags"].readIfPresent(with: PcaConnectorAdClientTypes.EnrollmentFlagsV3.read(from:))
-        value.subjectNameFlags = try reader["SubjectNameFlags"].readIfPresent(with: PcaConnectorAdClientTypes.SubjectNameFlagsV3.read(from:))
-        value.generalFlags = try reader["GeneralFlags"].readIfPresent(with: PcaConnectorAdClientTypes.GeneralFlagsV3.read(from:))
-        value.hashAlgorithm = try reader["HashAlgorithm"].readIfPresent() ?? .sdkUnknown("")
-        value.extensions = try reader["Extensions"].readIfPresent(with: PcaConnectorAdClientTypes.ExtensionsV3.read(from:))
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.ExtensionsV3 {
-
-    static func write(value: PcaConnectorAdClientTypes.ExtensionsV3?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationPolicies"].write(value.applicationPolicies, with: PcaConnectorAdClientTypes.ApplicationPolicies.write(value:to:))
-        try writer["KeyUsage"].write(value.keyUsage, with: PcaConnectorAdClientTypes.KeyUsage.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ExtensionsV3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ExtensionsV3()
-        value.keyUsage = try reader["KeyUsage"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsage.read(from:))
-        value.applicationPolicies = try reader["ApplicationPolicies"].readIfPresent(with: PcaConnectorAdClientTypes.ApplicationPolicies.read(from:))
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.GeneralFlagsV3 {
-
-    static func write(value: PcaConnectorAdClientTypes.GeneralFlagsV3?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutoEnrollment"].write(value.autoEnrollment)
-        try writer["MachineType"].write(value.machineType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.GeneralFlagsV3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.GeneralFlagsV3()
-        value.autoEnrollment = try reader["AutoEnrollment"].readIfPresent()
-        value.machineType = try reader["MachineType"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.SubjectNameFlagsV3 {
-
-    static func write(value: PcaConnectorAdClientTypes.SubjectNameFlagsV3?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RequireCommonName"].write(value.requireCommonName)
-        try writer["RequireDirectoryPath"].write(value.requireDirectoryPath)
-        try writer["RequireDnsAsCn"].write(value.requireDnsAsCn)
-        try writer["RequireEmail"].write(value.requireEmail)
-        try writer["SanRequireDirectoryGuid"].write(value.sanRequireDirectoryGuid)
-        try writer["SanRequireDns"].write(value.sanRequireDns)
-        try writer["SanRequireDomainDns"].write(value.sanRequireDomainDns)
-        try writer["SanRequireEmail"].write(value.sanRequireEmail)
-        try writer["SanRequireSpn"].write(value.sanRequireSpn)
-        try writer["SanRequireUpn"].write(value.sanRequireUpn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.SubjectNameFlagsV3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.SubjectNameFlagsV3()
-        value.sanRequireDomainDns = try reader["SanRequireDomainDns"].readIfPresent()
-        value.sanRequireSpn = try reader["SanRequireSpn"].readIfPresent()
-        value.sanRequireDirectoryGuid = try reader["SanRequireDirectoryGuid"].readIfPresent()
-        value.sanRequireUpn = try reader["SanRequireUpn"].readIfPresent()
-        value.sanRequireEmail = try reader["SanRequireEmail"].readIfPresent()
-        value.sanRequireDns = try reader["SanRequireDns"].readIfPresent()
-        value.requireDnsAsCn = try reader["RequireDnsAsCn"].readIfPresent()
-        value.requireEmail = try reader["RequireEmail"].readIfPresent()
-        value.requireCommonName = try reader["RequireCommonName"].readIfPresent()
-        value.requireDirectoryPath = try reader["RequireDirectoryPath"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.EnrollmentFlagsV3 {
-
-    static func write(value: PcaConnectorAdClientTypes.EnrollmentFlagsV3?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EnableKeyReuseOnNtTokenKeysetStorageFull"].write(value.enableKeyReuseOnNtTokenKeysetStorageFull)
-        try writer["IncludeSymmetricAlgorithms"].write(value.includeSymmetricAlgorithms)
-        try writer["NoSecurityExtension"].write(value.noSecurityExtension)
-        try writer["RemoveInvalidCertificateFromPersonalStore"].write(value.removeInvalidCertificateFromPersonalStore)
-        try writer["UserInteractionRequired"].write(value.userInteractionRequired)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.EnrollmentFlagsV3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.EnrollmentFlagsV3()
-        value.includeSymmetricAlgorithms = try reader["IncludeSymmetricAlgorithms"].readIfPresent()
-        value.userInteractionRequired = try reader["UserInteractionRequired"].readIfPresent()
-        value.removeInvalidCertificateFromPersonalStore = try reader["RemoveInvalidCertificateFromPersonalStore"].readIfPresent()
-        value.noSecurityExtension = try reader["NoSecurityExtension"].readIfPresent()
-        value.enableKeyReuseOnNtTokenKeysetStorageFull = try reader["EnableKeyReuseOnNtTokenKeysetStorageFull"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.PrivateKeyFlagsV3 {
-
-    static func write(value: PcaConnectorAdClientTypes.PrivateKeyFlagsV3?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ClientVersion"].write(value.clientVersion)
-        try writer["ExportableKey"].write(value.exportableKey)
-        try writer["RequireAlternateSignatureAlgorithm"].write(value.requireAlternateSignatureAlgorithm)
-        try writer["StrongKeyProtectionRequired"].write(value.strongKeyProtectionRequired)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyFlagsV3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.PrivateKeyFlagsV3()
-        value.exportableKey = try reader["ExportableKey"].readIfPresent()
-        value.strongKeyProtectionRequired = try reader["StrongKeyProtectionRequired"].readIfPresent()
-        value.requireAlternateSignatureAlgorithm = try reader["RequireAlternateSignatureAlgorithm"].readIfPresent()
-        value.clientVersion = try reader["ClientVersion"].readIfPresent() ?? .sdkUnknown("")
+        var value = PcaConnectorAdClientTypes.PrivateKeyAttributesV2()
+        value.minimalKeyLength = try reader["MinimalKeyLength"].readIfPresent() ?? 0
+        value.keySpec = try reader["KeySpec"].readIfPresent() ?? .sdkUnknown("")
+        value.cryptoProviders = try reader["CryptoProviders"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5055,65 +4867,120 @@ extension PcaConnectorAdClientTypes.PrivateKeyAttributesV3 {
     }
 }
 
-extension PcaConnectorAdClientTypes.TemplateV2 {
+extension PcaConnectorAdClientTypes.PrivateKeyAttributesV4 {
 
-    static func write(value: PcaConnectorAdClientTypes.TemplateV2?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.PrivateKeyAttributesV4?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CertificateValidity"].write(value.certificateValidity, with: PcaConnectorAdClientTypes.CertificateValidity.write(value:to:))
-        try writer["EnrollmentFlags"].write(value.enrollmentFlags, with: PcaConnectorAdClientTypes.EnrollmentFlagsV2.write(value:to:))
-        try writer["Extensions"].write(value.extensions, with: PcaConnectorAdClientTypes.ExtensionsV2.write(value:to:))
-        try writer["GeneralFlags"].write(value.generalFlags, with: PcaConnectorAdClientTypes.GeneralFlagsV2.write(value:to:))
-        try writer["PrivateKeyAttributes"].write(value.privateKeyAttributes, with: PcaConnectorAdClientTypes.PrivateKeyAttributesV2.write(value:to:))
-        try writer["PrivateKeyFlags"].write(value.privateKeyFlags, with: PcaConnectorAdClientTypes.PrivateKeyFlagsV2.write(value:to:))
-        try writer["SubjectNameFlags"].write(value.subjectNameFlags, with: PcaConnectorAdClientTypes.SubjectNameFlagsV2.write(value:to:))
-        try writer["SupersededTemplates"].writeList(value.supersededTemplates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Algorithm"].write(value.algorithm)
+        try writer["CryptoProviders"].writeList(value.cryptoProviders, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["KeySpec"].write(value.keySpec)
+        try writer["KeyUsageProperty"].write(value.keyUsageProperty, with: PcaConnectorAdClientTypes.KeyUsageProperty.write(value:to:))
+        try writer["MinimalKeyLength"].write(value.minimalKeyLength)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateV2 {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyAttributesV4 {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.TemplateV2()
-        value.certificateValidity = try reader["CertificateValidity"].readIfPresent(with: PcaConnectorAdClientTypes.CertificateValidity.read(from:))
-        value.supersededTemplates = try reader["SupersededTemplates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.privateKeyAttributes = try reader["PrivateKeyAttributes"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyAttributesV2.read(from:))
-        value.privateKeyFlags = try reader["PrivateKeyFlags"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyFlagsV2.read(from:))
-        value.enrollmentFlags = try reader["EnrollmentFlags"].readIfPresent(with: PcaConnectorAdClientTypes.EnrollmentFlagsV2.read(from:))
-        value.subjectNameFlags = try reader["SubjectNameFlags"].readIfPresent(with: PcaConnectorAdClientTypes.SubjectNameFlagsV2.read(from:))
-        value.generalFlags = try reader["GeneralFlags"].readIfPresent(with: PcaConnectorAdClientTypes.GeneralFlagsV2.read(from:))
-        value.extensions = try reader["Extensions"].readIfPresent(with: PcaConnectorAdClientTypes.ExtensionsV2.read(from:))
+        var value = PcaConnectorAdClientTypes.PrivateKeyAttributesV4()
+        value.minimalKeyLength = try reader["MinimalKeyLength"].readIfPresent() ?? 0
+        value.keySpec = try reader["KeySpec"].readIfPresent() ?? .sdkUnknown("")
+        value.cryptoProviders = try reader["CryptoProviders"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.keyUsageProperty = try reader["KeyUsageProperty"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsageProperty.read(from:))
+        value.algorithm = try reader["Algorithm"].readIfPresent()
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.ExtensionsV2 {
+extension PcaConnectorAdClientTypes.PrivateKeyFlagsV2 {
 
-    static func write(value: PcaConnectorAdClientTypes.ExtensionsV2?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.PrivateKeyFlagsV2?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ApplicationPolicies"].write(value.applicationPolicies, with: PcaConnectorAdClientTypes.ApplicationPolicies.write(value:to:))
-        try writer["KeyUsage"].write(value.keyUsage, with: PcaConnectorAdClientTypes.KeyUsage.write(value:to:))
+        try writer["ClientVersion"].write(value.clientVersion)
+        try writer["ExportableKey"].write(value.exportableKey)
+        try writer["StrongKeyProtectionRequired"].write(value.strongKeyProtectionRequired)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ExtensionsV2 {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyFlagsV2 {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ExtensionsV2()
-        value.keyUsage = try reader["KeyUsage"].readIfPresent(with: PcaConnectorAdClientTypes.KeyUsage.read(from:))
-        value.applicationPolicies = try reader["ApplicationPolicies"].readIfPresent(with: PcaConnectorAdClientTypes.ApplicationPolicies.read(from:))
+        var value = PcaConnectorAdClientTypes.PrivateKeyFlagsV2()
+        value.exportableKey = try reader["ExportableKey"].readIfPresent()
+        value.strongKeyProtectionRequired = try reader["StrongKeyProtectionRequired"].readIfPresent()
+        value.clientVersion = try reader["ClientVersion"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.GeneralFlagsV2 {
+extension PcaConnectorAdClientTypes.PrivateKeyFlagsV3 {
 
-    static func write(value: PcaConnectorAdClientTypes.GeneralFlagsV2?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.PrivateKeyFlagsV3?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AutoEnrollment"].write(value.autoEnrollment)
-        try writer["MachineType"].write(value.machineType)
+        try writer["ClientVersion"].write(value.clientVersion)
+        try writer["ExportableKey"].write(value.exportableKey)
+        try writer["RequireAlternateSignatureAlgorithm"].write(value.requireAlternateSignatureAlgorithm)
+        try writer["StrongKeyProtectionRequired"].write(value.strongKeyProtectionRequired)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.GeneralFlagsV2 {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyFlagsV3 {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.GeneralFlagsV2()
-        value.autoEnrollment = try reader["AutoEnrollment"].readIfPresent()
-        value.machineType = try reader["MachineType"].readIfPresent()
+        var value = PcaConnectorAdClientTypes.PrivateKeyFlagsV3()
+        value.exportableKey = try reader["ExportableKey"].readIfPresent()
+        value.strongKeyProtectionRequired = try reader["StrongKeyProtectionRequired"].readIfPresent()
+        value.requireAlternateSignatureAlgorithm = try reader["RequireAlternateSignatureAlgorithm"].readIfPresent()
+        value.clientVersion = try reader["ClientVersion"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.PrivateKeyFlagsV4 {
+
+    static func write(value: PcaConnectorAdClientTypes.PrivateKeyFlagsV4?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientVersion"].write(value.clientVersion)
+        try writer["ExportableKey"].write(value.exportableKey)
+        try writer["RequireAlternateSignatureAlgorithm"].write(value.requireAlternateSignatureAlgorithm)
+        try writer["RequireSameKeyRenewal"].write(value.requireSameKeyRenewal)
+        try writer["StrongKeyProtectionRequired"].write(value.strongKeyProtectionRequired)
+        try writer["UseLegacyProvider"].write(value.useLegacyProvider)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyFlagsV4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.PrivateKeyFlagsV4()
+        value.exportableKey = try reader["ExportableKey"].readIfPresent()
+        value.strongKeyProtectionRequired = try reader["StrongKeyProtectionRequired"].readIfPresent()
+        value.requireAlternateSignatureAlgorithm = try reader["RequireAlternateSignatureAlgorithm"].readIfPresent()
+        value.requireSameKeyRenewal = try reader["RequireSameKeyRenewal"].readIfPresent()
+        value.useLegacyProvider = try reader["UseLegacyProvider"].readIfPresent()
+        value.clientVersion = try reader["ClientVersion"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ServicePrincipalName {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ServicePrincipalName {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ServicePrincipalName()
+        value.directoryRegistrationArn = try reader["DirectoryRegistrationArn"].readIfPresent()
+        value.connectorArn = try reader["ConnectorArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ServicePrincipalNameSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ServicePrincipalNameSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ServicePrincipalNameSummary()
+        value.directoryRegistrationArn = try reader["DirectoryRegistrationArn"].readIfPresent()
+        value.connectorArn = try reader["ConnectorArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -5151,158 +5018,130 @@ extension PcaConnectorAdClientTypes.SubjectNameFlagsV2 {
     }
 }
 
-extension PcaConnectorAdClientTypes.EnrollmentFlagsV2 {
+extension PcaConnectorAdClientTypes.SubjectNameFlagsV3 {
 
-    static func write(value: PcaConnectorAdClientTypes.EnrollmentFlagsV2?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.SubjectNameFlagsV3?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EnableKeyReuseOnNtTokenKeysetStorageFull"].write(value.enableKeyReuseOnNtTokenKeysetStorageFull)
-        try writer["IncludeSymmetricAlgorithms"].write(value.includeSymmetricAlgorithms)
-        try writer["NoSecurityExtension"].write(value.noSecurityExtension)
-        try writer["RemoveInvalidCertificateFromPersonalStore"].write(value.removeInvalidCertificateFromPersonalStore)
-        try writer["UserInteractionRequired"].write(value.userInteractionRequired)
+        try writer["RequireCommonName"].write(value.requireCommonName)
+        try writer["RequireDirectoryPath"].write(value.requireDirectoryPath)
+        try writer["RequireDnsAsCn"].write(value.requireDnsAsCn)
+        try writer["RequireEmail"].write(value.requireEmail)
+        try writer["SanRequireDirectoryGuid"].write(value.sanRequireDirectoryGuid)
+        try writer["SanRequireDns"].write(value.sanRequireDns)
+        try writer["SanRequireDomainDns"].write(value.sanRequireDomainDns)
+        try writer["SanRequireEmail"].write(value.sanRequireEmail)
+        try writer["SanRequireSpn"].write(value.sanRequireSpn)
+        try writer["SanRequireUpn"].write(value.sanRequireUpn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.EnrollmentFlagsV2 {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.SubjectNameFlagsV3 {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.EnrollmentFlagsV2()
-        value.includeSymmetricAlgorithms = try reader["IncludeSymmetricAlgorithms"].readIfPresent()
-        value.userInteractionRequired = try reader["UserInteractionRequired"].readIfPresent()
-        value.removeInvalidCertificateFromPersonalStore = try reader["RemoveInvalidCertificateFromPersonalStore"].readIfPresent()
-        value.noSecurityExtension = try reader["NoSecurityExtension"].readIfPresent()
-        value.enableKeyReuseOnNtTokenKeysetStorageFull = try reader["EnableKeyReuseOnNtTokenKeysetStorageFull"].readIfPresent()
+        var value = PcaConnectorAdClientTypes.SubjectNameFlagsV3()
+        value.sanRequireDomainDns = try reader["SanRequireDomainDns"].readIfPresent()
+        value.sanRequireSpn = try reader["SanRequireSpn"].readIfPresent()
+        value.sanRequireDirectoryGuid = try reader["SanRequireDirectoryGuid"].readIfPresent()
+        value.sanRequireUpn = try reader["SanRequireUpn"].readIfPresent()
+        value.sanRequireEmail = try reader["SanRequireEmail"].readIfPresent()
+        value.sanRequireDns = try reader["SanRequireDns"].readIfPresent()
+        value.requireDnsAsCn = try reader["RequireDnsAsCn"].readIfPresent()
+        value.requireEmail = try reader["RequireEmail"].readIfPresent()
+        value.requireCommonName = try reader["RequireCommonName"].readIfPresent()
+        value.requireDirectoryPath = try reader["RequireDirectoryPath"].readIfPresent()
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.PrivateKeyFlagsV2 {
+extension PcaConnectorAdClientTypes.SubjectNameFlagsV4 {
 
-    static func write(value: PcaConnectorAdClientTypes.PrivateKeyFlagsV2?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PcaConnectorAdClientTypes.SubjectNameFlagsV4?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ClientVersion"].write(value.clientVersion)
-        try writer["ExportableKey"].write(value.exportableKey)
-        try writer["StrongKeyProtectionRequired"].write(value.strongKeyProtectionRequired)
+        try writer["RequireCommonName"].write(value.requireCommonName)
+        try writer["RequireDirectoryPath"].write(value.requireDirectoryPath)
+        try writer["RequireDnsAsCn"].write(value.requireDnsAsCn)
+        try writer["RequireEmail"].write(value.requireEmail)
+        try writer["SanRequireDirectoryGuid"].write(value.sanRequireDirectoryGuid)
+        try writer["SanRequireDns"].write(value.sanRequireDns)
+        try writer["SanRequireDomainDns"].write(value.sanRequireDomainDns)
+        try writer["SanRequireEmail"].write(value.sanRequireEmail)
+        try writer["SanRequireSpn"].write(value.sanRequireSpn)
+        try writer["SanRequireUpn"].write(value.sanRequireUpn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyFlagsV2 {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.SubjectNameFlagsV4 {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.PrivateKeyFlagsV2()
-        value.exportableKey = try reader["ExportableKey"].readIfPresent()
-        value.strongKeyProtectionRequired = try reader["StrongKeyProtectionRequired"].readIfPresent()
-        value.clientVersion = try reader["ClientVersion"].readIfPresent() ?? .sdkUnknown("")
+        var value = PcaConnectorAdClientTypes.SubjectNameFlagsV4()
+        value.sanRequireDomainDns = try reader["SanRequireDomainDns"].readIfPresent()
+        value.sanRequireSpn = try reader["SanRequireSpn"].readIfPresent()
+        value.sanRequireDirectoryGuid = try reader["SanRequireDirectoryGuid"].readIfPresent()
+        value.sanRequireUpn = try reader["SanRequireUpn"].readIfPresent()
+        value.sanRequireEmail = try reader["SanRequireEmail"].readIfPresent()
+        value.sanRequireDns = try reader["SanRequireDns"].readIfPresent()
+        value.requireDnsAsCn = try reader["RequireDnsAsCn"].readIfPresent()
+        value.requireEmail = try reader["RequireEmail"].readIfPresent()
+        value.requireCommonName = try reader["RequireCommonName"].readIfPresent()
+        value.requireDirectoryPath = try reader["RequireDirectoryPath"].readIfPresent()
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.PrivateKeyAttributesV2 {
+extension PcaConnectorAdClientTypes.Template {
 
-    static func write(value: PcaConnectorAdClientTypes.PrivateKeyAttributesV2?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CryptoProviders"].writeList(value.cryptoProviders, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["KeySpec"].write(value.keySpec)
-        try writer["MinimalKeyLength"].write(value.minimalKeyLength)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.PrivateKeyAttributesV2 {
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.Template {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.PrivateKeyAttributesV2()
-        value.minimalKeyLength = try reader["MinimalKeyLength"].readIfPresent() ?? 0
-        value.keySpec = try reader["KeySpec"].readIfPresent() ?? .sdkUnknown("")
-        value.cryptoProviders = try reader["CryptoProviders"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.AccessControlEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.AccessControlEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.AccessControlEntry()
-        value.groupDisplayName = try reader["GroupDisplayName"].readIfPresent()
-        value.groupSecurityIdentifier = try reader["GroupSecurityIdentifier"].readIfPresent()
-        value.accessRights = try reader["AccessRights"].readIfPresent(with: PcaConnectorAdClientTypes.AccessRights.read(from:))
-        value.templateArn = try reader["TemplateArn"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.AccessRights {
-
-    static func write(value: PcaConnectorAdClientTypes.AccessRights?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutoEnroll"].write(value.autoEnroll)
-        try writer["Enroll"].write(value.enroll)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.AccessRights {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.AccessRights()
-        value.enroll = try reader["Enroll"].readIfPresent()
-        value.autoEnroll = try reader["AutoEnroll"].readIfPresent()
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.ConnectorSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ConnectorSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ConnectorSummary()
+        var value = PcaConnectorAdClientTypes.Template()
         value.arn = try reader["Arn"].readIfPresent()
-        value.certificateAuthorityArn = try reader["CertificateAuthorityArn"].readIfPresent()
-        value.certificateEnrollmentPolicyServerEndpoint = try reader["CertificateEnrollmentPolicyServerEndpoint"].readIfPresent()
-        value.directoryId = try reader["DirectoryId"].readIfPresent()
-        value.vpcInformation = try reader["VpcInformation"].readIfPresent(with: PcaConnectorAdClientTypes.VpcInformation.read(from:))
-        value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.DirectoryRegistrationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.DirectoryRegistrationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.DirectoryRegistrationSummary()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.directoryId = try reader["DirectoryId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension PcaConnectorAdClientTypes.ServicePrincipalNameSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ServicePrincipalNameSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.ServicePrincipalNameSummary()
-        value.directoryRegistrationArn = try reader["DirectoryRegistrationArn"].readIfPresent()
         value.connectorArn = try reader["ConnectorArn"].readIfPresent()
+        value.definition = try reader["Definition"].readIfPresent(with: PcaConnectorAdClientTypes.TemplateDefinition.read(from:))
+        value.name = try reader["Name"].readIfPresent()
+        value.objectIdentifier = try reader["ObjectIdentifier"].readIfPresent()
+        value.policySchema = try reader["PolicySchema"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.revision = try reader["Revision"].readIfPresent(with: PcaConnectorAdClientTypes.TemplateRevision.read(from:))
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension PcaConnectorAdClientTypes.AccessControlEntrySummary {
+extension PcaConnectorAdClientTypes.TemplateDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.AccessControlEntrySummary {
+    static func write(value: PcaConnectorAdClientTypes.TemplateDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .templatev2(templatev2):
+                try writer["TemplateV2"].write(templatev2, with: PcaConnectorAdClientTypes.TemplateV2.write(value:to:))
+            case let .templatev3(templatev3):
+                try writer["TemplateV3"].write(templatev3, with: PcaConnectorAdClientTypes.TemplateV3.write(value:to:))
+            case let .templatev4(templatev4):
+                try writer["TemplateV4"].write(templatev4, with: PcaConnectorAdClientTypes.TemplateV4.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PcaConnectorAdClientTypes.AccessControlEntrySummary()
-        value.groupDisplayName = try reader["GroupDisplayName"].readIfPresent()
-        value.groupSecurityIdentifier = try reader["GroupSecurityIdentifier"].readIfPresent()
-        value.accessRights = try reader["AccessRights"].readIfPresent(with: PcaConnectorAdClientTypes.AccessRights.read(from:))
-        value.templateArn = try reader["TemplateArn"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "TemplateV2":
+                return .templatev2(try reader["TemplateV2"].read(with: PcaConnectorAdClientTypes.TemplateV2.read(from:)))
+            case "TemplateV3":
+                return .templatev3(try reader["TemplateV3"].read(with: PcaConnectorAdClientTypes.TemplateV3.read(from:)))
+            case "TemplateV4":
+                return .templatev4(try reader["TemplateV4"].read(with: PcaConnectorAdClientTypes.TemplateV4.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension PcaConnectorAdClientTypes.TemplateRevision {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateRevision {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.TemplateRevision()
+        value.majorRevision = try reader["MajorRevision"].readIfPresent() ?? 0
+        value.minorRevision = try reader["MinorRevision"].readIfPresent() ?? 0
         return value
     }
 }
@@ -5322,6 +5161,131 @@ extension PcaConnectorAdClientTypes.TemplateSummary {
         value.revision = try reader["Revision"].readIfPresent(with: PcaConnectorAdClientTypes.TemplateRevision.read(from:))
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.TemplateV2 {
+
+    static func write(value: PcaConnectorAdClientTypes.TemplateV2?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateValidity"].write(value.certificateValidity, with: PcaConnectorAdClientTypes.CertificateValidity.write(value:to:))
+        try writer["EnrollmentFlags"].write(value.enrollmentFlags, with: PcaConnectorAdClientTypes.EnrollmentFlagsV2.write(value:to:))
+        try writer["Extensions"].write(value.extensions, with: PcaConnectorAdClientTypes.ExtensionsV2.write(value:to:))
+        try writer["GeneralFlags"].write(value.generalFlags, with: PcaConnectorAdClientTypes.GeneralFlagsV2.write(value:to:))
+        try writer["PrivateKeyAttributes"].write(value.privateKeyAttributes, with: PcaConnectorAdClientTypes.PrivateKeyAttributesV2.write(value:to:))
+        try writer["PrivateKeyFlags"].write(value.privateKeyFlags, with: PcaConnectorAdClientTypes.PrivateKeyFlagsV2.write(value:to:))
+        try writer["SubjectNameFlags"].write(value.subjectNameFlags, with: PcaConnectorAdClientTypes.SubjectNameFlagsV2.write(value:to:))
+        try writer["SupersededTemplates"].writeList(value.supersededTemplates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.TemplateV2()
+        value.certificateValidity = try reader["CertificateValidity"].readIfPresent(with: PcaConnectorAdClientTypes.CertificateValidity.read(from:))
+        value.supersededTemplates = try reader["SupersededTemplates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.privateKeyAttributes = try reader["PrivateKeyAttributes"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyAttributesV2.read(from:))
+        value.privateKeyFlags = try reader["PrivateKeyFlags"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyFlagsV2.read(from:))
+        value.enrollmentFlags = try reader["EnrollmentFlags"].readIfPresent(with: PcaConnectorAdClientTypes.EnrollmentFlagsV2.read(from:))
+        value.subjectNameFlags = try reader["SubjectNameFlags"].readIfPresent(with: PcaConnectorAdClientTypes.SubjectNameFlagsV2.read(from:))
+        value.generalFlags = try reader["GeneralFlags"].readIfPresent(with: PcaConnectorAdClientTypes.GeneralFlagsV2.read(from:))
+        value.extensions = try reader["Extensions"].readIfPresent(with: PcaConnectorAdClientTypes.ExtensionsV2.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.TemplateV3 {
+
+    static func write(value: PcaConnectorAdClientTypes.TemplateV3?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateValidity"].write(value.certificateValidity, with: PcaConnectorAdClientTypes.CertificateValidity.write(value:to:))
+        try writer["EnrollmentFlags"].write(value.enrollmentFlags, with: PcaConnectorAdClientTypes.EnrollmentFlagsV3.write(value:to:))
+        try writer["Extensions"].write(value.extensions, with: PcaConnectorAdClientTypes.ExtensionsV3.write(value:to:))
+        try writer["GeneralFlags"].write(value.generalFlags, with: PcaConnectorAdClientTypes.GeneralFlagsV3.write(value:to:))
+        try writer["HashAlgorithm"].write(value.hashAlgorithm)
+        try writer["PrivateKeyAttributes"].write(value.privateKeyAttributes, with: PcaConnectorAdClientTypes.PrivateKeyAttributesV3.write(value:to:))
+        try writer["PrivateKeyFlags"].write(value.privateKeyFlags, with: PcaConnectorAdClientTypes.PrivateKeyFlagsV3.write(value:to:))
+        try writer["SubjectNameFlags"].write(value.subjectNameFlags, with: PcaConnectorAdClientTypes.SubjectNameFlagsV3.write(value:to:))
+        try writer["SupersededTemplates"].writeList(value.supersededTemplates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateV3 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.TemplateV3()
+        value.certificateValidity = try reader["CertificateValidity"].readIfPresent(with: PcaConnectorAdClientTypes.CertificateValidity.read(from:))
+        value.supersededTemplates = try reader["SupersededTemplates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.privateKeyAttributes = try reader["PrivateKeyAttributes"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyAttributesV3.read(from:))
+        value.privateKeyFlags = try reader["PrivateKeyFlags"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyFlagsV3.read(from:))
+        value.enrollmentFlags = try reader["EnrollmentFlags"].readIfPresent(with: PcaConnectorAdClientTypes.EnrollmentFlagsV3.read(from:))
+        value.subjectNameFlags = try reader["SubjectNameFlags"].readIfPresent(with: PcaConnectorAdClientTypes.SubjectNameFlagsV3.read(from:))
+        value.generalFlags = try reader["GeneralFlags"].readIfPresent(with: PcaConnectorAdClientTypes.GeneralFlagsV3.read(from:))
+        value.hashAlgorithm = try reader["HashAlgorithm"].readIfPresent() ?? .sdkUnknown("")
+        value.extensions = try reader["Extensions"].readIfPresent(with: PcaConnectorAdClientTypes.ExtensionsV3.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.TemplateV4 {
+
+    static func write(value: PcaConnectorAdClientTypes.TemplateV4?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateValidity"].write(value.certificateValidity, with: PcaConnectorAdClientTypes.CertificateValidity.write(value:to:))
+        try writer["EnrollmentFlags"].write(value.enrollmentFlags, with: PcaConnectorAdClientTypes.EnrollmentFlagsV4.write(value:to:))
+        try writer["Extensions"].write(value.extensions, with: PcaConnectorAdClientTypes.ExtensionsV4.write(value:to:))
+        try writer["GeneralFlags"].write(value.generalFlags, with: PcaConnectorAdClientTypes.GeneralFlagsV4.write(value:to:))
+        try writer["HashAlgorithm"].write(value.hashAlgorithm)
+        try writer["PrivateKeyAttributes"].write(value.privateKeyAttributes, with: PcaConnectorAdClientTypes.PrivateKeyAttributesV4.write(value:to:))
+        try writer["PrivateKeyFlags"].write(value.privateKeyFlags, with: PcaConnectorAdClientTypes.PrivateKeyFlagsV4.write(value:to:))
+        try writer["SubjectNameFlags"].write(value.subjectNameFlags, with: PcaConnectorAdClientTypes.SubjectNameFlagsV4.write(value:to:))
+        try writer["SupersededTemplates"].writeList(value.supersededTemplates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.TemplateV4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.TemplateV4()
+        value.certificateValidity = try reader["CertificateValidity"].readIfPresent(with: PcaConnectorAdClientTypes.CertificateValidity.read(from:))
+        value.supersededTemplates = try reader["SupersededTemplates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.privateKeyAttributes = try reader["PrivateKeyAttributes"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyAttributesV4.read(from:))
+        value.privateKeyFlags = try reader["PrivateKeyFlags"].readIfPresent(with: PcaConnectorAdClientTypes.PrivateKeyFlagsV4.read(from:))
+        value.enrollmentFlags = try reader["EnrollmentFlags"].readIfPresent(with: PcaConnectorAdClientTypes.EnrollmentFlagsV4.read(from:))
+        value.subjectNameFlags = try reader["SubjectNameFlags"].readIfPresent(with: PcaConnectorAdClientTypes.SubjectNameFlagsV4.read(from:))
+        value.generalFlags = try reader["GeneralFlags"].readIfPresent(with: PcaConnectorAdClientTypes.GeneralFlagsV4.read(from:))
+        value.hashAlgorithm = try reader["HashAlgorithm"].readIfPresent()
+        value.extensions = try reader["Extensions"].readIfPresent(with: PcaConnectorAdClientTypes.ExtensionsV4.read(from:))
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.ValidityPeriod {
+
+    static func write(value: PcaConnectorAdClientTypes.ValidityPeriod?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Period"].write(value.period)
+        try writer["PeriodType"].write(value.periodType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.ValidityPeriod {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.ValidityPeriod()
+        value.periodType = try reader["PeriodType"].readIfPresent() ?? .sdkUnknown("")
+        value.period = try reader["Period"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PcaConnectorAdClientTypes.VpcInformation {
+
+    static func write(value: PcaConnectorAdClientTypes.VpcInformation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IpAddressType"].write(value.ipAddressType)
+        try writer["SecurityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PcaConnectorAdClientTypes.VpcInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PcaConnectorAdClientTypes.VpcInformation()
+        value.ipAddressType = try reader["IpAddressType"].readIfPresent()
+        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }

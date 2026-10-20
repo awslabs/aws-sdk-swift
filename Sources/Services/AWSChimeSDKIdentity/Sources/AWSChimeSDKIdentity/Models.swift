@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -112,8 +112,7 @@ extension ChimeSDKIdentityClientTypes {
             lastUpdatedTimestamp: Foundation.Date? = nil,
             metadata: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.appInstanceArn = appInstanceArn
             self.createdTimestamp = createdTimestamp
             self.lastUpdatedTimestamp = lastUpdatedTimestamp
@@ -140,8 +139,7 @@ extension ChimeSDKIdentityClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -168,8 +166,7 @@ extension ChimeSDKIdentityClientTypes {
             admin: ChimeSDKIdentityClientTypes.Identity? = nil,
             appInstanceArn: Swift.String? = nil,
             createdTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.admin = admin
             self.appInstanceArn = appInstanceArn
             self.createdTimestamp = createdTimestamp
@@ -186,8 +183,7 @@ extension ChimeSDKIdentityClientTypes {
 
         public init(
             admin: ChimeSDKIdentityClientTypes.Identity? = nil
-        )
-        {
+        ) {
             self.admin = admin
         }
     }
@@ -283,8 +279,7 @@ extension ChimeSDKIdentityClientTypes {
         public init(
             standardMessages: ChimeSDKIdentityClientTypes.StandardMessages? = nil,
             targetedMessages: ChimeSDKIdentityClientTypes.TargetedMessages? = nil
-        )
-        {
+        ) {
             self.standardMessages = standardMessages
             self.targetedMessages = targetedMessages
         }
@@ -340,8 +335,7 @@ extension ChimeSDKIdentityClientTypes {
             localeId: Swift.String? = nil,
             respondsTo: ChimeSDKIdentityClientTypes.RespondsTo? = nil,
             welcomeIntent: Swift.String? = nil
-        )
-        {
+        ) {
             self.invokedBy = invokedBy
             self.lexBotAliasArn = lexBotAliasArn
             self.localeId = localeId
@@ -361,8 +355,7 @@ extension ChimeSDKIdentityClientTypes {
 
         public init(
             lex: ChimeSDKIdentityClientTypes.LexConfiguration? = nil
-        )
-        {
+        ) {
             self.lex = lex
         }
     }
@@ -392,8 +385,7 @@ extension ChimeSDKIdentityClientTypes {
             lastUpdatedTimestamp: Foundation.Date? = nil,
             metadata: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.appInstanceBotArn = appInstanceBotArn
             self.configuration = configuration
             self.createdTimestamp = createdTimestamp
@@ -424,8 +416,7 @@ extension ChimeSDKIdentityClientTypes {
             appInstanceBotArn: Swift.String? = nil,
             metadata: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.appInstanceBotArn = appInstanceBotArn
             self.metadata = metadata
             self.name = name
@@ -453,8 +444,7 @@ extension ChimeSDKIdentityClientTypes {
             appInstanceArn: Swift.String? = nil,
             metadata: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.appInstanceArn = appInstanceArn
             self.metadata = metadata
             self.name = name
@@ -476,8 +466,7 @@ extension ChimeSDKIdentityClientTypes {
 
         public init(
             retentionDays: Swift.Int? = nil
-        )
-        {
+        ) {
             self.retentionDays = retentionDays
         }
     }
@@ -492,8 +481,7 @@ extension ChimeSDKIdentityClientTypes {
 
         public init(
             channelRetentionSettings: ChimeSDKIdentityClientTypes.ChannelRetentionSettings? = nil
-        )
-        {
+        ) {
             self.channelRetentionSettings = channelRetentionSettings
         }
     }
@@ -539,8 +527,7 @@ extension ChimeSDKIdentityClientTypes {
         public init(
             expirationCriterion: ChimeSDKIdentityClientTypes.ExpirationCriterion? = nil,
             expirationDays: Swift.Int? = nil
-        )
-        {
+        ) {
             self.expirationCriterion = expirationCriterion
             self.expirationDays = expirationDays
         }
@@ -571,8 +558,7 @@ extension ChimeSDKIdentityClientTypes {
             lastUpdatedTimestamp: Foundation.Date? = nil,
             metadata: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.appInstanceUserArn = appInstanceUserArn
             self.createdTimestamp = createdTimestamp
             self.expirationSettings = expirationSettings
@@ -601,8 +587,7 @@ extension ChimeSDKIdentityClientTypes {
         public init(
             deviceToken: Swift.String? = nil,
             voipDeviceToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceToken = deviceToken
             self.voipDeviceToken = voipDeviceToken
         }
@@ -693,8 +678,7 @@ extension ChimeSDKIdentityClientTypes {
         public init(
             status: ChimeSDKIdentityClientTypes.EndpointStatus? = nil,
             statusReason: ChimeSDKIdentityClientTypes.EndpointStatusReason? = nil
-        )
-        {
+        ) {
             self.status = status
             self.statusReason = statusReason
         }
@@ -777,8 +761,7 @@ extension ChimeSDKIdentityClientTypes {
             name: Swift.String? = nil,
             resourceArn: Swift.String? = nil,
             type: ChimeSDKIdentityClientTypes.AppInstanceUserEndpointType? = nil
-        )
-        {
+        ) {
             self.allowMessages = allowMessages
             self.appInstanceUserArn = appInstanceUserArn
             self.createdTimestamp = createdTimestamp
@@ -822,8 +805,7 @@ extension ChimeSDKIdentityClientTypes {
             endpointState: ChimeSDKIdentityClientTypes.EndpointState? = nil,
             name: Swift.String? = nil,
             type: ChimeSDKIdentityClientTypes.AppInstanceUserEndpointType? = nil
-        )
-        {
+        ) {
             self.allowMessages = allowMessages
             self.appInstanceUserArn = appInstanceUserArn
             self.endpointId = endpointId
@@ -854,8 +836,7 @@ extension ChimeSDKIdentityClientTypes {
             appInstanceUserArn: Swift.String? = nil,
             metadata: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.appInstanceUserArn = appInstanceUserArn
             self.metadata = metadata
             self.name = name
@@ -937,9 +918,9 @@ extension ChimeSDKIdentityClientTypes {
 }
 
 /// The input parameters don't match the service's restrictions.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -949,24 +930,23 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The request could not be processed because of conflict in the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -976,24 +956,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client is permanently forbidden from making the request.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1003,24 +982,23 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The request exceeds the resource limit.
-public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1030,24 +1008,23 @@ public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The service encountered an unexpected error.
-public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1057,24 +1034,23 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The service is currently unavailable.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1084,24 +1060,23 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client exceeded its request rate limit.
-public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1111,24 +1086,23 @@ public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client is not currently authorized to make the request.
-public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1138,15 +1112,14 @@ public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -1166,8 +1139,7 @@ extension ChimeSDKIdentityClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1196,8 +1168,7 @@ public struct CreateAppInstanceInput: Swift.Sendable {
         metadata: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [ChimeSDKIdentityClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.metadata = metadata
         self.name = name
@@ -1216,8 +1187,7 @@ public struct CreateAppInstanceOutput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -1233,8 +1203,7 @@ public struct CreateAppInstanceAdminInput: Swift.Sendable {
     public init(
         appInstanceAdminArn: Swift.String? = nil,
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceAdminArn = appInstanceAdminArn
         self.appInstanceArn = appInstanceArn
     }
@@ -1249,8 +1218,7 @@ public struct CreateAppInstanceAdminOutput: Swift.Sendable {
     public init(
         appInstanceAdmin: ChimeSDKIdentityClientTypes.Identity? = nil,
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceAdmin = appInstanceAdmin
         self.appInstanceArn = appInstanceArn
     }
@@ -1280,8 +1248,7 @@ public struct CreateAppInstanceBotInput: Swift.Sendable {
         metadata: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [ChimeSDKIdentityClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.clientRequestToken = clientRequestToken
         self.configuration = configuration
@@ -1302,8 +1269,7 @@ public struct CreateAppInstanceBotOutput: Swift.Sendable {
 
     public init(
         appInstanceBotArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceBotArn = appInstanceBotArn
     }
 }
@@ -1336,8 +1302,7 @@ public struct CreateAppInstanceUserInput: Swift.Sendable {
         metadata: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [ChimeSDKIdentityClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.appInstanceUserId = appInstanceUserId
         self.clientRequestToken = clientRequestToken
@@ -1359,8 +1324,7 @@ public struct CreateAppInstanceUserOutput: Swift.Sendable {
 
     public init(
         appInstanceUserArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
     }
 }
@@ -1372,8 +1336,7 @@ public struct DeleteAppInstanceInput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -1389,8 +1352,7 @@ public struct DeleteAppInstanceAdminInput: Swift.Sendable {
     public init(
         appInstanceAdminArn: Swift.String? = nil,
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceAdminArn = appInstanceAdminArn
         self.appInstanceArn = appInstanceArn
     }
@@ -1403,8 +1365,7 @@ public struct DeleteAppInstanceBotInput: Swift.Sendable {
 
     public init(
         appInstanceBotArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceBotArn = appInstanceBotArn
     }
 }
@@ -1416,8 +1377,7 @@ public struct DeleteAppInstanceUserInput: Swift.Sendable {
 
     public init(
         appInstanceUserArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
     }
 }
@@ -1433,8 +1393,7 @@ public struct DeregisterAppInstanceUserEndpointInput: Swift.Sendable {
     public init(
         appInstanceUserArn: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.endpointId = endpointId
     }
@@ -1447,8 +1406,7 @@ public struct DescribeAppInstanceInput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -1459,8 +1417,7 @@ public struct DescribeAppInstanceOutput: Swift.Sendable {
 
     public init(
         appInstance: ChimeSDKIdentityClientTypes.AppInstance? = nil
-    )
-    {
+    ) {
         self.appInstance = appInstance
     }
 }
@@ -1476,8 +1433,7 @@ public struct DescribeAppInstanceAdminInput: Swift.Sendable {
     public init(
         appInstanceAdminArn: Swift.String? = nil,
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceAdminArn = appInstanceAdminArn
         self.appInstanceArn = appInstanceArn
     }
@@ -1489,16 +1445,15 @@ public struct DescribeAppInstanceAdminOutput: Swift.Sendable {
 
     public init(
         appInstanceAdmin: ChimeSDKIdentityClientTypes.AppInstanceAdmin? = nil
-    )
-    {
+    ) {
         self.appInstanceAdmin = appInstanceAdmin
     }
 }
 
 /// One or more of the resources in the request does not exist in the system.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKIdentityClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1508,15 +1463,14 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKIdentityClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -1529,8 +1483,7 @@ public struct DescribeAppInstanceBotInput: Swift.Sendable {
 
     public init(
         appInstanceBotArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceBotArn = appInstanceBotArn
     }
 }
@@ -1541,8 +1494,7 @@ public struct DescribeAppInstanceBotOutput: Swift.Sendable {
 
     public init(
         appInstanceBot: ChimeSDKIdentityClientTypes.AppInstanceBot? = nil
-    )
-    {
+    ) {
         self.appInstanceBot = appInstanceBot
     }
 }
@@ -1554,8 +1506,7 @@ public struct DescribeAppInstanceUserInput: Swift.Sendable {
 
     public init(
         appInstanceUserArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
     }
 }
@@ -1566,8 +1517,7 @@ public struct DescribeAppInstanceUserOutput: Swift.Sendable {
 
     public init(
         appInstanceUser: ChimeSDKIdentityClientTypes.AppInstanceUser? = nil
-    )
-    {
+    ) {
         self.appInstanceUser = appInstanceUser
     }
 }
@@ -1583,8 +1533,7 @@ public struct DescribeAppInstanceUserEndpointInput: Swift.Sendable {
     public init(
         appInstanceUserArn: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.endpointId = endpointId
     }
@@ -1596,8 +1545,7 @@ public struct DescribeAppInstanceUserEndpointOutput: Swift.Sendable {
 
     public init(
         appInstanceUserEndpoint: ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint? = nil
-    )
-    {
+    ) {
         self.appInstanceUserEndpoint = appInstanceUserEndpoint
     }
 }
@@ -1609,8 +1557,7 @@ public struct GetAppInstanceRetentionSettingsInput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -1624,8 +1571,7 @@ public struct GetAppInstanceRetentionSettingsOutput: Swift.Sendable {
     public init(
         appInstanceRetentionSettings: ChimeSDKIdentityClientTypes.AppInstanceRetentionSettings? = nil,
         initiateDeletionTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.appInstanceRetentionSettings = appInstanceRetentionSettings
         self.initiateDeletionTimestamp = initiateDeletionTimestamp
     }
@@ -1644,8 +1590,7 @@ public struct ListAppInstanceAdminsInput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1669,8 +1614,7 @@ public struct ListAppInstanceAdminsOutput: Swift.Sendable {
         appInstanceAdmins: [ChimeSDKIdentityClientTypes.AppInstanceAdminSummary]? = nil,
         appInstanceArn: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceAdmins = appInstanceAdmins
         self.appInstanceArn = appInstanceArn
         self.nextToken = nextToken
@@ -1695,8 +1639,7 @@ public struct ListAppInstanceBotsInput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1720,8 +1663,7 @@ public struct ListAppInstanceBotsOutput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         appInstanceBots: [ChimeSDKIdentityClientTypes.AppInstanceBotSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.appInstanceBots = appInstanceBots
         self.nextToken = nextToken
@@ -1742,8 +1684,7 @@ public struct ListAppInstancesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1763,8 +1704,7 @@ public struct ListAppInstancesOutput: Swift.Sendable {
     public init(
         appInstances: [ChimeSDKIdentityClientTypes.AppInstanceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstances = appInstances
         self.nextToken = nextToken
     }
@@ -1788,8 +1728,7 @@ public struct ListAppInstanceUserEndpointsInput: Swift.Sendable {
         appInstanceUserArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1810,8 +1749,7 @@ public struct ListAppInstanceUserEndpointsOutput: Swift.Sendable {
     public init(
         appInstanceUserEndpoints: [ChimeSDKIdentityClientTypes.AppInstanceUserEndpointSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserEndpoints = appInstanceUserEndpoints
         self.nextToken = nextToken
     }
@@ -1835,8 +1773,7 @@ public struct ListAppInstanceUsersInput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1860,8 +1797,7 @@ public struct ListAppInstanceUsersOutput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         appInstanceUsers: [ChimeSDKIdentityClientTypes.AppInstanceUserSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.appInstanceUsers = appInstanceUsers
         self.nextToken = nextToken
@@ -1880,8 +1816,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
     }
 }
@@ -1892,8 +1827,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [ChimeSDKIdentityClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1909,8 +1843,7 @@ public struct PutAppInstanceRetentionSettingsInput: Swift.Sendable {
     public init(
         appInstanceArn: Swift.String? = nil,
         appInstanceRetentionSettings: ChimeSDKIdentityClientTypes.AppInstanceRetentionSettings? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.appInstanceRetentionSettings = appInstanceRetentionSettings
     }
@@ -1925,8 +1858,7 @@ public struct PutAppInstanceRetentionSettingsOutput: Swift.Sendable {
     public init(
         appInstanceRetentionSettings: ChimeSDKIdentityClientTypes.AppInstanceRetentionSettings? = nil,
         initiateDeletionTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.appInstanceRetentionSettings = appInstanceRetentionSettings
         self.initiateDeletionTimestamp = initiateDeletionTimestamp
     }
@@ -1942,8 +1874,7 @@ public struct PutAppInstanceUserExpirationSettingsInput: Swift.Sendable {
     public init(
         appInstanceUserArn: Swift.String? = nil,
         expirationSettings: ChimeSDKIdentityClientTypes.ExpirationSettings? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.expirationSettings = expirationSettings
     }
@@ -1958,8 +1889,7 @@ public struct PutAppInstanceUserExpirationSettingsOutput: Swift.Sendable {
     public init(
         appInstanceUserArn: Swift.String? = nil,
         expirationSettings: ChimeSDKIdentityClientTypes.ExpirationSettings? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.expirationSettings = expirationSettings
     }
@@ -2003,8 +1933,7 @@ public struct RegisterAppInstanceUserEndpointInput: Swift.Sendable {
         name: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         type: ChimeSDKIdentityClientTypes.AppInstanceUserEndpointType? = nil
-    )
-    {
+    ) {
         self.allowMessages = allowMessages
         self.appInstanceUserArn = appInstanceUserArn
         self.clientRequestToken = clientRequestToken
@@ -2029,8 +1958,7 @@ public struct RegisterAppInstanceUserEndpointOutput: Swift.Sendable {
     public init(
         appInstanceUserArn: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.endpointId = endpointId
     }
@@ -2047,8 +1975,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [ChimeSDKIdentityClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -2065,8 +1992,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -2092,8 +2018,7 @@ public struct UpdateAppInstanceInput: Swift.Sendable {
         appInstanceArn: Swift.String? = nil,
         metadata: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
         self.metadata = metadata
         self.name = name
@@ -2111,8 +2036,7 @@ public struct UpdateAppInstanceOutput: Swift.Sendable {
 
     public init(
         appInstanceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceArn = appInstanceArn
     }
 }
@@ -2135,8 +2059,7 @@ public struct UpdateAppInstanceBotInput: Swift.Sendable {
         configuration: ChimeSDKIdentityClientTypes.Configuration? = nil,
         metadata: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceBotArn = appInstanceBotArn
         self.configuration = configuration
         self.metadata = metadata
@@ -2155,8 +2078,7 @@ public struct UpdateAppInstanceBotOutput: Swift.Sendable {
 
     public init(
         appInstanceBotArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceBotArn = appInstanceBotArn
     }
 }
@@ -2176,8 +2098,7 @@ public struct UpdateAppInstanceUserInput: Swift.Sendable {
         appInstanceUserArn: Swift.String? = nil,
         metadata: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.metadata = metadata
         self.name = name
@@ -2195,8 +2116,7 @@ public struct UpdateAppInstanceUserOutput: Swift.Sendable {
 
     public init(
         appInstanceUserArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
     }
 }
@@ -2218,8 +2138,7 @@ public struct UpdateAppInstanceUserEndpointInput: Swift.Sendable {
         appInstanceUserArn: Swift.String? = nil,
         endpointId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowMessages = allowMessages
         self.appInstanceUserArn = appInstanceUserArn
         self.endpointId = endpointId
@@ -2241,8 +2160,7 @@ public struct UpdateAppInstanceUserEndpointOutput: Swift.Sendable {
     public init(
         appInstanceUserArn: Swift.String? = nil,
         endpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appInstanceUserArn = appInstanceUserArn
         self.endpointId = endpointId
     }
@@ -3134,7 +3052,7 @@ enum CreateAppInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3155,7 +3073,7 @@ enum CreateAppInstanceAdminOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3176,7 +3094,7 @@ enum CreateAppInstanceBotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3197,7 +3115,7 @@ enum CreateAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3218,7 +3136,7 @@ enum DeleteAppInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3238,7 +3156,7 @@ enum DeleteAppInstanceAdminOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3259,7 +3177,7 @@ enum DeleteAppInstanceBotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3280,7 +3198,7 @@ enum DeleteAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3301,7 +3219,7 @@ enum DeregisterAppInstanceUserEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3320,7 +3238,7 @@ enum DescribeAppInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3339,7 +3257,7 @@ enum DescribeAppInstanceAdminOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3358,7 +3276,7 @@ enum DescribeAppInstanceBotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3378,7 +3296,7 @@ enum DescribeAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3397,7 +3315,7 @@ enum DescribeAppInstanceUserEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3416,7 +3334,7 @@ enum GetAppInstanceRetentionSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3435,7 +3353,7 @@ enum ListAppInstanceAdminsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3455,7 +3373,7 @@ enum ListAppInstanceBotsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3475,7 +3393,7 @@ enum ListAppInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3494,7 +3412,7 @@ enum ListAppInstanceUserEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3513,7 +3431,7 @@ enum ListAppInstanceUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3532,7 +3450,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3551,7 +3469,7 @@ enum PutAppInstanceRetentionSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3570,7 +3488,7 @@ enum PutAppInstanceUserExpirationSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3590,7 +3508,7 @@ enum RegisterAppInstanceUserEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3611,7 +3529,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3631,7 +3549,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3650,7 +3568,7 @@ enum UpdateAppInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3670,7 +3588,7 @@ enum UpdateAppInstanceBotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3691,7 +3609,7 @@ enum UpdateAppInstanceUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3712,7 +3630,7 @@ enum UpdateAppInstanceUserEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3727,23 +3645,9 @@ enum UpdateAppInstanceUserEndpointOutputError {
     }
 }
 
-extension ThrottledClientException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottledClientException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottledClientException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3755,37 +3659,9 @@ extension BadRequestException {
     }
 }
 
-extension ResourceLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceLimitExceededException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceUnavailableException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceUnavailableException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3799,7 +3675,7 @@ extension ConflictException {
 
 extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
         var value = ForbiddenException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3811,11 +3687,11 @@ extension ForbiddenException {
     }
 }
 
-extension UnauthorizedClientException {
+extension ResourceLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
         let reader = baseError.errorBodyReader
-        var value = UnauthorizedClientException()
+        var value = ResourceLimitExceededException()
         value.properties.code = try reader["Code"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -3827,7 +3703,7 @@ extension UnauthorizedClientException {
 
 extension ServiceFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceFailureException {
         let reader = baseError.errorBodyReader
         var value = ServiceFailureException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3839,11 +3715,11 @@ extension ServiceFailureException {
     }
 }
 
-extension NotFoundException {
+extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
-        var value = NotFoundException()
+        var value = ServiceUnavailableException()
         value.properties.code = try reader["Code"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -3853,13 +3729,44 @@ extension NotFoundException {
     }
 }
 
-extension ChimeSDKIdentityClientTypes.Identity {
+extension ThrottledClientException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.Identity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.Identity()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottledClientException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottledClientException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnauthorizedClientException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
+        let reader = baseError.errorBodyReader
+        var value = UnauthorizedClientException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = NotFoundException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -3890,6 +3797,16 @@ extension ChimeSDKIdentityClientTypes.AppInstanceAdmin {
     }
 }
 
+extension ChimeSDKIdentityClientTypes.AppInstanceAdminSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceAdminSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.AppInstanceAdminSummary()
+        value.admin = try reader["Admin"].readIfPresent(with: ChimeSDKIdentityClientTypes.Identity.read(from:))
+        return value
+    }
+}
+
 extension ChimeSDKIdentityClientTypes.AppInstanceBot {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceBot {
@@ -3905,136 +3822,14 @@ extension ChimeSDKIdentityClientTypes.AppInstanceBot {
     }
 }
 
-extension ChimeSDKIdentityClientTypes.Configuration {
+extension ChimeSDKIdentityClientTypes.AppInstanceBotSummary {
 
-    static func write(value: ChimeSDKIdentityClientTypes.Configuration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Lex"].write(value.lex, with: ChimeSDKIdentityClientTypes.LexConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.Configuration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceBotSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.Configuration()
-        value.lex = try reader["Lex"].readIfPresent(with: ChimeSDKIdentityClientTypes.LexConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.LexConfiguration {
-
-    static func write(value: ChimeSDKIdentityClientTypes.LexConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InvokedBy"].write(value.invokedBy, with: ChimeSDKIdentityClientTypes.InvokedBy.write(value:to:))
-        try writer["LexBotAliasArn"].write(value.lexBotAliasArn)
-        try writer["LocaleId"].write(value.localeId)
-        try writer["RespondsTo"].write(value.respondsTo)
-        try writer["WelcomeIntent"].write(value.welcomeIntent)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.LexConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.LexConfiguration()
-        value.respondsTo = try reader["RespondsTo"].readIfPresent()
-        value.invokedBy = try reader["InvokedBy"].readIfPresent(with: ChimeSDKIdentityClientTypes.InvokedBy.read(from:))
-        value.lexBotAliasArn = try reader["LexBotAliasArn"].readIfPresent() ?? ""
-        value.localeId = try reader["LocaleId"].readIfPresent() ?? ""
-        value.welcomeIntent = try reader["WelcomeIntent"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.InvokedBy {
-
-    static func write(value: ChimeSDKIdentityClientTypes.InvokedBy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["StandardMessages"].write(value.standardMessages)
-        try writer["TargetedMessages"].write(value.targetedMessages)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.InvokedBy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.InvokedBy()
-        value.standardMessages = try reader["StandardMessages"].readIfPresent() ?? .sdkUnknown("")
-        value.targetedMessages = try reader["TargetedMessages"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.AppInstanceUser {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceUser {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.AppInstanceUser()
-        value.appInstanceUserArn = try reader["AppInstanceUserArn"].readIfPresent()
+        var value = ChimeSDKIdentityClientTypes.AppInstanceBotSummary()
+        value.appInstanceBotArn = try reader["AppInstanceBotArn"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
         value.metadata = try reader["Metadata"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.expirationSettings = try reader["ExpirationSettings"].readIfPresent(with: ChimeSDKIdentityClientTypes.ExpirationSettings.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.ExpirationSettings {
-
-    static func write(value: ChimeSDKIdentityClientTypes.ExpirationSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ExpirationCriterion"].write(value.expirationCriterion)
-        try writer["ExpirationDays"].write(value.expirationDays)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.ExpirationSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.ExpirationSettings()
-        value.expirationDays = try reader["ExpirationDays"].readIfPresent() ?? 0
-        value.expirationCriterion = try reader["ExpirationCriterion"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint()
-        value.appInstanceUserArn = try reader["AppInstanceUserArn"].readIfPresent()
-        value.endpointId = try reader["EndpointId"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.endpointAttributes = try reader["EndpointAttributes"].readIfPresent(with: ChimeSDKIdentityClientTypes.EndpointAttributes.read(from:))
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.allowMessages = try reader["AllowMessages"].readIfPresent()
-        value.endpointState = try reader["EndpointState"].readIfPresent(with: ChimeSDKIdentityClientTypes.EndpointState.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.EndpointState {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.EndpointState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.EndpointState()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusReason = try reader["StatusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.EndpointAttributes {
-
-    static func write(value: ChimeSDKIdentityClientTypes.EndpointAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeviceToken"].write(value.deviceToken)
-        try writer["VoipDeviceToken"].write(value.voipDeviceToken)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.EndpointAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.EndpointAttributes()
-        value.deviceToken = try reader["DeviceToken"].readIfPresent() ?? ""
-        value.voipDeviceToken = try reader["VoipDeviceToken"].readIfPresent()
         return value
     }
 }
@@ -4054,43 +3849,6 @@ extension ChimeSDKIdentityClientTypes.AppInstanceRetentionSettings {
     }
 }
 
-extension ChimeSDKIdentityClientTypes.ChannelRetentionSettings {
-
-    static func write(value: ChimeSDKIdentityClientTypes.ChannelRetentionSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RetentionDays"].write(value.retentionDays)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.ChannelRetentionSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.ChannelRetentionSettings()
-        value.retentionDays = try reader["RetentionDays"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.AppInstanceAdminSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceAdminSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.AppInstanceAdminSummary()
-        value.admin = try reader["Admin"].readIfPresent(with: ChimeSDKIdentityClientTypes.Identity.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKIdentityClientTypes.AppInstanceBotSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceBotSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKIdentityClientTypes.AppInstanceBotSummary()
-        value.appInstanceBotArn = try reader["AppInstanceBotArn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.metadata = try reader["Metadata"].readIfPresent()
-        return value
-    }
-}
-
 extension ChimeSDKIdentityClientTypes.AppInstanceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceSummary {
@@ -4099,6 +3857,40 @@ extension ChimeSDKIdentityClientTypes.AppInstanceSummary {
         value.appInstanceArn = try reader["AppInstanceArn"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
         value.metadata = try reader["Metadata"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.AppInstanceUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.AppInstanceUser()
+        value.appInstanceUserArn = try reader["AppInstanceUserArn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.metadata = try reader["Metadata"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expirationSettings = try reader["ExpirationSettings"].readIfPresent(with: ChimeSDKIdentityClientTypes.ExpirationSettings.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.AppInstanceUserEndpoint()
+        value.appInstanceUserArn = try reader["AppInstanceUserArn"].readIfPresent()
+        value.endpointId = try reader["EndpointId"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.endpointAttributes = try reader["EndpointAttributes"].readIfPresent(with: ChimeSDKIdentityClientTypes.EndpointAttributes.read(from:))
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTimestamp = try reader["LastUpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.allowMessages = try reader["AllowMessages"].readIfPresent()
+        value.endpointState = try reader["EndpointState"].readIfPresent(with: ChimeSDKIdentityClientTypes.EndpointState.read(from:))
         return value
     }
 }
@@ -4126,6 +3918,132 @@ extension ChimeSDKIdentityClientTypes.AppInstanceUserSummary {
         value.appInstanceUserArn = try reader["AppInstanceUserArn"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
         value.metadata = try reader["Metadata"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.ChannelRetentionSettings {
+
+    static func write(value: ChimeSDKIdentityClientTypes.ChannelRetentionSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RetentionDays"].write(value.retentionDays)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.ChannelRetentionSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.ChannelRetentionSettings()
+        value.retentionDays = try reader["RetentionDays"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.Configuration {
+
+    static func write(value: ChimeSDKIdentityClientTypes.Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Lex"].write(value.lex, with: ChimeSDKIdentityClientTypes.LexConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.Configuration()
+        value.lex = try reader["Lex"].readIfPresent(with: ChimeSDKIdentityClientTypes.LexConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.EndpointAttributes {
+
+    static func write(value: ChimeSDKIdentityClientTypes.EndpointAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeviceToken"].write(value.deviceToken)
+        try writer["VoipDeviceToken"].write(value.voipDeviceToken)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.EndpointAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.EndpointAttributes()
+        value.deviceToken = try reader["DeviceToken"].readIfPresent() ?? ""
+        value.voipDeviceToken = try reader["VoipDeviceToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.EndpointState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.EndpointState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.EndpointState()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.ExpirationSettings {
+
+    static func write(value: ChimeSDKIdentityClientTypes.ExpirationSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExpirationCriterion"].write(value.expirationCriterion)
+        try writer["ExpirationDays"].write(value.expirationDays)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.ExpirationSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.ExpirationSettings()
+        value.expirationDays = try reader["ExpirationDays"].readIfPresent() ?? 0
+        value.expirationCriterion = try reader["ExpirationCriterion"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.Identity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.Identity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.Identity()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.InvokedBy {
+
+    static func write(value: ChimeSDKIdentityClientTypes.InvokedBy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StandardMessages"].write(value.standardMessages)
+        try writer["TargetedMessages"].write(value.targetedMessages)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.InvokedBy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.InvokedBy()
+        value.standardMessages = try reader["StandardMessages"].readIfPresent() ?? .sdkUnknown("")
+        value.targetedMessages = try reader["TargetedMessages"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKIdentityClientTypes.LexConfiguration {
+
+    static func write(value: ChimeSDKIdentityClientTypes.LexConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InvokedBy"].write(value.invokedBy, with: ChimeSDKIdentityClientTypes.InvokedBy.write(value:to:))
+        try writer["LexBotAliasArn"].write(value.lexBotAliasArn)
+        try writer["LocaleId"].write(value.localeId)
+        try writer["RespondsTo"].write(value.respondsTo)
+        try writer["WelcomeIntent"].write(value.welcomeIntent)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKIdentityClientTypes.LexConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKIdentityClientTypes.LexConfiguration()
+        value.respondsTo = try reader["RespondsTo"].readIfPresent()
+        value.invokedBy = try reader["InvokedBy"].readIfPresent(with: ChimeSDKIdentityClientTypes.InvokedBy.read(from:))
+        value.lexBotAliasArn = try reader["LexBotAliasArn"].readIfPresent() ?? ""
+        value.localeId = try reader["LocaleId"].readIfPresent() ?? ""
+        value.welcomeIntent = try reader["WelcomeIntent"].readIfPresent()
         return value
     }
 }

@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
@@ -108,8 +108,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             activeSpeakerPosition: ChimeSDKMediaPipelinesClientTypes.ActiveSpeakerPosition? = nil
-        )
-        {
+        ) {
             self.activeSpeakerPosition = activeSpeakerPosition
         }
     }
@@ -272,8 +271,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             dataAccessRoleArn: Swift.String? = nil,
             outputEncryptionKMSKeyId: Swift.String? = nil,
             outputLocation: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentRedactionOutput = contentRedactionOutput
             self.dataAccessRoleArn = dataAccessRoleArn
             self.outputEncryptionKMSKeyId = outputEncryptionKMSKeyId
@@ -360,8 +358,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             vocabularyFilterMethod: ChimeSDKMediaPipelinesClientTypes.VocabularyFilterMethod? = nil,
             vocabularyFilterName: Swift.String? = nil,
             vocabularyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.callAnalyticsStreamCategories = callAnalyticsStreamCategories
             self.contentIdentificationType = contentIdentificationType
             self.contentRedactionType = contentRedactionType
@@ -439,8 +436,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             vocabularyFilterNames: Swift.String? = nil,
             vocabularyName: Swift.String? = nil,
             vocabularyNames: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentIdentificationType = contentIdentificationType
             self.contentRedactionType = contentRedactionType
             self.enablePartialResultsStabilization = enablePartialResultsStabilization
@@ -499,8 +495,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -545,8 +540,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -562,8 +556,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -579,8 +572,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -596,8 +588,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -613,8 +604,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -630,8 +620,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationState? = nil
-        )
-        {
+        ) {
             self.state = state
         }
     }
@@ -671,8 +660,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             meetingEvents: ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration? = nil,
             transcriptionMessages: ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration? = nil,
             video: ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration? = nil
-        )
-        {
+        ) {
             self.audio = audio
             self.compositedVideo = compositedVideo
             self.content = content
@@ -726,8 +714,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             muxType: ChimeSDKMediaPipelinesClientTypes.AudioMuxType? = nil
-        )
-        {
+        ) {
             self.muxType = muxType
         }
     }
@@ -873,8 +860,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             tileCount: Swift.Int? = nil,
             tileOrder: ChimeSDKMediaPipelinesClientTypes.TileOrder? = nil,
             tilePosition: ChimeSDKMediaPipelinesClientTypes.HorizontalTilePosition? = nil
-        )
-        {
+        ) {
             self.tileAspectRatio = tileAspectRatio
             self.tileCount = tileCount
             self.tileOrder = tileOrder
@@ -927,8 +913,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             presenterPosition: ChimeSDKMediaPipelinesClientTypes.PresenterPosition? = nil
-        )
-        {
+        ) {
             self.presenterPosition = presenterPosition
         }
     }
@@ -981,8 +966,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             tileCount: Swift.Int? = nil,
             tileOrder: ChimeSDKMediaPipelinesClientTypes.TileOrder? = nil,
             tilePosition: ChimeSDKMediaPipelinesClientTypes.VerticalTilePosition? = nil
-        )
-        {
+        ) {
             self.tileAspectRatio = tileAspectRatio
             self.tileCount = tileCount
             self.tileOrder = tileOrder
@@ -1091,8 +1075,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             borderThickness: Swift.Int? = nil,
             cornerRadius: Swift.Int? = nil,
             highlightColor: ChimeSDKMediaPipelinesClientTypes.HighlightColor? = nil
-        )
-        {
+        ) {
             self.borderColor = borderColor
             self.borderThickness = borderThickness
             self.cornerRadius = cornerRadius
@@ -1129,8 +1112,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             presenterOnlyConfiguration: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration? = nil,
             verticalLayoutConfiguration: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration? = nil,
             videoAttribute: ChimeSDKMediaPipelinesClientTypes.VideoAttribute? = nil
-        )
-        {
+        ) {
             self.activeSpeakerOnlyConfiguration = activeSpeakerOnlyConfiguration
             self.canvasOrientation = canvasOrientation
             self.contentShareLayout = contentShareLayout
@@ -1213,8 +1195,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             gridViewConfiguration: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration? = nil,
             layout: ChimeSDKMediaPipelinesClientTypes.LayoutOption? = nil,
             resolution: ChimeSDKMediaPipelinesClientTypes.ResolutionOption? = nil
-        )
-        {
+        ) {
             self.gridViewConfiguration = gridViewConfiguration
             self.layout = layout
             self.resolution = resolution
@@ -1290,8 +1271,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             muxType: ChimeSDKMediaPipelinesClientTypes.ContentMuxType? = nil,
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsState? = nil
-        )
-        {
+        ) {
             self.muxType = muxType
             self.state = state
         }
@@ -1337,8 +1317,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             muxType: ChimeSDKMediaPipelinesClientTypes.VideoMuxType? = nil,
             state: ChimeSDKMediaPipelinesClientTypes.ArtifactsState? = nil
-        )
-        {
+        ) {
             self.muxType = muxType
             self.state = state
         }
@@ -1366,8 +1345,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             compositedVideo: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration? = nil,
             content: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration? = nil,
             video: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration? = nil
-        )
-        {
+        ) {
             self.audio = audio
             self.compositedVideo = compositedVideo
             self.content = content
@@ -1450,9 +1428,9 @@ extension ChimeSDKMediaPipelinesClientTypes {
 }
 
 /// The input parameters don't match the service's restrictions.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -1464,16 +1442,15 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1522,8 +1499,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             channelId: Swift.Int = 0,
             participantRole: ChimeSDKMediaPipelinesClientTypes.ParticipantRole? = nil
-        )
-        {
+        ) {
             self.channelId = channelId
             self.participantRole = participantRole
         }
@@ -1531,9 +1507,9 @@ extension ChimeSDKMediaPipelinesClientTypes {
 }
 
 /// The client is permanently forbidden from making the request.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -1545,16 +1521,15 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1562,9 +1537,9 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
 }
 
 /// The request exceeds the resource limit.
-public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -1576,16 +1551,15 @@ public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1593,9 +1567,9 @@ public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSCli
 }
 
 /// The service encountered an unexpected error.
-public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -1607,16 +1581,15 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1624,9 +1597,9 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
 }
 
 /// The service is currently unavailable.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -1638,16 +1611,15 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1655,9 +1627,9 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
 }
 
 /// The client exceeded its request rate limit.
-public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -1669,16 +1641,15 @@ public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1686,9 +1657,9 @@ public struct ThrottledClientException: ClientRuntime.ModeledError, AWSClientRun
 }
 
 /// The client is not currently authorized to make the request.
-public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -1700,16 +1671,15 @@ public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1728,8 +1698,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             attendeeIds: [Swift.String]? = nil,
             externalUserIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.attendeeIds = attendeeIds
             self.externalUserIds = externalUserIds
         }
@@ -1750,8 +1719,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             selectedVideoStreams: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams? = nil
-        )
-        {
+        ) {
             self.selectedVideoStreams = selectedVideoStreams
         }
     }
@@ -1769,8 +1737,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             artifactsConfiguration: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration? = nil,
             sourceConfiguration: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration? = nil
-        )
-        {
+        ) {
             self.artifactsConfiguration = artifactsConfiguration
             self.sourceConfiguration = sourceConfiguration
         }
@@ -1860,8 +1827,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             awsKmsEncryptionContext: Swift.String? = nil,
             awsKmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.awsKmsEncryptionContext = awsKmsEncryptionContext
             self.awsKmsKeyId = awsKmsKeyId
         }
@@ -1882,8 +1848,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1924,8 +1889,7 @@ public struct CreateMediaCapturePipelineInput: Swift.Sendable {
         sourceType: ChimeSDKMediaPipelinesClientTypes.MediaPipelineSourceType? = nil,
         sseAwsKeyManagementParams: ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.chimeSdkMeetingConfiguration = chimeSdkMeetingConfiguration
         self.clientRequestToken = clientRequestToken
         self.sinkArn = sinkArn
@@ -2029,8 +1993,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             sseAwsKeyManagementParams: ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams? = nil,
             status: ChimeSDKMediaPipelinesClientTypes.MediaPipelineStatus? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.chimeSdkMeetingConfiguration = chimeSdkMeetingConfiguration
             self.createdTimestamp = createdTimestamp
             self.mediaPipelineArn = mediaPipelineArn
@@ -2058,8 +2021,7 @@ public struct CreateMediaCapturePipelineOutput: Swift.Sendable {
 
     public init(
         mediaCapturePipeline: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline? = nil
-    )
-    {
+    ) {
         self.mediaCapturePipeline = mediaCapturePipeline
     }
 }
@@ -2074,8 +2036,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             destination: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
         }
     }
@@ -2126,8 +2087,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             s3BucketSinkConfiguration: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration? = nil,
             type: ChimeSDKMediaPipelinesClientTypes.ConcatenationSinkType? = nil
-        )
-        {
+        ) {
             self.s3BucketSinkConfiguration = s3BucketSinkConfiguration
             self.type = type
         }
@@ -2144,8 +2104,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             artifactsConfiguration: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationConfiguration? = nil
-        )
-        {
+        ) {
             self.artifactsConfiguration = artifactsConfiguration
         }
     }
@@ -2165,8 +2124,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             chimeSdkMeetingConfiguration: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration? = nil,
             mediaPipelineArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.chimeSdkMeetingConfiguration = chimeSdkMeetingConfiguration
             self.mediaPipelineArn = mediaPipelineArn
         }
@@ -2218,8 +2176,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             mediaCapturePipelineSourceConfiguration: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration? = nil,
             type: ChimeSDKMediaPipelinesClientTypes.ConcatenationSourceType? = nil
-        )
-        {
+        ) {
             self.mediaCapturePipelineSourceConfiguration = mediaCapturePipelineSourceConfiguration
             self.type = type
         }
@@ -2243,8 +2200,7 @@ public struct CreateMediaConcatenationPipelineInput: Swift.Sendable {
         sinks: [ChimeSDKMediaPipelinesClientTypes.ConcatenationSink]? = nil,
         sources: [ChimeSDKMediaPipelinesClientTypes.ConcatenationSource]? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.sinks = sinks
         self.sources = sources
@@ -2284,8 +2240,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             sources: [ChimeSDKMediaPipelinesClientTypes.ConcatenationSource]? = nil,
             status: ChimeSDKMediaPipelinesClientTypes.MediaPipelineStatus? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.mediaPipelineArn = mediaPipelineArn
             self.mediaPipelineId = mediaPipelineId
@@ -2303,16 +2258,15 @@ public struct CreateMediaConcatenationPipelineOutput: Swift.Sendable {
 
     public init(
         mediaConcatenationPipeline: ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline? = nil
-    )
-    {
+    ) {
         self.mediaConcatenationPipeline = mediaConcatenationPipeline
     }
 }
 
 /// One or more of the resources in the request does not exist in the system.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -2324,16 +2278,15 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -2383,8 +2336,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             endTimestamp: Foundation.Date? = nil,
             startTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTimestamp = endTimestamp
             self.startTimestamp = startTimestamp
         }
@@ -2416,8 +2368,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             fragmentSelectorType: ChimeSDKMediaPipelinesClientTypes.FragmentSelectorType? = nil,
             timestampRange: ChimeSDKMediaPipelinesClientTypes.TimestampRange? = nil
-        )
-        {
+        ) {
             self.fragmentSelectorType = fragmentSelectorType
             self.timestampRange = timestampRange
         }
@@ -2433,8 +2384,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             streamArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.streamArn = streamArn
         }
     }
@@ -2454,8 +2404,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             fragmentSelector: ChimeSDKMediaPipelinesClientTypes.FragmentSelector? = nil,
             streams: [ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration]? = nil
-        )
-        {
+        ) {
             self.fragmentSelector = fragmentSelector
             self.streams = streams
         }
@@ -2501,8 +2450,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             channelDefinitions: [ChimeSDKMediaPipelinesClientTypes.ChannelDefinition]? = nil,
             numberOfChannels: Swift.Int? = nil
-        )
-        {
+        ) {
             self.channelDefinitions = channelDefinitions
             self.numberOfChannels = numberOfChannels
         }
@@ -2526,8 +2474,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             fragmentNumber: Swift.String? = nil,
             streamArn: Swift.String? = nil,
             streamChannelDefinition: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition? = nil
-        )
-        {
+        ) {
             self.fragmentNumber = fragmentNumber
             self.streamArn = streamArn
             self.streamChannelDefinition = streamChannelDefinition
@@ -2553,8 +2500,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             mediaEncoding: ChimeSDKMediaPipelinesClientTypes.MediaEncoding? = nil,
             mediaSampleRate: Swift.Int? = nil,
             streams: [ChimeSDKMediaPipelinesClientTypes.StreamConfiguration]? = nil
-        )
-        {
+        ) {
             self.mediaEncoding = mediaEncoding
             self.mediaSampleRate = mediaSampleRate
             self.streams = streams
@@ -2605,8 +2551,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             destination: Swift.String? = nil,
             recordingFileFormat: ChimeSDKMediaPipelinesClientTypes.RecordingFileFormat? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.recordingFileFormat = recordingFileFormat
         }
@@ -2643,8 +2588,7 @@ public struct CreateMediaInsightsPipelineInput: Swift.Sendable {
         mediaInsightsRuntimeMetadata: [Swift.String: Swift.String]? = nil,
         s3RecordingSinkRuntimeConfiguration: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.kinesisVideoStreamRecordingSourceRuntimeConfiguration = kinesisVideoStreamRecordingSourceRuntimeConfiguration
         self.kinesisVideoStreamSourceRuntimeConfiguration = kinesisVideoStreamSourceRuntimeConfiguration
@@ -2769,8 +2713,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             status: ChimeSDKMediaPipelinesClientTypes.MediaPipelineElementStatus? = nil,
             type: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationElementType? = nil
-        )
-        {
+        ) {
             self.status = status
             self.type = type
         }
@@ -2813,8 +2756,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             mediaPipelineId: Swift.String? = nil,
             s3RecordingSinkRuntimeConfiguration: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration? = nil,
             status: ChimeSDKMediaPipelinesClientTypes.MediaPipelineStatus? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.elementStatuses = elementStatuses
             self.kinesisVideoStreamRecordingSourceRuntimeConfiguration = kinesisVideoStreamRecordingSourceRuntimeConfiguration
@@ -2841,8 +2783,7 @@ public struct CreateMediaInsightsPipelineOutput: Swift.Sendable {
 
     public init(
         mediaInsightsPipeline: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline? = nil
-    )
-    {
+    ) {
         self.mediaInsightsPipeline = mediaInsightsPipeline
     }
 }
@@ -2856,8 +2797,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             insightsTarget: Swift.String? = nil
-        )
-        {
+        ) {
             self.insightsTarget = insightsTarget
         }
     }
@@ -2877,8 +2817,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             insightsTarget: Swift.String? = nil
-        )
-        {
+        ) {
             self.insightsTarget = insightsTarget
         }
     }
@@ -2901,8 +2840,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             destination: Swift.String? = nil,
             recordingFileFormat: ChimeSDKMediaPipelinesClientTypes.RecordingFileFormat? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.recordingFileFormat = recordingFileFormat
         }
@@ -2923,8 +2861,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             insightsTarget: Swift.String? = nil
-        )
-        {
+        ) {
             self.insightsTarget = insightsTarget
         }
     }
@@ -2944,8 +2881,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             insightsTarget: Swift.String? = nil
-        )
-        {
+        ) {
             self.insightsTarget = insightsTarget
         }
     }
@@ -2997,8 +2933,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             speakerSearchStatus: ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsConfigurationStatus? = nil,
             voiceToneAnalysisStatus: ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.speakerSearchStatus = speakerSearchStatus
             self.voiceToneAnalysisStatus = voiceToneAnalysisStatus
         }
@@ -3014,8 +2949,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             disabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.disabled = disabled
         }
     }
@@ -3058,8 +2992,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             type: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationElementType? = nil,
             voiceAnalyticsProcessorConfiguration: ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration? = nil,
             voiceEnhancementSinkConfiguration: ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration? = nil
-        )
-        {
+        ) {
             self.amazonTranscribeCallAnalyticsProcessorConfiguration = amazonTranscribeCallAnalyticsProcessorConfiguration
             self.amazonTranscribeProcessorConfiguration = amazonTranscribeProcessorConfiguration
             self.kinesisDataStreamSinkConfiguration = kinesisDataStreamSinkConfiguration
@@ -3084,8 +3017,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             ruleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.ruleName = ruleName
         }
     }
@@ -3108,8 +3040,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             keywords: [Swift.String]? = nil,
             negate: Swift.Bool = false,
             ruleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.keywords = keywords
             self.negate = negate
             self.ruleName = ruleName
@@ -3161,8 +3092,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             ruleName: Swift.String? = nil,
             sentimentType: ChimeSDKMediaPipelinesClientTypes.SentimentType? = nil,
             timePeriod: Swift.Int? = nil
-        )
-        {
+        ) {
             self.ruleName = ruleName
             self.sentimentType = sentimentType
             self.timePeriod = timePeriod
@@ -3221,8 +3151,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             keywordMatchConfiguration: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration? = nil,
             sentimentConfiguration: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration? = nil,
             type: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRuleType? = nil
-        )
-        {
+        ) {
             self.issueDetectionConfiguration = issueDetectionConfiguration
             self.keywordMatchConfiguration = keywordMatchConfiguration
             self.sentimentConfiguration = sentimentConfiguration
@@ -3243,8 +3172,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             disabled: Swift.Bool = false,
             rules: [ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule]? = nil
-        )
-        {
+        ) {
             self.disabled = disabled
             self.rules = rules
         }
@@ -3275,8 +3203,7 @@ public struct CreateMediaInsightsPipelineConfigurationInput: Swift.Sendable {
         realTimeAlertConfiguration: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration? = nil,
         resourceAccessRoleArn: Swift.String? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.elements = elements
         self.mediaInsightsPipelineConfigurationName = mediaInsightsPipelineConfigurationName
@@ -3321,8 +3248,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             realTimeAlertConfiguration: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration? = nil,
             resourceAccessRoleArn: Swift.String? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.elements = elements
             self.mediaInsightsPipelineConfigurationArn = mediaInsightsPipelineConfigurationArn
@@ -3346,8 +3272,7 @@ public struct CreateMediaInsightsPipelineConfigurationOutput: Swift.Sendable {
 
     public init(
         mediaInsightsPipelineConfiguration: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfiguration? = nil
-    )
-    {
+    ) {
         self.mediaInsightsPipelineConfiguration = mediaInsightsPipelineConfiguration
     }
 }
@@ -3368,8 +3293,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             audioChannels: ChimeSDKMediaPipelinesClientTypes.AudioChannelsOption? = nil,
             audioSampleRate: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.audioChannels = audioChannels
             self.audioSampleRate = audioSampleRate
             self.url = url
@@ -3422,8 +3346,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             rtmpConfiguration: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration? = nil,
             sinkType: ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkType? = nil
-        )
-        {
+        ) {
             self.rtmpConfiguration = rtmpConfiguration
             self.sinkType = sinkType
         }
@@ -3479,8 +3402,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             compositedVideo: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration? = nil,
             muxType: ChimeSDKMediaPipelinesClientTypes.LiveConnectorMuxType? = nil,
             sourceConfiguration: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.compositedVideo = compositedVideo
             self.muxType = muxType
@@ -3534,8 +3456,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             chimeSdkMeetingLiveConnectorConfiguration: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration? = nil,
             sourceType: ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceType? = nil
-        )
-        {
+        ) {
             self.chimeSdkMeetingLiveConnectorConfiguration = chimeSdkMeetingLiveConnectorConfiguration
             self.sourceType = sourceType
         }
@@ -3559,8 +3480,7 @@ public struct CreateMediaLiveConnectorPipelineInput: Swift.Sendable {
         sinks: [ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration]? = nil,
         sources: [ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration]? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.sinks = sinks
         self.sources = sources
@@ -3600,8 +3520,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             sources: [ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration]? = nil,
             status: ChimeSDKMediaPipelinesClientTypes.MediaPipelineStatus? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.mediaPipelineArn = mediaPipelineArn
             self.mediaPipelineId = mediaPipelineId
@@ -3619,16 +3538,15 @@ public struct CreateMediaLiveConnectorPipelineOutput: Swift.Sendable {
 
     public init(
         mediaLiveConnectorPipeline: ChimeSDKMediaPipelinesClientTypes.MediaLiveConnectorPipeline? = nil
-    )
-    {
+    ) {
         self.mediaLiveConnectorPipeline = mediaLiveConnectorPipeline
     }
 }
 
 /// The request could not be processed because of conflict in the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -3640,16 +3558,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: ChimeSDKMediaPipelinesClientTypes.ErrorCode? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -3669,8 +3586,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             dataRetentionInHours: Swift.Int? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataRetentionInHours = dataRetentionInHours
             self.region = region
         }
@@ -3694,8 +3610,7 @@ public struct CreateMediaPipelineKinesisVideoStreamPoolInput: Swift.Sendable {
         poolName: Swift.String? = nil,
         streamConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.poolName = poolName
         self.streamConfiguration = streamConfiguration
@@ -3776,8 +3691,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             poolStatus: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolStatus? = nil,
             streamConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.poolArn = poolArn
             self.poolId = poolId
@@ -3801,8 +3715,7 @@ public struct CreateMediaPipelineKinesisVideoStreamPoolOutput: Swift.Sendable {
 
     public init(
         kinesisVideoStreamPoolConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration? = nil
-    )
-    {
+    ) {
         self.kinesisVideoStreamPoolConfiguration = kinesisVideoStreamPoolConfiguration
     }
 }
@@ -3884,8 +3797,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             reservedStreamCapacity: Swift.Int? = nil,
             sinkArn: Swift.String? = nil,
             sinkType: ChimeSDKMediaPipelinesClientTypes.MediaStreamPipelineSinkType? = nil
-        )
-        {
+        ) {
             self.mediaStreamType = mediaStreamType
             self.reservedStreamCapacity = reservedStreamCapacity
             self.sinkArn = sinkArn
@@ -3913,8 +3825,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             sourceArn: Swift.String? = nil,
             sourceType: ChimeSDKMediaPipelinesClientTypes.MediaPipelineSourceType? = nil
-        )
-        {
+        ) {
             self.sourceArn = sourceArn
             self.sourceType = sourceType
         }
@@ -3943,8 +3854,7 @@ public struct CreateMediaStreamPipelineInput: Swift.Sendable {
         sinks: [ChimeSDKMediaPipelinesClientTypes.MediaStreamSink]? = nil,
         sources: [ChimeSDKMediaPipelinesClientTypes.MediaStreamSource]? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.sinks = sinks
         self.sources = sources
@@ -3984,8 +3894,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             sources: [ChimeSDKMediaPipelinesClientTypes.MediaStreamSource]? = nil,
             status: ChimeSDKMediaPipelinesClientTypes.MediaPipelineStatus? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.mediaPipelineArn = mediaPipelineArn
             self.mediaPipelineId = mediaPipelineId
@@ -4003,8 +3912,7 @@ public struct CreateMediaStreamPipelineOutput: Swift.Sendable {
 
     public init(
         mediaStreamPipeline: ChimeSDKMediaPipelinesClientTypes.MediaStreamPipeline? = nil
-    )
-    {
+    ) {
         self.mediaStreamPipeline = mediaStreamPipeline
     }
 }
@@ -4016,8 +3924,7 @@ public struct DeleteMediaCapturePipelineInput: Swift.Sendable {
 
     public init(
         mediaPipelineId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaPipelineId = mediaPipelineId
     }
 }
@@ -4029,8 +3936,7 @@ public struct DeleteMediaInsightsPipelineConfigurationInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -4042,8 +3948,7 @@ public struct DeleteMediaPipelineInput: Swift.Sendable {
 
     public init(
         mediaPipelineId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaPipelineId = mediaPipelineId
     }
 }
@@ -4055,8 +3960,7 @@ public struct DeleteMediaPipelineKinesisVideoStreamPoolInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -4068,8 +3972,7 @@ public struct GetMediaCapturePipelineInput: Swift.Sendable {
 
     public init(
         mediaPipelineId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaPipelineId = mediaPipelineId
     }
 }
@@ -4080,8 +3983,7 @@ public struct GetMediaCapturePipelineOutput: Swift.Sendable {
 
     public init(
         mediaCapturePipeline: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline? = nil
-    )
-    {
+    ) {
         self.mediaCapturePipeline = mediaCapturePipeline
     }
 }
@@ -4093,8 +3995,7 @@ public struct GetMediaInsightsPipelineConfigurationInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -4105,8 +4006,7 @@ public struct GetMediaInsightsPipelineConfigurationOutput: Swift.Sendable {
 
     public init(
         mediaInsightsPipelineConfiguration: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfiguration? = nil
-    )
-    {
+    ) {
         self.mediaInsightsPipelineConfiguration = mediaInsightsPipelineConfiguration
     }
 }
@@ -4118,8 +4018,7 @@ public struct GetMediaPipelineInput: Swift.Sendable {
 
     public init(
         mediaPipelineId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaPipelineId = mediaPipelineId
     }
 }
@@ -4145,8 +4044,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             mediaInsightsPipeline: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline? = nil,
             mediaLiveConnectorPipeline: ChimeSDKMediaPipelinesClientTypes.MediaLiveConnectorPipeline? = nil,
             mediaStreamPipeline: ChimeSDKMediaPipelinesClientTypes.MediaStreamPipeline? = nil
-        )
-        {
+        ) {
             self.mediaCapturePipeline = mediaCapturePipeline
             self.mediaConcatenationPipeline = mediaConcatenationPipeline
             self.mediaInsightsPipeline = mediaInsightsPipeline
@@ -4162,8 +4060,7 @@ public struct GetMediaPipelineOutput: Swift.Sendable {
 
     public init(
         mediaPipeline: ChimeSDKMediaPipelinesClientTypes.MediaPipeline? = nil
-    )
-    {
+    ) {
         self.mediaPipeline = mediaPipeline
     }
 }
@@ -4175,8 +4072,7 @@ public struct GetMediaPipelineKinesisVideoStreamPoolInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -4187,8 +4083,7 @@ public struct GetMediaPipelineKinesisVideoStreamPoolOutput: Swift.Sendable {
 
     public init(
         kinesisVideoStreamPoolConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration? = nil
-    )
-    {
+    ) {
         self.kinesisVideoStreamPoolConfiguration = kinesisVideoStreamPoolConfiguration
     }
 }
@@ -4204,8 +4099,7 @@ public struct GetSpeakerSearchTaskInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         speakerSearchTaskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.speakerSearchTaskId = speakerSearchTaskId
     }
@@ -4270,8 +4164,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             speakerSearchTaskId: Swift.String? = nil,
             speakerSearchTaskStatus: ChimeSDKMediaPipelinesClientTypes.MediaPipelineTaskStatus? = nil,
             updatedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.speakerSearchTaskId = speakerSearchTaskId
             self.speakerSearchTaskStatus = speakerSearchTaskStatus
@@ -4286,8 +4179,7 @@ public struct GetSpeakerSearchTaskOutput: Swift.Sendable {
 
     public init(
         speakerSearchTask: ChimeSDKMediaPipelinesClientTypes.SpeakerSearchTask? = nil
-    )
-    {
+    ) {
         self.speakerSearchTask = speakerSearchTask
     }
 }
@@ -4303,8 +4195,7 @@ public struct GetVoiceToneAnalysisTaskInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         voiceToneAnalysisTaskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.voiceToneAnalysisTaskId = voiceToneAnalysisTaskId
     }
@@ -4328,8 +4219,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             updatedTimestamp: Foundation.Date? = nil,
             voiceToneAnalysisTaskId: Swift.String? = nil,
             voiceToneAnalysisTaskStatus: ChimeSDKMediaPipelinesClientTypes.MediaPipelineTaskStatus? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.updatedTimestamp = updatedTimestamp
             self.voiceToneAnalysisTaskId = voiceToneAnalysisTaskId
@@ -4344,8 +4234,7 @@ public struct GetVoiceToneAnalysisTaskOutput: Swift.Sendable {
 
     public init(
         voiceToneAnalysisTask: ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask? = nil
-    )
-    {
+    ) {
         self.voiceToneAnalysisTask = voiceToneAnalysisTask
     }
 }
@@ -4359,8 +4248,7 @@ public struct ListMediaCapturePipelinesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4378,8 +4266,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             mediaPipelineArn: Swift.String? = nil,
             mediaPipelineId: Swift.String? = nil
-        )
-        {
+        ) {
             self.mediaPipelineArn = mediaPipelineArn
             self.mediaPipelineId = mediaPipelineId
         }
@@ -4395,8 +4282,7 @@ public struct ListMediaCapturePipelinesOutput: Swift.Sendable {
     public init(
         mediaCapturePipelines: [ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaCapturePipelines = mediaCapturePipelines
         self.nextToken = nextToken
     }
@@ -4411,8 +4297,7 @@ public struct ListMediaInsightsPipelineConfigurationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4433,8 +4318,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             mediaInsightsPipelineConfigurationArn: Swift.String? = nil,
             mediaInsightsPipelineConfigurationId: Swift.String? = nil,
             mediaInsightsPipelineConfigurationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.mediaInsightsPipelineConfigurationArn = mediaInsightsPipelineConfigurationArn
             self.mediaInsightsPipelineConfigurationId = mediaInsightsPipelineConfigurationId
             self.mediaInsightsPipelineConfigurationName = mediaInsightsPipelineConfigurationName
@@ -4456,8 +4340,7 @@ public struct ListMediaInsightsPipelineConfigurationsOutput: Swift.Sendable {
     public init(
         mediaInsightsPipelineConfigurations: [ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaInsightsPipelineConfigurations = mediaInsightsPipelineConfigurations
         self.nextToken = nextToken
     }
@@ -4472,8 +4355,7 @@ public struct ListMediaPipelineKinesisVideoStreamPoolsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4494,8 +4376,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             poolArn: Swift.String? = nil,
             poolId: Swift.String? = nil,
             poolName: Swift.String? = nil
-        )
-        {
+        ) {
             self.poolArn = poolArn
             self.poolId = poolId
             self.poolName = poolName
@@ -4517,8 +4398,7 @@ public struct ListMediaPipelineKinesisVideoStreamPoolsOutput: Swift.Sendable {
     public init(
         kinesisVideoStreamPools: [ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.kinesisVideoStreamPools = kinesisVideoStreamPools
         self.nextToken = nextToken
     }
@@ -4533,8 +4413,7 @@ public struct ListMediaPipelinesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4552,8 +4431,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
         public init(
             mediaPipelineArn: Swift.String? = nil,
             mediaPipelineId: Swift.String? = nil
-        )
-        {
+        ) {
             self.mediaPipelineArn = mediaPipelineArn
             self.mediaPipelineId = mediaPipelineId
         }
@@ -4569,8 +4447,7 @@ public struct ListMediaPipelinesOutput: Swift.Sendable {
     public init(
         mediaPipelines: [ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaPipelines = mediaPipelines
         self.nextToken = nextToken
     }
@@ -4583,8 +4460,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
     }
 }
@@ -4595,8 +4471,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4618,8 +4493,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
             channelId: Swift.Int = 0,
             fragmentNumber: Swift.String? = nil,
             streamArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.channelId = channelId
             self.fragmentNumber = fragmentNumber
             self.streamArn = streamArn
@@ -4644,8 +4518,7 @@ public struct StartSpeakerSearchTaskInput: Swift.Sendable {
         identifier: Swift.String? = nil,
         kinesisVideoStreamSourceTaskConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceTaskConfiguration? = nil,
         voiceProfileDomainArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.identifier = identifier
         self.kinesisVideoStreamSourceTaskConfiguration = kinesisVideoStreamSourceTaskConfiguration
@@ -4664,8 +4537,7 @@ public struct StartSpeakerSearchTaskOutput: Swift.Sendable {
 
     public init(
         speakerSearchTask: ChimeSDKMediaPipelinesClientTypes.SpeakerSearchTask? = nil
-    )
-    {
+    ) {
         self.speakerSearchTask = speakerSearchTask
     }
 }
@@ -4713,8 +4585,7 @@ public struct StartVoiceToneAnalysisTaskInput: Swift.Sendable {
         identifier: Swift.String? = nil,
         kinesisVideoStreamSourceTaskConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceTaskConfiguration? = nil,
         languageCode: ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsLanguageCode? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.identifier = identifier
         self.kinesisVideoStreamSourceTaskConfiguration = kinesisVideoStreamSourceTaskConfiguration
@@ -4733,8 +4604,7 @@ public struct StartVoiceToneAnalysisTaskOutput: Swift.Sendable {
 
     public init(
         voiceToneAnalysisTask: ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask? = nil
-    )
-    {
+    ) {
         self.voiceToneAnalysisTask = voiceToneAnalysisTask
     }
 }
@@ -4750,8 +4620,7 @@ public struct StopSpeakerSearchTaskInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         speakerSearchTaskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.speakerSearchTaskId = speakerSearchTaskId
     }
@@ -4768,8 +4637,7 @@ public struct StopVoiceToneAnalysisTaskInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         voiceToneAnalysisTaskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.voiceToneAnalysisTaskId = voiceToneAnalysisTaskId
     }
@@ -4786,8 +4654,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [ChimeSDKMediaPipelinesClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -4809,8 +4676,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -4839,8 +4705,7 @@ public struct UpdateMediaInsightsPipelineConfigurationInput: Swift.Sendable {
         identifier: Swift.String? = nil,
         realTimeAlertConfiguration: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration? = nil,
         resourceAccessRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.elements = elements
         self.identifier = identifier
         self.realTimeAlertConfiguration = realTimeAlertConfiguration
@@ -4859,8 +4724,7 @@ public struct UpdateMediaInsightsPipelineConfigurationOutput: Swift.Sendable {
 
     public init(
         mediaInsightsPipelineConfiguration: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfiguration? = nil
-    )
-    {
+    ) {
         self.mediaInsightsPipelineConfiguration = mediaInsightsPipelineConfiguration
     }
 }
@@ -4905,8 +4769,7 @@ public struct UpdateMediaInsightsPipelineStatusInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         updateStatus: ChimeSDKMediaPipelinesClientTypes.MediaPipelineStatusUpdate? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.updateStatus = updateStatus
     }
@@ -4921,8 +4784,7 @@ extension ChimeSDKMediaPipelinesClientTypes {
 
         public init(
             dataRetentionInHours: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dataRetentionInHours = dataRetentionInHours
         }
     }
@@ -4938,8 +4800,7 @@ public struct UpdateMediaPipelineKinesisVideoStreamPoolInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         streamConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfigurationUpdate? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.streamConfiguration = streamConfiguration
     }
@@ -4951,8 +4812,7 @@ public struct UpdateMediaPipelineKinesisVideoStreamPoolOutput: Swift.Sendable {
 
     public init(
         kinesisVideoStreamPoolConfiguration: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration? = nil
-    )
-    {
+    ) {
         self.kinesisVideoStreamPoolConfiguration = kinesisVideoStreamPoolConfiguration
     }
 }
@@ -5856,7 +5716,7 @@ enum CreateMediaCapturePipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5876,7 +5736,7 @@ enum CreateMediaConcatenationPipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5896,7 +5756,7 @@ enum CreateMediaInsightsPipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5917,7 +5777,7 @@ enum CreateMediaInsightsPipelineConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5938,7 +5798,7 @@ enum CreateMediaLiveConnectorPipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5958,7 +5818,7 @@ enum CreateMediaPipelineKinesisVideoStreamPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5979,7 +5839,7 @@ enum CreateMediaStreamPipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6000,7 +5860,7 @@ enum DeleteMediaCapturePipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6020,7 +5880,7 @@ enum DeleteMediaInsightsPipelineConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6041,7 +5901,7 @@ enum DeleteMediaPipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6062,7 +5922,7 @@ enum DeleteMediaPipelineKinesisVideoStreamPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6083,7 +5943,7 @@ enum GetMediaCapturePipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6103,7 +5963,7 @@ enum GetMediaInsightsPipelineConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6123,7 +5983,7 @@ enum GetMediaPipelineOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6143,7 +6003,7 @@ enum GetMediaPipelineKinesisVideoStreamPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6163,7 +6023,7 @@ enum GetSpeakerSearchTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6183,7 +6043,7 @@ enum GetVoiceToneAnalysisTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6203,7 +6063,7 @@ enum ListMediaCapturePipelinesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6223,7 +6083,7 @@ enum ListMediaInsightsPipelineConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6243,7 +6103,7 @@ enum ListMediaPipelineKinesisVideoStreamPoolsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6263,7 +6123,7 @@ enum ListMediaPipelinesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6283,7 +6143,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6303,7 +6163,7 @@ enum StartSpeakerSearchTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6324,7 +6184,7 @@ enum StartVoiceToneAnalysisTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6345,7 +6205,7 @@ enum StopSpeakerSearchTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6366,7 +6226,7 @@ enum StopVoiceToneAnalysisTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6387,7 +6247,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6407,7 +6267,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6427,7 +6287,7 @@ enum UpdateMediaInsightsPipelineConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6448,7 +6308,7 @@ enum UpdateMediaInsightsPipelineStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6469,7 +6329,7 @@ enum UpdateMediaPipelineKinesisVideoStreamPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -6485,99 +6345,9 @@ enum UpdateMediaPipelineKinesisVideoStreamPoolOutputError {
     }
 }
 
-extension ForbiddenException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
-        let reader = baseError.errorBodyReader
-        var value = ForbiddenException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceFailureException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceFailureException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceFailureException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottledClientException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottledClientException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottledClientException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceLimitExceededException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceUnavailableException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceUnavailableException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnauthorizedClientException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
-        let reader = baseError.errorBodyReader
-        var value = UnauthorizedClientException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -6590,9 +6360,99 @@ extension BadRequestException {
     }
 }
 
+extension ForbiddenException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
+        let reader = baseError.errorBodyReader
+        var value = ForbiddenException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceLimitExceededException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceFailureException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceFailureException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceFailureException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceUnavailableException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceUnavailableException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottledClientException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottledClientException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottledClientException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnauthorizedClientException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
+        let reader = baseError.errorBodyReader
+        var value = UnauthorizedClientException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -6607,7 +6467,7 @@ extension NotFoundException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -6616,191 +6476,6 @@ extension ConflictException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline()
-        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
-        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
-        value.sourceType = try reader["SourceType"].readIfPresent()
-        value.sourceArn = try reader["SourceArn"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.sinkType = try reader["SinkType"].readIfPresent()
-        value.sinkArn = try reader["SinkArn"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.chimeSdkMeetingConfiguration = try reader["ChimeSdkMeetingConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration.read(from:))
-        value.sseAwsKeyManagementParams = try reader["SseAwsKeyManagementParams"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams.read(from:))
-        value.sinkIamRoleArn = try reader["SinkIamRoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AwsKmsEncryptionContext"].write(value.awsKmsEncryptionContext)
-        try writer["AwsKmsKeyId"].write(value.awsKmsKeyId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams()
-        value.awsKmsKeyId = try reader["AwsKmsKeyId"].readIfPresent() ?? ""
-        value.awsKmsEncryptionContext = try reader["AwsKmsEncryptionContext"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ArtifactsConfiguration"].write(value.artifactsConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration.write(value:to:))
-        try writer["SourceConfiguration"].write(value.sourceConfiguration, with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration()
-        value.sourceConfiguration = try reader["SourceConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.read(from:))
-        value.artifactsConfiguration = try reader["ArtifactsConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Audio"].write(value.audio, with: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration.write(value:to:))
-        try writer["CompositedVideo"].write(value.compositedVideo, with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.write(value:to:))
-        try writer["Content"].write(value.content, with: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration.write(value:to:))
-        try writer["Video"].write(value.video, with: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration()
-        value.audio = try reader["Audio"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration.read(from:))
-        value.video = try reader["Video"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration.read(from:))
-        value.content = try reader["Content"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration.read(from:))
-        value.compositedVideo = try reader["CompositedVideo"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GridViewConfiguration"].write(value.gridViewConfiguration, with: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration.write(value:to:))
-        try writer["Layout"].write(value.layout)
-        try writer["Resolution"].write(value.resolution)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration()
-        value.layout = try reader["Layout"].readIfPresent()
-        value.resolution = try reader["Resolution"].readIfPresent()
-        value.gridViewConfiguration = try reader["GridViewConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ActiveSpeakerOnlyConfiguration"].write(value.activeSpeakerOnlyConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ActiveSpeakerOnlyConfiguration.write(value:to:))
-        try writer["CanvasOrientation"].write(value.canvasOrientation)
-        try writer["ContentShareLayout"].write(value.contentShareLayout)
-        try writer["HorizontalLayoutConfiguration"].write(value.horizontalLayoutConfiguration, with: ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration.write(value:to:))
-        try writer["PresenterOnlyConfiguration"].write(value.presenterOnlyConfiguration, with: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration.write(value:to:))
-        try writer["VerticalLayoutConfiguration"].write(value.verticalLayoutConfiguration, with: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration.write(value:to:))
-        try writer["VideoAttribute"].write(value.videoAttribute, with: ChimeSDKMediaPipelinesClientTypes.VideoAttribute.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration()
-        value.contentShareLayout = try reader["ContentShareLayout"].readIfPresent() ?? .sdkUnknown("")
-        value.presenterOnlyConfiguration = try reader["PresenterOnlyConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration.read(from:))
-        value.activeSpeakerOnlyConfiguration = try reader["ActiveSpeakerOnlyConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ActiveSpeakerOnlyConfiguration.read(from:))
-        value.horizontalLayoutConfiguration = try reader["HorizontalLayoutConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration.read(from:))
-        value.verticalLayoutConfiguration = try reader["VerticalLayoutConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration.read(from:))
-        value.videoAttribute = try reader["VideoAttribute"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.VideoAttribute.read(from:))
-        value.canvasOrientation = try reader["CanvasOrientation"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.VideoAttribute {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.VideoAttribute?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BorderColor"].write(value.borderColor)
-        try writer["BorderThickness"].write(value.borderThickness)
-        try writer["CornerRadius"].write(value.cornerRadius)
-        try writer["HighlightColor"].write(value.highlightColor)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VideoAttribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VideoAttribute()
-        value.cornerRadius = try reader["CornerRadius"].readIfPresent()
-        value.borderColor = try reader["BorderColor"].readIfPresent()
-        value.highlightColor = try reader["HighlightColor"].readIfPresent()
-        value.borderThickness = try reader["BorderThickness"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TileAspectRatio"].write(value.tileAspectRatio)
-        try writer["TileCount"].write(value.tileCount)
-        try writer["TileOrder"].write(value.tileOrder)
-        try writer["TilePosition"].write(value.tilePosition)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration()
-        value.tileOrder = try reader["TileOrder"].readIfPresent()
-        value.tilePosition = try reader["TilePosition"].readIfPresent()
-        value.tileCount = try reader["TileCount"].readIfPresent()
-        value.tileAspectRatio = try reader["TileAspectRatio"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TileAspectRatio"].write(value.tileAspectRatio)
-        try writer["TileCount"].write(value.tileCount)
-        try writer["TileOrder"].write(value.tileOrder)
-        try writer["TilePosition"].write(value.tilePosition)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration()
-        value.tileOrder = try reader["TileOrder"].readIfPresent()
-        value.tilePosition = try reader["TilePosition"].readIfPresent()
-        value.tileCount = try reader["TileCount"].readIfPresent()
-        value.tileAspectRatio = try reader["TileAspectRatio"].readIfPresent()
         return value
     }
 }
@@ -6820,195 +6495,90 @@ extension ChimeSDKMediaPipelinesClientTypes.ActiveSpeakerOnlyConfiguration {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["PresenterPosition"].write(value.presenterPosition)
+        try writer["CallAnalyticsStreamCategories"].writeList(value.callAnalyticsStreamCategories, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
+        try writer["ContentRedactionType"].write(value.contentRedactionType)
+        try writer["EnablePartialResultsStabilization"].write(value.enablePartialResultsStabilization)
+        try writer["FilterPartialResults"].write(value.filterPartialResults)
+        try writer["LanguageCode"].write(value.languageCode)
+        try writer["LanguageModelName"].write(value.languageModelName)
+        try writer["PartialResultsStability"].write(value.partialResultsStability)
+        try writer["PiiEntityTypes"].write(value.piiEntityTypes)
+        try writer["PostCallAnalyticsSettings"].write(value.postCallAnalyticsSettings, with: ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings.write(value:to:))
+        try writer["VocabularyFilterMethod"].write(value.vocabularyFilterMethod)
+        try writer["VocabularyFilterName"].write(value.vocabularyFilterName)
+        try writer["VocabularyName"].write(value.vocabularyName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration()
-        value.presenterPosition = try reader["PresenterPosition"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration()
+        value.languageCode = try reader["LanguageCode"].readIfPresent() ?? .sdkUnknown("")
+        value.vocabularyName = try reader["VocabularyName"].readIfPresent()
+        value.vocabularyFilterName = try reader["VocabularyFilterName"].readIfPresent()
+        value.vocabularyFilterMethod = try reader["VocabularyFilterMethod"].readIfPresent()
+        value.languageModelName = try reader["LanguageModelName"].readIfPresent()
+        value.enablePartialResultsStabilization = try reader["EnablePartialResultsStabilization"].readIfPresent() ?? false
+        value.partialResultsStability = try reader["PartialResultsStability"].readIfPresent()
+        value.contentIdentificationType = try reader["ContentIdentificationType"].readIfPresent()
+        value.contentRedactionType = try reader["ContentRedactionType"].readIfPresent()
+        value.piiEntityTypes = try reader["PiiEntityTypes"].readIfPresent()
+        value.filterPartialResults = try reader["FilterPartialResults"].readIfPresent() ?? false
+        value.postCallAnalyticsSettings = try reader["PostCallAnalyticsSettings"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings.read(from:))
+        value.callAnalyticsStreamCategories = try reader["CallAnalyticsStreamCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["MuxType"].write(value.muxType)
-        try writer["State"].write(value.state)
+        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
+        try writer["ContentRedactionType"].write(value.contentRedactionType)
+        try writer["EnablePartialResultsStabilization"].write(value.enablePartialResultsStabilization)
+        try writer["FilterPartialResults"].write(value.filterPartialResults)
+        try writer["IdentifyLanguage"].write(value.identifyLanguage)
+        try writer["IdentifyMultipleLanguages"].write(value.identifyMultipleLanguages)
+        try writer["LanguageCode"].write(value.languageCode)
+        try writer["LanguageModelName"].write(value.languageModelName)
+        try writer["LanguageOptions"].write(value.languageOptions)
+        try writer["PartialResultsStability"].write(value.partialResultsStability)
+        try writer["PiiEntityTypes"].write(value.piiEntityTypes)
+        try writer["PreferredLanguage"].write(value.preferredLanguage)
+        try writer["ShowSpeakerLabel"].write(value.showSpeakerLabel)
+        try writer["VocabularyFilterMethod"].write(value.vocabularyFilterMethod)
+        try writer["VocabularyFilterName"].write(value.vocabularyFilterName)
+        try writer["VocabularyFilterNames"].write(value.vocabularyFilterNames)
+        try writer["VocabularyName"].write(value.vocabularyName)
+        try writer["VocabularyNames"].write(value.vocabularyNames)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.muxType = try reader["MuxType"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MuxType"].write(value.muxType)
-        try writer["State"].write(value.state)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.muxType = try reader["MuxType"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MuxType"].write(value.muxType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration()
-        value.muxType = try reader["MuxType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.SourceConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SelectedVideoStreams"].write(value.selectedVideoStreams, with: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.SourceConfiguration()
-        value.selectedVideoStreams = try reader["SelectedVideoStreams"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AttendeeIds"].writeList(value.attendeeIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ExternalUserIds"].writeList(value.externalUserIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams()
-        value.attendeeIds = try reader["AttendeeIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.externalUserIds = try reader["ExternalUserIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline()
-        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
-        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
-        value.sources = try reader["Sources"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.ConcatenationSource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sinks = try reader["Sinks"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.ConcatenationSink.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.status = try reader["Status"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ConcatenationSink {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ConcatenationSink?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3BucketSinkConfiguration"].write(value.s3BucketSinkConfiguration, with: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration.write(value:to:))
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ConcatenationSink {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ConcatenationSink()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.s3BucketSinkConfiguration = try reader["S3BucketSinkConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Destination"].write(value.destination)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration()
-        value.destination = try reader["Destination"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ConcatenationSource {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ConcatenationSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MediaCapturePipelineSourceConfiguration"].write(value.mediaCapturePipelineSourceConfiguration, with: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration.write(value:to:))
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ConcatenationSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ConcatenationSource()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.mediaCapturePipelineSourceConfiguration = try reader["MediaCapturePipelineSourceConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ChimeSdkMeetingConfiguration"].write(value.chimeSdkMeetingConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration.write(value:to:))
-        try writer["MediaPipelineArn"].write(value.mediaPipelineArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration()
-        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent() ?? ""
-        value.chimeSdkMeetingConfiguration = try reader["ChimeSdkMeetingConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ArtifactsConfiguration"].write(value.artifactsConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration()
-        value.artifactsConfiguration = try reader["ArtifactsConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationConfiguration.read(from:))
+        var value = ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration()
+        value.languageCode = try reader["LanguageCode"].readIfPresent()
+        value.vocabularyName = try reader["VocabularyName"].readIfPresent()
+        value.vocabularyFilterName = try reader["VocabularyFilterName"].readIfPresent()
+        value.vocabularyFilterMethod = try reader["VocabularyFilterMethod"].readIfPresent()
+        value.showSpeakerLabel = try reader["ShowSpeakerLabel"].readIfPresent() ?? false
+        value.enablePartialResultsStabilization = try reader["EnablePartialResultsStabilization"].readIfPresent() ?? false
+        value.partialResultsStability = try reader["PartialResultsStability"].readIfPresent()
+        value.contentIdentificationType = try reader["ContentIdentificationType"].readIfPresent()
+        value.contentRedactionType = try reader["ContentRedactionType"].readIfPresent()
+        value.piiEntityTypes = try reader["PiiEntityTypes"].readIfPresent()
+        value.languageModelName = try reader["LanguageModelName"].readIfPresent()
+        value.filterPartialResults = try reader["FilterPartialResults"].readIfPresent() ?? false
+        value.identifyLanguage = try reader["IdentifyLanguage"].readIfPresent() ?? false
+        value.identifyMultipleLanguages = try reader["IdentifyMultipleLanguages"].readIfPresent() ?? false
+        value.languageOptions = try reader["LanguageOptions"].readIfPresent()
+        value.preferredLanguage = try reader["PreferredLanguage"].readIfPresent()
+        value.vocabularyNames = try reader["VocabularyNames"].readIfPresent()
+        value.vocabularyFilterNames = try reader["VocabularyFilterNames"].readIfPresent()
         return value
     }
 }
@@ -7040,92 +6610,38 @@ extension ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationConfiguration 
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["State"].write(value.state)
+        try writer["Audio"].write(value.audio, with: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration.write(value:to:))
+        try writer["CompositedVideo"].write(value.compositedVideo, with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.write(value:to:))
+        try writer["Content"].write(value.content, with: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration.write(value:to:))
+        try writer["Video"].write(value.video, with: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        var value = ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration()
+        value.audio = try reader["Audio"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration.read(from:))
+        value.video = try reader["Video"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration.read(from:))
+        value.content = try reader["Content"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration.read(from:))
+        value.compositedVideo = try reader["CompositedVideo"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.read(from:))
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["State"].write(value.state)
+        try writer["MuxType"].write(value.muxType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["State"].write(value.state)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["State"].write(value.state)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["State"].write(value.state)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["State"].write(value.state)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration()
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        var value = ChimeSDKMediaPipelinesClientTypes.AudioArtifactsConfiguration()
+        value.muxType = try reader["MuxType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -7145,66 +6661,187 @@ extension ChimeSDKMediaPipelinesClientTypes.AudioConcatenationConfiguration {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline {
+extension ChimeSDKMediaPipelinesClientTypes.ChannelDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline()
-        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
-        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
-        value.mediaInsightsPipelineConfigurationArn = try reader["MediaInsightsPipelineConfigurationArn"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.kinesisVideoStreamSourceRuntimeConfiguration = try reader["KinesisVideoStreamSourceRuntimeConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceRuntimeConfiguration.read(from:))
-        value.mediaInsightsRuntimeMetadata = try reader["MediaInsightsRuntimeMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.kinesisVideoStreamRecordingSourceRuntimeConfiguration = try reader["KinesisVideoStreamRecordingSourceRuntimeConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration.read(from:))
-        value.s3RecordingSinkRuntimeConfiguration = try reader["S3RecordingSinkRuntimeConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration.read(from:))
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.elementStatuses = try reader["ElementStatuses"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus()
-        value.type = try reader["Type"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChannelDefinition?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Destination"].write(value.destination)
-        try writer["RecordingFileFormat"].write(value.recordingFileFormat)
+        try writer["ChannelId"].write(value.channelId)
+        try writer["ParticipantRole"].write(value.participantRole)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChannelDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration()
-        value.destination = try reader["Destination"].readIfPresent() ?? ""
-        value.recordingFileFormat = try reader["RecordingFileFormat"].readIfPresent() ?? .sdkUnknown("")
+        var value = ChimeSDKMediaPipelinesClientTypes.ChannelDefinition()
+        value.channelId = try reader["ChannelId"].readIfPresent() ?? 0
+        value.participantRole = try reader["ParticipantRole"].readIfPresent()
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["FragmentSelector"].write(value.fragmentSelector, with: ChimeSDKMediaPipelinesClientTypes.FragmentSelector.write(value:to:))
-        try writer["Streams"].writeList(value.streams, memberWritingClosure: ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ArtifactsConfiguration"].write(value.artifactsConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationConfiguration.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration()
-        value.streams = try reader["Streams"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.fragmentSelector = try reader["FragmentSelector"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.FragmentSelector.read(from:))
+        var value = ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration()
+        value.artifactsConfiguration = try reader["ArtifactsConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConcatenationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ArtifactsConfiguration"].write(value.artifactsConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration.write(value:to:))
+        try writer["SourceConfiguration"].write(value.sourceConfiguration, with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration()
+        value.sourceConfiguration = try reader["SourceConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.read(from:))
+        value.artifactsConfiguration = try reader["ArtifactsConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ArtifactsConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
+        try writer["CompositedVideo"].write(value.compositedVideo, with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.write(value:to:))
+        try writer["MuxType"].write(value.muxType)
+        try writer["SourceConfiguration"].write(value.sourceConfiguration, with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.muxType = try reader["MuxType"].readIfPresent() ?? .sdkUnknown("")
+        value.compositedVideo = try reader["CompositedVideo"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.read(from:))
+        value.sourceConfiguration = try reader["SourceConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GridViewConfiguration"].write(value.gridViewConfiguration, with: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration.write(value:to:))
+        try writer["Layout"].write(value.layout)
+        try writer["Resolution"].write(value.resolution)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration()
+        value.layout = try reader["Layout"].readIfPresent()
+        value.resolution = try reader["Resolution"].readIfPresent()
+        value.gridViewConfiguration = try reader["GridViewConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.CompositedVideoConcatenationConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.ConcatenationSink {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ConcatenationSink?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3BucketSinkConfiguration"].write(value.s3BucketSinkConfiguration, with: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration.write(value:to:))
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ConcatenationSink {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.ConcatenationSink()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.s3BucketSinkConfiguration = try reader["S3BucketSinkConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.ConcatenationSource {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ConcatenationSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MediaCapturePipelineSourceConfiguration"].write(value.mediaCapturePipelineSourceConfiguration, with: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration.write(value:to:))
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ConcatenationSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.ConcatenationSource()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.mediaCapturePipelineSourceConfiguration = try reader["MediaCapturePipelineSourceConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MuxType"].write(value.muxType)
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.ContentArtifactsConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.muxType = try reader["MuxType"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.ContentConcatenationConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.DataChannelConcatenationConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -7226,34 +6863,170 @@ extension ChimeSDKMediaPipelinesClientTypes.FragmentSelector {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.TimestampRange {
+extension ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.TimestampRange?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EndTimestamp"].writeTimestamp(value.endTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["StartTimestamp"].writeTimestamp(value.startTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["ActiveSpeakerOnlyConfiguration"].write(value.activeSpeakerOnlyConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ActiveSpeakerOnlyConfiguration.write(value:to:))
+        try writer["CanvasOrientation"].write(value.canvasOrientation)
+        try writer["ContentShareLayout"].write(value.contentShareLayout)
+        try writer["HorizontalLayoutConfiguration"].write(value.horizontalLayoutConfiguration, with: ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration.write(value:to:))
+        try writer["PresenterOnlyConfiguration"].write(value.presenterOnlyConfiguration, with: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration.write(value:to:))
+        try writer["VerticalLayoutConfiguration"].write(value.verticalLayoutConfiguration, with: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration.write(value:to:))
+        try writer["VideoAttribute"].write(value.videoAttribute, with: ChimeSDKMediaPipelinesClientTypes.VideoAttribute.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.TimestampRange {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.TimestampRange()
-        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        var value = ChimeSDKMediaPipelinesClientTypes.GridViewConfiguration()
+        value.contentShareLayout = try reader["ContentShareLayout"].readIfPresent() ?? .sdkUnknown("")
+        value.presenterOnlyConfiguration = try reader["PresenterOnlyConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration.read(from:))
+        value.activeSpeakerOnlyConfiguration = try reader["ActiveSpeakerOnlyConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ActiveSpeakerOnlyConfiguration.read(from:))
+        value.horizontalLayoutConfiguration = try reader["HorizontalLayoutConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration.read(from:))
+        value.verticalLayoutConfiguration = try reader["VerticalLayoutConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration.read(from:))
+        value.videoAttribute = try reader["VideoAttribute"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.VideoAttribute.read(from:))
+        value.canvasOrientation = try reader["CanvasOrientation"].readIfPresent()
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["StreamArn"].write(value.streamArn)
+        try writer["TileAspectRatio"].write(value.tileAspectRatio)
+        try writer["TileCount"].write(value.tileCount)
+        try writer["TileOrder"].write(value.tileOrder)
+        try writer["TilePosition"].write(value.tilePosition)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration()
-        value.streamArn = try reader["StreamArn"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.HorizontalLayoutConfiguration()
+        value.tileOrder = try reader["TileOrder"].readIfPresent()
+        value.tilePosition = try reader["TilePosition"].readIfPresent()
+        value.tileCount = try reader["TileCount"].readIfPresent()
+        value.tileAspectRatio = try reader["TileAspectRatio"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RuleName"].write(value.ruleName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration()
+        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Keywords"].writeList(value.keywords, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Negate"].write(value.negate)
+        try writer["RuleName"].write(value.ruleName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration()
+        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
+        value.keywords = try reader["Keywords"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.negate = try reader["Negate"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InsightsTarget"].write(value.insightsTarget)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration()
+        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataRetentionInHours"].write(value.dataRetentionInHours)
+        try writer["Region"].write(value.region)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration()
+        value.region = try reader["Region"].readIfPresent() ?? ""
+        value.dataRetentionInHours = try reader["DataRetentionInHours"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfigurationUpdate {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataRetentionInHours"].write(value.dataRetentionInHours)
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration()
+        value.poolArn = try reader["PoolArn"].readIfPresent()
+        value.poolName = try reader["PoolName"].readIfPresent()
+        value.poolId = try reader["PoolId"].readIfPresent()
+        value.poolStatus = try reader["PoolStatus"].readIfPresent()
+        value.poolSize = try reader["PoolSize"].readIfPresent()
+        value.streamConfiguration = try reader["StreamConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration.read(from:))
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary()
+        value.poolName = try reader["PoolName"].readIfPresent()
+        value.poolId = try reader["PoolId"].readIfPresent()
+        value.poolArn = try reader["PoolArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FragmentSelector"].write(value.fragmentSelector, with: ChimeSDKMediaPipelinesClientTypes.FragmentSelector.write(value:to:))
+        try writer["Streams"].writeList(value.streams, memberWritingClosure: ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration()
+        value.streams = try reader["Streams"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.fragmentSelector = try reader["FragmentSelector"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.FragmentSelector.read(from:))
         return value
     }
 }
@@ -7277,55 +7050,164 @@ extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceRuntimeConfi
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.StreamConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceTaskConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.StreamConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FragmentNumber"].write(value.fragmentNumber)
-        try writer["StreamArn"].write(value.streamArn)
-        try writer["StreamChannelDefinition"].write(value.streamChannelDefinition, with: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.StreamConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.StreamConfiguration()
-        value.streamArn = try reader["StreamArn"].readIfPresent() ?? ""
-        value.fragmentNumber = try reader["FragmentNumber"].readIfPresent()
-        value.streamChannelDefinition = try reader["StreamChannelDefinition"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ChannelDefinitions"].writeList(value.channelDefinitions, memberWritingClosure: ChimeSDKMediaPipelinesClientTypes.ChannelDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["NumberOfChannels"].write(value.numberOfChannels)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition()
-        value.numberOfChannels = try reader["NumberOfChannels"].readIfPresent() ?? 0
-        value.channelDefinitions = try reader["ChannelDefinitions"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.ChannelDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ChannelDefinition {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChannelDefinition?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceTaskConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ChannelId"].write(value.channelId)
-        try writer["ParticipantRole"].write(value.participantRole)
+        try writer["FragmentNumber"].write(value.fragmentNumber)
+        try writer["StreamArn"].write(value.streamArn)
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InsightsTarget"].write(value.insightsTarget)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChannelDefinition {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ChannelDefinition()
-        value.channelId = try reader["ChannelId"].readIfPresent() ?? 0
-        value.participantRole = try reader["ParticipantRole"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration()
+        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AudioChannels"].write(value.audioChannels)
+        try writer["AudioSampleRate"].write(value.audioSampleRate)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration()
+        value.url = try reader["Url"].readIfPresent() ?? ""
+        value.audioChannels = try reader["AudioChannels"].readIfPresent()
+        value.audioSampleRate = try reader["AudioSampleRate"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RTMPConfiguration"].write(value.rtmpConfiguration, with: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration.write(value:to:))
+        try writer["SinkType"].write(value.sinkType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration()
+        value.sinkType = try reader["SinkType"].readIfPresent() ?? .sdkUnknown("")
+        value.rtmpConfiguration = try reader["RTMPConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ChimeSdkMeetingLiveConnectorConfiguration"].write(value.chimeSdkMeetingLiveConnectorConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration.write(value:to:))
+        try writer["SourceType"].write(value.sourceType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration()
+        value.sourceType = try reader["SourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.chimeSdkMeetingLiveConnectorConfiguration = try reader["ChimeSdkMeetingLiveConnectorConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline()
+        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
+        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
+        value.sourceType = try reader["SourceType"].readIfPresent()
+        value.sourceArn = try reader["SourceArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.sinkType = try reader["SinkType"].readIfPresent()
+        value.sinkArn = try reader["SinkArn"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.chimeSdkMeetingConfiguration = try reader["ChimeSdkMeetingConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConfiguration.read(from:))
+        value.sseAwsKeyManagementParams = try reader["SseAwsKeyManagementParams"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams.read(from:))
+        value.sinkIamRoleArn = try reader["SinkIamRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ChimeSdkMeetingConfiguration"].write(value.chimeSdkMeetingConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration.write(value:to:))
+        try writer["MediaPipelineArn"].write(value.mediaPipelineArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSourceConfiguration()
+        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent() ?? ""
+        value.chimeSdkMeetingConfiguration = try reader["ChimeSdkMeetingConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingConcatenationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary()
+        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
+        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline()
+        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
+        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
+        value.sources = try reader["Sources"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.ConcatenationSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sinks = try reader["Sinks"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.ConcatenationSink.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["Status"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline()
+        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
+        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
+        value.mediaInsightsPipelineConfigurationArn = try reader["MediaInsightsPipelineConfigurationArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.kinesisVideoStreamSourceRuntimeConfiguration = try reader["KinesisVideoStreamSourceRuntimeConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceRuntimeConfiguration.read(from:))
+        value.mediaInsightsRuntimeMetadata = try reader["MediaInsightsRuntimeMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.kinesisVideoStreamRecordingSourceRuntimeConfiguration = try reader["KinesisVideoStreamRecordingSourceRuntimeConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamRecordingSourceRuntimeConfiguration.read(from:))
+        value.s3RecordingSinkRuntimeConfiguration = try reader["S3RecordingSinkRuntimeConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration.read(from:))
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.elementStatuses = try reader["ElementStatuses"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -7380,311 +7262,25 @@ extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationEl
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Disabled"].write(value.disabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration()
-        value.disabled = try reader["Disabled"].readIfPresent() ?? false
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary()
+        value.mediaInsightsPipelineConfigurationName = try reader["MediaInsightsPipelineConfigurationName"].readIfPresent()
+        value.mediaInsightsPipelineConfigurationId = try reader["MediaInsightsPipelineConfigurationId"].readIfPresent()
+        value.mediaInsightsPipelineConfigurationArn = try reader["MediaInsightsPipelineConfigurationArn"].readIfPresent()
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InsightsTarget"].write(value.insightsTarget)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration()
-        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InsightsTarget"].write(value.insightsTarget)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration()
-        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InsightsTarget"].write(value.insightsTarget)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.LambdaFunctionSinkConfiguration()
-        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SpeakerSearchStatus"].write(value.speakerSearchStatus)
-        try writer["VoiceToneAnalysisStatus"].write(value.voiceToneAnalysisStatus)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration()
-        value.speakerSearchStatus = try reader["SpeakerSearchStatus"].readIfPresent()
-        value.voiceToneAnalysisStatus = try reader["VoiceToneAnalysisStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Destination"].write(value.destination)
-        try writer["RecordingFileFormat"].write(value.recordingFileFormat)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration()
-        value.destination = try reader["Destination"].readIfPresent()
-        value.recordingFileFormat = try reader["RecordingFileFormat"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InsightsTarget"].write(value.insightsTarget)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.KinesisDataStreamSinkConfiguration()
-        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
-        try writer["ContentRedactionType"].write(value.contentRedactionType)
-        try writer["EnablePartialResultsStabilization"].write(value.enablePartialResultsStabilization)
-        try writer["FilterPartialResults"].write(value.filterPartialResults)
-        try writer["IdentifyLanguage"].write(value.identifyLanguage)
-        try writer["IdentifyMultipleLanguages"].write(value.identifyMultipleLanguages)
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["LanguageModelName"].write(value.languageModelName)
-        try writer["LanguageOptions"].write(value.languageOptions)
-        try writer["PartialResultsStability"].write(value.partialResultsStability)
-        try writer["PiiEntityTypes"].write(value.piiEntityTypes)
-        try writer["PreferredLanguage"].write(value.preferredLanguage)
-        try writer["ShowSpeakerLabel"].write(value.showSpeakerLabel)
-        try writer["VocabularyFilterMethod"].write(value.vocabularyFilterMethod)
-        try writer["VocabularyFilterName"].write(value.vocabularyFilterName)
-        try writer["VocabularyFilterNames"].write(value.vocabularyFilterNames)
-        try writer["VocabularyName"].write(value.vocabularyName)
-        try writer["VocabularyNames"].write(value.vocabularyNames)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeProcessorConfiguration()
-        value.languageCode = try reader["LanguageCode"].readIfPresent()
-        value.vocabularyName = try reader["VocabularyName"].readIfPresent()
-        value.vocabularyFilterName = try reader["VocabularyFilterName"].readIfPresent()
-        value.vocabularyFilterMethod = try reader["VocabularyFilterMethod"].readIfPresent()
-        value.showSpeakerLabel = try reader["ShowSpeakerLabel"].readIfPresent() ?? false
-        value.enablePartialResultsStabilization = try reader["EnablePartialResultsStabilization"].readIfPresent() ?? false
-        value.partialResultsStability = try reader["PartialResultsStability"].readIfPresent()
-        value.contentIdentificationType = try reader["ContentIdentificationType"].readIfPresent()
-        value.contentRedactionType = try reader["ContentRedactionType"].readIfPresent()
-        value.piiEntityTypes = try reader["PiiEntityTypes"].readIfPresent()
-        value.languageModelName = try reader["LanguageModelName"].readIfPresent()
-        value.filterPartialResults = try reader["FilterPartialResults"].readIfPresent() ?? false
-        value.identifyLanguage = try reader["IdentifyLanguage"].readIfPresent() ?? false
-        value.identifyMultipleLanguages = try reader["IdentifyMultipleLanguages"].readIfPresent() ?? false
-        value.languageOptions = try reader["LanguageOptions"].readIfPresent()
-        value.preferredLanguage = try reader["PreferredLanguage"].readIfPresent()
-        value.vocabularyNames = try reader["VocabularyNames"].readIfPresent()
-        value.vocabularyFilterNames = try reader["VocabularyFilterNames"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CallAnalyticsStreamCategories"].writeList(value.callAnalyticsStreamCategories, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
-        try writer["ContentRedactionType"].write(value.contentRedactionType)
-        try writer["EnablePartialResultsStabilization"].write(value.enablePartialResultsStabilization)
-        try writer["FilterPartialResults"].write(value.filterPartialResults)
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["LanguageModelName"].write(value.languageModelName)
-        try writer["PartialResultsStability"].write(value.partialResultsStability)
-        try writer["PiiEntityTypes"].write(value.piiEntityTypes)
-        try writer["PostCallAnalyticsSettings"].write(value.postCallAnalyticsSettings, with: ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings.write(value:to:))
-        try writer["VocabularyFilterMethod"].write(value.vocabularyFilterMethod)
-        try writer["VocabularyFilterName"].write(value.vocabularyFilterName)
-        try writer["VocabularyName"].write(value.vocabularyName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.AmazonTranscribeCallAnalyticsProcessorConfiguration()
-        value.languageCode = try reader["LanguageCode"].readIfPresent() ?? .sdkUnknown("")
-        value.vocabularyName = try reader["VocabularyName"].readIfPresent()
-        value.vocabularyFilterName = try reader["VocabularyFilterName"].readIfPresent()
-        value.vocabularyFilterMethod = try reader["VocabularyFilterMethod"].readIfPresent()
-        value.languageModelName = try reader["LanguageModelName"].readIfPresent()
-        value.enablePartialResultsStabilization = try reader["EnablePartialResultsStabilization"].readIfPresent() ?? false
-        value.partialResultsStability = try reader["PartialResultsStability"].readIfPresent()
-        value.contentIdentificationType = try reader["ContentIdentificationType"].readIfPresent()
-        value.contentRedactionType = try reader["ContentRedactionType"].readIfPresent()
-        value.piiEntityTypes = try reader["PiiEntityTypes"].readIfPresent()
-        value.filterPartialResults = try reader["FilterPartialResults"].readIfPresent() ?? false
-        value.postCallAnalyticsSettings = try reader["PostCallAnalyticsSettings"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings.read(from:))
-        value.callAnalyticsStreamCategories = try reader["CallAnalyticsStreamCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ContentRedactionOutput"].write(value.contentRedactionOutput)
-        try writer["DataAccessRoleArn"].write(value.dataAccessRoleArn)
-        try writer["OutputEncryptionKMSKeyId"].write(value.outputEncryptionKMSKeyId)
-        try writer["OutputLocation"].write(value.outputLocation)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings()
-        value.outputLocation = try reader["OutputLocation"].readIfPresent() ?? ""
-        value.dataAccessRoleArn = try reader["DataAccessRoleArn"].readIfPresent() ?? ""
-        value.contentRedactionOutput = try reader["ContentRedactionOutput"].readIfPresent()
-        value.outputEncryptionKMSKeyId = try reader["OutputEncryptionKMSKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Disabled"].write(value.disabled)
-        try writer["Rules"].writeList(value.rules, memberWritingClosure: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration()
-        value.disabled = try reader["Disabled"].readIfPresent() ?? false
-        value.rules = try reader["Rules"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IssueDetectionConfiguration"].write(value.issueDetectionConfiguration, with: ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration.write(value:to:))
-        try writer["KeywordMatchConfiguration"].write(value.keywordMatchConfiguration, with: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration.write(value:to:))
-        try writer["SentimentConfiguration"].write(value.sentimentConfiguration, with: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration.write(value:to:))
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.keywordMatchConfiguration = try reader["KeywordMatchConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration.read(from:))
-        value.sentimentConfiguration = try reader["SentimentConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration.read(from:))
-        value.issueDetectionConfiguration = try reader["IssueDetectionConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RuleName"].write(value.ruleName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration()
-        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RuleName"].write(value.ruleName)
-        try writer["SentimentType"].write(value.sentimentType)
-        try writer["TimePeriod"].write(value.timePeriod)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration()
-        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
-        value.sentimentType = try reader["SentimentType"].readIfPresent() ?? .sdkUnknown("")
-        value.timePeriod = try reader["TimePeriod"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Keywords"].writeList(value.keywords, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Negate"].write(value.negate)
-        try writer["RuleName"].write(value.ruleName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration()
-        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
-        value.keywords = try reader["Keywords"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.negate = try reader["Negate"].readIfPresent() ?? false
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineElementStatus()
+        value.type = try reader["Type"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
@@ -7705,110 +7301,27 @@ extension ChimeSDKMediaPipelinesClientTypes.MediaLiveConnectorPipeline {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.MediaPipeline {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RTMPConfiguration"].write(value.rtmpConfiguration, with: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration.write(value:to:))
-        try writer["SinkType"].write(value.sinkType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaPipeline {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.LiveConnectorSinkConfiguration()
-        value.sinkType = try reader["SinkType"].readIfPresent() ?? .sdkUnknown("")
-        value.rtmpConfiguration = try reader["RTMPConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration.read(from:))
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaPipeline()
+        value.mediaCapturePipeline = try reader["MediaCapturePipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline.read(from:))
+        value.mediaLiveConnectorPipeline = try reader["MediaLiveConnectorPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaLiveConnectorPipeline.read(from:))
+        value.mediaConcatenationPipeline = try reader["MediaConcatenationPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline.read(from:))
+        value.mediaInsightsPipeline = try reader["MediaInsightsPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline.read(from:))
+        value.mediaStreamPipeline = try reader["MediaStreamPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaStreamPipeline.read(from:))
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AudioChannels"].write(value.audioChannels)
-        try writer["AudioSampleRate"].write(value.audioSampleRate)
-        try writer["Url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.LiveConnectorRTMPConfiguration()
-        value.url = try reader["Url"].readIfPresent() ?? ""
-        value.audioChannels = try reader["AudioChannels"].readIfPresent()
-        value.audioSampleRate = try reader["AudioSampleRate"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ChimeSdkMeetingLiveConnectorConfiguration"].write(value.chimeSdkMeetingLiveConnectorConfiguration, with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration.write(value:to:))
-        try writer["SourceType"].write(value.sourceType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.LiveConnectorSourceConfiguration()
-        value.sourceType = try reader["SourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.chimeSdkMeetingLiveConnectorConfiguration = try reader["ChimeSdkMeetingLiveConnectorConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arn"].write(value.arn)
-        try writer["CompositedVideo"].write(value.compositedVideo, with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.write(value:to:))
-        try writer["MuxType"].write(value.muxType)
-        try writer["SourceConfiguration"].write(value.sourceConfiguration, with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.ChimeSdkMeetingLiveConnectorConfiguration()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.muxType = try reader["MuxType"].readIfPresent() ?? .sdkUnknown("")
-        value.compositedVideo = try reader["CompositedVideo"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.CompositedVideoArtifactsConfiguration.read(from:))
-        value.sourceConfiguration = try reader["SourceConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolConfiguration()
-        value.poolArn = try reader["PoolArn"].readIfPresent()
-        value.poolName = try reader["PoolName"].readIfPresent()
-        value.poolId = try reader["PoolId"].readIfPresent()
-        value.poolStatus = try reader["PoolStatus"].readIfPresent()
-        value.poolSize = try reader["PoolSize"].readIfPresent()
-        value.streamConfiguration = try reader["StreamConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration.read(from:))
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration {
-
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DataRetentionInHours"].write(value.dataRetentionInHours)
-        try writer["Region"].write(value.region)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfiguration()
-        value.region = try reader["Region"].readIfPresent() ?? ""
-        value.dataRetentionInHours = try reader["DataRetentionInHours"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary()
+        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
+        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
         return value
     }
 }
@@ -7867,16 +7380,221 @@ extension ChimeSDKMediaPipelinesClientTypes.MediaStreamSource {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.MediaPipeline {
+extension ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaPipeline {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaPipeline()
-        value.mediaCapturePipeline = try reader["MediaCapturePipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaCapturePipeline.read(from:))
-        value.mediaLiveConnectorPipeline = try reader["MediaLiveConnectorPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaLiveConnectorPipeline.read(from:))
-        value.mediaConcatenationPipeline = try reader["MediaConcatenationPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaConcatenationPipeline.read(from:))
-        value.mediaInsightsPipeline = try reader["MediaInsightsPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipeline.read(from:))
-        value.mediaStreamPipeline = try reader["MediaStreamPipeline"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.MediaStreamPipeline.read(from:))
+        var value = ChimeSDKMediaPipelinesClientTypes.MeetingEventsConcatenationConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContentRedactionOutput"].write(value.contentRedactionOutput)
+        try writer["DataAccessRoleArn"].write(value.dataAccessRoleArn)
+        try writer["OutputEncryptionKMSKeyId"].write(value.outputEncryptionKMSKeyId)
+        try writer["OutputLocation"].write(value.outputLocation)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.PostCallAnalyticsSettings()
+        value.outputLocation = try reader["OutputLocation"].readIfPresent() ?? ""
+        value.dataAccessRoleArn = try reader["DataAccessRoleArn"].readIfPresent() ?? ""
+        value.contentRedactionOutput = try reader["ContentRedactionOutput"].readIfPresent()
+        value.outputEncryptionKMSKeyId = try reader["OutputEncryptionKMSKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PresenterPosition"].write(value.presenterPosition)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.PresenterOnlyConfiguration()
+        value.presenterPosition = try reader["PresenterPosition"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Disabled"].write(value.disabled)
+        try writer["Rules"].writeList(value.rules, memberWritingClosure: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.RealTimeAlertConfiguration()
+        value.disabled = try reader["Disabled"].readIfPresent() ?? false
+        value.rules = try reader["Rules"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IssueDetectionConfiguration"].write(value.issueDetectionConfiguration, with: ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration.write(value:to:))
+        try writer["KeywordMatchConfiguration"].write(value.keywordMatchConfiguration, with: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration.write(value:to:))
+        try writer["SentimentConfiguration"].write(value.sentimentConfiguration, with: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration.write(value:to:))
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.RealTimeAlertRule()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.keywordMatchConfiguration = try reader["KeywordMatchConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.KeywordMatchConfiguration.read(from:))
+        value.sentimentConfiguration = try reader["SentimentConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration.read(from:))
+        value.issueDetectionConfiguration = try reader["IssueDetectionConfiguration"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.IssueDetectionConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StreamArn"].write(value.streamArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.RecordingStreamConfiguration()
+        value.streamArn = try reader["StreamArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Destination"].write(value.destination)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.S3BucketSinkConfiguration()
+        value.destination = try reader["Destination"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Destination"].write(value.destination)
+        try writer["RecordingFileFormat"].write(value.recordingFileFormat)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkConfiguration()
+        value.destination = try reader["Destination"].readIfPresent()
+        value.recordingFileFormat = try reader["RecordingFileFormat"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Destination"].write(value.destination)
+        try writer["RecordingFileFormat"].write(value.recordingFileFormat)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.S3RecordingSinkRuntimeConfiguration()
+        value.destination = try reader["Destination"].readIfPresent() ?? ""
+        value.recordingFileFormat = try reader["RecordingFileFormat"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttendeeIds"].writeList(value.attendeeIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExternalUserIds"].writeList(value.externalUserIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams()
+        value.attendeeIds = try reader["AttendeeIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.externalUserIds = try reader["ExternalUserIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RuleName"].write(value.ruleName)
+        try writer["SentimentType"].write(value.sentimentType)
+        try writer["TimePeriod"].write(value.timePeriod)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.SentimentConfiguration()
+        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
+        value.sentimentType = try reader["SentimentType"].readIfPresent() ?? .sdkUnknown("")
+        value.timePeriod = try reader["TimePeriod"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InsightsTarget"].write(value.insightsTarget)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.SnsTopicSinkConfiguration()
+        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.SourceConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SelectedVideoStreams"].write(value.selectedVideoStreams, with: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.SourceConfiguration()
+        value.selectedVideoStreams = try reader["SelectedVideoStreams"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.SelectedVideoStreams.read(from:))
         return value
     }
 }
@@ -7894,61 +7612,70 @@ extension ChimeSDKMediaPipelinesClientTypes.SpeakerSearchTask {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask {
+extension ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InsightsTarget"].write(value.insightsTarget)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask()
-        value.voiceToneAnalysisTaskId = try reader["VoiceToneAnalysisTaskId"].readIfPresent()
-        value.voiceToneAnalysisTaskStatus = try reader["VoiceToneAnalysisTaskStatus"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = ChimeSDKMediaPipelinesClientTypes.SqsQueueSinkConfiguration()
+        value.insightsTarget = try reader["InsightsTarget"].readIfPresent()
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary {
+extension ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AwsKmsEncryptionContext"].write(value.awsKmsEncryptionContext)
+        try writer["AwsKmsKeyId"].write(value.awsKmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaCapturePipelineSummary()
-        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
-        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.SseAwsKeyManagementParams()
+        value.awsKmsKeyId = try reader["AwsKmsKeyId"].readIfPresent() ?? ""
+        value.awsKmsEncryptionContext = try reader["AwsKmsEncryptionContext"].readIfPresent()
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary {
+extension ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ChannelDefinitions"].writeList(value.channelDefinitions, memberWritingClosure: ChimeSDKMediaPipelinesClientTypes.ChannelDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NumberOfChannels"].write(value.numberOfChannels)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaInsightsPipelineConfigurationSummary()
-        value.mediaInsightsPipelineConfigurationName = try reader["MediaInsightsPipelineConfigurationName"].readIfPresent()
-        value.mediaInsightsPipelineConfigurationId = try reader["MediaInsightsPipelineConfigurationId"].readIfPresent()
-        value.mediaInsightsPipelineConfigurationArn = try reader["MediaInsightsPipelineConfigurationArn"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition()
+        value.numberOfChannels = try reader["NumberOfChannels"].readIfPresent() ?? 0
+        value.channelDefinitions = try reader["ChannelDefinitions"].readListIfPresent(memberReadingClosure: ChimeSDKMediaPipelinesClientTypes.ChannelDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary {
+extension ChimeSDKMediaPipelinesClientTypes.StreamConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamPoolSummary()
-        value.poolName = try reader["PoolName"].readIfPresent()
-        value.poolId = try reader["PoolId"].readIfPresent()
-        value.poolArn = try reader["PoolArn"].readIfPresent()
-        return value
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.StreamConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FragmentNumber"].write(value.fragmentNumber)
+        try writer["StreamArn"].write(value.streamArn)
+        try writer["StreamChannelDefinition"].write(value.streamChannelDefinition, with: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition.write(value:to:))
     }
-}
 
-extension ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.StreamConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMediaPipelinesClientTypes.MediaPipelineSummary()
-        value.mediaPipelineId = try reader["MediaPipelineId"].readIfPresent()
-        value.mediaPipelineArn = try reader["MediaPipelineArn"].readIfPresent()
+        var value = ChimeSDKMediaPipelinesClientTypes.StreamConfiguration()
+        value.streamArn = try reader["StreamArn"].readIfPresent() ?? ""
+        value.fragmentNumber = try reader["FragmentNumber"].readIfPresent()
+        value.streamChannelDefinition = try reader["StreamChannelDefinition"].readIfPresent(with: ChimeSDKMediaPipelinesClientTypes.StreamChannelDefinition.read(from:))
         return value
     }
 }
@@ -7970,21 +7697,154 @@ extension ChimeSDKMediaPipelinesClientTypes.Tag {
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceTaskConfiguration {
+extension ChimeSDKMediaPipelinesClientTypes.TimestampRange {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamSourceTaskConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.TimestampRange?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ChannelId"].write(value.channelId)
-        try writer["FragmentNumber"].write(value.fragmentNumber)
-        try writer["StreamArn"].write(value.streamArn)
+        try writer["EndTimestamp"].writeTimestamp(value.endTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTimestamp"].writeTimestamp(value.startTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.TimestampRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.TimestampRange()
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
     }
 }
 
-extension ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfigurationUpdate {
+extension ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration {
 
-    static func write(value: ChimeSDKMediaPipelinesClientTypes.KinesisVideoStreamConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DataRetentionInHours"].write(value.dataRetentionInHours)
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.TranscriptionMessagesConcatenationConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TileAspectRatio"].write(value.tileAspectRatio)
+        try writer["TileCount"].write(value.tileCount)
+        try writer["TileOrder"].write(value.tileOrder)
+        try writer["TilePosition"].write(value.tilePosition)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VerticalLayoutConfiguration()
+        value.tileOrder = try reader["TileOrder"].readIfPresent()
+        value.tilePosition = try reader["TilePosition"].readIfPresent()
+        value.tileCount = try reader["TileCount"].readIfPresent()
+        value.tileAspectRatio = try reader["TileAspectRatio"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MuxType"].write(value.muxType)
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VideoArtifactsConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.muxType = try reader["MuxType"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VideoAttribute {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.VideoAttribute?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BorderColor"].write(value.borderColor)
+        try writer["BorderThickness"].write(value.borderThickness)
+        try writer["CornerRadius"].write(value.cornerRadius)
+        try writer["HighlightColor"].write(value.highlightColor)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VideoAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VideoAttribute()
+        value.cornerRadius = try reader["CornerRadius"].readIfPresent()
+        value.borderColor = try reader["BorderColor"].readIfPresent()
+        value.highlightColor = try reader["HighlightColor"].readIfPresent()
+        value.borderThickness = try reader["BorderThickness"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["State"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VideoConcatenationConfiguration()
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SpeakerSearchStatus"].write(value.speakerSearchStatus)
+        try writer["VoiceToneAnalysisStatus"].write(value.voiceToneAnalysisStatus)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VoiceAnalyticsProcessorConfiguration()
+        value.speakerSearchStatus = try reader["SpeakerSearchStatus"].readIfPresent()
+        value.voiceToneAnalysisStatus = try reader["VoiceToneAnalysisStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration {
+
+    static func write(value: ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Disabled"].write(value.disabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VoiceEnhancementSinkConfiguration()
+        value.disabled = try reader["Disabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMediaPipelinesClientTypes.VoiceToneAnalysisTask()
+        value.voiceToneAnalysisTaskId = try reader["VoiceToneAnalysisTaskId"].readIfPresent()
+        value.voiceToneAnalysisTaskStatus = try reader["VoiceToneAnalysisTaskStatus"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedTimestamp = try reader["UpdatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
     }
 }
 

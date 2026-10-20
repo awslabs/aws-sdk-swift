@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iotsecuretunneling#IoTSecuredTunneling",
+    "modelPath": "codegen/sdk-codegen/aws-models/iotsecuretunneling.json"
+}

@@ -6,9 +6,8 @@
 //
 
 import SmithyEventStreamsAPI
-import SmithyEventStreams
+@_spi(SmithyEventStreams) import SmithyEventStreams
 import XCTest
-import ClientRuntime
 import class SmithyStreams.BufferedStream
 
 final class AWSMessageDecoderStreamTests: XCTestCase {

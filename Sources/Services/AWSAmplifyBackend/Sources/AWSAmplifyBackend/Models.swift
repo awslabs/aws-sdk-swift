@@ -20,8 +20,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
@@ -61,9 +61,9 @@ extension AmplifyBackendClientTypes {
 }
 
 /// An error returned if a request is not formed properly.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// An error message to inform that the request failed.
         public internal(set) var message: Swift.String? = nil
     }
@@ -73,22 +73,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An error returned if there's a temporary issue with the service.
-public struct GatewayTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct GatewayTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// An error message to inform that the request failed.
         public internal(set) var message: Swift.String? = nil
     }
@@ -98,22 +97,21 @@ public struct GatewayTimeoutException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An error returned when a specific resource type is not found.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// An error message to inform that the request has failed.
         public internal(set) var message: Swift.String? = nil
         /// The type of resource that is not found.
@@ -125,24 +123,23 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceType = resourceType
     }
 }
 
 /// An error that is returned when a limit of a specific type has been exceeded.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The type of limit that was exceeded.
         public internal(set) var limitType: Swift.String? = nil
         /// An error message to inform that the request has failed.
@@ -154,15 +151,14 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         limitType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.limitType = limitType
         self.properties.message = message
     }
@@ -184,8 +180,7 @@ public struct CloneBackendInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         targetEnvironmentName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.targetEnvironmentName = targetEnvironmentName
@@ -213,8 +208,7 @@ public struct CloneBackendOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -255,8 +249,7 @@ public struct CreateBackendInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.ResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.appName = appName
         self.backendEnvironmentName = backendEnvironmentName
@@ -286,8 +279,7 @@ public struct CreateBackendOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -362,8 +354,7 @@ extension AmplifyBackendClientTypes {
             openIDIatTTL: Swift.String? = nil,
             openIDIssueURL: Swift.String? = nil,
             openIDProviderName: Swift.String? = nil
-        )
-        {
+        ) {
             self.cognitoUserPoolId = cognitoUserPoolId
             self.description = description
             self.expirationTime = expirationTime
@@ -388,8 +379,7 @@ extension AmplifyBackendClientTypes {
         public init(
             mode: AmplifyBackendClientTypes.Mode? = nil,
             settings: AmplifyBackendClientTypes.BackendAPIAppSyncAuthSettings? = nil
-        )
-        {
+        ) {
             self.mode = mode
             self.settings = settings
         }
@@ -440,8 +430,7 @@ extension AmplifyBackendClientTypes {
 
         public init(
             resolutionStrategy: AmplifyBackendClientTypes.ResolutionStrategy? = nil
-        )
-        {
+        ) {
             self.resolutionStrategy = resolutionStrategy
         }
     }
@@ -471,8 +460,7 @@ extension AmplifyBackendClientTypes {
             defaultAuthType: AmplifyBackendClientTypes.BackendAPIAuthType? = nil,
             service: Swift.String? = nil,
             transformSchema: Swift.String? = nil
-        )
-        {
+        ) {
             self.additionalAuthTypes = additionalAuthTypes
             self.apiName = apiName
             self.conflictResolution = conflictResolution
@@ -503,8 +491,7 @@ public struct CreateBackendAPIInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.BackendAPIResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -533,8 +520,7 @@ public struct CreateBackendAPIOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -587,8 +573,7 @@ extension AmplifyBackendClientTypes {
         public init(
             identityPoolName: Swift.String? = nil,
             unauthenticatedLogin: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.identityPoolName = identityPoolName
             self.unauthenticatedLogin = unauthenticatedLogin
         }
@@ -663,8 +648,7 @@ extension AmplifyBackendClientTypes {
         public init(
             emailMessage: Swift.String? = nil,
             emailSubject: Swift.String? = nil
-        )
-        {
+        ) {
             self.emailMessage = emailMessage
             self.emailSubject = emailSubject
         }
@@ -686,8 +670,7 @@ extension AmplifyBackendClientTypes {
 
         public init(
             smsMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.smsMessage = smsMessage
         }
     }
@@ -715,8 +698,7 @@ extension AmplifyBackendClientTypes {
             deliveryMethod: AmplifyBackendClientTypes.DeliveryMethod? = nil,
             emailSettings: AmplifyBackendClientTypes.EmailSettings? = nil,
             smsSettings: AmplifyBackendClientTypes.SmsSettings? = nil
-        )
-        {
+        ) {
             self.deliveryMethod = deliveryMethod
             self.emailSettings = emailSettings
             self.smsSettings = smsSettings
@@ -802,8 +784,7 @@ extension AmplifyBackendClientTypes {
         public init(
             mfaTypes: [AmplifyBackendClientTypes.MfaTypesElement]? = nil,
             smsMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.mfaTypes = mfaTypes
             self.smsMessage = smsMessage
         }
@@ -823,8 +804,7 @@ extension AmplifyBackendClientTypes {
         public init(
             mfaMode: AmplifyBackendClientTypes.MFAMode? = nil,
             settings: AmplifyBackendClientTypes.Settings? = nil
-        )
-        {
+        ) {
             self.mfaMode = mfaMode
             self.settings = settings
         }
@@ -910,8 +890,7 @@ extension AmplifyBackendClientTypes {
         public init(
             clientId: Swift.String? = nil,
             clientSecret: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.clientSecret = clientSecret
         }
@@ -942,8 +921,7 @@ extension AmplifyBackendClientTypes {
             keyId: Swift.String? = nil,
             privateKey: Swift.String? = nil,
             teamId: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.keyId = keyId
             self.privateKey = privateKey
@@ -976,8 +954,7 @@ extension AmplifyBackendClientTypes {
             google: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig? = nil,
             loginWithAmazon: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig? = nil,
             signInWithApple: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig? = nil
-        )
-        {
+        ) {
             self.facebook = facebook
             self.google = google
             self.loginWithAmazon = loginWithAmazon
@@ -1019,8 +996,7 @@ extension AmplifyBackendClientTypes {
             redirectSignInURIs: [Swift.String]? = nil,
             redirectSignOutURIs: [Swift.String]? = nil,
             socialProviderSettings: AmplifyBackendClientTypes.SocialProviderSettings? = nil
-        )
-        {
+        ) {
             self.domainPrefix = domainPrefix
             self.oAuthGrantType = oAuthGrantType
             self.oAuthScopes = oAuthScopes
@@ -1044,8 +1020,7 @@ extension AmplifyBackendClientTypes {
         public init(
             additionalConstraints: [AmplifyBackendClientTypes.AdditionalConstraintsElement]? = nil,
             minimumLength: Swift.Double? = nil
-        )
-        {
+        ) {
             self.additionalConstraints = additionalConstraints
             self.minimumLength = minimumLength
         }
@@ -1177,8 +1152,7 @@ extension AmplifyBackendClientTypes {
             deliveryMethod: AmplifyBackendClientTypes.DeliveryMethod? = nil,
             emailSettings: AmplifyBackendClientTypes.EmailSettings? = nil,
             smsSettings: AmplifyBackendClientTypes.SmsSettings? = nil
-        )
-        {
+        ) {
             self.deliveryMethod = deliveryMethod
             self.emailSettings = emailSettings
             self.smsSettings = smsSettings
@@ -1224,8 +1198,7 @@ extension AmplifyBackendClientTypes {
             signInMethod: AmplifyBackendClientTypes.SignInMethod? = nil,
             userPoolName: Swift.String? = nil,
             verificationMessage: AmplifyBackendClientTypes.CreateBackendAuthVerificationMessageConfig? = nil
-        )
-        {
+        ) {
             self.forgotPassword = forgotPassword
             self.mfa = mfa
             self.oAuth = oAuth
@@ -1259,8 +1232,7 @@ extension AmplifyBackendClientTypes {
             identityPoolConfigs: AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig? = nil,
             service: AmplifyBackendClientTypes.Service? = nil,
             userPoolConfigs: AmplifyBackendClientTypes.CreateBackendAuthUserPoolConfig? = nil
-        )
-        {
+        ) {
             self.authResources = authResources
             self.identityPoolConfigs = identityPoolConfigs
             self.service = service
@@ -1289,8 +1261,7 @@ public struct CreateBackendAuthInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.CreateBackendAuthResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -1319,8 +1290,7 @@ public struct CreateBackendAuthOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -1341,8 +1311,7 @@ public struct CreateBackendConfigInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         backendManagerAppId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendManagerAppId = backendManagerAppId
     }
@@ -1363,8 +1332,7 @@ public struct CreateBackendConfigOutput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         jobId: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -1449,8 +1417,7 @@ extension AmplifyBackendClientTypes {
         public init(
             authenticated: [AmplifyBackendClientTypes.AuthenticatedElement]? = nil,
             unAuthenticated: [AmplifyBackendClientTypes.UnAuthenticatedElement]? = nil
-        )
-        {
+        ) {
             self.authenticated = authenticated
             self.unAuthenticated = unAuthenticated
         }
@@ -1500,8 +1467,7 @@ extension AmplifyBackendClientTypes {
             bucketName: Swift.String? = nil,
             permissions: AmplifyBackendClientTypes.BackendStoragePermissions? = nil,
             serviceName: AmplifyBackendClientTypes.ServiceName? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.permissions = permissions
             self.serviceName = serviceName
@@ -1529,8 +1495,7 @@ public struct CreateBackendStorageInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.CreateBackendStorageResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -1553,8 +1518,7 @@ public struct CreateBackendStorageOutput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         jobId: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -1569,8 +1533,7 @@ public struct CreateTokenInput: Swift.Sendable {
 
     public init(
         appId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
     }
 }
@@ -1590,8 +1553,7 @@ public struct CreateTokenOutput: Swift.Sendable {
         challengeCode: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         ttl: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.challengeCode = challengeCode
         self.sessionId = sessionId
@@ -1610,8 +1572,7 @@ public struct DeleteBackendInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
     }
@@ -1638,8 +1599,7 @@ public struct DeleteBackendOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -1668,8 +1628,7 @@ public struct DeleteBackendAPIInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.BackendAPIResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -1698,8 +1657,7 @@ public struct DeleteBackendAPIOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -1725,8 +1683,7 @@ public struct DeleteBackendAuthInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceName = resourceName
@@ -1754,8 +1711,7 @@ public struct DeleteBackendAuthOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -1785,8 +1741,7 @@ public struct DeleteBackendStorageInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceName: Swift.String? = nil,
         serviceName: AmplifyBackendClientTypes.ServiceName? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceName = resourceName
@@ -1809,8 +1764,7 @@ public struct DeleteBackendStorageOutput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         jobId: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -1829,8 +1783,7 @@ public struct DeleteTokenInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.sessionId = sessionId
     }
@@ -1842,8 +1795,7 @@ public struct DeleteTokenOutput: Swift.Sendable {
 
     public init(
         isSuccess: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.isSuccess = isSuccess
     }
 }
@@ -1864,8 +1816,7 @@ public struct GenerateBackendAPIModelsInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceName = resourceName
@@ -1893,8 +1844,7 @@ public struct GenerateBackendAPIModelsOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -1915,8 +1865,7 @@ public struct GetBackendInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
     }
@@ -1946,8 +1895,7 @@ public struct GetBackendOutput: Swift.Sendable {
         backendEnvironmentList: [Swift.String]? = nil,
         backendEnvironmentName: Swift.String? = nil,
         error: Swift.String? = nil
-    )
-    {
+    ) {
         self.amplifyFeatureFlags = amplifyFeatureFlags
         self.amplifyMetaConfig = amplifyMetaConfig
         self.appId = appId
@@ -1977,8 +1925,7 @@ public struct GetBackendAPIInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.BackendAPIResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -2004,8 +1951,7 @@ public struct GetBackendAPIOutput: Swift.Sendable {
         error: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.BackendAPIResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -2030,8 +1976,7 @@ public struct GetBackendAPIModelsInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceName = resourceName
@@ -2079,8 +2024,7 @@ public struct GetBackendAPIModelsOutput: Swift.Sendable {
         modelIntrospectionSchema: Swift.String? = nil,
         models: Swift.String? = nil,
         status: AmplifyBackendClientTypes.Status? = nil
-    )
-    {
+    ) {
         self.modelIntrospectionSchema = modelIntrospectionSchema
         self.models = models
         self.status = status
@@ -2103,8 +2047,7 @@ public struct GetBackendAuthInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceName = resourceName
@@ -2129,8 +2072,7 @@ public struct GetBackendAuthOutput: Swift.Sendable {
         error: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.CreateBackendAuthResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -2154,8 +2096,7 @@ public struct GetBackendJobInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -2189,8 +2130,7 @@ public struct GetBackendJobOutput: Swift.Sendable {
         operation: Swift.String? = nil,
         status: Swift.String? = nil,
         updateTime: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.createTime = createTime
@@ -2218,8 +2158,7 @@ public struct GetBackendStorageInput: Swift.Sendable {
         appId: Swift.String? = nil,
         backendEnvironmentName: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceName = resourceName
@@ -2246,8 +2185,7 @@ extension AmplifyBackendClientTypes {
             imported: Swift.Bool? = nil,
             permissions: AmplifyBackendClientTypes.BackendStoragePermissions? = nil,
             serviceName: AmplifyBackendClientTypes.ServiceName? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.imported = imported
             self.permissions = permissions
@@ -2271,8 +2209,7 @@ public struct GetBackendStorageOutput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.GetBackendStorageResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -2291,8 +2228,7 @@ public struct GetTokenInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.sessionId = sessionId
     }
@@ -2313,8 +2249,7 @@ public struct GetTokenOutput: Swift.Sendable {
         challengeCode: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         ttl: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.challengeCode = challengeCode
         self.sessionId = sessionId
@@ -2349,8 +2284,7 @@ public struct ImportBackendAuthInput: Swift.Sendable {
         nativeClientId: Swift.String? = nil,
         userPoolId: Swift.String? = nil,
         webClientId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.identityPoolId = identityPoolId
@@ -2381,8 +2315,7 @@ public struct ImportBackendAuthOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -2411,8 +2344,7 @@ public struct ImportBackendStorageInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         bucketName: Swift.String? = nil,
         serviceName: AmplifyBackendClientTypes.ServiceName? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.bucketName = bucketName
@@ -2435,8 +2367,7 @@ public struct ImportBackendStorageOutput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         jobId: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -2471,8 +2402,7 @@ public struct ListBackendJobsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -2515,8 +2445,7 @@ extension AmplifyBackendClientTypes {
             operation: Swift.String? = nil,
             status: Swift.String? = nil,
             updateTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.appId = appId
             self.backendEnvironmentName = backendEnvironmentName
             self.createTime = createTime
@@ -2538,8 +2467,7 @@ public struct ListBackendJobsOutput: Swift.Sendable {
     public init(
         jobs: [AmplifyBackendClientTypes.BackendJobRespObj]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -2552,8 +2480,7 @@ public struct ListS3BucketsInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -2570,8 +2497,7 @@ extension AmplifyBackendClientTypes {
         public init(
             creationDate: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.name = name
         }
@@ -2587,8 +2513,7 @@ public struct ListS3BucketsOutput: Swift.Sendable {
     public init(
         buckets: [AmplifyBackendClientTypes.S3BucketInfo]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.buckets = buckets
         self.nextToken = nextToken
     }
@@ -2605,8 +2530,7 @@ public struct RemoveAllBackendsInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         cleanAmplifyApp: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.cleanAmplifyApp = cleanAmplifyApp
     }
@@ -2630,8 +2554,7 @@ public struct RemoveAllBackendsOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.error = error
         self.jobId = jobId
@@ -2647,8 +2570,7 @@ public struct RemoveBackendConfigInput: Swift.Sendable {
 
     public init(
         appId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
     }
 }
@@ -2659,8 +2581,7 @@ public struct RemoveBackendConfigOutput: Swift.Sendable {
 
     public init(
         error: Swift.String? = nil
-    )
-    {
+    ) {
         self.error = error
     }
 }
@@ -2684,8 +2605,7 @@ public struct UpdateBackendAPIInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.BackendAPIResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -2714,8 +2634,7 @@ public struct UpdateBackendAPIOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -2734,8 +2653,7 @@ extension AmplifyBackendClientTypes {
 
         public init(
             unauthenticatedLogin: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.unauthenticatedLogin = unauthenticatedLogin
         }
     }
@@ -2756,8 +2674,7 @@ extension AmplifyBackendClientTypes {
             deliveryMethod: AmplifyBackendClientTypes.DeliveryMethod? = nil,
             emailSettings: AmplifyBackendClientTypes.EmailSettings? = nil,
             smsSettings: AmplifyBackendClientTypes.SmsSettings? = nil
-        )
-        {
+        ) {
             self.deliveryMethod = deliveryMethod
             self.emailSettings = emailSettings
             self.smsSettings = smsSettings
@@ -2782,8 +2699,7 @@ extension AmplifyBackendClientTypes {
         public init(
             mfaMode: AmplifyBackendClientTypes.MFAMode? = nil,
             settings: AmplifyBackendClientTypes.Settings? = nil
-        )
-        {
+        ) {
             self.mfaMode = mfaMode
             self.settings = settings
         }
@@ -2814,8 +2730,7 @@ extension AmplifyBackendClientTypes {
             redirectSignInURIs: [Swift.String]? = nil,
             redirectSignOutURIs: [Swift.String]? = nil,
             socialProviderSettings: AmplifyBackendClientTypes.SocialProviderSettings? = nil
-        )
-        {
+        ) {
             self.domainPrefix = domainPrefix
             self.oAuthGrantType = oAuthGrantType
             self.oAuthScopes = oAuthScopes
@@ -2838,8 +2753,7 @@ extension AmplifyBackendClientTypes {
         public init(
             additionalConstraints: [AmplifyBackendClientTypes.AdditionalConstraintsElement]? = nil,
             minimumLength: Swift.Double? = nil
-        )
-        {
+        ) {
             self.additionalConstraints = additionalConstraints
             self.minimumLength = minimumLength
         }
@@ -2862,8 +2776,7 @@ extension AmplifyBackendClientTypes {
             deliveryMethod: AmplifyBackendClientTypes.DeliveryMethod? = nil,
             emailSettings: AmplifyBackendClientTypes.EmailSettings? = nil,
             smsSettings: AmplifyBackendClientTypes.SmsSettings? = nil
-        )
-        {
+        ) {
             self.deliveryMethod = deliveryMethod
             self.emailSettings = emailSettings
             self.smsSettings = smsSettings
@@ -2897,8 +2810,7 @@ extension AmplifyBackendClientTypes {
             oAuth: AmplifyBackendClientTypes.UpdateBackendAuthOAuthConfig? = nil,
             passwordPolicy: AmplifyBackendClientTypes.UpdateBackendAuthPasswordPolicyConfig? = nil,
             verificationMessage: AmplifyBackendClientTypes.UpdateBackendAuthVerificationMessageConfig? = nil
-        )
-        {
+        ) {
             self.forgotPassword = forgotPassword
             self.mfa = mfa
             self.oAuth = oAuth
@@ -2929,8 +2841,7 @@ extension AmplifyBackendClientTypes {
             identityPoolConfigs: AmplifyBackendClientTypes.UpdateBackendAuthIdentityPoolConfig? = nil,
             service: AmplifyBackendClientTypes.Service? = nil,
             userPoolConfigs: AmplifyBackendClientTypes.UpdateBackendAuthUserPoolConfig? = nil
-        )
-        {
+        ) {
             self.authResources = authResources
             self.identityPoolConfigs = identityPoolConfigs
             self.service = service
@@ -2959,8 +2870,7 @@ public struct UpdateBackendAuthInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.UpdateBackendAuthResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -2989,8 +2899,7 @@ public struct UpdateBackendAuthOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.error = error
@@ -3018,8 +2927,7 @@ extension AmplifyBackendClientTypes {
             awsCognitoRegion: Swift.String? = nil,
             awsUserPoolsId: Swift.String? = nil,
             awsUserPoolsWebClientId: Swift.String? = nil
-        )
-        {
+        ) {
             self.awsCognitoIdentityPoolId = awsCognitoIdentityPoolId
             self.awsCognitoRegion = awsCognitoRegion
             self.awsUserPoolsId = awsUserPoolsId
@@ -3039,8 +2947,7 @@ public struct UpdateBackendConfigInput: Swift.Sendable {
     public init(
         appId: Swift.String? = nil,
         loginAuthConfig: AmplifyBackendClientTypes.LoginAuthConfigReqObj? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.loginAuthConfig = loginAuthConfig
     }
@@ -3061,8 +2968,7 @@ public struct UpdateBackendConfigOutput: Swift.Sendable {
         backendManagerAppId: Swift.String? = nil,
         error: Swift.String? = nil,
         loginAuthConfig: AmplifyBackendClientTypes.LoginAuthConfigReqObj? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendManagerAppId = backendManagerAppId
         self.error = error
@@ -3092,8 +2998,7 @@ public struct UpdateBackendJobInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         operation: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -3129,8 +3034,7 @@ public struct UpdateBackendJobOutput: Swift.Sendable {
         operation: Swift.String? = nil,
         status: Swift.String? = nil,
         updateTime: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.createTime = createTime
@@ -3156,8 +3060,7 @@ extension AmplifyBackendClientTypes {
         public init(
             permissions: AmplifyBackendClientTypes.BackendStoragePermissions? = nil,
             serviceName: AmplifyBackendClientTypes.ServiceName? = nil
-        )
-        {
+        ) {
             self.permissions = permissions
             self.serviceName = serviceName
         }
@@ -3184,8 +3087,7 @@ public struct UpdateBackendStorageInput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         resourceConfig: AmplifyBackendClientTypes.UpdateBackendStorageResourceConfig? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.resourceConfig = resourceConfig
@@ -3208,8 +3110,7 @@ public struct UpdateBackendStorageOutput: Swift.Sendable {
         backendEnvironmentName: Swift.String? = nil,
         jobId: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.appId = appId
         self.backendEnvironmentName = backendEnvironmentName
         self.jobId = jobId
@@ -4307,7 +4208,7 @@ enum CloneBackendOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4324,7 +4225,7 @@ enum CreateBackendOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4341,7 +4242,7 @@ enum CreateBackendAPIOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4358,7 +4259,7 @@ enum CreateBackendAuthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4375,7 +4276,7 @@ enum CreateBackendConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4392,7 +4293,7 @@ enum CreateBackendStorageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4409,7 +4310,7 @@ enum CreateTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4426,7 +4327,7 @@ enum DeleteBackendOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4443,7 +4344,7 @@ enum DeleteBackendAPIOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4460,7 +4361,7 @@ enum DeleteBackendAuthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4477,7 +4378,7 @@ enum DeleteBackendStorageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4494,7 +4395,7 @@ enum DeleteTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4511,7 +4412,7 @@ enum GenerateBackendAPIModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4528,7 +4429,7 @@ enum GetBackendOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4545,7 +4446,7 @@ enum GetBackendAPIOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4562,7 +4463,7 @@ enum GetBackendAPIModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4579,7 +4480,7 @@ enum GetBackendAuthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4596,7 +4497,7 @@ enum GetBackendJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4613,7 +4514,7 @@ enum GetBackendStorageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4630,7 +4531,7 @@ enum GetTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4647,7 +4548,7 @@ enum ImportBackendAuthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4664,7 +4565,7 @@ enum ImportBackendStorageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4681,7 +4582,7 @@ enum ListBackendJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4698,7 +4599,7 @@ enum ListS3BucketsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4715,7 +4616,7 @@ enum RemoveAllBackendsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4732,7 +4633,7 @@ enum RemoveBackendConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4749,7 +4650,7 @@ enum UpdateBackendAPIOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4766,7 +4667,7 @@ enum UpdateBackendAuthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4783,7 +4684,7 @@ enum UpdateBackendConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4800,7 +4701,7 @@ enum UpdateBackendJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4817,7 +4718,7 @@ enum UpdateBackendStorageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -4829,9 +4730,22 @@ enum UpdateBackendStorageOutputError {
     }
 }
 
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension GatewayTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> GatewayTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> GatewayTimeoutException {
         let reader = baseError.errorBodyReader
         var value = GatewayTimeoutException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4844,7 +4758,7 @@ extension GatewayTimeoutException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4856,22 +4770,9 @@ extension NotFoundException {
     }
 }
 
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.limitType = try reader["limitType"].readIfPresent()
@@ -4879,48 +4780,6 @@ extension TooManyRequestsException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.BackendAPIResourceConfig {
-
-    static func write(value: AmplifyBackendClientTypes.BackendAPIResourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalAuthTypes"].writeList(value.additionalAuthTypes, memberWritingClosure: AmplifyBackendClientTypes.BackendAPIAuthType.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["apiName"].write(value.apiName)
-        try writer["conflictResolution"].write(value.conflictResolution, with: AmplifyBackendClientTypes.BackendAPIConflictResolution.write(value:to:))
-        try writer["defaultAuthType"].write(value.defaultAuthType, with: AmplifyBackendClientTypes.BackendAPIAuthType.write(value:to:))
-        try writer["service"].write(value.service)
-        try writer["transformSchema"].write(value.transformSchema)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAPIResourceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.BackendAPIResourceConfig()
-        value.additionalAuthTypes = try reader["additionalAuthTypes"].readListIfPresent(memberReadingClosure: AmplifyBackendClientTypes.BackendAPIAuthType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.apiName = try reader["apiName"].readIfPresent()
-        value.conflictResolution = try reader["conflictResolution"].readIfPresent(with: AmplifyBackendClientTypes.BackendAPIConflictResolution.read(from:))
-        value.defaultAuthType = try reader["defaultAuthType"].readIfPresent(with: AmplifyBackendClientTypes.BackendAPIAuthType.read(from:))
-        value.service = try reader["service"].readIfPresent()
-        value.transformSchema = try reader["transformSchema"].readIfPresent()
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.BackendAPIAuthType {
-
-    static func write(value: AmplifyBackendClientTypes.BackendAPIAuthType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mode"].write(value.mode)
-        try writer["settings"].write(value.settings, with: AmplifyBackendClientTypes.BackendAPIAppSyncAuthSettings.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAPIAuthType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.BackendAPIAuthType()
-        value.mode = try reader["mode"].readIfPresent()
-        value.settings = try reader["settings"].readIfPresent(with: AmplifyBackendClientTypes.BackendAPIAppSyncAuthSettings.read(from:))
         return value
     }
 }
@@ -4954,6 +4813,23 @@ extension AmplifyBackendClientTypes.BackendAPIAppSyncAuthSettings {
     }
 }
 
+extension AmplifyBackendClientTypes.BackendAPIAuthType {
+
+    static func write(value: AmplifyBackendClientTypes.BackendAPIAuthType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mode"].write(value.mode)
+        try writer["settings"].write(value.settings, with: AmplifyBackendClientTypes.BackendAPIAppSyncAuthSettings.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAPIAuthType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.BackendAPIAuthType()
+        value.mode = try reader["mode"].readIfPresent()
+        value.settings = try reader["settings"].readIfPresent(with: AmplifyBackendClientTypes.BackendAPIAppSyncAuthSettings.read(from:))
+        return value
+    }
+}
+
 extension AmplifyBackendClientTypes.BackendAPIConflictResolution {
 
     static func write(value: AmplifyBackendClientTypes.BackendAPIConflictResolution?, to writer: SmithyJSON.Writer) throws {
@@ -4965,6 +4841,198 @@ extension AmplifyBackendClientTypes.BackendAPIConflictResolution {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = AmplifyBackendClientTypes.BackendAPIConflictResolution()
         value.resolutionStrategy = try reader["resolutionStrategy"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.BackendAPIResourceConfig {
+
+    static func write(value: AmplifyBackendClientTypes.BackendAPIResourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalAuthTypes"].writeList(value.additionalAuthTypes, memberWritingClosure: AmplifyBackendClientTypes.BackendAPIAuthType.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["apiName"].write(value.apiName)
+        try writer["conflictResolution"].write(value.conflictResolution, with: AmplifyBackendClientTypes.BackendAPIConflictResolution.write(value:to:))
+        try writer["defaultAuthType"].write(value.defaultAuthType, with: AmplifyBackendClientTypes.BackendAPIAuthType.write(value:to:))
+        try writer["service"].write(value.service)
+        try writer["transformSchema"].write(value.transformSchema)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAPIResourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.BackendAPIResourceConfig()
+        value.additionalAuthTypes = try reader["additionalAuthTypes"].readListIfPresent(memberReadingClosure: AmplifyBackendClientTypes.BackendAPIAuthType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.apiName = try reader["apiName"].readIfPresent()
+        value.conflictResolution = try reader["conflictResolution"].readIfPresent(with: AmplifyBackendClientTypes.BackendAPIConflictResolution.read(from:))
+        value.defaultAuthType = try reader["defaultAuthType"].readIfPresent(with: AmplifyBackendClientTypes.BackendAPIAuthType.read(from:))
+        value.service = try reader["service"].readIfPresent()
+        value.transformSchema = try reader["transformSchema"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.BackendAuthAppleProviderConfig {
+
+    static func write(value: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["client_id"].write(value.clientId)
+        try writer["key_id"].write(value.keyId)
+        try writer["private_key"].write(value.privateKey)
+        try writer["team_id"].write(value.teamId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAuthAppleProviderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.BackendAuthAppleProviderConfig()
+        value.clientId = try reader["client_id"].readIfPresent()
+        value.keyId = try reader["key_id"].readIfPresent()
+        value.privateKey = try reader["private_key"].readIfPresent()
+        value.teamId = try reader["team_id"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.BackendAuthSocialProviderConfig {
+
+    static func write(value: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["client_id"].write(value.clientId)
+        try writer["client_secret"].write(value.clientSecret)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAuthSocialProviderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.BackendAuthSocialProviderConfig()
+        value.clientId = try reader["client_id"].readIfPresent()
+        value.clientSecret = try reader["client_secret"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.BackendJobRespObj {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendJobRespObj {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.BackendJobRespObj()
+        value.appId = try reader["appId"].readIfPresent() ?? ""
+        value.backendEnvironmentName = try reader["backendEnvironmentName"].readIfPresent() ?? ""
+        value.createTime = try reader["createTime"].readIfPresent()
+        value.error = try reader["error"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.operation = try reader["operation"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.updateTime = try reader["updateTime"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.BackendStoragePermissions {
+
+    static func write(value: AmplifyBackendClientTypes.BackendStoragePermissions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authenticated"].writeList(value.authenticated, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.AuthenticatedElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["unAuthenticated"].writeList(value.unAuthenticated, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.UnAuthenticatedElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendStoragePermissions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.BackendStoragePermissions()
+        value.authenticated = try reader["authenticated"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.AuthenticatedElement>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.unAuthenticated = try reader["unAuthenticated"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.UnAuthenticatedElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig {
+
+    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deliveryMethod"].write(value.deliveryMethod)
+        try writer["emailSettings"].write(value.emailSettings, with: AmplifyBackendClientTypes.EmailSettings.write(value:to:))
+        try writer["smsSettings"].write(value.smsSettings, with: AmplifyBackendClientTypes.SmsSettings.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig()
+        value.deliveryMethod = try reader["deliveryMethod"].readIfPresent() ?? .sdkUnknown("")
+        value.emailSettings = try reader["emailSettings"].readIfPresent(with: AmplifyBackendClientTypes.EmailSettings.read(from:))
+        value.smsSettings = try reader["smsSettings"].readIfPresent(with: AmplifyBackendClientTypes.SmsSettings.read(from:))
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig {
+
+    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["identityPoolName"].write(value.identityPoolName)
+        try writer["unauthenticatedLogin"].write(value.unauthenticatedLogin)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig()
+        value.identityPoolName = try reader["identityPoolName"].readIfPresent() ?? ""
+        value.unauthenticatedLogin = try reader["unauthenticatedLogin"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.CreateBackendAuthMFAConfig {
+
+    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthMFAConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MFAMode"].write(value.mfaMode)
+        try writer["settings"].write(value.settings, with: AmplifyBackendClientTypes.Settings.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthMFAConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.CreateBackendAuthMFAConfig()
+        value.mfaMode = try reader["MFAMode"].readIfPresent() ?? .sdkUnknown("")
+        value.settings = try reader["settings"].readIfPresent(with: AmplifyBackendClientTypes.Settings.read(from:))
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig {
+
+    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["domainPrefix"].write(value.domainPrefix)
+        try writer["oAuthGrantType"].write(value.oAuthGrantType)
+        try writer["oAuthScopes"].writeList(value.oAuthScopes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.OAuthScopesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["redirectSignInURIs"].writeList(value.redirectSignInURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["redirectSignOutURIs"].writeList(value.redirectSignOutURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["socialProviderSettings"].write(value.socialProviderSettings, with: AmplifyBackendClientTypes.SocialProviderSettings.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig()
+        value.domainPrefix = try reader["domainPrefix"].readIfPresent()
+        value.oAuthGrantType = try reader["oAuthGrantType"].readIfPresent() ?? .sdkUnknown("")
+        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.OAuthScopesElement>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.redirectSignInURIs = try reader["redirectSignInURIs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.redirectSignOutURIs = try reader["redirectSignOutURIs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.socialProviderSettings = try reader["socialProviderSettings"].readIfPresent(with: AmplifyBackendClientTypes.SocialProviderSettings.read(from:))
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig {
+
+    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalConstraints"].writeList(value.additionalConstraints, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.AdditionalConstraintsElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["minimumLength"].write(value.minimumLength)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig()
+        value.additionalConstraints = try reader["additionalConstraints"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.AdditionalConstraintsElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.minimumLength = try reader["minimumLength"].readIfPresent() ?? 0.0
         return value
     }
 }
@@ -5038,18 +5106,13 @@ extension AmplifyBackendClientTypes.CreateBackendAuthVerificationMessageConfig {
     }
 }
 
-extension AmplifyBackendClientTypes.SmsSettings {
+extension AmplifyBackendClientTypes.CreateBackendStorageResourceConfig {
 
-    static func write(value: AmplifyBackendClientTypes.SmsSettings?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AmplifyBackendClientTypes.CreateBackendStorageResourceConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["smsMessage"].write(value.smsMessage)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.SmsSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.SmsSettings()
-        value.smsMessage = try reader["smsMessage"].readIfPresent()
-        return value
+        try writer["bucketName"].write(value.bucketName)
+        try writer["permissions"].write(value.permissions, with: AmplifyBackendClientTypes.BackendStoragePermissions.write(value:to:))
+        try writer["serviceName"].write(value.serviceName)
     }
 }
 
@@ -5070,177 +5133,6 @@ extension AmplifyBackendClientTypes.EmailSettings {
     }
 }
 
-extension AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig {
-
-    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalConstraints"].writeList(value.additionalConstraints, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.AdditionalConstraintsElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["minimumLength"].write(value.minimumLength)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.CreateBackendAuthPasswordPolicyConfig()
-        value.additionalConstraints = try reader["additionalConstraints"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.AdditionalConstraintsElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.minimumLength = try reader["minimumLength"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig {
-
-    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["domainPrefix"].write(value.domainPrefix)
-        try writer["oAuthGrantType"].write(value.oAuthGrantType)
-        try writer["oAuthScopes"].writeList(value.oAuthScopes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.OAuthScopesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["redirectSignInURIs"].writeList(value.redirectSignInURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["redirectSignOutURIs"].writeList(value.redirectSignOutURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["socialProviderSettings"].write(value.socialProviderSettings, with: AmplifyBackendClientTypes.SocialProviderSettings.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.CreateBackendAuthOAuthConfig()
-        value.domainPrefix = try reader["domainPrefix"].readIfPresent()
-        value.oAuthGrantType = try reader["oAuthGrantType"].readIfPresent() ?? .sdkUnknown("")
-        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.OAuthScopesElement>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.redirectSignInURIs = try reader["redirectSignInURIs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.redirectSignOutURIs = try reader["redirectSignOutURIs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.socialProviderSettings = try reader["socialProviderSettings"].readIfPresent(with: AmplifyBackendClientTypes.SocialProviderSettings.read(from:))
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.SocialProviderSettings {
-
-    static func write(value: AmplifyBackendClientTypes.SocialProviderSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Facebook"].write(value.facebook, with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.write(value:to:))
-        try writer["Google"].write(value.google, with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.write(value:to:))
-        try writer["LoginWithAmazon"].write(value.loginWithAmazon, with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.write(value:to:))
-        try writer["SignInWithApple"].write(value.signInWithApple, with: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.SocialProviderSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.SocialProviderSettings()
-        value.facebook = try reader["Facebook"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.read(from:))
-        value.google = try reader["Google"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.read(from:))
-        value.loginWithAmazon = try reader["LoginWithAmazon"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.read(from:))
-        value.signInWithApple = try reader["SignInWithApple"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig.read(from:))
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.BackendAuthAppleProviderConfig {
-
-    static func write(value: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["client_id"].write(value.clientId)
-        try writer["key_id"].write(value.keyId)
-        try writer["private_key"].write(value.privateKey)
-        try writer["team_id"].write(value.teamId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAuthAppleProviderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.BackendAuthAppleProviderConfig()
-        value.clientId = try reader["client_id"].readIfPresent()
-        value.keyId = try reader["key_id"].readIfPresent()
-        value.privateKey = try reader["private_key"].readIfPresent()
-        value.teamId = try reader["team_id"].readIfPresent()
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.BackendAuthSocialProviderConfig {
-
-    static func write(value: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["client_id"].write(value.clientId)
-        try writer["client_secret"].write(value.clientSecret)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendAuthSocialProviderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.BackendAuthSocialProviderConfig()
-        value.clientId = try reader["client_id"].readIfPresent()
-        value.clientSecret = try reader["client_secret"].readIfPresent()
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.CreateBackendAuthMFAConfig {
-
-    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthMFAConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MFAMode"].write(value.mfaMode)
-        try writer["settings"].write(value.settings, with: AmplifyBackendClientTypes.Settings.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthMFAConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.CreateBackendAuthMFAConfig()
-        value.mfaMode = try reader["MFAMode"].readIfPresent() ?? .sdkUnknown("")
-        value.settings = try reader["settings"].readIfPresent(with: AmplifyBackendClientTypes.Settings.read(from:))
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.Settings {
-
-    static func write(value: AmplifyBackendClientTypes.Settings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mfaTypes"].writeList(value.mfaTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.MfaTypesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["smsMessage"].write(value.smsMessage)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.Settings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.Settings()
-        value.mfaTypes = try reader["mfaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.MfaTypesElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.smsMessage = try reader["smsMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig {
-
-    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deliveryMethod"].write(value.deliveryMethod)
-        try writer["emailSettings"].write(value.emailSettings, with: AmplifyBackendClientTypes.EmailSettings.write(value:to:))
-        try writer["smsSettings"].write(value.smsSettings, with: AmplifyBackendClientTypes.SmsSettings.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.CreateBackendAuthForgotPasswordConfig()
-        value.deliveryMethod = try reader["deliveryMethod"].readIfPresent() ?? .sdkUnknown("")
-        value.emailSettings = try reader["emailSettings"].readIfPresent(with: AmplifyBackendClientTypes.EmailSettings.read(from:))
-        value.smsSettings = try reader["smsSettings"].readIfPresent(with: AmplifyBackendClientTypes.SmsSettings.read(from:))
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig {
-
-    static func write(value: AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["identityPoolName"].write(value.identityPoolName)
-        try writer["unauthenticatedLogin"].write(value.unauthenticatedLogin)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.CreateBackendAuthIdentityPoolConfig()
-        value.identityPoolName = try reader["identityPoolName"].readIfPresent() ?? ""
-        value.unauthenticatedLogin = try reader["unauthenticatedLogin"].readIfPresent() ?? false
-        return value
-    }
-}
-
 extension AmplifyBackendClientTypes.GetBackendStorageResourceConfig {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.GetBackendStorageResourceConfig {
@@ -5250,51 +5142,6 @@ extension AmplifyBackendClientTypes.GetBackendStorageResourceConfig {
         value.imported = try reader["imported"].readIfPresent() ?? false
         value.permissions = try reader["permissions"].readIfPresent(with: AmplifyBackendClientTypes.BackendStoragePermissions.read(from:))
         value.serviceName = try reader["serviceName"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.BackendStoragePermissions {
-
-    static func write(value: AmplifyBackendClientTypes.BackendStoragePermissions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["authenticated"].writeList(value.authenticated, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.AuthenticatedElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["unAuthenticated"].writeList(value.unAuthenticated, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.UnAuthenticatedElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendStoragePermissions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.BackendStoragePermissions()
-        value.authenticated = try reader["authenticated"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.AuthenticatedElement>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.unAuthenticated = try reader["unAuthenticated"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.UnAuthenticatedElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.BackendJobRespObj {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.BackendJobRespObj {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.BackendJobRespObj()
-        value.appId = try reader["appId"].readIfPresent() ?? ""
-        value.backendEnvironmentName = try reader["backendEnvironmentName"].readIfPresent() ?? ""
-        value.createTime = try reader["createTime"].readIfPresent()
-        value.error = try reader["error"].readIfPresent()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.operation = try reader["operation"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.updateTime = try reader["updateTime"].readIfPresent()
-        return value
-    }
-}
-
-extension AmplifyBackendClientTypes.S3BucketInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.S3BucketInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmplifyBackendClientTypes.S3BucketInfo()
-        value.creationDate = try reader["creationDate"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
         return value
     }
 }
@@ -5328,13 +5175,116 @@ extension AmplifyBackendClientTypes.ResourceConfig {
     }
 }
 
-extension AmplifyBackendClientTypes.CreateBackendStorageResourceConfig {
+extension AmplifyBackendClientTypes.S3BucketInfo {
 
-    static func write(value: AmplifyBackendClientTypes.CreateBackendStorageResourceConfig?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.S3BucketInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.S3BucketInfo()
+        value.creationDate = try reader["creationDate"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.Settings {
+
+    static func write(value: AmplifyBackendClientTypes.Settings?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["permissions"].write(value.permissions, with: AmplifyBackendClientTypes.BackendStoragePermissions.write(value:to:))
-        try writer["serviceName"].write(value.serviceName)
+        try writer["mfaTypes"].writeList(value.mfaTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.MfaTypesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["smsMessage"].write(value.smsMessage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.Settings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.Settings()
+        value.mfaTypes = try reader["mfaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AmplifyBackendClientTypes.MfaTypesElement>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.smsMessage = try reader["smsMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.SmsSettings {
+
+    static func write(value: AmplifyBackendClientTypes.SmsSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["smsMessage"].write(value.smsMessage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.SmsSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.SmsSettings()
+        value.smsMessage = try reader["smsMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.SocialProviderSettings {
+
+    static func write(value: AmplifyBackendClientTypes.SocialProviderSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Facebook"].write(value.facebook, with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.write(value:to:))
+        try writer["Google"].write(value.google, with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.write(value:to:))
+        try writer["LoginWithAmazon"].write(value.loginWithAmazon, with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.write(value:to:))
+        try writer["SignInWithApple"].write(value.signInWithApple, with: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmplifyBackendClientTypes.SocialProviderSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmplifyBackendClientTypes.SocialProviderSettings()
+        value.facebook = try reader["Facebook"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.read(from:))
+        value.google = try reader["Google"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.read(from:))
+        value.loginWithAmazon = try reader["LoginWithAmazon"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthSocialProviderConfig.read(from:))
+        value.signInWithApple = try reader["SignInWithApple"].readIfPresent(with: AmplifyBackendClientTypes.BackendAuthAppleProviderConfig.read(from:))
+        return value
+    }
+}
+
+extension AmplifyBackendClientTypes.UpdateBackendAuthForgotPasswordConfig {
+
+    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthForgotPasswordConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deliveryMethod"].write(value.deliveryMethod)
+        try writer["emailSettings"].write(value.emailSettings, with: AmplifyBackendClientTypes.EmailSettings.write(value:to:))
+        try writer["smsSettings"].write(value.smsSettings, with: AmplifyBackendClientTypes.SmsSettings.write(value:to:))
+    }
+}
+
+extension AmplifyBackendClientTypes.UpdateBackendAuthIdentityPoolConfig {
+
+    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthIdentityPoolConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["unauthenticatedLogin"].write(value.unauthenticatedLogin)
+    }
+}
+
+extension AmplifyBackendClientTypes.UpdateBackendAuthMFAConfig {
+
+    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthMFAConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MFAMode"].write(value.mfaMode)
+        try writer["settings"].write(value.settings, with: AmplifyBackendClientTypes.Settings.write(value:to:))
+    }
+}
+
+extension AmplifyBackendClientTypes.UpdateBackendAuthOAuthConfig {
+
+    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthOAuthConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["domainPrefix"].write(value.domainPrefix)
+        try writer["oAuthGrantType"].write(value.oAuthGrantType)
+        try writer["oAuthScopes"].writeList(value.oAuthScopes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.OAuthScopesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["redirectSignInURIs"].writeList(value.redirectSignInURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["redirectSignOutURIs"].writeList(value.redirectSignOutURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["socialProviderSettings"].write(value.socialProviderSettings, with: AmplifyBackendClientTypes.SocialProviderSettings.write(value:to:))
+    }
+}
+
+extension AmplifyBackendClientTypes.UpdateBackendAuthPasswordPolicyConfig {
+
+    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthPasswordPolicyConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalConstraints"].writeList(value.additionalConstraints, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.AdditionalConstraintsElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["minimumLength"].write(value.minimumLength)
     }
 }
 
@@ -5368,55 +5318,6 @@ extension AmplifyBackendClientTypes.UpdateBackendAuthVerificationMessageConfig {
         try writer["deliveryMethod"].write(value.deliveryMethod)
         try writer["emailSettings"].write(value.emailSettings, with: AmplifyBackendClientTypes.EmailSettings.write(value:to:))
         try writer["smsSettings"].write(value.smsSettings, with: AmplifyBackendClientTypes.SmsSettings.write(value:to:))
-    }
-}
-
-extension AmplifyBackendClientTypes.UpdateBackendAuthPasswordPolicyConfig {
-
-    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthPasswordPolicyConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalConstraints"].writeList(value.additionalConstraints, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.AdditionalConstraintsElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["minimumLength"].write(value.minimumLength)
-    }
-}
-
-extension AmplifyBackendClientTypes.UpdateBackendAuthOAuthConfig {
-
-    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthOAuthConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["domainPrefix"].write(value.domainPrefix)
-        try writer["oAuthGrantType"].write(value.oAuthGrantType)
-        try writer["oAuthScopes"].writeList(value.oAuthScopes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AmplifyBackendClientTypes.OAuthScopesElement>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["redirectSignInURIs"].writeList(value.redirectSignInURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["redirectSignOutURIs"].writeList(value.redirectSignOutURIs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["socialProviderSettings"].write(value.socialProviderSettings, with: AmplifyBackendClientTypes.SocialProviderSettings.write(value:to:))
-    }
-}
-
-extension AmplifyBackendClientTypes.UpdateBackendAuthMFAConfig {
-
-    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthMFAConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MFAMode"].write(value.mfaMode)
-        try writer["settings"].write(value.settings, with: AmplifyBackendClientTypes.Settings.write(value:to:))
-    }
-}
-
-extension AmplifyBackendClientTypes.UpdateBackendAuthForgotPasswordConfig {
-
-    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthForgotPasswordConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deliveryMethod"].write(value.deliveryMethod)
-        try writer["emailSettings"].write(value.emailSettings, with: AmplifyBackendClientTypes.EmailSettings.write(value:to:))
-        try writer["smsSettings"].write(value.smsSettings, with: AmplifyBackendClientTypes.SmsSettings.write(value:to:))
-    }
-}
-
-extension AmplifyBackendClientTypes.UpdateBackendAuthIdentityPoolConfig {
-
-    static func write(value: AmplifyBackendClientTypes.UpdateBackendAuthIdentityPoolConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["unauthenticatedLogin"].write(value.unauthenticatedLogin)
     }
 }
 

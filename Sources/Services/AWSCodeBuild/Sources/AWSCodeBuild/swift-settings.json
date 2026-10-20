@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.codebuild#CodeBuild_20161006",
+    "modelPath": "codegen/sdk-codegen/aws-models/codebuild.json"
+}

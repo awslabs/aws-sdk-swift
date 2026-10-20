@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -47,9 +47,9 @@ public struct DeleteDeploymentOutput: Swift.Sendable {
 }
 
 /// You don't have permission to perform the action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -59,14 +59,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -81,8 +80,7 @@ extension GreengrassV2ClientTypes {
 
         public init(
             thingName: Swift.String? = nil
-        )
-        {
+        ) {
             self.thingName = thingName
         }
     }
@@ -103,8 +101,7 @@ extension GreengrassV2ClientTypes {
             code: Swift.String? = nil,
             message: Swift.String? = nil,
             thingName: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.thingName = thingName
@@ -124,8 +121,7 @@ extension GreengrassV2ClientTypes {
         public init(
             associationTimestamp: Foundation.Date? = nil,
             thingName: Swift.String? = nil
-        )
-        {
+        ) {
             self.associationTimestamp = associationTimestamp
             self.thingName = thingName
         }
@@ -133,9 +129,9 @@ extension GreengrassV2ClientTypes {
 }
 
 /// IoT Greengrass can't process your request right now. Try again later.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The amount of time to wait before you retry the request.
@@ -147,15 +143,14 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -175,8 +170,7 @@ extension GreengrassV2ClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -219,9 +213,9 @@ extension GreengrassV2ClientTypes {
 }
 
 /// The request isn't valid. This can occur if your request contains malformed JSON or unsupported characters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The list of fields that failed to validate.
         public internal(set) var fields: [GreengrassV2ClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -235,16 +229,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [GreengrassV2ClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: GreengrassV2ClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -258,8 +251,7 @@ public struct AssociateServiceRoleToAccountInput: Swift.Sendable {
 
     public init(
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleArn = roleArn
     }
 }
@@ -270,16 +262,15 @@ public struct AssociateServiceRoleToAccountOutput: Swift.Sendable {
 
     public init(
         associatedAt: Swift.String? = nil
-    )
-    {
+    ) {
         self.associatedAt = associatedAt
     }
 }
 
 /// The requested resource can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource that isn't found.
@@ -295,16 +286,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -312,9 +302,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Your request exceeded a request rate quota. For example, you might have exceeded the amount of times that you can retrieve device or deployment status per second.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The code for the quota in [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html).
@@ -330,17 +320,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -358,8 +347,7 @@ public struct BatchAssociateClientDeviceWithCoreDeviceInput: Swift.Sendable {
     public init(
         coreDeviceThingName: Swift.String? = nil,
         entries: [GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceEntry]? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
         self.entries = entries
     }
@@ -371,8 +359,7 @@ public struct BatchAssociateClientDeviceWithCoreDeviceOutput: Swift.Sendable {
 
     public init(
         errorEntries: [GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceErrorEntry]? = nil
-    )
-    {
+    ) {
         self.errorEntries = errorEntries
     }
 }
@@ -387,8 +374,7 @@ extension GreengrassV2ClientTypes {
 
         public init(
             thingName: Swift.String? = nil
-        )
-        {
+        ) {
             self.thingName = thingName
         }
     }
@@ -404,8 +390,7 @@ public struct BatchDisassociateClientDeviceFromCoreDeviceInput: Swift.Sendable {
     public init(
         coreDeviceThingName: Swift.String? = nil,
         entries: [GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceEntry]? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
         self.entries = entries
     }
@@ -426,8 +411,7 @@ extension GreengrassV2ClientTypes {
             code: Swift.String? = nil,
             message: Swift.String? = nil,
             thingName: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.thingName = thingName
@@ -441,16 +425,15 @@ public struct BatchDisassociateClientDeviceFromCoreDeviceOutput: Swift.Sendable 
 
     public init(
         errorEntries: [GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry]? = nil
-    )
-    {
+    ) {
         self.errorEntries = errorEntries
     }
 }
 
 /// Your request has conflicting operations. This can occur if you're trying to perform more than one operation on the same resource at the same time.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource that conflicts with the request.
@@ -466,16 +449,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -489,8 +471,7 @@ public struct CancelDeploymentInput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -501,8 +482,7 @@ public struct CancelDeploymentOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
 }
@@ -604,8 +584,7 @@ extension GreengrassV2ClientTypes {
             message: Swift.String? = nil,
             vendorGuidance: GreengrassV2ClientTypes.VendorGuidance? = nil,
             vendorGuidanceMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.componentState = componentState
             self.errors = errors
             self.message = message
@@ -627,8 +606,7 @@ extension GreengrassV2ClientTypes {
         public init(
             attributes: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.name = name
         }
@@ -659,8 +637,7 @@ extension GreengrassV2ClientTypes {
             description: Swift.String? = nil,
             platforms: [GreengrassV2ClientTypes.ComponentPlatform]? = nil,
             publisher: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.componentVersion = componentVersion
             self.creationTimestamp = creationTimestamp
@@ -686,8 +663,7 @@ extension GreengrassV2ClientTypes {
             arn: Swift.String? = nil,
             componentName: Swift.String? = nil,
             latestVersion: GreengrassV2ClientTypes.ComponentLatestVersion? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.componentName = componentName
             self.latestVersion = latestVersion
@@ -710,8 +686,7 @@ extension GreengrassV2ClientTypes {
             componentName: Swift.String? = nil,
             componentVersion: Swift.String? = nil,
             versionRequirements: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.componentName = componentName
             self.componentVersion = componentVersion
             self.versionRequirements = versionRequirements
@@ -731,8 +706,7 @@ extension GreengrassV2ClientTypes {
         public init(
             merge: Swift.String? = nil,
             reset: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.merge = merge
             self.reset = reset
         }
@@ -787,8 +761,7 @@ extension GreengrassV2ClientTypes {
         public init(
             dependencyType: GreengrassV2ClientTypes.ComponentDependencyType? = nil,
             versionRequirement: Swift.String? = nil
-        )
-        {
+        ) {
             self.dependencyType = dependencyType
             self.versionRequirement = versionRequirement
         }
@@ -807,8 +780,7 @@ extension GreengrassV2ClientTypes {
         public init(
             cpus: Swift.Double = 0.0,
             memory: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpus = cpus
             self.memory = memory
         }
@@ -830,8 +802,7 @@ extension GreengrassV2ClientTypes {
             posixUser: Swift.String? = nil,
             systemResourceLimits: GreengrassV2ClientTypes.SystemResourceLimits? = nil,
             windowsUser: Swift.String? = nil
-        )
-        {
+        ) {
             self.posixUser = posixUser
             self.systemResourceLimits = systemResourceLimits
             self.windowsUser = windowsUser
@@ -855,8 +826,7 @@ extension GreengrassV2ClientTypes {
             componentVersion: Swift.String? = nil,
             configurationUpdate: GreengrassV2ClientTypes.ComponentConfigurationUpdate? = nil,
             runWith: GreengrassV2ClientTypes.ComponentRunWith? = nil
-        )
-        {
+        ) {
             self.componentVersion = componentVersion
             self.configurationUpdate = configurationUpdate
             self.runWith = runWith
@@ -879,8 +849,7 @@ extension GreengrassV2ClientTypes {
             arn: Swift.String? = nil,
             componentName: Swift.String? = nil,
             componentVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.componentName = componentName
             self.componentVersion = componentVersion
@@ -935,8 +904,7 @@ extension GreengrassV2ClientTypes {
             id: Swift.String? = nil,
             metadata: Swift.String? = nil,
             portNumber: Swift.Int = 0
-        )
-        {
+        ) {
             self.hostAddress = hostAddress
             self.id = id
             self.metadata = metadata
@@ -978,10 +946,20 @@ extension GreengrassV2ClientTypes {
 
     /// Contains information about a Greengrass core device, which is an IoT thing that runs the IoT Greengrass Core software.
     public struct CoreDevice: Swift.Sendable {
+        /// The computer architecture of the core device.
+        public var architecture: Swift.String?
         /// The name of the core device. This is also the name of the IoT thing.
         public var coreDeviceThingName: Swift.String?
         /// The time at which the core device's status last updated, expressed in ISO 8601 format.
         public var lastStatusUpdateTimestamp: Foundation.Date?
+        /// The operating system platform that the core device runs.
+        public var platform: Swift.String?
+        /// The runtime for the core device. The runtime can be:
+        ///
+        /// * aws_nucleus_classic
+        ///
+        /// * aws_nucleus_lite
+        public var runtime: Swift.String?
         /// The status of the core device. Core devices can have the following statuses:
         ///
         /// * HEALTHY – The IoT Greengrass Core software and all components run on the core device without issue.
@@ -990,22 +968,27 @@ extension GreengrassV2ClientTypes {
         public var status: GreengrassV2ClientTypes.CoreDeviceStatus?
 
         public init(
+            architecture: Swift.String? = nil,
             coreDeviceThingName: Swift.String? = nil,
             lastStatusUpdateTimestamp: Foundation.Date? = nil,
+            platform: Swift.String? = nil,
+            runtime: Swift.String? = nil,
             status: GreengrassV2ClientTypes.CoreDeviceStatus? = nil
-        )
-        {
+        ) {
+            self.architecture = architecture
             self.coreDeviceThingName = coreDeviceThingName
             self.lastStatusUpdateTimestamp = lastStatusUpdateTimestamp
+            self.platform = platform
+            self.runtime = runtime
             self.status = status
         }
     }
 }
 
 /// The request is already in progress. This exception occurs when you use a client token for multiple requests while IoT Greengrass is still processing an earlier request that uses the same client token.
-public struct RequestAlreadyInProgressException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RequestAlreadyInProgressException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1015,22 +998,21 @@ public struct RequestAlreadyInProgressException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Your request exceeds a service quota. For example, you might have the maximum number of components that you can create.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The code for the quota in [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html).
@@ -1050,9 +1032,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -1060,8 +1042,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -1117,8 +1098,7 @@ extension GreengrassV2ClientTypes {
         public init(
             topic: Swift.String? = nil,
             type: GreengrassV2ClientTypes.LambdaEventSourceType? = nil
-        )
-        {
+        ) {
             self.topic = topic
             self.type = type
         }
@@ -1196,11 +1176,10 @@ extension GreengrassV2ClientTypes {
         public var permission: GreengrassV2ClientTypes.LambdaFilesystemPermission?
 
         public init(
-            addGroupOwner: Swift.Bool? = false,
+            addGroupOwner: Swift.Bool? = nil,
             path: Swift.String? = nil,
             permission: GreengrassV2ClientTypes.LambdaFilesystemPermission? = nil
-        )
-        {
+        ) {
             self.addGroupOwner = addGroupOwner
             self.path = path
             self.permission = permission
@@ -1224,12 +1203,11 @@ extension GreengrassV2ClientTypes {
         public var sourcePath: Swift.String?
 
         public init(
-            addGroupOwner: Swift.Bool? = false,
+            addGroupOwner: Swift.Bool? = nil,
             destinationPath: Swift.String? = nil,
             permission: GreengrassV2ClientTypes.LambdaFilesystemPermission? = nil,
             sourcePath: Swift.String? = nil
-        )
-        {
+        ) {
             self.addGroupOwner = addGroupOwner
             self.destinationPath = destinationPath
             self.permission = permission
@@ -1253,11 +1231,10 @@ extension GreengrassV2ClientTypes {
 
         public init(
             devices: [GreengrassV2ClientTypes.LambdaDeviceMount]? = nil,
-            memorySizeInKB: Swift.Int? = 0,
-            mountROSysfs: Swift.Bool? = false,
+            memorySizeInKB: Swift.Int? = nil,
+            mountROSysfs: Swift.Bool? = nil,
             volumes: [GreengrassV2ClientTypes.LambdaVolumeMount]? = nil
-        )
-        {
+        ) {
             self.devices = devices
             self.memorySizeInKB = memorySizeInKB
             self.mountROSysfs = mountROSysfs
@@ -1307,8 +1284,7 @@ extension GreengrassV2ClientTypes {
         public init(
             containerParams: GreengrassV2ClientTypes.LambdaContainerParams? = nil,
             isolationMode: GreengrassV2ClientTypes.LambdaIsolationMode? = nil
-        )
-        {
+        ) {
             self.containerParams = containerParams
             self.isolationMode = isolationMode
         }
@@ -1355,14 +1331,13 @@ extension GreengrassV2ClientTypes {
             execArgs: [Swift.String]? = nil,
             inputPayloadEncodingType: GreengrassV2ClientTypes.LambdaInputPayloadEncodingType? = nil,
             linuxProcessParams: GreengrassV2ClientTypes.LambdaLinuxProcessParams? = nil,
-            maxIdleTimeInSeconds: Swift.Int? = 0,
-            maxInstancesCount: Swift.Int? = 0,
-            maxQueueSize: Swift.Int? = 0,
-            pinned: Swift.Bool? = false,
-            statusTimeoutInSeconds: Swift.Int? = 0,
-            timeoutInSeconds: Swift.Int? = 0
-        )
-        {
+            maxIdleTimeInSeconds: Swift.Int? = nil,
+            maxInstancesCount: Swift.Int? = nil,
+            maxQueueSize: Swift.Int? = nil,
+            pinned: Swift.Bool? = nil,
+            statusTimeoutInSeconds: Swift.Int? = nil,
+            timeoutInSeconds: Swift.Int? = nil
+        ) {
             self.environmentVariables = environmentVariables
             self.eventSources = eventSources
             self.execArgs = execArgs
@@ -1403,8 +1378,7 @@ extension GreengrassV2ClientTypes {
             componentPlatforms: [GreengrassV2ClientTypes.ComponentPlatform]? = nil,
             componentVersion: Swift.String? = nil,
             lambdaArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.componentDependencies = componentDependencies
             self.componentLambdaParameters = componentLambdaParameters
             self.componentName = componentName
@@ -1430,8 +1404,7 @@ public struct CreateComponentVersionInput: Swift.Sendable {
         inlineRecipe: Foundation.Data? = nil,
         lambdaFunction: GreengrassV2ClientTypes.LambdaFunctionRecipeSource? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.inlineRecipe = inlineRecipe
         self.lambdaFunction = lambdaFunction
@@ -1461,8 +1434,7 @@ public struct CreateComponentVersionOutput: Swift.Sendable {
         componentVersion: Swift.String? = nil,
         creationTimestamp: Foundation.Date? = nil,
         status: GreengrassV2ClientTypes.CloudComponentStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.componentName = componentName
         self.componentVersion = componentVersion
@@ -1518,9 +1490,8 @@ extension GreengrassV2ClientTypes {
 
         public init(
             action: GreengrassV2ClientTypes.DeploymentComponentUpdatePolicyAction? = nil,
-            timeoutInSeconds: Swift.Int? = 0
-        )
-        {
+            timeoutInSeconds: Swift.Int? = nil
+        ) {
             self.action = action
             self.timeoutInSeconds = timeoutInSeconds
         }
@@ -1535,9 +1506,8 @@ extension GreengrassV2ClientTypes {
         public var timeoutInSeconds: Swift.Int?
 
         public init(
-            timeoutInSeconds: Swift.Int? = 0
-        )
-        {
+            timeoutInSeconds: Swift.Int? = nil
+        ) {
             self.timeoutInSeconds = timeoutInSeconds
         }
     }
@@ -1587,8 +1557,7 @@ extension GreengrassV2ClientTypes {
             componentUpdatePolicy: GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy? = nil,
             configurationValidationPolicy: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy? = nil,
             failureHandlingPolicy: GreengrassV2ClientTypes.DeploymentFailureHandlingPolicy? = nil
-        )
-        {
+        ) {
             self.componentUpdatePolicy = componentUpdatePolicy
             self.configurationValidationPolicy = configurationValidationPolicy
             self.failureHandlingPolicy = failureHandlingPolicy
@@ -1683,8 +1652,7 @@ extension GreengrassV2ClientTypes {
             failureType: GreengrassV2ClientTypes.IoTJobExecutionFailureType? = nil,
             minNumberOfExecutedThings: Swift.Int? = nil,
             thresholdPercentage: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.action = action
             self.failureType = failureType
             self.minNumberOfExecutedThings = minNumberOfExecutedThings
@@ -1703,8 +1671,7 @@ extension GreengrassV2ClientTypes {
 
         public init(
             criteriaList: [GreengrassV2ClientTypes.IoTJobAbortCriteria]? = nil
-        )
-        {
+        ) {
             self.criteriaList = criteriaList
         }
     }
@@ -1722,8 +1689,7 @@ extension GreengrassV2ClientTypes {
         public init(
             numberOfNotifiedThings: Swift.Int? = nil,
             numberOfSucceededThings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.numberOfNotifiedThings = numberOfNotifiedThings
             self.numberOfSucceededThings = numberOfSucceededThings
         }
@@ -1748,8 +1714,7 @@ extension GreengrassV2ClientTypes {
             baseRatePerMinute: Swift.Int? = nil,
             incrementFactor: Swift.Double? = nil,
             rateIncreaseCriteria: GreengrassV2ClientTypes.IoTJobRateIncreaseCriteria? = nil
-        )
-        {
+        ) {
             self.baseRatePerMinute = baseRatePerMinute
             self.incrementFactor = incrementFactor
             self.rateIncreaseCriteria = rateIncreaseCriteria
@@ -1769,8 +1734,7 @@ extension GreengrassV2ClientTypes {
         public init(
             exponentialRate: GreengrassV2ClientTypes.IoTJobExponentialRolloutRate? = nil,
             maximumPerMinute: Swift.Int? = nil
-        )
-        {
+        ) {
             self.exponentialRate = exponentialRate
             self.maximumPerMinute = maximumPerMinute
         }
@@ -1785,9 +1749,8 @@ extension GreengrassV2ClientTypes {
         public var inProgressTimeoutInMinutes: Swift.Int?
 
         public init(
-            inProgressTimeoutInMinutes: Swift.Int? = 0
-        )
-        {
+            inProgressTimeoutInMinutes: Swift.Int? = nil
+        ) {
             self.inProgressTimeoutInMinutes = inProgressTimeoutInMinutes
         }
     }
@@ -1808,8 +1771,7 @@ extension GreengrassV2ClientTypes {
             abortConfig: GreengrassV2ClientTypes.IoTJobAbortConfig? = nil,
             jobExecutionsRolloutConfig: GreengrassV2ClientTypes.IoTJobExecutionsRolloutConfig? = nil,
             timeoutConfig: GreengrassV2ClientTypes.IoTJobTimeoutConfig? = nil
-        )
-        {
+        ) {
             self.abortConfig = abortConfig
             self.jobExecutionsRolloutConfig = jobExecutionsRolloutConfig
             self.timeoutConfig = timeoutConfig
@@ -1845,8 +1807,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         parentTargetArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.components = components
         self.deploymentName = deploymentName
@@ -1870,8 +1831,7 @@ public struct CreateDeploymentOutput: Swift.Sendable {
         deploymentId: Swift.String? = nil,
         iotJobArn: Swift.String? = nil,
         iotJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
         self.iotJobArn = iotJobArn
         self.iotJobId = iotJobId
@@ -1885,8 +1845,7 @@ public struct DeleteComponentInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1898,8 +1857,7 @@ public struct DeleteCoreDeviceInput: Swift.Sendable {
 
     public init(
         coreDeviceThingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
     }
 }
@@ -1911,8 +1869,7 @@ public struct DeleteDeploymentInput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -1985,8 +1942,7 @@ extension GreengrassV2ClientTypes {
             parentTargetArn: Swift.String? = nil,
             revisionId: Swift.String? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTimestamp = creationTimestamp
             self.deploymentId = deploymentId
             self.deploymentName = deploymentName
@@ -2035,8 +1991,7 @@ public struct DescribeComponentInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2071,8 +2026,7 @@ public struct DescribeComponentOutput: Swift.Sendable {
         publisher: Swift.String? = nil,
         status: GreengrassV2ClientTypes.CloudComponentStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.componentName = componentName
         self.componentVersion = componentVersion
@@ -2096,8 +2050,7 @@ public struct DisassociateServiceRoleFromAccountOutput: Swift.Sendable {
 
     public init(
         disassociatedAt: Swift.String? = nil
-    )
-    {
+    ) {
         self.disassociatedAt = disassociatedAt
     }
 }
@@ -2161,8 +2114,7 @@ extension GreengrassV2ClientTypes {
         public init(
             errorStack: [Swift.String]? = nil,
             errorTypes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.errorStack = errorStack
             self.errorTypes = errorTypes
         }
@@ -2230,8 +2182,7 @@ extension GreengrassV2ClientTypes {
             reason: Swift.String? = nil,
             statusDetails: GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.coreDeviceExecutionStatus = coreDeviceExecutionStatus
             self.creationTimestamp = creationTimestamp
             self.deploymentId = deploymentId
@@ -2286,8 +2237,7 @@ public struct GetComponentInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         recipeOutputFormat: GreengrassV2ClientTypes.RecipeOutputFormat? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.recipeOutputFormat = recipeOutputFormat
     }
@@ -2307,8 +2257,7 @@ public struct GetComponentOutput: Swift.Sendable {
         recipe: Foundation.Data? = nil,
         recipeOutputFormat: GreengrassV2ClientTypes.RecipeOutputFormat? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.recipe = recipe
         self.recipeOutputFormat = recipeOutputFormat
         self.tags = tags
@@ -2390,8 +2339,7 @@ public struct GetComponentVersionArtifactInput: Swift.Sendable {
         artifactName: Swift.String? = nil,
         iotEndpointType: GreengrassV2ClientTypes.IotEndpointType? = nil,
         s3EndpointType: GreengrassV2ClientTypes.S3EndpointType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.artifactName = artifactName
         self.iotEndpointType = iotEndpointType
@@ -2406,8 +2354,7 @@ public struct GetComponentVersionArtifactOutput: Swift.Sendable {
 
     public init(
         preSignedUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.preSignedUrl = preSignedUrl
     }
 }
@@ -2419,8 +2366,7 @@ public struct GetConnectivityInfoInput: Swift.Sendable {
 
     public init(
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingName = thingName
     }
 }
@@ -2434,8 +2380,7 @@ public struct GetConnectivityInfoOutput: Swift.Sendable {
     public init(
         connectivityInfo: [GreengrassV2ClientTypes.ConnectivityInfo]? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectivityInfo = connectivityInfo
         self.message = message
     }
@@ -2448,8 +2393,7 @@ public struct GetCoreDeviceInput: Swift.Sendable {
 
     public init(
         coreDeviceThingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
     }
 }
@@ -2465,6 +2409,12 @@ public struct GetCoreDeviceOutput: Swift.Sendable {
     public var lastStatusUpdateTimestamp: Foundation.Date?
     /// The operating system platform that the core device runs.
     public var platform: Swift.String?
+    /// The runtime for the core device. The runtime can be:
+    ///
+    /// * aws_nucleus_classic
+    ///
+    /// * aws_nucleus_lite
+    public var runtime: Swift.String?
     /// The status of the core device. The core device status can be:
     ///
     /// * HEALTHY – The IoT Greengrass Core software and all components run on the core device without issue.
@@ -2480,15 +2430,16 @@ public struct GetCoreDeviceOutput: Swift.Sendable {
         coreVersion: Swift.String? = nil,
         lastStatusUpdateTimestamp: Foundation.Date? = nil,
         platform: Swift.String? = nil,
+        runtime: Swift.String? = nil,
         status: GreengrassV2ClientTypes.CoreDeviceStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.architecture = architecture
         self.coreDeviceThingName = coreDeviceThingName
         self.coreVersion = coreVersion
         self.lastStatusUpdateTimestamp = lastStatusUpdateTimestamp
         self.platform = platform
+        self.runtime = runtime
         self.status = status
         self.tags = tags
     }
@@ -2501,8 +2452,7 @@ public struct GetDeploymentInput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -2552,8 +2502,7 @@ public struct GetDeploymentOutput: Swift.Sendable {
         revisionId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.components = components
         self.creationTimestamp = creationTimestamp
         self.deploymentId = deploymentId
@@ -2585,8 +2534,7 @@ public struct GetServiceRoleForAccountOutput: Swift.Sendable {
     public init(
         associatedAt: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.associatedAt = associatedAt
         self.roleArn = roleArn
     }
@@ -2605,8 +2553,7 @@ public struct ListClientDevicesAssociatedWithCoreDeviceInput: Swift.Sendable {
         coreDeviceThingName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2622,8 +2569,7 @@ public struct ListClientDevicesAssociatedWithCoreDeviceOutput: Swift.Sendable {
     public init(
         associatedClientDevices: [GreengrassV2ClientTypes.AssociatedClientDevice]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.associatedClientDevices = associatedClientDevices
         self.nextToken = nextToken
     }
@@ -2641,8 +2587,7 @@ public struct ListComponentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         scope: GreengrassV2ClientTypes.ComponentVisibilityScope? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.scope = scope
@@ -2658,8 +2603,7 @@ public struct ListComponentsOutput: Swift.Sendable {
     public init(
         components: [GreengrassV2ClientTypes.Component]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.components = components
         self.nextToken = nextToken
     }
@@ -2678,8 +2622,7 @@ public struct ListComponentVersionsInput: Swift.Sendable {
         arn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2695,8 +2638,7 @@ public struct ListComponentVersionsOutput: Swift.Sendable {
     public init(
         componentVersions: [GreengrassV2ClientTypes.ComponentVersionListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentVersions = componentVersions
         self.nextToken = nextToken
     }
@@ -2707,6 +2649,12 @@ public struct ListCoreDevicesInput: Swift.Sendable {
     public var maxResults: Swift.Int?
     /// The token to be used for the next set of paginated results.
     public var nextToken: Swift.String?
+    /// The runtime to be used by the core device. The runtime can be:
+    ///
+    /// * aws_nucleus_classic
+    ///
+    /// * aws_nucleus_lite
+    public var runtime: Swift.String?
     /// The core device status by which to filter. If you specify this parameter, the list includes only core devices that have this status. Choose one of the following options:
     ///
     /// * HEALTHY – The IoT Greengrass Core software and all components run on the core device without issue.
@@ -2719,12 +2667,13 @@ public struct ListCoreDevicesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
+        runtime: Swift.String? = nil,
         status: GreengrassV2ClientTypes.CoreDeviceStatus? = nil,
         thingGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
+        self.runtime = runtime
         self.status = status
         self.thingGroupArn = thingGroupArn
     }
@@ -2739,8 +2688,7 @@ public struct ListCoreDevicesOutput: Swift.Sendable {
     public init(
         coreDevices: [GreengrassV2ClientTypes.CoreDevice]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreDevices = coreDevices
         self.nextToken = nextToken
     }
@@ -2771,8 +2719,7 @@ public struct ListDeploymentsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         parentTargetArn: Swift.String? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.historyFilter = historyFilter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2790,8 +2737,7 @@ public struct ListDeploymentsOutput: Swift.Sendable {
     public init(
         deployments: [GreengrassV2ClientTypes.Deployment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deployments = deployments
         self.nextToken = nextToken
     }
@@ -2810,8 +2756,7 @@ public struct ListEffectiveDeploymentsInput: Swift.Sendable {
         coreDeviceThingName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2827,8 +2772,7 @@ public struct ListEffectiveDeploymentsOutput: Swift.Sendable {
     public init(
         effectiveDeployments: [GreengrassV2ClientTypes.EffectiveDeployment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.effectiveDeployments = effectiveDeployments
         self.nextToken = nextToken
     }
@@ -2886,8 +2830,7 @@ public struct ListInstalledComponentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         topologyFilter: GreengrassV2ClientTypes.InstalledComponentTopologyFilter? = nil
-    )
-    {
+    ) {
         self.coreDeviceThingName = coreDeviceThingName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2975,8 +2918,7 @@ extension GreengrassV2ClientTypes {
             lifecycleState: GreengrassV2ClientTypes.InstalledComponentLifecycleState? = nil,
             lifecycleStateDetails: Swift.String? = nil,
             lifecycleStatusCodes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.componentName = componentName
             self.componentVersion = componentVersion
             self.isRoot = isRoot
@@ -2999,8 +2941,7 @@ public struct ListInstalledComponentsOutput: Swift.Sendable {
     public init(
         installedComponents: [GreengrassV2ClientTypes.InstalledComponent]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.installedComponents = installedComponents
         self.nextToken = nextToken
     }
@@ -3013,8 +2954,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3025,8 +2965,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3040,8 +2979,7 @@ public struct ResolveComponentCandidatesInput: Swift.Sendable {
     public init(
         componentCandidates: [GreengrassV2ClientTypes.ComponentCandidate]? = nil,
         platform: GreengrassV2ClientTypes.ComponentPlatform? = nil
-    )
-    {
+    ) {
         self.componentCandidates = componentCandidates
         self.platform = platform
     }
@@ -3077,8 +3015,7 @@ extension GreengrassV2ClientTypes {
             message: Swift.String? = nil,
             recipe: Foundation.Data? = nil,
             vendorGuidance: GreengrassV2ClientTypes.VendorGuidance? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.componentName = componentName
             self.componentVersion = componentVersion
@@ -3095,8 +3032,7 @@ public struct ResolveComponentCandidatesOutput: Swift.Sendable {
 
     public init(
         resolvedComponentVersions: [GreengrassV2ClientTypes.ResolvedComponentVersion]? = nil
-    )
-    {
+    ) {
         self.resolvedComponentVersions = resolvedComponentVersions
     }
 }
@@ -3112,8 +3048,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3135,8 +3070,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3158,8 +3092,7 @@ public struct UpdateConnectivityInfoInput: Swift.Sendable {
     public init(
         connectivityInfo: [GreengrassV2ClientTypes.ConnectivityInfo]? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectivityInfo = connectivityInfo
         self.thingName = thingName
     }
@@ -3174,8 +3107,7 @@ public struct UpdateConnectivityInfoOutput: Swift.Sendable {
     public init(
         message: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
         self.version = version
     }
@@ -3471,6 +3403,10 @@ extension ListCoreDevicesInput {
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        if let runtime = value.runtime {
+            let runtimeQueryItem = Smithy.URIQueryItem(name: "runtime".urlPercentEncoding(), value: Swift.String(runtime).urlPercentEncoding())
+            items.append(runtimeQueryItem)
         }
         if let thingGroupArn = value.thingGroupArn {
             let thingGroupArnQueryItem = Smithy.URIQueryItem(name: "thingGroupArn".urlPercentEncoding(), value: Swift.String(thingGroupArn).urlPercentEncoding())
@@ -3851,7 +3787,7 @@ extension GetComponentOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetComponentOutput()
-        value.recipe = try reader["recipe"].readIfPresent() ?? Foundation.Data("".utf8)
+        value.recipe = try reader["recipe"].readIfPresent() ?? Foundation.Data(base64Encoded: "")
         value.recipeOutputFormat = try reader["recipeOutputFormat"].readIfPresent() ?? .sdkUnknown("")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
@@ -3895,6 +3831,7 @@ extension GetCoreDeviceOutput {
         value.coreVersion = try reader["coreVersion"].readIfPresent()
         value.lastStatusUpdateTimestamp = try reader["lastStatusUpdateTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.platform = try reader["platform"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
@@ -4086,7 +4023,7 @@ enum AssociateServiceRoleToAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4101,7 +4038,7 @@ enum BatchAssociateClientDeviceWithCoreDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4119,7 +4056,7 @@ enum BatchDisassociateClientDeviceFromCoreDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4137,7 +4074,7 @@ enum CancelDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4156,7 +4093,7 @@ enum CreateComponentVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4176,7 +4113,7 @@ enum CreateDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4196,7 +4133,7 @@ enum DeleteComponentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4215,7 +4152,7 @@ enum DeleteCoreDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4234,7 +4171,7 @@ enum DeleteDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4253,7 +4190,7 @@ enum DescribeComponentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4271,7 +4208,7 @@ enum DisassociateServiceRoleFromAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4285,7 +4222,7 @@ enum GetComponentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4303,7 +4240,7 @@ enum GetComponentVersionArtifactOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4321,7 +4258,7 @@ enum GetConnectivityInfoOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4336,7 +4273,7 @@ enum GetCoreDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4354,7 +4291,7 @@ enum GetDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4372,7 +4309,7 @@ enum GetServiceRoleForAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4386,7 +4323,7 @@ enum ListClientDevicesAssociatedWithCoreDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4404,7 +4341,7 @@ enum ListComponentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4422,7 +4359,7 @@ enum ListComponentVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4440,7 +4377,7 @@ enum ListCoreDevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4457,7 +4394,7 @@ enum ListDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4474,7 +4411,7 @@ enum ListEffectiveDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4492,7 +4429,7 @@ enum ListInstalledComponentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4510,7 +4447,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4526,7 +4463,7 @@ enum ResolveComponentCandidatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4545,7 +4482,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4561,7 +4498,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4577,7 +4514,7 @@ enum UpdateConnectivityInfoOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4589,7 +4526,7 @@ enum UpdateConnectivityInfoOutputError {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -4606,7 +4543,7 @@ extension InternalServerException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: GreengrassV2ClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -4619,9 +4556,37 @@ extension ValidationException {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -4638,37 +4603,9 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4683,7 +4620,7 @@ extension ConflictException {
 
 extension RequestAlreadyInProgressException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestAlreadyInProgressException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestAlreadyInProgressException {
         let reader = baseError.errorBodyReader
         var value = RequestAlreadyInProgressException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4696,7 +4633,7 @@ extension RequestAlreadyInProgressException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4708,6 +4645,14 @@ extension ServiceQuotaExceededException {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceEntry {
+
+    static func write(value: GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["thingName"].write(value.thingName)
     }
 }
 
@@ -4723,14 +4668,13 @@ extension GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceErrorEntry 
     }
 }
 
-extension GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry {
+extension GreengrassV2ClientTypes.AssociatedClientDevice {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry {
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.AssociatedClientDevice {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry()
+        var value = GreengrassV2ClientTypes.AssociatedClientDevice()
         value.thingName = try reader["thingName"].readIfPresent()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
+        value.associationTimestamp = try reader["associationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -4749,6 +4693,88 @@ extension GreengrassV2ClientTypes.CloudComponentStatus {
     }
 }
 
+extension GreengrassV2ClientTypes.Component {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.Component {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.Component()
+        value.arn = try reader["arn"].readIfPresent()
+        value.componentName = try reader["componentName"].readIfPresent()
+        value.latestVersion = try reader["latestVersion"].readIfPresent(with: GreengrassV2ClientTypes.ComponentLatestVersion.read(from:))
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentCandidate {
+
+    static func write(value: GreengrassV2ClientTypes.ComponentCandidate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentName"].write(value.componentName)
+        try writer["componentVersion"].write(value.componentVersion)
+        try writer["versionRequirements"].writeMap(value.versionRequirements, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentConfigurationUpdate {
+
+    static func write(value: GreengrassV2ClientTypes.ComponentConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["merge"].write(value.merge)
+        try writer["reset"].writeList(value.reset, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentConfigurationUpdate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ComponentConfigurationUpdate()
+        value.merge = try reader["merge"].readIfPresent()
+        value.reset = try reader["reset"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentDependencyRequirement {
+
+    static func write(value: GreengrassV2ClientTypes.ComponentDependencyRequirement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dependencyType"].write(value.dependencyType)
+        try writer["versionRequirement"].write(value.versionRequirement)
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentDeploymentSpecification {
+
+    static func write(value: GreengrassV2ClientTypes.ComponentDeploymentSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentVersion"].write(value.componentVersion)
+        try writer["configurationUpdate"].write(value.configurationUpdate, with: GreengrassV2ClientTypes.ComponentConfigurationUpdate.write(value:to:))
+        try writer["runWith"].write(value.runWith, with: GreengrassV2ClientTypes.ComponentRunWith.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentDeploymentSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ComponentDeploymentSpecification()
+        value.componentVersion = try reader["componentVersion"].readIfPresent() ?? ""
+        value.configurationUpdate = try reader["configurationUpdate"].readIfPresent(with: GreengrassV2ClientTypes.ComponentConfigurationUpdate.read(from:))
+        value.runWith = try reader["runWith"].readIfPresent(with: GreengrassV2ClientTypes.ComponentRunWith.read(from:))
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentLatestVersion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentLatestVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ComponentLatestVersion()
+        value.arn = try reader["arn"].readIfPresent()
+        value.componentVersion = try reader["componentVersion"].readIfPresent()
+        value.creationTimestamp = try reader["creationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["description"].readIfPresent()
+        value.publisher = try reader["publisher"].readIfPresent()
+        value.platforms = try reader["platforms"].readListIfPresent(memberReadingClosure: GreengrassV2ClientTypes.ComponentPlatform.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension GreengrassV2ClientTypes.ComponentPlatform {
 
     static func write(value: GreengrassV2ClientTypes.ComponentPlatform?, to writer: SmithyJSON.Writer) throws {
@@ -4762,6 +4788,37 @@ extension GreengrassV2ClientTypes.ComponentPlatform {
         var value = GreengrassV2ClientTypes.ComponentPlatform()
         value.name = try reader["name"].readIfPresent()
         value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentRunWith {
+
+    static func write(value: GreengrassV2ClientTypes.ComponentRunWith?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["posixUser"].write(value.posixUser)
+        try writer["systemResourceLimits"].write(value.systemResourceLimits, with: GreengrassV2ClientTypes.SystemResourceLimits.write(value:to:))
+        try writer["windowsUser"].write(value.windowsUser)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentRunWith {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ComponentRunWith()
+        value.posixUser = try reader["posixUser"].readIfPresent()
+        value.systemResourceLimits = try reader["systemResourceLimits"].readIfPresent(with: GreengrassV2ClientTypes.SystemResourceLimits.read(from:))
+        value.windowsUser = try reader["windowsUser"].readIfPresent()
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.ComponentVersionListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentVersionListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ComponentVersionListItem()
+        value.componentName = try reader["componentName"].readIfPresent()
+        value.componentVersion = try reader["componentVersion"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
         return value
     }
 }
@@ -4787,108 +4844,34 @@ extension GreengrassV2ClientTypes.ConnectivityInfo {
     }
 }
 
-extension GreengrassV2ClientTypes.ComponentDeploymentSpecification {
+extension GreengrassV2ClientTypes.CoreDevice {
 
-    static func write(value: GreengrassV2ClientTypes.ComponentDeploymentSpecification?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentVersion"].write(value.componentVersion)
-        try writer["configurationUpdate"].write(value.configurationUpdate, with: GreengrassV2ClientTypes.ComponentConfigurationUpdate.write(value:to:))
-        try writer["runWith"].write(value.runWith, with: GreengrassV2ClientTypes.ComponentRunWith.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentDeploymentSpecification {
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.CoreDevice {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ComponentDeploymentSpecification()
-        value.componentVersion = try reader["componentVersion"].readIfPresent() ?? ""
-        value.configurationUpdate = try reader["configurationUpdate"].readIfPresent(with: GreengrassV2ClientTypes.ComponentConfigurationUpdate.read(from:))
-        value.runWith = try reader["runWith"].readIfPresent(with: GreengrassV2ClientTypes.ComponentRunWith.read(from:))
+        var value = GreengrassV2ClientTypes.CoreDevice()
+        value.coreDeviceThingName = try reader["coreDeviceThingName"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.lastStatusUpdateTimestamp = try reader["lastStatusUpdateTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.platform = try reader["platform"].readIfPresent()
+        value.architecture = try reader["architecture"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
         return value
     }
 }
 
-extension GreengrassV2ClientTypes.ComponentRunWith {
+extension GreengrassV2ClientTypes.Deployment {
 
-    static func write(value: GreengrassV2ClientTypes.ComponentRunWith?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["posixUser"].write(value.posixUser)
-        try writer["systemResourceLimits"].write(value.systemResourceLimits, with: GreengrassV2ClientTypes.SystemResourceLimits.write(value:to:))
-        try writer["windowsUser"].write(value.windowsUser)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentRunWith {
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.Deployment {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ComponentRunWith()
-        value.posixUser = try reader["posixUser"].readIfPresent()
-        value.systemResourceLimits = try reader["systemResourceLimits"].readIfPresent(with: GreengrassV2ClientTypes.SystemResourceLimits.read(from:))
-        value.windowsUser = try reader["windowsUser"].readIfPresent()
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.SystemResourceLimits {
-
-    static func write(value: GreengrassV2ClientTypes.SystemResourceLimits?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpus"].write(value.cpus)
-        try writer["memory"].write(value.memory)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.SystemResourceLimits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.SystemResourceLimits()
-        value.memory = try reader["memory"].readIfPresent() ?? 0
-        value.cpus = try reader["cpus"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.ComponentConfigurationUpdate {
-
-    static func write(value: GreengrassV2ClientTypes.ComponentConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["merge"].write(value.merge)
-        try writer["reset"].writeList(value.reset, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentConfigurationUpdate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ComponentConfigurationUpdate()
-        value.merge = try reader["merge"].readIfPresent()
-        value.reset = try reader["reset"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.DeploymentPolicies {
-
-    static func write(value: GreengrassV2ClientTypes.DeploymentPolicies?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentUpdatePolicy"].write(value.componentUpdatePolicy, with: GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy.write(value:to:))
-        try writer["configurationValidationPolicy"].write(value.configurationValidationPolicy, with: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy.write(value:to:))
-        try writer["failureHandlingPolicy"].write(value.failureHandlingPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.DeploymentPolicies {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.DeploymentPolicies()
-        value.failureHandlingPolicy = try reader["failureHandlingPolicy"].readIfPresent()
-        value.componentUpdatePolicy = try reader["componentUpdatePolicy"].readIfPresent(with: GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy.read(from:))
-        value.configurationValidationPolicy = try reader["configurationValidationPolicy"].readIfPresent(with: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy.read(from:))
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy {
-
-    static func write(value: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["timeoutInSeconds"].write(value.timeoutInSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy()
-        value.timeoutInSeconds = try reader["timeoutInSeconds"].readIfPresent()
+        var value = GreengrassV2ClientTypes.Deployment()
+        value.targetArn = try reader["targetArn"].readIfPresent()
+        value.revisionId = try reader["revisionId"].readIfPresent()
+        value.deploymentId = try reader["deploymentId"].readIfPresent()
+        value.deploymentName = try reader["deploymentName"].readIfPresent()
+        value.creationTimestamp = try reader["creationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deploymentStatus = try reader["deploymentStatus"].readIfPresent()
+        value.isLatestForTarget = try reader["isLatestForTarget"].readIfPresent() ?? false
+        value.parentTargetArn = try reader["parentTargetArn"].readIfPresent()
         return value
     }
 }
@@ -4906,6 +4889,21 @@ extension GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy {
         var value = GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy()
         value.timeoutInSeconds = try reader["timeoutInSeconds"].readIfPresent()
         value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy {
+
+    static func write(value: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["timeoutInSeconds"].write(value.timeoutInSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy()
+        value.timeoutInSeconds = try reader["timeoutInSeconds"].readIfPresent()
         return value
     }
 }
@@ -4929,17 +4927,90 @@ extension GreengrassV2ClientTypes.DeploymentIoTJobConfiguration {
     }
 }
 
-extension GreengrassV2ClientTypes.IoTJobTimeoutConfig {
+extension GreengrassV2ClientTypes.DeploymentPolicies {
 
-    static func write(value: GreengrassV2ClientTypes.IoTJobTimeoutConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GreengrassV2ClientTypes.DeploymentPolicies?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["inProgressTimeoutInMinutes"].write(value.inProgressTimeoutInMinutes)
+        try writer["componentUpdatePolicy"].write(value.componentUpdatePolicy, with: GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy.write(value:to:))
+        try writer["configurationValidationPolicy"].write(value.configurationValidationPolicy, with: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy.write(value:to:))
+        try writer["failureHandlingPolicy"].write(value.failureHandlingPolicy)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.IoTJobTimeoutConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.DeploymentPolicies {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.IoTJobTimeoutConfig()
-        value.inProgressTimeoutInMinutes = try reader["inProgressTimeoutInMinutes"].readIfPresent()
+        var value = GreengrassV2ClientTypes.DeploymentPolicies()
+        value.failureHandlingPolicy = try reader["failureHandlingPolicy"].readIfPresent()
+        value.componentUpdatePolicy = try reader["componentUpdatePolicy"].readIfPresent(with: GreengrassV2ClientTypes.DeploymentComponentUpdatePolicy.read(from:))
+        value.configurationValidationPolicy = try reader["configurationValidationPolicy"].readIfPresent(with: GreengrassV2ClientTypes.DeploymentConfigurationValidationPolicy.read(from:))
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceEntry {
+
+    static func write(value: GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["thingName"].write(value.thingName)
+    }
+}
+
+extension GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceErrorEntry()
+        value.thingName = try reader["thingName"].readIfPresent()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.EffectiveDeployment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.EffectiveDeployment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.EffectiveDeployment()
+        value.deploymentId = try reader["deploymentId"].readIfPresent() ?? ""
+        value.deploymentName = try reader["deploymentName"].readIfPresent() ?? ""
+        value.iotJobId = try reader["iotJobId"].readIfPresent()
+        value.iotJobArn = try reader["iotJobArn"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.targetArn = try reader["targetArn"].readIfPresent() ?? ""
+        value.coreDeviceExecutionStatus = try reader["coreDeviceExecutionStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["reason"].readIfPresent()
+        value.creationTimestamp = try reader["creationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedTimestamp = try reader["modifiedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.statusDetails = try reader["statusDetails"].readIfPresent(with: GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails.read(from:))
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails()
+        value.errorStack = try reader["errorStack"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.errorTypes = try reader["errorTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GreengrassV2ClientTypes.InstalledComponent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.InstalledComponent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.InstalledComponent()
+        value.componentName = try reader["componentName"].readIfPresent()
+        value.componentVersion = try reader["componentVersion"].readIfPresent()
+        value.lifecycleState = try reader["lifecycleState"].readIfPresent()
+        value.lifecycleStateDetails = try reader["lifecycleStateDetails"].readIfPresent()
+        value.isRoot = try reader["isRoot"].readIfPresent() ?? false
+        value.lastStatusChangeTimestamp = try reader["lastStatusChangeTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastReportedTimestamp = try reader["lastReportedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastInstallationSource = try reader["lastInstallationSource"].readIfPresent()
+        value.lifecycleStatusCodes = try reader["lifecycleStatusCodes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5033,213 +5104,18 @@ extension GreengrassV2ClientTypes.IoTJobRateIncreaseCriteria {
     }
 }
 
-extension GreengrassV2ClientTypes.AssociatedClientDevice {
+extension GreengrassV2ClientTypes.IoTJobTimeoutConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.AssociatedClientDevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.AssociatedClientDevice()
-        value.thingName = try reader["thingName"].readIfPresent()
-        value.associationTimestamp = try reader["associationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.Component {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.Component {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.Component()
-        value.arn = try reader["arn"].readIfPresent()
-        value.componentName = try reader["componentName"].readIfPresent()
-        value.latestVersion = try reader["latestVersion"].readIfPresent(with: GreengrassV2ClientTypes.ComponentLatestVersion.read(from:))
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.ComponentLatestVersion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentLatestVersion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ComponentLatestVersion()
-        value.arn = try reader["arn"].readIfPresent()
-        value.componentVersion = try reader["componentVersion"].readIfPresent()
-        value.creationTimestamp = try reader["creationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.description = try reader["description"].readIfPresent()
-        value.publisher = try reader["publisher"].readIfPresent()
-        value.platforms = try reader["platforms"].readListIfPresent(memberReadingClosure: GreengrassV2ClientTypes.ComponentPlatform.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.ComponentVersionListItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ComponentVersionListItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ComponentVersionListItem()
-        value.componentName = try reader["componentName"].readIfPresent()
-        value.componentVersion = try reader["componentVersion"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.CoreDevice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.CoreDevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.CoreDevice()
-        value.coreDeviceThingName = try reader["coreDeviceThingName"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.lastStatusUpdateTimestamp = try reader["lastStatusUpdateTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.Deployment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.Deployment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.Deployment()
-        value.targetArn = try reader["targetArn"].readIfPresent()
-        value.revisionId = try reader["revisionId"].readIfPresent()
-        value.deploymentId = try reader["deploymentId"].readIfPresent()
-        value.deploymentName = try reader["deploymentName"].readIfPresent()
-        value.creationTimestamp = try reader["creationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.deploymentStatus = try reader["deploymentStatus"].readIfPresent()
-        value.isLatestForTarget = try reader["isLatestForTarget"].readIfPresent() ?? false
-        value.parentTargetArn = try reader["parentTargetArn"].readIfPresent()
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.EffectiveDeployment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.EffectiveDeployment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.EffectiveDeployment()
-        value.deploymentId = try reader["deploymentId"].readIfPresent() ?? ""
-        value.deploymentName = try reader["deploymentName"].readIfPresent() ?? ""
-        value.iotJobId = try reader["iotJobId"].readIfPresent()
-        value.iotJobArn = try reader["iotJobArn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.targetArn = try reader["targetArn"].readIfPresent() ?? ""
-        value.coreDeviceExecutionStatus = try reader["coreDeviceExecutionStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.reason = try reader["reason"].readIfPresent()
-        value.creationTimestamp = try reader["creationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.modifiedTimestamp = try reader["modifiedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.statusDetails = try reader["statusDetails"].readIfPresent(with: GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails.read(from:))
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.EffectiveDeploymentStatusDetails()
-        value.errorStack = try reader["errorStack"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.errorTypes = try reader["errorTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.InstalledComponent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.InstalledComponent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.InstalledComponent()
-        value.componentName = try reader["componentName"].readIfPresent()
-        value.componentVersion = try reader["componentVersion"].readIfPresent()
-        value.lifecycleState = try reader["lifecycleState"].readIfPresent()
-        value.lifecycleStateDetails = try reader["lifecycleStateDetails"].readIfPresent()
-        value.isRoot = try reader["isRoot"].readIfPresent() ?? false
-        value.lastStatusChangeTimestamp = try reader["lastStatusChangeTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastReportedTimestamp = try reader["lastReportedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastInstallationSource = try reader["lastInstallationSource"].readIfPresent()
-        value.lifecycleStatusCodes = try reader["lifecycleStatusCodes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.ResolvedComponentVersion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ResolvedComponentVersion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ResolvedComponentVersion()
-        value.arn = try reader["arn"].readIfPresent()
-        value.componentName = try reader["componentName"].readIfPresent()
-        value.componentVersion = try reader["componentVersion"].readIfPresent()
-        value.recipe = try reader["recipe"].readIfPresent()
-        value.vendorGuidance = try reader["vendorGuidance"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GreengrassV2ClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceEntry {
-
-    static func write(value: GreengrassV2ClientTypes.AssociateClientDeviceWithCoreDeviceEntry?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GreengrassV2ClientTypes.IoTJobTimeoutConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["thingName"].write(value.thingName)
+        try writer["inProgressTimeoutInMinutes"].write(value.inProgressTimeoutInMinutes)
     }
-}
 
-extension GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceEntry {
-
-    static func write(value: GreengrassV2ClientTypes.DisassociateClientDeviceFromCoreDeviceEntry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["thingName"].write(value.thingName)
-    }
-}
-
-extension GreengrassV2ClientTypes.LambdaFunctionRecipeSource {
-
-    static func write(value: GreengrassV2ClientTypes.LambdaFunctionRecipeSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentDependencies"].writeMap(value.componentDependencies, valueWritingClosure: GreengrassV2ClientTypes.ComponentDependencyRequirement.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["componentLambdaParameters"].write(value.componentLambdaParameters, with: GreengrassV2ClientTypes.LambdaExecutionParameters.write(value:to:))
-        try writer["componentName"].write(value.componentName)
-        try writer["componentPlatforms"].writeList(value.componentPlatforms, memberWritingClosure: GreengrassV2ClientTypes.ComponentPlatform.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["componentVersion"].write(value.componentVersion)
-        try writer["lambdaArn"].write(value.lambdaArn)
-    }
-}
-
-extension GreengrassV2ClientTypes.LambdaExecutionParameters {
-
-    static func write(value: GreengrassV2ClientTypes.LambdaExecutionParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["eventSources"].writeList(value.eventSources, memberWritingClosure: GreengrassV2ClientTypes.LambdaEventSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["execArgs"].writeList(value.execArgs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["inputPayloadEncodingType"].write(value.inputPayloadEncodingType)
-        try writer["linuxProcessParams"].write(value.linuxProcessParams, with: GreengrassV2ClientTypes.LambdaLinuxProcessParams.write(value:to:))
-        try writer["maxIdleTimeInSeconds"].write(value.maxIdleTimeInSeconds)
-        try writer["maxInstancesCount"].write(value.maxInstancesCount)
-        try writer["maxQueueSize"].write(value.maxQueueSize)
-        try writer["pinned"].write(value.pinned)
-        try writer["statusTimeoutInSeconds"].write(value.statusTimeoutInSeconds)
-        try writer["timeoutInSeconds"].write(value.timeoutInSeconds)
-    }
-}
-
-extension GreengrassV2ClientTypes.LambdaLinuxProcessParams {
-
-    static func write(value: GreengrassV2ClientTypes.LambdaLinuxProcessParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerParams"].write(value.containerParams, with: GreengrassV2ClientTypes.LambdaContainerParams.write(value:to:))
-        try writer["isolationMode"].write(value.isolationMode)
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.IoTJobTimeoutConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.IoTJobTimeoutConfig()
+        value.inProgressTimeoutInMinutes = try reader["inProgressTimeoutInMinutes"].readIfPresent()
+        return value
     }
 }
 
@@ -5264,6 +5140,55 @@ extension GreengrassV2ClientTypes.LambdaDeviceMount {
     }
 }
 
+extension GreengrassV2ClientTypes.LambdaEventSource {
+
+    static func write(value: GreengrassV2ClientTypes.LambdaEventSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["topic"].write(value.topic)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension GreengrassV2ClientTypes.LambdaExecutionParameters {
+
+    static func write(value: GreengrassV2ClientTypes.LambdaExecutionParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["environmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["eventSources"].writeList(value.eventSources, memberWritingClosure: GreengrassV2ClientTypes.LambdaEventSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["execArgs"].writeList(value.execArgs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["inputPayloadEncodingType"].write(value.inputPayloadEncodingType)
+        try writer["linuxProcessParams"].write(value.linuxProcessParams, with: GreengrassV2ClientTypes.LambdaLinuxProcessParams.write(value:to:))
+        try writer["maxIdleTimeInSeconds"].write(value.maxIdleTimeInSeconds)
+        try writer["maxInstancesCount"].write(value.maxInstancesCount)
+        try writer["maxQueueSize"].write(value.maxQueueSize)
+        try writer["pinned"].write(value.pinned)
+        try writer["statusTimeoutInSeconds"].write(value.statusTimeoutInSeconds)
+        try writer["timeoutInSeconds"].write(value.timeoutInSeconds)
+    }
+}
+
+extension GreengrassV2ClientTypes.LambdaFunctionRecipeSource {
+
+    static func write(value: GreengrassV2ClientTypes.LambdaFunctionRecipeSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentDependencies"].writeMap(value.componentDependencies, valueWritingClosure: GreengrassV2ClientTypes.ComponentDependencyRequirement.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["componentLambdaParameters"].write(value.componentLambdaParameters, with: GreengrassV2ClientTypes.LambdaExecutionParameters.write(value:to:))
+        try writer["componentName"].write(value.componentName)
+        try writer["componentPlatforms"].writeList(value.componentPlatforms, memberWritingClosure: GreengrassV2ClientTypes.ComponentPlatform.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["componentVersion"].write(value.componentVersion)
+        try writer["lambdaArn"].write(value.lambdaArn)
+    }
+}
+
+extension GreengrassV2ClientTypes.LambdaLinuxProcessParams {
+
+    static func write(value: GreengrassV2ClientTypes.LambdaLinuxProcessParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerParams"].write(value.containerParams, with: GreengrassV2ClientTypes.LambdaContainerParams.write(value:to:))
+        try writer["isolationMode"].write(value.isolationMode)
+    }
+}
+
 extension GreengrassV2ClientTypes.LambdaVolumeMount {
 
     static func write(value: GreengrassV2ClientTypes.LambdaVolumeMount?, to writer: SmithyJSON.Writer) throws {
@@ -5275,31 +5200,46 @@ extension GreengrassV2ClientTypes.LambdaVolumeMount {
     }
 }
 
-extension GreengrassV2ClientTypes.LambdaEventSource {
+extension GreengrassV2ClientTypes.ResolvedComponentVersion {
 
-    static func write(value: GreengrassV2ClientTypes.LambdaEventSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["topic"].write(value.topic)
-        try writer["type"].write(value.type)
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ResolvedComponentVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ResolvedComponentVersion()
+        value.arn = try reader["arn"].readIfPresent()
+        value.componentName = try reader["componentName"].readIfPresent()
+        value.componentVersion = try reader["componentVersion"].readIfPresent()
+        value.recipe = try reader["recipe"].readIfPresent()
+        value.vendorGuidance = try reader["vendorGuidance"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
     }
 }
 
-extension GreengrassV2ClientTypes.ComponentDependencyRequirement {
+extension GreengrassV2ClientTypes.SystemResourceLimits {
 
-    static func write(value: GreengrassV2ClientTypes.ComponentDependencyRequirement?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GreengrassV2ClientTypes.SystemResourceLimits?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["dependencyType"].write(value.dependencyType)
-        try writer["versionRequirement"].write(value.versionRequirement)
+        try writer["cpus"].write(value.cpus)
+        try writer["memory"].write(value.memory)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.SystemResourceLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.SystemResourceLimits()
+        value.memory = try reader["memory"].readIfPresent() ?? 0
+        value.cpus = try reader["cpus"].readIfPresent() ?? 0
+        return value
     }
 }
 
-extension GreengrassV2ClientTypes.ComponentCandidate {
+extension GreengrassV2ClientTypes.ValidationExceptionField {
 
-    static func write(value: GreengrassV2ClientTypes.ComponentCandidate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentName"].write(value.componentName)
-        try writer["componentVersion"].write(value.componentVersion)
-        try writer["versionRequirements"].writeMap(value.versionRequirements, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> GreengrassV2ClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GreengrassV2ClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
     }
 }
 

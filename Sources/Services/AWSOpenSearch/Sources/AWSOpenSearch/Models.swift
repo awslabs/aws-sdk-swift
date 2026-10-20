@@ -9,6 +9,7 @@
 
 @_spi(SmithyReadWrite) import ClientRuntime
 import Foundation
+import SmithyJSON
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
@@ -23,13 +24,19 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
+import struct Smithy.Document
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
 public struct AddTagsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteDirectQueryDataSourceOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -40,9 +47,9 @@ public struct RemoveTagsOutput: Swift.Sendable {
 }
 
 /// An error occured because the client wanted to access an unsupported operation.
-public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -52,22 +59,21 @@ public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for trying to create more than the allowed number of resources or sub-resources.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -77,22 +83,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for accessing or deleting a resource that doesn't exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -102,14 +107,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -122,8 +126,7 @@ public struct AcceptInboundConnectionInput: Swift.Sendable {
 
     public init(
         connectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
     }
 }
@@ -237,8 +240,7 @@ extension OpenSearchClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: OpenSearchClientTypes.InboundConnectionStatusCode? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -261,8 +263,7 @@ extension OpenSearchClientTypes {
             domainName: Swift.String? = nil,
             ownerId: Swift.String? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.ownerId = ownerId
             self.region = region
@@ -279,8 +280,7 @@ extension OpenSearchClientTypes {
 
         public init(
             awsDomainInformation: OpenSearchClientTypes.AWSDomainInformation? = nil
-        )
-        {
+        ) {
             self.awsDomainInformation = awsDomainInformation
         }
     }
@@ -307,8 +307,7 @@ extension OpenSearchClientTypes {
             connectionStatus: OpenSearchClientTypes.InboundConnectionStatus? = nil,
             localDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil,
             remoteDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil
-        )
-        {
+        ) {
             self.connectionId = connectionId
             self.connectionMode = connectionMode
             self.connectionStatus = connectionStatus
@@ -325,16 +324,15 @@ public struct AcceptInboundConnectionOutput: Swift.Sendable {
 
     public init(
         connection: OpenSearchClientTypes.InboundConnection? = nil
-    )
-    {
+    ) {
         self.connection = connection
     }
 }
 
 /// An error occurred because you don't have permissions to access the resource.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -344,14 +342,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -417,8 +414,7 @@ extension OpenSearchClientTypes {
             state: OpenSearchClientTypes.OptionState? = nil,
             updateDate: Foundation.Date? = nil,
             updateVersion: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.pendingDeletion = pendingDeletion
             self.state = state
@@ -442,8 +438,7 @@ extension OpenSearchClientTypes {
         public init(
             options: Swift.String? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -556,9 +551,9 @@ extension OpenSearchClientTypes {
 }
 
 /// An error occurred while processing the request.
-public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -568,22 +563,21 @@ public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSSer
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for when a failure in one of the dependencies results in the service being unable to fetch details about the resource.
-public struct DependencyFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependencyFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -593,22 +587,21 @@ public struct DependencyFailureException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Request processing failed because of an unknown error, exception, or internal failure.
-public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -618,22 +611,21 @@ public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for accessing or deleting a resource that doesn't exist.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -643,14 +635,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -664,8 +655,7 @@ extension OpenSearchClientTypes {
 
         public init(
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
         }
     }
@@ -700,8 +690,7 @@ public struct AddDataSourceInput: Swift.Sendable {
         description: Swift.String? = nil,
         domainName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSourceType = dataSourceType
         self.description = description
         self.domainName = domainName
@@ -716,31 +705,75 @@ public struct AddDataSourceOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
 }
 
 extension OpenSearchClientTypes {
 
-    /// List of limits that are specific to a given instance type.
-    public struct AdditionalLimit: Swift.Sendable {
-        /// * MaximumNumberOfDataNodesSupported - This attribute only applies to master nodes and specifies the maximum number of data nodes of a given instance type a master node can support.
-        ///
-        /// * MaximumNumberOfDataNodesWithoutMasterNode - This attribute only applies to data nodes and specifies the maximum number of data nodes of a given instance type can exist without a master node governing them.
-        public var limitName: Swift.String?
-        /// The values of the additional instance type limits.
-        public var limitValues: [Swift.String]?
+    /// Configuration details for a CloudWatch Logs data source that can be used for direct queries.
+    public struct CloudWatchDirectQueryDataSource: Swift.Sendable {
+        /// The unique identifier of the IAM role that grants OpenSearch Service permission to access the specified data source.
+        /// This member is required.
+        public var roleArn: Swift.String?
 
         public init(
-            limitName: Swift.String? = nil,
-            limitValues: [Swift.String]? = nil
-        )
-        {
-            self.limitName = limitName
-            self.limitValues = limitValues
+            roleArn: Swift.String? = nil
+        ) {
+            self.roleArn = roleArn
         }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Configuration details for a Prometheus data source that can be used for direct queries.
+    public struct PrometheusDirectQueryDataSource: Swift.Sendable {
+        /// The unique identifier of the IAM role that grants OpenSearch Service permission to access the specified data source.
+        /// This member is required.
+        public var roleArn: Swift.String?
+        /// The unique identifier of the Amazon Managed Prometheus Workspace that is associated with the specified data source.
+        /// This member is required.
+        public var workspaceArn: Swift.String?
+
+        public init(
+            roleArn: Swift.String? = nil,
+            workspaceArn: Swift.String? = nil
+        ) {
+            self.roleArn = roleArn
+            self.workspaceArn = workspaceArn
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Configuration details for a Security Lake data source that can be used for direct queries.
+    public struct SecurityLakeDirectQueryDataSource: Swift.Sendable {
+        /// The unique identifier of the IAM role that grants OpenSearch Service permission to access the specified data source.
+        /// This member is required.
+        public var roleArn: Swift.String?
+
+        public init(
+            roleArn: Swift.String? = nil
+        ) {
+            self.roleArn = roleArn
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The type of data source that is used for direct queries. This is a supported Amazon Web Services service, such as CloudWatch Logs or Security Lake.
+    public enum DirectQueryDataSourceType: Swift.Sendable {
+        /// Specifies CloudWatch Logs as a type of data source for direct queries.
+        case cloudwatchlog(OpenSearchClientTypes.CloudWatchDirectQueryDataSource)
+        /// Specifies Security Lake as a type of data source for direct queries.
+        case securitylake(OpenSearchClientTypes.SecurityLakeDirectQueryDataSource)
+        /// Specifies Prometheus as a type of data source for direct queries.
+        case prometheus(OpenSearchClientTypes.PrometheusDirectQueryDataSource)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -758,17 +791,81 @@ extension OpenSearchClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
     }
 }
 
-/// Container for the parameters to the AddTags operation. Specifies the tags to attach to the domain.
+public struct AddDirectQueryDataSourceInput: Swift.Sendable {
+    /// An optional IAM access policy document that defines the permissions for accessing the data source. The policy document must be in valid JSON format and follow IAM policy syntax.
+    public var dataSourceAccessPolicy: Swift.String?
+    /// A unique, user-defined label to identify the data source within your OpenSearch Service environment.
+    /// This member is required.
+    public var dataSourceName: Swift.String?
+    /// The supported Amazon Web Services service that you want to use as the source for direct queries in OpenSearch Service.
+    /// This member is required.
+    public var dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType?
+    /// An optional text field for providing additional context and details about the data source.
+    public var description: Swift.String?
+    /// An optional list of Amazon Resource Names (ARNs) for the OpenSearch collections that are associated with the direct query data source. This field is required for CloudWatchLogs and SecurityLake datasource types.
+    public var openSearchArns: [Swift.String]?
+    /// A list of tags attached to a domain.
+    public var tagList: [OpenSearchClientTypes.Tag]?
+
+    public init(
+        dataSourceAccessPolicy: Swift.String? = nil,
+        dataSourceName: Swift.String? = nil,
+        dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType? = nil,
+        description: Swift.String? = nil,
+        openSearchArns: [Swift.String]? = nil,
+        tagList: [OpenSearchClientTypes.Tag]? = nil
+    ) {
+        self.dataSourceAccessPolicy = dataSourceAccessPolicy
+        self.dataSourceName = dataSourceName
+        self.dataSourceType = dataSourceType
+        self.description = description
+        self.openSearchArns = openSearchArns
+        self.tagList = tagList
+    }
+}
+
+public struct AddDirectQueryDataSourceOutput: Swift.Sendable {
+    /// The unique, system-generated identifier that represents the data source.
+    public var dataSourceArn: Swift.String?
+
+    public init(
+        dataSourceArn: Swift.String? = nil
+    ) {
+        self.dataSourceArn = dataSourceArn
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// List of limits that are specific to a given instance type.
+    public struct AdditionalLimit: Swift.Sendable {
+        /// * MaximumNumberOfDataNodesSupported - This attribute only applies to master nodes and specifies the maximum number of data nodes of a given instance type a master node can support.
+        ///
+        /// * MaximumNumberOfDataNodesWithoutMasterNode - This attribute only applies to data nodes and specifies the maximum number of data nodes of a given instance type can exist without a master node governing them.
+        public var limitName: Swift.String?
+        /// The values of the additional instance type limits.
+        public var limitValues: [Swift.String]?
+
+        public init(
+            limitName: Swift.String? = nil,
+            limitValues: [Swift.String]? = nil
+        ) {
+            self.limitName = limitName
+            self.limitValues = limitValues
+        }
+    }
+}
+
+/// Container for the parameters to the AddTags operation. Specifies the tags to attach to the domain, data source, or application.
 public struct AddTagsInput: Swift.Sendable {
-    /// Amazon Resource Name (ARN) for the OpenSearch Service domain to which you want to attach resource tags.
+    /// Amazon Resource Name (ARN) for the OpenSearch Service domain, data source, or application to which you want to attach resource tags.
     /// This member is required.
     public var arn: Swift.String?
     /// List of resource tags.
@@ -778,8 +875,7 @@ public struct AddTagsInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tagList: [OpenSearchClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagList = tagList
     }
@@ -810,10 +906,32 @@ extension OpenSearchClientTypes {
         public init(
             options: [Swift.String: Swift.String]? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Output parameters showing the current IAM identity federation configuration.
+    public struct IAMFederationOptionsOutput: Swift.Sendable {
+        /// Indicates whether IAM identity federation is currently enabled for the domain.
+        public var enabled: Swift.Bool?
+        /// The configured key in the SAML assertion for the user's role information.
+        public var rolesKey: Swift.String?
+        /// The configured key in the SAML assertion for the user's subject identifier.
+        public var subjectKey: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            rolesKey: Swift.String? = nil,
+            subjectKey: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.rolesKey = rolesKey
+            self.subjectKey = subjectKey
         }
     }
 }
@@ -824,6 +942,8 @@ extension OpenSearchClientTypes {
     public struct JWTOptionsOutput: Swift.Sendable {
         /// True if JWT use is enabled.
         public var enabled: Swift.Bool?
+        /// The configured JWKS URL endpoint from which the cluster retrieves public keys to verify JWT requests.
+        public var jwksUrl: Swift.String?
         /// The key used to verify the signature of incoming JWT requests.
         public var publicKey: Swift.String?
         /// The key used for matching the JWT roles attribute.
@@ -833,12 +953,13 @@ extension OpenSearchClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil,
+            jwksUrl: Swift.String? = nil,
             publicKey: Swift.String? = nil,
             rolesKey: Swift.String? = nil,
             subjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
+            self.jwksUrl = jwksUrl
             self.publicKey = publicKey
             self.rolesKey = rolesKey
             self.subjectKey = subjectKey
@@ -860,8 +981,7 @@ extension OpenSearchClientTypes {
         public init(
             entityId: Swift.String? = nil,
             metadataContent: Swift.String? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
             self.metadataContent = metadataContent
         }
@@ -889,8 +1009,7 @@ extension OpenSearchClientTypes {
             rolesKey: Swift.String? = nil,
             sessionTimeoutMinutes: Swift.Int? = nil,
             subjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.idp = idp
             self.rolesKey = rolesKey
@@ -910,6 +1029,8 @@ extension OpenSearchClientTypes {
         public var anonymousAuthEnabled: Swift.Bool?
         /// True if fine-grained access control is enabled.
         public var enabled: Swift.Bool?
+        /// Configuration options for IAM identity federation in advanced security settings.
+        public var iamFederationOptions: OpenSearchClientTypes.IAMFederationOptionsOutput?
         /// True if the internal user database is enabled.
         public var internalUserDatabaseEnabled: Swift.Bool?
         /// Container for information about the JWT configuration of the Amazon OpenSearch Service.
@@ -921,17 +1042,41 @@ extension OpenSearchClientTypes {
             anonymousAuthDisableDate: Foundation.Date? = nil,
             anonymousAuthEnabled: Swift.Bool? = nil,
             enabled: Swift.Bool? = nil,
+            iamFederationOptions: OpenSearchClientTypes.IAMFederationOptionsOutput? = nil,
             internalUserDatabaseEnabled: Swift.Bool? = nil,
             jwtOptions: OpenSearchClientTypes.JWTOptionsOutput? = nil,
             samlOptions: OpenSearchClientTypes.SAMLOptionsOutput? = nil
-        )
-        {
+        ) {
             self.anonymousAuthDisableDate = anonymousAuthDisableDate
             self.anonymousAuthEnabled = anonymousAuthEnabled
             self.enabled = enabled
+            self.iamFederationOptions = iamFederationOptions
             self.internalUserDatabaseEnabled = internalUserDatabaseEnabled
             self.jwtOptions = jwtOptions
             self.samlOptions = samlOptions
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Input parameters for configuring IAM identity federation settings.
+    public struct IAMFederationOptionsInput: Swift.Sendable {
+        /// Specifies whether IAM identity federation is enabled for the OpenSearch domain.
+        public var enabled: Swift.Bool?
+        /// The key in the SAML assertion that contains the user's role information.
+        public var rolesKey: Swift.String?
+        /// The key in the SAML assertion that contains the user's subject identifier.
+        public var subjectKey: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            rolesKey: Swift.String? = nil,
+            subjectKey: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.rolesKey = rolesKey
+            self.subjectKey = subjectKey
         }
     }
 }
@@ -942,6 +1087,8 @@ extension OpenSearchClientTypes {
     public struct JWTOptionsInput: Swift.Sendable {
         /// True to enable JWT authentication and authorization for a domain.
         public var enabled: Swift.Bool?
+        /// The URL endpoint that hosts the JSON Web Key Set (JWKS) containing public keys used to verify JWT signatures.
+        public var jwksUrl: Swift.String?
         /// Element of the JWT assertion used by the cluster to verify JWT signatures.
         public var publicKey: Swift.String?
         /// Element of the JWT assertion to use for roles.
@@ -951,12 +1098,13 @@ extension OpenSearchClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil,
+            jwksUrl: Swift.String? = nil,
             publicKey: Swift.String? = nil,
             rolesKey: Swift.String? = nil,
             subjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
+            self.jwksUrl = jwksUrl
             self.publicKey = publicKey
             self.rolesKey = rolesKey
             self.subjectKey = subjectKey
@@ -979,8 +1127,7 @@ extension OpenSearchClientTypes {
             masterUserARN: Swift.String? = nil,
             masterUserName: Swift.String? = nil,
             masterUserPassword: Swift.String? = nil
-        )
-        {
+        ) {
             self.masterUserARN = masterUserARN
             self.masterUserName = masterUserName
             self.masterUserPassword = masterUserPassword
@@ -1020,8 +1167,7 @@ extension OpenSearchClientTypes {
             rolesKey: Swift.String? = nil,
             sessionTimeoutMinutes: Swift.Int? = nil,
             subjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.idp = idp
             self.masterBackendRole = masterBackendRole
@@ -1046,6 +1192,8 @@ extension OpenSearchClientTypes {
         public var anonymousAuthEnabled: Swift.Bool?
         /// True to enable fine-grained access control.
         public var enabled: Swift.Bool?
+        /// Input configuration for IAM identity federation within advanced security options.
+        public var iamFederationOptions: OpenSearchClientTypes.IAMFederationOptionsInput?
         /// True to enable the internal user database.
         public var internalUserDatabaseEnabled: Swift.Bool?
         /// Container for information about the JWT configuration of the Amazon OpenSearch Service.
@@ -1058,14 +1206,15 @@ extension OpenSearchClientTypes {
         public init(
             anonymousAuthEnabled: Swift.Bool? = nil,
             enabled: Swift.Bool? = nil,
+            iamFederationOptions: OpenSearchClientTypes.IAMFederationOptionsInput? = nil,
             internalUserDatabaseEnabled: Swift.Bool? = nil,
             jwtOptions: OpenSearchClientTypes.JWTOptionsInput? = nil,
             masterUserOptions: OpenSearchClientTypes.MasterUserOptions? = nil,
             samlOptions: OpenSearchClientTypes.SAMLOptionsInput? = nil
-        )
-        {
+        ) {
             self.anonymousAuthEnabled = anonymousAuthEnabled
             self.enabled = enabled
+            self.iamFederationOptions = iamFederationOptions
             self.internalUserDatabaseEnabled = internalUserDatabaseEnabled
             self.jwtOptions = jwtOptions
             self.masterUserOptions = masterUserOptions
@@ -1088,11 +1237,19 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.AdvancedSecurityOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Configuration settings for AI-powered capabilities of an OpenSearch UI application.
+    public struct AIConfig: Swift.Sendable {
+
+        public init() { }
     }
 }
 
@@ -1134,9 +1291,38 @@ extension OpenSearchClientTypes {
 
         public init(
             desiredState: OpenSearchClientTypes.NaturalLanguageQueryGenerationDesiredState? = nil
-        )
-        {
+        ) {
             self.desiredState = desiredState
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Options for enabling S3 vectors engine features on the specified domain.
+    public struct S3VectorsEngine: Swift.Sendable {
+        /// Enables S3 vectors engine features.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Configuration for serverless vector acceleration, which provides [GPU-accelerated](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/gpu-acceleration-vector-index.html) vector search capabilities for improved performance on vector workloads.
+    public struct ServerlessVectorAcceleration: Swift.Sendable {
+        /// Specifies whether serverless vector acceleration is enabled for the domain.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
         }
     }
 }
@@ -1147,12 +1333,19 @@ extension OpenSearchClientTypes {
     public struct AIMLOptionsInput: Swift.Sendable {
         /// Container for parameters required for natural language query generation on the specified domain.
         public var naturalLanguageQueryGenerationOptions: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput?
+        /// Container for parameters required to enable S3 vectors engine features on the specified domain.
+        public var s3VectorsEngine: OpenSearchClientTypes.S3VectorsEngine?
+        /// Specifies whether to enable serverless vector acceleration for the domain. When enabled, provides [GPU-accelerated](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/gpu-acceleration-vector-index.html) vector search capabilities for improved performance on vector workloads.
+        public var serverlessVectorAcceleration: OpenSearchClientTypes.ServerlessVectorAcceleration?
 
         public init(
-            naturalLanguageQueryGenerationOptions: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput? = nil
-        )
-        {
+            naturalLanguageQueryGenerationOptions: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput? = nil,
+            s3VectorsEngine: OpenSearchClientTypes.S3VectorsEngine? = nil,
+            serverlessVectorAcceleration: OpenSearchClientTypes.ServerlessVectorAcceleration? = nil
+        ) {
             self.naturalLanguageQueryGenerationOptions = naturalLanguageQueryGenerationOptions
+            self.s3VectorsEngine = s3VectorsEngine
+            self.serverlessVectorAcceleration = serverlessVectorAcceleration
         }
     }
 }
@@ -1213,8 +1406,7 @@ extension OpenSearchClientTypes {
         public init(
             currentState: OpenSearchClientTypes.NaturalLanguageQueryGenerationCurrentState? = nil,
             desiredState: OpenSearchClientTypes.NaturalLanguageQueryGenerationDesiredState? = nil
-        )
-        {
+        ) {
             self.currentState = currentState
             self.desiredState = desiredState
         }
@@ -1227,12 +1419,19 @@ extension OpenSearchClientTypes {
     public struct AIMLOptionsOutput: Swift.Sendable {
         /// Container for parameters required for natural language query generation on the specified domain.
         public var naturalLanguageQueryGenerationOptions: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput?
+        /// Container for parameters representing the state of S3 vectors engine features on the specified domain.
+        public var s3VectorsEngine: OpenSearchClientTypes.S3VectorsEngine?
+        /// The current serverless vector acceleration configuration for the domain.
+        public var serverlessVectorAcceleration: OpenSearchClientTypes.ServerlessVectorAcceleration?
 
         public init(
-            naturalLanguageQueryGenerationOptions: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput? = nil
-        )
-        {
+            naturalLanguageQueryGenerationOptions: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput? = nil,
+            s3VectorsEngine: OpenSearchClientTypes.S3VectorsEngine? = nil,
+            serverlessVectorAcceleration: OpenSearchClientTypes.ServerlessVectorAcceleration? = nil
+        ) {
             self.naturalLanguageQueryGenerationOptions = naturalLanguageQueryGenerationOptions
+            self.s3VectorsEngine = s3VectorsEngine
+            self.serverlessVectorAcceleration = serverlessVectorAcceleration
         }
     }
 }
@@ -1249,8 +1448,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.AIMLOptionsOutput? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -1258,9 +1456,9 @@ extension OpenSearchClientTypes {
 }
 
 /// An error occurred because the client attempts to remove a resource that is currently in use.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1270,34 +1468,75 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configuration parameters to enable access to the key store required by the package.
+    public struct KeyStoreAccessOption: Swift.Sendable {
+        /// Role ARN to access the KeyStore Key
+        public var keyAccessRoleArn: Swift.String?
+        /// This indicates whether Key Store access is enabled
+        /// This member is required.
+        public var keyStoreAccessEnabled: Swift.Bool?
+
+        public init(
+            keyAccessRoleArn: Swift.String? = nil,
+            keyStoreAccessEnabled: Swift.Bool? = nil
+        ) {
+            self.keyAccessRoleArn = keyAccessRoleArn
+            self.keyStoreAccessEnabled = keyStoreAccessEnabled
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configuration for associating a package with a domain.
+    public struct PackageAssociationConfiguration: Swift.Sendable {
+        /// The configuration parameters to enable accessing the key store required by the package.
+        public var keyStoreAccessOption: OpenSearchClientTypes.KeyStoreAccessOption?
+
+        public init(
+            keyStoreAccessOption: OpenSearchClientTypes.KeyStoreAccessOption? = nil
+        ) {
+            self.keyStoreAccessOption = keyStoreAccessOption
+        }
     }
 }
 
 /// Container for the request parameters to the AssociatePackage operation.
 public struct AssociatePackageInput: Swift.Sendable {
+    /// The configuration for associating a package with an Amazon OpenSearch Service domain.
+    public var associationConfiguration: OpenSearchClientTypes.PackageAssociationConfiguration?
     /// Name of the domain to associate the package with.
     /// This member is required.
     public var domainName: Swift.String?
     /// Internal ID of the package to associate with a domain. Use DescribePackages to find this value.
     /// This member is required.
     public var packageID: Swift.String?
+    /// A list of package IDs that must be associated with the domain before the package specified in the request can be associated.
+    public var prerequisitePackageIDList: [Swift.String]?
 
     public init(
+        associationConfiguration: OpenSearchClientTypes.PackageAssociationConfiguration? = nil,
         domainName: Swift.String? = nil,
-        packageID: Swift.String? = nil
-    )
-    {
+        packageID: Swift.String? = nil,
+        prerequisitePackageIDList: [Swift.String]? = nil
+    ) {
+        self.associationConfiguration = associationConfiguration
         self.domainName = domainName
         self.packageID = packageID
+        self.prerequisitePackageIDList = prerequisitePackageIDList
     }
 }
 
@@ -1351,8 +1590,7 @@ extension OpenSearchClientTypes {
         public init(
             errorMessage: Swift.String? = nil,
             errorType: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.errorType = errorType
         }
@@ -1362,12 +1600,16 @@ extension OpenSearchClientTypes {
 extension OpenSearchClientTypes {
 
     public enum PackageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case packageConfig
+        case packageLicense
         case txtDictionary
         case zipPlugin
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PackageType] {
             return [
+                .packageConfig,
+                .packageLicense,
                 .txtDictionary,
                 .zipPlugin
             ]
@@ -1380,6 +1622,8 @@ extension OpenSearchClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .packageConfig: return "PACKAGE-CONFIG"
+            case .packageLicense: return "PACKAGE-LICENSE"
             case .txtDictionary: return "TXT-DICTIONARY"
             case .zipPlugin: return "ZIP-PLUGIN"
             case let .sdkUnknown(s): return s
@@ -1392,6 +1636,8 @@ extension OpenSearchClientTypes {
 
     /// Information about a package that is associated with a domain. For more information, see [Custom packages for Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/custom-packages.html).
     public struct DomainPackageDetails: Swift.Sendable {
+        /// The configuration for associating a package with an Amazon OpenSearch Service domain.
+        public var associationConfiguration: OpenSearchClientTypes.PackageAssociationConfiguration?
         /// Name of the domain that the package is associated with.
         public var domainName: Swift.String?
         /// State of the association.
@@ -1408,10 +1654,13 @@ extension OpenSearchClientTypes {
         public var packageType: OpenSearchClientTypes.PackageType?
         /// The current version of the package.
         public var packageVersion: Swift.String?
+        /// A list of package IDs that must be associated with the domain before or with the package can be associated.
+        public var prerequisitePackageIDList: [Swift.String]?
         /// The relative path of the package on the OpenSearch Service cluster nodes. This is synonym_path when the package is for synonym files.
         public var referencePath: Swift.String?
 
         public init(
+            associationConfiguration: OpenSearchClientTypes.PackageAssociationConfiguration? = nil,
             domainName: Swift.String? = nil,
             domainPackageStatus: OpenSearchClientTypes.DomainPackageStatus? = nil,
             errorDetails: OpenSearchClientTypes.ErrorDetails? = nil,
@@ -1420,9 +1669,10 @@ extension OpenSearchClientTypes {
             packageName: Swift.String? = nil,
             packageType: OpenSearchClientTypes.PackageType? = nil,
             packageVersion: Swift.String? = nil,
+            prerequisitePackageIDList: [Swift.String]? = nil,
             referencePath: Swift.String? = nil
-        )
-        {
+        ) {
+            self.associationConfiguration = associationConfiguration
             self.domainName = domainName
             self.domainPackageStatus = domainPackageStatus
             self.errorDetails = errorDetails
@@ -1431,6 +1681,7 @@ extension OpenSearchClientTypes {
             self.packageName = packageName
             self.packageType = packageType
             self.packageVersion = packageVersion
+            self.prerequisitePackageIDList = prerequisitePackageIDList
             self.referencePath = referencePath
         }
     }
@@ -1443,9 +1694,169 @@ public struct AssociatePackageOutput: Swift.Sendable {
 
     public init(
         domainPackageDetails: OpenSearchClientTypes.DomainPackageDetails? = nil
-    )
-    {
+    ) {
         self.domainPackageDetails = domainPackageDetails
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Details of a package that is associated with a domain.
+    public struct PackageDetailsForAssociation: Swift.Sendable {
+        /// The configuration parameters for associating the package with a domain.
+        public var associationConfiguration: OpenSearchClientTypes.PackageAssociationConfiguration?
+        /// Internal ID of the package that you want to associate with a domain.
+        /// This member is required.
+        public var packageID: Swift.String?
+        /// List of package IDs that must be linked to the domain before or simultaneously with the package association.
+        public var prerequisitePackageIDList: [Swift.String]?
+
+        public init(
+            associationConfiguration: OpenSearchClientTypes.PackageAssociationConfiguration? = nil,
+            packageID: Swift.String? = nil,
+            prerequisitePackageIDList: [Swift.String]? = nil
+        ) {
+            self.associationConfiguration = associationConfiguration
+            self.packageID = packageID
+            self.prerequisitePackageIDList = prerequisitePackageIDList
+        }
+    }
+}
+
+public struct AssociatePackagesInput: Swift.Sendable {
+    /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A list of packages and their prerequisites to be associated with a domain.
+    /// This member is required.
+    public var packageList: [OpenSearchClientTypes.PackageDetailsForAssociation]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        packageList: [OpenSearchClientTypes.PackageDetailsForAssociation]? = nil
+    ) {
+        self.domainName = domainName
+        self.packageList = packageList
+    }
+}
+
+public struct AssociatePackagesOutput: Swift.Sendable {
+    /// List of information about packages that are associated with a domain.
+    public var domainPackageDetailsList: [OpenSearchClientTypes.DomainPackageDetails]?
+
+    public init(
+        domainPackageDetailsList: [OpenSearchClientTypes.DomainPackageDetails]? = nil
+    ) {
+        self.domainPackageDetailsList = domainPackageDetailsList
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Configuration for creating a new workspace when attaching a data source to an OpenSearch application. The workspace is created after the data source is successfully attached.
+    public struct WorkspaceConfigurationInput: Swift.Sendable {
+        /// The name of the workspace to create. Must be between 1 and 40 characters and can contain alphanumeric characters, parentheses, brackets, hyphens, underscores, and spaces.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The type of workspace to create, which determines the use-case features enabled for the workspace. Valid values are OBSERVABILITY, SECURITY_ANALYTICS, and SEARCH.
+        /// This member is required.
+        public var workspaceType: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            workspaceType: Swift.String? = nil
+        ) {
+            self.name = name
+            self.workspaceType = workspaceType
+        }
+    }
+}
+
+public struct AttachDataSourceInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure idempotency of the request. If you retry a request with the same client token and the same parameters, the retry succeeds without performing any further actions.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    /// This member is required.
+    public var dataSourceArn: Swift.String?
+    /// The unique identifier or name of the OpenSearch application to attach the data source to. This is the same identifier used with UpdateApplication, GetApplication, and DeleteApplication.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Configuration for creating a new workspace during the attachment. If specified, a workspace is created and linked to the data source after the attachment completes. Mutually exclusive with workspaceId.
+    public var workspaceConfiguration: OpenSearchClientTypes.WorkspaceConfigurationInput?
+    /// The identifier of an existing workspace to update with the new data source. Mutually exclusive with workspaceConfiguration.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dataSourceArn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        workspaceConfiguration: OpenSearchClientTypes.WorkspaceConfigurationInput? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dataSourceArn = dataSourceArn
+        self.id = id
+        self.workspaceConfiguration = workspaceConfiguration
+        self.workspaceId = workspaceId
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    public enum DataSourceAttachmentStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case attached
+        case failed
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataSourceAttachmentStatus] {
+            return [
+                .attached,
+                .failed,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .attached: return "ATTACHED"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct AttachDataSourceOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var arn: Swift.String?
+    /// The unique identifier assigned to the data source attachment.
+    public var attachmentId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var dataSourceArn: Swift.String?
+    /// The unique identifier of the OpenSearch application.
+    public var id: Swift.String?
+    /// The status of the data source attachment. Valid values are PENDING (waiting for resources to become active), ATTACHED (successfully attached), and FAILED (attachment timed out or encountered a non-retryable error).
+    public var status: OpenSearchClientTypes.DataSourceAttachmentStatus?
+
+    public init(
+        arn: Swift.String? = nil,
+        attachmentId: Swift.String? = nil,
+        dataSourceArn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        status: OpenSearchClientTypes.DataSourceAttachmentStatus? = nil
+    ) {
+        self.arn = arn
+        self.attachmentId = attachmentId
+        self.dataSourceArn = dataSourceArn
+        self.id = id
+        self.status = status
     }
 }
 
@@ -1475,6 +1886,21 @@ extension OpenSearchClientTypes {
     }
 }
 
+extension OpenSearchClientTypes {
+
+    /// Options for the service, such as the supported Regions.
+    public struct ServiceOptions: Swift.Sendable {
+        /// The list of supported Regions for the service.
+        public var supportedRegions: [Swift.String]?
+
+        public init(
+            supportedRegions: [Swift.String]? = nil
+        ) {
+            self.supportedRegions = supportedRegions
+        }
+    }
+}
+
 public struct AuthorizeVpcEndpointAccessInput: Swift.Sendable {
     /// The Amazon Web Services account ID to grant access to.
     public var account: Swift.String?
@@ -1483,16 +1909,19 @@ public struct AuthorizeVpcEndpointAccessInput: Swift.Sendable {
     public var domainName: Swift.String?
     /// The Amazon Web Services service SP to grant access to.
     public var service: OpenSearchClientTypes.AWSServicePrincipal?
+    /// The options for the service, including the supported Regions for the endpoint access.
+    public var serviceOptions: OpenSearchClientTypes.ServiceOptions?
 
     public init(
         account: Swift.String? = nil,
         domainName: Swift.String? = nil,
-        service: OpenSearchClientTypes.AWSServicePrincipal? = nil
-    )
-    {
+        service: OpenSearchClientTypes.AWSServicePrincipal? = nil,
+        serviceOptions: OpenSearchClientTypes.ServiceOptions? = nil
+    ) {
         self.account = account
         self.domainName = domainName
         self.service = service
+        self.serviceOptions = serviceOptions
     }
 }
 
@@ -1533,14 +1962,17 @@ extension OpenSearchClientTypes {
         public var principal: Swift.String?
         /// The type of principal.
         public var principalType: OpenSearchClientTypes.PrincipalType?
+        /// The options for the service, including the supported Regions for the endpoint access.
+        public var serviceOptions: OpenSearchClientTypes.ServiceOptions?
 
         public init(
             principal: Swift.String? = nil,
-            principalType: OpenSearchClientTypes.PrincipalType? = nil
-        )
-        {
+            principalType: OpenSearchClientTypes.PrincipalType? = nil,
+            serviceOptions: OpenSearchClientTypes.ServiceOptions? = nil
+        ) {
             self.principal = principal
             self.principalType = principalType
+            self.serviceOptions = serviceOptions
         }
     }
 }
@@ -1552,8 +1984,7 @@ public struct AuthorizeVpcEndpointAccessOutput: Swift.Sendable {
 
     public init(
         authorizedPrincipal: OpenSearchClientTypes.AuthorizedPrincipal? = nil
-    )
-    {
+    ) {
         self.authorizedPrincipal = authorizedPrincipal
     }
 }
@@ -1568,8 +1999,7 @@ public struct CancelDomainConfigChangeInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         dryRun: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.dryRun = dryRun
     }
@@ -1590,8 +2020,7 @@ extension OpenSearchClientTypes {
             activeValue: Swift.String? = nil,
             cancelledValue: Swift.String? = nil,
             propertyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.activeValue = activeValue
             self.cancelledValue = cancelledValue
             self.propertyName = propertyName
@@ -1611,8 +2040,7 @@ public struct CancelDomainConfigChangeOutput: Swift.Sendable {
         cancelledChangeIds: [Swift.String]? = nil,
         cancelledChangeProperties: [OpenSearchClientTypes.CancelledChangeProperty]? = nil,
         dryRun: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.cancelledChangeIds = cancelledChangeIds
         self.cancelledChangeProperties = cancelledChangeProperties
         self.dryRun = dryRun
@@ -1627,8 +2055,7 @@ public struct CancelServiceSoftwareUpdateInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -1701,8 +2128,7 @@ extension OpenSearchClientTypes {
             optionalDeployment: Swift.Bool? = nil,
             updateAvailable: Swift.Bool? = nil,
             updateStatus: OpenSearchClientTypes.DeploymentStatus? = nil
-        )
-        {
+        ) {
             self.automatedUpdateDate = automatedUpdateDate
             self.cancellable = cancellable
             self.currentVersion = currentVersion
@@ -1722,8 +2148,7 @@ public struct CancelServiceSoftwareUpdateOutput: Swift.Sendable {
 
     public init(
         serviceSoftwareOptions: OpenSearchClientTypes.ServiceSoftwareOptions? = nil
-    )
-    {
+    ) {
         self.serviceSoftwareOptions = serviceSoftwareOptions
     }
 }
@@ -1759,18 +2184,17 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// Configurations of the OpenSearch Application.
+    /// Configuration settings for an OpenSearch application. For more information, see [Using the OpenSearch user interface in Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/application.html).
     public struct AppConfig: Swift.Sendable {
-        /// Specify the item to configure, such as admin role for the OpenSearch Application.
+        /// The configuration item to set, such as the admin role for the OpenSearch application.
         public var key: OpenSearchClientTypes.AppConfigType?
-        /// Specifies the value to configure for the key, such as an IAM user ARN.
+        /// The value assigned to the configuration key, such as an IAM user ARN.
         public var value: Swift.String?
 
         public init(
             key: OpenSearchClientTypes.AppConfigType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1779,41 +2203,43 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// Data sources that are associated with an OpenSearch Application.
+    /// Data sources that are associated with an OpenSearch application.
     public struct DataSource: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
         public var dataSourceArn: Swift.String?
         /// Detailed description of a data source.
         public var dataSourceDescription: Swift.String?
+        /// The ARN of the IAM role to be used for cross account/region data source association.
+        public var iamRoleForDataSourceArn: Swift.String?
 
         public init(
             dataSourceArn: Swift.String? = nil,
-            dataSourceDescription: Swift.String? = nil
-        )
-        {
+            dataSourceDescription: Swift.String? = nil,
+            iamRoleForDataSourceArn: Swift.String? = nil
+        ) {
             self.dataSourceArn = dataSourceArn
             self.dataSourceDescription = dataSourceDescription
+            self.iamRoleForDataSourceArn = iamRoleForDataSourceArn
         }
     }
 }
 
 extension OpenSearchClientTypes {
 
-    /// Settings for IAM Identity Center.
+    /// Configuration settings for enabling and managing IAM Identity Center.
     public struct IamIdentityCenterOptionsInput: Swift.Sendable {
-        /// Enable/disable settings for IAM Identity Center.
+        /// Specifies whether IAM Identity Center is enabled or disabled.
         public var enabled: Swift.Bool?
         /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
         public var iamIdentityCenterInstanceArn: Swift.String?
-        /// Amazon Resource Name of IAM Identity Center's application.
+        /// The ARN of the IAM role associated with the IAM Identity Center application.
         public var iamRoleForIdentityCenterApplicationArn: Swift.String?
 
         public init(
             enabled: Swift.Bool? = nil,
             iamIdentityCenterInstanceArn: Swift.String? = nil,
             iamRoleForIdentityCenterApplicationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.iamIdentityCenterInstanceArn = iamIdentityCenterInstanceArn
             self.iamRoleForIdentityCenterApplicationArn = iamRoleForIdentityCenterApplicationArn
@@ -1822,15 +2248,17 @@ extension OpenSearchClientTypes {
 }
 
 public struct CreateApplicationInput: Swift.Sendable {
-    /// Configurations of the OpenSearch Application, inlcuding admin configuration.
+    /// Configuration settings for the OpenSearch application, including administrative options.
     public var appConfigs: [OpenSearchClientTypes.AppConfig]?
-    /// A unique client idempotency token. It will be auto generated if not provided.
+    /// Unique, case-sensitive identifier to ensure idempotency of the request.
     public var clientToken: Swift.String?
-    /// Data sources to be associated with the OpenSearch Application.
+    /// The data sources to link to the OpenSearch application.
     public var dataSources: [OpenSearchClientTypes.DataSource]?
-    /// Settings of IAM Identity Center for the OpenSearch Application.
+    /// Configuration settings for integrating Amazon Web Services IAM Identity Center with the OpenSearch application.
     public var iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptionsInput?
-    /// Name of the OpenSearch Appication to create. Application names are unique across the applications owned by an account within an Amazon Web Services Region.
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the application's data at rest. If provided, the application uses your customer-managed key for encryption. If omitted, the application uses an AWS-managed key. The KMS key must be in the same region as the application.
+    public var kmsKeyArn: Swift.String?
+    /// The unique name of the OpenSearch application. Names must be unique within an Amazon Web Services Region for each account.
     /// This member is required.
     public var name: Swift.String?
     /// A list of tags attached to a domain.
@@ -1841,14 +2269,15 @@ public struct CreateApplicationInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         dataSources: [OpenSearchClientTypes.DataSource]? = nil,
         iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptionsInput? = nil,
+        kmsKeyArn: Swift.String? = nil,
         name: Swift.String? = nil,
         tagList: [OpenSearchClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appConfigs = appConfigs
         self.clientToken = clientToken
         self.dataSources = dataSources
         self.iamIdentityCenterOptions = iamIdentityCenterOptions
+        self.kmsKeyArn = kmsKeyArn
         self.name = name
         self.tagList = tagList
     }
@@ -1856,15 +2285,15 @@ public struct CreateApplicationInput: Swift.Sendable {
 
 extension OpenSearchClientTypes {
 
-    /// Settings for IAM Identity Center for an OpenSearch Application.
+    /// Configuration settings for IAM Identity Center in an OpenSearch application.
     public struct IamIdentityCenterOptions: Swift.Sendable {
-        /// IAM Identity Center is enabled for the OpenSearch Application.
+        /// Indicates whether IAM Identity Center is enabled for the OpenSearch application.
         public var enabled: Swift.Bool?
         /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
         public var iamIdentityCenterApplicationArn: Swift.String?
         /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
         public var iamIdentityCenterInstanceArn: Swift.String?
-        /// Amazon Resource Name of the IAM Identity Center's Application created for the OpenSearch Application after enabling IAM Identity Center.
+        /// The Amazon Resource Name (ARN) of the IAM role assigned to the IAM Identity Center application for the OpenSearch application.
         public var iamRoleForIdentityCenterApplicationArn: Swift.String?
 
         public init(
@@ -1872,8 +2301,7 @@ extension OpenSearchClientTypes {
             iamIdentityCenterApplicationArn: Swift.String? = nil,
             iamIdentityCenterInstanceArn: Swift.String? = nil,
             iamRoleForIdentityCenterApplicationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.iamIdentityCenterApplicationArn = iamIdentityCenterApplicationArn
             self.iamIdentityCenterInstanceArn = iamIdentityCenterInstanceArn
@@ -1883,19 +2311,21 @@ extension OpenSearchClientTypes {
 }
 
 public struct CreateApplicationOutput: Swift.Sendable {
-    /// Configurations of the OpenSearch Application, inlcuding admin configuration.
+    /// Configuration settings for the OpenSearch application, including administrative options.
     public var appConfigs: [OpenSearchClientTypes.AppConfig]?
     /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
     public var arn: Swift.String?
-    /// Timestamp when the OpenSearch Application was created.
+    /// The timestamp indicating when the OpenSearch application was created.
     public var createdAt: Foundation.Date?
-    /// Data sources associated with the created OpenSearch Application.
+    /// The data sources linked to the OpenSearch application.
     public var dataSources: [OpenSearchClientTypes.DataSource]?
-    /// Settings of IAM Identity Center for the created OpenSearch Application.
+    /// The IAM Identity Center settings configured for the OpenSearch application.
     public var iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptions?
-    /// Unique identifier for the created OpenSearch Application.
+    /// The unique identifier assigned to the OpenSearch application.
     public var id: Swift.String?
-    /// Name of the created OpenSearch Application.
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the application's data at rest.
+    public var kmsKeyArn: Swift.String?
+    /// The name of the OpenSearch application.
     public var name: Swift.String?
     /// A list of tags attached to a domain.
     public var tagList: [OpenSearchClientTypes.Tag]?
@@ -1907,25 +2337,26 @@ public struct CreateApplicationOutput: Swift.Sendable {
         dataSources: [OpenSearchClientTypes.DataSource]? = nil,
         iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptions? = nil,
         id: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
         name: Swift.String? = nil,
         tagList: [OpenSearchClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appConfigs = appConfigs
         self.arn = arn
         self.createdAt = createdAt
         self.dataSources = dataSources
         self.iamIdentityCenterOptions = iamIdentityCenterOptions
         self.id = id
+        self.kmsKeyArn = kmsKeyArn
         self.name = name
         self.tagList = tagList
     }
 }
 
 /// An exception for trying to create or access a sub-resource that's either invalid or not supported.
-public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1935,22 +2366,21 @@ public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for creating a resource that already exists.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1960,15 +2390,38 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies the automated snapshot pause request options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
+    public struct AutomatedSnapshotPauseRequestOptions: Swift.Sendable {
+        /// Whether to enable or disable automated snapshot pause for the domain.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// The timestamp at which the automated snapshot pause should end. The maximum allowed duration between StartTime and EndTime is 3 days.
+        public var endTime: Foundation.Date?
+        /// The timestamp at which the automated snapshot pause should begin.
+        public var startTime: Foundation.Date?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            endTime: Foundation.Date? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.enabled = enabled
+            self.endTime = endTime
+            self.startTime = startTime
+        }
     }
 }
 
@@ -2041,8 +2494,7 @@ extension OpenSearchClientTypes {
         public init(
             unit: OpenSearchClientTypes.TimeUnit? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -2064,8 +2516,7 @@ extension OpenSearchClientTypes {
             cronExpressionForRecurrence: Swift.String? = nil,
             duration: OpenSearchClientTypes.Duration? = nil,
             startAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.cronExpressionForRecurrence = cronExpressionForRecurrence
             self.duration = duration
             self.startAt = startAt
@@ -2088,8 +2539,7 @@ extension OpenSearchClientTypes {
             desiredState: OpenSearchClientTypes.AutoTuneDesiredState? = nil,
             maintenanceSchedules: [OpenSearchClientTypes.AutoTuneMaintenanceSchedule]? = nil,
             useOffPeakWindow: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.desiredState = desiredState
             self.maintenanceSchedules = maintenanceSchedules
             self.useOffPeakWindow = useOffPeakWindow
@@ -2107,8 +2557,7 @@ extension OpenSearchClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -2448,21 +2897,20 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// Container for specifying configuration of any node type.
+    /// Configuration options for defining the setup of any node type within the cluster.
     public struct NodeConfig: Swift.Sendable {
-        /// The number of nodes of a particular node type in the cluster.
+        /// The number of nodes of a specific type within the cluster.
         public var count: Swift.Int?
-        /// A boolean that indicates whether a particular node type is enabled or not.
+        /// A boolean value indicating whether a specific node type is active or inactive.
         public var enabled: Swift.Bool?
-        /// The instance type of a particular node type in the cluster.
+        /// The instance type of a particular node within the cluster.
         public var type: OpenSearchClientTypes.OpenSearchPartitionInstanceType?
 
         public init(
             count: Swift.Int? = nil,
             enabled: Swift.Bool? = nil,
             type: OpenSearchClientTypes.OpenSearchPartitionInstanceType? = nil
-        )
-        {
+        ) {
             self.count = count
             self.enabled = enabled
             self.type = type
@@ -2498,18 +2946,17 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// Container for specifying node type.
+    /// Configuration settings for defining the node type within a cluster.
     public struct NodeOption: Swift.Sendable {
-        /// Container for specifying configuration of any node type.
+        /// Configuration options for defining the setup of any node type.
         public var nodeConfig: OpenSearchClientTypes.NodeConfig?
-        /// Container for node type like coordinating.
+        /// Defines the type of node, such as coordinating nodes.
         public var nodeType: OpenSearchClientTypes.NodeOptionsNodeType?
 
         public init(
             nodeConfig: OpenSearchClientTypes.NodeConfig? = nil,
             nodeType: OpenSearchClientTypes.NodeOptionsNodeType? = nil
-        )
-        {
+        ) {
             self.nodeConfig = nodeConfig
             self.nodeType = nodeType
         }
@@ -2557,8 +3004,7 @@ extension OpenSearchClientTypes {
 
         public init(
             availabilityZoneCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.availabilityZoneCount = availabilityZoneCount
         }
     }
@@ -2609,8 +3055,7 @@ extension OpenSearchClientTypes {
             warmType: OpenSearchClientTypes.OpenSearchWarmPartitionInstanceType? = nil,
             zoneAwarenessConfig: OpenSearchClientTypes.ZoneAwarenessConfig? = nil,
             zoneAwarenessEnabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.coldStorageOptions = coldStorageOptions
             self.dedicatedMasterCount = dedicatedMasterCount
             self.dedicatedMasterEnabled = dedicatedMasterEnabled
@@ -2646,8 +3091,7 @@ extension OpenSearchClientTypes {
             identityPoolId: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             userPoolId: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.identityPoolId = identityPoolId
             self.roleArn = roleArn
@@ -2658,17 +3102,67 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
+    /// Specifies the deployment strategy for the domain. Valid values are Default and CapacityOptimized.
+    public enum DeploymentStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityOptimized
+        case `default`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentStrategy] {
+            return [
+                .capacityOptimized,
+                .default
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .capacityOptimized: return "CapacityOptimized"
+            case .default: return "Default"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies the deployment strategy options for the domain.
+    public struct DeploymentStrategyOptions: Swift.Sendable {
+        /// Specifies the deployment strategy for the domain. Valid values are Default and CapacityOptimized.
+        /// This member is required.
+        public var deploymentStrategy: OpenSearchClientTypes.DeploymentStrategy?
+
+        public init(
+            deploymentStrategy: OpenSearchClientTypes.DeploymentStrategy? = nil
+        ) {
+            self.deploymentStrategy = deploymentStrategy
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
     public enum TLSSecurityPolicy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case policyMinTls10201907
         case policyMinTls12201907
+        case policyMinTls12FipsPq202610
         case policyMinTls12Pfs202310
+        case policyMinTls12Rfc9151Fips202408
         case sdkUnknown(Swift.String)
 
         public static var allCases: [TLSSecurityPolicy] {
             return [
                 .policyMinTls10201907,
                 .policyMinTls12201907,
-                .policyMinTls12Pfs202310
+                .policyMinTls12FipsPq202610,
+                .policyMinTls12Pfs202310,
+                .policyMinTls12Rfc9151Fips202408
             ]
         }
 
@@ -2681,7 +3175,9 @@ extension OpenSearchClientTypes {
             switch self {
             case .policyMinTls10201907: return "Policy-Min-TLS-1-0-2019-07"
             case .policyMinTls12201907: return "Policy-Min-TLS-1-2-2019-07"
+            case .policyMinTls12FipsPq202610: return "Policy-Min-TLS-1-2-FIPS-PQ-2026-10"
             case .policyMinTls12Pfs202310: return "Policy-Min-TLS-1-2-PFS-2023-10"
+            case .policyMinTls12Rfc9151Fips202408: return "Policy-Min-TLS-1-2-RFC9151-FIPS-2024-08"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2707,6 +3203,10 @@ extension OpenSearchClientTypes {
         /// * Policy-Min-TLS-1-2-2019-07: TLS security policy that supports only TLS version 1.2
         ///
         /// * Policy-Min-TLS-1-2-PFS-2023-10: TLS security policy that supports TLS version 1.2 to TLS version 1.3 with perfect forward secrecy cipher suites
+        ///
+        /// * Policy-Min-TLS-1-2-RFC9151-FIPS-2024-08: TLS security policy that supports TLS version 1.3 with FIPS
+        ///
+        /// * Policy-Min-TLS-1-2-FIPS-PQ-2026-10: TLS security policy that supports TLS version 1.2 to TLS version 1.3 with FIPS and post-quantum cipher suites
         public var tlsSecurityPolicy: OpenSearchClientTypes.TLSSecurityPolicy?
 
         public init(
@@ -2715,8 +3215,7 @@ extension OpenSearchClientTypes {
             customEndpointEnabled: Swift.Bool? = nil,
             enforceHTTPS: Swift.Bool? = nil,
             tlsSecurityPolicy: OpenSearchClientTypes.TLSSecurityPolicy? = nil
-        )
-        {
+        ) {
             self.customEndpoint = customEndpoint
             self.customEndpointCertificateArn = customEndpointCertificateArn
             self.customEndpointEnabled = customEndpointEnabled
@@ -2783,8 +3282,7 @@ extension OpenSearchClientTypes {
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: OpenSearchClientTypes.VolumeType? = nil
-        )
-        {
+        ) {
             self.ebsEnabled = ebsEnabled
             self.iops = iops
             self.throughput = throughput
@@ -2796,20 +3294,83 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
+    /// The type of encryption at rest applied to a domain's data: DISK for volume-level encryption or NATIVE for engine-native, index-level encryption.
+    public enum EncryptionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disk
+        case native
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EncryptionMode] {
+            return [
+                .disk,
+                .native
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disk: return "DISK"
+            case .native: return "NATIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
     /// Specifies whether the domain should encrypt data at rest, and if so, the Key Management Service (KMS) key to use. Can only be used when creating a new domain or enabling encryption at rest for the first time on an existing domain. You can't modify this parameter after it's already been specified.
     public struct EncryptionAtRestOptions: Swift.Sendable {
         /// True to enable encryption at rest.
         public var enabled: Swift.Bool?
+        /// The type of encryption at rest applied to the domain's data. Valid values are DISK and NATIVE. DISK is the default and uses volume-level encryption. NATIVE uses engine-native, index-level encryption and requires encryption at rest to be enabled and OpenSearch version 3.3 or later. After the mode is set to NATIVE, it can't be changed back to DISK.
+        public var encryptionMode: OpenSearchClientTypes.EncryptionMode?
         /// The KMS key ID. Takes the form 1a2a3a4-1a2a-3a4a-5a6a-1a2a3a4a5a6a.
         public var kmsKeyId: Swift.String?
 
         public init(
             enabled: Swift.Bool? = nil,
+            encryptionMode: OpenSearchClientTypes.EncryptionMode? = nil,
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
+            self.encryptionMode = encryptionMode
             self.kmsKeyId = kmsKeyId
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The engine mode for the domain. Valid values are GENERAL (the standard OpenSearch engine) and OPTIMIZED. If you don't specify an engine mode, GENERAL is used. OPTIMIZED requires OpenSearch 3.5 or later, OpenSearch Optimized instance types (OR1, OR2, OM2, or OI2) for the data tier, and is available only for the OBSERVABILITY use cases. The engine mode can't be changed after the domain is created.
+    public enum EngineMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case general
+        case optimized
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EngineMode] {
+            return [
+                .general,
+                .optimized
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .general: return "GENERAL"
+            case .optimized: return "OPTIMIZED"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2877,26 +3438,29 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// Container for IAM Identity Center Options settings.
+    /// Configuration settings for enabling and managing IAM Identity Center.
     public struct IdentityCenterOptionsInput: Swift.Sendable {
-        /// True to enable IAM Identity Center for API access in Amazon OpenSearch Service.
+        /// Indicates whether IAM Identity Center is enabled for API access in Amazon OpenSearch Service.
         public var enabledAPIAccess: Swift.Bool?
-        /// The ARN for IAM Identity Center Instance which will be used for IAM Identity Center Application creation.
+        /// The ARN of the IAM Identity Center instance used to create an OpenSearch UI application that uses IAM Identity Center for authentication.
         public var identityCenterInstanceARN: Swift.String?
-        /// Specify the attribute that contains the backend role (groupName, groupID) of IAM Identity Center
+        /// The Region of the IAM Identity Center instance.
+        public var identityCenterInstanceRegion: Swift.String?
+        /// Specifies the attribute that contains the backend role identifier (such as group name or group ID) in IAM Identity Center.
         public var rolesKey: OpenSearchClientTypes.RolesKeyIdCOption?
-        /// Specify the attribute that contains the subject (username, userID, email) of IAM Identity Center.
+        /// Specifies the attribute that contains the subject identifier (such as username, user ID, or email) in IAM Identity Center.
         public var subjectKey: OpenSearchClientTypes.SubjectKeyIdCOption?
 
         public init(
             enabledAPIAccess: Swift.Bool? = nil,
             identityCenterInstanceARN: Swift.String? = nil,
+            identityCenterInstanceRegion: Swift.String? = nil,
             rolesKey: OpenSearchClientTypes.RolesKeyIdCOption? = nil,
             subjectKey: OpenSearchClientTypes.SubjectKeyIdCOption? = nil
-        )
-        {
+        ) {
             self.enabledAPIAccess = enabledAPIAccess
             self.identityCenterInstanceARN = identityCenterInstanceARN
+            self.identityCenterInstanceRegion = identityCenterInstanceRegion
             self.rolesKey = rolesKey
             self.subjectKey = subjectKey
         }
@@ -2988,8 +3552,7 @@ extension OpenSearchClientTypes {
         public init(
             cloudWatchLogsLogGroupArn: Swift.String? = nil,
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsLogGroupArn = cloudWatchLogsLogGroupArn
             self.enabled = enabled
         }
@@ -3005,8 +3568,7 @@ extension OpenSearchClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -3026,8 +3588,7 @@ extension OpenSearchClientTypes {
         public init(
             hours: Swift.Int = 0,
             minutes: Swift.Int = 0
-        )
-        {
+        ) {
             self.hours = hours
             self.minutes = minutes
         }
@@ -3043,8 +3604,7 @@ extension OpenSearchClientTypes {
 
         public init(
             windowStartTime: OpenSearchClientTypes.WindowStartTime? = nil
-        )
-        {
+        ) {
             self.windowStartTime = windowStartTime
         }
     }
@@ -3062,8 +3622,7 @@ extension OpenSearchClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             offPeakWindow: OpenSearchClientTypes.OffPeakWindow? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.offPeakWindow = offPeakWindow
         }
@@ -3079,8 +3638,7 @@ extension OpenSearchClientTypes {
 
         public init(
             automatedSnapshotStartHour: Swift.Int? = nil
-        )
-        {
+        ) {
             self.automatedSnapshotStartHour = automatedSnapshotStartHour
         }
     }
@@ -3092,12 +3650,51 @@ extension OpenSearchClientTypes {
     public struct SoftwareUpdateOptions: Swift.Sendable {
         /// Whether automatic service software updates are enabled for the domain.
         public var autoSoftwareUpdateEnabled: Swift.Bool?
+        /// Whether the domain should use the latest service software version during a blue/green deployment. If enabled, the domain will automatically use the latest available service software when a blue/green deployment is triggered.
+        public var useLatestServiceSoftwareForBlueGreen: Swift.Bool?
 
         public init(
-            autoSoftwareUpdateEnabled: Swift.Bool? = nil
-        )
-        {
+            autoSoftwareUpdateEnabled: Swift.Bool? = nil,
+            useLatestServiceSoftwareForBlueGreen: Swift.Bool? = nil
+        ) {
             self.autoSoftwareUpdateEnabled = autoSoftwareUpdateEnabled
+            self.useLatestServiceSoftwareForBlueGreen = useLatestServiceSoftwareForBlueGreen
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The primary use case for the domain, which determines the default configuration and the engine modes that are available. Valid values are SEARCH (full-text search, e-commerce, content discovery, and hybrid and semantic search), VECTOR (k-NN and semantic search, and retrieval-augmented generation), OBSERVABILITY (logs, metrics, traces, and dashboards), and MIXED (a combination of search and analytics). If you don't specify a use case, MIXED is used.
+    public enum DomainUseCase: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case mixed
+        case observability
+        case search
+        case vector
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DomainUseCase] {
+            return [
+                .mixed,
+                .observability,
+                .search,
+                .vector
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .mixed: return "MIXED"
+            case .observability: return "OBSERVABILITY"
+            case .search: return "SEARCH"
+            case .vector: return "VECTOR"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -3106,16 +3703,19 @@ extension OpenSearchClientTypes {
 
     /// Options to specify the subnets and security groups for an Amazon OpenSearch Service VPC endpoint. For more information, see [Launching your Amazon OpenSearch Service domains using a VPC](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/vpc.html).
     public struct VPCOptions: Swift.Sendable {
+        /// Controls whether egress traffic from the domain is routed through the customer VPC. When true, outbound traffic flows through the VPC. When false, outbound traffic goes through the public internet.
+        public var egressEnabled: Swift.Bool?
         /// The list of security group IDs associated with the VPC endpoints for the domain. If you do not provide a security group ID, OpenSearch Service uses the default security group for the VPC.
         public var securityGroupIds: [Swift.String]?
         /// A list of subnet IDs associated with the VPC endpoints for the domain. If your domain uses multiple Availability Zones, you need to provide two subnet IDs, one per zone. Otherwise, provide only one.
         public var subnetIds: [Swift.String]?
 
         public init(
+            egressEnabled: Swift.Bool? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.egressEnabled = egressEnabled
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
         }
@@ -3144,10 +3744,14 @@ public struct CreateDomainInput: Swift.Sendable {
     public var aimlOptions: OpenSearchClientTypes.AIMLOptionsInput?
     /// Options for Auto-Tune.
     public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsInput?
+    /// Specifies the automated snapshot pause options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
+    public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions?
     /// Container for the cluster configuration of a domain.
     public var clusterConfig: OpenSearchClientTypes.ClusterConfig?
     /// Key-value pairs to configure Amazon Cognito authentication. For more information, see [Configuring Amazon Cognito authentication for OpenSearch Dashboards](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/cognito-auth.html).
     public var cognitoOptions: OpenSearchClientTypes.CognitoOptions?
+    /// Specifies the deployment strategy options for the domain.
+    public var deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions?
     /// Additional options for the domain endpoint, such as whether to require HTTPS for all traffic.
     public var domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptions?
     /// Name of the OpenSearch Service domain to create. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
@@ -3157,9 +3761,11 @@ public struct CreateDomainInput: Swift.Sendable {
     public var ebsOptions: OpenSearchClientTypes.EBSOptions?
     /// Key-value pairs to enable encryption at rest.
     public var encryptionAtRestOptions: OpenSearchClientTypes.EncryptionAtRestOptions?
+    /// The engine mode for the domain. For valid values and requirements, see EngineMode.
+    public var engineMode: OpenSearchClientTypes.EngineMode?
     /// String of format Elasticsearch_X.Y or OpenSearch_X.Y to specify the engine version for the OpenSearch Service domain. For example, OpenSearch_1.0 or Elasticsearch_7.9. For more information, see [Creating and managing Amazon OpenSearch Service domains](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/createupdatedomains.html#createdomains).
     public var engineVersion: Swift.String?
-    /// Options for IAM Identity Center Option control for the domain.
+    /// Configuration options for enabling and managing IAM Identity Center integration within a domain.
     public var identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptionsInput?
     /// Specify either dual stack or IPv4 as your IP address type. Dual stack allows you to share domain resources across IPv4 and IPv6 address types, and is the recommended option. If you set your IP address type to dual stack, you can't change your address type later.
     public var ipAddressType: OpenSearchClientTypes.IPAddressType?
@@ -3175,6 +3781,8 @@ public struct CreateDomainInput: Swift.Sendable {
     public var softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptions?
     /// List of tags to add to the domain upon creation.
     public var tagList: [OpenSearchClientTypes.Tag]?
+    /// The primary use case for the domain. For valid values, see DomainUseCase.
+    public var useCase: OpenSearchClientTypes.DomainUseCase?
     /// Container for the values required to configure VPC access domains. If you don't specify these values, OpenSearch Service creates the domain with a public endpoint. For more information, see [Launching your Amazon OpenSearch Service domains using a VPC](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/vpc.html).
     public var vpcOptions: OpenSearchClientTypes.VPCOptions?
 
@@ -3184,12 +3792,15 @@ public struct CreateDomainInput: Swift.Sendable {
         advancedSecurityOptions: OpenSearchClientTypes.AdvancedSecurityOptionsInput? = nil,
         aimlOptions: OpenSearchClientTypes.AIMLOptionsInput? = nil,
         autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsInput? = nil,
+        automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions? = nil,
         clusterConfig: OpenSearchClientTypes.ClusterConfig? = nil,
         cognitoOptions: OpenSearchClientTypes.CognitoOptions? = nil,
+        deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions? = nil,
         domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptions? = nil,
         domainName: Swift.String? = nil,
         ebsOptions: OpenSearchClientTypes.EBSOptions? = nil,
         encryptionAtRestOptions: OpenSearchClientTypes.EncryptionAtRestOptions? = nil,
+        engineMode: OpenSearchClientTypes.EngineMode? = nil,
         engineVersion: Swift.String? = nil,
         identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptionsInput? = nil,
         ipAddressType: OpenSearchClientTypes.IPAddressType? = nil,
@@ -3199,20 +3810,23 @@ public struct CreateDomainInput: Swift.Sendable {
         snapshotOptions: OpenSearchClientTypes.SnapshotOptions? = nil,
         softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptions? = nil,
         tagList: [OpenSearchClientTypes.Tag]? = nil,
+        useCase: OpenSearchClientTypes.DomainUseCase? = nil,
         vpcOptions: OpenSearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
         self.advancedOptions = advancedOptions
         self.advancedSecurityOptions = advancedSecurityOptions
         self.aimlOptions = aimlOptions
         self.autoTuneOptions = autoTuneOptions
+        self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
         self.clusterConfig = clusterConfig
         self.cognitoOptions = cognitoOptions
+        self.deploymentStrategyOptions = deploymentStrategyOptions
         self.domainEndpointOptions = domainEndpointOptions
         self.domainName = domainName
         self.ebsOptions = ebsOptions
         self.encryptionAtRestOptions = encryptionAtRestOptions
+        self.engineMode = engineMode
         self.engineVersion = engineVersion
         self.identityCenterOptions = identityCenterOptions
         self.ipAddressType = ipAddressType
@@ -3222,7 +3836,72 @@ public struct CreateDomainInput: Swift.Sendable {
         self.snapshotOptions = snapshotOptions
         self.softwareUpdateOptions = softwareUpdateOptions
         self.tagList = tagList
+        self.useCase = useCase
         self.vpcOptions = vpcOptions
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The state of the automated snapshot pause. Valid values are Active, Completed, Scheduled, and Disabled.
+    public enum PauseState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case completed
+        case disabled
+        case scheduled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PauseState] {
+            return [
+                .active,
+                .completed,
+                .disabled,
+                .scheduled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .completed: return "Completed"
+            case .disabled: return "Disabled"
+            case .scheduled: return "Scheduled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies the automated snapshot pause options for the domain. These options allow you to temporarily pause automated snapshots for a specified time period.
+    public struct AutomatedSnapshotPauseOptions: Swift.Sendable {
+        /// Whether automated snapshot pause is enabled for the domain.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// The timestamp at which the automated snapshot pause ends.
+        public var endTime: Foundation.Date?
+        /// The timestamp at which the automated snapshot pause begins.
+        public var startTime: Foundation.Date?
+        /// The current state of the automated snapshot pause. Valid values are Active, Completed, Scheduled, and Disabled.
+        public var state: OpenSearchClientTypes.PauseState?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            endTime: Foundation.Date? = nil,
+            startTime: Foundation.Date? = nil,
+            state: OpenSearchClientTypes.PauseState? = nil
+        ) {
+            self.enabled = enabled
+            self.endTime = endTime
+            self.startTime = startTime
+            self.state = state
+        }
     }
 }
 
@@ -3292,8 +3971,7 @@ extension OpenSearchClientTypes {
             errorMessage: Swift.String? = nil,
             state: OpenSearchClientTypes.AutoTuneState? = nil,
             useOffPeakWindow: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.state = state
             self.useOffPeakWindow = useOffPeakWindow
@@ -3401,8 +4079,7 @@ extension OpenSearchClientTypes {
             lastUpdatedTime: Foundation.Date? = nil,
             message: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.changeId = changeId
             self.configChangeStatus = configChangeStatus
             self.initiatedBy = initiatedBy
@@ -3459,33 +4136,36 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// Container for IAM Identity Center Options settings.
+    /// Settings container for integrating IAM Identity Center with OpenSearch UI applications, which enables enabling secure user authentication and access control across multiple data sources. This setup supports single sign-on (SSO) through IAM Identity Center, allowing centralized user management.
     public struct IdentityCenterOptions: Swift.Sendable {
-        /// True to enable IAM Identity Center for API access in Amazon OpenSearch Service.
+        /// Indicates whether IAM Identity Center is enabled for the application.
         public var enabledAPIAccess: Swift.Bool?
-        /// The ARN for IAM Identity Center Application which will integrate with Amazon OpenSearch Service.
+        /// The ARN of the IAM Identity Center application that integrates with Amazon OpenSearch Service.
         public var identityCenterApplicationARN: Swift.String?
-        /// The ARN for IAM Identity Center Instance.
+        /// The Amazon Resource Name (ARN) of the IAM Identity Center instance.
         public var identityCenterInstanceARN: Swift.String?
-        /// The ID of IAM Identity Store.
+        /// The Region of the IAM Identity Center instance.
+        public var identityCenterInstanceRegion: Swift.String?
+        /// The identifier of the IAM Identity Store.
         public var identityStoreId: Swift.String?
-        /// Specify the attribute that contains the backend role (groupName, groupID) of IAM Identity Center
+        /// Specifies the attribute that contains the backend role identifier (such as group name or group ID) in IAM Identity Center.
         public var rolesKey: OpenSearchClientTypes.RolesKeyIdCOption?
-        /// Specify the attribute that contains the subject (username, userID, email) of IAM Identity Center.
+        /// Specifies the attribute that contains the subject identifier (such as username, user ID, or email) in IAM Identity Center.
         public var subjectKey: OpenSearchClientTypes.SubjectKeyIdCOption?
 
         public init(
             enabledAPIAccess: Swift.Bool? = nil,
             identityCenterApplicationARN: Swift.String? = nil,
             identityCenterInstanceARN: Swift.String? = nil,
+            identityCenterInstanceRegion: Swift.String? = nil,
             identityStoreId: Swift.String? = nil,
             rolesKey: OpenSearchClientTypes.RolesKeyIdCOption? = nil,
             subjectKey: OpenSearchClientTypes.SubjectKeyIdCOption? = nil
-        )
-        {
+        ) {
             self.enabledAPIAccess = enabledAPIAccess
             self.identityCenterApplicationARN = identityCenterApplicationARN
             self.identityCenterInstanceARN = identityCenterInstanceARN
+            self.identityCenterInstanceRegion = identityCenterInstanceRegion
             self.identityStoreId = identityStoreId
             self.rolesKey = rolesKey
             self.subjectKey = subjectKey
@@ -3544,8 +4224,7 @@ extension OpenSearchClientTypes {
             name: Swift.String? = nil,
             pendingValue: Swift.String? = nil,
             valueType: OpenSearchClientTypes.PropertyValueType? = nil
-        )
-        {
+        ) {
             self.activeValue = activeValue
             self.name = name
             self.pendingValue = pendingValue
@@ -3560,6 +4239,8 @@ extension OpenSearchClientTypes {
     public struct VPCDerivedInfo: Swift.Sendable {
         /// The list of Availability Zones associated with the VPC subnets.
         public var availabilityZones: [Swift.String]?
+        /// Indicates whether egress traffic from the domain is routed through the customer VPC. When true, outbound traffic flows through the VPC. When false, outbound traffic goes through the public internet.
+        public var egressEnabled: Swift.Bool?
         /// The list of security group IDs associated with the VPC endpoints for the domain.
         public var securityGroupIds: [Swift.String]?
         /// A list of subnet IDs associated with the VPC endpoints for the domain.
@@ -3569,12 +4250,13 @@ extension OpenSearchClientTypes {
 
         public init(
             availabilityZones: [Swift.String]? = nil,
+            egressEnabled: Swift.Bool? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZones = availabilityZones
+            self.egressEnabled = egressEnabled
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
             self.vpcId = vpcId
@@ -3594,11 +4276,13 @@ extension OpenSearchClientTypes {
         public var advancedSecurityOptions: OpenSearchClientTypes.AdvancedSecurityOptions?
         /// Container for parameters required to enable all machine learning features.
         public var aimlOptions: OpenSearchClientTypes.AIMLOptionsOutput?
-        /// The Amazon Resource Name (ARN) of the domain. For more information, see [IAM identifiers ](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) in the AWS Identity and Access Management User Guide.
+        /// The Amazon Resource Name (ARN) of the domain. For more information, see [IAM identifiers ](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) in the Amazon Web Services Identity and Access Management User Guide.
         /// This member is required.
         public var arn: Swift.String?
         /// Auto-Tune settings for the domain.
         public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsOutput?
+        /// The current status of the domain's automated snapshot pause options.
+        public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptions?
         /// Information about a configuration change happening on the domain.
         public var changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails?
         /// Container for the cluster configuration of the domain.
@@ -3610,6 +4294,8 @@ extension OpenSearchClientTypes {
         public var created: Swift.Bool?
         /// Deletion status of an OpenSearch Service domain. True if domain deletion is complete. False if domain deletion is still in progress. Once deletion is complete, the status of the domain is no longer returned.
         public var deleted: Swift.Bool?
+        /// The current status of the domain's deployment strategy options.
+        public var deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions?
         /// Additional options for the domain endpoint, such as whether to require HTTPS for all traffic.
         public var domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptions?
         /// The dual stack hosted zone ID for the domain.
@@ -3636,9 +4322,11 @@ extension OpenSearchClientTypes {
         ///
         /// * Dual stack IP addresses - 'vpcv2':'vpc-endpoint-h2dsd34efgyghrtguk5gt6j2foh4.aos.us-east-1.on.aws'
         public var endpoints: [Swift.String: Swift.String]?
+        /// The engine mode for the domain.
+        public var engineMode: OpenSearchClientTypes.EngineMode?
         /// Version of OpenSearch or Elasticsearch that the domain is running, in the format Elasticsearch_X.Y or OpenSearch_X.Y.
         public var engineVersion: Swift.String?
-        /// Container for IAM Identity Center Option control for the domain.
+        /// Configuration options for controlling IAM Identity Center integration within a domain.
         public var identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptions?
         /// The type of IP addresses supported by the endpoint for the domain.
         public var ipAddressType: OpenSearchClientTypes.IPAddressType?
@@ -3660,6 +4348,8 @@ extension OpenSearchClientTypes {
         public var softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptions?
         /// The status of a domain version upgrade to a new version of OpenSearch or Elasticsearch. True if OpenSearch Service is in the process of a version upgrade. False if the configuration is active.
         public var upgradeProcessing: Swift.Bool?
+        /// The primary use case for the domain.
+        public var useCase: OpenSearchClientTypes.DomainUseCase?
         /// The VPC configuration for the domain.
         public var vpcOptions: OpenSearchClientTypes.VPCDerivedInfo?
 
@@ -3670,11 +4360,13 @@ extension OpenSearchClientTypes {
             aimlOptions: OpenSearchClientTypes.AIMLOptionsOutput? = nil,
             arn: Swift.String? = nil,
             autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsOutput? = nil,
+            automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptions? = nil,
             changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails? = nil,
             clusterConfig: OpenSearchClientTypes.ClusterConfig? = nil,
             cognitoOptions: OpenSearchClientTypes.CognitoOptions? = nil,
             created: Swift.Bool? = nil,
             deleted: Swift.Bool? = nil,
+            deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions? = nil,
             domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptions? = nil,
             domainEndpointV2HostedZoneId: Swift.String? = nil,
             domainId: Swift.String? = nil,
@@ -3685,6 +4377,7 @@ extension OpenSearchClientTypes {
             endpoint: Swift.String? = nil,
             endpointV2: Swift.String? = nil,
             endpoints: [Swift.String: Swift.String]? = nil,
+            engineMode: OpenSearchClientTypes.EngineMode? = nil,
             engineVersion: Swift.String? = nil,
             identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptions? = nil,
             ipAddressType: OpenSearchClientTypes.IPAddressType? = nil,
@@ -3697,20 +4390,22 @@ extension OpenSearchClientTypes {
             snapshotOptions: OpenSearchClientTypes.SnapshotOptions? = nil,
             softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptions? = nil,
             upgradeProcessing: Swift.Bool? = nil,
+            useCase: OpenSearchClientTypes.DomainUseCase? = nil,
             vpcOptions: OpenSearchClientTypes.VPCDerivedInfo? = nil
-        )
-        {
+        ) {
             self.accessPolicies = accessPolicies
             self.advancedOptions = advancedOptions
             self.advancedSecurityOptions = advancedSecurityOptions
             self.aimlOptions = aimlOptions
             self.arn = arn
             self.autoTuneOptions = autoTuneOptions
+            self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
             self.changeProgressDetails = changeProgressDetails
             self.clusterConfig = clusterConfig
             self.cognitoOptions = cognitoOptions
             self.created = created
             self.deleted = deleted
+            self.deploymentStrategyOptions = deploymentStrategyOptions
             self.domainEndpointOptions = domainEndpointOptions
             self.domainEndpointV2HostedZoneId = domainEndpointV2HostedZoneId
             self.domainId = domainId
@@ -3721,6 +4416,7 @@ extension OpenSearchClientTypes {
             self.endpoint = endpoint
             self.endpointV2 = endpointV2
             self.endpoints = endpoints
+            self.engineMode = engineMode
             self.engineVersion = engineVersion
             self.identityCenterOptions = identityCenterOptions
             self.ipAddressType = ipAddressType
@@ -3733,6 +4429,7 @@ extension OpenSearchClientTypes {
             self.snapshotOptions = snapshotOptions
             self.softwareUpdateOptions = softwareUpdateOptions
             self.upgradeProcessing = upgradeProcessing
+            self.useCase = useCase
             self.vpcOptions = vpcOptions
         }
     }
@@ -3745,9 +4442,98 @@ public struct CreateDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: OpenSearchClientTypes.DomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
+    }
+}
+
+/// The request was denied due to request throttling. Reduce the frequency of your requests and try again.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A description of the error.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct CreateIndexInput: Swift.Sendable {
+    /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the index to create. Must be between 1 and 255 characters and follow OpenSearch naming conventions.
+    /// This member is required.
+    public var indexName: Swift.String?
+    /// The JSON schema defining index mappings, settings, and semantic enrichment configuration. The schema specifies which text fields should be automatically enriched for semantic search capabilities and includes OpenSearch index configuration parameters.
+    /// This member is required.
+    public var indexSchema: Smithy.Document?
+
+    public init(
+        domainName: Swift.String? = nil,
+        indexName: Swift.String? = nil,
+        indexSchema: Smithy.Document? = nil
+    ) {
+        self.domainName = domainName
+        self.indexName = indexName
+        self.indexSchema = indexSchema
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    public enum IndexStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case created
+        case deleted
+        case updated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IndexStatus] {
+            return [
+                .created,
+                .deleted,
+                .updated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .created: return "CREATED"
+            case .deleted: return "DELETED"
+            case .updated: return "UPDATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateIndexOutput: Swift.Sendable {
+    /// The status of the index creation operation.
+    /// This member is required.
+    public var status: OpenSearchClientTypes.IndexStatus?
+
+    public init(
+        status: OpenSearchClientTypes.IndexStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -3794,8 +4580,7 @@ extension OpenSearchClientTypes {
 
         public init(
             skipUnavailable: OpenSearchClientTypes.SkipUnavailableStatus? = nil
-        )
-        {
+        ) {
             self.skipUnavailable = skipUnavailable
         }
     }
@@ -3813,8 +4598,7 @@ extension OpenSearchClientTypes {
         public init(
             crossClusterSearch: OpenSearchClientTypes.CrossClusterSearchConnectionProperties? = nil,
             endpoint: Swift.String? = nil
-        )
-        {
+        ) {
             self.crossClusterSearch = crossClusterSearch
             self.endpoint = endpoint
         }
@@ -3843,8 +4627,7 @@ public struct CreateOutboundConnectionInput: Swift.Sendable {
         connectionProperties: OpenSearchClientTypes.ConnectionProperties? = nil,
         localDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil,
         remoteDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil
-    )
-    {
+    ) {
         self.connectionAlias = connectionAlias
         self.connectionMode = connectionMode
         self.connectionProperties = connectionProperties
@@ -3938,8 +4721,7 @@ extension OpenSearchClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: OpenSearchClientTypes.OutboundConnectionStatusCode? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -3971,8 +4753,7 @@ public struct CreateOutboundConnectionOutput: Swift.Sendable {
         connectionStatus: OpenSearchClientTypes.OutboundConnectionStatus? = nil,
         localDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil,
         remoteDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil
-    )
-    {
+    ) {
         self.connectionAlias = connectionAlias
         self.connectionId = connectionId
         self.connectionMode = connectionMode
@@ -3980,6 +4761,87 @@ public struct CreateOutboundConnectionOutput: Swift.Sendable {
         self.connectionStatus = connectionStatus
         self.localDomainInfo = localDomainInfo
         self.remoteDomainInfo = remoteDomainInfo
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    public enum RequirementLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case `optional`
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RequirementLevel] {
+            return [
+                .none,
+                .optional,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "NONE"
+            case .optional: return "OPTIONAL"
+            case .required: return "REQUIRED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configuration parameters for a package.
+    public struct PackageConfiguration: Swift.Sendable {
+        /// The configuration requirements for the package.
+        /// This member is required.
+        public var configurationRequirement: OpenSearchClientTypes.RequirementLevel?
+        /// The relative file path for the license associated with the package.
+        public var licenseFilepath: Swift.String?
+        /// The license requirements for the package.
+        /// This member is required.
+        public var licenseRequirement: OpenSearchClientTypes.RequirementLevel?
+        /// This indicates whether a B/G deployment is required for updating the configuration that the plugin is prerequisite for.
+        public var requiresRestartForConfigurationUpdate: Swift.Bool?
+
+        public init(
+            configurationRequirement: OpenSearchClientTypes.RequirementLevel? = nil,
+            licenseFilepath: Swift.String? = nil,
+            licenseRequirement: OpenSearchClientTypes.RequirementLevel? = nil,
+            requiresRestartForConfigurationUpdate: Swift.Bool? = nil
+        ) {
+            self.configurationRequirement = configurationRequirement
+            self.licenseFilepath = licenseFilepath
+            self.licenseRequirement = licenseRequirement
+            self.requiresRestartForConfigurationUpdate = requiresRestartForConfigurationUpdate
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Encryption options for a package.
+    public struct PackageEncryptionOptions: Swift.Sendable {
+        /// Whether encryption is enabled for the package.
+        /// This member is required.
+        public var encryptionEnabled: Swift.Bool?
+        /// KMS key ID for encrypting the package.
+        public var kmsKeyIdentifier: Swift.String?
+
+        public init(
+            encryptionEnabled: Swift.Bool? = nil,
+            kmsKeyIdentifier: Swift.String? = nil
+        ) {
+            self.encryptionEnabled = encryptionEnabled
+            self.kmsKeyIdentifier = kmsKeyIdentifier
+        }
     }
 }
 
@@ -3995,18 +4857,39 @@ extension OpenSearchClientTypes {
         public init(
             s3BucketName: Swift.String? = nil,
             s3Key: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3BucketName = s3BucketName
             self.s3Key = s3Key
         }
     }
 }
 
+extension OpenSearchClientTypes {
+
+    /// Configuration options for determining whether a package can be made available for use by other users.
+    public struct PackageVendingOptions: Swift.Sendable {
+        /// Indicates whether the package vending feature is enabled, allowing the package to be used by other users.
+        /// This member is required.
+        public var vendingEnabled: Swift.Bool?
+
+        public init(
+            vendingEnabled: Swift.Bool? = nil
+        ) {
+            self.vendingEnabled = vendingEnabled
+        }
+    }
+}
+
 /// Container for request parameters to the CreatePackage operation.
 public struct CreatePackageInput: Swift.Sendable {
+    /// The version of the Amazon OpenSearch Service engine for which is compatible with the package. This can only be specified for package type ZIP-PLUGIN
+    public var engineVersion: Swift.String?
+    /// The configuration parameters for the package being created.
+    public var packageConfiguration: OpenSearchClientTypes.PackageConfiguration?
     /// Description of the package.
     public var packageDescription: Swift.String?
+    /// The encryption parameters for the package being created.
+    public var packageEncryptionOptions: OpenSearchClientTypes.PackageEncryptionOptions?
     /// Unique name for the package.
     /// This member is required.
     public var packageName: Swift.String?
@@ -4016,18 +4899,27 @@ public struct CreatePackageInput: Swift.Sendable {
     /// The type of package.
     /// This member is required.
     public var packageType: OpenSearchClientTypes.PackageType?
+    /// The vending options for the package being created. They determine if the package can be vended to other users.
+    public var packageVendingOptions: OpenSearchClientTypes.PackageVendingOptions?
 
     public init(
+        engineVersion: Swift.String? = nil,
+        packageConfiguration: OpenSearchClientTypes.PackageConfiguration? = nil,
         packageDescription: Swift.String? = nil,
+        packageEncryptionOptions: OpenSearchClientTypes.PackageEncryptionOptions? = nil,
         packageName: Swift.String? = nil,
         packageSource: OpenSearchClientTypes.PackageSource? = nil,
-        packageType: OpenSearchClientTypes.PackageType? = nil
-    )
-    {
+        packageType: OpenSearchClientTypes.PackageType? = nil,
+        packageVendingOptions: OpenSearchClientTypes.PackageVendingOptions? = nil
+    ) {
+        self.engineVersion = engineVersion
+        self.packageConfiguration = packageConfiguration
         self.packageDescription = packageDescription
+        self.packageEncryptionOptions = packageEncryptionOptions
         self.packageName = packageName
         self.packageSource = packageSource
         self.packageType = packageType
+        self.packageVendingOptions = packageVendingOptions
     }
 }
 
@@ -4052,8 +4944,7 @@ extension OpenSearchClientTypes {
             name: Swift.String? = nil,
             uncompressedSizeInBytes: Swift.Int? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.className = className
             self.description = description
             self.name = name
@@ -4114,6 +5005,10 @@ extension OpenSearchClientTypes {
 
     /// Basic information about a package.
     public struct PackageDetails: Swift.Sendable {
+        /// A list of users who are allowed to view and associate the package. This field is only visible to the owner of a package.
+        public var allowListedUserList: [Swift.String]?
+        /// This represents the available configuration parameters for the package.
+        public var availablePackageConfiguration: OpenSearchClientTypes.PackageConfiguration?
         /// The package version.
         public var availablePackageVersion: Swift.String?
         /// If the package is a ZIP-PLUGIN package, additional information about plugin properties.
@@ -4128,16 +5023,24 @@ extension OpenSearchClientTypes {
         public var lastUpdatedAt: Foundation.Date?
         /// User-specified description of the package.
         public var packageDescription: Swift.String?
+        /// Encryption options for a package.
+        public var packageEncryptionOptions: OpenSearchClientTypes.PackageEncryptionOptions?
         /// The unique identifier of the package.
         public var packageID: Swift.String?
         /// The user-specified name of the package.
         public var packageName: Swift.String?
+        /// The owner of the package who is allowed to create and update a package and add users to the package scope.
+        public var packageOwner: Swift.String?
         /// The current status of the package. The available options are AVAILABLE, COPYING, COPY_FAILED, VALIDATNG, VALIDATION_FAILED, DELETING, and DELETE_FAILED.
         public var packageStatus: OpenSearchClientTypes.PackageStatus?
         /// The type of package.
         public var packageType: OpenSearchClientTypes.PackageType?
+        /// Package Vending Options for a package.
+        public var packageVendingOptions: OpenSearchClientTypes.PackageVendingOptions?
 
         public init(
+            allowListedUserList: [Swift.String]? = nil,
+            availablePackageConfiguration: OpenSearchClientTypes.PackageConfiguration? = nil,
             availablePackageVersion: Swift.String? = nil,
             availablePluginProperties: OpenSearchClientTypes.PluginProperties? = nil,
             createdAt: Foundation.Date? = nil,
@@ -4145,12 +5048,16 @@ extension OpenSearchClientTypes {
             errorDetails: OpenSearchClientTypes.ErrorDetails? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             packageDescription: Swift.String? = nil,
+            packageEncryptionOptions: OpenSearchClientTypes.PackageEncryptionOptions? = nil,
             packageID: Swift.String? = nil,
             packageName: Swift.String? = nil,
+            packageOwner: Swift.String? = nil,
             packageStatus: OpenSearchClientTypes.PackageStatus? = nil,
-            packageType: OpenSearchClientTypes.PackageType? = nil
-        )
-        {
+            packageType: OpenSearchClientTypes.PackageType? = nil,
+            packageVendingOptions: OpenSearchClientTypes.PackageVendingOptions? = nil
+        ) {
+            self.allowListedUserList = allowListedUserList
+            self.availablePackageConfiguration = availablePackageConfiguration
             self.availablePackageVersion = availablePackageVersion
             self.availablePluginProperties = availablePluginProperties
             self.createdAt = createdAt
@@ -4158,10 +5065,13 @@ extension OpenSearchClientTypes {
             self.errorDetails = errorDetails
             self.lastUpdatedAt = lastUpdatedAt
             self.packageDescription = packageDescription
+            self.packageEncryptionOptions = packageEncryptionOptions
             self.packageID = packageID
             self.packageName = packageName
+            self.packageOwner = packageOwner
             self.packageStatus = packageStatus
             self.packageType = packageType
+            self.packageVendingOptions = packageVendingOptions
         }
     }
 }
@@ -4173,8 +5083,7 @@ public struct CreatePackageOutput: Swift.Sendable {
 
     public init(
         packageDetails: OpenSearchClientTypes.PackageDetails? = nil
-    )
-    {
+    ) {
         self.packageDetails = packageDetails
     }
 }
@@ -4193,8 +5102,7 @@ public struct CreateVpcEndpointInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         domainArn: Swift.String? = nil,
         vpcOptions: OpenSearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.domainArn = domainArn
         self.vpcOptions = vpcOptions
@@ -4269,8 +5177,7 @@ extension OpenSearchClientTypes {
             vpcEndpointId: Swift.String? = nil,
             vpcEndpointOwner: Swift.String? = nil,
             vpcOptions: OpenSearchClientTypes.VPCDerivedInfo? = nil
-        )
-        {
+        ) {
             self.domainArn = domainArn
             self.endpoint = endpoint
             self.status = status
@@ -4288,21 +5195,19 @@ public struct CreateVpcEndpointOutput: Swift.Sendable {
 
     public init(
         vpcEndpoint: OpenSearchClientTypes.VpcEndpoint? = nil
-    )
-    {
+    ) {
         self.vpcEndpoint = vpcEndpoint
     }
 }
 
 public struct DeleteApplicationInput: Swift.Sendable {
-    /// Unique identifier for the OpenSearch Application that you want to delete.
+    /// The unique identifier of the OpenSearch application to delete.
     /// This member is required.
     public var id: Swift.String?
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4324,8 +5229,7 @@ public struct DeleteDataSourceInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.name = name
     }
@@ -4338,9 +5242,20 @@ public struct DeleteDataSourceOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
+    }
+}
+
+public struct DeleteDirectQueryDataSourceInput: Swift.Sendable {
+    /// A unique, user-defined label to identify the data source within your OpenSearch Service environment.
+    /// This member is required.
+    public var dataSourceName: Swift.String?
+
+    public init(
+        dataSourceName: Swift.String? = nil
+    ) {
+        self.dataSourceName = dataSourceName
     }
 }
 
@@ -4352,8 +5267,7 @@ public struct DeleteDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -4365,8 +5279,7 @@ public struct DeleteDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: OpenSearchClientTypes.DomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
@@ -4379,8 +5292,7 @@ public struct DeleteInboundConnectionInput: Swift.Sendable {
 
     public init(
         connectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
     }
 }
@@ -4392,9 +5304,37 @@ public struct DeleteInboundConnectionOutput: Swift.Sendable {
 
     public init(
         connection: OpenSearchClientTypes.InboundConnection? = nil
-    )
-    {
+    ) {
         self.connection = connection
+    }
+}
+
+public struct DeleteIndexInput: Swift.Sendable {
+    /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the index to delete.
+    /// This member is required.
+    public var indexName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        indexName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.indexName = indexName
+    }
+}
+
+public struct DeleteIndexOutput: Swift.Sendable {
+    /// The status of the index deletion operation.
+    /// This member is required.
+    public var status: OpenSearchClientTypes.IndexStatus?
+
+    public init(
+        status: OpenSearchClientTypes.IndexStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -4406,8 +5346,7 @@ public struct DeleteOutboundConnectionInput: Swift.Sendable {
 
     public init(
         connectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
     }
 }
@@ -4439,8 +5378,7 @@ extension OpenSearchClientTypes {
             connectionStatus: OpenSearchClientTypes.OutboundConnectionStatus? = nil,
             localDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil,
             remoteDomainInfo: OpenSearchClientTypes.DomainInformationContainer? = nil
-        )
-        {
+        ) {
             self.connectionAlias = connectionAlias
             self.connectionId = connectionId
             self.connectionMode = connectionMode
@@ -4459,8 +5397,7 @@ public struct DeleteOutboundConnectionOutput: Swift.Sendable {
 
     public init(
         connection: OpenSearchClientTypes.OutboundConnection? = nil
-    )
-    {
+    ) {
         self.connection = connection
     }
 }
@@ -4473,8 +5410,7 @@ public struct DeletePackageInput: Swift.Sendable {
 
     public init(
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.packageID = packageID
     }
 }
@@ -4486,8 +5422,7 @@ public struct DeletePackageOutput: Swift.Sendable {
 
     public init(
         packageDetails: OpenSearchClientTypes.PackageDetails? = nil
-    )
-    {
+    ) {
         self.packageDetails = packageDetails
     }
 }
@@ -4499,8 +5434,7 @@ public struct DeleteVpcEndpointInput: Swift.Sendable {
 
     public init(
         vpcEndpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.vpcEndpointId = vpcEndpointId
     }
 }
@@ -4523,8 +5457,7 @@ extension OpenSearchClientTypes {
             status: OpenSearchClientTypes.VpcEndpointStatus? = nil,
             vpcEndpointId: Swift.String? = nil,
             vpcEndpointOwner: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainArn = domainArn
             self.status = status
             self.vpcEndpointId = vpcEndpointId
@@ -4540,9 +5473,127 @@ public struct DeleteVpcEndpointOutput: Swift.Sendable {
 
     public init(
         vpcEndpointSummary: OpenSearchClientTypes.VpcEndpointSummary? = nil
-    )
-    {
+    ) {
         self.vpcEndpointSummary = vpcEndpointSummary
+    }
+}
+
+/// Container for the parameters to the DeregisterCapability operation.
+public struct DeregisterCapabilityInput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch UI application to deregister the capability from.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The name of the capability to deregister.
+    /// This member is required.
+    public var capabilityName: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        capabilityName: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.capabilityName = capabilityName
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of a capability. Possible values: creating, create_failed, active, updating, update_failed, deleting, delete_failed.
+    public enum CapabilityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case createFailed
+        case creating
+        case deleteFailed
+        case deleting
+        case updateFailed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapabilityStatus] {
+            return [
+                .active,
+                .createFailed,
+                .creating,
+                .deleteFailed,
+                .deleting,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "active"
+            case .createFailed: return "create_failed"
+            case .creating: return "creating"
+            case .deleteFailed: return "delete_failed"
+            case .deleting: return "deleting"
+            case .updateFailed: return "update_failed"
+            case .updating: return "updating"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The result of a DeregisterCapability request.
+public struct DeregisterCapabilityOutput: Swift.Sendable {
+    /// The status of the deregistration operation. Returns deleting when the capability is being removed.
+    public var status: OpenSearchClientTypes.CapabilityStatus?
+
+    public init(
+        status: OpenSearchClientTypes.CapabilityStatus? = nil
+    ) {
+        self.status = status
+    }
+}
+
+public struct DescribeDataSourceAttachmentInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    /// This member is required.
+    public var dataSourceArn: Swift.String?
+    /// The unique identifier or name of the OpenSearch application.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        dataSourceArn: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.dataSourceArn = dataSourceArn
+        self.id = id
+    }
+}
+
+public struct DescribeDataSourceAttachmentOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var arn: Swift.String?
+    /// The unique identifier assigned to the data source attachment.
+    public var attachmentId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var dataSourceArn: Swift.String?
+    /// The unique identifier of the OpenSearch application.
+    public var id: Swift.String?
+    /// The status of the data source attachment. Valid values are PENDING, ATTACHED, and FAILED.
+    public var status: OpenSearchClientTypes.DataSourceAttachmentStatus?
+
+    public init(
+        arn: Swift.String? = nil,
+        attachmentId: Swift.String? = nil,
+        dataSourceArn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        status: OpenSearchClientTypes.DataSourceAttachmentStatus? = nil
+    ) {
+        self.arn = arn
+        self.attachmentId = attachmentId
+        self.dataSourceArn = dataSourceArn
+        self.id = id
+        self.status = status
     }
 }
 
@@ -4554,8 +5605,7 @@ public struct DescribeDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -4568,8 +5618,7 @@ public struct DescribeDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: OpenSearchClientTypes.DomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
@@ -4588,8 +5637,7 @@ public struct DescribeDomainAutoTunesInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4677,8 +5725,7 @@ extension OpenSearchClientTypes {
             actionType: OpenSearchClientTypes.ScheduledAutoTuneActionType? = nil,
             date: Foundation.Date? = nil,
             severity: OpenSearchClientTypes.ScheduledAutoTuneSeverityType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.actionType = actionType
             self.date = date
@@ -4696,8 +5743,7 @@ extension OpenSearchClientTypes {
 
         public init(
             scheduledAutoTuneDetails: OpenSearchClientTypes.ScheduledAutoTuneDetails? = nil
-        )
-        {
+        ) {
             self.scheduledAutoTuneDetails = scheduledAutoTuneDetails
         }
     }
@@ -4742,8 +5788,7 @@ extension OpenSearchClientTypes {
         public init(
             autoTuneDetails: OpenSearchClientTypes.AutoTuneDetails? = nil,
             autoTuneType: OpenSearchClientTypes.AutoTuneType? = nil
-        )
-        {
+        ) {
             self.autoTuneDetails = autoTuneDetails
             self.autoTuneType = autoTuneType
         }
@@ -4760,8 +5805,7 @@ public struct DescribeDomainAutoTunesOutput: Swift.Sendable {
     public init(
         autoTunes: [OpenSearchClientTypes.AutoTune]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoTunes = autoTunes
         self.nextToken = nextToken
     }
@@ -4778,8 +5822,7 @@ public struct DescribeDomainChangeProgressInput: Swift.Sendable {
     public init(
         changeId: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeId = changeId
         self.domainName = domainName
     }
@@ -4803,8 +5846,7 @@ extension OpenSearchClientTypes {
             lastUpdated: Foundation.Date? = nil,
             name: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.lastUpdated = lastUpdated
             self.name = name
@@ -4851,8 +5893,62 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
+    public enum ValidationFailureSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case warning
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidationFailureSeverity] {
+            return [
+                .critical,
+                .warning
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "Critical"
+            case .warning: return "Warning"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// A validation failure that occurred as the result of a pre-update validation check (verbose dry run) on a domain.
+    public struct ValidationFailure: Swift.Sendable {
+        /// The error code of the failure.
+        public var code: Swift.String?
+        /// A message corresponding to the failure.
+        public var message: Swift.String?
+        /// The severity of the validation failure.
+        public var severity: OpenSearchClientTypes.ValidationFailureSeverity?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil,
+            severity: OpenSearchClientTypes.ValidationFailureSeverity? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.severity = severity
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
     /// The progress details of a specific domain configuration change.
     public struct ChangeProgressStatusDetails: Swift.Sendable {
+        /// The list of advisory warning codes that were accepted for the configuration change.
+        public var acceptedWarnings: [Swift.String]?
         /// The unique change identifier associated with a specific domain configuration change.
         public var changeId: Swift.String?
         /// The specific stages that the domain is going through to perform the configuration change.
@@ -4873,8 +5969,11 @@ extension OpenSearchClientTypes {
         public var status: OpenSearchClientTypes.OverallChangeStatus?
         /// The total number of stages required for the configuration change.
         public var totalNumberOfStages: Swift.Int
+        /// The validation failures that occurred as a result of the configuration change.
+        public var validationFailures: [OpenSearchClientTypes.ValidationFailure]?
 
         public init(
+            acceptedWarnings: [Swift.String]? = nil,
             changeId: Swift.String? = nil,
             changeProgressStages: [OpenSearchClientTypes.ChangeProgressStage]? = nil,
             completedProperties: [Swift.String]? = nil,
@@ -4884,9 +5983,10 @@ extension OpenSearchClientTypes {
             pendingProperties: [Swift.String]? = nil,
             startTime: Foundation.Date? = nil,
             status: OpenSearchClientTypes.OverallChangeStatus? = nil,
-            totalNumberOfStages: Swift.Int = 0
-        )
-        {
+            totalNumberOfStages: Swift.Int = 0,
+            validationFailures: [OpenSearchClientTypes.ValidationFailure]? = nil
+        ) {
+            self.acceptedWarnings = acceptedWarnings
             self.changeId = changeId
             self.changeProgressStages = changeProgressStages
             self.completedProperties = completedProperties
@@ -4897,6 +5997,7 @@ extension OpenSearchClientTypes {
             self.startTime = startTime
             self.status = status
             self.totalNumberOfStages = totalNumberOfStages
+            self.validationFailures = validationFailures
         }
     }
 }
@@ -4908,8 +6009,7 @@ public struct DescribeDomainChangeProgressOutput: Swift.Sendable {
 
     public init(
         changeProgressStatus: OpenSearchClientTypes.ChangeProgressStatusDetails? = nil
-    )
-    {
+    ) {
         self.changeProgressStatus = changeProgressStatus
     }
 }
@@ -4922,9 +6022,29 @@ public struct DescribeDomainConfigInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of automated snapshot pause options for the domain.
+    public struct AutomatedSnapshotPauseOptionsStatus: Swift.Sendable {
+        /// Automated snapshot pause options for the domain.
+        /// This member is required.
+        public var options: OpenSearchClientTypes.AutomatedSnapshotPauseOptions?
+        /// The current status of the automated snapshot pause options for the domain.
+        /// This member is required.
+        public var status: OpenSearchClientTypes.OptionStatus?
+
+        public init(
+            options: OpenSearchClientTypes.AutomatedSnapshotPauseOptions? = nil,
+            status: OpenSearchClientTypes.OptionStatus? = nil
+        ) {
+            self.options = options
+            self.status = status
+        }
     }
 }
 
@@ -4976,8 +6096,7 @@ extension OpenSearchClientTypes {
             maintenanceSchedules: [OpenSearchClientTypes.AutoTuneMaintenanceSchedule]? = nil,
             rollbackOnDisable: OpenSearchClientTypes.RollbackOnDisable? = nil,
             useOffPeakWindow: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.desiredState = desiredState
             self.maintenanceSchedules = maintenanceSchedules
             self.rollbackOnDisable = rollbackOnDisable
@@ -5013,8 +6132,7 @@ extension OpenSearchClientTypes {
             state: OpenSearchClientTypes.AutoTuneState? = nil,
             updateDate: Foundation.Date? = nil,
             updateVersion: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.errorMessage = errorMessage
             self.pendingDeletion = pendingDeletion
@@ -5037,8 +6155,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.AutoTuneOptions? = nil,
             status: OpenSearchClientTypes.AutoTuneStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5059,8 +6176,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.ClusterConfig? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5081,8 +6197,28 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.CognitoOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of deployment strategy options for the domain.
+    public struct DeploymentStrategyOptionsStatus: Swift.Sendable {
+        /// Deployment strategy options for the domain.
+        /// This member is required.
+        public var options: OpenSearchClientTypes.DeploymentStrategyOptions?
+        /// The current status of the deployment strategy options for the domain.
+        /// This member is required.
+        public var status: OpenSearchClientTypes.OptionStatus?
+
+        public init(
+            options: OpenSearchClientTypes.DeploymentStrategyOptions? = nil,
+            status: OpenSearchClientTypes.OptionStatus? = nil
+        ) {
             self.options = options
             self.status = status
         }
@@ -5103,8 +6239,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.DomainEndpointOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5125,8 +6260,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.EBSOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5147,8 +6281,28 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.EncryptionAtRestOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of the engine mode for the domain.
+    public struct EngineModeStatus: Swift.Sendable {
+        /// The engine mode configured for the domain.
+        /// This member is required.
+        public var options: OpenSearchClientTypes.EngineMode?
+        /// The current status of the engine mode for the domain.
+        /// This member is required.
+        public var status: OpenSearchClientTypes.OptionStatus?
+
+        public init(
+            options: OpenSearchClientTypes.EngineMode? = nil,
+            status: OpenSearchClientTypes.OptionStatus? = nil
+        ) {
             self.options = options
             self.status = status
         }
@@ -5169,8 +6323,7 @@ extension OpenSearchClientTypes {
         public init(
             options: Swift.String? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5179,20 +6332,19 @@ extension OpenSearchClientTypes {
 
 extension OpenSearchClientTypes {
 
-    /// The status of IAM Identity Center Options settings for a domain.
+    /// The status of IAM Identity Center configuration settings for a domain.
     public struct IdentityCenterOptionsStatus: Swift.Sendable {
-        /// Container for IAM Identity Center Options settings.
+        /// Configuration settings for IAM Identity Center integration.
         /// This member is required.
         public var options: OpenSearchClientTypes.IdentityCenterOptions?
-        /// The status of IAM Identity Center Options settings for a domain.
+        /// The status of IAM Identity Center configuration settings for a domain.
         /// This member is required.
         public var status: OpenSearchClientTypes.OptionStatus?
 
         public init(
             options: OpenSearchClientTypes.IdentityCenterOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5213,8 +6365,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.IPAddressType? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5233,8 +6384,7 @@ extension OpenSearchClientTypes {
         public init(
             options: [Swift.String: OpenSearchClientTypes.LogPublishingOption]? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5255,8 +6405,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.NodeToNodeEncryptionOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5275,8 +6424,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.OffPeakWindowOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5297,8 +6445,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.SnapshotOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5317,8 +6464,28 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.SoftwareUpdateOptions? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of the use case for the domain.
+    public struct UseCaseStatus: Swift.Sendable {
+        /// The use case configured for the domain.
+        /// This member is required.
+        public var options: OpenSearchClientTypes.DomainUseCase?
+        /// The current status of the use case for the domain.
+        /// This member is required.
+        public var status: OpenSearchClientTypes.OptionStatus?
+
+        public init(
+            options: OpenSearchClientTypes.DomainUseCase? = nil,
+            status: OpenSearchClientTypes.OptionStatus? = nil
+        ) {
             self.options = options
             self.status = status
         }
@@ -5339,8 +6506,7 @@ extension OpenSearchClientTypes {
         public init(
             options: OpenSearchClientTypes.VPCDerivedInfo? = nil,
             status: OpenSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -5361,21 +6527,27 @@ extension OpenSearchClientTypes {
         public var aimlOptions: OpenSearchClientTypes.AIMLOptionsStatus?
         /// Container for Auto-Tune settings for the domain.
         public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsStatus?
+        /// Specifies AutomatedSnapshotPauseOptions for the domain.
+        public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus?
         /// Container for information about the progress of an existing configuration change.
         public var changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails?
         /// Container for the cluster configuration of a the domain.
         public var clusterConfig: OpenSearchClientTypes.ClusterConfigStatus?
         /// Container for Amazon Cognito options for the domain.
         public var cognitoOptions: OpenSearchClientTypes.CognitoOptionsStatus?
+        /// Specifies DeploymentStrategyOptions for the domain.
+        public var deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptionsStatus?
         /// Additional options for the domain endpoint, such as whether to require HTTPS for all traffic.
         public var domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptionsStatus?
         /// Container for EBS options configured for the domain.
         public var ebsOptions: OpenSearchClientTypes.EBSOptionsStatus?
         /// Key-value pairs to enable encryption at rest.
         public var encryptionAtRestOptions: OpenSearchClientTypes.EncryptionAtRestOptionsStatus?
+        /// The engine mode configured for the domain.
+        public var engineMode: OpenSearchClientTypes.EngineModeStatus?
         /// The OpenSearch or Elasticsearch version that the domain is running.
         public var engineVersion: OpenSearchClientTypes.VersionStatus?
-        /// Container for IAM Identity Center Option control for the domain.
+        /// Configuration options for enabling and managing IAM Identity Center integration within a domain.
         public var identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptionsStatus?
         /// Choose either dual stack or IPv4 as your IP address type. Dual stack allows you to share domain resources across IPv4 and IPv6 address types, and is the recommended option. If you set your IP address type to dual stack, you can't change your address type later.
         public var ipAddressType: OpenSearchClientTypes.IPAddressTypeStatus?
@@ -5391,6 +6563,8 @@ extension OpenSearchClientTypes {
         public var snapshotOptions: OpenSearchClientTypes.SnapshotOptionsStatus?
         /// Software update options for the domain.
         public var softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptionsStatus?
+        /// The use case configured for the domain.
+        public var useCase: OpenSearchClientTypes.UseCaseStatus?
         /// The current VPC options for the domain and the status of any updates to their configuration.
         public var vpcOptions: OpenSearchClientTypes.VPCDerivedInfoStatus?
 
@@ -5400,12 +6574,15 @@ extension OpenSearchClientTypes {
             advancedSecurityOptions: OpenSearchClientTypes.AdvancedSecurityOptionsStatus? = nil,
             aimlOptions: OpenSearchClientTypes.AIMLOptionsStatus? = nil,
             autoTuneOptions: OpenSearchClientTypes.AutoTuneOptionsStatus? = nil,
+            automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus? = nil,
             changeProgressDetails: OpenSearchClientTypes.ChangeProgressDetails? = nil,
             clusterConfig: OpenSearchClientTypes.ClusterConfigStatus? = nil,
             cognitoOptions: OpenSearchClientTypes.CognitoOptionsStatus? = nil,
+            deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptionsStatus? = nil,
             domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptionsStatus? = nil,
             ebsOptions: OpenSearchClientTypes.EBSOptionsStatus? = nil,
             encryptionAtRestOptions: OpenSearchClientTypes.EncryptionAtRestOptionsStatus? = nil,
+            engineMode: OpenSearchClientTypes.EngineModeStatus? = nil,
             engineVersion: OpenSearchClientTypes.VersionStatus? = nil,
             identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptionsStatus? = nil,
             ipAddressType: OpenSearchClientTypes.IPAddressTypeStatus? = nil,
@@ -5415,20 +6592,23 @@ extension OpenSearchClientTypes {
             offPeakWindowOptions: OpenSearchClientTypes.OffPeakWindowOptionsStatus? = nil,
             snapshotOptions: OpenSearchClientTypes.SnapshotOptionsStatus? = nil,
             softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptionsStatus? = nil,
+            useCase: OpenSearchClientTypes.UseCaseStatus? = nil,
             vpcOptions: OpenSearchClientTypes.VPCDerivedInfoStatus? = nil
-        )
-        {
+        ) {
             self.accessPolicies = accessPolicies
             self.advancedOptions = advancedOptions
             self.advancedSecurityOptions = advancedSecurityOptions
             self.aimlOptions = aimlOptions
             self.autoTuneOptions = autoTuneOptions
+            self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
             self.changeProgressDetails = changeProgressDetails
             self.clusterConfig = clusterConfig
             self.cognitoOptions = cognitoOptions
+            self.deploymentStrategyOptions = deploymentStrategyOptions
             self.domainEndpointOptions = domainEndpointOptions
             self.ebsOptions = ebsOptions
             self.encryptionAtRestOptions = encryptionAtRestOptions
+            self.engineMode = engineMode
             self.engineVersion = engineVersion
             self.identityCenterOptions = identityCenterOptions
             self.ipAddressType = ipAddressType
@@ -5438,6 +6618,7 @@ extension OpenSearchClientTypes {
             self.offPeakWindowOptions = offPeakWindowOptions
             self.snapshotOptions = snapshotOptions
             self.softwareUpdateOptions = softwareUpdateOptions
+            self.useCase = useCase
             self.vpcOptions = vpcOptions
         }
     }
@@ -5451,8 +6632,7 @@ public struct DescribeDomainConfigOutput: Swift.Sendable {
 
     public init(
         domainConfig: OpenSearchClientTypes.DomainConfig? = nil
-    )
-    {
+    ) {
         self.domainConfig = domainConfig
     }
 }
@@ -5465,8 +6645,7 @@ public struct DescribeDomainHealthInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -5600,8 +6779,7 @@ extension OpenSearchClientTypes {
             totalShards: Swift.String? = nil,
             totalUnAssignedShards: Swift.String? = nil,
             zoneStatus: OpenSearchClientTypes.ZoneStatus? = nil
-        )
-        {
+        ) {
             self.availabilityZoneName = availabilityZoneName
             self.availableDataNodeCount = availableDataNodeCount
             self.configuredDataNodeCount = configuredDataNodeCount
@@ -5621,8 +6799,7 @@ extension OpenSearchClientTypes {
 
         public init(
             availabilityZoneInformation: [OpenSearchClientTypes.AvailabilityZoneInfo]? = nil
-        )
-        {
+        ) {
             self.availabilityZoneInformation = availabilityZoneInformation
         }
     }
@@ -5716,8 +6893,7 @@ public struct DescribeDomainHealthOutput: Swift.Sendable {
         totalShards: Swift.String? = nil,
         totalUnAssignedShards: Swift.String? = nil,
         warmNodeCount: Swift.String? = nil
-    )
-    {
+    ) {
         self.activeAvailabilityZoneCount = activeAvailabilityZoneCount
         self.availabilityZoneCount = availabilityZoneCount
         self.clusterHealth = clusterHealth
@@ -5742,8 +6918,7 @@ public struct DescribeDomainNodesInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -5786,13 +6961,15 @@ extension OpenSearchClientTypes {
         case data
         case master
         case ultrawarm
+        case warm
         case sdkUnknown(Swift.String)
 
         public static var allCases: [NodeType] {
             return [
                 .data,
                 .master,
-                .ultrawarm
+                .ultrawarm,
+                .warm
             ]
         }
 
@@ -5806,6 +6983,7 @@ extension OpenSearchClientTypes {
             case .data: return "Data"
             case .master: return "Master"
             case .ultrawarm: return "Ultrawarm"
+            case .warm: return "Warm"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5824,13 +7002,13 @@ extension OpenSearchClientTypes {
         public var nodeId: Swift.String?
         /// Indicates if the node is active or in standby.
         public var nodeStatus: OpenSearchClientTypes.NodeStatus?
-        /// Indicates whether the nodes is a data, master, or ultrawarm node.
+        /// Indicates whether the nodes is a data, master, or UltraWarm node.
         public var nodeType: OpenSearchClientTypes.NodeType?
         /// The storage size of the node, in GiB.
         public var storageSize: Swift.String?
         /// Indicates if the node has EBS or instance storage.
         public var storageType: Swift.String?
-        /// If the nodes has EBS storage, indicates if the volume type is GP2 or GP3. Only applicable for data nodes.
+        /// If the nodes has EBS storage, indicates if the volume type is gp2 or gp3. Only applicable for data nodes.
         public var storageVolumeType: OpenSearchClientTypes.VolumeType?
 
         public init(
@@ -5842,8 +7020,7 @@ extension OpenSearchClientTypes {
             storageSize: Swift.String? = nil,
             storageType: Swift.String? = nil,
             storageVolumeType: OpenSearchClientTypes.VolumeType? = nil
-        )
-        {
+        ) {
             self.availabilityZone = availabilityZone
             self.instanceType = instanceType
             self.nodeId = nodeId
@@ -5863,8 +7040,7 @@ public struct DescribeDomainNodesOutput: Swift.Sendable {
 
     public init(
         domainNodesStatusList: [OpenSearchClientTypes.DomainNodesStatus]? = nil
-    )
-    {
+    ) {
         self.domainNodesStatusList = domainNodesStatusList
     }
 }
@@ -5877,8 +7053,7 @@ public struct DescribeDomainsInput: Swift.Sendable {
 
     public init(
         domainNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainNames = domainNames
     }
 }
@@ -5891,8 +7066,7 @@ public struct DescribeDomainsOutput: Swift.Sendable {
 
     public init(
         domainStatusList: [OpenSearchClientTypes.DomainStatus]? = nil
-    )
-    {
+    ) {
         self.domainStatusList = domainStatusList
     }
 }
@@ -5910,8 +7084,7 @@ public struct DescribeDryRunProgressInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         dryRunId: Swift.String? = nil,
         loadDryRunConfig: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.dryRunId = dryRunId
         self.loadDryRunConfig = loadDryRunConfig
@@ -5920,28 +7093,10 @@ public struct DescribeDryRunProgressInput: Swift.Sendable {
 
 extension OpenSearchClientTypes {
 
-    /// A validation failure that occurred as the result of a pre-update validation check (verbose dry run) on a domain.
-    public struct ValidationFailure: Swift.Sendable {
-        /// The error code of the failure.
-        public var code: Swift.String?
-        /// A message corresponding to the failure.
-        public var message: Swift.String?
-
-        public init(
-            code: Swift.String? = nil,
-            message: Swift.String? = nil
-        )
-        {
-            self.code = code
-            self.message = message
-        }
-    }
-}
-
-extension OpenSearchClientTypes {
-
     /// Information about the progress of a pre-upgrade dry run analysis.
     public struct DryRunProgressStatus: Swift.Sendable {
+        /// The list of advisory warning codes that were accepted for the configuration change.
+        public var acceptedWarnings: [Swift.String]?
         /// The timestamp when the dry run was initiated.
         /// This member is required.
         public var creationDate: Swift.String?
@@ -5954,17 +7109,18 @@ extension OpenSearchClientTypes {
         /// The timestamp when the dry run was last updated.
         /// This member is required.
         public var updateDate: Swift.String?
-        /// Any validation failures that occurred as a result of the dry run.
+        /// The validation failures that occurred as a result of the dry run.
         public var validationFailures: [OpenSearchClientTypes.ValidationFailure]?
 
         public init(
+            acceptedWarnings: [Swift.String]? = nil,
             creationDate: Swift.String? = nil,
             dryRunId: Swift.String? = nil,
             dryRunStatus: Swift.String? = nil,
             updateDate: Swift.String? = nil,
             validationFailures: [OpenSearchClientTypes.ValidationFailure]? = nil
-        )
-        {
+        ) {
+            self.acceptedWarnings = acceptedWarnings
             self.creationDate = creationDate
             self.dryRunId = dryRunId
             self.dryRunStatus = dryRunStatus
@@ -5994,8 +7150,7 @@ extension OpenSearchClientTypes {
         public init(
             deploymentType: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.deploymentType = deploymentType
             self.message = message
         }
@@ -6014,8 +7169,7 @@ public struct DescribeDryRunProgressOutput: Swift.Sendable {
         dryRunConfig: OpenSearchClientTypes.DomainStatus? = nil,
         dryRunProgressStatus: OpenSearchClientTypes.DryRunProgressStatus? = nil,
         dryRunResults: OpenSearchClientTypes.DryRunResults? = nil
-    )
-    {
+    ) {
         self.dryRunConfig = dryRunConfig
         self.dryRunProgressStatus = dryRunProgressStatus
         self.dryRunResults = dryRunResults
@@ -6023,9 +7177,9 @@ public struct DescribeDryRunProgressOutput: Swift.Sendable {
 }
 
 /// Request processing failed because you provided an invalid pagination token.
-public struct InvalidPaginationTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPaginationTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -6035,14 +7189,13 @@ public struct InvalidPaginationTokenException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6059,8 +7212,7 @@ extension OpenSearchClientTypes {
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -6080,8 +7232,7 @@ public struct DescribeInboundConnectionsInput: Swift.Sendable {
         filters: [OpenSearchClientTypes.Filter]? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6098,10 +7249,150 @@ public struct DescribeInboundConnectionsOutput: Swift.Sendable {
     public init(
         connections: [OpenSearchClientTypes.InboundConnection]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connections = connections
         self.nextToken = nextToken
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The type of entity for which to retrieve insights. Possible values are Account and DomainName.
+    public enum InsightEntityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case domain
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightEntityType] {
+            return [
+                .account,
+                .domain
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "Account"
+            case .domain: return "DomainName"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies the entity for which to retrieve insights. An entity can be an Amazon OpenSearch Service domain or an Amazon Web Services account.
+    public struct InsightEntity: Swift.Sendable {
+        /// The type of the entity. Possible values are Account and DomainName.
+        /// This member is required.
+        public var type: OpenSearchClientTypes.InsightEntityType?
+        /// The value of the entity. For DomainName, this is the domain name. For Account, this is the Amazon Web Services account ID.
+        public var value: Swift.String?
+
+        public init(
+            type: OpenSearchClientTypes.InsightEntityType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.type = type
+            self.value = value
+        }
+    }
+}
+
+/// Container for the parameters to the DescribeInsightDetails operation.
+public struct DescribeInsightDetailsInput: Swift.Sendable {
+    /// The entity for which to retrieve insight details. Specifies the type and value of the entity, such as a domain name or Amazon Web Services account ID.
+    /// This member is required.
+    public var entity: OpenSearchClientTypes.InsightEntity?
+    /// The unique identifier of the insight to describe.
+    /// This member is required.
+    public var insightId: Swift.String?
+    /// Specifies whether to show response with HTML content in response or not.
+    public var showHtmlContent: Swift.Bool?
+
+    public init(
+        entity: OpenSearchClientTypes.InsightEntity? = nil,
+        insightId: Swift.String? = nil,
+        showHtmlContent: Swift.Bool? = nil
+    ) {
+        self.entity = entity
+        self.insightId = insightId
+        self.showHtmlContent = showHtmlContent
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The type of an insight field. Possible values are text and metric.
+    public enum InsightFieldType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case metric
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightFieldType] {
+            return [
+                .metric,
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .metric: return "metric"
+            case .text: return "text"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Represents a field in the detailed view of an insight, returned by the DescribeInsightDetails operation.
+    public struct InsightField: Swift.Sendable {
+        /// The name of the insight field.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The type of the insight field. Possible values are text and metric.
+        /// This member is required.
+        public var type: OpenSearchClientTypes.InsightFieldType?
+        /// The value of the insight field.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            type: OpenSearchClientTypes.InsightFieldType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.name = name
+            self.type = type
+            self.value = value
+        }
+    }
+}
+
+/// The result of a DescribeInsightDetails request. Contains the detailed fields associated with the specified insight.
+public struct DescribeInsightDetailsOutput: Swift.Sendable {
+    /// The list of fields that contain detailed information about the insight.
+    /// This member is required.
+    public var fields: [OpenSearchClientTypes.InsightField]?
+
+    public init(
+        fields: [OpenSearchClientTypes.InsightField]? = nil
+    ) {
+        self.fields = fields
     }
 }
 
@@ -6120,8 +7411,7 @@ public struct DescribeInstanceTypeLimitsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         engineVersion: Swift.String? = nil,
         instanceType: OpenSearchClientTypes.OpenSearchPartitionInstanceType? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.engineVersion = engineVersion
         self.instanceType = instanceType
@@ -6140,8 +7430,7 @@ extension OpenSearchClientTypes {
         public init(
             maximumInstanceCount: Swift.Int = 0,
             minimumInstanceCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.maximumInstanceCount = maximumInstanceCount
             self.minimumInstanceCount = minimumInstanceCount
         }
@@ -6157,8 +7446,7 @@ extension OpenSearchClientTypes {
 
         public init(
             instanceCountLimits: OpenSearchClientTypes.InstanceCountLimits? = nil
-        )
-        {
+        ) {
             self.instanceCountLimits = instanceCountLimits
         }
     }
@@ -6188,8 +7476,7 @@ extension OpenSearchClientTypes {
         public init(
             limitName: Swift.String? = nil,
             limitValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.limitName = limitName
             self.limitValues = limitValues
         }
@@ -6211,8 +7498,7 @@ extension OpenSearchClientTypes {
             storageSubTypeName: Swift.String? = nil,
             storageTypeLimits: [OpenSearchClientTypes.StorageTypeLimit]? = nil,
             storageTypeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.storageSubTypeName = storageSubTypeName
             self.storageTypeLimits = storageTypeLimits
             self.storageTypeName = storageTypeName
@@ -6235,8 +7521,7 @@ extension OpenSearchClientTypes {
             additionalLimits: [OpenSearchClientTypes.AdditionalLimit]? = nil,
             instanceLimits: OpenSearchClientTypes.InstanceLimits? = nil,
             storageTypes: [OpenSearchClientTypes.StorageType]? = nil
-        )
-        {
+        ) {
             self.additionalLimits = additionalLimits
             self.instanceLimits = instanceLimits
             self.storageTypes = storageTypes
@@ -6251,8 +7536,7 @@ public struct DescribeInstanceTypeLimitsOutput: Swift.Sendable {
 
     public init(
         limitsByRole: [Swift.String: OpenSearchClientTypes.Limits]? = nil
-    )
-    {
+    ) {
         self.limitsByRole = limitsByRole
     }
 }
@@ -6270,8 +7554,7 @@ public struct DescribeOutboundConnectionsInput: Swift.Sendable {
         filters: [OpenSearchClientTypes.Filter]? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6288,8 +7571,7 @@ public struct DescribeOutboundConnectionsOutput: Swift.Sendable {
     public init(
         connections: [OpenSearchClientTypes.OutboundConnection]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connections = connections
         self.nextToken = nextToken
     }
@@ -6301,6 +7583,7 @@ extension OpenSearchClientTypes {
         case engineversion
         case packageid
         case packagename
+        case packageowner
         case packagestatus
         case packagetype
         case sdkUnknown(Swift.String)
@@ -6310,6 +7593,7 @@ extension OpenSearchClientTypes {
                 .engineversion,
                 .packageid,
                 .packagename,
+                .packageowner,
                 .packagestatus,
                 .packagetype
             ]
@@ -6325,6 +7609,7 @@ extension OpenSearchClientTypes {
             case .engineversion: return "EngineVersion"
             case .packageid: return "PackageID"
             case .packagename: return "PackageName"
+            case .packageowner: return "PackageOwner"
             case .packagestatus: return "PackageStatus"
             case .packagetype: return "PackageType"
             case let .sdkUnknown(s): return s
@@ -6345,8 +7630,7 @@ extension OpenSearchClientTypes {
         public init(
             name: OpenSearchClientTypes.DescribePackagesFilterName? = nil,
             value: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -6366,8 +7650,7 @@ public struct DescribePackagesInput: Swift.Sendable {
         filters: [OpenSearchClientTypes.DescribePackagesFilter]? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6384,8 +7667,7 @@ public struct DescribePackagesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packageDetailsList: [OpenSearchClientTypes.PackageDetails]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageDetailsList = packageDetailsList
     }
@@ -6404,8 +7686,7 @@ public struct DescribeReservedInstanceOfferingsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         reservedInstanceOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.reservedInstanceOfferingId = reservedInstanceOfferingId
@@ -6456,8 +7737,7 @@ extension OpenSearchClientTypes {
         public init(
             recurringChargeAmount: Swift.Double? = nil,
             recurringChargeFrequency: Swift.String? = nil
-        )
-        {
+        ) {
             self.recurringChargeAmount = recurringChargeAmount
             self.recurringChargeFrequency = recurringChargeFrequency
         }
@@ -6494,8 +7774,7 @@ extension OpenSearchClientTypes {
             recurringCharges: [OpenSearchClientTypes.RecurringCharge]? = nil,
             reservedInstanceOfferingId: Swift.String? = nil,
             usagePrice: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currencyCode = currencyCode
             self.duration = duration
             self.fixedPrice = fixedPrice
@@ -6518,8 +7797,7 @@ public struct DescribeReservedInstanceOfferingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reservedInstanceOfferings: [OpenSearchClientTypes.ReservedInstanceOffering]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reservedInstanceOfferings = reservedInstanceOfferings
     }
@@ -6538,8 +7816,7 @@ public struct DescribeReservedInstancesInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         reservedInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.reservedInstanceId = reservedInstanceId
@@ -6594,8 +7871,7 @@ extension OpenSearchClientTypes {
             startTime: Foundation.Date? = nil,
             state: Swift.String? = nil,
             usagePrice: Swift.Double? = nil
-        )
-        {
+        ) {
             self.billingSubscriptionId = billingSubscriptionId
             self.currencyCode = currencyCode
             self.duration = duration
@@ -6624,8 +7900,7 @@ public struct DescribeReservedInstancesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reservedInstances: [OpenSearchClientTypes.ReservedInstance]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reservedInstances = reservedInstances
     }
@@ -6638,8 +7913,7 @@ public struct DescribeVpcEndpointsInput: Swift.Sendable {
 
     public init(
         vpcEndpointIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.vpcEndpointIds = vpcEndpointIds
     }
 }
@@ -6688,8 +7962,7 @@ extension OpenSearchClientTypes {
             errorCode: OpenSearchClientTypes.VpcEndpointErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             vpcEndpointId: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.vpcEndpointId = vpcEndpointId
@@ -6708,10 +7981,45 @@ public struct DescribeVpcEndpointsOutput: Swift.Sendable {
     public init(
         vpcEndpointErrors: [OpenSearchClientTypes.VpcEndpointError]? = nil,
         vpcEndpoints: [OpenSearchClientTypes.VpcEndpoint]? = nil
-    )
-    {
+    ) {
         self.vpcEndpointErrors = vpcEndpointErrors
         self.vpcEndpoints = vpcEndpoints
+    }
+}
+
+public struct DetachDataSourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    /// This member is required.
+    public var dataSourceArn: Swift.String?
+    /// The unique identifier or name of the OpenSearch application to detach the data source from.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        dataSourceArn: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.dataSourceArn = dataSourceArn
+        self.id = id
+    }
+}
+
+public struct DetachDataSourceOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var arn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var dataSourceArn: Swift.String?
+    /// The unique identifier of the OpenSearch application.
+    public var id: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        dataSourceArn: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.dataSourceArn = dataSourceArn
+        self.id = id
     }
 }
 
@@ -6727,8 +8035,7 @@ public struct DissociatePackageInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.packageID = packageID
     }
@@ -6741,21 +8048,47 @@ public struct DissociatePackageOutput: Swift.Sendable {
 
     public init(
         domainPackageDetails: OpenSearchClientTypes.DomainPackageDetails? = nil
-    )
-    {
+    ) {
         self.domainPackageDetails = domainPackageDetails
     }
 }
 
+public struct DissociatePackagesInput: Swift.Sendable {
+    /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A list of package IDs to be dissociated from a domain.
+    /// This member is required.
+    public var packageList: [Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        packageList: [Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.packageList = packageList
+    }
+}
+
+public struct DissociatePackagesOutput: Swift.Sendable {
+    /// A list of package details for the packages that were dissociated from the domain.
+    public var domainPackageDetailsList: [OpenSearchClientTypes.DomainPackageDetails]?
+
+    public init(
+        domainPackageDetailsList: [OpenSearchClientTypes.DomainPackageDetails]? = nil
+    ) {
+        self.domainPackageDetailsList = domainPackageDetailsList
+    }
+}
+
 public struct GetApplicationInput: Swift.Sendable {
-    /// Unique identifier of the checked OpenSearch Application.
+    /// The unique identifier of the OpenSearch application to retrieve.
     /// This member is required.
     public var id: Swift.String?
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6799,25 +8132,27 @@ extension OpenSearchClientTypes {
 }
 
 public struct GetApplicationOutput: Swift.Sendable {
-    /// App configurations of the checked OpenSearch Application.
+    /// The configuration settings of the OpenSearch application.
     public var appConfigs: [OpenSearchClientTypes.AppConfig]?
     /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
     public var arn: Swift.String?
-    /// Timestamp at which the checked OpenSearch Application was created.
+    /// The timestamp when the OpenSearch application was created.
     public var createdAt: Foundation.Date?
-    /// Associated data sources to the checked OpenSearch Application.
+    /// The data sources associated with the OpenSearch application.
     public var dataSources: [OpenSearchClientTypes.DataSource]?
-    /// Endpoint URL of the checked OpenSearch Application.
+    /// The endpoint URL of the OpenSearch application.
     public var endpoint: Swift.String?
-    /// IAM Identity Center settings for the checked OpenSearch Application.
+    /// The IAM Identity Center settings configured for the OpenSearch application.
     public var iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptions?
-    /// Unique identifier of the checked OpenSearch Application.
+    /// The unique identifier of the OpenSearch application.
     public var id: Swift.String?
-    /// Timestamp at which the checked OpenSearch Application was last updated.
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the application's data at rest.
+    public var kmsKeyArn: Swift.String?
+    /// The timestamp of the last update to the OpenSearch application.
     public var lastUpdatedAt: Foundation.Date?
-    /// Name of the checked OpenSearch Application.
+    /// The name of the OpenSearch application.
     public var name: Swift.String?
-    /// Current status of the checked OpenSearch Application. Possible values are CREATING, UPDATING, DELETING, FAILED, ACTIVE, and DELETED.
+    /// The current status of the OpenSearch application. Possible values: CREATING, UPDATING, DELETING, FAILED, ACTIVE, and DELETED.
     public var status: OpenSearchClientTypes.ApplicationStatus?
 
     public init(
@@ -6828,11 +8163,11 @@ public struct GetApplicationOutput: Swift.Sendable {
         endpoint: Swift.String? = nil,
         iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptions? = nil,
         id: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         name: Swift.String? = nil,
         status: OpenSearchClientTypes.ApplicationStatus? = nil
-    )
-    {
+    ) {
         self.appConfigs = appConfigs
         self.arn = arn
         self.createdAt = createdAt
@@ -6840,8 +8175,110 @@ public struct GetApplicationOutput: Swift.Sendable {
         self.endpoint = endpoint
         self.iamIdentityCenterOptions = iamIdentityCenterOptions
         self.id = id
+        self.kmsKeyArn = kmsKeyArn
         self.lastUpdatedAt = lastUpdatedAt
         self.name = name
+        self.status = status
+    }
+}
+
+/// Container for the parameters to the GetCapability operation.
+public struct GetCapabilityInput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch UI application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The name of the capability to retrieve information about.
+    /// This member is required.
+    public var capabilityName: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        capabilityName: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.capabilityName = capabilityName
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The extended configuration returned for a registered capability, including additional details beyond the base configuration.
+    public enum CapabilityExtendedResponseConfig: Swift.Sendable {
+        /// Configuration settings for AI-powered capabilities.
+        case aiconfig(OpenSearchClientTypes.AIConfig)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    public enum CapabilityFailureReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case kmsKeyInsufficientPermission
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapabilityFailureReason] {
+            return [
+                .kmsKeyInsufficientPermission
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .kmsKeyInsufficientPermission: return "KMS_KEY_INSUFFICIENT_PERMISSION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Information about a capability failure.
+    public struct CapabilityFailure: Swift.Sendable {
+        /// Additional details about the capability failure.
+        public var details: Swift.String?
+        /// The reason for the capability failure. Possible values: KMS_KEY_INSUFFICIENT_PERMISSION.
+        public var reason: OpenSearchClientTypes.CapabilityFailureReason?
+
+        public init(
+            details: Swift.String? = nil,
+            reason: OpenSearchClientTypes.CapabilityFailureReason? = nil
+        ) {
+            self.details = details
+            self.reason = reason
+        }
+    }
+}
+
+/// The result of a GetCapability request. Contains details about the capability.
+public struct GetCapabilityOutput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch UI application.
+    public var applicationId: Swift.String?
+    /// The configuration settings for the capability, including capability-specific settings such as AI configuration.
+    public var capabilityConfig: OpenSearchClientTypes.CapabilityExtendedResponseConfig?
+    /// The name of the capability.
+    public var capabilityName: Swift.String?
+    /// A list of failures associated with the capability, if any. Each failure includes a reason and details about what went wrong.
+    public var failures: [OpenSearchClientTypes.CapabilityFailure]?
+    /// The current status of the capability. Possible values: creating, create_failed, active, updating, update_failed, deleting, delete_failed.
+    public var status: OpenSearchClientTypes.CapabilityStatus?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        capabilityConfig: OpenSearchClientTypes.CapabilityExtendedResponseConfig? = nil,
+        capabilityName: Swift.String? = nil,
+        failures: [OpenSearchClientTypes.CapabilityFailure]? = nil,
+        status: OpenSearchClientTypes.CapabilityStatus? = nil
+    ) {
+        self.applicationId = applicationId
+        self.capabilityConfig = capabilityConfig
+        self.capabilityName = capabilityName
+        self.failures = failures
         self.status = status
     }
 }
@@ -6853,8 +8290,7 @@ public struct GetCompatibleVersionsInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -6871,8 +8307,7 @@ extension OpenSearchClientTypes {
         public init(
             sourceVersion: Swift.String? = nil,
             targetVersions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.sourceVersion = sourceVersion
             self.targetVersions = targetVersions
         }
@@ -6886,8 +8321,7 @@ public struct GetCompatibleVersionsOutput: Swift.Sendable {
 
     public init(
         compatibleVersions: [OpenSearchClientTypes.CompatibleVersionsMap]? = nil
-    )
-    {
+    ) {
         self.compatibleVersions = compatibleVersions
     }
 }
@@ -6904,8 +8338,7 @@ public struct GetDataSourceInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.name = name
     }
@@ -6956,12 +8389,70 @@ public struct GetDataSourceOutput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         status: OpenSearchClientTypes.DataSourceStatus? = nil
-    )
-    {
+    ) {
         self.dataSourceType = dataSourceType
         self.description = description
         self.name = name
         self.status = status
+    }
+}
+
+public struct GetDefaultApplicationSettingInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetDefaultApplicationSettingOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var applicationArn: Swift.String?
+
+    public init(
+        applicationArn: Swift.String? = nil
+    ) {
+        self.applicationArn = applicationArn
+    }
+}
+
+public struct GetDirectQueryDataSourceInput: Swift.Sendable {
+    /// A unique, user-defined label that identifies the data source within your OpenSearch Service environment.
+    /// This member is required.
+    public var dataSourceName: Swift.String?
+
+    public init(
+        dataSourceName: Swift.String? = nil
+    ) {
+        self.dataSourceName = dataSourceName
+    }
+}
+
+public struct GetDirectQueryDataSourceOutput: Swift.Sendable {
+    /// The IAM access policy document that defines the permissions for accessing the direct query data source. Returns the current policy configuration in JSON format, or null if no custom policy is configured.
+    public var dataSourceAccessPolicy: Swift.String?
+    /// The unique, system-generated identifier that represents the data source.
+    public var dataSourceArn: Swift.String?
+    /// A unique, user-defined label to identify the data source within your OpenSearch Service environment.
+    public var dataSourceName: Swift.String?
+    /// The supported Amazon Web Services service that is used as the source for direct queries in OpenSearch Service.
+    public var dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType?
+    /// A description that provides additional context and details about the data source.
+    public var description: Swift.String?
+    /// A list of Amazon Resource Names (ARNs) for the OpenSearch collections that are associated with the direct query data source.
+    public var openSearchArns: [Swift.String]?
+
+    public init(
+        dataSourceAccessPolicy: Swift.String? = nil,
+        dataSourceArn: Swift.String? = nil,
+        dataSourceName: Swift.String? = nil,
+        dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType? = nil,
+        description: Swift.String? = nil,
+        openSearchArns: [Swift.String]? = nil
+    ) {
+        self.dataSourceAccessPolicy = dataSourceAccessPolicy
+        self.dataSourceArn = dataSourceArn
+        self.dataSourceName = dataSourceName
+        self.dataSourceType = dataSourceType
+        self.description = description
+        self.openSearchArns = openSearchArns
     }
 }
 
@@ -6977,8 +8468,7 @@ public struct GetDomainMaintenanceStatusInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         maintenanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maintenanceId = maintenanceId
     }
@@ -7076,13 +8566,131 @@ public struct GetDomainMaintenanceStatusOutput: Swift.Sendable {
         status: OpenSearchClientTypes.MaintenanceStatus? = nil,
         statusMessage: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.action = action
         self.createdAt = createdAt
         self.nodeId = nodeId
         self.status = status
         self.statusMessage = statusMessage
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetIndexInput: Swift.Sendable {
+    /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the index to retrieve information about.
+    /// This member is required.
+    public var indexName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        indexName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.indexName = indexName
+    }
+}
+
+public struct GetIndexOutput: Swift.Sendable {
+    /// The JSON schema of the index including mappings, settings, and semantic enrichment configuration.
+    /// This member is required.
+    public var indexSchema: Smithy.Document?
+
+    public init(
+        indexSchema: Smithy.Document? = nil
+    ) {
+        self.indexSchema = indexSchema
+    }
+}
+
+public struct GetMigrationInput: Swift.Sendable {
+    /// The unique identifier of the migration job to retrieve.
+    /// This member is required.
+    public var migrationId: Swift.String?
+
+    public init(
+        migrationId: Swift.String? = nil
+    ) {
+        self.migrationId = migrationId
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Contains error details for a migration that failed or completed with errors.
+    public struct MigrationError: Swift.Sendable {
+        /// The error code identifying the type of failure.
+        public var code: Swift.String?
+        /// A human-readable description of the error.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The source configuration for a migration, specifying the data source from which to export saved objects.
+    public struct MigrationSource: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the data source to migrate saved objects from.
+        /// This member is required.
+        public var datasourceArn: Swift.String?
+
+        public init(
+            datasourceArn: Swift.String? = nil
+        ) {
+            self.datasourceArn = datasourceArn
+        }
+    }
+}
+
+public struct GetMigrationOutput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch application associated with the migration.
+    public var applicationId: Swift.String?
+    /// The date and time when the migration job was created.
+    public var createdAt: Foundation.Date?
+    /// Error details if the migration failed or completed with errors.
+    public var error: OpenSearchClientTypes.MigrationError?
+    /// The number of saved objects exported from the source data source.
+    public var exportedCount: Swift.Int
+    /// The number of saved objects successfully imported into the target workspace.
+    public var importedCount: Swift.Int
+    /// The unique identifier of the migration job.
+    public var migrationId: Swift.String?
+    /// The source configuration for the migration, including the data source ARN.
+    public var source: OpenSearchClientTypes.MigrationSource?
+    /// The current status of the migration job. Valid values are PENDING, IN_PROGRESS, SUCCEEDED, and FAILED.
+    public var status: Swift.String?
+    /// The date and time when the migration job was last updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        error: OpenSearchClientTypes.MigrationError? = nil,
+        exportedCount: Swift.Int = 0,
+        importedCount: Swift.Int = 0,
+        migrationId: Swift.String? = nil,
+        source: OpenSearchClientTypes.MigrationSource? = nil,
+        status: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.createdAt = createdAt
+        self.error = error
+        self.exportedCount = exportedCount
+        self.importedCount = importedCount
+        self.migrationId = migrationId
+        self.source = source
+        self.status = status
         self.updatedAt = updatedAt
     }
 }
@@ -7101,8 +8709,7 @@ public struct GetPackageVersionHistoryInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.packageID = packageID
@@ -7117,6 +8724,8 @@ extension OpenSearchClientTypes {
         public var commitMessage: Swift.String?
         /// The date and time when the package was created.
         public var createdAt: Foundation.Date?
+        /// The configuration details for a specific version of a package.
+        public var packageConfiguration: OpenSearchClientTypes.PackageConfiguration?
         /// The package version.
         public var packageVersion: Swift.String?
         /// Additional information about plugin properties if the package is a ZIP-PLUGIN package.
@@ -7125,12 +8734,13 @@ extension OpenSearchClientTypes {
         public init(
             commitMessage: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
+            packageConfiguration: OpenSearchClientTypes.PackageConfiguration? = nil,
             packageVersion: Swift.String? = nil,
             pluginProperties: OpenSearchClientTypes.PluginProperties? = nil
-        )
-        {
+        ) {
             self.commitMessage = commitMessage
             self.createdAt = createdAt
+            self.packageConfiguration = packageConfiguration
             self.packageVersion = packageVersion
             self.pluginProperties = pluginProperties
         }
@@ -7150,8 +8760,7 @@ public struct GetPackageVersionHistoryOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         packageID: Swift.String? = nil,
         packageVersionHistoryList: [OpenSearchClientTypes.PackageVersionHistory]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageID = packageID
         self.packageVersionHistoryList = packageVersionHistoryList
@@ -7172,8 +8781,7 @@ public struct GetUpgradeHistoryInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7279,8 +8887,7 @@ extension OpenSearchClientTypes {
             progressPercent: Swift.Double? = nil,
             upgradeStep: OpenSearchClientTypes.UpgradeStep? = nil,
             upgradeStepStatus: OpenSearchClientTypes.UpgradeStatus? = nil
-        )
-        {
+        ) {
             self.issues = issues
             self.progressPercent = progressPercent
             self.upgradeStep = upgradeStep
@@ -7315,8 +8922,7 @@ extension OpenSearchClientTypes {
             stepsList: [OpenSearchClientTypes.UpgradeStepItem]? = nil,
             upgradeName: Swift.String? = nil,
             upgradeStatus: OpenSearchClientTypes.UpgradeStatus? = nil
-        )
-        {
+        ) {
             self.startTimestamp = startTimestamp
             self.stepsList = stepsList
             self.upgradeName = upgradeName
@@ -7335,8 +8941,7 @@ public struct GetUpgradeHistoryOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         upgradeHistories: [OpenSearchClientTypes.UpgradeHistory]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.upgradeHistories = upgradeHistories
     }
@@ -7350,8 +8955,7 @@ public struct GetUpgradeStatusInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -7369,11 +8973,157 @@ public struct GetUpgradeStatusOutput: Swift.Sendable {
         stepStatus: OpenSearchClientTypes.UpgradeStatus? = nil,
         upgradeName: Swift.String? = nil,
         upgradeStep: OpenSearchClientTypes.UpgradeStep? = nil
-    )
-    {
+    ) {
         self.stepStatus = stepStatus
         self.upgradeName = upgradeName
         self.upgradeStep = upgradeStep
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The type of entity for which to submit insight feedback. Possible values are DomainName.
+    public enum InsightFeedbackEntityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case domain
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightFeedbackEntityType] {
+            return [
+                .domain
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .domain: return "DomainName"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies the entity for which to submit insight feedback. An entity represents an Amazon OpenSearch Service domain.
+    public struct InsightFeedbackEntity: Swift.Sendable {
+        /// The type of the entity. Possible values are DomainName.
+        /// This member is required.
+        public var type: OpenSearchClientTypes.InsightFeedbackEntityType?
+        /// The value of the entity, such as a domain name.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            type: OpenSearchClientTypes.InsightFeedbackEntityType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.type = type
+            self.value = value
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The thumbs up or thumbs down feedback for an insight. Possible values are Up and Down.
+    public enum InsightFeedbackThumbs: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case down
+        case up
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightFeedbackThumbs] {
+            return [
+                .down,
+                .up
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .down: return "Down"
+            case .up: return "Up"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Container for the parameters to the InsightFeedback operation.
+public struct InsightFeedbackInput: Swift.Sendable {
+    /// The entity for which to submit insight feedback. Specifies the type and value of the entity, such as a domain name.
+    /// This member is required.
+    public var entity: OpenSearchClientTypes.InsightFeedbackEntity?
+    /// Optional text feedback providing additional details about the insight. Maximum length is 1000 characters.
+    public var feedbackText: Swift.String?
+    /// The unique identifier of the insight for which to submit feedback.
+    /// This member is required.
+    public var insightId: Swift.String?
+    /// The thumbs up or thumbs down feedback for the insight. Possible values are Up and Down.
+    /// This member is required.
+    public var thumbs: OpenSearchClientTypes.InsightFeedbackThumbs?
+
+    public init(
+        entity: OpenSearchClientTypes.InsightFeedbackEntity? = nil,
+        feedbackText: Swift.String? = nil,
+        insightId: Swift.String? = nil,
+        thumbs: OpenSearchClientTypes.InsightFeedbackThumbs? = nil
+    ) {
+        self.entity = entity
+        self.feedbackText = feedbackText
+        self.insightId = insightId
+        self.thumbs = thumbs
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of an insight response. Possible values are SUCCESS and ERROR.
+    public enum InsightResponseStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case error
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightResponseStatus] {
+            return [
+                .error,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .error: return "ERROR"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The result of an InsightFeedback request. Contains the status of the feedback submission.
+public struct InsightFeedbackOutput: Swift.Sendable {
+    /// The status of the feedback submission. Possible values are SUCCESS and ERROR.
+    public var status: OpenSearchClientTypes.InsightResponseStatus?
+
+    public init(
+        status: OpenSearchClientTypes.InsightResponseStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -7382,15 +9132,14 @@ public struct ListApplicationsInput: Swift.Sendable {
     public var maxResults: Swift.Int?
     /// When nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Send the request again using the returned token to retrieve the next page.
     public var nextToken: Swift.String?
-    /// OpenSearch Application Status can be used as filters for the listing request. Possible values are CREATING, UPDATING, DELETING, FAILED, ACTIVE, and DELETED.
+    /// Filters the list of OpenSearch applications by status. Possible values: CREATING, UPDATING, DELETING, FAILED, ACTIVE, and DELETED.
     public var statuses: [OpenSearchClientTypes.ApplicationStatus]?
 
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         statuses: [OpenSearchClientTypes.ApplicationStatus]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.statuses = statuses
@@ -7399,21 +9148,21 @@ public struct ListApplicationsInput: Swift.Sendable {
 
 extension OpenSearchClientTypes {
 
-    /// Basic information of the OpenSearch Application.
+    /// Basic details of an OpenSearch application.
     public struct ApplicationSummary: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
         public var arn: Swift.String?
-        /// Timestamp at which an OpenSearch Application was created.
+        /// The timestamp when an OpenSearch application was created.
         public var createdAt: Foundation.Date?
-        /// Endpoint URL of an OpenSearch Application.
+        /// The endpoint URL of an OpenSearch application.
         public var endpoint: Swift.String?
-        /// Unique identifier for an OpenSearch application.
+        /// The unique identifier of an OpenSearch application.
         public var id: Swift.String?
-        /// Timestamp at which an OpenSearch Application was last updated.
+        /// The timestamp of the last update to an OpenSearch application.
         public var lastUpdatedAt: Foundation.Date?
-        /// Name of an OpenSearch Application.
+        /// The name of an OpenSearch application.
         public var name: Swift.String?
-        /// Status of an OpenSearch Application. Possible values are CREATING, UPDATING, DELETING, FAILED, ACTIVE, and DELETED.
+        /// The current status of an OpenSearch application. Possible values: CREATING, UPDATING, DELETING, FAILED, ACTIVE, and DELETED.
         public var status: OpenSearchClientTypes.ApplicationStatus?
 
         public init(
@@ -7424,8 +9173,7 @@ extension OpenSearchClientTypes {
             lastUpdatedAt: Foundation.Date? = nil,
             name: Swift.String? = nil,
             status: OpenSearchClientTypes.ApplicationStatus? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.endpoint = endpoint
@@ -7438,7 +9186,7 @@ extension OpenSearchClientTypes {
 }
 
 public struct ListApplicationsOutput: Swift.Sendable {
-    /// Summary of the OpenSearch Applications, including ID, ARN, name, endpoint, status, create time and last update time.
+    /// Summarizes OpenSearch applications, including ID, ARN, name, endpoint, status, creation time, and last update time.
     public var applicationSummaries: [OpenSearchClientTypes.ApplicationSummary]?
     /// When nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Send the request again using the returned token to retrieve the next page.
     public var nextToken: Swift.String?
@@ -7446,9 +9194,66 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applicationSummaries: [OpenSearchClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationSummaries = applicationSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListDataSourceAttachmentsInput: Swift.Sendable {
+    /// The unique identifier or name of the OpenSearch application to list attachments for.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The maximum number of results to return per page. The default is 50.
+    public var maxResults: Swift.Int?
+    /// The pagination token from a previous call to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        maxResults: Swift.Int? = 0,
+        nextToken: Swift.String? = nil
+    ) {
+        self.id = id
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Summary information about a data source attachment, including its identifier, data source ARN, and current status.
+    public struct DataSourceAttachmentSummary: Swift.Sendable {
+        /// The unique identifier assigned to the data source attachment.
+        public var attachmentId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+        public var dataSourceArn: Swift.String?
+        /// The current status of the data source attachment. Valid values are PENDING, ATTACHED, and FAILED.
+        public var status: OpenSearchClientTypes.DataSourceAttachmentStatus?
+
+        public init(
+            attachmentId: Swift.String? = nil,
+            dataSourceArn: Swift.String? = nil,
+            status: OpenSearchClientTypes.DataSourceAttachmentStatus? = nil
+        ) {
+            self.attachmentId = attachmentId
+            self.dataSourceArn = dataSourceArn
+            self.status = status
+        }
+    }
+}
+
+public struct ListDataSourceAttachmentsOutput: Swift.Sendable {
+    /// A list of data source attachment summaries for the specified application.
+    public var attachments: [OpenSearchClientTypes.DataSourceAttachmentSummary]?
+    /// The pagination token to use in a subsequent call to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        attachments: [OpenSearchClientTypes.DataSourceAttachmentSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.attachments = attachments
         self.nextToken = nextToken
     }
 }
@@ -7461,8 +9266,7 @@ public struct ListDataSourcesInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -7485,8 +9289,7 @@ extension OpenSearchClientTypes {
             description: Swift.String? = nil,
             name: Swift.String? = nil,
             status: OpenSearchClientTypes.DataSourceStatus? = nil
-        )
-        {
+        ) {
             self.dataSourceType = dataSourceType
             self.description = description
             self.name = name
@@ -7502,9 +9305,69 @@ public struct ListDataSourcesOutput: Swift.Sendable {
 
     public init(
         dataSources: [OpenSearchClientTypes.DataSourceDetails]? = nil
-    )
-    {
+    ) {
         self.dataSources = dataSources
+    }
+}
+
+public struct ListDirectQueryDataSourcesInput: Swift.Sendable {
+    /// When nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Send the request again using the returned token to retrieve the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        nextToken: Swift.String? = nil
+    ) {
+        self.nextToken = nextToken
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configuration details for a data source that can be directly queried.
+    public struct DirectQueryDataSource: Swift.Sendable {
+        /// The unique, system-generated identifier that represents the data source.
+        public var dataSourceArn: Swift.String?
+        /// A unique, user-defined label to identify the data source within your OpenSearch Service environment.
+        public var dataSourceName: Swift.String?
+        /// The supported Amazon Web Services service that is used as the source for direct queries in OpenSearch Service.
+        public var dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType?
+        /// A description that provides additional context and details about the data source.
+        public var description: Swift.String?
+        /// A list of Amazon Resource Names (ARNs) for the OpenSearch collections that are associated with the direct query data source.
+        public var openSearchArns: [Swift.String]?
+        /// A list of tags attached to a direct query data source.
+        public var tagList: [OpenSearchClientTypes.Tag]?
+
+        public init(
+            dataSourceArn: Swift.String? = nil,
+            dataSourceName: Swift.String? = nil,
+            dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType? = nil,
+            description: Swift.String? = nil,
+            openSearchArns: [Swift.String]? = nil,
+            tagList: [OpenSearchClientTypes.Tag]? = nil
+        ) {
+            self.dataSourceArn = dataSourceArn
+            self.dataSourceName = dataSourceName
+            self.dataSourceType = dataSourceType
+            self.description = description
+            self.openSearchArns = openSearchArns
+            self.tagList = tagList
+        }
+    }
+}
+
+public struct ListDirectQueryDataSourcesOutput: Swift.Sendable {
+    /// A list of the direct query data sources that are returned by the ListDirectQueryDataSources API operation.
+    public var directQueryDataSources: [OpenSearchClientTypes.DirectQueryDataSource]?
+    /// When nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page. Send the request again using the returned token to retrieve the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        directQueryDataSources: [OpenSearchClientTypes.DirectQueryDataSource]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.directQueryDataSources = directQueryDataSources
+        self.nextToken = nextToken
     }
 }
 
@@ -7528,8 +9391,7 @@ public struct ListDomainMaintenancesInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         status: OpenSearchClientTypes.MaintenanceStatus? = nil
-    )
-    {
+    ) {
         self.action = action
         self.domainName = domainName
         self.maxResults = maxResults
@@ -7568,8 +9430,7 @@ extension OpenSearchClientTypes {
             status: OpenSearchClientTypes.MaintenanceStatus? = nil,
             statusMessage: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.createdAt = createdAt
             self.domainName = domainName
@@ -7592,8 +9453,7 @@ public struct ListDomainMaintenancesOutput: Swift.Sendable {
     public init(
         domainMaintenances: [OpenSearchClientTypes.DomainMaintenanceDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainMaintenances = domainMaintenances
         self.nextToken = nextToken
     }
@@ -7635,8 +9495,7 @@ public struct ListDomainNamesInput: Swift.Sendable {
 
     public init(
         engineType: OpenSearchClientTypes.EngineType? = nil
-    )
-    {
+    ) {
         self.engineType = engineType
     }
 }
@@ -7653,8 +9512,7 @@ extension OpenSearchClientTypes {
         public init(
             domainName: Swift.String? = nil,
             engineType: OpenSearchClientTypes.EngineType? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.engineType = engineType
         }
@@ -7668,8 +9526,7 @@ public struct ListDomainNamesOutput: Swift.Sendable {
 
     public init(
         domainNames: [OpenSearchClientTypes.DomainInfo]? = nil
-    )
-    {
+    ) {
         self.domainNames = domainNames
     }
 }
@@ -7688,8 +9545,7 @@ public struct ListDomainsForPackageInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.packageID = packageID
@@ -7706,9 +9562,246 @@ public struct ListDomainsForPackageOutput: Swift.Sendable {
     public init(
         domainPackageDetailsList: [OpenSearchClientTypes.DomainPackageDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainPackageDetailsList = domainPackageDetailsList
+        self.nextToken = nextToken
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The sort order for listing insights. Possible values are ASC (ascending) and DESC (descending).
+    public enum InsightSortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case asc
+        case desc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightSortOrder] {
+            return [
+                .asc,
+                .desc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .asc: return "ASC"
+            case .desc: return "DESC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Specifies the time range for filtering insights.
+    public struct InsightTimeRange: Swift.Sendable {
+        /// The start of the time range, in epoch milliseconds.
+        /// This member is required.
+        public var from: Swift.Int?
+        /// The end of the time range, in epoch milliseconds.
+        /// This member is required.
+        public var to: Swift.Int?
+
+        public init(
+            from: Swift.Int? = nil,
+            to: Swift.Int? = nil
+        ) {
+            self.from = from
+            self.to = to
+        }
+    }
+}
+
+/// Container for the parameters to the ListInsights operation.
+public struct ListInsightsInput: Swift.Sendable {
+    /// The entity for which to list insights. Specifies the type and value of the entity, such as a domain name or Amazon Web Services account ID.
+    /// This member is required.
+    public var entity: OpenSearchClientTypes.InsightEntity?
+    /// An optional parameter that specifies the maximum number of results to return. You can use NextToken to get the next page of results. Valid values are 1 to 500.
+    public var maxResults: Swift.Int?
+    /// If your initial ListInsights operation returns a NextToken, include the returned NextToken in subsequent ListInsights operations to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// The sort order for the results. Possible values are ASC (ascending) and DESC (descending).
+    public var sortOrder: OpenSearchClientTypes.InsightSortOrder?
+    /// The time range for filtering insights, specified as epoch millisecond timestamps.
+    public var timeRange: OpenSearchClientTypes.InsightTimeRange?
+
+    public init(
+        entity: OpenSearchClientTypes.InsightEntity? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sortOrder: OpenSearchClientTypes.InsightSortOrder? = nil,
+        timeRange: OpenSearchClientTypes.InsightTimeRange? = nil
+    ) {
+        self.entity = entity
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sortOrder = sortOrder
+        self.timeRange = timeRange
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The priority level of an insight. Possible values are CRITICAL, HIGH, MEDIUM, and LOW.
+    public enum InsightPriorityLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightPriorityLevel] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The status of an insight. Possible values are ACTIVE, RESOLVED, and DISMISSED.
+    public enum InsightStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case dismissed
+        case resolved
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightStatus] {
+            return [
+                .active,
+                .dismissed,
+                .resolved
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .dismissed: return "DISMISSED"
+            case .resolved: return "RESOLVED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The type of an insight. Possible values are EVENT and RECOMMENDATION.
+    public enum InsightType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case event
+        case recommendation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightType] {
+            return [
+                .event,
+                .recommendation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .event: return "EVENT"
+            case .recommendation: return "RECOMMENDATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Represents an insight returned by the ListInsights operation. An insight is a notification about a domain event or recommendation that helps you optimize your Amazon OpenSearch Service domain.
+    public struct Insight: Swift.Sendable {
+        /// The timestamp when the insight was created, in epoch milliseconds.
+        public var creationTime: Foundation.Date?
+        /// The display name of the insight.
+        public var displayName: Swift.String?
+        /// The unique identifier of the insight.
+        public var insightId: Swift.String?
+        /// Indicates whether the insight is experimental.
+        public var isExperimental: Swift.Bool?
+        /// The priority level of the insight. Possible values are CRITICAL, HIGH, MEDIUM, and LOW.
+        public var priority: OpenSearchClientTypes.InsightPriorityLevel?
+        /// The current status of the insight. Possible values are ACTIVE, RESOLVED, and DISMISSED.
+        public var status: OpenSearchClientTypes.InsightStatus?
+        /// The type of the insight. Possible values are EVENT and RECOMMENDATION.
+        public var type: OpenSearchClientTypes.InsightType?
+        /// The timestamp when the insight was last updated, in epoch milliseconds.
+        public var updateTime: Foundation.Date?
+
+        public init(
+            creationTime: Foundation.Date? = nil,
+            displayName: Swift.String? = nil,
+            insightId: Swift.String? = nil,
+            isExperimental: Swift.Bool? = nil,
+            priority: OpenSearchClientTypes.InsightPriorityLevel? = nil,
+            status: OpenSearchClientTypes.InsightStatus? = nil,
+            type: OpenSearchClientTypes.InsightType? = nil,
+            updateTime: Foundation.Date? = nil
+        ) {
+            self.creationTime = creationTime
+            self.displayName = displayName
+            self.insightId = insightId
+            self.isExperimental = isExperimental
+            self.priority = priority
+            self.status = status
+            self.type = type
+            self.updateTime = updateTime
+        }
+    }
+}
+
+/// The result of a ListInsights request. Contains the list of insights and a pagination token for retrieving the next page of results.
+public struct ListInsightsOutput: Swift.Sendable {
+    /// The list of insights returned for the specified entity.
+    public var insights: [OpenSearchClientTypes.Insight]?
+    /// When NextToken is returned, there are more results available. The value of NextToken is a unique pagination token for each page. Send the request again using the returned token to retrieve the next page.
+    public var nextToken: Swift.String?
+
+    public init(
+        insights: [OpenSearchClientTypes.Insight]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.insights = insights
         self.nextToken = nextToken
     }
 }
@@ -7735,8 +9828,7 @@ public struct ListInstanceTypeDetailsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         retrieveAZs: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.engineVersion = engineVersion
         self.instanceType = instanceType
@@ -7776,8 +9868,7 @@ extension OpenSearchClientTypes {
             instanceRole: [Swift.String]? = nil,
             instanceType: OpenSearchClientTypes.OpenSearchPartitionInstanceType? = nil,
             warmEnabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.advancedSecurityEnabled = advancedSecurityEnabled
             self.appLogsEnabled = appLogsEnabled
             self.availabilityZones = availabilityZones
@@ -7799,9 +9890,94 @@ public struct ListInstanceTypeDetailsOutput: Swift.Sendable {
     public init(
         instanceTypeDetails: [OpenSearchClientTypes.InstanceTypeDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceTypeDetails = instanceTypeDetails
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListMigrationsInput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch application to list migrations for.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The maximum number of results to return in a single call.
+    public var maxResults: Swift.Int?
+    /// The pagination token from a previous call to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// Filters the results by migration status. Valid values are PENDING, IN_PROGRESS, SUCCEEDED, and FAILED.
+    public var status: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        maxResults: Swift.Int? = 0,
+        nextToken: Swift.String? = nil,
+        status: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.status = status
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// A summary of a migration job, including its status and progress.
+    public struct MigrationSummary: Swift.Sendable {
+        /// The unique identifier of the OpenSearch application associated with the migration.
+        public var applicationId: Swift.String?
+        /// The date and time when the migration job was created.
+        public var createdAt: Foundation.Date?
+        /// Error details if the migration failed or completed with errors.
+        public var error: OpenSearchClientTypes.MigrationError?
+        /// The number of saved objects exported from the source data source.
+        public var exportedCount: Swift.Int
+        /// The number of saved objects successfully imported into the target workspace.
+        public var importedCount: Swift.Int
+        /// The unique identifier of the migration job.
+        public var migrationId: Swift.String?
+        /// The source configuration for the migration.
+        public var source: OpenSearchClientTypes.MigrationSource?
+        /// The current status of the migration job.
+        public var status: Swift.String?
+        /// The date and time when the migration job was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            error: OpenSearchClientTypes.MigrationError? = nil,
+            exportedCount: Swift.Int = 0,
+            importedCount: Swift.Int = 0,
+            migrationId: Swift.String? = nil,
+            source: OpenSearchClientTypes.MigrationSource? = nil,
+            status: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.applicationId = applicationId
+            self.createdAt = createdAt
+            self.error = error
+            self.exportedCount = exportedCount
+            self.importedCount = importedCount
+            self.migrationId = migrationId
+            self.source = source
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListMigrationsOutput: Swift.Sendable {
+    /// A list of migration job summaries for the specified application.
+    public var migrations: [OpenSearchClientTypes.MigrationSummary]?
+    /// The pagination token to use in a subsequent call to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        migrations: [OpenSearchClientTypes.MigrationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.migrations = migrations
         self.nextToken = nextToken
     }
 }
@@ -7820,8 +9996,7 @@ public struct ListPackagesForDomainInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7838,8 +10013,7 @@ public struct ListPackagesForDomainOutput: Swift.Sendable {
     public init(
         domainPackageDetailsList: [OpenSearchClientTypes.DomainPackageDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainPackageDetailsList = domainPackageDetailsList
         self.nextToken = nextToken
     }
@@ -7858,8 +10032,7 @@ public struct ListScheduledActionsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7932,8 +10105,7 @@ extension OpenSearchClientTypes {
             severity: OpenSearchClientTypes.ActionSeverity? = nil,
             status: OpenSearchClientTypes.ActionStatus? = nil,
             type: OpenSearchClientTypes.ActionType? = nil
-        )
-        {
+        ) {
             self.cancellable = cancellable
             self.description = description
             self.id = id
@@ -7956,8 +10128,7 @@ public struct ListScheduledActionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scheduledActions: [OpenSearchClientTypes.ScheduledAction]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scheduledActions = scheduledActions
     }
@@ -7965,27 +10136,25 @@ public struct ListScheduledActionsOutput: Swift.Sendable {
 
 /// Container for the parameters to the ListTags operation.
 public struct ListTagsInput: Swift.Sendable {
-    /// Amazon Resource Name (ARN) for the domain to view tags for.
+    /// Amazon Resource Name (ARN) for the domain, data source, or application to view tags for.
     /// This member is required.
     public var arn: Swift.String?
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
 
 /// The results of a ListTags operation.
 public struct ListTagsOutput: Swift.Sendable {
-    /// List of resource tags associated with the specified domain.
+    /// List of resource tags associated with the specified domain, data source, or application.
     public var tagList: [OpenSearchClientTypes.Tag]?
 
     public init(
         tagList: [OpenSearchClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tagList = tagList
     }
 }
@@ -8000,8 +10169,7 @@ public struct ListVersionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8017,8 +10185,7 @@ public struct ListVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         versions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.versions = versions
     }
@@ -8034,8 +10201,7 @@ public struct ListVpcEndpointAccessInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.nextToken = nextToken
     }
@@ -8052,8 +10218,7 @@ public struct ListVpcEndpointAccessOutput: Swift.Sendable {
     public init(
         authorizedPrincipalList: [OpenSearchClientTypes.AuthorizedPrincipal]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizedPrincipalList = authorizedPrincipalList
         self.nextToken = nextToken
     }
@@ -8065,8 +10230,7 @@ public struct ListVpcEndpointsInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -8082,8 +10246,7 @@ public struct ListVpcEndpointsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         vpcEndpointSummaryList: [OpenSearchClientTypes.VpcEndpointSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.vpcEndpointSummaryList = vpcEndpointSummaryList
     }
@@ -8099,8 +10262,7 @@ public struct ListVpcEndpointsForDomainInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.nextToken = nextToken
     }
@@ -8117,8 +10279,7 @@ public struct ListVpcEndpointsForDomainOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         vpcEndpointSummaryList: [OpenSearchClientTypes.VpcEndpointSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.vpcEndpointSummaryList = vpcEndpointSummaryList
     }
@@ -8139,8 +10300,7 @@ public struct PurchaseReservedInstanceOfferingInput: Swift.Sendable {
         instanceCount: Swift.Int? = nil,
         reservationName: Swift.String? = nil,
         reservedInstanceOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceCount = instanceCount
         self.reservationName = reservationName
         self.reservedInstanceOfferingId = reservedInstanceOfferingId
@@ -8157,10 +10317,128 @@ public struct PurchaseReservedInstanceOfferingOutput: Swift.Sendable {
     public init(
         reservationName: Swift.String? = nil,
         reservedInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reservationName = reservationName
         self.reservedInstanceId = reservedInstanceId
+    }
+}
+
+public struct PutDefaultApplicationSettingInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    /// This member is required.
+    public var applicationArn: Swift.String?
+    /// Set to true to set the specified ARN as the default application. Set to false to clear the default application.
+    /// This member is required.
+    public var setAsDefault: Swift.Bool?
+
+    public init(
+        applicationArn: Swift.String? = nil,
+        setAsDefault: Swift.Bool? = nil
+    ) {
+        self.applicationArn = applicationArn
+        self.setAsDefault = setAsDefault
+    }
+}
+
+public struct PutDefaultApplicationSettingOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
+    public var applicationArn: Swift.String?
+
+    public init(
+        applicationArn: Swift.String? = nil
+    ) {
+        self.applicationArn = applicationArn
+    }
+}
+
+/// An exception for when a request would cause a service quota to be exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// A description of the error.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The base configuration for registering a capability. Contains capability-specific configuration such as AI settings.
+    public enum CapabilityBaseRequestConfig: Swift.Sendable {
+        /// Configuration settings for AI-powered capabilities.
+        case aiconfig(OpenSearchClientTypes.AIConfig)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// Container for the parameters to the RegisterCapability operation.
+public struct RegisterCapabilityInput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch UI application to register the capability for.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The configuration settings for the capability being registered. This includes capability-specific settings such as AI configuration.
+    /// This member is required.
+    public var capabilityConfig: OpenSearchClientTypes.CapabilityBaseRequestConfig?
+    /// The name of the capability to register. Must be between 3 and 30 characters and contain only alphanumeric characters and hyphens. This identifies the type of capability being enabled for the application. For registering AI Assistant capability, use ai-capability
+    /// This member is required.
+    public var capabilityName: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        capabilityConfig: OpenSearchClientTypes.CapabilityBaseRequestConfig? = nil,
+        capabilityName: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.capabilityConfig = capabilityConfig
+        self.capabilityName = capabilityName
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The base configuration returned for a registered capability.
+    public enum CapabilityBaseResponseConfig: Swift.Sendable {
+        /// Configuration settings for AI-powered capabilities.
+        case aiconfig(OpenSearchClientTypes.AIConfig)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// The result of a RegisterCapability request. Contains details about the registered capability.
+public struct RegisterCapabilityOutput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch UI application.
+    public var applicationId: Swift.String?
+    /// The configuration settings for the registered capability.
+    public var capabilityConfig: OpenSearchClientTypes.CapabilityBaseResponseConfig?
+    /// The name of the registered capability.
+    public var capabilityName: Swift.String?
+    /// The current status of the capability. Possible values: creating, create_failed, active, updating, update_failed, deleting, delete_failed.
+    public var status: OpenSearchClientTypes.CapabilityStatus?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        capabilityConfig: OpenSearchClientTypes.CapabilityBaseResponseConfig? = nil,
+        capabilityName: Swift.String? = nil,
+        status: OpenSearchClientTypes.CapabilityStatus? = nil
+    ) {
+        self.applicationId = applicationId
+        self.capabilityConfig = capabilityConfig
+        self.capabilityName = capabilityName
+        self.status = status
     }
 }
 
@@ -8172,8 +10450,7 @@ public struct RejectInboundConnectionInput: Swift.Sendable {
 
     public init(
         connectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
     }
 }
@@ -8185,26 +10462,24 @@ public struct RejectInboundConnectionOutput: Swift.Sendable {
 
     public init(
         connection: OpenSearchClientTypes.InboundConnection? = nil
-    )
-    {
+    ) {
         self.connection = connection
     }
 }
 
 /// Container for the request parameters to the RemoveTags operation.
 public struct RemoveTagsInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the domain from which you want to delete the specified tags.
+    /// The Amazon Resource Name (ARN) of the domain, data source, or application from which you want to delete the specified tags.
     /// This member is required.
     public var arn: Swift.String?
-    /// The list of tag keys to remove from the domain.
+    /// The list of tag keys to remove from the domain, data source, or application.
     /// This member is required.
     public var tagKeys: [Swift.String]?
 
     public init(
         arn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagKeys = tagKeys
     }
@@ -8218,22 +10493,77 @@ public struct RevokeVpcEndpointAccessInput: Swift.Sendable {
     public var domainName: Swift.String?
     /// The service SP to revoke access from.
     public var service: OpenSearchClientTypes.AWSServicePrincipal?
+    /// The options for the service, including the supported Regions for the endpoint access.
+    public var serviceOptions: OpenSearchClientTypes.ServiceOptions?
 
     public init(
         account: Swift.String? = nil,
         domainName: Swift.String? = nil,
-        service: OpenSearchClientTypes.AWSServicePrincipal? = nil
-    )
-    {
+        service: OpenSearchClientTypes.AWSServicePrincipal? = nil,
+        serviceOptions: OpenSearchClientTypes.ServiceOptions? = nil
+    ) {
         self.account = account
         self.domainName = domainName
         self.service = service
+        self.serviceOptions = serviceOptions
     }
 }
 
 public struct RevokeVpcEndpointAccessOutput: Swift.Sendable {
 
     public init() { }
+}
+
+/// Container for the request parameters to the RollbackServiceSoftwareUpdate operation.
+public struct RollbackServiceSoftwareUpdateInput: Swift.Sendable {
+    /// The name of the domain to roll back the service software update on.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Details about the rollback options for a service software update.
+    public struct RollbackServiceSoftwareOptions: Swift.Sendable {
+        /// The current service software version on the domain.
+        public var currentVersion: Swift.String?
+        /// A description of the rollback status.
+        public var description: Swift.String?
+        /// The service software version that the domain will roll back to.
+        public var newVersion: Swift.String?
+        /// Whether a service software rollback is available for the domain.
+        public var rollbackAvailable: Swift.Bool?
+
+        public init(
+            currentVersion: Swift.String? = nil,
+            description: Swift.String? = nil,
+            newVersion: Swift.String? = nil,
+            rollbackAvailable: Swift.Bool? = nil
+        ) {
+            self.currentVersion = currentVersion
+            self.description = description
+            self.newVersion = newVersion
+            self.rollbackAvailable = rollbackAvailable
+        }
+    }
+}
+
+/// Contains details about the rolled-back service software update.
+public struct RollbackServiceSoftwareUpdateOutput: Swift.Sendable {
+    /// The rollback options for the service software update.
+    public var rollbackServiceSoftwareOptions: OpenSearchClientTypes.RollbackServiceSoftwareOptions?
+
+    public init(
+        rollbackServiceSoftwareOptions: OpenSearchClientTypes.RollbackServiceSoftwareOptions? = nil
+    ) {
+        self.rollbackServiceSoftwareOptions = rollbackServiceSoftwareOptions
+    }
 }
 
 /// Container for the parameters to the StartDomainMaintenance operation.
@@ -8251,8 +10581,7 @@ public struct StartDomainMaintenanceInput: Swift.Sendable {
         action: OpenSearchClientTypes.MaintenanceType? = nil,
         domainName: Swift.String? = nil,
         nodeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.domainName = domainName
         self.nodeId = nodeId
@@ -8266,9 +10595,144 @@ public struct StartDomainMaintenanceOutput: Swift.Sendable {
 
     public init(
         maintenanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maintenanceId = maintenanceId
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Identifies a specific saved object by its type and unique identifier.
+    public struct SavedObjectIdentifier: Swift.Sendable {
+        /// The unique identifier of the saved object.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The type of the saved object, such as dashboard, visualization, index-pattern, search, or query.
+        /// This member is required.
+        public var type: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// Options to filter the scope of saved objects to export during a migration.
+    public struct ExportOptions: Swift.Sendable {
+        /// Specifies whether to include all objects referenced by the exported objects, recursively.
+        public var includeReferencesDeep: Swift.Bool?
+        /// A list of specific saved objects to include in the migration, identified by type and ID.
+        public var objects: [OpenSearchClientTypes.SavedObjectIdentifier]?
+        /// A list of saved object types to include in the migration. Valid values include dashboard, visualization, index-pattern, search, and query.
+        public var types: [Swift.String]?
+
+        public init(
+            includeReferencesDeep: Swift.Bool? = nil,
+            objects: [OpenSearchClientTypes.SavedObjectIdentifier]? = nil,
+            types: [Swift.String]? = nil
+        ) {
+            self.includeReferencesDeep = includeReferencesDeep
+            self.objects = objects
+            self.types = types
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The target workspace configuration for a migration. You can specify an existing workspace by ID or request creation of a new workspace.
+    public struct MigrationWorkspace: Swift.Sendable {
+        /// Specifies whether to create a new workspace as the migration target. If true, you must also specify name.
+        public var createWorkspace: Swift.Bool?
+        /// The name of the new workspace to create. Required when createWorkspace is true.
+        public var name: Swift.String?
+        /// The type of the new workspace to create.
+        public var type: Swift.String?
+        /// The unique identifier of an existing workspace to use as the migration target. Specify either this parameter or createWorkspace.
+        public var workspaceId: Swift.String?
+
+        public init(
+            createWorkspace: Swift.Bool? = nil,
+            name: Swift.String? = nil,
+            type: Swift.String? = nil,
+            workspaceId: Swift.String? = nil
+        ) {
+            self.createWorkspace = createWorkspace
+            self.name = name
+            self.type = type
+            self.workspaceId = workspaceId
+        }
+    }
+}
+
+extension OpenSearchClientTypes {
+
+    /// The configuration options for a saved objects migration job.
+    public struct MigrationOptions: Swift.Sendable {
+        /// The strategy for resolving conflicts when saved objects already exist in the target workspace. Valid values are CREATE_NEW_COPIES, which creates new objects with unique IDs, and overwrite, which replaces existing objects.
+        public var conflictResolution: Swift.String?
+        /// Options to filter the scope of saved objects to export from the source.
+        public var exportOptions: OpenSearchClientTypes.ExportOptions?
+        /// The data source from which to export saved objects.
+        /// This member is required.
+        public var source: OpenSearchClientTypes.MigrationSource?
+        /// The target workspace configuration for importing saved objects. You can specify an existing workspace or request creation of a new workspace.
+        /// This member is required.
+        public var workspace: OpenSearchClientTypes.MigrationWorkspace?
+
+        public init(
+            conflictResolution: Swift.String? = nil,
+            exportOptions: OpenSearchClientTypes.ExportOptions? = nil,
+            source: OpenSearchClientTypes.MigrationSource? = nil,
+            workspace: OpenSearchClientTypes.MigrationWorkspace? = nil
+        ) {
+            self.conflictResolution = conflictResolution
+            self.exportOptions = exportOptions
+            self.source = source
+            self.workspace = workspace
+        }
+    }
+}
+
+public struct StartMigrationInput: Swift.Sendable {
+    /// The unique identifier of the OpenSearch application to migrate saved objects into.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, Amazon OpenSearch Service ignores the request but does not return an error.
+    public var clientToken: Swift.String?
+    /// The configuration options for the migration, including the source data source, target workspace, export filters, and conflict resolution strategy.
+    /// This member is required.
+    public var migrationOptions: OpenSearchClientTypes.MigrationOptions?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        migrationOptions: OpenSearchClientTypes.MigrationOptions? = nil
+    ) {
+        self.applicationId = applicationId
+        self.clientToken = clientToken
+        self.migrationOptions = migrationOptions
+    }
+}
+
+public struct StartMigrationOutput: Swift.Sendable {
+    /// The unique identifier of the migration job.
+    public var migrationId: Swift.String?
+    /// The initial status of the migration job. The status is PENDING when a migration is first created.
+    public var status: Swift.String?
+
+    public init(
+        migrationId: Swift.String? = nil,
+        status: Swift.String? = nil
+    ) {
+        self.migrationId = migrationId
+        self.status = status
     }
 }
 
@@ -8327,8 +10791,7 @@ public struct StartServiceSoftwareUpdateInput: Swift.Sendable {
         desiredStartTime: Swift.Int? = nil,
         domainName: Swift.String? = nil,
         scheduleAt: OpenSearchClientTypes.ScheduleAt? = nil
-    )
-    {
+    ) {
         self.desiredStartTime = desiredStartTime
         self.domainName = domainName
         self.scheduleAt = scheduleAt
@@ -8342,49 +10805,51 @@ public struct StartServiceSoftwareUpdateOutput: Swift.Sendable {
 
     public init(
         serviceSoftwareOptions: OpenSearchClientTypes.ServiceSoftwareOptions? = nil
-    )
-    {
+    ) {
         self.serviceSoftwareOptions = serviceSoftwareOptions
     }
 }
 
 public struct UpdateApplicationInput: Swift.Sendable {
-    /// Configurations to be changed for the OpenSearch Application.
+    /// The configuration settings to modify for the OpenSearch application.
     public var appConfigs: [OpenSearchClientTypes.AppConfig]?
-    /// Data sources to be associated with the OpenSearch Application.
+    /// The data sources to associate with the OpenSearch application.
     public var dataSources: [OpenSearchClientTypes.DataSource]?
-    /// Unique identifier of the OpenSearch Application to be updated.
+    /// Configuration settings for integrating IAM Identity Center with the OpenSearch application.
+    public var iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptionsInput?
+    /// The unique identifier for the OpenSearch application to be updated.
     /// This member is required.
     public var id: Swift.String?
 
     public init(
         appConfigs: [OpenSearchClientTypes.AppConfig]? = nil,
         dataSources: [OpenSearchClientTypes.DataSource]? = nil,
+        iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptionsInput? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.appConfigs = appConfigs
         self.dataSources = dataSources
+        self.iamIdentityCenterOptions = iamIdentityCenterOptions
         self.id = id
     }
 }
 
 public struct UpdateApplicationOutput: Swift.Sendable {
-    /// Configurations for the updated OpenSearch Application.
+    /// The configuration settings for the updated OpenSearch application.
     public var appConfigs: [OpenSearchClientTypes.AppConfig]?
     /// The Amazon Resource Name (ARN) of the domain. See [Identifiers for IAM Entities ](https://docs.aws.amazon.com/IAM/latest/UserGuide/index.html) in Using Amazon Web Services Identity and Access Management for more information.
     public var arn: Swift.String?
-    /// Timestamp at which the OpenSearch Application was created.
+    /// The timestamp when the OpenSearch application was originally created.
     public var createdAt: Foundation.Date?
-    /// Data sources associated with the updated OpenSearch Application.
+    /// The data sources associated with the updated OpenSearch application.
     public var dataSources: [OpenSearchClientTypes.DataSource]?
-    /// IAM Identity Center settings for the updated OpenSearch Application.
+    /// The IAM Identity Center configuration for the updated OpenSearch application.
     public var iamIdentityCenterOptions: OpenSearchClientTypes.IamIdentityCenterOptions?
-    /// Unique identifier of the updated OpenSearch Application.
+    /// The unique identifier of the updated OpenSearch application.
     public var id: Swift.String?
-    /// Timestamp at which the OpenSearch Application was last updated.
+    /// The timestamp when the OpenSearch application was last updated.
     public var lastUpdatedAt: Foundation.Date?
-    /// Name of the updated OpenSearch Application.
+    /// The name of the updated OpenSearch application.
     public var name: Swift.String?
 
     public init(
@@ -8396,8 +10861,7 @@ public struct UpdateApplicationOutput: Swift.Sendable {
         id: Swift.String? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.appConfigs = appConfigs
         self.arn = arn
         self.createdAt = createdAt
@@ -8431,8 +10895,7 @@ public struct UpdateDataSourceInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         name: Swift.String? = nil,
         status: OpenSearchClientTypes.DataSourceStatus? = nil
-    )
-    {
+    ) {
         self.dataSourceType = dataSourceType
         self.description = description
         self.domainName = domainName
@@ -8448,9 +10911,48 @@ public struct UpdateDataSourceOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
+    }
+}
+
+public struct UpdateDirectQueryDataSourceInput: Swift.Sendable {
+    /// An optional IAM access policy document that defines the updated permissions for accessing the direct query data source. The policy document must be in valid JSON format and follow IAM policy syntax. If not specified, the existing access policy if present remains unchanged.
+    public var dataSourceAccessPolicy: Swift.String?
+    /// A unique, user-defined label to identify the data source within your OpenSearch Service environment.
+    /// This member is required.
+    public var dataSourceName: Swift.String?
+    /// The supported Amazon Web Services service that you want to use as the source for direct queries in OpenSearch Service.
+    /// This member is required.
+    public var dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType?
+    /// An optional text field for providing additional context and details about the data source.
+    public var description: Swift.String?
+    /// An optional list of Amazon Resource Names (ARNs) for the OpenSearch collections that are associated with the direct query data source. This field is required for CloudWatchLogs and SecurityLake datasource types.
+    public var openSearchArns: [Swift.String]?
+
+    public init(
+        dataSourceAccessPolicy: Swift.String? = nil,
+        dataSourceName: Swift.String? = nil,
+        dataSourceType: OpenSearchClientTypes.DirectQueryDataSourceType? = nil,
+        description: Swift.String? = nil,
+        openSearchArns: [Swift.String]? = nil
+    ) {
+        self.dataSourceAccessPolicy = dataSourceAccessPolicy
+        self.dataSourceName = dataSourceName
+        self.dataSourceType = dataSourceType
+        self.description = description
+        self.openSearchArns = openSearchArns
+    }
+}
+
+public struct UpdateDirectQueryDataSourceOutput: Swift.Sendable {
+    /// The unique, system-generated identifier that represents the data source.
+    public var dataSourceArn: Swift.String?
+
+    public init(
+        dataSourceArn: Swift.String? = nil
+    ) {
+        self.dataSourceArn = dataSourceArn
     }
 }
 
@@ -8485,6 +10987,8 @@ extension OpenSearchClientTypes {
 
 /// Container for the request parameters to the UpdateDomain operation.
 public struct UpdateDomainConfigInput: Swift.Sendable {
+    /// A list of advisory warning codes to accept for this configuration change. By default, any advisory warning blocks the change. Include the code of each warning you want to accept so the change can proceed. You can find warning codes in the ValidationFailures list returned by DescribeDomainChangeProgress and DescribeDryRunProgress. Critical validation failures cannot be accepted and always block the change. If you omit this parameter or pass an empty list, all warnings block the change. For more information, see [Validating a domain update](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/managedomains-configuration-changes#validation-check).
+    public var acceptedWarnings: [Swift.String]?
     /// Identity and Access Management (IAM) access policy as a JSON-formatted string.
     public var accessPolicies: Swift.String?
     /// Key-value pairs to specify advanced configuration options. The following key-value pairs are supported:
@@ -8504,10 +11008,14 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
     public var aimlOptions: OpenSearchClientTypes.AIMLOptionsInput?
     /// Options for Auto-Tune.
     public var autoTuneOptions: OpenSearchClientTypes.AutoTuneOptions?
+    /// Specifies the automated snapshot pause options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
+    public var automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions?
     /// Changes that you want to make to the cluster configuration, such as the instance type and number of EC2 instances.
     public var clusterConfig: OpenSearchClientTypes.ClusterConfig?
     /// Key-value pairs to configure Amazon Cognito authentication for OpenSearch Dashboards.
     public var cognitoOptions: OpenSearchClientTypes.CognitoOptions?
+    /// Specifies the deployment strategy options for the domain.
+    public var deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions?
     /// Additional options for the domain endpoint, such as whether to require HTTPS for all traffic.
     public var domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptions?
     /// The name of the domain that you're updating.
@@ -8525,7 +11033,9 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
     public var ebsOptions: OpenSearchClientTypes.EBSOptions?
     /// Encryption at rest options for the domain.
     public var encryptionAtRestOptions: OpenSearchClientTypes.EncryptionAtRestOptions?
-    /// Container for IAM Identity Center Options settings.
+    /// The engine mode for the domain. The engine mode can't be changed after the domain is created. For valid values, see EngineMode.
+    public var engineMode: OpenSearchClientTypes.EngineMode?
+    /// Configuration settings for enabling and managing IAM Identity Center.
     public var identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptionsInput?
     /// Specify either dual stack or IPv4 as your IP address type. Dual stack allows you to share domain resources across IPv4 and IPv6 address types, and is the recommended option. If your IP address type is currently set to dual stack, you can't change it.
     public var ipAddressType: OpenSearchClientTypes.IPAddressType?
@@ -8539,23 +11049,29 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
     public var snapshotOptions: OpenSearchClientTypes.SnapshotOptions?
     /// Service software update options for the domain.
     public var softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptions?
+    /// The primary use case for the domain. For valid values, see DomainUseCase.
+    public var useCase: OpenSearchClientTypes.DomainUseCase?
     /// Options to specify the subnets and security groups for a VPC endpoint. For more information, see [Launching your Amazon OpenSearch Service domains using a VPC](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/vpc.html).
     public var vpcOptions: OpenSearchClientTypes.VPCOptions?
 
     public init(
+        acceptedWarnings: [Swift.String]? = nil,
         accessPolicies: Swift.String? = nil,
         advancedOptions: [Swift.String: Swift.String]? = nil,
         advancedSecurityOptions: OpenSearchClientTypes.AdvancedSecurityOptionsInput? = nil,
         aimlOptions: OpenSearchClientTypes.AIMLOptionsInput? = nil,
         autoTuneOptions: OpenSearchClientTypes.AutoTuneOptions? = nil,
+        automatedSnapshotPauseOptions: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions? = nil,
         clusterConfig: OpenSearchClientTypes.ClusterConfig? = nil,
         cognitoOptions: OpenSearchClientTypes.CognitoOptions? = nil,
+        deploymentStrategyOptions: OpenSearchClientTypes.DeploymentStrategyOptions? = nil,
         domainEndpointOptions: OpenSearchClientTypes.DomainEndpointOptions? = nil,
         domainName: Swift.String? = nil,
         dryRun: Swift.Bool? = nil,
         dryRunMode: OpenSearchClientTypes.DryRunMode? = nil,
         ebsOptions: OpenSearchClientTypes.EBSOptions? = nil,
         encryptionAtRestOptions: OpenSearchClientTypes.EncryptionAtRestOptions? = nil,
+        engineMode: OpenSearchClientTypes.EngineMode? = nil,
         identityCenterOptions: OpenSearchClientTypes.IdentityCenterOptionsInput? = nil,
         ipAddressType: OpenSearchClientTypes.IPAddressType? = nil,
         logPublishingOptions: [Swift.String: OpenSearchClientTypes.LogPublishingOption]? = nil,
@@ -8563,22 +11079,26 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
         offPeakWindowOptions: OpenSearchClientTypes.OffPeakWindowOptions? = nil,
         snapshotOptions: OpenSearchClientTypes.SnapshotOptions? = nil,
         softwareUpdateOptions: OpenSearchClientTypes.SoftwareUpdateOptions? = nil,
+        useCase: OpenSearchClientTypes.DomainUseCase? = nil,
         vpcOptions: OpenSearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
+        self.acceptedWarnings = acceptedWarnings
         self.accessPolicies = accessPolicies
         self.advancedOptions = advancedOptions
         self.advancedSecurityOptions = advancedSecurityOptions
         self.aimlOptions = aimlOptions
         self.autoTuneOptions = autoTuneOptions
+        self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
         self.clusterConfig = clusterConfig
         self.cognitoOptions = cognitoOptions
+        self.deploymentStrategyOptions = deploymentStrategyOptions
         self.domainEndpointOptions = domainEndpointOptions
         self.domainName = domainName
         self.dryRun = dryRun
         self.dryRunMode = dryRunMode
         self.ebsOptions = ebsOptions
         self.encryptionAtRestOptions = encryptionAtRestOptions
+        self.engineMode = engineMode
         self.identityCenterOptions = identityCenterOptions
         self.ipAddressType = ipAddressType
         self.logPublishingOptions = logPublishingOptions
@@ -8586,6 +11106,7 @@ public struct UpdateDomainConfigInput: Swift.Sendable {
         self.offPeakWindowOptions = offPeakWindowOptions
         self.snapshotOptions = snapshotOptions
         self.softwareUpdateOptions = softwareUpdateOptions
+        self.useCase = useCase
         self.vpcOptions = vpcOptions
     }
 }
@@ -8604,11 +11125,44 @@ public struct UpdateDomainConfigOutput: Swift.Sendable {
         domainConfig: OpenSearchClientTypes.DomainConfig? = nil,
         dryRunProgressStatus: OpenSearchClientTypes.DryRunProgressStatus? = nil,
         dryRunResults: OpenSearchClientTypes.DryRunResults? = nil
-    )
-    {
+    ) {
         self.domainConfig = domainConfig
         self.dryRunProgressStatus = dryRunProgressStatus
         self.dryRunResults = dryRunResults
+    }
+}
+
+public struct UpdateIndexInput: Swift.Sendable {
+    /// The name of an OpenSearch Service domain. Domain names are unique across the domains owned by an account within an Amazon Web Services Region.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the index to update.
+    /// This member is required.
+    public var indexName: Swift.String?
+    /// The updated JSON schema for the index including any changes to mappings, settings, and semantic enrichment configuration.
+    /// This member is required.
+    public var indexSchema: Smithy.Document?
+
+    public init(
+        domainName: Swift.String? = nil,
+        indexName: Swift.String? = nil,
+        indexSchema: Smithy.Document? = nil
+    ) {
+        self.domainName = domainName
+        self.indexName = indexName
+        self.indexSchema = indexSchema
+    }
+}
+
+public struct UpdateIndexOutput: Swift.Sendable {
+    /// The status of the index update operation.
+    /// This member is required.
+    public var status: OpenSearchClientTypes.IndexStatus?
+
+    public init(
+        status: OpenSearchClientTypes.IndexStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -8616,8 +11170,12 @@ public struct UpdateDomainConfigOutput: Swift.Sendable {
 public struct UpdatePackageInput: Swift.Sendable {
     /// Commit message for the updated file, which is shown as part of GetPackageVersionHistoryResponse.
     public var commitMessage: Swift.String?
+    /// The updated configuration details for a package.
+    public var packageConfiguration: OpenSearchClientTypes.PackageConfiguration?
     /// A new description of the package.
     public var packageDescription: Swift.String?
+    /// Encryption options for a package.
+    public var packageEncryptionOptions: OpenSearchClientTypes.PackageEncryptionOptions?
     /// The unique identifier for the package.
     /// This member is required.
     public var packageID: Swift.String?
@@ -8627,13 +11185,16 @@ public struct UpdatePackageInput: Swift.Sendable {
 
     public init(
         commitMessage: Swift.String? = nil,
+        packageConfiguration: OpenSearchClientTypes.PackageConfiguration? = nil,
         packageDescription: Swift.String? = nil,
+        packageEncryptionOptions: OpenSearchClientTypes.PackageEncryptionOptions? = nil,
         packageID: Swift.String? = nil,
         packageSource: OpenSearchClientTypes.PackageSource? = nil
-    )
-    {
+    ) {
         self.commitMessage = commitMessage
+        self.packageConfiguration = packageConfiguration
         self.packageDescription = packageDescription
+        self.packageEncryptionOptions = packageEncryptionOptions
         self.packageID = packageID
         self.packageSource = packageSource
     }
@@ -8646,16 +11207,88 @@ public struct UpdatePackageOutput: Swift.Sendable {
 
     public init(
         packageDetails: OpenSearchClientTypes.PackageDetails? = nil
-    )
-    {
+    ) {
         self.packageDetails = packageDetails
     }
 }
 
-/// An exception for attempting to schedule a domain action during an unavailable time slot.
-public struct SlotNotAvailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension OpenSearchClientTypes {
 
-    public struct Properties {
+    public enum PackageScopeOperationEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case add
+        case `override`
+        case remove
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PackageScopeOperationEnum] {
+            return [
+                .add,
+                .override,
+                .remove
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .add: return "ADD"
+            case .override: return "OVERRIDE"
+            case .remove: return "REMOVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct UpdatePackageScopeInput: Swift.Sendable {
+    /// The operation to perform on the package scope (e.g., add/remove/override users).
+    /// This member is required.
+    public var operation: OpenSearchClientTypes.PackageScopeOperationEnum?
+    /// ID of the package whose scope is being updated.
+    /// This member is required.
+    public var packageID: Swift.String?
+    /// List of users to be added or removed from the package scope.
+    /// This member is required.
+    public var packageUserList: [Swift.String]?
+
+    public init(
+        operation: OpenSearchClientTypes.PackageScopeOperationEnum? = nil,
+        packageID: Swift.String? = nil,
+        packageUserList: [Swift.String]? = nil
+    ) {
+        self.operation = operation
+        self.packageID = packageID
+        self.packageUserList = packageUserList
+    }
+}
+
+public struct UpdatePackageScopeOutput: Swift.Sendable {
+    /// The operation that was performed on the package scope.
+    public var operation: OpenSearchClientTypes.PackageScopeOperationEnum?
+    /// ID of the package whose scope was updated.
+    public var packageID: Swift.String?
+    /// List of users who have access to the package after the scope update.
+    public var packageUserList: [Swift.String]?
+
+    public init(
+        operation: OpenSearchClientTypes.PackageScopeOperationEnum? = nil,
+        packageID: Swift.String? = nil,
+        packageUserList: [Swift.String]? = nil
+    ) {
+        self.operation = operation
+        self.packageID = packageID
+        self.packageUserList = packageUserList
+    }
+}
+
+/// An exception for attempting to schedule a domain action during an unavailable time slot.
+public struct SlotNotAvailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
         /// Alternate time slots during which OpenSearch Service has available capacity to schedule a domain action.
@@ -8667,15 +11300,14 @@ public struct SlotNotAvailableException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         slotSuggestions: [Swift.Int]? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.slotSuggestions = slotSuggestions
     }
@@ -8709,8 +11341,7 @@ public struct UpdateScheduledActionInput: Swift.Sendable {
         desiredStartTime: Swift.Int? = nil,
         domainName: Swift.String? = nil,
         scheduleAt: OpenSearchClientTypes.ScheduleAt? = nil
-    )
-    {
+    ) {
         self.actionID = actionID
         self.actionType = actionType
         self.desiredStartTime = desiredStartTime
@@ -8725,8 +11356,7 @@ public struct UpdateScheduledActionOutput: Swift.Sendable {
 
     public init(
         scheduledAction: OpenSearchClientTypes.ScheduledAction? = nil
-    )
-    {
+    ) {
         self.scheduledAction = scheduledAction
     }
 }
@@ -8742,8 +11372,7 @@ public struct UpdateVpcEndpointInput: Swift.Sendable {
     public init(
         vpcEndpointId: Swift.String? = nil,
         vpcOptions: OpenSearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.vpcEndpointId = vpcEndpointId
         self.vpcOptions = vpcOptions
     }
@@ -8756,8 +11385,7 @@ public struct UpdateVpcEndpointOutput: Swift.Sendable {
 
     public init(
         vpcEndpoint: OpenSearchClientTypes.VpcEndpoint? = nil
-    )
-    {
+    ) {
         self.vpcEndpoint = vpcEndpoint
     }
 }
@@ -8780,8 +11408,7 @@ public struct UpgradeDomainInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         performCheckOnly: Swift.Bool? = nil,
         targetVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.advancedOptions = advancedOptions
         self.domainName = domainName
         self.performCheckOnly = performCheckOnly
@@ -8811,8 +11438,7 @@ public struct UpgradeDomainOutput: Swift.Sendable {
         performCheckOnly: Swift.Bool? = nil,
         targetVersion: Swift.String? = nil,
         upgradeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.advancedOptions = advancedOptions
         self.changeProgressDetails = changeProgressDetails
         self.domainName = domainName
@@ -8842,6 +11468,13 @@ extension AddDataSourceInput {
     }
 }
 
+extension AddDirectQueryDataSourceInput {
+
+    static func urlPathProvider(_ value: AddDirectQueryDataSourceInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/directQueryDataSource"
+    }
+}
+
 extension AddTagsInput {
 
     static func urlPathProvider(_ value: AddTagsInput) -> Swift.String? {
@@ -8859,6 +11492,23 @@ extension AssociatePackageInput {
             return nil
         }
         return "/2021-01-01/packages/associate/\(packageID.urlPercentEncoding())/\(domainName.urlPercentEncoding())"
+    }
+}
+
+extension AssociatePackagesInput {
+
+    static func urlPathProvider(_ value: AssociatePackagesInput) -> Swift.String? {
+        return "/2021-01-01/packages/associateMultiple"
+    }
+}
+
+extension AttachDataSourceInput {
+
+    static func urlPathProvider(_ value: AttachDataSourceInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(id.urlPercentEncoding())/attachDataSource"
     }
 }
 
@@ -8900,6 +11550,16 @@ extension CreateDomainInput {
 
     static func urlPathProvider(_ value: CreateDomainInput) -> Swift.String? {
         return "/2021-01-01/opensearch/domain"
+    }
+}
+
+extension CreateIndexInput {
+
+    static func urlPathProvider(_ value: CreateIndexInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/index"
     }
 }
 
@@ -8947,6 +11607,16 @@ extension DeleteDataSourceInput {
     }
 }
 
+extension DeleteDirectQueryDataSourceInput {
+
+    static func urlPathProvider(_ value: DeleteDirectQueryDataSourceInput) -> Swift.String? {
+        guard let dataSourceName = value.dataSourceName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/directQueryDataSource/\(dataSourceName.urlPercentEncoding())"
+    }
+}
+
 extension DeleteDomainInput {
 
     static func urlPathProvider(_ value: DeleteDomainInput) -> Swift.String? {
@@ -8964,6 +11634,19 @@ extension DeleteInboundConnectionInput {
             return nil
         }
         return "/2021-01-01/opensearch/cc/inboundConnection/\(connectionId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteIndexInput {
+
+    static func urlPathProvider(_ value: DeleteIndexInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let indexName = value.indexName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/index/\(indexName.urlPercentEncoding())"
     }
 }
 
@@ -8997,6 +11680,29 @@ extension DeleteVpcEndpointInput {
     }
 }
 
+extension DeregisterCapabilityInput {
+
+    static func urlPathProvider(_ value: DeregisterCapabilityInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let capabilityName = value.capabilityName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(applicationId.urlPercentEncoding())/capability/deregister/\(capabilityName.urlPercentEncoding())"
+    }
+}
+
+extension DescribeDataSourceAttachmentInput {
+
+    static func urlPathProvider(_ value: DescribeDataSourceAttachmentInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(id.urlPercentEncoding())/describeDataSourceAttachment"
+    }
+}
+
 extension DescribeDomainInput {
 
     static func urlPathProvider(_ value: DescribeDomainInput) -> Swift.String? {
@@ -9014,6 +11720,22 @@ extension DescribeDomainAutoTunesInput {
             return nil
         }
         return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/autoTunes"
+    }
+}
+
+extension DescribeDomainAutoTunesInput {
+
+    static func queryItemProvider(_ value: DescribeDomainAutoTunesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
     }
 }
 
@@ -9106,6 +11828,13 @@ extension DescribeInboundConnectionsInput {
 
     static func urlPathProvider(_ value: DescribeInboundConnectionsInput) -> Swift.String? {
         return "/2021-01-01/opensearch/cc/inboundConnection/search"
+    }
+}
+
+extension DescribeInsightDetailsInput {
+
+    static func urlPathProvider(_ value: DescribeInsightDetailsInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/insight-details"
     }
 }
 
@@ -9209,6 +11938,16 @@ extension DescribeVpcEndpointsInput {
     }
 }
 
+extension DetachDataSourceInput {
+
+    static func urlPathProvider(_ value: DetachDataSourceInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(id.urlPercentEncoding())/detachDataSource"
+    }
+}
+
 extension DissociatePackageInput {
 
     static func urlPathProvider(_ value: DissociatePackageInput) -> Swift.String? {
@@ -9222,6 +11961,13 @@ extension DissociatePackageInput {
     }
 }
 
+extension DissociatePackagesInput {
+
+    static func urlPathProvider(_ value: DissociatePackagesInput) -> Swift.String? {
+        return "/2021-01-01/packages/dissociateMultiple"
+    }
+}
+
 extension GetApplicationInput {
 
     static func urlPathProvider(_ value: GetApplicationInput) -> Swift.String? {
@@ -9229,6 +11975,19 @@ extension GetApplicationInput {
             return nil
         }
         return "/2021-01-01/opensearch/application/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetCapabilityInput {
+
+    static func urlPathProvider(_ value: GetCapabilityInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let capabilityName = value.capabilityName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(applicationId.urlPercentEncoding())/capability/\(capabilityName.urlPercentEncoding())"
     }
 }
 
@@ -9264,6 +12023,23 @@ extension GetDataSourceInput {
     }
 }
 
+extension GetDefaultApplicationSettingInput {
+
+    static func urlPathProvider(_ value: GetDefaultApplicationSettingInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/defaultApplicationSetting"
+    }
+}
+
+extension GetDirectQueryDataSourceInput {
+
+    static func urlPathProvider(_ value: GetDirectQueryDataSourceInput) -> Swift.String? {
+        guard let dataSourceName = value.dataSourceName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/directQueryDataSource/\(dataSourceName.urlPercentEncoding())"
+    }
+}
+
 extension GetDomainMaintenanceStatusInput {
 
     static func urlPathProvider(_ value: GetDomainMaintenanceStatusInput) -> Swift.String? {
@@ -9285,6 +12061,29 @@ extension GetDomainMaintenanceStatusInput {
         let maintenanceIdQueryItem = Smithy.URIQueryItem(name: "maintenanceId".urlPercentEncoding(), value: Swift.String(maintenanceId).urlPercentEncoding())
         items.append(maintenanceIdQueryItem)
         return items
+    }
+}
+
+extension GetIndexInput {
+
+    static func urlPathProvider(_ value: GetIndexInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let indexName = value.indexName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/index/\(indexName.urlPercentEncoding())"
+    }
+}
+
+extension GetMigrationInput {
+
+    static func urlPathProvider(_ value: GetMigrationInput) -> Swift.String? {
+        guard let migrationId = value.migrationId else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/app-migrations/\(migrationId.urlPercentEncoding())"
     }
 }
 
@@ -9350,6 +12149,13 @@ extension GetUpgradeStatusInput {
     }
 }
 
+extension InsightFeedbackInput {
+
+    static func urlPathProvider(_ value: InsightFeedbackInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/insight-feedback"
+    }
+}
+
 extension ListApplicationsInput {
 
     static func urlPathProvider(_ value: ListApplicationsInput) -> Swift.String? {
@@ -9379,6 +12185,16 @@ extension ListApplicationsInput {
     }
 }
 
+extension ListDataSourceAttachmentsInput {
+
+    static func urlPathProvider(_ value: ListDataSourceAttachmentsInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(id.urlPercentEncoding())/listDataSourceAttachments"
+    }
+}
+
 extension ListDataSourcesInput {
 
     static func urlPathProvider(_ value: ListDataSourcesInput) -> Swift.String? {
@@ -9386,6 +12202,25 @@ extension ListDataSourcesInput {
             return nil
         }
         return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/dataSource"
+    }
+}
+
+extension ListDirectQueryDataSourcesInput {
+
+    static func urlPathProvider(_ value: ListDirectQueryDataSourcesInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/directQueryDataSource"
+    }
+}
+
+extension ListDirectQueryDataSourcesInput {
+
+    static func queryItemProvider(_ value: ListDirectQueryDataSourcesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nexttoken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
     }
 }
 
@@ -9468,6 +12303,13 @@ extension ListDomainsForPackageInput {
     }
 }
 
+extension ListInsightsInput {
+
+    static func urlPathProvider(_ value: ListInsightsInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/insights"
+    }
+}
+
 extension ListInstanceTypeDetailsInput {
 
     static func urlPathProvider(_ value: ListInstanceTypeDetailsInput) -> Swift.String? {
@@ -9501,6 +12343,39 @@ extension ListInstanceTypeDetailsInput {
         if let instanceType = value.instanceType {
             let instanceTypeQueryItem = Smithy.URIQueryItem(name: "instanceType".urlPercentEncoding(), value: Swift.String(instanceType).urlPercentEncoding())
             items.append(instanceTypeQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListMigrationsInput {
+
+    static func urlPathProvider(_ value: ListMigrationsInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/app-migrations"
+    }
+}
+
+extension ListMigrationsInput {
+
+    static func queryItemProvider(_ value: ListMigrationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        guard let applicationId = value.applicationId else {
+            let message = "Creating a URL Query Item failed. applicationId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let applicationIdQueryItem = Smithy.URIQueryItem(name: "applicationId".urlPercentEncoding(), value: Swift.String(applicationId).urlPercentEncoding())
+        items.append(applicationIdQueryItem)
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status).urlPercentEncoding())
+            items.append(statusQueryItem)
         }
         return items
     }
@@ -9672,6 +12547,23 @@ extension PurchaseReservedInstanceOfferingInput {
     }
 }
 
+extension PutDefaultApplicationSettingInput {
+
+    static func urlPathProvider(_ value: PutDefaultApplicationSettingInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/defaultApplicationSetting"
+    }
+}
+
+extension RegisterCapabilityInput {
+
+    static func urlPathProvider(_ value: RegisterCapabilityInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/application/\(applicationId.urlPercentEncoding())/capability/register"
+    }
+}
+
 extension RejectInboundConnectionInput {
 
     static func urlPathProvider(_ value: RejectInboundConnectionInput) -> Swift.String? {
@@ -9699,6 +12591,13 @@ extension RevokeVpcEndpointAccessInput {
     }
 }
 
+extension RollbackServiceSoftwareUpdateInput {
+
+    static func urlPathProvider(_ value: RollbackServiceSoftwareUpdateInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/serviceSoftwareUpdate/rollback"
+    }
+}
+
 extension StartDomainMaintenanceInput {
 
     static func urlPathProvider(_ value: StartDomainMaintenanceInput) -> Swift.String? {
@@ -9706,6 +12605,13 @@ extension StartDomainMaintenanceInput {
             return nil
         }
         return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/domainMaintenance"
+    }
+}
+
+extension StartMigrationInput {
+
+    static func urlPathProvider(_ value: StartMigrationInput) -> Swift.String? {
+        return "/2021-01-01/opensearch/app-migrations"
     }
 }
 
@@ -9739,6 +12645,16 @@ extension UpdateDataSourceInput {
     }
 }
 
+extension UpdateDirectQueryDataSourceInput {
+
+    static func urlPathProvider(_ value: UpdateDirectQueryDataSourceInput) -> Swift.String? {
+        guard let dataSourceName = value.dataSourceName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/directQueryDataSource/\(dataSourceName.urlPercentEncoding())"
+    }
+}
+
 extension UpdateDomainConfigInput {
 
     static func urlPathProvider(_ value: UpdateDomainConfigInput) -> Swift.String? {
@@ -9749,10 +12665,30 @@ extension UpdateDomainConfigInput {
     }
 }
 
+extension UpdateIndexInput {
+
+    static func urlPathProvider(_ value: UpdateIndexInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let indexName = value.indexName else {
+            return nil
+        }
+        return "/2021-01-01/opensearch/domain/\(domainName.urlPercentEncoding())/index/\(indexName.urlPercentEncoding())"
+    }
+}
+
 extension UpdatePackageInput {
 
     static func urlPathProvider(_ value: UpdatePackageInput) -> Swift.String? {
         return "/2021-01-01/packages/update"
+    }
+}
+
+extension UpdatePackageScopeInput {
+
+    static func urlPathProvider(_ value: UpdatePackageScopeInput) -> Swift.String? {
+        return "/2021-01-01/packages/updateScope"
     }
 }
 
@@ -9790,6 +12726,19 @@ extension AddDataSourceInput {
     }
 }
 
+extension AddDirectQueryDataSourceInput {
+
+    static func write(value: AddDirectQueryDataSourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataSourceAccessPolicy"].write(value.dataSourceAccessPolicy)
+        try writer["DataSourceName"].write(value.dataSourceName)
+        try writer["DataSourceType"].write(value.dataSourceType, with: OpenSearchClientTypes.DirectQueryDataSourceType.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["OpenSearchArns"].writeList(value.openSearchArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TagList"].writeList(value.tagList, memberWritingClosure: OpenSearchClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension AddTagsInput {
 
     static func write(value: AddTagsInput?, to writer: SmithyJSON.Writer) throws {
@@ -9799,12 +12748,42 @@ extension AddTagsInput {
     }
 }
 
+extension AssociatePackageInput {
+
+    static func write(value: AssociatePackageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssociationConfiguration"].write(value.associationConfiguration, with: OpenSearchClientTypes.PackageAssociationConfiguration.write(value:to:))
+        try writer["PrerequisitePackageIDList"].writeList(value.prerequisitePackageIDList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension AssociatePackagesInput {
+
+    static func write(value: AssociatePackagesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DomainName"].write(value.domainName)
+        try writer["PackageList"].writeList(value.packageList, memberWritingClosure: OpenSearchClientTypes.PackageDetailsForAssociation.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension AttachDataSourceInput {
+
+    static func write(value: AttachDataSourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["dataSourceArn"].write(value.dataSourceArn)
+        try writer["workspaceConfiguration"].write(value.workspaceConfiguration, with: OpenSearchClientTypes.WorkspaceConfigurationInput.write(value:to:))
+        try writer["workspaceId"].write(value.workspaceId)
+    }
+}
+
 extension AuthorizeVpcEndpointAccessInput {
 
     static func write(value: AuthorizeVpcEndpointAccessInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Account"].write(value.account)
         try writer["Service"].write(value.service)
+        try writer["ServiceOptions"].write(value.serviceOptions, with: OpenSearchClientTypes.ServiceOptions.write(value:to:))
     }
 }
 
@@ -9832,6 +12811,7 @@ extension CreateApplicationInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["dataSources"].writeList(value.dataSources, memberWritingClosure: OpenSearchClientTypes.DataSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["iamIdentityCenterOptions"].write(value.iamIdentityCenterOptions, with: OpenSearchClientTypes.IamIdentityCenterOptionsInput.write(value:to:))
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
         try writer["name"].write(value.name)
         try writer["tagList"].writeList(value.tagList, memberWritingClosure: OpenSearchClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -9846,12 +12826,15 @@ extension CreateDomainInput {
         try writer["AdvancedOptions"].writeMap(value.advancedOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["AdvancedSecurityOptions"].write(value.advancedSecurityOptions, with: OpenSearchClientTypes.AdvancedSecurityOptionsInput.write(value:to:))
         try writer["AutoTuneOptions"].write(value.autoTuneOptions, with: OpenSearchClientTypes.AutoTuneOptionsInput.write(value:to:))
+        try writer["AutomatedSnapshotPauseOptions"].write(value.automatedSnapshotPauseOptions, with: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions.write(value:to:))
         try writer["ClusterConfig"].write(value.clusterConfig, with: OpenSearchClientTypes.ClusterConfig.write(value:to:))
         try writer["CognitoOptions"].write(value.cognitoOptions, with: OpenSearchClientTypes.CognitoOptions.write(value:to:))
+        try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: OpenSearchClientTypes.DeploymentStrategyOptions.write(value:to:))
         try writer["DomainEndpointOptions"].write(value.domainEndpointOptions, with: OpenSearchClientTypes.DomainEndpointOptions.write(value:to:))
         try writer["DomainName"].write(value.domainName)
         try writer["EBSOptions"].write(value.ebsOptions, with: OpenSearchClientTypes.EBSOptions.write(value:to:))
         try writer["EncryptionAtRestOptions"].write(value.encryptionAtRestOptions, with: OpenSearchClientTypes.EncryptionAtRestOptions.write(value:to:))
+        try writer["EngineMode"].write(value.engineMode)
         try writer["EngineVersion"].write(value.engineVersion)
         try writer["IPAddressType"].write(value.ipAddressType)
         try writer["IdentityCenterOptions"].write(value.identityCenterOptions, with: OpenSearchClientTypes.IdentityCenterOptionsInput.write(value:to:))
@@ -9861,7 +12844,17 @@ extension CreateDomainInput {
         try writer["SnapshotOptions"].write(value.snapshotOptions, with: OpenSearchClientTypes.SnapshotOptions.write(value:to:))
         try writer["SoftwareUpdateOptions"].write(value.softwareUpdateOptions, with: OpenSearchClientTypes.SoftwareUpdateOptions.write(value:to:))
         try writer["TagList"].writeList(value.tagList, memberWritingClosure: OpenSearchClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseCase"].write(value.useCase)
         try writer["VPCOptions"].write(value.vpcOptions, with: OpenSearchClientTypes.VPCOptions.write(value:to:))
+    }
+}
+
+extension CreateIndexInput {
+
+    static func write(value: CreateIndexInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IndexName"].write(value.indexName)
+        try writer["IndexSchema"].write(value.indexSchema)
     }
 }
 
@@ -9881,10 +12874,14 @@ extension CreatePackageInput {
 
     static func write(value: CreatePackageInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["EngineVersion"].write(value.engineVersion)
+        try writer["PackageConfiguration"].write(value.packageConfiguration, with: OpenSearchClientTypes.PackageConfiguration.write(value:to:))
         try writer["PackageDescription"].write(value.packageDescription)
+        try writer["PackageEncryptionOptions"].write(value.packageEncryptionOptions, with: OpenSearchClientTypes.PackageEncryptionOptions.write(value:to:))
         try writer["PackageName"].write(value.packageName)
         try writer["PackageSource"].write(value.packageSource, with: OpenSearchClientTypes.PackageSource.write(value:to:))
         try writer["PackageType"].write(value.packageType)
+        try writer["PackageVendingOptions"].write(value.packageVendingOptions, with: OpenSearchClientTypes.PackageVendingOptions.write(value:to:))
     }
 }
 
@@ -9898,12 +12895,11 @@ extension CreateVpcEndpointInput {
     }
 }
 
-extension DescribeDomainAutoTunesInput {
+extension DescribeDataSourceAttachmentInput {
 
-    static func write(value: DescribeDomainAutoTunesInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: DescribeDataSourceAttachmentInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["MaxResults"].write(value.maxResults)
-        try writer["NextToken"].write(value.nextToken)
+        try writer["dataSourceArn"].write(value.dataSourceArn)
     }
 }
 
@@ -9922,6 +12918,16 @@ extension DescribeInboundConnectionsInput {
         try writer["Filters"].writeList(value.filters, memberWritingClosure: OpenSearchClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension DescribeInsightDetailsInput {
+
+    static func write(value: DescribeInsightDetailsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Entity"].write(value.entity, with: OpenSearchClientTypes.InsightEntity.write(value:to:))
+        try writer["InsightId"].write(value.insightId)
+        try writer["ShowHtmlContent"].write(value.showHtmlContent)
     }
 }
 
@@ -9953,6 +12959,55 @@ extension DescribeVpcEndpointsInput {
     }
 }
 
+extension DetachDataSourceInput {
+
+    static func write(value: DetachDataSourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataSourceArn"].write(value.dataSourceArn)
+    }
+}
+
+extension DissociatePackagesInput {
+
+    static func write(value: DissociatePackagesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DomainName"].write(value.domainName)
+        try writer["PackageList"].writeList(value.packageList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension InsightFeedbackInput {
+
+    static func write(value: InsightFeedbackInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Entity"].write(value.entity, with: OpenSearchClientTypes.InsightFeedbackEntity.write(value:to:))
+        try writer["FeedbackText"].write(value.feedbackText)
+        try writer["InsightId"].write(value.insightId)
+        try writer["Thumbs"].write(value.thumbs)
+    }
+}
+
+extension ListDataSourceAttachmentsInput {
+
+    static func write(value: ListDataSourceAttachmentsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListInsightsInput {
+
+    static func write(value: ListInsightsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Entity"].write(value.entity, with: OpenSearchClientTypes.InsightEntity.write(value:to:))
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["SortOrder"].write(value.sortOrder)
+        try writer["TimeRange"].write(value.timeRange, with: OpenSearchClientTypes.InsightTimeRange.write(value:to:))
+    }
+}
+
 extension PurchaseReservedInstanceOfferingInput {
 
     static func write(value: PurchaseReservedInstanceOfferingInput?, to writer: SmithyJSON.Writer) throws {
@@ -9960,6 +13015,24 @@ extension PurchaseReservedInstanceOfferingInput {
         try writer["InstanceCount"].write(value.instanceCount)
         try writer["ReservationName"].write(value.reservationName)
         try writer["ReservedInstanceOfferingId"].write(value.reservedInstanceOfferingId)
+    }
+}
+
+extension PutDefaultApplicationSettingInput {
+
+    static func write(value: PutDefaultApplicationSettingInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["applicationArn"].write(value.applicationArn)
+        try writer["setAsDefault"].write(value.setAsDefault)
+    }
+}
+
+extension RegisterCapabilityInput {
+
+    static func write(value: RegisterCapabilityInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capabilityConfig"].write(value.capabilityConfig, with: OpenSearchClientTypes.CapabilityBaseRequestConfig.write(value:to:))
+        try writer["capabilityName"].write(value.capabilityName)
     }
 }
 
@@ -9978,6 +13051,15 @@ extension RevokeVpcEndpointAccessInput {
         guard let value else { return }
         try writer["Account"].write(value.account)
         try writer["Service"].write(value.service)
+        try writer["ServiceOptions"].write(value.serviceOptions, with: OpenSearchClientTypes.ServiceOptions.write(value:to:))
+    }
+}
+
+extension RollbackServiceSoftwareUpdateInput {
+
+    static func write(value: RollbackServiceSoftwareUpdateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DomainName"].write(value.domainName)
     }
 }
 
@@ -9987,6 +13069,16 @@ extension StartDomainMaintenanceInput {
         guard let value else { return }
         try writer["Action"].write(value.action)
         try writer["NodeId"].write(value.nodeId)
+    }
+}
+
+extension StartMigrationInput {
+
+    static func write(value: StartMigrationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["applicationId"].write(value.applicationId)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["migrationOptions"].write(value.migrationOptions, with: OpenSearchClientTypes.MigrationOptions.write(value:to:))
     }
 }
 
@@ -10006,6 +13098,7 @@ extension UpdateApplicationInput {
         guard let value else { return }
         try writer["appConfigs"].writeList(value.appConfigs, memberWritingClosure: OpenSearchClientTypes.AppConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["dataSources"].writeList(value.dataSources, memberWritingClosure: OpenSearchClientTypes.DataSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["iamIdentityCenterOptions"].write(value.iamIdentityCenterOptions, with: OpenSearchClientTypes.IamIdentityCenterOptionsInput.write(value:to:))
     }
 }
 
@@ -10019,22 +13112,37 @@ extension UpdateDataSourceInput {
     }
 }
 
+extension UpdateDirectQueryDataSourceInput {
+
+    static func write(value: UpdateDirectQueryDataSourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataSourceAccessPolicy"].write(value.dataSourceAccessPolicy)
+        try writer["DataSourceType"].write(value.dataSourceType, with: OpenSearchClientTypes.DirectQueryDataSourceType.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["OpenSearchArns"].writeList(value.openSearchArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension UpdateDomainConfigInput {
 
     static func write(value: UpdateDomainConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AIMLOptions"].write(value.aimlOptions, with: OpenSearchClientTypes.AIMLOptionsInput.write(value:to:))
+        try writer["AcceptedWarnings"].writeList(value.acceptedWarnings, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["AccessPolicies"].write(value.accessPolicies)
         try writer["AdvancedOptions"].writeMap(value.advancedOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["AdvancedSecurityOptions"].write(value.advancedSecurityOptions, with: OpenSearchClientTypes.AdvancedSecurityOptionsInput.write(value:to:))
         try writer["AutoTuneOptions"].write(value.autoTuneOptions, with: OpenSearchClientTypes.AutoTuneOptions.write(value:to:))
+        try writer["AutomatedSnapshotPauseOptions"].write(value.automatedSnapshotPauseOptions, with: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions.write(value:to:))
         try writer["ClusterConfig"].write(value.clusterConfig, with: OpenSearchClientTypes.ClusterConfig.write(value:to:))
         try writer["CognitoOptions"].write(value.cognitoOptions, with: OpenSearchClientTypes.CognitoOptions.write(value:to:))
+        try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: OpenSearchClientTypes.DeploymentStrategyOptions.write(value:to:))
         try writer["DomainEndpointOptions"].write(value.domainEndpointOptions, with: OpenSearchClientTypes.DomainEndpointOptions.write(value:to:))
         try writer["DryRun"].write(value.dryRun)
         try writer["DryRunMode"].write(value.dryRunMode)
         try writer["EBSOptions"].write(value.ebsOptions, with: OpenSearchClientTypes.EBSOptions.write(value:to:))
         try writer["EncryptionAtRestOptions"].write(value.encryptionAtRestOptions, with: OpenSearchClientTypes.EncryptionAtRestOptions.write(value:to:))
+        try writer["EngineMode"].write(value.engineMode)
         try writer["IPAddressType"].write(value.ipAddressType)
         try writer["IdentityCenterOptions"].write(value.identityCenterOptions, with: OpenSearchClientTypes.IdentityCenterOptionsInput.write(value:to:))
         try writer["LogPublishingOptions"].writeMap(value.logPublishingOptions, valueWritingClosure: OpenSearchClientTypes.LogPublishingOption.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -10042,7 +13150,16 @@ extension UpdateDomainConfigInput {
         try writer["OffPeakWindowOptions"].write(value.offPeakWindowOptions, with: OpenSearchClientTypes.OffPeakWindowOptions.write(value:to:))
         try writer["SnapshotOptions"].write(value.snapshotOptions, with: OpenSearchClientTypes.SnapshotOptions.write(value:to:))
         try writer["SoftwareUpdateOptions"].write(value.softwareUpdateOptions, with: OpenSearchClientTypes.SoftwareUpdateOptions.write(value:to:))
+        try writer["UseCase"].write(value.useCase)
         try writer["VPCOptions"].write(value.vpcOptions, with: OpenSearchClientTypes.VPCOptions.write(value:to:))
+    }
+}
+
+extension UpdateIndexInput {
+
+    static func write(value: UpdateIndexInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IndexSchema"].write(value.indexSchema)
     }
 }
 
@@ -10051,9 +13168,21 @@ extension UpdatePackageInput {
     static func write(value: UpdatePackageInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["CommitMessage"].write(value.commitMessage)
+        try writer["PackageConfiguration"].write(value.packageConfiguration, with: OpenSearchClientTypes.PackageConfiguration.write(value:to:))
         try writer["PackageDescription"].write(value.packageDescription)
+        try writer["PackageEncryptionOptions"].write(value.packageEncryptionOptions, with: OpenSearchClientTypes.PackageEncryptionOptions.write(value:to:))
         try writer["PackageID"].write(value.packageID)
         try writer["PackageSource"].write(value.packageSource, with: OpenSearchClientTypes.PackageSource.write(value:to:))
+    }
+}
+
+extension UpdatePackageScopeInput {
+
+    static func write(value: UpdatePackageScopeInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Operation"].write(value.operation)
+        try writer["PackageID"].write(value.packageID)
+        try writer["PackageUserList"].writeList(value.packageUserList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -10112,6 +13241,18 @@ extension AddDataSourceOutput {
     }
 }
 
+extension AddDirectQueryDataSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AddDirectQueryDataSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AddDirectQueryDataSourceOutput()
+        value.dataSourceArn = try reader["DataSourceArn"].readIfPresent()
+        return value
+    }
+}
+
 extension AddTagsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AddTagsOutput {
@@ -10127,6 +13268,34 @@ extension AssociatePackageOutput {
         let reader = responseReader
         var value = AssociatePackageOutput()
         value.domainPackageDetails = try reader["DomainPackageDetails"].readIfPresent(with: OpenSearchClientTypes.DomainPackageDetails.read(from:))
+        return value
+    }
+}
+
+extension AssociatePackagesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociatePackagesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociatePackagesOutput()
+        value.domainPackageDetailsList = try reader["DomainPackageDetailsList"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DomainPackageDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AttachDataSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AttachDataSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AttachDataSourceOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.attachmentId = try reader["attachmentId"].readIfPresent()
+        value.dataSourceArn = try reader["dataSourceArn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -10182,6 +13351,7 @@ extension CreateApplicationOutput {
         value.dataSources = try reader["dataSources"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DataSource.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.iamIdentityCenterOptions = try reader["iamIdentityCenterOptions"].readIfPresent(with: OpenSearchClientTypes.IamIdentityCenterOptions.read(from:))
         value.id = try reader["id"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.tagList = try reader["tagList"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
@@ -10196,6 +13366,18 @@ extension CreateDomainOutput {
         let reader = responseReader
         var value = CreateDomainOutput()
         value.domainStatus = try reader["DomainStatus"].readIfPresent(with: OpenSearchClientTypes.DomainStatus.read(from:))
+        return value
+    }
+}
+
+extension CreateIndexOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateIndexOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateIndexOutput()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -10261,6 +13443,13 @@ extension DeleteDataSourceOutput {
     }
 }
 
+extension DeleteDirectQueryDataSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDirectQueryDataSourceOutput {
+        return DeleteDirectQueryDataSourceOutput()
+    }
+}
+
 extension DeleteDomainOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDomainOutput {
@@ -10281,6 +13470,18 @@ extension DeleteInboundConnectionOutput {
         let reader = responseReader
         var value = DeleteInboundConnectionOutput()
         value.connection = try reader["Connection"].readIfPresent(with: OpenSearchClientTypes.InboundConnection.read(from:))
+        return value
+    }
+}
+
+extension DeleteIndexOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteIndexOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteIndexOutput()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -10317,6 +13518,34 @@ extension DeleteVpcEndpointOutput {
         let reader = responseReader
         var value = DeleteVpcEndpointOutput()
         value.vpcEndpointSummary = try reader["VpcEndpointSummary"].readIfPresent(with: OpenSearchClientTypes.VpcEndpointSummary.read(from:))
+        return value
+    }
+}
+
+extension DeregisterCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeregisterCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeregisterCapabilityOutput()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeDataSourceAttachmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeDataSourceAttachmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeDataSourceAttachmentOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.attachmentId = try reader["attachmentId"].readIfPresent()
+        value.dataSourceArn = try reader["dataSourceArn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -10445,6 +13674,18 @@ extension DescribeInboundConnectionsOutput {
     }
 }
 
+extension DescribeInsightDetailsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeInsightDetailsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeInsightDetailsOutput()
+        value.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.InsightField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension DescribeInstanceTypeLimitsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeInstanceTypeLimitsOutput {
@@ -10522,6 +13763,20 @@ extension DescribeVpcEndpointsOutput {
     }
 }
 
+extension DetachDataSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DetachDataSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DetachDataSourceOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.dataSourceArn = try reader["dataSourceArn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
 extension DissociatePackageOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DissociatePackageOutput {
@@ -10530,6 +13785,18 @@ extension DissociatePackageOutput {
         let reader = responseReader
         var value = DissociatePackageOutput()
         value.domainPackageDetails = try reader["DomainPackageDetails"].readIfPresent(with: OpenSearchClientTypes.DomainPackageDetails.read(from:))
+        return value
+    }
+}
+
+extension DissociatePackagesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DissociatePackagesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DissociatePackagesOutput()
+        value.domainPackageDetailsList = try reader["DomainPackageDetailsList"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DomainPackageDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -10548,8 +13815,25 @@ extension GetApplicationOutput {
         value.endpoint = try reader["endpoint"].readIfPresent()
         value.iamIdentityCenterOptions = try reader["iamIdentityCenterOptions"].readIfPresent(with: OpenSearchClientTypes.IamIdentityCenterOptions.read(from:))
         value.id = try reader["id"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension GetCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCapabilityOutput()
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.capabilityConfig = try reader["capabilityConfig"].readIfPresent(with: OpenSearchClientTypes.CapabilityExtendedResponseConfig.read(from:))
+        value.capabilityName = try reader["capabilityName"].readIfPresent()
+        value.failures = try reader["failures"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.CapabilityFailure.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.status = try reader["status"].readIfPresent()
         return value
     }
@@ -10582,6 +13866,35 @@ extension GetDataSourceOutput {
     }
 }
 
+extension GetDefaultApplicationSettingOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDefaultApplicationSettingOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDefaultApplicationSettingOutput()
+        value.applicationArn = try reader["applicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GetDirectQueryDataSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDirectQueryDataSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDirectQueryDataSourceOutput()
+        value.dataSourceAccessPolicy = try reader["DataSourceAccessPolicy"].readIfPresent()
+        value.dataSourceArn = try reader["DataSourceArn"].readIfPresent()
+        value.dataSourceName = try reader["DataSourceName"].readIfPresent()
+        value.dataSourceType = try reader["DataSourceType"].readIfPresent(with: OpenSearchClientTypes.DirectQueryDataSourceType.read(from:))
+        value.description = try reader["Description"].readIfPresent()
+        value.openSearchArns = try reader["OpenSearchArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension GetDomainMaintenanceStatusOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDomainMaintenanceStatusOutput {
@@ -10595,6 +13908,38 @@ extension GetDomainMaintenanceStatusOutput {
         value.status = try reader["Status"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GetIndexOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIndexOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetIndexOutput()
+        value.indexSchema = try reader["IndexSchema"].readIfPresent() ?? [:]
+        return value
+    }
+}
+
+extension GetMigrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetMigrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetMigrationOutput()
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.error = try reader["error"].readIfPresent(with: OpenSearchClientTypes.MigrationError.read(from:))
+        value.exportedCount = try reader["exportedCount"].readIfPresent() ?? 0
+        value.importedCount = try reader["importedCount"].readIfPresent() ?? 0
+        value.migrationId = try reader["migrationId"].readIfPresent()
+        value.source = try reader["source"].readIfPresent(with: OpenSearchClientTypes.MigrationSource.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -10640,6 +13985,18 @@ extension GetUpgradeStatusOutput {
     }
 }
 
+extension InsightFeedbackOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> InsightFeedbackOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = InsightFeedbackOutput()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
 extension ListApplicationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListApplicationsOutput {
@@ -10653,6 +14010,19 @@ extension ListApplicationsOutput {
     }
 }
 
+extension ListDataSourceAttachmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDataSourceAttachmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDataSourceAttachmentsOutput()
+        value.attachments = try reader["attachments"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DataSourceAttachmentSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListDataSourcesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDataSourcesOutput {
@@ -10661,6 +14031,19 @@ extension ListDataSourcesOutput {
         let reader = responseReader
         var value = ListDataSourcesOutput()
         value.dataSources = try reader["DataSources"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DataSourceDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListDirectQueryDataSourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDirectQueryDataSourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDirectQueryDataSourcesOutput()
+        value.directQueryDataSources = try reader["DirectQueryDataSources"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.DirectQueryDataSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
@@ -10703,6 +14086,19 @@ extension ListDomainsForPackageOutput {
     }
 }
 
+extension ListInsightsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInsightsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListInsightsOutput()
+        value.insights = try reader["Insights"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.Insight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListInstanceTypeDetailsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInstanceTypeDetailsOutput {
@@ -10712,6 +14108,19 @@ extension ListInstanceTypeDetailsOutput {
         var value = ListInstanceTypeDetailsOutput()
         value.instanceTypeDetails = try reader["InstanceTypeDetails"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.InstanceTypeDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListMigrationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListMigrationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListMigrationsOutput()
+        value.migrations = try reader["migrations"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.MigrationSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -10819,6 +14228,33 @@ extension PurchaseReservedInstanceOfferingOutput {
     }
 }
 
+extension PutDefaultApplicationSettingOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutDefaultApplicationSettingOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutDefaultApplicationSettingOutput()
+        value.applicationArn = try reader["applicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension RegisterCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RegisterCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RegisterCapabilityOutput()
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.capabilityConfig = try reader["capabilityConfig"].readIfPresent(with: OpenSearchClientTypes.CapabilityBaseResponseConfig.read(from:))
+        value.capabilityName = try reader["capabilityName"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
 extension RejectInboundConnectionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RejectInboundConnectionOutput {
@@ -10845,6 +14281,18 @@ extension RevokeVpcEndpointAccessOutput {
     }
 }
 
+extension RollbackServiceSoftwareUpdateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RollbackServiceSoftwareUpdateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RollbackServiceSoftwareUpdateOutput()
+        value.rollbackServiceSoftwareOptions = try reader["RollbackServiceSoftwareOptions"].readIfPresent(with: OpenSearchClientTypes.RollbackServiceSoftwareOptions.read(from:))
+        return value
+    }
+}
+
 extension StartDomainMaintenanceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartDomainMaintenanceOutput {
@@ -10853,6 +14301,19 @@ extension StartDomainMaintenanceOutput {
         let reader = responseReader
         var value = StartDomainMaintenanceOutput()
         value.maintenanceId = try reader["MaintenanceId"].readIfPresent()
+        return value
+    }
+}
+
+extension StartMigrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartMigrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartMigrationOutput()
+        value.migrationId = try reader["migrationId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -10900,6 +14361,18 @@ extension UpdateDataSourceOutput {
     }
 }
 
+extension UpdateDirectQueryDataSourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDirectQueryDataSourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateDirectQueryDataSourceOutput()
+        value.dataSourceArn = try reader["DataSourceArn"].readIfPresent()
+        return value
+    }
+}
+
 extension UpdateDomainConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDomainConfigOutput {
@@ -10914,6 +14387,18 @@ extension UpdateDomainConfigOutput {
     }
 }
 
+extension UpdateIndexOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateIndexOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateIndexOutput()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension UpdatePackageOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdatePackageOutput {
@@ -10922,6 +14407,20 @@ extension UpdatePackageOutput {
         let reader = responseReader
         var value = UpdatePackageOutput()
         value.packageDetails = try reader["PackageDetails"].readIfPresent(with: OpenSearchClientTypes.PackageDetails.read(from:))
+        return value
+    }
+}
+
+extension UpdatePackageScopeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdatePackageScopeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdatePackageScopeOutput()
+        value.operation = try reader["Operation"].readIfPresent()
+        value.packageID = try reader["PackageID"].readIfPresent()
+        value.packageUserList = try reader["PackageUserList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -10972,7 +14471,7 @@ enum AcceptInboundConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -10988,11 +14487,30 @@ enum AddDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AddDirectQueryDataSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
@@ -11008,7 +14526,7 @@ enum AddTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11025,7 +14543,7 @@ enum AssociatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11039,12 +14557,50 @@ enum AssociatePackageOutputError {
     }
 }
 
+enum AssociatePackagesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AttachDataSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum AuthorizeVpcEndpointAccessOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11063,7 +14619,7 @@ enum CancelDomainConfigChangeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11081,7 +14637,7 @@ enum CancelServiceSoftwareUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11098,7 +14654,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11117,7 +14673,7 @@ enum CreateDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11132,12 +14688,33 @@ enum CreateDomainOutputError {
     }
 }
 
+enum CreateIndexOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceAlreadyExistsException": return try ResourceAlreadyExistsException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateOutboundConnectionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11154,7 +14731,7 @@ enum CreatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11174,7 +14751,7 @@ enum CreateVpcEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11193,7 +14770,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11213,11 +14790,29 @@ enum DeleteDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDirectQueryDataSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11232,7 +14827,7 @@ enum DeleteDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11249,11 +14844,31 @@ enum DeleteInboundConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteIndexOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -11264,7 +14879,7 @@ enum DeleteOutboundConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11279,7 +14894,7 @@ enum DeletePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11298,7 +14913,7 @@ enum DeleteVpcEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11310,12 +14925,49 @@ enum DeleteVpcEndpointOutputError {
     }
 }
 
+enum DeregisterCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeDataSourceAttachmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeDomainOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11332,7 +14984,7 @@ enum DescribeDomainAutoTunesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11349,7 +15001,7 @@ enum DescribeDomainChangeProgressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11366,7 +15018,7 @@ enum DescribeDomainConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11383,7 +15035,7 @@ enum DescribeDomainHealthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11401,7 +15053,7 @@ enum DescribeDomainNodesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11420,7 +15072,7 @@ enum DescribeDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11436,7 +15088,7 @@ enum DescribeDryRunProgressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11454,11 +15106,30 @@ enum DescribeInboundConnectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InvalidPaginationTokenException": return try InvalidPaginationTokenException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeInsightDetailsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -11469,7 +15140,7 @@ enum DescribeInstanceTypeLimitsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11488,7 +15159,7 @@ enum DescribeOutboundConnectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11503,7 +15174,7 @@ enum DescribePackagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11521,7 +15192,7 @@ enum DescribeReservedInstanceOfferingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11538,7 +15209,7 @@ enum DescribeReservedInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11555,7 +15226,7 @@ enum DescribeVpcEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11567,12 +15238,31 @@ enum DescribeVpcEndpointsOutputError {
     }
 }
 
+enum DetachDataSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DissociatePackageOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11586,16 +15276,53 @@ enum DissociatePackageOutputError {
     }
 }
 
+enum DissociatePackagesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetApplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11610,7 +15337,7 @@ enum GetCompatibleVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11628,11 +15355,46 @@ enum GetDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDefaultApplicationSettingOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDirectQueryDataSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11647,10 +15409,48 @@ enum GetDomainMaintenanceStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetIndexOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetMigrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11665,7 +15465,7 @@ enum GetPackageVersionHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11683,7 +15483,7 @@ enum GetUpgradeHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11701,7 +15501,7 @@ enum GetUpgradeStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11714,16 +15514,53 @@ enum GetUpgradeStatusOutputError {
     }
 }
 
+enum InsightFeedbackOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListApplicationsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDataSourceAttachmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11738,11 +15575,29 @@ enum ListDataSourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDirectQueryDataSourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11757,7 +15612,7 @@ enum ListDomainMaintenancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11775,7 +15630,7 @@ enum ListDomainNamesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11790,7 +15645,7 @@ enum ListDomainsForPackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11803,12 +15658,31 @@ enum ListDomainsForPackageOutputError {
     }
 }
 
+enum ListInsightsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListInstanceTypeDetailsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11820,12 +15694,29 @@ enum ListInstanceTypeDetailsOutputError {
     }
 }
 
+enum ListMigrationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListPackagesForDomainOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11843,7 +15734,7 @@ enum ListScheduledActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11861,7 +15752,7 @@ enum ListTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11878,7 +15769,7 @@ enum ListVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11895,7 +15786,7 @@ enum ListVpcEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11912,7 +15803,7 @@ enum ListVpcEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11928,7 +15819,7 @@ enum ListVpcEndpointsForDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11945,7 +15836,7 @@ enum PurchaseReservedInstanceOfferingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11959,12 +15850,49 @@ enum PurchaseReservedInstanceOfferingOutputError {
     }
 }
 
+enum PutDefaultApplicationSettingOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RegisterCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum RejectInboundConnectionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -11979,7 +15907,7 @@ enum RemoveTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -11995,7 +15923,25 @@ enum RevokeVpcEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RollbackServiceSoftwareUpdateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12013,10 +15959,29 @@ enum StartDomainMaintenanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartMigrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -12031,7 +15996,7 @@ enum StartServiceSoftwareUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12048,7 +16013,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12068,7 +16033,7 @@ enum UpdateDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12082,12 +16047,31 @@ enum UpdateDataSourceOutputError {
     }
 }
 
+enum UpdateDirectQueryDataSourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateDomainConfigOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12101,12 +16085,32 @@ enum UpdateDomainConfigOutputError {
     }
 }
 
+enum UpdateIndexOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdatePackageOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12120,12 +16124,30 @@ enum UpdatePackageOutputError {
     }
 }
 
+enum UpdatePackageScopeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BaseException": return try BaseException.makeError(baseError: baseError)
+            case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
+            case "InternalException": return try InternalException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateScheduledActionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12145,7 +16167,7 @@ enum UpdateVpcEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12164,7 +16186,7 @@ enum UpgradeDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -12178,9 +16200,22 @@ enum UpgradeDomainOutputError {
     }
 }
 
+extension DisabledOperationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DisabledOperationException {
+        let reader = baseError.errorBodyReader
+        var value = DisabledOperationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12193,7 +16228,7 @@ extension LimitExceededException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12204,61 +16239,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension DisabledOperationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DisabledOperationException {
-        let reader = baseError.errorBodyReader
-        var value = DisabledOperationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalException {
-        let reader = baseError.errorBodyReader
-        var value = InternalException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension DependencyFailureException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyFailureException {
-        let reader = baseError.errorBodyReader
-        var value = DependencyFailureException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BaseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BaseException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BaseException {
         let reader = baseError.errorBodyReader
         var value = BaseException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12269,11 +16252,37 @@ extension BaseException {
     }
 }
 
-extension ConflictException {
+extension DependencyFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyFailureException {
         let reader = baseError.errorBodyReader
-        var value = ConflictException()
+        var value = DependencyFailureException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalException {
+        let reader = baseError.errorBodyReader
+        var value = InternalException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -12284,7 +16293,7 @@ extension ConflictException {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12295,9 +16304,22 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidTypeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidTypeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidTypeException {
         let reader = baseError.errorBodyReader
         var value = InvalidTypeException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12310,7 +16332,7 @@ extension InvalidTypeException {
 
 extension ResourceAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = ResourceAlreadyExistsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12321,9 +16343,22 @@ extension ResourceAlreadyExistsException {
     }
 }
 
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidPaginationTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidPaginationTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPaginationTokenException {
         let reader = baseError.errorBodyReader
         var value = InvalidPaginationTokenException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12334,9 +16369,22 @@ extension InvalidPaginationTokenException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension SlotNotAvailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SlotNotAvailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SlotNotAvailableException {
         let reader = baseError.errorBodyReader
         var value = SlotNotAvailableException()
         value.properties.slotSuggestions = try reader["SlotSuggestions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
@@ -12348,42 +16396,325 @@ extension SlotNotAvailableException {
     }
 }
 
-extension OpenSearchClientTypes.InboundConnection {
+extension OpenSearchClientTypes.AccessPoliciesStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InboundConnection {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AccessPoliciesStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.InboundConnection()
-        value.localDomainInfo = try reader["LocalDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
-        value.remoteDomainInfo = try reader["RemoteDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
-        value.connectionId = try reader["ConnectionId"].readIfPresent()
-        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: OpenSearchClientTypes.InboundConnectionStatus.read(from:))
-        value.connectionMode = try reader["ConnectionMode"].readIfPresent()
+        var value = OpenSearchClientTypes.AccessPoliciesStatus()
+        value.options = try reader["Options"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.InboundConnectionStatus {
+extension OpenSearchClientTypes.AdditionalLimit {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InboundConnectionStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdditionalLimit {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.InboundConnectionStatus()
-        value.statusCode = try reader["StatusCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
+        var value = OpenSearchClientTypes.AdditionalLimit()
+        value.limitName = try reader["LimitName"].readIfPresent()
+        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension OpenSearchClientTypes.DomainInformationContainer {
+extension OpenSearchClientTypes.AdvancedOptionsStatus {
 
-    static func write(value: OpenSearchClientTypes.DomainInformationContainer?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdvancedOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AdvancedOptionsStatus()
+        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AdvancedSecurityOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdvancedSecurityOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AdvancedSecurityOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.internalUserDatabaseEnabled = try reader["InternalUserDatabaseEnabled"].readIfPresent()
+        value.samlOptions = try reader["SAMLOptions"].readIfPresent(with: OpenSearchClientTypes.SAMLOptionsOutput.read(from:))
+        value.jwtOptions = try reader["JWTOptions"].readIfPresent(with: OpenSearchClientTypes.JWTOptionsOutput.read(from:))
+        value.iamFederationOptions = try reader["IAMFederationOptions"].readIfPresent(with: OpenSearchClientTypes.IAMFederationOptionsOutput.read(from:))
+        value.anonymousAuthDisableDate = try reader["AnonymousAuthDisableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.anonymousAuthEnabled = try reader["AnonymousAuthEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AdvancedSecurityOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.AdvancedSecurityOptionsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AWSDomainInformation"].write(value.awsDomainInformation, with: OpenSearchClientTypes.AWSDomainInformation.write(value:to:))
+        try writer["AnonymousAuthEnabled"].write(value.anonymousAuthEnabled)
+        try writer["Enabled"].write(value.enabled)
+        try writer["IAMFederationOptions"].write(value.iamFederationOptions, with: OpenSearchClientTypes.IAMFederationOptionsInput.write(value:to:))
+        try writer["InternalUserDatabaseEnabled"].write(value.internalUserDatabaseEnabled)
+        try writer["JWTOptions"].write(value.jwtOptions, with: OpenSearchClientTypes.JWTOptionsInput.write(value:to:))
+        try writer["MasterUserOptions"].write(value.masterUserOptions, with: OpenSearchClientTypes.MasterUserOptions.write(value:to:))
+        try writer["SAMLOptions"].write(value.samlOptions, with: OpenSearchClientTypes.SAMLOptionsInput.write(value:to:))
+    }
+}
+
+extension OpenSearchClientTypes.AdvancedSecurityOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdvancedSecurityOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AdvancedSecurityOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AdvancedSecurityOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AIConfig {
+
+    static func write(value: OpenSearchClientTypes.AIConfig?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainInformationContainer {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AIConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DomainInformationContainer()
-        value.awsDomainInformation = try reader["AWSDomainInformation"].readIfPresent(with: OpenSearchClientTypes.AWSDomainInformation.read(from:))
+        return OpenSearchClientTypes.AIConfig()
+    }
+}
+
+extension OpenSearchClientTypes.AIMLOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.AIMLOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NaturalLanguageQueryGenerationOptions"].write(value.naturalLanguageQueryGenerationOptions, with: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput.write(value:to:))
+        try writer["S3VectorsEngine"].write(value.s3VectorsEngine, with: OpenSearchClientTypes.S3VectorsEngine.write(value:to:))
+        try writer["ServerlessVectorAcceleration"].write(value.serverlessVectorAcceleration, with: OpenSearchClientTypes.ServerlessVectorAcceleration.write(value:to:))
+    }
+}
+
+extension OpenSearchClientTypes.AIMLOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AIMLOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AIMLOptionsOutput()
+        value.naturalLanguageQueryGenerationOptions = try reader["NaturalLanguageQueryGenerationOptions"].readIfPresent(with: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput.read(from:))
+        value.s3VectorsEngine = try reader["S3VectorsEngine"].readIfPresent(with: OpenSearchClientTypes.S3VectorsEngine.read(from:))
+        value.serverlessVectorAcceleration = try reader["ServerlessVectorAcceleration"].readIfPresent(with: OpenSearchClientTypes.ServerlessVectorAcceleration.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AIMLOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AIMLOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AIMLOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AIMLOptionsOutput.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AppConfig {
+
+    static func write(value: OpenSearchClientTypes.AppConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AppConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AppConfig()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ApplicationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ApplicationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ApplicationSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AuthorizedPrincipal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AuthorizedPrincipal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AuthorizedPrincipal()
+        value.principalType = try reader["PrincipalType"].readIfPresent()
+        value.principal = try reader["Principal"].readIfPresent()
+        value.serviceOptions = try reader["ServiceOptions"].readIfPresent(with: OpenSearchClientTypes.ServiceOptions.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutomatedSnapshotPauseOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutomatedSnapshotPauseOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutomatedSnapshotPauseOptions()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AutomatedSnapshotPauseOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions {
+
+    static func write(value: OpenSearchClientTypes.AutomatedSnapshotPauseRequestOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension OpenSearchClientTypes.AutoTune {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTune {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTune()
+        value.autoTuneType = try reader["AutoTuneType"].readIfPresent()
+        value.autoTuneDetails = try reader["AutoTuneDetails"].readIfPresent(with: OpenSearchClientTypes.AutoTuneDetails.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTuneDetails()
+        value.scheduledAutoTuneDetails = try reader["ScheduledAutoTuneDetails"].readIfPresent(with: OpenSearchClientTypes.ScheduledAutoTuneDetails.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneMaintenanceSchedule {
+
+    static func write(value: OpenSearchClientTypes.AutoTuneMaintenanceSchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CronExpressionForRecurrence"].write(value.cronExpressionForRecurrence)
+        try writer["Duration"].write(value.duration, with: OpenSearchClientTypes.Duration.write(value:to:))
+        try writer["StartAt"].writeTimestamp(value.startAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneMaintenanceSchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTuneMaintenanceSchedule()
+        value.startAt = try reader["StartAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.duration = try reader["Duration"].readIfPresent(with: OpenSearchClientTypes.Duration.read(from:))
+        value.cronExpressionForRecurrence = try reader["CronExpressionForRecurrence"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneOptions {
+
+    static func write(value: OpenSearchClientTypes.AutoTuneOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredState"].write(value.desiredState)
+        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: OpenSearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RollbackOnDisable"].write(value.rollbackOnDisable)
+        try writer["UseOffPeakWindow"].write(value.useOffPeakWindow)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTuneOptions()
+        value.desiredState = try reader["DesiredState"].readIfPresent()
+        value.rollbackOnDisable = try reader["RollbackOnDisable"].readIfPresent()
+        value.maintenanceSchedules = try reader["MaintenanceSchedules"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.AutoTuneMaintenanceSchedule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.useOffPeakWindow = try reader["UseOffPeakWindow"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.AutoTuneOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredState"].write(value.desiredState)
+        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: OpenSearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseOffPeakWindow"].write(value.useOffPeakWindow)
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTuneOptionsOutput()
+        value.state = try reader["State"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.useOffPeakWindow = try reader["UseOffPeakWindow"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTuneOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AutoTuneOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.AutoTuneStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AutoTuneStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AutoTuneStatus()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.AvailabilityZoneInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AvailabilityZoneInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.AvailabilityZoneInfo()
+        value.availabilityZoneName = try reader["AvailabilityZoneName"].readIfPresent()
+        value.zoneStatus = try reader["ZoneStatus"].readIfPresent()
+        value.configuredDataNodeCount = try reader["ConfiguredDataNodeCount"].readIfPresent()
+        value.availableDataNodeCount = try reader["AvailableDataNodeCount"].readIfPresent()
+        value.totalShards = try reader["TotalShards"].readIfPresent()
+        value.totalUnAssignedShards = try reader["TotalUnAssignedShards"].readIfPresent()
         return value
     }
 }
@@ -12407,46 +16738,6 @@ extension OpenSearchClientTypes.AWSDomainInformation {
     }
 }
 
-extension OpenSearchClientTypes.DomainPackageDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainPackageDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DomainPackageDetails()
-        value.packageID = try reader["PackageID"].readIfPresent()
-        value.packageName = try reader["PackageName"].readIfPresent()
-        value.packageType = try reader["PackageType"].readIfPresent()
-        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.domainName = try reader["DomainName"].readIfPresent()
-        value.domainPackageStatus = try reader["DomainPackageStatus"].readIfPresent()
-        value.packageVersion = try reader["PackageVersion"].readIfPresent()
-        value.referencePath = try reader["ReferencePath"].readIfPresent()
-        value.errorDetails = try reader["ErrorDetails"].readIfPresent(with: OpenSearchClientTypes.ErrorDetails.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.ErrorDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ErrorDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ErrorDetails()
-        value.errorType = try reader["ErrorType"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AuthorizedPrincipal {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AuthorizedPrincipal {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AuthorizedPrincipal()
-        value.principalType = try reader["PrincipalType"].readIfPresent()
-        value.principal = try reader["Principal"].readIfPresent()
-        return value
-    }
-}
-
 extension OpenSearchClientTypes.CancelledChangeProperty {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CancelledChangeProperty {
@@ -12459,224 +16750,54 @@ extension OpenSearchClientTypes.CancelledChangeProperty {
     }
 }
 
-extension OpenSearchClientTypes.ServiceSoftwareOptions {
+extension OpenSearchClientTypes.CapabilityBaseRequestConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ServiceSoftwareOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ServiceSoftwareOptions()
-        value.currentVersion = try reader["CurrentVersion"].readIfPresent()
-        value.newVersion = try reader["NewVersion"].readIfPresent()
-        value.updateAvailable = try reader["UpdateAvailable"].readIfPresent()
-        value.cancellable = try reader["Cancellable"].readIfPresent()
-        value.updateStatus = try reader["UpdateStatus"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.automatedUpdateDate = try reader["AutomatedUpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.optionalDeployment = try reader["OptionalDeployment"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.DataSource {
-
-    static func write(value: OpenSearchClientTypes.DataSource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.CapabilityBaseRequestConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["dataSourceArn"].write(value.dataSourceArn)
-        try writer["dataSourceDescription"].write(value.dataSourceDescription)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DataSource()
-        value.dataSourceArn = try reader["dataSourceArn"].readIfPresent()
-        value.dataSourceDescription = try reader["dataSourceDescription"].readIfPresent()
-        return value
+        switch value {
+            case let .aiconfig(aiconfig):
+                try writer["aiConfig"].write(aiconfig, with: OpenSearchClientTypes.AIConfig.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 }
 
-extension OpenSearchClientTypes.IamIdentityCenterOptions {
+extension OpenSearchClientTypes.CapabilityBaseResponseConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IamIdentityCenterOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CapabilityBaseResponseConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.IamIdentityCenterOptions()
-        value.enabled = try reader["enabled"].readIfPresent()
-        value.iamIdentityCenterInstanceArn = try reader["iamIdentityCenterInstanceArn"].readIfPresent()
-        value.iamRoleForIdentityCenterApplicationArn = try reader["iamRoleForIdentityCenterApplicationArn"].readIfPresent()
-        value.iamIdentityCenterApplicationArn = try reader["iamIdentityCenterApplicationArn"].readIfPresent()
-        return value
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "aiConfig":
+                return .aiconfig(try reader["aiConfig"].read(with: OpenSearchClientTypes.AIConfig.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
-extension OpenSearchClientTypes.AppConfig {
+extension OpenSearchClientTypes.CapabilityExtendedResponseConfig {
 
-    static func write(value: OpenSearchClientTypes.AppConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AppConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CapabilityExtendedResponseConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AppConfig()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "aiConfig":
+                return .aiconfig(try reader["aiConfig"].read(with: OpenSearchClientTypes.AIConfig.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
-extension OpenSearchClientTypes.Tag {
+extension OpenSearchClientTypes.CapabilityFailure {
 
-    static func write(value: OpenSearchClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.Tag {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CapabilityFailure {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.DomainStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DomainStatus()
-        value.domainId = try reader["DomainId"].readIfPresent() ?? ""
-        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
-        value.arn = try reader["ARN"].readIfPresent() ?? ""
-        value.created = try reader["Created"].readIfPresent()
-        value.deleted = try reader["Deleted"].readIfPresent()
-        value.endpoint = try reader["Endpoint"].readIfPresent()
-        value.endpointV2 = try reader["EndpointV2"].readIfPresent()
-        value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.domainEndpointV2HostedZoneId = try reader["DomainEndpointV2HostedZoneId"].readIfPresent()
-        value.processing = try reader["Processing"].readIfPresent()
-        value.upgradeProcessing = try reader["UpgradeProcessing"].readIfPresent()
-        value.engineVersion = try reader["EngineVersion"].readIfPresent()
-        value.clusterConfig = try reader["ClusterConfig"].readIfPresent(with: OpenSearchClientTypes.ClusterConfig.read(from:))
-        value.ebsOptions = try reader["EBSOptions"].readIfPresent(with: OpenSearchClientTypes.EBSOptions.read(from:))
-        value.accessPolicies = try reader["AccessPolicies"].readIfPresent()
-        value.ipAddressType = try reader["IPAddressType"].readIfPresent()
-        value.snapshotOptions = try reader["SnapshotOptions"].readIfPresent(with: OpenSearchClientTypes.SnapshotOptions.read(from:))
-        value.vpcOptions = try reader["VPCOptions"].readIfPresent(with: OpenSearchClientTypes.VPCDerivedInfo.read(from:))
-        value.cognitoOptions = try reader["CognitoOptions"].readIfPresent(with: OpenSearchClientTypes.CognitoOptions.read(from:))
-        value.encryptionAtRestOptions = try reader["EncryptionAtRestOptions"].readIfPresent(with: OpenSearchClientTypes.EncryptionAtRestOptions.read(from:))
-        value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: OpenSearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
-        value.advancedOptions = try reader["AdvancedOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.logPublishingOptions = try reader["LogPublishingOptions"].readMapIfPresent(valueReadingClosure: OpenSearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.serviceSoftwareOptions = try reader["ServiceSoftwareOptions"].readIfPresent(with: OpenSearchClientTypes.ServiceSoftwareOptions.read(from:))
-        value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: OpenSearchClientTypes.DomainEndpointOptions.read(from:))
-        value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: OpenSearchClientTypes.AdvancedSecurityOptions.read(from:))
-        value.identityCenterOptions = try reader["IdentityCenterOptions"].readIfPresent(with: OpenSearchClientTypes.IdentityCenterOptions.read(from:))
-        value.autoTuneOptions = try reader["AutoTuneOptions"].readIfPresent(with: OpenSearchClientTypes.AutoTuneOptionsOutput.read(from:))
-        value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: OpenSearchClientTypes.ChangeProgressDetails.read(from:))
-        value.offPeakWindowOptions = try reader["OffPeakWindowOptions"].readIfPresent(with: OpenSearchClientTypes.OffPeakWindowOptions.read(from:))
-        value.softwareUpdateOptions = try reader["SoftwareUpdateOptions"].readIfPresent(with: OpenSearchClientTypes.SoftwareUpdateOptions.read(from:))
-        value.domainProcessingStatus = try reader["DomainProcessingStatus"].readIfPresent()
-        value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.aimlOptions = try reader["AIMLOptions"].readIfPresent(with: OpenSearchClientTypes.AIMLOptionsOutput.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AIMLOptionsOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AIMLOptionsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AIMLOptionsOutput()
-        value.naturalLanguageQueryGenerationOptions = try reader["NaturalLanguageQueryGenerationOptions"].readIfPresent(with: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput()
-        value.desiredState = try reader["DesiredState"].readIfPresent()
-        value.currentState = try reader["CurrentState"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.ModifyingProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ModifyingProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ModifyingProperties()
-        value.name = try reader["Name"].readIfPresent()
-        value.activeValue = try reader["ActiveValue"].readIfPresent()
-        value.pendingValue = try reader["PendingValue"].readIfPresent()
-        value.valueType = try reader["ValueType"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.SoftwareUpdateOptions {
-
-    static func write(value: OpenSearchClientTypes.SoftwareUpdateOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutoSoftwareUpdateEnabled"].write(value.autoSoftwareUpdateEnabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SoftwareUpdateOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.SoftwareUpdateOptions()
-        value.autoSoftwareUpdateEnabled = try reader["AutoSoftwareUpdateEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.OffPeakWindowOptions {
-
-    static func write(value: OpenSearchClientTypes.OffPeakWindowOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["OffPeakWindow"].write(value.offPeakWindow, with: OpenSearchClientTypes.OffPeakWindow.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OffPeakWindowOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.OffPeakWindowOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.offPeakWindow = try reader["OffPeakWindow"].readIfPresent(with: OpenSearchClientTypes.OffPeakWindow.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.OffPeakWindow {
-
-    static func write(value: OpenSearchClientTypes.OffPeakWindow?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["WindowStartTime"].write(value.windowStartTime, with: OpenSearchClientTypes.WindowStartTime.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OffPeakWindow {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.OffPeakWindow()
-        value.windowStartTime = try reader["WindowStartTime"].readIfPresent(with: OpenSearchClientTypes.WindowStartTime.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.WindowStartTime {
-
-    static func write(value: OpenSearchClientTypes.WindowStartTime?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Hours"].write(value.hours)
-        try writer["Minutes"].write(value.minutes)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.WindowStartTime {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.WindowStartTime()
-        value.hours = try reader["Hours"].readIfPresent() ?? 0
-        value.minutes = try reader["Minutes"].readIfPresent() ?? 0
+        var value = OpenSearchClientTypes.CapabilityFailure()
+        value.reason = try reader["reason"].readIfPresent()
+        value.details = try reader["details"].readIfPresent()
         return value
     }
 }
@@ -12696,232 +16817,51 @@ extension OpenSearchClientTypes.ChangeProgressDetails {
     }
 }
 
-extension OpenSearchClientTypes.AutoTuneOptionsOutput {
+extension OpenSearchClientTypes.ChangeProgressStage {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneOptionsOutput {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ChangeProgressStage {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTuneOptionsOutput()
-        value.state = try reader["State"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.useOffPeakWindow = try reader["UseOffPeakWindow"].readIfPresent()
+        var value = OpenSearchClientTypes.ChangeProgressStage()
+        value.name = try reader["Name"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension OpenSearchClientTypes.IdentityCenterOptions {
+extension OpenSearchClientTypes.ChangeProgressStatusDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IdentityCenterOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ChangeProgressStatusDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.IdentityCenterOptions()
-        value.enabledAPIAccess = try reader["EnabledAPIAccess"].readIfPresent()
-        value.identityCenterInstanceARN = try reader["IdentityCenterInstanceARN"].readIfPresent()
-        value.subjectKey = try reader["SubjectKey"].readIfPresent()
-        value.rolesKey = try reader["RolesKey"].readIfPresent()
-        value.identityCenterApplicationARN = try reader["IdentityCenterApplicationARN"].readIfPresent()
-        value.identityStoreId = try reader["IdentityStoreId"].readIfPresent()
+        var value = OpenSearchClientTypes.ChangeProgressStatusDetails()
+        value.changeId = try reader["ChangeId"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent()
+        value.pendingProperties = try reader["PendingProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.completedProperties = try reader["CompletedProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.totalNumberOfStages = try reader["TotalNumberOfStages"].readIfPresent() ?? 0
+        value.changeProgressStages = try reader["ChangeProgressStages"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ChangeProgressStage.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
+        value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
+        value.validationFailures = try reader["ValidationFailures"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ValidationFailure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.acceptedWarnings = try reader["AcceptedWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension OpenSearchClientTypes.AdvancedSecurityOptions {
+extension OpenSearchClientTypes.CloudWatchDirectQueryDataSource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdvancedSecurityOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AdvancedSecurityOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.internalUserDatabaseEnabled = try reader["InternalUserDatabaseEnabled"].readIfPresent()
-        value.samlOptions = try reader["SAMLOptions"].readIfPresent(with: OpenSearchClientTypes.SAMLOptionsOutput.read(from:))
-        value.jwtOptions = try reader["JWTOptions"].readIfPresent(with: OpenSearchClientTypes.JWTOptionsOutput.read(from:))
-        value.anonymousAuthDisableDate = try reader["AnonymousAuthDisableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.anonymousAuthEnabled = try reader["AnonymousAuthEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.JWTOptionsOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.JWTOptionsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.JWTOptionsOutput()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.subjectKey = try reader["SubjectKey"].readIfPresent()
-        value.rolesKey = try reader["RolesKey"].readIfPresent()
-        value.publicKey = try reader["PublicKey"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.SAMLOptionsOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SAMLOptionsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.SAMLOptionsOutput()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.idp = try reader["Idp"].readIfPresent(with: OpenSearchClientTypes.SAMLIdp.read(from:))
-        value.subjectKey = try reader["SubjectKey"].readIfPresent()
-        value.rolesKey = try reader["RolesKey"].readIfPresent()
-        value.sessionTimeoutMinutes = try reader["SessionTimeoutMinutes"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.SAMLIdp {
-
-    static func write(value: OpenSearchClientTypes.SAMLIdp?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.CloudWatchDirectQueryDataSource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EntityId"].write(value.entityId)
-        try writer["MetadataContent"].write(value.metadataContent)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SAMLIdp {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.SAMLIdp()
-        value.metadataContent = try reader["MetadataContent"].readIfPresent() ?? ""
-        value.entityId = try reader["EntityId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.DomainEndpointOptions {
-
-    static func write(value: OpenSearchClientTypes.DomainEndpointOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CustomEndpoint"].write(value.customEndpoint)
-        try writer["CustomEndpointCertificateArn"].write(value.customEndpointCertificateArn)
-        try writer["CustomEndpointEnabled"].write(value.customEndpointEnabled)
-        try writer["EnforceHTTPS"].write(value.enforceHTTPS)
-        try writer["TLSSecurityPolicy"].write(value.tlsSecurityPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainEndpointOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DomainEndpointOptions()
-        value.enforceHTTPS = try reader["EnforceHTTPS"].readIfPresent()
-        value.tlsSecurityPolicy = try reader["TLSSecurityPolicy"].readIfPresent()
-        value.customEndpointEnabled = try reader["CustomEndpointEnabled"].readIfPresent()
-        value.customEndpoint = try reader["CustomEndpoint"].readIfPresent()
-        value.customEndpointCertificateArn = try reader["CustomEndpointCertificateArn"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.LogPublishingOption {
-
-    static func write(value: OpenSearchClientTypes.LogPublishingOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CloudWatchLogsLogGroupArn"].write(value.cloudWatchLogsLogGroupArn)
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.LogPublishingOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.LogPublishingOption()
-        value.cloudWatchLogsLogGroupArn = try reader["CloudWatchLogsLogGroupArn"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.NodeToNodeEncryptionOptions {
-
-    static func write(value: OpenSearchClientTypes.NodeToNodeEncryptionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeToNodeEncryptionOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.NodeToNodeEncryptionOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.EncryptionAtRestOptions {
-
-    static func write(value: OpenSearchClientTypes.EncryptionAtRestOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["KmsKeyId"].write(value.kmsKeyId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EncryptionAtRestOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.EncryptionAtRestOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.CognitoOptions {
-
-    static func write(value: OpenSearchClientTypes.CognitoOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["IdentityPoolId"].write(value.identityPoolId)
         try writer["RoleArn"].write(value.roleArn)
-        try writer["UserPoolId"].write(value.userPoolId)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CognitoOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CloudWatchDirectQueryDataSource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.CognitoOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.userPoolId = try reader["UserPoolId"].readIfPresent()
-        value.identityPoolId = try reader["IdentityPoolId"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.VPCDerivedInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VPCDerivedInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.VPCDerivedInfo()
-        value.vpcId = try reader["VPCId"].readIfPresent()
-        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.availabilityZones = try reader["AvailabilityZones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.SnapshotOptions {
-
-    static func write(value: OpenSearchClientTypes.SnapshotOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutomatedSnapshotStartHour"].write(value.automatedSnapshotStartHour)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SnapshotOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.SnapshotOptions()
-        value.automatedSnapshotStartHour = try reader["AutomatedSnapshotStartHour"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.EBSOptions {
-
-    static func write(value: OpenSearchClientTypes.EBSOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EBSEnabled"].write(value.ebsEnabled)
-        try writer["Iops"].write(value.iops)
-        try writer["Throughput"].write(value.throughput)
-        try writer["VolumeSize"].write(value.volumeSize)
-        try writer["VolumeType"].write(value.volumeType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EBSOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.EBSOptions()
-        value.ebsEnabled = try reader["EBSEnabled"].readIfPresent()
-        value.volumeType = try reader["VolumeType"].readIfPresent()
-        value.volumeSize = try reader["VolumeSize"].readIfPresent()
-        value.iops = try reader["Iops"].readIfPresent()
-        value.throughput = try reader["Throughput"].readIfPresent()
+        var value = OpenSearchClientTypes.CloudWatchDirectQueryDataSource()
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -12965,38 +16905,45 @@ extension OpenSearchClientTypes.ClusterConfig {
     }
 }
 
-extension OpenSearchClientTypes.NodeOption {
+extension OpenSearchClientTypes.ClusterConfigStatus {
 
-    static func write(value: OpenSearchClientTypes.NodeOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["NodeConfig"].write(value.nodeConfig, with: OpenSearchClientTypes.NodeConfig.write(value:to:))
-        try writer["NodeType"].write(value.nodeType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeOption {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ClusterConfigStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.NodeOption()
-        value.nodeType = try reader["NodeType"].readIfPresent()
-        value.nodeConfig = try reader["NodeConfig"].readIfPresent(with: OpenSearchClientTypes.NodeConfig.read(from:))
+        var value = OpenSearchClientTypes.ClusterConfigStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.ClusterConfig.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.NodeConfig {
+extension OpenSearchClientTypes.CognitoOptions {
 
-    static func write(value: OpenSearchClientTypes.NodeConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.CognitoOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Count"].write(value.count)
         try writer["Enabled"].write(value.enabled)
-        try writer["Type"].write(value.type)
+        try writer["IdentityPoolId"].write(value.identityPoolId)
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["UserPoolId"].write(value.userPoolId)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CognitoOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.NodeConfig()
+        var value = OpenSearchClientTypes.CognitoOptions()
         value.enabled = try reader["Enabled"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.count = try reader["Count"].readIfPresent()
+        value.userPoolId = try reader["UserPoolId"].readIfPresent()
+        value.identityPoolId = try reader["IdentityPoolId"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.CognitoOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CognitoOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.CognitoOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.CognitoOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
@@ -13016,28 +16963,13 @@ extension OpenSearchClientTypes.ColdStorageOptions {
     }
 }
 
-extension OpenSearchClientTypes.ZoneAwarenessConfig {
+extension OpenSearchClientTypes.CompatibleVersionsMap {
 
-    static func write(value: OpenSearchClientTypes.ZoneAwarenessConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvailabilityZoneCount"].write(value.availabilityZoneCount)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ZoneAwarenessConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CompatibleVersionsMap {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ZoneAwarenessConfig()
-        value.availabilityZoneCount = try reader["AvailabilityZoneCount"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.OutboundConnectionStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OutboundConnectionStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.OutboundConnectionStatus()
-        value.statusCode = try reader["StatusCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
+        var value = OpenSearchClientTypes.CompatibleVersionsMap()
+        value.sourceVersion = try reader["SourceVersion"].readIfPresent()
+        value.targetVersions = try reader["TargetVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -13074,147 +17006,153 @@ extension OpenSearchClientTypes.CrossClusterSearchConnectionProperties {
     }
 }
 
-extension OpenSearchClientTypes.PackageDetails {
+extension OpenSearchClientTypes.DataSource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageDetails {
+    static func write(value: OpenSearchClientTypes.DataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataSourceArn"].write(value.dataSourceArn)
+        try writer["dataSourceDescription"].write(value.dataSourceDescription)
+        try writer["iamRoleForDataSourceArn"].write(value.iamRoleForDataSourceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.PackageDetails()
-        value.packageID = try reader["PackageID"].readIfPresent()
-        value.packageName = try reader["PackageName"].readIfPresent()
-        value.packageType = try reader["PackageType"].readIfPresent()
-        value.packageDescription = try reader["PackageDescription"].readIfPresent()
-        value.packageStatus = try reader["PackageStatus"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.availablePackageVersion = try reader["AvailablePackageVersion"].readIfPresent()
-        value.errorDetails = try reader["ErrorDetails"].readIfPresent(with: OpenSearchClientTypes.ErrorDetails.read(from:))
-        value.engineVersion = try reader["EngineVersion"].readIfPresent()
-        value.availablePluginProperties = try reader["AvailablePluginProperties"].readIfPresent(with: OpenSearchClientTypes.PluginProperties.read(from:))
+        var value = OpenSearchClientTypes.DataSource()
+        value.dataSourceArn = try reader["dataSourceArn"].readIfPresent()
+        value.dataSourceDescription = try reader["dataSourceDescription"].readIfPresent()
+        value.iamRoleForDataSourceArn = try reader["iamRoleForDataSourceArn"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.PluginProperties {
+extension OpenSearchClientTypes.DataSourceAttachmentSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PluginProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSourceAttachmentSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.PluginProperties()
+        var value = OpenSearchClientTypes.DataSourceAttachmentSummary()
+        value.attachmentId = try reader["attachmentId"].readIfPresent()
+        value.dataSourceArn = try reader["dataSourceArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.DataSourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.DataSourceDetails()
+        value.dataSourceType = try reader["DataSourceType"].readIfPresent(with: OpenSearchClientTypes.DataSourceType.read(from:))
         value.name = try reader["Name"].readIfPresent()
         value.description = try reader["Description"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        value.className = try reader["ClassName"].readIfPresent()
-        value.uncompressedSizeInBytes = try reader["UncompressedSizeInBytes"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.VpcEndpoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VpcEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.VpcEndpoint()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
-        value.domainArn = try reader["DomainArn"].readIfPresent()
-        value.vpcOptions = try reader["VpcOptions"].readIfPresent(with: OpenSearchClientTypes.VPCDerivedInfo.read(from:))
-        value.status = try reader["Status"].readIfPresent()
-        value.endpoint = try reader["Endpoint"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.OutboundConnection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OutboundConnection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.OutboundConnection()
-        value.localDomainInfo = try reader["LocalDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
-        value.remoteDomainInfo = try reader["RemoteDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
-        value.connectionId = try reader["ConnectionId"].readIfPresent()
-        value.connectionAlias = try reader["ConnectionAlias"].readIfPresent()
-        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: OpenSearchClientTypes.OutboundConnectionStatus.read(from:))
-        value.connectionMode = try reader["ConnectionMode"].readIfPresent()
-        value.connectionProperties = try reader["ConnectionProperties"].readIfPresent(with: OpenSearchClientTypes.ConnectionProperties.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.VpcEndpointSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VpcEndpointSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.VpcEndpointSummary()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
-        value.domainArn = try reader["DomainArn"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.AutoTune {
+extension OpenSearchClientTypes.DataSourceType {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTune {
+    static func write(value: OpenSearchClientTypes.DataSourceType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .s3gluedatacatalog(s3gluedatacatalog):
+                try writer["S3GlueDataCatalog"].write(s3gluedatacatalog, with: OpenSearchClientTypes.S3GlueDataCatalog.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSourceType {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTune()
-        value.autoTuneType = try reader["AutoTuneType"].readIfPresent()
-        value.autoTuneDetails = try reader["AutoTuneDetails"].readIfPresent(with: OpenSearchClientTypes.AutoTuneDetails.read(from:))
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "S3GlueDataCatalog":
+                return .s3gluedatacatalog(try reader["S3GlueDataCatalog"].read(with: OpenSearchClientTypes.S3GlueDataCatalog.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension OpenSearchClientTypes.DeploymentStrategyOptions {
+
+    static func write(value: OpenSearchClientTypes.DeploymentStrategyOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeploymentStrategy"].write(value.deploymentStrategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DeploymentStrategyOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.DeploymentStrategyOptions()
+        value.deploymentStrategy = try reader["DeploymentStrategy"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension OpenSearchClientTypes.AutoTuneDetails {
+extension OpenSearchClientTypes.DeploymentStrategyOptionsStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DeploymentStrategyOptionsStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTuneDetails()
-        value.scheduledAutoTuneDetails = try reader["ScheduledAutoTuneDetails"].readIfPresent(with: OpenSearchClientTypes.ScheduledAutoTuneDetails.read(from:))
+        var value = OpenSearchClientTypes.DeploymentStrategyOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.DeploymentStrategyOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.ScheduledAutoTuneDetails {
+extension OpenSearchClientTypes.DescribePackagesFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ScheduledAutoTuneDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ScheduledAutoTuneDetails()
-        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.actionType = try reader["ActionType"].readIfPresent()
-        value.action = try reader["Action"].readIfPresent()
-        value.severity = try reader["Severity"].readIfPresent()
-        return value
+    static func write(value: OpenSearchClientTypes.DescribePackagesFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].writeList(value.value, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension OpenSearchClientTypes.ChangeProgressStatusDetails {
+extension OpenSearchClientTypes.DirectQueryDataSource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ChangeProgressStatusDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DirectQueryDataSource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ChangeProgressStatusDetails()
-        value.changeId = try reader["ChangeId"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["Status"].readIfPresent()
-        value.pendingProperties = try reader["PendingProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.completedProperties = try reader["CompletedProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.totalNumberOfStages = try reader["TotalNumberOfStages"].readIfPresent() ?? 0
-        value.changeProgressStages = try reader["ChangeProgressStages"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ChangeProgressStage.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
-        value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.ChangeProgressStage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ChangeProgressStage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ChangeProgressStage()
-        value.name = try reader["Name"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
+        var value = OpenSearchClientTypes.DirectQueryDataSource()
+        value.dataSourceName = try reader["DataSourceName"].readIfPresent()
+        value.dataSourceType = try reader["DataSourceType"].readIfPresent(with: OpenSearchClientTypes.DirectQueryDataSourceType.read(from:))
         value.description = try reader["Description"].readIfPresent()
-        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.openSearchArns = try reader["OpenSearchArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataSourceArn = try reader["DataSourceArn"].readIfPresent()
+        value.tagList = try reader["TagList"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
+    }
+}
+
+extension OpenSearchClientTypes.DirectQueryDataSourceType {
+
+    static func write(value: OpenSearchClientTypes.DirectQueryDataSourceType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .cloudwatchlog(cloudwatchlog):
+                try writer["CloudWatchLog"].write(cloudwatchlog, with: OpenSearchClientTypes.CloudWatchDirectQueryDataSource.write(value:to:))
+            case let .prometheus(prometheus):
+                try writer["Prometheus"].write(prometheus, with: OpenSearchClientTypes.PrometheusDirectQueryDataSource.write(value:to:))
+            case let .securitylake(securitylake):
+                try writer["SecurityLake"].write(securitylake, with: OpenSearchClientTypes.SecurityLakeDirectQueryDataSource.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DirectQueryDataSourceType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "CloudWatchLog":
+                return .cloudwatchlog(try reader["CloudWatchLog"].read(with: OpenSearchClientTypes.CloudWatchDirectQueryDataSource.read(from:)))
+            case "SecurityLake":
+                return .securitylake(try reader["SecurityLake"].read(with: OpenSearchClientTypes.SecurityLakeDirectQueryDataSource.read(from:)))
+            case "Prometheus":
+                return .prometheus(try reader["Prometheus"].read(with: OpenSearchClientTypes.PrometheusDirectQueryDataSource.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -13244,158 +17182,33 @@ extension OpenSearchClientTypes.DomainConfig {
         value.softwareUpdateOptions = try reader["SoftwareUpdateOptions"].readIfPresent(with: OpenSearchClientTypes.SoftwareUpdateOptionsStatus.read(from:))
         value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.aimlOptions = try reader["AIMLOptions"].readIfPresent(with: OpenSearchClientTypes.AIMLOptionsStatus.read(from:))
+        value.deploymentStrategyOptions = try reader["DeploymentStrategyOptions"].readIfPresent(with: OpenSearchClientTypes.DeploymentStrategyOptionsStatus.read(from:))
+        value.automatedSnapshotPauseOptions = try reader["AutomatedSnapshotPauseOptions"].readIfPresent(with: OpenSearchClientTypes.AutomatedSnapshotPauseOptionsStatus.read(from:))
+        value.useCase = try reader["UseCase"].readIfPresent(with: OpenSearchClientTypes.UseCaseStatus.read(from:))
+        value.engineMode = try reader["EngineMode"].readIfPresent(with: OpenSearchClientTypes.EngineModeStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.AIMLOptionsStatus {
+extension OpenSearchClientTypes.DomainEndpointOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AIMLOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AIMLOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AIMLOptionsOutput.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.OptionStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OptionStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.OptionStatus()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.SoftwareUpdateOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SoftwareUpdateOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.SoftwareUpdateOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.SoftwareUpdateOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.OffPeakWindowOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OffPeakWindowOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.OffPeakWindowOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.OffPeakWindowOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AutoTuneOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTuneOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AutoTuneOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.AutoTuneStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AutoTuneStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTuneStatus()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AutoTuneOptions {
-
-    static func write(value: OpenSearchClientTypes.AutoTuneOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.DomainEndpointOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DesiredState"].write(value.desiredState)
-        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: OpenSearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["RollbackOnDisable"].write(value.rollbackOnDisable)
-        try writer["UseOffPeakWindow"].write(value.useOffPeakWindow)
+        try writer["CustomEndpoint"].write(value.customEndpoint)
+        try writer["CustomEndpointCertificateArn"].write(value.customEndpointCertificateArn)
+        try writer["CustomEndpointEnabled"].write(value.customEndpointEnabled)
+        try writer["EnforceHTTPS"].write(value.enforceHTTPS)
+        try writer["TLSSecurityPolicy"].write(value.tlsSecurityPolicy)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainEndpointOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTuneOptions()
-        value.desiredState = try reader["DesiredState"].readIfPresent()
-        value.rollbackOnDisable = try reader["RollbackOnDisable"].readIfPresent()
-        value.maintenanceSchedules = try reader["MaintenanceSchedules"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.AutoTuneMaintenanceSchedule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.useOffPeakWindow = try reader["UseOffPeakWindow"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AutoTuneMaintenanceSchedule {
-
-    static func write(value: OpenSearchClientTypes.AutoTuneMaintenanceSchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CronExpressionForRecurrence"].write(value.cronExpressionForRecurrence)
-        try writer["Duration"].write(value.duration, with: OpenSearchClientTypes.Duration.write(value:to:))
-        try writer["StartAt"].writeTimestamp(value.startAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AutoTuneMaintenanceSchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AutoTuneMaintenanceSchedule()
-        value.startAt = try reader["StartAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.duration = try reader["Duration"].readIfPresent(with: OpenSearchClientTypes.Duration.read(from:))
-        value.cronExpressionForRecurrence = try reader["CronExpressionForRecurrence"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.Duration {
-
-    static func write(value: OpenSearchClientTypes.Duration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Unit"].write(value.unit)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.Duration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.Duration()
-        value.value = try reader["Value"].readIfPresent()
-        value.unit = try reader["Unit"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.IdentityCenterOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IdentityCenterOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.IdentityCenterOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.IdentityCenterOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AdvancedSecurityOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdvancedSecurityOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AdvancedSecurityOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.AdvancedSecurityOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        var value = OpenSearchClientTypes.DomainEndpointOptions()
+        value.enforceHTTPS = try reader["EnforceHTTPS"].readIfPresent()
+        value.tlsSecurityPolicy = try reader["TLSSecurityPolicy"].readIfPresent()
+        value.customEndpointEnabled = try reader["CustomEndpointEnabled"].readIfPresent()
+        value.customEndpoint = try reader["CustomEndpoint"].readIfPresent()
+        value.customEndpointCertificateArn = try reader["CustomEndpointCertificateArn"].readIfPresent()
         return value
     }
 }
@@ -13411,159 +17224,45 @@ extension OpenSearchClientTypes.DomainEndpointOptionsStatus {
     }
 }
 
-extension OpenSearchClientTypes.LogPublishingOptionsStatus {
+extension OpenSearchClientTypes.DomainInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.LogPublishingOptionsStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.LogPublishingOptionsStatus()
-        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: OpenSearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        var value = OpenSearchClientTypes.DomainInfo()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.engineType = try reader["EngineType"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.AdvancedOptionsStatus {
+extension OpenSearchClientTypes.DomainInformationContainer {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdvancedOptionsStatus {
+    static func write(value: OpenSearchClientTypes.DomainInformationContainer?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AWSDomainInformation"].write(value.awsDomainInformation, with: OpenSearchClientTypes.AWSDomainInformation.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainInformationContainer {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AdvancedOptionsStatus()
-        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        var value = OpenSearchClientTypes.DomainInformationContainer()
+        value.awsDomainInformation = try reader["AWSDomainInformation"].readIfPresent(with: OpenSearchClientTypes.AWSDomainInformation.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus {
+extension OpenSearchClientTypes.DomainMaintenanceDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainMaintenanceDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.EncryptionAtRestOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EncryptionAtRestOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.EncryptionAtRestOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.EncryptionAtRestOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.CognitoOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CognitoOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.CognitoOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.CognitoOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.VPCDerivedInfoStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VPCDerivedInfoStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.VPCDerivedInfoStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.VPCDerivedInfo.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.SnapshotOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SnapshotOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.SnapshotOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.SnapshotOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.IPAddressTypeStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IPAddressTypeStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.IPAddressTypeStatus()
-        value.options = try reader["Options"].readIfPresent() ?? .sdkUnknown("")
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AccessPoliciesStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AccessPoliciesStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AccessPoliciesStatus()
-        value.options = try reader["Options"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.EBSOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EBSOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.EBSOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.EBSOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.ClusterConfigStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ClusterConfigStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ClusterConfigStatus()
-        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.ClusterConfig.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.VersionStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VersionStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.VersionStatus()
-        value.options = try reader["Options"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.EnvironmentInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EnvironmentInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.EnvironmentInfo()
-        value.availabilityZoneInformation = try reader["AvailabilityZoneInformation"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.AvailabilityZoneInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.AvailabilityZoneInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AvailabilityZoneInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AvailabilityZoneInfo()
-        value.availabilityZoneName = try reader["AvailabilityZoneName"].readIfPresent()
-        value.zoneStatus = try reader["ZoneStatus"].readIfPresent()
-        value.configuredDataNodeCount = try reader["ConfiguredDataNodeCount"].readIfPresent()
-        value.availableDataNodeCount = try reader["AvailableDataNodeCount"].readIfPresent()
-        value.totalShards = try reader["TotalShards"].readIfPresent()
-        value.totalUnAssignedShards = try reader["TotalUnAssignedShards"].readIfPresent()
+        var value = OpenSearchClientTypes.DomainMaintenanceDetails()
+        value.maintenanceId = try reader["MaintenanceId"].readIfPresent()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent()
+        value.nodeId = try reader["NodeId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -13585,6 +17284,73 @@ extension OpenSearchClientTypes.DomainNodesStatus {
     }
 }
 
+extension OpenSearchClientTypes.DomainPackageDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainPackageDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.DomainPackageDetails()
+        value.packageID = try reader["PackageID"].readIfPresent()
+        value.packageName = try reader["PackageName"].readIfPresent()
+        value.packageType = try reader["PackageType"].readIfPresent()
+        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.domainPackageStatus = try reader["DomainPackageStatus"].readIfPresent()
+        value.packageVersion = try reader["PackageVersion"].readIfPresent()
+        value.prerequisitePackageIDList = try reader["PrerequisitePackageIDList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.referencePath = try reader["ReferencePath"].readIfPresent()
+        value.errorDetails = try reader["ErrorDetails"].readIfPresent(with: OpenSearchClientTypes.ErrorDetails.read(from:))
+        value.associationConfiguration = try reader["AssociationConfiguration"].readIfPresent(with: OpenSearchClientTypes.PackageAssociationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.DomainStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.DomainStatus()
+        value.domainId = try reader["DomainId"].readIfPresent() ?? ""
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.arn = try reader["ARN"].readIfPresent() ?? ""
+        value.created = try reader["Created"].readIfPresent()
+        value.deleted = try reader["Deleted"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        value.endpointV2 = try reader["EndpointV2"].readIfPresent()
+        value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.domainEndpointV2HostedZoneId = try reader["DomainEndpointV2HostedZoneId"].readIfPresent()
+        value.processing = try reader["Processing"].readIfPresent()
+        value.upgradeProcessing = try reader["UpgradeProcessing"].readIfPresent()
+        value.engineVersion = try reader["EngineVersion"].readIfPresent()
+        value.clusterConfig = try reader["ClusterConfig"].readIfPresent(with: OpenSearchClientTypes.ClusterConfig.read(from:))
+        value.ebsOptions = try reader["EBSOptions"].readIfPresent(with: OpenSearchClientTypes.EBSOptions.read(from:))
+        value.accessPolicies = try reader["AccessPolicies"].readIfPresent()
+        value.ipAddressType = try reader["IPAddressType"].readIfPresent()
+        value.snapshotOptions = try reader["SnapshotOptions"].readIfPresent(with: OpenSearchClientTypes.SnapshotOptions.read(from:))
+        value.vpcOptions = try reader["VPCOptions"].readIfPresent(with: OpenSearchClientTypes.VPCDerivedInfo.read(from:))
+        value.cognitoOptions = try reader["CognitoOptions"].readIfPresent(with: OpenSearchClientTypes.CognitoOptions.read(from:))
+        value.encryptionAtRestOptions = try reader["EncryptionAtRestOptions"].readIfPresent(with: OpenSearchClientTypes.EncryptionAtRestOptions.read(from:))
+        value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: OpenSearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
+        value.advancedOptions = try reader["AdvancedOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.logPublishingOptions = try reader["LogPublishingOptions"].readMapIfPresent(valueReadingClosure: OpenSearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.serviceSoftwareOptions = try reader["ServiceSoftwareOptions"].readIfPresent(with: OpenSearchClientTypes.ServiceSoftwareOptions.read(from:))
+        value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: OpenSearchClientTypes.DomainEndpointOptions.read(from:))
+        value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: OpenSearchClientTypes.AdvancedSecurityOptions.read(from:))
+        value.identityCenterOptions = try reader["IdentityCenterOptions"].readIfPresent(with: OpenSearchClientTypes.IdentityCenterOptions.read(from:))
+        value.autoTuneOptions = try reader["AutoTuneOptions"].readIfPresent(with: OpenSearchClientTypes.AutoTuneOptionsOutput.read(from:))
+        value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: OpenSearchClientTypes.ChangeProgressDetails.read(from:))
+        value.offPeakWindowOptions = try reader["OffPeakWindowOptions"].readIfPresent(with: OpenSearchClientTypes.OffPeakWindowOptions.read(from:))
+        value.softwareUpdateOptions = try reader["SoftwareUpdateOptions"].readIfPresent(with: OpenSearchClientTypes.SoftwareUpdateOptions.read(from:))
+        value.domainProcessingStatus = try reader["DomainProcessingStatus"].readIfPresent()
+        value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.aimlOptions = try reader["AIMLOptions"].readIfPresent(with: OpenSearchClientTypes.AIMLOptionsOutput.read(from:))
+        value.deploymentStrategyOptions = try reader["DeploymentStrategyOptions"].readIfPresent(with: OpenSearchClientTypes.DeploymentStrategyOptions.read(from:))
+        value.automatedSnapshotPauseOptions = try reader["AutomatedSnapshotPauseOptions"].readIfPresent(with: OpenSearchClientTypes.AutomatedSnapshotPauseOptions.read(from:))
+        value.useCase = try reader["UseCase"].readIfPresent()
+        value.engineMode = try reader["EngineMode"].readIfPresent()
+        return value
+    }
+}
+
 extension OpenSearchClientTypes.DryRunProgressStatus {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DryRunProgressStatus {
@@ -13595,17 +17361,7 @@ extension OpenSearchClientTypes.DryRunProgressStatus {
         value.creationDate = try reader["CreationDate"].readIfPresent() ?? ""
         value.updateDate = try reader["UpdateDate"].readIfPresent() ?? ""
         value.validationFailures = try reader["ValidationFailures"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.ValidationFailure.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.ValidationFailure {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ValidationFailure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ValidationFailure()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
+        value.acceptedWarnings = try reader["AcceptedWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -13617,6 +17373,395 @@ extension OpenSearchClientTypes.DryRunResults {
         var value = OpenSearchClientTypes.DryRunResults()
         value.deploymentType = try reader["DeploymentType"].readIfPresent()
         value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.Duration {
+
+    static func write(value: OpenSearchClientTypes.Duration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Unit"].write(value.unit)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.Duration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.Duration()
+        value.value = try reader["Value"].readIfPresent()
+        value.unit = try reader["Unit"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.EBSOptions {
+
+    static func write(value: OpenSearchClientTypes.EBSOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EBSEnabled"].write(value.ebsEnabled)
+        try writer["Iops"].write(value.iops)
+        try writer["Throughput"].write(value.throughput)
+        try writer["VolumeSize"].write(value.volumeSize)
+        try writer["VolumeType"].write(value.volumeType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EBSOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.EBSOptions()
+        value.ebsEnabled = try reader["EBSEnabled"].readIfPresent()
+        value.volumeType = try reader["VolumeType"].readIfPresent()
+        value.volumeSize = try reader["VolumeSize"].readIfPresent()
+        value.iops = try reader["Iops"].readIfPresent()
+        value.throughput = try reader["Throughput"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.EBSOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EBSOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.EBSOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.EBSOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.EncryptionAtRestOptions {
+
+    static func write(value: OpenSearchClientTypes.EncryptionAtRestOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["EncryptionMode"].write(value.encryptionMode)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EncryptionAtRestOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.EncryptionAtRestOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.encryptionMode = try reader["EncryptionMode"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.EncryptionAtRestOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EncryptionAtRestOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.EncryptionAtRestOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.EncryptionAtRestOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.EngineModeStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EngineModeStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.EngineModeStatus()
+        value.options = try reader["Options"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.EnvironmentInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.EnvironmentInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.EnvironmentInfo()
+        value.availabilityZoneInformation = try reader["AvailabilityZoneInformation"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.AvailabilityZoneInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ErrorDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ErrorDetails()
+        value.errorType = try reader["ErrorType"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ExportOptions {
+
+    static func write(value: OpenSearchClientTypes.ExportOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["includeReferencesDeep"].write(value.includeReferencesDeep)
+        try writer["objects"].writeList(value.objects, memberWritingClosure: OpenSearchClientTypes.SavedObjectIdentifier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension OpenSearchClientTypes.Filter {
+
+    static func write(value: OpenSearchClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension OpenSearchClientTypes.IAMFederationOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.IAMFederationOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["RolesKey"].write(value.rolesKey)
+        try writer["SubjectKey"].write(value.subjectKey)
+    }
+}
+
+extension OpenSearchClientTypes.IAMFederationOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IAMFederationOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IAMFederationOptionsOutput()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.subjectKey = try reader["SubjectKey"].readIfPresent()
+        value.rolesKey = try reader["RolesKey"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IamIdentityCenterOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IamIdentityCenterOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IamIdentityCenterOptions()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.iamIdentityCenterInstanceArn = try reader["iamIdentityCenterInstanceArn"].readIfPresent()
+        value.iamRoleForIdentityCenterApplicationArn = try reader["iamRoleForIdentityCenterApplicationArn"].readIfPresent()
+        value.iamIdentityCenterApplicationArn = try reader["iamIdentityCenterApplicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IamIdentityCenterOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.IamIdentityCenterOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["iamIdentityCenterInstanceArn"].write(value.iamIdentityCenterInstanceArn)
+        try writer["iamRoleForIdentityCenterApplicationArn"].write(value.iamRoleForIdentityCenterApplicationArn)
+    }
+}
+
+extension OpenSearchClientTypes.IdentityCenterOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IdentityCenterOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IdentityCenterOptions()
+        value.enabledAPIAccess = try reader["EnabledAPIAccess"].readIfPresent()
+        value.identityCenterInstanceARN = try reader["IdentityCenterInstanceARN"].readIfPresent()
+        value.identityCenterInstanceRegion = try reader["IdentityCenterInstanceRegion"].readIfPresent()
+        value.subjectKey = try reader["SubjectKey"].readIfPresent()
+        value.rolesKey = try reader["RolesKey"].readIfPresent()
+        value.identityCenterApplicationARN = try reader["IdentityCenterApplicationARN"].readIfPresent()
+        value.identityStoreId = try reader["IdentityStoreId"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IdentityCenterOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.IdentityCenterOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EnabledAPIAccess"].write(value.enabledAPIAccess)
+        try writer["IdentityCenterInstanceARN"].write(value.identityCenterInstanceARN)
+        try writer["IdentityCenterInstanceRegion"].write(value.identityCenterInstanceRegion)
+        try writer["RolesKey"].write(value.rolesKey)
+        try writer["SubjectKey"].write(value.subjectKey)
+    }
+}
+
+extension OpenSearchClientTypes.IdentityCenterOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IdentityCenterOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IdentityCenterOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.IdentityCenterOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.InboundConnection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InboundConnection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.InboundConnection()
+        value.localDomainInfo = try reader["LocalDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
+        value.remoteDomainInfo = try reader["RemoteDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
+        value.connectionId = try reader["ConnectionId"].readIfPresent()
+        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: OpenSearchClientTypes.InboundConnectionStatus.read(from:))
+        value.connectionMode = try reader["ConnectionMode"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.InboundConnectionStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InboundConnectionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.InboundConnectionStatus()
+        value.statusCode = try reader["StatusCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.Insight {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.Insight {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.Insight()
+        value.insightId = try reader["InsightId"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.priority = try reader["Priority"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updateTime = try reader["UpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isExperimental = try reader["IsExperimental"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.InsightEntity {
+
+    static func write(value: OpenSearchClientTypes.InsightEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["Value"].write(value.value)
+    }
+}
+
+extension OpenSearchClientTypes.InsightFeedbackEntity {
+
+    static func write(value: OpenSearchClientTypes.InsightFeedbackEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["Value"].write(value.value)
+    }
+}
+
+extension OpenSearchClientTypes.InsightField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InsightField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.InsightField()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.InsightTimeRange {
+
+    static func write(value: OpenSearchClientTypes.InsightTimeRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["From"].write(value.from)
+        try writer["To"].write(value.to)
+    }
+}
+
+extension OpenSearchClientTypes.InstanceCountLimits {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InstanceCountLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.InstanceCountLimits()
+        value.minimumInstanceCount = try reader["MinimumInstanceCount"].readIfPresent() ?? 0
+        value.maximumInstanceCount = try reader["MaximumInstanceCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.InstanceLimits {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InstanceLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.InstanceLimits()
+        value.instanceCountLimits = try reader["InstanceCountLimits"].readIfPresent(with: OpenSearchClientTypes.InstanceCountLimits.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.InstanceTypeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InstanceTypeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.InstanceTypeDetails()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.encryptionEnabled = try reader["EncryptionEnabled"].readIfPresent()
+        value.cognitoEnabled = try reader["CognitoEnabled"].readIfPresent()
+        value.appLogsEnabled = try reader["AppLogsEnabled"].readIfPresent()
+        value.advancedSecurityEnabled = try reader["AdvancedSecurityEnabled"].readIfPresent()
+        value.warmEnabled = try reader["WarmEnabled"].readIfPresent()
+        value.instanceRole = try reader["InstanceRole"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.availabilityZones = try reader["AvailabilityZones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.IPAddressTypeStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.IPAddressTypeStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.IPAddressTypeStatus()
+        value.options = try reader["Options"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.JWTOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.JWTOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["JwksUrl"].write(value.jwksUrl)
+        try writer["PublicKey"].write(value.publicKey)
+        try writer["RolesKey"].write(value.rolesKey)
+        try writer["SubjectKey"].write(value.subjectKey)
+    }
+}
+
+extension OpenSearchClientTypes.JWTOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.JWTOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.JWTOptionsOutput()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.subjectKey = try reader["SubjectKey"].readIfPresent()
+        value.rolesKey = try reader["RolesKey"].readIfPresent()
+        value.jwksUrl = try reader["JwksUrl"].readIfPresent()
+        value.publicKey = try reader["PublicKey"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.KeyStoreAccessOption {
+
+    static func write(value: OpenSearchClientTypes.KeyStoreAccessOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KeyAccessRoleArn"].write(value.keyAccessRoleArn)
+        try writer["KeyStoreAccessEnabled"].write(value.keyStoreAccessEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.KeyStoreAccessOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.KeyStoreAccessOption()
+        value.keyAccessRoleArn = try reader["KeyAccessRoleArn"].readIfPresent()
+        value.keyStoreAccessEnabled = try reader["KeyStoreAccessEnabled"].readIfPresent() ?? false
         return value
     }
 }
@@ -13633,74 +17778,441 @@ extension OpenSearchClientTypes.Limits {
     }
 }
 
-extension OpenSearchClientTypes.AdditionalLimit {
+extension OpenSearchClientTypes.LogPublishingOption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.AdditionalLimit {
+    static func write(value: OpenSearchClientTypes.LogPublishingOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CloudWatchLogsLogGroupArn"].write(value.cloudWatchLogsLogGroupArn)
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.LogPublishingOption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.AdditionalLimit()
-        value.limitName = try reader["LimitName"].readIfPresent()
-        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OpenSearchClientTypes.LogPublishingOption()
+        value.cloudWatchLogsLogGroupArn = try reader["CloudWatchLogsLogGroupArn"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.InstanceLimits {
+extension OpenSearchClientTypes.LogPublishingOptionsStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InstanceLimits {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.LogPublishingOptionsStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.InstanceLimits()
-        value.instanceCountLimits = try reader["InstanceCountLimits"].readIfPresent(with: OpenSearchClientTypes.InstanceCountLimits.read(from:))
+        var value = OpenSearchClientTypes.LogPublishingOptionsStatus()
+        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: OpenSearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.InstanceCountLimits {
+extension OpenSearchClientTypes.MasterUserOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InstanceCountLimits {
+    static func write(value: OpenSearchClientTypes.MasterUserOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MasterUserARN"].write(value.masterUserARN)
+        try writer["MasterUserName"].write(value.masterUserName)
+        try writer["MasterUserPassword"].write(value.masterUserPassword)
+    }
+}
+
+extension OpenSearchClientTypes.MigrationError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.MigrationError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.InstanceCountLimits()
-        value.minimumInstanceCount = try reader["MinimumInstanceCount"].readIfPresent() ?? 0
-        value.maximumInstanceCount = try reader["MaximumInstanceCount"].readIfPresent() ?? 0
+        var value = OpenSearchClientTypes.MigrationError()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.StorageType {
+extension OpenSearchClientTypes.MigrationOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.StorageType {
+    static func write(value: OpenSearchClientTypes.MigrationOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["conflictResolution"].write(value.conflictResolution)
+        try writer["exportOptions"].write(value.exportOptions, with: OpenSearchClientTypes.ExportOptions.write(value:to:))
+        try writer["source"].write(value.source, with: OpenSearchClientTypes.MigrationSource.write(value:to:))
+        try writer["workspace"].write(value.workspace, with: OpenSearchClientTypes.MigrationWorkspace.write(value:to:))
+    }
+}
+
+extension OpenSearchClientTypes.MigrationSource {
+
+    static func write(value: OpenSearchClientTypes.MigrationSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datasourceArn"].write(value.datasourceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.MigrationSource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.StorageType()
-        value.storageTypeName = try reader["StorageTypeName"].readIfPresent()
-        value.storageSubTypeName = try reader["StorageSubTypeName"].readIfPresent()
-        value.storageTypeLimits = try reader["StorageTypeLimits"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.StorageTypeLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OpenSearchClientTypes.MigrationSource()
+        value.datasourceArn = try reader["datasourceArn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension OpenSearchClientTypes.StorageTypeLimit {
+extension OpenSearchClientTypes.MigrationSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.StorageTypeLimit {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.MigrationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.StorageTypeLimit()
-        value.limitName = try reader["LimitName"].readIfPresent()
-        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OpenSearchClientTypes.MigrationSummary()
+        value.migrationId = try reader["migrationId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.applicationId = try reader["applicationId"].readIfPresent()
+        value.source = try reader["source"].readIfPresent(with: OpenSearchClientTypes.MigrationSource.read(from:))
+        value.exportedCount = try reader["exportedCount"].readIfPresent() ?? 0
+        value.importedCount = try reader["importedCount"].readIfPresent() ?? 0
+        value.error = try reader["error"].readIfPresent(with: OpenSearchClientTypes.MigrationError.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension OpenSearchClientTypes.ReservedInstanceOffering {
+extension OpenSearchClientTypes.MigrationWorkspace {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ReservedInstanceOffering {
+    static func write(value: OpenSearchClientTypes.MigrationWorkspace?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createWorkspace"].write(value.createWorkspace)
+        try writer["name"].write(value.name)
+        try writer["type"].write(value.type)
+        try writer["workspaceId"].write(value.workspaceId)
+    }
+}
+
+extension OpenSearchClientTypes.ModifyingProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ModifyingProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ReservedInstanceOffering()
-        value.reservedInstanceOfferingId = try reader["ReservedInstanceOfferingId"].readIfPresent()
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.fixedPrice = try reader["FixedPrice"].readIfPresent()
-        value.usagePrice = try reader["UsagePrice"].readIfPresent()
-        value.currencyCode = try reader["CurrencyCode"].readIfPresent()
-        value.paymentOption = try reader["PaymentOption"].readIfPresent()
-        value.recurringCharges = try reader["RecurringCharges"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.RecurringCharge.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OpenSearchClientTypes.ModifyingProperties()
+        value.name = try reader["Name"].readIfPresent()
+        value.activeValue = try reader["ActiveValue"].readIfPresent()
+        value.pendingValue = try reader["PendingValue"].readIfPresent()
+        value.valueType = try reader["ValueType"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredState"].write(value.desiredState)
+    }
+}
+
+extension OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsOutput()
+        value.desiredState = try reader["DesiredState"].readIfPresent()
+        value.currentState = try reader["CurrentState"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.NodeConfig {
+
+    static func write(value: OpenSearchClientTypes.NodeConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Count"].write(value.count)
+        try writer["Enabled"].write(value.enabled)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.NodeConfig()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.count = try reader["Count"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.NodeOption {
+
+    static func write(value: OpenSearchClientTypes.NodeOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NodeConfig"].write(value.nodeConfig, with: OpenSearchClientTypes.NodeConfig.write(value:to:))
+        try writer["NodeType"].write(value.nodeType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.NodeOption()
+        value.nodeType = try reader["NodeType"].readIfPresent()
+        value.nodeConfig = try reader["NodeConfig"].readIfPresent(with: OpenSearchClientTypes.NodeConfig.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.NodeToNodeEncryptionOptions {
+
+    static func write(value: OpenSearchClientTypes.NodeToNodeEncryptionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeToNodeEncryptionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.NodeToNodeEncryptionOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.NodeToNodeEncryptionOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.OffPeakWindow {
+
+    static func write(value: OpenSearchClientTypes.OffPeakWindow?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WindowStartTime"].write(value.windowStartTime, with: OpenSearchClientTypes.WindowStartTime.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OffPeakWindow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.OffPeakWindow()
+        value.windowStartTime = try reader["WindowStartTime"].readIfPresent(with: OpenSearchClientTypes.WindowStartTime.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.OffPeakWindowOptions {
+
+    static func write(value: OpenSearchClientTypes.OffPeakWindowOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["OffPeakWindow"].write(value.offPeakWindow, with: OpenSearchClientTypes.OffPeakWindow.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OffPeakWindowOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.OffPeakWindowOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.offPeakWindow = try reader["OffPeakWindow"].readIfPresent(with: OpenSearchClientTypes.OffPeakWindow.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.OffPeakWindowOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OffPeakWindowOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.OffPeakWindowOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.OffPeakWindowOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.OptionStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OptionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.OptionStatus()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.OutboundConnection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OutboundConnection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.OutboundConnection()
+        value.localDomainInfo = try reader["LocalDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
+        value.remoteDomainInfo = try reader["RemoteDomainInfo"].readIfPresent(with: OpenSearchClientTypes.DomainInformationContainer.read(from:))
+        value.connectionId = try reader["ConnectionId"].readIfPresent()
+        value.connectionAlias = try reader["ConnectionAlias"].readIfPresent()
+        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: OpenSearchClientTypes.OutboundConnectionStatus.read(from:))
+        value.connectionMode = try reader["ConnectionMode"].readIfPresent()
+        value.connectionProperties = try reader["ConnectionProperties"].readIfPresent(with: OpenSearchClientTypes.ConnectionProperties.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.OutboundConnectionStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.OutboundConnectionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.OutboundConnectionStatus()
+        value.statusCode = try reader["StatusCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PackageAssociationConfiguration {
+
+    static func write(value: OpenSearchClientTypes.PackageAssociationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KeyStoreAccessOption"].write(value.keyStoreAccessOption, with: OpenSearchClientTypes.KeyStoreAccessOption.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageAssociationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PackageAssociationConfiguration()
+        value.keyStoreAccessOption = try reader["KeyStoreAccessOption"].readIfPresent(with: OpenSearchClientTypes.KeyStoreAccessOption.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PackageConfiguration {
+
+    static func write(value: OpenSearchClientTypes.PackageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConfigurationRequirement"].write(value.configurationRequirement)
+        try writer["LicenseFilepath"].write(value.licenseFilepath)
+        try writer["LicenseRequirement"].write(value.licenseRequirement)
+        try writer["RequiresRestartForConfigurationUpdate"].write(value.requiresRestartForConfigurationUpdate)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PackageConfiguration()
+        value.licenseRequirement = try reader["LicenseRequirement"].readIfPresent() ?? .sdkUnknown("")
+        value.licenseFilepath = try reader["LicenseFilepath"].readIfPresent()
+        value.configurationRequirement = try reader["ConfigurationRequirement"].readIfPresent() ?? .sdkUnknown("")
+        value.requiresRestartForConfigurationUpdate = try reader["RequiresRestartForConfigurationUpdate"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PackageDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PackageDetails()
+        value.packageID = try reader["PackageID"].readIfPresent()
+        value.packageName = try reader["PackageName"].readIfPresent()
+        value.packageType = try reader["PackageType"].readIfPresent()
+        value.packageDescription = try reader["PackageDescription"].readIfPresent()
+        value.packageStatus = try reader["PackageStatus"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.availablePackageVersion = try reader["AvailablePackageVersion"].readIfPresent()
+        value.errorDetails = try reader["ErrorDetails"].readIfPresent(with: OpenSearchClientTypes.ErrorDetails.read(from:))
+        value.engineVersion = try reader["EngineVersion"].readIfPresent()
+        value.availablePluginProperties = try reader["AvailablePluginProperties"].readIfPresent(with: OpenSearchClientTypes.PluginProperties.read(from:))
+        value.availablePackageConfiguration = try reader["AvailablePackageConfiguration"].readIfPresent(with: OpenSearchClientTypes.PackageConfiguration.read(from:))
+        value.allowListedUserList = try reader["AllowListedUserList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.packageOwner = try reader["PackageOwner"].readIfPresent()
+        value.packageVendingOptions = try reader["PackageVendingOptions"].readIfPresent(with: OpenSearchClientTypes.PackageVendingOptions.read(from:))
+        value.packageEncryptionOptions = try reader["PackageEncryptionOptions"].readIfPresent(with: OpenSearchClientTypes.PackageEncryptionOptions.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PackageDetailsForAssociation {
+
+    static func write(value: OpenSearchClientTypes.PackageDetailsForAssociation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssociationConfiguration"].write(value.associationConfiguration, with: OpenSearchClientTypes.PackageAssociationConfiguration.write(value:to:))
+        try writer["PackageID"].write(value.packageID)
+        try writer["PrerequisitePackageIDList"].writeList(value.prerequisitePackageIDList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension OpenSearchClientTypes.PackageEncryptionOptions {
+
+    static func write(value: OpenSearchClientTypes.PackageEncryptionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EncryptionEnabled"].write(value.encryptionEnabled)
+        try writer["KmsKeyIdentifier"].write(value.kmsKeyIdentifier)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageEncryptionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PackageEncryptionOptions()
+        value.kmsKeyIdentifier = try reader["KmsKeyIdentifier"].readIfPresent()
+        value.encryptionEnabled = try reader["EncryptionEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PackageSource {
+
+    static func write(value: OpenSearchClientTypes.PackageSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3BucketName"].write(value.s3BucketName)
+        try writer["S3Key"].write(value.s3Key)
+    }
+}
+
+extension OpenSearchClientTypes.PackageVendingOptions {
+
+    static func write(value: OpenSearchClientTypes.PackageVendingOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["VendingEnabled"].write(value.vendingEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageVendingOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PackageVendingOptions()
+        value.vendingEnabled = try reader["VendingEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PackageVersionHistory {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageVersionHistory {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PackageVersionHistory()
+        value.packageVersion = try reader["PackageVersion"].readIfPresent()
+        value.commitMessage = try reader["CommitMessage"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.pluginProperties = try reader["PluginProperties"].readIfPresent(with: OpenSearchClientTypes.PluginProperties.read(from:))
+        value.packageConfiguration = try reader["PackageConfiguration"].readIfPresent(with: OpenSearchClientTypes.PackageConfiguration.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PluginProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PluginProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PluginProperties()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
+        value.className = try reader["ClassName"].readIfPresent()
+        value.uncompressedSizeInBytes = try reader["UncompressedSizeInBytes"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.PrometheusDirectQueryDataSource {
+
+    static func write(value: OpenSearchClientTypes.PrometheusDirectQueryDataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["WorkspaceArn"].write(value.workspaceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PrometheusDirectQueryDataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.PrometheusDirectQueryDataSource()
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        value.workspaceArn = try reader["WorkspaceArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -13739,50 +18251,33 @@ extension OpenSearchClientTypes.ReservedInstance {
     }
 }
 
-extension OpenSearchClientTypes.VpcEndpointError {
+extension OpenSearchClientTypes.ReservedInstanceOffering {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VpcEndpointError {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ReservedInstanceOffering {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.VpcEndpointError()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        var value = OpenSearchClientTypes.ReservedInstanceOffering()
+        value.reservedInstanceOfferingId = try reader["ReservedInstanceOfferingId"].readIfPresent()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.fixedPrice = try reader["FixedPrice"].readIfPresent()
+        value.usagePrice = try reader["UsagePrice"].readIfPresent()
+        value.currencyCode = try reader["CurrencyCode"].readIfPresent()
+        value.paymentOption = try reader["PaymentOption"].readIfPresent()
+        value.recurringCharges = try reader["RecurringCharges"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.RecurringCharge.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension OpenSearchClientTypes.CompatibleVersionsMap {
+extension OpenSearchClientTypes.RollbackServiceSoftwareOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.CompatibleVersionsMap {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.RollbackServiceSoftwareOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.CompatibleVersionsMap()
-        value.sourceVersion = try reader["SourceVersion"].readIfPresent()
-        value.targetVersions = try reader["TargetVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OpenSearchClientTypes.RollbackServiceSoftwareOptions()
+        value.currentVersion = try reader["CurrentVersion"].readIfPresent()
+        value.newVersion = try reader["NewVersion"].readIfPresent()
+        value.rollbackAvailable = try reader["RollbackAvailable"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
         return value
-    }
-}
-
-extension OpenSearchClientTypes.DataSourceType {
-
-    static func write(value: OpenSearchClientTypes.DataSourceType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .s3gluedatacatalog(s3gluedatacatalog):
-                try writer["S3GlueDataCatalog"].write(s3gluedatacatalog, with: OpenSearchClientTypes.S3GlueDataCatalog.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSourceType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "S3GlueDataCatalog":
-                return .s3gluedatacatalog(try reader["S3GlueDataCatalog"].read(with: OpenSearchClientTypes.S3GlueDataCatalog.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
     }
 }
 
@@ -13801,15 +18296,258 @@ extension OpenSearchClientTypes.S3GlueDataCatalog {
     }
 }
 
-extension OpenSearchClientTypes.PackageVersionHistory {
+extension OpenSearchClientTypes.S3VectorsEngine {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.PackageVersionHistory {
+    static func write(value: OpenSearchClientTypes.S3VectorsEngine?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.S3VectorsEngine {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.PackageVersionHistory()
-        value.packageVersion = try reader["PackageVersion"].readIfPresent()
-        value.commitMessage = try reader["CommitMessage"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.pluginProperties = try reader["PluginProperties"].readIfPresent(with: OpenSearchClientTypes.PluginProperties.read(from:))
+        var value = OpenSearchClientTypes.S3VectorsEngine()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SAMLIdp {
+
+    static func write(value: OpenSearchClientTypes.SAMLIdp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId)
+        try writer["MetadataContent"].write(value.metadataContent)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SAMLIdp {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SAMLIdp()
+        value.metadataContent = try reader["MetadataContent"].readIfPresent() ?? ""
+        value.entityId = try reader["EntityId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SAMLOptionsInput {
+
+    static func write(value: OpenSearchClientTypes.SAMLOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["Idp"].write(value.idp, with: OpenSearchClientTypes.SAMLIdp.write(value:to:))
+        try writer["MasterBackendRole"].write(value.masterBackendRole)
+        try writer["MasterUserName"].write(value.masterUserName)
+        try writer["RolesKey"].write(value.rolesKey)
+        try writer["SessionTimeoutMinutes"].write(value.sessionTimeoutMinutes)
+        try writer["SubjectKey"].write(value.subjectKey)
+    }
+}
+
+extension OpenSearchClientTypes.SAMLOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SAMLOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SAMLOptionsOutput()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.idp = try reader["Idp"].readIfPresent(with: OpenSearchClientTypes.SAMLIdp.read(from:))
+        value.subjectKey = try reader["SubjectKey"].readIfPresent()
+        value.rolesKey = try reader["RolesKey"].readIfPresent()
+        value.sessionTimeoutMinutes = try reader["SessionTimeoutMinutes"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SavedObjectIdentifier {
+
+    static func write(value: OpenSearchClientTypes.SavedObjectIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension OpenSearchClientTypes.ScheduledAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ScheduledAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ScheduledAction()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.severity = try reader["Severity"].readIfPresent() ?? .sdkUnknown("")
+        value.scheduledTime = try reader["ScheduledTime"].readIfPresent() ?? 0
+        value.description = try reader["Description"].readIfPresent()
+        value.scheduledBy = try reader["ScheduledBy"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.mandatory = try reader["Mandatory"].readIfPresent()
+        value.cancellable = try reader["Cancellable"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ScheduledAutoTuneDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ScheduledAutoTuneDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ScheduledAutoTuneDetails()
+        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.actionType = try reader["ActionType"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent()
+        value.severity = try reader["Severity"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SecurityLakeDirectQueryDataSource {
+
+    static func write(value: OpenSearchClientTypes.SecurityLakeDirectQueryDataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RoleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SecurityLakeDirectQueryDataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SecurityLakeDirectQueryDataSource()
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ServerlessVectorAcceleration {
+
+    static func write(value: OpenSearchClientTypes.ServerlessVectorAcceleration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ServerlessVectorAcceleration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ServerlessVectorAcceleration()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ServiceOptions {
+
+    static func write(value: OpenSearchClientTypes.ServiceOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SupportedRegions"].writeList(value.supportedRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ServiceOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ServiceOptions()
+        value.supportedRegions = try reader["SupportedRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.ServiceSoftwareOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ServiceSoftwareOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ServiceSoftwareOptions()
+        value.currentVersion = try reader["CurrentVersion"].readIfPresent()
+        value.newVersion = try reader["NewVersion"].readIfPresent()
+        value.updateAvailable = try reader["UpdateAvailable"].readIfPresent()
+        value.cancellable = try reader["Cancellable"].readIfPresent()
+        value.updateStatus = try reader["UpdateStatus"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.automatedUpdateDate = try reader["AutomatedUpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.optionalDeployment = try reader["OptionalDeployment"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SnapshotOptions {
+
+    static func write(value: OpenSearchClientTypes.SnapshotOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutomatedSnapshotStartHour"].write(value.automatedSnapshotStartHour)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SnapshotOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SnapshotOptions()
+        value.automatedSnapshotStartHour = try reader["AutomatedSnapshotStartHour"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SnapshotOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SnapshotOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SnapshotOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.SnapshotOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SoftwareUpdateOptions {
+
+    static func write(value: OpenSearchClientTypes.SoftwareUpdateOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutoSoftwareUpdateEnabled"].write(value.autoSoftwareUpdateEnabled)
+        try writer["UseLatestServiceSoftwareForBlueGreen"].write(value.useLatestServiceSoftwareForBlueGreen)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SoftwareUpdateOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SoftwareUpdateOptions()
+        value.autoSoftwareUpdateEnabled = try reader["AutoSoftwareUpdateEnabled"].readIfPresent()
+        value.useLatestServiceSoftwareForBlueGreen = try reader["UseLatestServiceSoftwareForBlueGreen"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.SoftwareUpdateOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.SoftwareUpdateOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.SoftwareUpdateOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.SoftwareUpdateOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.StorageType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.StorageType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.StorageType()
+        value.storageTypeName = try reader["StorageTypeName"].readIfPresent()
+        value.storageSubTypeName = try reader["StorageSubTypeName"].readIfPresent()
+        value.storageTypeLimits = try reader["StorageTypeLimits"].readListIfPresent(memberReadingClosure: OpenSearchClientTypes.StorageTypeLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.StorageTypeLimit {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.StorageTypeLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.StorageTypeLimit()
+        value.limitName = try reader["LimitName"].readIfPresent()
+        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.Tag {
+
+    static func write(value: OpenSearchClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
         return value
     }
 }
@@ -13840,105 +18578,102 @@ extension OpenSearchClientTypes.UpgradeStepItem {
     }
 }
 
-extension OpenSearchClientTypes.ApplicationSummary {
+extension OpenSearchClientTypes.UseCaseStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ApplicationSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.UseCaseStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ApplicationSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.endpoint = try reader["endpoint"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = OpenSearchClientTypes.UseCaseStatus()
+        value.options = try reader["Options"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.DataSourceDetails {
+extension OpenSearchClientTypes.ValidationFailure {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DataSourceDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ValidationFailure {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DataSourceDetails()
-        value.dataSourceType = try reader["DataSourceType"].readIfPresent(with: OpenSearchClientTypes.DataSourceType.read(from:))
-        value.name = try reader["Name"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
+        var value = OpenSearchClientTypes.ValidationFailure()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.severity = try reader["Severity"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.DomainMaintenanceDetails {
+extension OpenSearchClientTypes.VersionStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainMaintenanceDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VersionStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DomainMaintenanceDetails()
-        value.maintenanceId = try reader["MaintenanceId"].readIfPresent()
-        value.domainName = try reader["DomainName"].readIfPresent()
-        value.action = try reader["Action"].readIfPresent()
-        value.nodeId = try reader["NodeId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = OpenSearchClientTypes.VersionStatus()
+        value.options = try reader["Options"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.DomainInfo {
+extension OpenSearchClientTypes.VPCDerivedInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.DomainInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VPCDerivedInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.DomainInfo()
-        value.domainName = try reader["DomainName"].readIfPresent()
-        value.engineType = try reader["EngineType"].readIfPresent()
-        return value
-    }
-}
-
-extension OpenSearchClientTypes.InstanceTypeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.InstanceTypeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.InstanceTypeDetails()
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.encryptionEnabled = try reader["EncryptionEnabled"].readIfPresent()
-        value.cognitoEnabled = try reader["CognitoEnabled"].readIfPresent()
-        value.appLogsEnabled = try reader["AppLogsEnabled"].readIfPresent()
-        value.advancedSecurityEnabled = try reader["AdvancedSecurityEnabled"].readIfPresent()
-        value.warmEnabled = try reader["WarmEnabled"].readIfPresent()
-        value.instanceRole = try reader["InstanceRole"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OpenSearchClientTypes.VPCDerivedInfo()
+        value.vpcId = try reader["VPCId"].readIfPresent()
+        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.availabilityZones = try reader["AvailabilityZones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.egressEnabled = try reader["EgressEnabled"].readIfPresent()
         return value
     }
 }
 
-extension OpenSearchClientTypes.ScheduledAction {
+extension OpenSearchClientTypes.VPCDerivedInfoStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ScheduledAction {
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VPCDerivedInfoStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OpenSearchClientTypes.ScheduledAction()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.severity = try reader["Severity"].readIfPresent() ?? .sdkUnknown("")
-        value.scheduledTime = try reader["ScheduledTime"].readIfPresent() ?? 0
-        value.description = try reader["Description"].readIfPresent()
-        value.scheduledBy = try reader["ScheduledBy"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.mandatory = try reader["Mandatory"].readIfPresent()
-        value.cancellable = try reader["Cancellable"].readIfPresent()
+        var value = OpenSearchClientTypes.VPCDerivedInfoStatus()
+        value.options = try reader["Options"].readIfPresent(with: OpenSearchClientTypes.VPCDerivedInfo.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: OpenSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension OpenSearchClientTypes.IamIdentityCenterOptionsInput {
+extension OpenSearchClientTypes.VpcEndpoint {
 
-    static func write(value: OpenSearchClientTypes.IamIdentityCenterOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["iamIdentityCenterInstanceArn"].write(value.iamIdentityCenterInstanceArn)
-        try writer["iamRoleForIdentityCenterApplicationArn"].write(value.iamRoleForIdentityCenterApplicationArn)
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VpcEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.VpcEndpoint()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
+        value.domainArn = try reader["DomainArn"].readIfPresent()
+        value.vpcOptions = try reader["VpcOptions"].readIfPresent(with: OpenSearchClientTypes.VPCDerivedInfo.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.VpcEndpointError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VpcEndpointError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.VpcEndpointError()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension OpenSearchClientTypes.VpcEndpointSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.VpcEndpointSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.VpcEndpointSummary()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
+        value.domainArn = try reader["DomainArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
     }
 }
 
@@ -13946,120 +18681,50 @@ extension OpenSearchClientTypes.VPCOptions {
 
     static func write(value: OpenSearchClientTypes.VPCOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["EgressEnabled"].write(value.egressEnabled)
         try writer["SecurityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["SubnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension OpenSearchClientTypes.AdvancedSecurityOptionsInput {
+extension OpenSearchClientTypes.WindowStartTime {
 
-    static func write(value: OpenSearchClientTypes.AdvancedSecurityOptionsInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.WindowStartTime?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AnonymousAuthEnabled"].write(value.anonymousAuthEnabled)
-        try writer["Enabled"].write(value.enabled)
-        try writer["InternalUserDatabaseEnabled"].write(value.internalUserDatabaseEnabled)
-        try writer["JWTOptions"].write(value.jwtOptions, with: OpenSearchClientTypes.JWTOptionsInput.write(value:to:))
-        try writer["MasterUserOptions"].write(value.masterUserOptions, with: OpenSearchClientTypes.MasterUserOptions.write(value:to:))
-        try writer["SAMLOptions"].write(value.samlOptions, with: OpenSearchClientTypes.SAMLOptionsInput.write(value:to:))
+        try writer["Hours"].write(value.hours)
+        try writer["Minutes"].write(value.minutes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.WindowStartTime {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.WindowStartTime()
+        value.hours = try reader["Hours"].readIfPresent() ?? 0
+        value.minutes = try reader["Minutes"].readIfPresent() ?? 0
+        return value
     }
 }
 
-extension OpenSearchClientTypes.JWTOptionsInput {
+extension OpenSearchClientTypes.WorkspaceConfigurationInput {
 
-    static func write(value: OpenSearchClientTypes.JWTOptionsInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.WorkspaceConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["PublicKey"].write(value.publicKey)
-        try writer["RolesKey"].write(value.rolesKey)
-        try writer["SubjectKey"].write(value.subjectKey)
+        try writer["name"].write(value.name)
+        try writer["workspaceType"].write(value.workspaceType)
     }
 }
 
-extension OpenSearchClientTypes.SAMLOptionsInput {
+extension OpenSearchClientTypes.ZoneAwarenessConfig {
 
-    static func write(value: OpenSearchClientTypes.SAMLOptionsInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OpenSearchClientTypes.ZoneAwarenessConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["Idp"].write(value.idp, with: OpenSearchClientTypes.SAMLIdp.write(value:to:))
-        try writer["MasterBackendRole"].write(value.masterBackendRole)
-        try writer["MasterUserName"].write(value.masterUserName)
-        try writer["RolesKey"].write(value.rolesKey)
-        try writer["SessionTimeoutMinutes"].write(value.sessionTimeoutMinutes)
-        try writer["SubjectKey"].write(value.subjectKey)
+        try writer["AvailabilityZoneCount"].write(value.availabilityZoneCount)
     }
-}
 
-extension OpenSearchClientTypes.MasterUserOptions {
-
-    static func write(value: OpenSearchClientTypes.MasterUserOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MasterUserARN"].write(value.masterUserARN)
-        try writer["MasterUserName"].write(value.masterUserName)
-        try writer["MasterUserPassword"].write(value.masterUserPassword)
-    }
-}
-
-extension OpenSearchClientTypes.IdentityCenterOptionsInput {
-
-    static func write(value: OpenSearchClientTypes.IdentityCenterOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EnabledAPIAccess"].write(value.enabledAPIAccess)
-        try writer["IdentityCenterInstanceARN"].write(value.identityCenterInstanceARN)
-        try writer["RolesKey"].write(value.rolesKey)
-        try writer["SubjectKey"].write(value.subjectKey)
-    }
-}
-
-extension OpenSearchClientTypes.AutoTuneOptionsInput {
-
-    static func write(value: OpenSearchClientTypes.AutoTuneOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DesiredState"].write(value.desiredState)
-        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: OpenSearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["UseOffPeakWindow"].write(value.useOffPeakWindow)
-    }
-}
-
-extension OpenSearchClientTypes.AIMLOptionsInput {
-
-    static func write(value: OpenSearchClientTypes.AIMLOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["NaturalLanguageQueryGenerationOptions"].write(value.naturalLanguageQueryGenerationOptions, with: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput.write(value:to:))
-    }
-}
-
-extension OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput {
-
-    static func write(value: OpenSearchClientTypes.NaturalLanguageQueryGenerationOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DesiredState"].write(value.desiredState)
-    }
-}
-
-extension OpenSearchClientTypes.PackageSource {
-
-    static func write(value: OpenSearchClientTypes.PackageSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3BucketName"].write(value.s3BucketName)
-        try writer["S3Key"].write(value.s3Key)
-    }
-}
-
-extension OpenSearchClientTypes.Filter {
-
-    static func write(value: OpenSearchClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension OpenSearchClientTypes.DescribePackagesFilter {
-
-    static func write(value: OpenSearchClientTypes.DescribePackagesFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].writeList(value.value, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> OpenSearchClientTypes.ZoneAwarenessConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OpenSearchClientTypes.ZoneAwarenessConfig()
+        value.availabilityZoneCount = try reader["AvailabilityZoneCount"].readIfPresent()
+        return value
     }
 }
 

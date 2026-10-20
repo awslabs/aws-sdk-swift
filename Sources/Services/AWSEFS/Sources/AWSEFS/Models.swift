@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
@@ -81,9 +81,9 @@ public struct UntagResourceOutput: Swift.Sendable {
 }
 
 /// Returned if the access point that you are trying to create already exists, with the creation token you provided in the request.
-public struct AccessPointAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessPointAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var accessPointId: Swift.String? = nil
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
@@ -98,16 +98,15 @@ public struct AccessPointAlreadyExists: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         accessPointId: Swift.String? = nil,
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.accessPointId = accessPointId
         self.properties.errorCode = errorCode
         self.properties.message = message
@@ -172,8 +171,7 @@ extension EFSClientTypes {
             gid: Swift.Int? = nil,
             secondaryGids: [Swift.Int]? = nil,
             uid: Swift.Int? = nil
-        )
-        {
+        ) {
             self.gid = gid
             self.secondaryGids = secondaryGids
             self.uid = uid
@@ -199,8 +197,7 @@ extension EFSClientTypes {
             ownerGid: Swift.Int? = nil,
             ownerUid: Swift.Int? = nil,
             permissions: Swift.String? = nil
-        )
-        {
+        ) {
             self.ownerGid = ownerGid
             self.ownerUid = ownerUid
             self.permissions = permissions
@@ -210,7 +207,7 @@ extension EFSClientTypes {
 
 extension EFSClientTypes {
 
-    /// Specifies the directory on the Amazon EFS file system that the access point provides access to. The access point exposes the specified file system path as the root directory of your file system to applications using the access point. NFS clients using the access point can only access data in the access point's RootDirectory and it's subdirectories.
+    /// Specifies the directory on the Amazon EFS file system that the access point provides access to. The access point exposes the specified file system path as the root directory of your file system to applications using the access point. NFS clients using the access point can only access data in the access point's RootDirectory and its subdirectories.
     public struct RootDirectory: Swift.Sendable {
         /// (Optional) Specifies the POSIX IDs and permissions to apply to the access point's RootDirectory. If the RootDirectory > Path specified does not exist, EFS creates the root directory using the CreationInfo settings when a client connects to an access point. When specifying the CreationInfo, you must provide values for all properties. If you do not provide CreationInfo and the specified RootDirectory > Path does not exist, attempts to mount the file system using the access point will fail.
         public var creationInfo: EFSClientTypes.CreationInfo?
@@ -220,8 +217,7 @@ extension EFSClientTypes {
         public init(
             creationInfo: EFSClientTypes.CreationInfo? = nil,
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationInfo = creationInfo
             self.path = path
         }
@@ -242,8 +238,7 @@ extension EFSClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -286,8 +281,7 @@ extension EFSClientTypes {
             posixUser: EFSClientTypes.PosixUser? = nil,
             rootDirectory: EFSClientTypes.RootDirectory? = nil,
             tags: [EFSClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.accessPointArn = accessPointArn
             self.accessPointId = accessPointId
             self.clientToken = clientToken
@@ -303,9 +297,9 @@ extension EFSClientTypes {
 }
 
 /// Returned if the Amazon Web Services account has already created the maximum number of access points allowed per file system. For more informaton, see [https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
-public struct AccessPointLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessPointLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -318,24 +312,23 @@ public struct AccessPointLimitExceeded: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the specified AccessPointId value doesn't exist in the requester's Amazon Web Services account.
-public struct AccessPointNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessPointNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -348,24 +341,23 @@ public struct AccessPointNotFound: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the Availability Zone that was specified for a mount target is different from the Availability Zone that was specified for One Zone storage. For more information, see [Regional and One Zone storage redundancy](https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html).
-public struct AvailabilityZonesMismatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AvailabilityZonesMismatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -377,15 +369,14 @@ public struct AvailabilityZonesMismatch: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -444,17 +435,16 @@ extension EFSClientTypes {
 
         public init(
             status: EFSClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
 }
 
 /// Returned if the request is malformed or contains an error such as an invalid parameter value or a missing required parameter.
-public struct BadRequest: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequest: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -467,24 +457,23 @@ public struct BadRequest: ClientRuntime.ModeledError, AWSClientRuntime.AWSServic
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the source file system in a replication is encrypted but the destination file system is unencrypted.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -496,24 +485,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the specified FileSystemId value doesn't exist in the requester's Amazon Web Services account.
-public struct FileSystemNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct FileSystemNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -526,24 +514,23 @@ public struct FileSystemNotFound: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the file system's lifecycle state is not "available".
-public struct IncorrectFileSystemLifeCycleState: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IncorrectFileSystemLifeCycleState: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -556,24 +543,23 @@ public struct IncorrectFileSystemLifeCycleState: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if an error occurred on the server side.
-public struct InternalServerError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -586,24 +572,23 @@ public struct InternalServerError: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned when the CreateAccessPoint API action is called too quickly and the number of Access Points on the file system is nearing the [limit of 120](https://docs.aws.amazon.com/efs/latest/ug/limits.html#limits-efs-resources-per-account-per-region).
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -615,15 +600,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -649,8 +633,7 @@ public struct CreateAccessPointInput: Swift.Sendable {
         posixUser: EFSClientTypes.PosixUser? = nil,
         rootDirectory: EFSClientTypes.RootDirectory? = nil,
         tags: [EFSClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.fileSystemId = fileSystemId
         self.posixUser = posixUser
@@ -693,8 +676,7 @@ public struct CreateAccessPointOutput: Swift.Sendable {
         posixUser: EFSClientTypes.PosixUser? = nil,
         rootDirectory: EFSClientTypes.RootDirectory? = nil,
         tags: [EFSClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accessPointArn = accessPointArn
         self.accessPointId = accessPointId
         self.clientToken = clientToken
@@ -709,9 +691,9 @@ public struct CreateAccessPointOutput: Swift.Sendable {
 }
 
 /// Returned if the file system you are trying to create already exists, with the creation token you provided.
-public struct FileSystemAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct FileSystemAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -726,16 +708,15 @@ public struct FileSystemAlreadyExists: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         fileSystemId: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.fileSystemId = fileSystemId
         self.properties.message = message
@@ -743,9 +724,9 @@ public struct FileSystemAlreadyExists: ClientRuntime.ModeledError, AWSClientRunt
 }
 
 /// Returned if the Amazon Web Services account has already created the maximum number of file systems allowed per account.
-public struct FileSystemLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct FileSystemLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -758,24 +739,23 @@ public struct FileSystemLimitExceeded: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if there's not enough capacity to provision additional throughput. This value might be returned when you try to create a file system in provisioned throughput mode, when you attempt to increase the provisioned throughput of an existing file system, or when you attempt to change an existing file system from Bursting Throughput to Provisioned Throughput mode. Try again later.
-public struct InsufficientThroughputCapacity: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InsufficientThroughputCapacity: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -788,24 +768,23 @@ public struct InsufficientThroughputCapacity: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the throughput mode or amount of provisioned throughput can't be changed because the throughput limit of 1024 MiB/s has been reached.
-public struct ThroughputLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThroughputLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -818,24 +797,23 @@ public struct ThroughputLimitExceeded: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the requested Amazon EFS functionality is not available in the specified Availability Zone.
-public struct UnsupportedAvailabilityZone: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedAvailabilityZone: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -848,15 +826,14 @@ public struct UnsupportedAvailabilityZone: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -924,7 +901,7 @@ extension EFSClientTypes {
 }
 
 public struct CreateFileSystemInput: Swift.Sendable {
-    /// Used to create a One Zone file system. It specifies the Amazon Web Services Availability Zone in which to create the file system. Use the format us-east-1a to specify the Availability Zone. For more information about One Zone file systems, see [Using EFS storage classes](https://docs.aws.amazon.com/efs/latest/ug/storage-classes.html) in the Amazon EFS User Guide. One Zone file systems are not available in all Availability Zones in Amazon Web Services Regions where Amazon EFS is available.
+    /// For One Zone file systems, specify the Amazon Web Services Availability Zone in which to create the file system. Use the format us-east-1a to specify the Availability Zone. For more information about One Zone file systems, see [EFS file system types](https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html#file-system-type) in the Amazon EFS User Guide. One Zone file systems are not available in all Availability Zones in Amazon Web Services Regions where Amazon EFS is available.
     public var availabilityZoneName: Swift.String?
     /// Specifies whether automatic backups are enabled on the file system that you are creating. Set the value to true to enable automatic backups. If you are creating a One Zone file system, automatic backups are enabled by default. For more information, see [Automatic backups](https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html#automatic-backups) in the Amazon EFS User Guide. Default is false. However, if you specify an AvailabilityZoneName, the default is true. Backup is not available in all Amazon Web Services Regions where Amazon EFS is available.
     public var backup: Swift.Bool?
@@ -946,7 +923,7 @@ public struct CreateFileSystemInput: Swift.Sendable {
     ///
     /// If you use KmsKeyId, you must set the [CreateFileSystemRequest$Encrypted] parameter to true. EFS accepts only symmetric KMS keys. You cannot use asymmetric KMS keys with Amazon EFS file systems.
     public var kmsKeyId: Swift.String?
-    /// The Performance mode of the file system. We recommend generalPurpose performance mode for all file systems. File systems using the maxIO performance mode can scale to higher levels of aggregate throughput and operations per second with a tradeoff of slightly higher latencies for most file operations. The performance mode can't be changed after the file system has been created. The maxIO mode is not supported on One Zone file systems. Due to the higher per-operation latencies with Max I/O, we recommend using General Purpose performance mode for all file systems. Default is generalPurpose.
+    /// The performance mode of the file system. We recommend generalPurpose performance mode for all file systems. File systems using the maxIO performance mode can scale to higher levels of aggregate throughput and operations per second with a tradeoff of slightly higher latencies for most file operations. The performance mode can't be changed after the file system has been created. The maxIO mode is not supported on One Zone file systems. Due to the higher per-operation latencies with Max I/O, we recommend using General Purpose performance mode for all file systems. Default is generalPurpose.
     public var performanceMode: EFSClientTypes.PerformanceMode?
     /// The throughput, measured in mebibytes per second (MiBps), that you want to provision for a file system that you're creating. Required if ThroughputMode is set to provisioned. Valid values are 1-3414 MiBps, with the upper limit depending on Region. To increase this limit, contact Amazon Web Services Support. For more information, see [Amazon EFS quotas that you can increase](https://docs.aws.amazon.com/efs/latest/ug/limits.html#soft-limits) in the Amazon EFS User Guide.
     public var provisionedThroughputInMibps: Swift.Double?
@@ -965,8 +942,7 @@ public struct CreateFileSystemInput: Swift.Sendable {
         provisionedThroughputInMibps: Swift.Double? = nil,
         tags: [EFSClientTypes.Tag]? = nil,
         throughputMode: EFSClientTypes.ThroughputMode? = nil
-    )
-    {
+    ) {
         self.availabilityZoneName = availabilityZoneName
         self.backup = backup
         self.creationToken = creationToken
@@ -1021,7 +997,7 @@ extension EFSClientTypes {
         ///
         /// * DISABLED – The file system can be used as the destination file system in a replication configuration. The file system is read-only and can only be modified by EFS replication.
         ///
-        /// * REPLICATING – The file system is being used as the destination file system in a replication configuration. The file system is read-only and is only modified only by EFS replication.
+        /// * REPLICATING – The file system is being used as the destination file system in a replication configuration. The file system is read-only and is modified only by EFS replication.
         ///
         ///
         /// If the replication configuration is deleted, the file system's replication overwrite protection is re-enabled, the file system becomes writeable.
@@ -1029,8 +1005,7 @@ extension EFSClientTypes {
 
         public init(
             replicationOverwriteProtection: EFSClientTypes.ReplicationOverwriteProtection? = nil
-        )
-        {
+        ) {
             self.replicationOverwriteProtection = replicationOverwriteProtection
         }
     }
@@ -1058,8 +1033,7 @@ extension EFSClientTypes {
             valueInArchive: Swift.Int? = nil,
             valueInIA: Swift.Int? = nil,
             valueInStandard: Swift.Int? = nil
-        )
-        {
+        ) {
             self.timestamp = timestamp
             self.value = value
             self.valueInArchive = valueInArchive
@@ -1103,7 +1077,7 @@ public struct CreateFileSystemOutput: Swift.Sendable {
     /// The Amazon Web Services account that created the file system.
     /// This member is required.
     public var ownerId: Swift.String?
-    /// The Performance mode of the file system.
+    /// The performance mode of the file system.
     /// This member is required.
     public var performanceMode: EFSClientTypes.PerformanceMode?
     /// The amount of provisioned throughput, measured in MiBps, for the file system. Valid for file systems using ThroughputMode set to provisioned.
@@ -1136,8 +1110,7 @@ public struct CreateFileSystemOutput: Swift.Sendable {
         sizeInBytes: EFSClientTypes.FileSystemSize? = nil,
         tags: [EFSClientTypes.Tag]? = nil,
         throughputMode: EFSClientTypes.ThroughputMode? = nil
-    )
-    {
+    ) {
         self.availabilityZoneId = availabilityZoneId
         self.availabilityZoneName = availabilityZoneName
         self.creationTime = creationTime
@@ -1160,9 +1133,9 @@ public struct CreateFileSystemOutput: Swift.Sendable {
 }
 
 /// Returned if the request specified an IpAddress that is already in use in the subnet.
-public struct IpAddressInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IpAddressInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1175,24 +1148,23 @@ public struct IpAddressInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSSe
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the mount target would violate one of the specified restrictions based on the file system's existing mount targets.
-public struct MountTargetConflict: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MountTargetConflict: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1205,24 +1177,23 @@ public struct MountTargetConflict: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
-/// The calling account has reached the limit for elastic network interfaces for the specific Amazon Web Services Region. Either delete some network interfaces or request that the account quota be raised. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/AmazonVPC/latest/UserGuide/VPC_Appendix_Limits.html) in the Amazon VPC User Guide (see the Network interfaces per Region entry in the Network interfaces table).
-public struct NetworkInterfaceLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The calling account has reached the limit for elastic network interfaces for the specific Amazon Web Services Region. Either delete some network interfaces or request that the account quota be raised. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Network interfaces per Region entry in the Network interfaces table).
+public struct NetworkInterfaceLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1235,24 +1206,23 @@ public struct NetworkInterfaceLimitExceeded: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if IpAddress was not specified in the request and there are no free IP addresses in the subnet.
-public struct NoFreeAddressesInSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoFreeAddressesInSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1265,24 +1235,23 @@ public struct NoFreeAddressesInSubnet: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
-/// Returned if the size of SecurityGroups specified in the request is greater than five.
-public struct SecurityGroupLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Returned if the number of SecurityGroups specified in the request is greater than the limit, which is based on account quota. Either delete some security groups or request that the account quota be raised. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Security Groups table).
+public struct SecurityGroupLimitExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1295,24 +1264,23 @@ public struct SecurityGroupLimitExceeded: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if one of the specified security groups doesn't exist in the subnet's virtual private cloud (VPC).
-public struct SecurityGroupNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SecurityGroupNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1325,24 +1293,23 @@ public struct SecurityGroupNotFound: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if there is no subnet with ID SubnetId provided in the request.
-public struct SubnetNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubnetNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1355,17 +1322,48 @@ public struct SubnetNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSSe
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
+    }
+}
+
+extension EFSClientTypes {
+
+    public enum IpAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualStack
+        case ipv4Only
+        case ipv6Only
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IpAddressType] {
+            return [
+                .dualStack,
+                .ipv4Only,
+                .ipv6Only
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualStack: return "DUAL_STACK"
+            case .ipv4Only: return "IPV4_ONLY"
+            case .ipv6Only: return "IPV6_ONLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1374,9 +1372,22 @@ public struct CreateMountTargetInput: Swift.Sendable {
     /// The ID of the file system for which to create the mount target.
     /// This member is required.
     public var fileSystemId: Swift.String?
-    /// Valid IPv4 address within the address range of the specified subnet.
+    /// If the IP address type for the mount target is IPv4, then specify the IPv4 address within the address range of the specified subnet.
     public var ipAddress: Swift.String?
-    /// Up to five VPC security group IDs, of the form sg-xxxxxxxx. These must be for the same VPC as subnet specified.
+    /// Specify the type of IP address of the mount target you are creating. Options are IPv4, dual stack, or IPv6. If you don’t specify an IpAddressType, then IPv4 is used.
+    ///
+    /// * IPV4_ONLY – Create mount target with IPv4 only subnet or dual-stack subnet.
+    ///
+    /// * DUAL_STACK – Create mount target with dual-stack subnet.
+    ///
+    /// * IPV6_ONLY – Create mount target with IPv6 only subnet.
+    ///
+    ///
+    /// Creating IPv6 mount target only ENI in dual-stack subnet is not supported.
+    public var ipAddressType: EFSClientTypes.IpAddressType?
+    /// If the IP address type for the mount target is IPv6, then specify the IPv6 address within the address range of the specified subnet.
+    public var ipv6Address: Swift.String?
+    /// VPC security group IDs, of the form sg-xxxxxxxx. These must be for the same VPC as the subnet specified. The maximum number of security groups depends on account quota. For more information, see [Amazon VPC Quotas](https://docs.aws.amazon.com/vpc/latest/userguide/amazon-vpc-limits.html) in the Amazon VPC User Guide (see the Security Groups table).
     public var securityGroups: [Swift.String]?
     /// The ID of the subnet to add the mount target in. For One Zone file systems, use the subnet that is associated with the file system's Availability Zone.
     /// This member is required.
@@ -1385,12 +1396,15 @@ public struct CreateMountTargetInput: Swift.Sendable {
     public init(
         fileSystemId: Swift.String? = nil,
         ipAddress: Swift.String? = nil,
+        ipAddressType: EFSClientTypes.IpAddressType? = nil,
+        ipv6Address: Swift.String? = nil,
         securityGroups: [Swift.String]? = nil,
         subnetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.ipAddress = ipAddress
+        self.ipAddressType = ipAddressType
+        self.ipv6Address = ipv6Address
         self.securityGroups = securityGroups
         self.subnetId = subnetId
     }
@@ -1407,6 +1421,8 @@ public struct CreateMountTargetOutput: Swift.Sendable {
     public var fileSystemId: Swift.String?
     /// Address at which the file system can be mounted by using the mount target.
     public var ipAddress: Swift.String?
+    /// The IPv6 address for the mount target.
+    public var ipv6Address: Swift.String?
     /// Lifecycle state of the mount target.
     /// This member is required.
     public var lifeCycleState: EFSClientTypes.LifeCycleState?
@@ -1428,18 +1444,19 @@ public struct CreateMountTargetOutput: Swift.Sendable {
         availabilityZoneName: Swift.String? = nil,
         fileSystemId: Swift.String? = nil,
         ipAddress: Swift.String? = nil,
+        ipv6Address: Swift.String? = nil,
         lifeCycleState: EFSClientTypes.LifeCycleState? = nil,
         mountTargetId: Swift.String? = nil,
         networkInterfaceId: Swift.String? = nil,
         ownerId: Swift.String? = nil,
         subnetId: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.availabilityZoneId = availabilityZoneId
         self.availabilityZoneName = availabilityZoneName
         self.fileSystemId = fileSystemId
         self.ipAddress = ipAddress
+        self.ipv6Address = ipv6Address
         self.lifeCycleState = lifeCycleState
         self.mountTargetId = mountTargetId
         self.networkInterfaceId = networkInterfaceId
@@ -1450,9 +1467,9 @@ public struct CreateMountTargetOutput: Swift.Sendable {
 }
 
 /// Returned if the specified file system does not have a replication configuration.
-public struct ReplicationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReplicationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// ReplicationNotFound
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -1464,24 +1481,23 @@ public struct ReplicationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if the Backup service is not available in the Amazon Web Services Region in which the request was made.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1494,15 +1510,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -1511,35 +1526,44 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
 extension EFSClientTypes {
 
     /// Describes the new or existing destination file system for the replication configuration.
+    ///
+    /// * If you want to replicate to a new file system, do not specify the File System ID for the destination file system. Amazon EFS creates a new, empty file system. For One Zone storage, specify the Availability Zone to create the file system in. To use an Key Management Service key other than the default KMS key, then specify it. For more information, see [Configuring replication to new Amazon EFS file system](https://docs.aws.amazon.com/efs/latest/ug/create-replication.html) in the Amazon EFS User Guide. After the file system is created, you cannot change the KMS key or the performance mode.
+    ///
+    /// * If you want to replicate to an existing file system that's in the same account as the source file system, then you need to provide the ID or Amazon Resource Name (ARN) of the file system to which to replicate. The file system's replication overwrite protection must be disabled. For more information, see [Replicating to an existing file system](https://docs.aws.amazon.com/efs/latest/ug/efs-replication#replicate-existing-destination) in the Amazon EFS User Guide.
+    ///
+    /// * If you are replicating the file system to a file system that's in a different account than the source file system (cross-account replication), you need to provide the ARN for the file system and the IAM role that allows Amazon EFS to perform replication on the destination account. The file system's replication overwrite protection must be disabled. For more information, see [Replicating across Amazon Web Services accounts](https://docs.aws.amazon.com/efs/latest/ug/cross-account-replication.html) in the Amazon EFS User Guide.
     public struct DestinationToCreate: Swift.Sendable {
         /// To create a file system that uses One Zone storage, specify the name of the Availability Zone in which to create the destination file system.
         public var availabilityZoneName: Swift.String?
-        /// The ID of the file system to use for the destination. The file system's replication overwrite replication must be disabled. If you do not provide an ID, then EFS creates a new file system for the replication destination.
+        /// The ID or ARN of the file system to use for the destination. For cross-account replication, this must be an ARN. The file system's replication overwrite replication must be disabled. If no ID or ARN is specified, then a new file system is created. When you initially configure replication to an existing file system, Amazon EFS writes data to or removes existing data from the destination file system to match data in the source file system. If you don't want to change data in the destination file system, then you should replicate to a new file system instead. For more information, see [https://docs.aws.amazon.com/efs/latest/ug/create-replication.html](https://docs.aws.amazon.com/efs/latest/ug/create-replication.html).
         public var fileSystemId: Swift.String?
         /// Specify the Key Management Service (KMS) key that you want to use to encrypt the destination file system. If you do not specify a KMS key, Amazon EFS uses your default KMS key for Amazon EFS, /aws/elasticfilesystem. This ID can be in one of the following formats:
         ///
         /// * Key ID - The unique identifier of the key, for example 1234abcd-12ab-34cd-56ef-1234567890ab.
         ///
-        /// * ARN - The Amazon Resource Name (ARN) for the key, for example arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
+        /// * ARN - The ARN for the key, for example arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
         ///
         /// * Key alias - A previously created display name for a key, for example alias/projectKey1.
         ///
         /// * Key alias ARN - The ARN for a key alias, for example arn:aws:kms:us-west-2:444455556666:alias/projectKey1.
         public var kmsKeyId: Swift.String?
-        /// To create a file system that uses Regional storage, specify the Amazon Web Services Region in which to create the destination file system.
+        /// To create a file system that uses Regional storage, specify the Amazon Web Services Region in which to create the destination file system. The Region must be enabled for the Amazon Web Services account that owns the source file system. For more information, see [Managing Amazon Web Services Regions](https://docs.aws.amazon.com/general/latest/gr/rande-manage.html#rande-manage-enable) in the Amazon Web Services General Reference Reference Guide.
         public var region: Swift.String?
+        /// Amazon Resource Name (ARN) of the IAM role in the source account that allows Amazon EFS to perform replication on its behalf. This is optional for same-account replication and required for cross-account replication.
+        public var roleArn: Swift.String?
 
         public init(
             availabilityZoneName: Swift.String? = nil,
             fileSystemId: Swift.String? = nil,
             kmsKeyId: Swift.String? = nil,
-            region: Swift.String? = nil
-        )
-        {
+            region: Swift.String? = nil,
+            roleArn: Swift.String? = nil
+        ) {
             self.availabilityZoneName = availabilityZoneName
             self.fileSystemId = fileSystemId
             self.kmsKeyId = kmsKeyId
             self.region = region
+            self.roleArn = roleArn
         }
     }
 }
@@ -1555,8 +1579,7 @@ public struct CreateReplicationConfigurationInput: Swift.Sendable {
     public init(
         destinations: [EFSClientTypes.DestinationToCreate]? = nil,
         sourceFileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinations = destinations
         self.sourceFileSystemId = sourceFileSystemId
     }
@@ -1612,28 +1635,35 @@ extension EFSClientTypes {
         public var fileSystemId: Swift.String?
         /// The time when the most recent sync was successfully completed on the destination file system. Any changes to data on the source file system that occurred before this time have been successfully replicated to the destination file system. Any changes that occurred after this time might not be fully replicated.
         public var lastReplicatedTimestamp: Foundation.Date?
+        /// ID of the Amazon Web Services account in which the destination file system resides.
+        public var ownerId: Swift.String?
         /// The Amazon Web Services Region in which the destination file system is located.
         /// This member is required.
         public var region: Swift.String?
-        /// Describes the status of the destination EFS file system.
-        ///
-        /// * The Paused state occurs as a result of opting out of the source or destination Region after the replication configuration was created. To resume replication for the file system, you need to again opt in to the Amazon Web Services Region. For more information, see [Managing Amazon Web Services Regions](https://docs.aws.amazon.com/general/latest/gr/rande-manage.html#rande-manage-enable) in the Amazon Web Services General Reference Guide.
-        ///
-        /// * The Error state occurs when either the source or the destination file system (or both) is in a failed state and is unrecoverable. For more information, see [Monitoring replication status](https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html#restoring-backup-efsmonitoring-replication-status.html) in the Amazon EFS User Guide. You must delete the replication configuration, and then restore the most recent backup of the failed file system (either the source or the destination) to a new file system.
+        /// Amazon Resource Name (ARN) of the IAM role in the source account that allows Amazon EFS to perform replication on its behalf. This is optional for same-account replication and required for cross-account replication.
+        public var roleArn: Swift.String?
+        /// Describes the status of the replication configuration. For more information about replication status, see [Viewing replication details](https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html#restoring-backup-efsmonitoring-replication-status.html) in the Amazon EFS User Guide.
         /// This member is required.
         public var status: EFSClientTypes.ReplicationStatus?
+        /// Message that provides details about the PAUSED or ERRROR state of the replication destination configuration. For more information about replication status messages, see [Viewing replication details](https://docs.aws.amazon.com/efs/latest/ug/awsbackup.html#restoring-backup-efsmonitoring-replication-status.html) in the Amazon EFS User Guide.
+        public var statusMessage: Swift.String?
 
         public init(
             fileSystemId: Swift.String? = nil,
             lastReplicatedTimestamp: Foundation.Date? = nil,
+            ownerId: Swift.String? = nil,
             region: Swift.String? = nil,
-            status: EFSClientTypes.ReplicationStatus? = nil
-        )
-        {
+            roleArn: Swift.String? = nil,
+            status: EFSClientTypes.ReplicationStatus? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
             self.fileSystemId = fileSystemId
             self.lastReplicatedTimestamp = lastReplicatedTimestamp
+            self.ownerId = ownerId
             self.region = region
+            self.roleArn = roleArn
             self.status = status
+            self.statusMessage = statusMessage
         }
     }
 }
@@ -1655,6 +1685,8 @@ public struct CreateReplicationConfigurationOutput: Swift.Sendable {
     /// The ID of the source Amazon EFS file system that is being replicated.
     /// This member is required.
     public var sourceFileSystemId: Swift.String?
+    /// ID of the Amazon Web Services account in which the source file system resides.
+    public var sourceFileSystemOwnerId: Swift.String?
     /// The Amazon Web Services Region in which the source EFS file system is located.
     /// This member is required.
     public var sourceFileSystemRegion: Swift.String?
@@ -1665,14 +1697,15 @@ public struct CreateReplicationConfigurationOutput: Swift.Sendable {
         originalSourceFileSystemArn: Swift.String? = nil,
         sourceFileSystemArn: Swift.String? = nil,
         sourceFileSystemId: Swift.String? = nil,
+        sourceFileSystemOwnerId: Swift.String? = nil,
         sourceFileSystemRegion: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.destinations = destinations
         self.originalSourceFileSystemArn = originalSourceFileSystemArn
         self.sourceFileSystemArn = sourceFileSystemArn
         self.sourceFileSystemId = sourceFileSystemId
+        self.sourceFileSystemOwnerId = sourceFileSystemOwnerId
         self.sourceFileSystemRegion = sourceFileSystemRegion
     }
 }
@@ -1689,8 +1722,7 @@ public struct CreateTagsInput: Swift.Sendable {
     public init(
         fileSystemId: Swift.String? = nil,
         tags: [EFSClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.tags = tags
     }
@@ -1703,16 +1735,15 @@ public struct DeleteAccessPointInput: Swift.Sendable {
 
     public init(
         accessPointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPointId = accessPointId
     }
 }
 
 /// Returned if a file system has mount targets.
-public struct FileSystemInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct FileSystemInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1725,15 +1756,14 @@ public struct FileSystemInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -1747,8 +1777,7 @@ public struct DeleteFileSystemInput: Swift.Sendable {
 
     public init(
         fileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
     }
 }
@@ -1760,16 +1789,15 @@ public struct DeleteFileSystemPolicyInput: Swift.Sendable {
 
     public init(
         fileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
     }
 }
 
 /// The service timed out trying to fulfill the request, and the client should try the call again.
-public struct DependencyTimeout: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependencyTimeout: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1782,24 +1810,23 @@ public struct DependencyTimeout: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
 }
 
 /// Returned if there is no mount target with the specified ID found in the caller's Amazon Web Services account.
-public struct MountTargetNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MountTargetNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -1812,15 +1839,14 @@ public struct MountTargetNotFound: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -1834,21 +1860,52 @@ public struct DeleteMountTargetInput: Swift.Sendable {
 
     public init(
         mountTargetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mountTargetId = mountTargetId
     }
 }
 
+extension EFSClientTypes {
+
+    public enum DeletionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allConfigurations
+        case localConfigurationOnly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeletionMode] {
+            return [
+                .allConfigurations,
+                .localConfigurationOnly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allConfigurations: return "ALL_CONFIGURATIONS"
+            case .localConfigurationOnly: return "LOCAL_CONFIGURATION_ONLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct DeleteReplicationConfigurationInput: Swift.Sendable {
+    /// When replicating across Amazon Web Services accounts or across Amazon Web Services Regions, Amazon EFS deletes the replication configuration from both the source and destination account or Region (ALL_CONFIGURATIONS) by default. If there's a configuration or permissions issue that prevents Amazon EFS from deleting the replication configuration from both sides, you can use the LOCAL_CONFIGURATION_ONLY mode to delete the replication configuration from only the local side (the account or Region from which the delete is performed). Only use the LOCAL_CONFIGURATION_ONLY mode in the case that Amazon EFS is unable to delete the replication configuration in both the source and destination account or Region. Deleting the local configuration leaves the configuration in the other account or Region unrecoverable. Additionally, do not use this mode for same-account, same-region replication as doing so results in a BadRequest exception error.
+    public var deletionMode: EFSClientTypes.DeletionMode?
     /// The ID of the source file system in the replication configuration.
     /// This member is required.
     public var sourceFileSystemId: Swift.String?
 
     public init(
+        deletionMode: EFSClientTypes.DeletionMode? = nil,
         sourceFileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
+        self.deletionMode = deletionMode
         self.sourceFileSystemId = sourceFileSystemId
     }
 }
@@ -1865,8 +1922,7 @@ public struct DeleteTagsInput: Swift.Sendable {
     public init(
         fileSystemId: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.tagKeys = tagKeys
     }
@@ -1887,8 +1943,7 @@ public struct DescribeAccessPointsInput: Swift.Sendable {
         fileSystemId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPointId = accessPointId
         self.fileSystemId = fileSystemId
         self.maxResults = maxResults
@@ -1905,8 +1960,7 @@ public struct DescribeAccessPointsOutput: Swift.Sendable {
     public init(
         accessPoints: [EFSClientTypes.AccessPointDescription]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPoints = accessPoints
         self.nextToken = nextToken
     }
@@ -1921,8 +1975,7 @@ public struct DescribeAccountPreferencesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2000,8 +2053,7 @@ extension EFSClientTypes {
         public init(
             resourceIdType: EFSClientTypes.ResourceIdType? = nil,
             resources: [EFSClientTypes.Resource]? = nil
-        )
-        {
+        ) {
             self.resourceIdType = resourceIdType
             self.resources = resources
         }
@@ -2017,17 +2069,16 @@ public struct DescribeAccountPreferencesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceIdPreference: EFSClientTypes.ResourceIdPreference? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceIdPreference = resourceIdPreference
     }
 }
 
-/// Returned if the default file system policy is in effect for the EFS file system specified.
-public struct PolicyNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Returned if no backup is specified for a One Zone EFS file system.
+public struct PolicyNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -2039,15 +2090,14 @@ public struct PolicyNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSSe
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -2060,8 +2110,7 @@ public struct DescribeBackupPolicyInput: Swift.Sendable {
 
     public init(
         fileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
     }
 }
@@ -2072,8 +2121,7 @@ public struct DescribeBackupPolicyOutput: Swift.Sendable {
 
     public init(
         backupPolicy: EFSClientTypes.BackupPolicy? = nil
-    )
-    {
+    ) {
         self.backupPolicy = backupPolicy
     }
 }
@@ -2085,8 +2133,7 @@ public struct DescribeFileSystemPolicyInput: Swift.Sendable {
 
     public init(
         fileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
     }
 }
@@ -2100,8 +2147,7 @@ public struct DescribeFileSystemPolicyOutput: Swift.Sendable {
     public init(
         fileSystemId: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.policy = policy
     }
@@ -2123,8 +2169,7 @@ public struct DescribeFileSystemsInput: Swift.Sendable {
         fileSystemId: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.creationToken = creationToken
         self.fileSystemId = fileSystemId
         self.marker = marker
@@ -2168,7 +2213,7 @@ extension EFSClientTypes {
         /// The Amazon Web Services account that created the file system.
         /// This member is required.
         public var ownerId: Swift.String?
-        /// The Performance mode of the file system.
+        /// The performance mode of the file system.
         /// This member is required.
         public var performanceMode: EFSClientTypes.PerformanceMode?
         /// The amount of provisioned throughput, measured in MiBps, for the file system. Valid for file systems using ThroughputMode set to provisioned.
@@ -2201,8 +2246,7 @@ extension EFSClientTypes {
             sizeInBytes: EFSClientTypes.FileSystemSize? = nil,
             tags: [EFSClientTypes.Tag]? = nil,
             throughputMode: EFSClientTypes.ThroughputMode? = nil
-        )
-        {
+        ) {
             self.availabilityZoneId = availabilityZoneId
             self.availabilityZoneName = availabilityZoneName
             self.creationTime = creationTime
@@ -2237,8 +2281,7 @@ public struct DescribeFileSystemsOutput: Swift.Sendable {
         fileSystems: [EFSClientTypes.FileSystemDescription]? = nil,
         marker: Swift.String? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystems = fileSystems
         self.marker = marker
         self.nextMarker = nextMarker
@@ -2252,8 +2295,7 @@ public struct DescribeLifecycleConfigurationInput: Swift.Sendable {
 
     public init(
         fileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
     }
 }
@@ -2386,9 +2428,9 @@ extension EFSClientTypes {
 
 extension EFSClientTypes {
 
-    /// Describes a policy used by Lifecycle management that specifies when to transition files into and out of storage classes. For more information, see [Managing file system storage](https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html). When using the put-lifecycle-configuration CLI command or the PutLifecycleConfiguration API action, Amazon EFS requires that each LifecyclePolicy object have only a single transition. This means that in a request body, LifecyclePolicies must be structured as an array of LifecyclePolicy objects, one object for each transition. For more information, see the request examples in [PutLifecycleConfiguration].
+    /// Describes a policy used by lifecycle management that specifies when to transition files into and out of storage classes. For more information, see [Managing file system storage](https://docs.aws.amazon.com/efs/latest/ug/lifecycle-management-efs.html). When using the put-lifecycle-configuration CLI command or the PutLifecycleConfiguration API action, Amazon EFS requires that each LifecyclePolicy object have only a single transition. This means that in a request body, LifecyclePolicies must be structured as an array of LifecyclePolicy objects, one object for each transition. For more information, see the request examples in [PutLifecycleConfiguration].
     public struct LifecyclePolicy: Swift.Sendable {
-        /// The number of days after files were last accessed in primary storage (the Standard storage class) files at which to move them to Archive storage. Metadata operations such as listing the contents of a directory don't count as file access events.
+        /// The number of days after files were last accessed in primary storage (the Standard storage class) at which to move them to Archive storage. Metadata operations such as listing the contents of a directory don't count as file access events.
         public var transitionToArchive: EFSClientTypes.TransitionToArchiveRules?
         /// The number of days after files were last accessed in primary storage (the Standard storage class) at which to move them to Infrequent Access (IA) storage. Metadata operations such as listing the contents of a directory don't count as file access events.
         public var transitionToIA: EFSClientTypes.TransitionToIARules?
@@ -2399,8 +2441,7 @@ extension EFSClientTypes {
             transitionToArchive: EFSClientTypes.TransitionToArchiveRules? = nil,
             transitionToIA: EFSClientTypes.TransitionToIARules? = nil,
             transitionToPrimaryStorageClass: EFSClientTypes.TransitionToPrimaryStorageClassRules? = nil
-        )
-        {
+        ) {
             self.transitionToArchive = transitionToArchive
             self.transitionToIA = transitionToIA
             self.transitionToPrimaryStorageClass = transitionToPrimaryStorageClass
@@ -2414,8 +2455,7 @@ public struct DescribeLifecycleConfigurationOutput: Swift.Sendable {
 
     public init(
         lifecyclePolicies: [EFSClientTypes.LifecyclePolicy]? = nil
-    )
-    {
+    ) {
         self.lifecyclePolicies = lifecyclePolicies
     }
 }
@@ -2439,8 +2479,7 @@ public struct DescribeMountTargetsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         mountTargetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPointId = accessPointId
         self.fileSystemId = fileSystemId
         self.marker = marker
@@ -2462,6 +2501,8 @@ extension EFSClientTypes {
         public var fileSystemId: Swift.String?
         /// Address at which the file system can be mounted by using the mount target.
         public var ipAddress: Swift.String?
+        /// The IPv6 address for the mount target.
+        public var ipv6Address: Swift.String?
         /// Lifecycle state of the mount target.
         /// This member is required.
         public var lifeCycleState: EFSClientTypes.LifeCycleState?
@@ -2483,18 +2524,19 @@ extension EFSClientTypes {
             availabilityZoneName: Swift.String? = nil,
             fileSystemId: Swift.String? = nil,
             ipAddress: Swift.String? = nil,
+            ipv6Address: Swift.String? = nil,
             lifeCycleState: EFSClientTypes.LifeCycleState? = nil,
             mountTargetId: Swift.String? = nil,
             networkInterfaceId: Swift.String? = nil,
             ownerId: Swift.String? = nil,
             subnetId: Swift.String? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZoneId = availabilityZoneId
             self.availabilityZoneName = availabilityZoneName
             self.fileSystemId = fileSystemId
             self.ipAddress = ipAddress
+            self.ipv6Address = ipv6Address
             self.lifeCycleState = lifeCycleState
             self.mountTargetId = mountTargetId
             self.networkInterfaceId = networkInterfaceId
@@ -2518,8 +2560,7 @@ public struct DescribeMountTargetsOutput: Swift.Sendable {
         marker: Swift.String? = nil,
         mountTargets: [EFSClientTypes.MountTargetDescription]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.mountTargets = mountTargets
         self.nextMarker = nextMarker
@@ -2527,9 +2568,9 @@ public struct DescribeMountTargetsOutput: Swift.Sendable {
 }
 
 /// Returned if the mount target is not in the correct state for the operation.
-public struct IncorrectMountTargetState: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IncorrectMountTargetState: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -2542,15 +2583,14 @@ public struct IncorrectMountTargetState: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -2564,8 +2604,7 @@ public struct DescribeMountTargetSecurityGroupsInput: Swift.Sendable {
 
     public init(
         mountTargetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mountTargetId = mountTargetId
     }
 }
@@ -2577,14 +2616,13 @@ public struct DescribeMountTargetSecurityGroupsOutput: Swift.Sendable {
 
     public init(
         securityGroups: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.securityGroups = securityGroups
     }
 }
 
 public struct DescribeReplicationConfigurationsInput: Swift.Sendable {
-    /// You can retrieve the replication configuration for a specific file system by providing its file system ID.
+    /// You can retrieve the replication configuration for a specific file system by providing its file system ID. For cross-account,cross-region replication, an account can only describe the replication configuration for a file system in its own Region.
     public var fileSystemId: Swift.String?
     /// (Optional) To limit the number of objects returned in a response, you can specify the MaxItems parameter. The default value is 100.
     public var maxResults: Swift.Int?
@@ -2595,8 +2633,7 @@ public struct DescribeReplicationConfigurationsInput: Swift.Sendable {
         fileSystemId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2622,6 +2659,8 @@ extension EFSClientTypes {
         /// The ID of the source Amazon EFS file system that is being replicated.
         /// This member is required.
         public var sourceFileSystemId: Swift.String?
+        /// ID of the Amazon Web Services account in which the source file system resides.
+        public var sourceFileSystemOwnerId: Swift.String?
         /// The Amazon Web Services Region in which the source EFS file system is located.
         /// This member is required.
         public var sourceFileSystemRegion: Swift.String?
@@ -2632,14 +2671,15 @@ extension EFSClientTypes {
             originalSourceFileSystemArn: Swift.String? = nil,
             sourceFileSystemArn: Swift.String? = nil,
             sourceFileSystemId: Swift.String? = nil,
+            sourceFileSystemOwnerId: Swift.String? = nil,
             sourceFileSystemRegion: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.destinations = destinations
             self.originalSourceFileSystemArn = originalSourceFileSystemArn
             self.sourceFileSystemArn = sourceFileSystemArn
             self.sourceFileSystemId = sourceFileSystemId
+            self.sourceFileSystemOwnerId = sourceFileSystemOwnerId
             self.sourceFileSystemRegion = sourceFileSystemRegion
         }
     }
@@ -2654,8 +2694,7 @@ public struct DescribeReplicationConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         replications: [EFSClientTypes.ReplicationConfigurationDescription]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.replications = replications
     }
@@ -2675,8 +2714,7 @@ public struct DescribeTagsInput: Swift.Sendable {
         fileSystemId: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.marker = marker
         self.maxItems = maxItems
@@ -2697,8 +2735,7 @@ public struct DescribeTagsOutput: Swift.Sendable {
         marker: Swift.String? = nil,
         nextMarker: Swift.String? = nil,
         tags: [EFSClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.nextMarker = nextMarker
         self.tags = tags
@@ -2706,9 +2743,9 @@ public struct DescribeTagsOutput: Swift.Sendable {
 }
 
 /// Returned if the FileSystemPolicy is malformed or contains an error such as a parameter value that is not valid or a missing required parameter. Returned in the case of a policy lockout safety check error.
-public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -2720,15 +2757,14 @@ public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -2747,8 +2783,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceId = resourceId
@@ -2764,8 +2799,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [EFSClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -2776,14 +2810,13 @@ public struct ModifyMountTargetSecurityGroupsInput: Swift.Sendable {
     /// The ID of the mount target whose security groups you want to modify.
     /// This member is required.
     public var mountTargetId: Swift.String?
-    /// An array of up to five VPC security group IDs.
+    /// An array of VPC security group IDs.
     public var securityGroups: [Swift.String]?
 
     public init(
         mountTargetId: Swift.String? = nil,
         securityGroups: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.mountTargetId = mountTargetId
         self.securityGroups = securityGroups
     }
@@ -2796,8 +2829,7 @@ public struct PutAccountPreferencesInput: Swift.Sendable {
 
     public init(
         resourceIdType: EFSClientTypes.ResourceIdType? = nil
-    )
-    {
+    ) {
         self.resourceIdType = resourceIdType
     }
 }
@@ -2808,8 +2840,7 @@ public struct PutAccountPreferencesOutput: Swift.Sendable {
 
     public init(
         resourceIdPreference: EFSClientTypes.ResourceIdPreference? = nil
-    )
-    {
+    ) {
         self.resourceIdPreference = resourceIdPreference
     }
 }
@@ -2825,8 +2856,7 @@ public struct PutBackupPolicyInput: Swift.Sendable {
     public init(
         backupPolicy: EFSClientTypes.BackupPolicy? = nil,
         fileSystemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPolicy = backupPolicy
         self.fileSystemId = fileSystemId
     }
@@ -2838,8 +2868,7 @@ public struct PutBackupPolicyOutput: Swift.Sendable {
 
     public init(
         backupPolicy: EFSClientTypes.BackupPolicy? = nil
-    )
-    {
+    ) {
         self.backupPolicy = backupPolicy
     }
 }
@@ -2850,7 +2879,7 @@ public struct PutFileSystemPolicyInput: Swift.Sendable {
     /// The ID of the EFS file system that you want to create or update the FileSystemPolicy for.
     /// This member is required.
     public var fileSystemId: Swift.String?
-    /// The FileSystemPolicy that you're creating. Accepts a JSON formatted policy definition. EFS file system policies have a 20,000 character limit. To find out more about the elements that make up a file system policy, see [EFS Resource-based Policies](https://docs.aws.amazon.com/efs/latest/ug/access-control-overview.html#access-control-manage-access-intro-resource-policies).
+    /// The FileSystemPolicy that you're creating. Accepts a JSON formatted policy definition. EFS file system policies have a 20,000 character limit. To find out more about the elements that make up a file system policy, see [Resource-based policies within Amazon EFS](https://docs.aws.amazon.com/efs/latest/ug/security_iam_service-with-iam.html#security_iam_service-with-iam-resource-based-policies).
     /// This member is required.
     public var policy: Swift.String?
 
@@ -2858,8 +2887,7 @@ public struct PutFileSystemPolicyInput: Swift.Sendable {
         bypassPolicyLockoutSafetyCheck: Swift.Bool? = false,
         fileSystemId: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.bypassPolicyLockoutSafetyCheck = bypassPolicyLockoutSafetyCheck
         self.fileSystemId = fileSystemId
         self.policy = policy
@@ -2875,8 +2903,7 @@ public struct PutFileSystemPolicyOutput: Swift.Sendable {
     public init(
         fileSystemId: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.policy = policy
     }
@@ -2886,11 +2913,11 @@ public struct PutLifecycleConfigurationInput: Swift.Sendable {
     /// The ID of the file system for which you are creating the LifecycleConfiguration object (String).
     /// This member is required.
     public var fileSystemId: Swift.String?
-    /// An array of LifecyclePolicy objects that define the file system's LifecycleConfiguration object. A LifecycleConfiguration object informs EFS Lifecycle management of the following:
+    /// An array of LifecyclePolicy objects that define the file system's LifecycleConfiguration object. A LifecycleConfiguration object informs lifecycle management of the following:
     ///
     /// * TransitionToIA – When to move files in the file system from primary storage (Standard storage class) into the Infrequent Access (IA) storage.
     ///
-    /// * TransitionToArchive – When to move files in the file system from their current storage class (either IA or Standard storage) into the Archive storage. File systems cannot transition into Archive storage before transitioning into IA storage. Therefore, TransitionToArchive must either not be set or must be later than TransitionToIA. The Archive storage class is available only for file systems that use the Elastic Throughput mode and the General Purpose Performance mode.
+    /// * TransitionToArchive – When to move files in the file system from their current storage class (either IA or Standard storage) into the Archive storage. File systems cannot transition into Archive storage before transitioning into IA storage. Therefore, TransitionToArchive must either not be set or must be later than TransitionToIA. The Archive storage class is available only for file systems that use the Elastic throughput mode and the General Purpose performance mode.
     ///
     /// * TransitionToPrimaryStorageClass – Whether to move files in the file system back to primary storage (Standard storage class) after they are accessed in IA or Archive storage.
     ///
@@ -2902,8 +2929,7 @@ public struct PutLifecycleConfigurationInput: Swift.Sendable {
     public init(
         fileSystemId: Swift.String? = nil,
         lifecyclePolicies: [EFSClientTypes.LifecyclePolicy]? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.lifecyclePolicies = lifecyclePolicies
     }
@@ -2915,8 +2941,7 @@ public struct PutLifecycleConfigurationOutput: Swift.Sendable {
 
     public init(
         lifecyclePolicies: [EFSClientTypes.LifecyclePolicy]? = nil
-    )
-    {
+    ) {
         self.lifecyclePolicies = lifecyclePolicies
     }
 }
@@ -2932,8 +2957,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceId: Swift.String? = nil,
         tags: [EFSClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceId = resourceId
         self.tags = tags
     }
@@ -2950,17 +2974,16 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceId: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceId = resourceId
         self.tagKeys = tagKeys
     }
 }
 
 /// Returned if you don’t wait at least 24 hours before either changing the throughput mode, or decreasing the Provisioned Throughput value.
-public struct TooManyRequests: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequests: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -2973,15 +2996,14 @@ public struct TooManyRequests: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -3000,8 +3022,7 @@ public struct UpdateFileSystemInput: Swift.Sendable {
         fileSystemId: Swift.String? = nil,
         provisionedThroughputInMibps: Swift.Double? = nil,
         throughputMode: EFSClientTypes.ThroughputMode? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.provisionedThroughputInMibps = provisionedThroughputInMibps
         self.throughputMode = throughputMode
@@ -3042,7 +3063,7 @@ public struct UpdateFileSystemOutput: Swift.Sendable {
     /// The Amazon Web Services account that created the file system.
     /// This member is required.
     public var ownerId: Swift.String?
-    /// The Performance mode of the file system.
+    /// The performance mode of the file system.
     /// This member is required.
     public var performanceMode: EFSClientTypes.PerformanceMode?
     /// The amount of provisioned throughput, measured in MiBps, for the file system. Valid for file systems using ThroughputMode set to provisioned.
@@ -3075,8 +3096,7 @@ public struct UpdateFileSystemOutput: Swift.Sendable {
         sizeInBytes: EFSClientTypes.FileSystemSize? = nil,
         tags: [EFSClientTypes.Tag]? = nil,
         throughputMode: EFSClientTypes.ThroughputMode? = nil
-    )
-    {
+    ) {
         self.availabilityZoneId = availabilityZoneId
         self.availabilityZoneName = availabilityZoneName
         self.creationTime = creationTime
@@ -3099,9 +3119,9 @@ public struct UpdateFileSystemOutput: Swift.Sendable {
 }
 
 /// Returned if the file system is already included in a replication configuration.>
-public struct ReplicationAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReplicationAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The error code is a string that uniquely identifies an error condition. It is meant to be read and understood by programs that detect and handle errors by type.
         public internal(set) var errorCode: Swift.String? = nil
         /// The error message contains a generic description of the error condition in English. It is intended for a human audience. Simple programs display the message directly to the end user if they encounter an error condition they don't know how or don't care to handle. Sophisticated programs with more exhaustive error handling and proper internationalization are more likely to ignore the error message.
@@ -3113,15 +3133,14 @@ public struct ReplicationAlreadyExists: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
     }
@@ -3140,14 +3159,13 @@ public struct UpdateFileSystemProtectionInput: Swift.Sendable {
     /// * REPLICATING – The file system is being used as the destination file system in a replication configuration. The file system is read-only and is only modified only by EFS replication.
     ///
     ///
-    /// If the replication configuration is deleted, the file system's replication overwrite protection is re-enabled, the file system becomes writeable.
+    /// If the replication configuration is deleted, the file system's replication overwrite protection is re-enabled and the file system becomes writeable.
     public var replicationOverwriteProtection: EFSClientTypes.ReplicationOverwriteProtection?
 
     public init(
         fileSystemId: Swift.String? = nil,
         replicationOverwriteProtection: EFSClientTypes.ReplicationOverwriteProtection? = nil
-    )
-    {
+    ) {
         self.fileSystemId = fileSystemId
         self.replicationOverwriteProtection = replicationOverwriteProtection
     }
@@ -3161,7 +3179,7 @@ public struct UpdateFileSystemProtectionOutput: Swift.Sendable {
     ///
     /// * DISABLED – The file system can be used as the destination file system in a replication configuration. The file system is read-only and can only be modified by EFS replication.
     ///
-    /// * REPLICATING – The file system is being used as the destination file system in a replication configuration. The file system is read-only and is only modified only by EFS replication.
+    /// * REPLICATING – The file system is being used as the destination file system in a replication configuration. The file system is read-only and is modified only by EFS replication.
     ///
     ///
     /// If the replication configuration is deleted, the file system's replication overwrite protection is re-enabled, the file system becomes writeable.
@@ -3169,8 +3187,7 @@ public struct UpdateFileSystemProtectionOutput: Swift.Sendable {
 
     public init(
         replicationOverwriteProtection: EFSClientTypes.ReplicationOverwriteProtection? = nil
-    )
-    {
+    ) {
         self.replicationOverwriteProtection = replicationOverwriteProtection
     }
 }
@@ -3263,6 +3280,18 @@ extension DeleteReplicationConfigurationInput {
             return nil
         }
         return "/2015-02-01/file-systems/\(sourceFileSystemId.urlPercentEncoding())/replication-configuration"
+    }
+}
+
+extension DeleteReplicationConfigurationInput {
+
+    static func queryItemProvider(_ value: DeleteReplicationConfigurationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let deletionMode = value.deletionMode {
+            let deletionModeQueryItem = Smithy.URIQueryItem(name: "deletionMode".urlPercentEncoding(), value: Swift.String(deletionMode.rawValue).urlPercentEncoding())
+            items.append(deletionModeQueryItem)
+        }
+        return items
     }
 }
 
@@ -3636,6 +3665,8 @@ extension CreateMountTargetInput {
         guard let value else { return }
         try writer["FileSystemId"].write(value.fileSystemId)
         try writer["IpAddress"].write(value.ipAddress)
+        try writer["IpAddressType"].write(value.ipAddressType)
+        try writer["Ipv6Address"].write(value.ipv6Address)
         try writer["SecurityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["SubnetId"].write(value.subnetId)
     }
@@ -3801,6 +3832,7 @@ extension CreateMountTargetOutput {
         value.availabilityZoneName = try reader["AvailabilityZoneName"].readIfPresent()
         value.fileSystemId = try reader["FileSystemId"].readIfPresent() ?? ""
         value.ipAddress = try reader["IpAddress"].readIfPresent()
+        value.ipv6Address = try reader["Ipv6Address"].readIfPresent()
         value.lifeCycleState = try reader["LifeCycleState"].readIfPresent() ?? .sdkUnknown("")
         value.mountTargetId = try reader["MountTargetId"].readIfPresent() ?? ""
         value.networkInterfaceId = try reader["NetworkInterfaceId"].readIfPresent()
@@ -3823,6 +3855,7 @@ extension CreateReplicationConfigurationOutput {
         value.originalSourceFileSystemArn = try reader["OriginalSourceFileSystemArn"].readIfPresent() ?? ""
         value.sourceFileSystemArn = try reader["SourceFileSystemArn"].readIfPresent() ?? ""
         value.sourceFileSystemId = try reader["SourceFileSystemId"].readIfPresent() ?? ""
+        value.sourceFileSystemOwnerId = try reader["SourceFileSystemOwnerId"].readIfPresent()
         value.sourceFileSystemRegion = try reader["SourceFileSystemRegion"].readIfPresent() ?? ""
         return value
     }
@@ -4136,7 +4169,7 @@ enum CreateAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointAlreadyExists": return try AccessPointAlreadyExists.makeError(baseError: baseError)
@@ -4156,7 +4189,7 @@ enum CreateFileSystemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4176,7 +4209,7 @@ enum CreateMountTargetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AvailabilityZonesMismatch": return try AvailabilityZonesMismatch.makeError(baseError: baseError)
@@ -4202,7 +4235,7 @@ enum CreateReplicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4226,7 +4259,7 @@ enum CreateTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4242,7 +4275,7 @@ enum DeleteAccessPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointNotFound": return try AccessPointNotFound.makeError(baseError: baseError)
@@ -4258,7 +4291,7 @@ enum DeleteFileSystemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4275,7 +4308,7 @@ enum DeleteFileSystemPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4292,7 +4325,7 @@ enum DeleteMountTargetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4309,7 +4342,7 @@ enum DeleteReplicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4326,7 +4359,7 @@ enum DeleteTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4342,7 +4375,7 @@ enum DescribeAccessPointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointNotFound": return try AccessPointNotFound.makeError(baseError: baseError)
@@ -4359,7 +4392,7 @@ enum DescribeAccountPreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerError": return try InternalServerError.makeError(baseError: baseError)
@@ -4373,7 +4406,7 @@ enum DescribeBackupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4391,7 +4424,7 @@ enum DescribeFileSystemPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4408,7 +4441,7 @@ enum DescribeFileSystemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4424,7 +4457,7 @@ enum DescribeLifecycleConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4440,7 +4473,7 @@ enum DescribeMountTargetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointNotFound": return try AccessPointNotFound.makeError(baseError: baseError)
@@ -4458,7 +4491,7 @@ enum DescribeMountTargetSecurityGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4475,7 +4508,7 @@ enum DescribeReplicationConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4493,7 +4526,7 @@ enum DescribeTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4509,7 +4542,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointNotFound": return try AccessPointNotFound.makeError(baseError: baseError)
@@ -4526,7 +4559,7 @@ enum ModifyMountTargetSecurityGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4545,7 +4578,7 @@ enum PutAccountPreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4560,7 +4593,7 @@ enum PutBackupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4578,7 +4611,7 @@ enum PutFileSystemPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4596,7 +4629,7 @@ enum PutLifecycleConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4613,7 +4646,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointNotFound": return try AccessPointNotFound.makeError(baseError: baseError)
@@ -4630,7 +4663,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessPointNotFound": return try AccessPointNotFound.makeError(baseError: baseError)
@@ -4647,7 +4680,7 @@ enum UpdateFileSystemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4667,7 +4700,7 @@ enum UpdateFileSystemProtectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequest": return try BadRequest.makeError(baseError: baseError)
@@ -4683,37 +4716,9 @@ enum UpdateFileSystemProtectionOutputError {
     }
 }
 
-extension FileSystemNotFound {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> FileSystemNotFound {
-        let reader = baseError.errorBodyReader
-        var value = FileSystemNotFound()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequest {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequest {
-        let reader = baseError.errorBodyReader
-        var value = BadRequest()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessPointAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessPointAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessPointAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = AccessPointAlreadyExists()
         value.properties.accessPointId = try reader["AccessPointId"].readIfPresent() ?? ""
@@ -4726,9 +4731,51 @@ extension AccessPointAlreadyExists {
     }
 }
 
+extension AccessPointLimitExceeded {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessPointLimitExceeded {
+        let reader = baseError.errorBodyReader
+        var value = AccessPointLimitExceeded()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension BadRequest {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequest {
+        let reader = baseError.errorBodyReader
+        var value = BadRequest()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension FileSystemNotFound {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> FileSystemNotFound {
+        let reader = baseError.errorBodyReader
+        var value = FileSystemNotFound()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension IncorrectFileSystemLifeCycleState {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> IncorrectFileSystemLifeCycleState {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> IncorrectFileSystemLifeCycleState {
         let reader = baseError.errorBodyReader
         var value = IncorrectFileSystemLifeCycleState()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4742,7 +4789,7 @@ extension IncorrectFileSystemLifeCycleState {
 
 extension InternalServerError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerError {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerError {
         let reader = baseError.errorBodyReader
         var value = InternalServerError()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4756,7 +4803,7 @@ extension InternalServerError {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -4768,37 +4815,9 @@ extension ThrottlingException {
     }
 }
 
-extension AccessPointLimitExceeded {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessPointLimitExceeded {
-        let reader = baseError.errorBodyReader
-        var value = AccessPointLimitExceeded()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InsufficientThroughputCapacity {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InsufficientThroughputCapacity {
-        let reader = baseError.errorBodyReader
-        var value = InsufficientThroughputCapacity()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension FileSystemAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> FileSystemAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> FileSystemAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = FileSystemAlreadyExists()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4813,7 +4832,7 @@ extension FileSystemAlreadyExists {
 
 extension FileSystemLimitExceeded {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> FileSystemLimitExceeded {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> FileSystemLimitExceeded {
         let reader = baseError.errorBodyReader
         var value = FileSystemLimitExceeded()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4825,9 +4844,23 @@ extension FileSystemLimitExceeded {
     }
 }
 
+extension InsufficientThroughputCapacity {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InsufficientThroughputCapacity {
+        let reader = baseError.errorBodyReader
+        var value = InsufficientThroughputCapacity()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThroughputLimitExceeded {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThroughputLimitExceeded {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThroughputLimitExceeded {
         let reader = baseError.errorBodyReader
         var value = ThroughputLimitExceeded()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4841,7 +4874,7 @@ extension ThroughputLimitExceeded {
 
 extension UnsupportedAvailabilityZone {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedAvailabilityZone {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedAvailabilityZone {
         let reader = baseError.errorBodyReader
         var value = UnsupportedAvailabilityZone()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4855,7 +4888,7 @@ extension UnsupportedAvailabilityZone {
 
 extension AvailabilityZonesMismatch {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AvailabilityZonesMismatch {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AvailabilityZonesMismatch {
         let reader = baseError.errorBodyReader
         var value = AvailabilityZonesMismatch()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -4867,23 +4900,9 @@ extension AvailabilityZonesMismatch {
     }
 }
 
-extension NoFreeAddressesInSubnet {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NoFreeAddressesInSubnet {
-        let reader = baseError.errorBodyReader
-        var value = NoFreeAddressesInSubnet()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension IpAddressInUse {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> IpAddressInUse {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> IpAddressInUse {
         let reader = baseError.errorBodyReader
         var value = IpAddressInUse()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4895,23 +4914,9 @@ extension IpAddressInUse {
     }
 }
 
-extension SecurityGroupLimitExceeded {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SecurityGroupLimitExceeded {
-        let reader = baseError.errorBodyReader
-        var value = SecurityGroupLimitExceeded()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MountTargetConflict {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MountTargetConflict {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MountTargetConflict {
         let reader = baseError.errorBodyReader
         var value = MountTargetConflict()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4925,7 +4930,7 @@ extension MountTargetConflict {
 
 extension NetworkInterfaceLimitExceeded {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NetworkInterfaceLimitExceeded {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NetworkInterfaceLimitExceeded {
         let reader = baseError.errorBodyReader
         var value = NetworkInterfaceLimitExceeded()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4937,9 +4942,37 @@ extension NetworkInterfaceLimitExceeded {
     }
 }
 
+extension NoFreeAddressesInSubnet {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NoFreeAddressesInSubnet {
+        let reader = baseError.errorBodyReader
+        var value = NoFreeAddressesInSubnet()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SecurityGroupLimitExceeded {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SecurityGroupLimitExceeded {
+        let reader = baseError.errorBodyReader
+        var value = SecurityGroupLimitExceeded()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension SecurityGroupNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SecurityGroupNotFound {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SecurityGroupNotFound {
         let reader = baseError.errorBodyReader
         var value = SecurityGroupNotFound()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4953,7 +4986,7 @@ extension SecurityGroupNotFound {
 
 extension SubnetNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SubnetNotFound {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SubnetNotFound {
         let reader = baseError.errorBodyReader
         var value = SubnetNotFound()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -4967,7 +5000,7 @@ extension SubnetNotFound {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -4979,23 +5012,9 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ReplicationNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ReplicationNotFound {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ReplicationNotFound {
         let reader = baseError.errorBodyReader
         var value = ReplicationNotFound()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -5007,9 +5026,23 @@ extension ReplicationNotFound {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension AccessPointNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessPointNotFound {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessPointNotFound {
         let reader = baseError.errorBodyReader
         var value = AccessPointNotFound()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -5023,7 +5056,7 @@ extension AccessPointNotFound {
 
 extension FileSystemInUse {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> FileSystemInUse {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> FileSystemInUse {
         let reader = baseError.errorBodyReader
         var value = FileSystemInUse()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -5035,23 +5068,9 @@ extension FileSystemInUse {
     }
 }
 
-extension MountTargetNotFound {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MountTargetNotFound {
-        let reader = baseError.errorBodyReader
-        var value = MountTargetNotFound()
-        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension DependencyTimeout {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyTimeout {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyTimeout {
         let reader = baseError.errorBodyReader
         var value = DependencyTimeout()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -5063,9 +5082,23 @@ extension DependencyTimeout {
     }
 }
 
+extension MountTargetNotFound {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MountTargetNotFound {
+        let reader = baseError.errorBodyReader
+        var value = MountTargetNotFound()
+        value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension PolicyNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PolicyNotFound {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicyNotFound {
         let reader = baseError.errorBodyReader
         var value = PolicyNotFound()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -5079,7 +5112,7 @@ extension PolicyNotFound {
 
 extension IncorrectMountTargetState {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> IncorrectMountTargetState {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> IncorrectMountTargetState {
         let reader = baseError.errorBodyReader
         var value = IncorrectMountTargetState()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -5093,7 +5126,7 @@ extension IncorrectMountTargetState {
 
 extension InvalidPolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidPolicyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPolicyException {
         let reader = baseError.errorBodyReader
         var value = InvalidPolicyException()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -5107,7 +5140,7 @@ extension InvalidPolicyException {
 
 extension TooManyRequests {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequests {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequests {
         let reader = baseError.errorBodyReader
         var value = TooManyRequests()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
@@ -5121,7 +5154,7 @@ extension TooManyRequests {
 
 extension ReplicationAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ReplicationAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ReplicationAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = ReplicationAlreadyExists()
         value.properties.errorCode = try reader["ErrorCode"].readIfPresent()
@@ -5129,115 +5162,6 @@ extension ReplicationAlreadyExists {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension EFSClientTypes.Tag {
-
-    static func write(value: EFSClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension EFSClientTypes.PosixUser {
-
-    static func write(value: EFSClientTypes.PosixUser?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Gid"].write(value.gid)
-        try writer["SecondaryGids"].writeList(value.secondaryGids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Uid"].write(value.uid)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.PosixUser {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.PosixUser()
-        value.uid = try reader["Uid"].readIfPresent() ?? 0
-        value.gid = try reader["Gid"].readIfPresent() ?? 0
-        value.secondaryGids = try reader["SecondaryGids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EFSClientTypes.RootDirectory {
-
-    static func write(value: EFSClientTypes.RootDirectory?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CreationInfo"].write(value.creationInfo, with: EFSClientTypes.CreationInfo.write(value:to:))
-        try writer["Path"].write(value.path)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.RootDirectory {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.RootDirectory()
-        value.path = try reader["Path"].readIfPresent()
-        value.creationInfo = try reader["CreationInfo"].readIfPresent(with: EFSClientTypes.CreationInfo.read(from:))
-        return value
-    }
-}
-
-extension EFSClientTypes.CreationInfo {
-
-    static func write(value: EFSClientTypes.CreationInfo?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["OwnerGid"].write(value.ownerGid)
-        try writer["OwnerUid"].write(value.ownerUid)
-        try writer["Permissions"].write(value.permissions)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.CreationInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.CreationInfo()
-        value.ownerUid = try reader["OwnerUid"].readIfPresent() ?? 0
-        value.ownerGid = try reader["OwnerGid"].readIfPresent() ?? 0
-        value.permissions = try reader["Permissions"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension EFSClientTypes.FileSystemSize {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.FileSystemSize {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.FileSystemSize()
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.valueInIA = try reader["ValueInIA"].readIfPresent()
-        value.valueInStandard = try reader["ValueInStandard"].readIfPresent()
-        value.valueInArchive = try reader["ValueInArchive"].readIfPresent()
-        return value
-    }
-}
-
-extension EFSClientTypes.FileSystemProtectionDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.FileSystemProtectionDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.FileSystemProtectionDescription()
-        value.replicationOverwriteProtection = try reader["ReplicationOverwriteProtection"].readIfPresent()
-        return value
-    }
-}
-
-extension EFSClientTypes.Destination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.Destination()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.fileSystemId = try reader["FileSystemId"].readIfPresent() ?? ""
-        value.region = try reader["Region"].readIfPresent() ?? ""
-        value.lastReplicatedTimestamp = try reader["LastReplicatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -5261,17 +5185,6 @@ extension EFSClientTypes.AccessPointDescription {
     }
 }
 
-extension EFSClientTypes.ResourceIdPreference {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.ResourceIdPreference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EFSClientTypes.ResourceIdPreference()
-        value.resourceIdType = try reader["ResourceIdType"].readIfPresent()
-        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EFSClientTypes.Resource>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension EFSClientTypes.BackupPolicy {
 
     static func write(value: EFSClientTypes.BackupPolicy?, to writer: SmithyJSON.Writer) throws {
@@ -5284,6 +5197,53 @@ extension EFSClientTypes.BackupPolicy {
         var value = EFSClientTypes.BackupPolicy()
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         return value
+    }
+}
+
+extension EFSClientTypes.CreationInfo {
+
+    static func write(value: EFSClientTypes.CreationInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["OwnerGid"].write(value.ownerGid)
+        try writer["OwnerUid"].write(value.ownerUid)
+        try writer["Permissions"].write(value.permissions)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.CreationInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.CreationInfo()
+        value.ownerUid = try reader["OwnerUid"].readIfPresent() ?? 0
+        value.ownerGid = try reader["OwnerGid"].readIfPresent() ?? 0
+        value.permissions = try reader["Permissions"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EFSClientTypes.Destination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.Destination()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.fileSystemId = try reader["FileSystemId"].readIfPresent() ?? ""
+        value.region = try reader["Region"].readIfPresent() ?? ""
+        value.lastReplicatedTimestamp = try reader["LastReplicatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.ownerId = try reader["OwnerId"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EFSClientTypes.DestinationToCreate {
+
+    static func write(value: EFSClientTypes.DestinationToCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZoneName"].write(value.availabilityZoneName)
+        try writer["FileSystemId"].write(value.fileSystemId)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
+        try writer["Region"].write(value.region)
+        try writer["RoleArn"].write(value.roleArn)
     }
 }
 
@@ -5310,6 +5270,30 @@ extension EFSClientTypes.FileSystemDescription {
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: EFSClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.fileSystemProtection = try reader["FileSystemProtection"].readIfPresent(with: EFSClientTypes.FileSystemProtectionDescription.read(from:))
+        return value
+    }
+}
+
+extension EFSClientTypes.FileSystemProtectionDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.FileSystemProtectionDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.FileSystemProtectionDescription()
+        value.replicationOverwriteProtection = try reader["ReplicationOverwriteProtection"].readIfPresent()
+        return value
+    }
+}
+
+extension EFSClientTypes.FileSystemSize {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.FileSystemSize {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.FileSystemSize()
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.valueInIA = try reader["ValueInIA"].readIfPresent()
+        value.valueInStandard = try reader["ValueInStandard"].readIfPresent()
+        value.valueInArchive = try reader["ValueInArchive"].readIfPresent()
         return value
     }
 }
@@ -5344,10 +5328,30 @@ extension EFSClientTypes.MountTargetDescription {
         value.subnetId = try reader["SubnetId"].readIfPresent() ?? ""
         value.lifeCycleState = try reader["LifeCycleState"].readIfPresent() ?? .sdkUnknown("")
         value.ipAddress = try reader["IpAddress"].readIfPresent()
+        value.ipv6Address = try reader["Ipv6Address"].readIfPresent()
         value.networkInterfaceId = try reader["NetworkInterfaceId"].readIfPresent()
         value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
         value.availabilityZoneName = try reader["AvailabilityZoneName"].readIfPresent()
         value.vpcId = try reader["VpcId"].readIfPresent()
+        return value
+    }
+}
+
+extension EFSClientTypes.PosixUser {
+
+    static func write(value: EFSClientTypes.PosixUser?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Gid"].write(value.gid)
+        try writer["SecondaryGids"].writeList(value.secondaryGids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Uid"].write(value.uid)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.PosixUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.PosixUser()
+        value.uid = try reader["Uid"].readIfPresent() ?? 0
+        value.gid = try reader["Gid"].readIfPresent() ?? 0
+        value.secondaryGids = try reader["SecondaryGids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5363,18 +5367,53 @@ extension EFSClientTypes.ReplicationConfigurationDescription {
         value.originalSourceFileSystemArn = try reader["OriginalSourceFileSystemArn"].readIfPresent() ?? ""
         value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.destinations = try reader["Destinations"].readListIfPresent(memberReadingClosure: EFSClientTypes.Destination.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sourceFileSystemOwnerId = try reader["SourceFileSystemOwnerId"].readIfPresent()
         return value
     }
 }
 
-extension EFSClientTypes.DestinationToCreate {
+extension EFSClientTypes.ResourceIdPreference {
 
-    static func write(value: EFSClientTypes.DestinationToCreate?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.ResourceIdPreference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.ResourceIdPreference()
+        value.resourceIdType = try reader["ResourceIdType"].readIfPresent()
+        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EFSClientTypes.Resource>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EFSClientTypes.RootDirectory {
+
+    static func write(value: EFSClientTypes.RootDirectory?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AvailabilityZoneName"].write(value.availabilityZoneName)
-        try writer["FileSystemId"].write(value.fileSystemId)
-        try writer["KmsKeyId"].write(value.kmsKeyId)
-        try writer["Region"].write(value.region)
+        try writer["CreationInfo"].write(value.creationInfo, with: EFSClientTypes.CreationInfo.write(value:to:))
+        try writer["Path"].write(value.path)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.RootDirectory {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.RootDirectory()
+        value.path = try reader["Path"].readIfPresent()
+        value.creationInfo = try reader["CreationInfo"].readIfPresent(with: EFSClientTypes.CreationInfo.read(from:))
+        return value
+    }
+}
+
+extension EFSClientTypes.Tag {
+
+    static func write(value: EFSClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EFSClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EFSClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
     }
 }
 

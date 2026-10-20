@@ -12,9 +12,9 @@ import AWSCLIUtils
 // MARK: - Command
 
 struct GenerateDocIndexCommand: ParsableCommand {
-    static var configuration = CommandConfiguration(
+    static let configuration = CommandConfiguration(
         commandName: "generate-doc-index",
-        abstract: "Generates the documentation index for the AWSSDKforSwift documentation target."
+        abstract: "Generates the documentation index for the SDKforSwift documentation target."
     )
 
     @Argument(help: "The path to the aws-sdk-swift repository")
@@ -23,7 +23,8 @@ struct GenerateDocIndexCommand: ParsableCommand {
     func run() throws {
         try FileManager.default.changeWorkingDirectory(repoPath)
         let contents = try generateDocIndexContents()
-        try saveDocIndex(contents)
+        let docIndexFileName = "Sources/Core/SDKForSwift/Documentation.docc/SDKForSwift.md"
+        try saveDocIndex(contents, docIndexFileName)
     }
 
     // MARK: - Helpers
@@ -50,15 +51,14 @@ struct GenerateDocIndexCommand: ParsableCommand {
     /// If no file exists, then this will create a new file. Otherwise, this will overwrite the existing file.
     ///
     /// - Parameter contents: The contents of the doc index.
-    func saveDocIndex(_ contents: String) throws {
-        let docIndexFileName = "Sources/Core/AWSSDKForSwift/Documentation.docc/AWSSDKForSwift.md"
-        log("Saving doc index to \(docIndexFileName)...")
+    func saveDocIndex(_ contents: String, _ destination: String) throws {
+        log("Saving doc index to \(destination)...")
         try contents.write(
-            toFile: docIndexFileName,
+            toFile: destination,
             atomically: true,
             encoding: .utf8
         )
-        log("Successfully saved doc index to \(docIndexFileName)")
+        log("Successfully saved doc index to \(destination)")
     }
 
     /// Returns the list of services to include in the doc index.

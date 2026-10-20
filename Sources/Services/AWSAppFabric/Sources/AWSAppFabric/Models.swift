@@ -22,15 +22,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You are not authorized to perform this operation.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -40,14 +40,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -62,8 +61,7 @@ extension AppFabricClientTypes {
 
         public init(
             apiKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
         }
     }
@@ -181,8 +179,7 @@ extension AppFabricClientTypes {
         public init(
             tenantDisplayName: Swift.String? = nil,
             tenantIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.tenantDisplayName = tenantDisplayName
             self.tenantIdentifier = tenantIdentifier
         }
@@ -241,8 +238,7 @@ extension AppFabricClientTypes {
             status: AppFabricClientTypes.AppAuthorizationStatus? = nil,
             tenant: AppFabricClientTypes.Tenant? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.app = app
             self.appAuthorizationArn = appAuthorizationArn
             self.appBundleArn = appBundleArn
@@ -295,8 +291,7 @@ extension AppFabricClientTypes {
             status: AppFabricClientTypes.AppAuthorizationStatus? = nil,
             tenant: AppFabricClientTypes.Tenant? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.app = app
             self.appAuthorizationArn = appAuthorizationArn
             self.appBundleArn = appBundleArn
@@ -320,8 +315,7 @@ extension AppFabricClientTypes {
         public init(
             arn: Swift.String? = nil,
             customerManagedKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.customerManagedKeyArn = customerManagedKeyArn
         }
@@ -338,8 +332,7 @@ extension AppFabricClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -355,8 +348,7 @@ extension AppFabricClientTypes {
 
         public init(
             streamName: Swift.String? = nil
-        )
-        {
+        ) {
             self.streamName = streamName
         }
     }
@@ -375,8 +367,7 @@ extension AppFabricClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.`prefix` = `prefix`
         }
@@ -405,8 +396,7 @@ extension AppFabricClientTypes {
 
         public init(
             destination: AppFabricClientTypes.Destination? = nil
-        )
-        {
+        ) {
             self.destination = destination
         }
     }
@@ -484,8 +474,7 @@ extension AppFabricClientTypes {
         public init(
             format: AppFabricClientTypes.Format? = nil,
             schema: AppFabricClientTypes.Schema? = nil
-        )
-        {
+        ) {
             self.format = format
             self.schema = schema
         }
@@ -506,8 +495,7 @@ extension AppFabricClientTypes {
         public init(
             code: Swift.String? = nil,
             redirectUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.redirectUri = redirectUri
         }
@@ -520,9 +508,9 @@ extension AppFabricClientTypes.AuthRequest: Swift.CustomDebugStringConvertible {
 }
 
 /// The request processing has failed because of an unknown error, exception, or failure with an internal server.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The period of time after which you should retry your request.
@@ -534,24 +522,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The specified resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The resource ID.
@@ -567,16 +554,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -584,9 +570,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request rate exceeds the limit.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The code for the quota exceeded.
@@ -602,17 +588,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -634,8 +619,7 @@ extension AppFabricClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -678,9 +662,9 @@ extension AppFabricClientTypes {
 }
 
 /// The request has invalid or missing parameters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The field list.
         public internal(set) var fieldList: [AppFabricClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -695,16 +679,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [AppFabricClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: AppFabricClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -722,8 +705,7 @@ public struct BatchGetUserAccessTasksInput: Swift.Sendable {
     public init(
         appBundleIdentifier: Swift.String? = nil,
         taskIdList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.taskIdList = taskIdList
     }
@@ -776,8 +758,7 @@ extension AppFabricClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -834,8 +815,7 @@ extension AppFabricClientTypes {
             userId: Swift.String? = nil,
             userLastName: Swift.String? = nil,
             userStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.app = app
             self.email = email
             self.resultStatus = resultStatus
@@ -863,16 +843,15 @@ public struct BatchGetUserAccessTasksOutput: Swift.Sendable {
 
     public init(
         userAccessResultsList: [AppFabricClientTypes.UserAccessResultItem]? = nil
-    )
-    {
+    ) {
         self.userAccessResultsList = userAccessResultsList
     }
 }
 
 /// The request has created a conflict. Check the request parameters and try again.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The resource ID.
@@ -888,16 +867,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -918,8 +896,7 @@ public struct ConnectAppAuthorizationInput: Swift.Sendable {
         appAuthorizationIdentifier: Swift.String? = nil,
         appBundleIdentifier: Swift.String? = nil,
         authRequest: AppFabricClientTypes.AuthRequest? = nil
-    )
-    {
+    ) {
         self.appAuthorizationIdentifier = appAuthorizationIdentifier
         self.appBundleIdentifier = appBundleIdentifier
         self.authRequest = authRequest
@@ -933,16 +910,15 @@ public struct ConnectAppAuthorizationOutput: Swift.Sendable {
 
     public init(
         appAuthorizationSummary: AppFabricClientTypes.AppAuthorizationSummary? = nil
-    )
-    {
+    ) {
         self.appAuthorizationSummary = appAuthorizationSummary
     }
 }
 
 /// The request exceeds a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The code for the quota exceeded.
@@ -964,9 +940,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -974,8 +950,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -998,8 +973,7 @@ extension AppFabricClientTypes {
         public init(
             clientId: Swift.String? = nil,
             clientSecret: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.clientSecret = clientSecret
         }
@@ -1037,8 +1011,7 @@ extension AppFabricClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1098,8 +1071,7 @@ public struct CreateAppAuthorizationInput: Swift.Sendable {
         credential: AppFabricClientTypes.Credential? = nil,
         tags: [AppFabricClientTypes.Tag]? = nil,
         tenant: AppFabricClientTypes.Tenant? = nil
-    )
-    {
+    ) {
         self.app = app
         self.appBundleIdentifier = appBundleIdentifier
         self.authType = authType
@@ -1117,8 +1089,7 @@ public struct CreateAppAuthorizationOutput: Swift.Sendable {
 
     public init(
         appAuthorization: AppFabricClientTypes.AppAuthorization? = nil
-    )
-    {
+    ) {
         self.appAuthorization = appAuthorization
     }
 }
@@ -1135,8 +1106,7 @@ public struct CreateAppBundleInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         customerManagedKeyIdentifier: Swift.String? = nil,
         tags: [AppFabricClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.customerManagedKeyIdentifier = customerManagedKeyIdentifier
         self.tags = tags
@@ -1150,8 +1120,7 @@ public struct CreateAppBundleOutput: Swift.Sendable {
 
     public init(
         appBundle: AppFabricClientTypes.AppBundle? = nil
-    )
-    {
+    ) {
         self.appBundle = appBundle
     }
 }
@@ -1231,8 +1200,7 @@ public struct CreateIngestionInput: Swift.Sendable {
         ingestionType: AppFabricClientTypes.IngestionType? = nil,
         tags: [AppFabricClientTypes.Tag]? = nil,
         tenantId: Swift.String? = nil
-    )
-    {
+    ) {
         self.app = app
         self.appBundleIdentifier = appBundleIdentifier
         self.clientToken = clientToken
@@ -1309,8 +1277,7 @@ extension AppFabricClientTypes {
             state: AppFabricClientTypes.IngestionState? = nil,
             tenantId: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.app = app
             self.appBundleArn = appBundleArn
             self.arn = arn
@@ -1330,8 +1297,7 @@ public struct CreateIngestionOutput: Swift.Sendable {
 
     public init(
         ingestion: AppFabricClientTypes.Ingestion? = nil
-    )
-    {
+    ) {
         self.ingestion = ingestion
     }
 }
@@ -1381,8 +1347,7 @@ public struct CreateIngestionDestinationInput: Swift.Sendable {
         ingestionIdentifier: Swift.String? = nil,
         processingConfiguration: AppFabricClientTypes.ProcessingConfiguration? = nil,
         tags: [AppFabricClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.clientToken = clientToken
         self.destinationConfiguration = destinationConfiguration
@@ -1459,8 +1424,7 @@ extension AppFabricClientTypes {
             status: AppFabricClientTypes.IngestionDestinationStatus? = nil,
             statusReason: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.destinationConfiguration = destinationConfiguration
@@ -1480,8 +1444,7 @@ public struct CreateIngestionDestinationOutput: Swift.Sendable {
 
     public init(
         ingestionDestination: AppFabricClientTypes.IngestionDestination? = nil
-    )
-    {
+    ) {
         self.ingestionDestination = ingestionDestination
     }
 }
@@ -1497,8 +1460,7 @@ public struct DeleteAppAuthorizationInput: Swift.Sendable {
     public init(
         appAuthorizationIdentifier: Swift.String? = nil,
         appBundleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appAuthorizationIdentifier = appAuthorizationIdentifier
         self.appBundleIdentifier = appBundleIdentifier
     }
@@ -1516,8 +1478,7 @@ public struct DeleteAppBundleInput: Swift.Sendable {
 
     public init(
         appBundleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
     }
 }
@@ -1538,8 +1499,7 @@ public struct DeleteIngestionInput: Swift.Sendable {
     public init(
         appBundleIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionIdentifier = ingestionIdentifier
     }
@@ -1565,8 +1525,7 @@ public struct DeleteIngestionDestinationInput: Swift.Sendable {
         appBundleIdentifier: Swift.String? = nil,
         ingestionDestinationIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionDestinationIdentifier = ingestionDestinationIdentifier
         self.ingestionIdentifier = ingestionIdentifier
@@ -1589,8 +1548,7 @@ public struct GetAppAuthorizationInput: Swift.Sendable {
     public init(
         appAuthorizationIdentifier: Swift.String? = nil,
         appBundleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appAuthorizationIdentifier = appAuthorizationIdentifier
         self.appBundleIdentifier = appBundleIdentifier
     }
@@ -1603,8 +1561,7 @@ public struct GetAppAuthorizationOutput: Swift.Sendable {
 
     public init(
         appAuthorization: AppFabricClientTypes.AppAuthorization? = nil
-    )
-    {
+    ) {
         self.appAuthorization = appAuthorization
     }
 }
@@ -1616,8 +1573,7 @@ public struct GetAppBundleInput: Swift.Sendable {
 
     public init(
         appBundleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
     }
 }
@@ -1629,8 +1585,7 @@ public struct GetAppBundleOutput: Swift.Sendable {
 
     public init(
         appBundle: AppFabricClientTypes.AppBundle? = nil
-    )
-    {
+    ) {
         self.appBundle = appBundle
     }
 }
@@ -1646,8 +1601,7 @@ public struct GetIngestionInput: Swift.Sendable {
     public init(
         appBundleIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionIdentifier = ingestionIdentifier
     }
@@ -1660,8 +1614,7 @@ public struct GetIngestionOutput: Swift.Sendable {
 
     public init(
         ingestion: AppFabricClientTypes.Ingestion? = nil
-    )
-    {
+    ) {
         self.ingestion = ingestion
     }
 }
@@ -1681,8 +1634,7 @@ public struct GetIngestionDestinationInput: Swift.Sendable {
         appBundleIdentifier: Swift.String? = nil,
         ingestionDestinationIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionDestinationIdentifier = ingestionDestinationIdentifier
         self.ingestionIdentifier = ingestionIdentifier
@@ -1696,8 +1648,7 @@ public struct GetIngestionDestinationOutput: Swift.Sendable {
 
     public init(
         ingestionDestination: AppFabricClientTypes.IngestionDestination? = nil
-    )
-    {
+    ) {
         self.ingestionDestination = ingestionDestination
     }
 }
@@ -1715,8 +1666,7 @@ public struct ListAppAuthorizationsInput: Swift.Sendable {
         appBundleIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1733,8 +1683,7 @@ public struct ListAppAuthorizationsOutput: Swift.Sendable {
     public init(
         appAuthorizationSummaryList: [AppFabricClientTypes.AppAuthorizationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appAuthorizationSummaryList = appAuthorizationSummaryList
         self.nextToken = nextToken
     }
@@ -1749,8 +1698,7 @@ public struct ListAppBundlesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1766,8 +1714,7 @@ public struct ListAppBundlesOutput: Swift.Sendable {
     public init(
         appBundleSummaryList: [AppFabricClientTypes.AppBundleSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleSummaryList = appBundleSummaryList
         self.nextToken = nextToken
     }
@@ -1790,8 +1737,7 @@ public struct ListIngestionDestinationsInput: Swift.Sendable {
         ingestionIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionIdentifier = ingestionIdentifier
         self.maxResults = maxResults
@@ -1809,8 +1755,7 @@ extension AppFabricClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -1826,8 +1771,7 @@ public struct ListIngestionDestinationsOutput: Swift.Sendable {
     public init(
         ingestionDestinations: [AppFabricClientTypes.IngestionDestinationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ingestionDestinations = ingestionDestinations
         self.nextToken = nextToken
     }
@@ -1846,8 +1790,7 @@ public struct ListIngestionsInput: Swift.Sendable {
         appBundleIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1876,8 +1819,7 @@ extension AppFabricClientTypes {
             arn: Swift.String? = nil,
             state: AppFabricClientTypes.IngestionState? = nil,
             tenantId: Swift.String? = nil
-        )
-        {
+        ) {
             self.app = app
             self.arn = arn
             self.state = state
@@ -1896,8 +1838,7 @@ public struct ListIngestionsOutput: Swift.Sendable {
     public init(
         ingestions: [AppFabricClientTypes.IngestionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ingestions = ingestions
         self.nextToken = nextToken
     }
@@ -1910,8 +1851,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1922,8 +1862,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [AppFabricClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1939,8 +1878,7 @@ public struct StartIngestionInput: Swift.Sendable {
     public init(
         appBundleIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionIdentifier = ingestionIdentifier
     }
@@ -1962,8 +1900,7 @@ public struct StartUserAccessTasksInput: Swift.Sendable {
     public init(
         appBundleIdentifier: Swift.String? = nil,
         email: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.email = email
     }
@@ -1994,8 +1931,7 @@ extension AppFabricClientTypes {
             error: AppFabricClientTypes.TaskError? = nil,
             taskId: Swift.String? = nil,
             tenantId: Swift.String? = nil
-        )
-        {
+        ) {
             self.app = app
             self.error = error
             self.taskId = taskId
@@ -2010,8 +1946,7 @@ public struct StartUserAccessTasksOutput: Swift.Sendable {
 
     public init(
         userAccessTasksList: [AppFabricClientTypes.UserAccessTaskItem]? = nil
-    )
-    {
+    ) {
         self.userAccessTasksList = userAccessTasksList
     }
 }
@@ -2027,8 +1962,7 @@ public struct StopIngestionInput: Swift.Sendable {
     public init(
         appBundleIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.ingestionIdentifier = ingestionIdentifier
     }
@@ -2050,8 +1984,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [AppFabricClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2073,8 +2006,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2102,8 +2034,7 @@ public struct UpdateAppAuthorizationInput: Swift.Sendable {
         appBundleIdentifier: Swift.String? = nil,
         credential: AppFabricClientTypes.Credential? = nil,
         tenant: AppFabricClientTypes.Tenant? = nil
-    )
-    {
+    ) {
         self.appAuthorizationIdentifier = appAuthorizationIdentifier
         self.appBundleIdentifier = appBundleIdentifier
         self.credential = credential
@@ -2118,8 +2049,7 @@ public struct UpdateAppAuthorizationOutput: Swift.Sendable {
 
     public init(
         appAuthorization: AppFabricClientTypes.AppAuthorization? = nil
-    )
-    {
+    ) {
         self.appAuthorization = appAuthorization
     }
 }
@@ -2143,8 +2073,7 @@ public struct UpdateIngestionDestinationInput: Swift.Sendable {
         destinationConfiguration: AppFabricClientTypes.DestinationConfiguration? = nil,
         ingestionDestinationIdentifier: Swift.String? = nil,
         ingestionIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.appBundleIdentifier = appBundleIdentifier
         self.destinationConfiguration = destinationConfiguration
         self.ingestionDestinationIdentifier = ingestionDestinationIdentifier
@@ -2159,8 +2088,7 @@ public struct UpdateIngestionDestinationOutput: Swift.Sendable {
 
     public init(
         ingestionDestination: AppFabricClientTypes.IngestionDestination? = nil
-    )
-    {
+    ) {
         self.ingestionDestination = ingestionDestination
     }
 }
@@ -2919,7 +2847,7 @@ enum BatchGetUserAccessTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2937,7 +2865,7 @@ enum ConnectAppAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2955,7 +2883,7 @@ enum CreateAppAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2975,7 +2903,7 @@ enum CreateAppBundleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2994,7 +2922,7 @@ enum CreateIngestionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3013,7 +2941,7 @@ enum CreateIngestionDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3032,7 +2960,7 @@ enum DeleteAppAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3050,7 +2978,7 @@ enum DeleteAppBundleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3068,7 +2996,7 @@ enum DeleteIngestionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3086,7 +3014,7 @@ enum DeleteIngestionDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3104,7 +3032,7 @@ enum GetAppAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3122,7 +3050,7 @@ enum GetAppBundleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3140,7 +3068,7 @@ enum GetIngestionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3158,7 +3086,7 @@ enum GetIngestionDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3176,7 +3104,7 @@ enum ListAppAuthorizationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3194,7 +3122,7 @@ enum ListAppBundlesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3211,7 +3139,7 @@ enum ListIngestionDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3229,7 +3157,7 @@ enum ListIngestionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3247,7 +3175,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3265,7 +3193,7 @@ enum StartIngestionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3284,7 +3212,7 @@ enum StartUserAccessTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3302,7 +3230,7 @@ enum StopIngestionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3321,7 +3249,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3339,7 +3267,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3357,7 +3285,7 @@ enum UpdateAppAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3375,7 +3303,7 @@ enum UpdateIngestionDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3390,9 +3318,22 @@ enum UpdateIngestionDestinationOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -3407,37 +3348,9 @@ extension InternalServerException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: AppFabricClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3452,7 +3365,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -3469,9 +3382,24 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: AppFabricClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3486,7 +3414,7 @@ extension ConflictException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3501,67 +3429,11 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension AppFabricClientTypes.UserAccessResultItem {
+extension AppFabricClientTypes.ApiKeyCredential {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.UserAccessResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.UserAccessResultItem()
-        value.app = try reader["app"].readIfPresent()
-        value.tenantId = try reader["tenantId"].readIfPresent()
-        value.tenantDisplayName = try reader["tenantDisplayName"].readIfPresent()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.resultStatus = try reader["resultStatus"].readIfPresent()
-        value.email = try reader["email"].readIfPresent()
-        value.userId = try reader["userId"].readIfPresent()
-        value.userFullName = try reader["userFullName"].readIfPresent()
-        value.userFirstName = try reader["userFirstName"].readIfPresent()
-        value.userLastName = try reader["userLastName"].readIfPresent()
-        value.userStatus = try reader["userStatus"].readIfPresent()
-        value.taskError = try reader["taskError"].readIfPresent(with: AppFabricClientTypes.TaskError.read(from:))
-        return value
-    }
-}
-
-extension AppFabricClientTypes.TaskError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.TaskError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.TaskError()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AppFabricClientTypes.AppAuthorizationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AppAuthorizationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.AppAuthorizationSummary()
-        value.appAuthorizationArn = try reader["appAuthorizationArn"].readIfPresent() ?? ""
-        value.appBundleArn = try reader["appBundleArn"].readIfPresent() ?? ""
-        value.app = try reader["app"].readIfPresent() ?? ""
-        value.tenant = try reader["tenant"].readIfPresent(with: AppFabricClientTypes.Tenant.read(from:))
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension AppFabricClientTypes.Tenant {
-
-    static func write(value: AppFabricClientTypes.Tenant?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppFabricClientTypes.ApiKeyCredential?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["tenantDisplayName"].write(value.tenantDisplayName)
-        try writer["tenantIdentifier"].write(value.tenantIdentifier)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.Tenant {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.Tenant()
-        value.tenantIdentifier = try reader["tenantIdentifier"].readIfPresent() ?? ""
-        value.tenantDisplayName = try reader["tenantDisplayName"].readIfPresent() ?? ""
-        return value
+        try writer["apiKey"].write(value.apiKey)
     }
 }
 
@@ -3584,6 +3456,21 @@ extension AppFabricClientTypes.AppAuthorization {
     }
 }
 
+extension AppFabricClientTypes.AppAuthorizationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AppAuthorizationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.AppAuthorizationSummary()
+        value.appAuthorizationArn = try reader["appAuthorizationArn"].readIfPresent() ?? ""
+        value.appBundleArn = try reader["appBundleArn"].readIfPresent() ?? ""
+        value.app = try reader["app"].readIfPresent() ?? ""
+        value.tenant = try reader["tenant"].readIfPresent(with: AppFabricClientTypes.Tenant.read(from:))
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension AppFabricClientTypes.AppBundle {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AppBundle {
@@ -3591,6 +3478,139 @@ extension AppFabricClientTypes.AppBundle {
         var value = AppFabricClientTypes.AppBundle()
         value.arn = try reader["arn"].readIfPresent() ?? ""
         value.customerManagedKeyArn = try reader["customerManagedKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension AppFabricClientTypes.AppBundleSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AppBundleSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.AppBundleSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppFabricClientTypes.AuditLogDestinationConfiguration {
+
+    static func write(value: AppFabricClientTypes.AuditLogDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination, with: AppFabricClientTypes.Destination.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AuditLogDestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.AuditLogDestinationConfiguration()
+        value.destination = try reader["destination"].readIfPresent(with: AppFabricClientTypes.Destination.read(from:))
+        return value
+    }
+}
+
+extension AppFabricClientTypes.AuditLogProcessingConfiguration {
+
+    static func write(value: AppFabricClientTypes.AuditLogProcessingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["format"].write(value.format)
+        try writer["schema"].write(value.schema)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AuditLogProcessingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.AuditLogProcessingConfiguration()
+        value.schema = try reader["schema"].readIfPresent() ?? .sdkUnknown("")
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension AppFabricClientTypes.AuthRequest {
+
+    static func write(value: AppFabricClientTypes.AuthRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["code"].write(value.code)
+        try writer["redirectUri"].write(value.redirectUri)
+    }
+}
+
+extension AppFabricClientTypes.Credential {
+
+    static func write(value: AppFabricClientTypes.Credential?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .apikeycredential(apikeycredential):
+                try writer["apiKeyCredential"].write(apikeycredential, with: AppFabricClientTypes.ApiKeyCredential.write(value:to:))
+            case let .oauth2credential(oauth2credential):
+                try writer["oauth2Credential"].write(oauth2credential, with: AppFabricClientTypes.Oauth2Credential.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension AppFabricClientTypes.Destination {
+
+    static func write(value: AppFabricClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .firehosestream(firehosestream):
+                try writer["firehoseStream"].write(firehosestream, with: AppFabricClientTypes.FirehoseStream.write(value:to:))
+            case let .s3bucket(s3bucket):
+                try writer["s3Bucket"].write(s3bucket, with: AppFabricClientTypes.S3Bucket.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "s3Bucket":
+                return .s3bucket(try reader["s3Bucket"].read(with: AppFabricClientTypes.S3Bucket.read(from:)))
+            case "firehoseStream":
+                return .firehosestream(try reader["firehoseStream"].read(with: AppFabricClientTypes.FirehoseStream.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AppFabricClientTypes.DestinationConfiguration {
+
+    static func write(value: AppFabricClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .auditlog(auditlog):
+                try writer["auditLog"].write(auditlog, with: AppFabricClientTypes.AuditLogDestinationConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "auditLog":
+                return .auditlog(try reader["auditLog"].read(with: AppFabricClientTypes.AuditLogDestinationConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AppFabricClientTypes.FirehoseStream {
+
+    static func write(value: AppFabricClientTypes.FirehoseStream?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["streamName"].write(value.streamName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.FirehoseStream {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.FirehoseStream()
+        value.streamName = try reader["streamName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -3629,102 +3649,35 @@ extension AppFabricClientTypes.IngestionDestination {
     }
 }
 
-extension AppFabricClientTypes.DestinationConfiguration {
+extension AppFabricClientTypes.IngestionDestinationSummary {
 
-    static func write(value: AppFabricClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .auditlog(auditlog):
-                try writer["auditLog"].write(auditlog, with: AppFabricClientTypes.AuditLogDestinationConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.DestinationConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.IngestionDestinationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "auditLog":
-                return .auditlog(try reader["auditLog"].read(with: AppFabricClientTypes.AuditLogDestinationConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension AppFabricClientTypes.AuditLogDestinationConfiguration {
-
-    static func write(value: AppFabricClientTypes.AuditLogDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destination"].write(value.destination, with: AppFabricClientTypes.Destination.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AuditLogDestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.AuditLogDestinationConfiguration()
-        value.destination = try reader["destination"].readIfPresent(with: AppFabricClientTypes.Destination.read(from:))
+        var value = AppFabricClientTypes.IngestionDestinationSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension AppFabricClientTypes.Destination {
+extension AppFabricClientTypes.IngestionSummary {
 
-    static func write(value: AppFabricClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .firehosestream(firehosestream):
-                try writer["firehoseStream"].write(firehosestream, with: AppFabricClientTypes.FirehoseStream.write(value:to:))
-            case let .s3bucket(s3bucket):
-                try writer["s3Bucket"].write(s3bucket, with: AppFabricClientTypes.S3Bucket.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.Destination {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.IngestionSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "s3Bucket":
-                return .s3bucket(try reader["s3Bucket"].read(with: AppFabricClientTypes.S3Bucket.read(from:)))
-            case "firehoseStream":
-                return .firehosestream(try reader["firehoseStream"].read(with: AppFabricClientTypes.FirehoseStream.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension AppFabricClientTypes.FirehoseStream {
-
-    static func write(value: AppFabricClientTypes.FirehoseStream?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["streamName"].write(value.streamName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.FirehoseStream {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.FirehoseStream()
-        value.streamName = try reader["streamName"].readIfPresent() ?? ""
+        var value = AppFabricClientTypes.IngestionSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.app = try reader["app"].readIfPresent() ?? ""
+        value.tenantId = try reader["tenantId"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension AppFabricClientTypes.S3Bucket {
+extension AppFabricClientTypes.Oauth2Credential {
 
-    static func write(value: AppFabricClientTypes.S3Bucket?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppFabricClientTypes.Oauth2Credential?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["prefix"].write(value.`prefix`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.S3Bucket {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.S3Bucket()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.`prefix` = try reader["prefix"].readIfPresent()
-        return value
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
     }
 }
 
@@ -3752,52 +3705,19 @@ extension AppFabricClientTypes.ProcessingConfiguration {
     }
 }
 
-extension AppFabricClientTypes.AuditLogProcessingConfiguration {
+extension AppFabricClientTypes.S3Bucket {
 
-    static func write(value: AppFabricClientTypes.AuditLogProcessingConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppFabricClientTypes.S3Bucket?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["format"].write(value.format)
-        try writer["schema"].write(value.schema)
+        try writer["bucketName"].write(value.bucketName)
+        try writer["prefix"].write(value.`prefix`)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AuditLogProcessingConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.S3Bucket {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.AuditLogProcessingConfiguration()
-        value.schema = try reader["schema"].readIfPresent() ?? .sdkUnknown("")
-        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension AppFabricClientTypes.AppBundleSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.AppBundleSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.AppBundleSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppFabricClientTypes.IngestionDestinationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.IngestionDestinationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.IngestionDestinationSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppFabricClientTypes.IngestionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.IngestionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppFabricClientTypes.IngestionSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.app = try reader["app"].readIfPresent() ?? ""
-        value.tenantId = try reader["tenantId"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        var value = AppFabricClientTypes.S3Bucket()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.`prefix` = try reader["prefix"].readIfPresent()
         return value
     }
 }
@@ -3815,6 +3735,55 @@ extension AppFabricClientTypes.Tag {
         var value = AppFabricClientTypes.Tag()
         value.key = try reader["key"].readIfPresent() ?? ""
         value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppFabricClientTypes.TaskError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.TaskError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.TaskError()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AppFabricClientTypes.Tenant {
+
+    static func write(value: AppFabricClientTypes.Tenant?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tenantDisplayName"].write(value.tenantDisplayName)
+        try writer["tenantIdentifier"].write(value.tenantIdentifier)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.Tenant {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.Tenant()
+        value.tenantIdentifier = try reader["tenantIdentifier"].readIfPresent() ?? ""
+        value.tenantDisplayName = try reader["tenantDisplayName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppFabricClientTypes.UserAccessResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppFabricClientTypes.UserAccessResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppFabricClientTypes.UserAccessResultItem()
+        value.app = try reader["app"].readIfPresent()
+        value.tenantId = try reader["tenantId"].readIfPresent()
+        value.tenantDisplayName = try reader["tenantDisplayName"].readIfPresent()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.resultStatus = try reader["resultStatus"].readIfPresent()
+        value.email = try reader["email"].readIfPresent()
+        value.userId = try reader["userId"].readIfPresent()
+        value.userFullName = try reader["userFullName"].readIfPresent()
+        value.userFirstName = try reader["userFirstName"].readIfPresent()
+        value.userLastName = try reader["userLastName"].readIfPresent()
+        value.userStatus = try reader["userStatus"].readIfPresent()
+        value.taskError = try reader["taskError"].readIfPresent(with: AppFabricClientTypes.TaskError.read(from:))
         return value
     }
 }
@@ -3840,47 +3809,6 @@ extension AppFabricClientTypes.ValidationExceptionField {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.message = try reader["message"].readIfPresent() ?? ""
         return value
-    }
-}
-
-extension AppFabricClientTypes.AuthRequest {
-
-    static func write(value: AppFabricClientTypes.AuthRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["code"].write(value.code)
-        try writer["redirectUri"].write(value.redirectUri)
-    }
-}
-
-extension AppFabricClientTypes.Credential {
-
-    static func write(value: AppFabricClientTypes.Credential?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .apikeycredential(apikeycredential):
-                try writer["apiKeyCredential"].write(apikeycredential, with: AppFabricClientTypes.ApiKeyCredential.write(value:to:))
-            case let .oauth2credential(oauth2credential):
-                try writer["oauth2Credential"].write(oauth2credential, with: AppFabricClientTypes.Oauth2Credential.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension AppFabricClientTypes.ApiKeyCredential {
-
-    static func write(value: AppFabricClientTypes.ApiKeyCredential?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiKey"].write(value.apiKey)
-    }
-}
-
-extension AppFabricClientTypes.Oauth2Credential {
-
-    static func write(value: AppFabricClientTypes.Oauth2Credential?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["clientId"].write(value.clientId)
-        try writer["clientSecret"].write(value.clientSecret)
     }
 }
 

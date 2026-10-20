@@ -26,8 +26,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension IoTWirelessClientTypes {
@@ -42,8 +42,7 @@ extension IoTWirelessClientTypes {
         public init(
             appSKey: Swift.String? = nil,
             nwkSKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.appSKey = appSKey
             self.nwkSKey = nwkSKey
         }
@@ -65,8 +64,7 @@ extension IoTWirelessClientTypes {
             devAddr: Swift.String? = nil,
             fCntStart: Swift.Int? = nil,
             sessionKeys: IoTWirelessClientTypes.SessionKeysAbpV1_0_x? = nil
-        )
-        {
+        ) {
             self.devAddr = devAddr
             self.fCntStart = fCntStart
             self.sessionKeys = sessionKeys
@@ -92,8 +90,7 @@ extension IoTWirelessClientTypes {
             fNwkSIntKey: Swift.String? = nil,
             nwkSEncKey: Swift.String? = nil,
             sNwkSIntKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.appSKey = appSKey
             self.fNwkSIntKey = fNwkSIntKey
             self.nwkSEncKey = nwkSEncKey
@@ -117,8 +114,7 @@ extension IoTWirelessClientTypes {
             devAddr: Swift.String? = nil,
             fCntStart: Swift.Int? = nil,
             sessionKeys: IoTWirelessClientTypes.SessionKeysAbpV1_1? = nil
-        )
-        {
+        ) {
             self.devAddr = devAddr
             self.fCntStart = fCntStart
             self.sessionKeys = sessionKeys
@@ -127,9 +123,9 @@ extension IoTWirelessClientTypes {
 }
 
 /// User does not have permission to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -138,14 +134,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -162,10 +157,39 @@ extension IoTWirelessClientTypes {
         public init(
             horizontalAccuracy: Swift.Float? = nil,
             verticalAccuracy: Swift.Float? = nil
-        )
-        {
+        ) {
             self.horizontalAccuracy = horizontalAccuracy
             self.verticalAccuracy = verticalAccuracy
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// Configuration for WiFi and cellular location payloads. Contains the confidence level that determines the size of the uncertainty radius in the position estimate.
+    public struct WiFiCellular: Swift.Sendable {
+        /// The confidence level for WiFi and cellular position estimates, expressed as a percentage. This value determines the size of the confidence area or uncertainty radius for the estimated position. A higher confidence level produces a larger uncertainty radius, while a lower confidence level produces a smaller, more precise radius. Valid range: 50 to 99 inclusive. If not specified, the default value of 68 is used, which corresponds to approximately one standard deviation of the normal distribution.
+        public var confidencePercent: Swift.Int?
+
+        public init(
+            confidencePercent: Swift.Int? = 68
+        ) {
+            self.confidencePercent = confidencePercent
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// Optional configuration for customizing position estimates, including parameters that affect the accuracy and uncertainty of WiFi and cellular-based location estimates.
+    public struct AdvancedConfiguration: Swift.Sendable {
+        /// Configuration for WiFi and cellular-based location estimate payloads resolved by HERE's solvers.
+        public var wiFiCellular: IoTWirelessClientTypes.WiFiCellular?
+
+        public init(
+            wiFiCellular: IoTWirelessClientTypes.WiFiCellular? = nil
+        ) {
+            self.wiFiCellular = wiFiCellular
         }
     }
 }
@@ -243,8 +267,7 @@ extension IoTWirelessClientTypes {
             destinationName: Swift.String? = nil,
             fPort: Swift.Int? = nil,
             type: IoTWirelessClientTypes.ApplicationConfigType? = nil
-        )
-        {
+        ) {
             self.destinationName = destinationName
             self.fPort = fPort
             self.type = type
@@ -253,9 +276,9 @@ extension IoTWirelessClientTypes {
 }
 
 /// Adding, updating, or deleting the resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Id of the resource in the conflicting operation.
         public internal(set) var resourceId: Swift.String? = nil
@@ -268,16 +291,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -285,9 +307,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An unexpected error occurred while processing a request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -296,22 +318,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Id of the not found resource.
         public internal(set) var resourceId: Swift.String? = nil
@@ -324,16 +345,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -341,9 +361,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request was denied because it exceeded the allowed API request rate.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -352,22 +372,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input did not meet the specified constraints.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -376,14 +395,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -400,8 +418,7 @@ extension IoTWirelessClientTypes {
         public init(
             amazonId: Swift.String? = nil,
             appServerPrivateKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.amazonId = amazonId
             self.appServerPrivateKey = appServerPrivateKey
         }
@@ -427,8 +444,7 @@ extension IoTWirelessClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -448,8 +464,7 @@ public struct AssociateAwsAccountWithPartnerAccountInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkAccountInfo? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.sidewalk = sidewalk
         self.tags = tags
@@ -465,8 +480,7 @@ public struct AssociateAwsAccountWithPartnerAccountOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkAccountInfo? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.sidewalk = sidewalk
     }
@@ -483,8 +497,7 @@ public struct AssociateMulticastGroupWithFuotaTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         multicastGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.multicastGroupId = multicastGroupId
     }
@@ -506,8 +519,7 @@ public struct AssociateWirelessDeviceWithFuotaTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         wirelessDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.wirelessDeviceId = wirelessDeviceId
     }
@@ -529,8 +541,7 @@ public struct AssociateWirelessDeviceWithMulticastGroupInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         wirelessDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.wirelessDeviceId = wirelessDeviceId
     }
@@ -552,8 +563,7 @@ public struct AssociateWirelessDeviceWithThingInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         thingArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.thingArn = thingArn
     }
@@ -575,8 +585,7 @@ public struct AssociateWirelessGatewayWithCertificateInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         iotCertificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.iotCertificateId = iotCertificateId
     }
@@ -588,8 +597,7 @@ public struct AssociateWirelessGatewayWithCertificateOutput: Swift.Sendable {
 
     public init(
         iotCertificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.iotCertificateId = iotCertificateId
     }
 }
@@ -605,8 +613,7 @@ public struct AssociateWirelessGatewayWithThingInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         thingArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.thingArn = thingArn
     }
@@ -662,8 +669,7 @@ extension IoTWirelessClientTypes {
         public init(
             dataRate: Swift.Int? = nil,
             frequencies: [Swift.Int]? = nil
-        )
-        {
+        ) {
             self.dataRate = dataRate
             self.frequencies = frequencies
         }
@@ -677,8 +683,7 @@ public struct CancelMulticastGroupSessionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -702,8 +707,7 @@ extension IoTWirelessClientTypes {
         public init(
             cdmaChannel: Swift.Int? = nil,
             pnOffset: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cdmaChannel = cdmaChannel
             self.pnOffset = pnOffset
         }
@@ -730,8 +734,7 @@ extension IoTWirelessClientTypes {
             cdmaChannel: Swift.Int? = nil,
             pilotPower: Swift.Int? = nil,
             pnOffset: Swift.Int? = nil
-        )
-        {
+        ) {
             self.baseStationId = baseStationId
             self.cdmaChannel = cdmaChannel
             self.pilotPower = pilotPower
@@ -776,8 +779,7 @@ extension IoTWirelessClientTypes {
             pilotPower: Swift.Int? = nil,
             registrationZone: Swift.Int? = nil,
             systemId: Swift.Int? = nil
-        )
-        {
+        ) {
             self.baseLat = baseLat
             self.baseLng = baseLng
             self.baseStationId = baseStationId
@@ -805,8 +807,7 @@ extension IoTWirelessClientTypes {
         public init(
             bcch: Swift.Int? = nil,
             bsic: Swift.Int? = nil
-        )
-        {
+        ) {
             self.bcch = bcch
             self.bsic = bsic
         }
@@ -827,8 +828,7 @@ extension IoTWirelessClientTypes {
         public init(
             geranCid: Swift.Int? = nil,
             lac: Swift.Int? = nil
-        )
-        {
+        ) {
             self.geranCid = geranCid
             self.lac = lac
         }
@@ -855,8 +855,7 @@ extension IoTWirelessClientTypes {
             bsic: Swift.Int? = nil,
             globalIdentity: IoTWirelessClientTypes.GlobalIdentity? = nil,
             rxLevel: Swift.Int? = nil
-        )
-        {
+        ) {
             self.bcch = bcch
             self.bsic = bsic
             self.globalIdentity = globalIdentity
@@ -899,8 +898,7 @@ extension IoTWirelessClientTypes {
             mcc: Swift.Int? = nil,
             mnc: Swift.Int? = nil,
             rxLevel: Swift.Int? = nil
-        )
-        {
+        ) {
             self.geranCid = geranCid
             self.gsmLocalId = gsmLocalId
             self.gsmNmr = gsmNmr
@@ -927,8 +925,7 @@ extension IoTWirelessClientTypes {
         public init(
             earfcn: Swift.Int? = nil,
             pci: Swift.Int? = nil
-        )
-        {
+        ) {
             self.earfcn = earfcn
             self.pci = pci
         }
@@ -943,7 +940,6 @@ extension IoTWirelessClientTypes {
         /// This member is required.
         public var earfcn: Swift.Int?
         /// E-UTRAN (Evolved Universal Terrestrial Radio Access Network) cell global identifier (EUTRANCID).
-        /// This member is required.
         public var eutranCid: Swift.Int?
         /// Physical cell ID.
         /// This member is required.
@@ -955,12 +951,11 @@ extension IoTWirelessClientTypes {
 
         public init(
             earfcn: Swift.Int? = nil,
-            eutranCid: Swift.Int? = nil,
+            eutranCid: Swift.Int? = 0,
             pci: Swift.Int? = nil,
             rsrp: Swift.Int? = nil,
             rsrq: Swift.Float? = nil
-        )
-        {
+        ) {
             self.earfcn = earfcn
             self.eutranCid = eutranCid
             self.pci = pci
@@ -1009,8 +1004,7 @@ extension IoTWirelessClientTypes {
             rsrp: Swift.Int? = nil,
             rsrq: Swift.Float? = nil,
             tac: Swift.Int? = nil
-        )
-        {
+        ) {
             self.eutranCid = eutranCid
             self.lteLocalId = lteLocalId
             self.lteNmr = lteNmr
@@ -1039,8 +1033,7 @@ extension IoTWirelessClientTypes {
         public init(
             cellParams: Swift.Int? = nil,
             uarfcn: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cellParams = cellParams
             self.uarfcn = uarfcn
         }
@@ -1070,8 +1063,7 @@ extension IoTWirelessClientTypes {
             rscp: Swift.Int? = nil,
             uarfcn: Swift.Int? = nil,
             utranCid: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cellParams = cellParams
             self.pathLoss = pathLoss
             self.rscp = rscp
@@ -1117,8 +1109,7 @@ extension IoTWirelessClientTypes {
             tdscdmaNmr: [IoTWirelessClientTypes.TdscdmaNmrObj]? = nil,
             tdscdmaTimingAdvance: Swift.Int? = nil,
             utranCid: Swift.Int? = nil
-        )
-        {
+        ) {
             self.lac = lac
             self.mcc = mcc
             self.mnc = mnc
@@ -1146,8 +1137,7 @@ extension IoTWirelessClientTypes {
         public init(
             psc: Swift.Int? = nil,
             uarfcndl: Swift.Int? = nil
-        )
-        {
+        ) {
             self.psc = psc
             self.uarfcndl = uarfcndl
         }
@@ -1178,8 +1168,7 @@ extension IoTWirelessClientTypes {
             rscp: Swift.Int? = nil,
             uarfcndl: Swift.Int? = nil,
             utranCid: Swift.Int? = nil
-        )
-        {
+        ) {
             self.pathLoss = pathLoss
             self.psc = psc
             self.rscp = rscp
@@ -1222,8 +1211,7 @@ extension IoTWirelessClientTypes {
             utranCid: Swift.Int? = nil,
             wcdmaLocalId: IoTWirelessClientTypes.WcdmaLocalId? = nil,
             wcdmaNmr: [IoTWirelessClientTypes.WcdmaNmrObj]? = nil
-        )
-        {
+        ) {
             self.lac = lac
             self.mcc = mcc
             self.mnc = mnc
@@ -1257,8 +1245,7 @@ extension IoTWirelessClientTypes {
             lte: [IoTWirelessClientTypes.LteObj]? = nil,
             tdscdma: [IoTWirelessClientTypes.TdscdmaObj]? = nil,
             wcdma: [IoTWirelessClientTypes.WcdmaObj]? = nil
-        )
-        {
+        ) {
             self.cdma = cdma
             self.gsm = gsm
             self.lte = lte
@@ -1312,8 +1299,7 @@ extension IoTWirelessClientTypes {
         public init(
             signingAlg: IoTWirelessClientTypes.SigningAlg? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.signingAlg = signingAlg
             self.value = value
         }
@@ -1387,8 +1373,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             gatewayEuiEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.gatewayEuiEventTopic = gatewayEuiEventTopic
         }
     }
@@ -1406,8 +1391,7 @@ extension IoTWirelessClientTypes {
         public init(
             loRaWAN: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations? = nil,
             wirelessGatewayIdEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
             self.wirelessGatewayIdEventTopic = wirelessGatewayIdEventTopic
         }
@@ -1423,8 +1407,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             wirelessGatewayEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.wirelessGatewayEventTopic = wirelessGatewayEventTopic
         }
     }
@@ -1439,8 +1422,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             loRaWAN: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
         }
     }
@@ -1503,8 +1485,7 @@ public struct CreateDestinationInput: Swift.Sendable {
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.expression = expression
@@ -1524,8 +1505,7 @@ public struct CreateDestinationOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.name = name
     }
@@ -1594,8 +1574,7 @@ extension IoTWirelessClientTypes {
             supportsClassB: Swift.Bool = false,
             supportsClassC: Swift.Bool = false,
             supportsJoin: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.classBTimeout = classBTimeout
             self.classCTimeout = classCTimeout
             self.factoryPresetFreqsList = factoryPresetFreqsList
@@ -1633,7 +1612,7 @@ public struct CreateDeviceProfileInput: Swift.Sendable {
     public var clientRequestToken: Swift.String?
     /// The device profile information to use to create the device profile.
     public var loRaWAN: IoTWirelessClientTypes.LoRaWANDeviceProfile?
-    /// The name of the new resource.
+    /// The name of the new resource. The following special characters aren't accepted: <>^#~$
     public var name: Swift.String?
     /// The Sidewalk-related information for creating the Sidewalk device profile.
     public var sidewalk: IoTWirelessClientTypes.SidewalkCreateDeviceProfile?
@@ -1646,8 +1625,7 @@ public struct CreateDeviceProfileInput: Swift.Sendable {
         name: Swift.String? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkCreateDeviceProfile? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.loRaWAN = loRaWAN
         self.name = name
@@ -1665,8 +1643,7 @@ public struct CreateDeviceProfileOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -1744,8 +1721,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             rfRegion: IoTWirelessClientTypes.SupportedRfRegion? = nil
-        )
-        {
+        ) {
             self.rfRegion = rfRegion
         }
     }
@@ -1756,6 +1732,8 @@ public struct CreateFuotaTaskInput: Swift.Sendable {
     public var clientRequestToken: Swift.String?
     /// The description of the new resource.
     public var description: Swift.String?
+    /// The descriptor is the metadata about the file that is transferred to the device using FUOTA, such as the software version. It is a binary field encoded in base64.
+    public var descriptor: Swift.String?
     /// The S3 URI points to a firmware update image that is to be used with a FUOTA task.
     /// This member is required.
     public var firmwareUpdateImage: Swift.String?
@@ -1778,6 +1756,7 @@ public struct CreateFuotaTaskInput: Swift.Sendable {
     public init(
         clientRequestToken: Swift.String? = nil,
         description: Swift.String? = nil,
+        descriptor: Swift.String? = nil,
         firmwareUpdateImage: Swift.String? = nil,
         firmwareUpdateRole: Swift.String? = nil,
         fragmentIntervalMS: Swift.Int? = nil,
@@ -1786,10 +1765,10 @@ public struct CreateFuotaTaskInput: Swift.Sendable {
         name: Swift.String? = nil,
         redundancyPercent: Swift.Int? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
+        self.descriptor = descriptor
         self.firmwareUpdateImage = firmwareUpdateImage
         self.firmwareUpdateRole = firmwareUpdateRole
         self.fragmentIntervalMS = fragmentIntervalMS
@@ -1810,10 +1789,28 @@ public struct CreateFuotaTaskOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// The default session parameters for the multicast group.
+    public struct DefaultSessionParametersMulticast: Swift.Sendable {
+        /// Downlink data rate.
+        public var dlDr: Swift.Int?
+        /// Downlink frequency.
+        public var dlFreq: Swift.Int?
+
+        public init(
+            dlDr: Swift.Int? = nil,
+            dlFreq: Swift.Int? = nil
+        ) {
+            self.dlDr = dlDr
+            self.dlFreq = dlFreq
+        }
     }
 }
 
@@ -1849,19 +1846,45 @@ extension IoTWirelessClientTypes {
 
 extension IoTWirelessClientTypes {
 
+    /// Specify the list of gateways to which you want to send the multicast downlink messages. The multicast message will be sent to each gateway in the list, with the transmission interval as the time interval between each message.
+    public struct ParticipatingGatewaysMulticast: Swift.Sendable {
+        /// The list of gateways that you want to use for sending the multicast downlink message. Each downlink message will be sent to all the gateways in the list in the order that you provided. If the gateway list is empty, then AWS IoT Core for LoRaWAN chooses the gateways that were most recently used by the devices to send an uplink message.
+        public var gatewayList: [Swift.String]?
+        /// The duration of time in milliseconds for which AWS IoT Core for LoRaWAN will wait before transmitting the multicast payload to the next gateway in the list.
+        public var transmissionInterval: Swift.Int?
+
+        public init(
+            gatewayList: [Swift.String]? = nil,
+            transmissionInterval: Swift.Int? = nil
+        ) {
+            self.gatewayList = gatewayList
+            self.transmissionInterval = transmissionInterval
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
     /// The LoRaWAN information that is to be used with the multicast group.
     public struct LoRaWANMulticast: Swift.Sendable {
+        /// The default session parameters for the multicast group.
+        public var defaultSessionParameters: IoTWirelessClientTypes.DefaultSessionParametersMulticast?
         /// DlClass for LoRaWAM, valid values are ClassB and ClassC.
         public var dlClass: IoTWirelessClientTypes.DlClass?
+        /// Specify the list of gateways to which you want to send the multicast downlink messages. The multicast message will be sent to each gateway in the list, with the transmission interval as the time interval between each message.
+        public var participatingGateways: IoTWirelessClientTypes.ParticipatingGatewaysMulticast?
         /// Supported RfRegions
         public var rfRegion: IoTWirelessClientTypes.SupportedRfRegion?
 
         public init(
+            defaultSessionParameters: IoTWirelessClientTypes.DefaultSessionParametersMulticast? = nil,
             dlClass: IoTWirelessClientTypes.DlClass? = nil,
+            participatingGateways: IoTWirelessClientTypes.ParticipatingGatewaysMulticast? = nil,
             rfRegion: IoTWirelessClientTypes.SupportedRfRegion? = nil
-        )
-        {
+        ) {
+            self.defaultSessionParameters = defaultSessionParameters
             self.dlClass = dlClass
+            self.participatingGateways = participatingGateways
             self.rfRegion = rfRegion
         }
     }
@@ -1886,8 +1909,7 @@ public struct CreateMulticastGroupInput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANMulticast? = nil,
         name: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.loRaWAN = loRaWAN
@@ -1905,8 +1927,7 @@ public struct CreateMulticastGroupOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -2020,8 +2041,7 @@ extension IoTWirelessClientTypes {
             logLevel: IoTWirelessClientTypes.LogLevel? = nil,
             multicastFrameInfo: IoTWirelessClientTypes.MulticastFrameInfo? = nil,
             wirelessDeviceFrameInfo: IoTWirelessClientTypes.WirelessDeviceFrameInfo? = nil
-        )
-        {
+        ) {
             self.logLevel = logLevel
             self.multicastFrameInfo = multicastFrameInfo
             self.wirelessDeviceFrameInfo = wirelessDeviceFrameInfo
@@ -2057,8 +2077,7 @@ public struct CreateNetworkAnalyzerConfigurationInput: Swift.Sendable {
         traceContent: IoTWirelessClientTypes.TraceContent? = nil,
         wirelessDevices: [Swift.String]? = nil,
         wirelessGateways: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.multicastGroups = multicastGroups
@@ -2079,8 +2098,7 @@ public struct CreateNetworkAnalyzerConfigurationOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.name = name
     }
@@ -2096,24 +2114,39 @@ extension IoTWirelessClientTypes {
         public var drMax: Swift.Int?
         /// The DrMin value.
         public var drMin: Swift.Int?
+        /// The maximum number of transmissions. Default: 3
+        public var nbTransMax: Swift.Int?
+        /// The minimum number of transmissions. Default: 0
+        public var nbTransMin: Swift.Int?
         /// The PRAllowed value that describes whether passive roaming is allowed.
         public var prAllowed: Swift.Bool
         /// The RAAllowed value that describes whether roaming activation is allowed.
         public var raAllowed: Swift.Bool
+        /// The Transmit Power Index maximum. Default: 15
+        public var txPowerIndexMax: Swift.Int?
+        /// The Transmit Power Index minimum. Default: 0
+        public var txPowerIndexMin: Swift.Int?
 
         public init(
             addGwMetadata: Swift.Bool = false,
             drMax: Swift.Int? = nil,
             drMin: Swift.Int? = nil,
+            nbTransMax: Swift.Int? = nil,
+            nbTransMin: Swift.Int? = nil,
             prAllowed: Swift.Bool = false,
-            raAllowed: Swift.Bool = false
-        )
-        {
+            raAllowed: Swift.Bool = false,
+            txPowerIndexMax: Swift.Int? = nil,
+            txPowerIndexMin: Swift.Int? = nil
+        ) {
             self.addGwMetadata = addGwMetadata
             self.drMax = drMax
             self.drMin = drMin
+            self.nbTransMax = nbTransMax
+            self.nbTransMin = nbTransMin
             self.prAllowed = prAllowed
             self.raAllowed = raAllowed
+            self.txPowerIndexMax = txPowerIndexMax
+            self.txPowerIndexMin = txPowerIndexMin
         }
     }
 }
@@ -2123,7 +2156,7 @@ public struct CreateServiceProfileInput: Swift.Sendable {
     public var clientRequestToken: Swift.String?
     /// The service profile information to use to create the service profile.
     public var loRaWAN: IoTWirelessClientTypes.LoRaWANServiceProfile?
-    /// The name of the new resource.
+    /// The name of the new resource. The following special characters aren't accepted: <>^#~$
     public var name: Swift.String?
     /// The tags to attach to the new service profile. Tags are metadata that you can use to manage a resource.
     public var tags: [IoTWirelessClientTypes.Tag]?
@@ -2133,8 +2166,7 @@ public struct CreateServiceProfileInput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANServiceProfile? = nil,
         name: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.loRaWAN = loRaWAN
         self.name = name
@@ -2151,8 +2183,7 @@ public struct CreateServiceProfileOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -2173,8 +2204,7 @@ extension IoTWirelessClientTypes {
             clockSync: Swift.Int? = nil,
             gnss: Swift.Int? = nil,
             stream: Swift.Int? = nil
-        )
-        {
+        ) {
             self.clockSync = clockSync
             self.gnss = gnss
             self.stream = stream
@@ -2203,8 +2233,7 @@ extension IoTWirelessClientTypes {
             fuota: Swift.Int? = nil,
             multicast: Swift.Int? = nil,
             positioning: IoTWirelessClientTypes.Positioning? = nil
-        )
-        {
+        ) {
             self.applications = applications
             self.clockSync = clockSync
             self.fuota = fuota
@@ -2232,8 +2261,7 @@ extension IoTWirelessClientTypes {
             appKey: Swift.String? = nil,
             genAppKey: Swift.String? = nil,
             joinEui: Swift.String? = nil
-        )
-        {
+        ) {
             self.appEui = appEui
             self.appKey = appKey
             self.genAppKey = genAppKey
@@ -2257,8 +2285,7 @@ extension IoTWirelessClientTypes {
             appKey: Swift.String? = nil,
             joinEui: Swift.String? = nil,
             nwkKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.appKey = appKey
             self.joinEui = joinEui
             self.nwkKey = nwkKey
@@ -2296,8 +2323,7 @@ extension IoTWirelessClientTypes {
             otaaV1_0_x: IoTWirelessClientTypes.OtaaV1_0_x? = nil,
             otaaV1_1: IoTWirelessClientTypes.OtaaV1_1? = nil,
             serviceProfileId: Swift.String? = nil
-        )
-        {
+        ) {
             self.abpV1_0_x = abpV1_0_x
             self.abpV1_1 = abpV1_1
             self.devEui = devEui
@@ -2341,16 +2367,38 @@ extension IoTWirelessClientTypes {
 
 extension IoTWirelessClientTypes {
 
+    /// The Positioning object of the Sidewalk device.
+    public struct SidewalkPositioning: Swift.Sendable {
+        /// The location destination name of the Sidewalk device.
+        public var destinationName: Swift.String?
+
+        public init(
+            destinationName: Swift.String? = nil
+        ) {
+            self.destinationName = destinationName
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
     /// Sidewalk object for creating a wireless device.
     public struct SidewalkCreateWirelessDevice: Swift.Sendable {
         /// The ID of the Sidewalk device profile.
         public var deviceProfileId: Swift.String?
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
+        /// The Sidewalk manufacturing serial number.
+        public var sidewalkManufacturingSn: Swift.String?
 
         public init(
-            deviceProfileId: Swift.String? = nil
-        )
-        {
+            deviceProfileId: Swift.String? = nil,
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil,
+            sidewalkManufacturingSn: Swift.String? = nil
+        ) {
             self.deviceProfileId = deviceProfileId
+            self.positioning = positioning
+            self.sidewalkManufacturingSn = sidewalkManufacturingSn
         }
     }
 }
@@ -2394,9 +2442,9 @@ public struct CreateWirelessDeviceInput: Swift.Sendable {
     public var destinationName: Swift.String?
     /// The device configuration information to use to create the wireless device.
     public var loRaWAN: IoTWirelessClientTypes.LoRaWANDevice?
-    /// The name of the new resource.
+    /// The name of the new resource. The following special characters aren't accepted: <>^#~$
     public var name: Swift.String?
-    /// FPort values for the GNSS, stream, and ClockSync functions of the positioning information.
+    /// The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.
     public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
     /// The device configuration information to use to create the Sidewalk device.
     public var sidewalk: IoTWirelessClientTypes.SidewalkCreateWirelessDevice?
@@ -2416,8 +2464,7 @@ public struct CreateWirelessDeviceInput: Swift.Sendable {
         sidewalk: IoTWirelessClientTypes.SidewalkCreateWirelessDevice? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil,
         type: IoTWirelessClientTypes.WirelessDeviceType? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.destinationName = destinationName
@@ -2439,8 +2486,7 @@ public struct CreateWirelessDeviceOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -2473,8 +2519,7 @@ extension IoTWirelessClientTypes {
             netIdFilters: [Swift.String]? = nil,
             rfRegion: Swift.String? = nil,
             subBands: [Swift.Int]? = nil
-        )
-        {
+        ) {
             self.beaconing = beaconing
             self.gatewayEui = gatewayEui
             self.joinEuiFilters = joinEuiFilters
@@ -2494,7 +2539,7 @@ public struct CreateWirelessGatewayInput: Swift.Sendable {
     /// The gateway configuration information to use to create the wireless gateway.
     /// This member is required.
     public var loRaWAN: IoTWirelessClientTypes.LoRaWANGateway?
-    /// The name of the new resource.
+    /// The name of the new resource. The following special characters aren't accepted: <>^#~$
     public var name: Swift.String?
     /// The tags to attach to the new wireless gateway. Tags are metadata that you can use to manage a resource.
     public var tags: [IoTWirelessClientTypes.Tag]?
@@ -2505,8 +2550,7 @@ public struct CreateWirelessGatewayInput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANGateway? = nil,
         name: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.loRaWAN = loRaWAN
@@ -2524,8 +2568,7 @@ public struct CreateWirelessGatewayOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -2542,8 +2585,7 @@ public struct CreateWirelessGatewayTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         wirelessGatewayTaskDefinitionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.wirelessGatewayTaskDefinitionId = wirelessGatewayTaskDefinitionId
     }
@@ -2599,8 +2641,7 @@ public struct CreateWirelessGatewayTaskOutput: Swift.Sendable {
     public init(
         status: IoTWirelessClientTypes.WirelessGatewayTaskStatus? = nil,
         wirelessGatewayTaskDefinitionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.wirelessGatewayTaskDefinitionId = wirelessGatewayTaskDefinitionId
     }
@@ -2621,8 +2662,7 @@ extension IoTWirelessClientTypes {
             model: Swift.String? = nil,
             packageVersion: Swift.String? = nil,
             station: Swift.String? = nil
-        )
-        {
+        ) {
             self.model = model
             self.packageVersion = packageVersion
             self.station = station
@@ -2648,8 +2688,7 @@ extension IoTWirelessClientTypes {
             sigKeyCrc: Swift.Int? = nil,
             updateSignature: Swift.String? = nil,
             updateVersion: IoTWirelessClientTypes.LoRaWANGatewayVersion? = nil
-        )
-        {
+        ) {
             self.currentVersion = currentVersion
             self.sigKeyCrc = sigKeyCrc
             self.updateSignature = updateSignature
@@ -2673,8 +2712,7 @@ extension IoTWirelessClientTypes {
             loRaWAN: IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate? = nil,
             updateDataRole: Swift.String? = nil,
             updateDataSource: Swift.String? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
             self.updateDataRole = updateDataRole
             self.updateDataSource = updateDataSource
@@ -2701,8 +2739,7 @@ public struct CreateWirelessGatewayTaskDefinitionInput: Swift.Sendable {
         name: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil,
         update: IoTWirelessClientTypes.UpdateWirelessGatewayTaskCreate? = nil
-    )
-    {
+    ) {
         self.autoCreateTasks = autoCreateTasks
         self.clientRequestToken = clientRequestToken
         self.name = name
@@ -2720,8 +2757,7 @@ public struct CreateWirelessGatewayTaskDefinitionOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -2749,8 +2785,7 @@ extension IoTWirelessClientTypes {
             deviceTypeId: Swift.String? = nil,
             factorySupport: Swift.Bool? = nil,
             maxAllowedSignature: Swift.Int? = nil
-        )
-        {
+        ) {
             self.apId = apId
             self.certificateId = certificateId
             self.deviceTypeId = deviceTypeId
@@ -2767,8 +2802,7 @@ public struct DeleteDestinationInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2785,8 +2819,7 @@ public struct DeleteDeviceProfileInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2803,8 +2836,7 @@ public struct DeleteFuotaTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2821,8 +2853,7 @@ public struct DeleteMulticastGroupInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2839,8 +2870,7 @@ public struct DeleteNetworkAnalyzerConfigurationInput: Swift.Sendable {
 
     public init(
         configurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationName = configurationName
     }
 }
@@ -2864,8 +2894,7 @@ public struct DeleteQueuedMessagesInput: Swift.Sendable {
         id: Swift.String? = nil,
         messageId: Swift.String? = nil,
         wirelessDeviceType: IoTWirelessClientTypes.WirelessDeviceType? = nil
-    )
-    {
+    ) {
         self.id = id
         self.messageId = messageId
         self.wirelessDeviceType = wirelessDeviceType
@@ -2884,8 +2913,7 @@ public struct DeleteServiceProfileInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2902,8 +2930,7 @@ public struct DeleteWirelessDeviceInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2920,8 +2947,7 @@ public struct DeleteWirelessDeviceImportTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2938,8 +2964,7 @@ public struct DeleteWirelessGatewayInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2956,8 +2981,7 @@ public struct DeleteWirelessGatewayTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2974,8 +2998,7 @@ public struct DeleteWirelessGatewayTaskDefinitionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2995,8 +3018,7 @@ public struct DeregisterWirelessDeviceInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         wirelessDeviceType: IoTWirelessClientTypes.WirelessDeviceType? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.wirelessDeviceType = wirelessDeviceType
     }
@@ -3031,8 +3053,7 @@ extension IoTWirelessClientTypes {
             expressionType: IoTWirelessClientTypes.ExpressionType? = nil,
             name: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.expression = expression
@@ -3058,8 +3079,7 @@ extension IoTWirelessClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -3105,8 +3125,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             amazonIdEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.amazonIdEventTopic = amazonIdEventTopic
         }
     }
@@ -3124,8 +3143,7 @@ extension IoTWirelessClientTypes {
         public init(
             sidewalk: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations? = nil,
             wirelessDeviceIdEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
             self.wirelessDeviceIdEventTopic = wirelessDeviceIdEventTopic
         }
@@ -3141,8 +3159,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             wirelessDeviceEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.wirelessDeviceEventTopic = wirelessDeviceEventTopic
         }
     }
@@ -3157,8 +3174,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             sidewalk: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
         }
     }
@@ -3241,8 +3257,7 @@ extension IoTWirelessClientTypes {
         public init(
             name: IoTWirelessClientTypes.DimensionName? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -3286,8 +3301,7 @@ public struct DisassociateAwsAccountFromPartnerAccountInput: Swift.Sendable {
     public init(
         partnerAccountId: Swift.String? = nil,
         partnerType: IoTWirelessClientTypes.PartnerType? = nil
-    )
-    {
+    ) {
         self.partnerAccountId = partnerAccountId
         self.partnerType = partnerType
     }
@@ -3309,8 +3323,7 @@ public struct DisassociateMulticastGroupFromFuotaTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         multicastGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.multicastGroupId = multicastGroupId
     }
@@ -3332,8 +3345,7 @@ public struct DisassociateWirelessDeviceFromFuotaTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         wirelessDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.wirelessDeviceId = wirelessDeviceId
     }
@@ -3355,8 +3367,7 @@ public struct DisassociateWirelessDeviceFromMulticastGroupInput: Swift.Sendable 
     public init(
         id: Swift.String? = nil,
         wirelessDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.wirelessDeviceId = wirelessDeviceId
     }
@@ -3374,8 +3385,7 @@ public struct DisassociateWirelessDeviceFromThingInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3392,8 +3402,7 @@ public struct DisassociateWirelessGatewayFromCertificateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3410,8 +3419,7 @@ public struct DisassociateWirelessGatewayFromThingInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3467,8 +3475,7 @@ extension IoTWirelessClientTypes {
         public init(
             downlinkFrequency: Swift.Int? = nil,
             gatewayId: Swift.String? = nil
-        )
-        {
+        ) {
             self.downlinkFrequency = downlinkFrequency
             self.gatewayId = gatewayId
         }
@@ -3493,8 +3500,7 @@ extension IoTWirelessClientTypes {
             downlinkMode: IoTWirelessClientTypes.DownlinkMode? = nil,
             gatewayList: [IoTWirelessClientTypes.GatewayListItem]? = nil,
             transmissionInterval: Swift.Int? = nil
-        )
-        {
+        ) {
             self.downlinkMode = downlinkMode
             self.gatewayList = gatewayList
             self.transmissionInterval = transmissionInterval
@@ -3514,8 +3520,7 @@ extension IoTWirelessClientTypes {
         public init(
             fPort: Swift.Int? = nil,
             participatingGateways: IoTWirelessClientTypes.ParticipatingGateways? = nil
-        )
-        {
+        ) {
             self.fPort = fPort
             self.participatingGateways = participatingGateways
         }
@@ -3540,8 +3545,7 @@ extension IoTWirelessClientTypes {
             messageId: Swift.String? = nil,
             receivedAt: Swift.String? = nil,
             transmitMode: Swift.Int? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
             self.messageId = messageId
             self.receivedAt = receivedAt
@@ -3598,8 +3602,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             devEuiEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.devEuiEventTopic = devEuiEventTopic
         }
     }
@@ -3617,8 +3620,7 @@ extension IoTWirelessClientTypes {
         public init(
             loRaWAN: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations? = nil,
             wirelessDeviceIdEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
             self.wirelessDeviceIdEventTopic = wirelessDeviceIdEventTopic
         }
@@ -3637,8 +3639,7 @@ extension IoTWirelessClientTypes {
         public init(
             sidewalk: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations? = nil,
             wirelessDeviceIdEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
             self.wirelessDeviceIdEventTopic = wirelessDeviceIdEventTopic
         }
@@ -3657,8 +3658,7 @@ extension IoTWirelessClientTypes {
         public init(
             sidewalk: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations? = nil,
             wirelessDeviceIdEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
             self.wirelessDeviceIdEventTopic = wirelessDeviceIdEventTopic
         }
@@ -3686,8 +3686,7 @@ extension IoTWirelessClientTypes {
             join: IoTWirelessClientTypes.JoinEventConfiguration? = nil,
             messageDeliveryStatus: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration? = nil,
             proximity: IoTWirelessClientTypes.ProximityEventConfiguration? = nil
-        )
-        {
+        ) {
             self.connectionStatus = connectionStatus
             self.deviceRegistrationState = deviceRegistrationState
             self.join = join
@@ -3779,8 +3778,7 @@ extension IoTWirelessClientTypes {
             identifier: Swift.String? = nil,
             identifierType: IoTWirelessClientTypes.IdentifierType? = nil,
             partnerType: IoTWirelessClientTypes.EventNotificationPartnerType? = nil
-        )
-        {
+        ) {
             self.events = events
             self.identifier = identifier
             self.identifierType = identifierType
@@ -3896,11 +3894,110 @@ extension IoTWirelessClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// The event for a log message, if the log message is tied to a FUOTA task.
+    public enum FuotaTaskEvent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fuota
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FuotaTaskEvent] {
+            return [
+                .fuota
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fuota: return "Fuota"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// The log options for a FUOTA task event and can be used to set log levels for a specific FUOTA task event. For a LoRaWAN FUOTA task, the only possible event for a log message is Fuota.
+    public struct FuotaTaskEventLogOption: Swift.Sendable {
+        /// The event for a log message, if the log message is tied to a FUOTA task.
+        /// This member is required.
+        public var event: IoTWirelessClientTypes.FuotaTaskEvent?
+        /// The log level for a log message. The log levels can be disabled, or set to ERROR to display less verbose logs containing only error information, or to INFO for more detailed logs.
+        /// This member is required.
+        public var logLevel: IoTWirelessClientTypes.LogLevel?
+
+        public init(
+            event: IoTWirelessClientTypes.FuotaTaskEvent? = nil,
+            logLevel: IoTWirelessClientTypes.LogLevel? = nil
+        ) {
+            self.event = event
+            self.logLevel = logLevel
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// The FUOTA task type.
+    public enum FuotaTaskType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lorawan
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FuotaTaskType] {
+            return [
+                .lorawan
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lorawan: return "LoRaWAN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// The log options for FUOTA tasks and can be used to set log levels for a specific type of FUOTA task.
+    public struct FuotaTaskLogOption: Swift.Sendable {
+        /// The list of FUOTA task event log options.
+        public var events: [IoTWirelessClientTypes.FuotaTaskEventLogOption]?
+        /// The log level for a log message. The log levels can be disabled, or set to ERROR to display less verbose logs containing only error information, or to INFO for more detailed logs.
+        /// This member is required.
+        public var logLevel: IoTWirelessClientTypes.LogLevel?
+        /// The FUOTA task type.
+        /// This member is required.
+        public var type: IoTWirelessClientTypes.FuotaTaskType?
+
+        public init(
+            events: [IoTWirelessClientTypes.FuotaTaskEventLogOption]? = nil,
+            logLevel: IoTWirelessClientTypes.LogLevel? = nil,
+            type: IoTWirelessClientTypes.FuotaTaskType? = nil
+        ) {
+            self.events = events
+            self.logLevel = logLevel
+            self.type = type
         }
     }
 }
@@ -3951,8 +4048,7 @@ public struct GetDestinationInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3978,8 +4074,7 @@ public struct GetDestinationOutput: Swift.Sendable {
         expressionType: IoTWirelessClientTypes.ExpressionType? = nil,
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.expression = expression
@@ -3996,8 +4091,7 @@ public struct GetDeviceProfileInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4017,8 +4111,7 @@ extension IoTWirelessClientTypes {
             applicationServerPublicKey: Swift.String? = nil,
             dakCertificateMetadata: [IoTWirelessClientTypes.DakCertificateMetadata]? = nil,
             qualificationStatus: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.applicationServerPublicKey = applicationServerPublicKey
             self.dakCertificateMetadata = dakCertificateMetadata
             self.qualificationStatus = qualificationStatus
@@ -4049,8 +4142,7 @@ public struct GetDeviceProfileOutput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANDeviceProfile? = nil,
         name: Swift.String? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkGetDeviceProfile? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.loRaWAN = loRaWAN
@@ -4073,8 +4165,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             wirelessDeviceEventTopic: IoTWirelessClientTypes.EventNotificationTopicStatus? = nil
-        )
-        {
+        ) {
             self.wirelessDeviceEventTopic = wirelessDeviceEventTopic
         }
     }
@@ -4089,8 +4180,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             loRaWAN: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
         }
     }
@@ -4105,8 +4195,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             sidewalk: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
         }
     }
@@ -4121,8 +4210,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             sidewalk: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
         }
     }
@@ -4146,8 +4234,7 @@ public struct GetEventConfigurationByResourceTypesOutput: Swift.Sendable {
         join: IoTWirelessClientTypes.JoinResourceTypeEventConfiguration? = nil,
         messageDeliveryStatus: IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration? = nil,
         proximity: IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration? = nil
-    )
-    {
+    ) {
         self.connectionStatus = connectionStatus
         self.deviceRegistrationState = deviceRegistrationState
         self.join = join
@@ -4163,8 +4250,7 @@ public struct GetFuotaTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4181,8 +4267,7 @@ extension IoTWirelessClientTypes {
         public init(
             rfRegion: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.rfRegion = rfRegion
             self.startTime = startTime
         }
@@ -4196,6 +4281,8 @@ public struct GetFuotaTaskOutput: Swift.Sendable {
     public var createdAt: Foundation.Date?
     /// The description of the new resource.
     public var description: Swift.String?
+    /// The descriptor is the metadata about the file that is transferred to the device using FUOTA, such as the software version. It is a binary field encoded in base64.
+    public var descriptor: Swift.String?
     /// The S3 URI points to a firmware update image that is to be used with a FUOTA task.
     public var firmwareUpdateImage: Swift.String?
     /// The firmware update role that is to be used with a FUOTA task.
@@ -4219,6 +4306,7 @@ public struct GetFuotaTaskOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
+        descriptor: Swift.String? = nil,
         firmwareUpdateImage: Swift.String? = nil,
         firmwareUpdateRole: Swift.String? = nil,
         fragmentIntervalMS: Swift.Int? = nil,
@@ -4228,11 +4316,11 @@ public struct GetFuotaTaskOutput: Swift.Sendable {
         name: Swift.String? = nil,
         redundancyPercent: Swift.Int? = nil,
         status: IoTWirelessClientTypes.FuotaTaskStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
+        self.descriptor = descriptor
         self.firmwareUpdateImage = firmwareUpdateImage
         self.firmwareUpdateRole = firmwareUpdateRole
         self.fragmentIntervalMS = fragmentIntervalMS
@@ -4303,8 +4391,7 @@ extension IoTWirelessClientTypes {
         public init(
             event: IoTWirelessClientTypes.WirelessDeviceEvent? = nil,
             logLevel: IoTWirelessClientTypes.LogLevel? = nil
-        )
-        {
+        ) {
             self.event = event
             self.logLevel = logLevel
         }
@@ -4328,8 +4415,7 @@ extension IoTWirelessClientTypes {
             events: [IoTWirelessClientTypes.WirelessDeviceEventLogOption]? = nil,
             logLevel: IoTWirelessClientTypes.LogLevel? = nil,
             type: IoTWirelessClientTypes.WirelessDeviceType? = nil
-        )
-        {
+        ) {
             self.events = events
             self.logLevel = logLevel
             self.type = type
@@ -4381,8 +4467,7 @@ extension IoTWirelessClientTypes {
         public init(
             event: IoTWirelessClientTypes.WirelessGatewayEvent? = nil,
             logLevel: IoTWirelessClientTypes.LogLevel? = nil
-        )
-        {
+        ) {
             self.event = event
             self.logLevel = logLevel
         }
@@ -4433,8 +4518,7 @@ extension IoTWirelessClientTypes {
             events: [IoTWirelessClientTypes.WirelessGatewayEventLogOption]? = nil,
             logLevel: IoTWirelessClientTypes.LogLevel? = nil,
             type: IoTWirelessClientTypes.WirelessGatewayType? = nil
-        )
-        {
+        ) {
             self.events = events
             self.logLevel = logLevel
             self.type = type
@@ -4445,6 +4529,8 @@ extension IoTWirelessClientTypes {
 public struct GetLogLevelsByResourceTypesOutput: Swift.Sendable {
     /// The log level for a log message. The log levels can be disabled, or set to ERROR to display less verbose logs containing only error information, or to INFO for more detailed logs.
     public var defaultLogLevel: IoTWirelessClientTypes.LogLevel?
+    /// The list of FUOTA task log options.
+    public var fuotaTaskLogOptions: [IoTWirelessClientTypes.FuotaTaskLogOption]?
     /// The list of wireless device log options.
     public var wirelessDeviceLogOptions: [IoTWirelessClientTypes.WirelessDeviceLogOption]?
     /// The list of wireless gateway log options.
@@ -4452,11 +4538,12 @@ public struct GetLogLevelsByResourceTypesOutput: Swift.Sendable {
 
     public init(
         defaultLogLevel: IoTWirelessClientTypes.LogLevel? = nil,
+        fuotaTaskLogOptions: [IoTWirelessClientTypes.FuotaTaskLogOption]? = nil,
         wirelessDeviceLogOptions: [IoTWirelessClientTypes.WirelessDeviceLogOption]? = nil,
         wirelessGatewayLogOptions: [IoTWirelessClientTypes.WirelessGatewayLogOption]? = nil
-    )
-    {
+    ) {
         self.defaultLogLevel = defaultLogLevel
+        self.fuotaTaskLogOptions = fuotaTaskLogOptions
         self.wirelessDeviceLogOptions = wirelessDeviceLogOptions
         self.wirelessGatewayLogOptions = wirelessGatewayLogOptions
     }
@@ -4505,8 +4592,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             status: IoTWirelessClientTypes.SummaryMetricConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -4518,8 +4604,7 @@ public struct GetMetricConfigurationOutput: Swift.Sendable {
 
     public init(
         summaryMetric: IoTWirelessClientTypes.SummaryMetricConfiguration? = nil
-    )
-    {
+    ) {
         self.summaryMetric = summaryMetric
     }
 }
@@ -4667,8 +4752,7 @@ extension IoTWirelessClientTypes {
             metricName: IoTWirelessClientTypes.MetricName? = nil,
             queryId: Swift.String? = nil,
             startTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.aggregationPeriod = aggregationPeriod
             self.dimensions = dimensions
             self.endTimestamp = endTimestamp
@@ -4685,8 +4769,7 @@ public struct GetMetricsInput: Swift.Sendable {
 
     public init(
         summaryMetricQueries: [IoTWirelessClientTypes.SummaryMetricQuery]? = nil
-    )
-    {
+    ) {
         self.summaryMetricQueries = summaryMetricQueries
     }
 }
@@ -4744,8 +4827,7 @@ extension IoTWirelessClientTypes {
             p90: Swift.Double? = nil,
             std: Swift.Double? = nil,
             sum: Swift.Double? = nil
-        )
-        {
+        ) {
             self.avg = avg
             self.max = max
             self.min = min
@@ -4795,8 +4877,7 @@ extension IoTWirelessClientTypes {
             timestamps: [Foundation.Date]? = nil,
             unit: Swift.String? = nil,
             values: [IoTWirelessClientTypes.MetricQueryValue]? = nil
-        )
-        {
+        ) {
             self.aggregationPeriod = aggregationPeriod
             self.dimensions = dimensions
             self.endTimestamp = endTimestamp
@@ -4818,8 +4899,7 @@ public struct GetMetricsOutput: Swift.Sendable {
 
     public init(
         summaryMetricQueryResults: [IoTWirelessClientTypes.SummaryMetricQueryResult]? = nil
-    )
-    {
+    ) {
         self.summaryMetricQueryResults = summaryMetricQueryResults
     }
 }
@@ -4831,8 +4911,7 @@ public struct GetMulticastGroupInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4841,25 +4920,32 @@ extension IoTWirelessClientTypes {
 
     /// The LoRaWAN information that is to be returned from getting multicast group information.
     public struct LoRaWANMulticastGet: Swift.Sendable {
+        /// The default session parameters for the multicast group.
+        public var defaultSessionParameters: IoTWirelessClientTypes.DefaultSessionParametersMulticast?
         /// DlClass for LoRaWAM, valid values are ClassB and ClassC.
         public var dlClass: IoTWirelessClientTypes.DlClass?
         /// Number of devices that are associated to the multicast group.
         public var numberOfDevicesInGroup: Swift.Int?
         /// Number of devices that are requested to be associated with the multicast group.
         public var numberOfDevicesRequested: Swift.Int?
+        /// Specify the list of gateways to which you want to send the multicast downlink messages. The multicast message will be sent to each gateway in the list, with the transmission interval as the time interval between each message.
+        public var participatingGateways: IoTWirelessClientTypes.ParticipatingGatewaysMulticast?
         /// Supported RfRegions
         public var rfRegion: IoTWirelessClientTypes.SupportedRfRegion?
 
         public init(
+            defaultSessionParameters: IoTWirelessClientTypes.DefaultSessionParametersMulticast? = nil,
             dlClass: IoTWirelessClientTypes.DlClass? = nil,
             numberOfDevicesInGroup: Swift.Int? = nil,
             numberOfDevicesRequested: Swift.Int? = nil,
+            participatingGateways: IoTWirelessClientTypes.ParticipatingGatewaysMulticast? = nil,
             rfRegion: IoTWirelessClientTypes.SupportedRfRegion? = nil
-        )
-        {
+        ) {
+            self.defaultSessionParameters = defaultSessionParameters
             self.dlClass = dlClass
             self.numberOfDevicesInGroup = numberOfDevicesInGroup
             self.numberOfDevicesRequested = numberOfDevicesRequested
+            self.participatingGateways = participatingGateways
             self.rfRegion = rfRegion
         }
     }
@@ -4889,8 +4975,7 @@ public struct GetMulticastGroupOutput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANMulticastGet? = nil,
         name: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.description = description
@@ -4908,8 +4993,7 @@ public struct GetMulticastGroupSessionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4926,7 +5010,7 @@ extension IoTWirelessClientTypes {
         public var pingSlotPeriod: Swift.Int?
         /// Timestamp of when the multicast group session is to start.
         public var sessionStartTime: Foundation.Date?
-        /// How long before a multicast group session is to timeout.
+        /// How long before a multicast group session is to timeout. We recommend that you provide a timeout value that is a power-of-two (such as 64, 128, 256). If a non-power-of-two value is provided, it will automatically be rounded up to the next supported power-of-two within the allowed range.
         public var sessionTimeout: Swift.Int?
 
         public init(
@@ -4935,8 +5019,7 @@ extension IoTWirelessClientTypes {
             pingSlotPeriod: Swift.Int? = nil,
             sessionStartTime: Foundation.Date? = nil,
             sessionTimeout: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dlDr = dlDr
             self.dlFreq = dlFreq
             self.pingSlotPeriod = pingSlotPeriod
@@ -4952,8 +5035,7 @@ public struct GetMulticastGroupSessionOutput: Swift.Sendable {
 
     public init(
         loRaWAN: IoTWirelessClientTypes.LoRaWANMulticastSession? = nil
-    )
-    {
+    ) {
         self.loRaWAN = loRaWAN
     }
 }
@@ -4965,8 +5047,7 @@ public struct GetNetworkAnalyzerConfigurationInput: Swift.Sendable {
 
     public init(
         configurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationName = configurationName
     }
 }
@@ -4995,8 +5076,7 @@ public struct GetNetworkAnalyzerConfigurationOutput: Swift.Sendable {
         traceContent: IoTWirelessClientTypes.TraceContent? = nil,
         wirelessDevices: [Swift.String]? = nil,
         wirelessGateways: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.multicastGroups = multicastGroups
@@ -5018,8 +5098,7 @@ public struct GetPartnerAccountInput: Swift.Sendable {
     public init(
         partnerAccountId: Swift.String? = nil,
         partnerType: IoTWirelessClientTypes.PartnerType? = nil
-    )
-    {
+    ) {
         self.partnerAccountId = partnerAccountId
         self.partnerType = partnerType
     }
@@ -5040,8 +5119,7 @@ extension IoTWirelessClientTypes {
             amazonId: Swift.String? = nil,
             arn: Swift.String? = nil,
             fingerprint: Swift.String? = nil
-        )
-        {
+        ) {
             self.amazonId = amazonId
             self.arn = arn
             self.fingerprint = fingerprint
@@ -5063,8 +5141,7 @@ public struct GetPartnerAccountOutput: Swift.Sendable {
     public init(
         accountLinked: Swift.Bool = false,
         sidewalk: IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint? = nil
-    )
-    {
+    ) {
         self.accountLinked = accountLinked
         self.sidewalk = sidewalk
     }
@@ -5111,8 +5188,7 @@ public struct GetPositionInput: Swift.Sendable {
     public init(
         resourceIdentifier: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil
-    )
-    {
+    ) {
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
     }
@@ -5192,8 +5268,7 @@ public struct GetPositionOutput: Swift.Sendable {
         solverType: IoTWirelessClientTypes.PositionSolverType? = nil,
         solverVersion: Swift.String? = nil,
         timestamp: Swift.String? = nil
-    )
-    {
+    ) {
         self.accuracy = accuracy
         self.position = position
         self.solverProvider = solverProvider
@@ -5215,8 +5290,7 @@ public struct GetPositionConfigurationInput: Swift.Sendable {
     public init(
         resourceIdentifier: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil
-    )
-    {
+    ) {
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
     }
@@ -5298,8 +5372,7 @@ extension IoTWirelessClientTypes {
             provider: IoTWirelessClientTypes.PositionSolverProvider? = nil,
             status: IoTWirelessClientTypes.PositionConfigurationStatus? = nil,
             type: IoTWirelessClientTypes.PositionSolverType? = nil
-        )
-        {
+        ) {
             self.fec = fec
             self.provider = provider
             self.status = status
@@ -5317,8 +5390,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             semtechGnss: IoTWirelessClientTypes.SemtechGnssDetail? = nil
-        )
-        {
+        ) {
             self.semtechGnss = semtechGnss
         }
     }
@@ -5334,8 +5406,7 @@ public struct GetPositionConfigurationOutput: Swift.Sendable {
     public init(
         destination: Swift.String? = nil,
         solvers: IoTWirelessClientTypes.PositionSolverDetails? = nil
-    )
-    {
+    ) {
         self.destination = destination
         self.solvers = solvers
     }
@@ -5366,13 +5437,64 @@ extension IoTWirelessClientTypes {
             captureTimeAccuracy: Swift.Float? = nil,
             payload: Swift.String? = nil,
             use2DSolver: Swift.Bool = false
-        )
-        {
+        ) {
             self.assistAltitude = assistAltitude
             self.assistPosition = assistPosition
             self.captureTime = captureTime
             self.captureTimeAccuracy = captureTimeAccuracy
             self.payload = payload
+            self.use2DSolver = use2DSolver
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// A single GNSS scan capture containing the scan payload and optional capture time.
+    public struct GnssCapture: Swift.Sendable {
+        /// Optional parameter that gives an estimate of the time when the GNSS scan information is taken, in seconds GPS time (GPST). If capture time is not specified, the local server time is used.
+        public var captureTime: Swift.Float?
+        /// Payload that contains the GNSS scan result, or NAV message, in hexadecimal notation.
+        /// This member is required.
+        public var payload: Swift.String?
+
+        public init(
+            captureTime: Swift.Float? = nil,
+            payload: Swift.String? = nil
+        ) {
+            self.captureTime = captureTime
+            self.payload = payload
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// Global navigation satellite system (GNSS) multi-frame object used for positioning. Contains multiple GNSS scan captures that are combined by the solver.
+    public struct GnssMultiFrame: Swift.Sendable {
+        /// Optional assistance altitude, which is the altitude of the device at capture time, specified in meters above the WGS84 reference ellipsoid. This parameter is required when Use2DSolver is enabled.
+        public var assistAltitude: Swift.Float?
+        /// Optional assistance position information, specified using latitude and longitude values in degrees. The coordinates are inside the WGS84 reference frame.
+        public var assistPosition: [Swift.Float]?
+        /// Optional value that gives the capture time estimate accuracy, in seconds. If capture time accuracy is not specified, default value of 300 is used.
+        public var captureTimeAccuracy: Swift.Float?
+        /// List of GNSS scan captures. Each capture contains a payload from a single GNSS scan. The number of captures must be 2, 4, 8, 16, or 32.
+        /// This member is required.
+        public var captures: [IoTWirelessClientTypes.GnssCapture]?
+        /// Optional parameter that forces 2D solve, which modifies the positioning algorithm to a 2D solution problem. When this parameter is specified, the assistance altitude should have an accuracy of at least 10 meters.
+        public var use2DSolver: Swift.Bool
+
+        public init(
+            assistAltitude: Swift.Float? = nil,
+            assistPosition: [Swift.Float]? = nil,
+            captureTimeAccuracy: Swift.Float? = nil,
+            captures: [IoTWirelessClientTypes.GnssCapture]? = nil,
+            use2DSolver: Swift.Bool = false
+        ) {
+            self.assistAltitude = assistAltitude
+            self.assistPosition = assistPosition
+            self.captureTimeAccuracy = captureTimeAccuracy
+            self.captures = captures
             self.use2DSolver = use2DSolver
         }
     }
@@ -5388,8 +5510,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             ipAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipAddress = ipAddress
         }
     }
@@ -5409,8 +5530,7 @@ extension IoTWirelessClientTypes {
         public init(
             macAddress: Swift.String? = nil,
             rss: Swift.Int? = nil
-        )
-        {
+        ) {
             self.macAddress = macAddress
             self.rss = rss
         }
@@ -5418,10 +5538,14 @@ extension IoTWirelessClientTypes {
 }
 
 public struct GetPositionEstimateInput: Swift.Sendable {
+    /// Optional configuration for customizing position measurement data.
+    public var advancedConfiguration: IoTWirelessClientTypes.AdvancedConfiguration?
     /// Retrieves an estimated device position by resolving measurement data from cellular radio towers. The position is resolved using HERE's cellular-based solver.
     public var cellTowers: IoTWirelessClientTypes.CellTowers?
-    /// Retrieves an estimated device position by resolving the global navigation satellite system (GNSS) scan data. The position is resolved using the GNSS solver powered by LoRa Cloud.
+    /// Retrieves an estimated device position by resolving the global navigation satellite system (GNSS) scan data. The position is resolved using the GNSS solver powered by LoRa Cloud. This field is mutually exclusive with the GnssMultiFrame field.
     public var gnss: IoTWirelessClientTypes.Gnss?
+    /// Retrieves an estimated device position by resolving multiple global navigation satellite system (GNSS) scan captures. The position is resolved using the multi-frame GNSS solver powered by LoRa Cloud. This field is mutually exclusive with the Gnss field.
+    public var gnssMultiFrame: IoTWirelessClientTypes.GnssMultiFrame?
     /// Retrieves an estimated device position by resolving the IP address information from the device. The position is resolved using MaxMind's IP-based solver.
     public var ip: IoTWirelessClientTypes.Ip?
     /// Optional information that specifies the time when the position information will be resolved. It uses the Unix timestamp format. If not specified, the time at which the request was received will be used.
@@ -5430,15 +5554,18 @@ public struct GetPositionEstimateInput: Swift.Sendable {
     public var wiFiAccessPoints: [IoTWirelessClientTypes.WiFiAccessPoint]?
 
     public init(
+        advancedConfiguration: IoTWirelessClientTypes.AdvancedConfiguration? = nil,
         cellTowers: IoTWirelessClientTypes.CellTowers? = nil,
         gnss: IoTWirelessClientTypes.Gnss? = nil,
+        gnssMultiFrame: IoTWirelessClientTypes.GnssMultiFrame? = nil,
         ip: IoTWirelessClientTypes.Ip? = nil,
         timestamp: Foundation.Date? = nil,
         wiFiAccessPoints: [IoTWirelessClientTypes.WiFiAccessPoint]? = nil
-    )
-    {
+    ) {
+        self.advancedConfiguration = advancedConfiguration
         self.cellTowers = cellTowers
         self.gnss = gnss
+        self.gnssMultiFrame = gnssMultiFrame
         self.ip = ip
         self.timestamp = timestamp
         self.wiFiAccessPoints = wiFiAccessPoints
@@ -5451,8 +5578,7 @@ public struct GetPositionEstimateOutput: Swift.Sendable {
 
     public init(
         geoJsonPayload: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.geoJsonPayload = geoJsonPayload
     }
 }
@@ -5471,8 +5597,7 @@ public struct GetResourceEventConfigurationInput: Swift.Sendable {
         identifier: Swift.String? = nil,
         identifierType: IoTWirelessClientTypes.IdentifierType? = nil,
         partnerType: IoTWirelessClientTypes.EventNotificationPartnerType? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.identifierType = identifierType
         self.partnerType = partnerType
@@ -5497,8 +5622,7 @@ public struct GetResourceEventConfigurationOutput: Swift.Sendable {
         join: IoTWirelessClientTypes.JoinEventConfiguration? = nil,
         messageDeliveryStatus: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration? = nil,
         proximity: IoTWirelessClientTypes.ProximityEventConfiguration? = nil
-    )
-    {
+    ) {
         self.connectionStatus = connectionStatus
         self.deviceRegistrationState = deviceRegistrationState
         self.join = join
@@ -5508,18 +5632,17 @@ public struct GetResourceEventConfigurationOutput: Swift.Sendable {
 }
 
 public struct GetResourceLogLevelInput: Swift.Sendable {
-    /// The identifier of the resource. For a Wireless Device, it is the wireless device ID. For a wireless gateway, it is the wireless gateway ID.
+    /// The unique identifier of the resource, which can be the wireless gateway ID, the wireless device ID, or the FUOTA task ID.
     /// This member is required.
     public var resourceIdentifier: Swift.String?
-    /// The type of the resource, which can be WirelessDevice or WirelessGateway.
+    /// The type of resource, which can be WirelessDevice, WirelessGateway, or FuotaTask.
     /// This member is required.
     public var resourceType: Swift.String?
 
     public init(
         resourceIdentifier: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
     }
@@ -5531,8 +5654,7 @@ public struct GetResourceLogLevelOutput: Swift.Sendable {
 
     public init(
         logLevel: IoTWirelessClientTypes.LogLevel? = nil
-    )
-    {
+    ) {
         self.logLevel = logLevel
     }
 }
@@ -5548,8 +5670,7 @@ public struct GetResourcePositionInput: Swift.Sendable {
     public init(
         resourceIdentifier: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil
-    )
-    {
+    ) {
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
     }
@@ -5561,8 +5682,7 @@ public struct GetResourcePositionOutput: Swift.Sendable {
 
     public init(
         geoJsonPayload: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.geoJsonPayload = geoJsonPayload
     }
 }
@@ -5597,13 +5717,12 @@ extension IoTWirelessClientTypes {
 }
 
 public struct GetServiceEndpointInput: Swift.Sendable {
-    /// The service type for which to get endpoint information about. Can be CUPS for the Configuration and Update Server endpoint, or LNS for the LoRaWAN Network Server endpoint or CLAIM for the global endpoint.
+    /// The service type for which to get endpoint information about. Can be CUPS for the Configuration and Update Server endpoint, or LNS for the LoRaWAN Network Server endpoint.
     public var serviceType: IoTWirelessClientTypes.WirelessGatewayServiceType?
 
     public init(
         serviceType: IoTWirelessClientTypes.WirelessGatewayServiceType? = nil
-    )
-    {
+    ) {
         self.serviceType = serviceType
     }
 }
@@ -5620,8 +5739,7 @@ public struct GetServiceEndpointOutput: Swift.Sendable {
         serverTrust: Swift.String? = nil,
         serviceEndpoint: Swift.String? = nil,
         serviceType: IoTWirelessClientTypes.WirelessGatewayServiceType? = nil
-    )
-    {
+    ) {
         self.serverTrust = serverTrust
         self.serviceEndpoint = serviceEndpoint
         self.serviceType = serviceType
@@ -5635,8 +5753,7 @@ public struct GetServiceProfileInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5665,6 +5782,10 @@ extension IoTWirelessClientTypes {
         public var hrAllowed: Swift.Bool
         /// The MinGwDiversity value.
         public var minGwDiversity: Swift.Int?
+        /// The maximum number of transmissions. Default: 3
+        public var nbTransMax: Swift.Int?
+        /// The minimum number of transmissions. Default: 0
+        public var nbTransMin: Swift.Int?
         /// The NwkGeoLoc value.
         public var nwkGeoLoc: Swift.Bool
         /// The PRAllowed value that describes whether passive roaming is allowed.
@@ -5677,6 +5798,10 @@ extension IoTWirelessClientTypes {
         public var reportDevStatusMargin: Swift.Bool
         /// The TargetPER value.
         public var targetPer: Swift.Int
+        /// The Transmit Power Index maximum value. Default: 15
+        public var txPowerIndexMax: Swift.Int?
+        /// The Transmit Power Index minimum value. Default: 0
+        public var txPowerIndexMin: Swift.Int?
         /// The ULBucketSize value.
         public var ulBucketSize: Swift.Int?
         /// The ULRate value.
@@ -5695,17 +5820,20 @@ extension IoTWirelessClientTypes {
             drMin: Swift.Int = 0,
             hrAllowed: Swift.Bool = false,
             minGwDiversity: Swift.Int? = nil,
+            nbTransMax: Swift.Int? = nil,
+            nbTransMin: Swift.Int? = nil,
             nwkGeoLoc: Swift.Bool = false,
             prAllowed: Swift.Bool = false,
             raAllowed: Swift.Bool = false,
             reportDevStatusBattery: Swift.Bool = false,
             reportDevStatusMargin: Swift.Bool = false,
             targetPer: Swift.Int = 0,
+            txPowerIndexMax: Swift.Int? = nil,
+            txPowerIndexMin: Swift.Int? = nil,
             ulBucketSize: Swift.Int? = nil,
             ulRate: Swift.Int? = nil,
             ulRatePolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.addGwMetadata = addGwMetadata
             self.channelMask = channelMask
             self.devStatusReqFreq = devStatusReqFreq
@@ -5716,12 +5844,16 @@ extension IoTWirelessClientTypes {
             self.drMin = drMin
             self.hrAllowed = hrAllowed
             self.minGwDiversity = minGwDiversity
+            self.nbTransMax = nbTransMax
+            self.nbTransMin = nbTransMin
             self.nwkGeoLoc = nwkGeoLoc
             self.prAllowed = prAllowed
             self.raAllowed = raAllowed
             self.reportDevStatusBattery = reportDevStatusBattery
             self.reportDevStatusMargin = reportDevStatusMargin
             self.targetPer = targetPer
+            self.txPowerIndexMax = txPowerIndexMax
+            self.txPowerIndexMin = txPowerIndexMin
             self.ulBucketSize = ulBucketSize
             self.ulRate = ulRate
             self.ulRatePolicy = ulRatePolicy
@@ -5744,8 +5876,7 @@ public struct GetServiceProfileOutput: Swift.Sendable {
         id: Swift.String? = nil,
         loRaWAN: IoTWirelessClientTypes.LoRaWANGetServiceProfileInfo? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.loRaWAN = loRaWAN
@@ -5799,8 +5930,7 @@ public struct GetWirelessDeviceInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         identifierType: IoTWirelessClientTypes.WirelessDeviceIdType? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.identifierType = identifierType
     }
@@ -5853,6 +5983,8 @@ extension IoTWirelessClientTypes {
         public var deviceCertificates: [IoTWirelessClientTypes.CertificateList]?
         /// The ID of the Sidewalk device profile.
         public var deviceProfileId: Swift.String?
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
         /// The Sidewalk device private keys that will be used for onboarding the device.
         public var privateKeys: [IoTWirelessClientTypes.CertificateList]?
         /// The sidewalk device identification.
@@ -5867,16 +5999,17 @@ extension IoTWirelessClientTypes {
             certificateId: Swift.String? = nil,
             deviceCertificates: [IoTWirelessClientTypes.CertificateList]? = nil,
             deviceProfileId: Swift.String? = nil,
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil,
             privateKeys: [IoTWirelessClientTypes.CertificateList]? = nil,
             sidewalkId: Swift.String? = nil,
             sidewalkManufacturingSn: Swift.String? = nil,
             status: IoTWirelessClientTypes.WirelessDeviceSidewalkStatus? = nil
-        )
-        {
+        ) {
             self.amazonId = amazonId
             self.certificateId = certificateId
             self.deviceCertificates = deviceCertificates
             self.deviceProfileId = deviceProfileId
+            self.positioning = positioning
             self.privateKeys = privateKeys
             self.sidewalkId = sidewalkId
             self.sidewalkManufacturingSn = sidewalkManufacturingSn
@@ -5898,7 +6031,7 @@ public struct GetWirelessDeviceOutput: Swift.Sendable {
     public var loRaWAN: IoTWirelessClientTypes.LoRaWANDevice?
     /// The name of the resource.
     public var name: Swift.String?
-    /// FPort values for the GNSS, stream, and ClockSync functions of the positioning information.
+    /// The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.
     public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
     /// Sidewalk device object.
     public var sidewalk: IoTWirelessClientTypes.SidewalkDevice?
@@ -5921,8 +6054,7 @@ public struct GetWirelessDeviceOutput: Swift.Sendable {
         thingArn: Swift.String? = nil,
         thingName: Swift.String? = nil,
         type: IoTWirelessClientTypes.WirelessDeviceType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.destinationName = destinationName
@@ -5944,8 +6076,7 @@ public struct GetWirelessDeviceImportTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5956,15 +6087,18 @@ extension IoTWirelessClientTypes {
     public struct SidewalkGetStartImportInfo: Swift.Sendable {
         /// List of Sidewalk devices that are added to the import task.
         public var deviceCreationFileList: [Swift.String]?
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
         /// The IAM role that allows AWS IoT Wireless to access the CSV file in the S3 bucket.
         public var role: Swift.String?
 
         public init(
             deviceCreationFileList: [Swift.String]? = nil,
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil,
             role: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceCreationFileList = deviceCreationFileList
+            self.positioning = positioning
             self.role = role
         }
     }
@@ -6028,6 +6162,8 @@ public struct GetWirelessDeviceImportTaskOutput: Swift.Sendable {
     public var onboardedImportedDeviceCount: Swift.Int?
     /// The number of devices in the import task that are waiting in the import task queue to be onboarded.
     public var pendingImportedDeviceCount: Swift.Int?
+    /// The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.
+    public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
     /// The Sidewalk-related information about an import task.
     public var sidewalk: IoTWirelessClientTypes.SidewalkGetStartImportInfo?
     /// The import task status.
@@ -6044,11 +6180,11 @@ public struct GetWirelessDeviceImportTaskOutput: Swift.Sendable {
         initializedImportedDeviceCount: Swift.Int? = nil,
         onboardedImportedDeviceCount: Swift.Int? = nil,
         pendingImportedDeviceCount: Swift.Int? = nil,
+        positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkGetStartImportInfo? = nil,
         status: IoTWirelessClientTypes.ImportTaskStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.destinationName = destinationName
@@ -6057,6 +6193,7 @@ public struct GetWirelessDeviceImportTaskOutput: Swift.Sendable {
         self.initializedImportedDeviceCount = initializedImportedDeviceCount
         self.onboardedImportedDeviceCount = onboardedImportedDeviceCount
         self.pendingImportedDeviceCount = pendingImportedDeviceCount
+        self.positioning = positioning
         self.sidewalk = sidewalk
         self.status = status
         self.statusReason = statusReason
@@ -6070,8 +6207,7 @@ public struct GetWirelessDeviceStatisticsInput: Swift.Sendable {
 
     public init(
         wirelessDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.wirelessDeviceId = wirelessDeviceId
     }
 }
@@ -6091,8 +6227,7 @@ extension IoTWirelessClientTypes {
             gatewayEui: Swift.String? = nil,
             rssi: Swift.Double? = nil,
             snr: Swift.Double? = nil
-        )
-        {
+        ) {
             self.gatewayEui = gatewayEui
             self.rssi = rssi
             self.snr = snr
@@ -6124,8 +6259,7 @@ extension IoTWirelessClientTypes {
             rfRegion: Swift.String? = nil,
             rssi: Swift.Double? = nil,
             snr: Swift.Double? = nil
-        )
-        {
+        ) {
             self.dlAllowed = dlAllowed
             self.id = id
             self.providerNetId = providerNetId
@@ -6163,8 +6297,7 @@ extension IoTWirelessClientTypes {
             gateways: [IoTWirelessClientTypes.LoRaWANGatewayMetadata]? = nil,
             publicGateways: [IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata]? = nil,
             timestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataRate = dataRate
             self.devEui = devEui
             self.fPort = fPort
@@ -6194,8 +6327,7 @@ extension IoTWirelessClientTypes {
             deviceState: IoTWirelessClientTypes.DeviceState? = nil,
             event: IoTWirelessClientTypes.Event? = nil,
             rssi: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batteryLevel = batteryLevel
             self.deviceState = deviceState
             self.event = event
@@ -6219,8 +6351,7 @@ public struct GetWirelessDeviceStatisticsOutput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANDeviceMetadata? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkDeviceMetadata? = nil,
         wirelessDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lastUplinkReceivedAt = lastUplinkReceivedAt
         self.loRaWAN = loRaWAN
         self.sidewalk = sidewalk
@@ -6271,8 +6402,7 @@ public struct GetWirelessGatewayInput: Swift.Sendable {
     public init(
         identifier: Swift.String? = nil,
         identifierType: IoTWirelessClientTypes.WirelessGatewayIdType? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
         self.identifierType = identifierType
     }
@@ -6302,8 +6432,7 @@ public struct GetWirelessGatewayOutput: Swift.Sendable {
         name: Swift.String? = nil,
         thingArn: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.id = id
@@ -6321,8 +6450,7 @@ public struct GetWirelessGatewayCertificateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6336,8 +6464,7 @@ public struct GetWirelessGatewayCertificateOutput: Swift.Sendable {
     public init(
         iotCertificateId: Swift.String? = nil,
         loRaWANNetworkServerCertificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.iotCertificateId = iotCertificateId
         self.loRaWANNetworkServerCertificateId = loRaWANNetworkServerCertificateId
     }
@@ -6350,8 +6477,7 @@ public struct GetWirelessGatewayFirmwareInformationInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6365,8 +6491,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             currentVersion: IoTWirelessClientTypes.LoRaWANGatewayVersion? = nil
-        )
-        {
+        ) {
             self.currentVersion = currentVersion
         }
     }
@@ -6378,8 +6503,7 @@ public struct GetWirelessGatewayFirmwareInformationOutput: Swift.Sendable {
 
     public init(
         loRaWAN: IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion? = nil
-    )
-    {
+    ) {
         self.loRaWAN = loRaWAN
     }
 }
@@ -6391,8 +6515,7 @@ public struct GetWirelessGatewayStatisticsInput: Swift.Sendable {
 
     public init(
         wirelessGatewayId: Swift.String? = nil
-    )
-    {
+    ) {
         self.wirelessGatewayId = wirelessGatewayId
     }
 }
@@ -6409,8 +6532,7 @@ public struct GetWirelessGatewayStatisticsOutput: Swift.Sendable {
         connectionStatus: IoTWirelessClientTypes.ConnectionStatus? = nil,
         lastUplinkReceivedAt: Swift.String? = nil,
         wirelessGatewayId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionStatus = connectionStatus
         self.lastUplinkReceivedAt = lastUplinkReceivedAt
         self.wirelessGatewayId = wirelessGatewayId
@@ -6424,8 +6546,7 @@ public struct GetWirelessGatewayTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6448,8 +6569,7 @@ public struct GetWirelessGatewayTaskOutput: Swift.Sendable {
         taskCreatedAt: Swift.String? = nil,
         wirelessGatewayId: Swift.String? = nil,
         wirelessGatewayTaskDefinitionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lastUplinkReceivedAt = lastUplinkReceivedAt
         self.status = status
         self.taskCreatedAt = taskCreatedAt
@@ -6465,8 +6585,7 @@ public struct GetWirelessGatewayTaskDefinitionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6486,8 +6605,7 @@ public struct GetWirelessGatewayTaskDefinitionOutput: Swift.Sendable {
         autoCreateTasks: Swift.Bool = false,
         name: Swift.String? = nil,
         update: IoTWirelessClientTypes.UpdateWirelessGatewayTaskCreate? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.autoCreateTasks = autoCreateTasks
         self.name = name
@@ -6548,8 +6666,7 @@ extension IoTWirelessClientTypes {
             onboardingStatus: IoTWirelessClientTypes.OnboardStatus? = nil,
             onboardingStatusReason: Swift.String? = nil,
             sidewalkManufacturingSn: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastUpdateTime = lastUpdateTime
             self.onboardingStatus = onboardingStatus
             self.onboardingStatusReason = onboardingStatusReason
@@ -6567,8 +6684,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             sidewalk: IoTWirelessClientTypes.ImportedSidewalkDevice? = nil
-        )
-        {
+        ) {
             self.sidewalk = sidewalk
         }
     }
@@ -6583,8 +6699,7 @@ public struct ListDestinationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6599,8 +6714,7 @@ public struct ListDestinationsOutput: Swift.Sendable {
     public init(
         destinationList: [IoTWirelessClientTypes.Destinations]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationList = destinationList
         self.nextToken = nextToken
     }
@@ -6618,8 +6732,7 @@ public struct ListDeviceProfilesInput: Swift.Sendable {
         deviceProfileType: IoTWirelessClientTypes.DeviceProfileType? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceProfileType = deviceProfileType
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6635,8 +6748,7 @@ public struct ListDeviceProfilesOutput: Swift.Sendable {
     public init(
         deviceProfileList: [IoTWirelessClientTypes.DeviceProfile]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceProfileList = deviceProfileList
         self.nextToken = nextToken
     }
@@ -6658,12 +6770,26 @@ public struct ListDevicesForWirelessDeviceImportTaskInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         status: IoTWirelessClientTypes.OnboardStatus? = nil
-    )
-    {
+    ) {
         self.id = id
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.status = status
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// The Sidewalk-related object containing positioning information used to configure Sidewalk devices during import.
+    public struct SidewalkListDevicesForImportInfo: Swift.Sendable {
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
+
+        public init(
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil
+        ) {
+            self.positioning = positioning
+        }
     }
 }
 
@@ -6674,16 +6800,23 @@ public struct ListDevicesForWirelessDeviceImportTaskOutput: Swift.Sendable {
     public var importedWirelessDeviceList: [IoTWirelessClientTypes.ImportedWirelessDevice]?
     /// The token to use to get the next set of results, or null if there are no additional results.
     public var nextToken: Swift.String?
+    /// The integration status of the Device Location feature for Sidewalk devices.
+    public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
+    /// The Sidewalk object containing Sidewalk-related device information.
+    public var sidewalk: IoTWirelessClientTypes.SidewalkListDevicesForImportInfo?
 
     public init(
         destinationName: Swift.String? = nil,
         importedWirelessDeviceList: [IoTWirelessClientTypes.ImportedWirelessDevice]? = nil,
-        nextToken: Swift.String? = nil
-    )
-    {
+        nextToken: Swift.String? = nil,
+        positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
+        sidewalk: IoTWirelessClientTypes.SidewalkListDevicesForImportInfo? = nil
+    ) {
         self.destinationName = destinationName
         self.importedWirelessDeviceList = importedWirelessDeviceList
         self.nextToken = nextToken
+        self.positioning = positioning
+        self.sidewalk = sidewalk
     }
 }
 
@@ -6700,8 +6833,7 @@ public struct ListEventConfigurationsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.EventNotificationResourceType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceType = resourceType
@@ -6717,8 +6849,7 @@ public struct ListEventConfigurationsOutput: Swift.Sendable {
     public init(
         eventConfigurationsList: [IoTWirelessClientTypes.EventConfigurationItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.eventConfigurationsList = eventConfigurationsList
         self.nextToken = nextToken
     }
@@ -6733,8 +6864,7 @@ public struct ListFuotaTasksInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6749,8 +6879,7 @@ public struct ListFuotaTasksOutput: Swift.Sendable {
     public init(
         fuotaTaskList: [IoTWirelessClientTypes.FuotaTask]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.fuotaTaskList = fuotaTaskList
         self.nextToken = nextToken
     }
@@ -6765,8 +6894,7 @@ public struct ListMulticastGroupsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6787,8 +6915,7 @@ extension IoTWirelessClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -6805,8 +6932,7 @@ public struct ListMulticastGroupsOutput: Swift.Sendable {
     public init(
         multicastGroupList: [IoTWirelessClientTypes.MulticastGroup]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.multicastGroupList = multicastGroupList
         self.nextToken = nextToken
     }
@@ -6825,8 +6951,7 @@ public struct ListMulticastGroupsByFuotaTaskInput: Swift.Sendable {
         id: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6842,8 +6967,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -6858,8 +6982,7 @@ public struct ListMulticastGroupsByFuotaTaskOutput: Swift.Sendable {
     public init(
         multicastGroupList: [IoTWirelessClientTypes.MulticastGroupByFuotaTask]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.multicastGroupList = multicastGroupList
         self.nextToken = nextToken
     }
@@ -6874,8 +6997,7 @@ public struct ListNetworkAnalyzerConfigurationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6893,8 +7015,7 @@ extension IoTWirelessClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -6910,8 +7031,7 @@ public struct ListNetworkAnalyzerConfigurationsOutput: Swift.Sendable {
     public init(
         networkAnalyzerConfigurationList: [IoTWirelessClientTypes.NetworkAnalyzerConfigurations]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkAnalyzerConfigurationList = networkAnalyzerConfigurationList
         self.nextToken = nextToken
     }
@@ -6926,8 +7046,7 @@ public struct ListPartnerAccountsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6942,8 +7061,7 @@ public struct ListPartnerAccountsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sidewalk: [IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sidewalk = sidewalk
     }
@@ -6962,8 +7080,7 @@ public struct ListPositionConfigurationsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceType = resourceType
@@ -6988,8 +7105,7 @@ extension IoTWirelessClientTypes {
             resourceIdentifier: Swift.String? = nil,
             resourceType: IoTWirelessClientTypes.PositionResourceType? = nil,
             solvers: IoTWirelessClientTypes.PositionSolverDetails? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.resourceIdentifier = resourceIdentifier
             self.resourceType = resourceType
@@ -7008,8 +7124,7 @@ public struct ListPositionConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         positionConfigurationList: [IoTWirelessClientTypes.PositionConfigurationItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.positionConfigurationList = positionConfigurationList
     }
@@ -7031,8 +7146,7 @@ public struct ListQueuedMessagesInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         wirelessDeviceType: IoTWirelessClientTypes.WirelessDeviceType? = nil
-    )
-    {
+    ) {
         self.id = id
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7049,8 +7163,7 @@ public struct ListQueuedMessagesOutput: Swift.Sendable {
     public init(
         downlinkQueueMessagesList: [IoTWirelessClientTypes.DownlinkQueueMessage]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.downlinkQueueMessagesList = downlinkQueueMessagesList
         self.nextToken = nextToken
     }
@@ -7065,8 +7178,7 @@ public struct ListServiceProfilesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7087,8 +7199,7 @@ extension IoTWirelessClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -7105,8 +7216,7 @@ public struct ListServiceProfilesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         serviceProfileList: [IoTWirelessClientTypes.ServiceProfile]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.serviceProfileList = serviceProfileList
     }
@@ -7119,8 +7229,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -7131,8 +7240,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -7146,8 +7254,7 @@ public struct ListWirelessDeviceImportTasksInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7173,6 +7280,8 @@ extension IoTWirelessClientTypes {
         public var onboardedImportedDeviceCount: Swift.Int?
         /// The summary information of count of wireless devices in an import task that are waiting in the queue to be onboarded.
         public var pendingImportedDeviceCount: Swift.Int?
+        /// The integration status of the Device Location feature for Sidewalk devices.
+        public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
         /// The Sidewalk-related information of the wireless device import task.
         public var sidewalk: IoTWirelessClientTypes.SidewalkGetStartImportInfo?
         /// The status information of the wireless device import task.
@@ -7189,11 +7298,11 @@ extension IoTWirelessClientTypes {
             initializedImportedDeviceCount: Swift.Int? = nil,
             onboardedImportedDeviceCount: Swift.Int? = nil,
             pendingImportedDeviceCount: Swift.Int? = nil,
+            positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
             sidewalk: IoTWirelessClientTypes.SidewalkGetStartImportInfo? = nil,
             status: IoTWirelessClientTypes.ImportTaskStatus? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.destinationName = destinationName
@@ -7202,6 +7311,7 @@ extension IoTWirelessClientTypes {
             self.initializedImportedDeviceCount = initializedImportedDeviceCount
             self.onboardedImportedDeviceCount = onboardedImportedDeviceCount
             self.pendingImportedDeviceCount = pendingImportedDeviceCount
+            self.positioning = positioning
             self.sidewalk = sidewalk
             self.status = status
             self.statusReason = statusReason
@@ -7218,15 +7328,14 @@ public struct ListWirelessDeviceImportTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         wirelessDeviceImportTaskList: [IoTWirelessClientTypes.WirelessDeviceImportTask]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.wirelessDeviceImportTaskList = wirelessDeviceImportTaskList
     }
 }
 
 public struct ListWirelessDevicesInput: Swift.Sendable {
-    /// A filter to list only the wireless devices that use this destination.
+    /// A filter to list only the wireless devices that use as uplink destination.
     public var destinationName: Swift.String?
     /// A filter to list only the wireless devices that use this device profile.
     public var deviceProfileId: Swift.String?
@@ -7252,8 +7361,7 @@ public struct ListWirelessDevicesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceProfileId: Swift.String? = nil,
         wirelessDeviceType: IoTWirelessClientTypes.WirelessDeviceType? = nil
-    )
-    {
+    ) {
         self.destinationName = destinationName
         self.deviceProfileId = deviceProfileId
         self.fuotaTaskId = fuotaTaskId
@@ -7274,8 +7382,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             devEui: Swift.String? = nil
-        )
-        {
+        ) {
             self.devEui = devEui
         }
     }
@@ -7291,6 +7398,8 @@ extension IoTWirelessClientTypes {
         public var deviceCertificates: [IoTWirelessClientTypes.CertificateList]?
         /// Sidewalk object used by list functions.
         public var deviceProfileId: Swift.String?
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
         /// The sidewalk device identification.
         public var sidewalkId: Swift.String?
         /// The Sidewalk manufacturing series number.
@@ -7302,14 +7411,15 @@ extension IoTWirelessClientTypes {
             amazonId: Swift.String? = nil,
             deviceCertificates: [IoTWirelessClientTypes.CertificateList]? = nil,
             deviceProfileId: Swift.String? = nil,
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil,
             sidewalkId: Swift.String? = nil,
             sidewalkManufacturingSn: Swift.String? = nil,
             status: IoTWirelessClientTypes.WirelessDeviceSidewalkStatus? = nil
-        )
-        {
+        ) {
             self.amazonId = amazonId
             self.deviceCertificates = deviceCertificates
             self.deviceProfileId = deviceProfileId
+            self.positioning = positioning
             self.sidewalkId = sidewalkId
             self.sidewalkManufacturingSn = sidewalkManufacturingSn
             self.status = status
@@ -7339,6 +7449,8 @@ extension IoTWirelessClientTypes {
         public var multicastDeviceStatus: Swift.String?
         /// The name of the resource.
         public var name: Swift.String?
+        /// The integration status of the Device Location feature for LoRaWAN and Amazon Sidewalk enabled devices.
+        public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
         /// The Sidewalk account credentials.
         public var sidewalk: IoTWirelessClientTypes.SidewalkListDevice?
         /// The wireless device type.
@@ -7354,10 +7466,10 @@ extension IoTWirelessClientTypes {
             mcGroupId: Swift.Int? = nil,
             multicastDeviceStatus: Swift.String? = nil,
             name: Swift.String? = nil,
+            positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
             sidewalk: IoTWirelessClientTypes.SidewalkListDevice? = nil,
             type: IoTWirelessClientTypes.WirelessDeviceType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.destinationName = destinationName
             self.fuotaDeviceStatus = fuotaDeviceStatus
@@ -7367,6 +7479,7 @@ extension IoTWirelessClientTypes {
             self.mcGroupId = mcGroupId
             self.multicastDeviceStatus = multicastDeviceStatus
             self.name = name
+            self.positioning = positioning
             self.sidewalk = sidewalk
             self.type = type
         }
@@ -7382,8 +7495,7 @@ public struct ListWirelessDevicesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         wirelessDeviceList: [IoTWirelessClientTypes.WirelessDeviceStatistics]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.wirelessDeviceList = wirelessDeviceList
     }
@@ -7398,8 +7510,7 @@ public struct ListWirelessGatewaysInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7429,8 +7540,7 @@ extension IoTWirelessClientTypes {
             lastUplinkReceivedAt: Swift.String? = nil,
             loRaWAN: IoTWirelessClientTypes.LoRaWANGateway? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.id = id
@@ -7450,8 +7560,7 @@ public struct ListWirelessGatewaysOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         wirelessGatewayList: [IoTWirelessClientTypes.WirelessGatewayStatistics]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.wirelessGatewayList = wirelessGatewayList
     }
@@ -7495,8 +7604,7 @@ public struct ListWirelessGatewayTaskDefinitionsInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         taskDefinitionType: IoTWirelessClientTypes.WirelessGatewayTaskDefinitionType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.taskDefinitionType = taskDefinitionType
@@ -7515,8 +7623,7 @@ extension IoTWirelessClientTypes {
         public init(
             currentVersion: IoTWirelessClientTypes.LoRaWANGatewayVersion? = nil,
             updateVersion: IoTWirelessClientTypes.LoRaWANGatewayVersion? = nil
-        )
-        {
+        ) {
             self.currentVersion = currentVersion
             self.updateVersion = updateVersion
         }
@@ -7538,8 +7645,7 @@ extension IoTWirelessClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             loRaWAN: IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.loRaWAN = loRaWAN
@@ -7556,8 +7662,7 @@ public struct ListWirelessGatewayTaskDefinitionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         taskDefinitions: [IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.taskDefinitions = taskDefinitions
     }
@@ -7577,8 +7682,7 @@ extension IoTWirelessClientTypes {
         public init(
             fec: IoTWirelessClientTypes.PositionConfigurationFec? = nil,
             status: IoTWirelessClientTypes.PositionConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.fec = fec
             self.status = status
         }
@@ -7594,8 +7698,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             semtechGnss: IoTWirelessClientTypes.SemtechGnssConfiguration? = nil
-        )
-        {
+        ) {
             self.semtechGnss = semtechGnss
         }
     }
@@ -7619,8 +7722,7 @@ public struct PutPositionConfigurationInput: Swift.Sendable {
         resourceIdentifier: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil,
         solvers: IoTWirelessClientTypes.PositionSolverConfigurations? = nil
-    )
-    {
+    ) {
         self.destination = destination
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
@@ -7638,10 +7740,10 @@ public struct PutResourceLogLevelInput: Swift.Sendable {
     /// The log level for a log message. The log levels can be disabled, or set to ERROR to display less verbose logs containing only error information, or to INFO for more detailed logs.
     /// This member is required.
     public var logLevel: IoTWirelessClientTypes.LogLevel?
-    /// The identifier of the resource. For a Wireless Device, it is the wireless device ID. For a wireless gateway, it is the wireless gateway ID.
+    /// The unique identifier of the resource, which can be the wireless gateway ID, the wireless device ID, or the FUOTA task ID.
     /// This member is required.
     public var resourceIdentifier: Swift.String?
-    /// The type of the resource, which can be WirelessDevice or WirelessGateway.
+    /// The type of resource, which can be WirelessDevice, WirelessGateway, or FuotaTask.
     /// This member is required.
     public var resourceType: Swift.String?
 
@@ -7649,8 +7751,7 @@ public struct PutResourceLogLevelInput: Swift.Sendable {
         logLevel: IoTWirelessClientTypes.LogLevel? = nil,
         resourceIdentifier: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.logLevel = logLevel
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
@@ -7673,18 +7774,17 @@ public struct ResetAllResourceLogLevelsOutput: Swift.Sendable {
 }
 
 public struct ResetResourceLogLevelInput: Swift.Sendable {
-    /// The identifier of the resource. For a Wireless Device, it is the wireless device ID. For a wireless gateway, it is the wireless gateway ID.
+    /// The unique identifier of the resource, which can be the wireless gateway ID, the wireless device ID, or the FUOTA task ID.
     /// This member is required.
     public var resourceIdentifier: Swift.String?
-    /// The type of the resource, which can be WirelessDevice or WirelessGateway.
+    /// The type of resource, which can be WirelessDevice, WirelessGateway, or FuotaTask.
     /// This member is required.
     public var resourceType: Swift.String?
 
     public init(
         resourceIdentifier: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
     }
@@ -7704,8 +7804,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             fPort: Swift.Int? = nil
-        )
-        {
+        ) {
             self.fPort = fPort
         }
     }
@@ -7720,8 +7819,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             loRaWAN: IoTWirelessClientTypes.LoRaWANMulticastMetadata? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
         }
     }
@@ -7742,8 +7840,7 @@ public struct SendDataToMulticastGroupInput: Swift.Sendable {
         id: Swift.String? = nil,
         payloadData: Swift.String? = nil,
         wirelessMetadata: IoTWirelessClientTypes.MulticastWirelessMetadata? = nil
-    )
-    {
+    ) {
         self.id = id
         self.payloadData = payloadData
         self.wirelessMetadata = wirelessMetadata
@@ -7756,8 +7853,7 @@ public struct SendDataToMulticastGroupOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -7813,8 +7909,7 @@ extension IoTWirelessClientTypes {
             ackModeRetryDurationSecs: Swift.Int? = nil,
             messageType: IoTWirelessClientTypes.MessageType? = nil,
             seq: Swift.Int? = nil
-        )
-        {
+        ) {
             self.ackModeRetryDurationSecs = ackModeRetryDurationSecs
             self.messageType = messageType
             self.seq = seq
@@ -7834,8 +7929,7 @@ extension IoTWirelessClientTypes {
         public init(
             loRaWAN: IoTWirelessClientTypes.LoRaWANSendDataToDevice? = nil,
             sidewalk: IoTWirelessClientTypes.SidewalkSendDataToDevice? = nil
-        )
-        {
+        ) {
             self.loRaWAN = loRaWAN
             self.sidewalk = sidewalk
         }
@@ -7860,8 +7954,7 @@ public struct SendDataToWirelessDeviceInput: Swift.Sendable {
         payloadData: Swift.String? = nil,
         transmitMode: Swift.Int? = nil,
         wirelessMetadata: IoTWirelessClientTypes.WirelessMetadata? = nil
-    )
-    {
+    ) {
         self.id = id
         self.payloadData = payloadData
         self.transmitMode = transmitMode
@@ -7875,8 +7968,7 @@ public struct SendDataToWirelessDeviceOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -7894,8 +7986,7 @@ public struct StartBulkAssociateWirelessDeviceWithMulticastGroupInput: Swift.Sen
         id: Swift.String? = nil,
         queryString: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.id = id
         self.queryString = queryString
         self.tags = tags
@@ -7920,8 +8011,7 @@ public struct StartBulkDisassociateWirelessDeviceFromMulticastGroupInput: Swift.
         id: Swift.String? = nil,
         queryString: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.id = id
         self.queryString = queryString
         self.tags = tags
@@ -7942,8 +8032,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.startTime = startTime
         }
     }
@@ -7959,8 +8048,7 @@ public struct StartFuotaTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         loRaWAN: IoTWirelessClientTypes.LoRaWANStartFuotaTask? = nil
-    )
-    {
+    ) {
         self.id = id
         self.loRaWAN = loRaWAN
     }
@@ -7982,8 +8070,7 @@ public struct StartMulticastGroupSessionInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         loRaWAN: IoTWirelessClientTypes.LoRaWANMulticastSession? = nil
-    )
-    {
+    ) {
         self.id = id
         self.loRaWAN = loRaWAN
     }
@@ -7998,13 +8085,16 @@ extension IoTWirelessClientTypes {
 
     /// Information about an import task created for an individual Sidewalk device.
     public struct SidewalkSingleStartImportInfo: Swift.Sendable {
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
         /// The Sidewalk manufacturing serial number (SMSN) of the device added to the import task.
         public var sidewalkManufacturingSn: Swift.String?
 
         public init(
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil,
             sidewalkManufacturingSn: Swift.String? = nil
-        )
-        {
+        ) {
+            self.positioning = positioning
             self.sidewalkManufacturingSn = sidewalkManufacturingSn
         }
     }
@@ -8018,6 +8108,8 @@ public struct StartSingleWirelessDeviceImportTaskInput: Swift.Sendable {
     public var destinationName: Swift.String?
     /// The name of the wireless device for which an import task is being started.
     public var deviceName: Swift.String?
+    /// The integration status of the Device Location feature for Sidewalk devices.
+    public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
     /// The Sidewalk-related parameters for importing a single wireless device.
     /// This member is required.
     public var sidewalk: IoTWirelessClientTypes.SidewalkSingleStartImportInfo?
@@ -8028,13 +8120,14 @@ public struct StartSingleWirelessDeviceImportTaskInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         destinationName: Swift.String? = nil,
         deviceName: Swift.String? = nil,
+        positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkSingleStartImportInfo? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.destinationName = destinationName
         self.deviceName = deviceName
+        self.positioning = positioning
         self.sidewalk = sidewalk
         self.tags = tags
     }
@@ -8049,8 +8142,7 @@ public struct StartSingleWirelessDeviceImportTaskOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -8062,15 +8154,18 @@ extension IoTWirelessClientTypes {
     public struct SidewalkStartImportInfo: Swift.Sendable {
         /// The CSV file contained in an S3 bucket that's used for adding devices to an import task.
         public var deviceCreationFile: Swift.String?
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
         /// The IAM role that allows AWS IoT Wireless to access the CSV file in the S3 bucket.
         public var role: Swift.String?
 
         public init(
             deviceCreationFile: Swift.String? = nil,
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil,
             role: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceCreationFile = deviceCreationFile
+            self.positioning = positioning
             self.role = role
         }
     }
@@ -8082,6 +8177,8 @@ public struct StartWirelessDeviceImportTaskInput: Swift.Sendable {
     /// The name of the Sidewalk destination that describes the IoT rule to route messages from the devices in the import task that are onboarded to AWS IoT Wireless.
     /// This member is required.
     public var destinationName: Swift.String?
+    /// The integration status of the Device Location feature for Sidewalk devices.
+    public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
     /// The Sidewalk-related parameters for importing wireless devices that need to be provisioned in bulk.
     /// This member is required.
     public var sidewalk: IoTWirelessClientTypes.SidewalkStartImportInfo?
@@ -8091,12 +8188,13 @@ public struct StartWirelessDeviceImportTaskInput: Swift.Sendable {
     public init(
         clientRequestToken: Swift.String? = nil,
         destinationName: Swift.String? = nil,
+        positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkStartImportInfo? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.destinationName = destinationName
+        self.positioning = positioning
         self.sidewalk = sidewalk
         self.tags = tags
     }
@@ -8111,17 +8209,16 @@ public struct StartWirelessDeviceImportTaskOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
 }
 
 /// The request was denied because the resource can't have any more tags.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Name of the resource that exceeds maximum number of tags allowed.
         public internal(set) var resourceName: Swift.String? = nil
@@ -8132,15 +8229,14 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
     }
@@ -8157,8 +8253,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [IoTWirelessClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -8176,8 +8271,7 @@ public struct TestWirelessDeviceInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -8188,8 +8282,7 @@ public struct TestWirelessDeviceOutput: Swift.Sendable {
 
     public init(
         result: Swift.String? = nil
-    )
-    {
+    ) {
         self.result = result
     }
 }
@@ -8205,8 +8298,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -8236,8 +8328,7 @@ public struct UpdateDestinationInput: Swift.Sendable {
         expressionType: IoTWirelessClientTypes.ExpressionType? = nil,
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.expression = expression
         self.expressionType = expressionType
@@ -8269,8 +8360,7 @@ public struct UpdateEventConfigurationByResourceTypesInput: Swift.Sendable {
         join: IoTWirelessClientTypes.JoinResourceTypeEventConfiguration? = nil,
         messageDeliveryStatus: IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration? = nil,
         proximity: IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration? = nil
-    )
-    {
+    ) {
         self.connectionStatus = connectionStatus
         self.deviceRegistrationState = deviceRegistrationState
         self.join = join
@@ -8287,6 +8377,8 @@ public struct UpdateEventConfigurationByResourceTypesOutput: Swift.Sendable {
 public struct UpdateFuotaTaskInput: Swift.Sendable {
     /// The description of the new resource.
     public var description: Swift.String?
+    /// The descriptor is the metadata about the file that is transferred to the device using FUOTA, such as the software version. It is a binary field encoded in base64.
+    public var descriptor: Swift.String?
     /// The S3 URI points to a firmware update image that is to be used with a FUOTA task.
     public var firmwareUpdateImage: Swift.String?
     /// The firmware update role that is to be used with a FUOTA task.
@@ -8307,6 +8399,7 @@ public struct UpdateFuotaTaskInput: Swift.Sendable {
 
     public init(
         description: Swift.String? = nil,
+        descriptor: Swift.String? = nil,
         firmwareUpdateImage: Swift.String? = nil,
         firmwareUpdateRole: Swift.String? = nil,
         fragmentIntervalMS: Swift.Int? = nil,
@@ -8315,9 +8408,9 @@ public struct UpdateFuotaTaskInput: Swift.Sendable {
         loRaWAN: IoTWirelessClientTypes.LoRaWANFuotaTask? = nil,
         name: Swift.String? = nil,
         redundancyPercent: Swift.Int? = nil
-    )
-    {
+    ) {
         self.description = description
+        self.descriptor = descriptor
         self.firmwareUpdateImage = firmwareUpdateImage
         self.firmwareUpdateRole = firmwareUpdateRole
         self.fragmentIntervalMS = fragmentIntervalMS
@@ -8337,6 +8430,8 @@ public struct UpdateFuotaTaskOutput: Swift.Sendable {
 public struct UpdateLogLevelsByResourceTypesInput: Swift.Sendable {
     /// The log level for a log message. The log levels can be disabled, or set to ERROR to display less verbose logs containing only error information, or to INFO for more detailed logs.
     public var defaultLogLevel: IoTWirelessClientTypes.LogLevel?
+    /// The list of FUOTA task log options.
+    public var fuotaTaskLogOptions: [IoTWirelessClientTypes.FuotaTaskLogOption]?
     /// The list of wireless device log options.
     public var wirelessDeviceLogOptions: [IoTWirelessClientTypes.WirelessDeviceLogOption]?
     /// The list of wireless gateway log options.
@@ -8344,11 +8439,12 @@ public struct UpdateLogLevelsByResourceTypesInput: Swift.Sendable {
 
     public init(
         defaultLogLevel: IoTWirelessClientTypes.LogLevel? = nil,
+        fuotaTaskLogOptions: [IoTWirelessClientTypes.FuotaTaskLogOption]? = nil,
         wirelessDeviceLogOptions: [IoTWirelessClientTypes.WirelessDeviceLogOption]? = nil,
         wirelessGatewayLogOptions: [IoTWirelessClientTypes.WirelessGatewayLogOption]? = nil
-    )
-    {
+    ) {
         self.defaultLogLevel = defaultLogLevel
+        self.fuotaTaskLogOptions = fuotaTaskLogOptions
         self.wirelessDeviceLogOptions = wirelessDeviceLogOptions
         self.wirelessGatewayLogOptions = wirelessGatewayLogOptions
     }
@@ -8365,8 +8461,7 @@ public struct UpdateMetricConfigurationInput: Swift.Sendable {
 
     public init(
         summaryMetric: IoTWirelessClientTypes.SummaryMetricConfiguration? = nil
-    )
-    {
+    ) {
         self.summaryMetric = summaryMetric
     }
 }
@@ -8392,8 +8487,7 @@ public struct UpdateMulticastGroupInput: Swift.Sendable {
         id: Swift.String? = nil,
         loRaWAN: IoTWirelessClientTypes.LoRaWANMulticast? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.loRaWAN = loRaWAN
@@ -8437,8 +8531,7 @@ public struct UpdateNetworkAnalyzerConfigurationInput: Swift.Sendable {
         wirelessDevicesToRemove: [Swift.String]? = nil,
         wirelessGatewaysToAdd: [Swift.String]? = nil,
         wirelessGatewaysToRemove: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.configurationName = configurationName
         self.description = description
         self.multicastGroupsToAdd = multicastGroupsToAdd
@@ -8465,8 +8558,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             appServerPrivateKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.appServerPrivateKey = appServerPrivateKey
         }
     }
@@ -8492,8 +8584,7 @@ public struct UpdatePartnerAccountInput: Swift.Sendable {
         partnerAccountId: Swift.String? = nil,
         partnerType: IoTWirelessClientTypes.PartnerType? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkUpdateAccount? = nil
-    )
-    {
+    ) {
         self.partnerAccountId = partnerAccountId
         self.partnerType = partnerType
         self.sidewalk = sidewalk
@@ -8521,8 +8612,7 @@ public struct UpdatePositionInput: Swift.Sendable {
         position: [Swift.Float]? = nil,
         resourceIdentifier: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil
-    )
-    {
+    ) {
         self.position = position
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
@@ -8564,8 +8654,7 @@ public struct UpdateResourceEventConfigurationInput: Swift.Sendable {
         messageDeliveryStatus: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration? = nil,
         partnerType: IoTWirelessClientTypes.EventNotificationPartnerType? = nil,
         proximity: IoTWirelessClientTypes.ProximityEventConfiguration? = nil
-    )
-    {
+    ) {
         self.connectionStatus = connectionStatus
         self.deviceRegistrationState = deviceRegistrationState
         self.identifier = identifier
@@ -8596,8 +8685,7 @@ public struct UpdateResourcePositionInput: Swift.Sendable {
         geoJsonPayload: Foundation.Data? = nil,
         resourceIdentifier: Swift.String? = nil,
         resourceType: IoTWirelessClientTypes.PositionResourceType? = nil
-    )
-    {
+    ) {
         self.geoJsonPayload = geoJsonPayload
         self.resourceIdentifier = resourceIdentifier
         self.resourceType = resourceType
@@ -8618,8 +8706,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             fCntStart: Swift.Int? = nil
-        )
-        {
+        ) {
             self.fCntStart = fCntStart
         }
     }
@@ -8634,8 +8721,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             fCntStart: Swift.Int? = nil
-        )
-        {
+        ) {
             self.fCntStart = fCntStart
         }
     }
@@ -8653,8 +8739,7 @@ extension IoTWirelessClientTypes {
         public init(
             applications: [IoTWirelessClientTypes.ApplicationConfig]? = nil,
             positioning: IoTWirelessClientTypes.Positioning? = nil
-        )
-        {
+        ) {
             self.applications = applications
             self.positioning = positioning
         }
@@ -8682,13 +8767,27 @@ extension IoTWirelessClientTypes {
             deviceProfileId: Swift.String? = nil,
             fPorts: IoTWirelessClientTypes.UpdateFPorts? = nil,
             serviceProfileId: Swift.String? = nil
-        )
-        {
+        ) {
             self.abpV1_0_x = abpV1_0_x
             self.abpV1_1 = abpV1_1
             self.deviceProfileId = deviceProfileId
             self.fPorts = fPorts
             self.serviceProfileId = serviceProfileId
+        }
+    }
+}
+
+extension IoTWirelessClientTypes {
+
+    /// Sidewalk object for updating a wireless device.
+    public struct SidewalkUpdateWirelessDevice: Swift.Sendable {
+        /// The Positioning object of the Sidewalk device.
+        public var positioning: IoTWirelessClientTypes.SidewalkPositioning?
+
+        public init(
+            positioning: IoTWirelessClientTypes.SidewalkPositioning? = nil
+        ) {
+            self.positioning = positioning
         }
     }
 }
@@ -8703,10 +8802,12 @@ public struct UpdateWirelessDeviceInput: Swift.Sendable {
     public var id: Swift.String?
     /// The updated wireless device's configuration.
     public var loRaWAN: IoTWirelessClientTypes.LoRaWANUpdateDevice?
-    /// The new name of the resource.
+    /// The new name of the resource. The following special characters aren't accepted: <>^#~$
     public var name: Swift.String?
-    /// FPort values for the GNSS, stream, and ClockSync functions of the positioning information.
+    /// The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.
     public var positioning: IoTWirelessClientTypes.PositioningConfigStatus?
+    /// The updated sidewalk properties.
+    public var sidewalk: IoTWirelessClientTypes.SidewalkUpdateWirelessDevice?
 
     public init(
         description: Swift.String? = nil,
@@ -8714,15 +8815,16 @@ public struct UpdateWirelessDeviceInput: Swift.Sendable {
         id: Swift.String? = nil,
         loRaWAN: IoTWirelessClientTypes.LoRaWANUpdateDevice? = nil,
         name: Swift.String? = nil,
-        positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil
-    )
-    {
+        positioning: IoTWirelessClientTypes.PositioningConfigStatus? = nil,
+        sidewalk: IoTWirelessClientTypes.SidewalkUpdateWirelessDevice? = nil
+    ) {
         self.description = description
         self.destinationName = destinationName
         self.id = id
         self.loRaWAN = loRaWAN
         self.name = name
         self.positioning = positioning
+        self.sidewalk = sidewalk
     }
 }
 
@@ -8740,8 +8842,7 @@ extension IoTWirelessClientTypes {
 
         public init(
             deviceCreationFile: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceCreationFile = deviceCreationFile
         }
     }
@@ -8758,8 +8859,7 @@ public struct UpdateWirelessDeviceImportTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         sidewalk: IoTWirelessClientTypes.SidewalkUpdateImportInfo? = nil
-    )
-    {
+    ) {
         self.id = id
         self.sidewalk = sidewalk
     }
@@ -8780,7 +8880,7 @@ public struct UpdateWirelessGatewayInput: Swift.Sendable {
     public var joinEuiFilters: [[Swift.String]]?
     /// The MaxEIRP value.
     public var maxEirp: Swift.Float?
-    /// The new name of the resource.
+    /// The new name of the resource. The following special characters aren't accepted: <>^#~$
     public var name: Swift.String?
     /// A list of NetId values that are used by LoRa gateways to filter the uplink frames.
     public var netIdFilters: [Swift.String]?
@@ -8792,8 +8892,7 @@ public struct UpdateWirelessGatewayInput: Swift.Sendable {
         maxEirp: Swift.Float? = nil,
         name: Swift.String? = nil,
         netIdFilters: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.joinEuiFilters = joinEuiFilters
@@ -10546,6 +10645,7 @@ extension CreateFuotaTaskInput {
         guard let value else { return }
         try writer["ClientRequestToken"].write(value.clientRequestToken)
         try writer["Description"].write(value.description)
+        try writer["Descriptor"].write(value.descriptor)
         try writer["FirmwareUpdateImage"].write(value.firmwareUpdateImage)
         try writer["FirmwareUpdateRole"].write(value.firmwareUpdateRole)
         try writer["FragmentIntervalMS"].write(value.fragmentIntervalMS)
@@ -10655,8 +10755,10 @@ extension GetPositionEstimateInput {
 
     static func write(value: GetPositionEstimateInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AdvancedConfiguration"].write(value.advancedConfiguration, with: IoTWirelessClientTypes.AdvancedConfiguration.write(value:to:))
         try writer["CellTowers"].write(value.cellTowers, with: IoTWirelessClientTypes.CellTowers.write(value:to:))
         try writer["Gnss"].write(value.gnss, with: IoTWirelessClientTypes.Gnss.write(value:to:))
+        try writer["GnssMultiFrame"].write(value.gnssMultiFrame, with: IoTWirelessClientTypes.GnssMultiFrame.write(value:to:))
         try writer["Ip"].write(value.ip, with: IoTWirelessClientTypes.Ip.write(value:to:))
         try writer["Timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
         try writer["WiFiAccessPoints"].writeList(value.wiFiAccessPoints, memberWritingClosure: IoTWirelessClientTypes.WiFiAccessPoint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -10740,6 +10842,7 @@ extension StartSingleWirelessDeviceImportTaskInput {
         try writer["ClientRequestToken"].write(value.clientRequestToken)
         try writer["DestinationName"].write(value.destinationName)
         try writer["DeviceName"].write(value.deviceName)
+        try writer["Positioning"].write(value.positioning)
         try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkSingleStartImportInfo.write(value:to:))
         try writer["Tags"].writeList(value.tags, memberWritingClosure: IoTWirelessClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -10751,6 +10854,7 @@ extension StartWirelessDeviceImportTaskInput {
         guard let value else { return }
         try writer["ClientRequestToken"].write(value.clientRequestToken)
         try writer["DestinationName"].write(value.destinationName)
+        try writer["Positioning"].write(value.positioning)
         try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkStartImportInfo.write(value:to:))
         try writer["Tags"].writeList(value.tags, memberWritingClosure: IoTWirelessClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -10792,6 +10896,7 @@ extension UpdateFuotaTaskInput {
     static func write(value: UpdateFuotaTaskInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Description"].write(value.description)
+        try writer["Descriptor"].write(value.descriptor)
         try writer["FirmwareUpdateImage"].write(value.firmwareUpdateImage)
         try writer["FirmwareUpdateRole"].write(value.firmwareUpdateRole)
         try writer["FragmentIntervalMS"].write(value.fragmentIntervalMS)
@@ -10807,6 +10912,7 @@ extension UpdateLogLevelsByResourceTypesInput {
     static func write(value: UpdateLogLevelsByResourceTypesInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["DefaultLogLevel"].write(value.defaultLogLevel)
+        try writer["FuotaTaskLogOptions"].writeList(value.fuotaTaskLogOptions, memberWritingClosure: IoTWirelessClientTypes.FuotaTaskLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["WirelessDeviceLogOptions"].writeList(value.wirelessDeviceLogOptions, memberWritingClosure: IoTWirelessClientTypes.WirelessDeviceLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["WirelessGatewayLogOptions"].writeList(value.wirelessGatewayLogOptions, memberWritingClosure: IoTWirelessClientTypes.WirelessGatewayLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -10890,6 +10996,7 @@ extension UpdateWirelessDeviceInput {
         try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANUpdateDevice.write(value:to:))
         try writer["Name"].write(value.name)
         try writer["Positioning"].write(value.positioning)
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkUpdateWirelessDevice.write(value:to:))
     }
 }
 
@@ -11309,6 +11416,7 @@ extension GetFuotaTaskOutput {
         value.arn = try reader["Arn"].readIfPresent()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["Description"].readIfPresent()
+        value.descriptor = try reader["Descriptor"].readIfPresent()
         value.firmwareUpdateImage = try reader["FirmwareUpdateImage"].readIfPresent()
         value.firmwareUpdateRole = try reader["FirmwareUpdateRole"].readIfPresent()
         value.fragmentIntervalMS = try reader["FragmentIntervalMS"].readIfPresent()
@@ -11330,6 +11438,7 @@ extension GetLogLevelsByResourceTypesOutput {
         let reader = responseReader
         var value = GetLogLevelsByResourceTypesOutput()
         value.defaultLogLevel = try reader["DefaultLogLevel"].readIfPresent()
+        value.fuotaTaskLogOptions = try reader["FuotaTaskLogOptions"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.FuotaTaskLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.wirelessDeviceLogOptions = try reader["WirelessDeviceLogOptions"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.WirelessDeviceLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.wirelessGatewayLogOptions = try reader["WirelessGatewayLogOptions"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.WirelessGatewayLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
@@ -11577,6 +11686,7 @@ extension GetWirelessDeviceImportTaskOutput {
         value.initializedImportedDeviceCount = try reader["InitializedImportedDeviceCount"].readIfPresent()
         value.onboardedImportedDeviceCount = try reader["OnboardedImportedDeviceCount"].readIfPresent()
         value.pendingImportedDeviceCount = try reader["PendingImportedDeviceCount"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent()
         value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkGetStartImportInfo.read(from:))
         value.status = try reader["Status"].readIfPresent()
         value.statusReason = try reader["StatusReason"].readIfPresent()
@@ -11723,6 +11833,8 @@ extension ListDevicesForWirelessDeviceImportTaskOutput {
         value.destinationName = try reader["DestinationName"].readIfPresent()
         value.importedWirelessDeviceList = try reader["ImportedWirelessDeviceList"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.ImportedWirelessDevice.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkListDevicesForImportInfo.read(from:))
         return value
     }
 }
@@ -12143,7 +12255,7 @@ enum AssociateAwsAccountWithPartnerAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12162,7 +12274,7 @@ enum AssociateMulticastGroupWithFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12181,7 +12293,7 @@ enum AssociateWirelessDeviceWithFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12200,7 +12312,7 @@ enum AssociateWirelessDeviceWithMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12219,7 +12331,7 @@ enum AssociateWirelessDeviceWithThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12238,7 +12350,7 @@ enum AssociateWirelessGatewayWithCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12257,7 +12369,7 @@ enum AssociateWirelessGatewayWithThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12276,7 +12388,7 @@ enum CancelMulticastGroupSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12295,7 +12407,7 @@ enum CreateDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12314,7 +12426,7 @@ enum CreateDeviceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12332,7 +12444,7 @@ enum CreateFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12351,7 +12463,7 @@ enum CreateMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12370,7 +12482,7 @@ enum CreateNetworkAnalyzerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12389,7 +12501,7 @@ enum CreateServiceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12407,7 +12519,7 @@ enum CreateWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12426,7 +12538,7 @@ enum CreateWirelessGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12444,7 +12556,7 @@ enum CreateWirelessGatewayTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12463,7 +12575,7 @@ enum CreateWirelessGatewayTaskDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12482,7 +12594,7 @@ enum DeleteDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12501,7 +12613,7 @@ enum DeleteDeviceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12520,7 +12632,7 @@ enum DeleteFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12538,7 +12650,7 @@ enum DeleteMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12557,7 +12669,7 @@ enum DeleteNetworkAnalyzerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12576,7 +12688,7 @@ enum DeleteQueuedMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12594,7 +12706,7 @@ enum DeleteServiceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12613,7 +12725,7 @@ enum DeleteWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12631,7 +12743,7 @@ enum DeleteWirelessDeviceImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12650,7 +12762,7 @@ enum DeleteWirelessGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12668,7 +12780,7 @@ enum DeleteWirelessGatewayTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12686,7 +12798,7 @@ enum DeleteWirelessGatewayTaskDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12704,7 +12816,7 @@ enum DeregisterWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12721,7 +12833,7 @@ enum DisassociateAwsAccountFromPartnerAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12738,7 +12850,7 @@ enum DisassociateMulticastGroupFromFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12756,7 +12868,7 @@ enum DisassociateWirelessDeviceFromFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12775,7 +12887,7 @@ enum DisassociateWirelessDeviceFromMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12793,7 +12905,7 @@ enum DisassociateWirelessDeviceFromThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12812,7 +12924,7 @@ enum DisassociateWirelessGatewayFromCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12830,7 +12942,7 @@ enum DisassociateWirelessGatewayFromThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12849,7 +12961,7 @@ enum GetDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12867,7 +12979,7 @@ enum GetDeviceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12885,7 +12997,7 @@ enum GetEventConfigurationByResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12901,7 +13013,7 @@ enum GetFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12919,7 +13031,7 @@ enum GetLogLevelsByResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12937,7 +13049,7 @@ enum GetMetricConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12956,7 +13068,7 @@ enum GetMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12975,7 +13087,7 @@ enum GetMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12993,7 +13105,7 @@ enum GetMulticastGroupSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13011,7 +13123,7 @@ enum GetNetworkAnalyzerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13029,7 +13141,7 @@ enum GetPartnerAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -13046,7 +13158,7 @@ enum GetPositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13064,7 +13176,7 @@ enum GetPositionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13082,7 +13194,7 @@ enum GetPositionEstimateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13100,7 +13212,7 @@ enum GetResourceEventConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13118,7 +13230,7 @@ enum GetResourceLogLevelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13136,7 +13248,7 @@ enum GetResourcePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13154,7 +13266,7 @@ enum GetServiceEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13171,7 +13283,7 @@ enum GetServiceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13189,7 +13301,7 @@ enum GetWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13207,7 +13319,7 @@ enum GetWirelessDeviceImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13226,7 +13338,7 @@ enum GetWirelessDeviceStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13244,7 +13356,7 @@ enum GetWirelessGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13262,7 +13374,7 @@ enum GetWirelessGatewayCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13280,7 +13392,7 @@ enum GetWirelessGatewayFirmwareInformationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13298,7 +13410,7 @@ enum GetWirelessGatewayStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13316,7 +13428,7 @@ enum GetWirelessGatewayTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13334,7 +13446,7 @@ enum GetWirelessGatewayTaskDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13352,7 +13464,7 @@ enum ListDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13369,7 +13481,7 @@ enum ListDeviceProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13386,7 +13498,7 @@ enum ListDevicesForWirelessDeviceImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13405,7 +13517,7 @@ enum ListEventConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13422,7 +13534,7 @@ enum ListFuotaTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13439,7 +13551,7 @@ enum ListMulticastGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13456,7 +13568,7 @@ enum ListMulticastGroupsByFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13474,7 +13586,7 @@ enum ListNetworkAnalyzerConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13491,7 +13603,7 @@ enum ListPartnerAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -13508,7 +13620,7 @@ enum ListPositionConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13525,7 +13637,7 @@ enum ListQueuedMessagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13543,7 +13655,7 @@ enum ListServiceProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13560,7 +13672,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -13578,7 +13690,7 @@ enum ListWirelessDeviceImportTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13597,7 +13709,7 @@ enum ListWirelessDevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13614,7 +13726,7 @@ enum ListWirelessGatewaysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13631,7 +13743,7 @@ enum ListWirelessGatewayTaskDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13648,7 +13760,7 @@ enum PutPositionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13666,7 +13778,7 @@ enum PutResourceLogLevelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13684,7 +13796,7 @@ enum ResetAllResourceLogLevelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13702,7 +13814,7 @@ enum ResetResourceLogLevelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13720,7 +13832,7 @@ enum SendDataToMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13739,7 +13851,7 @@ enum SendDataToWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -13756,7 +13868,7 @@ enum StartBulkAssociateWirelessDeviceWithMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13774,7 +13886,7 @@ enum StartBulkDisassociateWirelessDeviceFromMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13792,7 +13904,7 @@ enum StartFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13811,7 +13923,7 @@ enum StartMulticastGroupSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13830,7 +13942,7 @@ enum StartSingleWirelessDeviceImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13849,7 +13961,7 @@ enum StartWirelessDeviceImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13868,7 +13980,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -13887,7 +13999,7 @@ enum TestWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -13904,7 +14016,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -13922,7 +14034,7 @@ enum UpdateDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13940,7 +14052,7 @@ enum UpdateEventConfigurationByResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13957,7 +14069,7 @@ enum UpdateFuotaTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13976,7 +14088,7 @@ enum UpdateLogLevelsByResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -13995,7 +14107,7 @@ enum UpdateMetricConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14014,7 +14126,7 @@ enum UpdateMulticastGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14033,7 +14145,7 @@ enum UpdateNetworkAnalyzerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14051,7 +14163,7 @@ enum UpdatePartnerAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -14068,7 +14180,7 @@ enum UpdatePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14086,7 +14198,7 @@ enum UpdateResourceEventConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14105,7 +14217,7 @@ enum UpdateResourcePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14123,7 +14235,7 @@ enum UpdateWirelessDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14141,7 +14253,7 @@ enum UpdateWirelessDeviceImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14160,7 +14272,7 @@ enum UpdateWirelessGatewayOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -14173,37 +14285,9 @@ enum UpdateWirelessGatewayOutputError {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
-        value.properties.resourceType = try reader["ResourceType"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -14216,7 +14300,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -14231,7 +14315,7 @@ extension ConflictException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -14242,9 +14326,37 @@ extension InternalServerException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent()
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -14257,7 +14369,7 @@ extension ValidationException {
 
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -14269,19 +14381,637 @@ extension TooManyTagsException {
     }
 }
 
-extension IoTWirelessClientTypes.SidewalkAccountInfo {
+extension IoTWirelessClientTypes.AbpV1_0_x {
 
-    static func write(value: IoTWirelessClientTypes.SidewalkAccountInfo?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.AbpV1_0_x?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AmazonId"].write(value.amazonId)
-        try writer["AppServerPrivateKey"].write(value.appServerPrivateKey)
+        try writer["DevAddr"].write(value.devAddr)
+        try writer["FCntStart"].write(value.fCntStart)
+        try writer["SessionKeys"].write(value.sessionKeys, with: IoTWirelessClientTypes.SessionKeysAbpV1_0_x.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkAccountInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.AbpV1_0_x {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkAccountInfo()
-        value.amazonId = try reader["AmazonId"].readIfPresent()
-        value.appServerPrivateKey = try reader["AppServerPrivateKey"].readIfPresent()
+        var value = IoTWirelessClientTypes.AbpV1_0_x()
+        value.devAddr = try reader["DevAddr"].readIfPresent()
+        value.sessionKeys = try reader["SessionKeys"].readIfPresent(with: IoTWirelessClientTypes.SessionKeysAbpV1_0_x.read(from:))
+        value.fCntStart = try reader["FCntStart"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.AbpV1_1 {
+
+    static func write(value: IoTWirelessClientTypes.AbpV1_1?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DevAddr"].write(value.devAddr)
+        try writer["FCntStart"].write(value.fCntStart)
+        try writer["SessionKeys"].write(value.sessionKeys, with: IoTWirelessClientTypes.SessionKeysAbpV1_1.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.AbpV1_1 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.AbpV1_1()
+        value.devAddr = try reader["DevAddr"].readIfPresent()
+        value.sessionKeys = try reader["SessionKeys"].readIfPresent(with: IoTWirelessClientTypes.SessionKeysAbpV1_1.read(from:))
+        value.fCntStart = try reader["FCntStart"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Accuracy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Accuracy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.Accuracy()
+        value.horizontalAccuracy = try reader["HorizontalAccuracy"].readIfPresent()
+        value.verticalAccuracy = try reader["VerticalAccuracy"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.AdvancedConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.AdvancedConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WiFiCellular"].write(value.wiFiCellular, with: IoTWirelessClientTypes.WiFiCellular.write(value:to:))
+    }
+}
+
+extension IoTWirelessClientTypes.ApplicationConfig {
+
+    static func write(value: IoTWirelessClientTypes.ApplicationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DestinationName"].write(value.destinationName)
+        try writer["FPort"].write(value.fPort)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ApplicationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ApplicationConfig()
+        value.fPort = try reader["FPort"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.destinationName = try reader["DestinationName"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Beaconing {
+
+    static func write(value: IoTWirelessClientTypes.Beaconing?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataRate"].write(value.dataRate)
+        try writer["Frequencies"].writeList(value.frequencies, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Beaconing {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.Beaconing()
+        value.dataRate = try reader["DataRate"].readIfPresent()
+        value.frequencies = try reader["Frequencies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.CdmaLocalId {
+
+    static func write(value: IoTWirelessClientTypes.CdmaLocalId?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CdmaChannel"].write(value.cdmaChannel)
+        try writer["PnOffset"].write(value.pnOffset)
+    }
+}
+
+extension IoTWirelessClientTypes.CdmaNmrObj {
+
+    static func write(value: IoTWirelessClientTypes.CdmaNmrObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BaseStationId"].write(value.baseStationId)
+        try writer["CdmaChannel"].write(value.cdmaChannel)
+        try writer["PilotPower"].write(value.pilotPower)
+        try writer["PnOffset"].write(value.pnOffset)
+    }
+}
+
+extension IoTWirelessClientTypes.CdmaObj {
+
+    static func write(value: IoTWirelessClientTypes.CdmaObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BaseLat"].write(value.baseLat)
+        try writer["BaseLng"].write(value.baseLng)
+        try writer["BaseStationId"].write(value.baseStationId)
+        try writer["CdmaLocalId"].write(value.cdmaLocalId, with: IoTWirelessClientTypes.CdmaLocalId.write(value:to:))
+        try writer["CdmaNmr"].writeList(value.cdmaNmr, memberWritingClosure: IoTWirelessClientTypes.CdmaNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NetworkId"].write(value.networkId)
+        try writer["PilotPower"].write(value.pilotPower)
+        try writer["RegistrationZone"].write(value.registrationZone)
+        try writer["SystemId"].write(value.systemId)
+    }
+}
+
+extension IoTWirelessClientTypes.CellTowers {
+
+    static func write(value: IoTWirelessClientTypes.CellTowers?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Cdma"].writeList(value.cdma, memberWritingClosure: IoTWirelessClientTypes.CdmaObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Gsm"].writeList(value.gsm, memberWritingClosure: IoTWirelessClientTypes.GsmObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Lte"].writeList(value.lte, memberWritingClosure: IoTWirelessClientTypes.LteObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tdscdma"].writeList(value.tdscdma, memberWritingClosure: IoTWirelessClientTypes.TdscdmaObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Wcdma"].writeList(value.wcdma, memberWritingClosure: IoTWirelessClientTypes.WcdmaObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IoTWirelessClientTypes.CertificateList {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.CertificateList {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.CertificateList()
+        value.signingAlg = try reader["SigningAlg"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ConnectionStatusEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.ConnectionStatusEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations.write(value:to:))
+        try writer["WirelessGatewayIdEventTopic"].write(value.wirelessGatewayIdEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ConnectionStatusEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ConnectionStatusEventConfiguration()
+        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations.read(from:))
+        value.wirelessGatewayIdEventTopic = try reader["WirelessGatewayIdEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration()
+        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.DakCertificateMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DakCertificateMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.DakCertificateMetadata()
+        value.certificateId = try reader["CertificateId"].readIfPresent() ?? ""
+        value.maxAllowedSignature = try reader["MaxAllowedSignature"].readIfPresent()
+        value.factorySupport = try reader["FactorySupport"].readIfPresent()
+        value.apId = try reader["ApId"].readIfPresent()
+        value.deviceTypeId = try reader["DeviceTypeId"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.DefaultSessionParametersMulticast {
+
+    static func write(value: IoTWirelessClientTypes.DefaultSessionParametersMulticast?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DlDr"].write(value.dlDr)
+        try writer["DlFreq"].write(value.dlFreq)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DefaultSessionParametersMulticast {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.DefaultSessionParametersMulticast()
+        value.dlDr = try reader["DlDr"].readIfPresent()
+        value.dlFreq = try reader["DlFreq"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Destinations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Destinations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.Destinations()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.expressionType = try reader["ExpressionType"].readIfPresent()
+        value.expression = try reader["Expression"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.DeviceProfile {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DeviceProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.DeviceProfile()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.write(value:to:))
+        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.read(from:))
+        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Dimension {
+
+    static func write(value: IoTWirelessClientTypes.Dimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Dimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.Dimension()
+        value.name = try reader["name"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.DownlinkQueueMessage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DownlinkQueueMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.DownlinkQueueMessage()
+        value.messageId = try reader["MessageId"].readIfPresent()
+        value.transmitMode = try reader["TransmitMode"].readIfPresent()
+        value.receivedAt = try reader["ReceivedAt"].readIfPresent()
+        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANSendDataToDevice.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.EventConfigurationItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.EventConfigurationItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.EventConfigurationItem()
+        value.identifier = try reader["Identifier"].readIfPresent()
+        value.identifierType = try reader["IdentifierType"].readIfPresent()
+        value.partnerType = try reader["PartnerType"].readIfPresent()
+        value.events = try reader["Events"].readIfPresent(with: IoTWirelessClientTypes.EventNotificationItemConfigurations.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.EventNotificationItemConfigurations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.EventNotificationItemConfigurations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.EventNotificationItemConfigurations()
+        value.deviceRegistrationState = try reader["DeviceRegistrationState"].readIfPresent(with: IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration.read(from:))
+        value.proximity = try reader["Proximity"].readIfPresent(with: IoTWirelessClientTypes.ProximityEventConfiguration.read(from:))
+        value.join = try reader["Join"].readIfPresent(with: IoTWirelessClientTypes.JoinEventConfiguration.read(from:))
+        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: IoTWirelessClientTypes.ConnectionStatusEventConfiguration.read(from:))
+        value.messageDeliveryStatus = try reader["MessageDeliveryStatus"].readIfPresent(with: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.FPorts {
+
+    static func write(value: IoTWirelessClientTypes.FPorts?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Applications"].writeList(value.applications, memberWritingClosure: IoTWirelessClientTypes.ApplicationConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ClockSync"].write(value.clockSync)
+        try writer["Fuota"].write(value.fuota)
+        try writer["Multicast"].write(value.multicast)
+        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.Positioning.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.FPorts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.FPorts()
+        value.fuota = try reader["Fuota"].readIfPresent()
+        value.multicast = try reader["Multicast"].readIfPresent()
+        value.clockSync = try reader["ClockSync"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent(with: IoTWirelessClientTypes.Positioning.read(from:))
+        value.applications = try reader["Applications"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.ApplicationConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.FuotaTask {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.FuotaTask {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.FuotaTask()
+        value.id = try reader["Id"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.FuotaTaskEventLogOption {
+
+    static func write(value: IoTWirelessClientTypes.FuotaTaskEventLogOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Event"].write(value.event)
+        try writer["LogLevel"].write(value.logLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.FuotaTaskEventLogOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.FuotaTaskEventLogOption()
+        value.event = try reader["Event"].readIfPresent() ?? .sdkUnknown("")
+        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.FuotaTaskLogOption {
+
+    static func write(value: IoTWirelessClientTypes.FuotaTaskLogOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Events"].writeList(value.events, memberWritingClosure: IoTWirelessClientTypes.FuotaTaskEventLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogLevel"].write(value.logLevel)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.FuotaTaskLogOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.FuotaTaskLogOption()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.FuotaTaskEventLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.GatewayListItem {
+
+    static func write(value: IoTWirelessClientTypes.GatewayListItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DownlinkFrequency"].write(value.downlinkFrequency)
+        try writer["GatewayId"].write(value.gatewayId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.GatewayListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.GatewayListItem()
+        value.gatewayId = try reader["GatewayId"].readIfPresent() ?? ""
+        value.downlinkFrequency = try reader["DownlinkFrequency"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.GlobalIdentity {
+
+    static func write(value: IoTWirelessClientTypes.GlobalIdentity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GeranCid"].write(value.geranCid)
+        try writer["Lac"].write(value.lac)
+    }
+}
+
+extension IoTWirelessClientTypes.Gnss {
+
+    static func write(value: IoTWirelessClientTypes.Gnss?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssistAltitude"].write(value.assistAltitude)
+        try writer["AssistPosition"].writeList(value.assistPosition, memberWritingClosure: SmithyReadWrite.WritingClosures.writeFloat(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CaptureTime"].write(value.captureTime)
+        try writer["CaptureTimeAccuracy"].write(value.captureTimeAccuracy)
+        try writer["Payload"].write(value.payload)
+        try writer["Use2DSolver"].write(value.use2DSolver)
+    }
+}
+
+extension IoTWirelessClientTypes.GnssCapture {
+
+    static func write(value: IoTWirelessClientTypes.GnssCapture?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CaptureTime"].write(value.captureTime)
+        try writer["Payload"].write(value.payload)
+    }
+}
+
+extension IoTWirelessClientTypes.GnssMultiFrame {
+
+    static func write(value: IoTWirelessClientTypes.GnssMultiFrame?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssistAltitude"].write(value.assistAltitude)
+        try writer["AssistPosition"].writeList(value.assistPosition, memberWritingClosure: SmithyReadWrite.WritingClosures.writeFloat(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CaptureTimeAccuracy"].write(value.captureTimeAccuracy)
+        try writer["Captures"].writeList(value.captures, memberWritingClosure: IoTWirelessClientTypes.GnssCapture.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Use2DSolver"].write(value.use2DSolver)
+    }
+}
+
+extension IoTWirelessClientTypes.GsmLocalId {
+
+    static func write(value: IoTWirelessClientTypes.GsmLocalId?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Bcch"].write(value.bcch)
+        try writer["Bsic"].write(value.bsic)
+    }
+}
+
+extension IoTWirelessClientTypes.GsmNmrObj {
+
+    static func write(value: IoTWirelessClientTypes.GsmNmrObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Bcch"].write(value.bcch)
+        try writer["Bsic"].write(value.bsic)
+        try writer["GlobalIdentity"].write(value.globalIdentity, with: IoTWirelessClientTypes.GlobalIdentity.write(value:to:))
+        try writer["RxLevel"].write(value.rxLevel)
+    }
+}
+
+extension IoTWirelessClientTypes.GsmObj {
+
+    static func write(value: IoTWirelessClientTypes.GsmObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GeranCid"].write(value.geranCid)
+        try writer["GsmLocalId"].write(value.gsmLocalId, with: IoTWirelessClientTypes.GsmLocalId.write(value:to:))
+        try writer["GsmNmr"].writeList(value.gsmNmr, memberWritingClosure: IoTWirelessClientTypes.GsmNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["GsmTimingAdvance"].write(value.gsmTimingAdvance)
+        try writer["Lac"].write(value.lac)
+        try writer["Mcc"].write(value.mcc)
+        try writer["Mnc"].write(value.mnc)
+        try writer["RxLevel"].write(value.rxLevel)
+    }
+}
+
+extension IoTWirelessClientTypes.ImportedSidewalkDevice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ImportedSidewalkDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ImportedSidewalkDevice()
+        value.sidewalkManufacturingSn = try reader["SidewalkManufacturingSn"].readIfPresent()
+        value.onboardingStatus = try reader["OnboardingStatus"].readIfPresent()
+        value.onboardingStatusReason = try reader["OnboardingStatusReason"].readIfPresent()
+        value.lastUpdateTime = try reader["LastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ImportedWirelessDevice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ImportedWirelessDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ImportedWirelessDevice()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.ImportedSidewalkDevice.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Ip {
+
+    static func write(value: IoTWirelessClientTypes.Ip?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IpAddress"].write(value.ipAddress)
+    }
+}
+
+extension IoTWirelessClientTypes.JoinEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.JoinEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations.write(value:to:))
+        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.JoinEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.JoinEventConfiguration()
+        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations.read(from:))
+        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.JoinResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.JoinResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.JoinResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.JoinResourceTypeEventConfiguration()
+        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GatewayEuiEventTopic"].write(value.gatewayEuiEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations()
+        value.gatewayEuiEventTopic = try reader["GatewayEuiEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WirelessGatewayEventTopic"].write(value.wirelessGatewayEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration()
+        value.wirelessGatewayEventTopic = try reader["WirelessGatewayEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANDevice {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANDevice?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AbpV1_0_x"].write(value.abpV1_0_x, with: IoTWirelessClientTypes.AbpV1_0_x.write(value:to:))
+        try writer["AbpV1_1"].write(value.abpV1_1, with: IoTWirelessClientTypes.AbpV1_1.write(value:to:))
+        try writer["DevEui"].write(value.devEui)
+        try writer["DeviceProfileId"].write(value.deviceProfileId)
+        try writer["FPorts"].write(value.fPorts, with: IoTWirelessClientTypes.FPorts.write(value:to:))
+        try writer["OtaaV1_0_x"].write(value.otaaV1_0_x, with: IoTWirelessClientTypes.OtaaV1_0_x.write(value:to:))
+        try writer["OtaaV1_1"].write(value.otaaV1_1, with: IoTWirelessClientTypes.OtaaV1_1.write(value:to:))
+        try writer["ServiceProfileId"].write(value.serviceProfileId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANDevice()
+        value.devEui = try reader["DevEui"].readIfPresent()
+        value.deviceProfileId = try reader["DeviceProfileId"].readIfPresent()
+        value.serviceProfileId = try reader["ServiceProfileId"].readIfPresent()
+        value.otaaV1_1 = try reader["OtaaV1_1"].readIfPresent(with: IoTWirelessClientTypes.OtaaV1_1.read(from:))
+        value.otaaV1_0_x = try reader["OtaaV1_0_x"].readIfPresent(with: IoTWirelessClientTypes.OtaaV1_0_x.read(from:))
+        value.abpV1_1 = try reader["AbpV1_1"].readIfPresent(with: IoTWirelessClientTypes.AbpV1_1.read(from:))
+        value.abpV1_0_x = try reader["AbpV1_0_x"].readIfPresent(with: IoTWirelessClientTypes.AbpV1_0_x.read(from:))
+        value.fPorts = try reader["FPorts"].readIfPresent(with: IoTWirelessClientTypes.FPorts.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANDeviceMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANDeviceMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANDeviceMetadata()
+        value.devEui = try reader["DevEui"].readIfPresent()
+        value.fPort = try reader["FPort"].readIfPresent()
+        value.dataRate = try reader["DataRate"].readIfPresent()
+        value.frequency = try reader["Frequency"].readIfPresent()
+        value.timestamp = try reader["Timestamp"].readIfPresent()
+        value.gateways = try reader["Gateways"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.LoRaWANGatewayMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.publicGateways = try reader["PublicGateways"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -14337,149 +15067,11 @@ extension IoTWirelessClientTypes.LoRaWANDeviceProfile {
     }
 }
 
-extension IoTWirelessClientTypes.SidewalkGetDeviceProfile {
+extension IoTWirelessClientTypes.LoRaWANFuotaTask {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkGetDeviceProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkGetDeviceProfile()
-        value.applicationServerPublicKey = try reader["ApplicationServerPublicKey"].readIfPresent()
-        value.qualificationStatus = try reader["QualificationStatus"].readIfPresent()
-        value.dakCertificateMetadata = try reader["DakCertificateMetadata"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.DakCertificateMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.DakCertificateMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DakCertificateMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.DakCertificateMetadata()
-        value.certificateId = try reader["CertificateId"].readIfPresent() ?? ""
-        value.maxAllowedSignature = try reader["MaxAllowedSignature"].readIfPresent()
-        value.factorySupport = try reader["FactorySupport"].readIfPresent()
-        value.apId = try reader["ApId"].readIfPresent()
-        value.deviceTypeId = try reader["DeviceTypeId"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.LoRaWANFuotaTask?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.DeviceRegistrationStateResourceTypeEventConfiguration()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["WirelessDeviceEventTopic"].write(value.wirelessDeviceEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration()
-        value.wirelessDeviceEventTopic = try reader["WirelessDeviceEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.JoinResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.JoinResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.JoinResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.JoinResourceTypeEventConfiguration()
-        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["WirelessDeviceEventTopic"].write(value.wirelessDeviceEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration()
-        value.wirelessDeviceEventTopic = try reader["WirelessDeviceEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ConnectionStatusResourceTypeEventConfiguration()
-        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["WirelessGatewayEventTopic"].write(value.wirelessGatewayEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANConnectionStatusResourceTypeEventConfiguration()
-        value.wirelessGatewayEventTopic = try reader["WirelessGatewayEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.read(from:))
-        return value
+        try writer["RfRegion"].write(value.rfRegion)
     }
 }
 
@@ -14494,372 +15086,70 @@ extension IoTWirelessClientTypes.LoRaWANFuotaTaskGetInfo {
     }
 }
 
-extension IoTWirelessClientTypes.WirelessGatewayLogOption {
+extension IoTWirelessClientTypes.LoRaWANGateway {
 
-    static func write(value: IoTWirelessClientTypes.WirelessGatewayLogOption?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.LoRaWANGateway?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Events"].writeList(value.events, memberWritingClosure: IoTWirelessClientTypes.WirelessGatewayEventLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["LogLevel"].write(value.logLevel)
-        try writer["Type"].write(value.type)
+        try writer["Beaconing"].write(value.beaconing, with: IoTWirelessClientTypes.Beaconing.write(value:to:))
+        try writer["GatewayEui"].write(value.gatewayEui)
+        try writer["JoinEuiFilters"].writeList(value.joinEuiFilters, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["MaxEirp"].write(value.maxEirp)
+        try writer["NetIdFilters"].writeList(value.netIdFilters, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RfRegion"].write(value.rfRegion)
+        try writer["SubBands"].writeList(value.subBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessGatewayLogOption {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGateway {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.WirelessGatewayLogOption()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
-        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.WirelessGatewayEventLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.WirelessGatewayEventLogOption {
-
-    static func write(value: IoTWirelessClientTypes.WirelessGatewayEventLogOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Event"].write(value.event)
-        try writer["LogLevel"].write(value.logLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessGatewayEventLogOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.WirelessGatewayEventLogOption()
-        value.event = try reader["Event"].readIfPresent() ?? .sdkUnknown("")
-        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.WirelessDeviceLogOption {
-
-    static func write(value: IoTWirelessClientTypes.WirelessDeviceLogOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Events"].writeList(value.events, memberWritingClosure: IoTWirelessClientTypes.WirelessDeviceEventLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["LogLevel"].write(value.logLevel)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessDeviceLogOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.WirelessDeviceLogOption()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
-        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.WirelessDeviceEventLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.WirelessDeviceEventLogOption {
-
-    static func write(value: IoTWirelessClientTypes.WirelessDeviceEventLogOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Event"].write(value.event)
-        try writer["LogLevel"].write(value.logLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessDeviceEventLogOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.WirelessDeviceEventLogOption()
-        value.event = try reader["Event"].readIfPresent() ?? .sdkUnknown("")
-        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SummaryMetricConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.SummaryMetricConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SummaryMetricConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SummaryMetricConfiguration()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SummaryMetricQueryResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SummaryMetricQueryResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SummaryMetricQueryResult()
-        value.queryId = try reader["QueryId"].readIfPresent()
-        value.queryStatus = try reader["QueryStatus"].readIfPresent()
-        value.error = try reader["Error"].readIfPresent()
-        value.metricName = try reader["MetricName"].readIfPresent()
-        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.aggregationPeriod = try reader["AggregationPeriod"].readIfPresent()
-        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.timestamps = try reader["Timestamps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.epochSeconds), memberNodeInfo: "member", isFlattened: false)
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.MetricQueryValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.unit = try reader["Unit"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.MetricQueryValue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MetricQueryValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.MetricQueryValue()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
-        value.sum = try reader["Sum"].readIfPresent()
-        value.avg = try reader["Avg"].readIfPresent()
-        value.std = try reader["Std"].readIfPresent()
-        value.p90 = try reader["P90"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.Dimension {
-
-    static func write(value: IoTWirelessClientTypes.Dimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Dimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.Dimension()
-        value.name = try reader["name"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANMulticastGet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANMulticastGet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANMulticastGet()
+        var value = IoTWirelessClientTypes.LoRaWANGateway()
+        value.gatewayEui = try reader["GatewayEui"].readIfPresent()
         value.rfRegion = try reader["RfRegion"].readIfPresent()
-        value.dlClass = try reader["DlClass"].readIfPresent()
-        value.numberOfDevicesRequested = try reader["NumberOfDevicesRequested"].readIfPresent()
-        value.numberOfDevicesInGroup = try reader["NumberOfDevicesInGroup"].readIfPresent()
+        value.joinEuiFilters = try reader["JoinEuiFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.netIdFilters = try reader["NetIdFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subBands = try reader["SubBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.beaconing = try reader["Beaconing"].readIfPresent(with: IoTWirelessClientTypes.Beaconing.read(from:))
+        value.maxEirp = try reader["MaxEirp"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANMulticastSession {
+extension IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion {
 
-    static func write(value: IoTWirelessClientTypes.LoRaWANMulticastSession?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion()
+        value.currentVersion = try reader["CurrentVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANGatewayMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGatewayMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANGatewayMetadata()
+        value.gatewayEui = try reader["GatewayEui"].readIfPresent()
+        value.snr = try reader["Snr"].readIfPresent()
+        value.rssi = try reader["Rssi"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANGatewayVersion {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANGatewayVersion?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DlDr"].write(value.dlDr)
-        try writer["DlFreq"].write(value.dlFreq)
-        try writer["PingSlotPeriod"].write(value.pingSlotPeriod)
-        try writer["SessionStartTime"].writeTimestamp(value.sessionStartTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["SessionTimeout"].write(value.sessionTimeout)
+        try writer["Model"].write(value.model)
+        try writer["PackageVersion"].write(value.packageVersion)
+        try writer["Station"].write(value.station)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANMulticastSession {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGatewayVersion {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANMulticastSession()
-        value.dlDr = try reader["DlDr"].readIfPresent()
-        value.dlFreq = try reader["DlFreq"].readIfPresent()
-        value.sessionStartTime = try reader["SessionStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.sessionTimeout = try reader["SessionTimeout"].readIfPresent()
-        value.pingSlotPeriod = try reader["PingSlotPeriod"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.TraceContent {
-
-    static func write(value: IoTWirelessClientTypes.TraceContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LogLevel"].write(value.logLevel)
-        try writer["MulticastFrameInfo"].write(value.multicastFrameInfo)
-        try writer["WirelessDeviceFrameInfo"].write(value.wirelessDeviceFrameInfo)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.TraceContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.TraceContent()
-        value.wirelessDeviceFrameInfo = try reader["WirelessDeviceFrameInfo"].readIfPresent()
-        value.logLevel = try reader["LogLevel"].readIfPresent()
-        value.multicastFrameInfo = try reader["MulticastFrameInfo"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint()
-        value.amazonId = try reader["AmazonId"].readIfPresent()
-        value.fingerprint = try reader["Fingerprint"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.Accuracy {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Accuracy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.Accuracy()
-        value.horizontalAccuracy = try reader["HorizontalAccuracy"].readIfPresent()
-        value.verticalAccuracy = try reader["VerticalAccuracy"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.PositionSolverDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.PositionSolverDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.PositionSolverDetails()
-        value.semtechGnss = try reader["SemtechGnss"].readIfPresent(with: IoTWirelessClientTypes.SemtechGnssDetail.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SemtechGnssDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SemtechGnssDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SemtechGnssDetail()
-        value.provider = try reader["Provider"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.fec = try reader["Fec"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.write(value:to:))
-        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.read(from:))
-        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkEventNotificationConfigurations {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AmazonIdEventTopic"].write(value.amazonIdEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkEventNotificationConfigurations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkEventNotificationConfigurations()
-        value.amazonIdEventTopic = try reader["AmazonIdEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.ProximityEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.ProximityEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.write(value:to:))
-        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ProximityEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ProximityEventConfiguration()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.read(from:))
-        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.JoinEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.JoinEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations.write(value:to:))
-        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.JoinEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.JoinEventConfiguration()
-        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations.read(from:))
-        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DevEuiEventTopic"].write(value.devEuiEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations()
-        value.devEuiEventTopic = try reader["DevEuiEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.ConnectionStatusEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.ConnectionStatusEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations.write(value:to:))
-        try writer["WirelessGatewayIdEventTopic"].write(value.wirelessGatewayIdEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ConnectionStatusEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ConnectionStatusEventConfiguration()
-        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations.read(from:))
-        value.wirelessGatewayIdEventTopic = try reader["WirelessGatewayIdEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GatewayEuiEventTopic"].write(value.gatewayEuiEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANConnectionStatusEventNotificationConfigurations()
-        value.gatewayEuiEventTopic = try reader["GatewayEuiEventTopic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.write(value:to:))
-        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.read(from:))
-        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
+        var value = IoTWirelessClientTypes.LoRaWANGatewayVersion()
+        value.packageVersion = try reader["PackageVersion"].readIfPresent()
+        value.model = try reader["Model"].readIfPresent()
+        value.station = try reader["Station"].readIfPresent()
         return value
     }
 }
@@ -14888,172 +15178,333 @@ extension IoTWirelessClientTypes.LoRaWANGetServiceProfileInfo {
         value.nwkGeoLoc = try reader["NwkGeoLoc"].readIfPresent() ?? false
         value.targetPer = try reader["TargetPer"].readIfPresent() ?? 0
         value.minGwDiversity = try reader["MinGwDiversity"].readIfPresent()
+        value.txPowerIndexMin = try reader["TxPowerIndexMin"].readIfPresent()
+        value.txPowerIndexMax = try reader["TxPowerIndexMax"].readIfPresent()
+        value.nbTransMin = try reader["NbTransMin"].readIfPresent()
+        value.nbTransMax = try reader["NbTransMax"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANDevice {
+extension IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations {
 
-    static func write(value: IoTWirelessClientTypes.LoRaWANDevice?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AbpV1_0_x"].write(value.abpV1_0_x, with: IoTWirelessClientTypes.AbpV1_0_x.write(value:to:))
-        try writer["AbpV1_1"].write(value.abpV1_1, with: IoTWirelessClientTypes.AbpV1_1.write(value:to:))
-        try writer["DevEui"].write(value.devEui)
+        try writer["DevEuiEventTopic"].write(value.devEuiEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANJoinEventNotificationConfigurations()
+        value.devEuiEventTopic = try reader["DevEuiEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WirelessDeviceEventTopic"].write(value.wirelessDeviceEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANJoinResourceTypeEventConfiguration()
+        value.wirelessDeviceEventTopic = try reader["WirelessDeviceEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANListDevice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANListDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANListDevice()
+        value.devEui = try reader["DevEui"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANMulticast {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANMulticast?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultSessionParameters"].write(value.defaultSessionParameters, with: IoTWirelessClientTypes.DefaultSessionParametersMulticast.write(value:to:))
+        try writer["DlClass"].write(value.dlClass)
+        try writer["ParticipatingGateways"].write(value.participatingGateways, with: IoTWirelessClientTypes.ParticipatingGatewaysMulticast.write(value:to:))
+        try writer["RfRegion"].write(value.rfRegion)
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANMulticastGet {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANMulticastGet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANMulticastGet()
+        value.rfRegion = try reader["RfRegion"].readIfPresent()
+        value.dlClass = try reader["DlClass"].readIfPresent()
+        value.numberOfDevicesRequested = try reader["NumberOfDevicesRequested"].readIfPresent()
+        value.numberOfDevicesInGroup = try reader["NumberOfDevicesInGroup"].readIfPresent()
+        value.participatingGateways = try reader["ParticipatingGateways"].readIfPresent(with: IoTWirelessClientTypes.ParticipatingGatewaysMulticast.read(from:))
+        value.defaultSessionParameters = try reader["DefaultSessionParameters"].readIfPresent(with: IoTWirelessClientTypes.DefaultSessionParametersMulticast.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANMulticastMetadata {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANMulticastMetadata?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FPort"].write(value.fPort)
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANMulticastSession {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANMulticastSession?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DlDr"].write(value.dlDr)
+        try writer["DlFreq"].write(value.dlFreq)
+        try writer["PingSlotPeriod"].write(value.pingSlotPeriod)
+        try writer["SessionStartTime"].writeTimestamp(value.sessionStartTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["SessionTimeout"].write(value.sessionTimeout)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANMulticastSession {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANMulticastSession()
+        value.dlDr = try reader["DlDr"].readIfPresent()
+        value.dlFreq = try reader["DlFreq"].readIfPresent()
+        value.sessionStartTime = try reader["SessionStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.sessionTimeout = try reader["SessionTimeout"].readIfPresent()
+        value.pingSlotPeriod = try reader["PingSlotPeriod"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata()
+        value.providerNetId = try reader["ProviderNetId"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.rssi = try reader["Rssi"].readIfPresent()
+        value.snr = try reader["Snr"].readIfPresent()
+        value.rfRegion = try reader["RfRegion"].readIfPresent()
+        value.dlAllowed = try reader["DlAllowed"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANSendDataToDevice {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANSendDataToDevice?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FPort"].write(value.fPort)
+        try writer["ParticipatingGateways"].write(value.participatingGateways, with: IoTWirelessClientTypes.ParticipatingGateways.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANSendDataToDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.LoRaWANSendDataToDevice()
+        value.fPort = try reader["FPort"].readIfPresent()
+        value.participatingGateways = try reader["ParticipatingGateways"].readIfPresent(with: IoTWirelessClientTypes.ParticipatingGateways.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANServiceProfile {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANServiceProfile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AddGwMetadata"].write(value.addGwMetadata)
+        try writer["DrMax"].write(value.drMax)
+        try writer["DrMin"].write(value.drMin)
+        try writer["NbTransMax"].write(value.nbTransMax)
+        try writer["NbTransMin"].write(value.nbTransMin)
+        try writer["PrAllowed"].write(value.prAllowed)
+        try writer["RaAllowed"].write(value.raAllowed)
+        try writer["TxPowerIndexMax"].write(value.txPowerIndexMax)
+        try writer["TxPowerIndexMin"].write(value.txPowerIndexMin)
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANStartFuotaTask {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANStartFuotaTask?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+}
+
+extension IoTWirelessClientTypes.LoRaWANUpdateDevice {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANUpdateDevice?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AbpV1_0_x"].write(value.abpV1_0_x, with: IoTWirelessClientTypes.UpdateAbpV1_0_x.write(value:to:))
+        try writer["AbpV1_1"].write(value.abpV1_1, with: IoTWirelessClientTypes.UpdateAbpV1_1.write(value:to:))
         try writer["DeviceProfileId"].write(value.deviceProfileId)
-        try writer["FPorts"].write(value.fPorts, with: IoTWirelessClientTypes.FPorts.write(value:to:))
-        try writer["OtaaV1_0_x"].write(value.otaaV1_0_x, with: IoTWirelessClientTypes.OtaaV1_0_x.write(value:to:))
-        try writer["OtaaV1_1"].write(value.otaaV1_1, with: IoTWirelessClientTypes.OtaaV1_1.write(value:to:))
+        try writer["FPorts"].write(value.fPorts, with: IoTWirelessClientTypes.UpdateFPorts.write(value:to:))
         try writer["ServiceProfileId"].write(value.serviceProfileId)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANDevice {
+extension IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate {
+
+    static func write(value: IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CurrentVersion"].write(value.currentVersion, with: IoTWirelessClientTypes.LoRaWANGatewayVersion.write(value:to:))
+        try writer["SigKeyCrc"].write(value.sigKeyCrc)
+        try writer["UpdateSignature"].write(value.updateSignature)
+        try writer["UpdateVersion"].write(value.updateVersion, with: IoTWirelessClientTypes.LoRaWANGatewayVersion.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANDevice()
-        value.devEui = try reader["DevEui"].readIfPresent()
-        value.deviceProfileId = try reader["DeviceProfileId"].readIfPresent()
-        value.serviceProfileId = try reader["ServiceProfileId"].readIfPresent()
-        value.otaaV1_1 = try reader["OtaaV1_1"].readIfPresent(with: IoTWirelessClientTypes.OtaaV1_1.read(from:))
-        value.otaaV1_0_x = try reader["OtaaV1_0_x"].readIfPresent(with: IoTWirelessClientTypes.OtaaV1_0_x.read(from:))
-        value.abpV1_1 = try reader["AbpV1_1"].readIfPresent(with: IoTWirelessClientTypes.AbpV1_1.read(from:))
-        value.abpV1_0_x = try reader["AbpV1_0_x"].readIfPresent(with: IoTWirelessClientTypes.AbpV1_0_x.read(from:))
-        value.fPorts = try reader["FPorts"].readIfPresent(with: IoTWirelessClientTypes.FPorts.read(from:))
+        var value = IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate()
+        value.updateSignature = try reader["UpdateSignature"].readIfPresent()
+        value.sigKeyCrc = try reader["SigKeyCrc"].readIfPresent()
+        value.currentVersion = try reader["CurrentVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
         return value
     }
 }
 
-extension IoTWirelessClientTypes.FPorts {
+extension IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry {
 
-    static func write(value: IoTWirelessClientTypes.FPorts?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Applications"].writeList(value.applications, memberWritingClosure: IoTWirelessClientTypes.ApplicationConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ClockSync"].write(value.clockSync)
-        try writer["Fuota"].write(value.fuota)
-        try writer["Multicast"].write(value.multicast)
-        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.Positioning.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.FPorts {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.FPorts()
-        value.fuota = try reader["Fuota"].readIfPresent()
-        value.multicast = try reader["Multicast"].readIfPresent()
-        value.clockSync = try reader["ClockSync"].readIfPresent()
-        value.positioning = try reader["Positioning"].readIfPresent(with: IoTWirelessClientTypes.Positioning.read(from:))
-        value.applications = try reader["Applications"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.ApplicationConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry()
+        value.currentVersion = try reader["CurrentVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
         return value
     }
 }
 
-extension IoTWirelessClientTypes.ApplicationConfig {
+extension IoTWirelessClientTypes.LteLocalId {
 
-    static func write(value: IoTWirelessClientTypes.ApplicationConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.LteLocalId?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DestinationName"].write(value.destinationName)
-        try writer["FPort"].write(value.fPort)
-        try writer["Type"].write(value.type)
+        try writer["Earfcn"].write(value.earfcn)
+        try writer["Pci"].write(value.pci)
+    }
+}
+
+extension IoTWirelessClientTypes.LteNmrObj {
+
+    static func write(value: IoTWirelessClientTypes.LteNmrObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Earfcn"].write(value.earfcn)
+        try writer["EutranCid"].write(value.eutranCid)
+        try writer["Pci"].write(value.pci)
+        try writer["Rsrp"].write(value.rsrp)
+        try writer["Rsrq"].write(value.rsrq)
+    }
+}
+
+extension IoTWirelessClientTypes.LteObj {
+
+    static func write(value: IoTWirelessClientTypes.LteObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EutranCid"].write(value.eutranCid)
+        try writer["LteLocalId"].write(value.lteLocalId, with: IoTWirelessClientTypes.LteLocalId.write(value:to:))
+        try writer["LteNmr"].writeList(value.lteNmr, memberWritingClosure: IoTWirelessClientTypes.LteNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LteTimingAdvance"].write(value.lteTimingAdvance)
+        try writer["Mcc"].write(value.mcc)
+        try writer["Mnc"].write(value.mnc)
+        try writer["NrCapable"].write(value.nrCapable)
+        try writer["Rsrp"].write(value.rsrp)
+        try writer["Rsrq"].write(value.rsrq)
+        try writer["Tac"].write(value.tac)
+    }
+}
+
+extension IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.write(value:to:))
+        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ApplicationConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ApplicationConfig()
-        value.fPort = try reader["FPort"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.destinationName = try reader["DestinationName"].readIfPresent()
+        var value = IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.read(from:))
+        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.Positioning {
+extension IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration {
 
-    static func write(value: IoTWirelessClientTypes.Positioning?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ClockSync"].write(value.clockSync)
-        try writer["Gnss"].write(value.gnss)
-        try writer["Stream"].write(value.stream)
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Positioning {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.Positioning()
-        value.clockSync = try reader["ClockSync"].readIfPresent()
-        value.stream = try reader["Stream"].readIfPresent()
-        value.gnss = try reader["Gnss"].readIfPresent()
+        var value = IoTWirelessClientTypes.MessageDeliveryStatusResourceTypeEventConfiguration()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.read(from:))
         return value
     }
 }
 
-extension IoTWirelessClientTypes.AbpV1_0_x {
+extension IoTWirelessClientTypes.MetricQueryValue {
 
-    static func write(value: IoTWirelessClientTypes.AbpV1_0_x?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DevAddr"].write(value.devAddr)
-        try writer["FCntStart"].write(value.fCntStart)
-        try writer["SessionKeys"].write(value.sessionKeys, with: IoTWirelessClientTypes.SessionKeysAbpV1_0_x.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.AbpV1_0_x {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MetricQueryValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.AbpV1_0_x()
-        value.devAddr = try reader["DevAddr"].readIfPresent()
-        value.sessionKeys = try reader["SessionKeys"].readIfPresent(with: IoTWirelessClientTypes.SessionKeysAbpV1_0_x.read(from:))
-        value.fCntStart = try reader["FCntStart"].readIfPresent()
+        var value = IoTWirelessClientTypes.MetricQueryValue()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        value.sum = try reader["Sum"].readIfPresent()
+        value.avg = try reader["Avg"].readIfPresent()
+        value.std = try reader["Std"].readIfPresent()
+        value.p90 = try reader["P90"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.SessionKeysAbpV1_0_x {
+extension IoTWirelessClientTypes.MulticastGroup {
 
-    static func write(value: IoTWirelessClientTypes.SessionKeysAbpV1_0_x?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AppSKey"].write(value.appSKey)
-        try writer["NwkSKey"].write(value.nwkSKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SessionKeysAbpV1_0_x {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MulticastGroup {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SessionKeysAbpV1_0_x()
-        value.nwkSKey = try reader["NwkSKey"].readIfPresent()
-        value.appSKey = try reader["AppSKey"].readIfPresent()
+        var value = IoTWirelessClientTypes.MulticastGroup()
+        value.id = try reader["Id"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.AbpV1_1 {
+extension IoTWirelessClientTypes.MulticastGroupByFuotaTask {
 
-    static func write(value: IoTWirelessClientTypes.AbpV1_1?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DevAddr"].write(value.devAddr)
-        try writer["FCntStart"].write(value.fCntStart)
-        try writer["SessionKeys"].write(value.sessionKeys, with: IoTWirelessClientTypes.SessionKeysAbpV1_1.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.AbpV1_1 {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MulticastGroupByFuotaTask {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.AbpV1_1()
-        value.devAddr = try reader["DevAddr"].readIfPresent()
-        value.sessionKeys = try reader["SessionKeys"].readIfPresent(with: IoTWirelessClientTypes.SessionKeysAbpV1_1.read(from:))
-        value.fCntStart = try reader["FCntStart"].readIfPresent()
+        var value = IoTWirelessClientTypes.MulticastGroupByFuotaTask()
+        value.id = try reader["Id"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.SessionKeysAbpV1_1 {
+extension IoTWirelessClientTypes.MulticastWirelessMetadata {
 
-    static func write(value: IoTWirelessClientTypes.SessionKeysAbpV1_1?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.MulticastWirelessMetadata?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AppSKey"].write(value.appSKey)
-        try writer["FNwkSIntKey"].write(value.fNwkSIntKey)
-        try writer["NwkSEncKey"].write(value.nwkSEncKey)
-        try writer["SNwkSIntKey"].write(value.sNwkSIntKey)
+        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANMulticastMetadata.write(value:to:))
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SessionKeysAbpV1_1 {
+extension IoTWirelessClientTypes.NetworkAnalyzerConfigurations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.NetworkAnalyzerConfigurations {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SessionKeysAbpV1_1()
-        value.fNwkSIntKey = try reader["FNwkSIntKey"].readIfPresent()
-        value.sNwkSIntKey = try reader["SNwkSIntKey"].readIfPresent()
-        value.nwkSEncKey = try reader["NwkSEncKey"].readIfPresent()
-        value.appSKey = try reader["AppSKey"].readIfPresent()
+        var value = IoTWirelessClientTypes.NetworkAnalyzerConfigurations()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
@@ -15098,6 +15549,243 @@ extension IoTWirelessClientTypes.OtaaV1_1 {
     }
 }
 
+extension IoTWirelessClientTypes.ParticipatingGateways {
+
+    static func write(value: IoTWirelessClientTypes.ParticipatingGateways?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DownlinkMode"].write(value.downlinkMode)
+        try writer["GatewayList"].writeList(value.gatewayList, memberWritingClosure: IoTWirelessClientTypes.GatewayListItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TransmissionInterval"].write(value.transmissionInterval)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ParticipatingGateways {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ParticipatingGateways()
+        value.downlinkMode = try reader["DownlinkMode"].readIfPresent() ?? .sdkUnknown("")
+        value.gatewayList = try reader["GatewayList"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.GatewayListItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.transmissionInterval = try reader["TransmissionInterval"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ParticipatingGatewaysMulticast {
+
+    static func write(value: IoTWirelessClientTypes.ParticipatingGatewaysMulticast?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GatewayList"].writeList(value.gatewayList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TransmissionInterval"].write(value.transmissionInterval)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ParticipatingGatewaysMulticast {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ParticipatingGatewaysMulticast()
+        value.gatewayList = try reader["GatewayList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.transmissionInterval = try reader["TransmissionInterval"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.PositionConfigurationItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.PositionConfigurationItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.PositionConfigurationItem()
+        value.resourceIdentifier = try reader["ResourceIdentifier"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.solvers = try reader["Solvers"].readIfPresent(with: IoTWirelessClientTypes.PositionSolverDetails.read(from:))
+        value.destination = try reader["Destination"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Positioning {
+
+    static func write(value: IoTWirelessClientTypes.Positioning?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClockSync"].write(value.clockSync)
+        try writer["Gnss"].write(value.gnss)
+        try writer["Stream"].write(value.stream)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Positioning {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.Positioning()
+        value.clockSync = try reader["ClockSync"].readIfPresent()
+        value.stream = try reader["Stream"].readIfPresent()
+        value.gnss = try reader["Gnss"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.PositionSolverConfigurations {
+
+    static func write(value: IoTWirelessClientTypes.PositionSolverConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SemtechGnss"].write(value.semtechGnss, with: IoTWirelessClientTypes.SemtechGnssConfiguration.write(value:to:))
+    }
+}
+
+extension IoTWirelessClientTypes.PositionSolverDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.PositionSolverDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.PositionSolverDetails()
+        value.semtechGnss = try reader["SemtechGnss"].readIfPresent(with: IoTWirelessClientTypes.SemtechGnssDetail.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ProximityEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.ProximityEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.write(value:to:))
+        try writer["WirelessDeviceIdEventTopic"].write(value.wirelessDeviceIdEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ProximityEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ProximityEventConfiguration()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations.read(from:))
+        value.wirelessDeviceIdEventTopic = try reader["WirelessDeviceIdEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ProximityResourceTypeEventConfiguration()
+        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SemtechGnssConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.SemtechGnssConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Fec"].write(value.fec)
+        try writer["Status"].write(value.status)
+    }
+}
+
+extension IoTWirelessClientTypes.SemtechGnssDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SemtechGnssDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SemtechGnssDetail()
+        value.provider = try reader["Provider"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.fec = try reader["Fec"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.ServiceProfile {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ServiceProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.ServiceProfile()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SessionKeysAbpV1_0_x {
+
+    static func write(value: IoTWirelessClientTypes.SessionKeysAbpV1_0_x?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppSKey"].write(value.appSKey)
+        try writer["NwkSKey"].write(value.nwkSKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SessionKeysAbpV1_0_x {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SessionKeysAbpV1_0_x()
+        value.nwkSKey = try reader["NwkSKey"].readIfPresent()
+        value.appSKey = try reader["AppSKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SessionKeysAbpV1_1 {
+
+    static func write(value: IoTWirelessClientTypes.SessionKeysAbpV1_1?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppSKey"].write(value.appSKey)
+        try writer["FNwkSIntKey"].write(value.fNwkSIntKey)
+        try writer["NwkSEncKey"].write(value.nwkSEncKey)
+        try writer["SNwkSIntKey"].write(value.sNwkSIntKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SessionKeysAbpV1_1 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SessionKeysAbpV1_1()
+        value.fNwkSIntKey = try reader["FNwkSIntKey"].readIfPresent()
+        value.sNwkSIntKey = try reader["SNwkSIntKey"].readIfPresent()
+        value.nwkSEncKey = try reader["NwkSEncKey"].readIfPresent()
+        value.appSKey = try reader["AppSKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkAccountInfo {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkAccountInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AmazonId"].write(value.amazonId)
+        try writer["AppServerPrivateKey"].write(value.appServerPrivateKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkAccountInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SidewalkAccountInfo()
+        value.amazonId = try reader["AmazonId"].readIfPresent()
+        value.appServerPrivateKey = try reader["AppServerPrivateKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SidewalkAccountInfoWithFingerprint()
+        value.amazonId = try reader["AmazonId"].readIfPresent()
+        value.fingerprint = try reader["Fingerprint"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkCreateDeviceProfile {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkCreateDeviceProfile?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkCreateWirelessDevice {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkCreateWirelessDevice?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeviceProfileId"].write(value.deviceProfileId)
+        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.SidewalkPositioning.write(value:to:))
+        try writer["SidewalkManufacturingSn"].write(value.sidewalkManufacturingSn)
+    }
+}
+
 extension IoTWirelessClientTypes.SidewalkDevice {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkDevice {
@@ -15111,71 +15799,7 @@ extension IoTWirelessClientTypes.SidewalkDevice {
         value.deviceProfileId = try reader["DeviceProfileId"].readIfPresent()
         value.certificateId = try reader["CertificateId"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.CertificateList {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.CertificateList {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.CertificateList()
-        value.signingAlg = try reader["SigningAlg"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkGetStartImportInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkGetStartImportInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkGetStartImportInfo()
-        value.deviceCreationFileList = try reader["DeviceCreationFileList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.role = try reader["Role"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANDeviceMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANDeviceMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANDeviceMetadata()
-        value.devEui = try reader["DevEui"].readIfPresent()
-        value.fPort = try reader["FPort"].readIfPresent()
-        value.dataRate = try reader["DataRate"].readIfPresent()
-        value.frequency = try reader["Frequency"].readIfPresent()
-        value.timestamp = try reader["Timestamp"].readIfPresent()
-        value.gateways = try reader["Gateways"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.LoRaWANGatewayMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.publicGateways = try reader["PublicGateways"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANPublicGatewayMetadata()
-        value.providerNetId = try reader["ProviderNetId"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.rssi = try reader["Rssi"].readIfPresent()
-        value.snr = try reader["Snr"].readIfPresent()
-        value.rfRegion = try reader["RfRegion"].readIfPresent()
-        value.dlAllowed = try reader["DlAllowed"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANGatewayMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGatewayMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANGatewayMetadata()
-        value.gatewayEui = try reader["GatewayEui"].readIfPresent()
-        value.snr = try reader["Snr"].readIfPresent()
-        value.rssi = try reader["Rssi"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent(with: IoTWirelessClientTypes.SidewalkPositioning.read(from:))
         return value
     }
 }
@@ -15193,76 +15817,297 @@ extension IoTWirelessClientTypes.SidewalkDeviceMetadata {
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANGateway {
+extension IoTWirelessClientTypes.SidewalkEventNotificationConfigurations {
 
-    static func write(value: IoTWirelessClientTypes.LoRaWANGateway?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.SidewalkEventNotificationConfigurations?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Beaconing"].write(value.beaconing, with: IoTWirelessClientTypes.Beaconing.write(value:to:))
-        try writer["GatewayEui"].write(value.gatewayEui)
-        try writer["JoinEuiFilters"].writeList(value.joinEuiFilters, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        try writer["MaxEirp"].write(value.maxEirp)
-        try writer["NetIdFilters"].writeList(value.netIdFilters, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["RfRegion"].write(value.rfRegion)
-        try writer["SubBands"].writeList(value.subBands, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AmazonIdEventTopic"].write(value.amazonIdEventTopic)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGateway {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkEventNotificationConfigurations {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANGateway()
-        value.gatewayEui = try reader["GatewayEui"].readIfPresent()
-        value.rfRegion = try reader["RfRegion"].readIfPresent()
-        value.joinEuiFilters = try reader["JoinEuiFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.netIdFilters = try reader["NetIdFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subBands = try reader["SubBands"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.beaconing = try reader["Beaconing"].readIfPresent(with: IoTWirelessClientTypes.Beaconing.read(from:))
-        value.maxEirp = try reader["MaxEirp"].readIfPresent()
+        var value = IoTWirelessClientTypes.SidewalkEventNotificationConfigurations()
+        value.amazonIdEventTopic = try reader["AmazonIdEventTopic"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.Beaconing {
+extension IoTWirelessClientTypes.SidewalkGetDeviceProfile {
 
-    static func write(value: IoTWirelessClientTypes.Beaconing?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DataRate"].write(value.dataRate)
-        try writer["Frequencies"].writeList(value.frequencies, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Beaconing {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkGetDeviceProfile {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.Beaconing()
-        value.dataRate = try reader["DataRate"].readIfPresent()
-        value.frequencies = try reader["Frequencies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = IoTWirelessClientTypes.SidewalkGetDeviceProfile()
+        value.applicationServerPublicKey = try reader["ApplicationServerPublicKey"].readIfPresent()
+        value.qualificationStatus = try reader["QualificationStatus"].readIfPresent()
+        value.dakCertificateMetadata = try reader["DakCertificateMetadata"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.DakCertificateMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion {
+extension IoTWirelessClientTypes.SidewalkGetStartImportInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkGetStartImportInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANGatewayCurrentVersion()
-        value.currentVersion = try reader["CurrentVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
+        var value = IoTWirelessClientTypes.SidewalkGetStartImportInfo()
+        value.deviceCreationFileList = try reader["DeviceCreationFileList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.role = try reader["Role"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent(with: IoTWirelessClientTypes.SidewalkPositioning.read(from:))
         return value
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANGatewayVersion {
+extension IoTWirelessClientTypes.SidewalkListDevice {
 
-    static func write(value: IoTWirelessClientTypes.LoRaWANGatewayVersion?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkListDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SidewalkListDevice()
+        value.amazonId = try reader["AmazonId"].readIfPresent()
+        value.sidewalkId = try reader["SidewalkId"].readIfPresent()
+        value.sidewalkManufacturingSn = try reader["SidewalkManufacturingSn"].readIfPresent()
+        value.deviceCertificates = try reader["DeviceCertificates"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.CertificateList.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.deviceProfileId = try reader["DeviceProfileId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent(with: IoTWirelessClientTypes.SidewalkPositioning.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkListDevicesForImportInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkListDevicesForImportInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SidewalkListDevicesForImportInfo()
+        value.positioning = try reader["Positioning"].readIfPresent(with: IoTWirelessClientTypes.SidewalkPositioning.read(from:))
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkPositioning {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkPositioning?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Model"].write(value.model)
-        try writer["PackageVersion"].write(value.packageVersion)
-        try writer["Station"].write(value.station)
+        try writer["DestinationName"].write(value.destinationName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANGatewayVersion {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkPositioning {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANGatewayVersion()
-        value.packageVersion = try reader["PackageVersion"].readIfPresent()
-        value.model = try reader["Model"].readIfPresent()
-        value.station = try reader["Station"].readIfPresent()
+        var value = IoTWirelessClientTypes.SidewalkPositioning()
+        value.destinationName = try reader["DestinationName"].readIfPresent()
         return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["WirelessDeviceEventTopic"].write(value.wirelessDeviceEventTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SidewalkResourceTypeEventConfiguration()
+        value.wirelessDeviceEventTopic = try reader["WirelessDeviceEventTopic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkSendDataToDevice {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkSendDataToDevice?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AckModeRetryDurationSecs"].write(value.ackModeRetryDurationSecs)
+        try writer["MessageType"].write(value.messageType)
+        try writer["Seq"].write(value.seq)
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkSingleStartImportInfo {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkSingleStartImportInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.SidewalkPositioning.write(value:to:))
+        try writer["SidewalkManufacturingSn"].write(value.sidewalkManufacturingSn)
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkStartImportInfo {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkStartImportInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeviceCreationFile"].write(value.deviceCreationFile)
+        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.SidewalkPositioning.write(value:to:))
+        try writer["Role"].write(value.role)
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkUpdateAccount {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkUpdateAccount?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppServerPrivateKey"].write(value.appServerPrivateKey)
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkUpdateImportInfo {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkUpdateImportInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeviceCreationFile"].write(value.deviceCreationFile)
+    }
+}
+
+extension IoTWirelessClientTypes.SidewalkUpdateWirelessDevice {
+
+    static func write(value: IoTWirelessClientTypes.SidewalkUpdateWirelessDevice?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.SidewalkPositioning.write(value:to:))
+    }
+}
+
+extension IoTWirelessClientTypes.SummaryMetricConfiguration {
+
+    static func write(value: IoTWirelessClientTypes.SummaryMetricConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SummaryMetricConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SummaryMetricConfiguration()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.SummaryMetricQuery {
+
+    static func write(value: IoTWirelessClientTypes.SummaryMetricQuery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AggregationPeriod"].write(value.aggregationPeriod)
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: IoTWirelessClientTypes.Dimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EndTimestamp"].writeTimestamp(value.endTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["MetricName"].write(value.metricName)
+        try writer["QueryId"].write(value.queryId)
+        try writer["StartTimestamp"].writeTimestamp(value.startTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension IoTWirelessClientTypes.SummaryMetricQueryResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SummaryMetricQueryResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.SummaryMetricQueryResult()
+        value.queryId = try reader["QueryId"].readIfPresent()
+        value.queryStatus = try reader["QueryStatus"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent()
+        value.metricName = try reader["MetricName"].readIfPresent()
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.aggregationPeriod = try reader["AggregationPeriod"].readIfPresent()
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.timestamps = try reader["Timestamps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.epochSeconds), memberNodeInfo: "member", isFlattened: false)
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.MetricQueryValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.unit = try reader["Unit"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.Tag {
+
+    static func write(value: IoTWirelessClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.TdscdmaLocalId {
+
+    static func write(value: IoTWirelessClientTypes.TdscdmaLocalId?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CellParams"].write(value.cellParams)
+        try writer["Uarfcn"].write(value.uarfcn)
+    }
+}
+
+extension IoTWirelessClientTypes.TdscdmaNmrObj {
+
+    static func write(value: IoTWirelessClientTypes.TdscdmaNmrObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CellParams"].write(value.cellParams)
+        try writer["PathLoss"].write(value.pathLoss)
+        try writer["Rscp"].write(value.rscp)
+        try writer["Uarfcn"].write(value.uarfcn)
+        try writer["UtranCid"].write(value.utranCid)
+    }
+}
+
+extension IoTWirelessClientTypes.TdscdmaObj {
+
+    static func write(value: IoTWirelessClientTypes.TdscdmaObj?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Lac"].write(value.lac)
+        try writer["Mcc"].write(value.mcc)
+        try writer["Mnc"].write(value.mnc)
+        try writer["PathLoss"].write(value.pathLoss)
+        try writer["Rscp"].write(value.rscp)
+        try writer["TdscdmaLocalId"].write(value.tdscdmaLocalId, with: IoTWirelessClientTypes.TdscdmaLocalId.write(value:to:))
+        try writer["TdscdmaNmr"].writeList(value.tdscdmaNmr, memberWritingClosure: IoTWirelessClientTypes.TdscdmaNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TdscdmaTimingAdvance"].write(value.tdscdmaTimingAdvance)
+        try writer["UtranCid"].write(value.utranCid)
+    }
+}
+
+extension IoTWirelessClientTypes.TraceContent {
+
+    static func write(value: IoTWirelessClientTypes.TraceContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LogLevel"].write(value.logLevel)
+        try writer["MulticastFrameInfo"].write(value.multicastFrameInfo)
+        try writer["WirelessDeviceFrameInfo"].write(value.wirelessDeviceFrameInfo)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.TraceContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.TraceContent()
+        value.wirelessDeviceFrameInfo = try reader["WirelessDeviceFrameInfo"].readIfPresent()
+        value.logLevel = try reader["LogLevel"].readIfPresent()
+        value.multicastFrameInfo = try reader["MulticastFrameInfo"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.UpdateAbpV1_0_x {
+
+    static func write(value: IoTWirelessClientTypes.UpdateAbpV1_0_x?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FCntStart"].write(value.fCntStart)
+    }
+}
+
+extension IoTWirelessClientTypes.UpdateAbpV1_1 {
+
+    static func write(value: IoTWirelessClientTypes.UpdateAbpV1_1?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FCntStart"].write(value.fCntStart)
+    }
+}
+
+extension IoTWirelessClientTypes.UpdateFPorts {
+
+    static func write(value: IoTWirelessClientTypes.UpdateFPorts?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Applications"].writeList(value.applications, memberWritingClosure: IoTWirelessClientTypes.ApplicationConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.Positioning.write(value:to:))
     }
 }
 
@@ -15285,253 +16130,84 @@ extension IoTWirelessClientTypes.UpdateWirelessGatewayTaskCreate {
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate {
+extension IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry {
 
-    static func write(value: IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CurrentVersion"].write(value.currentVersion, with: IoTWirelessClientTypes.LoRaWANGatewayVersion.write(value:to:))
-        try writer["SigKeyCrc"].write(value.sigKeyCrc)
-        try writer["UpdateSignature"].write(value.updateSignature)
-        try writer["UpdateVersion"].write(value.updateVersion, with: IoTWirelessClientTypes.LoRaWANGatewayVersion.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskCreate()
-        value.updateSignature = try reader["UpdateSignature"].readIfPresent()
-        value.sigKeyCrc = try reader["SigKeyCrc"].readIfPresent()
-        value.currentVersion = try reader["CurrentVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.Destinations {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Destinations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.Destinations()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.expressionType = try reader["ExpressionType"].readIfPresent()
-        value.expression = try reader["Expression"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.DeviceProfile {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DeviceProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.DeviceProfile()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
+        var value = IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry()
         value.id = try reader["Id"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.ImportedWirelessDevice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ImportedWirelessDevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ImportedWirelessDevice()
-        value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.ImportedSidewalkDevice.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.ImportedSidewalkDevice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ImportedSidewalkDevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ImportedSidewalkDevice()
-        value.sidewalkManufacturingSn = try reader["SidewalkManufacturingSn"].readIfPresent()
-        value.onboardingStatus = try reader["OnboardingStatus"].readIfPresent()
-        value.onboardingStatusReason = try reader["OnboardingStatusReason"].readIfPresent()
-        value.lastUpdateTime = try reader["LastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.EventConfigurationItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.EventConfigurationItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.EventConfigurationItem()
-        value.identifier = try reader["Identifier"].readIfPresent()
-        value.identifierType = try reader["IdentifierType"].readIfPresent()
-        value.partnerType = try reader["PartnerType"].readIfPresent()
-        value.events = try reader["Events"].readIfPresent(with: IoTWirelessClientTypes.EventNotificationItemConfigurations.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.EventNotificationItemConfigurations {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.EventNotificationItemConfigurations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.EventNotificationItemConfigurations()
-        value.deviceRegistrationState = try reader["DeviceRegistrationState"].readIfPresent(with: IoTWirelessClientTypes.DeviceRegistrationStateEventConfiguration.read(from:))
-        value.proximity = try reader["Proximity"].readIfPresent(with: IoTWirelessClientTypes.ProximityEventConfiguration.read(from:))
-        value.join = try reader["Join"].readIfPresent(with: IoTWirelessClientTypes.JoinEventConfiguration.read(from:))
-        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: IoTWirelessClientTypes.ConnectionStatusEventConfiguration.read(from:))
-        value.messageDeliveryStatus = try reader["MessageDeliveryStatus"].readIfPresent(with: IoTWirelessClientTypes.MessageDeliveryStatusEventConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.FuotaTask {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.FuotaTask {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.FuotaTask()
-        value.id = try reader["Id"].readIfPresent()
+        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry.read(from:))
         value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.MulticastGroup {
+extension IoTWirelessClientTypes.WcdmaLocalId {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MulticastGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.MulticastGroup()
-        value.id = try reader["Id"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.MulticastGroupByFuotaTask {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.MulticastGroupByFuotaTask {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.MulticastGroupByFuotaTask()
-        value.id = try reader["Id"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.NetworkAnalyzerConfigurations {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.NetworkAnalyzerConfigurations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.NetworkAnalyzerConfigurations()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.PositionConfigurationItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.PositionConfigurationItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.PositionConfigurationItem()
-        value.resourceIdentifier = try reader["ResourceIdentifier"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.solvers = try reader["Solvers"].readIfPresent(with: IoTWirelessClientTypes.PositionSolverDetails.read(from:))
-        value.destination = try reader["Destination"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.DownlinkQueueMessage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.DownlinkQueueMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.DownlinkQueueMessage()
-        value.messageId = try reader["MessageId"].readIfPresent()
-        value.transmitMode = try reader["TransmitMode"].readIfPresent()
-        value.receivedAt = try reader["ReceivedAt"].readIfPresent()
-        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANSendDataToDevice.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANSendDataToDevice {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANSendDataToDevice?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.WcdmaLocalId?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["FPort"].write(value.fPort)
-        try writer["ParticipatingGateways"].write(value.participatingGateways, with: IoTWirelessClientTypes.ParticipatingGateways.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANSendDataToDevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANSendDataToDevice()
-        value.fPort = try reader["FPort"].readIfPresent()
-        value.participatingGateways = try reader["ParticipatingGateways"].readIfPresent(with: IoTWirelessClientTypes.ParticipatingGateways.read(from:))
-        return value
+        try writer["Psc"].write(value.psc)
+        try writer["Uarfcndl"].write(value.uarfcndl)
     }
 }
 
-extension IoTWirelessClientTypes.ParticipatingGateways {
+extension IoTWirelessClientTypes.WcdmaNmrObj {
 
-    static func write(value: IoTWirelessClientTypes.ParticipatingGateways?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.WcdmaNmrObj?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DownlinkMode"].write(value.downlinkMode)
-        try writer["GatewayList"].writeList(value.gatewayList, memberWritingClosure: IoTWirelessClientTypes.GatewayListItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TransmissionInterval"].write(value.transmissionInterval)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ParticipatingGateways {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ParticipatingGateways()
-        value.downlinkMode = try reader["DownlinkMode"].readIfPresent() ?? .sdkUnknown("")
-        value.gatewayList = try reader["GatewayList"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.GatewayListItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.transmissionInterval = try reader["TransmissionInterval"].readIfPresent() ?? 0
-        return value
+        try writer["PathLoss"].write(value.pathLoss)
+        try writer["Psc"].write(value.psc)
+        try writer["Rscp"].write(value.rscp)
+        try writer["Uarfcndl"].write(value.uarfcndl)
+        try writer["UtranCid"].write(value.utranCid)
     }
 }
 
-extension IoTWirelessClientTypes.GatewayListItem {
+extension IoTWirelessClientTypes.WcdmaObj {
 
-    static func write(value: IoTWirelessClientTypes.GatewayListItem?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.WcdmaObj?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DownlinkFrequency"].write(value.downlinkFrequency)
-        try writer["GatewayId"].write(value.gatewayId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.GatewayListItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.GatewayListItem()
-        value.gatewayId = try reader["GatewayId"].readIfPresent() ?? ""
-        value.downlinkFrequency = try reader["DownlinkFrequency"].readIfPresent() ?? 0
-        return value
+        try writer["Lac"].write(value.lac)
+        try writer["Mcc"].write(value.mcc)
+        try writer["Mnc"].write(value.mnc)
+        try writer["PathLoss"].write(value.pathLoss)
+        try writer["Rscp"].write(value.rscp)
+        try writer["UtranCid"].write(value.utranCid)
+        try writer["WcdmaLocalId"].write(value.wcdmaLocalId, with: IoTWirelessClientTypes.WcdmaLocalId.write(value:to:))
+        try writer["WcdmaNmr"].writeList(value.wcdmaNmr, memberWritingClosure: IoTWirelessClientTypes.WcdmaNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension IoTWirelessClientTypes.ServiceProfile {
+extension IoTWirelessClientTypes.WiFiAccessPoint {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.ServiceProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.ServiceProfile()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.Tag {
-
-    static func write(value: IoTWirelessClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTWirelessClientTypes.WiFiAccessPoint?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
+        try writer["MacAddress"].write(value.macAddress)
+        try writer["Rss"].write(value.rss)
+    }
+}
+
+extension IoTWirelessClientTypes.WiFiCellular {
+
+    static func write(value: IoTWirelessClientTypes.WiFiCellular?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConfidencePercent"].write(value.confidencePercent)
+    }
+}
+
+extension IoTWirelessClientTypes.WirelessDeviceEventLogOption {
+
+    static func write(value: IoTWirelessClientTypes.WirelessDeviceEventLogOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Event"].write(value.event)
+        try writer["LogLevel"].write(value.logLevel)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.Tag {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessDeviceEventLogOption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        var value = IoTWirelessClientTypes.WirelessDeviceEventLogOption()
+        value.event = try reader["Event"].readIfPresent() ?? .sdkUnknown("")
+        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -15544,6 +16220,7 @@ extension IoTWirelessClientTypes.WirelessDeviceImportTask {
         value.id = try reader["Id"].readIfPresent()
         value.arn = try reader["Arn"].readIfPresent()
         value.destinationName = try reader["DestinationName"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent()
         value.sidewalk = try reader["Sidewalk"].readIfPresent(with: IoTWirelessClientTypes.SidewalkGetStartImportInfo.read(from:))
         value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.status = try reader["Status"].readIfPresent()
@@ -15552,6 +16229,25 @@ extension IoTWirelessClientTypes.WirelessDeviceImportTask {
         value.pendingImportedDeviceCount = try reader["PendingImportedDeviceCount"].readIfPresent()
         value.onboardedImportedDeviceCount = try reader["OnboardedImportedDeviceCount"].readIfPresent()
         value.failedImportedDeviceCount = try reader["FailedImportedDeviceCount"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTWirelessClientTypes.WirelessDeviceLogOption {
+
+    static func write(value: IoTWirelessClientTypes.WirelessDeviceLogOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Events"].writeList(value.events, memberWritingClosure: IoTWirelessClientTypes.WirelessDeviceEventLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogLevel"].write(value.logLevel)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessDeviceLogOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTWirelessClientTypes.WirelessDeviceLogOption()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.WirelessDeviceEventLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -15572,31 +16268,43 @@ extension IoTWirelessClientTypes.WirelessDeviceStatistics {
         value.fuotaDeviceStatus = try reader["FuotaDeviceStatus"].readIfPresent()
         value.multicastDeviceStatus = try reader["MulticastDeviceStatus"].readIfPresent()
         value.mcGroupId = try reader["McGroupId"].readIfPresent()
+        value.positioning = try reader["Positioning"].readIfPresent()
         return value
     }
 }
 
-extension IoTWirelessClientTypes.SidewalkListDevice {
+extension IoTWirelessClientTypes.WirelessGatewayEventLogOption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.SidewalkListDevice {
+    static func write(value: IoTWirelessClientTypes.WirelessGatewayEventLogOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Event"].write(value.event)
+        try writer["LogLevel"].write(value.logLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessGatewayEventLogOption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.SidewalkListDevice()
-        value.amazonId = try reader["AmazonId"].readIfPresent()
-        value.sidewalkId = try reader["SidewalkId"].readIfPresent()
-        value.sidewalkManufacturingSn = try reader["SidewalkManufacturingSn"].readIfPresent()
-        value.deviceCertificates = try reader["DeviceCertificates"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.CertificateList.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.deviceProfileId = try reader["DeviceProfileId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
+        var value = IoTWirelessClientTypes.WirelessGatewayEventLogOption()
+        value.event = try reader["Event"].readIfPresent() ?? .sdkUnknown("")
+        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension IoTWirelessClientTypes.LoRaWANListDevice {
+extension IoTWirelessClientTypes.WirelessGatewayLogOption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANListDevice {
+    static func write(value: IoTWirelessClientTypes.WirelessGatewayLogOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Events"].writeList(value.events, memberWritingClosure: IoTWirelessClientTypes.WirelessGatewayEventLogOption.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogLevel"].write(value.logLevel)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.WirelessGatewayLogOption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANListDevice()
-        value.devEui = try reader["DevEui"].readIfPresent()
+        var value = IoTWirelessClientTypes.WirelessGatewayLogOption()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.logLevel = try reader["LogLevel"].readIfPresent() ?? .sdkUnknown("")
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: IoTWirelessClientTypes.WirelessGatewayEventLogOption.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -15616,447 +16324,12 @@ extension IoTWirelessClientTypes.WirelessGatewayStatistics {
     }
 }
 
-extension IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.UpdateWirelessGatewayTaskEntry()
-        value.id = try reader["Id"].readIfPresent()
-        value.loRaWAN = try reader["LoRaWAN"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry.read(from:))
-        value.arn = try reader["Arn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTWirelessClientTypes.LoRaWANUpdateGatewayTaskEntry()
-        value.currentVersion = try reader["CurrentVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent(with: IoTWirelessClientTypes.LoRaWANGatewayVersion.read(from:))
-        return value
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkCreateDeviceProfile {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkCreateDeviceProfile?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANFuotaTask {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANFuotaTask?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RfRegion"].write(value.rfRegion)
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANMulticast {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANMulticast?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DlClass"].write(value.dlClass)
-        try writer["RfRegion"].write(value.rfRegion)
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANServiceProfile {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANServiceProfile?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AddGwMetadata"].write(value.addGwMetadata)
-        try writer["DrMax"].write(value.drMax)
-        try writer["DrMin"].write(value.drMin)
-        try writer["PrAllowed"].write(value.prAllowed)
-        try writer["RaAllowed"].write(value.raAllowed)
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkCreateWirelessDevice {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkCreateWirelessDevice?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeviceProfileId"].write(value.deviceProfileId)
-    }
-}
-
-extension IoTWirelessClientTypes.SummaryMetricQuery {
-
-    static func write(value: IoTWirelessClientTypes.SummaryMetricQuery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AggregationPeriod"].write(value.aggregationPeriod)
-        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: IoTWirelessClientTypes.Dimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EndTimestamp"].writeTimestamp(value.endTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["MetricName"].write(value.metricName)
-        try writer["QueryId"].write(value.queryId)
-        try writer["StartTimestamp"].writeTimestamp(value.startTimestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-}
-
-extension IoTWirelessClientTypes.WiFiAccessPoint {
-
-    static func write(value: IoTWirelessClientTypes.WiFiAccessPoint?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MacAddress"].write(value.macAddress)
-        try writer["Rss"].write(value.rss)
-    }
-}
-
-extension IoTWirelessClientTypes.CellTowers {
-
-    static func write(value: IoTWirelessClientTypes.CellTowers?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Cdma"].writeList(value.cdma, memberWritingClosure: IoTWirelessClientTypes.CdmaObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Gsm"].writeList(value.gsm, memberWritingClosure: IoTWirelessClientTypes.GsmObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Lte"].writeList(value.lte, memberWritingClosure: IoTWirelessClientTypes.LteObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Tdscdma"].writeList(value.tdscdma, memberWritingClosure: IoTWirelessClientTypes.TdscdmaObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Wcdma"].writeList(value.wcdma, memberWritingClosure: IoTWirelessClientTypes.WcdmaObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension IoTWirelessClientTypes.CdmaObj {
-
-    static func write(value: IoTWirelessClientTypes.CdmaObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BaseLat"].write(value.baseLat)
-        try writer["BaseLng"].write(value.baseLng)
-        try writer["BaseStationId"].write(value.baseStationId)
-        try writer["CdmaLocalId"].write(value.cdmaLocalId, with: IoTWirelessClientTypes.CdmaLocalId.write(value:to:))
-        try writer["CdmaNmr"].writeList(value.cdmaNmr, memberWritingClosure: IoTWirelessClientTypes.CdmaNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["NetworkId"].write(value.networkId)
-        try writer["PilotPower"].write(value.pilotPower)
-        try writer["RegistrationZone"].write(value.registrationZone)
-        try writer["SystemId"].write(value.systemId)
-    }
-}
-
-extension IoTWirelessClientTypes.CdmaNmrObj {
-
-    static func write(value: IoTWirelessClientTypes.CdmaNmrObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BaseStationId"].write(value.baseStationId)
-        try writer["CdmaChannel"].write(value.cdmaChannel)
-        try writer["PilotPower"].write(value.pilotPower)
-        try writer["PnOffset"].write(value.pnOffset)
-    }
-}
-
-extension IoTWirelessClientTypes.CdmaLocalId {
-
-    static func write(value: IoTWirelessClientTypes.CdmaLocalId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CdmaChannel"].write(value.cdmaChannel)
-        try writer["PnOffset"].write(value.pnOffset)
-    }
-}
-
-extension IoTWirelessClientTypes.LteObj {
-
-    static func write(value: IoTWirelessClientTypes.LteObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EutranCid"].write(value.eutranCid)
-        try writer["LteLocalId"].write(value.lteLocalId, with: IoTWirelessClientTypes.LteLocalId.write(value:to:))
-        try writer["LteNmr"].writeList(value.lteNmr, memberWritingClosure: IoTWirelessClientTypes.LteNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["LteTimingAdvance"].write(value.lteTimingAdvance)
-        try writer["Mcc"].write(value.mcc)
-        try writer["Mnc"].write(value.mnc)
-        try writer["NrCapable"].write(value.nrCapable)
-        try writer["Rsrp"].write(value.rsrp)
-        try writer["Rsrq"].write(value.rsrq)
-        try writer["Tac"].write(value.tac)
-    }
-}
-
-extension IoTWirelessClientTypes.LteNmrObj {
-
-    static func write(value: IoTWirelessClientTypes.LteNmrObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Earfcn"].write(value.earfcn)
-        try writer["EutranCid"].write(value.eutranCid)
-        try writer["Pci"].write(value.pci)
-        try writer["Rsrp"].write(value.rsrp)
-        try writer["Rsrq"].write(value.rsrq)
-    }
-}
-
-extension IoTWirelessClientTypes.LteLocalId {
-
-    static func write(value: IoTWirelessClientTypes.LteLocalId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Earfcn"].write(value.earfcn)
-        try writer["Pci"].write(value.pci)
-    }
-}
-
-extension IoTWirelessClientTypes.TdscdmaObj {
-
-    static func write(value: IoTWirelessClientTypes.TdscdmaObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Lac"].write(value.lac)
-        try writer["Mcc"].write(value.mcc)
-        try writer["Mnc"].write(value.mnc)
-        try writer["PathLoss"].write(value.pathLoss)
-        try writer["Rscp"].write(value.rscp)
-        try writer["TdscdmaLocalId"].write(value.tdscdmaLocalId, with: IoTWirelessClientTypes.TdscdmaLocalId.write(value:to:))
-        try writer["TdscdmaNmr"].writeList(value.tdscdmaNmr, memberWritingClosure: IoTWirelessClientTypes.TdscdmaNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TdscdmaTimingAdvance"].write(value.tdscdmaTimingAdvance)
-        try writer["UtranCid"].write(value.utranCid)
-    }
-}
-
-extension IoTWirelessClientTypes.TdscdmaNmrObj {
-
-    static func write(value: IoTWirelessClientTypes.TdscdmaNmrObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CellParams"].write(value.cellParams)
-        try writer["PathLoss"].write(value.pathLoss)
-        try writer["Rscp"].write(value.rscp)
-        try writer["Uarfcn"].write(value.uarfcn)
-        try writer["UtranCid"].write(value.utranCid)
-    }
-}
-
-extension IoTWirelessClientTypes.TdscdmaLocalId {
-
-    static func write(value: IoTWirelessClientTypes.TdscdmaLocalId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CellParams"].write(value.cellParams)
-        try writer["Uarfcn"].write(value.uarfcn)
-    }
-}
-
-extension IoTWirelessClientTypes.WcdmaObj {
-
-    static func write(value: IoTWirelessClientTypes.WcdmaObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Lac"].write(value.lac)
-        try writer["Mcc"].write(value.mcc)
-        try writer["Mnc"].write(value.mnc)
-        try writer["PathLoss"].write(value.pathLoss)
-        try writer["Rscp"].write(value.rscp)
-        try writer["UtranCid"].write(value.utranCid)
-        try writer["WcdmaLocalId"].write(value.wcdmaLocalId, with: IoTWirelessClientTypes.WcdmaLocalId.write(value:to:))
-        try writer["WcdmaNmr"].writeList(value.wcdmaNmr, memberWritingClosure: IoTWirelessClientTypes.WcdmaNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension IoTWirelessClientTypes.WcdmaNmrObj {
-
-    static func write(value: IoTWirelessClientTypes.WcdmaNmrObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PathLoss"].write(value.pathLoss)
-        try writer["Psc"].write(value.psc)
-        try writer["Rscp"].write(value.rscp)
-        try writer["Uarfcndl"].write(value.uarfcndl)
-        try writer["UtranCid"].write(value.utranCid)
-    }
-}
-
-extension IoTWirelessClientTypes.WcdmaLocalId {
-
-    static func write(value: IoTWirelessClientTypes.WcdmaLocalId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Psc"].write(value.psc)
-        try writer["Uarfcndl"].write(value.uarfcndl)
-    }
-}
-
-extension IoTWirelessClientTypes.GsmObj {
-
-    static func write(value: IoTWirelessClientTypes.GsmObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GeranCid"].write(value.geranCid)
-        try writer["GsmLocalId"].write(value.gsmLocalId, with: IoTWirelessClientTypes.GsmLocalId.write(value:to:))
-        try writer["GsmNmr"].writeList(value.gsmNmr, memberWritingClosure: IoTWirelessClientTypes.GsmNmrObj.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["GsmTimingAdvance"].write(value.gsmTimingAdvance)
-        try writer["Lac"].write(value.lac)
-        try writer["Mcc"].write(value.mcc)
-        try writer["Mnc"].write(value.mnc)
-        try writer["RxLevel"].write(value.rxLevel)
-    }
-}
-
-extension IoTWirelessClientTypes.GsmNmrObj {
-
-    static func write(value: IoTWirelessClientTypes.GsmNmrObj?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Bcch"].write(value.bcch)
-        try writer["Bsic"].write(value.bsic)
-        try writer["GlobalIdentity"].write(value.globalIdentity, with: IoTWirelessClientTypes.GlobalIdentity.write(value:to:))
-        try writer["RxLevel"].write(value.rxLevel)
-    }
-}
-
-extension IoTWirelessClientTypes.GlobalIdentity {
-
-    static func write(value: IoTWirelessClientTypes.GlobalIdentity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GeranCid"].write(value.geranCid)
-        try writer["Lac"].write(value.lac)
-    }
-}
-
-extension IoTWirelessClientTypes.GsmLocalId {
-
-    static func write(value: IoTWirelessClientTypes.GsmLocalId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Bcch"].write(value.bcch)
-        try writer["Bsic"].write(value.bsic)
-    }
-}
-
-extension IoTWirelessClientTypes.Ip {
-
-    static func write(value: IoTWirelessClientTypes.Ip?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IpAddress"].write(value.ipAddress)
-    }
-}
-
-extension IoTWirelessClientTypes.Gnss {
-
-    static func write(value: IoTWirelessClientTypes.Gnss?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AssistAltitude"].write(value.assistAltitude)
-        try writer["AssistPosition"].writeList(value.assistPosition, memberWritingClosure: SmithyReadWrite.WritingClosures.writeFloat(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CaptureTime"].write(value.captureTime)
-        try writer["CaptureTimeAccuracy"].write(value.captureTimeAccuracy)
-        try writer["Payload"].write(value.payload)
-        try writer["Use2DSolver"].write(value.use2DSolver)
-    }
-}
-
-extension IoTWirelessClientTypes.PositionSolverConfigurations {
-
-    static func write(value: IoTWirelessClientTypes.PositionSolverConfigurations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SemtechGnss"].write(value.semtechGnss, with: IoTWirelessClientTypes.SemtechGnssConfiguration.write(value:to:))
-    }
-}
-
-extension IoTWirelessClientTypes.SemtechGnssConfiguration {
-
-    static func write(value: IoTWirelessClientTypes.SemtechGnssConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Fec"].write(value.fec)
-        try writer["Status"].write(value.status)
-    }
-}
-
-extension IoTWirelessClientTypes.MulticastWirelessMetadata {
-
-    static func write(value: IoTWirelessClientTypes.MulticastWirelessMetadata?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANMulticastMetadata.write(value:to:))
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANMulticastMetadata {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANMulticastMetadata?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FPort"].write(value.fPort)
-    }
-}
-
 extension IoTWirelessClientTypes.WirelessMetadata {
 
     static func write(value: IoTWirelessClientTypes.WirelessMetadata?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["LoRaWAN"].write(value.loRaWAN, with: IoTWirelessClientTypes.LoRaWANSendDataToDevice.write(value:to:))
         try writer["Sidewalk"].write(value.sidewalk, with: IoTWirelessClientTypes.SidewalkSendDataToDevice.write(value:to:))
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkSendDataToDevice {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkSendDataToDevice?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AckModeRetryDurationSecs"].write(value.ackModeRetryDurationSecs)
-        try writer["MessageType"].write(value.messageType)
-        try writer["Seq"].write(value.seq)
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANStartFuotaTask {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANStartFuotaTask?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkSingleStartImportInfo {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkSingleStartImportInfo?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SidewalkManufacturingSn"].write(value.sidewalkManufacturingSn)
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkStartImportInfo {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkStartImportInfo?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeviceCreationFile"].write(value.deviceCreationFile)
-        try writer["Role"].write(value.role)
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkUpdateAccount {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkUpdateAccount?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AppServerPrivateKey"].write(value.appServerPrivateKey)
-    }
-}
-
-extension IoTWirelessClientTypes.LoRaWANUpdateDevice {
-
-    static func write(value: IoTWirelessClientTypes.LoRaWANUpdateDevice?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AbpV1_0_x"].write(value.abpV1_0_x, with: IoTWirelessClientTypes.UpdateAbpV1_0_x.write(value:to:))
-        try writer["AbpV1_1"].write(value.abpV1_1, with: IoTWirelessClientTypes.UpdateAbpV1_1.write(value:to:))
-        try writer["DeviceProfileId"].write(value.deviceProfileId)
-        try writer["FPorts"].write(value.fPorts, with: IoTWirelessClientTypes.UpdateFPorts.write(value:to:))
-        try writer["ServiceProfileId"].write(value.serviceProfileId)
-    }
-}
-
-extension IoTWirelessClientTypes.UpdateFPorts {
-
-    static func write(value: IoTWirelessClientTypes.UpdateFPorts?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Applications"].writeList(value.applications, memberWritingClosure: IoTWirelessClientTypes.ApplicationConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Positioning"].write(value.positioning, with: IoTWirelessClientTypes.Positioning.write(value:to:))
-    }
-}
-
-extension IoTWirelessClientTypes.UpdateAbpV1_0_x {
-
-    static func write(value: IoTWirelessClientTypes.UpdateAbpV1_0_x?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FCntStart"].write(value.fCntStart)
-    }
-}
-
-extension IoTWirelessClientTypes.UpdateAbpV1_1 {
-
-    static func write(value: IoTWirelessClientTypes.UpdateAbpV1_1?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FCntStart"].write(value.fCntStart)
-    }
-}
-
-extension IoTWirelessClientTypes.SidewalkUpdateImportInfo {
-
-    static func write(value: IoTWirelessClientTypes.SidewalkUpdateImportInfo?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeviceCreationFile"].write(value.deviceCreationFile)
     }
 }
 

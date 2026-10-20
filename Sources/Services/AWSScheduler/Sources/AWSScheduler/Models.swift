@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension SchedulerClientTypes {
@@ -88,9 +88,9 @@ extension SchedulerClientTypes {
 }
 
 /// Unexpected error encountered while processing the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -100,22 +100,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request references a resource which does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -125,22 +124,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -150,22 +148,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -175,14 +172,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -194,8 +190,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -214,8 +209,7 @@ extension SchedulerClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -228,16 +222,15 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [SchedulerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 /// Updating or deleting the resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -247,22 +240,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request exceeds a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -272,14 +264,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -326,8 +317,7 @@ extension SchedulerClientTypes {
         public init(
             maximumWindowInMinutes: Swift.Int? = nil,
             mode: SchedulerClientTypes.FlexibleTimeWindowMode? = nil
-        )
-        {
+        ) {
             self.maximumWindowInMinutes = maximumWindowInMinutes
             self.mode = mode
         }
@@ -372,8 +362,7 @@ extension SchedulerClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -395,8 +384,7 @@ extension SchedulerClientTypes {
             base: Swift.Int = 0,
             capacityProvider: Swift.String? = nil,
             weight: Swift.Int = 0
-        )
-        {
+        ) {
             self.base = base
             self.capacityProvider = capacityProvider
             self.weight = weight
@@ -452,8 +440,7 @@ extension SchedulerClientTypes {
             assignPublicIp: SchedulerClientTypes.AssignPublicIp? = nil,
             securityGroups: [Swift.String]? = nil,
             subnets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.assignPublicIp = assignPublicIp
             self.securityGroups = securityGroups
             self.subnets = subnets
@@ -470,8 +457,7 @@ extension SchedulerClientTypes {
 
         public init(
             awsvpcConfiguration: SchedulerClientTypes.AwsVpcConfiguration? = nil
-        )
-        {
+        ) {
             self.awsvpcConfiguration = awsvpcConfiguration
         }
     }
@@ -518,8 +504,7 @@ extension SchedulerClientTypes {
         public init(
             expression: Swift.String? = nil,
             type: SchedulerClientTypes.PlacementConstraintType? = nil
-        )
-        {
+        ) {
             self.expression = expression
             self.type = type
         }
@@ -570,8 +555,7 @@ extension SchedulerClientTypes {
         public init(
             field: Swift.String? = nil,
             type: SchedulerClientTypes.PlacementStrategyType? = nil
-        )
-        {
+        ) {
             self.field = field
             self.type = type
         }
@@ -653,8 +637,7 @@ extension SchedulerClientTypes {
             tags: [[Swift.String: Swift.String]]? = nil,
             taskCount: Swift.Int? = nil,
             taskDefinitionArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.capacityProviderStrategy = capacityProviderStrategy
             self.enableECSManagedTags = enableECSManagedTags
             self.enableExecuteCommand = enableExecuteCommand
@@ -687,8 +670,7 @@ extension SchedulerClientTypes {
         public init(
             detailType: Swift.String? = nil,
             source: Swift.String? = nil
-        )
-        {
+        ) {
             self.detailType = detailType
             self.source = source
         }
@@ -705,8 +687,7 @@ extension SchedulerClientTypes {
 
         public init(
             partitionKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.partitionKey = partitionKey
         }
     }
@@ -724,8 +705,7 @@ extension SchedulerClientTypes {
         public init(
             maximumEventAgeInSeconds: Swift.Int? = nil,
             maximumRetryAttempts: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
             self.maximumRetryAttempts = maximumRetryAttempts
         }
@@ -746,8 +726,7 @@ extension SchedulerClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -763,8 +742,7 @@ extension SchedulerClientTypes {
 
         public init(
             pipelineParameterList: [SchedulerClientTypes.SageMakerPipelineParameter]? = nil
-        )
-        {
+        ) {
             self.pipelineParameterList = pipelineParameterList
         }
     }
@@ -779,8 +757,7 @@ extension SchedulerClientTypes {
 
         public init(
             messageGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.messageGroupId = messageGroupId
         }
     }
@@ -824,8 +801,7 @@ extension SchedulerClientTypes {
             roleArn: Swift.String? = nil,
             sageMakerPipelineParameters: SchedulerClientTypes.SageMakerPipelineParameters? = nil,
             sqsParameters: SchedulerClientTypes.SqsParameters? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.deadLetterConfig = deadLetterConfig
             self.ecsParameters = ecsParameters
@@ -895,8 +871,7 @@ public struct CreateScheduleInput: Swift.Sendable {
         startDate: Foundation.Date? = nil,
         state: SchedulerClientTypes.ScheduleState? = nil,
         target: SchedulerClientTypes.Target? = nil
-    )
-    {
+    ) {
         self.actionAfterCompletion = actionAfterCompletion
         self.clientToken = clientToken
         self.description = description
@@ -920,8 +895,7 @@ public struct CreateScheduleOutput: Swift.Sendable {
 
     public init(
         scheduleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduleArn = scheduleArn
     }
 }
@@ -939,8 +913,7 @@ public struct DeleteScheduleInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         groupName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.groupName = groupName
         self.name = name
@@ -962,8 +935,7 @@ public struct GetScheduleInput: Swift.Sendable {
     public init(
         groupName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.name = name
     }
@@ -1026,8 +998,7 @@ public struct GetScheduleOutput: Swift.Sendable {
         startDate: Foundation.Date? = nil,
         state: SchedulerClientTypes.ScheduleState? = nil,
         target: SchedulerClientTypes.Target? = nil
-    )
-    {
+    ) {
         self.actionAfterCompletion = actionAfterCompletion
         self.arn = arn
         self.creationDate = creationDate
@@ -1064,8 +1035,7 @@ public struct ListSchedulesInput: Swift.Sendable {
         namePrefix: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         state: SchedulerClientTypes.ScheduleState? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.maxResults = maxResults
         self.namePrefix = namePrefix
@@ -1084,8 +1054,7 @@ extension SchedulerClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -1118,8 +1087,7 @@ extension SchedulerClientTypes {
             name: Swift.String? = nil,
             state: SchedulerClientTypes.ScheduleState? = nil,
             target: SchedulerClientTypes.TargetSummary? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDate = creationDate
             self.groupName = groupName
@@ -1141,8 +1109,7 @@ public struct ListSchedulesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         schedules: [SchedulerClientTypes.ScheduleSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.schedules = schedules
     }
@@ -1203,8 +1170,7 @@ public struct UpdateScheduleInput: Swift.Sendable {
         startDate: Foundation.Date? = nil,
         state: SchedulerClientTypes.ScheduleState? = nil,
         target: SchedulerClientTypes.Target? = nil
-    )
-    {
+    ) {
         self.actionAfterCompletion = actionAfterCompletion
         self.clientToken = clientToken
         self.description = description
@@ -1228,8 +1194,7 @@ public struct UpdateScheduleOutput: Swift.Sendable {
 
     public init(
         scheduleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduleArn = scheduleArn
     }
 }
@@ -1247,8 +1212,7 @@ public struct CreateScheduleGroupInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [SchedulerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.name = name
         self.tags = tags
@@ -1262,8 +1226,7 @@ public struct CreateScheduleGroupOutput: Swift.Sendable {
 
     public init(
         scheduleGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduleGroupArn = scheduleGroupArn
     }
 }
@@ -1278,8 +1241,7 @@ public struct DeleteScheduleGroupInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.name = name
     }
@@ -1297,8 +1259,7 @@ public struct GetScheduleGroupInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1350,8 +1311,7 @@ public struct GetScheduleGroupOutput: Swift.Sendable {
         lastModificationDate: Foundation.Date? = nil,
         name: Swift.String? = nil,
         state: SchedulerClientTypes.ScheduleGroupState? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDate = creationDate
         self.lastModificationDate = lastModificationDate
@@ -1372,8 +1332,7 @@ public struct ListScheduleGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         namePrefix: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.namePrefix = namePrefix
         self.nextToken = nextToken
@@ -1401,8 +1360,7 @@ extension SchedulerClientTypes {
             lastModificationDate: Foundation.Date? = nil,
             name: Swift.String? = nil,
             state: SchedulerClientTypes.ScheduleGroupState? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDate = creationDate
             self.lastModificationDate = lastModificationDate
@@ -1422,8 +1380,7 @@ public struct ListScheduleGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scheduleGroups: [SchedulerClientTypes.ScheduleGroupSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scheduleGroups = scheduleGroups
     }
@@ -1440,8 +1397,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [SchedulerClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1463,8 +1419,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1897,7 +1852,7 @@ enum CreateScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1916,7 +1871,7 @@ enum CreateScheduleGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1934,7 +1889,7 @@ enum DeleteScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1952,7 +1907,7 @@ enum DeleteScheduleGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1970,7 +1925,7 @@ enum GetScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1987,7 +1942,7 @@ enum GetScheduleGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2004,7 +1959,7 @@ enum ListScheduleGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2020,7 +1975,7 @@ enum ListSchedulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2037,7 +1992,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2054,7 +2009,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2072,7 +2027,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2090,7 +2045,7 @@ enum UpdateScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2105,7 +2060,7 @@ enum UpdateScheduleOutputError {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -2116,35 +2071,9 @@ extension ConflictException {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -2157,7 +2086,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -2168,9 +2097,35 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -2181,114 +2136,55 @@ extension ValidationException {
     }
 }
 
-extension SchedulerClientTypes.Target {
+extension SchedulerClientTypes.AwsVpcConfiguration {
 
-    static func write(value: SchedulerClientTypes.Target?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SchedulerClientTypes.AwsVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AssignPublicIp"].write(value.assignPublicIp)
+        try writer["SecurityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.AwsVpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.AwsVpcConfiguration()
+        value.subnets = try reader["Subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.securityGroups = try reader["SecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.assignPublicIp = try reader["AssignPublicIp"].readIfPresent()
+        return value
+    }
+}
+
+extension SchedulerClientTypes.CapacityProviderStrategyItem {
+
+    static func write(value: SchedulerClientTypes.CapacityProviderStrategyItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["base"].write(value.base)
+        try writer["capacityProvider"].write(value.capacityProvider)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.CapacityProviderStrategyItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.CapacityProviderStrategyItem()
+        value.capacityProvider = try reader["capacityProvider"].readIfPresent() ?? ""
+        value.weight = try reader["weight"].readIfPresent() ?? 0
+        value.base = try reader["base"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension SchedulerClientTypes.DeadLetterConfig {
+
+    static func write(value: SchedulerClientTypes.DeadLetterConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Arn"].write(value.arn)
-        try writer["DeadLetterConfig"].write(value.deadLetterConfig, with: SchedulerClientTypes.DeadLetterConfig.write(value:to:))
-        try writer["EcsParameters"].write(value.ecsParameters, with: SchedulerClientTypes.EcsParameters.write(value:to:))
-        try writer["EventBridgeParameters"].write(value.eventBridgeParameters, with: SchedulerClientTypes.EventBridgeParameters.write(value:to:))
-        try writer["Input"].write(value.input)
-        try writer["KinesisParameters"].write(value.kinesisParameters, with: SchedulerClientTypes.KinesisParameters.write(value:to:))
-        try writer["RetryPolicy"].write(value.retryPolicy, with: SchedulerClientTypes.RetryPolicy.write(value:to:))
-        try writer["RoleArn"].write(value.roleArn)
-        try writer["SageMakerPipelineParameters"].write(value.sageMakerPipelineParameters, with: SchedulerClientTypes.SageMakerPipelineParameters.write(value:to:))
-        try writer["SqsParameters"].write(value.sqsParameters, with: SchedulerClientTypes.SqsParameters.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.Target {
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.DeadLetterConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.Target()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
-        value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: SchedulerClientTypes.DeadLetterConfig.read(from:))
-        value.retryPolicy = try reader["RetryPolicy"].readIfPresent(with: SchedulerClientTypes.RetryPolicy.read(from:))
-        value.input = try reader["Input"].readIfPresent()
-        value.ecsParameters = try reader["EcsParameters"].readIfPresent(with: SchedulerClientTypes.EcsParameters.read(from:))
-        value.eventBridgeParameters = try reader["EventBridgeParameters"].readIfPresent(with: SchedulerClientTypes.EventBridgeParameters.read(from:))
-        value.kinesisParameters = try reader["KinesisParameters"].readIfPresent(with: SchedulerClientTypes.KinesisParameters.read(from:))
-        value.sageMakerPipelineParameters = try reader["SageMakerPipelineParameters"].readIfPresent(with: SchedulerClientTypes.SageMakerPipelineParameters.read(from:))
-        value.sqsParameters = try reader["SqsParameters"].readIfPresent(with: SchedulerClientTypes.SqsParameters.read(from:))
-        return value
-    }
-}
-
-extension SchedulerClientTypes.SqsParameters {
-
-    static func write(value: SchedulerClientTypes.SqsParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MessageGroupId"].write(value.messageGroupId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.SqsParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.SqsParameters()
-        value.messageGroupId = try reader["MessageGroupId"].readIfPresent()
-        return value
-    }
-}
-
-extension SchedulerClientTypes.SageMakerPipelineParameters {
-
-    static func write(value: SchedulerClientTypes.SageMakerPipelineParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PipelineParameterList"].writeList(value.pipelineParameterList, memberWritingClosure: SchedulerClientTypes.SageMakerPipelineParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.SageMakerPipelineParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.SageMakerPipelineParameters()
-        value.pipelineParameterList = try reader["PipelineParameterList"].readListIfPresent(memberReadingClosure: SchedulerClientTypes.SageMakerPipelineParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SchedulerClientTypes.SageMakerPipelineParameter {
-
-    static func write(value: SchedulerClientTypes.SageMakerPipelineParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.SageMakerPipelineParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.SageMakerPipelineParameter()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension SchedulerClientTypes.KinesisParameters {
-
-    static func write(value: SchedulerClientTypes.KinesisParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PartitionKey"].write(value.partitionKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.KinesisParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.KinesisParameters()
-        value.partitionKey = try reader["PartitionKey"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension SchedulerClientTypes.EventBridgeParameters {
-
-    static func write(value: SchedulerClientTypes.EventBridgeParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DetailType"].write(value.detailType)
-        try writer["Source"].write(value.source)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.EventBridgeParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.EventBridgeParameters()
-        value.detailType = try reader["DetailType"].readIfPresent() ?? ""
-        value.source = try reader["Source"].readIfPresent() ?? ""
+        var value = SchedulerClientTypes.DeadLetterConfig()
+        value.arn = try reader["Arn"].readIfPresent()
         return value
     }
 }
@@ -2334,19 +2230,66 @@ extension SchedulerClientTypes.EcsParameters {
     }
 }
 
-extension SchedulerClientTypes.PlacementStrategy {
+extension SchedulerClientTypes.EventBridgeParameters {
 
-    static func write(value: SchedulerClientTypes.PlacementStrategy?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SchedulerClientTypes.EventBridgeParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["field"].write(value.field)
-        try writer["type"].write(value.type)
+        try writer["DetailType"].write(value.detailType)
+        try writer["Source"].write(value.source)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.PlacementStrategy {
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.EventBridgeParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.PlacementStrategy()
-        value.type = try reader["type"].readIfPresent()
-        value.field = try reader["field"].readIfPresent()
+        var value = SchedulerClientTypes.EventBridgeParameters()
+        value.detailType = try reader["DetailType"].readIfPresent() ?? ""
+        value.source = try reader["Source"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SchedulerClientTypes.FlexibleTimeWindow {
+
+    static func write(value: SchedulerClientTypes.FlexibleTimeWindow?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaximumWindowInMinutes"].write(value.maximumWindowInMinutes)
+        try writer["Mode"].write(value.mode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.FlexibleTimeWindow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.FlexibleTimeWindow()
+        value.mode = try reader["Mode"].readIfPresent() ?? .sdkUnknown("")
+        value.maximumWindowInMinutes = try reader["MaximumWindowInMinutes"].readIfPresent()
+        return value
+    }
+}
+
+extension SchedulerClientTypes.KinesisParameters {
+
+    static func write(value: SchedulerClientTypes.KinesisParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PartitionKey"].write(value.partitionKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.KinesisParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.KinesisParameters()
+        value.partitionKey = try reader["PartitionKey"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SchedulerClientTypes.NetworkConfiguration {
+
+    static func write(value: SchedulerClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awsvpcConfiguration"].write(value.awsvpcConfiguration, with: SchedulerClientTypes.AwsVpcConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.NetworkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.NetworkConfiguration()
+        value.awsvpcConfiguration = try reader["awsvpcConfiguration"].readIfPresent(with: SchedulerClientTypes.AwsVpcConfiguration.read(from:))
         return value
     }
 }
@@ -2368,55 +2311,19 @@ extension SchedulerClientTypes.PlacementConstraint {
     }
 }
 
-extension SchedulerClientTypes.CapacityProviderStrategyItem {
+extension SchedulerClientTypes.PlacementStrategy {
 
-    static func write(value: SchedulerClientTypes.CapacityProviderStrategyItem?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SchedulerClientTypes.PlacementStrategy?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["base"].write(value.base)
-        try writer["capacityProvider"].write(value.capacityProvider)
-        try writer["weight"].write(value.weight)
+        try writer["field"].write(value.field)
+        try writer["type"].write(value.type)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.CapacityProviderStrategyItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.PlacementStrategy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.CapacityProviderStrategyItem()
-        value.capacityProvider = try reader["capacityProvider"].readIfPresent() ?? ""
-        value.weight = try reader["weight"].readIfPresent() ?? 0
-        value.base = try reader["base"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension SchedulerClientTypes.NetworkConfiguration {
-
-    static func write(value: SchedulerClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["awsvpcConfiguration"].write(value.awsvpcConfiguration, with: SchedulerClientTypes.AwsVpcConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.NetworkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.NetworkConfiguration()
-        value.awsvpcConfiguration = try reader["awsvpcConfiguration"].readIfPresent(with: SchedulerClientTypes.AwsVpcConfiguration.read(from:))
-        return value
-    }
-}
-
-extension SchedulerClientTypes.AwsVpcConfiguration {
-
-    static func write(value: SchedulerClientTypes.AwsVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AssignPublicIp"].write(value.assignPublicIp)
-        try writer["SecurityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.AwsVpcConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.AwsVpcConfiguration()
-        value.subnets = try reader["Subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.securityGroups = try reader["SecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.assignPublicIp = try reader["AssignPublicIp"].readIfPresent()
+        var value = SchedulerClientTypes.PlacementStrategy()
+        value.type = try reader["type"].readIfPresent()
+        value.field = try reader["field"].readIfPresent()
         return value
     }
 }
@@ -2438,34 +2345,34 @@ extension SchedulerClientTypes.RetryPolicy {
     }
 }
 
-extension SchedulerClientTypes.DeadLetterConfig {
+extension SchedulerClientTypes.SageMakerPipelineParameter {
 
-    static func write(value: SchedulerClientTypes.DeadLetterConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SchedulerClientTypes.SageMakerPipelineParameter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Arn"].write(value.arn)
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.DeadLetterConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.SageMakerPipelineParameter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.DeadLetterConfig()
-        value.arn = try reader["Arn"].readIfPresent()
+        var value = SchedulerClientTypes.SageMakerPipelineParameter()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension SchedulerClientTypes.FlexibleTimeWindow {
+extension SchedulerClientTypes.SageMakerPipelineParameters {
 
-    static func write(value: SchedulerClientTypes.FlexibleTimeWindow?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SchedulerClientTypes.SageMakerPipelineParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["MaximumWindowInMinutes"].write(value.maximumWindowInMinutes)
-        try writer["Mode"].write(value.mode)
+        try writer["PipelineParameterList"].writeList(value.pipelineParameterList, memberWritingClosure: SchedulerClientTypes.SageMakerPipelineParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.FlexibleTimeWindow {
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.SageMakerPipelineParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.FlexibleTimeWindow()
-        value.mode = try reader["Mode"].readIfPresent() ?? .sdkUnknown("")
-        value.maximumWindowInMinutes = try reader["MaximumWindowInMinutes"].readIfPresent()
+        var value = SchedulerClientTypes.SageMakerPipelineParameters()
+        value.pipelineParameterList = try reader["PipelineParameterList"].readListIfPresent(memberReadingClosure: SchedulerClientTypes.SageMakerPipelineParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2500,12 +2407,17 @@ extension SchedulerClientTypes.ScheduleSummary {
     }
 }
 
-extension SchedulerClientTypes.TargetSummary {
+extension SchedulerClientTypes.SqsParameters {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.TargetSummary {
+    static func write(value: SchedulerClientTypes.SqsParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MessageGroupId"].write(value.messageGroupId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.SqsParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SchedulerClientTypes.TargetSummary()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        var value = SchedulerClientTypes.SqsParameters()
+        value.messageGroupId = try reader["MessageGroupId"].readIfPresent()
         return value
     }
 }
@@ -2523,6 +2435,49 @@ extension SchedulerClientTypes.Tag {
         var value = SchedulerClientTypes.Tag()
         value.key = try reader["Key"].readIfPresent() ?? ""
         value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SchedulerClientTypes.Target {
+
+    static func write(value: SchedulerClientTypes.Target?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
+        try writer["DeadLetterConfig"].write(value.deadLetterConfig, with: SchedulerClientTypes.DeadLetterConfig.write(value:to:))
+        try writer["EcsParameters"].write(value.ecsParameters, with: SchedulerClientTypes.EcsParameters.write(value:to:))
+        try writer["EventBridgeParameters"].write(value.eventBridgeParameters, with: SchedulerClientTypes.EventBridgeParameters.write(value:to:))
+        try writer["Input"].write(value.input)
+        try writer["KinesisParameters"].write(value.kinesisParameters, with: SchedulerClientTypes.KinesisParameters.write(value:to:))
+        try writer["RetryPolicy"].write(value.retryPolicy, with: SchedulerClientTypes.RetryPolicy.write(value:to:))
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["SageMakerPipelineParameters"].write(value.sageMakerPipelineParameters, with: SchedulerClientTypes.SageMakerPipelineParameters.write(value:to:))
+        try writer["SqsParameters"].write(value.sqsParameters, with: SchedulerClientTypes.SqsParameters.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.Target {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.Target()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.roleArn = try reader["RoleArn"].readIfPresent() ?? ""
+        value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: SchedulerClientTypes.DeadLetterConfig.read(from:))
+        value.retryPolicy = try reader["RetryPolicy"].readIfPresent(with: SchedulerClientTypes.RetryPolicy.read(from:))
+        value.input = try reader["Input"].readIfPresent()
+        value.ecsParameters = try reader["EcsParameters"].readIfPresent(with: SchedulerClientTypes.EcsParameters.read(from:))
+        value.eventBridgeParameters = try reader["EventBridgeParameters"].readIfPresent(with: SchedulerClientTypes.EventBridgeParameters.read(from:))
+        value.kinesisParameters = try reader["KinesisParameters"].readIfPresent(with: SchedulerClientTypes.KinesisParameters.read(from:))
+        value.sageMakerPipelineParameters = try reader["SageMakerPipelineParameters"].readIfPresent(with: SchedulerClientTypes.SageMakerPipelineParameters.read(from:))
+        value.sqsParameters = try reader["SqsParameters"].readIfPresent(with: SchedulerClientTypes.SqsParameters.read(from:))
+        return value
+    }
+}
+
+extension SchedulerClientTypes.TargetSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SchedulerClientTypes.TargetSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SchedulerClientTypes.TargetSummary()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
         return value
     }
 }

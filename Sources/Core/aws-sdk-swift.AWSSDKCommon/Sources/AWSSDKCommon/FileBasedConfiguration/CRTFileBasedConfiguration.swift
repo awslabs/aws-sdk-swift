@@ -5,7 +5,7 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import AwsCommonRuntimeKit
+import class AwsCommonRuntimeKit.FileBasedConfiguration
 
 @_spi(FileBasedConfig) public typealias CRTFileBasedConfiguration =
     AwsCommonRuntimeKit.FileBasedConfiguration
@@ -24,6 +24,8 @@ extension CRTFileBasedConfigurationSectionType {
             self = .profile
         case .ssoSession:
             self = .ssoSession
+        case .services:
+            self = .services
         }
     }
 }

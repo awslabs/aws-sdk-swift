@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.AWSQueryError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.AWSQueryError
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
@@ -33,9 +33,9 @@ public struct ListDomainNamesInput: Swift.Sendable {
 }
 
 /// An error occurred while processing the request.
-public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -47,24 +47,23 @@ public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSSer
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// An internal error occurred while processing the request. If this problem persists, report an issue from the [Service Health Dashboard](http://status.aws.amazon.com/).
-public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -76,24 +75,23 @@ public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The request was rejected because it attempted to reference a resource that does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -105,24 +103,23 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The request was rejected because it has invalid parameters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -134,15 +131,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -156,8 +152,7 @@ public struct BuildSuggestersInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -169,16 +164,15 @@ public struct BuildSuggestersOutput: Swift.Sendable {
 
     public init(
         fieldNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.fieldNames = fieldNames
     }
 }
 
 /// The request was rejected because a resource limit has already been met.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -190,24 +184,23 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The request was rejected because it attempted to create a resource that already exists.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -219,15 +212,14 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -241,8 +233,7 @@ public struct CreateDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -256,8 +247,7 @@ extension CloudSearchClientTypes {
 
         public init(
             endpoint: Swift.String? = nil
-        )
-        {
+        ) {
             self.endpoint = endpoint
         }
     }
@@ -274,8 +264,7 @@ extension CloudSearchClientTypes {
         public init(
             maximumPartitionCount: Swift.Int? = nil,
             maximumReplicationCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maximumPartitionCount = maximumPartitionCount
             self.maximumReplicationCount = maximumReplicationCount
         }
@@ -329,8 +318,7 @@ extension CloudSearchClientTypes {
             searchInstanceType: Swift.String? = nil,
             searchPartitionCount: Swift.Int? = nil,
             searchService: CloudSearchClientTypes.ServiceEndpoint? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.created = created
             self.deleted = deleted
@@ -355,16 +343,15 @@ public struct CreateDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: CloudSearchClientTypes.DomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
 
 /// The request was rejected because it specified an invalid type definition.
-public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -376,15 +363,14 @@ public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -446,8 +432,7 @@ extension CloudSearchClientTypes {
             stemmingDictionary: Swift.String? = nil,
             stopwords: Swift.String? = nil,
             synonyms: Swift.String? = nil
-        )
-        {
+        ) {
             self.algorithmicStemming = algorithmicStemming
             self.japaneseTokenizationDictionary = japaneseTokenizationDictionary
             self.stemmingDictionary = stemmingDictionary
@@ -603,8 +588,7 @@ extension CloudSearchClientTypes {
             analysisOptions: CloudSearchClientTypes.AnalysisOptions? = nil,
             analysisSchemeLanguage: CloudSearchClientTypes.AnalysisSchemeLanguage? = nil,
             analysisSchemeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.analysisOptions = analysisOptions
             self.analysisSchemeLanguage = analysisSchemeLanguage
             self.analysisSchemeName = analysisSchemeName
@@ -624,8 +608,7 @@ public struct DefineAnalysisSchemeInput: Swift.Sendable {
     public init(
         analysisScheme: CloudSearchClientTypes.AnalysisScheme? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analysisScheme = analysisScheme
         self.domainName = domainName
     }
@@ -707,8 +690,7 @@ extension CloudSearchClientTypes {
             state: CloudSearchClientTypes.OptionState? = nil,
             updateDate: Foundation.Date? = nil,
             updateVersion: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.pendingDeletion = pendingDeletion
             self.state = state
@@ -732,8 +714,7 @@ extension CloudSearchClientTypes {
         public init(
             options: CloudSearchClientTypes.AnalysisScheme? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -748,8 +729,7 @@ public struct DefineAnalysisSchemeOutput: Swift.Sendable {
 
     public init(
         analysisScheme: CloudSearchClientTypes.AnalysisSchemeStatus? = nil
-    )
-    {
+    ) {
         self.analysisScheme = analysisScheme
     }
 }
@@ -768,8 +748,7 @@ extension CloudSearchClientTypes {
         public init(
             expressionName: Swift.String? = nil,
             expressionValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.expressionName = expressionName
             self.expressionValue = expressionValue
         }
@@ -788,8 +767,7 @@ public struct DefineExpressionInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         expression: CloudSearchClientTypes.Expression? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.expression = expression
     }
@@ -809,8 +787,7 @@ extension CloudSearchClientTypes {
         public init(
             options: CloudSearchClientTypes.Expression? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -825,8 +802,7 @@ public struct DefineExpressionOutput: Swift.Sendable {
 
     public init(
         expression: CloudSearchClientTypes.ExpressionStatus? = nil
-    )
-    {
+    ) {
         self.expression = expression
     }
 }
@@ -852,8 +828,7 @@ extension CloudSearchClientTypes {
             returnEnabled: Swift.Bool? = nil,
             searchEnabled: Swift.Bool? = nil,
             sourceFields: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -887,8 +862,7 @@ extension CloudSearchClientTypes {
             searchEnabled: Swift.Bool? = nil,
             sortEnabled: Swift.Bool? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -920,8 +894,7 @@ extension CloudSearchClientTypes {
             returnEnabled: Swift.Bool? = nil,
             searchEnabled: Swift.Bool? = nil,
             sourceFields: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -955,8 +928,7 @@ extension CloudSearchClientTypes {
             searchEnabled: Swift.Bool? = nil,
             sortEnabled: Swift.Bool? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -1045,8 +1017,7 @@ extension CloudSearchClientTypes {
             returnEnabled: Swift.Bool? = nil,
             searchEnabled: Swift.Bool? = nil,
             sourceFields: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -1080,8 +1051,7 @@ extension CloudSearchClientTypes {
             searchEnabled: Swift.Bool? = nil,
             sortEnabled: Swift.Bool? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -1116,8 +1086,7 @@ extension CloudSearchClientTypes {
             searchEnabled: Swift.Bool? = nil,
             sortEnabled: Swift.Bool? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -1149,8 +1118,7 @@ extension CloudSearchClientTypes {
             returnEnabled: Swift.Bool? = nil,
             searchEnabled: Swift.Bool? = nil,
             sourceFields: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -1184,8 +1152,7 @@ extension CloudSearchClientTypes {
             searchEnabled: Swift.Bool? = nil,
             sortEnabled: Swift.Bool? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.facetEnabled = facetEnabled
             self.returnEnabled = returnEnabled
@@ -1217,8 +1184,7 @@ extension CloudSearchClientTypes {
             highlightEnabled: Swift.Bool? = nil,
             returnEnabled: Swift.Bool? = nil,
             sourceFields: Swift.String? = nil
-        )
-        {
+        ) {
             self.analysisScheme = analysisScheme
             self.defaultValue = defaultValue
             self.highlightEnabled = highlightEnabled
@@ -1252,8 +1218,7 @@ extension CloudSearchClientTypes {
             returnEnabled: Swift.Bool? = nil,
             sortEnabled: Swift.Bool? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.analysisScheme = analysisScheme
             self.defaultValue = defaultValue
             self.highlightEnabled = highlightEnabled
@@ -1311,8 +1276,7 @@ extension CloudSearchClientTypes {
             literalOptions: CloudSearchClientTypes.LiteralOptions? = nil,
             textArrayOptions: CloudSearchClientTypes.TextArrayOptions? = nil,
             textOptions: CloudSearchClientTypes.TextOptions? = nil
-        )
-        {
+        ) {
             self.dateArrayOptions = dateArrayOptions
             self.dateOptions = dateOptions
             self.doubleArrayOptions = doubleArrayOptions
@@ -1342,8 +1306,7 @@ public struct DefineIndexFieldInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         indexField: CloudSearchClientTypes.IndexField? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.indexField = indexField
     }
@@ -1363,8 +1326,7 @@ extension CloudSearchClientTypes {
         public init(
             options: CloudSearchClientTypes.IndexField? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -1379,8 +1341,7 @@ public struct DefineIndexFieldOutput: Swift.Sendable {
 
     public init(
         indexField: CloudSearchClientTypes.IndexFieldStatus? = nil
-    )
-    {
+    ) {
         self.indexField = indexField
     }
 }
@@ -1433,8 +1394,7 @@ extension CloudSearchClientTypes {
             fuzzyMatching: CloudSearchClientTypes.SuggesterFuzzyMatching? = nil,
             sortExpression: Swift.String? = nil,
             sourceField: Swift.String? = nil
-        )
-        {
+        ) {
             self.fuzzyMatching = fuzzyMatching
             self.sortExpression = sortExpression
             self.sourceField = sourceField
@@ -1456,8 +1416,7 @@ extension CloudSearchClientTypes {
         public init(
             documentSuggesterOptions: CloudSearchClientTypes.DocumentSuggesterOptions? = nil,
             suggesterName: Swift.String? = nil
-        )
-        {
+        ) {
             self.documentSuggesterOptions = documentSuggesterOptions
             self.suggesterName = suggesterName
         }
@@ -1476,8 +1435,7 @@ public struct DefineSuggesterInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         suggester: CloudSearchClientTypes.Suggester? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.suggester = suggester
     }
@@ -1497,8 +1455,7 @@ extension CloudSearchClientTypes {
         public init(
             options: CloudSearchClientTypes.Suggester? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -1513,8 +1470,7 @@ public struct DefineSuggesterOutput: Swift.Sendable {
 
     public init(
         suggester: CloudSearchClientTypes.SuggesterStatus? = nil
-    )
-    {
+    ) {
         self.suggester = suggester
     }
 }
@@ -1531,8 +1487,7 @@ public struct DeleteAnalysisSchemeInput: Swift.Sendable {
     public init(
         analysisSchemeName: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analysisSchemeName = analysisSchemeName
         self.domainName = domainName
     }
@@ -1546,8 +1501,7 @@ public struct DeleteAnalysisSchemeOutput: Swift.Sendable {
 
     public init(
         analysisScheme: CloudSearchClientTypes.AnalysisSchemeStatus? = nil
-    )
-    {
+    ) {
         self.analysisScheme = analysisScheme
     }
 }
@@ -1560,8 +1514,7 @@ public struct DeleteDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -1573,8 +1526,7 @@ public struct DeleteDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: CloudSearchClientTypes.DomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
@@ -1591,8 +1543,7 @@ public struct DeleteExpressionInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         expressionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.expressionName = expressionName
     }
@@ -1606,8 +1557,7 @@ public struct DeleteExpressionOutput: Swift.Sendable {
 
     public init(
         expression: CloudSearchClientTypes.ExpressionStatus? = nil
-    )
-    {
+    ) {
         self.expression = expression
     }
 }
@@ -1624,8 +1574,7 @@ public struct DeleteIndexFieldInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         indexFieldName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.indexFieldName = indexFieldName
     }
@@ -1639,8 +1588,7 @@ public struct DeleteIndexFieldOutput: Swift.Sendable {
 
     public init(
         indexField: CloudSearchClientTypes.IndexFieldStatus? = nil
-    )
-    {
+    ) {
         self.indexField = indexField
     }
 }
@@ -1657,8 +1605,7 @@ public struct DeleteSuggesterInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         suggesterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.suggesterName = suggesterName
     }
@@ -1672,8 +1619,7 @@ public struct DeleteSuggesterOutput: Swift.Sendable {
 
     public init(
         suggester: CloudSearchClientTypes.SuggesterStatus? = nil
-    )
-    {
+    ) {
         self.suggester = suggester
     }
 }
@@ -1692,8 +1638,7 @@ public struct DescribeAnalysisSchemesInput: Swift.Sendable {
         analysisSchemeNames: [Swift.String]? = nil,
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analysisSchemeNames = analysisSchemeNames
         self.deployed = deployed
         self.domainName = domainName
@@ -1708,16 +1653,15 @@ public struct DescribeAnalysisSchemesOutput: Swift.Sendable {
 
     public init(
         analysisSchemes: [CloudSearchClientTypes.AnalysisSchemeStatus]? = nil
-    )
-    {
+    ) {
         self.analysisSchemes = analysisSchemes
     }
 }
 
 /// The request was rejected because it attempted an operation which is not enabled.
-public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A machine-parsable string error or warning code.
         public internal(set) var code: Swift.String? = nil
         /// A human-readable string error or warning message.
@@ -1729,15 +1673,14 @@ public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -1754,8 +1697,7 @@ public struct DescribeAvailabilityOptionsInput: Swift.Sendable {
     public init(
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deployed = deployed
         self.domainName = domainName
     }
@@ -1775,8 +1717,7 @@ extension CloudSearchClientTypes {
         public init(
             options: Swift.Bool = false,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -1790,8 +1731,7 @@ public struct DescribeAvailabilityOptionsOutput: Swift.Sendable {
 
     public init(
         availabilityOptions: CloudSearchClientTypes.AvailabilityOptionsStatus? = nil
-    )
-    {
+    ) {
         self.availabilityOptions = availabilityOptions
     }
 }
@@ -1807,8 +1747,7 @@ public struct DescribeDomainEndpointOptionsInput: Swift.Sendable {
     public init(
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deployed = deployed
         self.domainName = domainName
     }
@@ -1856,8 +1795,7 @@ extension CloudSearchClientTypes {
         public init(
             enforceHTTPS: Swift.Bool? = nil,
             tlsSecurityPolicy: CloudSearchClientTypes.TLSSecurityPolicy? = nil
-        )
-        {
+        ) {
             self.enforceHTTPS = enforceHTTPS
             self.tlsSecurityPolicy = tlsSecurityPolicy
         }
@@ -1878,8 +1816,7 @@ extension CloudSearchClientTypes {
         public init(
             options: CloudSearchClientTypes.DomainEndpointOptions? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -1893,8 +1830,7 @@ public struct DescribeDomainEndpointOptionsOutput: Swift.Sendable {
 
     public init(
         domainEndpointOptions: CloudSearchClientTypes.DomainEndpointOptionsStatus? = nil
-    )
-    {
+    ) {
         self.domainEndpointOptions = domainEndpointOptions
     }
 }
@@ -1906,8 +1842,7 @@ public struct DescribeDomainsInput: Swift.Sendable {
 
     public init(
         domainNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainNames = domainNames
     }
 }
@@ -1920,8 +1855,7 @@ public struct DescribeDomainsOutput: Swift.Sendable {
 
     public init(
         domainStatusList: [CloudSearchClientTypes.DomainStatus]? = nil
-    )
-    {
+    ) {
         self.domainStatusList = domainStatusList
     }
 }
@@ -1940,8 +1874,7 @@ public struct DescribeExpressionsInput: Swift.Sendable {
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil,
         expressionNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.deployed = deployed
         self.domainName = domainName
         self.expressionNames = expressionNames
@@ -1956,8 +1889,7 @@ public struct DescribeExpressionsOutput: Swift.Sendable {
 
     public init(
         expressions: [CloudSearchClientTypes.ExpressionStatus]? = nil
-    )
-    {
+    ) {
         self.expressions = expressions
     }
 }
@@ -1976,8 +1908,7 @@ public struct DescribeIndexFieldsInput: Swift.Sendable {
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil,
         fieldNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.deployed = deployed
         self.domainName = domainName
         self.fieldNames = fieldNames
@@ -1992,8 +1923,7 @@ public struct DescribeIndexFieldsOutput: Swift.Sendable {
 
     public init(
         indexFields: [CloudSearchClientTypes.IndexFieldStatus]? = nil
-    )
-    {
+    ) {
         self.indexFields = indexFields
     }
 }
@@ -2006,8 +1936,7 @@ public struct DescribeScalingParametersInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -2102,8 +2031,7 @@ extension CloudSearchClientTypes {
             desiredInstanceType: CloudSearchClientTypes.PartitionInstanceType? = nil,
             desiredPartitionCount: Swift.Int = 0,
             desiredReplicationCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.desiredInstanceType = desiredInstanceType
             self.desiredPartitionCount = desiredPartitionCount
             self.desiredReplicationCount = desiredReplicationCount
@@ -2125,8 +2053,7 @@ extension CloudSearchClientTypes {
         public init(
             options: CloudSearchClientTypes.ScalingParameters? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -2141,8 +2068,7 @@ public struct DescribeScalingParametersOutput: Swift.Sendable {
 
     public init(
         scalingParameters: CloudSearchClientTypes.ScalingParametersStatus? = nil
-    )
-    {
+    ) {
         self.scalingParameters = scalingParameters
     }
 }
@@ -2158,8 +2084,7 @@ public struct DescribeServiceAccessPoliciesInput: Swift.Sendable {
     public init(
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deployed = deployed
         self.domainName = domainName
     }
@@ -2179,8 +2104,7 @@ extension CloudSearchClientTypes {
         public init(
             options: Swift.String? = nil,
             status: CloudSearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -2195,8 +2119,7 @@ public struct DescribeServiceAccessPoliciesOutput: Swift.Sendable {
 
     public init(
         accessPolicies: CloudSearchClientTypes.AccessPoliciesStatus? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
     }
 }
@@ -2215,8 +2138,7 @@ public struct DescribeSuggestersInput: Swift.Sendable {
         deployed: Swift.Bool? = nil,
         domainName: Swift.String? = nil,
         suggesterNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.deployed = deployed
         self.domainName = domainName
         self.suggesterNames = suggesterNames
@@ -2231,8 +2153,7 @@ public struct DescribeSuggestersOutput: Swift.Sendable {
 
     public init(
         suggesters: [CloudSearchClientTypes.SuggesterStatus]? = nil
-    )
-    {
+    ) {
         self.suggesters = suggesters
     }
 }
@@ -2245,8 +2166,7 @@ public struct IndexDocumentsInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -2258,8 +2178,7 @@ public struct IndexDocumentsOutput: Swift.Sendable {
 
     public init(
         fieldNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.fieldNames = fieldNames
     }
 }
@@ -2271,8 +2190,7 @@ public struct ListDomainNamesOutput: Swift.Sendable {
 
     public init(
         domainNames: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainNames = domainNames
     }
 }
@@ -2289,8 +2207,7 @@ public struct UpdateAvailabilityOptionsInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         multiAZ: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.multiAZ = multiAZ
     }
@@ -2303,8 +2220,7 @@ public struct UpdateAvailabilityOptionsOutput: Swift.Sendable {
 
     public init(
         availabilityOptions: CloudSearchClientTypes.AvailabilityOptionsStatus? = nil
-    )
-    {
+    ) {
         self.availabilityOptions = availabilityOptions
     }
 }
@@ -2321,8 +2237,7 @@ public struct UpdateDomainEndpointOptionsInput: Swift.Sendable {
     public init(
         domainEndpointOptions: CloudSearchClientTypes.DomainEndpointOptions? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainEndpointOptions = domainEndpointOptions
         self.domainName = domainName
     }
@@ -2335,8 +2250,7 @@ public struct UpdateDomainEndpointOptionsOutput: Swift.Sendable {
 
     public init(
         domainEndpointOptions: CloudSearchClientTypes.DomainEndpointOptionsStatus? = nil
-    )
-    {
+    ) {
         self.domainEndpointOptions = domainEndpointOptions
     }
 }
@@ -2353,8 +2267,7 @@ public struct UpdateScalingParametersInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         scalingParameters: CloudSearchClientTypes.ScalingParameters? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.scalingParameters = scalingParameters
     }
@@ -2368,8 +2281,7 @@ public struct UpdateScalingParametersOutput: Swift.Sendable {
 
     public init(
         scalingParameters: CloudSearchClientTypes.ScalingParametersStatus? = nil
-    )
-    {
+    ) {
         self.scalingParameters = scalingParameters
     }
 }
@@ -2386,8 +2298,7 @@ public struct UpdateServiceAccessPoliciesInput: Swift.Sendable {
     public init(
         accessPolicies: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
         self.domainName = domainName
     }
@@ -2401,8 +2312,7 @@ public struct UpdateServiceAccessPoliciesOutput: Swift.Sendable {
 
     public init(
         accessPolicies: CloudSearchClientTypes.AccessPoliciesStatus? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
     }
 }
@@ -3189,7 +3099,7 @@ enum BuildSuggestersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3206,7 +3116,7 @@ enum CreateDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3224,7 +3134,7 @@ enum DefineAnalysisSchemeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3243,7 +3153,7 @@ enum DefineExpressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3262,7 +3172,7 @@ enum DefineIndexFieldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3281,7 +3191,7 @@ enum DefineSuggesterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3300,7 +3210,7 @@ enum DeleteAnalysisSchemeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3318,7 +3228,7 @@ enum DeleteDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3333,7 +3243,7 @@ enum DeleteExpressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3351,7 +3261,7 @@ enum DeleteIndexFieldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3369,7 +3279,7 @@ enum DeleteSuggesterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3387,7 +3297,7 @@ enum DescribeAnalysisSchemesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3403,7 +3313,7 @@ enum DescribeAvailabilityOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3422,7 +3332,7 @@ enum DescribeDomainEndpointOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3440,7 +3350,7 @@ enum DescribeDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3455,7 +3365,7 @@ enum DescribeExpressionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3471,7 +3381,7 @@ enum DescribeIndexFieldsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3487,7 +3397,7 @@ enum DescribeScalingParametersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3503,7 +3413,7 @@ enum DescribeServiceAccessPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3519,7 +3429,7 @@ enum DescribeSuggestersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3535,7 +3445,7 @@ enum IndexDocumentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3552,7 +3462,7 @@ enum ListDomainNamesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3566,7 +3476,7 @@ enum UpdateAvailabilityOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3586,7 +3496,7 @@ enum UpdateDomainEndpointOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3606,7 +3516,7 @@ enum UpdateScalingParametersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3625,7 +3535,7 @@ enum UpdateServiceAccessPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -3639,51 +3549,9 @@ enum UpdateServiceAccessPoliciesOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InternalException {
-        let reader = baseError.errorBodyReader
-        var value = InternalException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BaseException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> BaseException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BaseException {
         let reader = baseError.errorBodyReader
         var value = BaseException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3695,9 +3563,51 @@ extension BaseException {
     }
 }
 
+extension InternalException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InternalException {
+        let reader = baseError.errorBodyReader
+        var value = InternalException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3711,7 +3621,7 @@ extension LimitExceededException {
 
 extension ResourceAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = ResourceAlreadyExistsException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3725,7 +3635,7 @@ extension ResourceAlreadyExistsException {
 
 extension InvalidTypeException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidTypeException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidTypeException {
         let reader = baseError.errorBodyReader
         var value = InvalidTypeException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3739,7 +3649,7 @@ extension InvalidTypeException {
 
 extension DisabledOperationException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DisabledOperationException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DisabledOperationException {
         let reader = baseError.errorBodyReader
         var value = DisabledOperationException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3751,89 +3661,13 @@ extension DisabledOperationException {
     }
 }
 
-extension CloudSearchClientTypes.DomainStatus {
+extension CloudSearchClientTypes.AccessPoliciesStatus {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DomainStatus {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AccessPoliciesStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DomainStatus()
-        value.domainId = try reader["DomainId"].readIfPresent() ?? ""
-        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
-        value.arn = try reader["ARN"].readIfPresent()
-        value.created = try reader["Created"].readIfPresent()
-        value.deleted = try reader["Deleted"].readIfPresent()
-        value.docService = try reader["DocService"].readIfPresent(with: CloudSearchClientTypes.ServiceEndpoint.read(from:))
-        value.searchService = try reader["SearchService"].readIfPresent(with: CloudSearchClientTypes.ServiceEndpoint.read(from:))
-        value.requiresIndexDocuments = try reader["RequiresIndexDocuments"].readIfPresent() ?? false
-        value.processing = try reader["Processing"].readIfPresent()
-        value.searchInstanceType = try reader["SearchInstanceType"].readIfPresent()
-        value.searchPartitionCount = try reader["SearchPartitionCount"].readIfPresent()
-        value.searchInstanceCount = try reader["SearchInstanceCount"].readIfPresent()
-        value.limits = try reader["Limits"].readIfPresent(with: CloudSearchClientTypes.Limits.read(from:))
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.Limits {
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.Limits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.Limits()
-        value.maximumReplicationCount = try reader["MaximumReplicationCount"].readIfPresent() ?? 0
-        value.maximumPartitionCount = try reader["MaximumPartitionCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.ServiceEndpoint {
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.ServiceEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.ServiceEndpoint()
-        value.endpoint = try reader["Endpoint"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.AnalysisSchemeStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AnalysisSchemeStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.AnalysisSchemeStatus()
-        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.AnalysisScheme.read(from:))
+        var value = CloudSearchClientTypes.AccessPoliciesStatus()
+        value.options = try reader["Options"].readIfPresent() ?? ""
         value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.OptionStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.OptionStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.OptionStatus()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.AnalysisScheme {
-
-    static func write(value: CloudSearchClientTypes.AnalysisScheme?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AnalysisOptions"].write(value.analysisOptions, with: CloudSearchClientTypes.AnalysisOptions.write(value:to:))
-        try writer["AnalysisSchemeLanguage"].write(value.analysisSchemeLanguage)
-        try writer["AnalysisSchemeName"].write(value.analysisSchemeName)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AnalysisScheme {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.AnalysisScheme()
-        value.analysisSchemeName = try reader["AnalysisSchemeName"].readIfPresent() ?? ""
-        value.analysisSchemeLanguage = try reader["AnalysisSchemeLanguage"].readIfPresent() ?? .sdkUnknown("")
-        value.analysisOptions = try reader["AnalysisOptions"].readIfPresent(with: CloudSearchClientTypes.AnalysisOptions.read(from:))
         return value
     }
 }
@@ -3861,13 +3695,208 @@ extension CloudSearchClientTypes.AnalysisOptions {
     }
 }
 
-extension CloudSearchClientTypes.ExpressionStatus {
+extension CloudSearchClientTypes.AnalysisScheme {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.ExpressionStatus {
+    static func write(value: CloudSearchClientTypes.AnalysisScheme?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AnalysisOptions"].write(value.analysisOptions, with: CloudSearchClientTypes.AnalysisOptions.write(value:to:))
+        try writer["AnalysisSchemeLanguage"].write(value.analysisSchemeLanguage)
+        try writer["AnalysisSchemeName"].write(value.analysisSchemeName)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AnalysisScheme {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.ExpressionStatus()
-        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.Expression.read(from:))
+        var value = CloudSearchClientTypes.AnalysisScheme()
+        value.analysisSchemeName = try reader["AnalysisSchemeName"].readIfPresent() ?? ""
+        value.analysisSchemeLanguage = try reader["AnalysisSchemeLanguage"].readIfPresent() ?? .sdkUnknown("")
+        value.analysisOptions = try reader["AnalysisOptions"].readIfPresent(with: CloudSearchClientTypes.AnalysisOptions.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.AnalysisSchemeStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AnalysisSchemeStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.AnalysisSchemeStatus()
+        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.AnalysisScheme.read(from:))
         value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.AvailabilityOptionsStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AvailabilityOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.AvailabilityOptionsStatus()
+        value.options = try reader["Options"].readIfPresent() ?? false
+        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DateArrayOptions {
+
+    static func write(value: CloudSearchClientTypes.DateArrayOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SourceFields"].write(value.sourceFields)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DateArrayOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DateArrayOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceFields = try reader["SourceFields"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DateOptions {
+
+    static func write(value: CloudSearchClientTypes.DateOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SortEnabled"].write(value.sortEnabled)
+        try writer["SourceField"].write(value.sourceField)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DateOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DateOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceField = try reader["SourceField"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DocumentSuggesterOptions {
+
+    static func write(value: CloudSearchClientTypes.DocumentSuggesterOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["FuzzyMatching"].write(value.fuzzyMatching)
+        try writer["SortExpression"].write(value.sortExpression)
+        try writer["SourceField"].write(value.sourceField)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DocumentSuggesterOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DocumentSuggesterOptions()
+        value.sourceField = try reader["SourceField"].readIfPresent() ?? ""
+        value.fuzzyMatching = try reader["FuzzyMatching"].readIfPresent()
+        value.sortExpression = try reader["SortExpression"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DomainEndpointOptions {
+
+    static func write(value: CloudSearchClientTypes.DomainEndpointOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["EnforceHTTPS"].write(value.enforceHTTPS)
+        try writer["TLSSecurityPolicy"].write(value.tlsSecurityPolicy)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DomainEndpointOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DomainEndpointOptions()
+        value.enforceHTTPS = try reader["EnforceHTTPS"].readIfPresent()
+        value.tlsSecurityPolicy = try reader["TLSSecurityPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DomainEndpointOptionsStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DomainEndpointOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DomainEndpointOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.DomainEndpointOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DomainStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DomainStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DomainStatus()
+        value.domainId = try reader["DomainId"].readIfPresent() ?? ""
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.arn = try reader["ARN"].readIfPresent()
+        value.created = try reader["Created"].readIfPresent()
+        value.deleted = try reader["Deleted"].readIfPresent()
+        value.docService = try reader["DocService"].readIfPresent(with: CloudSearchClientTypes.ServiceEndpoint.read(from:))
+        value.searchService = try reader["SearchService"].readIfPresent(with: CloudSearchClientTypes.ServiceEndpoint.read(from:))
+        value.requiresIndexDocuments = try reader["RequiresIndexDocuments"].readIfPresent() ?? false
+        value.processing = try reader["Processing"].readIfPresent()
+        value.searchInstanceType = try reader["SearchInstanceType"].readIfPresent()
+        value.searchPartitionCount = try reader["SearchPartitionCount"].readIfPresent()
+        value.searchInstanceCount = try reader["SearchInstanceCount"].readIfPresent()
+        value.limits = try reader["Limits"].readIfPresent(with: CloudSearchClientTypes.Limits.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DoubleArrayOptions {
+
+    static func write(value: CloudSearchClientTypes.DoubleArrayOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SourceFields"].write(value.sourceFields)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DoubleArrayOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DoubleArrayOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceFields = try reader["SourceFields"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.DoubleOptions {
+
+    static func write(value: CloudSearchClientTypes.DoubleOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SortEnabled"].write(value.sortEnabled)
+        try writer["SourceField"].write(value.sourceField)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DoubleOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.DoubleOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceField = try reader["SourceField"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
         return value
     }
 }
@@ -3889,12 +3918,12 @@ extension CloudSearchClientTypes.Expression {
     }
 }
 
-extension CloudSearchClientTypes.IndexFieldStatus {
+extension CloudSearchClientTypes.ExpressionStatus {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.IndexFieldStatus {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.ExpressionStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.IndexFieldStatus()
-        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.IndexField.read(from:))
+        var value = CloudSearchClientTypes.ExpressionStatus()
+        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.Expression.read(from:))
         value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
         return value
     }
@@ -3939,94 +3968,13 @@ extension CloudSearchClientTypes.IndexField {
     }
 }
 
-extension CloudSearchClientTypes.DateArrayOptions {
+extension CloudSearchClientTypes.IndexFieldStatus {
 
-    static func write(value: CloudSearchClientTypes.DateArrayOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SourceFields"].write(value.sourceFields)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DateArrayOptions {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.IndexFieldStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DateArrayOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceFields = try reader["SourceFields"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.TextArrayOptions {
-
-    static func write(value: CloudSearchClientTypes.TextArrayOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AnalysisScheme"].write(value.analysisScheme)
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["HighlightEnabled"].write(value.highlightEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SourceFields"].write(value.sourceFields)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.TextArrayOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.TextArrayOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceFields = try reader["SourceFields"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        value.highlightEnabled = try reader["HighlightEnabled"].readIfPresent()
-        value.analysisScheme = try reader["AnalysisScheme"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.LiteralArrayOptions {
-
-    static func write(value: CloudSearchClientTypes.LiteralArrayOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SourceFields"].write(value.sourceFields)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.LiteralArrayOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.LiteralArrayOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceFields = try reader["SourceFields"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.DoubleArrayOptions {
-
-    static func write(value: CloudSearchClientTypes.DoubleArrayOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SourceFields"].write(value.sourceFields)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DoubleArrayOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DoubleArrayOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceFields = try reader["SourceFields"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        var value = CloudSearchClientTypes.IndexFieldStatus()
+        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.IndexField.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
@@ -4050,131 +3998,6 @@ extension CloudSearchClientTypes.IntArrayOptions {
         value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
         value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
         value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.LatLonOptions {
-
-    static func write(value: CloudSearchClientTypes.LatLonOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SortEnabled"].write(value.sortEnabled)
-        try writer["SourceField"].write(value.sourceField)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.LatLonOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.LatLonOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceField = try reader["SourceField"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.DateOptions {
-
-    static func write(value: CloudSearchClientTypes.DateOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SortEnabled"].write(value.sortEnabled)
-        try writer["SourceField"].write(value.sourceField)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DateOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DateOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceField = try reader["SourceField"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.TextOptions {
-
-    static func write(value: CloudSearchClientTypes.TextOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AnalysisScheme"].write(value.analysisScheme)
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["HighlightEnabled"].write(value.highlightEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SortEnabled"].write(value.sortEnabled)
-        try writer["SourceField"].write(value.sourceField)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.TextOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.TextOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceField = try reader["SourceField"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
-        value.highlightEnabled = try reader["HighlightEnabled"].readIfPresent()
-        value.analysisScheme = try reader["AnalysisScheme"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.LiteralOptions {
-
-    static func write(value: CloudSearchClientTypes.LiteralOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SortEnabled"].write(value.sortEnabled)
-        try writer["SourceField"].write(value.sourceField)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.LiteralOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.LiteralOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceField = try reader["SourceField"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.DoubleOptions {
-
-    static func write(value: CloudSearchClientTypes.DoubleOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultValue"].write(value.defaultValue)
-        try writer["FacetEnabled"].write(value.facetEnabled)
-        try writer["ReturnEnabled"].write(value.returnEnabled)
-        try writer["SearchEnabled"].write(value.searchEnabled)
-        try writer["SortEnabled"].write(value.sortEnabled)
-        try writer["SourceField"].write(value.sourceField)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DoubleOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DoubleOptions()
-        value.defaultValue = try reader["DefaultValue"].readIfPresent()
-        value.sourceField = try reader["SourceField"].readIfPresent()
-        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
-        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
-        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
-        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
         return value
     }
 }
@@ -4204,99 +4027,100 @@ extension CloudSearchClientTypes.IntOptions {
     }
 }
 
-extension CloudSearchClientTypes.SuggesterStatus {
+extension CloudSearchClientTypes.LatLonOptions {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.SuggesterStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.SuggesterStatus()
-        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.Suggester.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.Suggester {
-
-    static func write(value: CloudSearchClientTypes.Suggester?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: CloudSearchClientTypes.LatLonOptions?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["DocumentSuggesterOptions"].write(value.documentSuggesterOptions, with: CloudSearchClientTypes.DocumentSuggesterOptions.write(value:to:))
-        try writer["SuggesterName"].write(value.suggesterName)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.Suggester {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.Suggester()
-        value.suggesterName = try reader["SuggesterName"].readIfPresent() ?? ""
-        value.documentSuggesterOptions = try reader["DocumentSuggesterOptions"].readIfPresent(with: CloudSearchClientTypes.DocumentSuggesterOptions.read(from:))
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.DocumentSuggesterOptions {
-
-    static func write(value: CloudSearchClientTypes.DocumentSuggesterOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["FuzzyMatching"].write(value.fuzzyMatching)
-        try writer["SortExpression"].write(value.sortExpression)
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SortEnabled"].write(value.sortEnabled)
         try writer["SourceField"].write(value.sourceField)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DocumentSuggesterOptions {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.LatLonOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DocumentSuggesterOptions()
-        value.sourceField = try reader["SourceField"].readIfPresent() ?? ""
-        value.fuzzyMatching = try reader["FuzzyMatching"].readIfPresent()
-        value.sortExpression = try reader["SortExpression"].readIfPresent()
+        var value = CloudSearchClientTypes.LatLonOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceField = try reader["SourceField"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
         return value
     }
 }
 
-extension CloudSearchClientTypes.AvailabilityOptionsStatus {
+extension CloudSearchClientTypes.Limits {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AvailabilityOptionsStatus {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.Limits {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.AvailabilityOptionsStatus()
-        value.options = try reader["Options"].readIfPresent() ?? false
-        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        var value = CloudSearchClientTypes.Limits()
+        value.maximumReplicationCount = try reader["MaximumReplicationCount"].readIfPresent() ?? 0
+        value.maximumPartitionCount = try reader["MaximumPartitionCount"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension CloudSearchClientTypes.DomainEndpointOptionsStatus {
+extension CloudSearchClientTypes.LiteralArrayOptions {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DomainEndpointOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DomainEndpointOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.DomainEndpointOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension CloudSearchClientTypes.DomainEndpointOptions {
-
-    static func write(value: CloudSearchClientTypes.DomainEndpointOptions?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: CloudSearchClientTypes.LiteralArrayOptions?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["EnforceHTTPS"].write(value.enforceHTTPS)
-        try writer["TLSSecurityPolicy"].write(value.tlsSecurityPolicy)
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SourceFields"].write(value.sourceFields)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.DomainEndpointOptions {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.LiteralArrayOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.DomainEndpointOptions()
-        value.enforceHTTPS = try reader["EnforceHTTPS"].readIfPresent()
-        value.tlsSecurityPolicy = try reader["TLSSecurityPolicy"].readIfPresent()
+        var value = CloudSearchClientTypes.LiteralArrayOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceFields = try reader["SourceFields"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
         return value
     }
 }
 
-extension CloudSearchClientTypes.ScalingParametersStatus {
+extension CloudSearchClientTypes.LiteralOptions {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.ScalingParametersStatus {
+    static func write(value: CloudSearchClientTypes.LiteralOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["FacetEnabled"].write(value.facetEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SearchEnabled"].write(value.searchEnabled)
+        try writer["SortEnabled"].write(value.sortEnabled)
+        try writer["SourceField"].write(value.sourceField)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.LiteralOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.ScalingParametersStatus()
-        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.ScalingParameters.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        var value = CloudSearchClientTypes.LiteralOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceField = try reader["SourceField"].readIfPresent()
+        value.facetEnabled = try reader["FacetEnabled"].readIfPresent()
+        value.searchEnabled = try reader["SearchEnabled"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.OptionStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.OptionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.OptionStatus()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
         return value
     }
 }
@@ -4320,13 +4144,99 @@ extension CloudSearchClientTypes.ScalingParameters {
     }
 }
 
-extension CloudSearchClientTypes.AccessPoliciesStatus {
+extension CloudSearchClientTypes.ScalingParametersStatus {
 
-    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.AccessPoliciesStatus {
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.ScalingParametersStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchClientTypes.AccessPoliciesStatus()
-        value.options = try reader["Options"].readIfPresent() ?? ""
+        var value = CloudSearchClientTypes.ScalingParametersStatus()
+        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.ScalingParameters.read(from:))
         value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.ServiceEndpoint {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.ServiceEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.ServiceEndpoint()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.Suggester {
+
+    static func write(value: CloudSearchClientTypes.Suggester?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DocumentSuggesterOptions"].write(value.documentSuggesterOptions, with: CloudSearchClientTypes.DocumentSuggesterOptions.write(value:to:))
+        try writer["SuggesterName"].write(value.suggesterName)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.Suggester {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.Suggester()
+        value.suggesterName = try reader["SuggesterName"].readIfPresent() ?? ""
+        value.documentSuggesterOptions = try reader["DocumentSuggesterOptions"].readIfPresent(with: CloudSearchClientTypes.DocumentSuggesterOptions.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.SuggesterStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.SuggesterStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.SuggesterStatus()
+        value.options = try reader["Options"].readIfPresent(with: CloudSearchClientTypes.Suggester.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: CloudSearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.TextArrayOptions {
+
+    static func write(value: CloudSearchClientTypes.TextArrayOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AnalysisScheme"].write(value.analysisScheme)
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["HighlightEnabled"].write(value.highlightEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SourceFields"].write(value.sourceFields)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.TextArrayOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.TextArrayOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceFields = try reader["SourceFields"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        value.highlightEnabled = try reader["HighlightEnabled"].readIfPresent()
+        value.analysisScheme = try reader["AnalysisScheme"].readIfPresent()
+        return value
+    }
+}
+
+extension CloudSearchClientTypes.TextOptions {
+
+    static func write(value: CloudSearchClientTypes.TextOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AnalysisScheme"].write(value.analysisScheme)
+        try writer["DefaultValue"].write(value.defaultValue)
+        try writer["HighlightEnabled"].write(value.highlightEnabled)
+        try writer["ReturnEnabled"].write(value.returnEnabled)
+        try writer["SortEnabled"].write(value.sortEnabled)
+        try writer["SourceField"].write(value.sourceField)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> CloudSearchClientTypes.TextOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchClientTypes.TextOptions()
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.sourceField = try reader["SourceField"].readIfPresent()
+        value.returnEnabled = try reader["ReturnEnabled"].readIfPresent()
+        value.sortEnabled = try reader["SortEnabled"].readIfPresent()
+        value.highlightEnabled = try reader["HighlightEnabled"].readIfPresent()
+        value.analysisScheme = try reader["AnalysisScheme"].readIfPresent()
         return value
     }
 }

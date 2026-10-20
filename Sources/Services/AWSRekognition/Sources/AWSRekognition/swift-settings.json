@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.rekognition#RekognitionService",
+    "modelPath": "codegen/sdk-codegen/aws-models/rekognition.json"
+}

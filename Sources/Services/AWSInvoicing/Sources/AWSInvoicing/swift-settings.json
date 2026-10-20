@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.invoicing#Invoicing",
+    "modelPath": "codegen/sdk-codegen/aws-models/invoicing.json"
+}

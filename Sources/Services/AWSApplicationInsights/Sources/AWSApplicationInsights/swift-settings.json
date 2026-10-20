@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.applicationinsights#EC2WindowsBarleyService",
+    "modelPath": "codegen/sdk-codegen/aws-models/application-insights.json"
+}

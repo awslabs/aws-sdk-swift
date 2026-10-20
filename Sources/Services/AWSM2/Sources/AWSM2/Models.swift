@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
@@ -35,9 +35,9 @@ public struct GetSignedBluinsightsUrlInput: Swift.Sendable {
 }
 
 /// The account or role doesn't have the right permissions to make the request.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -47,14 +47,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -79,8 +78,7 @@ extension M2ClientTypes {
             length: Swift.Int = 0,
             name: Swift.String? = nil,
             offset: Swift.Int = 0
-        )
-        {
+        ) {
             self.allowDuplicates = allowDuplicates
             self.length = length
             self.name = name
@@ -90,9 +88,9 @@ extension M2ClientTypes {
 }
 
 /// The parameters provided in the request conflict with existing resources.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the conflicting resource.
@@ -106,16 +104,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -123,9 +120,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An unexpected error occurred during the processing of the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The number of seconds to wait before retrying the request.
@@ -137,24 +134,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The specified resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the missing resource.
@@ -168,16 +164,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -185,9 +180,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The number of requests made exceeds the limit.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the throttled request.
@@ -203,17 +198,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -235,8 +229,7 @@ extension M2ClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -285,9 +278,9 @@ extension M2ClientTypes {
 }
 
 /// One or more parameters provided in the request is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The list of fields that failed service validation.
         public internal(set) var fieldList: [M2ClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -301,16 +294,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [M2ClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: M2ClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -331,8 +323,7 @@ public struct CancelBatchJobExecutionInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         authSecretsManagerArn: Swift.String? = nil,
         executionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authSecretsManagerArn = authSecretsManagerArn
         self.executionId = executionId
@@ -345,9 +336,9 @@ public struct CancelBatchJobExecutionOutput: Swift.Sendable {
 }
 
 /// One or more quotas for Amazon Web Services Mainframe Modernization exceeds the limit.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the exceeded quota.
@@ -365,9 +356,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -375,8 +366,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -456,8 +446,7 @@ public struct CreateApplicationInput: Swift.Sendable {
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.definition = definition
         self.description = description
@@ -484,11 +473,90 @@ public struct CreateApplicationOutput: Swift.Sendable {
         applicationArn: Swift.String? = nil,
         applicationId: Swift.String? = nil,
         applicationVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.applicationId = applicationId
         self.applicationVersion = applicationVersion
+    }
+}
+
+extension M2ClientTypes {
+
+    /// Defines an external storage location.
+    public enum ExternalLocation: Swift.Sendable {
+        /// The URI of the Amazon S3 bucket.
+        case s3location(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension M2ClientTypes {
+
+    /// Identifies a specific data set to export from an external location.
+    public struct DataSetExportItem: Swift.Sendable {
+        /// The data set.
+        /// This member is required.
+        public var datasetName: Swift.String?
+        /// The location of the data set.
+        /// This member is required.
+        public var externalLocation: M2ClientTypes.ExternalLocation?
+
+        public init(
+            datasetName: Swift.String? = nil,
+            externalLocation: M2ClientTypes.ExternalLocation? = nil
+        ) {
+            self.datasetName = datasetName
+            self.externalLocation = externalLocation
+        }
+    }
+}
+
+extension M2ClientTypes {
+
+    /// Identifies one or more data sets you want to import with the [CreateDataSetExportTask] operation.
+    public enum DataSetExportConfig: Swift.Sendable {
+        /// The Amazon S3 location of the data sets.
+        case s3location(Swift.String)
+        /// The data sets.
+        case datasets([M2ClientTypes.DataSetExportItem])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateDataSetExportTaskInput: Swift.Sendable {
+    /// The unique identifier of the application for which you want to export data sets.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// Unique, case-sensitive identifier you provide to ensure the idempotency of the request to create a data set export. The service generates the clientToken when the API call is triggered. The token expires after one hour, so if you retry the API within this timeframe with the same clientToken, you will get the same response. The service also handles deleting the clientToken after it expires.
+    public var clientToken: Swift.String?
+    /// The data set export task configuration.
+    /// This member is required.
+    public var exportConfig: M2ClientTypes.DataSetExportConfig?
+    /// The identifier of a customer managed key.
+    public var kmsKeyId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        exportConfig: M2ClientTypes.DataSetExportConfig? = nil,
+        kmsKeyId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.clientToken = clientToken
+        self.exportConfig = exportConfig
+        self.kmsKeyId = kmsKeyId
+    }
+}
+
+public struct CreateDataSetExportTaskOutput: Swift.Sendable {
+    /// The task identifier. This operation is asynchronous. Use this identifier with the [GetDataSetExportTask] operation to obtain the status of this task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        taskId: Swift.String? = nil
+    ) {
+        self.taskId = taskId
     }
 }
 
@@ -504,8 +572,7 @@ extension M2ClientTypes {
         public init(
             limit: Swift.Int = 0,
             rollDisposition: Swift.String? = nil
-        )
-        {
+        ) {
             self.limit = limit
             self.rollDisposition = rollDisposition
         }
@@ -529,8 +596,7 @@ extension M2ClientTypes {
             encoding: Swift.String? = nil,
             format: Swift.String? = nil,
             memberFileExtensions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.encoding = encoding
             self.format = format
             self.memberFileExtensions = memberFileExtensions
@@ -551,8 +617,7 @@ extension M2ClientTypes {
         public init(
             encoding: Swift.String? = nil,
             format: Swift.String? = nil
-        )
-        {
+        ) {
             self.encoding = encoding
             self.format = format
         }
@@ -576,8 +641,7 @@ extension M2ClientTypes {
             length: Swift.Int = 0,
             name: Swift.String? = nil,
             offset: Swift.Int = 0
-        )
-        {
+        ) {
             self.length = length
             self.name = name
             self.offset = offset
@@ -607,8 +671,7 @@ extension M2ClientTypes {
             encoding: Swift.String? = nil,
             format: Swift.String? = nil,
             primaryKey: M2ClientTypes.PrimaryKey? = nil
-        )
-        {
+        ) {
             self.alternateKeys = alternateKeys
             self.compressed = compressed
             self.encoding = encoding
@@ -648,8 +711,7 @@ extension M2ClientTypes {
         public init(
             max: Swift.Int = 0,
             min: Swift.Int = 0
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -680,24 +742,13 @@ extension M2ClientTypes {
             recordLength: M2ClientTypes.RecordLength? = nil,
             relativePath: Swift.String? = nil,
             storageType: Swift.String? = nil
-        )
-        {
+        ) {
             self.datasetName = datasetName
             self.datasetOrg = datasetOrg
             self.recordLength = recordLength
             self.relativePath = relativePath
             self.storageType = storageType
         }
-    }
-}
-
-extension M2ClientTypes {
-
-    /// Defines an external storage location.
-    public enum ExternalLocation: Swift.Sendable {
-        /// The URI of the Amazon S3 bucket.
-        case s3location(Swift.String)
-        case sdkUnknown(Swift.String)
     }
 }
 
@@ -715,8 +766,7 @@ extension M2ClientTypes {
         public init(
             dataSet: M2ClientTypes.DataSet? = nil,
             externalLocation: M2ClientTypes.ExternalLocation? = nil
-        )
-        {
+        ) {
             self.dataSet = dataSet
             self.externalLocation = externalLocation
         }
@@ -749,8 +799,7 @@ public struct CreateDataSetImportTaskInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         importConfig: M2ClientTypes.DataSetImportConfig? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.clientToken = clientToken
         self.importConfig = importConfig
@@ -764,8 +813,7 @@ public struct CreateDataSetImportTaskOutput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -788,8 +836,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         applicationVersion: Swift.Int? = nil,
         clientToken: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.applicationVersion = applicationVersion
         self.clientToken = clientToken
@@ -804,8 +851,7 @@ public struct CreateDeploymentOutput: Swift.Sendable {
 
     public init(
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
     }
 }
@@ -817,8 +863,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -839,8 +884,7 @@ public struct DeleteApplicationFromEnvironmentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.environmentId = environmentId
     }
@@ -858,8 +902,7 @@ public struct GetApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -916,8 +959,7 @@ extension M2ClientTypes {
             applicationVersion: Swift.Int? = nil,
             status: M2ClientTypes.DeploymentLifecycle? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationVersion = applicationVersion
             self.status = status
             self.statusReason = statusReason
@@ -978,8 +1020,7 @@ extension M2ClientTypes {
             creationTime: Foundation.Date? = nil,
             status: M2ClientTypes.ApplicationVersionLifecycle? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationVersion = applicationVersion
             self.creationTime = creationTime
             self.status = status
@@ -1002,8 +1043,7 @@ extension M2ClientTypes {
         public init(
             logGroupName: Swift.String? = nil,
             logType: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupName = logGroupName
             self.logType = logType
         }
@@ -1136,8 +1176,7 @@ public struct GetApplicationOutput: Swift.Sendable {
         statusReason: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetGroupArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.applicationId = applicationId
         self.creationTime = creationTime
@@ -1172,8 +1211,7 @@ public struct GetApplicationVersionInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         applicationVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.applicationVersion = applicationVersion
     }
@@ -1208,8 +1246,7 @@ public struct GetApplicationVersionOutput: Swift.Sendable {
         name: Swift.String? = nil,
         status: M2ClientTypes.ApplicationVersionLifecycle? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationVersion = applicationVersion
         self.creationTime = creationTime
         self.definitionContent = definitionContent
@@ -1231,8 +1268,7 @@ public struct GetBatchJobExecutionInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         executionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.executionId = executionId
     }
@@ -1251,8 +1287,7 @@ extension M2ClientTypes {
         public init(
             fileName: Swift.String? = nil,
             folderPath: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileName = fileName
             self.folderPath = folderPath
         }
@@ -1268,6 +1303,10 @@ extension M2ClientTypes {
         /// The step name that a batch job was restarted from.
         /// This member is required.
         public var fromStep: Swift.String?
+        /// The step-level checkpoint timestamp (creation or last modification) for an Amazon Web Services Blu Age application batch job.
+        public var skip: Swift.Bool?
+        /// Skip selected step and issue a restart from immediate successor step for an Amazon Web Services Blu Age application batch job.
+        public var stepCheckpoint: Swift.Int?
         /// The procedure step name that a batch job was restarted to.
         public var toProcStep: Swift.String?
         /// The step name that a batch job was restarted to.
@@ -1276,12 +1315,15 @@ extension M2ClientTypes {
         public init(
             fromProcStep: Swift.String? = nil,
             fromStep: Swift.String? = nil,
+            skip: Swift.Bool? = nil,
+            stepCheckpoint: Swift.Int? = nil,
             toProcStep: Swift.String? = nil,
             toStep: Swift.String? = nil
-        )
-        {
+        ) {
             self.fromProcStep = fromProcStep
             self.fromStep = fromStep
+            self.skip = skip
+            self.stepCheckpoint = stepCheckpoint
             self.toProcStep = toProcStep
             self.toStep = toStep
         }
@@ -1302,8 +1344,7 @@ extension M2ClientTypes {
         public init(
             executionId: Swift.String? = nil,
             jobStepRestartMarker: M2ClientTypes.JobStepRestartMarker? = nil
-        )
-        {
+        ) {
             self.executionId = executionId
             self.jobStepRestartMarker = jobStepRestartMarker
         }
@@ -1339,8 +1380,7 @@ extension M2ClientTypes {
             bucket: Swift.String? = nil,
             identifier: M2ClientTypes.JobIdentifier? = nil,
             keyPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.identifier = identifier
             self.keyPrefix = keyPrefix
@@ -1358,8 +1398,7 @@ extension M2ClientTypes {
 
         public init(
             scriptName: Swift.String? = nil
-        )
-        {
+        ) {
             self.scriptName = scriptName
         }
     }
@@ -1512,8 +1551,7 @@ public struct GetBatchJobExecutionOutput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         status: M2ClientTypes.BatchJobExecutionStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.batchJobIdentifier = batchJobIdentifier
         self.endTime = endTime
@@ -1531,9 +1569,9 @@ public struct GetBatchJobExecutionOutput: Swift.Sendable {
 }
 
 /// Failed to connect to server, or didn’t receive response within expected time period.
-public struct ExecutionTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ExecutionTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1543,22 +1581,21 @@ public struct ExecutionTimeoutException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Server cannot process the request at the moment.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1568,14 +1605,13 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1591,8 +1627,7 @@ public struct GetDataSetDetailsInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         dataSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.dataSetName = dataSetName
     }
@@ -1610,8 +1645,7 @@ extension M2ClientTypes {
         public init(
             limit: Swift.Int = 0,
             rollDisposition: Swift.String? = nil
-        )
-        {
+        ) {
             self.limit = limit
             self.rollDisposition = rollDisposition
         }
@@ -1632,8 +1666,7 @@ extension M2ClientTypes {
         public init(
             encoding: Swift.String? = nil,
             format: Swift.String? = nil
-        )
-        {
+        ) {
             self.encoding = encoding
             self.format = format
         }
@@ -1654,8 +1687,7 @@ extension M2ClientTypes {
         public init(
             encoding: Swift.String? = nil,
             format: Swift.String? = nil
-        )
-        {
+        ) {
             self.encoding = encoding
             self.format = format
         }
@@ -1681,13 +1713,12 @@ extension M2ClientTypes {
 
         public init(
             alternateKeys: [M2ClientTypes.AlternateKey]? = nil,
-            cacheAtStartup: Swift.Bool? = false,
-            compressed: Swift.Bool? = false,
+            cacheAtStartup: Swift.Bool? = nil,
+            compressed: Swift.Bool? = nil,
             encoding: Swift.String? = nil,
             primaryKey: M2ClientTypes.PrimaryKey? = nil,
             recordFormat: Swift.String? = nil
-        )
-        {
+        ) {
             self.alternateKeys = alternateKeys
             self.cacheAtStartup = cacheAtStartup
             self.compressed = compressed
@@ -1736,7 +1767,7 @@ public struct GetDataSetDetailsOutput: Swift.Sendable {
     public var recordLength: Swift.Int?
 
     public init(
-        blocksize: Swift.Int? = 0,
+        blocksize: Swift.Int? = nil,
         creationTime: Foundation.Date? = nil,
         dataSetName: Swift.String? = nil,
         dataSetOrg: M2ClientTypes.DatasetDetailOrgAttributes? = nil,
@@ -1744,9 +1775,8 @@ public struct GetDataSetDetailsOutput: Swift.Sendable {
         lastReferencedTime: Foundation.Date? = nil,
         lastUpdatedTime: Foundation.Date? = nil,
         location: Swift.String? = nil,
-        recordLength: Swift.Int? = 0
-    )
-    {
+        recordLength: Swift.Int? = nil
+    ) {
         self.blocksize = blocksize
         self.creationTime = creationTime
         self.dataSetName = dataSetName
@@ -1759,19 +1789,18 @@ public struct GetDataSetDetailsOutput: Swift.Sendable {
     }
 }
 
-public struct GetDataSetImportTaskInput: Swift.Sendable {
+public struct GetDataSetExportTaskInput: Swift.Sendable {
     /// The application identifier.
     /// This member is required.
     public var applicationId: Swift.String?
-    /// The task identifier returned by the [CreateDataSetImportTask] operation.
+    /// The task identifier returned by the [CreateDataSetExportTask] operation.
     /// This member is required.
     public var taskId: Swift.String?
 
     public init(
         applicationId: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.taskId = taskId
     }
@@ -1814,6 +1843,88 @@ extension M2ClientTypes {
 
 extension M2ClientTypes {
 
+    /// Represents a summary of data set exports.
+    public struct DataSetExportSummary: Swift.Sendable {
+        /// The number of data set exports that have failed.
+        /// This member is required.
+        public var failed: Swift.Int
+        /// The number of data set exports that are in progress.
+        /// This member is required.
+        public var inProgress: Swift.Int
+        /// The number of data set exports that are pending.
+        /// This member is required.
+        public var pending: Swift.Int
+        /// The number of data set exports that have succeeded.
+        /// This member is required.
+        public var succeeded: Swift.Int
+        /// The total number of data set exports.
+        /// This member is required.
+        public var total: Swift.Int
+
+        public init(
+            failed: Swift.Int = 0,
+            inProgress: Swift.Int = 0,
+            pending: Swift.Int = 0,
+            succeeded: Swift.Int = 0,
+            total: Swift.Int = 0
+        ) {
+            self.failed = failed
+            self.inProgress = inProgress
+            self.pending = pending
+            self.succeeded = succeeded
+            self.total = total
+        }
+    }
+}
+
+public struct GetDataSetExportTaskOutput: Swift.Sendable {
+    /// The identifier of a customer managed key used for exported data set encryption.
+    public var kmsKeyArn: Swift.String?
+    /// The status of the task.
+    /// This member is required.
+    public var status: M2ClientTypes.DataSetTaskLifecycle?
+    /// If dataset export failed, the failure reason will show here.
+    public var statusReason: Swift.String?
+    /// A summary of the status of the task.
+    public var summary: M2ClientTypes.DataSetExportSummary?
+    /// The task identifier.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        kmsKeyArn: Swift.String? = nil,
+        status: M2ClientTypes.DataSetTaskLifecycle? = nil,
+        statusReason: Swift.String? = nil,
+        summary: M2ClientTypes.DataSetExportSummary? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.kmsKeyArn = kmsKeyArn
+        self.status = status
+        self.statusReason = statusReason
+        self.summary = summary
+        self.taskId = taskId
+    }
+}
+
+public struct GetDataSetImportTaskInput: Swift.Sendable {
+    /// The application identifier.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The task identifier returned by the [CreateDataSetImportTask] operation.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.taskId = taskId
+    }
+}
+
+extension M2ClientTypes {
+
     /// Represents a summary of data set imports.
     public struct DataSetImportSummary: Swift.Sendable {
         /// The number of data set imports that have failed.
@@ -1838,8 +1949,7 @@ extension M2ClientTypes {
             pending: Swift.Int = 0,
             succeeded: Swift.Int = 0,
             total: Swift.Int = 0
-        )
-        {
+        ) {
             self.failed = failed
             self.inProgress = inProgress
             self.pending = pending
@@ -1863,8 +1973,7 @@ public struct GetDataSetImportTaskOutput: Swift.Sendable {
         status: M2ClientTypes.DataSetTaskLifecycle? = nil,
         summary: M2ClientTypes.DataSetImportSummary? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.summary = summary
         self.taskId = taskId
@@ -1882,8 +1991,7 @@ public struct GetDeploymentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         deploymentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.deploymentId = deploymentId
     }
@@ -1919,8 +2027,7 @@ public struct GetDeploymentOutput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         status: M2ClientTypes.DeploymentLifecycle? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.applicationVersion = applicationVersion
         self.creationTime = creationTime
@@ -1946,8 +2053,7 @@ public struct ListApplicationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         names: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.maxResults = maxResults
         self.names = names
@@ -2036,8 +2142,7 @@ extension M2ClientTypes {
             roleArn: Swift.String? = nil,
             status: M2ClientTypes.ApplicationLifecycle? = nil,
             versionStatus: M2ClientTypes.ApplicationVersionLifecycle? = nil
-        )
-        {
+        ) {
             self.applicationArn = applicationArn
             self.applicationId = applicationId
             self.applicationVersion = applicationVersion
@@ -2065,8 +2170,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applications: [M2ClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applications = applications
         self.nextToken = nextToken
     }
@@ -2085,8 +2189,7 @@ public struct ListApplicationVersionsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2103,8 +2206,7 @@ public struct ListApplicationVersionsOutput: Swift.Sendable {
     public init(
         applicationVersions: [M2ClientTypes.ApplicationVersionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationVersions = applicationVersions
         self.nextToken = nextToken
     }
@@ -2126,8 +2228,7 @@ public struct ListBatchJobDefinitionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         `prefix`: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2148,8 +2249,7 @@ extension M2ClientTypes {
         public init(
             fileName: Swift.String? = nil,
             folderPath: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileName = fileName
             self.folderPath = folderPath
         }
@@ -2166,8 +2266,7 @@ extension M2ClientTypes {
 
         public init(
             scriptName: Swift.String? = nil
-        )
-        {
+        ) {
             self.scriptName = scriptName
         }
     }
@@ -2195,8 +2294,7 @@ public struct ListBatchJobDefinitionsOutput: Swift.Sendable {
     public init(
         batchJobDefinitions: [M2ClientTypes.BatchJobDefinition]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.batchJobDefinitions = batchJobDefinitions
         self.nextToken = nextToken
     }
@@ -2230,8 +2328,7 @@ public struct ListBatchJobExecutionsInput: Swift.Sendable {
         startedAfter: Foundation.Date? = nil,
         startedBefore: Foundation.Date? = nil,
         status: M2ClientTypes.BatchJobExecutionStatus? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.executionIds = executionIds
         self.jobName = jobName
@@ -2283,8 +2380,7 @@ extension M2ClientTypes {
             returnCode: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             status: M2ClientTypes.BatchJobExecutionStatus? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.batchJobIdentifier = batchJobIdentifier
             self.endTime = endTime
@@ -2309,8 +2405,7 @@ public struct ListBatchJobExecutionsOutput: Swift.Sendable {
     public init(
         batchJobExecutions: [M2ClientTypes.BatchJobExecutionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.batchJobExecutions = batchJobExecutions
         self.nextToken = nextToken
     }
@@ -2330,8 +2425,7 @@ public struct ListBatchJobRestartPointsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         authSecretsManagerArn: Swift.String? = nil,
         executionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authSecretsManagerArn = authSecretsManagerArn
         self.executionId = executionId
@@ -2346,6 +2440,12 @@ extension M2ClientTypes {
         public var procStepName: Swift.String?
         /// The number of a procedure step.
         public var procStepNumber: Swift.Int
+        /// A registered step-level checkpoint identifier that can be used for restarting an Amazon Web Services Blu Age application batch job.
+        public var stepCheckpoint: Swift.Int?
+        /// The step-level checkpoint status for an Amazon Web Services Blu Age application batch job.
+        public var stepCheckpointStatus: Swift.String?
+        /// The step-level checkpoint status for an Amazon Web Services Blu Age application batch job.
+        public var stepCheckpointTime: Foundation.Date?
         /// The condition code of a step.
         public var stepCondCode: Swift.String?
         /// The name of a step.
@@ -2358,14 +2458,19 @@ extension M2ClientTypes {
         public init(
             procStepName: Swift.String? = nil,
             procStepNumber: Swift.Int = 0,
+            stepCheckpoint: Swift.Int? = nil,
+            stepCheckpointStatus: Swift.String? = nil,
+            stepCheckpointTime: Foundation.Date? = nil,
             stepCondCode: Swift.String? = nil,
             stepName: Swift.String? = nil,
             stepNumber: Swift.Int = 0,
             stepRestartable: Swift.Bool = false
-        )
-        {
+        ) {
             self.procStepName = procStepName
             self.procStepNumber = procStepNumber
+            self.stepCheckpoint = stepCheckpoint
+            self.stepCheckpointStatus = stepCheckpointStatus
+            self.stepCheckpointTime = stepCheckpointTime
             self.stepCondCode = stepCondCode
             self.stepName = stepName
             self.stepNumber = stepNumber
@@ -2380,9 +2485,74 @@ public struct ListBatchJobRestartPointsOutput: Swift.Sendable {
 
     public init(
         batchJobSteps: [M2ClientTypes.JobStep]? = nil
-    )
-    {
+    ) {
         self.batchJobSteps = batchJobSteps
+    }
+}
+
+public struct ListDataSetExportHistoryInput: Swift.Sendable {
+    /// The unique identifier of the application.
+    /// This member is required.
+    public var applicationId: Swift.String?
+    /// The maximum number of objects to return.
+    public var maxResults: Swift.Int?
+    /// A pagination token returned from a previous call to this operation. This specifies the next item to return. To return to the beginning of the list, exclude this parameter.
+    public var nextToken: Swift.String?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.applicationId = applicationId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension M2ClientTypes {
+
+    /// Contains information about a data set export task.
+    public struct DataSetExportTask: Swift.Sendable {
+        /// The status of the data set export task.
+        /// This member is required.
+        public var status: M2ClientTypes.DataSetTaskLifecycle?
+        /// If dataset exports failed, the failure reason will show here.
+        public var statusReason: Swift.String?
+        /// A summary of the data set export task.
+        /// This member is required.
+        public var summary: M2ClientTypes.DataSetExportSummary?
+        /// The identifier of the data set export task.
+        /// This member is required.
+        public var taskId: Swift.String?
+
+        public init(
+            status: M2ClientTypes.DataSetTaskLifecycle? = nil,
+            statusReason: Swift.String? = nil,
+            summary: M2ClientTypes.DataSetExportSummary? = nil,
+            taskId: Swift.String? = nil
+        ) {
+            self.status = status
+            self.statusReason = statusReason
+            self.summary = summary
+            self.taskId = taskId
+        }
+    }
+}
+
+public struct ListDataSetExportHistoryOutput: Swift.Sendable {
+    /// The data set export tasks.
+    /// This member is required.
+    public var dataSetExportTasks: [M2ClientTypes.DataSetExportTask]?
+    /// If there are more items to return, this contains a token that is passed to a subsequent call to this operation to retrieve the next set of items.
+    public var nextToken: Swift.String?
+
+    public init(
+        dataSetExportTasks: [M2ClientTypes.DataSetExportTask]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dataSetExportTasks = dataSetExportTasks
+        self.nextToken = nextToken
     }
 }
 
@@ -2399,8 +2569,7 @@ public struct ListDataSetImportHistoryInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2428,8 +2597,7 @@ extension M2ClientTypes {
             statusReason: Swift.String? = nil,
             summary: M2ClientTypes.DataSetImportSummary? = nil,
             taskId: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.statusReason = statusReason
             self.summary = summary
@@ -2448,8 +2616,7 @@ public struct ListDataSetImportHistoryOutput: Swift.Sendable {
     public init(
         dataSetImportTasks: [M2ClientTypes.DataSetImportTask]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSetImportTasks = dataSetImportTasks
         self.nextToken = nextToken
     }
@@ -2474,8 +2641,7 @@ public struct ListDataSetsInput: Swift.Sendable {
         nameFilter: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         `prefix`: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nameFilter = nameFilter
@@ -2509,8 +2675,7 @@ extension M2ClientTypes {
             format: Swift.String? = nil,
             lastReferencedTime: Foundation.Date? = nil,
             lastUpdatedTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.dataSetName = dataSetName
             self.dataSetOrg = dataSetOrg
@@ -2531,8 +2696,7 @@ public struct ListDataSetsOutput: Swift.Sendable {
     public init(
         dataSets: [M2ClientTypes.DataSetSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSets = dataSets
         self.nextToken = nextToken
     }
@@ -2551,8 +2715,7 @@ public struct ListDeploymentsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2592,8 +2755,7 @@ extension M2ClientTypes {
             environmentId: Swift.String? = nil,
             status: M2ClientTypes.DeploymentLifecycle? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.applicationVersion = applicationVersion
             self.creationTime = creationTime
@@ -2615,8 +2777,7 @@ public struct ListDeploymentsOutput: Swift.Sendable {
     public init(
         deployments: [M2ClientTypes.DeploymentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.deployments = deployments
         self.nextToken = nextToken
     }
@@ -2629,8 +2790,7 @@ public struct StartApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -2657,8 +2817,7 @@ public struct StartBatchJobInput: Swift.Sendable {
         authSecretsManagerArn: Swift.String? = nil,
         batchJobIdentifier: M2ClientTypes.BatchJobIdentifier? = nil,
         jobParams: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.authSecretsManagerArn = authSecretsManagerArn
         self.batchJobIdentifier = batchJobIdentifier
@@ -2673,8 +2832,7 @@ public struct StartBatchJobOutput: Swift.Sendable {
 
     public init(
         executionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionId = executionId
     }
 }
@@ -2689,8 +2847,7 @@ public struct StopApplicationInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         forceStop: Swift.Bool = false
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.forceStop = forceStop
     }
@@ -2718,8 +2875,7 @@ public struct UpdateApplicationInput: Swift.Sendable {
         currentApplicationVersion: Swift.Int? = nil,
         definition: M2ClientTypes.Definition? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.currentApplicationVersion = currentApplicationVersion
         self.definition = definition
@@ -2734,8 +2890,7 @@ public struct UpdateApplicationOutput: Swift.Sendable {
 
     public init(
         applicationVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.applicationVersion = applicationVersion
     }
 }
@@ -2750,9 +2905,37 @@ extension M2ClientTypes {
 
         public init(
             desiredCapacity: Swift.Int? = nil
-        )
-        {
+        ) {
             self.desiredCapacity = desiredCapacity
+        }
+    }
+}
+
+extension M2ClientTypes {
+
+    public enum NetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dual
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkType] {
+            return [
+                .dual,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dual: return "dual"
+            case .ipv4: return "ipv4"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2771,8 +2954,7 @@ extension M2ClientTypes {
         public init(
             fileSystemId: Swift.String? = nil,
             mountPoint: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileSystemId = fileSystemId
             self.mountPoint = mountPoint
         }
@@ -2793,8 +2975,7 @@ extension M2ClientTypes {
         public init(
             fileSystemId: Swift.String? = nil,
             mountPoint: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileSystemId = fileSystemId
             self.mountPoint = mountPoint
         }
@@ -2833,6 +3014,8 @@ public struct CreateEnvironmentInput: Swift.Sendable {
     /// The name of the runtime environment. Must be unique within the account.
     /// This member is required.
     public var name: Swift.String?
+    /// The network type required for the runtime environment.
+    public var networkType: M2ClientTypes.NetworkType?
     /// Configures the maintenance window that you want for the runtime environment. The maintenance window must have the format ddd:hh24:mi-ddd:hh24:mi and must be less than 24 hours. The following two examples are valid maintenance windows: sun:23:45-mon:00:15 or sat:01:00-sat:03:00. If you do not provide a value, a random system-generated value will be assigned.
     public var preferredMaintenanceWindow: Swift.String?
     /// Specifies whether the runtime environment is publicly accessible.
@@ -2855,14 +3038,14 @@ public struct CreateEnvironmentInput: Swift.Sendable {
         instanceType: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
+        networkType: M2ClientTypes.NetworkType? = nil,
         preferredMaintenanceWindow: Swift.String? = nil,
         publiclyAccessible: Swift.Bool = false,
         securityGroupIds: [Swift.String]? = nil,
         storageConfigurations: [M2ClientTypes.StorageConfiguration]? = nil,
         subnetIds: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.engineType = engineType
@@ -2871,6 +3054,7 @@ public struct CreateEnvironmentInput: Swift.Sendable {
         self.instanceType = instanceType
         self.kmsKeyId = kmsKeyId
         self.name = name
+        self.networkType = networkType
         self.preferredMaintenanceWindow = preferredMaintenanceWindow
         self.publiclyAccessible = publiclyAccessible
         self.securityGroupIds = securityGroupIds
@@ -2887,8 +3071,7 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -2900,8 +3083,7 @@ public struct DeleteEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -2918,8 +3100,7 @@ public struct GetEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -2936,8 +3117,7 @@ extension M2ClientTypes {
         public init(
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
         }
@@ -2956,8 +3136,7 @@ extension M2ClientTypes {
         public init(
             engineVersion: Swift.String? = nil,
             schedule: M2ClientTypes.MaintenanceSchedule? = nil
-        )
-        {
+        ) {
             self.engineVersion = engineVersion
             self.schedule = schedule
         }
@@ -3037,6 +3216,8 @@ public struct GetEnvironmentOutput: Swift.Sendable {
     /// The name of the runtime environment. Must be unique within the account.
     /// This member is required.
     public var name: Swift.String?
+    /// The network type supported by the runtime environment.
+    public var networkType: M2ClientTypes.NetworkType?
     /// Indicates the pending maintenance scheduled on this environment.
     public var pendingMaintenance: M2ClientTypes.PendingMaintenance?
     /// The maintenance window for the runtime environment. If you don't provide a value for the maintenance window, the service assigns a random value.
@@ -3075,6 +3256,7 @@ public struct GetEnvironmentOutput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         loadBalancerArn: Swift.String? = nil,
         name: Swift.String? = nil,
+        networkType: M2ClientTypes.NetworkType? = nil,
         pendingMaintenance: M2ClientTypes.PendingMaintenance? = nil,
         preferredMaintenanceWindow: Swift.String? = nil,
         publiclyAccessible: Swift.Bool = false,
@@ -3085,8 +3267,7 @@ public struct GetEnvironmentOutput: Swift.Sendable {
         subnetIds: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actualCapacity = actualCapacity
         self.creationTime = creationTime
         self.description = description
@@ -3099,6 +3280,7 @@ public struct GetEnvironmentOutput: Swift.Sendable {
         self.kmsKeyId = kmsKeyId
         self.loadBalancerArn = loadBalancerArn
         self.name = name
+        self.networkType = networkType
         self.pendingMaintenance = pendingMaintenance
         self.preferredMaintenanceWindow = preferredMaintenanceWindow
         self.publiclyAccessible = publiclyAccessible
@@ -3127,8 +3309,7 @@ public struct ListEnvironmentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         names: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.engineType = engineType
         self.maxResults = maxResults
         self.names = names
@@ -3161,6 +3342,8 @@ extension M2ClientTypes {
         /// The name of the runtime environment.
         /// This member is required.
         public var name: Swift.String?
+        /// The network type supported by the runtime environment.
+        public var networkType: M2ClientTypes.NetworkType?
         /// The status of the runtime environment
         /// This member is required.
         public var status: M2ClientTypes.EnvironmentLifecycle?
@@ -3173,9 +3356,9 @@ extension M2ClientTypes {
             environmentId: Swift.String? = nil,
             instanceType: Swift.String? = nil,
             name: Swift.String? = nil,
+            networkType: M2ClientTypes.NetworkType? = nil,
             status: M2ClientTypes.EnvironmentLifecycle? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.engineType = engineType
             self.engineVersion = engineVersion
@@ -3183,6 +3366,7 @@ extension M2ClientTypes {
             self.environmentId = environmentId
             self.instanceType = instanceType
             self.name = name
+            self.networkType = networkType
             self.status = status
         }
     }
@@ -3198,8 +3382,7 @@ public struct ListEnvironmentsOutput: Swift.Sendable {
     public init(
         environments: [M2ClientTypes.EnvironmentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environments = environments
         self.nextToken = nextToken
     }
@@ -3230,8 +3413,7 @@ public struct UpdateEnvironmentInput: Swift.Sendable {
         forceUpdate: Swift.Bool = false,
         instanceType: Swift.String? = nil,
         preferredMaintenanceWindow: Swift.String? = nil
-    )
-    {
+    ) {
         self.applyDuringMaintenanceWindow = applyDuringMaintenanceWindow
         self.desiredCapacity = desiredCapacity
         self.engineVersion = engineVersion
@@ -3249,8 +3431,7 @@ public struct UpdateEnvironmentOutput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -3262,8 +3443,7 @@ public struct GetSignedBluinsightsUrlOutput: Swift.Sendable {
 
     public init(
         signedBiUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.signedBiUrl = signedBiUrl
     }
 }
@@ -3280,8 +3460,7 @@ public struct ListEngineVersionsInput: Swift.Sendable {
         engineType: M2ClientTypes.EngineType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.engineType = engineType
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3302,8 +3481,7 @@ extension M2ClientTypes {
         public init(
             engineType: Swift.String? = nil,
             engineVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.engineType = engineType
             self.engineVersion = engineVersion
         }
@@ -3320,8 +3498,7 @@ public struct ListEngineVersionsOutput: Swift.Sendable {
     public init(
         engineVersions: [M2ClientTypes.EngineVersionsSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.engineVersions = engineVersions
         self.nextToken = nextToken
     }
@@ -3334,8 +3511,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3347,8 +3523,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3364,8 +3539,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3387,8 +3561,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3416,6 +3589,16 @@ extension CreateApplicationInput {
 
     static func urlPathProvider(_ value: CreateApplicationInput) -> Swift.String? {
         return "/applications"
+    }
+}
+
+extension CreateDataSetExportTaskInput {
+
+    static func urlPathProvider(_ value: CreateDataSetExportTaskInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataset-export-task"
     }
 }
 
@@ -3525,6 +3708,19 @@ extension GetDataSetDetailsInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/datasets/\(dataSetName.urlPercentEncoding())"
+    }
+}
+
+extension GetDataSetExportTaskInput {
+
+    static func urlPathProvider(_ value: GetDataSetExportTaskInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        guard let taskId = value.taskId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataset-export-tasks/\(taskId.urlPercentEncoding())"
     }
 }
 
@@ -3728,6 +3924,32 @@ extension ListBatchJobRestartPointsInput {
         if let authSecretsManagerArn = value.authSecretsManagerArn {
             let authSecretsManagerArnQueryItem = Smithy.URIQueryItem(name: "authSecretsManagerArn".urlPercentEncoding(), value: Swift.String(authSecretsManagerArn).urlPercentEncoding())
             items.append(authSecretsManagerArnQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDataSetExportHistoryInput {
+
+    static func urlPathProvider(_ value: ListDataSetExportHistoryInput) -> Swift.String? {
+        guard let applicationId = value.applicationId else {
+            return nil
+        }
+        return "/applications/\(applicationId.urlPercentEncoding())/dataset-export-tasks"
+    }
+}
+
+extension ListDataSetExportHistoryInput {
+
+    static func queryItemProvider(_ value: ListDataSetExportHistoryInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
         }
         return items
     }
@@ -3998,6 +4220,16 @@ extension CreateApplicationInput {
     }
 }
 
+extension CreateDataSetExportTaskInput {
+
+    static func write(value: CreateDataSetExportTaskInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["exportConfig"].write(value.exportConfig, with: M2ClientTypes.DataSetExportConfig.write(value:to:))
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+    }
+}
+
 extension CreateDataSetImportTaskInput {
 
     static func write(value: CreateDataSetImportTaskInput?, to writer: SmithyJSON.Writer) throws {
@@ -4029,6 +4261,7 @@ extension CreateEnvironmentInput {
         try writer["instanceType"].write(value.instanceType)
         try writer["kmsKeyId"].write(value.kmsKeyId)
         try writer["name"].write(value.name)
+        try writer["networkType"].write(value.networkType)
         try writer["preferredMaintenanceWindow"].write(value.preferredMaintenanceWindow)
         try writer["publiclyAccessible"].write(value.publiclyAccessible)
         try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -4104,6 +4337,18 @@ extension CreateApplicationOutput {
         value.applicationArn = try reader["applicationArn"].readIfPresent() ?? ""
         value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
         value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CreateDataSetExportTaskOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDataSetExportTaskOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDataSetExportTaskOutput()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -4258,6 +4503,22 @@ extension GetDataSetDetailsOutput {
     }
 }
 
+extension GetDataSetExportTaskOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDataSetExportTaskOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDataSetExportTaskOutput()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.summary = try reader["summary"].readIfPresent(with: M2ClientTypes.DataSetExportSummary.read(from:))
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension GetDataSetImportTaskOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDataSetImportTaskOutput {
@@ -4309,6 +4570,7 @@ extension GetEnvironmentOutput {
         value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
         value.loadBalancerArn = try reader["loadBalancerArn"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
+        value.networkType = try reader["networkType"].readIfPresent()
         value.pendingMaintenance = try reader["pendingMaintenance"].readIfPresent(with: M2ClientTypes.PendingMaintenance.read(from:))
         value.preferredMaintenanceWindow = try reader["preferredMaintenanceWindow"].readIfPresent()
         value.publiclyAccessible = try reader["publiclyAccessible"].readIfPresent() ?? false
@@ -4395,6 +4657,19 @@ extension ListBatchJobRestartPointsOutput {
         let reader = responseReader
         var value = ListBatchJobRestartPointsOutput()
         value.batchJobSteps = try reader["batchJobSteps"].readListIfPresent(memberReadingClosure: M2ClientTypes.JobStep.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListDataSetExportHistoryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDataSetExportHistoryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDataSetExportHistoryOutput()
+        value.dataSetExportTasks = try reader["dataSetExportTasks"].readListIfPresent(memberReadingClosure: M2ClientTypes.DataSetExportTask.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -4545,7 +4820,7 @@ enum CancelBatchJobExecutionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4564,7 +4839,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4578,12 +4853,32 @@ enum CreateApplicationOutputError {
     }
 }
 
+enum CreateDataSetExportTaskOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateDataSetImportTaskOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4603,7 +4898,7 @@ enum CreateDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4623,7 +4918,7 @@ enum CreateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4642,7 +4937,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4660,7 +4955,7 @@ enum DeleteApplicationFromEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4679,7 +4974,7 @@ enum DeleteEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4697,7 +4992,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4715,7 +5010,7 @@ enum GetApplicationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4733,7 +5028,7 @@ enum GetBatchJobExecutionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4751,7 +5046,7 @@ enum GetDataSetDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4767,12 +5062,30 @@ enum GetDataSetDetailsOutputError {
     }
 }
 
+enum GetDataSetExportTaskOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetDataSetImportTaskOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4790,7 +5103,7 @@ enum GetDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4808,7 +5121,7 @@ enum GetEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4826,7 +5139,7 @@ enum GetSignedBluinsightsUrlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4842,7 +5155,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4859,7 +5172,7 @@ enum ListApplicationVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4877,7 +5190,7 @@ enum ListBatchJobDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4895,7 +5208,7 @@ enum ListBatchJobExecutionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4913,11 +5226,29 @@ enum ListBatchJobRestartPointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDataSetExportHistoryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -4932,7 +5263,7 @@ enum ListDataSetImportHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4950,7 +5281,7 @@ enum ListDataSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4971,7 +5302,7 @@ enum ListDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4989,7 +5320,7 @@ enum ListEngineVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5006,7 +5337,7 @@ enum ListEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5023,7 +5354,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5041,7 +5372,7 @@ enum StartApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5060,7 +5391,7 @@ enum StartBatchJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5079,7 +5410,7 @@ enum StopApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5098,7 +5429,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5117,7 +5448,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5135,7 +5466,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5154,7 +5485,7 @@ enum UpdateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5169,9 +5500,22 @@ enum UpdateEnvironmentOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5184,9 +5528,41 @@ extension ConflictException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent()
+        value.properties.resourceType = try reader["resourceType"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -5205,7 +5581,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: M2ClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -5218,54 +5594,9 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = InternalServerException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent()
-        value.properties.resourceType = try reader["resourceType"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5282,7 +5613,7 @@ extension ServiceQuotaExceededException {
 
 extension ExecutionTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ExecutionTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ExecutionTimeoutException {
         let reader = baseError.errorBodyReader
         var value = ExecutionTimeoutException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5295,13 +5626,56 @@ extension ExecutionTimeoutException {
 
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         var value = ServiceUnavailableException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension M2ClientTypes.AlternateKey {
+
+    static func write(value: M2ClientTypes.AlternateKey?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowDuplicates"].write(value.allowDuplicates)
+        try writer["length"].write(value.length)
+        try writer["name"].write(value.name)
+        try writer["offset"].write(value.offset)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.AlternateKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.AlternateKey()
+        value.name = try reader["name"].readIfPresent()
+        value.offset = try reader["offset"].readIfPresent() ?? 0
+        value.length = try reader["length"].readIfPresent() ?? 0
+        value.allowDuplicates = try reader["allowDuplicates"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension M2ClientTypes.ApplicationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ApplicationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.ApplicationSummary()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.applicationArn = try reader["applicationArn"].readIfPresent() ?? ""
+        value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.engineType = try reader["engineType"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.environmentId = try reader["environmentId"].readIfPresent()
+        value.lastStartTime = try reader["lastStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.versionStatus = try reader["versionStatus"].readIfPresent()
+        value.deploymentStatus = try reader["deploymentStatus"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
         return value
     }
 }
@@ -5319,25 +5693,37 @@ extension M2ClientTypes.ApplicationVersionSummary {
     }
 }
 
-extension M2ClientTypes.DeployedVersionSummary {
+extension M2ClientTypes.BatchJobDefinition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DeployedVersionSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.BatchJobDefinition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.DeployedVersionSummary()
-        value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        return value
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "fileBatchJobDefinition":
+                return .filebatchjobdefinition(try reader["fileBatchJobDefinition"].read(with: M2ClientTypes.FileBatchJobDefinition.read(from:)))
+            case "scriptBatchJobDefinition":
+                return .scriptbatchjobdefinition(try reader["scriptBatchJobDefinition"].read(with: M2ClientTypes.ScriptBatchJobDefinition.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
-extension M2ClientTypes.LogGroupSummary {
+extension M2ClientTypes.BatchJobExecutionSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.LogGroupSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.BatchJobExecutionSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.LogGroupSummary()
-        value.logType = try reader["logType"].readIfPresent() ?? ""
-        value.logGroupName = try reader["logGroupName"].readIfPresent() ?? ""
+        var value = M2ClientTypes.BatchJobExecutionSummary()
+        value.executionId = try reader["executionId"].readIfPresent() ?? ""
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.jobName = try reader["jobName"].readIfPresent()
+        value.jobType = try reader["jobType"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.returnCode = try reader["returnCode"].readIfPresent()
+        value.batchJobIdentifier = try reader["batchJobIdentifier"].readIfPresent(with: M2ClientTypes.BatchJobIdentifier.read(from:))
         return value
     }
 }
@@ -5378,59 +5764,352 @@ extension M2ClientTypes.BatchJobIdentifier {
     }
 }
 
-extension M2ClientTypes.RestartBatchJobIdentifier {
+extension M2ClientTypes.DataSet {
 
-    static func write(value: M2ClientTypes.RestartBatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: M2ClientTypes.DataSet?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["executionId"].write(value.executionId)
-        try writer["jobStepRestartMarker"].write(value.jobStepRestartMarker, with: M2ClientTypes.JobStepRestartMarker.write(value:to:))
+        try writer["datasetName"].write(value.datasetName)
+        try writer["datasetOrg"].write(value.datasetOrg, with: M2ClientTypes.DatasetOrgAttributes.write(value:to:))
+        try writer["recordLength"].write(value.recordLength, with: M2ClientTypes.RecordLength.write(value:to:))
+        try writer["relativePath"].write(value.relativePath)
+        try writer["storageType"].write(value.storageType)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.RestartBatchJobIdentifier {
+extension M2ClientTypes.DatasetDetailOrgAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DatasetDetailOrgAttributes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.RestartBatchJobIdentifier()
-        value.executionId = try reader["executionId"].readIfPresent() ?? ""
-        value.jobStepRestartMarker = try reader["jobStepRestartMarker"].readIfPresent(with: M2ClientTypes.JobStepRestartMarker.read(from:))
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "vsam":
+                return .vsam(try reader["vsam"].read(with: M2ClientTypes.VsamDetailAttributes.read(from:)))
+            case "gdg":
+                return .gdg(try reader["gdg"].read(with: M2ClientTypes.GdgDetailAttributes.read(from:)))
+            case "po":
+                return .po(try reader["po"].read(with: M2ClientTypes.PoDetailAttributes.read(from:)))
+            case "ps":
+                return .ps(try reader["ps"].read(with: M2ClientTypes.PsDetailAttributes.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension M2ClientTypes.DataSetExportConfig {
+
+    static func write(value: M2ClientTypes.DataSetExportConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .datasets(datasets):
+                try writer["dataSets"].writeList(datasets, memberWritingClosure: M2ClientTypes.DataSetExportItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .s3location(s3location):
+                try writer["s3Location"].write(s3location)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension M2ClientTypes.DataSetExportItem {
+
+    static func write(value: M2ClientTypes.DataSetExportItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datasetName"].write(value.datasetName)
+        try writer["externalLocation"].write(value.externalLocation, with: M2ClientTypes.ExternalLocation.write(value:to:))
+    }
+}
+
+extension M2ClientTypes.DataSetExportSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetExportSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.DataSetExportSummary()
+        value.total = try reader["total"].readIfPresent() ?? 0
+        value.succeeded = try reader["succeeded"].readIfPresent() ?? 0
+        value.failed = try reader["failed"].readIfPresent() ?? 0
+        value.pending = try reader["pending"].readIfPresent() ?? 0
+        value.inProgress = try reader["inProgress"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension M2ClientTypes.JobStepRestartMarker {
+extension M2ClientTypes.DataSetExportTask {
 
-    static func write(value: M2ClientTypes.JobStepRestartMarker?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["fromProcStep"].write(value.fromProcStep)
-        try writer["fromStep"].write(value.fromStep)
-        try writer["toProcStep"].write(value.toProcStep)
-        try writer["toStep"].write(value.toStep)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.JobStepRestartMarker {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetExportTask {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.JobStepRestartMarker()
-        value.fromStep = try reader["fromStep"].readIfPresent() ?? ""
-        value.fromProcStep = try reader["fromProcStep"].readIfPresent()
-        value.toStep = try reader["toStep"].readIfPresent()
-        value.toProcStep = try reader["toProcStep"].readIfPresent()
+        var value = M2ClientTypes.DataSetExportTask()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.summary = try reader["summary"].readIfPresent(with: M2ClientTypes.DataSetExportSummary.read(from:))
+        value.statusReason = try reader["statusReason"].readIfPresent()
         return value
     }
 }
 
-extension M2ClientTypes.S3BatchJobIdentifier {
+extension M2ClientTypes.DataSetImportConfig {
 
-    static func write(value: M2ClientTypes.S3BatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: M2ClientTypes.DataSetImportConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucket"].write(value.bucket)
-        try writer["identifier"].write(value.identifier, with: M2ClientTypes.JobIdentifier.write(value:to:))
-        try writer["keyPrefix"].write(value.keyPrefix)
+        switch value {
+            case let .datasets(datasets):
+                try writer["dataSets"].writeList(datasets, memberWritingClosure: M2ClientTypes.DataSetImportItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .s3location(s3location):
+                try writer["s3Location"].write(s3location)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension M2ClientTypes.DataSetImportItem {
+
+    static func write(value: M2ClientTypes.DataSetImportItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataSet"].write(value.dataSet, with: M2ClientTypes.DataSet.write(value:to:))
+        try writer["externalLocation"].write(value.externalLocation, with: M2ClientTypes.ExternalLocation.write(value:to:))
+    }
+}
+
+extension M2ClientTypes.DataSetImportSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetImportSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.DataSetImportSummary()
+        value.total = try reader["total"].readIfPresent() ?? 0
+        value.succeeded = try reader["succeeded"].readIfPresent() ?? 0
+        value.failed = try reader["failed"].readIfPresent() ?? 0
+        value.pending = try reader["pending"].readIfPresent() ?? 0
+        value.inProgress = try reader["inProgress"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension M2ClientTypes.DataSetImportTask {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetImportTask {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.DataSetImportTask()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.summary = try reader["summary"].readIfPresent(with: M2ClientTypes.DataSetImportSummary.read(from:))
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.DatasetOrgAttributes {
+
+    static func write(value: M2ClientTypes.DatasetOrgAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .gdg(gdg):
+                try writer["gdg"].write(gdg, with: M2ClientTypes.GdgAttributes.write(value:to:))
+            case let .po(po):
+                try writer["po"].write(po, with: M2ClientTypes.PoAttributes.write(value:to:))
+            case let .ps(ps):
+                try writer["ps"].write(ps, with: M2ClientTypes.PsAttributes.write(value:to:))
+            case let .vsam(vsam):
+                try writer["vsam"].write(vsam, with: M2ClientTypes.VsamAttributes.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension M2ClientTypes.DataSetSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.DataSetSummary()
+        value.dataSetName = try reader["dataSetName"].readIfPresent() ?? ""
+        value.dataSetOrg = try reader["dataSetOrg"].readIfPresent()
+        value.format = try reader["format"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastReferencedTime = try reader["lastReferencedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension M2ClientTypes.Definition {
+
+    static func write(value: M2ClientTypes.Definition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .content(content):
+                try writer["content"].write(content)
+            case let .s3location(s3location):
+                try writer["s3Location"].write(s3location)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension M2ClientTypes.DeployedVersionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DeployedVersionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.DeployedVersionSummary()
+        value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.DeploymentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DeploymentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.DeploymentSummary()
+        value.deploymentId = try reader["deploymentId"].readIfPresent() ?? ""
+        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
+        value.environmentId = try reader["environmentId"].readIfPresent() ?? ""
+        value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.EfsStorageConfiguration {
+
+    static func write(value: M2ClientTypes.EfsStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["file-system-id"].write(value.fileSystemId)
+        try writer["mount-point"].write(value.mountPoint)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.S3BatchJobIdentifier {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.EfsStorageConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.S3BatchJobIdentifier()
-        value.bucket = try reader["bucket"].readIfPresent() ?? ""
-        value.keyPrefix = try reader["keyPrefix"].readIfPresent()
-        value.identifier = try reader["identifier"].readIfPresent(with: M2ClientTypes.JobIdentifier.read(from:))
+        var value = M2ClientTypes.EfsStorageConfiguration()
+        value.fileSystemId = try reader["file-system-id"].readIfPresent() ?? ""
+        value.mountPoint = try reader["mount-point"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension M2ClientTypes.EngineVersionsSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.EngineVersionsSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.EngineVersionsSummary()
+        value.engineType = try reader["engineType"].readIfPresent() ?? ""
+        value.engineVersion = try reader["engineVersion"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension M2ClientTypes.EnvironmentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.EnvironmentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.EnvironmentSummary()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.environmentArn = try reader["environmentArn"].readIfPresent() ?? ""
+        value.environmentId = try reader["environmentId"].readIfPresent() ?? ""
+        value.instanceType = try reader["instanceType"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.engineType = try reader["engineType"].readIfPresent() ?? .sdkUnknown("")
+        value.engineVersion = try reader["engineVersion"].readIfPresent() ?? ""
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.networkType = try reader["networkType"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.ExternalLocation {
+
+    static func write(value: M2ClientTypes.ExternalLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .s3location(s3location):
+                try writer["s3Location"].write(s3location)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension M2ClientTypes.FileBatchJobDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.FileBatchJobDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.FileBatchJobDefinition()
+        value.fileName = try reader["fileName"].readIfPresent() ?? ""
+        value.folderPath = try reader["folderPath"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.FileBatchJobIdentifier {
+
+    static func write(value: M2ClientTypes.FileBatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fileName"].write(value.fileName)
+        try writer["folderPath"].write(value.folderPath)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.FileBatchJobIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.FileBatchJobIdentifier()
+        value.fileName = try reader["fileName"].readIfPresent() ?? ""
+        value.folderPath = try reader["folderPath"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.FsxStorageConfiguration {
+
+    static func write(value: M2ClientTypes.FsxStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["file-system-id"].write(value.fileSystemId)
+        try writer["mount-point"].write(value.mountPoint)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.FsxStorageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.FsxStorageConfiguration()
+        value.fileSystemId = try reader["file-system-id"].readIfPresent() ?? ""
+        value.mountPoint = try reader["mount-point"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension M2ClientTypes.GdgAttributes {
+
+    static func write(value: M2ClientTypes.GdgAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["limit"].write(value.limit)
+        try writer["rollDisposition"].write(value.rollDisposition)
+    }
+}
+
+extension M2ClientTypes.GdgDetailAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.GdgDetailAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.GdgDetailAttributes()
+        value.limit = try reader["limit"].readIfPresent() ?? 0
+        value.rollDisposition = try reader["rollDisposition"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.HighAvailabilityConfig {
+
+    static func write(value: M2ClientTypes.HighAvailabilityConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["desiredCapacity"].write(value.desiredCapacity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.HighAvailabilityConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.HighAvailabilityConfig()
+        value.desiredCapacity = try reader["desiredCapacity"].readIfPresent() ?? 0
         return value
     }
 }
@@ -5463,66 +6142,89 @@ extension M2ClientTypes.JobIdentifier {
     }
 }
 
-extension M2ClientTypes.ScriptBatchJobIdentifier {
+extension M2ClientTypes.JobStep {
 
-    static func write(value: M2ClientTypes.ScriptBatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.JobStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.JobStep()
+        value.stepNumber = try reader["stepNumber"].readIfPresent() ?? 0
+        value.stepName = try reader["stepName"].readIfPresent()
+        value.procStepNumber = try reader["procStepNumber"].readIfPresent() ?? 0
+        value.procStepName = try reader["procStepName"].readIfPresent()
+        value.stepCondCode = try reader["stepCondCode"].readIfPresent()
+        value.stepRestartable = try reader["stepRestartable"].readIfPresent() ?? false
+        value.stepCheckpoint = try reader["stepCheckpoint"].readIfPresent()
+        value.stepCheckpointStatus = try reader["stepCheckpointStatus"].readIfPresent()
+        value.stepCheckpointTime = try reader["stepCheckpointTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension M2ClientTypes.JobStepRestartMarker {
+
+    static func write(value: M2ClientTypes.JobStepRestartMarker?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["scriptName"].write(value.scriptName)
+        try writer["fromProcStep"].write(value.fromProcStep)
+        try writer["fromStep"].write(value.fromStep)
+        try writer["skip"].write(value.skip)
+        try writer["stepCheckpoint"].write(value.stepCheckpoint)
+        try writer["toProcStep"].write(value.toProcStep)
+        try writer["toStep"].write(value.toStep)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ScriptBatchJobIdentifier {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.JobStepRestartMarker {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.ScriptBatchJobIdentifier()
-        value.scriptName = try reader["scriptName"].readIfPresent() ?? ""
+        var value = M2ClientTypes.JobStepRestartMarker()
+        value.fromStep = try reader["fromStep"].readIfPresent() ?? ""
+        value.fromProcStep = try reader["fromProcStep"].readIfPresent()
+        value.toStep = try reader["toStep"].readIfPresent()
+        value.toProcStep = try reader["toProcStep"].readIfPresent()
+        value.stepCheckpoint = try reader["stepCheckpoint"].readIfPresent()
+        value.skip = try reader["skip"].readIfPresent()
         return value
     }
 }
 
-extension M2ClientTypes.FileBatchJobIdentifier {
+extension M2ClientTypes.LogGroupSummary {
 
-    static func write(value: M2ClientTypes.FileBatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.LogGroupSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.LogGroupSummary()
+        value.logType = try reader["logType"].readIfPresent() ?? ""
+        value.logGroupName = try reader["logGroupName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension M2ClientTypes.MaintenanceSchedule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.MaintenanceSchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.MaintenanceSchedule()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension M2ClientTypes.PendingMaintenance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.PendingMaintenance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.PendingMaintenance()
+        value.schedule = try reader["schedule"].readIfPresent(with: M2ClientTypes.MaintenanceSchedule.read(from:))
+        value.engineVersion = try reader["engineVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension M2ClientTypes.PoAttributes {
+
+    static func write(value: M2ClientTypes.PoAttributes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["fileName"].write(value.fileName)
-        try writer["folderPath"].write(value.folderPath)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.FileBatchJobIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.FileBatchJobIdentifier()
-        value.fileName = try reader["fileName"].readIfPresent() ?? ""
-        value.folderPath = try reader["folderPath"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.DatasetDetailOrgAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DatasetDetailOrgAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "vsam":
-                return .vsam(try reader["vsam"].read(with: M2ClientTypes.VsamDetailAttributes.read(from:)))
-            case "gdg":
-                return .gdg(try reader["gdg"].read(with: M2ClientTypes.GdgDetailAttributes.read(from:)))
-            case "po":
-                return .po(try reader["po"].read(with: M2ClientTypes.PoDetailAttributes.read(from:)))
-            case "ps":
-                return .ps(try reader["ps"].read(with: M2ClientTypes.PsDetailAttributes.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension M2ClientTypes.PsDetailAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.PsDetailAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.PsDetailAttributes()
-        value.format = try reader["format"].readIfPresent() ?? ""
-        value.encoding = try reader["encoding"].readIfPresent() ?? ""
-        return value
+        try writer["encoding"].write(value.encoding)
+        try writer["format"].write(value.format)
+        try writer["memberFileExtensions"].writeList(value.memberFileExtensions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -5533,53 +6235,6 @@ extension M2ClientTypes.PoDetailAttributes {
         var value = M2ClientTypes.PoDetailAttributes()
         value.format = try reader["format"].readIfPresent() ?? ""
         value.encoding = try reader["encoding"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension M2ClientTypes.GdgDetailAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.GdgDetailAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.GdgDetailAttributes()
-        value.limit = try reader["limit"].readIfPresent() ?? 0
-        value.rollDisposition = try reader["rollDisposition"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.VsamDetailAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.VsamDetailAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.VsamDetailAttributes()
-        value.encoding = try reader["encoding"].readIfPresent()
-        value.recordFormat = try reader["recordFormat"].readIfPresent()
-        value.compressed = try reader["compressed"].readIfPresent()
-        value.cacheAtStartup = try reader["cacheAtStartup"].readIfPresent()
-        value.primaryKey = try reader["primaryKey"].readIfPresent(with: M2ClientTypes.PrimaryKey.read(from:))
-        value.alternateKeys = try reader["alternateKeys"].readListIfPresent(memberReadingClosure: M2ClientTypes.AlternateKey.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension M2ClientTypes.AlternateKey {
-
-    static func write(value: M2ClientTypes.AlternateKey?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowDuplicates"].write(value.allowDuplicates)
-        try writer["length"].write(value.length)
-        try writer["name"].write(value.name)
-        try writer["offset"].write(value.offset)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.AlternateKey {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.AlternateKey()
-        value.name = try reader["name"].readIfPresent()
-        value.offset = try reader["offset"].readIfPresent() ?? 0
-        value.length = try reader["length"].readIfPresent() ?? 0
-        value.allowDuplicates = try reader["allowDuplicates"].readIfPresent() ?? false
         return value
     }
 }
@@ -5603,16 +6258,92 @@ extension M2ClientTypes.PrimaryKey {
     }
 }
 
-extension M2ClientTypes.DataSetImportSummary {
+extension M2ClientTypes.PsAttributes {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetImportSummary {
+    static func write(value: M2ClientTypes.PsAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encoding"].write(value.encoding)
+        try writer["format"].write(value.format)
+    }
+}
+
+extension M2ClientTypes.PsDetailAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.PsDetailAttributes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.DataSetImportSummary()
-        value.total = try reader["total"].readIfPresent() ?? 0
-        value.succeeded = try reader["succeeded"].readIfPresent() ?? 0
-        value.failed = try reader["failed"].readIfPresent() ?? 0
-        value.pending = try reader["pending"].readIfPresent() ?? 0
-        value.inProgress = try reader["inProgress"].readIfPresent() ?? 0
+        var value = M2ClientTypes.PsDetailAttributes()
+        value.format = try reader["format"].readIfPresent() ?? ""
+        value.encoding = try reader["encoding"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension M2ClientTypes.RecordLength {
+
+    static func write(value: M2ClientTypes.RecordLength?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["max"].write(value.max)
+        try writer["min"].write(value.min)
+    }
+}
+
+extension M2ClientTypes.RestartBatchJobIdentifier {
+
+    static func write(value: M2ClientTypes.RestartBatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["executionId"].write(value.executionId)
+        try writer["jobStepRestartMarker"].write(value.jobStepRestartMarker, with: M2ClientTypes.JobStepRestartMarker.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.RestartBatchJobIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.RestartBatchJobIdentifier()
+        value.executionId = try reader["executionId"].readIfPresent() ?? ""
+        value.jobStepRestartMarker = try reader["jobStepRestartMarker"].readIfPresent(with: M2ClientTypes.JobStepRestartMarker.read(from:))
+        return value
+    }
+}
+
+extension M2ClientTypes.S3BatchJobIdentifier {
+
+    static func write(value: M2ClientTypes.S3BatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["identifier"].write(value.identifier, with: M2ClientTypes.JobIdentifier.write(value:to:))
+        try writer["keyPrefix"].write(value.keyPrefix)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.S3BatchJobIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.S3BatchJobIdentifier()
+        value.bucket = try reader["bucket"].readIfPresent() ?? ""
+        value.keyPrefix = try reader["keyPrefix"].readIfPresent()
+        value.identifier = try reader["identifier"].readIfPresent(with: M2ClientTypes.JobIdentifier.read(from:))
+        return value
+    }
+}
+
+extension M2ClientTypes.ScriptBatchJobDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ScriptBatchJobDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.ScriptBatchJobDefinition()
+        value.scriptName = try reader["scriptName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension M2ClientTypes.ScriptBatchJobIdentifier {
+
+    static func write(value: M2ClientTypes.ScriptBatchJobIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scriptName"].write(value.scriptName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ScriptBatchJobIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.ScriptBatchJobIdentifier()
+        value.scriptName = try reader["scriptName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -5645,242 +6376,6 @@ extension M2ClientTypes.StorageConfiguration {
     }
 }
 
-extension M2ClientTypes.FsxStorageConfiguration {
-
-    static func write(value: M2ClientTypes.FsxStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["file-system-id"].write(value.fileSystemId)
-        try writer["mount-point"].write(value.mountPoint)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.FsxStorageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.FsxStorageConfiguration()
-        value.fileSystemId = try reader["file-system-id"].readIfPresent() ?? ""
-        value.mountPoint = try reader["mount-point"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension M2ClientTypes.EfsStorageConfiguration {
-
-    static func write(value: M2ClientTypes.EfsStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["file-system-id"].write(value.fileSystemId)
-        try writer["mount-point"].write(value.mountPoint)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.EfsStorageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.EfsStorageConfiguration()
-        value.fileSystemId = try reader["file-system-id"].readIfPresent() ?? ""
-        value.mountPoint = try reader["mount-point"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension M2ClientTypes.HighAvailabilityConfig {
-
-    static func write(value: M2ClientTypes.HighAvailabilityConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["desiredCapacity"].write(value.desiredCapacity)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.HighAvailabilityConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.HighAvailabilityConfig()
-        value.desiredCapacity = try reader["desiredCapacity"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension M2ClientTypes.PendingMaintenance {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.PendingMaintenance {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.PendingMaintenance()
-        value.schedule = try reader["schedule"].readIfPresent(with: M2ClientTypes.MaintenanceSchedule.read(from:))
-        value.engineVersion = try reader["engineVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.MaintenanceSchedule {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.MaintenanceSchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.MaintenanceSchedule()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension M2ClientTypes.ApplicationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ApplicationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.ApplicationSummary()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.applicationArn = try reader["applicationArn"].readIfPresent() ?? ""
-        value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.engineType = try reader["engineType"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.environmentId = try reader["environmentId"].readIfPresent()
-        value.lastStartTime = try reader["lastStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.versionStatus = try reader["versionStatus"].readIfPresent()
-        value.deploymentStatus = try reader["deploymentStatus"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.BatchJobDefinition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.BatchJobDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "fileBatchJobDefinition":
-                return .filebatchjobdefinition(try reader["fileBatchJobDefinition"].read(with: M2ClientTypes.FileBatchJobDefinition.read(from:)))
-            case "scriptBatchJobDefinition":
-                return .scriptbatchjobdefinition(try reader["scriptBatchJobDefinition"].read(with: M2ClientTypes.ScriptBatchJobDefinition.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension M2ClientTypes.ScriptBatchJobDefinition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ScriptBatchJobDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.ScriptBatchJobDefinition()
-        value.scriptName = try reader["scriptName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension M2ClientTypes.FileBatchJobDefinition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.FileBatchJobDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.FileBatchJobDefinition()
-        value.fileName = try reader["fileName"].readIfPresent() ?? ""
-        value.folderPath = try reader["folderPath"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.BatchJobExecutionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.BatchJobExecutionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.BatchJobExecutionSummary()
-        value.executionId = try reader["executionId"].readIfPresent() ?? ""
-        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.jobName = try reader["jobName"].readIfPresent()
-        value.jobType = try reader["jobType"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.returnCode = try reader["returnCode"].readIfPresent()
-        value.batchJobIdentifier = try reader["batchJobIdentifier"].readIfPresent(with: M2ClientTypes.BatchJobIdentifier.read(from:))
-        return value
-    }
-}
-
-extension M2ClientTypes.JobStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.JobStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.JobStep()
-        value.stepNumber = try reader["stepNumber"].readIfPresent() ?? 0
-        value.stepName = try reader["stepName"].readIfPresent()
-        value.procStepNumber = try reader["procStepNumber"].readIfPresent() ?? 0
-        value.procStepName = try reader["procStepName"].readIfPresent()
-        value.stepCondCode = try reader["stepCondCode"].readIfPresent()
-        value.stepRestartable = try reader["stepRestartable"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension M2ClientTypes.DataSetImportTask {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetImportTask {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.DataSetImportTask()
-        value.taskId = try reader["taskId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.summary = try reader["summary"].readIfPresent(with: M2ClientTypes.DataSetImportSummary.read(from:))
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.DataSetSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DataSetSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.DataSetSummary()
-        value.dataSetName = try reader["dataSetName"].readIfPresent() ?? ""
-        value.dataSetOrg = try reader["dataSetOrg"].readIfPresent()
-        value.format = try reader["format"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastReferencedTime = try reader["lastReferencedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension M2ClientTypes.DeploymentSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.DeploymentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.DeploymentSummary()
-        value.deploymentId = try reader["deploymentId"].readIfPresent() ?? ""
-        value.applicationId = try reader["applicationId"].readIfPresent() ?? ""
-        value.environmentId = try reader["environmentId"].readIfPresent() ?? ""
-        value.applicationVersion = try reader["applicationVersion"].readIfPresent() ?? 0
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension M2ClientTypes.EngineVersionsSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.EngineVersionsSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.EngineVersionsSummary()
-        value.engineType = try reader["engineType"].readIfPresent() ?? ""
-        value.engineVersion = try reader["engineVersion"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension M2ClientTypes.EnvironmentSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.EnvironmentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = M2ClientTypes.EnvironmentSummary()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.environmentArn = try reader["environmentArn"].readIfPresent() ?? ""
-        value.environmentId = try reader["environmentId"].readIfPresent() ?? ""
-        value.instanceType = try reader["instanceType"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.engineType = try reader["engineType"].readIfPresent() ?? .sdkUnknown("")
-        value.engineVersion = try reader["engineVersion"].readIfPresent() ?? ""
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
 extension M2ClientTypes.ValidationExceptionField {
 
     static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.ValidationExceptionField {
@@ -5889,126 +6384,6 @@ extension M2ClientTypes.ValidationExceptionField {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.message = try reader["message"].readIfPresent() ?? ""
         return value
-    }
-}
-
-extension M2ClientTypes.Definition {
-
-    static func write(value: M2ClientTypes.Definition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .content(content):
-                try writer["content"].write(content)
-            case let .s3location(s3location):
-                try writer["s3Location"].write(s3location)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension M2ClientTypes.DataSetImportConfig {
-
-    static func write(value: M2ClientTypes.DataSetImportConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .datasets(datasets):
-                try writer["dataSets"].writeList(datasets, memberWritingClosure: M2ClientTypes.DataSetImportItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .s3location(s3location):
-                try writer["s3Location"].write(s3location)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension M2ClientTypes.DataSetImportItem {
-
-    static func write(value: M2ClientTypes.DataSetImportItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dataSet"].write(value.dataSet, with: M2ClientTypes.DataSet.write(value:to:))
-        try writer["externalLocation"].write(value.externalLocation, with: M2ClientTypes.ExternalLocation.write(value:to:))
-    }
-}
-
-extension M2ClientTypes.ExternalLocation {
-
-    static func write(value: M2ClientTypes.ExternalLocation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .s3location(s3location):
-                try writer["s3Location"].write(s3location)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension M2ClientTypes.DataSet {
-
-    static func write(value: M2ClientTypes.DataSet?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["datasetName"].write(value.datasetName)
-        try writer["datasetOrg"].write(value.datasetOrg, with: M2ClientTypes.DatasetOrgAttributes.write(value:to:))
-        try writer["recordLength"].write(value.recordLength, with: M2ClientTypes.RecordLength.write(value:to:))
-        try writer["relativePath"].write(value.relativePath)
-        try writer["storageType"].write(value.storageType)
-    }
-}
-
-extension M2ClientTypes.RecordLength {
-
-    static func write(value: M2ClientTypes.RecordLength?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["max"].write(value.max)
-        try writer["min"].write(value.min)
-    }
-}
-
-extension M2ClientTypes.DatasetOrgAttributes {
-
-    static func write(value: M2ClientTypes.DatasetOrgAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .gdg(gdg):
-                try writer["gdg"].write(gdg, with: M2ClientTypes.GdgAttributes.write(value:to:))
-            case let .po(po):
-                try writer["po"].write(po, with: M2ClientTypes.PoAttributes.write(value:to:))
-            case let .ps(ps):
-                try writer["ps"].write(ps, with: M2ClientTypes.PsAttributes.write(value:to:))
-            case let .vsam(vsam):
-                try writer["vsam"].write(vsam, with: M2ClientTypes.VsamAttributes.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension M2ClientTypes.PsAttributes {
-
-    static func write(value: M2ClientTypes.PsAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["encoding"].write(value.encoding)
-        try writer["format"].write(value.format)
-    }
-}
-
-extension M2ClientTypes.PoAttributes {
-
-    static func write(value: M2ClientTypes.PoAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["encoding"].write(value.encoding)
-        try writer["format"].write(value.format)
-        try writer["memberFileExtensions"].writeList(value.memberFileExtensions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension M2ClientTypes.GdgAttributes {
-
-    static func write(value: M2ClientTypes.GdgAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["limit"].write(value.limit)
-        try writer["rollDisposition"].write(value.rollDisposition)
     }
 }
 
@@ -6021,6 +6396,21 @@ extension M2ClientTypes.VsamAttributes {
         try writer["encoding"].write(value.encoding)
         try writer["format"].write(value.format)
         try writer["primaryKey"].write(value.primaryKey, with: M2ClientTypes.PrimaryKey.write(value:to:))
+    }
+}
+
+extension M2ClientTypes.VsamDetailAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> M2ClientTypes.VsamDetailAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = M2ClientTypes.VsamDetailAttributes()
+        value.encoding = try reader["encoding"].readIfPresent()
+        value.recordFormat = try reader["recordFormat"].readIfPresent()
+        value.compressed = try reader["compressed"].readIfPresent()
+        value.cacheAtStartup = try reader["cacheAtStartup"].readIfPresent()
+        value.primaryKey = try reader["primaryKey"].readIfPresent(with: M2ClientTypes.PrimaryKey.read(from:))
+        value.alternateKeys = try reader["alternateKeys"].readListIfPresent(memberReadingClosure: M2ClientTypes.AlternateKey.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

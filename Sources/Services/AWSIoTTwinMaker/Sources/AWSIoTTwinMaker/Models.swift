@@ -26,16 +26,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// Access is denied.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -44,22 +44,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error has occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -68,22 +67,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource wasn't found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -92,22 +90,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The rate exceeds the limit.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -116,22 +113,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Failed
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -140,14 +136,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -174,8 +169,7 @@ extension IoTTwinMakerClientTypes {
             entityId: Swift.String? = nil,
             externalIdProperty: [Swift.String: Swift.String]? = nil,
             propertyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.componentName = componentName
             self.componentPath = componentPath
             self.entityId = entityId
@@ -197,8 +191,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             targetComponentName: Swift.String? = nil,
             targetEntityId: Swift.String? = nil
-        )
-        {
+        ) {
             self.targetComponentName = targetComponentName
             self.targetEntityId = targetEntityId
         }
@@ -206,9 +199,9 @@ extension IoTTwinMakerClientTypes {
 }
 
 /// A conflict occurred.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -217,14 +210,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -236,8 +228,7 @@ public struct CancelMetadataTransferJobInput: Swift.Sendable {
 
     public init(
         metadataTransferJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.metadataTransferJobId = metadataTransferJobId
     }
 }
@@ -260,8 +251,7 @@ extension IoTTwinMakerClientTypes {
             skippedCount: Swift.Int? = nil,
             succeededCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.failedCount = failedCount
             self.skippedCount = skippedCount
             self.succeededCount = succeededCount
@@ -329,8 +319,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             code: IoTTwinMakerClientTypes.ErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -396,8 +385,7 @@ extension IoTTwinMakerClientTypes {
             error: IoTTwinMakerClientTypes.ErrorDetails? = nil,
             queuedPosition: Swift.Int? = nil,
             state: IoTTwinMakerClientTypes.MetadataTransferJobState? = nil
-        )
-        {
+        ) {
             self.error = error
             self.queuedPosition = queuedPosition
             self.state = state
@@ -427,8 +415,7 @@ public struct CancelMetadataTransferJobOutput: Swift.Sendable {
         progress: IoTTwinMakerClientTypes.MetadataTransferJobProgress? = nil,
         status: IoTTwinMakerClientTypes.MetadataTransferJobStatus? = nil,
         updateDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.metadataTransferJobId = metadataTransferJobId
         self.progress = progress
@@ -438,9 +425,9 @@ public struct CancelMetadataTransferJobOutput: Swift.Sendable {
 }
 
 /// The service quota was exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -449,14 +436,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -470,8 +456,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             componentTypeId: Swift.String? = nil
-        )
-        {
+        ) {
             self.componentTypeId = componentTypeId
         }
     }
@@ -487,8 +472,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -506,8 +490,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             isNative: Swift.Bool? = nil,
             lambda: IoTTwinMakerClientTypes.LambdaFunction? = nil
-        )
-        {
+        ) {
             self.isNative = isNative
             self.lambda = lambda
         }
@@ -558,8 +541,7 @@ extension IoTTwinMakerClientTypes {
             implementedBy: IoTTwinMakerClientTypes.DataConnector? = nil,
             requiredProperties: [Swift.String]? = nil,
             scope: IoTTwinMakerClientTypes.Scope? = nil
-        )
-        {
+        ) {
             self.implementedBy = implementedBy
             self.requiredProperties = requiredProperties
             self.scope = scope
@@ -579,8 +561,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             relationshipType: Swift.String? = nil,
             targetComponentTypeId: Swift.String? = nil
-        )
-        {
+        ) {
             self.relationshipType = relationshipType
             self.targetComponentTypeId = targetComponentTypeId
         }
@@ -672,8 +653,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             groupType: IoTTwinMakerClientTypes.GroupType? = nil,
             propertyNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.groupType = groupType
             self.propertyNames = propertyNames
         }
@@ -733,8 +713,7 @@ public struct CreateComponentTypeOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         creationDateTime: Foundation.Date? = nil,
         state: IoTTwinMakerClientTypes.State? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.state = state
@@ -823,8 +802,7 @@ extension IoTTwinMakerClientTypes {
             groupType: IoTTwinMakerClientTypes.GroupType? = nil,
             propertyNames: [Swift.String]? = nil,
             updateType: IoTTwinMakerClientTypes.PropertyGroupUpdateType? = nil
-        )
-        {
+        ) {
             self.groupType = groupType
             self.propertyNames = propertyNames
             self.updateType = updateType
@@ -851,8 +829,7 @@ public struct CreateEntityOutput: Swift.Sendable {
         creationDateTime: Foundation.Date? = nil,
         entityId: Swift.String? = nil,
         state: IoTTwinMakerClientTypes.State? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.entityId = entityId
@@ -870,8 +847,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             workspace: Swift.String? = nil
-        )
-        {
+        ) {
             self.workspace = workspace
         }
     }
@@ -887,8 +863,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             location: Swift.String? = nil
-        )
-        {
+        ) {
             self.location = location
         }
     }
@@ -942,8 +917,7 @@ extension IoTTwinMakerClientTypes {
             iotTwinMakerConfiguration: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration? = nil,
             s3Configuration: IoTTwinMakerClientTypes.S3DestinationConfiguration? = nil,
             type: IoTTwinMakerClientTypes.DestinationType? = nil
-        )
-        {
+        ) {
             self.iotTwinMakerConfiguration = iotTwinMakerConfiguration
             self.s3Configuration = s3Configuration
             self.type = type
@@ -969,8 +943,7 @@ extension IoTTwinMakerClientTypes {
             assetId: Swift.String? = nil,
             includeAssetModel: Swift.Bool? = nil,
             includeOffspring: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.assetExternalId = assetExternalId
             self.assetId = assetId
             self.includeAssetModel = includeAssetModel
@@ -997,8 +970,7 @@ extension IoTTwinMakerClientTypes {
             assetModelId: Swift.String? = nil,
             includeAssets: Swift.Bool? = nil,
             includeOffspring: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.assetModelExternalId = assetModelExternalId
             self.assetModelId = assetModelId
             self.includeAssets = includeAssets
@@ -1028,8 +1000,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             filters: [IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter]? = nil
-        )
-        {
+        ) {
             self.filters = filters
         }
     }
@@ -1045,8 +1016,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             componentTypeId: Swift.String? = nil
-        )
-        {
+        ) {
             self.componentTypeId = componentTypeId
         }
     }
@@ -1062,8 +1032,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             entityId: Swift.String? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
         }
     }
@@ -1094,8 +1063,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             filters: [IoTTwinMakerClientTypes.IotTwinMakerSourceConfigurationFilter]? = nil,
             workspace: Swift.String? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.workspace = workspace
         }
@@ -1112,8 +1080,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             location: Swift.String? = nil
-        )
-        {
+        ) {
             self.location = location
         }
     }
@@ -1170,8 +1137,7 @@ extension IoTTwinMakerClientTypes {
             iotTwinMakerConfiguration: IoTTwinMakerClientTypes.IotTwinMakerSourceConfiguration? = nil,
             s3Configuration: IoTTwinMakerClientTypes.S3SourceConfiguration? = nil,
             type: IoTTwinMakerClientTypes.SourceType? = nil
-        )
-        {
+        ) {
             self.iotSiteWiseConfiguration = iotSiteWiseConfiguration
             self.iotTwinMakerConfiguration = iotTwinMakerConfiguration
             self.s3Configuration = s3Configuration
@@ -1197,8 +1163,7 @@ public struct CreateMetadataTransferJobInput: Swift.Sendable {
         destination: IoTTwinMakerClientTypes.DestinationConfiguration? = nil,
         metadataTransferJobId: Swift.String? = nil,
         sources: [IoTTwinMakerClientTypes.SourceConfiguration]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.destination = destination
         self.metadataTransferJobId = metadataTransferJobId
@@ -1225,8 +1190,7 @@ public struct CreateMetadataTransferJobOutput: Swift.Sendable {
         creationDateTime: Foundation.Date? = nil,
         metadataTransferJobId: Swift.String? = nil,
         status: IoTTwinMakerClientTypes.MetadataTransferJobStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.metadataTransferJobId = metadataTransferJobId
@@ -1261,8 +1225,7 @@ public struct CreateSceneInput: Swift.Sendable {
         sceneMetadata: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.capabilities = capabilities
         self.contentLocation = contentLocation
         self.description = description
@@ -1284,8 +1247,7 @@ public struct CreateSceneOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         creationDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
     }
@@ -1309,8 +1271,7 @@ public struct CreateSyncJobInput: Swift.Sendable {
         syncSource: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.syncRole = syncRole
         self.syncSource = syncSource
         self.tags = tags
@@ -1371,8 +1332,7 @@ public struct CreateSyncJobOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         creationDateTime: Foundation.Date? = nil,
         state: IoTTwinMakerClientTypes.SyncJobState? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.state = state
@@ -1398,8 +1358,7 @@ public struct CreateWorkspaceInput: Swift.Sendable {
         s3Location: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.role = role
         self.s3Location = s3Location
@@ -1419,8 +1378,7 @@ public struct CreateWorkspaceOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         creationDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
     }
@@ -1437,8 +1395,7 @@ public struct DeleteComponentTypeInput: Swift.Sendable {
     public init(
         componentTypeId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentTypeId = componentTypeId
         self.workspaceId = workspaceId
     }
@@ -1451,8 +1408,7 @@ public struct DeleteComponentTypeOutput: Swift.Sendable {
 
     public init(
         state: IoTTwinMakerClientTypes.State? = nil
-    )
-    {
+    ) {
         self.state = state
     }
 }
@@ -1471,8 +1427,7 @@ public struct DeleteEntityInput: Swift.Sendable {
         entityId: Swift.String? = nil,
         isRecursive: Swift.Bool? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.entityId = entityId
         self.isRecursive = isRecursive
         self.workspaceId = workspaceId
@@ -1486,8 +1441,7 @@ public struct DeleteEntityOutput: Swift.Sendable {
 
     public init(
         state: IoTTwinMakerClientTypes.State? = nil
-    )
-    {
+    ) {
         self.state = state
     }
 }
@@ -1503,8 +1457,7 @@ public struct DeleteSceneInput: Swift.Sendable {
     public init(
         sceneId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.sceneId = sceneId
         self.workspaceId = workspaceId
     }
@@ -1526,8 +1479,7 @@ public struct DeleteSyncJobInput: Swift.Sendable {
     public init(
         syncSource: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.syncSource = syncSource
         self.workspaceId = workspaceId
     }
@@ -1540,8 +1492,7 @@ public struct DeleteSyncJobOutput: Swift.Sendable {
 
     public init(
         state: IoTTwinMakerClientTypes.SyncJobState? = nil
-    )
-    {
+    ) {
         self.state = state
     }
 }
@@ -1553,8 +1504,7 @@ public struct DeleteWorkspaceInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -1565,16 +1515,15 @@ public struct DeleteWorkspaceOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
 }
 
 /// The query timeout exception.
-public struct QueryTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct QueryTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1583,14 +1532,13 @@ public struct QueryTimeoutException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1612,8 +1560,7 @@ public struct ExecuteQueryInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         queryStatement: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.queryStatement = queryStatement
@@ -1665,8 +1612,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             name: Swift.String? = nil,
             type: IoTTwinMakerClientTypes.ColumnType? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
         }
@@ -1682,8 +1628,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             rowData: [Smithy.Document]? = nil
-        )
-        {
+        ) {
             self.rowData = rowData
         }
     }
@@ -1701,8 +1646,7 @@ public struct ExecuteQueryOutput: Swift.Sendable {
         columnDescriptions: [IoTTwinMakerClientTypes.ColumnDescription]? = nil,
         nextToken: Swift.String? = nil,
         rows: [IoTTwinMakerClientTypes.Row]? = nil
-    )
-    {
+    ) {
         self.columnDescriptions = columnDescriptions
         self.nextToken = nextToken
         self.rows = rows
@@ -1720,8 +1664,7 @@ public struct GetComponentTypeInput: Swift.Sendable {
     public init(
         componentTypeId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentTypeId = componentTypeId
         self.workspaceId = workspaceId
     }
@@ -1739,8 +1682,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             componentTypeId: Swift.String? = nil,
             isInherited: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.componentTypeId = componentTypeId
             self.isInherited = isInherited
         }
@@ -1765,8 +1707,7 @@ extension IoTTwinMakerClientTypes {
             isInherited: Swift.Bool? = nil,
             requiredProperties: [Swift.String]? = nil,
             scope: IoTTwinMakerClientTypes.Scope? = nil
-        )
-        {
+        ) {
             self.implementedBy = implementedBy
             self.isInherited = isInherited
             self.requiredProperties = requiredProperties
@@ -1793,8 +1734,7 @@ extension IoTTwinMakerClientTypes {
             groupType: IoTTwinMakerClientTypes.GroupType? = nil,
             isInherited: Swift.Bool? = nil,
             propertyNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.groupType = groupType
             self.isInherited = isInherited
             self.propertyNames = propertyNames
@@ -1814,8 +1754,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             error: IoTTwinMakerClientTypes.ErrorDetails? = nil,
             state: IoTTwinMakerClientTypes.State? = nil
-        )
-        {
+        ) {
             self.error = error
             self.state = state
         }
@@ -1833,8 +1772,7 @@ public struct GetEntityInput: Swift.Sendable {
     public init(
         entityId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.entityId = entityId
         self.workspaceId = workspaceId
     }
@@ -1858,8 +1796,7 @@ extension IoTTwinMakerClientTypes {
             groupType: IoTTwinMakerClientTypes.GroupType? = nil,
             isInherited: Swift.Bool? = nil,
             propertyNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.groupType = groupType
             self.isInherited = isInherited
             self.propertyNames = propertyNames
@@ -1900,8 +1837,7 @@ extension IoTTwinMakerClientTypes {
             propertyGroups: [Swift.String: IoTTwinMakerClientTypes.ComponentPropertyGroupResponse]? = nil,
             status: IoTTwinMakerClientTypes.Status? = nil,
             syncSource: Swift.String? = nil
-        )
-        {
+        ) {
             self.componentName = componentName
             self.componentPath = componentPath
             self.componentTypeId = componentTypeId
@@ -1921,8 +1857,7 @@ public struct GetMetadataTransferJobInput: Swift.Sendable {
 
     public init(
         metadataTransferJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.metadataTransferJobId = metadataTransferJobId
     }
 }
@@ -1971,8 +1906,7 @@ public struct GetMetadataTransferJobOutput: Swift.Sendable {
         sources: [IoTTwinMakerClientTypes.SourceConfiguration]? = nil,
         status: IoTTwinMakerClientTypes.MetadataTransferJobStatus? = nil,
         updateDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.description = description
@@ -2040,8 +1974,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             bundleNames: [Swift.String]? = nil,
             pricingTier: IoTTwinMakerClientTypes.PricingTier? = nil
-        )
-        {
+        ) {
             self.bundleNames = bundleNames
             self.pricingTier = pricingTier
         }
@@ -2146,8 +2079,7 @@ extension IoTTwinMakerClientTypes {
             pricingMode: IoTTwinMakerClientTypes.PricingMode? = nil,
             updateDateTime: Foundation.Date? = nil,
             updateReason: IoTTwinMakerClientTypes.UpdateReason? = nil
-        )
-        {
+        ) {
             self.billableEntityCount = billableEntityCount
             self.bundleInformation = bundleInformation
             self.effectiveDateTime = effectiveDateTime
@@ -2168,17 +2100,16 @@ public struct GetPricingPlanOutput: Swift.Sendable {
     public init(
         currentPricingPlan: IoTTwinMakerClientTypes.PricingPlan? = nil,
         pendingPricingPlan: IoTTwinMakerClientTypes.PricingPlan? = nil
-    )
-    {
+    ) {
         self.currentPricingPlan = currentPricingPlan
         self.pendingPricingPlan = pendingPricingPlan
     }
 }
 
 /// The connector failed.
-public struct ConnectorFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConnectorFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2187,22 +2118,21 @@ public struct ConnectorFailureException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The connector timed out.
-public struct ConnectorTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConnectorTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2211,14 +2141,13 @@ public struct ConnectorTimeoutException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2265,8 +2194,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             order: IoTTwinMakerClientTypes.Order? = nil,
             propertyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.order = order
             self.propertyName = propertyName
         }
@@ -2311,8 +2239,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             interpolationType: IoTTwinMakerClientTypes.InterpolationType? = nil,
             intervalInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.interpolationType = interpolationType
             self.intervalInSeconds = intervalInSeconds
         }
@@ -2359,8 +2286,7 @@ public struct GetSceneInput: Swift.Sendable {
     public init(
         sceneId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.sceneId = sceneId
         self.workspaceId = workspaceId
     }
@@ -2404,8 +2330,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             code: IoTTwinMakerClientTypes.SceneErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -2454,8 +2379,7 @@ public struct GetSceneOutput: Swift.Sendable {
         sceneMetadata: [Swift.String: Swift.String]? = nil,
         updateDateTime: Foundation.Date? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.capabilities = capabilities
         self.contentLocation = contentLocation
@@ -2480,8 +2404,7 @@ public struct GetSyncJobInput: Swift.Sendable {
     public init(
         syncSource: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.syncSource = syncSource
         self.workspaceId = workspaceId
     }
@@ -2499,8 +2422,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             error: IoTTwinMakerClientTypes.ErrorDetails? = nil,
             state: IoTTwinMakerClientTypes.SyncJobState? = nil
-        )
-        {
+        ) {
             self.error = error
             self.state = state
         }
@@ -2538,8 +2460,7 @@ public struct GetSyncJobOutput: Swift.Sendable {
         syncSource: Swift.String? = nil,
         updateDateTime: Foundation.Date? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.status = status
@@ -2557,8 +2478,7 @@ public struct GetWorkspaceInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -2594,8 +2514,7 @@ public struct GetWorkspaceOutput: Swift.Sendable {
         s3Location: Swift.String? = nil,
         updateDateTime: Foundation.Date? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDateTime = creationDateTime
         self.description = description
@@ -2627,8 +2546,7 @@ public struct ListComponentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentPath = componentPath
         self.entityId = entityId
         self.maxResults = maxResults
@@ -2647,8 +2565,7 @@ public struct ListComponentsOutput: Swift.Sendable {
     public init(
         componentSummaries: [IoTTwinMakerClientTypes.ComponentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentSummaries = componentSummaries
         self.nextToken = nextToken
     }
@@ -2684,8 +2601,7 @@ public struct ListComponentTypesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2724,8 +2640,7 @@ extension IoTTwinMakerClientTypes {
             description: Swift.String? = nil,
             status: IoTTwinMakerClientTypes.Status? = nil,
             updateDateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.componentTypeId = componentTypeId
             self.componentTypeName = componentTypeName
@@ -2754,8 +2669,7 @@ public struct ListComponentTypesOutput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentTypeSummaries = componentTypeSummaries
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2793,8 +2707,7 @@ public struct ListEntitiesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2841,8 +2754,7 @@ extension IoTTwinMakerClientTypes {
             parentEntityId: Swift.String? = nil,
             status: IoTTwinMakerClientTypes.Status? = nil,
             updateDateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDateTime = creationDateTime
             self.description = description
@@ -2865,8 +2777,7 @@ public struct ListEntitiesOutput: Swift.Sendable {
     public init(
         entitySummaries: [IoTTwinMakerClientTypes.EntitySummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entitySummaries = entitySummaries
         self.nextToken = nextToken
     }
@@ -2904,8 +2815,7 @@ public struct ListMetadataTransferJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sourceType: IoTTwinMakerClientTypes.SourceType? = nil
-    )
-    {
+    ) {
         self.destinationType = destinationType
         self.filters = filters
         self.maxResults = maxResults
@@ -2943,8 +2853,7 @@ extension IoTTwinMakerClientTypes {
             progress: IoTTwinMakerClientTypes.MetadataTransferJobProgress? = nil,
             status: IoTTwinMakerClientTypes.MetadataTransferJobStatus? = nil,
             updateDateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDateTime = creationDateTime
             self.metadataTransferJobId = metadataTransferJobId
@@ -2965,8 +2874,7 @@ public struct ListMetadataTransferJobsOutput: Swift.Sendable {
     public init(
         metadataTransferJobSummaries: [IoTTwinMakerClientTypes.MetadataTransferJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.metadataTransferJobSummaries = metadataTransferJobSummaries
         self.nextToken = nextToken
     }
@@ -2995,8 +2903,7 @@ public struct ListPropertiesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentName = componentName
         self.componentPath = componentPath
         self.entityId = entityId
@@ -3019,8 +2926,7 @@ public struct ListScenesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workspaceId = workspaceId
@@ -3056,8 +2962,7 @@ extension IoTTwinMakerClientTypes {
             description: Swift.String? = nil,
             sceneId: Swift.String? = nil,
             updateDateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.contentLocation = contentLocation
             self.creationDateTime = creationDateTime
@@ -3077,8 +2982,7 @@ public struct ListScenesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sceneSummaries: [IoTTwinMakerClientTypes.SceneSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sceneSummaries = sceneSummaries
     }
@@ -3097,8 +3001,7 @@ public struct ListSyncJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workspaceId = workspaceId
@@ -3129,8 +3032,7 @@ extension IoTTwinMakerClientTypes {
             syncSource: Swift.String? = nil,
             updateDateTime: Foundation.Date? = nil,
             workspaceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDateTime = creationDateTime
             self.status = status
@@ -3150,8 +3052,7 @@ public struct ListSyncJobsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         syncJobSummaries: [IoTTwinMakerClientTypes.SyncJobSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.syncJobSummaries = syncJobSummaries
     }
@@ -3266,8 +3167,7 @@ public struct ListSyncResourcesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         syncSource: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3288,8 +3188,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             error: IoTTwinMakerClientTypes.ErrorDetails? = nil,
             state: IoTTwinMakerClientTypes.SyncResourceState? = nil
-        )
-        {
+        ) {
             self.error = error
             self.state = state
         }
@@ -3317,8 +3216,7 @@ extension IoTTwinMakerClientTypes {
             resourceType: IoTTwinMakerClientTypes.SyncResourceType? = nil,
             status: IoTTwinMakerClientTypes.SyncResourceStatus? = nil,
             updateDateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.externalId = externalId
             self.resourceId = resourceId
             self.resourceType = resourceType
@@ -3337,8 +3235,7 @@ public struct ListSyncResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         syncResources: [IoTTwinMakerClientTypes.SyncResourceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.syncResources = syncResources
     }
@@ -3357,8 +3254,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceARN = resourceARN
@@ -3374,8 +3270,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -3390,8 +3285,7 @@ public struct ListWorkspacesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3425,8 +3319,7 @@ extension IoTTwinMakerClientTypes {
             linkedServices: [Swift.String]? = nil,
             updateDateTime: Foundation.Date? = nil,
             workspaceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDateTime = creationDateTime
             self.description = description
@@ -3446,17 +3339,16 @@ public struct ListWorkspacesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workspaceSummaries: [IoTTwinMakerClientTypes.WorkspaceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workspaceSummaries = workspaceSummaries
     }
 }
 
 /// The number of tags exceeds the limit.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3465,14 +3357,13 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3488,8 +3379,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -3511,8 +3401,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -3542,8 +3431,7 @@ public struct UpdateComponentTypeOutput: Swift.Sendable {
         componentTypeId: Swift.String? = nil,
         state: IoTTwinMakerClientTypes.State? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.componentTypeId = componentTypeId
         self.state = state
@@ -3625,8 +3513,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             parentEntityId: Swift.String? = nil,
             updateType: IoTTwinMakerClientTypes.ParentEntityUpdateType? = nil
-        )
-        {
+        ) {
             self.parentEntityId = parentEntityId
             self.updateType = updateType
         }
@@ -3644,8 +3531,7 @@ public struct UpdateEntityOutput: Swift.Sendable {
     public init(
         state: IoTTwinMakerClientTypes.State? = nil,
         updateDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.state = state
         self.updateDateTime = updateDateTime
     }
@@ -3661,8 +3547,7 @@ public struct UpdatePricingPlanInput: Swift.Sendable {
     public init(
         bundleNames: [Swift.String]? = nil,
         pricingMode: IoTTwinMakerClientTypes.PricingMode? = nil
-    )
-    {
+    ) {
         self.bundleNames = bundleNames
         self.pricingMode = pricingMode
     }
@@ -3678,8 +3563,7 @@ public struct UpdatePricingPlanOutput: Swift.Sendable {
     public init(
         currentPricingPlan: IoTTwinMakerClientTypes.PricingPlan? = nil,
         pendingPricingPlan: IoTTwinMakerClientTypes.PricingPlan? = nil
-    )
-    {
+    ) {
         self.currentPricingPlan = currentPricingPlan
         self.pendingPricingPlan = pendingPricingPlan
     }
@@ -3708,8 +3592,7 @@ public struct UpdateSceneInput: Swift.Sendable {
         sceneId: Swift.String? = nil,
         sceneMetadata: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.capabilities = capabilities
         self.contentLocation = contentLocation
         self.description = description
@@ -3726,8 +3609,7 @@ public struct UpdateSceneOutput: Swift.Sendable {
 
     public init(
         updateDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.updateDateTime = updateDateTime
     }
 }
@@ -3748,8 +3630,7 @@ public struct UpdateWorkspaceInput: Swift.Sendable {
         role: Swift.String? = nil,
         s3Location: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.role = role
         self.s3Location = s3Location
@@ -3764,8 +3645,7 @@ public struct UpdateWorkspaceOutput: Swift.Sendable {
 
     public init(
         updateDateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.updateDateTime = updateDateTime
     }
 }
@@ -3803,8 +3683,7 @@ extension IoTTwinMakerClientTypes {
             mapValue: [Swift.String: IoTTwinMakerClientTypes.DataValue]? = nil,
             relationshipValue: IoTTwinMakerClientTypes.RelationshipValue? = nil,
             stringValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.booleanValue = booleanValue
             self.doubleValue = doubleValue
             self.expression = expression
@@ -3833,8 +3712,7 @@ extension IoTTwinMakerClientTypes {
             `operator`: Swift.String? = nil,
             propertyName: Swift.String? = nil,
             value: IoTTwinMakerClientTypes.DataValue? = nil
-        )
-        {
+        ) {
             self.`operator` = `operator`
             self.propertyName = propertyName
             self.value = value
@@ -3855,8 +3733,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             propertyReference: IoTTwinMakerClientTypes.EntityPropertyReference? = nil,
             propertyValue: IoTTwinMakerClientTypes.DataValue? = nil
-        )
-        {
+        ) {
             self.propertyReference = propertyReference
             self.propertyValue = propertyValue
         }
@@ -3901,8 +3778,7 @@ extension IoTTwinMakerClientTypes {
             time: Swift.String? = nil,
             timestamp: Foundation.Date? = nil,
             value: IoTTwinMakerClientTypes.DataValue? = nil
-        )
-        {
+        ) {
             self.time = time
             self.timestamp = timestamp
             self.value = value
@@ -3932,8 +3808,7 @@ extension IoTTwinMakerClientTypes {
             relationship: IoTTwinMakerClientTypes.Relationship? = nil,
             type: IoTTwinMakerClientTypes.ModelType? = nil,
             unitOfMeasure: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowedValues = allowedValues
             self.nestedType = nestedType
             self.relationship = relationship
@@ -3956,8 +3831,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             entityPropertyReference: IoTTwinMakerClientTypes.EntityPropertyReference? = nil,
             propertyValues: [IoTTwinMakerClientTypes.PropertyValue]? = nil
-        )
-        {
+        ) {
             self.entityPropertyReference = entityPropertyReference
             self.propertyValues = propertyValues
         }
@@ -3977,8 +3851,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             entityPropertyReference: IoTTwinMakerClientTypes.EntityPropertyReference? = nil,
             values: [IoTTwinMakerClientTypes.PropertyValue]? = nil
-        )
-        {
+        ) {
             self.entityPropertyReference = entityPropertyReference
             self.values = values
         }
@@ -3997,8 +3870,7 @@ extension IoTTwinMakerClientTypes {
         public init(
             orderBy: [IoTTwinMakerClientTypes.OrderBy]? = nil,
             propertyFilters: [IoTTwinMakerClientTypes.PropertyFilter]? = nil
-        )
-        {
+        ) {
             self.orderBy = orderBy
             self.propertyFilters = propertyFilters
         }
@@ -4057,8 +3929,7 @@ public struct GetPropertyValueHistoryInput: Swift.Sendable {
         startDateTime: Foundation.Date? = nil,
         startTime: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentName = componentName
         self.componentPath = componentPath
         self.componentTypeId = componentTypeId
@@ -4095,8 +3966,7 @@ extension IoTTwinMakerClientTypes {
             entry: IoTTwinMakerClientTypes.PropertyValueEntry? = nil,
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.entry = entry
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -4139,8 +4009,7 @@ public struct GetPropertyValueInput: Swift.Sendable {
         selectedProperties: [Swift.String]? = nil,
         tabularConditions: IoTTwinMakerClientTypes.TabularConditions? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentName = componentName
         self.componentPath = componentPath
         self.componentTypeId = componentTypeId
@@ -4165,8 +4034,7 @@ public struct BatchPutPropertyValuesInput: Swift.Sendable {
     public init(
         entries: [IoTTwinMakerClientTypes.PropertyValueEntry]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.workspaceId = workspaceId
     }
@@ -4182,8 +4050,7 @@ public struct GetPropertyValueHistoryOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         propertyValues: [IoTTwinMakerClientTypes.PropertyValueHistory]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.propertyValues = propertyValues
     }
@@ -4199,8 +4066,7 @@ extension IoTTwinMakerClientTypes {
 
         public init(
             errors: [IoTTwinMakerClientTypes.BatchPutPropertyError]? = nil
-        )
-        {
+        ) {
             self.errors = errors
         }
     }
@@ -4236,8 +4102,7 @@ extension IoTTwinMakerClientTypes {
             isRequiredInEntity: Swift.Bool? = nil,
             isStoredExternally: Swift.Bool? = nil,
             isTimeSeries: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.dataType = dataType
             self.defaultValue = defaultValue
@@ -4297,8 +4162,7 @@ extension IoTTwinMakerClientTypes {
             isRequiredInEntity: Swift.Bool? = nil,
             isStoredExternally: Swift.Bool? = nil,
             isTimeSeries: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.dataType = dataType
             self.defaultValue = defaultValue
@@ -4321,8 +4185,7 @@ public struct BatchPutPropertyValuesOutput: Swift.Sendable {
 
     public init(
         errorEntries: [IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry]? = nil
-    )
-    {
+    ) {
         self.errorEntries = errorEntries
     }
 }
@@ -4339,8 +4202,7 @@ public struct GetPropertyValueOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         propertyValues: [Swift.String: IoTTwinMakerClientTypes.PropertyLatestValue]? = nil,
         tabularPropertyValues: [[[Swift.String: IoTTwinMakerClientTypes.DataValue]]]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.propertyValues = propertyValues
         self.tabularPropertyValues = tabularPropertyValues
@@ -4385,8 +4247,7 @@ public struct CreateComponentTypeInput: Swift.Sendable {
         propertyGroups: [Swift.String: IoTTwinMakerClientTypes.PropertyGroupRequest]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentTypeId = componentTypeId
         self.componentTypeName = componentTypeName
         self.compositeComponentTypes = compositeComponentTypes
@@ -4460,8 +4321,7 @@ public struct GetComponentTypeOutput: Swift.Sendable {
         syncSource: Swift.String? = nil,
         updateDateTime: Foundation.Date? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.componentTypeId = componentTypeId
         self.componentTypeName = componentTypeName
@@ -4517,8 +4377,7 @@ public struct UpdateComponentTypeInput: Swift.Sendable {
         propertyDefinitions: [Swift.String: IoTTwinMakerClientTypes.PropertyDefinitionRequest]? = nil,
         propertyGroups: [Swift.String: IoTTwinMakerClientTypes.PropertyGroupRequest]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentTypeId = componentTypeId
         self.componentTypeName = componentTypeName
         self.compositeComponentTypes = compositeComponentTypes
@@ -4547,8 +4406,7 @@ extension IoTTwinMakerClientTypes {
             definition: IoTTwinMakerClientTypes.PropertyDefinitionRequest? = nil,
             updateType: IoTTwinMakerClientTypes.PropertyUpdateType? = nil,
             value: IoTTwinMakerClientTypes.DataValue? = nil
-        )
-        {
+        ) {
             self.definition = definition
             self.updateType = updateType
             self.value = value
@@ -4571,8 +4429,7 @@ extension IoTTwinMakerClientTypes {
             areAllPropertyValuesReturned: Swift.Bool? = nil,
             definition: IoTTwinMakerClientTypes.PropertyDefinitionResponse? = nil,
             value: IoTTwinMakerClientTypes.DataValue? = nil
-        )
-        {
+        ) {
             self.areAllPropertyValuesReturned = areAllPropertyValuesReturned
             self.definition = definition
             self.value = value
@@ -4599,8 +4456,7 @@ extension IoTTwinMakerClientTypes {
             definition: IoTTwinMakerClientTypes.PropertyDefinitionResponse? = nil,
             propertyName: Swift.String? = nil,
             value: IoTTwinMakerClientTypes.DataValue? = nil
-        )
-        {
+        ) {
             self.areAllPropertyValuesReturned = areAllPropertyValuesReturned
             self.definition = definition
             self.propertyName = propertyName
@@ -4627,8 +4483,7 @@ extension IoTTwinMakerClientTypes {
             description: Swift.String? = nil,
             properties: [Swift.String: IoTTwinMakerClientTypes.PropertyRequest]? = nil,
             propertyGroups: [Swift.String: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest]? = nil
-        )
-        {
+        ) {
             self.componentTypeId = componentTypeId
             self.description = description
             self.properties = properties
@@ -4676,8 +4531,7 @@ extension IoTTwinMakerClientTypes {
             propertyGroups: [Swift.String: IoTTwinMakerClientTypes.ComponentPropertyGroupResponse]? = nil,
             status: IoTTwinMakerClientTypes.Status? = nil,
             syncSource: Swift.String? = nil
-        )
-        {
+        ) {
             self.areAllCompositeComponentsReturned = areAllCompositeComponentsReturned
             self.areAllPropertiesReturned = areAllPropertiesReturned
             self.componentName = componentName
@@ -4714,8 +4568,7 @@ extension IoTTwinMakerClientTypes {
             propertyGroupUpdates: [Swift.String: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest]? = nil,
             propertyUpdates: [Swift.String: IoTTwinMakerClientTypes.PropertyRequest]? = nil,
             updateType: IoTTwinMakerClientTypes.ComponentUpdateType? = nil
-        )
-        {
+        ) {
             self.componentTypeId = componentTypeId
             self.description = description
             self.propertyGroupUpdates = propertyGroupUpdates
@@ -4740,8 +4593,7 @@ extension IoTTwinMakerClientTypes {
             description: Swift.String? = nil,
             properties: [Swift.String: IoTTwinMakerClientTypes.PropertyRequest]? = nil,
             propertyGroups: [Swift.String: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.properties = properties
             self.propertyGroups = propertyGroups
@@ -4767,8 +4619,7 @@ extension IoTTwinMakerClientTypes {
             propertyGroupUpdates: [Swift.String: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest]? = nil,
             propertyUpdates: [Swift.String: IoTTwinMakerClientTypes.PropertyRequest]? = nil,
             updateType: IoTTwinMakerClientTypes.ComponentUpdateType? = nil
-        )
-        {
+        ) {
             self.description = description
             self.propertyGroupUpdates = propertyGroupUpdates
             self.propertyUpdates = propertyUpdates
@@ -4787,8 +4638,7 @@ public struct ListPropertiesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         propertySummaries: [IoTTwinMakerClientTypes.PropertySummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.propertySummaries = propertySummaries
     }
@@ -4845,8 +4695,7 @@ public struct GetEntityOutput: Swift.Sendable {
         syncSource: Swift.String? = nil,
         updateDateTime: Foundation.Date? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.areAllComponentsReturned = areAllComponentsReturned
         self.arn = arn
         self.components = components
@@ -4892,8 +4741,7 @@ public struct CreateEntityInput: Swift.Sendable {
         parentEntityId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.components = components
         self.compositeComponents = compositeComponents
         self.description = description
@@ -4931,8 +4779,7 @@ public struct UpdateEntityInput: Swift.Sendable {
         entityName: Swift.String? = nil,
         parentEntityUpdate: IoTTwinMakerClientTypes.ParentEntityUpdateRequest? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.componentUpdates = componentUpdates
         self.compositeComponentUpdates = compositeComponentUpdates
         self.description = description
@@ -6271,7 +6118,7 @@ enum BatchPutPropertyValuesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6288,7 +6135,7 @@ enum CancelMetadataTransferJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6307,7 +6154,7 @@ enum CreateComponentTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6326,7 +6173,7 @@ enum CreateEntityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6345,7 +6192,7 @@ enum CreateMetadataTransferJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6365,7 +6212,7 @@ enum CreateSceneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6384,7 +6231,7 @@ enum CreateSyncJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6403,7 +6250,7 @@ enum CreateWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6422,7 +6269,7 @@ enum DeleteComponentTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6440,7 +6287,7 @@ enum DeleteEntityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6458,7 +6305,7 @@ enum DeleteSceneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6476,7 +6323,7 @@ enum DeleteSyncJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6495,7 +6342,7 @@ enum DeleteWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6513,7 +6360,7 @@ enum ExecuteQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6532,7 +6379,7 @@ enum GetComponentTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6550,7 +6397,7 @@ enum GetEntityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6568,7 +6415,7 @@ enum GetMetadataTransferJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6586,7 +6433,7 @@ enum GetPricingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6603,7 +6450,7 @@ enum GetPropertyValueOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6623,7 +6470,7 @@ enum GetPropertyValueHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6643,7 +6490,7 @@ enum GetSceneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6661,7 +6508,7 @@ enum GetSyncJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6680,7 +6527,7 @@ enum GetWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6698,7 +6545,7 @@ enum ListComponentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6716,7 +6563,7 @@ enum ListComponentTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6733,7 +6580,7 @@ enum ListEntitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6750,7 +6597,7 @@ enum ListMetadataTransferJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6767,7 +6614,7 @@ enum ListPropertiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6785,7 +6632,7 @@ enum ListScenesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6802,7 +6649,7 @@ enum ListSyncJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6820,7 +6667,7 @@ enum ListSyncResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6838,7 +6685,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6853,7 +6700,7 @@ enum ListWorkspacesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6870,7 +6717,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6886,7 +6733,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6901,7 +6748,7 @@ enum UpdateComponentTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6920,7 +6767,7 @@ enum UpdateEntityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6940,7 +6787,7 @@ enum UpdatePricingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6957,7 +6804,7 @@ enum UpdateSceneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6975,7 +6822,7 @@ enum UpdateWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6991,7 +6838,7 @@ enum UpdateWorkspaceOutputError {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7004,7 +6851,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7017,7 +6864,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7030,7 +6877,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7043,7 +6890,7 @@ extension ValidationException {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7056,7 +6903,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7069,7 +6916,7 @@ extension ConflictException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7082,7 +6929,7 @@ extension ServiceQuotaExceededException {
 
 extension QueryTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> QueryTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> QueryTimeoutException {
         let reader = baseError.errorBodyReader
         var value = QueryTimeoutException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7095,7 +6942,7 @@ extension QueryTimeoutException {
 
 extension ConnectorFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConnectorFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConnectorFailureException {
         let reader = baseError.errorBodyReader
         var value = ConnectorFailureException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7108,7 +6955,7 @@ extension ConnectorFailureException {
 
 extension ConnectorTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConnectorTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConnectorTimeoutException {
         let reader = baseError.errorBodyReader
         var value = ConnectorTimeoutException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7121,23 +6968,13 @@ extension ConnectorTimeoutException {
 
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry()
-        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.BatchPutPropertyError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -7154,145 +6991,23 @@ extension IoTTwinMakerClientTypes.BatchPutPropertyError {
     }
 }
 
-extension IoTTwinMakerClientTypes.PropertyValueEntry {
+extension IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry {
 
-    static func write(value: IoTTwinMakerClientTypes.PropertyValueEntry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["entityPropertyReference"].write(value.entityPropertyReference, with: IoTTwinMakerClientTypes.EntityPropertyReference.write(value:to:))
-        try writer["propertyValues"].writeList(value.propertyValues, memberWritingClosure: IoTTwinMakerClientTypes.PropertyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyValueEntry {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyValueEntry()
-        value.entityPropertyReference = try reader["entityPropertyReference"].readIfPresent(with: IoTTwinMakerClientTypes.EntityPropertyReference.read(from:))
-        value.propertyValues = try reader["propertyValues"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.PropertyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = IoTTwinMakerClientTypes.BatchPutPropertyErrorEntry()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.BatchPutPropertyError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension IoTTwinMakerClientTypes.PropertyValue {
+extension IoTTwinMakerClientTypes.BundleInformation {
 
-    static func write(value: IoTTwinMakerClientTypes.PropertyValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["time"].write(value.time)
-        try writer["timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["value"].write(value.value, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyValue {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.BundleInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyValue()
-        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.value = try reader["value"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
-        value.time = try reader["time"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.DataValue {
-
-    static func write(value: IoTTwinMakerClientTypes.DataValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["booleanValue"].write(value.booleanValue)
-        try writer["doubleValue"].write(value.doubleValue)
-        try writer["expression"].write(value.expression)
-        try writer["integerValue"].write(value.integerValue)
-        try writer["listValue"].writeList(value.listValue, memberWritingClosure: IoTTwinMakerClientTypes.DataValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["longValue"].write(value.longValue)
-        try writer["mapValue"].writeMap(value.mapValue, valueWritingClosure: IoTTwinMakerClientTypes.DataValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["relationshipValue"].write(value.relationshipValue, with: IoTTwinMakerClientTypes.RelationshipValue.write(value:to:))
-        try writer["stringValue"].write(value.stringValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DataValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.DataValue()
-        value.booleanValue = try reader["booleanValue"].readIfPresent()
-        value.doubleValue = try reader["doubleValue"].readIfPresent()
-        value.integerValue = try reader["integerValue"].readIfPresent()
-        value.longValue = try reader["longValue"].readIfPresent()
-        value.stringValue = try reader["stringValue"].readIfPresent()
-        value.listValue = try reader["listValue"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.DataValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.mapValue = try reader["mapValue"].readMapIfPresent(valueReadingClosure: IoTTwinMakerClientTypes.DataValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.relationshipValue = try reader["relationshipValue"].readIfPresent(with: IoTTwinMakerClientTypes.RelationshipValue.read(from:))
-        value.expression = try reader["expression"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.RelationshipValue {
-
-    static func write(value: IoTTwinMakerClientTypes.RelationshipValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["targetComponentName"].write(value.targetComponentName)
-        try writer["targetEntityId"].write(value.targetEntityId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.RelationshipValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.RelationshipValue()
-        value.targetEntityId = try reader["targetEntityId"].readIfPresent()
-        value.targetComponentName = try reader["targetComponentName"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.EntityPropertyReference {
-
-    static func write(value: IoTTwinMakerClientTypes.EntityPropertyReference?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentName"].write(value.componentName)
-        try writer["componentPath"].write(value.componentPath)
-        try writer["entityId"].write(value.entityId)
-        try writer["externalIdProperty"].writeMap(value.externalIdProperty, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["propertyName"].write(value.propertyName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.EntityPropertyReference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.EntityPropertyReference()
-        value.componentName = try reader["componentName"].readIfPresent()
-        value.componentPath = try reader["componentPath"].readIfPresent()
-        value.externalIdProperty = try reader["externalIdProperty"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.entityId = try reader["entityId"].readIfPresent()
-        value.propertyName = try reader["propertyName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.MetadataTransferJobStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.MetadataTransferJobStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.MetadataTransferJobStatus()
-        value.state = try reader["state"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
-        value.queuedPosition = try reader["queuedPosition"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.ErrorDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.ErrorDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.ErrorDetails()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.MetadataTransferJobProgress {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.MetadataTransferJobProgress {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.MetadataTransferJobProgress()
-        value.totalCount = try reader["totalCount"].readIfPresent()
-        value.succeededCount = try reader["succeededCount"].readIfPresent()
-        value.skippedCount = try reader["skippedCount"].readIfPresent()
-        value.failedCount = try reader["failedCount"].readIfPresent()
+        var value = IoTTwinMakerClientTypes.BundleInformation()
+        value.bundleNames = try reader["bundleNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.pricingTier = try reader["pricingTier"].readIfPresent()
         return value
     }
 }
@@ -7308,137 +7023,21 @@ extension IoTTwinMakerClientTypes.ColumnDescription {
     }
 }
 
-extension IoTTwinMakerClientTypes.Row {
+extension IoTTwinMakerClientTypes.ComponentPropertyGroupRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.Row {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.Row()
-        value.rowData = try reader["rowData"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyDefinitionResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyDefinitionResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyDefinitionResponse()
-        value.dataType = try reader["dataType"].readIfPresent(with: IoTTwinMakerClientTypes.DataType.read(from:))
-        value.isTimeSeries = try reader["isTimeSeries"].readIfPresent() ?? false
-        value.isRequiredInEntity = try reader["isRequiredInEntity"].readIfPresent() ?? false
-        value.isExternalId = try reader["isExternalId"].readIfPresent() ?? false
-        value.isStoredExternally = try reader["isStoredExternally"].readIfPresent() ?? false
-        value.isImported = try reader["isImported"].readIfPresent() ?? false
-        value.isFinal = try reader["isFinal"].readIfPresent() ?? false
-        value.isInherited = try reader["isInherited"].readIfPresent() ?? false
-        value.defaultValue = try reader["defaultValue"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
-        value.configuration = try reader["configuration"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.displayName = try reader["displayName"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.DataType {
-
-    static func write(value: IoTTwinMakerClientTypes.DataType?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["allowedValues"].writeList(value.allowedValues, memberWritingClosure: IoTTwinMakerClientTypes.DataValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["nestedType"].write(value.nestedType, with: IoTTwinMakerClientTypes.DataType.write(value:to:))
-        try writer["relationship"].write(value.relationship, with: IoTTwinMakerClientTypes.Relationship.write(value:to:))
-        try writer["type"].write(value.type)
-        try writer["unitOfMeasure"].write(value.unitOfMeasure)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DataType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.DataType()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.nestedType = try reader["nestedType"].readIfPresent(with: IoTTwinMakerClientTypes.DataType.read(from:))
-        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.DataValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.unitOfMeasure = try reader["unitOfMeasure"].readIfPresent()
-        value.relationship = try reader["relationship"].readIfPresent(with: IoTTwinMakerClientTypes.Relationship.read(from:))
-        return value
+        try writer["groupType"].write(value.groupType)
+        try writer["propertyNames"].writeList(value.propertyNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["updateType"].write(value.updateType)
     }
 }
 
-extension IoTTwinMakerClientTypes.Relationship {
+extension IoTTwinMakerClientTypes.ComponentPropertyGroupResponse {
 
-    static func write(value: IoTTwinMakerClientTypes.Relationship?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["relationshipType"].write(value.relationshipType)
-        try writer["targetComponentTypeId"].write(value.targetComponentTypeId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.Relationship {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.ComponentPropertyGroupResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.Relationship()
-        value.targetComponentTypeId = try reader["targetComponentTypeId"].readIfPresent()
-        value.relationshipType = try reader["relationshipType"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.FunctionResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FunctionResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.FunctionResponse()
-        value.requiredProperties = try reader["requiredProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scope = try reader["scope"].readIfPresent()
-        value.implementedBy = try reader["implementedBy"].readIfPresent(with: IoTTwinMakerClientTypes.DataConnector.read(from:))
-        value.isInherited = try reader["isInherited"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.DataConnector {
-
-    static func write(value: IoTTwinMakerClientTypes.DataConnector?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["isNative"].write(value.isNative)
-        try writer["lambda"].write(value.lambda, with: IoTTwinMakerClientTypes.LambdaFunction.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DataConnector {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.DataConnector()
-        value.lambda = try reader["lambda"].readIfPresent(with: IoTTwinMakerClientTypes.LambdaFunction.read(from:))
-        value.isNative = try reader["isNative"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.LambdaFunction {
-
-    static func write(value: IoTTwinMakerClientTypes.LambdaFunction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["arn"].write(value.arn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.LambdaFunction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.LambdaFunction()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.Status {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.Status {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.Status()
-        value.state = try reader["state"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyGroupResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyGroupResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyGroupResponse()
+        var value = IoTTwinMakerClientTypes.ComponentPropertyGroupResponse()
         value.groupType = try reader["groupType"].readIfPresent() ?? .sdkUnknown("")
         value.propertyNames = try reader["propertyNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.isInherited = try reader["isInherited"].readIfPresent() ?? false
@@ -7446,14 +7045,14 @@ extension IoTTwinMakerClientTypes.PropertyGroupResponse {
     }
 }
 
-extension IoTTwinMakerClientTypes.CompositeComponentTypeResponse {
+extension IoTTwinMakerClientTypes.ComponentRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.CompositeComponentTypeResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.CompositeComponentTypeResponse()
-        value.componentTypeId = try reader["componentTypeId"].readIfPresent()
-        value.isInherited = try reader["isInherited"].readIfPresent()
-        return value
+    static func write(value: IoTTwinMakerClientTypes.ComponentRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentTypeId"].write(value.componentTypeId)
+        try writer["description"].write(value.description)
+        try writer["properties"].writeMap(value.properties, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["propertyGroups"].writeMap(value.propertyGroups, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -7494,47 +7093,374 @@ extension IoTTwinMakerClientTypes.ComponentSummary {
     }
 }
 
-extension IoTTwinMakerClientTypes.ComponentPropertyGroupResponse {
+extension IoTTwinMakerClientTypes.ComponentTypeSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.ComponentPropertyGroupResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.ComponentTypeSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.ComponentPropertyGroupResponse()
-        value.groupType = try reader["groupType"].readIfPresent() ?? .sdkUnknown("")
-        value.propertyNames = try reader["propertyNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.isInherited = try reader["isInherited"].readIfPresent() ?? false
+        var value = IoTTwinMakerClientTypes.ComponentTypeSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.componentTypeId = try reader["componentTypeId"].readIfPresent() ?? ""
+        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.Status.read(from:))
+        value.componentTypeName = try reader["componentTypeName"].readIfPresent()
         return value
     }
 }
 
-extension IoTTwinMakerClientTypes.PropertyResponse {
+extension IoTTwinMakerClientTypes.ComponentUpdateRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyResponse()
-        value.definition = try reader["definition"].readIfPresent(with: IoTTwinMakerClientTypes.PropertyDefinitionResponse.read(from:))
-        value.value = try reader["value"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
-        value.areAllPropertyValuesReturned = try reader["areAllPropertyValuesReturned"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SourceConfiguration {
-
-    static func write(value: IoTTwinMakerClientTypes.SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTTwinMakerClientTypes.ComponentUpdateRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["iotSiteWiseConfiguration"].write(value.iotSiteWiseConfiguration, with: IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration.write(value:to:))
-        try writer["iotTwinMakerConfiguration"].write(value.iotTwinMakerConfiguration, with: IoTTwinMakerClientTypes.IotTwinMakerSourceConfiguration.write(value:to:))
-        try writer["s3Configuration"].write(value.s3Configuration, with: IoTTwinMakerClientTypes.S3SourceConfiguration.write(value:to:))
+        try writer["componentTypeId"].write(value.componentTypeId)
+        try writer["description"].write(value.description)
+        try writer["propertyGroupUpdates"].writeMap(value.propertyGroupUpdates, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["propertyUpdates"].writeMap(value.propertyUpdates, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["updateType"].write(value.updateType)
+    }
+}
+
+extension IoTTwinMakerClientTypes.CompositeComponentRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.CompositeComponentRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["properties"].writeMap(value.properties, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["propertyGroups"].writeMap(value.propertyGroups, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension IoTTwinMakerClientTypes.CompositeComponentTypeRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.CompositeComponentTypeRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentTypeId"].write(value.componentTypeId)
+    }
+}
+
+extension IoTTwinMakerClientTypes.CompositeComponentTypeResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.CompositeComponentTypeResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.CompositeComponentTypeResponse()
+        value.componentTypeId = try reader["componentTypeId"].readIfPresent()
+        value.isInherited = try reader["isInherited"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.CompositeComponentUpdateRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.CompositeComponentUpdateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["propertyGroupUpdates"].writeMap(value.propertyGroupUpdates, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["propertyUpdates"].writeMap(value.propertyUpdates, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["updateType"].write(value.updateType)
+    }
+}
+
+extension IoTTwinMakerClientTypes.DataConnector {
+
+    static func write(value: IoTTwinMakerClientTypes.DataConnector?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["isNative"].write(value.isNative)
+        try writer["lambda"].write(value.lambda, with: IoTTwinMakerClientTypes.LambdaFunction.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DataConnector {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.DataConnector()
+        value.lambda = try reader["lambda"].readIfPresent(with: IoTTwinMakerClientTypes.LambdaFunction.read(from:))
+        value.isNative = try reader["isNative"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.DataType {
+
+    static func write(value: IoTTwinMakerClientTypes.DataType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowedValues"].writeList(value.allowedValues, memberWritingClosure: IoTTwinMakerClientTypes.DataValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["nestedType"].write(value.nestedType, with: IoTTwinMakerClientTypes.DataType.write(value:to:))
+        try writer["relationship"].write(value.relationship, with: IoTTwinMakerClientTypes.Relationship.write(value:to:))
+        try writer["type"].write(value.type)
+        try writer["unitOfMeasure"].write(value.unitOfMeasure)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DataType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.DataType()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.nestedType = try reader["nestedType"].readIfPresent(with: IoTTwinMakerClientTypes.DataType.read(from:))
+        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.DataValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.unitOfMeasure = try reader["unitOfMeasure"].readIfPresent()
+        value.relationship = try reader["relationship"].readIfPresent(with: IoTTwinMakerClientTypes.Relationship.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.DataValue {
+
+    static func write(value: IoTTwinMakerClientTypes.DataValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["booleanValue"].write(value.booleanValue)
+        try writer["doubleValue"].write(value.doubleValue)
+        try writer["expression"].write(value.expression)
+        try writer["integerValue"].write(value.integerValue)
+        try writer["listValue"].writeList(value.listValue, memberWritingClosure: IoTTwinMakerClientTypes.DataValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["longValue"].write(value.longValue)
+        try writer["mapValue"].writeMap(value.mapValue, valueWritingClosure: IoTTwinMakerClientTypes.DataValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["relationshipValue"].write(value.relationshipValue, with: IoTTwinMakerClientTypes.RelationshipValue.write(value:to:))
+        try writer["stringValue"].write(value.stringValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DataValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.DataValue()
+        value.booleanValue = try reader["booleanValue"].readIfPresent()
+        value.doubleValue = try reader["doubleValue"].readIfPresent()
+        value.integerValue = try reader["integerValue"].readIfPresent()
+        value.longValue = try reader["longValue"].readIfPresent()
+        value.stringValue = try reader["stringValue"].readIfPresent()
+        value.listValue = try reader["listValue"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.DataValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.mapValue = try reader["mapValue"].readMapIfPresent(valueReadingClosure: IoTTwinMakerClientTypes.DataValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.relationshipValue = try reader["relationshipValue"].readIfPresent(with: IoTTwinMakerClientTypes.RelationshipValue.read(from:))
+        value.expression = try reader["expression"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.DestinationConfiguration {
+
+    static func write(value: IoTTwinMakerClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["iotTwinMakerConfiguration"].write(value.iotTwinMakerConfiguration, with: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration.write(value:to:))
+        try writer["s3Configuration"].write(value.s3Configuration, with: IoTTwinMakerClientTypes.S3DestinationConfiguration.write(value:to:))
         try writer["type"].write(value.type)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SourceConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DestinationConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SourceConfiguration()
+        var value = IoTTwinMakerClientTypes.DestinationConfiguration()
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: IoTTwinMakerClientTypes.S3SourceConfiguration.read(from:))
-        value.iotSiteWiseConfiguration = try reader["iotSiteWiseConfiguration"].readIfPresent(with: IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration.read(from:))
-        value.iotTwinMakerConfiguration = try reader["iotTwinMakerConfiguration"].readIfPresent(with: IoTTwinMakerClientTypes.IotTwinMakerSourceConfiguration.read(from:))
+        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: IoTTwinMakerClientTypes.S3DestinationConfiguration.read(from:))
+        value.iotTwinMakerConfiguration = try reader["iotTwinMakerConfiguration"].readIfPresent(with: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.EntityPropertyReference {
+
+    static func write(value: IoTTwinMakerClientTypes.EntityPropertyReference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentName"].write(value.componentName)
+        try writer["componentPath"].write(value.componentPath)
+        try writer["entityId"].write(value.entityId)
+        try writer["externalIdProperty"].writeMap(value.externalIdProperty, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["propertyName"].write(value.propertyName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.EntityPropertyReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.EntityPropertyReference()
+        value.componentName = try reader["componentName"].readIfPresent()
+        value.componentPath = try reader["componentPath"].readIfPresent()
+        value.externalIdProperty = try reader["externalIdProperty"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.entityId = try reader["entityId"].readIfPresent()
+        value.propertyName = try reader["propertyName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.EntitySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.EntitySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.EntitySummary()
+        value.entityId = try reader["entityId"].readIfPresent() ?? ""
+        value.entityName = try reader["entityName"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.parentEntityId = try reader["parentEntityId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.Status.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.hasChildEntities = try reader["hasChildEntities"].readIfPresent()
+        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.ErrorDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.ErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.ErrorDetails()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.FilterByAsset {
+
+    static func write(value: IoTTwinMakerClientTypes.FilterByAsset?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["assetExternalId"].write(value.assetExternalId)
+        try writer["assetId"].write(value.assetId)
+        try writer["includeAssetModel"].write(value.includeAssetModel)
+        try writer["includeOffspring"].write(value.includeOffspring)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByAsset {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.FilterByAsset()
+        value.assetId = try reader["assetId"].readIfPresent()
+        value.assetExternalId = try reader["assetExternalId"].readIfPresent()
+        value.includeOffspring = try reader["includeOffspring"].readIfPresent()
+        value.includeAssetModel = try reader["includeAssetModel"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.FilterByAssetModel {
+
+    static func write(value: IoTTwinMakerClientTypes.FilterByAssetModel?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["assetModelExternalId"].write(value.assetModelExternalId)
+        try writer["assetModelId"].write(value.assetModelId)
+        try writer["includeAssets"].write(value.includeAssets)
+        try writer["includeOffspring"].write(value.includeOffspring)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByAssetModel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.FilterByAssetModel()
+        value.assetModelId = try reader["assetModelId"].readIfPresent()
+        value.assetModelExternalId = try reader["assetModelExternalId"].readIfPresent()
+        value.includeOffspring = try reader["includeOffspring"].readIfPresent()
+        value.includeAssets = try reader["includeAssets"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.FilterByComponentType {
+
+    static func write(value: IoTTwinMakerClientTypes.FilterByComponentType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["componentTypeId"].write(value.componentTypeId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByComponentType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.FilterByComponentType()
+        value.componentTypeId = try reader["componentTypeId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.FilterByEntity {
+
+    static func write(value: IoTTwinMakerClientTypes.FilterByEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["entityId"].write(value.entityId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByEntity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.FilterByEntity()
+        value.entityId = try reader["entityId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.FunctionRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.FunctionRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["implementedBy"].write(value.implementedBy, with: IoTTwinMakerClientTypes.DataConnector.write(value:to:))
+        try writer["requiredProperties"].writeList(value.requiredProperties, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scope"].write(value.scope)
+    }
+}
+
+extension IoTTwinMakerClientTypes.FunctionResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FunctionResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.FunctionResponse()
+        value.requiredProperties = try reader["requiredProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scope = try reader["scope"].readIfPresent()
+        value.implementedBy = try reader["implementedBy"].readIfPresent(with: IoTTwinMakerClientTypes.DataConnector.read(from:))
+        value.isInherited = try reader["isInherited"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.InterpolationParameters {
+
+    static func write(value: IoTTwinMakerClientTypes.InterpolationParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["interpolationType"].write(value.interpolationType)
+        try writer["intervalInSeconds"].write(value.intervalInSeconds)
+    }
+}
+
+extension IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration {
+
+    static func write(value: IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration()
+        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter {
+
+    static func write(value: IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .filterbyasset(filterbyasset):
+                try writer["filterByAsset"].write(filterbyasset, with: IoTTwinMakerClientTypes.FilterByAsset.write(value:to:))
+            case let .filterbyassetmodel(filterbyassetmodel):
+                try writer["filterByAssetModel"].write(filterbyassetmodel, with: IoTTwinMakerClientTypes.FilterByAssetModel.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "filterByAssetModel":
+                return .filterbyassetmodel(try reader["filterByAssetModel"].read(with: IoTTwinMakerClientTypes.FilterByAssetModel.read(from:)))
+            case "filterByAsset":
+                return .filterbyasset(try reader["filterByAsset"].read(with: IoTTwinMakerClientTypes.FilterByAsset.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration {
+
+    static func write(value: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["workspace"].write(value.workspace)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration()
+        value.workspace = try reader["workspace"].readIfPresent() ?? ""
         return value
     }
 }
@@ -7584,504 +7510,18 @@ extension IoTTwinMakerClientTypes.IotTwinMakerSourceConfigurationFilter {
     }
 }
 
-extension IoTTwinMakerClientTypes.FilterByEntity {
+extension IoTTwinMakerClientTypes.LambdaFunction {
 
-    static func write(value: IoTTwinMakerClientTypes.FilterByEntity?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTTwinMakerClientTypes.LambdaFunction?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["entityId"].write(value.entityId)
+        try writer["arn"].write(value.arn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByEntity {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.LambdaFunction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.FilterByEntity()
-        value.entityId = try reader["entityId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.FilterByComponentType {
-
-    static func write(value: IoTTwinMakerClientTypes.FilterByComponentType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentTypeId"].write(value.componentTypeId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByComponentType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.FilterByComponentType()
-        value.componentTypeId = try reader["componentTypeId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration {
-
-    static func write(value: IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filters"].writeList(value.filters, memberWritingClosure: IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration()
-        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter {
-
-    static func write(value: IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .filterbyasset(filterbyasset):
-                try writer["filterByAsset"].write(filterbyasset, with: IoTTwinMakerClientTypes.FilterByAsset.write(value:to:))
-            case let .filterbyassetmodel(filterbyassetmodel):
-                try writer["filterByAssetModel"].write(filterbyassetmodel, with: IoTTwinMakerClientTypes.FilterByAssetModel.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.IotSiteWiseSourceConfigurationFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "filterByAssetModel":
-                return .filterbyassetmodel(try reader["filterByAssetModel"].read(with: IoTTwinMakerClientTypes.FilterByAssetModel.read(from:)))
-            case "filterByAsset":
-                return .filterbyasset(try reader["filterByAsset"].read(with: IoTTwinMakerClientTypes.FilterByAsset.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension IoTTwinMakerClientTypes.FilterByAsset {
-
-    static func write(value: IoTTwinMakerClientTypes.FilterByAsset?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["assetExternalId"].write(value.assetExternalId)
-        try writer["assetId"].write(value.assetId)
-        try writer["includeAssetModel"].write(value.includeAssetModel)
-        try writer["includeOffspring"].write(value.includeOffspring)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByAsset {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.FilterByAsset()
-        value.assetId = try reader["assetId"].readIfPresent()
-        value.assetExternalId = try reader["assetExternalId"].readIfPresent()
-        value.includeOffspring = try reader["includeOffspring"].readIfPresent()
-        value.includeAssetModel = try reader["includeAssetModel"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.FilterByAssetModel {
-
-    static func write(value: IoTTwinMakerClientTypes.FilterByAssetModel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["assetModelExternalId"].write(value.assetModelExternalId)
-        try writer["assetModelId"].write(value.assetModelId)
-        try writer["includeAssets"].write(value.includeAssets)
-        try writer["includeOffspring"].write(value.includeOffspring)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.FilterByAssetModel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.FilterByAssetModel()
-        value.assetModelId = try reader["assetModelId"].readIfPresent()
-        value.assetModelExternalId = try reader["assetModelExternalId"].readIfPresent()
-        value.includeOffspring = try reader["includeOffspring"].readIfPresent()
-        value.includeAssets = try reader["includeAssets"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.S3SourceConfiguration {
-
-    static func write(value: IoTTwinMakerClientTypes.S3SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["location"].write(value.location)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.S3SourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.S3SourceConfiguration()
-        value.location = try reader["location"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.DestinationConfiguration {
-
-    static func write(value: IoTTwinMakerClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["iotTwinMakerConfiguration"].write(value.iotTwinMakerConfiguration, with: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration.write(value:to:))
-        try writer["s3Configuration"].write(value.s3Configuration, with: IoTTwinMakerClientTypes.S3DestinationConfiguration.write(value:to:))
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.DestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.DestinationConfiguration()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: IoTTwinMakerClientTypes.S3DestinationConfiguration.read(from:))
-        value.iotTwinMakerConfiguration = try reader["iotTwinMakerConfiguration"].readIfPresent(with: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration {
-
-    static func write(value: IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["workspace"].write(value.workspace)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.IotTwinMakerDestinationConfiguration()
-        value.workspace = try reader["workspace"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.S3DestinationConfiguration {
-
-    static func write(value: IoTTwinMakerClientTypes.S3DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["location"].write(value.location)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.S3DestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.S3DestinationConfiguration()
-        value.location = try reader["location"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PricingPlan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PricingPlan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PricingPlan()
-        value.billableEntityCount = try reader["billableEntityCount"].readIfPresent()
-        value.bundleInformation = try reader["bundleInformation"].readIfPresent(with: IoTTwinMakerClientTypes.BundleInformation.read(from:))
-        value.effectiveDateTime = try reader["effectiveDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.pricingMode = try reader["pricingMode"].readIfPresent() ?? .sdkUnknown("")
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateReason = try reader["updateReason"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.BundleInformation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.BundleInformation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.BundleInformation()
-        value.bundleNames = try reader["bundleNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.pricingTier = try reader["pricingTier"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyLatestValue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyLatestValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyLatestValue()
-        value.propertyReference = try reader["propertyReference"].readIfPresent(with: IoTTwinMakerClientTypes.EntityPropertyReference.read(from:))
-        value.propertyValue = try reader["propertyValue"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyValueHistory {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyValueHistory {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertyValueHistory()
-        value.entityPropertyReference = try reader["entityPropertyReference"].readIfPresent(with: IoTTwinMakerClientTypes.EntityPropertyReference.read(from:))
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.PropertyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SceneError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SceneError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SceneError()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SyncJobStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncJobStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SyncJobStatus()
-        value.state = try reader["state"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.ComponentTypeSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.ComponentTypeSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.ComponentTypeSummary()
+        var value = IoTTwinMakerClientTypes.LambdaFunction()
         value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.componentTypeId = try reader["componentTypeId"].readIfPresent() ?? ""
-        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.description = try reader["description"].readIfPresent()
-        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.Status.read(from:))
-        value.componentTypeName = try reader["componentTypeName"].readIfPresent()
         return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.EntitySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.EntitySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.EntitySummary()
-        value.entityId = try reader["entityId"].readIfPresent() ?? ""
-        value.entityName = try reader["entityName"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.parentEntityId = try reader["parentEntityId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.Status.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.hasChildEntities = try reader["hasChildEntities"].readIfPresent()
-        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.MetadataTransferJobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.MetadataTransferJobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.MetadataTransferJobSummary()
-        value.metadataTransferJobId = try reader["metadataTransferJobId"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.MetadataTransferJobStatus.read(from:))
-        value.progress = try reader["progress"].readIfPresent(with: IoTTwinMakerClientTypes.MetadataTransferJobProgress.read(from:))
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.PropertySummary()
-        value.definition = try reader["definition"].readIfPresent(with: IoTTwinMakerClientTypes.PropertyDefinitionResponse.read(from:))
-        value.propertyName = try reader["propertyName"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
-        value.areAllPropertyValuesReturned = try reader["areAllPropertyValuesReturned"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SceneSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SceneSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SceneSummary()
-        value.sceneId = try reader["sceneId"].readIfPresent() ?? ""
-        value.contentLocation = try reader["contentLocation"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SyncJobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncJobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SyncJobSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.workspaceId = try reader["workspaceId"].readIfPresent()
-        value.syncSource = try reader["syncSource"].readIfPresent()
-        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.SyncJobStatus.read(from:))
-        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SyncResourceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncResourceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SyncResourceSummary()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.externalId = try reader["externalId"].readIfPresent()
-        value.resourceId = try reader["resourceId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.SyncResourceStatus.read(from:))
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.SyncResourceStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncResourceStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.SyncResourceStatus()
-        value.state = try reader["state"].readIfPresent()
-        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.WorkspaceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.WorkspaceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTTwinMakerClientTypes.WorkspaceSummary()
-        value.workspaceId = try reader["workspaceId"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.linkedServices = try reader["linkedServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyDefinitionRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.PropertyDefinitionRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["configuration"].writeMap(value.configuration, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["dataType"].write(value.dataType, with: IoTTwinMakerClientTypes.DataType.write(value:to:))
-        try writer["defaultValue"].write(value.defaultValue, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
-        try writer["displayName"].write(value.displayName)
-        try writer["isExternalId"].write(value.isExternalId)
-        try writer["isRequiredInEntity"].write(value.isRequiredInEntity)
-        try writer["isStoredExternally"].write(value.isStoredExternally)
-        try writer["isTimeSeries"].write(value.isTimeSeries)
-    }
-}
-
-extension IoTTwinMakerClientTypes.FunctionRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.FunctionRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["implementedBy"].write(value.implementedBy, with: IoTTwinMakerClientTypes.DataConnector.write(value:to:))
-        try writer["requiredProperties"].writeList(value.requiredProperties, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scope"].write(value.scope)
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyGroupRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.PropertyGroupRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["groupType"].write(value.groupType)
-        try writer["propertyNames"].writeList(value.propertyNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension IoTTwinMakerClientTypes.CompositeComponentTypeRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.CompositeComponentTypeRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentTypeId"].write(value.componentTypeId)
-    }
-}
-
-extension IoTTwinMakerClientTypes.ComponentRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.ComponentRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentTypeId"].write(value.componentTypeId)
-        try writer["description"].write(value.description)
-        try writer["properties"].writeMap(value.properties, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["propertyGroups"].writeMap(value.propertyGroups, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension IoTTwinMakerClientTypes.ComponentPropertyGroupRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["groupType"].write(value.groupType)
-        try writer["propertyNames"].writeList(value.propertyNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["updateType"].write(value.updateType)
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.PropertyRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["definition"].write(value.definition, with: IoTTwinMakerClientTypes.PropertyDefinitionRequest.write(value:to:))
-        try writer["updateType"].write(value.updateType)
-        try writer["value"].write(value.value, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
-    }
-}
-
-extension IoTTwinMakerClientTypes.CompositeComponentRequest {
-
-    static func write(value: IoTTwinMakerClientTypes.CompositeComponentRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["description"].write(value.description)
-        try writer["properties"].writeMap(value.properties, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["propertyGroups"].writeMap(value.propertyGroups, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension IoTTwinMakerClientTypes.TabularConditions {
-
-    static func write(value: IoTTwinMakerClientTypes.TabularConditions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["orderBy"].writeList(value.orderBy, memberWritingClosure: IoTTwinMakerClientTypes.OrderBy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["propertyFilters"].writeList(value.propertyFilters, memberWritingClosure: IoTTwinMakerClientTypes.PropertyFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension IoTTwinMakerClientTypes.PropertyFilter {
-
-    static func write(value: IoTTwinMakerClientTypes.PropertyFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["operator"].write(value.`operator`)
-        try writer["propertyName"].write(value.propertyName)
-        try writer["value"].write(value.value, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
-    }
-}
-
-extension IoTTwinMakerClientTypes.OrderBy {
-
-    static func write(value: IoTTwinMakerClientTypes.OrderBy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["order"].write(value.order)
-        try writer["propertyName"].write(value.propertyName)
-    }
-}
-
-extension IoTTwinMakerClientTypes.InterpolationParameters {
-
-    static func write(value: IoTTwinMakerClientTypes.InterpolationParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["interpolationType"].write(value.interpolationType)
-        try writer["intervalInSeconds"].write(value.intervalInSeconds)
     }
 }
 
@@ -8134,6 +7574,396 @@ extension IoTTwinMakerClientTypes.ListMetadataTransferJobsFilter {
     }
 }
 
+extension IoTTwinMakerClientTypes.MetadataTransferJobProgress {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.MetadataTransferJobProgress {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.MetadataTransferJobProgress()
+        value.totalCount = try reader["totalCount"].readIfPresent()
+        value.succeededCount = try reader["succeededCount"].readIfPresent()
+        value.skippedCount = try reader["skippedCount"].readIfPresent()
+        value.failedCount = try reader["failedCount"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.MetadataTransferJobStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.MetadataTransferJobStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.MetadataTransferJobStatus()
+        value.state = try reader["state"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
+        value.queuedPosition = try reader["queuedPosition"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.MetadataTransferJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.MetadataTransferJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.MetadataTransferJobSummary()
+        value.metadataTransferJobId = try reader["metadataTransferJobId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.MetadataTransferJobStatus.read(from:))
+        value.progress = try reader["progress"].readIfPresent(with: IoTTwinMakerClientTypes.MetadataTransferJobProgress.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.OrderBy {
+
+    static func write(value: IoTTwinMakerClientTypes.OrderBy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["order"].write(value.order)
+        try writer["propertyName"].write(value.propertyName)
+    }
+}
+
+extension IoTTwinMakerClientTypes.ParentEntityUpdateRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.ParentEntityUpdateRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["parentEntityId"].write(value.parentEntityId)
+        try writer["updateType"].write(value.updateType)
+    }
+}
+
+extension IoTTwinMakerClientTypes.PricingPlan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PricingPlan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PricingPlan()
+        value.billableEntityCount = try reader["billableEntityCount"].readIfPresent()
+        value.bundleInformation = try reader["bundleInformation"].readIfPresent(with: IoTTwinMakerClientTypes.BundleInformation.read(from:))
+        value.effectiveDateTime = try reader["effectiveDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.pricingMode = try reader["pricingMode"].readIfPresent() ?? .sdkUnknown("")
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateReason = try reader["updateReason"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyDefinitionRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.PropertyDefinitionRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].writeMap(value.configuration, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["dataType"].write(value.dataType, with: IoTTwinMakerClientTypes.DataType.write(value:to:))
+        try writer["defaultValue"].write(value.defaultValue, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
+        try writer["displayName"].write(value.displayName)
+        try writer["isExternalId"].write(value.isExternalId)
+        try writer["isRequiredInEntity"].write(value.isRequiredInEntity)
+        try writer["isStoredExternally"].write(value.isStoredExternally)
+        try writer["isTimeSeries"].write(value.isTimeSeries)
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyDefinitionResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyDefinitionResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyDefinitionResponse()
+        value.dataType = try reader["dataType"].readIfPresent(with: IoTTwinMakerClientTypes.DataType.read(from:))
+        value.isTimeSeries = try reader["isTimeSeries"].readIfPresent() ?? false
+        value.isRequiredInEntity = try reader["isRequiredInEntity"].readIfPresent() ?? false
+        value.isExternalId = try reader["isExternalId"].readIfPresent() ?? false
+        value.isStoredExternally = try reader["isStoredExternally"].readIfPresent() ?? false
+        value.isImported = try reader["isImported"].readIfPresent() ?? false
+        value.isFinal = try reader["isFinal"].readIfPresent() ?? false
+        value.isInherited = try reader["isInherited"].readIfPresent() ?? false
+        value.defaultValue = try reader["defaultValue"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
+        value.configuration = try reader["configuration"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.displayName = try reader["displayName"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyFilter {
+
+    static func write(value: IoTTwinMakerClientTypes.PropertyFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["operator"].write(value.`operator`)
+        try writer["propertyName"].write(value.propertyName)
+        try writer["value"].write(value.value, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyGroupRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.PropertyGroupRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["groupType"].write(value.groupType)
+        try writer["propertyNames"].writeList(value.propertyNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyGroupResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyGroupResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyGroupResponse()
+        value.groupType = try reader["groupType"].readIfPresent() ?? .sdkUnknown("")
+        value.propertyNames = try reader["propertyNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.isInherited = try reader["isInherited"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyLatestValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyLatestValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyLatestValue()
+        value.propertyReference = try reader["propertyReference"].readIfPresent(with: IoTTwinMakerClientTypes.EntityPropertyReference.read(from:))
+        value.propertyValue = try reader["propertyValue"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyRequest {
+
+    static func write(value: IoTTwinMakerClientTypes.PropertyRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["definition"].write(value.definition, with: IoTTwinMakerClientTypes.PropertyDefinitionRequest.write(value:to:))
+        try writer["updateType"].write(value.updateType)
+        try writer["value"].write(value.value, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyResponse()
+        value.definition = try reader["definition"].readIfPresent(with: IoTTwinMakerClientTypes.PropertyDefinitionResponse.read(from:))
+        value.value = try reader["value"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
+        value.areAllPropertyValuesReturned = try reader["areAllPropertyValuesReturned"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertySummary()
+        value.definition = try reader["definition"].readIfPresent(with: IoTTwinMakerClientTypes.PropertyDefinitionResponse.read(from:))
+        value.propertyName = try reader["propertyName"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
+        value.areAllPropertyValuesReturned = try reader["areAllPropertyValuesReturned"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyValue {
+
+    static func write(value: IoTTwinMakerClientTypes.PropertyValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["time"].write(value.time)
+        try writer["timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["value"].write(value.value, with: IoTTwinMakerClientTypes.DataValue.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyValue()
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.value = try reader["value"].readIfPresent(with: IoTTwinMakerClientTypes.DataValue.read(from:))
+        value.time = try reader["time"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyValueEntry {
+
+    static func write(value: IoTTwinMakerClientTypes.PropertyValueEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["entityPropertyReference"].write(value.entityPropertyReference, with: IoTTwinMakerClientTypes.EntityPropertyReference.write(value:to:))
+        try writer["propertyValues"].writeList(value.propertyValues, memberWritingClosure: IoTTwinMakerClientTypes.PropertyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyValueEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyValueEntry()
+        value.entityPropertyReference = try reader["entityPropertyReference"].readIfPresent(with: IoTTwinMakerClientTypes.EntityPropertyReference.read(from:))
+        value.propertyValues = try reader["propertyValues"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.PropertyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.PropertyValueHistory {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.PropertyValueHistory {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.PropertyValueHistory()
+        value.entityPropertyReference = try reader["entityPropertyReference"].readIfPresent(with: IoTTwinMakerClientTypes.EntityPropertyReference.read(from:))
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: IoTTwinMakerClientTypes.PropertyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.Relationship {
+
+    static func write(value: IoTTwinMakerClientTypes.Relationship?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["relationshipType"].write(value.relationshipType)
+        try writer["targetComponentTypeId"].write(value.targetComponentTypeId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.Relationship {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.Relationship()
+        value.targetComponentTypeId = try reader["targetComponentTypeId"].readIfPresent()
+        value.relationshipType = try reader["relationshipType"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.RelationshipValue {
+
+    static func write(value: IoTTwinMakerClientTypes.RelationshipValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetComponentName"].write(value.targetComponentName)
+        try writer["targetEntityId"].write(value.targetEntityId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.RelationshipValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.RelationshipValue()
+        value.targetEntityId = try reader["targetEntityId"].readIfPresent()
+        value.targetComponentName = try reader["targetComponentName"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.Row {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.Row {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.Row()
+        value.rowData = try reader["rowData"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.S3DestinationConfiguration {
+
+    static func write(value: IoTTwinMakerClientTypes.S3DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["location"].write(value.location)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.S3DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.S3DestinationConfiguration()
+        value.location = try reader["location"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.S3SourceConfiguration {
+
+    static func write(value: IoTTwinMakerClientTypes.S3SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["location"].write(value.location)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.S3SourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.S3SourceConfiguration()
+        value.location = try reader["location"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.SceneError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SceneError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SceneError()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.SceneSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SceneSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SceneSummary()
+        value.sceneId = try reader["sceneId"].readIfPresent() ?? ""
+        value.contentLocation = try reader["contentLocation"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.SourceConfiguration {
+
+    static func write(value: IoTTwinMakerClientTypes.SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["iotSiteWiseConfiguration"].write(value.iotSiteWiseConfiguration, with: IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration.write(value:to:))
+        try writer["iotTwinMakerConfiguration"].write(value.iotTwinMakerConfiguration, with: IoTTwinMakerClientTypes.IotTwinMakerSourceConfiguration.write(value:to:))
+        try writer["s3Configuration"].write(value.s3Configuration, with: IoTTwinMakerClientTypes.S3SourceConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SourceConfiguration()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.s3Configuration = try reader["s3Configuration"].readIfPresent(with: IoTTwinMakerClientTypes.S3SourceConfiguration.read(from:))
+        value.iotSiteWiseConfiguration = try reader["iotSiteWiseConfiguration"].readIfPresent(with: IoTTwinMakerClientTypes.IotSiteWiseSourceConfiguration.read(from:))
+        value.iotTwinMakerConfiguration = try reader["iotTwinMakerConfiguration"].readIfPresent(with: IoTTwinMakerClientTypes.IotTwinMakerSourceConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.Status {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.Status {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.Status()
+        value.state = try reader["state"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.SyncJobStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncJobStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SyncJobStatus()
+        value.state = try reader["state"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
+        return value
+    }
+}
+
+extension IoTTwinMakerClientTypes.SyncJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SyncJobSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.workspaceId = try reader["workspaceId"].readIfPresent()
+        value.syncSource = try reader["syncSource"].readIfPresent()
+        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.SyncJobStatus.read(from:))
+        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension IoTTwinMakerClientTypes.SyncResourceFilter {
 
     static func write(value: IoTTwinMakerClientTypes.SyncResourceFilter?, to writer: SmithyJSON.Writer) throws {
@@ -8153,35 +7983,52 @@ extension IoTTwinMakerClientTypes.SyncResourceFilter {
     }
 }
 
-extension IoTTwinMakerClientTypes.ComponentUpdateRequest {
+extension IoTTwinMakerClientTypes.SyncResourceStatus {
 
-    static func write(value: IoTTwinMakerClientTypes.ComponentUpdateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["componentTypeId"].write(value.componentTypeId)
-        try writer["description"].write(value.description)
-        try writer["propertyGroupUpdates"].writeMap(value.propertyGroupUpdates, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["propertyUpdates"].writeMap(value.propertyUpdates, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["updateType"].write(value.updateType)
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncResourceStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SyncResourceStatus()
+        value.state = try reader["state"].readIfPresent()
+        value.error = try reader["error"].readIfPresent(with: IoTTwinMakerClientTypes.ErrorDetails.read(from:))
+        return value
     }
 }
 
-extension IoTTwinMakerClientTypes.CompositeComponentUpdateRequest {
+extension IoTTwinMakerClientTypes.SyncResourceSummary {
 
-    static func write(value: IoTTwinMakerClientTypes.CompositeComponentUpdateRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["description"].write(value.description)
-        try writer["propertyGroupUpdates"].writeMap(value.propertyGroupUpdates, valueWritingClosure: IoTTwinMakerClientTypes.ComponentPropertyGroupRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["propertyUpdates"].writeMap(value.propertyUpdates, valueWritingClosure: IoTTwinMakerClientTypes.PropertyRequest.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["updateType"].write(value.updateType)
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.SyncResourceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.SyncResourceSummary()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.externalId = try reader["externalId"].readIfPresent()
+        value.resourceId = try reader["resourceId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent(with: IoTTwinMakerClientTypes.SyncResourceStatus.read(from:))
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
     }
 }
 
-extension IoTTwinMakerClientTypes.ParentEntityUpdateRequest {
+extension IoTTwinMakerClientTypes.TabularConditions {
 
-    static func write(value: IoTTwinMakerClientTypes.ParentEntityUpdateRequest?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTTwinMakerClientTypes.TabularConditions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["parentEntityId"].write(value.parentEntityId)
-        try writer["updateType"].write(value.updateType)
+        try writer["orderBy"].writeList(value.orderBy, memberWritingClosure: IoTTwinMakerClientTypes.OrderBy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["propertyFilters"].writeList(value.propertyFilters, memberWritingClosure: IoTTwinMakerClientTypes.PropertyFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IoTTwinMakerClientTypes.WorkspaceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTTwinMakerClientTypes.WorkspaceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTTwinMakerClientTypes.WorkspaceSummary()
+        value.workspaceId = try reader["workspaceId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.linkedServices = try reader["linkedServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.creationDateTime = try reader["creationDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDateTime = try reader["updateDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
     }
 }
 

@@ -19,16 +19,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// The resource specified in your request already exists.
-public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -37,22 +37,21 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input you provided is invalid.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -61,14 +60,13 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -82,8 +80,7 @@ extension PinpointSMSVoiceClientTypes {
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
         }
     }
@@ -101,8 +98,7 @@ extension PinpointSMSVoiceClientTypes {
         public init(
             iamRoleArn: Swift.String? = nil,
             logGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.iamRoleArn = iamRoleArn
             self.logGroupArn = logGroupArn
         }
@@ -110,9 +106,9 @@ extension PinpointSMSVoiceClientTypes {
 }
 
 /// The API encountered an unexpected error and couldn't complete the request. You might be able to successfully issue the request again in the future.
-public struct InternalServiceErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -121,22 +117,21 @@ public struct InternalServiceErrorException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There are too many instances of the specified resource type.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -145,22 +140,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've issued too many requests to the resource. Wait a few minutes, and then try again.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -169,14 +163,13 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -188,8 +181,7 @@ public struct CreateConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -201,9 +193,9 @@ public struct CreateConfigurationSetOutput: Swift.Sendable {
 }
 
 /// The resource you attempted to access doesn't exist.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -212,14 +204,13 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -236,8 +227,7 @@ extension PinpointSMSVoiceClientTypes {
         public init(
             deliveryStreamArn: Swift.String? = nil,
             iamRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryStreamArn = deliveryStreamArn
             self.iamRoleArn = iamRoleArn
         }
@@ -298,8 +288,7 @@ extension PinpointSMSVoiceClientTypes {
 
         public init(
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicArn = topicArn
         }
     }
@@ -326,8 +315,7 @@ extension PinpointSMSVoiceClientTypes {
             kinesisFirehoseDestination: PinpointSMSVoiceClientTypes.KinesisFirehoseDestination? = nil,
             matchingEventTypes: [PinpointSMSVoiceClientTypes.EventType]? = nil,
             snsDestination: PinpointSMSVoiceClientTypes.SnsDestination? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsDestination = cloudWatchLogsDestination
             self.enabled = enabled
             self.kinesisFirehoseDestination = kinesisFirehoseDestination
@@ -351,8 +339,7 @@ public struct CreateConfigurationSetEventDestinationInput: Swift.Sendable {
         configurationSetName: Swift.String? = nil,
         eventDestination: PinpointSMSVoiceClientTypes.EventDestinationDefinition? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestination = eventDestination
         self.eventDestinationName = eventDestinationName
@@ -372,8 +359,7 @@ public struct DeleteConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -395,8 +381,7 @@ public struct DeleteConfigurationSetEventDestinationInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestinationName = eventDestinationName
     }
@@ -432,8 +417,7 @@ extension PinpointSMSVoiceClientTypes {
             matchingEventTypes: [PinpointSMSVoiceClientTypes.EventType]? = nil,
             name: Swift.String? = nil,
             snsDestination: PinpointSMSVoiceClientTypes.SnsDestination? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsDestination = cloudWatchLogsDestination
             self.enabled = enabled
             self.kinesisFirehoseDestination = kinesisFirehoseDestination
@@ -451,8 +435,7 @@ public struct GetConfigurationSetEventDestinationsInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -464,8 +447,7 @@ public struct GetConfigurationSetEventDestinationsOutput: Swift.Sendable {
 
     public init(
         eventDestinations: [PinpointSMSVoiceClientTypes.EventDestination]? = nil
-    )
-    {
+    ) {
         self.eventDestinations = eventDestinations
     }
 }
@@ -479,8 +461,7 @@ public struct ListConfigurationSetsInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         pageSize: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
     }
@@ -496,8 +477,7 @@ public struct ListConfigurationSetsOutput: Swift.Sendable {
     public init(
         configurationSets: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSets = configurationSets
         self.nextToken = nextToken
     }
@@ -518,8 +498,7 @@ extension PinpointSMSVoiceClientTypes {
             languageCode: Swift.String? = nil,
             text: Swift.String? = nil,
             voiceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.languageCode = languageCode
             self.text = text
             self.voiceId = voiceId
@@ -542,8 +521,7 @@ extension PinpointSMSVoiceClientTypes {
             languageCode: Swift.String? = nil,
             text: Swift.String? = nil,
             voiceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.languageCode = languageCode
             self.text = text
             self.voiceId = voiceId
@@ -566,8 +544,7 @@ extension PinpointSMSVoiceClientTypes {
             callInstructionsMessage: PinpointSMSVoiceClientTypes.CallInstructionsMessageType? = nil,
             plainTextMessage: PinpointSMSVoiceClientTypes.PlainTextMessageType? = nil,
             ssmlMessage: PinpointSMSVoiceClientTypes.SSMLMessageType? = nil
-        )
-        {
+        ) {
             self.callInstructionsMessage = callInstructionsMessage
             self.plainTextMessage = plainTextMessage
             self.ssmlMessage = ssmlMessage
@@ -594,8 +571,7 @@ public struct SendVoiceMessageInput: Swift.Sendable {
         content: PinpointSMSVoiceClientTypes.VoiceMessageContent? = nil,
         destinationPhoneNumber: Swift.String? = nil,
         originationPhoneNumber: Swift.String? = nil
-    )
-    {
+    ) {
         self.callerId = callerId
         self.configurationSetName = configurationSetName
         self.content = content
@@ -611,8 +587,7 @@ public struct SendVoiceMessageOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -632,8 +607,7 @@ public struct UpdateConfigurationSetEventDestinationInput: Swift.Sendable {
         configurationSetName: Swift.String? = nil,
         eventDestination: PinpointSMSVoiceClientTypes.EventDestinationDefinition? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestination = eventDestination
         self.eventDestinationName = eventDestinationName
@@ -853,7 +827,7 @@ enum CreateConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -871,7 +845,7 @@ enum CreateConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -890,7 +864,7 @@ enum DeleteConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -907,7 +881,7 @@ enum DeleteConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -924,7 +898,7 @@ enum GetConfigurationSetEventDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -941,7 +915,7 @@ enum ListConfigurationSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -957,7 +931,7 @@ enum SendVoiceMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -973,7 +947,7 @@ enum UpdateConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -987,7 +961,7 @@ enum UpdateConfigurationSetEventDestinationOutputError {
 
 extension AlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = AlreadyExistsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -998,9 +972,22 @@ extension AlreadyExistsException {
     }
 }
 
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServiceErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServiceErrorException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1013,7 +1000,7 @@ extension InternalServiceErrorException {
 
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1026,7 +1013,7 @@ extension LimitExceededException {
 
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1037,22 +1024,9 @@ extension TooManyRequestsException {
     }
 }
 
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1063,50 +1037,11 @@ extension NotFoundException {
     }
 }
 
-extension PinpointSMSVoiceClientTypes.EventDestination {
+extension PinpointSMSVoiceClientTypes.CallInstructionsMessageType {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointSMSVoiceClientTypes.EventDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointSMSVoiceClientTypes.EventDestination()
-        value.cloudWatchLogsDestination = try reader["CloudWatchLogsDestination"].readIfPresent(with: PinpointSMSVoiceClientTypes.CloudWatchLogsDestination.read(from:))
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.kinesisFirehoseDestination = try reader["KinesisFirehoseDestination"].readIfPresent(with: PinpointSMSVoiceClientTypes.KinesisFirehoseDestination.read(from:))
-        value.matchingEventTypes = try reader["MatchingEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointSMSVoiceClientTypes.EventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["Name"].readIfPresent()
-        value.snsDestination = try reader["SnsDestination"].readIfPresent(with: PinpointSMSVoiceClientTypes.SnsDestination.read(from:))
-        return value
-    }
-}
-
-extension PinpointSMSVoiceClientTypes.SnsDestination {
-
-    static func write(value: PinpointSMSVoiceClientTypes.SnsDestination?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointSMSVoiceClientTypes.CallInstructionsMessageType?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointSMSVoiceClientTypes.SnsDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointSMSVoiceClientTypes.SnsDestination()
-        value.topicArn = try reader["TopicArn"].readIfPresent()
-        return value
-    }
-}
-
-extension PinpointSMSVoiceClientTypes.KinesisFirehoseDestination {
-
-    static func write(value: PinpointSMSVoiceClientTypes.KinesisFirehoseDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeliveryStreamArn"].write(value.deliveryStreamArn)
-        try writer["IamRoleArn"].write(value.iamRoleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PinpointSMSVoiceClientTypes.KinesisFirehoseDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PinpointSMSVoiceClientTypes.KinesisFirehoseDestination()
-        value.deliveryStreamArn = try reader["DeliveryStreamArn"].readIfPresent()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
-        return value
+        try writer["Text"].write(value.text)
     }
 }
 
@@ -1127,6 +1062,21 @@ extension PinpointSMSVoiceClientTypes.CloudWatchLogsDestination {
     }
 }
 
+extension PinpointSMSVoiceClientTypes.EventDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointSMSVoiceClientTypes.EventDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointSMSVoiceClientTypes.EventDestination()
+        value.cloudWatchLogsDestination = try reader["CloudWatchLogsDestination"].readIfPresent(with: PinpointSMSVoiceClientTypes.CloudWatchLogsDestination.read(from:))
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.kinesisFirehoseDestination = try reader["KinesisFirehoseDestination"].readIfPresent(with: PinpointSMSVoiceClientTypes.KinesisFirehoseDestination.read(from:))
+        value.matchingEventTypes = try reader["MatchingEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PinpointSMSVoiceClientTypes.EventType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["Name"].readIfPresent()
+        value.snsDestination = try reader["SnsDestination"].readIfPresent(with: PinpointSMSVoiceClientTypes.SnsDestination.read(from:))
+        return value
+    }
+}
+
 extension PinpointSMSVoiceClientTypes.EventDestinationDefinition {
 
     static func write(value: PinpointSMSVoiceClientTypes.EventDestinationDefinition?, to writer: SmithyJSON.Writer) throws {
@@ -1139,23 +1089,20 @@ extension PinpointSMSVoiceClientTypes.EventDestinationDefinition {
     }
 }
 
-extension PinpointSMSVoiceClientTypes.VoiceMessageContent {
+extension PinpointSMSVoiceClientTypes.KinesisFirehoseDestination {
 
-    static func write(value: PinpointSMSVoiceClientTypes.VoiceMessageContent?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointSMSVoiceClientTypes.KinesisFirehoseDestination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CallInstructionsMessage"].write(value.callInstructionsMessage, with: PinpointSMSVoiceClientTypes.CallInstructionsMessageType.write(value:to:))
-        try writer["PlainTextMessage"].write(value.plainTextMessage, with: PinpointSMSVoiceClientTypes.PlainTextMessageType.write(value:to:))
-        try writer["SSMLMessage"].write(value.ssmlMessage, with: PinpointSMSVoiceClientTypes.SSMLMessageType.write(value:to:))
+        try writer["DeliveryStreamArn"].write(value.deliveryStreamArn)
+        try writer["IamRoleArn"].write(value.iamRoleArn)
     }
-}
 
-extension PinpointSMSVoiceClientTypes.SSMLMessageType {
-
-    static func write(value: PinpointSMSVoiceClientTypes.SSMLMessageType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["Text"].write(value.text)
-        try writer["VoiceId"].write(value.voiceId)
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointSMSVoiceClientTypes.KinesisFirehoseDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointSMSVoiceClientTypes.KinesisFirehoseDestination()
+        value.deliveryStreamArn = try reader["DeliveryStreamArn"].readIfPresent()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        return value
     }
 }
 
@@ -1169,11 +1116,38 @@ extension PinpointSMSVoiceClientTypes.PlainTextMessageType {
     }
 }
 
-extension PinpointSMSVoiceClientTypes.CallInstructionsMessageType {
+extension PinpointSMSVoiceClientTypes.SnsDestination {
 
-    static func write(value: PinpointSMSVoiceClientTypes.CallInstructionsMessageType?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PinpointSMSVoiceClientTypes.SnsDestination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PinpointSMSVoiceClientTypes.SnsDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PinpointSMSVoiceClientTypes.SnsDestination()
+        value.topicArn = try reader["TopicArn"].readIfPresent()
+        return value
+    }
+}
+
+extension PinpointSMSVoiceClientTypes.SSMLMessageType {
+
+    static func write(value: PinpointSMSVoiceClientTypes.SSMLMessageType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LanguageCode"].write(value.languageCode)
         try writer["Text"].write(value.text)
+        try writer["VoiceId"].write(value.voiceId)
+    }
+}
+
+extension PinpointSMSVoiceClientTypes.VoiceMessageContent {
+
+    static func write(value: PinpointSMSVoiceClientTypes.VoiceMessageContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CallInstructionsMessage"].write(value.callInstructionsMessage, with: PinpointSMSVoiceClientTypes.CallInstructionsMessageType.write(value:to:))
+        try writer["PlainTextMessage"].write(value.plainTextMessage, with: PinpointSMSVoiceClientTypes.PlainTextMessageType.write(value:to:))
+        try writer["SSMLMessage"].write(value.ssmlMessage, with: PinpointSMSVoiceClientTypes.SSMLMessageType.write(value:to:))
     }
 }
 

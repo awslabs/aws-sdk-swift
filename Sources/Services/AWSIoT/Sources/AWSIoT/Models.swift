@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -263,8 +263,7 @@ extension IoTClientTypes {
             failureType: IoTClientTypes.JobExecutionFailureType? = nil,
             minNumberOfExecutedThings: Swift.Int? = nil,
             thresholdPercentage: Swift.Double? = nil
-        )
-        {
+        ) {
             self.action = action
             self.failureType = failureType
             self.minNumberOfExecutedThings = minNumberOfExecutedThings
@@ -283,17 +282,16 @@ extension IoTClientTypes {
 
         public init(
             criteriaList: [IoTClientTypes.AbortCriteria]? = nil
-        )
-        {
+        ) {
             self.criteriaList = criteriaList
         }
     }
 }
 
 /// An unexpected error has occurred.
-public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -303,22 +301,21 @@ public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request is not valid.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -328,22 +325,21 @@ public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -353,22 +349,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The service is temporarily unavailable.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -378,22 +373,21 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The rate exceeds the limit.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -403,22 +397,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You can't revert the certificate transfer because the transfer is already complete.
-public struct TransferAlreadyCompletedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TransferAlreadyCompletedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -428,22 +421,21 @@ public struct TransferAlreadyCompletedException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You are not authorized to perform this operation.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -453,14 +445,13 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -476,8 +467,7 @@ public struct AcceptCertificateTransferInput: Swift.Sendable {
     public init(
         certificateId: Swift.String? = nil,
         setAsActive: Swift.Bool? = false
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.setAsActive = setAsActive
     }
@@ -505,8 +495,7 @@ extension IoTClientTypes {
             roleArn: Swift.String? = nil,
             stateReason: Swift.String? = nil,
             stateValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.alarmName = alarmName
             self.roleArn = roleArn
             self.stateReason = stateReason
@@ -532,8 +521,7 @@ extension IoTClientTypes {
             batchMode: Swift.Bool? = nil,
             logGroupName: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchMode = batchMode
             self.logGroupName = logGroupName
             self.roleArn = roleArn
@@ -570,8 +558,7 @@ extension IoTClientTypes {
             metricUnit: Swift.String? = nil,
             metricValue: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.metricName = metricName
             self.metricNamespace = metricNamespace
             self.metricTimestamp = metricTimestamp
@@ -651,8 +638,7 @@ extension IoTClientTypes {
             rangeKeyValue: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             tableName: Swift.String? = nil
-        )
-        {
+        ) {
             self.hashKeyField = hashKeyField
             self.hashKeyType = hashKeyType
             self.hashKeyValue = hashKeyValue
@@ -677,8 +663,7 @@ extension IoTClientTypes {
 
         public init(
             tableName: Swift.String? = nil
-        )
-        {
+        ) {
             self.tableName = tableName
         }
     }
@@ -698,8 +683,7 @@ extension IoTClientTypes {
         public init(
             putItem: IoTClientTypes.PutItemInput? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.putItem = putItem
             self.roleArn = roleArn
         }
@@ -732,8 +716,7 @@ extension IoTClientTypes {
             index: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.endpoint = endpoint
             self.id = id
             self.index = index
@@ -763,8 +746,7 @@ extension IoTClientTypes {
             deliveryStreamName: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             separator: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchMode = batchMode
             self.deliveryStreamName = deliveryStreamName
             self.roleArn = roleArn
@@ -791,8 +773,7 @@ extension IoTClientTypes {
             roleArn: Swift.String? = nil,
             serviceName: Swift.String? = nil,
             signingRegion: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.serviceName = serviceName
             self.signingRegion = signingRegion
@@ -809,9 +790,35 @@ extension IoTClientTypes {
 
         public init(
             sigv4: IoTClientTypes.SigV4Authorization? = nil
-        )
-        {
+        ) {
             self.sigv4 = sigv4
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Configuration settings for batching.
+    public struct BatchConfig: Swift.Sendable {
+        /// Whether to allow batching messages from different MQTT topics into a single HTTP request. By default, only messages from the same topic are batched together. The default value is false. When batchAcrossTopics is enabled, the error payload format changes: the topic field moves from the top level to inside each entry in the payloadsWithMetadata array, since each message in the batch may originate from a different topic. Messages are always batched within the scope of the same account, rule name, target HTTP endpoint URL, and billing group. Messages that differ in any of these attributes are never combined into the same batch, regardless of the batchAcrossTopics setting.
+        public var batchAcrossTopics: Swift.Bool
+        /// The maximum amount of time (in milliseconds) that an outgoing call waits for other calls with which it batches messages of the same type. The higher the setting, the longer the latency of the batched HTTP Action will be.
+        public var maxBatchOpenMs: Swift.Int?
+        /// The maximum number of messages that are batched together in a single action execution.
+        public var maxBatchSize: Swift.Int?
+        /// Maximum size of a message batch, in bytes.
+        public var maxBatchSizeBytes: Swift.Int?
+
+        public init(
+            batchAcrossTopics: Swift.Bool = false,
+            maxBatchOpenMs: Swift.Int? = nil,
+            maxBatchSize: Swift.Int? = nil,
+            maxBatchSizeBytes: Swift.Int? = nil
+        ) {
+            self.batchAcrossTopics = batchAcrossTopics
+            self.maxBatchOpenMs = maxBatchOpenMs
+            self.maxBatchSize = maxBatchSize
+            self.maxBatchSizeBytes = maxBatchSizeBytes
         }
     }
 }
@@ -830,8 +837,7 @@ extension IoTClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -844,8 +850,12 @@ extension IoTClientTypes {
     public struct HttpAction: Swift.Sendable {
         /// The authentication method to use when sending data to an HTTPS endpoint.
         public var auth: IoTClientTypes.HttpAuthorization?
+        /// The configuration settings for batching. For more information, see [ Batching HTTP action messages](https://docs.aws.amazon.com/iot/latest/developerguide/http_batching.html).
+        public var batchConfig: IoTClientTypes.BatchConfig?
         /// The URL to which IoT sends a confirmation message. The value of the confirmation URL must be a prefix of the endpoint URL. If you do not specify a confirmation URL IoT uses the endpoint URL as the confirmation URL. If you use substitution templates in the confirmationUrl, you must create and enable topic rule destinations that match each possible value of the substitution template before traffic is allowed to your endpoint URL.
         public var confirmationUrl: Swift.String?
+        /// Whether to process the HTTP action messages into a single request. Value can be true or false.
+        public var enableBatching: Swift.Bool?
         /// The HTTP headers to send with the message data.
         public var headers: [IoTClientTypes.HttpActionHeader]?
         /// The endpoint URL. If substitution templates are used in the URL, you must also specify a confirmationUrl. If this is a new destination, a new TopicRuleDestination is created if possible.
@@ -854,15 +864,127 @@ extension IoTClientTypes {
 
         public init(
             auth: IoTClientTypes.HttpAuthorization? = nil,
+            batchConfig: IoTClientTypes.BatchConfig? = nil,
             confirmationUrl: Swift.String? = nil,
+            enableBatching: Swift.Bool? = nil,
             headers: [IoTClientTypes.HttpActionHeader]? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.auth = auth
+            self.batchConfig = batchConfig
             self.confirmationUrl = confirmationUrl
+            self.enableBatching = enableBatching
             self.headers = headers
             self.url = url
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The batching configuration of an InfluxDB rule action. IoT closes a batch and writes it to InfluxDB when the first of the configured limits is reached.
+    public struct InfluxDBBatchConfig: Swift.Sendable {
+        /// Specifies whether to collect data points from different topics into the same batch. If omitted or false, IoT batches data points for each topic separately.
+        public var batchAcrossTopics: Swift.Bool
+        /// The maximum length of time, in milliseconds, to keep a batch open before writing it to InfluxDB. If you don't specify a value, this limit doesn't apply. IoT then closes each batch when another configured limit is reached.
+        public var maxBatchOpenMs: Swift.Int?
+        /// The maximum number of data points to collect in a batch. If you don't specify a value, this limit doesn't apply. IoT then closes each batch when another configured limit is reached.
+        public var maxBatchSize: Swift.Int?
+        /// The maximum size of a batch, in bytes, before IoT writes it to InfluxDB. If you don't specify a value, this limit doesn't apply. IoT then closes each batch when another configured limit is reached.
+        public var maxBatchSizeBytes: Swift.Int?
+
+        public init(
+            batchAcrossTopics: Swift.Bool = false,
+            maxBatchOpenMs: Swift.Int? = nil,
+            maxBatchSize: Swift.Int? = nil,
+            maxBatchSizeBytes: Swift.Int? = nil
+        ) {
+            self.batchAcrossTopics = batchAcrossTopics
+            self.maxBatchOpenMs = maxBatchOpenMs
+            self.maxBatchSize = maxBatchSize
+            self.maxBatchSizeBytes = maxBatchSizeBytes
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum InfluxDBTimestampUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case microseconds
+        case milliseconds
+        case nanoseconds
+        case seconds
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InfluxDBTimestampUnit] {
+            return [
+                .microseconds,
+                .milliseconds,
+                .nanoseconds,
+                .seconds
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .microseconds: return "us"
+            case .milliseconds: return "ms"
+            case .nanoseconds: return "ns"
+            case .seconds: return "s"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The InfluxDB rule action converts the message payload into InfluxDB line protocol. It writes the result to a table in an InfluxDB database. The database can be an Amazon Timestream for InfluxDB instance or a self-managed InfluxDB cluster. The action connects to InfluxDB through an InfluxDB topic rule destination, which must be in the ENABLED state before the action can write data.
+    public struct InfluxDBAction: Swift.Sendable {
+        /// The batching configuration for the action. When present, IoT collects data points from multiple messages and writes them to InfluxDB in a single request. If omitted, each message is written to InfluxDB in its own request.
+        public var batchConfig: IoTClientTypes.InfluxDBBatchConfig?
+        /// The name of the InfluxDB database to write to. In InfluxDB 2, this is the name of the bucket.
+        /// This member is required.
+        public var databaseName: Swift.String?
+        /// The ARN of the InfluxDB topic rule destination that identifies the InfluxDB instance to write to.
+        /// This member is required.
+        public var destinationArn: Swift.String?
+        /// The name of the InfluxDB organization that owns the database. A write to an InfluxDB 2 instance fails if this value isn't set. This value isn't used when the destination is an InfluxDB 3 instance.
+        public var organization: Swift.String?
+        /// The ARN of the role that grants permission to retrieve the InfluxDB API token from Amazon Web Services Secrets Manager.
+        /// This member is required.
+        public var roleArn: Swift.String?
+        /// The name of the table to write the data point to. This is the measurement name of the InfluxDB line protocol record. Accepts substitution templates.
+        /// This member is required.
+        public var tableName: Swift.String?
+        /// The set of tags to write with each data point. Tags are the indexed metadata of an InfluxDB data point. Tag names and tag values accept substitution templates. A tag name can't use the @{...} per-element form. A tag name must resolve to the same value for every element of an array payload.
+        public var tags: [Swift.String: Swift.String]?
+        /// The precision of the timestamp written with each data point. Valid values are s (seconds), ms (milliseconds), us (microseconds), and ns (nanoseconds). If omitted, the topic rule action uses ms.
+        public var timestampUnit: IoTClientTypes.InfluxDBTimestampUnit?
+
+        public init(
+            batchConfig: IoTClientTypes.InfluxDBBatchConfig? = nil,
+            databaseName: Swift.String? = nil,
+            destinationArn: Swift.String? = nil,
+            organization: Swift.String? = nil,
+            roleArn: Swift.String? = nil,
+            tableName: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            timestampUnit: IoTClientTypes.InfluxDBTimestampUnit? = nil
+        ) {
+            self.batchConfig = batchConfig
+            self.databaseName = databaseName
+            self.destinationArn = destinationArn
+            self.organization = organization
+            self.roleArn = roleArn
+            self.tableName = tableName
+            self.tags = tags
+            self.timestampUnit = timestampUnit
         }
     }
 }
@@ -885,8 +1007,7 @@ extension IoTClientTypes {
             channelArn: Swift.String? = nil,
             channelName: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchMode = batchMode
             self.channelArn = channelArn
             self.channelName = channelName
@@ -915,8 +1036,7 @@ extension IoTClientTypes {
             inputName: Swift.String? = nil,
             messageId: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchMode = batchMode
             self.inputName = inputName
             self.messageId = messageId
@@ -938,8 +1058,7 @@ extension IoTClientTypes {
         public init(
             offsetInNanos: Swift.String? = nil,
             timeInSeconds: Swift.String? = nil
-        )
-        {
+        ) {
             self.offsetInNanos = offsetInNanos
             self.timeInSeconds = timeInSeconds
         }
@@ -979,8 +1098,7 @@ extension IoTClientTypes {
             quality: Swift.String? = nil,
             timestamp: IoTClientTypes.AssetPropertyTimestamp? = nil,
             value: IoTClientTypes.AssetPropertyVariant? = nil
-        )
-        {
+        ) {
             self.quality = quality
             self.timestamp = timestamp
             self.value = value
@@ -1010,8 +1128,7 @@ extension IoTClientTypes {
             propertyAlias: Swift.String? = nil,
             propertyId: Swift.String? = nil,
             propertyValues: [IoTClientTypes.AssetPropertyValue]? = nil
-        )
-        {
+        ) {
             self.assetId = assetId
             self.entryId = entryId
             self.propertyAlias = propertyAlias
@@ -1035,8 +1152,7 @@ extension IoTClientTypes {
         public init(
             putAssetPropertyValueEntries: [IoTClientTypes.PutAssetPropertyValueEntry]? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.putAssetPropertyValueEntries = putAssetPropertyValueEntries
             self.roleArn = roleArn
         }
@@ -1057,8 +1173,7 @@ extension IoTClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1092,8 +1207,7 @@ extension IoTClientTypes {
             key: Swift.String? = nil,
             partition: Swift.String? = nil,
             topic: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientProperties = clientProperties
             self.destinationArn = destinationArn
             self.headers = headers
@@ -1121,8 +1235,7 @@ extension IoTClientTypes {
             partitionKey: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             streamName: Swift.String? = nil
-        )
-        {
+        ) {
             self.partitionKey = partitionKey
             self.roleArn = roleArn
             self.streamName = streamName
@@ -1140,8 +1253,7 @@ extension IoTClientTypes {
 
         public init(
             functionArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.functionArn = functionArn
         }
     }
@@ -1160,8 +1272,7 @@ extension IoTClientTypes {
         public init(
             unit: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -1197,8 +1308,7 @@ extension IoTClientTypes {
             roleArn: Swift.String? = nil,
             timestamp: IoTClientTypes.LocationTimestamp? = nil,
             trackerName: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.latitude = latitude
             self.longitude = longitude
@@ -1235,8 +1345,7 @@ extension IoTClientTypes {
             index: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.endpoint = endpoint
             self.id = id
             self.index = index
@@ -1260,8 +1369,7 @@ extension IoTClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1292,8 +1400,7 @@ extension IoTClientTypes {
             payloadFormatIndicator: Swift.String? = nil,
             responseTopic: Swift.String? = nil,
             userProperties: [IoTClientTypes.UserProperty]? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.correlationData = correlationData
             self.messageExpiry = messageExpiry
@@ -1324,8 +1431,7 @@ extension IoTClientTypes {
             qos: Swift.Int? = nil,
             roleArn: Swift.String? = nil,
             topic: Swift.String? = nil
-        )
-        {
+        ) {
             self.headers = headers
             self.qos = qos
             self.roleArn = roleArn
@@ -1402,8 +1508,7 @@ extension IoTClientTypes {
             cannedAcl: IoTClientTypes.CannedAccessControlList? = nil,
             key: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.cannedAcl = cannedAcl
             self.key = key
@@ -1426,8 +1531,7 @@ extension IoTClientTypes {
         public init(
             token: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.token = token
             self.url = url
         }
@@ -1480,8 +1584,7 @@ extension IoTClientTypes {
             messageFormat: IoTClientTypes.MessageFormat? = nil,
             roleArn: Swift.String? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.messageFormat = messageFormat
             self.roleArn = roleArn
             self.targetArn = targetArn
@@ -1506,8 +1609,7 @@ extension IoTClientTypes {
             queueUrl: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             useBase64: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.queueUrl = queueUrl
             self.roleArn = roleArn
             self.useBase64 = useBase64
@@ -1532,8 +1634,7 @@ extension IoTClientTypes {
             executionNamePrefix: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             stateMachineName: Swift.String? = nil
-        )
-        {
+        ) {
             self.executionNamePrefix = executionNamePrefix
             self.roleArn = roleArn
             self.stateMachineName = stateMachineName
@@ -1555,8 +1656,7 @@ extension IoTClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -1577,8 +1677,7 @@ extension IoTClientTypes {
         public init(
             unit: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -1610,8 +1709,7 @@ extension IoTClientTypes {
             roleArn: Swift.String? = nil,
             tableName: Swift.String? = nil,
             timestamp: IoTClientTypes.TimestreamTimestamp? = nil
-        )
-        {
+        ) {
             self.databaseName = databaseName
             self.dimensions = dimensions
             self.roleArn = roleArn
@@ -1641,6 +1739,8 @@ extension IoTClientTypes {
         public var firehose: IoTClientTypes.FirehoseAction?
         /// Send data to an HTTPS endpoint.
         public var http: IoTClientTypes.HttpAction?
+        /// Write data to an InfluxDB database.
+        public var influxDB: IoTClientTypes.InfluxDBAction?
         /// Sends message data to an IoT Analytics channel.
         public var iotAnalytics: IoTClientTypes.IotAnalyticsAction?
         /// Sends an input to an IoT Events detector.
@@ -1681,6 +1781,7 @@ extension IoTClientTypes {
             elasticsearch: IoTClientTypes.ElasticsearchAction? = nil,
             firehose: IoTClientTypes.FirehoseAction? = nil,
             http: IoTClientTypes.HttpAction? = nil,
+            influxDB: IoTClientTypes.InfluxDBAction? = nil,
             iotAnalytics: IoTClientTypes.IotAnalyticsAction? = nil,
             iotEvents: IoTClientTypes.IotEventsAction? = nil,
             iotSiteWise: IoTClientTypes.IotSiteWiseAction? = nil,
@@ -1696,8 +1797,7 @@ extension IoTClientTypes {
             sqs: IoTClientTypes.SqsAction? = nil,
             stepFunctions: IoTClientTypes.StepFunctionsAction? = nil,
             timestream: IoTClientTypes.TimestreamAction? = nil
-        )
-        {
+        ) {
             self.cloudwatchAlarm = cloudwatchAlarm
             self.cloudwatchLogs = cloudwatchLogs
             self.cloudwatchMetric = cloudwatchMetric
@@ -1706,6 +1806,7 @@ extension IoTClientTypes {
             self.elasticsearch = elasticsearch
             self.firehose = firehose
             self.http = http
+            self.influxDB = influxDB
             self.iotAnalytics = iotAnalytics
             self.iotEvents = iotEvents
             self.iotSiteWise = iotSiteWise
@@ -1855,8 +1956,7 @@ extension IoTClientTypes {
 
         public init(
             confidenceLevel: IoTClientTypes.ConfidenceLevel? = nil
-        )
-        {
+        ) {
             self.confidenceLevel = confidenceLevel
         }
     }
@@ -1871,8 +1971,7 @@ extension IoTClientTypes {
 
         public init(
             statistic: Swift.String? = nil
-        )
-        {
+        ) {
             self.statistic = statistic
         }
     }
@@ -1902,8 +2001,7 @@ extension IoTClientTypes {
             numbers: [Swift.Double]? = nil,
             ports: [Swift.Int]? = nil,
             strings: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.cidrs = cidrs
             self.count = count
             self.number = number
@@ -1949,8 +2047,7 @@ extension IoTClientTypes {
             mlDetectionConfig: IoTClientTypes.MachineLearningDetectionConfig? = nil,
             statisticalThreshold: IoTClientTypes.StatisticalThreshold? = nil,
             value: IoTClientTypes.MetricValue? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.consecutiveDatapointsToAlarm = consecutiveDatapointsToAlarm
             self.consecutiveDatapointsToClear = consecutiveDatapointsToClear
@@ -2004,8 +2101,7 @@ extension IoTClientTypes {
         public init(
             dimensionName: Swift.String? = nil,
             `operator`: IoTClientTypes.DimensionValueOperator? = nil
-        )
-        {
+        ) {
             self.dimensionName = dimensionName
             self.`operator` = `operator`
         }
@@ -2037,8 +2133,7 @@ extension IoTClientTypes {
             metricDimension: IoTClientTypes.MetricDimension? = nil,
             name: Swift.String? = nil,
             suppressAlerts: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.criteria = criteria
             self.exportMetric = exportMetric
             self.metric = metric
@@ -2093,8 +2188,7 @@ extension IoTClientTypes {
 
         public init(
             confidenceLevel: IoTClientTypes.ConfidenceLevel? = nil
-        )
-        {
+        ) {
             self.confidenceLevel = confidenceLevel
         }
     }
@@ -2136,8 +2230,7 @@ extension IoTClientTypes {
             violationEventAdditionalInfo: IoTClientTypes.ViolationEventAdditionalInfo? = nil,
             violationId: Swift.String? = nil,
             violationStartTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.behavior = behavior
             self.lastViolationTime = lastViolationTime
             self.lastViolationValue = lastViolationValue
@@ -2168,8 +2261,7 @@ extension IoTClientTypes {
             exportMetric: Swift.Bool? = nil,
             metric: Swift.String? = nil,
             metricDimension: IoTClientTypes.MetricDimension? = nil
-        )
-        {
+        ) {
             self.exportMetric = exportMetric
             self.metric = metric
             self.metricDimension = metricDimension
@@ -2190,8 +2282,7 @@ extension IoTClientTypes {
         public init(
             overrideDynamicGroups: Swift.Bool? = nil,
             thingGroupNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.overrideDynamicGroups = overrideDynamicGroups
             self.thingGroupNames = thingGroupNames
         }
@@ -2213,8 +2304,7 @@ public struct AddThingToBillingGroupInput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         thingArn: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupArn = billingGroupArn
         self.billingGroupName = billingGroupName
         self.thingArn = thingArn
@@ -2245,8 +2335,7 @@ public struct AddThingToThingGroupInput: Swift.Sendable {
         thingGroupArn: Swift.String? = nil,
         thingGroupName: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.overrideDynamicGroups = overrideDynamicGroups
         self.thingArn = thingArn
         self.thingGroupArn = thingGroupArn
@@ -2305,8 +2394,7 @@ extension IoTClientTypes {
         public init(
             name: IoTClientTypes.AggregationTypeName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -2327,8 +2415,7 @@ extension IoTClientTypes {
         public init(
             alertTargetArn: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.alertTargetArn = alertTargetArn
             self.roleArn = roleArn
         }
@@ -2374,8 +2461,7 @@ extension IoTClientTypes {
         public init(
             policyArn: Swift.String? = nil,
             policyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.policyArn = policyArn
             self.policyName = policyName
         }
@@ -2391,8 +2477,7 @@ extension IoTClientTypes {
 
         public init(
             policies: [IoTClientTypes.Policy]? = nil
-        )
-        {
+        ) {
             self.policies = policies
         }
     }
@@ -2433,10 +2518,10 @@ extension IoTClientTypes {
     }
 }
 
-/// A resource with the same name already exists.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request conflicts with the current state of the resource.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// A resource with the same name already exists.
         public internal(set) var resourceId: Swift.String? = nil
@@ -2447,24 +2532,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
     }
 }
 
 /// Internal error from the service that indicates an unexpected error or that the service is unavailable.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2473,22 +2557,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// A limit has been exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Service quota has been exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2497,22 +2580,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2521,14 +2603,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2548,8 +2629,7 @@ extension IoTClientTypes {
             bucket: Swift.String? = nil,
             key: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.key = key
             self.version = version
@@ -2566,8 +2646,7 @@ extension IoTClientTypes {
 
         public init(
             s3Location: IoTClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.s3Location = s3Location
         }
     }
@@ -2591,8 +2670,7 @@ public struct AssociateSbomWithPackageVersionInput: Swift.Sendable {
         packageName: Swift.String? = nil,
         sbom: IoTClientTypes.Sbom? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.packageName = packageName
         self.sbom = sbom
@@ -2647,8 +2725,7 @@ public struct AssociateSbomWithPackageVersionOutput: Swift.Sendable {
         sbom: IoTClientTypes.Sbom? = nil,
         sbomValidationStatus: IoTClientTypes.SbomValidationStatus? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.packageName = packageName
         self.sbom = sbom
         self.sbomValidationStatus = sbomValidationStatus
@@ -2657,9 +2734,9 @@ public struct AssociateSbomWithPackageVersionOutput: Swift.Sendable {
 }
 
 /// A limit has been exceeded.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2669,14 +2746,13 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2698,8 +2774,7 @@ public struct AssociateTargetsWithJobInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         namespaceId: Swift.String? = nil,
         targets: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.jobId = jobId
         self.namespaceId = namespaceId
@@ -2719,8 +2794,7 @@ public struct AssociateTargetsWithJobOutput: Swift.Sendable {
         description: Swift.String? = nil,
         jobArn: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.jobArn = jobArn
         self.jobId = jobId
@@ -2738,8 +2812,7 @@ public struct AttachPolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.target = target
     }
@@ -2757,17 +2830,16 @@ public struct AttachPrincipalPolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         principal: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.principal = principal
     }
 }
 
 /// An exception thrown when the version of an entity specified with the expectedVersion parameter does not match the latest version in the system.
-public struct VersionConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct VersionConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2777,14 +2849,13 @@ public struct VersionConflictException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2800,8 +2871,7 @@ public struct AttachSecurityProfileInput: Swift.Sendable {
     public init(
         securityProfileName: Swift.String? = nil,
         securityProfileTargetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.securityProfileName = securityProfileName
         self.securityProfileTargetArn = securityProfileTargetArn
     }
@@ -2812,6 +2882,35 @@ public struct AttachSecurityProfileOutput: Swift.Sendable {
     public init() { }
 }
 
+extension IoTClientTypes {
+
+    public enum ThingPrincipalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exclusiveThing
+        case nonExclusiveThing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ThingPrincipalType] {
+            return [
+                .exclusiveThing,
+                .nonExclusiveThing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exclusiveThing: return "EXCLUSIVE_THING"
+            case .nonExclusiveThing: return "NON_EXCLUSIVE_THING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 /// The input for the AttachThingPrincipal operation.
 public struct AttachThingPrincipalInput: Swift.Sendable {
     /// The principal, which can be a certificate ARN (as returned from the CreateCertificate operation) or an Amazon Cognito ID.
@@ -2820,14 +2919,24 @@ public struct AttachThingPrincipalInput: Swift.Sendable {
     /// The name of the thing.
     /// This member is required.
     public var thingName: Swift.String?
+    /// The type of the relation you want to specify when you attach a principal to a thing.
+    ///
+    /// * EXCLUSIVE_THING - Attaches the specified principal to the specified thing, exclusively. The thing will be the only thing that’s attached to the principal.
+    ///
+    ///
+    ///
+    ///
+    /// * NON_EXCLUSIVE_THING - Attaches the specified principal to the specified thing. Multiple things can be attached to the principal.
+    public var thingPrincipalType: IoTClientTypes.ThingPrincipalType?
 
     public init(
         principal: Swift.String? = nil,
-        thingName: Swift.String? = nil
-    )
-    {
+        thingName: Swift.String? = nil,
+        thingPrincipalType: IoTClientTypes.ThingPrincipalType? = nil
+    ) {
         self.principal = principal
         self.thingName = thingName
+        self.thingPrincipalType = thingPrincipalType
     }
 }
 
@@ -2849,8 +2958,7 @@ extension IoTClientTypes {
         public init(
             attributes: [Swift.String: Swift.String]? = nil,
             merge: Swift.Bool = false
-        )
-        {
+        ) {
             self.attributes = attributes
             self.merge = merge
         }
@@ -2859,15 +2967,47 @@ extension IoTClientTypes {
 
 extension IoTClientTypes {
 
+    public enum ConfigName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case certAgeThresholdInDays
+        case certExpirationThresholdInDays
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfigName] {
+            return [
+                .certAgeThresholdInDays,
+                .certExpirationThresholdInDays
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .certAgeThresholdInDays: return "CERT_AGE_THRESHOLD_IN_DAYS"
+            case .certExpirationThresholdInDays: return "CERT_EXPIRATION_THRESHOLD_IN_DAYS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
     /// Which audit checks are enabled and disabled for this account.
     public struct AuditCheckConfiguration: Swift.Sendable {
+        /// A structure containing the configName and corresponding configValue for configuring audit checks.
+        public var configuration: [Swift.String: Swift.String]?
         /// True if this audit check is enabled for this account.
         public var enabled: Swift.Bool
 
         public init(
+            configuration: [Swift.String: Swift.String]? = nil,
             enabled: Swift.Bool = false
-        )
-        {
+        ) {
+            self.configuration = configuration
             self.enabled = enabled
         }
     }
@@ -2941,8 +3081,7 @@ extension IoTClientTypes {
             nonCompliantResourcesCount: Swift.Int? = nil,
             suppressedNonCompliantResourcesCount: Swift.Int? = nil,
             totalResourcesCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.checkCompliant = checkCompliant
             self.checkRunStatus = checkRunStatus
             self.errorCode = errorCode
@@ -2969,8 +3108,7 @@ extension IoTClientTypes {
             issuerCertificateSerialNumber: Swift.String? = nil,
             issuerCertificateSubject: Swift.String? = nil,
             issuerId: Swift.String? = nil
-        )
-        {
+        ) {
             self.issuerCertificateSerialNumber = issuerCertificateSerialNumber
             self.issuerCertificateSubject = issuerCertificateSubject
             self.issuerId = issuerId
@@ -2990,8 +3128,7 @@ extension IoTClientTypes {
         public init(
             policyName: Swift.String? = nil,
             policyVersionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.policyName = policyName
             self.policyVersionId = policyVersionId
         }
@@ -3034,8 +3171,7 @@ extension IoTClientTypes {
             issuerCertificateIdentifier: IoTClientTypes.IssuerCertificateIdentifier? = nil,
             policyVersionIdentifier: IoTClientTypes.PolicyVersionIdentifier? = nil,
             roleAliasArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.account = account
             self.caCertificateId = caCertificateId
             self.clientId = clientId
@@ -3115,8 +3251,7 @@ extension IoTClientTypes {
             additionalInfo: [Swift.String: Swift.String]? = nil,
             resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
             resourceType: IoTClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.additionalInfo = additionalInfo
             self.resourceIdentifier = resourceIdentifier
             self.resourceType = resourceType
@@ -3139,8 +3274,7 @@ extension IoTClientTypes {
             additionalInfo: [Swift.String: Swift.String]? = nil,
             resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
             resourceType: IoTClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.additionalInfo = additionalInfo
             self.resourceIdentifier = resourceIdentifier
             self.resourceType = resourceType
@@ -3222,8 +3356,7 @@ extension IoTClientTypes {
             severity: IoTClientTypes.AuditFindingSeverity? = nil,
             taskId: Swift.String? = nil,
             taskStartTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.checkName = checkName
             self.findingId = findingId
             self.findingTime = findingTime
@@ -3348,8 +3481,7 @@ extension IoTClientTypes {
             startTime: Foundation.Date? = nil,
             status: IoTClientTypes.AuditMitigationActionsExecutionStatus? = nil,
             taskId: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.actionName = actionName
             self.endTime = endTime
@@ -3413,8 +3545,7 @@ extension IoTClientTypes {
             startTime: Foundation.Date? = nil,
             taskId: Swift.String? = nil,
             taskStatus: IoTClientTypes.AuditMitigationActionsTaskStatus? = nil
-        )
-        {
+        ) {
             self.startTime = startTime
             self.taskId = taskId
             self.taskStatus = taskStatus
@@ -3443,8 +3574,7 @@ extension IoTClientTypes {
             skippedFindingsCount: Swift.Int? = nil,
             succeededFindingsCount: Swift.Int? = nil,
             totalFindingsCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.canceledFindingsCount = canceledFindingsCount
             self.failedFindingsCount = failedFindingsCount
             self.skippedFindingsCount = skippedFindingsCount
@@ -3469,8 +3599,7 @@ extension IoTClientTypes {
             auditCheckToReasonCodeFilter: [Swift.String: [Swift.String]]? = nil,
             auditTaskId: Swift.String? = nil,
             findingIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.auditCheckToReasonCodeFilter = auditCheckToReasonCodeFilter
             self.auditTaskId = auditTaskId
             self.findingIds = findingIds
@@ -3493,8 +3622,7 @@ extension IoTClientTypes {
             enabled: Swift.Bool = false,
             roleArn: Swift.String? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.roleArn = roleArn
             self.targetArn = targetArn
@@ -3551,8 +3679,7 @@ extension IoTClientTypes {
             expirationDate: Foundation.Date? = nil,
             resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
             suppressIndefinitely: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.checkName = checkName
             self.description = description
             self.expirationDate = expirationDate
@@ -3641,8 +3768,7 @@ extension IoTClientTypes {
             taskId: Swift.String? = nil,
             taskStatus: IoTClientTypes.AuditTaskStatus? = nil,
             taskType: IoTClientTypes.AuditTaskType? = nil
-        )
-        {
+        ) {
             self.taskId = taskId
             self.taskStatus = taskStatus
             self.taskType = taskType
@@ -3733,8 +3859,7 @@ extension IoTClientTypes {
         public init(
             actionType: IoTClientTypes.ActionType? = nil,
             resources: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.actionType = actionType
             self.resources = resources
         }
@@ -3751,10 +3876,9 @@ extension IoTClientTypes {
         public var defaultAuthorizerName: Swift.String?
 
         public init(
-            allowAuthorizerOverride: Swift.Bool? = false,
+            allowAuthorizerOverride: Swift.Bool? = nil,
             defaultAuthorizerName: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowAuthorizerOverride = allowAuthorizerOverride
             self.defaultAuthorizerName = defaultAuthorizerName
         }
@@ -3826,8 +3950,7 @@ extension IoTClientTypes {
             status: IoTClientTypes.AuthorizerStatus? = nil,
             tokenKeyName: Swift.String? = nil,
             tokenSigningPublicKeys: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.authorizerArn = authorizerArn
             self.authorizerFunctionArn = authorizerFunctionArn
             self.authorizerName = authorizerName
@@ -3854,8 +3977,7 @@ extension IoTClientTypes {
         public init(
             authorizerArn: Swift.String? = nil,
             authorizerName: Swift.String? = nil
-        )
-        {
+        ) {
             self.authorizerArn = authorizerArn
             self.authorizerName = authorizerName
         }
@@ -3871,8 +3993,7 @@ extension IoTClientTypes {
 
         public init(
             policies: [IoTClientTypes.Policy]? = nil
-        )
-        {
+        ) {
             self.policies = policies
         }
     }
@@ -3887,8 +4008,7 @@ extension IoTClientTypes {
 
         public init(
             policies: [IoTClientTypes.Policy]? = nil
-        )
-        {
+        ) {
             self.policies = policies
         }
     }
@@ -3906,8 +4026,7 @@ extension IoTClientTypes {
         public init(
             explicitDeny: IoTClientTypes.ExplicitDeny? = nil,
             implicitDeny: IoTClientTypes.ImplicitDeny? = nil
-        )
-        {
+        ) {
             self.explicitDeny = explicitDeny
             self.implicitDeny = implicitDeny
         }
@@ -3935,8 +4054,7 @@ extension IoTClientTypes {
             authInfo: IoTClientTypes.AuthInfo? = nil,
             denied: IoTClientTypes.Denied? = nil,
             missingContextValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowed = allowed
             self.authDecision = authDecision
             self.authInfo = authInfo
@@ -3982,8 +4100,7 @@ public struct CancelAuditMitigationActionsTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -4000,8 +4117,7 @@ public struct CancelAuditTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -4019,8 +4135,7 @@ public struct CancelCertificateTransferInput: Swift.Sendable {
 
     public init(
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
     }
 }
@@ -4032,8 +4147,7 @@ public struct CancelDetectMitigationActionsTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -4059,8 +4173,7 @@ public struct CancelJobInput: Swift.Sendable {
         force: Swift.Bool? = false,
         jobId: Swift.String? = nil,
         reasonCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.force = force
         self.jobId = jobId
@@ -4080,8 +4193,7 @@ public struct CancelJobOutput: Swift.Sendable {
         description: Swift.String? = nil,
         jobArn: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.jobArn = jobArn
         self.jobId = jobId
@@ -4089,9 +4201,9 @@ public struct CancelJobOutput: Swift.Sendable {
 }
 
 /// An attempt was made to change to an invalid state, for example by deleting a job or a job execution which is "IN_PROGRESS" without setting the force parameter.
-public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4101,14 +4213,13 @@ public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4133,8 +4244,7 @@ public struct CancelJobExecutionInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         statusDetails: [Swift.String: Swift.String]? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.force = force
         self.jobId = jobId
@@ -4154,9 +4264,9 @@ public struct ClearDefaultAuthorizerOutput: Swift.Sendable {
 }
 
 /// A conflicting resource update exception. This exception is thrown when two pending updates cause a conflict.
-public struct ConflictingResourceUpdateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictingResourceUpdateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4166,22 +4276,21 @@ public struct ConflictingResourceUpdateException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error has occurred.
-public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4191,14 +4300,13 @@ public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4210,8 +4318,7 @@ public struct ConfirmTopicRuleDestinationInput: Swift.Sendable {
 
     public init(
         confirmationToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.confirmationToken = confirmationToken
     }
 }
@@ -4222,9 +4329,9 @@ public struct ConfirmTopicRuleDestinationOutput: Swift.Sendable {
 }
 
 /// The resource already exists.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
         /// The ARN of the resource that caused the exception.
@@ -4238,16 +4345,15 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceArn = resourceArn
         self.properties.resourceId = resourceId
@@ -4278,8 +4384,7 @@ public struct CreateAuditSuppressionInput: Swift.Sendable {
         expirationDate: Foundation.Date? = nil,
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
         suppressIndefinitely: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.checkName = checkName
         self.clientRequestToken = clientRequestToken
         self.description = description
@@ -4307,8 +4412,7 @@ extension IoTClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -4344,8 +4448,7 @@ public struct CreateAuthorizerInput: Swift.Sendable {
         tags: [IoTClientTypes.Tag]? = nil,
         tokenKeyName: Swift.String? = nil,
         tokenSigningPublicKeys: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.authorizerFunctionArn = authorizerFunctionArn
         self.authorizerName = authorizerName
         self.enableCachingForHttp = enableCachingForHttp
@@ -4366,8 +4469,7 @@ public struct CreateAuthorizerOutput: Swift.Sendable {
     public init(
         authorizerArn: Swift.String? = nil,
         authorizerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerArn = authorizerArn
         self.authorizerName = authorizerName
     }
@@ -4382,8 +4484,7 @@ extension IoTClientTypes {
 
         public init(
             billingGroupDescription: Swift.String? = nil
-        )
-        {
+        ) {
             self.billingGroupDescription = billingGroupDescription
         }
     }
@@ -4402,8 +4503,7 @@ public struct CreateBillingGroupInput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         billingGroupProperties: IoTClientTypes.BillingGroupProperties? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.billingGroupName = billingGroupName
         self.billingGroupProperties = billingGroupProperties
         self.tags = tags
@@ -4422,8 +4522,7 @@ public struct CreateBillingGroupOutput: Swift.Sendable {
         billingGroupArn: Swift.String? = nil,
         billingGroupId: Swift.String? = nil,
         billingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupArn = billingGroupArn
         self.billingGroupId = billingGroupId
         self.billingGroupName = billingGroupName
@@ -4441,8 +4540,7 @@ public struct CreateCertificateFromCsrInput: Swift.Sendable {
     public init(
         certificateSigningRequest: Swift.String? = nil,
         setAsActive: Swift.Bool? = false
-    )
-    {
+    ) {
         self.certificateSigningRequest = certificateSigningRequest
         self.setAsActive = setAsActive
     }
@@ -4461,8 +4559,7 @@ public struct CreateCertificateFromCsrOutput: Swift.Sendable {
         certificateArn: Swift.String? = nil,
         certificateId: Swift.String? = nil,
         certificatePem: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateId = certificateId
         self.certificatePem = certificatePem
@@ -4516,8 +4613,7 @@ public struct CreateCertificateProviderInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         lambdaFunctionArn: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.accountDefaultForOperations = accountDefaultForOperations
         self.certificateProviderName = certificateProviderName
         self.clientToken = clientToken
@@ -4535,10 +4631,425 @@ public struct CreateCertificateProviderOutput: Swift.Sendable {
     public init(
         certificateProviderArn: Swift.String? = nil,
         certificateProviderName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateProviderArn = certificateProviderArn
         self.certificateProviderName = certificateProviderName
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The value of a command parameter used to create a command execution. The commandParameterValue can only have one of the below fields listed.
+    public struct CommandParameterValue: Swift.Sendable {
+        /// An attribute of type Boolean. For example: "BOOL": true
+        public var b: Swift.Bool?
+        /// An attribute of type Binary. For example: "B": "dGhpcyB0ZXh0IGlzIGJhc2U2NC1lbmNvZGVk"
+        public var bin: Foundation.Data?
+        /// An attribute of type Double (Sixty-Four Bits).
+        public var d: Swift.Double?
+        /// An attribute of type Integer (Thirty-Two Bits).
+        public var i: Swift.Int?
+        /// An attribute of type Long.
+        public var l: Swift.Int?
+        /// An attribute of type String. For example: "S": "Hello"
+        public var s: Swift.String?
+        /// An attribute of type unsigned long.
+        public var ul: Swift.String?
+
+        public init(
+            b: Swift.Bool? = nil,
+            bin: Foundation.Data? = nil,
+            d: Swift.Double? = nil,
+            i: Swift.Int? = nil,
+            l: Swift.Int? = nil,
+            s: Swift.String? = nil,
+            ul: Swift.String? = nil
+        ) {
+            self.b = b
+            self.bin = bin
+            self.d = d
+            self.i = i
+            self.l = l
+            self.s = s
+            self.ul = ul
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum CommandParameterType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case binary
+        case boolean
+        case double
+        case integer
+        case long
+        case string
+        case unsignedlong
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CommandParameterType] {
+            return [
+                .binary,
+                .boolean,
+                .double,
+                .integer,
+                .long,
+                .string,
+                .unsignedlong
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .binary: return "BINARY"
+            case .boolean: return "BOOLEAN"
+            case .double: return "DOUBLE"
+            case .integer: return "INTEGER"
+            case .long: return "LONG"
+            case .string: return "STRING"
+            case .unsignedlong: return "UNSIGNEDLONG"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum CommandParameterValueComparisonOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case greaterThan
+        case greaterThanEquals
+        case inRange
+        case inSet
+        case lessThan
+        case lessThanEquals
+        case notEquals
+        case notInRange
+        case notInSet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CommandParameterValueComparisonOperator] {
+            return [
+                .equals,
+                .greaterThan,
+                .greaterThanEquals,
+                .inRange,
+                .inSet,
+                .lessThan,
+                .lessThanEquals,
+                .notEquals,
+                .notInRange,
+                .notInSet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanEquals: return "GREATER_THAN_EQUALS"
+            case .inRange: return "IN_RANGE"
+            case .inSet: return "IN_SET"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanEquals: return "LESS_THAN_EQUALS"
+            case .notEquals: return "NOT_EQUALS"
+            case .notInRange: return "NOT_IN_RANGE"
+            case .notInSet: return "NOT_IN_SET"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The numerical range value type to compare a command parameter value against.
+    public struct CommandParameterValueNumberRange: Swift.Sendable {
+        /// The maximum value of a numerical range of a command parameter value.
+        /// This member is required.
+        public var max: Swift.String?
+        /// The minimum value of a numerical range of a command parameter value.
+        /// This member is required.
+        public var min: Swift.String?
+
+        public init(
+            max: Swift.String? = nil,
+            min: Swift.String? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The comparison operand used to compare the defined value against the value supplied in request.
+    public struct CommandParameterValueComparisonOperand: Swift.Sendable {
+        /// An operand of number value type, defined as a string.
+        public var number: Swift.String?
+        /// An operand of numerical range value type.
+        public var numberRange: IoTClientTypes.CommandParameterValueNumberRange?
+        /// A List of operands of numerical value type, defined as strings.
+        public var numbers: [Swift.String]?
+        /// An operand of string value type.
+        public var string: Swift.String?
+        /// A List of operands of string value type.
+        public var strings: [Swift.String]?
+
+        public init(
+            number: Swift.String? = nil,
+            numberRange: IoTClientTypes.CommandParameterValueNumberRange? = nil,
+            numbers: [Swift.String]? = nil,
+            string: Swift.String? = nil,
+            strings: [Swift.String]? = nil
+        ) {
+            self.number = number
+            self.numberRange = numberRange
+            self.numbers = numbers
+            self.string = string
+            self.strings = strings
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// A condition for the command parameter that must be evaluated to true for successful creation of a command execution.
+    public struct CommandParameterValueCondition: Swift.Sendable {
+        /// The comparison operator for the command parameter. IN_RANGE, and NOT_IN_RANGE operators include boundary values.
+        /// This member is required.
+        public var comparisonOperator: IoTClientTypes.CommandParameterValueComparisonOperator?
+        /// The comparison operand for the command parameter.
+        /// This member is required.
+        public var operand: IoTClientTypes.CommandParameterValueComparisonOperand?
+
+        public init(
+            comparisonOperator: IoTClientTypes.CommandParameterValueComparisonOperator? = nil,
+            operand: IoTClientTypes.CommandParameterValueComparisonOperand? = nil
+        ) {
+            self.comparisonOperator = comparisonOperator
+            self.operand = operand
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// A map of key-value pairs that describe the command.
+    public struct CommandParameter: Swift.Sendable {
+        /// The default value used to describe the command. This is the value assumed by the parameter if no other value is assigned to it.
+        public var defaultValue: IoTClientTypes.CommandParameterValue?
+        /// The description of the command parameter.
+        public var description: Swift.String?
+        /// The name of a specific parameter used in a command and command execution.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The type of the command parameter.
+        public var type: IoTClientTypes.CommandParameterType?
+        /// Parameter value that overrides the default value, if set.
+        public var value: IoTClientTypes.CommandParameterValue?
+        /// The list of conditions that a command parameter value must satisfy to create a command execution.
+        public var valueConditions: [IoTClientTypes.CommandParameterValueCondition]?
+
+        public init(
+            defaultValue: IoTClientTypes.CommandParameterValue? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            type: IoTClientTypes.CommandParameterType? = nil,
+            value: IoTClientTypes.CommandParameterValue? = nil,
+            valueConditions: [IoTClientTypes.CommandParameterValueCondition]? = nil
+        ) {
+            self.defaultValue = defaultValue
+            self.description = description
+            self.name = name
+            self.type = type
+            self.value = value
+            self.valueConditions = valueConditions
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum CommandNamespace: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsiot
+        case awsiotfleetwise
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CommandNamespace] {
+            return [
+                .awsiot,
+                .awsiotfleetwise
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsiot: return "AWS-IoT"
+            case .awsiotfleetwise: return "AWS-IoT-FleetWise"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The command payload object that contains the instructions for the device to process.
+    public struct CommandPayload: Swift.Sendable {
+        /// The static payload file for the command.
+        public var content: Foundation.Data?
+        /// The content type that specifies the format type of the payload file. This field must use a type/subtype format, such as application/json. For information about various content types, see [Common MIME types](https://developer.mozilla.org/en-US/docs/Web/HTTP/MIME_types/Common_types).
+        public var contentType: Swift.String?
+
+        public init(
+            content: Foundation.Data? = nil,
+            contentType: Swift.String? = nil
+        ) {
+            self.content = content
+            self.contentType = contentType
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum OutputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cbor
+        case json
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OutputFormat] {
+            return [
+                .cbor,
+                .json
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cbor: return "CBOR"
+            case .json: return "JSON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Configures the command to treat the payloadTemplate as a JSON document for preprocessing. This preprocessor substitutes placeholders with parameter values to generate the command execution request payload.
+    public struct AwsJsonSubstitutionCommandPreprocessorConfig: Swift.Sendable {
+        /// Converts the command preprocessor result to the format defined by this parameter, before sending it to the device.
+        /// This member is required.
+        public var outputFormat: IoTClientTypes.OutputFormat?
+
+        public init(
+            outputFormat: IoTClientTypes.OutputFormat? = nil
+        ) {
+            self.outputFormat = outputFormat
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Configuration that determines how the payloadTemplate is processed by the service to generate the final payload sent to devices at StartCommandExecution API invocation.
+    public struct CommandPreprocessor: Swift.Sendable {
+        /// Configuration for the JSON substitution preprocessor.
+        public var awsJsonSubstitution: IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig?
+
+        public init(
+            awsJsonSubstitution: IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig? = nil
+        ) {
+            self.awsJsonSubstitution = awsJsonSubstitution
+        }
+    }
+}
+
+public struct CreateCommandInput: Swift.Sendable {
+    /// A unique identifier for the command. We recommend using UUID. Alpha-numeric characters, hyphens, and underscores are valid for use here.
+    /// This member is required.
+    public var commandId: Swift.String?
+    /// A short text decription of the command.
+    public var description: Swift.String?
+    /// The user-friendly name in the console for the command. This name doesn't have to be unique. You can update the user-friendly name after you define it.
+    public var displayName: Swift.String?
+    /// A list of parameters that are used by StartCommandExecution API for execution payload generation.
+    public var mandatoryParameters: [IoTClientTypes.CommandParameter]?
+    /// The namespace of the command. The MQTT reserved topics and validations will be used for command executions according to the namespace setting.
+    public var namespace: IoTClientTypes.CommandNamespace?
+    /// The payload object for the static command. You can upload a static payload file from your local storage that contains the instructions for the device to process. The payload file can use any format. To make sure that the device correctly interprets the payload, we recommend you to specify the payload content type.
+    public var payload: IoTClientTypes.CommandPayload?
+    /// The payload template for the dynamic command. This parameter is required for dynamic commands where the command execution placeholders are supplied either from mandatoryParameters or when StartCommandExecution is invoked.
+    public var payloadTemplate: Swift.String?
+    /// Configuration that determines how payloadTemplate is processed to generate command execution payload. This parameter is required for dynamic commands, along with payloadTemplate, and mandatoryParameters.
+    public var preprocessor: IoTClientTypes.CommandPreprocessor?
+    /// The IAM role that you must provide when using the AWS-IoT-FleetWise namespace. The role grants IoT Device Management the permission to access IoT FleetWise resources for generating the payload for the command. This field is not supported when you use the AWS-IoT namespace.
+    public var roleArn: Swift.String?
+    /// Name-value pairs that are used as metadata to manage a command.
+    public var tags: [IoTClientTypes.Tag]?
+
+    public init(
+        commandId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        mandatoryParameters: [IoTClientTypes.CommandParameter]? = nil,
+        namespace: IoTClientTypes.CommandNamespace? = nil,
+        payload: IoTClientTypes.CommandPayload? = nil,
+        payloadTemplate: Swift.String? = nil,
+        preprocessor: IoTClientTypes.CommandPreprocessor? = nil,
+        roleArn: Swift.String? = nil,
+        tags: [IoTClientTypes.Tag]? = nil
+    ) {
+        self.commandId = commandId
+        self.description = description
+        self.displayName = displayName
+        self.mandatoryParameters = mandatoryParameters
+        self.namespace = namespace
+        self.payload = payload
+        self.payloadTemplate = payloadTemplate
+        self.preprocessor = preprocessor
+        self.roleArn = roleArn
+        self.tags = tags
+    }
+}
+
+public struct CreateCommandOutput: Swift.Sendable {
+    /// The Amazon Resource Number (ARN) of the command. For example, arn:aws:iot:::command/
+    public var commandArn: Swift.String?
+    /// The unique identifier for the command.
+    public var commandId: Swift.String?
+
+    public init(
+        commandArn: Swift.String? = nil,
+        commandId: Swift.String? = nil
+    ) {
+        self.commandArn = commandArn
+        self.commandId = commandId
     }
 }
 
@@ -4598,8 +5109,7 @@ public struct CreateCustomMetricInput: Swift.Sendable {
         metricName: Swift.String? = nil,
         metricType: IoTClientTypes.CustomMetricType? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.displayName = displayName
         self.metricName = metricName
@@ -4617,8 +5127,7 @@ public struct CreateCustomMetricOutput: Swift.Sendable {
     public init(
         metricArn: Swift.String? = nil,
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricArn = metricArn
         self.metricName = metricName
     }
@@ -4672,8 +5181,7 @@ public struct CreateDimensionInput: Swift.Sendable {
         stringValues: [Swift.String]? = nil,
         tags: [IoTClientTypes.Tag]? = nil,
         type: IoTClientTypes.DimensionType? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.name = name
         self.stringValues = stringValues
@@ -4691,17 +5199,16 @@ public struct CreateDimensionOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.name = name
     }
 }
 
 /// The certificate is invalid.
-public struct CertificateValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CertificateValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Additional information about the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4711,14 +5218,13 @@ public struct CertificateValidationException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4732,8 +5238,7 @@ extension IoTClientTypes {
 
         public init(
             clientCertificateCallbackArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientCertificateCallbackArn = clientCertificateCallbackArn
         }
     }
@@ -4743,14 +5248,21 @@ extension IoTClientTypes {
 
     /// The server certificate configuration.
     public struct ServerCertificateConfig: Swift.Sendable {
-        /// A Boolean value that indicates whether Online Certificate Status Protocol (OCSP) server certificate check is enabled or not. For more information, see [Configuring OCSP server-certificate stapling in domain configuration](https://docs.aws.amazon.com/iot/latest/developerguide/iot-custom-endpoints-cert-config.html) from Amazon Web Services IoT Core Developer Guide.
+        /// A Boolean value that indicates whether Online Certificate Status Protocol (OCSP) server certificate check is enabled or not. For more information, see [ Server certificate configuration for OCSP stapling](https://docs.aws.amazon.com/iot/latest/developerguide/iot-custom-endpoints-cert-config.html) from Amazon Web Services IoT Core Developer Guide.
         public var enableOCSPCheck: Swift.Bool?
+        /// The Amazon Resource Name (ARN) for an X.509 certificate stored in Amazon Web Services Certificate Manager (ACM). If provided, Amazon Web Services IoT Core will use this certificate to validate the signature of the received OCSP response. The OCSP responder must sign responses using either this authorized responder certificate or the issuing certificate, depending on whether the ARN is provided or not. The certificate must be in the same Amazon Web Services account and region as the domain configuration.
+        public var ocspAuthorizedResponderArn: Swift.String?
+        /// The Amazon Resource Name (ARN) for a Lambda function that acts as a Request for Comments (RFC) 6960-compliant Online Certificate Status Protocol (OCSP) responder, supporting basic OCSP responses. The Lambda function accepts a base64-encoding of the OCSP request in the Distinguished Encoding Rules (DER) format. The Lambda function's response is also a base64-encoded OCSP response in the DER format. The response size must not exceed 4 kilobytes (KiB). The Lambda function must be in the same Amazon Web Services account and region as the domain configuration. For more information, see [Configuring server certificate OCSP for private endpoints in Amazon Web Services IoT Core](https://docs.aws.amazon.com/iot/latest/developerguide/iot-custom-endpoints-cert-config.html#iot-custom-endpoints-cert-config-ocsp-private-endpoint.html) from the Amazon Web Services IoT Core developer guide.
+        public var ocspLambdaArn: Swift.String?
 
         public init(
-            enableOCSPCheck: Swift.Bool? = nil
-        )
-        {
+            enableOCSPCheck: Swift.Bool? = nil,
+            ocspAuthorizedResponderArn: Swift.String? = nil,
+            ocspLambdaArn: Swift.String? = nil
+        ) {
             self.enableOCSPCheck = enableOCSPCheck
+            self.ocspAuthorizedResponderArn = ocspAuthorizedResponderArn
+            self.ocspLambdaArn = ocspLambdaArn
         }
     }
 }
@@ -4796,8 +5308,7 @@ extension IoTClientTypes {
 
         public init(
             securityPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.securityPolicy = securityPolicy
         }
     }
@@ -4882,8 +5393,7 @@ public struct CreateDomainConfigurationInput: Swift.Sendable {
         tags: [IoTClientTypes.Tag]? = nil,
         tlsConfig: IoTClientTypes.TlsConfig? = nil,
         validationCertificateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationProtocol = applicationProtocol
         self.authenticationType = authenticationType
         self.authorizerConfig = authorizerConfig
@@ -4908,17 +5418,16 @@ public struct CreateDomainConfigurationOutput: Swift.Sendable {
     public init(
         domainConfigurationArn: Swift.String? = nil,
         domainConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainConfigurationArn = domainConfigurationArn
         self.domainConfigurationName = domainConfigurationName
     }
 }
 
 /// The query is invalid.
-public struct InvalidQueryException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidQueryException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4928,14 +5437,13 @@ public struct InvalidQueryException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4952,8 +5460,7 @@ extension IoTClientTypes {
         public init(
             attributePayload: IoTClientTypes.AttributePayload? = nil,
             thingGroupDescription: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributePayload = attributePayload
             self.thingGroupDescription = thingGroupDescription
         }
@@ -4983,8 +5490,7 @@ public struct CreateDynamicThingGroupInput: Swift.Sendable {
         tags: [IoTClientTypes.Tag]? = nil,
         thingGroupName: Swift.String? = nil,
         thingGroupProperties: IoTClientTypes.ThingGroupProperties? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
         self.queryString = queryString
         self.queryVersion = queryVersion
@@ -5015,8 +5521,7 @@ public struct CreateDynamicThingGroupOutput: Swift.Sendable {
         thingGroupArn: Swift.String? = nil,
         thingGroupId: Swift.String? = nil,
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
         self.queryString = queryString
         self.queryVersion = queryVersion
@@ -5027,9 +5532,9 @@ public struct CreateDynamicThingGroupOutput: Swift.Sendable {
 }
 
 /// The index is not ready.
-public struct IndexNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IndexNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -5039,22 +5544,21 @@ public struct IndexNotReadyException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The aggregation is invalid.
-public struct InvalidAggregationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidAggregationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5063,14 +5567,13 @@ public struct InvalidAggregationException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5217,8 +5720,7 @@ public struct CreateFleetMetricInput: Swift.Sendable {
         queryVersion: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil,
         unit: IoTClientTypes.FleetMetricUnit? = nil
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.aggregationType = aggregationType
         self.description = description
@@ -5241,8 +5743,7 @@ public struct CreateFleetMetricOutput: Swift.Sendable {
     public init(
         metricArn: Swift.String? = nil,
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricArn = metricArn
         self.metricName = metricName
     }
@@ -5294,8 +5795,7 @@ extension IoTClientTypes {
         public init(
             failureType: IoTClientTypes.RetryableFailureType? = nil,
             numberOfRetries: Swift.Int? = nil
-        )
-        {
+        ) {
             self.failureType = failureType
             self.numberOfRetries = numberOfRetries
         }
@@ -5312,8 +5812,7 @@ extension IoTClientTypes {
 
         public init(
             criteriaList: [IoTClientTypes.RetryCriteria]? = nil
-        )
-        {
+        ) {
             self.criteriaList = criteriaList
         }
     }
@@ -5331,8 +5830,7 @@ extension IoTClientTypes {
         public init(
             numberOfNotifiedThings: Swift.Int? = nil,
             numberOfSucceededThings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.numberOfNotifiedThings = numberOfNotifiedThings
             self.numberOfSucceededThings = numberOfSucceededThings
         }
@@ -5357,8 +5855,7 @@ extension IoTClientTypes {
             baseRatePerMinute: Swift.Int? = nil,
             incrementFactor: Swift.Double? = nil,
             rateIncreaseCriteria: IoTClientTypes.RateIncreaseCriteria? = nil
-        )
-        {
+        ) {
             self.baseRatePerMinute = baseRatePerMinute
             self.incrementFactor = incrementFactor
             self.rateIncreaseCriteria = rateIncreaseCriteria
@@ -5378,8 +5875,7 @@ extension IoTClientTypes {
         public init(
             exponentialRate: IoTClientTypes.ExponentialRolloutRate? = nil,
             maximumPerMinute: Swift.Int? = nil
-        )
-        {
+        ) {
             self.exponentialRate = exponentialRate
             self.maximumPerMinute = maximumPerMinute
         }
@@ -5398,8 +5894,7 @@ extension IoTClientTypes {
         public init(
             expiresInSec: Swift.Int? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.expiresInSec = expiresInSec
             self.roleArn = roleArn
         }
@@ -5452,8 +5947,7 @@ extension IoTClientTypes {
         public init(
             durationInMinutes: Swift.Int? = nil,
             startTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.durationInMinutes = durationInMinutes
             self.startTime = startTime
         }
@@ -5478,8 +5972,7 @@ extension IoTClientTypes {
             endTime: Swift.String? = nil,
             maintenanceWindows: [IoTClientTypes.MaintenanceWindow]? = nil,
             startTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.endBehavior = endBehavior
             self.endTime = endTime
             self.maintenanceWindows = maintenanceWindows
@@ -5526,8 +6019,7 @@ extension IoTClientTypes {
 
         public init(
             inProgressTimeoutInMinutes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.inProgressTimeoutInMinutes = inProgressTimeoutInMinutes
         }
     }
@@ -5550,7 +6042,7 @@ public struct CreateJobInput: Swift.Sendable {
     public var jobExecutionsRetryConfig: IoTClientTypes.JobExecutionsRetryConfig?
     /// Allows you to create a staged rollout of the job.
     public var jobExecutionsRolloutConfig: IoTClientTypes.JobExecutionsRolloutConfig?
-    /// A job identifier which must be unique for your Amazon Web Services account. We recommend using a UUID. Alpha-numeric characters, "-" and "_" are valid for use here.
+    /// A job identifier which must be unique for your account. We recommend using a UUID. Alpha-numeric characters, "-" and "_" are valid for use here.
     /// This member is required.
     public var jobId: Swift.String?
     /// The ARN of the job template used to create the job.
@@ -5589,8 +6081,7 @@ public struct CreateJobInput: Swift.Sendable {
         targetSelection: IoTClientTypes.TargetSelection? = nil,
         targets: [Swift.String]? = nil,
         timeoutConfig: IoTClientTypes.TimeoutConfig? = nil
-    )
-    {
+    ) {
         self.abortConfig = abortConfig
         self.description = description
         self.destinationPackageVersions = destinationPackageVersions
@@ -5623,8 +6114,7 @@ public struct CreateJobOutput: Swift.Sendable {
         description: Swift.String? = nil,
         jobArn: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.jobArn = jobArn
         self.jobId = jobId
@@ -5675,8 +6165,7 @@ public struct CreateJobTemplateInput: Swift.Sendable {
         presignedUrlConfig: IoTClientTypes.PresignedUrlConfig? = nil,
         tags: [IoTClientTypes.Tag]? = nil,
         timeoutConfig: IoTClientTypes.TimeoutConfig? = nil
-    )
-    {
+    ) {
         self.abortConfig = abortConfig
         self.description = description
         self.destinationPackageVersions = destinationPackageVersions
@@ -5702,8 +6191,7 @@ public struct CreateJobTemplateOutput: Swift.Sendable {
     public init(
         jobTemplateArn: Swift.String? = nil,
         jobTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobTemplateArn = jobTemplateArn
         self.jobTemplateId = jobTemplateId
     }
@@ -5716,8 +6204,7 @@ public struct CreateKeysAndCertificateInput: Swift.Sendable {
 
     public init(
         setAsActive: Swift.Bool? = false
-    )
-    {
+    ) {
         self.setAsActive = setAsActive
     }
 }
@@ -5734,8 +6221,7 @@ extension IoTClientTypes {
         public init(
             privateKey: Swift.String? = nil,
             publicKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.privateKey = privateKey
             self.publicKey = publicKey
         }
@@ -5763,8 +6249,7 @@ public struct CreateKeysAndCertificateOutput: Swift.Sendable {
         certificateId: Swift.String? = nil,
         certificatePem: Swift.String? = nil,
         keyPair: IoTClientTypes.KeyPair? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateId = certificateId
         self.certificatePem = certificatePem
@@ -5824,8 +6309,7 @@ extension IoTClientTypes {
         public init(
             logLevel: IoTClientTypes.LogLevel? = nil,
             roleArnForLogging: Swift.String? = nil
-        )
-        {
+        ) {
             self.logLevel = logLevel
             self.roleArnForLogging = roleArnForLogging
         }
@@ -5842,8 +6326,7 @@ extension IoTClientTypes {
 
         public init(
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicArn = topicArn
         }
     }
@@ -5885,8 +6368,7 @@ extension IoTClientTypes {
 
         public init(
             templateName: IoTClientTypes.PolicyTemplateName? = nil
-        )
-        {
+        ) {
             self.templateName = templateName
         }
     }
@@ -5928,8 +6410,7 @@ extension IoTClientTypes {
 
         public init(
             action: IoTClientTypes.CACertificateUpdateAction? = nil
-        )
-        {
+        ) {
             self.action = action
         }
     }
@@ -5971,8 +6452,7 @@ extension IoTClientTypes {
 
         public init(
             action: IoTClientTypes.DeviceCertificateUpdateAction? = nil
-        )
-        {
+        ) {
             self.action = action
         }
     }
@@ -6002,8 +6482,7 @@ extension IoTClientTypes {
             replaceDefaultPolicyVersionParams: IoTClientTypes.ReplaceDefaultPolicyVersionParams? = nil,
             updateCACertificateParams: IoTClientTypes.UpdateCACertificateParams? = nil,
             updateDeviceCertificateParams: IoTClientTypes.UpdateDeviceCertificateParams? = nil
-        )
-        {
+        ) {
             self.addThingsToThingGroupParams = addThingsToThingGroupParams
             self.enableIoTLoggingParams = enableIoTLoggingParams
             self.publishFindingToSnsParams = publishFindingToSnsParams
@@ -6032,8 +6511,7 @@ public struct CreateMitigationActionInput: Swift.Sendable {
         actionParams: IoTClientTypes.MitigationActionParams? = nil,
         roleArn: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.actionName = actionName
         self.actionParams = actionParams
         self.roleArn = roleArn
@@ -6050,8 +6528,7 @@ public struct CreateMitigationActionOutput: Swift.Sendable {
     public init(
         actionArn: Swift.String? = nil,
         actionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionArn = actionArn
         self.actionId = actionId
     }
@@ -6140,8 +6617,7 @@ extension IoTClientTypes {
             failureType: IoTClientTypes.AwsJobAbortCriteriaFailureType? = nil,
             minNumberOfExecutedThings: Swift.Int? = nil,
             thresholdPercentage: Swift.Double? = nil
-        )
-        {
+        ) {
             self.action = action
             self.failureType = failureType
             self.minNumberOfExecutedThings = minNumberOfExecutedThings
@@ -6160,8 +6636,7 @@ extension IoTClientTypes {
 
         public init(
             abortCriteriaList: [IoTClientTypes.AwsJobAbortCriteria]? = nil
-        )
-        {
+        ) {
             self.abortCriteriaList = abortCriteriaList
         }
     }
@@ -6179,8 +6654,7 @@ extension IoTClientTypes {
         public init(
             numberOfNotifiedThings: Swift.Int? = nil,
             numberOfSucceededThings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.numberOfNotifiedThings = numberOfNotifiedThings
             self.numberOfSucceededThings = numberOfSucceededThings
         }
@@ -6205,8 +6679,7 @@ extension IoTClientTypes {
             baseRatePerMinute: Swift.Int? = nil,
             incrementFactor: Swift.Double = 0.0,
             rateIncreaseCriteria: IoTClientTypes.AwsJobRateIncreaseCriteria? = nil
-        )
-        {
+        ) {
             self.baseRatePerMinute = baseRatePerMinute
             self.incrementFactor = incrementFactor
             self.rateIncreaseCriteria = rateIncreaseCriteria
@@ -6226,8 +6699,7 @@ extension IoTClientTypes {
         public init(
             exponentialRate: IoTClientTypes.AwsJobExponentialRolloutRate? = nil,
             maximumPerMinute: Swift.Int? = nil
-        )
-        {
+        ) {
             self.exponentialRate = exponentialRate
             self.maximumPerMinute = maximumPerMinute
         }
@@ -6243,8 +6715,7 @@ extension IoTClientTypes {
 
         public init(
             expiresInSec: Swift.Int? = nil
-        )
-        {
+        ) {
             self.expiresInSec = expiresInSec
         }
     }
@@ -6259,8 +6730,7 @@ extension IoTClientTypes {
 
         public init(
             inProgressTimeoutInMinutes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.inProgressTimeoutInMinutes = inProgressTimeoutInMinutes
         }
     }
@@ -6278,8 +6748,7 @@ extension IoTClientTypes {
         public init(
             certificateName: Swift.String? = nil,
             inlineDocument: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateName = certificateName
             self.inlineDocument = inlineDocument
         }
@@ -6295,8 +6764,7 @@ extension IoTClientTypes {
 
         public init(
             inlineDocument: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.inlineDocument = inlineDocument
         }
     }
@@ -6320,8 +6788,7 @@ extension IoTClientTypes {
             hashAlgorithm: Swift.String? = nil,
             signature: IoTClientTypes.CodeSigningSignature? = nil,
             signatureAlgorithm: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateChain = certificateChain
             self.hashAlgorithm = hashAlgorithm
             self.signature = signature
@@ -6342,8 +6809,7 @@ extension IoTClientTypes {
         public init(
             bucket: Swift.String? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.`prefix` = `prefix`
         }
@@ -6359,8 +6825,7 @@ extension IoTClientTypes {
 
         public init(
             s3Destination: IoTClientTypes.S3Destination? = nil
-        )
-        {
+        ) {
             self.s3Destination = s3Destination
         }
     }
@@ -6381,8 +6846,7 @@ extension IoTClientTypes {
             certificateArn: Swift.String? = nil,
             certificatePathOnDevice: Swift.String? = nil,
             platform: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.certificatePathOnDevice = certificatePathOnDevice
             self.platform = platform
@@ -6405,8 +6869,7 @@ extension IoTClientTypes {
             destination: IoTClientTypes.Destination? = nil,
             signingProfileName: Swift.String? = nil,
             signingProfileParameter: IoTClientTypes.SigningProfileParameter? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.signingProfileName = signingProfileName
             self.signingProfileParameter = signingProfileParameter
@@ -6429,8 +6892,7 @@ extension IoTClientTypes {
             awsSignerJobId: Swift.String? = nil,
             customCodeSigning: IoTClientTypes.CustomCodeSigning? = nil,
             startSigningJobParameter: IoTClientTypes.StartSigningJobParameter? = nil
-        )
-        {
+        ) {
             self.awsSignerJobId = awsSignerJobId
             self.customCodeSigning = customCodeSigning
             self.startSigningJobParameter = startSigningJobParameter
@@ -6450,8 +6912,7 @@ extension IoTClientTypes {
         public init(
             fileId: Swift.Int? = nil,
             streamId: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileId = fileId
             self.streamId = streamId
         }
@@ -6470,8 +6931,7 @@ extension IoTClientTypes {
         public init(
             s3Location: IoTClientTypes.S3Location? = nil,
             stream: IoTClientTypes.Stream? = nil
-        )
-        {
+        ) {
             self.s3Location = s3Location
             self.stream = stream
         }
@@ -6502,8 +6962,7 @@ extension IoTClientTypes {
             fileName: Swift.String? = nil,
             fileType: Swift.Int? = nil,
             fileVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.codeSigning = codeSigning
             self.fileLocation = fileLocation
@@ -6589,8 +7048,7 @@ public struct CreateOTAUpdateInput: Swift.Sendable {
         tags: [IoTClientTypes.Tag]? = nil,
         targetSelection: IoTClientTypes.TargetSelection? = nil,
         targets: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.additionalParameters = additionalParameters
         self.awsJobAbortConfig = awsJobAbortConfig
         self.awsJobExecutionsRolloutConfig = awsJobExecutionsRolloutConfig
@@ -6666,8 +7124,7 @@ public struct CreateOTAUpdateOutput: Swift.Sendable {
         otaUpdateArn: Swift.String? = nil,
         otaUpdateId: Swift.String? = nil,
         otaUpdateStatus: IoTClientTypes.OTAUpdateStatus? = nil
-    )
-    {
+    ) {
         self.awsIotJobArn = awsIotJobArn
         self.awsIotJobId = awsIotJobId
         self.otaUpdateArn = otaUpdateArn
@@ -6692,8 +7149,7 @@ public struct CreatePackageInput: Swift.Sendable {
         description: Swift.String? = nil,
         packageName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.packageName = packageName
@@ -6718,8 +7174,7 @@ public struct CreatePackageOutput: Swift.Sendable {
         description: Swift.String? = nil,
         packageArn: Swift.String? = nil,
         packageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.packageArn = packageArn
         self.packageName = packageName
@@ -6740,8 +7195,7 @@ extension IoTClientTypes {
 
         public init(
             s3Location: IoTClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.s3Location = s3Location
         }
     }
@@ -6776,8 +7230,7 @@ public struct CreatePackageVersionInput: Swift.Sendable {
         recipe: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.artifact = artifact
         self.attributes = attributes
         self.clientToken = clientToken
@@ -6850,8 +7303,7 @@ public struct CreatePackageVersionOutput: Swift.Sendable {
         packageVersionArn: Swift.String? = nil,
         status: IoTClientTypes.PackageVersionStatus? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.description = description
         self.errorReason = errorReason
@@ -6868,9 +7320,9 @@ extension CreatePackageVersionOutput: Swift.CustomDebugStringConvertible {
 }
 
 /// The policy documentation is not valid.
-public struct MalformedPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MalformedPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -6880,14 +7332,13 @@ public struct MalformedPolicyException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6907,8 +7358,7 @@ public struct CreatePolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.tags = tags
@@ -6931,8 +7381,7 @@ public struct CreatePolicyOutput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         policyVersionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.policyDocument = policyDocument
         self.policyName = policyName
@@ -6941,9 +7390,9 @@ public struct CreatePolicyOutput: Swift.Sendable {
 }
 
 /// The number of policy versions exceeds the limit.
-public struct VersionsLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct VersionsLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -6953,14 +7402,13 @@ public struct VersionsLimitExceededException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6980,8 +7428,7 @@ public struct CreatePolicyVersionInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         setAsDefault: Swift.Bool? = false
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.setAsDefault = setAsDefault
@@ -7004,8 +7451,7 @@ public struct CreatePolicyVersionOutput: Swift.Sendable {
         policyArn: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         policyVersionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.isDefaultVersion = isDefaultVersion
         self.policyArn = policyArn
         self.policyDocument = policyDocument
@@ -7020,8 +7466,7 @@ public struct CreateProvisioningClaimInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -7041,8 +7486,7 @@ public struct CreateProvisioningClaimOutput: Swift.Sendable {
         certificatePem: Swift.String? = nil,
         expiration: Foundation.Date? = nil,
         keyPair: IoTClientTypes.KeyPair? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.certificatePem = certificatePem
         self.expiration = expiration
@@ -7063,8 +7507,7 @@ extension IoTClientTypes {
         public init(
             payloadVersion: Swift.String? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.payloadVersion = payloadVersion
             self.targetArn = targetArn
         }
@@ -7130,8 +7573,7 @@ public struct CreateProvisioningTemplateInput: Swift.Sendable {
         templateBody: Swift.String? = nil,
         templateName: Swift.String? = nil,
         type: IoTClientTypes.TemplateType? = nil
-    )
-    {
+    ) {
         self.description = description
         self.enabled = enabled
         self.preProvisioningHook = preProvisioningHook
@@ -7155,8 +7597,7 @@ public struct CreateProvisioningTemplateOutput: Swift.Sendable {
         defaultVersionId: Swift.Int? = nil,
         templateArn: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultVersionId = defaultVersionId
         self.templateArn = templateArn
         self.templateName = templateName
@@ -7177,8 +7618,7 @@ public struct CreateProvisioningTemplateVersionInput: Swift.Sendable {
         setAsDefault: Swift.Bool? = false,
         templateBody: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.setAsDefault = setAsDefault
         self.templateBody = templateBody
         self.templateName = templateName
@@ -7200,8 +7640,7 @@ public struct CreateProvisioningTemplateVersionOutput: Swift.Sendable {
         templateArn: Swift.String? = nil,
         templateName: Swift.String? = nil,
         versionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.isDefaultVersion = isDefaultVersion
         self.templateArn = templateArn
         self.templateName = templateName
@@ -7226,8 +7665,7 @@ public struct CreateRoleAliasInput: Swift.Sendable {
         roleAlias: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.credentialDurationSeconds = credentialDurationSeconds
         self.roleAlias = roleAlias
         self.roleArn = roleArn
@@ -7244,8 +7682,7 @@ public struct CreateRoleAliasOutput: Swift.Sendable {
     public init(
         roleAlias: Swift.String? = nil,
         roleAliasArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleAlias = roleAlias
         self.roleAliasArn = roleAliasArn
     }
@@ -7319,8 +7756,7 @@ public struct CreateScheduledAuditInput: Swift.Sendable {
         scheduledAuditName: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil,
         targetCheckNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.dayOfMonth = dayOfMonth
         self.dayOfWeek = dayOfWeek
         self.frequency = frequency
@@ -7336,8 +7772,7 @@ public struct CreateScheduledAuditOutput: Swift.Sendable {
 
     public init(
         scheduledAuditArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduledAuditArn = scheduledAuditArn
     }
 }
@@ -7356,8 +7791,7 @@ extension IoTClientTypes {
         public init(
             mqttTopic: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.mqttTopic = mqttTopic
             self.roleArn = roleArn
         }
@@ -7393,8 +7827,7 @@ public struct CreateSecurityProfileInput: Swift.Sendable {
         securityProfileDescription: Swift.String? = nil,
         securityProfileName: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.additionalMetricsToRetain = additionalMetricsToRetain
         self.additionalMetricsToRetainV2 = additionalMetricsToRetainV2
         self.alertTargets = alertTargets
@@ -7415,8 +7848,7 @@ public struct CreateSecurityProfileOutput: Swift.Sendable {
     public init(
         securityProfileArn: Swift.String? = nil,
         securityProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.securityProfileArn = securityProfileArn
         self.securityProfileName = securityProfileName
     }
@@ -7434,8 +7866,7 @@ extension IoTClientTypes {
         public init(
             fileId: Swift.Int? = nil,
             s3Location: IoTClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.fileId = fileId
             self.s3Location = s3Location
         }
@@ -7463,8 +7894,7 @@ public struct CreateStreamInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         streamId: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.files = files
         self.roleArn = roleArn
@@ -7488,8 +7918,7 @@ public struct CreateStreamOutput: Swift.Sendable {
         streamArn: Swift.String? = nil,
         streamId: Swift.String? = nil,
         streamVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.description = description
         self.streamArn = streamArn
         self.streamId = streamId
@@ -7514,8 +7943,7 @@ public struct CreateThingInput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         thingName: Swift.String? = nil,
         thingTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributePayload = attributePayload
         self.billingGroupName = billingGroupName
         self.thingName = thingName
@@ -7536,8 +7964,7 @@ public struct CreateThingOutput: Swift.Sendable {
         thingArn: Swift.String? = nil,
         thingId: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingArn = thingArn
         self.thingId = thingId
         self.thingName = thingName
@@ -7560,8 +7987,7 @@ public struct CreateThingGroupInput: Swift.Sendable {
         tags: [IoTClientTypes.Tag]? = nil,
         thingGroupName: Swift.String? = nil,
         thingGroupProperties: IoTClientTypes.ThingGroupProperties? = nil
-    )
-    {
+    ) {
         self.parentGroupName = parentGroupName
         self.tags = tags
         self.thingGroupName = thingGroupName
@@ -7581,8 +8007,7 @@ public struct CreateThingGroupOutput: Swift.Sendable {
         thingGroupArn: Swift.String? = nil,
         thingGroupId: Swift.String? = nil,
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingGroupArn = thingGroupArn
         self.thingGroupId = thingGroupId
         self.thingGroupName = thingGroupName
@@ -7591,18 +8016,59 @@ public struct CreateThingGroupOutput: Swift.Sendable {
 
 extension IoTClientTypes {
 
+    /// An object that represents the connection attribute, thing attribute, and the user property key.
+    public struct PropagatingAttribute: Swift.Sendable {
+        /// The attribute associated with the connection between a device and Amazon Web Services IoT Core.
+        public var connectionAttribute: Swift.String?
+        /// The user-defined thing attribute that is propagating for MQTT 5 message enrichment.
+        public var thingAttribute: Swift.String?
+        /// The key of the user property key-value pair.
+        public var userPropertyKey: Swift.String?
+
+        public init(
+            connectionAttribute: Swift.String? = nil,
+            thingAttribute: Swift.String? = nil,
+            userPropertyKey: Swift.String? = nil
+        ) {
+            self.connectionAttribute = connectionAttribute
+            self.thingAttribute = thingAttribute
+            self.userPropertyKey = userPropertyKey
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The configuration to add user-defined properties to enrich MQTT 5 messages.
+    public struct Mqtt5Configuration: Swift.Sendable {
+        /// An object that represents the propagating thing attributes and the connection attributes.
+        public var propagatingAttributes: [IoTClientTypes.PropagatingAttribute]?
+
+        public init(
+            propagatingAttributes: [IoTClientTypes.PropagatingAttribute]? = nil
+        ) {
+            self.propagatingAttributes = propagatingAttributes
+        }
+    }
+}
+
+extension IoTClientTypes {
+
     /// The ThingTypeProperties contains information about the thing type including: a thing type description, and a list of searchable thing attribute names.
     public struct ThingTypeProperties: Swift.Sendable {
+        /// The configuration to add user-defined properties to enrich MQTT 5 messages.
+        public var mqtt5Configuration: IoTClientTypes.Mqtt5Configuration?
         /// A list of searchable thing attribute names.
         public var searchableAttributes: [Swift.String]?
         /// The description of the thing type.
         public var thingTypeDescription: Swift.String?
 
         public init(
+            mqtt5Configuration: IoTClientTypes.Mqtt5Configuration? = nil,
             searchableAttributes: [Swift.String]? = nil,
             thingTypeDescription: Swift.String? = nil
-        )
-        {
+        ) {
+            self.mqtt5Configuration = mqtt5Configuration
             self.searchableAttributes = searchableAttributes
             self.thingTypeDescription = thingTypeDescription
         }
@@ -7623,8 +8089,7 @@ public struct CreateThingTypeInput: Swift.Sendable {
         tags: [IoTClientTypes.Tag]? = nil,
         thingTypeName: Swift.String? = nil,
         thingTypeProperties: IoTClientTypes.ThingTypeProperties? = nil
-    )
-    {
+    ) {
         self.tags = tags
         self.thingTypeName = thingTypeName
         self.thingTypeProperties = thingTypeProperties
@@ -7644,8 +8109,7 @@ public struct CreateThingTypeOutput: Swift.Sendable {
         thingTypeArn: Swift.String? = nil,
         thingTypeId: Swift.String? = nil,
         thingTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingTypeArn = thingTypeArn
         self.thingTypeId = thingTypeId
         self.thingTypeName = thingTypeName
@@ -7653,9 +8117,9 @@ public struct CreateThingTypeOutput: Swift.Sendable {
 }
 
 /// The Rule-SQL expression can't be parsed correctly.
-public struct SqlParseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SqlParseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -7665,14 +8129,13 @@ public struct SqlParseException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7703,8 +8166,7 @@ extension IoTClientTypes {
             errorAction: IoTClientTypes.Action? = nil,
             ruleDisabled: Swift.Bool? = nil,
             sql: Swift.String? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.awsIotSqlVersion = awsIotSqlVersion
             self.description = description
@@ -7730,8 +8192,7 @@ public struct CreateTopicRuleInput: Swift.Sendable {
         ruleName: Swift.String? = nil,
         tags: Swift.String? = nil,
         topicRulePayload: IoTClientTypes.TopicRulePayload? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
         self.tags = tags
         self.topicRulePayload = topicRulePayload
@@ -7748,9 +8209,100 @@ extension IoTClientTypes {
 
         public init(
             confirmationUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.confirmationUrl = confirmationUrl
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum InfluxDBVersion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case v2
+        case v3
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InfluxDBVersion] {
+            return [
+                .v2,
+                .v3
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .v2: return "V2"
+            case .v3: return "V3"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum InfluxDBSecretType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case secretBinary
+        case secretString
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InfluxDBSecretType] {
+            return [
+                .secretBinary,
+                .secretString
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .secretBinary: return "SecretBinary"
+            case .secretString: return "SecretString"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The configuration of an InfluxDB topic rule destination.
+    public struct InfluxDBDestinationConfiguration: Swift.Sendable {
+        /// The URL of the InfluxDB instance to write to.
+        /// This member is required.
+        public var endpoint: Swift.String?
+        /// The major version of the InfluxDB instance. Valid values are V2 and V3.
+        /// This member is required.
+        public var influxDBVersion: IoTClientTypes.InfluxDBVersion?
+        /// The ARN or name of the Amazon Web Services Secrets Manager secret that contains the InfluxDB API token.
+        /// This member is required.
+        public var secretId: Swift.String?
+        /// The key to read from the secret value when the secret contains a JSON object. If omitted, IoT uses the entire secret value as the InfluxDB API token.
+        public var secretKey: Swift.String?
+        /// The type of the secret that contains the InfluxDB API token. Valid values are SecretString and SecretBinary. If omitted, IoT reads the secret as a string.
+        public var secretType: IoTClientTypes.InfluxDBSecretType?
+
+        public init(
+            endpoint: Swift.String? = nil,
+            influxDBVersion: IoTClientTypes.InfluxDBVersion? = nil,
+            secretId: Swift.String? = nil,
+            secretKey: Swift.String? = nil,
+            secretType: IoTClientTypes.InfluxDBSecretType? = nil
+        ) {
+            self.endpoint = endpoint
+            self.influxDBVersion = influxDBVersion
+            self.secretId = secretId
+            self.secretKey = secretKey
+            self.secretType = secretType
         }
     }
 }
@@ -7776,8 +8328,7 @@ extension IoTClientTypes {
             securityGroups: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.securityGroups = securityGroups
             self.subnetIds = subnetIds
@@ -7792,15 +8343,18 @@ extension IoTClientTypes {
     public struct TopicRuleDestinationConfiguration: Swift.Sendable {
         /// Configuration of the HTTP URL.
         public var httpUrlConfiguration: IoTClientTypes.HttpUrlDestinationConfiguration?
+        /// The configuration of an InfluxDB topic rule destination, which you specify when you call CreateTopicRuleDestination.
+        public var influxDBConfiguration: IoTClientTypes.InfluxDBDestinationConfiguration?
         /// Configuration of the virtual private cloud (VPC) connection.
         public var vpcConfiguration: IoTClientTypes.VpcDestinationConfiguration?
 
         public init(
             httpUrlConfiguration: IoTClientTypes.HttpUrlDestinationConfiguration? = nil,
+            influxDBConfiguration: IoTClientTypes.InfluxDBDestinationConfiguration? = nil,
             vpcConfiguration: IoTClientTypes.VpcDestinationConfiguration? = nil
-        )
-        {
+        ) {
             self.httpUrlConfiguration = httpUrlConfiguration
+            self.influxDBConfiguration = influxDBConfiguration
             self.vpcConfiguration = vpcConfiguration
         }
     }
@@ -7813,8 +8367,7 @@ public struct CreateTopicRuleDestinationInput: Swift.Sendable {
 
     public init(
         destinationConfiguration: IoTClientTypes.TopicRuleDestinationConfiguration? = nil
-    )
-    {
+    ) {
         self.destinationConfiguration = destinationConfiguration
     }
 }
@@ -7828,9 +8381,39 @@ extension IoTClientTypes {
 
         public init(
             confirmationUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.confirmationUrl = confirmationUrl
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The properties of an existing InfluxDB topic rule destination, as returned by CreateTopicRuleDestination and GetTopicRuleDestination.
+    public struct InfluxDBDestinationProperties: Swift.Sendable {
+        /// The URL of the InfluxDB instance that the destination writes to.
+        public var endpoint: Swift.String?
+        /// The major version of the InfluxDB instance. Valid values are V2 and V3.
+        public var influxDBVersion: IoTClientTypes.InfluxDBVersion?
+        /// The ARN or name of the Amazon Web Services Secrets Manager secret that contains the InfluxDB API token.
+        public var secretId: Swift.String?
+        /// The key that is read from the secret value when the secret contains a JSON object.
+        public var secretKey: Swift.String?
+        /// The type of the secret that contains the InfluxDB API token. Valid values are SecretString and SecretBinary.
+        public var secretType: IoTClientTypes.InfluxDBSecretType?
+
+        public init(
+            endpoint: Swift.String? = nil,
+            influxDBVersion: IoTClientTypes.InfluxDBVersion? = nil,
+            secretId: Swift.String? = nil,
+            secretKey: Swift.String? = nil,
+            secretType: IoTClientTypes.InfluxDBSecretType? = nil
+        ) {
+            self.endpoint = endpoint
+            self.influxDBVersion = influxDBVersion
+            self.secretId = secretId
+            self.secretKey = secretKey
+            self.secretType = secretType
         }
     }
 }
@@ -7891,8 +8474,7 @@ extension IoTClientTypes {
             securityGroups: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.securityGroups = securityGroups
             self.subnetIds = subnetIds
@@ -7911,6 +8493,8 @@ extension IoTClientTypes {
         public var createdAt: Foundation.Date?
         /// Properties of the HTTP URL.
         public var httpUrlProperties: IoTClientTypes.HttpUrlDestinationProperties?
+        /// The properties of an InfluxDB topic rule destination, as returned by CreateTopicRuleDestination and GetTopicRuleDestination.
+        public var influxDBProperties: IoTClientTypes.InfluxDBDestinationProperties?
         /// The date and time when the topic rule destination was last updated.
         public var lastUpdatedAt: Foundation.Date?
         /// The status of the topic rule destination. Valid values are: IN_PROGRESS A topic rule destination was created but has not been confirmed. You can set status to IN_PROGRESS by calling UpdateTopicRuleDestination. Calling UpdateTopicRuleDestination causes a new confirmation challenge to be sent to your confirmation endpoint. ENABLED Confirmation was completed, and traffic to this destination is allowed. You can set status to DISABLED by calling UpdateTopicRuleDestination. DISABLED Confirmation was completed, and traffic to this destination is not allowed. You can set status to ENABLED by calling UpdateTopicRuleDestination. ERROR Confirmation could not be completed, for example if the confirmation timed out. You can call GetTopicRuleDestination for details about the error. You can set status to IN_PROGRESS by calling UpdateTopicRuleDestination. Calling UpdateTopicRuleDestination causes a new confirmation challenge to be sent to your confirmation endpoint.
@@ -7924,15 +8508,16 @@ extension IoTClientTypes {
             arn: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             httpUrlProperties: IoTClientTypes.HttpUrlDestinationProperties? = nil,
+            influxDBProperties: IoTClientTypes.InfluxDBDestinationProperties? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             status: IoTClientTypes.TopicRuleDestinationStatus? = nil,
             statusReason: Swift.String? = nil,
             vpcProperties: IoTClientTypes.VpcDestinationProperties? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.httpUrlProperties = httpUrlProperties
+            self.influxDBProperties = influxDBProperties
             self.lastUpdatedAt = lastUpdatedAt
             self.status = status
             self.statusReason = statusReason
@@ -7947,8 +8532,7 @@ public struct CreateTopicRuleDestinationOutput: Swift.Sendable {
 
     public init(
         topicRuleDestination: IoTClientTypes.TopicRuleDestination? = nil
-    )
-    {
+    ) {
         self.topicRuleDestination = topicRuleDestination
     }
 }
@@ -7959,8 +8543,7 @@ public struct DeleteAccountAuditConfigurationInput: Swift.Sendable {
 
     public init(
         deleteScheduledAudits: Swift.Bool? = false
-    )
-    {
+    ) {
         self.deleteScheduledAudits = deleteScheduledAudits
     }
 }
@@ -7981,8 +8564,7 @@ public struct DeleteAuditSuppressionInput: Swift.Sendable {
     public init(
         checkName: Swift.String? = nil,
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil
-    )
-    {
+    ) {
         self.checkName = checkName
         self.resourceIdentifier = resourceIdentifier
     }
@@ -7994,9 +8576,9 @@ public struct DeleteAuditSuppressionOutput: Swift.Sendable {
 }
 
 /// You can't delete the resource because it is attached to one or more resources.
-public struct DeleteConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeleteConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -8006,14 +8588,13 @@ public struct DeleteConflictException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8025,8 +8606,7 @@ public struct DeleteAuthorizerInput: Swift.Sendable {
 
     public init(
         authorizerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerName = authorizerName
     }
 }
@@ -8046,8 +8626,7 @@ public struct DeleteBillingGroupInput: Swift.Sendable {
     public init(
         billingGroupName: Swift.String? = nil,
         expectedVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.billingGroupName = billingGroupName
         self.expectedVersion = expectedVersion
     }
@@ -8059,9 +8638,9 @@ public struct DeleteBillingGroupOutput: Swift.Sendable {
 }
 
 /// The certificate operation is not allowed.
-public struct CertificateStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CertificateStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -8071,14 +8650,13 @@ public struct CertificateStateException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8091,8 +8669,7 @@ public struct DeleteCACertificateInput: Swift.Sendable {
 
     public init(
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
     }
 }
@@ -8114,8 +8691,7 @@ public struct DeleteCertificateInput: Swift.Sendable {
     public init(
         certificateId: Swift.String? = nil,
         forceDelete: Swift.Bool? = false
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.forceDelete = forceDelete
     }
@@ -8128,13 +8704,61 @@ public struct DeleteCertificateProviderInput: Swift.Sendable {
 
     public init(
         certificateProviderName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateProviderName = certificateProviderName
     }
 }
 
 public struct DeleteCertificateProviderOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteCommandInput: Swift.Sendable {
+    /// The unique identifier of the command to be deleted.
+    /// This member is required.
+    public var commandId: Swift.String?
+
+    public init(
+        commandId: Swift.String? = nil
+    ) {
+        self.commandId = commandId
+    }
+}
+
+public struct DeleteCommandOutput: Swift.Sendable {
+    /// The status code for the command deletion request. The status code is in the 200 range for a successful request.
+    ///
+    /// * If the command hasn't been deprecated, or has been deprecated for a duration that is shorter than the maximum time out duration of 12 hours, when calling the DeleteCommand request, the deletion will be scheduled and a 202 status code will be returned. While the command is being deleted, it will be in a pendingDeletion state. Once the time out duration has been reached, the command will be permanently removed from your account.
+    ///
+    /// * If the command has been deprecated for a duration that is longer than the maximum time out duration of 12 hours, when calling the DeleteCommand request, the command will be deleted immediately and a 204 status code will be returned.
+    public var statusCode: Swift.Int
+
+    public init(
+        statusCode: Swift.Int = 0
+    ) {
+        self.statusCode = statusCode
+    }
+}
+
+public struct DeleteCommandExecutionInput: Swift.Sendable {
+    /// The unique identifier of the command execution that you want to delete from your account.
+    /// This member is required.
+    public var executionId: Swift.String?
+    /// The Amazon Resource Number (ARN) of the target device for which you want to delete command executions.
+    /// This member is required.
+    public var targetArn: Swift.String?
+
+    public init(
+        executionId: Swift.String? = nil,
+        targetArn: Swift.String? = nil
+    ) {
+        self.executionId = executionId
+        self.targetArn = targetArn
+    }
+}
+
+public struct DeleteCommandExecutionOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -8146,8 +8770,7 @@ public struct DeleteCustomMetricInput: Swift.Sendable {
 
     public init(
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricName = metricName
     }
 }
@@ -8164,8 +8787,7 @@ public struct DeleteDimensionInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -8182,8 +8804,7 @@ public struct DeleteDomainConfigurationInput: Swift.Sendable {
 
     public init(
         domainConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainConfigurationName = domainConfigurationName
     }
 }
@@ -8203,8 +8824,7 @@ public struct DeleteDynamicThingGroupInput: Swift.Sendable {
     public init(
         expectedVersion: Swift.Int? = nil,
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.thingGroupName = thingGroupName
     }
@@ -8225,8 +8845,7 @@ public struct DeleteFleetMetricInput: Swift.Sendable {
     public init(
         expectedVersion: Swift.Int? = nil,
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.metricName = metricName
     }
@@ -8245,8 +8864,7 @@ public struct DeleteJobInput: Swift.Sendable {
         force: Swift.Bool? = false,
         jobId: Swift.String? = nil,
         namespaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.force = force
         self.jobId = jobId
         self.namespaceId = namespaceId
@@ -8274,8 +8892,7 @@ public struct DeleteJobExecutionInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         namespaceId: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionNumber = executionNumber
         self.force = force
         self.jobId = jobId
@@ -8291,8 +8908,7 @@ public struct DeleteJobTemplateInput: Swift.Sendable {
 
     public init(
         jobTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobTemplateId = jobTemplateId
     }
 }
@@ -8304,8 +8920,7 @@ public struct DeleteMitigationActionInput: Swift.Sendable {
 
     public init(
         actionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionName = actionName
     }
 }
@@ -8328,8 +8943,7 @@ public struct DeleteOTAUpdateInput: Swift.Sendable {
         deleteStream: Swift.Bool? = false,
         forceDeleteAWSJob: Swift.Bool? = false,
         otaUpdateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deleteStream = deleteStream
         self.forceDeleteAWSJob = forceDeleteAWSJob
         self.otaUpdateId = otaUpdateId
@@ -8351,8 +8965,7 @@ public struct DeletePackageInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         packageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.packageName = packageName
     }
@@ -8377,8 +8990,7 @@ public struct DeletePackageVersionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         packageName: Swift.String? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.packageName = packageName
         self.versionName = versionName
@@ -8398,8 +9010,7 @@ public struct DeletePolicyInput: Swift.Sendable {
 
     public init(
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
     }
 }
@@ -8416,8 +9027,7 @@ public struct DeletePolicyVersionInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         policyVersionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.policyVersionId = policyVersionId
     }
@@ -8430,8 +9040,7 @@ public struct DeleteProvisioningTemplateInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -8452,8 +9061,7 @@ public struct DeleteProvisioningTemplateVersionInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         versionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.versionId = versionId
     }
@@ -8483,8 +9091,7 @@ public struct DeleteRoleAliasInput: Swift.Sendable {
 
     public init(
         roleAlias: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleAlias = roleAlias
     }
 }
@@ -8501,8 +9108,7 @@ public struct DeleteScheduledAuditInput: Swift.Sendable {
 
     public init(
         scheduledAuditName: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduledAuditName = scheduledAuditName
     }
 }
@@ -8522,8 +9128,7 @@ public struct DeleteSecurityProfileInput: Swift.Sendable {
     public init(
         expectedVersion: Swift.Int? = nil,
         securityProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.securityProfileName = securityProfileName
     }
@@ -8541,8 +9146,7 @@ public struct DeleteStreamInput: Swift.Sendable {
 
     public init(
         streamId: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamId = streamId
     }
 }
@@ -8563,8 +9167,7 @@ public struct DeleteThingInput: Swift.Sendable {
     public init(
         expectedVersion: Swift.Int? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.thingName = thingName
     }
@@ -8586,8 +9189,7 @@ public struct DeleteThingGroupInput: Swift.Sendable {
     public init(
         expectedVersion: Swift.Int? = nil,
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.thingGroupName = thingGroupName
     }
@@ -8606,8 +9208,7 @@ public struct DeleteThingTypeInput: Swift.Sendable {
 
     public init(
         thingTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingTypeName = thingTypeName
     }
 }
@@ -8626,8 +9227,7 @@ public struct DeleteTopicRuleInput: Swift.Sendable {
 
     public init(
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
     }
 }
@@ -8639,8 +9239,7 @@ public struct DeleteTopicRuleDestinationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -8692,15 +9291,14 @@ public struct DeleteV2LoggingLevelInput: Swift.Sendable {
     /// The name of the resource for which you are configuring logging.
     /// This member is required.
     public var targetName: Swift.String?
-    /// The type of resource for which you are configuring logging. Must be THING_Group.
+    /// The type of resource for which you are configuring logging. Must be DEFAULT, THING_GROUP, CLIENT_ID, SOURCE_IP, or PRINCIPAL_ID.
     /// This member is required.
     public var targetType: IoTClientTypes.LogTargetType?
 
     public init(
         targetName: Swift.String? = nil,
         targetType: IoTClientTypes.LogTargetType? = nil
-    )
-    {
+    ) {
         self.targetName = targetName
         self.targetType = targetType
     }
@@ -8717,8 +9315,7 @@ public struct DeprecateThingTypeInput: Swift.Sendable {
     public init(
         thingTypeName: Swift.String? = nil,
         undoDeprecate: Swift.Bool? = false
-    )
-    {
+    ) {
         self.thingTypeName = thingTypeName
         self.undoDeprecate = undoDeprecate
     }
@@ -8747,8 +9344,7 @@ public struct DescribeAccountAuditConfigurationOutput: Swift.Sendable {
         auditCheckConfigurations: [Swift.String: IoTClientTypes.AuditCheckConfiguration]? = nil,
         auditNotificationTargetConfigurations: [Swift.String: IoTClientTypes.AuditNotificationTarget]? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditCheckConfigurations = auditCheckConfigurations
         self.auditNotificationTargetConfigurations = auditNotificationTargetConfigurations
         self.roleArn = roleArn
@@ -8762,8 +9358,7 @@ public struct DescribeAuditFindingInput: Swift.Sendable {
 
     public init(
         findingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingId = findingId
     }
 }
@@ -8774,8 +9369,7 @@ public struct DescribeAuditFindingOutput: Swift.Sendable {
 
     public init(
         finding: IoTClientTypes.AuditFinding? = nil
-    )
-    {
+    ) {
         self.finding = finding
     }
 }
@@ -8787,8 +9381,7 @@ public struct DescribeAuditMitigationActionsTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -8811,8 +9404,7 @@ extension IoTClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionParams = actionParams
             self.id = id
             self.name = name
@@ -8845,8 +9437,7 @@ public struct DescribeAuditMitigationActionsTaskOutput: Swift.Sendable {
         target: IoTClientTypes.AuditMitigationActionsTaskTarget? = nil,
         taskStatistics: [Swift.String: IoTClientTypes.TaskStatisticsForAuditCheck]? = nil,
         taskStatus: IoTClientTypes.AuditMitigationActionsTaskStatus? = nil
-    )
-    {
+    ) {
         self.actionsDefinition = actionsDefinition
         self.auditCheckToActionsMapping = auditCheckToActionsMapping
         self.endTime = endTime
@@ -8868,8 +9459,7 @@ public struct DescribeAuditSuppressionInput: Swift.Sendable {
     public init(
         checkName: Swift.String? = nil,
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil
-    )
-    {
+    ) {
         self.checkName = checkName
         self.resourceIdentifier = resourceIdentifier
     }
@@ -8893,8 +9483,7 @@ public struct DescribeAuditSuppressionOutput: Swift.Sendable {
         expirationDate: Foundation.Date? = nil,
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
         suppressIndefinitely: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.checkName = checkName
         self.description = description
         self.expirationDate = expirationDate
@@ -8910,8 +9499,7 @@ public struct DescribeAuditTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -8943,8 +9531,7 @@ extension IoTClientTypes {
             nonCompliantChecks: Swift.Int? = nil,
             totalChecks: Swift.Int? = nil,
             waitingForDataCollectionChecks: Swift.Int? = nil
-        )
-        {
+        ) {
             self.canceledChecks = canceledChecks
             self.compliantChecks = compliantChecks
             self.failedChecks = failedChecks
@@ -8977,8 +9564,7 @@ public struct DescribeAuditTaskOutput: Swift.Sendable {
         taskStatistics: IoTClientTypes.TaskStatistics? = nil,
         taskStatus: IoTClientTypes.AuditTaskStatus? = nil,
         taskType: IoTClientTypes.AuditTaskType? = nil
-    )
-    {
+    ) {
         self.auditDetails = auditDetails
         self.scheduledAuditName = scheduledAuditName
         self.taskStartTime = taskStartTime
@@ -8995,8 +9581,7 @@ public struct DescribeAuthorizerInput: Swift.Sendable {
 
     public init(
         authorizerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerName = authorizerName
     }
 }
@@ -9007,8 +9592,7 @@ public struct DescribeAuthorizerOutput: Swift.Sendable {
 
     public init(
         authorizerDescription: IoTClientTypes.AuthorizerDescription? = nil
-    )
-    {
+    ) {
         self.authorizerDescription = authorizerDescription
     }
 }
@@ -9020,8 +9604,7 @@ public struct DescribeBillingGroupInput: Swift.Sendable {
 
     public init(
         billingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupName = billingGroupName
     }
 }
@@ -9035,8 +9618,7 @@ extension IoTClientTypes {
 
         public init(
             creationDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
         }
     }
@@ -9063,8 +9645,7 @@ public struct DescribeBillingGroupOutput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         billingGroupProperties: IoTClientTypes.BillingGroupProperties? = nil,
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.billingGroupArn = billingGroupArn
         self.billingGroupId = billingGroupId
         self.billingGroupMetadata = billingGroupMetadata
@@ -9082,8 +9663,7 @@ public struct DescribeCACertificateInput: Swift.Sendable {
 
     public init(
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
     }
 }
@@ -9158,8 +9738,7 @@ extension IoTClientTypes {
         public init(
             notAfter: Foundation.Date? = nil,
             notBefore: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.notAfter = notAfter
             self.notBefore = notBefore
         }
@@ -9208,8 +9787,7 @@ extension IoTClientTypes {
             ownedBy: Swift.String? = nil,
             status: IoTClientTypes.CACertificateStatus? = nil,
             validity: IoTClientTypes.CertificateValidity? = nil
-        )
-        {
+        ) {
             self.autoRegistrationStatus = autoRegistrationStatus
             self.certificateArn = certificateArn
             self.certificateId = certificateId
@@ -9241,8 +9819,7 @@ extension IoTClientTypes {
             roleArn: Swift.String? = nil,
             templateBody: Swift.String? = nil,
             templateName: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.templateBody = templateBody
             self.templateName = templateName
@@ -9260,8 +9837,7 @@ public struct DescribeCACertificateOutput: Swift.Sendable {
     public init(
         certificateDescription: IoTClientTypes.CACertificateDescription? = nil,
         registrationConfig: IoTClientTypes.RegistrationConfig? = nil
-    )
-    {
+    ) {
         self.certificateDescription = certificateDescription
         self.registrationConfig = registrationConfig
     }
@@ -9275,8 +9851,7 @@ public struct DescribeCertificateInput: Swift.Sendable {
 
     public init(
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
     }
 }
@@ -9343,8 +9918,7 @@ extension IoTClientTypes {
             rejectReason: Swift.String? = nil,
             transferDate: Foundation.Date? = nil,
             transferMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.acceptDate = acceptDate
             self.rejectDate = rejectDate
             self.rejectReason = rejectReason
@@ -9402,8 +9976,7 @@ extension IoTClientTypes {
             status: IoTClientTypes.CertificateStatus? = nil,
             transferData: IoTClientTypes.TransferData? = nil,
             validity: IoTClientTypes.CertificateValidity? = nil
-        )
-        {
+        ) {
             self.caCertificateId = caCertificateId
             self.certificateArn = certificateArn
             self.certificateId = certificateId
@@ -9429,8 +10002,7 @@ public struct DescribeCertificateOutput: Swift.Sendable {
 
     public init(
         certificateDescription: IoTClientTypes.CertificateDescription? = nil
-    )
-    {
+    ) {
         self.certificateDescription = certificateDescription
     }
 }
@@ -9442,8 +10014,7 @@ public struct DescribeCertificateProviderInput: Swift.Sendable {
 
     public init(
         certificateProviderName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateProviderName = certificateProviderName
     }
 }
@@ -9469,8 +10040,7 @@ public struct DescribeCertificateProviderOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         lambdaFunctionArn: Swift.String? = nil,
         lastModifiedDate: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.accountDefaultForOperations = accountDefaultForOperations
         self.certificateProviderArn = certificateProviderArn
         self.certificateProviderName = certificateProviderName
@@ -9487,8 +10057,7 @@ public struct DescribeCustomMetricInput: Swift.Sendable {
 
     public init(
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricName = metricName
     }
 }
@@ -9514,8 +10083,7 @@ public struct DescribeCustomMetricOutput: Swift.Sendable {
         metricArn: Swift.String? = nil,
         metricName: Swift.String? = nil,
         metricType: IoTClientTypes.CustomMetricType? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.displayName = displayName
         self.lastModifiedDate = lastModifiedDate
@@ -9536,8 +10104,7 @@ public struct DescribeDefaultAuthorizerOutput: Swift.Sendable {
 
     public init(
         authorizerDescription: IoTClientTypes.AuthorizerDescription? = nil
-    )
-    {
+    ) {
         self.authorizerDescription = authorizerDescription
     }
 }
@@ -9549,8 +10116,7 @@ public struct DescribeDetectMitigationActionsTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -9570,8 +10136,7 @@ extension IoTClientTypes {
             behaviorName: Swift.String? = nil,
             securityProfileName: Swift.String? = nil,
             violationIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.behaviorName = behaviorName
             self.securityProfileName = securityProfileName
             self.violationIds = violationIds
@@ -9594,8 +10159,7 @@ extension IoTClientTypes {
             actionsExecuted: Swift.Int? = nil,
             actionsFailed: Swift.Int? = nil,
             actionsSkipped: Swift.Int? = nil
-        )
-        {
+        ) {
             self.actionsExecuted = actionsExecuted
             self.actionsFailed = actionsFailed
             self.actionsSkipped = actionsSkipped
@@ -9652,8 +10216,7 @@ extension IoTClientTypes {
         public init(
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
         }
@@ -9696,8 +10259,7 @@ extension IoTClientTypes {
             taskStatistics: IoTClientTypes.DetectMitigationActionsTaskStatistics? = nil,
             taskStatus: IoTClientTypes.DetectMitigationActionsTaskStatus? = nil,
             violationEventOccurrenceRange: IoTClientTypes.ViolationEventOccurrenceRange? = nil
-        )
-        {
+        ) {
             self.actionsDefinition = actionsDefinition
             self.onlyActiveViolationsIncluded = onlyActiveViolationsIncluded
             self.suppressedAlertsIncluded = suppressedAlertsIncluded
@@ -9718,8 +10280,7 @@ public struct DescribeDetectMitigationActionsTaskOutput: Swift.Sendable {
 
     public init(
         taskSummary: IoTClientTypes.DetectMitigationActionsTaskSummary? = nil
-    )
-    {
+    ) {
         self.taskSummary = taskSummary
     }
 }
@@ -9731,8 +10292,7 @@ public struct DescribeDimensionInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -9758,8 +10318,7 @@ public struct DescribeDimensionOutput: Swift.Sendable {
         name: Swift.String? = nil,
         stringValues: [Swift.String]? = nil,
         type: IoTClientTypes.DimensionType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDate = creationDate
         self.lastModifiedDate = lastModifiedDate
@@ -9776,8 +10335,7 @@ public struct DescribeDomainConfigurationInput: Swift.Sendable {
 
     public init(
         domainConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainConfigurationName = domainConfigurationName
     }
 }
@@ -9887,8 +10445,7 @@ extension IoTClientTypes {
             serverCertificateArn: Swift.String? = nil,
             serverCertificateStatus: IoTClientTypes.ServerCertificateStatus? = nil,
             serverCertificateStatusDetail: Swift.String? = nil
-        )
-        {
+        ) {
             self.serverCertificateArn = serverCertificateArn
             self.serverCertificateStatus = serverCertificateStatus
             self.serverCertificateStatusDetail = serverCertificateStatusDetail
@@ -9980,8 +10537,7 @@ public struct DescribeDomainConfigurationOutput: Swift.Sendable {
         serverCertificates: [IoTClientTypes.ServerCertificateSummary]? = nil,
         serviceType: IoTClientTypes.ServiceType? = nil,
         tlsConfig: IoTClientTypes.TlsConfig? = nil
-    )
-    {
+    ) {
         self.applicationProtocol = applicationProtocol
         self.authenticationType = authenticationType
         self.authorizerConfig = authorizerConfig
@@ -9996,6 +10552,119 @@ public struct DescribeDomainConfigurationOutput: Swift.Sendable {
         self.serverCertificates = serverCertificates
         self.serviceType = serviceType
         self.tlsConfig = tlsConfig
+    }
+}
+
+public struct DescribeEncryptionConfigurationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension IoTClientTypes {
+
+    public enum ConfigurationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case healthy
+        case unhealthy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfigurationStatus] {
+            return [
+                .healthy,
+                .unhealthy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .healthy: return "HEALTHY"
+            case .unhealthy: return "UNHEALTHY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The encryption configuration details that include the status information of the Key Management Service (KMS) key and the KMS access role.
+    public struct ConfigurationDetails: Swift.Sendable {
+        /// The health status of KMS key and KMS access role. If either KMS key or KMS access role is UNHEALTHY, the return value will be UNHEALTHY. To use a customer managed KMS key, the value of configurationStatus must be HEALTHY.
+        public var configurationStatus: IoTClientTypes.ConfigurationStatus?
+        /// The error code that indicates either the KMS key or the KMS access role is UNHEALTHY. Valid values: KMS_KEY_VALIDATION_ERROR and ROLE_VALIDATION_ERROR.
+        public var errorCode: Swift.String?
+        /// The detailed error message that corresponds to the errorCode.
+        public var errorMessage: Swift.String?
+
+        public init(
+            configurationStatus: IoTClientTypes.ConfigurationStatus? = nil,
+            errorCode: Swift.String? = nil,
+            errorMessage: Swift.String? = nil
+        ) {
+            self.configurationStatus = configurationStatus
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum EncryptionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsOwnedKmsKey
+        case customerManagedKmsKey
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EncryptionType] {
+            return [
+                .awsOwnedKmsKey,
+                .customerManagedKmsKey
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsOwnedKmsKey: return "AWS_OWNED_KMS_KEY"
+            case .customerManagedKmsKey: return "CUSTOMER_MANAGED_KMS_KEY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeEncryptionConfigurationOutput: Swift.Sendable {
+    /// The encryption configuration details that include the status information of the KMS key and the KMS access role.
+    public var configurationDetails: IoTClientTypes.ConfigurationDetails?
+    /// The type of the KMS key.
+    public var encryptionType: IoTClientTypes.EncryptionType?
+    /// The Amazon Resource Name (ARN) of the IAM role assumed by Amazon Web Services IoT Core to call KMS on behalf of the customer.
+    public var kmsAccessRoleArn: Swift.String?
+    /// The ARN of the customer managed KMS key.
+    public var kmsKeyArn: Swift.String?
+    /// The date when encryption configuration is last updated.
+    public var lastModifiedDate: Foundation.Date?
+
+    public init(
+        configurationDetails: IoTClientTypes.ConfigurationDetails? = nil,
+        encryptionType: IoTClientTypes.EncryptionType? = nil,
+        kmsAccessRoleArn: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        lastModifiedDate: Foundation.Date? = nil
+    ) {
+        self.configurationDetails = configurationDetails
+        self.encryptionType = encryptionType
+        self.kmsAccessRoleArn = kmsAccessRoleArn
+        self.kmsKeyArn = kmsKeyArn
+        self.lastModifiedDate = lastModifiedDate
     }
 }
 
@@ -10026,8 +10695,7 @@ public struct DescribeEndpointInput: Swift.Sendable {
 
     public init(
         endpointType: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpointType = endpointType
     }
 }
@@ -10039,8 +10707,7 @@ public struct DescribeEndpointOutput: Swift.Sendable {
 
     public init(
         endpointAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpointAddress = endpointAddress
     }
 }
@@ -10115,8 +10782,7 @@ extension IoTClientTypes {
 
         public init(
             enabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -10134,8 +10800,7 @@ public struct DescribeEventConfigurationsOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         eventConfigurations: [Swift.String: IoTClientTypes.Configuration]? = nil,
         lastModifiedDate: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.eventConfigurations = eventConfigurations
         self.lastModifiedDate = lastModifiedDate
@@ -10149,8 +10814,7 @@ public struct DescribeFleetMetricInput: Swift.Sendable {
 
     public init(
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricName = metricName
     }
 }
@@ -10197,8 +10861,7 @@ public struct DescribeFleetMetricOutput: Swift.Sendable {
         queryVersion: Swift.String? = nil,
         unit: IoTClientTypes.FleetMetricUnit? = nil,
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.aggregationType = aggregationType
         self.creationDate = creationDate
@@ -10222,8 +10885,7 @@ public struct DescribeIndexInput: Swift.Sendable {
 
     public init(
         indexName: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
     }
 }
@@ -10282,8 +10944,7 @@ public struct DescribeIndexOutput: Swift.Sendable {
         indexName: Swift.String? = nil,
         indexStatus: IoTClientTypes.IndexStatus? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
         self.indexStatus = indexStatus
         self.schema = schema
@@ -10291,7 +10952,7 @@ public struct DescribeIndexOutput: Swift.Sendable {
 }
 
 public struct DescribeJobInput: Swift.Sendable {
-    /// A flag that provides a view of the job document before and after the substitution parameters have been resolved with their exact values.
+    /// Provides a view of the job document before and after the substitution parameters have been resolved with their exact values.
     public var beforeSubstitution: Swift.Bool?
     /// The unique identifier you assigned to this job when it was created.
     /// This member is required.
@@ -10300,8 +10961,7 @@ public struct DescribeJobInput: Swift.Sendable {
     public init(
         beforeSubstitution: Swift.Bool? = false,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.beforeSubstitution = beforeSubstitution
         self.jobId = jobId
     }
@@ -10340,8 +11000,7 @@ extension IoTClientTypes {
             numberOfSucceededThings: Swift.Int? = nil,
             numberOfTimedOutThings: Swift.Int? = nil,
             processingTargets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.numberOfCanceledThings = numberOfCanceledThings
             self.numberOfFailedThings = numberOfFailedThings
             self.numberOfInProgressThings = numberOfInProgressThings
@@ -10364,8 +11023,7 @@ extension IoTClientTypes {
 
         public init(
             startTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.startTime = startTime
         }
     }
@@ -10490,8 +11148,7 @@ extension IoTClientTypes {
             targetSelection: IoTClientTypes.TargetSelection? = nil,
             targets: [Swift.String]? = nil,
             timeoutConfig: IoTClientTypes.TimeoutConfig? = nil
-        )
-        {
+        ) {
             self.abortConfig = abortConfig
             self.comment = comment
             self.completedAt = completedAt
@@ -10530,8 +11187,7 @@ public struct DescribeJobOutput: Swift.Sendable {
     public init(
         documentSource: Swift.String? = nil,
         job: IoTClientTypes.Job? = nil
-    )
-    {
+    ) {
         self.documentSource = documentSource
         self.job = job
     }
@@ -10551,8 +11207,7 @@ public struct DescribeJobExecutionInput: Swift.Sendable {
         executionNumber: Swift.Int? = nil,
         jobId: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionNumber = executionNumber
         self.jobId = jobId
         self.thingName = thingName
@@ -10615,8 +11270,7 @@ extension IoTClientTypes {
 
         public init(
             detailsMap: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.detailsMap = detailsMap
         }
     }
@@ -10661,8 +11315,7 @@ extension IoTClientTypes {
             statusDetails: IoTClientTypes.JobExecutionStatusDetails? = nil,
             thingArn: Swift.String? = nil,
             versionNumber: Swift.Int = 0
-        )
-        {
+        ) {
             self.approximateSecondsBeforeTimedOut = approximateSecondsBeforeTimedOut
             self.executionNumber = executionNumber
             self.forceCanceled = forceCanceled
@@ -10684,8 +11337,7 @@ public struct DescribeJobExecutionOutput: Swift.Sendable {
 
     public init(
         execution: IoTClientTypes.JobExecution? = nil
-    )
-    {
+    ) {
         self.execution = execution
     }
 }
@@ -10697,8 +11349,7 @@ public struct DescribeJobTemplateInput: Swift.Sendable {
 
     public init(
         jobTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobTemplateId = jobTemplateId
     }
 }
@@ -10745,8 +11396,7 @@ public struct DescribeJobTemplateOutput: Swift.Sendable {
         maintenanceWindows: [IoTClientTypes.MaintenanceWindow]? = nil,
         presignedUrlConfig: IoTClientTypes.PresignedUrlConfig? = nil,
         timeoutConfig: IoTClientTypes.TimeoutConfig? = nil
-    )
-    {
+    ) {
         self.abortConfig = abortConfig
         self.createdAt = createdAt
         self.description = description
@@ -10773,8 +11423,7 @@ public struct DescribeManagedJobTemplateInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         templateVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.templateVersion = templateVersion
     }
@@ -10801,8 +11450,7 @@ extension IoTClientTypes {
             key: Swift.String? = nil,
             `optional`: Swift.Bool = false,
             regex: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.example = example
             self.key = key
@@ -10836,8 +11484,7 @@ public struct DescribeManagedJobTemplateOutput: Swift.Sendable {
         templateArn: Swift.String? = nil,
         templateName: Swift.String? = nil,
         templateVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.document = document
         self.documentParameters = documentParameters
@@ -10855,8 +11502,7 @@ public struct DescribeMitigationActionInput: Swift.Sendable {
 
     public init(
         actionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionName = actionName
     }
 }
@@ -10929,8 +11575,7 @@ public struct DescribeMitigationActionOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         lastModifiedDate: Foundation.Date? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionArn = actionArn
         self.actionId = actionId
         self.actionName = actionName
@@ -10949,8 +11594,7 @@ public struct DescribeProvisioningTemplateInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -10991,8 +11635,7 @@ public struct DescribeProvisioningTemplateOutput: Swift.Sendable {
         templateBody: Swift.String? = nil,
         templateName: Swift.String? = nil,
         type: IoTClientTypes.TemplateType? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.defaultVersionId = defaultVersionId
         self.description = description
@@ -11018,8 +11661,7 @@ public struct DescribeProvisioningTemplateVersionInput: Swift.Sendable {
     public init(
         templateName: Swift.String? = nil,
         versionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
         self.versionId = versionId
     }
@@ -11040,8 +11682,7 @@ public struct DescribeProvisioningTemplateVersionOutput: Swift.Sendable {
         isDefaultVersion: Swift.Bool = false,
         templateBody: Swift.String? = nil,
         versionId: Swift.Int? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.isDefaultVersion = isDefaultVersion
         self.templateBody = templateBody
@@ -11056,8 +11697,7 @@ public struct DescribeRoleAliasInput: Swift.Sendable {
 
     public init(
         roleAlias: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleAlias = roleAlias
     }
 }
@@ -11089,8 +11729,7 @@ extension IoTClientTypes {
             roleAlias: Swift.String? = nil,
             roleAliasArn: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.credentialDurationSeconds = credentialDurationSeconds
             self.lastModifiedDate = lastModifiedDate
@@ -11108,8 +11747,7 @@ public struct DescribeRoleAliasOutput: Swift.Sendable {
 
     public init(
         roleAliasDescription: IoTClientTypes.RoleAliasDescription? = nil
-    )
-    {
+    ) {
         self.roleAliasDescription = roleAliasDescription
     }
 }
@@ -11121,8 +11759,7 @@ public struct DescribeScheduledAuditInput: Swift.Sendable {
 
     public init(
         scheduledAuditName: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduledAuditName = scheduledAuditName
     }
 }
@@ -11148,8 +11785,7 @@ public struct DescribeScheduledAuditOutput: Swift.Sendable {
         scheduledAuditArn: Swift.String? = nil,
         scheduledAuditName: Swift.String? = nil,
         targetCheckNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.dayOfMonth = dayOfMonth
         self.dayOfWeek = dayOfWeek
         self.frequency = frequency
@@ -11166,8 +11802,7 @@ public struct DescribeSecurityProfileInput: Swift.Sendable {
 
     public init(
         securityProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.securityProfileName = securityProfileName
     }
 }
@@ -11209,8 +11844,7 @@ public struct DescribeSecurityProfileOutput: Swift.Sendable {
         securityProfileDescription: Swift.String? = nil,
         securityProfileName: Swift.String? = nil,
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.additionalMetricsToRetain = additionalMetricsToRetain
         self.additionalMetricsToRetainV2 = additionalMetricsToRetainV2
         self.alertTargets = alertTargets
@@ -11232,8 +11866,7 @@ public struct DescribeStreamInput: Swift.Sendable {
 
     public init(
         streamId: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamId = streamId
     }
 }
@@ -11268,8 +11901,7 @@ extension IoTClientTypes {
             streamArn: Swift.String? = nil,
             streamId: Swift.String? = nil,
             streamVersion: Swift.Int? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.files = files
@@ -11288,8 +11920,7 @@ public struct DescribeStreamOutput: Swift.Sendable {
 
     public init(
         streamInfo: IoTClientTypes.StreamInfo? = nil
-    )
-    {
+    ) {
         self.streamInfo = streamInfo
     }
 }
@@ -11302,8 +11933,7 @@ public struct DescribeThingInput: Swift.Sendable {
 
     public init(
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingName = thingName
     }
 }
@@ -11336,8 +11966,7 @@ public struct DescribeThingOutput: Swift.Sendable {
         thingName: Swift.String? = nil,
         thingTypeName: Swift.String? = nil,
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.attributes = attributes
         self.billingGroupName = billingGroupName
         self.defaultClientId = defaultClientId
@@ -11356,8 +11985,7 @@ public struct DescribeThingGroupInput: Swift.Sendable {
 
     public init(
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingGroupName = thingGroupName
     }
 }
@@ -11406,8 +12034,7 @@ extension IoTClientTypes {
         public init(
             groupArn: Swift.String? = nil,
             groupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupArn = groupArn
             self.groupName = groupName
         }
@@ -11429,8 +12056,7 @@ extension IoTClientTypes {
             creationDate: Foundation.Date? = nil,
             parentGroupName: Swift.String? = nil,
             rootToParentThingGroups: [IoTClientTypes.GroupNameAndArn]? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.parentGroupName = parentGroupName
             self.rootToParentThingGroups = rootToParentThingGroups
@@ -11471,8 +12097,7 @@ public struct DescribeThingGroupOutput: Swift.Sendable {
         thingGroupName: Swift.String? = nil,
         thingGroupProperties: IoTClientTypes.ThingGroupProperties? = nil,
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.indexName = indexName
         self.queryString = queryString
         self.queryVersion = queryVersion
@@ -11493,8 +12118,7 @@ public struct DescribeThingRegistrationTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -11576,8 +12200,7 @@ public struct DescribeThingRegistrationTaskOutput: Swift.Sendable {
         successCount: Swift.Int = 0,
         taskId: Swift.String? = nil,
         templateBody: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.failureCount = failureCount
         self.inputFileBucket = inputFileBucket
@@ -11601,8 +12224,7 @@ public struct DescribeThingTypeInput: Swift.Sendable {
 
     public init(
         thingTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingTypeName = thingTypeName
     }
 }
@@ -11622,8 +12244,7 @@ extension IoTClientTypes {
             creationDate: Foundation.Date? = nil,
             deprecated: Swift.Bool = false,
             deprecationDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.deprecated = deprecated
             self.deprecationDate = deprecationDate
@@ -11641,7 +12262,7 @@ public struct DescribeThingTypeOutput: Swift.Sendable {
     public var thingTypeMetadata: IoTClientTypes.ThingTypeMetadata?
     /// The name of the thing type.
     public var thingTypeName: Swift.String?
-    /// The ThingTypeProperties contains information about the thing type including description, and a list of searchable thing attribute names.
+    /// The ThingTypeProperties contains information about the thing type including description, a list of searchable thing attribute names, and MQTT5 configuration.
     public var thingTypeProperties: IoTClientTypes.ThingTypeProperties?
 
     public init(
@@ -11650,8 +12271,7 @@ public struct DescribeThingTypeOutput: Swift.Sendable {
         thingTypeMetadata: IoTClientTypes.ThingTypeMetadata? = nil,
         thingTypeName: Swift.String? = nil,
         thingTypeProperties: IoTClientTypes.ThingTypeProperties? = nil
-    )
-    {
+    ) {
         self.thingTypeArn = thingTypeArn
         self.thingTypeId = thingTypeId
         self.thingTypeMetadata = thingTypeMetadata
@@ -11671,8 +12291,7 @@ public struct DetachPolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.target = target
     }
@@ -11690,8 +12309,7 @@ public struct DetachPrincipalPolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         principal: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.principal = principal
     }
@@ -11708,8 +12326,7 @@ public struct DetachSecurityProfileInput: Swift.Sendable {
     public init(
         securityProfileName: Swift.String? = nil,
         securityProfileTargetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.securityProfileName = securityProfileName
         self.securityProfileTargetArn = securityProfileTargetArn
     }
@@ -11732,8 +12349,7 @@ public struct DetachThingPrincipalInput: Swift.Sendable {
     public init(
         principal: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.principal = principal
         self.thingName = thingName
     }
@@ -11753,8 +12369,7 @@ public struct DisableTopicRuleInput: Swift.Sendable {
 
     public init(
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
     }
 }
@@ -11773,8 +12388,7 @@ public struct DisassociateSbomFromPackageVersionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         packageName: Swift.String? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.packageName = packageName
         self.versionName = versionName
@@ -11794,8 +12408,7 @@ public struct EnableTopicRuleInput: Swift.Sendable {
 
     public init(
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
     }
 }
@@ -11812,8 +12425,7 @@ public struct GetBehaviorModelTrainingSummariesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         securityProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.securityProfileName = securityProfileName
@@ -11876,8 +12488,7 @@ extension IoTClientTypes {
             modelStatus: IoTClientTypes.ModelStatus? = nil,
             securityProfileName: Swift.String? = nil,
             trainingDataCollectionStartDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.behaviorName = behaviorName
             self.datapointsCollectionPercentage = datapointsCollectionPercentage
             self.lastModelRefreshDate = lastModelRefreshDate
@@ -11897,8 +12508,7 @@ public struct GetBehaviorModelTrainingSummariesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         summaries: [IoTClientTypes.BehaviorModelTrainingSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.summaries = summaries
     }
@@ -11913,8 +12523,7 @@ extension IoTClientTypes {
 
         public init(
             maxBuckets: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxBuckets = maxBuckets
         }
     }
@@ -11929,8 +12538,7 @@ extension IoTClientTypes {
 
         public init(
             termsAggregation: IoTClientTypes.TermsAggregation? = nil
-        )
-        {
+        ) {
             self.termsAggregation = termsAggregation
         }
     }
@@ -11957,8 +12565,7 @@ public struct GetBucketsAggregationInput: Swift.Sendable {
         indexName: Swift.String? = nil,
         queryString: Swift.String? = nil,
         queryVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.bucketsAggregationType = bucketsAggregationType
         self.indexName = indexName
@@ -11979,8 +12586,7 @@ extension IoTClientTypes {
         public init(
             count: Swift.Int = 0,
             keyValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.keyValue = keyValue
         }
@@ -11996,8 +12602,7 @@ public struct GetBucketsAggregationOutput: Swift.Sendable {
     public init(
         buckets: [IoTClientTypes.Bucket]? = nil,
         totalCount: Swift.Int = 0
-    )
-    {
+    ) {
         self.buckets = buckets
         self.totalCount = totalCount
     }
@@ -12019,8 +12624,7 @@ public struct GetCardinalityInput: Swift.Sendable {
         indexName: Swift.String? = nil,
         queryString: Swift.String? = nil,
         queryVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.indexName = indexName
         self.queryString = queryString
@@ -12034,9 +12638,247 @@ public struct GetCardinalityOutput: Swift.Sendable {
 
     public init(
         cardinality: Swift.Int = 0
-    )
-    {
+    ) {
         self.cardinality = cardinality
+    }
+}
+
+public struct GetCommandInput: Swift.Sendable {
+    /// The unique identifier of the command for which you want to retrieve information.
+    /// This member is required.
+    public var commandId: Swift.String?
+
+    public init(
+        commandId: Swift.String? = nil
+    ) {
+        self.commandId = commandId
+    }
+}
+
+public struct GetCommandOutput: Swift.Sendable {
+    /// The Amazon Resource Number (ARN) of the command. For example, arn:aws:iot:::command/
+    public var commandArn: Swift.String?
+    /// The unique identifier of the command.
+    public var commandId: Swift.String?
+    /// The timestamp, when the command was created.
+    public var createdAt: Foundation.Date?
+    /// Indicates whether the command has been deprecated.
+    public var deprecated: Swift.Bool?
+    /// A short text description of the command.
+    public var description: Swift.String?
+    /// The user-friendly name in the console for the command.
+    public var displayName: Swift.String?
+    /// The timestamp, when the command was last updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// A list of parameters for the command created.
+    public var mandatoryParameters: [IoTClientTypes.CommandParameter]?
+    /// The namespace of the command.
+    public var namespace: IoTClientTypes.CommandNamespace?
+    /// The payload object that you provided for the command.
+    public var payload: IoTClientTypes.CommandPayload?
+    /// The payload template for the dynamic command.
+    public var payloadTemplate: Swift.String?
+    /// Indicates whether the command is being deleted.
+    public var pendingDeletion: Swift.Bool?
+    /// Configuration that determines how payloadTemplate is processed to generate command execution payload.
+    public var preprocessor: IoTClientTypes.CommandPreprocessor?
+    /// The IAM role that you provided when creating the command with AWS-IoT-FleetWise as the namespace.
+    public var roleArn: Swift.String?
+
+    public init(
+        commandArn: Swift.String? = nil,
+        commandId: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        deprecated: Swift.Bool? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        mandatoryParameters: [IoTClientTypes.CommandParameter]? = nil,
+        namespace: IoTClientTypes.CommandNamespace? = nil,
+        payload: IoTClientTypes.CommandPayload? = nil,
+        payloadTemplate: Swift.String? = nil,
+        pendingDeletion: Swift.Bool? = nil,
+        preprocessor: IoTClientTypes.CommandPreprocessor? = nil,
+        roleArn: Swift.String? = nil
+    ) {
+        self.commandArn = commandArn
+        self.commandId = commandId
+        self.createdAt = createdAt
+        self.deprecated = deprecated
+        self.description = description
+        self.displayName = displayName
+        self.lastUpdatedAt = lastUpdatedAt
+        self.mandatoryParameters = mandatoryParameters
+        self.namespace = namespace
+        self.payload = payload
+        self.payloadTemplate = payloadTemplate
+        self.pendingDeletion = pendingDeletion
+        self.preprocessor = preprocessor
+        self.roleArn = roleArn
+    }
+}
+
+public struct GetCommandExecutionInput: Swift.Sendable {
+    /// The unique identifier for the command execution. This information is returned as a response of the StartCommandExecution API request.
+    /// This member is required.
+    public var executionId: Swift.String?
+    /// Can be used to specify whether to include the result of the command execution in the GetCommandExecution API response. Your device can use this field to provide additional information about the command execution. You only need to specify this field when using the AWS-IoT namespace.
+    public var includeResult: Swift.Bool?
+    /// The Amazon Resource Number (ARN) of the device on which the command execution is being performed.
+    /// This member is required.
+    public var targetArn: Swift.String?
+
+    public init(
+        executionId: Swift.String? = nil,
+        includeResult: Swift.Bool? = nil,
+        targetArn: Swift.String? = nil
+    ) {
+        self.executionId = executionId
+        self.includeResult = includeResult
+        self.targetArn = targetArn
+    }
+}
+
+extension IoTClientTypes {
+
+    /// The result value of the command execution. The device can use the result field to share additional details about the execution such as a return value of a remote function call. This field is not applicable if you use the AWS-IoT-FleetWise namespace.
+    public struct CommandExecutionResult: Swift.Sendable {
+        /// An attribute of type Boolean. For example: "BOOL": true
+        public var b: Swift.Bool?
+        /// An attribute of type Binary.
+        public var bin: Foundation.Data?
+        /// An attribute of type String. For example: "S": "Hello"
+        public var s: Swift.String?
+
+        public init(
+            b: Swift.Bool? = nil,
+            bin: Foundation.Data? = nil,
+            s: Swift.String? = nil
+        ) {
+            self.b = b
+            self.bin = bin
+            self.s = s
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum CommandExecutionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case created
+        case failed
+        case inProgress
+        case rejected
+        case succeeded
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CommandExecutionStatus] {
+            return [
+                .created,
+                .failed,
+                .inProgress,
+                .rejected,
+                .succeeded,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .created: return "CREATED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .rejected: return "REJECTED"
+            case .succeeded: return "SUCCEEDED"
+            case .timedOut: return "TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Provide additional context about the status of a command execution using a reason code and description.
+    public struct StatusReason: Swift.Sendable {
+        /// A code that provides additional context for the command execution status.
+        /// This member is required.
+        public var reasonCode: Swift.String?
+        /// A literal string for devices to optionally provide additional information about the reason code for a command execution status.
+        public var reasonDescription: Swift.String?
+
+        public init(
+            reasonCode: Swift.String? = nil,
+            reasonDescription: Swift.String? = nil
+        ) {
+            self.reasonCode = reasonCode
+            self.reasonDescription = reasonDescription
+        }
+    }
+}
+
+public struct GetCommandExecutionOutput: Swift.Sendable {
+    /// The Amazon Resource Number (ARN) of the command. For example, arn:aws:iot:::command/
+    public var commandArn: Swift.String?
+    /// The timestamp, when the command execution was completed.
+    public var completedAt: Foundation.Date?
+    /// The timestamp, when the command execution was created.
+    public var createdAt: Foundation.Date?
+    /// The unique identifier of the command execution.
+    public var executionId: Swift.String?
+    /// Specifies the amount of time in seconds that the device can take to finish a command execution. A timer starts when the command execution is created. If the command execution status is not set to another terminal state before the timer expires, it will automatically update to TIMED_OUT.
+    public var executionTimeoutSeconds: Swift.Int?
+    /// The timestamp, when the command execution was last updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The list of parameters that the StartCommandExecution API used when performing the command on the device.
+    public var parameters: [Swift.String: IoTClientTypes.CommandParameterValue]?
+    /// The result value for the current state of the command execution. The status provides information about the progress of the command execution. The device can use the result field to share additional details about the execution such as a return value of a remote function call. If you use the AWS-IoT-FleetWise namespace, then this field is not applicable in the API response.
+    public var result: [Swift.String: IoTClientTypes.CommandExecutionResult]?
+    /// The timestamp, when the command execution was started.
+    public var startedAt: Foundation.Date?
+    /// The status of the command execution. After your devices receive the command and start performing the operations specified in the command, it can use the UpdateCommandExecution MQTT API to update the status information.
+    public var status: IoTClientTypes.CommandExecutionStatus?
+    /// Your devices can use this parameter to provide additional context about the status of a command execution using a reason code and description.
+    public var statusReason: IoTClientTypes.StatusReason?
+    /// The Amazon Resource Number (ARN) of the device on which the command execution is being performed.
+    public var targetArn: Swift.String?
+    /// The time to live (TTL) parameter that indicates the duration for which executions will be retained in your account. The default value is six months.
+    public var timeToLive: Foundation.Date?
+
+    public init(
+        commandArn: Swift.String? = nil,
+        completedAt: Foundation.Date? = nil,
+        createdAt: Foundation.Date? = nil,
+        executionId: Swift.String? = nil,
+        executionTimeoutSeconds: Swift.Int? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        parameters: [Swift.String: IoTClientTypes.CommandParameterValue]? = nil,
+        result: [Swift.String: IoTClientTypes.CommandExecutionResult]? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: IoTClientTypes.CommandExecutionStatus? = nil,
+        statusReason: IoTClientTypes.StatusReason? = nil,
+        targetArn: Swift.String? = nil,
+        timeToLive: Foundation.Date? = nil
+    ) {
+        self.commandArn = commandArn
+        self.completedAt = completedAt
+        self.createdAt = createdAt
+        self.executionId = executionId
+        self.executionTimeoutSeconds = executionTimeoutSeconds
+        self.lastUpdatedAt = lastUpdatedAt
+        self.parameters = parameters
+        self.result = result
+        self.startedAt = startedAt
+        self.status = status
+        self.statusReason = statusReason
+        self.targetArn = targetArn
+        self.timeToLive = timeToLive
     }
 }
 
@@ -12052,8 +12894,7 @@ public struct GetEffectivePoliciesInput: Swift.Sendable {
         cognitoIdentityPoolId: Swift.String? = nil,
         principal: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.cognitoIdentityPoolId = cognitoIdentityPoolId
         self.principal = principal
         self.thingName = thingName
@@ -12075,8 +12916,7 @@ extension IoTClientTypes {
             policyArn: Swift.String? = nil,
             policyDocument: Swift.String? = nil,
             policyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.policyArn = policyArn
             self.policyDocument = policyDocument
             self.policyName = policyName
@@ -12090,8 +12930,7 @@ public struct GetEffectivePoliciesOutput: Swift.Sendable {
 
     public init(
         effectivePolicies: [IoTClientTypes.EffectivePolicy]? = nil
-    )
-    {
+    ) {
         self.effectivePolicies = effectivePolicies
     }
 }
@@ -12145,8 +12984,7 @@ extension IoTClientTypes {
         public init(
             name: Swift.String? = nil,
             type: IoTClientTypes.FieldType? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
         }
@@ -12198,8 +13036,7 @@ extension IoTClientTypes {
             customFields: [IoTClientTypes.Field]? = nil,
             managedFields: [IoTClientTypes.Field]? = nil,
             thingGroupIndexingMode: IoTClientTypes.ThingGroupIndexingMode? = nil
-        )
-        {
+        ) {
             self.customFields = customFields
             self.managedFields = managedFields
             self.thingGroupIndexingMode = thingGroupIndexingMode
@@ -12232,6 +13069,47 @@ extension IoTClientTypes {
             case .violations: return "VIOLATIONS"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum FleetIndexingApi: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case getThingConnectivityData
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FleetIndexingApi] {
+            return [
+                .getThingConnectivityData
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .getThingConnectivityData: return "GET_THING_CONNECTIVITY_DATA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Provides connectivity filter selections for the fleet indexing configuration.
+    public struct ConnectivityFilter: Swift.Sendable {
+        /// A list of fleet indexing APIs for which to enable socket information retrieval. Currently, the only supported value is GET_THING_CONNECTIVITY_DATA.
+        public var includeSocketInformation: [IoTClientTypes.FleetIndexingApi]?
+
+        public init(
+            includeSocketInformation: [IoTClientTypes.FleetIndexingApi]? = nil
+        ) {
+            self.includeSocketInformation = includeSocketInformation
         }
     }
 }
@@ -12277,8 +13155,7 @@ extension IoTClientTypes {
         public init(
             name: Swift.String? = nil,
             order: IoTClientTypes.TargetFieldOrder? = nil
-        )
-        {
+        ) {
             self.name = name
             self.order = order
         }
@@ -12293,16 +13170,19 @@ extension IoTClientTypes {
     ///
     /// * If you store geolocation data in a named shadow, set namedShadowIndexingMode to be ON, add the shadow name in namedShadowNames filter, and specify your geolocation data in geoLocations filter. For more information, see [Managing fleet indexing](https://docs.aws.amazon.com/iot/latest/developerguide/managing-fleet-index.html).
     public struct IndexingFilter: Swift.Sendable {
+        /// Provides additional connectivity filter selections for the fleet indexing configuration.
+        public var connectivity: IoTClientTypes.ConnectivityFilter?
         /// The list of geolocation targets that you select to index. The default maximum number of geolocation targets for indexing is 1. To increase the limit, see [Amazon Web Services IoT Device Management Quotas](https://docs.aws.amazon.com/general/latest/gr/iot_device_management.html#fleet-indexing-limits) in the Amazon Web Services General Reference.
         public var geoLocations: [IoTClientTypes.GeoLocationTarget]?
         /// The shadow names that you select to index. The default maximum number of shadow names for indexing is 10. To increase the limit, see [Amazon Web Services IoT Device Management Quotas](https://docs.aws.amazon.com/general/latest/gr/iot_device_management.html#fleet-indexing-limits) in the Amazon Web Services General Reference.
         public var namedShadowNames: [Swift.String]?
 
         public init(
+            connectivity: IoTClientTypes.ConnectivityFilter? = nil,
             geoLocations: [IoTClientTypes.GeoLocationTarget]? = nil,
             namedShadowNames: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.connectivity = connectivity
             self.geoLocations = geoLocations
             self.namedShadowNames = namedShadowNames
         }
@@ -12455,8 +13335,7 @@ extension IoTClientTypes {
             namedShadowIndexingMode: IoTClientTypes.NamedShadowIndexingMode? = nil,
             thingConnectivityIndexingMode: IoTClientTypes.ThingConnectivityIndexingMode? = nil,
             thingIndexingMode: IoTClientTypes.ThingIndexingMode? = nil
-        )
-        {
+        ) {
             self.customFields = customFields
             self.deviceDefenderIndexingMode = deviceDefenderIndexingMode
             self.filter = filter
@@ -12477,15 +13356,14 @@ public struct GetIndexingConfigurationOutput: Swift.Sendable {
     public init(
         thingGroupIndexingConfiguration: IoTClientTypes.ThingGroupIndexingConfiguration? = nil,
         thingIndexingConfiguration: IoTClientTypes.ThingIndexingConfiguration? = nil
-    )
-    {
+    ) {
         self.thingGroupIndexingConfiguration = thingGroupIndexingConfiguration
         self.thingIndexingConfiguration = thingIndexingConfiguration
     }
 }
 
 public struct GetJobDocumentInput: Swift.Sendable {
-    /// A flag that provides a view of the job document before and after the substitution parameters have been resolved with their exact values.
+    /// Provides a view of the job document before and after the substitution parameters have been resolved with their exact values.
     public var beforeSubstitution: Swift.Bool?
     /// The unique identifier you assigned to this job when it was created.
     /// This member is required.
@@ -12494,8 +13372,7 @@ public struct GetJobDocumentInput: Swift.Sendable {
     public init(
         beforeSubstitution: Swift.Bool? = false,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.beforeSubstitution = beforeSubstitution
         self.jobId = jobId
     }
@@ -12507,8 +13384,7 @@ public struct GetJobDocumentOutput: Swift.Sendable {
 
     public init(
         document: Swift.String? = nil
-    )
-    {
+    ) {
         self.document = document
     }
 }
@@ -12529,8 +13405,7 @@ public struct GetLoggingOptionsOutput: Swift.Sendable {
     public init(
         logLevel: IoTClientTypes.LogLevel? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.logLevel = logLevel
         self.roleArn = roleArn
     }
@@ -12543,8 +13418,7 @@ public struct GetOTAUpdateInput: Swift.Sendable {
 
     public init(
         otaUpdateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.otaUpdateId = otaUpdateId
     }
 }
@@ -12561,8 +13435,7 @@ extension IoTClientTypes {
         public init(
             code: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -12623,8 +13496,7 @@ extension IoTClientTypes {
             protocols: [IoTClientTypes.ModelProtocol]? = nil,
             targetSelection: IoTClientTypes.TargetSelection? = nil,
             targets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.additionalParameters = additionalParameters
             self.awsIotJobArn = awsIotJobArn
             self.awsIotJobId = awsIotJobId
@@ -12651,8 +13523,7 @@ public struct GetOTAUpdateOutput: Swift.Sendable {
 
     public init(
         otaUpdateInfo: IoTClientTypes.OTAUpdateInfo? = nil
-    )
-    {
+    ) {
         self.otaUpdateInfo = otaUpdateInfo
     }
 }
@@ -12664,8 +13535,7 @@ public struct GetPackageInput: Swift.Sendable {
 
     public init(
         packageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.packageName = packageName
     }
 }
@@ -12691,8 +13561,7 @@ public struct GetPackageOutput: Swift.Sendable {
         lastModifiedDate: Foundation.Date? = nil,
         packageArn: Swift.String? = nil,
         packageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.defaultVersionName = defaultVersionName
         self.description = description
@@ -12724,8 +13593,7 @@ extension IoTClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.roleArn = roleArn
         }
@@ -12738,8 +13606,7 @@ public struct GetPackageConfigurationOutput: Swift.Sendable {
 
     public init(
         versionUpdateByJobsConfig: IoTClientTypes.VersionUpdateByJobsConfig? = nil
-    )
-    {
+    ) {
         self.versionUpdateByJobsConfig = versionUpdateByJobsConfig
     }
 }
@@ -12755,8 +13622,7 @@ public struct GetPackageVersionInput: Swift.Sendable {
     public init(
         packageName: Swift.String? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.packageName = packageName
         self.versionName = versionName
     }
@@ -12804,8 +13670,7 @@ public struct GetPackageVersionOutput: Swift.Sendable {
         sbomValidationStatus: IoTClientTypes.SbomValidationStatus? = nil,
         status: IoTClientTypes.PackageVersionStatus? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.artifact = artifact
         self.attributes = attributes
         self.creationDate = creationDate
@@ -12846,8 +13711,7 @@ public struct GetPercentilesInput: Swift.Sendable {
         percents: [Swift.Double]? = nil,
         queryString: Swift.String? = nil,
         queryVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.indexName = indexName
         self.percents = percents
@@ -12868,8 +13732,7 @@ extension IoTClientTypes {
         public init(
             percent: Swift.Double = 0.0,
             value: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.percent = percent
             self.value = value
         }
@@ -12882,8 +13745,7 @@ public struct GetPercentilesOutput: Swift.Sendable {
 
     public init(
         percentiles: [IoTClientTypes.PercentPair]? = nil
-    )
-    {
+    ) {
         self.percentiles = percentiles
     }
 }
@@ -12896,8 +13758,7 @@ public struct GetPolicyInput: Swift.Sendable {
 
     public init(
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
     }
 }
@@ -12927,8 +13788,7 @@ public struct GetPolicyOutput: Swift.Sendable {
         policyArn: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.defaultVersionId = defaultVersionId
         self.generationId = generationId
@@ -12951,8 +13811,7 @@ public struct GetPolicyVersionInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         policyVersionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.policyVersionId = policyVersionId
     }
@@ -12986,8 +13845,7 @@ public struct GetPolicyVersionOutput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         policyVersionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.generationId = generationId
         self.isDefaultVersion = isDefaultVersion
@@ -13012,8 +13870,7 @@ public struct GetRegistrationCodeOutput: Swift.Sendable {
 
     public init(
         registrationCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.registrationCode = registrationCode
     }
 }
@@ -13034,8 +13891,7 @@ public struct GetStatisticsInput: Swift.Sendable {
         indexName: Swift.String? = nil,
         queryString: Swift.String? = nil,
         queryVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.indexName = indexName
         self.queryString = queryString
@@ -13065,16 +13921,15 @@ extension IoTClientTypes {
         public var variance: Swift.Double?
 
         public init(
-            average: Swift.Double? = 0.0,
+            average: Swift.Double? = nil,
             count: Swift.Int = 0,
-            maximum: Swift.Double? = 0.0,
-            minimum: Swift.Double? = 0.0,
-            stdDeviation: Swift.Double? = 0.0,
-            sum: Swift.Double? = 0.0,
-            sumOfSquares: Swift.Double? = 0.0,
-            variance: Swift.Double? = 0.0
-        )
-        {
+            maximum: Swift.Double? = nil,
+            minimum: Swift.Double? = nil,
+            stdDeviation: Swift.Double? = nil,
+            sum: Swift.Double? = nil,
+            sumOfSquares: Swift.Double? = nil,
+            variance: Swift.Double? = nil
+        ) {
             self.average = average
             self.count = count
             self.maximum = maximum
@@ -13093,10 +13948,162 @@ public struct GetStatisticsOutput: Swift.Sendable {
 
     public init(
         statistics: IoTClientTypes.Statistics? = nil
-    )
-    {
+    ) {
         self.statistics = statistics
     }
+}
+
+public struct GetThingConnectivityDataInput: Swift.Sendable {
+    /// Specifies if socket information (sourcePort, targetPort, sourceIp, targetIp, vpcEndpointId) should be included in the GetThingConnectivityData response. Set to true to include socket information. Set to false to omit socket information. By default, this is set to false.
+    public var includeSocketInformation: Swift.Bool?
+    /// The name of your IoT thing.
+    /// This member is required.
+    public var thingName: Swift.String?
+
+    public init(
+        includeSocketInformation: Swift.Bool? = nil,
+        thingName: Swift.String? = nil
+    ) {
+        self.includeSocketInformation = includeSocketInformation
+        self.thingName = thingName
+    }
+}
+
+extension GetThingConnectivityDataInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetThingConnectivityDataInput(includeSocketInformation: \(Swift.String(describing: includeSocketInformation)), thingName: \"CONTENT_REDACTED\")"}
+}
+
+extension IoTClientTypes {
+
+    public enum DisconnectReasonValue: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiInitiatedDisconnect
+        case authError
+        case clientError
+        case clientInitiatedDisconnect
+        case connectionLost
+        case customauthTtlExpiration
+        case duplicateClientid
+        case forbiddenAccess
+        case mqttKeepAliveTimeout
+        case `none`
+        case serverError
+        case serverInitiatedDisconnect
+        case throttled
+        case unknown
+        case websocketTtlExpiration
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DisconnectReasonValue] {
+            return [
+                .apiInitiatedDisconnect,
+                .authError,
+                .clientError,
+                .clientInitiatedDisconnect,
+                .connectionLost,
+                .customauthTtlExpiration,
+                .duplicateClientid,
+                .forbiddenAccess,
+                .mqttKeepAliveTimeout,
+                .none,
+                .serverError,
+                .serverInitiatedDisconnect,
+                .throttled,
+                .unknown,
+                .websocketTtlExpiration
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .apiInitiatedDisconnect: return "API_INITIATED_DISCONNECT"
+            case .authError: return "AUTH_ERROR"
+            case .clientError: return "CLIENT_ERROR"
+            case .clientInitiatedDisconnect: return "CLIENT_INITIATED_DISCONNECT"
+            case .connectionLost: return "CONNECTION_LOST"
+            case .customauthTtlExpiration: return "CUSTOMAUTH_TTL_EXPIRATION"
+            case .duplicateClientid: return "DUPLICATE_CLIENTID"
+            case .forbiddenAccess: return "FORBIDDEN_ACCESS"
+            case .mqttKeepAliveTimeout: return "MQTT_KEEP_ALIVE_TIMEOUT"
+            case .none: return "NONE"
+            case .serverError: return "SERVER_ERROR"
+            case .serverInitiatedDisconnect: return "SERVER_INITIATED_DISCONNECT"
+            case .throttled: return "THROTTLED"
+            case .unknown: return "UNKNOWN"
+            case .websocketTtlExpiration: return "WEBSOCKET_TTL_EXPIRATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetThingConnectivityDataOutput: Swift.Sendable {
+    /// Indicates whether the client is using a clean session. Returns true for clean sessions.
+    public var cleanSession: Swift.Bool?
+    /// The unique identifier of the MQTT client.
+    public var clientId: Swift.String?
+    /// A Boolean that indicates the connectivity status.
+    public var connected: Swift.Bool?
+    /// The reason that the client is disconnected.
+    public var disconnectReason: IoTClientTypes.DisconnectReasonValue?
+    /// The keep-alive interval in seconds that the client specified when establishing the connection.
+    public var keepAliveDuration: Swift.Int?
+    /// The session expiry interval in seconds for the MQTT client connection. This value indicates how long the session will remain active after the client disconnects.
+    public var sessionExpiry: Swift.Int?
+    /// The IP address of the client that initiated the connection.
+    public var sourceIp: Swift.String?
+    /// The client's source port.
+    public var sourcePort: Swift.Int?
+    /// The IP address of the Amazon Web Services IoT Core endpoint that the client connected to.
+    public var targetIp: Swift.String?
+    /// The port number of the Amazon Web Services IoT Core endpoint that the client connected to.
+    public var targetPort: Swift.Int?
+    /// The name of your IoT thing.
+    public var thingName: Swift.String?
+    /// The timestamp of when the device connected or disconnected.
+    public var timestamp: Foundation.Date?
+    /// The ID of the VPC endpoint. Present for clients connected to Amazon Web Services IoT Core via a VPC endpoint.
+    public var vpcEndpointId: Swift.String?
+
+    public init(
+        cleanSession: Swift.Bool? = nil,
+        clientId: Swift.String? = nil,
+        connected: Swift.Bool? = nil,
+        disconnectReason: IoTClientTypes.DisconnectReasonValue? = nil,
+        keepAliveDuration: Swift.Int? = nil,
+        sessionExpiry: Swift.Int? = nil,
+        sourceIp: Swift.String? = nil,
+        sourcePort: Swift.Int? = nil,
+        targetIp: Swift.String? = nil,
+        targetPort: Swift.Int? = nil,
+        thingName: Swift.String? = nil,
+        timestamp: Foundation.Date? = nil,
+        vpcEndpointId: Swift.String? = nil
+    ) {
+        self.cleanSession = cleanSession
+        self.clientId = clientId
+        self.connected = connected
+        self.disconnectReason = disconnectReason
+        self.keepAliveDuration = keepAliveDuration
+        self.sessionExpiry = sessionExpiry
+        self.sourceIp = sourceIp
+        self.sourcePort = sourcePort
+        self.targetIp = targetIp
+        self.targetPort = targetPort
+        self.thingName = thingName
+        self.timestamp = timestamp
+        self.vpcEndpointId = vpcEndpointId
+    }
+}
+
+extension GetThingConnectivityDataOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetThingConnectivityDataOutput(cleanSession: \(Swift.String(describing: cleanSession)), clientId: \(Swift.String(describing: clientId)), connected: \(Swift.String(describing: connected)), disconnectReason: \(Swift.String(describing: disconnectReason)), keepAliveDuration: \(Swift.String(describing: keepAliveDuration)), sessionExpiry: \(Swift.String(describing: sessionExpiry)), timestamp: \(Swift.String(describing: timestamp)), sourceIp: \"CONTENT_REDACTED\", sourcePort: \"CONTENT_REDACTED\", targetIp: \"CONTENT_REDACTED\", targetPort: \"CONTENT_REDACTED\", thingName: \"CONTENT_REDACTED\", vpcEndpointId: \"CONTENT_REDACTED\")"}
 }
 
 /// The input for the GetTopicRule operation.
@@ -13107,8 +14114,7 @@ public struct GetTopicRuleInput: Swift.Sendable {
 
     public init(
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
     }
 }
@@ -13143,8 +14149,7 @@ extension IoTClientTypes {
             ruleDisabled: Swift.Bool? = nil,
             ruleName: Swift.String? = nil,
             sql: Swift.String? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.awsIotSqlVersion = awsIotSqlVersion
             self.createdAt = createdAt
@@ -13167,8 +14172,7 @@ public struct GetTopicRuleOutput: Swift.Sendable {
     public init(
         rule: IoTClientTypes.TopicRule? = nil,
         ruleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.rule = rule
         self.ruleArn = ruleArn
     }
@@ -13181,8 +14185,7 @@ public struct GetTopicRuleDestinationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -13193,16 +14196,15 @@ public struct GetTopicRuleDestinationOutput: Swift.Sendable {
 
     public init(
         topicRuleDestination: IoTClientTypes.TopicRuleDestination? = nil
-    )
-    {
+    ) {
         self.topicRuleDestination = topicRuleDestination
     }
 }
 
 /// The resource is not configured.
-public struct NotConfiguredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotConfiguredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -13212,21 +14214,50 @@ public struct NotConfiguredException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 public struct GetV2LoggingOptionsInput: Swift.Sendable {
+    /// The flag is used to get all the event types and their respective configuration that event-based logging supports.
+    public var verbose: Swift.Bool?
 
-    public init() { }
+    public init(
+        verbose: Swift.Bool? = false
+    ) {
+        self.verbose = verbose
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Configuration for event-based logging that specifies which event types to log and their logging settings. Used for account-level logging overrides.
+    public struct LogEventConfiguration: Swift.Sendable {
+        /// The type of event to log. These include event types like Connect, Publish, and Disconnect.
+        /// This member is required.
+        public var eventType: Swift.String?
+        /// CloudWatch Log Group for event-based logging. Specifies where log events should be sent. The log destination for event-based logging overrides default Log Group for the specified event type and applies to all resources associated with that event.
+        public var logDestination: Swift.String?
+        /// The logging level for the specified event type. Determines the verbosity of log messages generated for this event type.
+        public var logLevel: IoTClientTypes.LogLevel?
+
+        public init(
+            eventType: Swift.String? = nil,
+            logDestination: Swift.String? = nil,
+            logLevel: IoTClientTypes.LogLevel? = nil
+        ) {
+            self.eventType = eventType
+            self.logDestination = logDestination
+            self.logLevel = logLevel
+        }
+    }
 }
 
 public struct GetV2LoggingOptionsOutput: Swift.Sendable {
@@ -13234,17 +14265,20 @@ public struct GetV2LoggingOptionsOutput: Swift.Sendable {
     public var defaultLogLevel: IoTClientTypes.LogLevel?
     /// Disables all logs.
     public var disableAllLogs: Swift.Bool
+    /// The list of event configurations that override account-level logging.
+    public var eventConfigurations: [IoTClientTypes.LogEventConfiguration]?
     /// The IAM role ARN IoT uses to write to your CloudWatch logs.
     public var roleArn: Swift.String?
 
     public init(
         defaultLogLevel: IoTClientTypes.LogLevel? = nil,
         disableAllLogs: Swift.Bool = false,
+        eventConfigurations: [IoTClientTypes.LogEventConfiguration]? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultLogLevel = defaultLogLevel
         self.disableAllLogs = disableAllLogs
+        self.eventConfigurations = eventConfigurations
         self.roleArn = roleArn
     }
 }
@@ -13305,8 +14339,7 @@ public struct ListActiveViolationsInput: Swift.Sendable {
         securityProfileName: Swift.String? = nil,
         thingName: Swift.String? = nil,
         verificationState: IoTClientTypes.VerificationState? = nil
-    )
-    {
+    ) {
         self.behaviorCriteriaType = behaviorCriteriaType
         self.listSuppressedAlerts = listSuppressedAlerts
         self.maxResults = maxResults
@@ -13326,8 +14359,7 @@ public struct ListActiveViolationsOutput: Swift.Sendable {
     public init(
         activeViolations: [IoTClientTypes.ActiveViolation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.activeViolations = activeViolations
         self.nextToken = nextToken
     }
@@ -13349,8 +14381,7 @@ public struct ListAttachedPoliciesInput: Swift.Sendable {
         pageSize: Swift.Int? = nil,
         recursive: Swift.Bool? = false,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.pageSize = pageSize
         self.recursive = recursive
@@ -13367,8 +14398,7 @@ public struct ListAttachedPoliciesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         policies: [IoTClientTypes.Policy]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.policies = policies
     }
@@ -13401,8 +14431,7 @@ public struct ListAuditFindingsInput: Swift.Sendable {
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
         startTime: Foundation.Date? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.checkName = checkName
         self.endTime = endTime
         self.listSuppressedFindings = listSuppressedFindings
@@ -13423,8 +14452,7 @@ public struct ListAuditFindingsOutput: Swift.Sendable {
     public init(
         findings: [IoTClientTypes.AuditFinding]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -13450,8 +14478,7 @@ public struct ListAuditMitigationActionsExecutionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionStatus = actionStatus
         self.findingId = findingId
         self.maxResults = maxResults
@@ -13469,8 +14496,7 @@ public struct ListAuditMitigationActionsExecutionsOutput: Swift.Sendable {
     public init(
         actionsExecutions: [IoTClientTypes.AuditMitigationActionExecutionMetadata]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionsExecutions = actionsExecutions
         self.nextToken = nextToken
     }
@@ -13502,8 +14528,7 @@ public struct ListAuditMitigationActionsTasksInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         taskStatus: IoTClientTypes.AuditMitigationActionsTaskStatus? = nil
-    )
-    {
+    ) {
         self.auditTaskId = auditTaskId
         self.endTime = endTime
         self.findingId = findingId
@@ -13523,8 +14548,7 @@ public struct ListAuditMitigationActionsTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tasks: [IoTClientTypes.AuditMitigationActionsTaskMetadata]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tasks = tasks
     }
@@ -13548,8 +14572,7 @@ public struct ListAuditSuppressionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.checkName = checkName
         self.maxResults = maxResults
@@ -13567,8 +14590,7 @@ public struct ListAuditSuppressionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         suppressions: [IoTClientTypes.AuditSuppression]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.suppressions = suppressions
     }
@@ -13597,8 +14619,7 @@ public struct ListAuditTasksInput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         taskStatus: IoTClientTypes.AuditTaskStatus? = nil,
         taskType: IoTClientTypes.AuditTaskType? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -13617,8 +14638,7 @@ public struct ListAuditTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tasks: [IoTClientTypes.AuditTaskMetadata]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tasks = tasks
     }
@@ -13639,8 +14659,7 @@ public struct ListAuthorizersInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         status: IoTClientTypes.AuthorizerStatus? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -13657,8 +14676,7 @@ public struct ListAuthorizersOutput: Swift.Sendable {
     public init(
         authorizers: [IoTClientTypes.AuthorizerSummary]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizers = authorizers
         self.nextMarker = nextMarker
     }
@@ -13676,8 +14694,7 @@ public struct ListBillingGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         namePrefixFilter: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.namePrefixFilter = namePrefixFilter
         self.nextToken = nextToken
@@ -13693,8 +14710,7 @@ public struct ListBillingGroupsOutput: Swift.Sendable {
     public init(
         billingGroups: [IoTClientTypes.GroupNameAndArn]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroups = billingGroups
         self.nextToken = nextToken
     }
@@ -13716,8 +14732,7 @@ public struct ListCACertificatesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -13743,8 +14758,7 @@ extension IoTClientTypes {
             certificateId: Swift.String? = nil,
             creationDate: Foundation.Date? = nil,
             status: IoTClientTypes.CACertificateStatus? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.certificateId = certificateId
             self.creationDate = creationDate
@@ -13763,8 +14777,7 @@ public struct ListCACertificatesOutput: Swift.Sendable {
     public init(
         certificates: [IoTClientTypes.CACertificate]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.nextMarker = nextMarker
     }
@@ -13779,8 +14792,7 @@ public struct ListCertificateProvidersInput: Swift.Sendable {
     public init(
         ascendingOrder: Swift.Bool? = false,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.nextToken = nextToken
     }
@@ -13798,8 +14810,7 @@ extension IoTClientTypes {
         public init(
             certificateProviderArn: Swift.String? = nil,
             certificateProviderName: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateProviderArn = certificateProviderArn
             self.certificateProviderName = certificateProviderName
         }
@@ -13815,8 +14826,7 @@ public struct ListCertificateProvidersOutput: Swift.Sendable {
     public init(
         certificateProviders: [IoTClientTypes.CertificateProviderSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateProviders = certificateProviders
         self.nextToken = nextToken
     }
@@ -13835,8 +14845,7 @@ public struct ListCertificatesInput: Swift.Sendable {
         ascendingOrder: Swift.Bool? = false,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -13864,8 +14873,7 @@ extension IoTClientTypes {
             certificateMode: IoTClientTypes.CertificateMode? = nil,
             creationDate: Foundation.Date? = nil,
             status: IoTClientTypes.CertificateStatus? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.certificateId = certificateId
             self.certificateMode = certificateMode
@@ -13885,8 +14893,7 @@ public struct ListCertificatesOutput: Swift.Sendable {
     public init(
         certificates: [IoTClientTypes.Certificate]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.nextMarker = nextMarker
     }
@@ -13909,8 +14916,7 @@ public struct ListCertificatesByCAInput: Swift.Sendable {
         caCertificateId: Swift.String? = nil,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.caCertificateId = caCertificateId
         self.marker = marker
@@ -13928,10 +14934,235 @@ public struct ListCertificatesByCAOutput: Swift.Sendable {
     public init(
         certificates: [IoTClientTypes.Certificate]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.nextMarker = nextMarker
+    }
+}
+
+extension IoTClientTypes {
+
+    /// A filter that can be used to list command executions for a device that started or completed before or after a particular date and time.
+    public struct TimeFilter: Swift.Sendable {
+        /// Filter to display command executions that started or completed only after a particular date and time.
+        public var after: Swift.String?
+        /// Filter to display command executions that started or completed only before a particular date and time.
+        public var before: Swift.String?
+
+        public init(
+            after: Swift.String? = nil,
+            before: Swift.String? = nil
+        ) {
+            self.after = after
+            self.before = before
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    public enum SortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ascending
+        case descending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SortOrder] {
+            return [
+                .ascending,
+                .descending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ascending: return "ASCENDING"
+            case .descending: return "DESCENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListCommandExecutionsInput: Swift.Sendable {
+    /// The Amazon Resource Number (ARN) of the command. You can use this information to list all command executions for a particular command.
+    public var commandArn: Swift.String?
+    /// List all command executions that completed any time before or after the date and time that you specify. The date and time uses the format yyyy-MM-dd'T'HH:mm.
+    public var completedTimeFilter: IoTClientTypes.TimeFilter?
+    /// The maximum number of results to return in this operation.
+    public var maxResults: Swift.Int?
+    /// The namespace of the command.
+    public var namespace: IoTClientTypes.CommandNamespace?
+    /// To retrieve the next set of results, the nextToken value from a previous response; otherwise null to receive the first set of results.
+    public var nextToken: Swift.String?
+    /// Specify whether to list the command executions that were created in the ascending or descending order. By default, the API returns all commands in the descending order based on the start time or completion time of the executions, that are determined by the startTimeFilter and completeTimeFilter parameters.
+    public var sortOrder: IoTClientTypes.SortOrder?
+    /// List all command executions that started any time before or after the date and time that you specify. The date and time uses the format yyyy-MM-dd'T'HH:mm.
+    public var startedTimeFilter: IoTClientTypes.TimeFilter?
+    /// List all command executions for the device that have a particular status. For example, you can filter the list to display only command executions that have failed or timed out.
+    public var status: IoTClientTypes.CommandExecutionStatus?
+    /// The Amazon Resource Number (ARN) of the target device. You can use this information to list all command executions for a particular device.
+    public var targetArn: Swift.String?
+
+    public init(
+        commandArn: Swift.String? = nil,
+        completedTimeFilter: IoTClientTypes.TimeFilter? = nil,
+        maxResults: Swift.Int? = nil,
+        namespace: IoTClientTypes.CommandNamespace? = nil,
+        nextToken: Swift.String? = nil,
+        sortOrder: IoTClientTypes.SortOrder? = nil,
+        startedTimeFilter: IoTClientTypes.TimeFilter? = nil,
+        status: IoTClientTypes.CommandExecutionStatus? = nil,
+        targetArn: Swift.String? = nil
+    ) {
+        self.commandArn = commandArn
+        self.completedTimeFilter = completedTimeFilter
+        self.maxResults = maxResults
+        self.namespace = namespace
+        self.nextToken = nextToken
+        self.sortOrder = sortOrder
+        self.startedTimeFilter = startedTimeFilter
+        self.status = status
+        self.targetArn = targetArn
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Summary information about a particular command execution.
+    public struct CommandExecutionSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the command execution.
+        public var commandArn: Swift.String?
+        /// The date and time at which the command completed executing on the target device.
+        public var completedAt: Foundation.Date?
+        /// The date and time at which the command execution was created for the target device.
+        public var createdAt: Foundation.Date?
+        /// The unique identifier of the command execution.
+        public var executionId: Swift.String?
+        /// The date and time at which the command started executing on the target device.
+        public var startedAt: Foundation.Date?
+        /// The status of the command executions.
+        public var status: IoTClientTypes.CommandExecutionStatus?
+        /// The Amazon Resource Name (ARN) of the target device for which the command is being executed.
+        public var targetArn: Swift.String?
+
+        public init(
+            commandArn: Swift.String? = nil,
+            completedAt: Foundation.Date? = nil,
+            createdAt: Foundation.Date? = nil,
+            executionId: Swift.String? = nil,
+            startedAt: Foundation.Date? = nil,
+            status: IoTClientTypes.CommandExecutionStatus? = nil,
+            targetArn: Swift.String? = nil
+        ) {
+            self.commandArn = commandArn
+            self.completedAt = completedAt
+            self.createdAt = createdAt
+            self.executionId = executionId
+            self.startedAt = startedAt
+            self.status = status
+            self.targetArn = targetArn
+        }
+    }
+}
+
+public struct ListCommandExecutionsOutput: Swift.Sendable {
+    /// The list of command executions.
+    public var commandExecutions: [IoTClientTypes.CommandExecutionSummary]?
+    /// The token to use to get the next set of results, or null if there are no additional results.
+    public var nextToken: Swift.String?
+
+    public init(
+        commandExecutions: [IoTClientTypes.CommandExecutionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.commandExecutions = commandExecutions
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCommandsInput: Swift.Sendable {
+    /// A filter that can be used to display the list of commands that have a specific command parameter name.
+    public var commandParameterName: Swift.String?
+    /// The maximum number of results to return in this operation. By default, the API returns up to a maximum of 25 results. You can override this default value to return up to a maximum of 100 results for this operation.
+    public var maxResults: Swift.Int?
+    /// The namespace of the command. By default, the API returns all commands that have been created for both AWS-IoT and AWS-IoT-FleetWise namespaces. You can override this default value if you want to return all commands that have been created only for a specific namespace.
+    public var namespace: IoTClientTypes.CommandNamespace?
+    /// To retrieve the next set of results, the nextToken value from a previous response; otherwise null to receive the first set of results.
+    public var nextToken: Swift.String?
+    /// Specify whether to list the commands that you have created in the ascending or descending order. By default, the API returns all commands in the descending order based on the time that they were created.
+    public var sortOrder: IoTClientTypes.SortOrder?
+
+    public init(
+        commandParameterName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        namespace: IoTClientTypes.CommandNamespace? = nil,
+        nextToken: Swift.String? = nil,
+        sortOrder: IoTClientTypes.SortOrder? = nil
+    ) {
+        self.commandParameterName = commandParameterName
+        self.maxResults = maxResults
+        self.namespace = namespace
+        self.nextToken = nextToken
+        self.sortOrder = sortOrder
+    }
+}
+
+extension IoTClientTypes {
+
+    /// Summary information about a particular command resource.
+    public struct CommandSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the command.
+        public var commandArn: Swift.String?
+        /// The unique identifier of the command.
+        public var commandId: Swift.String?
+        /// The timestamp, when the command was created.
+        public var createdAt: Foundation.Date?
+        /// Indicates whether the command has been deprecated.
+        public var deprecated: Swift.Bool?
+        /// The display name of the command.
+        public var displayName: Swift.String?
+        /// The timestamp, when the command was last updated.
+        public var lastUpdatedAt: Foundation.Date?
+        /// Indicates whether the command is pending deletion.
+        public var pendingDeletion: Swift.Bool?
+
+        public init(
+            commandArn: Swift.String? = nil,
+            commandId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            deprecated: Swift.Bool? = nil,
+            displayName: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            pendingDeletion: Swift.Bool? = nil
+        ) {
+            self.commandArn = commandArn
+            self.commandId = commandId
+            self.createdAt = createdAt
+            self.deprecated = deprecated
+            self.displayName = displayName
+            self.lastUpdatedAt = lastUpdatedAt
+            self.pendingDeletion = pendingDeletion
+        }
+    }
+}
+
+public struct ListCommandsOutput: Swift.Sendable {
+    /// The list of commands.
+    public var commands: [IoTClientTypes.CommandSummary]?
+    /// The token to use to get the next set of results, or null if there are no additional results.
+    public var nextToken: Swift.String?
+
+    public init(
+        commands: [IoTClientTypes.CommandSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.commands = commands
+        self.nextToken = nextToken
     }
 }
 
@@ -13944,8 +15175,7 @@ public struct ListCustomMetricsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -13960,8 +15190,7 @@ public struct ListCustomMetricsOutput: Swift.Sendable {
     public init(
         metricNames: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricNames = metricNames
         self.nextToken = nextToken
     }
@@ -13991,8 +15220,7 @@ public struct ListDetectMitigationActionsExecutionsInput: Swift.Sendable {
         taskId: Swift.String? = nil,
         thingName: Swift.String? = nil,
         violationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -14071,8 +15299,7 @@ extension IoTClientTypes {
             taskId: Swift.String? = nil,
             thingName: Swift.String? = nil,
             violationId: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionName = actionName
             self.errorCode = errorCode
             self.executionEndDate = executionEndDate
@@ -14095,8 +15322,7 @@ public struct ListDetectMitigationActionsExecutionsOutput: Swift.Sendable {
     public init(
         actionsExecutions: [IoTClientTypes.DetectMitigationActionExecution]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionsExecutions = actionsExecutions
         self.nextToken = nextToken
     }
@@ -14119,8 +15345,7 @@ public struct ListDetectMitigationActionsTasksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -14137,8 +15362,7 @@ public struct ListDetectMitigationActionsTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tasks: [IoTClientTypes.DetectMitigationActionsTaskSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tasks = tasks
     }
@@ -14153,8 +15377,7 @@ public struct ListDimensionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -14169,8 +15392,7 @@ public struct ListDimensionsOutput: Swift.Sendable {
     public init(
         dimensionNames: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dimensionNames = dimensionNames
         self.nextToken = nextToken
     }
@@ -14188,8 +15410,7 @@ public struct ListDomainConfigurationsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         serviceType: IoTClientTypes.ServiceType? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.pageSize = pageSize
         self.serviceType = serviceType
@@ -14217,8 +15438,7 @@ extension IoTClientTypes {
             domainConfigurationArn: Swift.String? = nil,
             domainConfigurationName: Swift.String? = nil,
             serviceType: IoTClientTypes.ServiceType? = nil
-        )
-        {
+        ) {
             self.domainConfigurationArn = domainConfigurationArn
             self.domainConfigurationName = domainConfigurationName
             self.serviceType = serviceType
@@ -14235,8 +15455,7 @@ public struct ListDomainConfigurationsOutput: Swift.Sendable {
     public init(
         domainConfigurations: [IoTClientTypes.DomainConfigurationSummary]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainConfigurations = domainConfigurations
         self.nextMarker = nextMarker
     }
@@ -14251,8 +15470,7 @@ public struct ListFleetMetricsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -14270,8 +15488,7 @@ extension IoTClientTypes {
         public init(
             metricArn: Swift.String? = nil,
             metricName: Swift.String? = nil
-        )
-        {
+        ) {
             self.metricArn = metricArn
             self.metricName = metricName
         }
@@ -14287,8 +15504,7 @@ public struct ListFleetMetricsOutput: Swift.Sendable {
     public init(
         fleetMetrics: [IoTClientTypes.FleetMetricNameAndArn]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.fleetMetrics = fleetMetrics
         self.nextToken = nextToken
     }
@@ -14303,8 +15519,7 @@ public struct ListIndicesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -14319,8 +15534,7 @@ public struct ListIndicesOutput: Swift.Sendable {
     public init(
         indexNames: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexNames = indexNames
         self.nextToken = nextToken
     }
@@ -14342,8 +15556,7 @@ public struct ListJobExecutionsForJobInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         status: IoTClientTypes.JobExecutionStatus? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -14375,8 +15588,7 @@ extension IoTClientTypes {
             retryAttempt: Swift.Int? = nil,
             startedAt: Foundation.Date? = nil,
             status: IoTClientTypes.JobExecutionStatus? = nil
-        )
-        {
+        ) {
             self.executionNumber = executionNumber
             self.lastUpdatedAt = lastUpdatedAt
             self.queuedAt = queuedAt
@@ -14399,8 +15611,7 @@ extension IoTClientTypes {
         public init(
             jobExecutionSummary: IoTClientTypes.JobExecutionSummary? = nil,
             thingArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.jobExecutionSummary = jobExecutionSummary
             self.thingArn = thingArn
         }
@@ -14416,8 +15627,7 @@ public struct ListJobExecutionsForJobOutput: Swift.Sendable {
     public init(
         executionSummaries: [IoTClientTypes.JobExecutionSummaryForJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionSummaries = executionSummaries
         self.nextToken = nextToken
     }
@@ -14445,8 +15655,7 @@ public struct ListJobExecutionsForThingInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         status: IoTClientTypes.JobExecutionStatus? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.maxResults = maxResults
         self.namespaceId = namespaceId
@@ -14468,8 +15677,7 @@ extension IoTClientTypes {
         public init(
             jobExecutionSummary: IoTClientTypes.JobExecutionSummary? = nil,
             jobId: Swift.String? = nil
-        )
-        {
+        ) {
             self.jobExecutionSummary = jobExecutionSummary
             self.jobId = jobId
         }
@@ -14485,8 +15693,7 @@ public struct ListJobExecutionsForThingOutput: Swift.Sendable {
     public init(
         executionSummaries: [IoTClientTypes.JobExecutionSummaryForThing]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionSummaries = executionSummaries
         self.nextToken = nextToken
     }
@@ -14516,8 +15723,7 @@ public struct ListJobsInput: Swift.Sendable {
         targetSelection: IoTClientTypes.TargetSelection? = nil,
         thingGroupId: Swift.String? = nil,
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.namespaceId = namespaceId
         self.nextToken = nextToken
@@ -14561,8 +15767,7 @@ extension IoTClientTypes {
             status: IoTClientTypes.JobStatus? = nil,
             targetSelection: IoTClientTypes.TargetSelection? = nil,
             thingGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.completedAt = completedAt
             self.createdAt = createdAt
             self.isConcurrent = isConcurrent
@@ -14585,8 +15790,7 @@ public struct ListJobsOutput: Swift.Sendable {
     public init(
         jobs: [IoTClientTypes.JobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -14601,8 +15805,7 @@ public struct ListJobTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -14626,8 +15829,7 @@ extension IoTClientTypes {
             description: Swift.String? = nil,
             jobTemplateArn: Swift.String? = nil,
             jobTemplateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.jobTemplateArn = jobTemplateArn
@@ -14645,8 +15847,7 @@ public struct ListJobTemplatesOutput: Swift.Sendable {
     public init(
         jobTemplates: [IoTClientTypes.JobTemplateSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobTemplates = jobTemplates
         self.nextToken = nextToken
     }
@@ -14664,8 +15865,7 @@ public struct ListManagedJobTemplatesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.templateName = templateName
@@ -14693,8 +15893,7 @@ extension IoTClientTypes {
             templateArn: Swift.String? = nil,
             templateName: Swift.String? = nil,
             templateVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.environments = environments
             self.templateArn = templateArn
@@ -14713,8 +15912,7 @@ public struct ListManagedJobTemplatesOutput: Swift.Sendable {
     public init(
         managedJobTemplates: [IoTClientTypes.ManagedJobTemplateSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.managedJobTemplates = managedJobTemplates
         self.nextToken = nextToken
     }
@@ -14751,8 +15949,7 @@ public struct ListMetricValuesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.dimensionName = dimensionName
         self.dimensionValueOperator = dimensionValueOperator
         self.endTime = endTime
@@ -14776,8 +15973,7 @@ extension IoTClientTypes {
         public init(
             timestamp: Foundation.Date? = nil,
             value: IoTClientTypes.MetricValue? = nil
-        )
-        {
+        ) {
             self.timestamp = timestamp
             self.value = value
         }
@@ -14793,8 +15989,7 @@ public struct ListMetricValuesOutput: Swift.Sendable {
     public init(
         metricDatumList: [IoTClientTypes.MetricDatum]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricDatumList = metricDatumList
         self.nextToken = nextToken
     }
@@ -14812,8 +16007,7 @@ public struct ListMitigationActionsInput: Swift.Sendable {
         actionType: IoTClientTypes.MitigationActionType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionType = actionType
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -14835,8 +16029,7 @@ extension IoTClientTypes {
             actionArn: Swift.String? = nil,
             actionName: Swift.String? = nil,
             creationDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.actionArn = actionArn
             self.actionName = actionName
             self.creationDate = creationDate
@@ -14853,8 +16046,7 @@ public struct ListMitigationActionsOutput: Swift.Sendable {
     public init(
         actionIdentifiers: [IoTClientTypes.MitigationActionIdentifier]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionIdentifiers = actionIdentifiers
         self.nextToken = nextToken
     }
@@ -14872,8 +16064,7 @@ public struct ListOTAUpdatesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         otaUpdateStatus: IoTClientTypes.OTAUpdateStatus? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.otaUpdateStatus = otaUpdateStatus
@@ -14895,8 +16086,7 @@ extension IoTClientTypes {
             creationDate: Foundation.Date? = nil,
             otaUpdateArn: Swift.String? = nil,
             otaUpdateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.otaUpdateArn = otaUpdateArn
             self.otaUpdateId = otaUpdateId
@@ -14913,8 +16103,7 @@ public struct ListOTAUpdatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         otaUpdates: [IoTClientTypes.OTAUpdateSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.otaUpdates = otaUpdates
     }
@@ -14933,8 +16122,7 @@ public struct ListOutgoingCertificatesInput: Swift.Sendable {
         ascendingOrder: Swift.Bool? = false,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -14965,8 +16153,7 @@ extension IoTClientTypes {
             transferDate: Foundation.Date? = nil,
             transferMessage: Swift.String? = nil,
             transferredTo: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.certificateId = certificateId
             self.creationDate = creationDate
@@ -14987,8 +16174,7 @@ public struct ListOutgoingCertificatesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         outgoingCertificates: [IoTClientTypes.OutgoingCertificate]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.outgoingCertificates = outgoingCertificates
     }
@@ -15003,8 +16189,7 @@ public struct ListPackagesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -15028,8 +16213,7 @@ extension IoTClientTypes {
             defaultVersionName: Swift.String? = nil,
             lastModifiedDate: Foundation.Date? = nil,
             packageName: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.defaultVersionName = defaultVersionName
             self.lastModifiedDate = lastModifiedDate
@@ -15047,8 +16231,7 @@ public struct ListPackagesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packageSummaries: [IoTClientTypes.PackageSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageSummaries = packageSummaries
     }
@@ -15070,8 +16253,7 @@ public struct ListPackageVersionsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         packageName: Swift.String? = nil,
         status: IoTClientTypes.PackageVersionStatus? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.packageName = packageName
@@ -15100,8 +16282,7 @@ extension IoTClientTypes {
             packageName: Swift.String? = nil,
             status: IoTClientTypes.PackageVersionStatus? = nil,
             versionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.lastModifiedDate = lastModifiedDate
             self.packageName = packageName
@@ -15120,8 +16301,7 @@ public struct ListPackageVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packageVersionSummaries: [IoTClientTypes.PackageVersionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageVersionSummaries = packageVersionSummaries
     }
@@ -15140,8 +16320,7 @@ public struct ListPoliciesInput: Swift.Sendable {
         ascendingOrder: Swift.Bool? = false,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -15158,8 +16337,7 @@ public struct ListPoliciesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         policies: [IoTClientTypes.Policy]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.policies = policies
     }
@@ -15182,8 +16360,7 @@ public struct ListPolicyPrincipalsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -15201,8 +16378,7 @@ public struct ListPolicyPrincipalsOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         principals: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.principals = principals
     }
@@ -15216,8 +16392,7 @@ public struct ListPolicyVersionsInput: Swift.Sendable {
 
     public init(
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
     }
 }
@@ -15237,8 +16412,7 @@ extension IoTClientTypes {
             createDate: Foundation.Date? = nil,
             isDefaultVersion: Swift.Bool = false,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
             self.isDefaultVersion = isDefaultVersion
             self.versionId = versionId
@@ -15253,8 +16427,7 @@ public struct ListPolicyVersionsOutput: Swift.Sendable {
 
     public init(
         policyVersions: [IoTClientTypes.PolicyVersion]? = nil
-    )
-    {
+    ) {
         self.policyVersions = policyVersions
     }
 }
@@ -15276,8 +16449,7 @@ public struct ListPrincipalPoliciesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         principal: Swift.String? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -15295,8 +16467,7 @@ public struct ListPrincipalPoliciesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         policies: [IoTClientTypes.Policy]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.policies = policies
     }
@@ -15316,8 +16487,7 @@ public struct ListPrincipalThingsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         principal: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.principal = principal
@@ -15334,10 +16504,82 @@ public struct ListPrincipalThingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         things: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.things = things
+    }
+}
+
+public struct ListPrincipalThingsV2Input: Swift.Sendable {
+    /// The maximum number of results to return in this operation.
+    public var maxResults: Swift.Int?
+    /// To retrieve the next set of results, the nextToken value from a previous response; otherwise null to receive the first set of results.
+    public var nextToken: Swift.String?
+    /// The principal. A principal can be an X.509 certificate or an Amazon Cognito ID.
+    /// This member is required.
+    public var principal: Swift.String?
+    /// The type of the relation you want to filter in the response. If no value is provided in this field, the response will list all things, including both the EXCLUSIVE_THING and NON_EXCLUSIVE_THING attachment types.
+    ///
+    /// * EXCLUSIVE_THING - Attaches the specified principal to the specified thing, exclusively. The thing will be the only thing that’s attached to the principal.
+    ///
+    ///
+    ///
+    ///
+    /// * NON_EXCLUSIVE_THING - Attaches the specified principal to the specified thing. Multiple things can be attached to the principal.
+    public var thingPrincipalType: IoTClientTypes.ThingPrincipalType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        principal: Swift.String? = nil,
+        thingPrincipalType: IoTClientTypes.ThingPrincipalType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.principal = principal
+        self.thingPrincipalType = thingPrincipalType
+    }
+}
+
+extension IoTClientTypes {
+
+    /// An object that represents the thing and the type of relation it has with the principal.
+    public struct PrincipalThingObject: Swift.Sendable {
+        /// The name of the thing.
+        /// This member is required.
+        public var thingName: Swift.String?
+        /// The type of the relation you want to specify when you attach a principal to a thing. The value defaults to NON_EXCLUSIVE_THING.
+        ///
+        /// * EXCLUSIVE_THING - Attaches the specified principal to the specified thing, exclusively. The thing will be the only thing that’s attached to the principal.
+        ///
+        ///
+        ///
+        ///
+        /// * NON_EXCLUSIVE_THING - Attaches the specified principal to the specified thing. Multiple things can be attached to the principal.
+        public var thingPrincipalType: IoTClientTypes.ThingPrincipalType?
+
+        public init(
+            thingName: Swift.String? = nil,
+            thingPrincipalType: IoTClientTypes.ThingPrincipalType? = nil
+        ) {
+            self.thingName = thingName
+            self.thingPrincipalType = thingPrincipalType
+        }
+    }
+}
+
+public struct ListPrincipalThingsV2Output: Swift.Sendable {
+    /// The token to use to get the next set of results, or null if there are no additional results.
+    public var nextToken: Swift.String?
+    /// A list of thingPrincipalObject that represents the principal and the type of relation it has with the thing.
+    public var principalThingObjects: [IoTClientTypes.PrincipalThingObject]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        principalThingObjects: [IoTClientTypes.PrincipalThingObject]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.principalThingObjects = principalThingObjects
     }
 }
 
@@ -15350,8 +16592,7 @@ public struct ListProvisioningTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -15384,8 +16625,7 @@ extension IoTClientTypes {
             templateArn: Swift.String? = nil,
             templateName: Swift.String? = nil,
             type: IoTClientTypes.TemplateType? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.description = description
             self.enabled = enabled
@@ -15406,8 +16646,7 @@ public struct ListProvisioningTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templates: [IoTClientTypes.ProvisioningTemplateSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templates = templates
     }
@@ -15426,8 +16665,7 @@ public struct ListProvisioningTemplateVersionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.templateName = templateName
@@ -15449,8 +16687,7 @@ extension IoTClientTypes {
             creationDate: Foundation.Date? = nil,
             isDefaultVersion: Swift.Bool = false,
             versionId: Swift.Int? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.isDefaultVersion = isDefaultVersion
             self.versionId = versionId
@@ -15467,8 +16704,7 @@ public struct ListProvisioningTemplateVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         versions: [IoTClientTypes.ProvisioningTemplateVersionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.versions = versions
     }
@@ -15487,8 +16723,7 @@ public struct ListRelatedResourcesForAuditFindingInput: Swift.Sendable {
         findingId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingId = findingId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -15504,8 +16739,7 @@ public struct ListRelatedResourcesForAuditFindingOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         relatedResources: [IoTClientTypes.RelatedResource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.relatedResources = relatedResources
     }
@@ -15523,8 +16757,7 @@ public struct ListRoleAliasesInput: Swift.Sendable {
         ascendingOrder: Swift.Bool? = false,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.marker = marker
         self.pageSize = pageSize
@@ -15540,8 +16773,7 @@ public struct ListRoleAliasesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         roleAliases: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.roleAliases = roleAliases
     }
@@ -15596,8 +16828,7 @@ public struct ListSbomValidationResultsInput: Swift.Sendable {
         packageName: Swift.String? = nil,
         validationResult: IoTClientTypes.SbomValidationResult? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.packageName = packageName
@@ -15653,8 +16884,7 @@ extension IoTClientTypes {
             errorMessage: Swift.String? = nil,
             fileName: Swift.String? = nil,
             validationResult: IoTClientTypes.SbomValidationResult? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.fileName = fileName
@@ -15672,8 +16902,7 @@ public struct ListSbomValidationResultsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         validationResultSummaries: [IoTClientTypes.SbomValidationResultSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.validationResultSummaries = validationResultSummaries
     }
@@ -15688,8 +16917,7 @@ public struct ListScheduledAuditsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -15716,8 +16944,7 @@ extension IoTClientTypes {
             frequency: IoTClientTypes.AuditFrequency? = nil,
             scheduledAuditArn: Swift.String? = nil,
             scheduledAuditName: Swift.String? = nil
-        )
-        {
+        ) {
             self.dayOfMonth = dayOfMonth
             self.dayOfWeek = dayOfWeek
             self.frequency = frequency
@@ -15736,8 +16963,7 @@ public struct ListScheduledAuditsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scheduledAudits: [IoTClientTypes.ScheduledAuditMetadata]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scheduledAudits = scheduledAudits
     }
@@ -15758,8 +16984,7 @@ public struct ListSecurityProfilesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         metricName: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dimensionName = dimensionName
         self.maxResults = maxResults
         self.metricName = metricName
@@ -15781,8 +17006,7 @@ extension IoTClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -15798,8 +17022,7 @@ public struct ListSecurityProfilesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         securityProfileIdentifiers: [IoTClientTypes.SecurityProfileIdentifier]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.securityProfileIdentifiers = securityProfileIdentifiers
     }
@@ -15821,8 +17044,7 @@ public struct ListSecurityProfilesForTargetInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         recursive: Swift.Bool? = false,
         securityProfileTargetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.recursive = recursive
@@ -15840,8 +17062,7 @@ extension IoTClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -15859,8 +17080,7 @@ extension IoTClientTypes {
         public init(
             securityProfileIdentifier: IoTClientTypes.SecurityProfileIdentifier? = nil,
             target: IoTClientTypes.SecurityProfileTarget? = nil
-        )
-        {
+        ) {
             self.securityProfileIdentifier = securityProfileIdentifier
             self.target = target
         }
@@ -15876,8 +17096,7 @@ public struct ListSecurityProfilesForTargetOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         securityProfileTargetMappings: [IoTClientTypes.SecurityProfileTargetMapping]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.securityProfileTargetMappings = securityProfileTargetMappings
     }
@@ -15895,8 +17114,7 @@ public struct ListStreamsInput: Swift.Sendable {
         ascendingOrder: Swift.Bool? = false,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ascendingOrder = ascendingOrder
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -15921,8 +17139,7 @@ extension IoTClientTypes {
             streamArn: Swift.String? = nil,
             streamId: Swift.String? = nil,
             streamVersion: Swift.Int? = nil
-        )
-        {
+        ) {
             self.description = description
             self.streamArn = streamArn
             self.streamId = streamId
@@ -15940,8 +17157,7 @@ public struct ListStreamsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         streams: [IoTClientTypes.StreamSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.streams = streams
     }
@@ -15957,8 +17173,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceArn = resourceArn
     }
@@ -15973,8 +17188,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -15993,8 +17207,7 @@ public struct ListTargetsForPolicyInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.pageSize = pageSize
         self.policyName = policyName
@@ -16010,8 +17223,7 @@ public struct ListTargetsForPolicyOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         targets: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.targets = targets
     }
@@ -16030,8 +17242,7 @@ public struct ListTargetsForSecurityProfileInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         securityProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.securityProfileName = securityProfileName
@@ -16047,8 +17258,7 @@ public struct ListTargetsForSecurityProfileOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         securityProfileTargets: [IoTClientTypes.SecurityProfileTarget]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.securityProfileTargets = securityProfileTargets
     }
@@ -16072,8 +17282,7 @@ public struct ListThingGroupsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         parentGroup: Swift.String? = nil,
         recursive: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.namePrefixFilter = namePrefixFilter
         self.nextToken = nextToken
@@ -16091,8 +17300,7 @@ public struct ListThingGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         thingGroups: [IoTClientTypes.GroupNameAndArn]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.thingGroups = thingGroups
     }
@@ -16111,8 +17319,7 @@ public struct ListThingGroupsForThingInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.thingName = thingName
@@ -16128,8 +17335,7 @@ public struct ListThingGroupsForThingOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         thingGroups: [IoTClientTypes.GroupNameAndArn]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.thingGroups = thingGroups
     }
@@ -16149,8 +17355,7 @@ public struct ListThingPrincipalsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.thingName = thingName
@@ -16167,10 +17372,82 @@ public struct ListThingPrincipalsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         principals: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.principals = principals
+    }
+}
+
+public struct ListThingPrincipalsV2Input: Swift.Sendable {
+    /// The maximum number of results to return in this operation.
+    public var maxResults: Swift.Int?
+    /// To retrieve the next set of results, the nextToken value from a previous response; otherwise null to receive the first set of results.
+    public var nextToken: Swift.String?
+    /// The name of the thing.
+    /// This member is required.
+    public var thingName: Swift.String?
+    /// The type of the relation you want to filter in the response. If no value is provided in this field, the response will list all principals, including both the EXCLUSIVE_THING and NON_EXCLUSIVE_THING attachment types.
+    ///
+    /// * EXCLUSIVE_THING - Attaches the specified principal to the specified thing, exclusively. The thing will be the only thing that’s attached to the principal.
+    ///
+    ///
+    ///
+    ///
+    /// * NON_EXCLUSIVE_THING - Attaches the specified principal to the specified thing. Multiple things can be attached to the principal.
+    public var thingPrincipalType: IoTClientTypes.ThingPrincipalType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        thingName: Swift.String? = nil,
+        thingPrincipalType: IoTClientTypes.ThingPrincipalType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.thingName = thingName
+        self.thingPrincipalType = thingPrincipalType
+    }
+}
+
+extension IoTClientTypes {
+
+    /// An object that represents the principal and the type of relation it has with the thing.
+    public struct ThingPrincipalObject: Swift.Sendable {
+        /// The principal of the thing principal object.
+        /// This member is required.
+        public var principal: Swift.String?
+        /// The type of the relation you want to specify when you attach a principal to a thing. The value defaults to NON_EXCLUSIVE_THING.
+        ///
+        /// * EXCLUSIVE_THING - Attaches the specified principal to the specified thing, exclusively. The thing will be the only thing that’s attached to the principal.
+        ///
+        ///
+        ///
+        ///
+        /// * NON_EXCLUSIVE_THING - Attaches the specified principal to the specified thing. Multiple things can be attached to the principal.
+        public var thingPrincipalType: IoTClientTypes.ThingPrincipalType?
+
+        public init(
+            principal: Swift.String? = nil,
+            thingPrincipalType: IoTClientTypes.ThingPrincipalType? = nil
+        ) {
+            self.principal = principal
+            self.thingPrincipalType = thingPrincipalType
+        }
+    }
+}
+
+public struct ListThingPrincipalsV2Output: Swift.Sendable {
+    /// The token to use to get the next set of results, or null if there are no additional results.
+    public var nextToken: Swift.String?
+    /// A list of thingPrincipalObject that represents the principal and the type of relation it has with the thing.
+    public var thingPrincipalObjects: [IoTClientTypes.ThingPrincipalObject]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        thingPrincipalObjects: [IoTClientTypes.ThingPrincipalObject]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.thingPrincipalObjects = thingPrincipalObjects
     }
 }
 
@@ -16220,8 +17497,7 @@ public struct ListThingRegistrationTaskReportsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         reportType: IoTClientTypes.ReportType? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.reportType = reportType
@@ -16241,8 +17517,7 @@ public struct ListThingRegistrationTaskReportsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         reportType: IoTClientTypes.ReportType? = nil,
         resourceLinks: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reportType = reportType
         self.resourceLinks = resourceLinks
@@ -16261,8 +17536,7 @@ public struct ListThingRegistrationTasksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         status: IoTClientTypes.Status? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.status = status
@@ -16278,8 +17552,7 @@ public struct ListThingRegistrationTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         taskIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.taskIds = taskIds
     }
@@ -16307,8 +17580,7 @@ public struct ListThingsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         thingTypeName: Swift.String? = nil,
         usePrefixAttributeValue: Swift.Bool? = false
-    )
-    {
+    ) {
         self.attributeName = attributeName
         self.attributeValue = attributeValue
         self.maxResults = maxResults
@@ -16339,8 +17611,7 @@ extension IoTClientTypes {
             thingName: Swift.String? = nil,
             thingTypeName: Swift.String? = nil,
             version: Swift.Int = 0
-        )
-        {
+        ) {
             self.attributes = attributes
             self.thingArn = thingArn
             self.thingName = thingName
@@ -16360,8 +17631,7 @@ public struct ListThingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         things: [IoTClientTypes.ThingAttribute]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.things = things
     }
@@ -16380,8 +17650,7 @@ public struct ListThingsInBillingGroupInput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupName = billingGroupName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -16397,8 +17666,7 @@ public struct ListThingsInBillingGroupOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         things: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.things = things
     }
@@ -16420,8 +17688,7 @@ public struct ListThingsInThingGroupInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         recursive: Swift.Bool? = false,
         thingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.recursive = recursive
@@ -16438,8 +17705,7 @@ public struct ListThingsInThingGroupOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         things: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.things = things
     }
@@ -16458,8 +17724,7 @@ public struct ListThingTypesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         thingTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.thingTypeName = thingTypeName
@@ -16484,8 +17749,7 @@ extension IoTClientTypes {
             thingTypeMetadata: IoTClientTypes.ThingTypeMetadata? = nil,
             thingTypeName: Swift.String? = nil,
             thingTypeProperties: IoTClientTypes.ThingTypeProperties? = nil
-        )
-        {
+        ) {
             self.thingTypeArn = thingTypeArn
             self.thingTypeMetadata = thingTypeMetadata
             self.thingTypeName = thingTypeName
@@ -16504,8 +17768,7 @@ public struct ListThingTypesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         thingTypes: [IoTClientTypes.ThingTypeDefinition]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.thingTypes = thingTypes
     }
@@ -16520,8 +17783,7 @@ public struct ListTopicRuleDestinationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -16536,9 +17798,39 @@ extension IoTClientTypes {
 
         public init(
             confirmationUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.confirmationUrl = confirmationUrl
+        }
+    }
+}
+
+extension IoTClientTypes {
+
+    /// A summary of an InfluxDB topic rule destination, as returned by ListTopicRuleDestinations. For the full set of destination properties, see InfluxDBDestinationProperties.
+    public struct InfluxDBDestinationSummary: Swift.Sendable {
+        /// The URL of the InfluxDB instance that the destination writes to.
+        public var endpoint: Swift.String?
+        /// The major version of the InfluxDB instance. Valid values are V2 and V3.
+        public var influxDBVersion: IoTClientTypes.InfluxDBVersion?
+        /// The ARN or name of the Amazon Web Services Secrets Manager secret that contains the InfluxDB API token.
+        public var secretId: Swift.String?
+        /// The key that is read from the secret value when the secret contains a JSON object.
+        public var secretKey: Swift.String?
+        /// The type of the secret that contains the InfluxDB API token. Valid values are SecretString and SecretBinary.
+        public var secretType: IoTClientTypes.InfluxDBSecretType?
+
+        public init(
+            endpoint: Swift.String? = nil,
+            influxDBVersion: IoTClientTypes.InfluxDBVersion? = nil,
+            secretId: Swift.String? = nil,
+            secretKey: Swift.String? = nil,
+            secretType: IoTClientTypes.InfluxDBSecretType? = nil
+        ) {
+            self.endpoint = endpoint
+            self.influxDBVersion = influxDBVersion
+            self.secretId = secretId
+            self.secretKey = secretKey
+            self.secretType = secretType
         }
     }
 }
@@ -16561,8 +17853,7 @@ extension IoTClientTypes {
             securityGroups: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.securityGroups = securityGroups
             self.subnetIds = subnetIds
@@ -16581,6 +17872,8 @@ extension IoTClientTypes {
         public var createdAt: Foundation.Date?
         /// Information about the HTTP URL.
         public var httpUrlSummary: IoTClientTypes.HttpUrlDestinationSummary?
+        /// A summary of an InfluxDB topic rule destination, as returned by ListTopicRuleDestinations.
+        public var influxDBSummary: IoTClientTypes.InfluxDBDestinationSummary?
         /// The date and time when the topic rule destination was last updated.
         public var lastUpdatedAt: Foundation.Date?
         /// The status of the topic rule destination. Valid values are: IN_PROGRESS A topic rule destination was created but has not been confirmed. You can set status to IN_PROGRESS by calling UpdateTopicRuleDestination. Calling UpdateTopicRuleDestination causes a new confirmation challenge to be sent to your confirmation endpoint. ENABLED Confirmation was completed, and traffic to this destination is allowed. You can set status to DISABLED by calling UpdateTopicRuleDestination. DISABLED Confirmation was completed, and traffic to this destination is not allowed. You can set status to ENABLED by calling UpdateTopicRuleDestination. ERROR Confirmation could not be completed, for example if the confirmation timed out. You can call GetTopicRuleDestination for details about the error. You can set status to IN_PROGRESS by calling UpdateTopicRuleDestination. Calling UpdateTopicRuleDestination causes a new confirmation challenge to be sent to your confirmation endpoint.
@@ -16594,15 +17887,16 @@ extension IoTClientTypes {
             arn: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             httpUrlSummary: IoTClientTypes.HttpUrlDestinationSummary? = nil,
+            influxDBSummary: IoTClientTypes.InfluxDBDestinationSummary? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             status: IoTClientTypes.TopicRuleDestinationStatus? = nil,
             statusReason: Swift.String? = nil,
             vpcDestinationSummary: IoTClientTypes.VpcDestinationSummary? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.httpUrlSummary = httpUrlSummary
+            self.influxDBSummary = influxDBSummary
             self.lastUpdatedAt = lastUpdatedAt
             self.status = status
             self.statusReason = statusReason
@@ -16620,8 +17914,7 @@ public struct ListTopicRuleDestinationsOutput: Swift.Sendable {
     public init(
         destinationSummaries: [IoTClientTypes.TopicRuleDestinationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationSummaries = destinationSummaries
         self.nextToken = nextToken
     }
@@ -16643,8 +17936,7 @@ public struct ListTopicRulesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         ruleDisabled: Swift.Bool? = nil,
         topic: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.ruleDisabled = ruleDisabled
@@ -16673,8 +17965,7 @@ extension IoTClientTypes {
             ruleDisabled: Swift.Bool? = nil,
             ruleName: Swift.String? = nil,
             topicPattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.ruleArn = ruleArn
             self.ruleDisabled = ruleDisabled
@@ -16694,8 +17985,7 @@ public struct ListTopicRulesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         rules: [IoTClientTypes.TopicRuleListItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.rules = rules
     }
@@ -16706,15 +17996,14 @@ public struct ListV2LoggingLevelsInput: Swift.Sendable {
     public var maxResults: Swift.Int?
     /// To retrieve the next set of results, the nextToken value from a previous response; otherwise null to receive the first set of results.
     public var nextToken: Swift.String?
-    /// The type of resource for which you are configuring logging. Must be THING_Group.
+    /// The type of resource for which you are configuring logging. Must be DEFAULT, THING_GROUP, CLIENT_ID, SOURCE_IP, or PRINCIPAL_ID.
     public var targetType: IoTClientTypes.LogTargetType?
 
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         targetType: IoTClientTypes.LogTargetType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.targetType = targetType
@@ -16734,8 +18023,7 @@ extension IoTClientTypes {
         public init(
             targetName: Swift.String? = nil,
             targetType: IoTClientTypes.LogTargetType? = nil
-        )
-        {
+        ) {
             self.targetName = targetName
             self.targetType = targetType
         }
@@ -16754,8 +18042,7 @@ extension IoTClientTypes {
         public init(
             logLevel: IoTClientTypes.LogLevel? = nil,
             logTarget: IoTClientTypes.LogTarget? = nil
-        )
-        {
+        ) {
             self.logLevel = logLevel
             self.logTarget = logTarget
         }
@@ -16771,8 +18058,7 @@ public struct ListV2LoggingLevelsOutput: Swift.Sendable {
     public init(
         logTargetConfigurations: [IoTClientTypes.LogTargetConfiguration]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.logTargetConfigurations = logTargetConfigurations
         self.nextToken = nextToken
     }
@@ -16810,8 +18096,7 @@ public struct ListViolationEventsInput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         thingName: Swift.String? = nil,
         verificationState: IoTClientTypes.VerificationState? = nil
-    )
-    {
+    ) {
         self.behaviorCriteriaType = behaviorCriteriaType
         self.endTime = endTime
         self.listSuppressedAlerts = listSuppressedAlerts
@@ -16892,8 +18177,7 @@ extension IoTClientTypes {
             violationEventTime: Foundation.Date? = nil,
             violationEventType: IoTClientTypes.ViolationEventType? = nil,
             violationId: Swift.String? = nil
-        )
-        {
+        ) {
             self.behavior = behavior
             self.metricValue = metricValue
             self.securityProfileName = securityProfileName
@@ -16917,8 +18201,7 @@ public struct ListViolationEventsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         violationEvents: [IoTClientTypes.ViolationEvent]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.violationEvents = violationEvents
     }
@@ -16938,8 +18221,7 @@ public struct PutVerificationStateOnViolationInput: Swift.Sendable {
         verificationState: IoTClientTypes.VerificationState? = nil,
         verificationStateDescription: Swift.String? = nil,
         violationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.verificationState = verificationState
         self.verificationStateDescription = verificationStateDescription
         self.violationId = violationId
@@ -16952,9 +18234,9 @@ public struct PutVerificationStateOnViolationOutput: Swift.Sendable {
 }
 
 /// The registration code is invalid.
-public struct RegistrationCodeValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RegistrationCodeValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Additional information about the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -16964,14 +18246,13 @@ public struct RegistrationCodeValidationException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -17002,8 +18283,7 @@ public struct RegisterCACertificateInput: Swift.Sendable {
         setAsActive: Swift.Bool? = false,
         tags: [IoTClientTypes.Tag]? = nil,
         verificationCertificate: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowAutoRegistration = allowAutoRegistration
         self.caCertificate = caCertificate
         self.certificateMode = certificateMode
@@ -17024,17 +18304,16 @@ public struct RegisterCACertificateOutput: Swift.Sendable {
     public init(
         certificateArn: Swift.String? = nil,
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateId = certificateId
     }
 }
 
 /// Unable to verify the CA certificate used to sign the device certificate you are attempting to register. This is happens when you have registered more than one CA certificate that has the same subject field and public key.
-public struct CertificateConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CertificateConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -17044,14 +18323,13 @@ public struct CertificateConflictException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -17074,8 +18352,7 @@ public struct RegisterCertificateInput: Swift.Sendable {
         certificatePem: Swift.String? = nil,
         setAsActive: Swift.Bool? = nil,
         status: IoTClientTypes.CertificateStatus? = nil
-    )
-    {
+    ) {
         self.caCertificatePem = caCertificatePem
         self.certificatePem = certificatePem
         self.setAsActive = setAsActive
@@ -17093,8 +18370,7 @@ public struct RegisterCertificateOutput: Swift.Sendable {
     public init(
         certificateArn: Swift.String? = nil,
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateId = certificateId
     }
@@ -17110,8 +18386,7 @@ public struct RegisterCertificateWithoutCAInput: Swift.Sendable {
     public init(
         certificatePem: Swift.String? = nil,
         status: IoTClientTypes.CertificateStatus? = nil
-    )
-    {
+    ) {
         self.certificatePem = certificatePem
         self.status = status
     }
@@ -17126,17 +18401,16 @@ public struct RegisterCertificateWithoutCAOutput: Swift.Sendable {
     public init(
         certificateArn: Swift.String? = nil,
         certificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateId = certificateId
     }
 }
 
 /// The resource registration failed.
-public struct ResourceRegistrationFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceRegistrationFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -17146,14 +18420,13 @@ public struct ResourceRegistrationFailureException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -17168,8 +18441,7 @@ public struct RegisterThingInput: Swift.Sendable {
     public init(
         parameters: [Swift.String: Swift.String]? = nil,
         templateBody: Swift.String? = nil
-    )
-    {
+    ) {
         self.parameters = parameters
         self.templateBody = templateBody
     }
@@ -17184,8 +18456,7 @@ public struct RegisterThingOutput: Swift.Sendable {
     public init(
         certificatePem: Swift.String? = nil,
         resourceArns: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.certificatePem = certificatePem
         self.resourceArns = resourceArns
     }
@@ -17202,8 +18473,7 @@ public struct RejectCertificateTransferInput: Swift.Sendable {
     public init(
         certificateId: Swift.String? = nil,
         rejectReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.rejectReason = rejectReason
     }
@@ -17224,8 +18494,7 @@ public struct RemoveThingFromBillingGroupInput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         thingArn: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupArn = billingGroupArn
         self.billingGroupName = billingGroupName
         self.thingArn = thingArn
@@ -17253,8 +18522,7 @@ public struct RemoveThingFromThingGroupInput: Swift.Sendable {
         thingGroupArn: Swift.String? = nil,
         thingGroupName: Swift.String? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.thingArn = thingArn
         self.thingGroupArn = thingGroupArn
         self.thingGroupName = thingGroupName
@@ -17279,8 +18547,7 @@ public struct ReplaceTopicRuleInput: Swift.Sendable {
     public init(
         ruleName: Swift.String? = nil,
         topicRulePayload: IoTClientTypes.TopicRulePayload? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
         self.topicRulePayload = topicRulePayload
     }
@@ -17305,8 +18572,7 @@ public struct SearchIndexInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         queryString: Swift.String? = nil,
         queryVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -17336,8 +18602,7 @@ extension IoTClientTypes {
             thingGroupDescription: Swift.String? = nil,
             thingGroupId: Swift.String? = nil,
             thingGroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.parentGroupNames = parentGroupNames
             self.thingGroupDescription = thingGroupDescription
@@ -17351,21 +18616,36 @@ extension IoTClientTypes {
 
     /// The connectivity status of the thing.
     public struct ThingConnectivity: Swift.Sendable {
+        /// Indicates whether the client is using a clean session. Returns true for clean sessions.
+        public var cleanSession: Swift.Bool?
+        /// The unique identifier of the MQTT client.
+        public var clientId: Swift.String?
         /// True if the thing is connected to the Amazon Web Services IoT Core service; false if it is not connected.
         public var connected: Swift.Bool?
-        /// The reason why the client is disconnected. If the thing has been disconnected for approximately an hour, the disconnectReason value might be missing.
+        /// The reason that the client is disconnected.
         public var disconnectReason: Swift.String?
-        /// The epoch time (in milliseconds) when the thing last connected or disconnected. If the thing has been disconnected for approximately an hour, the time value might be missing.
+        /// The keep-alive interval in seconds that the client specified when establishing the connection.
+        public var keepAliveDuration: Swift.Int?
+        /// The session expiry interval in seconds for the MQTT client connection. This value indicates how long the session will remain active after the client disconnects.
+        public var sessionExpiry: Swift.Int?
+        /// The epoch time (in milliseconds) when the thing last connected or disconnected.
         public var timestamp: Swift.Int?
 
         public init(
+            cleanSession: Swift.Bool? = nil,
+            clientId: Swift.String? = nil,
             connected: Swift.Bool? = nil,
             disconnectReason: Swift.String? = nil,
+            keepAliveDuration: Swift.Int? = nil,
+            sessionExpiry: Swift.Int? = nil,
             timestamp: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.cleanSession = cleanSession
+            self.clientId = clientId
             self.connected = connected
             self.disconnectReason = disconnectReason
+            self.keepAliveDuration = keepAliveDuration
+            self.sessionExpiry = sessionExpiry
             self.timestamp = timestamp
         }
     }
@@ -17401,8 +18681,7 @@ extension IoTClientTypes {
             thingId: Swift.String? = nil,
             thingName: Swift.String? = nil,
             thingTypeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.connectivity = connectivity
             self.deviceDefender = deviceDefender
@@ -17427,8 +18706,7 @@ public struct SearchIndexOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         thingGroups: [IoTClientTypes.ThingGroupDocument]? = nil,
         things: [IoTClientTypes.ThingDocument]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.thingGroups = thingGroups
         self.things = things
@@ -17442,8 +18720,7 @@ public struct SetDefaultAuthorizerInput: Swift.Sendable {
 
     public init(
         authorizerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerName = authorizerName
     }
 }
@@ -17457,8 +18734,7 @@ public struct SetDefaultAuthorizerOutput: Swift.Sendable {
     public init(
         authorizerArn: Swift.String? = nil,
         authorizerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerArn = authorizerArn
         self.authorizerName = authorizerName
     }
@@ -17476,8 +18752,7 @@ public struct SetDefaultPolicyVersionInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         policyVersionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.policyVersionId = policyVersionId
     }
@@ -17496,8 +18771,7 @@ extension IoTClientTypes {
         public init(
             logLevel: IoTClientTypes.LogLevel? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.logLevel = logLevel
             self.roleArn = roleArn
         }
@@ -17512,8 +18786,7 @@ public struct SetLoggingOptionsInput: Swift.Sendable {
 
     public init(
         loggingOptionsPayload: IoTClientTypes.LoggingOptionsPayload? = nil
-    )
-    {
+    ) {
         self.loggingOptionsPayload = loggingOptionsPayload
     }
 }
@@ -17529,8 +18802,7 @@ public struct SetV2LoggingLevelInput: Swift.Sendable {
     public init(
         logLevel: IoTClientTypes.LogLevel? = nil,
         logTarget: IoTClientTypes.LogTarget? = nil
-    )
-    {
+    ) {
         self.logLevel = logLevel
         self.logTarget = logTarget
     }
@@ -17541,25 +18813,28 @@ public struct SetV2LoggingOptionsInput: Swift.Sendable {
     public var defaultLogLevel: IoTClientTypes.LogLevel?
     /// If true all logs are disabled. The default is false.
     public var disableAllLogs: Swift.Bool?
+    /// The list of event configurations that override account-level logging.
+    public var eventConfigurations: [IoTClientTypes.LogEventConfiguration]?
     /// The ARN of the role that allows IoT to write to Cloudwatch logs.
     public var roleArn: Swift.String?
 
     public init(
         defaultLogLevel: IoTClientTypes.LogLevel? = nil,
         disableAllLogs: Swift.Bool? = false,
+        eventConfigurations: [IoTClientTypes.LogEventConfiguration]? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultLogLevel = defaultLogLevel
         self.disableAllLogs = disableAllLogs
+        self.eventConfigurations = eventConfigurations
         self.roleArn = roleArn
     }
 }
 
 /// This exception occurs if you attempt to start a task with the same task-id as an existing task but with a different clientRequestToken.
-public struct TaskAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TaskAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -17568,14 +18843,13 @@ public struct TaskAlreadyExistsException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -17599,8 +18873,7 @@ public struct StartAuditMitigationActionsTaskInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         target: IoTClientTypes.AuditMitigationActionsTaskTarget? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditCheckToActionsMapping = auditCheckToActionsMapping
         self.clientRequestToken = clientRequestToken
         self.target = target
@@ -17614,8 +18887,7 @@ public struct StartAuditMitigationActionsTaskOutput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -17648,8 +18920,7 @@ public struct StartDetectMitigationActionsTaskInput: Swift.Sendable {
         target: IoTClientTypes.DetectMitigationActionsTaskTarget? = nil,
         taskId: Swift.String? = nil,
         violationEventOccurrenceRange: IoTClientTypes.ViolationEventOccurrenceRange? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.clientRequestToken = clientRequestToken
         self.includeOnlyActiveViolations = includeOnlyActiveViolations
@@ -17666,8 +18937,7 @@ public struct StartDetectMitigationActionsTaskOutput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -17679,8 +18949,7 @@ public struct StartOnDemandAuditTaskInput: Swift.Sendable {
 
     public init(
         targetCheckNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.targetCheckNames = targetCheckNames
     }
 }
@@ -17691,8 +18960,7 @@ public struct StartOnDemandAuditTaskOutput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -17716,8 +18984,7 @@ public struct StartThingRegistrationTaskInput: Swift.Sendable {
         inputFileKey: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         templateBody: Swift.String? = nil
-    )
-    {
+    ) {
         self.inputFileBucket = inputFileBucket
         self.inputFileKey = inputFileKey
         self.roleArn = roleArn
@@ -17731,8 +18998,7 @@ public struct StartThingRegistrationTaskOutput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -17744,8 +19010,7 @@ public struct StopThingRegistrationTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -17766,8 +19031,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [IoTClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -17790,7 +19054,7 @@ public struct TestAuthorizationInput: Swift.Sendable {
     public var policyNamesToAdd: [Swift.String]?
     /// When testing custom authorization, the policies specified here are treated as if they are not attached to the principal being authorized.
     public var policyNamesToSkip: [Swift.String]?
-    /// The principal. Valid principals are CertificateArn (arn:aws:iot:region:accountId:cert/certificateId), thingGroupArn (arn:aws:iot:region:accountId:thinggroup/groupName) and CognitoId (region:id).
+    /// The principal. Valid principals are CertificateArn (arn:aws:iot:region:accountId:cert/certificateId) and CognitoId (region:id).
     public var principal: Swift.String?
 
     public init(
@@ -17800,8 +19064,7 @@ public struct TestAuthorizationInput: Swift.Sendable {
         policyNamesToAdd: [Swift.String]? = nil,
         policyNamesToSkip: [Swift.String]? = nil,
         principal: Swift.String? = nil
-    )
-    {
+    ) {
         self.authInfos = authInfos
         self.clientId = clientId
         self.cognitoIdentityPoolId = cognitoIdentityPoolId
@@ -17817,16 +19080,15 @@ public struct TestAuthorizationOutput: Swift.Sendable {
 
     public init(
         authResults: [IoTClientTypes.AuthResult]? = nil
-    )
-    {
+    ) {
         self.authResults = authResults
     }
 }
 
 /// The response is invalid.
-public struct InvalidResponseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidResponseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -17836,14 +19098,13 @@ public struct InvalidResponseException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -17860,8 +19121,7 @@ extension IoTClientTypes {
         public init(
             headers: [Swift.String: Swift.String]? = nil,
             queryString: Swift.String? = nil
-        )
-        {
+        ) {
             self.headers = headers
             self.queryString = queryString
         }
@@ -17883,8 +19143,7 @@ extension IoTClientTypes {
             clientId: Swift.String? = nil,
             password: Foundation.Data? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.password = password
             self.username = username
@@ -17901,8 +19160,7 @@ extension IoTClientTypes {
 
         public init(
             serverName: Swift.String? = nil
-        )
-        {
+        ) {
             self.serverName = serverName
         }
     }
@@ -17930,8 +19188,7 @@ public struct TestInvokeAuthorizerInput: Swift.Sendable {
         tlsContext: IoTClientTypes.TlsContext? = nil,
         token: Swift.String? = nil,
         tokenSignature: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerName = authorizerName
         self.httpContext = httpContext
         self.mqttContext = mqttContext
@@ -17959,8 +19216,7 @@ public struct TestInvokeAuthorizerOutput: Swift.Sendable {
         policyDocuments: [Swift.String]? = nil,
         principalId: Swift.String? = nil,
         refreshAfterInSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.disconnectAfterInSeconds = disconnectAfterInSeconds
         self.isAuthenticated = isAuthenticated
         self.policyDocuments = policyDocuments
@@ -17970,9 +19226,9 @@ public struct TestInvokeAuthorizerOutput: Swift.Sendable {
 }
 
 /// You can't transfer the certificate because authorization policies are still attached.
-public struct TransferConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TransferConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The message for the exception.
         public internal(set) var message: Swift.String? = nil
     }
@@ -17982,14 +19238,13 @@ public struct TransferConflictException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -18009,8 +19264,7 @@ public struct TransferCertificateInput: Swift.Sendable {
         certificateId: Swift.String? = nil,
         targetAwsAccount: Swift.String? = nil,
         transferMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.targetAwsAccount = targetAwsAccount
         self.transferMessage = transferMessage
@@ -18024,8 +19278,7 @@ public struct TransferCertificateOutput: Swift.Sendable {
 
     public init(
         transferredCertificateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.transferredCertificateArn = transferredCertificateArn
     }
 }
@@ -18041,8 +19294,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -18065,8 +19317,7 @@ public struct UpdateAccountAuditConfigurationInput: Swift.Sendable {
         auditCheckConfigurations: [Swift.String: IoTClientTypes.AuditCheckConfiguration]? = nil,
         auditNotificationTargetConfigurations: [Swift.String: IoTClientTypes.AuditNotificationTarget]? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditCheckConfigurations = auditCheckConfigurations
         self.auditNotificationTargetConfigurations = auditNotificationTargetConfigurations
         self.roleArn = roleArn
@@ -18098,8 +19349,7 @@ public struct UpdateAuditSuppressionInput: Swift.Sendable {
         expirationDate: Foundation.Date? = nil,
         resourceIdentifier: IoTClientTypes.ResourceIdentifier? = nil,
         suppressIndefinitely: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.checkName = checkName
         self.description = description
         self.expirationDate = expirationDate
@@ -18135,8 +19385,7 @@ public struct UpdateAuthorizerInput: Swift.Sendable {
         status: IoTClientTypes.AuthorizerStatus? = nil,
         tokenKeyName: Swift.String? = nil,
         tokenSigningPublicKeys: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.authorizerFunctionArn = authorizerFunctionArn
         self.authorizerName = authorizerName
         self.enableCachingForHttp = enableCachingForHttp
@@ -18155,8 +19404,7 @@ public struct UpdateAuthorizerOutput: Swift.Sendable {
     public init(
         authorizerArn: Swift.String? = nil,
         authorizerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerArn = authorizerArn
         self.authorizerName = authorizerName
     }
@@ -18176,8 +19424,7 @@ public struct UpdateBillingGroupInput: Swift.Sendable {
         billingGroupName: Swift.String? = nil,
         billingGroupProperties: IoTClientTypes.BillingGroupProperties? = nil,
         expectedVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.billingGroupName = billingGroupName
         self.billingGroupProperties = billingGroupProperties
         self.expectedVersion = expectedVersion
@@ -18190,8 +19437,7 @@ public struct UpdateBillingGroupOutput: Swift.Sendable {
 
     public init(
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.version = version
     }
 }
@@ -18216,8 +19462,7 @@ public struct UpdateCACertificateInput: Swift.Sendable {
         newStatus: IoTClientTypes.CACertificateStatus? = nil,
         registrationConfig: IoTClientTypes.RegistrationConfig? = nil,
         removeAutoRegistration: Swift.Bool? = false
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.newAutoRegistrationStatus = newAutoRegistrationStatus
         self.newStatus = newStatus
@@ -18238,8 +19483,7 @@ public struct UpdateCertificateInput: Swift.Sendable {
     public init(
         certificateId: Swift.String? = nil,
         newStatus: IoTClientTypes.CertificateStatus? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.newStatus = newStatus
     }
@@ -18258,8 +19502,7 @@ public struct UpdateCertificateProviderInput: Swift.Sendable {
         accountDefaultForOperations: [IoTClientTypes.CertificateProviderOperation]? = nil,
         certificateProviderName: Swift.String? = nil,
         lambdaFunctionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountDefaultForOperations = accountDefaultForOperations
         self.certificateProviderName = certificateProviderName
         self.lambdaFunctionArn = lambdaFunctionArn
@@ -18275,10 +19518,60 @@ public struct UpdateCertificateProviderOutput: Swift.Sendable {
     public init(
         certificateProviderArn: Swift.String? = nil,
         certificateProviderName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateProviderArn = certificateProviderArn
         self.certificateProviderName = certificateProviderName
+    }
+}
+
+public struct UpdateCommandInput: Swift.Sendable {
+    /// The unique identifier of the command to be updated.
+    /// This member is required.
+    public var commandId: Swift.String?
+    /// A boolean that you can use to specify whether to deprecate a command.
+    public var deprecated: Swift.Bool?
+    /// A short text description of the command.
+    public var description: Swift.String?
+    /// The new user-friendly name to use in the console for the command.
+    public var displayName: Swift.String?
+
+    public init(
+        commandId: Swift.String? = nil,
+        deprecated: Swift.Bool? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil
+    ) {
+        self.commandId = commandId
+        self.deprecated = deprecated
+        self.description = description
+        self.displayName = displayName
+    }
+}
+
+public struct UpdateCommandOutput: Swift.Sendable {
+    /// The unique identifier of the command.
+    public var commandId: Swift.String?
+    /// The boolean that indicates whether the command was deprecated.
+    public var deprecated: Swift.Bool?
+    /// The updated text description of the command.
+    public var description: Swift.String?
+    /// The updated user-friendly display name in the console for the command.
+    public var displayName: Swift.String?
+    /// The date and time (epoch timestamp in seconds) when the command was last updated.
+    public var lastUpdatedAt: Foundation.Date?
+
+    public init(
+        commandId: Swift.String? = nil,
+        deprecated: Swift.Bool? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil
+    ) {
+        self.commandId = commandId
+        self.deprecated = deprecated
+        self.description = description
+        self.displayName = displayName
+        self.lastUpdatedAt = lastUpdatedAt
     }
 }
 
@@ -18293,8 +19586,7 @@ public struct UpdateCustomMetricInput: Swift.Sendable {
     public init(
         displayName: Swift.String? = nil,
         metricName: Swift.String? = nil
-    )
-    {
+    ) {
         self.displayName = displayName
         self.metricName = metricName
     }
@@ -18321,8 +19613,7 @@ public struct UpdateCustomMetricOutput: Swift.Sendable {
         metricArn: Swift.String? = nil,
         metricName: Swift.String? = nil,
         metricType: IoTClientTypes.CustomMetricType? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.displayName = displayName
         self.lastModifiedDate = lastModifiedDate
@@ -18343,8 +19634,7 @@ public struct UpdateDimensionInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         stringValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.stringValues = stringValues
     }
@@ -18371,8 +19661,7 @@ public struct UpdateDimensionOutput: Swift.Sendable {
         name: Swift.String? = nil,
         stringValues: [Swift.String]? = nil,
         type: IoTClientTypes.DimensionType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationDate = creationDate
         self.lastModifiedDate = lastModifiedDate
@@ -18452,8 +19741,7 @@ public struct UpdateDomainConfigurationInput: Swift.Sendable {
         removeAuthorizerConfig: Swift.Bool? = false,
         serverCertificateConfig: IoTClientTypes.ServerCertificateConfig? = nil,
         tlsConfig: IoTClientTypes.TlsConfig? = nil
-    )
-    {
+    ) {
         self.applicationProtocol = applicationProtocol
         self.authenticationType = authenticationType
         self.authorizerConfig = authorizerConfig
@@ -18475,8 +19763,7 @@ public struct UpdateDomainConfigurationOutput: Swift.Sendable {
     public init(
         domainConfigurationArn: Swift.String? = nil,
         domainConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainConfigurationArn = domainConfigurationArn
         self.domainConfigurationName = domainConfigurationName
     }
@@ -18505,8 +19792,7 @@ public struct UpdateDynamicThingGroupInput: Swift.Sendable {
         queryVersion: Swift.String? = nil,
         thingGroupName: Swift.String? = nil,
         thingGroupProperties: IoTClientTypes.ThingGroupProperties? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.indexName = indexName
         self.queryString = queryString
@@ -18522,10 +19808,34 @@ public struct UpdateDynamicThingGroupOutput: Swift.Sendable {
 
     public init(
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.version = version
     }
+}
+
+public struct UpdateEncryptionConfigurationInput: Swift.Sendable {
+    /// The type of the KMS key.
+    /// This member is required.
+    public var encryptionType: IoTClientTypes.EncryptionType?
+    /// The Amazon Resource Name (ARN) of the IAM role assumed by Amazon Web Services IoT Core to call KMS on behalf of the customer.
+    public var kmsAccessRoleArn: Swift.String?
+    /// The ARN of the customer managedKMS key.
+    public var kmsKeyArn: Swift.String?
+
+    public init(
+        encryptionType: IoTClientTypes.EncryptionType? = nil,
+        kmsAccessRoleArn: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil
+    ) {
+        self.encryptionType = encryptionType
+        self.kmsAccessRoleArn = kmsAccessRoleArn
+        self.kmsKeyArn = kmsKeyArn
+    }
+}
+
+public struct UpdateEncryptionConfigurationOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct UpdateEventConfigurationsInput: Swift.Sendable {
@@ -18534,8 +19844,7 @@ public struct UpdateEventConfigurationsInput: Swift.Sendable {
 
     public init(
         eventConfigurations: [Swift.String: IoTClientTypes.Configuration]? = nil
-    )
-    {
+    ) {
         self.eventConfigurations = eventConfigurations
     }
 }
@@ -18580,8 +19889,7 @@ public struct UpdateFleetMetricInput: Swift.Sendable {
         queryString: Swift.String? = nil,
         queryVersion: Swift.String? = nil,
         unit: IoTClientTypes.FleetMetricUnit? = nil
-    )
-    {
+    ) {
         self.aggregationField = aggregationField
         self.aggregationType = aggregationType
         self.description = description
@@ -18604,8 +19912,7 @@ public struct UpdateIndexingConfigurationInput: Swift.Sendable {
     public init(
         thingGroupIndexingConfiguration: IoTClientTypes.ThingGroupIndexingConfiguration? = nil,
         thingIndexingConfiguration: IoTClientTypes.ThingIndexingConfiguration? = nil
-    )
-    {
+    ) {
         self.thingGroupIndexingConfiguration = thingGroupIndexingConfiguration
         self.thingIndexingConfiguration = thingIndexingConfiguration
     }
@@ -18644,8 +19951,7 @@ public struct UpdateJobInput: Swift.Sendable {
         namespaceId: Swift.String? = nil,
         presignedUrlConfig: IoTClientTypes.PresignedUrlConfig? = nil,
         timeoutConfig: IoTClientTypes.TimeoutConfig? = nil
-    )
-    {
+    ) {
         self.abortConfig = abortConfig
         self.description = description
         self.jobExecutionsRetryConfig = jobExecutionsRetryConfig
@@ -18670,8 +19976,7 @@ public struct UpdateMitigationActionInput: Swift.Sendable {
         actionName: Swift.String? = nil,
         actionParams: IoTClientTypes.MitigationActionParams? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionName = actionName
         self.actionParams = actionParams
         self.roleArn = roleArn
@@ -18687,8 +19992,7 @@ public struct UpdateMitigationActionOutput: Swift.Sendable {
     public init(
         actionArn: Swift.String? = nil,
         actionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionArn = actionArn
         self.actionId = actionId
     }
@@ -18713,8 +20017,7 @@ public struct UpdatePackageInput: Swift.Sendable {
         description: Swift.String? = nil,
         packageName: Swift.String? = nil,
         unsetDefaultVersion: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.defaultVersionName = defaultVersionName
         self.description = description
@@ -18742,8 +20045,7 @@ public struct UpdatePackageConfigurationInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         versionUpdateByJobsConfig: IoTClientTypes.VersionUpdateByJobsConfig? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.versionUpdateByJobsConfig = versionUpdateByJobsConfig
     }
@@ -18812,8 +20114,7 @@ public struct UpdatePackageVersionInput: Swift.Sendable {
         packageName: Swift.String? = nil,
         recipe: Swift.String? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.artifact = artifact
         self.attributes = attributes
@@ -18860,8 +20161,7 @@ public struct UpdateProvisioningTemplateInput: Swift.Sendable {
         provisioningRoleArn: Swift.String? = nil,
         removePreProvisioningHook: Swift.Bool? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultVersionId = defaultVersionId
         self.description = description
         self.enabled = enabled
@@ -18890,8 +20190,7 @@ public struct UpdateRoleAliasInput: Swift.Sendable {
         credentialDurationSeconds: Swift.Int? = nil,
         roleAlias: Swift.String? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.credentialDurationSeconds = credentialDurationSeconds
         self.roleAlias = roleAlias
         self.roleArn = roleArn
@@ -18907,8 +20206,7 @@ public struct UpdateRoleAliasOutput: Swift.Sendable {
     public init(
         roleAlias: Swift.String? = nil,
         roleAliasArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleAlias = roleAlias
         self.roleAliasArn = roleAliasArn
     }
@@ -18933,8 +20231,7 @@ public struct UpdateScheduledAuditInput: Swift.Sendable {
         frequency: IoTClientTypes.AuditFrequency? = nil,
         scheduledAuditName: Swift.String? = nil,
         targetCheckNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.dayOfMonth = dayOfMonth
         self.dayOfWeek = dayOfWeek
         self.frequency = frequency
@@ -18949,8 +20246,7 @@ public struct UpdateScheduledAuditOutput: Swift.Sendable {
 
     public init(
         scheduledAuditArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduledAuditArn = scheduledAuditArn
     }
 }
@@ -18996,8 +20292,7 @@ public struct UpdateSecurityProfileInput: Swift.Sendable {
         metricsExportConfig: IoTClientTypes.MetricsExportConfig? = nil,
         securityProfileDescription: Swift.String? = nil,
         securityProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalMetricsToRetain = additionalMetricsToRetain
         self.additionalMetricsToRetainV2 = additionalMetricsToRetainV2
         self.alertTargets = alertTargets
@@ -19050,8 +20345,7 @@ public struct UpdateSecurityProfileOutput: Swift.Sendable {
         securityProfileDescription: Swift.String? = nil,
         securityProfileName: Swift.String? = nil,
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.additionalMetricsToRetain = additionalMetricsToRetain
         self.additionalMetricsToRetainV2 = additionalMetricsToRetainV2
         self.alertTargets = alertTargets
@@ -19082,8 +20376,7 @@ public struct UpdateStreamInput: Swift.Sendable {
         files: [IoTClientTypes.StreamFile]? = nil,
         roleArn: Swift.String? = nil,
         streamId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.files = files
         self.roleArn = roleArn
@@ -19106,8 +20399,7 @@ public struct UpdateStreamOutput: Swift.Sendable {
         streamArn: Swift.String? = nil,
         streamId: Swift.String? = nil,
         streamVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.description = description
         self.streamArn = streamArn
         self.streamId = streamId
@@ -19135,8 +20427,7 @@ public struct UpdateThingInput: Swift.Sendable {
         removeThingType: Swift.Bool? = false,
         thingName: Swift.String? = nil,
         thingTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributePayload = attributePayload
         self.expectedVersion = expectedVersion
         self.removeThingType = removeThingType
@@ -19165,8 +20456,7 @@ public struct UpdateThingGroupInput: Swift.Sendable {
         expectedVersion: Swift.Int? = nil,
         thingGroupName: Swift.String? = nil,
         thingGroupProperties: IoTClientTypes.ThingGroupProperties? = nil
-    )
-    {
+    ) {
         self.expectedVersion = expectedVersion
         self.thingGroupName = thingGroupName
         self.thingGroupProperties = thingGroupProperties
@@ -19179,8 +20469,7 @@ public struct UpdateThingGroupOutput: Swift.Sendable {
 
     public init(
         version: Swift.Int = 0
-    )
-    {
+    ) {
         self.version = version
     }
 }
@@ -19200,8 +20489,7 @@ public struct UpdateThingGroupsForThingInput: Swift.Sendable {
         thingGroupsToAdd: [Swift.String]? = nil,
         thingGroupsToRemove: [Swift.String]? = nil,
         thingName: Swift.String? = nil
-    )
-    {
+    ) {
         self.overrideDynamicGroups = overrideDynamicGroups
         self.thingGroupsToAdd = thingGroupsToAdd
         self.thingGroupsToRemove = thingGroupsToRemove
@@ -19210,6 +20498,27 @@ public struct UpdateThingGroupsForThingInput: Swift.Sendable {
 }
 
 public struct UpdateThingGroupsForThingOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateThingTypeInput: Swift.Sendable {
+    /// The name of a thing type.
+    /// This member is required.
+    public var thingTypeName: Swift.String?
+    /// The ThingTypeProperties contains information about the thing type including: a thing type description, and a list of searchable thing attribute names.
+    public var thingTypeProperties: IoTClientTypes.ThingTypeProperties?
+
+    public init(
+        thingTypeName: Swift.String? = nil,
+        thingTypeProperties: IoTClientTypes.ThingTypeProperties? = nil
+    ) {
+        self.thingTypeName = thingTypeName
+        self.thingTypeProperties = thingTypeProperties
+    }
+}
+
+public struct UpdateThingTypeOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -19225,8 +20534,7 @@ public struct UpdateTopicRuleDestinationInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         status: IoTClientTypes.TopicRuleDestinationStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.status = status
     }
@@ -19244,8 +20552,7 @@ public struct ValidateSecurityProfileBehaviorsInput: Swift.Sendable {
 
     public init(
         behaviors: [IoTClientTypes.Behavior]? = nil
-    )
-    {
+    ) {
         self.behaviors = behaviors
     }
 }
@@ -19259,8 +20566,7 @@ extension IoTClientTypes {
 
         public init(
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
         }
     }
@@ -19275,8 +20581,7 @@ public struct ValidateSecurityProfileBehaviorsOutput: Swift.Sendable {
     public init(
         valid: Swift.Bool = false,
         validationErrors: [IoTClientTypes.ValidationError]? = nil
-    )
-    {
+    ) {
         self.valid = valid
         self.validationErrors = validationErrors
     }
@@ -19441,6 +20746,18 @@ extension AttachThingPrincipalInput {
     }
 }
 
+extension AttachThingPrincipalInput {
+
+    static func queryItemProvider(_ value: AttachThingPrincipalInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let thingPrincipalType = value.thingPrincipalType {
+            let thingPrincipalTypeQueryItem = Smithy.URIQueryItem(name: "thingPrincipalType".urlPercentEncoding(), value: Swift.String(thingPrincipalType.rawValue).urlPercentEncoding())
+            items.append(thingPrincipalTypeQueryItem)
+        }
+        return items
+    }
+}
+
 extension CancelAuditMitigationActionsTaskInput {
 
     static func urlPathProvider(_ value: CancelAuditMitigationActionsTaskInput) -> Swift.String? {
@@ -19598,6 +20915,16 @@ extension CreateCertificateProviderInput {
             return nil
         }
         return "/certificate-providers/\(certificateProviderName.urlPercentEncoding())"
+    }
+}
+
+extension CreateCommandInput {
+
+    static func urlPathProvider(_ value: CreateCommandInput) -> Swift.String? {
+        guard let commandId = value.commandId else {
+            return nil
+        }
+        return "/commands/\(commandId.urlPercentEncoding())"
     }
 }
 
@@ -20023,6 +21350,40 @@ extension DeleteCertificateProviderInput {
             return nil
         }
         return "/certificate-providers/\(certificateProviderName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCommandInput {
+
+    static func urlPathProvider(_ value: DeleteCommandInput) -> Swift.String? {
+        guard let commandId = value.commandId else {
+            return nil
+        }
+        return "/commands/\(commandId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCommandExecutionInput {
+
+    static func urlPathProvider(_ value: DeleteCommandExecutionInput) -> Swift.String? {
+        guard let executionId = value.executionId else {
+            return nil
+        }
+        return "/command-executions/\(executionId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCommandExecutionInput {
+
+    static func queryItemProvider(_ value: DeleteCommandExecutionInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let targetArn = value.targetArn else {
+            let message = "Creating a URL Query Item failed. targetArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let targetArnQueryItem = Smithy.URIQueryItem(name: "targetArn".urlPercentEncoding(), value: Swift.String(targetArn).urlPercentEncoding())
+        items.append(targetArnQueryItem)
+        return items
     }
 }
 
@@ -20608,6 +21969,13 @@ extension DescribeDomainConfigurationInput {
     }
 }
 
+extension DescribeEncryptionConfigurationInput {
+
+    static func urlPathProvider(_ value: DescribeEncryptionConfigurationInput) -> Swift.String? {
+        return "/encryption-configuration"
+    }
+}
+
 extension DescribeEndpointInput {
 
     static func urlPathProvider(_ value: DescribeEndpointInput) -> Swift.String? {
@@ -21008,6 +22376,44 @@ extension GetCardinalityInput {
     }
 }
 
+extension GetCommandInput {
+
+    static func urlPathProvider(_ value: GetCommandInput) -> Swift.String? {
+        guard let commandId = value.commandId else {
+            return nil
+        }
+        return "/commands/\(commandId.urlPercentEncoding())"
+    }
+}
+
+extension GetCommandExecutionInput {
+
+    static func urlPathProvider(_ value: GetCommandExecutionInput) -> Swift.String? {
+        guard let executionId = value.executionId else {
+            return nil
+        }
+        return "/command-executions/\(executionId.urlPercentEncoding())"
+    }
+}
+
+extension GetCommandExecutionInput {
+
+    static func queryItemProvider(_ value: GetCommandExecutionInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let includeResult = value.includeResult {
+            let includeResultQueryItem = Smithy.URIQueryItem(name: "includeResult".urlPercentEncoding(), value: Swift.String(includeResult).urlPercentEncoding())
+            items.append(includeResultQueryItem)
+        }
+        guard let targetArn = value.targetArn else {
+            let message = "Creating a URL Query Item failed. targetArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let targetArnQueryItem = Smithy.URIQueryItem(name: "targetArn".urlPercentEncoding(), value: Swift.String(targetArn).urlPercentEncoding())
+        items.append(targetArnQueryItem)
+        return items
+    }
+}
+
 extension GetEffectivePoliciesInput {
 
     static func urlPathProvider(_ value: GetEffectivePoliciesInput) -> Swift.String? {
@@ -21147,6 +22553,16 @@ extension GetStatisticsInput {
     }
 }
 
+extension GetThingConnectivityDataInput {
+
+    static func urlPathProvider(_ value: GetThingConnectivityDataInput) -> Swift.String? {
+        guard let thingName = value.thingName else {
+            return nil
+        }
+        return "/things/\(thingName.urlPercentEncoding())/connectivity-data"
+    }
+}
+
 extension GetTopicRuleInput {
 
     static func urlPathProvider(_ value: GetTopicRuleInput) -> Swift.String? {
@@ -21171,6 +22587,18 @@ extension GetV2LoggingOptionsInput {
 
     static func urlPathProvider(_ value: GetV2LoggingOptionsInput) -> Swift.String? {
         return "/v2LoggingOptions"
+    }
+}
+
+extension GetV2LoggingOptionsInput {
+
+    static func queryItemProvider(_ value: GetV2LoggingOptionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let verbose = value.verbose {
+            let verboseQueryItem = Smithy.URIQueryItem(name: "verbose".urlPercentEncoding(), value: Swift.String(verbose).urlPercentEncoding())
+            items.append(verboseQueryItem)
+        }
+        return items
     }
 }
 
@@ -21554,6 +22982,64 @@ extension ListCertificatesByCAInput {
         if let pageSize = value.pageSize {
             let pageSizeQueryItem = Smithy.URIQueryItem(name: "pageSize".urlPercentEncoding(), value: Swift.String(pageSize).urlPercentEncoding())
             items.append(pageSizeQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCommandExecutionsInput {
+
+    static func urlPathProvider(_ value: ListCommandExecutionsInput) -> Swift.String? {
+        return "/command-executions"
+    }
+}
+
+extension ListCommandExecutionsInput {
+
+    static func queryItemProvider(_ value: ListCommandExecutionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCommandsInput {
+
+    static func urlPathProvider(_ value: ListCommandsInput) -> Swift.String? {
+        return "/commands"
+    }
+}
+
+extension ListCommandsInput {
+
+    static func queryItemProvider(_ value: ListCommandsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let sortOrder = value.sortOrder {
+            let sortOrderQueryItem = Smithy.URIQueryItem(name: "sortOrder".urlPercentEncoding(), value: Swift.String(sortOrder.rawValue).urlPercentEncoding())
+            items.append(sortOrderQueryItem)
+        }
+        if let namespace = value.namespace {
+            let namespaceQueryItem = Smithy.URIQueryItem(name: "namespace".urlPercentEncoding(), value: Swift.String(namespace.rawValue).urlPercentEncoding())
+            items.append(namespaceQueryItem)
+        }
+        if let commandParameterName = value.commandParameterName {
+            let commandParameterNameQueryItem = Smithy.URIQueryItem(name: "commandParameterName".urlPercentEncoding(), value: Swift.String(commandParameterName).urlPercentEncoding())
+            items.append(commandParameterNameQueryItem)
         }
         return items
     }
@@ -22253,6 +23739,44 @@ extension ListPrincipalThingsInput {
     }
 }
 
+extension ListPrincipalThingsV2Input {
+
+    static func urlPathProvider(_ value: ListPrincipalThingsV2Input) -> Swift.String? {
+        return "/principals/things-v2"
+    }
+}
+
+extension ListPrincipalThingsV2Input {
+
+    static func headerProvider(_ value: ListPrincipalThingsV2Input) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let principal = value.principal {
+            items.add(SmithyHTTPAPI.Header(name: "x-amzn-principal", value: Swift.String(principal)))
+        }
+        return items
+    }
+}
+
+extension ListPrincipalThingsV2Input {
+
+    static func queryItemProvider(_ value: ListPrincipalThingsV2Input) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let thingPrincipalType = value.thingPrincipalType {
+            let thingPrincipalTypeQueryItem = Smithy.URIQueryItem(name: "thingPrincipalType".urlPercentEncoding(), value: Swift.String(thingPrincipalType.rawValue).urlPercentEncoding())
+            items.append(thingPrincipalTypeQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListProvisioningTemplatesInput {
 
     static func urlPathProvider(_ value: ListProvisioningTemplatesInput) -> Swift.String? {
@@ -22657,6 +24181,36 @@ extension ListThingPrincipalsInput {
 
     static func queryItemProvider(_ value: ListThingPrincipalsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListThingPrincipalsV2Input {
+
+    static func urlPathProvider(_ value: ListThingPrincipalsV2Input) -> Swift.String? {
+        guard let thingName = value.thingName else {
+            return nil
+        }
+        return "/things/\(thingName.urlPercentEncoding())/principals-v2"
+    }
+}
+
+extension ListThingPrincipalsV2Input {
+
+    static func queryItemProvider(_ value: ListThingPrincipalsV2Input) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let thingPrincipalType = value.thingPrincipalType {
+            let thingPrincipalTypeQueryItem = Smithy.URIQueryItem(name: "thingPrincipalType".urlPercentEncoding(), value: Swift.String(thingPrincipalType.rawValue).urlPercentEncoding())
+            items.append(thingPrincipalTypeQueryItem)
+        }
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
@@ -23339,6 +24893,16 @@ extension UpdateCertificateProviderInput {
     }
 }
 
+extension UpdateCommandInput {
+
+    static func urlPathProvider(_ value: UpdateCommandInput) -> Swift.String? {
+        guard let commandId = value.commandId else {
+            return nil
+        }
+        return "/commands/\(commandId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateCustomMetricInput {
 
     static func urlPathProvider(_ value: UpdateCustomMetricInput) -> Swift.String? {
@@ -23376,6 +24940,13 @@ extension UpdateDynamicThingGroupInput {
             return nil
         }
         return "/dynamic-thing-groups/\(thingGroupName.urlPercentEncoding())"
+    }
+}
+
+extension UpdateEncryptionConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateEncryptionConfigurationInput) -> Swift.String? {
+        return "/encryption-configuration"
     }
 }
 
@@ -23590,6 +25161,16 @@ extension UpdateThingGroupsForThingInput {
     }
 }
 
+extension UpdateThingTypeInput {
+
+    static func urlPathProvider(_ value: UpdateThingTypeInput) -> Swift.String? {
+        guard let thingTypeName = value.thingTypeName else {
+            return nil
+        }
+        return "/thing-types/\(thingTypeName.urlPercentEncoding())"
+    }
+}
+
 extension UpdateTopicRuleDestinationInput {
 
     static func urlPathProvider(_ value: UpdateTopicRuleDestinationInput) -> Swift.String? {
@@ -23721,6 +25302,22 @@ extension CreateCertificateProviderInput {
         try writer["accountDefaultForOperations"].writeList(value.accountDefaultForOperations, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IoTClientTypes.CertificateProviderOperation>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["clientToken"].write(value.clientToken)
         try writer["lambdaFunctionArn"].write(value.lambdaFunctionArn)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: IoTClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateCommandInput {
+
+    static func write(value: CreateCommandInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["mandatoryParameters"].writeList(value.mandatoryParameters, memberWritingClosure: IoTClientTypes.CommandParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["namespace"].write(value.namespace)
+        try writer["payload"].write(value.payload, with: IoTClientTypes.CommandPayload.write(value:to:))
+        try writer["payloadTemplate"].write(value.payloadTemplate)
+        try writer["preprocessor"].write(value.preprocessor, with: IoTClientTypes.CommandPreprocessor.write(value:to:))
+        try writer["roleArn"].write(value.roleArn)
         try writer["tags"].writeList(value.tags, memberWritingClosure: IoTClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -24106,6 +25703,14 @@ extension GetStatisticsInput {
     }
 }
 
+extension GetThingConnectivityDataInput {
+
+    static func write(value: GetThingConnectivityDataInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["includeSocketInformation"].write(value.includeSocketInformation)
+    }
+}
+
 extension ListAuditFindingsInput {
 
     static func write(value: ListAuditFindingsInput?, to writer: SmithyJSON.Writer) throws {
@@ -24130,6 +25735,20 @@ extension ListAuditSuppressionsInput {
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
         try writer["resourceIdentifier"].write(value.resourceIdentifier, with: IoTClientTypes.ResourceIdentifier.write(value:to:))
+    }
+}
+
+extension ListCommandExecutionsInput {
+
+    static func write(value: ListCommandExecutionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["commandArn"].write(value.commandArn)
+        try writer["completedTimeFilter"].write(value.completedTimeFilter, with: IoTClientTypes.TimeFilter.write(value:to:))
+        try writer["namespace"].write(value.namespace)
+        try writer["sortOrder"].write(value.sortOrder)
+        try writer["startedTimeFilter"].write(value.startedTimeFilter, with: IoTClientTypes.TimeFilter.write(value:to:))
+        try writer["status"].write(value.status)
+        try writer["targetArn"].write(value.targetArn)
     }
 }
 
@@ -24263,6 +25882,7 @@ extension SetV2LoggingOptionsInput {
         guard let value else { return }
         try writer["defaultLogLevel"].write(value.defaultLogLevel)
         try writer["disableAllLogs"].write(value.disableAllLogs)
+        try writer["eventConfigurations"].writeList(value.eventConfigurations, memberWritingClosure: IoTClientTypes.LogEventConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
     }
 }
@@ -24420,6 +26040,16 @@ extension UpdateCertificateProviderInput {
     }
 }
 
+extension UpdateCommandInput {
+
+    static func write(value: UpdateCommandInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deprecated"].write(value.deprecated)
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+    }
+}
+
 extension UpdateCustomMetricInput {
 
     static func write(value: UpdateCustomMetricInput?, to writer: SmithyJSON.Writer) throws {
@@ -24460,6 +26090,16 @@ extension UpdateDynamicThingGroupInput {
         try writer["queryString"].write(value.queryString)
         try writer["queryVersion"].write(value.queryVersion)
         try writer["thingGroupProperties"].write(value.thingGroupProperties, with: IoTClientTypes.ThingGroupProperties.write(value:to:))
+    }
+}
+
+extension UpdateEncryptionConfigurationInput {
+
+    static func write(value: UpdateEncryptionConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encryptionType"].write(value.encryptionType)
+        try writer["kmsAccessRoleArn"].write(value.kmsAccessRoleArn)
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
     }
 }
 
@@ -24636,6 +26276,14 @@ extension UpdateThingGroupsForThingInput {
         try writer["thingGroupsToAdd"].writeList(value.thingGroupsToAdd, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["thingGroupsToRemove"].writeList(value.thingGroupsToRemove, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["thingName"].write(value.thingName)
+    }
+}
+
+extension UpdateThingTypeInput {
+
+    static func write(value: UpdateThingTypeInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["thingTypeProperties"].write(value.thingTypeProperties, with: IoTClientTypes.ThingTypeProperties.write(value:to:))
     }
 }
 
@@ -24854,6 +26502,19 @@ extension CreateCertificateProviderOutput {
         var value = CreateCertificateProviderOutput()
         value.certificateProviderArn = try reader["certificateProviderArn"].readIfPresent()
         value.certificateProviderName = try reader["certificateProviderName"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateCommandOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCommandOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCommandOutput()
+        value.commandArn = try reader["commandArn"].readIfPresent()
+        value.commandId = try reader["commandId"].readIfPresent()
         return value
     }
 }
@@ -25264,6 +26925,22 @@ extension DeleteCertificateProviderOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCertificateProviderOutput {
         return DeleteCertificateProviderOutput()
+    }
+}
+
+extension DeleteCommandOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCommandOutput {
+        var value = DeleteCommandOutput()
+        value.statusCode = httpResponse.statusCode.rawValue
+        return value
+    }
+}
+
+extension DeleteCommandExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCommandExecutionOutput {
+        return DeleteCommandExecutionOutput()
     }
 }
 
@@ -25694,6 +27371,22 @@ extension DescribeDomainConfigurationOutput {
     }
 }
 
+extension DescribeEncryptionConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeEncryptionConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeEncryptionConfigurationOutput()
+        value.configurationDetails = try reader["configurationDetails"].readIfPresent(with: IoTClientTypes.ConfigurationDetails.read(from:))
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        value.kmsAccessRoleArn = try reader["kmsAccessRoleArn"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension DescribeEndpointOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeEndpointOutput {
@@ -26110,6 +27803,55 @@ extension GetCardinalityOutput {
     }
 }
 
+extension GetCommandOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCommandOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCommandOutput()
+        value.commandArn = try reader["commandArn"].readIfPresent()
+        value.commandId = try reader["commandId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deprecated = try reader["deprecated"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.mandatoryParameters = try reader["mandatoryParameters"].readListIfPresent(memberReadingClosure: IoTClientTypes.CommandParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.payload = try reader["payload"].readIfPresent(with: IoTClientTypes.CommandPayload.read(from:))
+        value.payloadTemplate = try reader["payloadTemplate"].readIfPresent()
+        value.pendingDeletion = try reader["pendingDeletion"].readIfPresent()
+        value.preprocessor = try reader["preprocessor"].readIfPresent(with: IoTClientTypes.CommandPreprocessor.read(from:))
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension GetCommandExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCommandExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCommandExecutionOutput()
+        value.commandArn = try reader["commandArn"].readIfPresent()
+        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.executionId = try reader["executionId"].readIfPresent()
+        value.executionTimeoutSeconds = try reader["executionTimeoutSeconds"].readIfPresent()
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: IoTClientTypes.CommandParameterValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.result = try reader["result"].readMapIfPresent(valueReadingClosure: IoTClientTypes.CommandExecutionResult.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent(with: IoTClientTypes.StatusReason.read(from:))
+        value.targetArn = try reader["targetArn"].readIfPresent()
+        value.timeToLive = try reader["timeToLive"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension GetEffectivePoliciesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetEffectivePoliciesOutput {
@@ -26298,6 +28040,30 @@ extension GetStatisticsOutput {
     }
 }
 
+extension GetThingConnectivityDataOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetThingConnectivityDataOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetThingConnectivityDataOutput()
+        value.cleanSession = try reader["cleanSession"].readIfPresent()
+        value.clientId = try reader["clientId"].readIfPresent()
+        value.connected = try reader["connected"].readIfPresent()
+        value.disconnectReason = try reader["disconnectReason"].readIfPresent()
+        value.keepAliveDuration = try reader["keepAliveDuration"].readIfPresent()
+        value.sessionExpiry = try reader["sessionExpiry"].readIfPresent()
+        value.sourceIp = try reader["sourceIp"].readIfPresent()
+        value.sourcePort = try reader["sourcePort"].readIfPresent()
+        value.targetIp = try reader["targetIp"].readIfPresent()
+        value.targetPort = try reader["targetPort"].readIfPresent()
+        value.thingName = try reader["thingName"].readIfPresent()
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.vpcEndpointId = try reader["vpcEndpointId"].readIfPresent()
+        return value
+    }
+}
+
 extension GetTopicRuleOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTopicRuleOutput {
@@ -26332,6 +28098,7 @@ extension GetV2LoggingOptionsOutput {
         var value = GetV2LoggingOptionsOutput()
         value.defaultLogLevel = try reader["defaultLogLevel"].readIfPresent()
         value.disableAllLogs = try reader["disableAllLogs"].readIfPresent() ?? false
+        value.eventConfigurations = try reader["eventConfigurations"].readListIfPresent(memberReadingClosure: IoTClientTypes.LogEventConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.roleArn = try reader["roleArn"].readIfPresent()
         return value
     }
@@ -26502,6 +28269,32 @@ extension ListCertificatesByCAOutput {
         var value = ListCertificatesByCAOutput()
         value.certificates = try reader["certificates"].readListIfPresent(memberReadingClosure: IoTClientTypes.Certificate.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextMarker = try reader["nextMarker"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCommandExecutionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCommandExecutionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCommandExecutionsOutput()
+        value.commandExecutions = try reader["commandExecutions"].readListIfPresent(memberReadingClosure: IoTClientTypes.CommandExecutionSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCommandsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCommandsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCommandsOutput()
+        value.commands = try reader["commands"].readListIfPresent(memberReadingClosure: IoTClientTypes.CommandSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -26804,6 +28597,19 @@ extension ListPrincipalThingsOutput {
     }
 }
 
+extension ListPrincipalThingsV2Output {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListPrincipalThingsV2Output {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListPrincipalThingsV2Output()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.principalThingObjects = try reader["principalThingObjects"].readListIfPresent(memberReadingClosure: IoTClientTypes.PrincipalThingObject.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ListProvisioningTemplatesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListProvisioningTemplatesOutput {
@@ -26995,6 +28801,19 @@ extension ListThingPrincipalsOutput {
         var value = ListThingPrincipalsOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.principals = try reader["principals"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListThingPrincipalsV2Output {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListThingPrincipalsV2Output {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListThingPrincipalsV2Output()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.thingPrincipalObjects = try reader["thingPrincipalObjects"].readListIfPresent(memberReadingClosure: IoTClientTypes.ThingPrincipalObject.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -27447,6 +29266,22 @@ extension UpdateCertificateProviderOutput {
     }
 }
 
+extension UpdateCommandOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCommandOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateCommandOutput()
+        value.commandId = try reader["commandId"].readIfPresent()
+        value.deprecated = try reader["deprecated"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension UpdateCustomMetricOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCustomMetricOutput {
@@ -27503,6 +29338,13 @@ extension UpdateDynamicThingGroupOutput {
         var value = UpdateDynamicThingGroupOutput()
         value.version = try reader["version"].readIfPresent() ?? 0
         return value
+    }
+}
+
+extension UpdateEncryptionConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateEncryptionConfigurationOutput {
+        return UpdateEncryptionConfigurationOutput()
     }
 }
 
@@ -27663,6 +29505,13 @@ extension UpdateThingGroupsForThingOutput {
     }
 }
 
+extension UpdateThingTypeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateThingTypeOutput {
+        return UpdateThingTypeOutput()
+    }
+}
+
 extension UpdateTopicRuleDestinationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTopicRuleDestinationOutput {
@@ -27688,7 +29537,7 @@ enum AcceptCertificateTransferOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27708,7 +29557,7 @@ enum AddThingToBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27725,7 +29574,7 @@ enum AddThingToThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27742,7 +29591,7 @@ enum AssociateSbomWithPackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -27761,7 +29610,7 @@ enum AssociateTargetsWithJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -27779,7 +29628,7 @@ enum AttachPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27799,7 +29648,7 @@ enum AttachPrincipalPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27819,7 +29668,7 @@ enum AttachSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27838,7 +29687,7 @@ enum AttachThingPrincipalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27857,7 +29706,7 @@ enum CancelAuditMitigationActionsTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27874,7 +29723,7 @@ enum CancelAuditTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27891,7 +29740,7 @@ enum CancelCertificateTransferOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27911,7 +29760,7 @@ enum CancelDetectMitigationActionsTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27928,7 +29777,7 @@ enum CancelJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -27946,7 +29795,7 @@ enum CancelJobExecutionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -27965,7 +29814,7 @@ enum ClearDefaultAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -27984,7 +29833,7 @@ enum ConfirmTopicRuleDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -28002,7 +29851,7 @@ enum CreateAuditSuppressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28020,7 +29869,7 @@ enum CreateAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28040,7 +29889,7 @@ enum CreateBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28057,7 +29906,7 @@ enum CreateCertificateFromCsrOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28075,7 +29924,7 @@ enum CreateCertificateProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28090,12 +29939,30 @@ enum CreateCertificateProviderOutputError {
     }
 }
 
+enum CreateCommandOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateCustomMetricOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28113,7 +29980,7 @@ enum CreateDimensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28131,7 +29998,7 @@ enum CreateDomainConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateValidationException": return try CertificateValidationException.makeError(baseError: baseError)
@@ -28152,7 +30019,7 @@ enum CreateDynamicThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28172,7 +30039,7 @@ enum CreateFleetMetricOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -28196,7 +30063,7 @@ enum CreateJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -28215,7 +30082,7 @@ enum CreateJobTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -28234,7 +30101,7 @@ enum CreateKeysAndCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28252,7 +30119,7 @@ enum CreateMitigationActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28270,7 +30137,7 @@ enum CreateOTAUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28291,7 +30158,7 @@ enum CreatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -28309,7 +30176,7 @@ enum CreatePackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -28327,7 +30194,7 @@ enum CreatePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28347,7 +30214,7 @@ enum CreatePolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28368,7 +30235,7 @@ enum CreateProvisioningClaimOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28387,7 +30254,7 @@ enum CreateProvisioningTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28406,7 +30273,7 @@ enum CreateProvisioningTemplateVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -28426,7 +30293,7 @@ enum CreateRoleAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28446,7 +30313,7 @@ enum CreateScheduledAuditOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28464,7 +30331,7 @@ enum CreateSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28481,7 +30348,7 @@ enum CreateStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28502,7 +30369,7 @@ enum CreateThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28522,7 +30389,7 @@ enum CreateThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28539,7 +30406,7 @@ enum CreateThingTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28558,7 +30425,7 @@ enum CreateTopicRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -28567,6 +30434,7 @@ enum CreateTopicRuleOutputError {
             case "ResourceAlreadyExistsException": return try ResourceAlreadyExistsException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             case "SqlParseException": return try SqlParseException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -28577,7 +30445,7 @@ enum CreateTopicRuleDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -28585,6 +30453,7 @@ enum CreateTopicRuleDestinationOutputError {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
             case "ResourceAlreadyExistsException": return try ResourceAlreadyExistsException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -28595,7 +30464,7 @@ enum DeleteAccountAuditConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28612,7 +30481,7 @@ enum DeleteAuditSuppressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28628,7 +30497,7 @@ enum DeleteAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflictException": return try DeleteConflictException.makeError(baseError: baseError)
@@ -28648,7 +30517,7 @@ enum DeleteBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28665,7 +30534,7 @@ enum DeleteCACertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateStateException": return try CertificateStateException.makeError(baseError: baseError)
@@ -28685,7 +30554,7 @@ enum DeleteCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateStateException": return try CertificateStateException.makeError(baseError: baseError)
@@ -28706,7 +30575,7 @@ enum DeleteCertificateProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflictException": return try DeleteConflictException.makeError(baseError: baseError)
@@ -28721,12 +30590,46 @@ enum DeleteCertificateProviderOutputError {
     }
 }
 
+enum DeleteCommandOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCommandExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteCustomMetricOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28742,7 +30645,7 @@ enum DeleteDimensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28758,7 +30661,7 @@ enum DeleteDomainConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28777,7 +30680,7 @@ enum DeleteDynamicThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28794,7 +30697,7 @@ enum DeleteFleetMetricOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28813,7 +30716,7 @@ enum DeleteJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -28832,7 +30735,7 @@ enum DeleteJobExecutionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -28850,7 +30753,7 @@ enum DeleteJobTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28867,7 +30770,7 @@ enum DeleteMitigationActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28883,7 +30786,7 @@ enum DeleteOTAUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -28903,7 +30806,7 @@ enum DeletePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -28919,7 +30822,7 @@ enum DeletePackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -28935,7 +30838,7 @@ enum DeletePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflictException": return try DeleteConflictException.makeError(baseError: baseError)
@@ -28955,7 +30858,7 @@ enum DeletePolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflictException": return try DeleteConflictException.makeError(baseError: baseError)
@@ -28975,7 +30878,7 @@ enum DeleteProvisioningTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -28995,7 +30898,7 @@ enum DeleteProvisioningTemplateVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -29015,7 +30918,7 @@ enum DeleteRegistrationCodeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29033,7 +30936,7 @@ enum DeleteRoleAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflictException": return try DeleteConflictException.makeError(baseError: baseError)
@@ -29053,7 +30956,7 @@ enum DeleteScheduledAuditOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29070,7 +30973,7 @@ enum DeleteSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29087,7 +30990,7 @@ enum DeleteStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflictException": return try DeleteConflictException.makeError(baseError: baseError)
@@ -29107,7 +31010,7 @@ enum DeleteThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29127,7 +31030,7 @@ enum DeleteThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29144,7 +31047,7 @@ enum DeleteThingTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29163,7 +31066,7 @@ enum DeleteTopicRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -29181,7 +31084,7 @@ enum DeleteTopicRuleDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -29199,7 +31102,7 @@ enum DeleteV2LoggingLevelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -29215,7 +31118,7 @@ enum DeprecateThingTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29234,7 +31137,7 @@ enum DescribeAccountAuditConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29249,7 +31152,7 @@ enum DescribeAuditFindingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29266,7 +31169,7 @@ enum DescribeAuditMitigationActionsTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29283,7 +31186,7 @@ enum DescribeAuditSuppressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29300,7 +31203,7 @@ enum DescribeAuditTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29317,7 +31220,7 @@ enum DescribeAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29336,7 +31239,7 @@ enum DescribeBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29353,7 +31256,7 @@ enum DescribeCACertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29372,7 +31275,7 @@ enum DescribeCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29391,7 +31294,7 @@ enum DescribeCertificateProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29410,7 +31313,7 @@ enum DescribeCustomMetricOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29427,7 +31330,7 @@ enum DescribeDefaultAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29446,7 +31349,7 @@ enum DescribeDetectMitigationActionsTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29463,7 +31366,7 @@ enum DescribeDimensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29480,7 +31383,7 @@ enum DescribeDomainConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29494,12 +31397,30 @@ enum DescribeDomainConfigurationOutputError {
     }
 }
 
+enum DescribeEncryptionConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeEndpointOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29516,7 +31437,7 @@ enum DescribeEventConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29531,7 +31452,7 @@ enum DescribeFleetMetricOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29550,7 +31471,7 @@ enum DescribeIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29569,7 +31490,7 @@ enum DescribeJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -29586,7 +31507,7 @@ enum DescribeJobExecutionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -29603,7 +31524,7 @@ enum DescribeJobTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29620,7 +31541,7 @@ enum DescribeManagedJobTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -29637,7 +31558,7 @@ enum DescribeMitigationActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29654,7 +31575,7 @@ enum DescribeProvisioningTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29672,7 +31593,7 @@ enum DescribeProvisioningTemplateVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29690,7 +31611,7 @@ enum DescribeRoleAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29709,7 +31630,7 @@ enum DescribeScheduledAuditOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29726,7 +31647,7 @@ enum DescribeSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29743,7 +31664,7 @@ enum DescribeStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29762,7 +31683,7 @@ enum DescribeThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29781,7 +31702,7 @@ enum DescribeThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29798,7 +31719,7 @@ enum DescribeThingRegistrationTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29816,7 +31737,7 @@ enum DescribeThingTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29835,7 +31756,7 @@ enum DetachPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29854,7 +31775,7 @@ enum DetachPrincipalPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29873,7 +31794,7 @@ enum DetachSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29890,7 +31811,7 @@ enum DetachThingPrincipalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29909,7 +31830,7 @@ enum DisableTopicRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -29927,7 +31848,7 @@ enum DisassociateSbomFromPackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -29945,7 +31866,7 @@ enum EnableTopicRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -29963,7 +31884,7 @@ enum GetBehaviorModelTrainingSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -29980,7 +31901,7 @@ enum GetBucketsAggregationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -30002,7 +31923,7 @@ enum GetCardinalityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -30019,12 +31940,46 @@ enum GetCardinalityOutputError {
     }
 }
 
+enum GetCommandOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCommandExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetEffectivePoliciesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30044,7 +31999,7 @@ enum GetIndexingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30062,7 +32017,7 @@ enum GetJobDocumentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -30079,7 +32034,7 @@ enum GetLoggingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -30095,7 +32050,7 @@ enum GetOTAUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30114,7 +32069,7 @@ enum GetPackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -30131,7 +32086,7 @@ enum GetPackageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -30146,7 +32101,7 @@ enum GetPackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -30163,7 +32118,7 @@ enum GetPercentilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -30185,7 +32140,7 @@ enum GetPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30204,7 +32159,7 @@ enum GetPolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30223,7 +32178,7 @@ enum GetRegistrationCodeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30241,7 +32196,7 @@ enum GetStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -30258,12 +32213,32 @@ enum GetStatisticsOutputError {
     }
 }
 
+enum GetThingConnectivityDataOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetTopicRuleOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -30280,7 +32255,7 @@ enum GetTopicRuleDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -30297,7 +32272,7 @@ enum GetV2LoggingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -30313,7 +32288,7 @@ enum ListActiveViolationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30330,7 +32305,7 @@ enum ListAttachedPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30350,7 +32325,7 @@ enum ListAuditFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30366,7 +32341,7 @@ enum ListAuditMitigationActionsExecutionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30382,7 +32357,7 @@ enum ListAuditMitigationActionsTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30398,7 +32373,7 @@ enum ListAuditSuppressionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30414,7 +32389,7 @@ enum ListAuditTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30430,7 +32405,7 @@ enum ListAuthorizersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30448,7 +32423,7 @@ enum ListBillingGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30465,7 +32440,7 @@ enum ListCACertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30483,7 +32458,7 @@ enum ListCertificateProvidersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30501,7 +32476,7 @@ enum ListCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30519,7 +32494,7 @@ enum ListCertificatesByCAOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30532,12 +32507,45 @@ enum ListCertificatesByCAOutputError {
     }
 }
 
+enum ListCommandExecutionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCommandsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListCustomMetricsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30553,7 +32561,7 @@ enum ListDetectMitigationActionsExecutionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30569,7 +32577,7 @@ enum ListDetectMitigationActionsTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30585,7 +32593,7 @@ enum ListDimensionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30601,7 +32609,7 @@ enum ListDomainConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30619,7 +32627,7 @@ enum ListFleetMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30637,7 +32645,7 @@ enum ListIndicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30655,7 +32663,7 @@ enum ListJobExecutionsForJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -30672,7 +32680,7 @@ enum ListJobExecutionsForThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -30689,7 +32697,7 @@ enum ListJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -30706,7 +32714,7 @@ enum ListJobTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30722,7 +32730,7 @@ enum ListManagedJobTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -30739,7 +32747,7 @@ enum ListMetricValuesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30756,7 +32764,7 @@ enum ListMitigationActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30772,7 +32780,7 @@ enum ListOTAUpdatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30790,7 +32798,7 @@ enum ListOutgoingCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30808,7 +32816,7 @@ enum ListPackagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -30824,7 +32832,7 @@ enum ListPackageVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -30840,7 +32848,7 @@ enum ListPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30858,7 +32866,7 @@ enum ListPolicyPrincipalsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30877,7 +32885,7 @@ enum ListPolicyVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30896,7 +32904,7 @@ enum ListPrincipalPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30915,7 +32923,26 @@ enum ListPrincipalThingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListPrincipalThingsV2OutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30934,7 +32961,7 @@ enum ListProvisioningTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30951,7 +32978,7 @@ enum ListProvisioningTemplateVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30969,7 +32996,7 @@ enum ListRelatedResourcesForAuditFindingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -30986,7 +33013,7 @@ enum ListRoleAliasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31004,7 +33031,7 @@ enum ListSbomValidationResultsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -31021,7 +33048,7 @@ enum ListScheduledAuditsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31037,7 +33064,7 @@ enum ListSecurityProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31054,7 +33081,7 @@ enum ListSecurityProfilesForTargetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31071,7 +33098,7 @@ enum ListStreamsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31089,7 +33116,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31106,7 +33133,7 @@ enum ListTargetsForPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31126,7 +33153,7 @@ enum ListTargetsForSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31143,7 +33170,7 @@ enum ListThingGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31160,7 +33187,7 @@ enum ListThingGroupsForThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31177,7 +33204,26 @@ enum ListThingPrincipalsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListThingPrincipalsV2OutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31196,7 +33242,7 @@ enum ListThingRegistrationTaskReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31213,7 +33259,7 @@ enum ListThingRegistrationTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31230,7 +33276,7 @@ enum ListThingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31248,7 +33294,7 @@ enum ListThingsInBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31265,7 +33311,7 @@ enum ListThingsInThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31282,7 +33328,7 @@ enum ListThingTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31300,7 +33346,7 @@ enum ListTopicRuleDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -31317,12 +33363,13 @@ enum ListTopicRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -31333,7 +33380,7 @@ enum ListV2LoggingLevelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -31350,7 +33397,7 @@ enum ListViolationEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31366,7 +33413,7 @@ enum PutVerificationStateOnViolationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31382,7 +33429,7 @@ enum RegisterCACertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateValidationException": return try CertificateValidationException.makeError(baseError: baseError)
@@ -31405,7 +33452,7 @@ enum RegisterCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateConflictException": return try CertificateConflictException.makeError(baseError: baseError)
@@ -31427,7 +33474,7 @@ enum RegisterCertificateWithoutCAOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateStateException": return try CertificateStateException.makeError(baseError: baseError)
@@ -31448,7 +33495,7 @@ enum RegisterThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -31468,7 +33515,7 @@ enum RejectCertificateTransferOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31488,7 +33535,7 @@ enum RemoveThingFromBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31505,7 +33552,7 @@ enum RemoveThingFromThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31522,7 +33569,7 @@ enum ReplaceTopicRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -31541,7 +33588,7 @@ enum SearchIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -31562,7 +33609,7 @@ enum SetDefaultAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31582,7 +33629,7 @@ enum SetDefaultPolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31601,7 +33648,7 @@ enum SetLoggingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -31617,7 +33664,7 @@ enum SetV2LoggingLevelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -31635,7 +33682,7 @@ enum SetV2LoggingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -31651,7 +33698,7 @@ enum StartAuditMitigationActionsTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31669,7 +33716,7 @@ enum StartDetectMitigationActionsTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31687,7 +33734,7 @@ enum StartOnDemandAuditTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31704,7 +33751,7 @@ enum StartThingRegistrationTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31721,7 +33768,7 @@ enum StopThingRegistrationTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31739,7 +33786,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31757,7 +33804,7 @@ enum TestAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31777,7 +33824,7 @@ enum TestInvokeAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31797,7 +33844,7 @@ enum TransferCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateStateException": return try CertificateStateException.makeError(baseError: baseError)
@@ -31818,7 +33865,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31835,7 +33882,7 @@ enum UpdateAccountAuditConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31851,7 +33898,7 @@ enum UpdateAuditSuppressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31868,7 +33915,7 @@ enum UpdateAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31888,7 +33935,7 @@ enum UpdateBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31906,7 +33953,7 @@ enum UpdateCACertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31925,7 +33972,7 @@ enum UpdateCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateStateException": return try CertificateStateException.makeError(baseError: baseError)
@@ -31945,7 +33992,7 @@ enum UpdateCertificateProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31959,12 +34006,30 @@ enum UpdateCertificateProviderOutputError {
     }
 }
 
+enum UpdateCommandOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateCustomMetricOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31981,7 +34046,7 @@ enum UpdateDimensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -31998,7 +34063,7 @@ enum UpdateDomainConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateValidationException": return try CertificateValidationException.makeError(baseError: baseError)
@@ -32018,7 +34083,7 @@ enum UpdateDynamicThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32032,12 +34097,30 @@ enum UpdateDynamicThingGroupOutputError {
     }
 }
 
+enum UpdateEncryptionConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateEventConfigurationsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32053,7 +34136,7 @@ enum UpdateFleetMetricOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IndexNotReadyException": return try IndexNotReadyException.makeError(baseError: baseError)
@@ -32076,7 +34159,7 @@ enum UpdateIndexingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32094,7 +34177,7 @@ enum UpdateJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -32111,7 +34194,7 @@ enum UpdateMitigationActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32128,7 +34211,7 @@ enum UpdatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -32146,7 +34229,7 @@ enum UpdatePackageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -32163,7 +34246,7 @@ enum UpdatePackageVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -32181,7 +34264,7 @@ enum UpdateProvisioningTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -32199,7 +34282,7 @@ enum UpdateRoleAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32218,7 +34301,7 @@ enum UpdateScheduledAuditOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32235,7 +34318,7 @@ enum UpdateSecurityProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32253,7 +34336,7 @@ enum UpdateStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32273,7 +34356,7 @@ enum UpdateThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32293,7 +34376,7 @@ enum UpdateThingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32311,7 +34394,7 @@ enum UpdateThingGroupsForThingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32323,12 +34406,31 @@ enum UpdateThingGroupsForThingOutputError {
     }
 }
 
+enum UpdateThingTypeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateTopicRuleDestinationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingResourceUpdateException": return try ConflictingResourceUpdateException.makeError(baseError: baseError)
@@ -32346,7 +34448,7 @@ enum ValidateSecurityProfileBehaviorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalFailureException": return try InternalFailureException.makeError(baseError: baseError)
@@ -32357,35 +34459,9 @@ enum ValidateSecurityProfileBehaviorsOutputError {
     }
 }
 
-extension TransferAlreadyCompletedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TransferAlreadyCompletedException {
-        let reader = baseError.errorBodyReader
-        var value = TransferAlreadyCompletedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidRequestException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalFailureException {
         let reader = baseError.errorBodyReader
         var value = InternalFailureException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32396,11 +34472,11 @@ extension InternalFailureException {
     }
 }
 
-extension ServiceUnavailableException {
+extension InvalidRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
         let reader = baseError.errorBodyReader
-        var value = ServiceUnavailableException()
+        var value = InvalidRequestException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -32411,7 +34487,7 @@ extension ServiceUnavailableException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32422,9 +34498,22 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ServiceUnavailableException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceUnavailableException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32435,9 +34524,22 @@ extension ThrottlingException {
     }
 }
 
+extension TransferAlreadyCompletedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TransferAlreadyCompletedException {
+        let reader = baseError.errorBodyReader
+        var value = TransferAlreadyCompletedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32448,22 +34550,9 @@ extension UnauthorizedException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32477,7 +34566,7 @@ extension ConflictException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32488,9 +34577,22 @@ extension InternalServerException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32503,7 +34605,7 @@ extension ValidationException {
 
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32516,7 +34618,7 @@ extension LimitExceededException {
 
 extension VersionConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> VersionConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> VersionConflictException {
         let reader = baseError.errorBodyReader
         var value = VersionConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32529,7 +34631,7 @@ extension VersionConflictException {
 
 extension InvalidStateTransitionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidStateTransitionException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidStateTransitionException {
         let reader = baseError.errorBodyReader
         var value = InvalidStateTransitionException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32542,7 +34644,7 @@ extension InvalidStateTransitionException {
 
 extension ConflictingResourceUpdateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictingResourceUpdateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictingResourceUpdateException {
         let reader = baseError.errorBodyReader
         var value = ConflictingResourceUpdateException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32555,7 +34657,7 @@ extension ConflictingResourceUpdateException {
 
 extension InternalException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalException {
         let reader = baseError.errorBodyReader
         var value = InternalException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32568,7 +34670,7 @@ extension InternalException {
 
 extension ResourceAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = ResourceAlreadyExistsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32583,7 +34685,7 @@ extension ResourceAlreadyExistsException {
 
 extension CertificateValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CertificateValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CertificateValidationException {
         let reader = baseError.errorBodyReader
         var value = CertificateValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32596,7 +34698,7 @@ extension CertificateValidationException {
 
 extension InvalidQueryException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidQueryException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidQueryException {
         let reader = baseError.errorBodyReader
         var value = InvalidQueryException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32609,7 +34711,7 @@ extension InvalidQueryException {
 
 extension IndexNotReadyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> IndexNotReadyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> IndexNotReadyException {
         let reader = baseError.errorBodyReader
         var value = IndexNotReadyException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32622,7 +34724,7 @@ extension IndexNotReadyException {
 
 extension InvalidAggregationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidAggregationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidAggregationException {
         let reader = baseError.errorBodyReader
         var value = InvalidAggregationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32635,7 +34737,7 @@ extension InvalidAggregationException {
 
 extension MalformedPolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MalformedPolicyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MalformedPolicyException {
         let reader = baseError.errorBodyReader
         var value = MalformedPolicyException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32648,7 +34750,7 @@ extension MalformedPolicyException {
 
 extension VersionsLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> VersionsLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> VersionsLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = VersionsLimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32661,7 +34763,7 @@ extension VersionsLimitExceededException {
 
 extension SqlParseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SqlParseException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SqlParseException {
         let reader = baseError.errorBodyReader
         var value = SqlParseException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32674,7 +34776,7 @@ extension SqlParseException {
 
 extension DeleteConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DeleteConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DeleteConflictException {
         let reader = baseError.errorBodyReader
         var value = DeleteConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32687,7 +34789,7 @@ extension DeleteConflictException {
 
 extension CertificateStateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CertificateStateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CertificateStateException {
         let reader = baseError.errorBodyReader
         var value = CertificateStateException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32700,7 +34802,7 @@ extension CertificateStateException {
 
 extension NotConfiguredException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotConfiguredException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotConfiguredException {
         let reader = baseError.errorBodyReader
         var value = NotConfiguredException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32713,7 +34815,7 @@ extension NotConfiguredException {
 
 extension RegistrationCodeValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RegistrationCodeValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RegistrationCodeValidationException {
         let reader = baseError.errorBodyReader
         var value = RegistrationCodeValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32726,7 +34828,7 @@ extension RegistrationCodeValidationException {
 
 extension CertificateConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CertificateConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CertificateConflictException {
         let reader = baseError.errorBodyReader
         var value = CertificateConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32739,7 +34841,7 @@ extension CertificateConflictException {
 
 extension ResourceRegistrationFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceRegistrationFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceRegistrationFailureException {
         let reader = baseError.errorBodyReader
         var value = ResourceRegistrationFailureException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32752,7 +34854,7 @@ extension ResourceRegistrationFailureException {
 
 extension TaskAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TaskAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TaskAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = TaskAlreadyExistsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32765,7 +34867,7 @@ extension TaskAlreadyExistsException {
 
 extension InvalidResponseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidResponseException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidResponseException {
         let reader = baseError.errorBodyReader
         var value = InvalidResponseException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -32778,893 +34880,13 @@ extension InvalidResponseException {
 
 extension TransferConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TransferConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TransferConflictException {
         let reader = baseError.errorBodyReader
         var value = TransferConflictException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension IoTClientTypes.Sbom {
-
-    static func write(value: IoTClientTypes.Sbom?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3Location"].write(value.s3Location, with: IoTClientTypes.S3Location.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Sbom {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Sbom()
-        value.s3Location = try reader["s3Location"].readIfPresent(with: IoTClientTypes.S3Location.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.S3Location {
-
-    static func write(value: IoTClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucket"].write(value.bucket)
-        try writer["key"].write(value.key)
-        try writer["version"].write(value.version)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.S3Location {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.S3Location()
-        value.bucket = try reader["bucket"].readIfPresent()
-        value.key = try reader["key"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.KeyPair {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.KeyPair {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.KeyPair()
-        value.publicKey = try reader["PublicKey"].readIfPresent()
-        value.privateKey = try reader["PrivateKey"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.TopicRuleDestination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TopicRuleDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TopicRuleDestination()
-        value.arn = try reader["arn"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.httpUrlProperties = try reader["httpUrlProperties"].readIfPresent(with: IoTClientTypes.HttpUrlDestinationProperties.read(from:))
-        value.vpcProperties = try reader["vpcProperties"].readIfPresent(with: IoTClientTypes.VpcDestinationProperties.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.VpcDestinationProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.VpcDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.VpcDestinationProperties()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.HttpUrlDestinationProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpUrlDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.HttpUrlDestinationProperties()
-        value.confirmationUrl = try reader["confirmationUrl"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditNotificationTarget {
-
-    static func write(value: IoTClientTypes.AuditNotificationTarget?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["targetArn"].write(value.targetArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditNotificationTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditNotificationTarget()
-        value.targetArn = try reader["targetArn"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.enabled = try reader["enabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditCheckConfiguration {
-
-    static func write(value: IoTClientTypes.AuditCheckConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditCheckConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditCheckConfiguration()
-        value.enabled = try reader["enabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditFinding {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditFinding {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditFinding()
-        value.findingId = try reader["findingId"].readIfPresent()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.checkName = try reader["checkName"].readIfPresent()
-        value.taskStartTime = try reader["taskStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.findingTime = try reader["findingTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.severity = try reader["severity"].readIfPresent()
-        value.nonCompliantResource = try reader["nonCompliantResource"].readIfPresent(with: IoTClientTypes.NonCompliantResource.read(from:))
-        value.relatedResources = try reader["relatedResources"].readListIfPresent(memberReadingClosure: IoTClientTypes.RelatedResource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.reasonForNonCompliance = try reader["reasonForNonCompliance"].readIfPresent()
-        value.reasonForNonComplianceCode = try reader["reasonForNonComplianceCode"].readIfPresent()
-        value.isSuppressed = try reader["isSuppressed"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.RelatedResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RelatedResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.RelatedResource()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.resourceIdentifier = try reader["resourceIdentifier"].readIfPresent(with: IoTClientTypes.ResourceIdentifier.read(from:))
-        value.additionalInfo = try reader["additionalInfo"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.ResourceIdentifier {
-
-    static func write(value: IoTClientTypes.ResourceIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["account"].write(value.account)
-        try writer["caCertificateId"].write(value.caCertificateId)
-        try writer["clientId"].write(value.clientId)
-        try writer["cognitoIdentityPoolId"].write(value.cognitoIdentityPoolId)
-        try writer["deviceCertificateArn"].write(value.deviceCertificateArn)
-        try writer["deviceCertificateId"].write(value.deviceCertificateId)
-        try writer["iamRoleArn"].write(value.iamRoleArn)
-        try writer["issuerCertificateIdentifier"].write(value.issuerCertificateIdentifier, with: IoTClientTypes.IssuerCertificateIdentifier.write(value:to:))
-        try writer["policyVersionIdentifier"].write(value.policyVersionIdentifier, with: IoTClientTypes.PolicyVersionIdentifier.write(value:to:))
-        try writer["roleAliasArn"].write(value.roleAliasArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ResourceIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ResourceIdentifier()
-        value.deviceCertificateId = try reader["deviceCertificateId"].readIfPresent()
-        value.caCertificateId = try reader["caCertificateId"].readIfPresent()
-        value.cognitoIdentityPoolId = try reader["cognitoIdentityPoolId"].readIfPresent()
-        value.clientId = try reader["clientId"].readIfPresent()
-        value.policyVersionIdentifier = try reader["policyVersionIdentifier"].readIfPresent(with: IoTClientTypes.PolicyVersionIdentifier.read(from:))
-        value.account = try reader["account"].readIfPresent()
-        value.iamRoleArn = try reader["iamRoleArn"].readIfPresent()
-        value.roleAliasArn = try reader["roleAliasArn"].readIfPresent()
-        value.issuerCertificateIdentifier = try reader["issuerCertificateIdentifier"].readIfPresent(with: IoTClientTypes.IssuerCertificateIdentifier.read(from:))
-        value.deviceCertificateArn = try reader["deviceCertificateArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.IssuerCertificateIdentifier {
-
-    static func write(value: IoTClientTypes.IssuerCertificateIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["issuerCertificateSerialNumber"].write(value.issuerCertificateSerialNumber)
-        try writer["issuerCertificateSubject"].write(value.issuerCertificateSubject)
-        try writer["issuerId"].write(value.issuerId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IssuerCertificateIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.IssuerCertificateIdentifier()
-        value.issuerCertificateSubject = try reader["issuerCertificateSubject"].readIfPresent()
-        value.issuerId = try reader["issuerId"].readIfPresent()
-        value.issuerCertificateSerialNumber = try reader["issuerCertificateSerialNumber"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.PolicyVersionIdentifier {
-
-    static func write(value: IoTClientTypes.PolicyVersionIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["policyName"].write(value.policyName)
-        try writer["policyVersionId"].write(value.policyVersionId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PolicyVersionIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PolicyVersionIdentifier()
-        value.policyName = try reader["policyName"].readIfPresent()
-        value.policyVersionId = try reader["policyVersionId"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.NonCompliantResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.NonCompliantResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.NonCompliantResource()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.resourceIdentifier = try reader["resourceIdentifier"].readIfPresent(with: IoTClientTypes.ResourceIdentifier.read(from:))
-        value.additionalInfo = try reader["additionalInfo"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.TaskStatisticsForAuditCheck {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TaskStatisticsForAuditCheck {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TaskStatisticsForAuditCheck()
-        value.totalFindingsCount = try reader["totalFindingsCount"].readIfPresent()
-        value.failedFindingsCount = try reader["failedFindingsCount"].readIfPresent()
-        value.succeededFindingsCount = try reader["succeededFindingsCount"].readIfPresent()
-        value.skippedFindingsCount = try reader["skippedFindingsCount"].readIfPresent()
-        value.canceledFindingsCount = try reader["canceledFindingsCount"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditMitigationActionsTaskTarget {
-
-    static func write(value: IoTClientTypes.AuditMitigationActionsTaskTarget?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["auditCheckToReasonCodeFilter"].writeMap(value.auditCheckToReasonCodeFilter, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["auditTaskId"].write(value.auditTaskId)
-        try writer["findingIds"].writeList(value.findingIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditMitigationActionsTaskTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditMitigationActionsTaskTarget()
-        value.auditTaskId = try reader["auditTaskId"].readIfPresent()
-        value.findingIds = try reader["findingIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.auditCheckToReasonCodeFilter = try reader["auditCheckToReasonCodeFilter"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.MitigationAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MitigationAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MitigationAction()
-        value.name = try reader["name"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.actionParams = try reader["actionParams"].readIfPresent(with: IoTClientTypes.MitigationActionParams.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.MitigationActionParams {
-
-    static func write(value: IoTClientTypes.MitigationActionParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["addThingsToThingGroupParams"].write(value.addThingsToThingGroupParams, with: IoTClientTypes.AddThingsToThingGroupParams.write(value:to:))
-        try writer["enableIoTLoggingParams"].write(value.enableIoTLoggingParams, with: IoTClientTypes.EnableIoTLoggingParams.write(value:to:))
-        try writer["publishFindingToSnsParams"].write(value.publishFindingToSnsParams, with: IoTClientTypes.PublishFindingToSnsParams.write(value:to:))
-        try writer["replaceDefaultPolicyVersionParams"].write(value.replaceDefaultPolicyVersionParams, with: IoTClientTypes.ReplaceDefaultPolicyVersionParams.write(value:to:))
-        try writer["updateCACertificateParams"].write(value.updateCACertificateParams, with: IoTClientTypes.UpdateCACertificateParams.write(value:to:))
-        try writer["updateDeviceCertificateParams"].write(value.updateDeviceCertificateParams, with: IoTClientTypes.UpdateDeviceCertificateParams.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MitigationActionParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MitigationActionParams()
-        value.updateDeviceCertificateParams = try reader["updateDeviceCertificateParams"].readIfPresent(with: IoTClientTypes.UpdateDeviceCertificateParams.read(from:))
-        value.updateCACertificateParams = try reader["updateCACertificateParams"].readIfPresent(with: IoTClientTypes.UpdateCACertificateParams.read(from:))
-        value.addThingsToThingGroupParams = try reader["addThingsToThingGroupParams"].readIfPresent(with: IoTClientTypes.AddThingsToThingGroupParams.read(from:))
-        value.replaceDefaultPolicyVersionParams = try reader["replaceDefaultPolicyVersionParams"].readIfPresent(with: IoTClientTypes.ReplaceDefaultPolicyVersionParams.read(from:))
-        value.enableIoTLoggingParams = try reader["enableIoTLoggingParams"].readIfPresent(with: IoTClientTypes.EnableIoTLoggingParams.read(from:))
-        value.publishFindingToSnsParams = try reader["publishFindingToSnsParams"].readIfPresent(with: IoTClientTypes.PublishFindingToSnsParams.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.PublishFindingToSnsParams {
-
-    static func write(value: IoTClientTypes.PublishFindingToSnsParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["topicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PublishFindingToSnsParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PublishFindingToSnsParams()
-        value.topicArn = try reader["topicArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.EnableIoTLoggingParams {
-
-    static func write(value: IoTClientTypes.EnableIoTLoggingParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["logLevel"].write(value.logLevel)
-        try writer["roleArnForLogging"].write(value.roleArnForLogging)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.EnableIoTLoggingParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.EnableIoTLoggingParams()
-        value.roleArnForLogging = try reader["roleArnForLogging"].readIfPresent() ?? ""
-        value.logLevel = try reader["logLevel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTClientTypes.ReplaceDefaultPolicyVersionParams {
-
-    static func write(value: IoTClientTypes.ReplaceDefaultPolicyVersionParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["templateName"].write(value.templateName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ReplaceDefaultPolicyVersionParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ReplaceDefaultPolicyVersionParams()
-        value.templateName = try reader["templateName"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTClientTypes.AddThingsToThingGroupParams {
-
-    static func write(value: IoTClientTypes.AddThingsToThingGroupParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["overrideDynamicGroups"].write(value.overrideDynamicGroups)
-        try writer["thingGroupNames"].writeList(value.thingGroupNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AddThingsToThingGroupParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AddThingsToThingGroupParams()
-        value.thingGroupNames = try reader["thingGroupNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.overrideDynamicGroups = try reader["overrideDynamicGroups"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.UpdateCACertificateParams {
-
-    static func write(value: IoTClientTypes.UpdateCACertificateParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["action"].write(value.action)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.UpdateCACertificateParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.UpdateCACertificateParams()
-        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTClientTypes.UpdateDeviceCertificateParams {
-
-    static func write(value: IoTClientTypes.UpdateDeviceCertificateParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["action"].write(value.action)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.UpdateDeviceCertificateParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.UpdateDeviceCertificateParams()
-        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTClientTypes.TaskStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TaskStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TaskStatistics()
-        value.totalChecks = try reader["totalChecks"].readIfPresent()
-        value.inProgressChecks = try reader["inProgressChecks"].readIfPresent()
-        value.waitingForDataCollectionChecks = try reader["waitingForDataCollectionChecks"].readIfPresent()
-        value.compliantChecks = try reader["compliantChecks"].readIfPresent()
-        value.nonCompliantChecks = try reader["nonCompliantChecks"].readIfPresent()
-        value.failedChecks = try reader["failedChecks"].readIfPresent()
-        value.canceledChecks = try reader["canceledChecks"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditCheckDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditCheckDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditCheckDetails()
-        value.checkRunStatus = try reader["checkRunStatus"].readIfPresent()
-        value.checkCompliant = try reader["checkCompliant"].readIfPresent()
-        value.totalResourcesCount = try reader["totalResourcesCount"].readIfPresent()
-        value.nonCompliantResourcesCount = try reader["nonCompliantResourcesCount"].readIfPresent()
-        value.suppressedNonCompliantResourcesCount = try reader["suppressedNonCompliantResourcesCount"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuthorizerDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthorizerDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuthorizerDescription()
-        value.authorizerName = try reader["authorizerName"].readIfPresent()
-        value.authorizerArn = try reader["authorizerArn"].readIfPresent()
-        value.authorizerFunctionArn = try reader["authorizerFunctionArn"].readIfPresent()
-        value.tokenKeyName = try reader["tokenKeyName"].readIfPresent()
-        value.tokenSigningPublicKeys = try reader["tokenSigningPublicKeys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.status = try reader["status"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.signingDisabled = try reader["signingDisabled"].readIfPresent()
-        value.enableCachingForHttp = try reader["enableCachingForHttp"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.BillingGroupProperties {
-
-    static func write(value: IoTClientTypes.BillingGroupProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["billingGroupDescription"].write(value.billingGroupDescription)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.BillingGroupProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.BillingGroupProperties()
-        value.billingGroupDescription = try reader["billingGroupDescription"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.BillingGroupMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.BillingGroupMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.BillingGroupMetadata()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTClientTypes.CACertificateDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CACertificateDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CACertificateDescription()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.certificateId = try reader["certificateId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.certificatePem = try reader["certificatePem"].readIfPresent()
-        value.ownedBy = try reader["ownedBy"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.autoRegistrationStatus = try reader["autoRegistrationStatus"].readIfPresent()
-        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.customerVersion = try reader["customerVersion"].readIfPresent()
-        value.generationId = try reader["generationId"].readIfPresent()
-        value.validity = try reader["validity"].readIfPresent(with: IoTClientTypes.CertificateValidity.read(from:))
-        value.certificateMode = try reader["certificateMode"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.CertificateValidity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CertificateValidity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CertificateValidity()
-        value.notBefore = try reader["notBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.notAfter = try reader["notAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTClientTypes.RegistrationConfig {
-
-    static func write(value: IoTClientTypes.RegistrationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["roleArn"].write(value.roleArn)
-        try writer["templateBody"].write(value.templateBody)
-        try writer["templateName"].write(value.templateName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RegistrationConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.RegistrationConfig()
-        value.templateBody = try reader["templateBody"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.templateName = try reader["templateName"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.CertificateDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CertificateDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CertificateDescription()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.certificateId = try reader["certificateId"].readIfPresent()
-        value.caCertificateId = try reader["caCertificateId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.certificatePem = try reader["certificatePem"].readIfPresent()
-        value.ownedBy = try reader["ownedBy"].readIfPresent()
-        value.previousOwnedBy = try reader["previousOwnedBy"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.customerVersion = try reader["customerVersion"].readIfPresent()
-        value.transferData = try reader["transferData"].readIfPresent(with: IoTClientTypes.TransferData.read(from:))
-        value.generationId = try reader["generationId"].readIfPresent()
-        value.validity = try reader["validity"].readIfPresent(with: IoTClientTypes.CertificateValidity.read(from:))
-        value.certificateMode = try reader["certificateMode"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.TransferData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TransferData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TransferData()
-        value.transferMessage = try reader["transferMessage"].readIfPresent()
-        value.rejectReason = try reader["rejectReason"].readIfPresent()
-        value.transferDate = try reader["transferDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.acceptDate = try reader["acceptDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.rejectDate = try reader["rejectDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTClientTypes.DetectMitigationActionsTaskSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionsTaskSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DetectMitigationActionsTaskSummary()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.taskStatus = try reader["taskStatus"].readIfPresent()
-        value.taskStartTime = try reader["taskStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.taskEndTime = try reader["taskEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.target = try reader["target"].readIfPresent(with: IoTClientTypes.DetectMitigationActionsTaskTarget.read(from:))
-        value.violationEventOccurrenceRange = try reader["violationEventOccurrenceRange"].readIfPresent(with: IoTClientTypes.ViolationEventOccurrenceRange.read(from:))
-        value.onlyActiveViolationsIncluded = try reader["onlyActiveViolationsIncluded"].readIfPresent() ?? false
-        value.suppressedAlertsIncluded = try reader["suppressedAlertsIncluded"].readIfPresent() ?? false
-        value.actionsDefinition = try reader["actionsDefinition"].readListIfPresent(memberReadingClosure: IoTClientTypes.MitigationAction.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.taskStatistics = try reader["taskStatistics"].readIfPresent(with: IoTClientTypes.DetectMitigationActionsTaskStatistics.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.DetectMitigationActionsTaskStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionsTaskStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DetectMitigationActionsTaskStatistics()
-        value.actionsExecuted = try reader["actionsExecuted"].readIfPresent()
-        value.actionsSkipped = try reader["actionsSkipped"].readIfPresent()
-        value.actionsFailed = try reader["actionsFailed"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ViolationEventOccurrenceRange {
-
-    static func write(value: IoTClientTypes.ViolationEventOccurrenceRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["startTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ViolationEventOccurrenceRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ViolationEventOccurrenceRange()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension IoTClientTypes.DetectMitigationActionsTaskTarget {
-
-    static func write(value: IoTClientTypes.DetectMitigationActionsTaskTarget?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["behaviorName"].write(value.behaviorName)
-        try writer["securityProfileName"].write(value.securityProfileName)
-        try writer["violationIds"].writeList(value.violationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionsTaskTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DetectMitigationActionsTaskTarget()
-        value.violationIds = try reader["violationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityProfileName = try reader["securityProfileName"].readIfPresent()
-        value.behaviorName = try reader["behaviorName"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ServerCertificateSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ServerCertificateSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ServerCertificateSummary()
-        value.serverCertificateArn = try reader["serverCertificateArn"].readIfPresent()
-        value.serverCertificateStatus = try reader["serverCertificateStatus"].readIfPresent()
-        value.serverCertificateStatusDetail = try reader["serverCertificateStatusDetail"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuthorizerConfig {
-
-    static func write(value: IoTClientTypes.AuthorizerConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowAuthorizerOverride"].write(value.allowAuthorizerOverride)
-        try writer["defaultAuthorizerName"].write(value.defaultAuthorizerName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthorizerConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuthorizerConfig()
-        value.defaultAuthorizerName = try reader["defaultAuthorizerName"].readIfPresent()
-        value.allowAuthorizerOverride = try reader["allowAuthorizerOverride"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.TlsConfig {
-
-    static func write(value: IoTClientTypes.TlsConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["securityPolicy"].write(value.securityPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TlsConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TlsConfig()
-        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ServerCertificateConfig {
-
-    static func write(value: IoTClientTypes.ServerCertificateConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enableOCSPCheck"].write(value.enableOCSPCheck)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ServerCertificateConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ServerCertificateConfig()
-        value.enableOCSPCheck = try reader["enableOCSPCheck"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ClientCertificateConfig {
-
-    static func write(value: IoTClientTypes.ClientCertificateConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["clientCertificateCallbackArn"].write(value.clientCertificateCallbackArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ClientCertificateConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ClientCertificateConfig()
-        value.clientCertificateCallbackArn = try reader["clientCertificateCallbackArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.Configuration {
-
-    static func write(value: IoTClientTypes.Configuration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Configuration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Configuration()
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IoTClientTypes.AggregationType {
-
-    static func write(value: IoTClientTypes.AggregationType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AggregationType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AggregationType()
-        value.name = try reader["name"].readIfPresent() ?? .sdkUnknown("")
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.Job {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Job {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Job()
-        value.jobArn = try reader["jobArn"].readIfPresent()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.targetSelection = try reader["targetSelection"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.forceCanceled = try reader["forceCanceled"].readIfPresent()
-        value.reasonCode = try reader["reasonCode"].readIfPresent()
-        value.comment = try reader["comment"].readIfPresent()
-        value.targets = try reader["targets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.description = try reader["description"].readIfPresent()
-        value.presignedUrlConfig = try reader["presignedUrlConfig"].readIfPresent(with: IoTClientTypes.PresignedUrlConfig.read(from:))
-        value.jobExecutionsRolloutConfig = try reader["jobExecutionsRolloutConfig"].readIfPresent(with: IoTClientTypes.JobExecutionsRolloutConfig.read(from:))
-        value.abortConfig = try reader["abortConfig"].readIfPresent(with: IoTClientTypes.AbortConfig.read(from:))
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.jobProcessDetails = try reader["jobProcessDetails"].readIfPresent(with: IoTClientTypes.JobProcessDetails.read(from:))
-        value.timeoutConfig = try reader["timeoutConfig"].readIfPresent(with: IoTClientTypes.TimeoutConfig.read(from:))
-        value.namespaceId = try reader["namespaceId"].readIfPresent()
-        value.jobTemplateArn = try reader["jobTemplateArn"].readIfPresent()
-        value.jobExecutionsRetryConfig = try reader["jobExecutionsRetryConfig"].readIfPresent(with: IoTClientTypes.JobExecutionsRetryConfig.read(from:))
-        value.documentParameters = try reader["documentParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.isConcurrent = try reader["isConcurrent"].readIfPresent()
-        value.schedulingConfig = try reader["schedulingConfig"].readIfPresent(with: IoTClientTypes.SchedulingConfig.read(from:))
-        value.scheduledJobRollouts = try reader["scheduledJobRollouts"].readListIfPresent(memberReadingClosure: IoTClientTypes.ScheduledJobRollout.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.destinationPackageVersions = try reader["destinationPackageVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.ScheduledJobRollout {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ScheduledJobRollout {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ScheduledJobRollout()
-        value.startTime = try reader["startTime"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.SchedulingConfig {
-
-    static func write(value: IoTClientTypes.SchedulingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endBehavior"].write(value.endBehavior)
-        try writer["endTime"].write(value.endTime)
-        try writer["maintenanceWindows"].writeList(value.maintenanceWindows, memberWritingClosure: IoTClientTypes.MaintenanceWindow.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["startTime"].write(value.startTime)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SchedulingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SchedulingConfig()
-        value.startTime = try reader["startTime"].readIfPresent()
-        value.endTime = try reader["endTime"].readIfPresent()
-        value.endBehavior = try reader["endBehavior"].readIfPresent()
-        value.maintenanceWindows = try reader["maintenanceWindows"].readListIfPresent(memberReadingClosure: IoTClientTypes.MaintenanceWindow.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.MaintenanceWindow {
-
-    static func write(value: IoTClientTypes.MaintenanceWindow?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["durationInMinutes"].write(value.durationInMinutes)
-        try writer["startTime"].write(value.startTime)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MaintenanceWindow {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MaintenanceWindow()
-        value.startTime = try reader["startTime"].readIfPresent() ?? ""
-        value.durationInMinutes = try reader["durationInMinutes"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension IoTClientTypes.JobExecutionsRetryConfig {
-
-    static func write(value: IoTClientTypes.JobExecutionsRetryConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["criteriaList"].writeList(value.criteriaList, memberWritingClosure: IoTClientTypes.RetryCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionsRetryConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecutionsRetryConfig()
-        value.criteriaList = try reader["criteriaList"].readListIfPresent(memberReadingClosure: IoTClientTypes.RetryCriteria.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension IoTClientTypes.RetryCriteria {
-
-    static func write(value: IoTClientTypes.RetryCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["failureType"].write(value.failureType)
-        try writer["numberOfRetries"].write(value.numberOfRetries)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RetryCriteria {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.RetryCriteria()
-        value.failureType = try reader["failureType"].readIfPresent() ?? .sdkUnknown("")
-        value.numberOfRetries = try reader["numberOfRetries"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension IoTClientTypes.TimeoutConfig {
-
-    static func write(value: IoTClientTypes.TimeoutConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["inProgressTimeoutInMinutes"].write(value.inProgressTimeoutInMinutes)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimeoutConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TimeoutConfig()
-        value.inProgressTimeoutInMinutes = try reader["inProgressTimeoutInMinutes"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.JobProcessDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobProcessDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobProcessDetails()
-        value.processingTargets = try reader["processingTargets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.numberOfCanceledThings = try reader["numberOfCanceledThings"].readIfPresent()
-        value.numberOfSucceededThings = try reader["numberOfSucceededThings"].readIfPresent()
-        value.numberOfFailedThings = try reader["numberOfFailedThings"].readIfPresent()
-        value.numberOfRejectedThings = try reader["numberOfRejectedThings"].readIfPresent()
-        value.numberOfQueuedThings = try reader["numberOfQueuedThings"].readIfPresent()
-        value.numberOfInProgressThings = try reader["numberOfInProgressThings"].readIfPresent()
-        value.numberOfRemovedThings = try reader["numberOfRemovedThings"].readIfPresent()
-        value.numberOfTimedOutThings = try reader["numberOfTimedOutThings"].readIfPresent()
         return value
     }
 }
@@ -33705,149 +34927,588 @@ extension IoTClientTypes.AbortCriteria {
     }
 }
 
-extension IoTClientTypes.JobExecutionsRolloutConfig {
+extension IoTClientTypes.Action {
 
-    static func write(value: IoTClientTypes.JobExecutionsRolloutConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.Action?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["exponentialRate"].write(value.exponentialRate, with: IoTClientTypes.ExponentialRolloutRate.write(value:to:))
+        try writer["cloudwatchAlarm"].write(value.cloudwatchAlarm, with: IoTClientTypes.CloudwatchAlarmAction.write(value:to:))
+        try writer["cloudwatchLogs"].write(value.cloudwatchLogs, with: IoTClientTypes.CloudwatchLogsAction.write(value:to:))
+        try writer["cloudwatchMetric"].write(value.cloudwatchMetric, with: IoTClientTypes.CloudwatchMetricAction.write(value:to:))
+        try writer["dynamoDB"].write(value.dynamoDB, with: IoTClientTypes.DynamoDBAction.write(value:to:))
+        try writer["dynamoDBv2"].write(value.dynamoDBv2, with: IoTClientTypes.DynamoDBv2Action.write(value:to:))
+        try writer["elasticsearch"].write(value.elasticsearch, with: IoTClientTypes.ElasticsearchAction.write(value:to:))
+        try writer["firehose"].write(value.firehose, with: IoTClientTypes.FirehoseAction.write(value:to:))
+        try writer["http"].write(value.http, with: IoTClientTypes.HttpAction.write(value:to:))
+        try writer["influxDB"].write(value.influxDB, with: IoTClientTypes.InfluxDBAction.write(value:to:))
+        try writer["iotAnalytics"].write(value.iotAnalytics, with: IoTClientTypes.IotAnalyticsAction.write(value:to:))
+        try writer["iotEvents"].write(value.iotEvents, with: IoTClientTypes.IotEventsAction.write(value:to:))
+        try writer["iotSiteWise"].write(value.iotSiteWise, with: IoTClientTypes.IotSiteWiseAction.write(value:to:))
+        try writer["kafka"].write(value.kafka, with: IoTClientTypes.KafkaAction.write(value:to:))
+        try writer["kinesis"].write(value.kinesis, with: IoTClientTypes.KinesisAction.write(value:to:))
+        try writer["lambda"].write(value.lambda, with: IoTClientTypes.LambdaAction.write(value:to:))
+        try writer["location"].write(value.location, with: IoTClientTypes.LocationAction.write(value:to:))
+        try writer["openSearch"].write(value.openSearch, with: IoTClientTypes.OpenSearchAction.write(value:to:))
+        try writer["republish"].write(value.republish, with: IoTClientTypes.RepublishAction.write(value:to:))
+        try writer["s3"].write(value.s3, with: IoTClientTypes.S3Action.write(value:to:))
+        try writer["salesforce"].write(value.salesforce, with: IoTClientTypes.SalesforceAction.write(value:to:))
+        try writer["sns"].write(value.sns, with: IoTClientTypes.SnsAction.write(value:to:))
+        try writer["sqs"].write(value.sqs, with: IoTClientTypes.SqsAction.write(value:to:))
+        try writer["stepFunctions"].write(value.stepFunctions, with: IoTClientTypes.StepFunctionsAction.write(value:to:))
+        try writer["timestream"].write(value.timestream, with: IoTClientTypes.TimestreamAction.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Action {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Action()
+        value.dynamoDB = try reader["dynamoDB"].readIfPresent(with: IoTClientTypes.DynamoDBAction.read(from:))
+        value.dynamoDBv2 = try reader["dynamoDBv2"].readIfPresent(with: IoTClientTypes.DynamoDBv2Action.read(from:))
+        value.lambda = try reader["lambda"].readIfPresent(with: IoTClientTypes.LambdaAction.read(from:))
+        value.sns = try reader["sns"].readIfPresent(with: IoTClientTypes.SnsAction.read(from:))
+        value.sqs = try reader["sqs"].readIfPresent(with: IoTClientTypes.SqsAction.read(from:))
+        value.kinesis = try reader["kinesis"].readIfPresent(with: IoTClientTypes.KinesisAction.read(from:))
+        value.republish = try reader["republish"].readIfPresent(with: IoTClientTypes.RepublishAction.read(from:))
+        value.s3 = try reader["s3"].readIfPresent(with: IoTClientTypes.S3Action.read(from:))
+        value.firehose = try reader["firehose"].readIfPresent(with: IoTClientTypes.FirehoseAction.read(from:))
+        value.cloudwatchMetric = try reader["cloudwatchMetric"].readIfPresent(with: IoTClientTypes.CloudwatchMetricAction.read(from:))
+        value.cloudwatchAlarm = try reader["cloudwatchAlarm"].readIfPresent(with: IoTClientTypes.CloudwatchAlarmAction.read(from:))
+        value.cloudwatchLogs = try reader["cloudwatchLogs"].readIfPresent(with: IoTClientTypes.CloudwatchLogsAction.read(from:))
+        value.elasticsearch = try reader["elasticsearch"].readIfPresent(with: IoTClientTypes.ElasticsearchAction.read(from:))
+        value.salesforce = try reader["salesforce"].readIfPresent(with: IoTClientTypes.SalesforceAction.read(from:))
+        value.iotAnalytics = try reader["iotAnalytics"].readIfPresent(with: IoTClientTypes.IotAnalyticsAction.read(from:))
+        value.iotEvents = try reader["iotEvents"].readIfPresent(with: IoTClientTypes.IotEventsAction.read(from:))
+        value.iotSiteWise = try reader["iotSiteWise"].readIfPresent(with: IoTClientTypes.IotSiteWiseAction.read(from:))
+        value.stepFunctions = try reader["stepFunctions"].readIfPresent(with: IoTClientTypes.StepFunctionsAction.read(from:))
+        value.timestream = try reader["timestream"].readIfPresent(with: IoTClientTypes.TimestreamAction.read(from:))
+        value.http = try reader["http"].readIfPresent(with: IoTClientTypes.HttpAction.read(from:))
+        value.kafka = try reader["kafka"].readIfPresent(with: IoTClientTypes.KafkaAction.read(from:))
+        value.openSearch = try reader["openSearch"].readIfPresent(with: IoTClientTypes.OpenSearchAction.read(from:))
+        value.location = try reader["location"].readIfPresent(with: IoTClientTypes.LocationAction.read(from:))
+        value.influxDB = try reader["influxDB"].readIfPresent(with: IoTClientTypes.InfluxDBAction.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.ActiveViolation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ActiveViolation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ActiveViolation()
+        value.violationId = try reader["violationId"].readIfPresent()
+        value.thingName = try reader["thingName"].readIfPresent()
+        value.securityProfileName = try reader["securityProfileName"].readIfPresent()
+        value.behavior = try reader["behavior"].readIfPresent(with: IoTClientTypes.Behavior.read(from:))
+        value.lastViolationValue = try reader["lastViolationValue"].readIfPresent(with: IoTClientTypes.MetricValue.read(from:))
+        value.violationEventAdditionalInfo = try reader["violationEventAdditionalInfo"].readIfPresent(with: IoTClientTypes.ViolationEventAdditionalInfo.read(from:))
+        value.verificationState = try reader["verificationState"].readIfPresent()
+        value.verificationStateDescription = try reader["verificationStateDescription"].readIfPresent()
+        value.lastViolationTime = try reader["lastViolationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.violationStartTime = try reader["violationStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.AddThingsToThingGroupParams {
+
+    static func write(value: IoTClientTypes.AddThingsToThingGroupParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["overrideDynamicGroups"].write(value.overrideDynamicGroups)
+        try writer["thingGroupNames"].writeList(value.thingGroupNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AddThingsToThingGroupParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AddThingsToThingGroupParams()
+        value.thingGroupNames = try reader["thingGroupNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.overrideDynamicGroups = try reader["overrideDynamicGroups"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AggregationType {
+
+    static func write(value: IoTClientTypes.AggregationType?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AggregationType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AggregationType()
+        value.name = try reader["name"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.AlertTarget {
+
+    static func write(value: IoTClientTypes.AlertTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["alertTargetArn"].write(value.alertTargetArn)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AlertTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AlertTarget()
+        value.alertTargetArn = try reader["alertTargetArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.Allowed {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Allowed {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Allowed()
+        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: IoTClientTypes.Policy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.AssetPropertyTimestamp {
+
+    static func write(value: IoTClientTypes.AssetPropertyTimestamp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["offsetInNanos"].write(value.offsetInNanos)
+        try writer["timeInSeconds"].write(value.timeInSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AssetPropertyTimestamp {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AssetPropertyTimestamp()
+        value.timeInSeconds = try reader["timeInSeconds"].readIfPresent() ?? ""
+        value.offsetInNanos = try reader["offsetInNanos"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AssetPropertyValue {
+
+    static func write(value: IoTClientTypes.AssetPropertyValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["quality"].write(value.quality)
+        try writer["timestamp"].write(value.timestamp, with: IoTClientTypes.AssetPropertyTimestamp.write(value:to:))
+        try writer["value"].write(value.value, with: IoTClientTypes.AssetPropertyVariant.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AssetPropertyValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AssetPropertyValue()
+        value.value = try reader["value"].readIfPresent(with: IoTClientTypes.AssetPropertyVariant.read(from:))
+        value.timestamp = try reader["timestamp"].readIfPresent(with: IoTClientTypes.AssetPropertyTimestamp.read(from:))
+        value.quality = try reader["quality"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AssetPropertyVariant {
+
+    static func write(value: IoTClientTypes.AssetPropertyVariant?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .booleanvalue(booleanvalue):
+                try writer["booleanValue"].write(booleanvalue)
+            case let .doublevalue(doublevalue):
+                try writer["doubleValue"].write(doublevalue)
+            case let .integervalue(integervalue):
+                try writer["integerValue"].write(integervalue)
+            case let .stringvalue(stringvalue):
+                try writer["stringValue"].write(stringvalue)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AssetPropertyVariant {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "stringValue":
+                return .stringvalue(try reader["stringValue"].read())
+            case "integerValue":
+                return .integervalue(try reader["integerValue"].read())
+            case "doubleValue":
+                return .doublevalue(try reader["doubleValue"].read())
+            case "booleanValue":
+                return .booleanvalue(try reader["booleanValue"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension IoTClientTypes.AttributePayload {
+
+    static func write(value: IoTClientTypes.AttributePayload?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["merge"].write(value.merge)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AttributePayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AttributePayload()
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.merge = try reader["merge"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditCheckConfiguration {
+
+    static func write(value: IoTClientTypes.AuditCheckConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].writeMap(value.configuration, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditCheckConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditCheckConfiguration()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        value.configuration = try reader["configuration"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditCheckDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditCheckDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditCheckDetails()
+        value.checkRunStatus = try reader["checkRunStatus"].readIfPresent()
+        value.checkCompliant = try reader["checkCompliant"].readIfPresent()
+        value.totalResourcesCount = try reader["totalResourcesCount"].readIfPresent()
+        value.nonCompliantResourcesCount = try reader["nonCompliantResourcesCount"].readIfPresent()
+        value.suppressedNonCompliantResourcesCount = try reader["suppressedNonCompliantResourcesCount"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditFinding {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditFinding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditFinding()
+        value.findingId = try reader["findingId"].readIfPresent()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.checkName = try reader["checkName"].readIfPresent()
+        value.taskStartTime = try reader["taskStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.findingTime = try reader["findingTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.severity = try reader["severity"].readIfPresent()
+        value.nonCompliantResource = try reader["nonCompliantResource"].readIfPresent(with: IoTClientTypes.NonCompliantResource.read(from:))
+        value.relatedResources = try reader["relatedResources"].readListIfPresent(memberReadingClosure: IoTClientTypes.RelatedResource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.reasonForNonCompliance = try reader["reasonForNonCompliance"].readIfPresent()
+        value.reasonForNonComplianceCode = try reader["reasonForNonComplianceCode"].readIfPresent()
+        value.isSuppressed = try reader["isSuppressed"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditMitigationActionExecutionMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditMitigationActionExecutionMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditMitigationActionExecutionMetadata()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.findingId = try reader["findingId"].readIfPresent()
+        value.actionName = try reader["actionName"].readIfPresent()
+        value.actionId = try reader["actionId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditMitigationActionsTaskMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditMitigationActionsTaskMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditMitigationActionsTaskMetadata()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.taskStatus = try reader["taskStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditMitigationActionsTaskTarget {
+
+    static func write(value: IoTClientTypes.AuditMitigationActionsTaskTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["auditCheckToReasonCodeFilter"].writeMap(value.auditCheckToReasonCodeFilter, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["auditTaskId"].write(value.auditTaskId)
+        try writer["findingIds"].writeList(value.findingIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditMitigationActionsTaskTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditMitigationActionsTaskTarget()
+        value.auditTaskId = try reader["auditTaskId"].readIfPresent()
+        value.findingIds = try reader["findingIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.auditCheckToReasonCodeFilter = try reader["auditCheckToReasonCodeFilter"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditNotificationTarget {
+
+    static func write(value: IoTClientTypes.AuditNotificationTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["targetArn"].write(value.targetArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditNotificationTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditNotificationTarget()
+        value.targetArn = try reader["targetArn"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditSuppression {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditSuppression {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditSuppression()
+        value.checkName = try reader["checkName"].readIfPresent() ?? ""
+        value.resourceIdentifier = try reader["resourceIdentifier"].readIfPresent(with: IoTClientTypes.ResourceIdentifier.read(from:))
+        value.expirationDate = try reader["expirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.suppressIndefinitely = try reader["suppressIndefinitely"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuditTaskMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditTaskMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuditTaskMetadata()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.taskStatus = try reader["taskStatus"].readIfPresent()
+        value.taskType = try reader["taskType"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuthInfo {
+
+    static func write(value: IoTClientTypes.AuthInfo?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionType"].write(value.actionType)
+        try writer["resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuthInfo()
+        value.actionType = try reader["actionType"].readIfPresent()
+        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension IoTClientTypes.AuthorizerConfig {
+
+    static func write(value: IoTClientTypes.AuthorizerConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowAuthorizerOverride"].write(value.allowAuthorizerOverride)
+        try writer["defaultAuthorizerName"].write(value.defaultAuthorizerName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthorizerConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuthorizerConfig()
+        value.defaultAuthorizerName = try reader["defaultAuthorizerName"].readIfPresent()
+        value.allowAuthorizerOverride = try reader["allowAuthorizerOverride"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuthorizerDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthorizerDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuthorizerDescription()
+        value.authorizerName = try reader["authorizerName"].readIfPresent()
+        value.authorizerArn = try reader["authorizerArn"].readIfPresent()
+        value.authorizerFunctionArn = try reader["authorizerFunctionArn"].readIfPresent()
+        value.tokenKeyName = try reader["tokenKeyName"].readIfPresent()
+        value.tokenSigningPublicKeys = try reader["tokenSigningPublicKeys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["status"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.signingDisabled = try reader["signingDisabled"].readIfPresent()
+        value.enableCachingForHttp = try reader["enableCachingForHttp"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuthorizerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthorizerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuthorizerSummary()
+        value.authorizerName = try reader["authorizerName"].readIfPresent()
+        value.authorizerArn = try reader["authorizerArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AuthResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AuthResult()
+        value.authInfo = try reader["authInfo"].readIfPresent(with: IoTClientTypes.AuthInfo.read(from:))
+        value.allowed = try reader["allowed"].readIfPresent(with: IoTClientTypes.Allowed.read(from:))
+        value.denied = try reader["denied"].readIfPresent(with: IoTClientTypes.Denied.read(from:))
+        value.authDecision = try reader["authDecision"].readIfPresent()
+        value.missingContextValues = try reader["missingContextValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.AwsJobAbortConfig {
+
+    static func write(value: IoTClientTypes.AwsJobAbortConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["abortCriteriaList"].writeList(value.abortCriteriaList, memberWritingClosure: IoTClientTypes.AwsJobAbortCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IoTClientTypes.AwsJobAbortCriteria {
+
+    static func write(value: IoTClientTypes.AwsJobAbortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["action"].write(value.action)
+        try writer["failureType"].write(value.failureType)
+        try writer["minNumberOfExecutedThings"].write(value.minNumberOfExecutedThings)
+        try writer["thresholdPercentage"].write(value.thresholdPercentage)
+    }
+}
+
+extension IoTClientTypes.AwsJobExecutionsRolloutConfig {
+
+    static func write(value: IoTClientTypes.AwsJobExecutionsRolloutConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exponentialRate"].write(value.exponentialRate, with: IoTClientTypes.AwsJobExponentialRolloutRate.write(value:to:))
         try writer["maximumPerMinute"].write(value.maximumPerMinute)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionsRolloutConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobExecutionsRolloutConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecutionsRolloutConfig()
+        var value = IoTClientTypes.AwsJobExecutionsRolloutConfig()
         value.maximumPerMinute = try reader["maximumPerMinute"].readIfPresent()
-        value.exponentialRate = try reader["exponentialRate"].readIfPresent(with: IoTClientTypes.ExponentialRolloutRate.read(from:))
+        value.exponentialRate = try reader["exponentialRate"].readIfPresent(with: IoTClientTypes.AwsJobExponentialRolloutRate.read(from:))
         return value
     }
 }
 
-extension IoTClientTypes.ExponentialRolloutRate {
+extension IoTClientTypes.AwsJobExponentialRolloutRate {
 
-    static func write(value: IoTClientTypes.ExponentialRolloutRate?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.AwsJobExponentialRolloutRate?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["baseRatePerMinute"].write(value.baseRatePerMinute)
         try writer["incrementFactor"].write(value.incrementFactor)
-        try writer["rateIncreaseCriteria"].write(value.rateIncreaseCriteria, with: IoTClientTypes.RateIncreaseCriteria.write(value:to:))
+        try writer["rateIncreaseCriteria"].write(value.rateIncreaseCriteria, with: IoTClientTypes.AwsJobRateIncreaseCriteria.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ExponentialRolloutRate {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobExponentialRolloutRate {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ExponentialRolloutRate()
+        var value = IoTClientTypes.AwsJobExponentialRolloutRate()
         value.baseRatePerMinute = try reader["baseRatePerMinute"].readIfPresent() ?? 0
-        value.incrementFactor = try reader["incrementFactor"].readIfPresent() ?? 0.0
-        value.rateIncreaseCriteria = try reader["rateIncreaseCriteria"].readIfPresent(with: IoTClientTypes.RateIncreaseCriteria.read(from:))
+        value.incrementFactor = try reader["incrementFactor"].readIfPresent() ?? 0
+        value.rateIncreaseCriteria = try reader["rateIncreaseCriteria"].readIfPresent(with: IoTClientTypes.AwsJobRateIncreaseCriteria.read(from:))
         return value
     }
 }
 
-extension IoTClientTypes.RateIncreaseCriteria {
+extension IoTClientTypes.AwsJobPresignedUrlConfig {
 
-    static func write(value: IoTClientTypes.RateIncreaseCriteria?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.AwsJobPresignedUrlConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["expiresInSec"].write(value.expiresInSec)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobPresignedUrlConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.AwsJobPresignedUrlConfig()
+        value.expiresInSec = try reader["expiresInSec"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.AwsJobRateIncreaseCriteria {
+
+    static func write(value: IoTClientTypes.AwsJobRateIncreaseCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["numberOfNotifiedThings"].write(value.numberOfNotifiedThings)
         try writer["numberOfSucceededThings"].write(value.numberOfSucceededThings)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RateIncreaseCriteria {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobRateIncreaseCriteria {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.RateIncreaseCriteria()
+        var value = IoTClientTypes.AwsJobRateIncreaseCriteria()
         value.numberOfNotifiedThings = try reader["numberOfNotifiedThings"].readIfPresent()
         value.numberOfSucceededThings = try reader["numberOfSucceededThings"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.PresignedUrlConfig {
+extension IoTClientTypes.AwsJobTimeoutConfig {
 
-    static func write(value: IoTClientTypes.PresignedUrlConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.AwsJobTimeoutConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["expiresInSec"].write(value.expiresInSec)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PresignedUrlConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PresignedUrlConfig()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.expiresInSec = try reader["expiresInSec"].readIfPresent()
-        return value
+        try writer["inProgressTimeoutInMinutes"].write(value.inProgressTimeoutInMinutes)
     }
 }
 
-extension IoTClientTypes.JobExecution {
+extension IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecution()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.forceCanceled = try reader["forceCanceled"].readIfPresent()
-        value.statusDetails = try reader["statusDetails"].readIfPresent(with: IoTClientTypes.JobExecutionStatusDetails.read(from:))
-        value.thingArn = try reader["thingArn"].readIfPresent()
-        value.queuedAt = try reader["queuedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.executionNumber = try reader["executionNumber"].readIfPresent()
-        value.versionNumber = try reader["versionNumber"].readIfPresent() ?? 0
-        value.approximateSecondsBeforeTimedOut = try reader["approximateSecondsBeforeTimedOut"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.JobExecutionStatusDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionStatusDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecutionStatusDetails()
-        value.detailsMap = try reader["detailsMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.DocumentParameter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DocumentParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DocumentParameter()
-        value.key = try reader["key"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.regex = try reader["regex"].readIfPresent()
-        value.example = try reader["example"].readIfPresent()
-        value.`optional` = try reader["optional"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IoTClientTypes.ProvisioningHook {
-
-    static func write(value: IoTClientTypes.ProvisioningHook?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["payloadVersion"].write(value.payloadVersion)
-        try writer["targetArn"].write(value.targetArn)
+        try writer["outputFormat"].write(value.outputFormat)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ProvisioningHook {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ProvisioningHook()
-        value.payloadVersion = try reader["payloadVersion"].readIfPresent()
-        value.targetArn = try reader["targetArn"].readIfPresent() ?? ""
+        var value = IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig()
+        value.outputFormat = try reader["outputFormat"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension IoTClientTypes.RoleAliasDescription {
+extension IoTClientTypes.BatchConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RoleAliasDescription {
+    static func write(value: IoTClientTypes.BatchConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchAcrossTopics"].write(value.batchAcrossTopics)
+        try writer["maxBatchOpenMs"].write(value.maxBatchOpenMs)
+        try writer["maxBatchSize"].write(value.maxBatchSize)
+        try writer["maxBatchSizeBytes"].write(value.maxBatchSizeBytes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.BatchConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.RoleAliasDescription()
-        value.roleAlias = try reader["roleAlias"].readIfPresent()
-        value.roleAliasArn = try reader["roleAliasArn"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent()
-        value.credentialDurationSeconds = try reader["credentialDurationSeconds"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = IoTClientTypes.BatchConfig()
+        value.maxBatchOpenMs = try reader["maxBatchOpenMs"].readIfPresent()
+        value.maxBatchSize = try reader["maxBatchSize"].readIfPresent()
+        value.maxBatchSizeBytes = try reader["maxBatchSizeBytes"].readIfPresent()
+        value.batchAcrossTopics = try reader["batchAcrossTopics"].readIfPresent() ?? false
         return value
     }
 }
@@ -33904,251 +35565,6 @@ extension IoTClientTypes.BehaviorCriteria {
     }
 }
 
-extension IoTClientTypes.MachineLearningDetectionConfig {
-
-    static func write(value: IoTClientTypes.MachineLearningDetectionConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["confidenceLevel"].write(value.confidenceLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MachineLearningDetectionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MachineLearningDetectionConfig()
-        value.confidenceLevel = try reader["confidenceLevel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IoTClientTypes.StatisticalThreshold {
-
-    static func write(value: IoTClientTypes.StatisticalThreshold?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["statistic"].write(value.statistic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StatisticalThreshold {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.StatisticalThreshold()
-        value.statistic = try reader["statistic"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.MetricValue {
-
-    static func write(value: IoTClientTypes.MetricValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cidrs"].writeList(value.cidrs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["count"].write(value.count)
-        try writer["number"].write(value.number)
-        try writer["numbers"].writeList(value.numbers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ports"].writeList(value.ports, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["strings"].writeList(value.strings, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MetricValue()
-        value.count = try reader["count"].readIfPresent()
-        value.cidrs = try reader["cidrs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ports = try reader["ports"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.number = try reader["number"].readIfPresent()
-        value.numbers = try reader["numbers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.strings = try reader["strings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.MetricDimension {
-
-    static func write(value: IoTClientTypes.MetricDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dimensionName"].write(value.dimensionName)
-        try writer["operator"].write(value.`operator`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MetricDimension()
-        value.dimensionName = try reader["dimensionName"].readIfPresent() ?? ""
-        value.`operator` = try reader["operator"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AlertTarget {
-
-    static func write(value: IoTClientTypes.AlertTarget?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["alertTargetArn"].write(value.alertTargetArn)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AlertTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AlertTarget()
-        value.alertTargetArn = try reader["alertTargetArn"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.MetricToRetain {
-
-    static func write(value: IoTClientTypes.MetricToRetain?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["exportMetric"].write(value.exportMetric)
-        try writer["metric"].write(value.metric)
-        try writer["metricDimension"].write(value.metricDimension, with: IoTClientTypes.MetricDimension.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricToRetain {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MetricToRetain()
-        value.metric = try reader["metric"].readIfPresent() ?? ""
-        value.metricDimension = try reader["metricDimension"].readIfPresent(with: IoTClientTypes.MetricDimension.read(from:))
-        value.exportMetric = try reader["exportMetric"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.MetricsExportConfig {
-
-    static func write(value: IoTClientTypes.MetricsExportConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mqttTopic"].write(value.mqttTopic)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricsExportConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MetricsExportConfig()
-        value.mqttTopic = try reader["mqttTopic"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.StreamInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StreamInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.StreamInfo()
-        value.streamId = try reader["streamId"].readIfPresent()
-        value.streamArn = try reader["streamArn"].readIfPresent()
-        value.streamVersion = try reader["streamVersion"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.files = try reader["files"].readListIfPresent(memberReadingClosure: IoTClientTypes.StreamFile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.StreamFile {
-
-    static func write(value: IoTClientTypes.StreamFile?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["fileId"].write(value.fileId)
-        try writer["s3Location"].write(value.s3Location, with: IoTClientTypes.S3Location.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StreamFile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.StreamFile()
-        value.fileId = try reader["fileId"].readIfPresent()
-        value.s3Location = try reader["s3Location"].readIfPresent(with: IoTClientTypes.S3Location.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingGroupProperties {
-
-    static func write(value: IoTClientTypes.ThingGroupProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributePayload"].write(value.attributePayload, with: IoTClientTypes.AttributePayload.write(value:to:))
-        try writer["thingGroupDescription"].write(value.thingGroupDescription)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingGroupProperties()
-        value.thingGroupDescription = try reader["thingGroupDescription"].readIfPresent()
-        value.attributePayload = try reader["attributePayload"].readIfPresent(with: IoTClientTypes.AttributePayload.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.AttributePayload {
-
-    static func write(value: IoTClientTypes.AttributePayload?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["merge"].write(value.merge)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AttributePayload {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AttributePayload()
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.merge = try reader["merge"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingGroupMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingGroupMetadata()
-        value.parentGroupName = try reader["parentGroupName"].readIfPresent()
-        value.rootToParentThingGroups = try reader["rootToParentThingGroups"].readListIfPresent(memberReadingClosure: IoTClientTypes.GroupNameAndArn.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTClientTypes.GroupNameAndArn {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.GroupNameAndArn {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.GroupNameAndArn()
-        value.groupName = try reader["groupName"].readIfPresent()
-        value.groupArn = try reader["groupArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingTypeProperties {
-
-    static func write(value: IoTClientTypes.ThingTypeProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["searchableAttributes"].writeList(value.searchableAttributes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["thingTypeDescription"].write(value.thingTypeDescription)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingTypeProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingTypeProperties()
-        value.thingTypeDescription = try reader["thingTypeDescription"].readIfPresent()
-        value.searchableAttributes = try reader["searchableAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingTypeMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingTypeMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingTypeMetadata()
-        value.deprecated = try reader["deprecated"].readIfPresent() ?? false
-        value.deprecationDate = try reader["deprecationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
 extension IoTClientTypes.BehaviorModelTrainingSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.BehaviorModelTrainingSummary {
@@ -34164,6 +35580,31 @@ extension IoTClientTypes.BehaviorModelTrainingSummary {
     }
 }
 
+extension IoTClientTypes.BillingGroupMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.BillingGroupMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.BillingGroupMetadata()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.BillingGroupProperties {
+
+    static func write(value: IoTClientTypes.BillingGroupProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["billingGroupDescription"].write(value.billingGroupDescription)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.BillingGroupProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.BillingGroupProperties()
+        value.billingGroupDescription = try reader["billingGroupDescription"].readIfPresent()
+        return value
+    }
+}
+
 extension IoTClientTypes.Bucket {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Bucket {
@@ -34175,172 +35616,183 @@ extension IoTClientTypes.Bucket {
     }
 }
 
-extension IoTClientTypes.EffectivePolicy {
+extension IoTClientTypes.BucketsAggregationType {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.EffectivePolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.EffectivePolicy()
-        value.policyName = try reader["policyName"].readIfPresent()
-        value.policyArn = try reader["policyArn"].readIfPresent()
-        value.policyDocument = try reader["policyDocument"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingIndexingConfiguration {
-
-    static func write(value: IoTClientTypes.ThingIndexingConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.BucketsAggregationType?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["customFields"].writeList(value.customFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["deviceDefenderIndexingMode"].write(value.deviceDefenderIndexingMode)
-        try writer["filter"].write(value.filter, with: IoTClientTypes.IndexingFilter.write(value:to:))
-        try writer["managedFields"].writeList(value.managedFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["namedShadowIndexingMode"].write(value.namedShadowIndexingMode)
-        try writer["thingConnectivityIndexingMode"].write(value.thingConnectivityIndexingMode)
-        try writer["thingIndexingMode"].write(value.thingIndexingMode)
+        try writer["termsAggregation"].write(value.termsAggregation, with: IoTClientTypes.TermsAggregation.write(value:to:))
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingIndexingConfiguration {
+extension IoTClientTypes.CACertificate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CACertificate {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingIndexingConfiguration()
-        value.thingIndexingMode = try reader["thingIndexingMode"].readIfPresent() ?? .sdkUnknown("")
-        value.thingConnectivityIndexingMode = try reader["thingConnectivityIndexingMode"].readIfPresent()
-        value.deviceDefenderIndexingMode = try reader["deviceDefenderIndexingMode"].readIfPresent()
-        value.namedShadowIndexingMode = try reader["namedShadowIndexingMode"].readIfPresent()
-        value.managedFields = try reader["managedFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customFields = try reader["customFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.filter = try reader["filter"].readIfPresent(with: IoTClientTypes.IndexingFilter.read(from:))
+        var value = IoTClientTypes.CACertificate()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.certificateId = try reader["certificateId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension IoTClientTypes.IndexingFilter {
+extension IoTClientTypes.CACertificateDescription {
 
-    static func write(value: IoTClientTypes.IndexingFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["geoLocations"].writeList(value.geoLocations, memberWritingClosure: IoTClientTypes.GeoLocationTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["namedShadowNames"].writeList(value.namedShadowNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IndexingFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CACertificateDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.IndexingFilter()
-        value.namedShadowNames = try reader["namedShadowNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.geoLocations = try reader["geoLocations"].readListIfPresent(memberReadingClosure: IoTClientTypes.GeoLocationTarget.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = IoTClientTypes.CACertificateDescription()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.certificateId = try reader["certificateId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.certificatePem = try reader["certificatePem"].readIfPresent()
+        value.ownedBy = try reader["ownedBy"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.autoRegistrationStatus = try reader["autoRegistrationStatus"].readIfPresent()
+        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.customerVersion = try reader["customerVersion"].readIfPresent()
+        value.generationId = try reader["generationId"].readIfPresent()
+        value.validity = try reader["validity"].readIfPresent(with: IoTClientTypes.CertificateValidity.read(from:))
+        value.certificateMode = try reader["certificateMode"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.GeoLocationTarget {
+extension IoTClientTypes.Certificate {
 
-    static func write(value: IoTClientTypes.GeoLocationTarget?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["order"].write(value.order)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.GeoLocationTarget {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Certificate {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.GeoLocationTarget()
-        value.name = try reader["name"].readIfPresent()
-        value.order = try reader["order"].readIfPresent()
+        var value = IoTClientTypes.Certificate()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.certificateId = try reader["certificateId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.certificateMode = try reader["certificateMode"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension IoTClientTypes.Field {
+extension IoTClientTypes.CertificateDescription {
 
-    static func write(value: IoTClientTypes.Field?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Field {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CertificateDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Field()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingGroupIndexingConfiguration {
-
-    static func write(value: IoTClientTypes.ThingGroupIndexingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["customFields"].writeList(value.customFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["managedFields"].writeList(value.managedFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["thingGroupIndexingMode"].write(value.thingGroupIndexingMode)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupIndexingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingGroupIndexingConfiguration()
-        value.thingGroupIndexingMode = try reader["thingGroupIndexingMode"].readIfPresent() ?? .sdkUnknown("")
-        value.managedFields = try reader["managedFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customFields = try reader["customFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.OTAUpdateInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.OTAUpdateInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.OTAUpdateInfo()
-        value.otaUpdateId = try reader["otaUpdateId"].readIfPresent()
-        value.otaUpdateArn = try reader["otaUpdateArn"].readIfPresent()
+        var value = IoTClientTypes.CertificateDescription()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.certificateId = try reader["certificateId"].readIfPresent()
+        value.caCertificateId = try reader["caCertificateId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.certificatePem = try reader["certificatePem"].readIfPresent()
+        value.ownedBy = try reader["ownedBy"].readIfPresent()
+        value.previousOwnedBy = try reader["previousOwnedBy"].readIfPresent()
         value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.description = try reader["description"].readIfPresent()
-        value.targets = try reader["targets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.protocols = try reader["protocols"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IoTClientTypes.ModelProtocol>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.awsJobExecutionsRolloutConfig = try reader["awsJobExecutionsRolloutConfig"].readIfPresent(with: IoTClientTypes.AwsJobExecutionsRolloutConfig.read(from:))
-        value.awsJobPresignedUrlConfig = try reader["awsJobPresignedUrlConfig"].readIfPresent(with: IoTClientTypes.AwsJobPresignedUrlConfig.read(from:))
-        value.targetSelection = try reader["targetSelection"].readIfPresent()
-        value.otaUpdateFiles = try reader["otaUpdateFiles"].readListIfPresent(memberReadingClosure: IoTClientTypes.OTAUpdateFile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.otaUpdateStatus = try reader["otaUpdateStatus"].readIfPresent()
-        value.awsIotJobId = try reader["awsIotJobId"].readIfPresent()
-        value.awsIotJobArn = try reader["awsIotJobArn"].readIfPresent()
-        value.errorInfo = try reader["errorInfo"].readIfPresent(with: IoTClientTypes.ErrorInfo.read(from:))
-        value.additionalParameters = try reader["additionalParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.customerVersion = try reader["customerVersion"].readIfPresent()
+        value.transferData = try reader["transferData"].readIfPresent(with: IoTClientTypes.TransferData.read(from:))
+        value.generationId = try reader["generationId"].readIfPresent()
+        value.validity = try reader["validity"].readIfPresent(with: IoTClientTypes.CertificateValidity.read(from:))
+        value.certificateMode = try reader["certificateMode"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.ErrorInfo {
+extension IoTClientTypes.CertificateProviderSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ErrorInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CertificateProviderSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ErrorInfo()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
+        var value = IoTClientTypes.CertificateProviderSummary()
+        value.certificateProviderName = try reader["certificateProviderName"].readIfPresent()
+        value.certificateProviderArn = try reader["certificateProviderArn"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.OTAUpdateFile {
+extension IoTClientTypes.CertificateValidity {
 
-    static func write(value: IoTClientTypes.OTAUpdateFile?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CertificateValidity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CertificateValidity()
+        value.notBefore = try reader["notBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.notAfter = try reader["notAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.ClientCertificateConfig {
+
+    static func write(value: IoTClientTypes.ClientCertificateConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["codeSigning"].write(value.codeSigning, with: IoTClientTypes.CodeSigning.write(value:to:))
-        try writer["fileLocation"].write(value.fileLocation, with: IoTClientTypes.FileLocation.write(value:to:))
-        try writer["fileName"].write(value.fileName)
-        try writer["fileType"].write(value.fileType)
-        try writer["fileVersion"].write(value.fileVersion)
+        try writer["clientCertificateCallbackArn"].write(value.clientCertificateCallbackArn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.OTAUpdateFile {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ClientCertificateConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.OTAUpdateFile()
-        value.fileName = try reader["fileName"].readIfPresent()
-        value.fileType = try reader["fileType"].readIfPresent()
-        value.fileVersion = try reader["fileVersion"].readIfPresent()
-        value.fileLocation = try reader["fileLocation"].readIfPresent(with: IoTClientTypes.FileLocation.read(from:))
-        value.codeSigning = try reader["codeSigning"].readIfPresent(with: IoTClientTypes.CodeSigning.read(from:))
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = IoTClientTypes.ClientCertificateConfig()
+        value.clientCertificateCallbackArn = try reader["clientCertificateCallbackArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.CloudwatchAlarmAction {
+
+    static func write(value: IoTClientTypes.CloudwatchAlarmAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["alarmName"].write(value.alarmName)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["stateReason"].write(value.stateReason)
+        try writer["stateValue"].write(value.stateValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CloudwatchAlarmAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CloudwatchAlarmAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.alarmName = try reader["alarmName"].readIfPresent() ?? ""
+        value.stateReason = try reader["stateReason"].readIfPresent() ?? ""
+        value.stateValue = try reader["stateValue"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.CloudwatchLogsAction {
+
+    static func write(value: IoTClientTypes.CloudwatchLogsAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchMode"].write(value.batchMode)
+        try writer["logGroupName"].write(value.logGroupName)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CloudwatchLogsAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CloudwatchLogsAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.logGroupName = try reader["logGroupName"].readIfPresent() ?? ""
+        value.batchMode = try reader["batchMode"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.CloudwatchMetricAction {
+
+    static func write(value: IoTClientTypes.CloudwatchMetricAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["metricName"].write(value.metricName)
+        try writer["metricNamespace"].write(value.metricNamespace)
+        try writer["metricTimestamp"].write(value.metricTimestamp)
+        try writer["metricUnit"].write(value.metricUnit)
+        try writer["metricValue"].write(value.metricValue)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CloudwatchMetricAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CloudwatchMetricAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.metricNamespace = try reader["metricNamespace"].readIfPresent() ?? ""
+        value.metricName = try reader["metricName"].readIfPresent() ?? ""
+        value.metricValue = try reader["metricValue"].readIfPresent() ?? ""
+        value.metricUnit = try reader["metricUnit"].readIfPresent() ?? ""
+        value.metricTimestamp = try reader["metricTimestamp"].readIfPresent()
         return value
     }
 }
@@ -34360,27 +35812,6 @@ extension IoTClientTypes.CodeSigning {
         value.awsSignerJobId = try reader["awsSignerJobId"].readIfPresent()
         value.startSigningJobParameter = try reader["startSigningJobParameter"].readIfPresent(with: IoTClientTypes.StartSigningJobParameter.read(from:))
         value.customCodeSigning = try reader["customCodeSigning"].readIfPresent(with: IoTClientTypes.CustomCodeSigning.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.CustomCodeSigning {
-
-    static func write(value: IoTClientTypes.CustomCodeSigning?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["certificateChain"].write(value.certificateChain, with: IoTClientTypes.CodeSigningCertificateChain.write(value:to:))
-        try writer["hashAlgorithm"].write(value.hashAlgorithm)
-        try writer["signature"].write(value.signature, with: IoTClientTypes.CodeSigningSignature.write(value:to:))
-        try writer["signatureAlgorithm"].write(value.signatureAlgorithm)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CustomCodeSigning {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CustomCodeSigning()
-        value.signature = try reader["signature"].readIfPresent(with: IoTClientTypes.CodeSigningSignature.read(from:))
-        value.certificateChain = try reader["certificateChain"].readIfPresent(with: IoTClientTypes.CodeSigningCertificateChain.read(from:))
-        value.hashAlgorithm = try reader["hashAlgorithm"].readIfPresent()
-        value.signatureAlgorithm = try reader["signatureAlgorithm"].readIfPresent()
         return value
     }
 }
@@ -34417,21 +35848,261 @@ extension IoTClientTypes.CodeSigningSignature {
     }
 }
 
-extension IoTClientTypes.StartSigningJobParameter {
+extension IoTClientTypes.CommandExecutionResult {
 
-    static func write(value: IoTClientTypes.StartSigningJobParameter?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandExecutionResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandExecutionResult()
+        value.s = try reader["S"].readIfPresent()
+        value.b = try reader["B"].readIfPresent()
+        value.bin = try reader["BIN"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandExecutionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandExecutionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandExecutionSummary()
+        value.commandArn = try reader["commandArn"].readIfPresent()
+        value.executionId = try reader["executionId"].readIfPresent()
+        value.targetArn = try reader["targetArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandParameter {
+
+    static func write(value: IoTClientTypes.CommandParameter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["destination"].write(value.destination, with: IoTClientTypes.Destination.write(value:to:))
-        try writer["signingProfileName"].write(value.signingProfileName)
-        try writer["signingProfileParameter"].write(value.signingProfileParameter, with: IoTClientTypes.SigningProfileParameter.write(value:to:))
+        try writer["defaultValue"].write(value.defaultValue, with: IoTClientTypes.CommandParameterValue.write(value:to:))
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["type"].write(value.type)
+        try writer["value"].write(value.value, with: IoTClientTypes.CommandParameterValue.write(value:to:))
+        try writer["valueConditions"].writeList(value.valueConditions, memberWritingClosure: IoTClientTypes.CommandParameterValueCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StartSigningJobParameter {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandParameter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.StartSigningJobParameter()
-        value.signingProfileParameter = try reader["signingProfileParameter"].readIfPresent(with: IoTClientTypes.SigningProfileParameter.read(from:))
-        value.signingProfileName = try reader["signingProfileName"].readIfPresent()
-        value.destination = try reader["destination"].readIfPresent(with: IoTClientTypes.Destination.read(from:))
+        var value = IoTClientTypes.CommandParameter()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent()
+        value.value = try reader["value"].readIfPresent(with: IoTClientTypes.CommandParameterValue.read(from:))
+        value.defaultValue = try reader["defaultValue"].readIfPresent(with: IoTClientTypes.CommandParameterValue.read(from:))
+        value.valueConditions = try reader["valueConditions"].readListIfPresent(memberReadingClosure: IoTClientTypes.CommandParameterValueCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandParameterValue {
+
+    static func write(value: IoTClientTypes.CommandParameterValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["B"].write(value.b)
+        try writer["BIN"].write(value.bin)
+        try writer["D"].write(value.d)
+        try writer["I"].write(value.i)
+        try writer["L"].write(value.l)
+        try writer["S"].write(value.s)
+        try writer["UL"].write(value.ul)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandParameterValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandParameterValue()
+        value.s = try reader["S"].readIfPresent()
+        value.b = try reader["B"].readIfPresent()
+        value.i = try reader["I"].readIfPresent()
+        value.l = try reader["L"].readIfPresent()
+        value.d = try reader["D"].readIfPresent()
+        value.bin = try reader["BIN"].readIfPresent()
+        value.ul = try reader["UL"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandParameterValueComparisonOperand {
+
+    static func write(value: IoTClientTypes.CommandParameterValueComparisonOperand?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["number"].write(value.number)
+        try writer["numberRange"].write(value.numberRange, with: IoTClientTypes.CommandParameterValueNumberRange.write(value:to:))
+        try writer["numbers"].writeList(value.numbers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["string"].write(value.string)
+        try writer["strings"].writeList(value.strings, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandParameterValueComparisonOperand {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandParameterValueComparisonOperand()
+        value.number = try reader["number"].readIfPresent()
+        value.numbers = try reader["numbers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.string = try reader["string"].readIfPresent()
+        value.strings = try reader["strings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.numberRange = try reader["numberRange"].readIfPresent(with: IoTClientTypes.CommandParameterValueNumberRange.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandParameterValueCondition {
+
+    static func write(value: IoTClientTypes.CommandParameterValueCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparisonOperator"].write(value.comparisonOperator)
+        try writer["operand"].write(value.operand, with: IoTClientTypes.CommandParameterValueComparisonOperand.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandParameterValueCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandParameterValueCondition()
+        value.comparisonOperator = try reader["comparisonOperator"].readIfPresent() ?? .sdkUnknown("")
+        value.operand = try reader["operand"].readIfPresent(with: IoTClientTypes.CommandParameterValueComparisonOperand.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandParameterValueNumberRange {
+
+    static func write(value: IoTClientTypes.CommandParameterValueNumberRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["max"].write(value.max)
+        try writer["min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandParameterValueNumberRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandParameterValueNumberRange()
+        value.min = try reader["min"].readIfPresent() ?? ""
+        value.max = try reader["max"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandPayload {
+
+    static func write(value: IoTClientTypes.CommandPayload?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].write(value.content)
+        try writer["contentType"].write(value.contentType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandPayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandPayload()
+        value.content = try reader["content"].readIfPresent()
+        value.contentType = try reader["contentType"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandPreprocessor {
+
+    static func write(value: IoTClientTypes.CommandPreprocessor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awsJsonSubstitution"].write(value.awsJsonSubstitution, with: IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandPreprocessor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandPreprocessor()
+        value.awsJsonSubstitution = try reader["awsJsonSubstitution"].readIfPresent(with: IoTClientTypes.AwsJsonSubstitutionCommandPreprocessorConfig.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.CommandSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CommandSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CommandSummary()
+        value.commandArn = try reader["commandArn"].readIfPresent()
+        value.commandId = try reader["commandId"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.deprecated = try reader["deprecated"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.pendingDeletion = try reader["pendingDeletion"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.Configuration {
+
+    static func write(value: IoTClientTypes.Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Configuration()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IoTClientTypes.ConfigurationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ConfigurationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ConfigurationDetails()
+        value.configurationStatus = try reader["configurationStatus"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ConnectivityFilter {
+
+    static func write(value: IoTClientTypes.ConnectivityFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["includeSocketInformation"].writeList(value.includeSocketInformation, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IoTClientTypes.FleetIndexingApi>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ConnectivityFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ConnectivityFilter()
+        value.includeSocketInformation = try reader["includeSocketInformation"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IoTClientTypes.FleetIndexingApi>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.CustomCodeSigning {
+
+    static func write(value: IoTClientTypes.CustomCodeSigning?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["certificateChain"].write(value.certificateChain, with: IoTClientTypes.CodeSigningCertificateChain.write(value:to:))
+        try writer["hashAlgorithm"].write(value.hashAlgorithm)
+        try writer["signature"].write(value.signature, with: IoTClientTypes.CodeSigningSignature.write(value:to:))
+        try writer["signatureAlgorithm"].write(value.signatureAlgorithm)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CustomCodeSigning {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.CustomCodeSigning()
+        value.signature = try reader["signature"].readIfPresent(with: IoTClientTypes.CodeSigningSignature.read(from:))
+        value.certificateChain = try reader["certificateChain"].readIfPresent(with: IoTClientTypes.CodeSigningCertificateChain.read(from:))
+        value.hashAlgorithm = try reader["hashAlgorithm"].readIfPresent()
+        value.signatureAlgorithm = try reader["signatureAlgorithm"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.Denied {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Denied {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Denied()
+        value.implicitDeny = try reader["implicitDeny"].readIfPresent(with: IoTClientTypes.ImplicitDeny.read(from:))
+        value.explicitDeny = try reader["explicitDeny"].readIfPresent(with: IoTClientTypes.ExplicitDeny.read(from:))
         return value
     }
 }
@@ -34451,38 +36122,255 @@ extension IoTClientTypes.Destination {
     }
 }
 
-extension IoTClientTypes.S3Destination {
+extension IoTClientTypes.DetectMitigationActionExecution {
 
-    static func write(value: IoTClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucket"].write(value.bucket)
-        try writer["prefix"].write(value.`prefix`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.S3Destination {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionExecution {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.S3Destination()
-        value.bucket = try reader["bucket"].readIfPresent()
-        value.`prefix` = try reader["prefix"].readIfPresent()
+        var value = IoTClientTypes.DetectMitigationActionExecution()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.violationId = try reader["violationId"].readIfPresent()
+        value.actionName = try reader["actionName"].readIfPresent()
+        value.thingName = try reader["thingName"].readIfPresent()
+        value.executionStartDate = try reader["executionStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.executionEndDate = try reader["executionEndDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.SigningProfileParameter {
+extension IoTClientTypes.DetectMitigationActionsTaskStatistics {
 
-    static func write(value: IoTClientTypes.SigningProfileParameter?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionsTaskStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.DetectMitigationActionsTaskStatistics()
+        value.actionsExecuted = try reader["actionsExecuted"].readIfPresent()
+        value.actionsSkipped = try reader["actionsSkipped"].readIfPresent()
+        value.actionsFailed = try reader["actionsFailed"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.DetectMitigationActionsTaskSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionsTaskSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.DetectMitigationActionsTaskSummary()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.taskStatus = try reader["taskStatus"].readIfPresent()
+        value.taskStartTime = try reader["taskStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.taskEndTime = try reader["taskEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.target = try reader["target"].readIfPresent(with: IoTClientTypes.DetectMitigationActionsTaskTarget.read(from:))
+        value.violationEventOccurrenceRange = try reader["violationEventOccurrenceRange"].readIfPresent(with: IoTClientTypes.ViolationEventOccurrenceRange.read(from:))
+        value.onlyActiveViolationsIncluded = try reader["onlyActiveViolationsIncluded"].readIfPresent() ?? false
+        value.suppressedAlertsIncluded = try reader["suppressedAlertsIncluded"].readIfPresent() ?? false
+        value.actionsDefinition = try reader["actionsDefinition"].readListIfPresent(memberReadingClosure: IoTClientTypes.MitigationAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.taskStatistics = try reader["taskStatistics"].readIfPresent(with: IoTClientTypes.DetectMitigationActionsTaskStatistics.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.DetectMitigationActionsTaskTarget {
+
+    static func write(value: IoTClientTypes.DetectMitigationActionsTaskTarget?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["certificateArn"].write(value.certificateArn)
-        try writer["certificatePathOnDevice"].write(value.certificatePathOnDevice)
-        try writer["platform"].write(value.platform)
+        try writer["behaviorName"].write(value.behaviorName)
+        try writer["securityProfileName"].write(value.securityProfileName)
+        try writer["violationIds"].writeList(value.violationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SigningProfileParameter {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionsTaskTarget {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SigningProfileParameter()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.platform = try reader["platform"].readIfPresent()
-        value.certificatePathOnDevice = try reader["certificatePathOnDevice"].readIfPresent()
+        var value = IoTClientTypes.DetectMitigationActionsTaskTarget()
+        value.violationIds = try reader["violationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityProfileName = try reader["securityProfileName"].readIfPresent()
+        value.behaviorName = try reader["behaviorName"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.DocumentParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DocumentParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.DocumentParameter()
+        value.key = try reader["key"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.regex = try reader["regex"].readIfPresent()
+        value.example = try reader["example"].readIfPresent()
+        value.`optional` = try reader["optional"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IoTClientTypes.DomainConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DomainConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.DomainConfigurationSummary()
+        value.domainConfigurationName = try reader["domainConfigurationName"].readIfPresent()
+        value.domainConfigurationArn = try reader["domainConfigurationArn"].readIfPresent()
+        value.serviceType = try reader["serviceType"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.DynamoDBAction {
+
+    static func write(value: IoTClientTypes.DynamoDBAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["hashKeyField"].write(value.hashKeyField)
+        try writer["hashKeyType"].write(value.hashKeyType)
+        try writer["hashKeyValue"].write(value.hashKeyValue)
+        try writer["operation"].write(value.operation)
+        try writer["payloadField"].write(value.payloadField)
+        try writer["rangeKeyField"].write(value.rangeKeyField)
+        try writer["rangeKeyType"].write(value.rangeKeyType)
+        try writer["rangeKeyValue"].write(value.rangeKeyValue)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["tableName"].write(value.tableName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DynamoDBAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.DynamoDBAction()
+        value.tableName = try reader["tableName"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.operation = try reader["operation"].readIfPresent()
+        value.hashKeyField = try reader["hashKeyField"].readIfPresent() ?? ""
+        value.hashKeyValue = try reader["hashKeyValue"].readIfPresent() ?? ""
+        value.hashKeyType = try reader["hashKeyType"].readIfPresent()
+        value.rangeKeyField = try reader["rangeKeyField"].readIfPresent()
+        value.rangeKeyValue = try reader["rangeKeyValue"].readIfPresent()
+        value.rangeKeyType = try reader["rangeKeyType"].readIfPresent()
+        value.payloadField = try reader["payloadField"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.DynamoDBv2Action {
+
+    static func write(value: IoTClientTypes.DynamoDBv2Action?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["putItem"].write(value.putItem, with: IoTClientTypes.PutItemInput.write(value:to:))
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DynamoDBv2Action {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.DynamoDBv2Action()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.putItem = try reader["putItem"].readIfPresent(with: IoTClientTypes.PutItemInput.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.EffectivePolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.EffectivePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.EffectivePolicy()
+        value.policyName = try reader["policyName"].readIfPresent()
+        value.policyArn = try reader["policyArn"].readIfPresent()
+        value.policyDocument = try reader["policyDocument"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ElasticsearchAction {
+
+    static func write(value: IoTClientTypes.ElasticsearchAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endpoint"].write(value.endpoint)
+        try writer["id"].write(value.id)
+        try writer["index"].write(value.index)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ElasticsearchAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ElasticsearchAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.index = try reader["index"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.EnableIoTLoggingParams {
+
+    static func write(value: IoTClientTypes.EnableIoTLoggingParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["logLevel"].write(value.logLevel)
+        try writer["roleArnForLogging"].write(value.roleArnForLogging)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.EnableIoTLoggingParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.EnableIoTLoggingParams()
+        value.roleArnForLogging = try reader["roleArnForLogging"].readIfPresent() ?? ""
+        value.logLevel = try reader["logLevel"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IoTClientTypes.ErrorInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ErrorInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ErrorInfo()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ExplicitDeny {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ExplicitDeny {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ExplicitDeny()
+        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: IoTClientTypes.Policy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.ExponentialRolloutRate {
+
+    static func write(value: IoTClientTypes.ExponentialRolloutRate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["baseRatePerMinute"].write(value.baseRatePerMinute)
+        try writer["incrementFactor"].write(value.incrementFactor)
+        try writer["rateIncreaseCriteria"].write(value.rateIncreaseCriteria, with: IoTClientTypes.RateIncreaseCriteria.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ExponentialRolloutRate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ExponentialRolloutRate()
+        value.baseRatePerMinute = try reader["baseRatePerMinute"].readIfPresent() ?? 0
+        value.incrementFactor = try reader["incrementFactor"].readIfPresent() ?? 0.0
+        value.rateIncreaseCriteria = try reader["rateIncreaseCriteria"].readIfPresent(with: IoTClientTypes.RateIncreaseCriteria.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.Field {
+
+    static func write(value: IoTClientTypes.Field?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Field {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Field()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
@@ -34504,288 +36392,535 @@ extension IoTClientTypes.FileLocation {
     }
 }
 
-extension IoTClientTypes.Stream {
+extension IoTClientTypes.FirehoseAction {
 
-    static func write(value: IoTClientTypes.Stream?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.FirehoseAction?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["fileId"].write(value.fileId)
-        try writer["streamId"].write(value.streamId)
+        try writer["batchMode"].write(value.batchMode)
+        try writer["deliveryStreamName"].write(value.deliveryStreamName)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["separator"].write(value.separator)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Stream {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.FirehoseAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Stream()
-        value.streamId = try reader["streamId"].readIfPresent()
-        value.fileId = try reader["fileId"].readIfPresent()
+        var value = IoTClientTypes.FirehoseAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.deliveryStreamName = try reader["deliveryStreamName"].readIfPresent() ?? ""
+        value.separator = try reader["separator"].readIfPresent()
+        value.batchMode = try reader["batchMode"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.AwsJobPresignedUrlConfig {
+extension IoTClientTypes.FleetMetricNameAndArn {
 
-    static func write(value: IoTClientTypes.AwsJobPresignedUrlConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["expiresInSec"].write(value.expiresInSec)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobPresignedUrlConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.FleetMetricNameAndArn {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AwsJobPresignedUrlConfig()
-        value.expiresInSec = try reader["expiresInSec"].readIfPresent()
+        var value = IoTClientTypes.FleetMetricNameAndArn()
+        value.metricName = try reader["metricName"].readIfPresent()
+        value.metricArn = try reader["metricArn"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.AwsJobExecutionsRolloutConfig {
+extension IoTClientTypes.GeoLocationTarget {
 
-    static func write(value: IoTClientTypes.AwsJobExecutionsRolloutConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.GeoLocationTarget?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["exponentialRate"].write(value.exponentialRate, with: IoTClientTypes.AwsJobExponentialRolloutRate.write(value:to:))
-        try writer["maximumPerMinute"].write(value.maximumPerMinute)
+        try writer["name"].write(value.name)
+        try writer["order"].write(value.order)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobExecutionsRolloutConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.GeoLocationTarget {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AwsJobExecutionsRolloutConfig()
-        value.maximumPerMinute = try reader["maximumPerMinute"].readIfPresent()
-        value.exponentialRate = try reader["exponentialRate"].readIfPresent(with: IoTClientTypes.AwsJobExponentialRolloutRate.read(from:))
+        var value = IoTClientTypes.GeoLocationTarget()
+        value.name = try reader["name"].readIfPresent()
+        value.order = try reader["order"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.AwsJobExponentialRolloutRate {
+extension IoTClientTypes.GroupNameAndArn {
 
-    static func write(value: IoTClientTypes.AwsJobExponentialRolloutRate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["baseRatePerMinute"].write(value.baseRatePerMinute)
-        try writer["incrementFactor"].write(value.incrementFactor)
-        try writer["rateIncreaseCriteria"].write(value.rateIncreaseCriteria, with: IoTClientTypes.AwsJobRateIncreaseCriteria.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobExponentialRolloutRate {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.GroupNameAndArn {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AwsJobExponentialRolloutRate()
-        value.baseRatePerMinute = try reader["baseRatePerMinute"].readIfPresent() ?? 0
-        value.incrementFactor = try reader["incrementFactor"].readIfPresent() ?? 0
-        value.rateIncreaseCriteria = try reader["rateIncreaseCriteria"].readIfPresent(with: IoTClientTypes.AwsJobRateIncreaseCriteria.read(from:))
+        var value = IoTClientTypes.GroupNameAndArn()
+        value.groupName = try reader["groupName"].readIfPresent()
+        value.groupArn = try reader["groupArn"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.AwsJobRateIncreaseCriteria {
+extension IoTClientTypes.HttpAction {
 
-    static func write(value: IoTClientTypes.AwsJobRateIncreaseCriteria?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.HttpAction?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["numberOfNotifiedThings"].write(value.numberOfNotifiedThings)
-        try writer["numberOfSucceededThings"].write(value.numberOfSucceededThings)
+        try writer["auth"].write(value.auth, with: IoTClientTypes.HttpAuthorization.write(value:to:))
+        try writer["batchConfig"].write(value.batchConfig, with: IoTClientTypes.BatchConfig.write(value:to:))
+        try writer["confirmationUrl"].write(value.confirmationUrl)
+        try writer["enableBatching"].write(value.enableBatching)
+        try writer["headers"].writeList(value.headers, memberWritingClosure: IoTClientTypes.HttpActionHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["url"].write(value.url)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AwsJobRateIncreaseCriteria {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AwsJobRateIncreaseCriteria()
-        value.numberOfNotifiedThings = try reader["numberOfNotifiedThings"].readIfPresent()
-        value.numberOfSucceededThings = try reader["numberOfSucceededThings"].readIfPresent()
+        var value = IoTClientTypes.HttpAction()
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.confirmationUrl = try reader["confirmationUrl"].readIfPresent()
+        value.headers = try reader["headers"].readListIfPresent(memberReadingClosure: IoTClientTypes.HttpActionHeader.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.auth = try reader["auth"].readIfPresent(with: IoTClientTypes.HttpAuthorization.read(from:))
+        value.enableBatching = try reader["enableBatching"].readIfPresent()
+        value.batchConfig = try reader["batchConfig"].readIfPresent(with: IoTClientTypes.BatchConfig.read(from:))
         return value
     }
 }
 
-extension IoTClientTypes.VersionUpdateByJobsConfig {
+extension IoTClientTypes.HttpActionHeader {
 
-    static func write(value: IoTClientTypes.VersionUpdateByJobsConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.HttpActionHeader?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["enabled"].write(value.enabled)
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpActionHeader {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.HttpActionHeader()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.HttpAuthorization {
+
+    static func write(value: IoTClientTypes.HttpAuthorization?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sigv4"].write(value.sigv4, with: IoTClientTypes.SigV4Authorization.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpAuthorization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.HttpAuthorization()
+        value.sigv4 = try reader["sigv4"].readIfPresent(with: IoTClientTypes.SigV4Authorization.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.HttpContext {
+
+    static func write(value: IoTClientTypes.HttpContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["queryString"].write(value.queryString)
+    }
+}
+
+extension IoTClientTypes.HttpUrlDestinationConfiguration {
+
+    static func write(value: IoTClientTypes.HttpUrlDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["confirmationUrl"].write(value.confirmationUrl)
+    }
+}
+
+extension IoTClientTypes.HttpUrlDestinationProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpUrlDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.HttpUrlDestinationProperties()
+        value.confirmationUrl = try reader["confirmationUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.HttpUrlDestinationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpUrlDestinationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.HttpUrlDestinationSummary()
+        value.confirmationUrl = try reader["confirmationUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ImplicitDeny {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ImplicitDeny {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ImplicitDeny()
+        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: IoTClientTypes.Policy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.IndexingFilter {
+
+    static func write(value: IoTClientTypes.IndexingFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["connectivity"].write(value.connectivity, with: IoTClientTypes.ConnectivityFilter.write(value:to:))
+        try writer["geoLocations"].writeList(value.geoLocations, memberWritingClosure: IoTClientTypes.GeoLocationTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["namedShadowNames"].writeList(value.namedShadowNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IndexingFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.IndexingFilter()
+        value.namedShadowNames = try reader["namedShadowNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.geoLocations = try reader["geoLocations"].readListIfPresent(memberReadingClosure: IoTClientTypes.GeoLocationTarget.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.connectivity = try reader["connectivity"].readIfPresent(with: IoTClientTypes.ConnectivityFilter.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.InfluxDBAction {
+
+    static func write(value: IoTClientTypes.InfluxDBAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchConfig"].write(value.batchConfig, with: IoTClientTypes.InfluxDBBatchConfig.write(value:to:))
+        try writer["databaseName"].write(value.databaseName)
+        try writer["destinationArn"].write(value.destinationArn)
+        try writer["organization"].write(value.organization)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["tableName"].write(value.tableName)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["timestampUnit"].write(value.timestampUnit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.InfluxDBAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.InfluxDBAction()
+        value.destinationArn = try reader["destinationArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
+        value.tableName = try reader["tableName"].readIfPresent() ?? ""
+        value.organization = try reader["organization"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.timestampUnit = try reader["timestampUnit"].readIfPresent()
+        value.batchConfig = try reader["batchConfig"].readIfPresent(with: IoTClientTypes.InfluxDBBatchConfig.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.InfluxDBBatchConfig {
+
+    static func write(value: IoTClientTypes.InfluxDBBatchConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchAcrossTopics"].write(value.batchAcrossTopics)
+        try writer["maxBatchOpenMs"].write(value.maxBatchOpenMs)
+        try writer["maxBatchSize"].write(value.maxBatchSize)
+        try writer["maxBatchSizeBytes"].write(value.maxBatchSizeBytes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.InfluxDBBatchConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.InfluxDBBatchConfig()
+        value.maxBatchSize = try reader["maxBatchSize"].readIfPresent()
+        value.maxBatchOpenMs = try reader["maxBatchOpenMs"].readIfPresent()
+        value.maxBatchSizeBytes = try reader["maxBatchSizeBytes"].readIfPresent()
+        value.batchAcrossTopics = try reader["batchAcrossTopics"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IoTClientTypes.InfluxDBDestinationConfiguration {
+
+    static func write(value: IoTClientTypes.InfluxDBDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endpoint"].write(value.endpoint)
+        try writer["influxDBVersion"].write(value.influxDBVersion)
+        try writer["secretId"].write(value.secretId)
+        try writer["secretKey"].write(value.secretKey)
+        try writer["secretType"].write(value.secretType)
+    }
+}
+
+extension IoTClientTypes.InfluxDBDestinationProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.InfluxDBDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.InfluxDBDestinationProperties()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.influxDBVersion = try reader["influxDBVersion"].readIfPresent()
+        value.secretId = try reader["secretId"].readIfPresent()
+        value.secretType = try reader["secretType"].readIfPresent()
+        value.secretKey = try reader["secretKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.InfluxDBDestinationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.InfluxDBDestinationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.InfluxDBDestinationSummary()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.influxDBVersion = try reader["influxDBVersion"].readIfPresent()
+        value.secretId = try reader["secretId"].readIfPresent()
+        value.secretType = try reader["secretType"].readIfPresent()
+        value.secretKey = try reader["secretKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.IotAnalyticsAction {
+
+    static func write(value: IoTClientTypes.IotAnalyticsAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchMode"].write(value.batchMode)
+        try writer["channelArn"].write(value.channelArn)
+        try writer["channelName"].write(value.channelName)
         try writer["roleArn"].write(value.roleArn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.VersionUpdateByJobsConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IotAnalyticsAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.VersionUpdateByJobsConfig()
-        value.enabled = try reader["enabled"].readIfPresent()
+        var value = IoTClientTypes.IotAnalyticsAction()
+        value.channelArn = try reader["channelArn"].readIfPresent()
+        value.channelName = try reader["channelName"].readIfPresent()
+        value.batchMode = try reader["batchMode"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.PackageVersionArtifact {
+extension IoTClientTypes.IotEventsAction {
 
-    static func write(value: IoTClientTypes.PackageVersionArtifact?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.IotEventsAction?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["s3Location"].write(value.s3Location, with: IoTClientTypes.S3Location.write(value:to:))
+        try writer["batchMode"].write(value.batchMode)
+        try writer["inputName"].write(value.inputName)
+        try writer["messageId"].write(value.messageId)
+        try writer["roleArn"].write(value.roleArn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PackageVersionArtifact {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IotEventsAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PackageVersionArtifact()
-        value.s3Location = try reader["s3Location"].readIfPresent(with: IoTClientTypes.S3Location.read(from:))
+        var value = IoTClientTypes.IotEventsAction()
+        value.inputName = try reader["inputName"].readIfPresent() ?? ""
+        value.messageId = try reader["messageId"].readIfPresent()
+        value.batchMode = try reader["batchMode"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension IoTClientTypes.PercentPair {
+extension IoTClientTypes.IotSiteWiseAction {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PercentPair {
+    static func write(value: IoTClientTypes.IotSiteWiseAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["putAssetPropertyValueEntries"].writeList(value.putAssetPropertyValueEntries, memberWritingClosure: IoTClientTypes.PutAssetPropertyValueEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IotSiteWiseAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PercentPair()
-        value.percent = try reader["percent"].readIfPresent() ?? 0
-        value.value = try reader["value"].readIfPresent() ?? 0
+        var value = IoTClientTypes.IotSiteWiseAction()
+        value.putAssetPropertyValueEntries = try reader["putAssetPropertyValueEntries"].readListIfPresent(memberReadingClosure: IoTClientTypes.PutAssetPropertyValueEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension IoTClientTypes.Statistics {
+extension IoTClientTypes.IssuerCertificateIdentifier {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Statistics {
+    static func write(value: IoTClientTypes.IssuerCertificateIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["issuerCertificateSerialNumber"].write(value.issuerCertificateSerialNumber)
+        try writer["issuerCertificateSubject"].write(value.issuerCertificateSubject)
+        try writer["issuerId"].write(value.issuerId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IssuerCertificateIdentifier {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Statistics()
-        value.count = try reader["count"].readIfPresent() ?? 0
-        value.average = try reader["average"].readIfPresent()
-        value.sum = try reader["sum"].readIfPresent()
-        value.minimum = try reader["minimum"].readIfPresent()
-        value.maximum = try reader["maximum"].readIfPresent()
-        value.sumOfSquares = try reader["sumOfSquares"].readIfPresent()
-        value.variance = try reader["variance"].readIfPresent()
-        value.stdDeviation = try reader["stdDeviation"].readIfPresent()
+        var value = IoTClientTypes.IssuerCertificateIdentifier()
+        value.issuerCertificateSubject = try reader["issuerCertificateSubject"].readIfPresent()
+        value.issuerId = try reader["issuerId"].readIfPresent()
+        value.issuerCertificateSerialNumber = try reader["issuerCertificateSerialNumber"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.TopicRule {
+extension IoTClientTypes.Job {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TopicRule {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Job {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TopicRule()
-        value.ruleName = try reader["ruleName"].readIfPresent()
-        value.sql = try reader["sql"].readIfPresent()
+        var value = IoTClientTypes.Job()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.targetSelection = try reader["targetSelection"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.forceCanceled = try reader["forceCanceled"].readIfPresent()
+        value.reasonCode = try reader["reasonCode"].readIfPresent()
+        value.comment = try reader["comment"].readIfPresent()
+        value.targets = try reader["targets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.description = try reader["description"].readIfPresent()
+        value.presignedUrlConfig = try reader["presignedUrlConfig"].readIfPresent(with: IoTClientTypes.PresignedUrlConfig.read(from:))
+        value.jobExecutionsRolloutConfig = try reader["jobExecutionsRolloutConfig"].readIfPresent(with: IoTClientTypes.JobExecutionsRolloutConfig.read(from:))
+        value.abortConfig = try reader["abortConfig"].readIfPresent(with: IoTClientTypes.AbortConfig.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.jobProcessDetails = try reader["jobProcessDetails"].readIfPresent(with: IoTClientTypes.JobProcessDetails.read(from:))
+        value.timeoutConfig = try reader["timeoutConfig"].readIfPresent(with: IoTClientTypes.TimeoutConfig.read(from:))
+        value.namespaceId = try reader["namespaceId"].readIfPresent()
+        value.jobTemplateArn = try reader["jobTemplateArn"].readIfPresent()
+        value.jobExecutionsRetryConfig = try reader["jobExecutionsRetryConfig"].readIfPresent(with: IoTClientTypes.JobExecutionsRetryConfig.read(from:))
+        value.documentParameters = try reader["documentParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.isConcurrent = try reader["isConcurrent"].readIfPresent()
+        value.schedulingConfig = try reader["schedulingConfig"].readIfPresent(with: IoTClientTypes.SchedulingConfig.read(from:))
+        value.scheduledJobRollouts = try reader["scheduledJobRollouts"].readListIfPresent(memberReadingClosure: IoTClientTypes.ScheduledJobRollout.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.destinationPackageVersions = try reader["destinationPackageVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecution {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecution()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.forceCanceled = try reader["forceCanceled"].readIfPresent()
+        value.statusDetails = try reader["statusDetails"].readIfPresent(with: IoTClientTypes.JobExecutionStatusDetails.read(from:))
+        value.thingArn = try reader["thingArn"].readIfPresent()
+        value.queuedAt = try reader["queuedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.executionNumber = try reader["executionNumber"].readIfPresent()
+        value.versionNumber = try reader["versionNumber"].readIfPresent() ?? 0
+        value.approximateSecondsBeforeTimedOut = try reader["approximateSecondsBeforeTimedOut"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecutionsRetryConfig {
+
+    static func write(value: IoTClientTypes.JobExecutionsRetryConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["criteriaList"].writeList(value.criteriaList, memberWritingClosure: IoTClientTypes.RetryCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionsRetryConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecutionsRetryConfig()
+        value.criteriaList = try reader["criteriaList"].readListIfPresent(memberReadingClosure: IoTClientTypes.RetryCriteria.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecutionsRolloutConfig {
+
+    static func write(value: IoTClientTypes.JobExecutionsRolloutConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exponentialRate"].write(value.exponentialRate, with: IoTClientTypes.ExponentialRolloutRate.write(value:to:))
+        try writer["maximumPerMinute"].write(value.maximumPerMinute)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionsRolloutConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecutionsRolloutConfig()
+        value.maximumPerMinute = try reader["maximumPerMinute"].readIfPresent()
+        value.exponentialRate = try reader["exponentialRate"].readIfPresent(with: IoTClientTypes.ExponentialRolloutRate.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecutionStatusDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionStatusDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecutionStatusDetails()
+        value.detailsMap = try reader["detailsMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecutionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecutionSummary()
+        value.status = try reader["status"].readIfPresent()
+        value.queuedAt = try reader["queuedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.executionNumber = try reader["executionNumber"].readIfPresent()
+        value.retryAttempt = try reader["retryAttempt"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecutionSummaryForJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionSummaryForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecutionSummaryForJob()
+        value.thingArn = try reader["thingArn"].readIfPresent()
+        value.jobExecutionSummary = try reader["jobExecutionSummary"].readIfPresent(with: IoTClientTypes.JobExecutionSummary.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.JobExecutionSummaryForThing {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionSummaryForThing {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobExecutionSummaryForThing()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.jobExecutionSummary = try reader["jobExecutionSummary"].readIfPresent(with: IoTClientTypes.JobExecutionSummary.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.JobProcessDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobProcessDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobProcessDetails()
+        value.processingTargets = try reader["processingTargets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.numberOfCanceledThings = try reader["numberOfCanceledThings"].readIfPresent()
+        value.numberOfSucceededThings = try reader["numberOfSucceededThings"].readIfPresent()
+        value.numberOfFailedThings = try reader["numberOfFailedThings"].readIfPresent()
+        value.numberOfRejectedThings = try reader["numberOfRejectedThings"].readIfPresent()
+        value.numberOfQueuedThings = try reader["numberOfQueuedThings"].readIfPresent()
+        value.numberOfInProgressThings = try reader["numberOfInProgressThings"].readIfPresent()
+        value.numberOfRemovedThings = try reader["numberOfRemovedThings"].readIfPresent()
+        value.numberOfTimedOutThings = try reader["numberOfTimedOutThings"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.JobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobSummary()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.thingGroupId = try reader["thingGroupId"].readIfPresent()
+        value.targetSelection = try reader["targetSelection"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isConcurrent = try reader["isConcurrent"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.JobTemplateSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobTemplateSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.JobTemplateSummary()
+        value.jobTemplateArn = try reader["jobTemplateArn"].readIfPresent()
+        value.jobTemplateId = try reader["jobTemplateId"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: IoTClientTypes.Action.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ruleDisabled = try reader["ruleDisabled"].readIfPresent()
-        value.awsIotSqlVersion = try reader["awsIotSqlVersion"].readIfPresent()
-        value.errorAction = try reader["errorAction"].readIfPresent(with: IoTClientTypes.Action.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.Action {
-
-    static func write(value: IoTClientTypes.Action?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cloudwatchAlarm"].write(value.cloudwatchAlarm, with: IoTClientTypes.CloudwatchAlarmAction.write(value:to:))
-        try writer["cloudwatchLogs"].write(value.cloudwatchLogs, with: IoTClientTypes.CloudwatchLogsAction.write(value:to:))
-        try writer["cloudwatchMetric"].write(value.cloudwatchMetric, with: IoTClientTypes.CloudwatchMetricAction.write(value:to:))
-        try writer["dynamoDB"].write(value.dynamoDB, with: IoTClientTypes.DynamoDBAction.write(value:to:))
-        try writer["dynamoDBv2"].write(value.dynamoDBv2, with: IoTClientTypes.DynamoDBv2Action.write(value:to:))
-        try writer["elasticsearch"].write(value.elasticsearch, with: IoTClientTypes.ElasticsearchAction.write(value:to:))
-        try writer["firehose"].write(value.firehose, with: IoTClientTypes.FirehoseAction.write(value:to:))
-        try writer["http"].write(value.http, with: IoTClientTypes.HttpAction.write(value:to:))
-        try writer["iotAnalytics"].write(value.iotAnalytics, with: IoTClientTypes.IotAnalyticsAction.write(value:to:))
-        try writer["iotEvents"].write(value.iotEvents, with: IoTClientTypes.IotEventsAction.write(value:to:))
-        try writer["iotSiteWise"].write(value.iotSiteWise, with: IoTClientTypes.IotSiteWiseAction.write(value:to:))
-        try writer["kafka"].write(value.kafka, with: IoTClientTypes.KafkaAction.write(value:to:))
-        try writer["kinesis"].write(value.kinesis, with: IoTClientTypes.KinesisAction.write(value:to:))
-        try writer["lambda"].write(value.lambda, with: IoTClientTypes.LambdaAction.write(value:to:))
-        try writer["location"].write(value.location, with: IoTClientTypes.LocationAction.write(value:to:))
-        try writer["openSearch"].write(value.openSearch, with: IoTClientTypes.OpenSearchAction.write(value:to:))
-        try writer["republish"].write(value.republish, with: IoTClientTypes.RepublishAction.write(value:to:))
-        try writer["s3"].write(value.s3, with: IoTClientTypes.S3Action.write(value:to:))
-        try writer["salesforce"].write(value.salesforce, with: IoTClientTypes.SalesforceAction.write(value:to:))
-        try writer["sns"].write(value.sns, with: IoTClientTypes.SnsAction.write(value:to:))
-        try writer["sqs"].write(value.sqs, with: IoTClientTypes.SqsAction.write(value:to:))
-        try writer["stepFunctions"].write(value.stepFunctions, with: IoTClientTypes.StepFunctionsAction.write(value:to:))
-        try writer["timestream"].write(value.timestream, with: IoTClientTypes.TimestreamAction.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Action {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Action()
-        value.dynamoDB = try reader["dynamoDB"].readIfPresent(with: IoTClientTypes.DynamoDBAction.read(from:))
-        value.dynamoDBv2 = try reader["dynamoDBv2"].readIfPresent(with: IoTClientTypes.DynamoDBv2Action.read(from:))
-        value.lambda = try reader["lambda"].readIfPresent(with: IoTClientTypes.LambdaAction.read(from:))
-        value.sns = try reader["sns"].readIfPresent(with: IoTClientTypes.SnsAction.read(from:))
-        value.sqs = try reader["sqs"].readIfPresent(with: IoTClientTypes.SqsAction.read(from:))
-        value.kinesis = try reader["kinesis"].readIfPresent(with: IoTClientTypes.KinesisAction.read(from:))
-        value.republish = try reader["republish"].readIfPresent(with: IoTClientTypes.RepublishAction.read(from:))
-        value.s3 = try reader["s3"].readIfPresent(with: IoTClientTypes.S3Action.read(from:))
-        value.firehose = try reader["firehose"].readIfPresent(with: IoTClientTypes.FirehoseAction.read(from:))
-        value.cloudwatchMetric = try reader["cloudwatchMetric"].readIfPresent(with: IoTClientTypes.CloudwatchMetricAction.read(from:))
-        value.cloudwatchAlarm = try reader["cloudwatchAlarm"].readIfPresent(with: IoTClientTypes.CloudwatchAlarmAction.read(from:))
-        value.cloudwatchLogs = try reader["cloudwatchLogs"].readIfPresent(with: IoTClientTypes.CloudwatchLogsAction.read(from:))
-        value.elasticsearch = try reader["elasticsearch"].readIfPresent(with: IoTClientTypes.ElasticsearchAction.read(from:))
-        value.salesforce = try reader["salesforce"].readIfPresent(with: IoTClientTypes.SalesforceAction.read(from:))
-        value.iotAnalytics = try reader["iotAnalytics"].readIfPresent(with: IoTClientTypes.IotAnalyticsAction.read(from:))
-        value.iotEvents = try reader["iotEvents"].readIfPresent(with: IoTClientTypes.IotEventsAction.read(from:))
-        value.iotSiteWise = try reader["iotSiteWise"].readIfPresent(with: IoTClientTypes.IotSiteWiseAction.read(from:))
-        value.stepFunctions = try reader["stepFunctions"].readIfPresent(with: IoTClientTypes.StepFunctionsAction.read(from:))
-        value.timestream = try reader["timestream"].readIfPresent(with: IoTClientTypes.TimestreamAction.read(from:))
-        value.http = try reader["http"].readIfPresent(with: IoTClientTypes.HttpAction.read(from:))
-        value.kafka = try reader["kafka"].readIfPresent(with: IoTClientTypes.KafkaAction.read(from:))
-        value.openSearch = try reader["openSearch"].readIfPresent(with: IoTClientTypes.OpenSearchAction.read(from:))
-        value.location = try reader["location"].readIfPresent(with: IoTClientTypes.LocationAction.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.LocationAction {
-
-    static func write(value: IoTClientTypes.LocationAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deviceId"].write(value.deviceId)
-        try writer["latitude"].write(value.latitude)
-        try writer["longitude"].write(value.longitude)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["timestamp"].write(value.timestamp, with: IoTClientTypes.LocationTimestamp.write(value:to:))
-        try writer["trackerName"].write(value.trackerName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LocationAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.LocationAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.trackerName = try reader["trackerName"].readIfPresent() ?? ""
-        value.deviceId = try reader["deviceId"].readIfPresent() ?? ""
-        value.timestamp = try reader["timestamp"].readIfPresent(with: IoTClientTypes.LocationTimestamp.read(from:))
-        value.latitude = try reader["latitude"].readIfPresent() ?? ""
-        value.longitude = try reader["longitude"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.LocationTimestamp {
-
-    static func write(value: IoTClientTypes.LocationTimestamp?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["unit"].write(value.unit)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LocationTimestamp {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.LocationTimestamp()
-        value.value = try reader["value"].readIfPresent() ?? ""
-        value.unit = try reader["unit"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.OpenSearchAction {
-
-    static func write(value: IoTClientTypes.OpenSearchAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endpoint"].write(value.endpoint)
-        try writer["id"].write(value.id)
-        try writer["index"].write(value.index)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.OpenSearchAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.OpenSearchAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
-        value.index = try reader["index"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.id = try reader["id"].readIfPresent() ?? ""
         return value
     }
 }
@@ -34832,514 +36967,13 @@ extension IoTClientTypes.KafkaActionHeader {
     }
 }
 
-extension IoTClientTypes.HttpAction {
+extension IoTClientTypes.KeyPair {
 
-    static func write(value: IoTClientTypes.HttpAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["auth"].write(value.auth, with: IoTClientTypes.HttpAuthorization.write(value:to:))
-        try writer["confirmationUrl"].write(value.confirmationUrl)
-        try writer["headers"].writeList(value.headers, memberWritingClosure: IoTClientTypes.HttpActionHeader.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpAction {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.KeyPair {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.HttpAction()
-        value.url = try reader["url"].readIfPresent() ?? ""
-        value.confirmationUrl = try reader["confirmationUrl"].readIfPresent()
-        value.headers = try reader["headers"].readListIfPresent(memberReadingClosure: IoTClientTypes.HttpActionHeader.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.auth = try reader["auth"].readIfPresent(with: IoTClientTypes.HttpAuthorization.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.HttpAuthorization {
-
-    static func write(value: IoTClientTypes.HttpAuthorization?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sigv4"].write(value.sigv4, with: IoTClientTypes.SigV4Authorization.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpAuthorization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.HttpAuthorization()
-        value.sigv4 = try reader["sigv4"].readIfPresent(with: IoTClientTypes.SigV4Authorization.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.SigV4Authorization {
-
-    static func write(value: IoTClientTypes.SigV4Authorization?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["roleArn"].write(value.roleArn)
-        try writer["serviceName"].write(value.serviceName)
-        try writer["signingRegion"].write(value.signingRegion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SigV4Authorization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SigV4Authorization()
-        value.signingRegion = try reader["signingRegion"].readIfPresent() ?? ""
-        value.serviceName = try reader["serviceName"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.HttpActionHeader {
-
-    static func write(value: IoTClientTypes.HttpActionHeader?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpActionHeader {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.HttpActionHeader()
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.TimestreamAction {
-
-    static func write(value: IoTClientTypes.TimestreamAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["databaseName"].write(value.databaseName)
-        try writer["dimensions"].writeList(value.dimensions, memberWritingClosure: IoTClientTypes.TimestreamDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["tableName"].write(value.tableName)
-        try writer["timestamp"].write(value.timestamp, with: IoTClientTypes.TimestreamTimestamp.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimestreamAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TimestreamAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
-        value.tableName = try reader["tableName"].readIfPresent() ?? ""
-        value.dimensions = try reader["dimensions"].readListIfPresent(memberReadingClosure: IoTClientTypes.TimestreamDimension.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.timestamp = try reader["timestamp"].readIfPresent(with: IoTClientTypes.TimestreamTimestamp.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.TimestreamTimestamp {
-
-    static func write(value: IoTClientTypes.TimestreamTimestamp?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["unit"].write(value.unit)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimestreamTimestamp {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TimestreamTimestamp()
-        value.value = try reader["value"].readIfPresent() ?? ""
-        value.unit = try reader["unit"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.TimestreamDimension {
-
-    static func write(value: IoTClientTypes.TimestreamDimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimestreamDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.TimestreamDimension()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.StepFunctionsAction {
-
-    static func write(value: IoTClientTypes.StepFunctionsAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["executionNamePrefix"].write(value.executionNamePrefix)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["stateMachineName"].write(value.stateMachineName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StepFunctionsAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.StepFunctionsAction()
-        value.executionNamePrefix = try reader["executionNamePrefix"].readIfPresent()
-        value.stateMachineName = try reader["stateMachineName"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.IotSiteWiseAction {
-
-    static func write(value: IoTClientTypes.IotSiteWiseAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["putAssetPropertyValueEntries"].writeList(value.putAssetPropertyValueEntries, memberWritingClosure: IoTClientTypes.PutAssetPropertyValueEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IotSiteWiseAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.IotSiteWiseAction()
-        value.putAssetPropertyValueEntries = try reader["putAssetPropertyValueEntries"].readListIfPresent(memberReadingClosure: IoTClientTypes.PutAssetPropertyValueEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.PutAssetPropertyValueEntry {
-
-    static func write(value: IoTClientTypes.PutAssetPropertyValueEntry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["assetId"].write(value.assetId)
-        try writer["entryId"].write(value.entryId)
-        try writer["propertyAlias"].write(value.propertyAlias)
-        try writer["propertyId"].write(value.propertyId)
-        try writer["propertyValues"].writeList(value.propertyValues, memberWritingClosure: IoTClientTypes.AssetPropertyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PutAssetPropertyValueEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PutAssetPropertyValueEntry()
-        value.entryId = try reader["entryId"].readIfPresent()
-        value.assetId = try reader["assetId"].readIfPresent()
-        value.propertyId = try reader["propertyId"].readIfPresent()
-        value.propertyAlias = try reader["propertyAlias"].readIfPresent()
-        value.propertyValues = try reader["propertyValues"].readListIfPresent(memberReadingClosure: IoTClientTypes.AssetPropertyValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension IoTClientTypes.AssetPropertyValue {
-
-    static func write(value: IoTClientTypes.AssetPropertyValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["quality"].write(value.quality)
-        try writer["timestamp"].write(value.timestamp, with: IoTClientTypes.AssetPropertyTimestamp.write(value:to:))
-        try writer["value"].write(value.value, with: IoTClientTypes.AssetPropertyVariant.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AssetPropertyValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AssetPropertyValue()
-        value.value = try reader["value"].readIfPresent(with: IoTClientTypes.AssetPropertyVariant.read(from:))
-        value.timestamp = try reader["timestamp"].readIfPresent(with: IoTClientTypes.AssetPropertyTimestamp.read(from:))
-        value.quality = try reader["quality"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AssetPropertyTimestamp {
-
-    static func write(value: IoTClientTypes.AssetPropertyTimestamp?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["offsetInNanos"].write(value.offsetInNanos)
-        try writer["timeInSeconds"].write(value.timeInSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AssetPropertyTimestamp {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AssetPropertyTimestamp()
-        value.timeInSeconds = try reader["timeInSeconds"].readIfPresent() ?? ""
-        value.offsetInNanos = try reader["offsetInNanos"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AssetPropertyVariant {
-
-    static func write(value: IoTClientTypes.AssetPropertyVariant?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .booleanvalue(booleanvalue):
-                try writer["booleanValue"].write(booleanvalue)
-            case let .doublevalue(doublevalue):
-                try writer["doubleValue"].write(doublevalue)
-            case let .integervalue(integervalue):
-                try writer["integerValue"].write(integervalue)
-            case let .stringvalue(stringvalue):
-                try writer["stringValue"].write(stringvalue)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AssetPropertyVariant {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "stringValue":
-                return .stringvalue(try reader["stringValue"].read())
-            case "integerValue":
-                return .integervalue(try reader["integerValue"].read())
-            case "doubleValue":
-                return .doublevalue(try reader["doubleValue"].read())
-            case "booleanValue":
-                return .booleanvalue(try reader["booleanValue"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension IoTClientTypes.IotEventsAction {
-
-    static func write(value: IoTClientTypes.IotEventsAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["batchMode"].write(value.batchMode)
-        try writer["inputName"].write(value.inputName)
-        try writer["messageId"].write(value.messageId)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IotEventsAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.IotEventsAction()
-        value.inputName = try reader["inputName"].readIfPresent() ?? ""
-        value.messageId = try reader["messageId"].readIfPresent()
-        value.batchMode = try reader["batchMode"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.IotAnalyticsAction {
-
-    static func write(value: IoTClientTypes.IotAnalyticsAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["batchMode"].write(value.batchMode)
-        try writer["channelArn"].write(value.channelArn)
-        try writer["channelName"].write(value.channelName)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.IotAnalyticsAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.IotAnalyticsAction()
-        value.channelArn = try reader["channelArn"].readIfPresent()
-        value.channelName = try reader["channelName"].readIfPresent()
-        value.batchMode = try reader["batchMode"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.SalesforceAction {
-
-    static func write(value: IoTClientTypes.SalesforceAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["token"].write(value.token)
-        try writer["url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SalesforceAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SalesforceAction()
-        value.token = try reader["token"].readIfPresent() ?? ""
-        value.url = try reader["url"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.ElasticsearchAction {
-
-    static func write(value: IoTClientTypes.ElasticsearchAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endpoint"].write(value.endpoint)
-        try writer["id"].write(value.id)
-        try writer["index"].write(value.index)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ElasticsearchAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ElasticsearchAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
-        value.index = try reader["index"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.id = try reader["id"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.CloudwatchLogsAction {
-
-    static func write(value: IoTClientTypes.CloudwatchLogsAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["batchMode"].write(value.batchMode)
-        try writer["logGroupName"].write(value.logGroupName)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CloudwatchLogsAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CloudwatchLogsAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.logGroupName = try reader["logGroupName"].readIfPresent() ?? ""
-        value.batchMode = try reader["batchMode"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.CloudwatchAlarmAction {
-
-    static func write(value: IoTClientTypes.CloudwatchAlarmAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["alarmName"].write(value.alarmName)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["stateReason"].write(value.stateReason)
-        try writer["stateValue"].write(value.stateValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CloudwatchAlarmAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CloudwatchAlarmAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.alarmName = try reader["alarmName"].readIfPresent() ?? ""
-        value.stateReason = try reader["stateReason"].readIfPresent() ?? ""
-        value.stateValue = try reader["stateValue"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IoTClientTypes.CloudwatchMetricAction {
-
-    static func write(value: IoTClientTypes.CloudwatchMetricAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["metricName"].write(value.metricName)
-        try writer["metricNamespace"].write(value.metricNamespace)
-        try writer["metricTimestamp"].write(value.metricTimestamp)
-        try writer["metricUnit"].write(value.metricUnit)
-        try writer["metricValue"].write(value.metricValue)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CloudwatchMetricAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CloudwatchMetricAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.metricNamespace = try reader["metricNamespace"].readIfPresent() ?? ""
-        value.metricName = try reader["metricName"].readIfPresent() ?? ""
-        value.metricValue = try reader["metricValue"].readIfPresent() ?? ""
-        value.metricUnit = try reader["metricUnit"].readIfPresent() ?? ""
-        value.metricTimestamp = try reader["metricTimestamp"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.FirehoseAction {
-
-    static func write(value: IoTClientTypes.FirehoseAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["batchMode"].write(value.batchMode)
-        try writer["deliveryStreamName"].write(value.deliveryStreamName)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["separator"].write(value.separator)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.FirehoseAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.FirehoseAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.deliveryStreamName = try reader["deliveryStreamName"].readIfPresent() ?? ""
-        value.separator = try reader["separator"].readIfPresent()
-        value.batchMode = try reader["batchMode"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.S3Action {
-
-    static func write(value: IoTClientTypes.S3Action?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["cannedAcl"].write(value.cannedAcl)
-        try writer["key"].write(value.key)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.S3Action {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.S3Action()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.cannedAcl = try reader["cannedAcl"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.RepublishAction {
-
-    static func write(value: IoTClientTypes.RepublishAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["headers"].write(value.headers, with: IoTClientTypes.MqttHeaders.write(value:to:))
-        try writer["qos"].write(value.qos)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["topic"].write(value.topic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RepublishAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.RepublishAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.topic = try reader["topic"].readIfPresent() ?? ""
-        value.qos = try reader["qos"].readIfPresent()
-        value.headers = try reader["headers"].readIfPresent(with: IoTClientTypes.MqttHeaders.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.MqttHeaders {
-
-    static func write(value: IoTClientTypes.MqttHeaders?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["contentType"].write(value.contentType)
-        try writer["correlationData"].write(value.correlationData)
-        try writer["messageExpiry"].write(value.messageExpiry)
-        try writer["payloadFormatIndicator"].write(value.payloadFormatIndicator)
-        try writer["responseTopic"].write(value.responseTopic)
-        try writer["userProperties"].writeList(value.userProperties, memberWritingClosure: IoTClientTypes.UserProperty.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MqttHeaders {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.MqttHeaders()
-        value.payloadFormatIndicator = try reader["payloadFormatIndicator"].readIfPresent()
-        value.contentType = try reader["contentType"].readIfPresent()
-        value.responseTopic = try reader["responseTopic"].readIfPresent()
-        value.correlationData = try reader["correlationData"].readIfPresent()
-        value.messageExpiry = try reader["messageExpiry"].readIfPresent()
-        value.userProperties = try reader["userProperties"].readListIfPresent(memberReadingClosure: IoTClientTypes.UserProperty.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.UserProperty {
-
-    static func write(value: IoTClientTypes.UserProperty?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.UserProperty {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.UserProperty()
-        value.key = try reader["key"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? ""
+        var value = IoTClientTypes.KeyPair()
+        value.publicKey = try reader["PublicKey"].readIfPresent()
+        value.privateKey = try reader["PrivateKey"].readIfPresent()
         return value
     }
 }
@@ -35363,44 +36997,6 @@ extension IoTClientTypes.KinesisAction {
     }
 }
 
-extension IoTClientTypes.SqsAction {
-
-    static func write(value: IoTClientTypes.SqsAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["queueUrl"].write(value.queueUrl)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["useBase64"].write(value.useBase64)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SqsAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SqsAction()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.queueUrl = try reader["queueUrl"].readIfPresent() ?? ""
-        value.useBase64 = try reader["useBase64"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.SnsAction {
-
-    static func write(value: IoTClientTypes.SnsAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["messageFormat"].write(value.messageFormat)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["targetArn"].write(value.targetArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SnsAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SnsAction()
-        value.targetArn = try reader["targetArn"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.messageFormat = try reader["messageFormat"].readIfPresent()
-        return value
-    }
-}
-
 extension IoTClientTypes.LambdaAction {
 
     static func write(value: IoTClientTypes.LambdaAction?, to writer: SmithyJSON.Writer) throws {
@@ -35416,321 +37012,132 @@ extension IoTClientTypes.LambdaAction {
     }
 }
 
-extension IoTClientTypes.DynamoDBv2Action {
+extension IoTClientTypes.LocationAction {
 
-    static func write(value: IoTClientTypes.DynamoDBv2Action?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.LocationAction?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["putItem"].write(value.putItem, with: IoTClientTypes.PutItemInput.write(value:to:))
+        try writer["deviceId"].write(value.deviceId)
+        try writer["latitude"].write(value.latitude)
+        try writer["longitude"].write(value.longitude)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["timestamp"].write(value.timestamp, with: IoTClientTypes.LocationTimestamp.write(value:to:))
+        try writer["trackerName"].write(value.trackerName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LocationAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.LocationAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.trackerName = try reader["trackerName"].readIfPresent() ?? ""
+        value.deviceId = try reader["deviceId"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readIfPresent(with: IoTClientTypes.LocationTimestamp.read(from:))
+        value.latitude = try reader["latitude"].readIfPresent() ?? ""
+        value.longitude = try reader["longitude"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.LocationTimestamp {
+
+    static func write(value: IoTClientTypes.LocationTimestamp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["unit"].write(value.unit)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LocationTimestamp {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.LocationTimestamp()
+        value.value = try reader["value"].readIfPresent() ?? ""
+        value.unit = try reader["unit"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.LogEventConfiguration {
+
+    static func write(value: IoTClientTypes.LogEventConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eventType"].write(value.eventType)
+        try writer["logDestination"].write(value.logDestination)
+        try writer["logLevel"].write(value.logLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LogEventConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.LogEventConfiguration()
+        value.eventType = try reader["eventType"].readIfPresent() ?? ""
+        value.logLevel = try reader["logLevel"].readIfPresent()
+        value.logDestination = try reader["logDestination"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.LoggingOptionsPayload {
+
+    static func write(value: IoTClientTypes.LoggingOptionsPayload?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["logLevel"].write(value.logLevel)
         try writer["roleArn"].write(value.roleArn)
     }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DynamoDBv2Action {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DynamoDBv2Action()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.putItem = try reader["putItem"].readIfPresent(with: IoTClientTypes.PutItemInput.read(from:))
-        return value
-    }
 }
 
-extension IoTClientTypes.PutItemInput {
+extension IoTClientTypes.LogTarget {
 
-    static func write(value: IoTClientTypes.PutItemInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.LogTarget?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["tableName"].write(value.tableName)
+        try writer["targetName"].write(value.targetName)
+        try writer["targetType"].write(value.targetType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PutItemInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LogTarget {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.PutItemInput()
-        value.tableName = try reader["tableName"].readIfPresent() ?? ""
+        var value = IoTClientTypes.LogTarget()
+        value.targetType = try reader["targetType"].readIfPresent() ?? .sdkUnknown("")
+        value.targetName = try reader["targetName"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.DynamoDBAction {
+extension IoTClientTypes.LogTargetConfiguration {
 
-    static func write(value: IoTClientTypes.DynamoDBAction?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LogTargetConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.LogTargetConfiguration()
+        value.logTarget = try reader["logTarget"].readIfPresent(with: IoTClientTypes.LogTarget.read(from:))
+        value.logLevel = try reader["logLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.MachineLearningDetectionConfig {
+
+    static func write(value: IoTClientTypes.MachineLearningDetectionConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["hashKeyField"].write(value.hashKeyField)
-        try writer["hashKeyType"].write(value.hashKeyType)
-        try writer["hashKeyValue"].write(value.hashKeyValue)
-        try writer["operation"].write(value.operation)
-        try writer["payloadField"].write(value.payloadField)
-        try writer["rangeKeyField"].write(value.rangeKeyField)
-        try writer["rangeKeyType"].write(value.rangeKeyType)
-        try writer["rangeKeyValue"].write(value.rangeKeyValue)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["tableName"].write(value.tableName)
+        try writer["confidenceLevel"].write(value.confidenceLevel)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DynamoDBAction {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MachineLearningDetectionConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DynamoDBAction()
-        value.tableName = try reader["tableName"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.operation = try reader["operation"].readIfPresent()
-        value.hashKeyField = try reader["hashKeyField"].readIfPresent() ?? ""
-        value.hashKeyValue = try reader["hashKeyValue"].readIfPresent() ?? ""
-        value.hashKeyType = try reader["hashKeyType"].readIfPresent()
-        value.rangeKeyField = try reader["rangeKeyField"].readIfPresent()
-        value.rangeKeyValue = try reader["rangeKeyValue"].readIfPresent()
-        value.rangeKeyType = try reader["rangeKeyType"].readIfPresent()
-        value.payloadField = try reader["payloadField"].readIfPresent()
+        var value = IoTClientTypes.MachineLearningDetectionConfig()
+        value.confidenceLevel = try reader["confidenceLevel"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension IoTClientTypes.ActiveViolation {
+extension IoTClientTypes.MaintenanceWindow {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ActiveViolation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ActiveViolation()
-        value.violationId = try reader["violationId"].readIfPresent()
-        value.thingName = try reader["thingName"].readIfPresent()
-        value.securityProfileName = try reader["securityProfileName"].readIfPresent()
-        value.behavior = try reader["behavior"].readIfPresent(with: IoTClientTypes.Behavior.read(from:))
-        value.lastViolationValue = try reader["lastViolationValue"].readIfPresent(with: IoTClientTypes.MetricValue.read(from:))
-        value.violationEventAdditionalInfo = try reader["violationEventAdditionalInfo"].readIfPresent(with: IoTClientTypes.ViolationEventAdditionalInfo.read(from:))
-        value.verificationState = try reader["verificationState"].readIfPresent()
-        value.verificationStateDescription = try reader["verificationStateDescription"].readIfPresent()
-        value.lastViolationTime = try reader["lastViolationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.violationStartTime = try reader["violationStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
+    static func write(value: IoTClientTypes.MaintenanceWindow?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["durationInMinutes"].write(value.durationInMinutes)
+        try writer["startTime"].write(value.startTime)
     }
-}
 
-extension IoTClientTypes.ViolationEventAdditionalInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ViolationEventAdditionalInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MaintenanceWindow {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ViolationEventAdditionalInfo()
-        value.confidenceLevel = try reader["confidenceLevel"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.Policy {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Policy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Policy()
-        value.policyName = try reader["policyName"].readIfPresent()
-        value.policyArn = try reader["policyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditMitigationActionExecutionMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditMitigationActionExecutionMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditMitigationActionExecutionMetadata()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.findingId = try reader["findingId"].readIfPresent()
-        value.actionName = try reader["actionName"].readIfPresent()
-        value.actionId = try reader["actionId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditMitigationActionsTaskMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditMitigationActionsTaskMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditMitigationActionsTaskMetadata()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.taskStatus = try reader["taskStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditSuppression {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditSuppression {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditSuppression()
-        value.checkName = try reader["checkName"].readIfPresent() ?? ""
-        value.resourceIdentifier = try reader["resourceIdentifier"].readIfPresent(with: IoTClientTypes.ResourceIdentifier.read(from:))
-        value.expirationDate = try reader["expirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.suppressIndefinitely = try reader["suppressIndefinitely"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuditTaskMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuditTaskMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuditTaskMetadata()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.taskStatus = try reader["taskStatus"].readIfPresent()
-        value.taskType = try reader["taskType"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AuthorizerSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthorizerSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuthorizerSummary()
-        value.authorizerName = try reader["authorizerName"].readIfPresent()
-        value.authorizerArn = try reader["authorizerArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.CACertificate {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CACertificate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CACertificate()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.certificateId = try reader["certificateId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTClientTypes.CertificateProviderSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.CertificateProviderSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.CertificateProviderSummary()
-        value.certificateProviderName = try reader["certificateProviderName"].readIfPresent()
-        value.certificateProviderArn = try reader["certificateProviderArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.Certificate {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Certificate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Certificate()
-        value.certificateArn = try reader["certificateArn"].readIfPresent()
-        value.certificateId = try reader["certificateId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.certificateMode = try reader["certificateMode"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension IoTClientTypes.DetectMitigationActionExecution {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DetectMitigationActionExecution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DetectMitigationActionExecution()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.violationId = try reader["violationId"].readIfPresent()
-        value.actionName = try reader["actionName"].readIfPresent()
-        value.thingName = try reader["thingName"].readIfPresent()
-        value.executionStartDate = try reader["executionStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.executionEndDate = try reader["executionEndDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.DomainConfigurationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.DomainConfigurationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.DomainConfigurationSummary()
-        value.domainConfigurationName = try reader["domainConfigurationName"].readIfPresent()
-        value.domainConfigurationArn = try reader["domainConfigurationArn"].readIfPresent()
-        value.serviceType = try reader["serviceType"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.FleetMetricNameAndArn {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.FleetMetricNameAndArn {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.FleetMetricNameAndArn()
-        value.metricName = try reader["metricName"].readIfPresent()
-        value.metricArn = try reader["metricArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.JobExecutionSummaryForJob {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionSummaryForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecutionSummaryForJob()
-        value.thingArn = try reader["thingArn"].readIfPresent()
-        value.jobExecutionSummary = try reader["jobExecutionSummary"].readIfPresent(with: IoTClientTypes.JobExecutionSummary.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.JobExecutionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecutionSummary()
-        value.status = try reader["status"].readIfPresent()
-        value.queuedAt = try reader["queuedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.executionNumber = try reader["executionNumber"].readIfPresent()
-        value.retryAttempt = try reader["retryAttempt"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.JobExecutionSummaryForThing {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobExecutionSummaryForThing {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobExecutionSummaryForThing()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.jobExecutionSummary = try reader["jobExecutionSummary"].readIfPresent(with: IoTClientTypes.JobExecutionSummary.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.JobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobSummary()
-        value.jobArn = try reader["jobArn"].readIfPresent()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.thingGroupId = try reader["thingGroupId"].readIfPresent()
-        value.targetSelection = try reader["targetSelection"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completedAt = try reader["completedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.isConcurrent = try reader["isConcurrent"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.JobTemplateSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.JobTemplateSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.JobTemplateSummary()
-        value.jobTemplateArn = try reader["jobTemplateArn"].readIfPresent()
-        value.jobTemplateId = try reader["jobTemplateId"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = IoTClientTypes.MaintenanceWindow()
+        value.startTime = try reader["startTime"].readIfPresent() ?? ""
+        value.durationInMinutes = try reader["durationInMinutes"].readIfPresent() ?? 0
         return value
     }
 }
@@ -35760,6 +37167,97 @@ extension IoTClientTypes.MetricDatum {
     }
 }
 
+extension IoTClientTypes.MetricDimension {
+
+    static func write(value: IoTClientTypes.MetricDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dimensionName"].write(value.dimensionName)
+        try writer["operator"].write(value.`operator`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MetricDimension()
+        value.dimensionName = try reader["dimensionName"].readIfPresent() ?? ""
+        value.`operator` = try reader["operator"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.MetricsExportConfig {
+
+    static func write(value: IoTClientTypes.MetricsExportConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mqttTopic"].write(value.mqttTopic)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricsExportConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MetricsExportConfig()
+        value.mqttTopic = try reader["mqttTopic"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.MetricToRetain {
+
+    static func write(value: IoTClientTypes.MetricToRetain?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exportMetric"].write(value.exportMetric)
+        try writer["metric"].write(value.metric)
+        try writer["metricDimension"].write(value.metricDimension, with: IoTClientTypes.MetricDimension.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricToRetain {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MetricToRetain()
+        value.metric = try reader["metric"].readIfPresent() ?? ""
+        value.metricDimension = try reader["metricDimension"].readIfPresent(with: IoTClientTypes.MetricDimension.read(from:))
+        value.exportMetric = try reader["exportMetric"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.MetricValue {
+
+    static func write(value: IoTClientTypes.MetricValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cidrs"].writeList(value.cidrs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["count"].write(value.count)
+        try writer["number"].write(value.number)
+        try writer["numbers"].writeList(value.numbers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ports"].writeList(value.ports, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["strings"].writeList(value.strings, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MetricValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MetricValue()
+        value.count = try reader["count"].readIfPresent()
+        value.cidrs = try reader["cidrs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ports = try reader["ports"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.number = try reader["number"].readIfPresent()
+        value.numbers = try reader["numbers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.strings = try reader["strings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.MitigationAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MitigationAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MitigationAction()
+        value.name = try reader["name"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.actionParams = try reader["actionParams"].readIfPresent(with: IoTClientTypes.MitigationActionParams.read(from:))
+        return value
+    }
+}
+
 extension IoTClientTypes.MitigationActionIdentifier {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MitigationActionIdentifier {
@@ -35768,6 +37266,166 @@ extension IoTClientTypes.MitigationActionIdentifier {
         value.actionName = try reader["actionName"].readIfPresent()
         value.actionArn = try reader["actionArn"].readIfPresent()
         value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.MitigationActionParams {
+
+    static func write(value: IoTClientTypes.MitigationActionParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["addThingsToThingGroupParams"].write(value.addThingsToThingGroupParams, with: IoTClientTypes.AddThingsToThingGroupParams.write(value:to:))
+        try writer["enableIoTLoggingParams"].write(value.enableIoTLoggingParams, with: IoTClientTypes.EnableIoTLoggingParams.write(value:to:))
+        try writer["publishFindingToSnsParams"].write(value.publishFindingToSnsParams, with: IoTClientTypes.PublishFindingToSnsParams.write(value:to:))
+        try writer["replaceDefaultPolicyVersionParams"].write(value.replaceDefaultPolicyVersionParams, with: IoTClientTypes.ReplaceDefaultPolicyVersionParams.write(value:to:))
+        try writer["updateCACertificateParams"].write(value.updateCACertificateParams, with: IoTClientTypes.UpdateCACertificateParams.write(value:to:))
+        try writer["updateDeviceCertificateParams"].write(value.updateDeviceCertificateParams, with: IoTClientTypes.UpdateDeviceCertificateParams.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MitigationActionParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MitigationActionParams()
+        value.updateDeviceCertificateParams = try reader["updateDeviceCertificateParams"].readIfPresent(with: IoTClientTypes.UpdateDeviceCertificateParams.read(from:))
+        value.updateCACertificateParams = try reader["updateCACertificateParams"].readIfPresent(with: IoTClientTypes.UpdateCACertificateParams.read(from:))
+        value.addThingsToThingGroupParams = try reader["addThingsToThingGroupParams"].readIfPresent(with: IoTClientTypes.AddThingsToThingGroupParams.read(from:))
+        value.replaceDefaultPolicyVersionParams = try reader["replaceDefaultPolicyVersionParams"].readIfPresent(with: IoTClientTypes.ReplaceDefaultPolicyVersionParams.read(from:))
+        value.enableIoTLoggingParams = try reader["enableIoTLoggingParams"].readIfPresent(with: IoTClientTypes.EnableIoTLoggingParams.read(from:))
+        value.publishFindingToSnsParams = try reader["publishFindingToSnsParams"].readIfPresent(with: IoTClientTypes.PublishFindingToSnsParams.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.Mqtt5Configuration {
+
+    static func write(value: IoTClientTypes.Mqtt5Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["propagatingAttributes"].writeList(value.propagatingAttributes, memberWritingClosure: IoTClientTypes.PropagatingAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Mqtt5Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Mqtt5Configuration()
+        value.propagatingAttributes = try reader["propagatingAttributes"].readListIfPresent(memberReadingClosure: IoTClientTypes.PropagatingAttribute.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.MqttContext {
+
+    static func write(value: IoTClientTypes.MqttContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientId"].write(value.clientId)
+        try writer["password"].write(value.password)
+        try writer["username"].write(value.username)
+    }
+}
+
+extension IoTClientTypes.MqttHeaders {
+
+    static func write(value: IoTClientTypes.MqttHeaders?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contentType"].write(value.contentType)
+        try writer["correlationData"].write(value.correlationData)
+        try writer["messageExpiry"].write(value.messageExpiry)
+        try writer["payloadFormatIndicator"].write(value.payloadFormatIndicator)
+        try writer["responseTopic"].write(value.responseTopic)
+        try writer["userProperties"].writeList(value.userProperties, memberWritingClosure: IoTClientTypes.UserProperty.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.MqttHeaders {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.MqttHeaders()
+        value.payloadFormatIndicator = try reader["payloadFormatIndicator"].readIfPresent()
+        value.contentType = try reader["contentType"].readIfPresent()
+        value.responseTopic = try reader["responseTopic"].readIfPresent()
+        value.correlationData = try reader["correlationData"].readIfPresent()
+        value.messageExpiry = try reader["messageExpiry"].readIfPresent()
+        value.userProperties = try reader["userProperties"].readListIfPresent(memberReadingClosure: IoTClientTypes.UserProperty.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.NonCompliantResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.NonCompliantResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.NonCompliantResource()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.resourceIdentifier = try reader["resourceIdentifier"].readIfPresent(with: IoTClientTypes.ResourceIdentifier.read(from:))
+        value.additionalInfo = try reader["additionalInfo"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.OpenSearchAction {
+
+    static func write(value: IoTClientTypes.OpenSearchAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endpoint"].write(value.endpoint)
+        try writer["id"].write(value.id)
+        try writer["index"].write(value.index)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.OpenSearchAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.OpenSearchAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.index = try reader["index"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.OTAUpdateFile {
+
+    static func write(value: IoTClientTypes.OTAUpdateFile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["codeSigning"].write(value.codeSigning, with: IoTClientTypes.CodeSigning.write(value:to:))
+        try writer["fileLocation"].write(value.fileLocation, with: IoTClientTypes.FileLocation.write(value:to:))
+        try writer["fileName"].write(value.fileName)
+        try writer["fileType"].write(value.fileType)
+        try writer["fileVersion"].write(value.fileVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.OTAUpdateFile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.OTAUpdateFile()
+        value.fileName = try reader["fileName"].readIfPresent()
+        value.fileType = try reader["fileType"].readIfPresent()
+        value.fileVersion = try reader["fileVersion"].readIfPresent()
+        value.fileLocation = try reader["fileLocation"].readIfPresent(with: IoTClientTypes.FileLocation.read(from:))
+        value.codeSigning = try reader["codeSigning"].readIfPresent(with: IoTClientTypes.CodeSigning.read(from:))
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.OTAUpdateInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.OTAUpdateInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.OTAUpdateInfo()
+        value.otaUpdateId = try reader["otaUpdateId"].readIfPresent()
+        value.otaUpdateArn = try reader["otaUpdateArn"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["description"].readIfPresent()
+        value.targets = try reader["targets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.protocols = try reader["protocols"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IoTClientTypes.ModelProtocol>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.awsJobExecutionsRolloutConfig = try reader["awsJobExecutionsRolloutConfig"].readIfPresent(with: IoTClientTypes.AwsJobExecutionsRolloutConfig.read(from:))
+        value.awsJobPresignedUrlConfig = try reader["awsJobPresignedUrlConfig"].readIfPresent(with: IoTClientTypes.AwsJobPresignedUrlConfig.read(from:))
+        value.targetSelection = try reader["targetSelection"].readIfPresent()
+        value.otaUpdateFiles = try reader["otaUpdateFiles"].readListIfPresent(memberReadingClosure: IoTClientTypes.OTAUpdateFile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.otaUpdateStatus = try reader["otaUpdateStatus"].readIfPresent()
+        value.awsIotJobId = try reader["awsIotJobId"].readIfPresent()
+        value.awsIotJobArn = try reader["awsIotJobArn"].readIfPresent()
+        value.errorInfo = try reader["errorInfo"].readIfPresent(with: IoTClientTypes.ErrorInfo.read(from:))
+        value.additionalParameters = try reader["additionalParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -35812,6 +37470,21 @@ extension IoTClientTypes.PackageSummary {
     }
 }
 
+extension IoTClientTypes.PackageVersionArtifact {
+
+    static func write(value: IoTClientTypes.PackageVersionArtifact?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Location"].write(value.s3Location, with: IoTClientTypes.S3Location.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PackageVersionArtifact {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PackageVersionArtifact()
+        value.s3Location = try reader["s3Location"].readIfPresent(with: IoTClientTypes.S3Location.read(from:))
+        return value
+    }
+}
+
 extension IoTClientTypes.PackageVersionSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PackageVersionSummary {
@@ -35826,6 +37499,28 @@ extension IoTClientTypes.PackageVersionSummary {
     }
 }
 
+extension IoTClientTypes.PercentPair {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PercentPair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PercentPair()
+        value.percent = try reader["percent"].readIfPresent() ?? 0
+        value.value = try reader["value"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IoTClientTypes.Policy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Policy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Policy()
+        value.policyName = try reader["policyName"].readIfPresent()
+        value.policyArn = try reader["policyArn"].readIfPresent()
+        return value
+    }
+}
+
 extension IoTClientTypes.PolicyVersion {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PolicyVersion {
@@ -35834,6 +37529,87 @@ extension IoTClientTypes.PolicyVersion {
         value.versionId = try reader["versionId"].readIfPresent()
         value.isDefaultVersion = try reader["isDefaultVersion"].readIfPresent() ?? false
         value.createDate = try reader["createDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.PolicyVersionIdentifier {
+
+    static func write(value: IoTClientTypes.PolicyVersionIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["policyName"].write(value.policyName)
+        try writer["policyVersionId"].write(value.policyVersionId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PolicyVersionIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PolicyVersionIdentifier()
+        value.policyName = try reader["policyName"].readIfPresent()
+        value.policyVersionId = try reader["policyVersionId"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.PresignedUrlConfig {
+
+    static func write(value: IoTClientTypes.PresignedUrlConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["expiresInSec"].write(value.expiresInSec)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PresignedUrlConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PresignedUrlConfig()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.expiresInSec = try reader["expiresInSec"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.PrincipalThingObject {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PrincipalThingObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PrincipalThingObject()
+        value.thingName = try reader["thingName"].readIfPresent() ?? ""
+        value.thingPrincipalType = try reader["thingPrincipalType"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.PropagatingAttribute {
+
+    static func write(value: IoTClientTypes.PropagatingAttribute?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["connectionAttribute"].write(value.connectionAttribute)
+        try writer["thingAttribute"].write(value.thingAttribute)
+        try writer["userPropertyKey"].write(value.userPropertyKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PropagatingAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PropagatingAttribute()
+        value.userPropertyKey = try reader["userPropertyKey"].readIfPresent()
+        value.thingAttribute = try reader["thingAttribute"].readIfPresent()
+        value.connectionAttribute = try reader["connectionAttribute"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ProvisioningHook {
+
+    static func write(value: IoTClientTypes.ProvisioningHook?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["payloadVersion"].write(value.payloadVersion)
+        try writer["targetArn"].write(value.targetArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ProvisioningHook {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ProvisioningHook()
+        value.payloadVersion = try reader["payloadVersion"].readIfPresent()
+        value.targetArn = try reader["targetArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -35866,6 +37642,298 @@ extension IoTClientTypes.ProvisioningTemplateVersionSummary {
     }
 }
 
+extension IoTClientTypes.PublishFindingToSnsParams {
+
+    static func write(value: IoTClientTypes.PublishFindingToSnsParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["topicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PublishFindingToSnsParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PublishFindingToSnsParams()
+        value.topicArn = try reader["topicArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.PutAssetPropertyValueEntry {
+
+    static func write(value: IoTClientTypes.PutAssetPropertyValueEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["assetId"].write(value.assetId)
+        try writer["entryId"].write(value.entryId)
+        try writer["propertyAlias"].write(value.propertyAlias)
+        try writer["propertyId"].write(value.propertyId)
+        try writer["propertyValues"].writeList(value.propertyValues, memberWritingClosure: IoTClientTypes.AssetPropertyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PutAssetPropertyValueEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PutAssetPropertyValueEntry()
+        value.entryId = try reader["entryId"].readIfPresent()
+        value.assetId = try reader["assetId"].readIfPresent()
+        value.propertyId = try reader["propertyId"].readIfPresent()
+        value.propertyAlias = try reader["propertyAlias"].readIfPresent()
+        value.propertyValues = try reader["propertyValues"].readListIfPresent(memberReadingClosure: IoTClientTypes.AssetPropertyValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension IoTClientTypes.PutItemInput {
+
+    static func write(value: IoTClientTypes.PutItemInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tableName"].write(value.tableName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.PutItemInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.PutItemInput()
+        value.tableName = try reader["tableName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.RateIncreaseCriteria {
+
+    static func write(value: IoTClientTypes.RateIncreaseCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["numberOfNotifiedThings"].write(value.numberOfNotifiedThings)
+        try writer["numberOfSucceededThings"].write(value.numberOfSucceededThings)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RateIncreaseCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.RateIncreaseCriteria()
+        value.numberOfNotifiedThings = try reader["numberOfNotifiedThings"].readIfPresent()
+        value.numberOfSucceededThings = try reader["numberOfSucceededThings"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.RegistrationConfig {
+
+    static func write(value: IoTClientTypes.RegistrationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["roleArn"].write(value.roleArn)
+        try writer["templateBody"].write(value.templateBody)
+        try writer["templateName"].write(value.templateName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RegistrationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.RegistrationConfig()
+        value.templateBody = try reader["templateBody"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.templateName = try reader["templateName"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.RelatedResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RelatedResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.RelatedResource()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.resourceIdentifier = try reader["resourceIdentifier"].readIfPresent(with: IoTClientTypes.ResourceIdentifier.read(from:))
+        value.additionalInfo = try reader["additionalInfo"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.ReplaceDefaultPolicyVersionParams {
+
+    static func write(value: IoTClientTypes.ReplaceDefaultPolicyVersionParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["templateName"].write(value.templateName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ReplaceDefaultPolicyVersionParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ReplaceDefaultPolicyVersionParams()
+        value.templateName = try reader["templateName"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IoTClientTypes.RepublishAction {
+
+    static func write(value: IoTClientTypes.RepublishAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["headers"].write(value.headers, with: IoTClientTypes.MqttHeaders.write(value:to:))
+        try writer["qos"].write(value.qos)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["topic"].write(value.topic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RepublishAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.RepublishAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.topic = try reader["topic"].readIfPresent() ?? ""
+        value.qos = try reader["qos"].readIfPresent()
+        value.headers = try reader["headers"].readIfPresent(with: IoTClientTypes.MqttHeaders.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.ResourceIdentifier {
+
+    static func write(value: IoTClientTypes.ResourceIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["account"].write(value.account)
+        try writer["caCertificateId"].write(value.caCertificateId)
+        try writer["clientId"].write(value.clientId)
+        try writer["cognitoIdentityPoolId"].write(value.cognitoIdentityPoolId)
+        try writer["deviceCertificateArn"].write(value.deviceCertificateArn)
+        try writer["deviceCertificateId"].write(value.deviceCertificateId)
+        try writer["iamRoleArn"].write(value.iamRoleArn)
+        try writer["issuerCertificateIdentifier"].write(value.issuerCertificateIdentifier, with: IoTClientTypes.IssuerCertificateIdentifier.write(value:to:))
+        try writer["policyVersionIdentifier"].write(value.policyVersionIdentifier, with: IoTClientTypes.PolicyVersionIdentifier.write(value:to:))
+        try writer["roleAliasArn"].write(value.roleAliasArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ResourceIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ResourceIdentifier()
+        value.deviceCertificateId = try reader["deviceCertificateId"].readIfPresent()
+        value.caCertificateId = try reader["caCertificateId"].readIfPresent()
+        value.cognitoIdentityPoolId = try reader["cognitoIdentityPoolId"].readIfPresent()
+        value.clientId = try reader["clientId"].readIfPresent()
+        value.policyVersionIdentifier = try reader["policyVersionIdentifier"].readIfPresent(with: IoTClientTypes.PolicyVersionIdentifier.read(from:))
+        value.account = try reader["account"].readIfPresent()
+        value.iamRoleArn = try reader["iamRoleArn"].readIfPresent()
+        value.roleAliasArn = try reader["roleAliasArn"].readIfPresent()
+        value.issuerCertificateIdentifier = try reader["issuerCertificateIdentifier"].readIfPresent(with: IoTClientTypes.IssuerCertificateIdentifier.read(from:))
+        value.deviceCertificateArn = try reader["deviceCertificateArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.RetryCriteria {
+
+    static func write(value: IoTClientTypes.RetryCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["failureType"].write(value.failureType)
+        try writer["numberOfRetries"].write(value.numberOfRetries)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RetryCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.RetryCriteria()
+        value.failureType = try reader["failureType"].readIfPresent() ?? .sdkUnknown("")
+        value.numberOfRetries = try reader["numberOfRetries"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IoTClientTypes.RoleAliasDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.RoleAliasDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.RoleAliasDescription()
+        value.roleAlias = try reader["roleAlias"].readIfPresent()
+        value.roleAliasArn = try reader["roleAliasArn"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent()
+        value.credentialDurationSeconds = try reader["credentialDurationSeconds"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedDate = try reader["lastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.S3Action {
+
+    static func write(value: IoTClientTypes.S3Action?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["cannedAcl"].write(value.cannedAcl)
+        try writer["key"].write(value.key)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.S3Action {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.S3Action()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.cannedAcl = try reader["cannedAcl"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.S3Destination {
+
+    static func write(value: IoTClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["prefix"].write(value.`prefix`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.S3Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.S3Destination()
+        value.bucket = try reader["bucket"].readIfPresent()
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.S3Location {
+
+    static func write(value: IoTClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["key"].write(value.key)
+        try writer["version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.S3Location {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.S3Location()
+        value.bucket = try reader["bucket"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.SalesforceAction {
+
+    static func write(value: IoTClientTypes.SalesforceAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["token"].write(value.token)
+        try writer["url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SalesforceAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SalesforceAction()
+        value.token = try reader["token"].readIfPresent() ?? ""
+        value.url = try reader["url"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.Sbom {
+
+    static func write(value: IoTClientTypes.Sbom?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Location"].write(value.s3Location, with: IoTClientTypes.S3Location.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Sbom {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Sbom()
+        value.s3Location = try reader["s3Location"].readIfPresent(with: IoTClientTypes.S3Location.read(from:))
+        return value
+    }
+}
+
 extension IoTClientTypes.SbomValidationResultSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SbomValidationResultSummary {
@@ -35893,12 +37961,53 @@ extension IoTClientTypes.ScheduledAuditMetadata {
     }
 }
 
+extension IoTClientTypes.ScheduledJobRollout {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ScheduledJobRollout {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ScheduledJobRollout()
+        value.startTime = try reader["startTime"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.SchedulingConfig {
+
+    static func write(value: IoTClientTypes.SchedulingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endBehavior"].write(value.endBehavior)
+        try writer["endTime"].write(value.endTime)
+        try writer["maintenanceWindows"].writeList(value.maintenanceWindows, memberWritingClosure: IoTClientTypes.MaintenanceWindow.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["startTime"].write(value.startTime)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SchedulingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SchedulingConfig()
+        value.startTime = try reader["startTime"].readIfPresent()
+        value.endTime = try reader["endTime"].readIfPresent()
+        value.endBehavior = try reader["endBehavior"].readIfPresent()
+        value.maintenanceWindows = try reader["maintenanceWindows"].readListIfPresent(memberReadingClosure: IoTClientTypes.MaintenanceWindow.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension IoTClientTypes.SecurityProfileIdentifier {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SecurityProfileIdentifier {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = IoTClientTypes.SecurityProfileIdentifier()
         value.name = try reader["name"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.SecurityProfileTarget {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SecurityProfileTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SecurityProfileTarget()
         value.arn = try reader["arn"].readIfPresent() ?? ""
         return value
     }
@@ -35915,12 +38024,241 @@ extension IoTClientTypes.SecurityProfileTargetMapping {
     }
 }
 
-extension IoTClientTypes.SecurityProfileTarget {
+extension IoTClientTypes.ServerCertificateConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SecurityProfileTarget {
+    static func write(value: IoTClientTypes.ServerCertificateConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enableOCSPCheck"].write(value.enableOCSPCheck)
+        try writer["ocspAuthorizedResponderArn"].write(value.ocspAuthorizedResponderArn)
+        try writer["ocspLambdaArn"].write(value.ocspLambdaArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ServerCertificateConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.SecurityProfileTarget()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
+        var value = IoTClientTypes.ServerCertificateConfig()
+        value.enableOCSPCheck = try reader["enableOCSPCheck"].readIfPresent()
+        value.ocspLambdaArn = try reader["ocspLambdaArn"].readIfPresent()
+        value.ocspAuthorizedResponderArn = try reader["ocspAuthorizedResponderArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ServerCertificateSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ServerCertificateSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ServerCertificateSummary()
+        value.serverCertificateArn = try reader["serverCertificateArn"].readIfPresent()
+        value.serverCertificateStatus = try reader["serverCertificateStatus"].readIfPresent()
+        value.serverCertificateStatusDetail = try reader["serverCertificateStatusDetail"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.SigningProfileParameter {
+
+    static func write(value: IoTClientTypes.SigningProfileParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["certificateArn"].write(value.certificateArn)
+        try writer["certificatePathOnDevice"].write(value.certificatePathOnDevice)
+        try writer["platform"].write(value.platform)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SigningProfileParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SigningProfileParameter()
+        value.certificateArn = try reader["certificateArn"].readIfPresent()
+        value.platform = try reader["platform"].readIfPresent()
+        value.certificatePathOnDevice = try reader["certificatePathOnDevice"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.SigV4Authorization {
+
+    static func write(value: IoTClientTypes.SigV4Authorization?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["roleArn"].write(value.roleArn)
+        try writer["serviceName"].write(value.serviceName)
+        try writer["signingRegion"].write(value.signingRegion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SigV4Authorization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SigV4Authorization()
+        value.signingRegion = try reader["signingRegion"].readIfPresent() ?? ""
+        value.serviceName = try reader["serviceName"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.SnsAction {
+
+    static func write(value: IoTClientTypes.SnsAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["messageFormat"].write(value.messageFormat)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["targetArn"].write(value.targetArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SnsAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SnsAction()
+        value.targetArn = try reader["targetArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.messageFormat = try reader["messageFormat"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.SqsAction {
+
+    static func write(value: IoTClientTypes.SqsAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["queueUrl"].write(value.queueUrl)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["useBase64"].write(value.useBase64)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.SqsAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.SqsAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.queueUrl = try reader["queueUrl"].readIfPresent() ?? ""
+        value.useBase64 = try reader["useBase64"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.StartSigningJobParameter {
+
+    static func write(value: IoTClientTypes.StartSigningJobParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination, with: IoTClientTypes.Destination.write(value:to:))
+        try writer["signingProfileName"].write(value.signingProfileName)
+        try writer["signingProfileParameter"].write(value.signingProfileParameter, with: IoTClientTypes.SigningProfileParameter.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StartSigningJobParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.StartSigningJobParameter()
+        value.signingProfileParameter = try reader["signingProfileParameter"].readIfPresent(with: IoTClientTypes.SigningProfileParameter.read(from:))
+        value.signingProfileName = try reader["signingProfileName"].readIfPresent()
+        value.destination = try reader["destination"].readIfPresent(with: IoTClientTypes.Destination.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.StatisticalThreshold {
+
+    static func write(value: IoTClientTypes.StatisticalThreshold?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["statistic"].write(value.statistic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StatisticalThreshold {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.StatisticalThreshold()
+        value.statistic = try reader["statistic"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.Statistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Statistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Statistics()
+        value.count = try reader["count"].readIfPresent() ?? 0
+        value.average = try reader["average"].readIfPresent()
+        value.sum = try reader["sum"].readIfPresent()
+        value.minimum = try reader["minimum"].readIfPresent()
+        value.maximum = try reader["maximum"].readIfPresent()
+        value.sumOfSquares = try reader["sumOfSquares"].readIfPresent()
+        value.variance = try reader["variance"].readIfPresent()
+        value.stdDeviation = try reader["stdDeviation"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.StatusReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StatusReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.StatusReason()
+        value.reasonCode = try reader["reasonCode"].readIfPresent() ?? ""
+        value.reasonDescription = try reader["reasonDescription"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.StepFunctionsAction {
+
+    static func write(value: IoTClientTypes.StepFunctionsAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["executionNamePrefix"].write(value.executionNamePrefix)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["stateMachineName"].write(value.stateMachineName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StepFunctionsAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.StepFunctionsAction()
+        value.executionNamePrefix = try reader["executionNamePrefix"].readIfPresent()
+        value.stateMachineName = try reader["stateMachineName"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.Stream {
+
+    static func write(value: IoTClientTypes.Stream?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fileId"].write(value.fileId)
+        try writer["streamId"].write(value.streamId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Stream {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.Stream()
+        value.streamId = try reader["streamId"].readIfPresent()
+        value.fileId = try reader["fileId"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.StreamFile {
+
+    static func write(value: IoTClientTypes.StreamFile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fileId"].write(value.fileId)
+        try writer["s3Location"].write(value.s3Location, with: IoTClientTypes.S3Location.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StreamFile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.StreamFile()
+        value.fileId = try reader["fileId"].readIfPresent()
+        value.s3Location = try reader["s3Location"].readIfPresent(with: IoTClientTypes.S3Location.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.StreamInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.StreamInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.StreamInfo()
+        value.streamId = try reader["streamId"].readIfPresent()
+        value.streamArn = try reader["streamArn"].readIfPresent()
+        value.streamVersion = try reader["streamVersion"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.files = try reader["files"].readListIfPresent(memberReadingClosure: IoTClientTypes.StreamFile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.roleArn = try reader["roleArn"].readIfPresent()
         return value
     }
 }
@@ -35955,6 +38293,44 @@ extension IoTClientTypes.Tag {
     }
 }
 
+extension IoTClientTypes.TaskStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TaskStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TaskStatistics()
+        value.totalChecks = try reader["totalChecks"].readIfPresent()
+        value.inProgressChecks = try reader["inProgressChecks"].readIfPresent()
+        value.waitingForDataCollectionChecks = try reader["waitingForDataCollectionChecks"].readIfPresent()
+        value.compliantChecks = try reader["compliantChecks"].readIfPresent()
+        value.nonCompliantChecks = try reader["nonCompliantChecks"].readIfPresent()
+        value.failedChecks = try reader["failedChecks"].readIfPresent()
+        value.canceledChecks = try reader["canceledChecks"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.TaskStatisticsForAuditCheck {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TaskStatisticsForAuditCheck {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TaskStatisticsForAuditCheck()
+        value.totalFindingsCount = try reader["totalFindingsCount"].readIfPresent()
+        value.failedFindingsCount = try reader["failedFindingsCount"].readIfPresent()
+        value.succeededFindingsCount = try reader["succeededFindingsCount"].readIfPresent()
+        value.skippedFindingsCount = try reader["skippedFindingsCount"].readIfPresent()
+        value.canceledFindingsCount = try reader["canceledFindingsCount"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.TermsAggregation {
+
+    static func write(value: IoTClientTypes.TermsAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxBuckets"].write(value.maxBuckets)
+    }
+}
+
 extension IoTClientTypes.ThingAttribute {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingAttribute {
@@ -35965,6 +38341,139 @@ extension IoTClientTypes.ThingAttribute {
         value.thingArn = try reader["thingArn"].readIfPresent()
         value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingConnectivity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingConnectivity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingConnectivity()
+        value.connected = try reader["connected"].readIfPresent()
+        value.timestamp = try reader["timestamp"].readIfPresent()
+        value.disconnectReason = try reader["disconnectReason"].readIfPresent()
+        value.keepAliveDuration = try reader["keepAliveDuration"].readIfPresent()
+        value.cleanSession = try reader["cleanSession"].readIfPresent()
+        value.sessionExpiry = try reader["sessionExpiry"].readIfPresent()
+        value.clientId = try reader["clientId"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingDocument {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingDocument()
+        value.thingName = try reader["thingName"].readIfPresent()
+        value.thingId = try reader["thingId"].readIfPresent()
+        value.thingTypeName = try reader["thingTypeName"].readIfPresent()
+        value.thingGroupNames = try reader["thingGroupNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.shadow = try reader["shadow"].readIfPresent()
+        value.deviceDefender = try reader["deviceDefender"].readIfPresent()
+        value.connectivity = try reader["connectivity"].readIfPresent(with: IoTClientTypes.ThingConnectivity.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingGroupDocument {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingGroupDocument()
+        value.thingGroupName = try reader["thingGroupName"].readIfPresent()
+        value.thingGroupId = try reader["thingGroupId"].readIfPresent()
+        value.thingGroupDescription = try reader["thingGroupDescription"].readIfPresent()
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.parentGroupNames = try reader["parentGroupNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingGroupIndexingConfiguration {
+
+    static func write(value: IoTClientTypes.ThingGroupIndexingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customFields"].writeList(value.customFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["managedFields"].writeList(value.managedFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["thingGroupIndexingMode"].write(value.thingGroupIndexingMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupIndexingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingGroupIndexingConfiguration()
+        value.thingGroupIndexingMode = try reader["thingGroupIndexingMode"].readIfPresent() ?? .sdkUnknown("")
+        value.managedFields = try reader["managedFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customFields = try reader["customFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingGroupMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingGroupMetadata()
+        value.parentGroupName = try reader["parentGroupName"].readIfPresent()
+        value.rootToParentThingGroups = try reader["rootToParentThingGroups"].readListIfPresent(memberReadingClosure: IoTClientTypes.GroupNameAndArn.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingGroupProperties {
+
+    static func write(value: IoTClientTypes.ThingGroupProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributePayload"].write(value.attributePayload, with: IoTClientTypes.AttributePayload.write(value:to:))
+        try writer["thingGroupDescription"].write(value.thingGroupDescription)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingGroupProperties()
+        value.thingGroupDescription = try reader["thingGroupDescription"].readIfPresent()
+        value.attributePayload = try reader["attributePayload"].readIfPresent(with: IoTClientTypes.AttributePayload.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingIndexingConfiguration {
+
+    static func write(value: IoTClientTypes.ThingIndexingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customFields"].writeList(value.customFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["deviceDefenderIndexingMode"].write(value.deviceDefenderIndexingMode)
+        try writer["filter"].write(value.filter, with: IoTClientTypes.IndexingFilter.write(value:to:))
+        try writer["managedFields"].writeList(value.managedFields, memberWritingClosure: IoTClientTypes.Field.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["namedShadowIndexingMode"].write(value.namedShadowIndexingMode)
+        try writer["thingConnectivityIndexingMode"].write(value.thingConnectivityIndexingMode)
+        try writer["thingIndexingMode"].write(value.thingIndexingMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingIndexingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingIndexingConfiguration()
+        value.thingIndexingMode = try reader["thingIndexingMode"].readIfPresent() ?? .sdkUnknown("")
+        value.thingConnectivityIndexingMode = try reader["thingConnectivityIndexingMode"].readIfPresent()
+        value.deviceDefenderIndexingMode = try reader["deviceDefenderIndexingMode"].readIfPresent()
+        value.namedShadowIndexingMode = try reader["namedShadowIndexingMode"].readIfPresent()
+        value.managedFields = try reader["managedFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customFields = try reader["customFields"].readListIfPresent(memberReadingClosure: IoTClientTypes.Field.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.filter = try reader["filter"].readIfPresent(with: IoTClientTypes.IndexingFilter.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingPrincipalObject {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingPrincipalObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingPrincipalObject()
+        value.principal = try reader["principal"].readIfPresent() ?? ""
+        value.thingPrincipalType = try reader["thingPrincipalType"].readIfPresent()
         return value
     }
 }
@@ -35982,6 +38491,185 @@ extension IoTClientTypes.ThingTypeDefinition {
     }
 }
 
+extension IoTClientTypes.ThingTypeMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingTypeMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingTypeMetadata()
+        value.deprecated = try reader["deprecated"].readIfPresent() ?? false
+        value.deprecationDate = try reader["deprecationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension IoTClientTypes.ThingTypeProperties {
+
+    static func write(value: IoTClientTypes.ThingTypeProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mqtt5Configuration"].write(value.mqtt5Configuration, with: IoTClientTypes.Mqtt5Configuration.write(value:to:))
+        try writer["searchableAttributes"].writeList(value.searchableAttributes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["thingTypeDescription"].write(value.thingTypeDescription)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingTypeProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ThingTypeProperties()
+        value.thingTypeDescription = try reader["thingTypeDescription"].readIfPresent()
+        value.searchableAttributes = try reader["searchableAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.mqtt5Configuration = try reader["mqtt5Configuration"].readIfPresent(with: IoTClientTypes.Mqtt5Configuration.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.TimeFilter {
+
+    static func write(value: IoTClientTypes.TimeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["after"].write(value.after)
+        try writer["before"].write(value.before)
+    }
+}
+
+extension IoTClientTypes.TimeoutConfig {
+
+    static func write(value: IoTClientTypes.TimeoutConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["inProgressTimeoutInMinutes"].write(value.inProgressTimeoutInMinutes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimeoutConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TimeoutConfig()
+        value.inProgressTimeoutInMinutes = try reader["inProgressTimeoutInMinutes"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.TimestreamAction {
+
+    static func write(value: IoTClientTypes.TimestreamAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["databaseName"].write(value.databaseName)
+        try writer["dimensions"].writeList(value.dimensions, memberWritingClosure: IoTClientTypes.TimestreamDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["tableName"].write(value.tableName)
+        try writer["timestamp"].write(value.timestamp, with: IoTClientTypes.TimestreamTimestamp.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimestreamAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TimestreamAction()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
+        value.tableName = try reader["tableName"].readIfPresent() ?? ""
+        value.dimensions = try reader["dimensions"].readListIfPresent(memberReadingClosure: IoTClientTypes.TimestreamDimension.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.timestamp = try reader["timestamp"].readIfPresent(with: IoTClientTypes.TimestreamTimestamp.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.TimestreamDimension {
+
+    static func write(value: IoTClientTypes.TimestreamDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimestreamDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TimestreamDimension()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.TimestreamTimestamp {
+
+    static func write(value: IoTClientTypes.TimestreamTimestamp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["unit"].write(value.unit)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TimestreamTimestamp {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TimestreamTimestamp()
+        value.value = try reader["value"].readIfPresent() ?? ""
+        value.unit = try reader["unit"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.TlsConfig {
+
+    static func write(value: IoTClientTypes.TlsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityPolicy"].write(value.securityPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TlsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TlsConfig()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.TlsContext {
+
+    static func write(value: IoTClientTypes.TlsContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["serverName"].write(value.serverName)
+    }
+}
+
+extension IoTClientTypes.TopicRule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TopicRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TopicRule()
+        value.ruleName = try reader["ruleName"].readIfPresent()
+        value.sql = try reader["sql"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: IoTClientTypes.Action.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ruleDisabled = try reader["ruleDisabled"].readIfPresent()
+        value.awsIotSqlVersion = try reader["awsIotSqlVersion"].readIfPresent()
+        value.errorAction = try reader["errorAction"].readIfPresent(with: IoTClientTypes.Action.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.TopicRuleDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TopicRuleDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.TopicRuleDestination()
+        value.arn = try reader["arn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.httpUrlProperties = try reader["httpUrlProperties"].readIfPresent(with: IoTClientTypes.HttpUrlDestinationProperties.read(from:))
+        value.vpcProperties = try reader["vpcProperties"].readIfPresent(with: IoTClientTypes.VpcDestinationProperties.read(from:))
+        value.influxDBProperties = try reader["influxDBProperties"].readIfPresent(with: IoTClientTypes.InfluxDBDestinationProperties.read(from:))
+        return value
+    }
+}
+
+extension IoTClientTypes.TopicRuleDestinationConfiguration {
+
+    static func write(value: IoTClientTypes.TopicRuleDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["httpUrlConfiguration"].write(value.httpUrlConfiguration, with: IoTClientTypes.HttpUrlDestinationConfiguration.write(value:to:))
+        try writer["influxDBConfiguration"].write(value.influxDBConfiguration, with: IoTClientTypes.InfluxDBDestinationConfiguration.write(value:to:))
+        try writer["vpcConfiguration"].write(value.vpcConfiguration, with: IoTClientTypes.VpcDestinationConfiguration.write(value:to:))
+    }
+}
+
 extension IoTClientTypes.TopicRuleDestinationSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TopicRuleDestinationSummary {
@@ -35994,29 +38682,7 @@ extension IoTClientTypes.TopicRuleDestinationSummary {
         value.statusReason = try reader["statusReason"].readIfPresent()
         value.httpUrlSummary = try reader["httpUrlSummary"].readIfPresent(with: IoTClientTypes.HttpUrlDestinationSummary.read(from:))
         value.vpcDestinationSummary = try reader["vpcDestinationSummary"].readIfPresent(with: IoTClientTypes.VpcDestinationSummary.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.VpcDestinationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.VpcDestinationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.VpcDestinationSummary()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.HttpUrlDestinationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.HttpUrlDestinationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.HttpUrlDestinationSummary()
-        value.confirmationUrl = try reader["confirmationUrl"].readIfPresent()
+        value.influxDBSummary = try reader["influxDBSummary"].readIfPresent(with: IoTClientTypes.InfluxDBDestinationSummary.read(from:))
         return value
     }
 }
@@ -36035,30 +38701,103 @@ extension IoTClientTypes.TopicRuleListItem {
     }
 }
 
-extension IoTClientTypes.LogTargetConfiguration {
+extension IoTClientTypes.TopicRulePayload {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LogTargetConfiguration {
+    static func write(value: IoTClientTypes.TopicRulePayload?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actions"].writeList(value.actions, memberWritingClosure: IoTClientTypes.Action.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["awsIotSqlVersion"].write(value.awsIotSqlVersion)
+        try writer["description"].write(value.description)
+        try writer["errorAction"].write(value.errorAction, with: IoTClientTypes.Action.write(value:to:))
+        try writer["ruleDisabled"].write(value.ruleDisabled)
+        try writer["sql"].write(value.sql)
+    }
+}
+
+extension IoTClientTypes.TransferData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.TransferData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.LogTargetConfiguration()
-        value.logTarget = try reader["logTarget"].readIfPresent(with: IoTClientTypes.LogTarget.read(from:))
-        value.logLevel = try reader["logLevel"].readIfPresent()
+        var value = IoTClientTypes.TransferData()
+        value.transferMessage = try reader["transferMessage"].readIfPresent()
+        value.rejectReason = try reader["rejectReason"].readIfPresent()
+        value.transferDate = try reader["transferDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.acceptDate = try reader["acceptDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.rejectDate = try reader["rejectDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
 
-extension IoTClientTypes.LogTarget {
+extension IoTClientTypes.UpdateCACertificateParams {
 
-    static func write(value: IoTClientTypes.LogTarget?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.UpdateCACertificateParams?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["targetName"].write(value.targetName)
-        try writer["targetType"].write(value.targetType)
+        try writer["action"].write(value.action)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.LogTarget {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.UpdateCACertificateParams {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.LogTarget()
-        value.targetType = try reader["targetType"].readIfPresent() ?? .sdkUnknown("")
-        value.targetName = try reader["targetName"].readIfPresent()
+        var value = IoTClientTypes.UpdateCACertificateParams()
+        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IoTClientTypes.UpdateDeviceCertificateParams {
+
+    static func write(value: IoTClientTypes.UpdateDeviceCertificateParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["action"].write(value.action)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.UpdateDeviceCertificateParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.UpdateDeviceCertificateParams()
+        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IoTClientTypes.UserProperty {
+
+    static func write(value: IoTClientTypes.UserProperty?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.UserProperty {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.UserProperty()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IoTClientTypes.ValidationError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ValidationError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.ValidationError()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension IoTClientTypes.VersionUpdateByJobsConfig {
+
+    static func write(value: IoTClientTypes.VersionUpdateByJobsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.VersionUpdateByJobsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.VersionUpdateByJobsConfig()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
         return value
     }
 }
@@ -36082,177 +38821,30 @@ extension IoTClientTypes.ViolationEvent {
     }
 }
 
-extension IoTClientTypes.ThingDocument {
+extension IoTClientTypes.ViolationEventAdditionalInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingDocument {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ViolationEventAdditionalInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingDocument()
-        value.thingName = try reader["thingName"].readIfPresent()
-        value.thingId = try reader["thingId"].readIfPresent()
-        value.thingTypeName = try reader["thingTypeName"].readIfPresent()
-        value.thingGroupNames = try reader["thingGroupNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.shadow = try reader["shadow"].readIfPresent()
-        value.deviceDefender = try reader["deviceDefender"].readIfPresent()
-        value.connectivity = try reader["connectivity"].readIfPresent(with: IoTClientTypes.ThingConnectivity.read(from:))
+        var value = IoTClientTypes.ViolationEventAdditionalInfo()
+        value.confidenceLevel = try reader["confidenceLevel"].readIfPresent()
         return value
     }
 }
 
-extension IoTClientTypes.ThingConnectivity {
+extension IoTClientTypes.ViolationEventOccurrenceRange {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingConnectivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingConnectivity()
-        value.connected = try reader["connected"].readIfPresent()
-        value.timestamp = try reader["timestamp"].readIfPresent()
-        value.disconnectReason = try reader["disconnectReason"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.ThingGroupDocument {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ThingGroupDocument {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ThingGroupDocument()
-        value.thingGroupName = try reader["thingGroupName"].readIfPresent()
-        value.thingGroupId = try reader["thingGroupId"].readIfPresent()
-        value.thingGroupDescription = try reader["thingGroupDescription"].readIfPresent()
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.parentGroupNames = try reader["parentGroupNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.AuthResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuthResult()
-        value.authInfo = try reader["authInfo"].readIfPresent(with: IoTClientTypes.AuthInfo.read(from:))
-        value.allowed = try reader["allowed"].readIfPresent(with: IoTClientTypes.Allowed.read(from:))
-        value.denied = try reader["denied"].readIfPresent(with: IoTClientTypes.Denied.read(from:))
-        value.authDecision = try reader["authDecision"].readIfPresent()
-        value.missingContextValues = try reader["missingContextValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.Denied {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Denied {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Denied()
-        value.implicitDeny = try reader["implicitDeny"].readIfPresent(with: IoTClientTypes.ImplicitDeny.read(from:))
-        value.explicitDeny = try reader["explicitDeny"].readIfPresent(with: IoTClientTypes.ExplicitDeny.read(from:))
-        return value
-    }
-}
-
-extension IoTClientTypes.ExplicitDeny {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ExplicitDeny {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ExplicitDeny()
-        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: IoTClientTypes.Policy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.ImplicitDeny {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ImplicitDeny {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ImplicitDeny()
-        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: IoTClientTypes.Policy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.Allowed {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.Allowed {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.Allowed()
-        value.policies = try reader["policies"].readListIfPresent(memberReadingClosure: IoTClientTypes.Policy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IoTClientTypes.AuthInfo {
-
-    static func write(value: IoTClientTypes.AuthInfo?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IoTClientTypes.ViolationEventOccurrenceRange?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["actionType"].write(value.actionType)
-        try writer["resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["endTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["startTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.AuthInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ViolationEventOccurrenceRange {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.AuthInfo()
-        value.actionType = try reader["actionType"].readIfPresent()
-        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = IoTClientTypes.ViolationEventOccurrenceRange()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
-    }
-}
-
-extension IoTClientTypes.ValidationError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.ValidationError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IoTClientTypes.ValidationError()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension IoTClientTypes.AwsJobAbortConfig {
-
-    static func write(value: IoTClientTypes.AwsJobAbortConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["abortCriteriaList"].writeList(value.abortCriteriaList, memberWritingClosure: IoTClientTypes.AwsJobAbortCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension IoTClientTypes.AwsJobAbortCriteria {
-
-    static func write(value: IoTClientTypes.AwsJobAbortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["action"].write(value.action)
-        try writer["failureType"].write(value.failureType)
-        try writer["minNumberOfExecutedThings"].write(value.minNumberOfExecutedThings)
-        try writer["thresholdPercentage"].write(value.thresholdPercentage)
-    }
-}
-
-extension IoTClientTypes.AwsJobTimeoutConfig {
-
-    static func write(value: IoTClientTypes.AwsJobTimeoutConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["inProgressTimeoutInMinutes"].write(value.inProgressTimeoutInMinutes)
-    }
-}
-
-extension IoTClientTypes.TopicRulePayload {
-
-    static func write(value: IoTClientTypes.TopicRulePayload?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["actions"].writeList(value.actions, memberWritingClosure: IoTClientTypes.Action.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["awsIotSqlVersion"].write(value.awsIotSqlVersion)
-        try writer["description"].write(value.description)
-        try writer["errorAction"].write(value.errorAction, with: IoTClientTypes.Action.write(value:to:))
-        try writer["ruleDisabled"].write(value.ruleDisabled)
-        try writer["sql"].write(value.sql)
-    }
-}
-
-extension IoTClientTypes.TopicRuleDestinationConfiguration {
-
-    static func write(value: IoTClientTypes.TopicRuleDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["httpUrlConfiguration"].write(value.httpUrlConfiguration, with: IoTClientTypes.HttpUrlDestinationConfiguration.write(value:to:))
-        try writer["vpcConfiguration"].write(value.vpcConfiguration, with: IoTClientTypes.VpcDestinationConfiguration.write(value:to:))
     }
 }
 
@@ -36267,63 +38859,29 @@ extension IoTClientTypes.VpcDestinationConfiguration {
     }
 }
 
-extension IoTClientTypes.HttpUrlDestinationConfiguration {
+extension IoTClientTypes.VpcDestinationProperties {
 
-    static func write(value: IoTClientTypes.HttpUrlDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["confirmationUrl"].write(value.confirmationUrl)
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.VpcDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.VpcDestinationProperties()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        return value
     }
 }
 
-extension IoTClientTypes.BucketsAggregationType {
+extension IoTClientTypes.VpcDestinationSummary {
 
-    static func write(value: IoTClientTypes.BucketsAggregationType?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["termsAggregation"].write(value.termsAggregation, with: IoTClientTypes.TermsAggregation.write(value:to:))
-    }
-}
-
-extension IoTClientTypes.TermsAggregation {
-
-    static func write(value: IoTClientTypes.TermsAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxBuckets"].write(value.maxBuckets)
-    }
-}
-
-extension IoTClientTypes.LoggingOptionsPayload {
-
-    static func write(value: IoTClientTypes.LoggingOptionsPayload?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["logLevel"].write(value.logLevel)
-        try writer["roleArn"].write(value.roleArn)
-    }
-}
-
-extension IoTClientTypes.HttpContext {
-
-    static func write(value: IoTClientTypes.HttpContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["queryString"].write(value.queryString)
-    }
-}
-
-extension IoTClientTypes.MqttContext {
-
-    static func write(value: IoTClientTypes.MqttContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["clientId"].write(value.clientId)
-        try writer["password"].write(value.password)
-        try writer["username"].write(value.username)
-    }
-}
-
-extension IoTClientTypes.TlsContext {
-
-    static func write(value: IoTClientTypes.TlsContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["serverName"].write(value.serverName)
+    static func read(from reader: SmithyJSON.Reader) throws -> IoTClientTypes.VpcDestinationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IoTClientTypes.VpcDestinationSummary()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        return value
     }
 }
 

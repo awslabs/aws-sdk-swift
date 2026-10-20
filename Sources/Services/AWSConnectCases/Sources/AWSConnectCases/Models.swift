@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
@@ -42,9 +42,9 @@ public struct UntagResourceOutput: Swift.Sendable {
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -54,22 +54,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested operation would cause a conflict with the current state of a service resource associated with the request. Resolve the conflict before retrying this request. See the accompanying error message for details.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -79,22 +78,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// We couldn't process your request because of an issue with the server. Try again later.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Advice to clients on when the call can be safely retried.
@@ -106,24 +104,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// We couldn't find the requested resource. Check that your resources exists and were created in the same Amazon Web Services Region as your request, and try your request again.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Unique identifier of the resource affected.
@@ -139,16 +136,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -156,9 +152,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The rate has been exceeded for this API. Please try again after a few minutes.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -168,22 +164,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request isn't valid. Check the syntax and try again.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -193,14 +188,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -216,7 +210,7 @@ extension ConnectCasesClientTypes {
 
 extension ConnectCasesClientTypes {
 
-    /// Object to store union of Field values. The Summary system field accepts 1500 characters while all other fields accept 500 characters.
+    /// Object to store union of Field values. The Summary system field accepts up to 3000 characters, while all other fields accept up to 4100 characters. If you use multi-byte characters, the effective character limit may be lower.
     public enum FieldValueUnion: Swift.Sendable {
         /// String value type.
         case stringvalue(Swift.String)
@@ -246,8 +240,7 @@ extension ConnectCasesClientTypes {
         public init(
             id: Swift.String? = nil,
             value: ConnectCasesClientTypes.FieldValueUnion? = nil
-        )
-        {
+        ) {
             self.id = id
             self.value = value
         }
@@ -256,10 +249,12 @@ extension ConnectCasesClientTypes {
 
 extension ConnectCasesClientTypes {
 
-    /// Represents the identity of the person who performed the action.
+    /// Represents the entity that performed the action.
     public enum UserUnion: Swift.Sendable {
         /// Represents the Amazon Connect ARN of the user.
         case userarn(Swift.String)
+        /// Any provided entity.
+        case customentity(Swift.String)
         case sdkUnknown(Swift.String)
     }
 }
@@ -273,8 +268,10 @@ public struct CreateCaseInput: Swift.Sendable {
     /// An array of objects with field ID (matching ListFields/DescribeField) and value union data.
     /// This member is required.
     public var fields: [ConnectCasesClientTypes.FieldValue]?
-    /// Represents the identity of the person who performed the action.
+    /// Represents the entity that performed the action.
     public var performedBy: ConnectCasesClientTypes.UserUnion?
+    /// A map of of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
     /// A unique identifier of a template.
     /// This member is required.
     public var templateId: Swift.String?
@@ -284,13 +281,14 @@ public struct CreateCaseInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         fields: [ConnectCasesClientTypes.FieldValue]? = nil,
         performedBy: ConnectCasesClientTypes.UserUnion? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.domainId = domainId
         self.fields = fields
         self.performedBy = performedBy
+        self.tags = tags
         self.templateId = templateId
     }
 }
@@ -306,11 +304,32 @@ public struct CreateCaseOutput: Swift.Sendable {
     public init(
         caseArn: Swift.String? = nil,
         caseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.caseArn = caseArn
         self.caseId = caseId
     }
+}
+
+public struct DeleteCaseInput: Swift.Sendable {
+    /// A unique identifier of the case.
+    /// This member is required.
+    public var caseId: Swift.String?
+    /// A unique identifier of the Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+
+    public init(
+        caseId: Swift.String? = nil,
+        domainId: Swift.String? = nil
+    ) {
+        self.caseId = caseId
+        self.domainId = domainId
+    }
+}
+
+public struct DeleteCaseOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension ConnectCasesClientTypes {
@@ -323,8 +342,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -348,8 +366,7 @@ public struct GetCaseInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         fields: [ConnectCasesClientTypes.FieldIdentifier]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.caseId = caseId
         self.domainId = domainId
         self.fields = fields
@@ -374,8 +391,7 @@ public struct GetCaseOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         tags: [Swift.String: Swift.String?]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fields = fields
         self.nextToken = nextToken
         self.tags = tags
@@ -390,7 +406,7 @@ public struct GetCaseAuditEventsInput: Swift.Sendable {
     /// The unique identifier of the Cases domain.
     /// This member is required.
     public var domainId: Swift.String?
-    /// The maximum number of audit events to return. The current maximum supported value is 25. This is also the default when no other value is provided.
+    /// The maximum number of audit events to return. When no value is provided, 25 is the default.
     public var maxResults: Swift.Int?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
     public var nextToken: Swift.String?
@@ -400,8 +416,7 @@ public struct GetCaseAuditEventsInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.caseId = caseId
         self.domainId = domainId
         self.maxResults = maxResults
@@ -444,8 +459,7 @@ extension ConnectCasesClientTypes {
             eventFieldId: Swift.String? = nil,
             newValue: ConnectCasesClientTypes.AuditEventFieldValueUnion? = nil,
             oldValue: ConnectCasesClientTypes.AuditEventFieldValueUnion? = nil
-        )
-        {
+        ) {
             self.eventFieldId = eventFieldId
             self.newValue = newValue
             self.oldValue = oldValue
@@ -460,14 +474,13 @@ extension ConnectCasesClientTypes {
         /// Unique identifier of an IAM role.
         /// This member is required.
         public var iamPrincipalArn: Swift.String?
-        /// Represents the identity of the person who performed the action.
+        /// Represents the entity that performed the action.
         public var user: ConnectCasesClientTypes.UserUnion?
 
         public init(
             iamPrincipalArn: Swift.String? = nil,
             user: ConnectCasesClientTypes.UserUnion? = nil
-        )
-        {
+        ) {
             self.iamPrincipalArn = iamPrincipalArn
             self.user = user
         }
@@ -478,15 +491,21 @@ extension ConnectCasesClientTypes {
 
     public enum RelatedItemType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case comment
+        case connectCase
         case contact
+        case custom
         case file
+        case sla
         case sdkUnknown(Swift.String)
 
         public static var allCases: [RelatedItemType] {
             return [
                 .comment,
+                .connectCase,
                 .contact,
-                .file
+                .custom,
+                .file,
+                .sla
             ]
         }
 
@@ -498,8 +517,11 @@ extension ConnectCasesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .comment: return "Comment"
+            case .connectCase: return "ConnectCase"
             case .contact: return "Contact"
+            case .custom: return "Custom"
             case .file: return "File"
+            case .sla: return "Sla"
             case let .sdkUnknown(s): return s
             }
         }
@@ -512,13 +534,17 @@ extension ConnectCasesClientTypes {
         case caseCreated
         case caseUpdated
         case relatedItemCreated
+        case relatedItemDeleted
+        case relatedItemUpdated
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AuditEventType] {
             return [
                 .caseCreated,
                 .caseUpdated,
-                .relatedItemCreated
+                .relatedItemCreated,
+                .relatedItemDeleted,
+                .relatedItemUpdated
             ]
         }
 
@@ -532,6 +558,8 @@ extension ConnectCasesClientTypes {
             case .caseCreated: return "Case.Created"
             case .caseUpdated: return "Case.Updated"
             case .relatedItemCreated: return "RelatedItem.Created"
+            case .relatedItemDeleted: return "RelatedItem.Deleted"
+            case .relatedItemUpdated: return "RelatedItem.Updated"
             case let .sdkUnknown(s): return s
             }
         }
@@ -555,7 +583,7 @@ extension ConnectCasesClientTypes {
         public var performedTime: Foundation.Date?
         /// The Type of the related item.
         public var relatedItemType: ConnectCasesClientTypes.RelatedItemType?
-        /// The Type of an audit history event.
+        /// The type of audit history event. Valid Values: Case.Created | Case.Updated | RelatedItem.Created | RelatedItem.Updated | RelatedItem.Deleted
         /// This member is required.
         public var type: ConnectCasesClientTypes.AuditEventType?
 
@@ -566,8 +594,7 @@ extension ConnectCasesClientTypes {
             performedTime: Foundation.Date? = nil,
             relatedItemType: ConnectCasesClientTypes.RelatedItemType? = nil,
             type: ConnectCasesClientTypes.AuditEventType? = nil
-        )
-        {
+        ) {
             self.eventId = eventId
             self.fields = fields
             self.performedBy = performedBy
@@ -588,8 +615,7 @@ public struct GetCaseAuditEventsOutput: Swift.Sendable {
     public init(
         auditEvents: [ConnectCasesClientTypes.AuditEvent?]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditEvents = auditEvents
         self.nextToken = nextToken
     }
@@ -612,8 +638,7 @@ public struct ListCasesForContactInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.contactArn = contactArn
         self.domainId = domainId
         self.maxResults = maxResults
@@ -635,8 +660,7 @@ extension ConnectCasesClientTypes {
         public init(
             caseId: Swift.String? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.caseId = caseId
             self.templateId = templateId
         }
@@ -653,17 +677,16 @@ public struct ListCasesForContactOutput: Swift.Sendable {
     public init(
         cases: [ConnectCasesClientTypes.CaseSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.cases = cases
         self.nextToken = nextToken
     }
 }
 
 /// The service quota has been exceeded. For a list of service quotas, see [Amazon Connect Service Quotas](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-service-limits.html) in the Amazon Connect Administrator Guide.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -673,14 +696,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -725,10 +747,25 @@ extension ConnectCasesClientTypes {
         public init(
             body: Swift.String? = nil,
             contentType: ConnectCasesClientTypes.CommentBodyTextType? = nil
-        )
-        {
+        ) {
             self.body = body
             self.contentType = contentType
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of a ConnectCase related item.
+    public struct ConnectCaseInputContent: Swift.Sendable {
+        /// A unique identifier of the case.
+        /// This member is required.
+        public var caseId: Swift.String?
+
+        public init(
+            caseId: Swift.String? = nil
+        ) {
+            self.caseId = caseId
         }
     }
 }
@@ -743,9 +780,24 @@ extension ConnectCasesClientTypes {
 
         public init(
             contactArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.contactArn = contactArn
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of a Custom related item.
+    public struct CustomInputContent: Swift.Sendable {
+        /// List of field values for the Custom related item.
+        /// This member is required.
+        public var fields: [ConnectCasesClientTypes.FieldValue]?
+
+        public init(
+            fields: [ConnectCasesClientTypes.FieldValue]? = nil
+        ) {
+            self.fields = fields
         }
     }
 }
@@ -760,10 +812,84 @@ extension ConnectCasesClientTypes {
 
         public init(
             fileArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileArn = fileArn
         }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    public enum SlaType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case caseField
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SlaType] {
+            return [
+                .caseField
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .caseField: return "CaseField"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the input configuration of an SLA being created.
+    public struct SlaInputConfiguration: Swift.Sendable {
+        /// Unique identifier of a field.
+        public var fieldId: Swift.String?
+        /// Name of an SLA.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Represents a list of target field values for the fieldId specified in SlaInputConfiguration. The SLA is considered met if any one of these target field values matches the actual field value.
+        public var targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]?
+        /// Target duration in minutes within which an SLA should be completed.
+        /// This member is required.
+        public var targetSlaMinutes: Swift.Int?
+        /// Type of SLA.
+        /// This member is required.
+        public var type: ConnectCasesClientTypes.SlaType?
+
+        public init(
+            fieldId: Swift.String? = nil,
+            name: Swift.String? = nil,
+            targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]? = nil,
+            targetSlaMinutes: Swift.Int? = nil,
+            type: ConnectCasesClientTypes.SlaType? = nil
+        ) {
+            self.fieldId = fieldId
+            self.name = name
+            self.targetFieldValues = targetFieldValues
+            self.targetSlaMinutes = targetSlaMinutes
+            self.type = type
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.SlaInputConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SlaInputConfiguration(fieldId: \(Swift.String(describing: fieldId)), targetFieldValues: \(Swift.String(describing: targetFieldValues)), targetSlaMinutes: \(Swift.String(describing: targetSlaMinutes)), type: \(Swift.String(describing: type)), name: \"CONTENT_REDACTED\")"}
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of an SLA.
+    public enum SlaInputContent: Swift.Sendable {
+        /// Represents an input SLA configuration.
+        case slainputconfiguration(ConnectCasesClientTypes.SlaInputConfiguration)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -777,6 +903,12 @@ extension ConnectCasesClientTypes {
         case comment(ConnectCasesClientTypes.CommentContent)
         /// A file of related items.
         case file(ConnectCasesClientTypes.FileContent)
+        /// Represents the content of an SLA to be created.
+        case sla(ConnectCasesClientTypes.SlaInputContent)
+        /// Represents the Amazon Connect case to be created as a related item.
+        case connectcase(ConnectCasesClientTypes.ConnectCaseInputContent)
+        /// Represents the content of a Custom type related item.
+        case custom(ConnectCasesClientTypes.CustomInputContent)
         case sdkUnknown(Swift.String)
     }
 }
@@ -803,8 +935,7 @@ public struct CreateRelatedItemInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         performedBy: ConnectCasesClientTypes.UserUnion? = nil,
         type: ConnectCasesClientTypes.RelatedItemType? = nil
-    )
-    {
+    ) {
         self.caseId = caseId
         self.content = content
         self.domainId = domainId
@@ -824,11 +955,37 @@ public struct CreateRelatedItemOutput: Swift.Sendable {
     public init(
         relatedItemArn: Swift.String? = nil,
         relatedItemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.relatedItemArn = relatedItemArn
         self.relatedItemId = relatedItemId
     }
+}
+
+public struct DeleteRelatedItemInput: Swift.Sendable {
+    /// A unique identifier of the case.
+    /// This member is required.
+    public var caseId: Swift.String?
+    /// A unique identifier of the Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// A unique identifier of a related item.
+    /// This member is required.
+    public var relatedItemId: Swift.String?
+
+    public init(
+        caseId: Swift.String? = nil,
+        domainId: Swift.String? = nil,
+        relatedItemId: Swift.String? = nil
+    ) {
+        self.caseId = caseId
+        self.domainId = domainId
+        self.relatedItemId = relatedItemId
+    }
+}
+
+public struct DeleteRelatedItemOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension ConnectCasesClientTypes {
@@ -837,6 +994,21 @@ extension ConnectCasesClientTypes {
     public struct CommentFilter: Swift.Sendable {
 
         public init() { }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A filter for related items of type ConnectCase.
+    public struct ConnectCaseFilter: Swift.Sendable {
+        /// A unique identifier of the case.
+        public var caseId: Swift.String?
+
+        public init(
+            caseId: Swift.String? = nil
+        ) {
+            self.caseId = caseId
+        }
     }
 }
 
@@ -852,11 +1024,30 @@ extension ConnectCasesClientTypes {
         public init(
             channel: [Swift.String]? = nil,
             contactArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.channel = channel
             self.contactArn = contactArn
         }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A filter for fields. Only one value can be provided.
+    public enum FieldFilter: Swift.Sendable {
+        /// Object containing field identifier and value information.
+        case equalto(ConnectCasesClientTypes.FieldValue)
+        /// Object containing field identifier and value information.
+        case contains(ConnectCasesClientTypes.FieldValue)
+        /// Object containing field identifier and value information.
+        case greaterthan(ConnectCasesClientTypes.FieldValue)
+        /// Object containing field identifier and value information.
+        case greaterthanorequalto(ConnectCasesClientTypes.FieldValue)
+        /// Object containing field identifier and value information.
+        case lessthan(ConnectCasesClientTypes.FieldValue)
+        /// Object containing field identifier and value information.
+        case lessthanorequalto(ConnectCasesClientTypes.FieldValue)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -869,8 +1060,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             fileArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileArn = fileArn
         }
     }
@@ -878,45 +1068,76 @@ extension ConnectCasesClientTypes {
 
 extension ConnectCasesClientTypes {
 
-    /// The list of types of related items and their parameters to use for filtering.
-    public enum RelatedItemTypeFilter: Swift.Sendable {
-        /// A filter for related items of type Contact.
-        case contact(ConnectCasesClientTypes.ContactFilter)
-        /// A filter for related items of type Comment.
-        case comment(ConnectCasesClientTypes.CommentFilter)
-        /// A filter for related items of this type of File.
-        case file(ConnectCasesClientTypes.FileFilter)
+    public enum SlaStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case met
+        case notMet
+        case overdue
         case sdkUnknown(Swift.String)
+
+        public static var allCases: [SlaStatus] {
+            return [
+                .active,
+                .met,
+                .notMet,
+                .overdue
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .met: return "Met"
+            case .notMet: return "NotMet"
+            case .overdue: return "Overdue"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
-public struct SearchRelatedItemsInput: Swift.Sendable {
-    /// A unique identifier of the case.
-    /// This member is required.
-    public var caseId: Swift.String?
-    /// The unique identifier of the Cases domain.
-    /// This member is required.
-    public var domainId: Swift.String?
-    /// The list of types of related items and their parameters to use for filtering.
-    public var filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]?
-    /// The maximum number of results to return per page.
-    public var maxResults: Swift.Int?
-    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
-    public var nextToken: Swift.String?
+extension ConnectCasesClientTypes {
 
-    public init(
-        caseId: Swift.String? = nil,
-        domainId: Swift.String? = nil,
-        filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]? = nil,
-        maxResults: Swift.Int? = nil,
-        nextToken: Swift.String? = nil
-    )
-    {
-        self.caseId = caseId
-        self.domainId = domainId
-        self.filters = filters
-        self.maxResults = maxResults
-        self.nextToken = nextToken
+    /// A filter for related items of type SLA.
+    public struct SlaFilter: Swift.Sendable {
+        /// Name of an SLA.
+        public var name: Swift.String?
+        /// Status of an SLA.
+        public var status: ConnectCasesClientTypes.SlaStatus?
+
+        public init(
+            name: Swift.String? = nil,
+            status: ConnectCasesClientTypes.SlaStatus? = nil
+        ) {
+            self.name = name
+            self.status = status
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.SlaFilter: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SlaFilter(status: \(Swift.String(describing: status)), name: \"CONTENT_REDACTED\")"}
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of a ConnectCase type related item.
+    public struct ConnectCaseContent: Swift.Sendable {
+        /// A unique identifier of the case.
+        /// This member is required.
+        public var caseId: Swift.String?
+
+        public init(
+            caseId: Swift.String? = nil
+        ) {
+            self.caseId = caseId
+        }
     }
 }
 
@@ -938,11 +1159,90 @@ extension ConnectCasesClientTypes {
             channel: Swift.String? = nil,
             connectedToSystemTime: Foundation.Date? = nil,
             contactArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.channel = channel
             self.connectedToSystemTime = connectedToSystemTime
             self.contactArn = contactArn
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of a Custom type related item.
+    public struct CustomContent: Swift.Sendable {
+        /// List of field values for the Custom related item.
+        /// This member is required.
+        public var fields: [ConnectCasesClientTypes.FieldValue]?
+
+        public init(
+            fields: [ConnectCasesClientTypes.FieldValue]? = nil
+        ) {
+            self.fields = fields
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents an SLA configuration.
+    public struct SlaConfiguration: Swift.Sendable {
+        /// Time at which an SLA was completed.
+        public var completionTime: Foundation.Date?
+        /// Unique identifier of a field.
+        public var fieldId: Swift.String?
+        /// Name of an SLA.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Status of an SLA.
+        /// This member is required.
+        public var status: ConnectCasesClientTypes.SlaStatus?
+        /// Represents a list of target field values for the fieldId specified in SlaConfiguration.
+        public var targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]?
+        /// Target time by which an SLA should be completed.
+        /// This member is required.
+        public var targetTime: Foundation.Date?
+        /// Type of SLA.
+        /// This member is required.
+        public var type: ConnectCasesClientTypes.SlaType?
+
+        public init(
+            completionTime: Foundation.Date? = nil,
+            fieldId: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: ConnectCasesClientTypes.SlaStatus? = nil,
+            targetFieldValues: [ConnectCasesClientTypes.FieldValueUnion]? = nil,
+            targetTime: Foundation.Date? = nil,
+            type: ConnectCasesClientTypes.SlaType? = nil
+        ) {
+            self.completionTime = completionTime
+            self.fieldId = fieldId
+            self.name = name
+            self.status = status
+            self.targetFieldValues = targetFieldValues
+            self.targetTime = targetTime
+            self.type = type
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.SlaConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SlaConfiguration(completionTime: \(Swift.String(describing: completionTime)), fieldId: \(Swift.String(describing: fieldId)), status: \(Swift.String(describing: status)), targetFieldValues: \(Swift.String(describing: targetFieldValues)), targetTime: \(Swift.String(describing: targetTime)), type: \(Swift.String(describing: type)), name: \"CONTENT_REDACTED\")"}
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of an SLA to be returned to agents.
+    public struct SlaContent: Swift.Sendable {
+        /// Represents an SLA configuration.
+        /// This member is required.
+        public var slaConfiguration: ConnectCasesClientTypes.SlaConfiguration?
+
+        public init(
+            slaConfiguration: ConnectCasesClientTypes.SlaConfiguration? = nil
+        ) {
+            self.slaConfiguration = slaConfiguration
         }
     }
 }
@@ -957,6 +1257,12 @@ extension ConnectCasesClientTypes {
         case comment(ConnectCasesClientTypes.CommentContent)
         /// Represents the content of a File to be returned to agents.
         case file(ConnectCasesClientTypes.FileContent)
+        /// Represents the content of an SLA to be returned to agents.
+        case sla(ConnectCasesClientTypes.SlaContent)
+        /// Represents the Amazon Connect case to be created as a related item.
+        case connectcase(ConnectCasesClientTypes.ConnectCaseContent)
+        /// Represents the content of a Custom type related item.
+        case custom(ConnectCasesClientTypes.CustomContent)
         case sdkUnknown(Swift.String)
     }
 }
@@ -989,8 +1295,7 @@ extension ConnectCasesClientTypes {
             relatedItemId: Swift.String? = nil,
             tags: [Swift.String: Swift.String?]? = nil,
             type: ConnectCasesClientTypes.RelatedItemType? = nil
-        )
-        {
+        ) {
             self.associationTime = associationTime
             self.content = content
             self.performedBy = performedBy
@@ -1011,8 +1316,7 @@ public struct SearchRelatedItemsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         relatedItems: [ConnectCasesClientTypes.SearchRelatedItemsResponseItem?]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.relatedItems = relatedItems
     }
@@ -1020,20 +1324,153 @@ public struct SearchRelatedItemsOutput: Swift.Sendable {
 
 extension ConnectCasesClientTypes {
 
-    /// A filter for fields. Only one value can be provided.
-    public enum FieldFilter: Swift.Sendable {
-        /// Object containing field identifier and value information.
-        case equalto(ConnectCasesClientTypes.FieldValue)
-        /// Object containing field identifier and value information.
-        case contains(ConnectCasesClientTypes.FieldValue)
-        /// Object containing field identifier and value information.
-        case greaterthan(ConnectCasesClientTypes.FieldValue)
-        /// Object containing field identifier and value information.
-        case greaterthanorequalto(ConnectCasesClientTypes.FieldValue)
-        /// Object containing field identifier and value information.
-        case lessthan(ConnectCasesClientTypes.FieldValue)
-        /// Object containing field identifier and value information.
-        case lessthanorequalto(ConnectCasesClientTypes.FieldValue)
+    /// Represents the updated content of a Comment related item.
+    public struct CommentUpdateContent: Swift.Sendable {
+        /// Updated text in the body of a Comment on a case.
+        /// This member is required.
+        public var body: Swift.String?
+        /// Type of the text in the box of a Comment on a case.
+        /// This member is required.
+        public var contentType: ConnectCasesClientTypes.CommentBodyTextType?
+
+        public init(
+            body: Swift.String? = nil,
+            contentType: ConnectCasesClientTypes.CommentBodyTextType? = nil
+        ) {
+            self.body = body
+            self.contentType = contentType
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the updated content of a Custom related item.
+    public struct CustomUpdateContent: Swift.Sendable {
+        /// List of updated field values for the Custom related item. All existing and new fields, and their associated values should be included. Fields not included as part of this request will be removed.
+        /// This member is required.
+        public var fields: [ConnectCasesClientTypes.FieldValue]?
+
+        public init(
+            fields: [ConnectCasesClientTypes.FieldValue]? = nil
+        ) {
+            self.fields = fields
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the content of a related item to be updated. This is a union type that can contain either comment content or custom content.
+    public enum RelatedItemUpdateContent: Swift.Sendable {
+        /// Represents the updated content of a Comment related item.
+        case comment(ConnectCasesClientTypes.CommentUpdateContent)
+        /// Represents the updated content of a Custom related item.
+        case custom(ConnectCasesClientTypes.CustomUpdateContent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct UpdateRelatedItemInput: Swift.Sendable {
+    /// A unique identifier of the case.
+    /// This member is required.
+    public var caseId: Swift.String?
+    /// The content of a related item to be updated.
+    /// This member is required.
+    public var content: ConnectCasesClientTypes.RelatedItemUpdateContent?
+    /// The unique identifier of the Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// Represents the user who performed the update of the related item.
+    public var performedBy: ConnectCasesClientTypes.UserUnion?
+    /// Unique identifier of a related item.
+    /// This member is required.
+    public var relatedItemId: Swift.String?
+
+    public init(
+        caseId: Swift.String? = nil,
+        content: ConnectCasesClientTypes.RelatedItemUpdateContent? = nil,
+        domainId: Swift.String? = nil,
+        performedBy: ConnectCasesClientTypes.UserUnion? = nil,
+        relatedItemId: Swift.String? = nil
+    ) {
+        self.caseId = caseId
+        self.content = content
+        self.domainId = domainId
+        self.performedBy = performedBy
+        self.relatedItemId = relatedItemId
+    }
+}
+
+public struct UpdateRelatedItemOutput: Swift.Sendable {
+    /// Time at which the related item was associated with the case.
+    /// This member is required.
+    public var associationTime: Foundation.Date?
+    /// Represents the content of the updated related item.
+    /// This member is required.
+    public var content: ConnectCasesClientTypes.RelatedItemContent?
+    /// Represents the creator of the related item.
+    public var createdBy: ConnectCasesClientTypes.UserUnion?
+    /// Represents the last user that updated the related item.
+    public var lastUpdatedUser: ConnectCasesClientTypes.UserUnion?
+    /// The Amazon Resource Name (ARN) of the updated related item.
+    /// This member is required.
+    public var relatedItemArn: Swift.String?
+    /// The unique identifier of the updated related item.
+    /// This member is required.
+    public var relatedItemId: Swift.String?
+    /// A map of of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String?]?
+    /// Type of the updated related item.
+    /// This member is required.
+    public var type: ConnectCasesClientTypes.RelatedItemType?
+
+    public init(
+        associationTime: Foundation.Date? = nil,
+        content: ConnectCasesClientTypes.RelatedItemContent? = nil,
+        createdBy: ConnectCasesClientTypes.UserUnion? = nil,
+        lastUpdatedUser: ConnectCasesClientTypes.UserUnion? = nil,
+        relatedItemArn: Swift.String? = nil,
+        relatedItemId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String?]? = nil,
+        type: ConnectCasesClientTypes.RelatedItemType? = nil
+    ) {
+        self.associationTime = associationTime
+        self.content = content
+        self.createdBy = createdBy
+        self.lastUpdatedUser = lastUpdatedUser
+        self.relatedItemArn = relatedItemArn
+        self.relatedItemId = relatedItemId
+        self.tags = tags
+        self.type = type
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Object for case tag filter values.
+    public struct TagValue: Swift.Sendable {
+        /// The tag key in the tag filter value.
+        public var key: Swift.String?
+        /// The tag value in the tag filter value.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A filter for tags. Only one value can be provided.
+    public enum TagFilter: Swift.Sendable {
+        /// Object containing tag key and value information.
+        case equalto(ConnectCasesClientTypes.TagValue)
         case sdkUnknown(Swift.String)
     }
 }
@@ -1081,8 +1518,7 @@ extension ConnectCasesClientTypes {
         public init(
             fieldId: Swift.String? = nil,
             sortOrder: ConnectCasesClientTypes.Order? = nil
-        )
-        {
+        ) {
             self.fieldId = fieldId
             self.sortOrder = sortOrder
         }
@@ -1110,8 +1546,7 @@ extension ConnectCasesClientTypes {
             fields: [ConnectCasesClientTypes.FieldValue]? = nil,
             tags: [Swift.String: Swift.String?]? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.caseId = caseId
             self.fields = fields
             self.tags = tags
@@ -1126,14 +1561,17 @@ public struct SearchCasesOutput: Swift.Sendable {
     public var cases: [ConnectCasesClientTypes.SearchCasesResponseItem?]?
     /// The token for the next set of results. This is null if there are no more results to return.
     public var nextToken: Swift.String?
+    /// The total number of cases that matched the search criteria.
+    public var totalCount: Swift.Int
 
     public init(
         cases: [ConnectCasesClientTypes.SearchCasesResponseItem?]? = nil,
-        nextToken: Swift.String? = nil
-    )
-    {
+        nextToken: Swift.String? = nil,
+        totalCount: Swift.Int = 0
+    ) {
         self.cases = cases
         self.nextToken = nextToken
+        self.totalCount = totalCount
     }
 }
 
@@ -1147,7 +1585,7 @@ public struct UpdateCaseInput: Swift.Sendable {
     /// An array of objects with fieldId (matching ListFields/DescribeField) and value union data, structured identical to CreateCase.
     /// This member is required.
     public var fields: [ConnectCasesClientTypes.FieldValue]?
-    /// Represents the identity of the person who performed the action.
+    /// Represents the entity that performed the action.
     public var performedBy: ConnectCasesClientTypes.UserUnion?
 
     public init(
@@ -1155,8 +1593,7 @@ public struct UpdateCaseInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         fields: [ConnectCasesClientTypes.FieldValue]? = nil,
         performedBy: ConnectCasesClientTypes.UserUnion? = nil
-    )
-    {
+    ) {
         self.caseId = caseId
         self.domainId = domainId
         self.fields = fields
@@ -1169,6 +1606,317 @@ public struct UpdateCaseOutput: Swift.Sendable {
     public init() { }
 }
 
+extension ConnectCasesClientTypes {
+
+    /// Object containing case rule identifier information.
+    public struct CaseRuleIdentifier: Swift.Sendable {
+        /// Unique identifier of a case rule.
+        /// This member is required.
+        public var id: Swift.String?
+
+        public init(
+            id: Swift.String? = nil
+        ) {
+            self.id = id
+        }
+    }
+}
+
+public struct BatchGetCaseRuleInput: Swift.Sendable {
+    /// A list of case rule identifiers.
+    /// This member is required.
+    public var caseRules: [ConnectCasesClientTypes.CaseRuleIdentifier]?
+    /// Unique identifier of a Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+
+    public init(
+        caseRules: [ConnectCasesClientTypes.CaseRuleIdentifier]? = nil,
+        domainId: Swift.String? = nil
+    ) {
+        self.caseRules = caseRules
+        self.domainId = domainId
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A mapping between a parent field option value and child field option values.
+    public struct ParentChildFieldOptionsMapping: Swift.Sendable {
+        /// A list of allowed values in the child field.
+        /// This member is required.
+        public var childFieldOptionValues: [Swift.String]?
+        /// The value in the parent field.
+        /// This member is required.
+        public var parentFieldOptionValue: Swift.String?
+
+        public init(
+            childFieldOptionValues: [Swift.String]? = nil,
+            parentFieldOptionValue: Swift.String? = nil
+        ) {
+            self.childFieldOptionValues = childFieldOptionValues
+            self.parentFieldOptionValue = parentFieldOptionValue
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Rules that control which options are available in a child field based on the selected value in a parent field.
+    public struct FieldOptionsCaseRule: Swift.Sendable {
+        /// The identifier of the child field whose options are controlled.
+        public var childFieldId: Swift.String?
+        /// A mapping between a parent field option value and child field option values.
+        /// This member is required.
+        public var parentChildFieldOptionsMappings: [ConnectCasesClientTypes.ParentChildFieldOptionsMapping]?
+        /// The identifier of the parent field that controls options.
+        public var parentFieldId: Swift.String?
+
+        public init(
+            childFieldId: Swift.String? = nil,
+            parentChildFieldOptionsMappings: [ConnectCasesClientTypes.ParentChildFieldOptionsMapping]? = nil,
+            parentFieldId: Swift.String? = nil
+        ) {
+            self.childFieldId = childFieldId
+            self.parentChildFieldOptionsMappings = parentChildFieldOptionsMappings
+            self.parentFieldId = parentFieldId
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the left hand operand in the condition. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public enum OperandOne: Swift.Sendable {
+        /// The field ID that this operand should take the value of.
+        case fieldid(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents an empty operand value. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct EmptyOperandValue: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents the right hand operand in the condition. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public enum OperandTwo: Swift.Sendable {
+        /// String value type.
+        case stringvalue(Swift.String)
+        /// Boolean value type.
+        case booleanvalue(Swift.Bool)
+        /// Double value type.
+        case doublevalue(Swift.Double)
+        /// Empty value type.
+        case emptyvalue(ConnectCasesClientTypes.EmptyOperandValue)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Boolean operands for a condition. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct BooleanOperands: Swift.Sendable {
+        /// Represents the left hand operand in the condition.
+        /// This member is required.
+        public var operandOne: ConnectCasesClientTypes.OperandOne?
+        /// Represents the right hand operand in the condition.
+        /// This member is required.
+        public var operandTwo: ConnectCasesClientTypes.OperandTwo?
+        /// The value of the outer rule if the condition evaluates to true.
+        /// This member is required.
+        public var result: Swift.Bool?
+
+        public init(
+            operandOne: ConnectCasesClientTypes.OperandOne? = nil,
+            operandTwo: ConnectCasesClientTypes.OperandTwo? = nil,
+            result: Swift.Bool? = nil
+        ) {
+            self.operandOne = operandOne
+            self.operandTwo = operandTwo
+            self.result = result
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Error for batch describe case rules API failure. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct CaseRuleError: Swift.Sendable {
+        /// Error code from getting a case rule.
+        /// This member is required.
+        public var errorCode: Swift.String?
+        /// The case rule identifier that caused the error.
+        /// This member is required.
+        public var id: Swift.String?
+        /// Error message from getting a case rule.
+        public var message: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            id: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.id = id
+            self.message = message
+        }
+    }
+}
+
+public struct CreateCaseRuleOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of a case rule.
+    /// This member is required.
+    public var caseRuleArn: Swift.String?
+    /// Unique identifier of a case rule.
+    /// This member is required.
+    public var caseRuleId: Swift.String?
+
+    public init(
+        caseRuleArn: Swift.String? = nil,
+        caseRuleId: Swift.String? = nil
+    ) {
+        self.caseRuleArn = caseRuleArn
+        self.caseRuleId = caseRuleId
+    }
+}
+
+public struct DeleteCaseRuleInput: Swift.Sendable {
+    /// Unique identifier of a case rule.
+    /// This member is required.
+    public var caseRuleId: Swift.String?
+    /// Unique identifier of a Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+
+    public init(
+        caseRuleId: Swift.String? = nil,
+        domainId: Swift.String? = nil
+    ) {
+        self.caseRuleId = caseRuleId
+        self.domainId = domainId
+    }
+}
+
+public struct DeleteCaseRuleOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct ListCaseRulesInput: Swift.Sendable {
+    /// Unique identifier of a Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainId = domainId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    public enum RuleType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fieldOptions
+        case hidden
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleType] {
+            return [
+                .fieldOptions,
+                .hidden,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fieldOptions: return "FieldOptions"
+            case .hidden: return "Hidden"
+            case .required: return "Required"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Summary information of this case rule. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct CaseRuleSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the case rule.
+        /// This member is required.
+        public var caseRuleArn: Swift.String?
+        /// Unique identifier of a case rule.
+        /// This member is required.
+        public var caseRuleId: Swift.String?
+        /// Description of a case rule.
+        public var description: Swift.String?
+        /// Name of the case rule.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Possible types for a rule.
+        /// This member is required.
+        public var ruleType: ConnectCasesClientTypes.RuleType?
+
+        public init(
+            caseRuleArn: Swift.String? = nil,
+            caseRuleId: Swift.String? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            ruleType: ConnectCasesClientTypes.RuleType? = nil
+        ) {
+            self.caseRuleArn = caseRuleArn
+            self.caseRuleId = caseRuleId
+            self.description = description
+            self.name = name
+            self.ruleType = ruleType
+        }
+    }
+}
+
+public struct ListCaseRulesOutput: Swift.Sendable {
+    /// A list of field summary objects.
+    /// This member is required.
+    public var caseRules: [ConnectCasesClientTypes.CaseRuleSummary]?
+    /// The token for the next set of results. This is null if there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        caseRules: [ConnectCasesClientTypes.CaseRuleSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.caseRules = caseRules
+        self.nextToken = nextToken
+    }
+}
+
+public struct UpdateCaseRuleOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct CreateDomainInput: Swift.Sendable {
     /// The name for your Cases domain. It must be unique for your Amazon Web Services account.
     /// This member is required.
@@ -1176,8 +1924,7 @@ public struct CreateDomainInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1229,8 +1976,7 @@ public struct CreateDomainOutput: Swift.Sendable {
         domainArn: Swift.String? = nil,
         domainId: Swift.String? = nil,
         domainStatus: ConnectCasesClientTypes.DomainStatus? = nil
-    )
-    {
+    ) {
         self.domainArn = domainArn
         self.domainId = domainId
         self.domainStatus = domainStatus
@@ -1244,8 +1990,7 @@ public struct DeleteDomainInput: Swift.Sendable {
 
     public init(
         domainId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
     }
 }
@@ -1262,8 +2007,7 @@ public struct GetCaseEventConfigurationInput: Swift.Sendable {
 
     public init(
         domainId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
     }
 }
@@ -1278,8 +2022,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             fields: [ConnectCasesClientTypes.FieldIdentifier]? = nil
-        )
-        {
+        ) {
             self.fields = fields
         }
     }
@@ -1295,8 +2038,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             includeContent: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.includeContent = includeContent
         }
     }
@@ -1314,8 +2056,7 @@ extension ConnectCasesClientTypes {
         public init(
             caseData: ConnectCasesClientTypes.CaseEventIncludedData? = nil,
             relatedItemData: ConnectCasesClientTypes.RelatedItemEventIncludedData? = nil
-        )
-        {
+        ) {
             self.caseData = caseData
             self.relatedItemData = relatedItemData
         }
@@ -1335,8 +2076,7 @@ extension ConnectCasesClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             includedData: ConnectCasesClientTypes.EventIncludedData? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.includedData = includedData
         }
@@ -1350,8 +2090,7 @@ public struct GetCaseEventConfigurationOutput: Swift.Sendable {
 
     public init(
         eventBridge: ConnectCasesClientTypes.EventBridgeConfiguration? = nil
-    )
-    {
+    ) {
         self.eventBridge = eventBridge
     }
 }
@@ -1363,8 +2102,7 @@ public struct GetDomainInput: Swift.Sendable {
 
     public init(
         domainId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
     }
 }
@@ -1395,8 +2133,7 @@ public struct GetDomainOutput: Swift.Sendable {
         domainStatus: ConnectCasesClientTypes.DomainStatus? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String?]? = nil
-    )
-    {
+    ) {
         self.createdTime = createdTime
         self.domainArn = domainArn
         self.domainId = domainId
@@ -1415,8 +2152,7 @@ public struct ListDomainsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1440,8 +2176,7 @@ extension ConnectCasesClientTypes {
             domainArn: Swift.String? = nil,
             domainId: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainArn = domainArn
             self.domainId = domainId
             self.name = name
@@ -1459,8 +2194,7 @@ public struct ListDomainsOutput: Swift.Sendable {
     public init(
         domains: [ConnectCasesClientTypes.DomainSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domains = domains
         self.nextToken = nextToken
     }
@@ -1477,8 +2211,7 @@ public struct PutCaseEventConfigurationInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         eventBridge: ConnectCasesClientTypes.EventBridgeConfiguration? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.eventBridge = eventBridge
     }
@@ -1487,6 +2220,116 @@ public struct PutCaseEventConfigurationInput: Swift.Sendable {
 public struct PutCaseEventConfigurationOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension ConnectCasesClientTypes {
+
+    public enum SearchAllRelatedItemsSortProperty: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case associationTime
+        case caseId
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SearchAllRelatedItemsSortProperty] {
+            return [
+                .associationTime,
+                .caseId
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .associationTime: return "AssociationTime"
+            case .caseId: return "CaseId"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// The order in which all returned related items should be sorted.
+    public struct SearchAllRelatedItemsSort: Swift.Sendable {
+        /// Whether related items should be sorted by association time or case ID.
+        /// This member is required.
+        public var sortOrder: ConnectCasesClientTypes.Order?
+        /// Whether related items should be sorted in ascending or descending order.
+        /// This member is required.
+        public var sortProperty: ConnectCasesClientTypes.SearchAllRelatedItemsSortProperty?
+
+        public init(
+            sortOrder: ConnectCasesClientTypes.Order? = nil,
+            sortProperty: ConnectCasesClientTypes.SearchAllRelatedItemsSortProperty? = nil
+        ) {
+            self.sortOrder = sortOrder
+            self.sortProperty = sortProperty
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A list of items that represent RelatedItems. This data type is similar to [SearchRelatedItemsResponseItem](https://docs.aws.amazon.com/connect/latest/APIReference/API_connect-cases_SearchRelatedItemsResponseItem.html) except SearchAllRelatedItemsResponseItem has a caseId field.
+    public struct SearchAllRelatedItemsResponseItem: Swift.Sendable {
+        /// Time at which a related item was associated with a case.
+        /// This member is required.
+        public var associationTime: Foundation.Date?
+        /// A unique identifier of the case.
+        /// This member is required.
+        public var caseId: Swift.String?
+        /// Represents the content of a particular type of related item.
+        /// This member is required.
+        public var content: ConnectCasesClientTypes.RelatedItemContent?
+        /// Represents the entity that performed the action.
+        public var performedBy: ConnectCasesClientTypes.UserUnion?
+        /// Unique identifier of a related item.
+        /// This member is required.
+        public var relatedItemId: Swift.String?
+        /// A map of of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String?]?
+        /// Type of a related item.
+        /// This member is required.
+        public var type: ConnectCasesClientTypes.RelatedItemType?
+
+        public init(
+            associationTime: Foundation.Date? = nil,
+            caseId: Swift.String? = nil,
+            content: ConnectCasesClientTypes.RelatedItemContent? = nil,
+            performedBy: ConnectCasesClientTypes.UserUnion? = nil,
+            relatedItemId: Swift.String? = nil,
+            tags: [Swift.String: Swift.String?]? = nil,
+            type: ConnectCasesClientTypes.RelatedItemType? = nil
+        ) {
+            self.associationTime = associationTime
+            self.caseId = caseId
+            self.content = content
+            self.performedBy = performedBy
+            self.relatedItemId = relatedItemId
+            self.tags = tags
+            self.type = type
+        }
+    }
+}
+
+public struct SearchAllRelatedItemsOutput: Swift.Sendable {
+    /// The token for the next set of results. This is null if there are no more results to return.
+    public var nextToken: Swift.String?
+    /// A list of items related to a case.
+    /// This member is required.
+    public var relatedItems: [ConnectCasesClientTypes.SearchAllRelatedItemsResponseItem?]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        relatedItems: [ConnectCasesClientTypes.SearchAllRelatedItemsResponseItem?]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.relatedItems = relatedItems
+    }
 }
 
 public struct BatchGetFieldInput: Swift.Sendable {
@@ -1500,8 +2343,7 @@ public struct BatchGetFieldInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         fields: [ConnectCasesClientTypes.FieldIdentifier]? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.fields = fields
     }
@@ -1524,12 +2366,37 @@ extension ConnectCasesClientTypes {
             errorCode: Swift.String? = nil,
             id: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.id = id
             self.message = message
         }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Field attributes for Text field type.
+    public struct TextAttributes: Swift.Sendable {
+        /// Attribute that defines rendering component and validation.
+        /// This member is required.
+        public var isMultiline: Swift.Bool?
+
+        public init(
+            isMultiline: Swift.Bool? = nil
+        ) {
+            self.isMultiline = isMultiline
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Union of field attributes.
+    public enum FieldAttributes: Swift.Sendable {
+        /// Field attributes for Text field type.
+        case text(ConnectCasesClientTypes.TextAttributes)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -1610,6 +2477,8 @@ extension ConnectCasesClientTypes {
 
     /// Object to store detailed field information.
     public struct GetFieldResponse: Swift.Sendable {
+        /// Union of field attributes.
+        public var attributes: ConnectCasesClientTypes.FieldAttributes?
         /// Timestamp at which the resource was created.
         public var createdTime: Foundation.Date?
         /// Denotes whether or not the resource has been deleted.
@@ -1637,6 +2506,7 @@ extension ConnectCasesClientTypes {
         public var type: ConnectCasesClientTypes.FieldType?
 
         public init(
+            attributes: ConnectCasesClientTypes.FieldAttributes? = nil,
             createdTime: Foundation.Date? = nil,
             deleted: Swift.Bool = false,
             description: Swift.String? = nil,
@@ -1647,8 +2517,8 @@ extension ConnectCasesClientTypes {
             namespace: ConnectCasesClientTypes.FieldNamespace? = nil,
             tags: [Swift.String: Swift.String?]? = nil,
             type: ConnectCasesClientTypes.FieldType? = nil
-        )
-        {
+        ) {
+            self.attributes = attributes
             self.createdTime = createdTime
             self.deleted = deleted
             self.description = description
@@ -1674,8 +2544,7 @@ public struct BatchGetFieldOutput: Swift.Sendable {
     public init(
         errors: [ConnectCasesClientTypes.FieldError]? = nil,
         fields: [ConnectCasesClientTypes.GetFieldResponse]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.fields = fields
     }
@@ -1699,8 +2568,7 @@ extension ConnectCasesClientTypes {
             active: Swift.Bool? = nil,
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.active = active
             self.name = name
             self.value = value
@@ -1723,8 +2591,7 @@ public struct BatchPutFieldOptionsInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         fieldId: Swift.String? = nil,
         options: [ConnectCasesClientTypes.FieldOption]? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.fieldId = fieldId
         self.options = options
@@ -1749,8 +2616,7 @@ extension ConnectCasesClientTypes {
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
             self.value = value
@@ -1764,13 +2630,14 @@ public struct BatchPutFieldOptionsOutput: Swift.Sendable {
 
     public init(
         errors: [ConnectCasesClientTypes.FieldOptionError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
 
 public struct CreateFieldInput: Swift.Sendable {
+    /// Union of field attributes.
+    public var attributes: ConnectCasesClientTypes.FieldAttributes?
     /// The description of the field.
     public var description: Swift.String?
     /// The unique identifier of the Cases domain.
@@ -1784,12 +2651,13 @@ public struct CreateFieldInput: Swift.Sendable {
     public var type: ConnectCasesClientTypes.FieldType?
 
     public init(
+        attributes: ConnectCasesClientTypes.FieldAttributes? = nil,
         description: Swift.String? = nil,
         domainId: Swift.String? = nil,
         name: Swift.String? = nil,
         type: ConnectCasesClientTypes.FieldType? = nil
-    )
-    {
+    ) {
+        self.attributes = attributes
         self.description = description
         self.domainId = domainId
         self.name = name
@@ -1808,8 +2676,7 @@ public struct CreateFieldOutput: Swift.Sendable {
     public init(
         fieldArn: Swift.String? = nil,
         fieldId: Swift.String? = nil
-    )
-    {
+    ) {
         self.fieldArn = fieldArn
         self.fieldId = fieldId
     }
@@ -1826,8 +2693,7 @@ public struct DeleteFieldInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         fieldId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.fieldId = fieldId
     }
@@ -1858,8 +2724,7 @@ public struct ListFieldOptionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         values: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.fieldId = fieldId
         self.maxResults = maxResults
@@ -1878,8 +2743,7 @@ public struct ListFieldOptionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         options: [ConnectCasesClientTypes.FieldOption]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.options = options
     }
@@ -1898,8 +2762,7 @@ public struct ListFieldsInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1910,6 +2773,8 @@ extension ConnectCasesClientTypes {
 
     /// Object for the summarized details of the field.
     public struct FieldSummary: Swift.Sendable {
+        /// Union of field attributes.
+        public var attributes: ConnectCasesClientTypes.FieldAttributes?
         /// The Amazon Resource Name (ARN) of the field.
         /// This member is required.
         public var fieldArn: Swift.String?
@@ -1927,13 +2792,14 @@ extension ConnectCasesClientTypes {
         public var type: ConnectCasesClientTypes.FieldType?
 
         public init(
+            attributes: ConnectCasesClientTypes.FieldAttributes? = nil,
             fieldArn: Swift.String? = nil,
             fieldId: Swift.String? = nil,
             name: Swift.String? = nil,
             namespace: ConnectCasesClientTypes.FieldNamespace? = nil,
             type: ConnectCasesClientTypes.FieldType? = nil
-        )
-        {
+        ) {
+            self.attributes = attributes
             self.fieldArn = fieldArn
             self.fieldId = fieldId
             self.name = name
@@ -1953,14 +2819,15 @@ public struct ListFieldsOutput: Swift.Sendable {
     public init(
         fields: [ConnectCasesClientTypes.FieldSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.fields = fields
         self.nextToken = nextToken
     }
 }
 
 public struct UpdateFieldInput: Swift.Sendable {
+    /// Union of field attributes.
+    public var attributes: ConnectCasesClientTypes.FieldAttributes?
     /// The description of a field.
     public var description: Swift.String?
     /// The unique identifier of the Cases domain.
@@ -1973,12 +2840,13 @@ public struct UpdateFieldInput: Swift.Sendable {
     public var name: Swift.String?
 
     public init(
+        attributes: ConnectCasesClientTypes.FieldAttributes? = nil,
         description: Swift.String? = nil,
         domainId: Swift.String? = nil,
         fieldId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
+        self.attributes = attributes
         self.description = description
         self.domainId = domainId
         self.fieldId = fieldId
@@ -2001,8 +2869,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -2021,8 +2888,7 @@ extension ConnectCasesClientTypes {
         public init(
             fields: [ConnectCasesClientTypes.FieldItem]? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.fields = fields
             self.name = name
         }
@@ -2048,8 +2914,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             sections: [ConnectCasesClientTypes.Section]? = nil
-        )
-        {
+        ) {
             self.sections = sections
         }
     }
@@ -2067,8 +2932,7 @@ extension ConnectCasesClientTypes {
         public init(
             moreInfo: ConnectCasesClientTypes.LayoutSections? = nil,
             topPanel: ConnectCasesClientTypes.LayoutSections? = nil
-        )
-        {
+        ) {
             self.moreInfo = moreInfo
             self.topPanel = topPanel
         }
@@ -2100,8 +2964,7 @@ public struct CreateLayoutInput: Swift.Sendable {
         content: ConnectCasesClientTypes.LayoutContent? = nil,
         domainId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.content = content
         self.domainId = domainId
         self.name = name
@@ -2119,8 +2982,7 @@ public struct CreateLayoutOutput: Swift.Sendable {
     public init(
         layoutArn: Swift.String? = nil,
         layoutId: Swift.String? = nil
-    )
-    {
+    ) {
         self.layoutArn = layoutArn
         self.layoutId = layoutId
     }
@@ -2137,8 +2999,7 @@ public struct DeleteLayoutInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         layoutId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.layoutId = layoutId
     }
@@ -2160,8 +3021,7 @@ public struct GetLayoutInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         layoutId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.layoutId = layoutId
     }
@@ -2198,8 +3058,7 @@ public struct GetLayoutOutput: Swift.Sendable {
         layoutId: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String?]? = nil
-    )
-    {
+    ) {
         self.content = content
         self.createdTime = createdTime
         self.deleted = deleted
@@ -2224,8 +3083,7 @@ public struct ListLayoutsInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2250,8 +3108,7 @@ extension ConnectCasesClientTypes {
             layoutArn: Swift.String? = nil,
             layoutId: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.layoutArn = layoutArn
             self.layoutId = layoutId
             self.name = name
@@ -2269,8 +3126,7 @@ public struct ListLayoutsOutput: Swift.Sendable {
     public init(
         layouts: [ConnectCasesClientTypes.LayoutSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.layouts = layouts
         self.nextToken = nextToken
     }
@@ -2293,8 +3149,7 @@ public struct UpdateLayoutInput: Swift.Sendable {
         domainId: Swift.String? = nil,
         layoutId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.content = content
         self.domainId = domainId
         self.layoutId = layoutId
@@ -2314,8 +3169,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2326,8 +3180,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String?]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2343,8 +3196,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tags: [Swift.String: Swift.String?]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tags = tags
     }
@@ -2359,8 +3211,7 @@ extension ConnectCasesClientTypes {
 
         public init(
             defaultLayout: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultLayout = defaultLayout
         }
     }
@@ -2376,8 +3227,27 @@ extension ConnectCasesClientTypes {
 
         public init(
             fieldId: Swift.String? = nil
-        )
-        {
+        ) {
+            self.fieldId = fieldId
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// An association representing a case rule acting upon a field. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct TemplateRule: Swift.Sendable {
+        /// Unique identifier of a case rule.
+        /// This member is required.
+        public var caseRuleId: Swift.String?
+        /// Unique identifier of a field.
+        public var fieldId: Swift.String?
+
+        public init(
+            caseRuleId: Swift.String? = nil,
+            fieldId: Swift.String? = "NULL"
+        ) {
+            self.caseRuleId = caseRuleId
             self.fieldId = fieldId
         }
     }
@@ -2412,6 +3282,54 @@ extension ConnectCasesClientTypes {
     }
 }
 
+extension ConnectCasesClientTypes {
+
+    public enum TagPropagationResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Cases resources created within the domain
+        case cases
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TagPropagationResourceType] {
+            return [
+                .cases
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cases: return "Cases"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Defines tag propagation configuration for resources created within a domain. Tags specified here will be automatically applied to resources being created for the specified resource type.
+    public struct TagPropagationConfiguration: Swift.Sendable {
+        /// Supported resource types for tag propagation. Determines which resources will receive automatically propagated tags.
+        /// This member is required.
+        public var resourceType: ConnectCasesClientTypes.TagPropagationResourceType?
+        /// The tags that will be applied to the created resource.
+        /// This member is required.
+        public var tagMap: [Swift.String: Swift.String]?
+
+        public init(
+            resourceType: ConnectCasesClientTypes.TagPropagationResourceType? = nil,
+            tagMap: [Swift.String: Swift.String]? = nil
+        ) {
+            self.resourceType = resourceType
+            self.tagMap = tagMap
+        }
+    }
+}
+
 public struct CreateTemplateInput: Swift.Sendable {
     /// A brief description of the template.
     public var description: Swift.String?
@@ -2425,8 +3343,12 @@ public struct CreateTemplateInput: Swift.Sendable {
     public var name: Swift.String?
     /// A list of fields that must contain a value for a case to be successfully created with this template.
     public var requiredFields: [ConnectCasesClientTypes.RequiredField]?
+    /// A list of case rules (also known as [case field conditions](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html)) on a template.
+    public var rules: [ConnectCasesClientTypes.TemplateRule]?
     /// The status of the template.
     public var status: ConnectCasesClientTypes.TemplateStatus?
+    /// Defines tag propagation configuration for resources created within a domain. Tags specified here will be automatically applied to resources being created for the specified resource type.
+    public var tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]?
 
     public init(
         description: Swift.String? = nil,
@@ -2434,15 +3356,18 @@ public struct CreateTemplateInput: Swift.Sendable {
         layoutConfiguration: ConnectCasesClientTypes.LayoutConfiguration? = nil,
         name: Swift.String? = nil,
         requiredFields: [ConnectCasesClientTypes.RequiredField]? = nil,
-        status: ConnectCasesClientTypes.TemplateStatus? = nil
-    )
-    {
+        rules: [ConnectCasesClientTypes.TemplateRule]? = nil,
+        status: ConnectCasesClientTypes.TemplateStatus? = nil,
+        tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]? = nil
+    ) {
         self.description = description
         self.domainId = domainId
         self.layoutConfiguration = layoutConfiguration
         self.name = name
         self.requiredFields = requiredFields
+        self.rules = rules
         self.status = status
+        self.tagPropagationConfigurations = tagPropagationConfigurations
     }
 }
 
@@ -2457,8 +3382,7 @@ public struct CreateTemplateOutput: Swift.Sendable {
     public init(
         templateArn: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateArn = templateArn
         self.templateId = templateId
     }
@@ -2475,8 +3399,7 @@ public struct DeleteTemplateInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.templateId = templateId
     }
@@ -2498,8 +3421,7 @@ public struct GetTemplateInput: Swift.Sendable {
     public init(
         domainId: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.templateId = templateId
     }
@@ -2521,9 +3443,13 @@ public struct GetTemplateOutput: Swift.Sendable {
     public var name: Swift.String?
     /// A list of fields that must contain a value for a case to be successfully created with this template.
     public var requiredFields: [ConnectCasesClientTypes.RequiredField]?
+    /// A list of case rules (also known as [case field conditions](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html)) on a template.
+    public var rules: [ConnectCasesClientTypes.TemplateRule]?
     /// The status of the template.
     /// This member is required.
     public var status: ConnectCasesClientTypes.TemplateStatus?
+    /// Defines tag propagation configuration for resources created within a domain. Tags specified here will be automatically applied to resources being created for the specified resource type.
+    public var tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]?
     /// A map of of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String?]?
     /// The Amazon Resource Name (ARN) of the template.
@@ -2541,12 +3467,13 @@ public struct GetTemplateOutput: Swift.Sendable {
         layoutConfiguration: ConnectCasesClientTypes.LayoutConfiguration? = nil,
         name: Swift.String? = nil,
         requiredFields: [ConnectCasesClientTypes.RequiredField]? = nil,
+        rules: [ConnectCasesClientTypes.TemplateRule]? = nil,
         status: ConnectCasesClientTypes.TemplateStatus? = nil,
+        tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]? = nil,
         tags: [Swift.String: Swift.String?]? = nil,
         templateArn: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdTime = createdTime
         self.deleted = deleted
         self.description = description
@@ -2554,7 +3481,9 @@ public struct GetTemplateOutput: Swift.Sendable {
         self.layoutConfiguration = layoutConfiguration
         self.name = name
         self.requiredFields = requiredFields
+        self.rules = rules
         self.status = status
+        self.tagPropagationConfigurations = tagPropagationConfigurations
         self.tags = tags
         self.templateArn = templateArn
         self.templateId = templateId
@@ -2577,8 +3506,7 @@ public struct ListTemplatesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         status: [ConnectCasesClientTypes.TemplateStatus]? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2596,6 +3524,8 @@ extension ConnectCasesClientTypes {
         /// The status of the template.
         /// This member is required.
         public var status: ConnectCasesClientTypes.TemplateStatus?
+        /// Defines tag propagation configuration for resources created within a domain. Tags specified here will be automatically applied to resources being created for the specified resource type.
+        public var tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]?
         /// The Amazon Resource Name (ARN) of the template.
         /// This member is required.
         public var templateArn: Swift.String?
@@ -2606,12 +3536,13 @@ extension ConnectCasesClientTypes {
         public init(
             name: Swift.String? = nil,
             status: ConnectCasesClientTypes.TemplateStatus? = nil,
+            tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]? = nil,
             templateArn: Swift.String? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.status = status
+            self.tagPropagationConfigurations = tagPropagationConfigurations
             self.templateArn = templateArn
             self.templateId = templateId
         }
@@ -2628,8 +3559,7 @@ public struct ListTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templates: [ConnectCasesClientTypes.TemplateSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templates = templates
     }
@@ -2647,8 +3577,12 @@ public struct UpdateTemplateInput: Swift.Sendable {
     public var name: Swift.String?
     /// A list of fields that must contain a value for a case to be successfully created with this template.
     public var requiredFields: [ConnectCasesClientTypes.RequiredField]?
+    /// A list of case rules (also known as [case field conditions](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html)) on a template.
+    public var rules: [ConnectCasesClientTypes.TemplateRule]?
     /// The status of the template.
     public var status: ConnectCasesClientTypes.TemplateStatus?
+    /// Defines tag propagation configuration for resources created within a domain. Tags specified here will be automatically applied to resources being created for the specified resource type.
+    public var tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]?
     /// A unique identifier for the template.
     /// This member is required.
     public var templateId: Swift.String?
@@ -2659,16 +3593,19 @@ public struct UpdateTemplateInput: Swift.Sendable {
         layoutConfiguration: ConnectCasesClientTypes.LayoutConfiguration? = nil,
         name: Swift.String? = nil,
         requiredFields: [ConnectCasesClientTypes.RequiredField]? = nil,
+        rules: [ConnectCasesClientTypes.TemplateRule]? = nil,
         status: ConnectCasesClientTypes.TemplateStatus? = nil,
+        tagPropagationConfigurations: [ConnectCasesClientTypes.TagPropagationConfiguration]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.domainId = domainId
         self.layoutConfiguration = layoutConfiguration
         self.name = name
         self.requiredFields = requiredFields
+        self.rules = rules
         self.status = status
+        self.tagPropagationConfigurations = tagPropagationConfigurations
         self.templateId = templateId
     }
 }
@@ -2689,8 +3626,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagKeys = tagKeys
     }
@@ -2704,11 +3640,118 @@ extension ConnectCasesClientTypes {
         case field(ConnectCasesClientTypes.FieldFilter)
         /// A filter for cases. Only one value can be provided.
         case not(ConnectCasesClientTypes.CaseFilter)
+        /// A list of tags to filter on.
+        case tag(ConnectCasesClientTypes.TagFilter)
         /// Provides "and all" filtering.
         case andall([ConnectCasesClientTypes.CaseFilter])
         /// Provides "or all" filtering.
         case orall([ConnectCasesClientTypes.CaseFilter])
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A filter for fields in Custom type related items. Only one value can be provided.
+    public indirect enum CustomFieldsFilter: Swift.Sendable {
+        /// A filter for fields. Only one value can be provided.
+        case field(ConnectCasesClientTypes.FieldFilter)
+        /// Excludes items matching the filter.
+        case not(ConnectCasesClientTypes.CustomFieldsFilter)
+        /// Provides "and all" filtering.
+        case andall([ConnectCasesClientTypes.CustomFieldsFilter])
+        /// Provides "or all" filtering.
+        case orall([ConnectCasesClientTypes.CustomFieldsFilter])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Boolean condition for a rule. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public indirect enum BooleanCondition: Swift.Sendable {
+        /// Tests that operandOne is equal to operandTwo.
+        case equalto(ConnectCasesClientTypes.BooleanOperands)
+        /// Tests that operandOne is not equal to operandTwo.
+        case notequalto(ConnectCasesClientTypes.BooleanOperands)
+        /// Combines multiple conditions with AND operator. All conditions must be true for the compound condition to be true.
+        case andall(ConnectCasesClientTypes.CompoundCondition)
+        /// Combines multiple conditions with OR operator. At least one condition must be true for the compound condition to be true.
+        case orall(ConnectCasesClientTypes.CompoundCondition)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A compound condition that combines multiple boolean conditions using logical operators. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct CompoundCondition: Swift.Sendable {
+        /// The list of conditions to combine using the logical operator. For API users: A case rule can have a maximum of 5 conditions, spread across a maximum of 2 levels of nesting.
+        /// This member is required.
+        public var conditions: [ConnectCasesClientTypes.BooleanCondition]?
+
+        public init(
+            conditions: [ConnectCasesClientTypes.BooleanCondition]? = nil
+        ) {
+            self.conditions = conditions
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A filter for related items of type Custom.
+    public struct CustomFilter: Swift.Sendable {
+        /// Filter conditions for custom fields.
+        public var fields: ConnectCasesClientTypes.CustomFieldsFilter?
+
+        public init(
+            fields: ConnectCasesClientTypes.CustomFieldsFilter? = nil
+        ) {
+            self.fields = fields
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// A rule that controls field visibility based on conditions. Fields can be shown or hidden dynamically based on values in other fields.
+    public struct HiddenCaseRule: Swift.Sendable {
+        /// A list of conditions that determine field visibility.
+        /// This member is required.
+        public var conditions: [ConnectCasesClientTypes.BooleanCondition]?
+        /// Whether the field is hidden when no conditions match.
+        /// This member is required.
+        public var defaultValue: Swift.Bool?
+
+        public init(
+            conditions: [ConnectCasesClientTypes.BooleanCondition]? = nil,
+            defaultValue: Swift.Bool? = nil
+        ) {
+            self.conditions = conditions
+            self.defaultValue = defaultValue
+        }
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Required rule type, used to indicate whether a field is required. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct RequiredCaseRule: Swift.Sendable {
+        /// List of conditions for the required rule; the first condition to evaluate to true dictates the value of the rule.
+        /// This member is required.
+        public var conditions: [ConnectCasesClientTypes.BooleanCondition]?
+        /// The value of the rule (that is, whether the field is required) should none of the conditions evaluate to true.
+        /// This member is required.
+        public var defaultValue: Swift.Bool?
+
+        public init(
+            conditions: [ConnectCasesClientTypes.BooleanCondition]? = nil,
+            defaultValue: Swift.Bool? = nil
+        ) {
+            self.conditions = conditions
+            self.defaultValue = defaultValue
+        }
     }
 }
 
@@ -2720,7 +3763,7 @@ public struct SearchCasesInput: Swift.Sendable {
     public var fields: [ConnectCasesClientTypes.FieldIdentifier]?
     /// A list of filter objects.
     public var filter: ConnectCasesClientTypes.CaseFilter?
-    /// The maximum number of cases to return. The current maximum supported value is 25. This is also the default value when no other value is provided.
+    /// The maximum number of cases to return. When no value is provided, 25 is the default.
     public var maxResults: Swift.Int?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
     public var nextToken: Swift.String?
@@ -2737,8 +3780,7 @@ public struct SearchCasesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         searchTerm: Swift.String? = nil,
         sorts: [ConnectCasesClientTypes.Sort]? = nil
-    )
-    {
+    ) {
         self.domainId = domainId
         self.fields = fields
         self.filter = filter
@@ -2746,6 +3788,234 @@ public struct SearchCasesInput: Swift.Sendable {
         self.nextToken = nextToken
         self.searchTerm = searchTerm
         self.sorts = sorts
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// The list of types of related items and their parameters to use for filtering.
+    public indirect enum RelatedItemTypeFilter: Swift.Sendable {
+        /// A filter for related items of type Contact.
+        case contact(ConnectCasesClientTypes.ContactFilter)
+        /// A filter for related items of type Comment.
+        case comment(ConnectCasesClientTypes.CommentFilter)
+        /// A filter for related items of this type of File.
+        case file(ConnectCasesClientTypes.FileFilter)
+        /// Filter for related items of type SLA.
+        case sla(ConnectCasesClientTypes.SlaFilter)
+        /// Represents the Amazon Connect case to be created as a related item.
+        case connectcase(ConnectCasesClientTypes.ConnectCaseFilter)
+        /// Represents the content of a Custom type related item.
+        case custom(ConnectCasesClientTypes.CustomFilter)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct SearchAllRelatedItemsInput: Swift.Sendable {
+    /// The unique identifier of the Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// The list of types of related items and their parameters to use for filtering. The filters work as an OR condition: caller gets back related items that match any of the specified filter types.
+    public var filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// A structured set of sort terms to specify the order in which related items should be returned. Supports sorting by association time or case ID. The sorts work in the order specified: first sort term takes precedence over subsequent terms.
+    public var sorts: [ConnectCasesClientTypes.SearchAllRelatedItemsSort]?
+
+    public init(
+        domainId: Swift.String? = nil,
+        filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sorts: [ConnectCasesClientTypes.SearchAllRelatedItemsSort]? = nil
+    ) {
+        self.domainId = domainId
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sorts = sorts
+    }
+}
+
+public struct SearchRelatedItemsInput: Swift.Sendable {
+    /// A unique identifier of the case.
+    /// This member is required.
+    public var caseId: Swift.String?
+    /// The unique identifier of the Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// The list of types of related items and their parameters to use for filtering.
+    public var filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        caseId: Swift.String? = nil,
+        domainId: Swift.String? = nil,
+        filters: [ConnectCasesClientTypes.RelatedItemTypeFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.caseId = caseId
+        self.domainId = domainId
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Represents what rule type should take place, under what conditions. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public indirect enum CaseRuleDetails: Swift.Sendable {
+        /// Required rule type, used to indicate whether a field is required.
+        case `required`(ConnectCasesClientTypes.RequiredCaseRule)
+        /// Which options are available in a child field based on the selected value in a parent field.
+        case fieldoptions(ConnectCasesClientTypes.FieldOptionsCaseRule)
+        /// Whether a field is visible, based on values in other fields.
+        case hidden(ConnectCasesClientTypes.HiddenCaseRule)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ConnectCasesClientTypes {
+
+    /// Detailed case rule information. In the Amazon Connect admin website, case rules are known as case field conditions. For more information about case field conditions, see [Add case field conditions to a case template](https://docs.aws.amazon.com/connect/latest/adminguide/case-field-conditions.html).
+    public struct GetCaseRuleResponse: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the case rule.
+        /// This member is required.
+        public var caseRuleArn: Swift.String?
+        /// Unique identifier of a case rule.
+        /// This member is required.
+        public var caseRuleId: Swift.String?
+        /// Timestamp when the resource was created.
+        public var createdTime: Foundation.Date?
+        /// Indicates whether the resource has been deleted.
+        public var deleted: Swift.Bool
+        /// Description of a case rule.
+        public var description: Swift.String?
+        /// Timestamp when the resource was created or last modified.
+        public var lastModifiedTime: Foundation.Date?
+        /// Name of the case rule.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Represents what rule type should take place, under what conditions.
+        /// This member is required.
+        public var rule: ConnectCasesClientTypes.CaseRuleDetails?
+        /// A map of of key-value pairs that represent tags on a resource. Tags are used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String?]?
+
+        public init(
+            caseRuleArn: Swift.String? = nil,
+            caseRuleId: Swift.String? = nil,
+            createdTime: Foundation.Date? = nil,
+            deleted: Swift.Bool = false,
+            description: Swift.String? = nil,
+            lastModifiedTime: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            rule: ConnectCasesClientTypes.CaseRuleDetails? = nil,
+            tags: [Swift.String: Swift.String?]? = nil
+        ) {
+            self.caseRuleArn = caseRuleArn
+            self.caseRuleId = caseRuleId
+            self.createdTime = createdTime
+            self.deleted = deleted
+            self.description = description
+            self.lastModifiedTime = lastModifiedTime
+            self.name = name
+            self.rule = rule
+            self.tags = tags
+        }
+    }
+}
+
+public struct CreateCaseRuleInput: Swift.Sendable {
+    /// The description of a case rule.
+    public var description: Swift.String?
+    /// Unique identifier of a Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// Name of the case rule.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Represents what rule type should take place, under what conditions.
+    /// This member is required.
+    public var rule: ConnectCasesClientTypes.CaseRuleDetails?
+
+    public init(
+        description: Swift.String? = nil,
+        domainId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        rule: ConnectCasesClientTypes.CaseRuleDetails? = nil
+    ) {
+        self.description = description
+        self.domainId = domainId
+        self.name = name
+        self.rule = rule
+    }
+}
+
+public struct UpdateCaseRuleInput: Swift.Sendable {
+    /// Unique identifier of a case rule.
+    /// This member is required.
+    public var caseRuleId: Swift.String?
+    /// Description of a case rule.
+    public var description: Swift.String?
+    /// Unique identifier of a Cases domain.
+    /// This member is required.
+    public var domainId: Swift.String?
+    /// Name of the case rule.
+    public var name: Swift.String?
+    /// Represents what rule type should take place, under what conditions.
+    public var rule: ConnectCasesClientTypes.CaseRuleDetails?
+
+    public init(
+        caseRuleId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        domainId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        rule: ConnectCasesClientTypes.CaseRuleDetails? = nil
+    ) {
+        self.caseRuleId = caseRuleId
+        self.description = description
+        self.domainId = domainId
+        self.name = name
+        self.rule = rule
+    }
+}
+
+public struct BatchGetCaseRuleOutput: Swift.Sendable {
+    /// A list of detailed case rule information.
+    /// This member is required.
+    public var caseRules: [ConnectCasesClientTypes.GetCaseRuleResponse]?
+    /// A list of case rule errors.
+    /// This member is required.
+    public var errors: [ConnectCasesClientTypes.CaseRuleError]?
+    /// A list of unprocessed case rule identifiers.
+    public var unprocessedCaseRules: [Swift.String]?
+
+    public init(
+        caseRules: [ConnectCasesClientTypes.GetCaseRuleResponse]? = nil,
+        errors: [ConnectCasesClientTypes.CaseRuleError]? = nil,
+        unprocessedCaseRules: [Swift.String]? = nil
+    ) {
+        self.caseRules = caseRules
+        self.errors = errors
+        self.unprocessedCaseRules = unprocessedCaseRules
+    }
+}
+
+extension BatchGetCaseRuleInput {
+
+    static func urlPathProvider(_ value: BatchGetCaseRuleInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/rules-batch"
     }
 }
 
@@ -2779,6 +4049,16 @@ extension CreateCaseInput {
             return nil
         }
         return "/domains/\(domainId.urlPercentEncoding())/cases"
+    }
+}
+
+extension CreateCaseRuleInput {
+
+    static func urlPathProvider(_ value: CreateCaseRuleInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/case-rules"
     }
 }
 
@@ -2832,6 +4112,32 @@ extension CreateTemplateInput {
     }
 }
 
+extension DeleteCaseInput {
+
+    static func urlPathProvider(_ value: DeleteCaseInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        guard let caseId = value.caseId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/cases/\(caseId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCaseRuleInput {
+
+    static func urlPathProvider(_ value: DeleteCaseRuleInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        guard let caseRuleId = value.caseRuleId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/case-rules/\(caseRuleId.urlPercentEncoding())"
+    }
+}
+
 extension DeleteDomainInput {
 
     static func urlPathProvider(_ value: DeleteDomainInput) -> Swift.String? {
@@ -2865,6 +4171,22 @@ extension DeleteLayoutInput {
             return nil
         }
         return "/domains/\(domainId.urlPercentEncoding())/layouts/\(layoutId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteRelatedItemInput {
+
+    static func urlPathProvider(_ value: DeleteRelatedItemInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        guard let caseId = value.caseId else {
+            return nil
+        }
+        guard let relatedItemId = value.relatedItemId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/cases/\(caseId.urlPercentEncoding())/related-items/\(relatedItemId.urlPercentEncoding())"
     }
 }
 
@@ -2950,6 +4272,32 @@ extension GetTemplateInput {
             return nil
         }
         return "/domains/\(domainId.urlPercentEncoding())/templates/\(templateId.urlPercentEncoding())"
+    }
+}
+
+extension ListCaseRulesInput {
+
+    static func urlPathProvider(_ value: ListCaseRulesInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/rules-list"
+    }
+}
+
+extension ListCaseRulesInput {
+
+    static func queryItemProvider(_ value: ListCaseRulesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
     }
 }
 
@@ -3125,6 +4473,16 @@ extension PutCaseEventConfigurationInput {
     }
 }
 
+extension SearchAllRelatedItemsInput {
+
+    static func urlPathProvider(_ value: SearchAllRelatedItemsInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/related-items-search"
+    }
+}
+
 extension SearchCasesInput {
 
     static func urlPathProvider(_ value: SearchCasesInput) -> Swift.String? {
@@ -3197,6 +4555,19 @@ extension UpdateCaseInput {
     }
 }
 
+extension UpdateCaseRuleInput {
+
+    static func urlPathProvider(_ value: UpdateCaseRuleInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        guard let caseRuleId = value.caseRuleId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/case-rules/\(caseRuleId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateFieldInput {
 
     static func urlPathProvider(_ value: UpdateFieldInput) -> Swift.String? {
@@ -3223,6 +4594,22 @@ extension UpdateLayoutInput {
     }
 }
 
+extension UpdateRelatedItemInput {
+
+    static func urlPathProvider(_ value: UpdateRelatedItemInput) -> Swift.String? {
+        guard let domainId = value.domainId else {
+            return nil
+        }
+        guard let caseId = value.caseId else {
+            return nil
+        }
+        guard let relatedItemId = value.relatedItemId else {
+            return nil
+        }
+        return "/domains/\(domainId.urlPercentEncoding())/cases/\(caseId.urlPercentEncoding())/related-items/\(relatedItemId.urlPercentEncoding())"
+    }
+}
+
 extension UpdateTemplateInput {
 
     static func urlPathProvider(_ value: UpdateTemplateInput) -> Swift.String? {
@@ -3233,6 +4620,14 @@ extension UpdateTemplateInput {
             return nil
         }
         return "/domains/\(domainId.urlPercentEncoding())/templates/\(templateId.urlPercentEncoding())"
+    }
+}
+
+extension BatchGetCaseRuleInput {
+
+    static func write(value: BatchGetCaseRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["caseRules"].writeList(value.caseRules, memberWritingClosure: ConnectCasesClientTypes.CaseRuleIdentifier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -3259,7 +4654,18 @@ extension CreateCaseInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["performedBy"].write(value.performedBy, with: ConnectCasesClientTypes.UserUnion.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["templateId"].write(value.templateId)
+    }
+}
+
+extension CreateCaseRuleInput {
+
+    static func write(value: CreateCaseRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["rule"].write(value.rule, with: ConnectCasesClientTypes.CaseRuleDetails.write(value:to:))
     }
 }
 
@@ -3275,6 +4681,7 @@ extension CreateFieldInput {
 
     static func write(value: CreateFieldInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["attributes"].write(value.attributes, with: ConnectCasesClientTypes.FieldAttributes.write(value:to:))
         try writer["description"].write(value.description)
         try writer["name"].write(value.name)
         try writer["type"].write(value.type)
@@ -3308,7 +4715,9 @@ extension CreateTemplateInput {
         try writer["layoutConfiguration"].write(value.layoutConfiguration, with: ConnectCasesClientTypes.LayoutConfiguration.write(value:to:))
         try writer["name"].write(value.name)
         try writer["requiredFields"].writeList(value.requiredFields, memberWritingClosure: ConnectCasesClientTypes.RequiredField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["rules"].writeList(value.rules, memberWritingClosure: ConnectCasesClientTypes.TemplateRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["status"].write(value.status)
+        try writer["tagPropagationConfigurations"].writeList(value.tagPropagationConfigurations, memberWritingClosure: ConnectCasesClientTypes.TagPropagationConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -3345,6 +4754,17 @@ extension PutCaseEventConfigurationInput {
     static func write(value: PutCaseEventConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["eventBridge"].write(value.eventBridge, with: ConnectCasesClientTypes.EventBridgeConfiguration.write(value:to:))
+    }
+}
+
+extension SearchAllRelatedItemsInput {
+
+    static func write(value: SearchAllRelatedItemsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: ConnectCasesClientTypes.RelatedItemTypeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["sorts"].writeList(value.sorts, memberWritingClosure: ConnectCasesClientTypes.SearchAllRelatedItemsSort.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -3388,10 +4808,21 @@ extension UpdateCaseInput {
     }
 }
 
+extension UpdateCaseRuleInput {
+
+    static func write(value: UpdateCaseRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["rule"].write(value.rule, with: ConnectCasesClientTypes.CaseRuleDetails.write(value:to:))
+    }
+}
+
 extension UpdateFieldInput {
 
     static func write(value: UpdateFieldInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["attributes"].write(value.attributes, with: ConnectCasesClientTypes.FieldAttributes.write(value:to:))
         try writer["description"].write(value.description)
         try writer["name"].write(value.name)
     }
@@ -3406,6 +4837,15 @@ extension UpdateLayoutInput {
     }
 }
 
+extension UpdateRelatedItemInput {
+
+    static func write(value: UpdateRelatedItemInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].write(value.content, with: ConnectCasesClientTypes.RelatedItemUpdateContent.write(value:to:))
+        try writer["performedBy"].write(value.performedBy, with: ConnectCasesClientTypes.UserUnion.write(value:to:))
+    }
+}
+
 extension UpdateTemplateInput {
 
     static func write(value: UpdateTemplateInput?, to writer: SmithyJSON.Writer) throws {
@@ -3414,7 +4854,23 @@ extension UpdateTemplateInput {
         try writer["layoutConfiguration"].write(value.layoutConfiguration, with: ConnectCasesClientTypes.LayoutConfiguration.write(value:to:))
         try writer["name"].write(value.name)
         try writer["requiredFields"].writeList(value.requiredFields, memberWritingClosure: ConnectCasesClientTypes.RequiredField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["rules"].writeList(value.rules, memberWritingClosure: ConnectCasesClientTypes.TemplateRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["status"].write(value.status)
+        try writer["tagPropagationConfigurations"].writeList(value.tagPropagationConfigurations, memberWritingClosure: ConnectCasesClientTypes.TagPropagationConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchGetCaseRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchGetCaseRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchGetCaseRuleOutput()
+        value.caseRules = try reader["caseRules"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.GetCaseRuleResponse.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.CaseRuleError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.unprocessedCaseRules = try reader["unprocessedCaseRules"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
@@ -3452,6 +4908,19 @@ extension CreateCaseOutput {
         var value = CreateCaseOutput()
         value.caseArn = try reader["caseArn"].readIfPresent() ?? ""
         value.caseId = try reader["caseId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateCaseRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCaseRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCaseRuleOutput()
+        value.caseRuleArn = try reader["caseRuleArn"].readIfPresent() ?? ""
+        value.caseRuleId = try reader["caseRuleId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -3522,6 +4991,20 @@ extension CreateTemplateOutput {
     }
 }
 
+extension DeleteCaseOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCaseOutput {
+        return DeleteCaseOutput()
+    }
+}
+
+extension DeleteCaseRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCaseRuleOutput {
+        return DeleteCaseRuleOutput()
+    }
+}
+
 extension DeleteDomainOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDomainOutput {
@@ -3540,6 +5023,13 @@ extension DeleteLayoutOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteLayoutOutput {
         return DeleteLayoutOutput()
+    }
+}
+
+extension DeleteRelatedItemOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRelatedItemOutput {
+        return DeleteRelatedItemOutput()
     }
 }
 
@@ -3640,10 +5130,25 @@ extension GetTemplateOutput {
         value.layoutConfiguration = try reader["layoutConfiguration"].readIfPresent(with: ConnectCasesClientTypes.LayoutConfiguration.read(from:))
         value.name = try reader["name"].readIfPresent() ?? ""
         value.requiredFields = try reader["requiredFields"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.RequiredField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.TemplateRule.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tagPropagationConfigurations = try reader["tagPropagationConfigurations"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.TagPropagationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.templateArn = try reader["templateArn"].readIfPresent() ?? ""
         value.templateId = try reader["templateId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ListCaseRulesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCaseRulesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCaseRulesOutput()
+        value.caseRules = try reader["caseRules"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.CaseRuleSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -3745,6 +5250,19 @@ extension PutCaseEventConfigurationOutput {
     }
 }
 
+extension SearchAllRelatedItemsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SearchAllRelatedItemsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SearchAllRelatedItemsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.relatedItems = try reader["relatedItems"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: ConnectCasesClientTypes.SearchAllRelatedItemsResponseItem.read(from:)), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension SearchCasesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SearchCasesOutput {
@@ -3754,6 +5272,7 @@ extension SearchCasesOutput {
         var value = SearchCasesOutput()
         value.cases = try reader["cases"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: ConnectCasesClientTypes.SearchCasesResponseItem.read(from:)), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextToken = try reader["nextToken"].readIfPresent()
+        value.totalCount = try reader["totalCount"].readIfPresent() ?? 0
         return value
     }
 }
@@ -3792,6 +5311,13 @@ extension UpdateCaseOutput {
     }
 }
 
+extension UpdateCaseRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCaseRuleOutput {
+        return UpdateCaseRuleOutput()
+    }
+}
+
 extension UpdateFieldOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateFieldOutput {
@@ -3806,10 +5332,47 @@ extension UpdateLayoutOutput {
     }
 }
 
+extension UpdateRelatedItemOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRelatedItemOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateRelatedItemOutput()
+        value.associationTime = try reader["associationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.content = try reader["content"].readIfPresent(with: ConnectCasesClientTypes.RelatedItemContent.read(from:))
+        value.createdBy = try reader["createdBy"].readIfPresent(with: ConnectCasesClientTypes.UserUnion.read(from:))
+        value.lastUpdatedUser = try reader["lastUpdatedUser"].readIfPresent(with: ConnectCasesClientTypes.UserUnion.read(from:))
+        value.relatedItemArn = try reader["relatedItemArn"].readIfPresent() ?? ""
+        value.relatedItemId = try reader["relatedItemId"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension UpdateTemplateOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTemplateOutput {
         return UpdateTemplateOutput()
+    }
+}
+
+enum BatchGetCaseRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
@@ -3818,7 +5381,7 @@ enum BatchGetFieldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3836,7 +5399,7 @@ enum BatchPutFieldOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3855,7 +5418,7 @@ enum CreateCaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3869,12 +5432,32 @@ enum CreateCaseOutputError {
     }
 }
 
+enum CreateCaseRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateDomainOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3893,7 +5476,7 @@ enum CreateFieldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3913,7 +5496,7 @@ enum CreateLayoutOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3933,7 +5516,7 @@ enum CreateRelatedItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3952,7 +5535,7 @@ enum CreateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3967,12 +5550,48 @@ enum CreateTemplateOutputError {
     }
 }
 
+enum DeleteCaseOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCaseRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteDomainOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3991,7 +5610,7 @@ enum DeleteFieldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4011,11 +5630,29 @@ enum DeleteLayoutOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRelatedItemOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -4030,7 +5667,7 @@ enum DeleteTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4049,7 +5686,7 @@ enum GetCaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4067,7 +5704,7 @@ enum GetCaseAuditEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4085,7 +5722,7 @@ enum GetCaseEventConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4103,7 +5740,7 @@ enum GetDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4121,7 +5758,7 @@ enum GetLayoutOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4139,7 +5776,25 @@ enum GetTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCaseRulesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4157,7 +5812,7 @@ enum ListCasesForContactOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4175,7 +5830,7 @@ enum ListDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4192,7 +5847,7 @@ enum ListFieldOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4210,7 +5865,7 @@ enum ListFieldsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4228,7 +5883,7 @@ enum ListLayoutsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4246,7 +5901,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4264,7 +5919,7 @@ enum ListTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4282,7 +5937,26 @@ enum PutCaseEventConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SearchAllRelatedItemsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4300,7 +5974,7 @@ enum SearchCasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4318,7 +5992,7 @@ enum SearchRelatedItemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4336,7 +6010,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4354,7 +6028,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4372,7 +6046,7 @@ enum UpdateCaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4385,12 +6059,32 @@ enum UpdateCaseOutputError {
     }
 }
 
+enum UpdateCaseRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateFieldOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4409,11 +6103,30 @@ enum UpdateLayoutOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateRelatedItemOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
@@ -4429,13 +6142,14 @@ enum UpdateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4443,24 +6157,11 @@ enum UpdateTemplateOutputError {
     }
 }
 
-extension ValidationException {
+extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
+        var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4471,7 +6172,7 @@ extension ThrottlingException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -4488,7 +6189,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4501,11 +6202,24 @@ extension ResourceNotFoundException {
     }
 }
 
-extension AccessDeniedException {
+extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4516,7 +6230,7 @@ extension AccessDeniedException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4529,7 +6243,7 @@ extension ServiceQuotaExceededException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4540,22 +6254,501 @@ extension ConflictException {
     }
 }
 
-extension ConnectCasesClientTypes.GetFieldResponse {
+extension ConnectCasesClientTypes.AuditEvent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.GetFieldResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEvent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.GetFieldResponse()
-        value.fieldId = try reader["fieldId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.fieldArn = try reader["fieldArn"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
+        var value = ConnectCasesClientTypes.AuditEvent()
+        value.eventId = try reader["eventId"].readIfPresent() ?? ""
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.namespace = try reader["namespace"].readIfPresent() ?? .sdkUnknown("")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.deleted = try reader["deleted"].readIfPresent() ?? false
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.relatedItemType = try reader["relatedItemType"].readIfPresent()
+        value.performedTime = try reader["performedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: ConnectCasesClientTypes.AuditEventField.read(from:)), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.performedBy = try reader["performedBy"].readIfPresent(with: ConnectCasesClientTypes.AuditEventPerformedBy.read(from:))
         return value
+    }
+}
+
+extension ConnectCasesClientTypes.AuditEventField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEventField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.AuditEventField()
+        value.eventFieldId = try reader["eventFieldId"].readIfPresent() ?? ""
+        value.oldValue = try reader["oldValue"].readIfPresent(with: ConnectCasesClientTypes.AuditEventFieldValueUnion.read(from:))
+        value.newValue = try reader["newValue"].readIfPresent(with: ConnectCasesClientTypes.AuditEventFieldValueUnion.read(from:))
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.AuditEventFieldValueUnion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEventFieldValueUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "stringValue":
+                return .stringvalue(try reader["stringValue"].read())
+            case "doubleValue":
+                return .doublevalue(try reader["doubleValue"].read())
+            case "booleanValue":
+                return .booleanvalue(try reader["booleanValue"].read())
+            case "emptyValue":
+                return .emptyvalue(try reader["emptyValue"].read(with: ConnectCasesClientTypes.EmptyFieldValue.read(from:)))
+            case "userArnValue":
+                return .userarnvalue(try reader["userArnValue"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.AuditEventPerformedBy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEventPerformedBy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.AuditEventPerformedBy()
+        value.user = try reader["user"].readIfPresent(with: ConnectCasesClientTypes.UserUnion.read(from:))
+        value.iamPrincipalArn = try reader["iamPrincipalArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.BasicLayout {
+
+    static func write(value: ConnectCasesClientTypes.BasicLayout?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["moreInfo"].write(value.moreInfo, with: ConnectCasesClientTypes.LayoutSections.write(value:to:))
+        try writer["topPanel"].write(value.topPanel, with: ConnectCasesClientTypes.LayoutSections.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.BasicLayout {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.BasicLayout()
+        value.topPanel = try reader["topPanel"].readIfPresent(with: ConnectCasesClientTypes.LayoutSections.read(from:))
+        value.moreInfo = try reader["moreInfo"].readIfPresent(with: ConnectCasesClientTypes.LayoutSections.read(from:))
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.BooleanCondition {
+
+    static func write(value: ConnectCasesClientTypes.BooleanCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .andall(andall):
+                try writer["andAll"].write(andall, with: ConnectCasesClientTypes.CompoundCondition.write(value:to:))
+            case let .equalto(equalto):
+                try writer["equalTo"].write(equalto, with: ConnectCasesClientTypes.BooleanOperands.write(value:to:))
+            case let .notequalto(notequalto):
+                try writer["notEqualTo"].write(notequalto, with: ConnectCasesClientTypes.BooleanOperands.write(value:to:))
+            case let .orall(orall):
+                try writer["orAll"].write(orall, with: ConnectCasesClientTypes.CompoundCondition.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.BooleanCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "equalTo":
+                return .equalto(try reader["equalTo"].read(with: ConnectCasesClientTypes.BooleanOperands.read(from:)))
+            case "notEqualTo":
+                return .notequalto(try reader["notEqualTo"].read(with: ConnectCasesClientTypes.BooleanOperands.read(from:)))
+            case "andAll":
+                return .andall(try reader["andAll"].read(with: ConnectCasesClientTypes.CompoundCondition.read(from:)))
+            case "orAll":
+                return .orall(try reader["orAll"].read(with: ConnectCasesClientTypes.CompoundCondition.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.BooleanOperands {
+
+    static func write(value: ConnectCasesClientTypes.BooleanOperands?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["operandOne"].write(value.operandOne, with: ConnectCasesClientTypes.OperandOne.write(value:to:))
+        try writer["operandTwo"].write(value.operandTwo, with: ConnectCasesClientTypes.OperandTwo.write(value:to:))
+        try writer["result"].write(value.result)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.BooleanOperands {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.BooleanOperands()
+        value.operandOne = try reader["operandOne"].readIfPresent(with: ConnectCasesClientTypes.OperandOne.read(from:))
+        value.operandTwo = try reader["operandTwo"].readIfPresent(with: ConnectCasesClientTypes.OperandTwo.read(from:))
+        value.result = try reader["result"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CaseEventIncludedData {
+
+    static func write(value: ConnectCasesClientTypes.CaseEventIncludedData?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldIdentifier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseEventIncludedData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CaseEventIncludedData()
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.FieldIdentifier.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CaseFilter {
+
+    static func write(value: ConnectCasesClientTypes.CaseFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .andall(andall):
+                try writer["andAll"].writeList(andall, memberWritingClosure: ConnectCasesClientTypes.CaseFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .field(field):
+                try writer["field"].write(field, with: ConnectCasesClientTypes.FieldFilter.write(value:to:))
+            case let .not(not):
+                try writer["not"].write(not, with: ConnectCasesClientTypes.CaseFilter.write(value:to:))
+            case let .orall(orall):
+                try writer["orAll"].writeList(orall, memberWritingClosure: ConnectCasesClientTypes.CaseFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .tag(tag):
+                try writer["tag"].write(tag, with: ConnectCasesClientTypes.TagFilter.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.CaseRuleDetails {
+
+    static func write(value: ConnectCasesClientTypes.CaseRuleDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .fieldoptions(fieldoptions):
+                try writer["fieldOptions"].write(fieldoptions, with: ConnectCasesClientTypes.FieldOptionsCaseRule.write(value:to:))
+            case let .hidden(hidden):
+                try writer["hidden"].write(hidden, with: ConnectCasesClientTypes.HiddenCaseRule.write(value:to:))
+            case let .`required`(`required`):
+                try writer["required"].write(`required`, with: ConnectCasesClientTypes.RequiredCaseRule.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseRuleDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "required":
+                return .`required`(try reader["required"].read(with: ConnectCasesClientTypes.RequiredCaseRule.read(from:)))
+            case "fieldOptions":
+                return .fieldoptions(try reader["fieldOptions"].read(with: ConnectCasesClientTypes.FieldOptionsCaseRule.read(from:)))
+            case "hidden":
+                return .hidden(try reader["hidden"].read(with: ConnectCasesClientTypes.HiddenCaseRule.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.CaseRuleError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseRuleError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CaseRuleError()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CaseRuleIdentifier {
+
+    static func write(value: ConnectCasesClientTypes.CaseRuleIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+    }
+}
+
+extension ConnectCasesClientTypes.CaseRuleSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseRuleSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CaseRuleSummary()
+        value.caseRuleId = try reader["caseRuleId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.caseRuleArn = try reader["caseRuleArn"].readIfPresent() ?? ""
+        value.ruleType = try reader["ruleType"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CaseSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CaseSummary()
+        value.caseId = try reader["caseId"].readIfPresent() ?? ""
+        value.templateId = try reader["templateId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CommentContent {
+
+    static func write(value: ConnectCasesClientTypes.CommentContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["body"].write(value.body)
+        try writer["contentType"].write(value.contentType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CommentContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CommentContent()
+        value.body = try reader["body"].readIfPresent() ?? ""
+        value.contentType = try reader["contentType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CommentFilter {
+
+    static func write(value: ConnectCasesClientTypes.CommentFilter?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension ConnectCasesClientTypes.CommentUpdateContent {
+
+    static func write(value: ConnectCasesClientTypes.CommentUpdateContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["body"].write(value.body)
+        try writer["contentType"].write(value.contentType)
+    }
+}
+
+extension ConnectCasesClientTypes.CompoundCondition {
+
+    static func write(value: ConnectCasesClientTypes.CompoundCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["conditions"].writeList(value.conditions, memberWritingClosure: ConnectCasesClientTypes.BooleanCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CompoundCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CompoundCondition()
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.BooleanCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.ConnectCaseContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.ConnectCaseContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.ConnectCaseContent()
+        value.caseId = try reader["caseId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.ConnectCaseFilter {
+
+    static func write(value: ConnectCasesClientTypes.ConnectCaseFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["caseId"].write(value.caseId)
+    }
+}
+
+extension ConnectCasesClientTypes.ConnectCaseInputContent {
+
+    static func write(value: ConnectCasesClientTypes.ConnectCaseInputContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["caseId"].write(value.caseId)
+    }
+}
+
+extension ConnectCasesClientTypes.Contact {
+
+    static func write(value: ConnectCasesClientTypes.Contact?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contactArn"].write(value.contactArn)
+    }
+}
+
+extension ConnectCasesClientTypes.ContactContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.ContactContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.ContactContent()
+        value.contactArn = try reader["contactArn"].readIfPresent() ?? ""
+        value.channel = try reader["channel"].readIfPresent() ?? ""
+        value.connectedToSystemTime = try reader["connectedToSystemTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.ContactFilter {
+
+    static func write(value: ConnectCasesClientTypes.ContactFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["channel"].writeList(value.channel, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["contactArn"].write(value.contactArn)
+    }
+}
+
+extension ConnectCasesClientTypes.CustomContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CustomContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.CustomContent()
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.FieldValue.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.CustomFieldsFilter {
+
+    static func write(value: ConnectCasesClientTypes.CustomFieldsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .andall(andall):
+                try writer["andAll"].writeList(andall, memberWritingClosure: ConnectCasesClientTypes.CustomFieldsFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .field(field):
+                try writer["field"].write(field, with: ConnectCasesClientTypes.FieldFilter.write(value:to:))
+            case let .not(not):
+                try writer["not"].write(not, with: ConnectCasesClientTypes.CustomFieldsFilter.write(value:to:))
+            case let .orall(orall):
+                try writer["orAll"].writeList(orall, memberWritingClosure: ConnectCasesClientTypes.CustomFieldsFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.CustomFilter {
+
+    static func write(value: ConnectCasesClientTypes.CustomFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fields"].write(value.fields, with: ConnectCasesClientTypes.CustomFieldsFilter.write(value:to:))
+    }
+}
+
+extension ConnectCasesClientTypes.CustomInputContent {
+
+    static func write(value: ConnectCasesClientTypes.CustomInputContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ConnectCasesClientTypes.CustomUpdateContent {
+
+    static func write(value: ConnectCasesClientTypes.CustomUpdateContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ConnectCasesClientTypes.DomainSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.DomainSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.DomainSummary()
+        value.domainId = try reader["domainId"].readIfPresent() ?? ""
+        value.domainArn = try reader["domainArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.EmptyFieldValue {
+
+    static func write(value: ConnectCasesClientTypes.EmptyFieldValue?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EmptyFieldValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return ConnectCasesClientTypes.EmptyFieldValue()
+    }
+}
+
+extension ConnectCasesClientTypes.EmptyOperandValue {
+
+    static func write(value: ConnectCasesClientTypes.EmptyOperandValue?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EmptyOperandValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return ConnectCasesClientTypes.EmptyOperandValue()
+    }
+}
+
+extension ConnectCasesClientTypes.EventBridgeConfiguration {
+
+    static func write(value: ConnectCasesClientTypes.EventBridgeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["includedData"].write(value.includedData, with: ConnectCasesClientTypes.EventIncludedData.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EventBridgeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.EventBridgeConfiguration()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        value.includedData = try reader["includedData"].readIfPresent(with: ConnectCasesClientTypes.EventIncludedData.read(from:))
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.EventIncludedData {
+
+    static func write(value: ConnectCasesClientTypes.EventIncludedData?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["caseData"].write(value.caseData, with: ConnectCasesClientTypes.CaseEventIncludedData.write(value:to:))
+        try writer["relatedItemData"].write(value.relatedItemData, with: ConnectCasesClientTypes.RelatedItemEventIncludedData.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EventIncludedData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.EventIncludedData()
+        value.caseData = try reader["caseData"].readIfPresent(with: ConnectCasesClientTypes.CaseEventIncludedData.read(from:))
+        value.relatedItemData = try reader["relatedItemData"].readIfPresent(with: ConnectCasesClientTypes.RelatedItemEventIncludedData.read(from:))
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.FieldAttributes {
+
+    static func write(value: ConnectCasesClientTypes.FieldAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .text(text):
+                try writer["text"].write(text, with: ConnectCasesClientTypes.TextAttributes.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "text":
+                return .text(try reader["text"].read(with: ConnectCasesClientTypes.TextAttributes.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -4571,6 +6764,95 @@ extension ConnectCasesClientTypes.FieldError {
     }
 }
 
+extension ConnectCasesClientTypes.FieldFilter {
+
+    static func write(value: ConnectCasesClientTypes.FieldFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .contains(contains):
+                try writer["contains"].write(contains, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .equalto(equalto):
+                try writer["equalTo"].write(equalto, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .greaterthan(greaterthan):
+                try writer["greaterThan"].write(greaterthan, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .greaterthanorequalto(greaterthanorequalto):
+                try writer["greaterThanOrEqualTo"].write(greaterthanorequalto, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .lessthan(lessthan):
+                try writer["lessThan"].write(lessthan, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .lessthanorequalto(lessthanorequalto):
+                try writer["lessThanOrEqualTo"].write(lessthanorequalto, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.FieldGroup {
+
+    static func write(value: ConnectCasesClientTypes.FieldGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.FieldGroup()
+        value.name = try reader["name"].readIfPresent()
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.FieldItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.FieldIdentifier {
+
+    static func write(value: ConnectCasesClientTypes.FieldIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.FieldIdentifier()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.FieldItem {
+
+    static func write(value: ConnectCasesClientTypes.FieldItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.FieldItem()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.FieldOption {
+
+    static func write(value: ConnectCasesClientTypes.FieldOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["active"].write(value.active)
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.FieldOption()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        value.active = try reader["active"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension ConnectCasesClientTypes.FieldOptionError {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldOptionError {
@@ -4579,6 +6861,40 @@ extension ConnectCasesClientTypes.FieldOptionError {
         value.message = try reader["message"].readIfPresent() ?? ""
         value.errorCode = try reader["errorCode"].readIfPresent() ?? ""
         value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.FieldOptionsCaseRule {
+
+    static func write(value: ConnectCasesClientTypes.FieldOptionsCaseRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["childFieldId"].write(value.childFieldId)
+        try writer["parentChildFieldOptionsMappings"].writeList(value.parentChildFieldOptionsMappings, memberWritingClosure: ConnectCasesClientTypes.ParentChildFieldOptionsMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["parentFieldId"].write(value.parentFieldId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldOptionsCaseRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.FieldOptionsCaseRule()
+        value.parentFieldId = try reader["parentFieldId"].readIfPresent()
+        value.childFieldId = try reader["childFieldId"].readIfPresent()
+        value.parentChildFieldOptionsMappings = try reader["parentChildFieldOptionsMappings"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.ParentChildFieldOptionsMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.FieldSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.FieldSummary()
+        value.fieldId = try reader["fieldId"].readIfPresent() ?? ""
+        value.fieldArn = try reader["fieldArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.namespace = try reader["namespace"].readIfPresent() ?? .sdkUnknown("")
+        value.attributes = try reader["attributes"].readIfPresent(with: ConnectCasesClientTypes.FieldAttributes.read(from:))
         return value
     }
 }
@@ -4640,178 +6956,95 @@ extension ConnectCasesClientTypes.FieldValueUnion {
     }
 }
 
-extension ConnectCasesClientTypes.EmptyFieldValue {
+extension ConnectCasesClientTypes.FileContent {
 
-    static func write(value: ConnectCasesClientTypes.EmptyFieldValue?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
+    static func write(value: ConnectCasesClientTypes.FileContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fileArn"].write(value.fileArn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EmptyFieldValue {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FileContent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return ConnectCasesClientTypes.EmptyFieldValue()
+        var value = ConnectCasesClientTypes.FileContent()
+        value.fileArn = try reader["fileArn"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension ConnectCasesClientTypes.AuditEvent {
+extension ConnectCasesClientTypes.FileFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEvent {
+    static func write(value: ConnectCasesClientTypes.FileFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fileArn"].write(value.fileArn)
+    }
+}
+
+extension ConnectCasesClientTypes.GetCaseRuleResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.GetCaseRuleResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.AuditEvent()
-        value.eventId = try reader["eventId"].readIfPresent() ?? ""
+        var value = ConnectCasesClientTypes.GetCaseRuleResponse()
+        value.caseRuleId = try reader["caseRuleId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.caseRuleArn = try reader["caseRuleArn"].readIfPresent() ?? ""
+        value.rule = try reader["rule"].readIfPresent(with: ConnectCasesClientTypes.CaseRuleDetails.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.deleted = try reader["deleted"].readIfPresent() ?? false
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.GetFieldResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.GetFieldResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.GetFieldResponse()
+        value.fieldId = try reader["fieldId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.fieldArn = try reader["fieldArn"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.relatedItemType = try reader["relatedItemType"].readIfPresent()
-        value.performedTime = try reader["performedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: ConnectCasesClientTypes.AuditEventField.read(from:)), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.performedBy = try reader["performedBy"].readIfPresent(with: ConnectCasesClientTypes.AuditEventPerformedBy.read(from:))
+        value.namespace = try reader["namespace"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.deleted = try reader["deleted"].readIfPresent() ?? false
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.attributes = try reader["attributes"].readIfPresent(with: ConnectCasesClientTypes.FieldAttributes.read(from:))
         return value
     }
 }
 
-extension ConnectCasesClientTypes.AuditEventPerformedBy {
+extension ConnectCasesClientTypes.HiddenCaseRule {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEventPerformedBy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.AuditEventPerformedBy()
-        value.user = try reader["user"].readIfPresent(with: ConnectCasesClientTypes.UserUnion.read(from:))
-        value.iamPrincipalArn = try reader["iamPrincipalArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.UserUnion {
-
-    static func write(value: ConnectCasesClientTypes.UserUnion?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.HiddenCaseRule?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .userarn(userarn):
-                try writer["userArn"].write(userarn)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+        try writer["conditions"].writeList(value.conditions, memberWritingClosure: ConnectCasesClientTypes.BooleanCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["defaultValue"].write(value.defaultValue)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.UserUnion {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.HiddenCaseRule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "userArn":
-                return .userarn(try reader["userArn"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension ConnectCasesClientTypes.AuditEventField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEventField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.AuditEventField()
-        value.eventFieldId = try reader["eventFieldId"].readIfPresent() ?? ""
-        value.oldValue = try reader["oldValue"].readIfPresent(with: ConnectCasesClientTypes.AuditEventFieldValueUnion.read(from:))
-        value.newValue = try reader["newValue"].readIfPresent(with: ConnectCasesClientTypes.AuditEventFieldValueUnion.read(from:))
+        var value = ConnectCasesClientTypes.HiddenCaseRule()
+        value.defaultValue = try reader["defaultValue"].readIfPresent() ?? false
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.BooleanCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension ConnectCasesClientTypes.AuditEventFieldValueUnion {
+extension ConnectCasesClientTypes.LayoutConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.AuditEventFieldValueUnion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "stringValue":
-                return .stringvalue(try reader["stringValue"].read())
-            case "doubleValue":
-                return .doublevalue(try reader["doubleValue"].read())
-            case "booleanValue":
-                return .booleanvalue(try reader["booleanValue"].read())
-            case "emptyValue":
-                return .emptyvalue(try reader["emptyValue"].read(with: ConnectCasesClientTypes.EmptyFieldValue.read(from:)))
-            case "userArnValue":
-                return .userarnvalue(try reader["userArnValue"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension ConnectCasesClientTypes.EventBridgeConfiguration {
-
-    static func write(value: ConnectCasesClientTypes.EventBridgeConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.LayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["includedData"].write(value.includedData, with: ConnectCasesClientTypes.EventIncludedData.write(value:to:))
+        try writer["defaultLayout"].write(value.defaultLayout)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EventBridgeConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.LayoutConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.EventBridgeConfiguration()
-        value.enabled = try reader["enabled"].readIfPresent() ?? false
-        value.includedData = try reader["includedData"].readIfPresent(with: ConnectCasesClientTypes.EventIncludedData.read(from:))
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.EventIncludedData {
-
-    static func write(value: ConnectCasesClientTypes.EventIncludedData?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["caseData"].write(value.caseData, with: ConnectCasesClientTypes.CaseEventIncludedData.write(value:to:))
-        try writer["relatedItemData"].write(value.relatedItemData, with: ConnectCasesClientTypes.RelatedItemEventIncludedData.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.EventIncludedData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.EventIncludedData()
-        value.caseData = try reader["caseData"].readIfPresent(with: ConnectCasesClientTypes.CaseEventIncludedData.read(from:))
-        value.relatedItemData = try reader["relatedItemData"].readIfPresent(with: ConnectCasesClientTypes.RelatedItemEventIncludedData.read(from:))
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.RelatedItemEventIncludedData {
-
-    static func write(value: ConnectCasesClientTypes.RelatedItemEventIncludedData?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["includeContent"].write(value.includeContent)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.RelatedItemEventIncludedData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.RelatedItemEventIncludedData()
-        value.includeContent = try reader["includeContent"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.CaseEventIncludedData {
-
-    static func write(value: ConnectCasesClientTypes.CaseEventIncludedData?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldIdentifier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseEventIncludedData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.CaseEventIncludedData()
-        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.FieldIdentifier.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.FieldIdentifier {
-
-    static func write(value: ConnectCasesClientTypes.FieldIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["id"].write(value.id)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.FieldIdentifier()
-        value.id = try reader["id"].readIfPresent() ?? ""
+        var value = ConnectCasesClientTypes.LayoutConfiguration()
+        value.defaultLayout = try reader["defaultLayout"].readIfPresent()
         return value
     }
 }
@@ -4840,23 +7073,6 @@ extension ConnectCasesClientTypes.LayoutContent {
     }
 }
 
-extension ConnectCasesClientTypes.BasicLayout {
-
-    static func write(value: ConnectCasesClientTypes.BasicLayout?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["moreInfo"].write(value.moreInfo, with: ConnectCasesClientTypes.LayoutSections.write(value:to:))
-        try writer["topPanel"].write(value.topPanel, with: ConnectCasesClientTypes.LayoutSections.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.BasicLayout {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.BasicLayout()
-        value.topPanel = try reader["topPanel"].readIfPresent(with: ConnectCasesClientTypes.LayoutSections.read(from:))
-        value.moreInfo = try reader["moreInfo"].readIfPresent(with: ConnectCasesClientTypes.LayoutSections.read(from:))
-        return value
-    }
-}
-
 extension ConnectCasesClientTypes.LayoutSections {
 
     static func write(value: ConnectCasesClientTypes.LayoutSections?, to writer: SmithyJSON.Writer) throws {
@@ -4872,73 +7088,208 @@ extension ConnectCasesClientTypes.LayoutSections {
     }
 }
 
-extension ConnectCasesClientTypes.Section {
+extension ConnectCasesClientTypes.LayoutSummary {
 
-    static func write(value: ConnectCasesClientTypes.Section?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.LayoutSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.LayoutSummary()
+        value.layoutId = try reader["layoutId"].readIfPresent() ?? ""
+        value.layoutArn = try reader["layoutArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.OperandOne {
+
+    static func write(value: ConnectCasesClientTypes.OperandOne?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .fieldgroup(fieldgroup):
-                try writer["fieldGroup"].write(fieldgroup, with: ConnectCasesClientTypes.FieldGroup.write(value:to:))
+            case let .fieldid(fieldid):
+                try writer["fieldId"].write(fieldid)
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.Section {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.OperandOne {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "fieldGroup":
-                return .fieldgroup(try reader["fieldGroup"].read(with: ConnectCasesClientTypes.FieldGroup.read(from:)))
+            case "fieldId":
+                return .fieldid(try reader["fieldId"].read())
             default:
                 return .sdkUnknown(name ?? "")
         }
     }
 }
 
-extension ConnectCasesClientTypes.FieldGroup {
+extension ConnectCasesClientTypes.OperandTwo {
 
-    static func write(value: ConnectCasesClientTypes.FieldGroup?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.OperandTwo?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["fields"].writeList(value.fields, memberWritingClosure: ConnectCasesClientTypes.FieldItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["name"].write(value.name)
+        switch value {
+            case let .booleanvalue(booleanvalue):
+                try writer["booleanValue"].write(booleanvalue)
+            case let .doublevalue(doublevalue):
+                try writer["doubleValue"].write(doublevalue)
+            case let .emptyvalue(emptyvalue):
+                try writer["emptyValue"].write(emptyvalue, with: ConnectCasesClientTypes.EmptyOperandValue.write(value:to:))
+            case let .stringvalue(stringvalue):
+                try writer["stringValue"].write(stringvalue)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldGroup {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.OperandTwo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.FieldGroup()
-        value.name = try reader["name"].readIfPresent()
-        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.FieldItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "stringValue":
+                return .stringvalue(try reader["stringValue"].read())
+            case "booleanValue":
+                return .booleanvalue(try reader["booleanValue"].read())
+            case "doubleValue":
+                return .doublevalue(try reader["doubleValue"].read())
+            case "emptyValue":
+                return .emptyvalue(try reader["emptyValue"].read(with: ConnectCasesClientTypes.EmptyOperandValue.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.ParentChildFieldOptionsMapping {
+
+    static func write(value: ConnectCasesClientTypes.ParentChildFieldOptionsMapping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["childFieldOptionValues"].writeList(value.childFieldOptionValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["parentFieldOptionValue"].write(value.parentFieldOptionValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.ParentChildFieldOptionsMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.ParentChildFieldOptionsMapping()
+        value.parentFieldOptionValue = try reader["parentFieldOptionValue"].readIfPresent() ?? ""
+        value.childFieldOptionValues = try reader["childFieldOptionValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension ConnectCasesClientTypes.FieldItem {
+extension ConnectCasesClientTypes.RelatedItemContent {
 
-    static func write(value: ConnectCasesClientTypes.FieldItem?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.RelatedItemContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "contact":
+                return .contact(try reader["contact"].read(with: ConnectCasesClientTypes.ContactContent.read(from:)))
+            case "comment":
+                return .comment(try reader["comment"].read(with: ConnectCasesClientTypes.CommentContent.read(from:)))
+            case "file":
+                return .file(try reader["file"].read(with: ConnectCasesClientTypes.FileContent.read(from:)))
+            case "sla":
+                return .sla(try reader["sla"].read(with: ConnectCasesClientTypes.SlaContent.read(from:)))
+            case "connectCase":
+                return .connectcase(try reader["connectCase"].read(with: ConnectCasesClientTypes.ConnectCaseContent.read(from:)))
+            case "custom":
+                return .custom(try reader["custom"].read(with: ConnectCasesClientTypes.CustomContent.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.RelatedItemEventIncludedData {
+
+    static func write(value: ConnectCasesClientTypes.RelatedItemEventIncludedData?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["id"].write(value.id)
+        try writer["includeContent"].write(value.includeContent)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.RelatedItemEventIncludedData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.FieldItem()
-        value.id = try reader["id"].readIfPresent() ?? ""
+        var value = ConnectCasesClientTypes.RelatedItemEventIncludedData()
+        value.includeContent = try reader["includeContent"].readIfPresent() ?? false
         return value
     }
 }
 
-extension ConnectCasesClientTypes.LayoutConfiguration {
+extension ConnectCasesClientTypes.RelatedItemInputContent {
 
-    static func write(value: ConnectCasesClientTypes.LayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.RelatedItemInputContent?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["defaultLayout"].write(value.defaultLayout)
+        switch value {
+            case let .comment(comment):
+                try writer["comment"].write(comment, with: ConnectCasesClientTypes.CommentContent.write(value:to:))
+            case let .connectcase(connectcase):
+                try writer["connectCase"].write(connectcase, with: ConnectCasesClientTypes.ConnectCaseInputContent.write(value:to:))
+            case let .contact(contact):
+                try writer["contact"].write(contact, with: ConnectCasesClientTypes.Contact.write(value:to:))
+            case let .custom(custom):
+                try writer["custom"].write(custom, with: ConnectCasesClientTypes.CustomInputContent.write(value:to:))
+            case let .file(file):
+                try writer["file"].write(file, with: ConnectCasesClientTypes.FileContent.write(value:to:))
+            case let .sla(sla):
+                try writer["sla"].write(sla, with: ConnectCasesClientTypes.SlaInputContent.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.RelatedItemTypeFilter {
+
+    static func write(value: ConnectCasesClientTypes.RelatedItemTypeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .comment(comment):
+                try writer["comment"].write(comment, with: ConnectCasesClientTypes.CommentFilter.write(value:to:))
+            case let .connectcase(connectcase):
+                try writer["connectCase"].write(connectcase, with: ConnectCasesClientTypes.ConnectCaseFilter.write(value:to:))
+            case let .contact(contact):
+                try writer["contact"].write(contact, with: ConnectCasesClientTypes.ContactFilter.write(value:to:))
+            case let .custom(custom):
+                try writer["custom"].write(custom, with: ConnectCasesClientTypes.CustomFilter.write(value:to:))
+            case let .file(file):
+                try writer["file"].write(file, with: ConnectCasesClientTypes.FileFilter.write(value:to:))
+            case let .sla(sla):
+                try writer["sla"].write(sla, with: ConnectCasesClientTypes.SlaFilter.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.RelatedItemUpdateContent {
+
+    static func write(value: ConnectCasesClientTypes.RelatedItemUpdateContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .comment(comment):
+                try writer["comment"].write(comment, with: ConnectCasesClientTypes.CommentUpdateContent.write(value:to:))
+            case let .custom(custom):
+                try writer["custom"].write(custom, with: ConnectCasesClientTypes.CustomUpdateContent.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ConnectCasesClientTypes.RequiredCaseRule {
+
+    static func write(value: ConnectCasesClientTypes.RequiredCaseRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["conditions"].writeList(value.conditions, memberWritingClosure: ConnectCasesClientTypes.BooleanCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["defaultValue"].write(value.defaultValue)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.LayoutConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.RequiredCaseRule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.LayoutConfiguration()
-        value.defaultLayout = try reader["defaultLayout"].readIfPresent()
+        var value = ConnectCasesClientTypes.RequiredCaseRule()
+        value.defaultValue = try reader["defaultValue"].readIfPresent() ?? false
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.BooleanCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -4958,84 +7309,28 @@ extension ConnectCasesClientTypes.RequiredField {
     }
 }
 
-extension ConnectCasesClientTypes.CaseSummary {
+extension ConnectCasesClientTypes.SearchAllRelatedItemsResponseItem {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CaseSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.SearchAllRelatedItemsResponseItem {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.CaseSummary()
+        var value = ConnectCasesClientTypes.SearchAllRelatedItemsResponseItem()
+        value.relatedItemId = try reader["relatedItemId"].readIfPresent() ?? ""
         value.caseId = try reader["caseId"].readIfPresent() ?? ""
-        value.templateId = try reader["templateId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.DomainSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.DomainSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.DomainSummary()
-        value.domainId = try reader["domainId"].readIfPresent() ?? ""
-        value.domainArn = try reader["domainArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.FieldOption {
-
-    static func write(value: ConnectCasesClientTypes.FieldOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["active"].write(value.active)
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.FieldOption()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? ""
-        value.active = try reader["active"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.FieldSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FieldSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.FieldSummary()
-        value.fieldId = try reader["fieldId"].readIfPresent() ?? ""
-        value.fieldArn = try reader["fieldArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.namespace = try reader["namespace"].readIfPresent() ?? .sdkUnknown("")
+        value.associationTime = try reader["associationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.content = try reader["content"].readIfPresent(with: ConnectCasesClientTypes.RelatedItemContent.read(from:))
+        value.performedBy = try reader["performedBy"].readIfPresent(with: ConnectCasesClientTypes.UserUnion.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.optionalFormOf(readingClosure: SmithyReadWrite.ReadingClosures.readString(from:)), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension ConnectCasesClientTypes.LayoutSummary {
+extension ConnectCasesClientTypes.SearchAllRelatedItemsSort {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.LayoutSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.LayoutSummary()
-        value.layoutId = try reader["layoutId"].readIfPresent() ?? ""
-        value.layoutArn = try reader["layoutArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ConnectCasesClientTypes.TemplateSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.TemplateSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.TemplateSummary()
-        value.templateId = try reader["templateId"].readIfPresent() ?? ""
-        value.templateArn = try reader["templateArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
+    static func write(value: ConnectCasesClientTypes.SearchAllRelatedItemsSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sortOrder"].write(value.sortOrder)
+        try writer["sortProperty"].write(value.sortProperty)
     }
 }
 
@@ -5067,129 +7362,84 @@ extension ConnectCasesClientTypes.SearchRelatedItemsResponseItem {
     }
 }
 
-extension ConnectCasesClientTypes.RelatedItemContent {
+extension ConnectCasesClientTypes.Section {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.RelatedItemContent {
+    static func write(value: ConnectCasesClientTypes.Section?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .fieldgroup(fieldgroup):
+                try writer["fieldGroup"].write(fieldgroup, with: ConnectCasesClientTypes.FieldGroup.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.Section {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "contact":
-                return .contact(try reader["contact"].read(with: ConnectCasesClientTypes.ContactContent.read(from:)))
-            case "comment":
-                return .comment(try reader["comment"].read(with: ConnectCasesClientTypes.CommentContent.read(from:)))
-            case "file":
-                return .file(try reader["file"].read(with: ConnectCasesClientTypes.FileContent.read(from:)))
+            case "fieldGroup":
+                return .fieldgroup(try reader["fieldGroup"].read(with: ConnectCasesClientTypes.FieldGroup.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
     }
 }
 
-extension ConnectCasesClientTypes.FileContent {
+extension ConnectCasesClientTypes.SlaConfiguration {
 
-    static func write(value: ConnectCasesClientTypes.FileContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["fileArn"].write(value.fileArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.FileContent {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.SlaConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.FileContent()
-        value.fileArn = try reader["fileArn"].readIfPresent() ?? ""
+        var value = ConnectCasesClientTypes.SlaConfiguration()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.fieldId = try reader["fieldId"].readIfPresent()
+        value.targetFieldValues = try reader["targetFieldValues"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.FieldValueUnion.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.targetTime = try reader["targetTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
 
-extension ConnectCasesClientTypes.CommentContent {
+extension ConnectCasesClientTypes.SlaContent {
 
-    static func write(value: ConnectCasesClientTypes.CommentContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["body"].write(value.body)
-        try writer["contentType"].write(value.contentType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.CommentContent {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.SlaContent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.CommentContent()
-        value.body = try reader["body"].readIfPresent() ?? ""
-        value.contentType = try reader["contentType"].readIfPresent() ?? .sdkUnknown("")
+        var value = ConnectCasesClientTypes.SlaContent()
+        value.slaConfiguration = try reader["slaConfiguration"].readIfPresent(with: ConnectCasesClientTypes.SlaConfiguration.read(from:))
         return value
     }
 }
 
-extension ConnectCasesClientTypes.ContactContent {
+extension ConnectCasesClientTypes.SlaFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.ContactContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCasesClientTypes.ContactContent()
-        value.contactArn = try reader["contactArn"].readIfPresent() ?? ""
-        value.channel = try reader["channel"].readIfPresent() ?? ""
-        value.connectedToSystemTime = try reader["connectedToSystemTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
+    static func write(value: ConnectCasesClientTypes.SlaFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["status"].write(value.status)
     }
 }
 
-extension ConnectCasesClientTypes.RelatedItemInputContent {
+extension ConnectCasesClientTypes.SlaInputConfiguration {
 
-    static func write(value: ConnectCasesClientTypes.RelatedItemInputContent?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.SlaInputConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fieldId"].write(value.fieldId)
+        try writer["name"].write(value.name)
+        try writer["targetFieldValues"].writeList(value.targetFieldValues, memberWritingClosure: ConnectCasesClientTypes.FieldValueUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetSlaMinutes"].write(value.targetSlaMinutes)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension ConnectCasesClientTypes.SlaInputContent {
+
+    static func write(value: ConnectCasesClientTypes.SlaInputContent?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .comment(comment):
-                try writer["comment"].write(comment, with: ConnectCasesClientTypes.CommentContent.write(value:to:))
-            case let .contact(contact):
-                try writer["contact"].write(contact, with: ConnectCasesClientTypes.Contact.write(value:to:))
-            case let .file(file):
-                try writer["file"].write(file, with: ConnectCasesClientTypes.FileContent.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension ConnectCasesClientTypes.Contact {
-
-    static func write(value: ConnectCasesClientTypes.Contact?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["contactArn"].write(value.contactArn)
-    }
-}
-
-extension ConnectCasesClientTypes.CaseFilter {
-
-    static func write(value: ConnectCasesClientTypes.CaseFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .andall(andall):
-                try writer["andAll"].writeList(andall, memberWritingClosure: ConnectCasesClientTypes.CaseFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .field(field):
-                try writer["field"].write(field, with: ConnectCasesClientTypes.FieldFilter.write(value:to:))
-            case let .not(not):
-                try writer["not"].write(not, with: ConnectCasesClientTypes.CaseFilter.write(value:to:))
-            case let .orall(orall):
-                try writer["orAll"].writeList(orall, memberWritingClosure: ConnectCasesClientTypes.CaseFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension ConnectCasesClientTypes.FieldFilter {
-
-    static func write(value: ConnectCasesClientTypes.FieldFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .contains(contains):
-                try writer["contains"].write(contains, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
-            case let .equalto(equalto):
-                try writer["equalTo"].write(equalto, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
-            case let .greaterthan(greaterthan):
-                try writer["greaterThan"].write(greaterthan, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
-            case let .greaterthanorequalto(greaterthanorequalto):
-                try writer["greaterThanOrEqualTo"].write(greaterthanorequalto, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
-            case let .lessthan(lessthan):
-                try writer["lessThan"].write(lessthan, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
-            case let .lessthanorequalto(lessthanorequalto):
-                try writer["lessThanOrEqualTo"].write(lessthanorequalto, with: ConnectCasesClientTypes.FieldValue.write(value:to:))
+            case let .slainputconfiguration(slainputconfiguration):
+                try writer["slaInputConfiguration"].write(slainputconfiguration, with: ConnectCasesClientTypes.SlaInputConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
@@ -5205,45 +7455,116 @@ extension ConnectCasesClientTypes.Sort {
     }
 }
 
-extension ConnectCasesClientTypes.RelatedItemTypeFilter {
+extension ConnectCasesClientTypes.TagFilter {
 
-    static func write(value: ConnectCasesClientTypes.RelatedItemTypeFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.TagFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .comment(comment):
-                try writer["comment"].write(comment, with: ConnectCasesClientTypes.CommentFilter.write(value:to:))
-            case let .contact(contact):
-                try writer["contact"].write(contact, with: ConnectCasesClientTypes.ContactFilter.write(value:to:))
-            case let .file(file):
-                try writer["file"].write(file, with: ConnectCasesClientTypes.FileFilter.write(value:to:))
+            case let .equalto(equalto):
+                try writer["equalTo"].write(equalto, with: ConnectCasesClientTypes.TagValue.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 }
 
-extension ConnectCasesClientTypes.FileFilter {
+extension ConnectCasesClientTypes.TagPropagationConfiguration {
 
-    static func write(value: ConnectCasesClientTypes.FileFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.TagPropagationConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["fileArn"].write(value.fileArn)
+        try writer["resourceType"].write(value.resourceType)
+        try writer["tagMap"].writeMap(value.tagMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.TagPropagationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.TagPropagationConfiguration()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.tagMap = try reader["tagMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
     }
 }
 
-extension ConnectCasesClientTypes.CommentFilter {
+extension ConnectCasesClientTypes.TagValue {
 
-    static func write(value: ConnectCasesClientTypes.CommentFilter?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
+    static func write(value: ConnectCasesClientTypes.TagValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
     }
 }
 
-extension ConnectCasesClientTypes.ContactFilter {
+extension ConnectCasesClientTypes.TemplateRule {
 
-    static func write(value: ConnectCasesClientTypes.ContactFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCasesClientTypes.TemplateRule?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["channel"].writeList(value.channel, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["contactArn"].write(value.contactArn)
+        try writer["caseRuleId"].write(value.caseRuleId)
+        try writer["fieldId"].write(value.fieldId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.TemplateRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.TemplateRule()
+        value.caseRuleId = try reader["caseRuleId"].readIfPresent() ?? ""
+        value.fieldId = try reader["fieldId"].readIfPresent() ?? "NULL"
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.TemplateSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.TemplateSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.TemplateSummary()
+        value.templateId = try reader["templateId"].readIfPresent() ?? ""
+        value.templateArn = try reader["templateArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tagPropagationConfigurations = try reader["tagPropagationConfigurations"].readListIfPresent(memberReadingClosure: ConnectCasesClientTypes.TagPropagationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.TextAttributes {
+
+    static func write(value: ConnectCasesClientTypes.TextAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["isMultiline"].write(value.isMultiline)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.TextAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCasesClientTypes.TextAttributes()
+        value.isMultiline = try reader["isMultiline"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension ConnectCasesClientTypes.UserUnion {
+
+    static func write(value: ConnectCasesClientTypes.UserUnion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .customentity(customentity):
+                try writer["customEntity"].write(customentity)
+            case let .userarn(userarn):
+                try writer["userArn"].write(userarn)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCasesClientTypes.UserUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "userArn":
+                return .userarn(try reader["userArn"].read())
+            case "customEntity":
+                return .customentity(try reader["customEntity"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 

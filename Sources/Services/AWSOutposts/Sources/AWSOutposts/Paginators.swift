@@ -11,6 +11,37 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension OutpostsClient {
+    /// Paginate over `[GetOutpostBillingInformationOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetOutpostBillingInformationInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetOutpostBillingInformationOutput`
+    public func getOutpostBillingInformationPaginated(input: GetOutpostBillingInformationInput) -> ClientRuntime.PaginatorSequence<GetOutpostBillingInformationInput, GetOutpostBillingInformationOutput> {
+        return ClientRuntime.PaginatorSequence<GetOutpostBillingInformationInput, GetOutpostBillingInformationOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getOutpostBillingInformation(input:))
+    }
+}
+
+extension GetOutpostBillingInformationInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetOutpostBillingInformationInput {
+        return GetOutpostBillingInformationInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            outpostIdentifier: self.outpostIdentifier
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetOutpostBillingInformationInput, OperationStackOutput == GetOutpostBillingInformationOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getOutpostBillingInformationPaginated`
+    /// to access the nested member `[OutpostsClientTypes.Subscription]`
+    /// - Returns: `[OutpostsClientTypes.Subscription]`
+    public func subscriptions() async throws -> [OutpostsClientTypes.Subscription] {
+        return try await self.asyncCompactMap { item in item.subscriptions }
+    }
+}
+extension OutpostsClient {
     /// Paginate over `[GetOutpostInstanceTypesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -58,6 +89,7 @@ extension OutpostsClient {
 extension GetOutpostSupportedInstanceTypesInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> GetOutpostSupportedInstanceTypesInput {
         return GetOutpostSupportedInstanceTypesInput(
+            assetId: self.assetId,
             maxResults: self.maxResults,
             nextToken: token,
             orderId: self.orderId,
@@ -71,6 +103,41 @@ extension PaginatorSequence where OperationStackInput == GetOutpostSupportedInst
     /// - Returns: `[OutpostsClientTypes.InstanceTypeItem]`
     public func instanceTypes() async throws -> [OutpostsClientTypes.InstanceTypeItem] {
         return try await self.asyncCompactMap { item in item.instanceTypes }
+    }
+}
+extension OutpostsClient {
+    /// Paginate over `[ListAssetInstancesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAssetInstancesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAssetInstancesOutput`
+    public func listAssetInstancesPaginated(input: ListAssetInstancesInput) -> ClientRuntime.PaginatorSequence<ListAssetInstancesInput, ListAssetInstancesOutput> {
+        return ClientRuntime.PaginatorSequence<ListAssetInstancesInput, ListAssetInstancesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAssetInstances(input:))
+    }
+}
+
+extension ListAssetInstancesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAssetInstancesInput {
+        return ListAssetInstancesInput(
+            accountIdFilter: self.accountIdFilter,
+            assetIdFilter: self.assetIdFilter,
+            awsServiceFilter: self.awsServiceFilter,
+            instanceTypeFilter: self.instanceTypeFilter,
+            maxResults: self.maxResults,
+            nextToken: token,
+            outpostIdentifier: self.outpostIdentifier
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAssetInstancesInput, OperationStackOutput == ListAssetInstancesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAssetInstancesPaginated`
+    /// to access the nested member `[OutpostsClientTypes.AssetInstance]`
+    /// - Returns: `[OutpostsClientTypes.AssetInstance]`
+    public func assetInstances() async throws -> [OutpostsClientTypes.AssetInstance] {
+        return try await self.asyncCompactMap { item in item.assetInstances }
     }
 }
 extension OutpostsClient {
@@ -90,6 +157,7 @@ extension OutpostsClient {
 extension ListAssetsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> ListAssetsInput {
         return ListAssetsInput(
+            assetTypeFilter: self.assetTypeFilter,
             hostIdFilter: self.hostIdFilter,
             maxResults: self.maxResults,
             nextToken: token,
@@ -104,6 +172,38 @@ extension PaginatorSequence where OperationStackInput == ListAssetsInput, Operat
     /// - Returns: `[OutpostsClientTypes.AssetInfo]`
     public func assets() async throws -> [OutpostsClientTypes.AssetInfo] {
         return try await self.asyncCompactMap { item in item.assets }
+    }
+}
+extension OutpostsClient {
+    /// Paginate over `[ListBlockingInstancesForCapacityTaskOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListBlockingInstancesForCapacityTaskInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListBlockingInstancesForCapacityTaskOutput`
+    public func listBlockingInstancesForCapacityTaskPaginated(input: ListBlockingInstancesForCapacityTaskInput) -> ClientRuntime.PaginatorSequence<ListBlockingInstancesForCapacityTaskInput, ListBlockingInstancesForCapacityTaskOutput> {
+        return ClientRuntime.PaginatorSequence<ListBlockingInstancesForCapacityTaskInput, ListBlockingInstancesForCapacityTaskOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBlockingInstancesForCapacityTask(input:))
+    }
+}
+
+extension ListBlockingInstancesForCapacityTaskInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListBlockingInstancesForCapacityTaskInput {
+        return ListBlockingInstancesForCapacityTaskInput(
+            capacityTaskId: self.capacityTaskId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            outpostIdentifier: self.outpostIdentifier
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListBlockingInstancesForCapacityTaskInput, OperationStackOutput == ListBlockingInstancesForCapacityTaskOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listBlockingInstancesForCapacityTaskPaginated`
+    /// to access the nested member `[OutpostsClientTypes.BlockingInstance]`
+    /// - Returns: `[OutpostsClientTypes.BlockingInstance]`
+    public func blockingInstances() async throws -> [OutpostsClientTypes.BlockingInstance] {
+        return try await self.asyncCompactMap { item in item.blockingInstances }
     }
 }
 extension OutpostsClient {
@@ -172,6 +272,37 @@ extension PaginatorSequence where OperationStackInput == ListCatalogItemsInput, 
     }
 }
 extension OutpostsClient {
+    /// Paginate over `[ListOrderableInstanceTypesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListOrderableInstanceTypesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListOrderableInstanceTypesOutput`
+    public func listOrderableInstanceTypesPaginated(input: ListOrderableInstanceTypesInput) -> ClientRuntime.PaginatorSequence<ListOrderableInstanceTypesInput, ListOrderableInstanceTypesOutput> {
+        return ClientRuntime.PaginatorSequence<ListOrderableInstanceTypesInput, ListOrderableInstanceTypesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listOrderableInstanceTypes(input:))
+    }
+}
+
+extension ListOrderableInstanceTypesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListOrderableInstanceTypesInput {
+        return ListOrderableInstanceTypesInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            outpostGenerationFilter: self.outpostGenerationFilter
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListOrderableInstanceTypesInput, OperationStackOutput == ListOrderableInstanceTypesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listOrderableInstanceTypesPaginated`
+    /// to access the nested member `[OutpostsClientTypes.DetailedInstanceTypeItem]`
+    /// - Returns: `[OutpostsClientTypes.DetailedInstanceTypeItem]`
+    public func instanceTypes() async throws -> [OutpostsClientTypes.DetailedInstanceTypeItem] {
+        return try await self.asyncCompactMap { item in item.instanceTypes }
+    }
+}
+extension OutpostsClient {
     /// Paginate over `[ListOrdersOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -233,6 +364,36 @@ extension PaginatorSequence where OperationStackInput == ListOutpostsInput, Oper
     /// - Returns: `[OutpostsClientTypes.Outpost]`
     public func outposts() async throws -> [OutpostsClientTypes.Outpost] {
         return try await self.asyncCompactMap { item in item.outposts }
+    }
+}
+extension OutpostsClient {
+    /// Paginate over `[ListQuotesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListQuotesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListQuotesOutput`
+    public func listQuotesPaginated(input: ListQuotesInput) -> ClientRuntime.PaginatorSequence<ListQuotesInput, ListQuotesOutput> {
+        return ClientRuntime.PaginatorSequence<ListQuotesInput, ListQuotesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listQuotes(input:))
+    }
+}
+
+extension ListQuotesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListQuotesInput {
+        return ListQuotesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListQuotesInput, OperationStackOutput == ListQuotesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listQuotesPaginated`
+    /// to access the nested member `[OutpostsClientTypes.QuoteSummary]`
+    /// - Returns: `[OutpostsClientTypes.QuoteSummary]`
+    public func quotes() async throws -> [OutpostsClientTypes.QuoteSummary] {
+        return try await self.asyncCompactMap { item in item.quotes }
     }
 }
 extension OutpostsClient {

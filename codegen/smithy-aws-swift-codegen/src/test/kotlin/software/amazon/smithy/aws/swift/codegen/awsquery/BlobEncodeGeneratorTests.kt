@@ -18,7 +18,7 @@ class BlobEncodeGeneratorTests {
     @Test
     fun `001 encode blobs`() {
         val context = setupTests("awsquery/query-blobs.smithy", "aws.protocoltests.query#AwsQuery")
-        val contents = getFileContents(context.manifest, "Sources/Example/models/BlobInputParamsInput+Write.swift")
+        val contents = getFileContents(context.manifest, "Example/Sources/Example/models/BlobInputParamsInput+Write.swift")
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 extension BlobInputParamsInput {
@@ -38,7 +38,10 @@ extension BlobInputParamsInput {
         contents.shouldContainOnlyOnce(expectedContents)
     }
 
-    private fun setupTests(smithyFile: String, serviceShapeId: String): TestContext {
+    private fun setupTests(
+        smithyFile: String,
+        serviceShapeId: String,
+    ): TestContext {
         val context = executeDirectedCodegen(smithyFile, serviceShapeId, AwsQueryTrait.ID)
         val generator = AWSQueryProtocolGenerator()
         generator.generateCodableConformanceForNestedTypes(context.ctx)

@@ -24,15 +24,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// The user does not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -42,22 +42,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Updating or deleting a resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -67,22 +66,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error occurred during processing of the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -92,22 +90,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request references a resource which does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -117,22 +114,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request caused a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -142,22 +138,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -167,22 +162,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints set by the service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -192,14 +186,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -218,8 +211,7 @@ extension MedicalImagingClientTypes {
         public init(
             imageSetId: Swift.String? = nil,
             latestVersionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.imageSetId = imageSetId
             self.latestVersionId = latestVersionId
         }
@@ -236,8 +228,7 @@ extension MedicalImagingClientTypes {
 
         public init(
             copiableAttributes: Swift.String? = nil
-        )
-        {
+        ) {
             self.copiableAttributes = copiableAttributes
         }
     }
@@ -261,8 +252,7 @@ extension MedicalImagingClientTypes {
         public init(
             dicomCopies: MedicalImagingClientTypes.MetadataCopies? = nil,
             latestVersionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.dicomCopies = dicomCopies
             self.latestVersionId = latestVersionId
         }
@@ -282,8 +272,7 @@ extension MedicalImagingClientTypes {
         public init(
             destinationImageSet: MedicalImagingClientTypes.CopyDestinationImageSet? = nil,
             sourceImageSet: MedicalImagingClientTypes.CopySourceImageSetInformation? = nil
-        )
-        {
+        ) {
             self.destinationImageSet = destinationImageSet
             self.sourceImageSet = sourceImageSet
         }
@@ -297,8 +286,10 @@ public struct CopyImageSetInput: Swift.Sendable {
     /// The data store identifier.
     /// This member is required.
     public var datastoreId: Swift.String?
-    /// Setting this flag will force the CopyImageSet operation, even if Patient, Study, or Series level metadata are mismatched across the sourceImageSet and destinationImageSet.
+    /// Providing this parameter will force completion of the CopyImageSet operation, even if there are inconsistent Patient, Study, and/or Series level metadata elements between the sourceImageSet and destinationImageSet.
     public var force: Swift.Bool?
+    /// Providing this parameter will configure the CopyImageSet operation to promote the given image set to the primary DICOM hierarchy. If successful, a new primary image set ID will be returned as the destination image set.
+    public var promoteToPrimary: Swift.Bool?
     /// The source image set identifier.
     /// This member is required.
     public var sourceImageSetId: Swift.String?
@@ -307,12 +298,13 @@ public struct CopyImageSetInput: Swift.Sendable {
         copyImageSetInformation: MedicalImagingClientTypes.CopyImageSetInformation? = nil,
         datastoreId: Swift.String? = nil,
         force: Swift.Bool? = nil,
+        promoteToPrimary: Swift.Bool? = nil,
         sourceImageSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.copyImageSetInformation = copyImageSetInformation
         self.datastoreId = datastoreId
         self.force = force
+        self.promoteToPrimary = promoteToPrimary
         self.sourceImageSetId = sourceImageSetId
     }
 }
@@ -359,9 +351,13 @@ extension MedicalImagingClientTypes {
         case created
         case deleted
         case deleting
+        case imported
+        case importing
+        case importFailed
         case updated
         case updateFailed
         case updating
+        case updatingForStudyConsistency
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ImageSetWorkflowStatus] {
@@ -373,9 +369,13 @@ extension MedicalImagingClientTypes {
                 .created,
                 .deleted,
                 .deleting,
+                .imported,
+                .importing,
+                .importFailed,
                 .updated,
                 .updateFailed,
-                .updating
+                .updating,
+                .updatingForStudyConsistency
             ]
         }
 
@@ -393,9 +393,13 @@ extension MedicalImagingClientTypes {
             case .created: return "CREATED"
             case .deleted: return "DELETED"
             case .deleting: return "DELETING"
+            case .imported: return "IMPORTED"
+            case .importing: return "IMPORTING"
+            case .importFailed: return "IMPORT_FAILED"
             case .updated: return "UPDATED"
             case .updateFailed: return "UPDATE_FAILED"
             case .updating: return "UPDATING"
+            case .updatingForStudyConsistency: return "UPDATING_FOR_STUDY_CONSISTENCY"
             case let .sdkUnknown(s): return s
             }
         }
@@ -431,8 +435,7 @@ extension MedicalImagingClientTypes {
             imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus? = nil,
             latestVersionId: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.imageSetArn = imageSetArn
             self.imageSetId = imageSetId
@@ -473,8 +476,7 @@ extension MedicalImagingClientTypes {
             imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus? = nil,
             latestVersionId: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.imageSetArn = imageSetArn
             self.imageSetId = imageSetId
@@ -501,11 +503,39 @@ public struct CopyImageSetOutput: Swift.Sendable {
         datastoreId: Swift.String? = nil,
         destinationImageSetProperties: MedicalImagingClientTypes.CopyDestinationImageSetProperties? = nil,
         sourceImageSetProperties: MedicalImagingClientTypes.CopySourceImageSetProperties? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.destinationImageSetProperties = destinationImageSetProperties
         self.sourceImageSetProperties = sourceImageSetProperties
+    }
+}
+
+extension MedicalImagingClientTypes {
+
+    public enum LosslessStorageFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case htj2k
+        case jpeg2000Lossless
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LosslessStorageFormat] {
+            return [
+                .htj2k,
+                .jpeg2000Lossless
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .htj2k: return "HTJ2K"
+            case .jpeg2000Lossless: return "JPEG_2000_LOSSLESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -517,6 +547,10 @@ public struct CreateDatastoreInput: Swift.Sendable {
     public var datastoreName: Swift.String?
     /// The Amazon Resource Name (ARN) assigned to the Key Management Service (KMS) key for accessing encrypted data.
     public var kmsKeyArn: Swift.String?
+    /// The ARN of the authorizer's Lambda function.
+    public var lambdaAuthorizerArn: Swift.String?
+    /// The lossless storage format for the datastore.
+    public var losslessStorageFormat: MedicalImagingClientTypes.LosslessStorageFormat?
     /// The tags provided when creating a data store.
     public var tags: [Swift.String: Swift.String]?
 
@@ -524,12 +558,15 @@ public struct CreateDatastoreInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         datastoreName: Swift.String? = nil,
         kmsKeyArn: Swift.String? = nil,
+        lambdaAuthorizerArn: Swift.String? = nil,
+        losslessStorageFormat: MedicalImagingClientTypes.LosslessStorageFormat? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.datastoreName = datastoreName
         self.kmsKeyArn = kmsKeyArn
+        self.lambdaAuthorizerArn = lambdaAuthorizerArn
+        self.losslessStorageFormat = losslessStorageFormat
         self.tags = tags
     }
 }
@@ -583,8 +620,7 @@ public struct CreateDatastoreOutput: Swift.Sendable {
     public init(
         datastoreId: Swift.String? = nil,
         datastoreStatus: MedicalImagingClientTypes.DatastoreStatus? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.datastoreStatus = datastoreStatus
     }
@@ -597,8 +633,7 @@ public struct DeleteDatastoreInput: Swift.Sendable {
 
     public init(
         datastoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
     }
 }
@@ -614,8 +649,7 @@ public struct DeleteDatastoreOutput: Swift.Sendable {
     public init(
         datastoreId: Swift.String? = nil,
         datastoreStatus: MedicalImagingClientTypes.DatastoreStatus? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.datastoreStatus = datastoreStatus
     }
@@ -628,8 +662,7 @@ public struct GetDatastoreInput: Swift.Sendable {
 
     public init(
         datastoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
     }
 }
@@ -653,6 +686,10 @@ extension MedicalImagingClientTypes {
         public var datastoreStatus: MedicalImagingClientTypes.DatastoreStatus?
         /// The Amazon Resource Name (ARN) assigned to the Key Management Service (KMS) key for accessing encrypted data.
         public var kmsKeyArn: Swift.String?
+        /// The ARN of the authorizer's Lambda function.
+        public var lambdaAuthorizerArn: Swift.String?
+        /// The datastore's lossless storage format.
+        public var losslessStorageFormat: MedicalImagingClientTypes.LosslessStorageFormat?
         /// The timestamp when the data store was last updated.
         public var updatedAt: Foundation.Date?
 
@@ -663,15 +700,18 @@ extension MedicalImagingClientTypes {
             datastoreName: Swift.String? = nil,
             datastoreStatus: MedicalImagingClientTypes.DatastoreStatus? = nil,
             kmsKeyArn: Swift.String? = nil,
+            lambdaAuthorizerArn: Swift.String? = nil,
+            losslessStorageFormat: MedicalImagingClientTypes.LosslessStorageFormat? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.datastoreArn = datastoreArn
             self.datastoreId = datastoreId
             self.datastoreName = datastoreName
             self.datastoreStatus = datastoreStatus
             self.kmsKeyArn = kmsKeyArn
+            self.lambdaAuthorizerArn = lambdaAuthorizerArn
+            self.losslessStorageFormat = losslessStorageFormat
             self.updatedAt = updatedAt
         }
     }
@@ -684,8 +724,7 @@ public struct GetDatastoreOutput: Swift.Sendable {
 
     public init(
         datastoreProperties: MedicalImagingClientTypes.DatastoreProperties? = nil
-    )
-    {
+    ) {
         self.datastoreProperties = datastoreProperties
     }
 }
@@ -702,8 +741,7 @@ public struct ListDatastoresInput: Swift.Sendable {
         datastoreStatus: MedicalImagingClientTypes.DatastoreStatus? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreStatus = datastoreStatus
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -737,8 +775,7 @@ extension MedicalImagingClientTypes {
             datastoreName: Swift.String? = nil,
             datastoreStatus: MedicalImagingClientTypes.DatastoreStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.datastoreArn = datastoreArn
             self.datastoreId = datastoreId
@@ -758,8 +795,7 @@ public struct ListDatastoresOutput: Swift.Sendable {
     public init(
         datastoreSummaries: [MedicalImagingClientTypes.DatastoreSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreSummaries = datastoreSummaries
         self.nextToken = nextToken
     }
@@ -776,8 +812,7 @@ public struct DeleteImageSetInput: Swift.Sendable {
     public init(
         datastoreId: Swift.String? = nil,
         imageSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.imageSetId = imageSetId
     }
@@ -802,8 +837,7 @@ public struct DeleteImageSetOutput: Swift.Sendable {
         imageSetId: Swift.String? = nil,
         imageSetState: MedicalImagingClientTypes.ImageSetState? = nil,
         imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.imageSetId = imageSetId
         self.imageSetState = imageSetState
@@ -822,10 +856,65 @@ public struct GetDICOMImportJobInput: Swift.Sendable {
     public init(
         datastoreId: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.jobId = jobId
+    }
+}
+
+extension MedicalImagingClientTypes {
+
+    /// Maps DCM files to their metadata.
+    public struct DicomMetadataMapping: Swift.Sendable {
+        /// The path to the JSON metadata file relative to inputS3Uri.
+        /// This member is required.
+        public var metadataFilePath: Swift.String?
+        /// The Series Instance UID that identifies the series. This parameter is optional because the mapping might be at the study level.
+        public var seriesInstanceUID: Swift.String?
+        /// The Study Instance UID that identifies the study.
+        /// This member is required.
+        public var studyInstanceUID: Swift.String?
+
+        public init(
+            metadataFilePath: Swift.String? = nil,
+            seriesInstanceUID: Swift.String? = nil,
+            studyInstanceUID: Swift.String? = nil
+        ) {
+            self.metadataFilePath = metadataFilePath
+            self.seriesInstanceUID = seriesInstanceUID
+            self.studyInstanceUID = studyInstanceUID
+        }
+    }
+}
+
+extension MedicalImagingClientTypes.DicomMetadataMapping: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DicomMetadataMapping(metadataFilePath: \(Swift.String(describing: metadataFilePath)), seriesInstanceUID: \"CONTENT_REDACTED\", studyInstanceUID: \"CONTENT_REDACTED\")"}
+}
+
+extension MedicalImagingClientTypes {
+
+    /// The configuration parameters that are specific to DICOM JSON metadata import operations.
+    public struct DicomJsonMetadataImportConfiguration: Swift.Sendable {
+        /// Maps DCM files to their metadata.
+        /// This member is required.
+        public var dicomMetadataMappings: [MedicalImagingClientTypes.DicomMetadataMapping]?
+
+        public init(
+            dicomMetadataMappings: [MedicalImagingClientTypes.DicomMetadataMapping]? = nil
+        ) {
+            self.dicomMetadataMappings = dicomMetadataMappings
+        }
+    }
+}
+
+extension MedicalImagingClientTypes {
+
+    /// The configuration options for different types of import operations.
+    public enum ImportConfiguration: Swift.Sendable {
+        /// The configuration parameters that are specific to DICOM JSON metadata import operations.
+        case dicomjsonmetadataimportconfiguration(MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -876,6 +965,8 @@ extension MedicalImagingClientTypes {
         public var datastoreId: Swift.String?
         /// The timestamp for when the import job was ended.
         public var endedAt: Foundation.Date?
+        /// The object containing DicomJsonMetadataImportConfiguration.
+        public var importConfiguration: MedicalImagingClientTypes.ImportConfiguration?
         /// The input prefix path for the S3 bucket that contains the DICOM P10 files to be imported.
         /// This member is required.
         public var inputS3Uri: Swift.String?
@@ -900,6 +991,7 @@ extension MedicalImagingClientTypes {
             dataAccessRoleArn: Swift.String? = nil,
             datastoreId: Swift.String? = nil,
             endedAt: Foundation.Date? = nil,
+            importConfiguration: MedicalImagingClientTypes.ImportConfiguration? = nil,
             inputS3Uri: Swift.String? = nil,
             jobId: Swift.String? = nil,
             jobName: Swift.String? = nil,
@@ -907,11 +999,11 @@ extension MedicalImagingClientTypes {
             message: Swift.String? = nil,
             outputS3Uri: Swift.String? = nil,
             submittedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.dataAccessRoleArn = dataAccessRoleArn
             self.datastoreId = datastoreId
             self.endedAt = endedAt
+            self.importConfiguration = importConfiguration
             self.inputS3Uri = inputS3Uri
             self.jobId = jobId
             self.jobName = jobName
@@ -930,9 +1022,56 @@ public struct GetDICOMImportJobOutput: Swift.Sendable {
 
     public init(
         jobProperties: MedicalImagingClientTypes.DICOMImportJobProperties? = nil
-    )
-    {
+    ) {
         self.jobProperties = jobProperties
+    }
+}
+
+/// The request is invalid or malformed.
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "BadRequestException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request content type or accept header is not supported.
+public struct NotAcceptableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "NotAcceptableException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
@@ -946,8 +1085,7 @@ extension MedicalImagingClientTypes {
 
         public init(
             imageFrameId: Swift.String? = nil
-        )
-        {
+        ) {
             self.imageFrameId = imageFrameId
         }
     }
@@ -968,8 +1106,7 @@ public struct GetImageFrameInput: Swift.Sendable {
         datastoreId: Swift.String? = nil,
         imageFrameInformation: MedicalImagingClientTypes.ImageFrameInformation? = nil,
         imageSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.imageFrameInformation = imageFrameInformation
         self.imageSetId = imageSetId
@@ -978,6 +1115,45 @@ public struct GetImageFrameInput: Swift.Sendable {
 
 public struct GetImageFrameOutput: Swift.Sendable {
     /// The format in which the image frame information is returned to the customer. Default is application/octet-stream.
+    ///
+    /// * If the stored transfer syntax is 1.2.840.10008.1.2.1, the returned contentType is application/octet-stream.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is 1.2.840.10008.1.2.4.50, the returned contentType is image/jpeg.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is 1.2.840.10008.1.2.4.91, the returned contentType is image/j2c.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is MPEG2, 1.2.840.10008.1.2.4.100, 1.2.840.10008.1.2.4.100.1, 1.2.840.10008.1.2.4.101, or 1.2.840.10008.1.2.4.101.1, the returned contentType is video/mpeg.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is MPEG-4 AVC/H.264, UID 1.2.840.10008.1.2.4.102, 1.2.840.10008.1.2.4.102.1, 1.2.840.10008.1.2.4.103, 1.2.840.10008.1.2.4.103.1, 1.2.840.10008.1.2.4.104, 1.2.840.10008.1.2.4.104.1, 1.2.840.10008.1.2.4.105, 1.2.840.10008.1.2.4.105.1, 1.2.840.10008.1.2.4.106, or 1.2.840.10008.1.2.4.106.1, the returned contentType is video/mp4.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is HEVC/H.265, UID 1.2.840.10008.1.2.4.107 or 1.2.840.10008.1.2.4.108, the returned contentType is video/H256.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is 1.2.840.10008.1.2.4.202 or if the stored transfer syntax is missing, the returned contentType is image/jph.
+    ///
+    ///
+    ///
+    ///
+    /// * If the stored transfer syntax is 1.2.840.10008.1.2.4.203, the returned contentType is image/jphc.
+    ///
+    /// * If the stored transfer syntax is 1.2.840.10008.1.2.4.112 the returned contentType is image/jxl.
     public var contentType: Swift.String?
     /// The blob containing the aggregated image frame information.
     /// This member is required.
@@ -986,8 +1162,7 @@ public struct GetImageFrameOutput: Swift.Sendable {
     public init(
         contentType: Swift.String? = nil,
         imageFrameBlob: Smithy.ByteStream? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.imageFrameBlob = imageFrameBlob
     }
@@ -1007,8 +1182,7 @@ public struct GetImageSetInput: Swift.Sendable {
         datastoreId: Swift.String? = nil,
         imageSetId: Swift.String? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.imageSetId = imageSetId
         self.versionId = versionId
@@ -1019,14 +1193,45 @@ extension MedicalImagingClientTypes {
 
     /// Specifies the overrides used in image set modification calls to CopyImageSet and UpdateImageSetMetadata.
     public struct Overrides: Swift.Sendable {
-        /// Setting this flag will force the CopyImageSet and UpdateImageSetMetadata operations, even if Patient, Study, or Series level metadata are mismatched.
+        /// Providing this parameter will force completion of the CopyImageSet and UpdateImageSetMetadata actions, even if metadata is inconsistent at the Patient, Study, and/or Series levels.
         public var forced: Swift.Bool?
 
         public init(
             forced: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.forced = forced
+        }
+    }
+}
+
+extension MedicalImagingClientTypes {
+
+    /// Storage tier for image sets
+    public enum StorageTier: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Archive instant access storage tier for image sets that are accessed infrequently
+        case archiveInstantAccess
+        /// Frequent access storage tier for image sets that are accessed regularly
+        case frequentAccess
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StorageTier] {
+            return [
+                .archiveInstantAccess,
+                .frequentAccess
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .archiveInstantAccess: return "ARCHIVE_INSTANT_ACCESS"
+            case .frequentAccess: return "FREQUENT_ACCESS"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1049,10 +1254,16 @@ public struct GetImageSetOutput: Swift.Sendable {
     public var imageSetState: MedicalImagingClientTypes.ImageSetState?
     /// The image set workflow status.
     public var imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus?
+    /// The flag to determine whether the image set is primary or not.
+    public var isPrimary: Swift.Bool?
+    /// When the image set was last accessed.
+    public var lastAccessedAt: Foundation.Date?
     /// The error message thrown if an image set action fails.
     public var message: Swift.String?
     /// This object contains the details of any overrides used while creating a specific image set version. If an image set was copied or updated using the force flag, this object will contain the forced flag.
     public var overrides: MedicalImagingClientTypes.Overrides?
+    /// The storage tier of the image set.
+    public var storageTier: MedicalImagingClientTypes.StorageTier?
     /// The timestamp when image set properties were updated.
     public var updatedAt: Foundation.Date?
     /// The image set version identifier.
@@ -1067,12 +1278,14 @@ public struct GetImageSetOutput: Swift.Sendable {
         imageSetId: Swift.String? = nil,
         imageSetState: MedicalImagingClientTypes.ImageSetState? = nil,
         imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus? = nil,
+        isPrimary: Swift.Bool? = nil,
+        lastAccessedAt: Foundation.Date? = nil,
         message: Swift.String? = nil,
         overrides: MedicalImagingClientTypes.Overrides? = nil,
+        storageTier: MedicalImagingClientTypes.StorageTier? = nil,
         updatedAt: Foundation.Date? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.datastoreId = datastoreId
         self.deletedAt = deletedAt
@@ -1080,8 +1293,11 @@ public struct GetImageSetOutput: Swift.Sendable {
         self.imageSetId = imageSetId
         self.imageSetState = imageSetState
         self.imageSetWorkflowStatus = imageSetWorkflowStatus
+        self.isPrimary = isPrimary
+        self.lastAccessedAt = lastAccessedAt
         self.message = message
         self.overrides = overrides
+        self.storageTier = storageTier
         self.updatedAt = updatedAt
         self.versionId = versionId
     }
@@ -1101,8 +1317,7 @@ public struct GetImageSetMetadataInput: Swift.Sendable {
         datastoreId: Swift.String? = nil,
         imageSetId: Swift.String? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.imageSetId = imageSetId
         self.versionId = versionId
@@ -1122,8 +1337,7 @@ public struct GetImageSetMetadataOutput: Swift.Sendable {
         contentEncoding: Swift.String? = nil,
         contentType: Swift.String? = nil,
         imageSetMetadataBlob: Smithy.ByteStream? = nil
-    )
-    {
+    ) {
         self.contentEncoding = contentEncoding
         self.contentType = contentType
         self.imageSetMetadataBlob = imageSetMetadataBlob
@@ -1146,8 +1360,7 @@ public struct ListDICOMImportJobsInput: Swift.Sendable {
         jobStatus: MedicalImagingClientTypes.JobStatus? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.jobStatus = jobStatus
         self.maxResults = maxResults
@@ -1189,8 +1402,7 @@ extension MedicalImagingClientTypes {
             jobStatus: MedicalImagingClientTypes.JobStatus? = nil,
             message: Swift.String? = nil,
             submittedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.dataAccessRoleArn = dataAccessRoleArn
             self.datastoreId = datastoreId
             self.endedAt = endedAt
@@ -1213,8 +1425,7 @@ public struct ListDICOMImportJobsOutput: Swift.Sendable {
     public init(
         jobSummaries: [MedicalImagingClientTypes.DICOMImportJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobSummaries = jobSummaries
         self.nextToken = nextToken
     }
@@ -1237,8 +1448,7 @@ public struct ListImageSetVersionsInput: Swift.Sendable {
         imageSetId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.imageSetId = imageSetId
         self.maxResults = maxResults
@@ -1262,6 +1472,8 @@ extension MedicalImagingClientTypes {
         public var imageSetState: MedicalImagingClientTypes.ImageSetState?
         /// The image set workflow status.
         public var imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus?
+        /// The flag to determine whether the image set is primary or not.
+        public var isPrimary: Swift.Bool?
         /// The error message thrown if an image set action fails.
         public var message: Swift.String?
         /// Contains details on overrides used when creating the returned version of an image set. For example, if forced exists, the forced flag was used when creating the image set.
@@ -1278,17 +1490,18 @@ extension MedicalImagingClientTypes {
             imageSetId: Swift.String? = nil,
             imageSetState: MedicalImagingClientTypes.ImageSetState? = nil,
             imageSetWorkflowStatus: MedicalImagingClientTypes.ImageSetWorkflowStatus? = nil,
+            isPrimary: Swift.Bool? = nil,
             message: Swift.String? = nil,
             overrides: MedicalImagingClientTypes.Overrides? = nil,
             updatedAt: Foundation.Date? = nil,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.deletedAt = deletedAt
             self.imageSetId = imageSetId
             self.imageSetState = imageSetState
             self.imageSetWorkflowStatus = imageSetWorkflowStatus
+            self.isPrimary = isPrimary
             self.message = message
             self.overrides = overrides
             self.updatedAt = updatedAt
@@ -1307,8 +1520,7 @@ public struct ListImageSetVersionsOutput: Swift.Sendable {
     public init(
         imageSetPropertiesList: [MedicalImagingClientTypes.ImageSetProperties]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.imageSetPropertiesList = imageSetPropertiesList
         self.nextToken = nextToken
     }
@@ -1321,8 +1533,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1334,8 +1545,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1382,8 +1592,7 @@ extension MedicalImagingClientTypes {
         public init(
             dicomStudyDate: Swift.String? = nil,
             dicomStudyTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.dicomStudyDate = dicomStudyDate
             self.dicomStudyTime = dicomStudyTime
         }
@@ -1415,6 +1624,8 @@ extension MedicalImagingClientTypes {
         case updatedat(Foundation.Date)
         /// The aggregated structure containing DICOM study date and study time for search.
         case dicomstudydateandtime(MedicalImagingClientTypes.DICOMStudyDateAndTime)
+        /// The primary image set flag provided for search.
+        case isprimary(Swift.Bool)
         case sdkUnknown(Swift.String)
     }
 }
@@ -1433,8 +1644,7 @@ extension MedicalImagingClientTypes {
         public init(
             `operator`: MedicalImagingClientTypes.Operator? = nil,
             values: [MedicalImagingClientTypes.SearchByAttributeValue]? = nil
-        )
-        {
+        ) {
             self.`operator` = `operator`
             self.values = values
         }
@@ -1516,8 +1726,7 @@ extension MedicalImagingClientTypes {
         public init(
             sortField: MedicalImagingClientTypes.SortField? = nil,
             sortOrder: MedicalImagingClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortField = sortField
             self.sortOrder = sortOrder
         }
@@ -1536,8 +1745,7 @@ extension MedicalImagingClientTypes {
         public init(
             filters: [MedicalImagingClientTypes.SearchFilter]? = nil,
             sort: MedicalImagingClientTypes.Sort? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.sort = sort
         }
@@ -1566,8 +1774,7 @@ public struct SearchImageSetsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         searchCriteria: MedicalImagingClientTypes.SearchCriteria? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1634,8 +1841,7 @@ extension MedicalImagingClientTypes {
             dicomStudyId: Swift.String? = nil,
             dicomStudyInstanceUID: Swift.String? = nil,
             dicomStudyTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.dicomAccessionNumber = dicomAccessionNumber
             self.dicomNumberOfStudyRelatedInstances = dicomNumberOfStudyRelatedInstances
             self.dicomNumberOfStudyRelatedSeries = dicomNumberOfStudyRelatedSeries
@@ -1672,6 +1878,12 @@ extension MedicalImagingClientTypes {
         /// The image set identifier.
         /// This member is required.
         public var imageSetId: Swift.String?
+        /// The flag to determine whether the image set is primary or not.
+        public var isPrimary: Swift.Bool?
+        /// When the image set was last accessed.
+        public var lastAccessedAt: Foundation.Date?
+        /// The image set's storage tier.
+        public var storageTier: MedicalImagingClientTypes.StorageTier?
         /// The time an image set was last updated.
         public var updatedAt: Foundation.Date?
         /// The image set version.
@@ -1681,13 +1893,18 @@ extension MedicalImagingClientTypes {
             createdAt: Foundation.Date? = nil,
             dicomTags: MedicalImagingClientTypes.DICOMTags? = nil,
             imageSetId: Swift.String? = nil,
+            isPrimary: Swift.Bool? = nil,
+            lastAccessedAt: Foundation.Date? = nil,
+            storageTier: MedicalImagingClientTypes.StorageTier? = nil,
             updatedAt: Foundation.Date? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.dicomTags = dicomTags
             self.imageSetId = imageSetId
+            self.isPrimary = isPrimary
+            self.lastAccessedAt = lastAccessedAt
+            self.storageTier = storageTier
             self.updatedAt = updatedAt
             self.version = version
         }
@@ -1707,8 +1924,7 @@ public struct SearchImageSetsOutput: Swift.Sendable {
         imageSetsMetadataSummaries: [MedicalImagingClientTypes.ImageSetsMetadataSummary]? = nil,
         nextToken: Swift.String? = nil,
         sort: MedicalImagingClientTypes.Sort? = nil
-    )
-    {
+    ) {
         self.imageSetsMetadataSummaries = imageSetsMetadataSummaries
         self.nextToken = nextToken
         self.sort = sort
@@ -1725,6 +1941,8 @@ public struct StartDICOMImportJobInput: Swift.Sendable {
     /// The data store identifier.
     /// This member is required.
     public var datastoreId: Swift.String?
+    /// The import configuration for the import job.
+    public var importConfiguration: MedicalImagingClientTypes.ImportConfiguration?
     /// The account ID of the source S3 bucket owner.
     public var inputOwnerAccountId: Swift.String?
     /// The input prefix path for the S3 bucket that contains the DICOM files to be imported.
@@ -1740,15 +1958,16 @@ public struct StartDICOMImportJobInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         dataAccessRoleArn: Swift.String? = nil,
         datastoreId: Swift.String? = nil,
+        importConfiguration: MedicalImagingClientTypes.ImportConfiguration? = nil,
         inputOwnerAccountId: Swift.String? = nil,
         inputS3Uri: Swift.String? = nil,
         jobName: Swift.String? = nil,
         outputS3Uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.dataAccessRoleArn = dataAccessRoleArn
         self.datastoreId = datastoreId
+        self.importConfiguration = importConfiguration
         self.inputOwnerAccountId = inputOwnerAccountId
         self.inputS3Uri = inputS3Uri
         self.jobName = jobName
@@ -1775,8 +1994,7 @@ public struct StartDICOMImportJobOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         jobStatus: MedicalImagingClientTypes.JobStatus? = nil,
         submittedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.jobId = jobId
         self.jobStatus = jobStatus
@@ -1795,8 +2013,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1818,8 +2035,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1842,8 +2058,7 @@ extension MedicalImagingClientTypes {
         public init(
             removableAttributes: Foundation.Data? = nil,
             updatableAttributes: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.removableAttributes = removableAttributes
             self.updatableAttributes = updatableAttributes
         }
@@ -1880,6 +2095,8 @@ public struct UpdateImageSetMetadataInput: Swift.Sendable {
     /// The image set identifier.
     /// This member is required.
     public var imageSetId: Swift.String?
+    /// Flag to apply the metadata updates to all image sets in the same Study as the requested image set ID.
+    public var includeStudyImageSets: Swift.Bool?
     /// The latest image set version identifier.
     /// This member is required.
     public var latestVersionId: Swift.String?
@@ -1891,13 +2108,14 @@ public struct UpdateImageSetMetadataInput: Swift.Sendable {
         datastoreId: Swift.String? = nil,
         force: Swift.Bool? = nil,
         imageSetId: Swift.String? = nil,
+        includeStudyImageSets: Swift.Bool? = nil,
         latestVersionId: Swift.String? = nil,
         updateImageSetMetadataUpdates: MedicalImagingClientTypes.MetadataUpdates? = nil
-    )
-    {
+    ) {
         self.datastoreId = datastoreId
         self.force = force
         self.imageSetId = imageSetId
+        self.includeStudyImageSets = includeStudyImageSets
         self.latestVersionId = latestVersionId
         self.updateImageSetMetadataUpdates = updateImageSetMetadataUpdates
     }
@@ -1934,8 +2152,7 @@ public struct UpdateImageSetMetadataOutput: Swift.Sendable {
         latestVersionId: Swift.String? = nil,
         message: Swift.String? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.datastoreId = datastoreId
         self.imageSetId = imageSetId
@@ -1967,6 +2184,10 @@ extension CopyImageSetInput {
         if let force = value.force {
             let forceQueryItem = Smithy.URIQueryItem(name: "force".urlPercentEncoding(), value: Swift.String(force).urlPercentEncoding())
             items.append(forceQueryItem)
+        }
+        if let promoteToPrimary = value.promoteToPrimary {
+            let promoteToPrimaryQueryItem = Smithy.URIQueryItem(name: "promoteToPrimary".urlPercentEncoding(), value: Swift.String(promoteToPrimary).urlPercentEncoding())
+            items.append(promoteToPrimaryQueryItem)
         }
         return items
     }
@@ -2273,6 +2494,10 @@ extension UpdateImageSetMetadataInput {
 
     static func queryItemProvider(_ value: UpdateImageSetMetadataInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let includeStudyImageSets = value.includeStudyImageSets {
+            let includeStudyImageSetsQueryItem = Smithy.URIQueryItem(name: "includeStudyImageSets".urlPercentEncoding(), value: Swift.String(includeStudyImageSets).urlPercentEncoding())
+            items.append(includeStudyImageSetsQueryItem)
+        }
         guard let latestVersionId = value.latestVersionId else {
             let message = "Creating a URL Query Item failed. latestVersionId is required and must not be nil."
             throw Smithy.ClientError.unknownError(message)
@@ -2302,6 +2527,8 @@ extension CreateDatastoreInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["datastoreName"].write(value.datastoreName)
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["lambdaAuthorizerArn"].write(value.lambdaAuthorizerArn)
+        try writer["losslessStorageFormat"].write(value.losslessStorageFormat)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -2328,6 +2555,7 @@ extension StartDICOMImportJobInput {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
         try writer["dataAccessRoleArn"].write(value.dataAccessRoleArn)
+        try writer["importConfiguration"].write(value.importConfiguration, with: MedicalImagingClientTypes.ImportConfiguration.write(value:to:))
         try writer["inputOwnerAccountId"].write(value.inputOwnerAccountId)
         try writer["inputS3Uri"].write(value.inputS3Uri)
         try writer["jobName"].write(value.jobName)
@@ -2463,8 +2691,11 @@ extension GetImageSetOutput {
         value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
         value.imageSetState = try reader["imageSetState"].readIfPresent() ?? .sdkUnknown("")
         value.imageSetWorkflowStatus = try reader["imageSetWorkflowStatus"].readIfPresent()
+        value.isPrimary = try reader["isPrimary"].readIfPresent()
+        value.lastAccessedAt = try reader["lastAccessedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.message = try reader["message"].readIfPresent()
         value.overrides = try reader["overrides"].readIfPresent(with: MedicalImagingClientTypes.Overrides.read(from:))
+        value.storageTier = try reader["storageTier"].readIfPresent()
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.versionId = try reader["versionId"].readIfPresent() ?? ""
         return value
@@ -2611,7 +2842,7 @@ enum CopyImageSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2631,12 +2862,13 @@ enum CreateDatastoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -2650,7 +2882,7 @@ enum DeleteDatastoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2669,7 +2901,7 @@ enum DeleteImageSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2688,7 +2920,7 @@ enum GetDatastoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2706,7 +2938,7 @@ enum GetDICOMImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2725,12 +2957,14 @@ enum GetImageFrameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotAcceptableException": return try NotAcceptableException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -2744,7 +2978,7 @@ enum GetImageSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2763,7 +2997,7 @@ enum GetImageSetMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2782,7 +3016,7 @@ enum ListDatastoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2799,7 +3033,7 @@ enum ListDICOMImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2818,7 +3052,7 @@ enum ListImageSetVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2837,7 +3071,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2855,7 +3089,7 @@ enum SearchImageSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2874,7 +3108,7 @@ enum StartDICOMImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2894,7 +3128,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2912,7 +3146,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2930,7 +3164,7 @@ enum UpdateImageSetMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2945,87 +3179,9 @@ enum UpdateImageSetMetadataOutputError {
     }
 }
 
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3036,11 +3192,124 @@ extension AccessDeniedException {
     }
 }
 
-extension MedicalImagingClientTypes.CopySourceImageSetProperties {
+extension ConflictException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.CopySourceImageSetProperties {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NotAcceptableException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotAcceptableException {
+        let reader = baseError.errorBodyReader
+        var value = NotAcceptableException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MedicalImagingClientTypes.CopyDestinationImageSet {
+
+    static func write(value: MedicalImagingClientTypes.CopyDestinationImageSet?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["imageSetId"].write(value.imageSetId)
+        try writer["latestVersionId"].write(value.latestVersionId)
+    }
+}
+
+extension MedicalImagingClientTypes.CopyDestinationImageSetProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.CopyDestinationImageSetProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.CopySourceImageSetProperties()
+        var value = MedicalImagingClientTypes.CopyDestinationImageSetProperties()
         value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
         value.latestVersionId = try reader["latestVersionId"].readIfPresent() ?? ""
         value.imageSetState = try reader["imageSetState"].readIfPresent()
@@ -3052,11 +3321,29 @@ extension MedicalImagingClientTypes.CopySourceImageSetProperties {
     }
 }
 
-extension MedicalImagingClientTypes.CopyDestinationImageSetProperties {
+extension MedicalImagingClientTypes.CopyImageSetInformation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.CopyDestinationImageSetProperties {
+    static func write(value: MedicalImagingClientTypes.CopyImageSetInformation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationImageSet"].write(value.destinationImageSet, with: MedicalImagingClientTypes.CopyDestinationImageSet.write(value:to:))
+        try writer["sourceImageSet"].write(value.sourceImageSet, with: MedicalImagingClientTypes.CopySourceImageSetInformation.write(value:to:))
+    }
+}
+
+extension MedicalImagingClientTypes.CopySourceImageSetInformation {
+
+    static func write(value: MedicalImagingClientTypes.CopySourceImageSetInformation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DICOMCopies"].write(value.dicomCopies, with: MedicalImagingClientTypes.MetadataCopies.write(value:to:))
+        try writer["latestVersionId"].write(value.latestVersionId)
+    }
+}
+
+extension MedicalImagingClientTypes.CopySourceImageSetProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.CopySourceImageSetProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.CopyDestinationImageSetProperties()
+        var value = MedicalImagingClientTypes.CopySourceImageSetProperties()
         value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
         value.latestVersionId = try reader["latestVersionId"].readIfPresent() ?? ""
         value.imageSetState = try reader["imageSetState"].readIfPresent()
@@ -3077,6 +3364,23 @@ extension MedicalImagingClientTypes.DatastoreProperties {
         value.datastoreName = try reader["datastoreName"].readIfPresent() ?? ""
         value.datastoreStatus = try reader["datastoreStatus"].readIfPresent() ?? .sdkUnknown("")
         value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        value.lambdaAuthorizerArn = try reader["lambdaAuthorizerArn"].readIfPresent()
+        value.losslessStorageFormat = try reader["losslessStorageFormat"].readIfPresent()
+        value.datastoreArn = try reader["datastoreArn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension MedicalImagingClientTypes.DatastoreSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.DatastoreSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MedicalImagingClientTypes.DatastoreSummary()
+        value.datastoreId = try reader["datastoreId"].readIfPresent() ?? ""
+        value.datastoreName = try reader["datastoreName"].readIfPresent() ?? ""
+        value.datastoreStatus = try reader["datastoreStatus"].readIfPresent() ?? .sdkUnknown("")
         value.datastoreArn = try reader["datastoreArn"].readIfPresent()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -3099,31 +3403,7 @@ extension MedicalImagingClientTypes.DICOMImportJobProperties {
         value.inputS3Uri = try reader["inputS3Uri"].readIfPresent() ?? ""
         value.outputS3Uri = try reader["outputS3Uri"].readIfPresent() ?? ""
         value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension MedicalImagingClientTypes.Overrides {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.Overrides {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.Overrides()
-        value.forced = try reader["forced"].readIfPresent()
-        return value
-    }
-}
-
-extension MedicalImagingClientTypes.DatastoreSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.DatastoreSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.DatastoreSummary()
-        value.datastoreId = try reader["datastoreId"].readIfPresent() ?? ""
-        value.datastoreName = try reader["datastoreName"].readIfPresent() ?? ""
-        value.datastoreStatus = try reader["datastoreStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.datastoreArn = try reader["datastoreArn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.importConfiguration = try reader["importConfiguration"].readIfPresent(with: MedicalImagingClientTypes.ImportConfiguration.read(from:))
         return value
     }
 }
@@ -3145,35 +3425,46 @@ extension MedicalImagingClientTypes.DICOMImportJobSummary {
     }
 }
 
-extension MedicalImagingClientTypes.ImageSetProperties {
+extension MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.ImageSetProperties {
+    static func write(value: MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dicomMetadataMappings"].writeList(value.dicomMetadataMappings, memberWritingClosure: MedicalImagingClientTypes.DicomMetadataMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.ImageSetProperties()
-        value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
-        value.versionId = try reader["versionId"].readIfPresent() ?? ""
-        value.imageSetState = try reader["imageSetState"].readIfPresent() ?? .sdkUnknown("")
-        value.imageSetWorkflowStatus = try reader["ImageSetWorkflowStatus"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.deletedAt = try reader["deletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.message = try reader["message"].readIfPresent()
-        value.overrides = try reader["overrides"].readIfPresent(with: MedicalImagingClientTypes.Overrides.read(from:))
+        var value = MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration()
+        value.dicomMetadataMappings = try reader["dicomMetadataMappings"].readListIfPresent(memberReadingClosure: MedicalImagingClientTypes.DicomMetadataMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension MedicalImagingClientTypes.ImageSetsMetadataSummary {
+extension MedicalImagingClientTypes.DicomMetadataMapping {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.ImageSetsMetadataSummary {
+    static func write(value: MedicalImagingClientTypes.DicomMetadataMapping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["metadataFilePath"].write(value.metadataFilePath)
+        try writer["seriesInstanceUID"].write(value.seriesInstanceUID)
+        try writer["studyInstanceUID"].write(value.studyInstanceUID)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.DicomMetadataMapping {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.ImageSetsMetadataSummary()
-        value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
-        value.version = try reader["version"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.dicomTags = try reader["DICOMTags"].readIfPresent(with: MedicalImagingClientTypes.DICOMTags.read(from:))
+        var value = MedicalImagingClientTypes.DicomMetadataMapping()
+        value.studyInstanceUID = try reader["studyInstanceUID"].readIfPresent() ?? ""
+        value.seriesInstanceUID = try reader["seriesInstanceUID"].readIfPresent()
+        value.metadataFilePath = try reader["metadataFilePath"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension MedicalImagingClientTypes.DICOMStudyDateAndTime {
+
+    static func write(value: MedicalImagingClientTypes.DICOMStudyDateAndTime?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DICOMStudyDate"].write(value.dicomStudyDate)
+        try writer["DICOMStudyTime"].write(value.dicomStudyTime)
     }
 }
 
@@ -3202,55 +3493,12 @@ extension MedicalImagingClientTypes.DICOMTags {
     }
 }
 
-extension MedicalImagingClientTypes.Sort {
+extension MedicalImagingClientTypes.DICOMUpdates {
 
-    static func write(value: MedicalImagingClientTypes.Sort?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MedicalImagingClientTypes.DICOMUpdates?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["sortField"].write(value.sortField)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.Sort {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MedicalImagingClientTypes.Sort()
-        value.sortOrder = try reader["sortOrder"].readIfPresent() ?? .sdkUnknown("")
-        value.sortField = try reader["sortField"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension MedicalImagingClientTypes.CopyImageSetInformation {
-
-    static func write(value: MedicalImagingClientTypes.CopyImageSetInformation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destinationImageSet"].write(value.destinationImageSet, with: MedicalImagingClientTypes.CopyDestinationImageSet.write(value:to:))
-        try writer["sourceImageSet"].write(value.sourceImageSet, with: MedicalImagingClientTypes.CopySourceImageSetInformation.write(value:to:))
-    }
-}
-
-extension MedicalImagingClientTypes.CopyDestinationImageSet {
-
-    static func write(value: MedicalImagingClientTypes.CopyDestinationImageSet?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["imageSetId"].write(value.imageSetId)
-        try writer["latestVersionId"].write(value.latestVersionId)
-    }
-}
-
-extension MedicalImagingClientTypes.CopySourceImageSetInformation {
-
-    static func write(value: MedicalImagingClientTypes.CopySourceImageSetInformation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DICOMCopies"].write(value.dicomCopies, with: MedicalImagingClientTypes.MetadataCopies.write(value:to:))
-        try writer["latestVersionId"].write(value.latestVersionId)
-    }
-}
-
-extension MedicalImagingClientTypes.MetadataCopies {
-
-    static func write(value: MedicalImagingClientTypes.MetadataCopies?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["copiableAttributes"].write(value.copiableAttributes)
+        try writer["removableAttributes"].write(value.removableAttributes)
+        try writer["updatableAttributes"].write(value.updatableAttributes)
     }
 }
 
@@ -3262,21 +3510,96 @@ extension MedicalImagingClientTypes.ImageFrameInformation {
     }
 }
 
-extension MedicalImagingClientTypes.SearchCriteria {
+extension MedicalImagingClientTypes.ImageSetProperties {
 
-    static func write(value: MedicalImagingClientTypes.SearchCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filters"].writeList(value.filters, memberWritingClosure: MedicalImagingClientTypes.SearchFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sort"].write(value.sort, with: MedicalImagingClientTypes.Sort.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.ImageSetProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MedicalImagingClientTypes.ImageSetProperties()
+        value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
+        value.versionId = try reader["versionId"].readIfPresent() ?? ""
+        value.imageSetState = try reader["imageSetState"].readIfPresent() ?? .sdkUnknown("")
+        value.imageSetWorkflowStatus = try reader["ImageSetWorkflowStatus"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deletedAt = try reader["deletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.message = try reader["message"].readIfPresent()
+        value.overrides = try reader["overrides"].readIfPresent(with: MedicalImagingClientTypes.Overrides.read(from:))
+        value.isPrimary = try reader["isPrimary"].readIfPresent()
+        return value
     }
 }
 
-extension MedicalImagingClientTypes.SearchFilter {
+extension MedicalImagingClientTypes.ImageSetsMetadataSummary {
 
-    static func write(value: MedicalImagingClientTypes.SearchFilter?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.ImageSetsMetadataSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MedicalImagingClientTypes.ImageSetsMetadataSummary()
+        value.imageSetId = try reader["imageSetId"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastAccessedAt = try reader["lastAccessedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.storageTier = try reader["storageTier"].readIfPresent()
+        value.dicomTags = try reader["DICOMTags"].readIfPresent(with: MedicalImagingClientTypes.DICOMTags.read(from:))
+        value.isPrimary = try reader["isPrimary"].readIfPresent()
+        return value
+    }
+}
+
+extension MedicalImagingClientTypes.ImportConfiguration {
+
+    static func write(value: MedicalImagingClientTypes.ImportConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["operator"].write(value.`operator`)
-        try writer["values"].writeList(value.values, memberWritingClosure: MedicalImagingClientTypes.SearchByAttributeValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        switch value {
+            case let .dicomjsonmetadataimportconfiguration(dicomjsonmetadataimportconfiguration):
+                try writer["dicomJsonMetadataImportConfiguration"].write(dicomjsonmetadataimportconfiguration, with: MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.ImportConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "dicomJsonMetadataImportConfiguration":
+                return .dicomjsonmetadataimportconfiguration(try reader["dicomJsonMetadataImportConfiguration"].read(with: MedicalImagingClientTypes.DicomJsonMetadataImportConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MedicalImagingClientTypes.MetadataCopies {
+
+    static func write(value: MedicalImagingClientTypes.MetadataCopies?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["copiableAttributes"].write(value.copiableAttributes)
+    }
+}
+
+extension MedicalImagingClientTypes.MetadataUpdates {
+
+    static func write(value: MedicalImagingClientTypes.MetadataUpdates?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .dicomupdates(dicomupdates):
+                try writer["DICOMUpdates"].write(dicomupdates, with: MedicalImagingClientTypes.DICOMUpdates.write(value:to:))
+            case let .reverttoversionid(reverttoversionid):
+                try writer["revertToVersionId"].write(reverttoversionid)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension MedicalImagingClientTypes.Overrides {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.Overrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MedicalImagingClientTypes.Overrides()
+        value.forced = try reader["forced"].readIfPresent()
+        return value
     }
 }
 
@@ -3299,6 +3622,8 @@ extension MedicalImagingClientTypes.SearchByAttributeValue {
                 try writer["DICOMStudyInstanceUID"].write(dicomstudyinstanceuid)
             case let .createdat(createdat):
                 try writer["createdAt"].writeTimestamp(createdat, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+            case let .isprimary(isprimary):
+                try writer["isPrimary"].write(isprimary)
             case let .updatedat(updatedat):
                 try writer["updatedAt"].writeTimestamp(updatedat, format: SmithyTimestamps.TimestampFormat.epochSeconds)
             case let .sdkUnknown(sdkUnknown):
@@ -3307,36 +3632,38 @@ extension MedicalImagingClientTypes.SearchByAttributeValue {
     }
 }
 
-extension MedicalImagingClientTypes.DICOMStudyDateAndTime {
+extension MedicalImagingClientTypes.SearchCriteria {
 
-    static func write(value: MedicalImagingClientTypes.DICOMStudyDateAndTime?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MedicalImagingClientTypes.SearchCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DICOMStudyDate"].write(value.dicomStudyDate)
-        try writer["DICOMStudyTime"].write(value.dicomStudyTime)
+        try writer["filters"].writeList(value.filters, memberWritingClosure: MedicalImagingClientTypes.SearchFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sort"].write(value.sort, with: MedicalImagingClientTypes.Sort.write(value:to:))
     }
 }
 
-extension MedicalImagingClientTypes.MetadataUpdates {
+extension MedicalImagingClientTypes.SearchFilter {
 
-    static func write(value: MedicalImagingClientTypes.MetadataUpdates?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MedicalImagingClientTypes.SearchFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .dicomupdates(dicomupdates):
-                try writer["DICOMUpdates"].write(dicomupdates, with: MedicalImagingClientTypes.DICOMUpdates.write(value:to:))
-            case let .reverttoversionid(reverttoversionid):
-                try writer["revertToVersionId"].write(reverttoversionid)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+        try writer["operator"].write(value.`operator`)
+        try writer["values"].writeList(value.values, memberWritingClosure: MedicalImagingClientTypes.SearchByAttributeValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension MedicalImagingClientTypes.DICOMUpdates {
+extension MedicalImagingClientTypes.Sort {
 
-    static func write(value: MedicalImagingClientTypes.DICOMUpdates?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MedicalImagingClientTypes.Sort?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["removableAttributes"].write(value.removableAttributes)
-        try writer["updatableAttributes"].write(value.updatableAttributes)
+        try writer["sortField"].write(value.sortField)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MedicalImagingClientTypes.Sort {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MedicalImagingClientTypes.Sort()
+        value.sortOrder = try reader["sortOrder"].readIfPresent() ?? .sdkUnknown("")
+        value.sortField = try reader["sortField"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 

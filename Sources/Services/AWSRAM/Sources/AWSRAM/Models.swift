@@ -23,14 +23,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// The operation failed because the client token input parameter matched one that was used with a previous call to the operation, but at least one of the other input parameters is different from the previous call.
-public struct IdempotentParameterMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IdempotentParameterMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -40,22 +40,21 @@ public struct IdempotentParameterMismatchException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified client token isn't valid.
-public struct InvalidClientTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClientTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -65,22 +64,21 @@ public struct InvalidClientTokenException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified [Amazon Resource Name (ARN)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) has a format that isn't valid.
-public struct MalformedArnException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MalformedArnException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -90,22 +88,21 @@ public struct MalformedArnException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the requested operation isn't permitted.
-public struct OperationNotPermittedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct OperationNotPermittedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -115,22 +112,21 @@ public struct OperationNotPermittedException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified invitation was already accepted.
-public struct ResourceShareInvitationAlreadyAcceptedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceShareInvitationAlreadyAcceptedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -140,22 +136,21 @@ public struct ResourceShareInvitationAlreadyAcceptedException: ClientRuntime.Mod
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified invitation was already rejected.
-public struct ResourceShareInvitationAlreadyRejectedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceShareInvitationAlreadyRejectedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -165,22 +160,21 @@ public struct ResourceShareInvitationAlreadyRejectedException: ClientRuntime.Mod
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified [Amazon Resource Name (ARN)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) for an invitation was not found.
-public struct ResourceShareInvitationArnNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceShareInvitationArnNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -190,22 +184,21 @@ public struct ResourceShareInvitationArnNotFoundException: ClientRuntime.Modeled
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified invitation is past its expiration date and time.
-public struct ResourceShareInvitationExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceShareInvitationExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -215,22 +208,21 @@ public struct ResourceShareInvitationExpiredException: ClientRuntime.ModeledErro
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the service could not respond to the request due to an internal problem. Try again later.
-public struct ServerInternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServerInternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -240,22 +232,21 @@ public struct ServerInternalException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the service isn't available. Try again later.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -265,14 +256,13 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -287,8 +277,7 @@ public struct AcceptResourceShareInvitationInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareInvitationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareInvitationArn = resourceShareInvitationArn
     }
@@ -299,12 +288,14 @@ extension RAMClientTypes {
     public enum ResourceShareAssociationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case principal
         case resource
+        case source
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ResourceShareAssociationType] {
             return [
                 .principal,
-                .resource
+                .resource,
+                .source
             ]
         }
 
@@ -317,6 +308,7 @@ extension RAMClientTypes {
             switch self {
             case .principal: return "PRINCIPAL"
             case .resource: return "RESOURCE"
+            case .source: return "SOURCE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -331,6 +323,9 @@ extension RAMClientTypes {
         case disassociated
         case disassociating
         case failed
+        case restoring
+        case suspended
+        case suspending
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ResourceShareAssociationStatus] {
@@ -339,7 +334,10 @@ extension RAMClientTypes {
                 .associating,
                 .disassociated,
                 .disassociating,
-                .failed
+                .failed,
+                .restoring,
+                .suspended,
+                .suspending
             ]
         }
 
@@ -355,6 +353,9 @@ extension RAMClientTypes {
             case .disassociated: return "DISASSOCIATED"
             case .disassociating: return "DISASSOCIATING"
             case .failed: return "FAILED"
+            case .restoring: return "RESTORING"
+            case .suspended: return "SUSPENDED"
+            case .suspending: return "SUSPENDING"
             case let .sdkUnknown(s): return s
             }
         }
@@ -408,8 +409,7 @@ extension RAMClientTypes {
             resourceShareName: Swift.String? = nil,
             status: RAMClientTypes.ResourceShareAssociationStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.associatedEntity = associatedEntity
             self.associationType = associationType
             self.creationTime = creationTime
@@ -492,8 +492,7 @@ extension RAMClientTypes {
             resourceShareName: Swift.String? = nil,
             senderAccountId: Swift.String? = nil,
             status: RAMClientTypes.ResourceShareInvitationStatus? = nil
-        )
-        {
+        ) {
             self.invitationTimestamp = invitationTimestamp
             self.receiverAccountId = receiverAccountId
             self.receiverArn = receiverArn
@@ -516,17 +515,16 @@ public struct AcceptResourceShareInvitationOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareInvitation: RAMClientTypes.ResourceShareInvitation? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareInvitation = resourceShareInvitation
     }
 }
 
 /// The operation failed because a parameter you specified isn't valid.
-public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -536,22 +534,21 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the requested operation isn't valid for the resource share in its current state.
-public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -561,22 +558,21 @@ public struct InvalidStateTransitionException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The operation failed because it would exceed the limit for resource shares for your account. To view the limits for your Amazon Web Services account, see the [RAM page in the Service Quotas console](https://console.aws.amazon.com/servicequotas/home/services/ram/quotas).
-public struct ResourceShareLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The operation failed because it would exceed the limit for resource shares for your account. You can associate up to 100 resources per call. To view the limits for your Amazon Web Services account, see the [RAM page in the Service Quotas console](https://console.aws.amazon.com/servicequotas/home/services/ram/quotas).
+public struct ResourceShareLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -586,22 +582,21 @@ public struct ResourceShareLimitExceededException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because it exceeded the rate at which you are allowed to perform this operation. Please try again later.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -611,22 +606,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because a specified resource couldn't be found.
-public struct UnknownResourceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnknownResourceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -636,14 +630,13 @@ public struct UnknownResourceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -663,6 +656,8 @@ public struct AssociateResourceShareInput: Swift.Sendable {
     ///
     /// * An ARN of an IAM user, for example: iam::123456789012user/username
     ///
+    /// * A service principal name, for example: service-id.amazonaws.com
+    ///
     ///
     /// Not all resource types can be shared with IAM roles and users. For more information, see [Sharing with IAM roles and users](https://docs.aws.amazon.com/ram/latest/userguide/permissions.html#permissions-rbp-supported-resource-types) in the Resource Access Manager User Guide.
     public var principals: [Swift.String]?
@@ -671,7 +666,7 @@ public struct AssociateResourceShareInput: Swift.Sendable {
     /// Specifies the [Amazon Resource Name (ARN)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) of the resource share that you want to add principals or resources to.
     /// This member is required.
     public var resourceShareArn: Swift.String?
-    /// Specifies from which source accounts the service principal has access to the resources in this resource share.
+    /// Specifies source constraints (accounts, ARNs, organization IDs, or organization paths) that limit when service principals can access resources in this resource share. When a service principal attempts to access a shared resource, validation is performed to ensure the request originates from one of the specified sources. This helps prevent confused deputy attacks by applying constraints on where service principals can access resources from.
     public var sources: [Swift.String]?
 
     public init(
@@ -680,8 +675,7 @@ public struct AssociateResourceShareInput: Swift.Sendable {
         resourceArns: [Swift.String]? = nil,
         resourceShareArn: Swift.String? = nil,
         sources: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.principals = principals
         self.resourceArns = resourceArns
@@ -699,8 +693,7 @@ public struct AssociateResourceShareOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareAssociations: [RAMClientTypes.ResourceShareAssociation]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareAssociations = resourceShareAssociations
     }
@@ -726,8 +719,7 @@ public struct AssociateResourceSharePermissionInput: Swift.Sendable {
         permissionVersion: Swift.Int? = nil,
         replace: Swift.Bool? = nil,
         resourceShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionArn = permissionArn
         self.permissionVersion = permissionVersion
@@ -745,17 +737,16 @@ public struct AssociateResourceSharePermissionOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.returnValue = returnValue
     }
 }
 
 /// The operation failed because a policy you specified isn't valid.
-public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -765,22 +756,21 @@ public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the policy template that you provided isn't valid.
-public struct MalformedPolicyTemplateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MalformedPolicyTemplateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -790,22 +780,21 @@ public struct MalformedPolicyTemplateException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because a permission with the specified name already exists in the requested Amazon Web Services Region. Choose a different name.
-public struct PermissionAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PermissionAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -815,22 +804,21 @@ public struct PermissionAlreadyExistsException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because it would exceed the maximum number of permissions you can create in each Amazon Web Services Region. To view the limits for your Amazon Web Services account, see the [RAM page in the Service Quotas console](https://console.aws.amazon.com/servicequotas/home/services/ram/quotas).
-public struct PermissionLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PermissionLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -840,14 +828,13 @@ public struct PermissionLimitExceededException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -864,8 +851,7 @@ extension RAMClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -890,7 +876,7 @@ public struct CreatePermissionInput: Swift.Sendable {
     /// This template can't include either the Resource or Principal elements. Those are both filled in by RAM when it instantiates the resource-based policy on each resource shared using this managed permission. The Resource comes from the ARN of the specific resource that you are sharing. The Principal comes from the list of identities added to the resource share.
     /// This member is required.
     public var policyTemplate: Swift.String?
-    /// Specifies the name of the resource type that this customer managed permission applies to. The format is  :  and is not case sensitive. For example, to specify an Amazon EC2 Subnet, you can use the string ec2:subnet. To see the list of valid values for this parameter, query the [ListResourceTypes] operation.
+    /// Specifies the name of the resource type that this customer managed permission applies to. The format is  :  and is case sensitive. For example, to specify an Amazon EC2 Subnet, you can use the string ec2:Subnet. To see the list of valid values for this parameter, query the [ListResourceTypes] operation. This value must match the display name of the resource (available in ListResourceTypes).
     /// This member is required.
     public var resourceType: Swift.String?
     /// Specifies a list of one or more tag key and value pairs to attach to the permission.
@@ -902,8 +888,7 @@ public struct CreatePermissionInput: Swift.Sendable {
         policyTemplate: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         tags: [RAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.name = name
         self.policyTemplate = policyTemplate
@@ -1025,8 +1010,7 @@ extension RAMClientTypes {
             status: Swift.String? = nil,
             tags: [RAMClientTypes.Tag]? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.defaultVersion = defaultVersion
@@ -1052,17 +1036,16 @@ public struct CreatePermissionOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         permission: RAMClientTypes.ResourceSharePermissionSummary? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permission = permission
     }
 }
 
 /// The operation failed because it would exceed the limit for the number of versions you can have for a permission. To view the limits for your Amazon Web Services account, see the [RAM page in the Service Quotas console](https://console.aws.amazon.com/servicequotas/home/services/ram/quotas).
-public struct PermissionVersionsLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PermissionVersionsLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1072,14 +1055,13 @@ public struct PermissionVersionsLimitExceededException: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1107,8 +1089,7 @@ public struct CreatePermissionVersionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionArn: Swift.String? = nil,
         policyTemplate: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionArn = permissionArn
         self.policyTemplate = policyTemplate
@@ -1213,8 +1194,7 @@ extension RAMClientTypes {
             status: RAMClientTypes.PermissionStatus? = nil,
             tags: [RAMClientTypes.Tag]? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.defaultVersion = defaultVersion
@@ -1241,17 +1221,16 @@ public struct CreatePermissionVersionOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         permission: RAMClientTypes.ResourceSharePermissionDetail? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permission = permission
     }
 }
 
 /// The operation failed because it would exceed the limit for tags for your Amazon Web Services account.
-public struct TagLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TagLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1261,22 +1240,21 @@ public struct TagLimitExceededException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified tag key is a reserved word and can't be used.
-public struct TagPolicyViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TagPolicyViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1286,15 +1264,29 @@ public struct TagPolicyViolationException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension RAMClientTypes {
+
+    /// The configuration of the resource share
+    public struct ResourceShareConfiguration: Swift.Sendable {
+        /// Specifies whether the consumer account retains access to the resource share after leaving the organization.
+        public var retainSharingOnAccountLeaveOrganization: Swift.Bool?
+
+        public init(
+            retainSharingOnAccountLeaveOrganization: Swift.Bool? = nil
+        ) {
+            self.retainSharingOnAccountLeaveOrganization = retainSharingOnAccountLeaveOrganization
+        }
     }
 }
 
@@ -1320,12 +1312,16 @@ public struct CreateResourceShareInput: Swift.Sendable {
     ///
     /// * An ARN of an IAM user, for example: iam::123456789012user/username
     ///
+    /// * A service principal name, for example: service-id.amazonaws.com
+    ///
     ///
     /// Not all resource types can be shared with IAM roles and users. For more information, see [Sharing with IAM roles and users](https://docs.aws.amazon.com/ram/latest/userguide/permissions.html#permissions-rbp-supported-resource-types) in the Resource Access Manager User Guide.
     public var principals: [Swift.String]?
     /// Specifies a list of one or more ARNs of the resources to associate with the resource share.
     public var resourceArns: [Swift.String]?
-    /// Specifies from which source accounts the service principal has access to the resources in this resource share.
+    /// Specifies the configuration of this resource share.
+    public var resourceShareConfiguration: RAMClientTypes.ResourceShareConfiguration?
+    /// Specifies source constraints (accounts, ARNs, organization IDs, or organization paths) that limit when service principals can access resources in this resource share. When a service principal attempts to access a shared resource, validation is performed to ensure the request originates from one of the specified sources. This helps prevent confused deputy attacks by applying constraints on where service principals can access resources from.
     public var sources: [Swift.String]?
     /// Specifies one or more tags to attach to the resource share itself. It doesn't attach the tags to the resources associated with the resource share.
     public var tags: [RAMClientTypes.Tag]?
@@ -1337,16 +1333,17 @@ public struct CreateResourceShareInput: Swift.Sendable {
         permissionArns: [Swift.String]? = nil,
         principals: [Swift.String]? = nil,
         resourceArns: [Swift.String]? = nil,
+        resourceShareConfiguration: RAMClientTypes.ResourceShareConfiguration? = nil,
         sources: [Swift.String]? = nil,
         tags: [RAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.allowExternalPrincipals = allowExternalPrincipals
         self.clientToken = clientToken
         self.name = name
         self.permissionArns = permissionArns
         self.principals = principals
         self.resourceArns = resourceArns
+        self.resourceShareConfiguration = resourceShareConfiguration
         self.sources = sources
         self.tags = tags
     }
@@ -1450,6 +1447,8 @@ extension RAMClientTypes {
         public var owningAccountId: Swift.String?
         /// The [Amazon Resource Name (ARN)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) of the resource share
         public var resourceShareArn: Swift.String?
+        /// The configuration of the resource share
+        public var resourceShareConfiguration: RAMClientTypes.ResourceShareConfiguration?
         /// The current status of the resource share.
         public var status: RAMClientTypes.ResourceShareStatus?
         /// A message about the status of the resource share.
@@ -1465,11 +1464,11 @@ extension RAMClientTypes {
             name: Swift.String? = nil,
             owningAccountId: Swift.String? = nil,
             resourceShareArn: Swift.String? = nil,
+            resourceShareConfiguration: RAMClientTypes.ResourceShareConfiguration? = nil,
             status: RAMClientTypes.ResourceShareStatus? = nil,
             statusMessage: Swift.String? = nil,
             tags: [RAMClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.allowExternalPrincipals = allowExternalPrincipals
             self.creationTime = creationTime
             self.featureSet = featureSet
@@ -1477,6 +1476,7 @@ extension RAMClientTypes {
             self.name = name
             self.owningAccountId = owningAccountId
             self.resourceShareArn = resourceShareArn
+            self.resourceShareConfiguration = resourceShareConfiguration
             self.status = status
             self.statusMessage = statusMessage
             self.tags = tags
@@ -1493,8 +1493,7 @@ public struct CreateResourceShareOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShare: RAMClientTypes.ResourceShare? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShare = resourceShare
     }
@@ -1510,8 +1509,7 @@ public struct DeletePermissionInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         permissionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionArn = permissionArn
     }
@@ -1529,8 +1527,7 @@ public struct DeletePermissionOutput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionStatus: RAMClientTypes.PermissionStatus? = nil,
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionStatus = permissionStatus
         self.returnValue = returnValue
@@ -1551,8 +1548,7 @@ public struct DeletePermissionVersionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionArn: Swift.String? = nil,
         permissionVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionArn = permissionArn
         self.permissionVersion = permissionVersion
@@ -1571,8 +1567,7 @@ public struct DeletePermissionVersionOutput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionStatus: RAMClientTypes.PermissionStatus? = nil,
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionStatus = permissionStatus
         self.returnValue = returnValue
@@ -1589,8 +1584,7 @@ public struct DeleteResourceShareInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareArn = resourceShareArn
     }
@@ -1605,8 +1599,7 @@ public struct DeleteResourceShareOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.returnValue = returnValue
     }
@@ -1627,6 +1620,8 @@ public struct DisassociateResourceShareInput: Swift.Sendable {
     ///
     /// * An ARN of an IAM user, for example: iam::123456789012user/username
     ///
+    /// * A service principal name, for example: service-id.amazonaws.com
+    ///
     ///
     /// Not all resource types can be shared with IAM roles and users. For more information, see [Sharing with IAM roles and users](https://docs.aws.amazon.com/ram/latest/userguide/permissions.html#permissions-rbp-supported-resource-types) in the Resource Access Manager User Guide.
     public var principals: [Swift.String]?
@@ -1635,7 +1630,7 @@ public struct DisassociateResourceShareInput: Swift.Sendable {
     /// Specifies [Amazon Resource Name (ARN)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) of the resource share that you want to remove resources or principals from.
     /// This member is required.
     public var resourceShareArn: Swift.String?
-    /// Specifies from which source accounts the service principal no longer has access to the resources in this resource share.
+    /// Specifies source constraints (accounts, ARNs, organization IDs, or organization paths) to remove from the resource share. This enables granular management of source constraints while maintaining service principal associations. At least one source must remain when service principals are present.
     public var sources: [Swift.String]?
 
     public init(
@@ -1644,8 +1639,7 @@ public struct DisassociateResourceShareInput: Swift.Sendable {
         resourceArns: [Swift.String]? = nil,
         resourceShareArn: Swift.String? = nil,
         sources: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.principals = principals
         self.resourceArns = resourceArns
@@ -1663,8 +1657,7 @@ public struct DisassociateResourceShareOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareAssociations: [RAMClientTypes.ResourceShareAssociation]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareAssociations = resourceShareAssociations
     }
@@ -1684,8 +1677,7 @@ public struct DisassociateResourceSharePermissionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionArn: Swift.String? = nil,
         resourceShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionArn = permissionArn
         self.resourceShareArn = resourceShareArn
@@ -1701,8 +1693,7 @@ public struct DisassociateResourceSharePermissionOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.returnValue = returnValue
     }
@@ -1719,8 +1710,7 @@ public struct EnableSharingWithAwsOrganizationOutput: Swift.Sendable {
 
     public init(
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.returnValue = returnValue
     }
 }
@@ -1735,8 +1725,7 @@ public struct GetPermissionInput: Swift.Sendable {
     public init(
         permissionArn: Swift.String? = nil,
         permissionVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.permissionArn = permissionArn
         self.permissionVersion = permissionVersion
     }
@@ -1748,16 +1737,15 @@ public struct GetPermissionOutput: Swift.Sendable {
 
     public init(
         permission: RAMClientTypes.ResourceSharePermissionDetail? = nil
-    )
-    {
+    ) {
         self.permission = permission
     }
 }
 
 /// The operation failed because the specified value for NextToken isn't valid. You must specify a value you received in the NextToken response of a previous call to this operation.
-public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1767,22 +1755,21 @@ public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation failed because the specified [Amazon Resource Name (ARN)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) was not found.
-public struct ResourceArnNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceArnNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1792,14 +1779,13 @@ public struct ResourceArnNotFoundException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1820,8 +1806,7 @@ public struct GetResourcePoliciesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         principal: Swift.String? = nil,
         resourceArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.principal = principal
@@ -1838,8 +1823,7 @@ public struct GetResourcePoliciesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         policies: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.policies = policies
     }
@@ -1874,8 +1858,7 @@ public struct GetResourceShareAssociationsInput: Swift.Sendable {
         principal: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         resourceShareArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.associationStatus = associationStatus
         self.associationType = associationType
         self.maxResults = maxResults
@@ -1895,17 +1878,16 @@ public struct GetResourceShareAssociationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceShareAssociations: [RAMClientTypes.ResourceShareAssociation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceShareAssociations = resourceShareAssociations
     }
 }
 
 /// The operation failed because the specified value for MaxResults isn't valid.
-public struct InvalidMaxResultsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidMaxResultsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1915,14 +1897,13 @@ public struct InvalidMaxResultsException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1942,8 +1923,7 @@ public struct GetResourceShareInvitationsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         resourceShareArns: [Swift.String]? = nil,
         resourceShareInvitationArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceShareArns = resourceShareArns
@@ -1960,8 +1940,7 @@ public struct GetResourceShareInvitationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceShareInvitations: [RAMClientTypes.ResourceShareInvitation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceShareInvitations = resourceShareInvitations
     }
@@ -1998,7 +1977,7 @@ extension RAMClientTypes {
 
 extension RAMClientTypes {
 
-    /// A tag key and optional list of possible values that you can use to filter results for tagged resources.
+    /// A tag key and optional list of possible values that you can use to filter results for tagged resources. Multiple tag filters are evaluated as an OR condition.
     public struct TagFilter: Swift.Sendable {
         /// The tag key. This must have a valid string value and can't be empty.
         public var tagKey: Swift.String?
@@ -2008,8 +1987,7 @@ extension RAMClientTypes {
         public init(
             tagKey: Swift.String? = nil,
             tagValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.tagKey = tagKey
             self.tagValues = tagValues
         }
@@ -2051,8 +2029,7 @@ public struct GetResourceSharesInput: Swift.Sendable {
         resourceShareArns: [Swift.String]? = nil,
         resourceShareStatus: RAMClientTypes.ResourceShareStatus? = nil,
         tagFilters: [RAMClientTypes.TagFilter]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -2074,17 +2051,16 @@ public struct GetResourceSharesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceShares: [RAMClientTypes.ResourceShare]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceShares = resourceShares
     }
 }
 
 /// The operation failed because a required input parameter is missing.
-public struct MissingRequiredParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MissingRequiredParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2094,14 +2070,13 @@ public struct MissingRequiredParameterException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2163,8 +2138,7 @@ public struct ListPendingInvitationResourcesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         resourceRegionScope: RAMClientTypes.ResourceRegionScopeFilter? = nil,
         resourceShareInvitationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceRegionScope = resourceRegionScope
@@ -2276,8 +2250,7 @@ extension RAMClientTypes {
             status: RAMClientTypes.ResourceStatus? = nil,
             statusMessage: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.lastUpdatedTime = lastUpdatedTime
@@ -2300,8 +2273,7 @@ public struct ListPendingInvitationResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resources: [RAMClientTypes.Resource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resources = resources
     }
@@ -2334,8 +2306,7 @@ public struct ListPermissionAssociationsInput: Swift.Sendable {
         permissionArn: Swift.String? = nil,
         permissionVersion: Swift.Int? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.associationStatus = associationStatus
         self.defaultVersion = defaultVersion
         self.featureSet = featureSet
@@ -2391,8 +2362,7 @@ extension RAMClientTypes {
             resourceShareArn: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.defaultVersion = defaultVersion
             self.featureSet = featureSet
@@ -2414,8 +2384,7 @@ public struct ListPermissionAssociationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [RAMClientTypes.AssociatedPermission]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -2477,8 +2446,7 @@ public struct ListPermissionsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         permissionType: RAMClientTypes.PermissionTypeFilter? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.permissionType = permissionType
@@ -2495,8 +2463,7 @@ public struct ListPermissionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [RAMClientTypes.ResourceSharePermissionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -2515,8 +2482,7 @@ public struct ListPermissionVersionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         permissionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.permissionArn = permissionArn
@@ -2532,8 +2498,7 @@ public struct ListPermissionVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [RAMClientTypes.ResourceSharePermissionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -2555,6 +2520,8 @@ public struct ListPrincipalsInput: Swift.Sendable {
     /// * An ARN of an IAM role, for example: iam::123456789012:role/rolename
     ///
     /// * An ARN of an IAM user, for example: iam::123456789012user/username
+    ///
+    /// * A service principal name, for example: service-id.amazonaws.com
     ///
     ///
     /// Not all resource types can be shared with IAM roles and users. For more information, see [Sharing with IAM roles and users](https://docs.aws.amazon.com/ram/latest/userguide/permissions.html#permissions-rbp-supported-resource-types) in the Resource Access Manager User Guide.
@@ -2581,8 +2548,7 @@ public struct ListPrincipalsInput: Swift.Sendable {
         resourceOwner: RAMClientTypes.ResourceOwner? = nil,
         resourceShareArns: [Swift.String]? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.principals = principals
@@ -2618,8 +2584,7 @@ extension RAMClientTypes {
             id: Swift.String? = nil,
             lastUpdatedTime: Foundation.Date? = nil,
             resourceShareArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.external = external
             self.id = id
@@ -2638,8 +2603,7 @@ public struct ListPrincipalsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         principals: [RAMClientTypes.Principal]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.principals = principals
     }
@@ -2692,8 +2656,7 @@ public struct ListReplacePermissionAssociationsWorkInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         status: RAMClientTypes.ReplacePermissionAssociationsWorkStatus? = nil,
         workIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.status = status
@@ -2740,8 +2703,7 @@ extension RAMClientTypes {
             statusMessage: Swift.String? = nil,
             toPermissionArn: Swift.String? = nil,
             toPermissionVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.fromPermissionArn = fromPermissionArn
             self.fromPermissionVersion = fromPermissionVersion
@@ -2764,17 +2726,16 @@ public struct ListReplacePermissionAssociationsWorkOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         replacePermissionAssociationsWorks: [RAMClientTypes.ReplacePermissionAssociationsWork]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.replacePermissionAssociationsWorks = replacePermissionAssociationsWorks
     }
 }
 
 /// The operation failed because the specified resource type isn't valid.
-public struct InvalidResourceTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidResourceTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2784,14 +2745,13 @@ public struct InvalidResourceTypeException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2837,8 +2797,7 @@ public struct ListResourcesInput: Swift.Sendable {
         resourceRegionScope: RAMClientTypes.ResourceRegionScopeFilter? = nil,
         resourceShareArns: [Swift.String]? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.principal = principal
@@ -2859,8 +2818,7 @@ public struct ListResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resources: [RAMClientTypes.Resource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resources = resources
     }
@@ -2879,8 +2837,7 @@ public struct ListResourceSharePermissionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceShareArn = resourceShareArn
@@ -2896,8 +2853,7 @@ public struct ListResourceSharePermissionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [RAMClientTypes.ResourceSharePermissionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -2924,8 +2880,7 @@ public struct ListResourceTypesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceRegionScope: RAMClientTypes.ResourceRegionScopeFilter? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceRegionScope = resourceRegionScope
@@ -2951,8 +2906,7 @@ extension RAMClientTypes {
             resourceRegionScope: RAMClientTypes.ResourceRegionScope? = nil,
             resourceType: Swift.String? = nil,
             serviceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceRegionScope = resourceRegionScope
             self.resourceType = resourceType
             self.serviceName = serviceName
@@ -2969,10 +2923,94 @@ public struct ListResourceTypesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceTypes: [RAMClientTypes.ServiceNameAndResourceType]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceTypes = resourceTypes
+    }
+}
+
+public struct ListSourceAssociationsInput: Swift.Sendable {
+    /// The status of the source associations that you want to retrieve.
+    public var associationStatus: RAMClientTypes.ResourceShareAssociationStatus?
+    /// The maximum number of results to return in a single call. To retrieve the remaining results, make another call with the returned nextToken value.
+    public var maxResults: Swift.Int?
+    /// The pagination token that indicates the next set of results to retrieve.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Names (ARNs) of the resource shares for which you want to retrieve source associations.
+    public var resourceShareArns: [Swift.String]?
+    /// The identifier of the source for which you want to retrieve associations. This can be an account ID, Amazon Resource Name (ARN), organization ID, or organization path.
+    public var sourceId: Swift.String?
+    /// The type of source for which you want to retrieve associations.
+    public var sourceType: Swift.String?
+
+    public init(
+        associationStatus: RAMClientTypes.ResourceShareAssociationStatus? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        resourceShareArns: [Swift.String]? = nil,
+        sourceId: Swift.String? = nil,
+        sourceType: Swift.String? = nil
+    ) {
+        self.associationStatus = associationStatus
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.resourceShareArns = resourceShareArns
+        self.sourceId = sourceId
+        self.sourceType = sourceType
+    }
+}
+
+extension RAMClientTypes {
+
+    /// Information about a source association in a resource share. Source associations control which sources can be used with service principals.
+    public struct AssociatedSource: Swift.Sendable {
+        /// The date and time when the source association was created.
+        public var creationTime: Foundation.Date?
+        /// The date and time when the source association was last updated.
+        public var lastUpdatedTime: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the resource share that contains the source association.
+        public var resourceShareArn: Swift.String?
+        /// The identifier of the source. This can be an account ID, Amazon Resource Name (ARN), organization ID, or organization path.
+        public var sourceId: Swift.String?
+        /// The type of source.
+        public var sourceType: Swift.String?
+        /// The current status of the source association.
+        public var status: Swift.String?
+        /// A message about the status of the source association.
+        public var statusMessage: Swift.String?
+
+        public init(
+            creationTime: Foundation.Date? = nil,
+            lastUpdatedTime: Foundation.Date? = nil,
+            resourceShareArn: Swift.String? = nil,
+            sourceId: Swift.String? = nil,
+            sourceType: Swift.String? = nil,
+            status: Swift.String? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.creationTime = creationTime
+            self.lastUpdatedTime = lastUpdatedTime
+            self.resourceShareArn = resourceShareArn
+            self.sourceId = sourceId
+            self.sourceType = sourceType
+            self.status = status
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+public struct ListSourceAssociationsOutput: Swift.Sendable {
+    /// The pagination token to use to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// Information about the source associations.
+    public var sourceAssociations: [RAMClientTypes.AssociatedSource]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sourceAssociations: [RAMClientTypes.AssociatedSource]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sourceAssociations = sourceAssociations
     }
 }
 
@@ -2990,8 +3028,7 @@ public struct PromotePermissionCreatedFromPolicyInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         name: Swift.String? = nil,
         permissionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.name = name
         self.permissionArn = permissionArn
@@ -3007,17 +3044,16 @@ public struct PromotePermissionCreatedFromPolicyOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         permission: RAMClientTypes.ResourceSharePermissionSummary? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permission = permission
     }
 }
 
 /// There isn't an existing managed permission defined in RAM that has the same IAM permissions as the resource-based policy attached to the resource. You should first run [PromotePermissionCreatedFromPolicy] to create that managed permission.
-public struct UnmatchedPolicyPermissionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnmatchedPolicyPermissionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -3027,14 +3063,13 @@ public struct UnmatchedPolicyPermissionException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3046,8 +3081,7 @@ public struct PromoteResourceShareCreatedFromPolicyInput: Swift.Sendable {
 
     public init(
         resourceShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceShareArn = resourceShareArn
     }
 }
@@ -3058,8 +3092,7 @@ public struct PromoteResourceShareCreatedFromPolicyOutput: Swift.Sendable {
 
     public init(
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.returnValue = returnValue
     }
 }
@@ -3074,8 +3107,7 @@ public struct RejectResourceShareInvitationInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareInvitationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareInvitationArn = resourceShareInvitationArn
     }
@@ -3090,8 +3122,7 @@ public struct RejectResourceShareInvitationOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShareInvitation: RAMClientTypes.ResourceShareInvitation? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShareInvitation = resourceShareInvitation
     }
@@ -3114,8 +3145,7 @@ public struct ReplacePermissionAssociationsInput: Swift.Sendable {
         fromPermissionArn: Swift.String? = nil,
         fromPermissionVersion: Swift.Int? = nil,
         toPermissionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.fromPermissionArn = fromPermissionArn
         self.fromPermissionVersion = fromPermissionVersion
@@ -3132,8 +3162,7 @@ public struct ReplacePermissionAssociationsOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         replacePermissionAssociationsWork: RAMClientTypes.ReplacePermissionAssociationsWork? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.replacePermissionAssociationsWork = replacePermissionAssociationsWork
     }
@@ -3153,8 +3182,7 @@ public struct SetDefaultPermissionVersionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionArn: Swift.String? = nil,
         permissionVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionArn = permissionArn
         self.permissionVersion = permissionVersion
@@ -3170,8 +3198,7 @@ public struct SetDefaultPermissionVersionOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         returnValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.returnValue = returnValue
     }
@@ -3190,8 +3217,7 @@ public struct TagResourceInput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         resourceShareArn: Swift.String? = nil,
         tags: [RAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.resourceShareArn = resourceShareArn
         self.tags = tags
@@ -3216,8 +3242,7 @@ public struct UntagResourceInput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         resourceShareArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.resourceShareArn = resourceShareArn
         self.tagKeys = tagKeys
@@ -3245,8 +3270,7 @@ public struct UpdateResourceShareInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         name: Swift.String? = nil,
         resourceShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowExternalPrincipals = allowExternalPrincipals
         self.clientToken = clientToken
         self.name = name
@@ -3263,8 +3287,7 @@ public struct UpdateResourceShareOutput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         resourceShare: RAMClientTypes.ResourceShare? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceShare = resourceShare
     }
@@ -3512,6 +3535,13 @@ extension ListResourceTypesInput {
     }
 }
 
+extension ListSourceAssociationsInput {
+
+    static func urlPathProvider(_ value: ListSourceAssociationsInput) -> Swift.String? {
+        return "/listsourceassociations"
+    }
+}
+
 extension PromotePermissionCreatedFromPolicyInput {
 
     static func urlPathProvider(_ value: PromotePermissionCreatedFromPolicyInput) -> Swift.String? {
@@ -3647,6 +3677,7 @@ extension CreateResourceShareInput {
         try writer["permissionArns"].writeList(value.permissionArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["principals"].writeList(value.principals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["resourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceShareConfiguration"].write(value.resourceShareConfiguration, with: RAMClientTypes.ResourceShareConfiguration.write(value:to:))
         try writer["sources"].writeList(value.sources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["tags"].writeList(value.tags, memberWritingClosure: RAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -3839,6 +3870,19 @@ extension ListResourceTypesInput {
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
         try writer["resourceRegionScope"].write(value.resourceRegionScope)
+    }
+}
+
+extension ListSourceAssociationsInput {
+
+    static func write(value: ListSourceAssociationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["associationStatus"].write(value.associationStatus)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["resourceShareArns"].writeList(value.resourceShareArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sourceId"].write(value.sourceId)
+        try writer["sourceType"].write(value.sourceType)
     }
 }
 
@@ -4251,6 +4295,19 @@ extension ListResourceTypesOutput {
     }
 }
 
+extension ListSourceAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSourceAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSourceAssociationsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.sourceAssociations = try reader["sourceAssociations"].readListIfPresent(memberReadingClosure: RAMClientTypes.AssociatedSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension PromotePermissionCreatedFromPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PromotePermissionCreatedFromPolicyOutput {
@@ -4347,7 +4404,7 @@ enum AcceptResourceShareInvitationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4370,7 +4427,7 @@ enum AssociateResourceShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4394,7 +4451,7 @@ enum AssociateResourceSharePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidClientToken": return try InvalidClientTokenException.makeError(baseError: baseError)
@@ -4414,7 +4471,7 @@ enum CreatePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4437,7 +4494,7 @@ enum CreatePermissionVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4460,7 +4517,7 @@ enum CreateResourceShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4474,6 +4531,7 @@ enum CreateResourceShareOutputError {
             case "Unavailable": return try ServiceUnavailableException.makeError(baseError: baseError)
             case "TagLimitExceeded": return try TagLimitExceededException.makeError(baseError: baseError)
             case "TagPolicyViolation": return try TagPolicyViolationException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "InvalidResourceShareArn.NotFound": return try UnknownResourceException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4485,7 +4543,7 @@ enum DeletePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4505,7 +4563,7 @@ enum DeletePermissionVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4526,7 +4584,7 @@ enum DeleteResourceShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4537,6 +4595,7 @@ enum DeleteResourceShareOutputError {
             case "OperationNotPermitted": return try OperationNotPermittedException.makeError(baseError: baseError)
             case "InternalError": return try ServerInternalException.makeError(baseError: baseError)
             case "Unavailable": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "InvalidResourceShareArn.NotFound": return try UnknownResourceException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4548,7 +4607,7 @@ enum DisassociateResourceShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4560,6 +4619,7 @@ enum DisassociateResourceShareOutputError {
             case "ResourceShareLimitExceeded": return try ResourceShareLimitExceededException.makeError(baseError: baseError)
             case "InternalError": return try ServerInternalException.makeError(baseError: baseError)
             case "Unavailable": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "InvalidResourceShareArn.NotFound": return try UnknownResourceException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4571,7 +4631,7 @@ enum DisassociateResourceSharePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidClientToken": return try InvalidClientTokenException.makeError(baseError: baseError)
@@ -4592,7 +4652,7 @@ enum EnableSharingWithAwsOrganizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "OperationNotPermitted": return try OperationNotPermittedException.makeError(baseError: baseError)
@@ -4608,7 +4668,7 @@ enum GetPermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameter": return try InvalidParameterException.makeError(baseError: baseError)
@@ -4627,7 +4687,7 @@ enum GetResourcePoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4646,7 +4706,7 @@ enum GetResourceShareAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4666,7 +4726,7 @@ enum GetResourceShareInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidMaxResults": return try InvalidMaxResultsException.makeError(baseError: baseError)
@@ -4687,7 +4747,7 @@ enum GetResourceSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4706,7 +4766,7 @@ enum ListPendingInvitationResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4728,7 +4788,7 @@ enum ListPermissionAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4746,7 +4806,7 @@ enum ListPermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4764,7 +4824,7 @@ enum ListPermissionVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4784,7 +4844,7 @@ enum ListPrincipalsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4803,7 +4863,7 @@ enum ListReplacePermissionAssociationsWorkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4820,7 +4880,7 @@ enum ListResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4840,7 +4900,7 @@ enum ListResourceSharePermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4860,7 +4920,7 @@ enum ListResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -4872,15 +4932,35 @@ enum ListResourceTypesOutputError {
     }
 }
 
+enum ListSourceAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidNextToken": return try InvalidNextTokenException.makeError(baseError: baseError)
+            case "InvalidParameter": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidArn.Malformed": return try MalformedArnException.makeError(baseError: baseError)
+            case "InternalError": return try ServerInternalException.makeError(baseError: baseError)
+            case "Unavailable": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "InvalidResourceShareArn.NotFound": return try UnknownResourceException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PromotePermissionCreatedFromPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameter": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidPolicy": return try InvalidPolicyException.makeError(baseError: baseError)
             case "InvalidArn.Malformed": return try MalformedArnException.makeError(baseError: baseError)
             case "MissingRequiredParameter": return try MissingRequiredParameterException.makeError(baseError: baseError)
             case "OperationNotPermitted": return try OperationNotPermittedException.makeError(baseError: baseError)
@@ -4897,7 +4977,7 @@ enum PromoteResourceShareCreatedFromPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameter": return try InvalidParameterException.makeError(baseError: baseError)
@@ -4920,7 +5000,7 @@ enum RejectResourceShareInvitationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4943,7 +5023,7 @@ enum ReplacePermissionAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4964,7 +5044,7 @@ enum SetDefaultPermissionVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -4984,7 +5064,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameter": return try InvalidParameterException.makeError(baseError: baseError)
@@ -5005,7 +5085,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameter": return try InvalidParameterException.makeError(baseError: baseError)
@@ -5023,7 +5103,7 @@ enum UpdateResourceShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IdempotentParameterMismatch": return try IdempotentParameterMismatchException.makeError(baseError: baseError)
@@ -5042,7 +5122,7 @@ enum UpdateResourceShareOutputError {
 
 extension IdempotentParameterMismatchException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> IdempotentParameterMismatchException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> IdempotentParameterMismatchException {
         let reader = baseError.errorBodyReader
         var value = IdempotentParameterMismatchException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5053,9 +5133,22 @@ extension IdempotentParameterMismatchException {
     }
 }
 
+extension InvalidClientTokenException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidClientTokenException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidClientTokenException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension MalformedArnException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MalformedArnException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MalformedArnException {
         let reader = baseError.errorBodyReader
         var value = MalformedArnException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5066,22 +5159,9 @@ extension MalformedArnException {
     }
 }
 
-extension ResourceShareInvitationAlreadyAcceptedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceShareInvitationAlreadyAcceptedException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceShareInvitationAlreadyAcceptedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension OperationNotPermittedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> OperationNotPermittedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> OperationNotPermittedException {
         let reader = baseError.errorBodyReader
         var value = OperationNotPermittedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5092,11 +5172,11 @@ extension OperationNotPermittedException {
     }
 }
 
-extension ResourceShareInvitationArnNotFoundException {
+extension ResourceShareInvitationAlreadyAcceptedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceShareInvitationArnNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceShareInvitationAlreadyAcceptedException {
         let reader = baseError.errorBodyReader
-        var value = ResourceShareInvitationArnNotFoundException()
+        var value = ResourceShareInvitationAlreadyAcceptedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -5107,7 +5187,7 @@ extension ResourceShareInvitationArnNotFoundException {
 
 extension ResourceShareInvitationAlreadyRejectedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceShareInvitationAlreadyRejectedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceShareInvitationAlreadyRejectedException {
         let reader = baseError.errorBodyReader
         var value = ResourceShareInvitationAlreadyRejectedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5118,9 +5198,22 @@ extension ResourceShareInvitationAlreadyRejectedException {
     }
 }
 
+extension ResourceShareInvitationArnNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceShareInvitationArnNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceShareInvitationArnNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceShareInvitationExpiredException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceShareInvitationExpiredException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceShareInvitationExpiredException {
         let reader = baseError.errorBodyReader
         var value = ResourceShareInvitationExpiredException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5133,7 +5226,7 @@ extension ResourceShareInvitationExpiredException {
 
 extension ServerInternalException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServerInternalException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServerInternalException {
         let reader = baseError.errorBodyReader
         var value = ServerInternalException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5144,22 +5237,9 @@ extension ServerInternalException {
     }
 }
 
-extension InvalidClientTokenException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidClientTokenException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidClientTokenException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         var value = ServiceUnavailableException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5170,48 +5250,9 @@ extension ServiceUnavailableException {
     }
 }
 
-extension ResourceShareLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceShareLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceShareLimitExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnknownResourceException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnknownResourceException {
-        let reader = baseError.errorBodyReader
-        var value = UnknownResourceException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidStateTransitionException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidStateTransitionException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidStateTransitionException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidParameterException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterException {
         let reader = baseError.errorBodyReader
         var value = InvalidParameterException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5222,9 +5263,35 @@ extension InvalidParameterException {
     }
 }
 
+extension InvalidStateTransitionException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidStateTransitionException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidStateTransitionException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceShareLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceShareLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceShareLimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5235,11 +5302,11 @@ extension ThrottlingException {
     }
 }
 
-extension PermissionAlreadyExistsException {
+extension UnknownResourceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PermissionAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnknownResourceException {
         let reader = baseError.errorBodyReader
-        var value = PermissionAlreadyExistsException()
+        var value = UnknownResourceException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -5250,7 +5317,7 @@ extension PermissionAlreadyExistsException {
 
 extension InvalidPolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidPolicyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPolicyException {
         let reader = baseError.errorBodyReader
         var value = InvalidPolicyException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5261,22 +5328,9 @@ extension InvalidPolicyException {
     }
 }
 
-extension PermissionLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PermissionLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = PermissionLimitExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MalformedPolicyTemplateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MalformedPolicyTemplateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MalformedPolicyTemplateException {
         let reader = baseError.errorBodyReader
         var value = MalformedPolicyTemplateException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5287,9 +5341,35 @@ extension MalformedPolicyTemplateException {
     }
 }
 
+extension PermissionAlreadyExistsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PermissionAlreadyExistsException {
+        let reader = baseError.errorBodyReader
+        var value = PermissionAlreadyExistsException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PermissionLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PermissionLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = PermissionLimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension PermissionVersionsLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PermissionVersionsLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PermissionVersionsLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = PermissionVersionsLimitExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5300,22 +5380,9 @@ extension PermissionVersionsLimitExceededException {
     }
 }
 
-extension TagPolicyViolationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TagPolicyViolationException {
-        let reader = baseError.errorBodyReader
-        var value = TagPolicyViolationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension TagLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TagLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TagLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = TagLimitExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5326,9 +5393,22 @@ extension TagLimitExceededException {
     }
 }
 
+extension TagPolicyViolationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TagPolicyViolationException {
+        let reader = baseError.errorBodyReader
+        var value = TagPolicyViolationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidNextTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidNextTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidNextTokenException {
         let reader = baseError.errorBodyReader
         var value = InvalidNextTokenException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5341,7 +5421,7 @@ extension InvalidNextTokenException {
 
 extension ResourceArnNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceArnNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceArnNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceArnNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5354,7 +5434,7 @@ extension ResourceArnNotFoundException {
 
 extension InvalidMaxResultsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidMaxResultsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidMaxResultsException {
         let reader = baseError.errorBodyReader
         var value = InvalidMaxResultsException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5367,7 +5447,7 @@ extension InvalidMaxResultsException {
 
 extension MissingRequiredParameterException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MissingRequiredParameterException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MissingRequiredParameterException {
         let reader = baseError.errorBodyReader
         var value = MissingRequiredParameterException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5380,7 +5460,7 @@ extension MissingRequiredParameterException {
 
 extension InvalidResourceTypeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidResourceTypeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidResourceTypeException {
         let reader = baseError.errorBodyReader
         var value = InvalidResourceTypeException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5393,146 +5473,13 @@ extension InvalidResourceTypeException {
 
 extension UnmatchedPolicyPermissionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnmatchedPolicyPermissionException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnmatchedPolicyPermissionException {
         let reader = baseError.errorBodyReader
         var value = UnmatchedPolicyPermissionException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension RAMClientTypes.ResourceShareInvitation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShareInvitation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.ResourceShareInvitation()
-        value.resourceShareInvitationArn = try reader["resourceShareInvitationArn"].readIfPresent()
-        value.resourceShareName = try reader["resourceShareName"].readIfPresent()
-        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
-        value.senderAccountId = try reader["senderAccountId"].readIfPresent()
-        value.receiverAccountId = try reader["receiverAccountId"].readIfPresent()
-        value.invitationTimestamp = try reader["invitationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.resourceShareAssociations = try reader["resourceShareAssociations"].readListIfPresent(memberReadingClosure: RAMClientTypes.ResourceShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.receiverArn = try reader["receiverArn"].readIfPresent()
-        return value
-    }
-}
-
-extension RAMClientTypes.ResourceShareAssociation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShareAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.ResourceShareAssociation()
-        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
-        value.resourceShareName = try reader["resourceShareName"].readIfPresent()
-        value.associatedEntity = try reader["associatedEntity"].readIfPresent()
-        value.associationType = try reader["associationType"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.external = try reader["external"].readIfPresent()
-        return value
-    }
-}
-
-extension RAMClientTypes.ResourceSharePermissionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceSharePermissionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.ResourceSharePermissionSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.defaultVersion = try reader["defaultVersion"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.isResourceTypeDefault = try reader["isResourceTypeDefault"].readIfPresent()
-        value.permissionType = try reader["permissionType"].readIfPresent()
-        value.featureSet = try reader["featureSet"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: RAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension RAMClientTypes.Tag {
-
-    static func write(value: RAMClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.Tag()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension RAMClientTypes.ResourceSharePermissionDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceSharePermissionDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.ResourceSharePermissionDetail()
-        value.arn = try reader["arn"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.defaultVersion = try reader["defaultVersion"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        value.permission = try reader["permission"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.isResourceTypeDefault = try reader["isResourceTypeDefault"].readIfPresent()
-        value.permissionType = try reader["permissionType"].readIfPresent()
-        value.featureSet = try reader["featureSet"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: RAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension RAMClientTypes.ResourceShare {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShare {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.ResourceShare()
-        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.owningAccountId = try reader["owningAccountId"].readIfPresent()
-        value.allowExternalPrincipals = try reader["allowExternalPrincipals"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: RAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.featureSet = try reader["featureSet"].readIfPresent()
-        return value
-    }
-}
-
-extension RAMClientTypes.Resource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.Resource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RAMClientTypes.Resource()
-        value.arn = try reader["arn"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
-        value.resourceGroupArn = try reader["resourceGroupArn"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.resourceRegionScope = try reader["resourceRegionScope"].readIfPresent()
         return value
     }
 }
@@ -5550,6 +5497,22 @@ extension RAMClientTypes.AssociatedPermission {
         value.featureSet = try reader["featureSet"].readIfPresent()
         value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        return value
+    }
+}
+
+extension RAMClientTypes.AssociatedSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.AssociatedSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.AssociatedSource()
+        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        value.sourceId = try reader["sourceId"].readIfPresent()
+        value.sourceType = try reader["sourceType"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
         return value
     }
 }
@@ -5586,6 +5549,138 @@ extension RAMClientTypes.ReplacePermissionAssociationsWork {
     }
 }
 
+extension RAMClientTypes.Resource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.Resource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.Resource()
+        value.arn = try reader["arn"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        value.resourceGroupArn = try reader["resourceGroupArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.resourceRegionScope = try reader["resourceRegionScope"].readIfPresent()
+        return value
+    }
+}
+
+extension RAMClientTypes.ResourceShare {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShare {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.ResourceShare()
+        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.owningAccountId = try reader["owningAccountId"].readIfPresent()
+        value.allowExternalPrincipals = try reader["allowExternalPrincipals"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: RAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.featureSet = try reader["featureSet"].readIfPresent()
+        value.resourceShareConfiguration = try reader["resourceShareConfiguration"].readIfPresent(with: RAMClientTypes.ResourceShareConfiguration.read(from:))
+        return value
+    }
+}
+
+extension RAMClientTypes.ResourceShareAssociation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShareAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.ResourceShareAssociation()
+        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        value.resourceShareName = try reader["resourceShareName"].readIfPresent()
+        value.associatedEntity = try reader["associatedEntity"].readIfPresent()
+        value.associationType = try reader["associationType"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.external = try reader["external"].readIfPresent()
+        return value
+    }
+}
+
+extension RAMClientTypes.ResourceShareConfiguration {
+
+    static func write(value: RAMClientTypes.ResourceShareConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["retainSharingOnAccountLeaveOrganization"].write(value.retainSharingOnAccountLeaveOrganization)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShareConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.ResourceShareConfiguration()
+        value.retainSharingOnAccountLeaveOrganization = try reader["retainSharingOnAccountLeaveOrganization"].readIfPresent()
+        return value
+    }
+}
+
+extension RAMClientTypes.ResourceShareInvitation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceShareInvitation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.ResourceShareInvitation()
+        value.resourceShareInvitationArn = try reader["resourceShareInvitationArn"].readIfPresent()
+        value.resourceShareName = try reader["resourceShareName"].readIfPresent()
+        value.resourceShareArn = try reader["resourceShareArn"].readIfPresent()
+        value.senderAccountId = try reader["senderAccountId"].readIfPresent()
+        value.receiverAccountId = try reader["receiverAccountId"].readIfPresent()
+        value.invitationTimestamp = try reader["invitationTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.resourceShareAssociations = try reader["resourceShareAssociations"].readListIfPresent(memberReadingClosure: RAMClientTypes.ResourceShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.receiverArn = try reader["receiverArn"].readIfPresent()
+        return value
+    }
+}
+
+extension RAMClientTypes.ResourceSharePermissionDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceSharePermissionDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.ResourceSharePermissionDetail()
+        value.arn = try reader["arn"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.defaultVersion = try reader["defaultVersion"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.permission = try reader["permission"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isResourceTypeDefault = try reader["isResourceTypeDefault"].readIfPresent()
+        value.permissionType = try reader["permissionType"].readIfPresent()
+        value.featureSet = try reader["featureSet"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: RAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension RAMClientTypes.ResourceSharePermissionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ResourceSharePermissionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.ResourceSharePermissionSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.defaultVersion = try reader["defaultVersion"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isResourceTypeDefault = try reader["isResourceTypeDefault"].readIfPresent()
+        value.permissionType = try reader["permissionType"].readIfPresent()
+        value.featureSet = try reader["featureSet"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: RAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension RAMClientTypes.ServiceNameAndResourceType {
 
     static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.ServiceNameAndResourceType {
@@ -5594,6 +5689,23 @@ extension RAMClientTypes.ServiceNameAndResourceType {
         value.resourceType = try reader["resourceType"].readIfPresent()
         value.serviceName = try reader["serviceName"].readIfPresent()
         value.resourceRegionScope = try reader["resourceRegionScope"].readIfPresent()
+        return value
+    }
+}
+
+extension RAMClientTypes.Tag {
+
+    static func write(value: RAMClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RAMClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RAMClientTypes.Tag()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
         return value
     }
 }

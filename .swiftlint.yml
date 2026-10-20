@@ -5,6 +5,8 @@ included:
   - Sources/Core/aws-sdk-swift.AWSSDKEventStreamsAuth/Sources
   - Sources/Core/aws-sdk-swift.AWSSDKHTTPAuth/Sources
   - Sources/Core/aws-sdk-swift.AWSSDKIdentity/Sources
+  - Sources/Core/aws-sdk-swift.AWSSDKIdentityAPI/Sources
+  - Sources/Core/AWSSDKPartitions/Sources
 
 analyzer_rules:
   - unused_import

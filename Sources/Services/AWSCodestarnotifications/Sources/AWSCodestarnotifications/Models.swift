@@ -23,14 +23,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// CodeStar Notifications can't create the notification rule because you do not have sufficient permissions.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,22 +39,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// CodeStar Notifications can't complete the request because the resource is being modified by another process. Wait a few minutes and try again.
-public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -63,22 +62,21 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Some or all of the configuration is incomplete, missing, or not valid.
-public struct ConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -87,22 +85,21 @@ public struct ConfigurationException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One of the CodeStar Notifications limits has been exceeded. Limits apply to accounts, notification rules, notifications, resources, and targets. For more information, see Limits.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -111,22 +108,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A resource with the same name or ID already exists. Notification rule names must be unique in your Amazon Web Services account.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -135,22 +131,21 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One or more parameter values are not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -159,14 +154,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -231,22 +225,23 @@ extension CodestarnotificationsClientTypes {
 
 extension CodestarnotificationsClientTypes {
 
-    /// Information about the Chatbot topics or Chatbot clients associated with a notification rule.
+    /// Information about the Amazon Q Developer in chat applications topics or Amazon Q Developer in chat applications clients associated with a notification rule.
     public struct Target: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the Chatbot topic or Chatbot client.
+        /// The Amazon Resource Name (ARN) of the Amazon Q Developer in chat applications topic or Amazon Q Developer in chat applications client.
         public var targetAddress: Swift.String?
-        /// The target type. Can be an Chatbot topic or Chatbot client.
+        /// The target type. Can be an Amazon Q Developer in chat applications topic or Amazon Q Developer in chat applications client.
         ///
-        /// * Chatbot topics are specified as SNS.
+        /// * Amazon Q Developer in chat applications topics are specified as SNS.
         ///
-        /// * Chatbot clients are specified as AWSChatbotSlack.
+        /// * Amazon Q Developer in chat applications clients are specified as AWSChatbotSlack.
+        ///
+        /// * Amazon Q Developer in chat applications clients for Microsoft Teams are specified as AWSChatbotMicrosoftTeams.
         public var targetType: Swift.String?
 
         public init(
             targetAddress: Swift.String? = nil,
             targetType: Swift.String? = nil
-        )
-        {
+        ) {
             self.targetAddress = targetAddress
             self.targetType = targetType
         }
@@ -277,7 +272,7 @@ public struct CreateNotificationRuleInput: Swift.Sendable {
     public var status: CodestarnotificationsClientTypes.NotificationRuleStatus?
     /// A list of tags to apply to this notification rule. Key names cannot start with "aws".
     public var tags: [Swift.String: Swift.String]?
-    /// A list of Amazon Resource Names (ARNs) of Amazon Simple Notification Service topics and Chatbot clients to associate with the notification rule.
+    /// A list of Amazon Resource Names (ARNs) of Amazon Simple Notification Service topics and Amazon Q Developer in chat applications clients to associate with the notification rule.
     /// This member is required.
     public var targets: [CodestarnotificationsClientTypes.Target]?
 
@@ -290,8 +285,7 @@ public struct CreateNotificationRuleInput: Swift.Sendable {
         status: CodestarnotificationsClientTypes.NotificationRuleStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targets: [CodestarnotificationsClientTypes.Target]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.detailType = detailType
         self.eventTypeIds = eventTypeIds
@@ -314,8 +308,7 @@ public struct CreateNotificationRuleOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -327,8 +320,7 @@ public struct DeleteNotificationRuleInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -339,24 +331,22 @@ public struct DeleteNotificationRuleOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
 
 public struct DeleteTargetInput: Swift.Sendable {
-    /// A Boolean value that can be used to delete all associations with this Chatbot topic. The default value is FALSE. If set to TRUE, all associations between that target and every notification rule in your Amazon Web Services account are deleted.
+    /// A Boolean value that can be used to delete all associations with this Amazon Q Developer in chat applications topic. The default value is FALSE. If set to TRUE, all associations between that target and every notification rule in your Amazon Web Services account are deleted.
     public var forceUnsubscribeAll: Swift.Bool?
-    /// The Amazon Resource Name (ARN) of the Chatbot topic or Chatbot client to delete.
+    /// The Amazon Resource Name (ARN) of the Amazon Q Developer in chat applications topic or Amazon Q Developer in chat applications client to delete.
     /// This member is required.
     public var targetAddress: Swift.String?
 
     public init(
         forceUnsubscribeAll: Swift.Bool? = false,
         targetAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.forceUnsubscribeAll = forceUnsubscribeAll
         self.targetAddress = targetAddress
     }
@@ -373,9 +363,9 @@ public struct DeleteTargetOutput: Swift.Sendable {
 }
 
 /// CodeStar Notifications can't find a resource that matches the provided ARN.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -384,14 +374,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -403,8 +392,7 @@ public struct DescribeNotificationRuleInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -427,8 +415,7 @@ extension CodestarnotificationsClientTypes {
             eventTypeName: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             serviceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventTypeId = eventTypeId
             self.eventTypeName = eventTypeName
             self.resourceType = resourceType
@@ -479,23 +466,24 @@ extension CodestarnotificationsClientTypes {
 
     /// Information about the targets specified for a notification rule.
     public struct TargetSummary: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the Chatbot topic or Chatbot client.
+        /// The Amazon Resource Name (ARN) of the Amazon Q Developer in chat applications topic or Amazon Q Developer in chat applications client.
         public var targetAddress: Swift.String?
         /// The status of the target.
         public var targetStatus: CodestarnotificationsClientTypes.TargetStatus?
         /// The type of the target (for example, SNS).
         ///
-        /// * Chatbot topics are specified as SNS.
+        /// * Amazon Q Developer in chat applications topics are specified as SNS.
         ///
-        /// * Chatbot clients are specified as AWSChatbotSlack.
+        /// * Amazon Q Developer in chat applications clients for Slack are specified as AWSChatbotSlack.
+        ///
+        /// * Amazon Q Developer in chat applications clients for Microsoft Teams are specified as AWSChatbotMicrosoftTeams.
         public var targetType: Swift.String?
 
         public init(
             targetAddress: Swift.String? = nil,
             targetStatus: CodestarnotificationsClientTypes.TargetStatus? = nil,
             targetType: Swift.String? = nil
-        )
-        {
+        ) {
             self.targetAddress = targetAddress
             self.targetStatus = targetStatus
             self.targetType = targetType
@@ -530,7 +518,7 @@ public struct DescribeNotificationRuleOutput: Swift.Sendable {
     public var status: CodestarnotificationsClientTypes.NotificationRuleStatus?
     /// The tags associated with the notification rule.
     public var tags: [Swift.String: Swift.String]?
-    /// A list of the Chatbot topics and Chatbot clients associated with the notification rule.
+    /// A list of the Amazon Q Developer in chat applications topics and Amazon Q Developer in chat applications clients associated with the notification rule.
     public var targets: [CodestarnotificationsClientTypes.TargetSummary]?
 
     public init(
@@ -545,8 +533,7 @@ public struct DescribeNotificationRuleOutput: Swift.Sendable {
         status: CodestarnotificationsClientTypes.NotificationRuleStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targets: [CodestarnotificationsClientTypes.TargetSummary]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdBy = createdBy
         self.createdTimestamp = createdTimestamp
@@ -567,9 +554,9 @@ extension DescribeNotificationRuleOutput: Swift.CustomDebugStringConvertible {
 }
 
 /// The value for the enumeration token used in the request to return the next batch of the results is not valid.
-public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -578,14 +565,13 @@ public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -633,8 +619,7 @@ extension CodestarnotificationsClientTypes {
         public init(
             name: CodestarnotificationsClientTypes.ListEventTypesFilterName? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -653,8 +638,7 @@ public struct ListEventTypesInput: Swift.Sendable {
         filters: [CodestarnotificationsClientTypes.ListEventTypesFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -670,8 +654,7 @@ public struct ListEventTypesOutput: Swift.Sendable {
     public init(
         eventTypes: [CodestarnotificationsClientTypes.EventTypeSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.eventTypes = eventTypes
         self.nextToken = nextToken
     }
@@ -726,8 +709,7 @@ extension CodestarnotificationsClientTypes {
         public init(
             name: CodestarnotificationsClientTypes.ListNotificationRulesFilterName? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -746,8 +728,7 @@ public struct ListNotificationRulesInput: Swift.Sendable {
         filters: [CodestarnotificationsClientTypes.ListNotificationRulesFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -766,8 +747,7 @@ extension CodestarnotificationsClientTypes {
         public init(
             arn: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
         }
@@ -783,8 +763,7 @@ public struct ListNotificationRulesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         notificationRules: [CodestarnotificationsClientTypes.NotificationRuleSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.notificationRules = notificationRules
     }
@@ -797,8 +776,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -809,8 +787,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -849,7 +826,7 @@ extension CodestarnotificationsClientTypes {
 
 extension CodestarnotificationsClientTypes {
 
-    /// Information about a filter to apply to the list of returned targets. You can filter by target type, address, or status. For example, to filter results to notification rules that have active Chatbot topics as targets, you could specify a ListTargetsFilter Name as TargetType and a Value of SNS, and a Name of TARGET_STATUS and a Value of ACTIVE.
+    /// Information about a filter to apply to the list of returned targets. You can filter by target type, address, or status. For example, to filter results to notification rules that have active Amazon Q Developer in chat applications topics as targets, you could specify a ListTargetsFilter Name as TargetType and a Value of SNS, and a Name of TARGET_STATUS and a Value of ACTIVE.
     public struct ListTargetsFilter: Swift.Sendable {
         /// The name of the attribute you want to use to filter the returned targets.
         /// This member is required.
@@ -861,8 +838,7 @@ extension CodestarnotificationsClientTypes {
         public init(
             name: CodestarnotificationsClientTypes.ListTargetsFilterName? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -881,8 +857,7 @@ public struct ListTargetsInput: Swift.Sendable {
         filters: [CodestarnotificationsClientTypes.ListTargetsFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -898,8 +873,7 @@ public struct ListTargetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         targets: [CodestarnotificationsClientTypes.TargetSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.targets = targets
     }
@@ -911,7 +885,7 @@ public struct SubscribeInput: Swift.Sendable {
     public var arn: Swift.String?
     /// An enumeration token that, when provided in a request, returns the next batch of the results.
     public var clientRequestToken: Swift.String?
-    /// Information about the Chatbot topics or Chatbot clients associated with a notification rule.
+    /// Information about the Amazon Q Developer in chat applications topics or Amazon Q Developer in chat applications clients associated with a notification rule.
     /// This member is required.
     public var target: CodestarnotificationsClientTypes.Target?
 
@@ -919,8 +893,7 @@ public struct SubscribeInput: Swift.Sendable {
         arn: Swift.String? = nil,
         clientRequestToken: Swift.String? = nil,
         target: CodestarnotificationsClientTypes.Target? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.clientRequestToken = clientRequestToken
         self.target = target
@@ -933,8 +906,7 @@ public struct SubscribeOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -950,8 +922,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tags = tags
     }
@@ -963,8 +934,7 @@ public struct TagResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -973,15 +943,14 @@ public struct UnsubscribeInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the notification rule.
     /// This member is required.
     public var arn: Swift.String?
-    /// The ARN of the Chatbot topic to unsubscribe from the notification rule.
+    /// The ARN of the Amazon Q Developer in chat applications topic to unsubscribe from the notification rule.
     /// This member is required.
     public var targetAddress: Swift.String?
 
     public init(
         arn: Swift.String? = nil,
         targetAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.targetAddress = targetAddress
     }
@@ -999,8 +968,7 @@ public struct UnsubscribeOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1016,8 +984,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagKeys = tagKeys
     }
@@ -1050,8 +1017,7 @@ public struct UpdateNotificationRuleInput: Swift.Sendable {
         name: Swift.String? = nil,
         status: CodestarnotificationsClientTypes.NotificationRuleStatus? = nil,
         targets: [CodestarnotificationsClientTypes.Target]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.detailType = detailType
         self.eventTypeIds = eventTypeIds
@@ -1459,7 +1425,7 @@ enum CreateNotificationRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1478,7 +1444,7 @@ enum DeleteNotificationRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -1494,7 +1460,7 @@ enum DeleteTargetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -1508,7 +1474,7 @@ enum DescribeNotificationRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -1523,7 +1489,7 @@ enum ListEventTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextTokenException": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -1538,7 +1504,7 @@ enum ListNotificationRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextTokenException": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -1553,7 +1519,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -1568,7 +1534,7 @@ enum ListTargetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextTokenException": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -1583,7 +1549,7 @@ enum SubscribeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationException": return try ConfigurationException.makeError(baseError: baseError)
@@ -1599,7 +1565,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -1616,7 +1582,7 @@ enum UnsubscribeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -1630,7 +1596,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -1647,7 +1613,7 @@ enum UpdateNotificationRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationException": return try ConfigurationException.makeError(baseError: baseError)
@@ -1658,35 +1624,9 @@ enum UpdateNotificationRuleOutputError {
     }
 }
 
-extension ConfigurationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConfigurationException {
-        let reader = baseError.errorBodyReader
-        var value = ConfigurationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConcurrentModificationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
-        let reader = baseError.errorBodyReader
-        var value = ConcurrentModificationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1697,11 +1637,24 @@ extension AccessDeniedException {
     }
 }
 
-extension ValidationException {
+extension ConcurrentModificationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
+        var value = ConcurrentModificationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConfigurationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConfigurationException {
+        let reader = baseError.errorBodyReader
+        var value = ConfigurationException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -1712,7 +1665,7 @@ extension ValidationException {
 
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1725,7 +1678,7 @@ extension LimitExceededException {
 
 extension ResourceAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = ResourceAlreadyExistsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1736,9 +1689,22 @@ extension ResourceAlreadyExistsException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1751,7 +1717,7 @@ extension ResourceNotFoundException {
 
 extension InvalidNextTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidNextTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidNextTokenException {
         let reader = baseError.errorBodyReader
         var value = InvalidNextTokenException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1772,38 +1738,6 @@ extension CodestarnotificationsClientTypes.EventTypeSummary {
         value.eventTypeName = try reader["EventTypeName"].readIfPresent()
         value.resourceType = try reader["ResourceType"].readIfPresent()
         return value
-    }
-}
-
-extension CodestarnotificationsClientTypes.TargetSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodestarnotificationsClientTypes.TargetSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodestarnotificationsClientTypes.TargetSummary()
-        value.targetAddress = try reader["TargetAddress"].readIfPresent()
-        value.targetType = try reader["TargetType"].readIfPresent()
-        value.targetStatus = try reader["TargetStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension CodestarnotificationsClientTypes.NotificationRuleSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodestarnotificationsClientTypes.NotificationRuleSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodestarnotificationsClientTypes.NotificationRuleSummary()
-        value.id = try reader["Id"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        return value
-    }
-}
-
-extension CodestarnotificationsClientTypes.Target {
-
-    static func write(value: CodestarnotificationsClientTypes.Target?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TargetAddress"].write(value.targetAddress)
-        try writer["TargetType"].write(value.targetType)
     }
 }
 
@@ -1831,6 +1765,38 @@ extension CodestarnotificationsClientTypes.ListTargetsFilter {
         guard let value else { return }
         try writer["Name"].write(value.name)
         try writer["Value"].write(value.value)
+    }
+}
+
+extension CodestarnotificationsClientTypes.NotificationRuleSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodestarnotificationsClientTypes.NotificationRuleSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodestarnotificationsClientTypes.NotificationRuleSummary()
+        value.id = try reader["Id"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension CodestarnotificationsClientTypes.Target {
+
+    static func write(value: CodestarnotificationsClientTypes.Target?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TargetAddress"].write(value.targetAddress)
+        try writer["TargetType"].write(value.targetType)
+    }
+}
+
+extension CodestarnotificationsClientTypes.TargetSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodestarnotificationsClientTypes.TargetSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodestarnotificationsClientTypes.TargetSummary()
+        value.targetAddress = try reader["TargetAddress"].readIfPresent()
+        value.targetType = try reader["TargetType"].readIfPresent()
+        value.targetStatus = try reader["TargetStatus"].readIfPresent()
+        return value
     }
 }
 

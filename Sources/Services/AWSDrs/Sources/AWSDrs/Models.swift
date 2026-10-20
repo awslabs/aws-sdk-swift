@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -61,9 +61,9 @@ public struct UpdateFailbackReplicationConfigurationOutput: Swift.Sendable {
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -73,15 +73,14 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -96,17 +95,16 @@ extension DrsClientTypes {
 
         public init(
             accountID: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountID = accountID
         }
     }
 }
 
 /// The request could not be completed due to a conflict with the current state of the target resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -120,17 +118,16 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -139,9 +136,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// The request processing has failed because of an unknown error, exception or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The number of seconds after which the request should be safe to retry.
@@ -153,24 +150,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The resource for this operation was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -184,17 +180,16 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -203,9 +198,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request could not be completed because its exceeded the service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// Quota code.
@@ -223,9 +218,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
@@ -234,8 +229,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.quotaCode = quotaCode
@@ -246,9 +240,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Quota code.
@@ -264,17 +258,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -283,9 +276,9 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// The account performing the request has not been initialized.
-public struct UninitializedAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UninitializedAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -295,15 +288,14 @@ public struct UninitializedAccountException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -321,8 +313,7 @@ extension DrsClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -365,9 +356,9 @@ extension DrsClientTypes {
 }
 
 /// The input fails to satisfy the constraints specified by the AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         /// A list of fields that failed validation.
         public internal(set) var fieldList: [DrsClientTypes.ValidationExceptionField]? = nil
@@ -381,17 +372,16 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         fieldList: [DrsClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: DrsClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.fieldList = fieldList
         self.properties.message = message
@@ -410,8 +400,7 @@ public struct AssociateSourceNetworkStackInput: Swift.Sendable {
     public init(
         cfnStackName: Swift.String? = nil,
         sourceNetworkID: Swift.String? = nil
-    )
-    {
+    ) {
         self.cfnStackName = cfnStackName
         self.sourceNetworkID = sourceNetworkID
     }
@@ -532,8 +521,7 @@ extension DrsClientTypes {
         public init(
             launchStatus: DrsClientTypes.LaunchStatus? = nil,
             participatingResourceID: DrsClientTypes.ParticipatingResourceID? = nil
-        )
-        {
+        ) {
             self.launchStatus = launchStatus
             self.participatingResourceID = participatingResourceID
         }
@@ -620,8 +608,7 @@ extension DrsClientTypes {
         public init(
             type: DrsClientTypes.LaunchActionParameterType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -696,8 +683,7 @@ extension DrsClientTypes {
             order: Swift.Int? = nil,
             parameters: [Swift.String: DrsClientTypes.LaunchActionParameter]? = nil,
             type: DrsClientTypes.LaunchActionType? = nil
-        )
-        {
+        ) {
             self.actionCode = actionCode
             self.actionId = actionId
             self.actionVersion = actionVersion
@@ -763,8 +749,7 @@ extension DrsClientTypes {
             failureReason: Swift.String? = nil,
             runId: Swift.String? = nil,
             status: DrsClientTypes.LaunchActionRunStatus? = nil
-        )
-        {
+        ) {
             self.action = action
             self.failureReason = failureReason
             self.runId = runId
@@ -785,8 +770,7 @@ extension DrsClientTypes {
         public init(
             runs: [DrsClientTypes.LaunchActionRun]? = nil,
             ssmAgentDiscoveryDatetime: Swift.String? = nil
-        )
-        {
+        ) {
             self.runs = runs
             self.ssmAgentDiscoveryDatetime = ssmAgentDiscoveryDatetime
         }
@@ -811,8 +795,7 @@ extension DrsClientTypes {
             launchStatus: DrsClientTypes.LaunchStatus? = nil,
             recoveryInstanceID: Swift.String? = nil,
             sourceServerID: Swift.String? = nil
-        )
-        {
+        ) {
             self.launchActionsStatus = launchActionsStatus
             self.launchStatus = launchStatus
             self.recoveryInstanceID = recoveryInstanceID
@@ -922,8 +905,7 @@ extension DrsClientTypes {
             status: DrsClientTypes.JobStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: DrsClientTypes.JobType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationDateTime = creationDateTime
             self.endDateTime = endDateTime
@@ -949,9 +931,178 @@ public struct AssociateSourceNetworkStackOutput: Swift.Sendable {
 
     public init(
         job: DrsClientTypes.Job? = nil
-    )
-    {
+    ) {
         self.job = job
+    }
+}
+
+public struct CancelRecoveryPlanExecutionInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan execution to cancel.
+    /// This member is required.
+    public var recoveryPlanExecutionArn: Swift.String?
+
+    public init(
+        recoveryPlanExecutionArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Error details for a failed operation.
+    public struct ErrorDetail: Swift.Sendable {
+        /// The error code.
+        /// This member is required.
+        public var code: Swift.String?
+        /// The error message.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Execution mode. DRILL for testing, RECOVERY for actual disaster recovery.
+    public enum RecoveryPlanExecutionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case drill
+        case recovery
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryPlanExecutionMode] {
+            return [
+                .drill,
+                .recovery
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .drill: return "DRILL"
+            case .recovery: return "RECOVERY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// The status of a Recovery Plan execution.
+    public enum RecoveryPlanExecutionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case cancelling
+        case completed
+        case created
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryPlanExecutionStatus] {
+            return [
+                .cancelled,
+                .cancelling,
+                .completed,
+                .created,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .cancelling: return "CANCELLING"
+            case .completed: return "COMPLETED"
+            case .created: return "CREATED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A Recovery Plan execution.
+    public struct RecoveryPlanExecution: Swift.Sendable {
+        /// The timestamp when the execution completed.
+        public var completedAt: Swift.String?
+        /// Error details if the execution failed.
+        public var errorDetail: DrsClientTypes.ErrorDetail?
+        /// The execution mode.
+        /// This member is required.
+        public var mode: DrsClientTypes.RecoveryPlanExecutionMode?
+        /// The ARN of the Recovery Plan being executed.
+        /// This member is required.
+        public var recoveryPlanArn: Swift.String?
+        /// The ARN of the Recovery Plan execution.
+        /// This member is required.
+        public var recoveryPlanExecutionArn: Swift.String?
+        /// The timestamp when the execution started.
+        /// This member is required.
+        public var startedAt: Swift.String?
+        /// The execution status.
+        /// This member is required.
+        public var status: DrsClientTypes.RecoveryPlanExecutionStatus?
+        /// The tags associated with the Recovery Plan execution.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            completedAt: Swift.String? = nil,
+            errorDetail: DrsClientTypes.ErrorDetail? = nil,
+            mode: DrsClientTypes.RecoveryPlanExecutionMode? = nil,
+            recoveryPlanArn: Swift.String? = nil,
+            recoveryPlanExecutionArn: Swift.String? = nil,
+            startedAt: Swift.String? = nil,
+            status: DrsClientTypes.RecoveryPlanExecutionStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.completedAt = completedAt
+            self.errorDetail = errorDetail
+            self.mode = mode
+            self.recoveryPlanArn = recoveryPlanArn
+            self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+            self.startedAt = startedAt
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecution: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecoveryPlanExecution(completedAt: \(Swift.String(describing: completedAt)), errorDetail: \(Swift.String(describing: errorDetail)), mode: \(Swift.String(describing: mode)), recoveryPlanArn: \(Swift.String(describing: recoveryPlanArn)), recoveryPlanExecutionArn: \(Swift.String(describing: recoveryPlanExecutionArn)), startedAt: \(Swift.String(describing: startedAt)), status: \(Swift.String(describing: status)), tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CancelRecoveryPlanExecutionOutput: Swift.Sendable {
+    /// The cancelled Recovery Plan execution.
+    /// This member is required.
+    public var recoveryPlanExecution: DrsClientTypes.RecoveryPlanExecution?
+
+    public init(
+        recoveryPlanExecution: DrsClientTypes.RecoveryPlanExecution? = nil
+    ) {
+        self.recoveryPlanExecution = recoveryPlanExecution
     }
 }
 
@@ -996,8 +1147,7 @@ extension DrsClientTypes {
         public init(
             productCodeId: Swift.String? = nil,
             productCodeMode: DrsClientTypes.ProductCodeMode? = nil
-        )
-        {
+        ) {
             self.productCodeId = productCodeId
             self.productCodeMode = productCodeMode
         }
@@ -1028,8 +1178,7 @@ extension DrsClientTypes {
             volumeToConversionMap: [Swift.String: [Swift.String: Swift.String]]? = nil,
             volumeToProductCodes: [Swift.String: [DrsClientTypes.ProductCode]]? = nil,
             volumeToVolumeSize: [Swift.String: Swift.Int]? = nil
-        )
-        {
+        ) {
             self.dataTimestamp = dataTimestamp
             self.forceUefi = forceUefi
             self.rootVolumeName = rootVolumeName
@@ -1052,8 +1201,7 @@ extension DrsClientTypes {
         public init(
             cores: Swift.Int = 0,
             modelName: Swift.String? = nil
-        )
-        {
+        ) {
             self.cores = cores
             self.modelName = modelName
         }
@@ -1070,8 +1218,7 @@ public struct CreateExtendedSourceServerInput: Swift.Sendable {
     public init(
         sourceServerArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.sourceServerArn = sourceServerArn
         self.tags = tags
     }
@@ -1159,8 +1306,7 @@ extension DrsClientTypes {
         public init(
             error: DrsClientTypes.DataReplicationErrorString? = nil,
             rawError: Swift.String? = nil
-        )
-        {
+        ) {
             self.error = error
             self.rawError = rawError
         }
@@ -1273,8 +1419,7 @@ extension DrsClientTypes {
         public init(
             name: DrsClientTypes.DataReplicationInitiationStepName? = nil,
             status: DrsClientTypes.DataReplicationInitiationStepStatus? = nil
-        )
-        {
+        ) {
             self.name = name
             self.status = status
         }
@@ -1296,8 +1441,7 @@ extension DrsClientTypes {
             nextAttemptDateTime: Swift.String? = nil,
             startDateTime: Swift.String? = nil,
             steps: [DrsClientTypes.DataReplicationInitiationStep]? = nil
-        )
-        {
+        ) {
             self.nextAttemptDateTime = nextAttemptDateTime
             self.startDateTime = startDateTime
             self.steps = steps
@@ -1420,8 +1564,7 @@ extension DrsClientTypes {
             rescannedStorageBytes: Swift.Int = 0,
             totalStorageBytes: Swift.Int = 0,
             volumeStatus: DrsClientTypes.VolumeStatus? = nil
-        )
-        {
+        ) {
             self.backloggedStorageBytes = backloggedStorageBytes
             self.deviceName = deviceName
             self.replicatedStorageBytes = replicatedStorageBytes
@@ -1462,8 +1605,7 @@ extension DrsClientTypes {
             replicatedDisks: [DrsClientTypes.DataReplicationInfoReplicatedDisk]? = nil,
             stagingAvailabilityZone: Swift.String? = nil,
             stagingOutpostArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataReplicationError = dataReplicationError
             self.dataReplicationInitiation = dataReplicationInitiation
             self.dataReplicationState = dataReplicationState
@@ -1555,8 +1697,7 @@ extension DrsClientTypes {
             apiCallDateTime: Swift.String? = nil,
             jobID: Swift.String? = nil,
             type: DrsClientTypes.LastLaunchType? = nil
-        )
-        {
+        ) {
             self.apiCallDateTime = apiCallDateTime
             self.jobID = jobID
             self.type = type
@@ -1576,8 +1717,7 @@ extension DrsClientTypes {
         public init(
             initiated: DrsClientTypes.LifeCycleLastLaunchInitiated? = nil,
             status: DrsClientTypes.LaunchStatus? = nil
-        )
-        {
+        ) {
             self.initiated = initiated
             self.status = status
         }
@@ -1605,8 +1745,7 @@ extension DrsClientTypes {
             firstByteDateTime: Swift.String? = nil,
             lastLaunch: DrsClientTypes.LifeCycleLastLaunch? = nil,
             lastSeenByServiceDateTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.addedToServiceDateTime = addedToServiceDateTime
             self.elapsedReplicationDuration = elapsedReplicationDuration
             self.firstByteDateTime = firstByteDateTime
@@ -1664,12 +1803,40 @@ extension DrsClientTypes {
             originAvailabilityZone: Swift.String? = nil,
             originRegion: Swift.String? = nil,
             sourceOutpostArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.originAccountID = originAccountID
             self.originAvailabilityZone = originAvailabilityZone
             self.originRegion = originRegion
             self.sourceOutpostArn = sourceOutpostArn
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    public enum SourceServerArchitecture: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arm64
+        case x8664
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SourceServerArchitecture] {
+            return [
+                .arm64,
+                .x8664
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arm64: return "arm64"
+            case .x8664: return "x86_64"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1686,8 +1853,7 @@ extension DrsClientTypes {
         public init(
             bytes: Swift.Int = 0,
             deviceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.bytes = bytes
             self.deviceName = deviceName
         }
@@ -1712,8 +1878,7 @@ extension DrsClientTypes {
             fqdn: Swift.String? = nil,
             hostname: Swift.String? = nil,
             vmWareUuid: Swift.String? = nil
-        )
-        {
+        ) {
             self.awsInstanceID = awsInstanceID
             self.fqdn = fqdn
             self.hostname = hostname
@@ -1737,8 +1902,7 @@ extension DrsClientTypes {
             ips: [Swift.String]? = nil,
             isPrimary: Swift.Bool? = nil,
             macAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.ips = ips
             self.isPrimary = isPrimary
             self.macAddress = macAddress
@@ -1755,8 +1919,7 @@ extension DrsClientTypes {
 
         public init(
             fullString: Swift.String? = nil
-        )
-        {
+        ) {
             self.fullString = fullString
         }
     }
@@ -1766,6 +1929,8 @@ extension DrsClientTypes {
 
     /// Properties of the Source Server machine.
     public struct SourceProperties: Swift.Sendable {
+        /// The architecture of the Source Server.
+        public var architecture: DrsClientTypes.SourceServerArchitecture?
         /// An array of CPUs.
         public var cpus: [DrsClientTypes.CPU]?
         /// An array of disks.
@@ -1786,6 +1951,7 @@ extension DrsClientTypes {
         public var supportsNitroInstances: Swift.Bool?
 
         public init(
+            architecture: DrsClientTypes.SourceServerArchitecture? = nil,
             cpus: [DrsClientTypes.CPU]? = nil,
             disks: [DrsClientTypes.Disk]? = nil,
             identificationHints: DrsClientTypes.IdentificationHints? = nil,
@@ -1795,8 +1961,8 @@ extension DrsClientTypes {
             ramBytes: Swift.Int = 0,
             recommendedInstanceType: Swift.String? = nil,
             supportsNitroInstances: Swift.Bool? = nil
-        )
-        {
+        ) {
+            self.architecture = architecture
             self.cpus = cpus
             self.disks = disks
             self.identificationHints = identificationHints
@@ -1860,8 +2026,7 @@ extension DrsClientTypes {
             stagingAccountID: Swift.String? = nil,
             stagingSourceServerArn: Swift.String? = nil,
             status: DrsClientTypes.ExtensionStatus? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.stagingAccountID = stagingAccountID
             self.stagingSourceServerArn = stagingSourceServerArn
@@ -1917,8 +2082,7 @@ extension DrsClientTypes {
             sourceServerID: Swift.String? = nil,
             stagingArea: DrsClientTypes.StagingArea? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.agentVersion = agentVersion
             self.arn = arn
             self.dataReplicationInfo = dataReplicationInfo
@@ -1948,8 +2112,7 @@ public struct CreateExtendedSourceServerOutput: Swift.Sendable {
 
     public init(
         sourceServer: DrsClientTypes.SourceServer? = nil
-    )
-    {
+    ) {
         self.sourceServer = sourceServer
     }
 }
@@ -1992,9 +2155,38 @@ extension DrsClientTypes {
 
         public init(
             osByol: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.osByol = osByol
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Recovery mode to use during launch. FAST skips conversion to reduce recovery time. OPTIMAL runs full conversion for maximum compatibility.
+    public enum RecoveryMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fast
+        case optimal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryMode] {
+            return [
+                .fast,
+                .optimal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fast: return "FAST"
+            case .optimal: return "OPTIMAL"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2046,6 +2238,8 @@ public struct CreateLaunchConfigurationTemplateInput: Swift.Sendable {
     public var licensing: DrsClientTypes.Licensing?
     /// Whether we want to activate post-launch actions.
     public var postLaunchEnabled: Swift.Bool?
+    /// Recovery mode.
+    public var recoveryMode: DrsClientTypes.RecoveryMode?
     /// Request to associate tags during creation of a Launch Configuration Template.
     public var tags: [Swift.String: Swift.String]?
     /// Target instance type right-sizing method.
@@ -2059,10 +2253,10 @@ public struct CreateLaunchConfigurationTemplateInput: Swift.Sendable {
         launchIntoSourceInstance: Swift.Bool? = nil,
         licensing: DrsClientTypes.Licensing? = nil,
         postLaunchEnabled: Swift.Bool? = nil,
+        recoveryMode: DrsClientTypes.RecoveryMode? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod? = nil
-    )
-    {
+    ) {
         self.copyPrivateIp = copyPrivateIp
         self.copyTags = copyTags
         self.exportBucketArn = exportBucketArn
@@ -2070,6 +2264,7 @@ public struct CreateLaunchConfigurationTemplateInput: Swift.Sendable {
         self.launchIntoSourceInstance = launchIntoSourceInstance
         self.licensing = licensing
         self.postLaunchEnabled = postLaunchEnabled
+        self.recoveryMode = recoveryMode
         self.tags = tags
         self.targetInstanceTypeRightSizingMethod = targetInstanceTypeRightSizingMethod
     }
@@ -2077,7 +2272,7 @@ public struct CreateLaunchConfigurationTemplateInput: Swift.Sendable {
 
 extension CreateLaunchConfigurationTemplateInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateLaunchConfigurationTemplateInput(copyPrivateIp: \(Swift.String(describing: copyPrivateIp)), copyTags: \(Swift.String(describing: copyTags)), exportBucketArn: \(Swift.String(describing: exportBucketArn)), launchDisposition: \(Swift.String(describing: launchDisposition)), launchIntoSourceInstance: \(Swift.String(describing: launchIntoSourceInstance)), licensing: \(Swift.String(describing: licensing)), postLaunchEnabled: \(Swift.String(describing: postLaunchEnabled)), targetInstanceTypeRightSizingMethod: \(Swift.String(describing: targetInstanceTypeRightSizingMethod)), tags: \"CONTENT_REDACTED\")"}
+        "CreateLaunchConfigurationTemplateInput(copyPrivateIp: \(Swift.String(describing: copyPrivateIp)), copyTags: \(Swift.String(describing: copyTags)), exportBucketArn: \(Swift.String(describing: exportBucketArn)), launchDisposition: \(Swift.String(describing: launchDisposition)), launchIntoSourceInstance: \(Swift.String(describing: launchIntoSourceInstance)), licensing: \(Swift.String(describing: licensing)), postLaunchEnabled: \(Swift.String(describing: postLaunchEnabled)), recoveryMode: \(Swift.String(describing: recoveryMode)), targetInstanceTypeRightSizingMethod: \(Swift.String(describing: targetInstanceTypeRightSizingMethod)), tags: \"CONTENT_REDACTED\")"}
 }
 
 extension DrsClientTypes {
@@ -2102,6 +2297,8 @@ extension DrsClientTypes {
         public var licensing: DrsClientTypes.Licensing?
         /// Post-launch actions activated.
         public var postLaunchEnabled: Swift.Bool?
+        /// Recovery mode.
+        public var recoveryMode: DrsClientTypes.RecoveryMode?
         /// Tags of the Launch Configuration Template.
         public var tags: [Swift.String: Swift.String]?
         /// Target instance type right-sizing method.
@@ -2117,10 +2314,10 @@ extension DrsClientTypes {
             launchIntoSourceInstance: Swift.Bool? = nil,
             licensing: DrsClientTypes.Licensing? = nil,
             postLaunchEnabled: Swift.Bool? = nil,
+            recoveryMode: DrsClientTypes.RecoveryMode? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.copyPrivateIp = copyPrivateIp
             self.copyTags = copyTags
@@ -2130,6 +2327,7 @@ extension DrsClientTypes {
             self.launchIntoSourceInstance = launchIntoSourceInstance
             self.licensing = licensing
             self.postLaunchEnabled = postLaunchEnabled
+            self.recoveryMode = recoveryMode
             self.tags = tags
             self.targetInstanceTypeRightSizingMethod = targetInstanceTypeRightSizingMethod
         }
@@ -2138,7 +2336,7 @@ extension DrsClientTypes {
 
 extension DrsClientTypes.LaunchConfigurationTemplate: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "LaunchConfigurationTemplate(arn: \(Swift.String(describing: arn)), copyPrivateIp: \(Swift.String(describing: copyPrivateIp)), copyTags: \(Swift.String(describing: copyTags)), exportBucketArn: \(Swift.String(describing: exportBucketArn)), launchConfigurationTemplateID: \(Swift.String(describing: launchConfigurationTemplateID)), launchDisposition: \(Swift.String(describing: launchDisposition)), launchIntoSourceInstance: \(Swift.String(describing: launchIntoSourceInstance)), licensing: \(Swift.String(describing: licensing)), postLaunchEnabled: \(Swift.String(describing: postLaunchEnabled)), targetInstanceTypeRightSizingMethod: \(Swift.String(describing: targetInstanceTypeRightSizingMethod)), tags: \"CONTENT_REDACTED\")"}
+        "LaunchConfigurationTemplate(arn: \(Swift.String(describing: arn)), copyPrivateIp: \(Swift.String(describing: copyPrivateIp)), copyTags: \(Swift.String(describing: copyTags)), exportBucketArn: \(Swift.String(describing: exportBucketArn)), launchConfigurationTemplateID: \(Swift.String(describing: launchConfigurationTemplateID)), launchDisposition: \(Swift.String(describing: launchDisposition)), launchIntoSourceInstance: \(Swift.String(describing: launchIntoSourceInstance)), licensing: \(Swift.String(describing: licensing)), postLaunchEnabled: \(Swift.String(describing: postLaunchEnabled)), recoveryMode: \(Swift.String(describing: recoveryMode)), targetInstanceTypeRightSizingMethod: \(Swift.String(describing: targetInstanceTypeRightSizingMethod)), tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateLaunchConfigurationTemplateOutput: Swift.Sendable {
@@ -2147,9 +2345,305 @@ public struct CreateLaunchConfigurationTemplateOutput: Swift.Sendable {
 
     public init(
         launchConfigurationTemplate: DrsClientTypes.LaunchConfigurationTemplate? = nil
-    )
-    {
+    ) {
         self.launchConfigurationTemplate = launchConfigurationTemplate
+    }
+}
+
+public struct CreateRecoveryPlanInput: Swift.Sendable {
+    /// A unique string provided to ensure request idempotency.
+    public var clientToken: Swift.String?
+    /// The description of a Recovery Plan.
+    public var description: Swift.String?
+    /// The name of a Recovery Plan.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to apply to the Recovery Plan.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.name = name
+        self.tags = tags
+    }
+}
+
+extension CreateRecoveryPlanInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateRecoveryPlanInput(clientToken: \(Swift.String(describing: clientToken)), description: \(Swift.String(describing: description)), name: \(Swift.String(describing: name)), tags: \"CONTENT_REDACTED\")"}
+}
+
+extension DrsClientTypes {
+
+    /// Recovery Plan status. ACTIVE means executable. INVALID means the plan has no SERVER type steps and cannot be executed.
+    public enum RecoveryPlanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case invalid
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryPlanStatus] {
+            return [
+                .active,
+                .invalid
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .invalid: return "INVALID"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A Recovery Plan resource.
+    public struct RecoveryPlan: Swift.Sendable {
+        /// The timestamp when the Recovery Plan was created.
+        /// This member is required.
+        public var createdAt: Swift.String?
+        /// The description of a Recovery Plan.
+        public var description: Swift.String?
+        /// The name of a Recovery Plan.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The ARN of the Recovery Plan.
+        /// This member is required.
+        public var recoveryPlanArn: Swift.String?
+        /// The status of the Recovery Plan.
+        /// This member is required.
+        public var status: DrsClientTypes.RecoveryPlanStatus?
+        /// The tags associated with the Recovery Plan.
+        public var tags: [Swift.String: Swift.String]?
+        /// The timestamp when the Recovery Plan was last updated.
+        /// This member is required.
+        public var updatedAt: Swift.String?
+
+        public init(
+            createdAt: Swift.String? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            recoveryPlanArn: Swift.String? = nil,
+            status: DrsClientTypes.RecoveryPlanStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            updatedAt: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.name = name
+            self.recoveryPlanArn = recoveryPlanArn
+            self.status = status
+            self.tags = tags
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension DrsClientTypes.RecoveryPlan: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecoveryPlan(createdAt: \(Swift.String(describing: createdAt)), description: \(Swift.String(describing: description)), name: \(Swift.String(describing: name)), recoveryPlanArn: \(Swift.String(describing: recoveryPlanArn)), status: \(Swift.String(describing: status)), updatedAt: \(Swift.String(describing: updatedAt)), tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateRecoveryPlanOutput: Swift.Sendable {
+    /// A Recovery Plan resource.
+    /// This member is required.
+    public var recoveryPlan: DrsClientTypes.RecoveryPlan?
+
+    public init(
+        recoveryPlan: DrsClientTypes.RecoveryPlan? = nil
+    ) {
+        self.recoveryPlan = recoveryPlan
+    }
+}
+
+extension DrsClientTypes {
+
+    /// The impact level of a server within a Recovery Plan step. CRITICAL means the step fails if this server fails. OPTIONAL means the step continues even if this server fails.
+    public enum RecoveryPlanServerImpactLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case `optional`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryPlanServerImpactLevel] {
+            return [
+                .critical,
+                .optional
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .optional: return "OPTIONAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A server associated with a Recovery Plan Step.
+    public struct RecoveryPlanServer: Swift.Sendable {
+        /// Defaults to CRITICAL if not specified.
+        public var impactLevel: DrsClientTypes.RecoveryPlanServerImpactLevel?
+        /// The ARN of the source server.
+        /// This member is required.
+        public var serverArn: Swift.String?
+
+        public init(
+            impactLevel: DrsClientTypes.RecoveryPlanServerImpactLevel? = nil,
+            serverArn: Swift.String? = nil
+        ) {
+            self.impactLevel = impactLevel
+            self.serverArn = serverArn
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Configuration for a SERVER type step.
+    public struct ServerStepConfiguration: Swift.Sendable {
+        /// The list of servers to recover in this step.
+        /// This member is required.
+        public var servers: [DrsClientTypes.RecoveryPlanServer]?
+
+        public init(
+            servers: [DrsClientTypes.RecoveryPlanServer]? = nil
+        ) {
+            self.servers = servers
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Configuration for a WAIT type step.
+    public struct WaitStepConfiguration: Swift.Sendable {
+        /// The wait duration in minutes for a Wait type step.
+        /// This member is required.
+        public var waitDurationMinutes: Swift.Int?
+
+        public init(
+            waitDurationMinutes: Swift.Int? = nil
+        ) {
+            self.waitDurationMinutes = waitDurationMinutes
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Type-specific configuration for a recovery plan step. Exactly one member must be set.
+    public enum RecoveryPlanStepConfiguration: Swift.Sendable {
+        /// Configuration for a SERVER type step.
+        case serverstepconfiguration(DrsClientTypes.ServerStepConfiguration)
+        /// Configuration for a WAIT type step.
+        case waitstepconfiguration(DrsClientTypes.WaitStepConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateRecoveryPlanStepInput: Swift.Sendable {
+    /// A unique string provided to ensure request idempotency.
+    public var clientToken: Swift.String?
+    /// Type-specific configuration for a recovery plan step. Exactly one member must be set.
+    /// This member is required.
+    public var configuration: DrsClientTypes.RecoveryPlanStepConfiguration?
+    /// The ARN of the Recovery Plan to add the step to.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+    /// The name of a Recovery Plan Step.
+    /// This member is required.
+    public var stepName: Swift.String?
+    /// The order of a step within a Recovery Plan (1-based).
+    public var stepOrder: Swift.Int?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        configuration: DrsClientTypes.RecoveryPlanStepConfiguration? = nil,
+        recoveryPlanArn: Swift.String? = nil,
+        stepName: Swift.String? = nil,
+        stepOrder: Swift.Int? = nil
+    ) {
+        self.clientToken = clientToken
+        self.configuration = configuration
+        self.recoveryPlanArn = recoveryPlanArn
+        self.stepName = stepName
+        self.stepOrder = stepOrder
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A Recovery Plan Step resource.
+    public struct RecoveryPlanStep: Swift.Sendable {
+        /// Type-specific configuration for a recovery plan step. Exactly one member must be set.
+        /// This member is required.
+        public var configuration: DrsClientTypes.RecoveryPlanStepConfiguration?
+        /// The timestamp when the step was created.
+        /// This member is required.
+        public var createdAt: Swift.String?
+        /// The ARN of the Recovery Plan step.
+        /// This member is required.
+        public var recoveryPlanStepArn: Swift.String?
+        /// The name of a Recovery Plan Step.
+        /// This member is required.
+        public var stepName: Swift.String?
+        /// The order of a step within a Recovery Plan (1-based).
+        /// This member is required.
+        public var stepOrder: Swift.Int?
+        /// The timestamp when the step was last updated.
+        /// This member is required.
+        public var updatedAt: Swift.String?
+
+        public init(
+            configuration: DrsClientTypes.RecoveryPlanStepConfiguration? = nil,
+            createdAt: Swift.String? = nil,
+            recoveryPlanStepArn: Swift.String? = nil,
+            stepName: Swift.String? = nil,
+            stepOrder: Swift.Int? = nil,
+            updatedAt: Swift.String? = nil
+        ) {
+            self.configuration = configuration
+            self.createdAt = createdAt
+            self.recoveryPlanStepArn = recoveryPlanStepArn
+            self.stepName = stepName
+            self.stepOrder = stepOrder
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct CreateRecoveryPlanStepOutput: Swift.Sendable {
+    /// A Recovery Plan Step resource.
+    /// This member is required.
+    public var recoveryPlanStep: DrsClientTypes.RecoveryPlanStep?
+
+    public init(
+        recoveryPlanStep: DrsClientTypes.RecoveryPlanStep? = nil
+    ) {
+        self.recoveryPlanStep = recoveryPlanStep
     }
 }
 
@@ -2251,6 +2745,35 @@ extension DrsClientTypes {
 
 extension DrsClientTypes {
 
+    public enum InternetProtocol: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ipv4
+        case ipv6
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InternetProtocol] {
+            return [
+                .ipv4,
+                .ipv6
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ipv4: return "IPV4"
+            case .ipv6: return "IPV6"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
     public enum PITPolicyRuleUnits: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case day
         case hour
@@ -2305,8 +2828,7 @@ extension DrsClientTypes {
             retentionDuration: Swift.Int? = nil,
             ruleID: Swift.Int = 0,
             units: DrsClientTypes.PITPolicyRuleUnits? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.interval = interval
             self.retentionDuration = retentionDuration
@@ -2318,32 +2840,29 @@ extension DrsClientTypes {
 
 public struct CreateReplicationConfigurationTemplateInput: Swift.Sendable {
     /// Whether to associate the default Elastic Disaster Recovery Security group with the Replication Configuration Template.
-    /// This member is required.
     public var associateDefaultSecurityGroup: Swift.Bool?
     /// Whether to allow the AWS replication agent to automatically replicate newly added disks.
     public var autoReplicateNewDisks: Swift.Bool?
     /// Configure bandwidth throttling for the outbound data transfer rate of the Source Server in Mbps.
     /// This member is required.
-    public var bandwidthThrottling: Swift.Int
+    public var bandwidthThrottling: Swift.Int?
     /// Whether to create a Public IP for the Recovery Instance by default.
-    /// This member is required.
     public var createPublicIP: Swift.Bool?
     /// The data plane routing mechanism that will be used for replication.
-    /// This member is required.
     public var dataPlaneRouting: DrsClientTypes.ReplicationConfigurationDataPlaneRouting?
     /// The Staging Disk EBS volume type to be used during replication.
-    /// This member is required.
     public var defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType?
     /// The type of EBS encryption to be used during replication.
     /// This member is required.
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
     /// This member is required.
     public var pitPolicy: [DrsClientTypes.PITPolicyRule]?
     /// The instance type to be used for the replication server.
-    /// This member is required.
     public var replicationServerInstanceType: Swift.String?
     /// The security group IDs that will be used by the replication server.
     /// This member is required.
@@ -2357,18 +2876,18 @@ public struct CreateReplicationConfigurationTemplateInput: Swift.Sendable {
     /// A set of tags to be associated with the Replication Configuration Template resource.
     public var tags: [Swift.String: Swift.String]?
     /// Whether to use a dedicated Replication Server in the replication staging area.
-    /// This member is required.
     public var useDedicatedReplicationServer: Swift.Bool?
 
     public init(
         associateDefaultSecurityGroup: Swift.Bool? = nil,
         autoReplicateNewDisks: Swift.Bool? = nil,
-        bandwidthThrottling: Swift.Int = 0,
+        bandwidthThrottling: Swift.Int? = 0,
         createPublicIP: Swift.Bool? = nil,
         dataPlaneRouting: DrsClientTypes.ReplicationConfigurationDataPlaneRouting? = nil,
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicationServerInstanceType: Swift.String? = nil,
         replicationServersSecurityGroupsIDs: [Swift.String]? = nil,
@@ -2376,8 +2895,7 @@ public struct CreateReplicationConfigurationTemplateInput: Swift.Sendable {
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
         self.bandwidthThrottling = bandwidthThrottling
@@ -2386,6 +2904,7 @@ public struct CreateReplicationConfigurationTemplateInput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.pitPolicy = pitPolicy
         self.replicationServerInstanceType = replicationServerInstanceType
         self.replicationServersSecurityGroupsIDs = replicationServersSecurityGroupsIDs
@@ -2398,7 +2917,7 @@ public struct CreateReplicationConfigurationTemplateInput: Swift.Sendable {
 
 extension CreateReplicationConfigurationTemplateInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateReplicationConfigurationTemplateInput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "CreateReplicationConfigurationTemplateInput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateReplicationConfigurationTemplateOutput: Swift.Sendable {
@@ -2420,6 +2939,8 @@ public struct CreateReplicationConfigurationTemplateOutput: Swift.Sendable {
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
     public var pitPolicy: [DrsClientTypes.PITPolicyRule]?
     /// The Replication Configuration Template ID.
@@ -2448,6 +2969,7 @@ public struct CreateReplicationConfigurationTemplateOutput: Swift.Sendable {
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicationConfigurationTemplateID: Swift.String? = nil,
         replicationServerInstanceType: Swift.String? = nil,
@@ -2456,8 +2978,7 @@ public struct CreateReplicationConfigurationTemplateOutput: Swift.Sendable {
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
@@ -2467,6 +2988,7 @@ public struct CreateReplicationConfigurationTemplateOutput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.pitPolicy = pitPolicy
         self.replicationConfigurationTemplateID = replicationConfigurationTemplateID
         self.replicationServerInstanceType = replicationServerInstanceType
@@ -2480,7 +3002,7 @@ public struct CreateReplicationConfigurationTemplateOutput: Swift.Sendable {
 
 extension CreateReplicationConfigurationTemplateOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateReplicationConfigurationTemplateOutput(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "CreateReplicationConfigurationTemplateOutput(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateSourceNetworkInput: Swift.Sendable {
@@ -2501,8 +3023,7 @@ public struct CreateSourceNetworkInput: Swift.Sendable {
         originRegion: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcID: Swift.String? = nil
-    )
-    {
+    ) {
         self.originAccountID = originAccountID
         self.originRegion = originRegion
         self.tags = tags
@@ -2521,8 +3042,7 @@ public struct CreateSourceNetworkOutput: Swift.Sendable {
 
     public init(
         sourceNetworkID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceNetworkID = sourceNetworkID
     }
 }
@@ -2534,8 +3054,7 @@ public struct DeleteJobInput: Swift.Sendable {
 
     public init(
         jobID: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobID = jobID
     }
 }
@@ -2556,8 +3075,7 @@ public struct DeleteLaunchActionInput: Swift.Sendable {
     public init(
         actionId: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionId = actionId
         self.resourceId = resourceId
     }
@@ -2575,8 +3093,7 @@ public struct DeleteLaunchConfigurationTemplateInput: Swift.Sendable {
 
     public init(
         launchConfigurationTemplateID: Swift.String? = nil
-    )
-    {
+    ) {
         self.launchConfigurationTemplateID = launchConfigurationTemplateID
     }
 }
@@ -2593,9 +3110,80 @@ public struct DeleteRecoveryInstanceInput: Swift.Sendable {
 
     public init(
         recoveryInstanceID: Swift.String? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceID = recoveryInstanceID
+    }
+}
+
+public struct DeleteRecoveryPlanInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan to delete.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+
+    public init(
+        recoveryPlanArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanArn = recoveryPlanArn
+    }
+}
+
+public struct DeleteRecoveryPlanOutput: Swift.Sendable {
+    /// The ARN of the deleted Recovery Plan.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+
+    public init(
+        recoveryPlanArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanArn = recoveryPlanArn
+    }
+}
+
+public struct DeleteRecoveryPlanExecutionInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan execution to delete.
+    /// This member is required.
+    public var recoveryPlanExecutionArn: Swift.String?
+
+    public init(
+        recoveryPlanExecutionArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+    }
+}
+
+public struct DeleteRecoveryPlanExecutionOutput: Swift.Sendable {
+    /// The ARN of the deleted Recovery Plan execution.
+    /// This member is required.
+    public var recoveryPlanExecutionArn: Swift.String?
+
+    public init(
+        recoveryPlanExecutionArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+    }
+}
+
+public struct DeleteRecoveryPlanStepInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan step to delete.
+    /// This member is required.
+    public var recoveryPlanStepArn: Swift.String?
+
+    public init(
+        recoveryPlanStepArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanStepArn = recoveryPlanStepArn
+    }
+}
+
+public struct DeleteRecoveryPlanStepOutput: Swift.Sendable {
+    /// The ARN of the deleted Recovery Plan step.
+    /// This member is required.
+    public var recoveryPlanStepArn: Swift.String?
+
+    public init(
+        recoveryPlanStepArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanStepArn = recoveryPlanStepArn
     }
 }
 
@@ -2606,8 +3194,7 @@ public struct DeleteReplicationConfigurationTemplateInput: Swift.Sendable {
 
     public init(
         replicationConfigurationTemplateID: Swift.String? = nil
-    )
-    {
+    ) {
         self.replicationConfigurationTemplateID = replicationConfigurationTemplateID
     }
 }
@@ -2624,8 +3211,7 @@ public struct DeleteSourceNetworkInput: Swift.Sendable {
 
     public init(
         sourceNetworkID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceNetworkID = sourceNetworkID
     }
 }
@@ -2642,8 +3228,7 @@ public struct DeleteSourceServerInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -2666,8 +3251,7 @@ public struct DescribeJobLogItemsInput: Swift.Sendable {
         jobID: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobID = jobID
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2796,8 +3380,7 @@ extension DrsClientTypes {
             sourceVpc: Swift.String? = nil,
             stackName: Swift.String? = nil,
             targetVpc: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceNetworkID = sourceNetworkID
             self.sourceVpc = sourceVpc
             self.stackName = stackName
@@ -2820,12 +3403,16 @@ extension DrsClientTypes {
 
     /// Metadata associated with a Job log.
     public struct JobLogEventData: Swift.Sendable {
+        /// Retries for this operation.
+        public var attemptCount: Swift.Int
         /// Properties of a conversion job
         public var conversionProperties: DrsClientTypes.ConversionProperties?
         /// The ID of a conversion server.
         public var conversionServerID: Swift.String?
         /// Properties of resource related to a job event.
         public var eventResourceData: DrsClientTypes.EventResourceData?
+        /// The maximum number of retries that will be attempted if this operation failed.
+        public var maxAttemptsCount: Swift.Int
         /// A string representing a job error.
         public var rawError: Swift.String?
         /// The ID of a Source Server.
@@ -2834,17 +3421,20 @@ extension DrsClientTypes {
         public var targetInstanceID: Swift.String?
 
         public init(
+            attemptCount: Swift.Int = 0,
             conversionProperties: DrsClientTypes.ConversionProperties? = nil,
             conversionServerID: Swift.String? = nil,
             eventResourceData: DrsClientTypes.EventResourceData? = nil,
+            maxAttemptsCount: Swift.Int = 0,
             rawError: Swift.String? = nil,
             sourceServerID: Swift.String? = nil,
             targetInstanceID: Swift.String? = nil
-        )
-        {
+        ) {
+            self.attemptCount = attemptCount
             self.conversionProperties = conversionProperties
             self.conversionServerID = conversionServerID
             self.eventResourceData = eventResourceData
+            self.maxAttemptsCount = maxAttemptsCount
             self.rawError = rawError
             self.sourceServerID = sourceServerID
             self.targetInstanceID = targetInstanceID
@@ -2867,8 +3457,7 @@ extension DrsClientTypes {
             event: DrsClientTypes.JobLogEvent? = nil,
             eventData: DrsClientTypes.JobLogEventData? = nil,
             logDateTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.event = event
             self.eventData = eventData
             self.logDateTime = logDateTime
@@ -2885,8 +3474,7 @@ public struct DescribeJobLogItemsOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.JobLog]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2907,8 +3495,7 @@ extension DrsClientTypes {
             fromDate: Swift.String? = nil,
             jobIDs: [Swift.String]? = nil,
             toDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.fromDate = fromDate
             self.jobIDs = jobIDs
             self.toDate = toDate
@@ -2928,8 +3515,7 @@ public struct DescribeJobsInput: Swift.Sendable {
         filters: DrsClientTypes.DescribeJobsRequestFilters? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2945,8 +3531,7 @@ public struct DescribeJobsOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.Job]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2964,8 +3549,7 @@ public struct DescribeLaunchConfigurationTemplatesInput: Swift.Sendable {
         launchConfigurationTemplateIDs: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.launchConfigurationTemplateIDs = launchConfigurationTemplateIDs
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2981,8 +3565,7 @@ public struct DescribeLaunchConfigurationTemplatesOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.LaunchConfigurationTemplate]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3000,8 +3583,7 @@ extension DrsClientTypes {
         public init(
             recoveryInstanceIDs: [Swift.String]? = nil,
             sourceServerIDs: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.recoveryInstanceIDs = recoveryInstanceIDs
             self.sourceServerIDs = sourceServerIDs
         }
@@ -3020,8 +3602,7 @@ public struct DescribeRecoveryInstancesInput: Swift.Sendable {
         filters: DrsClientTypes.DescribeRecoveryInstancesRequestFilters? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3126,8 +3707,7 @@ extension DrsClientTypes {
         public init(
             error: DrsClientTypes.FailbackReplicationError? = nil,
             rawError: Swift.String? = nil
-        )
-        {
+        ) {
             self.error = error
             self.rawError = rawError
         }
@@ -3261,8 +3841,7 @@ extension DrsClientTypes {
         public init(
             name: DrsClientTypes.RecoveryInstanceDataReplicationInitiationStepName? = nil,
             status: DrsClientTypes.RecoveryInstanceDataReplicationInitiationStepStatus? = nil
-        )
-        {
+        ) {
             self.name = name
             self.status = status
         }
@@ -3281,8 +3860,7 @@ extension DrsClientTypes {
         public init(
             startDateTime: Swift.String? = nil,
             steps: [DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep]? = nil
-        )
-        {
+        ) {
             self.startDateTime = startDateTime
             self.steps = steps
         }
@@ -3369,8 +3947,7 @@ extension DrsClientTypes {
             replicatedStorageBytes: Swift.Int = 0,
             rescannedStorageBytes: Swift.Int = 0,
             totalStorageBytes: Swift.Int = 0
-        )
-        {
+        ) {
             self.backloggedStorageBytes = backloggedStorageBytes
             self.deviceName = deviceName
             self.replicatedStorageBytes = replicatedStorageBytes
@@ -3410,8 +3987,7 @@ extension DrsClientTypes {
             replicatedDisks: [DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk]? = nil,
             stagingAvailabilityZone: Swift.String? = nil,
             stagingOutpostArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataReplicationError = dataReplicationError
             self.dataReplicationInitiation = dataReplicationInitiation
             self.dataReplicationState = dataReplicationState
@@ -3577,8 +4153,7 @@ extension DrsClientTypes {
             failbackToOriginalServer: Swift.Bool? = nil,
             firstByteDateTime: Swift.String? = nil,
             state: DrsClientTypes.FailbackState? = nil
-        )
-        {
+        ) {
             self.agentLastSeenByServiceDateTime = agentLastSeenByServiceDateTime
             self.elapsedReplicationDuration = elapsedReplicationDuration
             self.failbackClientID = failbackClientID
@@ -3637,8 +4212,7 @@ extension DrsClientTypes {
             bytes: Swift.Int = 0,
             ebsVolumeID: Swift.String? = nil,
             internalDeviceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.bytes = bytes
             self.ebsVolumeID = ebsVolumeID
             self.internalDeviceName = internalDeviceName
@@ -3673,8 +4247,7 @@ extension DrsClientTypes {
             networkInterfaces: [DrsClientTypes.NetworkInterface]? = nil,
             os: DrsClientTypes.OS? = nil,
             ramBytes: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpus = cpus
             self.disks = disks
             self.identificationHints = identificationHints
@@ -3740,8 +4313,7 @@ extension DrsClientTypes {
             sourceOutpostArn: Swift.String? = nil,
             sourceServerID: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.agentVersion = agentVersion
             self.arn = arn
             self.dataReplicationInfo = dataReplicationInfo
@@ -3776,8 +4348,7 @@ public struct DescribeRecoveryInstancesOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.RecoveryInstance]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3795,8 +4366,7 @@ extension DrsClientTypes {
         public init(
             fromDateTime: Swift.String? = nil,
             toDateTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.fromDateTime = fromDateTime
             self.toDateTime = toDateTime
         }
@@ -3851,8 +4421,7 @@ public struct DescribeRecoverySnapshotsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         order: DrsClientTypes.RecoverySnapshotsOrder? = nil,
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3885,8 +4454,7 @@ extension DrsClientTypes {
             snapshotID: Swift.String? = nil,
             sourceServerID: Swift.String? = nil,
             timestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.ebsSnapshots = ebsSnapshots
             self.expectedTimestamp = expectedTimestamp
             self.snapshotID = snapshotID
@@ -3905,8 +4473,7 @@ public struct DescribeRecoverySnapshotsOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.RecoverySnapshot]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3924,8 +4491,7 @@ public struct DescribeReplicationConfigurationTemplatesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         replicationConfigurationTemplateIDs: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.replicationConfigurationTemplateIDs = replicationConfigurationTemplateIDs
@@ -3953,6 +4519,8 @@ extension DrsClientTypes {
         public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
         /// The ARN of the EBS encryption key to be used during replication.
         public var ebsEncryptionKeyArn: Swift.String?
+        /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+        public var internetProtocol: DrsClientTypes.InternetProtocol?
         /// The Point in time (PIT) policy to manage snapshots taken during replication.
         public var pitPolicy: [DrsClientTypes.PITPolicyRule]?
         /// The Replication Configuration Template ID.
@@ -3981,6 +4549,7 @@ extension DrsClientTypes {
             defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
             ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
             ebsEncryptionKeyArn: Swift.String? = nil,
+            internetProtocol: DrsClientTypes.InternetProtocol? = nil,
             pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
             replicationConfigurationTemplateID: Swift.String? = nil,
             replicationServerInstanceType: Swift.String? = nil,
@@ -3989,8 +4558,7 @@ extension DrsClientTypes {
             stagingAreaTags: [Swift.String: Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             useDedicatedReplicationServer: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
             self.autoReplicateNewDisks = autoReplicateNewDisks
@@ -4000,6 +4568,7 @@ extension DrsClientTypes {
             self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
             self.ebsEncryption = ebsEncryption
             self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+            self.internetProtocol = internetProtocol
             self.pitPolicy = pitPolicy
             self.replicationConfigurationTemplateID = replicationConfigurationTemplateID
             self.replicationServerInstanceType = replicationServerInstanceType
@@ -4014,7 +4583,7 @@ extension DrsClientTypes {
 
 extension DrsClientTypes.ReplicationConfigurationTemplate: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ReplicationConfigurationTemplate(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "ReplicationConfigurationTemplate(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct DescribeReplicationConfigurationTemplatesOutput: Swift.Sendable {
@@ -4026,8 +4595,7 @@ public struct DescribeReplicationConfigurationTemplatesOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.ReplicationConfigurationTemplate]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4048,8 +4616,7 @@ extension DrsClientTypes {
             originAccountID: Swift.String? = nil,
             originRegion: Swift.String? = nil,
             sourceNetworkIDs: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.originAccountID = originAccountID
             self.originRegion = originRegion
             self.sourceNetworkIDs = sourceNetworkIDs
@@ -4069,8 +4636,7 @@ public struct DescribeSourceNetworksInput: Swift.Sendable {
         filters: DrsClientTypes.DescribeSourceNetworksRequestFilters? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4136,8 +4702,7 @@ extension DrsClientTypes {
             apiCallDateTime: Foundation.Date? = nil,
             jobID: Swift.String? = nil,
             lastRecoveryResult: DrsClientTypes.RecoveryResult? = nil
-        )
-        {
+        ) {
             self.apiCallDateTime = apiCallDateTime
             self.jobID = jobID
             self.lastRecoveryResult = lastRecoveryResult
@@ -4219,8 +4784,7 @@ extension DrsClientTypes {
             sourceRegion: Swift.String? = nil,
             sourceVpcID: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.cfnStackName = cfnStackName
             self.lastRecovery = lastRecovery
@@ -4250,8 +4814,7 @@ public struct DescribeSourceNetworksOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.SourceNetwork]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4272,8 +4835,7 @@ extension DrsClientTypes {
             hardwareId: Swift.String? = nil,
             sourceServerIDs: [Swift.String]? = nil,
             stagingAccountIDs: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.hardwareId = hardwareId
             self.sourceServerIDs = sourceServerIDs
             self.stagingAccountIDs = stagingAccountIDs
@@ -4293,8 +4855,7 @@ public struct DescribeSourceServersInput: Swift.Sendable {
         filters: DrsClientTypes.DescribeSourceServersRequestFilters? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4310,8 +4871,7 @@ public struct DescribeSourceServersOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.SourceServer]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4324,8 +4884,7 @@ public struct DisconnectRecoveryInstanceInput: Swift.Sendable {
 
     public init(
         recoveryInstanceID: Swift.String? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceID = recoveryInstanceID
     }
 }
@@ -4337,8 +4896,7 @@ public struct DisconnectSourceServerInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -4388,8 +4946,7 @@ public struct DisconnectSourceServerOutput: Swift.Sendable {
         sourceServerID: Swift.String? = nil,
         stagingArea: DrsClientTypes.StagingArea? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.agentVersion = agentVersion
         self.arn = arn
         self.dataReplicationInfo = dataReplicationInfo
@@ -4410,6 +4967,254 @@ public struct DisconnectSourceServerOutput: Swift.Sendable {
 extension DisconnectSourceServerOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "DisconnectSourceServerOutput(agentVersion: \(Swift.String(describing: agentVersion)), arn: \(Swift.String(describing: arn)), dataReplicationInfo: \(Swift.String(describing: dataReplicationInfo)), lastLaunchResult: \(Swift.String(describing: lastLaunchResult)), lifeCycle: \(Swift.String(describing: lifeCycle)), recoveryInstanceId: \(Swift.String(describing: recoveryInstanceId)), replicationDirection: \(Swift.String(describing: replicationDirection)), reversedDirectionSourceServerArn: \(Swift.String(describing: reversedDirectionSourceServerArn)), sourceCloudProperties: \(Swift.String(describing: sourceCloudProperties)), sourceNetworkID: \(Swift.String(describing: sourceNetworkID)), sourceProperties: \(Swift.String(describing: sourceProperties)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingArea: \(Swift.String(describing: stagingArea)), tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetRecoveryPlanInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan to retrieve.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+
+    public init(
+        recoveryPlanArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanArn = recoveryPlanArn
+    }
+}
+
+public struct GetRecoveryPlanOutput: Swift.Sendable {
+    /// A Recovery Plan resource.
+    /// This member is required.
+    public var recoveryPlan: DrsClientTypes.RecoveryPlan?
+
+    public init(
+        recoveryPlan: DrsClientTypes.RecoveryPlan? = nil
+    ) {
+        self.recoveryPlan = recoveryPlan
+    }
+}
+
+public struct GetRecoveryPlanExecutionInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan execution.
+    /// This member is required.
+    public var recoveryPlanExecutionArn: Swift.String?
+
+    public init(
+        recoveryPlanExecutionArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+    }
+}
+
+public struct GetRecoveryPlanExecutionOutput: Swift.Sendable {
+    /// The Recovery Plan execution details.
+    /// This member is required.
+    public var recoveryPlanExecution: DrsClientTypes.RecoveryPlanExecution?
+
+    public init(
+        recoveryPlanExecution: DrsClientTypes.RecoveryPlanExecution? = nil
+    ) {
+        self.recoveryPlanExecution = recoveryPlanExecution
+    }
+}
+
+public struct GetRecoveryPlanExecutionStepInput: Swift.Sendable {
+    /// The ARN of the execution step.
+    /// This member is required.
+    public var recoveryPlanExecutionStepArn: Swift.String?
+
+    public init(
+        recoveryPlanExecutionStepArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanExecutionStepArn = recoveryPlanExecutionStepArn
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A server within a recovery plan execution step, enriched with execution state.
+    public struct RecoveryPlanExecutionServer: Swift.Sendable {
+        /// Defaults to CRITICAL if not specified.
+        public var impactLevel: DrsClientTypes.RecoveryPlanServerImpactLevel?
+        /// The DRS recovery job ID. Populated when recovery is initiated for this server.
+        public var jobID: Swift.String?
+        /// The ARN of the source server.
+        /// This member is required.
+        public var serverArn: Swift.String?
+
+        public init(
+            impactLevel: DrsClientTypes.RecoveryPlanServerImpactLevel? = nil,
+            jobID: Swift.String? = nil,
+            serverArn: Swift.String? = nil
+        ) {
+            self.impactLevel = impactLevel
+            self.jobID = jobID
+            self.serverArn = serverArn
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Configuration for a SERVER type execution step.
+    public struct ExecutionServerStepConfiguration: Swift.Sendable {
+        /// The list of servers in this execution step.
+        /// This member is required.
+        public var servers: [DrsClientTypes.RecoveryPlanExecutionServer]?
+
+        public init(
+            servers: [DrsClientTypes.RecoveryPlanExecutionServer]? = nil
+        ) {
+            self.servers = servers
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Type-specific configuration for an execution step response. Mirrors RecoveryPlanStepConfiguration but uses execution-enriched server shapes.
+    public enum RecoveryPlanExecutionStepConfiguration: Swift.Sendable {
+        /// Configuration for a SERVER type step (with execution state like jobID).
+        case executionserverstepconfiguration(DrsClientTypes.ExecutionServerStepConfiguration)
+        /// Configuration for a WAIT type step.
+        case waitstepconfiguration(DrsClientTypes.WaitStepConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension DrsClientTypes {
+
+    /// The status of a step within a Recovery Plan execution.
+    public enum RecoveryPlanExecutionStepStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case executing
+        case failed
+        case notStarted
+        case skipped
+        case timedOut
+        case waiting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryPlanExecutionStepStatus] {
+            return [
+                .completed,
+                .executing,
+                .failed,
+                .notStarted,
+                .skipped,
+                .timedOut,
+                .waiting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .executing: return "EXECUTING"
+            case .failed: return "FAILED"
+            case .notStarted: return "NOT_STARTED"
+            case .skipped: return "SKIPPED"
+            case .timedOut: return "TIMED_OUT"
+            case .waiting: return "WAITING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A Recovery Plan Execution Step resource.
+    public struct RecoveryPlanExecutionStep: Swift.Sendable {
+        /// The number of times this step has been attempted.
+        /// This member is required.
+        public var attempt: Swift.Int?
+        /// Type-specific configuration for an execution step response. Mirrors RecoveryPlanStepConfiguration but uses execution-enriched server shapes.
+        /// This member is required.
+        public var configuration: DrsClientTypes.RecoveryPlanExecutionStepConfiguration?
+        /// The timestamp when the execution step was created.
+        /// This member is required.
+        public var createdAt: Swift.String?
+        /// Error details if the step failed.
+        public var errorDetail: DrsClientTypes.ErrorDetail?
+        /// The ARN of the execution step.
+        /// This member is required.
+        public var recoveryPlanExecutionStepArn: Swift.String?
+        /// The status of the execution step.
+        /// This member is required.
+        public var status: DrsClientTypes.RecoveryPlanExecutionStepStatus?
+        /// The order of a step within a Recovery Plan (1-based).
+        /// This member is required.
+        public var stepIndex: Swift.Int?
+        /// The name of a Recovery Plan Step.
+        /// This member is required.
+        public var stepName: Swift.String?
+        /// The timestamp when the execution step was last updated.
+        /// This member is required.
+        public var updatedAt: Swift.String?
+
+        public init(
+            attempt: Swift.Int? = nil,
+            configuration: DrsClientTypes.RecoveryPlanExecutionStepConfiguration? = nil,
+            createdAt: Swift.String? = nil,
+            errorDetail: DrsClientTypes.ErrorDetail? = nil,
+            recoveryPlanExecutionStepArn: Swift.String? = nil,
+            status: DrsClientTypes.RecoveryPlanExecutionStepStatus? = nil,
+            stepIndex: Swift.Int? = nil,
+            stepName: Swift.String? = nil,
+            updatedAt: Swift.String? = nil
+        ) {
+            self.attempt = attempt
+            self.configuration = configuration
+            self.createdAt = createdAt
+            self.errorDetail = errorDetail
+            self.recoveryPlanExecutionStepArn = recoveryPlanExecutionStepArn
+            self.status = status
+            self.stepIndex = stepIndex
+            self.stepName = stepName
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct GetRecoveryPlanExecutionStepOutput: Swift.Sendable {
+    /// A Recovery Plan Execution Step resource.
+    /// This member is required.
+    public var recoveryPlanExecutionStep: DrsClientTypes.RecoveryPlanExecutionStep?
+
+    public init(
+        recoveryPlanExecutionStep: DrsClientTypes.RecoveryPlanExecutionStep? = nil
+    ) {
+        self.recoveryPlanExecutionStep = recoveryPlanExecutionStep
+    }
+}
+
+public struct GetRecoveryPlanStepInput: Swift.Sendable {
+    /// The ARN of the Recovery Plan step to retrieve.
+    /// This member is required.
+    public var recoveryPlanStepArn: Swift.String?
+
+    public init(
+        recoveryPlanStepArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanStepArn = recoveryPlanStepArn
+    }
+}
+
+public struct GetRecoveryPlanStepOutput: Swift.Sendable {
+    /// A Recovery Plan Step resource.
+    /// This member is required.
+    public var recoveryPlanStep: DrsClientTypes.RecoveryPlanStep?
+
+    public init(
+        recoveryPlanStep: DrsClientTypes.RecoveryPlanStep? = nil
+    ) {
+        self.recoveryPlanStep = recoveryPlanStep
+    }
 }
 
 public struct InitializeServiceInput: Swift.Sendable {
@@ -4440,6 +5245,8 @@ public struct UpdateLaunchConfigurationTemplateInput: Swift.Sendable {
     public var licensing: DrsClientTypes.Licensing?
     /// Whether we want to activate post-launch actions.
     public var postLaunchEnabled: Swift.Bool?
+    /// Recovery mode.
+    public var recoveryMode: DrsClientTypes.RecoveryMode?
     /// Target instance type right-sizing method.
     public var targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod?
 
@@ -4452,9 +5259,9 @@ public struct UpdateLaunchConfigurationTemplateInput: Swift.Sendable {
         launchIntoSourceInstance: Swift.Bool? = nil,
         licensing: DrsClientTypes.Licensing? = nil,
         postLaunchEnabled: Swift.Bool? = nil,
+        recoveryMode: DrsClientTypes.RecoveryMode? = nil,
         targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod? = nil
-    )
-    {
+    ) {
         self.copyPrivateIp = copyPrivateIp
         self.copyTags = copyTags
         self.exportBucketArn = exportBucketArn
@@ -4463,6 +5270,7 @@ public struct UpdateLaunchConfigurationTemplateInput: Swift.Sendable {
         self.launchIntoSourceInstance = launchIntoSourceInstance
         self.licensing = licensing
         self.postLaunchEnabled = postLaunchEnabled
+        self.recoveryMode = recoveryMode
         self.targetInstanceTypeRightSizingMethod = targetInstanceTypeRightSizingMethod
     }
 }
@@ -4473,8 +5281,7 @@ public struct UpdateLaunchConfigurationTemplateOutput: Swift.Sendable {
 
     public init(
         launchConfigurationTemplate: DrsClientTypes.LaunchConfigurationTemplate? = nil
-    )
-    {
+    ) {
         self.launchConfigurationTemplate = launchConfigurationTemplate
     }
 }
@@ -4492,8 +5299,7 @@ public struct ListExtensibleSourceServersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         stagingAccountID: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.stagingAccountID = stagingAccountID
@@ -4515,8 +5321,7 @@ extension DrsClientTypes {
             arn: Swift.String? = nil,
             hostname: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.hostname = hostname
             self.tags = tags
@@ -4538,8 +5343,7 @@ public struct ListExtensibleSourceServersOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.StagingSourceServer]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4554,8 +5358,7 @@ extension DrsClientTypes {
 
         public init(
             actionIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.actionIds = actionIds
         }
     }
@@ -4577,8 +5380,7 @@ public struct ListLaunchActionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4595,10 +5397,286 @@ public struct ListLaunchActionsOutput: Swift.Sendable {
     public init(
         items: [DrsClientTypes.LaunchAction]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
+    }
+}
+
+public struct ListRecoveryPlanExecutionsInput: Swift.Sendable {
+    /// Maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// Filter executions by Recovery Plan ARN.
+    public var recoveryPlanArn: Swift.String?
+    /// Filter executions by status.
+    public var status: DrsClientTypes.RecoveryPlanExecutionStatus?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        recoveryPlanArn: Swift.String? = nil,
+        status: DrsClientTypes.RecoveryPlanExecutionStatus? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.recoveryPlanArn = recoveryPlanArn
+        self.status = status
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Summary information about a Recovery Plan execution.
+    public struct RecoveryPlanExecutionSummary: Swift.Sendable {
+        /// Error details if the execution failed.
+        public var errorDetail: DrsClientTypes.ErrorDetail?
+        /// The execution mode.
+        /// This member is required.
+        public var mode: DrsClientTypes.RecoveryPlanExecutionMode?
+        /// The ARN of the Recovery Plan.
+        /// This member is required.
+        public var recoveryPlanArn: Swift.String?
+        /// The ARN of the Recovery Plan execution.
+        /// This member is required.
+        public var recoveryPlanExecutionArn: Swift.String?
+        /// The timestamp when the execution started.
+        /// This member is required.
+        public var startedAt: Swift.String?
+        /// The execution status.
+        /// This member is required.
+        public var status: DrsClientTypes.RecoveryPlanExecutionStatus?
+
+        public init(
+            errorDetail: DrsClientTypes.ErrorDetail? = nil,
+            mode: DrsClientTypes.RecoveryPlanExecutionMode? = nil,
+            recoveryPlanArn: Swift.String? = nil,
+            recoveryPlanExecutionArn: Swift.String? = nil,
+            startedAt: Swift.String? = nil,
+            status: DrsClientTypes.RecoveryPlanExecutionStatus? = nil
+        ) {
+            self.errorDetail = errorDetail
+            self.mode = mode
+            self.recoveryPlanArn = recoveryPlanArn
+            self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+            self.startedAt = startedAt
+            self.status = status
+        }
+    }
+}
+
+public struct ListRecoveryPlanExecutionsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The list of Recovery Plan executions.
+    /// This member is required.
+    public var recoveryPlanExecutions: [DrsClientTypes.RecoveryPlanExecutionSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recoveryPlanExecutions: [DrsClientTypes.RecoveryPlanExecutionSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recoveryPlanExecutions = recoveryPlanExecutions
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Filters for listing Recovery Plan execution steps.
+    public struct ListRecoveryPlanExecutionStepsFilter: Swift.Sendable {
+        /// Filter by execution step status.
+        public var status: DrsClientTypes.RecoveryPlanExecutionStepStatus?
+
+        public init(
+            status: DrsClientTypes.RecoveryPlanExecutionStepStatus? = nil
+        ) {
+            self.status = status
+        }
+    }
+}
+
+public struct ListRecoveryPlanExecutionStepsInput: Swift.Sendable {
+    /// Filters for listing execution steps.
+    public var filter: DrsClientTypes.ListRecoveryPlanExecutionStepsFilter?
+    /// Maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ARN of the Recovery Plan execution.
+    /// This member is required.
+    public var recoveryPlanExecutionArn: Swift.String?
+
+    public init(
+        filter: DrsClientTypes.ListRecoveryPlanExecutionStepsFilter? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        recoveryPlanExecutionArn: Swift.String? = nil
+    ) {
+        self.filter = filter
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.recoveryPlanExecutionArn = recoveryPlanExecutionArn
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Summary information about a Recovery Plan execution step.
+    public struct RecoveryPlanExecutionStepSummary: Swift.Sendable {
+        /// Type-specific configuration for an execution step response. Mirrors RecoveryPlanStepConfiguration but uses execution-enriched server shapes.
+        /// This member is required.
+        public var configuration: DrsClientTypes.RecoveryPlanExecutionStepConfiguration?
+        /// Error details if the step failed.
+        public var errorDetail: DrsClientTypes.ErrorDetail?
+        /// The ARN of the execution step.
+        /// This member is required.
+        public var recoveryPlanExecutionStepArn: Swift.String?
+        /// The status of the execution step.
+        /// This member is required.
+        public var status: DrsClientTypes.RecoveryPlanExecutionStepStatus?
+        /// The order of a step within a Recovery Plan (1-based).
+        /// This member is required.
+        public var stepIndex: Swift.Int?
+        /// The name of a Recovery Plan Step.
+        /// This member is required.
+        public var stepName: Swift.String?
+
+        public init(
+            configuration: DrsClientTypes.RecoveryPlanExecutionStepConfiguration? = nil,
+            errorDetail: DrsClientTypes.ErrorDetail? = nil,
+            recoveryPlanExecutionStepArn: Swift.String? = nil,
+            status: DrsClientTypes.RecoveryPlanExecutionStepStatus? = nil,
+            stepIndex: Swift.Int? = nil,
+            stepName: Swift.String? = nil
+        ) {
+            self.configuration = configuration
+            self.errorDetail = errorDetail
+            self.recoveryPlanExecutionStepArn = recoveryPlanExecutionStepArn
+            self.status = status
+            self.stepIndex = stepIndex
+            self.stepName = stepName
+        }
+    }
+}
+
+public struct ListRecoveryPlanExecutionStepsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The list of execution steps.
+    /// This member is required.
+    public var recoveryPlanExecutionSteps: [DrsClientTypes.RecoveryPlanExecutionStepSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recoveryPlanExecutionSteps: [DrsClientTypes.RecoveryPlanExecutionStepSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recoveryPlanExecutionSteps = recoveryPlanExecutionSteps
+    }
+}
+
+public struct ListRecoveryPlansInput: Swift.Sendable {
+    /// Maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension DrsClientTypes {
+
+    /// Summary information about a Recovery Plan.
+    public struct RecoveryPlanSummary: Swift.Sendable {
+        /// The timestamp when the Recovery Plan was created.
+        /// This member is required.
+        public var createdAt: Swift.String?
+        /// The name of a Recovery Plan.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The ARN of the Recovery Plan.
+        /// This member is required.
+        public var recoveryPlanArn: Swift.String?
+        /// The status of the Recovery Plan.
+        /// This member is required.
+        public var status: DrsClientTypes.RecoveryPlanStatus?
+        /// The timestamp when the Recovery Plan was last updated.
+        /// This member is required.
+        public var updatedAt: Swift.String?
+
+        public init(
+            createdAt: Swift.String? = nil,
+            name: Swift.String? = nil,
+            recoveryPlanArn: Swift.String? = nil,
+            status: DrsClientTypes.RecoveryPlanStatus? = nil,
+            updatedAt: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.name = name
+            self.recoveryPlanArn = recoveryPlanArn
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListRecoveryPlansOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The list of Recovery Plans.
+    /// This member is required.
+    public var recoveryPlans: [DrsClientTypes.RecoveryPlanSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recoveryPlans: [DrsClientTypes.RecoveryPlanSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recoveryPlans = recoveryPlans
+    }
+}
+
+public struct ListRecoveryPlanStepsInput: Swift.Sendable {
+    /// Maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The ARN of the Recovery Plan.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        recoveryPlanArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.recoveryPlanArn = recoveryPlanArn
+    }
+}
+
+public struct ListRecoveryPlanStepsOutput: Swift.Sendable {
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+    /// The list of Recovery Plan steps.
+    /// This member is required.
+    public var recoveryPlanSteps: [DrsClientTypes.RecoveryPlanStep]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recoveryPlanSteps: [DrsClientTypes.RecoveryPlanStep]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recoveryPlanSteps = recoveryPlanSteps
     }
 }
 
@@ -4611,8 +5689,7 @@ public struct ListStagingAccountsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4627,8 +5704,7 @@ public struct ListStagingAccountsOutput: Swift.Sendable {
     public init(
         accounts: [DrsClientTypes.Account]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
         self.nextToken = nextToken
     }
@@ -4641,8 +5717,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4653,8 +5728,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4710,8 +5784,7 @@ public struct PutLaunchActionInput: Swift.Sendable {
         order: Swift.Int? = nil,
         parameters: [Swift.String: DrsClientTypes.LaunchActionParameter]? = nil,
         resourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionCode = actionCode
         self.actionId = actionId
         self.actionVersion = actionVersion
@@ -4765,8 +5838,7 @@ public struct PutLaunchActionOutput: Swift.Sendable {
         parameters: [Swift.String: DrsClientTypes.LaunchActionParameter]? = nil,
         resourceId: Swift.String? = nil,
         type: DrsClientTypes.LaunchActionType? = nil
-    )
-    {
+    ) {
         self.actionCode = actionCode
         self.actionId = actionId
         self.actionVersion = actionVersion
@@ -4789,8 +5861,7 @@ public struct GetFailbackReplicationConfigurationInput: Swift.Sendable {
 
     public init(
         recoveryInstanceID: Swift.String? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceID = recoveryInstanceID
     }
 }
@@ -4798,6 +5869,8 @@ public struct GetFailbackReplicationConfigurationInput: Swift.Sendable {
 public struct GetFailbackReplicationConfigurationOutput: Swift.Sendable {
     /// Configure bandwidth throttling for the outbound data transfer rate of the Recovery Instance in Mbps.
     public var bandwidthThrottling: Swift.Int
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The name of the Failback Replication Configuration.
     public var name: Swift.String?
     /// The ID of the Recovery Instance.
@@ -4808,12 +5881,13 @@ public struct GetFailbackReplicationConfigurationOutput: Swift.Sendable {
 
     public init(
         bandwidthThrottling: Swift.Int = 0,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         name: Swift.String? = nil,
         recoveryInstanceID: Swift.String? = nil,
         usePrivateIP: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.bandwidthThrottling = bandwidthThrottling
+        self.internetProtocol = internetProtocol
         self.name = name
         self.recoveryInstanceID = recoveryInstanceID
         self.usePrivateIP = usePrivateIP
@@ -4827,8 +5901,7 @@ public struct ReverseReplicationInput: Swift.Sendable {
 
     public init(
         recoveryInstanceID: Swift.String? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceID = recoveryInstanceID
     }
 }
@@ -4839,8 +5912,7 @@ public struct ReverseReplicationOutput: Swift.Sendable {
 
     public init(
         reversedDirectionSourceServerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.reversedDirectionSourceServerArn = reversedDirectionSourceServerArn
     }
 }
@@ -4855,8 +5927,7 @@ public struct StartFailbackLaunchInput: Swift.Sendable {
     public init(
         recoveryInstanceIDs: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceIDs = recoveryInstanceIDs
         self.tags = tags
     }
@@ -4873,8 +5944,7 @@ public struct StartFailbackLaunchOutput: Swift.Sendable {
 
     public init(
         job: DrsClientTypes.Job? = nil
-    )
-    {
+    ) {
         self.job = job
     }
 }
@@ -4886,8 +5956,7 @@ public struct StopFailbackInput: Swift.Sendable {
 
     public init(
         recoveryInstanceID: Swift.String? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceID = recoveryInstanceID
     }
 }
@@ -4899,8 +5968,7 @@ public struct TerminateRecoveryInstancesInput: Swift.Sendable {
 
     public init(
         recoveryInstanceIDs: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.recoveryInstanceIDs = recoveryInstanceIDs
     }
 }
@@ -4911,8 +5979,7 @@ public struct TerminateRecoveryInstancesOutput: Swift.Sendable {
 
     public init(
         job: DrsClientTypes.Job? = nil
-    )
-    {
+    ) {
         self.job = job
     }
 }
@@ -4920,6 +5987,8 @@ public struct TerminateRecoveryInstancesOutput: Swift.Sendable {
 public struct UpdateFailbackReplicationConfigurationInput: Swift.Sendable {
     /// Configure bandwidth throttling for the outbound data transfer rate of the Recovery Instance in Mbps.
     public var bandwidthThrottling: Swift.Int
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The name of the Failback Replication Configuration.
     public var name: Swift.String?
     /// The ID of the Recovery Instance.
@@ -4930,15 +5999,112 @@ public struct UpdateFailbackReplicationConfigurationInput: Swift.Sendable {
 
     public init(
         bandwidthThrottling: Swift.Int = 0,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         name: Swift.String? = nil,
         recoveryInstanceID: Swift.String? = nil,
         usePrivateIP: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.bandwidthThrottling = bandwidthThrottling
+        self.internetProtocol = internetProtocol
         self.name = name
         self.recoveryInstanceID = recoveryInstanceID
         self.usePrivateIP = usePrivateIP
+    }
+}
+
+extension DrsClientTypes {
+
+    /// A source server with a specific recovery snapshot for plan execution.
+    public struct RecoveryPlanExecutionSourceServer: Swift.Sendable {
+        /// The ID of the recovery snapshot to use.
+        /// This member is required.
+        public var recoverySnapshotID: Swift.String?
+        /// The ID of the source server.
+        /// This member is required.
+        public var sourceServerID: Swift.String?
+
+        public init(
+            recoverySnapshotID: Swift.String? = nil,
+            sourceServerID: Swift.String? = nil
+        ) {
+            self.recoverySnapshotID = recoverySnapshotID
+            self.sourceServerID = sourceServerID
+        }
+    }
+}
+
+public struct StartRecoveryPlanExecutionInput: Swift.Sendable {
+    /// A unique string provided to ensure request idempotency.
+    public var clientToken: Swift.String?
+    /// The execution mode (DRILL or RECOVERY).
+    /// This member is required.
+    public var mode: DrsClientTypes.RecoveryPlanExecutionMode?
+    /// The ARN of the Recovery Plan to execute.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+    /// Optional list of source servers with specific recovery snapshots. If not provided, the latest snapshot is used for each server.
+    public var sourceServers: [DrsClientTypes.RecoveryPlanExecutionSourceServer]?
+    /// The tags to apply to the Recovery Plan execution.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        mode: DrsClientTypes.RecoveryPlanExecutionMode? = nil,
+        recoveryPlanArn: Swift.String? = nil,
+        sourceServers: [DrsClientTypes.RecoveryPlanExecutionSourceServer]? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.mode = mode
+        self.recoveryPlanArn = recoveryPlanArn
+        self.sourceServers = sourceServers
+        self.tags = tags
+    }
+}
+
+extension StartRecoveryPlanExecutionInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StartRecoveryPlanExecutionInput(clientToken: \(Swift.String(describing: clientToken)), mode: \(Swift.String(describing: mode)), recoveryPlanArn: \(Swift.String(describing: recoveryPlanArn)), sourceServers: \(Swift.String(describing: sourceServers)), tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct StartRecoveryPlanExecutionOutput: Swift.Sendable {
+    /// The started Recovery Plan execution.
+    /// This member is required.
+    public var recoveryPlanExecution: DrsClientTypes.RecoveryPlanExecution?
+
+    public init(
+        recoveryPlanExecution: DrsClientTypes.RecoveryPlanExecution? = nil
+    ) {
+        self.recoveryPlanExecution = recoveryPlanExecution
+    }
+}
+
+public struct ReorderRecoveryPlanStepsInput: Swift.Sendable {
+    /// Ordered list of all step ARNs representing the desired sequence.
+    /// This member is required.
+    public var orderedStepArns: [Swift.String]?
+    /// The ARN of the Recovery Plan.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+
+    public init(
+        orderedStepArns: [Swift.String]? = nil,
+        recoveryPlanArn: Swift.String? = nil
+    ) {
+        self.orderedStepArns = orderedStepArns
+        self.recoveryPlanArn = recoveryPlanArn
+    }
+}
+
+public struct ReorderRecoveryPlanStepsOutput: Swift.Sendable {
+    /// The steps with updated order.
+    /// This member is required.
+    public var recoveryPlanSteps: [DrsClientTypes.RecoveryPlanStep]?
+
+    public init(
+        recoveryPlanSteps: [DrsClientTypes.RecoveryPlanStep]? = nil
+    ) {
+        self.recoveryPlanSteps = recoveryPlanSteps
     }
 }
 
@@ -4961,6 +6127,8 @@ public struct UpdateReplicationConfigurationTemplateInput: Swift.Sendable {
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
     public var pitPolicy: [DrsClientTypes.PITPolicyRule]?
     /// The Replication Configuration Template ID.
@@ -4987,6 +6155,7 @@ public struct UpdateReplicationConfigurationTemplateInput: Swift.Sendable {
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicationConfigurationTemplateID: Swift.String? = nil,
         replicationServerInstanceType: Swift.String? = nil,
@@ -4994,8 +6163,7 @@ public struct UpdateReplicationConfigurationTemplateInput: Swift.Sendable {
         stagingAreaSubnetId: Swift.String? = nil,
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
@@ -5005,6 +6173,7 @@ public struct UpdateReplicationConfigurationTemplateInput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.pitPolicy = pitPolicy
         self.replicationConfigurationTemplateID = replicationConfigurationTemplateID
         self.replicationServerInstanceType = replicationServerInstanceType
@@ -5017,7 +6186,7 @@ public struct UpdateReplicationConfigurationTemplateInput: Swift.Sendable {
 
 extension UpdateReplicationConfigurationTemplateInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateReplicationConfigurationTemplateInput(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
+        "UpdateReplicationConfigurationTemplateInput(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateReplicationConfigurationTemplateOutput: Swift.Sendable {
@@ -5039,6 +6208,8 @@ public struct UpdateReplicationConfigurationTemplateOutput: Swift.Sendable {
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
     public var pitPolicy: [DrsClientTypes.PITPolicyRule]?
     /// The Replication Configuration Template ID.
@@ -5067,6 +6238,7 @@ public struct UpdateReplicationConfigurationTemplateOutput: Swift.Sendable {
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicationConfigurationTemplateID: Swift.String? = nil,
         replicationServerInstanceType: Swift.String? = nil,
@@ -5075,8 +6247,7 @@ public struct UpdateReplicationConfigurationTemplateOutput: Swift.Sendable {
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
@@ -5086,6 +6257,7 @@ public struct UpdateReplicationConfigurationTemplateOutput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.pitPolicy = pitPolicy
         self.replicationConfigurationTemplateID = replicationConfigurationTemplateID
         self.replicationServerInstanceType = replicationServerInstanceType
@@ -5099,7 +6271,31 @@ public struct UpdateReplicationConfigurationTemplateOutput: Swift.Sendable {
 
 extension UpdateReplicationConfigurationTemplateOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateReplicationConfigurationTemplateOutput(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "UpdateReplicationConfigurationTemplateOutput(arn: \(Swift.String(describing: arn)), associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicationConfigurationTemplateID: \(Swift.String(describing: replicationConfigurationTemplateID)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct RetryRecoveryPlanExecutionStepInput: Swift.Sendable {
+    /// The ARN of the execution step to retry.
+    /// This member is required.
+    public var recoveryPlanExecutionStepArn: Swift.String?
+
+    public init(
+        recoveryPlanExecutionStepArn: Swift.String? = nil
+    ) {
+        self.recoveryPlanExecutionStepArn = recoveryPlanExecutionStepArn
+    }
+}
+
+public struct RetryRecoveryPlanExecutionStepOutput: Swift.Sendable {
+    /// A Recovery Plan Execution Step resource.
+    /// This member is required.
+    public var recoveryPlanExecutionStep: DrsClientTypes.RecoveryPlanExecutionStep?
+
+    public init(
+        recoveryPlanExecutionStep: DrsClientTypes.RecoveryPlanExecutionStep? = nil
+    ) {
+        self.recoveryPlanExecutionStep = recoveryPlanExecutionStep
+    }
 }
 
 public struct ExportSourceNetworkCfnTemplateInput: Swift.Sendable {
@@ -5109,8 +6305,7 @@ public struct ExportSourceNetworkCfnTemplateInput: Swift.Sendable {
 
     public init(
         sourceNetworkID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceNetworkID = sourceNetworkID
     }
 }
@@ -5121,8 +6316,7 @@ public struct ExportSourceNetworkCfnTemplateOutput: Swift.Sendable {
 
     public init(
         s3DestinationUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.s3DestinationUrl = s3DestinationUrl
     }
 }
@@ -5140,8 +6334,7 @@ extension DrsClientTypes {
         public init(
             cfnStackName: Swift.String? = nil,
             sourceNetworkID: Swift.String? = nil
-        )
-        {
+        ) {
             self.cfnStackName = cfnStackName
             self.sourceNetworkID = sourceNetworkID
         }
@@ -5166,8 +6359,7 @@ public struct StartSourceNetworkRecoveryInput: Swift.Sendable {
         deployAsNew: Swift.Bool? = nil,
         sourceNetworks: [DrsClientTypes.StartSourceNetworkRecoveryRequestNetworkEntry]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.deployAsNew = deployAsNew
         self.sourceNetworks = sourceNetworks
         self.tags = tags
@@ -5185,8 +6377,7 @@ public struct StartSourceNetworkRecoveryOutput: Swift.Sendable {
 
     public init(
         job: DrsClientTypes.Job? = nil
-    )
-    {
+    ) {
         self.job = job
     }
 }
@@ -5198,8 +6389,7 @@ public struct StartSourceNetworkReplicationInput: Swift.Sendable {
 
     public init(
         sourceNetworkID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceNetworkID = sourceNetworkID
     }
 }
@@ -5210,8 +6400,7 @@ public struct StartSourceNetworkReplicationOutput: Swift.Sendable {
 
     public init(
         sourceNetwork: DrsClientTypes.SourceNetwork? = nil
-    )
-    {
+    ) {
         self.sourceNetwork = sourceNetwork
     }
 }
@@ -5223,8 +6412,7 @@ public struct StopSourceNetworkReplicationInput: Swift.Sendable {
 
     public init(
         sourceNetworkID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceNetworkID = sourceNetworkID
     }
 }
@@ -5235,8 +6423,7 @@ public struct StopSourceNetworkReplicationOutput: Swift.Sendable {
 
     public init(
         sourceNetwork: DrsClientTypes.SourceNetwork? = nil
-    )
-    {
+    ) {
         self.sourceNetwork = sourceNetwork
     }
 }
@@ -5248,8 +6435,7 @@ public struct GetLaunchConfigurationInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -5263,8 +6449,7 @@ extension DrsClientTypes {
 
         public init(
             launchIntoEC2InstanceID: Swift.String? = nil
-        )
-        {
+        ) {
             self.launchIntoEC2InstanceID = launchIntoEC2InstanceID
         }
     }
@@ -5287,6 +6472,8 @@ public struct GetLaunchConfigurationOutput: Swift.Sendable {
     public var name: Swift.String?
     /// Whether we want to activate post-launch actions for the Source Server.
     public var postLaunchEnabled: Swift.Bool?
+    /// Recovery mode.
+    public var recoveryMode: DrsClientTypes.RecoveryMode?
     /// The ID of the Source Server for this launch configuration.
     public var sourceServerID: Swift.String?
     /// Whether Elastic Disaster Recovery should try to automatically choose the instance type that best matches the OS, CPU, and RAM of your Source Server.
@@ -5301,10 +6488,10 @@ public struct GetLaunchConfigurationOutput: Swift.Sendable {
         licensing: DrsClientTypes.Licensing? = nil,
         name: Swift.String? = nil,
         postLaunchEnabled: Swift.Bool? = nil,
+        recoveryMode: DrsClientTypes.RecoveryMode? = nil,
         sourceServerID: Swift.String? = nil,
         targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod? = nil
-    )
-    {
+    ) {
         self.copyPrivateIp = copyPrivateIp
         self.copyTags = copyTags
         self.ec2LaunchTemplateID = ec2LaunchTemplateID
@@ -5313,6 +6500,7 @@ public struct GetLaunchConfigurationOutput: Swift.Sendable {
         self.licensing = licensing
         self.name = name
         self.postLaunchEnabled = postLaunchEnabled
+        self.recoveryMode = recoveryMode
         self.sourceServerID = sourceServerID
         self.targetInstanceTypeRightSizingMethod = targetInstanceTypeRightSizingMethod
     }
@@ -5325,8 +6513,7 @@ public struct GetReplicationConfigurationInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -5399,8 +6586,7 @@ extension DrsClientTypes {
             optimizedStagingDiskType: DrsClientTypes.ReplicationConfigurationReplicatedDiskStagingDiskType? = nil,
             stagingDiskType: DrsClientTypes.ReplicationConfigurationReplicatedDiskStagingDiskType? = nil,
             throughput: Swift.Int = 0
-        )
-        {
+        ) {
             self.deviceName = deviceName
             self.iops = iops
             self.isBootDisk = isBootDisk
@@ -5428,6 +6614,8 @@ public struct GetReplicationConfigurationOutput: Swift.Sendable {
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The name of the Replication Configuration.
     public var name: Swift.String?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
@@ -5456,6 +6644,7 @@ public struct GetReplicationConfigurationOutput: Swift.Sendable {
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         name: Swift.String? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicatedDisks: [DrsClientTypes.ReplicationConfigurationReplicatedDisk]? = nil,
@@ -5465,8 +6654,7 @@ public struct GetReplicationConfigurationOutput: Swift.Sendable {
         stagingAreaSubnetId: Swift.String? = nil,
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
         self.bandwidthThrottling = bandwidthThrottling
@@ -5475,6 +6663,7 @@ public struct GetReplicationConfigurationOutput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.name = name
         self.pitPolicy = pitPolicy
         self.replicatedDisks = replicatedDisks
@@ -5489,7 +6678,7 @@ public struct GetReplicationConfigurationOutput: Swift.Sendable {
 
 extension GetReplicationConfigurationOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetReplicationConfigurationOutput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), name: \(Swift.String(describing: name)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicatedDisks: \(Swift.String(describing: replicatedDisks)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
+        "GetReplicationConfigurationOutput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), name: \(Swift.String(describing: name)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicatedDisks: \(Swift.String(describing: replicatedDisks)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
 }
 
 @available(*, deprecated, message: "WARNING: RetryDataReplication is deprecated")
@@ -5500,8 +6689,7 @@ public struct RetryDataReplicationInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -5551,8 +6739,7 @@ public struct RetryDataReplicationOutput: Swift.Sendable {
         sourceServerID: Swift.String? = nil,
         stagingArea: DrsClientTypes.StagingArea? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.agentVersion = agentVersion
         self.arn = arn
         self.dataReplicationInfo = dataReplicationInfo
@@ -5588,8 +6775,7 @@ extension DrsClientTypes {
         public init(
             recoverySnapshotID: Swift.String? = nil,
             sourceServerID: Swift.String? = nil
-        )
-        {
+        ) {
             self.recoverySnapshotID = recoverySnapshotID
             self.sourceServerID = sourceServerID
         }
@@ -5609,8 +6795,7 @@ public struct StartRecoveryInput: Swift.Sendable {
         isDrill: Swift.Bool? = nil,
         sourceServers: [DrsClientTypes.StartRecoveryRequestSourceServer]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.isDrill = isDrill
         self.sourceServers = sourceServers
         self.tags = tags
@@ -5628,8 +6813,7 @@ public struct StartRecoveryOutput: Swift.Sendable {
 
     public init(
         job: DrsClientTypes.Job? = nil
-    )
-    {
+    ) {
         self.job = job
     }
 }
@@ -5641,8 +6825,7 @@ public struct StartReplicationInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -5653,8 +6836,7 @@ public struct StartReplicationOutput: Swift.Sendable {
 
     public init(
         sourceServer: DrsClientTypes.SourceServer? = nil
-    )
-    {
+    ) {
         self.sourceServer = sourceServer
     }
 }
@@ -5666,8 +6848,7 @@ public struct StopReplicationInput: Swift.Sendable {
 
     public init(
         sourceServerID: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceServerID = sourceServerID
     }
 }
@@ -5678,8 +6859,7 @@ public struct StopReplicationOutput: Swift.Sendable {
 
     public init(
         sourceServer: DrsClientTypes.SourceServer? = nil
-    )
-    {
+    ) {
         self.sourceServer = sourceServer
     }
 }
@@ -5699,6 +6879,8 @@ public struct UpdateLaunchConfigurationInput: Swift.Sendable {
     public var name: Swift.String?
     /// Whether we want to enable post-launch actions for the Source Server.
     public var postLaunchEnabled: Swift.Bool?
+    /// Recovery mode.
+    public var recoveryMode: DrsClientTypes.RecoveryMode?
     /// The ID of the Source Server that we want to retrieve a Launch Configuration for.
     /// This member is required.
     public var sourceServerID: Swift.String?
@@ -5713,10 +6895,10 @@ public struct UpdateLaunchConfigurationInput: Swift.Sendable {
         licensing: DrsClientTypes.Licensing? = nil,
         name: Swift.String? = nil,
         postLaunchEnabled: Swift.Bool? = nil,
+        recoveryMode: DrsClientTypes.RecoveryMode? = nil,
         sourceServerID: Swift.String? = nil,
         targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod? = nil
-    )
-    {
+    ) {
         self.copyPrivateIp = copyPrivateIp
         self.copyTags = copyTags
         self.launchDisposition = launchDisposition
@@ -5724,6 +6906,7 @@ public struct UpdateLaunchConfigurationInput: Swift.Sendable {
         self.licensing = licensing
         self.name = name
         self.postLaunchEnabled = postLaunchEnabled
+        self.recoveryMode = recoveryMode
         self.sourceServerID = sourceServerID
         self.targetInstanceTypeRightSizingMethod = targetInstanceTypeRightSizingMethod
     }
@@ -5746,6 +6929,8 @@ public struct UpdateLaunchConfigurationOutput: Swift.Sendable {
     public var name: Swift.String?
     /// Whether we want to activate post-launch actions for the Source Server.
     public var postLaunchEnabled: Swift.Bool?
+    /// Recovery mode.
+    public var recoveryMode: DrsClientTypes.RecoveryMode?
     /// The ID of the Source Server for this launch configuration.
     public var sourceServerID: Swift.String?
     /// Whether Elastic Disaster Recovery should try to automatically choose the instance type that best matches the OS, CPU, and RAM of your Source Server.
@@ -5760,10 +6945,10 @@ public struct UpdateLaunchConfigurationOutput: Swift.Sendable {
         licensing: DrsClientTypes.Licensing? = nil,
         name: Swift.String? = nil,
         postLaunchEnabled: Swift.Bool? = nil,
+        recoveryMode: DrsClientTypes.RecoveryMode? = nil,
         sourceServerID: Swift.String? = nil,
         targetInstanceTypeRightSizingMethod: DrsClientTypes.TargetInstanceTypeRightSizingMethod? = nil
-    )
-    {
+    ) {
         self.copyPrivateIp = copyPrivateIp
         self.copyTags = copyTags
         self.ec2LaunchTemplateID = ec2LaunchTemplateID
@@ -5772,6 +6957,7 @@ public struct UpdateLaunchConfigurationOutput: Swift.Sendable {
         self.licensing = licensing
         self.name = name
         self.postLaunchEnabled = postLaunchEnabled
+        self.recoveryMode = recoveryMode
         self.sourceServerID = sourceServerID
         self.targetInstanceTypeRightSizingMethod = targetInstanceTypeRightSizingMethod
     }
@@ -5794,6 +6980,8 @@ public struct UpdateReplicationConfigurationInput: Swift.Sendable {
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The name of the Replication Configuration.
     public var name: Swift.String?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
@@ -5823,6 +7011,7 @@ public struct UpdateReplicationConfigurationInput: Swift.Sendable {
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         name: Swift.String? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicatedDisks: [DrsClientTypes.ReplicationConfigurationReplicatedDisk]? = nil,
@@ -5832,8 +7021,7 @@ public struct UpdateReplicationConfigurationInput: Swift.Sendable {
         stagingAreaSubnetId: Swift.String? = nil,
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
         self.bandwidthThrottling = bandwidthThrottling
@@ -5842,6 +7030,7 @@ public struct UpdateReplicationConfigurationInput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.name = name
         self.pitPolicy = pitPolicy
         self.replicatedDisks = replicatedDisks
@@ -5856,7 +7045,7 @@ public struct UpdateReplicationConfigurationInput: Swift.Sendable {
 
 extension UpdateReplicationConfigurationInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateReplicationConfigurationInput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), name: \(Swift.String(describing: name)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicatedDisks: \(Swift.String(describing: replicatedDisks)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
+        "UpdateReplicationConfigurationInput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), name: \(Swift.String(describing: name)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicatedDisks: \(Swift.String(describing: replicatedDisks)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateReplicationConfigurationOutput: Swift.Sendable {
@@ -5876,6 +7065,8 @@ public struct UpdateReplicationConfigurationOutput: Swift.Sendable {
     public var ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption?
     /// The ARN of the EBS encryption key to be used during replication.
     public var ebsEncryptionKeyArn: Swift.String?
+    /// Which version of the Internet Protocol to use for replication of data. (IPv4 or IPv6)
+    public var internetProtocol: DrsClientTypes.InternetProtocol?
     /// The name of the Replication Configuration.
     public var name: Swift.String?
     /// The Point in time (PIT) policy to manage snapshots taken during replication.
@@ -5904,6 +7095,7 @@ public struct UpdateReplicationConfigurationOutput: Swift.Sendable {
         defaultLargeStagingDiskType: DrsClientTypes.ReplicationConfigurationDefaultLargeStagingDiskType? = nil,
         ebsEncryption: DrsClientTypes.ReplicationConfigurationEbsEncryption? = nil,
         ebsEncryptionKeyArn: Swift.String? = nil,
+        internetProtocol: DrsClientTypes.InternetProtocol? = nil,
         name: Swift.String? = nil,
         pitPolicy: [DrsClientTypes.PITPolicyRule]? = nil,
         replicatedDisks: [DrsClientTypes.ReplicationConfigurationReplicatedDisk]? = nil,
@@ -5913,8 +7105,7 @@ public struct UpdateReplicationConfigurationOutput: Swift.Sendable {
         stagingAreaSubnetId: Swift.String? = nil,
         stagingAreaTags: [Swift.String: Swift.String]? = nil,
         useDedicatedReplicationServer: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.associateDefaultSecurityGroup = associateDefaultSecurityGroup
         self.autoReplicateNewDisks = autoReplicateNewDisks
         self.bandwidthThrottling = bandwidthThrottling
@@ -5923,6 +7114,7 @@ public struct UpdateReplicationConfigurationOutput: Swift.Sendable {
         self.defaultLargeStagingDiskType = defaultLargeStagingDiskType
         self.ebsEncryption = ebsEncryption
         self.ebsEncryptionKeyArn = ebsEncryptionKeyArn
+        self.internetProtocol = internetProtocol
         self.name = name
         self.pitPolicy = pitPolicy
         self.replicatedDisks = replicatedDisks
@@ -5937,7 +7129,7 @@ public struct UpdateReplicationConfigurationOutput: Swift.Sendable {
 
 extension UpdateReplicationConfigurationOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateReplicationConfigurationOutput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), name: \(Swift.String(describing: name)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicatedDisks: \(Swift.String(describing: replicatedDisks)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
+        "UpdateReplicationConfigurationOutput(associateDefaultSecurityGroup: \(Swift.String(describing: associateDefaultSecurityGroup)), autoReplicateNewDisks: \(Swift.String(describing: autoReplicateNewDisks)), bandwidthThrottling: \(Swift.String(describing: bandwidthThrottling)), createPublicIP: \(Swift.String(describing: createPublicIP)), dataPlaneRouting: \(Swift.String(describing: dataPlaneRouting)), defaultLargeStagingDiskType: \(Swift.String(describing: defaultLargeStagingDiskType)), ebsEncryption: \(Swift.String(describing: ebsEncryption)), ebsEncryptionKeyArn: \(Swift.String(describing: ebsEncryptionKeyArn)), internetProtocol: \(Swift.String(describing: internetProtocol)), name: \(Swift.String(describing: name)), pitPolicy: \(Swift.String(describing: pitPolicy)), replicatedDisks: \(Swift.String(describing: replicatedDisks)), replicationServerInstanceType: \(Swift.String(describing: replicationServerInstanceType)), replicationServersSecurityGroupsIDs: \(Swift.String(describing: replicationServersSecurityGroupsIDs)), sourceServerID: \(Swift.String(describing: sourceServerID)), stagingAreaSubnetId: \(Swift.String(describing: stagingAreaSubnetId)), useDedicatedReplicationServer: \(Swift.String(describing: useDedicatedReplicationServer)), stagingAreaTags: \"CONTENT_REDACTED\")"}
 }
 
 public struct TagResourceInput: Swift.Sendable {
@@ -5951,8 +7143,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -5974,8 +7165,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -5986,10 +7176,117 @@ extension UntagResourceInput: Swift.CustomDebugStringConvertible {
         "UntagResourceInput(resourceArn: \(Swift.String(describing: resourceArn)), tagKeys: \"CONTENT_REDACTED\")"}
 }
 
+public struct UpdateRecoveryPlanInput: Swift.Sendable {
+    /// The description of a Recovery Plan.
+    public var description: Swift.String?
+    /// The name of a Recovery Plan.
+    public var name: Swift.String?
+    /// The ARN of the Recovery Plan to update.
+    /// This member is required.
+    public var recoveryPlanArn: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        recoveryPlanArn: Swift.String? = nil
+    ) {
+        self.description = description
+        self.name = name
+        self.recoveryPlanArn = recoveryPlanArn
+    }
+}
+
+public struct UpdateRecoveryPlanOutput: Swift.Sendable {
+    /// A Recovery Plan resource.
+    /// This member is required.
+    public var recoveryPlan: DrsClientTypes.RecoveryPlan?
+
+    public init(
+        recoveryPlan: DrsClientTypes.RecoveryPlan? = nil
+    ) {
+        self.recoveryPlan = recoveryPlan
+    }
+}
+
+public struct UpdateRecoveryPlanExecutionStepInput: Swift.Sendable {
+    /// The ARN of the execution step to update.
+    /// This member is required.
+    public var recoveryPlanExecutionStepArn: Swift.String?
+    /// Full replacement of the server list. Only allowed when the step is in NOT_STARTED status (Server type steps only).
+    public var servers: [DrsClientTypes.RecoveryPlanServer]?
+    /// Only SKIPPED is accepted. Step must be in NOT_STARTED or FAILED status.
+    public var status: DrsClientTypes.RecoveryPlanExecutionStepStatus?
+    /// Updated wait duration. Only allowed when the step is in NOT_STARTED status (Wait type steps only).
+    public var waitDurationMinutes: Swift.Int?
+
+    public init(
+        recoveryPlanExecutionStepArn: Swift.String? = nil,
+        servers: [DrsClientTypes.RecoveryPlanServer]? = nil,
+        status: DrsClientTypes.RecoveryPlanExecutionStepStatus? = nil,
+        waitDurationMinutes: Swift.Int? = nil
+    ) {
+        self.recoveryPlanExecutionStepArn = recoveryPlanExecutionStepArn
+        self.servers = servers
+        self.status = status
+        self.waitDurationMinutes = waitDurationMinutes
+    }
+}
+
+public struct UpdateRecoveryPlanExecutionStepOutput: Swift.Sendable {
+    /// A Recovery Plan Execution Step resource.
+    /// This member is required.
+    public var recoveryPlanExecutionStep: DrsClientTypes.RecoveryPlanExecutionStep?
+
+    public init(
+        recoveryPlanExecutionStep: DrsClientTypes.RecoveryPlanExecutionStep? = nil
+    ) {
+        self.recoveryPlanExecutionStep = recoveryPlanExecutionStep
+    }
+}
+
+public struct UpdateRecoveryPlanStepInput: Swift.Sendable {
+    /// Type-specific configuration for a recovery plan step. Exactly one member must be set.
+    public var configuration: DrsClientTypes.RecoveryPlanStepConfiguration?
+    /// The ARN of the Recovery Plan step to update.
+    /// This member is required.
+    public var recoveryPlanStepArn: Swift.String?
+    /// The name of a Recovery Plan Step.
+    public var stepName: Swift.String?
+
+    public init(
+        configuration: DrsClientTypes.RecoveryPlanStepConfiguration? = nil,
+        recoveryPlanStepArn: Swift.String? = nil,
+        stepName: Swift.String? = nil
+    ) {
+        self.configuration = configuration
+        self.recoveryPlanStepArn = recoveryPlanStepArn
+        self.stepName = stepName
+    }
+}
+
+public struct UpdateRecoveryPlanStepOutput: Swift.Sendable {
+    /// A Recovery Plan Step resource.
+    /// This member is required.
+    public var recoveryPlanStep: DrsClientTypes.RecoveryPlanStep?
+
+    public init(
+        recoveryPlanStep: DrsClientTypes.RecoveryPlanStep? = nil
+    ) {
+        self.recoveryPlanStep = recoveryPlanStep
+    }
+}
+
 extension AssociateSourceNetworkStackInput {
 
     static func urlPathProvider(_ value: AssociateSourceNetworkStackInput) -> Swift.String? {
         return "/AssociateSourceNetworkStack"
+    }
+}
+
+extension CancelRecoveryPlanExecutionInput {
+
+    static func urlPathProvider(_ value: CancelRecoveryPlanExecutionInput) -> Swift.String? {
+        return "/CancelRecoveryPlanExecution"
     }
 }
 
@@ -6004,6 +7301,20 @@ extension CreateLaunchConfigurationTemplateInput {
 
     static func urlPathProvider(_ value: CreateLaunchConfigurationTemplateInput) -> Swift.String? {
         return "/CreateLaunchConfigurationTemplate"
+    }
+}
+
+extension CreateRecoveryPlanInput {
+
+    static func urlPathProvider(_ value: CreateRecoveryPlanInput) -> Swift.String? {
+        return "/CreateRecoveryPlan"
+    }
+}
+
+extension CreateRecoveryPlanStepInput {
+
+    static func urlPathProvider(_ value: CreateRecoveryPlanStepInput) -> Swift.String? {
+        return "/CreateRecoveryPlanStep"
     }
 }
 
@@ -6046,6 +7357,27 @@ extension DeleteRecoveryInstanceInput {
 
     static func urlPathProvider(_ value: DeleteRecoveryInstanceInput) -> Swift.String? {
         return "/DeleteRecoveryInstance"
+    }
+}
+
+extension DeleteRecoveryPlanInput {
+
+    static func urlPathProvider(_ value: DeleteRecoveryPlanInput) -> Swift.String? {
+        return "/DeleteRecoveryPlan"
+    }
+}
+
+extension DeleteRecoveryPlanExecutionInput {
+
+    static func urlPathProvider(_ value: DeleteRecoveryPlanExecutionInput) -> Swift.String? {
+        return "/DeleteRecoveryPlanExecution"
+    }
+}
+
+extension DeleteRecoveryPlanStepInput {
+
+    static func urlPathProvider(_ value: DeleteRecoveryPlanStepInput) -> Swift.String? {
+        return "/DeleteRecoveryPlanStep"
     }
 }
 
@@ -6161,6 +7493,34 @@ extension GetLaunchConfigurationInput {
     }
 }
 
+extension GetRecoveryPlanInput {
+
+    static func urlPathProvider(_ value: GetRecoveryPlanInput) -> Swift.String? {
+        return "/GetRecoveryPlan"
+    }
+}
+
+extension GetRecoveryPlanExecutionInput {
+
+    static func urlPathProvider(_ value: GetRecoveryPlanExecutionInput) -> Swift.String? {
+        return "/GetRecoveryPlanExecution"
+    }
+}
+
+extension GetRecoveryPlanExecutionStepInput {
+
+    static func urlPathProvider(_ value: GetRecoveryPlanExecutionStepInput) -> Swift.String? {
+        return "/GetRecoveryPlanExecutionStep"
+    }
+}
+
+extension GetRecoveryPlanStepInput {
+
+    static func urlPathProvider(_ value: GetRecoveryPlanStepInput) -> Swift.String? {
+        return "/GetRecoveryPlanStep"
+    }
+}
+
 extension GetReplicationConfigurationInput {
 
     static func urlPathProvider(_ value: GetReplicationConfigurationInput) -> Swift.String? {
@@ -6186,6 +7546,34 @@ extension ListLaunchActionsInput {
 
     static func urlPathProvider(_ value: ListLaunchActionsInput) -> Swift.String? {
         return "/ListLaunchActions"
+    }
+}
+
+extension ListRecoveryPlanExecutionsInput {
+
+    static func urlPathProvider(_ value: ListRecoveryPlanExecutionsInput) -> Swift.String? {
+        return "/ListRecoveryPlanExecutions"
+    }
+}
+
+extension ListRecoveryPlanExecutionStepsInput {
+
+    static func urlPathProvider(_ value: ListRecoveryPlanExecutionStepsInput) -> Swift.String? {
+        return "/ListRecoveryPlanExecutionSteps"
+    }
+}
+
+extension ListRecoveryPlansInput {
+
+    static func urlPathProvider(_ value: ListRecoveryPlansInput) -> Swift.String? {
+        return "/ListRecoveryPlans"
+    }
+}
+
+extension ListRecoveryPlanStepsInput {
+
+    static func urlPathProvider(_ value: ListRecoveryPlanStepsInput) -> Swift.String? {
+        return "/ListRecoveryPlanSteps"
     }
 }
 
@@ -6229,10 +7617,24 @@ extension PutLaunchActionInput {
     }
 }
 
+extension ReorderRecoveryPlanStepsInput {
+
+    static func urlPathProvider(_ value: ReorderRecoveryPlanStepsInput) -> Swift.String? {
+        return "/ReorderRecoveryPlanSteps"
+    }
+}
+
 extension RetryDataReplicationInput {
 
     static func urlPathProvider(_ value: RetryDataReplicationInput) -> Swift.String? {
         return "/RetryDataReplication"
+    }
+}
+
+extension RetryRecoveryPlanExecutionStepInput {
+
+    static func urlPathProvider(_ value: RetryRecoveryPlanExecutionStepInput) -> Swift.String? {
+        return "/RetryRecoveryPlanExecutionStep"
     }
 }
 
@@ -6254,6 +7656,13 @@ extension StartRecoveryInput {
 
     static func urlPathProvider(_ value: StartRecoveryInput) -> Swift.String? {
         return "/StartRecovery"
+    }
+}
+
+extension StartRecoveryPlanExecutionInput {
+
+    static func urlPathProvider(_ value: StartRecoveryPlanExecutionInput) -> Swift.String? {
+        return "/StartRecoveryPlanExecution"
     }
 }
 
@@ -6363,6 +7772,27 @@ extension UpdateLaunchConfigurationTemplateInput {
     }
 }
 
+extension UpdateRecoveryPlanInput {
+
+    static func urlPathProvider(_ value: UpdateRecoveryPlanInput) -> Swift.String? {
+        return "/UpdateRecoveryPlan"
+    }
+}
+
+extension UpdateRecoveryPlanExecutionStepInput {
+
+    static func urlPathProvider(_ value: UpdateRecoveryPlanExecutionStepInput) -> Swift.String? {
+        return "/UpdateRecoveryPlanExecutionStep"
+    }
+}
+
+extension UpdateRecoveryPlanStepInput {
+
+    static func urlPathProvider(_ value: UpdateRecoveryPlanStepInput) -> Swift.String? {
+        return "/UpdateRecoveryPlanStep"
+    }
+}
+
 extension UpdateReplicationConfigurationInput {
 
     static func urlPathProvider(_ value: UpdateReplicationConfigurationInput) -> Swift.String? {
@@ -6386,6 +7816,14 @@ extension AssociateSourceNetworkStackInput {
     }
 }
 
+extension CancelRecoveryPlanExecutionInput {
+
+    static func write(value: CancelRecoveryPlanExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanExecutionArn"].write(value.recoveryPlanExecutionArn)
+    }
+}
+
 extension CreateExtendedSourceServerInput {
 
     static func write(value: CreateExtendedSourceServerInput?, to writer: SmithyJSON.Writer) throws {
@@ -6406,8 +7844,32 @@ extension CreateLaunchConfigurationTemplateInput {
         try writer["launchIntoSourceInstance"].write(value.launchIntoSourceInstance)
         try writer["licensing"].write(value.licensing, with: DrsClientTypes.Licensing.write(value:to:))
         try writer["postLaunchEnabled"].write(value.postLaunchEnabled)
+        try writer["recoveryMode"].write(value.recoveryMode)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["targetInstanceTypeRightSizingMethod"].write(value.targetInstanceTypeRightSizingMethod)
+    }
+}
+
+extension CreateRecoveryPlanInput {
+
+    static func write(value: CreateRecoveryPlanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateRecoveryPlanStepInput {
+
+    static func write(value: CreateRecoveryPlanStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["configuration"].write(value.configuration, with: DrsClientTypes.RecoveryPlanStepConfiguration.write(value:to:))
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+        try writer["stepName"].write(value.stepName)
+        try writer["stepOrder"].write(value.stepOrder)
     }
 }
 
@@ -6423,6 +7885,7 @@ extension CreateReplicationConfigurationTemplateInput {
         try writer["defaultLargeStagingDiskType"].write(value.defaultLargeStagingDiskType)
         try writer["ebsEncryption"].write(value.ebsEncryption)
         try writer["ebsEncryptionKeyArn"].write(value.ebsEncryptionKeyArn)
+        try writer["internetProtocol"].write(value.internetProtocol)
         try writer["pitPolicy"].writeList(value.pitPolicy, memberWritingClosure: DrsClientTypes.PITPolicyRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["replicationServerInstanceType"].write(value.replicationServerInstanceType)
         try writer["replicationServersSecurityGroupsIDs"].writeList(value.replicationServersSecurityGroupsIDs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -6474,6 +7937,30 @@ extension DeleteRecoveryInstanceInput {
     static func write(value: DeleteRecoveryInstanceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["recoveryInstanceID"].write(value.recoveryInstanceID)
+    }
+}
+
+extension DeleteRecoveryPlanInput {
+
+    static func write(value: DeleteRecoveryPlanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+    }
+}
+
+extension DeleteRecoveryPlanExecutionInput {
+
+    static func write(value: DeleteRecoveryPlanExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanExecutionArn"].write(value.recoveryPlanExecutionArn)
+    }
+}
+
+extension DeleteRecoveryPlanStepInput {
+
+    static func write(value: DeleteRecoveryPlanStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanStepArn"].write(value.recoveryPlanStepArn)
     }
 }
 
@@ -6623,6 +8110,38 @@ extension GetLaunchConfigurationInput {
     }
 }
 
+extension GetRecoveryPlanInput {
+
+    static func write(value: GetRecoveryPlanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+    }
+}
+
+extension GetRecoveryPlanExecutionInput {
+
+    static func write(value: GetRecoveryPlanExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanExecutionArn"].write(value.recoveryPlanExecutionArn)
+    }
+}
+
+extension GetRecoveryPlanExecutionStepInput {
+
+    static func write(value: GetRecoveryPlanExecutionStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanExecutionStepArn"].write(value.recoveryPlanExecutionStepArn)
+    }
+}
+
+extension GetRecoveryPlanStepInput {
+
+    static func write(value: GetRecoveryPlanStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanStepArn"].write(value.recoveryPlanStepArn)
+    }
+}
+
 extension GetReplicationConfigurationInput {
 
     static func write(value: GetReplicationConfigurationInput?, to writer: SmithyJSON.Writer) throws {
@@ -6652,6 +8171,47 @@ extension ListLaunchActionsInput {
     }
 }
 
+extension ListRecoveryPlanExecutionsInput {
+
+    static func write(value: ListRecoveryPlanExecutionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension ListRecoveryPlanExecutionStepsInput {
+
+    static func write(value: ListRecoveryPlanExecutionStepsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].write(value.filter, with: DrsClientTypes.ListRecoveryPlanExecutionStepsFilter.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["recoveryPlanExecutionArn"].write(value.recoveryPlanExecutionArn)
+    }
+}
+
+extension ListRecoveryPlansInput {
+
+    static func write(value: ListRecoveryPlansInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListRecoveryPlanStepsInput {
+
+    static func write(value: ListRecoveryPlanStepsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+    }
+}
+
 extension PutLaunchActionInput {
 
     static func write(value: PutLaunchActionInput?, to writer: SmithyJSON.Writer) throws {
@@ -6670,11 +8230,28 @@ extension PutLaunchActionInput {
     }
 }
 
+extension ReorderRecoveryPlanStepsInput {
+
+    static func write(value: ReorderRecoveryPlanStepsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["orderedStepArns"].writeList(value.orderedStepArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+    }
+}
+
 extension RetryDataReplicationInput {
 
     static func write(value: RetryDataReplicationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["sourceServerID"].write(value.sourceServerID)
+    }
+}
+
+extension RetryRecoveryPlanExecutionStepInput {
+
+    static func write(value: RetryRecoveryPlanExecutionStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanExecutionStepArn"].write(value.recoveryPlanExecutionStepArn)
     }
 }
 
@@ -6701,6 +8278,18 @@ extension StartRecoveryInput {
         guard let value else { return }
         try writer["isDrill"].write(value.isDrill)
         try writer["sourceServers"].writeList(value.sourceServers, memberWritingClosure: DrsClientTypes.StartRecoveryRequestSourceServer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension StartRecoveryPlanExecutionInput {
+
+    static func write(value: StartRecoveryPlanExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["mode"].write(value.mode)
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+        try writer["sourceServers"].writeList(value.sourceServers, memberWritingClosure: DrsClientTypes.RecoveryPlanExecutionSourceServer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -6776,6 +8365,7 @@ extension UpdateFailbackReplicationConfigurationInput {
     static func write(value: UpdateFailbackReplicationConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["bandwidthThrottling"].write(value.bandwidthThrottling)
+        try writer["internetProtocol"].write(value.internetProtocol)
         try writer["name"].write(value.name)
         try writer["recoveryInstanceID"].write(value.recoveryInstanceID)
         try writer["usePrivateIP"].write(value.usePrivateIP)
@@ -6793,6 +8383,7 @@ extension UpdateLaunchConfigurationInput {
         try writer["licensing"].write(value.licensing, with: DrsClientTypes.Licensing.write(value:to:))
         try writer["name"].write(value.name)
         try writer["postLaunchEnabled"].write(value.postLaunchEnabled)
+        try writer["recoveryMode"].write(value.recoveryMode)
         try writer["sourceServerID"].write(value.sourceServerID)
         try writer["targetInstanceTypeRightSizingMethod"].write(value.targetInstanceTypeRightSizingMethod)
     }
@@ -6810,7 +8401,39 @@ extension UpdateLaunchConfigurationTemplateInput {
         try writer["launchIntoSourceInstance"].write(value.launchIntoSourceInstance)
         try writer["licensing"].write(value.licensing, with: DrsClientTypes.Licensing.write(value:to:))
         try writer["postLaunchEnabled"].write(value.postLaunchEnabled)
+        try writer["recoveryMode"].write(value.recoveryMode)
         try writer["targetInstanceTypeRightSizingMethod"].write(value.targetInstanceTypeRightSizingMethod)
+    }
+}
+
+extension UpdateRecoveryPlanInput {
+
+    static func write(value: UpdateRecoveryPlanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["recoveryPlanArn"].write(value.recoveryPlanArn)
+    }
+}
+
+extension UpdateRecoveryPlanExecutionStepInput {
+
+    static func write(value: UpdateRecoveryPlanExecutionStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoveryPlanExecutionStepArn"].write(value.recoveryPlanExecutionStepArn)
+        try writer["servers"].writeList(value.servers, memberWritingClosure: DrsClientTypes.RecoveryPlanServer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["status"].write(value.status)
+        try writer["waitDurationMinutes"].write(value.waitDurationMinutes)
+    }
+}
+
+extension UpdateRecoveryPlanStepInput {
+
+    static func write(value: UpdateRecoveryPlanStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].write(value.configuration, with: DrsClientTypes.RecoveryPlanStepConfiguration.write(value:to:))
+        try writer["recoveryPlanStepArn"].write(value.recoveryPlanStepArn)
+        try writer["stepName"].write(value.stepName)
     }
 }
 
@@ -6826,6 +8449,7 @@ extension UpdateReplicationConfigurationInput {
         try writer["defaultLargeStagingDiskType"].write(value.defaultLargeStagingDiskType)
         try writer["ebsEncryption"].write(value.ebsEncryption)
         try writer["ebsEncryptionKeyArn"].write(value.ebsEncryptionKeyArn)
+        try writer["internetProtocol"].write(value.internetProtocol)
         try writer["name"].write(value.name)
         try writer["pitPolicy"].writeList(value.pitPolicy, memberWritingClosure: DrsClientTypes.PITPolicyRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["replicatedDisks"].writeList(value.replicatedDisks, memberWritingClosure: DrsClientTypes.ReplicationConfigurationReplicatedDisk.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -6851,6 +8475,7 @@ extension UpdateReplicationConfigurationTemplateInput {
         try writer["defaultLargeStagingDiskType"].write(value.defaultLargeStagingDiskType)
         try writer["ebsEncryption"].write(value.ebsEncryption)
         try writer["ebsEncryptionKeyArn"].write(value.ebsEncryptionKeyArn)
+        try writer["internetProtocol"].write(value.internetProtocol)
         try writer["pitPolicy"].writeList(value.pitPolicy, memberWritingClosure: DrsClientTypes.PITPolicyRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["replicationConfigurationTemplateID"].write(value.replicationConfigurationTemplateID)
         try writer["replicationServerInstanceType"].write(value.replicationServerInstanceType)
@@ -6869,6 +8494,18 @@ extension AssociateSourceNetworkStackOutput {
         let reader = responseReader
         var value = AssociateSourceNetworkStackOutput()
         value.job = try reader["job"].readIfPresent(with: DrsClientTypes.Job.read(from:))
+        return value
+    }
+}
+
+extension CancelRecoveryPlanExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelRecoveryPlanExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelRecoveryPlanExecutionOutput()
+        value.recoveryPlanExecution = try reader["recoveryPlanExecution"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecution.read(from:))
         return value
     }
 }
@@ -6897,6 +8534,30 @@ extension CreateLaunchConfigurationTemplateOutput {
     }
 }
 
+extension CreateRecoveryPlanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRecoveryPlanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRecoveryPlanOutput()
+        value.recoveryPlan = try reader["recoveryPlan"].readIfPresent(with: DrsClientTypes.RecoveryPlan.read(from:))
+        return value
+    }
+}
+
+extension CreateRecoveryPlanStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRecoveryPlanStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRecoveryPlanStepOutput()
+        value.recoveryPlanStep = try reader["recoveryPlanStep"].readIfPresent(with: DrsClientTypes.RecoveryPlanStep.read(from:))
+        return value
+    }
+}
+
 extension CreateReplicationConfigurationTemplateOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateReplicationConfigurationTemplateOutput {
@@ -6913,6 +8574,7 @@ extension CreateReplicationConfigurationTemplateOutput {
         value.defaultLargeStagingDiskType = try reader["defaultLargeStagingDiskType"].readIfPresent()
         value.ebsEncryption = try reader["ebsEncryption"].readIfPresent()
         value.ebsEncryptionKeyArn = try reader["ebsEncryptionKeyArn"].readIfPresent()
+        value.internetProtocol = try reader["internetProtocol"].readIfPresent()
         value.pitPolicy = try reader["pitPolicy"].readListIfPresent(memberReadingClosure: DrsClientTypes.PITPolicyRule.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.replicationConfigurationTemplateID = try reader["replicationConfigurationTemplateID"].readIfPresent() ?? ""
         value.replicationServerInstanceType = try reader["replicationServerInstanceType"].readIfPresent()
@@ -6962,6 +8624,42 @@ extension DeleteRecoveryInstanceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecoveryInstanceOutput {
         return DeleteRecoveryInstanceOutput()
+    }
+}
+
+extension DeleteRecoveryPlanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecoveryPlanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteRecoveryPlanOutput()
+        value.recoveryPlanArn = try reader["recoveryPlanArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteRecoveryPlanExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecoveryPlanExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteRecoveryPlanExecutionOutput()
+        value.recoveryPlanExecutionArn = try reader["recoveryPlanExecutionArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteRecoveryPlanStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecoveryPlanStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteRecoveryPlanStepOutput()
+        value.recoveryPlanStepArn = try reader["recoveryPlanStepArn"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -7142,6 +8840,7 @@ extension GetFailbackReplicationConfigurationOutput {
         let reader = responseReader
         var value = GetFailbackReplicationConfigurationOutput()
         value.bandwidthThrottling = try reader["bandwidthThrottling"].readIfPresent() ?? 0
+        value.internetProtocol = try reader["internetProtocol"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.recoveryInstanceID = try reader["recoveryInstanceID"].readIfPresent() ?? ""
         value.usePrivateIP = try reader["usePrivateIP"].readIfPresent()
@@ -7164,8 +8863,57 @@ extension GetLaunchConfigurationOutput {
         value.licensing = try reader["licensing"].readIfPresent(with: DrsClientTypes.Licensing.read(from:))
         value.name = try reader["name"].readIfPresent()
         value.postLaunchEnabled = try reader["postLaunchEnabled"].readIfPresent()
+        value.recoveryMode = try reader["recoveryMode"].readIfPresent()
         value.sourceServerID = try reader["sourceServerID"].readIfPresent()
         value.targetInstanceTypeRightSizingMethod = try reader["targetInstanceTypeRightSizingMethod"].readIfPresent()
+        return value
+    }
+}
+
+extension GetRecoveryPlanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecoveryPlanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecoveryPlanOutput()
+        value.recoveryPlan = try reader["recoveryPlan"].readIfPresent(with: DrsClientTypes.RecoveryPlan.read(from:))
+        return value
+    }
+}
+
+extension GetRecoveryPlanExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecoveryPlanExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecoveryPlanExecutionOutput()
+        value.recoveryPlanExecution = try reader["recoveryPlanExecution"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecution.read(from:))
+        return value
+    }
+}
+
+extension GetRecoveryPlanExecutionStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecoveryPlanExecutionStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecoveryPlanExecutionStepOutput()
+        value.recoveryPlanExecutionStep = try reader["recoveryPlanExecutionStep"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecutionStep.read(from:))
+        return value
+    }
+}
+
+extension GetRecoveryPlanStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecoveryPlanStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecoveryPlanStepOutput()
+        value.recoveryPlanStep = try reader["recoveryPlanStep"].readIfPresent(with: DrsClientTypes.RecoveryPlanStep.read(from:))
         return value
     }
 }
@@ -7185,6 +8933,7 @@ extension GetReplicationConfigurationOutput {
         value.defaultLargeStagingDiskType = try reader["defaultLargeStagingDiskType"].readIfPresent()
         value.ebsEncryption = try reader["ebsEncryption"].readIfPresent()
         value.ebsEncryptionKeyArn = try reader["ebsEncryptionKeyArn"].readIfPresent()
+        value.internetProtocol = try reader["internetProtocol"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.pitPolicy = try reader["pitPolicy"].readListIfPresent(memberReadingClosure: DrsClientTypes.PITPolicyRule.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.replicatedDisks = try reader["replicatedDisks"].readListIfPresent(memberReadingClosure: DrsClientTypes.ReplicationConfigurationReplicatedDisk.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -7227,6 +8976,58 @@ extension ListLaunchActionsOutput {
         var value = ListLaunchActionsOutput()
         value.items = try reader["items"].readListIfPresent(memberReadingClosure: DrsClientTypes.LaunchAction.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListRecoveryPlanExecutionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecoveryPlanExecutionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecoveryPlanExecutionsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.recoveryPlanExecutions = try reader["recoveryPlanExecutions"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanExecutionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListRecoveryPlanExecutionStepsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecoveryPlanExecutionStepsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecoveryPlanExecutionStepsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.recoveryPlanExecutionSteps = try reader["recoveryPlanExecutionSteps"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanExecutionStepSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListRecoveryPlansOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecoveryPlansOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecoveryPlansOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.recoveryPlans = try reader["recoveryPlans"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListRecoveryPlanStepsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecoveryPlanStepsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecoveryPlanStepsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.recoveryPlanSteps = try reader["recoveryPlanSteps"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -7279,6 +9080,18 @@ extension PutLaunchActionOutput {
     }
 }
 
+extension ReorderRecoveryPlanStepsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ReorderRecoveryPlanStepsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ReorderRecoveryPlanStepsOutput()
+        value.recoveryPlanSteps = try reader["recoveryPlanSteps"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension RetryDataReplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RetryDataReplicationOutput {
@@ -7300,6 +9113,18 @@ extension RetryDataReplicationOutput {
         value.sourceServerID = try reader["sourceServerID"].readIfPresent()
         value.stagingArea = try reader["stagingArea"].readIfPresent(with: DrsClientTypes.StagingArea.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension RetryRecoveryPlanExecutionStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RetryRecoveryPlanExecutionStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RetryRecoveryPlanExecutionStepOutput()
+        value.recoveryPlanExecutionStep = try reader["recoveryPlanExecutionStep"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecutionStep.read(from:))
         return value
     }
 }
@@ -7336,6 +9161,18 @@ extension StartRecoveryOutput {
         let reader = responseReader
         var value = StartRecoveryOutput()
         value.job = try reader["job"].readIfPresent(with: DrsClientTypes.Job.read(from:))
+        return value
+    }
+}
+
+extension StartRecoveryPlanExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartRecoveryPlanExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartRecoveryPlanExecutionOutput()
+        value.recoveryPlanExecution = try reader["recoveryPlanExecution"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecution.read(from:))
         return value
     }
 }
@@ -7455,6 +9292,7 @@ extension UpdateLaunchConfigurationOutput {
         value.licensing = try reader["licensing"].readIfPresent(with: DrsClientTypes.Licensing.read(from:))
         value.name = try reader["name"].readIfPresent()
         value.postLaunchEnabled = try reader["postLaunchEnabled"].readIfPresent()
+        value.recoveryMode = try reader["recoveryMode"].readIfPresent()
         value.sourceServerID = try reader["sourceServerID"].readIfPresent()
         value.targetInstanceTypeRightSizingMethod = try reader["targetInstanceTypeRightSizingMethod"].readIfPresent()
         return value
@@ -7469,6 +9307,42 @@ extension UpdateLaunchConfigurationTemplateOutput {
         let reader = responseReader
         var value = UpdateLaunchConfigurationTemplateOutput()
         value.launchConfigurationTemplate = try reader["launchConfigurationTemplate"].readIfPresent(with: DrsClientTypes.LaunchConfigurationTemplate.read(from:))
+        return value
+    }
+}
+
+extension UpdateRecoveryPlanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRecoveryPlanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateRecoveryPlanOutput()
+        value.recoveryPlan = try reader["recoveryPlan"].readIfPresent(with: DrsClientTypes.RecoveryPlan.read(from:))
+        return value
+    }
+}
+
+extension UpdateRecoveryPlanExecutionStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRecoveryPlanExecutionStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateRecoveryPlanExecutionStepOutput()
+        value.recoveryPlanExecutionStep = try reader["recoveryPlanExecutionStep"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecutionStep.read(from:))
+        return value
+    }
+}
+
+extension UpdateRecoveryPlanStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRecoveryPlanStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateRecoveryPlanStepOutput()
+        value.recoveryPlanStep = try reader["recoveryPlanStep"].readIfPresent(with: DrsClientTypes.RecoveryPlanStep.read(from:))
         return value
     }
 }
@@ -7488,6 +9362,7 @@ extension UpdateReplicationConfigurationOutput {
         value.defaultLargeStagingDiskType = try reader["defaultLargeStagingDiskType"].readIfPresent()
         value.ebsEncryption = try reader["ebsEncryption"].readIfPresent()
         value.ebsEncryptionKeyArn = try reader["ebsEncryptionKeyArn"].readIfPresent()
+        value.internetProtocol = try reader["internetProtocol"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.pitPolicy = try reader["pitPolicy"].readListIfPresent(memberReadingClosure: DrsClientTypes.PITPolicyRule.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.replicatedDisks = try reader["replicatedDisks"].readListIfPresent(memberReadingClosure: DrsClientTypes.ReplicationConfigurationReplicatedDisk.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -7517,6 +9392,7 @@ extension UpdateReplicationConfigurationTemplateOutput {
         value.defaultLargeStagingDiskType = try reader["defaultLargeStagingDiskType"].readIfPresent()
         value.ebsEncryption = try reader["ebsEncryption"].readIfPresent()
         value.ebsEncryptionKeyArn = try reader["ebsEncryptionKeyArn"].readIfPresent()
+        value.internetProtocol = try reader["internetProtocol"].readIfPresent()
         value.pitPolicy = try reader["pitPolicy"].readListIfPresent(memberReadingClosure: DrsClientTypes.PITPolicyRule.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.replicationConfigurationTemplateID = try reader["replicationConfigurationTemplateID"].readIfPresent() ?? ""
         value.replicationServerInstanceType = try reader["replicationServerInstanceType"].readIfPresent()
@@ -7534,7 +9410,7 @@ enum AssociateSourceNetworkStackOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7549,12 +9425,32 @@ enum AssociateSourceNetworkStackOutputError {
     }
 }
 
+enum CancelRecoveryPlanExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateExtendedSourceServerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7574,11 +9470,52 @@ enum CreateLaunchConfigurationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRecoveryPlanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRecoveryPlanStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
@@ -7593,7 +9530,7 @@ enum CreateReplicationConfigurationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7612,7 +9549,7 @@ enum CreateSourceNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7632,7 +9569,7 @@ enum DeleteJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7650,7 +9587,7 @@ enum DeleteLaunchActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7668,7 +9605,7 @@ enum DeleteLaunchConfigurationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7686,7 +9623,7 @@ enum DeleteRecoveryInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7699,12 +9636,72 @@ enum DeleteRecoveryInstanceOutputError {
     }
 }
 
+enum DeleteRecoveryPlanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRecoveryPlanExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRecoveryPlanStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteReplicationConfigurationTemplateOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7722,7 +9719,7 @@ enum DeleteSourceNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7740,7 +9737,7 @@ enum DeleteSourceServerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7758,7 +9755,7 @@ enum DescribeJobLogItemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7775,7 +9772,7 @@ enum DescribeJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7792,7 +9789,7 @@ enum DescribeLaunchConfigurationTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7810,7 +9807,7 @@ enum DescribeRecoveryInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7827,7 +9824,7 @@ enum DescribeRecoverySnapshotsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7845,7 +9842,7 @@ enum DescribeReplicationConfigurationTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7863,7 +9860,7 @@ enum DescribeSourceNetworksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7880,7 +9877,7 @@ enum DescribeSourceServersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7897,7 +9894,7 @@ enum DisconnectRecoveryInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7916,7 +9913,7 @@ enum DisconnectSourceServerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7934,7 +9931,7 @@ enum ExportSourceNetworkCfnTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -7953,7 +9950,7 @@ enum GetFailbackReplicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7970,7 +9967,7 @@ enum GetLaunchConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7982,12 +9979,88 @@ enum GetLaunchConfigurationOutputError {
     }
 }
 
+enum GetRecoveryPlanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecoveryPlanExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecoveryPlanExecutionStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecoveryPlanStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetReplicationConfigurationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8005,7 +10078,7 @@ enum InitializeServiceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8022,7 +10095,7 @@ enum ListExtensibleSourceServersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8040,7 +10113,7 @@ enum ListLaunchActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8053,12 +10126,86 @@ enum ListLaunchActionsOutputError {
     }
 }
 
+enum ListRecoveryPlanExecutionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecoveryPlanExecutionStepsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecoveryPlansOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecoveryPlanStepsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListStagingAccountsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8076,7 +10223,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8094,9 +10241,29 @@ enum PutLaunchActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ReorderRecoveryPlanStepsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -8113,9 +10280,29 @@ enum RetryDataReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RetryRecoveryPlanExecutionStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -8131,7 +10318,7 @@ enum ReverseReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8151,7 +10338,7 @@ enum StartFailbackLaunchOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8170,7 +10357,7 @@ enum StartRecoveryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8183,12 +10370,33 @@ enum StartRecoveryOutputError {
     }
 }
 
+enum StartRecoveryPlanExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartReplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8206,7 +10414,7 @@ enum StartSourceNetworkRecoveryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8225,7 +10433,7 @@ enum StartSourceNetworkReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8243,7 +10451,7 @@ enum StopFailbackOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8260,7 +10468,7 @@ enum StopReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8278,7 +10486,7 @@ enum StopSourceNetworkReplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8297,7 +10505,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8315,7 +10523,7 @@ enum TerminateRecoveryInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8333,7 +10541,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8351,7 +10559,7 @@ enum UpdateFailbackReplicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8369,7 +10577,7 @@ enum UpdateLaunchConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8388,10 +10596,70 @@ enum UpdateLaunchConfigurationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateRecoveryPlanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateRecoveryPlanExecutionStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "UninitializedAccountException": return try UninitializedAccountException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateRecoveryPlanStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -8407,7 +10675,7 @@ enum UpdateReplicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8427,7 +10695,7 @@ enum UpdateReplicationConfigurationTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8441,13 +10709,32 @@ enum UpdateReplicationConfigurationTemplateOutputError {
     }
 }
 
-extension UninitializedAccountException {
+extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UninitializedAccountException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
-        var value = UninitializedAccountException()
+        var value = ConflictException()
         value.properties.code = try reader["code"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceId = try reader["resourceId"].readIfPresent()
+        value.properties.resourceType = try reader["resourceType"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -8457,7 +10744,7 @@ extension UninitializedAccountException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -8471,9 +10758,27 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent()
+        value.properties.resourceId = try reader["resourceId"].readIfPresent()
+        value.properties.resourceType = try reader["resourceType"].readIfPresent()
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -8490,17 +10795,13 @@ extension ThrottlingException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension UninitializedAccountException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UninitializedAccountException {
         let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
+        var value = UninitializedAccountException()
         value.properties.code = try reader["code"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
-        value.properties.quotaCode = try reader["quotaCode"].readIfPresent()
-        value.properties.resourceId = try reader["resourceId"].readIfPresent()
-        value.properties.resourceType = try reader["resourceType"].readIfPresent()
-        value.properties.serviceCode = try reader["serviceCode"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -8510,7 +10811,7 @@ extension ServiceQuotaExceededException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -8524,42 +10825,9 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = InternalServerException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.resourceId = try reader["resourceId"].readIfPresent()
-        value.properties.resourceType = try reader["resourceType"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -8571,197 +10839,27 @@ extension AccessDeniedException {
     }
 }
 
-extension DrsClientTypes.Job {
+extension DrsClientTypes.Account {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Job {
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Account {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.Job()
-        value.jobID = try reader["jobID"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.initiatedBy = try reader["initiatedBy"].readIfPresent()
-        value.creationDateTime = try reader["creationDateTime"].readIfPresent()
-        value.endDateTime = try reader["endDateTime"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.participatingServers = try reader["participatingServers"].readListIfPresent(memberReadingClosure: DrsClientTypes.ParticipatingServer.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.participatingResources = try reader["participatingResources"].readListIfPresent(memberReadingClosure: DrsClientTypes.ParticipatingResource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = DrsClientTypes.Account()
+        value.accountID = try reader["accountID"].readIfPresent()
         return value
     }
 }
 
-extension DrsClientTypes.ParticipatingResource {
+extension DrsClientTypes.ConversionProperties {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ParticipatingResource {
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ConversionProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ParticipatingResource()
-        value.participatingResourceID = try reader["participatingResourceID"].readIfPresent(with: DrsClientTypes.ParticipatingResourceID.read(from:))
-        value.launchStatus = try reader["launchStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.ParticipatingResourceID {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ParticipatingResourceID {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "sourceNetworkID":
-                return .sourcenetworkid(try reader["sourceNetworkID"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension DrsClientTypes.ParticipatingServer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ParticipatingServer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ParticipatingServer()
-        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
-        value.recoveryInstanceID = try reader["recoveryInstanceID"].readIfPresent()
-        value.launchStatus = try reader["launchStatus"].readIfPresent()
-        value.launchActionsStatus = try reader["launchActionsStatus"].readIfPresent(with: DrsClientTypes.LaunchActionsStatus.read(from:))
-        return value
-    }
-}
-
-extension DrsClientTypes.LaunchActionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchActionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LaunchActionsStatus()
-        value.ssmAgentDiscoveryDatetime = try reader["ssmAgentDiscoveryDatetime"].readIfPresent()
-        value.runs = try reader["runs"].readListIfPresent(memberReadingClosure: DrsClientTypes.LaunchActionRun.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DrsClientTypes.LaunchActionRun {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchActionRun {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LaunchActionRun()
-        value.action = try reader["action"].readIfPresent(with: DrsClientTypes.LaunchAction.read(from:))
-        value.runId = try reader["runId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.failureReason = try reader["failureReason"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.LaunchAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LaunchAction()
-        value.actionId = try reader["actionId"].readIfPresent()
-        value.actionCode = try reader["actionCode"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.active = try reader["active"].readIfPresent()
-        value.order = try reader["order"].readIfPresent()
-        value.actionVersion = try reader["actionVersion"].readIfPresent()
-        value.`optional` = try reader["optional"].readIfPresent()
-        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: DrsClientTypes.LaunchActionParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.description = try reader["description"].readIfPresent()
-        value.category = try reader["category"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.LaunchActionParameter {
-
-    static func write(value: DrsClientTypes.LaunchActionParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["type"].write(value.type)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchActionParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LaunchActionParameter()
-        value.value = try reader["value"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.SourceServer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceServer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.SourceServer()
-        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.recoveryInstanceId = try reader["recoveryInstanceId"].readIfPresent()
-        value.lastLaunchResult = try reader["lastLaunchResult"].readIfPresent()
-        value.dataReplicationInfo = try reader["dataReplicationInfo"].readIfPresent(with: DrsClientTypes.DataReplicationInfo.read(from:))
-        value.lifeCycle = try reader["lifeCycle"].readIfPresent(with: DrsClientTypes.LifeCycle.read(from:))
-        value.sourceProperties = try reader["sourceProperties"].readIfPresent(with: DrsClientTypes.SourceProperties.read(from:))
-        value.stagingArea = try reader["stagingArea"].readIfPresent(with: DrsClientTypes.StagingArea.read(from:))
-        value.sourceCloudProperties = try reader["sourceCloudProperties"].readIfPresent(with: DrsClientTypes.SourceCloudProperties.read(from:))
-        value.replicationDirection = try reader["replicationDirection"].readIfPresent()
-        value.reversedDirectionSourceServerArn = try reader["reversedDirectionSourceServerArn"].readIfPresent()
-        value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
-        value.agentVersion = try reader["agentVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.SourceCloudProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceCloudProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.SourceCloudProperties()
-        value.originAccountID = try reader["originAccountID"].readIfPresent()
-        value.originRegion = try reader["originRegion"].readIfPresent()
-        value.originAvailabilityZone = try reader["originAvailabilityZone"].readIfPresent()
-        value.sourceOutpostArn = try reader["sourceOutpostArn"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.StagingArea {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.StagingArea {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.StagingArea()
-        value.status = try reader["status"].readIfPresent()
-        value.stagingAccountID = try reader["stagingAccountID"].readIfPresent()
-        value.stagingSourceServerArn = try reader["stagingSourceServerArn"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.SourceProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.SourceProperties()
-        value.lastUpdatedDateTime = try reader["lastUpdatedDateTime"].readIfPresent()
-        value.recommendedInstanceType = try reader["recommendedInstanceType"].readIfPresent()
-        value.identificationHints = try reader["identificationHints"].readIfPresent(with: DrsClientTypes.IdentificationHints.read(from:))
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: DrsClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.disks = try reader["disks"].readListIfPresent(memberReadingClosure: DrsClientTypes.Disk.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cpus = try reader["cpus"].readListIfPresent(memberReadingClosure: DrsClientTypes.CPU.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ramBytes = try reader["ramBytes"].readIfPresent() ?? 0
-        value.os = try reader["os"].readIfPresent(with: DrsClientTypes.OS.read(from:))
-        value.supportsNitroInstances = try reader["supportsNitroInstances"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.OS {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.OS {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.OS()
-        value.fullString = try reader["fullString"].readIfPresent()
+        var value = DrsClientTypes.ConversionProperties()
+        value.volumeToConversionMap = try reader["volumeToConversionMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.rootVolumeName = try reader["rootVolumeName"].readIfPresent()
+        value.forceUefi = try reader["forceUefi"].readIfPresent()
+        value.dataTimestamp = try reader["dataTimestamp"].readIfPresent()
+        value.volumeToVolumeSize = try reader["volumeToVolumeSize"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.volumeToProductCodes = try reader["volumeToProductCodes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: DrsClientTypes.ProductCode.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -8777,75 +10875,13 @@ extension DrsClientTypes.CPU {
     }
 }
 
-extension DrsClientTypes.Disk {
+extension DrsClientTypes.DataReplicationError {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Disk {
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.DataReplicationError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.Disk()
-        value.deviceName = try reader["deviceName"].readIfPresent()
-        value.bytes = try reader["bytes"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension DrsClientTypes.NetworkInterface {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.NetworkInterface {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.NetworkInterface()
-        value.macAddress = try reader["macAddress"].readIfPresent()
-        value.ips = try reader["ips"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.isPrimary = try reader["isPrimary"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.IdentificationHints {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.IdentificationHints {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.IdentificationHints()
-        value.fqdn = try reader["fqdn"].readIfPresent()
-        value.hostname = try reader["hostname"].readIfPresent()
-        value.vmWareUuid = try reader["vmWareUuid"].readIfPresent()
-        value.awsInstanceID = try reader["awsInstanceID"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.LifeCycle {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LifeCycle {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LifeCycle()
-        value.addedToServiceDateTime = try reader["addedToServiceDateTime"].readIfPresent()
-        value.firstByteDateTime = try reader["firstByteDateTime"].readIfPresent()
-        value.elapsedReplicationDuration = try reader["elapsedReplicationDuration"].readIfPresent()
-        value.lastSeenByServiceDateTime = try reader["lastSeenByServiceDateTime"].readIfPresent()
-        value.lastLaunch = try reader["lastLaunch"].readIfPresent(with: DrsClientTypes.LifeCycleLastLaunch.read(from:))
-        return value
-    }
-}
-
-extension DrsClientTypes.LifeCycleLastLaunch {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LifeCycleLastLaunch {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LifeCycleLastLaunch()
-        value.initiated = try reader["initiated"].readIfPresent(with: DrsClientTypes.LifeCycleLastLaunchInitiated.read(from:))
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.LifeCycleLastLaunchInitiated {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LifeCycleLastLaunchInitiated {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LifeCycleLastLaunchInitiated()
-        value.apiCallDateTime = try reader["apiCallDateTime"].readIfPresent()
-        value.jobID = try reader["jobID"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
+        var value = DrsClientTypes.DataReplicationError()
+        value.error = try reader["error"].readIfPresent()
+        value.rawError = try reader["rawError"].readIfPresent()
         return value
     }
 }
@@ -8867,13 +10903,17 @@ extension DrsClientTypes.DataReplicationInfo {
     }
 }
 
-extension DrsClientTypes.DataReplicationError {
+extension DrsClientTypes.DataReplicationInfoReplicatedDisk {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.DataReplicationError {
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.DataReplicationInfoReplicatedDisk {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.DataReplicationError()
-        value.error = try reader["error"].readIfPresent()
-        value.rawError = try reader["rawError"].readIfPresent()
+        var value = DrsClientTypes.DataReplicationInfoReplicatedDisk()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        value.totalStorageBytes = try reader["totalStorageBytes"].readIfPresent() ?? 0
+        value.replicatedStorageBytes = try reader["replicatedStorageBytes"].readIfPresent() ?? 0
+        value.rescannedStorageBytes = try reader["rescannedStorageBytes"].readIfPresent() ?? 0
+        value.backloggedStorageBytes = try reader["backloggedStorageBytes"].readIfPresent() ?? 0
+        value.volumeStatus = try reader["volumeStatus"].readIfPresent()
         return value
     }
 }
@@ -8897,440 +10937,6 @@ extension DrsClientTypes.DataReplicationInitiationStep {
         var value = DrsClientTypes.DataReplicationInitiationStep()
         value.name = try reader["name"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.DataReplicationInfoReplicatedDisk {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.DataReplicationInfoReplicatedDisk {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.DataReplicationInfoReplicatedDisk()
-        value.deviceName = try reader["deviceName"].readIfPresent()
-        value.totalStorageBytes = try reader["totalStorageBytes"].readIfPresent() ?? 0
-        value.replicatedStorageBytes = try reader["replicatedStorageBytes"].readIfPresent() ?? 0
-        value.rescannedStorageBytes = try reader["rescannedStorageBytes"].readIfPresent() ?? 0
-        value.backloggedStorageBytes = try reader["backloggedStorageBytes"].readIfPresent() ?? 0
-        value.volumeStatus = try reader["volumeStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.LaunchConfigurationTemplate {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchConfigurationTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LaunchConfigurationTemplate()
-        value.launchConfigurationTemplateID = try reader["launchConfigurationTemplateID"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.launchDisposition = try reader["launchDisposition"].readIfPresent()
-        value.targetInstanceTypeRightSizingMethod = try reader["targetInstanceTypeRightSizingMethod"].readIfPresent()
-        value.copyPrivateIp = try reader["copyPrivateIp"].readIfPresent()
-        value.copyTags = try reader["copyTags"].readIfPresent()
-        value.licensing = try reader["licensing"].readIfPresent(with: DrsClientTypes.Licensing.read(from:))
-        value.exportBucketArn = try reader["exportBucketArn"].readIfPresent()
-        value.postLaunchEnabled = try reader["postLaunchEnabled"].readIfPresent()
-        value.launchIntoSourceInstance = try reader["launchIntoSourceInstance"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.Licensing {
-
-    static func write(value: DrsClientTypes.Licensing?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["osByol"].write(value.osByol)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Licensing {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.Licensing()
-        value.osByol = try reader["osByol"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.PITPolicyRule {
-
-    static func write(value: DrsClientTypes.PITPolicyRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["interval"].write(value.interval)
-        try writer["retentionDuration"].write(value.retentionDuration)
-        try writer["ruleID"].write(value.ruleID)
-        try writer["units"].write(value.units)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.PITPolicyRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.PITPolicyRule()
-        value.ruleID = try reader["ruleID"].readIfPresent() ?? 0
-        value.units = try reader["units"].readIfPresent() ?? .sdkUnknown("")
-        value.interval = try reader["interval"].readIfPresent() ?? 0
-        value.retentionDuration = try reader["retentionDuration"].readIfPresent() ?? 0
-        value.enabled = try reader["enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.JobLog {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.JobLog {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.JobLog()
-        value.logDateTime = try reader["logDateTime"].readIfPresent()
-        value.event = try reader["event"].readIfPresent()
-        value.eventData = try reader["eventData"].readIfPresent(with: DrsClientTypes.JobLogEventData.read(from:))
-        return value
-    }
-}
-
-extension DrsClientTypes.JobLogEventData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.JobLogEventData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.JobLogEventData()
-        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
-        value.conversionServerID = try reader["conversionServerID"].readIfPresent()
-        value.targetInstanceID = try reader["targetInstanceID"].readIfPresent()
-        value.rawError = try reader["rawError"].readIfPresent()
-        value.conversionProperties = try reader["conversionProperties"].readIfPresent(with: DrsClientTypes.ConversionProperties.read(from:))
-        value.eventResourceData = try reader["eventResourceData"].readIfPresent(with: DrsClientTypes.EventResourceData.read(from:))
-        return value
-    }
-}
-
-extension DrsClientTypes.EventResourceData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.EventResourceData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "sourceNetworkData":
-                return .sourcenetworkdata(try reader["sourceNetworkData"].read(with: DrsClientTypes.SourceNetworkData.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension DrsClientTypes.SourceNetworkData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceNetworkData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.SourceNetworkData()
-        value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
-        value.sourceVpc = try reader["sourceVpc"].readIfPresent()
-        value.targetVpc = try reader["targetVpc"].readIfPresent()
-        value.stackName = try reader["stackName"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.ConversionProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ConversionProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ConversionProperties()
-        value.volumeToConversionMap = try reader["volumeToConversionMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.rootVolumeName = try reader["rootVolumeName"].readIfPresent()
-        value.forceUefi = try reader["forceUefi"].readIfPresent()
-        value.dataTimestamp = try reader["dataTimestamp"].readIfPresent()
-        value.volumeToVolumeSize = try reader["volumeToVolumeSize"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.volumeToProductCodes = try reader["volumeToProductCodes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: DrsClientTypes.ProductCode.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension DrsClientTypes.ProductCode {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ProductCode {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ProductCode()
-        value.productCodeId = try reader["productCodeId"].readIfPresent()
-        value.productCodeMode = try reader["productCodeMode"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstance {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstance {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstance()
-        value.ec2InstanceID = try reader["ec2InstanceID"].readIfPresent()
-        value.ec2InstanceState = try reader["ec2InstanceState"].readIfPresent()
-        value.jobID = try reader["jobID"].readIfPresent()
-        value.recoveryInstanceID = try reader["recoveryInstanceID"].readIfPresent()
-        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.failback = try reader["failback"].readIfPresent(with: DrsClientTypes.RecoveryInstanceFailback.read(from:))
-        value.dataReplicationInfo = try reader["dataReplicationInfo"].readIfPresent(with: DrsClientTypes.RecoveryInstanceDataReplicationInfo.read(from:))
-        value.recoveryInstanceProperties = try reader["recoveryInstanceProperties"].readIfPresent(with: DrsClientTypes.RecoveryInstanceProperties.read(from:))
-        value.pointInTimeSnapshotDateTime = try reader["pointInTimeSnapshotDateTime"].readIfPresent()
-        value.isDrill = try reader["isDrill"].readIfPresent()
-        value.originEnvironment = try reader["originEnvironment"].readIfPresent()
-        value.originAvailabilityZone = try reader["originAvailabilityZone"].readIfPresent()
-        value.agentVersion = try reader["agentVersion"].readIfPresent()
-        value.sourceOutpostArn = try reader["sourceOutpostArn"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceProperties()
-        value.lastUpdatedDateTime = try reader["lastUpdatedDateTime"].readIfPresent()
-        value.identificationHints = try reader["identificationHints"].readIfPresent(with: DrsClientTypes.IdentificationHints.read(from:))
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: DrsClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.disks = try reader["disks"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryInstanceDisk.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cpus = try reader["cpus"].readListIfPresent(memberReadingClosure: DrsClientTypes.CPU.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ramBytes = try reader["ramBytes"].readIfPresent() ?? 0
-        value.os = try reader["os"].readIfPresent(with: DrsClientTypes.OS.read(from:))
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceDisk {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDisk {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceDisk()
-        value.internalDeviceName = try reader["internalDeviceName"].readIfPresent()
-        value.bytes = try reader["bytes"].readIfPresent() ?? 0
-        value.ebsVolumeID = try reader["ebsVolumeID"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceDataReplicationInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceDataReplicationInfo()
-        value.lagDuration = try reader["lagDuration"].readIfPresent()
-        value.etaDateTime = try reader["etaDateTime"].readIfPresent()
-        value.replicatedDisks = try reader["replicatedDisks"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dataReplicationState = try reader["dataReplicationState"].readIfPresent()
-        value.dataReplicationInitiation = try reader["dataReplicationInitiation"].readIfPresent(with: DrsClientTypes.RecoveryInstanceDataReplicationInitiation.read(from:))
-        value.dataReplicationError = try reader["dataReplicationError"].readIfPresent(with: DrsClientTypes.RecoveryInstanceDataReplicationError.read(from:))
-        value.stagingAvailabilityZone = try reader["stagingAvailabilityZone"].readIfPresent()
-        value.stagingOutpostArn = try reader["stagingOutpostArn"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceDataReplicationError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceDataReplicationError()
-        value.error = try reader["error"].readIfPresent()
-        value.rawError = try reader["rawError"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceDataReplicationInitiation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInitiation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceDataReplicationInitiation()
-        value.startDateTime = try reader["startDateTime"].readIfPresent()
-        value.steps = try reader["steps"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep()
-        value.name = try reader["name"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk()
-        value.deviceName = try reader["deviceName"].readIfPresent()
-        value.totalStorageBytes = try reader["totalStorageBytes"].readIfPresent() ?? 0
-        value.replicatedStorageBytes = try reader["replicatedStorageBytes"].readIfPresent() ?? 0
-        value.rescannedStorageBytes = try reader["rescannedStorageBytes"].readIfPresent() ?? 0
-        value.backloggedStorageBytes = try reader["backloggedStorageBytes"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryInstanceFailback {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceFailback {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryInstanceFailback()
-        value.failbackClientID = try reader["failbackClientID"].readIfPresent()
-        value.failbackJobID = try reader["failbackJobID"].readIfPresent()
-        value.failbackInitiationTime = try reader["failbackInitiationTime"].readIfPresent()
-        value.state = try reader["state"].readIfPresent()
-        value.agentLastSeenByServiceDateTime = try reader["agentLastSeenByServiceDateTime"].readIfPresent()
-        value.failbackClientLastSeenByServiceDateTime = try reader["failbackClientLastSeenByServiceDateTime"].readIfPresent()
-        value.failbackToOriginalServer = try reader["failbackToOriginalServer"].readIfPresent()
-        value.firstByteDateTime = try reader["firstByteDateTime"].readIfPresent()
-        value.elapsedReplicationDuration = try reader["elapsedReplicationDuration"].readIfPresent()
-        value.failbackLaunchType = try reader["failbackLaunchType"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoverySnapshot {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoverySnapshot {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoverySnapshot()
-        value.snapshotID = try reader["snapshotID"].readIfPresent() ?? ""
-        value.sourceServerID = try reader["sourceServerID"].readIfPresent() ?? ""
-        value.expectedTimestamp = try reader["expectedTimestamp"].readIfPresent() ?? ""
-        value.timestamp = try reader["timestamp"].readIfPresent()
-        value.ebsSnapshots = try reader["ebsSnapshots"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DrsClientTypes.ReplicationConfigurationTemplate {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ReplicationConfigurationTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ReplicationConfigurationTemplate()
-        value.replicationConfigurationTemplateID = try reader["replicationConfigurationTemplateID"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent()
-        value.stagingAreaSubnetId = try reader["stagingAreaSubnetId"].readIfPresent()
-        value.associateDefaultSecurityGroup = try reader["associateDefaultSecurityGroup"].readIfPresent()
-        value.replicationServersSecurityGroupsIDs = try reader["replicationServersSecurityGroupsIDs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.replicationServerInstanceType = try reader["replicationServerInstanceType"].readIfPresent()
-        value.useDedicatedReplicationServer = try reader["useDedicatedReplicationServer"].readIfPresent()
-        value.defaultLargeStagingDiskType = try reader["defaultLargeStagingDiskType"].readIfPresent()
-        value.ebsEncryption = try reader["ebsEncryption"].readIfPresent()
-        value.ebsEncryptionKeyArn = try reader["ebsEncryptionKeyArn"].readIfPresent()
-        value.bandwidthThrottling = try reader["bandwidthThrottling"].readIfPresent() ?? 0
-        value.dataPlaneRouting = try reader["dataPlaneRouting"].readIfPresent()
-        value.createPublicIP = try reader["createPublicIP"].readIfPresent()
-        value.stagingAreaTags = try reader["stagingAreaTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.pitPolicy = try reader["pitPolicy"].readListIfPresent(memberReadingClosure: DrsClientTypes.PITPolicyRule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.autoReplicateNewDisks = try reader["autoReplicateNewDisks"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.SourceNetwork {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceNetwork {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.SourceNetwork()
-        value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
-        value.sourceVpcID = try reader["sourceVpcID"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.replicationStatus = try reader["replicationStatus"].readIfPresent()
-        value.replicationStatusDetails = try reader["replicationStatusDetails"].readIfPresent()
-        value.cfnStackName = try reader["cfnStackName"].readIfPresent()
-        value.sourceRegion = try reader["sourceRegion"].readIfPresent()
-        value.sourceAccountID = try reader["sourceAccountID"].readIfPresent()
-        value.lastRecovery = try reader["lastRecovery"].readIfPresent(with: DrsClientTypes.RecoveryLifeCycle.read(from:))
-        value.launchedVpcID = try reader["launchedVpcID"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.RecoveryLifeCycle {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryLifeCycle {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.RecoveryLifeCycle()
-        value.apiCallDateTime = try reader["apiCallDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.jobID = try reader["jobID"].readIfPresent()
-        value.lastRecoveryResult = try reader["lastRecoveryResult"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.LaunchIntoInstanceProperties {
-
-    static func write(value: DrsClientTypes.LaunchIntoInstanceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["launchIntoEC2InstanceID"].write(value.launchIntoEC2InstanceID)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchIntoInstanceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.LaunchIntoInstanceProperties()
-        value.launchIntoEC2InstanceID = try reader["launchIntoEC2InstanceID"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.ReplicationConfigurationReplicatedDisk {
-
-    static func write(value: DrsClientTypes.ReplicationConfigurationReplicatedDisk?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deviceName"].write(value.deviceName)
-        try writer["iops"].write(value.iops)
-        try writer["isBootDisk"].write(value.isBootDisk)
-        try writer["optimizedStagingDiskType"].write(value.optimizedStagingDiskType)
-        try writer["stagingDiskType"].write(value.stagingDiskType)
-        try writer["throughput"].write(value.throughput)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ReplicationConfigurationReplicatedDisk {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ReplicationConfigurationReplicatedDisk()
-        value.deviceName = try reader["deviceName"].readIfPresent()
-        value.isBootDisk = try reader["isBootDisk"].readIfPresent()
-        value.stagingDiskType = try reader["stagingDiskType"].readIfPresent()
-        value.iops = try reader["iops"].readIfPresent() ?? 0
-        value.throughput = try reader["throughput"].readIfPresent() ?? 0
-        value.optimizedStagingDiskType = try reader["optimizedStagingDiskType"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.StagingSourceServer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.StagingSourceServer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.StagingSourceServer()
-        value.hostname = try reader["hostname"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension DrsClientTypes.Account {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Account {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.Account()
-        value.accountID = try reader["accountID"].readIfPresent()
-        return value
-    }
-}
-
-extension DrsClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DrsClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
@@ -9383,11 +10989,903 @@ extension DrsClientTypes.DescribeSourceServersRequestFilters {
     }
 }
 
+extension DrsClientTypes.Disk {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Disk {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.Disk()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        value.bytes = try reader["bytes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension DrsClientTypes.ErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ErrorDetail()
+        value.message = try reader["message"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DrsClientTypes.EventResourceData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.EventResourceData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "sourceNetworkData":
+                return .sourcenetworkdata(try reader["sourceNetworkData"].read(with: DrsClientTypes.SourceNetworkData.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension DrsClientTypes.ExecutionServerStepConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ExecutionServerStepConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ExecutionServerStepConfiguration()
+        value.servers = try reader["servers"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanExecutionServer.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension DrsClientTypes.IdentificationHints {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.IdentificationHints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.IdentificationHints()
+        value.fqdn = try reader["fqdn"].readIfPresent()
+        value.hostname = try reader["hostname"].readIfPresent()
+        value.vmWareUuid = try reader["vmWareUuid"].readIfPresent()
+        value.awsInstanceID = try reader["awsInstanceID"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.Job {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Job {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.Job()
+        value.jobID = try reader["jobID"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.initiatedBy = try reader["initiatedBy"].readIfPresent()
+        value.creationDateTime = try reader["creationDateTime"].readIfPresent()
+        value.endDateTime = try reader["endDateTime"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.participatingServers = try reader["participatingServers"].readListIfPresent(memberReadingClosure: DrsClientTypes.ParticipatingServer.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.participatingResources = try reader["participatingResources"].readListIfPresent(memberReadingClosure: DrsClientTypes.ParticipatingResource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DrsClientTypes.JobLog {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.JobLog {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.JobLog()
+        value.logDateTime = try reader["logDateTime"].readIfPresent()
+        value.event = try reader["event"].readIfPresent()
+        value.eventData = try reader["eventData"].readIfPresent(with: DrsClientTypes.JobLogEventData.read(from:))
+        return value
+    }
+}
+
+extension DrsClientTypes.JobLogEventData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.JobLogEventData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.JobLogEventData()
+        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
+        value.conversionServerID = try reader["conversionServerID"].readIfPresent()
+        value.targetInstanceID = try reader["targetInstanceID"].readIfPresent()
+        value.rawError = try reader["rawError"].readIfPresent()
+        value.conversionProperties = try reader["conversionProperties"].readIfPresent(with: DrsClientTypes.ConversionProperties.read(from:))
+        value.eventResourceData = try reader["eventResourceData"].readIfPresent(with: DrsClientTypes.EventResourceData.read(from:))
+        value.attemptCount = try reader["attemptCount"].readIfPresent() ?? 0
+        value.maxAttemptsCount = try reader["maxAttemptsCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension DrsClientTypes.LaunchAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LaunchAction()
+        value.actionId = try reader["actionId"].readIfPresent()
+        value.actionCode = try reader["actionCode"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.active = try reader["active"].readIfPresent()
+        value.order = try reader["order"].readIfPresent()
+        value.actionVersion = try reader["actionVersion"].readIfPresent()
+        value.`optional` = try reader["optional"].readIfPresent()
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: DrsClientTypes.LaunchActionParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.description = try reader["description"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.LaunchActionParameter {
+
+    static func write(value: DrsClientTypes.LaunchActionParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchActionParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LaunchActionParameter()
+        value.value = try reader["value"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.LaunchActionRun {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchActionRun {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LaunchActionRun()
+        value.action = try reader["action"].readIfPresent(with: DrsClientTypes.LaunchAction.read(from:))
+        value.runId = try reader["runId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        return value
+    }
+}
+
 extension DrsClientTypes.LaunchActionsRequestFilters {
 
     static func write(value: DrsClientTypes.LaunchActionsRequestFilters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["actionIds"].writeList(value.actionIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension DrsClientTypes.LaunchActionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchActionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LaunchActionsStatus()
+        value.ssmAgentDiscoveryDatetime = try reader["ssmAgentDiscoveryDatetime"].readIfPresent()
+        value.runs = try reader["runs"].readListIfPresent(memberReadingClosure: DrsClientTypes.LaunchActionRun.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DrsClientTypes.LaunchConfigurationTemplate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchConfigurationTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LaunchConfigurationTemplate()
+        value.launchConfigurationTemplateID = try reader["launchConfigurationTemplateID"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.launchDisposition = try reader["launchDisposition"].readIfPresent()
+        value.targetInstanceTypeRightSizingMethod = try reader["targetInstanceTypeRightSizingMethod"].readIfPresent()
+        value.copyPrivateIp = try reader["copyPrivateIp"].readIfPresent()
+        value.copyTags = try reader["copyTags"].readIfPresent()
+        value.licensing = try reader["licensing"].readIfPresent(with: DrsClientTypes.Licensing.read(from:))
+        value.exportBucketArn = try reader["exportBucketArn"].readIfPresent()
+        value.postLaunchEnabled = try reader["postLaunchEnabled"].readIfPresent()
+        value.launchIntoSourceInstance = try reader["launchIntoSourceInstance"].readIfPresent()
+        value.recoveryMode = try reader["recoveryMode"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.LaunchIntoInstanceProperties {
+
+    static func write(value: DrsClientTypes.LaunchIntoInstanceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["launchIntoEC2InstanceID"].write(value.launchIntoEC2InstanceID)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LaunchIntoInstanceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LaunchIntoInstanceProperties()
+        value.launchIntoEC2InstanceID = try reader["launchIntoEC2InstanceID"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.Licensing {
+
+    static func write(value: DrsClientTypes.Licensing?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["osByol"].write(value.osByol)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.Licensing {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.Licensing()
+        value.osByol = try reader["osByol"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.LifeCycle {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LifeCycle {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LifeCycle()
+        value.addedToServiceDateTime = try reader["addedToServiceDateTime"].readIfPresent()
+        value.firstByteDateTime = try reader["firstByteDateTime"].readIfPresent()
+        value.elapsedReplicationDuration = try reader["elapsedReplicationDuration"].readIfPresent()
+        value.lastSeenByServiceDateTime = try reader["lastSeenByServiceDateTime"].readIfPresent()
+        value.lastLaunch = try reader["lastLaunch"].readIfPresent(with: DrsClientTypes.LifeCycleLastLaunch.read(from:))
+        return value
+    }
+}
+
+extension DrsClientTypes.LifeCycleLastLaunch {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LifeCycleLastLaunch {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LifeCycleLastLaunch()
+        value.initiated = try reader["initiated"].readIfPresent(with: DrsClientTypes.LifeCycleLastLaunchInitiated.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.LifeCycleLastLaunchInitiated {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.LifeCycleLastLaunchInitiated {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.LifeCycleLastLaunchInitiated()
+        value.apiCallDateTime = try reader["apiCallDateTime"].readIfPresent()
+        value.jobID = try reader["jobID"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.ListRecoveryPlanExecutionStepsFilter {
+
+    static func write(value: DrsClientTypes.ListRecoveryPlanExecutionStepsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+    }
+}
+
+extension DrsClientTypes.NetworkInterface {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.NetworkInterface {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.NetworkInterface()
+        value.macAddress = try reader["macAddress"].readIfPresent()
+        value.ips = try reader["ips"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.isPrimary = try reader["isPrimary"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.OS {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.OS {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.OS()
+        value.fullString = try reader["fullString"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.ParticipatingResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ParticipatingResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ParticipatingResource()
+        value.participatingResourceID = try reader["participatingResourceID"].readIfPresent(with: DrsClientTypes.ParticipatingResourceID.read(from:))
+        value.launchStatus = try reader["launchStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.ParticipatingResourceID {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ParticipatingResourceID {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "sourceNetworkID":
+                return .sourcenetworkid(try reader["sourceNetworkID"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension DrsClientTypes.ParticipatingServer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ParticipatingServer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ParticipatingServer()
+        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
+        value.recoveryInstanceID = try reader["recoveryInstanceID"].readIfPresent()
+        value.launchStatus = try reader["launchStatus"].readIfPresent()
+        value.launchActionsStatus = try reader["launchActionsStatus"].readIfPresent(with: DrsClientTypes.LaunchActionsStatus.read(from:))
+        return value
+    }
+}
+
+extension DrsClientTypes.PITPolicyRule {
+
+    static func write(value: DrsClientTypes.PITPolicyRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["interval"].write(value.interval)
+        try writer["retentionDuration"].write(value.retentionDuration)
+        try writer["ruleID"].write(value.ruleID)
+        try writer["units"].write(value.units)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.PITPolicyRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.PITPolicyRule()
+        value.ruleID = try reader["ruleID"].readIfPresent() ?? 0
+        value.units = try reader["units"].readIfPresent() ?? .sdkUnknown("")
+        value.interval = try reader["interval"].readIfPresent() ?? 0
+        value.retentionDuration = try reader["retentionDuration"].readIfPresent() ?? 0
+        value.enabled = try reader["enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.ProductCode {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ProductCode {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ProductCode()
+        value.productCodeId = try reader["productCodeId"].readIfPresent()
+        value.productCodeMode = try reader["productCodeMode"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstance()
+        value.ec2InstanceID = try reader["ec2InstanceID"].readIfPresent()
+        value.ec2InstanceState = try reader["ec2InstanceState"].readIfPresent()
+        value.jobID = try reader["jobID"].readIfPresent()
+        value.recoveryInstanceID = try reader["recoveryInstanceID"].readIfPresent()
+        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.failback = try reader["failback"].readIfPresent(with: DrsClientTypes.RecoveryInstanceFailback.read(from:))
+        value.dataReplicationInfo = try reader["dataReplicationInfo"].readIfPresent(with: DrsClientTypes.RecoveryInstanceDataReplicationInfo.read(from:))
+        value.recoveryInstanceProperties = try reader["recoveryInstanceProperties"].readIfPresent(with: DrsClientTypes.RecoveryInstanceProperties.read(from:))
+        value.pointInTimeSnapshotDateTime = try reader["pointInTimeSnapshotDateTime"].readIfPresent()
+        value.isDrill = try reader["isDrill"].readIfPresent()
+        value.originEnvironment = try reader["originEnvironment"].readIfPresent()
+        value.originAvailabilityZone = try reader["originAvailabilityZone"].readIfPresent()
+        value.agentVersion = try reader["agentVersion"].readIfPresent()
+        value.sourceOutpostArn = try reader["sourceOutpostArn"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceDataReplicationError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceDataReplicationError()
+        value.error = try reader["error"].readIfPresent()
+        value.rawError = try reader["rawError"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceDataReplicationInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceDataReplicationInfo()
+        value.lagDuration = try reader["lagDuration"].readIfPresent()
+        value.etaDateTime = try reader["etaDateTime"].readIfPresent()
+        value.replicatedDisks = try reader["replicatedDisks"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataReplicationState = try reader["dataReplicationState"].readIfPresent()
+        value.dataReplicationInitiation = try reader["dataReplicationInitiation"].readIfPresent(with: DrsClientTypes.RecoveryInstanceDataReplicationInitiation.read(from:))
+        value.dataReplicationError = try reader["dataReplicationError"].readIfPresent(with: DrsClientTypes.RecoveryInstanceDataReplicationError.read(from:))
+        value.stagingAvailabilityZone = try reader["stagingAvailabilityZone"].readIfPresent()
+        value.stagingOutpostArn = try reader["stagingOutpostArn"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceDataReplicationInfoReplicatedDisk()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        value.totalStorageBytes = try reader["totalStorageBytes"].readIfPresent() ?? 0
+        value.replicatedStorageBytes = try reader["replicatedStorageBytes"].readIfPresent() ?? 0
+        value.rescannedStorageBytes = try reader["rescannedStorageBytes"].readIfPresent() ?? 0
+        value.backloggedStorageBytes = try reader["backloggedStorageBytes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceDataReplicationInitiation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInitiation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceDataReplicationInitiation()
+        value.startDateTime = try reader["startDateTime"].readIfPresent()
+        value.steps = try reader["steps"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceDataReplicationInitiationStep()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceDisk {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceDisk {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceDisk()
+        value.internalDeviceName = try reader["internalDeviceName"].readIfPresent()
+        value.bytes = try reader["bytes"].readIfPresent() ?? 0
+        value.ebsVolumeID = try reader["ebsVolumeID"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceFailback {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceFailback {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceFailback()
+        value.failbackClientID = try reader["failbackClientID"].readIfPresent()
+        value.failbackJobID = try reader["failbackJobID"].readIfPresent()
+        value.failbackInitiationTime = try reader["failbackInitiationTime"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.agentLastSeenByServiceDateTime = try reader["agentLastSeenByServiceDateTime"].readIfPresent()
+        value.failbackClientLastSeenByServiceDateTime = try reader["failbackClientLastSeenByServiceDateTime"].readIfPresent()
+        value.failbackToOriginalServer = try reader["failbackToOriginalServer"].readIfPresent()
+        value.firstByteDateTime = try reader["firstByteDateTime"].readIfPresent()
+        value.elapsedReplicationDuration = try reader["elapsedReplicationDuration"].readIfPresent()
+        value.failbackLaunchType = try reader["failbackLaunchType"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryInstanceProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryInstanceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryInstanceProperties()
+        value.lastUpdatedDateTime = try reader["lastUpdatedDateTime"].readIfPresent()
+        value.identificationHints = try reader["identificationHints"].readIfPresent(with: DrsClientTypes.IdentificationHints.read(from:))
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: DrsClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.disks = try reader["disks"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryInstanceDisk.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cpus = try reader["cpus"].readListIfPresent(memberReadingClosure: DrsClientTypes.CPU.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ramBytes = try reader["ramBytes"].readIfPresent() ?? 0
+        value.os = try reader["os"].readIfPresent(with: DrsClientTypes.OS.read(from:))
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryLifeCycle {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryLifeCycle {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryLifeCycle()
+        value.apiCallDateTime = try reader["apiCallDateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.jobID = try reader["jobID"].readIfPresent()
+        value.lastRecoveryResult = try reader["lastRecoveryResult"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlan()
+        value.recoveryPlanArn = try reader["recoveryPlanArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readIfPresent() ?? ""
+        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecution {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanExecution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanExecution()
+        value.recoveryPlanExecutionArn = try reader["recoveryPlanExecutionArn"].readIfPresent() ?? ""
+        value.recoveryPlanArn = try reader["recoveryPlanArn"].readIfPresent() ?? ""
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.startedAt = try reader["startedAt"].readIfPresent() ?? ""
+        value.completedAt = try reader["completedAt"].readIfPresent()
+        value.errorDetail = try reader["errorDetail"].readIfPresent(with: DrsClientTypes.ErrorDetail.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecutionServer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanExecutionServer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanExecutionServer()
+        value.serverArn = try reader["serverArn"].readIfPresent() ?? ""
+        value.impactLevel = try reader["impactLevel"].readIfPresent()
+        value.jobID = try reader["jobID"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecutionSourceServer {
+
+    static func write(value: DrsClientTypes.RecoveryPlanExecutionSourceServer?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recoverySnapshotID"].write(value.recoverySnapshotID)
+        try writer["sourceServerID"].write(value.sourceServerID)
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecutionStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanExecutionStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanExecutionStep()
+        value.recoveryPlanExecutionStepArn = try reader["recoveryPlanExecutionStepArn"].readIfPresent() ?? ""
+        value.stepIndex = try reader["stepIndex"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.stepName = try reader["stepName"].readIfPresent() ?? ""
+        value.configuration = try reader["configuration"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecutionStepConfiguration.read(from:))
+        value.errorDetail = try reader["errorDetail"].readIfPresent(with: DrsClientTypes.ErrorDetail.read(from:))
+        value.attempt = try reader["attempt"].readIfPresent() ?? 0
+        value.createdAt = try reader["createdAt"].readIfPresent() ?? ""
+        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecutionStepConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanExecutionStepConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "executionServerStepConfiguration":
+                return .executionserverstepconfiguration(try reader["executionServerStepConfiguration"].read(with: DrsClientTypes.ExecutionServerStepConfiguration.read(from:)))
+            case "waitStepConfiguration":
+                return .waitstepconfiguration(try reader["waitStepConfiguration"].read(with: DrsClientTypes.WaitStepConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecutionStepSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanExecutionStepSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanExecutionStepSummary()
+        value.recoveryPlanExecutionStepArn = try reader["recoveryPlanExecutionStepArn"].readIfPresent() ?? ""
+        value.stepName = try reader["stepName"].readIfPresent() ?? ""
+        value.stepIndex = try reader["stepIndex"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.configuration = try reader["configuration"].readIfPresent(with: DrsClientTypes.RecoveryPlanExecutionStepConfiguration.read(from:))
+        value.errorDetail = try reader["errorDetail"].readIfPresent(with: DrsClientTypes.ErrorDetail.read(from:))
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanExecutionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanExecutionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanExecutionSummary()
+        value.recoveryPlanExecutionArn = try reader["recoveryPlanExecutionArn"].readIfPresent() ?? ""
+        value.recoveryPlanArn = try reader["recoveryPlanArn"].readIfPresent() ?? ""
+        value.mode = try reader["mode"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.startedAt = try reader["startedAt"].readIfPresent() ?? ""
+        value.errorDetail = try reader["errorDetail"].readIfPresent(with: DrsClientTypes.ErrorDetail.read(from:))
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanServer {
+
+    static func write(value: DrsClientTypes.RecoveryPlanServer?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["impactLevel"].write(value.impactLevel)
+        try writer["serverArn"].write(value.serverArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanServer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanServer()
+        value.serverArn = try reader["serverArn"].readIfPresent() ?? ""
+        value.impactLevel = try reader["impactLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanStep()
+        value.recoveryPlanStepArn = try reader["recoveryPlanStepArn"].readIfPresent() ?? ""
+        value.stepOrder = try reader["stepOrder"].readIfPresent() ?? 0
+        value.stepName = try reader["stepName"].readIfPresent() ?? ""
+        value.configuration = try reader["configuration"].readIfPresent(with: DrsClientTypes.RecoveryPlanStepConfiguration.read(from:))
+        value.createdAt = try reader["createdAt"].readIfPresent() ?? ""
+        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanStepConfiguration {
+
+    static func write(value: DrsClientTypes.RecoveryPlanStepConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .serverstepconfiguration(serverstepconfiguration):
+                try writer["serverStepConfiguration"].write(serverstepconfiguration, with: DrsClientTypes.ServerStepConfiguration.write(value:to:))
+            case let .waitstepconfiguration(waitstepconfiguration):
+                try writer["waitStepConfiguration"].write(waitstepconfiguration, with: DrsClientTypes.WaitStepConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanStepConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "serverStepConfiguration":
+                return .serverstepconfiguration(try reader["serverStepConfiguration"].read(with: DrsClientTypes.ServerStepConfiguration.read(from:)))
+            case "waitStepConfiguration":
+                return .waitstepconfiguration(try reader["waitStepConfiguration"].read(with: DrsClientTypes.WaitStepConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension DrsClientTypes.RecoveryPlanSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoveryPlanSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoveryPlanSummary()
+        value.recoveryPlanArn = try reader["recoveryPlanArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readIfPresent() ?? ""
+        value.updatedAt = try reader["updatedAt"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DrsClientTypes.RecoverySnapshot {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.RecoverySnapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.RecoverySnapshot()
+        value.snapshotID = try reader["snapshotID"].readIfPresent() ?? ""
+        value.sourceServerID = try reader["sourceServerID"].readIfPresent() ?? ""
+        value.expectedTimestamp = try reader["expectedTimestamp"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readIfPresent()
+        value.ebsSnapshots = try reader["ebsSnapshots"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DrsClientTypes.ReplicationConfigurationReplicatedDisk {
+
+    static func write(value: DrsClientTypes.ReplicationConfigurationReplicatedDisk?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deviceName"].write(value.deviceName)
+        try writer["iops"].write(value.iops)
+        try writer["isBootDisk"].write(value.isBootDisk)
+        try writer["optimizedStagingDiskType"].write(value.optimizedStagingDiskType)
+        try writer["stagingDiskType"].write(value.stagingDiskType)
+        try writer["throughput"].write(value.throughput)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ReplicationConfigurationReplicatedDisk {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ReplicationConfigurationReplicatedDisk()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        value.isBootDisk = try reader["isBootDisk"].readIfPresent()
+        value.stagingDiskType = try reader["stagingDiskType"].readIfPresent()
+        value.iops = try reader["iops"].readIfPresent() ?? 0
+        value.throughput = try reader["throughput"].readIfPresent() ?? 0
+        value.optimizedStagingDiskType = try reader["optimizedStagingDiskType"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.ReplicationConfigurationTemplate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ReplicationConfigurationTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ReplicationConfigurationTemplate()
+        value.replicationConfigurationTemplateID = try reader["replicationConfigurationTemplateID"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent()
+        value.stagingAreaSubnetId = try reader["stagingAreaSubnetId"].readIfPresent()
+        value.associateDefaultSecurityGroup = try reader["associateDefaultSecurityGroup"].readIfPresent()
+        value.replicationServersSecurityGroupsIDs = try reader["replicationServersSecurityGroupsIDs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.replicationServerInstanceType = try reader["replicationServerInstanceType"].readIfPresent()
+        value.useDedicatedReplicationServer = try reader["useDedicatedReplicationServer"].readIfPresent()
+        value.defaultLargeStagingDiskType = try reader["defaultLargeStagingDiskType"].readIfPresent()
+        value.ebsEncryption = try reader["ebsEncryption"].readIfPresent()
+        value.ebsEncryptionKeyArn = try reader["ebsEncryptionKeyArn"].readIfPresent()
+        value.bandwidthThrottling = try reader["bandwidthThrottling"].readIfPresent() ?? 0
+        value.dataPlaneRouting = try reader["dataPlaneRouting"].readIfPresent()
+        value.createPublicIP = try reader["createPublicIP"].readIfPresent()
+        value.stagingAreaTags = try reader["stagingAreaTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.pitPolicy = try reader["pitPolicy"].readListIfPresent(memberReadingClosure: DrsClientTypes.PITPolicyRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.autoReplicateNewDisks = try reader["autoReplicateNewDisks"].readIfPresent()
+        value.internetProtocol = try reader["internetProtocol"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.ServerStepConfiguration {
+
+    static func write(value: DrsClientTypes.ServerStepConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["servers"].writeList(value.servers, memberWritingClosure: DrsClientTypes.RecoveryPlanServer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ServerStepConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ServerStepConfiguration()
+        value.servers = try reader["servers"].readListIfPresent(memberReadingClosure: DrsClientTypes.RecoveryPlanServer.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension DrsClientTypes.SourceCloudProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceCloudProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.SourceCloudProperties()
+        value.originAccountID = try reader["originAccountID"].readIfPresent()
+        value.originRegion = try reader["originRegion"].readIfPresent()
+        value.originAvailabilityZone = try reader["originAvailabilityZone"].readIfPresent()
+        value.sourceOutpostArn = try reader["sourceOutpostArn"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.SourceNetwork {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceNetwork {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.SourceNetwork()
+        value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
+        value.sourceVpcID = try reader["sourceVpcID"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.replicationStatus = try reader["replicationStatus"].readIfPresent()
+        value.replicationStatusDetails = try reader["replicationStatusDetails"].readIfPresent()
+        value.cfnStackName = try reader["cfnStackName"].readIfPresent()
+        value.sourceRegion = try reader["sourceRegion"].readIfPresent()
+        value.sourceAccountID = try reader["sourceAccountID"].readIfPresent()
+        value.lastRecovery = try reader["lastRecovery"].readIfPresent(with: DrsClientTypes.RecoveryLifeCycle.read(from:))
+        value.launchedVpcID = try reader["launchedVpcID"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.SourceNetworkData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceNetworkData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.SourceNetworkData()
+        value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
+        value.sourceVpc = try reader["sourceVpc"].readIfPresent()
+        value.targetVpc = try reader["targetVpc"].readIfPresent()
+        value.stackName = try reader["stackName"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.SourceProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.SourceProperties()
+        value.lastUpdatedDateTime = try reader["lastUpdatedDateTime"].readIfPresent()
+        value.recommendedInstanceType = try reader["recommendedInstanceType"].readIfPresent()
+        value.identificationHints = try reader["identificationHints"].readIfPresent(with: DrsClientTypes.IdentificationHints.read(from:))
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: DrsClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.disks = try reader["disks"].readListIfPresent(memberReadingClosure: DrsClientTypes.Disk.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cpus = try reader["cpus"].readListIfPresent(memberReadingClosure: DrsClientTypes.CPU.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ramBytes = try reader["ramBytes"].readIfPresent() ?? 0
+        value.os = try reader["os"].readIfPresent(with: DrsClientTypes.OS.read(from:))
+        value.supportsNitroInstances = try reader["supportsNitroInstances"].readIfPresent()
+        value.architecture = try reader["architecture"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.SourceServer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.SourceServer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.SourceServer()
+        value.sourceServerID = try reader["sourceServerID"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.recoveryInstanceId = try reader["recoveryInstanceId"].readIfPresent()
+        value.lastLaunchResult = try reader["lastLaunchResult"].readIfPresent()
+        value.dataReplicationInfo = try reader["dataReplicationInfo"].readIfPresent(with: DrsClientTypes.DataReplicationInfo.read(from:))
+        value.lifeCycle = try reader["lifeCycle"].readIfPresent(with: DrsClientTypes.LifeCycle.read(from:))
+        value.sourceProperties = try reader["sourceProperties"].readIfPresent(with: DrsClientTypes.SourceProperties.read(from:))
+        value.stagingArea = try reader["stagingArea"].readIfPresent(with: DrsClientTypes.StagingArea.read(from:))
+        value.sourceCloudProperties = try reader["sourceCloudProperties"].readIfPresent(with: DrsClientTypes.SourceCloudProperties.read(from:))
+        value.replicationDirection = try reader["replicationDirection"].readIfPresent()
+        value.reversedDirectionSourceServerArn = try reader["reversedDirectionSourceServerArn"].readIfPresent()
+        value.sourceNetworkID = try reader["sourceNetworkID"].readIfPresent()
+        value.agentVersion = try reader["agentVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.StagingArea {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.StagingArea {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.StagingArea()
+        value.status = try reader["status"].readIfPresent()
+        value.stagingAccountID = try reader["stagingAccountID"].readIfPresent()
+        value.stagingSourceServerArn = try reader["stagingSourceServerArn"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.StagingSourceServer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.StagingSourceServer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.StagingSourceServer()
+        value.hostname = try reader["hostname"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
     }
 }
 
@@ -9406,6 +11904,32 @@ extension DrsClientTypes.StartSourceNetworkRecoveryRequestNetworkEntry {
         guard let value else { return }
         try writer["cfnStackName"].write(value.cfnStackName)
         try writer["sourceNetworkID"].write(value.sourceNetworkID)
+    }
+}
+
+extension DrsClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension DrsClientTypes.WaitStepConfiguration {
+
+    static func write(value: DrsClientTypes.WaitStepConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["waitDurationMinutes"].write(value.waitDurationMinutes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DrsClientTypes.WaitStepConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DrsClientTypes.WaitStepConfiguration()
+        value.waitDurationMinutes = try reader["waitDurationMinutes"].readIfPresent() ?? 0
+        return value
     }
 }
 

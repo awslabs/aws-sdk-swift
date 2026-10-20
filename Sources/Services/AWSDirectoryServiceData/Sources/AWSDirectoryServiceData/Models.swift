@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension DirectoryServiceDataClientTypes {
@@ -58,9 +58,9 @@ extension DirectoryServiceDataClientTypes {
 }
 
 /// You don't have permission to perform the request or access the directory. It can also occur when the DirectoryId doesn't exist or the user, member, or group might be outside of your organizational unit (OU). Make sure that you have the authentication and authorization to perform the action. Review the directory information in the request, and make sure that the object isn't outside of your OU.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Reason the request was unauthorized.
         public internal(set) var reason: DirectoryServiceDataClientTypes.AccessDeniedReason? = nil
@@ -71,24 +71,23 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: DirectoryServiceDataClientTypes.AccessDeniedReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
 }
 
 /// This error will occur when you try to create a resource that conflicts with an existing object. It can also occur when adding a member to a group that the member is already in. This error can be caused by a request sent within the 8-hour idempotency window with the same client token but different input parameters. Client tokens should not be re-used across different requests. After 8 hours, any request with the same client token is treated as a new request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -97,14 +96,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -148,9 +146,9 @@ extension DirectoryServiceDataClientTypes {
 }
 
 /// The request could not be completed due to a problem in the configuration or current state of the specified directory.
-public struct DirectoryUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DirectoryUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Reason the request failed for the specified directory.
         public internal(set) var reason: DirectoryServiceDataClientTypes.DirectoryUnavailableReason? = nil
@@ -161,24 +159,23 @@ public struct DirectoryUnavailableException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: DirectoryServiceDataClientTypes.DirectoryUnavailableReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
 }
 
 /// The operation didn't succeed because an internal error occurred. Try again later.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -187,22 +184,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource couldn't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -211,22 +207,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The limit on the number of requests per second has been exceeded.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The recommended amount of seconds to retry after a throttling exception.
@@ -238,15 +233,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -321,9 +315,9 @@ extension DirectoryServiceDataClientTypes {
 }
 
 /// The request isn't valid. Review the details in the error message to update the invalid parameters or values in your request.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Reason the request failed validation.
         public internal(set) var reason: DirectoryServiceDataClientTypes.ValidationExceptionReason? = nil
@@ -334,15 +328,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: DirectoryServiceDataClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -369,8 +362,7 @@ public struct AddGroupMemberInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         memberName: Swift.String? = nil,
         memberRealm: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.groupName = groupName
@@ -487,8 +479,7 @@ public struct CreateGroupInput: Swift.Sendable {
         groupType: DirectoryServiceDataClientTypes.GroupType? = nil,
         otherAttributes: [Swift.String: DirectoryServiceDataClientTypes.AttributeValue]? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.groupScope = groupScope
@@ -510,8 +501,7 @@ public struct CreateGroupOutput: Swift.Sendable {
         directoryId: Swift.String? = nil,
         samAccountName: Swift.String? = nil,
         sid: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.samAccountName = samAccountName
         self.sid = sid
@@ -544,8 +534,7 @@ public struct CreateUserInput: Swift.Sendable {
         otherAttributes: [Swift.String: DirectoryServiceDataClientTypes.AttributeValue]? = nil,
         samAccountName: Swift.String? = nil,
         surname: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.emailAddress = emailAddress
@@ -573,8 +562,7 @@ public struct CreateUserOutput: Swift.Sendable {
         directoryId: Swift.String? = nil,
         samAccountName: Swift.String? = nil,
         sid: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.samAccountName = samAccountName
         self.sid = sid
@@ -595,8 +583,7 @@ public struct DeleteGroupInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         directoryId: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.samAccountName = samAccountName
@@ -622,8 +609,7 @@ public struct DeleteUserInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         directoryId: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.samAccountName = samAccountName
@@ -639,7 +625,7 @@ public struct DescribeGroupInput: Swift.Sendable {
     /// The Identifier (ID) of the directory associated with the group.
     /// This member is required.
     public var directoryId: Swift.String?
-    /// One or more attributes to be returned for the group. For a list of supported attributes, see [Directory Service Data Attributes](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ad_data-attributes.html).
+    /// One or more attributes to be returned for the group. For a list of supported attributes, see [Directory Service Data Attributes](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ad_data_attributes.html).
     public var otherAttributes: [Swift.String]?
     /// The domain name that's associated with the group. This parameter is optional, so you can return groups outside of your Managed Microsoft AD domain. When no value is defined, only your Managed Microsoft AD groups are returned. This value is case insensitive.
     public var realm: Swift.String?
@@ -652,8 +638,7 @@ public struct DescribeGroupInput: Swift.Sendable {
         otherAttributes: [Swift.String]? = nil,
         realm: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.otherAttributes = otherAttributes
         self.realm = realm
@@ -688,8 +673,7 @@ public struct DescribeGroupOutput: Swift.Sendable {
         realm: Swift.String? = nil,
         samAccountName: Swift.String? = nil,
         sid: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.distinguishedName = distinguishedName
         self.groupScope = groupScope
@@ -723,8 +707,7 @@ public struct DescribeUserInput: Swift.Sendable {
         otherAttributes: [Swift.String]? = nil,
         realm: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.otherAttributes = otherAttributes
         self.realm = realm
@@ -753,7 +736,7 @@ public struct DescribeUserOutput: Swift.Sendable {
     public var sid: Swift.String?
     /// The last name of the user.
     public var surname: Swift.String?
-    /// The UPN that is an Internet-style login name for a user and is based on the Internet standard [RFC 822](https://www.ietf.org/rfc/rfc0822.txt). The UPN is shorter than the distinguished name and easier to remember.
+    /// The UPN that is an Internet-style login name for a user and is based on the Internet standard [RFC 822](https://datatracker.ietf.org/doc/html/rfc822). The UPN is shorter than the distinguished name and easier to remember.
     public var userPrincipalName: Swift.String?
 
     public init(
@@ -768,8 +751,7 @@ public struct DescribeUserOutput: Swift.Sendable {
         sid: Swift.String? = nil,
         surname: Swift.String? = nil,
         userPrincipalName: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.distinguishedName = distinguishedName
         self.emailAddress = emailAddress
@@ -803,8 +785,7 @@ public struct DisableUserInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         directoryId: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.samAccountName = samAccountName
@@ -839,8 +820,7 @@ public struct ListGroupMembersInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.maxResults = maxResults
         self.memberRealm = memberRealm
@@ -905,8 +885,7 @@ extension DirectoryServiceDataClientTypes {
             memberType: DirectoryServiceDataClientTypes.MemberType? = nil,
             samAccountName: Swift.String? = nil,
             sid: Swift.String? = nil
-        )
-        {
+        ) {
             self.memberType = memberType
             self.samAccountName = samAccountName
             self.sid = sid
@@ -932,8 +911,7 @@ public struct ListGroupMembersOutput: Swift.Sendable {
         members: [DirectoryServiceDataClientTypes.Member]? = nil,
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.memberRealm = memberRealm
         self.members = members
@@ -963,8 +941,7 @@ public struct ListGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -999,8 +976,7 @@ extension DirectoryServiceDataClientTypes {
             groupType: DirectoryServiceDataClientTypes.GroupType? = nil,
             samAccountName: Swift.String? = nil,
             sid: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupScope = groupScope
             self.groupType = groupType
             self.samAccountName = samAccountName
@@ -1024,8 +1000,7 @@ public struct ListGroupsOutput: Swift.Sendable {
         groups: [DirectoryServiceDataClientTypes.GroupSummary]? = nil,
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.groups = groups
         self.nextToken = nextToken
@@ -1061,8 +1036,7 @@ public struct ListGroupsForMemberInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil,
         samAccountName: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.maxResults = maxResults
         self.memberRealm = memberRealm
@@ -1095,8 +1069,7 @@ public struct ListGroupsForMemberOutput: Swift.Sendable {
         memberRealm: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.groups = groups
         self.memberRealm = memberRealm
@@ -1126,8 +1099,7 @@ public struct ListUsersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1164,8 +1136,7 @@ extension DirectoryServiceDataClientTypes {
             samAccountName: Swift.String? = nil,
             sid: Swift.String? = nil,
             surname: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.givenName = givenName
             self.samAccountName = samAccountName
@@ -1195,8 +1166,7 @@ public struct ListUsersOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil,
         users: [DirectoryServiceDataClientTypes.UserSummary]? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.nextToken = nextToken
         self.realm = realm
@@ -1230,8 +1200,7 @@ public struct RemoveGroupMemberInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         memberName: Swift.String? = nil,
         memberRealm: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.groupName = groupName
@@ -1269,8 +1238,7 @@ public struct SearchGroupsInput: Swift.Sendable {
         realm: Swift.String? = nil,
         searchAttributes: [Swift.String]? = nil,
         searchString: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1310,8 +1278,7 @@ extension DirectoryServiceDataClientTypes {
             otherAttributes: [Swift.String: DirectoryServiceDataClientTypes.AttributeValue]? = nil,
             samAccountName: Swift.String? = nil,
             sid: Swift.String? = nil
-        )
-        {
+        ) {
             self.distinguishedName = distinguishedName
             self.groupScope = groupScope
             self.groupType = groupType
@@ -1342,8 +1309,7 @@ public struct SearchGroupsOutput: Swift.Sendable {
         groups: [DirectoryServiceDataClientTypes.Group]? = nil,
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.groups = groups
         self.nextToken = nextToken
@@ -1380,8 +1346,7 @@ public struct SearchUsersInput: Swift.Sendable {
         realm: Swift.String? = nil,
         searchAttributes: [Swift.String]? = nil,
         searchString: Swift.String? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1417,7 +1382,7 @@ extension DirectoryServiceDataClientTypes {
         public var sid: Swift.String?
         /// The last name of the user.
         public var surname: Swift.String?
-        /// The UPN that is an internet-style login name for a user and based on the internet standard [RFC 822](https://www.ietf.org/rfc/rfc0822.txt). The UPN is shorter than the distinguished name and easier to remember.
+        /// The UPN that is an internet-style login name for a user and based on the internet standard [RFC 822](https://datatracker.ietf.org/doc/html/rfc822). The UPN is shorter than the distinguished name and easier to remember.
         public var userPrincipalName: Swift.String?
 
         public init(
@@ -1430,8 +1395,7 @@ extension DirectoryServiceDataClientTypes {
             sid: Swift.String? = nil,
             surname: Swift.String? = nil,
             userPrincipalName: Swift.String? = nil
-        )
-        {
+        ) {
             self.distinguishedName = distinguishedName
             self.emailAddress = emailAddress
             self.enabled = enabled
@@ -1465,8 +1429,7 @@ public struct SearchUsersOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         realm: Swift.String? = nil,
         users: [DirectoryServiceDataClientTypes.User]? = nil
-    )
-    {
+    ) {
         self.directoryId = directoryId
         self.nextToken = nextToken
         self.realm = realm
@@ -1537,8 +1500,7 @@ public struct UpdateGroupInput: Swift.Sendable {
         otherAttributes: [Swift.String: DirectoryServiceDataClientTypes.AttributeValue]? = nil,
         samAccountName: Swift.String? = nil,
         updateType: DirectoryServiceDataClientTypes.UpdateType? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.groupScope = groupScope
@@ -1564,7 +1526,7 @@ public struct UpdateUserInput: Swift.Sendable {
     public var emailAddress: Swift.String?
     /// The first name of the user.
     public var givenName: Swift.String?
-    /// An expression that defines one or more attribute names with the data type and value of each attribute. A key is an attribute name, and the value is a list of maps. For a list of supported attributes, see [Directory Service Data Attributes](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ad_data-attributes.html). Attribute names are case insensitive.
+    /// An expression that defines one or more attribute names with the data type and value of each attribute. A key is an attribute name, and the value is a list of maps. For a list of supported attributes, see [Directory Service Data Attributes](https://docs.aws.amazon.com/directoryservice/latest/admin-guide/ad_data_attributes.html). Attribute names are case insensitive.
     public var otherAttributes: [Swift.String: DirectoryServiceDataClientTypes.AttributeValue]?
     /// The name of the user.
     /// This member is required.
@@ -1583,8 +1545,7 @@ public struct UpdateUserInput: Swift.Sendable {
         samAccountName: Swift.String? = nil,
         surname: Swift.String? = nil,
         updateType: DirectoryServiceDataClientTypes.UpdateType? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.directoryId = directoryId
         self.emailAddress = emailAddress
@@ -2367,7 +2328,7 @@ enum AddGroupMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2387,7 +2348,7 @@ enum CreateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2406,7 +2367,7 @@ enum CreateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2425,7 +2386,7 @@ enum DeleteGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2445,7 +2406,7 @@ enum DeleteUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2465,7 +2426,7 @@ enum DescribeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2484,7 +2445,7 @@ enum DescribeUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2503,7 +2464,7 @@ enum DisableUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2523,7 +2484,7 @@ enum ListGroupMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2542,7 +2503,7 @@ enum ListGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2560,7 +2521,7 @@ enum ListGroupsForMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2579,7 +2540,7 @@ enum ListUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2597,7 +2558,7 @@ enum RemoveGroupMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2617,7 +2578,7 @@ enum SearchGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2635,7 +2596,7 @@ enum SearchUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2653,7 +2614,7 @@ enum UpdateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2673,7 +2634,7 @@ enum UpdateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2690,7 +2651,7 @@ enum UpdateUserOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2702,23 +2663,9 @@ extension AccessDeniedException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.reason = try reader["Reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2731,7 +2678,7 @@ extension ConflictException {
 
 extension DirectoryUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DirectoryUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DirectoryUnavailableException {
         let reader = baseError.errorBodyReader
         var value = DirectoryUnavailableException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2743,9 +2690,22 @@ extension DirectoryUnavailableException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2758,7 +2718,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -2773,12 +2733,13 @@ extension ThrottlingException {
     }
 }
 
-extension InternalServerException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        var value = InternalServerException()
+        var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.reason = try reader["Reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -2822,14 +2783,17 @@ extension DirectoryServiceDataClientTypes.AttributeValue {
     }
 }
 
-extension DirectoryServiceDataClientTypes.Member {
+extension DirectoryServiceDataClientTypes.Group {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DirectoryServiceDataClientTypes.Member {
+    static func read(from reader: SmithyJSON.Reader) throws -> DirectoryServiceDataClientTypes.Group {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DirectoryServiceDataClientTypes.Member()
-        value.sid = try reader["SID"].readIfPresent() ?? ""
+        var value = DirectoryServiceDataClientTypes.Group()
+        value.sid = try reader["SID"].readIfPresent()
         value.samAccountName = try reader["SAMAccountName"].readIfPresent() ?? ""
-        value.memberType = try reader["MemberType"].readIfPresent() ?? .sdkUnknown("")
+        value.distinguishedName = try reader["DistinguishedName"].readIfPresent()
+        value.groupType = try reader["GroupType"].readIfPresent()
+        value.groupScope = try reader["GroupScope"].readIfPresent()
+        value.otherAttributes = try reader["OtherAttributes"].readMapIfPresent(valueReadingClosure: DirectoryServiceDataClientTypes.AttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -2847,31 +2811,14 @@ extension DirectoryServiceDataClientTypes.GroupSummary {
     }
 }
 
-extension DirectoryServiceDataClientTypes.UserSummary {
+extension DirectoryServiceDataClientTypes.Member {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DirectoryServiceDataClientTypes.UserSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> DirectoryServiceDataClientTypes.Member {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DirectoryServiceDataClientTypes.UserSummary()
+        var value = DirectoryServiceDataClientTypes.Member()
         value.sid = try reader["SID"].readIfPresent() ?? ""
         value.samAccountName = try reader["SAMAccountName"].readIfPresent() ?? ""
-        value.givenName = try reader["GivenName"].readIfPresent()
-        value.surname = try reader["Surname"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension DirectoryServiceDataClientTypes.Group {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DirectoryServiceDataClientTypes.Group {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DirectoryServiceDataClientTypes.Group()
-        value.sid = try reader["SID"].readIfPresent()
-        value.samAccountName = try reader["SAMAccountName"].readIfPresent() ?? ""
-        value.distinguishedName = try reader["DistinguishedName"].readIfPresent()
-        value.groupType = try reader["GroupType"].readIfPresent()
-        value.groupScope = try reader["GroupScope"].readIfPresent()
-        value.otherAttributes = try reader["OtherAttributes"].readMapIfPresent(valueReadingClosure: DirectoryServiceDataClientTypes.AttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.memberType = try reader["MemberType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -2890,6 +2837,20 @@ extension DirectoryServiceDataClientTypes.User {
         value.surname = try reader["Surname"].readIfPresent()
         value.enabled = try reader["Enabled"].readIfPresent()
         value.otherAttributes = try reader["OtherAttributes"].readMapIfPresent(valueReadingClosure: DirectoryServiceDataClientTypes.AttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension DirectoryServiceDataClientTypes.UserSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DirectoryServiceDataClientTypes.UserSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DirectoryServiceDataClientTypes.UserSummary()
+        value.sid = try reader["SID"].readIfPresent() ?? ""
+        value.samAccountName = try reader["SAMAccountName"].readIfPresent() ?? ""
+        value.givenName = try reader["GivenName"].readIfPresent()
+        value.surname = try reader["Surname"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
         return value
     }
 }

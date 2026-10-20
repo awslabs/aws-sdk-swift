@@ -23,15 +23,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -40,14 +40,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -84,8 +83,7 @@ extension WisdomClientTypes {
         public init(
             appIntegrationArn: Swift.String? = nil,
             objectFields: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.appIntegrationArn = appIntegrationArn
             self.objectFields = objectFields
         }
@@ -93,9 +91,9 @@ extension WisdomClientTypes {
 }
 
 /// The request could not be processed because of conflict in the current state of the resource. For example, if you're using a Create API (such as CreateAssistant) that accepts name, a conflicting resource (usually with the same name) is being created or mutated.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -104,22 +102,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The specified resource name.
         public internal(set) var resourceName: Swift.String? = nil
@@ -130,24 +127,23 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
     }
 }
 
 /// You've exceeded your service quota. To perform the requested action, remove some of the relevant resources, or use service quotas to request a service quota increase.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -156,22 +152,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by a service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -180,14 +175,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -249,8 +243,7 @@ public struct CreateAssistantAssociationInput: Swift.Sendable {
         associationType: WisdomClientTypes.AssociationType? = nil,
         clientToken: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.association = association
         self.associationType = associationType
@@ -271,8 +264,7 @@ extension WisdomClientTypes {
         public init(
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseId: Swift.String? = nil
-        )
-        {
+        ) {
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
         }
@@ -322,8 +314,7 @@ extension WisdomClientTypes {
             associationData: WisdomClientTypes.AssistantAssociationOutputData? = nil,
             associationType: WisdomClientTypes.AssociationType? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.assistantArn = assistantArn
             self.assistantAssociationArn = assistantAssociationArn
             self.assistantAssociationId = assistantAssociationId
@@ -341,8 +332,7 @@ public struct CreateAssistantAssociationOutput: Swift.Sendable {
 
     public init(
         assistantAssociation: WisdomClientTypes.AssistantAssociationData? = nil
-    )
-    {
+    ) {
         self.assistantAssociation = assistantAssociation
     }
 }
@@ -358,8 +348,7 @@ public struct DeleteAssistantAssociationInput: Swift.Sendable {
     public init(
         assistantAssociationId: Swift.String? = nil,
         assistantId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantAssociationId = assistantAssociationId
         self.assistantId = assistantId
     }
@@ -381,8 +370,7 @@ public struct GetAssistantAssociationInput: Swift.Sendable {
     public init(
         assistantAssociationId: Swift.String? = nil,
         assistantId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantAssociationId = assistantAssociationId
         self.assistantId = assistantId
     }
@@ -394,8 +382,7 @@ public struct GetAssistantAssociationOutput: Swift.Sendable {
 
     public init(
         assistantAssociation: WisdomClientTypes.AssistantAssociationData? = nil
-    )
-    {
+    ) {
         self.assistantAssociation = assistantAssociation
     }
 }
@@ -413,8 +400,7 @@ public struct ListAssistantAssociationsInput: Swift.Sendable {
         assistantId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -454,8 +440,7 @@ extension WisdomClientTypes {
             associationData: WisdomClientTypes.AssistantAssociationOutputData? = nil,
             associationType: WisdomClientTypes.AssociationType? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.assistantArn = assistantArn
             self.assistantAssociationArn = assistantAssociationArn
             self.assistantAssociationId = assistantAssociationId
@@ -477,8 +462,7 @@ public struct ListAssistantAssociationsOutput: Swift.Sendable {
     public init(
         assistantAssociationSummaries: [WisdomClientTypes.AssistantAssociationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantAssociationSummaries = assistantAssociationSummaries
         self.nextToken = nextToken
     }
@@ -493,8 +477,7 @@ extension WisdomClientTypes {
 
         public init(
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
         }
     }
@@ -549,8 +532,7 @@ public struct CreateAssistantInput: Swift.Sendable {
         serverSideEncryptionConfiguration: WisdomClientTypes.ServerSideEncryptionConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: WisdomClientTypes.AssistantType? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.name = name
@@ -569,8 +551,7 @@ extension WisdomClientTypes {
 
         public init(
             topicIntegrationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicIntegrationArn = topicIntegrationArn
         }
     }
@@ -655,8 +636,7 @@ extension WisdomClientTypes {
             status: WisdomClientTypes.AssistantStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: WisdomClientTypes.AssistantType? = nil
-        )
-        {
+        ) {
             self.assistantArn = assistantArn
             self.assistantId = assistantId
             self.description = description
@@ -676,8 +656,7 @@ public struct CreateAssistantOutput: Swift.Sendable {
 
     public init(
         assistant: WisdomClientTypes.AssistantData? = nil
-    )
-    {
+    ) {
         self.assistant = assistant
     }
 }
@@ -689,8 +668,7 @@ public struct DeleteAssistantInput: Swift.Sendable {
 
     public init(
         assistantId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
     }
 }
@@ -707,8 +685,7 @@ public struct GetAssistantInput: Swift.Sendable {
 
     public init(
         assistantId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
     }
 }
@@ -719,8 +696,7 @@ public struct GetAssistantOutput: Swift.Sendable {
 
     public init(
         assistant: WisdomClientTypes.AssistantData? = nil
-    )
-    {
+    ) {
         self.assistant = assistant
     }
 }
@@ -742,8 +718,7 @@ public struct GetRecommendationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         sessionId: Swift.String? = nil,
         waitTimeSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.maxResults = maxResults
         self.sessionId = sessionId
@@ -769,8 +744,7 @@ extension WisdomClientTypes {
             contentId: Swift.String? = nil,
             knowledgeBaseArn: Swift.String? = nil,
             knowledgeBaseId: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentArn = contentArn
             self.contentId = contentId
             self.knowledgeBaseArn = knowledgeBaseArn
@@ -791,8 +765,7 @@ extension WisdomClientTypes {
         public init(
             beginOffsetInclusive: Swift.Int = 0,
             endOffsetExclusive: Swift.Int = 0
-        )
-        {
+        ) {
             self.beginOffsetInclusive = beginOffsetInclusive
             self.endOffsetExclusive = endOffsetExclusive
         }
@@ -811,8 +784,7 @@ extension WisdomClientTypes {
         public init(
             highlights: [WisdomClientTypes.Highlight]? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.highlights = highlights
             self.text = text
         }
@@ -840,8 +812,7 @@ extension WisdomClientTypes {
             contentReference: WisdomClientTypes.ContentReference? = nil,
             excerpt: WisdomClientTypes.DocumentText? = nil,
             title: WisdomClientTypes.DocumentText? = nil
-        )
-        {
+        ) {
             self.contentReference = contentReference
             self.excerpt = excerpt
             self.title = title
@@ -930,8 +901,7 @@ extension WisdomClientTypes {
             relevanceLevel: WisdomClientTypes.RelevanceLevel? = nil,
             relevanceScore: Swift.Double = 0.0,
             type: WisdomClientTypes.RecommendationType? = nil
-        )
-        {
+        ) {
             self.document = document
             self.recommendationId = recommendationId
             self.relevanceLevel = relevanceLevel
@@ -950,8 +920,7 @@ extension WisdomClientTypes {
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
         }
     }
@@ -1060,8 +1029,7 @@ extension WisdomClientTypes {
             recommendationIds: [Swift.String]? = nil,
             source: WisdomClientTypes.RecommendationSourceType? = nil,
             type: WisdomClientTypes.RecommendationTriggerType? = nil
-        )
-        {
+        ) {
             self.data = data
             self.id = id
             self.recommendationIds = recommendationIds
@@ -1081,8 +1049,7 @@ public struct GetRecommendationsOutput: Swift.Sendable {
     public init(
         recommendations: [WisdomClientTypes.RecommendationData]? = nil,
         triggers: [WisdomClientTypes.RecommendationTrigger]? = nil
-    )
-    {
+    ) {
         self.recommendations = recommendations
         self.triggers = triggers
     }
@@ -1097,8 +1064,7 @@ public struct ListAssistantsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1142,8 +1108,7 @@ extension WisdomClientTypes {
             status: WisdomClientTypes.AssistantStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: WisdomClientTypes.AssistantType? = nil
-        )
-        {
+        ) {
             self.assistantArn = assistantArn
             self.assistantId = assistantId
             self.description = description
@@ -1167,8 +1132,7 @@ public struct ListAssistantsOutput: Swift.Sendable {
     public init(
         assistantSummaries: [WisdomClientTypes.AssistantSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantSummaries = assistantSummaries
         self.nextToken = nextToken
     }
@@ -1189,8 +1153,7 @@ public struct NotifyRecommendationsReceivedInput: Swift.Sendable {
         assistantId: Swift.String? = nil,
         recommendationIds: [Swift.String]? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.recommendationIds = recommendationIds
         self.sessionId = sessionId
@@ -1209,8 +1172,7 @@ extension WisdomClientTypes {
         public init(
             message: Swift.String? = nil,
             recommendationId: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.recommendationId = recommendationId
         }
@@ -1226,17 +1188,16 @@ public struct NotifyRecommendationsReceivedOutput: Swift.Sendable {
     public init(
         errors: [WisdomClientTypes.NotifyRecommendationsReceivedError]? = nil,
         recommendationIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.recommendationIds = recommendationIds
     }
 }
 
 /// The request reached the service more than 15 minutes after the date stamp on the request or more than 15 minutes after the request expiration date (such as for pre-signed URLs), or the date stamp on the request is more than 15 minutes in the future.
-public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1245,14 +1206,13 @@ public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1274,8 +1234,7 @@ public struct QueryAssistantInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         queryText: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1305,8 +1264,7 @@ extension WisdomClientTypes {
             document: WisdomClientTypes.Document? = nil,
             relevanceScore: Swift.Double = 0.0,
             resultId: Swift.String? = nil
-        )
-        {
+        ) {
             self.document = document
             self.relevanceScore = relevanceScore
             self.resultId = resultId
@@ -1324,8 +1282,7 @@ public struct QueryAssistantOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         results: [WisdomClientTypes.ResultData]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.results = results
     }
@@ -1401,8 +1358,7 @@ extension WisdomClientTypes {
             field: WisdomClientTypes.FilterField? = nil,
             `operator`: WisdomClientTypes.FilterOperator? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.field = field
             self.`operator` = `operator`
             self.value = value
@@ -1420,8 +1376,7 @@ extension WisdomClientTypes {
 
         public init(
             filters: [WisdomClientTypes.Filter]? = nil
-        )
-        {
+        ) {
             self.filters = filters
         }
     }
@@ -1444,8 +1399,7 @@ public struct SearchSessionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         searchExpression: WisdomClientTypes.SearchExpression? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1475,8 +1429,7 @@ extension WisdomClientTypes {
             assistantId: Swift.String? = nil,
             sessionArn: Swift.String? = nil,
             sessionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.assistantArn = assistantArn
             self.assistantId = assistantId
             self.sessionArn = sessionArn
@@ -1495,8 +1448,7 @@ public struct SearchSessionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sessionSummaries: [WisdomClientTypes.SessionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sessionSummaries = sessionSummaries
     }
@@ -1522,8 +1474,7 @@ public struct CreateSessionInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.clientToken = clientToken
         self.description = description
@@ -1541,8 +1492,7 @@ extension WisdomClientTypes {
 
         public init(
             topicIntegrationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicIntegrationArn = topicIntegrationArn
         }
     }
@@ -1575,8 +1525,7 @@ extension WisdomClientTypes {
             sessionArn: Swift.String? = nil,
             sessionId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.integrationConfiguration = integrationConfiguration
             self.name = name
@@ -1593,8 +1542,7 @@ public struct CreateSessionOutput: Swift.Sendable {
 
     public init(
         session: WisdomClientTypes.SessionData? = nil
-    )
-    {
+    ) {
         self.session = session
     }
 }
@@ -1610,8 +1558,7 @@ public struct GetSessionInput: Swift.Sendable {
     public init(
         assistantId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assistantId = assistantId
         self.sessionId = sessionId
     }
@@ -1623,8 +1570,7 @@ public struct GetSessionOutput: Swift.Sendable {
 
     public init(
         session: WisdomClientTypes.SessionData? = nil
-    )
-    {
+    ) {
         self.session = session
     }
 }
@@ -1638,8 +1584,7 @@ extension WisdomClientTypes {
 
         public init(
             instanceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceId = instanceId
         }
     }
@@ -1685,8 +1630,7 @@ public struct CreateContentInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         title: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.knowledgeBaseId = knowledgeBaseId
         self.metadata = metadata
@@ -1802,8 +1746,7 @@ extension WisdomClientTypes {
             title: Swift.String? = nil,
             url: Swift.String? = nil,
             urlExpiry: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.contentArn = contentArn
             self.contentId = contentId
             self.contentType = contentType
@@ -1833,8 +1776,7 @@ public struct CreateContentOutput: Swift.Sendable {
 
     public init(
         content: WisdomClientTypes.ContentData? = nil
-    )
-    {
+    ) {
         self.content = content
     }
 }
@@ -1850,8 +1792,7 @@ public struct DeleteContentInput: Swift.Sendable {
     public init(
         contentId: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentId = contentId
         self.knowledgeBaseId = knowledgeBaseId
     }
@@ -1873,8 +1814,7 @@ public struct GetContentInput: Swift.Sendable {
     public init(
         contentId: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentId = contentId
         self.knowledgeBaseId = knowledgeBaseId
     }
@@ -1886,8 +1826,7 @@ public struct GetContentOutput: Swift.Sendable {
 
     public init(
         content: WisdomClientTypes.ContentData? = nil
-    )
-    {
+    ) {
         self.content = content
     }
 }
@@ -1903,8 +1842,7 @@ public struct GetContentSummaryInput: Swift.Sendable {
     public init(
         contentId: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentId = contentId
         self.knowledgeBaseId = knowledgeBaseId
     }
@@ -1959,8 +1897,7 @@ extension WisdomClientTypes {
             status: WisdomClientTypes.ContentStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentArn = contentArn
             self.contentId = contentId
             self.contentType = contentType
@@ -1982,8 +1919,7 @@ public struct GetContentSummaryOutput: Swift.Sendable {
 
     public init(
         contentSummary: WisdomClientTypes.ContentSummary? = nil
-    )
-    {
+    ) {
         self.contentSummary = contentSummary
     }
 }
@@ -2001,8 +1937,7 @@ public struct ListContentsInput: Swift.Sendable {
         knowledgeBaseId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2019,17 +1954,16 @@ public struct ListContentsOutput: Swift.Sendable {
     public init(
         contentSummaries: [WisdomClientTypes.ContentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentSummaries = contentSummaries
         self.nextToken = nextToken
     }
 }
 
 /// The provided revisionId does not match, indicating the content has been modified since it was last read.
-public struct PreconditionFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PreconditionFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2038,14 +1972,13 @@ public struct PreconditionFailedException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2079,8 +2012,7 @@ public struct UpdateContentInput: Swift.Sendable {
         revisionId: Swift.String? = nil,
         title: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentId = contentId
         self.knowledgeBaseId = knowledgeBaseId
         self.metadata = metadata
@@ -2098,8 +2030,7 @@ public struct UpdateContentOutput: Swift.Sendable {
 
     public init(
         content: WisdomClientTypes.ContentData? = nil
-    )
-    {
+    ) {
         self.content = content
     }
 }
@@ -2154,8 +2085,7 @@ extension WisdomClientTypes {
 
         public init(
             templateUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.templateUri = templateUri
         }
     }
@@ -2200,8 +2130,7 @@ public struct CreateKnowledgeBaseInput: Swift.Sendable {
         serverSideEncryptionConfiguration: WisdomClientTypes.ServerSideEncryptionConfiguration? = nil,
         sourceConfiguration: WisdomClientTypes.SourceConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.knowledgeBaseType = knowledgeBaseType
@@ -2298,8 +2227,7 @@ extension WisdomClientTypes {
             sourceConfiguration: WisdomClientTypes.SourceConfiguration? = nil,
             status: WisdomClientTypes.KnowledgeBaseStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
@@ -2321,8 +2249,7 @@ public struct CreateKnowledgeBaseOutput: Swift.Sendable {
 
     public init(
         knowledgeBase: WisdomClientTypes.KnowledgeBaseData? = nil
-    )
-    {
+    ) {
         self.knowledgeBase = knowledgeBase
     }
 }
@@ -2353,8 +2280,7 @@ extension WisdomClientTypes {
         public init(
             criteria: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.criteria = criteria
             self.values = values
         }
@@ -2412,8 +2338,7 @@ public struct CreateQuickResponseInput: Swift.Sendable {
         name: Swift.String? = nil,
         shortcutKey: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.clientToken = clientToken
         self.content = content
@@ -2456,8 +2381,7 @@ extension WisdomClientTypes {
         public init(
             markdown: WisdomClientTypes.QuickResponseContentProvider? = nil,
             plainText: WisdomClientTypes.QuickResponseContentProvider? = nil
-        )
-        {
+        ) {
             self.markdown = markdown
             self.plainText = plainText
         }
@@ -2584,8 +2508,7 @@ extension WisdomClientTypes {
             shortcutKey: Swift.String? = nil,
             status: WisdomClientTypes.QuickResponseStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.channels = channels
             self.contentType = contentType
             self.contents = contents
@@ -2619,8 +2542,7 @@ public struct CreateQuickResponseOutput: Swift.Sendable {
 
     public init(
         quickResponse: WisdomClientTypes.QuickResponseData? = nil
-    )
-    {
+    ) {
         self.quickResponse = quickResponse
     }
 }
@@ -2636,8 +2558,7 @@ public struct DeleteImportJobInput: Swift.Sendable {
     public init(
         importJobId: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.importJobId = importJobId
         self.knowledgeBaseId = knowledgeBaseId
     }
@@ -2655,8 +2576,7 @@ public struct DeleteKnowledgeBaseInput: Swift.Sendable {
 
     public init(
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
     }
 }
@@ -2677,8 +2597,7 @@ public struct DeleteQuickResponseInput: Swift.Sendable {
     public init(
         knowledgeBaseId: Swift.String? = nil,
         quickResponseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.quickResponseId = quickResponseId
     }
@@ -2729,8 +2648,7 @@ extension WisdomClientTypes {
         public init(
             configuration: WisdomClientTypes.Configuration? = nil,
             source: WisdomClientTypes.ExternalSource? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.source = source
         }
@@ -2748,8 +2666,7 @@ public struct GetImportJobInput: Swift.Sendable {
     public init(
         importJobId: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.importJobId = importJobId
         self.knowledgeBaseId = knowledgeBaseId
     }
@@ -2877,8 +2794,7 @@ extension WisdomClientTypes {
             uploadId: Swift.String? = nil,
             url: Swift.String? = nil,
             urlExpiry: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTime = createdTime
             self.externalSourceConfiguration = externalSourceConfiguration
             self.failedRecordReport = failedRecordReport
@@ -2907,8 +2823,7 @@ public struct GetImportJobOutput: Swift.Sendable {
 
     public init(
         importJob: WisdomClientTypes.ImportJobData? = nil
-    )
-    {
+    ) {
         self.importJob = importJob
     }
 }
@@ -2920,8 +2835,7 @@ public struct GetKnowledgeBaseInput: Swift.Sendable {
 
     public init(
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
     }
 }
@@ -2932,8 +2846,7 @@ public struct GetKnowledgeBaseOutput: Swift.Sendable {
 
     public init(
         knowledgeBase: WisdomClientTypes.KnowledgeBaseData? = nil
-    )
-    {
+    ) {
         self.knowledgeBase = knowledgeBase
     }
 }
@@ -2949,8 +2862,7 @@ public struct GetQuickResponseInput: Swift.Sendable {
     public init(
         knowledgeBaseId: Swift.String? = nil,
         quickResponseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.quickResponseId = quickResponseId
     }
@@ -2962,8 +2874,7 @@ public struct GetQuickResponseOutput: Swift.Sendable {
 
     public init(
         quickResponse: WisdomClientTypes.QuickResponseData? = nil
-    )
-    {
+    ) {
         self.quickResponse = quickResponse
     }
 }
@@ -3012,8 +2923,7 @@ extension WisdomClientTypes {
             metadata: [Swift.String: Swift.String]? = nil,
             status: WisdomClientTypes.ImportJobStatus? = nil,
             uploadId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdTime = createdTime
             self.externalSourceConfiguration = externalSourceConfiguration
             self.importJobId = importJobId
@@ -3041,8 +2951,7 @@ public struct ListImportJobsInput: Swift.Sendable {
         knowledgeBaseId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3059,8 +2968,7 @@ public struct ListImportJobsOutput: Swift.Sendable {
     public init(
         importJobSummaries: [WisdomClientTypes.ImportJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.importJobSummaries = importJobSummaries
         self.nextToken = nextToken
     }
@@ -3075,8 +2983,7 @@ public struct ListKnowledgeBasesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3123,8 +3030,7 @@ extension WisdomClientTypes {
             sourceConfiguration: WisdomClientTypes.SourceConfiguration? = nil,
             status: WisdomClientTypes.KnowledgeBaseStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.knowledgeBaseArn = knowledgeBaseArn
             self.knowledgeBaseId = knowledgeBaseId
@@ -3149,8 +3055,7 @@ public struct ListKnowledgeBasesOutput: Swift.Sendable {
     public init(
         knowledgeBaseSummaries: [WisdomClientTypes.KnowledgeBaseSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseSummaries = knowledgeBaseSummaries
         self.nextToken = nextToken
     }
@@ -3169,8 +3074,7 @@ public struct ListQuickResponsesInput: Swift.Sendable {
         knowledgeBaseId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3238,8 +3142,7 @@ extension WisdomClientTypes {
             quickResponseId: Swift.String? = nil,
             status: WisdomClientTypes.QuickResponseStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.channels = channels
             self.contentType = contentType
             self.createdTime = createdTime
@@ -3273,8 +3176,7 @@ public struct ListQuickResponsesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         quickResponseSummaries: [WisdomClientTypes.QuickResponseSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.quickResponseSummaries = quickResponseSummaries
     }
@@ -3331,8 +3233,7 @@ public struct UpdateQuickResponseInput: Swift.Sendable {
         removeGroupingConfiguration: Swift.Bool? = nil,
         removeShortcutKey: Swift.Bool? = nil,
         shortcutKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.content = content
         self.contentType = contentType
@@ -3361,8 +3262,7 @@ public struct UpdateQuickResponseOutput: Swift.Sendable {
 
     public init(
         quickResponse: WisdomClientTypes.QuickResponseData? = nil
-    )
-    {
+    ) {
         self.quickResponse = quickResponse
     }
 }
@@ -3374,8 +3274,7 @@ public struct RemoveKnowledgeBaseTemplateUriInput: Swift.Sendable {
 
     public init(
         knowledgeBaseId: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
     }
 }
@@ -3402,8 +3301,7 @@ public struct SearchContentInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         searchExpression: WisdomClientTypes.SearchExpression? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3421,8 +3319,7 @@ public struct SearchContentOutput: Swift.Sendable {
     public init(
         contentSummaries: [WisdomClientTypes.ContentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentSummaries = contentSummaries
         self.nextToken = nextToken
     }
@@ -3501,8 +3398,7 @@ extension WisdomClientTypes {
             name: Swift.String? = nil,
             `operator`: WisdomClientTypes.QuickResponseFilterOperator? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.includeNoExistence = includeNoExistence
             self.name = name
             self.`operator` = `operator`
@@ -3577,8 +3473,7 @@ extension WisdomClientTypes {
         public init(
             name: Swift.String? = nil,
             order: WisdomClientTypes.Order? = nil
-        )
-        {
+        ) {
             self.name = name
             self.order = order
         }
@@ -3678,8 +3573,7 @@ extension WisdomClientTypes {
             `operator`: WisdomClientTypes.QuickResponseQueryOperator? = nil,
             priority: WisdomClientTypes.Priority? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowFuzziness = allowFuzziness
             self.name = name
             self.`operator` = `operator`
@@ -3704,8 +3598,7 @@ extension WisdomClientTypes {
             filters: [WisdomClientTypes.QuickResponseFilterField]? = nil,
             orderOnField: WisdomClientTypes.QuickResponseOrderField? = nil,
             queries: [WisdomClientTypes.QuickResponseQueryField]? = nil
-        )
-        {
+        ) {
             self.filters = filters
             self.orderOnField = orderOnField
             self.queries = queries
@@ -3733,8 +3626,7 @@ public struct SearchQuickResponsesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         searchExpression: WisdomClientTypes.QuickResponseSearchExpression? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.knowledgeBaseId = knowledgeBaseId
         self.maxResults = maxResults
@@ -3829,8 +3721,7 @@ extension WisdomClientTypes {
             shortcutKey: Swift.String? = nil,
             status: WisdomClientTypes.QuickResponseStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.attributesInterpolated = attributesInterpolated
             self.attributesNotInterpolated = attributesNotInterpolated
             self.channels = channels
@@ -3870,8 +3761,7 @@ public struct SearchQuickResponsesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         results: [WisdomClientTypes.QuickResponseSearchResultData]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.results = results
     }
@@ -3891,8 +3781,7 @@ public struct StartContentUploadInput: Swift.Sendable {
         contentType: Swift.String? = nil,
         knowledgeBaseId: Swift.String? = nil,
         presignedUrlTimeToLive: Swift.Int? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.knowledgeBaseId = knowledgeBaseId
         self.presignedUrlTimeToLive = presignedUrlTimeToLive
@@ -3918,8 +3807,7 @@ public struct StartContentUploadOutput: Swift.Sendable {
         uploadId: Swift.String? = nil,
         url: Swift.String? = nil,
         urlExpiry: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.headersToInclude = headersToInclude
         self.uploadId = uploadId
         self.url = url
@@ -3960,8 +3848,7 @@ public struct StartImportJobInput: Swift.Sendable {
         knowledgeBaseId: Swift.String? = nil,
         metadata: [Swift.String: Swift.String]? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.externalSourceConfiguration = externalSourceConfiguration
         self.importJobType = importJobType
@@ -3977,8 +3864,7 @@ public struct StartImportJobOutput: Swift.Sendable {
 
     public init(
         importJob: WisdomClientTypes.ImportJobData? = nil
-    )
-    {
+    ) {
         self.importJob = importJob
     }
 }
@@ -3994,8 +3880,7 @@ public struct UpdateKnowledgeBaseTemplateUriInput: Swift.Sendable {
     public init(
         knowledgeBaseId: Swift.String? = nil,
         templateUri: Swift.String? = nil
-    )
-    {
+    ) {
         self.knowledgeBaseId = knowledgeBaseId
         self.templateUri = templateUri
     }
@@ -4007,8 +3892,7 @@ public struct UpdateKnowledgeBaseTemplateUriOutput: Swift.Sendable {
 
     public init(
         knowledgeBase: WisdomClientTypes.KnowledgeBaseData? = nil
-    )
-    {
+    ) {
         self.knowledgeBase = knowledgeBase
     }
 }
@@ -4020,8 +3904,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4032,16 +3915,15 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 /// Amazon Connect Wisdom throws this exception if you have too many tags in your tag set.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The specified resource name.
         public internal(set) var resourceName: Swift.String? = nil
@@ -4052,15 +3934,14 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
     }
@@ -4077,8 +3958,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4100,8 +3980,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -5389,7 +5268,7 @@ enum CreateAssistantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5406,7 +5285,7 @@ enum CreateAssistantAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5424,7 +5303,7 @@ enum CreateContentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5442,7 +5321,7 @@ enum CreateKnowledgeBaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5459,7 +5338,7 @@ enum CreateQuickResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5477,7 +5356,7 @@ enum CreateSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5493,7 +5372,7 @@ enum DeleteAssistantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5509,7 +5388,7 @@ enum DeleteAssistantAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5525,7 +5404,7 @@ enum DeleteContentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5541,7 +5420,7 @@ enum DeleteImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5558,7 +5437,7 @@ enum DeleteKnowledgeBaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5575,7 +5454,7 @@ enum DeleteQuickResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5591,7 +5470,7 @@ enum GetAssistantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5607,7 +5486,7 @@ enum GetAssistantAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5623,7 +5502,7 @@ enum GetContentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5639,7 +5518,7 @@ enum GetContentSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5655,7 +5534,7 @@ enum GetImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5671,7 +5550,7 @@ enum GetKnowledgeBaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5687,7 +5566,7 @@ enum GetQuickResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5703,7 +5582,7 @@ enum GetRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5719,7 +5598,7 @@ enum GetSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5735,7 +5614,7 @@ enum ListAssistantAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5751,7 +5630,7 @@ enum ListAssistantsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5766,7 +5645,7 @@ enum ListContentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5782,7 +5661,7 @@ enum ListImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5797,7 +5676,7 @@ enum ListKnowledgeBasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5812,7 +5691,7 @@ enum ListQuickResponsesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5828,7 +5707,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -5842,7 +5721,7 @@ enum NotifyRecommendationsReceivedOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5858,7 +5737,7 @@ enum QueryAssistantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5875,7 +5754,7 @@ enum RemoveKnowledgeBaseTemplateUriOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5891,7 +5770,7 @@ enum SearchContentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5907,7 +5786,7 @@ enum SearchQuickResponsesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5924,7 +5803,7 @@ enum SearchSessionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5940,7 +5819,7 @@ enum StartContentUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5956,7 +5835,7 @@ enum StartImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5974,7 +5853,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -5989,7 +5868,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6003,7 +5882,7 @@ enum UpdateContentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6020,7 +5899,7 @@ enum UpdateKnowledgeBaseTemplateUriOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6036,7 +5915,7 @@ enum UpdateQuickResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6049,48 +5928,9 @@ enum UpdateQuickResponseOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6101,9 +5941,48 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6117,7 +5996,7 @@ extension ResourceNotFoundException {
 
 extension RequestTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestTimeoutException {
         let reader = baseError.errorBodyReader
         var value = RequestTimeoutException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6130,7 +6009,7 @@ extension RequestTimeoutException {
 
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6144,13 +6023,89 @@ extension TooManyTagsException {
 
 extension PreconditionFailedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PreconditionFailedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PreconditionFailedException {
         let reader = baseError.errorBodyReader
         var value = PreconditionFailedException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension WisdomClientTypes.AppIntegrationsConfiguration {
+
+    static func write(value: WisdomClientTypes.AppIntegrationsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["appIntegrationArn"].write(value.appIntegrationArn)
+        try writer["objectFields"].writeList(value.objectFields, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AppIntegrationsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.AppIntegrationsConfiguration()
+        value.appIntegrationArn = try reader["appIntegrationArn"].readIfPresent() ?? ""
+        value.objectFields = try reader["objectFields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WisdomClientTypes.AssistantAssociationData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantAssociationData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.AssistantAssociationData()
+        value.assistantAssociationId = try reader["assistantAssociationId"].readIfPresent() ?? ""
+        value.assistantAssociationArn = try reader["assistantAssociationArn"].readIfPresent() ?? ""
+        value.assistantId = try reader["assistantId"].readIfPresent() ?? ""
+        value.assistantArn = try reader["assistantArn"].readIfPresent() ?? ""
+        value.associationType = try reader["associationType"].readIfPresent() ?? .sdkUnknown("")
+        value.associationData = try reader["associationData"].readIfPresent(with: WisdomClientTypes.AssistantAssociationOutputData.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension WisdomClientTypes.AssistantAssociationInputData {
+
+    static func write(value: WisdomClientTypes.AssistantAssociationInputData?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .knowledgebaseid(knowledgebaseid):
+                try writer["knowledgeBaseId"].write(knowledgebaseid)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension WisdomClientTypes.AssistantAssociationOutputData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantAssociationOutputData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "knowledgeBaseAssociation":
+                return .knowledgebaseassociation(try reader["knowledgeBaseAssociation"].read(with: WisdomClientTypes.KnowledgeBaseAssociationData.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension WisdomClientTypes.AssistantAssociationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantAssociationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.AssistantAssociationSummary()
+        value.assistantAssociationId = try reader["assistantAssociationId"].readIfPresent() ?? ""
+        value.assistantAssociationArn = try reader["assistantAssociationArn"].readIfPresent() ?? ""
+        value.assistantId = try reader["assistantId"].readIfPresent() ?? ""
+        value.assistantArn = try reader["assistantArn"].readIfPresent() ?? ""
+        value.associationType = try reader["associationType"].readIfPresent() ?? .sdkUnknown("")
+        value.associationData = try reader["associationData"].readIfPresent(with: WisdomClientTypes.AssistantAssociationOutputData.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -6183,310 +6138,20 @@ extension WisdomClientTypes.AssistantIntegrationConfiguration {
     }
 }
 
-extension WisdomClientTypes.ServerSideEncryptionConfiguration {
+extension WisdomClientTypes.AssistantSummary {
 
-    static func write(value: WisdomClientTypes.ServerSideEncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ServerSideEncryptionConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ServerSideEncryptionConfiguration()
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension WisdomClientTypes.AssistantAssociationData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantAssociationData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.AssistantAssociationData()
-        value.assistantAssociationId = try reader["assistantAssociationId"].readIfPresent() ?? ""
-        value.assistantAssociationArn = try reader["assistantAssociationArn"].readIfPresent() ?? ""
+        var value = WisdomClientTypes.AssistantSummary()
         value.assistantId = try reader["assistantId"].readIfPresent() ?? ""
         value.assistantArn = try reader["assistantArn"].readIfPresent() ?? ""
-        value.associationType = try reader["associationType"].readIfPresent() ?? .sdkUnknown("")
-        value.associationData = try reader["associationData"].readIfPresent(with: WisdomClientTypes.AssistantAssociationOutputData.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.AssistantAssociationOutputData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantAssociationOutputData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "knowledgeBaseAssociation":
-                return .knowledgebaseassociation(try reader["knowledgeBaseAssociation"].read(with: WisdomClientTypes.KnowledgeBaseAssociationData.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension WisdomClientTypes.KnowledgeBaseAssociationData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.KnowledgeBaseAssociationData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.KnowledgeBaseAssociationData()
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent()
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent()
-        return value
-    }
-}
-
-extension WisdomClientTypes.ContentData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ContentData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ContentData()
-        value.contentArn = try reader["contentArn"].readIfPresent() ?? ""
-        value.contentId = try reader["contentId"].readIfPresent() ?? ""
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
-        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
-        value.title = try reader["title"].readIfPresent() ?? ""
-        value.contentType = try reader["contentType"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.description = try reader["description"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.linkOutUri = try reader["linkOutUri"].readIfPresent()
-        value.url = try reader["url"].readIfPresent() ?? ""
-        value.urlExpiry = try reader["urlExpiry"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension WisdomClientTypes.KnowledgeBaseData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.KnowledgeBaseData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.KnowledgeBaseData()
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.knowledgeBaseType = try reader["knowledgeBaseType"].readIfPresent() ?? .sdkUnknown("")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.lastContentModificationTime = try reader["lastContentModificationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.sourceConfiguration = try reader["sourceConfiguration"].readIfPresent(with: WisdomClientTypes.SourceConfiguration.read(from:))
-        value.renderingConfiguration = try reader["renderingConfiguration"].readIfPresent(with: WisdomClientTypes.RenderingConfiguration.read(from:))
         value.serverSideEncryptionConfiguration = try reader["serverSideEncryptionConfiguration"].readIfPresent(with: WisdomClientTypes.ServerSideEncryptionConfiguration.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.RenderingConfiguration {
-
-    static func write(value: WisdomClientTypes.RenderingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["templateUri"].write(value.templateUri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RenderingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.RenderingConfiguration()
-        value.templateUri = try reader["templateUri"].readIfPresent()
-        return value
-    }
-}
-
-extension WisdomClientTypes.SourceConfiguration {
-
-    static func write(value: WisdomClientTypes.SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .appintegrations(appintegrations):
-                try writer["appIntegrations"].write(appintegrations, with: WisdomClientTypes.AppIntegrationsConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "appIntegrations":
-                return .appintegrations(try reader["appIntegrations"].read(with: WisdomClientTypes.AppIntegrationsConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension WisdomClientTypes.AppIntegrationsConfiguration {
-
-    static func write(value: WisdomClientTypes.AppIntegrationsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["appIntegrationArn"].write(value.appIntegrationArn)
-        try writer["objectFields"].writeList(value.objectFields, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AppIntegrationsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.AppIntegrationsConfiguration()
-        value.appIntegrationArn = try reader["appIntegrationArn"].readIfPresent() ?? ""
-        value.objectFields = try reader["objectFields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.QuickResponseData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.QuickResponseData()
-        value.quickResponseArn = try reader["quickResponseArn"].readIfPresent() ?? ""
-        value.quickResponseId = try reader["quickResponseId"].readIfPresent() ?? ""
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.contentType = try reader["contentType"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.contents = try reader["contents"].readIfPresent(with: WisdomClientTypes.QuickResponseContents.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.groupingConfiguration = try reader["groupingConfiguration"].readIfPresent(with: WisdomClientTypes.GroupingConfiguration.read(from:))
-        value.shortcutKey = try reader["shortcutKey"].readIfPresent()
-        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
-        value.isActive = try reader["isActive"].readIfPresent()
-        value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.language = try reader["language"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.GroupingConfiguration {
-
-    static func write(value: WisdomClientTypes.GroupingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["criteria"].write(value.criteria)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.GroupingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.GroupingConfiguration()
-        value.criteria = try reader["criteria"].readIfPresent()
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.QuickResponseContents {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseContents {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.QuickResponseContents()
-        value.plainText = try reader["plainText"].readIfPresent(with: WisdomClientTypes.QuickResponseContentProvider.read(from:))
-        value.markdown = try reader["markdown"].readIfPresent(with: WisdomClientTypes.QuickResponseContentProvider.read(from:))
-        return value
-    }
-}
-
-extension WisdomClientTypes.QuickResponseContentProvider {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseContentProvider {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "content":
-                return .content(try reader["content"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension WisdomClientTypes.SessionData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SessionData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.SessionData()
-        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
-        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.integrationConfiguration = try reader["integrationConfiguration"].readIfPresent(with: WisdomClientTypes.SessionIntegrationConfiguration.read(from:))
-        return value
-    }
-}
-
-extension WisdomClientTypes.SessionIntegrationConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SessionIntegrationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.SessionIntegrationConfiguration()
-        value.topicIntegrationArn = try reader["topicIntegrationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension WisdomClientTypes.ContentSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ContentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ContentSummary()
-        value.contentArn = try reader["contentArn"].readIfPresent() ?? ""
-        value.contentId = try reader["contentId"].readIfPresent() ?? ""
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
-        value.title = try reader["title"].readIfPresent() ?? ""
-        value.contentType = try reader["contentType"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.ImportJobData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ImportJobData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ImportJobData()
-        value.importJobId = try reader["importJobId"].readIfPresent() ?? ""
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
-        value.uploadId = try reader["uploadId"].readIfPresent() ?? ""
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
-        value.importJobType = try reader["importJobType"].readIfPresent() ?? .sdkUnknown("")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.url = try reader["url"].readIfPresent() ?? ""
-        value.failedRecordReport = try reader["failedRecordReport"].readIfPresent()
-        value.urlExpiry = try reader["urlExpiry"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.externalSourceConfiguration = try reader["externalSourceConfiguration"].readIfPresent(with: WisdomClientTypes.ExternalSourceConfiguration.read(from:))
-        return value
-    }
-}
-
-extension WisdomClientTypes.ExternalSourceConfiguration {
-
-    static func write(value: WisdomClientTypes.ExternalSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["configuration"].write(value.configuration, with: WisdomClientTypes.Configuration.write(value:to:))
-        try writer["source"].write(value.source)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ExternalSourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ExternalSourceConfiguration()
-        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
-        value.configuration = try reader["configuration"].readIfPresent(with: WisdomClientTypes.Configuration.read(from:))
+        value.integrationConfiguration = try reader["integrationConfiguration"].readIfPresent(with: WisdomClientTypes.AssistantIntegrationConfiguration.read(from:))
         return value
     }
 }
@@ -6530,16 +6195,58 @@ extension WisdomClientTypes.ConnectConfiguration {
     }
 }
 
-extension WisdomClientTypes.RecommendationData {
+extension WisdomClientTypes.ContentData {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RecommendationData {
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ContentData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.RecommendationData()
-        value.recommendationId = try reader["recommendationId"].readIfPresent() ?? ""
-        value.document = try reader["document"].readIfPresent(with: WisdomClientTypes.Document.read(from:))
-        value.relevanceScore = try reader["relevanceScore"].readIfPresent() ?? 0
-        value.relevanceLevel = try reader["relevanceLevel"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
+        var value = WisdomClientTypes.ContentData()
+        value.contentArn = try reader["contentArn"].readIfPresent() ?? ""
+        value.contentId = try reader["contentId"].readIfPresent() ?? ""
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.contentType = try reader["contentType"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.linkOutUri = try reader["linkOutUri"].readIfPresent()
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.urlExpiry = try reader["urlExpiry"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension WisdomClientTypes.ContentReference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ContentReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.ContentReference()
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent()
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent()
+        value.contentArn = try reader["contentArn"].readIfPresent()
+        value.contentId = try reader["contentId"].readIfPresent()
+        return value
+    }
+}
+
+extension WisdomClientTypes.ContentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ContentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.ContentSummary()
+        value.contentArn = try reader["contentArn"].readIfPresent() ?? ""
+        value.contentId = try reader["contentId"].readIfPresent() ?? ""
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.contentType = try reader["contentType"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -6567,6 +6274,50 @@ extension WisdomClientTypes.DocumentText {
     }
 }
 
+extension WisdomClientTypes.ExternalSourceConfiguration {
+
+    static func write(value: WisdomClientTypes.ExternalSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].write(value.configuration, with: WisdomClientTypes.Configuration.write(value:to:))
+        try writer["source"].write(value.source)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ExternalSourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.ExternalSourceConfiguration()
+        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
+        value.configuration = try reader["configuration"].readIfPresent(with: WisdomClientTypes.Configuration.read(from:))
+        return value
+    }
+}
+
+extension WisdomClientTypes.Filter {
+
+    static func write(value: WisdomClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["field"].write(value.field)
+        try writer["operator"].write(value.`operator`)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension WisdomClientTypes.GroupingConfiguration {
+
+    static func write(value: WisdomClientTypes.GroupingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["criteria"].write(value.criteria)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.GroupingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.GroupingConfiguration()
+        value.criteria = try reader["criteria"].readIfPresent()
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension WisdomClientTypes.Highlight {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.Highlight {
@@ -6578,87 +6329,24 @@ extension WisdomClientTypes.Highlight {
     }
 }
 
-extension WisdomClientTypes.ContentReference {
+extension WisdomClientTypes.ImportJobData {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ContentReference {
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ImportJobData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ContentReference()
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent()
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent()
-        value.contentArn = try reader["contentArn"].readIfPresent()
-        value.contentId = try reader["contentId"].readIfPresent()
-        return value
-    }
-}
-
-extension WisdomClientTypes.RecommendationTrigger {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RecommendationTrigger {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.RecommendationTrigger()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
-        value.data = try reader["data"].readIfPresent(with: WisdomClientTypes.RecommendationTriggerData.read(from:))
-        value.recommendationIds = try reader["recommendationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension WisdomClientTypes.RecommendationTriggerData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RecommendationTriggerData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "query":
-                return .query(try reader["query"].read(with: WisdomClientTypes.QueryRecommendationTriggerData.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension WisdomClientTypes.QueryRecommendationTriggerData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QueryRecommendationTriggerData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.QueryRecommendationTriggerData()
-        value.text = try reader["text"].readIfPresent()
-        return value
-    }
-}
-
-extension WisdomClientTypes.AssistantAssociationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantAssociationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.AssistantAssociationSummary()
-        value.assistantAssociationId = try reader["assistantAssociationId"].readIfPresent() ?? ""
-        value.assistantAssociationArn = try reader["assistantAssociationArn"].readIfPresent() ?? ""
-        value.assistantId = try reader["assistantId"].readIfPresent() ?? ""
-        value.assistantArn = try reader["assistantArn"].readIfPresent() ?? ""
-        value.associationType = try reader["associationType"].readIfPresent() ?? .sdkUnknown("")
-        value.associationData = try reader["associationData"].readIfPresent(with: WisdomClientTypes.AssistantAssociationOutputData.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WisdomClientTypes.AssistantSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.AssistantSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.AssistantSummary()
-        value.assistantId = try reader["assistantId"].readIfPresent() ?? ""
-        value.assistantArn = try reader["assistantArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        var value = WisdomClientTypes.ImportJobData()
+        value.importJobId = try reader["importJobId"].readIfPresent() ?? ""
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
+        value.uploadId = try reader["uploadId"].readIfPresent() ?? ""
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
+        value.importJobType = try reader["importJobType"].readIfPresent() ?? .sdkUnknown("")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.description = try reader["description"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.serverSideEncryptionConfiguration = try reader["serverSideEncryptionConfiguration"].readIfPresent(with: WisdomClientTypes.ServerSideEncryptionConfiguration.read(from:))
-        value.integrationConfiguration = try reader["integrationConfiguration"].readIfPresent(with: WisdomClientTypes.AssistantIntegrationConfiguration.read(from:))
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.failedRecordReport = try reader["failedRecordReport"].readIfPresent()
+        value.urlExpiry = try reader["urlExpiry"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.externalSourceConfiguration = try reader["externalSourceConfiguration"].readIfPresent(with: WisdomClientTypes.ExternalSourceConfiguration.read(from:))
         return value
     }
 }
@@ -6682,6 +6370,37 @@ extension WisdomClientTypes.ImportJobSummary {
     }
 }
 
+extension WisdomClientTypes.KnowledgeBaseAssociationData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.KnowledgeBaseAssociationData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.KnowledgeBaseAssociationData()
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent()
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent()
+        return value
+    }
+}
+
+extension WisdomClientTypes.KnowledgeBaseData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.KnowledgeBaseData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.KnowledgeBaseData()
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.knowledgeBaseType = try reader["knowledgeBaseType"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.lastContentModificationTime = try reader["lastContentModificationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sourceConfiguration = try reader["sourceConfiguration"].readIfPresent(with: WisdomClientTypes.SourceConfiguration.read(from:))
+        value.renderingConfiguration = try reader["renderingConfiguration"].readIfPresent(with: WisdomClientTypes.RenderingConfiguration.read(from:))
+        value.serverSideEncryptionConfiguration = try reader["serverSideEncryptionConfiguration"].readIfPresent(with: WisdomClientTypes.ServerSideEncryptionConfiguration.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension WisdomClientTypes.KnowledgeBaseSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.KnowledgeBaseSummary {
@@ -6701,29 +6420,6 @@ extension WisdomClientTypes.KnowledgeBaseSummary {
     }
 }
 
-extension WisdomClientTypes.QuickResponseSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.QuickResponseSummary()
-        value.quickResponseArn = try reader["quickResponseArn"].readIfPresent() ?? ""
-        value.quickResponseId = try reader["quickResponseId"].readIfPresent() ?? ""
-        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.contentType = try reader["contentType"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.description = try reader["description"].readIfPresent()
-        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
-        value.isActive = try reader["isActive"].readIfPresent()
-        value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
 extension WisdomClientTypes.NotifyRecommendationsReceivedError {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.NotifyRecommendationsReceivedError {
@@ -6735,15 +6431,120 @@ extension WisdomClientTypes.NotifyRecommendationsReceivedError {
     }
 }
 
-extension WisdomClientTypes.ResultData {
+extension WisdomClientTypes.QueryRecommendationTriggerData {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ResultData {
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QueryRecommendationTriggerData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WisdomClientTypes.ResultData()
-        value.resultId = try reader["resultId"].readIfPresent() ?? ""
-        value.document = try reader["document"].readIfPresent(with: WisdomClientTypes.Document.read(from:))
-        value.relevanceScore = try reader["relevanceScore"].readIfPresent() ?? 0
+        var value = WisdomClientTypes.QueryRecommendationTriggerData()
+        value.text = try reader["text"].readIfPresent()
         return value
+    }
+}
+
+extension WisdomClientTypes.QuickResponseContentProvider {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseContentProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "content":
+                return .content(try reader["content"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension WisdomClientTypes.QuickResponseContents {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseContents {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.QuickResponseContents()
+        value.plainText = try reader["plainText"].readIfPresent(with: WisdomClientTypes.QuickResponseContentProvider.read(from:))
+        value.markdown = try reader["markdown"].readIfPresent(with: WisdomClientTypes.QuickResponseContentProvider.read(from:))
+        return value
+    }
+}
+
+extension WisdomClientTypes.QuickResponseData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.QuickResponseData()
+        value.quickResponseArn = try reader["quickResponseArn"].readIfPresent() ?? ""
+        value.quickResponseId = try reader["quickResponseId"].readIfPresent() ?? ""
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.contentType = try reader["contentType"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.contents = try reader["contents"].readIfPresent(with: WisdomClientTypes.QuickResponseContents.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.groupingConfiguration = try reader["groupingConfiguration"].readIfPresent(with: WisdomClientTypes.GroupingConfiguration.read(from:))
+        value.shortcutKey = try reader["shortcutKey"].readIfPresent()
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.isActive = try reader["isActive"].readIfPresent()
+        value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.language = try reader["language"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension WisdomClientTypes.QuickResponseDataProvider {
+
+    static func write(value: WisdomClientTypes.QuickResponseDataProvider?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .content(content):
+                try writer["content"].write(content)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension WisdomClientTypes.QuickResponseFilterField {
+
+    static func write(value: WisdomClientTypes.QuickResponseFilterField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["includeNoExistence"].write(value.includeNoExistence)
+        try writer["name"].write(value.name)
+        try writer["operator"].write(value.`operator`)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension WisdomClientTypes.QuickResponseOrderField {
+
+    static func write(value: WisdomClientTypes.QuickResponseOrderField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["order"].write(value.order)
+    }
+}
+
+extension WisdomClientTypes.QuickResponseQueryField {
+
+    static func write(value: WisdomClientTypes.QuickResponseQueryField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowFuzziness"].write(value.allowFuzziness)
+        try writer["name"].write(value.name)
+        try writer["operator"].write(value.`operator`)
+        try writer["priority"].write(value.priority)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension WisdomClientTypes.QuickResponseSearchExpression {
+
+    static func write(value: WisdomClientTypes.QuickResponseSearchExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: WisdomClientTypes.QuickResponseFilterField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["orderOnField"].write(value.orderOnField, with: WisdomClientTypes.QuickResponseOrderField.write(value:to:))
+        try writer["queries"].writeList(value.queries, memberWritingClosure: WisdomClientTypes.QuickResponseQueryField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -6776,6 +6577,146 @@ extension WisdomClientTypes.QuickResponseSearchResultData {
     }
 }
 
+extension WisdomClientTypes.QuickResponseSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.QuickResponseSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.QuickResponseSummary()
+        value.quickResponseArn = try reader["quickResponseArn"].readIfPresent() ?? ""
+        value.quickResponseId = try reader["quickResponseId"].readIfPresent() ?? ""
+        value.knowledgeBaseArn = try reader["knowledgeBaseArn"].readIfPresent() ?? ""
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.contentType = try reader["contentType"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.createdTime = try reader["createdTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedTime = try reader["lastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.isActive = try reader["isActive"].readIfPresent()
+        value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension WisdomClientTypes.RecommendationData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RecommendationData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.RecommendationData()
+        value.recommendationId = try reader["recommendationId"].readIfPresent() ?? ""
+        value.document = try reader["document"].readIfPresent(with: WisdomClientTypes.Document.read(from:))
+        value.relevanceScore = try reader["relevanceScore"].readIfPresent() ?? 0
+        value.relevanceLevel = try reader["relevanceLevel"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension WisdomClientTypes.RecommendationTrigger {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RecommendationTrigger {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.RecommendationTrigger()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
+        value.data = try reader["data"].readIfPresent(with: WisdomClientTypes.RecommendationTriggerData.read(from:))
+        value.recommendationIds = try reader["recommendationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension WisdomClientTypes.RecommendationTriggerData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RecommendationTriggerData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "query":
+                return .query(try reader["query"].read(with: WisdomClientTypes.QueryRecommendationTriggerData.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension WisdomClientTypes.RenderingConfiguration {
+
+    static func write(value: WisdomClientTypes.RenderingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["templateUri"].write(value.templateUri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.RenderingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.RenderingConfiguration()
+        value.templateUri = try reader["templateUri"].readIfPresent()
+        return value
+    }
+}
+
+extension WisdomClientTypes.ResultData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ResultData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.ResultData()
+        value.resultId = try reader["resultId"].readIfPresent() ?? ""
+        value.document = try reader["document"].readIfPresent(with: WisdomClientTypes.Document.read(from:))
+        value.relevanceScore = try reader["relevanceScore"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension WisdomClientTypes.SearchExpression {
+
+    static func write(value: WisdomClientTypes.SearchExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: WisdomClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension WisdomClientTypes.ServerSideEncryptionConfiguration {
+
+    static func write(value: WisdomClientTypes.ServerSideEncryptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.ServerSideEncryptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.ServerSideEncryptionConfiguration()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension WisdomClientTypes.SessionData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SessionData {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.SessionData()
+        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.integrationConfiguration = try reader["integrationConfiguration"].readIfPresent(with: WisdomClientTypes.SessionIntegrationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension WisdomClientTypes.SessionIntegrationConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SessionIntegrationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WisdomClientTypes.SessionIntegrationConfiguration()
+        value.topicIntegrationArn = try reader["topicIntegrationArn"].readIfPresent()
+        return value
+    }
+}
+
 extension WisdomClientTypes.SessionSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SessionSummary {
@@ -6789,89 +6730,27 @@ extension WisdomClientTypes.SessionSummary {
     }
 }
 
-extension WisdomClientTypes.AssistantAssociationInputData {
+extension WisdomClientTypes.SourceConfiguration {
 
-    static func write(value: WisdomClientTypes.AssistantAssociationInputData?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: WisdomClientTypes.SourceConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .knowledgebaseid(knowledgebaseid):
-                try writer["knowledgeBaseId"].write(knowledgebaseid)
+            case let .appintegrations(appintegrations):
+                try writer["appIntegrations"].write(appintegrations, with: WisdomClientTypes.AppIntegrationsConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
-}
 
-extension WisdomClientTypes.QuickResponseDataProvider {
-
-    static func write(value: WisdomClientTypes.QuickResponseDataProvider?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .content(content):
-                try writer["content"].write(content)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
+    static func read(from reader: SmithyJSON.Reader) throws -> WisdomClientTypes.SourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "appIntegrations":
+                return .appintegrations(try reader["appIntegrations"].read(with: WisdomClientTypes.AppIntegrationsConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
         }
-    }
-}
-
-extension WisdomClientTypes.SearchExpression {
-
-    static func write(value: WisdomClientTypes.SearchExpression?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filters"].writeList(value.filters, memberWritingClosure: WisdomClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension WisdomClientTypes.Filter {
-
-    static func write(value: WisdomClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["field"].write(value.field)
-        try writer["operator"].write(value.`operator`)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension WisdomClientTypes.QuickResponseSearchExpression {
-
-    static func write(value: WisdomClientTypes.QuickResponseSearchExpression?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filters"].writeList(value.filters, memberWritingClosure: WisdomClientTypes.QuickResponseFilterField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["orderOnField"].write(value.orderOnField, with: WisdomClientTypes.QuickResponseOrderField.write(value:to:))
-        try writer["queries"].writeList(value.queries, memberWritingClosure: WisdomClientTypes.QuickResponseQueryField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension WisdomClientTypes.QuickResponseOrderField {
-
-    static func write(value: WisdomClientTypes.QuickResponseOrderField?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["order"].write(value.order)
-    }
-}
-
-extension WisdomClientTypes.QuickResponseFilterField {
-
-    static func write(value: WisdomClientTypes.QuickResponseFilterField?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["includeNoExistence"].write(value.includeNoExistence)
-        try writer["name"].write(value.name)
-        try writer["operator"].write(value.`operator`)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension WisdomClientTypes.QuickResponseQueryField {
-
-    static func write(value: WisdomClientTypes.QuickResponseQueryField?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowFuzziness"].write(value.allowFuzziness)
-        try writer["name"].write(value.name)
-        try writer["operator"].write(value.`operator`)
-        try writer["priority"].write(value.priority)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 

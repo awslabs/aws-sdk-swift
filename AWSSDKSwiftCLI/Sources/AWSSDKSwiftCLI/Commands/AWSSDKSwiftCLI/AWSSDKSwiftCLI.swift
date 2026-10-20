@@ -9,16 +9,18 @@ import ArgumentParser
 
 @main
 struct AWSSDKSwiftCLI: ParsableCommand {
-    static var configuration = CommandConfiguration(
+    static let configuration = CommandConfiguration(
         commandName: "AWSSDKSwiftCLI",
         abstract: "CLI for managing the AWS SDK for Swift",
         subcommands: [
             GeneratePackageManifestCommand.self,
             PrepareReleaseCommand.self,
             SyncClientRuntimeVersionCommand.self,
-            TestAWSSDKCommand.self,
             GenerateDocIndexCommand.self,
-            GenerateSmokeTestsPackageManifestCommand.self
+            GenerateSmokeTestsPackageManifestCommand.self,
+            GeneratePartitionsCommand.self,
+            GeneratePackageVersionCommand.self,
+            GenerateCodeExampleLinksCommand.self,
         ]
     )
 }

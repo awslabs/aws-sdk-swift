@@ -20,16 +20,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -39,47 +39,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The requested operation conflicts with the current state of a service resource associated with the request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This exception occurs when there is an internal failure in the Amazon Connect service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -89,47 +63,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The number of attachments per contact exceeds the quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -139,22 +87,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by Amazon Connect.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -164,14 +111,83 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct CancelParticipantAuthenticationInput: Swift.Sendable {
+    /// The authentication token associated with the participant's connection.
+    /// This member is required.
+    public var connectionToken: Swift.String?
+    /// The sessionId provided in the authenticationInitiated event.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        connectionToken: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.connectionToken = connectionToken
+        self.sessionId = sessionId
+    }
+}
+
+public struct CancelParticipantAuthenticationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// The requested operation conflicts with the current state of a service resource associated with the request.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The number of attachments per contact exceeds the quota.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
         self.properties.message = message
     }
 }
@@ -191,8 +207,7 @@ public struct CompleteAttachmentUploadInput: Swift.Sendable {
         attachmentIds: [Swift.String]? = nil,
         clientToken: Swift.String? = nil,
         connectionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentIds = attachmentIds
         self.clientToken = clientToken
         self.connectionToken = connectionToken
@@ -208,12 +223,14 @@ extension ConnectParticipantClientTypes {
 
     public enum ConnectionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case connectionCredentials
+        case webrtcConnection
         case websocket
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ConnectionType] {
             return [
                 .connectionCredentials,
+                .webrtcConnection,
                 .websocket
             ]
         }
@@ -226,6 +243,7 @@ extension ConnectParticipantClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .connectionCredentials: return "CONNECTION_CREDENTIALS"
+            case .webrtcConnection: return "WEBRTC_CONNECTION"
             case .websocket: return "WEBSOCKET"
             case let .sdkUnknown(s): return s
             }
@@ -246,8 +264,7 @@ public struct CreateParticipantConnectionInput: Swift.Sendable {
         connectParticipant: Swift.Bool? = nil,
         participantToken: Swift.String? = nil,
         type: [ConnectParticipantClientTypes.ConnectionType]? = nil
-    )
-    {
+    ) {
         self.connectParticipant = connectParticipant
         self.participantToken = participantToken
         self.type = type
@@ -266,10 +283,161 @@ extension ConnectParticipantClientTypes {
         public init(
             connectionToken: Swift.String? = nil,
             expiry: Swift.String? = nil
-        )
-        {
+        ) {
             self.connectionToken = connectionToken
             self.expiry = expiry
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// The attendee information, including attendee ID and join token.
+    public struct Attendee: Swift.Sendable {
+        /// The Amazon Chime SDK attendee ID.
+        public var attendeeId: Swift.String?
+        /// The join token used by the Amazon Chime SDK attendee.
+        public var joinToken: Swift.String?
+
+        public init(
+            attendeeId: Swift.String? = nil,
+            joinToken: Swift.String? = nil
+        ) {
+            self.attendeeId = attendeeId
+            self.joinToken = joinToken
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes.Attendee: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Attendee(attendeeId: \(Swift.String(describing: attendeeId)), joinToken: \"CONTENT_REDACTED\")"}
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// A set of endpoints used by clients to connect to the media service group for an Amazon Chime SDK meeting.
+    public struct WebRTCMediaPlacement: Swift.Sendable {
+        /// The audio fallback URL.
+        public var audioFallbackUrl: Swift.String?
+        /// The audio host URL.
+        public var audioHostUrl: Swift.String?
+        /// The event ingestion URL to which you send client meeting events.
+        public var eventIngestionUrl: Swift.String?
+        /// The signaling URL.
+        public var signalingUrl: Swift.String?
+
+        public init(
+            audioFallbackUrl: Swift.String? = nil,
+            audioHostUrl: Swift.String? = nil,
+            eventIngestionUrl: Swift.String? = nil,
+            signalingUrl: Swift.String? = nil
+        ) {
+            self.audioFallbackUrl = audioFallbackUrl
+            self.audioHostUrl = audioHostUrl
+            self.eventIngestionUrl = eventIngestionUrl
+            self.signalingUrl = signalingUrl
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    public enum MeetingFeatureStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case unavailable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MeetingFeatureStatus] {
+            return [
+                .available,
+                .unavailable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .unavailable: return "UNAVAILABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// Has audio-specific configurations as the operating parameter for Echo Reduction.
+    public struct AudioFeatures: Swift.Sendable {
+        /// Makes echo reduction available to clients who connect to the meeting.
+        public var echoReduction: ConnectParticipantClientTypes.MeetingFeatureStatus?
+
+        public init(
+            echoReduction: ConnectParticipantClientTypes.MeetingFeatureStatus? = nil
+        ) {
+            self.echoReduction = echoReduction
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// The configuration settings of the features available to a meeting.
+    public struct MeetingFeaturesConfiguration: Swift.Sendable {
+        /// The configuration settings for the audio features available to a meeting.
+        public var audio: ConnectParticipantClientTypes.AudioFeatures?
+
+        public init(
+            audio: ConnectParticipantClientTypes.AudioFeatures? = nil
+        ) {
+            self.audio = audio
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// A meeting created using the Amazon Chime SDK.
+    public struct WebRTCMeeting: Swift.Sendable {
+        /// The media placement for the meeting.
+        public var mediaPlacement: ConnectParticipantClientTypes.WebRTCMediaPlacement?
+        /// The configuration settings of the features available to a meeting.
+        public var meetingFeatures: ConnectParticipantClientTypes.MeetingFeaturesConfiguration?
+        /// The Amazon Chime SDK meeting ID.
+        public var meetingId: Swift.String?
+
+        public init(
+            mediaPlacement: ConnectParticipantClientTypes.WebRTCMediaPlacement? = nil,
+            meetingFeatures: ConnectParticipantClientTypes.MeetingFeaturesConfiguration? = nil,
+            meetingId: Swift.String? = nil
+        ) {
+            self.mediaPlacement = mediaPlacement
+            self.meetingFeatures = meetingFeatures
+            self.meetingId = meetingId
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// Creates the participant’s WebRTC connection data required for the client application (mobile or web) to connect to the call.
+    public struct WebRTCConnection: Swift.Sendable {
+        /// The attendee information, including attendee ID and join token.
+        public var attendee: ConnectParticipantClientTypes.Attendee?
+        /// A meeting created using the Amazon Chime SDK.
+        public var meeting: ConnectParticipantClientTypes.WebRTCMeeting?
+
+        public init(
+            attendee: ConnectParticipantClientTypes.Attendee? = nil,
+            meeting: ConnectParticipantClientTypes.WebRTCMeeting? = nil
+        ) {
+            self.attendee = attendee
+            self.meeting = meeting
         }
     }
 }
@@ -286,8 +454,7 @@ extension ConnectParticipantClientTypes {
         public init(
             connectionExpiry: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.connectionExpiry = connectionExpiry
             self.url = url
         }
@@ -297,15 +464,18 @@ extension ConnectParticipantClientTypes {
 public struct CreateParticipantConnectionOutput: Swift.Sendable {
     /// Creates the participant's connection credentials. The authentication token associated with the participant's connection.
     public var connectionCredentials: ConnectParticipantClientTypes.ConnectionCredentials?
+    /// Creates the participant's WebRTC connection data required for the client application (mobile application or website) to connect to the call.
+    public var webRTCConnection: ConnectParticipantClientTypes.WebRTCConnection?
     /// Creates the participant's websocket connection.
     public var websocket: ConnectParticipantClientTypes.Websocket?
 
     public init(
         connectionCredentials: ConnectParticipantClientTypes.ConnectionCredentials? = nil,
+        webRTCConnection: ConnectParticipantClientTypes.WebRTCConnection? = nil,
         websocket: ConnectParticipantClientTypes.Websocket? = nil
-    )
-    {
+    ) {
         self.connectionCredentials = connectionCredentials
+        self.webRTCConnection = webRTCConnection
         self.websocket = websocket
     }
 }
@@ -358,13 +528,13 @@ extension ConnectParticipantClientTypes {
 }
 
 /// The resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the resource.
         public internal(set) var resourceId: Swift.String? = nil
-        /// The type of Amazon Connect resource.
+        /// The type of Connect Customer resource.
         public internal(set) var resourceType: ConnectParticipantClientTypes.ResourceType? = nil
     }
 
@@ -373,16 +543,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: ConnectParticipantClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -400,8 +569,7 @@ public struct DescribeViewInput: Swift.Sendable {
     public init(
         connectionToken: Swift.String? = nil,
         viewToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionToken = connectionToken
         self.viewToken = viewToken
     }
@@ -422,8 +590,7 @@ extension ConnectParticipantClientTypes {
             actions: [Swift.String]? = nil,
             inputSchema: Swift.String? = nil,
             template: Swift.String? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.inputSchema = inputSchema
             self.template = template
@@ -457,8 +624,7 @@ extension ConnectParticipantClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.content = content
             self.id = id
@@ -479,8 +645,7 @@ public struct DescribeViewOutput: Swift.Sendable {
 
     public init(
         view: ConnectParticipantClientTypes.View? = nil
-    )
-    {
+    ) {
         self.view = view
     }
 }
@@ -495,8 +660,7 @@ public struct DisconnectParticipantInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         connectionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectionToken = connectionToken
     }
@@ -514,30 +678,70 @@ public struct GetAttachmentInput: Swift.Sendable {
     /// The authentication token associated with the participant's connection.
     /// This member is required.
     public var connectionToken: Swift.String?
+    /// The expiration time of the URL in ISO timestamp. It's specified in ISO 8601 format: yyyy-MM-ddThh:mm:ss.SSSZ. For example, 2019-11-08T02:41:28.172Z.
+    public var urlExpiryInSeconds: Swift.Int?
 
     public init(
         attachmentId: Swift.String? = nil,
-        connectionToken: Swift.String? = nil
-    )
-    {
+        connectionToken: Swift.String? = nil,
+        urlExpiryInSeconds: Swift.Int? = nil
+    ) {
         self.attachmentId = attachmentId
         self.connectionToken = connectionToken
+        self.urlExpiryInSeconds = urlExpiryInSeconds
     }
 }
 
 public struct GetAttachmentOutput: Swift.Sendable {
+    /// The size of the attachment in bytes.
+    /// This member is required.
+    public var attachmentSizeInBytes: Swift.Int?
     /// This is the pre-signed URL that can be used for uploading the file to Amazon S3 when used in response to [StartAttachmentUpload](https://docs.aws.amazon.com/connect-participant/latest/APIReference/API_StartAttachmentUpload.html).
     public var url: Swift.String?
     /// The expiration time of the URL in ISO timestamp. It's specified in ISO 8601 format: yyyy-MM-ddThh:mm:ss.SSSZ. For example, 2019-11-08T02:41:28.172Z.
     public var urlExpiry: Swift.String?
 
     public init(
+        attachmentSizeInBytes: Swift.Int? = nil,
         url: Swift.String? = nil,
         urlExpiry: Swift.String? = nil
-    )
-    {
+    ) {
+        self.attachmentSizeInBytes = attachmentSizeInBytes
         self.url = url
         self.urlExpiry = urlExpiry
+    }
+}
+
+public struct GetAuthenticationUrlInput: Swift.Sendable {
+    /// The authentication token associated with the participant's connection.
+    /// This member is required.
+    public var connectionToken: Swift.String?
+    /// The URL where the customer will be redirected after Amazon Cognito authorizes the user.
+    /// This member is required.
+    public var redirectUri: Swift.String?
+    /// The sessionId provided in the authenticationInitiated event.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        connectionToken: Swift.String? = nil,
+        redirectUri: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.connectionToken = connectionToken
+        self.redirectUri = redirectUri
+        self.sessionId = sessionId
+    }
+}
+
+public struct GetAuthenticationUrlOutput: Swift.Sendable {
+    /// The URL where the customer will sign in to the identity provider. This URL contains the authorize endpoint for the Cognito UserPool used in the authentication.
+    public var authenticationUrl: Swift.String?
+
+    public init(
+        authenticationUrl: Swift.String? = nil
+    ) {
+        self.authenticationUrl = authenticationUrl
     }
 }
 
@@ -614,8 +818,7 @@ extension ConnectParticipantClientTypes {
             absoluteTime: Swift.String? = nil,
             id: Swift.String? = nil,
             mostRecent: Swift.Int = 0
-        )
-        {
+        ) {
             self.absoluteTime = absoluteTime
             self.id = id
             self.mostRecent = mostRecent
@@ -643,13 +846,12 @@ public struct GetTranscriptInput: Swift.Sendable {
     public init(
         connectionToken: Swift.String? = nil,
         contactId: Swift.String? = nil,
-        maxResults: Swift.Int? = 0,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         scanDirection: ConnectParticipantClientTypes.ScanDirection? = nil,
         sortOrder: ConnectParticipantClientTypes.SortKey? = nil,
         startPosition: ConnectParticipantClientTypes.StartPosition? = nil
-    )
-    {
+    ) {
         self.connectionToken = connectionToken
         self.contactId = contactId
         self.maxResults = maxResults
@@ -710,12 +912,43 @@ extension ConnectParticipantClientTypes {
             attachmentName: Swift.String? = nil,
             contentType: Swift.String? = nil,
             status: ConnectParticipantClientTypes.ArtifactStatus? = nil
-        )
-        {
+        ) {
             self.attachmentId = attachmentId
             self.attachmentName = attachmentName
             self.contentType = contentType
             self.status = status
+        }
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    public enum MessageProcessingStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case processing
+        case rejected
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MessageProcessingStatus] {
+            return [
+                .failed,
+                .processing,
+                .rejected
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .processing: return "PROCESSING"
+            case .rejected: return "REJECTED"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -735,8 +968,7 @@ extension ConnectParticipantClientTypes {
             deliveredTimestamp: Swift.String? = nil,
             readTimestamp: Swift.String? = nil,
             recipientParticipantId: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveredTimestamp = deliveredTimestamp
             self.readTimestamp = readTimestamp
             self.recipientParticipantId = recipientParticipantId
@@ -750,15 +982,18 @@ extension ConnectParticipantClientTypes {
     public struct MessageMetadata: Swift.Sendable {
         /// The identifier of the message that contains the metadata information.
         public var messageId: Swift.String?
+        /// The status of Message Processing for the message.
+        public var messageProcessingStatus: ConnectParticipantClientTypes.MessageProcessingStatus?
         /// The list of receipt information for a message for different recipients.
         public var receipts: [ConnectParticipantClientTypes.Receipt]?
 
         public init(
             messageId: Swift.String? = nil,
+            messageProcessingStatus: ConnectParticipantClientTypes.MessageProcessingStatus? = nil,
             receipts: [ConnectParticipantClientTypes.Receipt]? = nil
-        )
-        {
+        ) {
             self.messageId = messageId
+            self.messageProcessingStatus = messageProcessingStatus
             self.receipts = receipts
         }
     }
@@ -903,8 +1138,7 @@ extension ConnectParticipantClientTypes {
             participantRole: ConnectParticipantClientTypes.ParticipantRole? = nil,
             relatedContactId: Swift.String? = nil,
             type: ConnectParticipantClientTypes.ChatItemType? = nil
-        )
-        {
+        ) {
             self.absoluteTime = absoluteTime
             self.attachments = attachments
             self.contactId = contactId
@@ -933,8 +1167,7 @@ public struct GetTranscriptOutput: Swift.Sendable {
         initialContactId: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         transcript: [ConnectParticipantClientTypes.Item]? = nil
-    )
-    {
+    ) {
         self.initialContactId = initialContactId
         self.nextToken = nextToken
         self.transcript = transcript
@@ -953,7 +1186,7 @@ public struct SendEventInput: Swift.Sendable {
     ///
     /// * application/vnd.amazonaws.connect.event.typing
     ///
-    /// * application/vnd.amazonaws.connect.event.connection.acknowledged (will be deprecated on December 31, 2024)
+    /// * application/vnd.amazonaws.connect.event.connection.acknowledged (is no longer maintained since December 31, 2024)
     ///
     /// * application/vnd.amazonaws.connect.event.message.delivered
     ///
@@ -966,8 +1199,7 @@ public struct SendEventInput: Swift.Sendable {
         connectionToken: Swift.String? = nil,
         content: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectionToken = connectionToken
         self.content = content
@@ -984,8 +1216,7 @@ public struct SendEventOutput: Swift.Sendable {
     public init(
         absoluteTime: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.absoluteTime = absoluteTime
         self.id = id
     }
@@ -1006,7 +1237,7 @@ public struct SendMessageInput: Swift.Sendable {
     /// * For application/vnd.amazonaws.connect.message.interactive.response, the Length Constraints are Minimum of 1, Maximum of 12288.
     /// This member is required.
     public var content: Swift.String?
-    /// The type of the content. Supported types are text/plain, text/markdown, application/json, and application/vnd.amazonaws.connect.message.interactive.response.
+    /// The type of the content. Possible types are text/plain, text/markdown, application/json, and application/vnd.amazonaws.connect.message.interactive.response. Supported types on the contact are configured through SupportedMessagingContentTypes on [StartChatContact](https://docs.aws.amazon.com/connect/latest/APIReference/API_StartChatContact.html) and [StartOutboundChatContact](https://docs.aws.amazon.com/connect/latest/APIReference/API_StartOutboundChatContact.html). For Apple Messages for Business, SMS, and WhatsApp Business Messaging contacts, only text/plain is supported.
     /// This member is required.
     public var contentType: Swift.String?
 
@@ -1015,12 +1246,26 @@ public struct SendMessageInput: Swift.Sendable {
         connectionToken: Swift.String? = nil,
         content: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectionToken = connectionToken
         self.content = content
         self.contentType = contentType
+    }
+}
+
+extension ConnectParticipantClientTypes {
+
+    /// Contains metadata for chat messages.
+    public struct MessageProcessingMetadata: Swift.Sendable {
+        /// The status of Message Processing for the message.
+        public var messageProcessingStatus: ConnectParticipantClientTypes.MessageProcessingStatus?
+
+        public init(
+            messageProcessingStatus: ConnectParticipantClientTypes.MessageProcessingStatus? = nil
+        ) {
+            self.messageProcessingStatus = messageProcessingStatus
+        }
     }
 }
 
@@ -1029,14 +1274,17 @@ public struct SendMessageOutput: Swift.Sendable {
     public var absoluteTime: Swift.String?
     /// The ID of the message.
     public var id: Swift.String?
+    /// Contains metadata for the message.
+    public var messageMetadata: ConnectParticipantClientTypes.MessageProcessingMetadata?
 
     public init(
         absoluteTime: Swift.String? = nil,
-        id: Swift.String? = nil
-    )
-    {
+        id: Swift.String? = nil,
+        messageMetadata: ConnectParticipantClientTypes.MessageProcessingMetadata? = nil
+    ) {
         self.absoluteTime = absoluteTime
         self.id = id
+        self.messageMetadata = messageMetadata
     }
 }
 
@@ -1063,8 +1311,7 @@ public struct StartAttachmentUploadInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         connectionToken: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachmentName = attachmentName
         self.attachmentSizeInBytes = attachmentSizeInBytes
         self.clientToken = clientToken
@@ -1088,8 +1335,7 @@ extension ConnectParticipantClientTypes {
             headersToInclude: [Swift.String: Swift.String]? = nil,
             url: Swift.String? = nil,
             urlExpiry: Swift.String? = nil
-        )
-        {
+        ) {
             self.headersToInclude = headersToInclude
             self.url = url
             self.urlExpiry = urlExpiry
@@ -1100,16 +1346,33 @@ extension ConnectParticipantClientTypes {
 public struct StartAttachmentUploadOutput: Swift.Sendable {
     /// A unique identifier for the attachment.
     public var attachmentId: Swift.String?
-    /// Fields to be used while uploading the attachment.
+    /// The headers to be provided while uploading the file to the URL.
     public var uploadMetadata: ConnectParticipantClientTypes.UploadMetadata?
 
     public init(
         attachmentId: Swift.String? = nil,
         uploadMetadata: ConnectParticipantClientTypes.UploadMetadata? = nil
-    )
-    {
+    ) {
         self.attachmentId = attachmentId
         self.uploadMetadata = uploadMetadata
+    }
+}
+
+extension CancelParticipantAuthenticationInput {
+
+    static func urlPathProvider(_ value: CancelParticipantAuthenticationInput) -> Swift.String? {
+        return "/participant/cancel-authentication"
+    }
+}
+
+extension CancelParticipantAuthenticationInput {
+
+    static func headerProvider(_ value: CancelParticipantAuthenticationInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let connectionToken = value.connectionToken {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amz-Bearer", value: Swift.String(connectionToken)))
+        }
+        return items
     }
 }
 
@@ -1206,6 +1469,24 @@ extension GetAttachmentInput {
     }
 }
 
+extension GetAuthenticationUrlInput {
+
+    static func urlPathProvider(_ value: GetAuthenticationUrlInput) -> Swift.String? {
+        return "/participant/authentication-url"
+    }
+}
+
+extension GetAuthenticationUrlInput {
+
+    static func headerProvider(_ value: GetAuthenticationUrlInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let connectionToken = value.connectionToken {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amz-Bearer", value: Swift.String(connectionToken)))
+        }
+        return items
+    }
+}
+
 extension GetTranscriptInput {
 
     static func urlPathProvider(_ value: GetTranscriptInput) -> Swift.String? {
@@ -1278,6 +1559,14 @@ extension StartAttachmentUploadInput {
     }
 }
 
+extension CancelParticipantAuthenticationInput {
+
+    static func write(value: CancelParticipantAuthenticationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SessionId"].write(value.sessionId)
+    }
+}
+
 extension CompleteAttachmentUploadInput {
 
     static func write(value: CompleteAttachmentUploadInput?, to writer: SmithyJSON.Writer) throws {
@@ -1309,6 +1598,16 @@ extension GetAttachmentInput {
     static func write(value: GetAttachmentInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AttachmentId"].write(value.attachmentId)
+        try writer["UrlExpiryInSeconds"].write(value.urlExpiryInSeconds)
+    }
+}
+
+extension GetAuthenticationUrlInput {
+
+    static func write(value: GetAuthenticationUrlInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RedirectUri"].write(value.redirectUri)
+        try writer["SessionId"].write(value.sessionId)
     }
 }
 
@@ -1356,6 +1655,13 @@ extension StartAttachmentUploadInput {
     }
 }
 
+extension CancelParticipantAuthenticationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelParticipantAuthenticationOutput {
+        return CancelParticipantAuthenticationOutput()
+    }
+}
+
 extension CompleteAttachmentUploadOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CompleteAttachmentUploadOutput {
@@ -1371,6 +1677,7 @@ extension CreateParticipantConnectionOutput {
         let reader = responseReader
         var value = CreateParticipantConnectionOutput()
         value.connectionCredentials = try reader["ConnectionCredentials"].readIfPresent(with: ConnectParticipantClientTypes.ConnectionCredentials.read(from:))
+        value.webRTCConnection = try reader["WebRTCConnection"].readIfPresent(with: ConnectParticipantClientTypes.WebRTCConnection.read(from:))
         value.websocket = try reader["Websocket"].readIfPresent(with: ConnectParticipantClientTypes.Websocket.read(from:))
         return value
     }
@@ -1402,8 +1709,21 @@ extension GetAttachmentOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetAttachmentOutput()
+        value.attachmentSizeInBytes = try reader["AttachmentSizeInBytes"].readIfPresent()
         value.url = try reader["Url"].readIfPresent()
         value.urlExpiry = try reader["UrlExpiry"].readIfPresent()
+        return value
+    }
+}
+
+extension GetAuthenticationUrlOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAuthenticationUrlOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAuthenticationUrlOutput()
+        value.authenticationUrl = try reader["AuthenticationUrl"].readIfPresent()
         return value
     }
 }
@@ -1444,6 +1764,7 @@ extension SendMessageOutput {
         var value = SendMessageOutput()
         value.absoluteTime = try reader["AbsoluteTime"].readIfPresent()
         value.id = try reader["Id"].readIfPresent()
+        value.messageMetadata = try reader["MessageMetadata"].readIfPresent(with: ConnectParticipantClientTypes.MessageProcessingMetadata.read(from:))
         return value
     }
 }
@@ -1461,12 +1782,29 @@ extension StartAttachmentUploadOutput {
     }
 }
 
+enum CancelParticipantAuthenticationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CompleteAttachmentUploadOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1485,7 +1823,7 @@ enum CreateParticipantConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1502,7 +1840,7 @@ enum DescribeViewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1520,7 +1858,7 @@ enum DisconnectParticipantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1537,7 +1875,24 @@ enum GetAttachmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAuthenticationUrlOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1554,7 +1909,7 @@ enum GetTranscriptOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1571,7 +1926,7 @@ enum SendEventOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1589,7 +1944,7 @@ enum SendMessageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1606,7 +1961,7 @@ enum StartAttachmentUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1621,7 +1976,7 @@ enum StartAttachmentUploadOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -1632,35 +1987,9 @@ extension AccessDeniedException {
     }
 }
 
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -1671,22 +2000,9 @@ extension InternalServerException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -1697,9 +2013,48 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1712,13 +2067,36 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ConnectParticipantClientTypes.Websocket {
+extension ConnectParticipantClientTypes.AttachmentItem {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Websocket {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.AttachmentItem {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectParticipantClientTypes.Websocket()
-        value.url = try reader["Url"].readIfPresent()
-        value.connectionExpiry = try reader["ConnectionExpiry"].readIfPresent()
+        var value = ConnectParticipantClientTypes.AttachmentItem()
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.attachmentId = try reader["AttachmentId"].readIfPresent()
+        value.attachmentName = try reader["AttachmentName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.Attendee {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Attendee {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.Attendee()
+        value.attendeeId = try reader["AttendeeId"].readIfPresent()
+        value.joinToken = try reader["JoinToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.AudioFeatures {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.AudioFeatures {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.AudioFeatures()
+        value.echoReduction = try reader["EchoReduction"].readIfPresent()
         return value
     }
 }
@@ -1730,6 +2108,93 @@ extension ConnectParticipantClientTypes.ConnectionCredentials {
         var value = ConnectParticipantClientTypes.ConnectionCredentials()
         value.connectionToken = try reader["ConnectionToken"].readIfPresent()
         value.expiry = try reader["Expiry"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.Item {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Item {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.Item()
+        value.absoluteTime = try reader["AbsoluteTime"].readIfPresent()
+        value.content = try reader["Content"].readIfPresent()
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.participantId = try reader["ParticipantId"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.participantRole = try reader["ParticipantRole"].readIfPresent()
+        value.attachments = try reader["Attachments"].readListIfPresent(memberReadingClosure: ConnectParticipantClientTypes.AttachmentItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.messageMetadata = try reader["MessageMetadata"].readIfPresent(with: ConnectParticipantClientTypes.MessageMetadata.read(from:))
+        value.relatedContactId = try reader["RelatedContactId"].readIfPresent()
+        value.contactId = try reader["ContactId"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.MeetingFeaturesConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.MeetingFeaturesConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.MeetingFeaturesConfiguration()
+        value.audio = try reader["Audio"].readIfPresent(with: ConnectParticipantClientTypes.AudioFeatures.read(from:))
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.MessageMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.MessageMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.MessageMetadata()
+        value.messageId = try reader["MessageId"].readIfPresent()
+        value.receipts = try reader["Receipts"].readListIfPresent(memberReadingClosure: ConnectParticipantClientTypes.Receipt.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.messageProcessingStatus = try reader["MessageProcessingStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.MessageProcessingMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.MessageProcessingMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.MessageProcessingMetadata()
+        value.messageProcessingStatus = try reader["MessageProcessingStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.Receipt {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Receipt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.Receipt()
+        value.deliveredTimestamp = try reader["DeliveredTimestamp"].readIfPresent()
+        value.readTimestamp = try reader["ReadTimestamp"].readIfPresent()
+        value.recipientParticipantId = try reader["RecipientParticipantId"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectParticipantClientTypes.StartPosition {
+
+    static func write(value: ConnectParticipantClientTypes.StartPosition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AbsoluteTime"].write(value.absoluteTime)
+        try writer["Id"].write(value.id)
+        try writer["MostRecent"].write(value.mostRecent)
+    }
+}
+
+extension ConnectParticipantClientTypes.UploadMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.UploadMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectParticipantClientTypes.UploadMetadata()
+        value.url = try reader["Url"].readIfPresent()
+        value.urlExpiry = try reader["UrlExpiry"].readIfPresent()
+        value.headersToInclude = try reader["HeadersToInclude"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -1760,82 +2225,50 @@ extension ConnectParticipantClientTypes.ViewContent {
     }
 }
 
-extension ConnectParticipantClientTypes.Item {
+extension ConnectParticipantClientTypes.WebRTCConnection {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Item {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.WebRTCConnection {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectParticipantClientTypes.Item()
-        value.absoluteTime = try reader["AbsoluteTime"].readIfPresent()
-        value.content = try reader["Content"].readIfPresent()
-        value.contentType = try reader["ContentType"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.participantId = try reader["ParticipantId"].readIfPresent()
-        value.displayName = try reader["DisplayName"].readIfPresent()
-        value.participantRole = try reader["ParticipantRole"].readIfPresent()
-        value.attachments = try reader["Attachments"].readListIfPresent(memberReadingClosure: ConnectParticipantClientTypes.AttachmentItem.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.messageMetadata = try reader["MessageMetadata"].readIfPresent(with: ConnectParticipantClientTypes.MessageMetadata.read(from:))
-        value.relatedContactId = try reader["RelatedContactId"].readIfPresent()
-        value.contactId = try reader["ContactId"].readIfPresent()
+        var value = ConnectParticipantClientTypes.WebRTCConnection()
+        value.attendee = try reader["Attendee"].readIfPresent(with: ConnectParticipantClientTypes.Attendee.read(from:))
+        value.meeting = try reader["Meeting"].readIfPresent(with: ConnectParticipantClientTypes.WebRTCMeeting.read(from:))
         return value
     }
 }
 
-extension ConnectParticipantClientTypes.MessageMetadata {
+extension ConnectParticipantClientTypes.WebRTCMediaPlacement {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.MessageMetadata {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.WebRTCMediaPlacement {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectParticipantClientTypes.MessageMetadata()
-        value.messageId = try reader["MessageId"].readIfPresent()
-        value.receipts = try reader["Receipts"].readListIfPresent(memberReadingClosure: ConnectParticipantClientTypes.Receipt.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ConnectParticipantClientTypes.WebRTCMediaPlacement()
+        value.audioHostUrl = try reader["AudioHostUrl"].readIfPresent()
+        value.audioFallbackUrl = try reader["AudioFallbackUrl"].readIfPresent()
+        value.signalingUrl = try reader["SignalingUrl"].readIfPresent()
+        value.eventIngestionUrl = try reader["EventIngestionUrl"].readIfPresent()
         return value
     }
 }
 
-extension ConnectParticipantClientTypes.Receipt {
+extension ConnectParticipantClientTypes.WebRTCMeeting {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Receipt {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.WebRTCMeeting {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectParticipantClientTypes.Receipt()
-        value.deliveredTimestamp = try reader["DeliveredTimestamp"].readIfPresent()
-        value.readTimestamp = try reader["ReadTimestamp"].readIfPresent()
-        value.recipientParticipantId = try reader["RecipientParticipantId"].readIfPresent()
+        var value = ConnectParticipantClientTypes.WebRTCMeeting()
+        value.mediaPlacement = try reader["MediaPlacement"].readIfPresent(with: ConnectParticipantClientTypes.WebRTCMediaPlacement.read(from:))
+        value.meetingFeatures = try reader["MeetingFeatures"].readIfPresent(with: ConnectParticipantClientTypes.MeetingFeaturesConfiguration.read(from:))
+        value.meetingId = try reader["MeetingId"].readIfPresent()
         return value
     }
 }
 
-extension ConnectParticipantClientTypes.AttachmentItem {
+extension ConnectParticipantClientTypes.Websocket {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.AttachmentItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.Websocket {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectParticipantClientTypes.AttachmentItem()
-        value.contentType = try reader["ContentType"].readIfPresent()
-        value.attachmentId = try reader["AttachmentId"].readIfPresent()
-        value.attachmentName = try reader["AttachmentName"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension ConnectParticipantClientTypes.UploadMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectParticipantClientTypes.UploadMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectParticipantClientTypes.UploadMetadata()
+        var value = ConnectParticipantClientTypes.Websocket()
         value.url = try reader["Url"].readIfPresent()
-        value.urlExpiry = try reader["UrlExpiry"].readIfPresent()
-        value.headersToInclude = try reader["HeadersToInclude"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.connectionExpiry = try reader["ConnectionExpiry"].readIfPresent()
         return value
-    }
-}
-
-extension ConnectParticipantClientTypes.StartPosition {
-
-    static func write(value: ConnectParticipantClientTypes.StartPosition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AbsoluteTime"].write(value.absoluteTime)
-        try writer["Id"].write(value.id)
-        try writer["MostRecent"].write(value.mostRecent)
     }
 }
 

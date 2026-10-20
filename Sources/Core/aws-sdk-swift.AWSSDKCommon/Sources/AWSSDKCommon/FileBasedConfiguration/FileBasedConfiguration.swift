@@ -13,12 +13,7 @@
 public enum FileBasedConfigurationSectionType {
     case profile
     case ssoSession
-}
-
-@_spi(FileBasedConfig)
-public struct FileBasedConfigurationSources: Hashable {
-    let configPath: String
-    let credentialPath: String
+    case services
 }
 
 @_spi(FileBasedConfig)

@@ -23,15 +23,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
-/// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// You do not have sufficient permissions to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -40,21 +40,44 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 extension BraketClientTypes {
 
-    /// The container image used to create an Amazon Braket job.
+    /// Contains metadata about the quantum task action, including the action type and program statistics.
+    public struct ActionMetadata: Swift.Sendable {
+        /// The type of action associated with the quantum task.
+        /// This member is required.
+        public var actionType: Swift.String?
+        /// The number of executables in a program set. This is only available for a program set.
+        public var executableCount: Swift.Int?
+        /// The number of programs in a program set. This is only available for a program set.
+        public var programCount: Swift.Int?
+
+        public init(
+            actionType: Swift.String? = nil,
+            executableCount: Swift.Int? = nil,
+            programCount: Swift.Int? = nil
+        ) {
+            self.actionType = actionType
+            self.executableCount = executableCount
+            self.programCount = programCount
+        }
+    }
+}
+
+extension BraketClientTypes {
+
+    /// The container image used to create an Amazon Braket hybrid job.
     public struct ContainerImage: Swift.Sendable {
         /// The URI locating the container image.
         /// This member is required.
@@ -62,8 +85,7 @@ extension BraketClientTypes {
 
         public init(
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.uri = uri
         }
     }
@@ -100,14 +122,14 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Contains information about the Python scripts used for entry and by an Amazon Braket job.
+    /// Contains information about algorithm scripts used for the Amazon Braket hybrid job.
     public struct ScriptModeConfig: Swift.Sendable {
-        /// The type of compression used by the Python scripts for an Amazon Braket job.
+        /// The type of compression used to store the algorithm scripts in Amazon S3 storage.
         public var compressionType: BraketClientTypes.CompressionType?
-        /// The path to the Python script that serves as the entry point for an Amazon Braket job.
+        /// The entry point in the algorithm scripts from where the execution begins in the hybrid job.
         /// This member is required.
         public var entryPoint: Swift.String?
-        /// The URI that specifies the S3 path to the Python script module that contains the training script used by an Amazon Braket job.
+        /// The URI that specifies the S3 path to the algorithm scripts used by an Amazon Braket hybrid job.
         /// This member is required.
         public var s3Uri: Swift.String?
 
@@ -115,8 +137,7 @@ extension BraketClientTypes {
             compressionType: BraketClientTypes.CompressionType? = nil,
             entryPoint: Swift.String? = nil,
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.compressionType = compressionType
             self.entryPoint = entryPoint
             self.s3Uri = s3Uri
@@ -126,9 +147,9 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Defines the Amazon Braket job to be created. Specifies the container image the job uses and the paths to the Python scripts used for entry and training.
+    /// Defines the Amazon Braket hybrid job to be created. Specifies the container image the job uses and the paths to the Python scripts used for entry and training.
     public struct AlgorithmSpecification: Swift.Sendable {
-        /// The container image used to create an Amazon Braket job.
+        /// The container image used to create an Amazon Braket hybrid job.
         public var containerImage: BraketClientTypes.ContainerImage?
         /// Configures the paths to the Python scripts used for entry and training.
         public var scriptModeConfig: BraketClientTypes.ScriptModeConfig?
@@ -136,8 +157,7 @@ extension BraketClientTypes {
         public init(
             containerImage: BraketClientTypes.ContainerImage? = nil,
             scriptModeConfig: BraketClientTypes.ScriptModeConfig? = nil
-        )
-        {
+        ) {
             self.containerImage = containerImage
             self.scriptModeConfig = scriptModeConfig
         }
@@ -184,18 +204,17 @@ extension BraketClientTypes {
         public init(
             arn: Swift.String? = nil,
             type: BraketClientTypes.AssociationType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.type = type
         }
     }
 }
 
-/// The request processing has failed because of an unknown error, exception, or failure.
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request failed because of an unknown error.
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -204,22 +223,21 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -228,22 +246,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The throttling rate limit is met.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The API throttling rate limit is exceeded.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -252,23 +269,76 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension BraketClientTypes {
 
-    public struct Properties {
+    /// Contains information about validation failures that occurred during the processing of a program set in a quantum task.
+    public struct ProgramSetValidationFailure: Swift.Sendable {
+        /// A list of error messages describing the validation failures that occurred.
+        public var errors: [Swift.String]?
+        /// The index of the input within the program set that failed validation.
+        public var inputsIndex: Swift.Int?
+        /// The index of the program within the program set that failed validation.
+        /// This member is required.
+        public var programIndex: Swift.Int?
+
+        public init(
+            errors: [Swift.String]? = nil,
+            inputsIndex: Swift.Int? = nil,
+            programIndex: Swift.Int? = nil
+        ) {
+            self.errors = errors
+            self.inputsIndex = inputsIndex
+            self.programIndex = programIndex
+        }
+    }
+}
+
+extension BraketClientTypes {
+
+    public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case programSetValidationFailed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidationExceptionReason] {
+            return [
+                .programSetValidationFailed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .programSetValidationFailed: return "ProgramSetValidationFailed"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The input request failed to satisfy constraints expected by Amazon Braket.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
+        /// The validation failures in the program set submitted in the request.
+        public internal(set) var programSetValidationFailures: [BraketClientTypes.ProgramSetValidationFailure]? = nil
+        /// The reason for validation failure.
+        public internal(set) var reason: BraketClientTypes.ValidationExceptionReason? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -276,15 +346,18 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        programSetValidationFailures: [BraketClientTypes.ProgramSetValidationFailure]? = nil,
+        reason: BraketClientTypes.ValidationExceptionReason? = nil
+    ) {
         self.properties.message = message
+        self.properties.programSetValidationFailures = programSetValidationFailures
+        self.properties.reason = reason
     }
 }
 
@@ -295,8 +368,7 @@ public struct GetDeviceInput: Swift.Sendable {
 
     public init(
         deviceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceArn = deviceArn
     }
 }
@@ -361,14 +433,14 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Information about tasks and jobs queued on a device.
+    /// Information about quantum tasks and hybrid jobs queued on a device.
     public struct DeviceQueueInfo: Swift.Sendable {
         /// The name of the queue.
         /// This member is required.
         public var queue: BraketClientTypes.QueueName?
-        /// Optional. Specifies the priority of the queue. Tasks in a priority queue are processed before the tasks in a normal queue.
+        /// Optional. Specifies the priority of the queue. Quantum tasks in a priority queue are processed before the quantum tasks in a normal queue.
         public var queuePriority: BraketClientTypes.QueuePriority?
-        /// The number of jobs or tasks in the queue for a given device.
+        /// The number of hybrid jobs or quantum tasks in the queue for a given device.
         /// This member is required.
         public var queueSize: Swift.String?
 
@@ -376,8 +448,7 @@ extension BraketClientTypes {
             queue: BraketClientTypes.QueueName? = nil,
             queuePriority: BraketClientTypes.QueuePriority? = nil,
             queueSize: Swift.String? = nil
-        )
-        {
+        ) {
             self.queue = queue
             self.queuePriority = queuePriority
             self.queueSize = queueSize
@@ -456,7 +527,7 @@ public struct GetDeviceOutput: Swift.Sendable {
     /// The name of the device.
     /// This member is required.
     public var deviceName: Swift.String?
-    /// List of information about tasks and jobs queued on a device.
+    /// The number of quantum tasks and hybrid jobs currently queued on the device.
     public var deviceQueueInfo: [BraketClientTypes.DeviceQueueInfo]?
     /// The status of the device.
     /// This member is required.
@@ -476,8 +547,7 @@ public struct GetDeviceOutput: Swift.Sendable {
         deviceStatus: BraketClientTypes.DeviceStatus? = nil,
         deviceType: BraketClientTypes.DeviceType? = nil,
         providerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceArn = deviceArn
         self.deviceCapabilities = deviceCapabilities
         self.deviceName = deviceName
@@ -490,20 +560,19 @@ public struct GetDeviceOutput: Swift.Sendable {
 
 extension BraketClientTypes {
 
-    /// The filter to use for searching devices.
+    /// The filter used to search for devices.
     public struct SearchDevicesFilter: Swift.Sendable {
-        /// The name to use to filter results.
+        /// The name of the device parameter to filter based on. Only deviceArn filter name is currently supported.
         /// This member is required.
         public var name: Swift.String?
-        /// The values to use to filter results.
+        /// The values used to filter devices based on the filter name.
         /// This member is required.
         public var values: [Swift.String]?
 
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -511,20 +580,19 @@ extension BraketClientTypes {
 }
 
 public struct SearchDevicesInput: Swift.Sendable {
-    /// The filter values to use to search for a device.
+    /// Array of SearchDevicesFilter objects to use when searching for devices.
     /// This member is required.
     public var filters: [BraketClientTypes.SearchDevicesFilter]?
     /// The maximum number of results to return in the response.
     public var maxResults: Swift.Int?
-    /// A token used for pagination of results returned in the response. Use the token returned from the previous request continue results where the previous request ended.
+    /// A token used for pagination of results returned in the response. Use the token returned from the previous request to continue search where the previous request ended.
     public var nextToken: Swift.String?
 
     public init(
         filters: [BraketClientTypes.SearchDevicesFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -557,8 +625,7 @@ extension BraketClientTypes {
             deviceStatus: BraketClientTypes.DeviceStatus? = nil,
             deviceType: BraketClientTypes.DeviceType? = nil,
             providerName: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceArn = deviceArn
             self.deviceName = deviceName
             self.deviceStatus = deviceStatus
@@ -572,23 +639,22 @@ public struct SearchDevicesOutput: Swift.Sendable {
     /// An array of DeviceSummary objects for devices that match the specified filter values.
     /// This member is required.
     public var devices: [BraketClientTypes.DeviceSummary]?
-    /// A token used for pagination of results, or null if there are no additional results. Use the token value in a subsequent request to continue results where the previous request ended.
+    /// A token used for pagination of results, or null if there are no additional results. Use the token value in a subsequent request to continue search where the previous request ended.
     public var nextToken: Swift.String?
 
     public init(
         devices: [BraketClientTypes.DeviceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.devices = devices
         self.nextToken = nextToken
     }
 }
 
 /// An error occurred due to a conflict.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -597,27 +663,25 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 public struct CancelJobInput: Swift.Sendable {
-    /// The ARN of the Amazon Braket job to cancel.
+    /// The ARN of the Amazon Braket hybrid job to cancel.
     /// This member is required.
     public var jobArn: Swift.String?
 
     public init(
         jobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobArn = jobArn
     }
 }
@@ -652,7 +716,7 @@ extension BraketClientTypes {
 }
 
 public struct CancelJobOutput: Swift.Sendable {
-    /// The status of the job cancellation request.
+    /// The status of the hybrid job.
     /// This member is required.
     public var cancellationStatus: BraketClientTypes.CancellationStatus?
     /// The ARN of the Amazon Braket job.
@@ -662,17 +726,16 @@ public struct CancelJobOutput: Swift.Sendable {
     public init(
         cancellationStatus: BraketClientTypes.CancellationStatus? = nil,
         jobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.cancellationStatus = cancellationStatus
         self.jobArn = jobArn
     }
 }
 
 /// The specified device is currently offline.
-public struct DeviceOfflineException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeviceOfflineException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -681,22 +744,21 @@ public struct DeviceOfflineException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified device has been retired.
-public struct DeviceRetiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeviceRetiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -705,22 +767,21 @@ public struct DeviceRetiredException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request failed because a service quota is exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -729,33 +790,31 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 extension BraketClientTypes {
 
-    /// Contains information about the output locations for job checkpoint data.
+    /// Contains information about the output locations for hybrid job checkpoint data.
     public struct JobCheckpointConfig: Swift.Sendable {
-        /// (Optional) The local directory where checkpoints are written. The default directory is /opt/braket/checkpoints/.
+        /// (Optional) The local directory where checkpoint data is stored. The default directory is /opt/braket/checkpoints/.
         public var localPath: Swift.String?
-        /// Identifies the S3 path where you want Amazon Braket to store checkpoints. For example, s3://bucket-name/key-name-prefix.
+        /// Identifies the S3 path where you want Amazon Braket to store checkpoint data. For example, s3://bucket-name/key-name-prefix.
         /// This member is required.
         public var s3Uri: Swift.String?
 
         public init(
             localPath: Swift.String? = nil,
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.localPath = localPath
             self.s3Uri = s3Uri
         }
@@ -764,16 +823,15 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Configures the quantum processing units (QPUs) or simulator used to create and run an Amazon Braket job.
+    /// Configures the primary device used to create and run an Amazon Braket hybrid job.
     public struct DeviceConfig: Swift.Sendable {
-        /// The primary quantum processing unit (QPU) or simulator used to create and run an Amazon Braket job.
+        /// The primary device ARN used to create and run an Amazon Braket hybrid job.
         /// This member is required.
         public var device: Swift.String?
 
         public init(
             device: Swift.String? = nil
-        )
-        {
+        ) {
             self.device = device
         }
     }
@@ -781,7 +839,7 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Information about the data stored in Amazon S3 used by the Amazon Braket job.
+    /// Information about the Amazon S3 storage used by the Amazon Braket hybrid job.
     public struct S3DataSource: Swift.Sendable {
         /// Depending on the value specified for the S3DataType, identifies either a key name prefix or a manifest that locates the S3 data source.
         /// This member is required.
@@ -789,8 +847,7 @@ extension BraketClientTypes {
 
         public init(
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3Uri = s3Uri
         }
     }
@@ -798,16 +855,15 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Information about the source of the data used by the Amazon Braket job.
+    /// Information about the source of the input data used by the Amazon Braket hybrid job.
     public struct DataSource: Swift.Sendable {
-        /// Information about the data stored in Amazon S3 used by the Amazon Braket job.
+        /// Amazon S3 path of the input data used by the hybrid job.
         /// This member is required.
         public var s3DataSource: BraketClientTypes.S3DataSource?
 
         public init(
             s3DataSource: BraketClientTypes.S3DataSource? = nil
-        )
-        {
+        ) {
             self.s3DataSource = s3DataSource
         }
     }
@@ -817,12 +873,12 @@ extension BraketClientTypes {
 
     /// A list of parameters that specify the input channels, type of input data, and where it is located.
     public struct InputFileConfig: Swift.Sendable {
-        /// A named input source that an Amazon Braket job can consume.
+        /// A named input source that an Amazon Braket hybrid job can consume.
         /// This member is required.
         public var channelName: Swift.String?
         /// The MIME type of the data.
         public var contentType: Swift.String?
-        /// The location of the channel data.
+        /// The location of the input data.
         /// This member is required.
         public var dataSource: BraketClientTypes.DataSource?
 
@@ -830,8 +886,7 @@ extension BraketClientTypes {
             channelName: Swift.String? = nil,
             contentType: Swift.String? = nil,
             dataSource: BraketClientTypes.DataSource? = nil
-        )
-        {
+        ) {
             self.channelName = channelName
             self.contentType = contentType
             self.dataSource = dataSource
@@ -862,6 +917,22 @@ extension BraketClientTypes {
         case mlG4dn4xlarge
         case mlG4dn8xlarge
         case mlG4dnXlarge
+        case mlG6e12xlarge
+        case mlG6e16xlarge
+        case mlG6e24xlarge
+        case mlG6e2xlarge
+        case mlG6e48xlarge
+        case mlG6e4xlarge
+        case mlG6e8xlarge
+        case mlG6eXlarge
+        case mlG612xlarge
+        case mlG616xlarge
+        case mlG624xlarge
+        case mlG62xlarge
+        case mlG648xlarge
+        case mlG64xlarge
+        case mlG68xlarge
+        case mlG6Xlarge
         case mlM410xlarge
         case mlM416xlarge
         case mlM42xlarge
@@ -881,6 +952,9 @@ extension BraketClientTypes {
         case mlP32xlarge
         case mlP38xlarge
         case mlP4d24xlarge
+        case mlT32xlarge
+        case mlT3Large
+        case mlT3Xlarge
         case sdkUnknown(Swift.String)
 
         public static var allCases: [InstanceType] {
@@ -905,6 +979,22 @@ extension BraketClientTypes {
                 .mlG4dn4xlarge,
                 .mlG4dn8xlarge,
                 .mlG4dnXlarge,
+                .mlG6e12xlarge,
+                .mlG6e16xlarge,
+                .mlG6e24xlarge,
+                .mlG6e2xlarge,
+                .mlG6e48xlarge,
+                .mlG6e4xlarge,
+                .mlG6e8xlarge,
+                .mlG6eXlarge,
+                .mlG612xlarge,
+                .mlG616xlarge,
+                .mlG624xlarge,
+                .mlG62xlarge,
+                .mlG648xlarge,
+                .mlG64xlarge,
+                .mlG68xlarge,
+                .mlG6Xlarge,
                 .mlM410xlarge,
                 .mlM416xlarge,
                 .mlM42xlarge,
@@ -923,7 +1013,10 @@ extension BraketClientTypes {
                 .mlP316xlarge,
                 .mlP32xlarge,
                 .mlP38xlarge,
-                .mlP4d24xlarge
+                .mlP4d24xlarge,
+                .mlT32xlarge,
+                .mlT3Large,
+                .mlT3Xlarge
             ]
         }
 
@@ -954,6 +1047,22 @@ extension BraketClientTypes {
             case .mlG4dn4xlarge: return "ml.g4dn.4xlarge"
             case .mlG4dn8xlarge: return "ml.g4dn.8xlarge"
             case .mlG4dnXlarge: return "ml.g4dn.xlarge"
+            case .mlG6e12xlarge: return "ml.g6e.12xlarge"
+            case .mlG6e16xlarge: return "ml.g6e.16xlarge"
+            case .mlG6e24xlarge: return "ml.g6e.24xlarge"
+            case .mlG6e2xlarge: return "ml.g6e.2xlarge"
+            case .mlG6e48xlarge: return "ml.g6e.48xlarge"
+            case .mlG6e4xlarge: return "ml.g6e.4xlarge"
+            case .mlG6e8xlarge: return "ml.g6e.8xlarge"
+            case .mlG6eXlarge: return "ml.g6e.xlarge"
+            case .mlG612xlarge: return "ml.g6.12xlarge"
+            case .mlG616xlarge: return "ml.g6.16xlarge"
+            case .mlG624xlarge: return "ml.g6.24xlarge"
+            case .mlG62xlarge: return "ml.g6.2xlarge"
+            case .mlG648xlarge: return "ml.g6.48xlarge"
+            case .mlG64xlarge: return "ml.g6.4xlarge"
+            case .mlG68xlarge: return "ml.g6.8xlarge"
+            case .mlG6Xlarge: return "ml.g6.xlarge"
             case .mlM410xlarge: return "ml.m4.10xlarge"
             case .mlM416xlarge: return "ml.m4.16xlarge"
             case .mlM42xlarge: return "ml.m4.2xlarge"
@@ -973,6 +1082,9 @@ extension BraketClientTypes {
             case .mlP32xlarge: return "ml.p3.2xlarge"
             case .mlP38xlarge: return "ml.p3.8xlarge"
             case .mlP4d24xlarge: return "ml.p4d.24xlarge"
+            case .mlT32xlarge: return "ml.t3.2xlarge"
+            case .mlT3Large: return "ml.t3.large"
+            case .mlT3Xlarge: return "ml.t3.xlarge"
             case let .sdkUnknown(s): return s
             }
         }
@@ -983,12 +1095,12 @@ extension BraketClientTypes {
 
     /// Configures the resource instances to use while running the Amazon Braket hybrid job on Amazon Braket.
     public struct InstanceConfig: Swift.Sendable {
-        /// Configures the number of resource instances to use while running an Amazon Braket job on Amazon Braket. The default value is 1.
+        /// Configures the number of resource instances to use while running an Amazon Braket hybrid job on Amazon Braket. The default value is 1.
         public var instanceCount: Swift.Int?
-        /// Configures the type resource instances to use while running an Amazon Braket hybrid job.
+        /// Configures the type of resource instances to use while running an Amazon Braket hybrid job.
         /// This member is required.
         public var instanceType: BraketClientTypes.InstanceType?
-        /// The size of the storage volume, in GB, that user wants to provision.
+        /// The size of the storage volume, in GB, to provision.
         /// This member is required.
         public var volumeSizeInGb: Swift.Int?
 
@@ -996,8 +1108,7 @@ extension BraketClientTypes {
             instanceCount: Swift.Int? = nil,
             instanceType: BraketClientTypes.InstanceType? = nil,
             volumeSizeInGb: Swift.Int? = nil
-        )
-        {
+        ) {
             self.instanceCount = instanceCount
             self.instanceType = instanceType
             self.volumeSizeInGb = volumeSizeInGb
@@ -1007,19 +1118,18 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Specifies the path to the S3 location where you want to store job artifacts and the encryption key used to store them.
+    /// Specifies the path to the S3 location where you want to store hybrid job artifacts and the encryption key used to store them.
     public struct JobOutputDataConfig: Swift.Sendable {
-        /// The AWS Key Management Service (AWS KMS) key that Amazon Braket uses to encrypt the job training artifacts at rest using Amazon S3 server-side encryption.
+        /// The AWS Key Management Service (AWS KMS) key that Amazon Braket uses to encrypt the hybrid job training artifacts at rest using Amazon S3 server-side encryption.
         public var kmsKeyId: Swift.String?
-        /// Identifies the S3 path where you want Amazon Braket to store the job training artifacts. For example, s3://bucket-name/key-name-prefix.
+        /// Identifies the S3 path where you want Amazon Braket to store the hybrid job training artifacts. For example, s3://bucket-name/key-name-prefix.
         /// This member is required.
         public var s3Path: Swift.String?
 
         public init(
             kmsKeyId: Swift.String? = nil,
             s3Path: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.s3Path = s3Path
         }
@@ -1028,15 +1138,14 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Specifies limits for how long an Amazon Braket job can run.
+    /// Specifies limits for how long an Amazon Braket hybrid job can run.
     public struct JobStoppingCondition: Swift.Sendable {
-        /// The maximum length of time, in seconds, that an Amazon Braket job can run.
+        /// The maximum length of time, in seconds, that an Amazon Braket hybrid job can run.
         public var maxRuntimeInSeconds: Swift.Int?
 
         public init(
             maxRuntimeInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxRuntimeInSeconds = maxRuntimeInSeconds
         }
     }
@@ -1048,33 +1157,33 @@ public struct CreateJobInput: Swift.Sendable {
     public var algorithmSpecification: BraketClientTypes.AlgorithmSpecification?
     /// The list of Amazon Braket resources associated with the hybrid job.
     public var associations: [BraketClientTypes.Association]?
-    /// Information about the output locations for job checkpoint data.
+    /// Information about the output locations for hybrid job checkpoint data.
     public var checkpointConfig: BraketClientTypes.JobCheckpointConfig?
-    /// A unique token that guarantees that the call to this API is idempotent.
+    /// The client token associated with this request that guarantees that the request is idempotent.
     /// This member is required.
     public var clientToken: Swift.String?
-    /// The quantum processing unit (QPU) or simulator used to create an Amazon Braket job.
+    /// The quantum processing unit (QPU) or simulator used to create an Amazon Braket hybrid job.
     /// This member is required.
     public var deviceConfig: BraketClientTypes.DeviceConfig?
-    /// Algorithm-specific parameters used by an Amazon Braket job that influence the quality of the training job. The values are set with a string of JSON key:value pairs, where the key is the name of the hyperparameter and the value is the value of th hyperparameter.
+    /// Algorithm-specific parameters used by an Amazon Braket hybrid job that influence the quality of the training job. The values are set with a map of JSON key:value pairs, where the key is the name of the hyperparameter and the value is the value of the hyperparameter. Do not include any security-sensitive information including account access IDs, secrets, or tokens in any hyperparameter fields. As part of the shared responsibility model, you are responsible for any potential exposure, unauthorized access, or compromise of your sensitive data if caused by security-sensitive information included in the request hyperparameter variable or plain text fields.
     public var hyperParameters: [Swift.String: Swift.String]?
     /// A list of parameters that specify the name and type of input data and where it is located.
     public var inputDataConfig: [BraketClientTypes.InputFileConfig]?
     /// Configuration of the resource instances to use while running the hybrid job on Amazon Braket.
     /// This member is required.
     public var instanceConfig: BraketClientTypes.InstanceConfig?
-    /// The name of the Amazon Braket job.
+    /// The name of the Amazon Braket hybrid job.
     /// This member is required.
     public var jobName: Swift.String?
-    /// The path to the S3 location where you want to store job artifacts and the encryption key used to store them.
+    /// The path to the S3 location where you want to store hybrid job artifacts and the encryption key used to store them.
     /// This member is required.
     public var outputDataConfig: BraketClientTypes.JobOutputDataConfig?
-    /// The Amazon Resource Name (ARN) of an IAM role that Amazon Braket can assume to perform tasks on behalf of a user. It can access user resources, run an Amazon Braket job container on behalf of user, and output resources to the users' s3 buckets.
+    /// The Amazon Resource Name (ARN) of an IAM role that Amazon Braket can assume to perform tasks on behalf of a user. It can access user resources, run an Amazon Braket job container on behalf of user, and output results and hybrid job details to the users' s3 buckets.
     /// This member is required.
     public var roleArn: Swift.String?
-    /// The user-defined criteria that specifies when a job stops running.
+    /// The user-defined criteria that specifies when a hybrid job stops running.
     public var stoppingCondition: BraketClientTypes.JobStoppingCondition?
-    /// A tag object that consists of a key and an optional value, used to manage metadata for Amazon Braket resources.
+    /// Tags to be added to the hybrid job you're creating.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
@@ -1091,8 +1200,7 @@ public struct CreateJobInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         stoppingCondition: BraketClientTypes.JobStoppingCondition? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.algorithmSpecification = algorithmSpecification
         self.associations = associations
         self.checkpointConfig = checkpointConfig
@@ -1110,14 +1218,13 @@ public struct CreateJobInput: Swift.Sendable {
 }
 
 public struct CreateJobOutput: Swift.Sendable {
-    /// The ARN of the Amazon Braket job created.
+    /// The ARN of the Amazon Braket hybrid job created.
     /// This member is required.
     public var jobArn: Swift.String?
 
     public init(
         jobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobArn = jobArn
     }
 }
@@ -1149,17 +1256,16 @@ extension BraketClientTypes {
 }
 
 public struct GetJobInput: Swift.Sendable {
-    /// A list of attributes to return information for.
+    /// A list of attributes to return additional information for. Only the QueueInfo additional attribute name is currently supported.
     public var additionalAttributeNames: [BraketClientTypes.HybridJobAdditionalAttributeName]?
-    /// The ARN of the job to retrieve.
+    /// The ARN of the hybrid job to retrieve.
     /// This member is required.
     public var jobArn: Swift.String?
 
     public init(
         additionalAttributeNames: [BraketClientTypes.HybridJobAdditionalAttributeName]? = nil,
         jobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalAttributeNames = additionalAttributeNames
         self.jobArn = jobArn
     }
@@ -1223,21 +1329,20 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Details about the type and time events occurred related to the Amazon Braket job.
+    /// Details about the type and time events that occurred related to the Amazon Braket hybrid job.
     public struct JobEventDetails: Swift.Sendable {
-        /// The type of event that occurred related to the Amazon Braket job.
+        /// The type of event that occurred related to the Amazon Braket hybrid job.
         public var eventType: BraketClientTypes.JobEventType?
-        /// A message describing the event that occurred related to the Amazon Braket job.
+        /// A message describing the event that occurred related to the Amazon Braket hybrid job.
         public var message: Swift.String?
-        /// The type of event that occurred related to the Amazon Braket job.
+        /// The time of the event that occurred related to the Amazon Braket hybrid job.
         public var timeOfEvent: Foundation.Date?
 
         public init(
             eventType: BraketClientTypes.JobEventType? = nil,
             message: Swift.String? = nil,
             timeOfEvent: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.eventType = eventType
             self.message = message
             self.timeOfEvent = timeOfEvent
@@ -1247,11 +1352,11 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// Information about the queue for a specified job.
+    /// Information about the queue for a specified hybrid job.
     public struct HybridJobQueueInfo: Swift.Sendable {
-        /// Optional. Provides more information about the queue position. For example, if the job is complete and no longer in the queue, the message field contains that information.
+        /// Optional. Provides more information about the queue position. For example, if the hybrid job is complete and no longer in the queue, the message field contains that information.
         public var message: Swift.String?
-        /// Current position of the job in the jobs queue.
+        /// Current position of the hybrid job in the jobs queue.
         /// This member is required.
         public var position: Swift.String?
         /// The name of the queue.
@@ -1262,8 +1367,7 @@ extension BraketClientTypes {
             message: Swift.String? = nil,
             position: Swift.String? = nil,
             queue: BraketClientTypes.QueueName? = nil
-        )
-        {
+        ) {
             self.message = message
             self.position = position
             self.queue = queue
@@ -1313,55 +1417,55 @@ extension BraketClientTypes {
 }
 
 public struct GetJobOutput: Swift.Sendable {
-    /// Definition of the Amazon Braket job created. Specifies the container image the job uses, information about the Python scripts used for entry and training, and the user-defined metrics used to evaluation the job.
+    /// Definition of the Amazon Braket hybrid job created. Provides information about the container image used, and the Python scripts used for training.
     /// This member is required.
     public var algorithmSpecification: BraketClientTypes.AlgorithmSpecification?
     /// The list of Amazon Braket resources associated with the hybrid job.
     public var associations: [BraketClientTypes.Association]?
-    /// The billable time the Amazon Braket job used to complete.
+    /// The billable time for which the Amazon Braket hybrid job used to complete.
     public var billableDuration: Swift.Int?
-    /// Information about the output locations for job checkpoint data.
+    /// Information about the output locations for hybrid job checkpoint data.
     public var checkpointConfig: BraketClientTypes.JobCheckpointConfig?
-    /// The date and time that the Amazon Braket job was created.
+    /// The time at which the Amazon Braket hybrid job was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// The quantum processing unit (QPU) or simulator used to run the Amazon Braket job.
+    /// The primary device used by the Amazon Braket hybrid job.
     public var deviceConfig: BraketClientTypes.DeviceConfig?
-    /// The date and time that the Amazon Braket job ended.
+    /// The time at which the Amazon Braket hybrid job ended.
     public var endedAt: Foundation.Date?
-    /// Details about the type and time events occurred related to the Amazon Braket job.
+    /// Details about the time and type of events occurred related to the Amazon Braket hybrid job.
     public var events: [BraketClientTypes.JobEventDetails]?
-    /// A description of the reason why an Amazon Braket job failed, if it failed.
+    /// A description of the reason why an Amazon Braket hybrid job failed, if it failed.
     public var failureReason: Swift.String?
-    /// Algorithm-specific parameters used by an Amazon Braket job that influence the quality of the traiing job. The values are set with a string of JSON key:value pairs, where the key is the name of the hyperparameter and the value is the value of th hyperparameter.
+    /// Algorithm-specific parameters used by an Amazon Braket hybrid job that influence the quality of the traiing job. The values are set with a map of JSON key:value pairs, where the key is the name of the hyperparameter and the value is the value of th hyperparameter.
     public var hyperParameters: [Swift.String: Swift.String]?
     /// A list of parameters that specify the name and type of input data and where it is located.
     public var inputDataConfig: [BraketClientTypes.InputFileConfig]?
     /// The resource instances to use while running the hybrid job on Amazon Braket.
     /// This member is required.
     public var instanceConfig: BraketClientTypes.InstanceConfig?
-    /// The ARN of the Amazon Braket job.
+    /// The ARN of the Amazon Braket hybrid job.
     /// This member is required.
     public var jobArn: Swift.String?
-    /// The name of the Amazon Braket job.
+    /// The name of the Amazon Braket hybrid job.
     /// This member is required.
     public var jobName: Swift.String?
-    /// The path to the S3 location where job artifacts are stored and the encryption key used to store them there.
+    /// The path to the S3 location where hybrid job artifacts are stored and the encryption key used to store them there.
     /// This member is required.
     public var outputDataConfig: BraketClientTypes.JobOutputDataConfig?
-    /// Queue information for the requested job. Only returned if QueueInfo is specified in the additionalAttributeNames" field in the GetJob API request.
+    /// Queue information for the requested hybrid job. Only returned if QueueInfo is specified in the additionalAttributeNames" field in the GetJob API request.
     public var queueInfo: BraketClientTypes.HybridJobQueueInfo?
-    /// The Amazon Resource Name (ARN) of an IAM role that Amazon Braket can assume to perform tasks on behalf of a user. It can access user resources, run an Amazon Braket job container on behalf of user, and output resources to the s3 buckets of a user.
+    /// The Amazon Resource Name (ARN) of an IAM role that Amazon Braket can assume to perform tasks on behalf of a user. It can access user resources, run an Amazon Braket job container on behalf of user, and output results and other hybrid job details to the s3 buckets of a user.
     /// This member is required.
     public var roleArn: Swift.String?
-    /// The date and time that the Amazon Braket job was started.
+    /// The time at which the Amazon Braket hybrid job was started.
     public var startedAt: Foundation.Date?
-    /// The status of the Amazon Braket job.
+    /// The status of the Amazon Braket hybrid job.
     /// This member is required.
     public var status: BraketClientTypes.JobPrimaryStatus?
-    /// The user-defined criteria that specifies when to stop a job running.
+    /// The user-defined criteria that specifies when to stop a running hybrid job.
     public var stoppingCondition: BraketClientTypes.JobStoppingCondition?
-    /// A tag object that consists of a key and an optional value, used to manage metadata for Amazon Braket resources.
+    /// The tags associated with this hybrid job.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
@@ -1386,8 +1490,7 @@ public struct GetJobOutput: Swift.Sendable {
         status: BraketClientTypes.JobPrimaryStatus? = nil,
         stoppingCondition: BraketClientTypes.JobStoppingCondition? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.algorithmSpecification = algorithmSpecification
         self.associations = associations
         self.billableDuration = billableDuration
@@ -1458,15 +1561,15 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// A filter used to search for Amazon Braket jobs.
+    /// A filter used to search for Amazon Braket hybrid jobs.
     public struct SearchJobsFilter: Swift.Sendable {
-        /// The name to use for the jobs filter.
+        /// The name of the hybrid job parameter to filter based on. Filter name can be either jobArn or createdAt.
         /// This member is required.
         public var name: Swift.String?
-        /// An operator to use for the jobs filter.
+        /// An operator to use for the filter.
         /// This member is required.
         public var `operator`: BraketClientTypes.SearchJobsFilterOperator?
-        /// The values to use for the jobs filter.
+        /// The values used to filter hybrid jobs based on the filter name and operator.
         /// This member is required.
         public var values: [Swift.String]?
 
@@ -1474,8 +1577,7 @@ extension BraketClientTypes {
             name: Swift.String? = nil,
             `operator`: BraketClientTypes.SearchJobsFilterOperator? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.`operator` = `operator`
             self.values = values
@@ -1484,20 +1586,19 @@ extension BraketClientTypes {
 }
 
 public struct SearchJobsInput: Swift.Sendable {
-    /// The filter values to use when searching for a job.
+    /// Array of SearchJobsFilter objects to use when searching for hybrid jobs.
     /// This member is required.
     public var filters: [BraketClientTypes.SearchJobsFilter]?
     /// The maximum number of results to return in the response.
     public var maxResults: Swift.Int?
-    /// A token used for pagination of results returned in the response. Use the token returned from the previous request to continue results where the previous request ended.
+    /// A token used for pagination of results returned in the response. Use the token returned from the previous request to continue search where the previous request ended.
     public var nextToken: Swift.String?
 
     public init(
         filters: [BraketClientTypes.SearchJobsFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1506,28 +1607,28 @@ public struct SearchJobsInput: Swift.Sendable {
 
 extension BraketClientTypes {
 
-    /// Provides summary information about an Amazon Braket job.
+    /// Provides summary information about an Amazon Braket hybrid job.
     public struct JobSummary: Swift.Sendable {
-        /// The date and time that the Amazon Braket job was created.
+        /// The time at which the Amazon Braket hybrid job was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
-        /// Provides summary information about the primary device used by an Amazon Braket job.
+        /// The primary device used by an Amazon Braket hybrid job.
         /// This member is required.
         public var device: Swift.String?
-        /// The date and time that the Amazon Braket job ended.
+        /// The time at which the Amazon Braket hybrid job ended.
         public var endedAt: Foundation.Date?
-        /// The ARN of the Amazon Braket job.
+        /// The ARN of the Amazon Braket hybrid job.
         /// This member is required.
         public var jobArn: Swift.String?
-        /// The name of the Amazon Braket job.
+        /// The name of the Amazon Braket hybrid job.
         /// This member is required.
         public var jobName: Swift.String?
-        /// The date and time that the Amazon Braket job was started.
+        /// The time at which the Amazon Braket hybrid job was started.
         public var startedAt: Foundation.Date?
-        /// The status of the Amazon Braket job.
+        /// The status of the Amazon Braket hybrid job.
         /// This member is required.
         public var status: BraketClientTypes.JobPrimaryStatus?
-        /// A tag object that consists of a key and an optional value, used to manage metadata for Amazon Braket resources.
+        /// Displays the key, value pairs of tags associated with this hybrid job.
         public var tags: [Swift.String: Swift.String]?
 
         public init(
@@ -1539,8 +1640,7 @@ extension BraketClientTypes {
             startedAt: Foundation.Date? = nil,
             status: BraketClientTypes.JobPrimaryStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.device = device
             self.endedAt = endedAt
@@ -1557,14 +1657,13 @@ public struct SearchJobsOutput: Swift.Sendable {
     /// An array of JobSummary objects for devices that match the specified filter values.
     /// This member is required.
     public var jobs: [BraketClientTypes.JobSummary]?
-    /// A token used for pagination of results, or null if there are no additional results. Use the token value in a subsequent request to continue results where the previous request ended.
+    /// A token used for pagination of results, or null if there are no additional results. Use the token value in a subsequent request to continue search where the previous request ended.
     public var nextToken: Swift.String?
 
     public init(
         jobs: [BraketClientTypes.JobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -1577,8 +1676,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1589,50 +1687,86 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 public struct CancelQuantumTaskInput: Swift.Sendable {
-    /// The client token associated with the request.
+    /// The client token associated with the cancellation request.
     /// This member is required.
     public var clientToken: Swift.String?
-    /// The ARN of the task to cancel.
+    /// The ARN of the quantum task to cancel.
     /// This member is required.
     public var quantumTaskArn: Swift.String?
 
     public init(
         clientToken: Swift.String? = nil,
         quantumTaskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.quantumTaskArn = quantumTaskArn
     }
 }
 
 public struct CancelQuantumTaskOutput: Swift.Sendable {
-    /// The status of the cancellation request.
+    /// The status of the quantum task.
     /// This member is required.
     public var cancellationStatus: BraketClientTypes.CancellationStatus?
-    /// The ARN of the task.
+    /// The ARN of the quantum task.
     /// This member is required.
     public var quantumTaskArn: Swift.String?
 
     public init(
         cancellationStatus: BraketClientTypes.CancellationStatus? = nil,
         quantumTaskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.cancellationStatus = cancellationStatus
         self.quantumTaskArn = quantumTaskArn
     }
 }
 
+extension BraketClientTypes {
+
+    public enum ExperimentalCapabilitiesEnablementType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentalCapabilitiesEnablementType] {
+            return [
+                .all,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BraketClientTypes {
+
+    /// Enabled experimental capabilities for quantum hardware. Note that the use of these features may impact device capabilities and performance beyond its standard specifications.
+    public enum ExperimentalCapabilities: Swift.Sendable {
+        /// Enabled experimental capabilities.
+        case enabled(BraketClientTypes.ExperimentalCapabilitiesEnablementType)
+        case sdkUnknown(Swift.String)
+    }
+}
+
 public struct CreateQuantumTaskInput: Swift.Sendable {
-    /// The action associated with the task.
+    /// The action associated with the quantum task.
     /// This member is required.
     public var action: Swift.String?
     /// The list of Amazon Braket resources associated with the quantum task.
@@ -1640,20 +1774,22 @@ public struct CreateQuantumTaskInput: Swift.Sendable {
     /// The client token associated with the request.
     /// This member is required.
     public var clientToken: Swift.String?
-    /// The ARN of the device to run the task on.
+    /// The ARN of the device to run the quantum task on.
     /// This member is required.
     public var deviceArn: Swift.String?
-    /// The parameters for the device to run the task on.
+    /// The parameters for the device to run the quantum task on.
     public var deviceParameters: Swift.String?
-    /// The token for an Amazon Braket job that associates it with the quantum task.
+    /// Enable experimental capabilities for the quantum task.
+    public var experimentalCapabilities: BraketClientTypes.ExperimentalCapabilities?
+    /// The token for an Amazon Braket hybrid job that associates it with the quantum task.
     public var jobToken: Swift.String?
-    /// The S3 bucket to store task result files in.
+    /// The S3 bucket to store quantum task result files in.
     /// This member is required.
     public var outputS3Bucket: Swift.String?
-    /// The key prefix for the location in the S3 bucket to store task results in.
+    /// The key prefix for the location in the S3 bucket to store quantum task results in.
     /// This member is required.
     public var outputS3KeyPrefix: Swift.String?
-    /// The number of shots to use for the task.
+    /// The number of shots to use for the quantum task.
     /// This member is required.
     public var shots: Swift.Int?
     /// Tags to be added to the quantum task you're creating.
@@ -1665,18 +1801,19 @@ public struct CreateQuantumTaskInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         deviceArn: Swift.String? = nil,
         deviceParameters: Swift.String? = nil,
+        experimentalCapabilities: BraketClientTypes.ExperimentalCapabilities? = nil,
         jobToken: Swift.String? = nil,
         outputS3Bucket: Swift.String? = nil,
         outputS3KeyPrefix: Swift.String? = nil,
         shots: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.action = action
         self.associations = associations
         self.clientToken = clientToken
         self.deviceArn = deviceArn
         self.deviceParameters = deviceParameters
+        self.experimentalCapabilities = experimentalCapabilities
         self.jobToken = jobToken
         self.outputS3Bucket = outputS3Bucket
         self.outputS3KeyPrefix = outputS3KeyPrefix
@@ -1686,14 +1823,13 @@ public struct CreateQuantumTaskInput: Swift.Sendable {
 }
 
 public struct CreateQuantumTaskOutput: Swift.Sendable {
-    /// The ARN of the task created by the request.
+    /// The ARN of the quantum task created by the request.
     /// This member is required.
     public var quantumTaskArn: Swift.String?
 
     public init(
         quantumTaskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.quantumTaskArn = quantumTaskArn
     }
 }
@@ -1725,17 +1861,16 @@ extension BraketClientTypes {
 }
 
 public struct GetQuantumTaskInput: Swift.Sendable {
-    /// A list of attributes to return information for.
+    /// A list of attributes to return additional information for. Only the QueueInfo additional attribute name is currently supported.
     public var additionalAttributeNames: [BraketClientTypes.QuantumTaskAdditionalAttributeName]?
-    /// The ARN of the task to retrieve.
+    /// The ARN of the quantum task to retrieve.
     /// This member is required.
     public var quantumTaskArn: Swift.String?
 
     public init(
         additionalAttributeNames: [BraketClientTypes.QuantumTaskAdditionalAttributeName]? = nil,
         quantumTaskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalAttributeNames = additionalAttributeNames
         self.quantumTaskArn = quantumTaskArn
     }
@@ -1743,17 +1878,17 @@ public struct GetQuantumTaskInput: Swift.Sendable {
 
 extension BraketClientTypes {
 
-    /// Information about the queue for the specified quantum task.
+    /// The queue information for the specified quantum task.
     public struct QuantumTaskQueueInfo: Swift.Sendable {
-        /// Optional. Provides more information about the queue position. For example, if the task is complete and no longer in the queue, the message field contains that information.
+        /// Optional. Provides more information about the queue position. For example, if the quantum task is complete and no longer in the queue, the message field contains that information.
         public var message: Swift.String?
-        /// Current position of the task in the quantum tasks queue.
+        /// Current position of the quantum task in the quantum tasks queue.
         /// This member is required.
         public var position: Swift.String?
         /// The name of the queue.
         /// This member is required.
         public var queue: BraketClientTypes.QueueName?
-        /// Optional. Specifies the priority of the queue. Quantum tasks in a priority queue are processed before the tasks in a normal queue.
+        /// Optional. Specifies the priority of the queue. Quantum tasks in a priority queue are processed before the quantum tasks in a normal queue.
         public var queuePriority: BraketClientTypes.QueuePriority?
 
         public init(
@@ -1761,8 +1896,7 @@ extension BraketClientTypes {
             position: Swift.String? = nil,
             queue: BraketClientTypes.QueueName? = nil,
             queuePriority: BraketClientTypes.QueuePriority? = nil
-        )
-        {
+        ) {
             self.message = message
             self.position = position
             self.queue = queue
@@ -1816,51 +1950,60 @@ extension BraketClientTypes {
 }
 
 public struct GetQuantumTaskOutput: Swift.Sendable {
+    /// Metadata about the action performed by the quantum task, including information about the type of action and program counts.
+    public var actionMetadata: BraketClientTypes.ActionMetadata?
     /// The list of Amazon Braket resources associated with the quantum task.
     public var associations: [BraketClientTypes.Association]?
-    /// The time at which the task was created.
+    /// The time at which the quantum task was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
-    /// The ARN of the device the task was run on.
+    /// The ARN of the device the quantum task was run on.
     /// This member is required.
     public var deviceArn: Swift.String?
-    /// The parameters for the device on which the task ran.
+    /// The parameters for the device on which the quantum task ran.
     /// This member is required.
     public var deviceParameters: Swift.String?
-    /// The time at which the task ended.
+    /// The time at which the quantum task ended.
     public var endedAt: Foundation.Date?
-    /// The reason that a task failed.
+    /// Enabled experimental capabilities for the quantum task, if any.
+    public var experimentalCapabilities: BraketClientTypes.ExperimentalCapabilities?
+    /// The reason that a quantum task failed.
     public var failureReason: Swift.String?
     /// The ARN of the Amazon Braket job associated with the quantum task.
     public var jobArn: Swift.String?
-    /// The S3 bucket where task results are stored.
+    /// The number of successful shots for the quantum task. This is available after a successfully completed quantum task.
+    public var numSuccessfulShots: Swift.Int?
+    /// The S3 bucket where quantum task results are stored.
     /// This member is required.
     public var outputS3Bucket: Swift.String?
-    /// The folder in the S3 bucket where task results are stored.
+    /// The folder in the S3 bucket where quantum task results are stored.
     /// This member is required.
     public var outputS3Directory: Swift.String?
-    /// The ARN of the task.
+    /// The ARN of the quantum task.
     /// This member is required.
     public var quantumTaskArn: Swift.String?
     /// Queue information for the requested quantum task. Only returned if QueueInfo is specified in the additionalAttributeNames" field in the GetQuantumTask API request.
     public var queueInfo: BraketClientTypes.QuantumTaskQueueInfo?
-    /// The number of shots used in the task.
+    /// The number of shots used in the quantum task.
     /// This member is required.
     public var shots: Swift.Int?
-    /// The status of the task.
+    /// The status of the quantum task.
     /// This member is required.
     public var status: BraketClientTypes.QuantumTaskStatus?
-    /// The tags that belong to this task.
+    /// The tags that belong to this quantum task.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        actionMetadata: BraketClientTypes.ActionMetadata? = nil,
         associations: [BraketClientTypes.Association]? = nil,
         createdAt: Foundation.Date? = nil,
         deviceArn: Swift.String? = nil,
         deviceParameters: Swift.String? = nil,
         endedAt: Foundation.Date? = nil,
+        experimentalCapabilities: BraketClientTypes.ExperimentalCapabilities? = nil,
         failureReason: Swift.String? = nil,
         jobArn: Swift.String? = nil,
+        numSuccessfulShots: Swift.Int? = nil,
         outputS3Bucket: Swift.String? = nil,
         outputS3Directory: Swift.String? = nil,
         quantumTaskArn: Swift.String? = nil,
@@ -1868,15 +2011,17 @@ public struct GetQuantumTaskOutput: Swift.Sendable {
         shots: Swift.Int? = nil,
         status: BraketClientTypes.QuantumTaskStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
+        self.actionMetadata = actionMetadata
         self.associations = associations
         self.createdAt = createdAt
         self.deviceArn = deviceArn
         self.deviceParameters = deviceParameters
         self.endedAt = endedAt
+        self.experimentalCapabilities = experimentalCapabilities
         self.failureReason = failureReason
         self.jobArn = jobArn
+        self.numSuccessfulShots = numSuccessfulShots
         self.outputS3Bucket = outputS3Bucket
         self.outputS3Directory = outputS3Directory
         self.quantumTaskArn = quantumTaskArn
@@ -1930,15 +2075,15 @@ extension BraketClientTypes {
 
 extension BraketClientTypes {
 
-    /// A filter to use to search for tasks.
+    /// A filter used to search for quantum tasks.
     public struct SearchQuantumTasksFilter: Swift.Sendable {
-        /// The name of the device used for the task.
+        /// The name of the quantum task parameter to filter based on. Filter name can be either quantumTaskArn, deviceArn, jobArn, status or createdAt.
         /// This member is required.
         public var name: Swift.String?
-        /// An operator to use in the filter.
+        /// An operator to use for the filter.
         /// This member is required.
         public var `operator`: BraketClientTypes.SearchQuantumTasksFilterOperator?
-        /// The values to use for the filter.
+        /// The values used to filter quantum tasks based on the filter name and operator.
         /// This member is required.
         public var values: [Swift.String]?
 
@@ -1946,8 +2091,7 @@ extension BraketClientTypes {
             name: Swift.String? = nil,
             `operator`: BraketClientTypes.SearchQuantumTasksFilterOperator? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.`operator` = `operator`
             self.values = values
@@ -1956,20 +2100,19 @@ extension BraketClientTypes {
 }
 
 public struct SearchQuantumTasksInput: Swift.Sendable {
-    /// Array of SearchQuantumTasksFilter objects.
+    /// Array of SearchQuantumTasksFilter objects to use when searching for quantum tasks.
     /// This member is required.
     public var filters: [BraketClientTypes.SearchQuantumTasksFilter]?
     /// Maximum number of results to return in the response.
     public var maxResults: Swift.Int?
-    /// A token used for pagination of results returned in the response. Use the token returned from the previous request continue results where the previous request ended.
+    /// A token used for pagination of results returned in the response. Use the token returned from the previous request to continue search where the previous request ended.
     public var nextToken: Swift.String?
 
     public init(
         filters: [BraketClientTypes.SearchQuantumTasksFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1980,27 +2123,27 @@ extension BraketClientTypes {
 
     /// Includes information about a quantum task.
     public struct QuantumTaskSummary: Swift.Sendable {
-        /// The time at which the task was created.
+        /// The time at which the quantum task was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
-        /// The ARN of the device the task ran on.
+        /// The ARN of the device the quantum task ran on.
         /// This member is required.
         public var deviceArn: Swift.String?
-        /// The time at which the task finished.
+        /// The time at which the quantum task finished.
         public var endedAt: Foundation.Date?
-        /// The S3 bucket where the task result file is stored..
+        /// The S3 bucket where the quantum task result file is stored.
         /// This member is required.
         public var outputS3Bucket: Swift.String?
-        /// The folder in the S3 bucket where the task result file is stored.
+        /// The folder in the S3 bucket where the quantum task result file is stored.
         /// This member is required.
         public var outputS3Directory: Swift.String?
-        /// The ARN of the task.
+        /// The ARN of the quantum task.
         /// This member is required.
         public var quantumTaskArn: Swift.String?
-        /// The shots used for the task.
+        /// The shots used for the quantum task.
         /// This member is required.
         public var shots: Swift.Int?
-        /// The status of the task.
+        /// The status of the quantum task.
         /// This member is required.
         public var status: BraketClientTypes.QuantumTaskStatus?
         /// Displays the key, value pairs of tags associated with this quantum task.
@@ -2016,8 +2159,7 @@ extension BraketClientTypes {
             shots: Swift.Int? = nil,
             status: BraketClientTypes.QuantumTaskStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.deviceArn = deviceArn
             self.endedAt = endedAt
@@ -2032,35 +2174,285 @@ extension BraketClientTypes {
 }
 
 public struct SearchQuantumTasksOutput: Swift.Sendable {
-    /// A token used for pagination of results, or null if there are no additional results. Use the token value in a subsequent request to continue results where the previous request ended.
+    /// A token used for pagination of results, or null if there are no additional results. Use the token value in a subsequent request to continue search where the previous request ended.
     public var nextToken: Swift.String?
-    /// An array of QuantumTaskSummary objects for tasks that match the specified filters.
+    /// An array of QuantumTaskSummary objects for quantum tasks that match the specified filters.
     /// This member is required.
     public var quantumTasks: [BraketClientTypes.QuantumTaskSummary]?
 
     public init(
         nextToken: Swift.String? = nil,
         quantumTasks: [BraketClientTypes.QuantumTaskSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.quantumTasks = quantumTasks
     }
+}
+
+extension BraketClientTypes {
+
+    /// Defines a time range for spending limits, specifying when the limit is active.
+    public struct TimePeriod: Swift.Sendable {
+        /// The end date and time for the spending limit period, in epoch seconds.
+        /// This member is required.
+        public var endAt: Foundation.Date?
+        /// The start date and time for the spending limit period, in epoch seconds.
+        /// This member is required.
+        public var startAt: Foundation.Date?
+
+        public init(
+            endAt: Foundation.Date? = nil,
+            startAt: Foundation.Date? = nil
+        ) {
+            self.endAt = endAt
+            self.startAt = startAt
+        }
+    }
+}
+
+public struct CreateSpendingLimitInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, Amazon Braket ignores the request, but does not return an error.
+    /// This member is required.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the quantum device to apply the spending limit to.
+    /// This member is required.
+    public var deviceArn: Swift.String?
+    /// The maximum amount that can be spent on the specified device, in USD.
+    /// This member is required.
+    public var spendingLimit: Swift.String?
+    /// The tags to apply to the spending limit. Each tag consists of a key and an optional value.
+    public var tags: [Swift.String: Swift.String]?
+    /// The time period during which the spending limit is active, including start and end dates.
+    public var timePeriod: BraketClientTypes.TimePeriod?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        deviceArn: Swift.String? = nil,
+        spendingLimit: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        timePeriod: BraketClientTypes.TimePeriod? = nil
+    ) {
+        self.clientToken = clientToken
+        self.deviceArn = deviceArn
+        self.spendingLimit = spendingLimit
+        self.tags = tags
+        self.timePeriod = timePeriod
+    }
+}
+
+public struct CreateSpendingLimitOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the created spending limit.
+    /// This member is required.
+    public var spendingLimitArn: Swift.String?
+
+    public init(
+        spendingLimitArn: Swift.String? = nil
+    ) {
+        self.spendingLimitArn = spendingLimitArn
+    }
+}
+
+public struct DeleteSpendingLimitInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the spending limit to delete.
+    /// This member is required.
+    public var spendingLimitArn: Swift.String?
+
+    public init(
+        spendingLimitArn: Swift.String? = nil
+    ) {
+        self.spendingLimitArn = spendingLimitArn
+    }
+}
+
+public struct DeleteSpendingLimitOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension BraketClientTypes {
+
+    public enum SearchSpendingLimitsFilterOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SearchSpendingLimitsFilterOperator] {
+            return [
+                .equal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equal: return "EQUAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BraketClientTypes {
+
+    /// Specifies filter criteria for searching spending limits. Use filters to narrow down results based on specific attributes.
+    public struct SearchSpendingLimitsFilter: Swift.Sendable {
+        /// The name of the field to filter on. Currently only supports deviceArn.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The comparison operator to use when filtering.
+        /// This member is required.
+        public var `operator`: BraketClientTypes.SearchSpendingLimitsFilterOperator?
+        /// An array of values to match against the specified field.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            `operator`: BraketClientTypes.SearchSpendingLimitsFilterOperator? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.`operator` = `operator`
+            self.values = values
+        }
+    }
+}
+
+public struct SearchSpendingLimitsInput: Swift.Sendable {
+    /// The filters to apply when searching for spending limits. Use filters to narrow down the results based on specific criteria.
+    public var filters: [BraketClientTypes.SearchSpendingLimitsFilter]?
+    /// The maximum number of results to return in a single call. Minimum value of 1, maximum value of 100. Default is 20.
+    public var maxResults: Swift.Int?
+    /// The token to retrieve the next page of results. This value is returned from a previous call to SearchSpendingLimits when there are more results available.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [BraketClientTypes.SearchSpendingLimitsFilter]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BraketClientTypes {
+
+    /// Contains summary information about a spending limit, including current spending status and configuration details.
+    public struct SpendingLimitSummary: Swift.Sendable {
+        /// The date and time when the spending limit was created, in epoch seconds.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the quantum device associated with this spending limit.
+        /// This member is required.
+        public var deviceArn: Swift.String?
+        /// The amount currently queued for spending on the device, in USD.
+        /// This member is required.
+        public var queuedSpend: Swift.String?
+        /// The maximum spending amount allowed for the device during the specified time period, in USD.
+        /// This member is required.
+        public var spendingLimit: Swift.String?
+        /// The Amazon Resource Name (ARN) that uniquely identifies the spending limit.
+        /// This member is required.
+        public var spendingLimitArn: Swift.String?
+        /// The tags associated with the spending limit. Each tag consists of a key and an optional value.
+        public var tags: [Swift.String: Swift.String]?
+        /// The time period during which the spending limit is active.
+        /// This member is required.
+        public var timePeriod: BraketClientTypes.TimePeriod?
+        /// The total amount spent on the device so far during the current time period, in USD.
+        /// This member is required.
+        public var totalSpend: Swift.String?
+        /// The date and time when the spending limit was last modified, in epoch seconds.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            deviceArn: Swift.String? = nil,
+            queuedSpend: Swift.String? = nil,
+            spendingLimit: Swift.String? = nil,
+            spendingLimitArn: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            timePeriod: BraketClientTypes.TimePeriod? = nil,
+            totalSpend: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.createdAt = createdAt
+            self.deviceArn = deviceArn
+            self.queuedSpend = queuedSpend
+            self.spendingLimit = spendingLimit
+            self.spendingLimitArn = spendingLimitArn
+            self.tags = tags
+            self.timePeriod = timePeriod
+            self.totalSpend = totalSpend
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct SearchSpendingLimitsOutput: Swift.Sendable {
+    /// The token to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// An array of spending limit summaries that match the specified filters.
+    /// This member is required.
+    public var spendingLimits: [BraketClientTypes.SpendingLimitSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        spendingLimits: [BraketClientTypes.SpendingLimitSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.spendingLimits = spendingLimits
+    }
+}
+
+public struct UpdateSpendingLimitInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier to ensure that the operation completes no more than one time. If this token matches a previous request, Amazon Braket ignores the request, but does not return an error.
+    /// This member is required.
+    public var clientToken: Swift.String?
+    /// The new maximum amount that can be spent on the specified device, in USD.
+    public var spendingLimit: Swift.String?
+    /// The Amazon Resource Name (ARN) of the spending limit to update.
+    /// This member is required.
+    public var spendingLimitArn: Swift.String?
+    /// The new time period during which the spending limit is active, including start and end dates.
+    public var timePeriod: BraketClientTypes.TimePeriod?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        spendingLimit: Swift.String? = nil,
+        spendingLimitArn: Swift.String? = nil,
+        timePeriod: BraketClientTypes.TimePeriod? = nil
+    ) {
+        self.clientToken = clientToken
+        self.spendingLimit = spendingLimit
+        self.spendingLimitArn = spendingLimitArn
+        self.timePeriod = timePeriod
+    }
+}
+
+public struct UpdateSpendingLimitOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct TagResourceInput: Swift.Sendable {
     /// Specify the resourceArn of the resource to which a tag will be added.
     /// This member is required.
     public var resourceArn: Swift.String?
-    /// Specify the tags to add to the resource.
+    /// Specify the tags to add to the resource. Tags can be specified as a key-value map.
     /// This member is required.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2082,8 +2474,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2125,6 +2516,23 @@ extension CreateQuantumTaskInput {
 
     static func urlPathProvider(_ value: CreateQuantumTaskInput) -> Swift.String? {
         return "/quantum-task"
+    }
+}
+
+extension CreateSpendingLimitInput {
+
+    static func urlPathProvider(_ value: CreateSpendingLimitInput) -> Swift.String? {
+        return "/spending-limit"
+    }
+}
+
+extension DeleteSpendingLimitInput {
+
+    static func urlPathProvider(_ value: DeleteSpendingLimitInput) -> Swift.String? {
+        guard let spendingLimitArn = value.spendingLimitArn else {
+            return nil
+        }
+        return "/spending-limit/\(spendingLimitArn.urlPercentEncoding())/delete"
     }
 }
 
@@ -2217,6 +2625,13 @@ extension SearchQuantumTasksInput {
     }
 }
 
+extension SearchSpendingLimitsInput {
+
+    static func urlPathProvider(_ value: SearchSpendingLimitsInput) -> Swift.String? {
+        return "/spending-limits"
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -2250,6 +2665,16 @@ extension UntagResourceInput {
             items.append(queryItem)
         }
         return items
+    }
+}
+
+extension UpdateSpendingLimitInput {
+
+    static func urlPathProvider(_ value: UpdateSpendingLimitInput) -> Swift.String? {
+        guard let spendingLimitArn = value.spendingLimitArn else {
+            return nil
+        }
+        return "/spending-limit/\(spendingLimitArn.urlPercentEncoding())/update"
     }
 }
 
@@ -2290,11 +2715,24 @@ extension CreateQuantumTaskInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["deviceArn"].write(value.deviceArn)
         try writer["deviceParameters"].write(value.deviceParameters)
+        try writer["experimentalCapabilities"].write(value.experimentalCapabilities, with: BraketClientTypes.ExperimentalCapabilities.write(value:to:))
         try writer["jobToken"].write(value.jobToken)
         try writer["outputS3Bucket"].write(value.outputS3Bucket)
         try writer["outputS3KeyPrefix"].write(value.outputS3KeyPrefix)
         try writer["shots"].write(value.shots)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateSpendingLimitInput {
+
+    static func write(value: CreateSpendingLimitInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["deviceArn"].write(value.deviceArn)
+        try writer["spendingLimit"].write(value.spendingLimit)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["timePeriod"].write(value.timePeriod, with: BraketClientTypes.TimePeriod.write(value:to:))
     }
 }
 
@@ -2328,11 +2766,31 @@ extension SearchQuantumTasksInput {
     }
 }
 
+extension SearchSpendingLimitsInput {
+
+    static func write(value: SearchSpendingLimitsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: BraketClientTypes.SearchSpendingLimitsFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension TagResourceInput {
 
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateSpendingLimitInput {
+
+    static func write(value: UpdateSpendingLimitInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["spendingLimit"].write(value.spendingLimit)
+        try writer["timePeriod"].write(value.timePeriod, with: BraketClientTypes.TimePeriod.write(value:to:))
     }
 }
 
@@ -2383,6 +2841,25 @@ extension CreateQuantumTaskOutput {
         var value = CreateQuantumTaskOutput()
         value.quantumTaskArn = try reader["quantumTaskArn"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension CreateSpendingLimitOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSpendingLimitOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSpendingLimitOutput()
+        value.spendingLimitArn = try reader["spendingLimitArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteSpendingLimitOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSpendingLimitOutput {
+        return DeleteSpendingLimitOutput()
     }
 }
 
@@ -2443,13 +2920,16 @@ extension GetQuantumTaskOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetQuantumTaskOutput()
+        value.actionMetadata = try reader["actionMetadata"].readIfPresent(with: BraketClientTypes.ActionMetadata.read(from:))
         value.associations = try reader["associations"].readListIfPresent(memberReadingClosure: BraketClientTypes.Association.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.deviceArn = try reader["deviceArn"].readIfPresent() ?? ""
         value.deviceParameters = try reader["deviceParameters"].readIfPresent() ?? ""
         value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.experimentalCapabilities = try reader["experimentalCapabilities"].readIfPresent(with: BraketClientTypes.ExperimentalCapabilities.read(from:))
         value.failureReason = try reader["failureReason"].readIfPresent()
         value.jobArn = try reader["jobArn"].readIfPresent()
+        value.numSuccessfulShots = try reader["numSuccessfulShots"].readIfPresent()
         value.outputS3Bucket = try reader["outputS3Bucket"].readIfPresent() ?? ""
         value.outputS3Directory = try reader["outputS3Directory"].readIfPresent() ?? ""
         value.quantumTaskArn = try reader["quantumTaskArn"].readIfPresent() ?? ""
@@ -2512,6 +2992,19 @@ extension SearchQuantumTasksOutput {
     }
 }
 
+extension SearchSpendingLimitsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SearchSpendingLimitsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SearchSpendingLimitsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.spendingLimits = try reader["spendingLimits"].readListIfPresent(memberReadingClosure: BraketClientTypes.SpendingLimitSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -2526,12 +3019,19 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateSpendingLimitOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSpendingLimitOutput {
+        return UpdateSpendingLimitOutput()
+    }
+}
+
 enum CancelJobOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2550,7 +3050,7 @@ enum CancelQuantumTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2569,7 +3069,7 @@ enum CreateJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2590,7 +3090,7 @@ enum CreateQuantumTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2605,12 +3105,48 @@ enum CreateQuantumTaskOutputError {
     }
 }
 
+enum CreateSpendingLimitOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DeviceRetiredException": return try DeviceRetiredException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSpendingLimitOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetDeviceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2628,7 +3164,7 @@ enum GetJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2646,7 +3182,7 @@ enum GetQuantumTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2664,7 +3200,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -2680,7 +3216,7 @@ enum SearchDevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2697,7 +3233,7 @@ enum SearchJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2714,7 +3250,24 @@ enum SearchQuantumTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SearchSpendingLimitsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2731,7 +3284,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -2747,7 +3300,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -2758,22 +3311,27 @@ enum UntagResourceOutputError {
     }
 }
 
-extension ResourceNotFoundException {
+enum UpdateSpendingLimitOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2786,7 +3344,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2797,22 +3355,9 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServiceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
         let reader = baseError.errorBodyReader
         var value = InternalServiceException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2823,9 +3368,22 @@ extension InternalServiceException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2836,11 +3394,26 @@ extension ThrottlingException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.programSetValidationFailures = try reader["programSetValidationFailures"].readListIfPresent(memberReadingClosure: BraketClientTypes.ProgramSetValidationFailure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.reason = try reader["reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DeviceOfflineException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DeviceOfflineException {
+        let reader = baseError.errorBodyReader
+        var value = DeviceOfflineException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2851,7 +3424,7 @@ extension ServiceQuotaExceededException {
 
 extension DeviceRetiredException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DeviceRetiredException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DeviceRetiredException {
         let reader = baseError.errorBodyReader
         var value = DeviceRetiredException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2862,15 +3435,106 @@ extension DeviceRetiredException {
     }
 }
 
-extension DeviceOfflineException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DeviceOfflineException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = DeviceOfflineException()
+        var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension BraketClientTypes.ActionMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.ActionMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.ActionMetadata()
+        value.actionType = try reader["actionType"].readIfPresent() ?? ""
+        value.programCount = try reader["programCount"].readIfPresent()
+        value.executableCount = try reader["executableCount"].readIfPresent()
+        return value
+    }
+}
+
+extension BraketClientTypes.AlgorithmSpecification {
+
+    static func write(value: BraketClientTypes.AlgorithmSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerImage"].write(value.containerImage, with: BraketClientTypes.ContainerImage.write(value:to:))
+        try writer["scriptModeConfig"].write(value.scriptModeConfig, with: BraketClientTypes.ScriptModeConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.AlgorithmSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.AlgorithmSpecification()
+        value.scriptModeConfig = try reader["scriptModeConfig"].readIfPresent(with: BraketClientTypes.ScriptModeConfig.read(from:))
+        value.containerImage = try reader["containerImage"].readIfPresent(with: BraketClientTypes.ContainerImage.read(from:))
+        return value
+    }
+}
+
+extension BraketClientTypes.Association {
+
+    static func write(value: BraketClientTypes.Association?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.Association {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.Association()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BraketClientTypes.ContainerImage {
+
+    static func write(value: BraketClientTypes.ContainerImage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["uri"].write(value.uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.ContainerImage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.ContainerImage()
+        value.uri = try reader["uri"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BraketClientTypes.DataSource {
+
+    static func write(value: BraketClientTypes.DataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3DataSource"].write(value.s3DataSource, with: BraketClientTypes.S3DataSource.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.DataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.DataSource()
+        value.s3DataSource = try reader["s3DataSource"].readIfPresent(with: BraketClientTypes.S3DataSource.read(from:))
+        return value
+    }
+}
+
+extension BraketClientTypes.DeviceConfig {
+
+    static func write(value: BraketClientTypes.DeviceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["device"].write(value.device)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.DeviceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.DeviceConfig()
+        value.device = try reader["device"].readIfPresent() ?? ""
         return value
     }
 }
@@ -2883,6 +3547,56 @@ extension BraketClientTypes.DeviceQueueInfo {
         value.queue = try reader["queue"].readIfPresent() ?? .sdkUnknown("")
         value.queueSize = try reader["queueSize"].readIfPresent() ?? ""
         value.queuePriority = try reader["queuePriority"].readIfPresent()
+        return value
+    }
+}
+
+extension BraketClientTypes.DeviceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.DeviceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.DeviceSummary()
+        value.deviceArn = try reader["deviceArn"].readIfPresent() ?? ""
+        value.deviceName = try reader["deviceName"].readIfPresent() ?? ""
+        value.providerName = try reader["providerName"].readIfPresent() ?? ""
+        value.deviceType = try reader["deviceType"].readIfPresent() ?? .sdkUnknown("")
+        value.deviceStatus = try reader["deviceStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BraketClientTypes.ExperimentalCapabilities {
+
+    static func write(value: BraketClientTypes.ExperimentalCapabilities?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .enabled(enabled):
+                try writer["enabled"].write(enabled)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.ExperimentalCapabilities {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "enabled":
+                return .enabled(try reader["enabled"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BraketClientTypes.HybridJobQueueInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.HybridJobQueueInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.HybridJobQueueInfo()
+        value.queue = try reader["queue"].readIfPresent() ?? .sdkUnknown("")
+        value.position = try reader["position"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
@@ -2906,32 +3620,50 @@ extension BraketClientTypes.InputFileConfig {
     }
 }
 
-extension BraketClientTypes.DataSource {
+extension BraketClientTypes.InstanceConfig {
 
-    static func write(value: BraketClientTypes.DataSource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BraketClientTypes.InstanceConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["s3DataSource"].write(value.s3DataSource, with: BraketClientTypes.S3DataSource.write(value:to:))
+        try writer["instanceCount"].write(value.instanceCount)
+        try writer["instanceType"].write(value.instanceType)
+        try writer["volumeSizeInGb"].write(value.volumeSizeInGb)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.DataSource {
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.InstanceConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.DataSource()
-        value.s3DataSource = try reader["s3DataSource"].readIfPresent(with: BraketClientTypes.S3DataSource.read(from:))
+        var value = BraketClientTypes.InstanceConfig()
+        value.instanceType = try reader["instanceType"].readIfPresent() ?? .sdkUnknown("")
+        value.volumeSizeInGb = try reader["volumeSizeInGb"].readIfPresent() ?? 0
+        value.instanceCount = try reader["instanceCount"].readIfPresent()
         return value
     }
 }
 
-extension BraketClientTypes.S3DataSource {
+extension BraketClientTypes.JobCheckpointConfig {
 
-    static func write(value: BraketClientTypes.S3DataSource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BraketClientTypes.JobCheckpointConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["localPath"].write(value.localPath)
         try writer["s3Uri"].write(value.s3Uri)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.S3DataSource {
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.JobCheckpointConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.S3DataSource()
+        var value = BraketClientTypes.JobCheckpointConfig()
+        value.localPath = try reader["localPath"].readIfPresent()
         value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BraketClientTypes.JobEventDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.JobEventDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.JobEventDetails()
+        value.eventType = try reader["eventType"].readIfPresent()
+        value.timeOfEvent = try reader["timeOfEvent"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
@@ -2968,51 +3700,77 @@ extension BraketClientTypes.JobStoppingCondition {
     }
 }
 
-extension BraketClientTypes.JobCheckpointConfig {
+extension BraketClientTypes.JobSummary {
 
-    static func write(value: BraketClientTypes.JobCheckpointConfig?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.JobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.JobSummary()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.jobArn = try reader["jobArn"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent() ?? ""
+        value.device = try reader["device"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BraketClientTypes.ProgramSetValidationFailure {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.ProgramSetValidationFailure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.ProgramSetValidationFailure()
+        value.programIndex = try reader["programIndex"].readIfPresent() ?? 0
+        value.inputsIndex = try reader["inputsIndex"].readIfPresent()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BraketClientTypes.QuantumTaskQueueInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.QuantumTaskQueueInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.QuantumTaskQueueInfo()
+        value.queue = try reader["queue"].readIfPresent() ?? .sdkUnknown("")
+        value.position = try reader["position"].readIfPresent() ?? ""
+        value.queuePriority = try reader["queuePriority"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BraketClientTypes.QuantumTaskSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.QuantumTaskSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.QuantumTaskSummary()
+        value.quantumTaskArn = try reader["quantumTaskArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.deviceArn = try reader["deviceArn"].readIfPresent() ?? ""
+        value.shots = try reader["shots"].readIfPresent() ?? 0
+        value.outputS3Bucket = try reader["outputS3Bucket"].readIfPresent() ?? ""
+        value.outputS3Directory = try reader["outputS3Directory"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BraketClientTypes.S3DataSource {
+
+    static func write(value: BraketClientTypes.S3DataSource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["localPath"].write(value.localPath)
         try writer["s3Uri"].write(value.s3Uri)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.JobCheckpointConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.S3DataSource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.JobCheckpointConfig()
-        value.localPath = try reader["localPath"].readIfPresent()
+        var value = BraketClientTypes.S3DataSource()
         value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BraketClientTypes.AlgorithmSpecification {
-
-    static func write(value: BraketClientTypes.AlgorithmSpecification?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerImage"].write(value.containerImage, with: BraketClientTypes.ContainerImage.write(value:to:))
-        try writer["scriptModeConfig"].write(value.scriptModeConfig, with: BraketClientTypes.ScriptModeConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.AlgorithmSpecification {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.AlgorithmSpecification()
-        value.scriptModeConfig = try reader["scriptModeConfig"].readIfPresent(with: BraketClientTypes.ScriptModeConfig.read(from:))
-        value.containerImage = try reader["containerImage"].readIfPresent(with: BraketClientTypes.ContainerImage.read(from:))
-        return value
-    }
-}
-
-extension BraketClientTypes.ContainerImage {
-
-    static func write(value: BraketClientTypes.ContainerImage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["uri"].write(value.uri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.ContainerImage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.ContainerImage()
-        value.uri = try reader["uri"].readIfPresent() ?? ""
         return value
     }
 }
@@ -3032,143 +3790,6 @@ extension BraketClientTypes.ScriptModeConfig {
         value.entryPoint = try reader["entryPoint"].readIfPresent() ?? ""
         value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
         value.compressionType = try reader["compressionType"].readIfPresent()
-        return value
-    }
-}
-
-extension BraketClientTypes.InstanceConfig {
-
-    static func write(value: BraketClientTypes.InstanceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceCount"].write(value.instanceCount)
-        try writer["instanceType"].write(value.instanceType)
-        try writer["volumeSizeInGb"].write(value.volumeSizeInGb)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.InstanceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.InstanceConfig()
-        value.instanceType = try reader["instanceType"].readIfPresent() ?? .sdkUnknown("")
-        value.volumeSizeInGb = try reader["volumeSizeInGb"].readIfPresent() ?? 0
-        value.instanceCount = try reader["instanceCount"].readIfPresent()
-        return value
-    }
-}
-
-extension BraketClientTypes.DeviceConfig {
-
-    static func write(value: BraketClientTypes.DeviceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["device"].write(value.device)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.DeviceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.DeviceConfig()
-        value.device = try reader["device"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BraketClientTypes.JobEventDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.JobEventDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.JobEventDetails()
-        value.eventType = try reader["eventType"].readIfPresent()
-        value.timeOfEvent = try reader["timeOfEvent"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension BraketClientTypes.HybridJobQueueInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.HybridJobQueueInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.HybridJobQueueInfo()
-        value.queue = try reader["queue"].readIfPresent() ?? .sdkUnknown("")
-        value.position = try reader["position"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension BraketClientTypes.Association {
-
-    static func write(value: BraketClientTypes.Association?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["arn"].write(value.arn)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.Association {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.Association()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension BraketClientTypes.QuantumTaskQueueInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.QuantumTaskQueueInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.QuantumTaskQueueInfo()
-        value.queue = try reader["queue"].readIfPresent() ?? .sdkUnknown("")
-        value.position = try reader["position"].readIfPresent() ?? ""
-        value.queuePriority = try reader["queuePriority"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension BraketClientTypes.DeviceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.DeviceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.DeviceSummary()
-        value.deviceArn = try reader["deviceArn"].readIfPresent() ?? ""
-        value.deviceName = try reader["deviceName"].readIfPresent() ?? ""
-        value.providerName = try reader["providerName"].readIfPresent() ?? ""
-        value.deviceType = try reader["deviceType"].readIfPresent() ?? .sdkUnknown("")
-        value.deviceStatus = try reader["deviceStatus"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension BraketClientTypes.JobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.JobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.JobSummary()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.jobArn = try reader["jobArn"].readIfPresent() ?? ""
-        value.jobName = try reader["jobName"].readIfPresent() ?? ""
-        value.device = try reader["device"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BraketClientTypes.QuantumTaskSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.QuantumTaskSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BraketClientTypes.QuantumTaskSummary()
-        value.quantumTaskArn = try reader["quantumTaskArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.deviceArn = try reader["deviceArn"].readIfPresent() ?? ""
-        value.shots = try reader["shots"].readIfPresent() ?? 0
-        value.outputS3Bucket = try reader["outputS3Bucket"].readIfPresent() ?? ""
-        value.outputS3Directory = try reader["outputS3Directory"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -3199,6 +3820,51 @@ extension BraketClientTypes.SearchQuantumTasksFilter {
         try writer["name"].write(value.name)
         try writer["operator"].write(value.`operator`)
         try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BraketClientTypes.SearchSpendingLimitsFilter {
+
+    static func write(value: BraketClientTypes.SearchSpendingLimitsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["operator"].write(value.`operator`)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BraketClientTypes.SpendingLimitSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.SpendingLimitSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.SpendingLimitSummary()
+        value.spendingLimitArn = try reader["spendingLimitArn"].readIfPresent() ?? ""
+        value.deviceArn = try reader["deviceArn"].readIfPresent() ?? ""
+        value.timePeriod = try reader["timePeriod"].readIfPresent(with: BraketClientTypes.TimePeriod.read(from:))
+        value.spendingLimit = try reader["spendingLimit"].readIfPresent() ?? ""
+        value.queuedSpend = try reader["queuedSpend"].readIfPresent() ?? ""
+        value.totalSpend = try reader["totalSpend"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BraketClientTypes.TimePeriod {
+
+    static func write(value: BraketClientTypes.TimePeriod?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endAt"].writeTimestamp(value.endAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["startAt"].writeTimestamp(value.startAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BraketClientTypes.TimePeriod {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BraketClientTypes.TimePeriod()
+        value.startAt = try reader["startAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endAt = try reader["endAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
     }
 }
 

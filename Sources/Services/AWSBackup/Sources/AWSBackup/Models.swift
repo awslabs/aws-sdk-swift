@@ -23,13 +23,23 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
+
+public struct AssociateBackupVaultMpaApprovalTeamOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteBackupAccessPointOutput: Swift.Sendable {
+
+    public init() { }
+}
 
 public struct DeleteBackupSelectionOutput: Swift.Sendable {
 
@@ -81,6 +91,11 @@ public struct DeleteRestoreTestingSelectionOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DisassociateBackupVaultMpaApprovalTeamOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DisassociateRecoveryPointFromParentOutput: Swift.Sendable {
 
     public init() { }
@@ -116,6 +131,11 @@ public struct PutRestoreValidationResultOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct RevokeRestoreAccessBackupVaultOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct StopBackupJobOutput: Swift.Sendable {
 
     public init() { }
@@ -143,9 +163,53 @@ public struct UpdateRegionSettingsOutput: Swift.Sendable {
 
 extension BackupClientTypes {
 
+    public enum AccessPointStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case creating
+        case deleting
+        case disassociated
+        case disassociating
+        case expired
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccessPointStatus] {
+            return [
+                .available,
+                .creating,
+                .deleting,
+                .disassociated,
+                .disassociating,
+                .expired,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .creating: return "CREATING"
+            case .deleting: return "DELETING"
+            case .disassociated: return "DISASSOCIATED"
+            case .disassociating: return "DISASSOCIATING"
+            case .expired: return "EXPIRED"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
     /// The backup options for each resource type.
     public struct AdvancedBackupSetting: Swift.Sendable {
-        /// Specifies the backup option for a selected resource. This option is only available for Windows VSS backup jobs. Valid values: Set to "WindowsVSS":"enabled" to enable the WindowsVSS backup option and create a Windows VSS backup. Set to "WindowsVSS":"disabled" to create a regular backup. The WindowsVSS option is not enabled by default. If you specify an invalid option, you get an InvalidParameterValueException exception. For more information about Windows VSS backups, see [Creating a VSS-Enabled Windows Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/windows-backups.html).
+        /// Specifies the backup option for a selected resource. This option is available for Windows VSS backup jobs and S3 backups. Valid values: Set to "WindowsVSS":"enabled" to enable the WindowsVSS backup option and create a Windows VSS backup. Set to "WindowsVSS":"disabled" to create a regular backup. The WindowsVSS option is not enabled by default. For S3 backups, set to "BackupACLs":"disabled" to exclude ACLs from the backup, or "BackupObjectTags":"disabled" to exclude object tags from the backup. By default, both ACLs and object tags are included in S3 backups. If you specify an invalid option, you get an InvalidParameterValueException exception. For more information about Windows VSS backups, see [Creating a VSS-Enabled Windows Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/windows-backups.html).
         public var backupOptions: [Swift.String: Swift.String]?
         /// Specifies an object containing resource type and backup options. The only supported resource type is Amazon EC2 instances with Windows Volume Shadow Copy Service (VSS). For a CloudFormation example, see the [sample CloudFormation template to enable Windows VSS](https://docs.aws.amazon.com/aws-backup/latest/devguide/integrate-cloudformation-with-aws-backup.html) in the Backup User Guide. Valid values: EC2.
         public var resourceType: Swift.String?
@@ -153,10 +217,58 @@ extension BackupClientTypes {
         public init(
             backupOptions: [Swift.String: Swift.String]? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.backupOptions = backupOptions
             self.resourceType = resourceType
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanFinding: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case malware
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanFinding] {
+            return [
+                .malware
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .malware: return "MALWARE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains aggregated scan results across multiple scan operations, providing a summary of scan status and findings.
+    public struct AggregatedScanResult: Swift.Sendable {
+        /// A Boolean value indicating whether any of the aggregated scans failed.
+        public var failedScan: Swift.Bool?
+        /// An array of findings discovered across all aggregated scans.
+        public var findings: [BackupClientTypes.ScanFinding]?
+        /// The timestamp when the aggregated scan result was last computed, in Unix format and Coordinated Universal Time (UTC).
+        public var lastComputed: Foundation.Date?
+
+        public init(
+            failedScan: Swift.Bool? = nil,
+            findings: [BackupClientTypes.ScanFinding]? = nil,
+            lastComputed: Foundation.Date? = nil
+        ) {
+            self.failedScan = failedScan
+            self.findings = findings
+            self.lastComputed = lastComputed
         }
     }
 }
@@ -194,9 +306,9 @@ extension BackupClientTypes {
 }
 
 /// The required resource already exists.
-public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var arn: Swift.String? = nil
         public internal(set) var code: Swift.String? = nil
@@ -214,9 +326,9 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         arn: Swift.String? = nil,
@@ -225,8 +337,7 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
         creatorRequestId: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.arn = arn
         self.properties.code = code
         self.properties.context = context
@@ -234,6 +345,271 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
         self.properties.message = message
         self.properties.type = type
     }
+}
+
+/// Indicates that something is wrong with a parameter's value. For example, the value is out of range.
+public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var code: Swift.String? = nil
+        ///
+        public internal(set) var context: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+        ///
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidParameterValueException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: Swift.String? = nil,
+        context: Swift.String? = nil,
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.code = code
+        self.properties.context = context
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Indicates that something is wrong with the input to the request. For example, a parameter is of the wrong type.
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var code: Swift.String? = nil
+        ///
+        public internal(set) var context: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+        ///
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidRequestException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: Swift.String? = nil,
+        context: Swift.String? = nil,
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.code = code
+        self.properties.context = context
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Indicates that a required parameter is missing.
+public struct MissingParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var code: Swift.String? = nil
+        ///
+        public internal(set) var context: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+        ///
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "MissingParameterValueException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: Swift.String? = nil,
+        context: Swift.String? = nil,
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.code = code
+        self.properties.context = context
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// A resource that is required for the action doesn't exist.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var code: Swift.String? = nil
+        ///
+        public internal(set) var context: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+        ///
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: Swift.String? = nil,
+        context: Swift.String? = nil,
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.code = code
+        self.properties.context = context
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The request failed due to a temporary failure of the server.
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var code: Swift.String? = nil
+        ///
+        public internal(set) var context: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+        ///
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceUnavailableException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: Swift.String? = nil,
+        context: Swift.String? = nil,
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.code = code
+        self.properties.context = context
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+public struct AssociateBackupVaultMpaApprovalTeamInput: Swift.Sendable {
+    /// The name of the backup vault to associate with the MPA approval team.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the MPA approval team to associate with the backup vault.
+    /// This member is required.
+    public var mpaApprovalTeamArn: Swift.String?
+    /// A comment provided by the requester explaining the association request.
+    public var requesterComment: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        mpaApprovalTeamArn: Swift.String? = nil,
+        requesterComment: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.mpaApprovalTeamArn = mpaApprovalTeamArn
+        self.requesterComment = requesterComment
+    }
+}
+
+extension AssociateBackupVaultMpaApprovalTeamInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AssociateBackupVaultMpaApprovalTeamInput(backupVaultName: \(Swift.String(describing: backupVaultName)), mpaApprovalTeamArn: \(Swift.String(describing: mpaApprovalTeamArn)), requesterComment: \"CONTENT_REDACTED\")"}
+}
+
+extension BackupClientTypes {
+
+    /// Contains metadata about a backup access point.
+    public struct ListAccessPointsMember: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) that uniquely identifies the backup access point.
+        /// This member is required.
+        public var accessPointArn: Swift.String?
+        /// Metadata for the backup access point. After the backup access point reaches the AVAILABLE status, this map contains S3AccessPointArn and S3AccessPointAlias, which you use with standard Amazon S3 read APIs to access the backup data. For continuous recovery points, this map also contains AccessPointInTime (in format 2021-11-27T03:30:27Z). The access point provides access to the content present in the backup at that specific time.
+        /// This member is required.
+        public var accessPointMetadata: [Swift.String: Swift.String]?
+        /// The Amazon Resource Name (ARN) of the backup vault that contains the recovery point.
+        public var backupVaultArn: Swift.String?
+        /// The name of the backup vault that contains the recovery point.
+        /// This member is required.
+        public var backupVaultName: Swift.String?
+        /// The date and time that the backup access point was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        /// This member is required.
+        public var creationTime: Foundation.Date?
+        /// The name of the backup access point.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Amazon Resource Name (ARN) of the recovery point that the backup access point provides access to.
+        /// This member is required.
+        public var recoveryPointArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the resource that was backed up, such as an Amazon S3 bucket.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+        /// The type of Amazon Web Services resource associated with the recovery point. For example, S3 for Amazon Simple Storage Service.
+        /// This member is required.
+        public var resourceType: Swift.String?
+        /// The current status of the backup access point.
+        /// This member is required.
+        public var status: BackupClientTypes.AccessPointStatus?
+        /// A message that provides additional detail about the status of the backup access point, such as the reason a creation or deletion attempt failed.
+        public var statusMessage: Swift.String?
+
+        public init(
+            accessPointArn: Swift.String? = nil,
+            accessPointMetadata: [Swift.String: Swift.String]? = nil,
+            backupVaultArn: Swift.String? = nil,
+            backupVaultName: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            recoveryPointArn: Swift.String? = nil,
+            resourceArn: Swift.String? = nil,
+            resourceType: Swift.String? = nil,
+            status: BackupClientTypes.AccessPointStatus? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.accessPointArn = accessPointArn
+            self.accessPointMetadata = accessPointMetadata
+            self.backupVaultArn = backupVaultArn
+            self.backupVaultName = backupVaultName
+            self.creationTime = creationTime
+            self.name = name
+            self.recoveryPointArn = recoveryPointArn
+            self.resourceArn = resourceArn
+            self.resourceType = resourceType
+            self.status = status
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+extension BackupClientTypes.ListAccessPointsMember: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListAccessPointsMember(accessPointArn: \(Swift.String(describing: accessPointArn)), backupVaultArn: \(Swift.String(describing: backupVaultArn)), backupVaultName: \(Swift.String(describing: backupVaultName)), creationTime: \(Swift.String(describing: creationTime)), name: \(Swift.String(describing: name)), recoveryPointArn: \(Swift.String(describing: recoveryPointArn)), resourceArn: \(Swift.String(describing: resourceArn)), resourceType: \(Swift.String(describing: resourceType)), status: \(Swift.String(describing: status)), statusMessage: \(Swift.String(describing: statusMessage)), accessPointMetadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BackupClientTypes {
@@ -244,22 +620,90 @@ extension BackupClientTypes {
         public var backupPlanArn: Swift.String?
         /// Uniquely identifies a backup plan.
         public var backupPlanId: Swift.String?
+        /// The name of the backup plan that created this recovery point. This provides human-readable context about which backup plan was responsible for the backup job.
+        public var backupPlanName: Swift.String?
         /// Version IDs are unique, randomly generated, Unicode, UTF-8 encoded strings that are at most 1,024 bytes long. They cannot be edited.
         public var backupPlanVersion: Swift.String?
+        /// The cron expression that defines the schedule for the backup rule. This shows the frequency and timing of when backups are automatically triggered.
+        public var backupRuleCron: Swift.String?
         /// Uniquely identifies a rule used to schedule the backup of a selection of resources.
         public var backupRuleId: Swift.String?
+        /// The name of the backup rule within the backup plan that created this recovery point. This helps identify which specific rule triggered the backup job.
+        public var backupRuleName: Swift.String?
+        /// The timezone used for the backup rule schedule. This provides context for when backups are scheduled to run in the specified timezone.
+        public var backupRuleTimezone: Swift.String?
 
         public init(
             backupPlanArn: Swift.String? = nil,
             backupPlanId: Swift.String? = nil,
+            backupPlanName: Swift.String? = nil,
             backupPlanVersion: Swift.String? = nil,
-            backupRuleId: Swift.String? = nil
-        )
-        {
+            backupRuleCron: Swift.String? = nil,
+            backupRuleId: Swift.String? = nil,
+            backupRuleName: Swift.String? = nil,
+            backupRuleTimezone: Swift.String? = nil
+        ) {
             self.backupPlanArn = backupPlanArn
             self.backupPlanId = backupPlanId
+            self.backupPlanName = backupPlanName
             self.backupPlanVersion = backupPlanVersion
+            self.backupRuleCron = backupRuleCron
             self.backupRuleId = backupRuleId
+            self.backupRuleName = backupRuleName
+            self.backupRuleTimezone = backupRuleTimezone
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum LifecycleDeleteAfterEvent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deleteAfterCopy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LifecycleDeleteAfterEvent] {
+            return [
+                .deleteAfterCopy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deleteAfterCopy: return "DELETE_AFTER_COPY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Specifies the time period, in days, before a recovery point transitions to cold storage or is deleted. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, on the console, the retention setting must be 90 days greater than the transition to cold after days setting. The transition to cold after days setting can't be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. To remove the existing lifecycle and retention periods and keep your recovery points indefinitely, specify -1 for MoveToColdStorageAfterDays and DeleteAfterDays.
+    public struct Lifecycle: Swift.Sendable {
+        /// The number of days after creation that a recovery point is deleted. This value must be at least 90 days after the number of days specified in MoveToColdStorageAfterDays.
+        public var deleteAfterDays: Swift.Int?
+        /// The event after which a recovery point is deleted. A recovery point with both DeleteAfterDays and DeleteAfterEvent will delete after whichever condition is satisfied first. Not valid as an input.
+        public var deleteAfterEvent: BackupClientTypes.LifecycleDeleteAfterEvent?
+        /// The number of days after creation that a recovery point is moved to cold storage.
+        public var moveToColdStorageAfterDays: Swift.Int?
+        /// If the value is true, your backup plan transitions supported resources to archive (cold) storage tier in accordance with your lifecycle settings.
+        public var optInToArchiveForSupportedResources: Swift.Bool?
+
+        public init(
+            deleteAfterDays: Swift.Int? = nil,
+            deleteAfterEvent: BackupClientTypes.LifecycleDeleteAfterEvent? = nil,
+            moveToColdStorageAfterDays: Swift.Int? = nil,
+            optInToArchiveForSupportedResources: Swift.Bool? = nil
+        ) {
+            self.deleteAfterDays = deleteAfterDays
+            self.deleteAfterEvent = deleteAfterEvent
+            self.moveToColdStorageAfterDays = moveToColdStorageAfterDays
+            self.optInToArchiveForSupportedResources = optInToArchiveForSupportedResources
         }
     }
 }
@@ -324,7 +768,23 @@ extension BackupClientTypes {
         public var backupJobId: Swift.String?
         /// Specifies the backup option for a selected resource. This option is only available for Windows Volume Shadow Copy Service (VSS) backup jobs. Valid values: Set to "WindowsVSS":"enabled" to enable the WindowsVSS backup option and create a Windows VSS backup. Set to "WindowsVSS":"disabled" to create a regular backup. If you specify an invalid option, you get an InvalidParameterValueException exception.
         public var backupOptions: [Swift.String: Swift.String]?
-        /// The size, in bytes, of a backup.
+        /// The size, in bytes, of a backup (recovery point). This value can render differently depending on the resource type as Backup pulls in data information from other Amazon Web Services services. For example, the value returned may show a value of 0, which may differ from the anticipated value. The expected behavior for values by resource type are described as follows:
+        ///
+        /// * Amazon Aurora, Amazon DocumentDB, and Amazon Neptune do not have this value populate from the operation GetBackupJobStatus.
+        ///
+        /// * For Amazon DynamoDB with advanced features, this value refers to the size of the recovery point (backup).
+        ///
+        /// * Amazon EC2 and Amazon EBS show volume size (provisioned storage) returned as part of this value. Amazon EBS does not return backup size information; snapshot size will have the same value as the original resource that was backed up.
+        ///
+        /// * For Amazon EFS, this value refers to the delta bytes transferred during a backup.
+        ///
+        /// * For Amazon EKS, this value refers to the size of your nested EKS recovery point.
+        ///
+        /// * Amazon FSx does not populate this value from the operation GetBackupJobStatus for FSx file systems.
+        ///
+        /// * An Amazon RDS instance will show as 0.
+        ///
+        /// * For virtual machines running VMware, this value is passed to Backup through an asynchronous workflow, which can mean this displayed value can under-represent the actual backup size.
         public var backupSizeInBytes: Swift.Int?
         /// Represents the type of backup for a backup job.
         public var backupType: Swift.String?
@@ -340,12 +800,16 @@ extension BackupClientTypes {
         public var createdBy: BackupClientTypes.RecoveryPointCreator?
         /// The date and time a backup job is created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
         public var creationDate: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the backup. This can be a customer-managed key or an Amazon Web Services managed key, depending on the vault configuration.
+        public var encryptionKeyArn: Swift.String?
         /// The date and time a job to back up resources is expected to be completed, in Unix format and Coordinated Universal Time (UTC). The value of ExpectedCompletionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
         public var expectedCompletionDate: Foundation.Date?
         /// Specifies the IAM role ARN used to create the target recovery point. IAM roles other than the default role must include either AWSBackup or AwsBackup in the role name. For example, arn:aws:iam::123456789012:role/AWSBackupRDSAccess. Role names without those strings lack permissions to perform backup jobs.
         public var iamRoleArn: Swift.String?
         /// The date on which the backup job was initiated.
         public var initiationDate: Foundation.Date?
+        /// A boolean value indicating whether the backup is encrypted. All backups in Backup are encrypted, but this field indicates the encryption status for transparency.
+        public var isEncrypted: Swift.Bool
         /// This is a boolean value indicating this is a parent (composite) backup job.
         public var isParent: Swift.Bool
         /// This parameter is the job count for the specified message category. Example strings may include AccessDenied, SUCCESS, AGGREGATE_ALL, and INVALIDPARAMETERS. See [Monitoring](https://docs.aws.amazon.com/aws-backup/latest/devguide/monitoring.html) for a list of MessageCategory strings. The the value ANY returns count of all message categories. AGGREGATE_ALL aggregates job counts for all message categories and returns the sum.
@@ -356,6 +820,8 @@ extension BackupClientTypes {
         public var percentDone: Swift.String?
         /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
         public var recoveryPointArn: Swift.String?
+        /// Specifies the time period, in days, before a recovery point transitions to cold storage or is deleted. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, on the console, the retention setting must be 90 days greater than the transition to cold after days setting. The transition to cold after days setting can't be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. To remove the existing lifecycle and retention periods and keep your recovery points indefinitely, specify -1 for MoveToColdStorageAfterDays and DeleteAfterDays.
+        public var recoveryPointLifecycle: BackupClientTypes.Lifecycle?
         /// An ARN that uniquely identifies a resource. The format of the ARN depends on the resource type.
         public var resourceArn: Swift.String?
         /// The non-unique name of the resource that belongs to the specified backup.
@@ -368,6 +834,10 @@ extension BackupClientTypes {
         public var state: BackupClientTypes.BackupJobState?
         /// A detailed message explaining the status of the job to back up a resource.
         public var statusMessage: Swift.String?
+        /// The lock state of the backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
+        public var vaultLockState: Swift.String?
+        /// The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+        public var vaultType: Swift.String?
 
         public init(
             accountId: Swift.String? = nil,
@@ -381,22 +851,26 @@ extension BackupClientTypes {
             completionDate: Foundation.Date? = nil,
             createdBy: BackupClientTypes.RecoveryPointCreator? = nil,
             creationDate: Foundation.Date? = nil,
+            encryptionKeyArn: Swift.String? = nil,
             expectedCompletionDate: Foundation.Date? = nil,
             iamRoleArn: Swift.String? = nil,
             initiationDate: Foundation.Date? = nil,
+            isEncrypted: Swift.Bool = false,
             isParent: Swift.Bool = false,
             messageCategory: Swift.String? = nil,
             parentJobId: Swift.String? = nil,
             percentDone: Swift.String? = nil,
             recoveryPointArn: Swift.String? = nil,
+            recoveryPointLifecycle: BackupClientTypes.Lifecycle? = nil,
             resourceArn: Swift.String? = nil,
             resourceName: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             startBy: Foundation.Date? = nil,
             state: BackupClientTypes.BackupJobState? = nil,
-            statusMessage: Swift.String? = nil
-        )
-        {
+            statusMessage: Swift.String? = nil,
+            vaultLockState: Swift.String? = nil,
+            vaultType: Swift.String? = nil
+        ) {
             self.accountId = accountId
             self.backupJobId = backupJobId
             self.backupOptions = backupOptions
@@ -408,20 +882,25 @@ extension BackupClientTypes {
             self.completionDate = completionDate
             self.createdBy = createdBy
             self.creationDate = creationDate
+            self.encryptionKeyArn = encryptionKeyArn
             self.expectedCompletionDate = expectedCompletionDate
             self.iamRoleArn = iamRoleArn
             self.initiationDate = initiationDate
+            self.isEncrypted = isEncrypted
             self.isParent = isParent
             self.messageCategory = messageCategory
             self.parentJobId = parentJobId
             self.percentDone = percentDone
             self.recoveryPointArn = recoveryPointArn
+            self.recoveryPointLifecycle = recoveryPointLifecycle
             self.resourceArn = resourceArn
             self.resourceName = resourceName
             self.resourceType = resourceType
             self.startBy = startBy
             self.state = state
             self.statusMessage = statusMessage
+            self.vaultLockState = vaultLockState
+            self.vaultType = vaultType
         }
     }
 }
@@ -484,7 +963,7 @@ extension BackupClientTypes {
 
 extension BackupClientTypes {
 
-    /// This is a summary of jobs created or running within the most recent 30 days. The returned summary may contain the following: Region, Account, State, RestourceType, MessageCategory, StartTime, EndTime, and Count of included jobs.
+    /// This is a summary of jobs created or running within the most recent 14 days. The returned summary may contain the following: Region, Account, State, RestourceType, MessageCategory, StartTime, EndTime, and Count of included jobs.
     public struct BackupJobSummary: Swift.Sendable {
         /// The account ID that owns the jobs within the summary.
         public var accountId: Swift.String?
@@ -512,8 +991,7 @@ extension BackupClientTypes {
             resourceType: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             state: BackupClientTypes.BackupJobStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.count = count
             self.endTime = endTime
@@ -522,30 +1000,6 @@ extension BackupClientTypes {
             self.resourceType = resourceType
             self.startTime = startTime
             self.state = state
-        }
-    }
-}
-
-extension BackupClientTypes {
-
-    /// Specifies the time period, in days, before a recovery point transitions to cold storage or is deleted. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, on the console, the retention setting must be 90 days greater than the transition to cold after days setting. The transition to cold after days setting can't be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. To remove the existing lifecycle and retention periods and keep your recovery points indefinitely, specify -1 for MoveToColdStorageAfterDays and DeleteAfterDays.
-    public struct Lifecycle: Swift.Sendable {
-        /// The number of days after creation that a recovery point is deleted. This value must be at least 90 days after the number of days specified in MoveToColdStorageAfterDays.
-        public var deleteAfterDays: Swift.Int?
-        /// The number of days after creation that a recovery point is moved to cold storage.
-        public var moveToColdStorageAfterDays: Swift.Int?
-        /// If the value is true, your backup plan transitions supported resources to archive (cold) storage tier in accordance with your lifecycle settings.
-        public var optInToArchiveForSupportedResources: Swift.Bool?
-
-        public init(
-            deleteAfterDays: Swift.Int? = nil,
-            moveToColdStorageAfterDays: Swift.Int? = nil,
-            optInToArchiveForSupportedResources: Swift.Bool? = nil
-        )
-        {
-            self.deleteAfterDays = deleteAfterDays
-            self.moveToColdStorageAfterDays = moveToColdStorageAfterDays
-            self.optInToArchiveForSupportedResources = optInToArchiveForSupportedResources
         }
     }
 }
@@ -563,10 +1017,102 @@ extension BackupClientTypes {
         public init(
             destinationBackupVaultArn: Swift.String? = nil,
             lifecycle: BackupClientTypes.Lifecycle? = nil
-        )
-        {
+        ) {
             self.destinationBackupVaultArn = destinationBackupVaultArn
             self.lifecycle = lifecycle
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This is an optional array within a BackupRule. IndexAction consists of one ResourceTypes.
+    public struct IndexAction: Swift.Sendable {
+        /// 0 or 1 index action will be accepted for each BackupRule. Valid values:
+        ///
+        /// * EBS for Amazon Elastic Block Store
+        ///
+        /// * S3 for Amazon Simple Storage Service (Amazon S3)
+        public var resourceTypes: [Swift.String]?
+
+        public init(
+            resourceTypes: [Swift.String]? = nil
+        ) {
+            self.resourceTypes = resourceTypes
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum MalwareScanner: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case guardduty
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MalwareScanner] {
+            return [
+                .guardduty
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .guardduty: return "GUARDDUTY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fullScan
+        case incrementalScan
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanMode] {
+            return [
+                .fullScan,
+                .incrementalScan
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fullScan: return "FULL_SCAN"
+            case .incrementalScan: return "INCREMENTAL_SCAN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Defines a scanning action that specifies the malware scanner and scan mode to use.
+    public struct ScanAction: Swift.Sendable {
+        /// The malware scanner to use for the scan action. Currently only GUARDDUTY is supported.
+        public var malwareScanner: BackupClientTypes.MalwareScanner?
+        /// The scanning mode to use for the scan action. Valid values: FULL_SCAN | INCREMENTAL_SCAN.
+        public var scanMode: BackupClientTypes.ScanMode?
+
+        public init(
+            malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+            scanMode: BackupClientTypes.ScanMode? = nil
+        ) {
+            self.malwareScanner = malwareScanner
+            self.scanMode = scanMode
         }
     }
 }
@@ -581,6 +1127,8 @@ extension BackupClientTypes {
         public var copyActions: [BackupClientTypes.CopyAction]?
         /// Specifies whether Backup creates continuous backups. True causes Backup to create continuous backups capable of point-in-time restore (PITR). False (or not specified) causes Backup to create snapshot backups.
         public var enableContinuousBackup: Swift.Bool?
+        /// IndexActions is an array you use to specify how backup data should be indexed. eEach BackupRule can have 0 or 1 IndexAction, as each backup can have up to one index associated with it. Within the array is ResourceType. Only one will be accepted for each BackupRule.
+        public var indexActions: [BackupClientTypes.IndexAction]?
         /// The lifecycle defines when a protected resource is transitioned to cold storage and when it expires. Backup transitions and expires backups automatically according to the lifecycle that you define. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, the “retention” setting must be 90 days greater than the “transition to cold after days” setting. The “transition to cold after days” setting cannot be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types.
         public var lifecycle: BackupClientTypes.Lifecycle?
         /// The tags that are assigned to resources that are associated with this rule when restored from backup.
@@ -590,7 +1138,9 @@ extension BackupClientTypes {
         /// A display name for a backup rule. Must contain 1 to 50 alphanumeric or '-_.' characters.
         /// This member is required.
         public var ruleName: Swift.String?
-        /// A cron expression in UTC specifying when Backup initiates a backup job. For more information about Amazon Web Services cron expressions, see [Schedule Expressions for Rules](https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/ScheduledEvents.html) in the Amazon CloudWatch Events User Guide.. Two examples of Amazon Web Services cron expressions are  15 * ? * * * (take a backup every hour at 15 minutes past the hour) and 0 12 * * ? * (take a backup every day at 12 noon UTC). For a table of examples, click the preceding link and scroll down the page.
+        /// Contains your scanning configuration for the backup rule and includes the malware scanner, and scan mode of either full or incremental.
+        public var scanActions: [BackupClientTypes.ScanAction]?
+        /// A cron expression in UTC specifying when Backup initiates a backup job. When no CRON expression is provided, Backup will use the default expression cron(0 5 ? * * *). For more information about Amazon Web Services cron expressions, see [Schedule Expressions for Rules](https://docs.aws.amazon.com/AmazonCloudWatch/latest/events/ScheduledEvents.html) in the Amazon CloudWatch Events User Guide. Two examples of Amazon Web Services cron expressions are  15 * ? * * * (take a backup every hour at 15 minutes past the hour) and 0 12 * * ? * (take a backup every day at 12 noon UTC). For a table of examples, click the preceding link and scroll down the page.
         public var scheduleExpression: Swift.String?
         /// The timezone in which the schedule expression is set. By default, ScheduleExpressions are in UTC. You can modify this to a specified timezone.
         public var scheduleExpressionTimezone: Swift.String?
@@ -599,39 +1149,69 @@ extension BackupClientTypes {
         /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
         /// This member is required.
         public var targetBackupVaultName: Swift.String?
+        /// The ARN of a logically air-gapped vault. ARN must be in the same account and Region. If provided, supported fully managed resources back up directly to logically air-gapped vault, while other supported resources create a temporary (billable) snapshot in backup vault, then copy it to logically air-gapped vault. Unsupported resources only back up to the specified backup vault.
+        public var targetLogicallyAirGappedBackupVaultArn: Swift.String?
 
         public init(
             completionWindowMinutes: Swift.Int? = nil,
             copyActions: [BackupClientTypes.CopyAction]? = nil,
             enableContinuousBackup: Swift.Bool? = nil,
+            indexActions: [BackupClientTypes.IndexAction]? = nil,
             lifecycle: BackupClientTypes.Lifecycle? = nil,
             recoveryPointTags: [Swift.String: Swift.String]? = nil,
             ruleId: Swift.String? = nil,
             ruleName: Swift.String? = nil,
+            scanActions: [BackupClientTypes.ScanAction]? = nil,
             scheduleExpression: Swift.String? = nil,
             scheduleExpressionTimezone: Swift.String? = nil,
             startWindowMinutes: Swift.Int? = nil,
-            targetBackupVaultName: Swift.String? = nil
-        )
-        {
+            targetBackupVaultName: Swift.String? = nil,
+            targetLogicallyAirGappedBackupVaultArn: Swift.String? = nil
+        ) {
             self.completionWindowMinutes = completionWindowMinutes
             self.copyActions = copyActions
             self.enableContinuousBackup = enableContinuousBackup
+            self.indexActions = indexActions
             self.lifecycle = lifecycle
             self.recoveryPointTags = recoveryPointTags
             self.ruleId = ruleId
             self.ruleName = ruleName
+            self.scanActions = scanActions
             self.scheduleExpression = scheduleExpression
             self.scheduleExpressionTimezone = scheduleExpressionTimezone
             self.startWindowMinutes = startWindowMinutes
             self.targetBackupVaultName = targetBackupVaultName
+            self.targetLogicallyAirGappedBackupVaultArn = targetLogicallyAirGappedBackupVaultArn
         }
     }
 }
 
 extension BackupClientTypes.BackupRule: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "BackupRule(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), lifecycle: \(Swift.String(describing: lifecycle)), ruleId: \(Swift.String(describing: ruleId)), ruleName: \(Swift.String(describing: ruleName)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), recoveryPointTags: \"CONTENT_REDACTED\")"}
+        "BackupRule(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), indexActions: \(Swift.String(describing: indexActions)), lifecycle: \(Swift.String(describing: lifecycle)), ruleId: \(Swift.String(describing: ruleId)), ruleName: \(Swift.String(describing: ruleName)), scanActions: \(Swift.String(describing: scanActions)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), targetLogicallyAirGappedBackupVaultArn: \(Swift.String(describing: targetLogicallyAirGappedBackupVaultArn)), recoveryPointTags: \"CONTENT_REDACTED\")"}
+}
+
+extension BackupClientTypes {
+
+    /// Contains configuration settings for malware scanning, including the scanner type, target resource types, and scanner role.
+    public struct ScanSetting: Swift.Sendable {
+        /// The malware scanner to use for scanning. Currently only GUARDDUTY is supported.
+        public var malwareScanner: BackupClientTypes.MalwareScanner?
+        /// An array of resource types to be scanned for malware.
+        public var resourceTypes: [Swift.String]?
+        /// The Amazon Resource Name (ARN) of the IAM role that the scanner uses to access resources; for example, arn:aws:iam::123456789012:role/ScannerRole.
+        public var scannerRoleArn: Swift.String?
+
+        public init(
+            malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+            resourceTypes: [Swift.String]? = nil,
+            scannerRoleArn: Swift.String? = nil
+        ) {
+            self.malwareScanner = malwareScanner
+            self.resourceTypes = resourceTypes
+            self.scannerRoleArn = scannerRoleArn
+        }
+    }
 }
 
 extension BackupClientTypes {
@@ -646,16 +1226,19 @@ extension BackupClientTypes {
         /// An array of BackupRule objects, each of which specifies a scheduled task that is used to back up a selection of resources.
         /// This member is required.
         public var rules: [BackupClientTypes.BackupRule]?
+        /// Contains your scanning configuration for the backup plan and includes the Malware scanner, your selected resources, and scanner role.
+        public var scanSettings: [BackupClientTypes.ScanSetting]?
 
         public init(
             advancedBackupSettings: [BackupClientTypes.AdvancedBackupSetting]? = nil,
             backupPlanName: Swift.String? = nil,
-            rules: [BackupClientTypes.BackupRule]? = nil
-        )
-        {
+            rules: [BackupClientTypes.BackupRule]? = nil,
+            scanSettings: [BackupClientTypes.ScanSetting]? = nil
+        ) {
             self.advancedBackupSettings = advancedBackupSettings
             self.backupPlanName = backupPlanName
             self.rules = rules
+            self.scanSettings = scanSettings
         }
     }
 }
@@ -670,6 +1253,12 @@ extension BackupClientTypes {
         public var copyActions: [BackupClientTypes.CopyAction]?
         /// Specifies whether Backup creates continuous backups. True causes Backup to create continuous backups capable of point-in-time restore (PITR). False (or not specified) causes Backup to create snapshot backups.
         public var enableContinuousBackup: Swift.Bool?
+        /// There can up to one IndexAction in each BackupRule, as each backup can have 0 or 1 backup index associated with it. Within the array is ResourceTypes. Only 1 resource type will be accepted for each BackupRule. Valid values:
+        ///
+        /// * EBS for Amazon Elastic Block Store
+        ///
+        /// * S3 for Amazon Simple Storage Service (Amazon S3)
+        public var indexActions: [BackupClientTypes.IndexAction]?
         /// The lifecycle defines when a protected resource is transitioned to cold storage and when it expires. Backup will transition and expire backups automatically according to the lifecycle that you define. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, the “retention” setting must be 90 days greater than the “transition to cold after days” setting. The “transition to cold after days” setting cannot be changed after a backup has been transitioned to cold storage. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. This parameter has a maximum value of 100 years (36,500 days).
         public var lifecycle: BackupClientTypes.Lifecycle?
         /// The tags to assign to the resources.
@@ -677,7 +1266,9 @@ extension BackupClientTypes {
         /// A display name for a backup rule. Must contain 1 to 50 alphanumeric or '-_.' characters.
         /// This member is required.
         public var ruleName: Swift.String?
-        /// A CRON expression in UTC specifying when Backup initiates a backup job.
+        /// Contains your scanning configuration for the backup rule and includes the malware scanner, and scan mode of either full or incremental.
+        public var scanActions: [BackupClientTypes.ScanAction]?
+        /// A CRON expression in UTC specifying when Backup initiates a backup job. When no CRON expression is provided, Backup will use the default expression cron(0 5 ? * * *).
         public var scheduleExpression: Swift.String?
         /// The timezone in which the schedule expression is set. By default, ScheduleExpressions are in UTC. You can modify this to a specified timezone.
         public var scheduleExpressionTimezone: Swift.String?
@@ -686,37 +1277,44 @@ extension BackupClientTypes {
         /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
         /// This member is required.
         public var targetBackupVaultName: Swift.String?
+        /// The ARN of a logically air-gapped vault. ARN must be in the same account and Region. If provided, supported fully managed resources back up directly to logically air-gapped vault, while other supported resources create a temporary (billable) snapshot in backup vault, then copy it to logically air-gapped vault. Unsupported resources only back up to the specified backup vault.
+        public var targetLogicallyAirGappedBackupVaultArn: Swift.String?
 
         public init(
             completionWindowMinutes: Swift.Int? = nil,
             copyActions: [BackupClientTypes.CopyAction]? = nil,
             enableContinuousBackup: Swift.Bool? = nil,
+            indexActions: [BackupClientTypes.IndexAction]? = nil,
             lifecycle: BackupClientTypes.Lifecycle? = nil,
             recoveryPointTags: [Swift.String: Swift.String]? = nil,
             ruleName: Swift.String? = nil,
+            scanActions: [BackupClientTypes.ScanAction]? = nil,
             scheduleExpression: Swift.String? = nil,
             scheduleExpressionTimezone: Swift.String? = nil,
             startWindowMinutes: Swift.Int? = nil,
-            targetBackupVaultName: Swift.String? = nil
-        )
-        {
+            targetBackupVaultName: Swift.String? = nil,
+            targetLogicallyAirGappedBackupVaultArn: Swift.String? = nil
+        ) {
             self.completionWindowMinutes = completionWindowMinutes
             self.copyActions = copyActions
             self.enableContinuousBackup = enableContinuousBackup
+            self.indexActions = indexActions
             self.lifecycle = lifecycle
             self.recoveryPointTags = recoveryPointTags
             self.ruleName = ruleName
+            self.scanActions = scanActions
             self.scheduleExpression = scheduleExpression
             self.scheduleExpressionTimezone = scheduleExpressionTimezone
             self.startWindowMinutes = startWindowMinutes
             self.targetBackupVaultName = targetBackupVaultName
+            self.targetLogicallyAirGappedBackupVaultArn = targetLogicallyAirGappedBackupVaultArn
         }
     }
 }
 
 extension BackupClientTypes.BackupRuleInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "BackupRuleInput(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), lifecycle: \(Swift.String(describing: lifecycle)), ruleName: \(Swift.String(describing: ruleName)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), recoveryPointTags: \"CONTENT_REDACTED\")"}
+        "BackupRuleInput(completionWindowMinutes: \(Swift.String(describing: completionWindowMinutes)), copyActions: \(Swift.String(describing: copyActions)), enableContinuousBackup: \(Swift.String(describing: enableContinuousBackup)), indexActions: \(Swift.String(describing: indexActions)), lifecycle: \(Swift.String(describing: lifecycle)), ruleName: \(Swift.String(describing: ruleName)), scanActions: \(Swift.String(describing: scanActions)), scheduleExpression: \(Swift.String(describing: scheduleExpression)), scheduleExpressionTimezone: \(Swift.String(describing: scheduleExpressionTimezone)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), targetBackupVaultName: \(Swift.String(describing: targetBackupVaultName)), targetLogicallyAirGappedBackupVaultArn: \(Swift.String(describing: targetLogicallyAirGappedBackupVaultArn)), recoveryPointTags: \"CONTENT_REDACTED\")"}
 }
 
 extension BackupClientTypes {
@@ -731,16 +1329,19 @@ extension BackupClientTypes {
         /// An array of BackupRule objects, each of which specifies a scheduled task that is used to back up a selection of resources.
         /// This member is required.
         public var rules: [BackupClientTypes.BackupRuleInput]?
+        /// Contains your scanning configuration for the backup rule and includes the malware scanner, and scan mode of either full or incremental.
+        public var scanSettings: [BackupClientTypes.ScanSetting]?
 
         public init(
             advancedBackupSettings: [BackupClientTypes.AdvancedBackupSetting]? = nil,
             backupPlanName: Swift.String? = nil,
-            rules: [BackupClientTypes.BackupRuleInput]? = nil
-        )
-        {
+            rules: [BackupClientTypes.BackupRuleInput]? = nil,
+            scanSettings: [BackupClientTypes.ScanSetting]? = nil
+        ) {
             self.advancedBackupSettings = advancedBackupSettings
             self.backupPlanName = backupPlanName
             self.rules = rules
+            self.scanSettings = scanSettings
         }
     }
 }
@@ -778,8 +1379,7 @@ extension BackupClientTypes {
             deletionDate: Foundation.Date? = nil,
             lastExecutionDate: Foundation.Date? = nil,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.advancedBackupSettings = advancedBackupSettings
             self.backupPlanArn = backupPlanArn
             self.backupPlanId = backupPlanId
@@ -805,8 +1405,7 @@ extension BackupClientTypes {
         public init(
             backupPlanTemplateId: Swift.String? = nil,
             backupPlanTemplateName: Swift.String? = nil
-        )
-        {
+        ) {
             self.backupPlanTemplateId = backupPlanTemplateId
             self.backupPlanTemplateName = backupPlanTemplateName
         }
@@ -825,8 +1424,7 @@ extension BackupClientTypes {
         public init(
             conditionKey: Swift.String? = nil,
             conditionValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.conditionKey = conditionKey
             self.conditionValue = conditionValue
         }
@@ -851,8 +1449,7 @@ extension BackupClientTypes {
             stringLike: [BackupClientTypes.ConditionParameter]? = nil,
             stringNotEquals: [BackupClientTypes.ConditionParameter]? = nil,
             stringNotLike: [BackupClientTypes.ConditionParameter]? = nil
-        )
-        {
+        ) {
             self.stringEquals = stringEquals
             self.stringLike = stringLike
             self.stringNotEquals = stringNotEquals
@@ -905,8 +1502,7 @@ extension BackupClientTypes {
             conditionKey: Swift.String? = nil,
             conditionType: BackupClientTypes.ConditionType? = nil,
             conditionValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.conditionKey = conditionKey
             self.conditionType = conditionType
             self.conditionValue = conditionValue
@@ -927,7 +1523,7 @@ extension BackupClientTypes {
         public var listOfTags: [BackupClientTypes.Condition]?
         /// The Amazon Resource Names (ARNs) of the resources to exclude from a backup plan. The maximum number of ARNs is 500 without wildcards, or 30 ARNs with wildcards. If you need to exclude many resources from a backup plan, consider a different resource selection strategy, such as assigning only one or a few resource types or refining your resource selection using tags.
         public var notResources: [Swift.String]?
-        /// The Amazon Resource Names (ARNs) of the resources to assign to a backup plan. The maximum number of ARNs is 500 without wildcards, or 30 ARNs with wildcards. If you need to assign many resources to a backup plan, consider a different resource selection strategy, such as assigning all resources of a resource type or refining your resource selection using tags. If you specify multiple ARNs, the resources much match any of the ARNs (OR logic).
+        /// The Amazon Resource Names (ARNs) of the resources to assign to a backup plan. The maximum number of ARNs is 500 without wildcards, or 30 ARNs with wildcards. If you need to assign many resources to a backup plan, consider a different resource selection strategy, such as assigning all resources of a resource type or refining your resource selection using tags. If you specify multiple ARNs, the resources much match any of the ARNs (OR logic). When using wildcards in ARN patterns for backup selections, the asterisk (*) must appear at the end of the ARN string (prefix pattern). For example, arn:aws:s3:::my-bucket-* is valid, but arn:aws:s3:::*-logs is not supported.
         public var resources: [Swift.String]?
         /// The display name of a resource selection document. Must contain 1 to 50 alphanumeric or '-_.' characters.
         /// This member is required.
@@ -940,8 +1536,7 @@ extension BackupClientTypes {
             notResources: [Swift.String]? = nil,
             resources: [Swift.String]? = nil,
             selectionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.conditions = conditions
             self.iamRoleArn = iamRoleArn
             self.listOfTags = listOfTags
@@ -976,8 +1571,7 @@ extension BackupClientTypes {
             iamRoleArn: Swift.String? = nil,
             selectionId: Swift.String? = nil,
             selectionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.backupPlanId = backupPlanId
             self.creationDate = creationDate
             self.creatorRequestId = creatorRequestId
@@ -991,6 +1585,12 @@ extension BackupClientTypes {
 extension BackupClientTypes {
 
     public enum BackupVaultEvent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessPointAvailable
+        case accessPointCreationFailed
+        case accessPointDeleted
+        case accessPointDeletionFailed
+        case accessPointDisassociated
+        case accessPointExpired
         case backupJobCompleted
         case backupJobExpired
         case backupJobFailed
@@ -998,9 +1598,16 @@ extension BackupClientTypes {
         case backupJobSuccessful
         case backupPlanCreated
         case backupPlanModified
+        case continuousBackupInterrupted
         case copyJobFailed
         case copyJobStarted
         case copyJobSuccessful
+        case eksBackupObjectFailed
+        case eksRestoreObjectFailed
+        case eksRestoreObjectSkipped
+        case recoveryPointIndexingFailed
+        case recoveryPointIndexCompleted
+        case recoveryPointIndexDeleted
         case recoveryPointModified
         case restoreJobCompleted
         case restoreJobFailed
@@ -1012,6 +1619,12 @@ extension BackupClientTypes {
 
         public static var allCases: [BackupVaultEvent] {
             return [
+                .accessPointAvailable,
+                .accessPointCreationFailed,
+                .accessPointDeleted,
+                .accessPointDeletionFailed,
+                .accessPointDisassociated,
+                .accessPointExpired,
                 .backupJobCompleted,
                 .backupJobExpired,
                 .backupJobFailed,
@@ -1019,9 +1632,16 @@ extension BackupClientTypes {
                 .backupJobSuccessful,
                 .backupPlanCreated,
                 .backupPlanModified,
+                .continuousBackupInterrupted,
                 .copyJobFailed,
                 .copyJobStarted,
                 .copyJobSuccessful,
+                .eksBackupObjectFailed,
+                .eksRestoreObjectFailed,
+                .eksRestoreObjectSkipped,
+                .recoveryPointIndexingFailed,
+                .recoveryPointIndexCompleted,
+                .recoveryPointIndexDeleted,
                 .recoveryPointModified,
                 .restoreJobCompleted,
                 .restoreJobFailed,
@@ -1039,6 +1659,12 @@ extension BackupClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .accessPointAvailable: return "ACCESS_POINT_AVAILABLE"
+            case .accessPointCreationFailed: return "ACCESS_POINT_CREATION_FAILED"
+            case .accessPointDeleted: return "ACCESS_POINT_DELETED"
+            case .accessPointDeletionFailed: return "ACCESS_POINT_DELETION_FAILED"
+            case .accessPointDisassociated: return "ACCESS_POINT_DISASSOCIATED"
+            case .accessPointExpired: return "ACCESS_POINT_EXPIRED"
             case .backupJobCompleted: return "BACKUP_JOB_COMPLETED"
             case .backupJobExpired: return "BACKUP_JOB_EXPIRED"
             case .backupJobFailed: return "BACKUP_JOB_FAILED"
@@ -1046,9 +1672,16 @@ extension BackupClientTypes {
             case .backupJobSuccessful: return "BACKUP_JOB_SUCCESSFUL"
             case .backupPlanCreated: return "BACKUP_PLAN_CREATED"
             case .backupPlanModified: return "BACKUP_PLAN_MODIFIED"
+            case .continuousBackupInterrupted: return "CONTINUOUS_BACKUP_INTERRUPTED"
             case .copyJobFailed: return "COPY_JOB_FAILED"
             case .copyJobStarted: return "COPY_JOB_STARTED"
             case .copyJobSuccessful: return "COPY_JOB_SUCCESSFUL"
+            case .eksBackupObjectFailed: return "EKS_BACKUP_OBJECT_FAILED"
+            case .eksRestoreObjectFailed: return "EKS_RESTORE_OBJECT_FAILED"
+            case .eksRestoreObjectSkipped: return "EKS_RESTORE_OBJECT_SKIPPED"
+            case .recoveryPointIndexingFailed: return "RECOVERY_POINT_INDEXING_FAILED"
+            case .recoveryPointIndexCompleted: return "RECOVERY_POINT_INDEX_COMPLETED"
+            case .recoveryPointIndexDeleted: return "RECOVERY_POINT_INDEX_DELETED"
             case .recoveryPointModified: return "RECOVERY_POINT_MODIFIED"
             case .restoreJobCompleted: return "RESTORE_JOB_COMPLETED"
             case .restoreJobFailed: return "RESTORE_JOB_FAILED"
@@ -1056,6 +1689,35 @@ extension BackupClientTypes {
             case .restoreJobSuccessful: return "RESTORE_JOB_SUCCESSFUL"
             case .s3BackupObjectFailed: return "S3_BACKUP_OBJECT_FAILED"
             case .s3RestoreObjectFailed: return "S3_RESTORE_OBJECT_FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum EncryptionKeyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsOwnedKmsKey
+        case customerManagedKmsKey
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EncryptionKeyType] {
+            return [
+                .awsOwnedKmsKey,
+                .customerManagedKmsKey
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsOwnedKmsKey: return "AWS_OWNED_KMS_KEY"
+            case .customerManagedKmsKey: return "CUSTOMER_MANAGED_KMS_KEY"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1099,12 +1761,14 @@ extension BackupClientTypes {
     public enum VaultType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case backupVault
         case logicallyAirGappedBackupVault
+        case restoreAccessBackupVault
         case sdkUnknown(Swift.String)
 
         public static var allCases: [VaultType] {
             return [
                 .backupVault,
-                .logicallyAirGappedBackupVault
+                .logicallyAirGappedBackupVault,
+                .restoreAccessBackupVault
             ]
         }
 
@@ -1117,6 +1781,7 @@ extension BackupClientTypes {
             switch self {
             case .backupVault: return "BACKUP_VAULT"
             case .logicallyAirGappedBackupVault: return "LOGICALLY_AIR_GAPPED_BACKUP_VAULT"
+            case .restoreAccessBackupVault: return "RESTORE_ACCESS_BACKUP_VAULT"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1137,6 +1802,8 @@ extension BackupClientTypes {
         public var creatorRequestId: Swift.String?
         /// A server-side encryption key you can specify to encrypt your backups from services that support full Backup management; for example, arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab. If you specify a key, you must specify its ARN, not its alias. If you do not specify a key, Backup creates a KMS key for you by default. To learn which Backup services support full Backup management and how Backup handles encryption for backups from services that do not yet support full Backup, see [ Encryption for backups in Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/encryption.html)
         public var encryptionKeyArn: Swift.String?
+        /// The type of encryption key used for the backup vault. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
+        public var encryptionKeyType: BackupClientTypes.EncryptionKeyType?
         /// The date and time when Backup Vault Lock configuration becomes immutable, meaning it cannot be changed or deleted. If you applied Vault Lock to your vault without specifying a lock date, you can change your Vault Lock settings, or delete Vault Lock from the vault entirely, at any time. This value is in Unix format, Coordinated Universal Time (UTC), and accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
         public var lockDate: Foundation.Date?
         /// A Boolean value that indicates whether Backup Vault Lock applies to the selected backup vault. If true, Vault Lock prevents delete and update operations on the recovery points in the selected vault.
@@ -1145,7 +1812,7 @@ extension BackupClientTypes {
         public var maxRetentionDays: Swift.Int?
         /// The Backup Vault Lock setting that specifies the minimum retention period that the vault retains its recovery points. If this parameter is not specified, Vault Lock does not enforce a minimum retention period. If specified, any backup or copy job to the vault must have a lifecycle policy with a retention period equal to or longer than the minimum retention period. If the job's retention period is shorter than that minimum retention period, then the vault fails the backup or copy job, and you should either modify your lifecycle settings or use a different vault. Recovery points already stored in the vault prior to Vault Lock are not affected.
         public var minRetentionDays: Swift.Int?
-        /// The number of recovery points that are stored in a backup vault.
+        /// The number of recovery points that are stored in a backup vault. Recovery point count value displayed in the console can be an approximation.
         public var numberOfRecoveryPoints: Swift.Int
         /// The current state of the vault.
         public var vaultState: BackupClientTypes.VaultState?
@@ -1158,6 +1825,7 @@ extension BackupClientTypes {
             creationDate: Foundation.Date? = nil,
             creatorRequestId: Swift.String? = nil,
             encryptionKeyArn: Swift.String? = nil,
+            encryptionKeyType: BackupClientTypes.EncryptionKeyType? = nil,
             lockDate: Foundation.Date? = nil,
             locked: Swift.Bool? = nil,
             maxRetentionDays: Swift.Int? = nil,
@@ -1165,13 +1833,13 @@ extension BackupClientTypes {
             numberOfRecoveryPoints: Swift.Int = 0,
             vaultState: BackupClientTypes.VaultState? = nil,
             vaultType: BackupClientTypes.VaultType? = nil
-        )
-        {
+        ) {
             self.backupVaultArn = backupVaultArn
             self.backupVaultName = backupVaultName
             self.creationDate = creationDate
             self.creatorRequestId = creatorRequestId
             self.encryptionKeyArn = encryptionKeyArn
+            self.encryptionKeyType = encryptionKeyType
             self.lockDate = lockDate
             self.locked = locked
             self.maxRetentionDays = maxRetentionDays
@@ -1195,53 +1863,17 @@ extension BackupClientTypes {
         public init(
             deleteAt: Foundation.Date? = nil,
             moveToColdStorageAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.deleteAt = deleteAt
             self.moveToColdStorageAt = moveToColdStorageAt
         }
     }
 }
 
-/// Indicates that something is wrong with a parameter's value. For example, the value is out of range.
-public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var code: Swift.String? = nil
-        ///
-        public internal(set) var context: Swift.String? = nil
-        public internal(set) var message: Swift.String? = nil
-        ///
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidParameterValueException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        code: Swift.String? = nil,
-        context: Swift.String? = nil,
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.code = code
-        self.properties.context = context
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
 /// Backup is already performing an action on this recovery point. It can't perform the action you requested until the first action finishes. Try again later.
-public struct InvalidResourceStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidResourceStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         ///
         public internal(set) var context: Swift.String? = nil
@@ -1255,122 +1887,16 @@ public struct InvalidResourceStateException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         context: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
-        self.properties.code = code
-        self.properties.context = context
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-/// Indicates that a required parameter is missing.
-public struct MissingParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var code: Swift.String? = nil
-        ///
-        public internal(set) var context: Swift.String? = nil
-        public internal(set) var message: Swift.String? = nil
-        ///
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "MissingParameterValueException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        code: Swift.String? = nil,
-        context: Swift.String? = nil,
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.code = code
-        self.properties.context = context
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-/// A resource that is required for the action doesn't exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var code: Swift.String? = nil
-        ///
-        public internal(set) var context: Swift.String? = nil
-        public internal(set) var message: Swift.String? = nil
-        ///
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        code: Swift.String? = nil,
-        context: Swift.String? = nil,
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.code = code
-        self.properties.context = context
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-/// The request failed due to a temporary failure of the server.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var code: Swift.String? = nil
-        ///
-        public internal(set) var context: Swift.String? = nil
-        public internal(set) var message: Swift.String? = nil
-        ///
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceUnavailableException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        code: Swift.String? = nil,
-        context: Swift.String? = nil,
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.context = context
         self.properties.message = message
@@ -1392,8 +1918,7 @@ public struct CancelLegalHoldInput: Swift.Sendable {
         cancelDescription: Swift.String? = nil,
         legalHoldId: Swift.String? = nil,
         retainRecordInDays: Swift.Int? = nil
-    )
-    {
+    ) {
         self.cancelDescription = cancelDescription
         self.legalHoldId = legalHoldId
         self.retainRecordInDays = retainRecordInDays
@@ -1406,9 +1931,9 @@ public struct CancelLegalHoldOutput: Swift.Sendable {
 }
 
 /// Backup can't perform the action that you requested until it finishes performing a previous action. Try again later.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         ///
         public internal(set) var context: Swift.String? = nil
@@ -1422,17 +1947,16 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         context: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.context = context
         self.properties.message = message
@@ -1452,8 +1976,7 @@ extension BackupClientTypes {
         public init(
             parameterName: Swift.String? = nil,
             parameterValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.parameterName = parameterName
             self.parameterValue = parameterValue
         }
@@ -1475,8 +1998,7 @@ extension BackupClientTypes {
             complianceResourceIds: [Swift.String]? = nil,
             complianceResourceTypes: [Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.complianceResourceIds = complianceResourceIds
             self.complianceResourceTypes = complianceResourceTypes
             self.tags = tags
@@ -1540,12 +2062,22 @@ extension BackupClientTypes {
         public var copyJobId: Swift.String?
         /// Contains information about the backup plan and rule that Backup used to initiate the recovery point backup.
         public var createdBy: BackupClientTypes.RecoveryPointCreator?
+        /// The backup job ID that initiated this copy job. Only applicable to scheduled copy jobs and automatic copy jobs to logically air-gapped vault.
+        public var createdByBackupJobId: Swift.String?
         /// The date and time a copy job is created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
         public var creationDate: Foundation.Date?
         /// An Amazon Resource Name (ARN) that uniquely identifies a destination copy vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
         public var destinationBackupVaultArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the copied backup in the destination vault. This can be a customer-managed key or an Amazon Web Services managed key.
+        public var destinationEncryptionKeyArn: Swift.String?
         /// An ARN that uniquely identifies a destination recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
         public var destinationRecoveryPointArn: Swift.String?
+        /// Specifies the time period, in days, before a recovery point transitions to cold storage or is deleted. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, on the console, the retention setting must be 90 days greater than the transition to cold after days setting. The transition to cold after days setting can't be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. To remove the existing lifecycle and retention periods and keep your recovery points indefinitely, specify -1 for MoveToColdStorageAfterDays and DeleteAfterDays.
+        public var destinationRecoveryPointLifecycle: BackupClientTypes.Lifecycle?
+        /// The lock state of the destination backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
+        public var destinationVaultLockState: Swift.String?
+        /// The type of destination backup vault where the copied recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+        public var destinationVaultType: Swift.String?
         /// Specifies the IAM role ARN used to copy the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
         public var iamRoleArn: Swift.String?
         /// This is a boolean value indicating this is a parent (composite) copy job.
@@ -1579,9 +2111,14 @@ extension BackupClientTypes {
             compositeMemberIdentifier: Swift.String? = nil,
             copyJobId: Swift.String? = nil,
             createdBy: BackupClientTypes.RecoveryPointCreator? = nil,
+            createdByBackupJobId: Swift.String? = nil,
             creationDate: Foundation.Date? = nil,
             destinationBackupVaultArn: Swift.String? = nil,
+            destinationEncryptionKeyArn: Swift.String? = nil,
             destinationRecoveryPointArn: Swift.String? = nil,
+            destinationRecoveryPointLifecycle: BackupClientTypes.Lifecycle? = nil,
+            destinationVaultLockState: Swift.String? = nil,
+            destinationVaultType: Swift.String? = nil,
             iamRoleArn: Swift.String? = nil,
             isParent: Swift.Bool = false,
             messageCategory: Swift.String? = nil,
@@ -1594,8 +2131,7 @@ extension BackupClientTypes {
             sourceRecoveryPointArn: Swift.String? = nil,
             state: BackupClientTypes.CopyJobState? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.backupSizeInBytes = backupSizeInBytes
             self.childJobsInState = childJobsInState
@@ -1603,9 +2139,14 @@ extension BackupClientTypes {
             self.compositeMemberIdentifier = compositeMemberIdentifier
             self.copyJobId = copyJobId
             self.createdBy = createdBy
+            self.createdByBackupJobId = createdByBackupJobId
             self.creationDate = creationDate
             self.destinationBackupVaultArn = destinationBackupVaultArn
+            self.destinationEncryptionKeyArn = destinationEncryptionKeyArn
             self.destinationRecoveryPointArn = destinationRecoveryPointArn
+            self.destinationRecoveryPointLifecycle = destinationRecoveryPointLifecycle
+            self.destinationVaultLockState = destinationVaultLockState
+            self.destinationVaultType = destinationVaultType
             self.iamRoleArn = iamRoleArn
             self.isParent = isParent
             self.messageCategory = messageCategory
@@ -1680,7 +2221,7 @@ extension BackupClientTypes {
 
 extension BackupClientTypes {
 
-    /// This is a summary of copy jobs created or running within the most recent 30 days. The returned summary may contain the following: Region, Account, State, RestourceType, MessageCategory, StartTime, EndTime, and Count of included jobs.
+    /// This is a summary of copy jobs created or running within the most recent 14 days. The returned summary may contain the following: Region, Account, State, RestourceType, MessageCategory, StartTime, EndTime, and Count of included jobs.
     public struct CopyJobSummary: Swift.Sendable {
         /// The account ID that owns the jobs within the summary.
         public var accountId: Swift.String?
@@ -1708,8 +2249,7 @@ extension BackupClientTypes {
             resourceType: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             state: BackupClientTypes.CopyJobStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.count = count
             self.endTime = endTime
@@ -1723,9 +2263,9 @@ extension BackupClientTypes {
 }
 
 /// A limit in the request has been exceeded; for example, a maximum number of items allowed in a request.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         ///
         public internal(set) var context: Swift.String? = nil
@@ -1739,21 +2279,71 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         context: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.context = context
         self.properties.message = message
         self.properties.type = type
+    }
+}
+
+public struct CreateBackupAccessPointInput: Swift.Sendable {
+    /// Metadata for the backup access point. For continuous (point-in-time) recovery points, you must include an AccessPointInTime timestamp (in format 2021-11-27T03:30:27Z). The access point provides access to the content present in the backup at that specific time. You can specify any time within the continuous backup's retention period, up to the latest restorable time. For snapshot recovery points, do not include AccessPointInTime.
+    public var accessPointMetadata: [Swift.String: Swift.String]?
+    /// An optional resource-based policy, in JSON format, to apply to the underlying Amazon S3 access point. The policy controls how backup data can be accessed through the access point. If you do not specify a policy, access is governed by the caller's IAM permissions. For more information, see [Configuring IAM policies for using access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-policies.html) in the Amazon S3 User Guide.
+    public var accessPointPolicy: Swift.String?
+    /// The name of the backup access point. This name is shared with the Amazon S3 access point namespace. It must be unique within your account and Region and cannot conflict with an existing Amazon S3 access point. For more information about access point naming, see [Access points naming rules, restrictions, and limitations](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-restrictions-limitations-naming-rules.html) in the Amazon S3 User Guide.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the recovery point for which to create the backup access point. The recovery point must be an Amazon S3 recovery point in the AVAILABLE, STOPPED, or COMPLETED state.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+    /// The tags to assign to the backup access point.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        accessPointMetadata: [Swift.String: Swift.String]? = nil,
+        accessPointPolicy: Swift.String? = nil,
+        name: Swift.String? = nil,
+        recoveryPointArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.accessPointMetadata = accessPointMetadata
+        self.accessPointPolicy = accessPointPolicy
+        self.name = name
+        self.recoveryPointArn = recoveryPointArn
+        self.tags = tags
+    }
+}
+
+extension CreateBackupAccessPointInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateBackupAccessPointInput(accessPointPolicy: \(Swift.String(describing: accessPointPolicy)), name: \(Swift.String(describing: name)), recoveryPointArn: \(Swift.String(describing: recoveryPointArn)), accessPointMetadata: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateBackupAccessPointOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) that uniquely identifies the created backup access point.
+    /// This member is required.
+    public var accessPointArn: Swift.String?
+    /// The current status of the backup access point. A newly created backup access point begins in the CREATING state and becomes usable when it reaches AVAILABLE.
+    /// This member is required.
+    public var status: BackupClientTypes.AccessPointStatus?
+
+    public init(
+        accessPointArn: Swift.String? = nil,
+        status: BackupClientTypes.AccessPointStatus? = nil
+    ) {
+        self.accessPointArn = accessPointArn
+        self.status = status
     }
 }
 
@@ -1770,8 +2360,7 @@ public struct CreateBackupPlanInput: Swift.Sendable {
         backupPlan: BackupClientTypes.BackupPlanInput? = nil,
         backupPlanTags: [Swift.String: Swift.String]? = nil,
         creatorRequestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlan = backupPlan
         self.backupPlanTags = backupPlanTags
         self.creatorRequestId = creatorRequestId
@@ -1801,8 +2390,7 @@ public struct CreateBackupPlanOutput: Swift.Sendable {
         backupPlanId: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.advancedBackupSettings = advancedBackupSettings
         self.backupPlanArn = backupPlanArn
         self.backupPlanId = backupPlanId
@@ -1825,8 +2413,7 @@ public struct CreateBackupSelectionInput: Swift.Sendable {
         backupPlanId: Swift.String? = nil,
         backupSelection: BackupClientTypes.BackupSelection? = nil,
         creatorRequestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.backupSelection = backupSelection
         self.creatorRequestId = creatorRequestId
@@ -1845,8 +2432,7 @@ public struct CreateBackupSelectionOutput: Swift.Sendable {
         backupPlanId: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
         selectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.creationDate = creationDate
         self.selectionId = selectionId
@@ -1869,8 +2455,7 @@ public struct CreateBackupVaultInput: Swift.Sendable {
         backupVaultTags: [Swift.String: Swift.String]? = nil,
         creatorRequestId: Swift.String? = nil,
         encryptionKeyArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.backupVaultTags = backupVaultTags
         self.creatorRequestId = creatorRequestId
@@ -1895,8 +2480,7 @@ public struct CreateBackupVaultOutput: Swift.Sendable {
         backupVaultArn: Swift.String? = nil,
         backupVaultName: Swift.String? = nil,
         creationDate: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.backupVaultName = backupVaultName
         self.creationDate = creationDate
@@ -1919,8 +2503,7 @@ extension BackupClientTypes {
             controlInputParameters: [BackupClientTypes.ControlInputParameter]? = nil,
             controlName: Swift.String? = nil,
             controlScope: BackupClientTypes.ControlScope? = nil
-        )
-        {
+        ) {
             self.controlInputParameters = controlInputParameters
             self.controlName = controlName
             self.controlScope = controlScope
@@ -1948,8 +2531,7 @@ public struct CreateFrameworkInput: Swift.Sendable {
         frameworkName: Swift.String? = nil,
         frameworkTags: [Swift.String: Swift.String]? = nil,
         idempotencyToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkControls = frameworkControls
         self.frameworkDescription = frameworkDescription
         self.frameworkName = frameworkName
@@ -1967,8 +2549,7 @@ public struct CreateFrameworkOutput: Swift.Sendable {
     public init(
         frameworkArn: Swift.String? = nil,
         frameworkName: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkArn = frameworkArn
         self.frameworkName = frameworkName
     }
@@ -1988,8 +2569,7 @@ extension BackupClientTypes {
         public init(
             fromDate: Foundation.Date? = nil,
             toDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.fromDate = fromDate
             self.toDate = toDate
         }
@@ -2011,8 +2591,7 @@ extension BackupClientTypes {
             dateRange: BackupClientTypes.DateRange? = nil,
             resourceIdentifiers: [Swift.String]? = nil,
             vaultNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.dateRange = dateRange
             self.resourceIdentifiers = resourceIdentifiers
             self.vaultNames = vaultNames
@@ -2040,8 +2619,7 @@ public struct CreateLegalHoldInput: Swift.Sendable {
         recoveryPointSelection: BackupClientTypes.RecoveryPointSelection? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         title: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idempotencyToken = idempotencyToken
         self.recoveryPointSelection = recoveryPointSelection
@@ -2114,8 +2692,7 @@ public struct CreateLegalHoldOutput: Swift.Sendable {
         recoveryPointSelection: BackupClientTypes.RecoveryPointSelection? = nil,
         status: BackupClientTypes.LegalHoldStatus? = nil,
         title: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.description = description
         self.legalHoldArn = legalHoldArn
@@ -2123,41 +2700,6 @@ public struct CreateLegalHoldOutput: Swift.Sendable {
         self.recoveryPointSelection = recoveryPointSelection
         self.status = status
         self.title = title
-    }
-}
-
-/// Indicates that something is wrong with the input to the request. For example, a parameter is of the wrong type.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var code: Swift.String? = nil
-        ///
-        public internal(set) var context: Swift.String? = nil
-        public internal(set) var message: Swift.String? = nil
-        ///
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidRequestException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        code: Swift.String? = nil,
-        context: Swift.String? = nil,
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.code = code
-        self.properties.context = context
-        self.properties.message = message
-        self.properties.type = type
     }
 }
 
@@ -2169,6 +2711,8 @@ public struct CreateLogicallyAirGappedBackupVaultInput: Swift.Sendable {
     public var backupVaultTags: [Swift.String: Swift.String]?
     /// The ID of the creation request. This parameter is optional. If used, this parameter must contain 1 to 50 alphanumeric or '-_.' characters.
     public var creatorRequestId: Swift.String?
+    /// The ARN of the customer-managed KMS key to use for encrypting the logically air-gapped backup vault. If not specified, the vault will be encrypted with an Amazon Web Services-owned key managed by Amazon Web Services Backup.
+    public var encryptionKeyArn: Swift.String?
     /// The maximum retention period that the vault retains its recovery points.
     /// This member is required.
     public var maxRetentionDays: Swift.Int?
@@ -2180,13 +2724,14 @@ public struct CreateLogicallyAirGappedBackupVaultInput: Swift.Sendable {
         backupVaultName: Swift.String? = nil,
         backupVaultTags: [Swift.String: Swift.String]? = nil,
         creatorRequestId: Swift.String? = nil,
+        encryptionKeyArn: Swift.String? = nil,
         maxRetentionDays: Swift.Int? = nil,
         minRetentionDays: Swift.Int? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.backupVaultTags = backupVaultTags
         self.creatorRequestId = creatorRequestId
+        self.encryptionKeyArn = encryptionKeyArn
         self.maxRetentionDays = maxRetentionDays
         self.minRetentionDays = minRetentionDays
     }
@@ -2194,7 +2739,7 @@ public struct CreateLogicallyAirGappedBackupVaultInput: Swift.Sendable {
 
 extension CreateLogicallyAirGappedBackupVaultInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateLogicallyAirGappedBackupVaultInput(backupVaultName: \(Swift.String(describing: backupVaultName)), creatorRequestId: \(Swift.String(describing: creatorRequestId)), maxRetentionDays: \(Swift.String(describing: maxRetentionDays)), minRetentionDays: \(Swift.String(describing: minRetentionDays)), backupVaultTags: \"CONTENT_REDACTED\")"}
+        "CreateLogicallyAirGappedBackupVaultInput(backupVaultName: \(Swift.String(describing: backupVaultName)), creatorRequestId: \(Swift.String(describing: creatorRequestId)), encryptionKeyArn: \(Swift.String(describing: encryptionKeyArn)), maxRetentionDays: \(Swift.String(describing: maxRetentionDays)), minRetentionDays: \(Swift.String(describing: minRetentionDays)), backupVaultTags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateLogicallyAirGappedBackupVaultOutput: Swift.Sendable {
@@ -2212,8 +2757,7 @@ public struct CreateLogicallyAirGappedBackupVaultOutput: Swift.Sendable {
         backupVaultName: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
         vaultState: BackupClientTypes.VaultState? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.backupVaultName = backupVaultName
         self.creationDate = creationDate
@@ -2237,8 +2781,7 @@ extension BackupClientTypes {
             formats: [Swift.String]? = nil,
             s3BucketName: Swift.String? = nil,
             s3KeyPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.formats = formats
             self.s3BucketName = s3BucketName
             self.s3KeyPrefix = s3KeyPrefix
@@ -2260,7 +2803,7 @@ extension BackupClientTypes {
         public var organizationUnits: [Swift.String]?
         /// These are the Regions to be included in the report. Use the wildcard as the string value to include all Regions.
         public var regions: [Swift.String]?
-        /// Identifies the report template for the report. Reports are built using a report template. The report templates are: RESOURCE_COMPLIANCE_REPORT | CONTROL_COMPLIANCE_REPORT | BACKUP_JOB_REPORT | COPY_JOB_REPORT | RESTORE_JOB_REPORT
+        /// Identifies the report template for the report. Reports are built using a report template. The report templates are: RESOURCE_COMPLIANCE_REPORT | CONTROL_COMPLIANCE_REPORT | BACKUP_JOB_REPORT | COPY_JOB_REPORT | RESTORE_JOB_REPORT | SCAN_JOB_REPORT
         /// This member is required.
         public var reportTemplate: Swift.String?
 
@@ -2271,8 +2814,7 @@ extension BackupClientTypes {
             organizationUnits: [Swift.String]? = nil,
             regions: [Swift.String]? = nil,
             reportTemplate: Swift.String? = nil
-        )
-        {
+        ) {
             self.accounts = accounts
             self.frameworkArns = frameworkArns
             self.numberOfFrameworks = numberOfFrameworks
@@ -2296,7 +2838,7 @@ public struct CreateReportPlanInput: Swift.Sendable {
     public var reportPlanName: Swift.String?
     /// The tags to assign to the report plan.
     public var reportPlanTags: [Swift.String: Swift.String]?
-    /// Identifies the report template for the report. Reports are built using a report template. The report templates are: RESOURCE_COMPLIANCE_REPORT | CONTROL_COMPLIANCE_REPORT | BACKUP_JOB_REPORT | COPY_JOB_REPORT | RESTORE_JOB_REPORT If the report template is RESOURCE_COMPLIANCE_REPORT or CONTROL_COMPLIANCE_REPORT, this API resource also describes the report coverage by Amazon Web Services Regions and frameworks.
+    /// Identifies the report template for the report. Reports are built using a report template. The report templates are: RESOURCE_COMPLIANCE_REPORT | CONTROL_COMPLIANCE_REPORT | BACKUP_JOB_REPORT | COPY_JOB_REPORT | RESTORE_JOB_REPORT | SCAN_JOB_REPORT  If the report template is RESOURCE_COMPLIANCE_REPORT or CONTROL_COMPLIANCE_REPORT, this API resource also describes the report coverage by Amazon Web Services Regions and frameworks.
     /// This member is required.
     public var reportSetting: BackupClientTypes.ReportSetting?
 
@@ -2307,8 +2849,7 @@ public struct CreateReportPlanInput: Swift.Sendable {
         reportPlanName: Swift.String? = nil,
         reportPlanTags: [Swift.String: Swift.String]? = nil,
         reportSetting: BackupClientTypes.ReportSetting? = nil
-    )
-    {
+    ) {
         self.idempotencyToken = idempotencyToken
         self.reportDeliveryChannel = reportDeliveryChannel
         self.reportPlanDescription = reportPlanDescription
@@ -2330,11 +2871,66 @@ public struct CreateReportPlanOutput: Swift.Sendable {
         creationTime: Foundation.Date? = nil,
         reportPlanArn: Swift.String? = nil,
         reportPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.reportPlanArn = reportPlanArn
         self.reportPlanName = reportPlanName
+    }
+}
+
+public struct CreateRestoreAccessBackupVaultInput: Swift.Sendable {
+    /// The name of the backup vault to associate with an MPA approval team.
+    public var backupVaultName: Swift.String?
+    /// Optional tags to assign to the restore access backup vault.
+    public var backupVaultTags: [Swift.String: Swift.String]?
+    /// A unique string that identifies the request and allows failed requests to be retried without the risk of executing the operation twice.
+    public var creatorRequestId: Swift.String?
+    /// A comment explaining the reason for requesting restore access to the backup vault.
+    public var requesterComment: Swift.String?
+    /// The ARN of the source backup vault containing the recovery points to which temporary access is requested.
+    /// This member is required.
+    public var sourceBackupVaultArn: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        backupVaultTags: [Swift.String: Swift.String]? = nil,
+        creatorRequestId: Swift.String? = nil,
+        requesterComment: Swift.String? = nil,
+        sourceBackupVaultArn: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.backupVaultTags = backupVaultTags
+        self.creatorRequestId = creatorRequestId
+        self.requesterComment = requesterComment
+        self.sourceBackupVaultArn = sourceBackupVaultArn
+    }
+}
+
+extension CreateRestoreAccessBackupVaultInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateRestoreAccessBackupVaultInput(backupVaultName: \(Swift.String(describing: backupVaultName)), creatorRequestId: \(Swift.String(describing: creatorRequestId)), sourceBackupVaultArn: \(Swift.String(describing: sourceBackupVaultArn)), backupVaultTags: \"CONTENT_REDACTED\", requesterComment: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateRestoreAccessBackupVaultOutput: Swift.Sendable {
+    /// >The date and time when the restore access backup vault was created, in Unix format and Coordinated Universal Time
+    public var creationDate: Foundation.Date?
+    /// The ARN that uniquely identifies the created restore access backup vault.
+    public var restoreAccessBackupVaultArn: Swift.String?
+    /// The name of the created restore access backup vault.
+    public var restoreAccessBackupVaultName: Swift.String?
+    /// The current state of the restore access backup vault.
+    public var vaultState: BackupClientTypes.VaultState?
+
+    public init(
+        creationDate: Foundation.Date? = nil,
+        restoreAccessBackupVaultArn: Swift.String? = nil,
+        restoreAccessBackupVaultName: Swift.String? = nil,
+        vaultState: BackupClientTypes.VaultState? = nil
+    ) {
+        self.creationDate = creationDate
+        self.restoreAccessBackupVaultArn = restoreAccessBackupVaultArn
+        self.restoreAccessBackupVaultName = restoreAccessBackupVaultName
+        self.vaultState = vaultState
     }
 }
 
@@ -2408,7 +3004,7 @@ extension BackupClientTypes {
         public var includeVaults: [Swift.String]?
         /// These are the types of recovery points. Include SNAPSHOT to restore only snapshot recovery points; include CONTINUOUS to restore continuous recovery points (point in time restore / PITR); use both to restore either a snapshot or a continuous recovery point. The recovery point will be determined by the value for Algorithm.
         public var recoveryPointTypes: [BackupClientTypes.RestoreTestingRecoveryPointType]?
-        /// Accepted values are integers from 1 to 365.
+        /// Accepted values are integers from 1 to 365. If not included, the value defaults to 30. The selection window is calculated from the actual job execution time, not the plan's scheduled start time.
         public var selectionWindowDays: Swift.Int
 
         public init(
@@ -2417,8 +3013,7 @@ extension BackupClientTypes {
             includeVaults: [Swift.String]? = nil,
             recoveryPointTypes: [BackupClientTypes.RestoreTestingRecoveryPointType]? = nil,
             selectionWindowDays: Swift.Int = 0
-        )
-        {
+        ) {
             self.algorithm = algorithm
             self.excludeVaults = excludeVaults
             self.includeVaults = includeVaults
@@ -2438,7 +3033,7 @@ extension BackupClientTypes {
         /// The RestoreTestingPlanName is a unique string that is the name of the restore testing plan. This cannot be changed after creation, and it must consist of only alphanumeric characters and underscores.
         /// This member is required.
         public var restoreTestingPlanName: Swift.String?
-        /// A CRON expression in specified timezone when a restore testing plan is executed.
+        /// A CRON expression in specified timezone when a restore testing plan is executed. When no CRON expression is provided, Backup will use the default expression cron(0 5 ? * * *).
         /// This member is required.
         public var scheduleExpression: Swift.String?
         /// Optional. This is the timezone in which the schedule expression is set. By default, ScheduleExpressions are in UTC. You can modify this to a specified timezone.
@@ -2452,8 +3047,7 @@ extension BackupClientTypes {
             scheduleExpression: Swift.String? = nil,
             scheduleExpressionTimezone: Swift.String? = nil,
             startWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.recoveryPointSelection = recoveryPointSelection
             self.restoreTestingPlanName = restoreTestingPlanName
             self.scheduleExpression = scheduleExpression
@@ -2476,8 +3070,7 @@ public struct CreateRestoreTestingPlanInput: Swift.Sendable {
         creatorRequestId: Swift.String? = nil,
         restoreTestingPlan: BackupClientTypes.RestoreTestingPlanForCreate? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.creatorRequestId = creatorRequestId
         self.restoreTestingPlan = restoreTestingPlan
         self.tags = tags
@@ -2504,8 +3097,7 @@ public struct CreateRestoreTestingPlanOutput: Swift.Sendable {
         creationTime: Foundation.Date? = nil,
         restoreTestingPlanArn: Swift.String? = nil,
         restoreTestingPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.restoreTestingPlanArn = restoreTestingPlanArn
         self.restoreTestingPlanName = restoreTestingPlanName
@@ -2526,8 +3118,7 @@ extension BackupClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -2546,8 +3137,7 @@ extension BackupClientTypes {
         public init(
             stringEquals: [BackupClientTypes.KeyValue]? = nil,
             stringNotEquals: [BackupClientTypes.KeyValue]? = nil
-        )
-        {
+        ) {
             self.stringEquals = stringEquals
             self.stringNotEquals = stringNotEquals
         }
@@ -2597,10 +3187,10 @@ extension BackupClientTypes {
         public var protectedResourceType: Swift.String?
         /// You can override certain restore metadata keys by including the parameter RestoreMetadataOverrides in the body of RestoreTestingSelection. Key values are not case sensitive. See the complete list of [restore testing inferred metadata](https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing-inferred-metadata.html).
         public var restoreMetadataOverrides: [Swift.String: Swift.String]?
-        /// The unique name of the restore testing selection that belongs to the related restore testing plan.
+        /// The unique name of the restore testing selection that belongs to the related restore testing plan. The name consists of only alphanumeric characters and underscores. Maximum length is 50.
         /// This member is required.
         public var restoreTestingSelectionName: Swift.String?
-        /// This is amount of hours (1 to 168) available to run a validation script on the data. The data will be deleted upon the completion of the validation script or the end of the specified retention period, whichever comes first.
+        /// This is amount of hours (0 to 168) available to run a validation script on the data. The data will be deleted upon the completion of the validation script or the end of the specified retention period, whichever comes first.
         public var validationWindowHours: Swift.Int
 
         public init(
@@ -2611,8 +3201,7 @@ extension BackupClientTypes {
             restoreMetadataOverrides: [Swift.String: Swift.String]? = nil,
             restoreTestingSelectionName: Swift.String? = nil,
             validationWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.iamRoleArn = iamRoleArn
             self.protectedResourceArns = protectedResourceArns
             self.protectedResourceConditions = protectedResourceConditions
@@ -2650,8 +3239,7 @@ public struct CreateRestoreTestingSelectionInput: Swift.Sendable {
         creatorRequestId: Swift.String? = nil,
         restoreTestingPlanName: Swift.String? = nil,
         restoreTestingSelection: BackupClientTypes.RestoreTestingSelectionForCreate? = nil
-    )
-    {
+    ) {
         self.creatorRequestId = creatorRequestId
         self.restoreTestingPlanName = restoreTestingPlanName
         self.restoreTestingSelection = restoreTestingSelection
@@ -2668,7 +3256,7 @@ public struct CreateRestoreTestingSelectionOutput: Swift.Sendable {
     /// The name of the restore testing plan. The name cannot be changed after creation. The name consists of only alphanumeric characters and underscores. Maximum length is 50.
     /// This member is required.
     public var restoreTestingPlanName: Swift.String?
-    /// The name of the restore testing selection for the related restore testing plan.
+    /// The name of the restore testing selection for the related restore testing plan. The name cannot be changed after creation. The name consists of only alphanumeric characters and underscores. Maximum length is 50.
     /// This member is required.
     public var restoreTestingSelectionName: Swift.String?
 
@@ -2677,12 +3265,119 @@ public struct CreateRestoreTestingSelectionOutput: Swift.Sendable {
         restoreTestingPlanArn: Swift.String? = nil,
         restoreTestingPlanName: Swift.String? = nil,
         restoreTestingSelectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.restoreTestingPlanArn = restoreTestingPlanArn
         self.restoreTestingPlanName = restoreTestingPlanName
         self.restoreTestingSelectionName = restoreTestingSelectionName
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This contains metadata about resource selection for tiering configurations. You can specify up to 5 different resource selections per tiering configuration. Data moved to lower-cost tier remains there until deletion (one-way transition).
+    public struct ResourceSelection: Swift.Sendable {
+        /// The type of Amazon Web Services resource; for example, S3 for Amazon S3. For tiering configurations, this is currently limited to S3.
+        /// This member is required.
+        public var resourceType: Swift.String?
+        /// An array of strings that either contains ARNs of the associated resources or contains a wildcard * to specify all resources. You can specify up to 100 specific resources per tiering configuration.
+        /// This member is required.
+        public var resources: [Swift.String]?
+        /// The number of days after creation within a backup vault that an object can transition to the low cost warm storage tier. Must be a positive integer between 60 and 36500 days.
+        /// This member is required.
+        public var tieringDownSettingsInDays: Swift.Int?
+
+        public init(
+            resourceType: Swift.String? = nil,
+            resources: [Swift.String]? = nil,
+            tieringDownSettingsInDays: Swift.Int? = nil
+        ) {
+            self.resourceType = resourceType
+            self.resources = resources
+            self.tieringDownSettingsInDays = tieringDownSettingsInDays
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This contains metadata about a tiering configuration for create operations.
+    public struct TieringConfigurationInputForCreate: Swift.Sendable {
+        /// The name of the backup vault where the tiering configuration applies. Use * to apply to all backup vaults.
+        /// This member is required.
+        public var backupVaultName: Swift.String?
+        /// An array of resource selection objects that specify which resources are included in the tiering configuration and their tiering settings.
+        /// This member is required.
+        public var resourceSelection: [BackupClientTypes.ResourceSelection]?
+        /// The unique name of the tiering configuration. This cannot be changed after creation, and it must consist of only alphanumeric characters and underscores.
+        /// This member is required.
+        public var tieringConfigurationName: Swift.String?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            resourceSelection: [BackupClientTypes.ResourceSelection]? = nil,
+            tieringConfigurationName: Swift.String? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.resourceSelection = resourceSelection
+            self.tieringConfigurationName = tieringConfigurationName
+        }
+    }
+}
+
+public struct CreateTieringConfigurationInput: Swift.Sendable {
+    /// This is a unique string that identifies the request and allows failed requests to be retried without the risk of running the operation twice. This parameter is optional. If used, this parameter must contain 1 to 50 alphanumeric or '-_.' characters.
+    public var creatorRequestId: Swift.String?
+    /// A tiering configuration must contain a unique TieringConfigurationName string you create and must contain a BackupVaultName and ResourceSelection. You may optionally include a CreatorRequestId string. The TieringConfigurationName is a unique string that is the name of the tiering configuration. This cannot be changed after creation, and it must consist of only alphanumeric characters and underscores.
+    /// This member is required.
+    public var tieringConfiguration: BackupClientTypes.TieringConfigurationInputForCreate?
+    /// The tags to assign to the tiering configuration.
+    public var tieringConfigurationTags: [Swift.String: Swift.String]?
+
+    public init(
+        creatorRequestId: Swift.String? = nil,
+        tieringConfiguration: BackupClientTypes.TieringConfigurationInputForCreate? = nil,
+        tieringConfigurationTags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.creatorRequestId = creatorRequestId
+        self.tieringConfiguration = tieringConfiguration
+        self.tieringConfigurationTags = tieringConfigurationTags
+    }
+}
+
+extension CreateTieringConfigurationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateTieringConfigurationInput(creatorRequestId: \(Swift.String(describing: creatorRequestId)), tieringConfiguration: \(Swift.String(describing: tieringConfiguration)), tieringConfigurationTags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateTieringConfigurationOutput: Swift.Sendable {
+    /// The date and time a tiering configuration was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+    public var creationTime: Foundation.Date?
+    /// An Amazon Resource Name (ARN) that uniquely identifies the created tiering configuration.
+    public var tieringConfigurationArn: Swift.String?
+    /// This unique string is the name of the tiering configuration. The name cannot be changed after creation. The name consists of only alphanumeric characters and underscores. Maximum length is 200.
+    public var tieringConfigurationName: Swift.String?
+
+    public init(
+        creationTime: Foundation.Date? = nil,
+        tieringConfigurationArn: Swift.String? = nil,
+        tieringConfigurationName: Swift.String? = nil
+    ) {
+        self.creationTime = creationTime
+        self.tieringConfigurationArn = tieringConfigurationArn
+        self.tieringConfigurationName = tieringConfigurationName
+    }
+}
+
+public struct DeleteBackupAccessPointInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the backup access point to delete.
+    /// This member is required.
+    public var accessPointArn: Swift.String?
+
+    public init(
+        accessPointArn: Swift.String? = nil
+    ) {
+        self.accessPointArn = accessPointArn
     }
 }
 
@@ -2693,8 +3388,7 @@ public struct DeleteBackupPlanInput: Swift.Sendable {
 
     public init(
         backupPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
     }
 }
@@ -2714,8 +3408,7 @@ public struct DeleteBackupPlanOutput: Swift.Sendable {
         backupPlanId: Swift.String? = nil,
         deletionDate: Foundation.Date? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanArn = backupPlanArn
         self.backupPlanId = backupPlanId
         self.deletionDate = deletionDate
@@ -2734,8 +3427,7 @@ public struct DeleteBackupSelectionInput: Swift.Sendable {
     public init(
         backupPlanId: Swift.String? = nil,
         selectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.selectionId = selectionId
     }
@@ -2748,8 +3440,7 @@ public struct DeleteBackupVaultInput: Swift.Sendable {
 
     public init(
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
     }
 }
@@ -2761,8 +3452,7 @@ public struct DeleteBackupVaultAccessPolicyInput: Swift.Sendable {
 
     public init(
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
     }
 }
@@ -2774,8 +3464,7 @@ public struct DeleteBackupVaultLockConfigurationInput: Swift.Sendable {
 
     public init(
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
     }
 }
@@ -2787,8 +3476,7 @@ public struct DeleteBackupVaultNotificationsInput: Swift.Sendable {
 
     public init(
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
     }
 }
@@ -2800,8 +3488,7 @@ public struct DeleteFrameworkInput: Swift.Sendable {
 
     public init(
         frameworkName: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkName = frameworkName
     }
 }
@@ -2817,8 +3504,7 @@ public struct DeleteRecoveryPointInput: Swift.Sendable {
     public init(
         backupVaultName: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.recoveryPointArn = recoveryPointArn
     }
@@ -2831,8 +3517,7 @@ public struct DeleteReportPlanInput: Swift.Sendable {
 
     public init(
         reportPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportPlanName = reportPlanName
     }
 }
@@ -2844,8 +3529,7 @@ public struct DeleteRestoreTestingPlanInput: Swift.Sendable {
 
     public init(
         restoreTestingPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlanName = restoreTestingPlanName
     }
 }
@@ -2861,17 +3545,109 @@ public struct DeleteRestoreTestingSelectionInput: Swift.Sendable {
     public init(
         restoreTestingPlanName: Swift.String? = nil,
         restoreTestingSelectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlanName = restoreTestingPlanName
         self.restoreTestingSelectionName = restoreTestingSelectionName
     }
 }
 
-/// A dependent Amazon Web Services service or resource returned an error to the Backup service, and the action cannot be completed.
-public struct DependencyFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeleteTieringConfigurationInput: Swift.Sendable {
+    /// The unique name of a tiering configuration.
+    /// This member is required.
+    public var tieringConfigurationName: Swift.String?
 
-    public struct Properties {
+    public init(
+        tieringConfigurationName: Swift.String? = nil
+    ) {
+        self.tieringConfigurationName = tieringConfigurationName
+    }
+}
+
+public struct DeleteTieringConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DescribeBackupAccessPointInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the backup access point to describe.
+    /// This member is required.
+    public var accessPointArn: Swift.String?
+
+    public init(
+        accessPointArn: Swift.String? = nil
+    ) {
+        self.accessPointArn = accessPointArn
+    }
+}
+
+public struct DescribeBackupAccessPointOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) that uniquely identifies the backup access point.
+    /// This member is required.
+    public var accessPointArn: Swift.String?
+    /// Metadata for the backup access point. After the backup access point reaches the AVAILABLE status, this map contains S3AccessPointArn and S3AccessPointAlias, which you use with standard Amazon S3 read APIs to access the backup data. For continuous recovery points, this map also contains AccessPointInTime (in format 2021-11-27T03:30:27Z). The access point provides access to the content present in the backup at that specific time.
+    public var accessPointMetadata: [Swift.String: Swift.String]?
+    /// The Amazon Resource Name (ARN) of the backup vault that contains the recovery point.
+    public var backupVaultArn: Swift.String?
+    /// The name of the backup vault that contains the recovery point.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The date and time that the backup access point was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    /// This member is required.
+    public var creationTime: Foundation.Date?
+    /// The name of the backup access point.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the recovery point that the backup access point provides access to.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the resource that was backed up, such as an Amazon S3 bucket.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The type of Amazon Web Services resource associated with the recovery point. For example, S3 for Amazon Simple Storage Service.
+    /// This member is required.
+    public var resourceType: Swift.String?
+    /// The current status of the backup access point.
+    /// This member is required.
+    public var status: BackupClientTypes.AccessPointStatus?
+    /// A message that provides additional detail about the status of the backup access point, such as the reason a creation or deletion attempt failed.
+    public var statusMessage: Swift.String?
+
+    public init(
+        accessPointArn: Swift.String? = nil,
+        accessPointMetadata: [Swift.String: Swift.String]? = nil,
+        backupVaultArn: Swift.String? = nil,
+        backupVaultName: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        name: Swift.String? = nil,
+        recoveryPointArn: Swift.String? = nil,
+        resourceArn: Swift.String? = nil,
+        resourceType: Swift.String? = nil,
+        status: BackupClientTypes.AccessPointStatus? = nil,
+        statusMessage: Swift.String? = nil
+    ) {
+        self.accessPointArn = accessPointArn
+        self.accessPointMetadata = accessPointMetadata
+        self.backupVaultArn = backupVaultArn
+        self.backupVaultName = backupVaultName
+        self.creationTime = creationTime
+        self.name = name
+        self.recoveryPointArn = recoveryPointArn
+        self.resourceArn = resourceArn
+        self.resourceType = resourceType
+        self.status = status
+        self.statusMessage = statusMessage
+    }
+}
+
+extension DescribeBackupAccessPointOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribeBackupAccessPointOutput(accessPointArn: \(Swift.String(describing: accessPointArn)), backupVaultArn: \(Swift.String(describing: backupVaultArn)), backupVaultName: \(Swift.String(describing: backupVaultName)), creationTime: \(Swift.String(describing: creationTime)), name: \(Swift.String(describing: name)), recoveryPointArn: \(Swift.String(describing: recoveryPointArn)), resourceArn: \(Swift.String(describing: resourceArn)), resourceType: \(Swift.String(describing: resourceType)), status: \(Swift.String(describing: status)), statusMessage: \(Swift.String(describing: statusMessage)), accessPointMetadata: \"CONTENT_REDACTED\")"}
+}
+
+/// A dependent Amazon Web Services service or resource returned an error to the Backup service, and the action cannot be completed.
+public struct DependencyFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         ///
         public internal(set) var context: Swift.String? = nil
@@ -2885,17 +3661,16 @@ public struct DependencyFailureException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         context: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.context = context
         self.properties.message = message
@@ -2910,8 +3685,7 @@ public struct DescribeBackupJobInput: Swift.Sendable {
 
     public init(
         backupJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupJobId = backupJobId
     }
 }
@@ -2923,7 +3697,23 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
     public var backupJobId: Swift.String?
     /// Represents the options specified as part of backup plan or on-demand backup job.
     public var backupOptions: [Swift.String: Swift.String]?
-    /// The size, in bytes, of a backup.
+    /// The size, in bytes, of a backup (recovery point). This value can render differently depending on the resource type as Backup pulls in data information from other Amazon Web Services services. For example, the value returned may show a value of 0, which may differ from the anticipated value. The expected behavior for values by resource type are described as follows:
+    ///
+    /// * Amazon Aurora, Amazon DocumentDB, and Amazon Neptune do not have this value populate from the operation GetBackupJobStatus.
+    ///
+    /// * For Amazon DynamoDB with advanced features, this value refers to the size of the recovery point (backup).
+    ///
+    /// * Amazon EC2 and Amazon EBS show volume size (provisioned storage) returned as part of this value. Amazon EBS does not return backup size information; snapshot size will have the same value as the original resource that was backed up.
+    ///
+    /// * For Amazon EFS, this value refers to the delta bytes transferred during a backup.
+    ///
+    /// * For Amazon EKS, this value refers to the size of your nested EKS recovery point.
+    ///
+    /// * Amazon FSx does not populate this value from the operation GetBackupJobStatus for FSx file systems.
+    ///
+    /// * An Amazon RDS instance will show as 0.
+    ///
+    /// * For virtual machines running VMware, this value is passed to Backup through an asynchronous workflow, which can mean this displayed value can under-represent the actual backup size.
     public var backupSizeInBytes: Swift.Int?
     /// Represents the actual backup type selected for a backup job. For example, if a successful Windows Volume Shadow Copy Service (VSS) backup was taken, BackupType returns "WindowsVSS". If BackupType is empty, then the backup type was a regular backup.
     public var backupType: Swift.String?
@@ -2941,12 +3731,16 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
     public var createdBy: BackupClientTypes.RecoveryPointCreator?
     /// The date and time that a backup job is created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var creationDate: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the backup. This can be a customer-managed key or an Amazon Web Services managed key, depending on the vault configuration.
+    public var encryptionKeyArn: Swift.String?
     /// The date and time that a job to back up resources is expected to be completed, in Unix format and Coordinated Universal Time (UTC). The value of ExpectedCompletionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var expectedCompletionDate: Foundation.Date?
     /// Specifies the IAM role ARN used to create the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
     public var iamRoleArn: Swift.String?
     /// The date a backup job was initiated.
     public var initiationDate: Foundation.Date?
+    /// A boolean value indicating whether the backup is encrypted. All backups in Backup are encrypted, but this field indicates the encryption status for transparency.
+    public var isEncrypted: Swift.Bool
     /// This returns the boolean value that a backup job is a parent (composite) job.
     public var isParent: Swift.Bool
     /// The job count for the specified message category. Example strings may include AccessDenied, SUCCESS, AGGREGATE_ALL, and INVALIDPARAMETERS. View [Monitoring](https://docs.aws.amazon.com/aws-backup/latest/devguide/monitoring.html) for a list of accepted MessageCategory strings.
@@ -2959,6 +3753,8 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
     public var percentDone: Swift.String?
     /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
     public var recoveryPointArn: Swift.String?
+    /// Specifies the time period, in days, before a recovery point transitions to cold storage or is deleted. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, on the console, the retention setting must be 90 days greater than the transition to cold after days setting. The transition to cold after days setting can't be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. To remove the existing lifecycle and retention periods and keep your recovery points indefinitely, specify -1 for MoveToColdStorageAfterDays and DeleteAfterDays.
+    public var recoveryPointLifecycle: BackupClientTypes.Lifecycle?
     /// An ARN that uniquely identifies a saved resource. The format of the ARN depends on the resource type.
     public var resourceArn: Swift.String?
     /// The non-unique name of the resource that belongs to the specified backup.
@@ -2971,6 +3767,10 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
     public var state: BackupClientTypes.BackupJobState?
     /// A detailed message explaining the status of the job to back up a resource.
     public var statusMessage: Swift.String?
+    /// The lock state of the backup vault. For logically air-gapped vaults, this indicates whether the vault is locked in compliance mode. Valid values include LOCKED and UNLOCKED.
+    public var vaultLockState: Swift.String?
+    /// The type of backup vault where the recovery point is stored. Valid values are BACKUP_VAULT for standard backup vaults and LOGICALLY_AIR_GAPPED_BACKUP_VAULT for logically air-gapped vaults.
+    public var vaultType: Swift.String?
 
     public init(
         accountId: Swift.String? = nil,
@@ -2985,23 +3785,27 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
         completionDate: Foundation.Date? = nil,
         createdBy: BackupClientTypes.RecoveryPointCreator? = nil,
         creationDate: Foundation.Date? = nil,
+        encryptionKeyArn: Swift.String? = nil,
         expectedCompletionDate: Foundation.Date? = nil,
         iamRoleArn: Swift.String? = nil,
         initiationDate: Foundation.Date? = nil,
+        isEncrypted: Swift.Bool = false,
         isParent: Swift.Bool = false,
         messageCategory: Swift.String? = nil,
         numberOfChildJobs: Swift.Int? = nil,
         parentJobId: Swift.String? = nil,
         percentDone: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil,
+        recoveryPointLifecycle: BackupClientTypes.Lifecycle? = nil,
         resourceArn: Swift.String? = nil,
         resourceName: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         startBy: Foundation.Date? = nil,
         state: BackupClientTypes.BackupJobState? = nil,
-        statusMessage: Swift.String? = nil
-    )
-    {
+        statusMessage: Swift.String? = nil,
+        vaultLockState: Swift.String? = nil,
+        vaultType: Swift.String? = nil
+    ) {
         self.accountId = accountId
         self.backupJobId = backupJobId
         self.backupOptions = backupOptions
@@ -3014,21 +3818,26 @@ public struct DescribeBackupJobOutput: Swift.Sendable {
         self.completionDate = completionDate
         self.createdBy = createdBy
         self.creationDate = creationDate
+        self.encryptionKeyArn = encryptionKeyArn
         self.expectedCompletionDate = expectedCompletionDate
         self.iamRoleArn = iamRoleArn
         self.initiationDate = initiationDate
+        self.isEncrypted = isEncrypted
         self.isParent = isParent
         self.messageCategory = messageCategory
         self.numberOfChildJobs = numberOfChildJobs
         self.parentJobId = parentJobId
         self.percentDone = percentDone
         self.recoveryPointArn = recoveryPointArn
+        self.recoveryPointLifecycle = recoveryPointLifecycle
         self.resourceArn = resourceArn
         self.resourceName = resourceName
         self.resourceType = resourceType
         self.startBy = startBy
         self.state = state
         self.statusMessage = statusMessage
+        self.vaultLockState = vaultLockState
+        self.vaultType = vaultType
     }
 }
 
@@ -3042,10 +3851,72 @@ public struct DescribeBackupVaultInput: Swift.Sendable {
     public init(
         backupVaultAccountId: Swift.String? = nil,
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultAccountId = backupVaultAccountId
         self.backupVaultName = backupVaultName
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum MpaSessionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case approved
+        case failed
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MpaSessionStatus] {
+            return [
+                .approved,
+                .failed,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .approved: return "APPROVED"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains information about the latest update to an MPA approval team association.
+    public struct LatestMpaApprovalTeamUpdate: Swift.Sendable {
+        /// The date and time when the MPA approval team update will expire.
+        public var expiryDate: Foundation.Date?
+        /// The date and time when the MPA approval team update was initiated.
+        public var initiationDate: Foundation.Date?
+        /// The ARN of the MPA session associated with this update.
+        public var mpaSessionArn: Swift.String?
+        /// The current status of the MPA approval team update.
+        public var status: BackupClientTypes.MpaSessionStatus?
+        /// A message describing the current status of the MPA approval team update.
+        public var statusMessage: Swift.String?
+
+        public init(
+            expiryDate: Foundation.Date? = nil,
+            initiationDate: Foundation.Date? = nil,
+            mpaSessionArn: Swift.String? = nil,
+            status: BackupClientTypes.MpaSessionStatus? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.expiryDate = expiryDate
+            self.initiationDate = initiationDate
+            self.mpaSessionArn = mpaSessionArn
+            self.status = status
+            self.statusMessage = statusMessage
+        }
     }
 }
 
@@ -3060,6 +3931,10 @@ public struct DescribeBackupVaultOutput: Swift.Sendable {
     public var creatorRequestId: Swift.String?
     /// The server-side encryption key that is used to protect your backups; for example, arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
     public var encryptionKeyArn: Swift.String?
+    /// The type of encryption key used for the backup vault. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
+    public var encryptionKeyType: BackupClientTypes.EncryptionKeyType?
+    /// Information about the latest update to the MPA approval team association for this backup vault.
+    public var latestMpaApprovalTeamUpdate: BackupClientTypes.LatestMpaApprovalTeamUpdate?
     /// The date and time when Backup Vault Lock configuration cannot be changed or deleted. If you applied Vault Lock to your vault without specifying a lock date, you can change any of your Vault Lock settings, or delete Vault Lock from the vault entirely, at any time. This value is in Unix format, Coordinated Universal Time (UTC), and accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var lockDate: Foundation.Date?
     /// A Boolean that indicates whether Backup Vault Lock is currently protecting the backup vault. True means that Vault Lock causes delete or update operations on the recovery points stored in the vault to fail.
@@ -3068,8 +3943,14 @@ public struct DescribeBackupVaultOutput: Swift.Sendable {
     public var maxRetentionDays: Swift.Int?
     /// The Backup Vault Lock setting that specifies the minimum retention period that the vault retains its recovery points. If this parameter is not specified, Vault Lock will not enforce a minimum retention period. If specified, any backup or copy job to the vault must have a lifecycle policy with a retention period equal to or longer than the minimum retention period. If the job's retention period is shorter than that minimum retention period, then the vault fails the backup or copy job, and you should either modify your lifecycle settings or use a different vault. Recovery points already stored in the vault prior to Vault Lock are not affected.
     public var minRetentionDays: Swift.Int?
-    /// The number of recovery points that are stored in a backup vault.
+    /// The ARN of the MPA approval team associated with this backup vault.
+    public var mpaApprovalTeamArn: Swift.String?
+    /// The ARN of the MPA session associated with this backup vault.
+    public var mpaSessionArn: Swift.String?
+    /// The number of recovery points that are stored in a backup vault. Recovery point count value displayed in the console can be an approximation. Use [ListRecoveryPointsByBackupVault](https://docs.aws.amazon.com/aws-backup/latest/devguide/API_ListRecoveryPointsByBackupVault.html) API to obtain the exact count.
     public var numberOfRecoveryPoints: Swift.Int
+    /// The ARN of the source backup vault from which this restore access backup vault was created.
+    public var sourceBackupVaultArn: Swift.String?
     /// The current state of the vault.->
     public var vaultState: BackupClientTypes.VaultState?
     /// The type of vault described.
@@ -3081,25 +3962,34 @@ public struct DescribeBackupVaultOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         creatorRequestId: Swift.String? = nil,
         encryptionKeyArn: Swift.String? = nil,
+        encryptionKeyType: BackupClientTypes.EncryptionKeyType? = nil,
+        latestMpaApprovalTeamUpdate: BackupClientTypes.LatestMpaApprovalTeamUpdate? = nil,
         lockDate: Foundation.Date? = nil,
         locked: Swift.Bool? = nil,
         maxRetentionDays: Swift.Int? = nil,
         minRetentionDays: Swift.Int? = nil,
+        mpaApprovalTeamArn: Swift.String? = nil,
+        mpaSessionArn: Swift.String? = nil,
         numberOfRecoveryPoints: Swift.Int = 0,
+        sourceBackupVaultArn: Swift.String? = nil,
         vaultState: BackupClientTypes.VaultState? = nil,
         vaultType: BackupClientTypes.VaultType? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.backupVaultName = backupVaultName
         self.creationDate = creationDate
         self.creatorRequestId = creatorRequestId
         self.encryptionKeyArn = encryptionKeyArn
+        self.encryptionKeyType = encryptionKeyType
+        self.latestMpaApprovalTeamUpdate = latestMpaApprovalTeamUpdate
         self.lockDate = lockDate
         self.locked = locked
         self.maxRetentionDays = maxRetentionDays
         self.minRetentionDays = minRetentionDays
+        self.mpaApprovalTeamArn = mpaApprovalTeamArn
+        self.mpaSessionArn = mpaSessionArn
         self.numberOfRecoveryPoints = numberOfRecoveryPoints
+        self.sourceBackupVaultArn = sourceBackupVaultArn
         self.vaultState = vaultState
         self.vaultType = vaultType
     }
@@ -3112,8 +4002,7 @@ public struct DescribeCopyJobInput: Swift.Sendable {
 
     public init(
         copyJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.copyJobId = copyJobId
     }
 }
@@ -3124,8 +4013,7 @@ public struct DescribeCopyJobOutput: Swift.Sendable {
 
     public init(
         copyJob: BackupClientTypes.CopyJob? = nil
-    )
-    {
+    ) {
         self.copyJob = copyJob
     }
 }
@@ -3137,8 +4025,7 @@ public struct DescribeFrameworkInput: Swift.Sendable {
 
     public init(
         frameworkName: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkName = frameworkName
     }
 }
@@ -3178,8 +4065,7 @@ public struct DescribeFrameworkOutput: Swift.Sendable {
         frameworkName: Swift.String? = nil,
         frameworkStatus: Swift.String? = nil,
         idempotencyToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.deploymentStatus = deploymentStatus
         self.frameworkArn = frameworkArn
@@ -3197,16 +4083,21 @@ public struct DescribeGlobalSettingsInput: Swift.Sendable {
 }
 
 public struct DescribeGlobalSettingsOutput: Swift.Sendable {
-    /// The status of the flag isCrossAccountBackupEnabled.
+    /// The status of the flags isCrossAccountBackupEnabled, isMpaEnabled ('Mpa' refers to multi-party approval), and isDelegatedAdministratorEnabled.
+    ///
+    /// * isCrossAccountBackupEnabled: Allow accounts in your organization to copy backups to other accounts.
+    ///
+    /// * isMpaEnabled: Add cross-account access to your organization with the option to assign a Multi-party approval team to a logically air-gapped vault.
+    ///
+    /// * isDelegatedAdministratorEnabled: Allow Backup to automatically synchronize delegated administrator permissions with Organizations.
     public var globalSettings: [Swift.String: Swift.String]?
-    /// The date and time that the flag isCrossAccountBackupEnabled was last updated. This update is in Unix format and Coordinated Universal Time (UTC). The value of LastUpdateTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    /// The date and time that the supported flags were last updated. This update is in Unix format and Coordinated Universal Time (UTC). The value of LastUpdateTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var lastUpdateTime: Foundation.Date?
 
     public init(
         globalSettings: [Swift.String: Swift.String]? = nil,
         lastUpdateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.globalSettings = globalSettings
         self.lastUpdateTime = lastUpdateTime
     }
@@ -3219,8 +4110,7 @@ public struct DescribeProtectedResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3255,8 +4145,7 @@ public struct DescribeProtectedResourceOutput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         resourceName: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.lastBackupTime = lastBackupTime
         self.lastBackupVaultArn = lastBackupVaultArn
         self.lastRecoveryPointArn = lastRecoveryPointArn
@@ -3283,8 +4172,7 @@ public struct DescribeRecoveryPointInput: Swift.Sendable {
         backupVaultAccountId: Swift.String? = nil,
         backupVaultName: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultAccountId = backupVaultAccountId
         self.backupVaultName = backupVaultName
         self.recoveryPointArn = recoveryPointArn
@@ -3293,19 +4181,19 @@ public struct DescribeRecoveryPointInput: Swift.Sendable {
 
 extension BackupClientTypes {
 
-    public enum RecoveryPointStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case completed
+    public enum IndexStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
         case deleting
-        case expired
-        case partial
+        case failed
+        case pending
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [RecoveryPointStatus] {
+        public static var allCases: [IndexStatus] {
             return [
-                .completed,
+                .active,
                 .deleting,
-                .expired,
-                .partial
+                .failed,
+                .pending
             ]
         }
 
@@ -3316,10 +4204,116 @@ extension BackupClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .active: return "ACTIVE"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanJobState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case canceled
+        case completed
+        case completedWithIssues
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanJobState] {
+            return [
+                .canceled,
+                .completed,
+                .completedWithIssues,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .canceled: return "CANCELED"
             case .completed: return "COMPLETED"
+            case .completedWithIssues: return "COMPLETED_WITH_ISSUES"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains the results of a security scan, including scanner information, scan state, and any findings discovered.
+    public struct ScanResult: Swift.Sendable {
+        /// An array of findings discovered during the scan.
+        public var findings: [BackupClientTypes.ScanFinding]?
+        /// The timestamp of when the last scan was performed, in Unix format and Coordinated Universal Time (UTC).
+        public var lastScanTimestamp: Foundation.Date?
+        /// The malware scanner used to perform the scan. Currently only GUARDDUTY is supported.
+        public var malwareScanner: BackupClientTypes.MalwareScanner?
+        /// The final state of the scan job. Valid values: COMPLETED | FAILED | CANCELED.
+        public var scanJobState: BackupClientTypes.ScanJobState?
+
+        public init(
+            findings: [BackupClientTypes.ScanFinding]? = nil,
+            lastScanTimestamp: Foundation.Date? = nil,
+            malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+            scanJobState: BackupClientTypes.ScanJobState? = nil
+        ) {
+            self.findings = findings
+            self.lastScanTimestamp = lastScanTimestamp
+            self.malwareScanner = malwareScanner
+            self.scanJobState = scanJobState
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum RecoveryPointStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case completed
+        case creating
+        case deleting
+        case expired
+        case partial
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecoveryPointStatus] {
+            return [
+                .available,
+                .completed,
+                .creating,
+                .deleting,
+                .expired,
+                .partial,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .completed: return "COMPLETED"
+            case .creating: return "CREATING"
             case .deleting: return "DELETING"
             case .expired: return "EXPIRED"
             case .partial: return "PARTIAL"
+            case .stopped: return "STOPPED"
             case let .sdkUnknown(s): return s
             }
         }
@@ -3377,8 +4371,16 @@ public struct DescribeRecoveryPointOutput: Swift.Sendable {
     public var creationDate: Foundation.Date?
     /// The server-side encryption key used to protect your backups; for example, arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
     public var encryptionKeyArn: Swift.String?
+    /// The type of encryption key used for the recovery point. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
+    public var encryptionKeyType: BackupClientTypes.EncryptionKeyType?
     /// Specifies the IAM role ARN used to create the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
     public var iamRoleArn: Swift.String?
+    /// This is the current status for the backup index associated with the specified recovery point. Statuses are: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+    public var indexStatus: BackupClientTypes.IndexStatus?
+    /// A string in the form of a detailed message explaining the status of a backup index associated with the recovery point.
+    public var indexStatusMessage: Swift.String?
+    /// The date and time when the backup job that created this recovery point was initiated, in Unix format and Coordinated Universal Time (UTC).
+    public var initiationDate: Foundation.Date?
     /// A Boolean value that is returned as TRUE if the specified recovery point is encrypted, or FALSE if the recovery point is not encrypted.
     public var isEncrypted: Swift.Bool
     /// This returns the boolean value that a recovery point is a parent (composite) job.
@@ -3397,9 +4399,21 @@ public struct DescribeRecoveryPointOutput: Swift.Sendable {
     public var resourceName: Swift.String?
     /// The type of Amazon Web Services resource to save as a recovery point; for example, an Amazon Elastic Block Store (Amazon EBS) volume or an Amazon Relational Database Service (Amazon RDS) database.
     public var resourceType: Swift.String?
+    /// Contains the latest scanning results against the recovery point and currently include MalwareScanner, ScanJobState, Findings, and LastScanTimestamp
+    public var scanResults: [BackupClientTypes.ScanResult]?
     /// An Amazon Resource Name (ARN) that uniquely identifies the source vault where the resource was originally backed up in; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault. If the recovery is restored to the same Amazon Web Services account or Region, this value will be null.
     public var sourceBackupVaultArn: Swift.String?
-    /// A status code specifying the state of the recovery point. PARTIAL status indicates Backup could not create the recovery point before the backup window closed. To increase your backup plan window using the API, see [UpdateBackupPlan](https://docs.aws.amazon.com/aws-backup/latest/devguide/API_UpdateBackupPlan.html). You can also increase your backup plan window using the Console by choosing and editing your backup plan. EXPIRED status indicates that the recovery point has exceeded its retention period, but Backup lacks permission or is otherwise unable to delete it. To manually delete these recovery points, see [ Step 3: Delete the recovery points](https://docs.aws.amazon.com/aws-backup/latest/devguide/gs-cleanup-resources.html#cleanup-backups) in the Clean up resources section of Getting started. STOPPED status occurs on a continuous backup where a user has taken some action that causes the continuous backup to be disabled. This can be caused by the removal of permissions, turning off versioning, turning off events being sent to EventBridge, or disabling the EventBridge rules that are put in place by Backup. For recovery points of Amazon S3, Amazon RDS, and Amazon Aurora resources, this status occurs when the retention period of a continuous backup rule is changed. To resolve STOPPED status, ensure that all requested permissions are in place and that versioning is enabled on the S3 bucket. Once these conditions are met, the next instance of a backup rule running will result in a new continuous recovery point being created. The recovery points with STOPPED status do not need to be deleted. For SAP HANA on Amazon EC2 STOPPED status occurs due to user action, application misconfiguration, or backup failure. To ensure that future continuous backups succeed, refer to the recovery point status and check SAP HANA for details.
+    /// A status code specifying the state of the recovery point. For more information, see [ Recovery point status](https://docs.aws.amazon.com/aws-backup/latest/devguide/applicationstackbackups.html#cfnrecoverypointstatus) in the Backup Developer Guide.
+    ///
+    /// * CREATING status indicates that an Backup job has been initiated for a resource. The backup process has started and is actively processing a backup job for the associated recovery point.
+    ///
+    /// * AVAILABLE status indicates that the backup was successfully created for the recovery point. The backup process has completed without any issues, and the recovery point is now ready for use.
+    ///
+    /// * PARTIAL status indicates a composite recovery point has one or more nested recovery points that were not in the backup.
+    ///
+    /// * EXPIRED status indicates that the recovery point has exceeded its retention period, but Backup lacks permission or is otherwise unable to delete it. To manually delete these recovery points, see [ Step 3: Delete the recovery points](https://docs.aws.amazon.com/aws-backup/latest/devguide/gs-cleanup-resources.html#cleanup-backups) in the Clean up resources section of Getting started.
+    ///
+    /// * STOPPED status occurs on a continuous backup where a user has taken some action that causes the continuous backup to be disabled. This can be caused by the removal of permissions, turning off versioning, turning off events being sent to EventBridge, or disabling the EventBridge rules that are put in place by Backup. For recovery points of Amazon S3, Amazon RDS, and Amazon Aurora resources, this status occurs when the retention period of a continuous backup rule is changed. To resolve STOPPED status, ensure that all requested permissions are in place and that versioning is enabled on the S3 bucket. Once these conditions are met, the next instance of a backup rule running will result in a new continuous recovery point being created. The recovery points with STOPPED status do not need to be deleted. For SAP HANA on Amazon EC2 STOPPED status occurs due to user action, application misconfiguration, or backup failure. To ensure that future continuous backups succeed, refer to the recovery point status and check SAP HANA for details.
     public var status: BackupClientTypes.RecoveryPointStatus?
     /// A status message explaining the status of the recovery point.
     public var statusMessage: Swift.String?
@@ -3418,7 +4432,11 @@ public struct DescribeRecoveryPointOutput: Swift.Sendable {
         createdBy: BackupClientTypes.RecoveryPointCreator? = nil,
         creationDate: Foundation.Date? = nil,
         encryptionKeyArn: Swift.String? = nil,
+        encryptionKeyType: BackupClientTypes.EncryptionKeyType? = nil,
         iamRoleArn: Swift.String? = nil,
+        indexStatus: BackupClientTypes.IndexStatus? = nil,
+        indexStatusMessage: Swift.String? = nil,
+        initiationDate: Foundation.Date? = nil,
         isEncrypted: Swift.Bool = false,
         isParent: Swift.Bool = false,
         lastRestoreTime: Foundation.Date? = nil,
@@ -3428,13 +4446,13 @@ public struct DescribeRecoveryPointOutput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         resourceName: Swift.String? = nil,
         resourceType: Swift.String? = nil,
+        scanResults: [BackupClientTypes.ScanResult]? = nil,
         sourceBackupVaultArn: Swift.String? = nil,
         status: BackupClientTypes.RecoveryPointStatus? = nil,
         statusMessage: Swift.String? = nil,
         storageClass: BackupClientTypes.StorageClass? = nil,
         vaultType: BackupClientTypes.VaultType? = nil
-    )
-    {
+    ) {
         self.backupSizeInBytes = backupSizeInBytes
         self.backupVaultArn = backupVaultArn
         self.backupVaultName = backupVaultName
@@ -3444,7 +4462,11 @@ public struct DescribeRecoveryPointOutput: Swift.Sendable {
         self.createdBy = createdBy
         self.creationDate = creationDate
         self.encryptionKeyArn = encryptionKeyArn
+        self.encryptionKeyType = encryptionKeyType
         self.iamRoleArn = iamRoleArn
+        self.indexStatus = indexStatus
+        self.indexStatusMessage = indexStatusMessage
+        self.initiationDate = initiationDate
         self.isEncrypted = isEncrypted
         self.isParent = isParent
         self.lastRestoreTime = lastRestoreTime
@@ -3454,6 +4476,7 @@ public struct DescribeRecoveryPointOutput: Swift.Sendable {
         self.resourceArn = resourceArn
         self.resourceName = resourceName
         self.resourceType = resourceType
+        self.scanResults = scanResults
         self.sourceBackupVaultArn = sourceBackupVaultArn
         self.status = status
         self.statusMessage = statusMessage
@@ -3476,8 +4499,7 @@ public struct DescribeRegionSettingsOutput: Swift.Sendable {
     public init(
         resourceTypeManagementPreference: [Swift.String: Swift.Bool]? = nil,
         resourceTypeOptInPreference: [Swift.String: Swift.Bool]? = nil
-    )
-    {
+    ) {
         self.resourceTypeManagementPreference = resourceTypeManagementPreference
         self.resourceTypeOptInPreference = resourceTypeOptInPreference
     }
@@ -3490,8 +4512,7 @@ public struct DescribeReportJobInput: Swift.Sendable {
 
     public init(
         reportJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportJobId = reportJobId
     }
 }
@@ -3508,8 +4529,7 @@ extension BackupClientTypes {
         public init(
             s3BucketName: Swift.String? = nil,
             s3Keys: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.s3BucketName = s3BucketName
             self.s3Keys = s3Keys
         }
@@ -3546,8 +4566,7 @@ extension BackupClientTypes {
             reportTemplate: Swift.String? = nil,
             status: Swift.String? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.creationTime = creationTime
             self.reportDestination = reportDestination
@@ -3566,8 +4585,7 @@ public struct DescribeReportJobOutput: Swift.Sendable {
 
     public init(
         reportJob: BackupClientTypes.ReportJob? = nil
-    )
-    {
+    ) {
         self.reportJob = reportJob
     }
 }
@@ -3579,8 +4597,7 @@ public struct DescribeReportPlanInput: Swift.Sendable {
 
     public init(
         reportPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportPlanName = reportPlanName
     }
 }
@@ -3618,8 +4635,7 @@ extension BackupClientTypes {
             reportPlanDescription: Swift.String? = nil,
             reportPlanName: Swift.String? = nil,
             reportSetting: BackupClientTypes.ReportSetting? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.deploymentStatus = deploymentStatus
             self.lastAttemptedExecutionTime = lastAttemptedExecutionTime
@@ -3639,8 +4655,7 @@ public struct DescribeReportPlanOutput: Swift.Sendable {
 
     public init(
         reportPlan: BackupClientTypes.ReportPlan? = nil
-    )
-    {
+    ) {
         self.reportPlan = reportPlan
     }
 }
@@ -3652,8 +4667,7 @@ public struct DescribeRestoreJobInput: Swift.Sendable {
 
     public init(
         restoreJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreJobId = restoreJobId
     }
 }
@@ -3667,8 +4681,7 @@ extension BackupClientTypes {
 
         public init(
             restoreTestingPlanArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.restoreTestingPlanArn = restoreTestingPlanArn
         }
     }
@@ -3784,6 +4797,8 @@ public struct DescribeRestoreJobOutput: Swift.Sendable {
     public var accountId: Swift.String?
     /// The size, in bytes, of the restored resource.
     public var backupSizeInBytes: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the backup vault containing the recovery point being restored. This helps identify vault access policies and permissions.
+    public var backupVaultArn: Swift.String?
     /// The date and time that a job to restore a recovery point is completed, in Unix format and Coordinated Universal Time (UTC). The value of CompletionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var completionDate: Foundation.Date?
     /// Contains identifying information about the creation of a restore job.
@@ -3800,6 +4815,10 @@ public struct DescribeRestoreJobOutput: Swift.Sendable {
     public var expectedCompletionTimeMinutes: Swift.Int?
     /// Specifies the IAM role ARN used to create the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
     public var iamRoleArn: Swift.String?
+    /// This is a boolean value indicating whether the restore job is a parent (composite) restore job.
+    public var isParent: Swift.Bool
+    /// This is the unique identifier of the parent restore job for the selected restore job.
+    public var parentJobId: Swift.String?
     /// Contains an estimated percentage that is complete of a job at the time the job status was queried.
     public var percentDone: Swift.String?
     /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
@@ -3810,6 +4829,8 @@ public struct DescribeRestoreJobOutput: Swift.Sendable {
     public var resourceType: Swift.String?
     /// Uniquely identifies the job that restores a recovery point.
     public var restoreJobId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the original resource that was backed up. This provides context about what resource is being restored.
+    public var sourceResourceArn: Swift.String?
     /// Status code specifying the state of the job that is initiated by Backup to restore a recovery point.
     public var status: BackupClientTypes.RestoreJobStatus?
     /// A message showing the status of a job to restore a recovery point.
@@ -3822,6 +4843,7 @@ public struct DescribeRestoreJobOutput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         backupSizeInBytes: Swift.Int? = nil,
+        backupVaultArn: Swift.String? = nil,
         completionDate: Foundation.Date? = nil,
         createdBy: BackupClientTypes.RestoreJobCreator? = nil,
         createdResourceArn: Swift.String? = nil,
@@ -3830,19 +4852,22 @@ public struct DescribeRestoreJobOutput: Swift.Sendable {
         deletionStatusMessage: Swift.String? = nil,
         expectedCompletionTimeMinutes: Swift.Int? = nil,
         iamRoleArn: Swift.String? = nil,
+        isParent: Swift.Bool = false,
+        parentJobId: Swift.String? = nil,
         percentDone: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil,
         recoveryPointCreationDate: Foundation.Date? = nil,
         resourceType: Swift.String? = nil,
         restoreJobId: Swift.String? = nil,
+        sourceResourceArn: Swift.String? = nil,
         status: BackupClientTypes.RestoreJobStatus? = nil,
         statusMessage: Swift.String? = nil,
         validationStatus: BackupClientTypes.RestoreValidationStatus? = nil,
         validationStatusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.backupSizeInBytes = backupSizeInBytes
+        self.backupVaultArn = backupVaultArn
         self.completionDate = completionDate
         self.createdBy = createdBy
         self.createdResourceArn = createdResourceArn
@@ -3851,16 +4876,314 @@ public struct DescribeRestoreJobOutput: Swift.Sendable {
         self.deletionStatusMessage = deletionStatusMessage
         self.expectedCompletionTimeMinutes = expectedCompletionTimeMinutes
         self.iamRoleArn = iamRoleArn
+        self.isParent = isParent
+        self.parentJobId = parentJobId
         self.percentDone = percentDone
         self.recoveryPointArn = recoveryPointArn
         self.recoveryPointCreationDate = recoveryPointCreationDate
         self.resourceType = resourceType
         self.restoreJobId = restoreJobId
+        self.sourceResourceArn = sourceResourceArn
         self.status = status
         self.statusMessage = statusMessage
         self.validationStatus = validationStatus
         self.validationStatusMessage = validationStatusMessage
     }
+}
+
+public struct DescribeScanJobInput: Swift.Sendable {
+    /// Uniquely identifies a request to Backup to scan a resource.
+    /// This member is required.
+    public var scanJobId: Swift.String?
+
+    public init(
+        scanJobId: Swift.String? = nil
+    ) {
+        self.scanJobId = scanJobId
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains identifying information about the creation of a scan job, including the backup plan and rule that initiated the scan.
+    public struct ScanJobCreator: Swift.Sendable {
+        /// An Amazon Resource Name (ARN) that uniquely identifies a backup plan; for example, arn:aws:backup:us-east-1:123456789012:plan:8F81F553-3A74-4A3F-B93D-B3360DC80C50.
+        /// This member is required.
+        public var backupPlanArn: Swift.String?
+        /// The ID of the backup plan.
+        /// This member is required.
+        public var backupPlanId: Swift.String?
+        /// Unique, randomly generated, Unicode, UTF-8 encoded strings that are at most 1,024 bytes long. Version IDs cannot be edited.
+        /// This member is required.
+        public var backupPlanVersion: Swift.String?
+        /// Uniquely identifies the backup rule that initiated the scan job.
+        /// This member is required.
+        public var backupRuleId: Swift.String?
+
+        public init(
+            backupPlanArn: Swift.String? = nil,
+            backupPlanId: Swift.String? = nil,
+            backupPlanVersion: Swift.String? = nil,
+            backupRuleId: Swift.String? = nil
+        ) {
+            self.backupPlanArn = backupPlanArn
+            self.backupPlanId = backupPlanId
+            self.backupPlanVersion = backupPlanVersion
+            self.backupRuleId = backupRuleId
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ebs
+        case ec2
+        case s3
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanResourceType] {
+            return [
+                .ebs,
+                .ec2,
+                .s3
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ebs: return "EBS"
+            case .ec2: return "EC2"
+            case .s3: return "S3"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanResultStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case noThreatsFound
+        case threatsFound
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanResultStatus] {
+            return [
+                .noThreatsFound,
+                .threatsFound,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .noThreatsFound: return "NO_THREATS_FOUND"
+            case .threatsFound: return "THREATS_FOUND"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains information about the results of a scan job.
+    public struct ScanResultInfo: Swift.Sendable {
+        /// The status of the scan results. Valid values: THREATS_FOUND | NO_THREATS_FOUND | UNKNOWN.
+        /// This member is required.
+        public var scanResultStatus: BackupClientTypes.ScanResultStatus?
+
+        public init(
+            scanResultStatus: BackupClientTypes.ScanResultStatus? = nil
+        ) {
+            self.scanResultStatus = scanResultStatus
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case canceled
+        case completed
+        case completedWithIssues
+        case created
+        case failed
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanState] {
+            return [
+                .canceled,
+                .completed,
+                .completedWithIssues,
+                .created,
+                .failed,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .canceled: return "CANCELED"
+            case .completed: return "COMPLETED"
+            case .completedWithIssues: return "COMPLETED_WITH_ISSUES"
+            case .created: return "CREATED"
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeScanJobOutput: Swift.Sendable {
+    /// Returns the account ID that owns the scan job. Pattern: ^[0-9]{12}$
+    /// This member is required.
+    public var accountId: Swift.String?
+    /// An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault
+    /// This member is required.
+    public var backupVaultArn: Swift.String?
+    /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created. Pattern: ^[a-zA-Z0-9\-\_\.]{2,50}$
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The date and time that a backup index finished creation, in Unix format and Coordinated Universal Time (UTC). The value of CompletionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    public var completionDate: Foundation.Date?
+    /// The point in time the scan job scanned up to for a continuous backup.
+    public var continuousScanEndTime: Foundation.Date?
+    /// The point in time the scan job started scan from for a continuous backup.
+    public var continuousScanStartTime: Foundation.Date?
+    /// Contains identifying information about the creation of a scan job, including the backup plan and rule that initiated the scan.
+    /// This member is required.
+    public var createdBy: BackupClientTypes.ScanJobCreator?
+    /// The date and time that a backup index finished creation, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    /// This member is required.
+    public var creationDate: Foundation.Date?
+    /// An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example, arn:aws:iam::123456789012:role/S3Access.
+    /// This member is required.
+    public var iamRoleArn: Swift.String?
+    /// The scanning engine used for the corresponding scan job. Currently only GUARDUTY is supported.
+    /// This member is required.
+    public var malwareScanner: BackupClientTypes.MalwareScanner?
+    /// An ARN that uniquely identifies the target recovery point for scanning.; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+    /// An ARN that uniquely identifies the source resource of the corresponding recovery point ARN.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The non-unique name of the resource that belongs to the specified backup.
+    /// This member is required.
+    public var resourceName: Swift.String?
+    /// The type of Amazon Web Services Resource to be backed up; for example, an Amazon Elastic Block Store (Amazon EBS) volume. Pattern: ^[a-zA-Z0-9\-\_\.]{1,50}$
+    /// This member is required.
+    public var resourceType: BackupClientTypes.ScanResourceType?
+    /// An ARN that uniquely identifies the base recovery point for scanning. This field will only be populated when an incremental scan job has taken place.
+    public var scanBaseRecoveryPointArn: Swift.String?
+    /// The scan ID generated by Amazon GuardDuty for the corresponding Scan Job ID request from Backup.
+    public var scanId: Swift.String?
+    /// The scan job ID that uniquely identified the request to Backup.
+    /// This member is required.
+    public var scanJobId: Swift.String?
+    /// Specifies the scan type used for the scan job.
+    /// This member is required.
+    public var scanMode: BackupClientTypes.ScanMode?
+    /// Contains the ScanResultsStatus for the scanning job and returns THREATS_FOUND or NO_THREATS_FOUND for completed jobs.
+    public var scanResult: BackupClientTypes.ScanResultInfo?
+    /// Specifies the scanner IAM role ARN used to for the scan job.
+    /// This member is required.
+    public var scannerRoleArn: Swift.String?
+    /// The current state of a scan job.
+    /// This member is required.
+    public var state: BackupClientTypes.ScanState?
+    /// A detailed message explaining the status of the job to back up a resource.
+    public var statusMessage: Swift.String?
+
+    public init(
+        accountId: Swift.String? = nil,
+        backupVaultArn: Swift.String? = nil,
+        backupVaultName: Swift.String? = nil,
+        completionDate: Foundation.Date? = nil,
+        continuousScanEndTime: Foundation.Date? = nil,
+        continuousScanStartTime: Foundation.Date? = nil,
+        createdBy: BackupClientTypes.ScanJobCreator? = nil,
+        creationDate: Foundation.Date? = nil,
+        iamRoleArn: Swift.String? = nil,
+        malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+        recoveryPointArn: Swift.String? = nil,
+        resourceArn: Swift.String? = nil,
+        resourceName: Swift.String? = nil,
+        resourceType: BackupClientTypes.ScanResourceType? = nil,
+        scanBaseRecoveryPointArn: Swift.String? = nil,
+        scanId: Swift.String? = nil,
+        scanJobId: Swift.String? = nil,
+        scanMode: BackupClientTypes.ScanMode? = nil,
+        scanResult: BackupClientTypes.ScanResultInfo? = nil,
+        scannerRoleArn: Swift.String? = nil,
+        state: BackupClientTypes.ScanState? = nil,
+        statusMessage: Swift.String? = nil
+    ) {
+        self.accountId = accountId
+        self.backupVaultArn = backupVaultArn
+        self.backupVaultName = backupVaultName
+        self.completionDate = completionDate
+        self.continuousScanEndTime = continuousScanEndTime
+        self.continuousScanStartTime = continuousScanStartTime
+        self.createdBy = createdBy
+        self.creationDate = creationDate
+        self.iamRoleArn = iamRoleArn
+        self.malwareScanner = malwareScanner
+        self.recoveryPointArn = recoveryPointArn
+        self.resourceArn = resourceArn
+        self.resourceName = resourceName
+        self.resourceType = resourceType
+        self.scanBaseRecoveryPointArn = scanBaseRecoveryPointArn
+        self.scanId = scanId
+        self.scanJobId = scanJobId
+        self.scanMode = scanMode
+        self.scanResult = scanResult
+        self.scannerRoleArn = scannerRoleArn
+        self.state = state
+        self.statusMessage = statusMessage
+    }
+}
+
+public struct DisassociateBackupVaultMpaApprovalTeamInput: Swift.Sendable {
+    /// The name of the backup vault from which to disassociate the MPA approval team.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// An optional comment explaining the reason for disassociating the MPA approval team from the backup vault.
+    public var requesterComment: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        requesterComment: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.requesterComment = requesterComment
+    }
+}
+
+extension DisassociateBackupVaultMpaApprovalTeamInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DisassociateBackupVaultMpaApprovalTeamInput(backupVaultName: \(Swift.String(describing: backupVaultName)), requesterComment: \"CONTENT_REDACTED\")"}
 }
 
 public struct DisassociateRecoveryPointInput: Swift.Sendable {
@@ -3874,8 +5197,7 @@ public struct DisassociateRecoveryPointInput: Swift.Sendable {
     public init(
         backupVaultName: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.recoveryPointArn = recoveryPointArn
     }
@@ -3892,8 +5214,7 @@ public struct DisassociateRecoveryPointFromParentInput: Swift.Sendable {
     public init(
         backupVaultName: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.recoveryPointArn = recoveryPointArn
     }
@@ -3906,8 +5227,7 @@ public struct ExportBackupPlanTemplateInput: Swift.Sendable {
 
     public init(
         backupPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
     }
 }
@@ -3918,8 +5238,7 @@ public struct ExportBackupPlanTemplateOutput: Swift.Sendable {
 
     public init(
         backupPlanTemplateJson: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanTemplateJson = backupPlanTemplateJson
     }
 }
@@ -3928,16 +5247,74 @@ public struct GetBackupPlanInput: Swift.Sendable {
     /// Uniquely identifies a backup plan.
     /// This member is required.
     public var backupPlanId: Swift.String?
+    /// Number of future scheduled backup runs to preview. When set to 0 (default), no scheduled runs preview is included in the response. Valid range is 0-10.
+    public var maxScheduledRunsPreview: Swift.Int?
     /// Unique, randomly generated, Unicode, UTF-8 encoded strings that are at most 1,024 bytes long. Version IDs cannot be edited.
     public var versionId: Swift.String?
 
     public init(
         backupPlanId: Swift.String? = nil,
+        maxScheduledRunsPreview: Swift.Int? = 0,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
+        self.maxScheduledRunsPreview = maxScheduledRunsPreview
         self.versionId = versionId
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum RuleExecutionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case continuous
+        case continuousAndSnapshots
+        case snapshots
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleExecutionType] {
+            return [
+                .continuous,
+                .continuousAndSnapshots,
+                .snapshots
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .continuous: return "CONTINUOUS"
+            case .continuousAndSnapshots: return "CONTINUOUS_AND_SNAPSHOTS"
+            case .snapshots: return "SNAPSHOTS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains information about a scheduled backup plan execution, including the execution time, rule type, and associated rule identifier.
+    public struct ScheduledPlanExecutionMember: Swift.Sendable {
+        /// The timestamp when the backup is scheduled to run, in Unix format and Coordinated Universal Time (UTC). The value is accurate to milliseconds.
+        public var executionTime: Foundation.Date?
+        /// The type of backup rule execution. Valid values are CONTINUOUS (point-in-time recovery), SNAPSHOTS (snapshot backups), or CONTINUOUS_AND_SNAPSHOTS (both types combined).
+        public var ruleExecutionType: BackupClientTypes.RuleExecutionType?
+        /// The unique identifier of the backup rule that will execute at the scheduled time.
+        public var ruleId: Swift.String?
+
+        public init(
+            executionTime: Foundation.Date? = nil,
+            ruleExecutionType: BackupClientTypes.RuleExecutionType? = nil,
+            ruleId: Swift.String? = nil
+        ) {
+            self.executionTime = executionTime
+            self.ruleExecutionType = ruleExecutionType
+            self.ruleId = ruleId
+        }
     }
 }
 
@@ -3958,6 +5335,8 @@ public struct GetBackupPlanOutput: Swift.Sendable {
     public var deletionDate: Foundation.Date?
     /// The last time this backup plan was run. A date and time, in Unix format and Coordinated Universal Time (UTC). The value of LastExecutionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var lastExecutionDate: Foundation.Date?
+    /// List of upcoming scheduled backup runs. Only included when MaxScheduledRunsPreview parameter is greater than 0. Contains up to 10 future backup executions with their scheduled times, execution types, and associated rule IDs.
+    public var scheduledRunsPreview: [BackupClientTypes.ScheduledPlanExecutionMember]?
     /// Unique, randomly generated, Unicode, UTF-8 encoded strings that are at most 1,024 bytes long. Version IDs cannot be edited.
     public var versionId: Swift.String?
 
@@ -3970,9 +5349,9 @@ public struct GetBackupPlanOutput: Swift.Sendable {
         creatorRequestId: Swift.String? = nil,
         deletionDate: Foundation.Date? = nil,
         lastExecutionDate: Foundation.Date? = nil,
+        scheduledRunsPreview: [BackupClientTypes.ScheduledPlanExecutionMember]? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.advancedBackupSettings = advancedBackupSettings
         self.backupPlan = backupPlan
         self.backupPlanArn = backupPlanArn
@@ -3981,6 +5360,7 @@ public struct GetBackupPlanOutput: Swift.Sendable {
         self.creatorRequestId = creatorRequestId
         self.deletionDate = deletionDate
         self.lastExecutionDate = lastExecutionDate
+        self.scheduledRunsPreview = scheduledRunsPreview
         self.versionId = versionId
     }
 }
@@ -3992,8 +5372,7 @@ public struct GetBackupPlanFromJSONInput: Swift.Sendable {
 
     public init(
         backupPlanTemplateJson: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanTemplateJson = backupPlanTemplateJson
     }
 }
@@ -4004,8 +5383,7 @@ public struct GetBackupPlanFromJSONOutput: Swift.Sendable {
 
     public init(
         backupPlan: BackupClientTypes.BackupPlan? = nil
-    )
-    {
+    ) {
         self.backupPlan = backupPlan
     }
 }
@@ -4017,8 +5395,7 @@ public struct GetBackupPlanFromTemplateInput: Swift.Sendable {
 
     public init(
         backupPlanTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanTemplateId = backupPlanTemplateId
     }
 }
@@ -4029,8 +5406,7 @@ public struct GetBackupPlanFromTemplateOutput: Swift.Sendable {
 
     public init(
         backupPlanDocument: BackupClientTypes.BackupPlan? = nil
-    )
-    {
+    ) {
         self.backupPlanDocument = backupPlanDocument
     }
 }
@@ -4046,8 +5422,7 @@ public struct GetBackupSelectionInput: Swift.Sendable {
     public init(
         backupPlanId: Swift.String? = nil,
         selectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.selectionId = selectionId
     }
@@ -4071,8 +5446,7 @@ public struct GetBackupSelectionOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         creatorRequestId: Swift.String? = nil,
         selectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.backupSelection = backupSelection
         self.creationDate = creationDate
@@ -4088,8 +5462,7 @@ public struct GetBackupVaultAccessPolicyInput: Swift.Sendable {
 
     public init(
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
     }
 }
@@ -4106,8 +5479,7 @@ public struct GetBackupVaultAccessPolicyOutput: Swift.Sendable {
         backupVaultArn: Swift.String? = nil,
         backupVaultName: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.backupVaultName = backupVaultName
         self.policy = policy
@@ -4121,8 +5493,7 @@ public struct GetBackupVaultNotificationsInput: Swift.Sendable {
 
     public init(
         backupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
     }
 }
@@ -4142,8 +5513,7 @@ public struct GetBackupVaultNotificationsOutput: Swift.Sendable {
         backupVaultEvents: [BackupClientTypes.BackupVaultEvent]? = nil,
         backupVaultName: Swift.String? = nil,
         snsTopicArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.backupVaultEvents = backupVaultEvents
         self.backupVaultName = backupVaultName
@@ -4158,8 +5528,7 @@ public struct GetLegalHoldInput: Swift.Sendable {
 
     public init(
         legalHoldId: Swift.String? = nil
-    )
-    {
+    ) {
         self.legalHoldId = legalHoldId
     }
 }
@@ -4197,8 +5566,7 @@ public struct GetLegalHoldOutput: Swift.Sendable {
         retainRecordUntil: Foundation.Date? = nil,
         status: BackupClientTypes.LegalHoldStatus? = nil,
         title: Swift.String? = nil
-    )
-    {
+    ) {
         self.cancelDescription = cancelDescription
         self.cancellationDate = cancellationDate
         self.creationDate = creationDate
@@ -4209,6 +5577,122 @@ public struct GetLegalHoldOutput: Swift.Sendable {
         self.retainRecordUntil = retainRecordUntil
         self.status = status
         self.title = title
+    }
+}
+
+public struct GetPITRMalwareScanResultsInput: Swift.Sendable {
+    /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The scanning engine used for the corresponding scan job. Currently only GUARDDUTY is supported.
+    /// This member is required.
+    public var malwareScanner: BackupClientTypes.MalwareScanner?
+    /// An ARN that uniquely identifies the target recovery point for scanning; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+    /// The point in time within the continuous backup to examine for malware scan results.
+    /// This member is required.
+    public var scanEndTime: Foundation.Date?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+        recoveryPointArn: Swift.String? = nil,
+        scanEndTime: Foundation.Date? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.malwareScanner = malwareScanner
+        self.recoveryPointArn = recoveryPointArn
+        self.scanEndTime = scanEndTime
+    }
+}
+
+public struct GetPITRMalwareScanResultsOutput: Swift.Sendable {
+    /// The completion time of the most recent scan job that covered the specified point in time.
+    public var lastScanJobTime: Foundation.Date?
+    /// The point in time that was queried. This echoes back the time specified in the request.
+    /// This member is required.
+    public var scanEndTime: Foundation.Date?
+    /// The scan ID generated by Amazon GuardDuty for the corresponding Scan Job ID request from Backup.
+    public var scanId: Swift.String?
+    /// Specifies the scan type used for the scan job.
+    public var scanMode: BackupClientTypes.ScanMode?
+    /// Contains the ScanResultStatus for the scan and returns THREATS_FOUND, NO_THREATS_FOUND, or UNKNOWN.
+    /// This member is required.
+    public var scanResult: BackupClientTypes.ScanResultInfo?
+
+    public init(
+        lastScanJobTime: Foundation.Date? = nil,
+        scanEndTime: Foundation.Date? = nil,
+        scanId: Swift.String? = nil,
+        scanMode: BackupClientTypes.ScanMode? = nil,
+        scanResult: BackupClientTypes.ScanResultInfo? = nil
+    ) {
+        self.lastScanJobTime = lastScanJobTime
+        self.scanEndTime = scanEndTime
+        self.scanId = scanId
+        self.scanMode = scanMode
+        self.scanResult = scanResult
+    }
+}
+
+public struct GetRecoveryPointIndexDetailsInput: Swift.Sendable {
+    /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Region where they are created. Accepted characters include lowercase letters, numbers, and hyphens.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        recoveryPointArn: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.recoveryPointArn = recoveryPointArn
+    }
+}
+
+public struct GetRecoveryPointIndexDetailsOutput: Swift.Sendable {
+    /// An ARN that uniquely identifies the backup vault where the recovery point index is stored. For example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
+    public var backupVaultArn: Swift.String?
+    /// The date and time that a backup index finished creation, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    public var indexCompletionDate: Foundation.Date?
+    /// The date and time that a backup index was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    public var indexCreationDate: Foundation.Date?
+    /// The date and time that a backup index was deleted, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    public var indexDeletionDate: Foundation.Date?
+    /// This is the current status for the backup index associated with the specified recovery point. Statuses are: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+    public var indexStatus: BackupClientTypes.IndexStatus?
+    /// A detailed message explaining the status of a backup index associated with the recovery point.
+    public var indexStatusMessage: Swift.String?
+    /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+    public var recoveryPointArn: Swift.String?
+    /// A string of the Amazon Resource Name (ARN) that uniquely identifies the source resource.
+    public var sourceResourceArn: Swift.String?
+    /// Count of items within the backup index associated with the recovery point.
+    public var totalItemsIndexed: Swift.Int?
+
+    public init(
+        backupVaultArn: Swift.String? = nil,
+        indexCompletionDate: Foundation.Date? = nil,
+        indexCreationDate: Foundation.Date? = nil,
+        indexDeletionDate: Foundation.Date? = nil,
+        indexStatus: BackupClientTypes.IndexStatus? = nil,
+        indexStatusMessage: Swift.String? = nil,
+        recoveryPointArn: Swift.String? = nil,
+        sourceResourceArn: Swift.String? = nil,
+        totalItemsIndexed: Swift.Int? = nil
+    ) {
+        self.backupVaultArn = backupVaultArn
+        self.indexCompletionDate = indexCompletionDate
+        self.indexCreationDate = indexCreationDate
+        self.indexDeletionDate = indexDeletionDate
+        self.indexStatus = indexStatus
+        self.indexStatusMessage = indexStatusMessage
+        self.recoveryPointArn = recoveryPointArn
+        self.sourceResourceArn = sourceResourceArn
+        self.totalItemsIndexed = totalItemsIndexed
     }
 }
 
@@ -4226,8 +5710,7 @@ public struct GetRecoveryPointRestoreMetadataInput: Swift.Sendable {
         backupVaultAccountId: Swift.String? = nil,
         backupVaultName: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultAccountId = backupVaultAccountId
         self.backupVaultName = backupVaultName
         self.recoveryPointArn = recoveryPointArn
@@ -4249,8 +5732,7 @@ public struct GetRecoveryPointRestoreMetadataOutput: Swift.Sendable {
         recoveryPointArn: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         restoreMetadata: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.recoveryPointArn = recoveryPointArn
         self.resourceType = resourceType
@@ -4270,8 +5752,7 @@ public struct GetRestoreJobMetadataInput: Swift.Sendable {
 
     public init(
         restoreJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreJobId = restoreJobId
     }
 }
@@ -4285,8 +5766,7 @@ public struct GetRestoreJobMetadataOutput: Swift.Sendable {
     public init(
         metadata: [Swift.String: Swift.String]? = nil,
         restoreJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.metadata = metadata
         self.restoreJobId = restoreJobId
     }
@@ -4311,8 +5791,7 @@ public struct GetRestoreTestingInferredMetadataInput: Swift.Sendable {
         backupVaultAccountId: Swift.String? = nil,
         backupVaultName: Swift.String? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultAccountId = backupVaultAccountId
         self.backupVaultName = backupVaultName
         self.recoveryPointArn = recoveryPointArn
@@ -4326,8 +5805,7 @@ public struct GetRestoreTestingInferredMetadataOutput: Swift.Sendable {
 
     public init(
         inferredMetadata: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.inferredMetadata = inferredMetadata
     }
 }
@@ -4339,8 +5817,7 @@ public struct GetRestoreTestingPlanInput: Swift.Sendable {
 
     public init(
         restoreTestingPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlanName = restoreTestingPlanName
     }
 }
@@ -4367,7 +5844,7 @@ extension BackupClientTypes {
         /// The restore testing plan name.
         /// This member is required.
         public var restoreTestingPlanName: Swift.String?
-        /// A CRON expression in specified timezone when a restore testing plan is executed.
+        /// A CRON expression in specified timezone when a restore testing plan is executed. When no CRON expression is provided, Backup will use the default expression cron(0 5 ? * * *).
         /// This member is required.
         public var scheduleExpression: Swift.String?
         /// Optional. This is the timezone in which the schedule expression is set. By default, ScheduleExpressions are in UTC. You can modify this to a specified timezone.
@@ -4386,8 +5863,7 @@ extension BackupClientTypes {
             scheduleExpression: Swift.String? = nil,
             scheduleExpressionTimezone: Swift.String? = nil,
             startWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.creatorRequestId = creatorRequestId
             self.lastExecutionTime = lastExecutionTime
@@ -4409,8 +5885,7 @@ public struct GetRestoreTestingPlanOutput: Swift.Sendable {
 
     public init(
         restoreTestingPlan: BackupClientTypes.RestoreTestingPlanForGet? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlan = restoreTestingPlan
     }
 }
@@ -4426,8 +5901,7 @@ public struct GetRestoreTestingSelectionInput: Swift.Sendable {
     public init(
         restoreTestingPlanName: Swift.String? = nil,
         restoreTestingSelectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlanName = restoreTestingPlanName
         self.restoreTestingSelectionName = restoreTestingSelectionName
     }
@@ -4457,7 +5931,7 @@ extension BackupClientTypes {
         /// The RestoreTestingPlanName is a unique string that is the name of the restore testing plan.
         /// This member is required.
         public var restoreTestingPlanName: Swift.String?
-        /// The unique name of the restore testing selection that belongs to the related restore testing plan.
+        /// The unique name of the restore testing selection that belongs to the related restore testing plan. The name consists of only alphanumeric characters and underscores. Maximum length is 50.
         /// This member is required.
         public var restoreTestingSelectionName: Swift.String?
         /// This is amount of hours (1 to 168) available to run a validation script on the data. The data will be deleted upon the completion of the validation script or the end of the specified retention period, whichever comes first.
@@ -4474,8 +5948,7 @@ extension BackupClientTypes {
             restoreTestingPlanName: Swift.String? = nil,
             restoreTestingSelectionName: Swift.String? = nil,
             validationWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.creatorRequestId = creatorRequestId
             self.iamRoleArn = iamRoleArn
@@ -4502,8 +5975,7 @@ public struct GetRestoreTestingSelectionOutput: Swift.Sendable {
 
     public init(
         restoreTestingSelection: BackupClientTypes.RestoreTestingSelectionForGet? = nil
-    )
-    {
+    ) {
         self.restoreTestingSelection = restoreTestingSelection
     }
 }
@@ -4524,6 +5996,8 @@ public struct GetSupportedResourceTypesOutput: Swift.Sendable {
     /// * EC2 for Amazon Elastic Compute Cloud
     ///
     /// * EFS for Amazon Elastic File System
+    ///
+    /// * EKS for Amazon Elastic Kubernetes Service
     ///
     /// * FSx for Amazon FSx
     ///
@@ -4546,9 +6020,176 @@ public struct GetSupportedResourceTypesOutput: Swift.Sendable {
 
     public init(
         resourceTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceTypes = resourceTypes
+    }
+}
+
+public struct GetTieringConfigurationInput: Swift.Sendable {
+    /// The unique name of a tiering configuration.
+    /// This member is required.
+    public var tieringConfigurationName: Swift.String?
+
+    public init(
+        tieringConfigurationName: Swift.String? = nil
+    ) {
+        self.tieringConfigurationName = tieringConfigurationName
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This contains metadata about a tiering configuration.
+    public struct TieringConfiguration: Swift.Sendable {
+        /// The name of the backup vault where the tiering configuration applies. Use * to apply to all backup vaults.
+        /// This member is required.
+        public var backupVaultName: Swift.String?
+        /// The date and time a tiering configuration was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+        public var creationTime: Foundation.Date?
+        /// This is a unique string that identifies the request and allows failed requests to be retried without the risk of running the operation twice.
+        public var creatorRequestId: Swift.String?
+        /// The date and time a tiering configuration was updated, in Unix format and Coordinated Universal Time (UTC). The value of LastUpdatedTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+        public var lastUpdatedTime: Foundation.Date?
+        /// An array of resource selection objects that specify which resources are included in the tiering configuration and their tiering settings.
+        /// This member is required.
+        public var resourceSelection: [BackupClientTypes.ResourceSelection]?
+        /// An Amazon Resource Name (ARN) that uniquely identifies the tiering configuration.
+        public var tieringConfigurationArn: Swift.String?
+        /// The unique name of the tiering configuration. This cannot be changed after creation, and it must consist of only alphanumeric characters and underscores.
+        /// This member is required.
+        public var tieringConfigurationName: Swift.String?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            creatorRequestId: Swift.String? = nil,
+            lastUpdatedTime: Foundation.Date? = nil,
+            resourceSelection: [BackupClientTypes.ResourceSelection]? = nil,
+            tieringConfigurationArn: Swift.String? = nil,
+            tieringConfigurationName: Swift.String? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.creationTime = creationTime
+            self.creatorRequestId = creatorRequestId
+            self.lastUpdatedTime = lastUpdatedTime
+            self.resourceSelection = resourceSelection
+            self.tieringConfigurationArn = tieringConfigurationArn
+            self.tieringConfigurationName = tieringConfigurationName
+        }
+    }
+}
+
+public struct GetTieringConfigurationOutput: Swift.Sendable {
+    /// Specifies the body of a tiering configuration. Includes TieringConfigurationName.
+    public var tieringConfiguration: BackupClientTypes.TieringConfiguration?
+
+    public init(
+        tieringConfiguration: BackupClientTypes.TieringConfiguration? = nil
+    ) {
+        self.tieringConfiguration = tieringConfiguration
+    }
+}
+
+public struct ListBackupAccessPointsInput: Swift.Sendable {
+    /// The maximum number of items to be returned.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBackupAccessPointsOutput: Swift.Sendable {
+    /// A list of backup access points, each containing metadata such as its name, ARN, status, and associated recovery point.
+    /// This member is required.
+    public var backupAccessPoints: [BackupClientTypes.ListAccessPointsMember]?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        backupAccessPoints: [BackupClientTypes.ListAccessPointsMember]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.backupAccessPoints = backupAccessPoints
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBackupAccessPointsByRecoveryPointInput: Swift.Sendable {
+    /// The maximum number of items to be returned.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the recovery point whose backup access points you want to list.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        recoveryPointArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.recoveryPointArn = recoveryPointArn
+    }
+}
+
+public struct ListBackupAccessPointsByRecoveryPointOutput: Swift.Sendable {
+    /// A list of backup access points, each containing metadata such as its name, ARN, status, and associated recovery point.
+    /// This member is required.
+    public var backupAccessPoints: [BackupClientTypes.ListAccessPointsMember]?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        backupAccessPoints: [BackupClientTypes.ListAccessPointsMember]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.backupAccessPoints = backupAccessPoints
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBackupAccessPointsByResourceInput: Swift.Sendable {
+    /// The maximum number of items to be returned.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the resource whose backup access points you want to list.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        resourceArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.resourceArn = resourceArn
+    }
+}
+
+public struct ListBackupAccessPointsByResourceOutput: Swift.Sendable {
+    /// A list of backup access points, each containing metadata such as its name, ARN, status, and associated recovery point.
+    /// This member is required.
+    public var backupAccessPoints: [BackupClientTypes.ListAccessPointsMember]?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        backupAccessPoints: [BackupClientTypes.ListAccessPointsMember]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.backupAccessPoints = backupAccessPoints
+        self.nextToken = nextToken
     }
 }
 
@@ -4586,6 +6227,8 @@ public struct ListBackupJobsInput: Swift.Sendable {
     /// * EC2 for Amazon Elastic Compute Cloud
     ///
     /// * EFS for Amazon Elastic File System
+    ///
+    /// * EKS for Amazon Elastic Kubernetes Service
     ///
     /// * FSx for Amazon FSx
     ///
@@ -4626,8 +6269,7 @@ public struct ListBackupJobsInput: Swift.Sendable {
         byState: BackupClientTypes.BackupJobState? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.byAccountId = byAccountId
         self.byBackupVaultName = byBackupVaultName
         self.byCompleteAfter = byCompleteAfter
@@ -4653,8 +6295,7 @@ public struct ListBackupJobsOutput: Swift.Sendable {
     public init(
         backupJobs: [BackupClientTypes.BackupJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupJobs = backupJobs
         self.nextToken = nextToken
     }
@@ -4690,8 +6331,7 @@ public struct ListBackupJobSummariesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         state: BackupClientTypes.BackupJobStatus? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.aggregationPeriod = aggregationPeriod
         self.maxResults = maxResults
@@ -4720,8 +6360,7 @@ public struct ListBackupJobSummariesOutput: Swift.Sendable {
         aggregationPeriod: Swift.String? = nil,
         backupJobSummaries: [BackupClientTypes.BackupJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.aggregationPeriod = aggregationPeriod
         self.backupJobSummaries = backupJobSummaries
         self.nextToken = nextToken
@@ -4740,8 +6379,7 @@ public struct ListBackupPlansInput: Swift.Sendable {
         includeDeleted: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.includeDeleted = includeDeleted
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4757,8 +6395,7 @@ public struct ListBackupPlansOutput: Swift.Sendable {
     public init(
         backupPlansList: [BackupClientTypes.BackupPlansListMember]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlansList = backupPlansList
         self.nextToken = nextToken
     }
@@ -4773,8 +6410,7 @@ public struct ListBackupPlanTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4789,8 +6425,7 @@ public struct ListBackupPlanTemplatesOutput: Swift.Sendable {
     public init(
         backupPlanTemplatesList: [BackupClientTypes.BackupPlanTemplatesListMember]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanTemplatesList = backupPlanTemplatesList
         self.nextToken = nextToken
     }
@@ -4809,8 +6444,7 @@ public struct ListBackupPlanVersionsInput: Swift.Sendable {
         backupPlanId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4826,8 +6460,7 @@ public struct ListBackupPlanVersionsOutput: Swift.Sendable {
     public init(
         backupPlanVersionsList: [BackupClientTypes.BackupPlansListMember]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanVersionsList = backupPlanVersionsList
         self.nextToken = nextToken
     }
@@ -4846,8 +6479,7 @@ public struct ListBackupSelectionsInput: Swift.Sendable {
         backupPlanId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlanId = backupPlanId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4863,8 +6495,7 @@ public struct ListBackupSelectionsOutput: Swift.Sendable {
     public init(
         backupSelectionsList: [BackupClientTypes.BackupSelectionsListMember]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupSelectionsList = backupSelectionsList
         self.nextToken = nextToken
     }
@@ -4885,8 +6516,7 @@ public struct ListBackupVaultsInput: Swift.Sendable {
         byVaultType: BackupClientTypes.VaultType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.byShared = byShared
         self.byVaultType = byVaultType
         self.maxResults = maxResults
@@ -4903,8 +6533,7 @@ public struct ListBackupVaultsOutput: Swift.Sendable {
     public init(
         backupVaultList: [BackupClientTypes.BackupVaultListMember]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultList = backupVaultList
         self.nextToken = nextToken
     }
@@ -4945,6 +6574,8 @@ public struct ListCopyJobsInput: Swift.Sendable {
     ///
     /// * EFS for Amazon Elastic File System
     ///
+    /// * EKS for Amazon Elastic Kubernetes Service
+    ///
     /// * FSx for Amazon FSx
     ///
     /// * Neptune for Amazon Neptune
@@ -4963,6 +6594,8 @@ public struct ListCopyJobsInput: Swift.Sendable {
     ///
     /// * VirtualMachine for VMware virtual machines
     public var byResourceType: Swift.String?
+    /// Filters copy jobs by the specified source recovery point ARN.
+    public var bySourceRecoveryPointArn: Swift.String?
     /// Returns only copy jobs that are in the specified state.
     public var byState: BackupClientTypes.CopyJobState?
     /// The maximum number of items to be returned.
@@ -4981,11 +6614,11 @@ public struct ListCopyJobsInput: Swift.Sendable {
         byParentJobId: Swift.String? = nil,
         byResourceArn: Swift.String? = nil,
         byResourceType: Swift.String? = nil,
+        bySourceRecoveryPointArn: Swift.String? = nil,
         byState: BackupClientTypes.CopyJobState? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.byAccountId = byAccountId
         self.byCompleteAfter = byCompleteAfter
         self.byCompleteBefore = byCompleteBefore
@@ -4996,6 +6629,7 @@ public struct ListCopyJobsInput: Swift.Sendable {
         self.byParentJobId = byParentJobId
         self.byResourceArn = byResourceArn
         self.byResourceType = byResourceType
+        self.bySourceRecoveryPointArn = bySourceRecoveryPointArn
         self.byState = byState
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5011,8 +6645,7 @@ public struct ListCopyJobsOutput: Swift.Sendable {
     public init(
         copyJobs: [BackupClientTypes.CopyJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.copyJobs = copyJobs
         self.nextToken = nextToken
     }
@@ -5048,8 +6681,7 @@ public struct ListCopyJobSummariesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         state: BackupClientTypes.CopyJobStatus? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.aggregationPeriod = aggregationPeriod
         self.maxResults = maxResults
@@ -5078,8 +6710,7 @@ public struct ListCopyJobSummariesOutput: Swift.Sendable {
         aggregationPeriod: Swift.String? = nil,
         copyJobSummaries: [BackupClientTypes.CopyJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.aggregationPeriod = aggregationPeriod
         self.copyJobSummaries = copyJobSummaries
         self.nextToken = nextToken
@@ -5095,8 +6726,7 @@ public struct ListFrameworksInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5126,8 +6756,7 @@ extension BackupClientTypes {
             frameworkDescription: Swift.String? = nil,
             frameworkName: Swift.String? = nil,
             numberOfControls: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.deploymentStatus = deploymentStatus
             self.frameworkArn = frameworkArn
@@ -5147,9 +6776,113 @@ public struct ListFrameworksOutput: Swift.Sendable {
     public init(
         frameworks: [BackupClientTypes.Framework]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworks = frameworks
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListIndexedRecoveryPointsInput: Swift.Sendable {
+    /// Returns only indexed recovery points that were created after the specified date.
+    public var createdAfter: Foundation.Date?
+    /// Returns only indexed recovery points that were created before the specified date.
+    public var createdBefore: Foundation.Date?
+    /// Include this parameter to filter the returned list by the indicated statuses. Accepted values: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+    public var indexStatus: BackupClientTypes.IndexStatus?
+    /// The maximum number of resource list items to be returned.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned recovery points. For example, if a request is made to return MaxResults number of indexed recovery points, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// Returns a list of indexed recovery points for the specified resource type(s). Accepted values include:
+    ///
+    /// * EBS for Amazon Elastic Block Store
+    ///
+    /// * S3 for Amazon Simple Storage Service (Amazon S3)
+    public var resourceType: Swift.String?
+    /// A string of the Amazon Resource Name (ARN) that uniquely identifies the source resource.
+    public var sourceResourceArn: Swift.String?
+
+    public init(
+        createdAfter: Foundation.Date? = nil,
+        createdBefore: Foundation.Date? = nil,
+        indexStatus: BackupClientTypes.IndexStatus? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        resourceType: Swift.String? = nil,
+        sourceResourceArn: Swift.String? = nil
+    ) {
+        self.createdAfter = createdAfter
+        self.createdBefore = createdBefore
+        self.indexStatus = indexStatus
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.resourceType = resourceType
+        self.sourceResourceArn = sourceResourceArn
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This is a recovery point that has an associated backup index. Only recovery points with a backup index can be included in a search.
+    public struct IndexedRecoveryPoint: Swift.Sendable {
+        /// The date and time that a backup was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        public var backupCreationDate: Foundation.Date?
+        /// An ARN that uniquely identifies the backup vault where the recovery point index is stored. For example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
+        public var backupVaultArn: Swift.String?
+        /// This specifies the IAM role ARN used for this operation. For example, arn:aws:iam::123456789012:role/S3Access
+        public var iamRoleArn: Swift.String?
+        /// The date and time that a backup index was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        public var indexCreationDate: Foundation.Date?
+        /// This is the current status for the backup index associated with the specified recovery point. Statuses are: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+        public var indexStatus: BackupClientTypes.IndexStatus?
+        /// A string in the form of a detailed message explaining the status of a backup index associated with the recovery point.
+        public var indexStatusMessage: Swift.String?
+        /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45
+        public var recoveryPointArn: Swift.String?
+        /// The resource type of the indexed recovery point.
+        ///
+        /// * EBS for Amazon Elastic Block Store
+        ///
+        /// * S3 for Amazon Simple Storage Service (Amazon S3)
+        public var resourceType: Swift.String?
+        /// A string of the Amazon Resource Name (ARN) that uniquely identifies the source resource.
+        public var sourceResourceArn: Swift.String?
+
+        public init(
+            backupCreationDate: Foundation.Date? = nil,
+            backupVaultArn: Swift.String? = nil,
+            iamRoleArn: Swift.String? = nil,
+            indexCreationDate: Foundation.Date? = nil,
+            indexStatus: BackupClientTypes.IndexStatus? = nil,
+            indexStatusMessage: Swift.String? = nil,
+            recoveryPointArn: Swift.String? = nil,
+            resourceType: Swift.String? = nil,
+            sourceResourceArn: Swift.String? = nil
+        ) {
+            self.backupCreationDate = backupCreationDate
+            self.backupVaultArn = backupVaultArn
+            self.iamRoleArn = iamRoleArn
+            self.indexCreationDate = indexCreationDate
+            self.indexStatus = indexStatus
+            self.indexStatusMessage = indexStatusMessage
+            self.recoveryPointArn = recoveryPointArn
+            self.resourceType = resourceType
+            self.sourceResourceArn = sourceResourceArn
+        }
+    }
+}
+
+public struct ListIndexedRecoveryPointsOutput: Swift.Sendable {
+    /// This is a list of recovery points that have an associated index, belonging to the specified account.
+    public var indexedRecoveryPoints: [BackupClientTypes.IndexedRecoveryPoint]?
+    /// The next item following a partial list of returned recovery points. For example, if a request is made to return MaxResults number of indexed recovery points, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        indexedRecoveryPoints: [BackupClientTypes.IndexedRecoveryPoint]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.indexedRecoveryPoints = indexedRecoveryPoints
         self.nextToken = nextToken
     }
 }
@@ -5163,8 +6896,7 @@ public struct ListLegalHoldsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5197,8 +6929,7 @@ extension BackupClientTypes {
             legalHoldId: Swift.String? = nil,
             status: BackupClientTypes.LegalHoldStatus? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.cancellationDate = cancellationDate
             self.creationDate = creationDate
             self.description = description
@@ -5219,8 +6950,7 @@ public struct ListLegalHoldsOutput: Swift.Sendable {
     public init(
         legalHolds: [BackupClientTypes.LegalHold]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.legalHolds = legalHolds
         self.nextToken = nextToken
     }
@@ -5235,8 +6965,7 @@ public struct ListProtectedResourcesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5266,8 +6995,7 @@ extension BackupClientTypes {
             resourceArn: Swift.String? = nil,
             resourceName: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastBackupTime = lastBackupTime
             self.lastBackupVaultArn = lastBackupVaultArn
             self.lastRecoveryPointArn = lastRecoveryPointArn
@@ -5287,8 +7015,7 @@ public struct ListProtectedResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         results: [BackupClientTypes.ProtectedResource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.results = results
     }
@@ -5310,8 +7037,7 @@ public struct ListProtectedResourcesByBackupVaultInput: Swift.Sendable {
         backupVaultName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultAccountId = backupVaultAccountId
         self.backupVaultName = backupVaultName
         self.maxResults = maxResults
@@ -5328,8 +7054,7 @@ public struct ListProtectedResourcesByBackupVaultOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         results: [BackupClientTypes.ProtectedResource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.results = results
     }
@@ -5367,6 +7092,8 @@ public struct ListRecoveryPointsByBackupVaultInput: Swift.Sendable {
     ///
     /// * EFS for Amazon Elastic File System
     ///
+    /// * EKS for Amazon Elastic Kubernetes Service
+    ///
     /// * FSx for Amazon FSx
     ///
     /// * Neptune for Amazon Neptune
@@ -5401,8 +7128,7 @@ public struct ListRecoveryPointsByBackupVaultInput: Swift.Sendable {
         byResourceType: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultAccountId = backupVaultAccountId
         self.backupVaultName = backupVaultName
         self.byBackupPlanId = byBackupPlanId
@@ -5420,6 +7146,8 @@ extension BackupClientTypes {
 
     /// Contains detailed information about the recovery points stored in a backup vault.
     public struct RecoveryPointByBackupVault: Swift.Sendable {
+        /// Contains the latest scanning results against the recovery point and currently include FailedScan, Findings, LastComputed.
+        public var aggregatedScanResult: BackupClientTypes.AggregatedScanResult?
         /// The size, in bytes, of a backup.
         public var backupSizeInBytes: Swift.Int?
         /// An ARN that uniquely identifies a backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
@@ -5438,8 +7166,16 @@ extension BackupClientTypes {
         public var creationDate: Foundation.Date?
         /// The server-side encryption key that is used to protect your backups; for example, arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
         public var encryptionKeyArn: Swift.String?
+        /// The type of encryption key used for the recovery point. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
+        public var encryptionKeyType: BackupClientTypes.EncryptionKeyType?
         /// Specifies the IAM role ARN used to create the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
         public var iamRoleArn: Swift.String?
+        /// This is the current status for the backup index associated with the specified recovery point. Statuses are: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+        public var indexStatus: BackupClientTypes.IndexStatus?
+        /// A string in the form of a detailed message explaining the status of a backup index associated with the recovery point.
+        public var indexStatusMessage: Swift.String?
+        /// The date and time when the backup job that created this recovery point was initiated, in Unix format and Coordinated Universal Time (UTC).
+        public var initiationDate: Foundation.Date?
         /// A Boolean value that is returned as TRUE if the specified recovery point is encrypted, or FALSE if the recovery point is not encrypted.
         public var isEncrypted: Swift.Bool
         /// This is a boolean value indicating this is a parent (composite) recovery point.
@@ -5468,6 +7204,7 @@ extension BackupClientTypes {
         public var vaultType: BackupClientTypes.VaultType?
 
         public init(
+            aggregatedScanResult: BackupClientTypes.AggregatedScanResult? = nil,
             backupSizeInBytes: Swift.Int? = nil,
             backupVaultArn: Swift.String? = nil,
             backupVaultName: Swift.String? = nil,
@@ -5477,7 +7214,11 @@ extension BackupClientTypes {
             createdBy: BackupClientTypes.RecoveryPointCreator? = nil,
             creationDate: Foundation.Date? = nil,
             encryptionKeyArn: Swift.String? = nil,
+            encryptionKeyType: BackupClientTypes.EncryptionKeyType? = nil,
             iamRoleArn: Swift.String? = nil,
+            indexStatus: BackupClientTypes.IndexStatus? = nil,
+            indexStatusMessage: Swift.String? = nil,
+            initiationDate: Foundation.Date? = nil,
             isEncrypted: Swift.Bool = false,
             isParent: Swift.Bool = false,
             lastRestoreTime: Foundation.Date? = nil,
@@ -5491,8 +7232,8 @@ extension BackupClientTypes {
             status: BackupClientTypes.RecoveryPointStatus? = nil,
             statusMessage: Swift.String? = nil,
             vaultType: BackupClientTypes.VaultType? = nil
-        )
-        {
+        ) {
+            self.aggregatedScanResult = aggregatedScanResult
             self.backupSizeInBytes = backupSizeInBytes
             self.backupVaultArn = backupVaultArn
             self.backupVaultName = backupVaultName
@@ -5502,7 +7243,11 @@ extension BackupClientTypes {
             self.createdBy = createdBy
             self.creationDate = creationDate
             self.encryptionKeyArn = encryptionKeyArn
+            self.encryptionKeyType = encryptionKeyType
             self.iamRoleArn = iamRoleArn
+            self.indexStatus = indexStatus
+            self.indexStatusMessage = indexStatusMessage
+            self.initiationDate = initiationDate
             self.isEncrypted = isEncrypted
             self.isParent = isParent
             self.lastRestoreTime = lastRestoreTime
@@ -5529,8 +7274,7 @@ public struct ListRecoveryPointsByBackupVaultOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recoveryPoints: [BackupClientTypes.RecoveryPointByBackupVault]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recoveryPoints = recoveryPoints
     }
@@ -5549,8 +7293,7 @@ public struct ListRecoveryPointsByLegalHoldInput: Swift.Sendable {
         legalHoldId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.legalHoldId = legalHoldId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5575,8 +7318,7 @@ extension BackupClientTypes {
             recoveryPointArn: Swift.String? = nil,
             resourceArn: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.backupVaultName = backupVaultName
             self.recoveryPointArn = recoveryPointArn
             self.resourceArn = resourceArn
@@ -5594,15 +7336,14 @@ public struct ListRecoveryPointsByLegalHoldOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recoveryPoints: [BackupClientTypes.RecoveryPointMember]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recoveryPoints = recoveryPoints
     }
 }
 
 public struct ListRecoveryPointsByResourceInput: Swift.Sendable {
-    /// This attribute filters recovery points based on ownership. If this is set to TRUE, the response will contain recovery points associated with the selected resources that are managed by Backup. If this is set to FALSE, the response will contain all recovery points associated with the selected resource. Type: Boolean
+    /// This attribute filters recovery points based on ownership. If this is set to TRUE, the response will contain recovery points associated with the selected resources that are managed by Backup. If this is set to FALSE, the response will contain all recovery points associated with the selected resource, except for EBS snapshots copied within the same Region and account. Type: Boolean
     public var managedByAWSBackupOnly: Swift.Bool?
     /// The maximum number of items to be returned. Amazon RDS requires a value of at least 20.
     public var maxResults: Swift.Int?
@@ -5617,8 +7358,7 @@ public struct ListRecoveryPointsByResourceInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.managedByAWSBackupOnly = managedByAWSBackupOnly
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5630,6 +7370,8 @@ extension BackupClientTypes {
 
     /// Contains detailed information about a saved recovery point.
     public struct RecoveryPointByResource: Swift.Sendable {
+        /// Contains the latest scanning results against the recovery point and currently include FailedScan, Findings, LastComputed.
+        public var aggregatedScanResult: BackupClientTypes.AggregatedScanResult?
         /// The size, in bytes, of a backup.
         public var backupSizeBytes: Swift.Int?
         /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
@@ -5638,6 +7380,12 @@ extension BackupClientTypes {
         public var creationDate: Foundation.Date?
         /// The server-side encryption key that is used to protect your backups; for example, arn:aws:kms:us-west-2:111122223333:key/1234abcd-12ab-34cd-56ef-1234567890ab.
         public var encryptionKeyArn: Swift.String?
+        /// The type of encryption key used for the recovery point. Valid values are CUSTOMER_MANAGED_KMS_KEY for customer-managed keys or Amazon Web Services_OWNED_KMS_KEY for Amazon Web Services-owned keys.
+        public var encryptionKeyType: BackupClientTypes.EncryptionKeyType?
+        /// This is the current status for the backup index associated with the specified recovery point. Statuses are: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+        public var indexStatus: BackupClientTypes.IndexStatus?
+        /// A string in the form of a detailed message explaining the status of a backup index associated with the recovery point.
+        public var indexStatusMessage: Swift.String?
         /// This is a boolean value indicating this is a parent (composite) recovery point.
         public var isParent: Swift.Bool
         /// The Amazon Resource Name (ARN) of the parent (composite) recovery point.
@@ -5654,10 +7402,14 @@ extension BackupClientTypes {
         public var vaultType: BackupClientTypes.VaultType?
 
         public init(
+            aggregatedScanResult: BackupClientTypes.AggregatedScanResult? = nil,
             backupSizeBytes: Swift.Int? = nil,
             backupVaultName: Swift.String? = nil,
             creationDate: Foundation.Date? = nil,
             encryptionKeyArn: Swift.String? = nil,
+            encryptionKeyType: BackupClientTypes.EncryptionKeyType? = nil,
+            indexStatus: BackupClientTypes.IndexStatus? = nil,
+            indexStatusMessage: Swift.String? = nil,
             isParent: Swift.Bool = false,
             parentRecoveryPointArn: Swift.String? = nil,
             recoveryPointArn: Swift.String? = nil,
@@ -5665,12 +7417,15 @@ extension BackupClientTypes {
             status: BackupClientTypes.RecoveryPointStatus? = nil,
             statusMessage: Swift.String? = nil,
             vaultType: BackupClientTypes.VaultType? = nil
-        )
-        {
+        ) {
+            self.aggregatedScanResult = aggregatedScanResult
             self.backupSizeBytes = backupSizeBytes
             self.backupVaultName = backupVaultName
             self.creationDate = creationDate
             self.encryptionKeyArn = encryptionKeyArn
+            self.encryptionKeyType = encryptionKeyType
+            self.indexStatus = indexStatus
+            self.indexStatusMessage = indexStatusMessage
             self.isParent = isParent
             self.parentRecoveryPointArn = parentRecoveryPointArn
             self.recoveryPointArn = recoveryPointArn
@@ -5691,8 +7446,7 @@ public struct ListRecoveryPointsByResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recoveryPoints: [BackupClientTypes.RecoveryPointByResource]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recoveryPoints = recoveryPoints
     }
@@ -5705,7 +7459,7 @@ public struct ListReportJobsInput: Swift.Sendable {
     public var byCreationBefore: Foundation.Date?
     /// Returns only report jobs with the specified report plan name.
     public var byReportPlanName: Swift.String?
-    /// Returns only report jobs that are in the specified status. The statuses are: CREATED | RUNNING | COMPLETED | FAILED
+    /// Returns only report jobs that are in the specified status. The statuses are: CREATED | RUNNING | COMPLETED | FAILED | COMPLETED_WITH_ISSUES Please note that only scanning jobs finish with state completed with issues. For backup jobs this is a console interpretation of a job that finishes in completed state and has a status message.
     public var byStatus: Swift.String?
     /// The number of desired results from 1 to 1000. Optional. If unspecified, the query will return 1 MB of data.
     public var maxResults: Swift.Int?
@@ -5719,8 +7473,7 @@ public struct ListReportJobsInput: Swift.Sendable {
         byStatus: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.byCreationAfter = byCreationAfter
         self.byCreationBefore = byCreationBefore
         self.byReportPlanName = byReportPlanName
@@ -5739,8 +7492,7 @@ public struct ListReportJobsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reportJobs: [BackupClientTypes.ReportJob]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reportJobs = reportJobs
     }
@@ -5755,8 +7507,7 @@ public struct ListReportPlansInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5771,10 +7522,135 @@ public struct ListReportPlansOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reportPlans: [BackupClientTypes.ReportPlan]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reportPlans = reportPlans
+    }
+}
+
+public struct ListRestoreAccessBackupVaultsInput: Swift.Sendable {
+    /// The name of the backup vault for which to list associated restore access backup vaults.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The maximum number of items to return in the response.
+    public var maxResults: Swift.Int?
+    /// The pagination token from a previous request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum MpaRevokeSessionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MpaRevokeSessionStatus] {
+            return [
+                .failed,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains information about the latest request to revoke access to a backup vault.
+    public struct LatestRevokeRequest: Swift.Sendable {
+        /// The date and time when the revoke request will expire.
+        public var expiryDate: Foundation.Date?
+        /// The date and time when the revoke request was initiated.
+        public var initiationDate: Foundation.Date?
+        /// The ARN of the MPA session associated with this revoke request.
+        public var mpaSessionArn: Swift.String?
+        /// The current status of the revoke request.
+        public var status: BackupClientTypes.MpaRevokeSessionStatus?
+        /// A message describing the current status of the revoke request.
+        public var statusMessage: Swift.String?
+
+        public init(
+            expiryDate: Foundation.Date? = nil,
+            initiationDate: Foundation.Date? = nil,
+            mpaSessionArn: Swift.String? = nil,
+            status: BackupClientTypes.MpaRevokeSessionStatus? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.expiryDate = expiryDate
+            self.initiationDate = initiationDate
+            self.mpaSessionArn = mpaSessionArn
+            self.status = status
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains information about a restore access backup vault.
+    public struct RestoreAccessBackupVaultListMember: Swift.Sendable {
+        /// The date and time when the restore access backup vault was approved.
+        public var approvalDate: Foundation.Date?
+        /// The date and time when the restore access backup vault was created.
+        public var creationDate: Foundation.Date?
+        /// Information about the latest request to revoke access to this backup vault.
+        public var latestRevokeRequest: BackupClientTypes.LatestRevokeRequest?
+        /// The ARN of the restore access backup vault.
+        public var restoreAccessBackupVaultArn: Swift.String?
+        /// The current state of the restore access backup vault.
+        public var vaultState: BackupClientTypes.VaultState?
+
+        public init(
+            approvalDate: Foundation.Date? = nil,
+            creationDate: Foundation.Date? = nil,
+            latestRevokeRequest: BackupClientTypes.LatestRevokeRequest? = nil,
+            restoreAccessBackupVaultArn: Swift.String? = nil,
+            vaultState: BackupClientTypes.VaultState? = nil
+        ) {
+            self.approvalDate = approvalDate
+            self.creationDate = creationDate
+            self.latestRevokeRequest = latestRevokeRequest
+            self.restoreAccessBackupVaultArn = restoreAccessBackupVaultArn
+            self.vaultState = vaultState
+        }
+    }
+}
+
+public struct ListRestoreAccessBackupVaultsOutput: Swift.Sendable {
+    /// The pagination token to use in a subsequent request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// A list of restore access backup vaults associated with the specified backup vault.
+    public var restoreAccessBackupVaults: [BackupClientTypes.RestoreAccessBackupVaultListMember]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        restoreAccessBackupVaults: [BackupClientTypes.RestoreAccessBackupVaultListMember]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.restoreAccessBackupVaults = restoreAccessBackupVaults
     }
 }
 
@@ -5789,6 +7665,8 @@ public struct ListRestoreJobsInput: Swift.Sendable {
     public var byCreatedAfter: Foundation.Date?
     /// Returns only restore jobs that were created before the specified date.
     public var byCreatedBefore: Foundation.Date?
+    /// This is a filter to list child (nested) restore jobs based on parent restore job ID.
+    public var byParentJobId: Swift.String?
     /// Include this parameter to return only restore jobs for the specified resources:
     ///
     /// * Aurora for Amazon Aurora
@@ -5804,6 +7682,8 @@ public struct ListRestoreJobsInput: Swift.Sendable {
     /// * EC2 for Amazon Elastic Compute Cloud
     ///
     /// * EFS for Amazon Elastic File System
+    ///
+    /// * EKS for Amazon Elastic Kubernetes Service
     ///
     /// * FSx for Amazon FSx
     ///
@@ -5838,18 +7718,19 @@ public struct ListRestoreJobsInput: Swift.Sendable {
         byCompleteBefore: Foundation.Date? = nil,
         byCreatedAfter: Foundation.Date? = nil,
         byCreatedBefore: Foundation.Date? = nil,
+        byParentJobId: Swift.String? = nil,
         byResourceType: Swift.String? = nil,
         byRestoreTestingPlanArn: Swift.String? = nil,
         byStatus: BackupClientTypes.RestoreJobStatus? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.byAccountId = byAccountId
         self.byCompleteAfter = byCompleteAfter
         self.byCompleteBefore = byCompleteBefore
         self.byCreatedAfter = byCreatedAfter
         self.byCreatedBefore = byCreatedBefore
+        self.byParentJobId = byParentJobId
         self.byResourceType = byResourceType
         self.byRestoreTestingPlanArn = byRestoreTestingPlanArn
         self.byStatus = byStatus
@@ -5866,6 +7747,8 @@ extension BackupClientTypes {
         public var accountId: Swift.String?
         /// The size, in bytes, of the restored resource.
         public var backupSizeInBytes: Swift.Int?
+        /// The Amazon Resource Name (ARN) of the backup vault containing the recovery point being restored. This helps identify vault access policies and permissions.
+        public var backupVaultArn: Swift.String?
         /// The date and time a job to restore a recovery point is completed, in Unix format and Coordinated Universal Time (UTC). The value of CompletionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
         public var completionDate: Foundation.Date?
         /// Contains identifying information about the creation of a restore job.
@@ -5882,6 +7765,10 @@ extension BackupClientTypes {
         public var expectedCompletionTimeMinutes: Swift.Int?
         /// The IAM role ARN used to create the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
         public var iamRoleArn: Swift.String?
+        /// This is a boolean value indicating whether the restore job is a parent (composite) restore job.
+        public var isParent: Swift.Bool
+        /// This is the unique identifier of the parent restore job for the selected restore job.
+        public var parentJobId: Swift.String?
         /// Contains an estimated percentage complete of a job at the time the job status was queried.
         public var percentDone: Swift.String?
         /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
@@ -5892,6 +7779,8 @@ extension BackupClientTypes {
         public var resourceType: Swift.String?
         /// Uniquely identifies the job that restores a recovery point.
         public var restoreJobId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the original resource that was backed up. This provides context about what resource is being restored.
+        public var sourceResourceArn: Swift.String?
         /// A status code specifying the state of the job initiated by Backup to restore a recovery point.
         public var status: BackupClientTypes.RestoreJobStatus?
         /// A detailed message explaining the status of the job to restore a recovery point.
@@ -5904,6 +7793,7 @@ extension BackupClientTypes {
         public init(
             accountId: Swift.String? = nil,
             backupSizeInBytes: Swift.Int? = nil,
+            backupVaultArn: Swift.String? = nil,
             completionDate: Foundation.Date? = nil,
             createdBy: BackupClientTypes.RestoreJobCreator? = nil,
             createdResourceArn: Swift.String? = nil,
@@ -5912,19 +7802,22 @@ extension BackupClientTypes {
             deletionStatusMessage: Swift.String? = nil,
             expectedCompletionTimeMinutes: Swift.Int? = nil,
             iamRoleArn: Swift.String? = nil,
+            isParent: Swift.Bool = false,
+            parentJobId: Swift.String? = nil,
             percentDone: Swift.String? = nil,
             recoveryPointArn: Swift.String? = nil,
             recoveryPointCreationDate: Foundation.Date? = nil,
             resourceType: Swift.String? = nil,
             restoreJobId: Swift.String? = nil,
+            sourceResourceArn: Swift.String? = nil,
             status: BackupClientTypes.RestoreJobStatus? = nil,
             statusMessage: Swift.String? = nil,
             validationStatus: BackupClientTypes.RestoreValidationStatus? = nil,
             validationStatusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.backupSizeInBytes = backupSizeInBytes
+            self.backupVaultArn = backupVaultArn
             self.completionDate = completionDate
             self.createdBy = createdBy
             self.createdResourceArn = createdResourceArn
@@ -5933,11 +7826,14 @@ extension BackupClientTypes {
             self.deletionStatusMessage = deletionStatusMessage
             self.expectedCompletionTimeMinutes = expectedCompletionTimeMinutes
             self.iamRoleArn = iamRoleArn
+            self.isParent = isParent
+            self.parentJobId = parentJobId
             self.percentDone = percentDone
             self.recoveryPointArn = recoveryPointArn
             self.recoveryPointCreationDate = recoveryPointCreationDate
             self.resourceType = resourceType
             self.restoreJobId = restoreJobId
+            self.sourceResourceArn = sourceResourceArn
             self.status = status
             self.statusMessage = statusMessage
             self.validationStatus = validationStatus
@@ -5955,8 +7851,7 @@ public struct ListRestoreJobsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         restoreJobs: [BackupClientTypes.RestoreJobsListMember]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.restoreJobs = restoreJobs
     }
@@ -5984,8 +7879,7 @@ public struct ListRestoreJobsByProtectedResourceInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.byRecoveryPointCreationDateAfter = byRecoveryPointCreationDateAfter
         self.byRecoveryPointCreationDateBefore = byRecoveryPointCreationDateBefore
         self.byStatus = byStatus
@@ -6004,8 +7898,7 @@ public struct ListRestoreJobsByProtectedResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         restoreJobs: [BackupClientTypes.RestoreJobsListMember]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.restoreJobs = restoreJobs
     }
@@ -6085,8 +7978,7 @@ public struct ListRestoreJobSummariesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         state: BackupClientTypes.RestoreJobState? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.aggregationPeriod = aggregationPeriod
         self.maxResults = maxResults
@@ -6098,7 +7990,7 @@ public struct ListRestoreJobSummariesInput: Swift.Sendable {
 
 extension BackupClientTypes {
 
-    /// This is a summary of restore jobs created or running within the most recent 30 days. The returned summary may contain the following: Region, Account, State, ResourceType, MessageCategory, StartTime, EndTime, and Count of included jobs.
+    /// This is a summary of restore jobs created or running within the most recent 14 days. The returned summary may contain the following: Region, Account, State, ResourceType, MessageCategory, StartTime, EndTime, and Count of included jobs.
     public struct RestoreJobSummary: Swift.Sendable {
         /// The account ID that owns the jobs within the summary.
         public var accountId: Swift.String?
@@ -6123,8 +8015,7 @@ extension BackupClientTypes {
             resourceType: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             state: BackupClientTypes.RestoreJobState? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.count = count
             self.endTime = endTime
@@ -6154,8 +8045,7 @@ public struct ListRestoreJobSummariesOutput: Swift.Sendable {
         aggregationPeriod: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         restoreJobSummaries: [BackupClientTypes.RestoreJobSummary]? = nil
-    )
-    {
+    ) {
         self.aggregationPeriod = aggregationPeriod
         self.nextToken = nextToken
         self.restoreJobSummaries = restoreJobSummaries
@@ -6171,8 +8061,7 @@ public struct ListRestoreTestingPlansInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6195,7 +8084,7 @@ extension BackupClientTypes {
         /// The restore testing plan name.
         /// This member is required.
         public var restoreTestingPlanName: Swift.String?
-        /// A CRON expression in specified timezone when a restore testing plan is executed.
+        /// A CRON expression in specified timezone when a restore testing plan is executed. When no CRON expression is provided, Backup will use the default expression cron(0 5 ? * * *).
         /// This member is required.
         public var scheduleExpression: Swift.String?
         /// Optional. This is the timezone in which the schedule expression is set. By default, ScheduleExpressions are in UTC. You can modify this to a specified timezone.
@@ -6212,8 +8101,7 @@ extension BackupClientTypes {
             scheduleExpression: Swift.String? = nil,
             scheduleExpressionTimezone: Swift.String? = nil,
             startWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.lastExecutionTime = lastExecutionTime
             self.lastUpdateTime = lastUpdateTime
@@ -6236,8 +8124,7 @@ public struct ListRestoreTestingPlansOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         restoreTestingPlans: [BackupClientTypes.RestoreTestingPlanForList]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.restoreTestingPlans = restoreTestingPlans
     }
@@ -6256,8 +8143,7 @@ public struct ListRestoreTestingSelectionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         restoreTestingPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.restoreTestingPlanName = restoreTestingPlanName
@@ -6280,7 +8166,7 @@ extension BackupClientTypes {
         /// Unique string that is the name of the restore testing plan. The name cannot be changed after creation. The name must consist of only alphanumeric characters and underscores. Maximum length is 50.
         /// This member is required.
         public var restoreTestingPlanName: Swift.String?
-        /// Unique name of a restore testing selection.
+        /// Unique name of a restore testing selection. The name consists of only alphanumeric characters and underscores. Maximum length is 50.
         /// This member is required.
         public var restoreTestingSelectionName: Swift.String?
         /// This value represents the time, in hours, data is retained after a restore test so that optional validation can be completed. Accepted value is an integer between 0 and 168 (the hourly equivalent of seven days).
@@ -6293,8 +8179,7 @@ extension BackupClientTypes {
             restoreTestingPlanName: Swift.String? = nil,
             restoreTestingSelectionName: Swift.String? = nil,
             validationWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.iamRoleArn = iamRoleArn
             self.protectedResourceType = protectedResourceType
@@ -6315,10 +8200,373 @@ public struct ListRestoreTestingSelectionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         restoreTestingSelections: [BackupClientTypes.RestoreTestingSelectionForList]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.restoreTestingSelections = restoreTestingSelections
+    }
+}
+
+public struct ListScanJobsInput: Swift.Sendable {
+    /// The account ID to list the jobs from. Returns only backup jobs associated with the specified account ID. If used from an Amazon Web Services Organizations management account, passing * returns all jobs across the organization. Pattern: ^[0-9]{12}$
+    public var byAccountId: Swift.String?
+    /// Returns only scan jobs that will be stored in the specified backup vault. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created. Pattern: ^[a-zA-Z0-9\-\_\.]{2,50}$
+    public var byBackupVaultName: Swift.String?
+    /// Returns only scan jobs completed after a date expressed in Unix format and Coordinated Universal Time (UTC).
+    public var byCompleteAfter: Foundation.Date?
+    /// Returns only backup jobs completed before a date expressed in Unix format and Coordinated Universal Time (UTC).
+    public var byCompleteBefore: Foundation.Date?
+    /// Returns only the scan jobs for the specified malware scanner. Currently only supports GUARDDUTY.
+    public var byMalwareScanner: BackupClientTypes.MalwareScanner?
+    /// Returns only the scan jobs that are ran against the specified recovery point.
+    public var byRecoveryPointArn: Swift.String?
+    /// Returns only scan jobs that match the specified resource Amazon Resource Name (ARN).
+    public var byResourceArn: Swift.String?
+    /// Returns restore testing selections by the specified restore testing plan name.
+    ///
+    /// * EBSfor Amazon Elastic Block Store
+    ///
+    /// * EC2for Amazon Elastic Compute Cloud
+    ///
+    /// * S3for Amazon Simple Storage Service (Amazon S3)
+    ///
+    ///
+    /// Pattern: ^[a-zA-Z0-9\-\_\.]{1,50}$
+    public var byResourceType: BackupClientTypes.ScanResourceType?
+    /// Returns only the scan jobs for the specified scan results:
+    ///
+    /// * THREATS_FOUND
+    ///
+    /// * NO_THREATS_FOUND
+    public var byScanResultStatus: BackupClientTypes.ScanResultStatus?
+    /// Returns only the scan jobs for the specified scanning job state.
+    public var byState: BackupClientTypes.ScanState?
+    /// The maximum number of items to be returned. Valid Range: Minimum value of 1. Maximum value of 1000.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        byAccountId: Swift.String? = nil,
+        byBackupVaultName: Swift.String? = nil,
+        byCompleteAfter: Foundation.Date? = nil,
+        byCompleteBefore: Foundation.Date? = nil,
+        byMalwareScanner: BackupClientTypes.MalwareScanner? = nil,
+        byRecoveryPointArn: Swift.String? = nil,
+        byResourceArn: Swift.String? = nil,
+        byResourceType: BackupClientTypes.ScanResourceType? = nil,
+        byScanResultStatus: BackupClientTypes.ScanResultStatus? = nil,
+        byState: BackupClientTypes.ScanState? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.byAccountId = byAccountId
+        self.byBackupVaultName = byBackupVaultName
+        self.byCompleteAfter = byCompleteAfter
+        self.byCompleteBefore = byCompleteBefore
+        self.byMalwareScanner = byMalwareScanner
+        self.byRecoveryPointArn = byRecoveryPointArn
+        self.byResourceArn = byResourceArn
+        self.byResourceType = byResourceType
+        self.byScanResultStatus = byScanResultStatus
+        self.byState = byState
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains metadata about a scan job, including information about the scanning process, results, and associated resources.
+    public struct ScanJob: Swift.Sendable {
+        /// The account ID that owns the scan job.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// An Amazon Resource Name (ARN) that uniquely identifies a backup vault; for example, arn:aws:backup:us-east-1:123456789012:backup-vault:aBackupVault.
+        /// This member is required.
+        public var backupVaultArn: Swift.String?
+        /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
+        /// This member is required.
+        public var backupVaultName: Swift.String?
+        /// The date and time that a scan job is completed, in Unix format and Coordinated Universal Time (UTC). The value of CompletionDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        public var completionDate: Foundation.Date?
+        /// The point in time the scan job scanned up to for a continuous backup.
+        public var continuousScanEndTime: Foundation.Date?
+        /// The point in time the scan job started scan from for a continuous backup.
+        public var continuousScanStartTime: Foundation.Date?
+        /// Contains identifying information about the creation of a scan job.
+        /// This member is required.
+        public var createdBy: BackupClientTypes.ScanJobCreator?
+        /// The date and time that a scan job is created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        /// This member is required.
+        public var creationDate: Foundation.Date?
+        /// Specifies the IAM role ARN used to create the scan job; for example, arn:aws:iam::123456789012:role/S3Access.
+        /// This member is required.
+        public var iamRoleArn: Swift.String?
+        /// The scanning engine used for the scan job. Currently only GUARDDUTY is supported.
+        /// This member is required.
+        public var malwareScanner: BackupClientTypes.MalwareScanner?
+        /// An ARN that uniquely identifies the recovery point being scanned; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+        /// This member is required.
+        public var recoveryPointArn: Swift.String?
+        /// An ARN that uniquely identifies the source resource of the recovery point being scanned.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+        /// The non-unique name of the resource that belongs to the specified backup.
+        /// This member is required.
+        public var resourceName: Swift.String?
+        /// The type of Amazon Web Services resource being scanned; for example, an Amazon Elastic Block Store (Amazon EBS) volume or an Amazon Relational Database Service (Amazon RDS) database.
+        /// This member is required.
+        public var resourceType: BackupClientTypes.ScanResourceType?
+        /// An ARN that uniquely identifies the base recovery point for scanning. This field is populated when an incremental scan job has taken place.
+        public var scanBaseRecoveryPointArn: Swift.String?
+        /// The scan ID generated by the malware scanner for the corresponding scan job.
+        public var scanId: Swift.String?
+        /// The unique identifier that identifies the scan job request to Backup.
+        /// This member is required.
+        public var scanJobId: Swift.String?
+        /// Specifies the scan type use for the scan job. Includes: FULL_SCAN will scan the entire data lineage within the backup. INCREMENTAL_SCAN will scan the data difference between the target recovery point and base recovery point ARN.
+        /// This member is required.
+        public var scanMode: BackupClientTypes.ScanMode?
+        /// Contains the scan results information, including the status of threats found during scanning.
+        public var scanResult: BackupClientTypes.ScanResultInfo?
+        /// Specifies the scanner IAM role ARN used for the scan job.
+        /// This member is required.
+        public var scannerRoleArn: Swift.String?
+        /// The current state of the scan job. Valid values: CREATED | RUNNING | COMPLETED | COMPLETED_WITH_ISSUES | FAILED | CANCELED.
+        public var state: BackupClientTypes.ScanState?
+        /// A detailed message explaining the status of the scan job.
+        public var statusMessage: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            backupVaultArn: Swift.String? = nil,
+            backupVaultName: Swift.String? = nil,
+            completionDate: Foundation.Date? = nil,
+            continuousScanEndTime: Foundation.Date? = nil,
+            continuousScanStartTime: Foundation.Date? = nil,
+            createdBy: BackupClientTypes.ScanJobCreator? = nil,
+            creationDate: Foundation.Date? = nil,
+            iamRoleArn: Swift.String? = nil,
+            malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+            recoveryPointArn: Swift.String? = nil,
+            resourceArn: Swift.String? = nil,
+            resourceName: Swift.String? = nil,
+            resourceType: BackupClientTypes.ScanResourceType? = nil,
+            scanBaseRecoveryPointArn: Swift.String? = nil,
+            scanId: Swift.String? = nil,
+            scanJobId: Swift.String? = nil,
+            scanMode: BackupClientTypes.ScanMode? = nil,
+            scanResult: BackupClientTypes.ScanResultInfo? = nil,
+            scannerRoleArn: Swift.String? = nil,
+            state: BackupClientTypes.ScanState? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.backupVaultArn = backupVaultArn
+            self.backupVaultName = backupVaultName
+            self.completionDate = completionDate
+            self.continuousScanEndTime = continuousScanEndTime
+            self.continuousScanStartTime = continuousScanStartTime
+            self.createdBy = createdBy
+            self.creationDate = creationDate
+            self.iamRoleArn = iamRoleArn
+            self.malwareScanner = malwareScanner
+            self.recoveryPointArn = recoveryPointArn
+            self.resourceArn = resourceArn
+            self.resourceName = resourceName
+            self.resourceType = resourceType
+            self.scanBaseRecoveryPointArn = scanBaseRecoveryPointArn
+            self.scanId = scanId
+            self.scanJobId = scanJobId
+            self.scanMode = scanMode
+            self.scanResult = scanResult
+            self.scannerRoleArn = scannerRoleArn
+            self.state = state
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+public struct ListScanJobsOutput: Swift.Sendable {
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// An array of structures containing metadata about your scan jobs returned in JSON format.
+    /// This member is required.
+    public var scanJobs: [BackupClientTypes.ScanJob]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        scanJobs: [BackupClientTypes.ScanJob]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.scanJobs = scanJobs
+    }
+}
+
+extension BackupClientTypes {
+
+    public enum ScanJobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aggregateAll
+        case any
+        case canceled
+        case completed
+        case completedWithIssues
+        case created
+        case failed
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanJobStatus] {
+            return [
+                .aggregateAll,
+                .any,
+                .canceled,
+                .completed,
+                .completedWithIssues,
+                .created,
+                .failed,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aggregateAll: return "AGGREGATE_ALL"
+            case .any: return "ANY"
+            case .canceled: return "CANCELED"
+            case .completed: return "COMPLETED"
+            case .completedWithIssues: return "COMPLETED_WITH_ISSUES"
+            case .created: return "CREATED"
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListScanJobSummariesInput: Swift.Sendable {
+    /// Returns the job count for the specified account. If the request is sent from a member account or an account not part of Amazon Web Services Organizations, jobs within requestor's account will be returned. Root, admin, and delegated administrator accounts can use the value ANY to return job counts from every account in the organization. AGGREGATE_ALL aggregates job counts from all accounts within the authenticated organization, then returns the sum.
+    public var accountId: Swift.String?
+    /// The period for the returned results.
+    ///
+    /// * ONE_DAYThe daily job count for the prior 1 day.
+    ///
+    /// * SEVEN_DAYSThe daily job count for the prior 7 days.
+    ///
+    /// * FOURTEEN_DAYSThe daily job count for the prior 14 days.
+    public var aggregationPeriod: BackupClientTypes.AggregationPeriod?
+    /// Returns only the scan jobs for the specified malware scanner. Currently the only MalwareScanner is GUARDDUTY. But the field also supports ANY, and AGGREGATE_ALL.
+    public var malwareScanner: BackupClientTypes.MalwareScanner?
+    /// The maximum number of items to be returned. The value is an integer. Range of accepted values is from 1 to 500.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// Returns the job count for the specified resource type. Use request GetSupportedResourceTypes to obtain strings for supported resource types. The the value ANY returns count of all resource types. AGGREGATE_ALL aggregates job counts for all resource types and returns the sum.
+    public var resourceType: Swift.String?
+    /// Returns only the scan jobs for the specified scan results.
+    public var scanResultStatus: BackupClientTypes.ScanResultStatus?
+    /// Returns only the scan jobs for the specified scanning job state.
+    public var state: BackupClientTypes.ScanJobStatus?
+
+    public init(
+        accountId: Swift.String? = nil,
+        aggregationPeriod: BackupClientTypes.AggregationPeriod? = nil,
+        malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        resourceType: Swift.String? = nil,
+        scanResultStatus: BackupClientTypes.ScanResultStatus? = nil,
+        state: BackupClientTypes.ScanJobStatus? = nil
+    ) {
+        self.accountId = accountId
+        self.aggregationPeriod = aggregationPeriod
+        self.malwareScanner = malwareScanner
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.resourceType = resourceType
+        self.scanResultStatus = scanResultStatus
+        self.state = state
+    }
+}
+
+extension BackupClientTypes {
+
+    /// Contains summary information about scan jobs, including counts and metadata for a specific time period and criteria.
+    public struct ScanJobSummary: Swift.Sendable {
+        /// The account ID that owns the scan jobs included in this summary.
+        public var accountId: Swift.String?
+        /// The number of scan jobs that match the specified criteria.
+        public var count: Swift.Int
+        /// The value of time in number format of a job end time. This value is the time in Unix format, Coordinated Universal Time (UTC), and accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        public var endTime: Foundation.Date?
+        /// Specifies the malware scanner used during the scan job. Currently only supports GUARDDUTY.
+        public var malwareScanner: BackupClientTypes.MalwareScanner?
+        /// The Amazon Web Services Region where the scan jobs were executed.
+        public var region: Swift.String?
+        /// The type of Amazon Web Services resource for the scan jobs included in this summary.
+        public var resourceType: Swift.String?
+        /// The scan result status for the scan jobs included in this summary. Valid values: THREATS_FOUND | NO_THREATS_FOUND.
+        public var scanResultStatus: BackupClientTypes.ScanResultStatus?
+        /// The value of time in number format of a job start time. This value is the time in Unix format, Coordinated Universal Time (UTC), and accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+        public var startTime: Foundation.Date?
+        /// The state of the scan jobs included in this summary. Valid values: CREATED | RUNNING | COMPLETED | COMPLETED_WITH_ISSUES | FAILED | CANCELED.
+        public var state: BackupClientTypes.ScanJobStatus?
+
+        public init(
+            accountId: Swift.String? = nil,
+            count: Swift.Int = 0,
+            endTime: Foundation.Date? = nil,
+            malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+            region: Swift.String? = nil,
+            resourceType: Swift.String? = nil,
+            scanResultStatus: BackupClientTypes.ScanResultStatus? = nil,
+            startTime: Foundation.Date? = nil,
+            state: BackupClientTypes.ScanJobStatus? = nil
+        ) {
+            self.accountId = accountId
+            self.count = count
+            self.endTime = endTime
+            self.malwareScanner = malwareScanner
+            self.region = region
+            self.resourceType = resourceType
+            self.scanResultStatus = scanResultStatus
+            self.startTime = startTime
+            self.state = state
+        }
+    }
+}
+
+public struct ListScanJobSummariesOutput: Swift.Sendable {
+    /// The period for the returned results.
+    ///
+    /// * ONE_DAYThe daily job count for the prior 1 day.
+    ///
+    /// * SEVEN_DAYSThe daily job count for the prior 7 days.
+    ///
+    /// * FOURTEEN_DAYSThe daily job count for the prior 14 days.
+    ///
+    ///
+    /// Valid Values: 'ONE_DAY' | 'SEVEN_DAYS' | 'FOURTEEN_DAYS'
+    public var aggregationPeriod: Swift.String?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// The summary information.
+    public var scanJobSummaries: [BackupClientTypes.ScanJobSummary]?
+
+    public init(
+        aggregationPeriod: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        scanJobSummaries: [BackupClientTypes.ScanJobSummary]? = nil
+    ) {
+        self.aggregationPeriod = aggregationPeriod
+        self.nextToken = nextToken
+        self.scanJobSummaries = scanJobSummaries
     }
 }
 
@@ -6335,8 +8583,7 @@ public struct ListTagsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceArn = resourceArn
@@ -6352,8 +8599,7 @@ public struct ListTagsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -6362,6 +8608,67 @@ public struct ListTagsOutput: Swift.Sendable {
 extension ListTagsOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "ListTagsOutput(nextToken: \(Swift.String(describing: nextToken)), tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListTieringConfigurationsInput: Swift.Sendable {
+    /// The maximum number of items to be returned.
+    public var maxResults: Swift.Int?
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This contains metadata about a tiering configuration returned in a list.
+    public struct TieringConfigurationsListMember: Swift.Sendable {
+        /// The name of the backup vault where the tiering configuration applies. Use * to apply to all backup vaults.
+        public var backupVaultName: Swift.String?
+        /// The date and time a tiering configuration was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+        public var creationTime: Foundation.Date?
+        /// The date and time a tiering configuration was updated, in Unix format and Coordinated Universal Time (UTC). The value of LastUpdatedTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+        public var lastUpdatedTime: Foundation.Date?
+        /// An Amazon Resource Name (ARN) that uniquely identifies the tiering configuration.
+        public var tieringConfigurationArn: Swift.String?
+        /// The unique name of the tiering configuration.
+        public var tieringConfigurationName: Swift.String?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            lastUpdatedTime: Foundation.Date? = nil,
+            tieringConfigurationArn: Swift.String? = nil,
+            tieringConfigurationName: Swift.String? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.creationTime = creationTime
+            self.lastUpdatedTime = lastUpdatedTime
+            self.tieringConfigurationArn = tieringConfigurationArn
+            self.tieringConfigurationName = tieringConfigurationName
+        }
+    }
+}
+
+public struct ListTieringConfigurationsOutput: Swift.Sendable {
+    /// The next item following a partial list of returned items. For example, if a request is made to return MaxResults number of items, NextToken allows you to return more items in your list starting at the location pointed to by the next token.
+    public var nextToken: Swift.String?
+    /// An array of tiering configurations returned by the ListTieringConfigurations call.
+    public var tieringConfigurations: [BackupClientTypes.TieringConfigurationsListMember]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        tieringConfigurations: [BackupClientTypes.TieringConfigurationsListMember]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.tieringConfigurations = tieringConfigurations
+    }
 }
 
 public struct PutBackupVaultAccessPolicyInput: Swift.Sendable {
@@ -6374,8 +8681,7 @@ public struct PutBackupVaultAccessPolicyInput: Swift.Sendable {
     public init(
         backupVaultName: Swift.String? = nil,
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.policy = policy
     }
@@ -6385,7 +8691,7 @@ public struct PutBackupVaultLockConfigurationInput: Swift.Sendable {
     /// The Backup Vault Lock configuration that specifies the name of the backup vault it protects.
     /// This member is required.
     public var backupVaultName: Swift.String?
-    /// The Backup Vault Lock configuration that specifies the number of days before the lock date. For example, setting ChangeableForDays to 30 on Jan. 1, 2022 at 8pm UTC will set the lock date to Jan. 31, 2022 at 8pm UTC. Backup enforces a 72-hour cooling-off period before Vault Lock takes effect and becomes immutable. Therefore, you must set ChangeableForDays to 3 or greater. Before the lock date, you can delete Vault Lock from the vault using DeleteBackupVaultLockConfiguration or change the Vault Lock configuration using PutBackupVaultLockConfiguration. On and after the lock date, the Vault Lock becomes immutable and cannot be changed or deleted. If this parameter is not specified, you can delete Vault Lock from the vault using DeleteBackupVaultLockConfiguration or change the Vault Lock configuration using PutBackupVaultLockConfiguration at any time.
+    /// The Backup Vault Lock configuration that specifies the number of days before the lock date. For example, setting ChangeableForDays to 30 on Jan. 1, 2022 at 8pm UTC will set the lock date to Jan. 31, 2022 at 8pm UTC. Backup enforces a 72-hour cooling-off period before Vault Lock takes effect and becomes immutable. Therefore, you must set ChangeableForDays to 3 or greater. The maximum value you can specify is 36,500 days (approximately 100 years). Before the lock date, you can delete Vault Lock from the vault using DeleteBackupVaultLockConfiguration or change the Vault Lock configuration using PutBackupVaultLockConfiguration. On and after the lock date, the Vault Lock becomes immutable and cannot be changed or deleted. If this parameter is not specified, you can delete Vault Lock from the vault using DeleteBackupVaultLockConfiguration or change the Vault Lock configuration using PutBackupVaultLockConfiguration at any time.
     public var changeableForDays: Swift.Int?
     /// The Backup Vault Lock configuration that specifies the maximum retention period that the vault retains its recovery points. This setting can be useful if, for example, your organization's policies require you to destroy certain data after retaining it for four years (1460 days). If this parameter is not included, Vault Lock does not enforce a maximum retention period on the recovery points in the vault. If this parameter is included without a value, Vault Lock will not enforce a maximum retention period. If this parameter is specified, any backup or copy job to the vault must have a lifecycle policy with a retention period equal to or shorter than the maximum retention period. If the job's retention period is longer than that maximum retention period, then the vault fails the backup or copy job, and you should either modify your lifecycle settings or use a different vault. The longest maximum retention period you can specify is 36500 days (approximately 100 years). Recovery points already saved in the vault prior to Vault Lock are not affected.
     public var maxRetentionDays: Swift.Int?
@@ -6397,8 +8703,7 @@ public struct PutBackupVaultLockConfigurationInput: Swift.Sendable {
         changeableForDays: Swift.Int? = nil,
         maxRetentionDays: Swift.Int? = nil,
         minRetentionDays: Swift.Int? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.changeableForDays = changeableForDays
         self.maxRetentionDays = maxRetentionDays
@@ -6407,18 +8712,7 @@ public struct PutBackupVaultLockConfigurationInput: Swift.Sendable {
 }
 
 public struct PutBackupVaultNotificationsInput: Swift.Sendable {
-    /// An array of events that indicate the status of jobs to back up resources to the backup vault. For common use cases and code samples, see [Using Amazon SNS to track Backup events](https://docs.aws.amazon.com/aws-backup/latest/devguide/sns-notifications.html). The following events are supported:
-    ///
-    /// * BACKUP_JOB_STARTED | BACKUP_JOB_COMPLETED
-    ///
-    /// * COPY_JOB_STARTED | COPY_JOB_SUCCESSFUL | COPY_JOB_FAILED
-    ///
-    /// * RESTORE_JOB_STARTED | RESTORE_JOB_COMPLETED | RECOVERY_POINT_MODIFIED
-    ///
-    /// * S3_BACKUP_OBJECT_FAILED | S3_RESTORE_OBJECT_FAILED
-    ///
-    ///
-    /// The list below includes both supported events and deprecated events that are no longer in use (for reference). Deprecated events do not return statuses or notifications. Refer to the list above for the supported events.
+    /// An array of events that indicate the status of jobs to back up resources to the backup vault. For the list of supported events, common use cases, and code samples, see [Notification options with Backup](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-notifications.html).
     /// This member is required.
     public var backupVaultEvents: [BackupClientTypes.BackupVaultEvent]?
     /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created.
@@ -6432,8 +8726,7 @@ public struct PutBackupVaultNotificationsInput: Swift.Sendable {
         backupVaultEvents: [BackupClientTypes.BackupVaultEvent]? = nil,
         backupVaultName: Swift.String? = nil,
         snsTopicArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultEvents = backupVaultEvents
         self.backupVaultName = backupVaultName
         self.snsTopicArn = snsTopicArn
@@ -6454,11 +8747,65 @@ public struct PutRestoreValidationResultInput: Swift.Sendable {
         restoreJobId: Swift.String? = nil,
         validationStatus: BackupClientTypes.RestoreValidationStatus? = nil,
         validationStatusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreJobId = restoreJobId
         self.validationStatus = validationStatus
         self.validationStatusMessage = validationStatusMessage
+    }
+}
+
+public struct RevokeRestoreAccessBackupVaultInput: Swift.Sendable {
+    /// The name of the source backup vault associated with the restore access backup vault to be revoked.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// A comment explaining the reason for revoking access to the restore access backup vault.
+    public var requesterComment: Swift.String?
+    /// The ARN of the restore access backup vault to revoke.
+    /// This member is required.
+    public var restoreAccessBackupVaultArn: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        requesterComment: Swift.String? = nil,
+        restoreAccessBackupVaultArn: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.requesterComment = requesterComment
+        self.restoreAccessBackupVaultArn = restoreAccessBackupVaultArn
+    }
+}
+
+extension RevokeRestoreAccessBackupVaultInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RevokeRestoreAccessBackupVaultInput(backupVaultName: \(Swift.String(describing: backupVaultName)), restoreAccessBackupVaultArn: \(Swift.String(describing: restoreAccessBackupVaultArn)), requesterComment: \"CONTENT_REDACTED\")"}
+}
+
+extension BackupClientTypes {
+
+    public enum Index: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Index] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -6475,8 +8822,19 @@ public struct StartBackupJobInput: Swift.Sendable {
     public var iamRoleArn: Swift.String?
     /// A customer-chosen string that you can use to distinguish between otherwise identical calls to StartBackupJob. Retrying a successful request with the same idempotency token results in a success message with no action taken.
     public var idempotencyToken: Swift.String?
+    /// Include this parameter to enable index creation if your backup job has a resource type that supports backup indexes. Resource types that support backup indexes include:
+    ///
+    /// * EBS for Amazon Elastic Block Store
+    ///
+    /// * S3 for Amazon Simple Storage Service (Amazon S3)
+    ///
+    ///
+    /// Index can have 1 of 2 possible values, either ENABLED or DISABLED. To create a backup index for an eligible ACTIVE recovery point that does not yet have a backup index, set value to ENABLED. To delete a backup index, set value to DISABLED.
+    public var index: BackupClientTypes.Index?
     /// The lifecycle defines when a protected resource is transitioned to cold storage and when it expires. Backup will transition and expire backups automatically according to the lifecycle that you define. Backups transitioned to cold storage must be stored in cold storage for a minimum of 90 days. Therefore, the “retention” setting must be 90 days greater than the “transition to cold after days” setting. The “transition to cold after days” setting cannot be changed after a backup has been transitioned to cold. Resource types that can transition to cold storage are listed in the [Feature availability by resource](https://docs.aws.amazon.com/aws-backup/latest/devguide/backup-feature-availability.html#features-by-resource) table. Backup ignores this expression for other resource types. This parameter has a maximum value of 100 years (36,500 days).
     public var lifecycle: BackupClientTypes.Lifecycle?
+    /// The ARN of a logically air-gapped vault. ARN must be in the same account and Region. If provided, supported fully managed resources back up directly to logically air-gapped vault, while other supported resources create a temporary (billable) snapshot in backup vault, then copy it to logically air-gapped vault. Unsupported resources only back up to the specified backup vault.
+    public var logicallyAirGappedBackupVaultArn: Swift.String?
     /// The tags to assign to the resources.
     public var recoveryPointTags: [Swift.String: Swift.String]?
     /// An Amazon Resource Name (ARN) that uniquely identifies a resource. The format of the ARN depends on the resource type.
@@ -6491,18 +8849,21 @@ public struct StartBackupJobInput: Swift.Sendable {
         completeWindowMinutes: Swift.Int? = nil,
         iamRoleArn: Swift.String? = nil,
         idempotencyToken: Swift.String? = nil,
+        index: BackupClientTypes.Index? = nil,
         lifecycle: BackupClientTypes.Lifecycle? = nil,
+        logicallyAirGappedBackupVaultArn: Swift.String? = nil,
         recoveryPointTags: [Swift.String: Swift.String]? = nil,
         resourceArn: Swift.String? = nil,
         startWindowMinutes: Swift.Int? = nil
-    )
-    {
+    ) {
         self.backupOptions = backupOptions
         self.backupVaultName = backupVaultName
         self.completeWindowMinutes = completeWindowMinutes
         self.iamRoleArn = iamRoleArn
         self.idempotencyToken = idempotencyToken
+        self.index = index
         self.lifecycle = lifecycle
+        self.logicallyAirGappedBackupVaultArn = logicallyAirGappedBackupVaultArn
         self.recoveryPointTags = recoveryPointTags
         self.resourceArn = resourceArn
         self.startWindowMinutes = startWindowMinutes
@@ -6511,7 +8872,7 @@ public struct StartBackupJobInput: Swift.Sendable {
 
 extension StartBackupJobInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "StartBackupJobInput(backupOptions: \(Swift.String(describing: backupOptions)), backupVaultName: \(Swift.String(describing: backupVaultName)), completeWindowMinutes: \(Swift.String(describing: completeWindowMinutes)), iamRoleArn: \(Swift.String(describing: iamRoleArn)), idempotencyToken: \(Swift.String(describing: idempotencyToken)), lifecycle: \(Swift.String(describing: lifecycle)), resourceArn: \(Swift.String(describing: resourceArn)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), recoveryPointTags: \"CONTENT_REDACTED\")"}
+        "StartBackupJobInput(backupOptions: \(Swift.String(describing: backupOptions)), backupVaultName: \(Swift.String(describing: backupVaultName)), completeWindowMinutes: \(Swift.String(describing: completeWindowMinutes)), iamRoleArn: \(Swift.String(describing: iamRoleArn)), idempotencyToken: \(Swift.String(describing: idempotencyToken)), index: \(Swift.String(describing: index)), lifecycle: \(Swift.String(describing: lifecycle)), logicallyAirGappedBackupVaultArn: \(Swift.String(describing: logicallyAirGappedBackupVaultArn)), resourceArn: \(Swift.String(describing: resourceArn)), startWindowMinutes: \(Swift.String(describing: startWindowMinutes)), recoveryPointTags: \"CONTENT_REDACTED\")"}
 }
 
 public struct StartBackupJobOutput: Swift.Sendable {
@@ -6529,8 +8890,7 @@ public struct StartBackupJobOutput: Swift.Sendable {
         creationDate: Foundation.Date? = nil,
         isParent: Swift.Bool = false,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupJobId = backupJobId
         self.creationDate = creationDate
         self.isParent = isParent
@@ -6563,8 +8923,7 @@ public struct StartCopyJobInput: Swift.Sendable {
         lifecycle: BackupClientTypes.Lifecycle? = nil,
         recoveryPointArn: Swift.String? = nil,
         sourceBackupVaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationBackupVaultArn = destinationBackupVaultArn
         self.iamRoleArn = iamRoleArn
         self.idempotencyToken = idempotencyToken
@@ -6586,8 +8945,7 @@ public struct StartCopyJobOutput: Swift.Sendable {
         copyJobId: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
         isParent: Swift.Bool = false
-    )
-    {
+    ) {
         self.copyJobId = copyJobId
         self.creationDate = creationDate
         self.isParent = isParent
@@ -6604,8 +8962,7 @@ public struct StartReportJobInput: Swift.Sendable {
     public init(
         idempotencyToken: Swift.String? = nil,
         reportPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.idempotencyToken = idempotencyToken
         self.reportPlanName = reportPlanName
     }
@@ -6617,8 +8974,7 @@ public struct StartReportJobOutput: Swift.Sendable {
 
     public init(
         reportJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportJobId = reportJobId
     }
 }
@@ -6645,6 +9001,8 @@ public struct StartRestoreJobInput: Swift.Sendable {
     /// * [Metadata for Amazon EC2](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-ec2.html#restoring-ec2-cli)
     ///
     /// * [Metadata for Amazon EFS](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-efs.html#efs-restore-cli)
+    ///
+    /// * [Metadata for Amazon EKS](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-eks.html#eks-restore-backup-section)
     ///
     /// * [Metadata for Amazon FSx](https://docs.aws.amazon.com/aws-backup/latest/devguide/restoring-fsx.html#fsx-restore-cli)
     ///
@@ -6682,6 +9040,8 @@ public struct StartRestoreJobInput: Swift.Sendable {
     ///
     /// * EFS - Amazon Elastic File System
     ///
+    /// * EKS - Amazon Elastic Kubernetes Service
+    ///
     /// * FSx - Amazon FSx
     ///
     /// * Neptune - Amazon Neptune
@@ -6706,8 +9066,7 @@ public struct StartRestoreJobInput: Swift.Sendable {
         metadata: [Swift.String: Swift.String]? = nil,
         recoveryPointArn: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.copySourceTagsToRestoredResource = copySourceTagsToRestoredResource
         self.iamRoleArn = iamRoleArn
         self.idempotencyToken = idempotencyToken
@@ -6728,9 +9087,78 @@ public struct StartRestoreJobOutput: Swift.Sendable {
 
     public init(
         restoreJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreJobId = restoreJobId
+    }
+}
+
+public struct StartScanJobInput: Swift.Sendable {
+    /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Amazon Web Services Region where they are created. Pattern: ^[a-zA-Z0-9\-\_]{2,50}$
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// The point in time the scan job will scan up to for a continuous backup.
+    public var continuousScanEndTime: Foundation.Date?
+    /// Specifies the IAM role ARN used to create the target recovery point; for example, arn:aws:iam::123456789012:role/S3Access.
+    /// This member is required.
+    public var iamRoleArn: Swift.String?
+    /// A customer-chosen string that you can use to distinguish between otherwise identical calls to StartScanJob. Retrying a successful request with the same idempotency token results in a success message with no action taken.
+    public var idempotencyToken: Swift.String?
+    /// Specifies the malware scanner used during the scan job. Currently only supports GUARDDUTY.
+    /// This member is required.
+    public var malwareScanner: BackupClientTypes.MalwareScanner?
+    /// An Amazon Resource Name (ARN) that uniquely identifies a recovery point. This is your target recovery point for a full scan. If you are running an incremental scan, this will be your a recovery point which has been created after your base recovery point selection.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+    /// An ARN that uniquely identifies the base recovery point to be used for incremental scanning.
+    public var scanBaseRecoveryPointArn: Swift.String?
+    /// Specifies the scan type use for the scan job. Includes:
+    ///
+    /// * FULL_SCAN will scan the entire data lineage within the backup.
+    ///
+    /// * INCREMENTAL_SCAN will scan the data difference between the target recovery point and base recovery point ARN.
+    /// This member is required.
+    public var scanMode: BackupClientTypes.ScanMode?
+    /// Specified the IAM scanner role ARN.
+    /// This member is required.
+    public var scannerRoleArn: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        continuousScanEndTime: Foundation.Date? = nil,
+        iamRoleArn: Swift.String? = nil,
+        idempotencyToken: Swift.String? = nil,
+        malwareScanner: BackupClientTypes.MalwareScanner? = nil,
+        recoveryPointArn: Swift.String? = nil,
+        scanBaseRecoveryPointArn: Swift.String? = nil,
+        scanMode: BackupClientTypes.ScanMode? = nil,
+        scannerRoleArn: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.continuousScanEndTime = continuousScanEndTime
+        self.iamRoleArn = iamRoleArn
+        self.idempotencyToken = idempotencyToken
+        self.malwareScanner = malwareScanner
+        self.recoveryPointArn = recoveryPointArn
+        self.scanBaseRecoveryPointArn = scanBaseRecoveryPointArn
+        self.scanMode = scanMode
+        self.scannerRoleArn = scannerRoleArn
+    }
+}
+
+public struct StartScanJobOutput: Swift.Sendable {
+    /// The date and time that a backup job is created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
+    /// This member is required.
+    public var creationDate: Foundation.Date?
+    /// Uniquely identifies a request to Backup to back up a resource.
+    /// This member is required.
+    public var scanJobId: Swift.String?
+
+    public init(
+        creationDate: Foundation.Date? = nil,
+        scanJobId: Swift.String? = nil
+    ) {
+        self.creationDate = creationDate
+        self.scanJobId = scanJobId
     }
 }
 
@@ -6741,14 +9169,13 @@ public struct StopBackupJobInput: Swift.Sendable {
 
     public init(
         backupJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupJobId = backupJobId
     }
 }
 
 public struct TagResourceInput: Swift.Sendable {
-    /// An ARN that uniquely identifies a resource. The format of the ARN depends on the type of the tagged resource. ARNs that do not include backup are incompatible with tagging. TagResource and UntagResource with invalid ARNs will result in an error. Acceptable ARN content can include arn:aws:backup:us-east. Invalid ARN content may look like arn:aws:ec2:us-east.
+    /// The ARN that uniquely identifies the resource.
     /// This member is required.
     public var resourceArn: Swift.String?
     /// Key-value pairs that are used to help organize your resources. You can assign your own metadata to the resources you create. For clarity, this is the structure to assign tags: [{"Key":"string","Value":"string"}].
@@ -6758,8 +9185,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -6781,8 +9207,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeyList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeyList = tagKeyList
     }
@@ -6804,8 +9229,7 @@ public struct UpdateBackupPlanInput: Swift.Sendable {
     public init(
         backupPlan: BackupClientTypes.BackupPlanInput? = nil,
         backupPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupPlan = backupPlan
         self.backupPlanId = backupPlanId
     }
@@ -6820,6 +9244,8 @@ public struct UpdateBackupPlanOutput: Swift.Sendable {
     public var backupPlanId: Swift.String?
     /// The date and time a backup plan is created, in Unix format and Coordinated Universal Time (UTC). The value of CreationDate is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087 AM.
     public var creationDate: Foundation.Date?
+    /// Contains your scanning configuration for the backup plan and includes the Malware scanner, your selected resources, and scanner role.
+    public var scanSettings: [BackupClientTypes.ScanSetting]?
     /// Unique, randomly generated, Unicode, UTF-8 encoded strings that are at most 1,024 bytes long. Version Ids cannot be edited.
     public var versionId: Swift.String?
 
@@ -6828,13 +9254,14 @@ public struct UpdateBackupPlanOutput: Swift.Sendable {
         backupPlanArn: Swift.String? = nil,
         backupPlanId: Swift.String? = nil,
         creationDate: Foundation.Date? = nil,
+        scanSettings: [BackupClientTypes.ScanSetting]? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.advancedBackupSettings = advancedBackupSettings
         self.backupPlanArn = backupPlanArn
         self.backupPlanId = backupPlanId
         self.creationDate = creationDate
+        self.scanSettings = scanSettings
         self.versionId = versionId
     }
 }
@@ -6855,8 +9282,7 @@ public struct UpdateFrameworkInput: Swift.Sendable {
         frameworkDescription: Swift.String? = nil,
         frameworkName: Swift.String? = nil,
         idempotencyToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkControls = frameworkControls
         self.frameworkDescription = frameworkDescription
         self.frameworkName = frameworkName
@@ -6876,8 +9302,7 @@ public struct UpdateFrameworkOutput: Swift.Sendable {
         creationTime: Foundation.Date? = nil,
         frameworkArn: Swift.String? = nil,
         frameworkName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.frameworkArn = frameworkArn
         self.frameworkName = frameworkName
@@ -6885,14 +9310,62 @@ public struct UpdateFrameworkOutput: Swift.Sendable {
 }
 
 public struct UpdateGlobalSettingsInput: Swift.Sendable {
-    /// A value for isCrossAccountBackupEnabled and a Region. Example: update-global-settings --global-settings isCrossAccountBackupEnabled=false --region us-west-2.
+    /// Inputs can include: A value for isCrossAccountBackupEnabled. Values can be true or false. Example: update-global-settings --global-settings isCrossAccountBackupEnabled=false. A value for Multi-party approval, styled as isMpaEnabled. Values can be true or false. Example: update-global-settings --global-settings isMpaEnabled=false. A value for Backup Service-Linked Role creation, styled as isDelegatedAdministratorEnabled. Values can be true or false. Example: update-global-settings --global-settings isDelegatedAdministratorEnabled=false.
     public var globalSettings: [Swift.String: Swift.String]?
 
     public init(
         globalSettings: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.globalSettings = globalSettings
+    }
+}
+
+public struct UpdateRecoveryPointIndexSettingsInput: Swift.Sendable {
+    /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Region where they are created. Accepted characters include lowercase letters, numbers, and hyphens.
+    /// This member is required.
+    public var backupVaultName: Swift.String?
+    /// This specifies the IAM role ARN used for this operation. For example, arn:aws:iam::123456789012:role/S3Access
+    public var iamRoleArn: Swift.String?
+    /// Index can have 1 of 2 possible values, either ENABLED or DISABLED. To create a backup index for an eligible ACTIVE recovery point that does not yet have a backup index, set value to ENABLED. To delete a backup index, set value to DISABLED.
+    /// This member is required.
+    public var index: BackupClientTypes.Index?
+    /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+    /// This member is required.
+    public var recoveryPointArn: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        iamRoleArn: Swift.String? = nil,
+        index: BackupClientTypes.Index? = nil,
+        recoveryPointArn: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.iamRoleArn = iamRoleArn
+        self.index = index
+        self.recoveryPointArn = recoveryPointArn
+    }
+}
+
+public struct UpdateRecoveryPointIndexSettingsOutput: Swift.Sendable {
+    /// The name of a logical container where backups are stored. Backup vaults are identified by names that are unique to the account used to create them and the Region where they are created.
+    public var backupVaultName: Swift.String?
+    /// Index can have 1 of 2 possible values, either ENABLED or DISABLED. A value of ENABLED means a backup index for an eligible ACTIVE recovery point has been created. A value of DISABLED means a backup index was deleted.
+    public var index: BackupClientTypes.Index?
+    /// This is the current status for the backup index associated with the specified recovery point. Statuses are: PENDING | ACTIVE | FAILED | DELETING A recovery point with an index that has the status of ACTIVE can be included in a search.
+    public var indexStatus: BackupClientTypes.IndexStatus?
+    /// An ARN that uniquely identifies a recovery point; for example, arn:aws:backup:us-east-1:123456789012:recovery-point:1EB3B5E7-9EB0-435A-A80B-108B488B0D45.
+    public var recoveryPointArn: Swift.String?
+
+    public init(
+        backupVaultName: Swift.String? = nil,
+        index: BackupClientTypes.Index? = nil,
+        indexStatus: BackupClientTypes.IndexStatus? = nil,
+        recoveryPointArn: Swift.String? = nil
+    ) {
+        self.backupVaultName = backupVaultName
+        self.index = index
+        self.indexStatus = indexStatus
+        self.recoveryPointArn = recoveryPointArn
     }
 }
 
@@ -6910,8 +9383,7 @@ public struct UpdateRecoveryPointLifecycleInput: Swift.Sendable {
         backupVaultName: Swift.String? = nil,
         lifecycle: BackupClientTypes.Lifecycle? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultName = backupVaultName
         self.lifecycle = lifecycle
         self.recoveryPointArn = recoveryPointArn
@@ -6933,8 +9405,7 @@ public struct UpdateRecoveryPointLifecycleOutput: Swift.Sendable {
         calculatedLifecycle: BackupClientTypes.CalculatedLifecycle? = nil,
         lifecycle: BackupClientTypes.Lifecycle? = nil,
         recoveryPointArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.backupVaultArn = backupVaultArn
         self.calculatedLifecycle = calculatedLifecycle
         self.lifecycle = lifecycle
@@ -6951,8 +9422,7 @@ public struct UpdateRegionSettingsInput: Swift.Sendable {
     public init(
         resourceTypeManagementPreference: [Swift.String: Swift.Bool]? = nil,
         resourceTypeOptInPreference: [Swift.String: Swift.Bool]? = nil
-    )
-    {
+    ) {
         self.resourceTypeManagementPreference = resourceTypeManagementPreference
         self.resourceTypeOptInPreference = resourceTypeOptInPreference
     }
@@ -6977,8 +9447,7 @@ public struct UpdateReportPlanInput: Swift.Sendable {
         reportPlanDescription: Swift.String? = nil,
         reportPlanName: Swift.String? = nil,
         reportSetting: BackupClientTypes.ReportSetting? = nil
-    )
-    {
+    ) {
         self.idempotencyToken = idempotencyToken
         self.reportDeliveryChannel = reportDeliveryChannel
         self.reportPlanDescription = reportPlanDescription
@@ -6999,8 +9468,7 @@ public struct UpdateReportPlanOutput: Swift.Sendable {
         creationTime: Foundation.Date? = nil,
         reportPlanArn: Swift.String? = nil,
         reportPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.reportPlanArn = reportPlanArn
         self.reportPlanName = reportPlanName
@@ -7013,7 +9481,7 @@ extension BackupClientTypes {
     public struct RestoreTestingPlanForUpdate: Swift.Sendable {
         /// Required: Algorithm; RecoveryPointTypes; IncludeVaults (one or more). Optional: SelectionWindowDays ('30' if not specified); ExcludeVaults (defaults to empty list if not listed).
         public var recoveryPointSelection: BackupClientTypes.RestoreTestingRecoveryPointSelection?
-        /// A CRON expression in specified timezone when a restore testing plan is executed.
+        /// A CRON expression in specified timezone when a restore testing plan is executed. When no CRON expression is provided, Backup will use the default expression cron(0 5 ? * * *).
         public var scheduleExpression: Swift.String?
         /// Optional. This is the timezone in which the schedule expression is set. By default, ScheduleExpressions are in UTC. You can modify this to a specified timezone.
         public var scheduleExpressionTimezone: Swift.String?
@@ -7025,8 +9493,7 @@ extension BackupClientTypes {
             scheduleExpression: Swift.String? = nil,
             scheduleExpressionTimezone: Swift.String? = nil,
             startWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.recoveryPointSelection = recoveryPointSelection
             self.scheduleExpression = scheduleExpression
             self.scheduleExpressionTimezone = scheduleExpressionTimezone
@@ -7046,8 +9513,7 @@ public struct UpdateRestoreTestingPlanInput: Swift.Sendable {
     public init(
         restoreTestingPlan: BackupClientTypes.RestoreTestingPlanForUpdate? = nil,
         restoreTestingPlanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlan = restoreTestingPlan
         self.restoreTestingPlanName = restoreTestingPlanName
     }
@@ -7072,8 +9538,7 @@ public struct UpdateRestoreTestingPlanOutput: Swift.Sendable {
         restoreTestingPlanArn: Swift.String? = nil,
         restoreTestingPlanName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.restoreTestingPlanArn = restoreTestingPlanArn
         self.restoreTestingPlanName = restoreTestingPlanName
@@ -7102,8 +9567,7 @@ extension BackupClientTypes {
             protectedResourceConditions: BackupClientTypes.ProtectedResourceConditions? = nil,
             restoreMetadataOverrides: [Swift.String: Swift.String]? = nil,
             validationWindowHours: Swift.Int = 0
-        )
-        {
+        ) {
             self.iamRoleArn = iamRoleArn
             self.protectedResourceArns = protectedResourceArns
             self.protectedResourceConditions = protectedResourceConditions
@@ -7133,8 +9597,7 @@ public struct UpdateRestoreTestingSelectionInput: Swift.Sendable {
         restoreTestingPlanName: Swift.String? = nil,
         restoreTestingSelection: BackupClientTypes.RestoreTestingSelectionForUpdate? = nil,
         restoreTestingSelectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restoreTestingPlanName = restoreTestingPlanName
         self.restoreTestingSelection = restoreTestingSelection
         self.restoreTestingSelectionName = restoreTestingSelectionName
@@ -7164,13 +9627,83 @@ public struct UpdateRestoreTestingSelectionOutput: Swift.Sendable {
         restoreTestingPlanName: Swift.String? = nil,
         restoreTestingSelectionName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.restoreTestingPlanArn = restoreTestingPlanArn
         self.restoreTestingPlanName = restoreTestingPlanName
         self.restoreTestingSelectionName = restoreTestingSelectionName
         self.updateTime = updateTime
+    }
+}
+
+extension BackupClientTypes {
+
+    /// This contains metadata about a tiering configuration for update operations.
+    public struct TieringConfigurationInputForUpdate: Swift.Sendable {
+        /// The name of the backup vault where the tiering configuration applies. Use * to apply to all backup vaults.
+        /// This member is required.
+        public var backupVaultName: Swift.String?
+        /// An array of resource selection objects that specify which resources are included in the tiering configuration and their tiering settings.
+        /// This member is required.
+        public var resourceSelection: [BackupClientTypes.ResourceSelection]?
+
+        public init(
+            backupVaultName: Swift.String? = nil,
+            resourceSelection: [BackupClientTypes.ResourceSelection]? = nil
+        ) {
+            self.backupVaultName = backupVaultName
+            self.resourceSelection = resourceSelection
+        }
+    }
+}
+
+public struct UpdateTieringConfigurationInput: Swift.Sendable {
+    /// Specifies the body of a tiering configuration.
+    /// This member is required.
+    public var tieringConfiguration: BackupClientTypes.TieringConfigurationInputForUpdate?
+    /// The name of a tiering configuration to update.
+    /// This member is required.
+    public var tieringConfigurationName: Swift.String?
+
+    public init(
+        tieringConfiguration: BackupClientTypes.TieringConfigurationInputForUpdate? = nil,
+        tieringConfigurationName: Swift.String? = nil
+    ) {
+        self.tieringConfiguration = tieringConfiguration
+        self.tieringConfigurationName = tieringConfigurationName
+    }
+}
+
+public struct UpdateTieringConfigurationOutput: Swift.Sendable {
+    /// The date and time a tiering configuration was created, in Unix format and Coordinated Universal Time (UTC). The value of CreationTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+    public var creationTime: Foundation.Date?
+    /// The date and time a tiering configuration was updated, in Unix format and Coordinated Universal Time (UTC). The value of LastUpdatedTime is accurate to milliseconds. For example, the value 1516925490.087 represents Friday, January 26, 2018 12:11:30.087AM.
+    public var lastUpdatedTime: Foundation.Date?
+    /// An Amazon Resource Name (ARN) that uniquely identifies the updated tiering configuration.
+    public var tieringConfigurationArn: Swift.String?
+    /// This unique string is the name of the tiering configuration.
+    public var tieringConfigurationName: Swift.String?
+
+    public init(
+        creationTime: Foundation.Date? = nil,
+        lastUpdatedTime: Foundation.Date? = nil,
+        tieringConfigurationArn: Swift.String? = nil,
+        tieringConfigurationName: Swift.String? = nil
+    ) {
+        self.creationTime = creationTime
+        self.lastUpdatedTime = lastUpdatedTime
+        self.tieringConfigurationArn = tieringConfigurationArn
+        self.tieringConfigurationName = tieringConfigurationName
+    }
+}
+
+extension AssociateBackupVaultMpaApprovalTeamInput {
+
+    static func urlPathProvider(_ value: AssociateBackupVaultMpaApprovalTeamInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        return "/backup-vaults/\(backupVaultName.urlPercentEncoding())/mpaApprovalTeam"
     }
 }
 
@@ -7199,6 +9732,13 @@ extension CancelLegalHoldInput {
             items.append(retainRecordInDaysQueryItem)
         }
         return items
+    }
+}
+
+extension CreateBackupAccessPointInput {
+
+    static func urlPathProvider(_ value: CreateBackupAccessPointInput) -> Swift.String? {
+        return "/backup-access-point/create"
     }
 }
 
@@ -7260,6 +9800,13 @@ extension CreateReportPlanInput {
     }
 }
 
+extension CreateRestoreAccessBackupVaultInput {
+
+    static func urlPathProvider(_ value: CreateRestoreAccessBackupVaultInput) -> Swift.String? {
+        return "/restore-access-backup-vaults"
+    }
+}
+
 extension CreateRestoreTestingPlanInput {
 
     static func urlPathProvider(_ value: CreateRestoreTestingPlanInput) -> Swift.String? {
@@ -7274,6 +9821,23 @@ extension CreateRestoreTestingSelectionInput {
             return nil
         }
         return "/restore-testing/plans/\(restoreTestingPlanName.urlPercentEncoding())/selections"
+    }
+}
+
+extension CreateTieringConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateTieringConfigurationInput) -> Swift.String? {
+        return "/tiering-configurations"
+    }
+}
+
+extension DeleteBackupAccessPointInput {
+
+    static func urlPathProvider(_ value: DeleteBackupAccessPointInput) -> Swift.String? {
+        guard let accessPointArn = value.accessPointArn else {
+            return nil
+        }
+        return "/backup-access-point/delete/\(accessPointArn.urlPercentEncoding())"
     }
 }
 
@@ -7393,6 +9957,26 @@ extension DeleteRestoreTestingSelectionInput {
             return nil
         }
         return "/restore-testing/plans/\(restoreTestingPlanName.urlPercentEncoding())/selections/\(restoreTestingSelectionName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteTieringConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteTieringConfigurationInput) -> Swift.String? {
+        guard let tieringConfigurationName = value.tieringConfigurationName else {
+            return nil
+        }
+        return "/tiering-configurations/\(tieringConfigurationName.urlPercentEncoding())"
+    }
+}
+
+extension DescribeBackupAccessPointInput {
+
+    static func urlPathProvider(_ value: DescribeBackupAccessPointInput) -> Swift.String? {
+        guard let accessPointArn = value.accessPointArn else {
+            return nil
+        }
+        return "/backup-access-point/\(accessPointArn.urlPercentEncoding())"
     }
 }
 
@@ -7527,6 +10111,35 @@ extension DescribeRestoreJobInput {
     }
 }
 
+extension DescribeScanJobInput {
+
+    static func urlPathProvider(_ value: DescribeScanJobInput) -> Swift.String? {
+        guard let scanJobId = value.scanJobId else {
+            return nil
+        }
+        return "/scan/jobs/\(scanJobId.urlPercentEncoding())"
+    }
+}
+
+extension DisassociateBackupVaultMpaApprovalTeamInput {
+
+    static func urlPathProvider(_ value: DisassociateBackupVaultMpaApprovalTeamInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        return "/backup-vaults/\(backupVaultName.urlPercentEncoding())/mpaApprovalTeam"
+    }
+}
+
+extension DisassociateBackupVaultMpaApprovalTeamInput {
+
+    static func queryItemProvider(_ value: DisassociateBackupVaultMpaApprovalTeamInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        items.append(Smithy.URIQueryItem(name: "delete", value: nil))
+        return items
+    }
+}
+
 extension DisassociateRecoveryPointInput {
 
     static func urlPathProvider(_ value: DisassociateRecoveryPointInput) -> Swift.String? {
@@ -7580,6 +10193,10 @@ extension GetBackupPlanInput {
         if let versionId = value.versionId {
             let versionIdQueryItem = Smithy.URIQueryItem(name: "versionId".urlPercentEncoding(), value: Swift.String(versionId).urlPercentEncoding())
             items.append(versionIdQueryItem)
+        }
+        if let maxScheduledRunsPreview = value.maxScheduledRunsPreview {
+            let maxScheduledRunsPreviewQueryItem = Smithy.URIQueryItem(name: "MaxScheduledRunsPreview".urlPercentEncoding(), value: Swift.String(maxScheduledRunsPreview).urlPercentEncoding())
+            items.append(maxScheduledRunsPreviewQueryItem)
         }
         return items
     }
@@ -7642,6 +10259,58 @@ extension GetLegalHoldInput {
             return nil
         }
         return "/legal-holds/\(legalHoldId.urlPercentEncoding())"
+    }
+}
+
+extension GetPITRMalwareScanResultsInput {
+
+    static func urlPathProvider(_ value: GetPITRMalwareScanResultsInput) -> Swift.String? {
+        return "/scan/pitr-malware-scan-results"
+    }
+}
+
+extension GetPITRMalwareScanResultsInput {
+
+    static func queryItemProvider(_ value: GetPITRMalwareScanResultsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let backupVaultName = value.backupVaultName else {
+            let message = "Creating a URL Query Item failed. backupVaultName is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let backupVaultNameQueryItem = Smithy.URIQueryItem(name: "BackupVaultName".urlPercentEncoding(), value: Swift.String(backupVaultName).urlPercentEncoding())
+        items.append(backupVaultNameQueryItem)
+        guard let scanEndTime = value.scanEndTime else {
+            let message = "Creating a URL Query Item failed. scanEndTime is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let scanEndTimeQueryItem = Smithy.URIQueryItem(name: "ScanEndTime".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: scanEndTime)).urlPercentEncoding())
+        items.append(scanEndTimeQueryItem)
+        guard let malwareScanner = value.malwareScanner else {
+            let message = "Creating a URL Query Item failed. malwareScanner is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let malwareScannerQueryItem = Smithy.URIQueryItem(name: "MalwareScanner".urlPercentEncoding(), value: Swift.String(malwareScanner.rawValue).urlPercentEncoding())
+        items.append(malwareScannerQueryItem)
+        guard let recoveryPointArn = value.recoveryPointArn else {
+            let message = "Creating a URL Query Item failed. recoveryPointArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let recoveryPointArnQueryItem = Smithy.URIQueryItem(name: "RecoveryPointArn".urlPercentEncoding(), value: Swift.String(recoveryPointArn).urlPercentEncoding())
+        items.append(recoveryPointArnQueryItem)
+        return items
+    }
+}
+
+extension GetRecoveryPointIndexDetailsInput {
+
+    static func urlPathProvider(_ value: GetRecoveryPointIndexDetailsInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        guard let recoveryPointArn = value.recoveryPointArn else {
+            return nil
+        }
+        return "/backup-vaults/\(backupVaultName.urlPercentEncoding())/recovery-points/\(recoveryPointArn.urlPercentEncoding())/index"
     }
 }
 
@@ -7738,6 +10407,91 @@ extension GetSupportedResourceTypesInput {
 
     static func urlPathProvider(_ value: GetSupportedResourceTypesInput) -> Swift.String? {
         return "/supported-resource-types"
+    }
+}
+
+extension GetTieringConfigurationInput {
+
+    static func urlPathProvider(_ value: GetTieringConfigurationInput) -> Swift.String? {
+        guard let tieringConfigurationName = value.tieringConfigurationName else {
+            return nil
+        }
+        return "/tiering-configurations/\(tieringConfigurationName.urlPercentEncoding())"
+    }
+}
+
+extension ListBackupAccessPointsInput {
+
+    static func urlPathProvider(_ value: ListBackupAccessPointsInput) -> Swift.String? {
+        return "/backup-access-point"
+    }
+}
+
+extension ListBackupAccessPointsInput {
+
+    static func queryItemProvider(_ value: ListBackupAccessPointsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListBackupAccessPointsByRecoveryPointInput {
+
+    static func urlPathProvider(_ value: ListBackupAccessPointsByRecoveryPointInput) -> Swift.String? {
+        guard let recoveryPointArn = value.recoveryPointArn else {
+            return nil
+        }
+        return "/backup-access-point/recovery-point/\(recoveryPointArn.urlPercentEncoding())"
+    }
+}
+
+extension ListBackupAccessPointsByRecoveryPointInput {
+
+    static func queryItemProvider(_ value: ListBackupAccessPointsByRecoveryPointInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListBackupAccessPointsByResourceInput {
+
+    static func urlPathProvider(_ value: ListBackupAccessPointsByResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/backup-access-point/resource/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension ListBackupAccessPointsByResourceInput {
+
+    static func queryItemProvider(_ value: ListBackupAccessPointsByResourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
     }
 }
 
@@ -7999,6 +10753,10 @@ extension ListCopyJobsInput {
             let byResourceTypeQueryItem = Smithy.URIQueryItem(name: "resourceType".urlPercentEncoding(), value: Swift.String(byResourceType).urlPercentEncoding())
             items.append(byResourceTypeQueryItem)
         }
+        if let bySourceRecoveryPointArn = value.bySourceRecoveryPointArn {
+            let bySourceRecoveryPointArnQueryItem = Smithy.URIQueryItem(name: "sourceRecoveryPointArn".urlPercentEncoding(), value: Swift.String(bySourceRecoveryPointArn).urlPercentEncoding())
+            items.append(bySourceRecoveryPointArnQueryItem)
+        }
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
@@ -8112,6 +10870,49 @@ extension ListFrameworksInput {
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListIndexedRecoveryPointsInput {
+
+    static func urlPathProvider(_ value: ListIndexedRecoveryPointsInput) -> Swift.String? {
+        return "/indexes/recovery-point"
+    }
+}
+
+extension ListIndexedRecoveryPointsInput {
+
+    static func queryItemProvider(_ value: ListIndexedRecoveryPointsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let indexStatus = value.indexStatus {
+            let indexStatusQueryItem = Smithy.URIQueryItem(name: "indexStatus".urlPercentEncoding(), value: Swift.String(indexStatus.rawValue).urlPercentEncoding())
+            items.append(indexStatusQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let createdAfter = value.createdAfter {
+            let createdAfterQueryItem = Smithy.URIQueryItem(name: "createdAfter".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: createdAfter)).urlPercentEncoding())
+            items.append(createdAfterQueryItem)
+        }
+        if let sourceResourceArn = value.sourceResourceArn {
+            let sourceResourceArnQueryItem = Smithy.URIQueryItem(name: "sourceResourceArn".urlPercentEncoding(), value: Swift.String(sourceResourceArn).urlPercentEncoding())
+            items.append(sourceResourceArnQueryItem)
+        }
+        if let resourceType = value.resourceType {
+            let resourceTypeQueryItem = Smithy.URIQueryItem(name: "resourceType".urlPercentEncoding(), value: Swift.String(resourceType).urlPercentEncoding())
+            items.append(resourceTypeQueryItem)
+        }
+        if let createdBefore = value.createdBefore {
+            let createdBeforeQueryItem = Smithy.URIQueryItem(name: "createdBefore".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: createdBefore)).urlPercentEncoding())
+            items.append(createdBeforeQueryItem)
         }
         return items
     }
@@ -8365,6 +11166,32 @@ extension ListReportPlansInput {
     }
 }
 
+extension ListRestoreAccessBackupVaultsInput {
+
+    static func urlPathProvider(_ value: ListRestoreAccessBackupVaultsInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        return "/logically-air-gapped-backup-vaults/\(backupVaultName.urlPercentEncoding())/restore-access-backup-vaults"
+    }
+}
+
+extension ListRestoreAccessBackupVaultsInput {
+
+    static func queryItemProvider(_ value: ListRestoreAccessBackupVaultsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListRestoreJobsInput {
 
     static func urlPathProvider(_ value: ListRestoreJobsInput) -> Swift.String? {
@@ -8391,6 +11218,10 @@ extension ListRestoreJobsInput {
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        if let byParentJobId = value.byParentJobId {
+            let byParentJobIdQueryItem = Smithy.URIQueryItem(name: "parentJobId".urlPercentEncoding(), value: Swift.String(byParentJobId).urlPercentEncoding())
+            items.append(byParentJobIdQueryItem)
         }
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
@@ -8546,6 +11377,116 @@ extension ListRestoreTestingSelectionsInput {
     }
 }
 
+extension ListScanJobsInput {
+
+    static func urlPathProvider(_ value: ListScanJobsInput) -> Swift.String? {
+        return "/scan/jobs"
+    }
+}
+
+extension ListScanJobsInput {
+
+    static func queryItemProvider(_ value: ListScanJobsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let byResourceType = value.byResourceType {
+            let byResourceTypeQueryItem = Smithy.URIQueryItem(name: "ByResourceType".urlPercentEncoding(), value: Swift.String(byResourceType.rawValue).urlPercentEncoding())
+            items.append(byResourceTypeQueryItem)
+        }
+        if let byBackupVaultName = value.byBackupVaultName {
+            let byBackupVaultNameQueryItem = Smithy.URIQueryItem(name: "ByBackupVaultName".urlPercentEncoding(), value: Swift.String(byBackupVaultName).urlPercentEncoding())
+            items.append(byBackupVaultNameQueryItem)
+        }
+        if let byCompleteAfter = value.byCompleteAfter {
+            let byCompleteAfterQueryItem = Smithy.URIQueryItem(name: "ByCompleteAfter".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: byCompleteAfter)).urlPercentEncoding())
+            items.append(byCompleteAfterQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let byResourceArn = value.byResourceArn {
+            let byResourceArnQueryItem = Smithy.URIQueryItem(name: "ByResourceArn".urlPercentEncoding(), value: Swift.String(byResourceArn).urlPercentEncoding())
+            items.append(byResourceArnQueryItem)
+        }
+        if let byState = value.byState {
+            let byStateQueryItem = Smithy.URIQueryItem(name: "ByState".urlPercentEncoding(), value: Swift.String(byState.rawValue).urlPercentEncoding())
+            items.append(byStateQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let byAccountId = value.byAccountId {
+            let byAccountIdQueryItem = Smithy.URIQueryItem(name: "ByAccountId".urlPercentEncoding(), value: Swift.String(byAccountId).urlPercentEncoding())
+            items.append(byAccountIdQueryItem)
+        }
+        if let byCompleteBefore = value.byCompleteBefore {
+            let byCompleteBeforeQueryItem = Smithy.URIQueryItem(name: "ByCompleteBefore".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: byCompleteBefore)).urlPercentEncoding())
+            items.append(byCompleteBeforeQueryItem)
+        }
+        if let byRecoveryPointArn = value.byRecoveryPointArn {
+            let byRecoveryPointArnQueryItem = Smithy.URIQueryItem(name: "ByRecoveryPointArn".urlPercentEncoding(), value: Swift.String(byRecoveryPointArn).urlPercentEncoding())
+            items.append(byRecoveryPointArnQueryItem)
+        }
+        if let byMalwareScanner = value.byMalwareScanner {
+            let byMalwareScannerQueryItem = Smithy.URIQueryItem(name: "ByMalwareScanner".urlPercentEncoding(), value: Swift.String(byMalwareScanner.rawValue).urlPercentEncoding())
+            items.append(byMalwareScannerQueryItem)
+        }
+        if let byScanResultStatus = value.byScanResultStatus {
+            let byScanResultStatusQueryItem = Smithy.URIQueryItem(name: "ByScanResultStatus".urlPercentEncoding(), value: Swift.String(byScanResultStatus.rawValue).urlPercentEncoding())
+            items.append(byScanResultStatusQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListScanJobSummariesInput {
+
+    static func urlPathProvider(_ value: ListScanJobSummariesInput) -> Swift.String? {
+        return "/audit/scan-job-summaries"
+    }
+}
+
+extension ListScanJobSummariesInput {
+
+    static func queryItemProvider(_ value: ListScanJobSummariesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let aggregationPeriod = value.aggregationPeriod {
+            let aggregationPeriodQueryItem = Smithy.URIQueryItem(name: "AggregationPeriod".urlPercentEncoding(), value: Swift.String(aggregationPeriod.rawValue).urlPercentEncoding())
+            items.append(aggregationPeriodQueryItem)
+        }
+        if let accountId = value.accountId {
+            let accountIdQueryItem = Smithy.URIQueryItem(name: "AccountId".urlPercentEncoding(), value: Swift.String(accountId).urlPercentEncoding())
+            items.append(accountIdQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let malwareScanner = value.malwareScanner {
+            let malwareScannerQueryItem = Smithy.URIQueryItem(name: "MalwareScanner".urlPercentEncoding(), value: Swift.String(malwareScanner.rawValue).urlPercentEncoding())
+            items.append(malwareScannerQueryItem)
+        }
+        if let state = value.state {
+            let stateQueryItem = Smithy.URIQueryItem(name: "State".urlPercentEncoding(), value: Swift.String(state.rawValue).urlPercentEncoding())
+            items.append(stateQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let scanResultStatus = value.scanResultStatus {
+            let scanResultStatusQueryItem = Smithy.URIQueryItem(name: "ScanResultStatus".urlPercentEncoding(), value: Swift.String(scanResultStatus.rawValue).urlPercentEncoding())
+            items.append(scanResultStatusQueryItem)
+        }
+        if let resourceType = value.resourceType {
+            let resourceTypeQueryItem = Smithy.URIQueryItem(name: "ResourceType".urlPercentEncoding(), value: Swift.String(resourceType).urlPercentEncoding())
+            items.append(resourceTypeQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListTagsInput {
 
     static func urlPathProvider(_ value: ListTagsInput) -> Swift.String? {
@@ -8559,6 +11500,29 @@ extension ListTagsInput {
 extension ListTagsInput {
 
     static func queryItemProvider(_ value: ListTagsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListTieringConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListTieringConfigurationsInput) -> Swift.String? {
+        return "/tiering-configurations"
+    }
+}
+
+extension ListTieringConfigurationsInput {
+
+    static func queryItemProvider(_ value: ListTieringConfigurationsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -8612,6 +11576,31 @@ extension PutRestoreValidationResultInput {
     }
 }
 
+extension RevokeRestoreAccessBackupVaultInput {
+
+    static func urlPathProvider(_ value: RevokeRestoreAccessBackupVaultInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        guard let restoreAccessBackupVaultArn = value.restoreAccessBackupVaultArn else {
+            return nil
+        }
+        return "/logically-air-gapped-backup-vaults/\(backupVaultName.urlPercentEncoding())/restore-access-backup-vaults/\(restoreAccessBackupVaultArn.urlPercentEncoding())"
+    }
+}
+
+extension RevokeRestoreAccessBackupVaultInput {
+
+    static func queryItemProvider(_ value: RevokeRestoreAccessBackupVaultInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let requesterComment = value.requesterComment {
+            let requesterCommentQueryItem = Smithy.URIQueryItem(name: "requesterComment".urlPercentEncoding(), value: Swift.String(requesterComment).urlPercentEncoding())
+            items.append(requesterCommentQueryItem)
+        }
+        return items
+    }
+}
+
 extension StartBackupJobInput {
 
     static func urlPathProvider(_ value: StartBackupJobInput) -> Swift.String? {
@@ -8640,6 +11629,13 @@ extension StartRestoreJobInput {
 
     static func urlPathProvider(_ value: StartRestoreJobInput) -> Swift.String? {
         return "/restore-jobs"
+    }
+}
+
+extension StartScanJobInput {
+
+    static func urlPathProvider(_ value: StartScanJobInput) -> Swift.String? {
+        return "/scan/job"
     }
 }
 
@@ -8700,6 +11696,19 @@ extension UpdateGlobalSettingsInput {
     }
 }
 
+extension UpdateRecoveryPointIndexSettingsInput {
+
+    static func urlPathProvider(_ value: UpdateRecoveryPointIndexSettingsInput) -> Swift.String? {
+        guard let backupVaultName = value.backupVaultName else {
+            return nil
+        }
+        guard let recoveryPointArn = value.recoveryPointArn else {
+            return nil
+        }
+        return "/backup-vaults/\(backupVaultName.urlPercentEncoding())/recovery-points/\(recoveryPointArn.urlPercentEncoding())/index"
+    }
+}
+
 extension UpdateRecoveryPointLifecycleInput {
 
     static func urlPathProvider(_ value: UpdateRecoveryPointLifecycleInput) -> Swift.String? {
@@ -8750,6 +11759,37 @@ extension UpdateRestoreTestingSelectionInput {
             return nil
         }
         return "/restore-testing/plans/\(restoreTestingPlanName.urlPercentEncoding())/selections/\(restoreTestingSelectionName.urlPercentEncoding())"
+    }
+}
+
+extension UpdateTieringConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateTieringConfigurationInput) -> Swift.String? {
+        guard let tieringConfigurationName = value.tieringConfigurationName else {
+            return nil
+        }
+        return "/tiering-configurations/\(tieringConfigurationName.urlPercentEncoding())"
+    }
+}
+
+extension AssociateBackupVaultMpaApprovalTeamInput {
+
+    static func write(value: AssociateBackupVaultMpaApprovalTeamInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MpaApprovalTeamArn"].write(value.mpaApprovalTeamArn)
+        try writer["RequesterComment"].write(value.requesterComment)
+    }
+}
+
+extension CreateBackupAccessPointInput {
+
+    static func write(value: CreateBackupAccessPointInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessPointMetadata"].writeMap(value.accessPointMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["AccessPointPolicy"].write(value.accessPointPolicy)
+        try writer["Name"].write(value.name)
+        try writer["RecoveryPointArn"].write(value.recoveryPointArn)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -8812,6 +11852,7 @@ extension CreateLogicallyAirGappedBackupVaultInput {
         guard let value else { return }
         try writer["BackupVaultTags"].writeMap(value.backupVaultTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["CreatorRequestId"].write(value.creatorRequestId)
+        try writer["EncryptionKeyArn"].write(value.encryptionKeyArn)
         try writer["MaxRetentionDays"].write(value.maxRetentionDays)
         try writer["MinRetentionDays"].write(value.minRetentionDays)
     }
@@ -8827,6 +11868,18 @@ extension CreateReportPlanInput {
         try writer["ReportPlanName"].write(value.reportPlanName)
         try writer["ReportPlanTags"].writeMap(value.reportPlanTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["ReportSetting"].write(value.reportSetting, with: BackupClientTypes.ReportSetting.write(value:to:))
+    }
+}
+
+extension CreateRestoreAccessBackupVaultInput {
+
+    static func write(value: CreateRestoreAccessBackupVaultInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackupVaultName"].write(value.backupVaultName)
+        try writer["BackupVaultTags"].writeMap(value.backupVaultTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["CreatorRequestId"].write(value.creatorRequestId)
+        try writer["RequesterComment"].write(value.requesterComment)
+        try writer["SourceBackupVaultArn"].write(value.sourceBackupVaultArn)
     }
 }
 
@@ -8846,6 +11899,24 @@ extension CreateRestoreTestingSelectionInput {
         guard let value else { return }
         try writer["CreatorRequestId"].write(value.creatorRequestId)
         try writer["RestoreTestingSelection"].write(value.restoreTestingSelection, with: BackupClientTypes.RestoreTestingSelectionForCreate.write(value:to:))
+    }
+}
+
+extension CreateTieringConfigurationInput {
+
+    static func write(value: CreateTieringConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CreatorRequestId"].write(value.creatorRequestId)
+        try writer["TieringConfiguration"].write(value.tieringConfiguration, with: BackupClientTypes.TieringConfigurationInputForCreate.write(value:to:))
+        try writer["TieringConfigurationTags"].writeMap(value.tieringConfigurationTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension DisassociateBackupVaultMpaApprovalTeamInput {
+
+    static func write(value: DisassociateBackupVaultMpaApprovalTeamInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RequesterComment"].write(value.requesterComment)
     }
 }
 
@@ -8902,7 +11973,9 @@ extension StartBackupJobInput {
         try writer["CompleteWindowMinutes"].write(value.completeWindowMinutes)
         try writer["IamRoleArn"].write(value.iamRoleArn)
         try writer["IdempotencyToken"].write(value.idempotencyToken)
+        try writer["Index"].write(value.index)
         try writer["Lifecycle"].write(value.lifecycle, with: BackupClientTypes.Lifecycle.write(value:to:))
+        try writer["LogicallyAirGappedBackupVaultArn"].write(value.logicallyAirGappedBackupVaultArn)
         try writer["RecoveryPointTags"].writeMap(value.recoveryPointTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["ResourceArn"].write(value.resourceArn)
         try writer["StartWindowMinutes"].write(value.startWindowMinutes)
@@ -8940,6 +12013,22 @@ extension StartRestoreJobInput {
         try writer["Metadata"].writeMap(value.metadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["RecoveryPointArn"].write(value.recoveryPointArn)
         try writer["ResourceType"].write(value.resourceType)
+    }
+}
+
+extension StartScanJobInput {
+
+    static func write(value: StartScanJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackupVaultName"].write(value.backupVaultName)
+        try writer["ContinuousScanEndTime"].writeTimestamp(value.continuousScanEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["IamRoleArn"].write(value.iamRoleArn)
+        try writer["IdempotencyToken"].write(value.idempotencyToken)
+        try writer["MalwareScanner"].write(value.malwareScanner)
+        try writer["RecoveryPointArn"].write(value.recoveryPointArn)
+        try writer["ScanBaseRecoveryPointArn"].write(value.scanBaseRecoveryPointArn)
+        try writer["ScanMode"].write(value.scanMode)
+        try writer["ScannerRoleArn"].write(value.scannerRoleArn)
     }
 }
 
@@ -8982,6 +12071,15 @@ extension UpdateGlobalSettingsInput {
     static func write(value: UpdateGlobalSettingsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["GlobalSettings"].writeMap(value.globalSettings, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateRecoveryPointIndexSettingsInput {
+
+    static func write(value: UpdateRecoveryPointIndexSettingsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IamRoleArn"].write(value.iamRoleArn)
+        try writer["Index"].write(value.index)
     }
 }
 
@@ -9029,10 +12127,38 @@ extension UpdateRestoreTestingSelectionInput {
     }
 }
 
+extension UpdateTieringConfigurationInput {
+
+    static func write(value: UpdateTieringConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TieringConfiguration"].write(value.tieringConfiguration, with: BackupClientTypes.TieringConfigurationInputForUpdate.write(value:to:))
+    }
+}
+
+extension AssociateBackupVaultMpaApprovalTeamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateBackupVaultMpaApprovalTeamOutput {
+        return AssociateBackupVaultMpaApprovalTeamOutput()
+    }
+}
+
 extension CancelLegalHoldOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelLegalHoldOutput {
         return CancelLegalHoldOutput()
+    }
+}
+
+extension CreateBackupAccessPointOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateBackupAccessPointOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateBackupAccessPointOutput()
+        value.accessPointArn = try reader["AccessPointArn"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -9140,6 +12266,21 @@ extension CreateReportPlanOutput {
     }
 }
 
+extension CreateRestoreAccessBackupVaultOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRestoreAccessBackupVaultOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRestoreAccessBackupVaultOutput()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.restoreAccessBackupVaultArn = try reader["RestoreAccessBackupVaultArn"].readIfPresent()
+        value.restoreAccessBackupVaultName = try reader["RestoreAccessBackupVaultName"].readIfPresent()
+        value.vaultState = try reader["VaultState"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateRestoreTestingPlanOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRestoreTestingPlanOutput {
@@ -9166,6 +12307,27 @@ extension CreateRestoreTestingSelectionOutput {
         value.restoreTestingPlanName = try reader["RestoreTestingPlanName"].readIfPresent() ?? ""
         value.restoreTestingSelectionName = try reader["RestoreTestingSelectionName"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension CreateTieringConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateTieringConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateTieringConfigurationOutput()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tieringConfigurationArn = try reader["TieringConfigurationArn"].readIfPresent()
+        value.tieringConfigurationName = try reader["TieringConfigurationName"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteBackupAccessPointOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteBackupAccessPointOutput {
+        return DeleteBackupAccessPointOutput()
     }
 }
 
@@ -9254,6 +12416,35 @@ extension DeleteRestoreTestingSelectionOutput {
     }
 }
 
+extension DeleteTieringConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteTieringConfigurationOutput {
+        return DeleteTieringConfigurationOutput()
+    }
+}
+
+extension DescribeBackupAccessPointOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeBackupAccessPointOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeBackupAccessPointOutput()
+        value.accessPointArn = try reader["AccessPointArn"].readIfPresent() ?? ""
+        value.accessPointMetadata = try reader["AccessPointMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent() ?? ""
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent() ?? ""
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
 extension DescribeBackupJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeBackupJobOutput {
@@ -9273,21 +12464,26 @@ extension DescribeBackupJobOutput {
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.RecoveryPointCreator.read(from:))
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.encryptionKeyArn = try reader["EncryptionKeyArn"].readIfPresent()
         value.expectedCompletionDate = try reader["ExpectedCompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
         value.initiationDate = try reader["InitiationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isEncrypted = try reader["IsEncrypted"].readIfPresent() ?? false
         value.isParent = try reader["IsParent"].readIfPresent() ?? false
         value.messageCategory = try reader["MessageCategory"].readIfPresent()
         value.numberOfChildJobs = try reader["NumberOfChildJobs"].readIfPresent()
         value.parentJobId = try reader["ParentJobId"].readIfPresent()
         value.percentDone = try reader["PercentDone"].readIfPresent()
         value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        value.recoveryPointLifecycle = try reader["RecoveryPointLifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
         value.resourceArn = try reader["ResourceArn"].readIfPresent()
         value.resourceName = try reader["ResourceName"].readIfPresent()
         value.resourceType = try reader["ResourceType"].readIfPresent()
         value.startBy = try reader["StartBy"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.state = try reader["State"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.vaultLockState = try reader["VaultLockState"].readIfPresent()
+        value.vaultType = try reader["VaultType"].readIfPresent()
         return value
     }
 }
@@ -9304,11 +12500,16 @@ extension DescribeBackupVaultOutput {
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
         value.encryptionKeyArn = try reader["EncryptionKeyArn"].readIfPresent()
+        value.encryptionKeyType = try reader["EncryptionKeyType"].readIfPresent()
+        value.latestMpaApprovalTeamUpdate = try reader["LatestMpaApprovalTeamUpdate"].readIfPresent(with: BackupClientTypes.LatestMpaApprovalTeamUpdate.read(from:))
         value.lockDate = try reader["LockDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.locked = try reader["Locked"].readIfPresent()
         value.maxRetentionDays = try reader["MaxRetentionDays"].readIfPresent()
         value.minRetentionDays = try reader["MinRetentionDays"].readIfPresent()
+        value.mpaApprovalTeamArn = try reader["MpaApprovalTeamArn"].readIfPresent()
+        value.mpaSessionArn = try reader["MpaSessionArn"].readIfPresent()
         value.numberOfRecoveryPoints = try reader["NumberOfRecoveryPoints"].readIfPresent() ?? 0
+        value.sourceBackupVaultArn = try reader["SourceBackupVaultArn"].readIfPresent()
         value.vaultState = try reader["VaultState"].readIfPresent()
         value.vaultType = try reader["VaultType"].readIfPresent()
         return value
@@ -9395,7 +12596,11 @@ extension DescribeRecoveryPointOutput {
         value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.RecoveryPointCreator.read(from:))
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.encryptionKeyArn = try reader["EncryptionKeyArn"].readIfPresent()
+        value.encryptionKeyType = try reader["EncryptionKeyType"].readIfPresent()
         value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        value.indexStatus = try reader["IndexStatus"].readIfPresent()
+        value.indexStatusMessage = try reader["IndexStatusMessage"].readIfPresent()
+        value.initiationDate = try reader["InitiationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.isEncrypted = try reader["IsEncrypted"].readIfPresent() ?? false
         value.isParent = try reader["IsParent"].readIfPresent() ?? false
         value.lastRestoreTime = try reader["LastRestoreTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -9405,6 +12610,7 @@ extension DescribeRecoveryPointOutput {
         value.resourceArn = try reader["ResourceArn"].readIfPresent()
         value.resourceName = try reader["ResourceName"].readIfPresent()
         value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.scanResults = try reader["ScanResults"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanResult.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.sourceBackupVaultArn = try reader["SourceBackupVaultArn"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
@@ -9460,6 +12666,7 @@ extension DescribeRestoreJobOutput {
         var value = DescribeRestoreJobOutput()
         value.accountId = try reader["AccountId"].readIfPresent()
         value.backupSizeInBytes = try reader["BackupSizeInBytes"].readIfPresent()
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.RestoreJobCreator.read(from:))
         value.createdResourceArn = try reader["CreatedResourceArn"].readIfPresent()
@@ -9468,16 +12675,59 @@ extension DescribeRestoreJobOutput {
         value.deletionStatusMessage = try reader["DeletionStatusMessage"].readIfPresent()
         value.expectedCompletionTimeMinutes = try reader["ExpectedCompletionTimeMinutes"].readIfPresent()
         value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        value.isParent = try reader["IsParent"].readIfPresent() ?? false
+        value.parentJobId = try reader["ParentJobId"].readIfPresent()
         value.percentDone = try reader["PercentDone"].readIfPresent()
         value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
         value.recoveryPointCreationDate = try reader["RecoveryPointCreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.resourceType = try reader["ResourceType"].readIfPresent()
         value.restoreJobId = try reader["RestoreJobId"].readIfPresent()
+        value.sourceResourceArn = try reader["SourceResourceArn"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.validationStatus = try reader["ValidationStatus"].readIfPresent()
         value.validationStatusMessage = try reader["ValidationStatusMessage"].readIfPresent()
         return value
+    }
+}
+
+extension DescribeScanJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeScanJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeScanJobOutput()
+        value.accountId = try reader["AccountId"].readIfPresent() ?? ""
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent() ?? ""
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent() ?? ""
+        value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.continuousScanEndTime = try reader["ContinuousScanEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.continuousScanStartTime = try reader["ContinuousScanStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.ScanJobCreator.read(from:))
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
+        value.malwareScanner = try reader["MalwareScanner"].readIfPresent() ?? .sdkUnknown("")
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent() ?? ""
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.resourceName = try reader["ResourceName"].readIfPresent() ?? ""
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.scanBaseRecoveryPointArn = try reader["ScanBaseRecoveryPointArn"].readIfPresent()
+        value.scanId = try reader["ScanId"].readIfPresent()
+        value.scanJobId = try reader["ScanJobId"].readIfPresent() ?? ""
+        value.scanMode = try reader["ScanMode"].readIfPresent() ?? .sdkUnknown("")
+        value.scanResult = try reader["ScanResult"].readIfPresent(with: BackupClientTypes.ScanResultInfo.read(from:))
+        value.scannerRoleArn = try reader["ScannerRoleArn"].readIfPresent() ?? ""
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension DisassociateBackupVaultMpaApprovalTeamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateBackupVaultMpaApprovalTeamOutput {
+        return DisassociateBackupVaultMpaApprovalTeamOutput()
     }
 }
 
@@ -9522,6 +12772,7 @@ extension GetBackupPlanOutput {
         value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
         value.deletionDate = try reader["DeletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastExecutionDate = try reader["LastExecutionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scheduledRunsPreview = try reader["ScheduledRunsPreview"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScheduledPlanExecutionMember.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.versionId = try reader["VersionId"].readIfPresent()
         return value
     }
@@ -9617,6 +12868,42 @@ extension GetLegalHoldOutput {
     }
 }
 
+extension GetPITRMalwareScanResultsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPITRMalwareScanResultsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPITRMalwareScanResultsOutput()
+        value.lastScanJobTime = try reader["LastScanJobTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanEndTime = try reader["ScanEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.scanId = try reader["ScanId"].readIfPresent()
+        value.scanMode = try reader["ScanMode"].readIfPresent()
+        value.scanResult = try reader["ScanResult"].readIfPresent(with: BackupClientTypes.ScanResultInfo.read(from:))
+        return value
+    }
+}
+
+extension GetRecoveryPointIndexDetailsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecoveryPointIndexDetailsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecoveryPointIndexDetailsOutput()
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
+        value.indexCompletionDate = try reader["IndexCompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.indexCreationDate = try reader["IndexCreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.indexDeletionDate = try reader["IndexDeletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.indexStatus = try reader["IndexStatus"].readIfPresent()
+        value.indexStatusMessage = try reader["IndexStatusMessage"].readIfPresent()
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        value.sourceResourceArn = try reader["SourceResourceArn"].readIfPresent()
+        value.totalItemsIndexed = try reader["TotalItemsIndexed"].readIfPresent()
+        return value
+    }
+}
+
 extension GetRecoveryPointRestoreMetadataOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecoveryPointRestoreMetadataOutput {
@@ -9689,6 +12976,57 @@ extension GetSupportedResourceTypesOutput {
         let reader = responseReader
         var value = GetSupportedResourceTypesOutput()
         value.resourceTypes = try reader["ResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetTieringConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTieringConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetTieringConfigurationOutput()
+        value.tieringConfiguration = try reader["TieringConfiguration"].readIfPresent(with: BackupClientTypes.TieringConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ListBackupAccessPointsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListBackupAccessPointsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListBackupAccessPointsOutput()
+        value.backupAccessPoints = try reader["BackupAccessPoints"].readListIfPresent(memberReadingClosure: BackupClientTypes.ListAccessPointsMember.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListBackupAccessPointsByRecoveryPointOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListBackupAccessPointsByRecoveryPointOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListBackupAccessPointsByRecoveryPointOutput()
+        value.backupAccessPoints = try reader["BackupAccessPoints"].readListIfPresent(memberReadingClosure: BackupClientTypes.ListAccessPointsMember.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListBackupAccessPointsByResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListBackupAccessPointsByResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListBackupAccessPointsByResourceOutput()
+        value.backupAccessPoints = try reader["BackupAccessPoints"].readListIfPresent(memberReadingClosure: BackupClientTypes.ListAccessPointsMember.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
@@ -9825,6 +13163,19 @@ extension ListFrameworksOutput {
     }
 }
 
+extension ListIndexedRecoveryPointsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListIndexedRecoveryPointsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListIndexedRecoveryPointsOutput()
+        value.indexedRecoveryPoints = try reader["IndexedRecoveryPoints"].readListIfPresent(memberReadingClosure: BackupClientTypes.IndexedRecoveryPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListLegalHoldsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListLegalHoldsOutput {
@@ -9929,6 +13280,19 @@ extension ListReportPlansOutput {
     }
 }
 
+extension ListRestoreAccessBackupVaultsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRestoreAccessBackupVaultsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRestoreAccessBackupVaultsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.restoreAccessBackupVaults = try reader["RestoreAccessBackupVaults"].readListIfPresent(memberReadingClosure: BackupClientTypes.RestoreAccessBackupVaultListMember.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ListRestoreJobsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRestoreJobsOutput {
@@ -9995,6 +13359,33 @@ extension ListRestoreTestingSelectionsOutput {
     }
 }
 
+extension ListScanJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListScanJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListScanJobsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.scanJobs = try reader["ScanJobs"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanJob.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListScanJobSummariesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListScanJobSummariesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListScanJobSummariesOutput()
+        value.aggregationPeriod = try reader["AggregationPeriod"].readIfPresent()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.scanJobSummaries = try reader["ScanJobSummaries"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanJobSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ListTagsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsOutput {
@@ -10004,6 +13395,19 @@ extension ListTagsOutput {
         var value = ListTagsOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ListTieringConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTieringConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTieringConfigurationsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.tieringConfigurations = try reader["TieringConfigurations"].readListIfPresent(memberReadingClosure: BackupClientTypes.TieringConfigurationsListMember.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -10033,6 +13437,13 @@ extension PutRestoreValidationResultOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutRestoreValidationResultOutput {
         return PutRestoreValidationResultOutput()
+    }
+}
+
+extension RevokeRestoreAccessBackupVaultOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RevokeRestoreAccessBackupVaultOutput {
+        return RevokeRestoreAccessBackupVaultOutput()
     }
 }
 
@@ -10089,6 +13500,19 @@ extension StartRestoreJobOutput {
     }
 }
 
+extension StartScanJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartScanJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartScanJobOutput()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.scanJobId = try reader["ScanJobId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension StopBackupJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopBackupJobOutput {
@@ -10121,6 +13545,7 @@ extension UpdateBackupPlanOutput {
         value.backupPlanArn = try reader["BackupPlanArn"].readIfPresent()
         value.backupPlanId = try reader["BackupPlanId"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanSettings = try reader["ScanSettings"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanSetting.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.versionId = try reader["VersionId"].readIfPresent()
         return value
     }
@@ -10144,6 +13569,21 @@ extension UpdateGlobalSettingsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateGlobalSettingsOutput {
         return UpdateGlobalSettingsOutput()
+    }
+}
+
+extension UpdateRecoveryPointIndexSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRecoveryPointIndexSettingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateRecoveryPointIndexSettingsOutput()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
+        value.index = try reader["Index"].readIfPresent()
+        value.indexStatus = try reader["IndexStatus"].readIfPresent()
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        return value
     }
 }
 
@@ -10214,16 +13654,70 @@ extension UpdateRestoreTestingSelectionOutput {
     }
 }
 
+extension UpdateTieringConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTieringConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateTieringConfigurationOutput()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tieringConfigurationArn = try reader["TieringConfigurationArn"].readIfPresent()
+        value.tieringConfigurationName = try reader["TieringConfigurationName"].readIfPresent()
+        return value
+    }
+}
+
+enum AssociateBackupVaultMpaApprovalTeamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CancelLegalHoldOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "InvalidResourceStateException": return try InvalidResourceStateException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateBackupAccessPointOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -10237,7 +13731,7 @@ enum CreateBackupPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10255,7 +13749,7 @@ enum CreateBackupSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10273,7 +13767,7 @@ enum CreateBackupVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10291,7 +13785,7 @@ enum CreateFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10309,7 +13803,7 @@ enum CreateLegalHoldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10326,7 +13820,7 @@ enum CreateLogicallyAirGappedBackupVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10345,7 +13839,7 @@ enum CreateReportPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10358,12 +13852,32 @@ enum CreateReportPlanOutputError {
     }
 }
 
+enum CreateRestoreAccessBackupVaultOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateRestoreTestingPlanOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10382,7 +13896,7 @@ enum CreateRestoreTestingSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -10396,12 +13910,49 @@ enum CreateRestoreTestingSelectionOutputError {
     }
 }
 
+enum CreateTieringConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteBackupAccessPointOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteBackupPlanOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10419,7 +13970,7 @@ enum DeleteBackupSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10436,7 +13987,7 @@ enum DeleteBackupVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10454,7 +14005,7 @@ enum DeleteBackupVaultAccessPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10471,7 +14022,7 @@ enum DeleteBackupVaultLockConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10489,7 +14040,7 @@ enum DeleteBackupVaultNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10506,7 +14057,7 @@ enum DeleteFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -10524,7 +14075,7 @@ enum DeleteRecoveryPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10543,7 +14094,7 @@ enum DeleteReportPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -10561,7 +14112,7 @@ enum DeleteRestoreTestingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -10576,9 +14127,44 @@ enum DeleteRestoreTestingSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteTieringConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeBackupAccessPointOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -10591,7 +14177,7 @@ enum DescribeBackupJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
@@ -10609,7 +14195,7 @@ enum DescribeBackupVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10626,7 +14212,7 @@ enum DescribeCopyJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10643,7 +14229,7 @@ enum DescribeFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10660,7 +14246,7 @@ enum DescribeGlobalSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -10675,7 +14261,7 @@ enum DescribeProtectedResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10692,7 +14278,7 @@ enum DescribeRecoveryPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10709,7 +14295,7 @@ enum DescribeRegionSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -10723,7 +14309,7 @@ enum DescribeReportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
@@ -10739,7 +14325,7 @@ enum DescribeReportPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10756,11 +14342,46 @@ enum DescribeRestoreJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependencyFailureException": return try DependencyFailureException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeScanJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociateBackupVaultMpaApprovalTeamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -10774,7 +14395,7 @@ enum DisassociateRecoveryPointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10793,7 +14414,7 @@ enum DisassociateRecoveryPointFromParentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10811,7 +14432,7 @@ enum ExportBackupPlanTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10828,7 +14449,7 @@ enum GetBackupPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10845,7 +14466,7 @@ enum GetBackupPlanFromJSONOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10863,7 +14484,7 @@ enum GetBackupPlanFromTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10880,7 +14501,7 @@ enum GetBackupSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10897,7 +14518,7 @@ enum GetBackupVaultAccessPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10914,7 +14535,7 @@ enum GetBackupVaultNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10931,7 +14552,41 @@ enum GetLegalHoldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPITRMalwareScanResultsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecoveryPointIndexDetailsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10948,7 +14603,7 @@ enum GetRecoveryPointRestoreMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10965,7 +14620,7 @@ enum GetRestoreJobMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10982,7 +14637,7 @@ enum GetRestoreTestingInferredMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -10999,7 +14654,7 @@ enum GetRestoreTestingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11014,7 +14669,7 @@ enum GetRestoreTestingSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -11029,9 +14684,71 @@ enum GetSupportedResourceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetTieringConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListBackupAccessPointsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListBackupAccessPointsByRecoveryPointOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListBackupAccessPointsByResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -11043,7 +14760,7 @@ enum ListBackupJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11058,7 +14775,7 @@ enum ListBackupJobSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11073,7 +14790,7 @@ enum ListBackupPlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11090,7 +14807,7 @@ enum ListBackupPlanTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11107,7 +14824,7 @@ enum ListBackupPlanVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11124,7 +14841,7 @@ enum ListBackupSelectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11141,7 +14858,7 @@ enum ListBackupVaultsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11158,7 +14875,7 @@ enum ListCopyJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11173,7 +14890,7 @@ enum ListCopyJobSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11188,10 +14905,26 @@ enum ListFrameworksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListIndexedRecoveryPointsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -11203,7 +14936,7 @@ enum ListLegalHoldsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11218,7 +14951,7 @@ enum ListProtectedResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11233,7 +14966,7 @@ enum ListProtectedResourcesByBackupVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11249,7 +14982,7 @@ enum ListRecoveryPointsByBackupVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11266,7 +14999,7 @@ enum ListRecoveryPointsByLegalHoldOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11282,7 +15015,7 @@ enum ListRecoveryPointsByResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11299,7 +15032,7 @@ enum ListReportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11315,10 +15048,27 @@ enum ListReportPlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRestoreAccessBackupVaultsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -11330,7 +15080,7 @@ enum ListRestoreJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11347,7 +15097,7 @@ enum ListRestoreJobsByProtectedResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11364,7 +15114,7 @@ enum ListRestoreJobSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11379,7 +15129,7 @@ enum ListRestoreTestingPlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11394,11 +15144,41 @@ enum ListRestoreTestingSelectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListScanJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListScanJobSummariesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -11410,7 +15190,7 @@ enum ListTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11422,12 +15202,27 @@ enum ListTagsOutputError {
     }
 }
 
+enum ListTieringConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PutBackupVaultAccessPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11444,7 +15239,7 @@ enum PutBackupVaultLockConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11462,7 +15257,7 @@ enum PutBackupVaultNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11479,7 +15274,25 @@ enum PutRestoreValidationResultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RevokeRestoreAccessBackupVaultOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11497,7 +15310,7 @@ enum StartBackupJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11516,7 +15329,7 @@ enum StartCopyJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11535,7 +15348,7 @@ enum StartReportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11552,11 +15365,30 @@ enum StartRestoreJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartScanJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -11570,7 +15402,7 @@ enum StopBackupJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11588,7 +15420,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11606,7 +15438,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11623,7 +15455,7 @@ enum UpdateBackupPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11640,7 +15472,7 @@ enum UpdateFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -11660,7 +15492,7 @@ enum UpdateGlobalSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11672,12 +15504,30 @@ enum UpdateGlobalSettingsOutputError {
     }
 }
 
+enum UpdateRecoveryPointIndexSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateRecoveryPointLifecycleOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11695,7 +15545,7 @@ enum UpdateRegionSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11711,7 +15561,7 @@ enum UpdateReportPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -11729,7 +15579,7 @@ enum UpdateRestoreTestingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -11747,7 +15597,7 @@ enum UpdateRestoreTestingSelectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -11760,41 +15610,29 @@ enum UpdateRestoreTestingSelectionOutputError {
     }
 }
 
-extension ResourceNotFoundException {
+enum UpdateTieringConfigurationOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.context = try reader["Context"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension MissingParameterValueException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MissingParameterValueException {
-        let reader = baseError.errorBodyReader
-        var value = MissingParameterValueException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.context = try reader["Context"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
 extension InvalidParameterValueException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterValueException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterValueException {
         let reader = baseError.errorBodyReader
         var value = InvalidParameterValueException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -11808,11 +15646,43 @@ extension InvalidParameterValueException {
     }
 }
 
-extension InvalidResourceStateException {
+extension InvalidRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidResourceStateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
         let reader = baseError.errorBodyReader
-        var value = InvalidResourceStateException()
+        var value = InvalidRequestException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.context = try reader["Context"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MissingParameterValueException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MissingParameterValueException {
+        let reader = baseError.errorBodyReader
+        var value = MissingParameterValueException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.context = try reader["Context"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
         value.properties.code = try reader["Code"].readIfPresent()
         value.properties.context = try reader["Context"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -11826,7 +15696,7 @@ extension InvalidResourceStateException {
 
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         var value = ServiceUnavailableException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -11840,11 +15710,11 @@ extension ServiceUnavailableException {
     }
 }
 
-extension LimitExceededException {
+extension InvalidResourceStateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidResourceStateException {
         let reader = baseError.errorBodyReader
-        var value = LimitExceededException()
+        var value = InvalidResourceStateException()
         value.properties.code = try reader["Code"].readIfPresent()
         value.properties.context = try reader["Context"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -11858,7 +15728,7 @@ extension LimitExceededException {
 
 extension AlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = AlreadyExistsException()
         value.properties.arn = try reader["Arn"].readIfPresent()
@@ -11874,25 +15744,9 @@ extension AlreadyExistsException {
     }
 }
 
-extension InvalidRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidRequestException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.context = try reader["Context"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -11906,9 +15760,25 @@ extension ConflictException {
     }
 }
 
+extension LimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = LimitExceededException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.context = try reader["Context"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DependencyFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyFailureException {
         let reader = baseError.errorBodyReader
         var value = DependencyFailureException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -11939,493 +15809,14 @@ extension BackupClientTypes.AdvancedBackupSetting {
     }
 }
 
-extension BackupClientTypes.RecoveryPointSelection {
+extension BackupClientTypes.AggregatedScanResult {
 
-    static func write(value: BackupClientTypes.RecoveryPointSelection?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DateRange"].write(value.dateRange, with: BackupClientTypes.DateRange.write(value:to:))
-        try writer["ResourceIdentifiers"].writeList(value.resourceIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["VaultNames"].writeList(value.vaultNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RecoveryPointSelection {
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.AggregatedScanResult {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RecoveryPointSelection()
-        value.vaultNames = try reader["VaultNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resourceIdentifiers = try reader["ResourceIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dateRange = try reader["DateRange"].readIfPresent(with: BackupClientTypes.DateRange.read(from:))
-        return value
-    }
-}
-
-extension BackupClientTypes.DateRange {
-
-    static func write(value: BackupClientTypes.DateRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FromDate"].writeTimestamp(value.fromDate, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["ToDate"].writeTimestamp(value.toDate, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.DateRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.DateRange()
-        value.fromDate = try reader["FromDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.toDate = try reader["ToDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension BackupClientTypes.RecoveryPointCreator {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RecoveryPointCreator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RecoveryPointCreator()
-        value.backupPlanId = try reader["BackupPlanId"].readIfPresent()
-        value.backupPlanArn = try reader["BackupPlanArn"].readIfPresent()
-        value.backupPlanVersion = try reader["BackupPlanVersion"].readIfPresent()
-        value.backupRuleId = try reader["BackupRuleId"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.CopyJob {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.CopyJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.CopyJob()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.copyJobId = try reader["CopyJobId"].readIfPresent()
-        value.sourceBackupVaultArn = try reader["SourceBackupVaultArn"].readIfPresent()
-        value.sourceRecoveryPointArn = try reader["SourceRecoveryPointArn"].readIfPresent()
-        value.destinationBackupVaultArn = try reader["DestinationBackupVaultArn"].readIfPresent()
-        value.destinationRecoveryPointArn = try reader["DestinationRecoveryPointArn"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.state = try reader["State"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.backupSizeInBytes = try reader["BackupSizeInBytes"].readIfPresent()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
-        value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.RecoveryPointCreator.read(from:))
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.parentJobId = try reader["ParentJobId"].readIfPresent()
-        value.isParent = try reader["IsParent"].readIfPresent() ?? false
-        value.compositeMemberIdentifier = try reader["CompositeMemberIdentifier"].readIfPresent()
-        value.numberOfChildJobs = try reader["NumberOfChildJobs"].readIfPresent()
-        value.childJobsInState = try reader["ChildJobsInState"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.resourceName = try reader["ResourceName"].readIfPresent()
-        value.messageCategory = try reader["MessageCategory"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.FrameworkControl {
-
-    static func write(value: BackupClientTypes.FrameworkControl?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ControlInputParameters"].writeList(value.controlInputParameters, memberWritingClosure: BackupClientTypes.ControlInputParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ControlName"].write(value.controlName)
-        try writer["ControlScope"].write(value.controlScope, with: BackupClientTypes.ControlScope.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.FrameworkControl {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.FrameworkControl()
-        value.controlName = try reader["ControlName"].readIfPresent() ?? ""
-        value.controlInputParameters = try reader["ControlInputParameters"].readListIfPresent(memberReadingClosure: BackupClientTypes.ControlInputParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.controlScope = try reader["ControlScope"].readIfPresent(with: BackupClientTypes.ControlScope.read(from:))
-        return value
-    }
-}
-
-extension BackupClientTypes.ControlScope {
-
-    static func write(value: BackupClientTypes.ControlScope?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComplianceResourceIds"].writeList(value.complianceResourceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ComplianceResourceTypes"].writeList(value.complianceResourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ControlScope {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ControlScope()
-        value.complianceResourceIds = try reader["ComplianceResourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.complianceResourceTypes = try reader["ComplianceResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.ControlInputParameter {
-
-    static func write(value: BackupClientTypes.ControlInputParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ParameterName"].write(value.parameterName)
-        try writer["ParameterValue"].write(value.parameterValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ControlInputParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ControlInputParameter()
-        value.parameterName = try reader["ParameterName"].readIfPresent()
-        value.parameterValue = try reader["ParameterValue"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.CalculatedLifecycle {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.CalculatedLifecycle {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.CalculatedLifecycle()
-        value.moveToColdStorageAt = try reader["MoveToColdStorageAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.deleteAt = try reader["DeleteAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension BackupClientTypes.Lifecycle {
-
-    static func write(value: BackupClientTypes.Lifecycle?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeleteAfterDays"].write(value.deleteAfterDays)
-        try writer["MoveToColdStorageAfterDays"].write(value.moveToColdStorageAfterDays)
-        try writer["OptInToArchiveForSupportedResources"].write(value.optInToArchiveForSupportedResources)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Lifecycle {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.Lifecycle()
-        value.moveToColdStorageAfterDays = try reader["MoveToColdStorageAfterDays"].readIfPresent()
-        value.deleteAfterDays = try reader["DeleteAfterDays"].readIfPresent()
-        value.optInToArchiveForSupportedResources = try reader["OptInToArchiveForSupportedResources"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.ReportJob {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ReportJob()
-        value.reportJobId = try reader["ReportJobId"].readIfPresent()
-        value.reportPlanArn = try reader["ReportPlanArn"].readIfPresent()
-        value.reportTemplate = try reader["ReportTemplate"].readIfPresent()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completionTime = try reader["CompletionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["Status"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.reportDestination = try reader["ReportDestination"].readIfPresent(with: BackupClientTypes.ReportDestination.read(from:))
-        return value
-    }
-}
-
-extension BackupClientTypes.ReportDestination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ReportDestination()
-        value.s3BucketName = try reader["S3BucketName"].readIfPresent()
-        value.s3Keys = try reader["S3Keys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.ReportPlan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportPlan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ReportPlan()
-        value.reportPlanArn = try reader["ReportPlanArn"].readIfPresent()
-        value.reportPlanName = try reader["ReportPlanName"].readIfPresent()
-        value.reportPlanDescription = try reader["ReportPlanDescription"].readIfPresent()
-        value.reportSetting = try reader["ReportSetting"].readIfPresent(with: BackupClientTypes.ReportSetting.read(from:))
-        value.reportDeliveryChannel = try reader["ReportDeliveryChannel"].readIfPresent(with: BackupClientTypes.ReportDeliveryChannel.read(from:))
-        value.deploymentStatus = try reader["DeploymentStatus"].readIfPresent()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastAttemptedExecutionTime = try reader["LastAttemptedExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastSuccessfulExecutionTime = try reader["LastSuccessfulExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension BackupClientTypes.ReportDeliveryChannel {
-
-    static func write(value: BackupClientTypes.ReportDeliveryChannel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Formats"].writeList(value.formats, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["S3BucketName"].write(value.s3BucketName)
-        try writer["S3KeyPrefix"].write(value.s3KeyPrefix)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportDeliveryChannel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ReportDeliveryChannel()
-        value.s3BucketName = try reader["S3BucketName"].readIfPresent() ?? ""
-        value.s3KeyPrefix = try reader["S3KeyPrefix"].readIfPresent()
-        value.formats = try reader["Formats"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.ReportSetting {
-
-    static func write(value: BackupClientTypes.ReportSetting?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Accounts"].writeList(value.accounts, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["FrameworkArns"].writeList(value.frameworkArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["NumberOfFrameworks"].write(value.numberOfFrameworks)
-        try writer["OrganizationUnits"].writeList(value.organizationUnits, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ReportTemplate"].write(value.reportTemplate)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportSetting {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ReportSetting()
-        value.reportTemplate = try reader["ReportTemplate"].readIfPresent() ?? ""
-        value.frameworkArns = try reader["FrameworkArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.numberOfFrameworks = try reader["NumberOfFrameworks"].readIfPresent() ?? 0
-        value.accounts = try reader["Accounts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.organizationUnits = try reader["OrganizationUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.RestoreJobCreator {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreJobCreator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RestoreJobCreator()
-        value.restoreTestingPlanArn = try reader["RestoreTestingPlanArn"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.BackupPlan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupPlan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.BackupPlan()
-        value.backupPlanName = try reader["BackupPlanName"].readIfPresent() ?? ""
-        value.rules = try reader["Rules"].readListIfPresent(memberReadingClosure: BackupClientTypes.BackupRule.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.advancedBackupSettings = try reader["AdvancedBackupSettings"].readListIfPresent(memberReadingClosure: BackupClientTypes.AdvancedBackupSetting.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.BackupRule {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.BackupRule()
-        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
-        value.targetBackupVaultName = try reader["TargetBackupVaultName"].readIfPresent() ?? ""
-        value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent()
-        value.startWindowMinutes = try reader["StartWindowMinutes"].readIfPresent()
-        value.completionWindowMinutes = try reader["CompletionWindowMinutes"].readIfPresent()
-        value.lifecycle = try reader["Lifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
-        value.recoveryPointTags = try reader["RecoveryPointTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.ruleId = try reader["RuleId"].readIfPresent()
-        value.copyActions = try reader["CopyActions"].readListIfPresent(memberReadingClosure: BackupClientTypes.CopyAction.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.enableContinuousBackup = try reader["EnableContinuousBackup"].readIfPresent()
-        value.scheduleExpressionTimezone = try reader["ScheduleExpressionTimezone"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.CopyAction {
-
-    static func write(value: BackupClientTypes.CopyAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DestinationBackupVaultArn"].write(value.destinationBackupVaultArn)
-        try writer["Lifecycle"].write(value.lifecycle, with: BackupClientTypes.Lifecycle.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.CopyAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.CopyAction()
-        value.lifecycle = try reader["Lifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
-        value.destinationBackupVaultArn = try reader["DestinationBackupVaultArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BackupClientTypes.BackupSelection {
-
-    static func write(value: BackupClientTypes.BackupSelection?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Conditions"].write(value.conditions, with: BackupClientTypes.Conditions.write(value:to:))
-        try writer["IamRoleArn"].write(value.iamRoleArn)
-        try writer["ListOfTags"].writeList(value.listOfTags, memberWritingClosure: BackupClientTypes.Condition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["NotResources"].writeList(value.notResources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SelectionName"].write(value.selectionName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupSelection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.BackupSelection()
-        value.selectionName = try reader["SelectionName"].readIfPresent() ?? ""
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
-        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.listOfTags = try reader["ListOfTags"].readListIfPresent(memberReadingClosure: BackupClientTypes.Condition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.notResources = try reader["NotResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.conditions = try reader["Conditions"].readIfPresent(with: BackupClientTypes.Conditions.read(from:))
-        return value
-    }
-}
-
-extension BackupClientTypes.Conditions {
-
-    static func write(value: BackupClientTypes.Conditions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["StringEquals"].writeList(value.stringEquals, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["StringLike"].writeList(value.stringLike, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["StringNotEquals"].writeList(value.stringNotEquals, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["StringNotLike"].writeList(value.stringNotLike, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Conditions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.Conditions()
-        value.stringEquals = try reader["StringEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.stringNotEquals = try reader["StringNotEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.stringLike = try reader["StringLike"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.stringNotLike = try reader["StringNotLike"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.ConditionParameter {
-
-    static func write(value: BackupClientTypes.ConditionParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConditionKey"].write(value.conditionKey)
-        try writer["ConditionValue"].write(value.conditionValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ConditionParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ConditionParameter()
-        value.conditionKey = try reader["ConditionKey"].readIfPresent()
-        value.conditionValue = try reader["ConditionValue"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.Condition {
-
-    static func write(value: BackupClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConditionKey"].write(value.conditionKey)
-        try writer["ConditionType"].write(value.conditionType)
-        try writer["ConditionValue"].write(value.conditionValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Condition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.Condition()
-        value.conditionType = try reader["ConditionType"].readIfPresent() ?? .sdkUnknown("")
-        value.conditionKey = try reader["ConditionKey"].readIfPresent() ?? ""
-        value.conditionValue = try reader["ConditionValue"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BackupClientTypes.RestoreTestingPlanForGet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingPlanForGet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RestoreTestingPlanForGet()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
-        value.lastExecutionTime = try reader["LastExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdateTime = try reader["LastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.recoveryPointSelection = try reader["RecoveryPointSelection"].readIfPresent(with: BackupClientTypes.RestoreTestingRecoveryPointSelection.read(from:))
-        value.restoreTestingPlanArn = try reader["RestoreTestingPlanArn"].readIfPresent() ?? ""
-        value.restoreTestingPlanName = try reader["RestoreTestingPlanName"].readIfPresent() ?? ""
-        value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent() ?? ""
-        value.scheduleExpressionTimezone = try reader["ScheduleExpressionTimezone"].readIfPresent()
-        value.startWindowHours = try reader["StartWindowHours"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension BackupClientTypes.RestoreTestingRecoveryPointSelection {
-
-    static func write(value: BackupClientTypes.RestoreTestingRecoveryPointSelection?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Algorithm"].write(value.algorithm)
-        try writer["ExcludeVaults"].writeList(value.excludeVaults, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludeVaults"].writeList(value.includeVaults, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["RecoveryPointTypes"].writeList(value.recoveryPointTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BackupClientTypes.RestoreTestingRecoveryPointType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SelectionWindowDays"].write(value.selectionWindowDays)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingRecoveryPointSelection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RestoreTestingRecoveryPointSelection()
-        value.algorithm = try reader["Algorithm"].readIfPresent()
-        value.excludeVaults = try reader["ExcludeVaults"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.includeVaults = try reader["IncludeVaults"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.recoveryPointTypes = try reader["RecoveryPointTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BackupClientTypes.RestoreTestingRecoveryPointType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.selectionWindowDays = try reader["SelectionWindowDays"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension BackupClientTypes.RestoreTestingSelectionForGet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingSelectionForGet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RestoreTestingSelectionForGet()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
-        value.protectedResourceArns = try reader["ProtectedResourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.protectedResourceConditions = try reader["ProtectedResourceConditions"].readIfPresent(with: BackupClientTypes.ProtectedResourceConditions.read(from:))
-        value.protectedResourceType = try reader["ProtectedResourceType"].readIfPresent() ?? ""
-        value.restoreMetadataOverrides = try reader["RestoreMetadataOverrides"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.restoreTestingPlanName = try reader["RestoreTestingPlanName"].readIfPresent() ?? ""
-        value.restoreTestingSelectionName = try reader["RestoreTestingSelectionName"].readIfPresent() ?? ""
-        value.validationWindowHours = try reader["ValidationWindowHours"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension BackupClientTypes.ProtectedResourceConditions {
-
-    static func write(value: BackupClientTypes.ProtectedResourceConditions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["StringEquals"].writeList(value.stringEquals, memberWritingClosure: BackupClientTypes.KeyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["StringNotEquals"].writeList(value.stringNotEquals, memberWritingClosure: BackupClientTypes.KeyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ProtectedResourceConditions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.ProtectedResourceConditions()
-        value.stringEquals = try reader["StringEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.KeyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.stringNotEquals = try reader["StringNotEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.KeyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BackupClientTypes.KeyValue {
-
-    static func write(value: BackupClientTypes.KeyValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.KeyValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.KeyValue()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        var value = BackupClientTypes.AggregatedScanResult()
+        value.failedScan = try reader["FailedScan"].readIfPresent()
+        value.findings = try reader["Findings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BackupClientTypes.ScanFinding>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastComputed = try reader["LastComputed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -12439,7 +15830,12 @@ extension BackupClientTypes.BackupJob {
         value.backupJobId = try reader["BackupJobId"].readIfPresent()
         value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
         value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
+        value.vaultType = try reader["VaultType"].readIfPresent()
+        value.vaultLockState = try reader["VaultLockState"].readIfPresent()
         value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        value.recoveryPointLifecycle = try reader["RecoveryPointLifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
+        value.encryptionKeyArn = try reader["EncryptionKeyArn"].readIfPresent()
+        value.isEncrypted = try reader["IsEncrypted"].readIfPresent() ?? false
         value.resourceArn = try reader["ResourceArn"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -12481,6 +15877,30 @@ extension BackupClientTypes.BackupJobSummary {
     }
 }
 
+extension BackupClientTypes.BackupPlan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupPlan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.BackupPlan()
+        value.backupPlanName = try reader["BackupPlanName"].readIfPresent() ?? ""
+        value.rules = try reader["Rules"].readListIfPresent(memberReadingClosure: BackupClientTypes.BackupRule.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.advancedBackupSettings = try reader["AdvancedBackupSettings"].readListIfPresent(memberReadingClosure: BackupClientTypes.AdvancedBackupSetting.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scanSettings = try reader["ScanSettings"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanSetting.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.BackupPlanInput {
+
+    static func write(value: BackupClientTypes.BackupPlanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdvancedBackupSettings"].writeList(value.advancedBackupSettings, memberWritingClosure: BackupClientTypes.AdvancedBackupSetting.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BackupPlanName"].write(value.backupPlanName)
+        try writer["Rules"].writeList(value.rules, memberWritingClosure: BackupClientTypes.BackupRuleInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ScanSettings"].writeList(value.scanSettings, memberWritingClosure: BackupClientTypes.ScanSetting.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension BackupClientTypes.BackupPlansListMember {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupPlansListMember {
@@ -12506,6 +15926,74 @@ extension BackupClientTypes.BackupPlanTemplatesListMember {
         var value = BackupClientTypes.BackupPlanTemplatesListMember()
         value.backupPlanTemplateId = try reader["BackupPlanTemplateId"].readIfPresent()
         value.backupPlanTemplateName = try reader["BackupPlanTemplateName"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.BackupRule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.BackupRule()
+        value.ruleName = try reader["RuleName"].readIfPresent() ?? ""
+        value.targetBackupVaultName = try reader["TargetBackupVaultName"].readIfPresent() ?? ""
+        value.targetLogicallyAirGappedBackupVaultArn = try reader["TargetLogicallyAirGappedBackupVaultArn"].readIfPresent()
+        value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent()
+        value.startWindowMinutes = try reader["StartWindowMinutes"].readIfPresent()
+        value.completionWindowMinutes = try reader["CompletionWindowMinutes"].readIfPresent()
+        value.lifecycle = try reader["Lifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
+        value.recoveryPointTags = try reader["RecoveryPointTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.ruleId = try reader["RuleId"].readIfPresent()
+        value.copyActions = try reader["CopyActions"].readListIfPresent(memberReadingClosure: BackupClientTypes.CopyAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.enableContinuousBackup = try reader["EnableContinuousBackup"].readIfPresent()
+        value.scheduleExpressionTimezone = try reader["ScheduleExpressionTimezone"].readIfPresent()
+        value.indexActions = try reader["IndexActions"].readListIfPresent(memberReadingClosure: BackupClientTypes.IndexAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scanActions = try reader["ScanActions"].readListIfPresent(memberReadingClosure: BackupClientTypes.ScanAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.BackupRuleInput {
+
+    static func write(value: BackupClientTypes.BackupRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CompletionWindowMinutes"].write(value.completionWindowMinutes)
+        try writer["CopyActions"].writeList(value.copyActions, memberWritingClosure: BackupClientTypes.CopyAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EnableContinuousBackup"].write(value.enableContinuousBackup)
+        try writer["IndexActions"].writeList(value.indexActions, memberWritingClosure: BackupClientTypes.IndexAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Lifecycle"].write(value.lifecycle, with: BackupClientTypes.Lifecycle.write(value:to:))
+        try writer["RecoveryPointTags"].writeMap(value.recoveryPointTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RuleName"].write(value.ruleName)
+        try writer["ScanActions"].writeList(value.scanActions, memberWritingClosure: BackupClientTypes.ScanAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ScheduleExpression"].write(value.scheduleExpression)
+        try writer["ScheduleExpressionTimezone"].write(value.scheduleExpressionTimezone)
+        try writer["StartWindowMinutes"].write(value.startWindowMinutes)
+        try writer["TargetBackupVaultName"].write(value.targetBackupVaultName)
+        try writer["TargetLogicallyAirGappedBackupVaultArn"].write(value.targetLogicallyAirGappedBackupVaultArn)
+    }
+}
+
+extension BackupClientTypes.BackupSelection {
+
+    static func write(value: BackupClientTypes.BackupSelection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Conditions"].write(value.conditions, with: BackupClientTypes.Conditions.write(value:to:))
+        try writer["IamRoleArn"].write(value.iamRoleArn)
+        try writer["ListOfTags"].writeList(value.listOfTags, memberWritingClosure: BackupClientTypes.Condition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NotResources"].writeList(value.notResources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SelectionName"].write(value.selectionName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.BackupSelection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.BackupSelection()
+        value.selectionName = try reader["SelectionName"].readIfPresent() ?? ""
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
+        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.listOfTags = try reader["ListOfTags"].readListIfPresent(memberReadingClosure: BackupClientTypes.Condition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.notResources = try reader["NotResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.conditions = try reader["Conditions"].readIfPresent(with: BackupClientTypes.Conditions.read(from:))
         return value
     }
 }
@@ -12542,6 +16030,164 @@ extension BackupClientTypes.BackupVaultListMember {
         value.minRetentionDays = try reader["MinRetentionDays"].readIfPresent()
         value.maxRetentionDays = try reader["MaxRetentionDays"].readIfPresent()
         value.lockDate = try reader["LockDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.encryptionKeyType = try reader["EncryptionKeyType"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.CalculatedLifecycle {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.CalculatedLifecycle {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.CalculatedLifecycle()
+        value.moveToColdStorageAt = try reader["MoveToColdStorageAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deleteAt = try reader["DeleteAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension BackupClientTypes.Condition {
+
+    static func write(value: BackupClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConditionKey"].write(value.conditionKey)
+        try writer["ConditionType"].write(value.conditionType)
+        try writer["ConditionValue"].write(value.conditionValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Condition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.Condition()
+        value.conditionType = try reader["ConditionType"].readIfPresent() ?? .sdkUnknown("")
+        value.conditionKey = try reader["ConditionKey"].readIfPresent() ?? ""
+        value.conditionValue = try reader["ConditionValue"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BackupClientTypes.ConditionParameter {
+
+    static func write(value: BackupClientTypes.ConditionParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConditionKey"].write(value.conditionKey)
+        try writer["ConditionValue"].write(value.conditionValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ConditionParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ConditionParameter()
+        value.conditionKey = try reader["ConditionKey"].readIfPresent()
+        value.conditionValue = try reader["ConditionValue"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.Conditions {
+
+    static func write(value: BackupClientTypes.Conditions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StringEquals"].writeList(value.stringEquals, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StringLike"].writeList(value.stringLike, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StringNotEquals"].writeList(value.stringNotEquals, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StringNotLike"].writeList(value.stringNotLike, memberWritingClosure: BackupClientTypes.ConditionParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Conditions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.Conditions()
+        value.stringEquals = try reader["StringEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.stringNotEquals = try reader["StringNotEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.stringLike = try reader["StringLike"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.stringNotLike = try reader["StringNotLike"].readListIfPresent(memberReadingClosure: BackupClientTypes.ConditionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.ControlInputParameter {
+
+    static func write(value: BackupClientTypes.ControlInputParameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ParameterName"].write(value.parameterName)
+        try writer["ParameterValue"].write(value.parameterValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ControlInputParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ControlInputParameter()
+        value.parameterName = try reader["ParameterName"].readIfPresent()
+        value.parameterValue = try reader["ParameterValue"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ControlScope {
+
+    static func write(value: BackupClientTypes.ControlScope?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComplianceResourceIds"].writeList(value.complianceResourceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ComplianceResourceTypes"].writeList(value.complianceResourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ControlScope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ControlScope()
+        value.complianceResourceIds = try reader["ComplianceResourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.complianceResourceTypes = try reader["ComplianceResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.CopyAction {
+
+    static func write(value: BackupClientTypes.CopyAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DestinationBackupVaultArn"].write(value.destinationBackupVaultArn)
+        try writer["Lifecycle"].write(value.lifecycle, with: BackupClientTypes.Lifecycle.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.CopyAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.CopyAction()
+        value.lifecycle = try reader["Lifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
+        value.destinationBackupVaultArn = try reader["DestinationBackupVaultArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BackupClientTypes.CopyJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.CopyJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.CopyJob()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.copyJobId = try reader["CopyJobId"].readIfPresent()
+        value.sourceBackupVaultArn = try reader["SourceBackupVaultArn"].readIfPresent()
+        value.sourceRecoveryPointArn = try reader["SourceRecoveryPointArn"].readIfPresent()
+        value.destinationBackupVaultArn = try reader["DestinationBackupVaultArn"].readIfPresent()
+        value.destinationVaultType = try reader["DestinationVaultType"].readIfPresent()
+        value.destinationVaultLockState = try reader["DestinationVaultLockState"].readIfPresent()
+        value.destinationRecoveryPointArn = try reader["DestinationRecoveryPointArn"].readIfPresent()
+        value.destinationEncryptionKeyArn = try reader["DestinationEncryptionKeyArn"].readIfPresent()
+        value.destinationRecoveryPointLifecycle = try reader["DestinationRecoveryPointLifecycle"].readIfPresent(with: BackupClientTypes.Lifecycle.read(from:))
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.state = try reader["State"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.backupSizeInBytes = try reader["BackupSizeInBytes"].readIfPresent()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.RecoveryPointCreator.read(from:))
+        value.createdByBackupJobId = try reader["CreatedByBackupJobId"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.parentJobId = try reader["ParentJobId"].readIfPresent()
+        value.isParent = try reader["IsParent"].readIfPresent() ?? false
+        value.compositeMemberIdentifier = try reader["CompositeMemberIdentifier"].readIfPresent()
+        value.numberOfChildJobs = try reader["NumberOfChildJobs"].readIfPresent()
+        value.childJobsInState = try reader["ChildJobsInState"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.resourceName = try reader["ResourceName"].readIfPresent()
+        value.messageCategory = try reader["MessageCategory"].readIfPresent()
         return value
     }
 }
@@ -12563,6 +16209,23 @@ extension BackupClientTypes.CopyJobSummary {
     }
 }
 
+extension BackupClientTypes.DateRange {
+
+    static func write(value: BackupClientTypes.DateRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FromDate"].writeTimestamp(value.fromDate, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["ToDate"].writeTimestamp(value.toDate, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.DateRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.DateRange()
+        value.fromDate = try reader["FromDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.toDate = try reader["ToDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension BackupClientTypes.Framework {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Framework {
@@ -12574,6 +16237,103 @@ extension BackupClientTypes.Framework {
         value.numberOfControls = try reader["NumberOfControls"].readIfPresent() ?? 0
         value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.deploymentStatus = try reader["DeploymentStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.FrameworkControl {
+
+    static func write(value: BackupClientTypes.FrameworkControl?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ControlInputParameters"].writeList(value.controlInputParameters, memberWritingClosure: BackupClientTypes.ControlInputParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ControlName"].write(value.controlName)
+        try writer["ControlScope"].write(value.controlScope, with: BackupClientTypes.ControlScope.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.FrameworkControl {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.FrameworkControl()
+        value.controlName = try reader["ControlName"].readIfPresent() ?? ""
+        value.controlInputParameters = try reader["ControlInputParameters"].readListIfPresent(memberReadingClosure: BackupClientTypes.ControlInputParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.controlScope = try reader["ControlScope"].readIfPresent(with: BackupClientTypes.ControlScope.read(from:))
+        return value
+    }
+}
+
+extension BackupClientTypes.IndexAction {
+
+    static func write(value: BackupClientTypes.IndexAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ResourceTypes"].writeList(value.resourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.IndexAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.IndexAction()
+        value.resourceTypes = try reader["ResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.IndexedRecoveryPoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.IndexedRecoveryPoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.IndexedRecoveryPoint()
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        value.sourceResourceArn = try reader["SourceResourceArn"].readIfPresent()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        value.backupCreationDate = try reader["BackupCreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.indexCreationDate = try reader["IndexCreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.indexStatus = try reader["IndexStatus"].readIfPresent()
+        value.indexStatusMessage = try reader["IndexStatusMessage"].readIfPresent()
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.KeyValue {
+
+    static func write(value: BackupClientTypes.KeyValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.KeyValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.KeyValue()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BackupClientTypes.LatestMpaApprovalTeamUpdate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.LatestMpaApprovalTeamUpdate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.LatestMpaApprovalTeamUpdate()
+        value.mpaSessionArn = try reader["MpaSessionArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.initiationDate = try reader["InitiationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expiryDate = try reader["ExpiryDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension BackupClientTypes.LatestRevokeRequest {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.LatestRevokeRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.LatestRevokeRequest()
+        value.mpaSessionArn = try reader["MpaSessionArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.initiationDate = try reader["InitiationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expiryDate = try reader["ExpiryDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -12594,6 +16354,47 @@ extension BackupClientTypes.LegalHold {
     }
 }
 
+extension BackupClientTypes.Lifecycle {
+
+    static func write(value: BackupClientTypes.Lifecycle?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeleteAfterDays"].write(value.deleteAfterDays)
+        try writer["DeleteAfterEvent"].write(value.deleteAfterEvent)
+        try writer["MoveToColdStorageAfterDays"].write(value.moveToColdStorageAfterDays)
+        try writer["OptInToArchiveForSupportedResources"].write(value.optInToArchiveForSupportedResources)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.Lifecycle {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.Lifecycle()
+        value.moveToColdStorageAfterDays = try reader["MoveToColdStorageAfterDays"].readIfPresent()
+        value.deleteAfterDays = try reader["DeleteAfterDays"].readIfPresent()
+        value.optInToArchiveForSupportedResources = try reader["OptInToArchiveForSupportedResources"].readIfPresent()
+        value.deleteAfterEvent = try reader["DeleteAfterEvent"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ListAccessPointsMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ListAccessPointsMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ListAccessPointsMember()
+        value.accessPointArn = try reader["AccessPointArn"].readIfPresent() ?? ""
+        value.accessPointMetadata = try reader["AccessPointMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent() ?? ""
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent() ?? ""
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
 extension BackupClientTypes.ProtectedResource {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ProtectedResource {
@@ -12605,6 +16406,23 @@ extension BackupClientTypes.ProtectedResource {
         value.resourceName = try reader["ResourceName"].readIfPresent()
         value.lastBackupVaultArn = try reader["LastBackupVaultArn"].readIfPresent()
         value.lastRecoveryPointArn = try reader["LastRecoveryPointArn"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ProtectedResourceConditions {
+
+    static func write(value: BackupClientTypes.ProtectedResourceConditions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StringEquals"].writeList(value.stringEquals, memberWritingClosure: BackupClientTypes.KeyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StringNotEquals"].writeList(value.stringNotEquals, memberWritingClosure: BackupClientTypes.KeyValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ProtectedResourceConditions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ProtectedResourceConditions()
+        value.stringEquals = try reader["StringEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.KeyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.stringNotEquals = try reader["StringNotEquals"].readListIfPresent(memberReadingClosure: BackupClientTypes.KeyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -12625,6 +16443,7 @@ extension BackupClientTypes.RecoveryPointByBackupVault {
         value.status = try reader["Status"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.initiationDate = try reader["InitiationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.backupSizeInBytes = try reader["BackupSizeInBytes"].readIfPresent()
         value.calculatedLifecycle = try reader["CalculatedLifecycle"].readIfPresent(with: BackupClientTypes.CalculatedLifecycle.read(from:))
@@ -12637,19 +16456,10 @@ extension BackupClientTypes.RecoveryPointByBackupVault {
         value.isParent = try reader["IsParent"].readIfPresent() ?? false
         value.resourceName = try reader["ResourceName"].readIfPresent()
         value.vaultType = try reader["VaultType"].readIfPresent()
-        return value
-    }
-}
-
-extension BackupClientTypes.RecoveryPointMember {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RecoveryPointMember {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BackupClientTypes.RecoveryPointMember()
-        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
+        value.indexStatus = try reader["IndexStatus"].readIfPresent()
+        value.indexStatusMessage = try reader["IndexStatusMessage"].readIfPresent()
+        value.encryptionKeyType = try reader["EncryptionKeyType"].readIfPresent()
+        value.aggregatedScanResult = try reader["AggregatedScanResult"].readIfPresent(with: BackupClientTypes.AggregatedScanResult.read(from:))
         return value
     }
 }
@@ -12670,6 +16480,192 @@ extension BackupClientTypes.RecoveryPointByResource {
         value.parentRecoveryPointArn = try reader["ParentRecoveryPointArn"].readIfPresent()
         value.resourceName = try reader["ResourceName"].readIfPresent()
         value.vaultType = try reader["VaultType"].readIfPresent()
+        value.indexStatus = try reader["IndexStatus"].readIfPresent()
+        value.indexStatusMessage = try reader["IndexStatusMessage"].readIfPresent()
+        value.encryptionKeyType = try reader["EncryptionKeyType"].readIfPresent()
+        value.aggregatedScanResult = try reader["AggregatedScanResult"].readIfPresent(with: BackupClientTypes.AggregatedScanResult.read(from:))
+        return value
+    }
+}
+
+extension BackupClientTypes.RecoveryPointCreator {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RecoveryPointCreator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RecoveryPointCreator()
+        value.backupPlanId = try reader["BackupPlanId"].readIfPresent()
+        value.backupPlanArn = try reader["BackupPlanArn"].readIfPresent()
+        value.backupPlanName = try reader["BackupPlanName"].readIfPresent()
+        value.backupPlanVersion = try reader["BackupPlanVersion"].readIfPresent()
+        value.backupRuleId = try reader["BackupRuleId"].readIfPresent()
+        value.backupRuleName = try reader["BackupRuleName"].readIfPresent()
+        value.backupRuleCron = try reader["BackupRuleCron"].readIfPresent()
+        value.backupRuleTimezone = try reader["BackupRuleTimezone"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.RecoveryPointMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RecoveryPointMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RecoveryPointMember()
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.RecoveryPointSelection {
+
+    static func write(value: BackupClientTypes.RecoveryPointSelection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DateRange"].write(value.dateRange, with: BackupClientTypes.DateRange.write(value:to:))
+        try writer["ResourceIdentifiers"].writeList(value.resourceIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["VaultNames"].writeList(value.vaultNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RecoveryPointSelection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RecoveryPointSelection()
+        value.vaultNames = try reader["VaultNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceIdentifiers = try reader["ResourceIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dateRange = try reader["DateRange"].readIfPresent(with: BackupClientTypes.DateRange.read(from:))
+        return value
+    }
+}
+
+extension BackupClientTypes.ReportDeliveryChannel {
+
+    static func write(value: BackupClientTypes.ReportDeliveryChannel?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Formats"].writeList(value.formats, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["S3BucketName"].write(value.s3BucketName)
+        try writer["S3KeyPrefix"].write(value.s3KeyPrefix)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportDeliveryChannel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ReportDeliveryChannel()
+        value.s3BucketName = try reader["S3BucketName"].readIfPresent() ?? ""
+        value.s3KeyPrefix = try reader["S3KeyPrefix"].readIfPresent()
+        value.formats = try reader["Formats"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.ReportDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ReportDestination()
+        value.s3BucketName = try reader["S3BucketName"].readIfPresent()
+        value.s3Keys = try reader["S3Keys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.ReportJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ReportJob()
+        value.reportJobId = try reader["ReportJobId"].readIfPresent()
+        value.reportPlanArn = try reader["ReportPlanArn"].readIfPresent()
+        value.reportTemplate = try reader["ReportTemplate"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completionTime = try reader["CompletionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.reportDestination = try reader["ReportDestination"].readIfPresent(with: BackupClientTypes.ReportDestination.read(from:))
+        return value
+    }
+}
+
+extension BackupClientTypes.ReportPlan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportPlan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ReportPlan()
+        value.reportPlanArn = try reader["ReportPlanArn"].readIfPresent()
+        value.reportPlanName = try reader["ReportPlanName"].readIfPresent()
+        value.reportPlanDescription = try reader["ReportPlanDescription"].readIfPresent()
+        value.reportSetting = try reader["ReportSetting"].readIfPresent(with: BackupClientTypes.ReportSetting.read(from:))
+        value.reportDeliveryChannel = try reader["ReportDeliveryChannel"].readIfPresent(with: BackupClientTypes.ReportDeliveryChannel.read(from:))
+        value.deploymentStatus = try reader["DeploymentStatus"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastAttemptedExecutionTime = try reader["LastAttemptedExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastSuccessfulExecutionTime = try reader["LastSuccessfulExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension BackupClientTypes.ReportSetting {
+
+    static func write(value: BackupClientTypes.ReportSetting?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Accounts"].writeList(value.accounts, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["FrameworkArns"].writeList(value.frameworkArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NumberOfFrameworks"].write(value.numberOfFrameworks)
+        try writer["OrganizationUnits"].writeList(value.organizationUnits, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ReportTemplate"].write(value.reportTemplate)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ReportSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ReportSetting()
+        value.reportTemplate = try reader["ReportTemplate"].readIfPresent() ?? ""
+        value.frameworkArns = try reader["FrameworkArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.numberOfFrameworks = try reader["NumberOfFrameworks"].readIfPresent() ?? 0
+        value.accounts = try reader["Accounts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationUnits = try reader["OrganizationUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regions = try reader["Regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.ResourceSelection {
+
+    static func write(value: BackupClientTypes.ResourceSelection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ResourceType"].write(value.resourceType)
+        try writer["Resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TieringDownSettingsInDays"].write(value.tieringDownSettingsInDays)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ResourceSelection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ResourceSelection()
+        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tieringDownSettingsInDays = try reader["TieringDownSettingsInDays"].readIfPresent() ?? 0
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BackupClientTypes.RestoreAccessBackupVaultListMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreAccessBackupVaultListMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RestoreAccessBackupVaultListMember()
+        value.restoreAccessBackupVaultArn = try reader["RestoreAccessBackupVaultArn"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.approvalDate = try reader["ApprovalDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.vaultState = try reader["VaultState"].readIfPresent()
+        value.latestRevokeRequest = try reader["LatestRevokeRequest"].readIfPresent(with: BackupClientTypes.LatestRevokeRequest.read(from:))
+        return value
+    }
+}
+
+extension BackupClientTypes.RestoreJobCreator {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreJobCreator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RestoreJobCreator()
+        value.restoreTestingPlanArn = try reader["RestoreTestingPlanArn"].readIfPresent()
         return value
     }
 }
@@ -12682,6 +16678,8 @@ extension BackupClientTypes.RestoreJobsListMember {
         value.accountId = try reader["AccountId"].readIfPresent()
         value.restoreJobId = try reader["RestoreJobId"].readIfPresent()
         value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent()
+        value.sourceResourceArn = try reader["SourceResourceArn"].readIfPresent()
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent()
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.status = try reader["Status"].readIfPresent()
@@ -12693,6 +16691,8 @@ extension BackupClientTypes.RestoreJobsListMember {
         value.createdResourceArn = try reader["CreatedResourceArn"].readIfPresent()
         value.resourceType = try reader["ResourceType"].readIfPresent()
         value.recoveryPointCreationDate = try reader["RecoveryPointCreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isParent = try reader["IsParent"].readIfPresent() ?? false
+        value.parentJobId = try reader["ParentJobId"].readIfPresent()
         value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.RestoreJobCreator.read(from:))
         value.validationStatus = try reader["ValidationStatus"].readIfPresent()
         value.validationStatusMessage = try reader["ValidationStatusMessage"].readIfPresent()
@@ -12718,6 +16718,37 @@ extension BackupClientTypes.RestoreJobSummary {
     }
 }
 
+extension BackupClientTypes.RestoreTestingPlanForCreate {
+
+    static func write(value: BackupClientTypes.RestoreTestingPlanForCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RecoveryPointSelection"].write(value.recoveryPointSelection, with: BackupClientTypes.RestoreTestingRecoveryPointSelection.write(value:to:))
+        try writer["RestoreTestingPlanName"].write(value.restoreTestingPlanName)
+        try writer["ScheduleExpression"].write(value.scheduleExpression)
+        try writer["ScheduleExpressionTimezone"].write(value.scheduleExpressionTimezone)
+        try writer["StartWindowHours"].write(value.startWindowHours)
+    }
+}
+
+extension BackupClientTypes.RestoreTestingPlanForGet {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingPlanForGet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RestoreTestingPlanForGet()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
+        value.lastExecutionTime = try reader["LastExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdateTime = try reader["LastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.recoveryPointSelection = try reader["RecoveryPointSelection"].readIfPresent(with: BackupClientTypes.RestoreTestingRecoveryPointSelection.read(from:))
+        value.restoreTestingPlanArn = try reader["RestoreTestingPlanArn"].readIfPresent() ?? ""
+        value.restoreTestingPlanName = try reader["RestoreTestingPlanName"].readIfPresent() ?? ""
+        value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent() ?? ""
+        value.scheduleExpressionTimezone = try reader["ScheduleExpressionTimezone"].readIfPresent()
+        value.startWindowHours = try reader["StartWindowHours"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension BackupClientTypes.RestoreTestingPlanForList {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingPlanForList {
@@ -12731,6 +16762,73 @@ extension BackupClientTypes.RestoreTestingPlanForList {
         value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent() ?? ""
         value.scheduleExpressionTimezone = try reader["ScheduleExpressionTimezone"].readIfPresent()
         value.startWindowHours = try reader["StartWindowHours"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension BackupClientTypes.RestoreTestingPlanForUpdate {
+
+    static func write(value: BackupClientTypes.RestoreTestingPlanForUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RecoveryPointSelection"].write(value.recoveryPointSelection, with: BackupClientTypes.RestoreTestingRecoveryPointSelection.write(value:to:))
+        try writer["ScheduleExpression"].write(value.scheduleExpression)
+        try writer["ScheduleExpressionTimezone"].write(value.scheduleExpressionTimezone)
+        try writer["StartWindowHours"].write(value.startWindowHours)
+    }
+}
+
+extension BackupClientTypes.RestoreTestingRecoveryPointSelection {
+
+    static func write(value: BackupClientTypes.RestoreTestingRecoveryPointSelection?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Algorithm"].write(value.algorithm)
+        try writer["ExcludeVaults"].writeList(value.excludeVaults, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludeVaults"].writeList(value.includeVaults, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RecoveryPointTypes"].writeList(value.recoveryPointTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BackupClientTypes.RestoreTestingRecoveryPointType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SelectionWindowDays"].write(value.selectionWindowDays)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingRecoveryPointSelection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RestoreTestingRecoveryPointSelection()
+        value.algorithm = try reader["Algorithm"].readIfPresent()
+        value.excludeVaults = try reader["ExcludeVaults"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.includeVaults = try reader["IncludeVaults"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.recoveryPointTypes = try reader["RecoveryPointTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BackupClientTypes.RestoreTestingRecoveryPointType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.selectionWindowDays = try reader["SelectionWindowDays"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension BackupClientTypes.RestoreTestingSelectionForCreate {
+
+    static func write(value: BackupClientTypes.RestoreTestingSelectionForCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IamRoleArn"].write(value.iamRoleArn)
+        try writer["ProtectedResourceArns"].writeList(value.protectedResourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ProtectedResourceConditions"].write(value.protectedResourceConditions, with: BackupClientTypes.ProtectedResourceConditions.write(value:to:))
+        try writer["ProtectedResourceType"].write(value.protectedResourceType)
+        try writer["RestoreMetadataOverrides"].writeMap(value.restoreMetadataOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["RestoreTestingSelectionName"].write(value.restoreTestingSelectionName)
+        try writer["ValidationWindowHours"].write(value.validationWindowHours)
+    }
+}
+
+extension BackupClientTypes.RestoreTestingSelectionForGet {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.RestoreTestingSelectionForGet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.RestoreTestingSelectionForGet()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
+        value.protectedResourceArns = try reader["ProtectedResourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.protectedResourceConditions = try reader["ProtectedResourceConditions"].readIfPresent(with: BackupClientTypes.ProtectedResourceConditions.read(from:))
+        value.protectedResourceType = try reader["ProtectedResourceType"].readIfPresent() ?? ""
+        value.restoreMetadataOverrides = try reader["RestoreMetadataOverrides"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.restoreTestingPlanName = try reader["RestoreTestingPlanName"].readIfPresent() ?? ""
+        value.restoreTestingSelectionName = try reader["RestoreTestingSelectionName"].readIfPresent() ?? ""
+        value.validationWindowHours = try reader["ValidationWindowHours"].readIfPresent() ?? 0
         return value
     }
 }
@@ -12750,70 +16848,6 @@ extension BackupClientTypes.RestoreTestingSelectionForList {
     }
 }
 
-extension BackupClientTypes.BackupPlanInput {
-
-    static func write(value: BackupClientTypes.BackupPlanInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdvancedBackupSettings"].writeList(value.advancedBackupSettings, memberWritingClosure: BackupClientTypes.AdvancedBackupSetting.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["BackupPlanName"].write(value.backupPlanName)
-        try writer["Rules"].writeList(value.rules, memberWritingClosure: BackupClientTypes.BackupRuleInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BackupClientTypes.BackupRuleInput {
-
-    static func write(value: BackupClientTypes.BackupRuleInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CompletionWindowMinutes"].write(value.completionWindowMinutes)
-        try writer["CopyActions"].writeList(value.copyActions, memberWritingClosure: BackupClientTypes.CopyAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EnableContinuousBackup"].write(value.enableContinuousBackup)
-        try writer["Lifecycle"].write(value.lifecycle, with: BackupClientTypes.Lifecycle.write(value:to:))
-        try writer["RecoveryPointTags"].writeMap(value.recoveryPointTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["RuleName"].write(value.ruleName)
-        try writer["ScheduleExpression"].write(value.scheduleExpression)
-        try writer["ScheduleExpressionTimezone"].write(value.scheduleExpressionTimezone)
-        try writer["StartWindowMinutes"].write(value.startWindowMinutes)
-        try writer["TargetBackupVaultName"].write(value.targetBackupVaultName)
-    }
-}
-
-extension BackupClientTypes.RestoreTestingPlanForCreate {
-
-    static func write(value: BackupClientTypes.RestoreTestingPlanForCreate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RecoveryPointSelection"].write(value.recoveryPointSelection, with: BackupClientTypes.RestoreTestingRecoveryPointSelection.write(value:to:))
-        try writer["RestoreTestingPlanName"].write(value.restoreTestingPlanName)
-        try writer["ScheduleExpression"].write(value.scheduleExpression)
-        try writer["ScheduleExpressionTimezone"].write(value.scheduleExpressionTimezone)
-        try writer["StartWindowHours"].write(value.startWindowHours)
-    }
-}
-
-extension BackupClientTypes.RestoreTestingSelectionForCreate {
-
-    static func write(value: BackupClientTypes.RestoreTestingSelectionForCreate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IamRoleArn"].write(value.iamRoleArn)
-        try writer["ProtectedResourceArns"].writeList(value.protectedResourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ProtectedResourceConditions"].write(value.protectedResourceConditions, with: BackupClientTypes.ProtectedResourceConditions.write(value:to:))
-        try writer["ProtectedResourceType"].write(value.protectedResourceType)
-        try writer["RestoreMetadataOverrides"].writeMap(value.restoreMetadataOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["RestoreTestingSelectionName"].write(value.restoreTestingSelectionName)
-        try writer["ValidationWindowHours"].write(value.validationWindowHours)
-    }
-}
-
-extension BackupClientTypes.RestoreTestingPlanForUpdate {
-
-    static func write(value: BackupClientTypes.RestoreTestingPlanForUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RecoveryPointSelection"].write(value.recoveryPointSelection, with: BackupClientTypes.RestoreTestingRecoveryPointSelection.write(value:to:))
-        try writer["ScheduleExpression"].write(value.scheduleExpression)
-        try writer["ScheduleExpressionTimezone"].write(value.scheduleExpressionTimezone)
-        try writer["StartWindowHours"].write(value.startWindowHours)
-    }
-}
-
 extension BackupClientTypes.RestoreTestingSelectionForUpdate {
 
     static func write(value: BackupClientTypes.RestoreTestingSelectionForUpdate?, to writer: SmithyJSON.Writer) throws {
@@ -12823,6 +16857,188 @@ extension BackupClientTypes.RestoreTestingSelectionForUpdate {
         try writer["ProtectedResourceConditions"].write(value.protectedResourceConditions, with: BackupClientTypes.ProtectedResourceConditions.write(value:to:))
         try writer["RestoreMetadataOverrides"].writeMap(value.restoreMetadataOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["ValidationWindowHours"].write(value.validationWindowHours)
+    }
+}
+
+extension BackupClientTypes.ScanAction {
+
+    static func write(value: BackupClientTypes.ScanAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MalwareScanner"].write(value.malwareScanner)
+        try writer["ScanMode"].write(value.scanMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanAction()
+        value.malwareScanner = try reader["MalwareScanner"].readIfPresent()
+        value.scanMode = try reader["ScanMode"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ScanJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanJob()
+        value.accountId = try reader["AccountId"].readIfPresent() ?? ""
+        value.backupVaultArn = try reader["BackupVaultArn"].readIfPresent() ?? ""
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent() ?? ""
+        value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.continuousScanEndTime = try reader["ContinuousScanEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.continuousScanStartTime = try reader["ContinuousScanStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["CreatedBy"].readIfPresent(with: BackupClientTypes.ScanJobCreator.read(from:))
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent() ?? ""
+        value.malwareScanner = try reader["MalwareScanner"].readIfPresent() ?? .sdkUnknown("")
+        value.recoveryPointArn = try reader["RecoveryPointArn"].readIfPresent() ?? ""
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.resourceName = try reader["ResourceName"].readIfPresent() ?? ""
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.scanBaseRecoveryPointArn = try reader["ScanBaseRecoveryPointArn"].readIfPresent()
+        value.scanId = try reader["ScanId"].readIfPresent()
+        value.scanJobId = try reader["ScanJobId"].readIfPresent() ?? ""
+        value.scanMode = try reader["ScanMode"].readIfPresent() ?? .sdkUnknown("")
+        value.scanResult = try reader["ScanResult"].readIfPresent(with: BackupClientTypes.ScanResultInfo.read(from:))
+        value.scannerRoleArn = try reader["ScannerRoleArn"].readIfPresent() ?? ""
+        value.state = try reader["State"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ScanJobCreator {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanJobCreator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanJobCreator()
+        value.backupPlanArn = try reader["BackupPlanArn"].readIfPresent() ?? ""
+        value.backupPlanId = try reader["BackupPlanId"].readIfPresent() ?? ""
+        value.backupPlanVersion = try reader["BackupPlanVersion"].readIfPresent() ?? ""
+        value.backupRuleId = try reader["BackupRuleId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BackupClientTypes.ScanJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanJobSummary()
+        value.region = try reader["Region"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.count = try reader["Count"].readIfPresent() ?? 0
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.malwareScanner = try reader["MalwareScanner"].readIfPresent()
+        value.scanResultStatus = try reader["ScanResultStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ScanResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanResult()
+        value.malwareScanner = try reader["MalwareScanner"].readIfPresent()
+        value.scanJobState = try reader["ScanJobState"].readIfPresent()
+        value.lastScanTimestamp = try reader["LastScanTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.findings = try reader["Findings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BackupClientTypes.ScanFinding>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BackupClientTypes.ScanResultInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanResultInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanResultInfo()
+        value.scanResultStatus = try reader["ScanResultStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BackupClientTypes.ScanSetting {
+
+    static func write(value: BackupClientTypes.ScanSetting?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MalwareScanner"].write(value.malwareScanner)
+        try writer["ResourceTypes"].writeList(value.resourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ScannerRoleArn"].write(value.scannerRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScanSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScanSetting()
+        value.malwareScanner = try reader["MalwareScanner"].readIfPresent()
+        value.resourceTypes = try reader["ResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scannerRoleArn = try reader["ScannerRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.ScheduledPlanExecutionMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.ScheduledPlanExecutionMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.ScheduledPlanExecutionMember()
+        value.executionTime = try reader["ExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.ruleId = try reader["RuleId"].readIfPresent()
+        value.ruleExecutionType = try reader["RuleExecutionType"].readIfPresent()
+        return value
+    }
+}
+
+extension BackupClientTypes.TieringConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.TieringConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.TieringConfiguration()
+        value.tieringConfigurationName = try reader["TieringConfigurationName"].readIfPresent() ?? ""
+        value.tieringConfigurationArn = try reader["TieringConfigurationArn"].readIfPresent()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent() ?? ""
+        value.resourceSelection = try reader["ResourceSelection"].readListIfPresent(memberReadingClosure: BackupClientTypes.ResourceSelection.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.creatorRequestId = try reader["CreatorRequestId"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension BackupClientTypes.TieringConfigurationInputForCreate {
+
+    static func write(value: BackupClientTypes.TieringConfigurationInputForCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackupVaultName"].write(value.backupVaultName)
+        try writer["ResourceSelection"].writeList(value.resourceSelection, memberWritingClosure: BackupClientTypes.ResourceSelection.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TieringConfigurationName"].write(value.tieringConfigurationName)
+    }
+}
+
+extension BackupClientTypes.TieringConfigurationInputForUpdate {
+
+    static func write(value: BackupClientTypes.TieringConfigurationInputForUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackupVaultName"].write(value.backupVaultName)
+        try writer["ResourceSelection"].writeList(value.resourceSelection, memberWritingClosure: BackupClientTypes.ResourceSelection.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BackupClientTypes.TieringConfigurationsListMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BackupClientTypes.TieringConfigurationsListMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BackupClientTypes.TieringConfigurationsListMember()
+        value.tieringConfigurationArn = try reader["TieringConfigurationArn"].readIfPresent()
+        value.tieringConfigurationName = try reader["TieringConfigurationName"].readIfPresent()
+        value.backupVaultName = try reader["BackupVaultName"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
     }
 }
 

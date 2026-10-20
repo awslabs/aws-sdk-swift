@@ -23,12 +23,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
+
+public struct DeleteAdConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
 
 public struct DeleteChannelOutput: Swift.Sendable {
 
@@ -55,12 +60,28 @@ public struct PutMetadataOutput: Swift.Sendable {
     public init() { }
 }
 
-///
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// User does not have sufficient access to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// User does not have sufficient access to perform this action.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -68,15 +89,244 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
+    }
+}
+
+extension IvsClientTypes {
+
+    /// Object specifying a configuration for integration with an AWS Elemental MediaTailor (EMT).
+    public struct MediaTailorPlaybackConfiguration: Swift.Sendable {
+        /// ARN of the customer-created EMT PlaybackConfiguration resource in the same region and account.
+        public var playbackConfigurationArn: Swift.String?
+
+        public init(
+            playbackConfigurationArn: Swift.String? = nil
+        ) {
+            self.playbackConfigurationArn = playbackConfigurationArn
+        }
+    }
+}
+
+extension IvsClientTypes {
+
+    /// Configuration for the post-roll ad break to use for this ad configuration.
+    public struct PostRollConfiguration: Swift.Sendable {
+        /// Duration of the post-roll ad break, in seconds.
+        /// This member is required.
+        public var durationSeconds: Swift.Int?
+        /// Whether the post-roll ad configuration is enabled.
+        /// This member is required.
+        public var enabled: Swift.Bool
+
+        public init(
+            durationSeconds: Swift.Int? = nil,
+            enabled: Swift.Bool = false
+        ) {
+            self.durationSeconds = durationSeconds
+            self.enabled = enabled
+        }
+    }
+}
+
+extension IvsClientTypes {
+
+    /// Object specifying a configuration for a server-side advertising insertion (which can be triggered with the operation).
+    public struct AdConfiguration: Swift.Sendable {
+        /// Ad configuration ARN.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// List of integration configurations with MediaTailor resources. The first item in the list is the default playback configuration used for the ad configuration. To select a different configuration per viewing session, see [Generate and Sign IVS Playback Tokens](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/private-channels-generate-tokens.html).
+        /// This member is required.
+        public var mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]?
+        /// Ad configuration name. Defaults to “”.
+        public var name: Swift.String?
+        /// Configuration for the post-roll ad break to use for this ad configuration.
+        public var postRollConfiguration: IvsClientTypes.PostRollConfiguration?
+        /// Tags attached to the resource. Array of 1-50 maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            arn: Swift.String? = nil,
+            mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]? = nil,
+            name: Swift.String? = nil,
+            postRollConfiguration: IvsClientTypes.PostRollConfiguration? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.arn = arn
+            self.mediaTailorPlaybackConfigurations = mediaTailorPlaybackConfigurations
+            self.name = name
+            self.postRollConfiguration = postRollConfiguration
+            self.tags = tags
+        }
+    }
+}
+
+extension IvsClientTypes {
+
+    /// Summary information about an ad configuration.
+    public struct AdConfigurationSummary: Swift.Sendable {
+        /// Ad configuration ARN.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// List of integration configurations with MediaTailor resources. The first item in the list is the default playback configuration used for the ad configuration. To select a different configuration per viewing session, see [Generate and Sign IVS Playback Tokens](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/private-channels-generate-tokens.html).
+        /// This member is required.
+        public var mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]?
+        /// Ad configuration name. Defaults to “”.
+        public var name: Swift.String?
+        /// Configuration for the post-roll ad break to use for this ad configuration.
+        public var postRollConfiguration: IvsClientTypes.PostRollConfiguration?
+        /// Tags attached to the resource. Array of 1-50 maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            arn: Swift.String? = nil,
+            mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]? = nil,
+            name: Swift.String? = nil,
+            postRollConfiguration: IvsClientTypes.PostRollConfiguration? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.arn = arn
+            self.mediaTailorPlaybackConfigurations = mediaTailorPlaybackConfigurations
+            self.name = name
+            self.postRollConfiguration = postRollConfiguration
+            self.tags = tags
+        }
+    }
+}
+
+/// The service is temporarily unavailable.
+public struct ServiceUnavailable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
+        /// The service is temporarily unavailable.
+        public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceUnavailable" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
+        self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
+    }
+}
+
+/// The input fails to satisfy the constraints specified by an Amazon Web Services service.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
+        /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
+        public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
+        self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
@@ -87,9 +337,37 @@ public struct BatchGetChannelInput: Swift.Sendable {
 
     public init(
         arns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arns = arns
+    }
+}
+
+extension IvsClientTypes {
+
+    public enum ContainerFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fragmentedmp4
+        case ts
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContainerFormat] {
+            return [
+                .fragmentedmp4,
+                .ts
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fragmentedmp4: return "FRAGMENTED_MP4"
+            case .ts: return "TS"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -118,6 +396,90 @@ extension IvsClientTypes {
             case .normallatency: return "NORMAL"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension IvsClientTypes {
+
+    public enum MultitrackMaximumResolution: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fullHd
+        case hd
+        case sd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultitrackMaximumResolution] {
+            return [
+                .fullHd,
+                .hd,
+                .sd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fullHd: return "FULL_HD"
+            case .hd: return "HD"
+            case .sd: return "SD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IvsClientTypes {
+
+    public enum MultitrackPolicy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allow
+        case require
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultitrackPolicy] {
+            return [
+                .allow,
+                .require
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allow: return "ALLOW"
+            case .require: return "REQUIRE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IvsClientTypes {
+
+    /// A complex type that specifies multitrack input configuration.
+    public struct MultitrackInputConfiguration: Swift.Sendable {
+        /// Indicates whether multitrack input is enabled. Can be set to true only if channel type is STANDARD. Setting enabled to true with any other channel type will cause an exception. If true, then policy, maximumResolution, and containerFormat are required, and containerFormat must be set to FRAGMENTED_MP4. Default: false.
+        public var enabled: Swift.Bool
+        /// Maximum resolution for multitrack input. Required if enabled is true.
+        public var maximumResolution: IvsClientTypes.MultitrackMaximumResolution?
+        /// Indicates whether multitrack input is allowed or required. Required if enabled is true.
+        public var policy: IvsClientTypes.MultitrackPolicy?
+
+        public init(
+            enabled: Swift.Bool = false,
+            maximumResolution: IvsClientTypes.MultitrackMaximumResolution? = nil,
+            policy: IvsClientTypes.MultitrackPolicy? = nil
+        ) {
+            self.enabled = enabled
+            self.maximumResolution = maximumResolution
+            self.policy = policy
         }
     }
 }
@@ -163,8 +525,7 @@ extension IvsClientTypes {
         public init(
             endpoint: Swift.String? = nil,
             passphrase: Swift.String? = nil
-        )
-        {
+        ) {
             self.endpoint = endpoint
             self.passphrase = passphrase
         }
@@ -215,16 +576,22 @@ extension IvsClientTypes {
 
     /// Object specifying a channel.
     public struct Channel: Swift.Sendable {
+        /// ARN of the ad configuration associated with the channel.
+        public var adConfigurationArn: Swift.String?
         /// Channel ARN.
         public var arn: Swift.String?
         /// Whether the channel is private (enabled for playback authorization). Default: false.
         public var authorized: Swift.Bool
+        /// Indicates which content-packaging format is used (MPEG-TS or fMP4). If multitrackInputConfiguration is specified and enabled is true, then containerFormat is required and must be set to FRAGMENTED_MP4. Otherwise, containerFormat may be set to TS or FRAGMENTED_MP4. Default: TS.
+        public var containerFormat: IvsClientTypes.ContainerFormat?
         /// Channel ingest endpoint, part of the definition of an ingest server, used when you set up streaming software.
         public var ingestEndpoint: Swift.String?
         /// Whether the channel allows insecure RTMP ingest. Default: false.
         public var insecureIngest: Swift.Bool
         /// Channel latency mode. Use NORMAL to broadcast and deliver live video up to Full HD. Use LOW for near-real-time interaction with viewers. Default: LOW.
         public var latencyMode: IvsClientTypes.ChannelLatencyMode?
+        /// Object specifying multitrack input configuration. Default: no multitrack input configuration is specified.
+        public var multitrackInputConfiguration: IvsClientTypes.MultitrackInputConfiguration?
         /// Channel name.
         public var name: Swift.String?
         /// Playback-restriction-policy ARN. A valid ARN value here both specifies the ARN and enables playback restriction. Default: "" (empty string, no playback restriction policy is applied).
@@ -239,15 +606,18 @@ extension IvsClientTypes {
         public var srt: IvsClientTypes.Srt?
         /// Tags attached to the resource. Array of 1-50 maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
         public var tags: [Swift.String: Swift.String]?
-        /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyAPIReference/channel-types.html).
+        /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/channel-types.html).
         public var type: IvsClientTypes.ChannelType?
 
         public init(
+            adConfigurationArn: Swift.String? = nil,
             arn: Swift.String? = nil,
             authorized: Swift.Bool = false,
+            containerFormat: IvsClientTypes.ContainerFormat? = nil,
             ingestEndpoint: Swift.String? = nil,
             insecureIngest: Swift.Bool = false,
             latencyMode: IvsClientTypes.ChannelLatencyMode? = nil,
+            multitrackInputConfiguration: IvsClientTypes.MultitrackInputConfiguration? = nil,
             name: Swift.String? = nil,
             playbackRestrictionPolicyArn: Swift.String? = nil,
             playbackUrl: Swift.String? = nil,
@@ -256,13 +626,15 @@ extension IvsClientTypes {
             srt: IvsClientTypes.Srt? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: IvsClientTypes.ChannelType? = nil
-        )
-        {
+        ) {
+            self.adConfigurationArn = adConfigurationArn
             self.arn = arn
             self.authorized = authorized
+            self.containerFormat = containerFormat
             self.ingestEndpoint = ingestEndpoint
             self.insecureIngest = insecureIngest
             self.latencyMode = latencyMode
+            self.multitrackInputConfiguration = multitrackInputConfiguration
             self.name = name
             self.playbackRestrictionPolicyArn = playbackRestrictionPolicyArn
             self.playbackUrl = playbackUrl
@@ -290,8 +662,7 @@ extension IvsClientTypes {
             arn: Swift.String? = nil,
             code: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.code = code
             self.message = message
@@ -300,18 +671,45 @@ extension IvsClientTypes {
 }
 
 public struct BatchGetChannelOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
     ///
     public var channels: [IvsClientTypes.Channel]?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
     /// Each error object is related to a specific ARN in the request.
     public var errors: [IvsClientTypes.BatchError]?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
 
     public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
         channels: [IvsClientTypes.Channel]? = nil,
-        errors: [IvsClientTypes.BatchError]? = nil
-    )
-    {
+        contentSecurityPolicy: Swift.String? = nil,
+        errors: [IvsClientTypes.BatchError]? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
         self.channels = channels
+        self.contentSecurityPolicy = contentSecurityPolicy
         self.errors = errors
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
     }
 }
 
@@ -322,8 +720,7 @@ public struct BatchGetStreamKeyInput: Swift.Sendable {
 
     public init(
         arns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arns = arns
     }
 }
@@ -346,8 +743,7 @@ extension IvsClientTypes {
             channelArn: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.channelArn = channelArn
             self.tags = tags
@@ -362,27 +758,70 @@ extension IvsClientTypes.StreamKey: Swift.CustomDebugStringConvertible {
 }
 
 public struct BatchGetStreamKeyOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
     ///
     public var errors: [IvsClientTypes.BatchError]?
     ///
     public var streamKeys: [IvsClientTypes.StreamKey]?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
 
     public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
         errors: [IvsClientTypes.BatchError]? = nil,
-        streamKeys: [IvsClientTypes.StreamKey]? = nil
-    )
-    {
+        streamKeys: [IvsClientTypes.StreamKey]? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
+        self.contentSecurityPolicy = contentSecurityPolicy
         self.errors = errors
         self.streamKeys = streamKeys
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct PendingVerification: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Your account is pending verification.
+public struct PendingVerification: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Your account is pending verification.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -390,24 +829,55 @@ public struct PendingVerification: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Request was denied due to request throttling.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Request was denied due to request throttling.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -415,40 +885,30 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
-    }
-}
-
-///
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-        public internal(set) var exceptionMessage: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ValidationException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
-        self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
@@ -469,8 +929,7 @@ extension IvsClientTypes {
             channelArn: Swift.String? = nil,
             viewerId: Swift.String? = nil,
             viewerSessionVersionsLessThanOrEqualTo: Swift.Int = 0
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.viewerId = viewerId
             self.viewerSessionVersionsLessThanOrEqualTo = viewerSessionVersionsLessThanOrEqualTo
@@ -485,8 +944,7 @@ public struct BatchStartViewerSessionRevocationInput: Swift.Sendable {
 
     public init(
         viewerSessions: [IvsClientTypes.BatchStartViewerSessionRevocationViewerSession]? = nil
-    )
-    {
+    ) {
         self.viewerSessions = viewerSessions
     }
 }
@@ -511,8 +969,7 @@ extension IvsClientTypes {
             code: Swift.String? = nil,
             message: Swift.String? = nil,
             viewerId: Swift.String? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.code = code
             self.message = message
@@ -522,23 +979,178 @@ extension IvsClientTypes {
 }
 
 public struct BatchStartViewerSessionRevocationOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
     /// Each error object is related to a specific channelArn and viewerId pair in the request.
     public var errors: [IvsClientTypes.BatchStartViewerSessionRevocationError]?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
 
     public init(
-        errors: [IvsClientTypes.BatchStartViewerSessionRevocationError]? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        errors: [IvsClientTypes.BatchStartViewerSessionRevocationError]? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
+        self.contentSecurityPolicy = contentSecurityPolicy
         self.errors = errors
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Updating or deleting a resource can cause an inconsistent state.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
+        /// Updating or deleting a resource can cause an inconsistent state.
+        public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
+        self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
+    }
+}
+
+/// Unexpected error during processing of request.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
+        /// Unexpected error during processing of request.
+        public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InternalServerException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
+        self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
+    }
+}
+
+/// Request references a resource which does not exist.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Request references a resource which does not exist.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -546,24 +1158,55 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Request would cause a service quota to be exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Request would cause a service quota to be exceeded.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -571,25 +1214,82 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
+    }
+}
+
+public struct CreateAdConfigurationInput: Swift.Sendable {
+    /// List of integration configurations with MediaTailor resources. The first item in the list is the default playback configuration used for the ad configuration. To select a different configuration per viewing session, see [Generate and Sign IVS Playback Tokens](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/private-channels-generate-tokens.html).
+    /// This member is required.
+    public var mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]?
+    /// Ad configuration name. Defaults to “”.
+    public var name: Swift.String?
+    /// Configuration for the post-roll ad break to use for this ad configuration. Default: disabled (enabled set to false, durationSeconds set to 15).
+    public var postRollConfiguration: IvsClientTypes.PostRollConfiguration?
+    /// Array of 1-50 maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]? = nil,
+        name: Swift.String? = nil,
+        postRollConfiguration: IvsClientTypes.PostRollConfiguration? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.mediaTailorPlaybackConfigurations = mediaTailorPlaybackConfigurations
+        self.name = name
+        self.postRollConfiguration = postRollConfiguration
+        self.tags = tags
+    }
+}
+
+public struct CreateAdConfigurationOutput: Swift.Sendable {
+    ///
+    /// This member is required.
+    public var adConfiguration: IvsClientTypes.AdConfiguration?
+
+    public init(
+        adConfiguration: IvsClientTypes.AdConfiguration? = nil
+    ) {
+        self.adConfiguration = adConfiguration
     }
 }
 
 public struct CreateChannelInput: Swift.Sendable {
+    /// ARN of the ad configuration associated with the channel.
+    public var adConfigurationArn: Swift.String?
     /// Whether the channel is private (enabled for playback authorization). Default: false.
     public var authorized: Swift.Bool
+    /// Indicates which content-packaging format is used (MPEG-TS or fMP4). If multitrackInputConfiguration is specified and enabled is true, then containerFormat is required and must be set to FRAGMENTED_MP4. Otherwise, containerFormat may be set to TS or FRAGMENTED_MP4. Default: TS.
+    public var containerFormat: IvsClientTypes.ContainerFormat?
     /// Whether the channel allows insecure RTMP and SRT ingest. Default: false.
     public var insecureIngest: Swift.Bool
     /// Channel latency mode. Use NORMAL to broadcast and deliver live video up to Full HD. Use LOW for near-real-time interaction with viewers. Default: LOW.
     public var latencyMode: IvsClientTypes.ChannelLatencyMode?
+    /// Object specifying multitrack input configuration. Default: no multitrack input configuration is specified.
+    public var multitrackInputConfiguration: IvsClientTypes.MultitrackInputConfiguration?
     /// Channel name.
     public var name: Swift.String?
     /// Playback-restriction-policy ARN. A valid ARN value here both specifies the ARN and enables playback restriction. Default: "" (empty string, no playback restriction policy is applied).
@@ -600,24 +1300,29 @@ public struct CreateChannelInput: Swift.Sendable {
     public var recordingConfigurationArn: Swift.String?
     /// Array of 1-50 maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
     public var tags: [Swift.String: Swift.String]?
-    /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyAPIReference/channel-types.html).
+    /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/channel-types.html).
     public var type: IvsClientTypes.ChannelType?
 
     public init(
+        adConfigurationArn: Swift.String? = nil,
         authorized: Swift.Bool = false,
+        containerFormat: IvsClientTypes.ContainerFormat? = nil,
         insecureIngest: Swift.Bool = false,
         latencyMode: IvsClientTypes.ChannelLatencyMode? = nil,
+        multitrackInputConfiguration: IvsClientTypes.MultitrackInputConfiguration? = nil,
         name: Swift.String? = nil,
         playbackRestrictionPolicyArn: Swift.String? = nil,
         preset: IvsClientTypes.TranscodePreset? = nil,
         recordingConfigurationArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: IvsClientTypes.ChannelType? = nil
-    )
-    {
+    ) {
+        self.adConfigurationArn = adConfigurationArn
         self.authorized = authorized
+        self.containerFormat = containerFormat
         self.insecureIngest = insecureIngest
         self.latencyMode = latencyMode
+        self.multitrackInputConfiguration = multitrackInputConfiguration
         self.name = name
         self.playbackRestrictionPolicyArn = playbackRestrictionPolicyArn
         self.preset = preset
@@ -636,8 +1341,7 @@ public struct CreateChannelOutput: Swift.Sendable {
     public init(
         channel: IvsClientTypes.Channel? = nil,
         streamKey: IvsClientTypes.StreamKey? = nil
-    )
-    {
+    ) {
         self.channel = channel
         self.streamKey = streamKey
     }
@@ -661,8 +1365,7 @@ public struct CreatePlaybackRestrictionPolicyInput: Swift.Sendable {
         enableStrictOriginEnforcement: Swift.Bool? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.allowedCountries = allowedCountries
         self.allowedOrigins = allowedOrigins
         self.enableStrictOriginEnforcement = enableStrictOriginEnforcement
@@ -698,8 +1401,7 @@ extension IvsClientTypes {
             enableStrictOriginEnforcement: Swift.Bool? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowedCountries = allowedCountries
             self.allowedOrigins = allowedOrigins
             self.arn = arn
@@ -716,59 +1418,8 @@ public struct CreatePlaybackRestrictionPolicyOutput: Swift.Sendable {
 
     public init(
         playbackRestrictionPolicy: IvsClientTypes.PlaybackRestrictionPolicy? = nil
-    )
-    {
+    ) {
         self.playbackRestrictionPolicy = playbackRestrictionPolicy
-    }
-}
-
-///
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// Updating or deleting a resource can cause an inconsistent state.
-        public internal(set) var exceptionMessage: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
-        self.properties.exceptionMessage = exceptionMessage
-    }
-}
-
-///
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// Unexpected error during processing of request.
-        public internal(set) var exceptionMessage: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InternalServerException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
-        self.properties.exceptionMessage = exceptionMessage
     }
 }
 
@@ -782,8 +1433,7 @@ extension IvsClientTypes {
 
         public init(
             bucketName: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
         }
     }
@@ -798,8 +1448,7 @@ extension IvsClientTypes {
 
         public init(
             s3: IvsClientTypes.S3DestinationConfiguration? = nil
-        )
-        {
+        ) {
             self.s3 = s3
         }
     }
@@ -884,8 +1533,7 @@ extension IvsClientTypes {
         public init(
             renditionSelection: IvsClientTypes.RenditionConfigurationRenditionSelection? = nil,
             renditions: [IvsClientTypes.RenditionConfigurationRendition]? = nil
-        )
-        {
+        ) {
             self.renditionSelection = renditionSelection
             self.renditions = renditions
         }
@@ -995,7 +1643,7 @@ extension IvsClientTypes {
         public var resolution: IvsClientTypes.ThumbnailConfigurationResolution?
         /// Indicates the format in which thumbnails are recorded. SEQUENTIAL records all generated thumbnails in a serial manner, to the media/thumbnails directory. LATEST saves the latest thumbnail in media/latest_thumbnail/thumb.jpg and overwrites it at the interval specified by targetIntervalSeconds. You can enable both SEQUENTIAL and LATEST. Default: SEQUENTIAL.
         public var storage: [IvsClientTypes.ThumbnailConfigurationStorage]?
-        /// The targeted thumbnail-generation interval in seconds. This is configurable (and required) only if recordingMode is INTERVAL. Default: 60. Important: For the BASIC channel type, setting a value for targetIntervalSeconds does not guarantee that thumbnails are generated at the specified interval. For thumbnails to be generated at the targetIntervalSeconds interval, the IDR/Keyframe value for the input video must be less than the targetIntervalSeconds value. See [ Amazon IVS Streaming Configuration](https://docs.aws.amazon.com/ivs/latest/userguide/streaming-config.html) for information on setting IDR/Keyframe to the recommended value in video-encoder settings.
+        /// The targeted thumbnail-generation interval in seconds. This is configurable (and required) only if recordingMode is INTERVAL. Default: 60. Important: For the BASIC channel type, or the STANDARD channel type with multitrack input, setting a value for targetIntervalSeconds does not guarantee that thumbnails are generated at the specified interval. For thumbnails to be generated at the targetIntervalSeconds interval, the IDR/Keyframe value for the input video must be less than the targetIntervalSeconds value. See [ Amazon IVS Streaming Configuration](https://docs.aws.amazon.com/ivs/latest/userguide/streaming-config.html) for information on setting IDR/Keyframe to the recommended value in video-encoder settings.
         public var targetIntervalSeconds: Swift.Int?
 
         public init(
@@ -1003,8 +1651,7 @@ extension IvsClientTypes {
             resolution: IvsClientTypes.ThumbnailConfigurationResolution? = nil,
             storage: [IvsClientTypes.ThumbnailConfigurationStorage]? = nil,
             targetIntervalSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.recordingMode = recordingMode
             self.resolution = resolution
             self.storage = storage
@@ -1035,8 +1682,7 @@ public struct CreateRecordingConfigurationInput: Swift.Sendable {
         renditionConfiguration: IvsClientTypes.RenditionConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         thumbnailConfiguration: IvsClientTypes.ThumbnailConfiguration? = nil
-    )
-    {
+    ) {
         self.destinationConfiguration = destinationConfiguration
         self.name = name
         self.recordingReconnectWindowSeconds = recordingReconnectWindowSeconds
@@ -1111,8 +1757,7 @@ extension IvsClientTypes {
             state: IvsClientTypes.RecordingConfigurationState? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             thumbnailConfiguration: IvsClientTypes.ThumbnailConfiguration? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.destinationConfiguration = destinationConfiguration
             self.name = name
@@ -1131,8 +1776,7 @@ public struct CreateRecordingConfigurationOutput: Swift.Sendable {
 
     public init(
         recordingConfiguration: IvsClientTypes.RecordingConfiguration? = nil
-    )
-    {
+    ) {
         self.recordingConfiguration = recordingConfiguration
     }
 }
@@ -1147,8 +1791,7 @@ public struct CreateStreamKeyInput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.tags = tags
     }
@@ -1160,9 +1803,20 @@ public struct CreateStreamKeyOutput: Swift.Sendable {
 
     public init(
         streamKey: IvsClientTypes.StreamKey? = nil
-    )
-    {
+    ) {
         self.streamKey = streamKey
+    }
+}
+
+public struct DeleteAdConfigurationInput: Swift.Sendable {
+    /// ARN of the ad configuration to be deleted.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
     }
 }
 
@@ -1173,8 +1827,7 @@ public struct DeleteChannelInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1186,8 +1839,7 @@ public struct DeletePlaybackKeyPairInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1204,8 +1856,7 @@ public struct DeletePlaybackRestrictionPolicyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1217,8 +1868,7 @@ public struct DeleteRecordingConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1230,9 +1880,31 @@ public struct DeleteStreamKeyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
+    }
+}
+
+public struct GetAdConfigurationInput: Swift.Sendable {
+    /// ARN of the ad configuration to be retrieved.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
+    }
+}
+
+public struct GetAdConfigurationOutput: Swift.Sendable {
+    ///
+    public var adConfiguration: IvsClientTypes.AdConfiguration?
+
+    public init(
+        adConfiguration: IvsClientTypes.AdConfiguration? = nil
+    ) {
+        self.adConfiguration = adConfiguration
     }
 }
 
@@ -1243,8 +1915,7 @@ public struct GetChannelInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1255,8 +1926,7 @@ public struct GetChannelOutput: Swift.Sendable {
 
     public init(
         channel: IvsClientTypes.Channel? = nil
-    )
-    {
+    ) {
         self.channel = channel
     }
 }
@@ -1268,8 +1938,7 @@ public struct GetPlaybackKeyPairInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1292,8 +1961,7 @@ extension IvsClientTypes {
             fingerprint: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.fingerprint = fingerprint
             self.name = name
@@ -1308,8 +1976,7 @@ public struct GetPlaybackKeyPairOutput: Swift.Sendable {
 
     public init(
         keyPair: IvsClientTypes.PlaybackKeyPair? = nil
-    )
-    {
+    ) {
         self.keyPair = keyPair
     }
 }
@@ -1321,8 +1988,7 @@ public struct GetPlaybackRestrictionPolicyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1333,8 +1999,7 @@ public struct GetPlaybackRestrictionPolicyOutput: Swift.Sendable {
 
     public init(
         playbackRestrictionPolicy: IvsClientTypes.PlaybackRestrictionPolicy? = nil
-    )
-    {
+    ) {
         self.playbackRestrictionPolicy = playbackRestrictionPolicy
     }
 }
@@ -1346,8 +2011,7 @@ public struct GetRecordingConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1358,18 +2022,33 @@ public struct GetRecordingConfigurationOutput: Swift.Sendable {
 
     public init(
         recordingConfiguration: IvsClientTypes.RecordingConfiguration? = nil
-    )
-    {
+    ) {
         self.recordingConfiguration = recordingConfiguration
     }
 }
 
-///
-public struct ChannelNotBroadcasting: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The stream is offline for the given channel ARN.
+public struct ChannelNotBroadcasting: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// The stream is offline for the given channel ARN.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -1377,15 +2056,30 @@ public struct ChannelNotBroadcasting: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
@@ -1396,8 +2090,7 @@ public struct GetStreamInput: Swift.Sendable {
 
     public init(
         channelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
     }
 }
@@ -1490,8 +2183,7 @@ extension IvsClientTypes {
             state: IvsClientTypes.StreamState? = nil,
             streamId: Swift.String? = nil,
             viewerCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.health = health
             self.playbackUrl = playbackUrl
@@ -1509,8 +2201,7 @@ public struct GetStreamOutput: Swift.Sendable {
 
     public init(
         stream: IvsClientTypes.Stream? = nil
-    )
-    {
+    ) {
         self.stream = stream
     }
 }
@@ -1522,8 +2213,7 @@ public struct GetStreamKeyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1534,8 +2224,7 @@ public struct GetStreamKeyOutput: Swift.Sendable {
 
     public init(
         streamKey: IvsClientTypes.StreamKey? = nil
-    )
-    {
+    ) {
         self.streamKey = streamKey
     }
 }
@@ -1550,8 +2239,7 @@ public struct GetStreamSessionInput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         streamId: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.streamId = streamId
     }
@@ -1559,7 +2247,7 @@ public struct GetStreamSessionInput: Swift.Sendable {
 
 extension IvsClientTypes {
 
-    /// Object specifying a stream’s audio configuration, as set up by the broadcaster (usually in an encoder). This is part of the [IngestConfiguration] object and used for monitoring stream health.
+    /// Object specifying a stream’s audio configuration, as set up by the broadcaster (usually in an encoder). This is part of the [IngestConfigurations] object and the deprecated [IngestConfiguration] object. It is used for monitoring stream health.
     public struct AudioConfiguration: Swift.Sendable {
         /// Number of audio channels.
         public var channels: Swift.Int
@@ -1569,38 +2257,47 @@ extension IvsClientTypes {
         public var sampleRate: Swift.Int
         /// The expected ingest bitrate (bits per second). This is configured in the encoder.
         public var targetBitrate: Swift.Int
+        /// Name of the audio track (if the stream has an audio track). If multitrack is not enabled, this is Track0 (the sole track).
+        public var track: Swift.String?
 
         public init(
             channels: Swift.Int = 0,
             codec: Swift.String? = nil,
             sampleRate: Swift.Int = 0,
-            targetBitrate: Swift.Int = 0
-        )
-        {
+            targetBitrate: Swift.Int = 0,
+            track: Swift.String? = nil
+        ) {
             self.channels = channels
             self.codec = codec
             self.sampleRate = sampleRate
             self.targetBitrate = targetBitrate
+            self.track = track
         }
     }
 }
 
 extension IvsClientTypes {
 
-    /// Object specifying a stream’s video configuration, as set up by the broadcaster (usually in an encoder). This is part of the [IngestConfiguration] object and used for monitoring stream health.
+    /// Object specifying a stream’s video configuration, as set up by the broadcaster (usually in an encoder). This is part of the [IngestConfigurations] object and the deprecated [IngestConfiguration] object. It is used for monitoring stream health.
     public struct VideoConfiguration: Swift.Sendable {
-        /// Indicates the degree of required decoder performance for a profile. Normally this is set automatically by the encoder. For details, see the H.264 specification.
+        /// (Deprecated) Indicates the degree of required decoder performance for a profile. Normally this is set automatically by the encoder. For details, see the H.264 specification. This is populated only when VideoConfiguration is part of the deprecated IngestConfiguration; otherwise, this is an empty string.
         public var avcLevel: Swift.String?
-        /// Indicates to the decoder the requirements for decoding the stream. For definitions of the valid values, see the H.264 specification.
+        /// (Deprecated) Indicates to the decoder the requirements for decoding the stream. For definitions of the valid values, see the H.264 specification. This is populated only when VideoConfiguration is part of the deprecated IngestConfiguration; otherwise, this is an empty string.
         public var avcProfile: Swift.String?
         /// Codec used for the video encoding.
         public var codec: Swift.String?
         /// Software or hardware used to encode the video.
         public var encoder: Swift.String?
+        /// Indicates the degree of required decoder performance for a profile. Normally this is set automatically by the encoder. When an AVC codec is used, this field has the same value as avcLevel.
+        public var level: Swift.String?
+        /// Indicates to the decoder the requirements for decoding the stream. When an AVC codec is used, this field has the same value as avcProfile.
+        public var profile: Swift.String?
         /// The expected ingest bitrate (bits per second). This is configured in the encoder.
         public var targetBitrate: Swift.Int
         /// The expected ingest framerate. This is configured in the encoder.
         public var targetFramerate: Swift.Int
+        /// Name of the video track. If multitrack is not enabled, this is Track0 (the sole track).
+        public var track: Swift.String?
         /// Video-resolution height in pixels.
         public var videoHeight: Swift.Int
         /// Video-resolution width in pixels.
@@ -1611,18 +2308,23 @@ extension IvsClientTypes {
             avcProfile: Swift.String? = nil,
             codec: Swift.String? = nil,
             encoder: Swift.String? = nil,
+            level: Swift.String? = nil,
+            profile: Swift.String? = nil,
             targetBitrate: Swift.Int = 0,
             targetFramerate: Swift.Int = 0,
+            track: Swift.String? = nil,
             videoHeight: Swift.Int = 0,
             videoWidth: Swift.Int = 0
-        )
-        {
+        ) {
             self.avcLevel = avcLevel
             self.avcProfile = avcProfile
             self.codec = codec
             self.encoder = encoder
+            self.level = level
+            self.profile = profile
             self.targetBitrate = targetBitrate
             self.targetFramerate = targetFramerate
+            self.track = track
             self.videoHeight = videoHeight
             self.videoWidth = videoWidth
         }
@@ -1631,7 +2333,7 @@ extension IvsClientTypes {
 
 extension IvsClientTypes {
 
-    /// Object specifying the ingest configuration set up by the broadcaster, usually in an encoder.
+    /// Object specifying the ingest configuration set up by the broadcaster, usually in an encoder. Note: IngestConfiguration is deprecated in favor of [IngestConfigurations] but retained to ensure backward compatibility. If multitrack is not enabled, IngestConfiguration and IngestConfigurations contain the same data, namely information about Track0 (the sole track). If multitrack is enabled, IngestConfiguration contains data for only the first track (Track0) and IngestConfigurations contains data for all tracks.
     public struct IngestConfiguration: Swift.Sendable {
         /// Encoder settings for audio.
         public var audio: IvsClientTypes.AudioConfiguration?
@@ -1641,8 +2343,7 @@ extension IvsClientTypes {
         public init(
             audio: IvsClientTypes.AudioConfiguration? = nil,
             video: IvsClientTypes.VideoConfiguration? = nil
-        )
-        {
+        ) {
             self.audio = audio
             self.video = video
         }
@@ -1651,15 +2352,46 @@ extension IvsClientTypes {
 
 extension IvsClientTypes {
 
+    /// Object specifying the ingest configuration set up by the broadcaster, usually in an encoder. Note: Use IngestConfigurations instead of [IngestConfiguration] (which is deprecated). If multitrack is not enabled, IngestConfiguration and IngestConfigurations contain the same data, namely information about Track0 (the sole track). If multitrack is enabled, IngestConfiguration contains data for only the first track (Track0) and IngestConfigurations contains data for all tracks.
+    public struct IngestConfigurations: Swift.Sendable {
+        /// Encoder settings for audio.
+        /// This member is required.
+        public var audioConfigurations: [IvsClientTypes.AudioConfiguration]?
+        /// Encoder settings for video
+        /// This member is required.
+        public var videoConfigurations: [IvsClientTypes.VideoConfiguration]?
+
+        public init(
+            audioConfigurations: [IvsClientTypes.AudioConfiguration]? = nil,
+            videoConfigurations: [IvsClientTypes.VideoConfiguration]? = nil
+        ) {
+            self.audioConfigurations = audioConfigurations
+            self.videoConfigurations = videoConfigurations
+        }
+    }
+}
+
+extension IvsClientTypes {
+
     /// Object specifying a stream’s events. For a list of events, see [Using Amazon EventBridge with Amazon IVS](https://docs.aws.amazon.com/ivs/latest/userguide/eventbridge.html).
     public struct StreamEvent: Swift.Sendable {
-        /// Provides additional details about the stream event. There are several values; note that the long descriptions are provided in the IVS console but not delivered through the IVS API or EventBridge:
+        /// Provides additional details about the stream event. There are several values; the long descriptions are provided in the IVS console but not delivered through the IVS API or EventBridge. Multitrack-related codes are used only for certain Session Ended events.
+        ///
+        /// * MultitrackInputNotAllowed — The broadcast client attempted to connect with multitrack input, but multitrack input was not enabled on the channel. Check your broadcast software settings or set MultitrackInputConfiguration.Policy to ALLOW or REQUIRE.
+        ///
+        /// * MultitrackInputRequired — The broadcast client attempted to connect with single-track video, but multitrack input is required on this channel. Enable multitrack video in your broadcast software or configure the channel’s MultitrackInputConfiguration.Policy to ALLOW.
+        ///
+        /// * InvalidGetClientConfigurationStreamKey — The broadcast client attempted to connect with an invalid, expired, or corrupt stream key.
+        ///
+        /// * GetClientConfigurationStreamKeyRequired — The broadcast client attempted to stream multitrack video without providing an authenticated stream key from GetClientConfiguration.
+        ///
+        /// * InvalidMultitrackInputTrackCount — The multitrack input stream contained an invalid number of tracks.
+        ///
+        /// * InvalidMultitrackInputVideoTrackMediaProperties — The multitrack input stream contained one or more tracks with an invalid codec, resolution, bitrate, or framerate.
         ///
         /// * StreamTakeoverMediaMismatch — The broadcast client attempted to take over with different media properties (e.g., codec, resolution, or video track type) from the original stream.
         ///
-        /// * StreamTakeoverInvalidPriority — The broadcast client attempted a takeover with either a priority integer value equal to or lower than the original stream's value or a value outside the allowed range of 1 to 2,147,483,647.
-        ///
-        /// * StreamTakeoverLimitBreached — The broadcast client reached the maximum allowed takeover attempts for this stream.
+        /// * StreamTakeoverInvalidPriority — The broadcast client attempted a takeover with either a priority integer value equal to or lower than the original stream's value or a value outside the allowed range of 1 to 2,147,483,647. StreamTakeoverLimitBreached — The broadcast client reached the maximum allowed takeover attempts for this stream.
         public var code: Swift.String?
         /// Time when the event occurred. This is an ISO 8601 timestamp; note that this is returned as a string.
         public var eventTime: Foundation.Date?
@@ -1673,8 +2405,7 @@ extension IvsClientTypes {
             eventTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.eventTime = eventTime
             self.name = name
@@ -1691,8 +2422,10 @@ extension IvsClientTypes {
         public var channel: IvsClientTypes.Channel?
         /// Time when the channel went offline. This is an ISO 8601 timestamp; note that this is returned as a string. For live streams, this is NULL.
         public var endTime: Foundation.Date?
-        /// The properties of the incoming RTMP stream for the stream.
+        /// The properties of the incoming RTMP stream. Note: ingestConfiguration is deprecated in favor of ingestConfigurations but retained to ensure backward compatibility. If multitrack is not enabled, ingestConfiguration and ingestConfigurations contain the same data, namely information about Track0 (the sole track). If multitrack is enabled, ingestConfiguration contains data for only the first track (Track0) and ingestConfigurations contains data for all tracks.
         public var ingestConfiguration: IvsClientTypes.IngestConfiguration?
+        /// The properties of the incoming RTMP stream. If multitrack is enabled, ingestConfigurations contains data for all tracks; otherwise, it contains data only for Track0 (the sole track).
+        public var ingestConfigurations: IvsClientTypes.IngestConfigurations?
         /// The properties of recording the live stream.
         public var recordingConfiguration: IvsClientTypes.RecordingConfiguration?
         /// Time when the channel went live. This is an ISO 8601 timestamp; note that this is returned as a string.
@@ -1706,15 +2439,16 @@ extension IvsClientTypes {
             channel: IvsClientTypes.Channel? = nil,
             endTime: Foundation.Date? = nil,
             ingestConfiguration: IvsClientTypes.IngestConfiguration? = nil,
+            ingestConfigurations: IvsClientTypes.IngestConfigurations? = nil,
             recordingConfiguration: IvsClientTypes.RecordingConfiguration? = nil,
             startTime: Foundation.Date? = nil,
             streamId: Swift.String? = nil,
             truncatedEvents: [IvsClientTypes.StreamEvent]? = nil
-        )
-        {
+        ) {
             self.channel = channel
             self.endTime = endTime
             self.ingestConfiguration = ingestConfiguration
+            self.ingestConfigurations = ingestConfigurations
             self.recordingConfiguration = recordingConfiguration
             self.startTime = startTime
             self.streamId = streamId
@@ -1729,8 +2463,7 @@ public struct GetStreamSessionOutput: Swift.Sendable {
 
     public init(
         streamSession: IvsClientTypes.StreamSession? = nil
-    )
-    {
+    ) {
         self.streamSession = streamSession
     }
 }
@@ -1748,8 +2481,7 @@ public struct ImportPlaybackKeyPairInput: Swift.Sendable {
         name: Swift.String? = nil,
         publicKeyMaterial: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.publicKeyMaterial = publicKeyMaterial
         self.tags = tags
@@ -1762,13 +2494,73 @@ public struct ImportPlaybackKeyPairOutput: Swift.Sendable {
 
     public init(
         keyPair: IvsClientTypes.PlaybackKeyPair? = nil
-    )
-    {
+    ) {
         self.keyPair = keyPair
     }
 }
 
+public struct InsertAdBreakInput: Swift.Sendable {
+    /// ARN of the channel into which the ad break is inserted.
+    /// This member is required.
+    public var channelArn: Swift.String?
+    /// Duration of the ad break, in seconds.
+    /// This member is required.
+    public var durationSeconds: Swift.Int?
+
+    public init(
+        channelArn: Swift.String? = nil,
+        durationSeconds: Swift.Int? = nil
+    ) {
+        self.channelArn = channelArn
+        self.durationSeconds = durationSeconds
+    }
+}
+
+public struct InsertAdBreakOutput: Swift.Sendable {
+    /// Unique identifier for the ad break that was inserted into the playlist.
+    public var adBreakId: Swift.String?
+
+    public init(
+        adBreakId: Swift.String? = nil
+    ) {
+        self.adBreakId = adBreakId
+    }
+}
+
+public struct ListAdConfigurationsInput: Swift.Sendable {
+    /// Maximum number of ad configurations to return. Default: your service quota or 100, whichever is smaller.
+    public var maxResults: Swift.Int?
+    /// The first ad configuration to retrieve. This is used for pagination; see the nextToken response field.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAdConfigurationsOutput: Swift.Sendable {
+    /// List of the matching ad configurations.
+    /// This member is required.
+    public var adConfigurations: [IvsClientTypes.AdConfigurationSummary]?
+    /// If there are more ad configurations than maxResults, use nextToken in the request to get the next set.
+    public var nextToken: Swift.String?
+
+    public init(
+        adConfigurations: [IvsClientTypes.AdConfigurationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.adConfigurations = adConfigurations
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListChannelsInput: Swift.Sendable {
+    /// Filters the channel list to match the specified ad configuration ARN.
+    public var filterByAdConfigurationArn: Swift.String?
     /// Filters the channel list to match the specified name.
     public var filterByName: Swift.String?
     /// Filters the channel list to match the specified policy.
@@ -1781,13 +2573,14 @@ public struct ListChannelsInput: Swift.Sendable {
     public var nextToken: Swift.String?
 
     public init(
+        filterByAdConfigurationArn: Swift.String? = nil,
         filterByName: Swift.String? = nil,
         filterByPlaybackRestrictionPolicyArn: Swift.String? = nil,
         filterByRecordingConfigurationArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.filterByAdConfigurationArn = filterByAdConfigurationArn
         self.filterByName = filterByName
         self.filterByPlaybackRestrictionPolicyArn = filterByPlaybackRestrictionPolicyArn
         self.filterByRecordingConfigurationArn = filterByRecordingConfigurationArn
@@ -1800,6 +2593,8 @@ extension IvsClientTypes {
 
     /// Summary information about a channel.
     public struct ChannelSummary: Swift.Sendable {
+        /// ARN of the ad configuration associated with the channel.
+        public var adConfigurationArn: Swift.String?
         /// Channel ARN.
         public var arn: Swift.String?
         /// Whether the channel is private (enabled for playback authorization). Default: false.
@@ -1818,10 +2613,11 @@ extension IvsClientTypes {
         public var recordingConfigurationArn: Swift.String?
         /// Tags attached to the resource. Array of 1-50 maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
         public var tags: [Swift.String: Swift.String]?
-        /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyAPIReference/channel-types.html).
+        /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/channel-types.html).
         public var type: IvsClientTypes.ChannelType?
 
         public init(
+            adConfigurationArn: Swift.String? = nil,
             arn: Swift.String? = nil,
             authorized: Swift.Bool = false,
             insecureIngest: Swift.Bool = false,
@@ -1832,8 +2628,8 @@ extension IvsClientTypes {
             recordingConfigurationArn: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: IvsClientTypes.ChannelType? = nil
-        )
-        {
+        ) {
+            self.adConfigurationArn = adConfigurationArn
             self.arn = arn
             self.authorized = authorized
             self.insecureIngest = insecureIngest
@@ -1858,8 +2654,7 @@ public struct ListChannelsOutput: Swift.Sendable {
     public init(
         channels: [IvsClientTypes.ChannelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.nextToken = nextToken
     }
@@ -1874,8 +2669,7 @@ public struct ListPlaybackKeyPairsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1896,8 +2690,7 @@ extension IvsClientTypes {
             arn: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.tags = tags
@@ -1915,8 +2708,7 @@ public struct ListPlaybackKeyPairsOutput: Swift.Sendable {
     public init(
         keyPairs: [IvsClientTypes.PlaybackKeyPairSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyPairs = keyPairs
         self.nextToken = nextToken
     }
@@ -1931,8 +2723,7 @@ public struct ListPlaybackRestrictionPoliciesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1965,8 +2756,7 @@ extension IvsClientTypes {
             enableStrictOriginEnforcement: Swift.Bool? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowedCountries = allowedCountries
             self.allowedOrigins = allowedOrigins
             self.arn = arn
@@ -1987,8 +2777,7 @@ public struct ListPlaybackRestrictionPoliciesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         playbackRestrictionPolicies: [IvsClientTypes.PlaybackRestrictionPolicySummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.playbackRestrictionPolicies = playbackRestrictionPolicies
     }
@@ -2003,8 +2792,7 @@ public struct ListRecordingConfigurationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2034,8 +2822,7 @@ extension IvsClientTypes {
             name: Swift.String? = nil,
             state: IvsClientTypes.RecordingConfigurationState? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.destinationConfiguration = destinationConfiguration
             self.name = name
@@ -2055,8 +2842,7 @@ public struct ListRecordingConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recordingConfigurations: [IvsClientTypes.RecordingConfigurationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recordingConfigurations = recordingConfigurations
     }
@@ -2075,8 +2861,7 @@ public struct ListStreamKeysInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2098,8 +2883,7 @@ extension IvsClientTypes {
             arn: Swift.String? = nil,
             channelArn: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.channelArn = channelArn
             self.tags = tags
@@ -2117,8 +2901,7 @@ public struct ListStreamKeysOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         streamKeys: [IvsClientTypes.StreamKeySummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.streamKeys = streamKeys
     }
@@ -2133,8 +2916,7 @@ extension IvsClientTypes {
 
         public init(
             health: IvsClientTypes.StreamHealth? = nil
-        )
-        {
+        ) {
             self.health = health
         }
     }
@@ -2152,8 +2934,7 @@ public struct ListStreamsInput: Swift.Sendable {
         filterBy: IvsClientTypes.StreamFilters? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterBy = filterBy
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2184,8 +2965,7 @@ extension IvsClientTypes {
             state: IvsClientTypes.StreamState? = nil,
             streamId: Swift.String? = nil,
             viewerCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.health = health
             self.startTime = startTime
@@ -2206,8 +2986,7 @@ public struct ListStreamsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         streams: [IvsClientTypes.StreamSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.streams = streams
     }
@@ -2226,8 +3005,7 @@ public struct ListStreamSessionsInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2252,8 +3030,7 @@ extension IvsClientTypes {
             hasErrorEvent: Swift.Bool = false,
             startTime: Foundation.Date? = nil,
             streamId: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.hasErrorEvent = hasErrorEvent
             self.startTime = startTime
@@ -2272,8 +3049,7 @@ public struct ListStreamSessionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         streamSessions: [IvsClientTypes.StreamSessionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.streamSessions = streamSessions
     }
@@ -2286,8 +3062,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2299,8 +3074,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2316,8 +3090,7 @@ public struct PutMetadataInput: Swift.Sendable {
     public init(
         channelArn: Swift.String? = nil,
         metadata: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.metadata = metadata
     }
@@ -2342,8 +3115,7 @@ public struct StartViewerSessionRevocationInput: Swift.Sendable {
         channelArn: Swift.String? = nil,
         viewerId: Swift.String? = nil,
         viewerSessionVersionsLessThanOrEqualTo: Swift.Int = 0
-    )
-    {
+    ) {
         self.channelArn = channelArn
         self.viewerId = viewerId
         self.viewerSessionVersionsLessThanOrEqualTo = viewerSessionVersionsLessThanOrEqualTo
@@ -2355,12 +3127,28 @@ public struct StartViewerSessionRevocationOutput: Swift.Sendable {
     public init() { }
 }
 
-///
-public struct StreamUnavailable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The stream is temporarily unavailable.
+public struct StreamUnavailable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// The stream is temporarily unavailable.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -2368,15 +3156,30 @@ public struct StreamUnavailable: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
@@ -2387,8 +3190,7 @@ public struct StopStreamInput: Swift.Sendable {
 
     public init(
         channelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelArn = channelArn
     }
 }
@@ -2409,8 +3211,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2425,15 +3226,14 @@ public struct UntagResourceInput: Swift.Sendable {
     /// ARN of the resource for which tags are to be removed. The ARN must be URL-encoded.
     /// This member is required.
     public var resourceArn: Swift.String?
-    /// Array of tags to be removed. Array of maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
+    /// Array of tag keys (strings) for the tags to be removed. See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging Amazon Web Services Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no service-specific constraints beyond what is documented there.
     /// This member is required.
     public var tagKeys: [Swift.String]?
 
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2444,16 +3244,58 @@ public struct UntagResourceOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct UpdateAdConfigurationInput: Swift.Sendable {
+    /// ARN of the ad configuration to be updated.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// List of integration configurations with MediaTailor resources. The first item in the list is the default playback configuration used for the ad configuration. To select a different configuration per viewing session, see [Generate and Sign IVS Playback Tokens](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/private-channels-generate-tokens.html).
+    public var mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]?
+    /// Ad configuration name. The value does not need to be unique.
+    public var name: Swift.String?
+    /// Configuration for the post-roll ad break to use for this ad configuration.
+    public var postRollConfiguration: IvsClientTypes.PostRollConfiguration?
+
+    public init(
+        arn: Swift.String? = nil,
+        mediaTailorPlaybackConfigurations: [IvsClientTypes.MediaTailorPlaybackConfiguration]? = nil,
+        name: Swift.String? = nil,
+        postRollConfiguration: IvsClientTypes.PostRollConfiguration? = nil
+    ) {
+        self.arn = arn
+        self.mediaTailorPlaybackConfigurations = mediaTailorPlaybackConfigurations
+        self.name = name
+        self.postRollConfiguration = postRollConfiguration
+    }
+}
+
+public struct UpdateAdConfigurationOutput: Swift.Sendable {
+    /// Object specifying the updated ad configuration.
+    /// This member is required.
+    public var adConfiguration: IvsClientTypes.AdConfiguration?
+
+    public init(
+        adConfiguration: IvsClientTypes.AdConfiguration? = nil
+    ) {
+        self.adConfiguration = adConfiguration
+    }
+}
+
 public struct UpdateChannelInput: Swift.Sendable {
+    /// ARN of the ad configuration associated with the channel.
+    public var adConfigurationArn: Swift.String?
     /// ARN of the channel to be updated.
     /// This member is required.
     public var arn: Swift.String?
     /// Whether the channel is private (enabled for playback authorization).
     public var authorized: Swift.Bool
+    /// Indicates which content-packaging format is used (MPEG-TS or fMP4). If multitrackInputConfiguration is specified and enabled is true, then containerFormat is required and must be set to FRAGMENTED_MP4. Otherwise, containerFormat may be set to TS or FRAGMENTED_MP4. Default: TS.
+    public var containerFormat: IvsClientTypes.ContainerFormat?
     /// Whether the channel allows insecure RTMP and SRT ingest. Default: false.
     public var insecureIngest: Swift.Bool
     /// Channel latency mode. Use NORMAL to broadcast and deliver live video up to Full HD. Use LOW for near-real-time interaction with viewers.
     public var latencyMode: IvsClientTypes.ChannelLatencyMode?
+    /// Object specifying multitrack input configuration. Default: no multitrack input configuration is specified.
+    public var multitrackInputConfiguration: IvsClientTypes.MultitrackInputConfiguration?
     /// Channel name.
     public var name: Swift.String?
     /// Playback-restriction-policy ARN. A valid ARN value here both specifies the ARN and enables playback restriction. If this is set to an empty string, playback restriction policy is disabled.
@@ -2462,25 +3304,30 @@ public struct UpdateChannelInput: Swift.Sendable {
     public var preset: IvsClientTypes.TranscodePreset?
     /// Recording-configuration ARN. A valid ARN value here both specifies the ARN and enables recording. If this is set to an empty string, recording is disabled.
     public var recordingConfigurationArn: Swift.String?
-    /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyAPIReference/channel-types.html).
+    /// Channel type, which determines the allowable resolution and bitrate. If you exceed the allowable input resolution or bitrate, the stream probably will disconnect immediately. Default: STANDARD. For details, see [Channel Types](https://docs.aws.amazon.com/ivs/latest/LowLatencyUserGuide/channel-types.html).
     public var type: IvsClientTypes.ChannelType?
 
     public init(
+        adConfigurationArn: Swift.String? = nil,
         arn: Swift.String? = nil,
         authorized: Swift.Bool = false,
+        containerFormat: IvsClientTypes.ContainerFormat? = nil,
         insecureIngest: Swift.Bool = false,
         latencyMode: IvsClientTypes.ChannelLatencyMode? = nil,
+        multitrackInputConfiguration: IvsClientTypes.MultitrackInputConfiguration? = nil,
         name: Swift.String? = nil,
         playbackRestrictionPolicyArn: Swift.String? = nil,
         preset: IvsClientTypes.TranscodePreset? = nil,
         recordingConfigurationArn: Swift.String? = nil,
         type: IvsClientTypes.ChannelType? = nil
-    )
-    {
+    ) {
+        self.adConfigurationArn = adConfigurationArn
         self.arn = arn
         self.authorized = authorized
+        self.containerFormat = containerFormat
         self.insecureIngest = insecureIngest
         self.latencyMode = latencyMode
+        self.multitrackInputConfiguration = multitrackInputConfiguration
         self.name = name
         self.playbackRestrictionPolicyArn = playbackRestrictionPolicyArn
         self.preset = preset
@@ -2495,8 +3342,7 @@ public struct UpdateChannelOutput: Swift.Sendable {
 
     public init(
         channel: IvsClientTypes.Channel? = nil
-    )
-    {
+    ) {
         self.channel = channel
     }
 }
@@ -2520,8 +3366,7 @@ public struct UpdatePlaybackRestrictionPolicyInput: Swift.Sendable {
         arn: Swift.String? = nil,
         enableStrictOriginEnforcement: Swift.Bool? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowedCountries = allowedCountries
         self.allowedOrigins = allowedOrigins
         self.arn = arn
@@ -2536,8 +3381,7 @@ public struct UpdatePlaybackRestrictionPolicyOutput: Swift.Sendable {
 
     public init(
         playbackRestrictionPolicy: IvsClientTypes.PlaybackRestrictionPolicy? = nil
-    )
-    {
+    ) {
         self.playbackRestrictionPolicy = playbackRestrictionPolicy
     }
 }
@@ -2560,6 +3404,13 @@ extension BatchStartViewerSessionRevocationInput {
 
     static func urlPathProvider(_ value: BatchStartViewerSessionRevocationInput) -> Swift.String? {
         return "/BatchStartViewerSessionRevocation"
+    }
+}
+
+extension CreateAdConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateAdConfigurationInput) -> Swift.String? {
+        return "/CreateAdConfiguration"
     }
 }
 
@@ -2588,6 +3439,13 @@ extension CreateStreamKeyInput {
 
     static func urlPathProvider(_ value: CreateStreamKeyInput) -> Swift.String? {
         return "/CreateStreamKey"
+    }
+}
+
+extension DeleteAdConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteAdConfigurationInput) -> Swift.String? {
+        return "/DeleteAdConfiguration"
     }
 }
 
@@ -2623,6 +3481,13 @@ extension DeleteStreamKeyInput {
 
     static func urlPathProvider(_ value: DeleteStreamKeyInput) -> Swift.String? {
         return "/DeleteStreamKey"
+    }
+}
+
+extension GetAdConfigurationInput {
+
+    static func urlPathProvider(_ value: GetAdConfigurationInput) -> Swift.String? {
+        return "/GetAdConfiguration"
     }
 }
 
@@ -2679,6 +3544,20 @@ extension ImportPlaybackKeyPairInput {
 
     static func urlPathProvider(_ value: ImportPlaybackKeyPairInput) -> Swift.String? {
         return "/ImportPlaybackKeyPair"
+    }
+}
+
+extension InsertAdBreakInput {
+
+    static func urlPathProvider(_ value: InsertAdBreakInput) -> Swift.String? {
+        return "/InsertAdBreak"
+    }
+}
+
+extension ListAdConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListAdConfigurationsInput) -> Swift.String? {
+        return "/ListAdConfigurations"
     }
 }
 
@@ -2798,6 +3677,13 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateAdConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateAdConfigurationInput) -> Swift.String? {
+        return "/UpdateAdConfiguration"
+    }
+}
+
 extension UpdateChannelInput {
 
     static func urlPathProvider(_ value: UpdateChannelInput) -> Swift.String? {
@@ -2836,13 +3722,27 @@ extension BatchStartViewerSessionRevocationInput {
     }
 }
 
+extension CreateAdConfigurationInput {
+
+    static func write(value: CreateAdConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mediaTailorPlaybackConfigurations"].writeList(value.mediaTailorPlaybackConfigurations, memberWritingClosure: IvsClientTypes.MediaTailorPlaybackConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["postRollConfiguration"].write(value.postRollConfiguration, with: IvsClientTypes.PostRollConfiguration.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension CreateChannelInput {
 
     static func write(value: CreateChannelInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["adConfigurationArn"].write(value.adConfigurationArn)
         try writer["authorized"].write(value.authorized)
+        try writer["containerFormat"].write(value.containerFormat)
         try writer["insecureIngest"].write(value.insecureIngest)
         try writer["latencyMode"].write(value.latencyMode)
+        try writer["multitrackInputConfiguration"].write(value.multitrackInputConfiguration, with: IvsClientTypes.MultitrackInputConfiguration.write(value:to:))
         try writer["name"].write(value.name)
         try writer["playbackRestrictionPolicyArn"].write(value.playbackRestrictionPolicyArn)
         try writer["preset"].write(value.preset)
@@ -2886,6 +3786,14 @@ extension CreateStreamKeyInput {
     }
 }
 
+extension DeleteAdConfigurationInput {
+
+    static func write(value: DeleteAdConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+    }
+}
+
 extension DeleteChannelInput {
 
     static func write(value: DeleteChannelInput?, to writer: SmithyJSON.Writer) throws {
@@ -2921,6 +3829,14 @@ extension DeleteRecordingConfigurationInput {
 extension DeleteStreamKeyInput {
 
     static func write(value: DeleteStreamKeyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+    }
+}
+
+extension GetAdConfigurationInput {
+
+    static func write(value: GetAdConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["arn"].write(value.arn)
     }
@@ -2993,10 +3909,29 @@ extension ImportPlaybackKeyPairInput {
     }
 }
 
+extension InsertAdBreakInput {
+
+    static func write(value: InsertAdBreakInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["channelArn"].write(value.channelArn)
+        try writer["durationSeconds"].write(value.durationSeconds)
+    }
+}
+
+extension ListAdConfigurationsInput {
+
+    static func write(value: ListAdConfigurationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension ListChannelsInput {
 
     static func write(value: ListChannelsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["filterByAdConfigurationArn"].write(value.filterByAdConfigurationArn)
         try writer["filterByName"].write(value.filterByName)
         try writer["filterByPlaybackRestrictionPolicyArn"].write(value.filterByPlaybackRestrictionPolicyArn)
         try writer["filterByRecordingConfigurationArn"].write(value.filterByRecordingConfigurationArn)
@@ -3097,14 +4032,28 @@ extension TagResourceInput {
     }
 }
 
+extension UpdateAdConfigurationInput {
+
+    static func write(value: UpdateAdConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+        try writer["mediaTailorPlaybackConfigurations"].writeList(value.mediaTailorPlaybackConfigurations, memberWritingClosure: IvsClientTypes.MediaTailorPlaybackConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["postRollConfiguration"].write(value.postRollConfiguration, with: IvsClientTypes.PostRollConfiguration.write(value:to:))
+    }
+}
+
 extension UpdateChannelInput {
 
     static func write(value: UpdateChannelInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["adConfigurationArn"].write(value.adConfigurationArn)
         try writer["arn"].write(value.arn)
         try writer["authorized"].write(value.authorized)
+        try writer["containerFormat"].write(value.containerFormat)
         try writer["insecureIngest"].write(value.insecureIngest)
         try writer["latencyMode"].write(value.latencyMode)
+        try writer["multitrackInputConfiguration"].write(value.multitrackInputConfiguration, with: IvsClientTypes.MultitrackInputConfiguration.write(value:to:))
         try writer["name"].write(value.name)
         try writer["playbackRestrictionPolicyArn"].write(value.playbackRestrictionPolicyArn)
         try writer["preset"].write(value.preset)
@@ -3132,6 +4081,27 @@ extension BatchGetChannelOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = BatchGetChannelOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: IvsClientTypes.Channel.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: IvsClientTypes.BatchError.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
@@ -3145,6 +4115,27 @@ extension BatchGetStreamKeyOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = BatchGetStreamKeyOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: IvsClientTypes.BatchError.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.streamKeys = try reader["streamKeys"].readListIfPresent(memberReadingClosure: IvsClientTypes.StreamKey.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
@@ -3158,7 +4149,40 @@ extension BatchStartViewerSessionRevocationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = BatchStartViewerSessionRevocationOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: IvsClientTypes.BatchStartViewerSessionRevocationError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateAdConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAdConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAdConfigurationOutput()
+        value.adConfiguration = try reader["adConfiguration"].readIfPresent(with: IvsClientTypes.AdConfiguration.read(from:))
         return value
     }
 }
@@ -3212,6 +4236,13 @@ extension CreateStreamKeyOutput {
     }
 }
 
+extension DeleteAdConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAdConfigurationOutput {
+        return DeleteAdConfigurationOutput()
+    }
+}
+
 extension DeleteChannelOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteChannelOutput {
@@ -3244,6 +4275,18 @@ extension DeleteStreamKeyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteStreamKeyOutput {
         return DeleteStreamKeyOutput()
+    }
+}
+
+extension GetAdConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAdConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAdConfigurationOutput()
+        value.adConfiguration = try reader["adConfiguration"].readIfPresent(with: IvsClientTypes.AdConfiguration.read(from:))
+        return value
     }
 }
 
@@ -3339,6 +4382,31 @@ extension ImportPlaybackKeyPairOutput {
         let reader = responseReader
         var value = ImportPlaybackKeyPairOutput()
         value.keyPair = try reader["keyPair"].readIfPresent(with: IvsClientTypes.PlaybackKeyPair.read(from:))
+        return value
+    }
+}
+
+extension InsertAdBreakOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> InsertAdBreakOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = InsertAdBreakOutput()
+        value.adBreakId = try reader["adBreakId"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAdConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAdConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAdConfigurationsOutput()
+        value.adConfigurations = try reader["adConfigurations"].readListIfPresent(memberReadingClosure: IvsClientTypes.AdConfigurationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -3481,6 +4549,18 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateAdConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAdConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAdConfigurationOutput()
+        value.adConfiguration = try reader["adConfiguration"].readIfPresent(with: IvsClientTypes.AdConfiguration.read(from:))
+        return value
+    }
+}
+
 extension UpdateChannelOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateChannelOutput {
@@ -3510,9 +4590,12 @@ enum BatchGetChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ServiceUnavailable": return try ServiceUnavailable.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -3523,9 +4606,12 @@ enum BatchGetStreamKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ServiceUnavailable": return try ServiceUnavailable.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -3536,11 +4622,32 @@ enum BatchStartViewerSessionRevocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "PendingVerification": return try PendingVerification.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateAdConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "PendingVerification": return try PendingVerification.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3553,7 +4660,7 @@ enum CreateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3571,7 +4678,7 @@ enum CreatePlaybackRestrictionPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3589,7 +4696,7 @@ enum CreateRecordingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3608,7 +4715,7 @@ enum CreateStreamKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3621,12 +4728,30 @@ enum CreateStreamKeyOutputError {
     }
 }
 
+enum DeleteAdConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteChannelOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3644,7 +4769,7 @@ enum DeletePlaybackKeyPairOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3661,7 +4786,7 @@ enum DeletePlaybackRestrictionPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3679,7 +4804,7 @@ enum DeleteRecordingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3697,11 +4822,28 @@ enum DeleteStreamKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "PendingVerification": return try PendingVerification.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAdConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3714,7 +4856,7 @@ enum GetChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3730,7 +4872,7 @@ enum GetPlaybackKeyPairOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3746,7 +4888,7 @@ enum GetPlaybackRestrictionPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3763,7 +4905,7 @@ enum GetRecordingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3780,7 +4922,7 @@ enum GetStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3797,7 +4939,7 @@ enum GetStreamKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3813,7 +4955,7 @@ enum GetStreamSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3829,7 +4971,7 @@ enum ImportPlaybackKeyPairOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3842,12 +4984,48 @@ enum ImportPlaybackKeyPairOutputError {
     }
 }
 
+enum InsertAdBreakOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ChannelNotBroadcasting": return try ChannelNotBroadcasting.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAdConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListChannelsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3863,7 +5041,7 @@ enum ListPlaybackKeyPairsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3878,7 +5056,7 @@ enum ListPlaybackRestrictionPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3895,7 +5073,7 @@ enum ListRecordingConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3911,7 +5089,7 @@ enum ListStreamKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3927,7 +5105,7 @@ enum ListStreamsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3942,7 +5120,7 @@ enum ListStreamSessionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3958,7 +5136,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3974,7 +5152,7 @@ enum PutMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3992,7 +5170,7 @@ enum StartViewerSessionRevocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4011,7 +5189,7 @@ enum StopStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4029,7 +5207,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4045,11 +5223,32 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAdConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "PendingVerification": return try PendingVerification.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4061,7 +5260,7 @@ enum UpdateChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4079,7 +5278,7 @@ enum UpdatePlaybackRestrictionPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4092,11 +5291,112 @@ enum UpdatePlaybackRestrictionPolicyOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = AccessDeniedException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceUnavailable {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailable {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ServiceUnavailable()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = ValidationException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4107,22 +5407,34 @@ extension ValidationException {
 
 extension PendingVerification {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PendingVerification {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PendingVerification {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = PendingVerification()
-        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4133,48 +5445,34 @@ extension AccessDeniedException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
-        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4185,9 +5483,148 @@ extension InternalServerException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = ConflictException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ResourceNotFoundException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ServiceQuotaExceededException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4198,9 +5635,34 @@ extension ConflictException {
 
 extension ChannelNotBroadcasting {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ChannelNotBroadcasting {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ChannelNotBroadcasting {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = ChannelNotBroadcasting()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4211,14 +5673,116 @@ extension ChannelNotBroadcasting {
 
 extension StreamUnavailable {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> StreamUnavailable {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> StreamUnavailable {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = StreamUnavailable()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension IvsClientTypes.AdConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.AdConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.AdConfiguration()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.mediaTailorPlaybackConfigurations = try reader["mediaTailorPlaybackConfigurations"].readListIfPresent(memberReadingClosure: IvsClientTypes.MediaTailorPlaybackConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.postRollConfiguration = try reader["postRollConfiguration"].readIfPresent(with: IvsClientTypes.PostRollConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.AdConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.AdConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.AdConfigurationSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.mediaTailorPlaybackConfigurations = try reader["mediaTailorPlaybackConfigurations"].readListIfPresent(memberReadingClosure: IvsClientTypes.MediaTailorPlaybackConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.postRollConfiguration = try reader["postRollConfiguration"].readIfPresent(with: IvsClientTypes.PostRollConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.AudioConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.AudioConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.AudioConfiguration()
+        value.codec = try reader["codec"].readIfPresent()
+        value.targetBitrate = try reader["targetBitrate"].readIfPresent() ?? 0
+        value.sampleRate = try reader["sampleRate"].readIfPresent() ?? 0
+        value.channels = try reader["channels"].readIfPresent() ?? 0
+        value.track = try reader["track"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.BatchError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.BatchError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.BatchError()
+        value.arn = try reader["arn"].readIfPresent()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.BatchStartViewerSessionRevocationError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.BatchStartViewerSessionRevocationError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.BatchStartViewerSessionRevocationError()
+        value.channelArn = try reader["channelArn"].readIfPresent() ?? ""
+        value.viewerId = try reader["viewerId"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.BatchStartViewerSessionRevocationViewerSession {
+
+    static func write(value: IvsClientTypes.BatchStartViewerSessionRevocationViewerSession?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["channelArn"].write(value.channelArn)
+        try writer["viewerId"].write(value.viewerId)
+        try writer["viewerSessionVersionsLessThanOrEqualTo"].write(value.viewerSessionVersionsLessThanOrEqualTo)
     }
 }
 
@@ -4240,55 +5804,125 @@ extension IvsClientTypes.Channel {
         value.preset = try reader["preset"].readIfPresent()
         value.srt = try reader["srt"].readIfPresent(with: IvsClientTypes.Srt.read(from:))
         value.playbackRestrictionPolicyArn = try reader["playbackRestrictionPolicyArn"].readIfPresent()
+        value.multitrackInputConfiguration = try reader["multitrackInputConfiguration"].readIfPresent(with: IvsClientTypes.MultitrackInputConfiguration.read(from:))
+        value.containerFormat = try reader["containerFormat"].readIfPresent()
+        value.adConfigurationArn = try reader["adConfigurationArn"].readIfPresent()
         return value
     }
 }
 
-extension IvsClientTypes.Srt {
+extension IvsClientTypes.ChannelSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.Srt {
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.ChannelSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.Srt()
-        value.endpoint = try reader["endpoint"].readIfPresent()
-        value.passphrase = try reader["passphrase"].readIfPresent()
-        return value
-    }
-}
-
-extension IvsClientTypes.BatchError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.BatchError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.BatchError()
+        var value = IvsClientTypes.ChannelSummary()
         value.arn = try reader["arn"].readIfPresent()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.latencyMode = try reader["latencyMode"].readIfPresent()
+        value.authorized = try reader["authorized"].readIfPresent() ?? false
+        value.recordingConfigurationArn = try reader["recordingConfigurationArn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.insecureIngest = try reader["insecureIngest"].readIfPresent() ?? false
+        value.type = try reader["type"].readIfPresent()
+        value.preset = try reader["preset"].readIfPresent()
+        value.playbackRestrictionPolicyArn = try reader["playbackRestrictionPolicyArn"].readIfPresent()
+        value.adConfigurationArn = try reader["adConfigurationArn"].readIfPresent()
         return value
     }
 }
 
-extension IvsClientTypes.StreamKey {
+extension IvsClientTypes.DestinationConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamKey {
+    static func write(value: IvsClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3"].write(value.s3, with: IvsClientTypes.S3DestinationConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.DestinationConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.StreamKey()
+        var value = IvsClientTypes.DestinationConfiguration()
+        value.s3 = try reader["s3"].readIfPresent(with: IvsClientTypes.S3DestinationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IvsClientTypes.IngestConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.IngestConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.IngestConfiguration()
+        value.video = try reader["video"].readIfPresent(with: IvsClientTypes.VideoConfiguration.read(from:))
+        value.audio = try reader["audio"].readIfPresent(with: IvsClientTypes.AudioConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IvsClientTypes.IngestConfigurations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.IngestConfigurations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.IngestConfigurations()
+        value.videoConfigurations = try reader["videoConfigurations"].readListIfPresent(memberReadingClosure: IvsClientTypes.VideoConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.audioConfigurations = try reader["audioConfigurations"].readListIfPresent(memberReadingClosure: IvsClientTypes.AudioConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension IvsClientTypes.MediaTailorPlaybackConfiguration {
+
+    static func write(value: IvsClientTypes.MediaTailorPlaybackConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["playbackConfigurationArn"].write(value.playbackConfigurationArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.MediaTailorPlaybackConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.MediaTailorPlaybackConfiguration()
+        value.playbackConfigurationArn = try reader["playbackConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.MultitrackInputConfiguration {
+
+    static func write(value: IvsClientTypes.MultitrackInputConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["maximumResolution"].write(value.maximumResolution)
+        try writer["policy"].write(value.policy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.MultitrackInputConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.MultitrackInputConfiguration()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        value.policy = try reader["policy"].readIfPresent()
+        value.maximumResolution = try reader["maximumResolution"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.PlaybackKeyPair {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PlaybackKeyPair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.PlaybackKeyPair()
         value.arn = try reader["arn"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        value.channelArn = try reader["channelArn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.fingerprint = try reader["fingerprint"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension IvsClientTypes.BatchStartViewerSessionRevocationError {
+extension IvsClientTypes.PlaybackKeyPairSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.BatchStartViewerSessionRevocationError {
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PlaybackKeyPairSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.BatchStartViewerSessionRevocationError()
-        value.channelArn = try reader["channelArn"].readIfPresent() ?? ""
-        value.viewerId = try reader["viewerId"].readIfPresent() ?? ""
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
+        var value = IvsClientTypes.PlaybackKeyPairSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -4304,6 +5938,38 @@ extension IvsClientTypes.PlaybackRestrictionPolicy {
         value.enableStrictOriginEnforcement = try reader["enableStrictOriginEnforcement"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.PlaybackRestrictionPolicySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PlaybackRestrictionPolicySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.PlaybackRestrictionPolicySummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.allowedCountries = try reader["allowedCountries"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.allowedOrigins = try reader["allowedOrigins"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.enableStrictOriginEnforcement = try reader["enableStrictOriginEnforcement"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.PostRollConfiguration {
+
+    static func write(value: IvsClientTypes.PostRollConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["durationSeconds"].write(value.durationSeconds)
+        try writer["enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PostRollConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.PostRollConfiguration()
+        value.durationSeconds = try reader["durationSeconds"].readIfPresent() ?? 0
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
         return value
     }
 }
@@ -4325,6 +5991,20 @@ extension IvsClientTypes.RecordingConfiguration {
     }
 }
 
+extension IvsClientTypes.RecordingConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.RecordingConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.RecordingConfigurationSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.destinationConfiguration = try reader["destinationConfiguration"].readIfPresent(with: IvsClientTypes.DestinationConfiguration.read(from:))
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension IvsClientTypes.RenditionConfiguration {
 
     static func write(value: IvsClientTypes.RenditionConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -4338,6 +6018,139 @@ extension IvsClientTypes.RenditionConfiguration {
         var value = IvsClientTypes.RenditionConfiguration()
         value.renditionSelection = try reader["renditionSelection"].readIfPresent()
         value.renditions = try reader["renditions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IvsClientTypes.RenditionConfigurationRendition>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.S3DestinationConfiguration {
+
+    static func write(value: IvsClientTypes.S3DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.S3DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.S3DestinationConfiguration()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IvsClientTypes.Srt {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.Srt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.Srt()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.passphrase = try reader["passphrase"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.Stream {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.Stream {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.Stream()
+        value.channelArn = try reader["channelArn"].readIfPresent()
+        value.streamId = try reader["streamId"].readIfPresent()
+        value.playbackUrl = try reader["playbackUrl"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.state = try reader["state"].readIfPresent()
+        value.health = try reader["health"].readIfPresent()
+        value.viewerCount = try reader["viewerCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IvsClientTypes.StreamEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.StreamEvent()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.eventTime = try reader["eventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.code = try reader["code"].readIfPresent()
+        return value
+    }
+}
+
+extension IvsClientTypes.StreamFilters {
+
+    static func write(value: IvsClientTypes.StreamFilters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["health"].write(value.health)
+    }
+}
+
+extension IvsClientTypes.StreamKey {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.StreamKey()
+        value.arn = try reader["arn"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        value.channelArn = try reader["channelArn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.StreamKeySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamKeySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.StreamKeySummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.channelArn = try reader["channelArn"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.StreamSession {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamSession {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.StreamSession()
+        value.streamId = try reader["streamId"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.channel = try reader["channel"].readIfPresent(with: IvsClientTypes.Channel.read(from:))
+        value.ingestConfiguration = try reader["ingestConfiguration"].readIfPresent(with: IvsClientTypes.IngestConfiguration.read(from:))
+        value.ingestConfigurations = try reader["ingestConfigurations"].readIfPresent(with: IvsClientTypes.IngestConfigurations.read(from:))
+        value.recordingConfiguration = try reader["recordingConfiguration"].readIfPresent(with: IvsClientTypes.RecordingConfiguration.read(from:))
+        value.truncatedEvents = try reader["truncatedEvents"].readListIfPresent(memberReadingClosure: IvsClientTypes.StreamEvent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IvsClientTypes.StreamSessionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamSessionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.StreamSessionSummary()
+        value.streamId = try reader["streamId"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.hasErrorEvent = try reader["hasErrorEvent"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IvsClientTypes.StreamSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IvsClientTypes.StreamSummary()
+        value.channelArn = try reader["channelArn"].readIfPresent()
+        value.streamId = try reader["streamId"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.health = try reader["health"].readIfPresent()
+        value.viewerCount = try reader["viewerCount"].readIfPresent() ?? 0
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -4363,118 +6176,6 @@ extension IvsClientTypes.ThumbnailConfiguration {
     }
 }
 
-extension IvsClientTypes.DestinationConfiguration {
-
-    static func write(value: IvsClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3"].write(value.s3, with: IvsClientTypes.S3DestinationConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.DestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.DestinationConfiguration()
-        value.s3 = try reader["s3"].readIfPresent(with: IvsClientTypes.S3DestinationConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IvsClientTypes.S3DestinationConfiguration {
-
-    static func write(value: IvsClientTypes.S3DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.S3DestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.S3DestinationConfiguration()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IvsClientTypes.PlaybackKeyPair {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PlaybackKeyPair {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.PlaybackKeyPair()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.fingerprint = try reader["fingerprint"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IvsClientTypes.Stream {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.Stream {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.Stream()
-        value.channelArn = try reader["channelArn"].readIfPresent()
-        value.streamId = try reader["streamId"].readIfPresent()
-        value.playbackUrl = try reader["playbackUrl"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.state = try reader["state"].readIfPresent()
-        value.health = try reader["health"].readIfPresent()
-        value.viewerCount = try reader["viewerCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension IvsClientTypes.StreamSession {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamSession {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.StreamSession()
-        value.streamId = try reader["streamId"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.channel = try reader["channel"].readIfPresent(with: IvsClientTypes.Channel.read(from:))
-        value.ingestConfiguration = try reader["ingestConfiguration"].readIfPresent(with: IvsClientTypes.IngestConfiguration.read(from:))
-        value.recordingConfiguration = try reader["recordingConfiguration"].readIfPresent(with: IvsClientTypes.RecordingConfiguration.read(from:))
-        value.truncatedEvents = try reader["truncatedEvents"].readListIfPresent(memberReadingClosure: IvsClientTypes.StreamEvent.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IvsClientTypes.StreamEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.StreamEvent()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.eventTime = try reader["eventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.code = try reader["code"].readIfPresent()
-        return value
-    }
-}
-
-extension IvsClientTypes.IngestConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.IngestConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.IngestConfiguration()
-        value.video = try reader["video"].readIfPresent(with: IvsClientTypes.VideoConfiguration.read(from:))
-        value.audio = try reader["audio"].readIfPresent(with: IvsClientTypes.AudioConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IvsClientTypes.AudioConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.AudioConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.AudioConfiguration()
-        value.codec = try reader["codec"].readIfPresent()
-        value.targetBitrate = try reader["targetBitrate"].readIfPresent() ?? 0
-        value.sampleRate = try reader["sampleRate"].readIfPresent() ?? 0
-        value.channels = try reader["channels"].readIfPresent() ?? 0
-        return value
-    }
-}
-
 extension IvsClientTypes.VideoConfiguration {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.VideoConfiguration {
@@ -4488,125 +6189,10 @@ extension IvsClientTypes.VideoConfiguration {
         value.targetFramerate = try reader["targetFramerate"].readIfPresent() ?? 0
         value.videoHeight = try reader["videoHeight"].readIfPresent() ?? 0
         value.videoWidth = try reader["videoWidth"].readIfPresent() ?? 0
+        value.level = try reader["level"].readIfPresent()
+        value.track = try reader["track"].readIfPresent()
+        value.profile = try reader["profile"].readIfPresent()
         return value
-    }
-}
-
-extension IvsClientTypes.ChannelSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.ChannelSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.ChannelSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.latencyMode = try reader["latencyMode"].readIfPresent()
-        value.authorized = try reader["authorized"].readIfPresent() ?? false
-        value.recordingConfigurationArn = try reader["recordingConfigurationArn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.insecureIngest = try reader["insecureIngest"].readIfPresent() ?? false
-        value.type = try reader["type"].readIfPresent()
-        value.preset = try reader["preset"].readIfPresent()
-        value.playbackRestrictionPolicyArn = try reader["playbackRestrictionPolicyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IvsClientTypes.PlaybackKeyPairSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PlaybackKeyPairSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.PlaybackKeyPairSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IvsClientTypes.PlaybackRestrictionPolicySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.PlaybackRestrictionPolicySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.PlaybackRestrictionPolicySummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.allowedCountries = try reader["allowedCountries"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.allowedOrigins = try reader["allowedOrigins"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.enableStrictOriginEnforcement = try reader["enableStrictOriginEnforcement"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IvsClientTypes.RecordingConfigurationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.RecordingConfigurationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.RecordingConfigurationSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent()
-        value.destinationConfiguration = try reader["destinationConfiguration"].readIfPresent(with: IvsClientTypes.DestinationConfiguration.read(from:))
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IvsClientTypes.StreamKeySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamKeySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.StreamKeySummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.channelArn = try reader["channelArn"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IvsClientTypes.StreamSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.StreamSummary()
-        value.channelArn = try reader["channelArn"].readIfPresent()
-        value.streamId = try reader["streamId"].readIfPresent()
-        value.state = try reader["state"].readIfPresent()
-        value.health = try reader["health"].readIfPresent()
-        value.viewerCount = try reader["viewerCount"].readIfPresent() ?? 0
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IvsClientTypes.StreamSessionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IvsClientTypes.StreamSessionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IvsClientTypes.StreamSessionSummary()
-        value.streamId = try reader["streamId"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.hasErrorEvent = try reader["hasErrorEvent"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IvsClientTypes.BatchStartViewerSessionRevocationViewerSession {
-
-    static func write(value: IvsClientTypes.BatchStartViewerSessionRevocationViewerSession?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["channelArn"].write(value.channelArn)
-        try writer["viewerId"].write(value.viewerId)
-        try writer["viewerSessionVersionsLessThanOrEqualTo"].write(value.viewerSessionVersionsLessThanOrEqualTo)
-    }
-}
-
-extension IvsClientTypes.StreamFilters {
-
-    static func write(value: IvsClientTypes.StreamFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["health"].write(value.health)
     }
 }
 

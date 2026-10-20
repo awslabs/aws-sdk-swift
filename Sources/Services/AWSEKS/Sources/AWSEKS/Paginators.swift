@@ -46,6 +46,42 @@ extension PaginatorSequence where OperationStackInput == DescribeAddonVersionsIn
     }
 }
 extension EKSClient {
+    /// Paginate over `[DescribeClusterVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeClusterVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeClusterVersionsOutput`
+    public func describeClusterVersionsPaginated(input: DescribeClusterVersionsInput) -> ClientRuntime.PaginatorSequence<DescribeClusterVersionsInput, DescribeClusterVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeClusterVersionsInput, DescribeClusterVersionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeClusterVersions(input:))
+    }
+}
+
+extension DescribeClusterVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeClusterVersionsInput {
+        return DescribeClusterVersionsInput(
+            clusterType: self.clusterType,
+            clusterVersions: self.clusterVersions,
+            defaultOnly: self.defaultOnly,
+            includeAll: self.includeAll,
+            maxResults: self.maxResults,
+            nextToken: token,
+            status: self.status,
+            versionStatus: self.versionStatus
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeClusterVersionsInput, OperationStackOutput == DescribeClusterVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeClusterVersionsPaginated`
+    /// to access the nested member `[EKSClientTypes.ClusterVersionInformation]`
+    /// - Returns: `[EKSClientTypes.ClusterVersionInformation]`
+    public func clusterVersions() async throws -> [EKSClientTypes.ClusterVersionInformation] {
+        return try await self.asyncCompactMap { item in item.clusterVersions }
+    }
+}
+extension EKSClient {
     /// Paginate over `[ListAccessEntriesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -168,6 +204,68 @@ extension PaginatorSequence where OperationStackInput == ListAssociatedAccessPol
     /// - Returns: `[EKSClientTypes.AssociatedAccessPolicy]`
     public func associatedAccessPolicies() async throws -> [EKSClientTypes.AssociatedAccessPolicy] {
         return try await self.asyncCompactMap { item in item.associatedAccessPolicies }
+    }
+}
+extension EKSClient {
+    /// Paginate over `[ListCapabilitiesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCapabilitiesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCapabilitiesOutput`
+    public func listCapabilitiesPaginated(input: ListCapabilitiesInput) -> ClientRuntime.PaginatorSequence<ListCapabilitiesInput, ListCapabilitiesOutput> {
+        return ClientRuntime.PaginatorSequence<ListCapabilitiesInput, ListCapabilitiesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCapabilities(input:))
+    }
+}
+
+extension ListCapabilitiesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCapabilitiesInput {
+        return ListCapabilitiesInput(
+            clusterName: self.clusterName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCapabilitiesInput, OperationStackOutput == ListCapabilitiesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCapabilitiesPaginated`
+    /// to access the nested member `[EKSClientTypes.CapabilitySummary]`
+    /// - Returns: `[EKSClientTypes.CapabilitySummary]`
+    public func capabilities() async throws -> [EKSClientTypes.CapabilitySummary] {
+        return try await self.asyncCompactMap { item in item.capabilities }
+    }
+}
+extension EKSClient {
+    /// Paginate over `[ListCertificateAuthoritiesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCertificateAuthoritiesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCertificateAuthoritiesOutput`
+    public func listCertificateAuthoritiesPaginated(input: ListCertificateAuthoritiesInput) -> ClientRuntime.PaginatorSequence<ListCertificateAuthoritiesInput, ListCertificateAuthoritiesOutput> {
+        return ClientRuntime.PaginatorSequence<ListCertificateAuthoritiesInput, ListCertificateAuthoritiesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCertificateAuthorities(input:))
+    }
+}
+
+extension ListCertificateAuthoritiesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCertificateAuthoritiesInput {
+        return ListCertificateAuthoritiesInput(
+            clusterName: self.clusterName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCertificateAuthoritiesInput, OperationStackOutput == ListCertificateAuthoritiesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCertificateAuthoritiesPaginated`
+    /// to access the nested member `[EKSClientTypes.CertificateAuthoritySummary]`
+    /// - Returns: `[EKSClientTypes.CertificateAuthoritySummary]`
+    public func certificateAuthorities() async throws -> [EKSClientTypes.CertificateAuthoritySummary] {
+        return try await self.asyncCompactMap { item in item.certificateAuthorities }
     }
 }
 extension EKSClient {
@@ -408,6 +506,7 @@ extension ListUpdatesInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> ListUpdatesInput {
         return ListUpdatesInput(
             addonName: self.addonName,
+            capabilityName: self.capabilityName,
             maxResults: self.maxResults,
             name: self.name,
             nextToken: token,

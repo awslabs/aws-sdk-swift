@@ -21,16 +21,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,14 +39,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -125,9 +124,9 @@ extension FinspacedataClientTypes {
 }
 
 /// The request conflicts with an existing resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var reason: Swift.String? = nil
     }
@@ -137,24 +136,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
 }
 
 /// The request processing has failed because of an unknown error, exception or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -163,22 +161,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One or more resources can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var reason: Swift.String? = nil
     }
@@ -188,37 +185,36 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
     public static var typeName: Swift.String { "ThrottlingException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init() { }
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var reason: Swift.String? = nil
     }
@@ -228,15 +224,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -256,8 +251,7 @@ public struct AssociateUserToPermissionGroupInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionGroupId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionGroupId = permissionGroupId
         self.userId = userId
@@ -270,8 +264,7 @@ public struct AssociateUserToPermissionGroupOutput: Swift.Sendable {
 
     public init(
         statusCode: Swift.Int = 0
-    )
-    {
+    ) {
         self.statusCode = statusCode
     }
 }
@@ -294,8 +287,7 @@ extension FinspacedataClientTypes {
             expiration: Swift.Int = 0,
             secretAccessKey: Swift.String? = nil,
             sessionToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.expiration = expiration
             self.secretAccessKey = secretAccessKey
@@ -311,9 +303,9 @@ extension FinspacedataClientTypes.AwsCredentials: Swift.CustomDebugStringConvert
 }
 
 /// A limit has exceeded.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -322,14 +314,13 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -407,8 +398,7 @@ public struct CreateChangesetInput: Swift.Sendable {
         datasetId: Swift.String? = nil,
         formatParams: [Swift.String: Swift.String]? = nil,
         sourceParams: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.changeType = changeType
         self.clientToken = clientToken
         self.datasetId = datasetId
@@ -427,8 +417,7 @@ public struct CreateChangesetOutput: Swift.Sendable {
     public init(
         changesetId: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changesetId = changesetId
         self.datasetId = datasetId
     }
@@ -479,8 +468,7 @@ extension FinspacedataClientTypes {
             email: Swift.String? = nil,
             name: Swift.String? = nil,
             phoneNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.email = email
             self.name = name
             self.phoneNumber = phoneNumber
@@ -517,8 +505,7 @@ extension FinspacedataClientTypes {
 
         public init(
             permission: Swift.String? = nil
-        )
-        {
+        ) {
             self.permission = permission
         }
     }
@@ -536,8 +523,7 @@ extension FinspacedataClientTypes {
         public init(
             datasetPermissions: [FinspacedataClientTypes.ResourcePermission]? = nil,
             permissionGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.datasetPermissions = datasetPermissions
             self.permissionGroupId = permissionGroupId
         }
@@ -621,8 +607,7 @@ extension FinspacedataClientTypes {
             columnDescription: Swift.String? = nil,
             columnName: Swift.String? = nil,
             dataType: FinspacedataClientTypes.ColumnDataType? = nil
-        )
-        {
+        ) {
             self.columnDescription = columnDescription
             self.columnName = columnName
             self.dataType = dataType
@@ -642,8 +627,7 @@ extension FinspacedataClientTypes {
         public init(
             columns: [FinspacedataClientTypes.ColumnDefinition]? = nil,
             primaryKeyColumns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.columns = columns
             self.primaryKeyColumns = primaryKeyColumns
         }
@@ -659,8 +643,7 @@ extension FinspacedataClientTypes {
 
         public init(
             tabularSchemaConfig: FinspacedataClientTypes.SchemaDefinition? = nil
-        )
-        {
+        ) {
             self.tabularSchemaConfig = tabularSchemaConfig
         }
     }
@@ -701,8 +684,7 @@ public struct CreateDatasetInput: Swift.Sendable {
         ownerInfo: FinspacedataClientTypes.DatasetOwnerInfo? = nil,
         permissionGroupParams: FinspacedataClientTypes.PermissionGroupParams? = nil,
         schemaDefinition: FinspacedataClientTypes.SchemaUnion? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.datasetDescription = datasetDescription
@@ -721,8 +703,7 @@ public struct CreateDatasetOutput: Swift.Sendable {
 
     public init(
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetId = datasetId
     }
 }
@@ -782,8 +763,7 @@ extension FinspacedataClientTypes {
             destinationType: Swift.String? = nil,
             s3DestinationExportFileFormat: FinspacedataClientTypes.ExportFileFormat? = nil,
             s3DestinationExportFileFormatOptions: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.destinationType = destinationType
             self.s3DestinationExportFileFormat = s3DestinationExportFileFormat
             self.s3DestinationExportFileFormatOptions = s3DestinationExportFileFormatOptions
@@ -811,15 +791,14 @@ public struct CreateDataViewInput: Swift.Sendable {
     public var sortColumns: [Swift.String]?
 
     public init(
-        asOfTimestamp: Swift.Int? = 0,
+        asOfTimestamp: Swift.Int? = nil,
         autoUpdate: Swift.Bool? = false,
         clientToken: Swift.String? = nil,
         datasetId: Swift.String? = nil,
         destinationTypeParams: FinspacedataClientTypes.DataViewDestinationTypeParams? = nil,
         partitionColumns: [Swift.String]? = nil,
         sortColumns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.asOfTimestamp = asOfTimestamp
         self.autoUpdate = autoUpdate
         self.clientToken = clientToken
@@ -840,8 +819,7 @@ public struct CreateDataViewOutput: Swift.Sendable {
     public init(
         dataViewId: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataViewId = dataViewId
         self.datasetId = datasetId
     }
@@ -878,8 +856,7 @@ public struct CreatePermissionGroupInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationPermissions = applicationPermissions
         self.clientToken = clientToken
         self.description = description
@@ -898,8 +875,7 @@ public struct CreatePermissionGroupOutput: Swift.Sendable {
 
     public init(
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionGroupId = permissionGroupId
     }
 }
@@ -967,8 +943,7 @@ public struct CreateUserInput: Swift.Sendable {
         firstName: Swift.String? = nil,
         lastName: Swift.String? = nil,
         type: FinspacedataClientTypes.UserType? = nil
-    )
-    {
+    ) {
         self.apiAccess = apiAccess
         self.apiAccessPrincipalArn = apiAccessPrincipalArn
         self.clientToken = clientToken
@@ -990,8 +965,7 @@ public struct CreateUserOutput: Swift.Sendable {
 
     public init(
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.userId = userId
     }
 }
@@ -1007,8 +981,7 @@ public struct DeleteDatasetInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.datasetId = datasetId
     }
@@ -1021,8 +994,7 @@ public struct DeleteDatasetOutput: Swift.Sendable {
 
     public init(
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetId = datasetId
     }
 }
@@ -1037,8 +1009,7 @@ public struct DeletePermissionGroupInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionGroupId = permissionGroupId
     }
@@ -1050,8 +1021,7 @@ public struct DeletePermissionGroupOutput: Swift.Sendable {
 
     public init(
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionGroupId = permissionGroupId
     }
 }
@@ -1066,8 +1036,7 @@ public struct DisableUserInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.userId = userId
     }
@@ -1079,8 +1048,7 @@ public struct DisableUserOutput: Swift.Sendable {
 
     public init(
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.userId = userId
     }
 }
@@ -1099,8 +1067,7 @@ public struct DisassociateUserFromPermissionGroupInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         permissionGroupId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.permissionGroupId = permissionGroupId
         self.userId = userId
@@ -1113,8 +1080,7 @@ public struct DisassociateUserFromPermissionGroupOutput: Swift.Sendable {
 
     public init(
         statusCode: Swift.Int = 0
-    )
-    {
+    ) {
         self.statusCode = statusCode
     }
 }
@@ -1129,8 +1095,7 @@ public struct EnableUserInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.userId = userId
     }
@@ -1142,8 +1107,7 @@ public struct EnableUserOutput: Swift.Sendable {
 
     public init(
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.userId = userId
     }
 }
@@ -1160,8 +1124,7 @@ public struct GetChangesetInput: Swift.Sendable {
     public init(
         changesetId: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changesetId = changesetId
         self.datasetId = datasetId
     }
@@ -1243,8 +1206,7 @@ extension FinspacedataClientTypes {
         public init(
             errorCategory: FinspacedataClientTypes.ErrorCategory? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCategory = errorCategory
             self.errorMessage = errorMessage
         }
@@ -1326,8 +1288,8 @@ public struct GetChangesetOutput: Swift.Sendable {
     public var updatesChangesetId: Swift.String?
 
     public init(
-        activeFromTimestamp: Swift.Int? = 0,
-        activeUntilTimestamp: Swift.Int? = 0,
+        activeFromTimestamp: Swift.Int? = nil,
+        activeUntilTimestamp: Swift.Int? = nil,
         changeType: FinspacedataClientTypes.ChangeType? = nil,
         changesetArn: Swift.String? = nil,
         changesetId: Swift.String? = nil,
@@ -1339,8 +1301,7 @@ public struct GetChangesetOutput: Swift.Sendable {
         status: FinspacedataClientTypes.IngestionStatus? = nil,
         updatedByChangesetId: Swift.String? = nil,
         updatesChangesetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.activeFromTimestamp = activeFromTimestamp
         self.activeUntilTimestamp = activeUntilTimestamp
         self.changeType = changeType
@@ -1365,8 +1326,7 @@ public struct GetDatasetInput: Swift.Sendable {
 
     public init(
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetId = datasetId
     }
 }
@@ -1453,8 +1413,7 @@ public struct GetDatasetOutput: Swift.Sendable {
         lastModifiedTime: Swift.Int = 0,
         schemaDefinition: FinspacedataClientTypes.SchemaUnion? = nil,
         status: FinspacedataClientTypes.DatasetStatus? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.createTime = createTime
         self.datasetArn = datasetArn
@@ -1480,8 +1439,7 @@ public struct GetDataViewInput: Swift.Sendable {
     public init(
         dataViewId: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataViewId = dataViewId
         self.datasetId = datasetId
     }
@@ -1515,8 +1473,7 @@ extension FinspacedataClientTypes {
         public init(
             errorCategory: FinspacedataClientTypes.ErrorCategory? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCategory = errorCategory
             self.errorMessage = errorMessage
         }
@@ -1615,7 +1572,7 @@ public struct GetDataViewOutput: Swift.Sendable {
     public var status: FinspacedataClientTypes.DataViewStatus?
 
     public init(
-        asOfTimestamp: Swift.Int? = 0,
+        asOfTimestamp: Swift.Int? = nil,
         autoUpdate: Swift.Bool = false,
         createTime: Swift.Int = 0,
         dataViewArn: Swift.String? = nil,
@@ -1627,8 +1584,7 @@ public struct GetDataViewOutput: Swift.Sendable {
         partitionColumns: [Swift.String]? = nil,
         sortColumns: [Swift.String]? = nil,
         status: FinspacedataClientTypes.DataViewStatus? = nil
-    )
-    {
+    ) {
         self.asOfTimestamp = asOfTimestamp
         self.autoUpdate = autoUpdate
         self.createTime = createTime
@@ -1655,8 +1611,7 @@ public struct GetExternalDataViewAccessDetailsInput: Swift.Sendable {
     public init(
         dataViewId: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataViewId = dataViewId
         self.datasetId = datasetId
     }
@@ -1676,8 +1631,7 @@ extension FinspacedataClientTypes {
         public init(
             bucket: Swift.String? = nil,
             key: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.key = key
         }
@@ -1693,8 +1647,7 @@ public struct GetExternalDataViewAccessDetailsOutput: Swift.Sendable {
     public init(
         credentials: FinspacedataClientTypes.AwsCredentials? = nil,
         s3Location: FinspacedataClientTypes.S3Location? = nil
-    )
-    {
+    ) {
         self.credentials = credentials
         self.s3Location = s3Location
     }
@@ -1712,8 +1665,7 @@ public struct GetPermissionGroupInput: Swift.Sendable {
 
     public init(
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionGroupId = permissionGroupId
     }
 }
@@ -1797,8 +1749,7 @@ extension FinspacedataClientTypes {
             membershipStatus: FinspacedataClientTypes.PermissionGroupMembershipStatus? = nil,
             name: Swift.String? = nil,
             permissionGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationPermissions = applicationPermissions
             self.createTime = createTime
             self.description = description
@@ -1821,8 +1772,7 @@ public struct GetPermissionGroupOutput: Swift.Sendable {
 
     public init(
         permissionGroup: FinspacedataClientTypes.PermissionGroup? = nil
-    )
-    {
+    ) {
         self.permissionGroup = permissionGroup
     }
 }
@@ -1838,8 +1788,7 @@ public struct GetProgrammaticAccessCredentialsInput: Swift.Sendable {
     public init(
         durationInMinutes: Swift.Int? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.durationInMinutes = durationInMinutes
         self.environmentId = environmentId
     }
@@ -1860,8 +1809,7 @@ extension FinspacedataClientTypes {
             accessKeyId: Swift.String? = nil,
             secretAccessKey: Swift.String? = nil,
             sessionToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.secretAccessKey = secretAccessKey
             self.sessionToken = sessionToken
@@ -1885,8 +1833,7 @@ public struct GetProgrammaticAccessCredentialsOutput: Swift.Sendable {
     public init(
         credentials: FinspacedataClientTypes.Credentials? = nil,
         durationInMinutes: Swift.Int? = nil
-    )
-    {
+    ) {
         self.credentials = credentials
         self.durationInMinutes = durationInMinutes
     }
@@ -1904,8 +1851,7 @@ public struct GetUserInput: Swift.Sendable {
 
     public init(
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.userId = userId
     }
 }
@@ -2001,8 +1947,7 @@ public struct GetUserOutput: Swift.Sendable {
         status: FinspacedataClientTypes.UserStatus? = nil,
         type: FinspacedataClientTypes.UserType? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiAccess = apiAccess
         self.apiAccessPrincipalArn = apiAccessPrincipalArn
         self.createTime = createTime
@@ -2063,8 +2008,7 @@ public struct GetWorkingLocationInput: Swift.Sendable {
 
     public init(
         locationType: FinspacedataClientTypes.LocationType? = nil
-    )
-    {
+    ) {
         self.locationType = locationType
     }
 }
@@ -2081,8 +2025,7 @@ public struct GetWorkingLocationOutput: Swift.Sendable {
         s3Bucket: Swift.String? = nil,
         s3Path: Swift.String? = nil,
         s3Uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.s3Bucket = s3Bucket
         self.s3Path = s3Path
         self.s3Uri = s3Uri
@@ -2103,8 +2046,7 @@ public struct ListChangesetsInput: Swift.Sendable {
         datasetId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetId = datasetId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2159,8 +2101,8 @@ extension FinspacedataClientTypes {
         public var updatesChangesetId: Swift.String?
 
         public init(
-            activeFromTimestamp: Swift.Int? = 0,
-            activeUntilTimestamp: Swift.Int? = 0,
+            activeFromTimestamp: Swift.Int? = nil,
+            activeUntilTimestamp: Swift.Int? = nil,
             changeType: FinspacedataClientTypes.ChangeType? = nil,
             changesetArn: Swift.String? = nil,
             changesetId: Swift.String? = nil,
@@ -2172,8 +2114,7 @@ extension FinspacedataClientTypes {
             status: FinspacedataClientTypes.IngestionStatus? = nil,
             updatedByChangesetId: Swift.String? = nil,
             updatesChangesetId: Swift.String? = nil
-        )
-        {
+        ) {
             self.activeFromTimestamp = activeFromTimestamp
             self.activeUntilTimestamp = activeUntilTimestamp
             self.changeType = changeType
@@ -2201,8 +2142,7 @@ public struct ListChangesetsOutput: Swift.Sendable {
     public init(
         changesets: [FinspacedataClientTypes.ChangesetSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.changesets = changesets
         self.nextToken = nextToken
     }
@@ -2218,8 +2158,7 @@ public struct ListDatasetsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2265,8 +2204,7 @@ extension FinspacedataClientTypes {
             lastModifiedTime: Swift.Int = 0,
             ownerInfo: FinspacedataClientTypes.DatasetOwnerInfo? = nil,
             schemaDefinition: FinspacedataClientTypes.SchemaUnion? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.createTime = createTime
             self.datasetArn = datasetArn
@@ -2291,8 +2229,7 @@ public struct ListDatasetsOutput: Swift.Sendable {
     public init(
         datasets: [FinspacedataClientTypes.Dataset]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasets = datasets
         self.nextToken = nextToken
     }
@@ -2312,8 +2249,7 @@ public struct ListDataViewsInput: Swift.Sendable {
         datasetId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetId = datasetId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2366,7 +2302,7 @@ extension FinspacedataClientTypes {
         public var status: FinspacedataClientTypes.DataViewStatus?
 
         public init(
-            asOfTimestamp: Swift.Int? = 0,
+            asOfTimestamp: Swift.Int? = nil,
             autoUpdate: Swift.Bool = false,
             createTime: Swift.Int = 0,
             dataViewArn: Swift.String? = nil,
@@ -2378,8 +2314,7 @@ extension FinspacedataClientTypes {
             partitionColumns: [Swift.String]? = nil,
             sortColumns: [Swift.String]? = nil,
             status: FinspacedataClientTypes.DataViewStatus? = nil
-        )
-        {
+        ) {
             self.asOfTimestamp = asOfTimestamp
             self.autoUpdate = autoUpdate
             self.createTime = createTime
@@ -2405,8 +2340,7 @@ public struct ListDataViewsOutput: Swift.Sendable {
     public init(
         dataViews: [FinspacedataClientTypes.DataViewSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataViews = dataViews
         self.nextToken = nextToken
     }
@@ -2422,8 +2356,7 @@ public struct ListPermissionGroupsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2438,8 +2371,7 @@ public struct ListPermissionGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissionGroups: [FinspacedataClientTypes.PermissionGroup]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissionGroups = permissionGroups
     }
@@ -2459,8 +2391,7 @@ public struct ListPermissionGroupsByUserInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.userId = userId
@@ -2488,8 +2419,7 @@ extension FinspacedataClientTypes {
             membershipStatus: FinspacedataClientTypes.PermissionGroupMembershipStatus? = nil,
             name: Swift.String? = nil,
             permissionGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.membershipStatus = membershipStatus
             self.name = name
             self.permissionGroupId = permissionGroupId
@@ -2511,8 +2441,7 @@ public struct ListPermissionGroupsByUserOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissionGroups: [FinspacedataClientTypes.PermissionGroupByUser]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissionGroups = permissionGroups
     }
@@ -2528,8 +2457,7 @@ public struct ListUsersInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2594,8 +2522,7 @@ extension FinspacedataClientTypes {
             status: FinspacedataClientTypes.UserStatus? = nil,
             type: FinspacedataClientTypes.UserType? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiAccess = apiAccess
             self.apiAccessPrincipalArn = apiAccessPrincipalArn
             self.createTime = createTime
@@ -2627,8 +2554,7 @@ public struct ListUsersOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         users: [FinspacedataClientTypes.User]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.users = users
     }
@@ -2648,8 +2574,7 @@ public struct ListUsersByPermissionGroupInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.permissionGroupId = permissionGroupId
@@ -2709,8 +2634,7 @@ extension FinspacedataClientTypes {
             status: FinspacedataClientTypes.UserStatus? = nil,
             type: FinspacedataClientTypes.UserType? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiAccess = apiAccess
             self.apiAccessPrincipalArn = apiAccessPrincipalArn
             self.emailAddress = emailAddress
@@ -2738,8 +2662,7 @@ public struct ListUsersByPermissionGroupOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         users: [FinspacedataClientTypes.UserByPermissionGroup]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.users = users
     }
@@ -2755,8 +2678,7 @@ public struct ResetUserPasswordInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.userId = userId
     }
@@ -2771,8 +2693,7 @@ public struct ResetUserPasswordOutput: Swift.Sendable {
     public init(
         temporaryPassword: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.temporaryPassword = temporaryPassword
         self.userId = userId
     }
@@ -2817,8 +2738,7 @@ public struct UpdateChangesetInput: Swift.Sendable {
         datasetId: Swift.String? = nil,
         formatParams: [Swift.String: Swift.String]? = nil,
         sourceParams: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.changesetId = changesetId
         self.clientToken = clientToken
         self.datasetId = datasetId
@@ -2837,8 +2757,7 @@ public struct UpdateChangesetOutput: Swift.Sendable {
     public init(
         changesetId: Swift.String? = nil,
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changesetId = changesetId
         self.datasetId = datasetId
     }
@@ -2876,8 +2795,7 @@ public struct UpdateDatasetInput: Swift.Sendable {
         datasetTitle: Swift.String? = nil,
         kind: FinspacedataClientTypes.DatasetKind? = nil,
         schemaDefinition: FinspacedataClientTypes.SchemaUnion? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.datasetDescription = datasetDescription
@@ -2895,8 +2813,7 @@ public struct UpdateDatasetOutput: Swift.Sendable {
 
     public init(
         datasetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetId = datasetId
     }
 }
@@ -2934,8 +2851,7 @@ public struct UpdatePermissionGroupInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationPermissions = applicationPermissions
         self.clientToken = clientToken
         self.description = description
@@ -2955,8 +2871,7 @@ public struct UpdatePermissionGroupOutput: Swift.Sendable {
 
     public init(
         permissionGroupId: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionGroupId = permissionGroupId
     }
 }
@@ -2994,8 +2909,7 @@ public struct UpdateUserInput: Swift.Sendable {
         lastName: Swift.String? = nil,
         type: FinspacedataClientTypes.UserType? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiAccess = apiAccess
         self.apiAccessPrincipalArn = apiAccessPrincipalArn
         self.clientToken = clientToken
@@ -3017,8 +2931,7 @@ public struct UpdateUserOutput: Swift.Sendable {
 
     public init(
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.userId = userId
     }
 }
@@ -4082,7 +3995,7 @@ enum AssociateUserToPermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4101,7 +4014,7 @@ enum CreateChangesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4121,7 +4034,7 @@ enum CreateDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4141,7 +4054,7 @@ enum CreateDataViewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4160,7 +4073,7 @@ enum CreatePermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4179,7 +4092,7 @@ enum CreateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4198,7 +4111,7 @@ enum DeleteDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4218,7 +4131,7 @@ enum DeletePermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4238,7 +4151,7 @@ enum DisableUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4257,7 +4170,7 @@ enum DisassociateUserFromPermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4276,7 +4189,7 @@ enum EnableUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4296,7 +4209,7 @@ enum GetChangesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4315,7 +4228,7 @@ enum GetDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4334,7 +4247,7 @@ enum GetDataViewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4352,7 +4265,7 @@ enum GetExternalDataViewAccessDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4370,7 +4283,7 @@ enum GetPermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4388,7 +4301,7 @@ enum GetProgrammaticAccessCredentialsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4405,7 +4318,7 @@ enum GetUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4423,7 +4336,7 @@ enum GetWorkingLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4440,7 +4353,7 @@ enum ListChangesetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4459,7 +4372,7 @@ enum ListDatasetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4477,7 +4390,7 @@ enum ListDataViewsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4495,7 +4408,7 @@ enum ListPermissionGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4512,7 +4425,7 @@ enum ListPermissionGroupsByUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4530,7 +4443,7 @@ enum ListUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4547,7 +4460,7 @@ enum ListUsersByPermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4565,7 +4478,7 @@ enum ResetUserPasswordOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4584,7 +4497,7 @@ enum UpdateChangesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4603,7 +4516,7 @@ enum UpdateDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4622,7 +4535,7 @@ enum UpdatePermissionGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4641,7 +4554,7 @@ enum UpdateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4657,7 +4570,7 @@ enum UpdateUserOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4668,36 +4581,9 @@ extension AccessDeniedException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.reason = try reader["reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4709,9 +4595,22 @@ extension ConflictException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4725,8 +4624,22 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         var value = ThrottlingException()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -4736,13 +4649,26 @@ extension ThrottlingException {
 
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension FinspacedataClientTypes.AwsCredentials {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.AwsCredentials {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.AwsCredentials()
+        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
+        value.secretAccessKey = try reader["secretAccessKey"].readIfPresent()
+        value.sessionToken = try reader["sessionToken"].readIfPresent()
+        value.expiration = try reader["expiration"].readIfPresent() ?? 0
         return value
     }
 }
@@ -4758,34 +4684,24 @@ extension FinspacedataClientTypes.ChangesetErrorInfo {
     }
 }
 
-extension FinspacedataClientTypes.SchemaUnion {
+extension FinspacedataClientTypes.ChangesetSummary {
 
-    static func write(value: FinspacedataClientTypes.SchemaUnion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["tabularSchemaConfig"].write(value.tabularSchemaConfig, with: FinspacedataClientTypes.SchemaDefinition.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.SchemaUnion {
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.ChangesetSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.SchemaUnion()
-        value.tabularSchemaConfig = try reader["tabularSchemaConfig"].readIfPresent(with: FinspacedataClientTypes.SchemaDefinition.read(from:))
-        return value
-    }
-}
-
-extension FinspacedataClientTypes.SchemaDefinition {
-
-    static func write(value: FinspacedataClientTypes.SchemaDefinition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["columns"].writeList(value.columns, memberWritingClosure: FinspacedataClientTypes.ColumnDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["primaryKeyColumns"].writeList(value.primaryKeyColumns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.SchemaDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.SchemaDefinition()
-        value.columns = try reader["columns"].readListIfPresent(memberReadingClosure: FinspacedataClientTypes.ColumnDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.primaryKeyColumns = try reader["primaryKeyColumns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = FinspacedataClientTypes.ChangesetSummary()
+        value.changesetId = try reader["changesetId"].readIfPresent()
+        value.changesetArn = try reader["changesetArn"].readIfPresent()
+        value.datasetId = try reader["datasetId"].readIfPresent()
+        value.changeType = try reader["changeType"].readIfPresent()
+        value.sourceParams = try reader["sourceParams"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.formatParams = try reader["formatParams"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.createTime = try reader["createTime"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent()
+        value.errorInfo = try reader["errorInfo"].readIfPresent(with: FinspacedataClientTypes.ChangesetErrorInfo.read(from:))
+        value.activeUntilTimestamp = try reader["activeUntilTimestamp"].readIfPresent()
+        value.activeFromTimestamp = try reader["activeFromTimestamp"].readIfPresent()
+        value.updatesChangesetId = try reader["updatesChangesetId"].readIfPresent()
+        value.updatedByChangesetId = try reader["updatedByChangesetId"].readIfPresent()
         return value
     }
 }
@@ -4809,76 +4725,6 @@ extension FinspacedataClientTypes.ColumnDefinition {
     }
 }
 
-extension FinspacedataClientTypes.DataViewErrorInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.DataViewErrorInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.DataViewErrorInfo()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.errorCategory = try reader["errorCategory"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspacedataClientTypes.DataViewDestinationTypeParams {
-
-    static func write(value: FinspacedataClientTypes.DataViewDestinationTypeParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destinationType"].write(value.destinationType)
-        try writer["s3DestinationExportFileFormat"].write(value.s3DestinationExportFileFormat)
-        try writer["s3DestinationExportFileFormatOptions"].writeMap(value.s3DestinationExportFileFormatOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.DataViewDestinationTypeParams {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.DataViewDestinationTypeParams()
-        value.destinationType = try reader["destinationType"].readIfPresent() ?? ""
-        value.s3DestinationExportFileFormat = try reader["s3DestinationExportFileFormat"].readIfPresent()
-        value.s3DestinationExportFileFormatOptions = try reader["s3DestinationExportFileFormatOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension FinspacedataClientTypes.AwsCredentials {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.AwsCredentials {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.AwsCredentials()
-        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
-        value.secretAccessKey = try reader["secretAccessKey"].readIfPresent()
-        value.sessionToken = try reader["sessionToken"].readIfPresent()
-        value.expiration = try reader["expiration"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension FinspacedataClientTypes.S3Location {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.S3Location {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.S3Location()
-        value.bucket = try reader["bucket"].readIfPresent() ?? ""
-        value.key = try reader["key"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension FinspacedataClientTypes.PermissionGroup {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.PermissionGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.PermissionGroup()
-        value.permissionGroupId = try reader["permissionGroupId"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.applicationPermissions = try reader["applicationPermissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<FinspacedataClientTypes.ApplicationPermission>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createTime = try reader["createTime"].readIfPresent() ?? 0
-        value.lastModifiedTime = try reader["lastModifiedTime"].readIfPresent() ?? 0
-        value.membershipStatus = try reader["membershipStatus"].readIfPresent()
-        return value
-    }
-}
-
 extension FinspacedataClientTypes.Credentials {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.Credentials {
@@ -4887,28 +4733,6 @@ extension FinspacedataClientTypes.Credentials {
         value.accessKeyId = try reader["accessKeyId"].readIfPresent()
         value.secretAccessKey = try reader["secretAccessKey"].readIfPresent()
         value.sessionToken = try reader["sessionToken"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspacedataClientTypes.ChangesetSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.ChangesetSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspacedataClientTypes.ChangesetSummary()
-        value.changesetId = try reader["changesetId"].readIfPresent()
-        value.changesetArn = try reader["changesetArn"].readIfPresent()
-        value.datasetId = try reader["datasetId"].readIfPresent()
-        value.changeType = try reader["changeType"].readIfPresent()
-        value.sourceParams = try reader["sourceParams"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.formatParams = try reader["formatParams"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.createTime = try reader["createTime"].readIfPresent() ?? 0
-        value.status = try reader["status"].readIfPresent()
-        value.errorInfo = try reader["errorInfo"].readIfPresent(with: FinspacedataClientTypes.ChangesetErrorInfo.read(from:))
-        value.activeUntilTimestamp = try reader["activeUntilTimestamp"].readIfPresent()
-        value.activeFromTimestamp = try reader["activeFromTimestamp"].readIfPresent()
-        value.updatesChangesetId = try reader["updatesChangesetId"].readIfPresent()
-        value.updatedByChangesetId = try reader["updatedByChangesetId"].readIfPresent()
         return value
     }
 }
@@ -4951,6 +4775,36 @@ extension FinspacedataClientTypes.DatasetOwnerInfo {
     }
 }
 
+extension FinspacedataClientTypes.DataViewDestinationTypeParams {
+
+    static func write(value: FinspacedataClientTypes.DataViewDestinationTypeParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationType"].write(value.destinationType)
+        try writer["s3DestinationExportFileFormat"].write(value.s3DestinationExportFileFormat)
+        try writer["s3DestinationExportFileFormatOptions"].writeMap(value.s3DestinationExportFileFormatOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.DataViewDestinationTypeParams {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.DataViewDestinationTypeParams()
+        value.destinationType = try reader["destinationType"].readIfPresent() ?? ""
+        value.s3DestinationExportFileFormat = try reader["s3DestinationExportFileFormat"].readIfPresent()
+        value.s3DestinationExportFileFormatOptions = try reader["s3DestinationExportFileFormatOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension FinspacedataClientTypes.DataViewErrorInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.DataViewErrorInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.DataViewErrorInfo()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.errorCategory = try reader["errorCategory"].readIfPresent()
+        return value
+    }
+}
+
 extension FinspacedataClientTypes.DataViewSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.DataViewSummary {
@@ -4972,6 +4826,22 @@ extension FinspacedataClientTypes.DataViewSummary {
     }
 }
 
+extension FinspacedataClientTypes.PermissionGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.PermissionGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.PermissionGroup()
+        value.permissionGroupId = try reader["permissionGroupId"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.applicationPermissions = try reader["applicationPermissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<FinspacedataClientTypes.ApplicationPermission>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createTime = try reader["createTime"].readIfPresent() ?? 0
+        value.lastModifiedTime = try reader["lastModifiedTime"].readIfPresent() ?? 0
+        value.membershipStatus = try reader["membershipStatus"].readIfPresent()
+        return value
+    }
+}
+
 extension FinspacedataClientTypes.PermissionGroupByUser {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.PermissionGroupByUser {
@@ -4980,6 +4850,66 @@ extension FinspacedataClientTypes.PermissionGroupByUser {
         value.permissionGroupId = try reader["permissionGroupId"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.membershipStatus = try reader["membershipStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspacedataClientTypes.PermissionGroupParams {
+
+    static func write(value: FinspacedataClientTypes.PermissionGroupParams?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datasetPermissions"].writeList(value.datasetPermissions, memberWritingClosure: FinspacedataClientTypes.ResourcePermission.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["permissionGroupId"].write(value.permissionGroupId)
+    }
+}
+
+extension FinspacedataClientTypes.ResourcePermission {
+
+    static func write(value: FinspacedataClientTypes.ResourcePermission?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["permission"].write(value.permission)
+    }
+}
+
+extension FinspacedataClientTypes.S3Location {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.S3Location {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.S3Location()
+        value.bucket = try reader["bucket"].readIfPresent() ?? ""
+        value.key = try reader["key"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension FinspacedataClientTypes.SchemaDefinition {
+
+    static func write(value: FinspacedataClientTypes.SchemaDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["columns"].writeList(value.columns, memberWritingClosure: FinspacedataClientTypes.ColumnDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["primaryKeyColumns"].writeList(value.primaryKeyColumns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.SchemaDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.SchemaDefinition()
+        value.columns = try reader["columns"].readListIfPresent(memberReadingClosure: FinspacedataClientTypes.ColumnDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.primaryKeyColumns = try reader["primaryKeyColumns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FinspacedataClientTypes.SchemaUnion {
+
+    static func write(value: FinspacedataClientTypes.SchemaUnion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tabularSchemaConfig"].write(value.tabularSchemaConfig, with: FinspacedataClientTypes.SchemaDefinition.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspacedataClientTypes.SchemaUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspacedataClientTypes.SchemaUnion()
+        value.tabularSchemaConfig = try reader["tabularSchemaConfig"].readIfPresent(with: FinspacedataClientTypes.SchemaDefinition.read(from:))
         return value
     }
 }
@@ -5021,23 +4951,6 @@ extension FinspacedataClientTypes.UserByPermissionGroup {
         value.apiAccessPrincipalArn = try reader["apiAccessPrincipalArn"].readIfPresent()
         value.membershipStatus = try reader["membershipStatus"].readIfPresent()
         return value
-    }
-}
-
-extension FinspacedataClientTypes.PermissionGroupParams {
-
-    static func write(value: FinspacedataClientTypes.PermissionGroupParams?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["datasetPermissions"].writeList(value.datasetPermissions, memberWritingClosure: FinspacedataClientTypes.ResourcePermission.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["permissionGroupId"].write(value.permissionGroupId)
-    }
-}
-
-extension FinspacedataClientTypes.ResourcePermission {
-
-    static func write(value: FinspacedataClientTypes.ResourcePermission?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["permission"].write(value.permission)
     }
 }
 

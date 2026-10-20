@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.storagegateway#StorageGateway_20130630",
+    "modelPath": "codegen/sdk-codegen/aws-models/storage-gateway.json"
+}

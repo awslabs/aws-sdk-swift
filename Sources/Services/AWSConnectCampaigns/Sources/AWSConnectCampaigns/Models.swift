@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -89,9 +89,9 @@ public struct UpdateCampaignOutboundCallConfigOutput: Swift.Sendable {
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -103,15 +103,14 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
@@ -126,17 +125,16 @@ extension ConnectCampaignsClientTypes {
 
         public init(
             dialingCapacity: Swift.Double? = nil
-        )
-        {
+        ) {
             self.dialingCapacity = dialingCapacity
         }
     }
 }
 
 /// The request could not be processed because of conflict in the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -148,24 +146,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
 }
 
 /// Request processing failed because of an error or failure with the service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -177,24 +174,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
 }
 
 /// The specified resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -206,24 +202,23 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
 }
 
 /// Request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -235,24 +230,23 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -264,24 +258,23 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -293,15 +286,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
@@ -320,8 +312,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             bandwidthAllocation: Swift.Double? = nil,
             dialingCapacity: Swift.Double? = nil
-        )
-        {
+        ) {
             self.bandwidthAllocation = bandwidthAllocation
             self.dialingCapacity = dialingCapacity
         }
@@ -341,8 +332,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             bandwidthAllocation: Swift.Double? = nil,
             dialingCapacity: Swift.Double? = nil
-        )
-        {
+        ) {
             self.bandwidthAllocation = bandwidthAllocation
             self.dialingCapacity = dialingCapacity
         }
@@ -376,8 +366,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             awaitAnswerMachinePrompt: Swift.Bool? = nil,
             enableAnswerMachineDetection: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.awaitAnswerMachinePrompt = awaitAnswerMachinePrompt
             self.enableAnswerMachineDetection = enableAnswerMachineDetection
         }
@@ -403,8 +392,7 @@ extension ConnectCampaignsClientTypes {
             connectContactFlowId: Swift.String? = nil,
             connectQueueId: Swift.String? = nil,
             connectSourcePhoneNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.answerMachineDetectionConfig = answerMachineDetectionConfig
             self.connectContactFlowId = connectContactFlowId
             self.connectQueueId = connectQueueId
@@ -436,8 +424,7 @@ public struct CreateCampaignInput: Swift.Sendable {
         name: Swift.String? = nil,
         outboundCallConfig: ConnectCampaignsClientTypes.OutboundCallConfig? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.connectInstanceId = connectInstanceId
         self.dialerConfig = dialerConfig
         self.name = name
@@ -459,8 +446,7 @@ public struct CreateCampaignOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         id: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.tags = tags
@@ -475,16 +461,15 @@ public struct DeleteCampaignInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
 
 /// The request could not be processed because of conflict in the current state.
-public struct InvalidStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// A header that defines the error encountered while processing the request.
@@ -496,15 +481,14 @@ public struct InvalidStateException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.xAmzErrorType = xAmzErrorType
     }
@@ -518,8 +502,7 @@ public struct DeleteConnectInstanceConfigInput: Swift.Sendable {
 
     public init(
         connectInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectInstanceId = connectInstanceId
     }
 }
@@ -532,8 +515,7 @@ public struct DeleteInstanceOnboardingJobInput: Swift.Sendable {
 
     public init(
         connectInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectInstanceId = connectInstanceId
     }
 }
@@ -546,8 +528,7 @@ public struct DescribeCampaignInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -585,8 +566,7 @@ extension ConnectCampaignsClientTypes {
             name: Swift.String? = nil,
             outboundCallConfig: ConnectCampaignsClientTypes.OutboundCallConfig? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.connectInstanceId = connectInstanceId
             self.dialerConfig = dialerConfig
@@ -605,8 +585,7 @@ public struct DescribeCampaignOutput: Swift.Sendable {
 
     public init(
         campaign: ConnectCampaignsClientTypes.Campaign? = nil
-    )
-    {
+    ) {
         self.campaign = campaign
     }
 }
@@ -619,8 +598,7 @@ public struct GetCampaignStateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -676,8 +654,7 @@ public struct GetCampaignStateOutput: Swift.Sendable {
 
     public init(
         state: ConnectCampaignsClientTypes.CampaignState? = nil
-    )
-    {
+    ) {
         self.state = state
     }
 }
@@ -690,8 +667,7 @@ public struct GetCampaignStateBatchInput: Swift.Sendable {
 
     public init(
         campaignIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.campaignIds = campaignIds
     }
 }
@@ -740,8 +716,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             campaignId: Swift.String? = nil,
             failureCode: ConnectCampaignsClientTypes.GetCampaignStateBatchFailureCode? = nil
-        )
-        {
+        ) {
             self.campaignId = campaignId
             self.failureCode = failureCode
         }
@@ -760,8 +735,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             campaignId: Swift.String? = nil,
             state: ConnectCampaignsClientTypes.CampaignState? = nil
-        )
-        {
+        ) {
             self.campaignId = campaignId
             self.state = state
         }
@@ -778,8 +752,7 @@ public struct GetCampaignStateBatchOutput: Swift.Sendable {
     public init(
         failedRequests: [ConnectCampaignsClientTypes.FailedCampaignStateResponse]? = nil,
         successfulRequests: [ConnectCampaignsClientTypes.SuccessfulCampaignStateResponse]? = nil
-    )
-    {
+    ) {
         self.failedRequests = failedRequests
         self.successfulRequests = successfulRequests
     }
@@ -793,8 +766,7 @@ public struct GetConnectInstanceConfigInput: Swift.Sendable {
 
     public init(
         connectInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectInstanceId = connectInstanceId
     }
 }
@@ -842,8 +814,7 @@ extension ConnectCampaignsClientTypes {
             enabled: Swift.Bool = false,
             encryptionType: ConnectCampaignsClientTypes.EncryptionType? = nil,
             keyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.encryptionType = encryptionType
             self.keyArn = keyArn
@@ -869,8 +840,7 @@ extension ConnectCampaignsClientTypes {
             connectInstanceId: Swift.String? = nil,
             encryptionConfig: ConnectCampaignsClientTypes.EncryptionConfig? = nil,
             serviceLinkedRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.connectInstanceId = connectInstanceId
             self.encryptionConfig = encryptionConfig
             self.serviceLinkedRoleArn = serviceLinkedRoleArn
@@ -885,8 +855,7 @@ public struct GetConnectInstanceConfigOutput: Swift.Sendable {
 
     public init(
         connectInstanceConfig: ConnectCampaignsClientTypes.InstanceConfig? = nil
-    )
-    {
+    ) {
         self.connectInstanceConfig = connectInstanceConfig
     }
 }
@@ -899,8 +868,7 @@ public struct GetInstanceOnboardingJobStatusInput: Swift.Sendable {
 
     public init(
         connectInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectInstanceId = connectInstanceId
     }
 }
@@ -997,8 +965,7 @@ extension ConnectCampaignsClientTypes {
             connectInstanceId: Swift.String? = nil,
             failureCode: ConnectCampaignsClientTypes.InstanceOnboardingJobFailureCode? = nil,
             status: ConnectCampaignsClientTypes.InstanceOnboardingJobStatusCode? = nil
-        )
-        {
+        ) {
             self.connectInstanceId = connectInstanceId
             self.failureCode = failureCode
             self.status = status
@@ -1013,8 +980,7 @@ public struct GetInstanceOnboardingJobStatusOutput: Swift.Sendable {
 
     public init(
         connectInstanceOnboardingJobStatus: ConnectCampaignsClientTypes.InstanceOnboardingJobStatus? = nil
-    )
-    {
+    ) {
         self.connectInstanceOnboardingJobStatus = connectInstanceOnboardingJobStatus
     }
 }
@@ -1061,8 +1027,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             `operator`: ConnectCampaignsClientTypes.InstanceIdFilterOperator? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.`operator` = `operator`
             self.value = value
         }
@@ -1078,8 +1043,7 @@ extension ConnectCampaignsClientTypes {
 
         public init(
             instanceIdFilter: ConnectCampaignsClientTypes.InstanceIdFilter? = nil
-        )
-        {
+        ) {
             self.instanceIdFilter = instanceIdFilter
         }
     }
@@ -1098,8 +1062,7 @@ public struct ListCampaignsInput: Swift.Sendable {
         filters: ConnectCampaignsClientTypes.CampaignFilters? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1128,8 +1091,7 @@ extension ConnectCampaignsClientTypes {
             connectInstanceId: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.connectInstanceId = connectInstanceId
             self.id = id
@@ -1148,8 +1110,7 @@ public struct ListCampaignsOutput: Swift.Sendable {
     public init(
         campaignSummaryList: [ConnectCampaignsClientTypes.CampaignSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.campaignSummaryList = campaignSummaryList
         self.nextToken = nextToken
     }
@@ -1163,8 +1124,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1176,16 +1136,15 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 /// The request could not be processed because of conflict in the current state of the campaign.
-public struct InvalidCampaignStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidCampaignStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// State of a campaign
@@ -1200,16 +1159,15 @@ public struct InvalidCampaignStateException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         state: ConnectCampaignsClientTypes.CampaignState? = nil,
         xAmzErrorType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.state = state
         self.properties.xAmzErrorType = xAmzErrorType
@@ -1224,8 +1182,7 @@ public struct PauseCampaignInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1252,8 +1209,7 @@ extension ConnectCampaignsClientTypes {
             clientToken: Swift.String? = nil,
             expirationTime: Foundation.Date? = nil,
             phoneNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.clientToken = clientToken
             self.expirationTime = expirationTime
@@ -1279,8 +1235,7 @@ public struct PutDialRequestBatchInput: Swift.Sendable {
     public init(
         dialRequests: [ConnectCampaignsClientTypes.DialRequest]? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.dialRequests = dialRequests
         self.id = id
     }
@@ -1337,8 +1292,7 @@ extension ConnectCampaignsClientTypes {
             clientToken: Swift.String? = nil,
             failureCode: ConnectCampaignsClientTypes.FailureCode? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientToken = clientToken
             self.failureCode = failureCode
             self.id = id
@@ -1358,8 +1312,7 @@ extension ConnectCampaignsClientTypes {
         public init(
             clientToken: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientToken = clientToken
             self.id = id
         }
@@ -1376,8 +1329,7 @@ public struct PutDialRequestBatchOutput: Swift.Sendable {
     public init(
         failedRequests: [ConnectCampaignsClientTypes.FailedRequest]? = nil,
         successfulRequests: [ConnectCampaignsClientTypes.SuccessfulRequest]? = nil
-    )
-    {
+    ) {
         self.failedRequests = failedRequests
         self.successfulRequests = successfulRequests
     }
@@ -1391,8 +1343,7 @@ public struct ResumeCampaignInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1405,8 +1356,7 @@ public struct StartCampaignInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1423,8 +1373,7 @@ public struct StartInstanceOnboardingJobInput: Swift.Sendable {
     public init(
         connectInstanceId: Swift.String? = nil,
         encryptionConfig: ConnectCampaignsClientTypes.EncryptionConfig? = nil
-    )
-    {
+    ) {
         self.connectInstanceId = connectInstanceId
         self.encryptionConfig = encryptionConfig
     }
@@ -1437,8 +1386,7 @@ public struct StartInstanceOnboardingJobOutput: Swift.Sendable {
 
     public init(
         connectInstanceOnboardingJobStatus: ConnectCampaignsClientTypes.InstanceOnboardingJobStatus? = nil
-    )
-    {
+    ) {
         self.connectInstanceOnboardingJobStatus = connectInstanceOnboardingJobStatus
     }
 }
@@ -1451,8 +1399,7 @@ public struct StopCampaignInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1469,8 +1416,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tags = tags
     }
@@ -1488,8 +1434,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagKeys = tagKeys
     }
@@ -1507,8 +1452,7 @@ public struct UpdateCampaignDialerConfigInput: Swift.Sendable {
     public init(
         dialerConfig: ConnectCampaignsClientTypes.DialerConfig? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.dialerConfig = dialerConfig
         self.id = id
     }
@@ -1526,8 +1470,7 @@ public struct UpdateCampaignNameInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.name = name
     }
@@ -1550,8 +1493,7 @@ public struct UpdateCampaignOutboundCallConfigInput: Swift.Sendable {
         connectContactFlowId: Swift.String? = nil,
         connectSourcePhoneNumber: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.answerMachineDetectionConfig = answerMachineDetectionConfig
         self.connectContactFlowId = connectContactFlowId
         self.connectSourcePhoneNumber = connectSourcePhoneNumber
@@ -2080,7 +2022,7 @@ enum CreateCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2100,7 +2042,7 @@ enum DeleteCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2117,7 +2059,7 @@ enum DeleteConnectInstanceConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2136,7 +2078,7 @@ enum DeleteInstanceOnboardingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2154,7 +2096,7 @@ enum DescribeCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2171,7 +2113,7 @@ enum GetCampaignStateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2189,7 +2131,7 @@ enum GetCampaignStateBatchOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2206,7 +2148,7 @@ enum GetConnectInstanceConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2223,7 +2165,7 @@ enum GetInstanceOnboardingJobStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2240,7 +2182,7 @@ enum ListCampaignsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2256,7 +2198,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2274,7 +2216,7 @@ enum PauseCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2294,7 +2236,7 @@ enum PutDialRequestBatchOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2314,7 +2256,7 @@ enum ResumeCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2334,7 +2276,7 @@ enum StartCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2354,7 +2296,7 @@ enum StartInstanceOnboardingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2373,7 +2315,7 @@ enum StopCampaignOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2393,7 +2335,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2411,7 +2353,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2429,7 +2371,7 @@ enum UpdateCampaignDialerConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2447,7 +2389,7 @@ enum UpdateCampaignNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2465,7 +2407,7 @@ enum UpdateCampaignOutboundCallConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2479,26 +2421,9 @@ enum UpdateCampaignOutboundCallConfigOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ServiceQuotaExceededException()
-        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
-            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = AccessDeniedException()
@@ -2515,7 +2440,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ConflictException()
@@ -2530,60 +2455,9 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ValidationException()
-        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
-            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ResourceNotFoundException()
-        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
-            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ThrottlingException()
-        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
-            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -2598,9 +2472,77 @@ extension InternalServerException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ResourceNotFoundException()
+        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ServiceQuotaExceededException()
+        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ThrottlingException()
+        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ValidationException()
+        if let xAmzErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmzErrorType = xAmzErrorTypeHeaderValue
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidStateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidStateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidStateException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InvalidStateException()
@@ -2617,7 +2559,7 @@ extension InvalidStateException {
 
 extension InvalidCampaignStateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidCampaignStateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidCampaignStateException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InvalidCampaignStateException()
@@ -2629,6 +2571,38 @@ extension InvalidCampaignStateException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.AgentlessDialerConfig {
+
+    static func write(value: ConnectCampaignsClientTypes.AgentlessDialerConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dialingCapacity"].write(value.dialingCapacity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.AgentlessDialerConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.AgentlessDialerConfig()
+        value.dialingCapacity = try reader["dialingCapacity"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.AnswerMachineDetectionConfig {
+
+    static func write(value: ConnectCampaignsClientTypes.AnswerMachineDetectionConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awaitAnswerMachinePrompt"].write(value.awaitAnswerMachinePrompt)
+        try writer["enableAnswerMachineDetection"].write(value.enableAnswerMachineDetection)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.AnswerMachineDetectionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.AnswerMachineDetectionConfig()
+        value.enableAnswerMachineDetection = try reader["enableAnswerMachineDetection"].readIfPresent() ?? false
+        value.awaitAnswerMachinePrompt = try reader["awaitAnswerMachinePrompt"].readIfPresent()
         return value
     }
 }
@@ -2649,40 +2623,23 @@ extension ConnectCampaignsClientTypes.Campaign {
     }
 }
 
-extension ConnectCampaignsClientTypes.OutboundCallConfig {
+extension ConnectCampaignsClientTypes.CampaignFilters {
 
-    static func write(value: ConnectCampaignsClientTypes.OutboundCallConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCampaignsClientTypes.CampaignFilters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["answerMachineDetectionConfig"].write(value.answerMachineDetectionConfig, with: ConnectCampaignsClientTypes.AnswerMachineDetectionConfig.write(value:to:))
-        try writer["connectContactFlowId"].write(value.connectContactFlowId)
-        try writer["connectQueueId"].write(value.connectQueueId)
-        try writer["connectSourcePhoneNumber"].write(value.connectSourcePhoneNumber)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.OutboundCallConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.OutboundCallConfig()
-        value.connectContactFlowId = try reader["connectContactFlowId"].readIfPresent() ?? ""
-        value.connectSourcePhoneNumber = try reader["connectSourcePhoneNumber"].readIfPresent()
-        value.connectQueueId = try reader["connectQueueId"].readIfPresent()
-        value.answerMachineDetectionConfig = try reader["answerMachineDetectionConfig"].readIfPresent(with: ConnectCampaignsClientTypes.AnswerMachineDetectionConfig.read(from:))
-        return value
+        try writer["instanceIdFilter"].write(value.instanceIdFilter, with: ConnectCampaignsClientTypes.InstanceIdFilter.write(value:to:))
     }
 }
 
-extension ConnectCampaignsClientTypes.AnswerMachineDetectionConfig {
+extension ConnectCampaignsClientTypes.CampaignSummary {
 
-    static func write(value: ConnectCampaignsClientTypes.AnswerMachineDetectionConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["awaitAnswerMachinePrompt"].write(value.awaitAnswerMachinePrompt)
-        try writer["enableAnswerMachineDetection"].write(value.enableAnswerMachineDetection)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.AnswerMachineDetectionConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.CampaignSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.AnswerMachineDetectionConfig()
-        value.enableAnswerMachineDetection = try reader["enableAnswerMachineDetection"].readIfPresent() ?? false
-        value.awaitAnswerMachinePrompt = try reader["awaitAnswerMachinePrompt"].readIfPresent()
+        var value = ConnectCampaignsClientTypes.CampaignSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.connectInstanceId = try reader["connectInstanceId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -2719,17 +2676,109 @@ extension ConnectCampaignsClientTypes.DialerConfig {
     }
 }
 
-extension ConnectCampaignsClientTypes.AgentlessDialerConfig {
+extension ConnectCampaignsClientTypes.DialRequest {
 
-    static func write(value: ConnectCampaignsClientTypes.AgentlessDialerConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ConnectCampaignsClientTypes.DialRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["dialingCapacity"].write(value.dialingCapacity)
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["expirationTime"].writeTimestamp(value.expirationTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["phoneNumber"].write(value.phoneNumber)
+    }
+}
+
+extension ConnectCampaignsClientTypes.EncryptionConfig {
+
+    static func write(value: ConnectCampaignsClientTypes.EncryptionConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["encryptionType"].write(value.encryptionType)
+        try writer["keyArn"].write(value.keyArn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.AgentlessDialerConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.EncryptionConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.AgentlessDialerConfig()
-        value.dialingCapacity = try reader["dialingCapacity"].readIfPresent()
+        var value = ConnectCampaignsClientTypes.EncryptionConfig()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        value.keyArn = try reader["keyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.FailedCampaignStateResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.FailedCampaignStateResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.FailedCampaignStateResponse()
+        value.campaignId = try reader["campaignId"].readIfPresent()
+        value.failureCode = try reader["failureCode"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.FailedRequest {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.FailedRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.FailedRequest()
+        value.clientToken = try reader["clientToken"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.failureCode = try reader["failureCode"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.InstanceConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.InstanceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.InstanceConfig()
+        value.connectInstanceId = try reader["connectInstanceId"].readIfPresent() ?? ""
+        value.serviceLinkedRoleArn = try reader["serviceLinkedRoleArn"].readIfPresent() ?? ""
+        value.encryptionConfig = try reader["encryptionConfig"].readIfPresent(with: ConnectCampaignsClientTypes.EncryptionConfig.read(from:))
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.InstanceIdFilter {
+
+    static func write(value: ConnectCampaignsClientTypes.InstanceIdFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["operator"].write(value.`operator`)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension ConnectCampaignsClientTypes.InstanceOnboardingJobStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.InstanceOnboardingJobStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.InstanceOnboardingJobStatus()
+        value.connectInstanceId = try reader["connectInstanceId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.failureCode = try reader["failureCode"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectCampaignsClientTypes.OutboundCallConfig {
+
+    static func write(value: ConnectCampaignsClientTypes.OutboundCallConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["answerMachineDetectionConfig"].write(value.answerMachineDetectionConfig, with: ConnectCampaignsClientTypes.AnswerMachineDetectionConfig.write(value:to:))
+        try writer["connectContactFlowId"].write(value.connectContactFlowId)
+        try writer["connectQueueId"].write(value.connectQueueId)
+        try writer["connectSourcePhoneNumber"].write(value.connectSourcePhoneNumber)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.OutboundCallConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectCampaignsClientTypes.OutboundCallConfig()
+        value.connectContactFlowId = try reader["connectContactFlowId"].readIfPresent() ?? ""
+        value.connectSourcePhoneNumber = try reader["connectSourcePhoneNumber"].readIfPresent()
+        value.connectQueueId = try reader["connectQueueId"].readIfPresent()
+        value.answerMachineDetectionConfig = try reader["answerMachineDetectionConfig"].readIfPresent(with: ConnectCampaignsClientTypes.AnswerMachineDetectionConfig.read(from:))
         return value
     }
 }
@@ -2779,73 +2828,6 @@ extension ConnectCampaignsClientTypes.SuccessfulCampaignStateResponse {
     }
 }
 
-extension ConnectCampaignsClientTypes.FailedCampaignStateResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.FailedCampaignStateResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.FailedCampaignStateResponse()
-        value.campaignId = try reader["campaignId"].readIfPresent()
-        value.failureCode = try reader["failureCode"].readIfPresent()
-        return value
-    }
-}
-
-extension ConnectCampaignsClientTypes.InstanceConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.InstanceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.InstanceConfig()
-        value.connectInstanceId = try reader["connectInstanceId"].readIfPresent() ?? ""
-        value.serviceLinkedRoleArn = try reader["serviceLinkedRoleArn"].readIfPresent() ?? ""
-        value.encryptionConfig = try reader["encryptionConfig"].readIfPresent(with: ConnectCampaignsClientTypes.EncryptionConfig.read(from:))
-        return value
-    }
-}
-
-extension ConnectCampaignsClientTypes.EncryptionConfig {
-
-    static func write(value: ConnectCampaignsClientTypes.EncryptionConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["encryptionType"].write(value.encryptionType)
-        try writer["keyArn"].write(value.keyArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.EncryptionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.EncryptionConfig()
-        value.enabled = try reader["enabled"].readIfPresent() ?? false
-        value.encryptionType = try reader["encryptionType"].readIfPresent()
-        value.keyArn = try reader["keyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension ConnectCampaignsClientTypes.InstanceOnboardingJobStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.InstanceOnboardingJobStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.InstanceOnboardingJobStatus()
-        value.connectInstanceId = try reader["connectInstanceId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.failureCode = try reader["failureCode"].readIfPresent()
-        return value
-    }
-}
-
-extension ConnectCampaignsClientTypes.CampaignSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.CampaignSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.CampaignSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.connectInstanceId = try reader["connectInstanceId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension ConnectCampaignsClientTypes.SuccessfulRequest {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.SuccessfulRequest {
@@ -2854,46 +2836,6 @@ extension ConnectCampaignsClientTypes.SuccessfulRequest {
         value.clientToken = try reader["clientToken"].readIfPresent()
         value.id = try reader["id"].readIfPresent()
         return value
-    }
-}
-
-extension ConnectCampaignsClientTypes.FailedRequest {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectCampaignsClientTypes.FailedRequest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectCampaignsClientTypes.FailedRequest()
-        value.clientToken = try reader["clientToken"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.failureCode = try reader["failureCode"].readIfPresent()
-        return value
-    }
-}
-
-extension ConnectCampaignsClientTypes.CampaignFilters {
-
-    static func write(value: ConnectCampaignsClientTypes.CampaignFilters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceIdFilter"].write(value.instanceIdFilter, with: ConnectCampaignsClientTypes.InstanceIdFilter.write(value:to:))
-    }
-}
-
-extension ConnectCampaignsClientTypes.InstanceIdFilter {
-
-    static func write(value: ConnectCampaignsClientTypes.InstanceIdFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["operator"].write(value.`operator`)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension ConnectCampaignsClientTypes.DialRequest {
-
-    static func write(value: ConnectCampaignsClientTypes.DialRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["clientToken"].write(value.clientToken)
-        try writer["expirationTime"].writeTimestamp(value.expirationTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["phoneNumber"].write(value.phoneNumber)
     }
 }
 

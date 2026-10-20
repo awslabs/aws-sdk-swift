@@ -308,6 +308,15 @@ extension DescribeConformancePackComplianceInput: ClientRuntime.PaginateToken {
             nextToken: token
         )}
 }
+
+extension PaginatorSequence where OperationStackInput == DescribeConformancePackComplianceInput, OperationStackOutput == DescribeConformancePackComplianceOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeConformancePackCompliancePaginated`
+    /// to access the nested member `[ConfigClientTypes.ConformancePackRuleCompliance]`
+    /// - Returns: `[ConfigClientTypes.ConformancePackRuleCompliance]`
+    public func conformancePackRuleComplianceList() async throws -> [ConfigClientTypes.ConformancePackRuleCompliance] {
+        return try await self.asyncCompactMap { item in item.conformancePackRuleComplianceList }
+    }
+}
 extension ConfigClient {
     /// Paginate over `[DescribeConformancePacksOutput]` results.
     ///
@@ -990,6 +999,37 @@ extension PaginatorSequence where OperationStackInput == ListAggregateDiscovered
     }
 }
 extension ConfigClient {
+    /// Paginate over `[ListConfigurationRecordersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListConfigurationRecordersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListConfigurationRecordersOutput`
+    public func listConfigurationRecordersPaginated(input: ListConfigurationRecordersInput) -> ClientRuntime.PaginatorSequence<ListConfigurationRecordersInput, ListConfigurationRecordersOutput> {
+        return ClientRuntime.PaginatorSequence<ListConfigurationRecordersInput, ListConfigurationRecordersOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listConfigurationRecorders(input:))
+    }
+}
+
+extension ListConfigurationRecordersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListConfigurationRecordersInput {
+        return ListConfigurationRecordersInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListConfigurationRecordersInput, OperationStackOutput == ListConfigurationRecordersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listConfigurationRecordersPaginated`
+    /// to access the nested member `[ConfigClientTypes.ConfigurationRecorderSummary]`
+    /// - Returns: `[ConfigClientTypes.ConfigurationRecorderSummary]`
+    public func configurationRecorderSummaries() async throws -> [ConfigClientTypes.ConfigurationRecorderSummary] {
+        return try await self.asyncCompactMap { item in item.configurationRecorderSummaries }
+    }
+}
+extension ConfigClient {
     /// Paginate over `[ListConformancePackComplianceScoresOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1012,6 +1052,37 @@ extension ListConformancePackComplianceScoresInput: ClientRuntime.PaginateToken 
             sortBy: self.sortBy,
             sortOrder: self.sortOrder
         )}
+}
+extension ConfigClient {
+    /// Paginate over `[ListConnectorsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListConnectorsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListConnectorsOutput`
+    public func listConnectorsPaginated(input: ListConnectorsInput) -> ClientRuntime.PaginatorSequence<ListConnectorsInput, ListConnectorsOutput> {
+        return ClientRuntime.PaginatorSequence<ListConnectorsInput, ListConnectorsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listConnectors(input:))
+    }
+}
+
+extension ListConnectorsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListConnectorsInput {
+        return ListConnectorsInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListConnectorsInput, OperationStackOutput == ListConnectorsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listConnectorsPaginated`
+    /// to access the nested member `[ConfigClientTypes.ConnectorSummary]`
+    /// - Returns: `[ConfigClientTypes.ConnectorSummary]`
+    public func connectorSummaries() async throws -> [ConfigClientTypes.ConnectorSummary] {
+        return try await self.asyncCompactMap { item in item.connectorSummaries }
+    }
 }
 extension ConfigClient {
     /// Paginate over `[ListDiscoveredResourcesOutput]` results.

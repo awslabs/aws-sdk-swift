@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.AWSQueryError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.AWSQueryError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 extension ElasticLoadBalancingv2ClientTypes {
@@ -97,8 +97,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             userPoolArn: Swift.String? = nil,
             userPoolClientId: Swift.String? = nil,
             userPoolDomain: Swift.String? = nil
-        )
-        {
+        ) {
             self.authenticationRequestExtraParams = authenticationRequestExtraParams
             self.onUnauthenticatedRequest = onUnauthenticatedRequest
             self.scope = scope
@@ -196,8 +195,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             tokenEndpoint: Swift.String? = nil,
             useExistingClientSecret: Swift.Bool? = nil,
             userInfoEndpoint: Swift.String? = nil
-        )
-        {
+        ) {
             self.authenticationRequestExtraParams = authenticationRequestExtraParams
             self.authorizationEndpoint = authorizationEndpoint
             self.clientId = clientId
@@ -230,8 +228,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             contentType: Swift.String? = nil,
             messageBody: Swift.String? = nil,
             statusCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.messageBody = messageBody
             self.statusCode = statusCode
@@ -251,8 +248,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             targetGroupArn: Swift.String? = nil,
             weight: Swift.Int? = nil
-        )
-        {
+        ) {
             self.targetGroupArn = targetGroupArn
             self.weight = weight
         }
@@ -263,7 +259,7 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about the target group stickiness for a rule.
     public struct TargetGroupStickinessConfig: Swift.Sendable {
-        /// The time period, in seconds, during which requests from a client should be routed to the same target group. The range is 1-604800 seconds (7 days).
+        /// [Application Load Balancers] The time period, in seconds, during which requests from a client should be routed to the same target group. The range is 1-604800 seconds (7 days). You must specify this value when enabling target group stickiness.
         public var durationSeconds: Swift.Int?
         /// Indicates whether target group stickiness is enabled.
         public var enabled: Swift.Bool?
@@ -271,8 +267,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             durationSeconds: Swift.Int? = nil,
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.durationSeconds = durationSeconds
             self.enabled = enabled
         }
@@ -285,16 +280,98 @@ extension ElasticLoadBalancingv2ClientTypes {
     public struct ForwardActionConfig: Swift.Sendable {
         /// The target group stickiness for the rule.
         public var targetGroupStickinessConfig: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig?
-        /// The target groups. For Network Load Balancers, you can specify a single target group.
+        /// The target groups.
         public var targetGroups: [ElasticLoadBalancingv2ClientTypes.TargetGroupTuple]?
 
         public init(
             targetGroupStickinessConfig: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig? = nil,
             targetGroups: [ElasticLoadBalancingv2ClientTypes.TargetGroupTuple]? = nil
-        )
-        {
+        ) {
             self.targetGroupStickinessConfig = targetGroupStickinessConfig
             self.targetGroups = targetGroups
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    public enum JwtValidationActionAdditionalClaimFormatEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case singleString
+        case spaceSeparatedValues
+        case stringArray
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JwtValidationActionAdditionalClaimFormatEnum] {
+            return [
+                .singleString,
+                .spaceSeparatedValues,
+                .stringArray
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .singleString: return "single-string"
+            case .spaceSeparatedValues: return "space-separated-values"
+            case .stringArray: return "string-array"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about an additional claim to validate.
+    public struct JwtValidationActionAdditionalClaim: Swift.Sendable {
+        /// The format of the claim value.
+        /// This member is required.
+        public var format: ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaimFormatEnum?
+        /// The name of the claim. You can't specify exp, iss, nbf, or iat because we validate them by default.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The claim value. The maximum size of the list is 10. Each value can be up to 256 characters in length. If the format is space-separated-values, the values can't include spaces.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            format: ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaimFormatEnum? = nil,
+            name: Swift.String? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.format = format
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about a JSON Web Token (JWT) validation action.
+    public struct JwtValidationActionConfig: Swift.Sendable {
+        /// Additional claims to validate. The maximum size of the list is 10. We validate the exp, iss, nbf, and iat claims by default.
+        public var additionalClaims: [ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim]?
+        /// The issuer of the JWT. The maximum length is 256 characters.
+        /// This member is required.
+        public var issuer: Swift.String?
+        /// The JSON Web Key Set (JWKS) endpoint. This endpoint contains JSON Web Keys (JWK) that are used to validate signatures from the provider. This must be a full URL, including the HTTPS protocol, the domain, and the path. The maximum length is 256 characters.
+        /// This member is required.
+        public var jwksEndpoint: Swift.String?
+
+        public init(
+            additionalClaims: [ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim]? = nil,
+            issuer: Swift.String? = nil,
+            jwksEndpoint: Swift.String? = nil
+        ) {
+            self.additionalClaims = additionalClaims
+            self.issuer = issuer
+            self.jwksEndpoint = jwksEndpoint
         }
     }
 }
@@ -366,8 +443,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             `protocol`: Swift.String? = nil,
             query: Swift.String? = nil,
             statusCode: ElasticLoadBalancingv2ClientTypes.RedirectActionStatusCodeEnum? = nil
-        )
-        {
+        ) {
             self.host = host
             self.path = path
             self.port = port
@@ -385,6 +461,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         case authenticateOidc
         case fixedResponse
         case forward
+        case jwtValidation
         case redirect
         case sdkUnknown(Swift.String)
 
@@ -394,6 +471,7 @@ extension ElasticLoadBalancingv2ClientTypes {
                 .authenticateOidc,
                 .fixedResponse,
                 .forward,
+                .jwtValidation,
                 .redirect
             ]
         }
@@ -409,6 +487,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             case .authenticateOidc: return "authenticate-oidc"
             case .fixedResponse: return "fixed-response"
             case .forward: return "forward"
+            case .jwtValidation: return "jwt-validation"
             case .redirect: return "redirect"
             case let .sdkUnknown(s): return s
             }
@@ -418,7 +497,7 @@ extension ElasticLoadBalancingv2ClientTypes {
 
 extension ElasticLoadBalancingv2ClientTypes {
 
-    /// Information about an action. Each rule must include exactly one of the following types of actions: forward, fixed-response, or redirect, and it must be the last action to be performed.
+    /// Information about an action. Each rule must include exactly one of the following routing actions: forward, fixed-response, or redirect, and it must be the last action to be performed. Optionally, a rule for an HTTPS listener can also include one of the following user authentication actions: authenticate-oidc, authenticate-cognito, or jwt-validation.
     public struct Action: Swift.Sendable {
         /// [HTTPS listeners] Information for using Amazon Cognito to authenticate users. Specify only when Type is authenticate-cognito.
         public var authenticateCognitoConfig: ElasticLoadBalancingv2ClientTypes.AuthenticateCognitoActionConfig?
@@ -426,13 +505,15 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var authenticateOidcConfig: ElasticLoadBalancingv2ClientTypes.AuthenticateOidcActionConfig?
         /// [Application Load Balancer] Information for creating an action that returns a custom HTTP response. Specify only when Type is fixed-response.
         public var fixedResponseConfig: ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig?
-        /// Information for creating an action that distributes requests among one or more target groups. For Network Load Balancers, you can specify a single target group. Specify only when Type is forward. If you specify both ForwardConfig and TargetGroupArn, you can specify only one target group using ForwardConfig and it must be the same target group specified in TargetGroupArn.
+        /// Information for creating an action that distributes requests among multiple target groups. Specify only when Type is forward. If you specify both ForwardConfig and TargetGroupArn, you can specify only one target group using ForwardConfig and it must be the same target group specified in TargetGroupArn.
         public var forwardConfig: ElasticLoadBalancingv2ClientTypes.ForwardActionConfig?
+        /// [HTTPS listeners] Information for validating JWT access tokens in client requests. Specify only when Type is jwt-validation.
+        public var jwtValidationConfig: ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig?
         /// The order for the action. This value is required for rules with multiple actions. The action with the lowest value for order is performed first.
         public var order: Swift.Int?
         /// [Application Load Balancer] Information for creating a redirect action. Specify only when Type is redirect.
         public var redirectConfig: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig?
-        /// The Amazon Resource Name (ARN) of the target group. Specify only when Type is forward and you want to route to a single target group. To route to one or more target groups, use ForwardConfig instead.
+        /// The Amazon Resource Name (ARN) of the target group. Specify only when Type is forward and you want to route to a single target group. To route to multiple target groups, you must use ForwardConfig instead.
         public var targetGroupArn: Swift.String?
         /// The type of action.
         /// This member is required.
@@ -443,16 +524,17 @@ extension ElasticLoadBalancingv2ClientTypes {
             authenticateOidcConfig: ElasticLoadBalancingv2ClientTypes.AuthenticateOidcActionConfig? = nil,
             fixedResponseConfig: ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig? = nil,
             forwardConfig: ElasticLoadBalancingv2ClientTypes.ForwardActionConfig? = nil,
+            jwtValidationConfig: ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig? = nil,
             order: Swift.Int? = nil,
             redirectConfig: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig? = nil,
             targetGroupArn: Swift.String? = nil,
             type: ElasticLoadBalancingv2ClientTypes.ActionTypeEnum? = nil
-        )
-        {
+        ) {
             self.authenticateCognitoConfig = authenticateCognitoConfig
             self.authenticateOidcConfig = authenticateOidcConfig
             self.fixedResponseConfig = fixedResponseConfig
             self.forwardConfig = forwardConfig
+            self.jwtValidationConfig = jwtValidationConfig
             self.order = order
             self.redirectConfig = redirectConfig
             self.targetGroupArn = targetGroupArn
@@ -462,9 +544,9 @@ extension ElasticLoadBalancingv2ClientTypes {
 }
 
 /// The specified certificate does not exist.
-public struct CertificateNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CertificateNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -473,22 +555,21 @@ public struct CertificateNotFoundException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified listener does not exist.
-public struct ListenerNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ListenerNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -497,22 +578,21 @@ public struct ListenerNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of certificates per load balancer.
-public struct TooManyCertificatesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyCertificatesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -521,14 +601,13 @@ public struct TooManyCertificatesException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -545,8 +624,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             certificateArn: Swift.String? = nil,
             isDefault: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.isDefault = isDefault
         }
@@ -564,8 +642,7 @@ public struct AddListenerCertificatesInput: Swift.Sendable {
     public init(
         certificates: [ElasticLoadBalancingv2ClientTypes.Certificate]? = nil,
         listenerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.listenerArn = listenerArn
     }
@@ -577,16 +654,15 @@ public struct AddListenerCertificatesOutput: Swift.Sendable {
 
     public init(
         certificates: [ElasticLoadBalancingv2ClientTypes.Certificate]? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
     }
 }
 
 /// A tag key was specified more than once.
-public struct DuplicateTagKeysException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateTagKeysException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -595,22 +671,21 @@ public struct DuplicateTagKeysException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified load balancer does not exist.
-public struct LoadBalancerNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LoadBalancerNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -619,22 +694,21 @@ public struct LoadBalancerNotFoundException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified rule does not exist.
-public struct RuleNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RuleNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -643,22 +717,21 @@ public struct RuleNotFoundException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified target group does not exist.
-public struct TargetGroupNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TargetGroupNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -667,22 +740,21 @@ public struct TargetGroupNotFoundException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of tags for this resource.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -691,22 +763,21 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified trust store does not exist.
-public struct TrustStoreNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrustStoreNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -715,14 +786,13 @@ public struct TrustStoreNotFoundException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -740,8 +810,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -759,8 +828,7 @@ public struct AddTagsInput: Swift.Sendable {
     public init(
         resourceArns: [Swift.String]? = nil,
         tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArns = resourceArns
         self.tags = tags
     }
@@ -772,9 +840,9 @@ public struct AddTagsOutput: Swift.Sendable {
 }
 
 /// The provided revocation file is an invalid format, or uses an incorrect algorithm.
-public struct InvalidRevocationContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRevocationContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -783,22 +851,21 @@ public struct InvalidRevocationContentException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified revocation file does not exist.
-public struct RevocationContentNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RevocationContentNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -807,22 +874,21 @@ public struct RevocationContentNotFoundException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified trust store has too many revocation entries.
-public struct TooManyTrustStoreRevocationEntriesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTrustStoreRevocationEntriesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -831,14 +897,13 @@ public struct TooManyTrustStoreRevocationEntriesException: ClientRuntime.Modeled
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -887,8 +952,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             s3Bucket: Swift.String? = nil,
             s3Key: Swift.String? = nil,
             s3ObjectVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.revocationType = revocationType
             self.s3Bucket = s3Bucket
             self.s3Key = s3Key
@@ -907,8 +971,7 @@ public struct AddTrustStoreRevocationsInput: Swift.Sendable {
     public init(
         revocationContents: [ElasticLoadBalancingv2ClientTypes.RevocationContent]? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.revocationContents = revocationContents
         self.trustStoreArn = trustStoreArn
     }
@@ -932,8 +995,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             revocationId: Swift.Int? = nil,
             revocationType: ElasticLoadBalancingv2ClientTypes.RevocationType? = nil,
             trustStoreArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.numberOfRevokedEntries = numberOfRevokedEntries
             self.revocationId = revocationId
             self.revocationType = revocationType
@@ -948,8 +1010,7 @@ public struct AddTrustStoreRevocationsOutput: Swift.Sendable {
 
     public init(
         trustStoreRevocations: [ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation]? = nil
-    )
-    {
+    ) {
         self.trustStoreRevocations = trustStoreRevocations
     }
 }
@@ -1039,8 +1100,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             description: Swift.String? = nil,
             reason: ElasticLoadBalancingv2ClientTypes.TargetAdministrativeOverrideReasonEnum? = nil,
             state: ElasticLoadBalancingv2ClientTypes.TargetAdministrativeOverrideStateEnum? = nil
-        )
-        {
+        ) {
             self.description = description
             self.reason = reason
             self.state = state
@@ -1048,10 +1108,39 @@ extension ElasticLoadBalancingv2ClientTypes {
     }
 }
 
-/// The specified allocation ID does not exist.
-public struct AllocationIdNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension ElasticLoadBalancingv2ClientTypes {
 
-    public struct Properties {
+    public enum AdvertiseTrustStoreCaNamesEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case off
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdvertiseTrustStoreCaNamesEnum] {
+            return [
+                .off,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .off: return "off"
+            case .on: return "on"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The specified allocation ID does not exist.
+public struct AllocationIdNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1060,22 +1149,21 @@ public struct AllocationIdNotFoundException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified ALPN policy is not supported.
-public struct ALPNPolicyNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ALPNPolicyNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1084,14 +1172,13 @@ public struct ALPNPolicyNotSupportedException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1166,8 +1253,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             mitigationInEffect: ElasticLoadBalancingv2ClientTypes.MitigationInEffectEnum? = nil,
             result: ElasticLoadBalancingv2ClientTypes.AnomalyResultEnum? = nil
-        )
-        {
+        ) {
             self.mitigationInEffect = mitigationInEffect
             self.result = result
         }
@@ -1192,8 +1278,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             ipAddress: Swift.String? = nil,
             ipv6Address: Swift.String? = nil,
             privateIPv4Address: Swift.String? = nil
-        )
-        {
+        ) {
             self.allocationId = allocationId
             self.ipAddress = ipAddress
             self.ipv6Address = ipv6Address
@@ -1223,8 +1308,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             sourceNatIpv6Prefixes: [Swift.String]? = nil,
             subnetId: Swift.String? = nil,
             zoneName: Swift.String? = nil
-        )
-        {
+        ) {
             self.loadBalancerAddresses = loadBalancerAddresses
             self.outpostId = outpostId
             self.sourceNatIpv6Prefixes = sourceNatIpv6Prefixes
@@ -1235,9 +1319,9 @@ extension ElasticLoadBalancingv2ClientTypes {
 }
 
 /// The specified Availability Zone is not supported.
-public struct AvailabilityZoneNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AvailabilityZoneNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1246,22 +1330,21 @@ public struct AvailabilityZoneNotSupportedException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified ca certificate bundle does not exist.
-public struct CaCertificatesBundleNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CaCertificatesBundleNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1270,14 +1353,136 @@ public struct CaCertificatesBundleNotFoundException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// You've exceeded the daily capacity decrease limit for this reservation.
+public struct CapacityDecreaseRequestsLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CapacityDecreaseRequestLimitExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// There is a pending capacity reservation.
+public struct CapacityReservationPendingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CapacityReservationPending" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    public enum CapacityReservationStateEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case pending
+        case provisioned
+        case rebalancing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationStateEnum] {
+            return [
+                .failed,
+                .pending,
+                .provisioned,
+                .rebalancing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "failed"
+            case .pending: return "pending"
+            case .provisioned: return "provisioned"
+            case .rebalancing: return "rebalancing"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// The status of a capacity reservation.
+    public struct CapacityReservationStatus: Swift.Sendable {
+        /// The status code.
+        public var code: ElasticLoadBalancingv2ClientTypes.CapacityReservationStateEnum?
+        /// The reason code for the status.
+        public var reason: Swift.String?
+
+        public init(
+            code: ElasticLoadBalancingv2ClientTypes.CapacityReservationStateEnum? = nil,
+            reason: Swift.String? = nil
+        ) {
+            self.code = code
+            self.reason = reason
+        }
+    }
+}
+
+/// You've exceeded the capacity units limit.
+public struct CapacityUnitsLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CapacityUnitsLimitExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
         self.properties.message = message
     }
 }
@@ -1294,8 +1499,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             name: Swift.String? = nil,
             priority: Swift.Int? = nil
-        )
-        {
+        ) {
             self.name = name
             self.priority = priority
         }
@@ -1303,9 +1507,9 @@ extension ElasticLoadBalancingv2ClientTypes {
 }
 
 /// A listener with the specified port already exists.
-public struct DuplicateListenerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateListenerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1314,22 +1518,21 @@ public struct DuplicateListenerException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified configuration is not valid with this protocol.
-public struct IncompatibleProtocolsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IncompatibleProtocolsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1338,22 +1541,21 @@ public struct IncompatibleProtocolsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested configuration is not valid.
-public struct InvalidConfigurationRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidConfigurationRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1362,22 +1564,21 @@ public struct InvalidConfigurationRequestException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested action is not valid.
-public struct InvalidLoadBalancerActionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidLoadBalancerActionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1386,22 +1587,21 @@ public struct InvalidLoadBalancerActionException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified SSL policy does not exist.
-public struct SSLPolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SSLPolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1410,22 +1610,21 @@ public struct SSLPolicyNotFoundException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of load balancers per target group.
-public struct TargetGroupAssociationLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TargetGroupAssociationLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1434,22 +1633,21 @@ public struct TargetGroupAssociationLimitException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of actions per rule.
-public struct TooManyActionsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyActionsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1458,22 +1656,21 @@ public struct TooManyActionsException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of listeners per load balancer.
-public struct TooManyListenersException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyListenersException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1482,22 +1679,21 @@ public struct TooManyListenersException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of times a target can be registered with a load balancer.
-public struct TooManyRegistrationsForTargetIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRegistrationsForTargetIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1506,22 +1702,21 @@ public struct TooManyRegistrationsForTargetIdException: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of targets.
-public struct TooManyTargetsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTargetsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1530,22 +1725,21 @@ public struct TooManyTargetsException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of unique target groups per load balancer across all listeners. If a target group is used by multiple actions for a load balancer, it is counted as only one use.
-public struct TooManyUniqueTargetGroupsPerLoadBalancerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyUniqueTargetGroupsPerLoadBalancerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1554,22 +1748,21 @@ public struct TooManyUniqueTargetGroupsPerLoadBalancerException: ClientRuntime.M
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified trust store is not active.
-public struct TrustStoreNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrustStoreNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1578,22 +1771,21 @@ public struct TrustStoreNotReadyException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified protocol is not supported.
-public struct UnsupportedProtocolException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedProtocolException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1602,14 +1794,13 @@ public struct UnsupportedProtocolException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1647,6 +1838,8 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about the mutual authentication attributes of a listener.
     public struct MutualAuthenticationAttributes: Swift.Sendable {
+        /// Indicates whether trust store CA certificate names are advertised.
+        public var advertiseTrustStoreCaNames: ElasticLoadBalancingv2ClientTypes.AdvertiseTrustStoreCaNamesEnum?
         /// Indicates whether expired client certificates are ignored.
         public var ignoreClientCertificateExpiry: Swift.Bool?
         /// The client certificate handling method. Options are off, passthrough or verify. The default value is off.
@@ -1657,12 +1850,13 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var trustStoreAssociationStatus: ElasticLoadBalancingv2ClientTypes.TrustStoreAssociationStatusEnum?
 
         public init(
+            advertiseTrustStoreCaNames: ElasticLoadBalancingv2ClientTypes.AdvertiseTrustStoreCaNamesEnum? = nil,
             ignoreClientCertificateExpiry: Swift.Bool? = nil,
             mode: Swift.String? = nil,
             trustStoreArn: Swift.String? = nil,
             trustStoreAssociationStatus: ElasticLoadBalancingv2ClientTypes.TrustStoreAssociationStatusEnum? = nil
-        )
-        {
+        ) {
+            self.advertiseTrustStoreCaNames = advertiseTrustStoreCaNames
             self.ignoreClientCertificateExpiry = ignoreClientCertificateExpiry
             self.mode = mode
             self.trustStoreArn = trustStoreArn
@@ -1677,7 +1871,9 @@ extension ElasticLoadBalancingv2ClientTypes {
         case geneve
         case http
         case https
+        case quic
         case tcp
+        case tcpQuic
         case tcpUdp
         case tls
         case udp
@@ -1688,7 +1884,9 @@ extension ElasticLoadBalancingv2ClientTypes {
                 .geneve,
                 .http,
                 .https,
+                .quic,
                 .tcp,
+                .tcpQuic,
                 .tcpUdp,
                 .tls,
                 .udp
@@ -1705,7 +1903,9 @@ extension ElasticLoadBalancingv2ClientTypes {
             case .geneve: return "GENEVE"
             case .http: return "HTTP"
             case .https: return "HTTPS"
+            case .quic: return "QUIC"
             case .tcp: return "TCP"
+            case .tcpQuic: return "TCP_QUIC"
             case .tcpUdp: return "TCP_UDP"
             case .tls: return "TLS"
             case .udp: return "UDP"
@@ -1729,7 +1929,7 @@ public struct CreateListenerInput: Swift.Sendable {
     /// * None
     ///
     ///
-    /// For more information, see [ALPN policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html#alpn-policies) in the Network Load Balancers Guide.
+    /// For more information, see [ALPN policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html#alpn-policies) in the Network Load Balancers Guide.
     public var alpnPolicy: [Swift.String]?
     /// [HTTPS and TLS listeners] The default certificate for the listener. You must provide exactly one certificate. Set CertificateArn to the certificate ARN but do not set IsDefault.
     public var certificates: [ElasticLoadBalancingv2ClientTypes.Certificate]?
@@ -1739,13 +1939,13 @@ public struct CreateListenerInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the load balancer.
     /// This member is required.
     public var loadBalancerArn: Swift.String?
-    /// The mutual authentication configuration information.
+    /// [HTTPS listeners] The mutual authentication configuration information.
     public var mutualAuthentication: ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes?
     /// The port on which the load balancer is listening. You can't specify a port for a Gateway Load Balancer.
     public var port: Swift.Int?
-    /// The protocol for connections from clients to the load balancer. For Application Load Balancers, the supported protocols are HTTP and HTTPS. For Network Load Balancers, the supported protocols are TCP, TLS, UDP, and TCP_UDP. You can’t specify the UDP or TCP_UDP protocol if dual-stack mode is enabled. You can't specify a protocol for a Gateway Load Balancer.
+    /// The protocol for connections from clients to the load balancer. For Application Load Balancers, the supported protocols are HTTP and HTTPS. For Network Load Balancers, the supported protocols are TCP, TLS, UDP, TCP_UDP, QUIC, and TCP_QUIC. You can’t specify the UDP, TCP_UDP, QUIC, or TCP_QUIC protocol if dual-stack mode is enabled. You can't specify a protocol for a Gateway Load Balancer.
     public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
-    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html#describe-ssl-policies) in the Application Load Balancers Guide and [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html#describe-ssl-policies) in the Network Load Balancers Guide.
+    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) in the Application Load Balancers Guide and [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html) in the Network Load Balancers Guide.
     public var sslPolicy: Swift.String?
     /// The tags to assign to the listener.
     public var tags: [ElasticLoadBalancingv2ClientTypes.Tag]?
@@ -1760,8 +1960,7 @@ public struct CreateListenerInput: Swift.Sendable {
         `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
         sslPolicy: Swift.String? = nil,
         tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.alpnPolicy = alpnPolicy
         self.certificates = certificates
         self.defaultActions = defaultActions
@@ -1807,8 +2006,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             port: Swift.Int? = nil,
             `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
             sslPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.alpnPolicy = alpnPolicy
             self.certificates = certificates
             self.defaultActions = defaultActions
@@ -1828,16 +2026,15 @@ public struct CreateListenerOutput: Swift.Sendable {
 
     public init(
         listeners: [ElasticLoadBalancingv2ClientTypes.Listener]? = nil
-    )
-    {
+    ) {
         self.listeners = listeners
     }
 }
 
 /// A load balancer with the specified name already exists.
-public struct DuplicateLoadBalancerNameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateLoadBalancerNameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1846,22 +2043,21 @@ public struct DuplicateLoadBalancerNameException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested scheme is not valid.
-public struct InvalidSchemeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSchemeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1870,22 +2066,21 @@ public struct InvalidSchemeException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified security group does not exist.
-public struct InvalidSecurityGroupException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSecurityGroupException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1894,22 +2089,21 @@ public struct InvalidSecurityGroupException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified subnet is out of available addresses.
-public struct InvalidSubnetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSubnetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1918,22 +2112,21 @@ public struct InvalidSubnetException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This operation is not allowed.
-public struct OperationNotPermittedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct OperationNotPermittedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1942,22 +2135,21 @@ public struct OperationNotPermittedException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A specified resource is in use.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1966,22 +2158,21 @@ public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified subnet does not exist.
-public struct SubnetNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubnetNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1990,22 +2181,21 @@ public struct SubnetNotFoundException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of load balancers for your Amazon Web Services account.
-public struct TooManyLoadBalancersException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyLoadBalancersException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2014,14 +2204,13 @@ public struct TooManyLoadBalancersException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2089,6 +2278,21 @@ extension ElasticLoadBalancingv2ClientTypes {
 
 extension ElasticLoadBalancingv2ClientTypes {
 
+    /// An IPAM pool is a collection of IP address CIDRs. IPAM pools enable you to organize your IP addresses according to your routing and security needs.
+    public struct IpamPools: Swift.Sendable {
+        /// The ID of the IPv4 IPAM pool.
+        public var ipv4IpamPoolId: Swift.String?
+
+        public init(
+            ipv4IpamPoolId: Swift.String? = nil
+        ) {
+            self.ipv4IpamPoolId = ipv4IpamPoolId
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
     public enum LoadBalancerSchemeEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case `internal`
         case internetFacing
@@ -2137,8 +2341,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             privateIPv4Address: Swift.String? = nil,
             sourceNatIpv6Prefix: Swift.String? = nil,
             subnetId: Swift.String? = nil
-        )
-        {
+        ) {
             self.allocationId = allocationId
             self.ipv6Address = ipv6Address
             self.privateIPv4Address = privateIPv4Address
@@ -2187,6 +2390,8 @@ public struct CreateLoadBalancerInput: Swift.Sendable {
     public var enablePrefixForIpv6SourceNat: ElasticLoadBalancingv2ClientTypes.EnablePrefixForIpv6SourceNatEnum?
     /// The IP address type. Internal load balancers must use ipv4. [Application Load Balancers] The possible values are ipv4 (IPv4 addresses), dualstack (IPv4 and IPv6 addresses), and dualstack-without-public-ipv4 (public IPv6 addresses and private IPv4 and IPv6 addresses). [Network Load Balancers and Gateway Load Balancers] The possible values are ipv4 (IPv4 addresses) and dualstack (IPv4 and IPv6 addresses).
     public var ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType?
+    /// [Application Load Balancers] The IPAM pools to use with the load balancer.
+    public var ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools?
     /// The name of the load balancer. This name must be unique per region per account, can have a maximum of 32 characters, must contain only alphanumeric characters or hyphens, must not begin or end with a hyphen, and must not begin with "internal-".
     /// This member is required.
     public var name: Swift.String?
@@ -2207,6 +2412,7 @@ public struct CreateLoadBalancerInput: Swift.Sendable {
         customerOwnedIpv4Pool: Swift.String? = nil,
         enablePrefixForIpv6SourceNat: ElasticLoadBalancingv2ClientTypes.EnablePrefixForIpv6SourceNatEnum? = nil,
         ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType? = nil,
+        ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools? = nil,
         name: Swift.String? = nil,
         scheme: ElasticLoadBalancingv2ClientTypes.LoadBalancerSchemeEnum? = nil,
         securityGroups: [Swift.String]? = nil,
@@ -2214,11 +2420,11 @@ public struct CreateLoadBalancerInput: Swift.Sendable {
         subnets: [Swift.String]? = nil,
         tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil,
         type: ElasticLoadBalancingv2ClientTypes.LoadBalancerTypeEnum? = nil
-    )
-    {
+    ) {
         self.customerOwnedIpv4Pool = customerOwnedIpv4Pool
         self.enablePrefixForIpv6SourceNat = enablePrefixForIpv6SourceNat
         self.ipAddressType = ipAddressType
+        self.ipamPools = ipamPools
         self.name = name
         self.scheme = scheme
         self.securityGroups = securityGroups
@@ -2276,8 +2482,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             code: ElasticLoadBalancingv2ClientTypes.LoadBalancerStateEnum? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.reason = reason
         }
@@ -2304,6 +2509,8 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: Swift.String?
         /// The type of IP addresses used for public or private connections by the subnets attached to your load balancer. [Application Load Balancers] The possible values are ipv4 (IPv4 addresses), dualstack (IPv4 and IPv6 addresses), and dualstack-without-public-ipv4 (public IPv6 addresses and private IPv4 and IPv6 addresses). [Network Load Balancers and Gateway Load Balancers] The possible values are ipv4 (IPv4 addresses) and dualstack (IPv4 and IPv6 addresses).
         public var ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType?
+        /// [Application Load Balancers] The IPAM pool in use by the load balancer, if configured.
+        public var ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools?
         /// The Amazon Resource Name (ARN) of the load balancer.
         public var loadBalancerArn: Swift.String?
         /// The name of the load balancer.
@@ -2328,6 +2535,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             enablePrefixForIpv6SourceNat: ElasticLoadBalancingv2ClientTypes.EnablePrefixForIpv6SourceNatEnum? = nil,
             enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: Swift.String? = nil,
             ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType? = nil,
+            ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools? = nil,
             loadBalancerArn: Swift.String? = nil,
             loadBalancerName: Swift.String? = nil,
             scheme: ElasticLoadBalancingv2ClientTypes.LoadBalancerSchemeEnum? = nil,
@@ -2335,8 +2543,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             state: ElasticLoadBalancingv2ClientTypes.LoadBalancerState? = nil,
             type: ElasticLoadBalancingv2ClientTypes.LoadBalancerTypeEnum? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZones = availabilityZones
             self.canonicalHostedZoneId = canonicalHostedZoneId
             self.createdTime = createdTime
@@ -2345,6 +2552,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             self.enablePrefixForIpv6SourceNat = enablePrefixForIpv6SourceNat
             self.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic = enforceSecurityGroupInboundRulesOnPrivateLinkTraffic
             self.ipAddressType = ipAddressType
+            self.ipamPools = ipamPools
             self.loadBalancerArn = loadBalancerArn
             self.loadBalancerName = loadBalancerName
             self.scheme = scheme
@@ -2362,16 +2570,15 @@ public struct CreateLoadBalancerOutput: Swift.Sendable {
 
     public init(
         loadBalancers: [ElasticLoadBalancingv2ClientTypes.LoadBalancer]? = nil
-    )
-    {
+    ) {
         self.loadBalancers = loadBalancers
     }
 }
 
 /// The specified priority is in use.
-public struct PriorityInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PriorityInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2380,22 +2587,21 @@ public struct PriorityInUseException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of rules per load balancer.
-public struct TooManyRulesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRulesException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2404,22 +2610,21 @@ public struct TooManyRulesException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of target groups for your Amazon Web Services account.
-public struct TooManyTargetGroupsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTargetGroupsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2428,14 +2633,13 @@ public struct TooManyTargetGroupsException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2444,13 +2648,16 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about a host header condition.
     public struct HostHeaderConditionConfig: Swift.Sendable {
-        /// The host names. The maximum size of each name is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of the strings matches the host name.
+        /// The regular expressions to compare against the host header. The maximum length of each string is 128 characters.
+        public var regexValues: [Swift.String]?
+        /// The host names. The maximum length of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). You must include at least one "." character. You can include only alphabetical characters after the final "." character. If you specify multiple strings, the condition is satisfied if one of the strings matches the host name.
         public var values: [Swift.String]?
 
         public init(
+            regexValues: [Swift.String]? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.regexValues = regexValues
             self.values = values
         }
     }
@@ -2460,17 +2667,20 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about an HTTP header condition. There is a set of standard HTTP header fields. You can also define custom HTTP header fields.
     public struct HttpHeaderConditionConfig: Swift.Sendable {
-        /// The name of the HTTP header field. The maximum size is 40 characters. The header name is case insensitive. The allowed characters are specified by RFC 7230. Wildcards are not supported. You can't use an HTTP header condition to specify the host header. Use [HostHeaderConditionConfig] to specify a host header condition.
+        /// The name of the HTTP header field. The maximum length is 40 characters. The header name is case insensitive. The allowed characters are specified by RFC 7230. Wildcards are not supported. You can't use an HTTP header condition to specify the host header. Instead, use a [host condition](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#host-conditions).
         public var httpHeaderName: Swift.String?
-        /// The strings to compare against the value of the HTTP header. The maximum size of each string is 128 characters. The comparison strings are case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If the same header appears multiple times in the request, we search them in order until a match is found. If you specify multiple strings, the condition is satisfied if one of the strings matches the value of the HTTP header. To require that all of the strings are a match, create one condition per string.
+        /// The regular expression to compare against the HTTP header. The maximum length of each string is 128 characters.
+        public var regexValues: [Swift.String]?
+        /// The strings to compare against the value of the HTTP header. The maximum length of each string is 128 characters. The comparison strings are case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If the same header appears multiple times in the request, we search them in order until a match is found. If you specify multiple strings, the condition is satisfied if one of the strings matches the value of the HTTP header. To require that all of the strings are a match, create one condition per string.
         public var values: [Swift.String]?
 
         public init(
             httpHeaderName: Swift.String? = nil,
+            regexValues: [Swift.String]? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.httpHeaderName = httpHeaderName
+            self.regexValues = regexValues
             self.values = values
         }
     }
@@ -2480,13 +2690,12 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about an HTTP method condition. HTTP defines a set of request methods, also referred to as HTTP verbs. For more information, see the [HTTP Method Registry](https://www.iana.org/assignments/http-methods/http-methods.xhtml). You can also define custom HTTP methods.
     public struct HttpRequestMethodConditionConfig: Swift.Sendable {
-        /// The name of the request method. The maximum size is 40 characters. The allowed characters are A-Z, hyphen (-), and underscore (_). The comparison is case sensitive. Wildcards are not supported; therefore, the method name must be an exact match. If you specify multiple strings, the condition is satisfied if one of the strings matches the HTTP request method. We recommend that you route GET and HEAD requests in the same way, because the response to a HEAD request may be cached.
+        /// The name of the request method. The maximum length is 40 characters. The allowed characters are A-Z, hyphen (-), and underscore (_). The comparison is case sensitive. Wildcards are not supported; therefore, the method name must be an exact match. If you specify multiple strings, the condition is satisfied if one of the strings matches the HTTP request method. We recommend that you route GET and HEAD requests in the same way, because the response to a HEAD request may be cached.
         public var values: [Swift.String]?
 
         public init(
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.values = values
         }
     }
@@ -2496,13 +2705,16 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about a path pattern condition.
     public struct PathPatternConditionConfig: Swift.Sendable {
-        /// The path patterns to compare against the request URL. The maximum size of each string is 128 characters. The comparison is case sensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of them matches the request URL. The path pattern is compared only to the path of the URL, not to its query string. To compare against the query string, use [QueryStringConditionConfig].
+        /// The regular expressions to compare against the request URL. The maximum length of each string is 128 characters.
+        public var regexValues: [Swift.String]?
+        /// The path patterns to compare against the request URL. The maximum length of each string is 128 characters. The comparison is case sensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). If you specify multiple strings, the condition is satisfied if one of them matches the request URL. The path pattern is compared only to the path of the URL, not to its query string. To compare against the query string, use a [query string condition](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#query-string-conditions).
         public var values: [Swift.String]?
 
         public init(
+            regexValues: [Swift.String]? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.regexValues = regexValues
             self.values = values
         }
     }
@@ -2520,8 +2732,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -2532,13 +2743,12 @@ extension ElasticLoadBalancingv2ClientTypes {
 
     /// Information about a query string condition. The query string component of a URI starts after the first '?' character and is terminated by either a '#' character or the end of the URI. A typical query string contains key/value pairs separated by '&' characters. The allowed characters are specified by RFC 3986. Any character can be percentage encoded.
     public struct QueryStringConditionConfig: Swift.Sendable {
-        /// The key/value pairs or values to find in the query string. The maximum size of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, you must escape these characters in Values using a '\' character. If you specify multiple key/value pairs or values, the condition is satisfied if one of them is found in the query string.
+        /// The key/value pairs or values to find in the query string. The maximum length of each string is 128 characters. The comparison is case insensitive. The following wildcard characters are supported: * (matches 0 or more characters) and ? (matches exactly 1 character). To search for a literal '*' or '?' character in a query string, you must escape these characters in Values using a '\' character. If you specify multiple key/value pairs or values, the condition is satisfied if one of them is found in the query string.
         public var values: [ElasticLoadBalancingv2ClientTypes.QueryStringKeyValuePair]?
 
         public init(
             values: [ElasticLoadBalancingv2ClientTypes.QueryStringKeyValuePair]? = nil
-        )
-        {
+        ) {
             self.values = values
         }
     }
@@ -2546,15 +2756,51 @@ extension ElasticLoadBalancingv2ClientTypes {
 
 extension ElasticLoadBalancingv2ClientTypes {
 
-    /// Information about a source IP condition. You can use this condition to route based on the IP address of the source that connects to the load balancer. If a client is behind a proxy, this is the IP address of the proxy not the IP address of the client.
+    public enum SourceIpAddressTypeEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ipv4
+        case ipv6
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SourceIpAddressTypeEnum] {
+            return [
+                .ipv4,
+                .ipv6
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ipv4: return "ipv4"
+            case .ipv6: return "ipv6"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about a source IP condition. You can use this condition to route based on the IP address of the source that connects to the load balancer. If a client is behind a proxy, this is the IP address of the proxy not the IP address of the client. For Application Load Balancers, use Values to specify CIDR ranges. For Network Load Balancers, use IpAddressType to match on the IP address type of the source traffic.
     public struct SourceIpConditionConfig: Swift.Sendable {
-        /// The source IP addresses, in CIDR format. You can use both IPv4 and IPv6 addresses. Wildcards are not supported. If you specify multiple addresses, the condition is satisfied if the source IP address of the request matches one of the CIDR blocks. This condition is not satisfied by the addresses in the X-Forwarded-For header. To search for addresses in the X-Forwarded-For header, use [HttpHeaderConditionConfig]. The total number of values must be less than, or equal to five.
+        /// The IP address type for Network Load Balancers. The valid values are:
+        ///
+        /// * ipv4 – IPv4 addresses only.
+        ///
+        /// * ipv6 – IPv6 addresses only.
+        public var ipAddressType: ElasticLoadBalancingv2ClientTypes.SourceIpAddressTypeEnum?
+        /// The source IP addresses, in CIDR format. You can use both IPv4 and IPv6 addresses. Wildcards are not supported. If you specify multiple addresses, the condition is satisfied if the source IP address of the request matches one of the CIDR blocks. This condition is not satisfied by the addresses in the X-Forwarded-For header. To search for addresses in the X-Forwarded-For header, use an [HTTP header condition](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-listeners.html#http-header-conditions). The total number of values must be less than, or equal to five.
         public var values: [Swift.String]?
 
         public init(
+            ipAddressType: ElasticLoadBalancingv2ClientTypes.SourceIpAddressTypeEnum? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.ipAddressType = ipAddressType
             self.values = values
         }
     }
@@ -2562,21 +2808,21 @@ extension ElasticLoadBalancingv2ClientTypes {
 
 extension ElasticLoadBalancingv2ClientTypes {
 
-    /// Information about a condition for a rule. Each rule can optionally include up to one of each of the following conditions: http-request-method, host-header, path-pattern, and source-ip. Each rule can also optionally include one or more of each of the following conditions: http-header and query-string. Note that the value for a condition can't be empty. For more information, see [Quotas for your Application Load Balancers](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html).
+    /// Information about a condition for a rule. Each rule can optionally include up to one of each of the following conditions: http-request-method, host-header, path-pattern, and source-ip. Each rule can also optionally include one or more of each of the following conditions: http-header and query-string. Note that the value for a condition can't be empty. For Network Load Balancer listener rules, the only supported condition is source-ip. Use SourceIpConfig with IpAddressType to match on the IP address type of the source traffic (ipv4 or ipv6). For more information, see [Quotas for your Application Load Balancers](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/load-balancer-limits.html).
     public struct RuleCondition: Swift.Sendable {
-        /// The field in the HTTP request. The following are the possible values:
+        /// The name of the field. The possible values are:
         ///
-        /// * http-header
+        /// * http-header – [ALB] Matches on an HTTP header field.
         ///
-        /// * http-request-method
+        /// * http-request-method – [ALB] Matches on the HTTP request method.
         ///
-        /// * host-header
+        /// * host-header – [ALB] Matches on the host header.
         ///
-        /// * path-pattern
+        /// * path-pattern – [ALB] Matches on the URL path of the request.
         ///
-        /// * query-string
+        /// * query-string – [ALB] Matches on a query string parameter.
         ///
-        /// * source-ip
+        /// * source-ip – [ALB, NLB] Matches on the source IP address. For ALB, use SourceIpConfig with Values to specify CIDR ranges. For NLB, use SourceIpConfig with IpAddressType to match the IP address type (ipv4 or ipv6).
         public var field: Swift.String?
         /// Information for a host header condition. Specify only when Field is host-header.
         public var hostHeaderConfig: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig?
@@ -2588,6 +2834,8 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var pathPatternConfig: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig?
         /// Information for a query string condition. Specify only when Field is query-string.
         public var queryStringConfig: ElasticLoadBalancingv2ClientTypes.QueryStringConditionConfig?
+        /// The regular expressions to match against the condition field. The maximum length of each string is 128 characters. Specify only when Field is http-header, host-header, or path-pattern.
+        public var regexValues: [Swift.String]?
         /// Information for a source IP condition. Specify only when Field is source-ip.
         public var sourceIpConfig: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig?
         /// The condition value. Specify only when Field is host-header or path-pattern. Alternatively, to specify multiple host names or multiple path patterns, use HostHeaderConfig or PathPatternConfig. If Field is host-header and you are not using HostHeaderConfig, you can specify a single host name (for example, my.example.com) in Values. A host name is case insensitive, can be up to 128 characters in length, and can contain any of the following characters.
@@ -2621,18 +2869,127 @@ extension ElasticLoadBalancingv2ClientTypes {
             httpRequestMethodConfig: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig? = nil,
             pathPatternConfig: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig? = nil,
             queryStringConfig: ElasticLoadBalancingv2ClientTypes.QueryStringConditionConfig? = nil,
+            regexValues: [Swift.String]? = nil,
             sourceIpConfig: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.field = field
             self.hostHeaderConfig = hostHeaderConfig
             self.httpHeaderConfig = httpHeaderConfig
             self.httpRequestMethodConfig = httpRequestMethodConfig
             self.pathPatternConfig = pathPatternConfig
             self.queryStringConfig = queryStringConfig
+            self.regexValues = regexValues
             self.sourceIpConfig = sourceIpConfig
             self.values = values
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about a rewrite transform. This transform matches a pattern and replaces it with the specified string.
+    public struct RewriteConfig: Swift.Sendable {
+        /// The regular expression to match in the input string. The maximum length of the string is 1,024 characters.
+        /// This member is required.
+        public var regex: Swift.String?
+        /// The replacement string to use when rewriting the matched input. The maximum length of the string is 1,024 characters. You can specify capture groups in the regular expression (for example, $1 and $2).
+        /// This member is required.
+        public var replace: Swift.String?
+
+        public init(
+            regex: Swift.String? = nil,
+            replace: Swift.String? = nil
+        ) {
+            self.regex = regex
+            self.replace = replace
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about a host header rewrite transform. This transform matches a pattern in the host header in an HTTP request and replaces it with the specified string.
+    public struct HostHeaderRewriteConfig: Swift.Sendable {
+        /// The host header rewrite transform. Each transform consists of a regular expression to match and a replacement string.
+        public var rewrites: [ElasticLoadBalancingv2ClientTypes.RewriteConfig]?
+
+        public init(
+            rewrites: [ElasticLoadBalancingv2ClientTypes.RewriteConfig]? = nil
+        ) {
+            self.rewrites = rewrites
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    public enum TransformTypeEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hostHeaderRewrite
+        case urlRewrite
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TransformTypeEnum] {
+            return [
+                .hostHeaderRewrite,
+                .urlRewrite
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hostHeaderRewrite: return "host-header-rewrite"
+            case .urlRewrite: return "url-rewrite"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about a URL rewrite transform. This transform matches a pattern in the request URL and replaces it with the specified string.
+    public struct UrlRewriteConfig: Swift.Sendable {
+        /// The URL rewrite transform to apply to the request. The transform consists of a regular expression to match and a replacement string.
+        public var rewrites: [ElasticLoadBalancingv2ClientTypes.RewriteConfig]?
+
+        public init(
+            rewrites: [ElasticLoadBalancingv2ClientTypes.RewriteConfig]? = nil
+        ) {
+            self.rewrites = rewrites
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// Information about a transform to apply to requests that match a rule. Transforms are applied to requests before they are sent to targets.
+    public struct RuleTransform: Swift.Sendable {
+        /// Information about a host header rewrite transform. This transform modifies the host header in an HTTP request. Specify only when Type is host-header-rewrite.
+        public var hostHeaderRewriteConfig: ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig?
+        /// The type of transform.
+        ///
+        /// * host-header-rewrite - Rewrite the host header.
+        ///
+        /// * url-rewrite - Rewrite the request URL.
+        /// This member is required.
+        public var type: ElasticLoadBalancingv2ClientTypes.TransformTypeEnum?
+        /// Information about a URL rewrite transform. This transform modifies the request URL. Specify only when Type is url-rewrite.
+        public var urlRewriteConfig: ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig?
+
+        public init(
+            hostHeaderRewriteConfig: ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig? = nil,
+            type: ElasticLoadBalancingv2ClientTypes.TransformTypeEnum? = nil,
+            urlRewriteConfig: ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig? = nil
+        ) {
+            self.hostHeaderRewriteConfig = hostHeaderRewriteConfig
+            self.type = type
+            self.urlRewriteConfig = urlRewriteConfig
         }
     }
 }
@@ -2652,20 +3009,23 @@ public struct CreateRuleInput: Swift.Sendable {
     public var priority: Swift.Int?
     /// The tags to assign to the rule.
     public var tags: [ElasticLoadBalancingv2ClientTypes.Tag]?
+    /// The transforms to apply to requests that match this rule. You can add one host header rewrite transform and one URL rewrite transform.
+    public var transforms: [ElasticLoadBalancingv2ClientTypes.RuleTransform]?
 
     public init(
         actions: [ElasticLoadBalancingv2ClientTypes.Action]? = nil,
         conditions: [ElasticLoadBalancingv2ClientTypes.RuleCondition]? = nil,
         listenerArn: Swift.String? = nil,
         priority: Swift.Int? = nil,
-        tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil
-    )
-    {
+        tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil,
+        transforms: [ElasticLoadBalancingv2ClientTypes.RuleTransform]? = nil
+    ) {
         self.actions = actions
         self.conditions = conditions
         self.listenerArn = listenerArn
         self.priority = priority
         self.tags = tags
+        self.transforms = transforms
     }
 }
 
@@ -2683,20 +3043,23 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var priority: Swift.String?
         /// The Amazon Resource Name (ARN) of the rule.
         public var ruleArn: Swift.String?
+        /// The transforms for the rule.
+        public var transforms: [ElasticLoadBalancingv2ClientTypes.RuleTransform]?
 
         public init(
             actions: [ElasticLoadBalancingv2ClientTypes.Action]? = nil,
             conditions: [ElasticLoadBalancingv2ClientTypes.RuleCondition]? = nil,
             isDefault: Swift.Bool? = nil,
             priority: Swift.String? = nil,
-            ruleArn: Swift.String? = nil
-        )
-        {
+            ruleArn: Swift.String? = nil,
+            transforms: [ElasticLoadBalancingv2ClientTypes.RuleTransform]? = nil
+        ) {
             self.actions = actions
             self.conditions = conditions
             self.isDefault = isDefault
             self.priority = priority
             self.ruleArn = ruleArn
+            self.transforms = transforms
         }
     }
 }
@@ -2707,16 +3070,15 @@ public struct CreateRuleOutput: Swift.Sendable {
 
     public init(
         rules: [ElasticLoadBalancingv2ClientTypes.Rule]? = nil
-    )
-    {
+    ) {
         self.rules = rules
     }
 }
 
 /// A target group with the specified name already exists.
-public struct DuplicateTargetGroupNameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateTargetGroupNameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2725,14 +3087,13 @@ public struct DuplicateTargetGroupNameException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2778,8 +3139,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             grpcCode: Swift.String? = nil,
             httpCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.grpcCode = grpcCode
             self.httpCode = httpCode
         }
@@ -2824,13 +3184,13 @@ extension ElasticLoadBalancingv2ClientTypes {
 public struct CreateTargetGroupInput: Swift.Sendable {
     /// Indicates whether health checks are enabled. If the target type is lambda, health checks are disabled by default but can be enabled. If the target type is instance, ip, or alb, health checks are always enabled and can't be disabled.
     public var healthCheckEnabled: Swift.Bool?
-    /// The approximate amount of time, in seconds, between health checks of an individual target. The range is 5-300. If the target group protocol is TCP, TLS, UDP, TCP_UDP, HTTP or HTTPS, the default is 30 seconds. If the target group protocol is GENEVE, the default is 10 seconds. If the target type is lambda, the default is 35 seconds.
+    /// The approximate amount of time, in seconds, between health checks of an individual target. The range is 5-300. If the target group protocol is TCP, TLS, UDP, TCP_UDP, QUIC, TCP_QUIC, HTTP or HTTPS, the default is 30 seconds. If the target group protocol is GENEVE, the default is 10 seconds. If the target type is lambda, the default is 35 seconds.
     public var healthCheckIntervalSeconds: Swift.Int?
     /// [HTTP/HTTPS health checks] The destination for health checks on the targets. [HTTP1 or HTTP2 protocol version] The ping path. The default is /. [GRPC protocol version] The path of a custom health check method with the format /package.service/method. The default is /Amazon Web Services.ALB/healthcheck.
     public var healthCheckPath: Swift.String?
-    /// The port the load balancer uses when performing health checks on targets. If the protocol is HTTP, HTTPS, TCP, TLS, UDP, or TCP_UDP, the default is traffic-port, which is the port on which each target receives traffic from the load balancer. If the protocol is GENEVE, the default is port 80.
+    /// The port the load balancer uses when performing health checks on targets. If the protocol is HTTP, HTTPS, TCP, TLS, UDP, TCP_UDP, QUIC, or TCP_QUIC the default is traffic-port, which is the port on which each target receives traffic from the load balancer. If the protocol is GENEVE, the default is port 80.
     public var healthCheckPort: Swift.String?
-    /// The protocol the load balancer uses when performing health checks on targets. For Application Load Balancers, the default is HTTP. For Network Load Balancers and Gateway Load Balancers, the default is TCP. The TCP protocol is not supported for health checks if the protocol of the target group is HTTP or HTTPS. The GENEVE, TLS, UDP, and TCP_UDP protocols are not supported for health checks.
+    /// The protocol the load balancer uses when performing health checks on targets. For Application Load Balancers, the default is HTTP. For Network Load Balancers and Gateway Load Balancers, the default is TCP. The TCP protocol is not supported for health checks if the protocol of the target group is HTTP or HTTPS. The GENEVE, TLS, UDP, TCP_UDP, QUIC, and TCP_QUIC protocols are not supported for health checks.
     public var healthCheckProtocol: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
     /// The amount of time, in seconds, during which no response from a target means a failed health check. The range is 2–120 seconds. For target groups with a protocol of HTTP, the default is 6 seconds. For target groups with a protocol of TCP, TLS or HTTPS, the default is 10 seconds. For target groups with a protocol of GENEVE, the default is 5 seconds. If the target type is lambda, the default is 30 seconds.
     public var healthCheckTimeoutSeconds: Swift.Int?
@@ -2838,19 +3198,21 @@ public struct CreateTargetGroupInput: Swift.Sendable {
     public var healthyThresholdCount: Swift.Int?
     /// The IP address type. The default value is ipv4.
     public var ipAddressType: ElasticLoadBalancingv2ClientTypes.TargetGroupIpAddressTypeEnum?
-    /// [HTTP/HTTPS health checks] The HTTP or gRPC codes to use when checking for a successful response from a target. For target groups with a protocol of TCP, TCP_UDP, UDP or TLS the range is 200-599. For target groups with a protocol of HTTP or HTTPS, the range is 200-499. For target groups with a protocol of GENEVE, the range is 200-399.
+    /// [HTTP/HTTPS health checks] The HTTP or gRPC codes to use when checking for a successful response from a target. For target groups with a protocol of TCP, TCP_UDP, UDP, QUIC, TCP_QUIC, or TLS the range is 200-599. For target groups with a protocol of HTTP or HTTPS, the range is 200-499. For target groups with a protocol of GENEVE, the range is 200-399.
     public var matcher: ElasticLoadBalancingv2ClientTypes.Matcher?
     /// The name of the target group. This name must be unique per region per account, can have a maximum of 32 characters, must contain only alphanumeric characters or hyphens, and must not begin or end with a hyphen.
     /// This member is required.
     public var name: Swift.String?
     /// The port on which the targets receive traffic. This port is used unless you specify a port override when registering the target. If the target is a Lambda function, this parameter does not apply. If the protocol is GENEVE, the supported port is 6081.
     public var port: Swift.Int?
-    /// The protocol to use for routing traffic to the targets. For Application Load Balancers, the supported protocols are HTTP and HTTPS. For Network Load Balancers, the supported protocols are TCP, TLS, UDP, or TCP_UDP. For Gateway Load Balancers, the supported protocol is GENEVE. A TCP_UDP listener must be associated with a TCP_UDP target group. If the target is a Lambda function, this parameter does not apply.
+    /// The protocol to use for routing traffic to the targets. For Application Load Balancers, the supported protocols are HTTP and HTTPS. For Network Load Balancers, the supported protocols are TCP, TLS, UDP, TCP_UDP, QUIC, or TCP_QUIC. For Gateway Load Balancers, the supported protocol is GENEVE. A TCP_UDP listener must be associated with a TCP_UDP target group. A TCP_QUIC listener must be associated with a TCP_QUIC target group. If the target is a Lambda function, this parameter does not apply.
     public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
     /// [HTTP/HTTPS protocol] The protocol version. Specify GRPC to send requests to targets using gRPC. Specify HTTP2 to send requests to targets using HTTP/2. The default is HTTP1, which sends requests to targets using HTTP/1.1.
     public var protocolVersion: Swift.String?
     /// The tags to assign to the target group.
     public var tags: [ElasticLoadBalancingv2ClientTypes.Tag]?
+    /// The port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature.
+    public var targetControlPort: Swift.Int?
     /// The type of target that you must specify when registering targets with this target group. You can't specify targets for a target group using more than one target type.
     ///
     /// * instance - Register targets by instance ID. This is the default value.
@@ -2861,7 +3223,7 @@ public struct CreateTargetGroupInput: Swift.Sendable {
     ///
     /// * alb - Register a single Application Load Balancer as a target.
     public var targetType: ElasticLoadBalancingv2ClientTypes.TargetTypeEnum?
-    /// The number of consecutive health check failures required before considering a target unhealthy. The range is 2-10. If the target group protocol is TCP, TCP_UDP, UDP, TLS, HTTP or HTTPS, the default is 2. For target groups with a protocol of GENEVE, the default is 2. If the target type is lambda, the default is 5.
+    /// The number of consecutive health check failures required before considering a target unhealthy. The range is 2-10. If the target group protocol is TCP, TCP_UDP, UDP, TLS, QUIC, TCP_QUIC, HTTP or HTTPS, the default is 2. For target groups with a protocol of GENEVE, the default is 2. If the target type is lambda, the default is 5.
     public var unhealthyThresholdCount: Swift.Int?
     /// The identifier of the virtual private cloud (VPC). If the target is a Lambda function, this parameter does not apply. Otherwise, this parameter is required.
     public var vpcId: Swift.String?
@@ -2881,11 +3243,11 @@ public struct CreateTargetGroupInput: Swift.Sendable {
         `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
         protocolVersion: Swift.String? = nil,
         tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil,
+        targetControlPort: Swift.Int? = nil,
         targetType: ElasticLoadBalancingv2ClientTypes.TargetTypeEnum? = nil,
         unhealthyThresholdCount: Swift.Int? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheckEnabled = healthCheckEnabled
         self.healthCheckIntervalSeconds = healthCheckIntervalSeconds
         self.healthCheckPath = healthCheckPath
@@ -2900,6 +3262,7 @@ public struct CreateTargetGroupInput: Swift.Sendable {
         self.`protocol` = `protocol`
         self.protocolVersion = protocolVersion
         self.tags = tags
+        self.targetControlPort = targetControlPort
         self.targetType = targetType
         self.unhealthyThresholdCount = unhealthyThresholdCount
         self.vpcId = vpcId
@@ -2936,6 +3299,8 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
         /// [HTTP/HTTPS protocol] The protocol version. The possible values are GRPC, HTTP1, and HTTP2.
         public var protocolVersion: Swift.String?
+        /// The port on which the target control agent and application load balancer exchange management traffic for the target optimizer feature.
+        public var targetControlPort: Swift.Int?
         /// The Amazon Resource Name (ARN) of the target group.
         public var targetGroupArn: Swift.String?
         /// The name of the target group.
@@ -2961,13 +3326,13 @@ extension ElasticLoadBalancingv2ClientTypes {
             port: Swift.Int? = nil,
             `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
             protocolVersion: Swift.String? = nil,
+            targetControlPort: Swift.Int? = nil,
             targetGroupArn: Swift.String? = nil,
             targetGroupName: Swift.String? = nil,
             targetType: ElasticLoadBalancingv2ClientTypes.TargetTypeEnum? = nil,
             unhealthyThresholdCount: Swift.Int? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.healthCheckEnabled = healthCheckEnabled
             self.healthCheckIntervalSeconds = healthCheckIntervalSeconds
             self.healthCheckPath = healthCheckPath
@@ -2981,6 +3346,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             self.port = port
             self.`protocol` = `protocol`
             self.protocolVersion = protocolVersion
+            self.targetControlPort = targetControlPort
             self.targetGroupArn = targetGroupArn
             self.targetGroupName = targetGroupName
             self.targetType = targetType
@@ -2996,16 +3362,15 @@ public struct CreateTargetGroupOutput: Swift.Sendable {
 
     public init(
         targetGroups: [ElasticLoadBalancingv2ClientTypes.TargetGroup]? = nil
-    )
-    {
+    ) {
         self.targetGroups = targetGroups
     }
 }
 
 /// A trust store with the specified name already exists.
-public struct DuplicateTrustStoreNameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateTrustStoreNameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3014,22 +3379,21 @@ public struct DuplicateTrustStoreNameException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified ca certificate bundle is in an invalid format, or corrupt.
-public struct InvalidCaCertificatesBundleException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidCaCertificatesBundleException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3038,22 +3402,21 @@ public struct InvalidCaCertificatesBundleException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit on the number of trust stores for your Amazon Web Services account.
-public struct TooManyTrustStoresException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTrustStoresException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3062,14 +3425,13 @@ public struct TooManyTrustStoresException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3095,8 +3457,7 @@ public struct CreateTrustStoreInput: Swift.Sendable {
         caCertificatesBundleS3ObjectVersion: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.caCertificatesBundleS3Bucket = caCertificatesBundleS3Bucket
         self.caCertificatesBundleS3Key = caCertificatesBundleS3Key
         self.caCertificatesBundleS3ObjectVersion = caCertificatesBundleS3ObjectVersion
@@ -3155,8 +3516,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             status: ElasticLoadBalancingv2ClientTypes.TrustStoreStatus? = nil,
             totalRevokedEntries: Swift.Int? = nil,
             trustStoreArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.numberOfCaCertificates = numberOfCaCertificates
             self.status = status
@@ -3172,16 +3532,15 @@ public struct CreateTrustStoreOutput: Swift.Sendable {
 
     public init(
         trustStores: [ElasticLoadBalancingv2ClientTypes.TrustStore]? = nil
-    )
-    {
+    ) {
         self.trustStores = trustStores
     }
 }
 
 /// The specified association can't be within the same account.
-public struct DeleteAssociationSameAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeleteAssociationSameAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3190,14 +3549,13 @@ public struct DeleteAssociationSameAccountException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3209,8 +3567,7 @@ public struct DeleteListenerInput: Swift.Sendable {
 
     public init(
         listenerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.listenerArn = listenerArn
     }
 }
@@ -3227,8 +3584,7 @@ public struct DeleteLoadBalancerInput: Swift.Sendable {
 
     public init(
         loadBalancerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.loadBalancerArn = loadBalancerArn
     }
 }
@@ -3245,8 +3601,7 @@ public struct DeleteRuleInput: Swift.Sendable {
 
     public init(
         ruleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleArn = ruleArn
     }
 }
@@ -3257,9 +3612,9 @@ public struct DeleteRuleOutput: Swift.Sendable {
 }
 
 /// The specified association does not exist.
-public struct TrustStoreAssociationNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrustStoreAssociationNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3268,14 +3623,13 @@ public struct TrustStoreAssociationNotFoundException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3291,8 +3645,7 @@ public struct DeleteSharedTrustStoreAssociationInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.trustStoreArn = trustStoreArn
     }
@@ -3310,8 +3663,7 @@ public struct DeleteTargetGroupInput: Swift.Sendable {
 
     public init(
         targetGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.targetGroupArn = targetGroupArn
     }
 }
@@ -3322,9 +3674,9 @@ public struct DeleteTargetGroupOutput: Swift.Sendable {
 }
 
 /// The specified trust store is currently in use.
-public struct TrustStoreInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrustStoreInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3333,14 +3685,13 @@ public struct TrustStoreInUseException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3352,8 +3703,7 @@ public struct DeleteTrustStoreInput: Swift.Sendable {
 
     public init(
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trustStoreArn = trustStoreArn
     }
 }
@@ -3364,9 +3714,9 @@ public struct DeleteTrustStoreOutput: Swift.Sendable {
 }
 
 /// The specified target does not exist, is not in the same VPC as the target group, or has an unsupported instance type.
-public struct InvalidTargetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTargetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3375,14 +3725,13 @@ public struct InvalidTargetException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3398,16 +3747,19 @@ extension ElasticLoadBalancingv2ClientTypes {
         public var id: Swift.String?
         /// The port on which the target is listening. If the target group protocol is GENEVE, the supported port is 6081. If the target type is alb, the targeted Application Load Balancer must have at least one listener whose port matches the target group port. This parameter is not used if the target is a Lambda function.
         public var port: Swift.Int?
+        /// The server ID for the targets. This value is required if the protocol is QUIC or TCP_QUIC and can't be used with other protocols. The ID consists of the 0x prefix followed by 16 hexadecimal characters. Any letters must be lowercase. The value must be unique at the listener level. You can't modify the server ID for a registered target. You must deregister the target and then provide a new server ID when you register the target again.
+        public var quicServerId: Swift.String?
 
         public init(
             availabilityZone: Swift.String? = nil,
             id: Swift.String? = nil,
-            port: Swift.Int? = nil
-        )
-        {
+            port: Swift.Int? = nil,
+            quicServerId: Swift.String? = nil
+        ) {
             self.availabilityZone = availabilityZone
             self.id = id
             self.port = port
+            self.quicServerId = quicServerId
         }
     }
 }
@@ -3423,8 +3775,7 @@ public struct DeregisterTargetsInput: Swift.Sendable {
     public init(
         targetGroupArn: Swift.String? = nil,
         targets: [ElasticLoadBalancingv2ClientTypes.TargetDescription]? = nil
-    )
-    {
+    ) {
         self.targetGroupArn = targetGroupArn
         self.targets = targets
     }
@@ -3444,8 +3795,7 @@ public struct DescribeAccountLimitsInput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.pageSize = pageSize
     }
@@ -3463,50 +3813,13 @@ extension ElasticLoadBalancingv2ClientTypes {
     public struct Limit: Swift.Sendable {
         /// The maximum value of the limit.
         public var max: Swift.String?
-        /// The name of the limit. The possible values are:
-        ///
-        /// * application-load-balancers
-        ///
-        /// * condition-values-per-alb-rule
-        ///
-        /// * condition-wildcards-per-alb-rule
-        ///
-        /// * gateway-load-balancers
-        ///
-        /// * gateway-load-balancers-per-vpc
-        ///
-        /// * geneve-target-groups
-        ///
-        /// * listeners-per-application-load-balancer
-        ///
-        /// * listeners-per-network-load-balancer
-        ///
-        /// * network-load-balancers
-        ///
-        /// * rules-per-application-load-balancer
-        ///
-        /// * target-groups
-        ///
-        /// * target-groups-per-action-on-application-load-balancer
-        ///
-        /// * target-groups-per-action-on-network-load-balancer
-        ///
-        /// * target-groups-per-application-load-balancer
-        ///
-        /// * targets-per-application-load-balancer
-        ///
-        /// * targets-per-availability-zone-per-gateway-load-balancer
-        ///
-        /// * targets-per-availability-zone-per-network-load-balancer
-        ///
-        /// * targets-per-network-load-balancer
+        /// The name of the limit.
         public var name: Swift.String?
 
         public init(
             max: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.max = max
             self.name = name
         }
@@ -3522,10 +3835,82 @@ public struct DescribeAccountLimitsOutput: Swift.Sendable {
     public init(
         limits: [ElasticLoadBalancingv2ClientTypes.Limit]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.limits = limits
         self.nextMarker = nextMarker
+    }
+}
+
+public struct DescribeCapacityReservationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the load balancer.
+    /// This member is required.
+    public var loadBalancerArn: Swift.String?
+
+    public init(
+        loadBalancerArn: Swift.String? = nil
+    ) {
+        self.loadBalancerArn = loadBalancerArn
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// The capacity reservation status for each Availability Zone.
+    public struct ZonalCapacityReservationState: Swift.Sendable {
+        /// Information about the Availability Zone.
+        public var availabilityZone: Swift.String?
+        /// The number of effective capacity units.
+        public var effectiveCapacityUnits: Swift.Double?
+        /// The state of the capacity reservation.
+        public var state: ElasticLoadBalancingv2ClientTypes.CapacityReservationStatus?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            effectiveCapacityUnits: Swift.Double? = nil,
+            state: ElasticLoadBalancingv2ClientTypes.CapacityReservationStatus? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.effectiveCapacityUnits = effectiveCapacityUnits
+            self.state = state
+        }
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    /// The minimum capacity for a load balancer.
+    public struct MinimumLoadBalancerCapacity: Swift.Sendable {
+        /// The number of capacity units.
+        public var capacityUnits: Swift.Int?
+
+        public init(
+            capacityUnits: Swift.Int? = nil
+        ) {
+            self.capacityUnits = capacityUnits
+        }
+    }
+}
+
+public struct DescribeCapacityReservationOutput: Swift.Sendable {
+    /// The state of the capacity reservation.
+    public var capacityReservationState: [ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState]?
+    /// The amount of daily capacity decreases remaining.
+    public var decreaseRequestsRemaining: Swift.Int?
+    /// The last time the capacity reservation was modified.
+    public var lastModifiedTime: Foundation.Date?
+    /// The requested minimum capacity reservation for the load balancer
+    public var minimumLoadBalancerCapacity: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity?
+
+    public init(
+        capacityReservationState: [ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState]? = nil,
+        decreaseRequestsRemaining: Swift.Int? = nil,
+        lastModifiedTime: Foundation.Date? = nil,
+        minimumLoadBalancerCapacity: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity? = nil
+    ) {
+        self.capacityReservationState = capacityReservationState
+        self.decreaseRequestsRemaining = decreaseRequestsRemaining
+        self.lastModifiedTime = lastModifiedTime
+        self.minimumLoadBalancerCapacity = minimumLoadBalancerCapacity
     }
 }
 
@@ -3536,8 +3921,7 @@ public struct DescribeListenerAttributesInput: Swift.Sendable {
 
     public init(
         listenerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.listenerArn = listenerArn
     }
 }
@@ -3549,6 +3933,52 @@ extension ElasticLoadBalancingv2ClientTypes {
         /// The name of the attribute. The following attribute is supported by Network Load Balancers, and Gateway Load Balancers.
         ///
         /// * tcp.idle_timeout.seconds - The tcp idle timeout value, in seconds. The valid range is 60-6000 seconds. The default is 350 seconds.
+        ///
+        ///
+        /// The following attribute is only supported by Gateway Load Balancers:
+        ///
+        /// * send_tcp_reset.on_idle_timeout.enabled – Specifies whether the Gateway Load Balancer sends a TCP Reset to the sender of traffic when a TCP flow's idle timeout expires. This attribute also applies to non-SYN TCP packets received for flows that are not in the flow table. The value is true or false. The default is false.
+        ///
+        ///
+        /// The following attributes are only supported by Application Load Balancers.
+        ///
+        /// * routing.http.request.x_amzn_mtls_clientcert_serial_number.header_name - Enables you to modify the header name of the X-Amzn-Mtls-Clientcert-Serial-Number HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_mtls_clientcert_issuer.header_name - Enables you to modify the header name of the X-Amzn-Mtls-Clientcert-Issuer HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_mtls_clientcert_subject.header_name - Enables you to modify the header name of the X-Amzn-Mtls-Clientcert-Subject HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_mtls_clientcert_validity.header_name - Enables you to modify the header name of the X-Amzn-Mtls-Clientcert-Validity HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_mtls_clientcert_leaf.header_name - Enables you to modify the header name of the X-Amzn-Mtls-Clientcert-Leaf HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_mtls_clientcert.header_name - Enables you to modify the header name of the X-Amzn-Mtls-Clientcert HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_tls_version.header_name - Enables you to modify the header name of the X-Amzn-Tls-Version HTTP request header.
+        ///
+        /// * routing.http.request.x_amzn_tls_cipher_suite.header_name - Enables you to modify the header name of the X-Amzn-Tls-Cipher-Suite HTTP request header.
+        ///
+        /// * routing.http.response.server.enabled - Enables you to allow or remove the HTTP response server header.
+        ///
+        /// * routing.http.response.strict_transport_security.header_value - Informs browsers that the site should only be accessed using HTTPS, and that any future attempts to access it using HTTP should automatically be converted to HTTPS.
+        ///
+        /// * routing.http.response.access_control_allow_origin.header_value - Specifies which origins are allowed to access the server.
+        ///
+        /// * routing.http.response.access_control_allow_methods.header_value - Returns which HTTP methods are allowed when accessing the server from a different origin.
+        ///
+        /// * routing.http.response.access_control_allow_headers.header_value - Specifies which headers can be used during the request.
+        ///
+        /// * routing.http.response.access_control_allow_credentials.header_value - Indicates whether the browser should include credentials such as cookies or authentication when making requests.
+        ///
+        /// * routing.http.response.access_control_expose_headers.header_value - Returns which headers the browser can expose to the requesting client.
+        ///
+        /// * routing.http.response.access_control_max_age.header_value - Specifies how long the results of a preflight request can be cached, in seconds.
+        ///
+        /// * routing.http.response.content_security_policy.header_value - Specifies restrictions enforced by the browser to help minimize the risk of certain types of security threats.
+        ///
+        /// * routing.http.response.x_content_type_options.header_value - Indicates whether the MIME types advertised in the Content-Type headers should be followed and not be changed.
+        ///
+        /// * routing.http.response.x_frame_options.header_value - Indicates whether the browser is allowed to render a page in a frame, iframe, embed or object.
         public var key: Swift.String?
         /// The value of the attribute.
         public var value: Swift.String?
@@ -3556,8 +3986,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -3570,8 +3999,7 @@ public struct DescribeListenerAttributesOutput: Swift.Sendable {
 
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.ListenerAttribute]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
     }
 }
@@ -3589,8 +4017,7 @@ public struct DescribeListenerCertificatesInput: Swift.Sendable {
         listenerArn: Swift.String? = nil,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.listenerArn = listenerArn
         self.marker = marker
         self.pageSize = pageSize
@@ -3606,8 +4033,7 @@ public struct DescribeListenerCertificatesOutput: Swift.Sendable {
     public init(
         certificates: [ElasticLoadBalancingv2ClientTypes.Certificate]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.nextMarker = nextMarker
     }
@@ -3628,8 +4054,7 @@ public struct DescribeListenersInput: Swift.Sendable {
         loadBalancerArn: Swift.String? = nil,
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.listenerArns = listenerArns
         self.loadBalancerArn = loadBalancerArn
         self.marker = marker
@@ -3646,8 +4071,7 @@ public struct DescribeListenersOutput: Swift.Sendable {
     public init(
         listeners: [ElasticLoadBalancingv2ClientTypes.Listener]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.listeners = listeners
         self.nextMarker = nextMarker
     }
@@ -3660,8 +4084,7 @@ public struct DescribeLoadBalancerAttributesInput: Swift.Sendable {
 
     public init(
         loadBalancerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.loadBalancerArn = loadBalancerArn
     }
 }
@@ -3687,6 +4110,8 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         /// * ipv6.deny_all_igw_traffic - Blocks internet gateway (IGW) access to the load balancer. It is set to false for internet-facing load balancers and true for internal load balancers, preventing unintended access to your internal load balancer through an internet gateway.
         ///
+        /// * zonal_shift.config.enabled - Indicates whether zonal shift is enabled. The possible values are true and false. The default is false.
+        ///
         ///
         /// The following attributes are supported by only Application Load Balancers:
         ///
@@ -3699,6 +4124,12 @@ extension ElasticLoadBalancingv2ClientTypes {
         /// * connection_logs.s3.bucket - The name of the S3 bucket for the connection logs. This attribute is required if connection logs are enabled. The bucket must exist in the same region as the load balancer and have a bucket policy that grants Elastic Load Balancing permissions to write to the bucket.
         ///
         /// * connection_logs.s3.prefix - The prefix for the location in the S3 bucket for the connection logs.
+        ///
+        /// * health_check_logs.s3.enabled - Indicates whether health check logs are enabled. The value is true or false. The default is false.
+        ///
+        /// * health_check_logs.s3.bucket - The name of the S3 bucket for the health check logs. This attribute is required if health check logs are enabled. The bucket must exist in the same region as the load balancer and have a bucket policy that grants Elastic Load Balancing permissions to write to the bucket.
+        ///
+        /// * health_check_logs.s3.prefix - The prefix for the location in the S3 bucket for the health check logs.
         ///
         /// * routing.http.desync_mitigation_mode - Determines how the load balancer handles requests that might pose a security risk to your application. The possible values are monitor, defensive, and strictest. The default is defensive.
         ///
@@ -3721,7 +4152,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         ///
         ///
-        /// * routing.http2.enabled - Indicates whether HTTP/2 is enabled. The possible values are true and false. The default is true. Elastic Load Balancing requires that message header names contain only alphanumeric characters and hyphens.
+        /// * routing.http2.enabled - Indicates whether clients can connect to the load balancer using HTTP/2. If true, clients can connect using HTTP/2 or HTTP/1.1. However, all client requests are subject to the stricter HTTP/2 header validation rules. For example, message header names must contain only alphanumeric characters and hyphens. If false, clients must connect using HTTP/1.1. The default is true.
         ///
         /// * waf.fail_open.enabled - Indicates whether to allow a WAF-enabled load balancer to route requests to targets if it is unable to forward the request to Amazon Web Services WAF. The possible values are true and false. The default is false.
         ///
@@ -3730,7 +4161,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         /// * dns_record.client_routing_policy - Indicates how traffic is distributed among the load balancer Availability Zones. The possible values are availability_zone_affinity with 100 percent zonal affinity, partial_availability_zone_affinity with 85 percent zonal affinity, and any_availability_zone with 0 percent zonal affinity.
         ///
-        /// * zonal_shift.config.enabled - Indicates whether zonal shift is enabled. The possible values are true and false. The default is false.
+        /// * secondary_ips.auto_assigned.per_subnet - The number of secondary IP addresses to configure for your load balancer nodes. Use to address port allocation errors if you can't add targets. The valid range is 0 to 7. The default is 0. After you set this value, you can't decrease it.
         public var key: Swift.String?
         /// The value of the attribute.
         public var value: Swift.String?
@@ -3738,8 +4169,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -3752,8 +4182,7 @@ public struct DescribeLoadBalancerAttributesOutput: Swift.Sendable {
 
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
     }
 }
@@ -3773,8 +4202,7 @@ public struct DescribeLoadBalancersInput: Swift.Sendable {
         marker: Swift.String? = nil,
         names: [Swift.String]? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.loadBalancerArns = loadBalancerArns
         self.marker = marker
         self.names = names
@@ -3791,8 +4219,7 @@ public struct DescribeLoadBalancersOutput: Swift.Sendable {
     public init(
         loadBalancers: [ElasticLoadBalancingv2ClientTypes.LoadBalancer]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.loadBalancers = loadBalancers
         self.nextMarker = nextMarker
     }
@@ -3813,8 +4240,7 @@ public struct DescribeRulesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         ruleArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.listenerArn = listenerArn
         self.marker = marker
         self.pageSize = pageSize
@@ -3831,8 +4257,7 @@ public struct DescribeRulesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         rules: [ElasticLoadBalancingv2ClientTypes.Rule]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.rules = rules
     }
@@ -3853,8 +4278,7 @@ public struct DescribeSSLPoliciesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         names: [Swift.String]? = nil,
         pageSize: Swift.Int? = nil
-    )
-    {
+    ) {
         self.loadBalancerType = loadBalancerType
         self.marker = marker
         self.names = names
@@ -3880,8 +4304,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             name: Swift.String? = nil,
             sslProtocols: [Swift.String]? = nil,
             supportedLoadBalancerTypes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.ciphers = ciphers
             self.name = name
             self.sslProtocols = sslProtocols
@@ -3899,8 +4322,7 @@ public struct DescribeSSLPoliciesOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         sslPolicies: [ElasticLoadBalancingv2ClientTypes.SslPolicy]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.sslPolicies = sslPolicies
     }
@@ -3913,8 +4335,7 @@ public struct DescribeTagsInput: Swift.Sendable {
 
     public init(
         resourceArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArns = resourceArns
     }
 }
@@ -3931,8 +4352,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             resourceArn: Swift.String? = nil,
             tags: [ElasticLoadBalancingv2ClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.resourceArn = resourceArn
             self.tags = tags
         }
@@ -3945,8 +4365,7 @@ public struct DescribeTagsOutput: Swift.Sendable {
 
     public init(
         tagDescriptions: [ElasticLoadBalancingv2ClientTypes.TagDescription]? = nil
-    )
-    {
+    ) {
         self.tagDescriptions = tagDescriptions
     }
 }
@@ -3958,8 +4377,7 @@ public struct DescribeTargetGroupAttributesInput: Swift.Sendable {
 
     public init(
         targetGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.targetGroupArn = targetGroupArn
     }
 }
@@ -3990,7 +4408,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         /// * load_balancing.cross_zone.enabled - Indicates whether cross zone load balancing is enabled. The value is true, false or use_load_balancer_configuration. The default is use_load_balancer_configuration.
         ///
-        /// * target_group_health.dns_failover.minimum_healthy_targets.count - The minimum number of targets that must be healthy. If the number of healthy targets is below this value, mark the zone as unhealthy in DNS, so that traffic is routed only to healthy zones. The possible values are off or an integer from 1 to the maximum number of targets. The default is off.
+        /// * target_group_health.dns_failover.minimum_healthy_targets.count - The minimum number of targets that must be healthy. If the number of healthy targets is below this value, mark the zone as unhealthy in DNS, so that traffic is routed only to healthy zones. The possible values are off or an integer from 1 to the maximum number of targets. The default is 1.
         ///
         /// * target_group_health.dns_failover.minimum_healthy_targets.percentage - The minimum percentage of targets that must be healthy. If the percentage of healthy targets is below this value, mark the zone as unhealthy in DNS, so that traffic is routed only to healthy zones. The possible values are off or an integer from 1 to 100. The default is off.
         ///
@@ -4027,7 +4445,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         /// * proxy_protocol_v2.enabled - Indicates whether Proxy Protocol version 2 is enabled. The value is true or false. The default is false.
         ///
-        /// * target_health_state.unhealthy.connection_termination.enabled - Indicates whether the load balancer terminates connections to unhealthy targets. The value is true or false. The default is true.
+        /// * target_health_state.unhealthy.connection_termination.enabled - Indicates whether the load balancer terminates connections to unhealthy targets. The value is true or false. The default is true. This attribute can't be enabled for UDP and TCP_UDP target groups.
         ///
         /// * target_health_state.unhealthy.draining_interval_seconds - The amount of time for Elastic Load Balancing to wait before changing the state of an unhealthy target from unhealthy.draining to unhealthy. The range is 0-360000 seconds. The default value is 0 seconds. Note: This attribute can only be configured when target_health_state.unhealthy.connection_termination.enabled is false.
         ///
@@ -4037,6 +4455,10 @@ extension ElasticLoadBalancingv2ClientTypes {
         /// * target_failover.on_deregistration - Indicates how the Gateway Load Balancer handles existing flows when a target is deregistered. The possible values are rebalance and no_rebalance. The default is no_rebalance. The two attributes (target_failover.on_deregistration and target_failover.on_unhealthy) can't be set independently. The value you set for both attributes must be the same.
         ///
         /// * target_failover.on_unhealthy - Indicates how the Gateway Load Balancer handles existing flows when a target is unhealthy. The possible values are rebalance and no_rebalance. The default is no_rebalance. The two attributes (target_failover.on_deregistration and target_failover.on_unhealthy) can't be set independently. The value you set for both attributes must be the same.
+        ///
+        /// * send_tcp_reset.on_unhealthy.enabled – Specifies whether the Gateway Load Balancer sends a TCP Reset to the sender of traffic when a target becomes unhealthy. After sending the reset, the Gateway Load Balancer removes the flow entry from its flow table. The value is true or false. The default is false. This attribute does not apply when target_failover.on_unhealthy is set to rebalance. This feature requires 5-tuple flow stickiness, which the target group uses by default when stickiness.enabled is set to false.
+        ///
+        /// * send_tcp_reset.on_deregistration.enabled – Specifies whether the Gateway Load Balancer sends a TCP Reset to the sender of traffic when a target is deregistered. The reset occurs after the connection drain time has elapsed. The value is true or false. The default is false. This attribute does not apply when target_failover.on_deregistration is set to rebalance. This feature requires 5-tuple flow stickiness, which the target group uses by default when stickiness.enabled is set to false.
         public var key: Swift.String?
         /// The value of the attribute.
         public var value: Swift.String?
@@ -4044,8 +4466,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -4058,8 +4479,7 @@ public struct DescribeTargetGroupAttributesOutput: Swift.Sendable {
 
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.TargetGroupAttribute]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
     }
 }
@@ -4082,8 +4502,7 @@ public struct DescribeTargetGroupsInput: Swift.Sendable {
         names: [Swift.String]? = nil,
         pageSize: Swift.Int? = nil,
         targetGroupArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.loadBalancerArn = loadBalancerArn
         self.marker = marker
         self.names = names
@@ -4101,17 +4520,16 @@ public struct DescribeTargetGroupsOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         targetGroups: [ElasticLoadBalancingv2ClientTypes.TargetGroup]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.targetGroups = targetGroups
     }
 }
 
 /// The health of the specified targets could not be retrieved due to an internal error.
-public struct HealthUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HealthUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4120,14 +4538,13 @@ public struct HealthUnavailableException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4174,8 +4591,7 @@ public struct DescribeTargetHealthInput: Swift.Sendable {
         include: [ElasticLoadBalancingv2ClientTypes.DescribeTargetHealthInputIncludeEnum]? = nil,
         targetGroupArn: Swift.String? = nil,
         targets: [ElasticLoadBalancingv2ClientTypes.TargetDescription]? = nil
-    )
-    {
+    ) {
         self.include = include
         self.targetGroupArn = targetGroupArn
         self.targets = targets
@@ -4300,13 +4716,13 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         /// If the target state is unhealthy, the reason code can be one of the following values:
         ///
-        /// * Target.ResponseCodeMismatch - The health checks did not return an expected HTTP code. Applies only to Application Load Balancers and Gateway Load Balancers.
+        /// * Target.ResponseCodeMismatch - The health checks did not return an expected HTTP code.
         ///
-        /// * Target.Timeout - The health check requests timed out. Applies only to Application Load Balancers and Gateway Load Balancers.
+        /// * Target.Timeout - The health check requests timed out.
         ///
         /// * Target.FailedHealthChecks - The load balancer received an error while establishing a connection to the target or the target response was malformed.
         ///
-        /// * Elb.InternalError - The health checks failed due to an internal error. Applies only to Application Load Balancers.
+        /// * Elb.InternalError - The health checks failed due to an internal error.
         ///
         ///
         /// If the target state is unused, the reason code can be one of the following values:
@@ -4327,9 +4743,9 @@ extension ElasticLoadBalancingv2ClientTypes {
         ///
         /// If the target state is unavailable, the reason code can be the following value:
         ///
-        /// * Target.HealthCheckDisabled - Health checks are disabled for the target group. Applies only to Application Load Balancers.
+        /// * Target.HealthCheckDisabled - Health checks are disabled for the target group.
         ///
-        /// * Elb.InternalError - Target health is unavailable due to an internal error. Applies only to Network Load Balancers.
+        /// * Elb.InternalError - Target health is unavailable due to an internal error.
         public var reason: ElasticLoadBalancingv2ClientTypes.TargetHealthReasonEnum?
         /// The state of the target.
         public var state: ElasticLoadBalancingv2ClientTypes.TargetHealthStateEnum?
@@ -4338,8 +4754,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             description: Swift.String? = nil,
             reason: ElasticLoadBalancingv2ClientTypes.TargetHealthReasonEnum? = nil,
             state: ElasticLoadBalancingv2ClientTypes.TargetHealthStateEnum? = nil
-        )
-        {
+        ) {
             self.description = description
             self.reason = reason
             self.state = state
@@ -4368,8 +4783,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             healthCheckPort: Swift.String? = nil,
             target: ElasticLoadBalancingv2ClientTypes.TargetDescription? = nil,
             targetHealth: ElasticLoadBalancingv2ClientTypes.TargetHealth? = nil
-        )
-        {
+        ) {
             self.administrativeOverride = administrativeOverride
             self.anomalyDetection = anomalyDetection
             self.healthCheckPort = healthCheckPort
@@ -4385,8 +4799,7 @@ public struct DescribeTargetHealthOutput: Swift.Sendable {
 
     public init(
         targetHealthDescriptions: [ElasticLoadBalancingv2ClientTypes.TargetHealthDescription]? = nil
-    )
-    {
+    ) {
         self.targetHealthDescriptions = targetHealthDescriptions
     }
 }
@@ -4404,8 +4817,7 @@ public struct DescribeTrustStoreAssociationsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.pageSize = pageSize
         self.trustStoreArn = trustStoreArn
@@ -4421,8 +4833,7 @@ extension ElasticLoadBalancingv2ClientTypes {
 
         public init(
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceArn = resourceArn
         }
     }
@@ -4437,8 +4848,7 @@ public struct DescribeTrustStoreAssociationsOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         trustStoreAssociations: [ElasticLoadBalancingv2ClientTypes.TrustStoreAssociation]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.trustStoreAssociations = trustStoreAssociations
     }
@@ -4462,8 +4872,7 @@ extension ElasticLoadBalancingv2ClientTypes {
             revocationId: Swift.Int? = nil,
             revocationType: ElasticLoadBalancingv2ClientTypes.RevocationType? = nil,
             trustStoreArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.numberOfRevokedEntries = numberOfRevokedEntries
             self.revocationId = revocationId
             self.revocationType = revocationType
@@ -4473,9 +4882,9 @@ extension ElasticLoadBalancingv2ClientTypes {
 }
 
 /// The specified revocation ID does not exist.
-public struct RevocationIdNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RevocationIdNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4484,14 +4893,13 @@ public struct RevocationIdNotFoundException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4512,8 +4920,7 @@ public struct DescribeTrustStoreRevocationsInput: Swift.Sendable {
         pageSize: Swift.Int? = nil,
         revocationIds: [Swift.Int]? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.pageSize = pageSize
         self.revocationIds = revocationIds
@@ -4530,8 +4937,7 @@ public struct DescribeTrustStoreRevocationsOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         trustStoreRevocations: [ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.trustStoreRevocations = trustStoreRevocations
     }
@@ -4552,8 +4958,7 @@ public struct DescribeTrustStoresInput: Swift.Sendable {
         names: [Swift.String]? = nil,
         pageSize: Swift.Int? = nil,
         trustStoreArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.names = names
         self.pageSize = pageSize
@@ -4570,17 +4975,16 @@ public struct DescribeTrustStoresOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         trustStores: [ElasticLoadBalancingv2ClientTypes.TrustStore]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.trustStores = trustStores
     }
 }
 
 /// The specified resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4589,14 +4993,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4608,8 +5011,7 @@ public struct GetResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4620,8 +5022,7 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -4633,8 +5034,7 @@ public struct GetTrustStoreCaCertificatesBundleInput: Swift.Sendable {
 
     public init(
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trustStoreArn = trustStoreArn
     }
 }
@@ -4645,8 +5045,7 @@ public struct GetTrustStoreCaCertificatesBundleOutput: Swift.Sendable {
 
     public init(
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.location = location
     }
 }
@@ -4662,8 +5061,7 @@ public struct GetTrustStoreRevocationContentInput: Swift.Sendable {
     public init(
         revocationId: Swift.Int? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.revocationId = revocationId
         self.trustStoreArn = trustStoreArn
     }
@@ -4675,9 +5073,154 @@ public struct GetTrustStoreRevocationContentOutput: Swift.Sendable {
 
     public init(
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.location = location
+    }
+}
+
+/// There is insufficient capacity to reserve.
+public struct InsufficientCapacityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InsufficientCapacity" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// This operation is not allowed while a prior request has not been completed.
+public struct PriorRequestNotCompleteException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PriorRequestNotComplete" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct ModifyCapacityReservationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the load balancer.
+    /// This member is required.
+    public var loadBalancerArn: Swift.String?
+    /// The minimum load balancer capacity reserved.
+    public var minimumLoadBalancerCapacity: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity?
+    /// Resets the capacity reservation.
+    public var resetCapacityReservation: Swift.Bool?
+
+    public init(
+        loadBalancerArn: Swift.String? = nil,
+        minimumLoadBalancerCapacity: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity? = nil,
+        resetCapacityReservation: Swift.Bool? = nil
+    ) {
+        self.loadBalancerArn = loadBalancerArn
+        self.minimumLoadBalancerCapacity = minimumLoadBalancerCapacity
+        self.resetCapacityReservation = resetCapacityReservation
+    }
+}
+
+public struct ModifyCapacityReservationOutput: Swift.Sendable {
+    /// The state of the capacity reservation.
+    public var capacityReservationState: [ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState]?
+    /// The amount of daily capacity decreases remaining.
+    public var decreaseRequestsRemaining: Swift.Int?
+    /// The last time the capacity reservation was modified.
+    public var lastModifiedTime: Foundation.Date?
+    /// The requested minimum capacity reservation for the load balancer
+    public var minimumLoadBalancerCapacity: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity?
+
+    public init(
+        capacityReservationState: [ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState]? = nil,
+        decreaseRequestsRemaining: Swift.Int? = nil,
+        lastModifiedTime: Foundation.Date? = nil,
+        minimumLoadBalancerCapacity: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity? = nil
+    ) {
+        self.capacityReservationState = capacityReservationState
+        self.decreaseRequestsRemaining = decreaseRequestsRemaining
+        self.lastModifiedTime = lastModifiedTime
+        self.minimumLoadBalancerCapacity = minimumLoadBalancerCapacity
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes {
+
+    public enum RemoveIpamPoolEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RemoveIpamPoolEnum] {
+            return [
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ipv4: return "ipv4"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ModifyIpPoolsInput: Swift.Sendable {
+    /// The IPAM pools to be modified.
+    public var ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools?
+    /// The Amazon Resource Name (ARN) of the load balancer.
+    /// This member is required.
+    public var loadBalancerArn: Swift.String?
+    /// Remove the IP pools in use by the load balancer.
+    public var removeIpamPools: [ElasticLoadBalancingv2ClientTypes.RemoveIpamPoolEnum]?
+
+    public init(
+        ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools? = nil,
+        loadBalancerArn: Swift.String? = nil,
+        removeIpamPools: [ElasticLoadBalancingv2ClientTypes.RemoveIpamPoolEnum]? = nil
+    ) {
+        self.ipamPools = ipamPools
+        self.loadBalancerArn = loadBalancerArn
+        self.removeIpamPools = removeIpamPools
+    }
+}
+
+public struct ModifyIpPoolsOutput: Swift.Sendable {
+    /// The IPAM pool ID.
+    public var ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools?
+
+    public init(
+        ipamPools: ElasticLoadBalancingv2ClientTypes.IpamPools? = nil
+    ) {
+        self.ipamPools = ipamPools
     }
 }
 
@@ -4695,7 +5238,7 @@ public struct ModifyListenerInput: Swift.Sendable {
     /// * None
     ///
     ///
-    /// For more information, see [ALPN policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html#alpn-policies) in the Network Load Balancers Guide.
+    /// For more information, see [ALPN policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/load-balancer-listeners.html#alpn-policies) in the Network Load Balancers Guide.
     public var alpnPolicy: [Swift.String]?
     /// [HTTPS and TLS listeners] The default certificate for the listener. You must provide exactly one certificate. Set CertificateArn to the certificate ARN but do not set IsDefault.
     public var certificates: [ElasticLoadBalancingv2ClientTypes.Certificate]?
@@ -4704,13 +5247,13 @@ public struct ModifyListenerInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the listener.
     /// This member is required.
     public var listenerArn: Swift.String?
-    /// The mutual authentication configuration information.
+    /// [HTTPS listeners] The mutual authentication configuration information.
     public var mutualAuthentication: ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes?
     /// The port for connections from clients to the load balancer. You can't specify a port for a Gateway Load Balancer.
     public var port: Swift.Int?
-    /// The protocol for connections from clients to the load balancer. Application Load Balancers support the HTTP and HTTPS protocols. Network Load Balancers support the TCP, TLS, UDP, and TCP_UDP protocols. You can’t change the protocol to UDP or TCP_UDP if dual-stack mode is enabled. You can't specify a protocol for a Gateway Load Balancer.
+    /// The protocol for connections from clients to the load balancer. Application Load Balancers support the HTTP and HTTPS protocols. Network Load Balancers support the TCP, TLS, UDP, TCP_UDP, QUIC, and TCP_QUIC protocols. You can’t change the protocol to UDP, TCP_UDP, QUIC, or TCP_QUIC if dual-stack mode is enabled. You can't specify a protocol for a Gateway Load Balancer.
     public var `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
-    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/create-https-listener.html#describe-ssl-policies) in the Application Load Balancers Guide or [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html#describe-ssl-policies) in the Network Load Balancers Guide.
+    /// [HTTPS and TLS listeners] The security policy that defines which protocols and ciphers are supported. For more information, see [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html) in the Application Load Balancers Guide or [Security policies](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html) in the Network Load Balancers Guide.
     public var sslPolicy: Swift.String?
 
     public init(
@@ -4722,8 +5265,7 @@ public struct ModifyListenerInput: Swift.Sendable {
         port: Swift.Int? = nil,
         `protocol`: ElasticLoadBalancingv2ClientTypes.ProtocolEnum? = nil,
         sslPolicy: Swift.String? = nil
-    )
-    {
+    ) {
         self.alpnPolicy = alpnPolicy
         self.certificates = certificates
         self.defaultActions = defaultActions
@@ -4741,8 +5283,7 @@ public struct ModifyListenerOutput: Swift.Sendable {
 
     public init(
         listeners: [ElasticLoadBalancingv2ClientTypes.Listener]? = nil
-    )
-    {
+    ) {
         self.listeners = listeners
     }
 }
@@ -4758,8 +5299,7 @@ public struct ModifyListenerAttributesInput: Swift.Sendable {
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.ListenerAttribute]? = nil,
         listenerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.listenerArn = listenerArn
     }
@@ -4771,8 +5311,7 @@ public struct ModifyListenerAttributesOutput: Swift.Sendable {
 
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.ListenerAttribute]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
     }
 }
@@ -4788,8 +5327,7 @@ public struct ModifyLoadBalancerAttributesInput: Swift.Sendable {
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute]? = nil,
         loadBalancerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.loadBalancerArn = loadBalancerArn
     }
@@ -4801,8 +5339,7 @@ public struct ModifyLoadBalancerAttributesOutput: Swift.Sendable {
 
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
     }
 }
@@ -4812,19 +5349,26 @@ public struct ModifyRuleInput: Swift.Sendable {
     public var actions: [ElasticLoadBalancingv2ClientTypes.Action]?
     /// The conditions.
     public var conditions: [ElasticLoadBalancingv2ClientTypes.RuleCondition]?
+    /// Indicates whether to remove all transforms from the rule. If you specify ResetTransforms, you can't specify Transforms.
+    public var resetTransforms: Swift.Bool?
     /// The Amazon Resource Name (ARN) of the rule.
     /// This member is required.
     public var ruleArn: Swift.String?
+    /// The transforms to apply to requests that match this rule. You can add one host header rewrite transform and one URL rewrite transform. If you specify Transforms, you can't specify ResetTransforms.
+    public var transforms: [ElasticLoadBalancingv2ClientTypes.RuleTransform]?
 
     public init(
         actions: [ElasticLoadBalancingv2ClientTypes.Action]? = nil,
         conditions: [ElasticLoadBalancingv2ClientTypes.RuleCondition]? = nil,
-        ruleArn: Swift.String? = nil
-    )
-    {
+        resetTransforms: Swift.Bool? = nil,
+        ruleArn: Swift.String? = nil,
+        transforms: [ElasticLoadBalancingv2ClientTypes.RuleTransform]? = nil
+    ) {
         self.actions = actions
         self.conditions = conditions
+        self.resetTransforms = resetTransforms
         self.ruleArn = ruleArn
+        self.transforms = transforms
     }
 }
 
@@ -4834,14 +5378,13 @@ public struct ModifyRuleOutput: Swift.Sendable {
 
     public init(
         rules: [ElasticLoadBalancingv2ClientTypes.Rule]? = nil
-    )
-    {
+    ) {
         self.rules = rules
     }
 }
 
 public struct ModifyTargetGroupInput: Swift.Sendable {
-    /// Indicates whether health checks are enabled.
+    /// Indicates whether health checks are enabled. If the target type is lambda, health checks are disabled by default but can be enabled. If the target type is instance, ip, or alb, health checks are always enabled and can't be disabled.
     public var healthCheckEnabled: Swift.Bool?
     /// The approximate amount of time, in seconds, between health checks of an individual target.
     public var healthCheckIntervalSeconds: Swift.Int?
@@ -4849,7 +5392,7 @@ public struct ModifyTargetGroupInput: Swift.Sendable {
     public var healthCheckPath: Swift.String?
     /// The port the load balancer uses when performing health checks on targets.
     public var healthCheckPort: Swift.String?
-    /// The protocol the load balancer uses when performing health checks on targets. For Application Load Balancers, the default is HTTP. For Network Load Balancers and Gateway Load Balancers, the default is TCP. The TCP protocol is not supported for health checks if the protocol of the target group is HTTP or HTTPS. It is supported for health checks only if the protocol of the target group is TCP, TLS, UDP, or TCP_UDP. The GENEVE, TLS, UDP, and TCP_UDP protocols are not supported for health checks.
+    /// The protocol the load balancer uses when performing health checks on targets. For Application Load Balancers, the default is HTTP. For Network Load Balancers and Gateway Load Balancers, the default is TCP. The TCP protocol is not supported for health checks if the protocol of the target group is HTTP or HTTPS. It is supported for health checks only if the protocol of the target group is TCP, TLS, UDP, or TCP_UDP. The GENEVE, TLS, UDP, TCP_UDP, QUIC, and TCP_QUIC protocols are not supported for health checks.
     public var healthCheckProtocol: ElasticLoadBalancingv2ClientTypes.ProtocolEnum?
     /// [HTTP/HTTPS health checks] The amount of time, in seconds, during which no response means a failed health check.
     public var healthCheckTimeoutSeconds: Swift.Int?
@@ -4874,8 +5417,7 @@ public struct ModifyTargetGroupInput: Swift.Sendable {
         matcher: ElasticLoadBalancingv2ClientTypes.Matcher? = nil,
         targetGroupArn: Swift.String? = nil,
         unhealthyThresholdCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.healthCheckEnabled = healthCheckEnabled
         self.healthCheckIntervalSeconds = healthCheckIntervalSeconds
         self.healthCheckPath = healthCheckPath
@@ -4895,8 +5437,7 @@ public struct ModifyTargetGroupOutput: Swift.Sendable {
 
     public init(
         targetGroups: [ElasticLoadBalancingv2ClientTypes.TargetGroup]? = nil
-    )
-    {
+    ) {
         self.targetGroups = targetGroups
     }
 }
@@ -4912,8 +5453,7 @@ public struct ModifyTargetGroupAttributesInput: Swift.Sendable {
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.TargetGroupAttribute]? = nil,
         targetGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.targetGroupArn = targetGroupArn
     }
@@ -4925,8 +5465,7 @@ public struct ModifyTargetGroupAttributesOutput: Swift.Sendable {
 
     public init(
         attributes: [ElasticLoadBalancingv2ClientTypes.TargetGroupAttribute]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
     }
 }
@@ -4949,8 +5488,7 @@ public struct ModifyTrustStoreInput: Swift.Sendable {
         caCertificatesBundleS3Key: Swift.String? = nil,
         caCertificatesBundleS3ObjectVersion: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.caCertificatesBundleS3Bucket = caCertificatesBundleS3Bucket
         self.caCertificatesBundleS3Key = caCertificatesBundleS3Key
         self.caCertificatesBundleS3ObjectVersion = caCertificatesBundleS3ObjectVersion
@@ -4964,8 +5502,7 @@ public struct ModifyTrustStoreOutput: Swift.Sendable {
 
     public init(
         trustStores: [ElasticLoadBalancingv2ClientTypes.TrustStore]? = nil
-    )
-    {
+    ) {
         self.trustStores = trustStores
     }
 }
@@ -4981,8 +5518,7 @@ public struct RegisterTargetsInput: Swift.Sendable {
     public init(
         targetGroupArn: Swift.String? = nil,
         targets: [ElasticLoadBalancingv2ClientTypes.TargetDescription]? = nil
-    )
-    {
+    ) {
         self.targetGroupArn = targetGroupArn
         self.targets = targets
     }
@@ -5004,8 +5540,7 @@ public struct RemoveListenerCertificatesInput: Swift.Sendable {
     public init(
         certificates: [ElasticLoadBalancingv2ClientTypes.Certificate]? = nil,
         listenerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.listenerArn = listenerArn
     }
@@ -5027,8 +5562,7 @@ public struct RemoveTagsInput: Swift.Sendable {
     public init(
         resourceArns: [Swift.String]? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArns = resourceArns
         self.tagKeys = tagKeys
     }
@@ -5050,8 +5584,7 @@ public struct RemoveTrustStoreRevocationsInput: Swift.Sendable {
     public init(
         revocationIds: [Swift.Int]? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.revocationIds = revocationIds
         self.trustStoreArn = trustStoreArn
     }
@@ -5073,8 +5606,7 @@ public struct SetIpAddressTypeInput: Swift.Sendable {
     public init(
         ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType? = nil,
         loadBalancerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAddressType = ipAddressType
         self.loadBalancerArn = loadBalancerArn
     }
@@ -5086,8 +5618,7 @@ public struct SetIpAddressTypeOutput: Swift.Sendable {
 
     public init(
         ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType? = nil
-    )
-    {
+    ) {
         self.ipAddressType = ipAddressType
     }
 }
@@ -5104,8 +5635,7 @@ extension ElasticLoadBalancingv2ClientTypes {
         public init(
             priority: Swift.Int? = nil,
             ruleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.priority = priority
             self.ruleArn = ruleArn
         }
@@ -5119,8 +5649,7 @@ public struct SetRulePrioritiesInput: Swift.Sendable {
 
     public init(
         rulePriorities: [ElasticLoadBalancingv2ClientTypes.RulePriorityPair]? = nil
-    )
-    {
+    ) {
         self.rulePriorities = rulePriorities
     }
 }
@@ -5131,8 +5660,7 @@ public struct SetRulePrioritiesOutput: Swift.Sendable {
 
     public init(
         rules: [ElasticLoadBalancingv2ClientTypes.Rule]? = nil
-    )
-    {
+    ) {
         self.rules = rules
     }
 }
@@ -5167,7 +5695,7 @@ extension ElasticLoadBalancingv2ClientTypes {
 }
 
 public struct SetSecurityGroupsInput: Swift.Sendable {
-    /// Indicates whether to evaluate inbound security group rules for traffic sent to a Network Load Balancer through Amazon Web Services PrivateLink. The default is on.
+    /// Indicates whether to evaluate inbound security group rules for traffic sent to a Network Load Balancer through Amazon Web Services PrivateLink. Applies only if the load balancer has an associated security group. The default is on.
     public var enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: ElasticLoadBalancingv2ClientTypes.EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum?
     /// The Amazon Resource Name (ARN) of the load balancer.
     /// This member is required.
@@ -5180,8 +5708,7 @@ public struct SetSecurityGroupsInput: Swift.Sendable {
         enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: ElasticLoadBalancingv2ClientTypes.EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum? = nil,
         loadBalancerArn: Swift.String? = nil,
         securityGroups: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic = enforceSecurityGroupInboundRulesOnPrivateLinkTraffic
         self.loadBalancerArn = loadBalancerArn
         self.securityGroups = securityGroups
@@ -5197,8 +5724,7 @@ public struct SetSecurityGroupsOutput: Swift.Sendable {
     public init(
         enforceSecurityGroupInboundRulesOnPrivateLinkTraffic: ElasticLoadBalancingv2ClientTypes.EnforceSecurityGroupInboundRulesOnPrivateLinkTrafficEnum? = nil,
         securityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic = enforceSecurityGroupInboundRulesOnPrivateLinkTraffic
         self.securityGroupIds = securityGroupIds
     }
@@ -5214,7 +5740,7 @@ public struct SetSubnetsInput: Swift.Sendable {
     public var loadBalancerArn: Swift.String?
     /// The IDs of the public subnets. You can specify only one subnet per Availability Zone. You must specify either subnets or subnet mappings. [Application Load Balancers] You must specify subnets from at least two Availability Zones. You can't specify Elastic IP addresses for your subnets. [Application Load Balancers on Outposts] You must specify one Outpost subnet. [Application Load Balancers on Local Zones] You can specify subnets from one or more Local Zones. [Network Load Balancers] You can specify subnets from one or more Availability Zones. You can specify one Elastic IP address per subnet if you need static IP addresses for your internet-facing load balancer. For internal load balancers, you can specify one private IP address per subnet from the IPv4 range of the subnet. For internet-facing load balancer, you can specify one IPv6 address per subnet. [Gateway Load Balancers] You can specify subnets from one or more Availability Zones.
     public var subnetMappings: [ElasticLoadBalancingv2ClientTypes.SubnetMapping]?
-    /// The IDs of the public subnets. You can specify only one subnet per Availability Zone. You must specify either subnets or subnet mappings. [Application Load Balancers] You must specify subnets from at least two Availability Zones. [Application Load Balancers on Outposts] You must specify one Outpost subnet. [Application Load Balancers on Local Zones] You can specify subnets from one or more Local Zones. [Network Load Balancers and Gateway Load Balancers] You can specify subnets from one or more Availability Zones.
+    /// The IDs of the public subnets. You can specify only one subnet per Availability Zone. You must specify either subnets or subnet mappings. [Application Load Balancers] You must specify subnets from at least two Availability Zones. [Application Load Balancers on Outposts] You must specify one Outpost subnet. [Application Load Balancers on Local Zones] You can specify subnets from one or more Local Zones. [Network Load Balancers] You can specify subnets from one or more Availability Zones. [Gateway Load Balancers] You can specify subnets from one or more Availability Zones. You must include all subnets that were enabled previously, with their existing configurations, plus any additional subnets.
     public var subnets: [Swift.String]?
 
     public init(
@@ -5223,8 +5749,7 @@ public struct SetSubnetsInput: Swift.Sendable {
         loadBalancerArn: Swift.String? = nil,
         subnetMappings: [ElasticLoadBalancingv2ClientTypes.SubnetMapping]? = nil,
         subnets: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.enablePrefixForIpv6SourceNat = enablePrefixForIpv6SourceNat
         self.ipAddressType = ipAddressType
         self.loadBalancerArn = loadBalancerArn
@@ -5245,8 +5770,7 @@ public struct SetSubnetsOutput: Swift.Sendable {
         availabilityZones: [ElasticLoadBalancingv2ClientTypes.AvailabilityZone]? = nil,
         enablePrefixForIpv6SourceNat: ElasticLoadBalancingv2ClientTypes.EnablePrefixForIpv6SourceNatEnum? = nil,
         ipAddressType: ElasticLoadBalancingv2ClientTypes.IpAddressType? = nil
-    )
-    {
+    ) {
         self.availabilityZones = availabilityZones
         self.enablePrefixForIpv6SourceNat = enablePrefixForIpv6SourceNat
         self.ipAddressType = ipAddressType
@@ -5361,6 +5885,13 @@ extension DeregisterTargetsInput {
 extension DescribeAccountLimitsInput {
 
     static func urlPathProvider(_ value: DescribeAccountLimitsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DescribeCapacityReservationInput {
+
+    static func urlPathProvider(_ value: DescribeCapacityReservationInput) -> Swift.String? {
         return "/"
     }
 }
@@ -5480,6 +6011,20 @@ extension GetTrustStoreCaCertificatesBundleInput {
 extension GetTrustStoreRevocationContentInput {
 
     static func urlPathProvider(_ value: GetTrustStoreRevocationContentInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyCapacityReservationInput {
+
+    static func urlPathProvider(_ value: ModifyCapacityReservationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyIpPoolsInput {
+
+    static func urlPathProvider(_ value: ModifyIpPoolsInput) -> Swift.String? {
         return "/"
     }
 }
@@ -5647,6 +6192,7 @@ extension CreateLoadBalancerInput {
         try writer["CustomerOwnedIpv4Pool"].write(value.customerOwnedIpv4Pool)
         try writer["EnablePrefixForIpv6SourceNat"].write(value.enablePrefixForIpv6SourceNat)
         try writer["IpAddressType"].write(value.ipAddressType)
+        try writer["IpamPools"].write(value.ipamPools, with: ElasticLoadBalancingv2ClientTypes.IpamPools.write(value:to:))
         try writer["Name"].write(value.name)
         try writer["Scheme"].write(value.scheme)
         try writer["SecurityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -5668,6 +6214,7 @@ extension CreateRuleInput {
         try writer["ListenerArn"].write(value.listenerArn)
         try writer["Priority"].write(value.priority)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Transforms"].writeList(value.transforms, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.RuleTransform.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Action"].write("CreateRule")
         try writer["Version"].write("2015-12-01")
     }
@@ -5691,6 +6238,7 @@ extension CreateTargetGroupInput {
         try writer["Protocol"].write(value.`protocol`)
         try writer["ProtocolVersion"].write(value.protocolVersion)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TargetControlPort"].write(value.targetControlPort)
         try writer["TargetType"].write(value.targetType)
         try writer["UnhealthyThresholdCount"].write(value.unhealthyThresholdCount)
         try writer["VpcId"].write(value.vpcId)
@@ -5792,6 +6340,16 @@ extension DescribeAccountLimitsInput {
         try writer["Marker"].write(value.marker)
         try writer["PageSize"].write(value.pageSize)
         try writer["Action"].write("DescribeAccountLimits")
+        try writer["Version"].write("2015-12-01")
+    }
+}
+
+extension DescribeCapacityReservationInput {
+
+    static func write(value: DescribeCapacityReservationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["LoadBalancerArn"].write(value.loadBalancerArn)
+        try writer["Action"].write("DescribeCapacityReservation")
         try writer["Version"].write("2015-12-01")
     }
 }
@@ -5995,6 +6553,30 @@ extension GetTrustStoreRevocationContentInput {
     }
 }
 
+extension ModifyCapacityReservationInput {
+
+    static func write(value: ModifyCapacityReservationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["LoadBalancerArn"].write(value.loadBalancerArn)
+        try writer["MinimumLoadBalancerCapacity"].write(value.minimumLoadBalancerCapacity, with: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity.write(value:to:))
+        try writer["ResetCapacityReservation"].write(value.resetCapacityReservation)
+        try writer["Action"].write("ModifyCapacityReservation")
+        try writer["Version"].write("2015-12-01")
+    }
+}
+
+extension ModifyIpPoolsInput {
+
+    static func write(value: ModifyIpPoolsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IpamPools"].write(value.ipamPools, with: ElasticLoadBalancingv2ClientTypes.IpamPools.write(value:to:))
+        try writer["LoadBalancerArn"].write(value.loadBalancerArn)
+        try writer["RemoveIpamPools"].writeList(value.removeIpamPools, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ElasticLoadBalancingv2ClientTypes.RemoveIpamPoolEnum>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Action"].write("ModifyIpPools")
+        try writer["Version"].write("2015-12-01")
+    }
+}
+
 extension ModifyListenerInput {
 
     static func write(value: ModifyListenerInput?, to writer: SmithyFormURL.Writer) throws {
@@ -6040,7 +6622,9 @@ extension ModifyRuleInput {
         guard let value else { return }
         try writer["Actions"].writeList(value.actions, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.Action.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Conditions"].writeList(value.conditions, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.RuleCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ResetTransforms"].write(value.resetTransforms)
         try writer["RuleArn"].write(value.ruleArn)
+        try writer["Transforms"].writeList(value.transforms, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.RuleTransform.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Action"].write("ModifyRule")
         try writer["Version"].write("2015-12-01")
     }
@@ -6333,6 +6917,21 @@ extension DescribeAccountLimitsOutput {
     }
 }
 
+extension DescribeCapacityReservationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeCapacityReservationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeCapacityReservationResult"]
+        var value = DescribeCapacityReservationOutput()
+        value.capacityReservationState = try reader["CapacityReservationState"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.decreaseRequestsRemaining = try reader["DecreaseRequestsRemaining"].readIfPresent()
+        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.minimumLoadBalancerCapacity = try reader["MinimumLoadBalancerCapacity"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity.read(from:))
+        return value
+    }
+}
+
 extension DescribeListenerAttributesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeListenerAttributesOutput {
@@ -6546,6 +7145,33 @@ extension GetTrustStoreRevocationContentOutput {
     }
 }
 
+extension ModifyCapacityReservationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyCapacityReservationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyCapacityReservationResult"]
+        var value = ModifyCapacityReservationOutput()
+        value.capacityReservationState = try reader["CapacityReservationState"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.decreaseRequestsRemaining = try reader["DecreaseRequestsRemaining"].readIfPresent()
+        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.minimumLoadBalancerCapacity = try reader["MinimumLoadBalancerCapacity"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity.read(from:))
+        return value
+    }
+}
+
+extension ModifyIpPoolsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyIpPoolsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyIpPoolsResult"]
+        var value = ModifyIpPoolsOutput()
+        value.ipamPools = try reader["IpamPools"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.IpamPools.read(from:))
+        return value
+    }
+}
+
 extension ModifyListenerOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyListenerOutput {
@@ -6714,7 +7340,7 @@ enum AddListenerCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CertificateNotFound": return try CertificateNotFoundException.makeError(baseError: baseError)
@@ -6730,7 +7356,7 @@ enum AddTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DuplicateTagKeys": return try DuplicateTagKeysException.makeError(baseError: baseError)
@@ -6750,7 +7376,7 @@ enum AddTrustStoreRevocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRevocationContent": return try InvalidRevocationContentException.makeError(baseError: baseError)
@@ -6767,7 +7393,7 @@ enum CreateListenerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ALPNPolicyNotFound": return try ALPNPolicyNotSupportedException.makeError(baseError: baseError)
@@ -6800,7 +7426,7 @@ enum CreateLoadBalancerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AllocationIdNotFound": return try AllocationIdNotFoundException.makeError(baseError: baseError)
@@ -6826,7 +7452,7 @@ enum CreateRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IncompatibleProtocols": return try IncompatibleProtocolsException.makeError(baseError: baseError)
@@ -6854,7 +7480,7 @@ enum CreateTargetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DuplicateTargetGroupName": return try DuplicateTargetGroupNameException.makeError(baseError: baseError)
@@ -6871,7 +7497,7 @@ enum CreateTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CaCertificatesBundleNotFound": return try CaCertificatesBundleNotFoundException.makeError(baseError: baseError)
@@ -6890,7 +7516,7 @@ enum DeleteListenerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -6905,7 +7531,7 @@ enum DeleteLoadBalancerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
@@ -6921,7 +7547,7 @@ enum DeleteRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "OperationNotPermitted": return try OperationNotPermittedException.makeError(baseError: baseError)
@@ -6936,7 +7562,7 @@ enum DeleteSharedTrustStoreAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteAssociationSameAccount": return try DeleteAssociationSameAccountException.makeError(baseError: baseError)
@@ -6952,7 +7578,7 @@ enum DeleteTargetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceInUse": return try ResourceInUseException.makeError(baseError: baseError)
@@ -6966,7 +7592,7 @@ enum DeleteTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TrustStoreInUse": return try TrustStoreInUseException.makeError(baseError: baseError)
@@ -6981,7 +7607,7 @@ enum DeregisterTargetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTarget": return try InvalidTargetException.makeError(baseError: baseError)
@@ -6996,9 +7622,23 @@ enum DescribeAccountLimitsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeCapacityReservationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -7009,7 +7649,7 @@ enum DescribeListenerAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7023,7 +7663,7 @@ enum DescribeListenerCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7037,7 +7677,7 @@ enum DescribeListenersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7053,7 +7693,7 @@ enum DescribeLoadBalancerAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
@@ -7067,7 +7707,7 @@ enum DescribeLoadBalancersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
@@ -7081,7 +7721,7 @@ enum DescribeRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7097,7 +7737,7 @@ enum DescribeSSLPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "SSLPolicyNotFound": return try SSLPolicyNotFoundException.makeError(baseError: baseError)
@@ -7111,7 +7751,7 @@ enum DescribeTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7129,7 +7769,7 @@ enum DescribeTargetGroupAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TargetGroupNotFound": return try TargetGroupNotFoundException.makeError(baseError: baseError)
@@ -7143,7 +7783,7 @@ enum DescribeTargetGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
@@ -7158,7 +7798,7 @@ enum DescribeTargetHealthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HealthUnavailable": return try HealthUnavailableException.makeError(baseError: baseError)
@@ -7174,7 +7814,7 @@ enum DescribeTrustStoreAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TrustStoreNotFound": return try TrustStoreNotFoundException.makeError(baseError: baseError)
@@ -7188,7 +7828,7 @@ enum DescribeTrustStoreRevocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RevocationIdNotFound": return try RevocationIdNotFoundException.makeError(baseError: baseError)
@@ -7203,7 +7843,7 @@ enum DescribeTrustStoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TrustStoreNotFound": return try TrustStoreNotFoundException.makeError(baseError: baseError)
@@ -7217,7 +7857,7 @@ enum GetResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFound": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -7231,7 +7871,7 @@ enum GetTrustStoreCaCertificatesBundleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TrustStoreNotFound": return try TrustStoreNotFoundException.makeError(baseError: baseError)
@@ -7245,11 +7885,46 @@ enum GetTrustStoreRevocationContentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RevocationIdNotFound": return try RevocationIdNotFoundException.makeError(baseError: baseError)
             case "TrustStoreNotFound": return try TrustStoreNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyCapacityReservationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CapacityDecreaseRequestLimitExceeded": return try CapacityDecreaseRequestsLimitExceededException.makeError(baseError: baseError)
+            case "CapacityReservationPending": return try CapacityReservationPendingException.makeError(baseError: baseError)
+            case "CapacityUnitsLimitExceeded": return try CapacityUnitsLimitExceededException.makeError(baseError: baseError)
+            case "InsufficientCapacity": return try InsufficientCapacityException.makeError(baseError: baseError)
+            case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
+            case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
+            case "OperationNotPermitted": return try OperationNotPermittedException.makeError(baseError: baseError)
+            case "PriorRequestNotComplete": return try PriorRequestNotCompleteException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyIpPoolsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -7260,7 +7935,7 @@ enum ModifyListenerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ALPNPolicyNotFound": return try ALPNPolicyNotSupportedException.makeError(baseError: baseError)
@@ -7292,7 +7967,7 @@ enum ModifyListenerAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
@@ -7307,7 +7982,7 @@ enum ModifyLoadBalancerAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
@@ -7322,7 +7997,7 @@ enum ModifyRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IncompatibleProtocols": return try IncompatibleProtocolsException.makeError(baseError: baseError)
@@ -7346,7 +8021,7 @@ enum ModifyTargetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
@@ -7361,7 +8036,7 @@ enum ModifyTargetGroupAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
@@ -7376,7 +8051,7 @@ enum ModifyTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CaCertificatesBundleNotFound": return try CaCertificatesBundleNotFoundException.makeError(baseError: baseError)
@@ -7392,7 +8067,7 @@ enum RegisterTargetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTarget": return try InvalidTargetException.makeError(baseError: baseError)
@@ -7409,7 +8084,7 @@ enum RemoveListenerCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7424,7 +8099,7 @@ enum RemoveTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ListenerNotFound": return try ListenerNotFoundException.makeError(baseError: baseError)
@@ -7443,7 +8118,7 @@ enum RemoveTrustStoreRevocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RevocationIdNotFound": return try RevocationIdNotFoundException.makeError(baseError: baseError)
@@ -7458,7 +8133,7 @@ enum SetIpAddressTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
@@ -7474,7 +8149,7 @@ enum SetRulePrioritiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "OperationNotPermitted": return try OperationNotPermittedException.makeError(baseError: baseError)
@@ -7490,7 +8165,7 @@ enum SetSecurityGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
@@ -7506,11 +8181,12 @@ enum SetSubnetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AllocationIdNotFound": return try AllocationIdNotFoundException.makeError(baseError: baseError)
             case "AvailabilityZoneNotSupported": return try AvailabilityZoneNotSupportedException.makeError(baseError: baseError)
+            case "CapacityReservationPending": return try CapacityReservationPendingException.makeError(baseError: baseError)
             case "InvalidConfigurationRequest": return try InvalidConfigurationRequestException.makeError(baseError: baseError)
             case "InvalidSubnet": return try InvalidSubnetException.makeError(baseError: baseError)
             case "LoadBalancerNotFound": return try LoadBalancerNotFoundException.makeError(baseError: baseError)
@@ -7520,22 +8196,9 @@ enum SetSubnetsOutputError {
     }
 }
 
-extension ListenerNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ListenerNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ListenerNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension CertificateNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CertificateNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CertificateNotFoundException {
         let reader = baseError.errorBodyReader
         var value = CertificateNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7546,9 +8209,22 @@ extension CertificateNotFoundException {
     }
 }
 
+extension ListenerNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ListenerNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ListenerNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyCertificatesException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyCertificatesException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyCertificatesException {
         let reader = baseError.errorBodyReader
         var value = TooManyCertificatesException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7559,22 +8235,9 @@ extension TooManyCertificatesException {
     }
 }
 
-extension RuleNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RuleNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = RuleNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension DuplicateTagKeysException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateTagKeysException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateTagKeysException {
         let reader = baseError.errorBodyReader
         var value = DuplicateTagKeysException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7585,22 +8248,9 @@ extension DuplicateTagKeysException {
     }
 }
 
-extension TargetGroupNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TargetGroupNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = TargetGroupNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension LoadBalancerNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> LoadBalancerNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> LoadBalancerNotFoundException {
         let reader = baseError.errorBodyReader
         var value = LoadBalancerNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7611,9 +8261,35 @@ extension LoadBalancerNotFoundException {
     }
 }
 
+extension RuleNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RuleNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = RuleNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TargetGroupNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TargetGroupNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = TargetGroupNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7626,7 +8302,7 @@ extension TooManyTagsException {
 
 extension TrustStoreNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TrustStoreNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TrustStoreNotFoundException {
         let reader = baseError.errorBodyReader
         var value = TrustStoreNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7639,7 +8315,7 @@ extension TrustStoreNotFoundException {
 
 extension InvalidRevocationContentException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidRevocationContentException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidRevocationContentException {
         let reader = baseError.errorBodyReader
         var value = InvalidRevocationContentException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7652,7 +8328,7 @@ extension InvalidRevocationContentException {
 
 extension RevocationContentNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RevocationContentNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RevocationContentNotFoundException {
         let reader = baseError.errorBodyReader
         var value = RevocationContentNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7665,7 +8341,7 @@ extension RevocationContentNotFoundException {
 
 extension TooManyTrustStoreRevocationEntriesException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyTrustStoreRevocationEntriesException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyTrustStoreRevocationEntriesException {
         let reader = baseError.errorBodyReader
         var value = TooManyTrustStoreRevocationEntriesException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7678,7 +8354,7 @@ extension TooManyTrustStoreRevocationEntriesException {
 
 extension ALPNPolicyNotSupportedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ALPNPolicyNotSupportedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ALPNPolicyNotSupportedException {
         let reader = baseError.errorBodyReader
         var value = ALPNPolicyNotSupportedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7689,74 +8365,9 @@ extension ALPNPolicyNotSupportedException {
     }
 }
 
-extension TooManyRegistrationsForTargetIdException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyRegistrationsForTargetIdException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyRegistrationsForTargetIdException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TrustStoreNotReadyException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TrustStoreNotReadyException {
-        let reader = baseError.errorBodyReader
-        var value = TrustStoreNotReadyException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidLoadBalancerActionException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidLoadBalancerActionException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidLoadBalancerActionException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TooManyTargetsException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyTargetsException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyTargetsException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TooManyActionsException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyActionsException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyActionsException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension DuplicateListenerException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateListenerException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateListenerException {
         let reader = baseError.errorBodyReader
         var value = DuplicateListenerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7767,9 +8378,48 @@ extension DuplicateListenerException {
     }
 }
 
+extension IncompatibleProtocolsException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IncompatibleProtocolsException {
+        let reader = baseError.errorBodyReader
+        var value = IncompatibleProtocolsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidConfigurationRequestException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidConfigurationRequestException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidConfigurationRequestException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidLoadBalancerActionException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidLoadBalancerActionException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidLoadBalancerActionException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension SSLPolicyNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SSLPolicyNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SSLPolicyNotFoundException {
         let reader = baseError.errorBodyReader
         var value = SSLPolicyNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7782,7 +8432,7 @@ extension SSLPolicyNotFoundException {
 
 extension TargetGroupAssociationLimitException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TargetGroupAssociationLimitException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TargetGroupAssociationLimitException {
         let reader = baseError.errorBodyReader
         var value = TargetGroupAssociationLimitException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7793,50 +8443,11 @@ extension TargetGroupAssociationLimitException {
     }
 }
 
-extension IncompatibleProtocolsException {
+extension TooManyActionsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IncompatibleProtocolsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyActionsException {
         let reader = baseError.errorBodyReader
-        var value = IncompatibleProtocolsException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnsupportedProtocolException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnsupportedProtocolException {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedProtocolException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TooManyUniqueTargetGroupsPerLoadBalancerException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyUniqueTargetGroupsPerLoadBalancerException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyUniqueTargetGroupsPerLoadBalancerException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidConfigurationRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidConfigurationRequestException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidConfigurationRequestException()
+        var value = TooManyActionsException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -7847,7 +8458,7 @@ extension InvalidConfigurationRequestException {
 
 extension TooManyListenersException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyListenersException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyListenersException {
         let reader = baseError.errorBodyReader
         var value = TooManyListenersException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7858,9 +8469,87 @@ extension TooManyListenersException {
     }
 }
 
+extension TooManyRegistrationsForTargetIdException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyRegistrationsForTargetIdException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyRegistrationsForTargetIdException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyTargetsException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyTargetsException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyTargetsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyUniqueTargetGroupsPerLoadBalancerException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyUniqueTargetGroupsPerLoadBalancerException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyUniqueTargetGroupsPerLoadBalancerException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TrustStoreNotReadyException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TrustStoreNotReadyException {
+        let reader = baseError.errorBodyReader
+        var value = TrustStoreNotReadyException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnsupportedProtocolException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnsupportedProtocolException {
+        let reader = baseError.errorBodyReader
+        var value = UnsupportedProtocolException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension AllocationIdNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AllocationIdNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = AllocationIdNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension AvailabilityZoneNotSupportedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AvailabilityZoneNotSupportedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AvailabilityZoneNotSupportedException {
         let reader = baseError.errorBodyReader
         var value = AvailabilityZoneNotSupportedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7873,7 +8562,7 @@ extension AvailabilityZoneNotSupportedException {
 
 extension DuplicateLoadBalancerNameException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateLoadBalancerNameException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateLoadBalancerNameException {
         let reader = baseError.errorBodyReader
         var value = DuplicateLoadBalancerNameException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7884,74 +8573,9 @@ extension DuplicateLoadBalancerNameException {
     }
 }
 
-extension TooManyLoadBalancersException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyLoadBalancersException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyLoadBalancersException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidSubnetException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSubnetException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidSubnetException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceInUseException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceInUseException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceInUseException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AllocationIdNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AllocationIdNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = AllocationIdNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SubnetNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubnetNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = SubnetNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidSchemeException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSchemeException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSchemeException {
         let reader = baseError.errorBodyReader
         var value = InvalidSchemeException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7964,7 +8588,7 @@ extension InvalidSchemeException {
 
 extension InvalidSecurityGroupException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSecurityGroupException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSecurityGroupException {
         let reader = baseError.errorBodyReader
         var value = InvalidSecurityGroupException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7975,9 +8599,22 @@ extension InvalidSecurityGroupException {
     }
 }
 
+extension InvalidSubnetException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSubnetException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidSubnetException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension OperationNotPermittedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> OperationNotPermittedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> OperationNotPermittedException {
         let reader = baseError.errorBodyReader
         var value = OperationNotPermittedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7988,11 +8625,37 @@ extension OperationNotPermittedException {
     }
 }
 
-extension TooManyTargetGroupsException {
+extension ResourceInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyTargetGroupsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceInUseException {
         let reader = baseError.errorBodyReader
-        var value = TooManyTargetGroupsException()
+        var value = ResourceInUseException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SubnetNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubnetNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = SubnetNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyLoadBalancersException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyLoadBalancersException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyLoadBalancersException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -8003,7 +8666,7 @@ extension TooManyTargetGroupsException {
 
 extension PriorityInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> PriorityInUseException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> PriorityInUseException {
         let reader = baseError.errorBodyReader
         var value = PriorityInUseException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8016,7 +8679,7 @@ extension PriorityInUseException {
 
 extension TooManyRulesException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyRulesException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyRulesException {
         let reader = baseError.errorBodyReader
         var value = TooManyRulesException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8027,9 +8690,22 @@ extension TooManyRulesException {
     }
 }
 
+extension TooManyTargetGroupsException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyTargetGroupsException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyTargetGroupsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DuplicateTargetGroupNameException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateTargetGroupNameException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateTargetGroupNameException {
         let reader = baseError.errorBodyReader
         var value = DuplicateTargetGroupNameException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8040,35 +8716,9 @@ extension DuplicateTargetGroupNameException {
     }
 }
 
-extension InvalidCaCertificatesBundleException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidCaCertificatesBundleException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidCaCertificatesBundleException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension DuplicateTrustStoreNameException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateTrustStoreNameException {
-        let reader = baseError.errorBodyReader
-        var value = DuplicateTrustStoreNameException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension CaCertificatesBundleNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CaCertificatesBundleNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CaCertificatesBundleNotFoundException {
         let reader = baseError.errorBodyReader
         var value = CaCertificatesBundleNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8079,9 +8729,35 @@ extension CaCertificatesBundleNotFoundException {
     }
 }
 
+extension DuplicateTrustStoreNameException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateTrustStoreNameException {
+        let reader = baseError.errorBodyReader
+        var value = DuplicateTrustStoreNameException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidCaCertificatesBundleException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidCaCertificatesBundleException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidCaCertificatesBundleException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyTrustStoresException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TooManyTrustStoresException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TooManyTrustStoresException {
         let reader = baseError.errorBodyReader
         var value = TooManyTrustStoresException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8094,7 +8770,7 @@ extension TooManyTrustStoresException {
 
 extension DeleteAssociationSameAccountException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DeleteAssociationSameAccountException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DeleteAssociationSameAccountException {
         let reader = baseError.errorBodyReader
         var value = DeleteAssociationSameAccountException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8107,7 +8783,7 @@ extension DeleteAssociationSameAccountException {
 
 extension TrustStoreAssociationNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TrustStoreAssociationNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TrustStoreAssociationNotFoundException {
         let reader = baseError.errorBodyReader
         var value = TrustStoreAssociationNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8120,7 +8796,7 @@ extension TrustStoreAssociationNotFoundException {
 
 extension TrustStoreInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TrustStoreInUseException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TrustStoreInUseException {
         let reader = baseError.errorBodyReader
         var value = TrustStoreInUseException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8133,7 +8809,7 @@ extension TrustStoreInUseException {
 
 extension InvalidTargetException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidTargetException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidTargetException {
         let reader = baseError.errorBodyReader
         var value = InvalidTargetException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8146,7 +8822,7 @@ extension InvalidTargetException {
 
 extension HealthUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HealthUnavailableException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HealthUnavailableException {
         let reader = baseError.errorBodyReader
         var value = HealthUnavailableException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8159,7 +8835,7 @@ extension HealthUnavailableException {
 
 extension RevocationIdNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RevocationIdNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RevocationIdNotFoundException {
         let reader = baseError.errorBodyReader
         var value = RevocationIdNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8172,7 +8848,7 @@ extension RevocationIdNotFoundException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -8183,71 +8859,67 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.Certificate {
+extension CapacityDecreaseRequestsLimitExceededException {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.Certificate?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["CertificateArn"].write(value.certificateArn)
-        try writer["IsDefault"].write(value.isDefault)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Certificate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Certificate()
-        value.certificateArn = try reader["CertificateArn"].readIfPresent()
-        value.isDefault = try reader["IsDefault"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CapacityDecreaseRequestsLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = CapacityDecreaseRequestsLimitExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation {
+extension CapacityReservationPendingException {
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation()
-        value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
-        value.revocationId = try reader["RevocationId"].readIfPresent()
-        value.revocationType = try reader["RevocationType"].readIfPresent()
-        value.numberOfRevokedEntries = try reader["NumberOfRevokedEntries"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CapacityReservationPendingException {
+        let reader = baseError.errorBodyReader
+        var value = CapacityReservationPendingException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.Listener {
+extension CapacityUnitsLimitExceededException {
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Listener {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Listener()
-        value.listenerArn = try reader["ListenerArn"].readIfPresent()
-        value.loadBalancerArn = try reader["LoadBalancerArn"].readIfPresent()
-        value.port = try reader["Port"].readIfPresent()
-        value.`protocol` = try reader["Protocol"].readIfPresent()
-        value.certificates = try reader["Certificates"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Certificate.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sslPolicy = try reader["SslPolicy"].readIfPresent()
-        value.defaultActions = try reader["DefaultActions"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Action.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.alpnPolicy = try reader["AlpnPolicy"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.mutualAuthentication = try reader["MutualAuthentication"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes.read(from:))
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CapacityUnitsLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = CapacityUnitsLimitExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes {
+extension InsufficientCapacityException {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["IgnoreClientCertificateExpiry"].write(value.ignoreClientCertificateExpiry)
-        try writer["Mode"].write(value.mode)
-        try writer["TrustStoreArn"].write(value.trustStoreArn)
-        try writer["TrustStoreAssociationStatus"].write(value.trustStoreAssociationStatus)
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InsufficientCapacityException {
+        let reader = baseError.errorBodyReader
+        var value = InsufficientCapacityException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
     }
+}
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes()
-        value.mode = try reader["Mode"].readIfPresent()
-        value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
-        value.ignoreClientCertificateExpiry = try reader["IgnoreClientCertificateExpiry"].readIfPresent()
-        value.trustStoreAssociationStatus = try reader["TrustStoreAssociationStatus"].readIfPresent()
+extension PriorRequestNotCompleteException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> PriorRequestNotCompleteException {
+        let reader = baseError.errorBodyReader
+        var value = PriorRequestNotCompleteException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -8260,6 +8932,7 @@ extension ElasticLoadBalancingv2ClientTypes.Action {
         try writer["AuthenticateOidcConfig"].write(value.authenticateOidcConfig, with: ElasticLoadBalancingv2ClientTypes.AuthenticateOidcActionConfig.write(value:to:))
         try writer["FixedResponseConfig"].write(value.fixedResponseConfig, with: ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig.write(value:to:))
         try writer["ForwardConfig"].write(value.forwardConfig, with: ElasticLoadBalancingv2ClientTypes.ForwardActionConfig.write(value:to:))
+        try writer["JwtValidationConfig"].write(value.jwtValidationConfig, with: ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig.write(value:to:))
         try writer["Order"].write(value.order)
         try writer["RedirectConfig"].write(value.redirectConfig, with: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig.write(value:to:))
         try writer["TargetGroupArn"].write(value.targetGroupArn)
@@ -8277,101 +8950,30 @@ extension ElasticLoadBalancingv2ClientTypes.Action {
         value.redirectConfig = try reader["RedirectConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig.read(from:))
         value.fixedResponseConfig = try reader["FixedResponseConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig.read(from:))
         value.forwardConfig = try reader["ForwardConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.ForwardActionConfig.read(from:))
+        value.jwtValidationConfig = try reader["JwtValidationConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig.read(from:))
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.ForwardActionConfig {
+extension ElasticLoadBalancingv2ClientTypes.AdministrativeOverride {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.ForwardActionConfig?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["TargetGroupStickinessConfig"].write(value.targetGroupStickinessConfig, with: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig.write(value:to:))
-        try writer["TargetGroups"].writeList(value.targetGroups, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.TargetGroupTuple.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.ForwardActionConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.AdministrativeOverride {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.ForwardActionConfig()
-        value.targetGroups = try reader["TargetGroups"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.TargetGroupTuple.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.targetGroupStickinessConfig = try reader["TargetGroupStickinessConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig.read(from:))
+        var value = ElasticLoadBalancingv2ClientTypes.AdministrativeOverride()
+        value.state = try reader["State"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig {
+extension ElasticLoadBalancingv2ClientTypes.AnomalyDetection {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DurationSeconds"].write(value.durationSeconds)
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.AnomalyDetection {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.durationSeconds = try reader["DurationSeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.TargetGroupTuple {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.TargetGroupTuple?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["TargetGroupArn"].write(value.targetGroupArn)
-        try writer["Weight"].write(value.weight)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetGroupTuple {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TargetGroupTuple()
-        value.targetGroupArn = try reader["TargetGroupArn"].readIfPresent()
-        value.weight = try reader["Weight"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["ContentType"].write(value.contentType)
-        try writer["MessageBody"].write(value.messageBody)
-        try writer["StatusCode"].write(value.statusCode)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig()
-        value.messageBody = try reader["MessageBody"].readIfPresent()
-        value.statusCode = try reader["StatusCode"].readIfPresent() ?? ""
-        value.contentType = try reader["ContentType"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.RedirectActionConfig {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Host"].write(value.host)
-        try writer["Path"].write(value.path)
-        try writer["Port"].write(value.port)
-        try writer["Protocol"].write(value.`protocol`)
-        try writer["Query"].write(value.query)
-        try writer["StatusCode"].write(value.statusCode)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.RedirectActionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.RedirectActionConfig()
-        value.`protocol` = try reader["Protocol"].readIfPresent()
-        value.port = try reader["Port"].readIfPresent()
-        value.host = try reader["Host"].readIfPresent()
-        value.path = try reader["Path"].readIfPresent()
-        value.query = try reader["Query"].readIfPresent()
-        value.statusCode = try reader["StatusCode"].readIfPresent() ?? .sdkUnknown("")
+        var value = ElasticLoadBalancingv2ClientTypes.AnomalyDetection()
+        value.result = try reader["Result"].readIfPresent()
+        value.mitigationInEffect = try reader["MitigationInEffect"].readIfPresent()
         return value
     }
 }
@@ -8442,6 +9044,273 @@ extension ElasticLoadBalancingv2ClientTypes.AuthenticateOidcActionConfig {
     }
 }
 
+extension ElasticLoadBalancingv2ClientTypes.AvailabilityZone {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.AvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.AvailabilityZone()
+        value.zoneName = try reader["ZoneName"].readIfPresent()
+        value.subnetId = try reader["SubnetId"].readIfPresent()
+        value.outpostId = try reader["OutpostId"].readIfPresent()
+        value.loadBalancerAddresses = try reader["LoadBalancerAddresses"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.LoadBalancerAddress.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceNatIpv6Prefixes = try reader["SourceNatIpv6Prefixes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.CapacityReservationStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.CapacityReservationStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.CapacityReservationStatus()
+        value.code = try reader["Code"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.Certificate {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.Certificate?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateArn"].write(value.certificateArn)
+        try writer["IsDefault"].write(value.isDefault)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Certificate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.Certificate()
+        value.certificateArn = try reader["CertificateArn"].readIfPresent()
+        value.isDefault = try reader["IsDefault"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.Cipher {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Cipher {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.Cipher()
+        value.name = try reader["Name"].readIfPresent()
+        value.priority = try reader["Priority"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation()
+        value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
+        value.revocationId = try reader["RevocationId"].readIfPresent()
+        value.revocationType = try reader["RevocationType"].readIfPresent()
+        value.numberOfRevokedEntries = try reader["NumberOfRevokedEntries"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ContentType"].write(value.contentType)
+        try writer["MessageBody"].write(value.messageBody)
+        try writer["StatusCode"].write(value.statusCode)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.FixedResponseActionConfig()
+        value.messageBody = try reader["MessageBody"].readIfPresent()
+        value.statusCode = try reader["StatusCode"].readIfPresent() ?? ""
+        value.contentType = try reader["ContentType"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.ForwardActionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.ForwardActionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["TargetGroupStickinessConfig"].write(value.targetGroupStickinessConfig, with: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig.write(value:to:))
+        try writer["TargetGroups"].writeList(value.targetGroups, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.TargetGroupTuple.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.ForwardActionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.ForwardActionConfig()
+        value.targetGroups = try reader["TargetGroups"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.TargetGroupTuple.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.targetGroupStickinessConfig = try reader["TargetGroupStickinessConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig.read(from:))
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["RegexValues"].writeList(value.regexValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regexValues = try reader["RegexValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Rewrites"].writeList(value.rewrites, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.RewriteConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig()
+        value.rewrites = try reader["Rewrites"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.RewriteConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["HttpHeaderName"].write(value.httpHeaderName)
+        try writer["RegexValues"].writeList(value.regexValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig()
+        value.httpHeaderName = try reader["HttpHeaderName"].readIfPresent()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regexValues = try reader["RegexValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.IpamPools {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.IpamPools?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Ipv4IpamPoolId"].write(value.ipv4IpamPoolId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.IpamPools {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.IpamPools()
+        value.ipv4IpamPoolId = try reader["Ipv4IpamPoolId"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Format"].write(value.format)
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim()
+        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalClaims"].writeList(value.additionalClaims, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Issuer"].write(value.issuer)
+        try writer["JwksEndpoint"].write(value.jwksEndpoint)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.JwtValidationActionConfig()
+        value.jwksEndpoint = try reader["JwksEndpoint"].readIfPresent() ?? ""
+        value.issuer = try reader["Issuer"].readIfPresent() ?? ""
+        value.additionalClaims = try reader["AdditionalClaims"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.JwtValidationActionAdditionalClaim.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.Limit {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Limit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.Limit()
+        value.name = try reader["Name"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.Listener {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Listener {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.Listener()
+        value.listenerArn = try reader["ListenerArn"].readIfPresent()
+        value.loadBalancerArn = try reader["LoadBalancerArn"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent()
+        value.`protocol` = try reader["Protocol"].readIfPresent()
+        value.certificates = try reader["Certificates"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Certificate.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sslPolicy = try reader["SslPolicy"].readIfPresent()
+        value.defaultActions = try reader["DefaultActions"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Action.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.alpnPolicy = try reader["AlpnPolicy"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.mutualAuthentication = try reader["MutualAuthentication"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes.read(from:))
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.ListenerAttribute {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.ListenerAttribute?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.ListenerAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.ListenerAttribute()
+        value.key = try reader["Key"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
 extension ElasticLoadBalancingv2ClientTypes.LoadBalancer {
 
     static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.LoadBalancer {
@@ -8462,20 +9331,7 @@ extension ElasticLoadBalancingv2ClientTypes.LoadBalancer {
         value.customerOwnedIpv4Pool = try reader["CustomerOwnedIpv4Pool"].readIfPresent()
         value.enforceSecurityGroupInboundRulesOnPrivateLinkTraffic = try reader["EnforceSecurityGroupInboundRulesOnPrivateLinkTraffic"].readIfPresent()
         value.enablePrefixForIpv6SourceNat = try reader["EnablePrefixForIpv6SourceNat"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.AvailabilityZone {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.AvailabilityZone {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.AvailabilityZone()
-        value.zoneName = try reader["ZoneName"].readIfPresent()
-        value.subnetId = try reader["SubnetId"].readIfPresent()
-        value.outpostId = try reader["OutpostId"].readIfPresent()
-        value.loadBalancerAddresses = try reader["LoadBalancerAddresses"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.LoadBalancerAddress.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sourceNatIpv6Prefixes = try reader["SourceNatIpv6Prefixes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipamPools = try reader["IpamPools"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.IpamPools.read(from:))
         return value
     }
 }
@@ -8493,6 +9349,23 @@ extension ElasticLoadBalancingv2ClientTypes.LoadBalancerAddress {
     }
 }
 
+extension ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute()
+        value.key = try reader["Key"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
 extension ElasticLoadBalancingv2ClientTypes.LoadBalancerState {
 
     static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.LoadBalancerState {
@@ -8504,75 +9377,74 @@ extension ElasticLoadBalancingv2ClientTypes.LoadBalancerState {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.Rule {
+extension ElasticLoadBalancingv2ClientTypes.Matcher {
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Rule {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.Matcher?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["GrpcCode"].write(value.grpcCode)
+        try writer["HttpCode"].write(value.httpCode)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Matcher {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Rule()
-        value.ruleArn = try reader["RuleArn"].readIfPresent()
-        value.priority = try reader["Priority"].readIfPresent()
-        value.conditions = try reader["Conditions"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.RuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.actions = try reader["Actions"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Action.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.isDefault = try reader["IsDefault"].readIfPresent()
+        var value = ElasticLoadBalancingv2ClientTypes.Matcher()
+        value.httpCode = try reader["HttpCode"].readIfPresent()
+        value.grpcCode = try reader["GrpcCode"].readIfPresent()
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.RuleCondition {
+extension ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.RuleCondition?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Field"].write(value.field)
-        try writer["HostHeaderConfig"].write(value.hostHeaderConfig, with: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig.write(value:to:))
-        try writer["HttpHeaderConfig"].write(value.httpHeaderConfig, with: ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig.write(value:to:))
-        try writer["HttpRequestMethodConfig"].write(value.httpRequestMethodConfig, with: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig.write(value:to:))
-        try writer["PathPatternConfig"].write(value.pathPatternConfig, with: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig.write(value:to:))
-        try writer["QueryStringConfig"].write(value.queryStringConfig, with: ElasticLoadBalancingv2ClientTypes.QueryStringConditionConfig.write(value:to:))
-        try writer["SourceIpConfig"].write(value.sourceIpConfig, with: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig.write(value:to:))
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CapacityUnits"].write(value.capacityUnits)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.RuleCondition {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.RuleCondition()
-        value.field = try reader["Field"].readIfPresent()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.hostHeaderConfig = try reader["HostHeaderConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig.read(from:))
-        value.pathPatternConfig = try reader["PathPatternConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig.read(from:))
-        value.httpHeaderConfig = try reader["HttpHeaderConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig.read(from:))
-        value.queryStringConfig = try reader["QueryStringConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.QueryStringConditionConfig.read(from:))
-        value.httpRequestMethodConfig = try reader["HttpRequestMethodConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig.read(from:))
-        value.sourceIpConfig = try reader["SourceIpConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig.read(from:))
+        var value = ElasticLoadBalancingv2ClientTypes.MinimumLoadBalancerCapacity()
+        value.capacityUnits = try reader["CapacityUnits"].readIfPresent()
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig {
+extension ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AdvertiseTrustStoreCaNames"].write(value.advertiseTrustStoreCaNames)
+        try writer["IgnoreClientCertificateExpiry"].write(value.ignoreClientCertificateExpiry)
+        try writer["Mode"].write(value.mode)
+        try writer["TrustStoreArn"].write(value.trustStoreArn)
+        try writer["TrustStoreAssociationStatus"].write(value.trustStoreAssociationStatus)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ElasticLoadBalancingv2ClientTypes.MutualAuthenticationAttributes()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
+        value.ignoreClientCertificateExpiry = try reader["IgnoreClientCertificateExpiry"].readIfPresent()
+        value.trustStoreAssociationStatus = try reader["TrustStoreAssociationStatus"].readIfPresent()
+        value.advertiseTrustStoreCaNames = try reader["AdvertiseTrustStoreCaNames"].readIfPresent()
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig {
+extension ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["RegexValues"].writeList(value.regexValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig()
+        var value = ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig()
         value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regexValues = try reader["RegexValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -8609,49 +9481,220 @@ extension ElasticLoadBalancingv2ClientTypes.QueryStringKeyValuePair {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig {
+extension ElasticLoadBalancingv2ClientTypes.RedirectActionConfig {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.RedirectActionConfig?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["HttpHeaderName"].write(value.httpHeaderName)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Host"].write(value.host)
+        try writer["Path"].write(value.path)
+        try writer["Port"].write(value.port)
+        try writer["Protocol"].write(value.`protocol`)
+        try writer["Query"].write(value.query)
+        try writer["StatusCode"].write(value.statusCode)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.RedirectActionConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig()
-        value.httpHeaderName = try reader["HttpHeaderName"].readIfPresent()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ElasticLoadBalancingv2ClientTypes.RedirectActionConfig()
+        value.`protocol` = try reader["Protocol"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent()
+        value.host = try reader["Host"].readIfPresent()
+        value.path = try reader["Path"].readIfPresent()
+        value.query = try reader["Query"].readIfPresent()
+        value.statusCode = try reader["StatusCode"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig {
+extension ElasticLoadBalancingv2ClientTypes.RevocationContent {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.RevocationContent?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RevocationType"].write(value.revocationType)
+        try writer["S3Bucket"].write(value.s3Bucket)
+        try writer["S3Key"].write(value.s3Key)
+        try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.RewriteConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.RewriteConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Regex"].write(value.regex)
+        try writer["Replace"].write(value.replace)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.RewriteConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ElasticLoadBalancingv2ClientTypes.RewriteConfig()
+        value.regex = try reader["Regex"].readIfPresent() ?? ""
+        value.replace = try reader["Replace"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig {
+extension ElasticLoadBalancingv2ClientTypes.Rule {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Rule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.Rule()
+        value.ruleArn = try reader["RuleArn"].readIfPresent()
+        value.priority = try reader["Priority"].readIfPresent()
+        value.conditions = try reader["Conditions"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.RuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.actions = try reader["Actions"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Action.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.isDefault = try reader["IsDefault"].readIfPresent()
+        value.transforms = try reader["Transforms"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.RuleTransform.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.RuleCondition {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.RuleCondition?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["Field"].write(value.field)
+        try writer["HostHeaderConfig"].write(value.hostHeaderConfig, with: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig.write(value:to:))
+        try writer["HttpHeaderConfig"].write(value.httpHeaderConfig, with: ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig.write(value:to:))
+        try writer["HttpRequestMethodConfig"].write(value.httpRequestMethodConfig, with: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig.write(value:to:))
+        try writer["PathPatternConfig"].write(value.pathPatternConfig, with: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig.write(value:to:))
+        try writer["QueryStringConfig"].write(value.queryStringConfig, with: ElasticLoadBalancingv2ClientTypes.QueryStringConditionConfig.write(value:to:))
+        try writer["RegexValues"].writeList(value.regexValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SourceIpConfig"].write(value.sourceIpConfig, with: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig.write(value:to:))
         try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.RuleCondition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig()
+        var value = ElasticLoadBalancingv2ClientTypes.RuleCondition()
+        value.field = try reader["Field"].readIfPresent()
         value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.hostHeaderConfig = try reader["HostHeaderConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HostHeaderConditionConfig.read(from:))
+        value.pathPatternConfig = try reader["PathPatternConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.PathPatternConditionConfig.read(from:))
+        value.httpHeaderConfig = try reader["HttpHeaderConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HttpHeaderConditionConfig.read(from:))
+        value.queryStringConfig = try reader["QueryStringConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.QueryStringConditionConfig.read(from:))
+        value.httpRequestMethodConfig = try reader["HttpRequestMethodConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HttpRequestMethodConditionConfig.read(from:))
+        value.sourceIpConfig = try reader["SourceIpConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig.read(from:))
+        value.regexValues = try reader["RegexValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.RulePriorityPair {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.RulePriorityPair?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Priority"].write(value.priority)
+        try writer["RuleArn"].write(value.ruleArn)
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.RuleTransform {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.RuleTransform?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["HostHeaderRewriteConfig"].write(value.hostHeaderRewriteConfig, with: ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig.write(value:to:))
+        try writer["Type"].write(value.type)
+        try writer["UrlRewriteConfig"].write(value.urlRewriteConfig, with: ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.RuleTransform {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.RuleTransform()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.hostHeaderRewriteConfig = try reader["HostHeaderRewriteConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.HostHeaderRewriteConfig.read(from:))
+        value.urlRewriteConfig = try reader["UrlRewriteConfig"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig.read(from:))
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IpAddressType"].write(value.ipAddressType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.SourceIpConditionConfig()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["IpAddressType"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.SslPolicy {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.SslPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.SslPolicy()
+        value.sslProtocols = try reader["SslProtocols"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ciphers = try reader["Ciphers"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Cipher.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["Name"].readIfPresent()
+        value.supportedLoadBalancerTypes = try reader["SupportedLoadBalancerTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.SubnetMapping {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.SubnetMapping?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AllocationId"].write(value.allocationId)
+        try writer["IPv6Address"].write(value.ipv6Address)
+        try writer["PrivateIPv4Address"].write(value.privateIPv4Address)
+        try writer["SourceNatIpv6Prefix"].write(value.sourceNatIpv6Prefix)
+        try writer["SubnetId"].write(value.subnetId)
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.Tag {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.TagDescription {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TagDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.TagDescription()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.TargetDescription {
+
+    static func write(value: ElasticLoadBalancingv2ClientTypes.TargetDescription?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AvailabilityZone"].write(value.availabilityZone)
+        try writer["Id"].write(value.id)
+        try writer["Port"].write(value.port)
+        try writer["QuicServerId"].write(value.quicServerId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.TargetDescription()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.port = try reader["Port"].readIfPresent()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.quicServerId = try reader["QuicServerId"].readIfPresent()
         return value
     }
 }
@@ -8679,134 +9722,7 @@ extension ElasticLoadBalancingv2ClientTypes.TargetGroup {
         value.targetType = try reader["TargetType"].readIfPresent()
         value.protocolVersion = try reader["ProtocolVersion"].readIfPresent()
         value.ipAddressType = try reader["IpAddressType"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.Matcher {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.Matcher?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["GrpcCode"].write(value.grpcCode)
-        try writer["HttpCode"].write(value.httpCode)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Matcher {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Matcher()
-        value.httpCode = try reader["HttpCode"].readIfPresent()
-        value.grpcCode = try reader["GrpcCode"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.TrustStore {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TrustStore {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TrustStore()
-        value.name = try reader["Name"].readIfPresent()
-        value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.numberOfCaCertificates = try reader["NumberOfCaCertificates"].readIfPresent()
-        value.totalRevokedEntries = try reader["TotalRevokedEntries"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.Limit {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Limit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Limit()
-        value.name = try reader["Name"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.ListenerAttribute {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.ListenerAttribute?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.ListenerAttribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.ListenerAttribute()
-        value.key = try reader["Key"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.LoadBalancerAttribute()
-        value.key = try reader["Key"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.SslPolicy {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.SslPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.SslPolicy()
-        value.sslProtocols = try reader["SslProtocols"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ciphers = try reader["Ciphers"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Cipher.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["Name"].readIfPresent()
-        value.supportedLoadBalancerTypes = try reader["SupportedLoadBalancerTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.Cipher {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Cipher {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Cipher()
-        value.name = try reader["Name"].readIfPresent()
-        value.priority = try reader["Priority"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.TagDescription {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TagDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TagDescription()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.Tag {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent()
+        value.targetControlPort = try reader["TargetControlPort"].readIfPresent()
         return value
     }
 }
@@ -8828,39 +9744,36 @@ extension ElasticLoadBalancingv2ClientTypes.TargetGroupAttribute {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.TargetHealthDescription {
+extension ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig {
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetHealthDescription {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DurationSeconds"].write(value.durationSeconds)
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TargetHealthDescription()
-        value.target = try reader["Target"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.TargetDescription.read(from:))
-        value.healthCheckPort = try reader["HealthCheckPort"].readIfPresent()
-        value.targetHealth = try reader["TargetHealth"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.TargetHealth.read(from:))
-        value.anomalyDetection = try reader["AnomalyDetection"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.AnomalyDetection.read(from:))
-        value.administrativeOverride = try reader["AdministrativeOverride"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.AdministrativeOverride.read(from:))
+        var value = ElasticLoadBalancingv2ClientTypes.TargetGroupStickinessConfig()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.durationSeconds = try reader["DurationSeconds"].readIfPresent()
         return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.AdministrativeOverride {
+extension ElasticLoadBalancingv2ClientTypes.TargetGroupTuple {
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.AdministrativeOverride {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.AdministrativeOverride()
-        value.state = try reader["State"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        return value
+    static func write(value: ElasticLoadBalancingv2ClientTypes.TargetGroupTuple?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["TargetGroupArn"].write(value.targetGroupArn)
+        try writer["Weight"].write(value.weight)
     }
-}
 
-extension ElasticLoadBalancingv2ClientTypes.AnomalyDetection {
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.AnomalyDetection {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetGroupTuple {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.AnomalyDetection()
-        value.result = try reader["Result"].readIfPresent()
-        value.mitigationInEffect = try reader["MitigationInEffect"].readIfPresent()
+        var value = ElasticLoadBalancingv2ClientTypes.TargetGroupTuple()
+        value.targetGroupArn = try reader["TargetGroupArn"].readIfPresent()
+        value.weight = try reader["Weight"].readIfPresent()
         return value
     }
 }
@@ -8877,21 +9790,30 @@ extension ElasticLoadBalancingv2ClientTypes.TargetHealth {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.TargetDescription {
+extension ElasticLoadBalancingv2ClientTypes.TargetHealthDescription {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.TargetDescription?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AvailabilityZone"].write(value.availabilityZone)
-        try writer["Id"].write(value.id)
-        try writer["Port"].write(value.port)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetDescription {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TargetHealthDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.TargetDescription()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.port = try reader["Port"].readIfPresent()
-        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        var value = ElasticLoadBalancingv2ClientTypes.TargetHealthDescription()
+        value.target = try reader["Target"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.TargetDescription.read(from:))
+        value.healthCheckPort = try reader["HealthCheckPort"].readIfPresent()
+        value.targetHealth = try reader["TargetHealth"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.TargetHealth.read(from:))
+        value.anomalyDetection = try reader["AnomalyDetection"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.AnomalyDetection.read(from:))
+        value.administrativeOverride = try reader["AdministrativeOverride"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.AdministrativeOverride.read(from:))
+        return value
+    }
+}
+
+extension ElasticLoadBalancingv2ClientTypes.TrustStore {
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TrustStore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.TrustStore()
+        value.name = try reader["Name"].readIfPresent()
+        value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.numberOfCaCertificates = try reader["NumberOfCaCertificates"].readIfPresent()
+        value.totalRevokedEntries = try reader["TotalRevokedEntries"].readIfPresent()
         return value
     }
 }
@@ -8906,11 +9828,11 @@ extension ElasticLoadBalancingv2ClientTypes.TrustStoreAssociation {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation {
+extension ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation {
 
-    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation {
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation()
+        var value = ElasticLoadBalancingv2ClientTypes.TrustStoreRevocation()
         value.trustStoreArn = try reader["TrustStoreArn"].readIfPresent()
         value.revocationId = try reader["RevocationId"].readIfPresent()
         value.revocationType = try reader["RevocationType"].readIfPresent()
@@ -8919,35 +9841,30 @@ extension ElasticLoadBalancingv2ClientTypes.DescribeTrustStoreRevocation {
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.RevocationContent {
+extension ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.RevocationContent?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["RevocationType"].write(value.revocationType)
-        try writer["S3Bucket"].write(value.s3Bucket)
-        try writer["S3Key"].write(value.s3Key)
-        try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
+        try writer["Rewrites"].writeList(value.rewrites, memberWritingClosure: ElasticLoadBalancingv2ClientTypes.RewriteConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.UrlRewriteConfig()
+        value.rewrites = try reader["Rewrites"].readListIfPresent(memberReadingClosure: ElasticLoadBalancingv2ClientTypes.RewriteConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension ElasticLoadBalancingv2ClientTypes.SubnetMapping {
+extension ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState {
 
-    static func write(value: ElasticLoadBalancingv2ClientTypes.SubnetMapping?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AllocationId"].write(value.allocationId)
-        try writer["IPv6Address"].write(value.ipv6Address)
-        try writer["PrivateIPv4Address"].write(value.privateIPv4Address)
-        try writer["SourceNatIpv6Prefix"].write(value.sourceNatIpv6Prefix)
-        try writer["SubnetId"].write(value.subnetId)
-    }
-}
-
-extension ElasticLoadBalancingv2ClientTypes.RulePriorityPair {
-
-    static func write(value: ElasticLoadBalancingv2ClientTypes.RulePriorityPair?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Priority"].write(value.priority)
-        try writer["RuleArn"].write(value.ruleArn)
+    static func read(from reader: SmithyXML.Reader) throws -> ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticLoadBalancingv2ClientTypes.ZonalCapacityReservationState()
+        value.state = try reader["State"].readIfPresent(with: ElasticLoadBalancingv2ClientTypes.CapacityReservationStatus.read(from:))
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.effectiveCapacityUnits = try reader["EffectiveCapacityUnits"].readIfPresent()
+        return value
     }
 }
 

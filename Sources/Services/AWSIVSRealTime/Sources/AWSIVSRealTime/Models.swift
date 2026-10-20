@@ -23,18 +23,34 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
-///
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// User does not have sufficient access to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// User does not have sufficient access to perform this action.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -42,24 +58,55 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Updating or deleting a resource can cause an inconsistent state.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Updating or deleting a resource can cause an inconsistent state.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -67,24 +114,55 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Unexpected error during processing of request.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Unexpected error during processing of request.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -92,24 +170,55 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct PendingVerification: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Your account is pending verification.
+public struct PendingVerification: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Your account is pending verification.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -117,24 +226,55 @@ public struct PendingVerification: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Request references a resource which does not exist.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Request references a resource which does not exist.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -142,24 +282,55 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Request would cause a service quota to be exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// Request would cause a service quota to be exceeded.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -167,24 +338,55 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
-///
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The input fails to satisfy the constraints specified by an Amazon Web Services service.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        ///
+        public internal(set) var accessControlAllowOrigin: Swift.String? = nil
+        ///
+        public internal(set) var accessControlExposeHeaders: Swift.String? = nil
+        ///
+        public internal(set) var cacheControl: Swift.String? = nil
+        ///
+        public internal(set) var contentSecurityPolicy: Swift.String? = nil
         /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
         public internal(set) var exceptionMessage: Swift.String? = nil
+        ///
+        public internal(set) var strictTransportSecurity: Swift.String? = nil
+        ///
+        public internal(set) var xAmznErrorType: Swift.String? = nil
+        ///
+        public internal(set) var xContentTypeOptions: Swift.String? = nil
+        ///
+        public internal(set) var xFrameOptions: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -192,15 +394,30 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        exceptionMessage: Swift.String? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        exceptionMessage: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xAmznErrorType: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.properties.accessControlAllowOrigin = accessControlAllowOrigin
+        self.properties.accessControlExposeHeaders = accessControlExposeHeaders
+        self.properties.cacheControl = cacheControl
+        self.properties.contentSecurityPolicy = contentSecurityPolicy
         self.properties.exceptionMessage = exceptionMessage
+        self.properties.strictTransportSecurity = strictTransportSecurity
+        self.properties.xAmznErrorType = xAmznErrorType
+        self.properties.xContentTypeOptions = xContentTypeOptions
+        self.properties.xFrameOptions = xFrameOptions
     }
 }
 
@@ -222,8 +439,7 @@ extension IVSRealTimeClientTypes {
             framerate: Swift.Float? = nil,
             height: Swift.Int? = nil,
             width: Swift.Int? = nil
-        )
-        {
+        ) {
             self.bitrate = bitrate
             self.framerate = framerate
             self.height = height
@@ -244,8 +460,7 @@ public struct CreateEncoderConfigurationInput: Swift.Sendable {
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         video: IVSRealTimeClientTypes.Video? = nil
-    )
-    {
+    ) {
         self.name = name
         self.tags = tags
         self.video = video
@@ -271,8 +486,7 @@ extension IVSRealTimeClientTypes {
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             video: IVSRealTimeClientTypes.Video? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.tags = tags
@@ -287,8 +501,7 @@ public struct CreateEncoderConfigurationOutput: Swift.Sendable {
 
     public init(
         encoderConfiguration: IVSRealTimeClientTypes.EncoderConfiguration? = nil
-    )
-    {
+    ) {
         self.encoderConfiguration = encoderConfiguration
     }
 }
@@ -332,6 +545,8 @@ public struct CreateIngestConfigurationInput: Swift.Sendable {
     public var insecureIngest: Swift.Bool?
     /// Optional name that can be specified for the IngestConfiguration being created.
     public var name: Swift.String?
+    /// Indicates whether redundant ingest is enabled for the ingest configuration. Default: false.
+    public var redundantIngest: Swift.Bool?
     /// ARN of the stage with which the IngestConfiguration is associated.
     public var stageArn: Swift.String?
     /// Tags attached to the resource. Array of maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging AWS Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no constraints on tags beyond what is documented there.
@@ -344,19 +559,44 @@ public struct CreateIngestConfigurationInput: Swift.Sendable {
         ingestProtocol: IVSRealTimeClientTypes.IngestProtocol? = nil,
         insecureIngest: Swift.Bool? = false,
         name: Swift.String? = nil,
+        redundantIngest: Swift.Bool? = false,
         stageArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.ingestProtocol = ingestProtocol
         self.insecureIngest = insecureIngest
         self.name = name
+        self.redundantIngest = redundantIngest
         self.stageArn = stageArn
         self.tags = tags
         self.userId = userId
     }
+}
+
+extension IVSRealTimeClientTypes {
+
+    /// An object representing a redundant ingest credential.
+    public struct RedundantIngestCredential: Swift.Sendable {
+        /// ID of the participant within the stage.
+        public var participantId: Swift.String?
+        /// Ingest-key value.
+        public var streamKey: Swift.String?
+
+        public init(
+            participantId: Swift.String? = nil,
+            streamKey: Swift.String? = nil
+        ) {
+            self.participantId = participantId
+            self.streamKey = streamKey
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes.RedundantIngestCredential: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RedundantIngestCredential(participantId: \(Swift.String(describing: participantId)), streamKey: \"CONTENT_REDACTED\")"}
 }
 
 extension IVSRealTimeClientTypes {
@@ -405,6 +645,10 @@ extension IVSRealTimeClientTypes {
         /// ID of the participant within the stage.
         /// This member is required.
         public var participantId: Swift.String?
+        /// Indicates whether redundant ingest is enabled for the ingest configuration.
+        public var redundantIngest: Swift.Bool
+        /// A list of redundant ingest credentials, present only when redundantIngest is set to true. See [Redundant Ingest](https://docs.aws.amazon.com/ivs/latest/RealTimeUserGuide/rt-rtmp-publishing.html#redundant-ingest) in IVS RTMP Publishing for details.
+        public var redundantIngestCredentials: [IVSRealTimeClientTypes.RedundantIngestCredential]?
         /// ARN of the stage with which the IngestConfiguration is associated.
         /// This member is required.
         public var stageArn: Swift.String?
@@ -425,18 +669,21 @@ extension IVSRealTimeClientTypes {
             ingestProtocol: IVSRealTimeClientTypes.IngestProtocol? = nil,
             name: Swift.String? = nil,
             participantId: Swift.String? = nil,
+            redundantIngest: Swift.Bool = false,
+            redundantIngestCredentials: [IVSRealTimeClientTypes.RedundantIngestCredential]? = nil,
             stageArn: Swift.String? = nil,
             state: IVSRealTimeClientTypes.IngestConfigurationState? = nil,
             streamKey: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attributes = attributes
             self.ingestProtocol = ingestProtocol
             self.name = name
             self.participantId = participantId
+            self.redundantIngest = redundantIngest
+            self.redundantIngestCredentials = redundantIngestCredentials
             self.stageArn = stageArn
             self.state = state
             self.streamKey = streamKey
@@ -448,18 +695,45 @@ extension IVSRealTimeClientTypes {
 
 extension IVSRealTimeClientTypes.IngestConfiguration: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "IngestConfiguration(arn: \(Swift.String(describing: arn)), attributes: \(Swift.String(describing: attributes)), ingestProtocol: \(Swift.String(describing: ingestProtocol)), name: \(Swift.String(describing: name)), participantId: \(Swift.String(describing: participantId)), stageArn: \(Swift.String(describing: stageArn)), state: \(Swift.String(describing: state)), tags: \(Swift.String(describing: tags)), userId: \(Swift.String(describing: userId)), streamKey: \"CONTENT_REDACTED\")"}
+        "IngestConfiguration(arn: \(Swift.String(describing: arn)), attributes: \(Swift.String(describing: attributes)), ingestProtocol: \(Swift.String(describing: ingestProtocol)), name: \(Swift.String(describing: name)), participantId: \(Swift.String(describing: participantId)), redundantIngest: \(Swift.String(describing: redundantIngest)), redundantIngestCredentials: \(Swift.String(describing: redundantIngestCredentials)), stageArn: \(Swift.String(describing: stageArn)), state: \(Swift.String(describing: state)), tags: \(Swift.String(describing: tags)), userId: \(Swift.String(describing: userId)), streamKey: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateIngestConfigurationOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
     /// The IngestConfiguration that was created.
     public var ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
 
     public init(
-        ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
+        self.contentSecurityPolicy = contentSecurityPolicy
         self.ingestConfiguration = ingestConfiguration
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
     }
 }
 
@@ -511,8 +785,7 @@ public struct CreateParticipantTokenInput: Swift.Sendable {
         duration: Swift.Int? = nil,
         stageArn: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.capabilities = capabilities
         self.duration = duration
@@ -525,7 +798,7 @@ extension IVSRealTimeClientTypes {
 
     /// Object specifying a participant token in a stage. Important: Treat tokens as opaque; i.e., do not build functionality based on token contents. The format of tokens could change in the future.
     public struct ParticipantToken: Swift.Sendable {
-        /// Application-provided attributes to encode into the token and attach to a stage. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information.
+        /// Application-provided attributes to encode into the token and attach to a stage. Map keys and values can contain UTF-8 encoded text. The maximum length of this field is 1 KB total. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information.
         public var attributes: [Swift.String: Swift.String]?
         /// Set of capabilities that the user is allowed to perform in the stage.
         public var capabilities: [IVSRealTimeClientTypes.ParticipantTokenCapability]?
@@ -548,8 +821,7 @@ extension IVSRealTimeClientTypes {
             participantId: Swift.String? = nil,
             token: Swift.String? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.capabilities = capabilities
             self.duration = duration
@@ -572,9 +844,23 @@ public struct CreateParticipantTokenOutput: Swift.Sendable {
 
     public init(
         participantToken: IVSRealTimeClientTypes.ParticipantToken? = nil
-    )
-    {
+    ) {
         self.participantToken = participantToken
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    /// An object representing a configuration of participant HLS recordings for individual participant recording.
+    public struct ParticipantRecordingHlsConfiguration: Swift.Sendable {
+        /// Defines the target duration for recorded segments generated when recording a stage participant. Segments may have durations longer than the specified value when needed to ensure each segment begins with a keyframe. Default: 6.
+        public var targetSegmentDurationSeconds: Swift.Int?
+
+        public init(
+            targetSegmentDurationSeconds: Swift.Int? = nil
+        ) {
+            self.targetSegmentDurationSeconds = targetSegmentDurationSeconds
+        }
     }
 }
 
@@ -583,12 +869,14 @@ extension IVSRealTimeClientTypes {
     public enum ParticipantRecordingMediaType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case audioOnly
         case audioVideo
+        case `none`
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ParticipantRecordingMediaType] {
             return [
                 .audioOnly,
-                .audioVideo
+                .audioVideo,
+                .none
             ]
         }
 
@@ -601,6 +889,7 @@ extension IVSRealTimeClientTypes {
             switch self {
             case .audioOnly: return "AUDIO_ONLY"
             case .audioVideo: return "AUDIO_VIDEO"
+            case .none: return "NONE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -609,21 +898,117 @@ extension IVSRealTimeClientTypes {
 
 extension IVSRealTimeClientTypes {
 
-    /// Object specifying a configuration for individual participant recording.
-    public struct AutoParticipantRecordingConfiguration: Swift.Sendable {
-        /// Types of media to be recorded. Default: AUDIO_VIDEO.
-        public var mediaTypes: [IVSRealTimeClientTypes.ParticipantRecordingMediaType]?
-        /// ARN of the [StorageConfiguration] resource to use for individual participant recording. Default: "" (empty string, no storage configuration is specified). Individual participant recording cannot be started unless a storage configuration is specified, when a [Stage] is created or updated.
-        /// This member is required.
-        public var storageConfigurationArn: Swift.String?
+    public enum ThumbnailRecordingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case interval
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ThumbnailRecordingMode] {
+            return [
+                .disabled,
+                .interval
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .interval: return "INTERVAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    public enum ThumbnailStorageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case latest
+        case sequential
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ThumbnailStorageType] {
+            return [
+                .latest,
+                .sequential
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .latest: return "LATEST"
+            case .sequential: return "SEQUENTIAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    /// An object representing a configuration of thumbnails for recorded video from an individual participant.
+    public struct ParticipantThumbnailConfiguration: Swift.Sendable {
+        /// Thumbnail recording mode. Default: DISABLED.
+        public var recordingMode: IVSRealTimeClientTypes.ThumbnailRecordingMode?
+        /// Indicates the format in which thumbnails are recorded. SEQUENTIAL records all generated thumbnails in a serial manner, to the media/thumbnails/high directory. LATEST saves the latest thumbnail in media/latest_thumbnail/high/thumb.jpg and overwrites it at the interval specified by targetIntervalSeconds. You can enable both SEQUENTIAL and LATEST. Default: SEQUENTIAL.
+        public var storage: [IVSRealTimeClientTypes.ThumbnailStorageType]?
+        /// The targeted thumbnail-generation interval in seconds. This is configurable only if recordingMode is INTERVAL. Default: 60.
+        public var targetIntervalSeconds: Swift.Int?
 
         public init(
+            recordingMode: IVSRealTimeClientTypes.ThumbnailRecordingMode? = nil,
+            storage: [IVSRealTimeClientTypes.ThumbnailStorageType]? = nil,
+            targetIntervalSeconds: Swift.Int? = nil
+        ) {
+            self.recordingMode = recordingMode
+            self.storage = storage
+            self.targetIntervalSeconds = targetIntervalSeconds
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    /// Object specifying a configuration for individual participant recording.
+    public struct AutoParticipantRecordingConfiguration: Swift.Sendable {
+        /// HLS configuration object for individual participant recording.
+        public var hlsConfiguration: IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration?
+        /// Types of media to be recorded. Default: AUDIO_VIDEO.
+        public var mediaTypes: [IVSRealTimeClientTypes.ParticipantRecordingMediaType]?
+        /// Optional field to disable replica participant recording. If this is set to false when a participant is a replica, replica participants are not recorded. Default: true.
+        public var recordParticipantReplicas: Swift.Bool
+        /// If a stage publisher disconnects and then reconnects within the specified interval, the multiple recordings will be considered a single recording and merged together. The default value is 0, which disables merging.
+        public var recordingReconnectWindowSeconds: Swift.Int
+        /// ARN of the [StorageConfiguration] resource to use for individual participant recording. Default: "" (empty string, no storage configuration is specified). Individual participant recording cannot be started unless a storage configuration is specified, when a [Stage] is created or updated. To disable individual participant recording, set this to ""; other fields in this object will get reset to their defaults when sending "".
+        /// This member is required.
+        public var storageConfigurationArn: Swift.String?
+        /// A complex type that allows you to enable/disable the recording of thumbnails for individual participant recording and modify the interval at which thumbnails are generated for the live session.
+        public var thumbnailConfiguration: IVSRealTimeClientTypes.ParticipantThumbnailConfiguration?
+
+        public init(
+            hlsConfiguration: IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration? = nil,
             mediaTypes: [IVSRealTimeClientTypes.ParticipantRecordingMediaType]? = nil,
-            storageConfigurationArn: Swift.String? = nil
-        )
-        {
+            recordParticipantReplicas: Swift.Bool = false,
+            recordingReconnectWindowSeconds: Swift.Int = 0,
+            storageConfigurationArn: Swift.String? = nil,
+            thumbnailConfiguration: IVSRealTimeClientTypes.ParticipantThumbnailConfiguration? = nil
+        ) {
+            self.hlsConfiguration = hlsConfiguration
             self.mediaTypes = mediaTypes
+            self.recordParticipantReplicas = recordParticipantReplicas
+            self.recordingReconnectWindowSeconds = recordingReconnectWindowSeconds
             self.storageConfigurationArn = storageConfigurationArn
+            self.thumbnailConfiguration = thumbnailConfiguration
         }
     }
 }
@@ -646,8 +1031,7 @@ extension IVSRealTimeClientTypes {
             capabilities: [IVSRealTimeClientTypes.ParticipantTokenCapability]? = nil,
             duration: Swift.Int? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.capabilities = capabilities
             self.duration = duration
@@ -671,8 +1055,7 @@ public struct CreateStageInput: Swift.Sendable {
         name: Swift.String? = nil,
         participantTokenConfigurations: [IVSRealTimeClientTypes.ParticipantTokenConfiguration]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoParticipantRecordingConfiguration = autoParticipantRecordingConfiguration
         self.name = name
         self.participantTokenConfigurations = participantTokenConfigurations
@@ -698,8 +1081,7 @@ extension IVSRealTimeClientTypes {
             rtmp: Swift.String? = nil,
             rtmps: Swift.String? = nil,
             whip: Swift.String? = nil
-        )
-        {
+        ) {
             self.events = events
             self.rtmp = rtmp
             self.rtmps = rtmps
@@ -733,8 +1115,7 @@ extension IVSRealTimeClientTypes {
             endpoints: IVSRealTimeClientTypes.StageEndpoints? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.activeSessionId = activeSessionId
             self.arn = arn
             self.autoParticipantRecordingConfiguration = autoParticipantRecordingConfiguration
@@ -754,8 +1135,7 @@ public struct CreateStageOutput: Swift.Sendable {
     public init(
         participantTokens: [IVSRealTimeClientTypes.ParticipantToken]? = nil,
         stage: IVSRealTimeClientTypes.Stage? = nil
-    )
-    {
+    ) {
         self.participantTokens = participantTokens
         self.stage = stage
     }
@@ -771,8 +1151,7 @@ extension IVSRealTimeClientTypes {
 
         public init(
             bucketName: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
         }
     }
@@ -791,8 +1170,7 @@ public struct CreateStorageConfigurationInput: Swift.Sendable {
         name: Swift.String? = nil,
         s3: IVSRealTimeClientTypes.S3StorageConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.s3 = s3
         self.tags = tags
@@ -818,8 +1196,7 @@ extension IVSRealTimeClientTypes {
             name: Swift.String? = nil,
             s3: IVSRealTimeClientTypes.S3StorageConfiguration? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.s3 = s3
@@ -834,8 +1211,7 @@ public struct CreateStorageConfigurationOutput: Swift.Sendable {
 
     public init(
         storageConfiguration: IVSRealTimeClientTypes.StorageConfiguration? = nil
-    )
-    {
+    ) {
         self.storageConfiguration = storageConfiguration
     }
 }
@@ -847,8 +1223,7 @@ public struct DeleteEncoderConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -868,8 +1243,7 @@ public struct DeleteIngestConfigurationInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         force: Swift.Bool? = false
-    )
-    {
+    ) {
         self.arn = arn
         self.force = force
     }
@@ -887,8 +1261,7 @@ public struct DeletePublicKeyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -905,8 +1278,7 @@ public struct DeleteStageInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -923,8 +1295,7 @@ public struct DeleteStorageConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -948,8 +1319,7 @@ public struct DisconnectParticipantInput: Swift.Sendable {
         participantId: Swift.String? = nil,
         reason: Swift.String? = nil,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.participantId = participantId
         self.reason = reason
         self.stageArn = stageArn
@@ -968,8 +1338,7 @@ public struct GetCompositionInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -987,8 +1356,7 @@ extension IVSRealTimeClientTypes {
         public init(
             channelArn: Swift.String? = nil,
             encoderConfigurationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.channelArn = channelArn
             self.encoderConfigurationArn = encoderConfigurationArn
         }
@@ -1023,16 +1391,53 @@ extension IVSRealTimeClientTypes {
 
 extension IVSRealTimeClientTypes {
 
+    /// An object representing a configuration of HLS recordings for server-side composition.
+    public struct CompositionRecordingHlsConfiguration: Swift.Sendable {
+        /// Defines the target duration for recorded segments generated when using composite recording. Default: 2.
+        public var targetSegmentDurationSeconds: Swift.Int?
+
+        public init(
+            targetSegmentDurationSeconds: Swift.Int? = nil
+        ) {
+            self.targetSegmentDurationSeconds = targetSegmentDurationSeconds
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
     /// An object representing a configuration to record a stage stream.
     public struct RecordingConfiguration: Swift.Sendable {
         /// The recording format for storing a recording in Amazon S3.
         public var format: IVSRealTimeClientTypes.RecordingConfigurationFormat?
+        /// An HLS configuration object to return information about how the recording will be configured.
+        public var hlsConfiguration: IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration?
 
         public init(
-            format: IVSRealTimeClientTypes.RecordingConfigurationFormat? = nil
-        )
-        {
+            format: IVSRealTimeClientTypes.RecordingConfigurationFormat? = nil,
+            hlsConfiguration: IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration? = nil
+        ) {
             self.format = format
+            self.hlsConfiguration = hlsConfiguration
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    /// An object representing a configuration of thumbnails for recorded video for a [Composition].
+    public struct CompositionThumbnailConfiguration: Swift.Sendable {
+        /// Indicates the format in which thumbnails are recorded. SEQUENTIAL records all generated thumbnails in a serial manner, to the media/thumbnails/(width)x(height) directory, where (width) and (height) are the width and height of the thumbnail. LATEST saves the latest thumbnail in media/latest_thumbnail/(width)x(height)/thumb.jpg and overwrites it at the interval specified by targetIntervalSeconds. You can enable both SEQUENTIAL and LATEST. Default: SEQUENTIAL.
+        public var storage: [IVSRealTimeClientTypes.ThumbnailStorageType]?
+        /// The targeted thumbnail-generation interval in seconds. Default: 60.
+        public var targetIntervalSeconds: Swift.Int?
+
+        public init(
+            storage: [IVSRealTimeClientTypes.ThumbnailStorageType]? = nil,
+            targetIntervalSeconds: Swift.Int? = nil
+        ) {
+            self.storage = storage
+            self.targetIntervalSeconds = targetIntervalSeconds
         }
     }
 }
@@ -1049,16 +1454,19 @@ extension IVSRealTimeClientTypes {
         /// ARN of the [StorageConfiguration] where recorded videos will be stored.
         /// This member is required.
         public var storageConfigurationArn: Swift.String?
+        /// A complex type that allows you to enable/disable the recording of thumbnails for a [Composition] and modify the interval at which thumbnails are generated for the live session.
+        public var thumbnailConfigurations: [IVSRealTimeClientTypes.CompositionThumbnailConfiguration]?
 
         public init(
             encoderConfigurationArns: [Swift.String]? = nil,
             recordingConfiguration: IVSRealTimeClientTypes.RecordingConfiguration? = nil,
-            storageConfigurationArn: Swift.String? = nil
-        )
-        {
+            storageConfigurationArn: Swift.String? = nil,
+            thumbnailConfigurations: [IVSRealTimeClientTypes.CompositionThumbnailConfiguration]? = nil
+        ) {
             self.encoderConfigurationArns = encoderConfigurationArns
             self.recordingConfiguration = recordingConfiguration
             self.storageConfigurationArn = storageConfigurationArn
+            self.thumbnailConfigurations = thumbnailConfigurations
         }
     }
 }
@@ -1078,8 +1486,7 @@ extension IVSRealTimeClientTypes {
             channel: IVSRealTimeClientTypes.ChannelDestinationConfiguration? = nil,
             name: Swift.String? = nil,
             s3: IVSRealTimeClientTypes.S3DestinationConfiguration? = nil
-        )
-        {
+        ) {
             self.channel = channel
             self.name = name
             self.s3 = s3
@@ -1097,8 +1504,7 @@ extension IVSRealTimeClientTypes {
 
         public init(
             recordingPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.recordingPrefix = recordingPrefix
         }
     }
@@ -1113,8 +1519,7 @@ extension IVSRealTimeClientTypes {
 
         public init(
             s3: IVSRealTimeClientTypes.S3Detail? = nil
-        )
-        {
+        ) {
             self.s3 = s3
         }
     }
@@ -1188,8 +1593,7 @@ extension IVSRealTimeClientTypes {
             id: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             state: IVSRealTimeClientTypes.DestinationState? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.detail = detail
             self.endTime = endTime
@@ -1277,6 +1681,8 @@ extension IVSRealTimeClientTypes {
         public var gridGap: Swift.Int
         /// Determines whether to omit participants with stopped video in the composition. Default: false.
         public var omitStoppedVideo: Swift.Bool
+        /// Attribute name in [ParticipantTokenConfiguration] identifying the participant ordering key. Participants with participantOrderAttribute set to "" or not specified are ordered based on their arrival time into the stage.
+        public var participantOrderAttribute: Swift.String?
         /// Sets the non-featured participant display mode, to control the aspect ratio of video tiles. VIDEO is 16:9, SQUARE is 1:1, and PORTRAIT is 3:4. Default: VIDEO.
         public var videoAspectRatio: IVSRealTimeClientTypes.VideoAspectRatio?
         /// Defines how video content fits within the participant tile: FILL (stretched), COVER (cropped), or CONTAIN (letterboxed). When not set, videoFillMode defaults to COVER fill mode for participants in the grid and to CONTAIN fill mode for featured participants.
@@ -1286,13 +1692,14 @@ extension IVSRealTimeClientTypes {
             featuredParticipantAttribute: Swift.String? = nil,
             gridGap: Swift.Int = 0,
             omitStoppedVideo: Swift.Bool = false,
+            participantOrderAttribute: Swift.String? = nil,
             videoAspectRatio: IVSRealTimeClientTypes.VideoAspectRatio? = nil,
             videoFillMode: IVSRealTimeClientTypes.VideoFillMode? = nil
-        )
-        {
+        ) {
             self.featuredParticipantAttribute = featuredParticipantAttribute
             self.gridGap = gridGap
             self.omitStoppedVideo = omitStoppedVideo
+            self.participantOrderAttribute = participantOrderAttribute
             self.videoAspectRatio = videoAspectRatio
             self.videoFillMode = videoFillMode
         }
@@ -1373,6 +1780,8 @@ extension IVSRealTimeClientTypes {
         public var gridGap: Swift.Int
         /// Determines whether to omit participants with stopped video in the composition. Default: false.
         public var omitStoppedVideo: Swift.Bool
+        /// Attribute name in [ParticipantTokenConfiguration] identifying the participant ordering key. Participants with participantOrderAttribute set to "" or not specified are ordered based on their arrival time into the stage.
+        public var participantOrderAttribute: Swift.String?
         /// Defines PiP behavior when all participants have left: STATIC (maintains original position/size) or DYNAMIC (expands to full composition). Default: STATIC.
         public var pipBehavior: IVSRealTimeClientTypes.PipBehavior?
         /// Specifies the height of the PiP window in pixels. When this is not set explicitly, pipHeight’s value will be based on the size of the composition and the aspect ratio of the participant’s video.
@@ -1392,6 +1801,7 @@ extension IVSRealTimeClientTypes {
             featuredParticipantAttribute: Swift.String? = nil,
             gridGap: Swift.Int = 0,
             omitStoppedVideo: Swift.Bool = false,
+            participantOrderAttribute: Swift.String? = nil,
             pipBehavior: IVSRealTimeClientTypes.PipBehavior? = nil,
             pipHeight: Swift.Int? = nil,
             pipOffset: Swift.Int = 0,
@@ -1399,11 +1809,11 @@ extension IVSRealTimeClientTypes {
             pipPosition: IVSRealTimeClientTypes.PipPosition? = nil,
             pipWidth: Swift.Int? = nil,
             videoFillMode: IVSRealTimeClientTypes.VideoFillMode? = nil
-        )
-        {
+        ) {
             self.featuredParticipantAttribute = featuredParticipantAttribute
             self.gridGap = gridGap
             self.omitStoppedVideo = omitStoppedVideo
+            self.participantOrderAttribute = participantOrderAttribute
             self.pipBehavior = pipBehavior
             self.pipHeight = pipHeight
             self.pipOffset = pipOffset
@@ -1427,8 +1837,7 @@ extension IVSRealTimeClientTypes {
         public init(
             grid: IVSRealTimeClientTypes.GridConfiguration? = nil,
             pip: IVSRealTimeClientTypes.PipConfiguration? = nil
-        )
-        {
+        ) {
             self.grid = grid
             self.pip = pip
         }
@@ -1508,8 +1917,7 @@ extension IVSRealTimeClientTypes {
             startTime: Foundation.Date? = nil,
             state: IVSRealTimeClientTypes.CompositionState? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.destinations = destinations
             self.endTime = endTime
@@ -1528,8 +1936,7 @@ public struct GetCompositionOutput: Swift.Sendable {
 
     public init(
         composition: IVSRealTimeClientTypes.Composition? = nil
-    )
-    {
+    ) {
         self.composition = composition
     }
 }
@@ -1541,8 +1948,7 @@ public struct GetEncoderConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1553,8 +1959,7 @@ public struct GetEncoderConfigurationOutput: Swift.Sendable {
 
     public init(
         encoderConfiguration: IVSRealTimeClientTypes.EncoderConfiguration? = nil
-    )
-    {
+    ) {
         self.encoderConfiguration = encoderConfiguration
     }
 }
@@ -1566,8 +1971,7 @@ public struct GetIngestConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1578,8 +1982,7 @@ public struct GetIngestConfigurationOutput: Swift.Sendable {
 
     public init(
         ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration? = nil
-    )
-    {
+    ) {
         self.ingestConfiguration = ingestConfiguration
     }
 }
@@ -1599,8 +2002,7 @@ public struct GetParticipantInput: Swift.Sendable {
         participantId: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.participantId = participantId
         self.sessionId = sessionId
         self.stageArn = stageArn
@@ -1685,6 +2087,67 @@ extension IVSRealTimeClientTypes {
 
 extension IVSRealTimeClientTypes {
 
+    public enum ReplicationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicationState] {
+            return [
+                .active,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .stopped: return "STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    public enum ReplicationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case replica
+        case source
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicationType] {
+            return [
+                .none,
+                .replica,
+                .source
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "NONE"
+            case .replica: return "REPLICA"
+            case .source: return "SOURCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
     public enum ParticipantState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case connected
         case disconnected
@@ -1724,6 +2187,8 @@ extension IVSRealTimeClientTypes {
         public var browserVersion: Swift.String?
         /// ISO 8601 timestamp (returned as a string) when the participant first joined the stage session.
         public var firstJoinTime: Foundation.Date?
+        /// The participant’s ingest configuration.
+        public var ingestConfigurationArn: Swift.String?
         /// The participant’s Internet Service Provider.
         public var ispName: Swift.String?
         /// The participant’s operating system.
@@ -1738,12 +2203,22 @@ extension IVSRealTimeClientTypes {
         public var published: Swift.Bool
         /// Name of the S3 bucket to where the participant is being recorded, if individual participant recording is enabled, or "" (empty string), if recording is not enabled.
         public var recordingS3BucketName: Swift.String?
-        /// S3 prefix of the S3 bucket where the participant is being recorded, if individual participant recording is enabled, or "" (empty string), if recording is not enabled.
+        /// S3 prefix of the S3 bucket where the participant is being recorded, if individual participant recording is enabled, or "" (empty string), if recording is not enabled. If individual participant recording merge is enabled, and if a stage publisher disconnects from a stage and then reconnects, IVS tries to record to the same S3 prefix as the previous session. See [ Merge Fragmented Individual Participant Recordings].
         public var recordingS3Prefix: Swift.String?
         /// The participant’s recording state.
         public var recordingState: IVSRealTimeClientTypes.ParticipantRecordingState?
+        /// Indicates whether redundant ingest is enabled for the participant.
+        public var redundantIngest: Swift.Bool
+        /// The participant's replication state.
+        public var replicationState: IVSRealTimeClientTypes.ReplicationState?
+        /// Indicates if the participant has been replicated to another stage or is a replica from another stage. Default: NONE.
+        public var replicationType: IVSRealTimeClientTypes.ReplicationType?
         /// The participant’s SDK version.
         public var sdkVersion: Swift.String?
+        /// ID of the session within the source stage, if replicationType is REPLICA.
+        public var sourceSessionId: Swift.String?
+        /// Source stage ARN from which this participant is replicated, if replicationType is REPLICA.
+        public var sourceStageArn: Swift.String?
         /// Whether the participant is connected to or disconnected from the stage.
         public var state: IVSRealTimeClientTypes.ParticipantState?
         /// Customer-assigned name to help identify the token; this can be used to link a participant to a user in the customer’s own systems. This can be any UTF-8 encoded text. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information.
@@ -1754,6 +2229,7 @@ extension IVSRealTimeClientTypes {
             browserName: Swift.String? = nil,
             browserVersion: Swift.String? = nil,
             firstJoinTime: Foundation.Date? = nil,
+            ingestConfigurationArn: Swift.String? = nil,
             ispName: Swift.String? = nil,
             osName: Swift.String? = nil,
             osVersion: Swift.String? = nil,
@@ -1763,15 +2239,20 @@ extension IVSRealTimeClientTypes {
             recordingS3BucketName: Swift.String? = nil,
             recordingS3Prefix: Swift.String? = nil,
             recordingState: IVSRealTimeClientTypes.ParticipantRecordingState? = nil,
+            redundantIngest: Swift.Bool = false,
+            replicationState: IVSRealTimeClientTypes.ReplicationState? = nil,
+            replicationType: IVSRealTimeClientTypes.ReplicationType? = nil,
             sdkVersion: Swift.String? = nil,
+            sourceSessionId: Swift.String? = nil,
+            sourceStageArn: Swift.String? = nil,
             state: IVSRealTimeClientTypes.ParticipantState? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.browserName = browserName
             self.browserVersion = browserVersion
             self.firstJoinTime = firstJoinTime
+            self.ingestConfigurationArn = ingestConfigurationArn
             self.ispName = ispName
             self.osName = osName
             self.osVersion = osVersion
@@ -1781,7 +2262,12 @@ extension IVSRealTimeClientTypes {
             self.recordingS3BucketName = recordingS3BucketName
             self.recordingS3Prefix = recordingS3Prefix
             self.recordingState = recordingState
+            self.redundantIngest = redundantIngest
+            self.replicationState = replicationState
+            self.replicationType = replicationType
             self.sdkVersion = sdkVersion
+            self.sourceSessionId = sourceSessionId
+            self.sourceStageArn = sourceStageArn
             self.state = state
             self.userId = userId
         }
@@ -1794,8 +2280,7 @@ public struct GetParticipantOutput: Swift.Sendable {
 
     public init(
         participant: IVSRealTimeClientTypes.Participant? = nil
-    )
-    {
+    ) {
         self.participant = participant
     }
 }
@@ -1807,8 +2292,7 @@ public struct GetPublicKeyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1834,8 +2318,7 @@ extension IVSRealTimeClientTypes {
             name: Swift.String? = nil,
             publicKeyMaterial: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.fingerprint = fingerprint
             self.name = name
@@ -1851,8 +2334,7 @@ public struct GetPublicKeyOutput: Swift.Sendable {
 
     public init(
         publicKey: IVSRealTimeClientTypes.PublicKey? = nil
-    )
-    {
+    ) {
         self.publicKey = publicKey
     }
 }
@@ -1864,8 +2346,7 @@ public struct GetStageInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1876,8 +2357,7 @@ public struct GetStageOutput: Swift.Sendable {
 
     public init(
         stage: IVSRealTimeClientTypes.Stage? = nil
-    )
-    {
+    ) {
         self.stage = stage
     }
 }
@@ -1893,8 +2373,7 @@ public struct GetStageSessionInput: Swift.Sendable {
     public init(
         sessionId: Swift.String? = nil,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.sessionId = sessionId
         self.stageArn = stageArn
     }
@@ -1915,8 +2394,7 @@ extension IVSRealTimeClientTypes {
             endTime: Foundation.Date? = nil,
             sessionId: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.sessionId = sessionId
             self.startTime = startTime
@@ -1930,8 +2408,7 @@ public struct GetStageSessionOutput: Swift.Sendable {
 
     public init(
         stageSession: IVSRealTimeClientTypes.StageSession? = nil
-    )
-    {
+    ) {
         self.stageSession = stageSession
     }
 }
@@ -1943,8 +2420,7 @@ public struct GetStorageConfigurationInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1955,8 +2431,7 @@ public struct GetStorageConfigurationOutput: Swift.Sendable {
 
     public init(
         storageConfiguration: IVSRealTimeClientTypes.StorageConfiguration? = nil
-    )
-    {
+    ) {
         self.storageConfiguration = storageConfiguration
     }
 }
@@ -1974,8 +2449,7 @@ public struct ImportPublicKeyInput: Swift.Sendable {
         name: Swift.String? = nil,
         publicKeyMaterial: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.publicKeyMaterial = publicKeyMaterial
         self.tags = tags
@@ -1988,8 +2462,7 @@ public struct ImportPublicKeyOutput: Swift.Sendable {
 
     public init(
         publicKey: IVSRealTimeClientTypes.PublicKey? = nil
-    )
-    {
+    ) {
         self.publicKey = publicKey
     }
 }
@@ -2009,8 +2482,7 @@ public struct ListCompositionsInput: Swift.Sendable {
         filterByStageArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterByEncoderConfigurationArn = filterByEncoderConfigurationArn
         self.filterByStageArn = filterByStageArn
         self.maxResults = maxResults
@@ -2038,8 +2510,7 @@ extension IVSRealTimeClientTypes {
             id: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             state: IVSRealTimeClientTypes.DestinationState? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.id = id
             self.startTime = startTime
@@ -2079,8 +2550,7 @@ extension IVSRealTimeClientTypes {
             startTime: Foundation.Date? = nil,
             state: IVSRealTimeClientTypes.CompositionState? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.destinations = destinations
             self.endTime = endTime
@@ -2102,8 +2572,7 @@ public struct ListCompositionsOutput: Swift.Sendable {
     public init(
         compositions: [IVSRealTimeClientTypes.CompositionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.compositions = compositions
         self.nextToken = nextToken
     }
@@ -2118,8 +2587,7 @@ public struct ListEncoderConfigurationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2141,8 +2609,7 @@ extension IVSRealTimeClientTypes {
             arn: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.tags = tags
@@ -2160,8 +2627,7 @@ public struct ListEncoderConfigurationsOutput: Swift.Sendable {
     public init(
         encoderConfigurations: [IVSRealTimeClientTypes.EncoderConfigurationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.encoderConfigurations = encoderConfigurations
         self.nextToken = nextToken
     }
@@ -2182,8 +2648,7 @@ public struct ListIngestConfigurationsInput: Swift.Sendable {
         filterByState: IVSRealTimeClientTypes.IngestConfigurationState? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterByStageArn = filterByStageArn
         self.filterByState = filterByState
         self.maxResults = maxResults
@@ -2206,6 +2671,8 @@ extension IVSRealTimeClientTypes {
         /// ID of the participant within the stage.
         /// This member is required.
         public var participantId: Swift.String?
+        /// Indicates whether redundant ingest is enabled for the ingest configuration.
+        public var redundantIngest: Swift.Bool
         /// ARN of the stage with which the IngestConfiguration is associated.
         /// This member is required.
         public var stageArn: Swift.String?
@@ -2220,15 +2687,16 @@ extension IVSRealTimeClientTypes {
             ingestProtocol: IVSRealTimeClientTypes.IngestProtocol? = nil,
             name: Swift.String? = nil,
             participantId: Swift.String? = nil,
+            redundantIngest: Swift.Bool = false,
             stageArn: Swift.String? = nil,
             state: IVSRealTimeClientTypes.IngestConfigurationState? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.ingestProtocol = ingestProtocol
             self.name = name
             self.participantId = participantId
+            self.redundantIngest = redundantIngest
             self.stageArn = stageArn
             self.state = state
             self.userId = userId
@@ -2246,8 +2714,7 @@ public struct ListIngestConfigurationsOutput: Swift.Sendable {
     public init(
         ingestConfigurations: [IVSRealTimeClientTypes.IngestConfigurationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ingestConfigurations = ingestConfigurations
         self.nextToken = nextToken
     }
@@ -2274,8 +2741,7 @@ public struct ListParticipantEventsInput: Swift.Sendable {
         participantId: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.participantId = participantId
@@ -2358,9 +2824,12 @@ extension IVSRealTimeClientTypes {
         case publishError
         case publishStarted
         case publishStopped
+        case replicationStarted
+        case replicationStopped
         case subscribeError
         case subscribeStarted
         case subscribeStopped
+        case tokenExchanged
         case sdkUnknown(Swift.String)
 
         public static var allCases: [EventName] {
@@ -2371,9 +2840,12 @@ extension IVSRealTimeClientTypes {
                 .publishError,
                 .publishStarted,
                 .publishStopped,
+                .replicationStarted,
+                .replicationStopped,
                 .subscribeError,
                 .subscribeStarted,
-                .subscribeStopped
+                .subscribeStopped,
+                .tokenExchanged
             ]
         }
 
@@ -2390,9 +2862,12 @@ extension IVSRealTimeClientTypes {
             case .publishError: return "PUBLISH_ERROR"
             case .publishStarted: return "PUBLISH_STARTED"
             case .publishStopped: return "PUBLISH_STOPPED"
+            case .replicationStarted: return "REPLICATION_STARTED"
+            case .replicationStopped: return "REPLICATION_STOPPED"
             case .subscribeError: return "SUBSCRIBE_ERROR"
             case .subscribeStarted: return "SUBSCRIBE_STARTED"
             case .subscribeStopped: return "SUBSCRIBE_STOPPED"
+            case .tokenExchanged: return "TOKEN_EXCHANGED"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2401,8 +2876,39 @@ extension IVSRealTimeClientTypes {
 
 extension IVSRealTimeClientTypes {
 
+    /// Object specifying an exchanged participant token in a stage, created when an original participant token is updated. Important: Treat tokens as opaque; i.e., do not build functionality based on token contents. The format of tokens could change in the future.
+    public struct ExchangedParticipantToken: Swift.Sendable {
+        /// Application-provided attributes to encode into the token and attach to a stage. Map keys and values can contain UTF-8 encoded text. The maximum length of this field is 1 KB total. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information.
+        public var attributes: [Swift.String: Swift.String]?
+        /// Set of capabilities that the user is allowed to perform in the stage.
+        public var capabilities: [IVSRealTimeClientTypes.ParticipantTokenCapability]?
+        /// ISO 8601 timestamp (returned as a string) for when this token expires.
+        public var expirationTime: Foundation.Date?
+        /// Customer-assigned name to help identify the token; this can be used to link a participant to a user in the customer’s own systems. This can be any UTF-8 encoded text. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information.
+        public var userId: Swift.String?
+
+        public init(
+            attributes: [Swift.String: Swift.String]? = nil,
+            capabilities: [IVSRealTimeClientTypes.ParticipantTokenCapability]? = nil,
+            expirationTime: Foundation.Date? = nil,
+            userId: Swift.String? = nil
+        ) {
+            self.attributes = attributes
+            self.capabilities = capabilities
+            self.expirationTime = expirationTime
+            self.userId = userId
+        }
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
     /// An occurrence during a stage session.
     public struct Event: Swift.Sendable {
+        /// ID of the session within the destination stage. Applicable only if the event name is REPLICATION_STARTED or REPLICATION_STOPPED.
+        public var destinationSessionId: Swift.String?
+        /// ARN of the stage where the participant is replicated. Applicable only if the event name is REPLICATION_STARTED or REPLICATION_STOPPED.
+        public var destinationStageArn: Swift.String?
         /// If the event is an error event, the error code is provided to give insight into the specific error that occurred. If the event is not an error event, this field is null.
         ///
         /// * B_FRAME_PRESENT — The participant's stream includes B-frames. For details, see [ IVS RTMP Publishing](https://docs.aws.amazon.com/ivs/latest/RealTimeUserGuide/rt-rtmp-publishing.html).
@@ -2437,24 +2943,39 @@ extension IVSRealTimeClientTypes {
         public var eventTime: Foundation.Date?
         /// The name of the event.
         public var name: IVSRealTimeClientTypes.EventName?
+        /// Participant token created during TOKEN_EXCHANGED event.
+        public var newToken: IVSRealTimeClientTypes.ExchangedParticipantToken?
         /// Unique identifier for the participant who triggered the event. This is assigned by IVS.
         public var participantId: Swift.String?
+        /// Source participant token for TOKEN_EXCHANGED event.
+        public var previousToken: IVSRealTimeClientTypes.ExchangedParticipantToken?
         /// Unique identifier for the remote participant. For a subscribe event, this is the publisher. For a publish or join event, this is null. This is assigned by IVS.
         public var remoteParticipantId: Swift.String?
+        /// If true, this indicates the participantId is a replicated participant. If this is a subscribe event, then this flag refers to remoteParticipantId. Default: false.
+        public var replica: Swift.Bool
 
         public init(
+            destinationSessionId: Swift.String? = nil,
+            destinationStageArn: Swift.String? = nil,
             errorCode: IVSRealTimeClientTypes.EventErrorCode? = nil,
             eventTime: Foundation.Date? = nil,
             name: IVSRealTimeClientTypes.EventName? = nil,
+            newToken: IVSRealTimeClientTypes.ExchangedParticipantToken? = nil,
             participantId: Swift.String? = nil,
-            remoteParticipantId: Swift.String? = nil
-        )
-        {
+            previousToken: IVSRealTimeClientTypes.ExchangedParticipantToken? = nil,
+            remoteParticipantId: Swift.String? = nil,
+            replica: Swift.Bool = false
+        ) {
+            self.destinationSessionId = destinationSessionId
+            self.destinationStageArn = destinationStageArn
             self.errorCode = errorCode
             self.eventTime = eventTime
             self.name = name
+            self.newToken = newToken
             self.participantId = participantId
+            self.previousToken = previousToken
             self.remoteParticipantId = remoteParticipantId
+            self.replica = replica
         }
     }
 }
@@ -2469,10 +2990,91 @@ public struct ListParticipantEventsOutput: Swift.Sendable {
     public init(
         events: [IVSRealTimeClientTypes.Event]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.events = events
         self.nextToken = nextToken
+    }
+}
+
+public struct ListParticipantReplicasInput: Swift.Sendable {
+    /// Maximum number of results to return. Default: 50.
+    public var maxResults: Swift.Int?
+    /// The first participant to retrieve. This is used for pagination; see the nextToken response field.
+    public var nextToken: Swift.String?
+    /// Participant ID of the publisher that has been replicated. This is assigned by IVS and returned by [CreateParticipantToken] or the jti (JWT ID) used to [create a self signed token](https://docs.aws.amazon.com/ivs/latest/RealTimeUserGuide/getting-started-distribute-tokens.html#getting-started-distribute-tokens-self-signed).
+    /// This member is required.
+    public var participantId: Swift.String?
+    /// ARN of the stage where the participant is publishing.
+    /// This member is required.
+    public var sourceStageArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        participantId: Swift.String? = nil,
+        sourceStageArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.participantId = participantId
+        self.sourceStageArn = sourceStageArn
+    }
+}
+
+extension IVSRealTimeClientTypes {
+
+    /// Information about the replicated destination stage for a participant.
+    public struct ParticipantReplica: Swift.Sendable {
+        /// ID of the session within the destination stage.
+        /// This member is required.
+        public var destinationSessionId: Swift.String?
+        /// ARN of the stage where the participant is replicated.
+        /// This member is required.
+        public var destinationStageArn: Swift.String?
+        /// Participant ID of the publisher that will be replicated. This is assigned by IVS and returned by [CreateParticipantToken] or the jti (JWT ID) used to [ create a self signed token](https://docs.aws.amazon.com/ivs/latest/RealTimeUserGuide/getting-started-distribute-tokens.html#getting-started-distribute-tokens-self-signed).
+        /// This member is required.
+        public var participantId: Swift.String?
+        /// Replica’s current replication state.
+        /// This member is required.
+        public var replicationState: IVSRealTimeClientTypes.ReplicationState?
+        /// ID of the session within the source stage.
+        /// This member is required.
+        public var sourceSessionId: Swift.String?
+        /// ARN of the stage from which this participant is replicated.
+        /// This member is required.
+        public var sourceStageArn: Swift.String?
+
+        public init(
+            destinationSessionId: Swift.String? = nil,
+            destinationStageArn: Swift.String? = nil,
+            participantId: Swift.String? = nil,
+            replicationState: IVSRealTimeClientTypes.ReplicationState? = nil,
+            sourceSessionId: Swift.String? = nil,
+            sourceStageArn: Swift.String? = nil
+        ) {
+            self.destinationSessionId = destinationSessionId
+            self.destinationStageArn = destinationStageArn
+            self.participantId = participantId
+            self.replicationState = replicationState
+            self.sourceSessionId = sourceSessionId
+            self.sourceStageArn = sourceStageArn
+        }
+    }
+}
+
+public struct ListParticipantReplicasOutput: Swift.Sendable {
+    /// If there are more participants than maxResults, use nextToken in the request to get the next set.
+    public var nextToken: Swift.String?
+    /// List of all participant replicas.
+    /// This member is required.
+    public var replicas: [IVSRealTimeClientTypes.ParticipantReplica]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        replicas: [IVSRealTimeClientTypes.ParticipantReplica]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.replicas = replicas
     }
 }
 
@@ -2543,8 +3145,7 @@ public struct ListParticipantsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterByPublished = filterByPublished
         self.filterByRecordingState = filterByRecordingState
         self.filterByState = filterByState
@@ -2562,12 +3163,24 @@ extension IVSRealTimeClientTypes {
     public struct ParticipantSummary: Swift.Sendable {
         /// ISO 8601 timestamp (returned as a string) when the participant first joined the stage session.
         public var firstJoinTime: Foundation.Date?
+        /// The participant’s ingest configuration.
+        public var ingestConfigurationArn: Swift.String?
         /// Unique identifier for this participant, assigned by IVS.
         public var participantId: Swift.String?
         /// Whether the participant ever published to the stage session.
         public var published: Swift.Bool
         /// The participant’s recording state.
         public var recordingState: IVSRealTimeClientTypes.ParticipantRecordingState?
+        /// Indicates whether redundant ingest is enabled for the participant.
+        public var redundantIngest: Swift.Bool
+        /// The participant's replication state.
+        public var replicationState: IVSRealTimeClientTypes.ReplicationState?
+        /// Indicates if the participant has been replicated to another stage or is a replica from another stage. Default: NONE.
+        public var replicationType: IVSRealTimeClientTypes.ReplicationType?
+        /// ID of the session within the source stage, if replicationType is REPLICA.
+        public var sourceSessionId: Swift.String?
+        /// Source stage ARN from which this participant is replicated, if replicationType is REPLICA.
+        public var sourceStageArn: Swift.String?
         /// Whether the participant is connected to or disconnected from the stage.
         public var state: IVSRealTimeClientTypes.ParticipantState?
         /// Customer-assigned name to help identify the token; this can be used to link a participant to a user in the customer’s own systems. This can be any UTF-8 encoded text. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information.
@@ -2575,17 +3188,28 @@ extension IVSRealTimeClientTypes {
 
         public init(
             firstJoinTime: Foundation.Date? = nil,
+            ingestConfigurationArn: Swift.String? = nil,
             participantId: Swift.String? = nil,
             published: Swift.Bool = false,
             recordingState: IVSRealTimeClientTypes.ParticipantRecordingState? = nil,
+            redundantIngest: Swift.Bool = false,
+            replicationState: IVSRealTimeClientTypes.ReplicationState? = nil,
+            replicationType: IVSRealTimeClientTypes.ReplicationType? = nil,
+            sourceSessionId: Swift.String? = nil,
+            sourceStageArn: Swift.String? = nil,
             state: IVSRealTimeClientTypes.ParticipantState? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.firstJoinTime = firstJoinTime
+            self.ingestConfigurationArn = ingestConfigurationArn
             self.participantId = participantId
             self.published = published
             self.recordingState = recordingState
+            self.redundantIngest = redundantIngest
+            self.replicationState = replicationState
+            self.replicationType = replicationType
+            self.sourceSessionId = sourceSessionId
+            self.sourceStageArn = sourceStageArn
             self.state = state
             self.userId = userId
         }
@@ -2602,8 +3226,7 @@ public struct ListParticipantsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         participants: [IVSRealTimeClientTypes.ParticipantSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.participants = participants
     }
@@ -2618,8 +3241,7 @@ public struct ListPublicKeysInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2640,8 +3262,7 @@ extension IVSRealTimeClientTypes {
             arn: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.tags = tags
@@ -2659,8 +3280,7 @@ public struct ListPublicKeysOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         publicKeys: [IVSRealTimeClientTypes.PublicKeySummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.publicKeys = publicKeys
     }
@@ -2675,8 +3295,7 @@ public struct ListStagesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2701,8 +3320,7 @@ extension IVSRealTimeClientTypes {
             arn: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.activeSessionId = activeSessionId
             self.arn = arn
             self.name = name
@@ -2721,8 +3339,7 @@ public struct ListStagesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         stages: [IVSRealTimeClientTypes.StageSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.stages = stages
     }
@@ -2741,8 +3358,7 @@ public struct ListStageSessionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.stageArn = stageArn
@@ -2764,8 +3380,7 @@ extension IVSRealTimeClientTypes {
             endTime: Foundation.Date? = nil,
             sessionId: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.sessionId = sessionId
             self.startTime = startTime
@@ -2783,8 +3398,7 @@ public struct ListStageSessionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         stageSessions: [IVSRealTimeClientTypes.StageSessionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.stageSessions = stageSessions
     }
@@ -2799,8 +3413,7 @@ public struct ListStorageConfigurationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2825,8 +3438,7 @@ extension IVSRealTimeClientTypes {
             name: Swift.String? = nil,
             s3: IVSRealTimeClientTypes.S3StorageConfiguration? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.s3 = s3
@@ -2845,8 +3457,7 @@ public struct ListStorageConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         storageConfigurations: [IVSRealTimeClientTypes.StorageConfigurationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.storageConfigurations = storageConfigurations
     }
@@ -2859,8 +3470,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2872,8 +3482,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2898,8 +3507,7 @@ public struct StartCompositionInput: Swift.Sendable {
         layout: IVSRealTimeClientTypes.LayoutConfiguration? = nil,
         stageArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.destinations = destinations
         self.idempotencyToken = idempotencyToken
         self.layout = layout
@@ -2914,9 +3522,73 @@ public struct StartCompositionOutput: Swift.Sendable {
 
     public init(
         composition: IVSRealTimeClientTypes.Composition? = nil
-    )
-    {
+    ) {
         self.composition = composition
+    }
+}
+
+public struct StartParticipantReplicationInput: Swift.Sendable {
+    /// Application-provided attributes to set on the replicated participant in the destination stage. Map keys and values can contain UTF-8 encoded text. The maximum length of this field is 1 KB total. This field is exposed to all stage participants and should not be used for personally identifying, confidential, or sensitive information. These attributes are merged with any attributes set for this participant when creating the token. If there is overlap in keys, the values in these attributes are replaced.
+    public var attributes: [Swift.String: Swift.String]?
+    /// ARN of the stage to which the participant will be replicated.
+    /// This member is required.
+    public var destinationStageArn: Swift.String?
+    /// Participant ID of the publisher that will be replicated. This is assigned by IVS and returned by [CreateParticipantToken] or the jti (JWT ID) used to [create a self signed token](https://docs.aws.amazon.com/ivs/latest/RealTimeUserGuide/getting-started-distribute-tokens.html#getting-started-distribute-tokens-self-signed).
+    /// This member is required.
+    public var participantId: Swift.String?
+    /// If the participant disconnects and then reconnects within the specified interval, replication will continue to be ACTIVE. Default: 0.
+    public var reconnectWindowSeconds: Swift.Int?
+    /// ARN of the stage where the participant is publishing.
+    /// This member is required.
+    public var sourceStageArn: Swift.String?
+
+    public init(
+        attributes: [Swift.String: Swift.String]? = nil,
+        destinationStageArn: Swift.String? = nil,
+        participantId: Swift.String? = nil,
+        reconnectWindowSeconds: Swift.Int? = nil,
+        sourceStageArn: Swift.String? = nil
+    ) {
+        self.attributes = attributes
+        self.destinationStageArn = destinationStageArn
+        self.participantId = participantId
+        self.reconnectWindowSeconds = reconnectWindowSeconds
+        self.sourceStageArn = sourceStageArn
+    }
+}
+
+public struct StartParticipantReplicationOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
+
+    public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
+        self.contentSecurityPolicy = contentSecurityPolicy
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
     }
 }
 
@@ -2927,8 +3599,7 @@ public struct StopCompositionInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2936,6 +3607,63 @@ public struct StopCompositionInput: Swift.Sendable {
 public struct StopCompositionOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct StopParticipantReplicationInput: Swift.Sendable {
+    /// ARN of the stage where the participant has been replicated.
+    /// This member is required.
+    public var destinationStageArn: Swift.String?
+    /// Participant ID of the publisher that has been replicated. This is assigned by IVS and returned by [CreateParticipantToken] or the jti (JWT ID) used to [ create a self signed token](https://docs.aws.amazon.com/ivs/latest/RealTimeUserGuide/getting-started-distribute-tokens.html#getting-started-distribute-tokens-self-signed).
+    /// This member is required.
+    public var participantId: Swift.String?
+    /// ARN of the stage where the participant is publishing.
+    /// This member is required.
+    public var sourceStageArn: Swift.String?
+
+    public init(
+        destinationStageArn: Swift.String? = nil,
+        participantId: Swift.String? = nil,
+        sourceStageArn: Swift.String? = nil
+    ) {
+        self.destinationStageArn = destinationStageArn
+        self.participantId = participantId
+        self.sourceStageArn = sourceStageArn
+    }
+}
+
+public struct StopParticipantReplicationOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
+
+    public init(
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
+        self.contentSecurityPolicy = contentSecurityPolicy
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
+    }
 }
 
 public struct TagResourceInput: Swift.Sendable {
@@ -2949,8 +3677,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2965,15 +3692,14 @@ public struct UntagResourceInput: Swift.Sendable {
     /// The ARN of the resource to be untagged. The ARN must be URL-encoded.
     /// This member is required.
     public var resourceArn: Swift.String?
-    /// Array of tags to be removed. Array of maps, each of the form string:string (key:value). See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging AWS Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no constraints on tags beyond what is documented there.
+    /// Array of tag keys (strings) for the tags to be removed. See [Best practices and strategies](https://docs.aws.amazon.com/tag-editor/latest/userguide/best-practices-and-strats.html) in Tagging AWS Resources and Tag Editor for details, including restrictions that apply to tags and "Tag naming limits and requirements"; Amazon IVS has no constraints on tags beyond what is documented there.
     /// This member is required.
     public var tagKeys: [Swift.String]?
 
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2988,28 +3714,58 @@ public struct UpdateIngestConfigurationInput: Swift.Sendable {
     /// ARN of the IngestConfiguration, for which the related stage ARN needs to be updated.
     /// This member is required.
     public var arn: Swift.String?
+    /// Indicates whether redundant ingest is enabled for the ingest configuration. Default: false.
+    public var redundantIngest: Swift.Bool?
     /// Stage ARN that needs to be updated.
     public var stageArn: Swift.String?
 
     public init(
         arn: Swift.String? = nil,
+        redundantIngest: Swift.Bool? = false,
         stageArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
+        self.redundantIngest = redundantIngest
         self.stageArn = stageArn
     }
 }
 
 public struct UpdateIngestConfigurationOutput: Swift.Sendable {
+    /// See [Access-Control-Allow-Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin) in the MDN Web Docs.
+    public var accessControlAllowOrigin: Swift.String?
+    /// See [Access-Control-Expose-Headers](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Expose-Headers) in the MDN Web Docs.
+    public var accessControlExposeHeaders: Swift.String?
+    /// See [Cache-Control](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Cache-Control) in the MDN Web Docs.
+    public var cacheControl: Swift.String?
+    /// See [Content-Security-Policy](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy) in the MDN Web Docs.
+    public var contentSecurityPolicy: Swift.String?
     /// The updated IngestConfiguration.
     public var ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration?
+    /// See [Strict-Transport-Security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security) in the MDN Web Docs.
+    public var strictTransportSecurity: Swift.String?
+    /// See [X-Content-Type-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options) in the MDN Web Docs.
+    public var xContentTypeOptions: Swift.String?
+    /// See [X-Frame-Options](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Frame-Options) in the MDN Web Docs.
+    public var xFrameOptions: Swift.String?
 
     public init(
-        ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration? = nil
-    )
-    {
+        accessControlAllowOrigin: Swift.String? = nil,
+        accessControlExposeHeaders: Swift.String? = nil,
+        cacheControl: Swift.String? = nil,
+        contentSecurityPolicy: Swift.String? = nil,
+        ingestConfiguration: IVSRealTimeClientTypes.IngestConfiguration? = nil,
+        strictTransportSecurity: Swift.String? = nil,
+        xContentTypeOptions: Swift.String? = nil,
+        xFrameOptions: Swift.String? = nil
+    ) {
+        self.accessControlAllowOrigin = accessControlAllowOrigin
+        self.accessControlExposeHeaders = accessControlExposeHeaders
+        self.cacheControl = cacheControl
+        self.contentSecurityPolicy = contentSecurityPolicy
         self.ingestConfiguration = ingestConfiguration
+        self.strictTransportSecurity = strictTransportSecurity
+        self.xContentTypeOptions = xContentTypeOptions
+        self.xFrameOptions = xFrameOptions
     }
 }
 
@@ -3026,8 +3782,7 @@ public struct UpdateStageInput: Swift.Sendable {
         arn: Swift.String? = nil,
         autoParticipantRecordingConfiguration: IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.autoParticipantRecordingConfiguration = autoParticipantRecordingConfiguration
         self.name = name
@@ -3040,8 +3795,7 @@ public struct UpdateStageOutput: Swift.Sendable {
 
     public init(
         stage: IVSRealTimeClientTypes.Stage? = nil
-    )
-    {
+    ) {
         self.stage = stage
     }
 }
@@ -3214,6 +3968,13 @@ extension ListParticipantEventsInput {
     }
 }
 
+extension ListParticipantReplicasInput {
+
+    static func urlPathProvider(_ value: ListParticipantReplicasInput) -> Swift.String? {
+        return "/ListParticipantReplicas"
+    }
+}
+
 extension ListParticipantsInput {
 
     static func urlPathProvider(_ value: ListParticipantsInput) -> Swift.String? {
@@ -3266,10 +4027,24 @@ extension StartCompositionInput {
     }
 }
 
+extension StartParticipantReplicationInput {
+
+    static func urlPathProvider(_ value: StartParticipantReplicationInput) -> Swift.String? {
+        return "/StartParticipantReplication"
+    }
+}
+
 extension StopCompositionInput {
 
     static func urlPathProvider(_ value: StopCompositionInput) -> Swift.String? {
         return "/StopComposition"
+    }
+}
+
+extension StopParticipantReplicationInput {
+
+    static func urlPathProvider(_ value: StopParticipantReplicationInput) -> Swift.String? {
+        return "/StopParticipantReplication"
     }
 }
 
@@ -3341,6 +4116,7 @@ extension CreateIngestConfigurationInput {
         try writer["ingestProtocol"].write(value.ingestProtocol)
         try writer["insecureIngest"].write(value.insecureIngest)
         try writer["name"].write(value.name)
+        try writer["redundantIngest"].write(value.redundantIngest)
         try writer["stageArn"].write(value.stageArn)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["userId"].write(value.userId)
@@ -3551,6 +4327,17 @@ extension ListParticipantEventsInput {
     }
 }
 
+extension ListParticipantReplicasInput {
+
+    static func write(value: ListParticipantReplicasInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["participantId"].write(value.participantId)
+        try writer["sourceStageArn"].write(value.sourceStageArn)
+    }
+}
+
 extension ListParticipantsInput {
 
     static func write(value: ListParticipantsInput?, to writer: SmithyJSON.Writer) throws {
@@ -3615,11 +4402,33 @@ extension StartCompositionInput {
     }
 }
 
+extension StartParticipantReplicationInput {
+
+    static func write(value: StartParticipantReplicationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["destinationStageArn"].write(value.destinationStageArn)
+        try writer["participantId"].write(value.participantId)
+        try writer["reconnectWindowSeconds"].write(value.reconnectWindowSeconds)
+        try writer["sourceStageArn"].write(value.sourceStageArn)
+    }
+}
+
 extension StopCompositionInput {
 
     static func write(value: StopCompositionInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["arn"].write(value.arn)
+    }
+}
+
+extension StopParticipantReplicationInput {
+
+    static func write(value: StopParticipantReplicationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationStageArn"].write(value.destinationStageArn)
+        try writer["participantId"].write(value.participantId)
+        try writer["sourceStageArn"].write(value.sourceStageArn)
     }
 }
 
@@ -3636,6 +4445,7 @@ extension UpdateIngestConfigurationInput {
     static func write(value: UpdateIngestConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["arn"].write(value.arn)
+        try writer["redundantIngest"].write(value.redundantIngest)
         try writer["stageArn"].write(value.stageArn)
     }
 }
@@ -3669,6 +4479,27 @@ extension CreateIngestConfigurationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = CreateIngestConfigurationOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.ingestConfiguration = try reader["ingestConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.IngestConfiguration.read(from:))
         return value
     }
@@ -3913,6 +4744,19 @@ extension ListParticipantEventsOutput {
     }
 }
 
+extension ListParticipantReplicasOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListParticipantReplicasOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListParticipantReplicasOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.replicas = try reader["replicas"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.ParticipantReplica.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ListParticipantsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListParticipantsOutput {
@@ -4002,10 +4846,68 @@ extension StartCompositionOutput {
     }
 }
 
+extension StartParticipantReplicationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartParticipantReplicationOutput {
+        var value = StartParticipantReplicationOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        return value
+    }
+}
+
 extension StopCompositionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopCompositionOutput {
         return StopCompositionOutput()
+    }
+}
+
+extension StopParticipantReplicationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopParticipantReplicationOutput {
+        var value = StopParticipantReplicationOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        return value
     }
 }
 
@@ -4030,6 +4932,27 @@ extension UpdateIngestConfigurationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = UpdateIngestConfigurationOutput()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.ingestConfiguration = try reader["ingestConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.IngestConfiguration.read(from:))
         return value
     }
@@ -4052,7 +4975,7 @@ enum CreateEncoderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4072,7 +4995,7 @@ enum CreateIngestConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4089,7 +5012,7 @@ enum CreateParticipantTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4107,7 +5030,7 @@ enum CreateStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4124,7 +5047,7 @@ enum CreateStorageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4144,7 +5067,7 @@ enum DeleteEncoderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4163,7 +5086,7 @@ enum DeleteIngestConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4181,7 +5104,7 @@ enum DeletePublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4199,7 +5122,7 @@ enum DeleteStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4217,7 +5140,7 @@ enum DeleteStorageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4236,7 +5159,7 @@ enum DisconnectParticipantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4253,7 +5176,7 @@ enum GetCompositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4272,7 +5195,7 @@ enum GetEncoderConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4291,7 +5214,7 @@ enum GetIngestConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4307,7 +5230,7 @@ enum GetParticipantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4323,7 +5246,7 @@ enum GetPublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4339,7 +5262,7 @@ enum GetStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4355,7 +5278,7 @@ enum GetStageSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4371,7 +5294,7 @@ enum GetStorageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4390,7 +5313,7 @@ enum ImportPublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4408,7 +5331,7 @@ enum ListCompositionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4426,7 +5349,7 @@ enum ListEncoderConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4444,7 +5367,7 @@ enum ListIngestConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4459,7 +5382,22 @@ enum ListParticipantEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListParticipantReplicasOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4474,7 +5412,7 @@ enum ListParticipantsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4489,7 +5427,7 @@ enum ListPublicKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4504,7 +5442,7 @@ enum ListStagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4520,7 +5458,7 @@ enum ListStageSessionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4535,7 +5473,7 @@ enum ListStorageConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4553,7 +5491,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4569,7 +5507,27 @@ enum StartCompositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "PendingVerification": return try PendingVerification.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartParticipantReplicationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4589,7 +5547,7 @@ enum StopCompositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4603,12 +5561,29 @@ enum StopCompositionOutputError {
     }
 }
 
+enum StopParticipantReplicationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum TagResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4624,7 +5599,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4640,7 +5615,7 @@ enum UpdateIngestConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4658,7 +5633,7 @@ enum UpdateStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4674,22 +5649,34 @@ enum UpdateStageOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = AccessDeniedException()
-        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4700,9 +5687,34 @@ extension InternalServerException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = ConflictException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4711,24 +5723,36 @@ extension ConflictException {
     }
 }
 
-extension ResourceNotFoundException {
+extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4739,9 +5763,110 @@ extension ServiceQuotaExceededException {
 
 extension PendingVerification {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PendingVerification {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PendingVerification {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = PendingVerification()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ResourceNotFoundException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
+        value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ServiceQuotaExceededException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -4752,13 +5877,202 @@ extension PendingVerification {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
         var value = ValidationException()
+        if let accessControlAllowOriginHeaderValue = httpResponse.headers.value(for: "Access-Control-Allow-Origin") {
+            value.properties.accessControlAllowOrigin = accessControlAllowOriginHeaderValue
+        }
+        if let accessControlExposeHeadersHeaderValue = httpResponse.headers.value(for: "Access-Control-Expose-Headers") {
+            value.properties.accessControlExposeHeaders = accessControlExposeHeadersHeaderValue
+        }
+        if let cacheControlHeaderValue = httpResponse.headers.value(for: "Cache-Control") {
+            value.properties.cacheControl = cacheControlHeaderValue
+        }
+        if let contentSecurityPolicyHeaderValue = httpResponse.headers.value(for: "Content-Security-Policy") {
+            value.properties.contentSecurityPolicy = contentSecurityPolicyHeaderValue
+        }
+        if let strictTransportSecurityHeaderValue = httpResponse.headers.value(for: "Strict-Transport-Security") {
+            value.properties.strictTransportSecurity = strictTransportSecurityHeaderValue
+        }
+        if let xAmznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.xAmznErrorType = xAmznErrorTypeHeaderValue
+        }
+        if let xContentTypeOptionsHeaderValue = httpResponse.headers.value(for: "X-Content-Type-Options") {
+            value.properties.xContentTypeOptions = xContentTypeOptionsHeaderValue
+        }
+        if let xFrameOptionsHeaderValue = httpResponse.headers.value(for: "X-Frame-Options") {
+            value.properties.xFrameOptions = xFrameOptionsHeaderValue
+        }
         value.properties.exceptionMessage = try reader["exceptionMessage"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["hlsConfiguration"].write(value.hlsConfiguration, with: IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration.write(value:to:))
+        try writer["mediaTypes"].writeList(value.mediaTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IVSRealTimeClientTypes.ParticipantRecordingMediaType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["recordParticipantReplicas"].write(value.recordParticipantReplicas)
+        try writer["recordingReconnectWindowSeconds"].write(value.recordingReconnectWindowSeconds)
+        try writer["storageConfigurationArn"].write(value.storageConfigurationArn)
+        try writer["thumbnailConfiguration"].write(value.thumbnailConfiguration, with: IVSRealTimeClientTypes.ParticipantThumbnailConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration()
+        value.storageConfigurationArn = try reader["storageConfigurationArn"].readIfPresent() ?? ""
+        value.mediaTypes = try reader["mediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IVSRealTimeClientTypes.ParticipantRecordingMediaType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.thumbnailConfiguration = try reader["thumbnailConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.ParticipantThumbnailConfiguration.read(from:))
+        value.recordingReconnectWindowSeconds = try reader["recordingReconnectWindowSeconds"].readIfPresent() ?? 0
+        value.hlsConfiguration = try reader["hlsConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration.read(from:))
+        value.recordParticipantReplicas = try reader["recordParticipantReplicas"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ChannelDestinationConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.ChannelDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["channelArn"].write(value.channelArn)
+        try writer["encoderConfigurationArn"].write(value.encoderConfigurationArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ChannelDestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.ChannelDestinationConfiguration()
+        value.channelArn = try reader["channelArn"].readIfPresent() ?? ""
+        value.encoderConfigurationArn = try reader["encoderConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.Composition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Composition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.Composition()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.stageArn = try reader["stageArn"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.layout = try reader["layout"].readIfPresent(with: IVSRealTimeClientTypes.LayoutConfiguration.read(from:))
+        value.destinations = try reader["destinations"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.Destination.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetSegmentDurationSeconds"].write(value.targetSegmentDurationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration()
+        value.targetSegmentDurationSeconds = try reader["targetSegmentDurationSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.CompositionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.CompositionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.CompositionSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.stageArn = try reader["stageArn"].readIfPresent() ?? ""
+        value.destinations = try reader["destinations"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.DestinationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.CompositionThumbnailConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.CompositionThumbnailConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["storage"].writeList(value.storage, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IVSRealTimeClientTypes.ThumbnailStorageType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetIntervalSeconds"].write(value.targetIntervalSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.CompositionThumbnailConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.CompositionThumbnailConfiguration()
+        value.targetIntervalSeconds = try reader["targetIntervalSeconds"].readIfPresent()
+        value.storage = try reader["storage"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IVSRealTimeClientTypes.ThumbnailStorageType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.Destination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.Destination()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.configuration = try reader["configuration"].readIfPresent(with: IVSRealTimeClientTypes.DestinationConfiguration.read(from:))
+        value.detail = try reader["detail"].readIfPresent(with: IVSRealTimeClientTypes.DestinationDetail.read(from:))
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.DestinationConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["channel"].write(value.channel, with: IVSRealTimeClientTypes.ChannelDestinationConfiguration.write(value:to:))
+        try writer["name"].write(value.name)
+        try writer["s3"].write(value.s3, with: IVSRealTimeClientTypes.S3DestinationConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.DestinationConfiguration()
+        value.name = try reader["name"].readIfPresent()
+        value.channel = try reader["channel"].readIfPresent(with: IVSRealTimeClientTypes.ChannelDestinationConfiguration.read(from:))
+        value.s3 = try reader["s3"].readIfPresent(with: IVSRealTimeClientTypes.S3DestinationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.DestinationDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.DestinationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.DestinationDetail()
+        value.s3 = try reader["s3"].readIfPresent(with: IVSRealTimeClientTypes.S3Detail.read(from:))
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.DestinationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.DestinationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.DestinationSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -4776,23 +6090,71 @@ extension IVSRealTimeClientTypes.EncoderConfiguration {
     }
 }
 
-extension IVSRealTimeClientTypes.Video {
+extension IVSRealTimeClientTypes.EncoderConfigurationSummary {
 
-    static func write(value: IVSRealTimeClientTypes.Video?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.EncoderConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.EncoderConfigurationSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.Event {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Event {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.Event()
+        value.name = try reader["name"].readIfPresent()
+        value.participantId = try reader["participantId"].readIfPresent()
+        value.eventTime = try reader["eventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.remoteParticipantId = try reader["remoteParticipantId"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.destinationStageArn = try reader["destinationStageArn"].readIfPresent()
+        value.destinationSessionId = try reader["destinationSessionId"].readIfPresent()
+        value.replica = try reader["replica"].readIfPresent() ?? false
+        value.previousToken = try reader["previousToken"].readIfPresent(with: IVSRealTimeClientTypes.ExchangedParticipantToken.read(from:))
+        value.newToken = try reader["newToken"].readIfPresent(with: IVSRealTimeClientTypes.ExchangedParticipantToken.read(from:))
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ExchangedParticipantToken {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ExchangedParticipantToken {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.ExchangedParticipantToken()
+        value.capabilities = try reader["capabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IVSRealTimeClientTypes.ParticipantTokenCapability>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.userId = try reader["userId"].readIfPresent()
+        value.expirationTime = try reader["expirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.GridConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.GridConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bitrate"].write(value.bitrate)
-        try writer["framerate"].write(value.framerate)
-        try writer["height"].write(value.height)
-        try writer["width"].write(value.width)
+        try writer["featuredParticipantAttribute"].write(value.featuredParticipantAttribute)
+        try writer["gridGap"].write(value.gridGap)
+        try writer["omitStoppedVideo"].write(value.omitStoppedVideo)
+        try writer["participantOrderAttribute"].write(value.participantOrderAttribute)
+        try writer["videoAspectRatio"].write(value.videoAspectRatio)
+        try writer["videoFillMode"].write(value.videoFillMode)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Video {
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.GridConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.Video()
-        value.width = try reader["width"].readIfPresent()
-        value.height = try reader["height"].readIfPresent()
-        value.framerate = try reader["framerate"].readIfPresent()
-        value.bitrate = try reader["bitrate"].readIfPresent()
+        var value = IVSRealTimeClientTypes.GridConfiguration()
+        value.featuredParticipantAttribute = try reader["featuredParticipantAttribute"].readIfPresent()
+        value.omitStoppedVideo = try reader["omitStoppedVideo"].readIfPresent() ?? false
+        value.videoAspectRatio = try reader["videoAspectRatio"].readIfPresent()
+        value.videoFillMode = try reader["videoFillMode"].readIfPresent()
+        value.gridGap = try reader["gridGap"].readIfPresent() ?? 0
+        value.participantOrderAttribute = try reader["participantOrderAttribute"].readIfPresent()
         return value
     }
 }
@@ -4810,8 +6172,145 @@ extension IVSRealTimeClientTypes.IngestConfiguration {
         value.participantId = try reader["participantId"].readIfPresent() ?? ""
         value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
         value.userId = try reader["userId"].readIfPresent()
+        value.redundantIngest = try reader["redundantIngest"].readIfPresent() ?? false
+        value.redundantIngestCredentials = try reader["redundantIngestCredentials"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.RedundantIngestCredential.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.IngestConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.IngestConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.IngestConfigurationSummary()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.ingestProtocol = try reader["ingestProtocol"].readIfPresent() ?? .sdkUnknown("")
+        value.stageArn = try reader["stageArn"].readIfPresent() ?? ""
+        value.participantId = try reader["participantId"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.userId = try reader["userId"].readIfPresent()
+        value.redundantIngest = try reader["redundantIngest"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.LayoutConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.LayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["grid"].write(value.grid, with: IVSRealTimeClientTypes.GridConfiguration.write(value:to:))
+        try writer["pip"].write(value.pip, with: IVSRealTimeClientTypes.PipConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.LayoutConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.LayoutConfiguration()
+        value.grid = try reader["grid"].readIfPresent(with: IVSRealTimeClientTypes.GridConfiguration.read(from:))
+        value.pip = try reader["pip"].readIfPresent(with: IVSRealTimeClientTypes.PipConfiguration.read(from:))
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.Participant {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Participant {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.Participant()
+        value.participantId = try reader["participantId"].readIfPresent()
+        value.userId = try reader["userId"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.firstJoinTime = try reader["firstJoinTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.published = try reader["published"].readIfPresent() ?? false
+        value.ispName = try reader["ispName"].readIfPresent()
+        value.osName = try reader["osName"].readIfPresent()
+        value.osVersion = try reader["osVersion"].readIfPresent()
+        value.browserName = try reader["browserName"].readIfPresent()
+        value.browserVersion = try reader["browserVersion"].readIfPresent()
+        value.sdkVersion = try reader["sdkVersion"].readIfPresent()
+        value.recordingS3BucketName = try reader["recordingS3BucketName"].readIfPresent()
+        value.recordingS3Prefix = try reader["recordingS3Prefix"].readIfPresent()
+        value.recordingState = try reader["recordingState"].readIfPresent()
+        value.`protocol` = try reader["protocol"].readIfPresent()
+        value.replicationType = try reader["replicationType"].readIfPresent()
+        value.replicationState = try reader["replicationState"].readIfPresent()
+        value.sourceStageArn = try reader["sourceStageArn"].readIfPresent()
+        value.sourceSessionId = try reader["sourceSessionId"].readIfPresent()
+        value.redundantIngest = try reader["redundantIngest"].readIfPresent() ?? false
+        value.ingestConfigurationArn = try reader["ingestConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetSegmentDurationSeconds"].write(value.targetSegmentDurationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.ParticipantRecordingHlsConfiguration()
+        value.targetSegmentDurationSeconds = try reader["targetSegmentDurationSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ParticipantReplica {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ParticipantReplica {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.ParticipantReplica()
+        value.sourceStageArn = try reader["sourceStageArn"].readIfPresent() ?? ""
+        value.participantId = try reader["participantId"].readIfPresent() ?? ""
+        value.sourceSessionId = try reader["sourceSessionId"].readIfPresent() ?? ""
+        value.destinationStageArn = try reader["destinationStageArn"].readIfPresent() ?? ""
+        value.destinationSessionId = try reader["destinationSessionId"].readIfPresent() ?? ""
+        value.replicationState = try reader["replicationState"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ParticipantSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ParticipantSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.ParticipantSummary()
+        value.participantId = try reader["participantId"].readIfPresent()
+        value.userId = try reader["userId"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
+        value.firstJoinTime = try reader["firstJoinTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.published = try reader["published"].readIfPresent() ?? false
+        value.recordingState = try reader["recordingState"].readIfPresent()
+        value.replicationType = try reader["replicationType"].readIfPresent()
+        value.replicationState = try reader["replicationState"].readIfPresent()
+        value.sourceStageArn = try reader["sourceStageArn"].readIfPresent()
+        value.sourceSessionId = try reader["sourceSessionId"].readIfPresent()
+        value.redundantIngest = try reader["redundantIngest"].readIfPresent() ?? false
+        value.ingestConfigurationArn = try reader["ingestConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ParticipantThumbnailConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.ParticipantThumbnailConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["recordingMode"].write(value.recordingMode)
+        try writer["storage"].writeList(value.storage, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IVSRealTimeClientTypes.ThumbnailStorageType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetIntervalSeconds"].write(value.targetIntervalSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ParticipantThumbnailConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.ParticipantThumbnailConfiguration()
+        value.targetIntervalSeconds = try reader["targetIntervalSeconds"].readIfPresent()
+        value.storage = try reader["storage"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IVSRealTimeClientTypes.ThumbnailStorageType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.recordingMode = try reader["recordingMode"].readIfPresent()
         return value
     }
 }
@@ -4828,6 +6327,152 @@ extension IVSRealTimeClientTypes.ParticipantToken {
         value.duration = try reader["duration"].readIfPresent()
         value.capabilities = try reader["capabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IVSRealTimeClientTypes.ParticipantTokenCapability>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.expirationTime = try reader["expirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.ParticipantTokenConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.ParticipantTokenConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["capabilities"].writeList(value.capabilities, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IVSRealTimeClientTypes.ParticipantTokenCapability>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["duration"].write(value.duration)
+        try writer["userId"].write(value.userId)
+    }
+}
+
+extension IVSRealTimeClientTypes.PipConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.PipConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["featuredParticipantAttribute"].write(value.featuredParticipantAttribute)
+        try writer["gridGap"].write(value.gridGap)
+        try writer["omitStoppedVideo"].write(value.omitStoppedVideo)
+        try writer["participantOrderAttribute"].write(value.participantOrderAttribute)
+        try writer["pipBehavior"].write(value.pipBehavior)
+        try writer["pipHeight"].write(value.pipHeight)
+        try writer["pipOffset"].write(value.pipOffset)
+        try writer["pipParticipantAttribute"].write(value.pipParticipantAttribute)
+        try writer["pipPosition"].write(value.pipPosition)
+        try writer["pipWidth"].write(value.pipWidth)
+        try writer["videoFillMode"].write(value.videoFillMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.PipConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.PipConfiguration()
+        value.featuredParticipantAttribute = try reader["featuredParticipantAttribute"].readIfPresent()
+        value.omitStoppedVideo = try reader["omitStoppedVideo"].readIfPresent() ?? false
+        value.videoFillMode = try reader["videoFillMode"].readIfPresent()
+        value.gridGap = try reader["gridGap"].readIfPresent() ?? 0
+        value.pipParticipantAttribute = try reader["pipParticipantAttribute"].readIfPresent()
+        value.pipBehavior = try reader["pipBehavior"].readIfPresent()
+        value.pipOffset = try reader["pipOffset"].readIfPresent() ?? 0
+        value.pipPosition = try reader["pipPosition"].readIfPresent()
+        value.pipWidth = try reader["pipWidth"].readIfPresent()
+        value.pipHeight = try reader["pipHeight"].readIfPresent()
+        value.participantOrderAttribute = try reader["participantOrderAttribute"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.PublicKey {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.PublicKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.PublicKey()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.publicKeyMaterial = try reader["publicKeyMaterial"].readIfPresent()
+        value.fingerprint = try reader["fingerprint"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.PublicKeySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.PublicKeySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.PublicKeySummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.RecordingConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.RecordingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["format"].write(value.format)
+        try writer["hlsConfiguration"].write(value.hlsConfiguration, with: IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.RecordingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.RecordingConfiguration()
+        value.hlsConfiguration = try reader["hlsConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.CompositionRecordingHlsConfiguration.read(from:))
+        value.format = try reader["format"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.RedundantIngestCredential {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.RedundantIngestCredential {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.RedundantIngestCredential()
+        value.participantId = try reader["participantId"].readIfPresent()
+        value.streamKey = try reader["streamKey"].readIfPresent()
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.S3DestinationConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.S3DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encoderConfigurationArns"].writeList(value.encoderConfigurationArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["recordingConfiguration"].write(value.recordingConfiguration, with: IVSRealTimeClientTypes.RecordingConfiguration.write(value:to:))
+        try writer["storageConfigurationArn"].write(value.storageConfigurationArn)
+        try writer["thumbnailConfigurations"].writeList(value.thumbnailConfigurations, memberWritingClosure: IVSRealTimeClientTypes.CompositionThumbnailConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.S3DestinationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.S3DestinationConfiguration()
+        value.storageConfigurationArn = try reader["storageConfigurationArn"].readIfPresent() ?? ""
+        value.encoderConfigurationArns = try reader["encoderConfigurationArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.recordingConfiguration = try reader["recordingConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.RecordingConfiguration.read(from:))
+        value.thumbnailConfigurations = try reader["thumbnailConfigurations"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.CompositionThumbnailConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.S3Detail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.S3Detail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.S3Detail()
+        value.recordingPrefix = try reader["recordingPrefix"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IVSRealTimeClientTypes.S3StorageConfiguration {
+
+    static func write(value: IVSRealTimeClientTypes.S3StorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.S3StorageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.S3StorageConfiguration()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -4860,285 +6505,6 @@ extension IVSRealTimeClientTypes.StageEndpoints {
     }
 }
 
-extension IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mediaTypes"].writeList(value.mediaTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IVSRealTimeClientTypes.ParticipantRecordingMediaType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["storageConfigurationArn"].write(value.storageConfigurationArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.AutoParticipantRecordingConfiguration()
-        value.storageConfigurationArn = try reader["storageConfigurationArn"].readIfPresent() ?? ""
-        value.mediaTypes = try reader["mediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IVSRealTimeClientTypes.ParticipantRecordingMediaType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.StorageConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.StorageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.StorageConfiguration()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent()
-        value.s3 = try reader["s3"].readIfPresent(with: IVSRealTimeClientTypes.S3StorageConfiguration.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.S3StorageConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.S3StorageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.S3StorageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.S3StorageConfiguration()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.Composition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Composition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.Composition()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.stageArn = try reader["stageArn"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.layout = try reader["layout"].readIfPresent(with: IVSRealTimeClientTypes.LayoutConfiguration.read(from:))
-        value.destinations = try reader["destinations"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.Destination.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.Destination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.Destination()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.configuration = try reader["configuration"].readIfPresent(with: IVSRealTimeClientTypes.DestinationConfiguration.read(from:))
-        value.detail = try reader["detail"].readIfPresent(with: IVSRealTimeClientTypes.DestinationDetail.read(from:))
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.DestinationDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.DestinationDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.DestinationDetail()
-        value.s3 = try reader["s3"].readIfPresent(with: IVSRealTimeClientTypes.S3Detail.read(from:))
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.S3Detail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.S3Detail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.S3Detail()
-        value.recordingPrefix = try reader["recordingPrefix"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.DestinationConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["channel"].write(value.channel, with: IVSRealTimeClientTypes.ChannelDestinationConfiguration.write(value:to:))
-        try writer["name"].write(value.name)
-        try writer["s3"].write(value.s3, with: IVSRealTimeClientTypes.S3DestinationConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.DestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.DestinationConfiguration()
-        value.name = try reader["name"].readIfPresent()
-        value.channel = try reader["channel"].readIfPresent(with: IVSRealTimeClientTypes.ChannelDestinationConfiguration.read(from:))
-        value.s3 = try reader["s3"].readIfPresent(with: IVSRealTimeClientTypes.S3DestinationConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.S3DestinationConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.S3DestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["encoderConfigurationArns"].writeList(value.encoderConfigurationArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["recordingConfiguration"].write(value.recordingConfiguration, with: IVSRealTimeClientTypes.RecordingConfiguration.write(value:to:))
-        try writer["storageConfigurationArn"].write(value.storageConfigurationArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.S3DestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.S3DestinationConfiguration()
-        value.storageConfigurationArn = try reader["storageConfigurationArn"].readIfPresent() ?? ""
-        value.encoderConfigurationArns = try reader["encoderConfigurationArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.recordingConfiguration = try reader["recordingConfiguration"].readIfPresent(with: IVSRealTimeClientTypes.RecordingConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.RecordingConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.RecordingConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["format"].write(value.format)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.RecordingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.RecordingConfiguration()
-        value.format = try reader["format"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.ChannelDestinationConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.ChannelDestinationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["channelArn"].write(value.channelArn)
-        try writer["encoderConfigurationArn"].write(value.encoderConfigurationArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ChannelDestinationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.ChannelDestinationConfiguration()
-        value.channelArn = try reader["channelArn"].readIfPresent() ?? ""
-        value.encoderConfigurationArn = try reader["encoderConfigurationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.LayoutConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.LayoutConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["grid"].write(value.grid, with: IVSRealTimeClientTypes.GridConfiguration.write(value:to:))
-        try writer["pip"].write(value.pip, with: IVSRealTimeClientTypes.PipConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.LayoutConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.LayoutConfiguration()
-        value.grid = try reader["grid"].readIfPresent(with: IVSRealTimeClientTypes.GridConfiguration.read(from:))
-        value.pip = try reader["pip"].readIfPresent(with: IVSRealTimeClientTypes.PipConfiguration.read(from:))
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.PipConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.PipConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["featuredParticipantAttribute"].write(value.featuredParticipantAttribute)
-        try writer["gridGap"].write(value.gridGap)
-        try writer["omitStoppedVideo"].write(value.omitStoppedVideo)
-        try writer["pipBehavior"].write(value.pipBehavior)
-        try writer["pipHeight"].write(value.pipHeight)
-        try writer["pipOffset"].write(value.pipOffset)
-        try writer["pipParticipantAttribute"].write(value.pipParticipantAttribute)
-        try writer["pipPosition"].write(value.pipPosition)
-        try writer["pipWidth"].write(value.pipWidth)
-        try writer["videoFillMode"].write(value.videoFillMode)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.PipConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.PipConfiguration()
-        value.featuredParticipantAttribute = try reader["featuredParticipantAttribute"].readIfPresent()
-        value.omitStoppedVideo = try reader["omitStoppedVideo"].readIfPresent() ?? false
-        value.videoFillMode = try reader["videoFillMode"].readIfPresent()
-        value.gridGap = try reader["gridGap"].readIfPresent() ?? 0
-        value.pipParticipantAttribute = try reader["pipParticipantAttribute"].readIfPresent()
-        value.pipBehavior = try reader["pipBehavior"].readIfPresent()
-        value.pipOffset = try reader["pipOffset"].readIfPresent() ?? 0
-        value.pipPosition = try reader["pipPosition"].readIfPresent()
-        value.pipWidth = try reader["pipWidth"].readIfPresent()
-        value.pipHeight = try reader["pipHeight"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.GridConfiguration {
-
-    static func write(value: IVSRealTimeClientTypes.GridConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["featuredParticipantAttribute"].write(value.featuredParticipantAttribute)
-        try writer["gridGap"].write(value.gridGap)
-        try writer["omitStoppedVideo"].write(value.omitStoppedVideo)
-        try writer["videoAspectRatio"].write(value.videoAspectRatio)
-        try writer["videoFillMode"].write(value.videoFillMode)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.GridConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.GridConfiguration()
-        value.featuredParticipantAttribute = try reader["featuredParticipantAttribute"].readIfPresent()
-        value.omitStoppedVideo = try reader["omitStoppedVideo"].readIfPresent() ?? false
-        value.videoAspectRatio = try reader["videoAspectRatio"].readIfPresent()
-        value.videoFillMode = try reader["videoFillMode"].readIfPresent()
-        value.gridGap = try reader["gridGap"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.Participant {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Participant {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.Participant()
-        value.participantId = try reader["participantId"].readIfPresent()
-        value.userId = try reader["userId"].readIfPresent()
-        value.state = try reader["state"].readIfPresent()
-        value.firstJoinTime = try reader["firstJoinTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.published = try reader["published"].readIfPresent() ?? false
-        value.ispName = try reader["ispName"].readIfPresent()
-        value.osName = try reader["osName"].readIfPresent()
-        value.osVersion = try reader["osVersion"].readIfPresent()
-        value.browserName = try reader["browserName"].readIfPresent()
-        value.browserVersion = try reader["browserVersion"].readIfPresent()
-        value.sdkVersion = try reader["sdkVersion"].readIfPresent()
-        value.recordingS3BucketName = try reader["recordingS3BucketName"].readIfPresent()
-        value.recordingS3Prefix = try reader["recordingS3Prefix"].readIfPresent()
-        value.recordingState = try reader["recordingState"].readIfPresent()
-        value.`protocol` = try reader["protocol"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.PublicKey {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.PublicKey {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.PublicKey()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.publicKeyMaterial = try reader["publicKeyMaterial"].readIfPresent()
-        value.fingerprint = try reader["fingerprint"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
 extension IVSRealTimeClientTypes.StageSession {
 
     static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.StageSession {
@@ -5151,100 +6517,14 @@ extension IVSRealTimeClientTypes.StageSession {
     }
 }
 
-extension IVSRealTimeClientTypes.CompositionSummary {
+extension IVSRealTimeClientTypes.StageSessionSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.CompositionSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.StageSessionSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.CompositionSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.stageArn = try reader["stageArn"].readIfPresent() ?? ""
-        value.destinations = try reader["destinations"].readListIfPresent(memberReadingClosure: IVSRealTimeClientTypes.DestinationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = IVSRealTimeClientTypes.StageSessionSummary()
+        value.sessionId = try reader["sessionId"].readIfPresent()
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.DestinationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.DestinationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.DestinationSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.EncoderConfigurationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.EncoderConfigurationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.EncoderConfigurationSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.IngestConfigurationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.IngestConfigurationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.IngestConfigurationSummary()
-        value.name = try reader["name"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.ingestProtocol = try reader["ingestProtocol"].readIfPresent() ?? .sdkUnknown("")
-        value.stageArn = try reader["stageArn"].readIfPresent() ?? ""
-        value.participantId = try reader["participantId"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.userId = try reader["userId"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.Event {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Event {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.Event()
-        value.name = try reader["name"].readIfPresent()
-        value.participantId = try reader["participantId"].readIfPresent()
-        value.eventTime = try reader["eventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.remoteParticipantId = try reader["remoteParticipantId"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.ParticipantSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.ParticipantSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.ParticipantSummary()
-        value.participantId = try reader["participantId"].readIfPresent()
-        value.userId = try reader["userId"].readIfPresent()
-        value.state = try reader["state"].readIfPresent()
-        value.firstJoinTime = try reader["firstJoinTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.published = try reader["published"].readIfPresent() ?? false
-        value.recordingState = try reader["recordingState"].readIfPresent()
-        return value
-    }
-}
-
-extension IVSRealTimeClientTypes.PublicKeySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.PublicKeySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.PublicKeySummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -5262,14 +6542,15 @@ extension IVSRealTimeClientTypes.StageSummary {
     }
 }
 
-extension IVSRealTimeClientTypes.StageSessionSummary {
+extension IVSRealTimeClientTypes.StorageConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.StageSessionSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.StorageConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IVSRealTimeClientTypes.StageSessionSummary()
-        value.sessionId = try reader["sessionId"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = IVSRealTimeClientTypes.StorageConfiguration()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.s3 = try reader["s3"].readIfPresent(with: IVSRealTimeClientTypes.S3StorageConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -5287,14 +6568,24 @@ extension IVSRealTimeClientTypes.StorageConfigurationSummary {
     }
 }
 
-extension IVSRealTimeClientTypes.ParticipantTokenConfiguration {
+extension IVSRealTimeClientTypes.Video {
 
-    static func write(value: IVSRealTimeClientTypes.ParticipantTokenConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: IVSRealTimeClientTypes.Video?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["capabilities"].writeList(value.capabilities, memberWritingClosure: SmithyReadWrite.WritingClosureBox<IVSRealTimeClientTypes.ParticipantTokenCapability>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["duration"].write(value.duration)
-        try writer["userId"].write(value.userId)
+        try writer["bitrate"].write(value.bitrate)
+        try writer["framerate"].write(value.framerate)
+        try writer["height"].write(value.height)
+        try writer["width"].write(value.width)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> IVSRealTimeClientTypes.Video {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IVSRealTimeClientTypes.Video()
+        value.width = try reader["width"].readIfPresent()
+        value.height = try reader["height"].readIfPresent()
+        value.framerate = try reader["framerate"].readIfPresent()
+        value.bitrate = try reader["bitrate"].readIfPresent()
+        return value
     }
 }
 

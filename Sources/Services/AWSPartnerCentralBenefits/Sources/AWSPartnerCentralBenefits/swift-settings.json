@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.partnercentralbenefits#PartnerCentralBenefitsService",
+    "modelPath": "codegen/sdk-codegen/aws-models/partnercentral-benefits.json"
+}

@@ -5,10 +5,11 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import protocol SmithyIdentity.BearerTokenIdentityResolver
-import struct SmithyIdentity.BearerTokenIdentity
 import struct Smithy.Attributes
 import enum Smithy.ClientError
+import struct SmithyIdentity.BearerTokenIdentity
+import protocol SmithyIdentity.BearerTokenIdentityResolver
+@_spi(ClientConfigDefaultIdentityResolver) import protocol SmithyIdentityAPI.ClientConfigDefaultIdentityResolver
 
 /// The default chain of bearer token identity resolvers.
 /// This is the default resolver when no token identity resolver is provided by the user.
@@ -18,9 +19,16 @@ import enum Smithy.ClientError
 /// 1. SSOTokenProvider
 public struct DefaultBearerTokenIdentityResolverChain: BearerTokenIdentityResolver {
     public var chain: [any BearerTokenIdentityResolver]
+    @_spi(ClientConfigDefaultIdentityResolver) public let isClientConfigDefault: Bool
+
+    package init() {
+        self.chain = [SSOBearerTokenIdentityResolver()]
+        self.isClientConfigDefault = true
+    }
 
     public init(chain: [any BearerTokenIdentityResolver]? = nil) throws {
-        self.chain = try chain ?? [SSOBearerTokenIdentityResolver()]
+        self.chain = chain ?? [SSOBearerTokenIdentityResolver()]
+        self.isClientConfigDefault = false
     }
 
     public func getIdentity(
@@ -33,3 +41,6 @@ public struct DefaultBearerTokenIdentityResolverChain: BearerTokenIdentityResolv
         throw ClientError.authError("Bearer token identity could not be resolved.")
     }
 }
+
+@_spi(ClientConfigDefaultIdentityResolver)
+extension DefaultBearerTokenIdentityResolverChain: ClientConfigDefaultIdentityResolver {}

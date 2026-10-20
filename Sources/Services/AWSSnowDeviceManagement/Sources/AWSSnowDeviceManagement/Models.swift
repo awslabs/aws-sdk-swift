@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -39,9 +39,9 @@ public struct UntagResourceOutput: Swift.Sendable {
 }
 
 /// You don't have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -51,14 +51,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -99,9 +98,9 @@ extension SnowDeviceManagementClientTypes {
 }
 
 /// An unexpected error occurred while processing the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -111,22 +110,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request references a resource that doesn't exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -136,22 +134,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -161,22 +158,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -186,14 +182,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -205,8 +200,7 @@ public struct CancelTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -217,8 +211,7 @@ public struct CancelTaskOutput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -244,8 +237,7 @@ extension SnowDeviceManagementClientTypes {
             total: Swift.Int? = nil,
             unit: Swift.String? = nil,
             used: Swift.Int? = nil
-        )
-        {
+        ) {
             self.available = available
             self.name = name
             self.total = total
@@ -297,8 +289,7 @@ extension SnowDeviceManagementClientTypes {
         public init(
             coreCount: Swift.Int? = nil,
             threadsPerCore: Swift.Int? = nil
-        )
-        {
+        ) {
             self.coreCount = coreCount
             self.threadsPerCore = threadsPerCore
         }
@@ -306,9 +297,9 @@ extension SnowDeviceManagementClientTypes {
 }
 
 /// The request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -318,14 +309,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -350,8 +340,7 @@ public struct CreateTaskInput: Swift.Sendable {
         description: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targets: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.command = command
         self.description = description
@@ -369,8 +358,7 @@ public struct CreateTaskOutput: Swift.Sendable {
     public init(
         taskArn: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskArn = taskArn
         self.taskId = taskId
     }
@@ -383,8 +371,7 @@ public struct DescribeDeviceInput: Swift.Sendable {
 
     public init(
         managedDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.managedDeviceId = managedDeviceId
     }
 }
@@ -515,8 +502,7 @@ extension SnowDeviceManagementClientTypes {
             netmask: Swift.String? = nil,
             physicalConnectorType: SnowDeviceManagementClientTypes.PhysicalConnectorType? = nil,
             physicalNetworkInterfaceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultGateway = defaultGateway
             self.ipAddress = ipAddress
             self.ipAddressAssignment = ipAddressAssignment
@@ -543,8 +529,7 @@ extension SnowDeviceManagementClientTypes {
             installState: Swift.String? = nil,
             installedVersion: Swift.String? = nil,
             installingVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.installState = installState
             self.installedVersion = installedVersion
             self.installingVersion = installingVersion
@@ -588,8 +573,7 @@ public struct DescribeDeviceOutput: Swift.Sendable {
         physicalNetworkInterfaces: [SnowDeviceManagementClientTypes.PhysicalNetworkInterface]? = nil,
         software: SnowDeviceManagementClientTypes.SoftwareInformation? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.associatedWithJob = associatedWithJob
         self.deviceCapacities = deviceCapacities
         self.deviceState = deviceState
@@ -615,8 +599,7 @@ public struct DescribeDeviceEc2InstancesInput: Swift.Sendable {
     public init(
         instanceIds: [Swift.String]? = nil,
         managedDeviceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceIds = instanceIds
         self.managedDeviceId = managedDeviceId
     }
@@ -640,8 +623,7 @@ extension SnowDeviceManagementClientTypes {
             deleteOnTermination: Swift.Bool? = nil,
             status: SnowDeviceManagementClientTypes.AttachmentStatus? = nil,
             volumeId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachTime = attachTime
             self.deleteOnTermination = deleteOnTermination
             self.status = status
@@ -662,8 +644,7 @@ extension SnowDeviceManagementClientTypes {
         public init(
             deviceName: Swift.String? = nil,
             ebs: SnowDeviceManagementClientTypes.EbsInstanceBlockDevice? = nil
-        )
-        {
+        ) {
             self.deviceName = deviceName
             self.ebs = ebs
         }
@@ -682,8 +663,7 @@ extension SnowDeviceManagementClientTypes {
         public init(
             groupId: Swift.String? = nil,
             groupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupId = groupId
             self.groupName = groupName
         }
@@ -758,8 +738,7 @@ extension SnowDeviceManagementClientTypes {
         public init(
             code: Swift.Int? = nil,
             name: SnowDeviceManagementClientTypes.InstanceStateName? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
@@ -811,8 +790,7 @@ extension SnowDeviceManagementClientTypes {
             securityGroups: [SnowDeviceManagementClientTypes.SecurityGroupIdentifier]? = nil,
             state: SnowDeviceManagementClientTypes.InstanceState? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.amiLaunchIndex = amiLaunchIndex
             self.blockDeviceMappings = blockDeviceMappings
             self.cpuOptions = cpuOptions
@@ -842,8 +820,7 @@ extension SnowDeviceManagementClientTypes {
         public init(
             instance: SnowDeviceManagementClientTypes.Instance? = nil,
             lastUpdatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.instance = instance
             self.lastUpdatedAt = lastUpdatedAt
         }
@@ -856,8 +833,7 @@ public struct DescribeDeviceEc2InstancesOutput: Swift.Sendable {
 
     public init(
         instances: [SnowDeviceManagementClientTypes.InstanceSummary]? = nil
-    )
-    {
+    ) {
         self.instances = instances
     }
 }
@@ -873,8 +849,7 @@ public struct DescribeExecutionInput: Swift.Sendable {
     public init(
         managedDeviceId: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.managedDeviceId = managedDeviceId
         self.taskId = taskId
     }
@@ -945,8 +920,7 @@ public struct DescribeExecutionOutput: Swift.Sendable {
         startedAt: Foundation.Date? = nil,
         state: SnowDeviceManagementClientTypes.ExecutionState? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionId = executionId
         self.lastUpdatedAt = lastUpdatedAt
         self.managedDeviceId = managedDeviceId
@@ -963,8 +937,7 @@ public struct DescribeTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -1031,8 +1004,7 @@ public struct DescribeTaskOutput: Swift.Sendable {
         targets: [Swift.String]? = nil,
         taskArn: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.completedAt = completedAt
         self.createdAt = createdAt
         self.description = description
@@ -1063,8 +1035,7 @@ extension SnowDeviceManagementClientTypes {
             managedDeviceArn: Swift.String? = nil,
             managedDeviceId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.associatedWithJob = associatedWithJob
             self.managedDeviceArn = managedDeviceArn
             self.managedDeviceId = managedDeviceId
@@ -1089,8 +1060,7 @@ public struct ListExecutionsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         state: SnowDeviceManagementClientTypes.ExecutionState? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.state = state
@@ -1116,8 +1086,7 @@ extension SnowDeviceManagementClientTypes {
             managedDeviceId: Swift.String? = nil,
             state: SnowDeviceManagementClientTypes.ExecutionState? = nil,
             taskId: Swift.String? = nil
-        )
-        {
+        ) {
             self.executionId = executionId
             self.managedDeviceId = managedDeviceId
             self.state = state
@@ -1135,8 +1104,7 @@ public struct ListExecutionsOutput: Swift.Sendable {
     public init(
         executions: [SnowDeviceManagementClientTypes.ExecutionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.executions = executions
         self.nextToken = nextToken
     }
@@ -1158,8 +1126,7 @@ public struct ListDeviceResourcesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.managedDeviceId = managedDeviceId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1183,8 +1150,7 @@ extension SnowDeviceManagementClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.resourceType = resourceType
@@ -1201,8 +1167,7 @@ public struct ListDeviceResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resources: [SnowDeviceManagementClientTypes.ResourceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resources = resources
     }
@@ -1220,8 +1185,7 @@ public struct ListDevicesInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1237,8 +1201,7 @@ public struct ListDevicesOutput: Swift.Sendable {
     public init(
         devices: [SnowDeviceManagementClientTypes.DeviceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.devices = devices
         self.nextToken = nextToken
     }
@@ -1251,8 +1214,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1263,8 +1225,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1281,8 +1242,7 @@ public struct ListTasksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         state: SnowDeviceManagementClientTypes.TaskState? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.state = state
@@ -1308,8 +1268,7 @@ extension SnowDeviceManagementClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             taskArn: Swift.String? = nil,
             taskId: Swift.String? = nil
-        )
-        {
+        ) {
             self.state = state
             self.tags = tags
             self.taskArn = taskArn
@@ -1327,8 +1286,7 @@ public struct ListTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tasks: [SnowDeviceManagementClientTypes.TaskSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tasks = tasks
     }
@@ -1345,8 +1303,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1363,8 +1320,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1800,7 +1756,7 @@ enum CancelTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1818,7 +1774,7 @@ enum CreateTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1837,7 +1793,7 @@ enum DescribeDeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1855,7 +1811,7 @@ enum DescribeDeviceEc2InstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1873,7 +1829,7 @@ enum DescribeExecutionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1891,7 +1847,7 @@ enum DescribeTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1909,7 +1865,7 @@ enum ListDeviceResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1927,7 +1883,7 @@ enum ListDevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1944,7 +1900,7 @@ enum ListExecutionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1962,7 +1918,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1978,7 +1934,7 @@ enum ListTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1995,7 +1951,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2011,7 +1967,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2022,9 +1978,22 @@ enum UntagResourceOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2037,7 +2006,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2050,7 +2019,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2061,22 +2030,9 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2089,29 +2045,13 @@ extension ValidationException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension SnowDeviceManagementClientTypes.PhysicalNetworkInterface {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.PhysicalNetworkInterface {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.PhysicalNetworkInterface()
-        value.physicalNetworkInterfaceId = try reader["physicalNetworkInterfaceId"].readIfPresent()
-        value.physicalConnectorType = try reader["physicalConnectorType"].readIfPresent()
-        value.ipAddressAssignment = try reader["ipAddressAssignment"].readIfPresent()
-        value.ipAddress = try reader["ipAddress"].readIfPresent()
-        value.netmask = try reader["netmask"].readIfPresent()
-        value.defaultGateway = try reader["defaultGateway"].readIfPresent()
-        value.macAddress = try reader["macAddress"].readIfPresent()
         return value
     }
 }
@@ -2130,25 +2070,67 @@ extension SnowDeviceManagementClientTypes.Capacity {
     }
 }
 
-extension SnowDeviceManagementClientTypes.SoftwareInformation {
+extension SnowDeviceManagementClientTypes.Command {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.SoftwareInformation {
+    static func write(value: SnowDeviceManagementClientTypes.Command?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .reboot(reboot):
+                try writer["reboot"].write(reboot, with: SnowDeviceManagementClientTypes.Reboot.write(value:to:))
+            case let .unlock(unlock):
+                try writer["unlock"].write(unlock, with: SnowDeviceManagementClientTypes.Unlock.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension SnowDeviceManagementClientTypes.CpuOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.CpuOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.SoftwareInformation()
-        value.installedVersion = try reader["installedVersion"].readIfPresent()
-        value.installingVersion = try reader["installingVersion"].readIfPresent()
-        value.installState = try reader["installState"].readIfPresent()
+        var value = SnowDeviceManagementClientTypes.CpuOptions()
+        value.coreCount = try reader["coreCount"].readIfPresent()
+        value.threadsPerCore = try reader["threadsPerCore"].readIfPresent()
         return value
     }
 }
 
-extension SnowDeviceManagementClientTypes.InstanceSummary {
+extension SnowDeviceManagementClientTypes.DeviceSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.InstanceSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.DeviceSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.InstanceSummary()
-        value.instance = try reader["instance"].readIfPresent(with: SnowDeviceManagementClientTypes.Instance.read(from:))
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = SnowDeviceManagementClientTypes.DeviceSummary()
+        value.managedDeviceId = try reader["managedDeviceId"].readIfPresent()
+        value.managedDeviceArn = try reader["managedDeviceArn"].readIfPresent()
+        value.associatedWithJob = try reader["associatedWithJob"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension SnowDeviceManagementClientTypes.EbsInstanceBlockDevice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.EbsInstanceBlockDevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SnowDeviceManagementClientTypes.EbsInstanceBlockDevice()
+        value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.volumeId = try reader["volumeId"].readIfPresent()
+        return value
+    }
+}
+
+extension SnowDeviceManagementClientTypes.ExecutionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.ExecutionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SnowDeviceManagementClientTypes.ExecutionSummary()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.executionId = try reader["executionId"].readIfPresent()
+        value.managedDeviceId = try reader["managedDeviceId"].readIfPresent()
+        value.state = try reader["state"].readIfPresent()
         return value
     }
 }
@@ -2175,28 +2157,6 @@ extension SnowDeviceManagementClientTypes.Instance {
     }
 }
 
-extension SnowDeviceManagementClientTypes.CpuOptions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.CpuOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.CpuOptions()
-        value.coreCount = try reader["coreCount"].readIfPresent()
-        value.threadsPerCore = try reader["threadsPerCore"].readIfPresent()
-        return value
-    }
-}
-
-extension SnowDeviceManagementClientTypes.SecurityGroupIdentifier {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.SecurityGroupIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.SecurityGroupIdentifier()
-        value.groupId = try reader["groupId"].readIfPresent()
-        value.groupName = try reader["groupName"].readIfPresent()
-        return value
-    }
-}
-
 extension SnowDeviceManagementClientTypes.InstanceBlockDeviceMapping {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.InstanceBlockDeviceMapping {
@@ -2204,19 +2164,6 @@ extension SnowDeviceManagementClientTypes.InstanceBlockDeviceMapping {
         var value = SnowDeviceManagementClientTypes.InstanceBlockDeviceMapping()
         value.deviceName = try reader["deviceName"].readIfPresent()
         value.ebs = try reader["ebs"].readIfPresent(with: SnowDeviceManagementClientTypes.EbsInstanceBlockDevice.read(from:))
-        return value
-    }
-}
-
-extension SnowDeviceManagementClientTypes.EbsInstanceBlockDevice {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.EbsInstanceBlockDevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.EbsInstanceBlockDevice()
-        value.attachTime = try reader["attachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.deleteOnTermination = try reader["deleteOnTermination"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.volumeId = try reader["volumeId"].readIfPresent()
         return value
     }
 }
@@ -2232,6 +2179,41 @@ extension SnowDeviceManagementClientTypes.InstanceState {
     }
 }
 
+extension SnowDeviceManagementClientTypes.InstanceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.InstanceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SnowDeviceManagementClientTypes.InstanceSummary()
+        value.instance = try reader["instance"].readIfPresent(with: SnowDeviceManagementClientTypes.Instance.read(from:))
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SnowDeviceManagementClientTypes.PhysicalNetworkInterface {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.PhysicalNetworkInterface {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SnowDeviceManagementClientTypes.PhysicalNetworkInterface()
+        value.physicalNetworkInterfaceId = try reader["physicalNetworkInterfaceId"].readIfPresent()
+        value.physicalConnectorType = try reader["physicalConnectorType"].readIfPresent()
+        value.ipAddressAssignment = try reader["ipAddressAssignment"].readIfPresent()
+        value.ipAddress = try reader["ipAddress"].readIfPresent()
+        value.netmask = try reader["netmask"].readIfPresent()
+        value.defaultGateway = try reader["defaultGateway"].readIfPresent()
+        value.macAddress = try reader["macAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension SnowDeviceManagementClientTypes.Reboot {
+
+    static func write(value: SnowDeviceManagementClientTypes.Reboot?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
 extension SnowDeviceManagementClientTypes.ResourceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.ResourceSummary {
@@ -2244,28 +2226,25 @@ extension SnowDeviceManagementClientTypes.ResourceSummary {
     }
 }
 
-extension SnowDeviceManagementClientTypes.DeviceSummary {
+extension SnowDeviceManagementClientTypes.SecurityGroupIdentifier {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.DeviceSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.SecurityGroupIdentifier {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.DeviceSummary()
-        value.managedDeviceId = try reader["managedDeviceId"].readIfPresent()
-        value.managedDeviceArn = try reader["managedDeviceArn"].readIfPresent()
-        value.associatedWithJob = try reader["associatedWithJob"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = SnowDeviceManagementClientTypes.SecurityGroupIdentifier()
+        value.groupId = try reader["groupId"].readIfPresent()
+        value.groupName = try reader["groupName"].readIfPresent()
         return value
     }
 }
 
-extension SnowDeviceManagementClientTypes.ExecutionSummary {
+extension SnowDeviceManagementClientTypes.SoftwareInformation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.ExecutionSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> SnowDeviceManagementClientTypes.SoftwareInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SnowDeviceManagementClientTypes.ExecutionSummary()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.executionId = try reader["executionId"].readIfPresent()
-        value.managedDeviceId = try reader["managedDeviceId"].readIfPresent()
-        value.state = try reader["state"].readIfPresent()
+        var value = SnowDeviceManagementClientTypes.SoftwareInformation()
+        value.installedVersion = try reader["installedVersion"].readIfPresent()
+        value.installingVersion = try reader["installingVersion"].readIfPresent()
+        value.installState = try reader["installState"].readIfPresent()
         return value
     }
 }
@@ -2280,29 +2259,6 @@ extension SnowDeviceManagementClientTypes.TaskSummary {
         value.state = try reader["state"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
-    }
-}
-
-extension SnowDeviceManagementClientTypes.Command {
-
-    static func write(value: SnowDeviceManagementClientTypes.Command?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .reboot(reboot):
-                try writer["reboot"].write(reboot, with: SnowDeviceManagementClientTypes.Reboot.write(value:to:))
-            case let .unlock(unlock):
-                try writer["unlock"].write(unlock, with: SnowDeviceManagementClientTypes.Unlock.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension SnowDeviceManagementClientTypes.Reboot {
-
-    static func write(value: SnowDeviceManagementClientTypes.Reboot?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
     }
 }
 

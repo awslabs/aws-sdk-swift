@@ -16,11 +16,9 @@ if [ -x "$(command -v osascript)" ]; then
 fi
 
 # Regenerate the package manifest and doc index, with args passed into this script
-cd AWSSDKSwiftCLI
 unset AWS_SWIFT_SDK_USE_LOCAL_DEPS
-swift run AWSSDKSwiftCLI generate-package-manifest "$@" ..
-swift run AWSSDKSwiftCLI generate-doc-index ..
-cd ..
+./scripts/ci_steps/run_cli.sh generate-package-manifest "$@" .
+./scripts/ci_steps/run_cli.sh generate-doc-index .
 
 # If on Mac, open Xcode to the newly refreshed SDK
 if [ -x "$(command -v osascript)" ]; then

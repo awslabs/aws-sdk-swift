@@ -21,15 +21,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// A resource was in an inconsistent state during an update or a deletion.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the exception.
         public internal(set) var amznErrorType: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -40,24 +40,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         amznErrorType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.amznErrorType = amznErrorType
         self.properties.message = message
     }
 }
 
 /// Unexpected error while processing the request. Retry the request.
-public struct InternalServiceFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the exception.
         public internal(set) var amznErrorType: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -68,24 +67,23 @@ public struct InternalServiceFault: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         amznErrorType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.amznErrorType = amznErrorType
         self.properties.message = message
     }
 }
 
 /// A parameter is specified incorrectly.
-public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the exception.
         public internal(set) var amznErrorType: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -96,24 +94,23 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         amznErrorType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.amznErrorType = amznErrorType
         self.properties.message = message
     }
 }
 
 /// A required parameter is missing from the request.
-public struct MissingRequiredParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MissingRequiredParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the exception.
         public internal(set) var amznErrorType: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -124,24 +121,23 @@ public struct MissingRequiredParameterException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         amznErrorType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.amznErrorType = amznErrorType
         self.properties.message = message
     }
 }
 
 /// The request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the exception.
         public internal(set) var amznErrorType: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -152,15 +148,14 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         amznErrorType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.amznErrorType = amznErrorType
         self.properties.message = message
     }
@@ -198,8 +193,7 @@ extension OAMClientTypes {
 
         public init(
             filter: Swift.String? = nil
-        )
-        {
+        ) {
             self.filter = filter
         }
     }
@@ -237,8 +231,7 @@ extension OAMClientTypes {
 
         public init(
             filter: Swift.String? = nil
-        )
-        {
+        ) {
             self.filter = filter
         }
     }
@@ -256,8 +249,7 @@ extension OAMClientTypes {
         public init(
             logGroupConfiguration: OAMClientTypes.LogGroupConfiguration? = nil,
             metricConfiguration: OAMClientTypes.MetricConfiguration? = nil
-        )
-        {
+        ) {
             self.logGroupConfiguration = logGroupConfiguration
             self.metricConfiguration = metricConfiguration
         }
@@ -268,6 +260,8 @@ extension OAMClientTypes {
 
     public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case awsApplicationinsightsApplication
+        case awsApplicationSignalsService
+        case awsApplicationSignalsSlo
         case awsCloudwatchMetric
         case awsInternetmonitorMonitor
         case awsLogsLoggroup
@@ -277,6 +271,8 @@ extension OAMClientTypes {
         public static var allCases: [ResourceType] {
             return [
                 .awsApplicationinsightsApplication,
+                .awsApplicationSignalsService,
+                .awsApplicationSignalsSlo,
                 .awsCloudwatchMetric,
                 .awsInternetmonitorMonitor,
                 .awsLogsLoggroup,
@@ -292,6 +288,8 @@ extension OAMClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .awsApplicationinsightsApplication: return "AWS::ApplicationInsights::Application"
+            case .awsApplicationSignalsService: return "AWS::ApplicationSignals::Service"
+            case .awsApplicationSignalsSlo: return "AWS::ApplicationSignals::ServiceLevelObjective"
             case .awsCloudwatchMetric: return "AWS::CloudWatch::Metric"
             case .awsInternetmonitorMonitor: return "AWS::InternetMonitor::Monitor"
             case .awsLogsLoggroup: return "AWS::Logs::LogGroup"
@@ -310,6 +308,9 @@ public struct CreateLinkInput: Swift.Sendable {
     /// * $AccountEmail is the globally unique email address of the account
     ///
     /// * $AccountEmailNoDomain is the email address of the account without the domain name
+    ///
+    ///
+    /// In the Amazon Web Services GovCloud (US-East) and Amazon Web Services GovCloud (US-West) Regions, the only supported option is to use custom labels, and the $AccountName, $AccountEmail, and $AccountEmailNoDomain variables all resolve as account-id instead of the specified variable.
     /// This member is required.
     public var labelTemplate: Swift.String?
     /// Use this structure to optionally create filters that specify that only some metric namespaces or log groups are to be shared from the source account to the monitoring account.
@@ -329,8 +330,7 @@ public struct CreateLinkInput: Swift.Sendable {
         resourceTypes: [OAMClientTypes.ResourceType]? = nil,
         sinkIdentifier: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.labelTemplate = labelTemplate
         self.linkConfiguration = linkConfiguration
         self.resourceTypes = resourceTypes
@@ -366,8 +366,7 @@ public struct CreateLinkOutput: Swift.Sendable {
         resourceTypes: [Swift.String]? = nil,
         sinkArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.label = label
@@ -389,8 +388,7 @@ public struct CreateSinkInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.tags = tags
     }
@@ -411,8 +409,7 @@ public struct CreateSinkOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.name = name
@@ -421,9 +418,9 @@ public struct CreateSinkOutput: Swift.Sendable {
 }
 
 /// The request references a resource that does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the exception.
         public internal(set) var amznErrorType: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -434,15 +431,14 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         amznErrorType: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.amznErrorType = amznErrorType
         self.properties.message = message
     }
@@ -455,8 +451,7 @@ public struct DeleteLinkInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -473,8 +468,7 @@ public struct DeleteSinkInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -488,12 +482,15 @@ public struct GetLinkInput: Swift.Sendable {
     /// The ARN of the link to retrieve information for.
     /// This member is required.
     public var identifier: Swift.String?
+    /// Specifies whether to include the tags associated with the link in the response. When IncludeTags is set to true and the caller has the required permission, oam:ListTagsForResource, the API will return the tags for the specified resource. If the caller doesn't have the required permission, oam:ListTagsForResource, the API will raise an exception. The default value is false.
+    public var includeTags: Swift.Bool?
 
     public init(
-        identifier: Swift.String? = nil
-    )
-    {
+        identifier: Swift.String? = nil,
+        includeTags: Swift.Bool? = nil
+    ) {
         self.identifier = identifier
+        self.includeTags = includeTags
     }
 }
 
@@ -524,8 +521,7 @@ public struct GetLinkOutput: Swift.Sendable {
         resourceTypes: [Swift.String]? = nil,
         sinkArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.label = label
@@ -541,12 +537,15 @@ public struct GetSinkInput: Swift.Sendable {
     /// The ARN of the sink to retrieve information for.
     /// This member is required.
     public var identifier: Swift.String?
+    /// Specifies whether to include the tags associated with the sink in the response. When IncludeTags is set to true and the caller has the required permission, oam:ListTagsForResource, the API will return the tags for the specified resource. If the caller doesn't have the required permission, oam:ListTagsForResource, the API will raise an exception. The default value is false.
+    public var includeTags: Swift.Bool?
 
     public init(
-        identifier: Swift.String? = nil
-    )
-    {
+        identifier: Swift.String? = nil,
+        includeTags: Swift.Bool? = nil
+    ) {
         self.identifier = identifier
+        self.includeTags = includeTags
     }
 }
 
@@ -565,8 +564,7 @@ public struct GetSinkOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.name = name
@@ -581,8 +579,7 @@ public struct GetSinkPolicyInput: Swift.Sendable {
 
     public init(
         sinkIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.sinkIdentifier = sinkIdentifier
     }
 }
@@ -599,8 +596,7 @@ public struct GetSinkPolicyOutput: Swift.Sendable {
         policy: Swift.String? = nil,
         sinkArn: Swift.String? = nil,
         sinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.sinkArn = sinkArn
         self.sinkId = sinkId
@@ -620,8 +616,7 @@ public struct ListAttachedLinksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sinkIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sinkIdentifier = sinkIdentifier
@@ -643,8 +638,7 @@ extension OAMClientTypes {
             label: Swift.String? = nil,
             linkArn: Swift.String? = nil,
             resourceTypes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.label = label
             self.linkArn = linkArn
             self.resourceTypes = resourceTypes
@@ -662,8 +656,7 @@ public struct ListAttachedLinksOutput: Swift.Sendable {
     public init(
         items: [OAMClientTypes.ListAttachedLinksItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -678,8 +671,7 @@ public struct ListLinksInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -706,8 +698,7 @@ extension OAMClientTypes {
             label: Swift.String? = nil,
             resourceTypes: [Swift.String]? = nil,
             sinkArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.label = label
@@ -727,8 +718,7 @@ public struct ListLinksOutput: Swift.Sendable {
     public init(
         items: [OAMClientTypes.ListLinksItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -743,8 +733,7 @@ public struct ListSinksInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -765,8 +754,7 @@ extension OAMClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -784,17 +772,16 @@ public struct ListSinksOutput: Swift.Sendable {
     public init(
         items: [OAMClientTypes.ListSinksItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 /// The value of a parameter in the request caused an error.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -803,14 +790,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -822,8 +808,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -834,8 +819,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -851,8 +835,7 @@ public struct PutSinkPolicyInput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         sinkIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.sinkIdentifier = sinkIdentifier
     }
@@ -870,8 +853,7 @@ public struct PutSinkPolicyOutput: Swift.Sendable {
         policy: Swift.String? = nil,
         sinkArn: Swift.String? = nil,
         sinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.sinkArn = sinkArn
         self.sinkId = sinkId
@@ -879,9 +861,9 @@ public struct PutSinkPolicyOutput: Swift.Sendable {
 }
 
 /// A resource can have no more than 50 tags.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -890,14 +872,13 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -913,8 +894,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -936,8 +916,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -952,6 +931,8 @@ public struct UpdateLinkInput: Swift.Sendable {
     /// The ARN of the link that you want to update.
     /// This member is required.
     public var identifier: Swift.String?
+    /// Specifies whether to include the tags associated with the link in the response after the update operation. When IncludeTags is set to true and the caller has the required permission, oam:ListTagsForResource, the API will return the tags for the specified resource. If the caller doesn't have the required permission, oam:ListTagsForResource, the API will raise an exception. The default value is false.
+    public var includeTags: Swift.Bool?
     /// Use this structure to filter which metric namespaces and which log groups are to be shared from the source account to the monitoring account.
     public var linkConfiguration: OAMClientTypes.LinkConfiguration?
     /// An array of strings that define which types of data that the source account will send to the monitoring account. Your input here replaces the current set of data types that are shared.
@@ -960,11 +941,12 @@ public struct UpdateLinkInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil,
+        includeTags: Swift.Bool? = nil,
         linkConfiguration: OAMClientTypes.LinkConfiguration? = nil,
         resourceTypes: [OAMClientTypes.ResourceType]? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
+        self.includeTags = includeTags
         self.linkConfiguration = linkConfiguration
         self.resourceTypes = resourceTypes
     }
@@ -997,8 +979,7 @@ public struct UpdateLinkOutput: Swift.Sendable {
         resourceTypes: [Swift.String]? = nil,
         sinkArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.label = label
@@ -1182,6 +1163,7 @@ extension GetLinkInput {
     static func write(value: GetLinkInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Identifier"].write(value.identifier)
+        try writer["IncludeTags"].write(value.includeTags)
     }
 }
 
@@ -1190,6 +1172,7 @@ extension GetSinkInput {
     static func write(value: GetSinkInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Identifier"].write(value.identifier)
+        try writer["IncludeTags"].write(value.includeTags)
     }
 }
 
@@ -1251,6 +1234,7 @@ extension UpdateLinkInput {
     static func write(value: UpdateLinkInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Identifier"].write(value.identifier)
+        try writer["IncludeTags"].write(value.includeTags)
         try writer["LinkConfiguration"].write(value.linkConfiguration, with: OAMClientTypes.LinkConfiguration.write(value:to:))
         try writer["ResourceTypes"].writeList(value.resourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OAMClientTypes.ResourceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
@@ -1455,7 +1439,7 @@ enum CreateLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1473,7 +1457,7 @@ enum CreateSinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1491,7 +1475,7 @@ enum DeleteLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1508,7 +1492,7 @@ enum DeleteSinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -1526,7 +1510,7 @@ enum GetLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1543,7 +1527,7 @@ enum GetSinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1560,7 +1544,7 @@ enum GetSinkPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1577,7 +1561,7 @@ enum ListAttachedLinksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1594,7 +1578,7 @@ enum ListLinksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1610,7 +1594,7 @@ enum ListSinksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1626,7 +1610,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -1641,7 +1625,7 @@ enum PutSinkPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1658,7 +1642,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -1674,7 +1658,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -1689,7 +1673,7 @@ enum UpdateLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceFault": return try InternalServiceFault.makeError(baseError: baseError)
@@ -1703,7 +1687,7 @@ enum UpdateLinkOutputError {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ConflictException()
@@ -1718,26 +1702,9 @@ extension ConflictException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ServiceQuotaExceededException()
-        if let amznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
-            value.properties.amznErrorType = amznErrorTypeHeaderValue
-        }
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServiceFault {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceFault {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceFault {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServiceFault()
@@ -1752,26 +1719,9 @@ extension InternalServiceFault {
     }
 }
 
-extension MissingRequiredParameterException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MissingRequiredParameterException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = MissingRequiredParameterException()
-        if let amznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
-            value.properties.amznErrorType = amznErrorTypeHeaderValue
-        }
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidParameterException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InvalidParameterException()
@@ -1786,9 +1736,43 @@ extension InvalidParameterException {
     }
 }
 
+extension MissingRequiredParameterException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MissingRequiredParameterException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = MissingRequiredParameterException()
+        if let amznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.amznErrorType = amznErrorTypeHeaderValue
+        }
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ServiceQuotaExceededException()
+        if let amznErrorTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-ErrorType") {
+            value.properties.amznErrorType = amznErrorTypeHeaderValue
+        }
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ResourceNotFoundException()
@@ -1805,7 +1789,7 @@ extension ResourceNotFoundException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1818,7 +1802,7 @@ extension ValidationException {
 
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1842,36 +1826,6 @@ extension OAMClientTypes.LinkConfiguration {
         var value = OAMClientTypes.LinkConfiguration()
         value.logGroupConfiguration = try reader["LogGroupConfiguration"].readIfPresent(with: OAMClientTypes.LogGroupConfiguration.read(from:))
         value.metricConfiguration = try reader["MetricConfiguration"].readIfPresent(with: OAMClientTypes.MetricConfiguration.read(from:))
-        return value
-    }
-}
-
-extension OAMClientTypes.MetricConfiguration {
-
-    static func write(value: OAMClientTypes.MetricConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Filter"].write(value.filter)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OAMClientTypes.MetricConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OAMClientTypes.MetricConfiguration()
-        value.filter = try reader["Filter"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension OAMClientTypes.LogGroupConfiguration {
-
-    static func write(value: OAMClientTypes.LogGroupConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Filter"].write(value.filter)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OAMClientTypes.LogGroupConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OAMClientTypes.LogGroupConfiguration()
-        value.filter = try reader["Filter"].readIfPresent() ?? ""
         return value
     }
 }
@@ -1910,6 +1864,36 @@ extension OAMClientTypes.ListSinksItem {
         value.arn = try reader["Arn"].readIfPresent()
         value.id = try reader["Id"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension OAMClientTypes.LogGroupConfiguration {
+
+    static func write(value: OAMClientTypes.LogGroupConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OAMClientTypes.LogGroupConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OAMClientTypes.LogGroupConfiguration()
+        value.filter = try reader["Filter"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension OAMClientTypes.MetricConfiguration {
+
+    static func write(value: OAMClientTypes.MetricConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OAMClientTypes.MetricConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OAMClientTypes.MetricConfiguration()
+        value.filter = try reader["Filter"].readIfPresent() ?? ""
         return value
     }
 }

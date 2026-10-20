@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
@@ -40,9 +40,9 @@ public struct CancelQueryOutput: Swift.Sendable {
 }
 
 /// Raised in case of an authentication or authorization failure.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -53,22 +53,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A failure occurred on the server.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -79,22 +78,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A specified resource could not be located.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -105,22 +103,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The exception was interrupted by throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -131,14 +128,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -188,9 +184,9 @@ extension NeptuneGraphClientTypes {
 }
 
 /// A resource could not be validated.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -203,15 +199,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: NeptuneGraphClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -228,8 +223,7 @@ public struct CancelQueryInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.queryId = queryId
     }
@@ -262,9 +256,9 @@ extension NeptuneGraphClientTypes {
 }
 
 /// Raised when a conflict is encountered.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -277,15 +271,14 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: NeptuneGraphClientTypes.ConflictExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -330,9 +323,9 @@ extension NeptuneGraphClientTypes {
 }
 
 /// Request cannot be processed due to known reasons. Eg. partition full.
-public struct UnprocessableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnprocessableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The reason for the unprocessable exception.
@@ -345,15 +338,14 @@ public struct UnprocessableException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: NeptuneGraphClientTypes.UnprocessableExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
@@ -473,8 +465,7 @@ public struct ExecuteQueryInput: Swift.Sendable {
         planCache: NeptuneGraphClientTypes.PlanCacheType? = nil,
         queryString: Swift.String? = nil,
         queryTimeoutMilliseconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.explainMode = explainMode
         self.graphIdentifier = graphIdentifier
         self.language = language
@@ -492,8 +483,7 @@ public struct ExecuteQueryOutput: Swift.Sendable {
 
     public init(
         payload: Smithy.ByteStream? = nil
-    )
-    {
+    ) {
         self.payload = payload
     }
 }
@@ -537,8 +527,7 @@ public struct GetGraphSummaryInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         mode: NeptuneGraphClientTypes.GraphSummaryMode? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.mode = mode
     }
@@ -556,8 +545,7 @@ extension NeptuneGraphClientTypes {
         public init(
             count: Swift.Int? = nil,
             edgeProperties: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.count = count
             self.edgeProperties = edgeProperties
         }
@@ -579,8 +567,7 @@ extension NeptuneGraphClientTypes {
             count: Swift.Int? = nil,
             distinctOutgoingEdgeLabels: [Swift.String]? = nil,
             nodeProperties: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.count = count
             self.distinctOutgoingEdgeLabels = distinctOutgoingEdgeLabels
             self.nodeProperties = nodeProperties
@@ -636,8 +623,7 @@ extension NeptuneGraphClientTypes {
             numNodes: Swift.Int? = nil,
             totalEdgePropertyValues: Swift.Int? = nil,
             totalNodePropertyValues: Swift.Int? = nil
-        )
-        {
+        ) {
             self.edgeLabels = edgeLabels
             self.edgeProperties = edgeProperties
             self.edgeStructures = edgeStructures
@@ -668,8 +654,7 @@ public struct GetGraphSummaryOutput: Swift.Sendable {
         graphSummary: NeptuneGraphClientTypes.GraphDataSummary? = nil,
         lastStatisticsComputationTime: Foundation.Date? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphSummary = graphSummary
         self.lastStatisticsComputationTime = lastStatisticsComputationTime
         self.version = version
@@ -687,8 +672,7 @@ public struct GetQueryInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.queryId = queryId
     }
@@ -744,8 +728,7 @@ public struct GetQueryOutput: Swift.Sendable {
         queryString: Swift.String? = nil,
         state: NeptuneGraphClientTypes.QueryState? = nil,
         waited: Swift.Int? = nil
-    )
-    {
+    ) {
         self.elapsed = elapsed
         self.id = id
         self.queryString = queryString
@@ -755,9 +738,9 @@ public struct GetQueryOutput: Swift.Sendable {
 }
 
 /// A service quota was exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Service quota code of the resource for which quota was exceeded.
@@ -775,9 +758,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -785,8 +768,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -805,8 +787,7 @@ extension NeptuneGraphClientTypes {
 
         public init(
             dimension: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dimension = dimension
         }
     }
@@ -815,12 +796,12 @@ extension NeptuneGraphClientTypes {
 public struct CreateGraphInput: Swift.Sendable {
     /// Indicates whether or not to enable deletion protection on the graph. The graph can’t be deleted when deletion protection is enabled. (true or false).
     public var deletionProtection: Swift.Bool?
-    /// A name for the new Neptune Analytics graph to be created. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// A name for the new Neptune Analytics graph to be created. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var graphName: Swift.String?
     /// Specifies a KMS key to use to encrypt data in the new graph.
     public var kmsKeyIdentifier: Swift.String?
-    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 128
+    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
     /// This member is required.
     public var provisionedMemory: Swift.Int?
     /// Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. (true to enable, or false to disable.
@@ -841,8 +822,7 @@ public struct CreateGraphInput: Swift.Sendable {
         replicaCount: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.deletionProtection = deletionProtection
         self.graphName = graphName
         self.kmsKeyIdentifier = kmsKeyIdentifier
@@ -864,6 +844,9 @@ extension NeptuneGraphClientTypes {
         case importing
         case resetting
         case snapshotting
+        case starting
+        case stopped
+        case stopping
         case updating
         case sdkUnknown(Swift.String)
 
@@ -876,6 +859,9 @@ extension NeptuneGraphClientTypes {
                 .importing,
                 .resetting,
                 .snapshotting,
+                .starting,
+                .stopped,
+                .stopping,
                 .updating
             ]
         }
@@ -894,6 +880,9 @@ extension NeptuneGraphClientTypes {
             case .importing: return "IMPORTING"
             case .resetting: return "RESETTING"
             case .snapshotting: return "SNAPSHOTTING"
+            case .starting: return "STARTING"
+            case .stopped: return "STOPPED"
+            case .stopping: return "STOPPING"
             case .updating: return "UPDATING"
             case let .sdkUnknown(s): return s
             }
@@ -918,10 +907,10 @@ public struct CreateGraphOutput: Swift.Sendable {
     public var id: Swift.String?
     /// Specifies the KMS key used to encrypt data in the new graph.
     public var kmsKeyIdentifier: Swift.String?
-    /// The graph name. For example: my-graph-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// The graph name. For example: my-graph-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var name: Swift.String?
-    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 128
+    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
     public var provisionedMemory: Swift.Int?
     /// Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. If enabling public connectivity for the first time, there will be a delay while it is enabled.
     public var publicConnectivity: Swift.Bool?
@@ -952,8 +941,7 @@ public struct CreateGraphOutput: Swift.Sendable {
         status: NeptuneGraphClientTypes.GraphStatus? = nil,
         statusReason: Swift.String? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.buildNumber = buildNumber
         self.createTime = createTime
@@ -983,8 +971,7 @@ public struct DeleteGraphInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         skipSnapshot: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.skipSnapshot = skipSnapshot
     }
@@ -1041,8 +1028,7 @@ public struct DeleteGraphOutput: Swift.Sendable {
         status: NeptuneGraphClientTypes.GraphStatus? = nil,
         statusReason: Swift.String? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.buildNumber = buildNumber
         self.createTime = createTime
@@ -1068,8 +1054,7 @@ public struct GetGraphInput: Swift.Sendable {
 
     public init(
         graphIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
     }
 }
@@ -1125,8 +1110,7 @@ public struct GetGraphOutput: Swift.Sendable {
         status: NeptuneGraphClientTypes.GraphStatus? = nil,
         statusReason: Swift.String? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.buildNumber = buildNumber
         self.createTime = createTime
@@ -1154,8 +1138,7 @@ public struct ListGraphsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1200,8 +1183,7 @@ extension NeptuneGraphClientTypes {
             publicConnectivity: Swift.Bool? = nil,
             replicaCount: Swift.Int? = nil,
             status: NeptuneGraphClientTypes.GraphStatus? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.deletionProtection = deletionProtection
             self.endpoint = endpoint
@@ -1226,8 +1208,7 @@ public struct ListGraphsOutput: Swift.Sendable {
     public init(
         graphs: [NeptuneGraphClientTypes.GraphSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphs = graphs
         self.nextToken = nextToken
     }
@@ -1244,8 +1225,7 @@ public struct ResetGraphInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         skipSnapshot: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.skipSnapshot = skipSnapshot
     }
@@ -1302,8 +1282,7 @@ public struct ResetGraphOutput: Swift.Sendable {
         status: NeptuneGraphClientTypes.GraphStatus? = nil,
         statusReason: Swift.String? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.buildNumber = buildNumber
         self.createTime = createTime
@@ -1325,10 +1304,10 @@ public struct ResetGraphOutput: Swift.Sendable {
 public struct RestoreGraphFromSnapshotInput: Swift.Sendable {
     /// A value that indicates whether the graph has deletion protection enabled. The graph can't be deleted when deletion protection is enabled.
     public var deletionProtection: Swift.Bool?
-    /// A name for the new Neptune Analytics graph to be created from the snapshot. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// A name for the new Neptune Analytics graph to be created from the snapshot. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var graphName: Swift.String?
-    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 128
+    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
     public var provisionedMemory: Swift.Int?
     /// Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. (true to enable, or false to disable).
     public var publicConnectivity: Swift.Bool?
@@ -1348,8 +1327,7 @@ public struct RestoreGraphFromSnapshotInput: Swift.Sendable {
         replicaCount: Swift.Int? = nil,
         snapshotIdentifier: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.deletionProtection = deletionProtection
         self.graphName = graphName
         self.provisionedMemory = provisionedMemory
@@ -1411,8 +1389,171 @@ public struct RestoreGraphFromSnapshotOutput: Swift.Sendable {
         status: NeptuneGraphClientTypes.GraphStatus? = nil,
         statusReason: Swift.String? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
+        self.arn = arn
+        self.buildNumber = buildNumber
+        self.createTime = createTime
+        self.deletionProtection = deletionProtection
+        self.endpoint = endpoint
+        self.id = id
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.name = name
+        self.provisionedMemory = provisionedMemory
+        self.publicConnectivity = publicConnectivity
+        self.replicaCount = replicaCount
+        self.sourceSnapshotId = sourceSnapshotId
+        self.status = status
+        self.statusReason = statusReason
+        self.vectorSearchConfiguration = vectorSearchConfiguration
+    }
+}
+
+public struct StartGraphInput: Swift.Sendable {
+    /// The unique identifier of the Neptune Analytics graph.
+    /// This member is required.
+    public var graphIdentifier: Swift.String?
+
+    public init(
+        graphIdentifier: Swift.String? = nil
+    ) {
+        self.graphIdentifier = graphIdentifier
+    }
+}
+
+public struct StartGraphOutput: Swift.Sendable {
+    /// The ARN associated with the graph.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The build number of the graph.
+    public var buildNumber: Swift.String?
+    /// The time at which the graph was created.
+    public var createTime: Foundation.Date?
+    /// If true, deletion protection is enabled for the graph.
+    public var deletionProtection: Swift.Bool?
+    /// The graph endpoint.
+    public var endpoint: Swift.String?
+    /// The unique identifier of the graph.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The ID of the KMS key used to encrypt and decrypt graph data.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The name of the graph.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+    public var provisionedMemory: Swift.Int?
+    /// If true, the graph has a public endpoint, otherwise not.
+    public var publicConnectivity: Swift.Bool?
+    /// The number of replicas for the graph.
+    public var replicaCount: Swift.Int?
+    /// The ID of the snapshot from which the graph was created, if it was created from a snapshot.
+    public var sourceSnapshotId: Swift.String?
+    /// The status of the graph.
+    public var status: NeptuneGraphClientTypes.GraphStatus?
+    /// The reason that the graph has this status.
+    public var statusReason: Swift.String?
+    /// Specifies the number of dimensions for vector embeddings loaded into the graph. Max = 65535
+    public var vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration?
+
+    public init(
+        arn: Swift.String? = nil,
+        buildNumber: Swift.String? = nil,
+        createTime: Foundation.Date? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        endpoint: Swift.String? = nil,
+        id: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        name: Swift.String? = nil,
+        provisionedMemory: Swift.Int? = nil,
+        publicConnectivity: Swift.Bool? = nil,
+        replicaCount: Swift.Int? = nil,
+        sourceSnapshotId: Swift.String? = nil,
+        status: NeptuneGraphClientTypes.GraphStatus? = nil,
+        statusReason: Swift.String? = nil,
+        vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
+    ) {
+        self.arn = arn
+        self.buildNumber = buildNumber
+        self.createTime = createTime
+        self.deletionProtection = deletionProtection
+        self.endpoint = endpoint
+        self.id = id
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.name = name
+        self.provisionedMemory = provisionedMemory
+        self.publicConnectivity = publicConnectivity
+        self.replicaCount = replicaCount
+        self.sourceSnapshotId = sourceSnapshotId
+        self.status = status
+        self.statusReason = statusReason
+        self.vectorSearchConfiguration = vectorSearchConfiguration
+    }
+}
+
+public struct StopGraphInput: Swift.Sendable {
+    /// The unique identifier of the Neptune Analytics graph.
+    /// This member is required.
+    public var graphIdentifier: Swift.String?
+
+    public init(
+        graphIdentifier: Swift.String? = nil
+    ) {
+        self.graphIdentifier = graphIdentifier
+    }
+}
+
+public struct StopGraphOutput: Swift.Sendable {
+    /// The ARN associated with the graph.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The build number of the graph.
+    public var buildNumber: Swift.String?
+    /// The time at which the graph was created.
+    public var createTime: Foundation.Date?
+    /// If true, deletion protection is enabled for the graph.
+    public var deletionProtection: Swift.Bool?
+    /// The graph endpoint.
+    public var endpoint: Swift.String?
+    /// The unique identifier of the graph.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The ID of the KMS key used to encrypt and decrypt graph data.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The name of the graph.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The number of memory-optimized Neptune Capacity Units (m-NCUs) allocated to the graph.
+    public var provisionedMemory: Swift.Int?
+    /// If true, the graph has a public endpoint, otherwise not.
+    public var publicConnectivity: Swift.Bool?
+    /// The number of replicas for the graph.
+    public var replicaCount: Swift.Int?
+    /// The ID of the snapshot from which the graph was created, if it was created from a snapshot.
+    public var sourceSnapshotId: Swift.String?
+    /// The status of the graph.
+    public var status: NeptuneGraphClientTypes.GraphStatus?
+    /// The reason that the graph has this status.
+    public var statusReason: Swift.String?
+    /// Specifies the number of dimensions for vector embeddings loaded into the graph. Max = 65535
+    public var vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration?
+
+    public init(
+        arn: Swift.String? = nil,
+        buildNumber: Swift.String? = nil,
+        createTime: Foundation.Date? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        endpoint: Swift.String? = nil,
+        id: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        name: Swift.String? = nil,
+        provisionedMemory: Swift.Int? = nil,
+        publicConnectivity: Swift.Bool? = nil,
+        replicaCount: Swift.Int? = nil,
+        sourceSnapshotId: Swift.String? = nil,
+        status: NeptuneGraphClientTypes.GraphStatus? = nil,
+        statusReason: Swift.String? = nil,
+        vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
+    ) {
         self.arn = arn
         self.buildNumber = buildNumber
         self.createTime = createTime
@@ -1437,7 +1578,7 @@ public struct UpdateGraphInput: Swift.Sendable {
     /// The unique identifier of the Neptune Analytics graph.
     /// This member is required.
     public var graphIdentifier: Swift.String?
-    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 128
+    /// The provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Min = 16
     public var provisionedMemory: Swift.Int?
     /// Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. (true to enable, or false to disable.
     public var publicConnectivity: Swift.Bool?
@@ -1447,8 +1588,7 @@ public struct UpdateGraphInput: Swift.Sendable {
         graphIdentifier: Swift.String? = nil,
         provisionedMemory: Swift.Int? = nil,
         publicConnectivity: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.deletionProtection = deletionProtection
         self.graphIdentifier = graphIdentifier
         self.provisionedMemory = provisionedMemory
@@ -1507,8 +1647,7 @@ public struct UpdateGraphOutput: Swift.Sendable {
         status: NeptuneGraphClientTypes.GraphStatus? = nil,
         statusReason: Swift.String? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.buildNumber = buildNumber
         self.createTime = createTime
@@ -1576,8 +1715,7 @@ public struct ListQueriesInput: Swift.Sendable {
         graphIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         state: NeptuneGraphClientTypes.QueryStateInput? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.maxResults = maxResults
         self.state = state
@@ -1605,8 +1743,7 @@ extension NeptuneGraphClientTypes {
             queryString: Swift.String? = nil,
             state: NeptuneGraphClientTypes.QueryState? = nil,
             waited: Swift.Int? = nil
-        )
-        {
+        ) {
             self.elapsed = elapsed
             self.id = id
             self.queryString = queryString
@@ -1623,8 +1760,7 @@ public struct ListQueriesOutput: Swift.Sendable {
 
     public init(
         queries: [NeptuneGraphClientTypes.QuerySummary]? = nil
-    )
-    {
+    ) {
         self.queries = queries
     }
 }
@@ -1636,8 +1772,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1648,8 +1783,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1662,7 +1796,7 @@ public struct CreatePrivateGraphEndpointInput: Swift.Sendable {
     public var subnetIds: [Swift.String]?
     /// The VPC in which the private graph endpoint needs to be created.
     public var vpcId: Swift.String?
-    /// Security groups to be attached to the private graph endpoint..
+    /// Security groups to be attached to the private graph endpoint.
     public var vpcSecurityGroupIds: [Swift.String]?
 
     public init(
@@ -1670,8 +1804,7 @@ public struct CreatePrivateGraphEndpointInput: Swift.Sendable {
         subnetIds: [Swift.String]? = nil,
         vpcId: Swift.String? = nil,
         vpcSecurityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.subnetIds = subnetIds
         self.vpcId = vpcId
@@ -1721,7 +1854,7 @@ public struct CreatePrivateGraphEndpointOutput: Swift.Sendable {
     /// Subnets in which the private graph endpoint ENIs are created.
     /// This member is required.
     public var subnetIds: [Swift.String]?
-    /// Endpoint ID of the prviate grpah endpoint.
+    /// Endpoint ID of the private graph endpoint.
     public var vpcEndpointId: Swift.String?
     /// VPC in which the private graph endpoint is created.
     /// This member is required.
@@ -1732,8 +1865,7 @@ public struct CreatePrivateGraphEndpointOutput: Swift.Sendable {
         subnetIds: [Swift.String]? = nil,
         vpcEndpointId: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.subnetIds = subnetIds
         self.vpcEndpointId = vpcEndpointId
@@ -1752,8 +1884,7 @@ public struct DeletePrivateGraphEndpointInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.vpcId = vpcId
     }
@@ -1777,8 +1908,7 @@ public struct DeletePrivateGraphEndpointOutput: Swift.Sendable {
         subnetIds: [Swift.String]? = nil,
         vpcEndpointId: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.subnetIds = subnetIds
         self.vpcEndpointId = vpcEndpointId
@@ -1797,8 +1927,7 @@ public struct GetPrivateGraphEndpointInput: Swift.Sendable {
     public init(
         graphIdentifier: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.vpcId = vpcId
     }
@@ -1822,8 +1951,7 @@ public struct GetPrivateGraphEndpointOutput: Swift.Sendable {
         subnetIds: [Swift.String]? = nil,
         vpcEndpointId: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.subnetIds = subnetIds
         self.vpcEndpointId = vpcEndpointId
@@ -1844,8 +1972,7 @@ public struct ListPrivateGraphEndpointsInput: Swift.Sendable {
         graphIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1873,8 +2000,7 @@ extension NeptuneGraphClientTypes {
             subnetIds: [Swift.String]? = nil,
             vpcEndpointId: Swift.String? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.subnetIds = subnetIds
             self.vpcEndpointId = vpcEndpointId
@@ -1893,8 +2019,7 @@ public struct ListPrivateGraphEndpointsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         privateGraphEndpoints: [NeptuneGraphClientTypes.PrivateGraphEndpointSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.privateGraphEndpoints = privateGraphEndpoints
     }
@@ -1904,7 +2029,7 @@ public struct CreateGraphSnapshotInput: Swift.Sendable {
     /// The unique identifier of the Neptune Analytics graph.
     /// This member is required.
     public var graphIdentifier: Swift.String?
-    /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var snapshotName: Swift.String?
     /// Adds metadata tags to the new graph. These tags can also be used with cost allocation reporting, or used in a Condition statement in an IAM policy.
@@ -1914,8 +2039,7 @@ public struct CreateGraphSnapshotInput: Swift.Sendable {
         graphIdentifier: Swift.String? = nil,
         snapshotName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.snapshotName = snapshotName
         self.tags = tags
@@ -1984,8 +2108,7 @@ public struct CreateGraphSnapshotOutput: Swift.Sendable {
         snapshotCreateTime: Foundation.Date? = nil,
         sourceGraphId: Swift.String? = nil,
         status: NeptuneGraphClientTypes.SnapshotStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.kmsKeyIdentifier = kmsKeyIdentifier
@@ -2003,8 +2126,7 @@ public struct DeleteGraphSnapshotInput: Swift.Sendable {
 
     public init(
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.snapshotIdentifier = snapshotIdentifier
     }
 }
@@ -2018,7 +2140,7 @@ public struct DeleteGraphSnapshotOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The ID of the KMS key used to encrypt and decrypt the snapshot.
     public var kmsKeyIdentifier: Swift.String?
-    /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var name: Swift.String?
     /// The time when the snapshot was created.
@@ -2036,8 +2158,7 @@ public struct DeleteGraphSnapshotOutput: Swift.Sendable {
         snapshotCreateTime: Foundation.Date? = nil,
         sourceGraphId: Swift.String? = nil,
         status: NeptuneGraphClientTypes.SnapshotStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.kmsKeyIdentifier = kmsKeyIdentifier
@@ -2055,8 +2176,7 @@ public struct GetGraphSnapshotInput: Swift.Sendable {
 
     public init(
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.snapshotIdentifier = snapshotIdentifier
     }
 }
@@ -2070,7 +2190,7 @@ public struct GetGraphSnapshotOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The ID of the KMS key used to encrypt and decrypt the snapshot.
     public var kmsKeyIdentifier: Swift.String?
-    /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var name: Swift.String?
     /// The time when the snapshot was created.
@@ -2088,8 +2208,7 @@ public struct GetGraphSnapshotOutput: Swift.Sendable {
         snapshotCreateTime: Foundation.Date? = nil,
         sourceGraphId: Swift.String? = nil,
         status: NeptuneGraphClientTypes.SnapshotStatus? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.kmsKeyIdentifier = kmsKeyIdentifier
@@ -2112,8 +2231,7 @@ public struct ListGraphSnapshotsInput: Swift.Sendable {
         graphIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphIdentifier = graphIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2132,7 +2250,7 @@ extension NeptuneGraphClientTypes {
         public var id: Swift.String?
         /// The ID of the KMS key used to encrypt and decrypt the snapshot.
         public var kmsKeyIdentifier: Swift.String?
-        /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+        /// The snapshot name. For example: my-snapshot-1. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
         /// This member is required.
         public var name: Swift.String?
         /// The time when the snapshot was created.
@@ -2150,8 +2268,7 @@ extension NeptuneGraphClientTypes {
             snapshotCreateTime: Foundation.Date? = nil,
             sourceGraphId: Swift.String? = nil,
             status: NeptuneGraphClientTypes.SnapshotStatus? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.kmsKeyIdentifier = kmsKeyIdentifier
@@ -2173,8 +2290,7 @@ public struct ListGraphSnapshotsOutput: Swift.Sendable {
     public init(
         graphSnapshots: [NeptuneGraphClientTypes.GraphSnapshotSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.graphSnapshots = graphSnapshots
         self.nextToken = nextToken
     }
@@ -2191,8 +2307,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2203,6 +2318,167 @@ public struct TagResourceOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct CancelExportTaskInput: Swift.Sendable {
+    /// The unique identifier of the export task.
+    /// This member is required.
+    public var taskIdentifier: Swift.String?
+
+    public init(
+        taskIdentifier: Swift.String? = nil
+    ) {
+        self.taskIdentifier = taskIdentifier
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    public enum ExportFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case csv
+        case parquet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExportFormat] {
+            return [
+                .csv,
+                .parquet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .csv: return "CSV"
+            case .parquet: return "PARQUET"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    public enum ParquetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case columnar
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ParquetType] {
+            return [
+                .columnar
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .columnar: return "COLUMNAR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    public enum ExportTaskStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case cancelling
+        case deleted
+        case exporting
+        case failed
+        case initializing
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExportTaskStatus] {
+            return [
+                .cancelled,
+                .cancelling,
+                .deleted,
+                .exporting,
+                .failed,
+                .initializing,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .cancelling: return "CANCELLING"
+            case .deleted: return "DELETED"
+            case .exporting: return "EXPORTING"
+            case .failed: return "FAILED"
+            case .initializing: return "INITIALIZING"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelExportTaskOutput: Swift.Sendable {
+    /// The Amazon S3 URI of the cancelled export task where data will be exported to.
+    /// This member is required.
+    public var destination: Swift.String?
+    /// The format of the cancelled export task.
+    /// This member is required.
+    public var format: NeptuneGraphClientTypes.ExportFormat?
+    /// The source graph identifier of the cancelled export task.
+    /// This member is required.
+    public var graphId: Swift.String?
+    /// The KMS key identifier of the cancelled export task.
+    /// This member is required.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The parquet type of the cancelled export task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
+    /// The ARN of the IAM role that will allow the exporting of data to the destination.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The current status of the export task. The status is CANCELLING when the export task is cancelled.
+    /// This member is required.
+    public var status: NeptuneGraphClientTypes.ExportTaskStatus?
+    /// The reason that the export task has this status value.
+    public var statusReason: Swift.String?
+    /// The unique identifier of the export task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        destination: Swift.String? = nil,
+        format: NeptuneGraphClientTypes.ExportFormat? = nil,
+        graphId: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
+        roleArn: Swift.String? = nil,
+        status: NeptuneGraphClientTypes.ExportTaskStatus? = nil,
+        statusReason: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.destination = destination
+        self.format = format
+        self.graphId = graphId
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.parquetType = parquetType
+        self.roleArn = roleArn
+        self.status = status
+        self.statusReason = statusReason
+        self.taskId = taskId
+    }
+}
+
 public struct CancelImportTaskInput: Swift.Sendable {
     /// The unique identifier of the import task.
     /// This member is required.
@@ -2210,8 +2486,7 @@ public struct CancelImportTaskInput: Swift.Sendable {
 
     public init(
         taskIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskIdentifier = taskIdentifier
     }
 }
@@ -2222,13 +2497,15 @@ extension NeptuneGraphClientTypes {
         case csv
         case ntriples
         case openCypher
+        case parquet
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Format] {
             return [
                 .csv,
                 .ntriples,
-                .openCypher
+                .openCypher,
+                .parquet
             ]
         }
 
@@ -2242,6 +2519,7 @@ extension NeptuneGraphClientTypes {
             case .csv: return "CSV"
             case .ntriples: return "NTRIPLES"
             case .openCypher: return "OPEN_CYPHER"
+            case .parquet: return "PARQUET"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2254,6 +2532,7 @@ extension NeptuneGraphClientTypes {
         case analyzingData
         case cancelled
         case cancelling
+        case deleted
         case exporting
         case failed
         case importing
@@ -2268,6 +2547,7 @@ extension NeptuneGraphClientTypes {
                 .analyzingData,
                 .cancelled,
                 .cancelling,
+                .deleted,
                 .exporting,
                 .failed,
                 .importing,
@@ -2288,6 +2568,7 @@ extension NeptuneGraphClientTypes {
             case .analyzingData: return "ANALYZING_DATA"
             case .cancelled: return "CANCELLED"
             case .cancelling: return "CANCELLING"
+            case .deleted: return "DELETED"
             case .exporting: return "EXPORTING"
             case .failed: return "FAILED"
             case .importing: return "IMPORTING"
@@ -2302,10 +2583,12 @@ extension NeptuneGraphClientTypes {
 }
 
 public struct CancelImportTaskOutput: Swift.Sendable {
-    /// Specifies the format of S3 data to be imported. Valid values are CSV, which identifies the [Gremlin CSV format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-gremlin.html) or OPENCYPHER, which identies the [openCypher load format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html).
+    /// Specifies the format of S3 data to be imported. Valid values are CSV, which identifies the [Gremlin CSV format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-gremlin.html) or OPENCYPHER, which identifies the [openCypher load format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html).
     public var format: NeptuneGraphClientTypes.Format?
     /// The unique identifier of the Neptune Analytics graph.
     public var graphId: Swift.String?
+    /// The parquet type of the cancelled import task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
     /// The ARN of the IAM role that will allow access to the data that is to be imported.
     /// This member is required.
     public var roleArn: Swift.String?
@@ -2322,14 +2605,15 @@ public struct CancelImportTaskOutput: Swift.Sendable {
     public init(
         format: NeptuneGraphClientTypes.Format? = nil,
         graphId: Swift.String? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
         roleArn: Swift.String? = nil,
         source: Swift.String? = nil,
         status: NeptuneGraphClientTypes.ImportTaskStatus? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.format = format
         self.graphId = graphId
+        self.parquetType = parquetType
         self.roleArn = roleArn
         self.source = source
         self.status = status
@@ -2383,8 +2667,7 @@ extension NeptuneGraphClientTypes {
             preserveEdgeIds: Swift.Bool? = nil,
             s3ExportKmsKeyId: Swift.String? = nil,
             s3ExportPath: Swift.String? = nil
-        )
-        {
+        ) {
             self.preserveDefaultVertexLabels = preserveDefaultVertexLabels
             self.preserveEdgeIds = preserveEdgeIds
             self.s3ExportKmsKeyId = s3ExportKmsKeyId
@@ -2412,20 +2695,22 @@ public struct CreateGraphUsingImportTaskInput: Swift.Sendable {
     public var failOnError: Swift.Bool?
     /// Specifies the format of S3 data to be imported. Valid values are CSV, which identifies the [Gremlin CSV format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-gremlin.html), OPEN_CYPHER, which identifies the [openCypher load format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html), or ntriples, which identifies the [RDF n-triples](https://docs.aws.amazon.com/neptune-analytics/latest/userguide/using-rdf-data.html) format.
     public var format: NeptuneGraphClientTypes.Format?
-    /// A name for the new Neptune Analytics graph to be created. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens.
+    /// A name for the new Neptune Analytics graph to be created. The name must contain from 1 to 63 letters, numbers, or hyphens, and its first character must be a letter. It cannot end with a hyphen or contain two consecutive hyphens. Only lowercase letters are allowed.
     /// This member is required.
     public var graphName: Swift.String?
     /// Contains options for controlling the import process. For example, if the failOnError key is set to false, the import skips problem data and attempts to continue (whereas if set to true, the default, or if omitted, the import operation halts immediately when an error is encountered.
     public var importOptions: NeptuneGraphClientTypes.ImportOptions?
     /// Specifies a KMS key to use to encrypt data imported into the new graph.
     public var kmsKeyIdentifier: Swift.String?
-    /// The maximum provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Default: 1024, or the approved upper limit for your account. If both the minimum and maximum values are specified, the max of the min-provisioned-memory and max-provisioned memory is used to create the graph. If neither value is specified 128 m-NCUs are used.
+    /// The maximum provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Default: 1024, or the approved upper limit for your account. If both the minimum and maximum values are specified, the final provisioned-memory will be chosen per the actual size of your imported data. If neither value is specified, 128 m-NCUs are used.
     public var maxProvisionedMemory: Swift.Int?
-    /// The minimum provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Default: 128
+    /// The minimum provisioned memory-optimized Neptune Capacity Units (m-NCUs) to use for the graph. Default: 16
     public var minProvisionedMemory: Swift.Int?
+    /// The parquet type of the import task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
     /// Specifies whether or not the graph can be reachable over the internet. All access to graphs is IAM authenticated. (true to enable, or false to disable).
     public var publicConnectivity: Swift.Bool?
-    /// The number of replicas in other AZs to provision on the new graph after import. Default = 0, Min = 0, Max = 2. Additional charges equivalent to the m-NCUs selected for the graph apply for each replica.
+    /// The number of replicas in other AZs to provision on the new graph after import. Default = 1, Min = 0, Max = 2. Additional charges equivalent to the m-NCUs selected for the graph apply for each replica.
     public var replicaCount: Swift.Int?
     /// The ARN of the IAM role that will allow access to the data that is to be imported.
     /// This member is required.
@@ -2448,14 +2733,14 @@ public struct CreateGraphUsingImportTaskInput: Swift.Sendable {
         kmsKeyIdentifier: Swift.String? = nil,
         maxProvisionedMemory: Swift.Int? = nil,
         minProvisionedMemory: Swift.Int? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
         publicConnectivity: Swift.Bool? = nil,
         replicaCount: Swift.Int? = nil,
         roleArn: Swift.String? = nil,
         source: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vectorSearchConfiguration: NeptuneGraphClientTypes.VectorSearchConfiguration? = nil
-    )
-    {
+    ) {
         self.blankNodeHandling = blankNodeHandling
         self.deletionProtection = deletionProtection
         self.failOnError = failOnError
@@ -2465,6 +2750,7 @@ public struct CreateGraphUsingImportTaskInput: Swift.Sendable {
         self.kmsKeyIdentifier = kmsKeyIdentifier
         self.maxProvisionedMemory = maxProvisionedMemory
         self.minProvisionedMemory = minProvisionedMemory
+        self.parquetType = parquetType
         self.publicConnectivity = publicConnectivity
         self.replicaCount = replicaCount
         self.roleArn = roleArn
@@ -2481,6 +2767,8 @@ public struct CreateGraphUsingImportTaskOutput: Swift.Sendable {
     public var graphId: Swift.String?
     /// Contains options for controlling the import process. For example, if the failOnError key is set to false, the import skips problem data and attempts to continue (whereas if set to true, the default, or if omitted, the import operation halts immediately when an error is encountered.
     public var importOptions: NeptuneGraphClientTypes.ImportOptions?
+    /// The parquet type of the import task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
     /// The ARN of the IAM role that will allow access to the data that is to be imported.
     /// This member is required.
     public var roleArn: Swift.String?
@@ -2498,18 +2786,209 @@ public struct CreateGraphUsingImportTaskOutput: Swift.Sendable {
         format: NeptuneGraphClientTypes.Format? = nil,
         graphId: Swift.String? = nil,
         importOptions: NeptuneGraphClientTypes.ImportOptions? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
         roleArn: Swift.String? = nil,
         source: Swift.String? = nil,
         status: NeptuneGraphClientTypes.ImportTaskStatus? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.format = format
         self.graphId = graphId
         self.importOptions = importOptions
+        self.parquetType = parquetType
         self.roleArn = roleArn
         self.source = source
         self.status = status
+        self.taskId = taskId
+    }
+}
+
+public struct GetExportTaskInput: Swift.Sendable {
+    /// The unique identifier of the export task.
+    /// This member is required.
+    public var taskIdentifier: Swift.String?
+
+    public init(
+        taskIdentifier: Swift.String? = nil
+    ) {
+        self.taskIdentifier = taskIdentifier
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    public enum MultiValueHandlingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case pickFirst
+        case toList
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MultiValueHandlingType] {
+            return [
+                .pickFirst,
+                .toList
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .pickFirst: return "PICK_FIRST"
+            case .toList: return "TO_LIST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    /// A structure representing a property's attributes. It is a map object of outputType, sourcePropertyName and multiValueHandling.
+    public struct ExportFilterPropertyAttributes: Swift.Sendable {
+        /// Specifies how to handle properties that have multiple values. Can be either TO_LIST to export all values as a list, or PICK_FIRST to export the first value encountered. If not specified, the default value is PICK_FIRST.
+        public var multiValueHandling: NeptuneGraphClientTypes.MultiValueHandlingType?
+        /// Specifies the data type to use for the property in the exported data (e.g. "String", "Int", "Float"). If a type is not provided, the export process will determine the type. If a given property is present as multiple types (e.g. one vertex has "height" stored as a double, and another edge has it stored as a string), the type will be of Any type, otherwise, it will be the type of the property as present in vertices.
+        public var outputType: Swift.String?
+        /// The name of the property as it exists in the original graph data. If not provided, it is assumed that the key matches the desired sourcePropertyName.
+        public var sourcePropertyName: Swift.String?
+
+        public init(
+            multiValueHandling: NeptuneGraphClientTypes.MultiValueHandlingType? = .pickFirst,
+            outputType: Swift.String? = nil,
+            sourcePropertyName: Swift.String? = nil
+        ) {
+            self.multiValueHandling = multiValueHandling
+            self.outputType = outputType
+            self.sourcePropertyName = sourcePropertyName
+        }
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    /// Specifies which properties of that label should be included in the export.
+    public struct ExportFilterElement: Swift.Sendable {
+        /// Each property is defined by a key-value pair, where the key is the desired output property name (e.g. "name"), and the value is an object.
+        public var properties: [Swift.String: NeptuneGraphClientTypes.ExportFilterPropertyAttributes]?
+
+        public init(
+            properties: [Swift.String: NeptuneGraphClientTypes.ExportFilterPropertyAttributes]? = nil
+        ) {
+            self.properties = properties
+        }
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    /// This is the top-level field for specifying vertex or edge filters. If the ExportFilter is not provided, then all properties for all labels will be exported. If the ExportFilter is provided but is an empty object, then no data will be exported.
+    public struct ExportFilter: Swift.Sendable {
+        /// Used to specify filters on a per-label basis for edges. This allows you to control which edge labels and properties are included in the export.
+        public var edgeFilter: [Swift.String: NeptuneGraphClientTypes.ExportFilterElement]?
+        /// Used to specify filters on a per-label basis for vertices. This allows you to control which vertex labels and properties are included in the export.
+        public var vertexFilter: [Swift.String: NeptuneGraphClientTypes.ExportFilterElement]?
+
+        public init(
+            edgeFilter: [Swift.String: NeptuneGraphClientTypes.ExportFilterElement]? = nil,
+            vertexFilter: [Swift.String: NeptuneGraphClientTypes.ExportFilterElement]? = nil
+        ) {
+            self.edgeFilter = edgeFilter
+            self.vertexFilter = vertexFilter
+        }
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    /// Contains details about the specified export task.
+    public struct ExportTaskDetails: Swift.Sendable {
+        /// The number of exported edges.
+        public var numEdgesWritten: Swift.Int?
+        /// The number of exported vertices.
+        public var numVerticesWritten: Swift.Int?
+        /// The number of progress percentage of the export task.
+        /// This member is required.
+        public var progressPercentage: Swift.Int?
+        /// The start time of the export task.
+        /// This member is required.
+        public var startTime: Foundation.Date?
+        /// The time elapsed, in seconds, since the start time of the export task.
+        /// This member is required.
+        public var timeElapsedSeconds: Swift.Int?
+
+        public init(
+            numEdgesWritten: Swift.Int? = nil,
+            numVerticesWritten: Swift.Int? = nil,
+            progressPercentage: Swift.Int? = nil,
+            startTime: Foundation.Date? = nil,
+            timeElapsedSeconds: Swift.Int? = nil
+        ) {
+            self.numEdgesWritten = numEdgesWritten
+            self.numVerticesWritten = numVerticesWritten
+            self.progressPercentage = progressPercentage
+            self.startTime = startTime
+            self.timeElapsedSeconds = timeElapsedSeconds
+        }
+    }
+}
+
+public struct GetExportTaskOutput: Swift.Sendable {
+    /// The Amazon S3 URI of the export task where data will be exported.
+    /// This member is required.
+    public var destination: Swift.String?
+    /// The export filter of the export task.
+    public var exportFilter: NeptuneGraphClientTypes.ExportFilter?
+    /// The details of the export task.
+    public var exportTaskDetails: NeptuneGraphClientTypes.ExportTaskDetails?
+    /// The format of the export task.
+    /// This member is required.
+    public var format: NeptuneGraphClientTypes.ExportFormat?
+    /// The source graph identifier of the export task.
+    /// This member is required.
+    public var graphId: Swift.String?
+    /// The KMS key identifier of the export task.
+    /// This member is required.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The parquet type of the export task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
+    /// The ARN of the IAM role that will allow data to be exported to the destination.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The current status of the export task.
+    /// This member is required.
+    public var status: NeptuneGraphClientTypes.ExportTaskStatus?
+    /// The reason that the export task has this status value.
+    public var statusReason: Swift.String?
+    /// The unique identifier of the export task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        destination: Swift.String? = nil,
+        exportFilter: NeptuneGraphClientTypes.ExportFilter? = nil,
+        exportTaskDetails: NeptuneGraphClientTypes.ExportTaskDetails? = nil,
+        format: NeptuneGraphClientTypes.ExportFormat? = nil,
+        graphId: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
+        roleArn: Swift.String? = nil,
+        status: NeptuneGraphClientTypes.ExportTaskStatus? = nil,
+        statusReason: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.destination = destination
+        self.exportFilter = exportFilter
+        self.exportTaskDetails = exportTaskDetails
+        self.format = format
+        self.graphId = graphId
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.parquetType = parquetType
+        self.roleArn = roleArn
+        self.status = status
+        self.statusReason = statusReason
         self.taskId = taskId
     }
 }
@@ -2521,8 +3000,7 @@ public struct GetImportTaskInput: Swift.Sendable {
 
     public init(
         taskIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskIdentifier = taskIdentifier
     }
 }
@@ -2564,8 +3042,7 @@ extension NeptuneGraphClientTypes {
             statementCount: Swift.Int? = nil,
             status: Swift.String? = nil,
             timeElapsedSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dictionaryEntryCount = dictionaryEntryCount
             self.errorCount = errorCount
             self.errorDetails = errorDetails
@@ -2579,9 +3056,9 @@ extension NeptuneGraphClientTypes {
 }
 
 public struct GetImportTaskOutput: Swift.Sendable {
-    /// The number of the current attempt to execute the import task.
+    /// The number of the current attempts to execute the import task.
     public var attemptNumber: Swift.Int?
-    /// Specifies the format of S3 data to be imported. Valid values are CSV, which identifies the [Gremlin CSV format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-gremlin.html) or OPENCYPHER, which identies the [openCypher load format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html).
+    /// Specifies the format of S3 data to be imported. Valid values are CSV, which identifies the [Gremlin CSV format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-gremlin.html) or OPENCYPHER, which identifies the [openCypher load format](https://docs.aws.amazon.com/neptune/latest/userguide/bulk-load-tutorial-format-opencypher.html).
     public var format: NeptuneGraphClientTypes.Format?
     /// The unique identifier of the Neptune Analytics graph.
     public var graphId: Swift.String?
@@ -2589,6 +3066,8 @@ public struct GetImportTaskOutput: Swift.Sendable {
     public var importOptions: NeptuneGraphClientTypes.ImportOptions?
     /// Contains details about the specified import task.
     public var importTaskDetails: NeptuneGraphClientTypes.ImportTaskDetails?
+    /// The parquet type of the import task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
     /// The ARN of the IAM role that will allow access to the data that is to be imported.
     /// This member is required.
     public var roleArn: Swift.String?
@@ -2630,18 +3109,19 @@ public struct GetImportTaskOutput: Swift.Sendable {
         graphId: Swift.String? = nil,
         importOptions: NeptuneGraphClientTypes.ImportOptions? = nil,
         importTaskDetails: NeptuneGraphClientTypes.ImportTaskDetails? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
         roleArn: Swift.String? = nil,
         source: Swift.String? = nil,
         status: NeptuneGraphClientTypes.ImportTaskStatus? = nil,
         statusReason: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attemptNumber = attemptNumber
         self.format = format
         self.graphId = graphId
         self.importOptions = importOptions
         self.importTaskDetails = importTaskDetails
+        self.parquetType = parquetType
         self.roleArn = roleArn
         self.source = source
         self.status = status
@@ -2650,17 +3130,109 @@ public struct GetImportTaskOutput: Swift.Sendable {
     }
 }
 
+public struct ListExportTasksInput: Swift.Sendable {
+    /// The unique identifier of the Neptune Analytics graph.
+    public var graphIdentifier: Swift.String?
+    /// The maximum number of export tasks to return.
+    public var maxResults: Swift.Int?
+    /// Pagination token used to paginate input.
+    public var nextToken: Swift.String?
+
+    public init(
+        graphIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.graphIdentifier = graphIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension NeptuneGraphClientTypes {
+
+    /// Provides details about an export task.
+    public struct ExportTaskSummary: Swift.Sendable {
+        /// The Amazon S3 URI of the export task where data will be exported to.
+        /// This member is required.
+        public var destination: Swift.String?
+        /// The format of the export task.
+        /// This member is required.
+        public var format: NeptuneGraphClientTypes.ExportFormat?
+        /// The source graph identifier of the export task.
+        /// This member is required.
+        public var graphId: Swift.String?
+        /// The KMS key identifier of the export task.
+        /// This member is required.
+        public var kmsKeyIdentifier: Swift.String?
+        /// The parquet type of the export task.
+        public var parquetType: NeptuneGraphClientTypes.ParquetType?
+        /// The ARN of the IAM role that will allow the data to be exported to the destination.
+        /// This member is required.
+        public var roleArn: Swift.String?
+        /// The current status of the export task.
+        /// This member is required.
+        public var status: NeptuneGraphClientTypes.ExportTaskStatus?
+        /// The reason that the export task has this status value.
+        public var statusReason: Swift.String?
+        /// The unique identifier of the export task.
+        /// This member is required.
+        public var taskId: Swift.String?
+
+        public init(
+            destination: Swift.String? = nil,
+            format: NeptuneGraphClientTypes.ExportFormat? = nil,
+            graphId: Swift.String? = nil,
+            kmsKeyIdentifier: Swift.String? = nil,
+            parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
+            roleArn: Swift.String? = nil,
+            status: NeptuneGraphClientTypes.ExportTaskStatus? = nil,
+            statusReason: Swift.String? = nil,
+            taskId: Swift.String? = nil
+        ) {
+            self.destination = destination
+            self.format = format
+            self.graphId = graphId
+            self.kmsKeyIdentifier = kmsKeyIdentifier
+            self.parquetType = parquetType
+            self.roleArn = roleArn
+            self.status = status
+            self.statusReason = statusReason
+            self.taskId = taskId
+        }
+    }
+}
+
+public struct ListExportTasksOutput: Swift.Sendable {
+    /// Pagination token used to paginate output.
+    public var nextToken: Swift.String?
+    /// The requested list of export tasks.
+    /// This member is required.
+    public var tasks: [NeptuneGraphClientTypes.ExportTaskSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        tasks: [NeptuneGraphClientTypes.ExportTaskSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.tasks = tasks
+    }
+}
+
 public struct ListImportTasksInput: Swift.Sendable {
+    /// The unique identifier of the Neptune Analytics graph. When provided, the service returns only import tasks associated with this graph. If not specified, the service returns all import tasks.
+    public var graphIdentifier: Swift.String?
     /// The total number of records to return in the command's output. If the total number of records available is more than the value specified, nextToken is provided in the command's output. To resume pagination, provide the nextToken output value in the nextToken argument of a subsequent command. Do not use the nextToken response element directly outside of the Amazon CLI.
     public var maxResults: Swift.Int?
     /// Pagination token used to paginate output. When this value is provided as input, the service returns results from where the previous response left off. When this value is present in output, it indicates that there are more results to retrieve.
     public var nextToken: Swift.String?
 
     public init(
+        graphIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.graphIdentifier = graphIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2674,6 +3246,8 @@ extension NeptuneGraphClientTypes {
         public var format: NeptuneGraphClientTypes.Format?
         /// The unique identifier of the Neptune Analytics graph.
         public var graphId: Swift.String?
+        /// The parquet type of the import task.
+        public var parquetType: NeptuneGraphClientTypes.ParquetType?
         /// The ARN of the IAM role that will allow access to the data that is to be imported.
         /// This member is required.
         public var roleArn: Swift.String?
@@ -2690,14 +3264,15 @@ extension NeptuneGraphClientTypes {
         public init(
             format: NeptuneGraphClientTypes.Format? = nil,
             graphId: Swift.String? = nil,
+            parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
             roleArn: Swift.String? = nil,
             source: Swift.String? = nil,
             status: NeptuneGraphClientTypes.ImportTaskStatus? = nil,
             taskId: Swift.String? = nil
-        )
-        {
+        ) {
             self.format = format
             self.graphId = graphId
+            self.parquetType = parquetType
             self.roleArn = roleArn
             self.source = source
             self.status = status
@@ -2716,10 +3291,107 @@ public struct ListImportTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tasks: [NeptuneGraphClientTypes.ImportTaskSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tasks = tasks
+    }
+}
+
+public struct StartExportTaskInput: Swift.Sendable {
+    /// The Amazon S3 URI where data will be exported to.
+    /// This member is required.
+    public var destination: Swift.String?
+    /// The export filter of the export task.
+    public var exportFilter: NeptuneGraphClientTypes.ExportFilter?
+    /// The format of the export task.
+    /// This member is required.
+    public var format: NeptuneGraphClientTypes.ExportFormat?
+    /// The source graph identifier of the export task.
+    /// This member is required.
+    public var graphIdentifier: Swift.String?
+    /// The KMS key identifier of the export task.
+    /// This member is required.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The parquet type of the export task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
+    /// The ARN of the IAM role that will allow data to be exported to the destination.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// Tags to be applied to the export task.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        destination: Swift.String? = nil,
+        exportFilter: NeptuneGraphClientTypes.ExportFilter? = nil,
+        format: NeptuneGraphClientTypes.ExportFormat? = nil,
+        graphIdentifier: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
+        roleArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.destination = destination
+        self.exportFilter = exportFilter
+        self.format = format
+        self.graphIdentifier = graphIdentifier
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.parquetType = parquetType
+        self.roleArn = roleArn
+        self.tags = tags
+    }
+}
+
+public struct StartExportTaskOutput: Swift.Sendable {
+    /// The Amazon S3 URI of the export task where data will be exported to.
+    /// This member is required.
+    public var destination: Swift.String?
+    /// The export filter of the export task.
+    public var exportFilter: NeptuneGraphClientTypes.ExportFilter?
+    /// The format of the export task.
+    /// This member is required.
+    public var format: NeptuneGraphClientTypes.ExportFormat?
+    /// The source graph identifier of the export task.
+    /// This member is required.
+    public var graphId: Swift.String?
+    /// The KMS key identifier of the export task.
+    /// This member is required.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The parquet type of the export task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
+    /// The ARN of the IAM role that will allow data to be exported to the destination.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The current status of the export task.
+    /// This member is required.
+    public var status: NeptuneGraphClientTypes.ExportTaskStatus?
+    /// The reason that the export task has this status value.
+    public var statusReason: Swift.String?
+    /// The unique identifier of the export task.
+    /// This member is required.
+    public var taskId: Swift.String?
+
+    public init(
+        destination: Swift.String? = nil,
+        exportFilter: NeptuneGraphClientTypes.ExportFilter? = nil,
+        format: NeptuneGraphClientTypes.ExportFormat? = nil,
+        graphId: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
+        roleArn: Swift.String? = nil,
+        status: NeptuneGraphClientTypes.ExportTaskStatus? = nil,
+        statusReason: Swift.String? = nil,
+        taskId: Swift.String? = nil
+    ) {
+        self.destination = destination
+        self.exportFilter = exportFilter
+        self.format = format
+        self.graphId = graphId
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.parquetType = parquetType
+        self.roleArn = roleArn
+        self.status = status
+        self.statusReason = statusReason
+        self.taskId = taskId
     }
 }
 
@@ -2728,13 +3400,15 @@ public struct StartImportTaskInput: Swift.Sendable {
     public var blankNodeHandling: NeptuneGraphClientTypes.BlankNodeHandling?
     /// If set to true, the task halts when an import error is encountered. If set to false, the task skips the data that caused the error and continues if possible.
     public var failOnError: Swift.Bool?
-    /// Specifies the format of Amazon S3 data to be imported. Valid values are CSV, which identifies the Gremlin CSV format or OPENCYPHER, which identies the openCypher load format.
+    /// Specifies the format of Amazon S3 data to be imported. Valid values are CSV, which identifies the Gremlin CSV format or OPENCYPHER, which identifies the openCypher load format.
     public var format: NeptuneGraphClientTypes.Format?
     /// The unique identifier of the Neptune Analytics graph.
     /// This member is required.
     public var graphIdentifier: Swift.String?
     /// Options for how to perform an import.
     public var importOptions: NeptuneGraphClientTypes.ImportOptions?
+    /// The parquet type of the import task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
     /// The ARN of the IAM role that will allow access to the data that is to be imported.
     /// This member is required.
     public var roleArn: Swift.String?
@@ -2748,27 +3422,30 @@ public struct StartImportTaskInput: Swift.Sendable {
         format: NeptuneGraphClientTypes.Format? = nil,
         graphIdentifier: Swift.String? = nil,
         importOptions: NeptuneGraphClientTypes.ImportOptions? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
         roleArn: Swift.String? = nil,
         source: Swift.String? = nil
-    )
-    {
+    ) {
         self.blankNodeHandling = blankNodeHandling
         self.failOnError = failOnError
         self.format = format
         self.graphIdentifier = graphIdentifier
         self.importOptions = importOptions
+        self.parquetType = parquetType
         self.roleArn = roleArn
         self.source = source
     }
 }
 
 public struct StartImportTaskOutput: Swift.Sendable {
-    /// Specifies the format of Amazon S3 data to be imported. Valid values are CSV, which identifies the Gremlin CSV format or OPENCYPHER, which identies the openCypher load format.
+    /// Specifies the format of Amazon S3 data to be imported. Valid values are CSV, which identifies the Gremlin CSV format or OPENCYPHER, which identifies the openCypher load format.
     public var format: NeptuneGraphClientTypes.Format?
     /// The unique identifier of the Neptune Analytics graph.
     public var graphId: Swift.String?
     /// Options for how to perform an import.
     public var importOptions: NeptuneGraphClientTypes.ImportOptions?
+    /// The parquet type of the import task.
+    public var parquetType: NeptuneGraphClientTypes.ParquetType?
     /// The ARN of the IAM role that will allow access to the data that is to be imported.
     /// This member is required.
     public var roleArn: Swift.String?
@@ -2786,15 +3463,16 @@ public struct StartImportTaskOutput: Swift.Sendable {
         format: NeptuneGraphClientTypes.Format? = nil,
         graphId: Swift.String? = nil,
         importOptions: NeptuneGraphClientTypes.ImportOptions? = nil,
+        parquetType: NeptuneGraphClientTypes.ParquetType? = nil,
         roleArn: Swift.String? = nil,
         source: Swift.String? = nil,
         status: NeptuneGraphClientTypes.ImportTaskStatus? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.format = format
         self.graphId = graphId
         self.importOptions = importOptions
+        self.parquetType = parquetType
         self.roleArn = roleArn
         self.source = source
         self.status = status
@@ -2813,8 +3491,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2823,6 +3500,16 @@ public struct UntagResourceInput: Swift.Sendable {
 public struct UntagResourceOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension CancelExportTaskInput {
+
+    static func urlPathProvider(_ value: CancelExportTaskInput) -> Swift.String? {
+        guard let taskIdentifier = value.taskIdentifier else {
+            return nil
+        }
+        return "/exporttasks/\(taskIdentifier.urlPercentEncoding())"
+    }
 }
 
 extension CancelImportTaskInput {
@@ -2952,6 +3639,16 @@ extension ExecuteQueryInput {
     }
 }
 
+extension GetExportTaskInput {
+
+    static func urlPathProvider(_ value: GetExportTaskInput) -> Swift.String? {
+        guard let taskIdentifier = value.taskIdentifier else {
+            return nil
+        }
+        return "/exporttasks/\(taskIdentifier.urlPercentEncoding())"
+    }
+}
+
 extension GetGraphInput {
 
     static func urlPathProvider(_ value: GetGraphInput) -> Swift.String? {
@@ -3046,6 +3743,33 @@ extension GetQueryInput {
     }
 }
 
+extension ListExportTasksInput {
+
+    static func urlPathProvider(_ value: ListExportTasksInput) -> Swift.String? {
+        return "/exporttasks"
+    }
+}
+
+extension ListExportTasksInput {
+
+    static func queryItemProvider(_ value: ListExportTasksInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let graphIdentifier = value.graphIdentifier {
+            let graphIdentifierQueryItem = Smithy.URIQueryItem(name: "graphIdentifier".urlPercentEncoding(), value: Swift.String(graphIdentifier).urlPercentEncoding())
+            items.append(graphIdentifierQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListGraphsInput {
 
     static func urlPathProvider(_ value: ListGraphsInput) -> Swift.String? {
@@ -3114,6 +3838,10 @@ extension ListImportTasksInput {
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
+        }
+        if let graphIdentifier = value.graphIdentifier {
+            let graphIdentifierQueryItem = Smithy.URIQueryItem(name: "graphIdentifier".urlPercentEncoding(), value: Swift.String(graphIdentifier).urlPercentEncoding())
+            items.append(graphIdentifierQueryItem)
         }
         return items
     }
@@ -3211,6 +3939,23 @@ extension RestoreGraphFromSnapshotInput {
     }
 }
 
+extension StartExportTaskInput {
+
+    static func urlPathProvider(_ value: StartExportTaskInput) -> Swift.String? {
+        return "/exporttasks"
+    }
+}
+
+extension StartGraphInput {
+
+    static func urlPathProvider(_ value: StartGraphInput) -> Swift.String? {
+        guard let graphIdentifier = value.graphIdentifier else {
+            return nil
+        }
+        return "/graphs/\(graphIdentifier.urlPercentEncoding())/start"
+    }
+}
+
 extension StartImportTaskInput {
 
     static func urlPathProvider(_ value: StartImportTaskInput) -> Swift.String? {
@@ -3218,6 +3963,16 @@ extension StartImportTaskInput {
             return nil
         }
         return "/graphs/\(graphIdentifier.urlPercentEncoding())/importtasks"
+    }
+}
+
+extension StopGraphInput {
+
+    static func urlPathProvider(_ value: StopGraphInput) -> Swift.String? {
+        guard let graphIdentifier = value.graphIdentifier else {
+            return nil
+        }
+        return "/graphs/\(graphIdentifier.urlPercentEncoding())/stop"
     }
 }
 
@@ -3305,6 +4060,7 @@ extension CreateGraphUsingImportTaskInput {
         try writer["kmsKeyIdentifier"].write(value.kmsKeyIdentifier)
         try writer["maxProvisionedMemory"].write(value.maxProvisionedMemory)
         try writer["minProvisionedMemory"].write(value.minProvisionedMemory)
+        try writer["parquetType"].write(value.parquetType)
         try writer["publicConnectivity"].write(value.publicConnectivity)
         try writer["replicaCount"].write(value.replicaCount)
         try writer["roleArn"].write(value.roleArn)
@@ -3358,6 +4114,21 @@ extension RestoreGraphFromSnapshotInput {
     }
 }
 
+extension StartExportTaskInput {
+
+    static func write(value: StartExportTaskInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination)
+        try writer["exportFilter"].write(value.exportFilter, with: NeptuneGraphClientTypes.ExportFilter.write(value:to:))
+        try writer["format"].write(value.format)
+        try writer["graphIdentifier"].write(value.graphIdentifier)
+        try writer["kmsKeyIdentifier"].write(value.kmsKeyIdentifier)
+        try writer["parquetType"].write(value.parquetType)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension StartImportTaskInput {
 
     static func write(value: StartImportTaskInput?, to writer: SmithyJSON.Writer) throws {
@@ -3366,6 +4137,7 @@ extension StartImportTaskInput {
         try writer["failOnError"].write(value.failOnError)
         try writer["format"].write(value.format)
         try writer["importOptions"].write(value.importOptions, with: NeptuneGraphClientTypes.ImportOptions.write(value:to:))
+        try writer["parquetType"].write(value.parquetType)
         try writer["roleArn"].write(value.roleArn)
         try writer["source"].write(value.source)
     }
@@ -3389,6 +4161,26 @@ extension UpdateGraphInput {
     }
 }
 
+extension CancelExportTaskOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelExportTaskOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelExportTaskOutput()
+        value.destination = try reader["destination"].readIfPresent() ?? ""
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.graphId = try reader["graphId"].readIfPresent() ?? ""
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent() ?? ""
+        value.parquetType = try reader["parquetType"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CancelImportTaskOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelImportTaskOutput {
@@ -3398,6 +4190,7 @@ extension CancelImportTaskOutput {
         var value = CancelImportTaskOutput()
         value.format = try reader["format"].readIfPresent()
         value.graphId = try reader["graphId"].readIfPresent()
+        value.parquetType = try reader["parquetType"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         value.source = try reader["source"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -3467,6 +4260,7 @@ extension CreateGraphUsingImportTaskOutput {
         value.format = try reader["format"].readIfPresent()
         value.graphId = try reader["graphId"].readIfPresent()
         value.importOptions = try reader["importOptions"].readIfPresent(with: NeptuneGraphClientTypes.ImportOptions.read(from:))
+        value.parquetType = try reader["parquetType"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         value.source = try reader["source"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -3565,6 +4359,28 @@ extension ExecuteQueryOutput {
     }
 }
 
+extension GetExportTaskOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetExportTaskOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetExportTaskOutput()
+        value.destination = try reader["destination"].readIfPresent() ?? ""
+        value.exportFilter = try reader["exportFilter"].readIfPresent(with: NeptuneGraphClientTypes.ExportFilter.read(from:))
+        value.exportTaskDetails = try reader["exportTaskDetails"].readIfPresent(with: NeptuneGraphClientTypes.ExportTaskDetails.read(from:))
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.graphId = try reader["graphId"].readIfPresent() ?? ""
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent() ?? ""
+        value.parquetType = try reader["parquetType"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension GetGraphOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetGraphOutput {
@@ -3635,6 +4451,7 @@ extension GetImportTaskOutput {
         value.graphId = try reader["graphId"].readIfPresent()
         value.importOptions = try reader["importOptions"].readIfPresent(with: NeptuneGraphClientTypes.ImportOptions.read(from:))
         value.importTaskDetails = try reader["importTaskDetails"].readIfPresent(with: NeptuneGraphClientTypes.ImportTaskDetails.read(from:))
+        value.parquetType = try reader["parquetType"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         value.source = try reader["source"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -3671,6 +4488,19 @@ extension GetQueryOutput {
         value.queryString = try reader["queryString"].readIfPresent()
         value.state = try reader["state"].readIfPresent()
         value.waited = try reader["waited"].readIfPresent()
+        return value
+    }
+}
+
+extension ListExportTasksOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListExportTasksOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListExportTasksOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.tasks = try reader["tasks"].readListIfPresent(memberReadingClosure: NeptuneGraphClientTypes.ExportTaskSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -3803,6 +4633,53 @@ extension RestoreGraphFromSnapshotOutput {
     }
 }
 
+extension StartExportTaskOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartExportTaskOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartExportTaskOutput()
+        value.destination = try reader["destination"].readIfPresent() ?? ""
+        value.exportFilter = try reader["exportFilter"].readIfPresent(with: NeptuneGraphClientTypes.ExportFilter.read(from:))
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.graphId = try reader["graphId"].readIfPresent() ?? ""
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent() ?? ""
+        value.parquetType = try reader["parquetType"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension StartGraphOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartGraphOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartGraphOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.buildNumber = try reader["buildNumber"].readIfPresent()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.provisionedMemory = try reader["provisionedMemory"].readIfPresent()
+        value.publicConnectivity = try reader["publicConnectivity"].readIfPresent()
+        value.replicaCount = try reader["replicaCount"].readIfPresent()
+        value.sourceSnapshotId = try reader["sourceSnapshotId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.vectorSearchConfiguration = try reader["vectorSearchConfiguration"].readIfPresent(with: NeptuneGraphClientTypes.VectorSearchConfiguration.read(from:))
+        return value
+    }
+}
+
 extension StartImportTaskOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartImportTaskOutput {
@@ -3813,10 +4690,37 @@ extension StartImportTaskOutput {
         value.format = try reader["format"].readIfPresent()
         value.graphId = try reader["graphId"].readIfPresent()
         value.importOptions = try reader["importOptions"].readIfPresent(with: NeptuneGraphClientTypes.ImportOptions.read(from:))
+        value.parquetType = try reader["parquetType"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         value.source = try reader["source"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension StopGraphOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopGraphOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StopGraphOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.buildNumber = try reader["buildNumber"].readIfPresent()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.provisionedMemory = try reader["provisionedMemory"].readIfPresent()
+        value.publicConnectivity = try reader["publicConnectivity"].readIfPresent()
+        value.replicaCount = try reader["replicaCount"].readIfPresent()
+        value.sourceSnapshotId = try reader["sourceSnapshotId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.vectorSearchConfiguration = try reader["vectorSearchConfiguration"].readIfPresent(with: NeptuneGraphClientTypes.VectorSearchConfiguration.read(from:))
         return value
     }
 }
@@ -3861,12 +4765,30 @@ extension UpdateGraphOutput {
     }
 }
 
+enum CancelExportTaskOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CancelImportTaskOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3884,7 +4806,7 @@ enum CancelQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3902,7 +4824,7 @@ enum CreateGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3920,7 +4842,7 @@ enum CreateGraphSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3939,7 +4861,7 @@ enum CreateGraphUsingImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3957,7 +4879,7 @@ enum CreatePrivateGraphEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3976,7 +4898,7 @@ enum DeleteGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3994,7 +4916,7 @@ enum DeleteGraphSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4012,7 +4934,7 @@ enum DeletePrivateGraphEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4030,7 +4952,7 @@ enum ExecuteQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4044,12 +4966,29 @@ enum ExecuteQueryOutputError {
     }
 }
 
+enum GetExportTaskOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetGraphOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4066,7 +5005,7 @@ enum GetGraphSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4083,7 +5022,7 @@ enum GetGraphSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4101,7 +5040,7 @@ enum GetImportTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4118,7 +5057,7 @@ enum GetPrivateGraphEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4135,10 +5074,27 @@ enum GetQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListExportTasksOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -4153,7 +5109,7 @@ enum ListGraphsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4169,7 +5125,7 @@ enum ListGraphSnapshotsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4186,7 +5142,7 @@ enum ListImportTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4203,7 +5159,7 @@ enum ListPrivateGraphEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4220,7 +5176,7 @@ enum ListQueriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4237,7 +5193,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4254,7 +5210,7 @@ enum ResetGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4272,7 +5228,7 @@ enum RestoreGraphFromSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4286,12 +5242,66 @@ enum RestoreGraphFromSnapshotOutputError {
     }
 }
 
+enum StartExportTaskOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartGraphOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartImportTaskOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopGraphOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4309,7 +5319,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4326,7 +5336,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4343,7 +5353,7 @@ enum UpdateGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4356,9 +5366,36 @@ enum UpdateGraphOutputError {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4371,7 +5408,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4384,7 +5421,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4396,36 +5433,9 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4438,7 +5448,7 @@ extension AccessDeniedException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4455,7 +5465,7 @@ extension ServiceQuotaExceededException {
 
 extension UnprocessableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnprocessableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnprocessableException {
         let reader = baseError.errorBodyReader
         var value = UnprocessableException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4467,17 +5477,154 @@ extension UnprocessableException {
     }
 }
 
-extension NeptuneGraphClientTypes.VectorSearchConfiguration {
+extension NeptuneGraphClientTypes.EdgeStructure {
 
-    static func write(value: NeptuneGraphClientTypes.VectorSearchConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.EdgeStructure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.EdgeStructure()
+        value.count = try reader["count"].readIfPresent()
+        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.ExportFilter {
+
+    static func write(value: NeptuneGraphClientTypes.ExportFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["dimension"].write(value.dimension)
+        try writer["edgeFilter"].writeMap(value.edgeFilter, valueWritingClosure: NeptuneGraphClientTypes.ExportFilterElement.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["vertexFilter"].writeMap(value.vertexFilter, valueWritingClosure: NeptuneGraphClientTypes.ExportFilterElement.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.VectorSearchConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ExportFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.VectorSearchConfiguration()
-        value.dimension = try reader["dimension"].readIfPresent() ?? 0
+        var value = NeptuneGraphClientTypes.ExportFilter()
+        value.vertexFilter = try reader["vertexFilter"].readMapIfPresent(valueReadingClosure: NeptuneGraphClientTypes.ExportFilterElement.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.edgeFilter = try reader["edgeFilter"].readMapIfPresent(valueReadingClosure: NeptuneGraphClientTypes.ExportFilterElement.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.ExportFilterElement {
+
+    static func write(value: NeptuneGraphClientTypes.ExportFilterElement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["properties"].writeMap(value.properties, valueWritingClosure: NeptuneGraphClientTypes.ExportFilterPropertyAttributes.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ExportFilterElement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.ExportFilterElement()
+        value.properties = try reader["properties"].readMapIfPresent(valueReadingClosure: NeptuneGraphClientTypes.ExportFilterPropertyAttributes.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.ExportFilterPropertyAttributes {
+
+    static func write(value: NeptuneGraphClientTypes.ExportFilterPropertyAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["multiValueHandling"].write(value.multiValueHandling)
+        try writer["outputType"].write(value.outputType)
+        try writer["sourcePropertyName"].write(value.sourcePropertyName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ExportFilterPropertyAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.ExportFilterPropertyAttributes()
+        value.outputType = try reader["outputType"].readIfPresent()
+        value.sourcePropertyName = try reader["sourcePropertyName"].readIfPresent()
+        value.multiValueHandling = try reader["multiValueHandling"].readIfPresent() ?? NeptuneGraphClientTypes.MultiValueHandlingType.pickFirst
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.ExportTaskDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ExportTaskDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.ExportTaskDetails()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.timeElapsedSeconds = try reader["timeElapsedSeconds"].readIfPresent() ?? 0
+        value.progressPercentage = try reader["progressPercentage"].readIfPresent() ?? 0
+        value.numVerticesWritten = try reader["numVerticesWritten"].readIfPresent()
+        value.numEdgesWritten = try reader["numEdgesWritten"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.ExportTaskSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ExportTaskSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.ExportTaskSummary()
+        value.graphId = try reader["graphId"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.destination = try reader["destination"].readIfPresent() ?? ""
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent() ?? ""
+        value.parquetType = try reader["parquetType"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.GraphDataSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.GraphDataSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.GraphDataSummary()
+        value.numNodes = try reader["numNodes"].readIfPresent()
+        value.numEdges = try reader["numEdges"].readIfPresent()
+        value.numNodeLabels = try reader["numNodeLabels"].readIfPresent()
+        value.numEdgeLabels = try reader["numEdgeLabels"].readIfPresent()
+        value.nodeLabels = try reader["nodeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.edgeLabels = try reader["edgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.numNodeProperties = try reader["numNodeProperties"].readIfPresent()
+        value.numEdgeProperties = try reader["numEdgeProperties"].readIfPresent()
+        value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.totalNodePropertyValues = try reader["totalNodePropertyValues"].readIfPresent()
+        value.totalEdgePropertyValues = try reader["totalEdgePropertyValues"].readIfPresent()
+        value.nodeStructures = try reader["nodeStructures"].readListIfPresent(memberReadingClosure: NeptuneGraphClientTypes.NodeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.edgeStructures = try reader["edgeStructures"].readListIfPresent(memberReadingClosure: NeptuneGraphClientTypes.EdgeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.GraphSnapshotSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.GraphSnapshotSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.GraphSnapshotSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.sourceGraphId = try reader["sourceGraphId"].readIfPresent()
+        value.snapshotCreateTime = try reader["snapshotCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.GraphSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.GraphSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.GraphSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent()
+        value.provisionedMemory = try reader["provisionedMemory"].readIfPresent()
+        value.publicConnectivity = try reader["publicConnectivity"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent()
+        value.replicaCount = try reader["replicaCount"].readIfPresent()
+        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent()
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent()
         return value
     }
 }
@@ -4506,6 +5653,39 @@ extension NeptuneGraphClientTypes.ImportOptions {
     }
 }
 
+extension NeptuneGraphClientTypes.ImportTaskDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ImportTaskDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.ImportTaskDetails()
+        value.status = try reader["status"].readIfPresent() ?? ""
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.timeElapsedSeconds = try reader["timeElapsedSeconds"].readIfPresent() ?? 0
+        value.progressPercentage = try reader["progressPercentage"].readIfPresent() ?? 0
+        value.errorCount = try reader["errorCount"].readIfPresent() ?? 0
+        value.errorDetails = try reader["errorDetails"].readIfPresent()
+        value.statementCount = try reader["statementCount"].readIfPresent() ?? 0
+        value.dictionaryEntryCount = try reader["dictionaryEntryCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.ImportTaskSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ImportTaskSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.ImportTaskSummary()
+        value.graphId = try reader["graphId"].readIfPresent()
+        value.taskId = try reader["taskId"].readIfPresent() ?? ""
+        value.source = try reader["source"].readIfPresent() ?? ""
+        value.format = try reader["format"].readIfPresent()
+        value.parquetType = try reader["parquetType"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension NeptuneGraphClientTypes.NeptuneImportOptions {
 
     static func write(value: NeptuneGraphClientTypes.NeptuneImportOptions?, to writer: SmithyJSON.Writer) throws {
@@ -4527,40 +5707,6 @@ extension NeptuneGraphClientTypes.NeptuneImportOptions {
     }
 }
 
-extension NeptuneGraphClientTypes.GraphDataSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.GraphDataSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.GraphDataSummary()
-        value.numNodes = try reader["numNodes"].readIfPresent()
-        value.numEdges = try reader["numEdges"].readIfPresent()
-        value.numNodeLabels = try reader["numNodeLabels"].readIfPresent()
-        value.numEdgeLabels = try reader["numEdgeLabels"].readIfPresent()
-        value.nodeLabels = try reader["nodeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.edgeLabels = try reader["edgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.numNodeProperties = try reader["numNodeProperties"].readIfPresent()
-        value.numEdgeProperties = try reader["numEdgeProperties"].readIfPresent()
-        value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.totalNodePropertyValues = try reader["totalNodePropertyValues"].readIfPresent()
-        value.totalEdgePropertyValues = try reader["totalEdgePropertyValues"].readIfPresent()
-        value.nodeStructures = try reader["nodeStructures"].readListIfPresent(memberReadingClosure: NeptuneGraphClientTypes.NodeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.edgeStructures = try reader["edgeStructures"].readListIfPresent(memberReadingClosure: NeptuneGraphClientTypes.EdgeStructure.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NeptuneGraphClientTypes.EdgeStructure {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.EdgeStructure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.EdgeStructure()
-        value.count = try reader["count"].readIfPresent()
-        value.edgeProperties = try reader["edgeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension NeptuneGraphClientTypes.NodeStructure {
 
     static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.NodeStructure {
@@ -4569,73 +5715,6 @@ extension NeptuneGraphClientTypes.NodeStructure {
         value.count = try reader["count"].readIfPresent()
         value.nodeProperties = try reader["nodeProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.distinctOutgoingEdgeLabels = try reader["distinctOutgoingEdgeLabels"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension NeptuneGraphClientTypes.ImportTaskDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ImportTaskDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.ImportTaskDetails()
-        value.status = try reader["status"].readIfPresent() ?? ""
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.timeElapsedSeconds = try reader["timeElapsedSeconds"].readIfPresent() ?? 0
-        value.progressPercentage = try reader["progressPercentage"].readIfPresent() ?? 0
-        value.errorCount = try reader["errorCount"].readIfPresent() ?? 0
-        value.errorDetails = try reader["errorDetails"].readIfPresent()
-        value.statementCount = try reader["statementCount"].readIfPresent() ?? 0
-        value.dictionaryEntryCount = try reader["dictionaryEntryCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension NeptuneGraphClientTypes.GraphSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.GraphSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.GraphSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent()
-        value.provisionedMemory = try reader["provisionedMemory"].readIfPresent()
-        value.publicConnectivity = try reader["publicConnectivity"].readIfPresent()
-        value.endpoint = try reader["endpoint"].readIfPresent()
-        value.replicaCount = try reader["replicaCount"].readIfPresent()
-        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent()
-        value.deletionProtection = try reader["deletionProtection"].readIfPresent()
-        return value
-    }
-}
-
-extension NeptuneGraphClientTypes.GraphSnapshotSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.GraphSnapshotSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.GraphSnapshotSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.sourceGraphId = try reader["sourceGraphId"].readIfPresent()
-        value.snapshotCreateTime = try reader["snapshotCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.kmsKeyIdentifier = try reader["kmsKeyIdentifier"].readIfPresent()
-        return value
-    }
-}
-
-extension NeptuneGraphClientTypes.ImportTaskSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.ImportTaskSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = NeptuneGraphClientTypes.ImportTaskSummary()
-        value.graphId = try reader["graphId"].readIfPresent()
-        value.taskId = try reader["taskId"].readIfPresent() ?? ""
-        value.source = try reader["source"].readIfPresent() ?? ""
-        value.format = try reader["format"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -4663,6 +5742,21 @@ extension NeptuneGraphClientTypes.QuerySummary {
         value.waited = try reader["waited"].readIfPresent()
         value.elapsed = try reader["elapsed"].readIfPresent()
         value.state = try reader["state"].readIfPresent()
+        return value
+    }
+}
+
+extension NeptuneGraphClientTypes.VectorSearchConfiguration {
+
+    static func write(value: NeptuneGraphClientTypes.VectorSearchConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dimension"].write(value.dimension)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> NeptuneGraphClientTypes.VectorSearchConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = NeptuneGraphClientTypes.VectorSearchConfiguration()
+        value.dimension = try reader["dimension"].readIfPresent() ?? 0
         return value
     }
 }

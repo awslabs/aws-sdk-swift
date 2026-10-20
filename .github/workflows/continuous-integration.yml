@@ -1,14 +1,26 @@
 name: CI
 
 on:
+  push:
+    branches: [ main ]
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 env:
   AWS_SWIFT_SDK_USE_LOCAL_DEPS: 1
+  AWS_SWIFT_SDK_USE_PRERELEASE_CRT: 1
+  # Keep the Gradle user home inside the workspace so that it resolves identically
+  # for Gradle and for setup-gradle's cache.  In container jobs the runner sets
+  # HOME=/github/home, but the JVM derives user.home from the passwd entry (/root),
+  # so the default ~/.gradle refers to two different directories.
+  GRADLE_USER_HOME: ${{ github.workspace }}/.gradle-home
 
 jobs:
-  apple:
+  apple-ci:
+    if: github.repository == 'awslabs/aws-sdk-swift' || github.event_name == 'pull_request'
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -16,104 +28,74 @@ jobs:
         # This matrix runs tests on iOS sim & Mac, on oldest & newest supported Xcodes
         runner:
           - macos-14
-          - macos-15
+          - xcode-27
         xcode:
-          - Xcode_15.2
           - Xcode_16.1
+          - Xcode_27.0
         destination:
-          - 'platform=iOS Simulator,OS=17.2,name=iPhone 15'
           - 'platform=iOS Simulator,OS=18.1,name=iPhone 16'
-          - 'platform=tvOS Simulator,OS=17.2,name=Apple TV 4K (3rd generation) (at 1080p)'
+          - 'platform=iOS Simulator,OS=27.0,name=iPhone 17'
           - 'platform=tvOS Simulator,OS=18.1,name=Apple TV 4K (3rd generation) (at 1080p)'
-          - 'platform=visionOS Simulator,OS=1.0,name=Apple Vision Pro'
+          - 'platform=tvOS Simulator,OS=27.0,name=Apple TV 4K (3rd generation) (at 1080p)'
           - 'platform=visionOS Simulator,OS=2.1,name=Apple Vision Pro'
+          - 'platform=visionOS Simulator,OS=27.0,name=Apple Vision Pro'
           - 'platform=macOS'
         exclude:
           # Don't run old macOS with new Xcode
           - runner: macos-14
-            xcode: Xcode_16.1
+            xcode: Xcode_27.0
           # Don't run new macOS with old Xcode
-          - runner: macos-15
-            xcode: Xcode_15.2
+          - runner: xcode-27
+            xcode: Xcode_16.1
           # Don't run old simulators with new Xcode
-          - destination: 'platform=tvOS Simulator,OS=17.2,name=Apple TV 4K (3rd generation) (at 1080p)'
-            xcode: Xcode_16.1
-          - destination: 'platform=iOS Simulator,OS=17.2,name=iPhone 15'
-            xcode: Xcode_16.1
-          - destination: 'platform=visionOS Simulator,OS=1.0,name=Apple Vision Pro'
-            xcode: Xcode_16.1
-          # Don't run new simulators with old Xcode
           - destination: 'platform=tvOS Simulator,OS=18.1,name=Apple TV 4K (3rd generation) (at 1080p)'
-            xcode: Xcode_15.2
+            xcode: Xcode_27.0
           - destination: 'platform=iOS Simulator,OS=18.1,name=iPhone 16'
-            xcode: Xcode_15.2
+            xcode: Xcode_27.0
           - destination: 'platform=visionOS Simulator,OS=2.1,name=Apple Vision Pro'
-            xcode: Xcode_15.2
+            xcode: Xcode_27.0
+          # Don't run new simulators with old Xcode
+          - destination: 'platform=tvOS Simulator,OS=27.0,name=Apple TV 4K (3rd generation) (at 1080p)'
+            xcode: Xcode_16.1
+          - destination: 'platform=iOS Simulator,OS=27.0,name=iPhone 17'
+            xcode: Xcode_16.1
+          - destination: 'platform=visionOS Simulator,OS=27.0,name=Apple Vision Pro'
+            xcode: Xcode_16.1
     steps:
       - name: Configure Xcode
         run: sudo xcode-select -s /Applications/${{ matrix.xcode }}.app
-      - name: Install visionOS sim if needed
-        if: ${{ contains(matrix.destination, 'platform=visionOS') }}
-        run: |
-          sudo xcodebuild -runFirstLaunch
-          sudo xcrun simctl list
-          sudo xcodebuild -downloadPlatform visionOS
-          sudo xcodebuild -runFirstLaunch
       - name: Checkout aws-sdk-swift
-        uses: actions/checkout@v4
-      - name: Select smithy-swift branch
-        run: |
-          ORIGINAL_REPO_HEAD_REF="$GITHUB_HEAD_REF" \
-          DEPENDENCY_REPO_URL="https://github.com/smithy-lang/smithy-swift.git" \
-          ./scripts/ci_steps/select_dependency_branch.sh
-      - name: Checkout smithy-swift
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
-          repository: smithy-lang/smithy-swift
-          ref: ${{ env.DEPENDENCY_REPO_SHA }}
-          path: smithy-swift
-      - name: Move smithy-swift into place
-        run: mv smithy-swift ..
-      - name: Cache Gradle
-        uses: actions/cache@v4
+          path: aws-sdk-swift
+      - name: Checkout smithy-swift with composite action
+        uses: ./aws-sdk-swift/.github/actions/checkout-smithy-swift-composite-action
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: 2-${{ runner.os }}-gradle-${{ hashFiles('*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            2-${{ runner.os }}-gradle-${{ hashFiles('*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-            2-${{ runner.os }}-gradle-
-      - name: Cache Swift
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/Library/Caches/org.swift.swiftpm
-            ~/.cache/org.swift.swiftpm
-          key: 1-${{ runner.os }}-${{ matrix.xcode }}-${{ hashFiles('Package.swift', 'AWSSDKSwiftCLI/Package.swift') }}
-          restore-keys: |
-            1-${{ runner.os }}-${{ matrix.xcode }}-${{ hashFiles('Package.swift', 'AWSSDKSwiftCLI/Package.swift') }}
-            1-${{ runner.os }}-${{ matrix.xcode }}-
+          STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY: ${{ secrets.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}
+          STAGING_PARTNER_REPO: ${{ secrets.STAGING_PARTNER_REPO }}
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: corretto
           java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
       - name: Tools Versions
-        run: ./scripts/ci_steps/log_tool_versions.sh
+        run: ./aws-sdk-swift/scripts/ci_steps/log_tool_versions.sh
+      - name: List all sims installed
+        run: xcrun simctl list
       - name: Run CLI Unit Tests
         if: ${{ matrix.destination == 'platform=macOS' }}
         run: |
-          cd AWSSDKSwiftCLI
+          cd aws-sdk-swift/AWSSDKSwiftCLI
           swift test
-          cd ../SPRCLI
-          unset AWS_SWIFT_SDK_USE_LOCAL_DEPS
-          swift build
       - name: Prepare Protocol & Unit Tests
         run: |
+          cd aws-sdk-swift
           ./scripts/ci_steps/prepare_protocol_and_unit_tests.sh
       - name: Build and Run Unit Tests
         run: |
+          cd aws-sdk-swift
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme aws-sdk-swift-Package \
@@ -122,7 +104,7 @@ jobs:
             | xcbeautify
       - name: Build and Run Protocol Tests
         run: |
-          cd codegen/
+          cd aws-sdk-swift/codegen/
           set -o pipefail && \
           NSUnbufferedIO=YES xcodebuild \
             -scheme aws-sdk-swift-protocol-tests-Package \
@@ -131,79 +113,71 @@ jobs:
             | xcbeautify
           cd ..
 
-  linux:
+  apple-ci-complete:
+    needs: apple-ci
     runs-on: ubuntu-latest
-    container: swift:${{ matrix.version }}-${{ matrix.os }}
+    steps:
+      - name: Success
+        run: echo "apple-ci passed"
+
+  linux-ci:
+    if: github.repository == 'awslabs/aws-sdk-swift' || github.event_name == 'pull_request'
+    runs-on: ${{ matrix.runner }}
+    container: swift:${{ matrix.swift }}
     strategy:
       fail-fast: false
       matrix:
-        os:
-          - jammy
-          - amazonlinux2
-        version:
-          - "5.9"
-          - "6.0"
-    env:
-      ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION: true
+        runner:
+          - ubuntu-24.04
+          - ubuntu-24.04-arm
+        swift:
+          - 6.0-jammy
+          - 6.0-rhel-ubi9
+          - 6.4-noble
+          - 6.4-amazonlinux2023
     steps:
       - name: Checkout aws-sdk-swift
-        uses: actions/checkout@v3
-      - name: Select smithy-swift branch
-        run: |
-          ORIGINAL_REPO_HEAD_REF="${GITHUB_HEAD_REF:-${GITHUB_REF_NAME:-main}}" \
-          DEPENDENCY_REPO_URL="https://github.com/smithy-lang/smithy-swift.git" \
-          ./scripts/ci_steps/select_dependency_branch.sh
-      - name: Checkout smithy-swift
-        uses: actions/checkout@v3
+        uses: actions/checkout@v6
         with:
-          repository: smithy-lang/smithy-swift
-          ref: ${{ env.DEPENDENCY_REPO_SHA }}
-          path: smithy-swift
-      - name: Move smithy-swift into place
-        run: mv smithy-swift ..
-      - name: Cache Gradle
-        uses: actions/cache@v3
+          path: aws-sdk-swift
+      - name: Checkout smithy-swift with composite action
+        uses: ./aws-sdk-swift/.github/actions/checkout-smithy-swift-composite-action
         with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: 2-${{ runner.os }}-gradle-${{ hashFiles('*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            2-${{ runner.os }}-gradle-${{ hashFiles('*.gradle.kts', 'gradle/wrapper/gradle-wrapper.properties') }}
-            2-${{ runner.os }}-gradle-
-      - name: Cache Swift
-        uses: actions/cache@v3
-        with:
-          path: |
-            ~/Library/Caches/org.swift.swiftpm
-            ~/.cache/org.swift.swiftpm
-          key: 1-${{ runner.os }}-swift-${{ matrix.version }}-spm-${{ hashFiles('Package.swift', 'AWSSDKSwiftCLI/Package.swift') }}
-          restore-keys: |
-            1-${{ runner.os }}-swift-${{ matrix.version }}-spm-${{ hashFiles('Package.swift', 'AWSSDKSwiftCLI/Package.swift') }}
-            1-${{ runner.os }}-swift-${{ matrix.version }}-spm-
+          STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY: ${{ secrets.STAGING_PARTNER_REPO_PRIVATE_DEPLOY_KEY }}
+          STAGING_PARTNER_REPO: ${{ secrets.STAGING_PARTNER_REPO }}
       - name: Setup Java
-        uses: actions/setup-java@v3
+        uses: actions/setup-java@v4
         with:
           distribution: corretto
           java-version: 17
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v5
       - name: Install OpenSSL (all OS) and which (AL2 only)
-        run: ./scripts/ci_steps/install_native_linux_dependencies.sh
+        run: ./aws-sdk-swift/scripts/ci_steps/install_native_linux_dependencies.sh
       - name: Tools Versions
-        run: ./scripts/ci_steps/log_tool_versions.sh
+        run: ./aws-sdk-swift/scripts/ci_steps/log_tool_versions.sh
       - name: Run CLI Unit Tests
         run: |
-          cd AWSSDKSwiftCLI
+          cd aws-sdk-swift/AWSSDKSwiftCLI
           swift test
-          cd ../SPRCLI
-          unset AWS_SWIFT_SDK_USE_LOCAL_DEPS
-          swift build
       - name: Prepare Protocol & Unit Tests
         run: |
+          cd aws-sdk-swift
           ./scripts/ci_steps/prepare_protocol_and_unit_tests.sh
       - name: Build and Run Unit Tests on Linux
-        run: swift test
+        run: |
+          cd aws-sdk-swift
+          swift test
       - name: Build and Run Protocol Tests on Linux
         run: |
-          cd codegen/
+          cd aws-sdk-swift/codegen/
           swift test
           cd ..
+
+  linux-ci-complete:
+    needs: linux-ci
+    runs-on: ubuntu-latest
+    steps:
+      - name: Success
+        run: echo "linux-ci passed"
+

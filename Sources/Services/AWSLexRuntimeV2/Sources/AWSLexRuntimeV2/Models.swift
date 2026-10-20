@@ -10,7 +10,7 @@
 @_spi(SmithyReadWrite) import ClientRuntime
 import Foundation
 import class ClientRuntime.Indirect
-import class SmithyEventStreams.DefaultMessageDecoder
+@_spi(SmithyEventStreams) import class SmithyEventStreams.DefaultMessageDecoder
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
@@ -29,9 +29,9 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
-import struct SmithyEventStreams.DefaultMessageDecoderStream
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
+@_spi(SmithyEventStreams) import struct SmithyEventStreams.DefaultMessageDecoderStream
 import struct SmithyEventStreamsAPI.Header
 import struct SmithyEventStreamsAPI.Message
 import struct SmithyHTTPAPI.Header
@@ -40,9 +40,9 @@ import typealias SmithyEventStreamsAPI.MarshalClosure
 import typealias SmithyEventStreamsAPI.UnmarshalClosure
 
 ///
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -52,14 +52,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -78,8 +77,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             timeToLiveInSeconds: Swift.Int? = nil,
             turnsToLive: Swift.Int? = nil
-        )
-        {
+        ) {
             self.timeToLiveInSeconds = timeToLiveInSeconds
             self.turnsToLive = turnsToLive
         }
@@ -104,8 +102,7 @@ extension LexRuntimeV2ClientTypes {
             contextAttributes: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
             timeToLive: LexRuntimeV2ClientTypes.ActiveContextTimeToLive? = nil
-        )
-        {
+        ) {
             self.contextAttributes = contextAttributes
             self.name = name
             self.timeToLive = timeToLive
@@ -137,8 +134,7 @@ extension LexRuntimeV2ClientTypes {
             clientTimestampMillis: Swift.Int = 0,
             contentType: Swift.String? = nil,
             eventId: Swift.String? = nil
-        )
-        {
+        ) {
             self.audioChunk = audioChunk
             self.clientTimestampMillis = clientTimestampMillis
             self.contentType = contentType
@@ -162,8 +158,7 @@ extension LexRuntimeV2ClientTypes {
             audioChunk: Foundation.Data? = nil,
             contentType: Swift.String? = nil,
             eventId: Swift.String? = nil
-        )
-        {
+        ) {
             self.audioChunk = audioChunk
             self.contentType = contentType
             self.eventId = eventId
@@ -172,9 +167,9 @@ extension LexRuntimeV2ClientTypes {
 }
 
 ///
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -184,22 +179,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -209,22 +203,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -234,22 +227,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -259,22 +251,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -284,14 +275,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -315,8 +305,7 @@ public struct DeleteSessionInput: Swift.Sendable {
         botId: Swift.String? = nil,
         localeId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.localeId = localeId
@@ -339,8 +328,7 @@ public struct DeleteSessionOutput: Swift.Sendable {
         botId: Swift.String? = nil,
         localeId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.localeId = localeId
@@ -367,8 +355,7 @@ public struct GetSessionInput: Swift.Sendable {
         botId: Swift.String? = nil,
         localeId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.localeId = localeId
@@ -456,8 +443,7 @@ extension LexRuntimeV2ClientTypes {
             interpretedValue: Swift.String? = nil,
             originalValue: Swift.String? = nil,
             resolvedValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.interpretedValue = interpretedValue
             self.originalValue = originalValue
             self.resolvedValues = resolvedValues
@@ -544,8 +530,7 @@ extension LexRuntimeV2ClientTypes {
 
         public init(
             score: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.score = score
         }
     }
@@ -604,8 +589,7 @@ extension LexRuntimeV2ClientTypes {
             negative: Swift.Double = 0.0,
             neutral: Swift.Double = 0.0,
             positive: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.mixed = mixed
             self.negative = negative
             self.neutral = neutral
@@ -626,8 +610,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             sentiment: LexRuntimeV2ClientTypes.SentimentType? = nil,
             sentimentScore: LexRuntimeV2ClientTypes.SentimentScore? = nil
-        )
-        {
+        ) {
             self.sentiment = sentiment
             self.sentimentScore = sentimentScore
         }
@@ -683,8 +666,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             text: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
             self.value = value
         }
@@ -710,8 +692,7 @@ extension LexRuntimeV2ClientTypes {
             imageUrl: Swift.String? = nil,
             subtitle: Swift.String? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.buttons = buttons
             self.imageUrl = imageUrl
             self.subtitle = subtitle
@@ -736,8 +717,7 @@ extension LexRuntimeV2ClientTypes {
             content: Swift.String? = nil,
             contentType: LexRuntimeV2ClientTypes.MessageContentType? = nil,
             imageResponseCard: LexRuntimeV2ClientTypes.ImageResponseCard? = nil
-        )
-        {
+        ) {
             self.content = content
             self.contentType = contentType
             self.imageResponseCard = imageResponseCard
@@ -833,17 +813,16 @@ extension LexRuntimeV2ClientTypes {
 
         public init(
             phrase: Swift.String? = nil
-        )
-        {
+        ) {
             self.phrase = phrase
         }
     }
 }
 
 ///
-public struct BadGatewayException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadGatewayException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -853,22 +832,21 @@ public struct BadGatewayException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 ///
-public struct DependencyFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependencyFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -878,14 +856,13 @@ public struct DependencyFailedException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -905,14 +882,13 @@ public struct PutSessionOutput: Swift.Sendable {
     public var sessionState: Swift.String?
 
     public init(
-        audioStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8)),
+        audioStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: "")),
         contentType: Swift.String? = nil,
         messages: Swift.String? = nil,
         requestAttributes: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         sessionState: Swift.String? = nil
-    )
-    {
+    ) {
         self.audioStream = audioStream
         self.contentType = contentType
         self.messages = messages
@@ -935,8 +911,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             botId: Swift.String? = nil,
             botName: Swift.String? = nil
-        )
-        {
+        ) {
             self.botId = botId
             self.botName = botName
         }
@@ -1018,8 +993,7 @@ public struct RecognizeUtteranceInput: Swift.Sendable {
         responseContentType: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         sessionState: Swift.String? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.inputStream = inputStream
@@ -1060,7 +1034,7 @@ public struct RecognizeUtteranceOutput: Swift.Sendable {
     public var sessionState: Swift.String?
 
     public init(
-        audioStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8)),
+        audioStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: "")),
         contentType: Swift.String? = nil,
         inputMode: Swift.String? = nil,
         inputTranscript: Swift.String? = nil,
@@ -1070,8 +1044,7 @@ public struct RecognizeUtteranceOutput: Swift.Sendable {
         requestAttributes: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         sessionState: Swift.String? = nil
-    )
-    {
+    ) {
         self.audioStream = audioStream
         self.contentType = contentType
         self.inputMode = inputMode
@@ -1126,8 +1099,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             clientTimestampMillis: Swift.Int = 0,
             eventId: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientTimestampMillis = clientTimestampMillis
             self.eventId = eventId
         }
@@ -1150,8 +1122,7 @@ extension LexRuntimeV2ClientTypes {
             clientTimestampMillis: Swift.Int = 0,
             eventId: Swift.String? = nil,
             inputCharacter: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientTimestampMillis = clientTimestampMillis
             self.eventId = eventId
             self.inputCharacter = inputCharacter
@@ -1176,8 +1147,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             clientTimestampMillis: Swift.Int = 0,
             eventId: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientTimestampMillis = clientTimestampMillis
             self.eventId = eventId
         }
@@ -1200,8 +1170,7 @@ extension LexRuntimeV2ClientTypes {
             clientTimestampMillis: Swift.Int = 0,
             eventId: Swift.String? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientTimestampMillis = clientTimestampMillis
             self.eventId = eventId
             self.text = text
@@ -1223,8 +1192,7 @@ extension LexRuntimeV2ClientTypes {
 
         public init(
             eventId: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventId = eventId
         }
     }
@@ -1309,8 +1277,7 @@ extension LexRuntimeV2ClientTypes {
             causedByEventId: Swift.String? = nil,
             eventId: Swift.String? = nil,
             eventReason: LexRuntimeV2ClientTypes.PlaybackInterruptionReason? = nil
-        )
-        {
+        ) {
             self.causedByEventId = causedByEventId
             self.eventId = eventId
             self.eventReason = eventReason
@@ -1330,8 +1297,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             eventId: Swift.String? = nil,
             messages: [LexRuntimeV2ClientTypes.Message]? = nil
-        )
-        {
+        ) {
             self.eventId = eventId
             self.messages = messages
         }
@@ -1350,8 +1316,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             eventId: Swift.String? = nil,
             transcript: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventId = eventId
             self.transcript = transcript
         }
@@ -1371,8 +1336,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             name: Swift.String? = nil,
             subSlotToElicit: LexRuntimeV2ClientTypes.ElicitSubSlot? = nil
-        )
-        {
+        ) {
             self.name = name
             self.subSlotToElicit = subSlotToElicit
         }
@@ -1415,8 +1379,7 @@ extension LexRuntimeV2ClientTypes {
             slotToElicit: Swift.String? = nil,
             subSlotToElicit: LexRuntimeV2ClientTypes.ElicitSubSlot? = nil,
             type: LexRuntimeV2ClientTypes.DialogActionType? = nil
-        )
-        {
+        ) {
             self.slotElicitationStyle = slotElicitationStyle
             self.slotToElicit = slotToElicit
             self.subSlotToElicit = subSlotToElicit
@@ -1437,8 +1400,7 @@ extension LexRuntimeV2ClientTypes {
         public init(
             runtimeHintValues: [LexRuntimeV2ClientTypes.RuntimeHintValue]? = nil,
             subSlotHints: [Swift.String: LexRuntimeV2ClientTypes.RuntimeHintDetails]? = nil
-        )
-        {
+        ) {
             self.runtimeHintValues = runtimeHintValues
             self.subSlotHints = subSlotHints
         }
@@ -1454,8 +1416,7 @@ extension LexRuntimeV2ClientTypes {
 
         public init(
             slotHints: [Swift.String: [Swift.String: LexRuntimeV2ClientTypes.RuntimeHintDetails]]? = nil
-        )
-        {
+        ) {
             self.slotHints = slotHints
         }
     }
@@ -1479,8 +1440,7 @@ extension LexRuntimeV2ClientTypes {
             subSlots: [Swift.String: LexRuntimeV2ClientTypes.Slot]? = nil,
             value: LexRuntimeV2ClientTypes.Value? = nil,
             values: [LexRuntimeV2ClientTypes.Slot]? = nil
-        )
-        {
+        ) {
             self.shape = shape
             self.subSlots = subSlots
             self.value = value
@@ -1520,8 +1480,7 @@ extension LexRuntimeV2ClientTypes {
             name: Swift.String? = nil,
             slots: [Swift.String: LexRuntimeV2ClientTypes.Slot]? = nil,
             state: LexRuntimeV2ClientTypes.IntentState? = nil
-        )
-        {
+        ) {
             self.confirmationState = confirmationState
             self.name = name
             self.slots = slots
@@ -1548,8 +1507,7 @@ extension LexRuntimeV2ClientTypes {
             interpretationSource: LexRuntimeV2ClientTypes.InterpretationSource? = nil,
             nluConfidence: LexRuntimeV2ClientTypes.ConfidenceScore? = nil,
             sentimentResponse: LexRuntimeV2ClientTypes.SentimentResponse? = nil
-        )
-        {
+        ) {
             self.intent = intent
             self.interpretationSource = interpretationSource
             self.nluConfidence = nluConfidence
@@ -1582,8 +1540,7 @@ extension LexRuntimeV2ClientTypes {
             originatingRequestId: Swift.String? = nil,
             runtimeHints: LexRuntimeV2ClientTypes.RuntimeHints? = nil,
             sessionAttributes: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.activeContexts = activeContexts
             self.dialogAction = dialogAction
             self.intent = intent
@@ -1640,8 +1597,7 @@ extension LexRuntimeV2ClientTypes {
             responseContentType: Swift.String? = nil,
             sessionState: LexRuntimeV2ClientTypes.SessionState? = nil,
             welcomeMessages: [LexRuntimeV2ClientTypes.Message]? = nil
-        )
-        {
+        ) {
             self.clientTimestampMillis = clientTimestampMillis
             self.disablePlayback = disablePlayback
             self.eventId = eventId
@@ -1687,8 +1643,7 @@ public struct PutSessionInput: Swift.Sendable {
         responseContentType: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         sessionState: LexRuntimeV2ClientTypes.SessionState? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.localeId = localeId
@@ -1729,8 +1684,7 @@ public struct RecognizeTextInput: Swift.Sendable {
         sessionId: Swift.String? = nil,
         sessionState: LexRuntimeV2ClientTypes.SessionState? = nil,
         text: Swift.String? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.localeId = localeId
@@ -1798,8 +1752,7 @@ public struct StartConversationInput: Swift.Sendable {
         localeId: Swift.String? = nil,
         requestEventStream: AsyncThrowingStream<LexRuntimeV2ClientTypes.StartConversationRequestEventStream, Swift.Error>? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.botAliasId = botAliasId
         self.botId = botId
         self.conversationMode = conversationMode
@@ -1836,8 +1789,7 @@ extension LexRuntimeV2ClientTypes {
             requestAttributes: [Swift.String: Swift.String]? = nil,
             sessionId: Swift.String? = nil,
             sessionState: LexRuntimeV2ClientTypes.SessionState? = nil
-        )
-        {
+        ) {
             self.eventId = eventId
             self.inputMode = inputMode
             self.interpretations = interpretations
@@ -1864,8 +1816,7 @@ public struct GetSessionOutput: Swift.Sendable {
         messages: [LexRuntimeV2ClientTypes.Message]? = nil,
         sessionId: Swift.String? = nil,
         sessionState: LexRuntimeV2ClientTypes.SessionState? = nil
-    )
-    {
+    ) {
         self.interpretations = interpretations
         self.messages = messages
         self.sessionId = sessionId
@@ -1894,8 +1845,7 @@ public struct RecognizeTextOutput: Swift.Sendable {
         requestAttributes: [Swift.String: Swift.String]? = nil,
         sessionId: Swift.String? = nil,
         sessionState: LexRuntimeV2ClientTypes.SessionState? = nil
-    )
-    {
+    ) {
         self.interpretations = interpretations
         self.messages = messages
         self.recognizedBotMember = recognizedBotMember
@@ -1931,8 +1881,7 @@ public struct StartConversationOutput: Swift.Sendable {
 
     public init(
         responseEventStream: AsyncThrowingStream<LexRuntimeV2ClientTypes.StartConversationResponseEventStream, Swift.Error>? = nil
-    )
-    {
+    ) {
         self.responseEventStream = responseEventStream
     }
 }
@@ -2260,7 +2209,7 @@ enum DeleteSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2279,7 +2228,7 @@ enum GetSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2297,7 +2246,7 @@ enum PutSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2318,7 +2267,7 @@ enum RecognizeTextOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2339,7 +2288,7 @@ enum RecognizeUtteranceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2360,7 +2309,7 @@ enum StartConversationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2374,7 +2323,7 @@ enum StartConversationOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2385,9 +2334,35 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2400,7 +2375,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2413,7 +2388,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2424,35 +2399,9 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadGatewayException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadGatewayException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadGatewayException {
         let reader = baseError.errorBodyReader
         var value = BadGatewayException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2465,7 +2414,7 @@ extension BadGatewayException {
 
 extension DependencyFailedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyFailedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyFailedException {
         let reader = baseError.errorBodyReader
         var value = DependencyFailedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2612,239 +2561,12 @@ extension LexRuntimeV2ClientTypes.StartConversationResponseEventStream {
     }
 }
 
-extension LexRuntimeV2ClientTypes.Message {
+extension AccessDeniedException {
 
-    static func write(value: LexRuntimeV2ClientTypes.Message?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["content"].write(value.content)
-        try writer["contentType"].write(value.contentType)
-        try writer["imageResponseCard"].write(value.imageResponseCard, with: LexRuntimeV2ClientTypes.ImageResponseCard.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Message {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessDeniedException {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.Message()
-        value.content = try reader["content"].readIfPresent()
-        value.contentType = try reader["contentType"].readIfPresent() ?? .sdkUnknown("")
-        value.imageResponseCard = try reader["imageResponseCard"].readIfPresent(with: LexRuntimeV2ClientTypes.ImageResponseCard.read(from:))
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.ImageResponseCard {
-
-    static func write(value: LexRuntimeV2ClientTypes.ImageResponseCard?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["buttons"].writeList(value.buttons, memberWritingClosure: LexRuntimeV2ClientTypes.Button.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["imageUrl"].write(value.imageUrl)
-        try writer["subtitle"].write(value.subtitle)
-        try writer["title"].write(value.title)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.ImageResponseCard {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.ImageResponseCard()
-        value.title = try reader["title"].readIfPresent() ?? ""
-        value.subtitle = try reader["subtitle"].readIfPresent()
-        value.imageUrl = try reader["imageUrl"].readIfPresent()
-        value.buttons = try reader["buttons"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.Button.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.Button {
-
-    static func write(value: LexRuntimeV2ClientTypes.Button?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["text"].write(value.text)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Button {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.Button()
-        value.text = try reader["text"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.Interpretation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Interpretation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.Interpretation()
-        value.nluConfidence = try reader["nluConfidence"].readIfPresent(with: LexRuntimeV2ClientTypes.ConfidenceScore.read(from:))
-        value.sentimentResponse = try reader["sentimentResponse"].readIfPresent(with: LexRuntimeV2ClientTypes.SentimentResponse.read(from:))
-        value.intent = try reader["intent"].readIfPresent(with: LexRuntimeV2ClientTypes.Intent.read(from:))
-        value.interpretationSource = try reader["interpretationSource"].readIfPresent()
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.Intent {
-
-    static func write(value: LexRuntimeV2ClientTypes.Intent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["confirmationState"].write(value.confirmationState)
-        try writer["name"].write(value.name)
-        try writer["slots"].writeMap(value.slots, valueWritingClosure: LexRuntimeV2ClientTypes.Slot.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["state"].write(value.state)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Intent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.Intent()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.slots = try reader["slots"].readMapIfPresent(valueReadingClosure: LexRuntimeV2ClientTypes.Slot.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.state = try reader["state"].readIfPresent()
-        value.confirmationState = try reader["confirmationState"].readIfPresent()
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.Slot {
-
-    static func write(value: LexRuntimeV2ClientTypes.Slot?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["shape"].write(value.shape)
-        try writer["subSlots"].writeMap(value.subSlots, valueWritingClosure: LexRuntimeV2ClientTypes.Slot.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["value"].write(value.value, with: LexRuntimeV2ClientTypes.Value.write(value:to:))
-        try writer["values"].writeList(value.values, memberWritingClosure: LexRuntimeV2ClientTypes.Slot.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Slot {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.Slot()
-        value.value = try reader["value"].readIfPresent(with: LexRuntimeV2ClientTypes.Value.read(from:))
-        value.shape = try reader["shape"].readIfPresent()
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.Slot.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subSlots = try reader["subSlots"].readMapIfPresent(valueReadingClosure: LexRuntimeV2ClientTypes.Slot.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.Value {
-
-    static func write(value: LexRuntimeV2ClientTypes.Value?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["interpretedValue"].write(value.interpretedValue)
-        try writer["originalValue"].write(value.originalValue)
-        try writer["resolvedValues"].writeList(value.resolvedValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Value {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.Value()
-        value.originalValue = try reader["originalValue"].readIfPresent()
-        value.interpretedValue = try reader["interpretedValue"].readIfPresent() ?? ""
-        value.resolvedValues = try reader["resolvedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.SentimentResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.SentimentResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.SentimentResponse()
-        value.sentiment = try reader["sentiment"].readIfPresent()
-        value.sentimentScore = try reader["sentimentScore"].readIfPresent(with: LexRuntimeV2ClientTypes.SentimentScore.read(from:))
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.SentimentScore {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.SentimentScore {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.SentimentScore()
-        value.positive = try reader["positive"].readIfPresent() ?? 0
-        value.negative = try reader["negative"].readIfPresent() ?? 0
-        value.neutral = try reader["neutral"].readIfPresent() ?? 0
-        value.mixed = try reader["mixed"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.ConfidenceScore {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.ConfidenceScore {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.ConfidenceScore()
-        value.score = try reader["score"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.SessionState {
-
-    static func write(value: LexRuntimeV2ClientTypes.SessionState?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["activeContexts"].writeList(value.activeContexts, memberWritingClosure: LexRuntimeV2ClientTypes.ActiveContext.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["dialogAction"].write(value.dialogAction, with: LexRuntimeV2ClientTypes.DialogAction.write(value:to:))
-        try writer["intent"].write(value.intent, with: LexRuntimeV2ClientTypes.Intent.write(value:to:))
-        try writer["originatingRequestId"].write(value.originatingRequestId)
-        try writer["runtimeHints"].write(value.runtimeHints, with: LexRuntimeV2ClientTypes.RuntimeHints.write(value:to:))
-        try writer["sessionAttributes"].writeMap(value.sessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.SessionState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.SessionState()
-        value.dialogAction = try reader["dialogAction"].readIfPresent(with: LexRuntimeV2ClientTypes.DialogAction.read(from:))
-        value.intent = try reader["intent"].readIfPresent(with: LexRuntimeV2ClientTypes.Intent.read(from:))
-        value.activeContexts = try reader["activeContexts"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.ActiveContext.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sessionAttributes = try reader["sessionAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.originatingRequestId = try reader["originatingRequestId"].readIfPresent()
-        value.runtimeHints = try reader["runtimeHints"].readIfPresent(with: LexRuntimeV2ClientTypes.RuntimeHints.read(from:))
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.RuntimeHints {
-
-    static func write(value: LexRuntimeV2ClientTypes.RuntimeHints?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["slotHints"].writeMap(value.slotHints, valueWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RuntimeHints {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.RuntimeHints()
-        value.slotHints = try reader["slotHints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.RuntimeHintDetails {
-
-    static func write(value: LexRuntimeV2ClientTypes.RuntimeHintDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["runtimeHintValues"].writeList(value.runtimeHintValues, memberWritingClosure: LexRuntimeV2ClientTypes.RuntimeHintValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subSlotHints"].writeMap(value.subSlotHints, valueWritingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RuntimeHintDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.RuntimeHintDetails()
-        value.runtimeHintValues = try reader["runtimeHintValues"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.RuntimeHintValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subSlotHints = try reader["subSlotHints"].readMapIfPresent(valueReadingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension LexRuntimeV2ClientTypes.RuntimeHintValue {
-
-    static func write(value: LexRuntimeV2ClientTypes.RuntimeHintValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["phrase"].write(value.phrase)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RuntimeHintValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.RuntimeHintValue()
-        value.phrase = try reader["phrase"].readIfPresent() ?? ""
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
         return value
     }
 }
@@ -2885,6 +2607,100 @@ extension LexRuntimeV2ClientTypes.ActiveContextTimeToLive {
     }
 }
 
+extension LexRuntimeV2ClientTypes.AudioInputEvent {
+
+    static func write(value: LexRuntimeV2ClientTypes.AudioInputEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["audioChunk"].write(value.audioChunk)
+        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
+        try writer["contentType"].write(value.contentType)
+        try writer["eventId"].write(value.eventId)
+    }
+}
+
+extension LexRuntimeV2ClientTypes.AudioResponseEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.AudioResponseEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.AudioResponseEvent()
+        value.audioChunk = try reader["audioChunk"].readIfPresent()
+        value.contentType = try reader["contentType"].readIfPresent()
+        value.eventId = try reader["eventId"].readIfPresent()
+        return value
+    }
+}
+
+extension BadGatewayException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BadGatewayException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BadGatewayException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.Button {
+
+    static func write(value: LexRuntimeV2ClientTypes.Button?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["text"].write(value.text)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Button {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.Button()
+        value.text = try reader["text"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.ConfidenceScore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.ConfidenceScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.ConfidenceScore()
+        value.score = try reader["score"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.ConfigurationEvent {
+
+    static func write(value: LexRuntimeV2ClientTypes.ConfigurationEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
+        try writer["disablePlayback"].write(value.disablePlayback)
+        try writer["eventId"].write(value.eventId)
+        try writer["requestAttributes"].writeMap(value.requestAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["responseContentType"].write(value.responseContentType)
+        try writer["sessionState"].write(value.sessionState, with: LexRuntimeV2ClientTypes.SessionState.write(value:to:))
+        try writer["welcomeMessages"].writeList(value.welcomeMessages, memberWritingClosure: LexRuntimeV2ClientTypes.Message.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ConflictException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConflictException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DependencyFailedException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DependencyFailedException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DependencyFailedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension LexRuntimeV2ClientTypes.DialogAction {
 
     static func write(value: LexRuntimeV2ClientTypes.DialogAction?, to writer: SmithyJSON.Writer) throws {
@@ -2906,6 +2722,25 @@ extension LexRuntimeV2ClientTypes.DialogAction {
     }
 }
 
+extension LexRuntimeV2ClientTypes.DisconnectionEvent {
+
+    static func write(value: LexRuntimeV2ClientTypes.DisconnectionEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
+        try writer["eventId"].write(value.eventId)
+    }
+}
+
+extension LexRuntimeV2ClientTypes.DTMFInputEvent {
+
+    static func write(value: LexRuntimeV2ClientTypes.DTMFInputEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
+        try writer["eventId"].write(value.eventId)
+        try writer["inputCharacter"].write(value.inputCharacter)
+    }
+}
+
 extension LexRuntimeV2ClientTypes.ElicitSubSlot {
 
     static func write(value: LexRuntimeV2ClientTypes.ElicitSubSlot?, to writer: SmithyJSON.Writer) throws {
@@ -2923,97 +2758,6 @@ extension LexRuntimeV2ClientTypes.ElicitSubSlot {
     }
 }
 
-extension LexRuntimeV2ClientTypes.RecognizedBotMember {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RecognizedBotMember {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.RecognizedBotMember()
-        value.botId = try reader["botId"].readIfPresent() ?? ""
-        value.botName = try reader["botName"].readIfPresent()
-        return value
-    }
-}
-
-extension BadGatewayException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BadGatewayException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BadGatewayException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension DependencyFailedException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DependencyFailedException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DependencyFailedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConflictException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> InternalServerException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ThrottlingException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ValidationException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceNotFoundException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessDeniedException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension LexRuntimeV2ClientTypes.HeartbeatEvent {
 
     static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.HeartbeatEvent {
@@ -3024,25 +2768,44 @@ extension LexRuntimeV2ClientTypes.HeartbeatEvent {
     }
 }
 
-extension LexRuntimeV2ClientTypes.AudioResponseEvent {
+extension LexRuntimeV2ClientTypes.ImageResponseCard {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.AudioResponseEvent {
+    static func write(value: LexRuntimeV2ClientTypes.ImageResponseCard?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["buttons"].writeList(value.buttons, memberWritingClosure: LexRuntimeV2ClientTypes.Button.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imageUrl"].write(value.imageUrl)
+        try writer["subtitle"].write(value.subtitle)
+        try writer["title"].write(value.title)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.ImageResponseCard {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.AudioResponseEvent()
-        value.audioChunk = try reader["audioChunk"].readIfPresent()
-        value.contentType = try reader["contentType"].readIfPresent()
-        value.eventId = try reader["eventId"].readIfPresent()
+        var value = LexRuntimeV2ClientTypes.ImageResponseCard()
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.subtitle = try reader["subtitle"].readIfPresent()
+        value.imageUrl = try reader["imageUrl"].readIfPresent()
+        value.buttons = try reader["buttons"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.Button.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension LexRuntimeV2ClientTypes.TextResponseEvent {
+extension LexRuntimeV2ClientTypes.Intent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.TextResponseEvent {
+    static func write(value: LexRuntimeV2ClientTypes.Intent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["confirmationState"].write(value.confirmationState)
+        try writer["name"].write(value.name)
+        try writer["slots"].writeMap(value.slots, valueWritingClosure: LexRuntimeV2ClientTypes.Slot.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["state"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Intent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.TextResponseEvent()
-        value.messages = try reader["messages"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.Message.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.eventId = try reader["eventId"].readIfPresent()
+        var value = LexRuntimeV2ClientTypes.Intent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.slots = try reader["slots"].readMapIfPresent(valueReadingClosure: LexRuntimeV2ClientTypes.Slot.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.state = try reader["state"].readIfPresent()
+        value.confirmationState = try reader["confirmationState"].readIfPresent()
         return value
     }
 }
@@ -3063,14 +2826,54 @@ extension LexRuntimeV2ClientTypes.IntentResultEvent {
     }
 }
 
-extension LexRuntimeV2ClientTypes.TranscriptEvent {
+extension InternalServerException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.TranscriptEvent {
+    static func read(from reader: SmithyJSON.Reader) throws -> InternalServerException {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LexRuntimeV2ClientTypes.TranscriptEvent()
-        value.transcript = try reader["transcript"].readIfPresent()
-        value.eventId = try reader["eventId"].readIfPresent()
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.Interpretation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Interpretation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.Interpretation()
+        value.nluConfidence = try reader["nluConfidence"].readIfPresent(with: LexRuntimeV2ClientTypes.ConfidenceScore.read(from:))
+        value.sentimentResponse = try reader["sentimentResponse"].readIfPresent(with: LexRuntimeV2ClientTypes.SentimentResponse.read(from:))
+        value.intent = try reader["intent"].readIfPresent(with: LexRuntimeV2ClientTypes.Intent.read(from:))
+        value.interpretationSource = try reader["interpretationSource"].readIfPresent()
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.Message {
+
+    static func write(value: LexRuntimeV2ClientTypes.Message?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].write(value.content)
+        try writer["contentType"].write(value.contentType)
+        try writer["imageResponseCard"].write(value.imageResponseCard, with: LexRuntimeV2ClientTypes.ImageResponseCard.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Message {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.Message()
+        value.content = try reader["content"].readIfPresent()
+        value.contentType = try reader["contentType"].readIfPresent() ?? .sdkUnknown("")
+        value.imageResponseCard = try reader["imageResponseCard"].readIfPresent(with: LexRuntimeV2ClientTypes.ImageResponseCard.read(from:))
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.PlaybackCompletionEvent {
+
+    static func write(value: LexRuntimeV2ClientTypes.PlaybackCompletionEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
+        try writer["eventId"].write(value.eventId)
     }
 }
 
@@ -3086,21 +2889,141 @@ extension LexRuntimeV2ClientTypes.PlaybackInterruptionEvent {
     }
 }
 
-extension LexRuntimeV2ClientTypes.DisconnectionEvent {
+extension LexRuntimeV2ClientTypes.RecognizedBotMember {
 
-    static func write(value: LexRuntimeV2ClientTypes.DisconnectionEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
-        try writer["eventId"].write(value.eventId)
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RecognizedBotMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.RecognizedBotMember()
+        value.botId = try reader["botId"].readIfPresent() ?? ""
+        value.botName = try reader["botName"].readIfPresent()
+        return value
     }
 }
 
-extension LexRuntimeV2ClientTypes.PlaybackCompletionEvent {
+extension ResourceNotFoundException {
 
-    static func write(value: LexRuntimeV2ClientTypes.PlaybackCompletionEvent?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceNotFoundException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.RuntimeHintDetails {
+
+    static func write(value: LexRuntimeV2ClientTypes.RuntimeHintDetails?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
-        try writer["eventId"].write(value.eventId)
+        try writer["runtimeHintValues"].writeList(value.runtimeHintValues, memberWritingClosure: LexRuntimeV2ClientTypes.RuntimeHintValue.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subSlotHints"].writeMap(value.subSlotHints, valueWritingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RuntimeHintDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.RuntimeHintDetails()
+        value.runtimeHintValues = try reader["runtimeHintValues"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.RuntimeHintValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subSlotHints = try reader["subSlotHints"].readMapIfPresent(valueReadingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.RuntimeHints {
+
+    static func write(value: LexRuntimeV2ClientTypes.RuntimeHints?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["slotHints"].writeMap(value.slotHints, valueWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RuntimeHints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.RuntimeHints()
+        value.slotHints = try reader["slotHints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: LexRuntimeV2ClientTypes.RuntimeHintDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.RuntimeHintValue {
+
+    static func write(value: LexRuntimeV2ClientTypes.RuntimeHintValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["phrase"].write(value.phrase)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.RuntimeHintValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.RuntimeHintValue()
+        value.phrase = try reader["phrase"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.SentimentResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.SentimentResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.SentimentResponse()
+        value.sentiment = try reader["sentiment"].readIfPresent()
+        value.sentimentScore = try reader["sentimentScore"].readIfPresent(with: LexRuntimeV2ClientTypes.SentimentScore.read(from:))
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.SentimentScore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.SentimentScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.SentimentScore()
+        value.positive = try reader["positive"].readIfPresent() ?? 0
+        value.negative = try reader["negative"].readIfPresent() ?? 0
+        value.neutral = try reader["neutral"].readIfPresent() ?? 0
+        value.mixed = try reader["mixed"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.SessionState {
+
+    static func write(value: LexRuntimeV2ClientTypes.SessionState?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["activeContexts"].writeList(value.activeContexts, memberWritingClosure: LexRuntimeV2ClientTypes.ActiveContext.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["dialogAction"].write(value.dialogAction, with: LexRuntimeV2ClientTypes.DialogAction.write(value:to:))
+        try writer["intent"].write(value.intent, with: LexRuntimeV2ClientTypes.Intent.write(value:to:))
+        try writer["originatingRequestId"].write(value.originatingRequestId)
+        try writer["runtimeHints"].write(value.runtimeHints, with: LexRuntimeV2ClientTypes.RuntimeHints.write(value:to:))
+        try writer["sessionAttributes"].writeMap(value.sessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.SessionState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.SessionState()
+        value.dialogAction = try reader["dialogAction"].readIfPresent(with: LexRuntimeV2ClientTypes.DialogAction.read(from:))
+        value.intent = try reader["intent"].readIfPresent(with: LexRuntimeV2ClientTypes.Intent.read(from:))
+        value.activeContexts = try reader["activeContexts"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.ActiveContext.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sessionAttributes = try reader["sessionAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.originatingRequestId = try reader["originatingRequestId"].readIfPresent()
+        value.runtimeHints = try reader["runtimeHints"].readIfPresent(with: LexRuntimeV2ClientTypes.RuntimeHints.read(from:))
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.Slot {
+
+    static func write(value: LexRuntimeV2ClientTypes.Slot?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["shape"].write(value.shape)
+        try writer["subSlots"].writeMap(value.subSlots, valueWritingClosure: LexRuntimeV2ClientTypes.Slot.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["value"].write(value.value, with: LexRuntimeV2ClientTypes.Value.write(value:to:))
+        try writer["values"].writeList(value.values, memberWritingClosure: LexRuntimeV2ClientTypes.Slot.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Slot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.Slot()
+        value.value = try reader["value"].readIfPresent(with: LexRuntimeV2ClientTypes.Value.read(from:))
+        value.shape = try reader["shape"].readIfPresent()
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.Slot.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subSlots = try reader["subSlots"].readMapIfPresent(valueReadingClosure: LexRuntimeV2ClientTypes.Slot.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
     }
 }
 
@@ -3114,38 +3037,64 @@ extension LexRuntimeV2ClientTypes.TextInputEvent {
     }
 }
 
-extension LexRuntimeV2ClientTypes.DTMFInputEvent {
+extension LexRuntimeV2ClientTypes.TextResponseEvent {
 
-    static func write(value: LexRuntimeV2ClientTypes.DTMFInputEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
-        try writer["eventId"].write(value.eventId)
-        try writer["inputCharacter"].write(value.inputCharacter)
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.TextResponseEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.TextResponseEvent()
+        value.messages = try reader["messages"].readListIfPresent(memberReadingClosure: LexRuntimeV2ClientTypes.Message.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eventId = try reader["eventId"].readIfPresent()
+        return value
     }
 }
 
-extension LexRuntimeV2ClientTypes.AudioInputEvent {
+extension ThrottlingException {
 
-    static func write(value: LexRuntimeV2ClientTypes.AudioInputEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["audioChunk"].write(value.audioChunk)
-        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
-        try writer["contentType"].write(value.contentType)
-        try writer["eventId"].write(value.eventId)
+    static func read(from reader: SmithyJSON.Reader) throws -> ThrottlingException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension LexRuntimeV2ClientTypes.ConfigurationEvent {
+extension LexRuntimeV2ClientTypes.TranscriptEvent {
 
-    static func write(value: LexRuntimeV2ClientTypes.ConfigurationEvent?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.TranscriptEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.TranscriptEvent()
+        value.transcript = try reader["transcript"].readIfPresent()
+        value.eventId = try reader["eventId"].readIfPresent()
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ValidationException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LexRuntimeV2ClientTypes.Value {
+
+    static func write(value: LexRuntimeV2ClientTypes.Value?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["clientTimestampMillis"].write(value.clientTimestampMillis)
-        try writer["disablePlayback"].write(value.disablePlayback)
-        try writer["eventId"].write(value.eventId)
-        try writer["requestAttributes"].writeMap(value.requestAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["responseContentType"].write(value.responseContentType)
-        try writer["sessionState"].write(value.sessionState, with: LexRuntimeV2ClientTypes.SessionState.write(value:to:))
-        try writer["welcomeMessages"].writeList(value.welcomeMessages, memberWritingClosure: LexRuntimeV2ClientTypes.Message.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["interpretedValue"].write(value.interpretedValue)
+        try writer["originalValue"].write(value.originalValue)
+        try writer["resolvedValues"].writeList(value.resolvedValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LexRuntimeV2ClientTypes.Value {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LexRuntimeV2ClientTypes.Value()
+        value.originalValue = try reader["originalValue"].readIfPresent()
+        value.interpretedValue = try reader["interpretedValue"].readIfPresent() ?? ""
+        value.resolvedValues = try reader["resolvedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

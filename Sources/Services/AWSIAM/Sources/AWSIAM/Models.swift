@@ -22,12 +22,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.AWSQueryError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.AWSQueryError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
+
+public struct AcceptDelegationRequestOutput: Swift.Sendable {
+
+    public init() { }
+}
 
 public struct AddClientIDToOpenIDConnectProviderOutput: Swift.Sendable {
 
@@ -40,6 +45,11 @@ public struct AddRoleToInstanceProfileOutput: Swift.Sendable {
 }
 
 public struct AddUserToGroupOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct AssociateDelegationRequestOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -204,7 +214,22 @@ public struct DetachUserPolicyOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DisableOutboundWebIdentityFederationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisableOutboundWebIdentityFederationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct EnableMFADeviceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct EnableOutboundWebIdentityFederationInput: Swift.Sendable {
 
     public init() { }
 }
@@ -225,6 +250,11 @@ public struct GetAccountSummaryInput: Swift.Sendable {
 }
 
 public struct GetCredentialReportInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetOutboundWebIdentityFederationInfoInput: Swift.Sendable {
 
     public init() { }
 }
@@ -254,6 +284,11 @@ public struct PutUserPolicyOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct RejectDelegationRequestOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct RemoveClientIDFromOpenIDConnectProviderOutput: Swift.Sendable {
 
     public init() { }
@@ -270,6 +305,11 @@ public struct RemoveUserFromGroupOutput: Swift.Sendable {
 }
 
 public struct ResyncMFADeviceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct SendDelegationTokenOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -379,6 +419,11 @@ public struct UpdateAssumeRolePolicyOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct UpdateDelegationRequestOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UpdateGroupOutput: Swift.Sendable {
 
     public init() { }
@@ -419,6 +464,87 @@ public struct UpdateUserOutput: Swift.Sendable {
     public init() { }
 }
 
+/// The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
+public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConcurrentModification" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
+public struct NoSuchEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "NoSuchEntity" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request processing has failed because of an unknown error, exception or failure.
+public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceFailure" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AcceptDelegationRequestInput: Swift.Sendable {
+    /// The unique identifier of the delegation request to accept.
+    /// This member is required.
+    public var delegationRequestId: Swift.String?
+
+    public init(
+        delegationRequestId: Swift.String? = nil
+    ) {
+        self.delegationRequestId = delegationRequestId
+    }
+}
+
 extension IAMClientTypes {
 
     public enum AccessAdvisorUsageGranularityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
@@ -450,7 +576,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// An object that contains details about when a principal in the reported Organizations entity last attempted to access an Amazon Web Services service. A principal can be an IAM user, an IAM role, or the Amazon Web Services account root user within the reported Organizations entity. This data type is a response element in the [GetOrganizationsAccessReport] operation.
+    /// An object that contains details about when a principal in the reported Organizations entity last attempted to access an Amazon Web Services service. A principal can be an IAM user, an IAM role, or the Amazon Web Services account root user within the reported Organizations entity. This data type is a response element in the [GetOrganizationsAccessReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOrganizationsAccessReport.html) operation.
     public struct AccessDetail: Swift.Sendable {
         /// The path of the Organizations entity (root, organizational unit, or account) from which an authenticated principal last attempted to access the service. Amazon Web Services does not report unauthenticated requests. This field is null if no principals (IAM users, IAM roles, or root user) in the reported Organizations entity attempted to access the service within the [tracking period](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#service-last-accessed-reporting-period).
         public var entityPath: Swift.String?
@@ -474,8 +600,7 @@ extension IAMClientTypes {
             serviceName: Swift.String? = nil,
             serviceNamespace: Swift.String? = nil,
             totalAuthenticatedEntities: Swift.Int? = nil
-        )
-        {
+        ) {
             self.entityPath = entityPath
             self.lastAuthenticatedTime = lastAuthenticatedTime
             self.region = region
@@ -490,12 +615,14 @@ extension IAMClientTypes {
 
     public enum StatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
+        case expired
         case inactive
         case sdkUnknown(Swift.String)
 
         public static var allCases: [StatusType] {
             return [
                 .active,
+                .expired,
                 .inactive
             ]
         }
@@ -508,6 +635,7 @@ extension IAMClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .active: return "Active"
+            case .expired: return "Expired"
             case .inactive: return "Inactive"
             case let .sdkUnknown(s): return s
             }
@@ -517,7 +645,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about an Amazon Web Services access key. This data type is used as a response element in the [CreateAccessKey] and [ListAccessKeys] operations. The SecretAccessKey value is returned only in response to [CreateAccessKey]. You can get a secret access key only when you first create an access key; you cannot recover the secret access key later. If you lose a secret access key, you must create a new access key.
+    /// Contains information about an Amazon Web Services access key. This data type is used as a response element in the [CreateAccessKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateAccessKey.html) and [ListAccessKeys](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAccessKeys.html) operations. The SecretAccessKey value is returned only in response to [CreateAccessKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateAccessKey.html). You can get a secret access key only when you first create an access key; you cannot recover the secret access key later. If you lose a secret access key, you must create a new access key.
     public struct AccessKey: Swift.Sendable {
         /// The ID for this access key.
         /// This member is required.
@@ -540,8 +668,7 @@ extension IAMClientTypes {
             secretAccessKey: Swift.String? = nil,
             status: IAMClientTypes.StatusType? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.createDate = createDate
             self.secretAccessKey = secretAccessKey
@@ -558,7 +685,7 @@ extension IAMClientTypes.AccessKey: Swift.CustomDebugStringConvertible {
 
 extension IAMClientTypes {
 
-    /// Contains information about the last time an Amazon Web Services access key was used since IAM began tracking this information on April 22, 2015. This data type is used as a response element in the [GetAccessKeyLastUsed] operation.
+    /// Contains information about the last time an Amazon Web Services access key was used since IAM began tracking this information on April 22, 2015. This data type is used as a response element in the [GetAccessKeyLastUsed](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccessKeyLastUsed.html) operation.
     public struct AccessKeyLastUsed: Swift.Sendable {
         /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the access key was most recently used. This field is null in the following situations:
         ///
@@ -594,8 +721,7 @@ extension IAMClientTypes {
             lastUsedDate: Foundation.Date? = nil,
             region: Swift.String? = nil,
             serviceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastUsedDate = lastUsedDate
             self.region = region
             self.serviceName = serviceName
@@ -605,7 +731,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about an Amazon Web Services access key, without its secret key. This data type is used as a response element in the [ListAccessKeys] operation.
+    /// Contains information about an Amazon Web Services access key, without its secret key. This data type is used as a response element in the [ListAccessKeys](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAccessKeys.html) operation.
     public struct AccessKeyMetadata: Swift.Sendable {
         /// The ID for this access key.
         public var accessKeyId: Swift.String?
@@ -621,8 +747,7 @@ extension IAMClientTypes {
             createDate: Foundation.Date? = nil,
             status: IAMClientTypes.StatusType? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.createDate = createDate
             self.status = status
@@ -631,124 +756,33 @@ extension IAMClientTypes {
     }
 }
 
-/// The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
-public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request was rejected because the account making the request is not the management account or delegated administrator account for [centralized root access](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-user.html#id_root-user-access-management).
+public struct AccountNotManagementOrDelegatedAdministratorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidInput" }
+    public static var typeName: Swift.String { "AccountNotManagementOrDelegatedAdministratorException" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
-    }
-}
-
-/// The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "LimitExceeded" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The request was rejected because it referenced a resource entity that does not exist. The error message describes the resource.
-public struct NoSuchEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "NoSuchEntity" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The request processing has failed because of an unknown error, exception or failure.
-public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceFailure" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-public struct AddClientIDToOpenIDConnectProviderInput: Swift.Sendable {
-    /// The client ID (also known as audience) to add to the IAM OpenID Connect provider resource.
-    /// This member is required.
-    public var clientID: Swift.String?
-    /// The Amazon Resource Name (ARN) of the IAM OpenID Connect (OIDC) provider resource to add the client ID to. You can get a list of OIDC provider ARNs by using the [ListOpenIDConnectProviders] operation.
-    /// This member is required.
-    public var openIDConnectProviderArn: Swift.String?
-
-    public init(
-        clientID: Swift.String? = nil,
-        openIDConnectProviderArn: Swift.String? = nil
-    )
-    {
-        self.clientID = clientID
-        self.openIDConnectProviderArn = openIDConnectProviderArn
     }
 }
 
 /// The request was rejected because it attempted to create a resource that already exists.
-public struct EntityAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EntityAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -757,107 +791,188 @@ public struct EntityAlreadyExistsException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The request was rejected because service-linked roles are protected Amazon Web Services resources. Only the service that depends on the service-linked role can modify or delete the role on your behalf. The error message includes the name of the service that depends on this service-linked role. You must request the change through that service.
-public struct UnmodifiableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request was rejected because an invalid or out-of-range value was supplied for an input parameter.
+public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "UnmodifiableEntity" }
+    public static var typeName: Swift.String { "InvalidInput" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-public struct AddRoleToInstanceProfileInput: Swift.Sendable {
-    /// The name of the instance profile to update. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var instanceProfileName: Swift.String?
-    /// The name of the role to add. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var roleName: Swift.String?
+/// The request was rejected because it attempted to create resources beyond the current Amazon Web Services account limits. The error message describes the limit exceeded.
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "LimitExceeded" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        instanceProfileName: Swift.String? = nil,
-        roleName: Swift.String? = nil
-    )
-    {
-        self.instanceProfileName = instanceProfileName
-        self.roleName = roleName
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
-public struct AddUserToGroupInput: Swift.Sendable {
-    /// The name of the group to update. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var groupName: Swift.String?
-    /// The name of the user to add. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var userName: Swift.String?
+/// The request was rejected because the policy document was malformed. The error message describes the specific error.
+public struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "MalformedPolicyDocument" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        groupName: Swift.String? = nil,
-        userName: Swift.String? = nil
-    )
-    {
-        self.groupName = groupName
-        self.userName = userName
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because the resulting role name conflicts with an existing role in the account.
+public struct NameConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "NameConflict" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because someone modified the role template while the service was creating the role. Wait a few minutes and try the request again.
+public struct RoleModifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "RoleModified" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because the specified role template is disabled. A disabled role template cannot be used to create new roles. Contact your administrator to enable the role template, or use a different role template.
+public struct RoleTemplateDisabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "RoleTemplateDisabled" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
 extension IAMClientTypes {
 
-    public enum AssignmentStatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case any
-        case assigned
-        case unassigned
-        case sdkUnknown(Swift.String)
+    /// Contains the list of replacement values for a single template parameter used when creating a role from a role template.
+    public struct ReplacementValueEntry: Swift.Sendable {
+        /// The list of replacement values for the template parameter.
+        /// This member is required.
+        public var values: [Swift.String]?
 
-        public static var allCases: [AssignmentStatusType] {
-            return [
-                .any,
-                .assigned,
-                .unassigned
-            ]
+        public init(
+            values: [Swift.String]? = nil
+        ) {
+            self.values = values
         }
+    }
+}
 
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
+public struct AcquireRoleInput: Swift.Sendable {
+    /// A map of values to substitute for the parameters that are defined in the role template version. Each key is a parameter name from the template, and each value is a structure that contains the replacement values for that parameter.
+    public var replacementValues: [Swift.String: IAMClientTypes.ReplacementValueEntry]?
+    /// The Amazon Resource Name (ARN) of the role template to create the role from. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var templateArn: Swift.String?
+    /// The minor version of the role template to use. If you do not specify a minor version, the service uses the template's default minor version.
+    public var templateMinorVersion: Swift.Int?
 
-        public var rawValue: Swift.String {
-            switch self {
-            case .any: return "Any"
-            case .assigned: return "Assigned"
-            case .unassigned: return "Unassigned"
-            case let .sdkUnknown(s): return s
-            }
-        }
+    public init(
+        replacementValues: [Swift.String: IAMClientTypes.ReplacementValueEntry]? = nil,
+        templateArn: Swift.String? = nil,
+        templateMinorVersion: Swift.Int? = nil
+    ) {
+        self.replacementValues = replacementValues
+        self.templateArn = templateArn
+        self.templateMinorVersion = templateMinorVersion
     }
 }
 
@@ -899,8 +1014,7 @@ extension IAMClientTypes {
         public init(
             permissionsBoundaryArn: Swift.String? = nil,
             permissionsBoundaryType: IAMClientTypes.PermissionsBoundaryAttachmentType? = nil
-        )
-        {
+        ) {
             self.permissionsBoundaryArn = permissionsBoundaryArn
             self.permissionsBoundaryType = permissionsBoundaryType
         }
@@ -909,331 +1023,41 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about an attached policy. An attached policy is a managed policy that has been attached to a user, group, or role. This data type is used as a response element in the [ListAttachedGroupPolicies], [ListAttachedRolePolicies], [ListAttachedUserPolicies], and [GetAccountAuthorizationDetails] operations. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
-    public struct AttachedPolicy: Swift.Sendable {
-        /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
-        public var policyArn: Swift.String?
-        /// The friendly name of the attached policy.
-        public var policyName: Swift.String?
+    /// Contains information about the last time that an IAM role was used. This includes the date and time and the Region in which the role was last used. Activity is only reported for the trailing 400 days. This period can be shorter if your Region began supporting these features within the last year. The role might have been used more than 400 days ago. For more information, see [Regions where data is tracked](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#access-advisor_tracking-period) in the IAM user Guide. This data type is returned as a response element in the [GetRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetRole.html) and [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operations.
+    public struct RoleLastUsed: Swift.Sendable {
+        /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601) that the role was last used. This field is null if the role has not been used within the IAM tracking period. For more information about the tracking period, see [Regions where data is tracked](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#access-advisor_tracking-period) in the IAM User Guide.
+        public var lastUsedDate: Foundation.Date?
+        /// The name of the Amazon Web Services Region in which the role was last used.
+        public var region: Swift.String?
 
         public init(
-            policyArn: Swift.String? = nil,
-            policyName: Swift.String? = nil
-        )
-        {
-            self.policyArn = policyArn
-            self.policyName = policyName
+            lastUsedDate: Foundation.Date? = nil,
+            region: Swift.String? = nil
+        ) {
+            self.lastUsedDate = lastUsedDate
+            self.region = region
         }
-    }
-}
-
-/// The request failed because Amazon Web Services service role policies can only be attached to the service-linked role for that service.
-public struct PolicyNotAttachableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "PolicyNotAttachable" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-public struct AttachGroupPolicyInput: Swift.Sendable {
-    /// The name (friendly name, not ARN) of the group to attach the policy to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var groupName: Swift.String?
-    /// The Amazon Resource Name (ARN) of the IAM policy you want to attach. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
-    /// This member is required.
-    public var policyArn: Swift.String?
-
-    public init(
-        groupName: Swift.String? = nil,
-        policyArn: Swift.String? = nil
-    )
-    {
-        self.groupName = groupName
-        self.policyArn = policyArn
-    }
-}
-
-public struct AttachRolePolicyInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the IAM policy you want to attach. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
-    /// This member is required.
-    public var policyArn: Swift.String?
-    /// The name (friendly name, not ARN) of the role to attach the policy to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var roleName: Swift.String?
-
-    public init(
-        policyArn: Swift.String? = nil,
-        roleName: Swift.String? = nil
-    )
-    {
-        self.policyArn = policyArn
-        self.roleName = roleName
-    }
-}
-
-public struct AttachUserPolicyInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the IAM policy you want to attach. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
-    /// This member is required.
-    public var policyArn: Swift.String?
-    /// The name (friendly name, not ARN) of the IAM user to attach the policy to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var userName: Swift.String?
-
-    public init(
-        policyArn: Swift.String? = nil,
-        userName: Swift.String? = nil
-    )
-    {
-        self.policyArn = policyArn
-        self.userName = userName
-    }
-}
-
-/// The request was rejected because it referenced an entity that is temporarily unmodifiable, such as a user name that was deleted and then recreated. The error indicates that the request is likely to succeed if you try again after waiting several minutes. The error message describes the entity.
-public struct EntityTemporarilyUnmodifiableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "EntityTemporarilyUnmodifiable" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The request was rejected because the type of user for the transaction was incorrect.
-public struct InvalidUserTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidUserType" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The request was rejected because the provided password did not meet the requirements imposed by the account password policy.
-public struct PasswordPolicyViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "PasswordPolicyViolation" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-public struct ChangePasswordInput: Swift.Sendable {
-    /// The new password. The new password must conform to the Amazon Web Services account's password policy, if one exists. The [regex pattern](http://wikipedia.org/wiki/regex) that is used to validate this parameter is a string of characters. That string can include almost any printable ASCII character from the space (\u0020) through the end of the ASCII character range (\u00FF). You can also include the tab (\u0009), line feed (\u000A), and carriage return (\u000D) characters. Any of these characters are valid in a password. However, many tools, such as the Amazon Web Services Management Console, might restrict the ability to type certain characters because they have special meaning within that tool.
-    /// This member is required.
-    public var newPassword: Swift.String?
-    /// The IAM user's current password.
-    /// This member is required.
-    public var oldPassword: Swift.String?
-
-    public init(
-        newPassword: Swift.String? = nil,
-        oldPassword: Swift.String? = nil
-    )
-    {
-        self.newPassword = newPassword
-        self.oldPassword = oldPassword
-    }
-}
-
-extension ChangePasswordInput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "ChangePasswordInput(newPassword: \"CONTENT_REDACTED\", oldPassword: \"CONTENT_REDACTED\")"}
-}
-
-public struct CreateAccessKeyInput: Swift.Sendable {
-    /// The name of the IAM user that the new key will belong to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    public var userName: Swift.String?
-
-    public init(
-        userName: Swift.String? = nil
-    )
-    {
-        self.userName = userName
-    }
-}
-
-/// Contains the response to a successful [CreateAccessKey] request.
-public struct CreateAccessKeyOutput: Swift.Sendable {
-    /// A structure with details about the access key.
-    /// This member is required.
-    public var accessKey: IAMClientTypes.AccessKey?
-
-    public init(
-        accessKey: IAMClientTypes.AccessKey? = nil
-    )
-    {
-        self.accessKey = accessKey
-    }
-}
-
-/// The request was rejected because multiple requests to change this object were submitted simultaneously. Wait a few minutes and submit your request again.
-public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConcurrentModification" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-public struct CreateAccountAliasInput: Swift.Sendable {
-    /// The account alias to create. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of lowercase letters, digits, and dashes. You cannot start or finish with a dash, nor can you have two dashes in a row.
-    /// This member is required.
-    public var accountAlias: Swift.String?
-
-    public init(
-        accountAlias: Swift.String? = nil
-    )
-    {
-        self.accountAlias = accountAlias
-    }
-}
-
-public struct CreateGroupInput: Swift.Sendable {
-    /// The name of the group to create. Do not include the path in this value. IAM user, group, role, and policy names must be unique within the account. Names are not distinguished by case. For example, you cannot create resources named both "MyResource" and "myresource".
-    /// This member is required.
-    public var groupName: Swift.String?
-    /// The path to the group. For more information about paths, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide. This parameter is optional. If it is not included, it defaults to a slash (/). This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes. In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F), including most punctuation characters, digits, and upper and lowercased letters.
-    public var path: Swift.String?
-
-    public init(
-        groupName: Swift.String? = nil,
-        path: Swift.String? = nil
-    )
-    {
-        self.groupName = groupName
-        self.path = path
     }
 }
 
 extension IAMClientTypes {
 
-    /// Contains information about an IAM group entity. This data type is used as a response element in the following operations:
-    ///
-    /// * [CreateGroup]
-    ///
-    /// * [GetGroup]
-    ///
-    /// * [ListGroups]
-    public struct Group: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) specifying the group. For more information about ARNs and how to use them in policies, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
+    /// Contains information about the role template that a role was created from.
+    public struct SourceRoleTemplate: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the role template that the role was created from.
         /// This member is required.
-        public var arn: Swift.String?
-        /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the group was created.
+        public var templateArn: Swift.String?
+        /// The minor version of the role template that was used to create the role.
         /// This member is required.
-        public var createDate: Foundation.Date?
-        /// The stable and unique string identifying the group. For more information about IDs, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
-        /// This member is required.
-        public var groupId: Swift.String?
-        /// The friendly name that identifies the group.
-        /// This member is required.
-        public var groupName: Swift.String?
-        /// The path to the group. For more information about paths, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
-        /// This member is required.
-        public var path: Swift.String?
+        public var templateMinorVersion: Swift.Int?
 
         public init(
-            arn: Swift.String? = nil,
-            createDate: Foundation.Date? = nil,
-            groupId: Swift.String? = nil,
-            groupName: Swift.String? = nil,
-            path: Swift.String? = nil
-        )
-        {
-            self.arn = arn
-            self.createDate = createDate
-            self.groupId = groupId
-            self.groupName = groupName
-            self.path = path
+            templateArn: Swift.String? = nil,
+            templateMinorVersion: Swift.Int? = nil
+        ) {
+            self.templateArn = templateArn
+            self.templateMinorVersion = templateMinorVersion
         }
-    }
-}
-
-/// Contains the response to a successful [CreateGroup] request.
-public struct CreateGroupOutput: Swift.Sendable {
-    /// A structure containing details about the new group.
-    /// This member is required.
-    public var group: IAMClientTypes.Group?
-
-    public init(
-        group: IAMClientTypes.Group? = nil
-    )
-    {
-        self.group = group
     }
 }
 
@@ -1244,58 +1068,16 @@ extension IAMClientTypes {
         /// The key name that can be used to look up or retrieve the associated value. For example, Department or Cost Center are common choices.
         /// This member is required.
         public var key: Swift.String?
-        /// The value associated with this tag. For example, tags with a key name of Department could have values such as Human Resources, Accounting, and Support. Tags with a key name of Cost Center might have values that consist of the number associated with the different cost centers in your company. Typically, many resources have tags with the same key name but with different values. Amazon Web Services always interprets the tag Value as a single string. If you need to store an array, you can store comma-separated values in the string. However, you must interpret the value in your code.
+        /// The value associated with this tag. For example, tags with a key name of Department could have values such as Human Resources, Accounting, and Support. Tags with a key name of Cost Center might have values that consist of the number associated with the different cost centers in your company. Typically, many resources have tags with the same key name but with different values.
         /// This member is required.
         public var value: Swift.String?
 
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
-        }
-    }
-}
-
-public struct CreateInstanceProfileInput: Swift.Sendable {
-    /// The name of the instance profile to create. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
-    public var instanceProfileName: Swift.String?
-    /// The path to the instance profile. For more information about paths, see [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide. This parameter is optional. If it is not included, it defaults to a slash (/). This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes. In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F), including most punctuation characters, digits, and upper and lowercased letters.
-    public var path: Swift.String?
-    /// A list of tags that you want to attach to the newly created IAM instance profile. Each tag consists of a key name and an associated value. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the resource is not created.
-    public var tags: [IAMClientTypes.Tag]?
-
-    public init(
-        instanceProfileName: Swift.String? = nil,
-        path: Swift.String? = nil,
-        tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
-        self.instanceProfileName = instanceProfileName
-        self.path = path
-        self.tags = tags
-    }
-}
-
-extension IAMClientTypes {
-
-    /// Contains information about the last time that an IAM role was used. This includes the date and time and the Region in which the role was last used. Activity is only reported for the trailing 400 days. This period can be shorter if your Region began supporting these features within the last year. The role might have been used more than 400 days ago. For more information, see [Regions where data is tracked](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#access-advisor_tracking-period) in the IAM user Guide. This data type is returned as a response element in the [GetRole] and [GetAccountAuthorizationDetails] operations.
-    public struct RoleLastUsed: Swift.Sendable {
-        /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601) that the role was last used. This field is null if the role has not been used within the IAM tracking period. For more information about the tracking period, see [Regions where data is tracked](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#access-advisor_tracking-period) in the IAM User Guide.
-        public var lastUsedDate: Foundation.Date?
-        /// The name of the Amazon Web Services Region in which the role was last used.
-        public var region: Swift.String?
-
-        public init(
-            lastUsedDate: Foundation.Date? = nil,
-            region: Swift.String? = nil
-        )
-        {
-            self.lastUsedDate = lastUsedDate
-            self.region = region
         }
     }
 }
@@ -1329,6 +1111,8 @@ extension IAMClientTypes {
         /// The friendly name that identifies the role.
         /// This member is required.
         public var roleName: Swift.String?
+        /// Contains information about the role template that this role was created from. This member is present only for roles created with [AcquireRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_AcquireRole.html).
+        public var sourceRoleTemplate: IAMClientTypes.SourceRoleTemplate?
         /// A list of tags that are attached to the role. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
         public var tags: [IAMClientTypes.Tag]?
 
@@ -1343,9 +1127,9 @@ extension IAMClientTypes {
             roleId: Swift.String? = nil,
             roleLastUsed: IAMClientTypes.RoleLastUsed? = nil,
             roleName: Swift.String? = nil,
+            sourceRoleTemplate: IAMClientTypes.SourceRoleTemplate? = nil,
             tags: [IAMClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.assumeRolePolicyDocument = assumeRolePolicyDocument
             self.createDate = createDate
@@ -1356,8 +1140,645 @@ extension IAMClientTypes {
             self.roleId = roleId
             self.roleLastUsed = roleLastUsed
             self.roleName = roleName
+            self.sourceRoleTemplate = sourceRoleTemplate
             self.tags = tags
         }
+    }
+}
+
+public struct AcquireRoleOutput: Swift.Sendable {
+    /// A structure that contains details about the IAM role that was created.
+    /// This member is required.
+    public var role: IAMClientTypes.Role?
+
+    public init(
+        role: IAMClientTypes.Role? = nil
+    ) {
+        self.role = role
+    }
+}
+
+public struct AddClientIDToOpenIDConnectProviderInput: Swift.Sendable {
+    /// The client ID (also known as audience) to add to the IAM OpenID Connect provider resource.
+    /// This member is required.
+    public var clientID: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM OpenID Connect (OIDC) provider resource to add the client ID to. You can get a list of OIDC provider ARNs by using the [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) operation.
+    /// This member is required.
+    public var openIDConnectProviderArn: Swift.String?
+
+    public init(
+        clientID: Swift.String? = nil,
+        openIDConnectProviderArn: Swift.String? = nil
+    ) {
+        self.clientID = clientID
+        self.openIDConnectProviderArn = openIDConnectProviderArn
+    }
+}
+
+/// The request was rejected because service-linked roles are protected Amazon Web Services resources. Only the service that depends on the service-linked role can modify or delete the role on your behalf. The error message includes the name of the service that depends on this service-linked role. You must request the change through that service.
+public struct UnmodifiableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "UnmodifiableEntity" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AddRoleToInstanceProfileInput: Swift.Sendable {
+    /// The name of the instance profile to update. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var instanceProfileName: Swift.String?
+    /// The name of the role to add. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var roleName: Swift.String?
+
+    public init(
+        instanceProfileName: Swift.String? = nil,
+        roleName: Swift.String? = nil
+    ) {
+        self.instanceProfileName = instanceProfileName
+        self.roleName = roleName
+    }
+}
+
+public struct AddUserToGroupInput: Swift.Sendable {
+    /// The name of the group to update. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var groupName: Swift.String?
+    /// The name of the user to add. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var userName: Swift.String?
+
+    public init(
+        groupName: Swift.String? = nil,
+        userName: Swift.String? = nil
+    ) {
+        self.groupName = groupName
+        self.userName = userName
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum AssertionEncryptionModeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allowed
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssertionEncryptionModeType] {
+            return [
+                .allowed,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allowed: return "Allowed"
+            case .required: return "Required"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum AssignmentStatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case any
+        case assigned
+        case unassigned
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssignmentStatusType] {
+            return [
+                .any,
+                .assigned,
+                .unassigned
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .any: return "Any"
+            case .assigned: return "Assigned"
+            case .unassigned: return "Unassigned"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct AssociateDelegationRequestInput: Swift.Sendable {
+    /// The unique identifier of the delegation request to associate.
+    /// This member is required.
+    public var delegationRequestId: Swift.String?
+
+    public init(
+        delegationRequestId: Swift.String? = nil
+    ) {
+        self.delegationRequestId = delegationRequestId
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about an attached policy. An attached policy is a managed policy that has been attached to a user, group, or role. This data type is used as a response element in the [ListAttachedGroupPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedGroupPolicies.html), [ListAttachedRolePolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedRolePolicies.html), [ListAttachedUserPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedUserPolicies.html), and [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operations. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    public struct AttachedPolicy: Swift.Sendable {
+        /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        public var policyArn: Swift.String?
+        /// The friendly name of the attached policy.
+        public var policyName: Swift.String?
+
+        public init(
+            policyArn: Swift.String? = nil,
+            policyName: Swift.String? = nil
+        ) {
+            self.policyArn = policyArn
+            self.policyName = policyName
+        }
+    }
+}
+
+/// The request failed because Amazon Web Services service role policies can only be attached to the service-linked role for that service.
+public struct PolicyNotAttachableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PolicyNotAttachable" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct AttachGroupPolicyInput: Swift.Sendable {
+    /// The name (friendly name, not ARN) of the group to attach the policy to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var groupName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM policy you want to attach. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var policyArn: Swift.String?
+
+    public init(
+        groupName: Swift.String? = nil,
+        policyArn: Swift.String? = nil
+    ) {
+        self.groupName = groupName
+        self.policyArn = policyArn
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum AttachmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case group
+        case role
+        case user
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AttachmentType] {
+            return [
+                .group,
+                .role,
+                .user
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .group: return "group"
+            case .role: return "role"
+            case .user: return "user"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct AttachRolePolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the IAM policy you want to attach. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var policyArn: Swift.String?
+    /// The name (friendly name, not ARN) of the role to attach the policy to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var roleName: Swift.String?
+
+    public init(
+        policyArn: Swift.String? = nil,
+        roleName: Swift.String? = nil
+    ) {
+        self.policyArn = policyArn
+        self.roleName = roleName
+    }
+}
+
+public struct AttachUserPolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the IAM policy you want to attach. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var policyArn: Swift.String?
+    /// The name (friendly name, not ARN) of the IAM user to attach the policy to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var userName: Swift.String?
+
+    public init(
+        policyArn: Swift.String? = nil,
+        userName: Swift.String? = nil
+    ) {
+        self.policyArn = policyArn
+        self.userName = userName
+    }
+}
+
+/// The request was rejected because it referenced an entity that is temporarily unmodifiable, such as a user name that was deleted and then recreated. The error indicates that the request is likely to succeed if you try again after waiting several minutes. The error message describes the entity.
+public struct EntityTemporarilyUnmodifiableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "EntityTemporarilyUnmodifiable" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because the type of user for the transaction was incorrect.
+public struct InvalidUserTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidUserType" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because the provided password did not meet the requirements imposed by the account password policy.
+public struct PasswordPolicyViolationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PasswordPolicyViolation" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct ChangePasswordInput: Swift.Sendable {
+    /// The new password. The new password must conform to the Amazon Web Services account's password policy, if one exists. The [regex pattern](http://wikipedia.org/wiki/regex) that is used to validate this parameter is a string of characters. That string can include almost any printable ASCII character from the space (\u0020) through the end of the ASCII character range (\u00FF). You can also include the tab (\u0009), line feed (\u000A), and carriage return (\u000D) characters. Any of these characters are valid in a password. However, many tools, such as the Amazon Web Services Management Console, might restrict the ability to type certain characters because they have special meaning within that tool.
+    /// This member is required.
+    public var newPassword: Swift.String?
+    /// The IAM user's current password.
+    /// This member is required.
+    public var oldPassword: Swift.String?
+
+    public init(
+        newPassword: Swift.String? = nil,
+        oldPassword: Swift.String? = nil
+    ) {
+        self.newPassword = newPassword
+        self.oldPassword = oldPassword
+    }
+}
+
+extension ChangePasswordInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ChangePasswordInput(newPassword: \"CONTENT_REDACTED\", oldPassword: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateAccessKeyInput: Swift.Sendable {
+    /// The name of the IAM user that the new key will belong to. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    public var userName: Swift.String?
+
+    public init(
+        userName: Swift.String? = nil
+    ) {
+        self.userName = userName
+    }
+}
+
+/// Contains the response to a successful [CreateAccessKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateAccessKey.html) request.
+public struct CreateAccessKeyOutput: Swift.Sendable {
+    /// A structure with details about the access key.
+    /// This member is required.
+    public var accessKey: IAMClientTypes.AccessKey?
+
+    public init(
+        accessKey: IAMClientTypes.AccessKey? = nil
+    ) {
+        self.accessKey = accessKey
+    }
+}
+
+public struct CreateAccountAliasInput: Swift.Sendable {
+    /// The account alias to create. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of lowercase letters, digits, and dashes. You cannot start or finish with a dash, nor can you have two dashes in a row.
+    /// This member is required.
+    public var accountAlias: Swift.String?
+
+    public init(
+        accountAlias: Swift.String? = nil
+    ) {
+        self.accountAlias = accountAlias
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum PolicyParameterTypeEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case string
+        case stringList
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PolicyParameterTypeEnum] {
+            return [
+                .string,
+                .stringList
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .string: return "string"
+            case .stringList: return "stringList"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about a policy parameter used to customize delegated permissions.
+    public struct PolicyParameter: Swift.Sendable {
+        /// The name of the policy parameter.
+        public var name: Swift.String?
+        /// The data type of the policy parameter value.
+        public var type: IAMClientTypes.PolicyParameterTypeEnum?
+        /// The allowed values for the policy parameter.
+        public var values: [Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            type: IAMClientTypes.PolicyParameterTypeEnum? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.name = name
+            self.type = type
+            self.values = values
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about the permissions being delegated in a delegation request.
+    public struct DelegationPermission: Swift.Sendable {
+        /// A list of policy parameters that define the scope and constraints of the delegated permissions.
+        public var parameters: [IAMClientTypes.PolicyParameter]?
+        /// This ARN maps to a pre-registered policy content for this partner. See the [partner onboarding documentation] to understand how to create a delegation template.
+        public var policyTemplateArn: Swift.String?
+
+        public init(
+            parameters: [IAMClientTypes.PolicyParameter]? = nil,
+            policyTemplateArn: Swift.String? = nil
+        ) {
+            self.parameters = parameters
+            self.policyTemplateArn = policyTemplateArn
+        }
+    }
+}
+
+public struct CreateDelegationRequestInput: Swift.Sendable {
+    /// A description of the delegation request.
+    /// This member is required.
+    public var description: Swift.String?
+    /// The notification channel for updates about the delegation request. At this time,only SNS topic ARNs are accepted for notification. This topic ARN must have a resource policy granting SNS:Publish permission to the IAM service principal (iam.amazonaws.com). See [partner onboarding documentation](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies-temporary-delegation-partner-guide.html) for more details.
+    /// This member is required.
+    public var notificationChannel: Swift.String?
+    /// Specifies whether the delegation token should only be sent by the owner. This flag prevents any party other than the owner from calling SendDelegationToken API for this delegation request. This behavior becomes useful when the delegation request owner needs to be present for subsequent partner interactions, but the delegation request was sent to a more privileged user for approval due to the owner lacking sufficient delegation permissions.
+    public var onlySendByOwner: Swift.Bool?
+    /// The Amazon Web Services account ID this delegation request is targeted to. If the account ID is not known, this parameter can be omitted, resulting in a request that can be associated by any account. If the account ID passed, then the created delegation request can only be associated with an identity of that target account.
+    public var ownerAccountId: Swift.String?
+    /// The permissions to be delegated in this delegation request.
+    /// This member is required.
+    public var permissions: IAMClientTypes.DelegationPermission?
+    /// The URL to redirect to after the delegation request is processed. This URL is used by the IAM console to show a link to the customer to re-load the partner workflow.
+    public var redirectUrl: Swift.String?
+    /// A message explaining the reason for the delegation request. Requesters can utilize this field to add a custom note to the delegation request. This field is different from the description such that this is to be utilized for a custom messaging on a case-by-case basis. For example, if the current delegation request is in response to a previous request being rejected, this explanation can be added to the request via this field.
+    public var requestMessage: Swift.String?
+    /// The workflow ID associated with the requestor. This is the unique identifier on the partner side that can be used to track the progress of the request. IAM maintains a uniqueness check on this workflow id for each request - if a workflow id for an existing request is passed, this API call will fail.
+    /// This member is required.
+    public var requestorWorkflowId: Swift.String?
+    /// The duration for which the delegated session should remain active, in seconds. The active time window for the session starts when the customer calls the [SendDelegationToken](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SendDelegationToken.html) API.
+    /// This member is required.
+    public var sessionDuration: Swift.Int?
+
+    public init(
+        description: Swift.String? = nil,
+        notificationChannel: Swift.String? = nil,
+        onlySendByOwner: Swift.Bool? = false,
+        ownerAccountId: Swift.String? = nil,
+        permissions: IAMClientTypes.DelegationPermission? = nil,
+        redirectUrl: Swift.String? = nil,
+        requestMessage: Swift.String? = nil,
+        requestorWorkflowId: Swift.String? = nil,
+        sessionDuration: Swift.Int? = nil
+    ) {
+        self.description = description
+        self.notificationChannel = notificationChannel
+        self.onlySendByOwner = onlySendByOwner
+        self.ownerAccountId = ownerAccountId
+        self.permissions = permissions
+        self.redirectUrl = redirectUrl
+        self.requestMessage = requestMessage
+        self.requestorWorkflowId = requestorWorkflowId
+        self.sessionDuration = sessionDuration
+    }
+}
+
+public struct CreateDelegationRequestOutput: Swift.Sendable {
+    /// A deep link URL to the Amazon Web Services Management Console for managing the delegation request. For a console based workflow, partners should redirect the customer to this URL. If the customer is not logged in to any Amazon Web Services account, the Amazon Web Services workflow will automatically direct the customer to log in and then display the delegation request approval page.
+    public var consoleDeepLink: Swift.String?
+    /// The unique identifier for the created delegation request.
+    public var delegationRequestId: Swift.String?
+
+    public init(
+        consoleDeepLink: Swift.String? = nil,
+        delegationRequestId: Swift.String? = nil
+    ) {
+        self.consoleDeepLink = consoleDeepLink
+        self.delegationRequestId = delegationRequestId
+    }
+}
+
+public struct CreateGroupInput: Swift.Sendable {
+    /// The name of the group to create. Do not include the path in this value. IAM user, group, role, and policy names must be unique within the account. Names are not distinguished by case. For example, you cannot create resources named both "MyResource" and "myresource".
+    /// This member is required.
+    public var groupName: Swift.String?
+    /// The path to the group. For more information about paths, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide. This parameter is optional. If it is not included, it defaults to a slash (/). This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes. In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F), including most punctuation characters, digits, and upper and lowercased letters.
+    public var path: Swift.String?
+
+    public init(
+        groupName: Swift.String? = nil,
+        path: Swift.String? = nil
+    ) {
+        self.groupName = groupName
+        self.path = path
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about an IAM group entity. This data type is used as a response element in the following operations:
+    ///
+    /// * [CreateGroup](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateGroup.html)
+    ///
+    /// * [GetGroup](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetGroup.html)
+    ///
+    /// * [ListGroups](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListGroups.html)
+    public struct Group: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) specifying the group. For more information about ARNs and how to use them in policies, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the group was created.
+        /// This member is required.
+        public var createDate: Foundation.Date?
+        /// The stable and unique string identifying the group. For more information about IDs, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
+        /// This member is required.
+        public var groupId: Swift.String?
+        /// The friendly name that identifies the group.
+        /// This member is required.
+        public var groupName: Swift.String?
+        /// The path to the group. For more information about paths, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
+        /// This member is required.
+        public var path: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            createDate: Foundation.Date? = nil,
+            groupId: Swift.String? = nil,
+            groupName: Swift.String? = nil,
+            path: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.createDate = createDate
+            self.groupId = groupId
+            self.groupName = groupName
+            self.path = path
+        }
+    }
+}
+
+/// Contains the response to a successful [CreateGroup](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateGroup.html) request.
+public struct CreateGroupOutput: Swift.Sendable {
+    /// A structure containing details about the new group.
+    /// This member is required.
+    public var group: IAMClientTypes.Group?
+
+    public init(
+        group: IAMClientTypes.Group? = nil
+    ) {
+        self.group = group
+    }
+}
+
+public struct CreateInstanceProfileInput: Swift.Sendable {
+    /// The name of the instance profile to create. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
+    /// This member is required.
+    public var instanceProfileName: Swift.String?
+    /// The path to the instance profile. For more information about paths, see [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide. This parameter is optional. If it is not included, it defaults to a slash (/). This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of either a forward slash (/) by itself or a string that must begin and end with forward slashes. In addition, it can contain any ASCII character from the ! (\u0021) through the DEL character (\u007F), including most punctuation characters, digits, and upper and lowercased letters.
+    public var path: Swift.String?
+    /// A list of tags that you want to attach to the newly created IAM instance profile. Each tag consists of a key name and an associated value. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the resource is not created.
+    public var tags: [IAMClientTypes.Tag]?
+
+    public init(
+        instanceProfileName: Swift.String? = nil,
+        path: Swift.String? = nil,
+        tags: [IAMClientTypes.Tag]? = nil
+    ) {
+        self.instanceProfileName = instanceProfileName
+        self.path = path
+        self.tags = tags
     }
 }
 
@@ -1365,13 +1786,13 @@ extension IAMClientTypes {
 
     /// Contains information about an instance profile. This data type is used as a response element in the following operations:
     ///
-    /// * [CreateInstanceProfile]
+    /// * [CreateInstanceProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateInstanceProfile.html)
     ///
-    /// * [GetInstanceProfile]
+    /// * [GetInstanceProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetInstanceProfile.html)
     ///
-    /// * [ListInstanceProfiles]
+    /// * [ListInstanceProfiles](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListInstanceProfiles.html)
     ///
-    /// * [ListInstanceProfilesForRole]
+    /// * [ListInstanceProfilesForRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListInstanceProfilesForRole.html)
     public struct InstanceProfile: Swift.Sendable {
         /// The Amazon Resource Name (ARN) specifying the instance profile. For more information about ARNs and how to use them in policies, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
         /// This member is required.
@@ -1402,8 +1823,7 @@ extension IAMClientTypes {
             path: Swift.String? = nil,
             roles: [IAMClientTypes.Role]? = nil,
             tags: [IAMClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createDate = createDate
             self.instanceProfileId = instanceProfileId
@@ -1415,7 +1835,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [CreateInstanceProfile] request.
+/// Contains the response to a successful [CreateInstanceProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateInstanceProfile.html) request.
 public struct CreateInstanceProfileOutput: Swift.Sendable {
     /// A structure containing details about the new instance profile.
     /// This member is required.
@@ -1423,28 +1843,24 @@ public struct CreateInstanceProfileOutput: Swift.Sendable {
 
     public init(
         instanceProfile: IAMClientTypes.InstanceProfile? = nil
-    )
-    {
+    ) {
         self.instanceProfile = instanceProfile
     }
 }
 
 public struct CreateLoginProfileInput: Swift.Sendable {
-    /// The new password for the user. The [regex pattern](http://wikipedia.org/wiki/regex) that is used to validate this parameter is a string of characters. That string can include almost any printable ASCII character from the space (\u0020) through the end of the ASCII character range (\u00FF). You can also include the tab (\u0009), line feed (\u000A), and carriage return (\u000D) characters. Any of these characters are valid in a password. However, many tools, such as the Amazon Web Services Management Console, might restrict the ability to type certain characters because they have special meaning within that tool.
-    /// This member is required.
+    /// The new password for the user. This parameter must be omitted when you make the request with an [AssumeRoot](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html) session. It is required in all other cases. The [regex pattern](http://wikipedia.org/wiki/regex) that is used to validate this parameter is a string of characters. That string can include almost any printable ASCII character from the space (\u0020) through the end of the ASCII character range (\u00FF). You can also include the tab (\u0009), line feed (\u000A), and carriage return (\u000D) characters. Any of these characters are valid in a password. However, many tools, such as the Amazon Web Services Management Console, might restrict the ability to type certain characters because they have special meaning within that tool.
     public var password: Swift.String?
     /// Specifies whether the user is required to set a new password on next sign-in.
     public var passwordResetRequired: Swift.Bool?
-    /// The name of the IAM user to create a password for. The user must already exist. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
+    /// The name of the IAM user to create a password for. The user must already exist. This parameter is optional. If no user name is included, it defaults to the principal making the request. When you make this request with root user credentials, you must use an [AssumeRoot](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html) session to omit the user name. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     public var userName: Swift.String?
 
     public init(
         password: Swift.String? = nil,
         passwordResetRequired: Swift.Bool? = false,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.password = password
         self.passwordResetRequired = passwordResetRequired
         self.userName = userName
@@ -1458,7 +1874,7 @@ extension CreateLoginProfileInput: Swift.CustomDebugStringConvertible {
 
 extension IAMClientTypes {
 
-    /// Contains the user name and password create date for a user. This data type is used as a response element in the [CreateLoginProfile] and [GetLoginProfile] operations.
+    /// Contains the user name and password create date for a user. This data type is used as a response element in the [CreateLoginProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateLoginProfile.html) and [GetLoginProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetLoginProfile.html) operations.
     public struct LoginProfile: Swift.Sendable {
         /// The date when the password for the user was created.
         /// This member is required.
@@ -1473,8 +1889,7 @@ extension IAMClientTypes {
             createDate: Foundation.Date? = nil,
             passwordResetRequired: Swift.Bool = false,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
             self.passwordResetRequired = passwordResetRequired
             self.userName = userName
@@ -1482,7 +1897,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [CreateLoginProfile] request.
+/// Contains the response to a successful [CreateLoginProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateLoginProfile.html) request.
 public struct CreateLoginProfileOutput: Swift.Sendable {
     /// A structure containing the user name and password create date.
     /// This member is required.
@@ -1490,16 +1905,15 @@ public struct CreateLoginProfileOutput: Swift.Sendable {
 
     public init(
         loginProfile: IAMClientTypes.LoginProfile? = nil
-    )
-    {
+    ) {
         self.loginProfile = loginProfile
     }
 }
 
 /// The request failed because IAM cannot connect to the OpenID Connect identity provider URL.
-public struct OpenIdIdpCommunicationErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct OpenIdIdpCommunicationErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1508,14 +1922,13 @@ public struct OpenIdIdpCommunicationErrorException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1525,7 +1938,7 @@ public struct CreateOpenIDConnectProviderInput: Swift.Sendable {
     public var clientIDList: [Swift.String]?
     /// A list of tags that you want to attach to the new IAM OpenID Connect (OIDC) provider. Each tag consists of a key name and an associated value. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide. If any one of the tags is invalid or if you exceed the allowed maximum number of tags, then the entire request fails and the resource is not created.
     public var tags: [IAMClientTypes.Tag]?
-    /// A list of server certificate thumbprints for the OpenID Connect (OIDC) identity provider's server certificates. Typically this list includes only one entry. However, IAM lets you have up to five thumbprints for an OIDC provider. This lets you maintain multiple thumbprints if the identity provider is rotating certificates. This parameter is optional. If it is not included, IAM will retrieve and use the top intermediate certificate authority (CA) thumbprint of the OpenID Connect identity provider server certificate. The server certificate thumbprint is the hex-encoded SHA-1 hash value of the X.509 certificate used by the domain where the OpenID Connect provider makes its keys available. It is always a 40-character string. For example, assume that the OIDC provider is server.example.com and the provider stores its keys at https://keys.server.example.com/openid-connect. In that case, the thumbprint string would be the hex-encoded SHA-1 hash value of the certificate used by https://keys.server.example.com. For more information about obtaining the OIDC provider thumbprint, see [Obtaining the thumbprint for an OpenID Connect provider](https://docs.aws.amazon.com/IAM/latest/UserGuide/identity-providers-oidc-obtain-thumbprint.html) in the IAM user Guide.
+    /// A list of server certificate thumbprints for the OpenID Connect (OIDC) identity provider's server certificates. Typically this list includes only one entry. However, IAM lets you have up to five thumbprints for an OIDC provider. This lets you maintain multiple thumbprints if the identity provider is rotating certificates. This parameter is optional. If it is not included, IAM will retrieve and use the top intermediate certificate authority (CA) thumbprint of the OpenID Connect identity provider server certificate. The server certificate thumbprint is the hex-encoded SHA-1 hash value of the X.509 certificate used by the domain where the OpenID Connect provider makes its keys available. It is always a 40-character string. For example, assume that the OIDC provider is server.example.com and the provider stores its keys at https://keys.server.example.com/openid-connect. In that case, the thumbprint string would be the hex-encoded SHA-1 hash value of the certificate used by https://keys.server.example.com. For more information about obtaining the OIDC provider thumbprint, see [Obtaining the thumbprint for an OpenID Connect provider](https://docs.aws.amazon.com/IAM/latest/UserGuide/identity-providers-oidc-obtain-thumbprint.html) in the IAM user Guide. If your OIDC provider's discovery endpoint and JWKS endpoint (jwks_uri) use different certificates or hosts, include the thumbprints for both endpoints in this list.
     public var thumbprintList: [Swift.String]?
     /// The URL of the identity provider. The URL must begin with https:// and should correspond to the iss claim in the provider's OpenID Connect ID tokens. Per the OIDC standard, path components are allowed but query parameters are not. Typically the URL consists of only a hostname, like https://server.example.org or https://example.com. The URL should not contain a port number. You cannot register the same provider multiple times in a single Amazon Web Services account. If you try to submit a URL that has already been used for an OpenID Connect provider in the Amazon Web Services account, you will get an error.
     /// This member is required.
@@ -1536,8 +1949,7 @@ public struct CreateOpenIDConnectProviderInput: Swift.Sendable {
         tags: [IAMClientTypes.Tag]? = nil,
         thumbprintList: [Swift.String]? = nil,
         url: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientIDList = clientIDList
         self.tags = tags
         self.thumbprintList = thumbprintList
@@ -1545,9 +1957,9 @@ public struct CreateOpenIDConnectProviderInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [CreateOpenIDConnectProvider] request.
+/// Contains the response to a successful [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html) request.
 public struct CreateOpenIDConnectProviderOutput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the new IAM OpenID Connect provider that is created. For more information, see [OpenIDConnectProviderListEntry].
+    /// The Amazon Resource Name (ARN) of the new IAM OpenID Connect provider that is created. For more information, see [OpenIDConnectProviderListEntry](https://docs.aws.amazon.com/IAM/latest/APIReference/API_OpenIDConnectProviderListEntry.html).
     public var openIDConnectProviderArn: Swift.String?
     /// A list of tags that are attached to the new IAM OIDC provider. The returned list of tags is sorted by tag key. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
     public var tags: [IAMClientTypes.Tag]?
@@ -1555,34 +1967,9 @@ public struct CreateOpenIDConnectProviderOutput: Swift.Sendable {
     public init(
         openIDConnectProviderArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderArn = openIDConnectProviderArn
         self.tags = tags
-    }
-}
-
-/// The request was rejected because the policy document was malformed. The error message describes the specific error.
-public struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "MalformedPolicyDocument" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
     }
 }
 
@@ -1612,8 +1999,7 @@ public struct CreatePolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.path = path
         self.policyDocument = policyDocument
@@ -1624,7 +2010,7 @@ public struct CreatePolicyInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about a managed policy. This data type is used as a response element in the [CreatePolicy], [GetPolicy], and [ListPolicies] operations. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    /// Contains information about a managed policy. This data type is used as a response element in the [CreatePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicy.html), [GetPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetPolicy.html), and [ListPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPolicies.html) operations. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
     public struct Policy: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         public var arn: Swift.String?
@@ -1634,7 +2020,7 @@ extension IAMClientTypes {
         public var createDate: Foundation.Date?
         /// The identifier for the version of the policy that is set as the default version.
         public var defaultVersionId: Swift.String?
-        /// A friendly description of the policy. This element is included in the response to the [GetPolicy] operation. It is not included in the response to the [ListPolicies] operation.
+        /// A friendly description of the policy. This element is included in the response to the [GetPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetPolicy.html) operation. It is not included in the response to the [ListPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPolicies.html) operation.
         public var description: Swift.String?
         /// Specifies whether the policy can be attached to an IAM user, group, or role.
         public var isAttachable: Swift.Bool
@@ -1664,8 +2050,7 @@ extension IAMClientTypes {
             policyName: Swift.String? = nil,
             tags: [IAMClientTypes.Tag]? = nil,
             updateDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attachmentCount = attachmentCount
             self.createDate = createDate
@@ -1682,15 +2067,14 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [CreatePolicy] request.
+/// Contains the response to a successful [CreatePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicy.html) request.
 public struct CreatePolicyOutput: Swift.Sendable {
     /// A structure containing details about the new policy.
     public var policy: IAMClientTypes.Policy?
 
     public init(
         policy: IAMClientTypes.Policy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1715,8 +2099,7 @@ public struct CreatePolicyVersionInput: Swift.Sendable {
         policyArn: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         setAsDefault: Swift.Bool? = false
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.policyDocument = policyDocument
         self.setAsDefault = setAsDefault
@@ -1725,11 +2108,11 @@ public struct CreatePolicyVersionInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about a version of a managed policy. This data type is used as a response element in the [CreatePolicyVersion], [GetPolicyVersion], [ListPolicyVersions], and [GetAccountAuthorizationDetails] operations. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    /// Contains information about a version of a managed policy. This data type is used as a response element in the [CreatePolicyVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicyVersion.html), [GetPolicyVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetPolicyVersion.html), [ListPolicyVersions](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPolicyVersions.html), and [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operations. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
     public struct PolicyVersion: Swift.Sendable {
         /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the policy version was created.
         public var createDate: Foundation.Date?
-        /// The policy document. The policy document is returned in the response to the [GetPolicyVersion] and [GetAccountAuthorizationDetails] operations. It is not returned in the response to the [CreatePolicyVersion] or [ListPolicyVersions] operations. The policy document returned in this structure is URL-encoded compliant with [RFC 3986](https://tools.ietf.org/html/rfc3986). You can use a URL decoding method to convert the policy back to plain JSON text. For example, if you use Java, you can use the decode method of the java.net.URLDecoder utility class in the Java SDK. Other languages and SDKs provide similar functionality.
+        /// The policy document. The policy document is returned in the response to the [GetPolicyVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetPolicyVersion.html) and [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operations. It is not returned in the response to the [CreatePolicyVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicyVersion.html) or [ListPolicyVersions](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPolicyVersions.html) operations. The policy document returned in this structure is URL-encoded compliant with [RFC 3986](https://tools.ietf.org/html/rfc3986). You can use a URL decoding method to convert the policy back to plain JSON text. For example, if you use Java, you can use the decode method of the java.net.URLDecoder utility class in the Java SDK. Other languages and SDKs provide similar functionality.
         public var document: Swift.String?
         /// Specifies whether the policy version is set as the policy's default version.
         public var isDefaultVersion: Swift.Bool
@@ -1741,8 +2124,7 @@ extension IAMClientTypes {
             document: Swift.String? = nil,
             isDefaultVersion: Swift.Bool = false,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
             self.document = document
             self.isDefaultVersion = isDefaultVersion
@@ -1751,15 +2133,14 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [CreatePolicyVersion] request.
+/// Contains the response to a successful [CreatePolicyVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreatePolicyVersion.html) request.
 public struct CreatePolicyVersionOutput: Swift.Sendable {
     /// A structure containing details about the new policy version.
     public var policyVersion: IAMClientTypes.PolicyVersion?
 
     public init(
         policyVersion: IAMClientTypes.PolicyVersion? = nil
-    )
-    {
+    ) {
         self.policyVersion = policyVersion
     }
 }
@@ -1799,8 +2180,7 @@ public struct CreateRoleInput: Swift.Sendable {
         permissionsBoundary: Swift.String? = nil,
         roleName: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.assumeRolePolicyDocument = assumeRolePolicyDocument
         self.description = description
         self.maxSessionDuration = maxSessionDuration
@@ -1811,7 +2191,7 @@ public struct CreateRoleInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [CreateRole] request.
+/// Contains the response to a successful [CreateRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateRole.html) request.
 public struct CreateRoleOutput: Swift.Sendable {
     /// A structure containing details about the new role.
     /// This member is required.
@@ -1819,13 +2199,16 @@ public struct CreateRoleOutput: Swift.Sendable {
 
     public init(
         role: IAMClientTypes.Role? = nil
-    )
-    {
+    ) {
         self.role = role
     }
 }
 
 public struct CreateSAMLProviderInput: Swift.Sendable {
+    /// The private key generated from your external identity provider. The private key must be a .pem file that uses AES-GCM or AES-CBC encryption algorithm to decrypt SAML assertions.
+    public var addPrivateKey: Swift.String?
+    /// Specifies the encryption setting for the SAML provider.
+    public var assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType?
     /// The name of the provider to create. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     /// This member is required.
     public var name: Swift.String?
@@ -1836,18 +2219,26 @@ public struct CreateSAMLProviderInput: Swift.Sendable {
     public var tags: [IAMClientTypes.Tag]?
 
     public init(
+        addPrivateKey: Swift.String? = nil,
+        assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType? = nil,
         name: Swift.String? = nil,
         samlMetadataDocument: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
+        self.addPrivateKey = addPrivateKey
+        self.assertionEncryptionMode = assertionEncryptionMode
         self.name = name
         self.samlMetadataDocument = samlMetadataDocument
         self.tags = tags
     }
 }
 
-/// Contains the response to a successful [CreateSAMLProvider] request.
+extension CreateSAMLProviderInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSAMLProviderInput(assertionEncryptionMode: \(Swift.String(describing: assertionEncryptionMode)), name: \(Swift.String(describing: name)), samlMetadataDocument: \(Swift.String(describing: samlMetadataDocument)), tags: \(Swift.String(describing: tags)), addPrivateKey: \"CONTENT_REDACTED\")"}
+}
+
+/// Contains the response to a successful [CreateSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateSAMLProvider.html) request.
 public struct CreateSAMLProviderOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the new SAML provider resource in IAM.
     public var samlProviderArn: Swift.String?
@@ -1857,8 +2248,7 @@ public struct CreateSAMLProviderOutput: Swift.Sendable {
     public init(
         samlProviderArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.samlProviderArn = samlProviderArn
         self.tags = tags
     }
@@ -1877,8 +2267,7 @@ public struct CreateServiceLinkedRoleInput: Swift.Sendable {
         awsServiceName: Swift.String? = nil,
         customSuffix: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.awsServiceName = awsServiceName
         self.customSuffix = customSuffix
         self.description = description
@@ -1886,21 +2275,20 @@ public struct CreateServiceLinkedRoleInput: Swift.Sendable {
 }
 
 public struct CreateServiceLinkedRoleOutput: Swift.Sendable {
-    /// A [Role] object that contains details about the newly created role.
+    /// A [Role](https://docs.aws.amazon.com/IAM/latest/APIReference/API_Role.html) object that contains details about the newly created role.
     public var role: IAMClientTypes.Role?
 
     public init(
         role: IAMClientTypes.Role? = nil
-    )
-    {
+    ) {
         self.role = role
     }
 }
 
 /// The specified service does not support service-specific credentials.
-public struct ServiceNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1909,19 +2297,20 @@ public struct ServiceNotSupportedException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 public struct CreateServiceSpecificCredentialInput: Swift.Sendable {
+    /// The number of days until the service specific credential expires. This field is only valid for services that support long-term API keys and must be a positive integer. When not specified, the credential will not expire. To see which services support long-term API keys, refer to [API keys for Amazon Web Services services](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_api_keys_for_aws_services.html) in the IAM User Guide.
+    public var credentialAgeDays: Swift.Int?
     /// The name of the Amazon Web Services service that is to be associated with the credentials. The service you specify here is the only service that can be accessed using these credentials.
     /// This member is required.
     public var serviceName: Swift.String?
@@ -1930,10 +2319,11 @@ public struct CreateServiceSpecificCredentialInput: Swift.Sendable {
     public var userName: Swift.String?
 
     public init(
+        credentialAgeDays: Swift.Int? = nil,
         serviceName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
+        self.credentialAgeDays = credentialAgeDays
         self.serviceName = serviceName
         self.userName = userName
     }
@@ -1946,17 +2336,21 @@ extension IAMClientTypes {
         /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the service-specific credential were created.
         /// This member is required.
         public var createDate: Foundation.Date?
+        /// The date and time when the service specific credential expires. This field is only present for Bedrock API keys and CloudWatch Logs API keys that were created with an expiration period.
+        public var expirationDate: Foundation.Date?
+        /// For Bedrock API keys and CloudWatch Logs API keys, this is the public portion of the credential that includes the IAM user name and a suffix containing version and creation information.
+        public var serviceCredentialAlias: Swift.String?
+        /// For Bedrock API keys and CloudWatch Logs API keys, this is the secret portion of the credential that should be used to authenticate API calls. This value is returned only when the credential is created.
+        public var serviceCredentialSecret: Swift.String?
         /// The name of the service associated with the service-specific credential.
         /// This member is required.
         public var serviceName: Swift.String?
         /// The generated password for the service-specific credential.
-        /// This member is required.
         public var servicePassword: Swift.String?
         /// The unique identifier for the service-specific credential.
         /// This member is required.
         public var serviceSpecificCredentialId: Swift.String?
         /// The generated user name for the service-specific credential. This value is generated by combining the IAM user's name combined with the ID number of the Amazon Web Services account, as in jane-at-123456789012, for example. This value cannot be configured by the user.
-        /// This member is required.
         public var serviceUserName: Swift.String?
         /// The status of the service-specific credential. Active means that the key is valid for API calls, while Inactive means it is not.
         /// This member is required.
@@ -1967,15 +2361,20 @@ extension IAMClientTypes {
 
         public init(
             createDate: Foundation.Date? = nil,
+            expirationDate: Foundation.Date? = nil,
+            serviceCredentialAlias: Swift.String? = nil,
+            serviceCredentialSecret: Swift.String? = nil,
             serviceName: Swift.String? = nil,
-            servicePassword: Swift.String? = nil,
+            servicePassword: Swift.String? = "",
             serviceSpecificCredentialId: Swift.String? = nil,
-            serviceUserName: Swift.String? = nil,
+            serviceUserName: Swift.String? = "",
             status: IAMClientTypes.StatusType? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
+            self.expirationDate = expirationDate
+            self.serviceCredentialAlias = serviceCredentialAlias
+            self.serviceCredentialSecret = serviceCredentialSecret
             self.serviceName = serviceName
             self.servicePassword = servicePassword
             self.serviceSpecificCredentialId = serviceSpecificCredentialId
@@ -1988,17 +2387,16 @@ extension IAMClientTypes {
 
 extension IAMClientTypes.ServiceSpecificCredential: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ServiceSpecificCredential(createDate: \(Swift.String(describing: createDate)), serviceName: \(Swift.String(describing: serviceName)), serviceSpecificCredentialId: \(Swift.String(describing: serviceSpecificCredentialId)), serviceUserName: \(Swift.String(describing: serviceUserName)), status: \(Swift.String(describing: status)), userName: \(Swift.String(describing: userName)), servicePassword: \"CONTENT_REDACTED\")"}
+        "ServiceSpecificCredential(createDate: \(Swift.String(describing: createDate)), expirationDate: \(Swift.String(describing: expirationDate)), serviceCredentialAlias: \(Swift.String(describing: serviceCredentialAlias)), serviceName: \(Swift.String(describing: serviceName)), serviceSpecificCredentialId: \(Swift.String(describing: serviceSpecificCredentialId)), serviceUserName: \(Swift.String(describing: serviceUserName)), status: \(Swift.String(describing: status)), userName: \(Swift.String(describing: userName)), serviceCredentialSecret: \"CONTENT_REDACTED\", servicePassword: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateServiceSpecificCredentialOutput: Swift.Sendable {
-    /// A structure that contains information about the newly created service-specific credential. This is the only time that the password for this credential set is available. It cannot be recovered later. Instead, you must reset the password with [ResetServiceSpecificCredential].
+    /// A structure that contains information about the newly created service-specific credential. This is the only time that the password for this credential set is available. It cannot be recovered later. Instead, you must reset the password with [ResetServiceSpecificCredential](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ResetServiceSpecificCredential.html).
     public var serviceSpecificCredential: IAMClientTypes.ServiceSpecificCredential?
 
     public init(
         serviceSpecificCredential: IAMClientTypes.ServiceSpecificCredential? = nil
-    )
-    {
+    ) {
         self.serviceSpecificCredential = serviceSpecificCredential
     }
 }
@@ -2019,8 +2417,7 @@ public struct CreateUserInput: Swift.Sendable {
         permissionsBoundary: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.path = path
         self.permissionsBoundary = permissionsBoundary
         self.tags = tags
@@ -2032,11 +2429,11 @@ extension IAMClientTypes {
 
     /// Contains information about an IAM user entity. This data type is used as a response element in the following operations:
     ///
-    /// * [CreateUser]
+    /// * [CreateUser](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateUser.html)
     ///
-    /// * [GetUser]
+    /// * [GetUser](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetUser.html)
     ///
-    /// * [ListUsers]
+    /// * [ListUsers](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListUsers.html)
     public struct User: Swift.Sendable {
         /// The Amazon Resource Name (ARN) that identifies the user. For more information about ARNs and how to use ARNs in policies, see [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
         /// This member is required.
@@ -2051,7 +2448,7 @@ extension IAMClientTypes {
         /// * A password exists but has not been used since IAM started tracking this information on October 20, 2014.
         ///
         ///
-        /// A null value does not mean that the user never had a password. Also, if the user does not currently have a password but had one in the past, then this field contains the date and time the most recent password was used. This value is returned only in the [GetUser] and [ListUsers] operations.
+        /// A null value does not mean that the user never had a password. Also, if the user does not currently have a password but had one in the past, then this field contains the date and time the most recent password was used. This value is returned only in the [GetUser](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetUser.html) and [ListUsers](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListUsers.html) operations.
         public var passwordLastUsed: Foundation.Date?
         /// The path to the user. For more information about paths, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide. The ARN of the policy used to set the permissions boundary for the user.
         /// This member is required.
@@ -2076,8 +2473,7 @@ extension IAMClientTypes {
             tags: [IAMClientTypes.Tag]? = nil,
             userId: Swift.String? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createDate = createDate
             self.passwordLastUsed = passwordLastUsed
@@ -2090,15 +2486,14 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [CreateUser] request.
+/// Contains the response to a successful [CreateUser](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateUser.html) request.
 public struct CreateUserOutput: Swift.Sendable {
     /// A structure with details about the new IAM user.
     public var user: IAMClientTypes.User?
 
     public init(
         user: IAMClientTypes.User? = nil
-    )
-    {
+    ) {
         self.user = user
     }
 }
@@ -2116,8 +2511,7 @@ public struct CreateVirtualMFADeviceInput: Swift.Sendable {
         path: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil,
         virtualMFADeviceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.path = path
         self.tags = tags
         self.virtualMFADeviceName = virtualMFADeviceName
@@ -2149,8 +2543,7 @@ extension IAMClientTypes {
             serialNumber: Swift.String? = nil,
             tags: [IAMClientTypes.Tag]? = nil,
             user: IAMClientTypes.User? = nil
-        )
-        {
+        ) {
             self.base32StringSeed = base32StringSeed
             self.enableDate = enableDate
             self.qrCodePNG = qrCodePNG
@@ -2166,7 +2559,7 @@ extension IAMClientTypes.VirtualMFADevice: Swift.CustomDebugStringConvertible {
         "VirtualMFADevice(enableDate: \(Swift.String(describing: enableDate)), serialNumber: \(Swift.String(describing: serialNumber)), tags: \(Swift.String(describing: tags)), user: \(Swift.String(describing: user)), base32StringSeed: \"CONTENT_REDACTED\", qrCodePNG: \"CONTENT_REDACTED\")"}
 }
 
-/// Contains the response to a successful [CreateVirtualMFADevice] request.
+/// Contains the response to a successful [CreateVirtualMFADevice](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateVirtualMFADevice.html) request.
 public struct CreateVirtualMFADeviceOutput: Swift.Sendable {
     /// A structure containing details about the new virtual MFA device.
     /// This member is required.
@@ -2174,8 +2567,7 @@ public struct CreateVirtualMFADeviceOutput: Swift.Sendable {
 
     public init(
         virtualMFADevice: IAMClientTypes.VirtualMFADevice? = nil
-    )
-    {
+    ) {
         self.virtualMFADevice = virtualMFADevice
     }
 }
@@ -2184,15 +2576,13 @@ public struct DeactivateMFADeviceInput: Swift.Sendable {
     /// The serial number that uniquely identifies the MFA device. For virtual MFA devices, the serial number is the device ARN. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: =,.@:/-
     /// This member is required.
     public var serialNumber: Swift.String?
-    /// The name of the user whose MFA device you want to deactivate. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
+    /// The name of the user whose MFA device you want to deactivate. This parameter is optional. If no user name is included, it defaults to the principal making the request. When you make this request with root user credentials, you must use an [AssumeRoot](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html) session to omit the user name. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     public var userName: Swift.String?
 
     public init(
         serialNumber: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serialNumber = serialNumber
         self.userName = userName
     }
@@ -2208,8 +2598,7 @@ public struct DeleteAccessKeyInput: Swift.Sendable {
     public init(
         accessKeyId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyId = accessKeyId
         self.userName = userName
     }
@@ -2222,16 +2611,15 @@ public struct DeleteAccountAliasInput: Swift.Sendable {
 
     public init(
         accountAlias: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountAlias = accountAlias
     }
 }
 
 /// The request was rejected because it attempted to delete a resource that has attached subordinate entities. The error message describes these entities.
-public struct DeleteConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeleteConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2240,14 +2628,13 @@ public struct DeleteConflictException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2259,8 +2646,7 @@ public struct DeleteGroupInput: Swift.Sendable {
 
     public init(
         groupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
     }
 }
@@ -2276,8 +2662,7 @@ public struct DeleteGroupPolicyInput: Swift.Sendable {
     public init(
         groupName: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.policyName = policyName
     }
@@ -2290,34 +2675,30 @@ public struct DeleteInstanceProfileInput: Swift.Sendable {
 
     public init(
         instanceProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceProfileName = instanceProfileName
     }
 }
 
 public struct DeleteLoginProfileInput: Swift.Sendable {
-    /// The name of the user whose password you want to delete. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
+    /// The name of the user whose password you want to delete. This parameter is optional. If no user name is included, it defaults to the principal making the request. When you make this request with root user credentials, you must use an [AssumeRoot](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html) session to omit the user name. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     public var userName: Swift.String?
 
     public init(
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.userName = userName
     }
 }
 
 public struct DeleteOpenIDConnectProviderInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the IAM OpenID Connect provider resource object to delete. You can get a list of OpenID Connect provider resource ARNs by using the [ListOpenIDConnectProviders] operation.
+    /// The Amazon Resource Name (ARN) of the IAM OpenID Connect provider resource object to delete. You can get a list of OpenID Connect provider resource ARNs by using the [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) operation.
     /// This member is required.
     public var openIDConnectProviderArn: Swift.String?
 
     public init(
         openIDConnectProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderArn = openIDConnectProviderArn
     }
 }
@@ -2329,8 +2710,7 @@ public struct DeletePolicyInput: Swift.Sendable {
 
     public init(
         policyArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
     }
 }
@@ -2346,8 +2726,7 @@ public struct DeletePolicyVersionInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.versionId = versionId
     }
@@ -2360,8 +2739,7 @@ public struct DeleteRoleInput: Swift.Sendable {
 
     public init(
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleName = roleName
     }
 }
@@ -2373,8 +2751,7 @@ public struct DeleteRolePermissionsBoundaryInput: Swift.Sendable {
 
     public init(
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleName = roleName
     }
 }
@@ -2390,8 +2767,7 @@ public struct DeleteRolePolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.roleName = roleName
     }
@@ -2404,8 +2780,7 @@ public struct DeleteSAMLProviderInput: Swift.Sendable {
 
     public init(
         samlProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.samlProviderArn = samlProviderArn
     }
 }
@@ -2417,8 +2792,7 @@ public struct DeleteServerCertificateInput: Swift.Sendable {
 
     public init(
         serverCertificateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serverCertificateName = serverCertificateName
     }
 }
@@ -2430,8 +2804,7 @@ public struct DeleteServiceLinkedRoleInput: Swift.Sendable {
 
     public init(
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleName = roleName
     }
 }
@@ -2443,14 +2816,13 @@ public struct DeleteServiceLinkedRoleOutput: Swift.Sendable {
 
     public init(
         deletionTaskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deletionTaskId = deletionTaskId
     }
 }
 
 public struct DeleteServiceSpecificCredentialInput: Swift.Sendable {
-    /// The unique identifier of the service-specific credential. You can get this value by calling [ListServiceSpecificCredentials]. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters that can consist of any upper or lowercased letter or digit.
+    /// The unique identifier of the service-specific credential. You can get this value by calling [ListServiceSpecificCredentials](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListServiceSpecificCredentials.html). This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters that can consist of any upper or lowercased letter or digit.
     /// This member is required.
     public var serviceSpecificCredentialId: Swift.String?
     /// The name of the IAM user associated with the service-specific credential. If this value is not specified, then the operation assumes the user whose credentials are used to call the operation. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
@@ -2459,8 +2831,7 @@ public struct DeleteServiceSpecificCredentialInput: Swift.Sendable {
     public init(
         serviceSpecificCredentialId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceSpecificCredentialId = serviceSpecificCredentialId
         self.userName = userName
     }
@@ -2476,8 +2847,7 @@ public struct DeleteSigningCertificateInput: Swift.Sendable {
     public init(
         certificateId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.userName = userName
     }
@@ -2494,8 +2864,7 @@ public struct DeleteSSHPublicKeyInput: Swift.Sendable {
     public init(
         sshPublicKeyId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sshPublicKeyId = sshPublicKeyId
         self.userName = userName
     }
@@ -2508,8 +2877,7 @@ public struct DeleteUserInput: Swift.Sendable {
 
     public init(
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.userName = userName
     }
 }
@@ -2521,8 +2889,7 @@ public struct DeleteUserPermissionsBoundaryInput: Swift.Sendable {
 
     public init(
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.userName = userName
     }
 }
@@ -2538,8 +2905,7 @@ public struct DeleteUserPolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.userName = userName
     }
@@ -2552,8 +2918,7 @@ public struct DeleteVirtualMFADeviceInput: Swift.Sendable {
 
     public init(
         serialNumber: Swift.String? = nil
-    )
-    {
+    ) {
         self.serialNumber = serialNumber
     }
 }
@@ -2569,8 +2934,7 @@ public struct DetachGroupPolicyInput: Swift.Sendable {
     public init(
         groupName: Swift.String? = nil,
         policyArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.policyArn = policyArn
     }
@@ -2587,8 +2951,7 @@ public struct DetachRolePolicyInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.roleName = roleName
     }
@@ -2605,17 +2968,177 @@ public struct DetachUserPolicyInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.userName = userName
     }
 }
 
-/// The request was rejected because the authentication code was not recognized. The error message describes the specific error.
-public struct InvalidAuthenticationCodeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request was rejected because no organization is associated with your account.
+public struct OrganizationNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "OrganizationNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because your organization does not have All features enabled. For more information, see [Available feature sets](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_getting-started_concepts.html#feature-set) in the Organizations User Guide.
+public struct OrganizationNotInAllFeaturesModeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "OrganizationNotInAllFeaturesModeException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because trusted access is not enabled for IAM in Organizations. For details, see IAM and Organizations in the Organizations User Guide.
+public struct ServiceAccessNotEnabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceAccessNotEnabledException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DisableOrganizationsRootCredentialsManagementInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension IAMClientTypes {
+
+    public enum FeatureType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case rootCredentialsManagement
+        case rootSessions
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeatureType] {
+            return [
+                .rootCredentialsManagement,
+                .rootSessions
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .rootCredentialsManagement: return "RootCredentialsManagement"
+            case .rootSessions: return "RootSessions"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DisableOrganizationsRootCredentialsManagementOutput: Swift.Sendable {
+    /// The features enabled for centralized root access for member accounts in your organization.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of an organization.
+    public var organizationId: Swift.String?
+
+    public init(
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
+    ) {
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
+    }
+}
+
+public struct DisableOrganizationsRootSessionsInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisableOrganizationsRootSessionsOutput: Swift.Sendable {
+    /// The features you have enabled for centralized root access of member accounts in your organization.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of an organization.
+    public var organizationId: Swift.String?
+
+    public init(
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
+    ) {
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
+    }
+}
+
+/// The request failed because outbound identity federation is already disabled for your Amazon Web Services account. You cannot disable the feature multiple times
+public struct FeatureDisabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "FeatureDisabled" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was rejected because the authentication code was not recognized. The error message describes the specific error.
+public struct InvalidAuthenticationCodeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2624,14 +3147,13 @@ public struct InvalidAuthenticationCodeException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2655,12 +3177,108 @@ public struct EnableMFADeviceInput: Swift.Sendable {
         authenticationCode2: Swift.String? = nil,
         serialNumber: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationCode1 = authenticationCode1
         self.authenticationCode2 = authenticationCode2
         self.serialNumber = serialNumber
         self.userName = userName
+    }
+}
+
+/// The request was rejected because the account making the request is not the management account for the organization.
+public struct CallerIsNotManagementAccountException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CallerIsNotManagementAccountException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct EnableOrganizationsRootCredentialsManagementInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct EnableOrganizationsRootCredentialsManagementOutput: Swift.Sendable {
+    /// The features you have enabled for centralized root access.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of an organization.
+    public var organizationId: Swift.String?
+
+    public init(
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
+    ) {
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
+    }
+}
+
+public struct EnableOrganizationsRootSessionsInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct EnableOrganizationsRootSessionsOutput: Swift.Sendable {
+    /// The features you have enabled for centralized root access.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of an organization.
+    public var organizationId: Swift.String?
+
+    public init(
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
+    ) {
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
+    }
+}
+
+/// The request failed because outbound identity federation is already enabled for your Amazon Web Services account. You cannot enable the feature multiple times. To fetch the current configuration (including the unique issuer URL), use the GetOutboundWebIdentityFederationInfo operation.
+public struct FeatureEnabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "FeatureEnabled" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct EnableOutboundWebIdentityFederationOutput: Swift.Sendable {
+    /// A unique issuer URL for your Amazon Web Services account that hosts the OpenID Connect (OIDC) discovery endpoints at /.well-known/openid-configuration and /.well-known/jwks.json. The OpenID Connect (OIDC) discovery endpoints contain verification keys and metadata necessary for token verification.
+    public var issuerIdentifier: Swift.String?
+
+    public init(
+        issuerIdentifier: Swift.String? = nil
+    ) {
+        self.issuerIdentifier = issuerIdentifier
     }
 }
 
@@ -2696,7 +3314,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GenerateCredentialReport] request.
+/// Contains the response to a successful [GenerateCredentialReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GenerateCredentialReport.html) request.
 public struct GenerateCredentialReportOutput: Swift.Sendable {
     /// Information about the credential report.
     public var description: Swift.String?
@@ -2706,17 +3324,16 @@ public struct GenerateCredentialReportOutput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         state: IAMClientTypes.ReportStateType? = nil
-    )
-    {
+    ) {
         self.description = description
         self.state = state
     }
 }
 
 /// The request failed because the maximum number of concurrent requests for this account are already running.
-public struct ReportGenerationLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReportGenerationLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2725,14 +3342,13 @@ public struct ReportGenerationLimitExceededException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2747,21 +3363,19 @@ public struct GenerateOrganizationsAccessReportInput: Swift.Sendable {
     public init(
         entityPath: Swift.String? = nil,
         organizationsPolicyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.entityPath = entityPath
         self.organizationsPolicyId = organizationsPolicyId
     }
 }
 
 public struct GenerateOrganizationsAccessReportOutput: Swift.Sendable {
-    /// The job identifier that you can use in the [GetOrganizationsAccessReport] operation.
+    /// The job identifier that you can use in the [GetOrganizationsAccessReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOrganizationsAccessReport.html) operation.
     public var jobId: Swift.String?
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -2776,21 +3390,19 @@ public struct GenerateServiceLastAccessedDetailsInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         granularity: IAMClientTypes.AccessAdvisorUsageGranularityType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.granularity = granularity
     }
 }
 
 public struct GenerateServiceLastAccessedDetailsOutput: Swift.Sendable {
-    /// The JobId that you can use in the [GetServiceLastAccessedDetails] or [GetServiceLastAccessedDetailsWithEntities] operations. The JobId returned by GenerateServiceLastAccessedDetail must be used by the same role within a session, or by the same user when used to call GetServiceLastAccessedDetail.
+    /// The JobId that you can use in the [GetServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html) or [GetServiceLastAccessedDetailsWithEntities](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetailsWithEntities.html) operations. The JobId returned by GenerateServiceLastAccessedDetail must be used by the same role within a session, or by the same user when used to call GetServiceLastAccessedDetail.
     public var jobId: Swift.String?
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -2802,13 +3414,12 @@ public struct GetAccessKeyLastUsedInput: Swift.Sendable {
 
     public init(
         accessKeyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyId = accessKeyId
     }
 }
 
-/// Contains the response to a successful [GetAccessKeyLastUsed] request. It is also returned as a member of the [AccessKeyMetaData] structure returned by the [ListAccessKeys] action.
+/// Contains the response to a successful [GetAccessKeyLastUsed](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccessKeyLastUsed.html) request. It is also returned as a member of the [AccessKeyMetaData](https://docs.aws.amazon.com/IAM/latest/APIReference/API_AccessKeyMetaData.html) structure returned by the [ListAccessKeys](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAccessKeys.html) action.
 public struct GetAccessKeyLastUsedOutput: Swift.Sendable {
     /// Contains information about the last time the access key was used.
     public var accessKeyLastUsed: IAMClientTypes.AccessKeyLastUsed?
@@ -2818,8 +3429,7 @@ public struct GetAccessKeyLastUsedOutput: Swift.Sendable {
     public init(
         accessKeyLastUsed: IAMClientTypes.AccessKeyLastUsed? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyLastUsed = accessKeyLastUsed
         self.userName = userName
     }
@@ -2875,8 +3485,7 @@ public struct GetAccountAuthorizationDetailsInput: Swift.Sendable {
         filter: [IAMClientTypes.EntityType]? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.marker = marker
         self.maxItems = maxItems
@@ -2885,7 +3494,7 @@ public struct GetAccountAuthorizationDetailsInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about an IAM policy, including the policy document. This data type is used as a response element in the [GetAccountAuthorizationDetails] operation.
+    /// Contains information about an IAM policy, including the policy document. This data type is used as a response element in the [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operation.
     public struct PolicyDetail: Swift.Sendable {
         /// The policy document.
         public var policyDocument: Swift.String?
@@ -2895,8 +3504,7 @@ extension IAMClientTypes {
         public init(
             policyDocument: Swift.String? = nil,
             policyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.policyDocument = policyDocument
             self.policyName = policyName
         }
@@ -2905,7 +3513,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about an IAM group, including all of the group's policies. This data type is used as a response element in the [GetAccountAuthorizationDetails] operation.
+    /// Contains information about an IAM group, including all of the group's policies. This data type is used as a response element in the [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operation.
     public struct GroupDetail: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         public var arn: Swift.String?
@@ -2930,8 +3538,7 @@ extension IAMClientTypes {
             groupName: Swift.String? = nil,
             groupPolicyList: [IAMClientTypes.PolicyDetail]? = nil,
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attachedManagedPolicies = attachedManagedPolicies
             self.createDate = createDate
@@ -2945,7 +3552,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about a managed policy, including the policy's ARN, versions, and the number of principal entities (users, groups, and roles) that the policy is attached to. This data type is used as a response element in the [GetAccountAuthorizationDetails] operation. For more information about managed policies, see [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    /// Contains information about a managed policy, including the policy's ARN, versions, and the number of principal entities (users, groups, and roles) that the policy is attached to. This data type is used as a response element in the [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operation. For more information about managed policies, see [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
     public struct ManagedPolicyDetail: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         public var arn: Swift.String?
@@ -2985,8 +3592,7 @@ extension IAMClientTypes {
             policyName: Swift.String? = nil,
             policyVersionList: [IAMClientTypes.PolicyVersion]? = nil,
             updateDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attachmentCount = attachmentCount
             self.createDate = createDate
@@ -3005,7 +3611,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about an IAM role, including all of the role's policies. This data type is used as a response element in the [GetAccountAuthorizationDetails] operation.
+    /// Contains information about an IAM role, including all of the role's policies. This data type is used as a response element in the [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operation.
     public struct RoleDetail: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         public var arn: Swift.String?
@@ -3045,8 +3651,7 @@ extension IAMClientTypes {
             roleName: Swift.String? = nil,
             rolePolicyList: [IAMClientTypes.PolicyDetail]? = nil,
             tags: [IAMClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.assumeRolePolicyDocument = assumeRolePolicyDocument
             self.attachedManagedPolicies = attachedManagedPolicies
@@ -3065,7 +3670,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about an IAM user, including all the user's policies and all the IAM groups the user is in. This data type is used as a response element in the [GetAccountAuthorizationDetails] operation.
+    /// Contains information about an IAM user, including all the user's policies and all the IAM groups the user is in. This data type is used as a response element in the [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) operation.
     public struct UserDetail: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         public var arn: Swift.String?
@@ -3099,8 +3704,7 @@ extension IAMClientTypes {
             userId: Swift.String? = nil,
             userName: Swift.String? = nil,
             userPolicyList: [IAMClientTypes.PolicyDetail]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attachedManagedPolicies = attachedManagedPolicies
             self.createDate = createDate
@@ -3115,7 +3719,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GetAccountAuthorizationDetails] request.
+/// Contains the response to a successful [GetAccountAuthorizationDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountAuthorizationDetails.html) request.
 public struct GetAccountAuthorizationDetailsOutput: Swift.Sendable {
     /// A list containing information about IAM groups.
     public var groupDetailList: [IAMClientTypes.GroupDetail]?
@@ -3137,8 +3741,7 @@ public struct GetAccountAuthorizationDetailsOutput: Swift.Sendable {
         policies: [IAMClientTypes.ManagedPolicyDetail]? = nil,
         roleDetailList: [IAMClientTypes.RoleDetail]? = nil,
         userDetailList: [IAMClientTypes.UserDetail]? = nil
-    )
-    {
+    ) {
         self.groupDetailList = groupDetailList
         self.isTruncated = isTruncated
         self.marker = marker
@@ -3150,7 +3753,7 @@ public struct GetAccountAuthorizationDetailsOutput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about the account password policy. This data type is used as a response element in the [GetAccountPasswordPolicy] operation.
+    /// Contains information about the account password policy. This data type is used as a response element in the [GetAccountPasswordPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountPasswordPolicy.html) operation.
     public struct PasswordPolicy: Swift.Sendable {
         /// Specifies whether IAM users are allowed to change their own password. Gives IAM users permissions to iam:ChangePassword for only their user and to the iam:GetAccountPasswordPolicy action. This option does not attach a permissions policy to each user, rather the permissions are applied at the account-level for all users by IAM.
         public var allowUsersToChangePassword: Swift.Bool
@@ -3184,8 +3787,7 @@ extension IAMClientTypes {
             requireNumbers: Swift.Bool = false,
             requireSymbols: Swift.Bool = false,
             requireUppercaseCharacters: Swift.Bool = false
-        )
-        {
+        ) {
             self.allowUsersToChangePassword = allowUsersToChangePassword
             self.expirePasswords = expirePasswords
             self.hardExpiry = hardExpiry
@@ -3200,7 +3802,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GetAccountPasswordPolicy] request.
+/// Contains the response to a successful [GetAccountPasswordPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountPasswordPolicy.html) request.
 public struct GetAccountPasswordPolicyOutput: Swift.Sendable {
     /// A structure that contains details about the account's password policy.
     /// This member is required.
@@ -3208,9 +3810,24 @@ public struct GetAccountPasswordPolicyOutput: Swift.Sendable {
 
     public init(
         passwordPolicy: IAMClientTypes.PasswordPolicy? = nil
-    )
-    {
+    ) {
         self.passwordPolicy = passwordPolicy
+    }
+}
+
+public struct GetAccountPropertiesInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetAccountPropertiesOutput: Swift.Sendable {
+    /// A map of account property key-value pairs. Keys are in the format Namespace/PropertyName.
+    public var properties: [Swift.String: Swift.String]?
+
+    public init(
+        properties: [Swift.String: Swift.String]? = nil
+    ) {
+        self.properties = properties
     }
 }
 
@@ -3220,7 +3837,9 @@ extension IAMClientTypes {
         case accesskeysperuserquota
         case accountaccesskeyspresent
         case accountmfaenabled
+        case accountpasswordpresent
         case accountsigningcertificatespresent
+        case assumerolepolicysizequota
         case attachedpoliciespergroupquota
         case attachedpoliciesperrolequota
         case attachedpoliciesperuserquota
@@ -3229,6 +3848,8 @@ extension IAMClientTypes {
         case groups
         case groupsperuserquota
         case groupsquota
+        case instanceprofiles
+        case instanceprofilesquota
         case mfadevices
         case mfadevicesinuse
         case policies
@@ -3236,6 +3857,10 @@ extension IAMClientTypes {
         case policysizequota
         case policyversionsinuse
         case policyversionsinusequota
+        case providers
+        case rolepolicysizequota
+        case roles
+        case rolesquota
         case servercertificates
         case servercertificatesquota
         case signingcertificatesperuserquota
@@ -3250,7 +3875,9 @@ extension IAMClientTypes {
                 .accesskeysperuserquota,
                 .accountaccesskeyspresent,
                 .accountmfaenabled,
+                .accountpasswordpresent,
                 .accountsigningcertificatespresent,
+                .assumerolepolicysizequota,
                 .attachedpoliciespergroupquota,
                 .attachedpoliciesperrolequota,
                 .attachedpoliciesperuserquota,
@@ -3259,6 +3886,8 @@ extension IAMClientTypes {
                 .groups,
                 .groupsperuserquota,
                 .groupsquota,
+                .instanceprofiles,
+                .instanceprofilesquota,
                 .mfadevices,
                 .mfadevicesinuse,
                 .policies,
@@ -3266,6 +3895,10 @@ extension IAMClientTypes {
                 .policysizequota,
                 .policyversionsinuse,
                 .policyversionsinusequota,
+                .providers,
+                .rolepolicysizequota,
+                .roles,
+                .rolesquota,
                 .servercertificates,
                 .servercertificatesquota,
                 .signingcertificatesperuserquota,
@@ -3286,7 +3919,9 @@ extension IAMClientTypes {
             case .accesskeysperuserquota: return "AccessKeysPerUserQuota"
             case .accountaccesskeyspresent: return "AccountAccessKeysPresent"
             case .accountmfaenabled: return "AccountMFAEnabled"
+            case .accountpasswordpresent: return "AccountPasswordPresent"
             case .accountsigningcertificatespresent: return "AccountSigningCertificatesPresent"
+            case .assumerolepolicysizequota: return "AssumeRolePolicySizeQuota"
             case .attachedpoliciespergroupquota: return "AttachedPoliciesPerGroupQuota"
             case .attachedpoliciesperrolequota: return "AttachedPoliciesPerRoleQuota"
             case .attachedpoliciesperuserquota: return "AttachedPoliciesPerUserQuota"
@@ -3295,6 +3930,8 @@ extension IAMClientTypes {
             case .groups: return "Groups"
             case .groupsperuserquota: return "GroupsPerUserQuota"
             case .groupsquota: return "GroupsQuota"
+            case .instanceprofiles: return "InstanceProfiles"
+            case .instanceprofilesquota: return "InstanceProfilesQuota"
             case .mfadevices: return "MFADevices"
             case .mfadevicesinuse: return "MFADevicesInUse"
             case .policies: return "Policies"
@@ -3302,6 +3939,10 @@ extension IAMClientTypes {
             case .policysizequota: return "PolicySizeQuota"
             case .policyversionsinuse: return "PolicyVersionsInUse"
             case .policyversionsinusequota: return "PolicyVersionsInUseQuota"
+            case .providers: return "Providers"
+            case .rolepolicysizequota: return "RolePolicySizeQuota"
+            case .roles: return "Roles"
+            case .rolesquota: return "RolesQuota"
             case .servercertificates: return "ServerCertificates"
             case .servercertificatesquota: return "ServerCertificatesQuota"
             case .signingcertificatesperuserquota: return "SigningCertificatesPerUserQuota"
@@ -3315,15 +3956,14 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GetAccountSummary] request.
+/// Contains the response to a successful [GetAccountSummary](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetAccountSummary.html) request.
 public struct GetAccountSummaryOutput: Swift.Sendable {
     /// A set of key–value pairs containing information about IAM entity usage and IAM quotas.
     public var summaryMap: [Swift.String: Swift.Int]?
 
     public init(
         summaryMap: [Swift.String: Swift.Int]? = nil
-    )
-    {
+    ) {
         self.summaryMap = summaryMap
     }
 }
@@ -3341,21 +3981,19 @@ public struct GetContextKeysForCustomPolicyInput: Swift.Sendable {
 
     public init(
         policyInputList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.policyInputList = policyInputList
     }
 }
 
-/// Contains the response to a successful [GetContextKeysForPrincipalPolicy] or [GetContextKeysForCustomPolicy] request.
+/// Contains the response to a successful [GetContextKeysForPrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForPrincipalPolicy.html) or [GetContextKeysForCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForCustomPolicy.html) request.
 public struct GetContextKeysForCustomPolicyOutput: Swift.Sendable {
     /// The list of context keys that are referenced in the input policies.
     public var contextKeyNames: [Swift.String]?
 
     public init(
         contextKeyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.contextKeyNames = contextKeyNames
     }
 }
@@ -3376,30 +4014,28 @@ public struct GetContextKeysForPrincipalPolicyInput: Swift.Sendable {
     public init(
         policyInputList: [Swift.String]? = nil,
         policySourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyInputList = policyInputList
         self.policySourceArn = policySourceArn
     }
 }
 
-/// Contains the response to a successful [GetContextKeysForPrincipalPolicy] or [GetContextKeysForCustomPolicy] request.
+/// Contains the response to a successful [GetContextKeysForPrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForPrincipalPolicy.html) or [GetContextKeysForCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForCustomPolicy.html) request.
 public struct GetContextKeysForPrincipalPolicyOutput: Swift.Sendable {
     /// The list of context keys that are referenced in the input policies.
     public var contextKeyNames: [Swift.String]?
 
     public init(
         contextKeyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.contextKeyNames = contextKeyNames
     }
 }
 
-/// The request was rejected because the most recent credential report has expired. To generate a new credential report, use [GenerateCredentialReport]. For more information about credential report expiration, see [Getting credential reports](https://docs.aws.amazon.com/IAM/latest/UserGuide/credential-reports.html) in the IAM User Guide.
-public struct CredentialReportExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request was rejected because the most recent credential report has expired. To generate a new credential report, use [GenerateCredentialReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GenerateCredentialReport.html). For more information about credential report expiration, see [Getting credential reports](https://docs.aws.amazon.com/IAM/latest/UserGuide/credential-reports.html) in the IAM User Guide.
+public struct CredentialReportExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3408,22 +4044,21 @@ public struct CredentialReportExpiredException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The request was rejected because the credential report does not exist. To generate a credential report, use [GenerateCredentialReport].
-public struct CredentialReportNotPresentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request was rejected because the credential report does not exist. To generate a credential report, use [GenerateCredentialReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GenerateCredentialReport.html).
+public struct CredentialReportNotPresentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3432,22 +4067,21 @@ public struct CredentialReportNotPresentException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was rejected because the credential report is still being generated.
-public struct CredentialReportNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CredentialReportNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3456,14 +4090,13 @@ public struct CredentialReportNotReadyException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3494,7 +4127,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GetCredentialReport] request.
+/// Contains the response to a successful [GetCredentialReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetCredentialReport.html) request.
 public struct GetCredentialReportOutput: Swift.Sendable {
     /// Contains the credential report. The report is Base64-encoded.
     public var content: Foundation.Data?
@@ -3507,11 +4140,256 @@ public struct GetCredentialReportOutput: Swift.Sendable {
         content: Foundation.Data? = nil,
         generatedTime: Foundation.Date? = nil,
         reportFormat: IAMClientTypes.ReportFormatType? = nil
-    )
-    {
+    ) {
         self.content = content
         self.generatedTime = generatedTime
         self.reportFormat = reportFormat
+    }
+}
+
+public struct GetDelegationRequestInput: Swift.Sendable {
+    /// Specifies whether to perform a permission check for the delegation request. If set to true, the GetDelegationRequest API call will start a permission check process. This process calculates whether the caller has sufficient permissions to cover the asks from this delegation request. Setting this parameter to true does not guarantee an answer in the response. See the PermissionCheckStatus and the PermissionCheckResult response attributes for further details.
+    public var delegationPermissionCheck: Swift.Bool?
+    /// The unique identifier of the delegation request to retrieve.
+    /// This member is required.
+    public var delegationRequestId: Swift.String?
+
+    public init(
+        delegationPermissionCheck: Swift.Bool? = false,
+        delegationRequestId: Swift.String? = nil
+    ) {
+        self.delegationPermissionCheck = delegationPermissionCheck
+        self.delegationRequestId = delegationRequestId
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum StateType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accepted
+        case assigned
+        case expired
+        case finalized
+        case pendingApproval
+        case rejected
+        case unassigned
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StateType] {
+            return [
+                .accepted,
+                .assigned,
+                .expired,
+                .finalized,
+                .pendingApproval,
+                .rejected,
+                .unassigned
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accepted: return "ACCEPTED"
+            case .assigned: return "ASSIGNED"
+            case .expired: return "EXPIRED"
+            case .finalized: return "FINALIZED"
+            case .pendingApproval: return "PENDING_APPROVAL"
+            case .rejected: return "REJECTED"
+            case .unassigned: return "UNASSIGNED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about a delegation request, including its status, permissions, and associated metadata.
+    public struct DelegationRequest: Swift.Sendable {
+        /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        public var approverId: Swift.String?
+        /// Creation date (timestamp) of this delegation request.
+        public var createDate: Foundation.Date?
+        /// The unique identifier for the delegation request.
+        public var delegationRequestId: Swift.String?
+        /// Description of the delegation request. This is a message that is provided by the Amazon Web Services partner that filed the delegation request.
+        public var description: Swift.String?
+        /// The expiry time of this delegation request See the [Understanding the Request Lifecycle](https://docs.aws.amazon.com/IAM/latest/UserGuide/temporary-delegation-building-integration.html#temporary-delegation-request-lifecycle) for details on the life time of a delegation request at each state.
+        public var expirationTime: Foundation.Date?
+        /// Notes added to this delegation request, if this request was updated via the [UpdateDelegationRequest](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateDelegationRequest.html) API.
+        public var notes: Swift.String?
+        /// A flag indicating whether the [SendDelegationToken](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SendDelegationToken.html) must be called by the owner of this delegation request. This is set by the requesting partner.
+        public var onlySendByOwner: Swift.Bool
+        /// Amazon Web Services account ID of the owner of the delegation request.
+        public var ownerAccountId: Swift.String?
+        /// ARN of the owner of this delegation request.
+        public var ownerId: Swift.String?
+        /// JSON content of the associated permission policy of this delegation request.
+        public var permissionPolicy: Swift.String?
+        /// Contains information about the permissions being delegated in a delegation request.
+        public var permissions: IAMClientTypes.DelegationPermission?
+        /// A URL to be redirected to once the delegation request is approved. Partners provide this URL when creating the delegation request.
+        public var redirectUrl: Swift.String?
+        /// Reasons for rejecting this delegation request, if this request was rejected. See also [RejectDelegationRequest](https://docs.aws.amazon.com/IAM/latest/APIReference/API_RejectDelegationRequest.html) API documentation.
+        public var rejectionReason: Swift.String?
+        /// A custom message that is added to the delegation request by the partner. This element is different from the Description element such that this is a request specific message injected by the partner. The Description is typically a generic explanation of what the delegation request is targeted to do.
+        public var requestMessage: Swift.String?
+        /// Identity of the requestor of this delegation request. This will be an Amazon Web Services account ID.
+        public var requestorId: Swift.String?
+        /// A friendly name of the requestor.
+        public var requestorName: Swift.String?
+        /// If the PermissionPolicy includes role creation permissions, this element will include the list of permissions boundary policies associated with the role creation. See [Permissions boundaries for IAM entities](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) for more details about IAM permission boundaries.
+        public var rolePermissionRestrictionArns: [Swift.String]?
+        /// The life-time of the requested session credential.
+        public var sessionDuration: Swift.Int?
+        /// The state of this delegation request. See the [Understanding the Request Lifecycle](https://docs.aws.amazon.com/IAM/latest/UserGuide/temporary-delegation-building-integration.html#temporary-delegation-request-lifecycle) for an explanation of how these states are transitioned.
+        public var state: IAMClientTypes.StateType?
+        /// Last updated timestamp of the request.
+        public var updatedTime: Foundation.Date?
+
+        public init(
+            approverId: Swift.String? = nil,
+            createDate: Foundation.Date? = nil,
+            delegationRequestId: Swift.String? = nil,
+            description: Swift.String? = nil,
+            expirationTime: Foundation.Date? = nil,
+            notes: Swift.String? = nil,
+            onlySendByOwner: Swift.Bool = false,
+            ownerAccountId: Swift.String? = nil,
+            ownerId: Swift.String? = nil,
+            permissionPolicy: Swift.String? = nil,
+            permissions: IAMClientTypes.DelegationPermission? = nil,
+            redirectUrl: Swift.String? = nil,
+            rejectionReason: Swift.String? = nil,
+            requestMessage: Swift.String? = nil,
+            requestorId: Swift.String? = nil,
+            requestorName: Swift.String? = nil,
+            rolePermissionRestrictionArns: [Swift.String]? = nil,
+            sessionDuration: Swift.Int? = nil,
+            state: IAMClientTypes.StateType? = nil,
+            updatedTime: Foundation.Date? = nil
+        ) {
+            self.approverId = approverId
+            self.createDate = createDate
+            self.delegationRequestId = delegationRequestId
+            self.description = description
+            self.expirationTime = expirationTime
+            self.notes = notes
+            self.onlySendByOwner = onlySendByOwner
+            self.ownerAccountId = ownerAccountId
+            self.ownerId = ownerId
+            self.permissionPolicy = permissionPolicy
+            self.permissions = permissions
+            self.redirectUrl = redirectUrl
+            self.rejectionReason = rejectionReason
+            self.requestMessage = requestMessage
+            self.requestorId = requestorId
+            self.requestorName = requestorName
+            self.rolePermissionRestrictionArns = rolePermissionRestrictionArns
+            self.sessionDuration = sessionDuration
+            self.state = state
+            self.updatedTime = updatedTime
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum PermissionCheckResultType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allowed
+        case denied
+        case unsure
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PermissionCheckResultType] {
+            return [
+                .allowed,
+                .denied,
+                .unsure
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allowed: return "ALLOWED"
+            case .denied: return "DENIED"
+            case .unsure: return "UNSURE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum PermissionCheckStatusType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case complete
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PermissionCheckStatusType] {
+            return [
+                .complete,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .complete: return "COMPLETE"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetDelegationRequestOutput: Swift.Sendable {
+    /// The delegation request object containing all details about the request.
+    public var delegationRequest: IAMClientTypes.DelegationRequest?
+    /// The result of the permission check, indicating whether the caller has sufficient permissions to cover the requested permissions. This is an approximate result.
+    ///
+    /// * ALLOWED : The caller has sufficient permissions cover all the requested permissions.
+    ///
+    /// * DENIED : The caller does not have sufficient permissions to cover all the requested permissions.
+    ///
+    /// * UNSURE : It is not possible to determine whether the caller has all the permissions needed. This output is most likely for cases when the caller has permissions with conditions.
+    public var permissionCheckResult: IAMClientTypes.PermissionCheckResultType?
+    /// The status of the permission check for the delegation request. This value indicates the status of the process to check whether the caller has sufficient permissions to cover the requested actions in the delegation request. Since this is an asynchronous process, there are three potential values:
+    ///
+    /// * IN_PROGRESS : The permission check process has started.
+    ///
+    /// * COMPLETED : The permission check process has completed. The PermissionCheckResult will include the result.
+    ///
+    /// * FAILED : The permission check process has failed.
+    public var permissionCheckStatus: IAMClientTypes.PermissionCheckStatusType?
+
+    public init(
+        delegationRequest: IAMClientTypes.DelegationRequest? = nil,
+        permissionCheckResult: IAMClientTypes.PermissionCheckResultType? = nil,
+        permissionCheckStatus: IAMClientTypes.PermissionCheckStatusType? = nil
+    ) {
+        self.delegationRequest = delegationRequest
+        self.permissionCheckResult = permissionCheckResult
+        self.permissionCheckStatus = permissionCheckStatus
     }
 }
 
@@ -3528,15 +4406,14 @@ public struct GetGroupInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.marker = marker
         self.maxItems = maxItems
     }
 }
 
-/// Contains the response to a successful [GetGroup] request.
+/// Contains the response to a successful [GetGroup](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetGroup.html) request.
 public struct GetGroupOutput: Swift.Sendable {
     /// A structure that contains details about the group.
     /// This member is required.
@@ -3554,8 +4431,7 @@ public struct GetGroupOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         users: [IAMClientTypes.User]? = nil
-    )
-    {
+    ) {
         self.group = group
         self.isTruncated = isTruncated
         self.marker = marker
@@ -3574,14 +4450,13 @@ public struct GetGroupPolicyInput: Swift.Sendable {
     public init(
         groupName: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.policyName = policyName
     }
 }
 
-/// Contains the response to a successful [GetGroupPolicy] request.
+/// Contains the response to a successful [GetGroupPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetGroupPolicy.html) request.
 public struct GetGroupPolicyOutput: Swift.Sendable {
     /// The group the policy is associated with.
     /// This member is required.
@@ -3597,11 +4472,80 @@ public struct GetGroupPolicyOutput: Swift.Sendable {
         groupName: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.policyDocument = policyDocument
         self.policyName = policyName
+    }
+}
+
+public struct GetHumanReadableSummaryInput: Swift.Sendable {
+    /// Arn of the entity to be summarized. At this time, the only supported entity type is delegation-request
+    /// This member is required.
+    public var entityArn: Swift.String?
+    /// A string representing the locale to use for the summary generation. The supported locale strings are based on the [ Supported languages of the Amazon Web Services Management Console ].
+    public var locale: Swift.String?
+
+    public init(
+        entityArn: Swift.String? = nil,
+        locale: Swift.String? = nil
+    ) {
+        self.entityArn = entityArn
+        self.locale = locale
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum SummaryStateType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case failed
+        case notAvailable
+        case notSupported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SummaryStateType] {
+            return [
+                .available,
+                .failed,
+                .notAvailable,
+                .notSupported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .failed: return "FAILED"
+            case .notAvailable: return "NOT_AVAILABLE"
+            case .notSupported: return "NOT_SUPPORTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetHumanReadableSummaryOutput: Swift.Sendable {
+    /// The locale that this response was generated for. This maps to the input locale.
+    public var locale: Swift.String?
+    /// Summary content in the specified locale. Summary content is non-empty only if the SummaryState is AVAILABLE.
+    public var summaryContent: Swift.String?
+    /// State of summary generation. This generation process is asynchronous and this attribute indicates the state of the generation process.
+    public var summaryState: IAMClientTypes.SummaryStateType?
+
+    public init(
+        locale: Swift.String? = nil,
+        summaryContent: Swift.String? = nil,
+        summaryState: IAMClientTypes.SummaryStateType? = nil
+    ) {
+        self.locale = locale
+        self.summaryContent = summaryContent
+        self.summaryState = summaryState
     }
 }
 
@@ -3612,13 +4556,12 @@ public struct GetInstanceProfileInput: Swift.Sendable {
 
     public init(
         instanceProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceProfileName = instanceProfileName
     }
 }
 
-/// Contains the response to a successful [GetInstanceProfile] request.
+/// Contains the response to a successful [GetInstanceProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetInstanceProfile.html) request.
 public struct GetInstanceProfileOutput: Swift.Sendable {
     /// A structure containing details about the instance profile.
     /// This member is required.
@@ -3626,26 +4569,23 @@ public struct GetInstanceProfileOutput: Swift.Sendable {
 
     public init(
         instanceProfile: IAMClientTypes.InstanceProfile? = nil
-    )
-    {
+    ) {
         self.instanceProfile = instanceProfile
     }
 }
 
 public struct GetLoginProfileInput: Swift.Sendable {
-    /// The name of the user whose login profile you want to retrieve. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
-    /// This member is required.
+    /// The name of the user whose login profile you want to retrieve. This parameter is optional. If no user name is included, it defaults to the principal making the request. When you make this request with root user credentials, you must use an [AssumeRoot](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoot.html) session to omit the user name. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     public var userName: Swift.String?
 
     public init(
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [GetLoginProfile] request.
+/// Contains the response to a successful [GetLoginProfile](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetLoginProfile.html) request.
 public struct GetLoginProfileOutput: Swift.Sendable {
     /// A structure containing the user name and the profile creation date for the user.
     /// This member is required.
@@ -3653,8 +4593,7 @@ public struct GetLoginProfileOutput: Swift.Sendable {
 
     public init(
         loginProfile: IAMClientTypes.LoginProfile? = nil
-    )
-    {
+    ) {
         self.loginProfile = loginProfile
     }
 }
@@ -3669,8 +4608,7 @@ public struct GetMFADeviceInput: Swift.Sendable {
     public init(
         serialNumber: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serialNumber = serialNumber
         self.userName = userName
     }
@@ -3692,8 +4630,7 @@ public struct GetMFADeviceOutput: Swift.Sendable {
         enableDate: Foundation.Date? = nil,
         serialNumber: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certifications = certifications
         self.enableDate = enableDate
         self.serialNumber = serialNumber
@@ -3702,29 +4639,28 @@ public struct GetMFADeviceOutput: Swift.Sendable {
 }
 
 public struct GetOpenIDConnectProviderInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the OIDC provider resource object in IAM to get information for. You can get a list of OIDC provider resource ARNs by using the [ListOpenIDConnectProviders] operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// The Amazon Resource Name (ARN) of the OIDC provider resource object in IAM to get information for. You can get a list of OIDC provider resource ARNs by using the [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
     /// This member is required.
     public var openIDConnectProviderArn: Swift.String?
 
     public init(
         openIDConnectProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderArn = openIDConnectProviderArn
     }
 }
 
-/// Contains the response to a successful [GetOpenIDConnectProvider] request.
+/// Contains the response to a successful [GetOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOpenIDConnectProvider.html) request.
 public struct GetOpenIDConnectProviderOutput: Swift.Sendable {
-    /// A list of client IDs (also known as audiences) that are associated with the specified IAM OIDC provider resource object. For more information, see [CreateOpenIDConnectProvider].
+    /// A list of client IDs (also known as audiences) that are associated with the specified IAM OIDC provider resource object. For more information, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
     public var clientIDList: [Swift.String]?
     /// The date and time when the IAM OIDC provider resource object was created in the Amazon Web Services account.
     public var createDate: Foundation.Date?
     /// A list of tags that are attached to the specified IAM OIDC provider. The returned list of tags is sorted by tag key. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
     public var tags: [IAMClientTypes.Tag]?
-    /// A list of certificate thumbprints that are associated with the specified IAM OIDC provider resource object. For more information, see [CreateOpenIDConnectProvider].
+    /// A list of certificate thumbprints that are associated with the specified IAM OIDC provider resource object. For more information, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
     public var thumbprintList: [Swift.String]?
-    /// The URL that the IAM OIDC provider resource object is associated with. For more information, see [CreateOpenIDConnectProvider].
+    /// The URL that the IAM OIDC provider resource object is associated with. For more information, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
     public var url: Swift.String?
 
     public init(
@@ -3733,8 +4669,7 @@ public struct GetOpenIDConnectProviderOutput: Swift.Sendable {
         tags: [IAMClientTypes.Tag]? = nil,
         thumbprintList: [Swift.String]? = nil,
         url: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientIDList = clientIDList
         self.createDate = createDate
         self.tags = tags
@@ -3779,7 +4714,7 @@ extension IAMClientTypes {
 }
 
 public struct GetOrganizationsAccessReportInput: Swift.Sendable {
-    /// The identifier of the request generated by the [GenerateOrganizationsAccessReport] operation.
+    /// The identifier of the request generated by the [GenerateOrganizationsAccessReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GenerateOrganizationsAccessReport.html) operation.
     /// This member is required.
     public var jobId: Swift.String?
     /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start.
@@ -3794,8 +4729,7 @@ public struct GetOrganizationsAccessReportInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         sortKey: IAMClientTypes.SortKeyType? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.marker = marker
         self.maxItems = maxItems
@@ -3805,7 +4739,7 @@ public struct GetOrganizationsAccessReportInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about the reason that the operation failed. This data type is used as a response element in the [GetOrganizationsAccessReport], [GetServiceLastAccessedDetails], and [GetServiceLastAccessedDetailsWithEntities] operations.
+    /// Contains information about the reason that the operation failed. This data type is used as a response element in the [GetOrganizationsAccessReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOrganizationsAccessReport.html), [GetServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html), and [GetServiceLastAccessedDetailsWithEntities](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetailsWithEntities.html) operations.
     public struct ErrorDetails: Swift.Sendable {
         /// The error code associated with the operation failure.
         /// This member is required.
@@ -3817,8 +4751,7 @@ extension IAMClientTypes {
         public init(
             code: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -3860,7 +4793,7 @@ extension IAMClientTypes {
 public struct GetOrganizationsAccessReportOutput: Swift.Sendable {
     /// An object that contains details about the most recent attempt to access the service.
     public var accessDetails: [IAMClientTypes.AccessDetail]?
-    /// Contains information about the reason that the operation failed. This data type is used as a response element in the [GetOrganizationsAccessReport], [GetServiceLastAccessedDetails], and [GetServiceLastAccessedDetailsWithEntities] operations.
+    /// Contains information about the reason that the operation failed. This data type is used as a response element in the [GetOrganizationsAccessReport](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetOrganizationsAccessReport.html), [GetServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html), and [GetServiceLastAccessedDetailsWithEntities](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetailsWithEntities.html) operations.
     public var errorDetails: IAMClientTypes.ErrorDetails?
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -3889,8 +4822,7 @@ public struct GetOrganizationsAccessReportOutput: Swift.Sendable {
         marker: Swift.String? = nil,
         numberOfServicesAccessible: Swift.Int? = nil,
         numberOfServicesNotAccessed: Swift.Int? = nil
-    )
-    {
+    ) {
         self.accessDetails = accessDetails
         self.errorDetails = errorDetails
         self.isTruncated = isTruncated
@@ -3903,6 +4835,21 @@ public struct GetOrganizationsAccessReportOutput: Swift.Sendable {
     }
 }
 
+public struct GetOutboundWebIdentityFederationInfoOutput: Swift.Sendable {
+    /// A unique issuer URL for your Amazon Web Services account that hosts the OpenID Connect (OIDC) discovery endpoints at /.well-known/openid-configuration and /.well-known/jwks.json. The OpenID Connect (OIDC) discovery endpoints contain verification keys and metadata necessary for token verification.
+    public var issuerIdentifier: Swift.String?
+    /// Indicates whether outbound identity federation is currently enabled for your Amazon Web Services account. When true, IAM principals in the account can call the GetWebIdentityToken API to obtain JSON Web Tokens (JWTs) for authentication with external services.
+    public var jwtVendingEnabled: Swift.Bool
+
+    public init(
+        issuerIdentifier: Swift.String? = nil,
+        jwtVendingEnabled: Swift.Bool = false
+    ) {
+        self.issuerIdentifier = issuerIdentifier
+        self.jwtVendingEnabled = jwtVendingEnabled
+    }
+}
+
 public struct GetPolicyInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the managed policy that you want information about. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
     /// This member is required.
@@ -3910,21 +4857,19 @@ public struct GetPolicyInput: Swift.Sendable {
 
     public init(
         policyArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
     }
 }
 
-/// Contains the response to a successful [GetPolicy] request.
+/// Contains the response to a successful [GetPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetPolicy.html) request.
 public struct GetPolicyOutput: Swift.Sendable {
     /// A structure containing details about the policy.
     public var policy: IAMClientTypes.Policy?
 
     public init(
         policy: IAMClientTypes.Policy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -3940,22 +4885,20 @@ public struct GetPolicyVersionInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.versionId = versionId
     }
 }
 
-/// Contains the response to a successful [GetPolicyVersion] request.
+/// Contains the response to a successful [GetPolicyVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetPolicyVersion.html) request.
 public struct GetPolicyVersionOutput: Swift.Sendable {
     /// A structure containing details about the policy version.
     public var policyVersion: IAMClientTypes.PolicyVersion?
 
     public init(
         policyVersion: IAMClientTypes.PolicyVersion? = nil
-    )
-    {
+    ) {
         self.policyVersion = policyVersion
     }
 }
@@ -3967,13 +4910,12 @@ public struct GetRoleInput: Swift.Sendable {
 
     public init(
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.roleName = roleName
     }
 }
 
-/// Contains the response to a successful [GetRole] request.
+/// Contains the response to a successful [GetRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetRole.html) request.
 public struct GetRoleOutput: Swift.Sendable {
     /// A structure containing details about the IAM role.
     /// This member is required.
@@ -3981,8 +4923,7 @@ public struct GetRoleOutput: Swift.Sendable {
 
     public init(
         role: IAMClientTypes.Role? = nil
-    )
-    {
+    ) {
         self.role = role
     }
 }
@@ -3998,14 +4939,13 @@ public struct GetRolePolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.roleName = roleName
     }
 }
 
-/// Contains the response to a successful [GetRolePolicy] request.
+/// Contains the response to a successful [GetRolePolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetRolePolicy.html) request.
 public struct GetRolePolicyOutput: Swift.Sendable {
     /// The policy document. IAM stores policies in JSON format. However, resources that were created using CloudFormation templates can be formatted in YAML. CloudFormation always converts a YAML policy to JSON format before submitting it to IAM.
     /// This member is required.
@@ -4021,11 +4961,291 @@ public struct GetRolePolicyOutput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.roleName = roleName
+    }
+}
+
+public struct GetRoleTemplateVersionInput: Swift.Sendable {
+    /// The minor version of the role template to retrieve. If you do not specify a minor version, the service returns the template's default minor version.
+    public var minorVersion: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the role template whose version you want to retrieve. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// This member is required.
+    public var templateArn: Swift.String?
+
+    public init(
+        minorVersion: Swift.Int? = nil,
+        templateArn: Swift.String? = nil
+    ) {
+        self.minorVersion = minorVersion
+        self.templateArn = templateArn
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains an inline policy template that the service embeds in roles that you create from a role template.
+    public struct InlinePolicy: Swift.Sendable {
+        /// The inline policy document.
+        /// This member is required.
+        public var policyDocument: Swift.String?
+        /// The name of the inline policy.
+        /// This member is required.
+        public var policyName: Swift.String?
+
+        public init(
+            policyDocument: Swift.String? = nil,
+            policyName: Swift.String? = nil
+        ) {
+            self.policyDocument = policyDocument
+            self.policyName = policyName
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum ManagedByTypeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case service
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ManagedByTypeType] {
+            return [
+                .service
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .service: return "Service"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum ParameterTypeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case arn
+        case arnlist
+        case number
+        case numberlist
+        case string
+        case stringlist
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ParameterTypeType] {
+            return [
+                .arn,
+                .arnlist,
+                .number,
+                .numberlist,
+                .string,
+                .stringlist
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .arn: return "Arn"
+            case .arnlist: return "ArnList"
+            case .number: return "Number"
+            case .numberlist: return "NumberList"
+            case .string: return "String"
+            case .stringlist: return "StringList"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Defines a parameter that a role template accepts. You supply values for these parameters when you create a role with [AcquireRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_AcquireRole.html).
+    public struct ParameterDefinition: Swift.Sendable {
+        /// The value that the service uses for the parameter when you do not supply one.
+        public var defaultValue: Swift.String?
+        /// A description of the parameter.
+        public var description: Swift.String?
+        /// Specifies whether you can change the parameter value after you create the role.
+        public var immutable: Swift.Bool
+        /// Specifies whether you must supply a value for the parameter when you create a role from the template.
+        public var isRequired: Swift.Bool
+        /// The name of the parameter.
+        /// This member is required.
+        public var name: Swift.String?
+        /// An optional subtype that further constrains the values that are allowed for the parameter.
+        public var subType: Swift.String?
+        /// The data type of the parameter. Valid values are String, StringList, Number, NumberList, Arn, and ArnList.
+        /// This member is required.
+        public var type: IAMClientTypes.ParameterTypeType?
+
+        public init(
+            defaultValue: Swift.String? = nil,
+            description: Swift.String? = nil,
+            immutable: Swift.Bool = false,
+            isRequired: Swift.Bool = false,
+            name: Swift.String? = nil,
+            subType: Swift.String? = nil,
+            type: IAMClientTypes.ParameterTypeType? = nil
+        ) {
+            self.defaultValue = defaultValue
+            self.description = description
+            self.immutable = immutable
+            self.isRequired = isRequired
+            self.name = name
+            self.subType = subType
+            self.type = type
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Represents a tag that is applied to roles that are created from a role template. The key and value can include @{parameter} placeholders that are replaced with template parameter values when the role is created.
+    public struct TagTemplate: Swift.Sendable {
+        /// The key name of the tag.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value associated with the tag key.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Contains information about a version of an IAM role template, including the configuration that is used to create roles with [AcquireRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_AcquireRole.html). This structure is returned as a response element by the [GetRoleTemplateVersion](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetRoleTemplateVersion.html) operation.
+    public struct RoleTemplateVersion: Swift.Sendable {
+        /// The trust policy template that grants an entity permission to assume roles that you create from this template.
+        public var assumeRolePolicyDocumentTemplate: Swift.String?
+        /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the role template version was created.
+        public var createTimestamp: Foundation.Date?
+        /// The minor version that the service uses by default when you create a role from this template without specifying a minor version.
+        public var defaultMinorVersion: Swift.Int?
+        /// The description of the role template.
+        public var description: Swift.String?
+        /// Specifies whether the role template is enabled. When a template is disabled, you cannot create roles from it.
+        public var enabled: Swift.Bool
+        /// A list of inline policy templates that the service embeds in roles that you create from this template.
+        public var inlinePolicyTemplates: [IAMClientTypes.InlinePolicy]?
+        /// The major version number of the role template.
+        public var majorVersion: Swift.Int?
+        /// Indicates that the role template is managed by an Amazon Web Services service.
+        public var managedByType: IAMClientTypes.ManagedByTypeType?
+        /// The identifier of the Amazon Web Services service that manages the role template.
+        public var managedByValue: Swift.String?
+        /// A list of the ARNs of the managed policies that the service attaches to roles that you create from this template.
+        public var managedPolicyArns: [Swift.String]?
+        /// The maximum session duration (in seconds) for roles that are created from this template.
+        public var maxSessionDuration: Swift.Int?
+        /// The minor version number of this role template version.
+        public var minorVersion: Swift.Int?
+        /// A list of the parameters that are defined for this role template version. You supply values for these parameters when you create a role with [AcquireRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_AcquireRole.html).
+        public var parametersDefinition: [IAMClientTypes.ParameterDefinition]?
+        /// The ARN of the policy that sets the permissions boundary for roles that you create from this template. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        public var permissionBoundaryArn: Swift.String?
+        /// The pattern that is used to generate the description of a role that is created from this template.
+        public var roleDescriptionPattern: Swift.String?
+        /// The pattern that is used to generate the name of a role that is created from this template. The pattern can include @{parameter} placeholders that are replaced with the values you supply in the ReplacementValues parameter of [AcquireRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_AcquireRole.html).
+        public var roleNamePattern: Swift.String?
+        /// The pattern that is used to generate the path of a role that is created from this template.
+        public var rolePathPattern: Swift.String?
+        /// A list of tag templates that are applied to roles that are created from this template.
+        public var roleTagsTemplate: [IAMClientTypes.TagTemplate]?
+        /// The Amazon Resource Name (ARN) that identifies the role template. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        public var templateArn: Swift.String?
+        /// The friendly name that identifies the role template.
+        public var templateName: Swift.String?
+        /// The identifier of the role template version.
+        public var templateVersionId: Swift.String?
+        /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the role template version was last updated.
+        public var updateTimestamp: Foundation.Date?
+        /// Specifies whether this specific minor version of the role template is enabled.
+        public var versionEnabled: Swift.Bool
+
+        public init(
+            assumeRolePolicyDocumentTemplate: Swift.String? = nil,
+            createTimestamp: Foundation.Date? = nil,
+            defaultMinorVersion: Swift.Int? = nil,
+            description: Swift.String? = nil,
+            enabled: Swift.Bool = false,
+            inlinePolicyTemplates: [IAMClientTypes.InlinePolicy]? = nil,
+            majorVersion: Swift.Int? = nil,
+            managedByType: IAMClientTypes.ManagedByTypeType? = nil,
+            managedByValue: Swift.String? = nil,
+            managedPolicyArns: [Swift.String]? = nil,
+            maxSessionDuration: Swift.Int? = nil,
+            minorVersion: Swift.Int? = nil,
+            parametersDefinition: [IAMClientTypes.ParameterDefinition]? = nil,
+            permissionBoundaryArn: Swift.String? = nil,
+            roleDescriptionPattern: Swift.String? = nil,
+            roleNamePattern: Swift.String? = nil,
+            rolePathPattern: Swift.String? = nil,
+            roleTagsTemplate: [IAMClientTypes.TagTemplate]? = nil,
+            templateArn: Swift.String? = nil,
+            templateName: Swift.String? = nil,
+            templateVersionId: Swift.String? = nil,
+            updateTimestamp: Foundation.Date? = nil,
+            versionEnabled: Swift.Bool = false
+        ) {
+            self.assumeRolePolicyDocumentTemplate = assumeRolePolicyDocumentTemplate
+            self.createTimestamp = createTimestamp
+            self.defaultMinorVersion = defaultMinorVersion
+            self.description = description
+            self.enabled = enabled
+            self.inlinePolicyTemplates = inlinePolicyTemplates
+            self.majorVersion = majorVersion
+            self.managedByType = managedByType
+            self.managedByValue = managedByValue
+            self.managedPolicyArns = managedPolicyArns
+            self.maxSessionDuration = maxSessionDuration
+            self.minorVersion = minorVersion
+            self.parametersDefinition = parametersDefinition
+            self.permissionBoundaryArn = permissionBoundaryArn
+            self.roleDescriptionPattern = roleDescriptionPattern
+            self.roleNamePattern = roleNamePattern
+            self.rolePathPattern = rolePathPattern
+            self.roleTagsTemplate = roleTagsTemplate
+            self.templateArn = templateArn
+            self.templateName = templateName
+            self.templateVersionId = templateVersionId
+            self.updateTimestamp = updateTimestamp
+            self.versionEnabled = versionEnabled
+        }
+    }
+}
+
+public struct GetRoleTemplateVersionOutput: Swift.Sendable {
+    /// A structure that contains details about the requested role template version.
+    /// This member is required.
+    public var roleTemplateVersion: IAMClientTypes.RoleTemplateVersion?
+
+    public init(
+        roleTemplateVersion: IAMClientTypes.RoleTemplateVersion? = nil
+    ) {
+        self.roleTemplateVersion = roleTemplateVersion
     }
 }
 
@@ -4036,32 +5256,61 @@ public struct GetSAMLProviderInput: Swift.Sendable {
 
     public init(
         samlProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.samlProviderArn = samlProviderArn
     }
 }
 
-/// Contains the response to a successful [GetSAMLProvider] request.
+extension IAMClientTypes {
+
+    /// Contains the private keys for the SAML provider. This data type is used as a response element in the [GetSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSAMLProvider.html) operation.
+    public struct SAMLPrivateKey: Swift.Sendable {
+        /// The unique identifier for the SAML private key.
+        public var keyId: Swift.String?
+        /// The date and time, in [ISO 8601 date-time ](http://www.iso.org/iso/iso8601) format, when the private key was uploaded.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            keyId: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.keyId = keyId
+            self.timestamp = timestamp
+        }
+    }
+}
+
+/// Contains the response to a successful [GetSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSAMLProvider.html) request.
 public struct GetSAMLProviderOutput: Swift.Sendable {
+    /// Specifies the encryption setting for the SAML provider.
+    public var assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType?
     /// The date and time when the SAML provider was created.
     public var createDate: Foundation.Date?
+    /// The private key metadata for the SAML provider.
+    public var privateKeyList: [IAMClientTypes.SAMLPrivateKey]?
     /// The XML metadata document that includes information about an identity provider.
     public var samlMetadataDocument: Swift.String?
+    /// The unique identifier assigned to the SAML provider.
+    public var samlProviderUUID: Swift.String?
     /// A list of tags that are attached to the specified IAM SAML provider. The returned list of tags is sorted by tag key. For more information about tagging, see [Tagging IAM resources](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_tags.html) in the IAM User Guide.
     public var tags: [IAMClientTypes.Tag]?
     /// The expiration date and time for the SAML provider.
     public var validUntil: Foundation.Date?
 
     public init(
+        assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType? = nil,
         createDate: Foundation.Date? = nil,
+        privateKeyList: [IAMClientTypes.SAMLPrivateKey]? = nil,
         samlMetadataDocument: Swift.String? = nil,
+        samlProviderUUID: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil,
         validUntil: Foundation.Date? = nil
-    )
-    {
+    ) {
+        self.assertionEncryptionMode = assertionEncryptionMode
         self.createDate = createDate
+        self.privateKeyList = privateKeyList
         self.samlMetadataDocument = samlMetadataDocument
+        self.samlProviderUUID = samlProviderUUID
         self.tags = tags
         self.validUntil = validUntil
     }
@@ -4074,15 +5323,14 @@ public struct GetServerCertificateInput: Swift.Sendable {
 
     public init(
         serverCertificateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serverCertificateName = serverCertificateName
     }
 }
 
 extension IAMClientTypes {
 
-    /// Contains information about a server certificate without its certificate body, certificate chain, and private key. This data type is used as a response element in the [UploadServerCertificate] and [ListServerCertificates] operations.
+    /// Contains information about a server certificate without its certificate body, certificate chain, and private key. This data type is used as a response element in the [UploadServerCertificate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UploadServerCertificate.html) and [ListServerCertificates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListServerCertificates.html) operations.
     public struct ServerCertificateMetadata: Swift.Sendable {
         /// The Amazon Resource Name (ARN) specifying the server certificate. For more information about ARNs and how to use them in policies, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) in the IAM User Guide.
         /// This member is required.
@@ -4108,8 +5356,7 @@ extension IAMClientTypes {
             serverCertificateId: Swift.String? = nil,
             serverCertificateName: Swift.String? = nil,
             uploadDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.expiration = expiration
             self.path = path
@@ -4122,7 +5369,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about a server certificate. This data type is used as a response element in the [GetServerCertificate] operation.
+    /// Contains information about a server certificate. This data type is used as a response element in the [GetServerCertificate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServerCertificate.html) operation.
     public struct ServerCertificate: Swift.Sendable {
         /// The contents of the public key certificate.
         /// This member is required.
@@ -4140,8 +5387,7 @@ extension IAMClientTypes {
             certificateChain: Swift.String? = nil,
             serverCertificateMetadata: IAMClientTypes.ServerCertificateMetadata? = nil,
             tags: [IAMClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.certificateBody = certificateBody
             self.certificateChain = certificateChain
             self.serverCertificateMetadata = serverCertificateMetadata
@@ -4150,7 +5396,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GetServerCertificate] request.
+/// Contains the response to a successful [GetServerCertificate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServerCertificate.html) request.
 public struct GetServerCertificateOutput: Swift.Sendable {
     /// A structure containing details about the server certificate.
     /// This member is required.
@@ -4158,14 +5404,13 @@ public struct GetServerCertificateOutput: Swift.Sendable {
 
     public init(
         serverCertificate: IAMClientTypes.ServerCertificate? = nil
-    )
-    {
+    ) {
         self.serverCertificate = serverCertificate
     }
 }
 
 public struct GetServiceLastAccessedDetailsInput: Swift.Sendable {
-    /// The ID of the request generated by the [GenerateServiceLastAccessedDetails] operation. The JobId returned by GenerateServiceLastAccessedDetail must be used by the same role within a session, or by the same user when used to call GetServiceLastAccessedDetail.
+    /// The ID of the request generated by the [GenerateServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GenerateServiceLastAccessedDetails.html) operation. The JobId returned by GenerateServiceLastAccessedDetail must be used by the same role within a session, or by the same user when used to call GetServiceLastAccessedDetail.
     /// This member is required.
     public var jobId: Swift.String?
     /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start.
@@ -4177,8 +5422,7 @@ public struct GetServiceLastAccessedDetailsInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.marker = marker
         self.maxItems = maxItems
@@ -4187,7 +5431,7 @@ public struct GetServiceLastAccessedDetailsInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains details about the most recent attempt to access an action within the service. This data type is used as a response element in the [GetServiceLastAccessedDetails] operation.
+    /// Contains details about the most recent attempt to access an action within the service. This data type is used as a response element in the [GetServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html) operation.
     public struct TrackedActionLastAccessed: Swift.Sendable {
         /// The name of the tracked action to which access was attempted. Tracked actions are actions that report activity to IAM.
         public var actionName: Swift.String?
@@ -4203,8 +5447,7 @@ extension IAMClientTypes {
             lastAccessedEntity: Swift.String? = nil,
             lastAccessedRegion: Swift.String? = nil,
             lastAccessedTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.actionName = actionName
             self.lastAccessedEntity = lastAccessedEntity
             self.lastAccessedRegion = lastAccessedRegion
@@ -4215,7 +5458,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains details about the most recent attempt to access the service. This data type is used as a response element in the [GetServiceLastAccessedDetails] operation.
+    /// Contains details about the most recent attempt to access the service. This data type is used as a response element in the [GetServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetails.html) operation.
     public struct ServiceLastAccessed: Swift.Sendable {
         /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when an authenticated entity most recently attempted to access the service. Amazon Web Services does not report unauthenticated requests. This field is null if no IAM entities attempted to access the service within the [tracking period](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#service-last-accessed-reporting-period).
         public var lastAuthenticated: Foundation.Date?
@@ -4231,7 +5474,7 @@ extension IAMClientTypes {
         public var serviceNamespace: Swift.String?
         /// The total number of authenticated principals (root user, IAM users, or IAM roles) that have attempted to access the service. This field is null if no principals attempted to access the service within the [tracking period](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#service-last-accessed-reporting-period).
         public var totalAuthenticatedEntities: Swift.Int?
-        /// An object that contains details about the most recent attempt to access a tracked action within the service. This field is null if there no tracked actions or if the principal did not use the tracked actions within the [tracking period](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#service-last-accessed-reporting-period). This field is also null if the report was generated at the service level and not the action level. For more information, see the Granularity field in [GenerateServiceLastAccessedDetails].
+        /// An object that contains details about the most recent attempt to access a tracked action within the service. This field is null if there no tracked actions or if the principal did not use the tracked actions within the [tracking period](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_access-advisor.html#service-last-accessed-reporting-period). This field is also null if the report was generated at the service level and not the action level. For more information, see the Granularity field in [GenerateServiceLastAccessedDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GenerateServiceLastAccessedDetails.html).
         public var trackedActionsLastAccessed: [IAMClientTypes.TrackedActionLastAccessed]?
 
         public init(
@@ -4242,8 +5485,7 @@ extension IAMClientTypes {
             serviceNamespace: Swift.String? = nil,
             totalAuthenticatedEntities: Swift.Int? = nil,
             trackedActionsLastAccessed: [IAMClientTypes.TrackedActionLastAccessed]? = nil
-        )
-        {
+        ) {
             self.lastAuthenticated = lastAuthenticated
             self.lastAuthenticatedEntity = lastAuthenticatedEntity
             self.lastAuthenticatedRegion = lastAuthenticatedRegion
@@ -4286,8 +5528,7 @@ public struct GetServiceLastAccessedDetailsOutput: Swift.Sendable {
         jobType: IAMClientTypes.AccessAdvisorUsageGranularityType? = nil,
         marker: Swift.String? = nil,
         servicesLastAccessed: [IAMClientTypes.ServiceLastAccessed]? = nil
-    )
-    {
+    ) {
         self.error = error
         self.isTruncated = isTruncated
         self.jobCompletionDate = jobCompletionDate
@@ -4316,8 +5557,7 @@ public struct GetServiceLastAccessedDetailsWithEntitiesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         serviceNamespace: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.marker = marker
         self.maxItems = maxItems
@@ -4359,7 +5599,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains details about the specified entity (user or role). This data type is an element of the [EntityDetails] object.
+    /// Contains details about the specified entity (user or role). This data type is an element of the [EntityDetails](https://docs.aws.amazon.com/IAM/latest/APIReference/API_EntityDetails.html) object.
     public struct EntityInfo: Swift.Sendable {
         /// The Amazon Resource Name (ARN). ARNs are unique identifiers for Amazon Web Services resources. For more information about ARNs, go to [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
         /// This member is required.
@@ -4382,8 +5622,7 @@ extension IAMClientTypes {
             name: Swift.String? = nil,
             path: Swift.String? = nil,
             type: IAMClientTypes.PolicyOwnerEntityType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -4395,7 +5634,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// An object that contains details about when the IAM entities (users or roles) were last used in an attempt to access the specified Amazon Web Services service. This data type is a response element in the [GetServiceLastAccessedDetailsWithEntities] operation.
+    /// An object that contains details about when the IAM entities (users or roles) were last used in an attempt to access the specified Amazon Web Services service. This data type is a response element in the [GetServiceLastAccessedDetailsWithEntities](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLastAccessedDetailsWithEntities.html) operation.
     public struct EntityDetails: Swift.Sendable {
         /// The EntityInfo object that contains details about the entity (user or role).
         /// This member is required.
@@ -4406,8 +5645,7 @@ extension IAMClientTypes {
         public init(
             entityInfo: IAMClientTypes.EntityInfo? = nil,
             lastAuthenticated: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.entityInfo = entityInfo
             self.lastAuthenticated = lastAuthenticated
         }
@@ -4442,8 +5680,7 @@ public struct GetServiceLastAccessedDetailsWithEntitiesOutput: Swift.Sendable {
         jobCreationDate: Foundation.Date? = nil,
         jobStatus: IAMClientTypes.JobStatusType? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.entityDetailsList = entityDetailsList
         self.error = error
         self.isTruncated = isTruncated
@@ -4455,21 +5692,20 @@ public struct GetServiceLastAccessedDetailsWithEntitiesOutput: Swift.Sendable {
 }
 
 public struct GetServiceLinkedRoleDeletionStatusInput: Swift.Sendable {
-    /// The deletion task identifier. This identifier is returned by the [DeleteServiceLinkedRole] operation in the format task/aws-service-role///.
+    /// The deletion task identifier. This identifier is returned by the [DeleteServiceLinkedRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_DeleteServiceLinkedRole.html) operation in the format task/aws-service-role///.
     /// This member is required.
     public var deletionTaskId: Swift.String?
 
     public init(
         deletionTaskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deletionTaskId = deletionTaskId
     }
 }
 
 extension IAMClientTypes {
 
-    /// An object that contains details about how a service-linked role is used, if that information is returned by the service. This data type is used as a response element in the [GetServiceLinkedRoleDeletionStatus] operation.
+    /// An object that contains details about how a service-linked role is used, if that information is returned by the service. This data type is used as a response element in the [GetServiceLinkedRoleDeletionStatus](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLinkedRoleDeletionStatus.html) operation.
     public struct RoleUsageType: Swift.Sendable {
         /// The name of the Region where the service-linked role is being used.
         public var region: Swift.String?
@@ -4479,8 +5715,7 @@ extension IAMClientTypes {
         public init(
             region: Swift.String? = nil,
             resources: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.region = region
             self.resources = resources
         }
@@ -4489,7 +5724,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// The reason that the service-linked role deletion failed. This data type is used as a response element in the [GetServiceLinkedRoleDeletionStatus] operation.
+    /// The reason that the service-linked role deletion failed. This data type is used as a response element in the [GetServiceLinkedRoleDeletionStatus](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetServiceLinkedRoleDeletionStatus.html) operation.
     public struct DeletionTaskFailureReasonType: Swift.Sendable {
         /// A short description of the reason that the service-linked role deletion failed.
         public var reason: Swift.String?
@@ -4499,8 +5734,7 @@ extension IAMClientTypes {
         public init(
             reason: Swift.String? = nil,
             roleUsageList: [IAMClientTypes.RoleUsageType]? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.roleUsageList = roleUsageList
         }
@@ -4552,17 +5786,16 @@ public struct GetServiceLinkedRoleDeletionStatusOutput: Swift.Sendable {
     public init(
         reason: IAMClientTypes.DeletionTaskFailureReasonType? = nil,
         status: IAMClientTypes.DeletionTaskStatusType? = nil
-    )
-    {
+    ) {
         self.reason = reason
         self.status = status
     }
 }
 
 /// The request was rejected because the public key encoding format is unsupported or unrecognized.
-public struct UnrecognizedPublicKeyEncodingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnrecognizedPublicKeyEncodingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4571,14 +5804,13 @@ public struct UnrecognizedPublicKeyEncodingException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4627,8 +5859,7 @@ public struct GetSSHPublicKeyInput: Swift.Sendable {
         encoding: IAMClientTypes.EncodingType? = nil,
         sshPublicKeyId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.encoding = encoding
         self.sshPublicKeyId = sshPublicKeyId
         self.userName = userName
@@ -4637,7 +5868,7 @@ public struct GetSSHPublicKeyInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about an SSH public key. This data type is used as a response element in the [GetSSHPublicKey] and [UploadSSHPublicKey] operations.
+    /// Contains information about an SSH public key. This data type is used as a response element in the [GetSSHPublicKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSSHPublicKey.html) and [UploadSSHPublicKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UploadSSHPublicKey.html) operations.
     public struct SSHPublicKey: Swift.Sendable {
         /// The MD5 message digest of the SSH public key.
         /// This member is required.
@@ -4664,8 +5895,7 @@ extension IAMClientTypes {
             status: IAMClientTypes.StatusType? = nil,
             uploadDate: Foundation.Date? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.fingerprint = fingerprint
             self.sshPublicKeyBody = sshPublicKeyBody
             self.sshPublicKeyId = sshPublicKeyId
@@ -4676,15 +5906,14 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [GetSSHPublicKey] request.
+/// Contains the response to a successful [GetSSHPublicKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetSSHPublicKey.html) request.
 public struct GetSSHPublicKeyOutput: Swift.Sendable {
     /// A structure containing details about the SSH public key.
     public var sshPublicKey: IAMClientTypes.SSHPublicKey?
 
     public init(
         sshPublicKey: IAMClientTypes.SSHPublicKey? = nil
-    )
-    {
+    ) {
         self.sshPublicKey = sshPublicKey
     }
 }
@@ -4695,13 +5924,12 @@ public struct GetUserInput: Swift.Sendable {
 
     public init(
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [GetUser] request.
+/// Contains the response to a successful [GetUser](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetUser.html) request.
 public struct GetUserOutput: Swift.Sendable {
     /// A structure containing details about the IAM user. Due to a service issue, password last used data does not include password use from May 3, 2018 22:50 PDT to May 23, 2018 14:08 PDT. This affects [last sign-in](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_finding-unused.html) dates shown in the IAM console and password last used dates in the [IAM credential report](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_getting-report.html), and returned by this operation. If users signed in during the affected time, the password last used date that is returned is the date the user last signed in before May 3, 2018. For users that signed in after May 23, 2018 14:08 PDT, the returned password last used date is accurate. You can use password last used information to identify unused credentials for deletion. For example, you might delete users who did not sign in to Amazon Web Services in the last 90 days. In cases like this, we recommend that you adjust your evaluation window to include dates after May 23, 2018. Alternatively, if your users use access keys to access Amazon Web Services programmatically you can refer to access key last used information because it is accurate for all dates.
     /// This member is required.
@@ -4709,8 +5937,7 @@ public struct GetUserOutput: Swift.Sendable {
 
     public init(
         user: IAMClientTypes.User? = nil
-    )
-    {
+    ) {
         self.user = user
     }
 }
@@ -4726,14 +5953,13 @@ public struct GetUserPolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [GetUserPolicy] request.
+/// Contains the response to a successful [GetUserPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetUserPolicy.html) request.
 public struct GetUserPolicyOutput: Swift.Sendable {
     /// The policy document. IAM stores policies in JSON format. However, resources that were created using CloudFormation templates can be formatted in YAML. CloudFormation always converts a YAML policy to JSON format before submitting it to IAM.
     /// This member is required.
@@ -4749,8 +5975,7 @@ public struct GetUserPolicyOutput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.userName = userName
@@ -4769,15 +5994,14 @@ public struct ListAccessKeysInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [ListAccessKeys] request.
+/// Contains the response to a successful [ListAccessKeys](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAccessKeys.html) request.
 public struct ListAccessKeysOutput: Swift.Sendable {
     /// A list of objects containing metadata about the access keys.
     /// This member is required.
@@ -4791,8 +6015,7 @@ public struct ListAccessKeysOutput: Swift.Sendable {
         accessKeyMetadata: [IAMClientTypes.AccessKeyMetadata]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyMetadata = accessKeyMetadata
         self.isTruncated = isTruncated
         self.marker = marker
@@ -4808,14 +6031,13 @@ public struct ListAccountAliasesInput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
     }
 }
 
-/// Contains the response to a successful [ListAccountAliases] request.
+/// Contains the response to a successful [ListAccountAliases](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAccountAliases.html) request.
 public struct ListAccountAliasesOutput: Swift.Sendable {
     /// A list of aliases associated with the account. Amazon Web Services supports only one alias per account.
     /// This member is required.
@@ -4829,8 +6051,7 @@ public struct ListAccountAliasesOutput: Swift.Sendable {
         accountAliases: [Swift.String]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountAliases = accountAliases
         self.isTruncated = isTruncated
         self.marker = marker
@@ -4853,8 +6074,7 @@ public struct ListAttachedGroupPoliciesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.marker = marker
         self.maxItems = maxItems
@@ -4862,7 +6082,7 @@ public struct ListAttachedGroupPoliciesInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [ListAttachedGroupPolicies] request.
+/// Contains the response to a successful [ListAttachedGroupPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedGroupPolicies.html) request.
 public struct ListAttachedGroupPoliciesOutput: Swift.Sendable {
     /// A list of the attached policies.
     public var attachedPolicies: [IAMClientTypes.AttachedPolicy]?
@@ -4875,8 +6095,7 @@ public struct ListAttachedGroupPoliciesOutput: Swift.Sendable {
         attachedPolicies: [IAMClientTypes.AttachedPolicy]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachedPolicies = attachedPolicies
         self.isTruncated = isTruncated
         self.marker = marker
@@ -4899,8 +6118,7 @@ public struct ListAttachedRolePoliciesInput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
@@ -4908,7 +6126,7 @@ public struct ListAttachedRolePoliciesInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [ListAttachedRolePolicies] request.
+/// Contains the response to a successful [ListAttachedRolePolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedRolePolicies.html) request.
 public struct ListAttachedRolePoliciesOutput: Swift.Sendable {
     /// A list of the attached policies.
     public var attachedPolicies: [IAMClientTypes.AttachedPolicy]?
@@ -4921,8 +6139,7 @@ public struct ListAttachedRolePoliciesOutput: Swift.Sendable {
         attachedPolicies: [IAMClientTypes.AttachedPolicy]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachedPolicies = attachedPolicies
         self.isTruncated = isTruncated
         self.marker = marker
@@ -4945,8 +6162,7 @@ public struct ListAttachedUserPoliciesInput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
@@ -4954,7 +6170,7 @@ public struct ListAttachedUserPoliciesInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [ListAttachedUserPolicies] request.
+/// Contains the response to a successful [ListAttachedUserPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListAttachedUserPolicies.html) request.
 public struct ListAttachedUserPoliciesOutput: Swift.Sendable {
     /// A list of the attached policies.
     public var attachedPolicies: [IAMClientTypes.AttachedPolicy]?
@@ -4967,9 +6183,46 @@ public struct ListAttachedUserPoliciesOutput: Swift.Sendable {
         attachedPolicies: [IAMClientTypes.AttachedPolicy]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.attachedPolicies = attachedPolicies
+        self.isTruncated = isTruncated
+        self.marker = marker
+    }
+}
+
+public struct ListDelegationRequestsInput: Swift.Sendable {
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker element in the response that you received to indicate where the next call should start.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of items you want in the response. If additional items exist beyond the maximum you specify, the IsTruncated response element is true. If you do not include this parameter, the number of items defaults to 100. Note that IAM may return fewer results, even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
+    public var maxItems: Swift.Int?
+    /// The owner ID to filter delegation requests by.
+    public var ownerId: Swift.String?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        ownerId: Swift.String? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+        self.ownerId = ownerId
+    }
+}
+
+public struct ListDelegationRequestsOutput: Swift.Sendable {
+    /// A list of delegation requests that match the specified criteria.
+    public var delegationRequests: [IAMClientTypes.DelegationRequest]?
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items.
+    public var isTruncated: Swift.Bool
+    /// When isTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
+
+    public init(
+        delegationRequests: [IAMClientTypes.DelegationRequest]? = nil,
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil
+    ) {
+        self.delegationRequests = delegationRequests
         self.isTruncated = isTruncated
         self.marker = marker
     }
@@ -5027,8 +6280,7 @@ public struct ListEntitiesForPolicyInput: Swift.Sendable {
         pathPrefix: Swift.String? = nil,
         policyArn: Swift.String? = nil,
         policyUsageFilter: IAMClientTypes.PolicyUsageType? = nil
-    )
-    {
+    ) {
         self.entityFilter = entityFilter
         self.marker = marker
         self.maxItems = maxItems
@@ -5040,7 +6292,7 @@ public struct ListEntitiesForPolicyInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about a group that a managed policy is attached to. This data type is used as a response element in the [ListEntitiesForPolicy] operation. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    /// Contains information about a group that a managed policy is attached to. This data type is used as a response element in the [ListEntitiesForPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListEntitiesForPolicy.html) operation. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
     public struct PolicyGroup: Swift.Sendable {
         /// The stable and unique string identifying the group. For more information about IDs, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) in the IAM User Guide.
         public var groupId: Swift.String?
@@ -5050,8 +6302,7 @@ extension IAMClientTypes {
         public init(
             groupId: Swift.String? = nil,
             groupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupId = groupId
             self.groupName = groupName
         }
@@ -5060,7 +6311,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about a role that a managed policy is attached to. This data type is used as a response element in the [ListEntitiesForPolicy] operation. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    /// Contains information about a role that a managed policy is attached to. This data type is used as a response element in the [ListEntitiesForPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListEntitiesForPolicy.html) operation. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
     public struct PolicyRole: Swift.Sendable {
         /// The stable and unique string identifying the role. For more information about IDs, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) in the IAM User Guide.
         public var roleId: Swift.String?
@@ -5070,8 +6321,7 @@ extension IAMClientTypes {
         public init(
             roleId: Swift.String? = nil,
             roleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.roleId = roleId
             self.roleName = roleName
         }
@@ -5080,7 +6330,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about a user that a managed policy is attached to. This data type is used as a response element in the [ListEntitiesForPolicy] operation. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
+    /// Contains information about a user that a managed policy is attached to. This data type is used as a response element in the [ListEntitiesForPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListEntitiesForPolicy.html) operation. For more information about managed policies, refer to [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/policies-managed-vs-inline.html) in the IAM User Guide.
     public struct PolicyUser: Swift.Sendable {
         /// The stable and unique string identifying the user. For more information about IDs, see [IAM identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html) in the IAM User Guide.
         public var userId: Swift.String?
@@ -5090,15 +6340,14 @@ extension IAMClientTypes {
         public init(
             userId: Swift.String? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.userId = userId
             self.userName = userName
         }
     }
 }
 
-/// Contains the response to a successful [ListEntitiesForPolicy] request.
+/// Contains the response to a successful [ListEntitiesForPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListEntitiesForPolicy.html) request.
 public struct ListEntitiesForPolicyOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5117,8 +6366,7 @@ public struct ListEntitiesForPolicyOutput: Swift.Sendable {
         policyGroups: [IAMClientTypes.PolicyGroup]? = nil,
         policyRoles: [IAMClientTypes.PolicyRole]? = nil,
         policyUsers: [IAMClientTypes.PolicyUser]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.policyGroups = policyGroups
@@ -5140,15 +6388,14 @@ public struct ListGroupPoliciesInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.marker = marker
         self.maxItems = maxItems
     }
 }
 
-/// Contains the response to a successful [ListGroupPolicies] request.
+/// Contains the response to a successful [ListGroupPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListGroupPolicies.html) request.
 public struct ListGroupPoliciesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5162,8 +6409,7 @@ public struct ListGroupPoliciesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         policyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.policyNames = policyNames
@@ -5182,15 +6428,14 @@ public struct ListGroupsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
     }
 }
 
-/// Contains the response to a successful [ListGroups] request.
+/// Contains the response to a successful [ListGroups](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListGroups.html) request.
 public struct ListGroupsOutput: Swift.Sendable {
     /// A list of groups.
     /// This member is required.
@@ -5204,8 +6449,7 @@ public struct ListGroupsOutput: Swift.Sendable {
         groups: [IAMClientTypes.Group]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.groups = groups
         self.isTruncated = isTruncated
         self.marker = marker
@@ -5225,15 +6469,14 @@ public struct ListGroupsForUserInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [ListGroupsForUser] request.
+/// Contains the response to a successful [ListGroupsForUser](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListGroupsForUser.html) request.
 public struct ListGroupsForUserOutput: Swift.Sendable {
     /// A list of groups.
     /// This member is required.
@@ -5247,8 +6490,7 @@ public struct ListGroupsForUserOutput: Swift.Sendable {
         groups: [IAMClientTypes.Group]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.groups = groups
         self.isTruncated = isTruncated
         self.marker = marker
@@ -5267,15 +6509,14 @@ public struct ListInstanceProfilesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
     }
 }
 
-/// Contains the response to a successful [ListInstanceProfiles] request.
+/// Contains the response to a successful [ListInstanceProfiles](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListInstanceProfiles.html) request.
 public struct ListInstanceProfilesOutput: Swift.Sendable {
     /// A list of instance profiles.
     /// This member is required.
@@ -5289,8 +6530,7 @@ public struct ListInstanceProfilesOutput: Swift.Sendable {
         instanceProfiles: [IAMClientTypes.InstanceProfile]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceProfiles = instanceProfiles
         self.isTruncated = isTruncated
         self.marker = marker
@@ -5310,15 +6550,14 @@ public struct ListInstanceProfilesForRoleInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.roleName = roleName
     }
 }
 
-/// Contains the response to a successful [ListInstanceProfilesForRole] request.
+/// Contains the response to a successful [ListInstanceProfilesForRole](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListInstanceProfilesForRole.html) request.
 public struct ListInstanceProfilesForRoleOutput: Swift.Sendable {
     /// A list of instance profiles.
     /// This member is required.
@@ -5332,8 +6571,7 @@ public struct ListInstanceProfilesForRoleOutput: Swift.Sendable {
         instanceProfiles: [IAMClientTypes.InstanceProfile]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceProfiles = instanceProfiles
         self.isTruncated = isTruncated
         self.marker = marker
@@ -5353,8 +6591,7 @@ public struct ListInstanceProfileTagsInput: Swift.Sendable {
         instanceProfileName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.instanceProfileName = instanceProfileName
         self.marker = marker
         self.maxItems = maxItems
@@ -5374,8 +6611,7 @@ public struct ListInstanceProfileTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -5394,8 +6630,7 @@ public struct ListMFADevicesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
@@ -5404,7 +6639,7 @@ public struct ListMFADevicesInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about an MFA device. This data type is used as a response element in the [ListMFADevices] operation.
+    /// Contains information about an MFA device. This data type is used as a response element in the [ListMFADevices](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListMFADevices.html) operation.
     public struct MFADevice: Swift.Sendable {
         /// The date when the MFA device was enabled for the user.
         /// This member is required.
@@ -5420,8 +6655,7 @@ extension IAMClientTypes {
             enableDate: Foundation.Date? = nil,
             serialNumber: Swift.String? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.enableDate = enableDate
             self.serialNumber = serialNumber
             self.userName = userName
@@ -5429,7 +6663,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [ListMFADevices] request.
+/// Contains the response to a successful [ListMFADevices](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListMFADevices.html) request.
 public struct ListMFADevicesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5443,8 +6677,7 @@ public struct ListMFADevicesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         mfaDevices: [IAMClientTypes.MFADevice]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.mfaDevices = mfaDevices
@@ -5464,8 +6697,7 @@ public struct ListMFADeviceTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         serialNumber: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.serialNumber = serialNumber
@@ -5485,8 +6717,7 @@ public struct ListMFADeviceTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -5507,22 +6738,20 @@ extension IAMClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
 }
 
-/// Contains the response to a successful [ListOpenIDConnectProviders] request.
+/// Contains the response to a successful [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) request.
 public struct ListOpenIDConnectProvidersOutput: Swift.Sendable {
     /// The list of IAM OIDC provider resource objects defined in the Amazon Web Services account.
     public var openIDConnectProviderList: [IAMClientTypes.OpenIDConnectProviderListEntry]?
 
     public init(
         openIDConnectProviderList: [IAMClientTypes.OpenIDConnectProviderListEntry]? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderList = openIDConnectProviderList
     }
 }
@@ -5540,8 +6769,7 @@ public struct ListOpenIDConnectProviderTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         openIDConnectProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.openIDConnectProviderArn = openIDConnectProviderArn
@@ -5561,11 +6789,30 @@ public struct ListOpenIDConnectProviderTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
+    }
+}
+
+public struct ListOrganizationsFeaturesInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct ListOrganizationsFeaturesOutput: Swift.Sendable {
+    /// Specifies the features that are currently available in your organization.
+    public var enabledFeatures: [IAMClientTypes.FeatureType]?
+    /// The unique identifier (ID) of an organization.
+    public var organizationId: Swift.String?
+
+    public init(
+        enabledFeatures: [IAMClientTypes.FeatureType]? = nil,
+        organizationId: Swift.String? = nil
+    ) {
+        self.enabledFeatures = enabledFeatures
+        self.organizationId = organizationId
     }
 }
 
@@ -5622,8 +6869,7 @@ public struct ListPoliciesInput: Swift.Sendable {
         pathPrefix: Swift.String? = nil,
         policyUsageFilter: IAMClientTypes.PolicyUsageType? = nil,
         scope: IAMClientTypes.PolicyScopeType? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.onlyAttached = onlyAttached
@@ -5633,7 +6879,7 @@ public struct ListPoliciesInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [ListPolicies] request.
+/// Contains the response to a successful [ListPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPolicies.html) request.
 public struct ListPoliciesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5646,8 +6892,7 @@ public struct ListPoliciesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         policies: [IAMClientTypes.Policy]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.policies = policies
@@ -5668,8 +6913,7 @@ public struct ListPoliciesGrantingServiceAccessInput: Swift.Sendable {
         arn: Swift.String? = nil,
         marker: Swift.String? = nil,
         serviceNamespaces: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.marker = marker
         self.serviceNamespaces = serviceNamespaces
@@ -5707,7 +6951,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains details about the permissions policies that are attached to the specified identity (user, group, or role). This data type is an element of the [ListPoliciesGrantingServiceAccessEntry] object.
+    /// Contains details about the permissions policies that are attached to the specified identity (user, group, or role). This data type is an element of the [ListPoliciesGrantingServiceAccessEntry](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPoliciesGrantingServiceAccessEntry.html) object.
     public struct PolicyGrantingServiceAccess: Swift.Sendable {
         /// The name of the entity (user or role) to which the inline policy is attached. This field is null for managed policies. For more information about these policy types, see [Managed policies and inline policies](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_managed-vs-inline.html) in the IAM User Guide.
         public var entityName: Swift.String?
@@ -5728,8 +6972,7 @@ extension IAMClientTypes {
             policyArn: Swift.String? = nil,
             policyName: Swift.String? = nil,
             policyType: IAMClientTypes.PolicyType? = nil
-        )
-        {
+        ) {
             self.entityName = entityName
             self.entityType = entityType
             self.policyArn = policyArn
@@ -5741,7 +6984,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains details about the permissions policies that are attached to the specified identity (user, group, or role). This data type is used as a response element in the [ListPoliciesGrantingServiceAccess] operation.
+    /// Contains details about the permissions policies that are attached to the specified identity (user, group, or role). This data type is used as a response element in the [ListPoliciesGrantingServiceAccess](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPoliciesGrantingServiceAccess.html) operation.
     public struct ListPoliciesGrantingServiceAccessEntry: Swift.Sendable {
         /// The PoliciesGrantingServiceAccess object that contains details about the policy.
         public var policies: [IAMClientTypes.PolicyGrantingServiceAccess]?
@@ -5751,8 +6994,7 @@ extension IAMClientTypes {
         public init(
             policies: [IAMClientTypes.PolicyGrantingServiceAccess]? = nil,
             serviceNamespace: Swift.String? = nil
-        )
-        {
+        ) {
             self.policies = policies
             self.serviceNamespace = serviceNamespace
         }
@@ -5772,8 +7014,7 @@ public struct ListPoliciesGrantingServiceAccessOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         policiesGrantingServiceAccess: [IAMClientTypes.ListPoliciesGrantingServiceAccessEntry]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.policiesGrantingServiceAccess = policiesGrantingServiceAccess
@@ -5793,8 +7034,7 @@ public struct ListPolicyTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         policyArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.policyArn = policyArn
@@ -5814,8 +7054,7 @@ public struct ListPolicyTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -5835,15 +7074,14 @@ public struct ListPolicyVersionsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         policyArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.policyArn = policyArn
     }
 }
 
-/// Contains the response to a successful [ListPolicyVersions] request.
+/// Contains the response to a successful [ListPolicyVersions](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListPolicyVersions.html) request.
 public struct ListPolicyVersionsOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5856,8 +7094,7 @@ public struct ListPolicyVersionsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         versions: [IAMClientTypes.PolicyVersion]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.versions = versions
@@ -5877,15 +7114,14 @@ public struct ListRolePoliciesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.roleName = roleName
     }
 }
 
-/// Contains the response to a successful [ListRolePolicies] request.
+/// Contains the response to a successful [ListRolePolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListRolePolicies.html) request.
 public struct ListRolePoliciesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5899,8 +7135,7 @@ public struct ListRolePoliciesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         policyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.policyNames = policyNames
@@ -5919,15 +7154,14 @@ public struct ListRolesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
     }
 }
 
-/// Contains the response to a successful [ListRoles] request.
+/// Contains the response to a successful [ListRoles](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListRoles.html) request.
 public struct ListRolesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -5941,8 +7175,7 @@ public struct ListRolesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         roles: [IAMClientTypes.Role]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.roles = roles
@@ -5962,8 +7195,7 @@ public struct ListRoleTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.roleName = roleName
@@ -5983,8 +7215,7 @@ public struct ListRoleTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -6011,8 +7242,7 @@ extension IAMClientTypes {
             arn: Swift.String? = nil,
             createDate: Foundation.Date? = nil,
             validUntil: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createDate = createDate
             self.validUntil = validUntil
@@ -6020,15 +7250,14 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [ListSAMLProviders] request.
+/// Contains the response to a successful [ListSAMLProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListSAMLProviders.html) request.
 public struct ListSAMLProvidersOutput: Swift.Sendable {
     /// The list of SAML provider resource objects defined in IAM for this Amazon Web Services account.
     public var samlProviderList: [IAMClientTypes.SAMLProviderListEntry]?
 
     public init(
         samlProviderList: [IAMClientTypes.SAMLProviderListEntry]? = nil
-    )
-    {
+    ) {
         self.samlProviderList = samlProviderList
     }
 }
@@ -6046,8 +7275,7 @@ public struct ListSAMLProviderTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         samlProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.samlProviderArn = samlProviderArn
@@ -6067,8 +7295,7 @@ public struct ListSAMLProviderTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -6087,15 +7314,14 @@ public struct ListServerCertificatesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
     }
 }
 
-/// Contains the response to a successful [ListServerCertificates] request.
+/// Contains the response to a successful [ListServerCertificates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListServerCertificates.html) request.
 public struct ListServerCertificatesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -6109,8 +7335,7 @@ public struct ListServerCertificatesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         serverCertificateMetadataList: [IAMClientTypes.ServerCertificateMetadata]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.serverCertificateMetadataList = serverCertificateMetadataList
@@ -6130,8 +7355,7 @@ public struct ListServerCertificateTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         serverCertificateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.serverCertificateName = serverCertificateName
@@ -6151,8 +7375,7 @@ public struct ListServerCertificateTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -6160,16 +7383,27 @@ public struct ListServerCertificateTagsOutput: Swift.Sendable {
 }
 
 public struct ListServiceSpecificCredentialsInput: Swift.Sendable {
+    /// A flag indicating whether to list service specific credentials for all users. This parameter cannot be specified together with UserName. When true, returns all credentials associated with the specified service.
+    public var allUsers: Swift.Bool?
+    /// Use this parameter only when paginating results and only after you receive a response indicating that the results are truncated. Set it to the value of the Marker from the response that you received to indicate where the next call should start.
+    public var marker: Swift.String?
+    /// Use this only when paginating results to indicate the maximum number of items you want in the response. If additional items exist beyond the maximum you specify, the IsTruncated response element is true.
+    public var maxItems: Swift.Int?
     /// Filters the returned results to only those for the specified Amazon Web Services service. If not specified, then Amazon Web Services returns service-specific credentials for all services.
     public var serviceName: Swift.String?
     /// The name of the user whose service-specific credentials you want information about. If this value is not specified, then the operation assumes the user whose credentials are used to call the operation. This parameter allows (through its [regex pattern](http://wikipedia.org/wiki/regex)) a string of characters consisting of upper and lowercase alphanumeric characters with no spaces. You can also include any of the following characters: _+=,.@-
     public var userName: Swift.String?
 
     public init(
+        allUsers: Swift.Bool? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
         serviceName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
+        self.allUsers = allUsers
+        self.marker = marker
+        self.maxItems = maxItems
         self.serviceName = serviceName
         self.userName = userName
     }
@@ -6182,6 +7416,10 @@ extension IAMClientTypes {
         /// The date and time, in [ISO 8601 date-time format](http://www.iso.org/iso/iso8601), when the service-specific credential were created.
         /// This member is required.
         public var createDate: Foundation.Date?
+        /// The date and time when the service specific credential expires. This field is only present for Bedrock API keys and CloudWatch Logs API keys that were created with an expiration period.
+        public var expirationDate: Foundation.Date?
+        /// For Bedrock API keys and CloudWatch Logs API keys, this is the public portion of the credential that includes the IAM user name and a suffix containing version and creation information.
+        public var serviceCredentialAlias: Swift.String?
         /// The name of the service associated with the service-specific credential.
         /// This member is required.
         public var serviceName: Swift.String?
@@ -6189,7 +7427,6 @@ extension IAMClientTypes {
         /// This member is required.
         public var serviceSpecificCredentialId: Swift.String?
         /// The generated user name for the service-specific credential.
-        /// This member is required.
         public var serviceUserName: Swift.String?
         /// The status of the service-specific credential. Active means that the key is valid for API calls, while Inactive means it is not.
         /// This member is required.
@@ -6200,14 +7437,17 @@ extension IAMClientTypes {
 
         public init(
             createDate: Foundation.Date? = nil,
+            expirationDate: Foundation.Date? = nil,
+            serviceCredentialAlias: Swift.String? = nil,
             serviceName: Swift.String? = nil,
             serviceSpecificCredentialId: Swift.String? = nil,
-            serviceUserName: Swift.String? = nil,
+            serviceUserName: Swift.String? = "",
             status: IAMClientTypes.StatusType? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
+            self.expirationDate = expirationDate
+            self.serviceCredentialAlias = serviceCredentialAlias
             self.serviceName = serviceName
             self.serviceSpecificCredentialId = serviceSpecificCredentialId
             self.serviceUserName = serviceUserName
@@ -6218,13 +7458,20 @@ extension IAMClientTypes {
 }
 
 public struct ListServiceSpecificCredentialsOutput: Swift.Sendable {
+    /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items.
+    public var isTruncated: Swift.Bool
+    /// When IsTruncated is true, this element is present and contains the value to use for the Marker parameter in a subsequent pagination request.
+    public var marker: Swift.String?
     /// A list of structures that each contain details about a service-specific credential.
     public var serviceSpecificCredentials: [IAMClientTypes.ServiceSpecificCredentialMetadata]?
 
     public init(
+        isTruncated: Swift.Bool = false,
+        marker: Swift.String? = nil,
         serviceSpecificCredentials: [IAMClientTypes.ServiceSpecificCredentialMetadata]? = nil
-    )
-    {
+    ) {
+        self.isTruncated = isTruncated
+        self.marker = marker
         self.serviceSpecificCredentials = serviceSpecificCredentials
     }
 }
@@ -6241,8 +7488,7 @@ public struct ListSigningCertificatesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
@@ -6251,7 +7497,7 @@ public struct ListSigningCertificatesInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about an X.509 signing certificate. This data type is used as a response element in the [UploadSigningCertificate] and [ListSigningCertificates] operations.
+    /// Contains information about an X.509 signing certificate. This data type is used as a response element in the [UploadSigningCertificate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UploadSigningCertificate.html) and [ListSigningCertificates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListSigningCertificates.html) operations.
     public struct SigningCertificate: Swift.Sendable {
         /// The contents of the signing certificate.
         /// This member is required.
@@ -6274,8 +7520,7 @@ extension IAMClientTypes {
             status: IAMClientTypes.StatusType? = nil,
             uploadDate: Foundation.Date? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateBody = certificateBody
             self.certificateId = certificateId
             self.status = status
@@ -6285,7 +7530,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [ListSigningCertificates] request.
+/// Contains the response to a successful [ListSigningCertificates](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListSigningCertificates.html) request.
 public struct ListSigningCertificatesOutput: Swift.Sendable {
     /// A list of the user's signing certificate information.
     /// This member is required.
@@ -6299,8 +7544,7 @@ public struct ListSigningCertificatesOutput: Swift.Sendable {
         certificates: [IAMClientTypes.SigningCertificate]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificates = certificates
         self.isTruncated = isTruncated
         self.marker = marker
@@ -6319,8 +7563,7 @@ public struct ListSSHPublicKeysInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
@@ -6329,7 +7572,7 @@ public struct ListSSHPublicKeysInput: Swift.Sendable {
 
 extension IAMClientTypes {
 
-    /// Contains information about an SSH public key, without the key's body or fingerprint. This data type is used as a response element in the [ListSSHPublicKeys] operation.
+    /// Contains information about an SSH public key, without the key's body or fingerprint. This data type is used as a response element in the [ListSSHPublicKeys](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListSSHPublicKeys.html) operation.
     public struct SSHPublicKeyMetadata: Swift.Sendable {
         /// The unique identifier for the SSH public key.
         /// This member is required.
@@ -6349,8 +7592,7 @@ extension IAMClientTypes {
             status: IAMClientTypes.StatusType? = nil,
             uploadDate: Foundation.Date? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.sshPublicKeyId = sshPublicKeyId
             self.status = status
             self.uploadDate = uploadDate
@@ -6359,7 +7601,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [ListSSHPublicKeys] request.
+/// Contains the response to a successful [ListSSHPublicKeys](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListSSHPublicKeys.html) request.
 public struct ListSSHPublicKeysOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -6372,8 +7614,7 @@ public struct ListSSHPublicKeysOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         sshPublicKeys: [IAMClientTypes.SSHPublicKeyMetadata]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.sshPublicKeys = sshPublicKeys
@@ -6393,15 +7634,14 @@ public struct ListUserPoliciesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [ListUserPolicies] request.
+/// Contains the response to a successful [ListUserPolicies](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListUserPolicies.html) request.
 public struct ListUserPoliciesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -6415,8 +7655,7 @@ public struct ListUserPoliciesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         policyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.policyNames = policyNames
@@ -6435,15 +7674,14 @@ public struct ListUsersInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         pathPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.pathPrefix = pathPrefix
     }
 }
 
-/// Contains the response to a successful [ListUsers] request.
+/// Contains the response to a successful [ListUsers](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListUsers.html) request.
 public struct ListUsersOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -6457,8 +7695,7 @@ public struct ListUsersOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         users: [IAMClientTypes.User]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.users = users
@@ -6478,8 +7715,7 @@ public struct ListUserTagsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
         self.userName = userName
@@ -6499,8 +7735,7 @@ public struct ListUserTagsOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.tags = tags
@@ -6519,15 +7754,14 @@ public struct ListVirtualMFADevicesInput: Swift.Sendable {
         assignmentStatus: IAMClientTypes.AssignmentStatusType? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.assignmentStatus = assignmentStatus
         self.marker = marker
         self.maxItems = maxItems
     }
 }
 
-/// Contains the response to a successful [ListVirtualMFADevices] request.
+/// Contains the response to a successful [ListVirtualMFADevices](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListVirtualMFADevices.html) request.
 public struct ListVirtualMFADevicesOutput: Swift.Sendable {
     /// A flag that indicates whether there are more items to return. If your results were truncated, you can make a subsequent pagination request using the Marker request parameter to retrieve more items. Note that IAM might return fewer than the MaxItems number of results even when there are more results available. We recommend that you check IsTruncated after every call to ensure that you receive all your results.
     public var isTruncated: Swift.Bool
@@ -6541,12 +7775,28 @@ public struct ListVirtualMFADevicesOutput: Swift.Sendable {
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil,
         virtualMFADevices: [IAMClientTypes.VirtualMFADevice]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.marker = marker
         self.virtualMFADevices = virtualMFADevices
     }
+}
+
+public struct PutAccountPropertiesInput: Swift.Sendable {
+    /// A map of property key-value pairs to set. All keys must belong to the same namespace. Each key uses the format Namespace/PropertyName. The key must contain exactly one / separating the namespace from the property name, and cannot start or end with /. The service validates each value based on the property key's expected type. For example, boolean properties expect true or false.
+    /// This member is required.
+    public var properties: [Swift.String: Swift.String]?
+
+    public init(
+        properties: [Swift.String: Swift.String]? = nil
+    ) {
+        self.properties = properties
+    }
+}
+
+public struct PutAccountPropertiesOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct PutGroupPolicyInput: Swift.Sendable {
@@ -6570,8 +7820,7 @@ public struct PutGroupPolicyInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.policyDocument = policyDocument
         self.policyName = policyName
@@ -6589,8 +7838,7 @@ public struct PutRolePermissionsBoundaryInput: Swift.Sendable {
     public init(
         permissionsBoundary: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionsBoundary = permissionsBoundary
         self.roleName = roleName
     }
@@ -6617,8 +7865,7 @@ public struct PutRolePolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.roleName = roleName
@@ -6636,8 +7883,7 @@ public struct PutUserPermissionsBoundaryInput: Swift.Sendable {
     public init(
         permissionsBoundary: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionsBoundary = permissionsBoundary
         self.userName = userName
     }
@@ -6664,27 +7910,41 @@ public struct PutUserPolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.policyName = policyName
         self.userName = userName
     }
 }
 
+public struct RejectDelegationRequestInput: Swift.Sendable {
+    /// The unique identifier of the delegation request to reject.
+    /// This member is required.
+    public var delegationRequestId: Swift.String?
+    /// Optional notes explaining the reason for rejecting the delegation request.
+    public var notes: Swift.String?
+
+    public init(
+        delegationRequestId: Swift.String? = nil,
+        notes: Swift.String? = nil
+    ) {
+        self.delegationRequestId = delegationRequestId
+        self.notes = notes
+    }
+}
+
 public struct RemoveClientIDFromOpenIDConnectProviderInput: Swift.Sendable {
-    /// The client ID (also known as audience) to remove from the IAM OIDC provider resource. For more information about client IDs, see [CreateOpenIDConnectProvider].
+    /// The client ID (also known as audience) to remove from the IAM OIDC provider resource. For more information about client IDs, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
     /// This member is required.
     public var clientID: Swift.String?
-    /// The Amazon Resource Name (ARN) of the IAM OIDC provider resource to remove the client ID from. You can get a list of OIDC provider ARNs by using the [ListOpenIDConnectProviders] operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// The Amazon Resource Name (ARN) of the IAM OIDC provider resource to remove the client ID from. You can get a list of OIDC provider ARNs by using the [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
     /// This member is required.
     public var openIDConnectProviderArn: Swift.String?
 
     public init(
         clientID: Swift.String? = nil,
         openIDConnectProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientID = clientID
         self.openIDConnectProviderArn = openIDConnectProviderArn
     }
@@ -6701,8 +7961,7 @@ public struct RemoveRoleFromInstanceProfileInput: Swift.Sendable {
     public init(
         instanceProfileName: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceProfileName = instanceProfileName
         self.roleName = roleName
     }
@@ -6719,8 +7978,7 @@ public struct RemoveUserFromGroupInput: Swift.Sendable {
     public init(
         groupName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.userName = userName
     }
@@ -6736,8 +7994,7 @@ public struct ResetServiceSpecificCredentialInput: Swift.Sendable {
     public init(
         serviceSpecificCredentialId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceSpecificCredentialId = serviceSpecificCredentialId
         self.userName = userName
     }
@@ -6749,8 +8006,7 @@ public struct ResetServiceSpecificCredentialOutput: Swift.Sendable {
 
     public init(
         serviceSpecificCredential: IAMClientTypes.ServiceSpecificCredential? = nil
-    )
-    {
+    ) {
         self.serviceSpecificCredential = serviceSpecificCredential
     }
 }
@@ -6774,12 +8030,23 @@ public struct ResyncMFADeviceInput: Swift.Sendable {
         authenticationCode2: Swift.String? = nil,
         serialNumber: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationCode1 = authenticationCode1
         self.authenticationCode2 = authenticationCode2
         self.serialNumber = serialNumber
         self.userName = userName
+    }
+}
+
+public struct SendDelegationTokenInput: Swift.Sendable {
+    /// The unique identifier of the delegation request for which to send the token.
+    /// This member is required.
+    public var delegationRequestId: Swift.String?
+
+    public init(
+        delegationRequestId: Swift.String? = nil
+    ) {
+        self.delegationRequestId = delegationRequestId
     }
 }
 
@@ -6794,8 +8061,7 @@ public struct SetDefaultPolicyVersionInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         versionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.versionId = versionId
     }
@@ -6837,16 +8103,15 @@ public struct SetSecurityTokenServicePreferencesInput: Swift.Sendable {
 
     public init(
         globalEndpointTokenVersion: IAMClientTypes.GlobalEndpointTokenVersion? = nil
-    )
-    {
+    ) {
         self.globalEndpointTokenVersion = globalEndpointTokenVersion
     }
 }
 
 /// The request failed because a provided policy could not be successfully evaluated. An additional detailed message indicates the source of the failure.
-public struct PolicyEvaluationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PolicyEvaluationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6855,14 +8120,13 @@ public struct PolicyEvaluationException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6928,7 +8192,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains information about a condition context key. It includes the name of the key and specifies the value (or values, if the context key supports multiple values) to use in the simulation. This information is used when evaluating the Condition elements of the input policies. This data type is used as an input parameter to [SimulateCustomPolicy] and [SimulatePrincipalPolicy].
+    /// Contains information about a condition context key. It includes the name of the key and specifies the value (or values, if the context key supports multiple values) to use in the simulation. This information is used when evaluating the Condition elements of the input policies. This data type is used as an input parameter to [SimulateCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulateCustomPolicy.html) and [SimulatePrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulatePrincipalPolicy.html).
     public struct ContextEntry: Swift.Sendable {
         /// The full name of a condition context key, including the service prefix. For example, aws:SourceIp or s3:VersionId.
         public var contextKeyName: Swift.String?
@@ -6941,11 +8205,25 @@ extension IAMClientTypes {
             contextKeyName: Swift.String? = nil,
             contextKeyType: IAMClientTypes.ContextKeyTypeEnum? = nil,
             contextKeyValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.contextKeyName = contextKeyName
             self.contextKeyType = contextKeyType
             self.contextKeyValues = contextKeyValues
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Represents one level of an Organizations hierarchy—the organization root, an organizational unit (OU), or an account—together with the service control policies (SCPs) that apply at that level. Each element in the list represents one level of the hierarchy, ordered from the organization root down to the account. For more information about SCPs, see [Service control policies (SCPs)](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html) in the Organizations User Guide.
+    public struct OrderedOrganizationPolicyType: Swift.Sendable {
+        /// A list of SCP documents that apply at this level of the Organizations hierarchy. Each document is specified as a string containing the complete, valid JSON text of an SCP.
+        public var serviceControlPolicyInputList: [Swift.String]?
+
+        public init(
+            serviceControlPolicyInputList: [Swift.String]? = nil
+        ) {
+            self.serviceControlPolicyInputList = serviceControlPolicyInputList
         }
     }
 }
@@ -6954,7 +8232,7 @@ public struct SimulateCustomPolicyInput: Swift.Sendable {
     /// A list of names of API operations to evaluate in the simulation. Each operation is evaluated against each resource. Each operation must include the service identifier, such as iam:CreateUser. This operation does not support using wildcards (*) in an action name.
     /// This member is required.
     public var actionNames: [Swift.String]?
-    /// The ARN of the IAM user that you want to use as the simulated caller of the API operations. CallerArn is required if you include a ResourcePolicy so that the policy's Principal element has a value to use in evaluating the policy. You can specify only the ARN of an IAM user. You cannot specify the ARN of an assumed role, federated user, or a service principal.
+    /// The ARN of the IAM user, group, or role that you want to use as the simulated caller of the API operations. CallerArn is required if you include a ResourcePolicy so that the policy's Principal element has a value to use in evaluating the policy. You cannot specify the ARN of an assumed role, federated user, or a service principal.
     public var callerArn: Swift.String?
     /// A list of context keys and corresponding values for the simulation to use. Whenever a context key is evaluated in one of the simulated IAM permissions policies, the corresponding value is supplied.
     public var contextEntries: [IAMClientTypes.ContextEntry]?
@@ -6962,6 +8240,8 @@ public struct SimulateCustomPolicyInput: Swift.Sendable {
     public var marker: Swift.String?
     /// Use this only when paginating results to indicate the maximum number of items you want in the response. If additional items exist beyond the maximum you specify, the IsTruncated response element is true. If you do not include this parameter, the number of items defaults to 100. Note that IAM might return fewer results, even when there are more results available. In that case, the IsTruncated response element returns true, and Marker contains a value to include in the subsequent call that tells the service where to continue from.
     public var maxItems: Swift.Int?
+    /// An ordered list of service control policies (SCPs) to include in the simulation. Each element represents one level of an Organizations hierarchy, from the organization root to the account. The simulator evaluates SCPs in the order that you provide, consistent with how Organizations enforces SCPs. The first element must represent the organization root, and the last element must represent the account. Any elements between them represent organizational units (OUs) in descending order. Use this parameter to simulate the effect of an SCP hierarchy without calling [SimulatePrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulatePrincipalPolicy.html).
+    public var orderedOrganizationPolicyInputList: [IAMClientTypes.OrderedOrganizationPolicyType]?
     /// The IAM permissions boundary policy to simulate. The permissions boundary sets the maximum permissions that an IAM entity can have. You can input only one permissions boundary when you pass a policy to this operation. For more information about permissions boundaries, see [Permissions boundaries for IAM entities](https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html) in the IAM User Guide. The policy input is specified as a string that contains the complete, valid JSON text of a permissions boundary policy. The maximum length of the policy document that you can pass in this operation, including whitespace, is listed below. To view the maximum character counts of a managed policy with no whitespaces, see [IAM and STS character quotas](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html#reference_iam-quotas-entity-length). The [regex pattern](http://wikipedia.org/wiki/regex) used to validate this parameter is a string of characters consisting of the following:
     ///
     /// * Any printable ASCII character ranging from the space character (\u0020) through the end of the ASCII character range
@@ -7011,19 +8291,20 @@ public struct SimulateCustomPolicyInput: Swift.Sendable {
         contextEntries: [IAMClientTypes.ContextEntry]? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
+        orderedOrganizationPolicyInputList: [IAMClientTypes.OrderedOrganizationPolicyType]? = nil,
         permissionsBoundaryPolicyInputList: [Swift.String]? = nil,
         policyInputList: [Swift.String]? = nil,
         resourceArns: [Swift.String]? = nil,
         resourceHandlingOption: Swift.String? = nil,
         resourceOwner: Swift.String? = nil,
         resourcePolicy: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionNames = actionNames
         self.callerArn = callerArn
         self.contextEntries = contextEntries
         self.marker = marker
         self.maxItems = maxItems
+        self.orderedOrganizationPolicyInputList = orderedOrganizationPolicyInputList
         self.permissionsBoundaryPolicyInputList = permissionsBoundaryPolicyInputList
         self.policyInputList = policyInputList
         self.resourceArns = resourceArns
@@ -7067,7 +8348,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains the row and column of a location of a Statement element in a policy document. This data type is used as a member of the [Statement] type.
+    /// Contains the row and column of a location of a Statement element in a policy document. This data type is used as a member of the [Statement](https://docs.aws.amazon.com/IAM/latest/APIReference/API_Statement.html) type.
     public struct Position: Swift.Sendable {
         /// The column in the line containing the specified position in the document.
         public var column: Swift.Int
@@ -7077,8 +8358,7 @@ extension IAMClientTypes {
         public init(
             column: Swift.Int = 0,
             line: Swift.Int = 0
-        )
-        {
+        ) {
             self.column = column
             self.line = line
         }
@@ -7131,7 +8411,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains a reference to a Statement element in a policy document that determines the result of the simulation. This data type is used by the MatchedStatements member of the [EvaluationResult] type.
+    /// Contains a reference to a Statement element in a policy document that determines the result of the simulation. This data type is used by the MatchedStatements member of the [EvaluationResult](https://docs.aws.amazon.com/IAM/latest/APIReference/API_EvaluationResult.html) type.
     public struct Statement: Swift.Sendable {
         /// The row and column of the end of a Statement in an IAM policy.
         public var endPosition: IAMClientTypes.Position?
@@ -7147,8 +8427,7 @@ extension IAMClientTypes {
             sourcePolicyId: Swift.String? = nil,
             sourcePolicyType: IAMClientTypes.PolicySourceType? = nil,
             startPosition: IAMClientTypes.Position? = nil
-        )
-        {
+        ) {
             self.endPosition = endPosition
             self.sourcePolicyId = sourcePolicyId
             self.sourcePolicyType = sourcePolicyType
@@ -7166,8 +8445,7 @@ extension IAMClientTypes {
 
         public init(
             allowedByOrganizations: Swift.Bool = false
-        )
-        {
+        ) {
             self.allowedByOrganizations = allowedByOrganizations
         }
     }
@@ -7182,8 +8460,7 @@ extension IAMClientTypes {
 
         public init(
             allowedByPermissionsBoundary: Swift.Bool = false
-        )
-        {
+        ) {
             self.allowedByPermissionsBoundary = allowedByPermissionsBoundary
         }
     }
@@ -7191,7 +8468,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains the result of the simulation of a single API operation call on a single resource. This data type is used by a member of the [EvaluationResult] data type.
+    /// Contains the result of the simulation of a single API operation call on a single resource. This data type is used by a member of the [EvaluationResult](https://docs.aws.amazon.com/IAM/latest/APIReference/API_EvaluationResult.html) data type.
     public struct ResourceSpecificResult: Swift.Sendable {
         /// Additional details about the results of the evaluation decision on a single resource. This parameter is returned only for cross-account simulations. This parameter explains how each policy type contributes to the resource-specific evaluation decision.
         public var evalDecisionDetails: [Swift.String: IAMClientTypes.PolicyEvaluationDecisionType]?
@@ -7203,7 +8480,7 @@ extension IAMClientTypes {
         public var evalResourceName: Swift.String?
         /// A list of the statements in the input policies that determine the result for this part of the simulation. Remember that even if multiple statements allow the operation on the resource, if any statement denies that operation, then the explicit deny overrides any allow. In addition, the deny statement is the only entry included in the result.
         public var matchedStatements: [IAMClientTypes.Statement]?
-        /// A list of context keys that are required by the included input policies but that were not provided by one of the input parameters. This list is used when a list of ARNs is included in the ResourceArns parameter instead of "*". If you do not specify individual resources, by setting ResourceArns to "*" or by not including the ResourceArns parameter, then any missing context values are instead included under the EvaluationResults section. To discover the context keys used by a set of policies, you can call [GetContextKeysForCustomPolicy] or [GetContextKeysForPrincipalPolicy].
+        /// A list of context keys that are required by the included input policies but that were not provided by one of the input parameters. This list is used when a list of ARNs is included in the ResourceArns parameter instead of "*". If you do not specify individual resources, by setting ResourceArns to "*" or by not including the ResourceArns parameter, then any missing context values are instead included under the EvaluationResults section. To discover the context keys used by a set of policies, you can call [GetContextKeysForCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForCustomPolicy.html) or [GetContextKeysForPrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForPrincipalPolicy.html).
         public var missingContextValues: [Swift.String]?
         /// Contains information about the effect that a permissions boundary has on a policy simulation when that boundary is applied to an IAM entity.
         public var permissionsBoundaryDecisionDetail: IAMClientTypes.PermissionsBoundaryDecisionDetail?
@@ -7215,8 +8492,7 @@ extension IAMClientTypes {
             matchedStatements: [IAMClientTypes.Statement]? = nil,
             missingContextValues: [Swift.String]? = nil,
             permissionsBoundaryDecisionDetail: IAMClientTypes.PermissionsBoundaryDecisionDetail? = nil
-        )
-        {
+        ) {
             self.evalDecisionDetails = evalDecisionDetails
             self.evalResourceDecision = evalResourceDecision
             self.evalResourceName = evalResourceName
@@ -7229,7 +8505,7 @@ extension IAMClientTypes {
 
 extension IAMClientTypes {
 
-    /// Contains the results of a simulation. This data type is used by the return parameter of [SimulateCustomPolicy] and [SimulatePrincipalPolicy].
+    /// Contains the results of a simulation. This data type is used by the return parameter of [SimulateCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulateCustomPolicy.html) and [SimulatePrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulatePrincipalPolicy.html). The simulator now returns a single EvaluationResult per action, regardless of how many resource ARNs are provided. Previously, simulating one action against N resources returned N evaluation results, each containing the same aggregate decision. The top-level fields (EvalDecision, MatchedStatements, MissingContextValues, EvalDecisionDetails) now represent the aggregate decision across all requested resources. The top-level EvalDecision reflects the most restrictive decision across all resources (for example, if any resource produces explicitDeny, the top-level decision is explicitDeny). To see the decision for each individual resource, use ResourceSpecificResults. If your application parses evaluation results per resource ARN, update your code to read per-resource decisions from ResourceSpecificResults rather than from the top-level result.
     public struct EvaluationResult: Swift.Sendable {
         /// The name of the API operation tested on the indicated resource.
         /// This member is required.
@@ -7237,15 +8513,15 @@ extension IAMClientTypes {
         /// The result of the simulation.
         /// This member is required.
         public var evalDecision: IAMClientTypes.PolicyEvaluationDecisionType?
-        /// Additional details about the results of the cross-account evaluation decision. This parameter is populated for only cross-account simulations. It contains a brief summary of how each policy type contributes to the final evaluation decision. If the simulation evaluates policies within the same account and includes a resource ARN, then the parameter is present but the response is empty. If the simulation evaluates policies within the same account and specifies all resources (*), then the parameter is not returned. When you make a cross-account request, Amazon Web Services evaluates the request in the trusting account and the trusted account. The request is allowed only if both evaluations return true. For more information about how policies are evaluated, see [Evaluating policies within a single account](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html#policy-eval-basics). If an Organizations SCP included in the evaluation denies access, the simulation ends. In this case, policy evaluation does not proceed any further and this parameter is not returned.
+        /// Additional details about the results of the cross-account evaluation decision. This parameter is populated for only cross-account simulations. It contains a brief summary of how each policy type contributes to the final evaluation decision. In the top-level result, this map reports the most restrictive decision per policy type across all requested resources. If the simulation evaluates policies within the same account and includes a resource ARN, then the parameter is present but the response is empty. If the simulation evaluates policies within the same account and specifies all resources (*), then the parameter is not returned. When you make a cross-account request, Amazon Web Services evaluates the request in the trusting account and the trusted account. The request is allowed only if both evaluations return true. For more information about how policies are evaluated, see [Evaluating policies within a single account](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html#policy-eval-basics). If an Organizations SCP included in the evaluation denies access, the simulation ends. In this case, policy evaluation does not proceed any further and this parameter is not returned.
         public var evalDecisionDetails: [Swift.String: IAMClientTypes.PolicyEvaluationDecisionType]?
-        /// The ARN of the resource that the indicated API operation was tested on.
+        /// The ARN template for the simulated resource type (for example, arn:${Partition}:s3:::${BucketName}/${KeyName}), or * if no ARN format is defined for the action. This is not a specific customer-provided resource ARN. To find the decision for a specific resource, use ResourceSpecificResults. If you previously relied on EvalResourceName to identify which specific resource a result applies to, you must now use the EvalResourceName field within individual entries in ResourceSpecificResults instead.
         public var evalResourceName: Swift.String?
-        /// A list of the statements in the input policies that determine the result for this scenario. Remember that even if multiple statements allow the operation on the resource, if only one statement denies that operation, then the explicit deny overrides any allow. In addition, the deny statement is the only entry included in the result.
+        /// A list of the statements in the input policies that determine the result for this scenario. Remember that even if multiple statements allow the operation on the resource, if only one statement denies that operation, then the explicit deny overrides any allow. In addition, the deny statement is the only entry included in the result. In the top-level result, this field contains the union of matched statements across all requested resources. Only statements that contributed to the reported decision are included. For per-resource matched statements, see ResourceSpecificResults. This field doesn't include statements from service control policies (SCPs). Only statements from identity-based and resource-based policies appear here.
         public var matchedStatements: [IAMClientTypes.Statement]?
-        /// A list of context keys that are required by the included input policies but that were not provided by one of the input parameters. This list is used when the resource in a simulation is "*", either explicitly, or when the ResourceArns parameter blank. If you include a list of resources, then any missing context values are instead included under the ResourceSpecificResults section. To discover the context keys used by a set of policies, you can call [GetContextKeysForCustomPolicy] or [GetContextKeysForPrincipalPolicy].
+        /// A list of context keys that are required by the included input policies but that were not provided by one of the input parameters. This list is used when the resource in a simulation is "*", either explicitly, or when the ResourceArns parameter blank. If you include a list of resources, then any missing context values are instead included under the ResourceSpecificResults section. To discover the context keys used by a set of policies, you can call [GetContextKeysForCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForCustomPolicy.html) or [GetContextKeysForPrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_GetContextKeysForPrincipalPolicy.html). In the top-level result, this field contains the deduplicated set of missing context values across all requested resources. This field doesn't include context keys referenced by service control policies (SCPs). Only context keys referenced by identity-based and resource-based policies appear here.
         public var missingContextValues: [Swift.String]?
-        /// A structure that details how Organizations and its service control policies affect the results of the simulation. Only applies if the simulated user's account is part of an organization.
+        /// A structure that details how Organizations and its service control policies affect the results of the simulation. Only applies if the simulated user's account is part of an organization. For resources that don't support organization-level evaluation, this field is omitted from the top-level result. For per-resource details, see ResourceSpecificResults.
         public var organizationsDecisionDetail: IAMClientTypes.OrganizationsDecisionDetail?
         /// Contains information about the effect that a permissions boundary has on a policy simulation when the boundary is applied to an IAM entity.
         public var permissionsBoundaryDecisionDetail: IAMClientTypes.PermissionsBoundaryDecisionDetail?
@@ -7262,8 +8538,7 @@ extension IAMClientTypes {
             organizationsDecisionDetail: IAMClientTypes.OrganizationsDecisionDetail? = nil,
             permissionsBoundaryDecisionDetail: IAMClientTypes.PermissionsBoundaryDecisionDetail? = nil,
             resourceSpecificResults: [IAMClientTypes.ResourceSpecificResult]? = nil
-        )
-        {
+        ) {
             self.evalActionName = evalActionName
             self.evalDecision = evalDecision
             self.evalDecisionDetails = evalDecisionDetails
@@ -7277,7 +8552,7 @@ extension IAMClientTypes {
     }
 }
 
-/// Contains the response to a successful [SimulatePrincipalPolicy] or [SimulateCustomPolicy] request.
+/// Contains the response to a successful [SimulatePrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulatePrincipalPolicy.html) or [SimulateCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulateCustomPolicy.html) request.
 public struct SimulateCustomPolicyOutput: Swift.Sendable {
     /// The results of the simulation.
     public var evaluationResults: [IAMClientTypes.EvaluationResult]?
@@ -7290,11 +8565,91 @@ public struct SimulateCustomPolicyOutput: Swift.Sendable {
         evaluationResults: [IAMClientTypes.EvaluationResult]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.evaluationResults = evaluationResults
         self.isTruncated = isTruncated
         self.marker = marker
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Identifies one or more inline policies that are embedded in IAM users, groups, or roles, by the name of the policy together with the type and name of the entity that it is attached to. Wildcard characters in the entity name can match multiple entities, so a single identifier can select more than one attached inline policy.
+    public struct InlinePolicyIdentifierType: Swift.Sendable {
+        /// The name of the IAM user, group, or role that the inline policy is attached to. Wildcard characters are supported to match multiple entities: use at most one * (matches any sequence of characters, including none), and any number of ? (each matches exactly one character).
+        /// This member is required.
+        public var attachmentName: Swift.String?
+        /// The type of IAM entity that the inline policy is attached to.
+        /// This member is required.
+        public var attachmentType: IAMClientTypes.AttachmentType?
+        /// The name of the inline policy.
+        /// This member is required.
+        public var policyName: Swift.String?
+
+        public init(
+            attachmentName: Swift.String? = nil,
+            attachmentType: IAMClientTypes.AttachmentType? = nil,
+            policyName: Swift.String? = nil
+        ) {
+            self.attachmentName = attachmentName
+            self.attachmentType = attachmentType
+            self.policyName = policyName
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    public enum PolicyIdentifierPolicyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsManaged
+        case inline
+        case permissionBoundary
+        case rcp
+        case scp
+        case userManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PolicyIdentifierPolicyType] {
+            return [
+                .awsManaged,
+                .inline,
+                .permissionBoundary,
+                .rcp,
+                .scp,
+                .userManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsManaged: return "aws-managed"
+            case .inline: return "inline"
+            case .permissionBoundary: return "permission-boundary"
+            case .rcp: return "rcp"
+            case .scp: return "scp"
+            case .userManaged: return "user-managed"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension IAMClientTypes {
+
+    /// Identifies one or more policies as a union type. Specify exactly one of PolicyType, PolicyArn, or InlinePolicyIdentifier to identify policies by their type, by Amazon Resource Name (ARN), or by the name of an inline policy and the entity it is attached to.
+    public enum PolicyIdentifier: Swift.Sendable {
+        /// The policy type to identify. All policies of the specified type are matched.
+        case policytype(IAMClientTypes.PolicyIdentifierPolicyType)
+        /// The Amazon Resource Name (ARN) of an Amazon Web Services managed policy or a customer managed policy that is attached to an IAM user, group, or role. Wildcard characters are supported in the resource name portion of the ARN to match multiple managed policies: use at most one * (matches any sequence of characters, including none), and any number of ? (each matches exactly one character). For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+        case policyarn(Swift.String)
+        /// An inline policy identifier consisting of a policy name and the entity it is attached to. Wildcard characters (* and ?) in the entity name can match multiple entities.
+        case inlinepolicyidentifier(IAMClientTypes.InlinePolicyIdentifierType)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -7302,7 +8657,7 @@ public struct SimulatePrincipalPolicyInput: Swift.Sendable {
     /// A list of names of API operations to evaluate in the simulation. Each operation is evaluated for each resource. Each operation must include the service identifier, such as iam:CreateUser.
     /// This member is required.
     public var actionNames: [Swift.String]?
-    /// The ARN of the IAM user that you want to specify as the simulated caller of the API operations. If you do not specify a CallerArn, it defaults to the ARN of the user that you specify in PolicySourceArn, if you specified a user. If you include both a PolicySourceArn (for example, arn:aws:iam::123456789012:user/David) and a CallerArn (for example, arn:aws:iam::123456789012:user/Bob), the result is that you simulate calling the API operations as Bob, as if Bob had David's policies. You can specify only the ARN of an IAM user. You cannot specify the ARN of an assumed role, federated user, or a service principal. CallerArn is required if you include a ResourcePolicy and the PolicySourceArn is not the ARN for an IAM user. This is required so that the resource-based policy's Principal element has a value to use in evaluating the policy. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// The ARN of the IAM user, group, or role that you want to specify as the simulated caller of the API operations. If you do not specify a CallerArn, it defaults to the ARN of the user, group, or role that you specify in PolicySourceArn. If you include both a PolicySourceArn (for example, arn:aws:iam::123456789012:user/David) and a CallerArn (for example, arn:aws:iam::123456789012:user/Bob), the result is that you simulate calling the API operations as Bob, as if Bob had David's policies. You can specify the ARN of an IAM user, group, or role. You cannot specify the ARN of an assumed role, federated user, or a service principal. CallerArn is required if you include a ResourcePolicy and the PolicySourceArn is not the ARN for an IAM user, group, or role. This is required so that the resource-based policy's Principal element has a value to use in evaluating the policy. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
     public var callerArn: Swift.String?
     /// A list of context keys and corresponding values for the simulation to use. Whenever a context key is evaluated in one of the simulated IAM permissions policies, the corresponding value is supplied.
     public var contextEntries: [IAMClientTypes.ContextEntry]?
@@ -7318,6 +8673,8 @@ public struct SimulatePrincipalPolicyInput: Swift.Sendable {
     ///
     /// * The special characters tab (\u0009), line feed (\u000A), and carriage return (\u000D)
     public var permissionsBoundaryPolicyInputList: [Swift.String]?
+    /// A list of policies to exclude from the simulation. Use this parameter to test what the simulation result would be if a policy were removed, without changing which policies are actually attached to the principal identified by PolicySourceArn. Each entry is a [PolicyIdentifier](https://docs.aws.amazon.com/IAM/latest/APIReference/API_PolicyIdentifier.html) that identifies one or more policies to exclude by policy type, by Amazon Resource Name (ARN), or by the name of an inline policy and the entity it is attached to. Syntactically invalid identifiers, such as malformed ARNs or wildcards in disallowed positions, cause the request to fail with an InvalidInput error. Syntactically valid identifiers that don't match any attached policy are ignored. Resource control policies (RCPs) are not supported in this release; identifiers that target RCPs are also ignored.
+    public var policyExclusionList: [IAMClientTypes.PolicyIdentifier]?
     /// An optional list of additional policy documents to include in the simulation. Each document is specified as a string containing the complete, valid JSON text of an IAM policy. The [regex pattern](http://wikipedia.org/wiki/regex) used to validate this parameter is a string of characters consisting of the following:
     ///
     /// * Any printable ASCII character ranging from the space character (\u0020) through the end of the ASCII character range
@@ -7362,20 +8719,21 @@ public struct SimulatePrincipalPolicyInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         permissionsBoundaryPolicyInputList: [Swift.String]? = nil,
+        policyExclusionList: [IAMClientTypes.PolicyIdentifier]? = nil,
         policyInputList: [Swift.String]? = nil,
         policySourceArn: Swift.String? = nil,
         resourceArns: [Swift.String]? = nil,
         resourceHandlingOption: Swift.String? = nil,
         resourceOwner: Swift.String? = nil,
         resourcePolicy: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionNames = actionNames
         self.callerArn = callerArn
         self.contextEntries = contextEntries
         self.marker = marker
         self.maxItems = maxItems
         self.permissionsBoundaryPolicyInputList = permissionsBoundaryPolicyInputList
+        self.policyExclusionList = policyExclusionList
         self.policyInputList = policyInputList
         self.policySourceArn = policySourceArn
         self.resourceArns = resourceArns
@@ -7385,7 +8743,7 @@ public struct SimulatePrincipalPolicyInput: Swift.Sendable {
     }
 }
 
-/// Contains the response to a successful [SimulatePrincipalPolicy] or [SimulateCustomPolicy] request.
+/// Contains the response to a successful [SimulatePrincipalPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulatePrincipalPolicy.html) or [SimulateCustomPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_SimulateCustomPolicy.html) request.
 public struct SimulatePrincipalPolicyOutput: Swift.Sendable {
     /// The results of the simulation.
     public var evaluationResults: [IAMClientTypes.EvaluationResult]?
@@ -7398,8 +8756,7 @@ public struct SimulatePrincipalPolicyOutput: Swift.Sendable {
         evaluationResults: [IAMClientTypes.EvaluationResult]? = nil,
         isTruncated: Swift.Bool = false,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.evaluationResults = evaluationResults
         self.isTruncated = isTruncated
         self.marker = marker
@@ -7417,8 +8774,7 @@ public struct TagInstanceProfileInput: Swift.Sendable {
     public init(
         instanceProfileName: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.instanceProfileName = instanceProfileName
         self.tags = tags
     }
@@ -7435,8 +8791,7 @@ public struct TagMFADeviceInput: Swift.Sendable {
     public init(
         serialNumber: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.serialNumber = serialNumber
         self.tags = tags
     }
@@ -7453,8 +8808,7 @@ public struct TagOpenIDConnectProviderInput: Swift.Sendable {
     public init(
         openIDConnectProviderArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderArn = openIDConnectProviderArn
         self.tags = tags
     }
@@ -7471,8 +8825,7 @@ public struct TagPolicyInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.tags = tags
     }
@@ -7489,8 +8842,7 @@ public struct TagRoleInput: Swift.Sendable {
     public init(
         roleName: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.roleName = roleName
         self.tags = tags
     }
@@ -7507,8 +8859,7 @@ public struct TagSAMLProviderInput: Swift.Sendable {
     public init(
         samlProviderArn: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.samlProviderArn = samlProviderArn
         self.tags = tags
     }
@@ -7525,8 +8876,7 @@ public struct TagServerCertificateInput: Swift.Sendable {
     public init(
         serverCertificateName: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.serverCertificateName = serverCertificateName
         self.tags = tags
     }
@@ -7543,8 +8893,7 @@ public struct TagUserInput: Swift.Sendable {
     public init(
         tags: [IAMClientTypes.Tag]? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.tags = tags
         self.userName = userName
     }
@@ -7561,8 +8910,7 @@ public struct UntagInstanceProfileInput: Swift.Sendable {
     public init(
         instanceProfileName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.instanceProfileName = instanceProfileName
         self.tagKeys = tagKeys
     }
@@ -7579,8 +8927,7 @@ public struct UntagMFADeviceInput: Swift.Sendable {
     public init(
         serialNumber: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.serialNumber = serialNumber
         self.tagKeys = tagKeys
     }
@@ -7597,8 +8944,7 @@ public struct UntagOpenIDConnectProviderInput: Swift.Sendable {
     public init(
         openIDConnectProviderArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderArn = openIDConnectProviderArn
         self.tagKeys = tagKeys
     }
@@ -7615,8 +8961,7 @@ public struct UntagPolicyInput: Swift.Sendable {
     public init(
         policyArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.policyArn = policyArn
         self.tagKeys = tagKeys
     }
@@ -7633,8 +8978,7 @@ public struct UntagRoleInput: Swift.Sendable {
     public init(
         roleName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.roleName = roleName
         self.tagKeys = tagKeys
     }
@@ -7651,8 +8995,7 @@ public struct UntagSAMLProviderInput: Swift.Sendable {
     public init(
         samlProviderArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.samlProviderArn = samlProviderArn
         self.tagKeys = tagKeys
     }
@@ -7669,8 +9012,7 @@ public struct UntagServerCertificateInput: Swift.Sendable {
     public init(
         serverCertificateName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.serverCertificateName = serverCertificateName
         self.tagKeys = tagKeys
     }
@@ -7687,8 +9029,7 @@ public struct UntagUserInput: Swift.Sendable {
     public init(
         tagKeys: [Swift.String]? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.tagKeys = tagKeys
         self.userName = userName
     }
@@ -7708,8 +9049,7 @@ public struct UpdateAccessKeyInput: Swift.Sendable {
         accessKeyId: Swift.String? = nil,
         status: IAMClientTypes.StatusType? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyId = accessKeyId
         self.status = status
         self.userName = userName
@@ -7746,8 +9086,7 @@ public struct UpdateAccountPasswordPolicyInput: Swift.Sendable {
         requireNumbers: Swift.Bool? = false,
         requireSymbols: Swift.Bool? = false,
         requireUppercaseCharacters: Swift.Bool? = false
-    )
-    {
+    ) {
         self.allowUsersToChangePassword = allowUsersToChangePassword
         self.hardExpiry = hardExpiry
         self.maxPasswordAge = maxPasswordAge
@@ -7777,10 +9116,25 @@ public struct UpdateAssumeRolePolicyInput: Swift.Sendable {
     public init(
         policyDocument: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.roleName = roleName
+    }
+}
+
+public struct UpdateDelegationRequestInput: Swift.Sendable {
+    /// The unique identifier of the delegation request to update.
+    /// This member is required.
+    public var delegationRequestId: Swift.String?
+    /// Additional notes or comments to add to the delegation request.
+    public var notes: Swift.String?
+
+    public init(
+        delegationRequestId: Swift.String? = nil,
+        notes: Swift.String? = nil
+    ) {
+        self.delegationRequestId = delegationRequestId
+        self.notes = notes
     }
 }
 
@@ -7797,8 +9151,7 @@ public struct UpdateGroupInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         newGroupName: Swift.String? = nil,
         newPath: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupName = groupName
         self.newGroupName = newGroupName
         self.newPath = newPath
@@ -7815,7 +9168,7 @@ public struct UpdateLoginProfileInput: Swift.Sendable {
     /// * The special characters tab (\u0009), line feed (\u000A), and carriage return (\u000D)
     ///
     ///
-    /// However, the format can be further restricted by the account administrator by setting a password policy on the Amazon Web Services account. For more information, see [UpdateAccountPasswordPolicy].
+    /// However, the format can be further restricted by the account administrator by setting a password policy on the Amazon Web Services account. For more information, see [UpdateAccountPasswordPolicy](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateAccountPasswordPolicy.html).
     public var password: Swift.String?
     /// Allows this new password to be used only once by requiring the specified IAM user to set a new password on next sign-in.
     public var passwordResetRequired: Swift.Bool?
@@ -7827,8 +9180,7 @@ public struct UpdateLoginProfileInput: Swift.Sendable {
         password: Swift.String? = nil,
         passwordResetRequired: Swift.Bool? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.password = password
         self.passwordResetRequired = passwordResetRequired
         self.userName = userName
@@ -7841,18 +9193,17 @@ extension UpdateLoginProfileInput: Swift.CustomDebugStringConvertible {
 }
 
 public struct UpdateOpenIDConnectProviderThumbprintInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the IAM OIDC provider resource object for which you want to update the thumbprint. You can get a list of OIDC provider ARNs by using the [ListOpenIDConnectProviders] operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
+    /// The Amazon Resource Name (ARN) of the IAM OIDC provider resource object for which you want to update the thumbprint. You can get a list of OIDC provider ARNs by using the [ListOpenIDConnectProviders](https://docs.aws.amazon.com/IAM/latest/APIReference/API_ListOpenIDConnectProviders.html) operation. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
     /// This member is required.
     public var openIDConnectProviderArn: Swift.String?
-    /// A list of certificate thumbprints that are associated with the specified IAM OpenID Connect provider. For more information, see [CreateOpenIDConnectProvider].
+    /// A list of certificate thumbprints that are associated with the specified IAM OpenID Connect provider. For more information, see [CreateOpenIDConnectProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_CreateOpenIDConnectProvider.html).
     /// This member is required.
     public var thumbprintList: [Swift.String]?
 
     public init(
         openIDConnectProviderArn: Swift.String? = nil,
         thumbprintList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.openIDConnectProviderArn = openIDConnectProviderArn
         self.thumbprintList = thumbprintList
     }
@@ -7871,8 +9222,7 @@ public struct UpdateRoleInput: Swift.Sendable {
         description: Swift.String? = nil,
         maxSessionDuration: Swift.Int? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.maxSessionDuration = maxSessionDuration
         self.roleName = roleName
@@ -7895,8 +9245,7 @@ public struct UpdateRoleDescriptionInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         roleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.roleName = roleName
     }
@@ -7908,39 +9257,52 @@ public struct UpdateRoleDescriptionOutput: Swift.Sendable {
 
     public init(
         role: IAMClientTypes.Role? = nil
-    )
-    {
+    ) {
         self.role = role
     }
 }
 
 public struct UpdateSAMLProviderInput: Swift.Sendable {
-    /// An XML document generated by an identity provider (IdP) that supports SAML 2.0. The document includes the issuer's name, expiration information, and keys that can be used to validate the SAML authentication response (assertions) that are received from the IdP. You must generate the metadata document using the identity management software that is used as your organization's IdP.
-    /// This member is required.
+    /// Specifies the new private key from your external identity provider. The private key must be a .pem file that uses AES-GCM or AES-CBC encryption algorithm to decrypt SAML assertions.
+    public var addPrivateKey: Swift.String?
+    /// Specifies the encryption setting for the SAML provider.
+    public var assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType?
+    /// The Key ID of the private key to remove.
+    public var removePrivateKey: Swift.String?
+    /// An XML document generated by an identity provider (IdP) that supports SAML 2.0. The document includes the issuer's name, expiration information, and keys that can be used to validate the SAML authentication response (assertions) that are received from the IdP. You must generate the metadata document using the identity management software that is used as your IdP.
     public var samlMetadataDocument: Swift.String?
     /// The Amazon Resource Name (ARN) of the SAML provider to update. For more information about ARNs, see [Amazon Resource Names (ARNs)](https://docs.aws.amazon.com/general/latest/gr/aws-arns-and-namespaces.html) in the Amazon Web Services General Reference.
     /// This member is required.
     public var samlProviderArn: Swift.String?
 
     public init(
+        addPrivateKey: Swift.String? = nil,
+        assertionEncryptionMode: IAMClientTypes.AssertionEncryptionModeType? = nil,
+        removePrivateKey: Swift.String? = nil,
         samlMetadataDocument: Swift.String? = nil,
         samlProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
+        self.addPrivateKey = addPrivateKey
+        self.assertionEncryptionMode = assertionEncryptionMode
+        self.removePrivateKey = removePrivateKey
         self.samlMetadataDocument = samlMetadataDocument
         self.samlProviderArn = samlProviderArn
     }
 }
 
-/// Contains the response to a successful [UpdateSAMLProvider] request.
+extension UpdateSAMLProviderInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateSAMLProviderInput(assertionEncryptionMode: \(Swift.String(describing: assertionEncryptionMode)), removePrivateKey: \(Swift.String(describing: removePrivateKey)), samlMetadataDocument: \(Swift.String(describing: samlMetadataDocument)), samlProviderArn: \(Swift.String(describing: samlProviderArn)), addPrivateKey: \"CONTENT_REDACTED\")"}
+}
+
+/// Contains the response to a successful [UpdateSAMLProvider](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UpdateSAMLProvider.html) request.
 public struct UpdateSAMLProviderOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the SAML provider that was updated.
     public var samlProviderArn: Swift.String?
 
     public init(
         samlProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.samlProviderArn = samlProviderArn
     }
 }
@@ -7958,8 +9320,7 @@ public struct UpdateServerCertificateInput: Swift.Sendable {
         newPath: Swift.String? = nil,
         newServerCertificateName: Swift.String? = nil,
         serverCertificateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.newPath = newPath
         self.newServerCertificateName = newServerCertificateName
         self.serverCertificateName = serverCertificateName
@@ -7980,8 +9341,7 @@ public struct UpdateServiceSpecificCredentialInput: Swift.Sendable {
         serviceSpecificCredentialId: Swift.String? = nil,
         status: IAMClientTypes.StatusType? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceSpecificCredentialId = serviceSpecificCredentialId
         self.status = status
         self.userName = userName
@@ -8002,8 +9362,7 @@ public struct UpdateSigningCertificateInput: Swift.Sendable {
         certificateId: Swift.String? = nil,
         status: IAMClientTypes.StatusType? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateId = certificateId
         self.status = status
         self.userName = userName
@@ -8025,8 +9384,7 @@ public struct UpdateSSHPublicKeyInput: Swift.Sendable {
         sshPublicKeyId: Swift.String? = nil,
         status: IAMClientTypes.StatusType? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sshPublicKeyId = sshPublicKeyId
         self.status = status
         self.userName = userName
@@ -8046,8 +9404,7 @@ public struct UpdateUserInput: Swift.Sendable {
         newPath: Swift.String? = nil,
         newUserName: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.newPath = newPath
         self.newUserName = newUserName
         self.userName = userName
@@ -8055,9 +9412,9 @@ public struct UpdateUserInput: Swift.Sendable {
 }
 
 /// The request was rejected because the public key certificate and the private key do not match.
-public struct KeyPairMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct KeyPairMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8066,22 +9423,21 @@ public struct KeyPairMismatchException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was rejected because the certificate was malformed or expired. The error message describes the specific error.
-public struct MalformedCertificateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MalformedCertificateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8090,14 +9446,13 @@ public struct MalformedCertificateException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8144,8 +9499,7 @@ public struct UploadServerCertificateInput: Swift.Sendable {
         privateKey: Swift.String? = nil,
         serverCertificateName: Swift.String? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.certificateBody = certificateBody
         self.certificateChain = certificateChain
         self.path = path
@@ -8160,7 +9514,7 @@ extension UploadServerCertificateInput: Swift.CustomDebugStringConvertible {
         "UploadServerCertificateInput(certificateBody: \(Swift.String(describing: certificateBody)), certificateChain: \(Swift.String(describing: certificateChain)), path: \(Swift.String(describing: path)), serverCertificateName: \(Swift.String(describing: serverCertificateName)), tags: \(Swift.String(describing: tags)), privateKey: \"CONTENT_REDACTED\")"}
 }
 
-/// Contains the response to a successful [UploadServerCertificate] request.
+/// Contains the response to a successful [UploadServerCertificate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UploadServerCertificate.html) request.
 public struct UploadServerCertificateOutput: Swift.Sendable {
     /// The meta information of the uploaded server certificate without its certificate body, certificate chain, and private key.
     public var serverCertificateMetadata: IAMClientTypes.ServerCertificateMetadata?
@@ -8170,17 +9524,16 @@ public struct UploadServerCertificateOutput: Swift.Sendable {
     public init(
         serverCertificateMetadata: IAMClientTypes.ServerCertificateMetadata? = nil,
         tags: [IAMClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.serverCertificateMetadata = serverCertificateMetadata
         self.tags = tags
     }
 }
 
 /// The request was rejected because the same certificate is associated with an IAM user in the account.
-public struct DuplicateCertificateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateCertificateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8189,22 +9542,21 @@ public struct DuplicateCertificateException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was rejected because the certificate is invalid.
-public struct InvalidCertificateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidCertificateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8213,14 +9565,13 @@ public struct InvalidCertificateException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8241,14 +9592,13 @@ public struct UploadSigningCertificateInput: Swift.Sendable {
     public init(
         certificateBody: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateBody = certificateBody
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [UploadSigningCertificate] request.
+/// Contains the response to a successful [UploadSigningCertificate](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UploadSigningCertificate.html) request.
 public struct UploadSigningCertificateOutput: Swift.Sendable {
     /// Information about the certificate.
     /// This member is required.
@@ -8256,16 +9606,15 @@ public struct UploadSigningCertificateOutput: Swift.Sendable {
 
     public init(
         certificate: IAMClientTypes.SigningCertificate? = nil
-    )
-    {
+    ) {
         self.certificate = certificate
     }
 }
 
 /// The request was rejected because the SSH public key is already associated with the specified IAM user.
-public struct DuplicateSSHPublicKeyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicateSSHPublicKeyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8274,22 +9623,21 @@ public struct DuplicateSSHPublicKeyException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was rejected because the public key is malformed or otherwise invalid.
-public struct InvalidPublicKeyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPublicKeyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8298,14 +9646,13 @@ public struct InvalidPublicKeyException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8327,23 +9674,35 @@ public struct UploadSSHPublicKeyInput: Swift.Sendable {
     public init(
         sshPublicKeyBody: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.sshPublicKeyBody = sshPublicKeyBody
         self.userName = userName
     }
 }
 
-/// Contains the response to a successful [UploadSSHPublicKey] request.
+/// Contains the response to a successful [UploadSSHPublicKey](https://docs.aws.amazon.com/IAM/latest/APIReference/API_UploadSSHPublicKey.html) request.
 public struct UploadSSHPublicKeyOutput: Swift.Sendable {
     /// Contains information about the SSH public key.
     public var sshPublicKey: IAMClientTypes.SSHPublicKey?
 
     public init(
         sshPublicKey: IAMClientTypes.SSHPublicKey? = nil
-    )
-    {
+    ) {
         self.sshPublicKey = sshPublicKey
+    }
+}
+
+extension AcceptDelegationRequestInput {
+
+    static func urlPathProvider(_ value: AcceptDelegationRequestInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension AcquireRoleInput {
+
+    static func urlPathProvider(_ value: AcquireRoleInput) -> Swift.String? {
+        return "/"
     }
 }
 
@@ -8364,6 +9723,13 @@ extension AddRoleToInstanceProfileInput {
 extension AddUserToGroupInput {
 
     static func urlPathProvider(_ value: AddUserToGroupInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension AssociateDelegationRequestInput {
+
+    static func urlPathProvider(_ value: AssociateDelegationRequestInput) -> Swift.String? {
         return "/"
     }
 }
@@ -8406,6 +9772,13 @@ extension CreateAccessKeyInput {
 extension CreateAccountAliasInput {
 
     static func urlPathProvider(_ value: CreateAccountAliasInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension CreateDelegationRequestInput {
+
+    static func urlPathProvider(_ value: CreateDelegationRequestInput) -> Swift.String? {
         return "/"
     }
 }
@@ -8683,9 +10056,51 @@ extension DetachUserPolicyInput {
     }
 }
 
+extension DisableOrganizationsRootCredentialsManagementInput {
+
+    static func urlPathProvider(_ value: DisableOrganizationsRootCredentialsManagementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DisableOrganizationsRootSessionsInput {
+
+    static func urlPathProvider(_ value: DisableOrganizationsRootSessionsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DisableOutboundWebIdentityFederationInput {
+
+    static func urlPathProvider(_ value: DisableOutboundWebIdentityFederationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension EnableMFADeviceInput {
 
     static func urlPathProvider(_ value: EnableMFADeviceInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableOrganizationsRootCredentialsManagementInput {
+
+    static func urlPathProvider(_ value: EnableOrganizationsRootCredentialsManagementInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableOrganizationsRootSessionsInput {
+
+    static func urlPathProvider(_ value: EnableOrganizationsRootSessionsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension EnableOutboundWebIdentityFederationInput {
+
+    static func urlPathProvider(_ value: EnableOutboundWebIdentityFederationInput) -> Swift.String? {
         return "/"
     }
 }
@@ -8732,6 +10147,13 @@ extension GetAccountPasswordPolicyInput {
     }
 }
 
+extension GetAccountPropertiesInput {
+
+    static func urlPathProvider(_ value: GetAccountPropertiesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetAccountSummaryInput {
 
     static func urlPathProvider(_ value: GetAccountSummaryInput) -> Swift.String? {
@@ -8760,6 +10182,13 @@ extension GetCredentialReportInput {
     }
 }
 
+extension GetDelegationRequestInput {
+
+    static func urlPathProvider(_ value: GetDelegationRequestInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetGroupInput {
 
     static func urlPathProvider(_ value: GetGroupInput) -> Swift.String? {
@@ -8770,6 +10199,13 @@ extension GetGroupInput {
 extension GetGroupPolicyInput {
 
     static func urlPathProvider(_ value: GetGroupPolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetHumanReadableSummaryInput {
+
+    static func urlPathProvider(_ value: GetHumanReadableSummaryInput) -> Swift.String? {
         return "/"
     }
 }
@@ -8809,6 +10245,13 @@ extension GetOrganizationsAccessReportInput {
     }
 }
 
+extension GetOutboundWebIdentityFederationInfoInput {
+
+    static func urlPathProvider(_ value: GetOutboundWebIdentityFederationInfoInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetPolicyInput {
 
     static func urlPathProvider(_ value: GetPolicyInput) -> Swift.String? {
@@ -8833,6 +10276,13 @@ extension GetRoleInput {
 extension GetRolePolicyInput {
 
     static func urlPathProvider(_ value: GetRolePolicyInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension GetRoleTemplateVersionInput {
+
+    static func urlPathProvider(_ value: GetRoleTemplateVersionInput) -> Swift.String? {
         return "/"
     }
 }
@@ -8928,6 +10378,13 @@ extension ListAttachedUserPoliciesInput {
     }
 }
 
+extension ListDelegationRequestsInput {
+
+    static func urlPathProvider(_ value: ListDelegationRequestsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ListEntitiesForPolicyInput {
 
     static func urlPathProvider(_ value: ListEntitiesForPolicyInput) -> Swift.String? {
@@ -9001,6 +10458,13 @@ extension ListOpenIDConnectProvidersInput {
 extension ListOpenIDConnectProviderTagsInput {
 
     static func urlPathProvider(_ value: ListOpenIDConnectProviderTagsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ListOrganizationsFeaturesInput {
+
+    static func urlPathProvider(_ value: ListOrganizationsFeaturesInput) -> Swift.String? {
         return "/"
     }
 }
@@ -9131,6 +10595,13 @@ extension ListVirtualMFADevicesInput {
     }
 }
 
+extension PutAccountPropertiesInput {
+
+    static func urlPathProvider(_ value: PutAccountPropertiesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension PutGroupPolicyInput {
 
     static func urlPathProvider(_ value: PutGroupPolicyInput) -> Swift.String? {
@@ -9166,6 +10637,13 @@ extension PutUserPolicyInput {
     }
 }
 
+extension RejectDelegationRequestInput {
+
+    static func urlPathProvider(_ value: RejectDelegationRequestInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension RemoveClientIDFromOpenIDConnectProviderInput {
 
     static func urlPathProvider(_ value: RemoveClientIDFromOpenIDConnectProviderInput) -> Swift.String? {
@@ -9197,6 +10675,13 @@ extension ResetServiceSpecificCredentialInput {
 extension ResyncMFADeviceInput {
 
     static func urlPathProvider(_ value: ResyncMFADeviceInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension SendDelegationTokenInput {
+
+    static func urlPathProvider(_ value: SendDelegationTokenInput) -> Swift.String? {
         return "/"
     }
 }
@@ -9362,6 +10847,13 @@ extension UpdateAssumeRolePolicyInput {
     }
 }
 
+extension UpdateDelegationRequestInput {
+
+    static func urlPathProvider(_ value: UpdateDelegationRequestInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension UpdateGroupInput {
 
     static func urlPathProvider(_ value: UpdateGroupInput) -> Swift.String? {
@@ -9460,6 +10952,28 @@ extension UploadSSHPublicKeyInput {
     }
 }
 
+extension AcceptDelegationRequestInput {
+
+    static func write(value: AcceptDelegationRequestInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DelegationRequestId"].write(value.delegationRequestId)
+        try writer["Action"].write("AcceptDelegationRequest")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension AcquireRoleInput {
+
+    static func write(value: AcquireRoleInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ReplacementValues"].writeMap(value.replacementValues, valueWritingClosure: IAMClientTypes.ReplacementValueEntry.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TemplateArn"].write(value.templateArn)
+        try writer["TemplateMinorVersion"].write(value.templateMinorVersion)
+        try writer["Action"].write("AcquireRole")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension AddClientIDToOpenIDConnectProviderInput {
 
     static func write(value: AddClientIDToOpenIDConnectProviderInput?, to writer: SmithyFormURL.Writer) throws {
@@ -9489,6 +11003,16 @@ extension AddUserToGroupInput {
         try writer["GroupName"].write(value.groupName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("AddUserToGroup")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension AssociateDelegationRequestInput {
+
+    static func write(value: AssociateDelegationRequestInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DelegationRequestId"].write(value.delegationRequestId)
+        try writer["Action"].write("AssociateDelegationRequest")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -9553,6 +11077,24 @@ extension CreateAccountAliasInput {
         guard let value else { return }
         try writer["AccountAlias"].write(value.accountAlias)
         try writer["Action"].write("CreateAccountAlias")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension CreateDelegationRequestInput {
+
+    static func write(value: CreateDelegationRequestInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["NotificationChannel"].write(value.notificationChannel)
+        try writer["OnlySendByOwner"].write(value.onlySendByOwner)
+        try writer["OwnerAccountId"].write(value.ownerAccountId)
+        try writer["Permissions"].write(value.permissions, with: IAMClientTypes.DelegationPermission.write(value:to:))
+        try writer["RedirectUrl"].write(value.redirectUrl)
+        try writer["RequestMessage"].write(value.requestMessage)
+        try writer["RequestorWorkflowId"].write(value.requestorWorkflowId)
+        try writer["SessionDuration"].write(value.sessionDuration)
+        try writer["Action"].write("CreateDelegationRequest")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -9651,6 +11193,8 @@ extension CreateSAMLProviderInput {
 
     static func write(value: CreateSAMLProviderInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["AddPrivateKey"].write(value.addPrivateKey)
+        try writer["AssertionEncryptionMode"].write(value.assertionEncryptionMode)
         try writer["Name"].write(value.name)
         try writer["SAMLMetadataDocument"].write(value.samlMetadataDocument)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: IAMClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -9675,6 +11219,7 @@ extension CreateServiceSpecificCredentialInput {
 
     static func write(value: CreateServiceSpecificCredentialInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["CredentialAgeDays"].write(value.credentialAgeDays)
         try writer["ServiceName"].write(value.serviceName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("CreateServiceSpecificCredential")
@@ -9989,6 +11534,36 @@ extension DetachUserPolicyInput {
     }
 }
 
+extension DisableOrganizationsRootCredentialsManagementInput {
+
+    static func write(value: DisableOrganizationsRootCredentialsManagementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("DisableOrganizationsRootCredentialsManagement")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DisableOrganizationsRootSessionsInput {
+
+    static func write(value: DisableOrganizationsRootSessionsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("DisableOrganizationsRootSessions")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension DisableOutboundWebIdentityFederationInput {
+
+    static func write(value: DisableOutboundWebIdentityFederationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("DisableOutboundWebIdentityFederation")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension EnableMFADeviceInput {
 
     static func write(value: EnableMFADeviceInput?, to writer: SmithyFormURL.Writer) throws {
@@ -9998,6 +11573,36 @@ extension EnableMFADeviceInput {
         try writer["SerialNumber"].write(value.serialNumber)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("EnableMFADevice")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension EnableOrganizationsRootCredentialsManagementInput {
+
+    static func write(value: EnableOrganizationsRootCredentialsManagementInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("EnableOrganizationsRootCredentialsManagement")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension EnableOrganizationsRootSessionsInput {
+
+    static func write(value: EnableOrganizationsRootSessionsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("EnableOrganizationsRootSessions")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension EnableOutboundWebIdentityFederationInput {
+
+    static func write(value: EnableOutboundWebIdentityFederationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("EnableOutboundWebIdentityFederation")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -10066,6 +11671,16 @@ extension GetAccountPasswordPolicyInput {
     }
 }
 
+extension GetAccountPropertiesInput {
+
+    static func write(value: GetAccountPropertiesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("GetAccountProperties")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension GetAccountSummaryInput {
 
     static func write(value: GetAccountSummaryInput?, to writer: SmithyFormURL.Writer) throws {
@@ -10107,6 +11722,17 @@ extension GetCredentialReportInput {
     }
 }
 
+extension GetDelegationRequestInput {
+
+    static func write(value: GetDelegationRequestInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DelegationPermissionCheck"].write(value.delegationPermissionCheck)
+        try writer["DelegationRequestId"].write(value.delegationRequestId)
+        try writer["Action"].write("GetDelegationRequest")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension GetGroupInput {
 
     static func write(value: GetGroupInput?, to writer: SmithyFormURL.Writer) throws {
@@ -10126,6 +11752,17 @@ extension GetGroupPolicyInput {
         try writer["GroupName"].write(value.groupName)
         try writer["PolicyName"].write(value.policyName)
         try writer["Action"].write("GetGroupPolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetHumanReadableSummaryInput {
+
+    static func write(value: GetHumanReadableSummaryInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["EntityArn"].write(value.entityArn)
+        try writer["Locale"].write(value.locale)
+        try writer["Action"].write("GetHumanReadableSummary")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -10184,6 +11821,16 @@ extension GetOrganizationsAccessReportInput {
     }
 }
 
+extension GetOutboundWebIdentityFederationInfoInput {
+
+    static func write(value: GetOutboundWebIdentityFederationInfoInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("GetOutboundWebIdentityFederationInfo")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension GetPolicyInput {
 
     static func write(value: GetPolicyInput?, to writer: SmithyFormURL.Writer) throws {
@@ -10222,6 +11869,17 @@ extension GetRolePolicyInput {
         try writer["PolicyName"].write(value.policyName)
         try writer["RoleName"].write(value.roleName)
         try writer["Action"].write("GetRolePolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension GetRoleTemplateVersionInput {
+
+    static func write(value: GetRoleTemplateVersionInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MinorVersion"].write(value.minorVersion)
+        try writer["TemplateArn"].write(value.templateArn)
+        try writer["Action"].write("GetRoleTemplateVersion")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -10376,6 +12034,18 @@ extension ListAttachedUserPoliciesInput {
     }
 }
 
+extension ListDelegationRequestsInput {
+
+    static func write(value: ListDelegationRequestsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
+        try writer["OwnerId"].write(value.ownerId)
+        try writer["Action"].write("ListDelegationRequests")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension ListEntitiesForPolicyInput {
 
     static func write(value: ListEntitiesForPolicyInput?, to writer: SmithyFormURL.Writer) throws {
@@ -10505,6 +12175,16 @@ extension ListOpenIDConnectProviderTagsInput {
         try writer["MaxItems"].write(value.maxItems)
         try writer["OpenIDConnectProviderArn"].write(value.openIDConnectProviderArn)
         try writer["Action"].write("ListOpenIDConnectProviderTags")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension ListOrganizationsFeaturesInput {
+
+    static func write(value: ListOrganizationsFeaturesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+        try writer["Action"].write("ListOrganizationsFeatures")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -10646,6 +12326,9 @@ extension ListServiceSpecificCredentialsInput {
 
     static func write(value: ListServiceSpecificCredentialsInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["AllUsers"].write(value.allUsers)
+        try writer["Marker"].write(value.marker)
+        try writer["MaxItems"].write(value.maxItems)
         try writer["ServiceName"].write(value.serviceName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("ListServiceSpecificCredentials")
@@ -10725,6 +12408,16 @@ extension ListVirtualMFADevicesInput {
     }
 }
 
+extension PutAccountPropertiesInput {
+
+    static func write(value: PutAccountPropertiesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Properties"].writeMap(value.properties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Action"].write("PutAccountProperties")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension PutGroupPolicyInput {
 
     static func write(value: PutGroupPolicyInput?, to writer: SmithyFormURL.Writer) throws {
@@ -10779,6 +12472,17 @@ extension PutUserPolicyInput {
         try writer["PolicyName"].write(value.policyName)
         try writer["UserName"].write(value.userName)
         try writer["Action"].write("PutUserPolicy")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
+extension RejectDelegationRequestInput {
+
+    static func write(value: RejectDelegationRequestInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DelegationRequestId"].write(value.delegationRequestId)
+        try writer["Notes"].write(value.notes)
+        try writer["Action"].write("RejectDelegationRequest")
         try writer["Version"].write("2010-05-08")
     }
 }
@@ -10840,6 +12544,16 @@ extension ResyncMFADeviceInput {
     }
 }
 
+extension SendDelegationTokenInput {
+
+    static func write(value: SendDelegationTokenInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DelegationRequestId"].write(value.delegationRequestId)
+        try writer["Action"].write("SendDelegationToken")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension SetDefaultPolicyVersionInput {
 
     static func write(value: SetDefaultPolicyVersionInput?, to writer: SmithyFormURL.Writer) throws {
@@ -10870,6 +12584,7 @@ extension SimulateCustomPolicyInput {
         try writer["ContextEntries"].writeList(value.contextEntries, memberWritingClosure: IAMClientTypes.ContextEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Marker"].write(value.marker)
         try writer["MaxItems"].write(value.maxItems)
+        try writer["OrderedOrganizationPolicyInputList"].writeList(value.orderedOrganizationPolicyInputList, memberWritingClosure: IAMClientTypes.OrderedOrganizationPolicyType.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PermissionsBoundaryPolicyInputList"].writeList(value.permissionsBoundaryPolicyInputList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PolicyInputList"].writeList(value.policyInputList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ResourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -10891,6 +12606,7 @@ extension SimulatePrincipalPolicyInput {
         try writer["Marker"].write(value.marker)
         try writer["MaxItems"].write(value.maxItems)
         try writer["PermissionsBoundaryPolicyInputList"].writeList(value.permissionsBoundaryPolicyInputList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PolicyExclusionList"].writeList(value.policyExclusionList, memberWritingClosure: IAMClientTypes.PolicyIdentifier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PolicyInputList"].writeList(value.policyInputList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PolicySourceArn"].write(value.policySourceArn)
         try writer["ResourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -11119,6 +12835,17 @@ extension UpdateAssumeRolePolicyInput {
     }
 }
 
+extension UpdateDelegationRequestInput {
+
+    static func write(value: UpdateDelegationRequestInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DelegationRequestId"].write(value.delegationRequestId)
+        try writer["Notes"].write(value.notes)
+        try writer["Action"].write("UpdateDelegationRequest")
+        try writer["Version"].write("2010-05-08")
+    }
+}
+
 extension UpdateGroupInput {
 
     static func write(value: UpdateGroupInput?, to writer: SmithyFormURL.Writer) throws {
@@ -11181,6 +12908,9 @@ extension UpdateSAMLProviderInput {
 
     static func write(value: UpdateSAMLProviderInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["AddPrivateKey"].write(value.addPrivateKey)
+        try writer["AssertionEncryptionMode"].write(value.assertionEncryptionMode)
+        try writer["RemovePrivateKey"].write(value.removePrivateKey)
         try writer["SAMLMetadataDocument"].write(value.samlMetadataDocument)
         try writer["SAMLProviderArn"].write(value.samlProviderArn)
         try writer["Action"].write("UpdateSAMLProvider")
@@ -11285,6 +13015,25 @@ extension UploadSSHPublicKeyInput {
     }
 }
 
+extension AcceptDelegationRequestOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AcceptDelegationRequestOutput {
+        return AcceptDelegationRequestOutput()
+    }
+}
+
+extension AcquireRoleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AcquireRoleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["AcquireRoleResult"]
+        var value = AcquireRoleOutput()
+        value.role = try reader["Role"].readIfPresent(with: IAMClientTypes.Role.read(from:))
+        return value
+    }
+}
+
 extension AddClientIDToOpenIDConnectProviderOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AddClientIDToOpenIDConnectProviderOutput {
@@ -11303,6 +13052,13 @@ extension AddUserToGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AddUserToGroupOutput {
         return AddUserToGroupOutput()
+    }
+}
+
+extension AssociateDelegationRequestOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateDelegationRequestOutput {
+        return AssociateDelegationRequestOutput()
     }
 }
 
@@ -11350,6 +13106,19 @@ extension CreateAccountAliasOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAccountAliasOutput {
         return CreateAccountAliasOutput()
+    }
+}
+
+extension CreateDelegationRequestOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDelegationRequestOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateDelegationRequestResult"]
+        var value = CreateDelegationRequestOutput()
+        value.consoleDeepLink = try reader["ConsoleDeepLink"].readIfPresent()
+        value.delegationRequestId = try reader["DelegationRequestId"].readIfPresent()
+        return value
     }
 }
 
@@ -11693,10 +13462,81 @@ extension DetachUserPolicyOutput {
     }
 }
 
+extension DisableOrganizationsRootCredentialsManagementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableOrganizationsRootCredentialsManagementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DisableOrganizationsRootCredentialsManagementResult"]
+        var value = DisableOrganizationsRootCredentialsManagementOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        return value
+    }
+}
+
+extension DisableOrganizationsRootSessionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableOrganizationsRootSessionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DisableOrganizationsRootSessionsResult"]
+        var value = DisableOrganizationsRootSessionsOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        return value
+    }
+}
+
+extension DisableOutboundWebIdentityFederationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisableOutboundWebIdentityFederationOutput {
+        return DisableOutboundWebIdentityFederationOutput()
+    }
+}
+
 extension EnableMFADeviceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableMFADeviceOutput {
         return EnableMFADeviceOutput()
+    }
+}
+
+extension EnableOrganizationsRootCredentialsManagementOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableOrganizationsRootCredentialsManagementOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["EnableOrganizationsRootCredentialsManagementResult"]
+        var value = EnableOrganizationsRootCredentialsManagementOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        return value
+    }
+}
+
+extension EnableOrganizationsRootSessionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableOrganizationsRootSessionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["EnableOrganizationsRootSessionsResult"]
+        var value = EnableOrganizationsRootSessionsOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
+        return value
+    }
+}
+
+extension EnableOutboundWebIdentityFederationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EnableOutboundWebIdentityFederationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["EnableOutboundWebIdentityFederationResult"]
+        var value = EnableOutboundWebIdentityFederationOutput()
+        value.issuerIdentifier = try reader["IssuerIdentifier"].readIfPresent()
+        return value
     }
 }
 
@@ -11779,6 +13619,18 @@ extension GetAccountPasswordPolicyOutput {
     }
 }
 
+extension GetAccountPropertiesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAccountPropertiesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetAccountPropertiesResult"]
+        var value = GetAccountPropertiesOutput()
+        value.properties = try reader["Properties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension GetAccountSummaryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAccountSummaryOutput {
@@ -11829,6 +13681,20 @@ extension GetCredentialReportOutput {
     }
 }
 
+extension GetDelegationRequestOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDelegationRequestOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetDelegationRequestResult"]
+        var value = GetDelegationRequestOutput()
+        value.delegationRequest = try reader["DelegationRequest"].readIfPresent(with: IAMClientTypes.DelegationRequest.read(from:))
+        value.permissionCheckResult = try reader["PermissionCheckResult"].readIfPresent()
+        value.permissionCheckStatus = try reader["PermissionCheckStatus"].readIfPresent()
+        return value
+    }
+}
+
 extension GetGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetGroupOutput {
@@ -11854,6 +13720,20 @@ extension GetGroupPolicyOutput {
         value.groupName = try reader["GroupName"].readIfPresent() ?? ""
         value.policyDocument = try reader["PolicyDocument"].readIfPresent() ?? ""
         value.policyName = try reader["PolicyName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetHumanReadableSummaryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetHumanReadableSummaryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetHumanReadableSummaryResult"]
+        var value = GetHumanReadableSummaryOutput()
+        value.locale = try reader["Locale"].readIfPresent()
+        value.summaryContent = try reader["SummaryContent"].readIfPresent()
+        value.summaryState = try reader["SummaryState"].readIfPresent()
         return value
     }
 }
@@ -11933,6 +13813,19 @@ extension GetOrganizationsAccessReportOutput {
     }
 }
 
+extension GetOutboundWebIdentityFederationInfoOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetOutboundWebIdentityFederationInfoOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetOutboundWebIdentityFederationInfoResult"]
+        var value = GetOutboundWebIdentityFederationInfoOutput()
+        value.issuerIdentifier = try reader["IssuerIdentifier"].readIfPresent()
+        value.jwtVendingEnabled = try reader["JwtVendingEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension GetPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPolicyOutput {
@@ -11983,6 +13876,18 @@ extension GetRolePolicyOutput {
     }
 }
 
+extension GetRoleTemplateVersionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRoleTemplateVersionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetRoleTemplateVersionResult"]
+        var value = GetRoleTemplateVersionOutput()
+        value.roleTemplateVersion = try reader["RoleTemplateVersion"].readIfPresent(with: IAMClientTypes.RoleTemplateVersion.read(from:))
+        return value
+    }
+}
+
 extension GetSAMLProviderOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSAMLProviderOutput {
@@ -11990,8 +13895,11 @@ extension GetSAMLProviderOutput {
         let responseReader = try SmithyXML.Reader.from(data: data)
         let reader = responseReader["GetSAMLProviderResult"]
         var value = GetSAMLProviderOutput()
+        value.assertionEncryptionMode = try reader["AssertionEncryptionMode"].readIfPresent()
         value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.privateKeyList = try reader["PrivateKeyList"].readListIfPresent(memberReadingClosure: IAMClientTypes.SAMLPrivateKey.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.samlMetadataDocument = try reader["SAMLMetadataDocument"].readIfPresent()
+        value.samlProviderUUID = try reader["SAMLProviderUUID"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.validUntil = try reader["ValidUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
@@ -12168,6 +14076,20 @@ extension ListAttachedUserPoliciesOutput {
     }
 }
 
+extension ListDelegationRequestsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDelegationRequestsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListDelegationRequestsResult"]
+        var value = ListDelegationRequestsOutput()
+        value.delegationRequests = try reader["DelegationRequests"].readListIfPresent(memberReadingClosure: IAMClientTypes.DelegationRequest.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.marker = try reader["Marker"].readIfPresent()
+        value.isTruncated = try reader["isTruncated"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension ListEntitiesForPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListEntitiesForPolicyOutput {
@@ -12318,6 +14240,19 @@ extension ListOpenIDConnectProviderTagsOutput {
         value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
         value.marker = try reader["Marker"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListOrganizationsFeaturesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListOrganizationsFeaturesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ListOrganizationsFeaturesResult"]
+        var value = ListOrganizationsFeaturesOutput()
+        value.enabledFeatures = try reader["EnabledFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.FeatureType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationId = try reader["OrganizationId"].readIfPresent()
         return value
     }
 }
@@ -12481,6 +14416,8 @@ extension ListServiceSpecificCredentialsOutput {
         let responseReader = try SmithyXML.Reader.from(data: data)
         let reader = responseReader["ListServiceSpecificCredentialsResult"]
         var value = ListServiceSpecificCredentialsOutput()
+        value.isTruncated = try reader["IsTruncated"].readIfPresent() ?? false
+        value.marker = try reader["Marker"].readIfPresent()
         value.serviceSpecificCredentials = try reader["ServiceSpecificCredentials"].readListIfPresent(memberReadingClosure: IAMClientTypes.ServiceSpecificCredentialMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
@@ -12570,6 +14507,13 @@ extension ListVirtualMFADevicesOutput {
     }
 }
 
+extension PutAccountPropertiesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAccountPropertiesOutput {
+        return PutAccountPropertiesOutput()
+    }
+}
+
 extension PutGroupPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutGroupPolicyOutput {
@@ -12602,6 +14546,13 @@ extension PutUserPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutUserPolicyOutput {
         return PutUserPolicyOutput()
+    }
+}
+
+extension RejectDelegationRequestOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RejectDelegationRequestOutput {
+        return RejectDelegationRequestOutput()
     }
 }
 
@@ -12642,6 +14593,13 @@ extension ResyncMFADeviceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ResyncMFADeviceOutput {
         return ResyncMFADeviceOutput()
+    }
+}
+
+extension SendDelegationTokenOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendDelegationTokenOutput {
+        return SendDelegationTokenOutput()
     }
 }
 
@@ -12820,6 +14778,13 @@ extension UpdateAssumeRolePolicyOutput {
     }
 }
 
+extension UpdateDelegationRequestOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDelegationRequestOutput {
+        return UpdateDelegationRequestOutput()
+    }
+}
+
 extension UpdateGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateGroupOutput {
@@ -12944,14 +14909,54 @@ extension UploadSSHPublicKeyOutput {
     }
 }
 
+enum AcceptDelegationRequestOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AcquireRoleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
+            case "NameConflict": return try NameConflictException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "RoleModified": return try RoleModifiedException.makeError(baseError: baseError)
+            case "RoleTemplateDisabled": return try RoleTemplateDisabledException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum AddClientIDToOpenIDConnectProviderOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -12966,7 +14971,7 @@ enum AddRoleToInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
@@ -12984,10 +14989,27 @@ enum AddUserToGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AssociateDelegationRequestOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -13000,7 +15022,7 @@ enum AttachGroupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13018,7 +15040,7 @@ enum AttachRolePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13037,7 +15059,7 @@ enum AttachUserPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13055,7 +15077,7 @@ enum ChangePasswordOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityTemporarilyUnmodifiable": return try EntityTemporarilyUnmodifiableException.makeError(baseError: baseError)
@@ -13074,7 +15096,7 @@ enum CreateAccessKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13090,11 +15112,29 @@ enum CreateAccountAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
+            case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDelegationRequestOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -13107,7 +15147,7 @@ enum CreateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
@@ -13124,7 +15164,7 @@ enum CreateInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13142,7 +15182,7 @@ enum CreateLoginProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
@@ -13160,7 +15200,7 @@ enum CreateOpenIDConnectProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13179,7 +15219,7 @@ enum CreatePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13198,7 +15238,7 @@ enum CreatePolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13216,7 +15256,7 @@ enum CreateRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13235,7 +15275,7 @@ enum CreateSAMLProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13253,7 +15293,7 @@ enum CreateServiceLinkedRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13270,7 +15310,7 @@ enum CreateServiceSpecificCredentialOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13286,7 +15326,7 @@ enum CreateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13305,7 +15345,7 @@ enum CreateVirtualMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13323,7 +15363,7 @@ enum DeactivateMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13341,7 +15381,7 @@ enum DeleteAccessKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13357,7 +15397,7 @@ enum DeleteAccountAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13374,7 +15414,7 @@ enum DeleteAccountPasswordPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13390,7 +15430,7 @@ enum DeleteGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflict": return try DeleteConflictException.makeError(baseError: baseError)
@@ -13407,7 +15447,7 @@ enum DeleteGroupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13423,7 +15463,7 @@ enum DeleteInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflict": return try DeleteConflictException.makeError(baseError: baseError)
@@ -13440,7 +15480,7 @@ enum DeleteLoginProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityTemporarilyUnmodifiable": return try EntityTemporarilyUnmodifiableException.makeError(baseError: baseError)
@@ -13457,7 +15497,7 @@ enum DeleteOpenIDConnectProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13473,7 +15513,7 @@ enum DeletePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflict": return try DeleteConflictException.makeError(baseError: baseError)
@@ -13491,7 +15531,7 @@ enum DeletePolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflict": return try DeleteConflictException.makeError(baseError: baseError)
@@ -13509,7 +15549,7 @@ enum DeleteRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13528,7 +15568,7 @@ enum DeleteRolePermissionsBoundaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -13544,7 +15584,7 @@ enum DeleteRolePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13561,7 +15601,7 @@ enum DeleteSAMLProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13578,7 +15618,7 @@ enum DeleteServerCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DeleteConflict": return try DeleteConflictException.makeError(baseError: baseError)
@@ -13595,7 +15635,7 @@ enum DeleteServiceLinkedRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13611,7 +15651,7 @@ enum DeleteServiceSpecificCredentialOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -13625,7 +15665,7 @@ enum DeleteSigningCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13642,7 +15682,7 @@ enum DeleteSSHPublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -13656,7 +15696,7 @@ enum DeleteUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13674,7 +15714,7 @@ enum DeleteUserPermissionsBoundaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -13689,7 +15729,7 @@ enum DeleteUserPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13705,7 +15745,7 @@ enum DeleteVirtualMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13723,7 +15763,7 @@ enum DetachGroupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13740,7 +15780,7 @@ enum DetachRolePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13758,7 +15798,7 @@ enum DetachUserPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13770,12 +15810,60 @@ enum DetachUserPolicyOutputError {
     }
 }
 
+enum DisableOrganizationsRootCredentialsManagementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccountNotManagementOrDelegatedAdministratorException": return try AccountNotManagementOrDelegatedAdministratorException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisableOrganizationsRootSessionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccountNotManagementOrDelegatedAdministratorException": return try AccountNotManagementOrDelegatedAdministratorException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisableOutboundWebIdentityFederationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "FeatureDisabled": return try FeatureDisabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum EnableMFADeviceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -13790,12 +15878,62 @@ enum EnableMFADeviceOutputError {
     }
 }
 
+enum EnableOrganizationsRootCredentialsManagementOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccountNotManagementOrDelegatedAdministratorException": return try AccountNotManagementOrDelegatedAdministratorException.makeError(baseError: baseError)
+            case "CallerIsNotManagementAccountException": return try CallerIsNotManagementAccountException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableOrganizationsRootSessionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccountNotManagementOrDelegatedAdministratorException": return try AccountNotManagementOrDelegatedAdministratorException.makeError(baseError: baseError)
+            case "CallerIsNotManagementAccountException": return try CallerIsNotManagementAccountException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EnableOutboundWebIdentityFederationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "FeatureEnabled": return try FeatureEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GenerateCredentialReportOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -13810,7 +15948,7 @@ enum GenerateOrganizationsAccessReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ReportGenerationLimitExceeded": return try ReportGenerationLimitExceededException.makeError(baseError: baseError)
@@ -13824,7 +15962,7 @@ enum GenerateServiceLastAccessedDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13839,7 +15977,7 @@ enum GetAccessKeyLastUsedOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -13852,7 +15990,7 @@ enum GetAccountAuthorizationDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -13866,10 +16004,25 @@ enum GetAccountPasswordPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAccountPropertiesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -13881,7 +16034,7 @@ enum GetAccountSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -13895,7 +16048,7 @@ enum GetContextKeysForCustomPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13909,7 +16062,7 @@ enum GetContextKeysForPrincipalPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -13924,7 +16077,7 @@ enum GetCredentialReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ReportExpired": return try CredentialReportExpiredException.makeError(baseError: baseError)
@@ -13936,12 +16089,27 @@ enum GetCredentialReportOutputError {
     }
 }
 
+enum GetDelegationRequestOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetGroupOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -13956,9 +16124,25 @@ enum GetGroupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetHumanReadableSummaryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -13971,7 +16155,7 @@ enum GetInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -13986,7 +16170,7 @@ enum GetLoginProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14001,7 +16185,7 @@ enum GetMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14016,7 +16200,7 @@ enum GetOpenIDConnectProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14032,10 +16216,24 @@ enum GetOrganizationsAccessReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetOutboundWebIdentityFederationInfoOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "FeatureDisabled": return try FeatureDisabledException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -14046,7 +16244,7 @@ enum GetPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14062,7 +16260,7 @@ enum GetPolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14078,7 +16276,7 @@ enum GetRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14093,9 +16291,25 @@ enum GetRolePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRoleTemplateVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -14108,7 +16322,7 @@ enum GetSAMLProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14124,7 +16338,7 @@ enum GetServerCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14139,7 +16353,7 @@ enum GetServiceLastAccessedDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14154,7 +16368,7 @@ enum GetServiceLastAccessedDetailsWithEntitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14169,7 +16383,7 @@ enum GetServiceLinkedRoleDeletionStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14185,7 +16399,7 @@ enum GetSSHPublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14200,7 +16414,7 @@ enum GetUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14215,7 +16429,7 @@ enum GetUserPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14230,7 +16444,7 @@ enum ListAccessKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14245,7 +16459,7 @@ enum ListAccountAliasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14259,7 +16473,7 @@ enum ListAttachedGroupPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14275,7 +16489,7 @@ enum ListAttachedRolePoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14291,7 +16505,23 @@ enum ListAttachedUserPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDelegationRequestsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14307,7 +16537,7 @@ enum ListEntitiesForPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14323,7 +16553,7 @@ enum ListGroupPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14338,7 +16568,7 @@ enum ListGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14352,7 +16582,7 @@ enum ListGroupsForUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14367,7 +16597,7 @@ enum ListInstanceProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14381,7 +16611,7 @@ enum ListInstanceProfilesForRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14396,7 +16626,7 @@ enum ListInstanceProfileTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14411,7 +16641,7 @@ enum ListMFADevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14426,7 +16656,7 @@ enum ListMFADeviceTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14442,7 +16672,7 @@ enum ListOpenIDConnectProvidersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14456,7 +16686,7 @@ enum ListOpenIDConnectProviderTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14467,12 +16697,29 @@ enum ListOpenIDConnectProviderTagsOutputError {
     }
 }
 
+enum ListOrganizationsFeaturesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccountNotManagementOrDelegatedAdministratorException": return try AccountNotManagementOrDelegatedAdministratorException.makeError(baseError: baseError)
+            case "OrganizationNotFoundException": return try OrganizationNotFoundException.makeError(baseError: baseError)
+            case "OrganizationNotInAllFeaturesModeException": return try OrganizationNotInAllFeaturesModeException.makeError(baseError: baseError)
+            case "ServiceAccessNotEnabledException": return try ServiceAccessNotEnabledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListPoliciesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14486,7 +16733,7 @@ enum ListPoliciesGrantingServiceAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14501,7 +16748,7 @@ enum ListPolicyTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14517,7 +16764,7 @@ enum ListPolicyVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14533,7 +16780,7 @@ enum ListRolePoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14548,7 +16795,7 @@ enum ListRolesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14562,7 +16809,7 @@ enum ListRoleTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14577,7 +16824,7 @@ enum ListSAMLProvidersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14591,7 +16838,7 @@ enum ListSAMLProviderTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14607,7 +16854,7 @@ enum ListServerCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14621,7 +16868,7 @@ enum ListServerCertificateTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14636,7 +16883,7 @@ enum ListServiceSpecificCredentialsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14651,7 +16898,7 @@ enum ListSigningCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14666,7 +16913,7 @@ enum ListSSHPublicKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14680,7 +16927,7 @@ enum ListUserPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14695,7 +16942,7 @@ enum ListUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14709,7 +16956,7 @@ enum ListUserTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14724,9 +16971,25 @@ enum ListVirtualMFADevicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutAccountPropertiesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -14737,7 +17000,7 @@ enum PutGroupPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -14754,7 +17017,7 @@ enum PutRolePermissionsBoundaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14772,7 +17035,7 @@ enum PutRolePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -14790,7 +17053,7 @@ enum PutUserPermissionsBoundaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14807,11 +17070,28 @@ enum PutUserPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "MalformedPolicyDocument": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RejectDelegationRequestOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -14824,9 +17104,10 @@ enum RemoveClientIDFromOpenIDConnectProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14840,7 +17121,7 @@ enum RemoveRoleFromInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -14857,7 +17138,7 @@ enum RemoveUserFromGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -14873,7 +17154,7 @@ enum ResetServiceSpecificCredentialOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -14887,7 +17168,7 @@ enum ResyncMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -14900,12 +17181,29 @@ enum ResyncMFADeviceOutputError {
     }
 }
 
+enum SendDelegationTokenOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum SetDefaultPolicyVersionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14922,7 +17220,7 @@ enum SetSecurityTokenServicePreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -14936,7 +17234,7 @@ enum SimulateCustomPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14951,7 +17249,7 @@ enum SimulatePrincipalPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
@@ -14967,7 +17265,7 @@ enum TagInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -14985,7 +17283,7 @@ enum TagMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15003,7 +17301,7 @@ enum TagOpenIDConnectProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15021,7 +17319,7 @@ enum TagPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15039,7 +17337,7 @@ enum TagRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15057,7 +17355,7 @@ enum TagSAMLProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15075,7 +17373,7 @@ enum TagServerCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15093,7 +17391,7 @@ enum TagUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15111,7 +17409,7 @@ enum UntagInstanceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15128,7 +17426,7 @@ enum UntagMFADeviceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15145,7 +17443,7 @@ enum UntagOpenIDConnectProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15162,7 +17460,7 @@ enum UntagPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15179,7 +17477,7 @@ enum UntagRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15195,7 +17493,7 @@ enum UntagSAMLProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15212,7 +17510,7 @@ enum UntagServerCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15229,7 +17527,7 @@ enum UntagUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15245,9 +17543,10 @@ enum UpdateAccessKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -15261,7 +17560,7 @@ enum UpdateAccountPasswordPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -15278,7 +17577,7 @@ enum UpdateAssumeRolePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
@@ -15291,12 +17590,29 @@ enum UpdateAssumeRolePolicyOutputError {
     }
 }
 
+enum UpdateDelegationRequestOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
+            case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
+            case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateGroupOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
@@ -15313,7 +17629,7 @@ enum UpdateLoginProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityTemporarilyUnmodifiable": return try EntityTemporarilyUnmodifiableException.makeError(baseError: baseError)
@@ -15331,9 +17647,10 @@ enum UpdateOpenIDConnectProviderThumbprintOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -15347,7 +17664,7 @@ enum UpdateRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -15363,7 +17680,7 @@ enum UpdateRoleDescriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -15379,9 +17696,10 @@ enum UpdateSAMLProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -15396,7 +17714,7 @@ enum UpdateServerCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityAlreadyExists": return try EntityAlreadyExistsException.makeError(baseError: baseError)
@@ -15413,7 +17731,7 @@ enum UpdateServiceSpecificCredentialOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
@@ -15427,9 +17745,10 @@ enum UpdateSigningCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             case "ServiceFailure": return try ServiceFailureException.makeError(baseError: baseError)
@@ -15443,9 +17762,10 @@ enum UpdateSSHPublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidInput": return try InvalidInputException.makeError(baseError: baseError)
             case "NoSuchEntity": return try NoSuchEntityException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -15457,7 +17777,7 @@ enum UpdateUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15476,7 +17796,7 @@ enum UploadServerCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15496,7 +17816,7 @@ enum UploadSigningCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -15517,7 +17837,7 @@ enum UploadSSHPublicKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DuplicateSSHPublicKey": return try DuplicateSSHPublicKeyException.makeError(baseError: baseError)
@@ -15530,11 +17850,11 @@ enum UploadSSHPublicKeyOutputError {
     }
 }
 
-extension LimitExceededException {
+extension ConcurrentModificationException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ConcurrentModificationException {
         let reader = baseError.errorBodyReader
-        var value = LimitExceededException()
+        var value = ConcurrentModificationException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -15545,7 +17865,7 @@ extension LimitExceededException {
 
 extension NoSuchEntityException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> NoSuchEntityException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> NoSuchEntityException {
         let reader = baseError.errorBodyReader
         var value = NoSuchEntityException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15556,22 +17876,9 @@ extension NoSuchEntityException {
     }
 }
 
-extension InvalidInputException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidInputException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidInputException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ServiceFailureException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ServiceFailureException {
         let reader = baseError.errorBodyReader
         var value = ServiceFailureException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15582,22 +17889,9 @@ extension ServiceFailureException {
     }
 }
 
-extension UnmodifiableEntityException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnmodifiableEntityException {
-        let reader = baseError.errorBodyReader
-        var value = UnmodifiableEntityException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension EntityAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EntityAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EntityAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = EntityAlreadyExistsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15608,9 +17902,100 @@ extension EntityAlreadyExistsException {
     }
 }
 
+extension InvalidInputException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidInputException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidInputException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension LimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> LimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = LimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MalformedPolicyDocumentException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> MalformedPolicyDocumentException {
+        let reader = baseError.errorBodyReader
+        var value = MalformedPolicyDocumentException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NameConflictException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> NameConflictException {
+        let reader = baseError.errorBodyReader
+        var value = NameConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RoleModifiedException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RoleModifiedException {
+        let reader = baseError.errorBodyReader
+        var value = RoleModifiedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RoleTemplateDisabledException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RoleTemplateDisabledException {
+        let reader = baseError.errorBodyReader
+        var value = RoleTemplateDisabledException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnmodifiableEntityException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnmodifiableEntityException {
+        let reader = baseError.errorBodyReader
+        var value = UnmodifiableEntityException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension PolicyNotAttachableException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> PolicyNotAttachableException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> PolicyNotAttachableException {
         let reader = baseError.errorBodyReader
         var value = PolicyNotAttachableException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15623,7 +18008,7 @@ extension PolicyNotAttachableException {
 
 extension EntityTemporarilyUnmodifiableException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EntityTemporarilyUnmodifiableException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EntityTemporarilyUnmodifiableException {
         let reader = baseError.errorBodyReader
         var value = EntityTemporarilyUnmodifiableException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15634,22 +18019,9 @@ extension EntityTemporarilyUnmodifiableException {
     }
 }
 
-extension PasswordPolicyViolationException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> PasswordPolicyViolationException {
-        let reader = baseError.errorBodyReader
-        var value = PasswordPolicyViolationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidUserTypeException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidUserTypeException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidUserTypeException {
         let reader = baseError.errorBodyReader
         var value = InvalidUserTypeException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15660,11 +18032,11 @@ extension InvalidUserTypeException {
     }
 }
 
-extension ConcurrentModificationException {
+extension PasswordPolicyViolationException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ConcurrentModificationException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> PasswordPolicyViolationException {
         let reader = baseError.errorBodyReader
-        var value = ConcurrentModificationException()
+        var value = PasswordPolicyViolationException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -15675,7 +18047,7 @@ extension ConcurrentModificationException {
 
 extension OpenIdIdpCommunicationErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> OpenIdIdpCommunicationErrorException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> OpenIdIdpCommunicationErrorException {
         let reader = baseError.errorBodyReader
         var value = OpenIdIdpCommunicationErrorException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15686,22 +18058,9 @@ extension OpenIdIdpCommunicationErrorException {
     }
 }
 
-extension MalformedPolicyDocumentException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> MalformedPolicyDocumentException {
-        let reader = baseError.errorBodyReader
-        var value = MalformedPolicyDocumentException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceNotSupportedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ServiceNotSupportedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ServiceNotSupportedException {
         let reader = baseError.errorBodyReader
         var value = ServiceNotSupportedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15714,7 +18073,7 @@ extension ServiceNotSupportedException {
 
 extension DeleteConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DeleteConflictException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DeleteConflictException {
         let reader = baseError.errorBodyReader
         var value = DeleteConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15725,9 +18084,74 @@ extension DeleteConflictException {
     }
 }
 
+extension AccountNotManagementOrDelegatedAdministratorException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AccountNotManagementOrDelegatedAdministratorException {
+        let reader = baseError.errorBodyReader
+        var value = AccountNotManagementOrDelegatedAdministratorException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension OrganizationNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> OrganizationNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = OrganizationNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension OrganizationNotInAllFeaturesModeException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> OrganizationNotInAllFeaturesModeException {
+        let reader = baseError.errorBodyReader
+        var value = OrganizationNotInAllFeaturesModeException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceAccessNotEnabledException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ServiceAccessNotEnabledException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceAccessNotEnabledException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension FeatureDisabledException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> FeatureDisabledException {
+        let reader = baseError.errorBodyReader
+        var value = FeatureDisabledException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidAuthenticationCodeException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidAuthenticationCodeException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidAuthenticationCodeException {
         let reader = baseError.errorBodyReader
         var value = InvalidAuthenticationCodeException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15738,9 +18162,35 @@ extension InvalidAuthenticationCodeException {
     }
 }
 
+extension CallerIsNotManagementAccountException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CallerIsNotManagementAccountException {
+        let reader = baseError.errorBodyReader
+        var value = CallerIsNotManagementAccountException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension FeatureEnabledException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> FeatureEnabledException {
+        let reader = baseError.errorBodyReader
+        var value = FeatureEnabledException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ReportGenerationLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReportGenerationLimitExceededException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReportGenerationLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = ReportGenerationLimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15751,22 +18201,9 @@ extension ReportGenerationLimitExceededException {
     }
 }
 
-extension CredentialReportNotReadyException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CredentialReportNotReadyException {
-        let reader = baseError.errorBodyReader
-        var value = CredentialReportNotReadyException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension CredentialReportExpiredException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CredentialReportExpiredException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CredentialReportExpiredException {
         let reader = baseError.errorBodyReader
         var value = CredentialReportExpiredException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15779,7 +18216,7 @@ extension CredentialReportExpiredException {
 
 extension CredentialReportNotPresentException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CredentialReportNotPresentException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CredentialReportNotPresentException {
         let reader = baseError.errorBodyReader
         var value = CredentialReportNotPresentException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15790,9 +18227,22 @@ extension CredentialReportNotPresentException {
     }
 }
 
+extension CredentialReportNotReadyException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CredentialReportNotReadyException {
+        let reader = baseError.errorBodyReader
+        var value = CredentialReportNotReadyException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnrecognizedPublicKeyEncodingException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnrecognizedPublicKeyEncodingException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnrecognizedPublicKeyEncodingException {
         let reader = baseError.errorBodyReader
         var value = UnrecognizedPublicKeyEncodingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15805,7 +18255,7 @@ extension UnrecognizedPublicKeyEncodingException {
 
 extension PolicyEvaluationException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> PolicyEvaluationException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> PolicyEvaluationException {
         let reader = baseError.errorBodyReader
         var value = PolicyEvaluationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15818,7 +18268,7 @@ extension PolicyEvaluationException {
 
 extension KeyPairMismatchException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> KeyPairMismatchException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> KeyPairMismatchException {
         let reader = baseError.errorBodyReader
         var value = KeyPairMismatchException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15831,7 +18281,7 @@ extension KeyPairMismatchException {
 
 extension MalformedCertificateException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> MalformedCertificateException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> MalformedCertificateException {
         let reader = baseError.errorBodyReader
         var value = MalformedCertificateException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15842,22 +18292,9 @@ extension MalformedCertificateException {
     }
 }
 
-extension InvalidCertificateException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidCertificateException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidCertificateException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension DuplicateCertificateException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateCertificateException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateCertificateException {
         let reader = baseError.errorBodyReader
         var value = DuplicateCertificateException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15868,11 +18305,11 @@ extension DuplicateCertificateException {
     }
 }
 
-extension InvalidPublicKeyException {
+extension InvalidCertificateException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidPublicKeyException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidCertificateException {
         let reader = baseError.errorBodyReader
-        var value = InvalidPublicKeyException()
+        var value = InvalidCertificateException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -15883,13 +18320,41 @@ extension InvalidPublicKeyException {
 
 extension DuplicateSSHPublicKeyException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DuplicateSSHPublicKeyException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DuplicateSSHPublicKeyException {
         let reader = baseError.errorBodyReader
         var value = DuplicateSSHPublicKeyException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidPublicKeyException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidPublicKeyException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidPublicKeyException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension IAMClientTypes.AccessDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AccessDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.AccessDetail()
+        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
+        value.serviceNamespace = try reader["ServiceNamespace"].readIfPresent() ?? ""
+        value.region = try reader["Region"].readIfPresent()
+        value.entityPath = try reader["EntityPath"].readIfPresent()
+        value.lastAuthenticatedTime = try reader["LastAuthenticatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.totalAuthenticatedEntities = try reader["TotalAuthenticatedEntities"].readIfPresent()
         return value
     }
 }
@@ -15908,80 +18373,27 @@ extension IAMClientTypes.AccessKey {
     }
 }
 
-extension IAMClientTypes.Group {
+extension IAMClientTypes.AccessKeyLastUsed {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Group {
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AccessKeyLastUsed {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.Group()
-        value.path = try reader["Path"].readIfPresent() ?? ""
-        value.groupName = try reader["GroupName"].readIfPresent() ?? ""
-        value.groupId = try reader["GroupId"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension IAMClientTypes.InstanceProfile {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.InstanceProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.InstanceProfile()
-        value.path = try reader["Path"].readIfPresent() ?? ""
-        value.instanceProfileName = try reader["InstanceProfileName"].readIfPresent() ?? ""
-        value.instanceProfileId = try reader["InstanceProfileId"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.roles = try reader["Roles"].readListIfPresent(memberReadingClosure: IAMClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.Tag {
-
-    static func write(value: IAMClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IAMClientTypes.Role {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Role {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.Role()
-        value.path = try reader["Path"].readIfPresent() ?? ""
-        value.roleName = try reader["RoleName"].readIfPresent() ?? ""
-        value.roleId = try reader["RoleId"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.assumeRolePolicyDocument = try reader["AssumeRolePolicyDocument"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.maxSessionDuration = try reader["MaxSessionDuration"].readIfPresent()
-        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.roleLastUsed = try reader["RoleLastUsed"].readIfPresent(with: IAMClientTypes.RoleLastUsed.read(from:))
-        return value
-    }
-}
-
-extension IAMClientTypes.RoleLastUsed {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleLastUsed {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.RoleLastUsed()
+        var value = IAMClientTypes.AccessKeyLastUsed()
         value.lastUsedDate = try reader["LastUsedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.region = try reader["Region"].readIfPresent()
+        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
+        value.region = try reader["Region"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.AccessKeyMetadata {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AccessKeyMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.AccessKeyMetadata()
+        value.userName = try reader["UserName"].readIfPresent()
+        value.accessKeyId = try reader["AccessKeyId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -15997,131 +18409,6 @@ extension IAMClientTypes.AttachedPermissionsBoundary {
     }
 }
 
-extension IAMClientTypes.LoginProfile {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.LoginProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.LoginProfile()
-        value.userName = try reader["UserName"].readIfPresent() ?? ""
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.passwordResetRequired = try reader["PasswordResetRequired"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IAMClientTypes.Policy {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Policy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.Policy()
-        value.policyName = try reader["PolicyName"].readIfPresent()
-        value.policyId = try reader["PolicyId"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.path = try reader["Path"].readIfPresent()
-        value.defaultVersionId = try reader["DefaultVersionId"].readIfPresent()
-        value.attachmentCount = try reader["AttachmentCount"].readIfPresent()
-        value.permissionsBoundaryUsageCount = try reader["PermissionsBoundaryUsageCount"].readIfPresent()
-        value.isAttachable = try reader["IsAttachable"].readIfPresent() ?? false
-        value.description = try reader["Description"].readIfPresent()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.PolicyVersion {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyVersion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PolicyVersion()
-        value.document = try reader["Document"].readIfPresent()
-        value.versionId = try reader["VersionId"].readIfPresent()
-        value.isDefaultVersion = try reader["IsDefaultVersion"].readIfPresent() ?? false
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IAMClientTypes.ServiceSpecificCredential {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ServiceSpecificCredential {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.ServiceSpecificCredential()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
-        value.serviceUserName = try reader["ServiceUserName"].readIfPresent() ?? ""
-        value.servicePassword = try reader["ServicePassword"].readIfPresent() ?? ""
-        value.serviceSpecificCredentialId = try reader["ServiceSpecificCredentialId"].readIfPresent() ?? ""
-        value.userName = try reader["UserName"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension IAMClientTypes.User {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.User {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.User()
-        value.path = try reader["Path"].readIfPresent() ?? ""
-        value.userName = try reader["UserName"].readIfPresent() ?? ""
-        value.userId = try reader["UserId"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.passwordLastUsed = try reader["PasswordLastUsed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.VirtualMFADevice {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.VirtualMFADevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.VirtualMFADevice()
-        value.serialNumber = try reader["SerialNumber"].readIfPresent() ?? ""
-        value.base32StringSeed = try reader["Base32StringSeed"].readIfPresent()
-        value.qrCodePNG = try reader["QRCodePNG"].readIfPresent()
-        value.user = try reader["User"].readIfPresent(with: IAMClientTypes.User.read(from:))
-        value.enableDate = try reader["EnableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.AccessKeyLastUsed {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AccessKeyLastUsed {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.AccessKeyLastUsed()
-        value.lastUsedDate = try reader["LastUsedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
-        value.region = try reader["Region"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension IAMClientTypes.UserDetail {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.UserDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.UserDetail()
-        value.path = try reader["Path"].readIfPresent()
-        value.userName = try reader["UserName"].readIfPresent()
-        value.userId = try reader["UserId"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.userPolicyList = try reader["UserPolicyList"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.groupList = try reader["GroupList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attachedManagedPolicies = try reader["AttachedManagedPolicies"].readListIfPresent(memberReadingClosure: IAMClientTypes.AttachedPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension IAMClientTypes.AttachedPolicy {
 
     static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AttachedPolicy {
@@ -16133,13 +18420,137 @@ extension IAMClientTypes.AttachedPolicy {
     }
 }
 
-extension IAMClientTypes.PolicyDetail {
+extension IAMClientTypes.ContextEntry {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyDetail {
+    static func write(value: IAMClientTypes.ContextEntry?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ContextKeyName"].write(value.contextKeyName)
+        try writer["ContextKeyType"].write(value.contextKeyType)
+        try writer["ContextKeyValues"].writeList(value.contextKeyValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IAMClientTypes.DelegationPermission {
+
+    static func write(value: IAMClientTypes.DelegationPermission?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Parameters"].writeList(value.parameters, memberWritingClosure: IAMClientTypes.PolicyParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PolicyTemplateArn"].write(value.policyTemplateArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.DelegationPermission {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PolicyDetail()
-        value.policyName = try reader["PolicyName"].readIfPresent()
-        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        var value = IAMClientTypes.DelegationPermission()
+        value.policyTemplateArn = try reader["PolicyTemplateArn"].readIfPresent()
+        value.parameters = try reader["Parameters"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.DelegationRequest {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.DelegationRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.DelegationRequest()
+        value.delegationRequestId = try reader["DelegationRequestId"].readIfPresent()
+        value.ownerAccountId = try reader["OwnerAccountId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.requestMessage = try reader["RequestMessage"].readIfPresent()
+        value.permissions = try reader["Permissions"].readIfPresent(with: IAMClientTypes.DelegationPermission.read(from:))
+        value.permissionPolicy = try reader["PermissionPolicy"].readIfPresent()
+        value.rolePermissionRestrictionArns = try reader["RolePermissionRestrictionArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ownerId = try reader["OwnerId"].readIfPresent()
+        value.approverId = try reader["ApproverId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.expirationTime = try reader["ExpirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.requestorId = try reader["RequestorId"].readIfPresent()
+        value.requestorName = try reader["RequestorName"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.sessionDuration = try reader["SessionDuration"].readIfPresent()
+        value.redirectUrl = try reader["RedirectUrl"].readIfPresent()
+        value.notes = try reader["Notes"].readIfPresent()
+        value.rejectionReason = try reader["RejectionReason"].readIfPresent()
+        value.onlySendByOwner = try reader["OnlySendByOwner"].readIfPresent() ?? false
+        value.updatedTime = try reader["UpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.DeletionTaskFailureReasonType {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.DeletionTaskFailureReasonType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.DeletionTaskFailureReasonType()
+        value.reason = try reader["Reason"].readIfPresent()
+        value.roleUsageList = try reader["RoleUsageList"].readListIfPresent(memberReadingClosure: IAMClientTypes.RoleUsageType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.EntityDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.EntityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.EntityDetails()
+        value.entityInfo = try reader["EntityInfo"].readIfPresent(with: IAMClientTypes.EntityInfo.read(from:))
+        value.lastAuthenticated = try reader["LastAuthenticated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.EntityInfo {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.EntityInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.EntityInfo()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.path = try reader["Path"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.ErrorDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.ErrorDetails()
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        value.code = try reader["Code"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.EvaluationResult {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.EvaluationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.EvaluationResult()
+        value.evalActionName = try reader["EvalActionName"].readIfPresent() ?? ""
+        value.evalResourceName = try reader["EvalResourceName"].readIfPresent()
+        value.evalDecision = try reader["EvalDecision"].readIfPresent() ?? .sdkUnknown("")
+        value.matchedStatements = try reader["MatchedStatements"].readListIfPresent(memberReadingClosure: IAMClientTypes.Statement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.missingContextValues = try reader["MissingContextValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationsDecisionDetail = try reader["OrganizationsDecisionDetail"].readIfPresent(with: IAMClientTypes.OrganizationsDecisionDetail.read(from:))
+        value.permissionsBoundaryDecisionDetail = try reader["PermissionsBoundaryDecisionDetail"].readIfPresent(with: IAMClientTypes.PermissionsBoundaryDecisionDetail.read(from:))
+        value.evalDecisionDetails = try reader["EvalDecisionDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.PolicyEvaluationDecisionType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.resourceSpecificResults = try reader["ResourceSpecificResults"].readListIfPresent(memberReadingClosure: IAMClientTypes.ResourceSpecificResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.Group {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Group {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.Group()
+        value.path = try reader["Path"].readIfPresent() ?? ""
+        value.groupName = try reader["GroupName"].readIfPresent() ?? ""
+        value.groupId = try reader["GroupId"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -16160,23 +18571,62 @@ extension IAMClientTypes.GroupDetail {
     }
 }
 
-extension IAMClientTypes.RoleDetail {
+extension IAMClientTypes.InlinePolicy {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleDetail {
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.InlinePolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.RoleDetail()
-        value.path = try reader["Path"].readIfPresent()
-        value.roleName = try reader["RoleName"].readIfPresent()
-        value.roleId = try reader["RoleId"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.assumeRolePolicyDocument = try reader["AssumeRolePolicyDocument"].readIfPresent()
-        value.instanceProfileList = try reader["InstanceProfileList"].readListIfPresent(memberReadingClosure: IAMClientTypes.InstanceProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.rolePolicyList = try reader["RolePolicyList"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attachedManagedPolicies = try reader["AttachedManagedPolicies"].readListIfPresent(memberReadingClosure: IAMClientTypes.AttachedPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
+        var value = IAMClientTypes.InlinePolicy()
+        value.policyName = try reader["PolicyName"].readIfPresent() ?? ""
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.InlinePolicyIdentifierType {
+
+    static func write(value: IAMClientTypes.InlinePolicyIdentifierType?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AttachmentName"].write(value.attachmentName)
+        try writer["AttachmentType"].write(value.attachmentType)
+        try writer["PolicyName"].write(value.policyName)
+    }
+}
+
+extension IAMClientTypes.InstanceProfile {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.InstanceProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.InstanceProfile()
+        value.path = try reader["Path"].readIfPresent() ?? ""
+        value.instanceProfileName = try reader["InstanceProfileName"].readIfPresent() ?? ""
+        value.instanceProfileId = try reader["InstanceProfileId"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.roles = try reader["Roles"].readListIfPresent(memberReadingClosure: IAMClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.roleLastUsed = try reader["RoleLastUsed"].readIfPresent(with: IAMClientTypes.RoleLastUsed.read(from:))
+        return value
+    }
+}
+
+extension IAMClientTypes.ListPoliciesGrantingServiceAccessEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ListPoliciesGrantingServiceAccessEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.ListPoliciesGrantingServiceAccessEntry()
+        value.serviceNamespace = try reader["ServiceNamespace"].readIfPresent()
+        value.policies = try reader["Policies"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyGrantingServiceAccess.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.LoginProfile {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.LoginProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.LoginProfile()
+        value.userName = try reader["UserName"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.passwordResetRequired = try reader["PasswordResetRequired"].readIfPresent() ?? false
         return value
     }
 }
@@ -16202,6 +18652,62 @@ extension IAMClientTypes.ManagedPolicyDetail {
     }
 }
 
+extension IAMClientTypes.MFADevice {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.MFADevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.MFADevice()
+        value.userName = try reader["UserName"].readIfPresent() ?? ""
+        value.serialNumber = try reader["SerialNumber"].readIfPresent() ?? ""
+        value.enableDate = try reader["EnableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension IAMClientTypes.OpenIDConnectProviderListEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.OpenIDConnectProviderListEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.OpenIDConnectProviderListEntry()
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.OrderedOrganizationPolicyType {
+
+    static func write(value: IAMClientTypes.OrderedOrganizationPolicyType?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ServiceControlPolicyInputList"].writeList(value.serviceControlPolicyInputList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IAMClientTypes.OrganizationsDecisionDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.OrganizationsDecisionDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.OrganizationsDecisionDetail()
+        value.allowedByOrganizations = try reader["AllowedByOrganizations"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension IAMClientTypes.ParameterDefinition {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ParameterDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.ParameterDefinition()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.subType = try reader["SubType"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.isRequired = try reader["IsRequired"].readIfPresent() ?? false
+        value.defaultValue = try reader["DefaultValue"].readIfPresent()
+        value.immutable = try reader["Immutable"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension IAMClientTypes.PasswordPolicy {
 
     static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PasswordPolicy {
@@ -16221,28 +18727,293 @@ extension IAMClientTypes.PasswordPolicy {
     }
 }
 
-extension IAMClientTypes.AccessDetail {
+extension IAMClientTypes.PermissionsBoundaryDecisionDetail {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AccessDetail {
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PermissionsBoundaryDecisionDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.AccessDetail()
-        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
-        value.serviceNamespace = try reader["ServiceNamespace"].readIfPresent() ?? ""
-        value.region = try reader["Region"].readIfPresent()
-        value.entityPath = try reader["EntityPath"].readIfPresent()
-        value.lastAuthenticatedTime = try reader["LastAuthenticatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.totalAuthenticatedEntities = try reader["TotalAuthenticatedEntities"].readIfPresent()
+        var value = IAMClientTypes.PermissionsBoundaryDecisionDetail()
+        value.allowedByPermissionsBoundary = try reader["AllowedByPermissionsBoundary"].readIfPresent() ?? false
         return value
     }
 }
 
-extension IAMClientTypes.ErrorDetails {
+extension IAMClientTypes.Policy {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ErrorDetails {
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Policy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.ErrorDetails()
-        value.message = try reader["Message"].readIfPresent() ?? ""
-        value.code = try reader["Code"].readIfPresent() ?? ""
+        var value = IAMClientTypes.Policy()
+        value.policyName = try reader["PolicyName"].readIfPresent()
+        value.policyId = try reader["PolicyId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.path = try reader["Path"].readIfPresent()
+        value.defaultVersionId = try reader["DefaultVersionId"].readIfPresent()
+        value.attachmentCount = try reader["AttachmentCount"].readIfPresent()
+        value.permissionsBoundaryUsageCount = try reader["PermissionsBoundaryUsageCount"].readIfPresent()
+        value.isAttachable = try reader["IsAttachable"].readIfPresent() ?? false
+        value.description = try reader["Description"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyDetail()
+        value.policyName = try reader["PolicyName"].readIfPresent()
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyGrantingServiceAccess {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyGrantingServiceAccess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyGrantingServiceAccess()
+        value.policyName = try reader["PolicyName"].readIfPresent() ?? ""
+        value.policyType = try reader["PolicyType"].readIfPresent() ?? .sdkUnknown("")
+        value.policyArn = try reader["PolicyArn"].readIfPresent()
+        value.entityType = try reader["EntityType"].readIfPresent()
+        value.entityName = try reader["EntityName"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyGroup {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyGroup()
+        value.groupName = try reader["GroupName"].readIfPresent()
+        value.groupId = try reader["GroupId"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyIdentifier {
+
+    static func write(value: IAMClientTypes.PolicyIdentifier?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .inlinepolicyidentifier(inlinepolicyidentifier):
+                try writer["InlinePolicyIdentifier"].write(inlinepolicyidentifier, with: IAMClientTypes.InlinePolicyIdentifierType.write(value:to:))
+            case let .policyarn(policyarn):
+                try writer["PolicyArn"].write(policyarn)
+            case let .policytype(policytype):
+                try writer["PolicyType"].write(policytype)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension IAMClientTypes.PolicyParameter {
+
+    static func write(value: IAMClientTypes.PolicyParameter?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Type"].write(value.type)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyParameter()
+        value.name = try reader["Name"].readIfPresent()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyRole {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyRole {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyRole()
+        value.roleName = try reader["RoleName"].readIfPresent()
+        value.roleId = try reader["RoleId"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyUser {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyUser()
+        value.userName = try reader["UserName"].readIfPresent()
+        value.userId = try reader["UserId"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.PolicyVersion {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.PolicyVersion()
+        value.document = try reader["Document"].readIfPresent()
+        value.versionId = try reader["VersionId"].readIfPresent()
+        value.isDefaultVersion = try reader["IsDefaultVersion"].readIfPresent() ?? false
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.Position {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Position {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.Position()
+        value.line = try reader["Line"].readIfPresent() ?? 0
+        value.column = try reader["Column"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IAMClientTypes.ReplacementValueEntry {
+
+    static func write(value: IAMClientTypes.ReplacementValueEntry?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension IAMClientTypes.ResourceSpecificResult {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ResourceSpecificResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.ResourceSpecificResult()
+        value.evalResourceName = try reader["EvalResourceName"].readIfPresent() ?? ""
+        value.evalResourceDecision = try reader["EvalResourceDecision"].readIfPresent() ?? .sdkUnknown("")
+        value.matchedStatements = try reader["MatchedStatements"].readListIfPresent(memberReadingClosure: IAMClientTypes.Statement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.missingContextValues = try reader["MissingContextValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.evalDecisionDetails = try reader["EvalDecisionDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.PolicyEvaluationDecisionType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.permissionsBoundaryDecisionDetail = try reader["PermissionsBoundaryDecisionDetail"].readIfPresent(with: IAMClientTypes.PermissionsBoundaryDecisionDetail.read(from:))
+        return value
+    }
+}
+
+extension IAMClientTypes.Role {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Role {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.Role()
+        value.path = try reader["Path"].readIfPresent() ?? ""
+        value.roleName = try reader["RoleName"].readIfPresent() ?? ""
+        value.roleId = try reader["RoleId"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.assumeRolePolicyDocument = try reader["AssumeRolePolicyDocument"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.maxSessionDuration = try reader["MaxSessionDuration"].readIfPresent()
+        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.roleLastUsed = try reader["RoleLastUsed"].readIfPresent(with: IAMClientTypes.RoleLastUsed.read(from:))
+        value.sourceRoleTemplate = try reader["SourceRoleTemplate"].readIfPresent(with: IAMClientTypes.SourceRoleTemplate.read(from:))
+        return value
+    }
+}
+
+extension IAMClientTypes.RoleDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.RoleDetail()
+        value.path = try reader["Path"].readIfPresent()
+        value.roleName = try reader["RoleName"].readIfPresent()
+        value.roleId = try reader["RoleId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.assumeRolePolicyDocument = try reader["AssumeRolePolicyDocument"].readIfPresent()
+        value.instanceProfileList = try reader["InstanceProfileList"].readListIfPresent(memberReadingClosure: IAMClientTypes.InstanceProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.rolePolicyList = try reader["RolePolicyList"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachedManagedPolicies = try reader["AttachedManagedPolicies"].readListIfPresent(memberReadingClosure: IAMClientTypes.AttachedPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.roleLastUsed = try reader["RoleLastUsed"].readIfPresent(with: IAMClientTypes.RoleLastUsed.read(from:))
+        return value
+    }
+}
+
+extension IAMClientTypes.RoleLastUsed {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleLastUsed {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.RoleLastUsed()
+        value.lastUsedDate = try reader["LastUsedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.region = try reader["Region"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.RoleTemplateVersion {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleTemplateVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.RoleTemplateVersion()
+        value.templateArn = try reader["TemplateArn"].readIfPresent()
+        value.templateName = try reader["TemplateName"].readIfPresent()
+        value.templateVersionId = try reader["TemplateVersionId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.majorVersion = try reader["MajorVersion"].readIfPresent()
+        value.defaultMinorVersion = try reader["DefaultMinorVersion"].readIfPresent()
+        value.managedByType = try reader["ManagedByType"].readIfPresent()
+        value.managedByValue = try reader["ManagedByValue"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.minorVersion = try reader["MinorVersion"].readIfPresent()
+        value.roleNamePattern = try reader["RoleNamePattern"].readIfPresent()
+        value.rolePathPattern = try reader["RolePathPattern"].readIfPresent()
+        value.roleDescriptionPattern = try reader["RoleDescriptionPattern"].readIfPresent()
+        value.assumeRolePolicyDocumentTemplate = try reader["AssumeRolePolicyDocumentTemplate"].readIfPresent()
+        value.inlinePolicyTemplates = try reader["InlinePolicyTemplates"].readListIfPresent(memberReadingClosure: IAMClientTypes.InlinePolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managedPolicyArns = try reader["ManagedPolicyArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.permissionBoundaryArn = try reader["PermissionBoundaryArn"].readIfPresent()
+        value.parametersDefinition = try reader["ParametersDefinition"].readListIfPresent(memberReadingClosure: IAMClientTypes.ParameterDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.roleTagsTemplate = try reader["RoleTagsTemplate"].readListIfPresent(memberReadingClosure: IAMClientTypes.TagTemplate.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.maxSessionDuration = try reader["MaxSessionDuration"].readIfPresent()
+        value.versionEnabled = try reader["VersionEnabled"].readIfPresent() ?? false
+        value.createTimestamp = try reader["CreateTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updateTimestamp = try reader["UpdateTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.RoleUsageType {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleUsageType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.RoleUsageType()
+        value.region = try reader["Region"].readIfPresent()
+        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.SAMLPrivateKey {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SAMLPrivateKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.SAMLPrivateKey()
+        value.keyId = try reader["KeyId"].readIfPresent()
+        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension IAMClientTypes.SAMLProviderListEntry {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SAMLProviderListEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.SAMLProviderListEntry()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.validUntil = try reader["ValidUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -16291,182 +19062,21 @@ extension IAMClientTypes.ServiceLastAccessed {
     }
 }
 
-extension IAMClientTypes.TrackedActionLastAccessed {
+extension IAMClientTypes.ServiceSpecificCredential {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.TrackedActionLastAccessed {
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ServiceSpecificCredential {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.TrackedActionLastAccessed()
-        value.actionName = try reader["ActionName"].readIfPresent()
-        value.lastAccessedEntity = try reader["LastAccessedEntity"].readIfPresent()
-        value.lastAccessedTime = try reader["LastAccessedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.lastAccessedRegion = try reader["LastAccessedRegion"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.EntityDetails {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.EntityDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.EntityDetails()
-        value.entityInfo = try reader["EntityInfo"].readIfPresent(with: IAMClientTypes.EntityInfo.read(from:))
-        value.lastAuthenticated = try reader["LastAuthenticated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IAMClientTypes.EntityInfo {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.EntityInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.EntityInfo()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.path = try reader["Path"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.DeletionTaskFailureReasonType {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.DeletionTaskFailureReasonType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.DeletionTaskFailureReasonType()
-        value.reason = try reader["Reason"].readIfPresent()
-        value.roleUsageList = try reader["RoleUsageList"].readListIfPresent(memberReadingClosure: IAMClientTypes.RoleUsageType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.RoleUsageType {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.RoleUsageType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.RoleUsageType()
-        value.region = try reader["Region"].readIfPresent()
-        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.SSHPublicKey {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SSHPublicKey {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.SSHPublicKey()
+        var value = IAMClientTypes.ServiceSpecificCredential()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.expirationDate = try reader["ExpirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
+        value.serviceUserName = try reader["ServiceUserName"].readIfPresent() ?? ""
+        value.servicePassword = try reader["ServicePassword"].readIfPresent() ?? ""
+        value.serviceCredentialAlias = try reader["ServiceCredentialAlias"].readIfPresent()
+        value.serviceCredentialSecret = try reader["ServiceCredentialSecret"].readIfPresent()
+        value.serviceSpecificCredentialId = try reader["ServiceSpecificCredentialId"].readIfPresent() ?? ""
         value.userName = try reader["UserName"].readIfPresent() ?? ""
-        value.sshPublicKeyId = try reader["SSHPublicKeyId"].readIfPresent() ?? ""
-        value.fingerprint = try reader["Fingerprint"].readIfPresent() ?? ""
-        value.sshPublicKeyBody = try reader["SSHPublicKeyBody"].readIfPresent() ?? ""
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.uploadDate = try reader["UploadDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IAMClientTypes.AccessKeyMetadata {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.AccessKeyMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.AccessKeyMetadata()
-        value.userName = try reader["UserName"].readIfPresent()
-        value.accessKeyId = try reader["AccessKeyId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension IAMClientTypes.PolicyGroup {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PolicyGroup()
-        value.groupName = try reader["GroupName"].readIfPresent()
-        value.groupId = try reader["GroupId"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.PolicyUser {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyUser {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PolicyUser()
-        value.userName = try reader["UserName"].readIfPresent()
-        value.userId = try reader["UserId"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.PolicyRole {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyRole {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PolicyRole()
-        value.roleName = try reader["RoleName"].readIfPresent()
-        value.roleId = try reader["RoleId"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.MFADevice {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.MFADevice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.MFADevice()
-        value.userName = try reader["UserName"].readIfPresent() ?? ""
-        value.serialNumber = try reader["SerialNumber"].readIfPresent() ?? ""
-        value.enableDate = try reader["EnableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension IAMClientTypes.OpenIDConnectProviderListEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.OpenIDConnectProviderListEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.OpenIDConnectProviderListEntry()
-        value.arn = try reader["Arn"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.ListPoliciesGrantingServiceAccessEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ListPoliciesGrantingServiceAccessEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.ListPoliciesGrantingServiceAccessEntry()
-        value.serviceNamespace = try reader["ServiceNamespace"].readIfPresent()
-        value.policies = try reader["Policies"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyGrantingServiceAccess.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.PolicyGrantingServiceAccess {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PolicyGrantingServiceAccess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PolicyGrantingServiceAccess()
-        value.policyName = try reader["PolicyName"].readIfPresent() ?? ""
-        value.policyType = try reader["PolicyType"].readIfPresent() ?? .sdkUnknown("")
-        value.policyArn = try reader["PolicyArn"].readIfPresent()
-        value.entityType = try reader["EntityType"].readIfPresent()
-        value.entityName = try reader["EntityName"].readIfPresent()
-        return value
-    }
-}
-
-extension IAMClientTypes.SAMLProviderListEntry {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SAMLProviderListEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.SAMLProviderListEntry()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.validUntil = try reader["ValidUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -16479,7 +19089,9 @@ extension IAMClientTypes.ServiceSpecificCredentialMetadata {
         value.userName = try reader["UserName"].readIfPresent() ?? ""
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         value.serviceUserName = try reader["ServiceUserName"].readIfPresent() ?? ""
+        value.serviceCredentialAlias = try reader["ServiceCredentialAlias"].readIfPresent()
         value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.expirationDate = try reader["ExpirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.serviceSpecificCredentialId = try reader["ServiceSpecificCredentialId"].readIfPresent() ?? ""
         value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
         return value
@@ -16500,6 +19112,32 @@ extension IAMClientTypes.SigningCertificate {
     }
 }
 
+extension IAMClientTypes.SourceRoleTemplate {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SourceRoleTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.SourceRoleTemplate()
+        value.templateArn = try reader["TemplateArn"].readIfPresent() ?? ""
+        value.templateMinorVersion = try reader["TemplateMinorVersion"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension IAMClientTypes.SSHPublicKey {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SSHPublicKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.SSHPublicKey()
+        value.userName = try reader["UserName"].readIfPresent() ?? ""
+        value.sshPublicKeyId = try reader["SSHPublicKeyId"].readIfPresent() ?? ""
+        value.fingerprint = try reader["Fingerprint"].readIfPresent() ?? ""
+        value.sshPublicKeyBody = try reader["SSHPublicKeyBody"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.uploadDate = try reader["UploadDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension IAMClientTypes.SSHPublicKeyMetadata {
 
     static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.SSHPublicKeyMetadata {
@@ -16509,49 +19147,6 @@ extension IAMClientTypes.SSHPublicKeyMetadata {
         value.sshPublicKeyId = try reader["SSHPublicKeyId"].readIfPresent() ?? ""
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         value.uploadDate = try reader["UploadDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension IAMClientTypes.EvaluationResult {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.EvaluationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.EvaluationResult()
-        value.evalActionName = try reader["EvalActionName"].readIfPresent() ?? ""
-        value.evalResourceName = try reader["EvalResourceName"].readIfPresent()
-        value.evalDecision = try reader["EvalDecision"].readIfPresent() ?? .sdkUnknown("")
-        value.matchedStatements = try reader["MatchedStatements"].readListIfPresent(memberReadingClosure: IAMClientTypes.Statement.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.missingContextValues = try reader["MissingContextValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.organizationsDecisionDetail = try reader["OrganizationsDecisionDetail"].readIfPresent(with: IAMClientTypes.OrganizationsDecisionDetail.read(from:))
-        value.permissionsBoundaryDecisionDetail = try reader["PermissionsBoundaryDecisionDetail"].readIfPresent(with: IAMClientTypes.PermissionsBoundaryDecisionDetail.read(from:))
-        value.evalDecisionDetails = try reader["EvalDecisionDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.PolicyEvaluationDecisionType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.resourceSpecificResults = try reader["ResourceSpecificResults"].readListIfPresent(memberReadingClosure: IAMClientTypes.ResourceSpecificResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension IAMClientTypes.ResourceSpecificResult {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.ResourceSpecificResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.ResourceSpecificResult()
-        value.evalResourceName = try reader["EvalResourceName"].readIfPresent() ?? ""
-        value.evalResourceDecision = try reader["EvalResourceDecision"].readIfPresent() ?? .sdkUnknown("")
-        value.matchedStatements = try reader["MatchedStatements"].readListIfPresent(memberReadingClosure: IAMClientTypes.Statement.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.missingContextValues = try reader["MissingContextValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.evalDecisionDetails = try reader["EvalDecisionDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<IAMClientTypes.PolicyEvaluationDecisionType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.permissionsBoundaryDecisionDetail = try reader["PermissionsBoundaryDecisionDetail"].readIfPresent(with: IAMClientTypes.PermissionsBoundaryDecisionDetail.read(from:))
-        return value
-    }
-}
-
-extension IAMClientTypes.PermissionsBoundaryDecisionDetail {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.PermissionsBoundaryDecisionDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.PermissionsBoundaryDecisionDetail()
-        value.allowedByPermissionsBoundary = try reader["AllowedByPermissionsBoundary"].readIfPresent() ?? false
         return value
     }
 }
@@ -16569,34 +19164,95 @@ extension IAMClientTypes.Statement {
     }
 }
 
-extension IAMClientTypes.Position {
+extension IAMClientTypes.Tag {
 
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Position {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.Position()
-        value.line = try reader["Line"].readIfPresent() ?? 0
-        value.column = try reader["Column"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension IAMClientTypes.OrganizationsDecisionDetail {
-
-    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.OrganizationsDecisionDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = IAMClientTypes.OrganizationsDecisionDetail()
-        value.allowedByOrganizations = try reader["AllowedByOrganizations"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension IAMClientTypes.ContextEntry {
-
-    static func write(value: IAMClientTypes.ContextEntry?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: IAMClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["ContextKeyName"].write(value.contextKeyName)
-        try writer["ContextKeyType"].write(value.contextKeyType)
-        try writer["ContextKeyValues"].writeList(value.contextKeyValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.TagTemplate {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.TagTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.TagTemplate()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension IAMClientTypes.TrackedActionLastAccessed {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.TrackedActionLastAccessed {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.TrackedActionLastAccessed()
+        value.actionName = try reader["ActionName"].readIfPresent()
+        value.lastAccessedEntity = try reader["LastAccessedEntity"].readIfPresent()
+        value.lastAccessedTime = try reader["LastAccessedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastAccessedRegion = try reader["LastAccessedRegion"].readIfPresent()
+        return value
+    }
+}
+
+extension IAMClientTypes.User {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.User {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.User()
+        value.path = try reader["Path"].readIfPresent() ?? ""
+        value.userName = try reader["UserName"].readIfPresent() ?? ""
+        value.userId = try reader["UserId"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.passwordLastUsed = try reader["PasswordLastUsed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.UserDetail {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.UserDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.UserDetail()
+        value.path = try reader["Path"].readIfPresent()
+        value.userName = try reader["UserName"].readIfPresent()
+        value.userId = try reader["UserId"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.userPolicyList = try reader["UserPolicyList"].readListIfPresent(memberReadingClosure: IAMClientTypes.PolicyDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groupList = try reader["GroupList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachedManagedPolicies = try reader["AttachedManagedPolicies"].readListIfPresent(memberReadingClosure: IAMClientTypes.AttachedPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.permissionsBoundary = try reader["PermissionsBoundary"].readIfPresent(with: IAMClientTypes.AttachedPermissionsBoundary.read(from:))
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension IAMClientTypes.VirtualMFADevice {
+
+    static func read(from reader: SmithyXML.Reader) throws -> IAMClientTypes.VirtualMFADevice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = IAMClientTypes.VirtualMFADevice()
+        value.serialNumber = try reader["SerialNumber"].readIfPresent() ?? ""
+        value.base32StringSeed = try reader["Base32StringSeed"].readIfPresent()
+        value.qrCodePNG = try reader["QRCodePNG"].readIfPresent()
+        value.user = try reader["User"].readIfPresent(with: IAMClientTypes.User.read(from:))
+        value.enableDate = try reader["EnableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: IAMClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

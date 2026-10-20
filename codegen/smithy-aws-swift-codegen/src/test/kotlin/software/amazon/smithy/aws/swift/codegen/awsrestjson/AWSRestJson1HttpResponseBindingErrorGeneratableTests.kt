@@ -12,10 +12,11 @@ class AWSRestJson1HttpResponseBindingErrorGeneratableTests {
     @Test
     fun `001 GreetingWithErrorsOutputError+HttpResponseErrorBinding`() {
         val context = setupTests("awsrestjson1/restjson-error.smithy", "aws.protocoltests.restjson1#RestJson1")
-        val contents = TestUtils.getFileContents(
-            context.manifest,
-            "Sources/Example/models/GreetingWithErrorsOutputError+HttpResponseErrorBinding.swift"
-        )
+        val contents =
+            TestUtils.getFileContents(
+                context.manifest,
+                "Example/Sources/Example/models/GreetingWithErrorsOutputError+HttpResponseErrorBinding.swift",
+            )
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
 enum GreetingWithErrorsOutputError {
@@ -23,7 +24,7 @@ enum GreetingWithErrorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -40,13 +41,14 @@ enum GreetingWithErrorsOutputError {
     @Test
     fun `002 AWSJson+ServiceErrorHelperMethod AWSHttpServiceError`() {
         val context = setupTests("awsrestjson1/restjson-error.smithy", "aws.protocoltests.restjson1#RestJson1")
-        val contents = TestUtils.getFileContents(
-            context.manifest,
-            "Sources/Example/models/RestJson1+HTTPServiceError.swift"
-        )
+        val contents =
+            TestUtils.getFileContents(
+                context.manifest,
+                "Example/Sources/Example/models/RestJson1+HTTPServiceError.swift",
+            )
         contents.shouldSyntacticSanityCheck()
         val expectedContents = """
-func httpServiceError(baseError: AWSClientRuntime.RestJSONError) throws -> Swift.Error? {
+func httpServiceError(baseError: ClientRuntime.RestJSONError) throws -> Swift.Error? {
     switch baseError.code {
         case "ExampleServiceError": return try ExampleServiceError.makeError(baseError: baseError)
         default: return nil
@@ -56,7 +58,10 @@ func httpServiceError(baseError: AWSClientRuntime.RestJSONError) throws -> Swift
         contents.shouldContainOnlyOnce(expectedContents)
     }
 
-    private fun setupTests(smithyFile: String, serviceShapeId: String): TestContext {
+    private fun setupTests(
+        smithyFile: String,
+        serviceShapeId: String,
+    ): TestContext {
         val context = TestUtils.executeDirectedCodegen(smithyFile, serviceShapeId, RestJson1Trait.ID)
 
         AWSRestJson1ProtocolGenerator().run {

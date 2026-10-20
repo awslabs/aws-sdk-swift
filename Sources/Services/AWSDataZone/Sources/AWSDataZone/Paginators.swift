@@ -12,6 +12,72 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension DataZoneClient {
+    /// Paginate over `[ListAccountPoolsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAccountPoolsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAccountPoolsOutput`
+    public func listAccountPoolsPaginated(input: ListAccountPoolsInput) -> ClientRuntime.PaginatorSequence<ListAccountPoolsInput, ListAccountPoolsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAccountPoolsInput, ListAccountPoolsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAccountPools(input:))
+    }
+}
+
+extension ListAccountPoolsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAccountPoolsInput {
+        return ListAccountPoolsInput(
+            domainIdentifier: self.domainIdentifier,
+            maxResults: self.maxResults,
+            name: self.name,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAccountPoolsInput, OperationStackOutput == ListAccountPoolsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAccountPoolsPaginated`
+    /// to access the nested member `[DataZoneClientTypes.AccountPoolSummary]`
+    /// - Returns: `[DataZoneClientTypes.AccountPoolSummary]`
+    public func items() async throws -> [DataZoneClientTypes.AccountPoolSummary] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
+    /// Paginate over `[ListAccountsInAccountPoolOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAccountsInAccountPoolInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAccountsInAccountPoolOutput`
+    public func listAccountsInAccountPoolPaginated(input: ListAccountsInAccountPoolInput) -> ClientRuntime.PaginatorSequence<ListAccountsInAccountPoolInput, ListAccountsInAccountPoolOutput> {
+        return ClientRuntime.PaginatorSequence<ListAccountsInAccountPoolInput, ListAccountsInAccountPoolOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAccountsInAccountPool(input:))
+    }
+}
+
+extension ListAccountsInAccountPoolInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAccountsInAccountPoolInput {
+        return ListAccountsInAccountPoolInput(
+            domainIdentifier: self.domainIdentifier,
+            identifier: self.identifier,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAccountsInAccountPoolInput, OperationStackOutput == ListAccountsInAccountPoolOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAccountsInAccountPoolPaginated`
+    /// to access the nested member `[DataZoneClientTypes.AccountInfo]`
+    /// - Returns: `[DataZoneClientTypes.AccountInfo]`
+    public func items() async throws -> [DataZoneClientTypes.AccountInfo] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
     /// Paginate over `[ListAssetFiltersOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -73,6 +139,44 @@ extension PaginatorSequence where OperationStackInput == ListAssetRevisionsInput
     /// to access the nested member `[DataZoneClientTypes.AssetRevision]`
     /// - Returns: `[DataZoneClientTypes.AssetRevision]`
     public func items() async throws -> [DataZoneClientTypes.AssetRevision] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
+    /// Paginate over `[ListConnectionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListConnectionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListConnectionsOutput`
+    public func listConnectionsPaginated(input: ListConnectionsInput) -> ClientRuntime.PaginatorSequence<ListConnectionsInput, ListConnectionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListConnectionsInput, ListConnectionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listConnections(input:))
+    }
+}
+
+extension ListConnectionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListConnectionsInput {
+        return ListConnectionsInput(
+            domainIdentifier: self.domainIdentifier,
+            environmentIdentifier: self.environmentIdentifier,
+            maxResults: self.maxResults,
+            name: self.name,
+            nextToken: token,
+            projectIdentifier: self.projectIdentifier,
+            scope: self.scope,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            type: self.type
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListConnectionsInput, OperationStackOutput == ListConnectionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listConnectionsPaginated`
+    /// to access the nested member `[DataZoneClientTypes.ConnectionSummary]`
+    /// - Returns: `[DataZoneClientTypes.ConnectionSummary]`
+    public func items() async throws -> [DataZoneClientTypes.ConnectionSummary] {
         return try await self.asyncCompactMap { item in item.items }
     }
 }
@@ -315,6 +419,75 @@ extension PaginatorSequence where OperationStackInput == ListEnvironmentsInput, 
     }
 }
 extension DataZoneClient {
+    /// Paginate over `[ListJobRunsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListJobRunsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListJobRunsOutput`
+    public func listJobRunsPaginated(input: ListJobRunsInput) -> ClientRuntime.PaginatorSequence<ListJobRunsInput, ListJobRunsOutput> {
+        return ClientRuntime.PaginatorSequence<ListJobRunsInput, ListJobRunsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listJobRuns(input:))
+    }
+}
+
+extension ListJobRunsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListJobRunsInput {
+        return ListJobRunsInput(
+            domainIdentifier: self.domainIdentifier,
+            jobIdentifier: self.jobIdentifier,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortOrder: self.sortOrder,
+            status: self.status
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListJobRunsInput, OperationStackOutput == ListJobRunsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listJobRunsPaginated`
+    /// to access the nested member `[DataZoneClientTypes.JobRunSummary]`
+    /// - Returns: `[DataZoneClientTypes.JobRunSummary]`
+    public func items() async throws -> [DataZoneClientTypes.JobRunSummary] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
+    /// Paginate over `[ListLineageEventsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListLineageEventsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListLineageEventsOutput`
+    public func listLineageEventsPaginated(input: ListLineageEventsInput) -> ClientRuntime.PaginatorSequence<ListLineageEventsInput, ListLineageEventsOutput> {
+        return ClientRuntime.PaginatorSequence<ListLineageEventsInput, ListLineageEventsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listLineageEvents(input:))
+    }
+}
+
+extension ListLineageEventsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListLineageEventsInput {
+        return ListLineageEventsInput(
+            domainIdentifier: self.domainIdentifier,
+            maxResults: self.maxResults,
+            nextToken: token,
+            processingStatus: self.processingStatus,
+            sortOrder: self.sortOrder,
+            timestampAfter: self.timestampAfter,
+            timestampBefore: self.timestampBefore
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListLineageEventsInput, OperationStackOutput == ListLineageEventsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listLineageEventsPaginated`
+    /// to access the nested member `[DataZoneClientTypes.LineageEventSummary]`
+    /// - Returns: `[DataZoneClientTypes.LineageEventSummary]`
+    public func items() async throws -> [DataZoneClientTypes.LineageEventSummary] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
     /// Paginate over `[ListLineageNodeHistoryOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -455,6 +628,40 @@ extension PaginatorSequence where OperationStackInput == ListProjectMembershipsI
     }
 }
 extension DataZoneClient {
+    /// Paginate over `[ListProjectProfilesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListProjectProfilesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListProjectProfilesOutput`
+    public func listProjectProfilesPaginated(input: ListProjectProfilesInput) -> ClientRuntime.PaginatorSequence<ListProjectProfilesInput, ListProjectProfilesOutput> {
+        return ClientRuntime.PaginatorSequence<ListProjectProfilesInput, ListProjectProfilesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listProjectProfiles(input:))
+    }
+}
+
+extension ListProjectProfilesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListProjectProfilesInput {
+        return ListProjectProfilesInput(
+            domainIdentifier: self.domainIdentifier,
+            maxResults: self.maxResults,
+            name: self.name,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListProjectProfilesInput, OperationStackOutput == ListProjectProfilesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listProjectProfilesPaginated`
+    /// to access the nested member `[DataZoneClientTypes.ProjectProfileSummary]`
+    /// - Returns: `[DataZoneClientTypes.ProjectProfileSummary]`
+    public func items() async throws -> [DataZoneClientTypes.ProjectProfileSummary] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
     /// Paginate over `[ListProjectsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -476,6 +683,7 @@ extension ListProjectsInput: ClientRuntime.PaginateToken {
             maxResults: self.maxResults,
             name: self.name,
             nextToken: token,
+            projectCategory: self.projectCategory,
             userIdentifier: self.userIdentifier
         )}
 }
@@ -509,7 +717,10 @@ extension ListSubscriptionGrantsInput: ClientRuntime.PaginateToken {
             environmentId: self.environmentId,
             maxResults: self.maxResults,
             nextToken: token,
+            owningGroupId: self.owningGroupId,
+            owningIamPrincipalArn: self.owningIamPrincipalArn,
             owningProjectId: self.owningProjectId,
+            owningUserId: self.owningUserId,
             sortBy: self.sortBy,
             sortOrder: self.sortOrder,
             subscribedListingId: self.subscribedListingId,
@@ -547,7 +758,10 @@ extension ListSubscriptionRequestsInput: ClientRuntime.PaginateToken {
             domainIdentifier: self.domainIdentifier,
             maxResults: self.maxResults,
             nextToken: token,
+            owningGroupId: self.owningGroupId,
+            owningIamPrincipalArn: self.owningIamPrincipalArn,
             owningProjectId: self.owningProjectId,
+            owningUserId: self.owningUserId,
             sortBy: self.sortBy,
             sortOrder: self.sortOrder,
             status: self.status,
@@ -584,7 +798,10 @@ extension ListSubscriptionsInput: ClientRuntime.PaginateToken {
             domainIdentifier: self.domainIdentifier,
             maxResults: self.maxResults,
             nextToken: token,
+            owningGroupId: self.owningGroupId,
+            owningIamPrincipalArn: self.owningIamPrincipalArn,
             owningProjectId: self.owningProjectId,
+            owningUserId: self.owningUserId,
             sortBy: self.sortBy,
             sortOrder: self.sortOrder,
             status: self.status,
@@ -668,6 +885,39 @@ extension PaginatorSequence where OperationStackInput == ListTimeSeriesDataPoint
     /// to access the nested member `[DataZoneClientTypes.TimeSeriesDataPointSummaryFormOutput]`
     /// - Returns: `[DataZoneClientTypes.TimeSeriesDataPointSummaryFormOutput]`
     public func items() async throws -> [DataZoneClientTypes.TimeSeriesDataPointSummaryFormOutput] {
+        return try await self.asyncCompactMap { item in item.items }
+    }
+}
+extension DataZoneClient {
+    /// Paginate over `[QueryGraphOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[QueryGraphInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `QueryGraphOutput`
+    public func queryGraphPaginated(input: QueryGraphInput) -> ClientRuntime.PaginatorSequence<QueryGraphInput, QueryGraphOutput> {
+        return ClientRuntime.PaginatorSequence<QueryGraphInput, QueryGraphOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.queryGraph(input:))
+    }
+}
+
+extension QueryGraphInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> QueryGraphInput {
+        return QueryGraphInput(
+            additionalAttributes: self.additionalAttributes,
+            domainIdentifier: self.domainIdentifier,
+            match: self.match,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == QueryGraphInput, OperationStackOutput == QueryGraphOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `queryGraphPaginated`
+    /// to access the nested member `[DataZoneClientTypes.ResultItem]`
+    /// - Returns: `[DataZoneClientTypes.ResultItem]`
+    public func items() async throws -> [DataZoneClientTypes.ResultItem] {
         return try await self.asyncCompactMap { item in item.items }
     }
 }
@@ -760,6 +1010,7 @@ extension SearchListingsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> SearchListingsInput {
         return SearchListingsInput(
             additionalAttributes: self.additionalAttributes,
+            aggregations: self.aggregations,
             domainIdentifier: self.domainIdentifier,
             filters: self.filters,
             maxResults: self.maxResults,

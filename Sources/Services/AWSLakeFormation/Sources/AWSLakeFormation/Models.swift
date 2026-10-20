@@ -24,15 +24,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// Access to a resource was denied.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -42,22 +42,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Two processes are trying to modify a resource simultaneously.
-public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -67,22 +66,21 @@ public struct ConcurrentModificationException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A specified entity does not exist.
-public struct EntityNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EntityNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -92,22 +90,21 @@ public struct EntityNotFoundException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An internal service error occurred.
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -117,22 +114,21 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input provided was not valid.
-public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -142,22 +138,21 @@ public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation timed out.
-public struct OperationTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct OperationTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -167,14 +162,13 @@ public struct OperationTimeoutException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -196,8 +190,7 @@ extension LakeFormationClientTypes {
             catalogId: Swift.String? = nil,
             tagKey: Swift.String? = nil,
             tagValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.tagKey = tagKey
             self.tagValues = tagValues
@@ -209,8 +202,14 @@ extension LakeFormationClientTypes {
 
     /// A structure for the catalog object.
     public struct CatalogResource: Swift.Sendable {
+        /// An identifier for the catalog resource.
+        public var id: Swift.String?
 
-        public init() { }
+        public init(
+            id: Swift.String? = nil
+        ) {
+            self.id = id
+        }
     }
 }
 
@@ -227,8 +226,7 @@ extension LakeFormationClientTypes {
         public init(
             catalogId: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.name = name
         }
@@ -253,8 +251,7 @@ extension LakeFormationClientTypes {
             name: Swift.String? = nil,
             tableCatalogId: Swift.String? = nil,
             tableName: Swift.String? = nil
-        )
-        {
+        ) {
             self.databaseName = databaseName
             self.name = name
             self.tableCatalogId = tableCatalogId
@@ -276,8 +273,7 @@ extension LakeFormationClientTypes {
         public init(
             catalogId: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.resourceArn = resourceArn
         }
@@ -301,8 +297,7 @@ extension LakeFormationClientTypes {
             catalogId: Swift.String? = nil,
             tagKey: Swift.String? = nil,
             tagValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.tagKey = tagKey
             self.tagValues = tagValues
@@ -323,8 +318,7 @@ extension LakeFormationClientTypes {
         public init(
             catalogId: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.name = name
         }
@@ -345,8 +339,7 @@ extension LakeFormationClientTypes {
         public init(
             tagKey: Swift.String? = nil,
             tagValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.tagKey = tagKey
             self.tagValues = tagValues
         }
@@ -401,12 +394,31 @@ extension LakeFormationClientTypes {
             expression: [LakeFormationClientTypes.LFTag]? = [],
             expressionName: Swift.String? = nil,
             resourceType: LakeFormationClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.expression = expression
             self.expressionName = expressionName
             self.resourceType = resourceType
+        }
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A structure that identifies a row-level security policy as a resource, used when granting permissions on the policy.
+    public struct RLSPolicyResource: Swift.Sendable {
+        /// The identifier for the Data Catalog that contains the policy. By default, the account ID.
+        public var catalogId: Swift.String?
+        /// The name of the row-level security policy.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            catalogId: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.catalogId = catalogId
+            self.name = name
         }
     }
 }
@@ -439,8 +451,7 @@ extension LakeFormationClientTypes {
             databaseName: Swift.String? = nil,
             name: Swift.String? = nil,
             tableWildcard: LakeFormationClientTypes.TableWildcard? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.databaseName = databaseName
             self.name = name
@@ -458,8 +469,7 @@ extension LakeFormationClientTypes {
 
         public init(
             excludedColumnNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.excludedColumnNames = excludedColumnNames
         }
     }
@@ -488,8 +498,7 @@ extension LakeFormationClientTypes {
             columnWildcard: LakeFormationClientTypes.ColumnWildcard? = nil,
             databaseName: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.columnNames = columnNames
             self.columnWildcard = columnWildcard
@@ -511,12 +520,14 @@ extension LakeFormationClientTypes {
         public var dataLocation: LakeFormationClientTypes.DataLocationResource?
         /// The database for the resource. Unique to the Data Catalog. A database is a set of associated table definitions organized into a logical group. You can Grant and Revoke database permissions to a principal.
         public var database: LakeFormationClientTypes.DatabaseResource?
-        /// The LF-tag key and values attached to a resource.
+        /// The LF-Tag key and values attached to a resource.
         public var lfTag: LakeFormationClientTypes.LFTagKeyResource?
         /// LF-Tag expression resource. A logical expression composed of one or more LF-Tag key:value pairs.
         public var lfTagExpression: LakeFormationClientTypes.LFTagExpressionResource?
         /// A list of LF-tag conditions or saved LF-Tag expressions that define a resource's LF-tag policy.
         public var lfTagPolicy: LakeFormationClientTypes.LFTagPolicyResource?
+        /// A row-level security policy resource. Specify this when granting or revoking permissions on a row-level security policy.
+        public var rlsPolicy: LakeFormationClientTypes.RLSPolicyResource?
         /// The table for the resource. A table is a metadata definition that represents your data. You can Grant and Revoke table privileges to a principal.
         public var table: LakeFormationClientTypes.TableResource?
         /// The table with columns for the resource. A principal with permissions to this resource can select metadata from the columns of a table in the Data Catalog and the underlying data in Amazon S3.
@@ -530,10 +541,10 @@ extension LakeFormationClientTypes {
             lfTag: LakeFormationClientTypes.LFTagKeyResource? = nil,
             lfTagExpression: LakeFormationClientTypes.LFTagExpressionResource? = nil,
             lfTagPolicy: LakeFormationClientTypes.LFTagPolicyResource? = nil,
+            rlsPolicy: LakeFormationClientTypes.RLSPolicyResource? = nil,
             table: LakeFormationClientTypes.TableResource? = nil,
             tableWithColumns: LakeFormationClientTypes.TableWithColumnsResource? = nil
-        )
-        {
+        ) {
             self.catalog = catalog
             self.dataCellsFilter = dataCellsFilter
             self.dataLocation = dataLocation
@@ -541,6 +552,7 @@ extension LakeFormationClientTypes {
             self.lfTag = lfTag
             self.lfTagExpression = lfTagExpression
             self.lfTagPolicy = lfTagPolicy
+            self.rlsPolicy = rlsPolicy
             self.table = table
             self.tableWithColumns = tableWithColumns
         }
@@ -561,8 +573,7 @@ public struct AddLFTagsToResourceInput: Swift.Sendable {
         catalogId: Swift.String? = nil,
         lfTags: [LakeFormationClientTypes.LFTagPair]? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.lfTags = lfTags
         self.resource = resource
@@ -581,8 +592,7 @@ extension LakeFormationClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -601,8 +611,7 @@ extension LakeFormationClientTypes {
         public init(
             error: LakeFormationClientTypes.ErrorDetail? = nil,
             lfTag: LakeFormationClientTypes.LFTagPair? = nil
-        )
-        {
+        ) {
             self.error = error
             self.lfTag = lfTag
         }
@@ -615,8 +624,7 @@ public struct AddLFTagsToResourceOutput: Swift.Sendable {
 
     public init(
         failures: [LakeFormationClientTypes.LFTagError]? = nil
-    )
-    {
+    ) {
         self.failures = failures
     }
 }
@@ -642,8 +650,7 @@ extension LakeFormationClientTypes {
             partitionValues: [Swift.String]? = nil,
             size: Swift.Int = 0,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.eTag = eTag
             self.partitionValues = partitionValues
             self.size = size
@@ -662,9 +669,9 @@ extension LakeFormationClientTypes {
 }
 
 /// A resource to be created or added already exists.
-public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -674,14 +681,13 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -733,8 +739,7 @@ public struct AssumeDecoratedRoleWithSAMLInput: Swift.Sendable {
         principalArn: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         samlAssertion: Swift.String? = nil
-    )
-    {
+    ) {
         self.durationSeconds = durationSeconds
         self.principalArn = principalArn
         self.roleArn = roleArn
@@ -757,8 +762,7 @@ public struct AssumeDecoratedRoleWithSAMLOutput: Swift.Sendable {
         expiration: Foundation.Date? = nil,
         secretAccessKey: Swift.String? = nil,
         sessionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyId = accessKeyId
         self.expiration = expiration
         self.secretAccessKey = secretAccessKey
@@ -766,83 +770,41 @@ public struct AssumeDecoratedRoleWithSAMLOutput: Swift.Sendable {
     }
 }
 
-extension LakeFormationClientTypes {
+/// A resource numerical limit was exceeded.
+public struct ResourceNumberLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    /// A structure used to include auditing information on the privileged API.
-    public struct AuditContext: Swift.Sendable {
-        /// The filter engine can populate the 'AdditionalAuditContext' information with the request ID for you to track. This information will be displayed in CloudTrail log in your account.
-        public var additionalAuditContext: Swift.String?
+    public struct Properties: Swift.Sendable {
+        /// A message describing the problem.
+        public internal(set) var message: Swift.String? = nil
+    }
 
-        public init(
-            additionalAuditContext: Swift.String? = nil
-        )
-        {
-            self.additionalAuditContext = additionalAuditContext
-        }
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNumberLimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
 extension LakeFormationClientTypes {
 
-    public enum Permission: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case all
-        case alter
-        case associate
-        case createDatabase
-        case createLfTag
-        case createLfTagExpression
-        case createTable
-        case dataLocationAccess
-        case delete
-        case describe
-        case drop
-        case grantWithLfTagExpression
-        case insert
-        case select
-        case sdkUnknown(Swift.String)
+    /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+    public struct Condition: Swift.Sendable {
+        /// An expression written based on the Cedar Policy Language used to match the principal attributes.
+        public var expression: Swift.String?
 
-        public static var allCases: [Permission] {
-            return [
-                .all,
-                .alter,
-                .associate,
-                .createDatabase,
-                .createLfTag,
-                .createLfTagExpression,
-                .createTable,
-                .dataLocationAccess,
-                .delete,
-                .describe,
-                .drop,
-                .grantWithLfTagExpression,
-                .insert,
-                .select
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .all: return "ALL"
-            case .alter: return "ALTER"
-            case .associate: return "ASSOCIATE"
-            case .createDatabase: return "CREATE_DATABASE"
-            case .createLfTag: return "CREATE_LF_TAG"
-            case .createLfTagExpression: return "CREATE_LF_TAG_EXPRESSION"
-            case .createTable: return "CREATE_TABLE"
-            case .dataLocationAccess: return "DATA_LOCATION_ACCESS"
-            case .delete: return "DELETE"
-            case .describe: return "DESCRIBE"
-            case .drop: return "DROP"
-            case .grantWithLfTagExpression: return "GRANT_WITH_LF_TAG_EXPRESSION"
-            case .insert: return "INSERT"
-            case .select: return "SELECT"
-            case let .sdkUnknown(s): return s
-            }
+        public init(
+            expression: Swift.String? = nil
+        ) {
+            self.expression = expression
         }
     }
 }
@@ -856,9 +818,128 @@ extension LakeFormationClientTypes {
 
         public init(
             dataLakePrincipalIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataLakePrincipalIdentifier = dataLakePrincipalIdentifier
+        }
+    }
+}
+
+public struct AttachRLSPolicyInput: Swift.Sendable {
+    /// A Lake Formation condition, which applies to the row-level security policy attachment and contains an expression.
+    public var condition: LakeFormationClientTypes.Condition?
+    /// The name of the row-level security policy to attach.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The principal to which the row-level security policy applies.
+    public var principal: LakeFormationClientTypes.DataLakePrincipal?
+    /// The resource to which the row-level security policy is attached.
+    /// This member is required.
+    public var resource: LakeFormationClientTypes.Resource?
+    /// Indicates whether this policy becomes the default row-level security policy for the resource. The default policy applies to all principals by default.
+    public var setDefault: Swift.Bool?
+
+    public init(
+        condition: LakeFormationClientTypes.Condition? = nil,
+        name: Swift.String? = nil,
+        principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
+        resource: LakeFormationClientTypes.Resource? = nil,
+        setDefault: Swift.Bool? = nil
+    ) {
+        self.condition = condition
+        self.name = name
+        self.principal = principal
+        self.resource = resource
+        self.setDefault = setDefault
+    }
+}
+
+public struct AttachRLSPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A structure used to include auditing information on the privileged API.
+    public struct AuditContext: Swift.Sendable {
+        /// The filter engine can populate the 'AdditionalAuditContext' information with the request ID for you to track. This information will be displayed in CloudTrail log in your account.
+        public var additionalAuditContext: Swift.String?
+
+        public init(
+            additionalAuditContext: Swift.String? = nil
+        ) {
+            self.additionalAuditContext = additionalAuditContext
+        }
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    public enum Permission: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case alter
+        case associate
+        case createCatalog
+        case createDatabase
+        case createLfTag
+        case createLfTagExpression
+        case createTable
+        case dataLocationAccess
+        case delete
+        case describe
+        case drop
+        case grantWithLfTagExpression
+        case insert
+        case select
+        case superUser
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Permission] {
+            return [
+                .all,
+                .alter,
+                .associate,
+                .createCatalog,
+                .createDatabase,
+                .createLfTag,
+                .createLfTagExpression,
+                .createTable,
+                .dataLocationAccess,
+                .delete,
+                .describe,
+                .drop,
+                .grantWithLfTagExpression,
+                .insert,
+                .select,
+                .superUser
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .alter: return "ALTER"
+            case .associate: return "ASSOCIATE"
+            case .createCatalog: return "CREATE_CATALOG"
+            case .createDatabase: return "CREATE_DATABASE"
+            case .createLfTag: return "CREATE_LF_TAG"
+            case .createLfTagExpression: return "CREATE_LF_TAG_EXPRESSION"
+            case .createTable: return "CREATE_TABLE"
+            case .dataLocationAccess: return "DATA_LOCATION_ACCESS"
+            case .delete: return "DELETE"
+            case .describe: return "DESCRIBE"
+            case .drop: return "DROP"
+            case .grantWithLfTagExpression: return "GRANT_WITH_LF_TAG_EXPRESSION"
+            case .insert: return "INSERT"
+            case .select: return "SELECT"
+            case .superUser: return "SUPER_USER"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -867,6 +948,8 @@ extension LakeFormationClientTypes {
 
     /// A permission to a resource granted by batch operation to the principal.
     public struct BatchPermissionsRequestEntry: Swift.Sendable {
+        /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+        public var condition: LakeFormationClientTypes.Condition?
         /// A unique identifier for the batch permissions request entry.
         /// This member is required.
         public var id: Swift.String?
@@ -880,13 +963,14 @@ extension LakeFormationClientTypes {
         public var resource: LakeFormationClientTypes.Resource?
 
         public init(
+            condition: LakeFormationClientTypes.Condition? = nil,
             id: Swift.String? = nil,
             permissions: [LakeFormationClientTypes.Permission]? = nil,
             permissionsWithGrantOption: [LakeFormationClientTypes.Permission]? = nil,
             principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
             resource: LakeFormationClientTypes.Resource? = nil
-        )
-        {
+        ) {
+            self.condition = condition
             self.id = id
             self.permissions = permissions
             self.permissionsWithGrantOption = permissionsWithGrantOption
@@ -906,8 +990,7 @@ public struct BatchGrantPermissionsInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         entries: [LakeFormationClientTypes.BatchPermissionsRequestEntry]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.entries = entries
     }
@@ -925,8 +1008,7 @@ extension LakeFormationClientTypes {
         public init(
             error: LakeFormationClientTypes.ErrorDetail? = nil,
             requestEntry: LakeFormationClientTypes.BatchPermissionsRequestEntry? = nil
-        )
-        {
+        ) {
             self.error = error
             self.requestEntry = requestEntry
         }
@@ -939,8 +1021,7 @@ public struct BatchGrantPermissionsOutput: Swift.Sendable {
 
     public init(
         failures: [LakeFormationClientTypes.BatchPermissionsFailureEntry]? = nil
-    )
-    {
+    ) {
         self.failures = failures
     }
 }
@@ -955,8 +1036,7 @@ public struct BatchRevokePermissionsInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         entries: [LakeFormationClientTypes.BatchPermissionsRequestEntry]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.entries = entries
     }
@@ -968,16 +1048,15 @@ public struct BatchRevokePermissionsOutput: Swift.Sendable {
 
     public init(
         failures: [LakeFormationClientTypes.BatchPermissionsFailureEntry]? = nil
-    )
-    {
+    ) {
         self.failures = failures
     }
 }
 
 /// Contains details about an error related to a transaction commit that was in progress.
-public struct TransactionCommitInProgressException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TransactionCommitInProgressException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -987,22 +1066,21 @@ public struct TransactionCommitInProgressException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Contains details about an error where the specified transaction has already been committed and cannot be used for UpdateTableObjects.
-public struct TransactionCommittedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TransactionCommittedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1012,14 +1090,13 @@ public struct TransactionCommittedException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1031,8 +1108,7 @@ public struct CancelTransactionInput: Swift.Sendable {
 
     public init(
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionId = transactionId
     }
 }
@@ -1043,9 +1119,9 @@ public struct CancelTransactionOutput: Swift.Sendable {
 }
 
 /// Contains details about an error related to a transaction that was cancelled.
-public struct TransactionCanceledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TransactionCanceledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1055,14 +1131,13 @@ public struct TransactionCanceledException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1074,8 +1149,7 @@ public struct CommitTransactionInput: Swift.Sendable {
 
     public init(
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionId = transactionId
     }
 }
@@ -1121,34 +1195,8 @@ public struct CommitTransactionOutput: Swift.Sendable {
 
     public init(
         transactionStatus: LakeFormationClientTypes.TransactionStatus? = nil
-    )
-    {
+    ) {
         self.transactionStatus = transactionStatus
-    }
-}
-
-/// A resource numerical limit was exceeded.
-public struct ResourceNumberLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// A message describing the problem.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNumberLimitExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
     }
 }
 
@@ -1164,8 +1212,7 @@ extension LakeFormationClientTypes {
         public init(
             allRowsWildcard: LakeFormationClientTypes.AllRowsWildcard? = nil,
             filterExpression: Swift.String? = nil
-        )
-        {
+        ) {
             self.allRowsWildcard = allRowsWildcard
             self.filterExpression = filterExpression
         }
@@ -1206,8 +1253,7 @@ extension LakeFormationClientTypes {
             tableCatalogId: Swift.String? = nil,
             tableName: Swift.String? = nil,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.columnNames = columnNames
             self.columnWildcard = columnWildcard
             self.databaseName = databaseName
@@ -1227,8 +1273,7 @@ public struct CreateDataCellsFilterInput: Swift.Sendable {
 
     public init(
         tableData: LakeFormationClientTypes.DataCellsFilter? = nil
-    )
-    {
+    ) {
         self.tableData = tableData
     }
 }
@@ -1281,11 +1326,76 @@ extension LakeFormationClientTypes {
         public init(
             authorizedTargets: [Swift.String]? = nil,
             status: LakeFormationClientTypes.EnableStatus? = nil
-        )
-        {
+        ) {
             self.authorizedTargets = authorizedTargets
             self.status = status
         }
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// Authorization status for service integrations. Specify a value of ENABLED or DISABLED.
+    public enum ServiceAuthorization: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceAuthorization] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// Configuration for enabling trusted identity propagation with Redshift Connect.
+    public struct RedshiftConnect: Swift.Sendable {
+        /// The authorization status for Redshift Connect. Valid values are ENABLED or DISABLED.
+        /// This member is required.
+        public var authorization: LakeFormationClientTypes.ServiceAuthorization?
+
+        public init(
+            authorization: LakeFormationClientTypes.ServiceAuthorization? = nil
+        ) {
+            self.authorization = authorization
+        }
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A union structure representing different Redshift integration scopes.
+    public enum RedshiftScopeUnion: Swift.Sendable {
+        /// Configuration for Redshift Connect integration.
+        case redshiftconnect(LakeFormationClientTypes.RedshiftConnect)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A union structure representing different service integration types.
+    public enum ServiceIntegrationUnion: Swift.Sendable {
+        /// Redshift service integration configuration.
+        case redshift([LakeFormationClientTypes.RedshiftScopeUnion])
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -1296,6 +1406,8 @@ public struct CreateLakeFormationIdentityCenterConfigurationInput: Swift.Sendabl
     public var externalFiltering: LakeFormationClientTypes.ExternalFilteringConfiguration?
     /// The ARN of the IAM Identity Center instance for which the operation will be executed. For more information about ARNs, see Amazon Resource Names (ARNs) and Amazon Web Services Service Namespaces in the Amazon Web Services General Reference.
     public var instanceArn: Swift.String?
+    /// A list of service integrations for enabling trusted identity propagation with external services such as Redshift.
+    public var serviceIntegrations: [LakeFormationClientTypes.ServiceIntegrationUnion]?
     /// A list of Amazon Web Services account IDs and/or Amazon Web Services organization/organizational unit ARNs that are allowed to access data managed by Lake Formation. If the ShareRecipients list includes valid values, a resource share is created with the principals you want to have access to the resources. If the ShareRecipients value is null or the list is empty, no resource share is created.
     public var shareRecipients: [LakeFormationClientTypes.DataLakePrincipal]?
 
@@ -1303,12 +1415,13 @@ public struct CreateLakeFormationIdentityCenterConfigurationInput: Swift.Sendabl
         catalogId: Swift.String? = nil,
         externalFiltering: LakeFormationClientTypes.ExternalFilteringConfiguration? = nil,
         instanceArn: Swift.String? = nil,
+        serviceIntegrations: [LakeFormationClientTypes.ServiceIntegrationUnion]? = nil,
         shareRecipients: [LakeFormationClientTypes.DataLakePrincipal]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.externalFiltering = externalFiltering
         self.instanceArn = instanceArn
+        self.serviceIntegrations = serviceIntegrations
         self.shareRecipients = shareRecipients
     }
 }
@@ -1319,13 +1432,14 @@ public struct CreateLakeFormationIdentityCenterConfigurationOutput: Swift.Sendab
 
     public init(
         applicationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
     }
 }
 
 public struct CreateLakeFormationOptInInput: Swift.Sendable {
+    /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+    public var condition: LakeFormationClientTypes.Condition?
     /// The Lake Formation principal. Supported principals are IAM users or IAM roles.
     /// This member is required.
     public var principal: LakeFormationClientTypes.DataLakePrincipal?
@@ -1334,10 +1448,11 @@ public struct CreateLakeFormationOptInInput: Swift.Sendable {
     public var resource: LakeFormationClientTypes.Resource?
 
     public init(
+        condition: LakeFormationClientTypes.Condition? = nil,
         principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
+        self.condition = condition
         self.principal = principal
         self.resource = resource
     }
@@ -1362,8 +1477,7 @@ public struct CreateLFTagInput: Swift.Sendable {
         catalogId: Swift.String? = nil,
         tagKey: Swift.String? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.tagKey = tagKey
         self.tagValues = tagValues
@@ -1392,8 +1506,7 @@ public struct CreateLFTagExpressionInput: Swift.Sendable {
         description: Swift.String? = nil,
         expression: [LakeFormationClientTypes.LFTag]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.description = description
         self.expression = expression
@@ -1402,6 +1515,53 @@ public struct CreateLFTagExpressionInput: Swift.Sendable {
 }
 
 public struct CreateLFTagExpressionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A column in a table that a row-level security policy's filter expression can reference.
+    public struct Column: Swift.Sendable {
+        /// The name of the column.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The data type of the column.
+        public var type: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.name = name
+            self.type = type
+        }
+    }
+}
+
+public struct CreateRLSPolicyInput: Swift.Sendable {
+    /// The list of columns that the filter expression references. These columns define the shape of the data that the policy can be attached to.
+    /// This member is required.
+    public var attachmentColumns: [LakeFormationClientTypes.Column]?
+    /// A filter predicate, written in a SQL-like syntax, that Lake Formation evaluates against each row. Only the rows for which the expression evaluates to true are returned to the principal.
+    /// This member is required.
+    public var filterExpression: Swift.String?
+    /// A unique name for the row-level security policy within the Data Catalog.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        attachmentColumns: [LakeFormationClientTypes.Column]? = nil,
+        filterExpression: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.attachmentColumns = attachmentColumns
+        self.filterExpression = filterExpression
+        self.name = name
+    }
+}
+
+public struct CreateRLSPolicyOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -1421,8 +1581,7 @@ public struct DeleteDataCellsFilterInput: Swift.Sendable {
         name: Swift.String? = nil,
         tableCatalogId: Swift.String? = nil,
         tableName: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.name = name
         self.tableCatalogId = tableCatalogId
@@ -1441,8 +1600,7 @@ public struct DeleteLakeFormationIdentityCenterConfigurationInput: Swift.Sendabl
 
     public init(
         catalogId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
     }
 }
@@ -1453,6 +1611,8 @@ public struct DeleteLakeFormationIdentityCenterConfigurationOutput: Swift.Sendab
 }
 
 public struct DeleteLakeFormationOptInInput: Swift.Sendable {
+    /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+    public var condition: LakeFormationClientTypes.Condition?
     /// The Lake Formation principal. Supported principals are IAM users or IAM roles.
     /// This member is required.
     public var principal: LakeFormationClientTypes.DataLakePrincipal?
@@ -1461,10 +1621,11 @@ public struct DeleteLakeFormationOptInInput: Swift.Sendable {
     public var resource: LakeFormationClientTypes.Resource?
 
     public init(
+        condition: LakeFormationClientTypes.Condition? = nil,
         principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
+        self.condition = condition
         self.principal = principal
         self.resource = resource
     }
@@ -1485,8 +1646,7 @@ public struct DeleteLFTagInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         tagKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.tagKey = tagKey
     }
@@ -1507,8 +1667,7 @@ public struct DeleteLFTagExpressionInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.name = name
     }
@@ -1520,9 +1679,9 @@ public struct DeleteLFTagExpressionOutput: Swift.Sendable {
 }
 
 /// Contains details about an error related to a resource which is not ready for a transaction.
-public struct ResourceNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1532,14 +1691,13 @@ public struct ResourceNotReadyException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1557,8 +1715,7 @@ extension LakeFormationClientTypes {
         public init(
             eTag: Swift.String? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.eTag = eTag
             self.uri = uri
         }
@@ -1587,8 +1744,7 @@ public struct DeleteObjectsOnCancelInput: Swift.Sendable {
         objects: [LakeFormationClientTypes.VirtualObject]? = nil,
         tableName: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.databaseName = databaseName
         self.objects = objects
@@ -1602,6 +1758,23 @@ public struct DeleteObjectsOnCancelOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteRLSPolicyInput: Swift.Sendable {
+    /// The name of the row-level security policy to delete.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+public struct DeleteRLSPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeregisterResourceInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the resource that you want to deregister.
     /// This member is required.
@@ -1609,8 +1782,7 @@ public struct DeregisterResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1626,8 +1798,7 @@ public struct DescribeLakeFormationIdentityCenterConfigurationInput: Swift.Senda
 
     public init(
         catalogId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
     }
 }
@@ -1643,6 +1814,8 @@ public struct DescribeLakeFormationIdentityCenterConfigurationOutput: Swift.Send
     public var instanceArn: Swift.String?
     /// The Amazon Resource Name (ARN) of the RAM share.
     public var resourceShare: Swift.String?
+    /// A list of service integrations for enabling trusted identity propagation with external services such as Redshift.
+    public var serviceIntegrations: [LakeFormationClientTypes.ServiceIntegrationUnion]?
     /// A list of Amazon Web Services account IDs or Amazon Web Services organization/organizational unit ARNs that are allowed to access data managed by Lake Formation. If the ShareRecipients list includes valid values, a resource share is created with the principals you want to have access to the resources as the ShareRecipients. If the ShareRecipients value is null or the list is empty, no resource share is created.
     public var shareRecipients: [LakeFormationClientTypes.DataLakePrincipal]?
 
@@ -1652,14 +1825,15 @@ public struct DescribeLakeFormationIdentityCenterConfigurationOutput: Swift.Send
         externalFiltering: LakeFormationClientTypes.ExternalFilteringConfiguration? = nil,
         instanceArn: Swift.String? = nil,
         resourceShare: Swift.String? = nil,
+        serviceIntegrations: [LakeFormationClientTypes.ServiceIntegrationUnion]? = nil,
         shareRecipients: [LakeFormationClientTypes.DataLakePrincipal]? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.catalogId = catalogId
         self.externalFiltering = externalFiltering
         self.instanceArn = instanceArn
         self.resourceShare = resourceShare
+        self.serviceIntegrations = serviceIntegrations
         self.shareRecipients = shareRecipients
     }
 }
@@ -1671,9 +1845,40 @@ public struct DescribeResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    public enum VerificationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notVerified
+        case verificationFailed
+        case verified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VerificationStatus] {
+            return [
+                .notVerified,
+                .verificationFailed,
+                .verified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notVerified: return "NOT_VERIFIED"
+            case .verificationFailed: return "VERIFICATION_FAILED"
+            case .verified: return "VERIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1681,6 +1886,8 @@ extension LakeFormationClientTypes {
 
     /// A structure containing information about an Lake Formation resource.
     public struct ResourceInfo: Swift.Sendable {
+        /// The Amazon Web Services account that owns the Glue tables associated with specific Amazon S3 locations.
+        public var expectedResourceOwnerAccount: Swift.String?
         /// Indicates whether the data access of tables pointing to the location can be managed by both Lake Formation permissions as well as Amazon S3 bucket policies.
         public var hybridAccessEnabled: Swift.Bool?
         /// The date and time the resource was last modified.
@@ -1689,22 +1896,37 @@ extension LakeFormationClientTypes {
         public var resourceArn: Swift.String?
         /// The IAM role that registered a resource.
         public var roleArn: Swift.String?
+        /// Indicates whether the registered role has sufficient permissions to access registered Amazon S3 location. Verification Status can be one of the following:
+        ///
+        /// * VERIFIED - Registered role has sufficient permissions to access registered Amazon S3 location.
+        ///
+        /// * NOT_VERIFIED - Registered role does not have sufficient permissions to access registered Amazon S3 location.
+        ///
+        /// * VERIFICATION_FAILED - Unable to verify if the registered role can access the registered Amazon S3 location.
+        public var verificationStatus: LakeFormationClientTypes.VerificationStatus?
         /// Whether or not the resource is a federated resource.
         public var withFederation: Swift.Bool?
+        /// Grants the calling principal the permissions to perform all supported Lake Formation operations on the registered data location.
+        public var withPrivilegedAccess: Swift.Bool?
 
         public init(
+            expectedResourceOwnerAccount: Swift.String? = nil,
             hybridAccessEnabled: Swift.Bool? = nil,
             lastModified: Foundation.Date? = nil,
             resourceArn: Swift.String? = nil,
             roleArn: Swift.String? = nil,
-            withFederation: Swift.Bool? = nil
-        )
-        {
+            verificationStatus: LakeFormationClientTypes.VerificationStatus? = nil,
+            withFederation: Swift.Bool? = nil,
+            withPrivilegedAccess: Swift.Bool? = nil
+        ) {
+            self.expectedResourceOwnerAccount = expectedResourceOwnerAccount
             self.hybridAccessEnabled = hybridAccessEnabled
             self.lastModified = lastModified
             self.resourceArn = resourceArn
             self.roleArn = roleArn
+            self.verificationStatus = verificationStatus
             self.withFederation = withFederation
+            self.withPrivilegedAccess = withPrivilegedAccess
         }
     }
 }
@@ -1715,8 +1937,7 @@ public struct DescribeResourceOutput: Swift.Sendable {
 
     public init(
         resourceInfo: LakeFormationClientTypes.ResourceInfo? = nil
-    )
-    {
+    ) {
         self.resourceInfo = resourceInfo
     }
 }
@@ -1728,8 +1949,7 @@ public struct DescribeTransactionInput: Swift.Sendable {
 
     public init(
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionId = transactionId
     }
 }
@@ -1752,8 +1972,7 @@ extension LakeFormationClientTypes {
             transactionId: Swift.String? = nil,
             transactionStartTime: Foundation.Date? = nil,
             transactionStatus: LakeFormationClientTypes.TransactionStatus? = nil
-        )
-        {
+        ) {
             self.transactionEndTime = transactionEndTime
             self.transactionId = transactionId
             self.transactionStartTime = transactionStartTime
@@ -1768,10 +1987,43 @@ public struct DescribeTransactionOutput: Swift.Sendable {
 
     public init(
         transactionDescription: LakeFormationClientTypes.TransactionDescription? = nil
-    )
-    {
+    ) {
         self.transactionDescription = transactionDescription
     }
+}
+
+public struct DetachRLSPolicyInput: Swift.Sendable {
+    /// A Lake Formation condition, which applies to the row-level security policy attachment and contains an expression.
+    public var condition: LakeFormationClientTypes.Condition?
+    /// The name of the row-level security policy to detach.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The principal for which the row-level security policy is detached.
+    public var principal: LakeFormationClientTypes.DataLakePrincipal?
+    /// Indicates whether to remove this policy as the default row-level security policy for the resource.
+    public var removeDefault: Swift.Bool?
+    /// The resource from which the row-level security policy is detached.
+    /// This member is required.
+    public var resource: LakeFormationClientTypes.Resource?
+
+    public init(
+        condition: LakeFormationClientTypes.Condition? = nil,
+        name: Swift.String? = nil,
+        principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
+        removeDefault: Swift.Bool? = nil,
+        resource: LakeFormationClientTypes.Resource? = nil
+    ) {
+        self.condition = condition
+        self.name = name
+        self.principal = principal
+        self.removeDefault = removeDefault
+        self.resource = resource
+    }
+}
+
+public struct DetachRLSPolicyOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct ExtendTransactionInput: Swift.Sendable {
@@ -1780,8 +2032,7 @@ public struct ExtendTransactionInput: Swift.Sendable {
 
     public init(
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionId = transactionId
     }
 }
@@ -1810,8 +2061,7 @@ public struct GetDataCellsFilterInput: Swift.Sendable {
         name: Swift.String? = nil,
         tableCatalogId: Swift.String? = nil,
         tableName: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.name = name
         self.tableCatalogId = tableCatalogId
@@ -1825,8 +2075,7 @@ public struct GetDataCellsFilterOutput: Swift.Sendable {
 
     public init(
         dataCellsFilter: LakeFormationClientTypes.DataCellsFilter? = nil
-    )
-    {
+    ) {
         self.dataCellsFilter = dataCellsFilter
     }
 }
@@ -1842,8 +2091,7 @@ public struct GetDataLakePrincipalOutput: Swift.Sendable {
 
     public init(
         identity: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
     }
 }
@@ -1854,8 +2102,7 @@ public struct GetDataLakeSettingsInput: Swift.Sendable {
 
     public init(
         catalogId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
     }
 }
@@ -1872,8 +2119,7 @@ extension LakeFormationClientTypes {
         public init(
             permissions: [LakeFormationClientTypes.Permission]? = nil,
             principal: LakeFormationClientTypes.DataLakePrincipal? = nil
-        )
-        {
+        ) {
             self.permissions = permissions
             self.principal = principal
         }
@@ -1898,7 +2144,11 @@ extension LakeFormationClientTypes {
         public var dataLakeAdmins: [LakeFormationClientTypes.DataLakePrincipal]?
         /// A list of the account IDs of Amazon Web Services accounts with Amazon EMR clusters that are to perform data filtering.>
         public var externalDataFilteringAllowList: [LakeFormationClientTypes.DataLakePrincipal]?
-        /// A key-value map that provides an additional configuration on your data lake. CROSS_ACCOUNT_VERSION is the key you can configure in the Parameters field. Accepted values for the CrossAccountVersion key are 1, 2, 3, and 4.
+        /// A key-value map that provides an additional configuration on your data lake. The following key-value pairs are supported:
+        ///
+        /// * CROSS_ACCOUNT_VERSION - Accepted values are 1, 2, 3, 4, and 5.
+        ///
+        /// * SET_SOURCE_IDENTITY - Accepted values are TRUE and FALSE. When set to TRUE, Lake Formation includes the IAM role identifier that was used to query in the S3 data event CloudTrail logs for s3:GetObject calls. For more information, see [Tracking query engine IAM roles in S3 data events](https://docs.aws.amazon.com/lake-formation/latest/dg/cloudtrail-logging.html#source-identity-cloudtrail).
         public var parameters: [Swift.String: Swift.String]?
         /// A list of Lake Formation principals with only view access to the resources, without the ability to make changes. Supported principals are IAM users or IAM roles.
         public var readOnlyAdmins: [LakeFormationClientTypes.DataLakePrincipal]?
@@ -1916,8 +2166,7 @@ extension LakeFormationClientTypes {
             parameters: [Swift.String: Swift.String]? = nil,
             readOnlyAdmins: [LakeFormationClientTypes.DataLakePrincipal]? = nil,
             trustedResourceOwners: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowExternalDataFiltering = allowExternalDataFiltering
             self.allowFullTableExternalDataAccess = allowFullTableExternalDataAccess
             self.authorizedSessionTagValueList = authorizedSessionTagValueList
@@ -1938,8 +2187,7 @@ public struct GetDataLakeSettingsOutput: Swift.Sendable {
 
     public init(
         dataLakeSettings: LakeFormationClientTypes.DataLakeSettings? = nil
-    )
-    {
+    ) {
         self.dataLakeSettings = dataLakeSettings
     }
 }
@@ -1960,8 +2208,7 @@ public struct GetEffectivePermissionsForPathInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1978,8 +2225,7 @@ extension LakeFormationClientTypes {
 
         public init(
             resourceShare: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.resourceShare = resourceShare
         }
     }
@@ -1991,6 +2237,8 @@ extension LakeFormationClientTypes {
     public struct PrincipalResourcePermissions: Swift.Sendable {
         /// This attribute can be used to return any additional details of PrincipalResourcePermissions. Currently returns only as a RAM resource share ARN.
         public var additionalDetails: LakeFormationClientTypes.DetailsMap?
+        /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+        public var condition: LakeFormationClientTypes.Condition?
         /// The date and time when the resource was last updated.
         public var lastUpdated: Foundation.Date?
         /// The user who updated the record.
@@ -2006,15 +2254,16 @@ extension LakeFormationClientTypes {
 
         public init(
             additionalDetails: LakeFormationClientTypes.DetailsMap? = nil,
+            condition: LakeFormationClientTypes.Condition? = nil,
             lastUpdated: Foundation.Date? = nil,
             lastUpdatedBy: Swift.String? = nil,
             permissions: [LakeFormationClientTypes.Permission]? = nil,
             permissionsWithGrantOption: [LakeFormationClientTypes.Permission]? = nil,
             principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
             resource: LakeFormationClientTypes.Resource? = nil
-        )
-        {
+        ) {
             self.additionalDetails = additionalDetails
+            self.condition = condition
             self.lastUpdated = lastUpdated
             self.lastUpdatedBy = lastUpdatedBy
             self.permissions = permissions
@@ -2034,8 +2283,7 @@ public struct GetEffectivePermissionsForPathOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [LakeFormationClientTypes.PrincipalResourcePermissions]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -2051,8 +2299,7 @@ public struct GetLFTagInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         tagKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.tagKey = tagKey
     }
@@ -2070,8 +2317,7 @@ public struct GetLFTagOutput: Swift.Sendable {
         catalogId: Swift.String? = nil,
         tagKey: Swift.String? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.tagKey = tagKey
         self.tagValues = tagValues
@@ -2088,8 +2334,7 @@ public struct GetLFTagExpressionInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.name = name
     }
@@ -2110,8 +2355,7 @@ public struct GetLFTagExpressionOutput: Swift.Sendable {
         description: Swift.String? = nil,
         expression: [LakeFormationClientTypes.LFTag]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.description = description
         self.expression = expression
@@ -2126,8 +2370,7 @@ public struct GetQueryStateInput: Swift.Sendable {
 
     public init(
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
     }
 }
@@ -2189,17 +2432,16 @@ public struct GetQueryStateOutput: Swift.Sendable {
     public init(
         error: Swift.String? = nil,
         state: LakeFormationClientTypes.QueryStateString? = nil
-    )
-    {
+    ) {
         self.error = error
         self.state = state
     }
 }
 
 /// Contains details about an error where the query request expired.
-public struct ExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2209,22 +2451,21 @@ public struct ExpiredException: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Contains details about an error related to statistics not being ready.
-public struct StatisticsNotReadyYetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct StatisticsNotReadyYetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2234,22 +2475,21 @@ public struct StatisticsNotReadyYetException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Contains details about an error where the query request was throttled.
-public struct ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2259,14 +2499,13 @@ public struct ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2278,8 +2517,7 @@ public struct GetQueryStatisticsInput: Swift.Sendable {
 
     public init(
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
     }
 }
@@ -2299,8 +2537,7 @@ extension LakeFormationClientTypes {
             averageExecutionTimeMillis: Swift.Int = 0,
             dataScannedBytes: Swift.Int = 0,
             workUnitsExecutedCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.averageExecutionTimeMillis = averageExecutionTimeMillis
             self.dataScannedBytes = dataScannedBytes
             self.workUnitsExecutedCount = workUnitsExecutedCount
@@ -2326,8 +2563,7 @@ extension LakeFormationClientTypes {
             planningTimeMillis: Swift.Int = 0,
             queueTimeMillis: Swift.Int = 0,
             workUnitsGeneratedCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.estimatedDataToScanBytes = estimatedDataToScanBytes
             self.planningTimeMillis = planningTimeMillis
             self.queueTimeMillis = queueTimeMillis
@@ -2348,8 +2584,7 @@ public struct GetQueryStatisticsOutput: Swift.Sendable {
         executionStatistics: LakeFormationClientTypes.ExecutionStatistics? = nil,
         planningStatistics: LakeFormationClientTypes.PlanningStatistics? = nil,
         querySubmissionTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.executionStatistics = executionStatistics
         self.planningStatistics = planningStatistics
         self.querySubmissionTime = querySubmissionTime
@@ -2357,9 +2592,9 @@ public struct GetQueryStatisticsOutput: Swift.Sendable {
 }
 
 /// An encryption operation failed.
-public struct GlueEncryptionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct GlueEncryptionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2369,14 +2604,13 @@ public struct GlueEncryptionException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2394,8 +2628,7 @@ public struct GetResourceLFTagsInput: Swift.Sendable {
         catalogId: Swift.String? = nil,
         resource: LakeFormationClientTypes.Resource? = nil,
         showAssignedLFTags: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.resource = resource
         self.showAssignedLFTags = showAssignedLFTags
@@ -2414,8 +2647,7 @@ extension LakeFormationClientTypes {
         public init(
             lfTags: [LakeFormationClientTypes.LFTagPair]? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.lfTags = lfTags
             self.name = name
         }
@@ -2434,11 +2666,60 @@ public struct GetResourceLFTagsOutput: Swift.Sendable {
         lfTagOnDatabase: [LakeFormationClientTypes.LFTagPair]? = nil,
         lfTagsOnColumns: [LakeFormationClientTypes.ColumnLFTag]? = nil,
         lfTagsOnTable: [LakeFormationClientTypes.LFTagPair]? = nil
-    )
-    {
+    ) {
         self.lfTagOnDatabase = lfTagOnDatabase
         self.lfTagsOnColumns = lfTagsOnColumns
         self.lfTagsOnTable = lfTagsOnTable
+    }
+}
+
+public struct GetRLSPolicyInput: Swift.Sendable {
+    /// The name of the row-level security policy to retrieve.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A structure that describes a row-level security policy, including the columns its filter expression references and the filter expression itself.
+    public struct RLSPolicy: Swift.Sendable {
+        /// The list of columns that the filter expression references.
+        public var attachmentColumns: [LakeFormationClientTypes.Column]?
+        /// The identifier for the Data Catalog that contains the policy. By default, the account ID.
+        public var catalogId: Swift.String?
+        /// The filter predicate, written in a SQL-like syntax, that determines which rows are returned to the principal.
+        public var filterExpression: Swift.String?
+        /// The name of the row-level security policy.
+        public var name: Swift.String?
+
+        public init(
+            attachmentColumns: [LakeFormationClientTypes.Column]? = nil,
+            catalogId: Swift.String? = nil,
+            filterExpression: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.attachmentColumns = attachmentColumns
+            self.catalogId = catalogId
+            self.filterExpression = filterExpression
+            self.name = name
+        }
+    }
+}
+
+public struct GetRLSPolicyOutput: Swift.Sendable {
+    /// An RLSPolicy structure containing the definition of the requested row-level security policy.
+    public var rlsPolicy: LakeFormationClientTypes.RLSPolicy?
+
+    public init(
+        rlsPolicy: LakeFormationClientTypes.RLSPolicy? = nil
+    ) {
+        self.rlsPolicy = rlsPolicy
     }
 }
 
@@ -2477,8 +2758,7 @@ public struct GetTableObjectsInput: Swift.Sendable {
         queryAsOfTime: Foundation.Date? = nil,
         tableName: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.databaseName = databaseName
         self.maxResults = maxResults
@@ -2505,8 +2785,7 @@ extension LakeFormationClientTypes {
             eTag: Swift.String? = nil,
             size: Swift.Int = 0,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.eTag = eTag
             self.size = size
             self.uri = uri
@@ -2526,8 +2805,7 @@ extension LakeFormationClientTypes {
         public init(
             objects: [LakeFormationClientTypes.TableObject]? = nil,
             partitionValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.objects = objects
             self.partitionValues = partitionValues
         }
@@ -2543,17 +2821,146 @@ public struct GetTableObjectsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         objects: [LakeFormationClientTypes.PartitionObjects]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.objects = objects
     }
 }
 
-/// The engine does not support filtering data based on the enforced permissions. For example, if you call the GetTemporaryGlueTableCredentials operation with SupportedPermissionType equal to ColumnPermission, but cell-level permissions exist on the table, this exception is thrown.
-public struct PermissionTypeMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Multiple resources exist with the same Amazon S3 location
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// A message describing the problem.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    public enum CredentialsScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case read
+        case readwrite
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CredentialsScope] {
+            return [
+                .read,
+                .readwrite
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .read: return "READ"
+            case .readwrite: return "READWRITE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetTemporaryDataLocationCredentialsInput: Swift.Sendable {
+    /// A structure used to include auditing information on the privileged API.
+    public var auditContext: LakeFormationClientTypes.AuditContext?
+    /// The credential scope is determined by the caller's Lake Formation permission on the associated table. Credential scope can be either:
+    ///
+    /// * READ - Provides read-only access to the data location.
+    ///
+    /// * READ_WRITE - Provides both read and write access to the data location.
+    public var credentialsScope: LakeFormationClientTypes.CredentialsScope?
+    /// The Amazon S3 data location that you want to access.
+    public var dataLocations: [Swift.String]?
+    /// The time period, between 900 and 43,200 seconds, for the timeout of the temporary credentials.
+    public var durationSeconds: Swift.Int?
+
+    public init(
+        auditContext: LakeFormationClientTypes.AuditContext? = nil,
+        credentialsScope: LakeFormationClientTypes.CredentialsScope? = nil,
+        dataLocations: [Swift.String]? = nil,
+        durationSeconds: Swift.Int? = nil
+    ) {
+        self.auditContext = auditContext
+        self.credentialsScope = credentialsScope
+        self.dataLocations = dataLocations
+        self.durationSeconds = durationSeconds
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A temporary set of credentials for an Lake Formation user. These credentials are scoped down to only access the raw data sources that the user has access to. The temporary security credentials consist of an access key and a session token. The access key consists of an access key ID and a secret key. When the credentials are created, they are associated with an IAM access control policy that limits what the user can do when using the credentials.
+    public struct TemporaryCredentials: Swift.Sendable {
+        /// The access key ID for the temporary credentials.
+        public var accessKeyId: Swift.String?
+        /// The date and time when the temporary credentials expire.
+        public var expiration: Foundation.Date?
+        /// The secret key for the temporary credentials.
+        public var secretAccessKey: Swift.String?
+        /// The session token for the temporary credentials.
+        public var sessionToken: Swift.String?
+
+        public init(
+            accessKeyId: Swift.String? = nil,
+            expiration: Foundation.Date? = nil,
+            secretAccessKey: Swift.String? = nil,
+            sessionToken: Swift.String? = nil
+        ) {
+            self.accessKeyId = accessKeyId
+            self.expiration = expiration
+            self.secretAccessKey = secretAccessKey
+            self.sessionToken = sessionToken
+        }
+    }
+}
+
+public struct GetTemporaryDataLocationCredentialsOutput: Swift.Sendable {
+    /// Refers to the Amazon S3 locations that can be accessed through the GetTemporaryCredentialsForLocation API operation.
+    public var accessibleDataLocations: [Swift.String]?
+    /// A temporary set of credentials for an Lake Formation user. These credentials are scoped down to only access the raw data sources that the user has access to. The temporary security credentials consist of an access key and a session token. The access key consists of an access key ID and a secret key. When the credentials are created, they are associated with an IAM access control policy that limits what the user can do when using the credentials.
+    public var credentials: LakeFormationClientTypes.TemporaryCredentials?
+    /// The credential scope is determined by the caller's Lake Formation permission on the associated table. Credential scope can be either:
+    ///
+    /// * READ - Provides read-only access to the data location.
+    ///
+    /// * READ_WRITE - Provides both read and write access to the data location.
+    public var credentialsScope: LakeFormationClientTypes.CredentialsScope?
+
+    public init(
+        accessibleDataLocations: [Swift.String]? = nil,
+        credentials: LakeFormationClientTypes.TemporaryCredentials? = nil,
+        credentialsScope: LakeFormationClientTypes.CredentialsScope? = nil
+    ) {
+        self.accessibleDataLocations = accessibleDataLocations
+        self.credentials = credentials
+        self.credentialsScope = credentialsScope
+    }
+}
+
+/// The engine does not support filtering data based on the enforced permissions. For example, if you call the GetTemporaryGlueTableCredentials operation with SupportedPermissionType equal to ColumnPermission, but cell-level permissions exist on the table, this exception is thrown.
+public struct PermissionTypeMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// A message describing the problem.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2563,14 +2970,13 @@ public struct PermissionTypeMismatchException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2585,8 +2991,7 @@ extension LakeFormationClientTypes {
 
         public init(
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.values = values
         }
     }
@@ -2650,8 +3055,7 @@ public struct GetTemporaryGluePartitionCredentialsInput: Swift.Sendable {
         permissions: [LakeFormationClientTypes.Permission]? = nil,
         supportedPermissionTypes: [LakeFormationClientTypes.PermissionType]? = nil,
         tableArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditContext = auditContext
         self.durationSeconds = durationSeconds
         self.partition = partition
@@ -2676,8 +3080,7 @@ public struct GetTemporaryGluePartitionCredentialsOutput: Swift.Sendable {
         expiration: Foundation.Date? = nil,
         secretAccessKey: Swift.String? = nil,
         sessionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessKeyId = accessKeyId
         self.expiration = expiration
         self.secretAccessKey = secretAccessKey
@@ -2687,7 +3090,7 @@ public struct GetTemporaryGluePartitionCredentialsOutput: Swift.Sendable {
 
 extension LakeFormationClientTypes {
 
-    /// A structure used as a protocol between query engines and Lake Formation or Glue. Contains both a Lake Formation generated authorization identifier and information from the request's authorization context.
+    /// A structure used as a protocol between query engines and Lake Formation or Glue. Contains both a Lake Formation generated authorization identifier and information from the request's authorization context. For more information about how to utilize QuerySessionContext, see [Lake Formation workflow for application integration API operations](https://docs.aws.amazon.com/lake-formation/latest/dg/api-overview.html) in the developer guide.
     public struct QuerySessionContext: Swift.Sendable {
         /// An opaque string-string map passed by the query engine.
         public var additionalContext: [Swift.String: Swift.String]?
@@ -2706,8 +3109,7 @@ extension LakeFormationClientTypes {
             queryAuthorizationId: Swift.String? = nil,
             queryId: Swift.String? = nil,
             queryStartTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.additionalContext = additionalContext
             self.clusterId = clusterId
             self.queryAuthorizationId = queryAuthorizationId
@@ -2742,8 +3144,7 @@ public struct GetTemporaryGlueTableCredentialsInput: Swift.Sendable {
         s3Path: Swift.String? = nil,
         supportedPermissionTypes: [LakeFormationClientTypes.PermissionType]? = nil,
         tableArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditContext = auditContext
         self.durationSeconds = durationSeconds
         self.permissions = permissions
@@ -2772,8 +3173,7 @@ public struct GetTemporaryGlueTableCredentialsOutput: Swift.Sendable {
         secretAccessKey: Swift.String? = nil,
         sessionToken: Swift.String? = nil,
         vendedS3Path: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accessKeyId = accessKeyId
         self.expiration = expiration
         self.secretAccessKey = secretAccessKey
@@ -2797,8 +3197,7 @@ public struct GetWorkUnitResultsInput: Swift.Sendable {
         queryId: Swift.String? = nil,
         workUnitId: Swift.Int? = 0,
         workUnitToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
         self.workUnitId = workUnitId
         self.workUnitToken = workUnitToken
@@ -2816,17 +3215,16 @@ public struct GetWorkUnitResultsOutput: Swift.Sendable {
     public var resultStream: Smithy.ByteStream?
 
     public init(
-        resultStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8))
-    )
-    {
+        resultStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: ""))
+    ) {
         self.resultStream = resultStream
     }
 }
 
 /// Contains details about an error related to work units not being ready.
-public struct WorkUnitsNotReadyYetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct WorkUnitsNotReadyYetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message describing the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2836,14 +3234,13 @@ public struct WorkUnitsNotReadyYetException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2861,8 +3258,7 @@ public struct GetWorkUnitsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pageSize: Swift.Int? = nil,
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pageSize = pageSize
         self.queryId = queryId
@@ -2887,8 +3283,7 @@ extension LakeFormationClientTypes {
             workUnitIdMax: Swift.Int = 0,
             workUnitIdMin: Swift.Int = 0,
             workUnitToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.workUnitIdMax = workUnitIdMax
             self.workUnitIdMin = workUnitIdMin
             self.workUnitToken = workUnitToken
@@ -2911,8 +3306,7 @@ public struct GetWorkUnitsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         queryId: Swift.String? = nil,
         workUnitRanges: [LakeFormationClientTypes.WorkUnitRange]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.queryId = queryId
         self.workUnitRanges = workUnitRanges
@@ -2922,6 +3316,8 @@ public struct GetWorkUnitsOutput: Swift.Sendable {
 public struct GrantPermissionsInput: Swift.Sendable {
     /// The identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
     public var catalogId: Swift.String?
+    /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+    public var condition: LakeFormationClientTypes.Condition?
     /// The permissions granted to the principal on the resource. Lake Formation defines privileges to grant and revoke access to metadata in the Data Catalog and data organized in underlying data storage such as Amazon S3. Lake Formation requires that each principal be authorized to perform a specific task on Lake Formation resources.
     /// This member is required.
     public var permissions: [LakeFormationClientTypes.Permission]?
@@ -2936,13 +3332,14 @@ public struct GrantPermissionsInput: Swift.Sendable {
 
     public init(
         catalogId: Swift.String? = nil,
+        condition: LakeFormationClientTypes.Condition? = nil,
         permissions: [LakeFormationClientTypes.Permission]? = nil,
         permissionsWithGrantOption: [LakeFormationClientTypes.Permission]? = nil,
         principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
+        self.condition = condition
         self.permissions = permissions
         self.permissionsWithGrantOption = permissionsWithGrantOption
         self.principal = principal
@@ -2967,8 +3364,7 @@ public struct ListDataCellsFilterInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         table: LakeFormationClientTypes.TableResource? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.table = table
@@ -2984,8 +3380,7 @@ public struct ListDataCellsFilterOutput: Swift.Sendable {
     public init(
         dataCellsFilters: [LakeFormationClientTypes.DataCellsFilter]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataCellsFilters = dataCellsFilters
         self.nextToken = nextToken
     }
@@ -3006,8 +3401,7 @@ public struct ListLakeFormationOptInsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.principal = principal
@@ -3019,6 +3413,8 @@ extension LakeFormationClientTypes {
 
     /// A single principal-resource pair that has Lake Formation permissins enforced.
     public struct LakeFormationOptInsInfo: Swift.Sendable {
+        /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+        public var condition: LakeFormationClientTypes.Condition?
         /// The last modified date and time of the record.
         public var lastModified: Foundation.Date?
         /// The user who updated the record.
@@ -3029,12 +3425,13 @@ extension LakeFormationClientTypes {
         public var resource: LakeFormationClientTypes.Resource?
 
         public init(
+            condition: LakeFormationClientTypes.Condition? = nil,
             lastModified: Foundation.Date? = nil,
             lastUpdatedBy: Swift.String? = nil,
             principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
             resource: LakeFormationClientTypes.Resource? = nil
-        )
-        {
+        ) {
+            self.condition = condition
             self.lastModified = lastModified
             self.lastUpdatedBy = lastUpdatedBy
             self.principal = principal
@@ -3052,8 +3449,7 @@ public struct ListLakeFormationOptInsOutput: Swift.Sendable {
     public init(
         lakeFormationOptInsInfoList: [LakeFormationClientTypes.LakeFormationOptInsInfo]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lakeFormationOptInsInfoList = lakeFormationOptInsInfoList
         self.nextToken = nextToken
     }
@@ -3071,8 +3467,7 @@ public struct ListLFTagExpressionsInput: Swift.Sendable {
         catalogId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3097,8 +3492,7 @@ extension LakeFormationClientTypes {
             description: Swift.String? = nil,
             expression: [LakeFormationClientTypes.LFTag]? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.description = description
             self.expression = expression
@@ -3116,8 +3510,7 @@ public struct ListLFTagExpressionsOutput: Swift.Sendable {
     public init(
         lfTagExpressions: [LakeFormationClientTypes.LFTagExpression]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lfTagExpressions = lfTagExpressions
         self.nextToken = nextToken
     }
@@ -3167,8 +3560,7 @@ public struct ListLFTagsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceShareType: LakeFormationClientTypes.ResourceShareType? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3185,8 +3577,7 @@ public struct ListLFTagsOutput: Swift.Sendable {
     public init(
         lfTags: [LakeFormationClientTypes.LFTagPair]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lfTags = lfTags
         self.nextToken = nextToken
     }
@@ -3245,7 +3636,7 @@ extension LakeFormationClientTypes {
 public struct ListPermissionsInput: Swift.Sendable {
     /// The identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
     public var catalogId: Swift.String?
-    /// Indicates that related permissions should be included in the results.
+    /// Indicates that related permissions should be included in the results when listing permissions on a table resource. Set the field to TRUE to show the cell filters on a table resource. Default is FALSE. The Principal parameter must not be specified when requesting cell filter information.
     public var includeRelated: Swift.String?
     /// The maximum number of results to return.
     public var maxResults: Swift.Int?
@@ -3266,8 +3657,7 @@ public struct ListPermissionsInput: Swift.Sendable {
         principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
         resource: LakeFormationClientTypes.Resource? = nil,
         resourceType: LakeFormationClientTypes.DataLakeResourceType? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.includeRelated = includeRelated
         self.maxResults = maxResults
@@ -3287,8 +3677,7 @@ public struct ListPermissionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         principalResourcePermissions: [LakeFormationClientTypes.PrincipalResourcePermissions]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.principalResourcePermissions = principalResourcePermissions
     }
@@ -3397,8 +3786,7 @@ extension LakeFormationClientTypes {
             comparisonOperator: LakeFormationClientTypes.ComparisonOperator? = nil,
             field: LakeFormationClientTypes.FieldNameString? = nil,
             stringValueList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.field = field
             self.stringValueList = stringValueList
@@ -3418,8 +3806,7 @@ public struct ListResourcesInput: Swift.Sendable {
         filterConditionList: [LakeFormationClientTypes.FilterCondition]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterConditionList = filterConditionList
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3435,10 +3822,116 @@ public struct ListResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceInfoList: [LakeFormationClientTypes.ResourceInfo]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceInfoList = resourceInfoList
+    }
+}
+
+public struct ListRLSPoliciesInput: Swift.Sendable {
+    /// The maximum number of row-level security policies to return in a single response.
+    public var maxResults: Swift.Int?
+    /// A continuation token, if this is a continuation call.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListRLSPoliciesOutput: Swift.Sendable {
+    /// A continuation token, if not all row-level security policies have been returned.
+    public var nextToken: Swift.String?
+    /// A list of RLSPolicy structures.
+    public var rlsPolicies: [LakeFormationClientTypes.RLSPolicy]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        rlsPolicies: [LakeFormationClientTypes.RLSPolicy]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.rlsPolicies = rlsPolicies
+    }
+}
+
+public struct ListRLSPolicyAttachmentsInput: Swift.Sendable {
+    /// The maximum number of attachments to return in a single response.
+    public var maxResults: Swift.Int?
+    /// A continuation token, if this is a continuation call.
+    public var nextToken: Swift.String?
+    /// If specified, returns only the attachments for the row-level security policy with this name.
+    public var policyName: Swift.String?
+    /// If specified, returns only the attachments for the given principal.
+    public var principal: LakeFormationClientTypes.DataLakePrincipal?
+    /// If specified, returns only the attachments for the given resource.
+    public var resource: LakeFormationClientTypes.Resource?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        policyName: Swift.String? = nil,
+        principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
+        resource: LakeFormationClientTypes.Resource? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.policyName = policyName
+        self.principal = principal
+        self.resource = resource
+    }
+}
+
+extension LakeFormationClientTypes {
+
+    /// A structure that describes the attachment of a row-level security policy to a resource for a principal.
+    public struct RLSPolicyAttachment: Swift.Sendable {
+        /// The identifier for the Data Catalog that contains the attachment. By default, the account ID.
+        public var catalogId: Swift.String?
+        /// A Lake Formation condition, which applies to the row-level security policy attachment and contains an expression.
+        public var condition: LakeFormationClientTypes.Condition?
+        /// Indicates whether this attachment is the default row-level security policy for the resource.
+        public var defaultRLSPolicy: Swift.Bool?
+        /// The name of the attached row-level security policy.
+        public var policyName: Swift.String?
+        /// The principal to which the attached policy applies.
+        public var principal: LakeFormationClientTypes.DataLakePrincipal?
+        /// The resource to which the policy is attached.
+        public var resource: LakeFormationClientTypes.Resource?
+
+        public init(
+            catalogId: Swift.String? = nil,
+            condition: LakeFormationClientTypes.Condition? = nil,
+            defaultRLSPolicy: Swift.Bool? = nil,
+            policyName: Swift.String? = nil,
+            principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
+            resource: LakeFormationClientTypes.Resource? = nil
+        ) {
+            self.catalogId = catalogId
+            self.condition = condition
+            self.defaultRLSPolicy = defaultRLSPolicy
+            self.policyName = policyName
+            self.principal = principal
+            self.resource = resource
+        }
+    }
+}
+
+public struct ListRLSPolicyAttachmentsOutput: Swift.Sendable {
+    /// A continuation token, if not all attachments have been returned.
+    public var nextToken: Swift.String?
+    /// A list of RLSPolicyAttachment structures.
+    public var rlsPolicyAttachments: [LakeFormationClientTypes.RLSPolicyAttachment]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        rlsPolicyAttachments: [LakeFormationClientTypes.RLSPolicyAttachment]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.rlsPolicyAttachments = rlsPolicyAttachments
     }
 }
 
@@ -3497,8 +3990,7 @@ public struct ListTableStorageOptimizersInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         storageOptimizerType: LakeFormationClientTypes.OptimizerType? = nil,
         tableName: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.databaseName = databaseName
         self.maxResults = maxResults
@@ -3529,8 +4021,7 @@ extension LakeFormationClientTypes {
             lastRunDetails: Swift.String? = nil,
             storageOptimizerType: LakeFormationClientTypes.OptimizerType? = nil,
             warnings: Swift.String? = nil
-        )
-        {
+        ) {
             self.config = config
             self.errorMessage = errorMessage
             self.lastRunDetails = lastRunDetails
@@ -3549,8 +4040,7 @@ public struct ListTableStorageOptimizersOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         storageOptimizerList: [LakeFormationClientTypes.StorageOptimizer]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.storageOptimizerList = storageOptimizerList
     }
@@ -3609,8 +4099,7 @@ public struct ListTransactionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         statusFilter: LakeFormationClientTypes.TransactionStatusFilter? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3627,8 +4116,7 @@ public struct ListTransactionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         transactions: [LakeFormationClientTypes.TransactionDescription]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.transactions = transactions
     }
@@ -3644,8 +4132,7 @@ public struct PutDataLakeSettingsInput: Swift.Sendable {
     public init(
         catalogId: Swift.String? = nil,
         dataLakeSettings: LakeFormationClientTypes.DataLakeSettings? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.dataLakeSettings = dataLakeSettings
     }
@@ -3657,6 +4144,8 @@ public struct PutDataLakeSettingsOutput: Swift.Sendable {
 }
 
 public struct RegisterResourceInput: Swift.Sendable {
+    /// The Amazon Web Services account that owns the Glue tables associated with specific Amazon S3 locations.
+    public var expectedResourceOwnerAccount: Swift.String?
     /// Specifies whether the data access of tables pointing to the location can be managed by both Lake Formation permissions as well as Amazon S3 bucket policies.
     public var hybridAccessEnabled: Swift.Bool?
     /// The Amazon Resource Name (ARN) of the resource that you want to register.
@@ -3668,20 +4157,25 @@ public struct RegisterResourceInput: Swift.Sendable {
     public var useServiceLinkedRole: Swift.Bool?
     /// Whether or not the resource is a federated resource.
     public var withFederation: Swift.Bool?
+    /// Grants the calling principal the permissions to perform all supported Lake Formation operations on the registered data location.
+    public var withPrivilegedAccess: Swift.Bool?
 
     public init(
+        expectedResourceOwnerAccount: Swift.String? = nil,
         hybridAccessEnabled: Swift.Bool? = nil,
         resourceArn: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         useServiceLinkedRole: Swift.Bool? = nil,
-        withFederation: Swift.Bool? = nil
-    )
-    {
+        withFederation: Swift.Bool? = nil,
+        withPrivilegedAccess: Swift.Bool? = false
+    ) {
+        self.expectedResourceOwnerAccount = expectedResourceOwnerAccount
         self.hybridAccessEnabled = hybridAccessEnabled
         self.resourceArn = resourceArn
         self.roleArn = roleArn
         self.useServiceLinkedRole = useServiceLinkedRole
         self.withFederation = withFederation
+        self.withPrivilegedAccess = withPrivilegedAccess
     }
 }
 
@@ -3704,8 +4198,7 @@ public struct RemoveLFTagsFromResourceInput: Swift.Sendable {
         catalogId: Swift.String? = nil,
         lfTags: [LakeFormationClientTypes.LFTagPair]? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.lfTags = lfTags
         self.resource = resource
@@ -3718,8 +4211,7 @@ public struct RemoveLFTagsFromResourceOutput: Swift.Sendable {
 
     public init(
         failures: [LakeFormationClientTypes.LFTagError]? = nil
-    )
-    {
+    ) {
         self.failures = failures
     }
 }
@@ -3727,6 +4219,8 @@ public struct RemoveLFTagsFromResourceOutput: Swift.Sendable {
 public struct RevokePermissionsInput: Swift.Sendable {
     /// The identifier for the Data Catalog. By default, the account ID. The Data Catalog is the persistent metadata store. It contains database definitions, table definitions, and other control information to manage your Lake Formation environment.
     public var catalogId: Swift.String?
+    /// A Lake Formation condition, which applies to permissions and opt-ins that contain an expression.
+    public var condition: LakeFormationClientTypes.Condition?
     /// The permissions revoked to the principal on the resource. For information about permissions, see [Security and Access Control to Metadata and Data](https://docs.aws.amazon.com/lake-formation/latest/dg/security-data-access.html).
     /// This member is required.
     public var permissions: [LakeFormationClientTypes.Permission]?
@@ -3741,13 +4235,14 @@ public struct RevokePermissionsInput: Swift.Sendable {
 
     public init(
         catalogId: Swift.String? = nil,
+        condition: LakeFormationClientTypes.Condition? = nil,
         permissions: [LakeFormationClientTypes.Permission]? = nil,
         permissionsWithGrantOption: [LakeFormationClientTypes.Permission]? = nil,
         principal: LakeFormationClientTypes.DataLakePrincipal? = nil,
         resource: LakeFormationClientTypes.Resource? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
+        self.condition = condition
         self.permissions = permissions
         self.permissionsWithGrantOption = permissionsWithGrantOption
         self.principal = principal
@@ -3776,8 +4271,7 @@ public struct SearchDatabasesByLFTagsInput: Swift.Sendable {
         expression: [LakeFormationClientTypes.LFTag]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.expression = expression
         self.maxResults = maxResults
@@ -3797,8 +4291,7 @@ extension LakeFormationClientTypes {
         public init(
             database: LakeFormationClientTypes.DatabaseResource? = nil,
             lfTags: [LakeFormationClientTypes.LFTagPair]? = nil
-        )
-        {
+        ) {
             self.database = database
             self.lfTags = lfTags
         }
@@ -3814,8 +4307,7 @@ public struct SearchDatabasesByLFTagsOutput: Swift.Sendable {
     public init(
         databaseList: [LakeFormationClientTypes.TaggedDatabase]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseList = databaseList
         self.nextToken = nextToken
     }
@@ -3837,8 +4329,7 @@ public struct SearchTablesByLFTagsInput: Swift.Sendable {
         expression: [LakeFormationClientTypes.LFTag]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.expression = expression
         self.maxResults = maxResults
@@ -3864,8 +4355,7 @@ extension LakeFormationClientTypes {
             lfTagsOnColumns: [LakeFormationClientTypes.ColumnLFTag]? = nil,
             lfTagsOnTable: [LakeFormationClientTypes.LFTagPair]? = nil,
             table: LakeFormationClientTypes.TableResource? = nil
-        )
-        {
+        ) {
             self.lfTagOnDatabase = lfTagOnDatabase
             self.lfTagsOnColumns = lfTagsOnColumns
             self.lfTagsOnTable = lfTagsOnTable
@@ -3883,8 +4373,7 @@ public struct SearchTablesByLFTagsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tableList: [LakeFormationClientTypes.TaggedTable]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tableList = tableList
     }
@@ -3912,8 +4401,7 @@ extension LakeFormationClientTypes {
             queryAsOfTime: Foundation.Date? = nil,
             queryParameters: [Swift.String: Swift.String]? = nil,
             transactionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.databaseName = databaseName
             self.queryAsOfTime = queryAsOfTime
@@ -3934,8 +4422,7 @@ public struct StartQueryPlanningInput: Swift.Sendable {
     public init(
         queryPlanningContext: LakeFormationClientTypes.QueryPlanningContext? = nil,
         queryString: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryPlanningContext = queryPlanningContext
         self.queryString = queryString
     }
@@ -3954,8 +4441,7 @@ public struct StartQueryPlanningOutput: Swift.Sendable {
 
     public init(
         queryId: Swift.String? = nil
-    )
-    {
+    ) {
         self.queryId = queryId
     }
 }
@@ -3995,8 +4481,7 @@ public struct StartTransactionInput: Swift.Sendable {
 
     public init(
         transactionType: LakeFormationClientTypes.TransactionType? = nil
-    )
-    {
+    ) {
         self.transactionType = transactionType
     }
 }
@@ -4007,8 +4492,7 @@ public struct StartTransactionOutput: Swift.Sendable {
 
     public init(
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.transactionId = transactionId
     }
 }
@@ -4020,8 +4504,7 @@ public struct UpdateDataCellsFilterInput: Swift.Sendable {
 
     public init(
         tableData: LakeFormationClientTypes.DataCellsFilter? = nil
-    )
-    {
+    ) {
         self.tableData = tableData
     }
 }
@@ -4038,6 +4521,8 @@ public struct UpdateLakeFormationIdentityCenterConfigurationInput: Swift.Sendabl
     public var catalogId: Swift.String?
     /// A list of the account IDs of Amazon Web Services accounts of third-party applications that are allowed to access data managed by Lake Formation.
     public var externalFiltering: LakeFormationClientTypes.ExternalFilteringConfiguration?
+    /// A list of service integrations for enabling trusted identity propagation with external services such as Redshift.
+    public var serviceIntegrations: [LakeFormationClientTypes.ServiceIntegrationUnion]?
     /// A list of Amazon Web Services account IDs or Amazon Web Services organization/organizational unit ARNs that are allowed to access to access data managed by Lake Formation. If the ShareRecipients list includes valid values, then the resource share is updated with the principals you want to have access to the resources. If the ShareRecipients value is null, both the list of share recipients and the resource share remain unchanged. If the ShareRecipients value is an empty list, then the existing share recipients list will be cleared, and the resource share will be deleted.
     public var shareRecipients: [LakeFormationClientTypes.DataLakePrincipal]?
 
@@ -4045,12 +4530,13 @@ public struct UpdateLakeFormationIdentityCenterConfigurationInput: Swift.Sendabl
         applicationStatus: LakeFormationClientTypes.ApplicationStatus? = nil,
         catalogId: Swift.String? = nil,
         externalFiltering: LakeFormationClientTypes.ExternalFilteringConfiguration? = nil,
+        serviceIntegrations: [LakeFormationClientTypes.ServiceIntegrationUnion]? = nil,
         shareRecipients: [LakeFormationClientTypes.DataLakePrincipal]? = nil
-    )
-    {
+    ) {
         self.applicationStatus = applicationStatus
         self.catalogId = catalogId
         self.externalFiltering = externalFiltering
+        self.serviceIntegrations = serviceIntegrations
         self.shareRecipients = shareRecipients
     }
 }
@@ -4076,8 +4562,7 @@ public struct UpdateLFTagInput: Swift.Sendable {
         tagKey: Swift.String? = nil,
         tagValuesToAdd: [Swift.String]? = nil,
         tagValuesToDelete: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.tagKey = tagKey
         self.tagValuesToAdd = tagValuesToAdd
@@ -4107,8 +4592,7 @@ public struct UpdateLFTagExpressionInput: Swift.Sendable {
         description: Swift.String? = nil,
         expression: [LakeFormationClientTypes.LFTag]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.description = description
         self.expression = expression
@@ -4122,6 +4606,8 @@ public struct UpdateLFTagExpressionOutput: Swift.Sendable {
 }
 
 public struct UpdateResourceInput: Swift.Sendable {
+    /// The Amazon Web Services account that owns the Glue tables associated with specific Amazon S3 locations.
+    public var expectedResourceOwnerAccount: Swift.String?
     /// Specifies whether the data access of tables pointing to the location can be managed by both Lake Formation permissions as well as Amazon S3 bucket policies.
     public var hybridAccessEnabled: Swift.Bool?
     /// The resource ARN.
@@ -4134,12 +4620,13 @@ public struct UpdateResourceInput: Swift.Sendable {
     public var withFederation: Swift.Bool?
 
     public init(
+        expectedResourceOwnerAccount: Swift.String? = nil,
         hybridAccessEnabled: Swift.Bool? = nil,
         resourceArn: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         withFederation: Swift.Bool? = nil
-    )
-    {
+    ) {
+        self.expectedResourceOwnerAccount = expectedResourceOwnerAccount
         self.hybridAccessEnabled = hybridAccessEnabled
         self.resourceArn = resourceArn
         self.roleArn = roleArn
@@ -4148,6 +4635,27 @@ public struct UpdateResourceInput: Swift.Sendable {
 }
 
 public struct UpdateResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateRLSPolicyInput: Swift.Sendable {
+    /// The new filter predicate, written in a SQL-like syntax, that replaces the policy's current filter expression.
+    public var filterExpression: Swift.String?
+    /// The name of the row-level security policy to update.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        filterExpression: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.filterExpression = filterExpression
+        self.name = name
+    }
+}
+
+public struct UpdateRLSPolicyOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -4168,8 +4676,7 @@ extension LakeFormationClientTypes {
             eTag: Swift.String? = nil,
             partitionValues: [Swift.String]? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.eTag = eTag
             self.partitionValues = partitionValues
             self.uri = uri
@@ -4189,8 +4696,7 @@ extension LakeFormationClientTypes {
         public init(
             addObject: LakeFormationClientTypes.AddObjectInput? = nil,
             deleteObject: LakeFormationClientTypes.DeleteObjectInput? = nil
-        )
-        {
+        ) {
             self.addObject = addObject
             self.deleteObject = deleteObject
         }
@@ -4218,8 +4724,7 @@ public struct UpdateTableObjectsInput: Swift.Sendable {
         tableName: Swift.String? = nil,
         transactionId: Swift.String? = nil,
         writeOperations: [LakeFormationClientTypes.WriteOperation]? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.databaseName = databaseName
         self.tableName = tableName
@@ -4251,8 +4756,7 @@ public struct UpdateTableStorageOptimizerInput: Swift.Sendable {
         databaseName: Swift.String? = nil,
         storageOptimizerConfig: [Swift.String: [Swift.String: Swift.String]]? = nil,
         tableName: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogId = catalogId
         self.databaseName = databaseName
         self.storageOptimizerConfig = storageOptimizerConfig
@@ -4266,8 +4770,7 @@ public struct UpdateTableStorageOptimizerOutput: Swift.Sendable {
 
     public init(
         result: Swift.String? = nil
-    )
-    {
+    ) {
         self.result = result
     }
 }
@@ -4283,6 +4786,13 @@ extension AssumeDecoratedRoleWithSAMLInput {
 
     static func urlPathProvider(_ value: AssumeDecoratedRoleWithSAMLInput) -> Swift.String? {
         return "/AssumeDecoratedRoleWithSAML"
+    }
+}
+
+extension AttachRLSPolicyInput {
+
+    static func urlPathProvider(_ value: AttachRLSPolicyInput) -> Swift.String? {
+        return "/AttachRLSPolicy"
     }
 }
 
@@ -4349,6 +4859,13 @@ extension CreateLFTagExpressionInput {
     }
 }
 
+extension CreateRLSPolicyInput {
+
+    static func urlPathProvider(_ value: CreateRLSPolicyInput) -> Swift.String? {
+        return "/CreateRLSPolicy"
+    }
+}
+
 extension DeleteDataCellsFilterInput {
 
     static func urlPathProvider(_ value: DeleteDataCellsFilterInput) -> Swift.String? {
@@ -4391,6 +4908,13 @@ extension DeleteObjectsOnCancelInput {
     }
 }
 
+extension DeleteRLSPolicyInput {
+
+    static func urlPathProvider(_ value: DeleteRLSPolicyInput) -> Swift.String? {
+        return "/DeleteRLSPolicy"
+    }
+}
+
 extension DeregisterResourceInput {
 
     static func urlPathProvider(_ value: DeregisterResourceInput) -> Swift.String? {
@@ -4416,6 +4940,13 @@ extension DescribeTransactionInput {
 
     static func urlPathProvider(_ value: DescribeTransactionInput) -> Swift.String? {
         return "/DescribeTransaction"
+    }
+}
+
+extension DetachRLSPolicyInput {
+
+    static func urlPathProvider(_ value: DetachRLSPolicyInput) -> Swift.String? {
+        return "/DetachRLSPolicy"
     }
 }
 
@@ -4489,10 +5020,24 @@ extension GetResourceLFTagsInput {
     }
 }
 
+extension GetRLSPolicyInput {
+
+    static func urlPathProvider(_ value: GetRLSPolicyInput) -> Swift.String? {
+        return "/GetRLSPolicy"
+    }
+}
+
 extension GetTableObjectsInput {
 
     static func urlPathProvider(_ value: GetTableObjectsInput) -> Swift.String? {
         return "/GetTableObjects"
+    }
+}
+
+extension GetTemporaryDataLocationCredentialsInput {
+
+    static func urlPathProvider(_ value: GetTemporaryDataLocationCredentialsInput) -> Swift.String? {
+        return "/GetTemporaryDataLocationCredentials"
     }
 }
 
@@ -4570,6 +5115,20 @@ extension ListResourcesInput {
 
     static func urlPathProvider(_ value: ListResourcesInput) -> Swift.String? {
         return "/ListResources"
+    }
+}
+
+extension ListRLSPoliciesInput {
+
+    static func urlPathProvider(_ value: ListRLSPoliciesInput) -> Swift.String? {
+        return "/ListRLSPolicies"
+    }
+}
+
+extension ListRLSPolicyAttachmentsInput {
+
+    static func urlPathProvider(_ value: ListRLSPolicyAttachmentsInput) -> Swift.String? {
+        return "/ListRLSPolicyAttachments"
     }
 }
 
@@ -4678,6 +5237,13 @@ extension UpdateResourceInput {
     }
 }
 
+extension UpdateRLSPolicyInput {
+
+    static func urlPathProvider(_ value: UpdateRLSPolicyInput) -> Swift.String? {
+        return "/UpdateRLSPolicy"
+    }
+}
+
 extension UpdateTableObjectsInput {
 
     static func urlPathProvider(_ value: UpdateTableObjectsInput) -> Swift.String? {
@@ -4710,6 +5276,18 @@ extension AssumeDecoratedRoleWithSAMLInput {
         try writer["PrincipalArn"].write(value.principalArn)
         try writer["RoleArn"].write(value.roleArn)
         try writer["SAMLAssertion"].write(value.samlAssertion)
+    }
+}
+
+extension AttachRLSPolicyInput {
+
+    static func write(value: AttachRLSPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
+        try writer["Resource"].write(value.resource, with: LakeFormationClientTypes.Resource.write(value:to:))
+        try writer["SetDefault"].write(value.setDefault)
     }
 }
 
@@ -4762,6 +5340,7 @@ extension CreateLakeFormationIdentityCenterConfigurationInput {
         try writer["CatalogId"].write(value.catalogId)
         try writer["ExternalFiltering"].write(value.externalFiltering, with: LakeFormationClientTypes.ExternalFilteringConfiguration.write(value:to:))
         try writer["InstanceArn"].write(value.instanceArn)
+        try writer["ServiceIntegrations"].writeList(value.serviceIntegrations, memberWritingClosure: LakeFormationClientTypes.ServiceIntegrationUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ShareRecipients"].writeList(value.shareRecipients, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -4770,6 +5349,7 @@ extension CreateLakeFormationOptInInput {
 
     static func write(value: CreateLakeFormationOptInInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
         try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
         try writer["Resource"].write(value.resource, with: LakeFormationClientTypes.Resource.write(value:to:))
     }
@@ -4792,6 +5372,16 @@ extension CreateLFTagExpressionInput {
         try writer["CatalogId"].write(value.catalogId)
         try writer["Description"].write(value.description)
         try writer["Expression"].writeList(value.expression, memberWritingClosure: LakeFormationClientTypes.LFTag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Name"].write(value.name)
+    }
+}
+
+extension CreateRLSPolicyInput {
+
+    static func write(value: CreateRLSPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttachmentColumns"].writeList(value.attachmentColumns, memberWritingClosure: LakeFormationClientTypes.Column.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["FilterExpression"].write(value.filterExpression)
         try writer["Name"].write(value.name)
     }
 }
@@ -4819,6 +5409,7 @@ extension DeleteLakeFormationOptInInput {
 
     static func write(value: DeleteLakeFormationOptInInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
         try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
         try writer["Resource"].write(value.resource, with: LakeFormationClientTypes.Resource.write(value:to:))
     }
@@ -4854,6 +5445,14 @@ extension DeleteObjectsOnCancelInput {
     }
 }
 
+extension DeleteRLSPolicyInput {
+
+    static func write(value: DeleteRLSPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+    }
+}
+
 extension DeregisterResourceInput {
 
     static func write(value: DeregisterResourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -4883,6 +5482,18 @@ extension DescribeTransactionInput {
     static func write(value: DescribeTransactionInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["TransactionId"].write(value.transactionId)
+    }
+}
+
+extension DetachRLSPolicyInput {
+
+    static func write(value: DetachRLSPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
+        try writer["RemoveDefault"].write(value.removeDefault)
+        try writer["Resource"].write(value.resource, with: LakeFormationClientTypes.Resource.write(value:to:))
     }
 }
 
@@ -4968,6 +5579,14 @@ extension GetResourceLFTagsInput {
     }
 }
 
+extension GetRLSPolicyInput {
+
+    static func write(value: GetRLSPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+    }
+}
+
 extension GetTableObjectsInput {
 
     static func write(value: GetTableObjectsInput?, to writer: SmithyJSON.Writer) throws {
@@ -4980,6 +5599,17 @@ extension GetTableObjectsInput {
         try writer["QueryAsOfTime"].writeTimestamp(value.queryAsOfTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
         try writer["TableName"].write(value.tableName)
         try writer["TransactionId"].write(value.transactionId)
+    }
+}
+
+extension GetTemporaryDataLocationCredentialsInput {
+
+    static func write(value: GetTemporaryDataLocationCredentialsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AuditContext"].write(value.auditContext, with: LakeFormationClientTypes.AuditContext.write(value:to:))
+        try writer["CredentialsScope"].write(value.credentialsScope)
+        try writer["DataLocations"].writeList(value.dataLocations, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["DurationSeconds"].write(value.durationSeconds)
     }
 }
 
@@ -5035,6 +5665,7 @@ extension GrantPermissionsInput {
     static func write(value: GrantPermissionsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["CatalogId"].write(value.catalogId)
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
         try writer["Permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PermissionsWithGrantOption"].writeList(value.permissionsWithGrantOption, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
@@ -5108,6 +5739,27 @@ extension ListResourcesInput {
     }
 }
 
+extension ListRLSPoliciesInput {
+
+    static func write(value: ListRLSPoliciesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension ListRLSPolicyAttachmentsInput {
+
+    static func write(value: ListRLSPolicyAttachmentsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["PolicyName"].write(value.policyName)
+        try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
+        try writer["Resource"].write(value.resource, with: LakeFormationClientTypes.Resource.write(value:to:))
+    }
+}
+
 extension ListTableStorageOptimizersInput {
 
     static func write(value: ListTableStorageOptimizersInput?, to writer: SmithyJSON.Writer) throws {
@@ -5145,11 +5797,13 @@ extension RegisterResourceInput {
 
     static func write(value: RegisterResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["ExpectedResourceOwnerAccount"].write(value.expectedResourceOwnerAccount)
         try writer["HybridAccessEnabled"].write(value.hybridAccessEnabled)
         try writer["ResourceArn"].write(value.resourceArn)
         try writer["RoleArn"].write(value.roleArn)
         try writer["UseServiceLinkedRole"].write(value.useServiceLinkedRole)
         try writer["WithFederation"].write(value.withFederation)
+        try writer["WithPrivilegedAccess"].write(value.withPrivilegedAccess)
     }
 }
 
@@ -5168,6 +5822,7 @@ extension RevokePermissionsInput {
     static func write(value: RevokePermissionsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["CatalogId"].write(value.catalogId)
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
         try writer["Permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PermissionsWithGrantOption"].writeList(value.permissionsWithGrantOption, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
@@ -5229,6 +5884,7 @@ extension UpdateLakeFormationIdentityCenterConfigurationInput {
         try writer["ApplicationStatus"].write(value.applicationStatus)
         try writer["CatalogId"].write(value.catalogId)
         try writer["ExternalFiltering"].write(value.externalFiltering, with: LakeFormationClientTypes.ExternalFilteringConfiguration.write(value:to:))
+        try writer["ServiceIntegrations"].writeList(value.serviceIntegrations, memberWritingClosure: LakeFormationClientTypes.ServiceIntegrationUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ShareRecipients"].writeList(value.shareRecipients, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -5259,10 +5915,20 @@ extension UpdateResourceInput {
 
     static func write(value: UpdateResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["ExpectedResourceOwnerAccount"].write(value.expectedResourceOwnerAccount)
         try writer["HybridAccessEnabled"].write(value.hybridAccessEnabled)
         try writer["ResourceArn"].write(value.resourceArn)
         try writer["RoleArn"].write(value.roleArn)
         try writer["WithFederation"].write(value.withFederation)
+    }
+}
+
+extension UpdateRLSPolicyInput {
+
+    static func write(value: UpdateRLSPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FilterExpression"].write(value.filterExpression)
+        try writer["Name"].write(value.name)
     }
 }
 
@@ -5313,6 +5979,13 @@ extension AssumeDecoratedRoleWithSAMLOutput {
         value.secretAccessKey = try reader["SecretAccessKey"].readIfPresent()
         value.sessionToken = try reader["SessionToken"].readIfPresent()
         return value
+    }
+}
+
+extension AttachRLSPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AttachRLSPolicyOutput {
+        return AttachRLSPolicyOutput()
     }
 }
 
@@ -5399,6 +6072,13 @@ extension CreateLFTagExpressionOutput {
     }
 }
 
+extension CreateRLSPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRLSPolicyOutput {
+        return CreateRLSPolicyOutput()
+    }
+}
+
 extension DeleteDataCellsFilterOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDataCellsFilterOutput {
@@ -5441,6 +6121,13 @@ extension DeleteObjectsOnCancelOutput {
     }
 }
 
+extension DeleteRLSPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRLSPolicyOutput {
+        return DeleteRLSPolicyOutput()
+    }
+}
+
 extension DeregisterResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeregisterResourceOutput {
@@ -5460,6 +6147,7 @@ extension DescribeLakeFormationIdentityCenterConfigurationOutput {
         value.externalFiltering = try reader["ExternalFiltering"].readIfPresent(with: LakeFormationClientTypes.ExternalFilteringConfiguration.read(from:))
         value.instanceArn = try reader["InstanceArn"].readIfPresent()
         value.resourceShare = try reader["ResourceShare"].readIfPresent()
+        value.serviceIntegrations = try reader["ServiceIntegrations"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.ServiceIntegrationUnion.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.shareRecipients = try reader["ShareRecipients"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
@@ -5486,6 +6174,13 @@ extension DescribeTransactionOutput {
         var value = DescribeTransactionOutput()
         value.transactionDescription = try reader["TransactionDescription"].readIfPresent(with: LakeFormationClientTypes.TransactionDescription.read(from:))
         return value
+    }
+}
+
+extension DetachRLSPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DetachRLSPolicyOutput {
+        return DetachRLSPolicyOutput()
     }
 }
 
@@ -5615,6 +6310,18 @@ extension GetResourceLFTagsOutput {
     }
 }
 
+extension GetRLSPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRLSPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRLSPolicyOutput()
+        value.rlsPolicy = try reader["RLSPolicy"].readIfPresent(with: LakeFormationClientTypes.RLSPolicy.read(from:))
+        return value
+    }
+}
+
 extension GetTableObjectsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTableObjectsOutput {
@@ -5624,6 +6331,20 @@ extension GetTableObjectsOutput {
         var value = GetTableObjectsOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.objects = try reader["Objects"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.PartitionObjects.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetTemporaryDataLocationCredentialsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTemporaryDataLocationCredentialsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetTemporaryDataLocationCredentialsOutput()
+        value.accessibleDataLocations = try reader["AccessibleDataLocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.credentials = try reader["Credentials"].readIfPresent(with: LakeFormationClientTypes.TemporaryCredentials.read(from:))
+        value.credentialsScope = try reader["CredentialsScope"].readIfPresent()
         return value
     }
 }
@@ -5774,6 +6495,32 @@ extension ListResourcesOutput {
     }
 }
 
+extension ListRLSPoliciesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRLSPoliciesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRLSPoliciesOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.rlsPolicies = try reader["RLSPolicies"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.RLSPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListRLSPolicyAttachmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRLSPolicyAttachmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRLSPolicyAttachmentsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.rlsPolicyAttachments = try reader["RLSPolicyAttachments"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.RLSPolicyAttachment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ListTableStorageOptimizersOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTableStorageOptimizersOutput {
@@ -5918,6 +6665,13 @@ extension UpdateResourceOutput {
     }
 }
 
+extension UpdateRLSPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRLSPolicyOutput {
+        return UpdateRLSPolicyOutput()
+    }
+}
+
 extension UpdateTableObjectsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTableObjectsOutput {
@@ -5942,7 +6696,7 @@ enum AddLFTagsToResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5961,7 +6715,7 @@ enum AssumeDecoratedRoleWithSAMLOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5974,12 +6728,33 @@ enum AssumeDecoratedRoleWithSAMLOutputError {
     }
 }
 
+enum AttachRLSPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            case "ResourceNumberLimitExceededException": return try ResourceNumberLimitExceededException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum BatchGrantPermissionsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -5994,7 +6769,7 @@ enum BatchRevokePermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -6009,7 +6784,7 @@ enum CancelTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -6029,7 +6804,7 @@ enum CommitTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -6048,7 +6823,7 @@ enum CreateDataCellsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6068,7 +6843,7 @@ enum CreateLakeFormationIdentityCenterConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6087,7 +6862,7 @@ enum CreateLakeFormationOptInOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6096,6 +6871,7 @@ enum CreateLakeFormationOptInOutputError {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
             case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            case "ResourceNumberLimitExceededException": return try ResourceNumberLimitExceededException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -6106,7 +6882,7 @@ enum CreateLFTagOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6125,11 +6901,31 @@ enum CreateLFTagExpressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            case "ResourceNumberLimitExceededException": return try ResourceNumberLimitExceededException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRLSPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "AlreadyExistsException": return try AlreadyExistsException.makeError(baseError: baseError)
+            case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
             case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
@@ -6144,7 +6940,7 @@ enum DeleteDataCellsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6162,7 +6958,7 @@ enum DeleteLakeFormationIdentityCenterConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6181,7 +6977,7 @@ enum DeleteLakeFormationOptInOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6200,7 +6996,7 @@ enum DeleteLFTagOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6218,7 +7014,7 @@ enum DeleteLFTagExpressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6236,7 +7032,7 @@ enum DeleteObjectsOnCancelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -6252,12 +7048,31 @@ enum DeleteObjectsOnCancelOutputError {
     }
 }
 
+enum DeleteRLSPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeregisterResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6274,7 +7089,7 @@ enum DescribeLakeFormationIdentityCenterConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6292,7 +7107,7 @@ enum DescribeResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6309,9 +7124,28 @@ enum DescribeTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DetachRLSPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -6326,7 +7160,7 @@ enum ExtendTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6346,7 +7180,7 @@ enum GetDataCellsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6364,7 +7198,7 @@ enum GetDataLakePrincipalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6380,7 +7214,7 @@ enum GetDataLakeSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6396,7 +7230,7 @@ enum GetEffectivePermissionsForPathOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6413,7 +7247,7 @@ enum GetLFTagOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6431,7 +7265,7 @@ enum GetLFTagExpressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6449,7 +7283,7 @@ enum GetQueryStateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6465,7 +7299,7 @@ enum GetQueryStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6484,7 +7318,7 @@ enum GetResourceLFTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6498,12 +7332,30 @@ enum GetResourceLFTagsOutputError {
     }
 }
 
+enum GetRLSPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetTableObjectsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6518,12 +7370,32 @@ enum GetTableObjectsOutputError {
     }
 }
 
+enum GetTemporaryDataLocationCredentialsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "GlueEncryptionException": return try GlueEncryptionException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetTemporaryGluePartitionCredentialsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6542,7 +7414,7 @@ enum GetTemporaryGlueTableCredentialsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6561,7 +7433,7 @@ enum GetWorkUnitResultsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6579,7 +7451,7 @@ enum GetWorkUnitsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6597,7 +7469,7 @@ enum GrantPermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -6613,7 +7485,7 @@ enum ListDataCellsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6630,7 +7502,7 @@ enum ListLakeFormationOptInsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6647,7 +7519,7 @@ enum ListLFTagExpressionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6665,7 +7537,7 @@ enum ListLFTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6683,7 +7555,7 @@ enum ListPermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -6699,9 +7571,45 @@ enum ListResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRLSPoliciesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRLSPolicyAttachmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
             case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
@@ -6715,7 +7623,7 @@ enum ListTableStorageOptimizersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6732,7 +7640,7 @@ enum ListTransactionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -6748,7 +7656,7 @@ enum PutDataLakeSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -6763,7 +7671,7 @@ enum RegisterResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6783,7 +7691,7 @@ enum RemoveLFTagsFromResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6803,7 +7711,7 @@ enum RevokePermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -6819,7 +7727,7 @@ enum SearchDatabasesByLFTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6838,7 +7746,7 @@ enum SearchTablesByLFTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6857,7 +7765,7 @@ enum StartQueryPlanningOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6874,7 +7782,7 @@ enum StartTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
@@ -6889,7 +7797,7 @@ enum UpdateDataCellsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6908,7 +7816,7 @@ enum UpdateLakeFormationIdentityCenterConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6927,7 +7835,7 @@ enum UpdateLFTagOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6946,7 +7854,7 @@ enum UpdateLFTagExpressionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6965,7 +7873,7 @@ enum UpdateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
@@ -6977,12 +7885,32 @@ enum UpdateResourceOutputError {
     }
 }
 
+enum UpdateRLSPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
+            case "EntityNotFoundException": return try EntityNotFoundException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
+            case "OperationTimeoutException": return try OperationTimeoutException.makeError(baseError: baseError)
+            case "ResourceNumberLimitExceededException": return try ResourceNumberLimitExceededException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateTableObjectsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModificationException": return try ConcurrentModificationException.makeError(baseError: baseError)
@@ -7004,7 +7932,7 @@ enum UpdateTableStorageOptimizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7018,7 +7946,7 @@ enum UpdateTableStorageOptimizerOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7029,48 +7957,9 @@ extension AccessDeniedException {
     }
 }
 
-extension OperationTimeoutException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> OperationTimeoutException {
-        let reader = baseError.errorBodyReader
-        var value = OperationTimeoutException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServiceException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServiceException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidInputException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidInputException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidInputException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConcurrentModificationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConcurrentModificationException {
         let reader = baseError.errorBodyReader
         var value = ConcurrentModificationException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7083,7 +7972,7 @@ extension ConcurrentModificationException {
 
 extension EntityNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EntityNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EntityNotFoundException {
         let reader = baseError.errorBodyReader
         var value = EntityNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7094,9 +7983,74 @@ extension EntityNotFoundException {
     }
 }
 
+extension InternalServiceException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServiceException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidInputException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidInputException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidInputException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension OperationTimeoutException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> OperationTimeoutException {
+        let reader = baseError.errorBodyReader
+        var value = OperationTimeoutException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension AlreadyExistsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AlreadyExistsException {
+        let reader = baseError.errorBodyReader
+        var value = AlreadyExistsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNumberLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNumberLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNumberLimitExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TransactionCommitInProgressException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TransactionCommitInProgressException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TransactionCommitInProgressException {
         let reader = baseError.errorBodyReader
         var value = TransactionCommitInProgressException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7109,7 +8063,7 @@ extension TransactionCommitInProgressException {
 
 extension TransactionCommittedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TransactionCommittedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TransactionCommittedException {
         let reader = baseError.errorBodyReader
         var value = TransactionCommittedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7122,7 +8076,7 @@ extension TransactionCommittedException {
 
 extension TransactionCanceledException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TransactionCanceledException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TransactionCanceledException {
         let reader = baseError.errorBodyReader
         var value = TransactionCanceledException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7133,35 +8087,9 @@ extension TransactionCanceledException {
     }
 }
 
-extension ResourceNumberLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNumberLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNumberLimitExceededException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AlreadyExistsException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AlreadyExistsException {
-        let reader = baseError.errorBodyReader
-        var value = AlreadyExistsException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceNotReadyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotReadyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotReadyException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotReadyException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7174,7 +8102,7 @@ extension ResourceNotReadyException {
 
 extension ExpiredException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ExpiredException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ExpiredException {
         let reader = baseError.errorBodyReader
         var value = ExpiredException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7187,7 +8115,7 @@ extension ExpiredException {
 
 extension StatisticsNotReadyYetException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> StatisticsNotReadyYetException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> StatisticsNotReadyYetException {
         let reader = baseError.errorBodyReader
         var value = StatisticsNotReadyYetException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7200,7 +8128,7 @@ extension StatisticsNotReadyYetException {
 
 extension ThrottledException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottledException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottledException {
         let reader = baseError.errorBodyReader
         var value = ThrottledException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7213,7 +8141,7 @@ extension ThrottledException {
 
 extension GlueEncryptionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> GlueEncryptionException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> GlueEncryptionException {
         let reader = baseError.errorBodyReader
         var value = GlueEncryptionException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7224,9 +8152,22 @@ extension GlueEncryptionException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension PermissionTypeMismatchException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PermissionTypeMismatchException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PermissionTypeMismatchException {
         let reader = baseError.errorBodyReader
         var value = PermissionTypeMismatchException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7239,7 +8180,7 @@ extension PermissionTypeMismatchException {
 
 extension WorkUnitsNotReadyYetException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> WorkUnitsNotReadyYetException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> WorkUnitsNotReadyYetException {
         let reader = baseError.errorBodyReader
         var value = WorkUnitsNotReadyYetException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -7250,44 +8191,35 @@ extension WorkUnitsNotReadyYetException {
     }
 }
 
-extension LakeFormationClientTypes.LFTagError {
+extension LakeFormationClientTypes.AddObjectInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTagError()
-        value.lfTag = try reader["LFTag"].readIfPresent(with: LakeFormationClientTypes.LFTagPair.read(from:))
-        value.error = try reader["Error"].readIfPresent(with: LakeFormationClientTypes.ErrorDetail.read(from:))
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.ErrorDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ErrorDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.ErrorDetail()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.LFTagPair {
-
-    static func write(value: LakeFormationClientTypes.LFTagPair?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LakeFormationClientTypes.AddObjectInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CatalogId"].write(value.catalogId)
-        try writer["TagKey"].write(value.tagKey)
-        try writer["TagValues"].writeList(value.tagValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ETag"].write(value.eTag)
+        try writer["PartitionValues"].writeList(value.partitionValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Size"].write(value.size)
+        try writer["Uri"].write(value.uri)
+    }
+}
+
+extension LakeFormationClientTypes.AllRowsWildcard {
+
+    static func write(value: LakeFormationClientTypes.AllRowsWildcard?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagPair {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.AllRowsWildcard {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTagPair()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.tagKey = try reader["TagKey"].readIfPresent() ?? ""
-        value.tagValues = try reader["TagValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
+        return LakeFormationClientTypes.AllRowsWildcard()
+    }
+}
+
+extension LakeFormationClientTypes.AuditContext {
+
+    static func write(value: LakeFormationClientTypes.AuditContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalAuditContext"].write(value.additionalAuditContext)
     }
 }
 
@@ -7306,6 +8238,7 @@ extension LakeFormationClientTypes.BatchPermissionsRequestEntry {
 
     static func write(value: LakeFormationClientTypes.BatchPermissionsRequestEntry?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["Condition"].write(value.condition, with: LakeFormationClientTypes.Condition.write(value:to:))
         try writer["Id"].write(value.id)
         try writer["Permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["PermissionsWithGrantOption"].writeList(value.permissionsWithGrantOption, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -7320,112 +8253,127 @@ extension LakeFormationClientTypes.BatchPermissionsRequestEntry {
         value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
         value.resource = try reader["Resource"].readIfPresent(with: LakeFormationClientTypes.Resource.read(from:))
         value.permissions = try reader["Permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.condition = try reader["Condition"].readIfPresent(with: LakeFormationClientTypes.Condition.read(from:))
         value.permissionsWithGrantOption = try reader["PermissionsWithGrantOption"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension LakeFormationClientTypes.Resource {
+extension LakeFormationClientTypes.CatalogResource {
 
-    static func write(value: LakeFormationClientTypes.Resource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LakeFormationClientTypes.CatalogResource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Catalog"].write(value.catalog, with: LakeFormationClientTypes.CatalogResource.write(value:to:))
-        try writer["DataCellsFilter"].write(value.dataCellsFilter, with: LakeFormationClientTypes.DataCellsFilterResource.write(value:to:))
-        try writer["DataLocation"].write(value.dataLocation, with: LakeFormationClientTypes.DataLocationResource.write(value:to:))
-        try writer["Database"].write(value.database, with: LakeFormationClientTypes.DatabaseResource.write(value:to:))
-        try writer["LFTag"].write(value.lfTag, with: LakeFormationClientTypes.LFTagKeyResource.write(value:to:))
-        try writer["LFTagExpression"].write(value.lfTagExpression, with: LakeFormationClientTypes.LFTagExpressionResource.write(value:to:))
-        try writer["LFTagPolicy"].write(value.lfTagPolicy, with: LakeFormationClientTypes.LFTagPolicyResource.write(value:to:))
-        try writer["Table"].write(value.table, with: LakeFormationClientTypes.TableResource.write(value:to:))
-        try writer["TableWithColumns"].write(value.tableWithColumns, with: LakeFormationClientTypes.TableWithColumnsResource.write(value:to:))
+        try writer["Id"].write(value.id)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.Resource {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.CatalogResource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.Resource()
-        value.catalog = try reader["Catalog"].readIfPresent(with: LakeFormationClientTypes.CatalogResource.read(from:))
-        value.database = try reader["Database"].readIfPresent(with: LakeFormationClientTypes.DatabaseResource.read(from:))
-        value.table = try reader["Table"].readIfPresent(with: LakeFormationClientTypes.TableResource.read(from:))
-        value.tableWithColumns = try reader["TableWithColumns"].readIfPresent(with: LakeFormationClientTypes.TableWithColumnsResource.read(from:))
-        value.dataLocation = try reader["DataLocation"].readIfPresent(with: LakeFormationClientTypes.DataLocationResource.read(from:))
-        value.dataCellsFilter = try reader["DataCellsFilter"].readIfPresent(with: LakeFormationClientTypes.DataCellsFilterResource.read(from:))
-        value.lfTag = try reader["LFTag"].readIfPresent(with: LakeFormationClientTypes.LFTagKeyResource.read(from:))
-        value.lfTagPolicy = try reader["LFTagPolicy"].readIfPresent(with: LakeFormationClientTypes.LFTagPolicyResource.read(from:))
-        value.lfTagExpression = try reader["LFTagExpression"].readIfPresent(with: LakeFormationClientTypes.LFTagExpressionResource.read(from:))
+        var value = LakeFormationClientTypes.CatalogResource()
+        value.id = try reader["Id"].readIfPresent()
         return value
     }
 }
 
-extension LakeFormationClientTypes.LFTagExpressionResource {
+extension LakeFormationClientTypes.Column {
 
-    static func write(value: LakeFormationClientTypes.LFTagExpressionResource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LakeFormationClientTypes.Column?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.Column {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.Column()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.ColumnLFTag {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ColumnLFTag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.ColumnLFTag()
+        value.name = try reader["Name"].readIfPresent()
+        value.lfTags = try reader["LFTags"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.LFTagPair.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.ColumnWildcard {
+
+    static func write(value: LakeFormationClientTypes.ColumnWildcard?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExcludedColumnNames"].writeList(value.excludedColumnNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ColumnWildcard {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.ColumnWildcard()
+        value.excludedColumnNames = try reader["ExcludedColumnNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.Condition {
+
+    static func write(value: LakeFormationClientTypes.Condition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Expression"].write(value.expression)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.Condition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.Condition()
+        value.expression = try reader["Expression"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.DatabaseResource {
+
+    static func write(value: LakeFormationClientTypes.DatabaseResource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["CatalogId"].write(value.catalogId)
         try writer["Name"].write(value.name)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagExpressionResource {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DatabaseResource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTagExpressionResource()
+        var value = LakeFormationClientTypes.DatabaseResource()
         value.catalogId = try reader["CatalogId"].readIfPresent()
         value.name = try reader["Name"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension LakeFormationClientTypes.LFTagPolicyResource {
+extension LakeFormationClientTypes.DataCellsFilter {
 
-    static func write(value: LakeFormationClientTypes.LFTagPolicyResource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LakeFormationClientTypes.DataCellsFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CatalogId"].write(value.catalogId)
-        try writer["Expression"].writeList(value.expression, memberWritingClosure: LakeFormationClientTypes.LFTag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ExpressionName"].write(value.expressionName)
-        try writer["ResourceType"].write(value.resourceType)
+        try writer["ColumnNames"].writeList(value.columnNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ColumnWildcard"].write(value.columnWildcard, with: LakeFormationClientTypes.ColumnWildcard.write(value:to:))
+        try writer["DatabaseName"].write(value.databaseName)
+        try writer["Name"].write(value.name)
+        try writer["RowFilter"].write(value.rowFilter, with: LakeFormationClientTypes.RowFilter.write(value:to:))
+        try writer["TableCatalogId"].write(value.tableCatalogId)
+        try writer["TableName"].write(value.tableName)
+        try writer["VersionId"].write(value.versionId)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagPolicyResource {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DataCellsFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTagPolicyResource()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.expression = try reader["Expression"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.LFTag.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.expressionName = try reader["ExpressionName"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.LFTag {
-
-    static func write(value: LakeFormationClientTypes.LFTag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TagKey"].write(value.tagKey)
-        try writer["TagValues"].writeList(value.tagValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTag()
-        value.tagKey = try reader["TagKey"].readIfPresent() ?? ""
-        value.tagValues = try reader["TagValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.LFTagKeyResource {
-
-    static func write(value: LakeFormationClientTypes.LFTagKeyResource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CatalogId"].write(value.catalogId)
-        try writer["TagKey"].write(value.tagKey)
-        try writer["TagValues"].writeList(value.tagValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagKeyResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTagKeyResource()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.tagKey = try reader["TagKey"].readIfPresent() ?? ""
-        value.tagValues = try reader["TagValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = LakeFormationClientTypes.DataCellsFilter()
+        value.tableCatalogId = try reader["TableCatalogId"].readIfPresent() ?? ""
+        value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
+        value.tableName = try reader["TableName"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.rowFilter = try reader["RowFilter"].readIfPresent(with: LakeFormationClientTypes.RowFilter.read(from:))
+        value.columnNames = try reader["ColumnNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.columnWildcard = try reader["ColumnWildcard"].readIfPresent(with: LakeFormationClientTypes.ColumnWildcard.read(from:))
+        value.versionId = try reader["VersionId"].readIfPresent()
         return value
     }
 }
@@ -7451,6 +8399,54 @@ extension LakeFormationClientTypes.DataCellsFilterResource {
     }
 }
 
+extension LakeFormationClientTypes.DataLakePrincipal {
+
+    static func write(value: LakeFormationClientTypes.DataLakePrincipal?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataLakePrincipalIdentifier"].write(value.dataLakePrincipalIdentifier)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DataLakePrincipal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.DataLakePrincipal()
+        value.dataLakePrincipalIdentifier = try reader["DataLakePrincipalIdentifier"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.DataLakeSettings {
+
+    static func write(value: LakeFormationClientTypes.DataLakeSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowExternalDataFiltering"].write(value.allowExternalDataFiltering)
+        try writer["AllowFullTableExternalDataAccess"].write(value.allowFullTableExternalDataAccess)
+        try writer["AuthorizedSessionTagValueList"].writeList(value.authorizedSessionTagValueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CreateDatabaseDefaultPermissions"].writeList(value.createDatabaseDefaultPermissions, memberWritingClosure: LakeFormationClientTypes.PrincipalPermissions.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CreateTableDefaultPermissions"].writeList(value.createTableDefaultPermissions, memberWritingClosure: LakeFormationClientTypes.PrincipalPermissions.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["DataLakeAdmins"].writeList(value.dataLakeAdmins, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExternalDataFilteringAllowList"].writeList(value.externalDataFilteringAllowList, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ReadOnlyAdmins"].writeList(value.readOnlyAdmins, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TrustedResourceOwners"].writeList(value.trustedResourceOwners, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DataLakeSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.DataLakeSettings()
+        value.dataLakeAdmins = try reader["DataLakeAdmins"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.readOnlyAdmins = try reader["ReadOnlyAdmins"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createDatabaseDefaultPermissions = try reader["CreateDatabaseDefaultPermissions"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.PrincipalPermissions.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createTableDefaultPermissions = try reader["CreateTableDefaultPermissions"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.PrincipalPermissions.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.trustedResourceOwners = try reader["TrustedResourceOwners"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.allowExternalDataFiltering = try reader["AllowExternalDataFiltering"].readIfPresent()
+        value.allowFullTableExternalDataAccess = try reader["AllowFullTableExternalDataAccess"].readIfPresent()
+        value.externalDataFilteringAllowList = try reader["ExternalDataFilteringAllowList"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.authorizedSessionTagValueList = try reader["AuthorizedSessionTagValueList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension LakeFormationClientTypes.DataLocationResource {
 
     static func write(value: LakeFormationClientTypes.DataLocationResource?, to writer: SmithyJSON.Writer) throws {
@@ -7468,40 +8464,494 @@ extension LakeFormationClientTypes.DataLocationResource {
     }
 }
 
-extension LakeFormationClientTypes.TableWithColumnsResource {
+extension LakeFormationClientTypes.DeleteObjectInput {
 
-    static func write(value: LakeFormationClientTypes.TableWithColumnsResource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LakeFormationClientTypes.DeleteObjectInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CatalogId"].write(value.catalogId)
-        try writer["ColumnNames"].writeList(value.columnNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ColumnWildcard"].write(value.columnWildcard, with: LakeFormationClientTypes.ColumnWildcard.write(value:to:))
-        try writer["DatabaseName"].write(value.databaseName)
-        try writer["Name"].write(value.name)
+        try writer["ETag"].write(value.eTag)
+        try writer["PartitionValues"].writeList(value.partitionValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Uri"].write(value.uri)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TableWithColumnsResource {
+extension LakeFormationClientTypes.DetailsMap {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DetailsMap {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.TableWithColumnsResource()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.columnNames = try reader["ColumnNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.columnWildcard = try reader["ColumnWildcard"].readIfPresent(with: LakeFormationClientTypes.ColumnWildcard.read(from:))
+        var value = LakeFormationClientTypes.DetailsMap()
+        value.resourceShare = try reader["ResourceShare"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension LakeFormationClientTypes.ColumnWildcard {
+extension LakeFormationClientTypes.ErrorDetail {
 
-    static func write(value: LakeFormationClientTypes.ColumnWildcard?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.ErrorDetail()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.ExecutionStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ExecutionStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.ExecutionStatistics()
+        value.averageExecutionTimeMillis = try reader["AverageExecutionTimeMillis"].readIfPresent() ?? 0
+        value.dataScannedBytes = try reader["DataScannedBytes"].readIfPresent() ?? 0
+        value.workUnitsExecutedCount = try reader["WorkUnitsExecutedCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.ExternalFilteringConfiguration {
+
+    static func write(value: LakeFormationClientTypes.ExternalFilteringConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ExcludedColumnNames"].writeList(value.excludedColumnNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AuthorizedTargets"].writeList(value.authorizedTargets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Status"].write(value.status)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ColumnWildcard {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ExternalFilteringConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.ColumnWildcard()
-        value.excludedColumnNames = try reader["ExcludedColumnNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = LakeFormationClientTypes.ExternalFilteringConfiguration()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.authorizedTargets = try reader["AuthorizedTargets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.FilterCondition {
+
+    static func write(value: LakeFormationClientTypes.FilterCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["Field"].write(value.field)
+        try writer["StringValueList"].writeList(value.stringValueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension LakeFormationClientTypes.LakeFormationOptInsInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LakeFormationOptInsInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LakeFormationOptInsInfo()
+        value.resource = try reader["Resource"].readIfPresent(with: LakeFormationClientTypes.Resource.read(from:))
+        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
+        value.condition = try reader["Condition"].readIfPresent(with: LakeFormationClientTypes.Condition.read(from:))
+        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedBy = try reader["LastUpdatedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTag {
+
+    static func write(value: LakeFormationClientTypes.LFTag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TagKey"].write(value.tagKey)
+        try writer["TagValues"].writeList(value.tagValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTag()
+        value.tagKey = try reader["TagKey"].readIfPresent() ?? ""
+        value.tagValues = try reader["TagValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTagError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTagError()
+        value.lfTag = try reader["LFTag"].readIfPresent(with: LakeFormationClientTypes.LFTagPair.read(from:))
+        value.error = try reader["Error"].readIfPresent(with: LakeFormationClientTypes.ErrorDetail.read(from:))
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTagExpression {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagExpression {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTagExpression()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.expression = try reader["Expression"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.LFTag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTagExpressionResource {
+
+    static func write(value: LakeFormationClientTypes.LFTagExpressionResource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["Name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagExpressionResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTagExpressionResource()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTagKeyResource {
+
+    static func write(value: LakeFormationClientTypes.LFTagKeyResource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["TagKey"].write(value.tagKey)
+        try writer["TagValues"].writeList(value.tagValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagKeyResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTagKeyResource()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.tagKey = try reader["TagKey"].readIfPresent() ?? ""
+        value.tagValues = try reader["TagValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTagPair {
+
+    static func write(value: LakeFormationClientTypes.LFTagPair?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["TagKey"].write(value.tagKey)
+        try writer["TagValues"].writeList(value.tagValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagPair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTagPair()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.tagKey = try reader["TagKey"].readIfPresent() ?? ""
+        value.tagValues = try reader["TagValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.LFTagPolicyResource {
+
+    static func write(value: LakeFormationClientTypes.LFTagPolicyResource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["Expression"].writeList(value.expression, memberWritingClosure: LakeFormationClientTypes.LFTag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExpressionName"].write(value.expressionName)
+        try writer["ResourceType"].write(value.resourceType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagPolicyResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.LFTagPolicyResource()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.expression = try reader["Expression"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.LFTag.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.expressionName = try reader["ExpressionName"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.PartitionObjects {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PartitionObjects {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.PartitionObjects()
+        value.partitionValues = try reader["PartitionValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.objects = try reader["Objects"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.TableObject.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.PartitionValueList {
+
+    static func write(value: LakeFormationClientTypes.PartitionValueList?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension LakeFormationClientTypes.PlanningStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PlanningStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.PlanningStatistics()
+        value.estimatedDataToScanBytes = try reader["EstimatedDataToScanBytes"].readIfPresent() ?? 0
+        value.planningTimeMillis = try reader["PlanningTimeMillis"].readIfPresent() ?? 0
+        value.queueTimeMillis = try reader["QueueTimeMillis"].readIfPresent() ?? 0
+        value.workUnitsGeneratedCount = try reader["WorkUnitsGeneratedCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.PrincipalPermissions {
+
+    static func write(value: LakeFormationClientTypes.PrincipalPermissions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PrincipalPermissions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.PrincipalPermissions()
+        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
+        value.permissions = try reader["Permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.PrincipalResourcePermissions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PrincipalResourcePermissions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.PrincipalResourcePermissions()
+        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
+        value.resource = try reader["Resource"].readIfPresent(with: LakeFormationClientTypes.Resource.read(from:))
+        value.condition = try reader["Condition"].readIfPresent(with: LakeFormationClientTypes.Condition.read(from:))
+        value.permissions = try reader["Permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.permissionsWithGrantOption = try reader["PermissionsWithGrantOption"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.additionalDetails = try reader["AdditionalDetails"].readIfPresent(with: LakeFormationClientTypes.DetailsMap.read(from:))
+        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedBy = try reader["LastUpdatedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.QueryPlanningContext {
+
+    static func write(value: LakeFormationClientTypes.QueryPlanningContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["DatabaseName"].write(value.databaseName)
+        try writer["QueryAsOfTime"].writeTimestamp(value.queryAsOfTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["QueryParameters"].writeMap(value.queryParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TransactionId"].write(value.transactionId)
+    }
+}
+
+extension LakeFormationClientTypes.QuerySessionContext {
+
+    static func write(value: LakeFormationClientTypes.QuerySessionContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AdditionalContext"].writeMap(value.additionalContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ClusterId"].write(value.clusterId)
+        try writer["QueryAuthorizationId"].write(value.queryAuthorizationId)
+        try writer["QueryId"].write(value.queryId)
+        try writer["QueryStartTime"].writeTimestamp(value.queryStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension LakeFormationClientTypes.RedshiftConnect {
+
+    static func write(value: LakeFormationClientTypes.RedshiftConnect?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Authorization"].write(value.authorization)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RedshiftConnect {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.RedshiftConnect()
+        value.authorization = try reader["Authorization"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.RedshiftScopeUnion {
+
+    static func write(value: LakeFormationClientTypes.RedshiftScopeUnion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .redshiftconnect(redshiftconnect):
+                try writer["RedshiftConnect"].write(redshiftconnect, with: LakeFormationClientTypes.RedshiftConnect.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RedshiftScopeUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "RedshiftConnect":
+                return .redshiftconnect(try reader["RedshiftConnect"].read(with: LakeFormationClientTypes.RedshiftConnect.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension LakeFormationClientTypes.Resource {
+
+    static func write(value: LakeFormationClientTypes.Resource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Catalog"].write(value.catalog, with: LakeFormationClientTypes.CatalogResource.write(value:to:))
+        try writer["DataCellsFilter"].write(value.dataCellsFilter, with: LakeFormationClientTypes.DataCellsFilterResource.write(value:to:))
+        try writer["DataLocation"].write(value.dataLocation, with: LakeFormationClientTypes.DataLocationResource.write(value:to:))
+        try writer["Database"].write(value.database, with: LakeFormationClientTypes.DatabaseResource.write(value:to:))
+        try writer["LFTag"].write(value.lfTag, with: LakeFormationClientTypes.LFTagKeyResource.write(value:to:))
+        try writer["LFTagExpression"].write(value.lfTagExpression, with: LakeFormationClientTypes.LFTagExpressionResource.write(value:to:))
+        try writer["LFTagPolicy"].write(value.lfTagPolicy, with: LakeFormationClientTypes.LFTagPolicyResource.write(value:to:))
+        try writer["RLSPolicy"].write(value.rlsPolicy, with: LakeFormationClientTypes.RLSPolicyResource.write(value:to:))
+        try writer["Table"].write(value.table, with: LakeFormationClientTypes.TableResource.write(value:to:))
+        try writer["TableWithColumns"].write(value.tableWithColumns, with: LakeFormationClientTypes.TableWithColumnsResource.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.Resource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.Resource()
+        value.catalog = try reader["Catalog"].readIfPresent(with: LakeFormationClientTypes.CatalogResource.read(from:))
+        value.database = try reader["Database"].readIfPresent(with: LakeFormationClientTypes.DatabaseResource.read(from:))
+        value.table = try reader["Table"].readIfPresent(with: LakeFormationClientTypes.TableResource.read(from:))
+        value.tableWithColumns = try reader["TableWithColumns"].readIfPresent(with: LakeFormationClientTypes.TableWithColumnsResource.read(from:))
+        value.dataLocation = try reader["DataLocation"].readIfPresent(with: LakeFormationClientTypes.DataLocationResource.read(from:))
+        value.dataCellsFilter = try reader["DataCellsFilter"].readIfPresent(with: LakeFormationClientTypes.DataCellsFilterResource.read(from:))
+        value.lfTag = try reader["LFTag"].readIfPresent(with: LakeFormationClientTypes.LFTagKeyResource.read(from:))
+        value.lfTagPolicy = try reader["LFTagPolicy"].readIfPresent(with: LakeFormationClientTypes.LFTagPolicyResource.read(from:))
+        value.lfTagExpression = try reader["LFTagExpression"].readIfPresent(with: LakeFormationClientTypes.LFTagExpressionResource.read(from:))
+        value.rlsPolicy = try reader["RLSPolicy"].readIfPresent(with: LakeFormationClientTypes.RLSPolicyResource.read(from:))
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.ResourceInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ResourceInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.ResourceInfo()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.withFederation = try reader["WithFederation"].readIfPresent()
+        value.hybridAccessEnabled = try reader["HybridAccessEnabled"].readIfPresent()
+        value.withPrivilegedAccess = try reader["WithPrivilegedAccess"].readIfPresent()
+        value.verificationStatus = try reader["VerificationStatus"].readIfPresent()
+        value.expectedResourceOwnerAccount = try reader["ExpectedResourceOwnerAccount"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.RLSPolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RLSPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.RLSPolicy()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.attachmentColumns = try reader["AttachmentColumns"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.Column.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.filterExpression = try reader["FilterExpression"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.RLSPolicyAttachment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RLSPolicyAttachment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.RLSPolicyAttachment()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.policyName = try reader["PolicyName"].readIfPresent()
+        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
+        value.resource = try reader["Resource"].readIfPresent(with: LakeFormationClientTypes.Resource.read(from:))
+        value.condition = try reader["Condition"].readIfPresent(with: LakeFormationClientTypes.Condition.read(from:))
+        value.defaultRLSPolicy = try reader["DefaultRLSPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.RLSPolicyResource {
+
+    static func write(value: LakeFormationClientTypes.RLSPolicyResource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["Name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RLSPolicyResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.RLSPolicyResource()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.RowFilter {
+
+    static func write(value: LakeFormationClientTypes.RowFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllRowsWildcard"].write(value.allRowsWildcard, with: LakeFormationClientTypes.AllRowsWildcard.write(value:to:))
+        try writer["FilterExpression"].write(value.filterExpression)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RowFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.RowFilter()
+        value.filterExpression = try reader["FilterExpression"].readIfPresent()
+        value.allRowsWildcard = try reader["AllRowsWildcard"].readIfPresent(with: LakeFormationClientTypes.AllRowsWildcard.read(from:))
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.ServiceIntegrationUnion {
+
+    static func write(value: LakeFormationClientTypes.ServiceIntegrationUnion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .redshift(redshift):
+                try writer["Redshift"].writeList(redshift, memberWritingClosure: LakeFormationClientTypes.RedshiftScopeUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ServiceIntegrationUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "Redshift":
+                return .redshift(try reader["Redshift"].readList(memberReadingClosure: LakeFormationClientTypes.RedshiftScopeUnion.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension LakeFormationClientTypes.StorageOptimizer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.StorageOptimizer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.StorageOptimizer()
+        value.storageOptimizerType = try reader["StorageOptimizerType"].readIfPresent()
+        value.config = try reader["Config"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.warnings = try reader["Warnings"].readIfPresent()
+        value.lastRunDetails = try reader["LastRunDetails"].readIfPresent()
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.TableObject {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TableObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.TableObject()
+        value.uri = try reader["Uri"].readIfPresent()
+        value.eTag = try reader["ETag"].readIfPresent()
+        value.size = try reader["Size"].readIfPresent() ?? 0
         return value
     }
 }
@@ -7540,337 +8990,25 @@ extension LakeFormationClientTypes.TableWildcard {
     }
 }
 
-extension LakeFormationClientTypes.DatabaseResource {
+extension LakeFormationClientTypes.TableWithColumnsResource {
 
-    static func write(value: LakeFormationClientTypes.DatabaseResource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LakeFormationClientTypes.TableWithColumnsResource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["CatalogId"].write(value.catalogId)
-        try writer["Name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DatabaseResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.DatabaseResource()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.CatalogResource {
-
-    static func write(value: LakeFormationClientTypes.CatalogResource?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.CatalogResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return LakeFormationClientTypes.CatalogResource()
-    }
-}
-
-extension LakeFormationClientTypes.DataLakePrincipal {
-
-    static func write(value: LakeFormationClientTypes.DataLakePrincipal?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DataLakePrincipalIdentifier"].write(value.dataLakePrincipalIdentifier)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DataLakePrincipal {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.DataLakePrincipal()
-        value.dataLakePrincipalIdentifier = try reader["DataLakePrincipalIdentifier"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.ExternalFilteringConfiguration {
-
-    static func write(value: LakeFormationClientTypes.ExternalFilteringConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AuthorizedTargets"].writeList(value.authorizedTargets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ExternalFilteringConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.ExternalFilteringConfiguration()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.authorizedTargets = try reader["AuthorizedTargets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.ResourceInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ResourceInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.ResourceInfo()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.withFederation = try reader["WithFederation"].readIfPresent()
-        value.hybridAccessEnabled = try reader["HybridAccessEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.TransactionDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TransactionDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.TransactionDescription()
-        value.transactionId = try reader["TransactionId"].readIfPresent()
-        value.transactionStatus = try reader["TransactionStatus"].readIfPresent()
-        value.transactionStartTime = try reader["TransactionStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.transactionEndTime = try reader["TransactionEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.DataCellsFilter {
-
-    static func write(value: LakeFormationClientTypes.DataCellsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
         try writer["ColumnNames"].writeList(value.columnNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ColumnWildcard"].write(value.columnWildcard, with: LakeFormationClientTypes.ColumnWildcard.write(value:to:))
         try writer["DatabaseName"].write(value.databaseName)
         try writer["Name"].write(value.name)
-        try writer["RowFilter"].write(value.rowFilter, with: LakeFormationClientTypes.RowFilter.write(value:to:))
-        try writer["TableCatalogId"].write(value.tableCatalogId)
-        try writer["TableName"].write(value.tableName)
-        try writer["VersionId"].write(value.versionId)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DataCellsFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TableWithColumnsResource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.DataCellsFilter()
-        value.tableCatalogId = try reader["TableCatalogId"].readIfPresent() ?? ""
+        var value = LakeFormationClientTypes.TableWithColumnsResource()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
         value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
-        value.tableName = try reader["TableName"].readIfPresent() ?? ""
         value.name = try reader["Name"].readIfPresent() ?? ""
-        value.rowFilter = try reader["RowFilter"].readIfPresent(with: LakeFormationClientTypes.RowFilter.read(from:))
         value.columnNames = try reader["ColumnNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.columnWildcard = try reader["ColumnWildcard"].readIfPresent(with: LakeFormationClientTypes.ColumnWildcard.read(from:))
-        value.versionId = try reader["VersionId"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.RowFilter {
-
-    static func write(value: LakeFormationClientTypes.RowFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AllRowsWildcard"].write(value.allRowsWildcard, with: LakeFormationClientTypes.AllRowsWildcard.write(value:to:))
-        try writer["FilterExpression"].write(value.filterExpression)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.RowFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.RowFilter()
-        value.filterExpression = try reader["FilterExpression"].readIfPresent()
-        value.allRowsWildcard = try reader["AllRowsWildcard"].readIfPresent(with: LakeFormationClientTypes.AllRowsWildcard.read(from:))
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.AllRowsWildcard {
-
-    static func write(value: LakeFormationClientTypes.AllRowsWildcard?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.AllRowsWildcard {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return LakeFormationClientTypes.AllRowsWildcard()
-    }
-}
-
-extension LakeFormationClientTypes.DataLakeSettings {
-
-    static func write(value: LakeFormationClientTypes.DataLakeSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AllowExternalDataFiltering"].write(value.allowExternalDataFiltering)
-        try writer["AllowFullTableExternalDataAccess"].write(value.allowFullTableExternalDataAccess)
-        try writer["AuthorizedSessionTagValueList"].writeList(value.authorizedSessionTagValueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CreateDatabaseDefaultPermissions"].writeList(value.createDatabaseDefaultPermissions, memberWritingClosure: LakeFormationClientTypes.PrincipalPermissions.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CreateTableDefaultPermissions"].writeList(value.createTableDefaultPermissions, memberWritingClosure: LakeFormationClientTypes.PrincipalPermissions.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["DataLakeAdmins"].writeList(value.dataLakeAdmins, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ExternalDataFilteringAllowList"].writeList(value.externalDataFilteringAllowList, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ReadOnlyAdmins"].writeList(value.readOnlyAdmins, memberWritingClosure: LakeFormationClientTypes.DataLakePrincipal.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TrustedResourceOwners"].writeList(value.trustedResourceOwners, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DataLakeSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.DataLakeSettings()
-        value.dataLakeAdmins = try reader["DataLakeAdmins"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.readOnlyAdmins = try reader["ReadOnlyAdmins"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createDatabaseDefaultPermissions = try reader["CreateDatabaseDefaultPermissions"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.PrincipalPermissions.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createTableDefaultPermissions = try reader["CreateTableDefaultPermissions"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.PrincipalPermissions.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.trustedResourceOwners = try reader["TrustedResourceOwners"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.allowExternalDataFiltering = try reader["AllowExternalDataFiltering"].readIfPresent()
-        value.allowFullTableExternalDataAccess = try reader["AllowFullTableExternalDataAccess"].readIfPresent()
-        value.externalDataFilteringAllowList = try reader["ExternalDataFilteringAllowList"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.DataLakePrincipal.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.authorizedSessionTagValueList = try reader["AuthorizedSessionTagValueList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.PrincipalPermissions {
-
-    static func write(value: LakeFormationClientTypes.PrincipalPermissions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LakeFormationClientTypes.Permission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Principal"].write(value.principal, with: LakeFormationClientTypes.DataLakePrincipal.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PrincipalPermissions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.PrincipalPermissions()
-        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
-        value.permissions = try reader["Permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.PrincipalResourcePermissions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PrincipalResourcePermissions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.PrincipalResourcePermissions()
-        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
-        value.resource = try reader["Resource"].readIfPresent(with: LakeFormationClientTypes.Resource.read(from:))
-        value.permissions = try reader["Permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.permissionsWithGrantOption = try reader["PermissionsWithGrantOption"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LakeFormationClientTypes.Permission>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.additionalDetails = try reader["AdditionalDetails"].readIfPresent(with: LakeFormationClientTypes.DetailsMap.read(from:))
-        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedBy = try reader["LastUpdatedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.DetailsMap {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.DetailsMap {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.DetailsMap()
-        value.resourceShare = try reader["ResourceShare"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.ExecutionStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ExecutionStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.ExecutionStatistics()
-        value.averageExecutionTimeMillis = try reader["AverageExecutionTimeMillis"].readIfPresent() ?? 0
-        value.dataScannedBytes = try reader["DataScannedBytes"].readIfPresent() ?? 0
-        value.workUnitsExecutedCount = try reader["WorkUnitsExecutedCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.PlanningStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PlanningStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.PlanningStatistics()
-        value.estimatedDataToScanBytes = try reader["EstimatedDataToScanBytes"].readIfPresent() ?? 0
-        value.planningTimeMillis = try reader["PlanningTimeMillis"].readIfPresent() ?? 0
-        value.queueTimeMillis = try reader["QueueTimeMillis"].readIfPresent() ?? 0
-        value.workUnitsGeneratedCount = try reader["WorkUnitsGeneratedCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.ColumnLFTag {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.ColumnLFTag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.ColumnLFTag()
-        value.name = try reader["Name"].readIfPresent()
-        value.lfTags = try reader["LFTags"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.LFTagPair.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.PartitionObjects {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.PartitionObjects {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.PartitionObjects()
-        value.partitionValues = try reader["PartitionValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.objects = try reader["Objects"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.TableObject.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.TableObject {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TableObject {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.TableObject()
-        value.uri = try reader["Uri"].readIfPresent()
-        value.eTag = try reader["ETag"].readIfPresent()
-        value.size = try reader["Size"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.WorkUnitRange {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.WorkUnitRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.WorkUnitRange()
-        value.workUnitIdMax = try reader["WorkUnitIdMax"].readIfPresent() ?? 0
-        value.workUnitIdMin = try reader["WorkUnitIdMin"].readIfPresent() ?? 0
-        value.workUnitToken = try reader["WorkUnitToken"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.LakeFormationOptInsInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LakeFormationOptInsInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LakeFormationOptInsInfo()
-        value.resource = try reader["Resource"].readIfPresent(with: LakeFormationClientTypes.Resource.read(from:))
-        value.principal = try reader["Principal"].readIfPresent(with: LakeFormationClientTypes.DataLakePrincipal.read(from:))
-        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedBy = try reader["LastUpdatedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.LFTagExpression {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.LFTagExpression {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.LFTagExpression()
-        value.name = try reader["Name"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.expression = try reader["Expression"].readListIfPresent(memberReadingClosure: LakeFormationClientTypes.LFTag.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LakeFormationClientTypes.StorageOptimizer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.StorageOptimizer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LakeFormationClientTypes.StorageOptimizer()
-        value.storageOptimizerType = try reader["StorageOptimizerType"].readIfPresent()
-        value.config = try reader["Config"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.warnings = try reader["Warnings"].readIfPresent()
-        value.lastRunDetails = try reader["LastRunDetails"].readIfPresent()
         return value
     }
 }
@@ -7899,6 +9037,32 @@ extension LakeFormationClientTypes.TaggedTable {
     }
 }
 
+extension LakeFormationClientTypes.TemporaryCredentials {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TemporaryCredentials {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.TemporaryCredentials()
+        value.accessKeyId = try reader["AccessKeyId"].readIfPresent()
+        value.secretAccessKey = try reader["SecretAccessKey"].readIfPresent()
+        value.sessionToken = try reader["SessionToken"].readIfPresent()
+        value.expiration = try reader["Expiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension LakeFormationClientTypes.TransactionDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.TransactionDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.TransactionDescription()
+        value.transactionId = try reader["TransactionId"].readIfPresent()
+        value.transactionStatus = try reader["TransactionStatus"].readIfPresent()
+        value.transactionStartTime = try reader["TransactionStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.transactionEndTime = try reader["TransactionEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension LakeFormationClientTypes.VirtualObject {
 
     static func write(value: LakeFormationClientTypes.VirtualObject?, to writer: SmithyJSON.Writer) throws {
@@ -7908,53 +9072,15 @@ extension LakeFormationClientTypes.VirtualObject {
     }
 }
 
-extension LakeFormationClientTypes.PartitionValueList {
+extension LakeFormationClientTypes.WorkUnitRange {
 
-    static func write(value: LakeFormationClientTypes.PartitionValueList?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension LakeFormationClientTypes.AuditContext {
-
-    static func write(value: LakeFormationClientTypes.AuditContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdditionalAuditContext"].write(value.additionalAuditContext)
-    }
-}
-
-extension LakeFormationClientTypes.QuerySessionContext {
-
-    static func write(value: LakeFormationClientTypes.QuerySessionContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdditionalContext"].writeMap(value.additionalContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ClusterId"].write(value.clusterId)
-        try writer["QueryAuthorizationId"].write(value.queryAuthorizationId)
-        try writer["QueryId"].write(value.queryId)
-        try writer["QueryStartTime"].writeTimestamp(value.queryStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-}
-
-extension LakeFormationClientTypes.FilterCondition {
-
-    static func write(value: LakeFormationClientTypes.FilterCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["Field"].write(value.field)
-        try writer["StringValueList"].writeList(value.stringValueList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension LakeFormationClientTypes.QueryPlanningContext {
-
-    static func write(value: LakeFormationClientTypes.QueryPlanningContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CatalogId"].write(value.catalogId)
-        try writer["DatabaseName"].write(value.databaseName)
-        try writer["QueryAsOfTime"].writeTimestamp(value.queryAsOfTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["QueryParameters"].writeMap(value.queryParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TransactionId"].write(value.transactionId)
+    static func read(from reader: SmithyJSON.Reader) throws -> LakeFormationClientTypes.WorkUnitRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LakeFormationClientTypes.WorkUnitRange()
+        value.workUnitIdMax = try reader["WorkUnitIdMax"].readIfPresent() ?? 0
+        value.workUnitIdMin = try reader["WorkUnitIdMin"].readIfPresent() ?? 0
+        value.workUnitToken = try reader["WorkUnitToken"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -7964,27 +9090,6 @@ extension LakeFormationClientTypes.WriteOperation {
         guard let value else { return }
         try writer["AddObject"].write(value.addObject, with: LakeFormationClientTypes.AddObjectInput.write(value:to:))
         try writer["DeleteObject"].write(value.deleteObject, with: LakeFormationClientTypes.DeleteObjectInput.write(value:to:))
-    }
-}
-
-extension LakeFormationClientTypes.DeleteObjectInput {
-
-    static func write(value: LakeFormationClientTypes.DeleteObjectInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ETag"].write(value.eTag)
-        try writer["PartitionValues"].writeList(value.partitionValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Uri"].write(value.uri)
-    }
-}
-
-extension LakeFormationClientTypes.AddObjectInput {
-
-    static func write(value: LakeFormationClientTypes.AddObjectInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ETag"].write(value.eTag)
-        try writer["PartitionValues"].writeList(value.partitionValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Size"].write(value.size)
-        try writer["Uri"].write(value.uri)
     }
 }
 

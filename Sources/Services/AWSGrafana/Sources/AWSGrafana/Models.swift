@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -33,9 +33,9 @@ import struct SmithyHTTPAPI.Headers
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient permissions to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -45,14 +45,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -89,9 +88,9 @@ extension GrafanaClientTypes {
 }
 
 /// A resource was in an inconsistent state during an update or a deletion.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -108,16 +107,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -125,9 +123,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// Unexpected error while processing the request. Retry the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -140,24 +138,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The request references a resource that does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The value of a parameter in the request caused an error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -174,16 +171,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -191,9 +187,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -216,9 +212,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -226,8 +222,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -237,9 +232,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request was denied because of request throttling. Retry the request.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -256,17 +251,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -288,8 +282,7 @@ extension GrafanaClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -332,9 +325,9 @@ extension GrafanaClientTypes {
 }
 
 /// The value of a parameter in the request caused an error.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A list of fields that might be associated with the error.
         public internal(set) var fieldList: [GrafanaClientTypes.ValidationExceptionField]? = nil
         /// A description of the error.
@@ -350,16 +343,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [GrafanaClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: GrafanaClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -385,8 +377,7 @@ public struct CreateWorkspaceApiKeyInput: Swift.Sendable {
         keyRole: Swift.String? = nil,
         secondsToLive: Swift.Int? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyName = keyName
         self.keyRole = keyRole
         self.secondsToLive = secondsToLive
@@ -409,8 +400,7 @@ public struct CreateWorkspaceApiKeyOutput: Swift.Sendable {
         key: Swift.String? = nil,
         keyName: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.key = key
         self.keyName = keyName
         self.workspaceId = workspaceId
@@ -433,8 +423,7 @@ public struct DeleteWorkspaceApiKeyInput: Swift.Sendable {
     public init(
         keyName: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyName = keyName
         self.workspaceId = workspaceId
     }
@@ -451,8 +440,7 @@ public struct DeleteWorkspaceApiKeyOutput: Swift.Sendable {
     public init(
         keyName: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyName = keyName
         self.workspaceId = workspaceId
     }
@@ -482,8 +470,7 @@ extension GrafanaClientTypes {
             name: Swift.String? = nil,
             org: Swift.String? = nil,
             role: Swift.String? = nil
-        )
-        {
+        ) {
             self.email = email
             self.groups = groups
             self.login = login
@@ -539,8 +526,7 @@ public struct AssociateLicenseInput: Swift.Sendable {
         grafanaToken: Swift.String? = nil,
         licenseType: GrafanaClientTypes.LicenseType? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.grafanaToken = grafanaToken
         self.licenseType = licenseType
         self.workspaceId = workspaceId
@@ -622,8 +608,7 @@ extension GrafanaClientTypes {
         public init(
             providers: [GrafanaClientTypes.AuthenticationProviderTypes]? = nil,
             samlConfigurationStatus: GrafanaClientTypes.SamlConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.providers = providers
             self.samlConfigurationStatus = samlConfigurationStatus
         }
@@ -691,6 +676,37 @@ extension GrafanaClientTypes {
 
 extension GrafanaClientTypes {
 
+    public enum IPAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Indicates that connections to this workspace can be made over IPv4 or IPv6.
+        case dualStack
+        /// Indicates that connections to this workspace can only be made over IPv4.
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IPAddressType] {
+            return [
+                .dualStack,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualStack: return "DualStack"
+            case .ipv4: return "IPv4"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GrafanaClientTypes {
+
     /// The configuration settings for in-bound network access to your workspace. When this is configured, only listed IP addresses and VPC endpoints will be able to access your workspace. Standard Grafana authentication and authorization are still required. Access is granted to a caller that is in either the IP address list or the VPC endpoint list - they do not need to be in both. If this is not configured, or is removed, then all IP addresses and VPC endpoints are allowed. Standard Grafana authentication and authorization are still required. While both prefixListIds and vpceIds are required, you can pass in an empty array of strings for either parameter if you do not want to allow any of that type. If both are passed as empty arrays, no traffic is allowed to the workspace, because only explicitly allowed connections are accepted.
     public struct NetworkAccessConfiguration: Swift.Sendable {
         /// An array of prefix list IDs. A prefix list is a list of CIDR ranges of IP addresses. The IP addresses specified are allowed to access your workspace. If the list is not included in the configuration (passed an empty array) then no IP addresses are allowed to access the workspace. You create a prefix list using the Amazon VPC console. Prefix list IDs have the format pl-1a2b3c4d . For more information about prefix lists, see [Group CIDR blocks using managed prefix lists](https://docs.aws.amazon.com/vpc/latest/userguide/managed-prefix-lists.html)in the Amazon Virtual Private Cloud User Guide.
@@ -703,8 +719,7 @@ extension GrafanaClientTypes {
         public init(
             prefixListIds: [Swift.String]? = nil,
             vpceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.prefixListIds = prefixListIds
             self.vpceIds = vpceIds
         }
@@ -778,6 +793,8 @@ extension GrafanaClientTypes {
         case creating
         /// Workspace creation failed.
         case creationFailed
+        /// Workspace is degraded.
+        case degraded
         /// Workspace is being deleted.
         case deleting
         /// Workspace deletion failed.
@@ -805,6 +822,7 @@ extension GrafanaClientTypes {
                 .active,
                 .creating,
                 .creationFailed,
+                .degraded,
                 .deleting,
                 .deletionFailed,
                 .failed,
@@ -828,6 +846,7 @@ extension GrafanaClientTypes {
             case .active: return "ACTIVE"
             case .creating: return "CREATING"
             case .creationFailed: return "CREATION_FAILED"
+            case .degraded: return "DEGRADED"
             case .deleting: return "DELETING"
             case .deletionFailed: return "DELETION_FAILED"
             case .failed: return "FAILED"
@@ -858,8 +877,7 @@ extension GrafanaClientTypes {
         public init(
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
         }
@@ -881,6 +899,8 @@ extension GrafanaClientTypes {
         /// Specifies the Amazon Web Services data sources that have been configured to have IAM roles and permissions created to allow Amazon Managed Grafana to read data from these sources. This list is only used when the workspace was created through the Amazon Web Services console, and the permissionType is SERVICE_MANAGED.
         /// This member is required.
         public var dataSources: [GrafanaClientTypes.DataSourceType]?
+        /// If the workspace is in the DEGRADED status, this field describes the reason the workspace is degraded.
+        public var degradedWorkspaceReason: Swift.String?
         /// The user-defined description of the workspace.
         public var description: Swift.String?
         /// The URL that users can use to access the Grafana console in the workspace.
@@ -898,6 +918,10 @@ extension GrafanaClientTypes {
         /// The unique ID of this workspace.
         /// This member is required.
         public var id: Swift.String?
+        /// The type of IP addresses supported for connection to the workspace. Valid values are IPv4 and DualStack.
+        public var ipAddressType: GrafanaClientTypes.IPAddressType?
+        /// The ID or ARN of the Key Management Service key used for encrypting workspace data.
+        public var kmsKeyId: Swift.String?
         /// If this workspace has a full Grafana Enterprise license purchased through Amazon Web Services Marketplace, this specifies when the license ends and will need to be renewed. Purchasing the Enterprise plugins option through Amazon Managed Grafana does not have an expiration. It is valid until the license is removed.
         public var licenseExpiration: Foundation.Date?
         /// Specifies whether this workspace has a full Grafana Enterprise license. Amazon Managed Grafana workspaces no longer support Grafana Enterprise free trials.
@@ -915,7 +939,7 @@ extension GrafanaClientTypes {
         public var organizationRoleName: Swift.String?
         /// Specifies the organizational units that this workspace is allowed to use data sources from, if this workspace is in an account that is part of an organization.
         public var organizationalUnits: [Swift.String]?
-        /// If this is SERVICE_MANAGED, and the workplace was created through the Amazon Managed Grafana console, then Amazon Managed Grafana automatically creates the IAM roles and provisions the permissions that the workspace needs to use Amazon Web Services data sources and notification channels. If this is CUSTOMER_MANAGED, you must manage those roles and permissions yourself. If you are working with a workspace in a member account of an organization and that account is not a delegated administrator account, and you want the workspace to access data sources in other Amazon Web Services accounts in the organization, this parameter must be set to CUSTOMER_MANAGED. For more information about converting between customer and service managed, see [Managing permissions for data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-datasource-and-notification.html). For more information about the roles and permissions that must be managed for customer managed workspaces, see [Amazon Managed Grafana permissions and policies for Amazon Web Services data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-manage-permissions.html)
+        /// If this is SERVICE_MANAGED, and the workplace was created through the Amazon Managed Grafana console, then Amazon Managed Grafana automatically creates the IAM roles and provisions the permissions that the workspace needs to use Amazon Web Services data sources and notification channels. If this is CUSTOMER_MANAGED, you must manage those roles and permissions yourself. If you are working with a workspace in a member account of an organization and that account is not a delegated administrator account, and you want the workspace to access data sources in other Amazon Web Services accounts in the organization, this parameter must be set to CUSTOMER_MANAGED. For more information about converting between customer and service managed, see [Managing permissions for data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-datasource-and-notification.html). For more information about the roles and permissions that must be managed for customer managed workspaces, see [ Amazon Managed Grafana permissions and policies for Amazon Web Services data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-manage-permissions.html)
         public var permissionType: GrafanaClientTypes.PermissionType?
         /// The name of the CloudFormation stack set that is used to generate IAM roles to be used for this workspace.
         public var stackSetName: Swift.String?
@@ -934,6 +958,7 @@ extension GrafanaClientTypes {
             authentication: GrafanaClientTypes.AuthenticationSummary? = nil,
             created: Foundation.Date? = nil,
             dataSources: [GrafanaClientTypes.DataSourceType]? = nil,
+            degradedWorkspaceReason: Swift.String? = nil,
             description: Swift.String? = nil,
             endpoint: Swift.String? = nil,
             freeTrialConsumed: Swift.Bool? = nil,
@@ -941,6 +966,8 @@ extension GrafanaClientTypes {
             grafanaToken: Swift.String? = nil,
             grafanaVersion: Swift.String? = nil,
             id: Swift.String? = nil,
+            ipAddressType: GrafanaClientTypes.IPAddressType? = nil,
+            kmsKeyId: Swift.String? = nil,
             licenseExpiration: Foundation.Date? = nil,
             licenseType: GrafanaClientTypes.LicenseType? = nil,
             modified: Foundation.Date? = nil,
@@ -955,12 +982,12 @@ extension GrafanaClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             vpcConfiguration: GrafanaClientTypes.VpcConfiguration? = nil,
             workspaceRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountAccessType = accountAccessType
             self.authentication = authentication
             self.created = created
             self.dataSources = dataSources
+            self.degradedWorkspaceReason = degradedWorkspaceReason
             self.description = description
             self.endpoint = endpoint
             self.freeTrialConsumed = freeTrialConsumed
@@ -968,6 +995,8 @@ extension GrafanaClientTypes {
             self.grafanaToken = grafanaToken
             self.grafanaVersion = grafanaVersion
             self.id = id
+            self.ipAddressType = ipAddressType
+            self.kmsKeyId = kmsKeyId
             self.licenseExpiration = licenseExpiration
             self.licenseType = licenseType
             self.modified = modified
@@ -988,7 +1017,7 @@ extension GrafanaClientTypes {
 
 extension GrafanaClientTypes.WorkspaceDescription: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "WorkspaceDescription(accountAccessType: \(Swift.String(describing: accountAccessType)), authentication: \(Swift.String(describing: authentication)), created: \(Swift.String(describing: created)), dataSources: \(Swift.String(describing: dataSources)), endpoint: \(Swift.String(describing: endpoint)), freeTrialConsumed: \(Swift.String(describing: freeTrialConsumed)), freeTrialExpiration: \(Swift.String(describing: freeTrialExpiration)), grafanaToken: \(Swift.String(describing: grafanaToken)), grafanaVersion: \(Swift.String(describing: grafanaVersion)), id: \(Swift.String(describing: id)), licenseExpiration: \(Swift.String(describing: licenseExpiration)), licenseType: \(Swift.String(describing: licenseType)), modified: \(Swift.String(describing: modified)), networkAccessControl: \(Swift.String(describing: networkAccessControl)), notificationDestinations: \(Swift.String(describing: notificationDestinations)), permissionType: \(Swift.String(describing: permissionType)), stackSetName: \(Swift.String(describing: stackSetName)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", organizationRoleName: \"CONTENT_REDACTED\", organizationalUnits: \"CONTENT_REDACTED\", workspaceRoleArn: \"CONTENT_REDACTED\")"}
+        "WorkspaceDescription(accountAccessType: \(Swift.String(describing: accountAccessType)), authentication: \(Swift.String(describing: authentication)), created: \(Swift.String(describing: created)), dataSources: \(Swift.String(describing: dataSources)), degradedWorkspaceReason: \(Swift.String(describing: degradedWorkspaceReason)), endpoint: \(Swift.String(describing: endpoint)), freeTrialConsumed: \(Swift.String(describing: freeTrialConsumed)), freeTrialExpiration: \(Swift.String(describing: freeTrialExpiration)), grafanaToken: \(Swift.String(describing: grafanaToken)), grafanaVersion: \(Swift.String(describing: grafanaVersion)), id: \(Swift.String(describing: id)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), licenseExpiration: \(Swift.String(describing: licenseExpiration)), licenseType: \(Swift.String(describing: licenseType)), modified: \(Swift.String(describing: modified)), networkAccessControl: \(Swift.String(describing: networkAccessControl)), notificationDestinations: \(Swift.String(describing: notificationDestinations)), permissionType: \(Swift.String(describing: permissionType)), stackSetName: \(Swift.String(describing: stackSetName)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", organizationRoleName: \"CONTENT_REDACTED\", organizationalUnits: \"CONTENT_REDACTED\", workspaceRoleArn: \"CONTENT_REDACTED\")"}
 }
 
 public struct AssociateLicenseOutput: Swift.Sendable {
@@ -998,8 +1027,7 @@ public struct AssociateLicenseOutput: Swift.Sendable {
 
     public init(
         workspace: GrafanaClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -1011,8 +1039,7 @@ public struct DescribeWorkspaceAuthenticationInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -1026,8 +1053,7 @@ extension GrafanaClientTypes {
 
         public init(
             ssoClientId: Swift.String? = nil
-        )
-        {
+        ) {
             self.ssoClientId = ssoClientId
         }
     }
@@ -1057,8 +1083,7 @@ extension GrafanaClientTypes {
         public init(
             admin: [Swift.String]? = nil,
             editor: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.admin = admin
             self.editor = editor
         }
@@ -1092,8 +1117,7 @@ extension GrafanaClientTypes {
             idpMetadata: GrafanaClientTypes.IdpMetadata? = nil,
             loginValidityDuration: Swift.Int = 0,
             roleValues: GrafanaClientTypes.RoleValues? = nil
-        )
-        {
+        ) {
             self.allowedOrganizations = allowedOrganizations
             self.assertionAttributes = assertionAttributes
             self.idpMetadata = idpMetadata
@@ -1116,8 +1140,7 @@ extension GrafanaClientTypes {
         public init(
             configuration: GrafanaClientTypes.SamlConfiguration? = nil,
             status: GrafanaClientTypes.SamlConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.status = status
         }
@@ -1140,8 +1163,7 @@ extension GrafanaClientTypes {
             awsSso: GrafanaClientTypes.AwsSsoAuthentication? = nil,
             providers: [GrafanaClientTypes.AuthenticationProviderTypes]? = nil,
             saml: GrafanaClientTypes.SamlAuthentication? = nil
-        )
-        {
+        ) {
             self.awsSso = awsSso
             self.providers = providers
             self.saml = saml
@@ -1156,14 +1178,13 @@ public struct DescribeWorkspaceAuthenticationOutput: Swift.Sendable {
 
     public init(
         authentication: GrafanaClientTypes.AuthenticationDescription? = nil
-    )
-    {
+    ) {
         self.authentication = authentication
     }
 }
 
 public struct UpdateWorkspaceAuthenticationInput: Swift.Sendable {
-    /// Specifies whether this workspace uses SAML 2.0, IAM Identity Center, or both to authenticate users for using the Grafana console within a workspace. For more information, see [User authentication in Amazon Managed Grafana](https://docs.aws.amazon.com/grafana/latest/userguide/authentication-in-AMG.html).
+    /// Specifies whether this workspace uses SAML 2.0, IAM Identity Center, or both to authenticate users for using the Grafana console within a workspace. For more information, see [User authentication in Amazon Managed Grafana ](https://docs.aws.amazon.com/grafana/latest/userguide/authentication-in-AMG.html).
     /// This member is required.
     public var authenticationProviders: [GrafanaClientTypes.AuthenticationProviderTypes]?
     /// If the workspace uses SAML, use this structure to map SAML assertion attributes to workspace user information and define which groups in the assertion attribute are to have the Admin and Editor roles in the workspace.
@@ -1176,8 +1197,7 @@ public struct UpdateWorkspaceAuthenticationInput: Swift.Sendable {
         authenticationProviders: [GrafanaClientTypes.AuthenticationProviderTypes]? = nil,
         samlConfiguration: GrafanaClientTypes.SamlConfiguration? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProviders = authenticationProviders
         self.samlConfiguration = samlConfiguration
         self.workspaceId = workspaceId
@@ -1191,8 +1211,7 @@ public struct UpdateWorkspaceAuthenticationOutput: Swift.Sendable {
 
     public init(
         authentication: GrafanaClientTypes.AuthenticationDescription? = nil
-    )
-    {
+    ) {
         self.authentication = authentication
     }
 }
@@ -1204,8 +1223,7 @@ public struct DescribeWorkspaceConfigurationInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -1220,8 +1238,7 @@ public struct DescribeWorkspaceConfigurationOutput: Swift.Sendable {
     public init(
         configuration: Swift.String? = nil,
         grafanaVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.grafanaVersion = grafanaVersion
     }
@@ -1241,8 +1258,7 @@ public struct UpdateWorkspaceConfigurationInput: Swift.Sendable {
         configuration: Swift.String? = nil,
         grafanaVersion: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.grafanaVersion = grafanaVersion
         self.workspaceId = workspaceId
@@ -1265,8 +1281,7 @@ public struct DisassociateLicenseInput: Swift.Sendable {
     public init(
         licenseType: GrafanaClientTypes.LicenseType? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.licenseType = licenseType
         self.workspaceId = workspaceId
     }
@@ -1279,8 +1294,7 @@ public struct DisassociateLicenseOutput: Swift.Sendable {
 
     public init(
         workspace: GrafanaClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -1292,8 +1306,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1304,8 +1317,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1322,8 +1334,7 @@ public struct ListVersionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workspaceId = workspaceId
@@ -1339,8 +1350,7 @@ public struct ListVersionsOutput: Swift.Sendable {
     public init(
         grafanaVersions: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.grafanaVersions = grafanaVersions
         self.nextToken = nextToken
     }
@@ -1399,8 +1409,7 @@ public struct ListPermissionsInput: Swift.Sendable {
         userId: Swift.String? = nil,
         userType: GrafanaClientTypes.UserType? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupId = groupId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1459,8 +1468,7 @@ extension GrafanaClientTypes {
         public init(
             id: Swift.String? = nil,
             type: GrafanaClientTypes.UserType? = nil
-        )
-        {
+        ) {
             self.id = id
             self.type = type
         }
@@ -1481,8 +1489,7 @@ extension GrafanaClientTypes {
         public init(
             role: GrafanaClientTypes.Role? = nil,
             user: GrafanaClientTypes.User? = nil
-        )
-        {
+        ) {
             self.role = role
             self.user = user
         }
@@ -1499,8 +1506,7 @@ public struct ListPermissionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [GrafanaClientTypes.PermissionEntry]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -1555,8 +1561,7 @@ extension GrafanaClientTypes {
             action: GrafanaClientTypes.UpdateAction? = nil,
             role: GrafanaClientTypes.Role? = nil,
             users: [GrafanaClientTypes.User]? = nil
-        )
-        {
+        ) {
             self.action = action
             self.role = role
             self.users = users
@@ -1575,8 +1580,7 @@ public struct UpdatePermissionsInput: Swift.Sendable {
     public init(
         updateInstructionBatch: [GrafanaClientTypes.UpdateInstruction]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.updateInstructionBatch = updateInstructionBatch
         self.workspaceId = workspaceId
     }
@@ -1600,8 +1604,7 @@ extension GrafanaClientTypes {
             causedBy: GrafanaClientTypes.UpdateInstruction? = nil,
             code: Swift.Int? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.causedBy = causedBy
             self.code = code
             self.message = message
@@ -1616,8 +1619,7 @@ public struct UpdatePermissionsOutput: Swift.Sendable {
 
     public init(
         errors: [GrafanaClientTypes.UpdateError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -1637,8 +1639,7 @@ public struct CreateWorkspaceServiceAccountInput: Swift.Sendable {
         grafanaRole: GrafanaClientTypes.Role? = nil,
         name: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.grafanaRole = grafanaRole
         self.name = name
         self.workspaceId = workspaceId
@@ -1664,8 +1665,7 @@ public struct CreateWorkspaceServiceAccountOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.grafanaRole = grafanaRole
         self.id = id
         self.name = name
@@ -1684,8 +1684,7 @@ public struct DeleteWorkspaceServiceAccountInput: Swift.Sendable {
     public init(
         serviceAccountId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceAccountId = serviceAccountId
         self.workspaceId = workspaceId
     }
@@ -1702,8 +1701,7 @@ public struct DeleteWorkspaceServiceAccountOutput: Swift.Sendable {
     public init(
         serviceAccountId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceAccountId = serviceAccountId
         self.workspaceId = workspaceId
     }
@@ -1722,8 +1720,7 @@ public struct ListWorkspaceServiceAccountsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workspaceId = workspaceId
@@ -1752,8 +1749,7 @@ extension GrafanaClientTypes {
             id: Swift.String? = nil,
             isDisabled: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.grafanaRole = grafanaRole
             self.id = id
             self.isDisabled = isDisabled
@@ -1776,8 +1772,7 @@ public struct ListWorkspaceServiceAccountsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceAccounts: [GrafanaClientTypes.ServiceAccountSummary]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.serviceAccounts = serviceAccounts
         self.workspaceId = workspaceId
@@ -1803,8 +1798,7 @@ public struct CreateWorkspaceServiceAccountTokenInput: Swift.Sendable {
         secondsToLive: Swift.Int? = nil,
         serviceAccountId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.secondsToLive = secondsToLive
         self.serviceAccountId = serviceAccountId
@@ -1830,8 +1824,7 @@ extension GrafanaClientTypes {
             id: Swift.String? = nil,
             key: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.key = key
             self.name = name
@@ -1859,8 +1852,7 @@ public struct CreateWorkspaceServiceAccountTokenOutput: Swift.Sendable {
         serviceAccountId: Swift.String? = nil,
         serviceAccountToken: GrafanaClientTypes.ServiceAccountTokenSummaryWithKey? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceAccountId = serviceAccountId
         self.serviceAccountToken = serviceAccountToken
         self.workspaceId = workspaceId
@@ -1882,8 +1874,7 @@ public struct DeleteWorkspaceServiceAccountTokenInput: Swift.Sendable {
         serviceAccountId: Swift.String? = nil,
         tokenId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceAccountId = serviceAccountId
         self.tokenId = tokenId
         self.workspaceId = workspaceId
@@ -1905,8 +1896,7 @@ public struct DeleteWorkspaceServiceAccountTokenOutput: Swift.Sendable {
         serviceAccountId: Swift.String? = nil,
         tokenId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.serviceAccountId = serviceAccountId
         self.tokenId = tokenId
         self.workspaceId = workspaceId
@@ -1930,8 +1920,7 @@ public struct ListWorkspaceServiceAccountTokensInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceAccountId: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.serviceAccountId = serviceAccountId
@@ -1964,8 +1953,7 @@ extension GrafanaClientTypes {
             id: Swift.String? = nil,
             lastUsedAt: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.expiresAt = expiresAt
             self.id = id
@@ -1993,8 +1981,7 @@ public struct ListWorkspaceServiceAccountTokensOutput: Swift.Sendable {
         serviceAccountId: Swift.String? = nil,
         serviceAccountTokens: [GrafanaClientTypes.ServiceAccountTokenSummary]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.serviceAccountId = serviceAccountId
         self.serviceAccountTokens = serviceAccountTokens
@@ -2013,8 +2000,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2036,8 +2022,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2052,7 +2037,7 @@ public struct CreateWorkspaceInput: Swift.Sendable {
     /// Specifies whether the workspace can access Amazon Web Services resources in this Amazon Web Services account only, or whether it can also access Amazon Web Services resources in other accounts in the same organization. If you specify ORGANIZATION, you must specify which organizational units the workspace can access in the workspaceOrganizationalUnits parameter.
     /// This member is required.
     public var accountAccessType: GrafanaClientTypes.AccountAccessType?
-    /// Specifies whether this workspace uses SAML 2.0, IAM Identity Center, or both to authenticate users for using the Grafana console within a workspace. For more information, see [User authentication in Amazon Managed Grafana](https://docs.aws.amazon.com/grafana/latest/userguide/authentication-in-AMG.html).
+    /// Specifies whether this workspace uses SAML 2.0, IAM Identity Center, or both to authenticate users for using the Grafana console within a workspace. For more information, see [User authentication in Amazon Managed Grafana ](https://docs.aws.amazon.com/grafana/latest/userguide/authentication-in-AMG.html).
     /// This member is required.
     public var authenticationProviders: [GrafanaClientTypes.AuthenticationProviderTypes]?
     /// A unique, case-sensitive, user-provided identifier to ensure the idempotency of the request.
@@ -2061,11 +2046,15 @@ public struct CreateWorkspaceInput: Swift.Sendable {
     public var configuration: Swift.String?
     /// Specifies the version of Grafana to support in the new workspace. If not specified, defaults to the latest version (for example, 10.4). To get a list of supported versions, use the ListVersions operation.
     public var grafanaVersion: Swift.String?
+    /// Specifies whether the workspace supports IPv4 only, or IPv4 and IPv6. Valid values are IPv4 and DualStack. For more information about IP address types, see [Network access control](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-configure-nac.html).
+    public var ipAddressType: GrafanaClientTypes.IPAddressType?
+    /// The ID or ARN of the Key Management Service key to use for encrypting workspace data.
+    public var kmsKeyId: Swift.String?
     /// Configuration for network access to your workspace. When this is configured, only listed IP addresses and VPC endpoints will be able to access your workspace. Standard Grafana authentication and authorization will still be required. If this is not configured, or is removed, then all IP addresses and VPC endpoints will be allowed. Standard Grafana authentication and authorization will still be required.
     public var networkAccessControl: GrafanaClientTypes.NetworkAccessConfiguration?
     /// The name of an IAM role that already exists to use with Organizations to access Amazon Web Services data sources and notification channels in other accounts in an organization.
     public var organizationRoleName: Swift.String?
-    /// When creating a workspace through the Amazon Web Services API, CLI or Amazon Web Services CloudFormation, you must manage IAM roles and provision the permissions that the workspace needs to use Amazon Web Services data sources and notification channels. You must also specify a workspaceRoleArn for a role that you will manage for the workspace to use when accessing those datasources and notification channels. The ability for Amazon Managed Grafana to create and update IAM roles on behalf of the user is supported only in the Amazon Managed Grafana console, where this value may be set to SERVICE_MANAGED. Use only the CUSTOMER_MANAGED permission type when creating a workspace with the API, CLI or Amazon Web Services CloudFormation. For more information, see [Amazon Managed Grafana permissions and policies for Amazon Web Services data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-manage-permissions.html).
+    /// When creating a workspace through the Amazon Web Services API, CLI or Amazon Web Services CloudFormation, you must manage IAM roles and provision the permissions that the workspace needs to use Amazon Web Services data sources and notification channels. You must also specify a workspaceRoleArn for a role that you will manage for the workspace to use when accessing those datasources and notification channels. The ability for Amazon Managed Grafana to create and update IAM roles on behalf of the user is supported only in the Amazon Managed Grafana console, where this value may be set to SERVICE_MANAGED. Use only the CUSTOMER_MANAGED permission type when creating a workspace with the API, CLI or Amazon Web Services CloudFormation. For more information, see [ Amazon Managed Grafana permissions and policies for Amazon Web Services data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-manage-permissions.html).
     /// This member is required.
     public var permissionType: GrafanaClientTypes.PermissionType?
     /// The name of the CloudFormation stack set to use to generate IAM roles to be used for this workspace.
@@ -2093,6 +2082,8 @@ public struct CreateWorkspaceInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         configuration: Swift.String? = nil,
         grafanaVersion: Swift.String? = nil,
+        ipAddressType: GrafanaClientTypes.IPAddressType? = nil,
+        kmsKeyId: Swift.String? = nil,
         networkAccessControl: GrafanaClientTypes.NetworkAccessConfiguration? = nil,
         organizationRoleName: Swift.String? = nil,
         permissionType: GrafanaClientTypes.PermissionType? = nil,
@@ -2105,13 +2096,14 @@ public struct CreateWorkspaceInput: Swift.Sendable {
         workspaceNotificationDestinations: [GrafanaClientTypes.NotificationDestinationType]? = nil,
         workspaceOrganizationalUnits: [Swift.String]? = nil,
         workspaceRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountAccessType = accountAccessType
         self.authenticationProviders = authenticationProviders
         self.clientToken = clientToken
         self.configuration = configuration
         self.grafanaVersion = grafanaVersion
+        self.ipAddressType = ipAddressType
+        self.kmsKeyId = kmsKeyId
         self.networkAccessControl = networkAccessControl
         self.organizationRoleName = organizationRoleName
         self.permissionType = permissionType
@@ -2129,7 +2121,7 @@ public struct CreateWorkspaceInput: Swift.Sendable {
 
 extension CreateWorkspaceInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateWorkspaceInput(accountAccessType: \(Swift.String(describing: accountAccessType)), authenticationProviders: \(Swift.String(describing: authenticationProviders)), clientToken: \(Swift.String(describing: clientToken)), configuration: \(Swift.String(describing: configuration)), grafanaVersion: \(Swift.String(describing: grafanaVersion)), networkAccessControl: \(Swift.String(describing: networkAccessControl)), permissionType: \(Swift.String(describing: permissionType)), stackSetName: \(Swift.String(describing: stackSetName)), tags: \(Swift.String(describing: tags)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), workspaceDataSources: \(Swift.String(describing: workspaceDataSources)), workspaceNotificationDestinations: \(Swift.String(describing: workspaceNotificationDestinations)), organizationRoleName: \"CONTENT_REDACTED\", workspaceDescription: \"CONTENT_REDACTED\", workspaceName: \"CONTENT_REDACTED\", workspaceOrganizationalUnits: \"CONTENT_REDACTED\", workspaceRoleArn: \"CONTENT_REDACTED\")"}
+        "CreateWorkspaceInput(accountAccessType: \(Swift.String(describing: accountAccessType)), authenticationProviders: \(Swift.String(describing: authenticationProviders)), clientToken: \(Swift.String(describing: clientToken)), configuration: \(Swift.String(describing: configuration)), grafanaVersion: \(Swift.String(describing: grafanaVersion)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), networkAccessControl: \(Swift.String(describing: networkAccessControl)), permissionType: \(Swift.String(describing: permissionType)), stackSetName: \(Swift.String(describing: stackSetName)), tags: \(Swift.String(describing: tags)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), workspaceDataSources: \(Swift.String(describing: workspaceDataSources)), workspaceNotificationDestinations: \(Swift.String(describing: workspaceNotificationDestinations)), organizationRoleName: \"CONTENT_REDACTED\", workspaceDescription: \"CONTENT_REDACTED\", workspaceName: \"CONTENT_REDACTED\", workspaceOrganizationalUnits: \"CONTENT_REDACTED\", workspaceRoleArn: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateWorkspaceOutput: Swift.Sendable {
@@ -2139,8 +2131,7 @@ public struct CreateWorkspaceOutput: Swift.Sendable {
 
     public init(
         workspace: GrafanaClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -2152,8 +2143,7 @@ public struct DeleteWorkspaceInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -2165,8 +2155,7 @@ public struct DeleteWorkspaceOutput: Swift.Sendable {
 
     public init(
         workspace: GrafanaClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -2178,8 +2167,7 @@ public struct DescribeWorkspaceInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -2191,8 +2179,7 @@ public struct DescribeWorkspaceOutput: Swift.Sendable {
 
     public init(
         workspace: GrafanaClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -2206,8 +2193,7 @@ public struct ListWorkspacesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2265,8 +2251,7 @@ extension GrafanaClientTypes {
             notificationDestinations: [GrafanaClientTypes.NotificationDestinationType]? = nil,
             status: GrafanaClientTypes.WorkspaceStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.authentication = authentication
             self.created = created
             self.description = description
@@ -2299,8 +2284,7 @@ public struct ListWorkspacesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workspaces: [GrafanaClientTypes.WorkspaceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workspaces = workspaces
     }
@@ -2309,11 +2293,13 @@ public struct ListWorkspacesOutput: Swift.Sendable {
 public struct UpdateWorkspaceInput: Swift.Sendable {
     /// Specifies whether the workspace can access Amazon Web Services resources in this Amazon Web Services account only, or whether it can also access Amazon Web Services resources in other accounts in the same organization. If you specify ORGANIZATION, you must specify which organizational units the workspace can access in the workspaceOrganizationalUnits parameter.
     public var accountAccessType: GrafanaClientTypes.AccountAccessType?
+    /// Specifies whether the workspace supports IPv4 only, or IPv4 and IPv6. Valid values are IPv4 and DualStack. For more information about IP address types, see [Network access control](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-configure-nac.html).
+    public var ipAddressType: GrafanaClientTypes.IPAddressType?
     /// The configuration settings for network access to your workspace. When this is configured, only listed IP addresses and VPC endpoints will be able to access your workspace. Standard Grafana authentication and authorization will still be required. If this is not configured, or is removed, then all IP addresses and VPC endpoints will be allowed. Standard Grafana authentication and authorization will still be required.
     public var networkAccessControl: GrafanaClientTypes.NetworkAccessConfiguration?
     /// The name of an IAM role that already exists to use to access resources through Organizations. This can only be used with a workspace that has the permissionType set to CUSTOMER_MANAGED.
     public var organizationRoleName: Swift.String?
-    /// Use this parameter if you want to change a workspace from SERVICE_MANAGED to CUSTOMER_MANAGED. This allows you to manage the permissions that the workspace uses to access datasources and notification channels. If the workspace is in a member Amazon Web Services account of an organization, and that account is not a delegated administrator account, and you want the workspace to access data sources in other Amazon Web Services accounts in the organization, you must choose CUSTOMER_MANAGED. If you specify this as CUSTOMER_MANAGED, you must also specify a workspaceRoleArn that the workspace will use for accessing Amazon Web Services resources. For more information on the role and permissions needed, see [Amazon Managed Grafana permissions and policies for Amazon Web Services data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-manage-permissions.html) Do not use this to convert a CUSTOMER_MANAGED workspace to SERVICE_MANAGED. Do not include this parameter if you want to leave the workspace as SERVICE_MANAGED. You can convert a CUSTOMER_MANAGED workspace to SERVICE_MANAGED using the Amazon Managed Grafana console. For more information, see [Managing permissions for data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-datasource-and-notification.html).
+    /// Use this parameter if you want to change a workspace from SERVICE_MANAGED to CUSTOMER_MANAGED. This allows you to manage the permissions that the workspace uses to access datasources and notification channels. If the workspace is in a member Amazon Web Services account of an organization, and that account is not a delegated administrator account, and you want the workspace to access data sources in other Amazon Web Services accounts in the organization, you must choose CUSTOMER_MANAGED. If you specify this as CUSTOMER_MANAGED, you must also specify a workspaceRoleArn that the workspace will use for accessing Amazon Web Services resources. For more information on the role and permissions needed, see [ Amazon Managed Grafana permissions and policies for Amazon Web Services data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-manage-permissions.html) Do not use this to convert a CUSTOMER_MANAGED workspace to SERVICE_MANAGED. Do not include this parameter if you want to leave the workspace as SERVICE_MANAGED. You can convert a CUSTOMER_MANAGED workspace to SERVICE_MANAGED using the Amazon Managed Grafana console. For more information, see [Managing permissions for data sources and notification channels](https://docs.aws.amazon.com/grafana/latest/userguide/AMG-datasource-and-notification.html).
     public var permissionType: GrafanaClientTypes.PermissionType?
     /// Whether to remove the network access configuration from the workspace. Setting this to true and providing a networkAccessControl to set will return an error. If you remove this configuration by setting this to true, then all IP addresses and VPC endpoints will be allowed. Standard Grafana authentication and authorization will still be required.
     public var removeNetworkAccessConfiguration: Swift.Bool?
@@ -2341,6 +2327,7 @@ public struct UpdateWorkspaceInput: Swift.Sendable {
 
     public init(
         accountAccessType: GrafanaClientTypes.AccountAccessType? = nil,
+        ipAddressType: GrafanaClientTypes.IPAddressType? = nil,
         networkAccessControl: GrafanaClientTypes.NetworkAccessConfiguration? = nil,
         organizationRoleName: Swift.String? = nil,
         permissionType: GrafanaClientTypes.PermissionType? = nil,
@@ -2355,9 +2342,9 @@ public struct UpdateWorkspaceInput: Swift.Sendable {
         workspaceNotificationDestinations: [GrafanaClientTypes.NotificationDestinationType]? = nil,
         workspaceOrganizationalUnits: [Swift.String]? = nil,
         workspaceRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountAccessType = accountAccessType
+        self.ipAddressType = ipAddressType
         self.networkAccessControl = networkAccessControl
         self.organizationRoleName = organizationRoleName
         self.permissionType = permissionType
@@ -2377,7 +2364,7 @@ public struct UpdateWorkspaceInput: Swift.Sendable {
 
 extension UpdateWorkspaceInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateWorkspaceInput(accountAccessType: \(Swift.String(describing: accountAccessType)), networkAccessControl: \(Swift.String(describing: networkAccessControl)), permissionType: \(Swift.String(describing: permissionType)), removeNetworkAccessConfiguration: \(Swift.String(describing: removeNetworkAccessConfiguration)), removeVpcConfiguration: \(Swift.String(describing: removeVpcConfiguration)), stackSetName: \(Swift.String(describing: stackSetName)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), workspaceDataSources: \(Swift.String(describing: workspaceDataSources)), workspaceId: \(Swift.String(describing: workspaceId)), workspaceNotificationDestinations: \(Swift.String(describing: workspaceNotificationDestinations)), organizationRoleName: \"CONTENT_REDACTED\", workspaceDescription: \"CONTENT_REDACTED\", workspaceName: \"CONTENT_REDACTED\", workspaceOrganizationalUnits: \"CONTENT_REDACTED\", workspaceRoleArn: \"CONTENT_REDACTED\")"}
+        "UpdateWorkspaceInput(accountAccessType: \(Swift.String(describing: accountAccessType)), ipAddressType: \(Swift.String(describing: ipAddressType)), networkAccessControl: \(Swift.String(describing: networkAccessControl)), permissionType: \(Swift.String(describing: permissionType)), removeNetworkAccessConfiguration: \(Swift.String(describing: removeNetworkAccessConfiguration)), removeVpcConfiguration: \(Swift.String(describing: removeVpcConfiguration)), stackSetName: \(Swift.String(describing: stackSetName)), vpcConfiguration: \(Swift.String(describing: vpcConfiguration)), workspaceDataSources: \(Swift.String(describing: workspaceDataSources)), workspaceId: \(Swift.String(describing: workspaceId)), workspaceNotificationDestinations: \(Swift.String(describing: workspaceNotificationDestinations)), organizationRoleName: \"CONTENT_REDACTED\", workspaceDescription: \"CONTENT_REDACTED\", workspaceName: \"CONTENT_REDACTED\", workspaceOrganizationalUnits: \"CONTENT_REDACTED\", workspaceRoleArn: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateWorkspaceOutput: Swift.Sendable {
@@ -2387,8 +2374,7 @@ public struct UpdateWorkspaceOutput: Swift.Sendable {
 
     public init(
         workspace: GrafanaClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -2790,6 +2776,8 @@ extension CreateWorkspaceInput {
         try writer["clientToken"].write(value.clientToken)
         try writer["configuration"].write(value.configuration)
         try writer["grafanaVersion"].write(value.grafanaVersion)
+        try writer["ipAddressType"].write(value.ipAddressType)
+        try writer["kmsKeyId"].write(value.kmsKeyId)
         try writer["networkAccessControl"].write(value.networkAccessControl, with: GrafanaClientTypes.NetworkAccessConfiguration.write(value:to:))
         try writer["organizationRoleName"].write(value.organizationRoleName)
         try writer["permissionType"].write(value.permissionType)
@@ -2854,6 +2842,7 @@ extension UpdateWorkspaceInput {
     static func write(value: UpdateWorkspaceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["accountAccessType"].write(value.accountAccessType)
+        try writer["ipAddressType"].write(value.ipAddressType)
         try writer["networkAccessControl"].write(value.networkAccessControl, with: GrafanaClientTypes.NetworkAccessConfiguration.write(value:to:))
         try writer["organizationRoleName"].write(value.organizationRoleName)
         try writer["permissionType"].write(value.permissionType)
@@ -3198,7 +3187,7 @@ enum AssociateLicenseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3216,7 +3205,7 @@ enum CreateWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3235,7 +3224,7 @@ enum CreateWorkspaceApiKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3255,7 +3244,7 @@ enum CreateWorkspaceServiceAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3275,7 +3264,7 @@ enum CreateWorkspaceServiceAccountTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3295,7 +3284,7 @@ enum DeleteWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3314,7 +3303,7 @@ enum DeleteWorkspaceApiKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3333,7 +3322,7 @@ enum DeleteWorkspaceServiceAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3352,7 +3341,7 @@ enum DeleteWorkspaceServiceAccountTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3371,7 +3360,7 @@ enum DescribeWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3389,7 +3378,7 @@ enum DescribeWorkspaceAuthenticationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3408,7 +3397,7 @@ enum DescribeWorkspaceConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3425,7 +3414,7 @@ enum DisassociateLicenseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3443,7 +3432,7 @@ enum ListPermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3461,7 +3450,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3479,7 +3468,7 @@ enum ListVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3497,7 +3486,7 @@ enum ListWorkspacesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3513,7 +3502,7 @@ enum ListWorkspaceServiceAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3532,7 +3521,7 @@ enum ListWorkspaceServiceAccountTokensOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3551,7 +3540,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3569,7 +3558,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3587,7 +3576,7 @@ enum UpdatePermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3605,7 +3594,7 @@ enum UpdateWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3624,7 +3613,7 @@ enum UpdateWorkspaceAuthenticationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3643,7 +3632,7 @@ enum UpdateWorkspaceConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3657,9 +3646,22 @@ enum UpdateWorkspaceConfigurationOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -3676,7 +3678,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3691,7 +3693,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -3710,7 +3712,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: GrafanaClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -3723,22 +3725,9 @@ extension ValidationException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3753,7 +3742,7 @@ extension ConflictException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3768,37 +3757,89 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension GrafanaClientTypes.WorkspaceDescription {
+extension GrafanaClientTypes.AssertionAttributes {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.WorkspaceDescription {
+    static func write(value: GrafanaClientTypes.AssertionAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["email"].write(value.email)
+        try writer["groups"].write(value.groups)
+        try writer["login"].write(value.login)
+        try writer["name"].write(value.name)
+        try writer["org"].write(value.org)
+        try writer["role"].write(value.role)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AssertionAttributes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.WorkspaceDescription()
-        value.accountAccessType = try reader["accountAccessType"].readIfPresent()
-        value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.dataSources = try reader["dataSources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.DataSourceType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.description = try reader["description"].readIfPresent()
-        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
-        value.grafanaVersion = try reader["grafanaVersion"].readIfPresent() ?? ""
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.modified = try reader["modified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        var value = GrafanaClientTypes.AssertionAttributes()
         value.name = try reader["name"].readIfPresent()
-        value.organizationRoleName = try reader["organizationRoleName"].readIfPresent()
-        value.notificationDestinations = try reader["notificationDestinations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.NotificationDestinationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.organizationalUnits = try reader["organizationalUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.permissionType = try reader["permissionType"].readIfPresent()
-        value.stackSetName = try reader["stackSetName"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.workspaceRoleArn = try reader["workspaceRoleArn"].readIfPresent()
-        value.licenseType = try reader["licenseType"].readIfPresent()
-        value.freeTrialConsumed = try reader["freeTrialConsumed"].readIfPresent()
-        value.licenseExpiration = try reader["licenseExpiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.freeTrialExpiration = try reader["freeTrialExpiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.authentication = try reader["authentication"].readIfPresent(with: GrafanaClientTypes.AuthenticationSummary.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.vpcConfiguration = try reader["vpcConfiguration"].readIfPresent(with: GrafanaClientTypes.VpcConfiguration.read(from:))
-        value.networkAccessControl = try reader["networkAccessControl"].readIfPresent(with: GrafanaClientTypes.NetworkAccessConfiguration.read(from:))
-        value.grafanaToken = try reader["grafanaToken"].readIfPresent()
+        value.login = try reader["login"].readIfPresent()
+        value.email = try reader["email"].readIfPresent()
+        value.groups = try reader["groups"].readIfPresent()
+        value.role = try reader["role"].readIfPresent()
+        value.org = try reader["org"].readIfPresent()
         return value
+    }
+}
+
+extension GrafanaClientTypes.AuthenticationDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AuthenticationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.AuthenticationDescription()
+        value.providers = try reader["providers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.AuthenticationProviderTypes>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.saml = try reader["saml"].readIfPresent(with: GrafanaClientTypes.SamlAuthentication.read(from:))
+        value.awsSso = try reader["awsSso"].readIfPresent(with: GrafanaClientTypes.AwsSsoAuthentication.read(from:))
+        return value
+    }
+}
+
+extension GrafanaClientTypes.AuthenticationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AuthenticationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.AuthenticationSummary()
+        value.providers = try reader["providers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.AuthenticationProviderTypes>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.samlConfigurationStatus = try reader["samlConfigurationStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension GrafanaClientTypes.AwsSsoAuthentication {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AwsSsoAuthentication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.AwsSsoAuthentication()
+        value.ssoClientId = try reader["ssoClientId"].readIfPresent()
+        return value
+    }
+}
+
+extension GrafanaClientTypes.IdpMetadata {
+
+    static func write(value: GrafanaClientTypes.IdpMetadata?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .url(url):
+                try writer["url"].write(url)
+            case let .xml(xml):
+                try writer["xml"].write(xml)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.IdpMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "url":
+                return .url(try reader["url"].read())
+            case "xml":
+                return .xml(try reader["xml"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -3819,64 +3860,30 @@ extension GrafanaClientTypes.NetworkAccessConfiguration {
     }
 }
 
-extension GrafanaClientTypes.VpcConfiguration {
+extension GrafanaClientTypes.PermissionEntry {
 
-    static func write(value: GrafanaClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.PermissionEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.PermissionEntry()
+        value.user = try reader["user"].readIfPresent(with: GrafanaClientTypes.User.read(from:))
+        value.role = try reader["role"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GrafanaClientTypes.RoleValues {
+
+    static func write(value: GrafanaClientTypes.RoleValues?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["admin"].writeList(value.admin, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["editor"].writeList(value.editor, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.VpcConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.RoleValues {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.VpcConfiguration()
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension GrafanaClientTypes.AuthenticationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AuthenticationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.AuthenticationSummary()
-        value.providers = try reader["providers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.AuthenticationProviderTypes>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.samlConfigurationStatus = try reader["samlConfigurationStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension GrafanaClientTypes.ServiceAccountTokenSummaryWithKey {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.ServiceAccountTokenSummaryWithKey {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.ServiceAccountTokenSummaryWithKey()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.key = try reader["key"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension GrafanaClientTypes.AuthenticationDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AuthenticationDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.AuthenticationDescription()
-        value.providers = try reader["providers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.AuthenticationProviderTypes>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.saml = try reader["saml"].readIfPresent(with: GrafanaClientTypes.SamlAuthentication.read(from:))
-        value.awsSso = try reader["awsSso"].readIfPresent(with: GrafanaClientTypes.AwsSsoAuthentication.read(from:))
-        return value
-    }
-}
-
-extension GrafanaClientTypes.AwsSsoAuthentication {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AwsSsoAuthentication {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.AwsSsoAuthentication()
-        value.ssoClientId = try reader["ssoClientId"].readIfPresent()
+        var value = GrafanaClientTypes.RoleValues()
+        value.editor = try reader["editor"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.admin = try reader["admin"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -3915,126 +3922,6 @@ extension GrafanaClientTypes.SamlConfiguration {
     }
 }
 
-extension GrafanaClientTypes.RoleValues {
-
-    static func write(value: GrafanaClientTypes.RoleValues?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["admin"].writeList(value.admin, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["editor"].writeList(value.editor, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.RoleValues {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.RoleValues()
-        value.editor = try reader["editor"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.admin = try reader["admin"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GrafanaClientTypes.AssertionAttributes {
-
-    static func write(value: GrafanaClientTypes.AssertionAttributes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["email"].write(value.email)
-        try writer["groups"].write(value.groups)
-        try writer["login"].write(value.login)
-        try writer["name"].write(value.name)
-        try writer["org"].write(value.org)
-        try writer["role"].write(value.role)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.AssertionAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.AssertionAttributes()
-        value.name = try reader["name"].readIfPresent()
-        value.login = try reader["login"].readIfPresent()
-        value.email = try reader["email"].readIfPresent()
-        value.groups = try reader["groups"].readIfPresent()
-        value.role = try reader["role"].readIfPresent()
-        value.org = try reader["org"].readIfPresent()
-        return value
-    }
-}
-
-extension GrafanaClientTypes.IdpMetadata {
-
-    static func write(value: GrafanaClientTypes.IdpMetadata?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .url(url):
-                try writer["url"].write(url)
-            case let .xml(xml):
-                try writer["xml"].write(xml)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.IdpMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "url":
-                return .url(try reader["url"].read())
-            case "xml":
-                return .xml(try reader["xml"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension GrafanaClientTypes.PermissionEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.PermissionEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.PermissionEntry()
-        value.user = try reader["user"].readIfPresent(with: GrafanaClientTypes.User.read(from:))
-        value.role = try reader["role"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GrafanaClientTypes.User {
-
-    static func write(value: GrafanaClientTypes.User?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["id"].write(value.id)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.User {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.User()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension GrafanaClientTypes.WorkspaceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.WorkspaceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GrafanaClientTypes.WorkspaceSummary()
-        value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.description = try reader["description"].readIfPresent()
-        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
-        value.grafanaVersion = try reader["grafanaVersion"].readIfPresent() ?? ""
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.modified = try reader["modified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.name = try reader["name"].readIfPresent()
-        value.notificationDestinations = try reader["notificationDestinations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.NotificationDestinationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.authentication = try reader["authentication"].readIfPresent(with: GrafanaClientTypes.AuthenticationSummary.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.licenseType = try reader["licenseType"].readIfPresent()
-        value.grafanaToken = try reader["grafanaToken"].readIfPresent()
-        return value
-    }
-}
-
 extension GrafanaClientTypes.ServiceAccountSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.ServiceAccountSummary {
@@ -4058,6 +3945,18 @@ extension GrafanaClientTypes.ServiceAccountTokenSummary {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.expiresAt = try reader["expiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lastUsedAt = try reader["lastUsedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GrafanaClientTypes.ServiceAccountTokenSummaryWithKey {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.ServiceAccountTokenSummaryWithKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.ServiceAccountTokenSummaryWithKey()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.key = try reader["key"].readIfPresent() ?? ""
         return value
     }
 }
@@ -4093,6 +3992,23 @@ extension GrafanaClientTypes.UpdateInstruction {
     }
 }
 
+extension GrafanaClientTypes.User {
+
+    static func write(value: GrafanaClientTypes.User?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.User {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.User()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension GrafanaClientTypes.ValidationExceptionField {
 
     static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.ValidationExceptionField {
@@ -4100,6 +4016,82 @@ extension GrafanaClientTypes.ValidationExceptionField {
         var value = GrafanaClientTypes.ValidationExceptionField()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GrafanaClientTypes.VpcConfiguration {
+
+    static func write(value: GrafanaClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.VpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.VpcConfiguration()
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension GrafanaClientTypes.WorkspaceDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.WorkspaceDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.WorkspaceDescription()
+        value.accountAccessType = try reader["accountAccessType"].readIfPresent()
+        value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.dataSources = try reader["dataSources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.DataSourceType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.description = try reader["description"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.grafanaVersion = try reader["grafanaVersion"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.modified = try reader["modified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["name"].readIfPresent()
+        value.organizationRoleName = try reader["organizationRoleName"].readIfPresent()
+        value.notificationDestinations = try reader["notificationDestinations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.NotificationDestinationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.organizationalUnits = try reader["organizationalUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.permissionType = try reader["permissionType"].readIfPresent()
+        value.stackSetName = try reader["stackSetName"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.workspaceRoleArn = try reader["workspaceRoleArn"].readIfPresent()
+        value.licenseType = try reader["licenseType"].readIfPresent()
+        value.freeTrialConsumed = try reader["freeTrialConsumed"].readIfPresent()
+        value.licenseExpiration = try reader["licenseExpiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.freeTrialExpiration = try reader["freeTrialExpiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.authentication = try reader["authentication"].readIfPresent(with: GrafanaClientTypes.AuthenticationSummary.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.vpcConfiguration = try reader["vpcConfiguration"].readIfPresent(with: GrafanaClientTypes.VpcConfiguration.read(from:))
+        value.networkAccessControl = try reader["networkAccessControl"].readIfPresent(with: GrafanaClientTypes.NetworkAccessConfiguration.read(from:))
+        value.grafanaToken = try reader["grafanaToken"].readIfPresent()
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        value.degradedWorkspaceReason = try reader["degradedWorkspaceReason"].readIfPresent()
+        return value
+    }
+}
+
+extension GrafanaClientTypes.WorkspaceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GrafanaClientTypes.WorkspaceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GrafanaClientTypes.WorkspaceSummary()
+        value.created = try reader["created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        value.endpoint = try reader["endpoint"].readIfPresent() ?? ""
+        value.grafanaVersion = try reader["grafanaVersion"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.modified = try reader["modified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["name"].readIfPresent()
+        value.notificationDestinations = try reader["notificationDestinations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GrafanaClientTypes.NotificationDestinationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.authentication = try reader["authentication"].readIfPresent(with: GrafanaClientTypes.AuthenticationSummary.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.licenseType = try reader["licenseType"].readIfPresent()
+        value.grafanaToken = try reader["grafanaToken"].readIfPresent()
         return value
     }
 }

@@ -25,17 +25,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action. For Enable, you receive this error if you attempt to use a feature in an unsupported Amazon Web Services Region.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -45,14 +45,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -102,6 +101,8 @@ extension Inspector2ClientTypes {
 
     /// Details the status of Amazon Inspector for each resource type Amazon Inspector scans.
     public struct ResourceStatus: Swift.Sendable {
+        /// The status of Amazon Inspector scanning for code repositories.
+        public var codeRepository: Inspector2ClientTypes.Status?
         /// The status of Amazon Inspector scanning for Amazon EC2 resources.
         /// This member is required.
         public var ec2: Inspector2ClientTypes.Status?
@@ -114,12 +115,13 @@ extension Inspector2ClientTypes {
         public var lambdaCode: Inspector2ClientTypes.Status?
 
         public init(
+            codeRepository: Inspector2ClientTypes.Status? = nil,
             ec2: Inspector2ClientTypes.Status? = nil,
             ecr: Inspector2ClientTypes.Status? = nil,
             lambda: Inspector2ClientTypes.Status? = nil,
             lambdaCode: Inspector2ClientTypes.Status? = nil
-        )
-        {
+        ) {
+            self.codeRepository = codeRepository
             self.ec2 = ec2
             self.ecr = ecr
             self.lambda = lambda
@@ -146,8 +148,7 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             resourceStatus: Inspector2ClientTypes.ResourceStatus? = nil,
             status: Inspector2ClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.resourceStatus = resourceStatus
             self.status = status
@@ -193,13 +194,21 @@ extension Inspector2ClientTypes {
         case awsEc2Instance
         case awsEcrContainerImage
         case awsLambdaFunction
+        case codeRepository
+        case microsoftComputeVirtualMachines
+        case microsoftContainerRegistryRegistryContainerImage
+        case microsoftWebSites
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AggregationResourceType] {
             return [
                 .awsEc2Instance,
                 .awsEcrContainerImage,
-                .awsLambdaFunction
+                .awsLambdaFunction,
+                .codeRepository,
+                .microsoftComputeVirtualMachines,
+                .microsoftContainerRegistryRegistryContainerImage,
+                .microsoftWebSites
             ]
         }
 
@@ -213,6 +222,10 @@ extension Inspector2ClientTypes {
             case .awsEc2Instance: return "AWS_EC2_INSTANCE"
             case .awsEcrContainerImage: return "AWS_ECR_CONTAINER_IMAGE"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .codeRepository: return "CODE_REPOSITORY"
+            case .microsoftComputeVirtualMachines: return "Microsoft.Compute/virtualMachines"
+            case .microsoftContainerRegistryRegistryContainerImage: return "Microsoft.ContainerRegistry/registry/containerImage"
+            case .microsoftWebSites: return "Microsoft.Web/sites"
             case let .sdkUnknown(s): return s
             }
         }
@@ -298,8 +311,7 @@ extension Inspector2ClientTypes {
             resourceType: Inspector2ClientTypes.AggregationResourceType? = nil,
             sortBy: Inspector2ClientTypes.AccountSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.findingType = findingType
             self.resourceType = resourceType
             self.sortBy = sortBy
@@ -318,20 +330,31 @@ extension Inspector2ClientTypes {
         public var critical: Swift.Int?
         /// The total count of high severity findings.
         public var high: Swift.Int?
+        /// The total count of informational severity findings.
+        public var informational: Swift.Int?
+        /// The total count of low severity findings.
+        public var low: Swift.Int?
         /// The total count of medium severity findings.
         public var medium: Swift.Int?
+        /// The total count of untriaged findings.
+        public var untriaged: Swift.Int?
 
         public init(
             all: Swift.Int? = nil,
             critical: Swift.Int? = nil,
             high: Swift.Int? = nil,
-            medium: Swift.Int? = nil
-        )
-        {
+            informational: Swift.Int? = nil,
+            low: Swift.Int? = nil,
+            medium: Swift.Int? = nil,
+            untriaged: Swift.Int? = nil
+        ) {
             self.all = all
             self.critical = critical
             self.high = high
+            self.informational = informational
+            self.low = low
             self.medium = medium
+            self.untriaged = untriaged
         }
     }
 }
@@ -354,8 +377,7 @@ extension Inspector2ClientTypes {
             exploitAvailableCount: Swift.Int? = nil,
             fixAvailableCount: Swift.Int? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.exploitAvailableCount = exploitAvailableCount
             self.fixAvailableCount = fixAvailableCount
@@ -410,8 +432,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisStringComparison? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -424,6 +445,7 @@ extension Inspector2ClientTypes {
         case accessDenied
         case accountIsIsolated
         case alreadyEnabled
+        case blockedByOrganizationPolicy
         case disableInProgress
         case disassociateAllMembers
         case ec2SsmAssociationVersionLimitExceeded
@@ -444,6 +466,7 @@ extension Inspector2ClientTypes {
                 .accessDenied,
                 .accountIsIsolated,
                 .alreadyEnabled,
+                .blockedByOrganizationPolicy,
                 .disableInProgress,
                 .disassociateAllMembers,
                 .ec2SsmAssociationVersionLimitExceeded,
@@ -470,6 +493,7 @@ extension Inspector2ClientTypes {
             case .accessDenied: return "ACCESS_DENIED"
             case .accountIsIsolated: return "ACCOUNT_IS_ISOLATED"
             case .alreadyEnabled: return "ALREADY_ENABLED"
+            case .blockedByOrganizationPolicy: return "BLOCKED_BY_ORGANIZATION_POLICY"
             case .disableInProgress: return "DISABLE_IN_PROGRESS"
             case .disassociateAllMembers: return "DISASSOCIATE_ALL_MEMBERS"
             case .ec2SsmAssociationVersionLimitExceeded: return "EC2_SSM_ASSOCIATION_VERSION_LIMIT_EXCEEDED"
@@ -507,8 +531,7 @@ extension Inspector2ClientTypes {
             errorCode: Inspector2ClientTypes.ErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             status: Inspector2ClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.status = status
@@ -520,6 +543,8 @@ extension Inspector2ClientTypes {
 
     /// Details the state of Amazon Inspector for each resource type Amazon Inspector scans.
     public struct ResourceState: Swift.Sendable {
+        /// An object that described the state of Amazon Inspector scans for an account.
+        public var codeRepository: Inspector2ClientTypes.State?
         /// An object detailing the state of Amazon Inspector scanning for Amazon EC2 resources.
         /// This member is required.
         public var ec2: Inspector2ClientTypes.State?
@@ -532,12 +557,13 @@ extension Inspector2ClientTypes {
         public var lambdaCode: Inspector2ClientTypes.State?
 
         public init(
+            codeRepository: Inspector2ClientTypes.State? = nil,
             ec2: Inspector2ClientTypes.State? = nil,
             ecr: Inspector2ClientTypes.State? = nil,
             lambda: Inspector2ClientTypes.State? = nil,
             lambdaCode: Inspector2ClientTypes.State? = nil
-        )
-        {
+        ) {
+            self.codeRepository = codeRepository
             self.ec2 = ec2
             self.ecr = ecr
             self.lambda = lambda
@@ -564,8 +590,7 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             resourceState: Inspector2ClientTypes.ResourceState? = nil,
             state: Inspector2ClientTypes.State? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.resourceState = resourceState
             self.state = state
@@ -619,8 +644,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.StringComparison? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -677,11 +701,48 @@ extension Inspector2ClientTypes {
             amis: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.AmiSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.amis = amis
             self.sortBy = sortBy
             self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An object that describes the details of a number filter.
+    public struct NumberFilter: Swift.Sendable {
+        /// The lowest number to be included in the filter.
+        public var lowerInclusive: Swift.Double?
+        /// The highest number to be included in the filter.
+        public var upperInclusive: Swift.Double?
+
+        public init(
+            lowerInclusive: Swift.Double? = nil,
+            upperInclusive: Swift.Double? = nil
+        ) {
+            self.lowerInclusive = lowerInclusive
+            self.upperInclusive = upperInclusive
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details on the time range used to filter findings.
+    public struct DateFilter: Swift.Sendable {
+        /// A timestamp representing the end of the time period filtered on.
+        public var endInclusive: Foundation.Date?
+        /// A timestamp representing the start of the time period filtered on.
+        public var startInclusive: Foundation.Date?
+
+        public init(
+            endInclusive: Foundation.Date? = nil,
+            startInclusive: Foundation.Date? = nil
+        ) {
+            self.endInclusive = endInclusive
+            self.startInclusive = startInclusive
         }
     }
 }
@@ -728,6 +789,10 @@ extension Inspector2ClientTypes {
         public var imageShas: [Inspector2ClientTypes.StringFilter]?
         /// The image tags.
         public var imageTags: [Inspector2ClientTypes.StringFilter]?
+        /// The number of Amazon ECS tasks or Amazon EKS pods where the Amazon ECR container image is in use.
+        public var inUseCount: [Inspector2ClientTypes.NumberFilter]?
+        /// The last time an Amazon ECR image was used in an Amazon ECS task or Amazon EKS pod.
+        public var lastInUseAt: [Inspector2ClientTypes.DateFilter]?
         /// The container repositories.
         public var repositories: [Inspector2ClientTypes.StringFilter]?
         /// The container resource IDs.
@@ -741,15 +806,200 @@ extension Inspector2ClientTypes {
             architectures: [Inspector2ClientTypes.StringFilter]? = nil,
             imageShas: [Inspector2ClientTypes.StringFilter]? = nil,
             imageTags: [Inspector2ClientTypes.StringFilter]? = nil,
+            inUseCount: [Inspector2ClientTypes.NumberFilter]? = nil,
+            lastInUseAt: [Inspector2ClientTypes.DateFilter]? = nil,
             repositories: [Inspector2ClientTypes.StringFilter]? = nil,
             resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.AwsEcrContainerSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.architectures = architectures
             self.imageShas = imageShas
             self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
+            self.repositories = repositories
+            self.resourceIds = resourceIds
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum CodeRepositorySortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case critical
+        case high
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CodeRepositorySortBy] {
+            return [
+                .all,
+                .critical,
+                .high
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The details that define an aggregation based on code repositories.
+    public struct CodeRepositoryAggregation: Swift.Sendable {
+        /// The project names to include in the aggregation results.
+        public var projectNames: [Inspector2ClientTypes.StringFilter]?
+        /// The repository provider types to include in the aggregation results.
+        public var providerTypes: [Inspector2ClientTypes.StringFilter]?
+        /// The resource IDs to include in the aggregation results.
+        public var resourceIds: [Inspector2ClientTypes.StringFilter]?
+        /// The value to sort results by in the code repository aggregation.
+        public var sortBy: Inspector2ClientTypes.CodeRepositorySortBy?
+        /// The order to sort results by (ascending or descending) in the code repository aggregation.
+        public var sortOrder: Inspector2ClientTypes.SortOrder?
+
+        public init(
+            projectNames: [Inspector2ClientTypes.StringFilter]? = nil,
+            providerTypes: [Inspector2ClientTypes.StringFilter]? = nil,
+            resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            sortBy: Inspector2ClientTypes.CodeRepositorySortBy? = nil,
+            sortOrder: Inspector2ClientTypes.SortOrder? = nil
+        ) {
+            self.projectNames = projectNames
+            self.providerTypes = providerTypes
+            self.resourceIds = resourceIds
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ContainerImageSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case critical
+        case high
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContainerImageSortBy] {
+            return [
+                .all,
+                .critical,
+                .high
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An aggregation of information about container images.
+    public struct ContainerImageAggregation: Swift.Sendable {
+        /// The image architectures to aggregate findings for.
+        public var architectures: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud account IDs to aggregate findings for.
+        public var cloudAccountIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud organization IDs to aggregate findings for.
+        public var cloudOrgIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud partitions to aggregate findings for. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartitions: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud providers to aggregate findings for. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
+        /// The image digests to aggregate findings for.
+        public var imageDigests: [Inspector2ClientTypes.StringFilter]?
+        /// The image tags to aggregate findings for.
+        public var imageTags: [Inspector2ClientTypes.StringFilter]?
+        /// The in-use counts to aggregate findings for.
+        public var inUseCount: [Inspector2ClientTypes.NumberFilter]?
+        /// The last in-use timestamps to aggregate findings for.
+        public var lastInUseAt: [Inspector2ClientTypes.DateFilter]?
+        /// The image registries to aggregate findings for.
+        public var registries: [Inspector2ClientTypes.StringFilter]?
+        /// The image repositories to aggregate findings for.
+        public var repositories: [Inspector2ClientTypes.StringFilter]?
+        /// The resource IDs to aggregate findings for.
+        public var resourceIds: [Inspector2ClientTypes.StringFilter]?
+        /// The value to sort results by. Specify a field name from the aggregation response, such as CRITICAL, HIGH, or ALL.
+        public var sortBy: Inspector2ClientTypes.ContainerImageSortBy?
+        /// The order to sort results by. Valid values are ASC and DESC.
+        public var sortOrder: Inspector2ClientTypes.SortOrder?
+
+        public init(
+            architectures: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudAccountIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudOrgIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudPartitions: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviders: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudRegions: [Inspector2ClientTypes.StringFilter]? = nil,
+            imageDigests: [Inspector2ClientTypes.StringFilter]? = nil,
+            imageTags: [Inspector2ClientTypes.StringFilter]? = nil,
+            inUseCount: [Inspector2ClientTypes.NumberFilter]? = nil,
+            lastInUseAt: [Inspector2ClientTypes.DateFilter]? = nil,
+            registries: [Inspector2ClientTypes.StringFilter]? = nil,
+            repositories: [Inspector2ClientTypes.StringFilter]? = nil,
+            resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            sortBy: Inspector2ClientTypes.ContainerImageSortBy? = nil,
+            sortOrder: Inspector2ClientTypes.SortOrder? = nil
+        ) {
+            self.architectures = architectures
+            self.cloudAccountIds = cloudAccountIds
+            self.cloudOrgIds = cloudOrgIds
+            self.cloudPartitions = cloudPartitions
+            self.cloudProviders = cloudProviders
+            self.cloudRegions = cloudRegions
+            self.imageDigests = imageDigests
+            self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
+            self.registries = registries
             self.repositories = repositories
             self.resourceIds = resourceIds
             self.sortBy = sortBy
@@ -801,8 +1051,7 @@ extension Inspector2ClientTypes {
             comparison: Inspector2ClientTypes.MapComparison? = nil,
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.key = key
             self.value = value
@@ -869,8 +1118,7 @@ extension Inspector2ClientTypes {
             operatingSystems: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.Ec2InstanceSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.amis = amis
             self.instanceIds = instanceIds
             self.instanceTags = instanceTags
@@ -931,8 +1179,7 @@ extension Inspector2ClientTypes {
             resourceType: Inspector2ClientTypes.AggregationResourceType? = nil,
             sortBy: Inspector2ClientTypes.FindingTypeSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.findingType = findingType
             self.resourceType = resourceType
             self.sortBy = sortBy
@@ -977,6 +1224,32 @@ extension Inspector2ClientTypes {
 
     /// The details that define an aggregation based on container image layers.
     public struct ImageLayerAggregation: Swift.Sendable {
+        /// The cloud account IDs to aggregate findings for.
+        public var cloudAccountIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud organization IDs to aggregate findings for.
+        public var cloudOrgIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud partitions to aggregate findings for. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartitions: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud providers to aggregate findings for. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
         /// The hashes associated with the layers.
         public var layerHashes: [Inspector2ClientTypes.StringFilter]?
         /// The repository associated with the container image hosting the layers.
@@ -989,13 +1262,22 @@ extension Inspector2ClientTypes {
         public var sortOrder: Inspector2ClientTypes.SortOrder?
 
         public init(
+            cloudAccountIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudOrgIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudPartitions: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviders: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudRegions: [Inspector2ClientTypes.StringFilter]? = nil,
             layerHashes: [Inspector2ClientTypes.StringFilter]? = nil,
             repositories: [Inspector2ClientTypes.StringFilter]? = nil,
             resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.ImageLayerSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
+            self.cloudAccountIds = cloudAccountIds
+            self.cloudOrgIds = cloudOrgIds
+            self.cloudPartitions = cloudPartitions
+            self.cloudProviders = cloudProviders
+            self.cloudRegions = cloudRegions
             self.layerHashes = layerHashes
             self.repositories = repositories
             self.resourceIds = resourceIds
@@ -1061,8 +1343,7 @@ extension Inspector2ClientTypes {
             runtimes: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.LambdaFunctionSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.functionNames = functionNames
             self.functionTags = functionTags
             self.resourceIds = resourceIds
@@ -1126,8 +1407,7 @@ extension Inspector2ClientTypes {
             resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.LambdaLayerSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.functionNames = functionNames
             self.layerArns = layerArns
             self.resourceIds = resourceIds
@@ -1184,8 +1464,7 @@ extension Inspector2ClientTypes {
             packageNames: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.PackageSortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.packageNames = packageNames
             self.sortBy = sortBy
             self.sortOrder = sortOrder
@@ -1243,9 +1522,111 @@ extension Inspector2ClientTypes {
             repositories: [Inspector2ClientTypes.StringFilter]? = nil,
             sortBy: Inspector2ClientTypes.RepositorySortBy? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.repositories = repositories
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ServerlessFunctionSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case critical
+        case high
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServerlessFunctionSortBy] {
+            return [
+                .all,
+                .critical,
+                .high
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An aggregation of information about serverless functions.
+    public struct ServerlessFunctionAggregation: Swift.Sendable {
+        /// The cloud account IDs to aggregate findings for.
+        public var cloudAccountIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud organization IDs to aggregate findings for.
+        public var cloudOrgIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud partitions to aggregate findings for. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartitions: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud providers to aggregate findings for. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
+        /// The function names to aggregate findings for.
+        public var functionNames: [Inspector2ClientTypes.StringFilter]?
+        /// The function tags to aggregate findings for.
+        public var functionTags: [Inspector2ClientTypes.MapFilter]?
+        /// The resource IDs to aggregate findings for.
+        public var resourceIds: [Inspector2ClientTypes.StringFilter]?
+        /// The runtimes to aggregate findings for.
+        public var runtimes: [Inspector2ClientTypes.StringFilter]?
+        /// The value to sort results by. Specify a field name from the aggregation response, such as CRITICAL, HIGH, or ALL.
+        public var sortBy: Inspector2ClientTypes.ServerlessFunctionSortBy?
+        /// The order to sort results by. Valid values are ASC and DESC.
+        public var sortOrder: Inspector2ClientTypes.SortOrder?
+
+        public init(
+            cloudAccountIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudOrgIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudPartitions: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviders: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudRegions: [Inspector2ClientTypes.StringFilter]? = nil,
+            functionNames: [Inspector2ClientTypes.StringFilter]? = nil,
+            functionTags: [Inspector2ClientTypes.MapFilter]? = nil,
+            resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            runtimes: [Inspector2ClientTypes.StringFilter]? = nil,
+            sortBy: Inspector2ClientTypes.ServerlessFunctionSortBy? = nil,
+            sortOrder: Inspector2ClientTypes.SortOrder? = nil
+        ) {
+            self.cloudAccountIds = cloudAccountIds
+            self.cloudOrgIds = cloudOrgIds
+            self.cloudPartitions = cloudPartitions
+            self.cloudProviders = cloudProviders
+            self.cloudRegions = cloudRegions
+            self.functionNames = functionNames
+            self.functionTags = functionTags
+            self.resourceIds = resourceIds
+            self.runtimes = runtimes
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -1308,14 +1689,119 @@ extension Inspector2ClientTypes {
             sortOrder: Inspector2ClientTypes.SortOrder? = nil,
             titles: [Inspector2ClientTypes.StringFilter]? = nil,
             vulnerabilityIds: [Inspector2ClientTypes.StringFilter]? = nil
-        )
-        {
+        ) {
             self.findingType = findingType
             self.resourceType = resourceType
             self.sortBy = sortBy
             self.sortOrder = sortOrder
             self.titles = titles
             self.vulnerabilityIds = vulnerabilityIds
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum VmInstanceSortBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case critical
+        case high
+        case networkFindings
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VmInstanceSortBy] {
+            return [
+                .all,
+                .critical,
+                .high,
+                .networkFindings
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .networkFindings: return "NETWORK_FINDINGS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// An aggregation of information about VM instances.
+    public struct VmInstanceAggregation: Swift.Sendable {
+        /// The cloud account IDs to aggregate findings for.
+        public var cloudAccountIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud organization IDs to aggregate findings for.
+        public var cloudOrgIds: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud partitions to aggregate findings for. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartitions: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud providers to aggregate findings for. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProviders: [Inspector2ClientTypes.StringFilter]?
+        /// The cloud regions to aggregate findings for. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegions: [Inspector2ClientTypes.StringFilter]?
+        /// The instance tags to aggregate findings for.
+        public var instanceTags: [Inspector2ClientTypes.MapFilter]?
+        /// The operating systems to aggregate findings for.
+        public var operatingSystems: [Inspector2ClientTypes.StringFilter]?
+        /// The resource IDs to aggregate findings for.
+        public var resourceIds: [Inspector2ClientTypes.StringFilter]?
+        /// The value to sort results by. Specify a field name from the aggregation response, such as CRITICAL, HIGH, ALL, or NETWORK_FINDINGS.
+        public var sortBy: Inspector2ClientTypes.VmInstanceSortBy?
+        /// The order to sort results by. Valid values are ASC and DESC.
+        public var sortOrder: Inspector2ClientTypes.SortOrder?
+        /// The VM image references to aggregate findings for.
+        public var vmImageReferences: [Inspector2ClientTypes.StringFilter]?
+
+        public init(
+            cloudAccountIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudOrgIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudPartitions: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviders: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudRegions: [Inspector2ClientTypes.StringFilter]? = nil,
+            instanceTags: [Inspector2ClientTypes.MapFilter]? = nil,
+            operatingSystems: [Inspector2ClientTypes.StringFilter]? = nil,
+            resourceIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            sortBy: Inspector2ClientTypes.VmInstanceSortBy? = nil,
+            sortOrder: Inspector2ClientTypes.SortOrder? = nil,
+            vmImageReferences: [Inspector2ClientTypes.StringFilter]? = nil
+        ) {
+            self.cloudAccountIds = cloudAccountIds
+            self.cloudOrgIds = cloudOrgIds
+            self.cloudPartitions = cloudPartitions
+            self.cloudProviders = cloudProviders
+            self.cloudRegions = cloudRegions
+            self.instanceTags = instanceTags
+            self.operatingSystems = operatingSystems
+            self.resourceIds = resourceIds
+            self.sortBy = sortBy
+            self.sortOrder = sortOrder
+            self.vmImageReferences = vmImageReferences
         }
     }
 }
@@ -1346,7 +1832,44 @@ extension Inspector2ClientTypes {
         case lambdalayeraggregation(Inspector2ClientTypes.LambdaLayerAggregation)
         /// Returns an object with findings aggregated by Amazon Web Services Lambda function.
         case lambdafunctionaggregation(Inspector2ClientTypes.LambdaFunctionAggregation)
+        /// An object that contains details about an aggregation request based on code repositories.
+        case coderepositoryaggregation(Inspector2ClientTypes.CodeRepositoryAggregation)
+        /// An object that contains details about an aggregation request based on virtual machine (VM) instances.
+        case vminstanceaggregation(Inspector2ClientTypes.VmInstanceAggregation)
+        /// An object that contains details about an aggregation request based on container images.
+        case containerimageaggregation(Inspector2ClientTypes.ContainerImageAggregation)
+        /// An object that contains details about an aggregation request based on serverless functions.
+        case serverlessfunctionaggregation(Inspector2ClientTypes.ServerlessFunctionAggregation)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum Provider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case azure
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Provider] {
+            return [
+                .aws,
+                .azure
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case .azure: return "AZURE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1361,6 +1884,32 @@ extension Inspector2ClientTypes {
         /// The ID of the AMI that findings were aggregated for.
         /// This member is required.
         public var ami: Swift.String?
+        /// The cloud account ID for the AMI aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the AMI aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this AMI aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this Amazon Machine Image (AMI) aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Inspector2ClientTypes.Provider?
+        /// The cloud Region associated with this AMI aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
         /// An object that contains the count of matched findings per severity.
         public var severityCounts: Inspector2ClientTypes.SeverityCounts?
 
@@ -1368,12 +1917,21 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             affectedInstances: Swift.Int? = nil,
             ami: Swift.String? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Inspector2ClientTypes.Provider? = nil,
+            cloudRegion: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.affectedInstances = affectedInstances
             self.ami = ami
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
             self.severityCounts = severityCounts
         }
     }
@@ -1391,6 +1949,10 @@ extension Inspector2ClientTypes {
         public var imageSha: Swift.String?
         /// The container image stags.
         public var imageTags: [Swift.String]?
+        /// The number of Amazon ECS tasks or Amazon EKS pods where the Amazon ECR container image is in use.
+        public var inUseCount: Swift.Int?
+        /// The last time an Amazon ECR image was used in an Amazon ECS task or Amazon EKS pod.
+        public var lastInUseAt: Foundation.Date?
         /// The container repository.
         public var repository: Swift.String?
         /// The resource ID of the container.
@@ -1404,15 +1966,154 @@ extension Inspector2ClientTypes {
             architecture: Swift.String? = nil,
             imageSha: Swift.String? = nil,
             imageTags: [Swift.String]? = nil,
+            inUseCount: Swift.Int? = nil,
+            lastInUseAt: Foundation.Date? = nil,
             repository: Swift.String? = nil,
             resourceId: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.architecture = architecture
             self.imageSha = imageSha
             self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
+            self.repository = repository
+            self.resourceId = resourceId
+            self.severityCounts = severityCounts
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A response that contains the results of a finding aggregation by code repository.
+    public struct CodeRepositoryAggregationResponse: Swift.Sendable {
+        /// The Amazon Web Services account ID associated with the code repository.
+        public var accountId: Swift.String?
+        /// The number of active findings that have an exploit available for the code repository.
+        public var exploitAvailableActiveFindingsCount: Swift.Int?
+        /// The number of active findings that have a fix available for the code repository.
+        public var fixAvailableActiveFindingsCount: Swift.Int?
+        /// The names of the projects associated with the code repository.
+        /// This member is required.
+        public var projectNames: Swift.String?
+        /// The type of repository provider for the code repository.
+        public var providerType: Swift.String?
+        /// The resource ID of the code repository.
+        public var resourceId: Swift.String?
+        /// An object that contains the counts of aggregated finding per severity.
+        public var severityCounts: Inspector2ClientTypes.SeverityCounts?
+
+        public init(
+            accountId: Swift.String? = nil,
+            exploitAvailableActiveFindingsCount: Swift.Int? = nil,
+            fixAvailableActiveFindingsCount: Swift.Int? = nil,
+            projectNames: Swift.String? = nil,
+            providerType: Swift.String? = nil,
+            resourceId: Swift.String? = nil,
+            severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
+        ) {
+            self.accountId = accountId
+            self.exploitAvailableActiveFindingsCount = exploitAvailableActiveFindingsCount
+            self.fixAvailableActiveFindingsCount = fixAvailableActiveFindingsCount
+            self.projectNames = projectNames
+            self.providerType = providerType
+            self.resourceId = resourceId
+            self.severityCounts = severityCounts
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A response that contains the results of a container image aggregation.
+    public struct ContainerImageAggregationResponse: Swift.Sendable {
+        /// The account ID associated with the container image.
+        public var accountId: Swift.String?
+        /// The architecture of the container image.
+        public var architecture: Swift.String?
+        /// The cloud account ID for the container image aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the container image aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this container image aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this container image aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Inspector2ClientTypes.Provider?
+        /// The cloud Region associated with this container image aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
+        /// The number of active findings with an exploit available for the container image.
+        public var exploitAvailableActiveFindingsCount: Swift.Int?
+        /// The number of active findings with a fix available for the container image.
+        public var fixAvailableActiveFindingsCount: Swift.Int?
+        /// The image digest for the container image.
+        public var imageDigest: Swift.String?
+        /// The image tags attached to the container image.
+        public var imageTags: [Swift.String]?
+        /// The number of times the container image is in use.
+        public var inUseCount: Swift.Int?
+        /// The last time the container image was in use.
+        public var lastInUseAt: Foundation.Date?
+        /// The registry for the container image.
+        public var registry: Swift.String?
+        /// The repository for the container image.
+        public var repository: Swift.String?
+        /// The resource ID for the container image.
+        /// This member is required.
+        public var resourceId: Swift.String?
+        /// An object that contains the counts of aggregated finding per severity.
+        public var severityCounts: Inspector2ClientTypes.SeverityCounts?
+
+        public init(
+            accountId: Swift.String? = nil,
+            architecture: Swift.String? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Inspector2ClientTypes.Provider? = nil,
+            cloudRegion: Swift.String? = nil,
+            exploitAvailableActiveFindingsCount: Swift.Int? = nil,
+            fixAvailableActiveFindingsCount: Swift.Int? = nil,
+            imageDigest: Swift.String? = nil,
+            imageTags: [Swift.String]? = nil,
+            inUseCount: Swift.Int? = nil,
+            lastInUseAt: Foundation.Date? = nil,
+            registry: Swift.String? = nil,
+            repository: Swift.String? = nil,
+            resourceId: Swift.String? = nil,
+            severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
+        ) {
+            self.accountId = accountId
+            self.architecture = architecture
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
+            self.exploitAvailableActiveFindingsCount = exploitAvailableActiveFindingsCount
+            self.fixAvailableActiveFindingsCount = fixAvailableActiveFindingsCount
+            self.imageDigest = imageDigest
+            self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
+            self.registry = registry
             self.repository = repository
             self.resourceId = resourceId
             self.severityCounts = severityCounts
@@ -1448,8 +2149,7 @@ extension Inspector2ClientTypes {
             networkFindings: Swift.Int? = nil,
             operatingSystem: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.ami = ami
             self.instanceId = instanceId
@@ -1467,6 +2167,32 @@ extension Inspector2ClientTypes {
     public struct FindingTypeAggregationResponse: Swift.Sendable {
         /// The ID of the Amazon Web Services account associated with the findings.
         public var accountId: Swift.String?
+        /// The cloud account ID for the finding type aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the finding type aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this finding type aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this finding type aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Swift.String?
+        /// The cloud Region associated with this finding type aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
         /// The number of findings that have an exploit available.
         public var exploitAvailableCount: Swift.Int?
         /// Details about the number of fixes.
@@ -1476,12 +2202,21 @@ extension Inspector2ClientTypes {
 
         public init(
             accountId: Swift.String? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Swift.String? = nil,
+            cloudRegion: Swift.String? = nil,
             exploitAvailableCount: Swift.Int? = nil,
             fixAvailableCount: Swift.Int? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
             self.exploitAvailableCount = exploitAvailableCount
             self.fixAvailableCount = fixAvailableCount
             self.severityCounts = severityCounts
@@ -1496,6 +2231,32 @@ extension Inspector2ClientTypes {
         /// The ID of the Amazon Web Services account that owns the container image hosting the layer image.
         /// This member is required.
         public var accountId: Swift.String?
+        /// The cloud account ID for the image layer aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the image layer aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this image layer aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this image layer aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Swift.String?
+        /// The cloud Region associated with this image layer aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
         /// The layer hash.
         /// This member is required.
         public var layerHash: Swift.String?
@@ -1510,13 +2271,22 @@ extension Inspector2ClientTypes {
 
         public init(
             accountId: Swift.String? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Swift.String? = nil,
+            cloudRegion: Swift.String? = nil,
             layerHash: Swift.String? = nil,
             repository: Swift.String? = nil,
             resourceId: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
             self.layerHash = layerHash
             self.repository = repository
             self.resourceId = resourceId
@@ -1553,8 +2323,7 @@ extension Inspector2ClientTypes {
             resourceId: Swift.String? = nil,
             runtime: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.functionName = functionName
             self.lambdaTags = lambdaTags
@@ -1591,8 +2360,7 @@ extension Inspector2ClientTypes {
             layerArn: Swift.String? = nil,
             resourceId: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.functionName = functionName
             self.layerArn = layerArn
@@ -1618,8 +2386,7 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             packageName: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.packageName = packageName
             self.severityCounts = severityCounts
@@ -1635,6 +2402,32 @@ extension Inspector2ClientTypes {
         public var accountId: Swift.String?
         /// The number of container images impacted by the findings.
         public var affectedImages: Swift.Int?
+        /// The cloud account ID for the repository aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the repository aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this repository aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this repository aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Inspector2ClientTypes.Provider?
+        /// The cloud Region associated with this repository aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
         /// The name of the repository associated with the findings.
         /// This member is required.
         public var repository: Swift.String?
@@ -1644,14 +2437,107 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             affectedImages: Swift.Int? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Inspector2ClientTypes.Provider? = nil,
+            cloudRegion: Swift.String? = nil,
             repository: Swift.String? = nil,
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.affectedImages = affectedImages
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
             self.repository = repository
             self.severityCounts = severityCounts
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A response that contains the results of a serverless function aggregation.
+    public struct ServerlessFunctionAggregationResponse: Swift.Sendable {
+        /// The account ID associated with the serverless function.
+        public var accountId: Swift.String?
+        /// The cloud account ID for the serverless function aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the serverless function aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this serverless function aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this serverless function aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Inspector2ClientTypes.Provider?
+        /// The cloud Region associated with this serverless function aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
+        /// The number of active findings with an exploit available for the serverless function.
+        public var exploitAvailableActiveFindingsCount: Swift.Int?
+        /// The number of active findings with a fix available for the serverless function.
+        public var fixAvailableActiveFindingsCount: Swift.Int?
+        /// The name of the serverless function.
+        public var functionName: Swift.String?
+        /// The date and time the serverless function was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The resource ID for the serverless function.
+        /// This member is required.
+        public var resourceId: Swift.String?
+        /// The runtime of the serverless function.
+        public var runtime: Swift.String?
+        /// An object that contains the counts of aggregated finding per severity.
+        public var severityCounts: Inspector2ClientTypes.SeverityCounts?
+        /// The tags attached to the serverless function.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            accountId: Swift.String? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Inspector2ClientTypes.Provider? = nil,
+            cloudRegion: Swift.String? = nil,
+            exploitAvailableActiveFindingsCount: Swift.Int? = nil,
+            fixAvailableActiveFindingsCount: Swift.Int? = nil,
+            functionName: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            resourceId: Swift.String? = nil,
+            runtime: Swift.String? = nil,
+            severityCounts: Inspector2ClientTypes.SeverityCounts? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.accountId = accountId
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
+            self.exploitAvailableActiveFindingsCount = exploitAvailableActiveFindingsCount
+            self.fixAvailableActiveFindingsCount = fixAvailableActiveFindingsCount
+            self.functionName = functionName
+            self.lastModifiedAt = lastModifiedAt
+            self.resourceId = resourceId
+            self.runtime = runtime
+            self.severityCounts = severityCounts
+            self.tags = tags
         }
     }
 }
@@ -1675,12 +2561,95 @@ extension Inspector2ClientTypes {
             severityCounts: Inspector2ClientTypes.SeverityCounts? = nil,
             title: Swift.String? = nil,
             vulnerabilityId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.severityCounts = severityCounts
             self.title = title
             self.vulnerabilityId = vulnerabilityId
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A response that contains the results of a VM instance aggregation.
+    public struct VmInstanceAggregationResponse: Swift.Sendable {
+        /// The account ID associated with the VM instance.
+        public var accountId: Swift.String?
+        /// The cloud account ID for the VM instance aggregation.
+        public var cloudAccountId: Swift.String?
+        /// The cloud organization ID for the VM instance aggregation.
+        public var cloudOrgId: Swift.String?
+        /// The cloud infrastructure partition associated with this VM instance aggregation. Valid values:
+        ///
+        /// * aws – Amazon Web Services commercial Regions.
+        ///
+        /// * aws-cn – Amazon Web Services China Regions.
+        ///
+        /// * aws-us-gov – Amazon Web Services GovCloud (US) Regions.
+        ///
+        /// * AzureCloud – Azure commercial Regions.
+        public var cloudPartition: Swift.String?
+        /// The cloud service provider associated with this VM instance aggregation. Valid values:
+        ///
+        /// * AWS – Findings from Amazon Web Services resources.
+        ///
+        /// * AZURE – Findings from Microsoft Azure resources.
+        public var cloudProvider: Inspector2ClientTypes.Provider?
+        /// The cloud Region associated with this VM instance aggregation. The value format depends on the cloud provider:
+        ///
+        /// * An Amazon Web Services Region, such as us-east-1.
+        ///
+        /// * An Azure region, such as eastus.
+        public var cloudRegion: Swift.String?
+        /// The number of active findings with an exploit available for the VM instance.
+        public var exploitAvailableActiveFindingsCount: Swift.Int?
+        /// The number of active findings with a fix available for the VM instance.
+        public var fixAvailableActiveFindingsCount: Swift.Int?
+        /// The number of network findings for the VM instance. This field applies only to Amazon Web Services resources.
+        public var networkFindings: Swift.Int?
+        /// The operating system of the VM instance.
+        public var operatingSystem: Swift.String?
+        /// The resource ID for the VM instance.
+        /// This member is required.
+        public var resourceId: Swift.String?
+        /// An object that contains the counts of aggregated finding per severity.
+        public var severityCounts: Inspector2ClientTypes.SeverityCounts?
+        /// The tags attached to the VM instance.
+        public var tags: [Swift.String: Swift.String]?
+        /// The VM image reference for the VM instance.
+        public var vmImageReference: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            cloudAccountId: Swift.String? = nil,
+            cloudOrgId: Swift.String? = nil,
+            cloudPartition: Swift.String? = nil,
+            cloudProvider: Inspector2ClientTypes.Provider? = nil,
+            cloudRegion: Swift.String? = nil,
+            exploitAvailableActiveFindingsCount: Swift.Int? = nil,
+            fixAvailableActiveFindingsCount: Swift.Int? = nil,
+            networkFindings: Swift.Int? = nil,
+            operatingSystem: Swift.String? = nil,
+            resourceId: Swift.String? = nil,
+            severityCounts: Inspector2ClientTypes.SeverityCounts? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            vmImageReference: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.cloudAccountId = cloudAccountId
+            self.cloudOrgId = cloudOrgId
+            self.cloudPartition = cloudPartition
+            self.cloudProvider = cloudProvider
+            self.cloudRegion = cloudRegion
+            self.exploitAvailableActiveFindingsCount = exploitAvailableActiveFindingsCount
+            self.fixAvailableActiveFindingsCount = fixAvailableActiveFindingsCount
+            self.networkFindings = networkFindings
+            self.operatingSystem = operatingSystem
+            self.resourceId = resourceId
+            self.severityCounts = severityCounts
+            self.tags = tags
+            self.vmImageReference = vmImageReference
         }
     }
 }
@@ -1711,6 +2680,14 @@ extension Inspector2ClientTypes {
         case lambdalayeraggregation(Inspector2ClientTypes.LambdaLayerAggregationResponse)
         /// An aggregation of findings by Amazon Web Services Lambda function.
         case lambdafunctionaggregation(Inspector2ClientTypes.LambdaFunctionAggregationResponse)
+        /// An object that contains details about an aggregation response based on code repositories.
+        case coderepositoryaggregation(Inspector2ClientTypes.CodeRepositoryAggregationResponse)
+        /// An object that contains details about an aggregation response based on VM instances.
+        case vminstanceaggregation(Inspector2ClientTypes.VmInstanceAggregationResponse)
+        /// An object that contains details about an aggregation response based on container images.
+        case containerimageaggregation(Inspector2ClientTypes.ContainerImageAggregationResponse)
+        /// An object that contains details about an aggregation response based on serverless functions.
+        case serverlessfunctionaggregation(Inspector2ClientTypes.ServerlessFunctionAggregationResponse)
         case sdkUnknown(Swift.String)
     }
 }
@@ -1723,12 +2700,16 @@ extension Inspector2ClientTypes {
         case awsEc2Instance
         case awsEcrContainer
         case awsLambdaFunction
+        case codeRepository
+        case containerImage
         case findingType
         case imageLayer
         case lambdaLayer
-        case package
+        case `package`
         case repository
+        case serverlessFunction
         case title
+        case vmInstance
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AggregationType] {
@@ -1738,12 +2719,16 @@ extension Inspector2ClientTypes {
                 .awsEc2Instance,
                 .awsEcrContainer,
                 .awsLambdaFunction,
+                .codeRepository,
+                .containerImage,
                 .findingType,
                 .imageLayer,
                 .lambdaLayer,
                 .package,
                 .repository,
-                .title
+                .serverlessFunction,
+                .title,
+                .vmInstance
             ]
         }
 
@@ -1759,12 +2744,16 @@ extension Inspector2ClientTypes {
             case .awsEc2Instance: return "AWS_EC2_INSTANCE"
             case .awsEcrContainer: return "AWS_ECR_CONTAINER"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .codeRepository: return "CODE_REPOSITORY"
+            case .containerImage: return "CONTAINER_IMAGE"
             case .findingType: return "FINDING_TYPE"
             case .imageLayer: return "IMAGE_LAYER"
             case .lambdaLayer: return "LAMBDA_LAYER"
             case .package: return "PACKAGE"
             case .repository: return "REPOSITORY"
+            case .serverlessFunction: return "SERVERLESS_FUNCTION"
             case .title: return "TITLE"
+            case .vmInstance: return "VM_INSTANCE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1800,10 +2789,41 @@ extension Inspector2ClientTypes {
     }
 }
 
-/// The request has failed due to an internal failure of the Amazon Inspector service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension Inspector2ClientTypes {
 
-    public struct Properties {
+    /// Identifies a specific resource in a code repository that will be scanned.
+    public enum CodeSecurityResource: Swift.Sendable {
+        /// The unique identifier of the project in the code repository.
+        case projectid(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details about a request to associate a code repository with a scan configuration.
+    public struct AssociateConfigurationRequest: Swift.Sendable {
+        /// Identifies a specific resource in a code repository that will be scanned.
+        /// This member is required.
+        public var resource: Inspector2ClientTypes.CodeSecurityResource?
+        /// The Amazon Resource Name (ARN) of the scan configuration.
+        /// This member is required.
+        public var scanConfigurationArn: Swift.String?
+
+        public init(
+            resource: Inspector2ClientTypes.CodeSecurityResource? = nil,
+            scanConfigurationArn: Swift.String? = nil
+        ) {
+            self.resource = resource
+            self.scanConfigurationArn = scanConfigurationArn
+        }
+    }
+}
+
+/// The request has failed due to an internal failure of the Amazon Inspector service.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The number of seconds to wait before retrying the request.
@@ -1815,24 +2835,52 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
-/// The limit on the number of requests per second was exceeded.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// You have exceeded your service quota. To perform the requested action, remove some of the relevant resources, or use Service Quotas to request a service quota increase.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The ID of the resource that exceeds a service quota.
+        /// This member is required.
+        public internal(set) var resourceId: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+    }
+}
+
+/// The limit on the number of requests per second was exceeded.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The number of seconds to wait before retrying the request.
@@ -1844,15 +2892,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -1872,8 +2919,7 @@ extension Inspector2ClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -1913,9 +2959,9 @@ extension Inspector2ClientTypes {
 }
 
 /// The request has failed validation due to missing required fields or having invalid inputs.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The fields that failed validation.
         public internal(set) var fields: [Inspector2ClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -1930,16 +2976,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [Inspector2ClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: Inspector2ClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -1953,8 +2998,7 @@ public struct AssociateMemberInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -1966,9 +3010,49 @@ public struct AssociateMemberOutput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum AssociationResultStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessDenied
+        case internalError
+        case invalidInput
+        case quotaExceeded
+        case resourceNotFound
+        case scanConfigurationNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AssociationResultStatusCode] {
+            return [
+                .accessDenied,
+                .internalError,
+                .invalidInput,
+                .quotaExceeded,
+                .resourceNotFound,
+                .scanConfigurationNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "ACCESS_DENIED"
+            case .internalError: return "INTERNAL_ERROR"
+            case .invalidInput: return "INVALID_INPUT"
+            case .quotaExceeded: return "QUOTA_EXCEEDED"
+            case .resourceNotFound: return "RESOURCE_NOT_FOUND"
+            case .scanConfigurationNotFound: return "SCAN_CONFIGURATION_NOT_FOUND"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1990,8 +3074,7 @@ extension Inspector2ClientTypes {
             lastSeen: Foundation.Date? = nil,
             targets: [Swift.String]? = nil,
             ttps: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.firstSeen = firstSeen
             self.lastSeen = lastSeen
             self.targets = targets
@@ -2004,6 +3087,8 @@ extension Inspector2ClientTypes {
 
     /// Represents which scan types are automatically enabled for new members of your Amazon Inspector organization.
     public struct AutoEnable: Swift.Sendable {
+        /// Represents whether code repository scans are automatically enabled for new members of your Amazon Inspector organization.
+        public var codeRepository: Swift.Bool?
         /// Represents whether Amazon EC2 scans are automatically enabled for new members of your Amazon Inspector organization.
         /// This member is required.
         public var ec2: Swift.Bool?
@@ -2016,16 +3101,64 @@ extension Inspector2ClientTypes {
         public var lambdaCode: Swift.Bool?
 
         public init(
+            codeRepository: Swift.Bool? = nil,
             ec2: Swift.Bool? = nil,
             ecr: Swift.Bool? = nil,
             lambda: Swift.Bool? = nil,
             lambdaCode: Swift.Bool? = nil
-        )
-        {
+        ) {
+            self.codeRepository = codeRepository
             self.ec2 = ec2
             self.ecr = ecr
             self.lambda = lambda
             self.lambdaCode = lambdaCode
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum AwsConfigConnectorArnComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AwsConfigConnectorArnComparison] {
+            return [
+                .equals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A filter that matches connectors by the ARN of the associated Amazon Web Services Config connector.
+    public struct AwsConfigConnectorArnFilter: Swift.Sendable {
+        /// The comparison operator for the Amazon Web Services Config connector ARN filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.AwsConfigConnectorArnComparison?
+        /// The Amazon Web Services Config connector ARN value to filter by.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            comparison: Inspector2ClientTypes.AwsConfigConnectorArnComparison? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.comparison = comparison
+            self.value = value
         }
     }
 }
@@ -2066,8 +3199,7 @@ extension Inspector2ClientTypes {
             subnetId: Swift.String? = nil,
             type: Swift.String? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.iamInstanceProfileArn = iamInstanceProfileArn
             self.imageId = imageId
             self.ipV4Addresses = ipV4Addresses
@@ -2095,6 +3227,10 @@ extension Inspector2ClientTypes {
         public var imageHash: Swift.String?
         /// The image tags attached to the Amazon ECR container image.
         public var imageTags: [Swift.String]?
+        /// The number of Amazon ECS tasks or Amazon EKS pods where the Amazon ECR container image is in use.
+        public var inUseCount: Swift.Int?
+        /// The last time an Amazon ECR image was used in an Amazon ECS task or Amazon EKS pod.
+        public var lastInUseAt: Foundation.Date?
         /// The platform of the Amazon ECR container image.
         public var platform: Swift.String?
         /// The date and time the Amazon ECR container image was pushed.
@@ -2111,20 +3247,84 @@ extension Inspector2ClientTypes {
             author: Swift.String? = nil,
             imageHash: Swift.String? = nil,
             imageTags: [Swift.String]? = nil,
+            inUseCount: Swift.Int? = nil,
+            lastInUseAt: Foundation.Date? = nil,
             platform: Swift.String? = nil,
             pushedAt: Foundation.Date? = nil,
             registry: Swift.String? = nil,
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.architecture = architecture
             self.author = author
             self.imageHash = imageHash
             self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
             self.platform = platform
             self.pushedAt = pushedAt
             self.registry = registry
             self.repositoryName = repositoryName
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Metadata about tasks where an image was in use.
+    public struct AwsEcsMetadataDetails: Swift.Sendable {
+        /// The details group information for a task in a cluster.
+        /// This member is required.
+        public var detailsGroup: Swift.String?
+        /// The task definition ARN.
+        /// This member is required.
+        public var taskDefinitionArn: Swift.String?
+
+        public init(
+            detailsGroup: Swift.String? = nil,
+            taskDefinitionArn: Swift.String? = nil
+        ) {
+            self.detailsGroup = detailsGroup
+            self.taskDefinitionArn = taskDefinitionArn
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Information about the workload.
+    public struct AwsEksWorkloadInfo: Swift.Sendable {
+        /// The name of the workload.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The workload type.
+        /// This member is required.
+        public var type: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.name = name
+            self.type = type
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The metadata for an Amazon EKS pod where an Amazon ECR image is in use.
+    public struct AwsEksMetadataDetails: Swift.Sendable {
+        /// The namespace for an Amazon EKS cluster.
+        public var namespace: Swift.String?
+        /// The list of workloads.
+        public var workloadInfoList: [Inspector2ClientTypes.AwsEksWorkloadInfo]?
+
+        public init(
+            namespace: Swift.String? = nil,
+            workloadInfoList: [Inspector2ClientTypes.AwsEksWorkloadInfo]? = nil
+        ) {
+            self.namespace = namespace
+            self.workloadInfoList = workloadInfoList
         }
     }
 }
@@ -2161,9 +3361,16 @@ extension Inspector2ClientTypes {
 extension Inspector2ClientTypes {
 
     public enum Runtime: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dotnetcore31
+        case dotnet10
+        case dotnet6
+        case dotnet7
+        case dotnet8
         case go1X
         case java11
         case java17
+        case java21
+        case java25
         case java8
         case java8Al2
         case nodejs
@@ -2171,18 +3378,35 @@ extension Inspector2ClientTypes {
         case nodejs14X
         case nodejs16X
         case nodejs18X
+        case nodejs20X
+        case nodejs22X
+        case nodejs24X
         case python310
+        case python311
+        case python312
+        case python313
+        case python314
         case python37
         case python38
         case python39
+        case ruby27
+        case ruby32
+        case ruby33
         case unsupported
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Runtime] {
             return [
+                .dotnetcore31,
+                .dotnet10,
+                .dotnet6,
+                .dotnet7,
+                .dotnet8,
                 .go1X,
                 .java11,
                 .java17,
+                .java21,
+                .java25,
                 .java8,
                 .java8Al2,
                 .nodejs,
@@ -2190,10 +3414,20 @@ extension Inspector2ClientTypes {
                 .nodejs14X,
                 .nodejs16X,
                 .nodejs18X,
+                .nodejs20X,
+                .nodejs22X,
+                .nodejs24X,
                 .python310,
+                .python311,
+                .python312,
+                .python313,
+                .python314,
                 .python37,
                 .python38,
                 .python39,
+                .ruby27,
+                .ruby32,
+                .ruby33,
                 .unsupported
             ]
         }
@@ -2205,9 +3439,16 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .dotnetcore31: return "DOTNETCORE_3_1"
+            case .dotnet10: return "DOTNET_10"
+            case .dotnet6: return "DOTNET_6"
+            case .dotnet7: return "DOTNET_7"
+            case .dotnet8: return "DOTNET_8"
             case .go1X: return "GO_1_X"
             case .java11: return "JAVA_11"
             case .java17: return "JAVA_17"
+            case .java21: return "JAVA_21"
+            case .java25: return "JAVA_25"
             case .java8: return "JAVA_8"
             case .java8Al2: return "JAVA_8_AL2"
             case .nodejs: return "NODEJS"
@@ -2215,10 +3456,20 @@ extension Inspector2ClientTypes {
             case .nodejs14X: return "NODEJS_14_X"
             case .nodejs16X: return "NODEJS_16_X"
             case .nodejs18X: return "NODEJS_18_X"
+            case .nodejs20X: return "NODEJS_20_X"
+            case .nodejs22X: return "NODEJS_22_X"
+            case .nodejs24X: return "NODEJS_24_X"
             case .python310: return "PYTHON_3_10"
+            case .python311: return "PYTHON_3_11"
+            case .python312: return "PYTHON_3_12"
+            case .python313: return "PYTHON_3_13"
+            case .python314: return "PYTHON_3_14"
             case .python37: return "PYTHON_3_7"
             case .python38: return "PYTHON_3_8"
             case .python39: return "PYTHON_3_9"
+            case .ruby27: return "RUBY_2_7"
+            case .ruby32: return "RUBY_3_2"
+            case .ruby33: return "RUBY_3_3"
             case .unsupported: return "UNSUPPORTED"
             case let .sdkUnknown(s): return s
             }
@@ -2241,8 +3492,7 @@ extension Inspector2ClientTypes {
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
             self.vpcId = vpcId
@@ -2291,8 +3541,7 @@ extension Inspector2ClientTypes {
             runtime: Inspector2ClientTypes.Runtime? = nil,
             version: Swift.String? = nil,
             vpcConfig: Inspector2ClientTypes.LambdaVpcConfig? = nil
-        )
-        {
+        ) {
             self.architectures = architectures
             self.codeSha256 = codeSha256
             self.executionRoleArn = executionRoleArn
@@ -2307,10 +3556,221 @@ extension Inspector2ClientTypes {
     }
 }
 
-/// One or more tags submitted as part of the request is not valid.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension Inspector2ClientTypes {
 
-    public struct Properties {
+    public enum ScopeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case subscription
+        case tenant
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScopeType] {
+            return [
+                .subscription,
+                .tenant
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .subscription: return "SUBSCRIPTION"
+            case .tenant: return "TENANT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scope of resources to scan for a single scanning type. Provide this as part of an AzureScopeConfigurationInput when you create or update a connector.
+    public struct ScopeConfigurationInput: Swift.Sendable {
+        /// The type of scope. Valid values are TENANT, which scans all resources in the Azure tenant, and SUBSCRIPTION, which scans only the resources in the specified Azure subscriptions.
+        /// This member is required.
+        public var scopeType: Inspector2ClientTypes.ScopeType?
+        /// The list of scope values. For subscription-level scope, these are Azure subscription IDs.
+        public var scopeValues: [Swift.String]?
+
+        public init(
+            scopeType: Inspector2ClientTypes.ScopeType? = nil,
+            scopeValues: [Swift.String]? = nil
+        ) {
+            self.scopeType = scopeType
+            self.scopeValues = scopeValues
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scope of Azure resources to scan, defined separately for VM, container image, and serverless scanning. Provide this when you create or update an Azure connector.
+    public struct AzureScopeConfigurationInput: Swift.Sendable {
+        /// The scope configuration input for container image scanning.
+        public var containerImageScanning: Inspector2ClientTypes.ScopeConfigurationInput?
+        /// The scope configuration input for serverless scanning.
+        public var serverlessScanning: Inspector2ClientTypes.ScopeConfigurationInput?
+        /// The scope configuration input for VM scanning.
+        public var vmScanning: Inspector2ClientTypes.ScopeConfigurationInput?
+
+        public init(
+            containerImageScanning: Inspector2ClientTypes.ScopeConfigurationInput? = nil,
+            serverlessScanning: Inspector2ClientTypes.ScopeConfigurationInput? = nil,
+            vmScanning: Inspector2ClientTypes.ScopeConfigurationInput? = nil
+        ) {
+            self.containerImageScanning = containerImageScanning
+            self.serverlessScanning = serverlessScanning
+            self.vmScanning = vmScanning
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The Azure-specific configuration details for creating a connector, including the Amazon Web Services Config connector association, scan scope, and regions to scan.
+    public struct AzureProviderDetailCreate: Swift.Sendable {
+        /// Specifies whether to automatically install the VM scanner on connected Azure resources. Defaults to true.
+        public var autoInstallVMScanner: Swift.Bool?
+        /// The ARN of the Amazon Web Services Config connector to associate with this connector.
+        /// This member is required.
+        public var awsConfigConnectorArn: Swift.String?
+        /// The Azure regions to scan.
+        /// This member is required.
+        public var azureRegions: [Swift.String]?
+        /// The scope configuration that defines which Azure resources to scan.
+        /// This member is required.
+        public var scopeConfiguration: Inspector2ClientTypes.AzureScopeConfigurationInput?
+
+        public init(
+            autoInstallVMScanner: Swift.Bool? = true,
+            awsConfigConnectorArn: Swift.String? = nil,
+            azureRegions: [Swift.String]? = nil,
+            scopeConfiguration: Inspector2ClientTypes.AzureScopeConfigurationInput? = nil
+        ) {
+            self.autoInstallVMScanner = autoInstallVMScanner
+            self.awsConfigConnectorArn = awsConfigConnectorArn
+            self.azureRegions = azureRegions
+            self.scopeConfiguration = scopeConfiguration
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The Azure-specific configuration details for updating a connector, including the scan scope and regions to scan.
+    public struct AzureProviderDetailUpdate: Swift.Sendable {
+        /// Specifies whether to automatically install the VM scanner on connected Azure resources.
+        public var autoInstallVMScanner: Swift.Bool?
+        /// The updated Azure regions to scan.
+        public var azureRegions: [Swift.String]?
+        /// The updated scope configuration that defines which Azure resources to scan.
+        public var scopeConfiguration: Inspector2ClientTypes.AzureScopeConfigurationInput?
+
+        public init(
+            autoInstallVMScanner: Swift.Bool? = nil,
+            azureRegions: [Swift.String]? = nil,
+            scopeConfiguration: Inspector2ClientTypes.AzureScopeConfigurationInput? = nil
+        ) {
+            self.autoInstallVMScanner = autoInstallVMScanner
+            self.azureRegions = azureRegions
+            self.scopeConfiguration = scopeConfiguration
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ScopeState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case disabled
+        case error
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScopeState] {
+            return [
+                .active,
+                .disabled,
+                .error,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .disabled: return "DISABLED"
+            case .error: return "ERROR"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scope of resources that Amazon Inspector scans for a single scanning type, including the scope level, the targeted resources, and the current state.
+    public struct ScopeConfiguration: Swift.Sendable {
+        /// The type of scope. Valid values are TENANT, which scans all resources in the Azure tenant, and SUBSCRIPTION, which scans only the resources in the specified Azure subscriptions.
+        /// This member is required.
+        public var scopeType: Inspector2ClientTypes.ScopeType?
+        /// The list of scope values. For subscription-level scope, these are Azure subscription IDs.
+        public var scopeValues: [Swift.String]?
+        /// The current state of the scope configuration.
+        public var state: Inspector2ClientTypes.ScopeState?
+        /// The reason for the current state of the scope configuration.
+        public var stateReason: Swift.String?
+
+        public init(
+            scopeType: Inspector2ClientTypes.ScopeType? = nil,
+            scopeValues: [Swift.String]? = nil,
+            state: Inspector2ClientTypes.ScopeState? = nil,
+            stateReason: Swift.String? = nil
+        ) {
+            self.scopeType = scopeType
+            self.scopeValues = scopeValues
+            self.state = state
+            self.stateReason = stateReason
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scope of Azure resources that Amazon Inspector scans, defined separately for VM, container image, and serverless scanning. Returned as part of a connector's configuration.
+    public struct AzureScopeConfiguration: Swift.Sendable {
+        /// The scope configuration for container image scanning.
+        public var containerImageScanning: Inspector2ClientTypes.ScopeConfiguration?
+        /// The scope configuration for serverless scanning.
+        public var serverlessScanning: Inspector2ClientTypes.ScopeConfiguration?
+        /// The scope configuration for VM scanning.
+        public var vmScanning: Inspector2ClientTypes.ScopeConfiguration?
+
+        public init(
+            containerImageScanning: Inspector2ClientTypes.ScopeConfiguration? = nil,
+            serverlessScanning: Inspector2ClientTypes.ScopeConfiguration? = nil,
+            vmScanning: Inspector2ClientTypes.ScopeConfiguration? = nil
+        ) {
+            self.containerImageScanning = containerImageScanning
+            self.serverlessScanning = serverlessScanning
+            self.vmScanning = vmScanning
+        }
+    }
+}
+
+/// One or more tags submitted as part of the request is not valid.
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2320,22 +3780,55 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The operation tried to access an invalid resource. Make sure the resource is specified correctly.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// A conflict occurred. This exception occurs when the same resource is being modified by concurrent requests.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The ID of the conflicting resource.
+        /// This member is required.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The type of the conflicting resource.
+        /// This member is required.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
+/// The operation tried to access an invalid resource. Make sure the resource is specified correctly.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2345,15 +3838,135 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+public struct BatchAssociateCodeSecurityScanConfigurationInput: Swift.Sendable {
+    /// A list of code repositories to associate with the specified scan configuration.
+    /// This member is required.
+    public var associateConfigurationRequests: [Inspector2ClientTypes.AssociateConfigurationRequest]?
+
+    public init(
+        associateConfigurationRequests: [Inspector2ClientTypes.AssociateConfigurationRequest]? = nil
+    ) {
+        self.associateConfigurationRequests = associateConfigurationRequests
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Details about a failed attempt to associate or disassociate a code repository with a scan configuration.
+    public struct FailedAssociationResult: Swift.Sendable {
+        /// Identifies a specific resource in a code repository that will be scanned.
+        public var resource: Inspector2ClientTypes.CodeSecurityResource?
+        /// The Amazon Resource Name (ARN) of the scan configuration that failed to be associated or disassociated.
+        public var scanConfigurationArn: Swift.String?
+        /// The status code indicating why the association or disassociation failed.
+        public var statusCode: Inspector2ClientTypes.AssociationResultStatusCode?
+        /// A message explaining why the association or disassociation failed.
+        public var statusMessage: Swift.String?
+
+        public init(
+            resource: Inspector2ClientTypes.CodeSecurityResource? = nil,
+            scanConfigurationArn: Swift.String? = nil,
+            statusCode: Inspector2ClientTypes.AssociationResultStatusCode? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.resource = resource
+            self.scanConfigurationArn = scanConfigurationArn
+            self.statusCode = statusCode
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Details about a successful association or disassociation between a code repository and a scan configuration.
+    public struct SuccessfulAssociationResult: Swift.Sendable {
+        /// Identifies a specific resource in a code repository that will be scanned.
+        public var resource: Inspector2ClientTypes.CodeSecurityResource?
+        /// The Amazon Resource Name (ARN) of the scan configuration that was successfully associated or disassociated.
+        public var scanConfigurationArn: Swift.String?
+
+        public init(
+            resource: Inspector2ClientTypes.CodeSecurityResource? = nil,
+            scanConfigurationArn: Swift.String? = nil
+        ) {
+            self.resource = resource
+            self.scanConfigurationArn = scanConfigurationArn
+        }
+    }
+}
+
+public struct BatchAssociateCodeSecurityScanConfigurationOutput: Swift.Sendable {
+    /// Details of any code repositories that failed to be associated with the scan configuration.
+    public var failedAssociations: [Inspector2ClientTypes.FailedAssociationResult]?
+    /// Details of code repositories that were successfully associated with the scan configuration.
+    public var successfulAssociations: [Inspector2ClientTypes.SuccessfulAssociationResult]?
+
+    public init(
+        failedAssociations: [Inspector2ClientTypes.FailedAssociationResult]? = nil,
+        successfulAssociations: [Inspector2ClientTypes.SuccessfulAssociationResult]? = nil
+    ) {
+        self.failedAssociations = failedAssociations
+        self.successfulAssociations = successfulAssociations
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details about a request to disassociate a code repository from a scan configuration.
+    public struct DisassociateConfigurationRequest: Swift.Sendable {
+        /// Identifies a specific resource in a code repository that will be scanned.
+        /// This member is required.
+        public var resource: Inspector2ClientTypes.CodeSecurityResource?
+        /// The Amazon Resource Name (ARN) of the scan configuration to disassociate from a code repository.
+        /// This member is required.
+        public var scanConfigurationArn: Swift.String?
+
+        public init(
+            resource: Inspector2ClientTypes.CodeSecurityResource? = nil,
+            scanConfigurationArn: Swift.String? = nil
+        ) {
+            self.resource = resource
+            self.scanConfigurationArn = scanConfigurationArn
+        }
+    }
+}
+
+public struct BatchDisassociateCodeSecurityScanConfigurationInput: Swift.Sendable {
+    /// A list of code repositories to disassociate from the specified scan configuration.
+    /// This member is required.
+    public var disassociateConfigurationRequests: [Inspector2ClientTypes.DisassociateConfigurationRequest]?
+
+    public init(
+        disassociateConfigurationRequests: [Inspector2ClientTypes.DisassociateConfigurationRequest]? = nil
+    ) {
+        self.disassociateConfigurationRequests = disassociateConfigurationRequests
+    }
+}
+
+public struct BatchDisassociateCodeSecurityScanConfigurationOutput: Swift.Sendable {
+    /// Details of any code repositories that failed to be disassociated from the scan configuration.
+    public var failedAssociations: [Inspector2ClientTypes.FailedAssociationResult]?
+    /// Details of code repositories that were successfully disassociated from the scan configuration.
+    public var successfulAssociations: [Inspector2ClientTypes.SuccessfulAssociationResult]?
+
+    public init(
+        failedAssociations: [Inspector2ClientTypes.FailedAssociationResult]? = nil,
+        successfulAssociations: [Inspector2ClientTypes.SuccessfulAssociationResult]? = nil
+    ) {
+        self.failedAssociations = failedAssociations
+        self.successfulAssociations = successfulAssociations
     }
 }
 
@@ -2363,8 +3976,7 @@ public struct BatchGetAccountStatusInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -2393,8 +4005,7 @@ extension Inspector2ClientTypes {
             errorMessage: Swift.String? = nil,
             resourceStatus: Inspector2ClientTypes.ResourceStatus? = nil,
             status: Inspector2ClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -2414,8 +4025,7 @@ public struct BatchGetAccountStatusOutput: Swift.Sendable {
     public init(
         accounts: [Inspector2ClientTypes.AccountState]? = nil,
         failedAccounts: [Inspector2ClientTypes.FailedAccount]? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
         self.failedAccounts = failedAccounts
     }
@@ -2428,8 +4038,7 @@ public struct BatchGetCodeSnippetInput: Swift.Sendable {
 
     public init(
         findingArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.findingArns = findingArns
     }
 }
@@ -2448,8 +4057,7 @@ extension Inspector2ClientTypes {
         public init(
             content: Swift.String? = nil,
             lineNumber: Swift.Int? = nil
-        )
-        {
+        ) {
             self.content = content
             self.lineNumber = lineNumber
         }
@@ -2468,8 +4076,7 @@ extension Inspector2ClientTypes {
         public init(
             code: Swift.String? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.description = description
         }
@@ -2497,8 +4104,7 @@ extension Inspector2ClientTypes {
             findingArn: Swift.String? = nil,
             startLine: Swift.Int? = nil,
             suggestedFixes: [Inspector2ClientTypes.SuggestedFix]? = nil
-        )
-        {
+        ) {
             self.codeSnippet = codeSnippet
             self.endLine = endLine
             self.findingArn = findingArn
@@ -2561,8 +4167,7 @@ extension Inspector2ClientTypes {
             errorCode: Inspector2ClientTypes.CodeSnippetErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             findingArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.findingArn = findingArn
@@ -2579,8 +4184,7 @@ public struct BatchGetCodeSnippetOutput: Swift.Sendable {
     public init(
         codeSnippetResults: [Inspector2ClientTypes.CodeSnippetResult]? = nil,
         errors: [Inspector2ClientTypes.CodeSnippetError]? = nil
-    )
-    {
+    ) {
         self.codeSnippetResults = codeSnippetResults
         self.errors = errors
     }
@@ -2593,8 +4197,7 @@ public struct BatchGetFindingDetailsInput: Swift.Sendable {
 
     public init(
         findingArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.findingArns = findingArns
     }
 }
@@ -2652,8 +4255,7 @@ extension Inspector2ClientTypes {
             errorCode: Inspector2ClientTypes.FindingDetailsErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             findingArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.findingArn = findingArn
@@ -2676,8 +4278,7 @@ extension Inspector2ClientTypes {
             action: Swift.String? = nil,
             dateAdded: Foundation.Date? = nil,
             dateDue: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.dateAdded = dateAdded
             self.dateDue = dateDue
@@ -2700,8 +4301,7 @@ extension Inspector2ClientTypes {
             evidenceDetail: Swift.String? = nil,
             evidenceRule: Swift.String? = nil,
             severity: Swift.String? = nil
-        )
-        {
+        ) {
             self.evidenceDetail = evidenceDetail
             self.evidenceRule = evidenceRule
             self.severity = severity
@@ -2721,8 +4321,7 @@ extension Inspector2ClientTypes {
         public init(
             firstSeen: Foundation.Date? = nil,
             lastSeen: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.firstSeen = firstSeen
             self.lastSeen = lastSeen
         }
@@ -2765,8 +4364,7 @@ extension Inspector2ClientTypes {
             riskScore: Swift.Int? = nil,
             tools: [Swift.String]? = nil,
             ttps: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.cisaData = cisaData
             self.cwes = cwes
             self.epssScore = epssScore
@@ -2790,8 +4388,7 @@ public struct BatchGetFindingDetailsOutput: Swift.Sendable {
     public init(
         errors: [Inspector2ClientTypes.FindingDetailsError]? = nil,
         findingDetails: [Inspector2ClientTypes.FindingDetail]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.findingDetails = findingDetails
     }
@@ -2804,9 +4401,40 @@ public struct BatchGetFreeTrialInfoInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum CloudProvider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case azure
+        case notApplicable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CloudProvider] {
+            return [
+                .aws,
+                .azure,
+                .notApplicable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case .azure: return "AZURE"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2842,18 +4470,26 @@ extension Inspector2ClientTypes {
 extension Inspector2ClientTypes {
 
     public enum FreeTrialType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case codeRepository
+        case containerImage
         case ec2
         case ecr
         case lambda
         case lambdaCode
+        case serverlessFunction
+        case vm
         case sdkUnknown(Swift.String)
 
         public static var allCases: [FreeTrialType] {
             return [
+                .codeRepository,
+                .containerImage,
                 .ec2,
                 .ecr,
                 .lambda,
-                .lambdaCode
+                .lambdaCode,
+                .serverlessFunction,
+                .vm
             ]
         }
 
@@ -2864,10 +4500,14 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .codeRepository: return "CODE_REPOSITORY"
+            case .containerImage: return "CONTAINER_IMAGE"
             case .ec2: return "EC2"
             case .ecr: return "ECR"
             case .lambda: return "LAMBDA"
             case .lambdaCode: return "LAMBDA_CODE"
+            case .serverlessFunction: return "SERVERLESS_FUNCTION"
+            case .vm: return "VM"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2878,6 +4518,8 @@ extension Inspector2ClientTypes {
 
     /// An object that contains information about the Amazon Inspector free trial for an account.
     public struct FreeTrialInfo: Swift.Sendable {
+        /// The cloud provider associated with the free trial information.
+        public var cloudProvider: Inspector2ClientTypes.CloudProvider?
         /// The date and time that the Amazon Inspector free trail ends for a given account.
         /// This member is required.
         public var end: Foundation.Date?
@@ -2892,12 +4534,13 @@ extension Inspector2ClientTypes {
         public var type: Inspector2ClientTypes.FreeTrialType?
 
         public init(
+            cloudProvider: Inspector2ClientTypes.CloudProvider? = nil,
             end: Foundation.Date? = nil,
             start: Foundation.Date? = nil,
             status: Inspector2ClientTypes.FreeTrialStatus? = nil,
             type: Inspector2ClientTypes.FreeTrialType? = nil
-        )
-        {
+        ) {
+            self.cloudProvider = cloudProvider
             self.end = end
             self.start = start
             self.status = status
@@ -2920,8 +4563,7 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             freeTrialInfo: [Inspector2ClientTypes.FreeTrialInfo]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.freeTrialInfo = freeTrialInfo
         }
@@ -2975,8 +4617,7 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             code: Inspector2ClientTypes.FreeTrialInfoErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.code = code
             self.message = message
@@ -2995,8 +4636,7 @@ public struct BatchGetFreeTrialInfoOutput: Swift.Sendable {
     public init(
         accounts: [Inspector2ClientTypes.FreeTrialAccountInfo]? = nil,
         failedAccounts: [Inspector2ClientTypes.FreeTrialInfoError]? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
         self.failedAccounts = failedAccounts
     }
@@ -3008,8 +4648,7 @@ public struct BatchGetMemberEc2DeepInspectionStatusInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -3065,8 +4704,7 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             status: Inspector2ClientTypes.Ec2DeepInspectionStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.errorMessage = errorMessage
             self.status = status
@@ -3090,8 +4728,7 @@ extension Inspector2ClientTypes {
             accountId: Swift.String? = nil,
             ec2ScanStatus: Inspector2ClientTypes.Status? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.ec2ScanStatus = ec2ScanStatus
             self.errorMessage = errorMessage
@@ -3108,8 +4745,7 @@ public struct BatchGetMemberEc2DeepInspectionStatusOutput: Swift.Sendable {
     public init(
         accountIds: [Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState]? = nil,
         failedAccountIds: [Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.failedAccountIds = failedAccountIds
     }
@@ -3129,8 +4765,7 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             activateDeepInspection: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.activateDeepInspection = activateDeepInspection
         }
@@ -3144,8 +4779,7 @@ public struct BatchUpdateMemberEc2DeepInspectionStatusInput: Swift.Sendable {
 
     public init(
         accountIds: [Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatus]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -3159,8 +4793,7 @@ public struct BatchUpdateMemberEc2DeepInspectionStatusOutput: Swift.Sendable {
     public init(
         accountIds: [Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState]? = nil,
         failedAccountIds: [Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.failedAccountIds = failedAccountIds
     }
@@ -3173,8 +4806,7 @@ public struct CancelFindingsReportInput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -3186,8 +4818,7 @@ public struct CancelFindingsReportOutput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -3199,8 +4830,7 @@ public struct CancelSbomExportInput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -3211,8 +4841,7 @@ public struct CancelSbomExportOutput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -3261,8 +4890,7 @@ extension Inspector2ClientTypes {
             failed: Swift.Int? = nil,
             passed: Swift.Int? = nil,
             skipped: Swift.Int? = nil
-        )
-        {
+        ) {
             self.failed = failed
             self.passed = passed
             self.skipped = skipped
@@ -3301,8 +4929,7 @@ extension Inspector2ClientTypes {
             scanArn: Swift.String? = nil,
             statusCounts: Inspector2ClientTypes.StatusCounts? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.checkDescription = checkDescription
             self.checkId = checkId
@@ -3327,8 +4954,7 @@ extension Inspector2ClientTypes {
         public init(
             earliestScanStartTime: Foundation.Date? = nil,
             latestScanStartTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.earliestScanStartTime = earliestScanStartTime
             self.latestScanStartTime = latestScanStartTime
         }
@@ -3407,8 +5033,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisFindingStatusComparison? = nil,
             value: Inspector2ClientTypes.CisFindingStatus? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -3427,8 +5052,7 @@ extension Inspector2ClientTypes {
         public init(
             lowerInclusive: Swift.Int? = nil,
             upperInclusive: Swift.Int? = nil
-        )
-        {
+        ) {
             self.lowerInclusive = lowerInclusive
             self.upperInclusive = upperInclusive
         }
@@ -3568,8 +5192,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisResultStatusComparison? = nil,
             value: Inspector2ClientTypes.CisResultStatus? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -3667,8 +5290,7 @@ extension Inspector2ClientTypes {
         public init(
             accountIds: [Swift.String]? = nil,
             targetResourceTags: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.accountIds = accountIds
             self.targetResourceTags = targetResourceTags
         }
@@ -3713,8 +5335,7 @@ extension Inspector2ClientTypes {
             status: Inspector2ClientTypes.CisScanStatus? = nil,
             targets: Inspector2ClientTypes.CisTargets? = nil,
             totalChecks: Swift.Int? = nil
-        )
-        {
+        ) {
             self.failedChecks = failedChecks
             self.scanArn = scanArn
             self.scanConfigurationArn = scanConfigurationArn
@@ -3743,8 +5364,7 @@ extension Inspector2ClientTypes {
         public init(
             timeOfDay: Swift.String? = nil,
             timezone: Swift.String? = nil
-        )
-        {
+        ) {
             self.timeOfDay = timeOfDay
             self.timezone = timezone
         }
@@ -3761,8 +5381,7 @@ extension Inspector2ClientTypes {
 
         public init(
             startTime: Inspector2ClientTypes.Time? = nil
-        )
-        {
+        ) {
             self.startTime = startTime
         }
     }
@@ -3826,8 +5445,7 @@ extension Inspector2ClientTypes {
         public init(
             day: Inspector2ClientTypes.Day? = nil,
             startTime: Inspector2ClientTypes.Time? = nil
-        )
-        {
+        ) {
             self.day = day
             self.startTime = startTime
         }
@@ -3857,8 +5475,7 @@ extension Inspector2ClientTypes {
         public init(
             days: [Inspector2ClientTypes.Day]? = nil,
             startTime: Inspector2ClientTypes.Time? = nil
-        )
-        {
+        ) {
             self.days = days
             self.startTime = startTime
         }
@@ -3909,8 +5526,7 @@ extension Inspector2ClientTypes {
             securityLevel: Inspector2ClientTypes.CisSecurityLevel? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             targets: Inspector2ClientTypes.CisTargets? = nil
-        )
-        {
+        ) {
             self.ownerId = ownerId
             self.scanConfigurationArn = scanConfigurationArn
             self.scanName = scanName
@@ -3994,8 +5610,7 @@ extension Inspector2ClientTypes {
             statusReason: Swift.String? = nil,
             targetResourceId: Swift.String? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.checkDescription = checkDescription
             self.checkId = checkId
@@ -4052,8 +5667,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisSecurityLevelComparison? = nil,
             value: Inspector2ClientTypes.CisSecurityLevel? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -4081,8 +5695,7 @@ extension Inspector2ClientTypes {
             findingStatusFilters: [Inspector2ClientTypes.CisFindingStatusFilter]? = nil,
             securityLevelFilters: [Inspector2ClientTypes.CisSecurityLevelFilter]? = nil,
             titleFilters: [Inspector2ClientTypes.CisStringFilter]? = nil
-        )
-        {
+        ) {
             self.checkIdFilters = checkIdFilters
             self.findingArnFilters = findingArnFilters
             self.findingStatusFilters = findingStatusFilters
@@ -4145,8 +5758,7 @@ extension Inspector2ClientTypes {
             platformFilters: [Inspector2ClientTypes.CisStringFilter]? = nil,
             securityLevelFilters: [Inspector2ClientTypes.CisSecurityLevelFilter]? = nil,
             titleFilters: [Inspector2ClientTypes.CisStringFilter]? = nil
-        )
-        {
+        ) {
             self.accountIdFilters = accountIdFilters
             self.checkIdFilters = checkIdFilters
             self.failedResourcesFilters = failedResourcesFilters
@@ -4239,8 +5851,7 @@ extension Inspector2ClientTypes {
             comparison: Inspector2ClientTypes.TagComparison? = nil,
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.key = key
             self.value = value
@@ -4320,8 +5931,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisTargetStatusComparison? = nil,
             value: Inspector2ClientTypes.CisTargetStatus? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -4374,8 +5984,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisTargetStatusComparison? = nil,
             value: Inspector2ClientTypes.CisTargetStatusReason? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -4415,8 +6024,7 @@ extension Inspector2ClientTypes {
             targetResourceTagFilters: [Inspector2ClientTypes.TagFilter]? = nil,
             targetStatusFilters: [Inspector2ClientTypes.CisTargetStatusFilter]? = nil,
             targetStatusReasonFilters: [Inspector2ClientTypes.CisTargetStatusReasonFilter]? = nil
-        )
-        {
+        ) {
             self.accountIdFilters = accountIdFilters
             self.checkIdFilters = checkIdFilters
             self.failedChecksFilters = failedChecksFilters
@@ -4511,8 +6119,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CisScanStatusComparison? = nil,
             value: Inspector2ClientTypes.CisScanStatus? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -4537,8 +6144,7 @@ extension Inspector2ClientTypes {
             cisRuleDetails: Foundation.Data? = nil,
             ruleId: Swift.String? = nil,
             status: Inspector2ClientTypes.CisRuleStatus? = nil
-        )
-        {
+        ) {
             self.cisRuleDetails = cisRuleDetails
             self.ruleId = ruleId
             self.status = status
@@ -4606,8 +6212,7 @@ extension Inspector2ClientTypes {
             targetResourceTags: [Swift.String: [Swift.String]]? = nil,
             targetStatus: Inspector2ClientTypes.CisTargetStatus? = nil,
             targetStatusReason: Inspector2ClientTypes.CisTargetStatusReason? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.platform = platform
             self.scanArn = scanArn
@@ -4616,6 +6221,83 @@ extension Inspector2ClientTypes {
             self.targetResourceTags = targetResourceTags
             self.targetStatus = targetStatus
             self.targetStatusReason = targetStatusReason
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The metadata for a cluster.
+    public enum ClusterMetadata: Swift.Sendable {
+        /// The details for an Amazon ECS cluster in the cluster metadata.
+        case awsecsmetadatadetails(Inspector2ClientTypes.AwsEcsMetadataDetails)
+        /// The details for an Amazon EKS cluster in the cluster metadata.
+        case awseksmetadatadetails(Inspector2ClientTypes.AwsEksMetadataDetails)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Details about the task or pod in the cluster.
+    public struct ClusterDetails: Swift.Sendable {
+        /// The metadata for a cluster.
+        /// This member is required.
+        public var clusterMetadata: Inspector2ClientTypes.ClusterMetadata?
+        /// The last timestamp when Amazon Inspector recorded the image in use in the task or pod in the cluster.
+        /// This member is required.
+        public var lastInUse: Foundation.Date?
+        /// The number of tasks or pods where an image was running on the cluster.
+        public var runningUnitCount: Swift.Int?
+        /// The number of tasks or pods where an image was stopped on the cluster in the last 24 hours.
+        public var stoppedUnitCount: Swift.Int?
+
+        public init(
+            clusterMetadata: Inspector2ClientTypes.ClusterMetadata? = nil,
+            lastInUse: Foundation.Date? = nil,
+            runningUnitCount: Swift.Int? = nil,
+            stoppedUnitCount: Swift.Int? = nil
+        ) {
+            self.clusterMetadata = clusterMetadata
+            self.lastInUse = lastInUse
+            self.runningUnitCount = runningUnitCount
+            self.stoppedUnitCount = stoppedUnitCount
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The filter criteria to be used.
+    public struct ClusterForImageFilterCriteria: Swift.Sendable {
+        /// The resource Id to be used in the filter criteria.
+        /// This member is required.
+        public var resourceId: Swift.String?
+
+        public init(
+            resourceId: Swift.String? = nil
+        ) {
+            self.resourceId = resourceId
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Information about the cluster.
+    public struct ClusterInformation: Swift.Sendable {
+        /// The cluster ARN.
+        /// This member is required.
+        public var clusterArn: Swift.String?
+        /// Details about the cluster.
+        public var clusterDetails: [Inspector2ClientTypes.ClusterDetails]?
+
+        public init(
+            clusterArn: Swift.String? = nil,
+            clusterDetails: [Inspector2ClientTypes.ClusterDetails]? = nil
+        ) {
+            self.clusterArn = clusterArn
+            self.clusterDetails = clusterDetails
         }
     }
 }
@@ -4642,12 +6324,769 @@ extension Inspector2ClientTypes {
             fileName: Swift.String? = nil,
             filePath: Swift.String? = nil,
             startLine: Swift.Int? = nil
-        )
-        {
+        ) {
             self.endLine = endLine
             self.fileName = fileName
             self.filePath = filePath
             self.startLine = startLine
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum CodeRepositoryProviderType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case github
+        case gitlabSelfManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CodeRepositoryProviderType] {
+            return [
+                .github,
+                .gitlabSelfManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .github: return "GITHUB"
+            case .gitlabSelfManaged: return "GITLAB_SELF_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details about a code repository associated with a finding.
+    public struct CodeRepositoryDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the code security integration associated with the repository.
+        public var integrationArn: Swift.String?
+        /// The name of the project in the code repository.
+        public var projectName: Swift.String?
+        /// The type of repository provider (such as GitHub, GitLab, etc.).
+        public var providerType: Inspector2ClientTypes.CodeRepositoryProviderType?
+
+        public init(
+            integrationArn: Swift.String? = nil,
+            projectName: Swift.String? = nil,
+            providerType: Inspector2ClientTypes.CodeRepositoryProviderType? = nil
+        ) {
+            self.integrationArn = integrationArn
+            self.projectName = projectName
+            self.providerType = providerType
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ScanStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessDenied
+        case accessDeniedToEncryptionKey
+        case agentlessInstanceCollectionTimeLimitExceeded
+        case agentlessInstanceStorageLimitExceeded
+        case deepInspectionCollectionTimeLimitExceeded
+        case deepInspectionDailySsmInventoryLimitExceeded
+        case deepInspectionNoInventory
+        case deepInspectionPackageCollectionLimitExceeded
+        case ec2InstanceStopped
+        case excludedByTag
+        case imageArchived
+        case imageSizeExceeded
+        case integrationConnectionLost
+        case internalError
+        case noInventory
+        case noResourcesFound
+        case noScanConfigurationAssociated
+        case pendingDisable
+        case pendingInitialScan
+        case pendingRevivalScan
+        case resourceStopped
+        case resourceTerminated
+        case resourceUnmanaged
+        case scanEligibilityExpired
+        case scanFrequencyManual
+        case scanFrequencyScanOnPush
+        case scanInProgress
+        case staleInventory
+        case successful
+        case unmanagedEc2Instance
+        case unsupportedCodeArtifacts
+        case unsupportedConfigFile
+        case unsupportedLanguage
+        case unsupportedMediaType
+        case unsupportedOs
+        case unsupportedRuntime
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanStatusReason] {
+            return [
+                .accessDenied,
+                .accessDeniedToEncryptionKey,
+                .agentlessInstanceCollectionTimeLimitExceeded,
+                .agentlessInstanceStorageLimitExceeded,
+                .deepInspectionCollectionTimeLimitExceeded,
+                .deepInspectionDailySsmInventoryLimitExceeded,
+                .deepInspectionNoInventory,
+                .deepInspectionPackageCollectionLimitExceeded,
+                .ec2InstanceStopped,
+                .excludedByTag,
+                .imageArchived,
+                .imageSizeExceeded,
+                .integrationConnectionLost,
+                .internalError,
+                .noInventory,
+                .noResourcesFound,
+                .noScanConfigurationAssociated,
+                .pendingDisable,
+                .pendingInitialScan,
+                .pendingRevivalScan,
+                .resourceStopped,
+                .resourceTerminated,
+                .resourceUnmanaged,
+                .scanEligibilityExpired,
+                .scanFrequencyManual,
+                .scanFrequencyScanOnPush,
+                .scanInProgress,
+                .staleInventory,
+                .successful,
+                .unmanagedEc2Instance,
+                .unsupportedCodeArtifacts,
+                .unsupportedConfigFile,
+                .unsupportedLanguage,
+                .unsupportedMediaType,
+                .unsupportedOs,
+                .unsupportedRuntime
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "ACCESS_DENIED"
+            case .accessDeniedToEncryptionKey: return "ACCESS_DENIED_TO_ENCRYPTION_KEY"
+            case .agentlessInstanceCollectionTimeLimitExceeded: return "AGENTLESS_INSTANCE_COLLECTION_TIME_LIMIT_EXCEEDED"
+            case .agentlessInstanceStorageLimitExceeded: return "AGENTLESS_INSTANCE_STORAGE_LIMIT_EXCEEDED"
+            case .deepInspectionCollectionTimeLimitExceeded: return "DEEP_INSPECTION_COLLECTION_TIME_LIMIT_EXCEEDED"
+            case .deepInspectionDailySsmInventoryLimitExceeded: return "DEEP_INSPECTION_DAILY_SSM_INVENTORY_LIMIT_EXCEEDED"
+            case .deepInspectionNoInventory: return "DEEP_INSPECTION_NO_INVENTORY"
+            case .deepInspectionPackageCollectionLimitExceeded: return "DEEP_INSPECTION_PACKAGE_COLLECTION_LIMIT_EXCEEDED"
+            case .ec2InstanceStopped: return "EC2_INSTANCE_STOPPED"
+            case .excludedByTag: return "EXCLUDED_BY_TAG"
+            case .imageArchived: return "IMAGE_ARCHIVED"
+            case .imageSizeExceeded: return "IMAGE_SIZE_EXCEEDED"
+            case .integrationConnectionLost: return "INTEGRATION_CONNECTION_LOST"
+            case .internalError: return "INTERNAL_ERROR"
+            case .noInventory: return "NO_INVENTORY"
+            case .noResourcesFound: return "NO_RESOURCES_FOUND"
+            case .noScanConfigurationAssociated: return "NO_SCAN_CONFIGURATION_ASSOCIATED"
+            case .pendingDisable: return "PENDING_DISABLE"
+            case .pendingInitialScan: return "PENDING_INITIAL_SCAN"
+            case .pendingRevivalScan: return "PENDING_REVIVAL_SCAN"
+            case .resourceStopped: return "RESOURCE_STOPPED"
+            case .resourceTerminated: return "RESOURCE_TERMINATED"
+            case .resourceUnmanaged: return "RESOURCE_UNMANAGED"
+            case .scanEligibilityExpired: return "SCAN_ELIGIBILITY_EXPIRED"
+            case .scanFrequencyManual: return "SCAN_FREQUENCY_MANUAL"
+            case .scanFrequencyScanOnPush: return "SCAN_FREQUENCY_SCAN_ON_PUSH"
+            case .scanInProgress: return "SCAN_IN_PROGRESS"
+            case .staleInventory: return "STALE_INVENTORY"
+            case .successful: return "SUCCESSFUL"
+            case .unmanagedEc2Instance: return "UNMANAGED_EC2_INSTANCE"
+            case .unsupportedCodeArtifacts: return "UNSUPPORTED_CODE_ARTIFACTS"
+            case .unsupportedConfigFile: return "UNSUPPORTED_CONFIG_FILE"
+            case .unsupportedLanguage: return "UNSUPPORTED_LANGUAGE"
+            case .unsupportedMediaType: return "UNSUPPORTED_MEDIA_TYPE"
+            case .unsupportedOs: return "UNSUPPORTED_OS"
+            case .unsupportedRuntime: return "UNSUPPORTED_RUNTIME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ScanStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScanStatusCode] {
+            return [
+                .active,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The status of the scan.
+    public struct ScanStatus: Swift.Sendable {
+        /// The scan status. Possible return values and descriptions are: ACCESS_DENIED - Resource access policy restricting Amazon Inspector access. Please update the IAM policy. ACCESS_DENIED_TO_ENCRYPTION_KEY - The KMS key policy doesn't allow Amazon Inspector access. Update the key policy. DEEP_INSPECTION_COLLECTION_TIME_LIMIT_EXCEEDED - Amazon Inspector failed to extract the package inventory because the package collection time exceeding the maximum threshold of 15 minutes. DEEP_INSPECTION_DAILY_SSM_INVENTORY_LIMIT_EXCEEDED - The SSM agent couldn't send inventory to Amazon Inspector because the SSM quota for Inventory data collected per instance per day has already been reached for this instance. DEEP_INSPECTION_NO_INVENTORY - The Amazon Inspector plugin hasn't yet been able to collect an inventory of packages for this instance. This is usually the result of a pending scan, however, if this status persists after 6 hours, use SSM to ensure that the required Amazon Inspector associations exist and are running for the instance. DEEP_INSPECTION_PACKAGE_COLLECTION_LIMIT_EXCEEDED - The instance has exceeded the 5000 package limit for Amazon Inspector Deep inspection. To resume Deep inspection for this instance you can try to adjust the custom paths associated with the account. EC2_INSTANCE_STOPPED - This EC2 instance is in a stopped state, therefore, Amazon Inspector will pause scanning. The existing findings will continue to exist until the instance is terminated. Once the instance is re-started, Inspector will automatically start scanning the instance again. Please note that you will not be charged for this instance while it's in a stopped state. EXCLUDED_BY_TAG - This resource was not scanned because it has been excluded by a tag. IMAGE_SIZE_EXCEEDED - Reserved for future use. INTEGRATION_CONNNECTION_LOST - Amazon Inspector couldn't communicate with the source code management platform. INTERNAL_ERROR - Amazon Inspector has encountered an internal error for this resource. Amazon Inspector service will automatically resolve the issue and resume the scanning. No action required from the user. NO_INVENTORY - Amazon Inspector couldn't find software application inventory to scan for vulnerabilities. This might be caused due to required Amazon Inspector associations being deleted or failing to run on your resource. Please verify the status of InspectorInventoryCollection-do-not-delete association in the SSM console for the resource. Additionally, you can verify the instance's inventory in the SSM Fleet Manager console. NO_RESOURCES_FOUND - Reserved for future use. NO_SCAN_CONFIGURATION_ASSOCIATED - The code repository resource doesn't have an associated scan configuration. PENDING_DISABLE - This resource is pending cleanup during disablement. The customer will not be billed while a resource is in the pending disable status. PENDING_INITIAL_SCAN - This resource has been identified for scanning, results will be available soon. RESOURCE_TERMINATED - This resource has been terminated. The findings and coverage associated with this resource are in the process of being cleaned up. SCAN_ELIGIBILITY_EXPIRED - The configured scan duration has lapsed for this image. SCAN_FREQUENCY_MANUAL - This image will not be covered by Amazon Inspector due to the repository scan frequency configuration. SCAN_FREQUENCY_SCAN_ON_PUSH - This image will be scanned one time and will not new findings because of the scan frequency configuration. SCAN_IN_PROGRESS - The resource is currently being scanned. STALE_INVENTORY - Amazon Inspector wasn't able to collect an updated software application inventory in the last 7 days. Please confirm the required Amazon Inspector associations still exist and you can still see an updated inventory in the SSM console. SUCCESSFUL - The scan was successful. UNMANAGED_EC2_INSTANCE - The EC2 instance is not managed by SSM, please use the following SSM automation to remediate the issue: [https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-troubleshoot-managed-instance.html](https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-troubleshoot-managed-instance.html). Once the instance becomes managed by SSM, Inspector will automatically begin scanning this instance. UNSUPPORTED_CODE_ARTIFACTS  - The function was not scanned because it has an unsupported code artifacts. UNSUPPORTED_CONFIG_FILE - Reserved for future use. UNSUPPORTED_LANGUAGE - The scan was unsuccessful because the repository contains files in an unsupported programming language. UNSUPPORTED_MEDIA_TYPE - The ECR image has an unsupported media type. UNSUPPORTED_OS - Amazon Inspector does not support this OS, architecture, or image manifest type at this time. To see a complete list of supported operating systems see: [https://docs.aws.amazon.com/inspector/latest/user/supported.html](https://docs.aws.amazon.com/inspector/latest/user/supported.html). UNSUPPORTED_RUNTIME - The function was not scanned because it has an unsupported runtime. To see a complete list of supported runtimes see: [https://docs.aws.amazon.com/inspector/latest/user/supported.html](https://docs.aws.amazon.com/inspector/latest/user/supported.html). IMAGE_ARCHIVED - This image has been archived in Amazon ECR and is no longer available for scanning in Amazon Inspector.
+        /// This member is required.
+        public var reason: Inspector2ClientTypes.ScanStatusReason?
+        /// The status code of the scan.
+        /// This member is required.
+        public var statusCode: Inspector2ClientTypes.ScanStatusCode?
+
+        public init(
+            reason: Inspector2ClientTypes.ScanStatusReason? = nil,
+            statusCode: Inspector2ClientTypes.ScanStatusCode? = nil
+        ) {
+            self.reason = reason
+            self.statusCode = statusCode
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains information about on-demand scans performed on a code repository.
+    public struct CodeRepositoryOnDemandScan: Swift.Sendable {
+        /// The timestamp when the last on-demand scan was performed.
+        public var lastScanAt: Foundation.Date?
+        /// The ID of the last commit that was scanned during an on-demand scan.
+        public var lastScannedCommitId: Swift.String?
+        /// The status of the scan.
+        public var scanStatus: Inspector2ClientTypes.ScanStatus?
+
+        public init(
+            lastScanAt: Foundation.Date? = nil,
+            lastScannedCommitId: Swift.String? = nil,
+            scanStatus: Inspector2ClientTypes.ScanStatus? = nil
+        ) {
+            self.lastScanAt = lastScanAt
+            self.lastScannedCommitId = lastScannedCommitId
+            self.scanStatus = scanStatus
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum RuleSetCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iac
+        case sast
+        case sca
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RuleSetCategory] {
+            return [
+                .iac,
+                .sast,
+                .sca
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iac: return "IAC"
+            case .sast: return "SAST"
+            case .sca: return "SCA"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ContinuousIntegrationScanEvent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case pullRequest
+        case push
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContinuousIntegrationScanEvent] {
+            return [
+                .pullRequest,
+                .push
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .pullRequest: return "PULL_REQUEST"
+            case .push: return "PUSH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the continuous integration scan configuration settings applied to a specific project.
+    public struct ProjectContinuousIntegrationScanConfiguration: Swift.Sendable {
+        /// The categories of security rules applied during continuous integration scans for the project.
+        public var ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]?
+        /// The repository event that triggers continuous integration scans for the project.
+        public var supportedEvent: Inspector2ClientTypes.ContinuousIntegrationScanEvent?
+
+        public init(
+            ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]? = nil,
+            supportedEvent: Inspector2ClientTypes.ContinuousIntegrationScanEvent? = nil
+        ) {
+            self.ruleSetCategories = ruleSetCategories
+            self.supportedEvent = supportedEvent
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the periodic scan configuration settings applied to a specific project.
+    public struct ProjectPeriodicScanConfiguration: Swift.Sendable {
+        /// The schedule expression for periodic scans, in cron format, applied to the project.
+        public var frequencyExpression: Swift.String?
+        /// The categories of security rules applied during periodic scans for the project.
+        public var ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]?
+
+        public init(
+            frequencyExpression: Swift.String? = nil,
+            ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]? = nil
+        ) {
+            self.frequencyExpression = frequencyExpression
+            self.ruleSetCategories = ruleSetCategories
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the scan configuration settings applied to a specific project in a code repository.
+    public struct ProjectCodeSecurityScanConfiguration: Swift.Sendable {
+        /// The continuous integration scan configurations applied to the project.
+        public var continuousIntegrationScanConfigurations: [Inspector2ClientTypes.ProjectContinuousIntegrationScanConfiguration]?
+        /// The periodic scan configurations applied to the project.
+        public var periodicScanConfigurations: [Inspector2ClientTypes.ProjectPeriodicScanConfiguration]?
+
+        public init(
+            continuousIntegrationScanConfigurations: [Inspector2ClientTypes.ProjectContinuousIntegrationScanConfiguration]? = nil,
+            periodicScanConfigurations: [Inspector2ClientTypes.ProjectPeriodicScanConfiguration]? = nil
+        ) {
+            self.continuousIntegrationScanConfigurations = continuousIntegrationScanConfigurations
+            self.periodicScanConfigurations = periodicScanConfigurations
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains metadata information about a code repository that is being scanned by Amazon Inspector.
+    public struct CodeRepositoryMetadata: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the code security integration associated with the repository.
+        public var integrationArn: Swift.String?
+        /// The ID of the last commit that was scanned in the repository.
+        public var lastScannedCommitId: Swift.String?
+        /// Information about on-demand scans performed on the repository.
+        public var onDemandScan: Inspector2ClientTypes.CodeRepositoryOnDemandScan?
+        /// The name of the project in the code repository.
+        /// This member is required.
+        public var projectName: Swift.String?
+        /// The type of repository provider (such as GitHub, GitLab, etc.).
+        /// This member is required.
+        public var providerType: Swift.String?
+        /// The visibility setting of the repository (public or private).
+        /// This member is required.
+        public var providerTypeVisibility: Swift.String?
+        /// The scan configuration settings applied to the code repository.
+        public var scanConfiguration: Inspector2ClientTypes.ProjectCodeSecurityScanConfiguration?
+
+        public init(
+            integrationArn: Swift.String? = nil,
+            lastScannedCommitId: Swift.String? = nil,
+            onDemandScan: Inspector2ClientTypes.CodeRepositoryOnDemandScan? = nil,
+            projectName: Swift.String? = nil,
+            providerType: Swift.String? = nil,
+            providerTypeVisibility: Swift.String? = nil,
+            scanConfiguration: Inspector2ClientTypes.ProjectCodeSecurityScanConfiguration? = nil
+        ) {
+            self.integrationArn = integrationArn
+            self.lastScannedCommitId = lastScannedCommitId
+            self.onDemandScan = onDemandScan
+            self.projectName = projectName
+            self.providerType = providerType
+            self.providerTypeVisibility = providerTypeVisibility
+            self.scanConfiguration = scanConfiguration
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum CodeScanStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inProgress
+        case skipped
+        case successful
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CodeScanStatus] {
+            return [
+                .failed,
+                .inProgress,
+                .skipped,
+                .successful
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .skipped: return "SKIPPED"
+            case .successful: return "SUCCESSFUL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum IntegrationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case disabling
+        case inactive
+        case inProgress
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntegrationStatus] {
+            return [
+                .active,
+                .disabling,
+                .inactive,
+                .inProgress,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .disabling: return "DISABLING"
+            case .inactive: return "INACTIVE"
+            case .inProgress: return "IN_PROGRESS"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum IntegrationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case github
+        case gitlabSelfManaged
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IntegrationType] {
+            return [
+                .github,
+                .gitlabSelfManaged
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .github: return "GITHUB"
+            case .gitlabSelfManaged: return "GITLAB_SELF_MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A summary of information about a code security integration.
+    public struct CodeSecurityIntegrationSummary: Swift.Sendable {
+        /// The timestamp when the code security integration was created.
+        /// This member is required.
+        public var createdOn: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the code security integration.
+        /// This member is required.
+        public var integrationArn: Swift.String?
+        /// The timestamp when the code security integration was last updated.
+        /// This member is required.
+        public var lastUpdateOn: Foundation.Date?
+        /// The name of the code security integration.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The current status of the code security integration.
+        /// This member is required.
+        public var status: Inspector2ClientTypes.IntegrationStatus?
+        /// The reason for the current status of the code security integration.
+        /// This member is required.
+        public var statusReason: Swift.String?
+        /// The type of repository provider for the integration.
+        /// This member is required.
+        public var type: Inspector2ClientTypes.IntegrationType?
+
+        public init(
+            createdOn: Foundation.Date? = nil,
+            integrationArn: Swift.String? = nil,
+            lastUpdateOn: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            status: Inspector2ClientTypes.IntegrationStatus? = nil,
+            statusReason: Swift.String? = nil,
+            type: Inspector2ClientTypes.IntegrationType? = nil
+        ) {
+            self.createdOn = createdOn
+            self.integrationArn = integrationArn
+            self.lastUpdateOn = lastUpdateOn
+            self.name = name
+            self.status = status
+            self.statusReason = statusReason
+            self.type = type
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Configuration settings for continuous integration scans that run automatically when code changes are made.
+    public struct ContinuousIntegrationScanConfiguration: Swift.Sendable {
+        /// The repository events that trigger continuous integration scans, such as pull requests or commits.
+        /// This member is required.
+        public var supportedEvents: [Inspector2ClientTypes.ContinuousIntegrationScanEvent]?
+
+        public init(
+            supportedEvents: [Inspector2ClientTypes.ContinuousIntegrationScanEvent]? = nil
+        ) {
+            self.supportedEvents = supportedEvents
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum PeriodicScanFrequency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case monthly
+        case never
+        case weekly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PeriodicScanFrequency] {
+            return [
+                .monthly,
+                .never,
+                .weekly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .monthly: return "MONTHLY"
+            case .never: return "NEVER"
+            case .weekly: return "WEEKLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Configuration settings for periodic scans that run on a scheduled basis.
+    public struct PeriodicScanConfiguration: Swift.Sendable {
+        /// The frequency at which periodic scans are performed (such as weekly or monthly). If you don't provide the frequencyExpression Amazon Inspector chooses day for the scan to run. If you provide the frequencyExpression, the schedule must match the specified frequency.
+        public var frequency: Inspector2ClientTypes.PeriodicScanFrequency?
+        /// The schedule expression for periodic scans, in cron format.
+        public var frequencyExpression: Swift.String?
+
+        public init(
+            frequency: Inspector2ClientTypes.PeriodicScanFrequency? = nil,
+            frequencyExpression: Swift.String? = nil
+        ) {
+            self.frequency = frequency
+            self.frequencyExpression = frequencyExpression
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the configuration settings for code security scans.
+    public struct CodeSecurityScanConfiguration: Swift.Sendable {
+        /// Configuration settings for continuous integration scans that run automatically when code changes are made.
+        public var continuousIntegrationScanConfiguration: Inspector2ClientTypes.ContinuousIntegrationScanConfiguration?
+        /// Configuration settings for periodic scans that run on a scheduled basis.
+        public var periodicScanConfiguration: Inspector2ClientTypes.PeriodicScanConfiguration?
+        /// The categories of security rules to be applied during the scan.
+        /// This member is required.
+        public var ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]?
+
+        public init(
+            continuousIntegrationScanConfiguration: Inspector2ClientTypes.ContinuousIntegrationScanConfiguration? = nil,
+            periodicScanConfiguration: Inspector2ClientTypes.PeriodicScanConfiguration? = nil,
+            ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]? = nil
+        ) {
+            self.continuousIntegrationScanConfiguration = continuousIntegrationScanConfiguration
+            self.periodicScanConfiguration = periodicScanConfiguration
+            self.ruleSetCategories = ruleSetCategories
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A summary of an association between a code repository and a scan configuration.
+    public struct CodeSecurityScanConfigurationAssociationSummary: Swift.Sendable {
+        /// Identifies a specific resource in a code repository that will be scanned.
+        public var resource: Inspector2ClientTypes.CodeSecurityResource?
+
+        public init(
+            resource: Inspector2ClientTypes.CodeSecurityResource? = nil
+        ) {
+            self.resource = resource
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ProjectSelectionScope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProjectSelectionScope] {
+            return [
+                .all
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Defines the scope of repositories to be included in code security scans.
+    public struct ScopeSettings: Swift.Sendable {
+        /// The scope of projects to be selected for scanning within the integrated repositories. Setting the value to ALL applies the scope settings to all existing and future projects imported into Amazon Inspector.
+        public var projectSelectionScope: Inspector2ClientTypes.ProjectSelectionScope?
+
+        public init(
+            projectSelectionScope: Inspector2ClientTypes.ProjectSelectionScope? = nil
+        ) {
+            self.projectSelectionScope = projectSelectionScope
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A summary of information about a code security scan configuration.
+    public struct CodeSecurityScanConfigurationSummary: Swift.Sendable {
+        /// The repository events that trigger continuous integration scans.
+        public var continuousIntegrationScanSupportedEvents: [Inspector2ClientTypes.ContinuousIntegrationScanEvent]?
+        /// The schedule expression for periodic scans, in cron format.
+        public var frequencyExpression: Swift.String?
+        /// The name of the scan configuration.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Amazon Web Services account ID that owns the scan configuration.
+        /// This member is required.
+        public var ownerAccountId: Swift.String?
+        /// The frequency at which periodic scans are performed.
+        public var periodicScanFrequency: Inspector2ClientTypes.PeriodicScanFrequency?
+        /// The categories of security rules applied during the scan.
+        /// This member is required.
+        public var ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]?
+        /// The Amazon Resource Name (ARN) of the scan configuration.
+        /// This member is required.
+        public var scanConfigurationArn: Swift.String?
+        /// The scope settings that define which repositories will be scanned. If the ScopeSetting parameter is ALL the scan configuration applies to all existing and future projects imported into Amazon Inspector.
+        public var scopeSettings: Inspector2ClientTypes.ScopeSettings?
+
+        public init(
+            continuousIntegrationScanSupportedEvents: [Inspector2ClientTypes.ContinuousIntegrationScanEvent]? = nil,
+            frequencyExpression: Swift.String? = nil,
+            name: Swift.String? = nil,
+            ownerAccountId: Swift.String? = nil,
+            periodicScanFrequency: Inspector2ClientTypes.PeriodicScanFrequency? = nil,
+            ruleSetCategories: [Inspector2ClientTypes.RuleSetCategory]? = nil,
+            scanConfigurationArn: Swift.String? = nil,
+            scopeSettings: Inspector2ClientTypes.ScopeSettings? = nil
+        ) {
+            self.continuousIntegrationScanSupportedEvents = continuousIntegrationScanSupportedEvents
+            self.frequencyExpression = frequencyExpression
+            self.name = name
+            self.ownerAccountId = ownerAccountId
+            self.periodicScanFrequency = periodicScanFrequency
+            self.ruleSetCategories = ruleSetCategories
+            self.scanConfigurationArn = scanConfigurationArn
+            self.scopeSettings = scopeSettings
         }
     }
 }
@@ -4686,8 +7125,7 @@ extension Inspector2ClientTypes {
             referenceUrls: [Swift.String]? = nil,
             ruleId: Swift.String? = nil,
             sourceLambdaLayerArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.cwes = cwes
             self.detectorId = detectorId
             self.detectorName = detectorName
@@ -4715,8 +7153,7 @@ extension Inspector2ClientTypes {
             product: Swift.String? = nil,
             vendor: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.product = product
             self.vendor = vendor
             self.version = version
@@ -4724,38 +7161,655 @@ extension Inspector2ClientTypes {
     }
 }
 
-/// A conflict occurred.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension Inspector2ClientTypes {
 
-    public struct Properties {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// The ID of the conflicting resource.
-        /// This member is required.
-        public internal(set) var resourceId: Swift.String? = nil
-        /// The type of the conflicting resource.
-        /// This member is required.
-        public internal(set) var resourceType: Swift.String? = nil
+    public enum ConfigurationLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case account
+        case organization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfigurationLevel] {
+            return [
+                .account,
+                .organization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .account: return "ACCOUNT"
+            case .organization: return "ORGANIZATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
+}
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+extension Inspector2ClientTypes {
 
-    public init(
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil,
-        resourceType: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.resourceId = resourceId
-        self.properties.resourceType = resourceType
+    public enum EnablementStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deleted
+        case enabled
+        case failedToDelete
+        case failedToEnable
+        case failedToUpdate
+        case pendingDeletion
+        case pendingEnablement
+        case pendingUpdate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EnablementStatus] {
+            return [
+                .deleted,
+                .enabled,
+                .failedToDelete,
+                .failedToEnable,
+                .failedToUpdate,
+                .pendingDeletion,
+                .pendingEnablement,
+                .pendingUpdate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deleted: return "DELETED"
+            case .enabled: return "ENABLED"
+            case .failedToDelete: return "FAILED_TO_DELETE"
+            case .failedToEnable: return "FAILED_TO_ENABLE"
+            case .failedToUpdate: return "FAILED_TO_UPDATE"
+            case .pendingDeletion: return "PENDING_DELETION"
+            case .pendingEnablement: return "PENDING_ENABLEMENT"
+            case .pendingUpdate: return "PENDING_UPDATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ConnectorHealthStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case connected
+        case degraded
+        case failedToConnect
+        case pendingAuthorization
+        case pendingConfiguration
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorHealthStatus] {
+            return [
+                .connected,
+                .degraded,
+                .failedToConnect,
+                .pendingAuthorization,
+                .pendingConfiguration,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .connected: return "CONNECTED"
+            case .degraded: return "DEGRADED"
+            case .failedToConnect: return "FAILED_TO_CONNECT"
+            case .pendingAuthorization: return "PENDING_AUTHORIZATION"
+            case .pendingConfiguration: return "PENDING_CONFIGURATION"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The health and connectivity status of a connector, including the last time the status was checked and any diagnostic message. Returned as part of the Connector structure.
+    public struct ConnectorHealth: Swift.Sendable {
+        /// The health status of the connector.
+        /// This member is required.
+        public var connectorStatus: Inspector2ClientTypes.ConnectorHealthStatus?
+        /// The date and time when the connector health was last checked.
+        /// This member is required.
+        public var lastCheckedAt: Foundation.Date?
+        /// A message providing additional details about the connector health status.
+        public var message: Swift.String?
+
+        public init(
+            connectorStatus: Inspector2ClientTypes.ConnectorHealthStatus? = nil,
+            lastCheckedAt: Foundation.Date? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.connectorStatus = connectorStatus
+            self.lastCheckedAt = lastCheckedAt
+            self.message = message
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ConnectorCloudProvider: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case azure
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorCloudProvider] {
+            return [
+                .azure
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .azure: return "AZURE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Describes a connector that links an external cloud provider to Amazon Inspector for vulnerability scanning.
+    public struct Connector: Swift.Sendable {
+        /// Specifies whether the VM scanner is automatically installed on connected resources.
+        public var autoInstallVMScanner: Swift.Bool?
+        /// The ARN of the Amazon Web Services Config connector associated with this connector.
+        public var awsConfigConnectorArn: Swift.String?
+        /// The Azure regions configured for the connector.
+        public var azureRegions: [Swift.String]?
+        /// The Amazon Resource Name (ARN) of the connector.
+        /// This member is required.
+        public var connectorArn: Swift.String?
+        /// The date and time when the connector was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// A description of the connector.
+        public var description: Swift.String?
+        /// The enablement status of the connector, which indicates whether the connector is active and scanning resources.
+        public var enablementStatus: Inspector2ClientTypes.EnablementStatus?
+        /// Additional information about the current enablement status of the connector.
+        public var enablementStatusReason: Swift.String?
+        /// The health of the connector, which indicates whether Amazon Inspector can reach and scan the connected resources.
+        public var health: Inspector2ClientTypes.ConnectorHealth?
+        /// The name of the connector.
+        public var name: Swift.String?
+        /// The cloud provider for the connector.
+        /// This member is required.
+        public var provider: Inspector2ClientTypes.ConnectorCloudProvider?
+        /// The Azure scope configuration for the connector.
+        public var scopeConfiguration: Inspector2ClientTypes.AzureScopeConfiguration?
+        /// The tags associated with the connector.
+        public var tags: [Swift.String: Swift.String]?
+        /// The date and time when the connector was last updated.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            autoInstallVMScanner: Swift.Bool? = nil,
+            awsConfigConnectorArn: Swift.String? = nil,
+            azureRegions: [Swift.String]? = nil,
+            connectorArn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            enablementStatus: Inspector2ClientTypes.EnablementStatus? = nil,
+            enablementStatusReason: Swift.String? = nil,
+            health: Inspector2ClientTypes.ConnectorHealth? = nil,
+            name: Swift.String? = nil,
+            provider: Inspector2ClientTypes.ConnectorCloudProvider? = nil,
+            scopeConfiguration: Inspector2ClientTypes.AzureScopeConfiguration? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.autoInstallVMScanner = autoInstallVMScanner
+            self.awsConfigConnectorArn = awsConfigConnectorArn
+            self.azureRegions = azureRegions
+            self.connectorArn = connectorArn
+            self.createdAt = createdAt
+            self.description = description
+            self.enablementStatus = enablementStatus
+            self.enablementStatusReason = enablementStatusReason
+            self.health = health
+            self.name = name
+            self.provider = provider
+            self.scopeConfiguration = scopeConfiguration
+            self.tags = tags
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ConnectorArnComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorArnComparison] {
+            return [
+                .equals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A filter that matches connectors by connector ARN.
+    public struct ConnectorArnFilter: Swift.Sendable {
+        /// The comparison operator for the connector ARN filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.ConnectorArnComparison?
+        /// The connector ARN value to filter by.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            comparison: Inspector2ClientTypes.ConnectorArnComparison? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.comparison = comparison
+            self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ContainerImagePullDateRescanDuration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case days14
+        case days180
+        case days3
+        case days30
+        case days60
+        case days7
+        case days90
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContainerImagePullDateRescanDuration] {
+            return [
+                .days14,
+                .days180,
+                .days3,
+                .days30,
+                .days60,
+                .days7,
+                .days90
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .days14: return "DAYS_14"
+            case .days180: return "DAYS_180"
+            case .days3: return "DAYS_3"
+            case .days30: return "DAYS_30"
+            case .days60: return "DAYS_60"
+            case .days7: return "DAYS_7"
+            case .days90: return "DAYS_90"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ContainerImageRescanDuration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case days14
+        case days180
+        case days3
+        case days30
+        case days60
+        case days7
+        case days90
+        case lifetime
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContainerImageRescanDuration] {
+            return [
+                .days14,
+                .days180,
+                .days3,
+                .days30,
+                .days60,
+                .days7,
+                .days90,
+                .lifetime
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .days14: return "DAYS_14"
+            case .days180: return "DAYS_180"
+            case .days3: return "DAYS_3"
+            case .days30: return "DAYS_30"
+            case .days60: return "DAYS_60"
+            case .days7: return "DAYS_7"
+            case .days90: return "DAYS_90"
+            case .lifetime: return "LIFETIME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The container image scanning settings for a connector, including how long pushed and pulled images continue to be rescanned for vulnerabilities.
+    public struct ConnectorContainerImageScanConfiguration: Swift.Sendable {
+        /// The amount of time after a container image is last pulled from a repository during which Amazon Inspector continues to rescan the image for vulnerabilities. Valid values are DAYS_3, DAYS_7, DAYS_14, DAYS_30, DAYS_60, DAYS_90, and DAYS_180.
+        public var pullDuration: Inspector2ClientTypes.ContainerImagePullDateRescanDuration?
+        /// The amount of time after a container image is pushed to a repository during which Amazon Inspector continues to rescan the image for vulnerabilities. Valid values are LIFETIME, DAYS_3, DAYS_7, DAYS_14, DAYS_30, DAYS_60, DAYS_90, and DAYS_180.
+        public var pushDuration: Inspector2ClientTypes.ContainerImageRescanDuration?
+
+        public init(
+            pullDuration: Inspector2ClientTypes.ContainerImagePullDateRescanDuration? = nil,
+            pushDuration: Inspector2ClientTypes.ContainerImageRescanDuration? = nil
+        ) {
+            self.pullDuration = pullDuration
+            self.pushDuration = pushDuration
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ConnectorTypeComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorTypeComparison] {
+            return [
+                .equals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ConnectorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case customerManaged
+        case serviceLinked
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorType] {
+            return [
+                .customerManaged,
+                .serviceLinked
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customerManaged: return "CUSTOMER_MANAGED"
+            case .serviceLinked: return "SERVICE_LINKED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A filter that matches connectors by connector type.
+    public struct ConnectorTypeFilter: Swift.Sendable {
+        /// The comparison operator for the connector type filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.ConnectorTypeComparison?
+        /// The connector type value to filter by.
+        /// This member is required.
+        public var value: Inspector2ClientTypes.ConnectorType?
+
+        public init(
+            comparison: Inspector2ClientTypes.ConnectorTypeComparison? = nil,
+            value: Inspector2ClientTypes.ConnectorType? = nil
+        ) {
+            self.comparison = comparison
+            self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum ProviderComparison: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equals
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProviderComparison] {
+            return [
+                .equals
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .equals: return "EQUALS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// A filter that matches connectors by cloud provider.
+    public struct ProviderFilter: Swift.Sendable {
+        /// The comparison operator for the provider filter.
+        /// This member is required.
+        public var comparison: Inspector2ClientTypes.ProviderComparison?
+        /// The cloud provider value to filter by.
+        /// This member is required.
+        public var value: Inspector2ClientTypes.ConnectorCloudProvider?
+
+        public init(
+            comparison: Inspector2ClientTypes.ProviderComparison? = nil,
+            value: Inspector2ClientTypes.ConnectorCloudProvider? = nil
+        ) {
+            self.comparison = comparison
+            self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains the filter criteria for narrowing the results returned by a ListConnectors request. You can filter by connector ARN, Amazon Web Services account ID, Amazon Web Services Config connector ARN, connector type, or cloud provider.
+    public struct ConnectorFilterCriteria: Swift.Sendable {
+        /// Filter by Amazon Web Services account IDs.
+        public var accounts: [Inspector2ClientTypes.StringFilter]?
+        /// Filter by Amazon Web Services Config connector ARNs.
+        public var awsConfigConnectorArns: [Inspector2ClientTypes.AwsConfigConnectorArnFilter]?
+        /// Filter by connector ARNs.
+        public var connectorArns: [Inspector2ClientTypes.ConnectorArnFilter]?
+        /// Filter by connector type.
+        public var connectorType: [Inspector2ClientTypes.ConnectorTypeFilter]?
+        /// Filter by cloud provider.
+        public var provider: [Inspector2ClientTypes.ProviderFilter]?
+
+        public init(
+            accounts: [Inspector2ClientTypes.StringFilter]? = nil,
+            awsConfigConnectorArns: [Inspector2ClientTypes.AwsConfigConnectorArnFilter]? = nil,
+            connectorArns: [Inspector2ClientTypes.ConnectorArnFilter]? = nil,
+            connectorType: [Inspector2ClientTypes.ConnectorTypeFilter]? = nil,
+            provider: [Inspector2ClientTypes.ProviderFilter]? = nil
+        ) {
+            self.accounts = accounts
+            self.awsConfigConnectorArns = awsConfigConnectorArns
+            self.connectorArns = connectorArns
+            self.connectorType = connectorType
+            self.provider = provider
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The scan settings that Amazon Inspector applies to resources discovered through a connector.
+    public struct ConnectorScanConfiguration: Swift.Sendable {
+        /// The container image scanning configuration, including push and pull duration settings.
+        public var containerImageScanning: Inspector2ClientTypes.ConnectorContainerImageScanConfiguration?
+
+        public init(
+            containerImageScanning: Inspector2ClientTypes.ConnectorContainerImageScanConfiguration? = nil
+        ) {
+            self.containerImageScanning = containerImageScanning
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Represents a scan configuration and the connectors it applies to. Returned in the results of a ListConnectorScanConfigurations request.
+    public struct ConnectorScanConfigurationItem: Swift.Sendable {
+        /// The ARN of the Amazon Web Services Config connector.
+        /// This member is required.
+        public var awsConfigConnectorArn: Swift.String?
+        /// The list of connector ARNs associated with this Amazon Web Services Config connector.
+        /// This member is required.
+        public var connectorArns: [Swift.String]?
+        /// The scan configuration settings.
+        /// This member is required.
+        public var scanConfiguration: Inspector2ClientTypes.ConnectorScanConfiguration?
+
+        public init(
+            awsConfigConnectorArn: Swift.String? = nil,
+            connectorArns: [Swift.String]? = nil,
+            scanConfiguration: Inspector2ClientTypes.ConnectorScanConfiguration? = nil
+        ) {
+            self.awsConfigConnectorArn = awsConfigConnectorArn
+            self.connectorArns = connectorArns
+            self.scanConfiguration = scanConfiguration
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains metadata about a container image associated with a covered resource.
+    public struct ContainerImageMetadata: Swift.Sendable {
+        /// The date and time the container image was pulled.
+        public var imagePulledAt: Foundation.Date?
+        /// The tags attached to the container image.
+        public var imageTags: [Swift.String]?
+        /// The number of times the container image is in use.
+        public var inUseCount: Swift.Int?
+        /// The last time the container image was in use.
+        public var lastInUseAt: Foundation.Date?
+
+        public init(
+            imagePulledAt: Foundation.Date? = nil,
+            imageTags: [Swift.String]? = nil,
+            inUseCount: Swift.Int? = nil,
+            lastInUseAt: Foundation.Date? = nil
+        ) {
+            self.imagePulledAt = imagePulledAt
+            self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains metadata about a container registry associated with a covered resource.
+    public struct ContainerRegistryMetadata: Swift.Sendable {
+        /// The name of the container registry.
+        public var name: Swift.String?
+
+        public init(
+            name: Swift.String? = nil
+        ) {
+            self.name = name
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains metadata about a container repository associated with a covered resource.
+    public struct ContainerRepositoryMetadata: Swift.Sendable {
+        /// The name of the container repository.
+        public var name: Swift.String?
+        /// The scan frequency for the container repository.
+        public var scanFrequency: Swift.String?
+
+        public init(
+            name: Swift.String? = nil,
+            scanFrequency: Swift.String? = nil
+        ) {
+            self.name = name
+            self.scanFrequency = scanFrequency
+        }
     }
 }
 
@@ -4764,6 +7818,10 @@ extension Inspector2ClientTypes {
     public enum GroupKey: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accountId
         case ecrRepositoryName
+        case provider
+        case providerAccountId
+        case providerOrgId
+        case providerRegion
         case resourceType
         case scanStatusCode
         case scanStatusReason
@@ -4773,6 +7831,10 @@ extension Inspector2ClientTypes {
             return [
                 .accountId,
                 .ecrRepositoryName,
+                .provider,
+                .providerAccountId,
+                .providerOrgId,
+                .providerRegion,
                 .resourceType,
                 .scanStatusCode,
                 .scanStatusReason
@@ -4788,6 +7850,10 @@ extension Inspector2ClientTypes {
             switch self {
             case .accountId: return "ACCOUNT_ID"
             case .ecrRepositoryName: return "ECR_REPOSITORY_NAME"
+            case .provider: return "PROVIDER"
+            case .providerAccountId: return "PROVIDER_ACCOUNT_ID"
+            case .providerOrgId: return "PROVIDER_ORG_ID"
+            case .providerRegion: return "PROVIDER_REGION"
             case .resourceType: return "RESOURCE_TYPE"
             case .scanStatusCode: return "SCAN_STATUS_CODE"
             case .scanStatusReason: return "SCAN_STATUS_REASON"
@@ -4809,8 +7875,7 @@ extension Inspector2ClientTypes {
         public init(
             count: Swift.Int = 0,
             groupKey: Inspector2ClientTypes.GroupKey? = nil
-        )
-        {
+        ) {
             self.count = count
             self.groupKey = groupKey
         }
@@ -4829,8 +7894,7 @@ extension Inspector2ClientTypes {
         public init(
             endInclusive: Foundation.Date? = nil,
             startInclusive: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endInclusive = endInclusive
             self.startInclusive = startInclusive
         }
@@ -4880,8 +7944,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.CoverageStringComparison? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -4931,11 +7994,29 @@ extension Inspector2ClientTypes {
             comparison: Inspector2ClientTypes.CoverageMapComparison? = nil,
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.key = key
             self.value = value
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The coverage number to be used in the filter.
+    public struct CoverageNumberFilter: Swift.Sendable {
+        /// The lower inclusive for the coverage number.
+        public var lowerInclusive: Swift.Int?
+        /// The upper inclusive for the coverage number.>
+        public var upperInclusive: Swift.Int?
+
+        public init(
+            lowerInclusive: Swift.Int? = nil,
+            upperInclusive: Swift.Int? = nil
+        ) {
+            self.lowerInclusive = lowerInclusive
+            self.upperInclusive = upperInclusive
         }
     }
 }
@@ -4946,8 +8027,40 @@ extension Inspector2ClientTypes {
     public struct CoverageFilterCriteria: Swift.Sendable {
         /// An array of Amazon Web Services account IDs to return coverage statistics for.
         public var accountId: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud container image tags to filter coverage results by.
+        public var cloudContainerImageTags: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud container registry name to filter coverage results by.
+        public var cloudContainerRegistryName: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud container repository name to filter coverage results by.
+        public var cloudContainerRepositoryName: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud provider to filter coverage results by.
+        public var cloudProvider: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud provider account ID to filter coverage results by.
+        public var cloudProviderAccountId: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud provider organization ID to filter coverage results by.
+        public var cloudProviderOrgId: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud provider region to filter coverage results by.
+        public var cloudProviderRegion: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud serverless function name to filter coverage results by.
+        public var cloudServerlessFunctionName: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud serverless function runtime to filter coverage results by.
+        public var cloudServerlessFunctionRuntime: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// The cloud serverless function tags to filter coverage results by.
+        public var cloudServerlessFunctionTags: [Inspector2ClientTypes.CoverageMapFilter]?
+        /// The cloud VM instance tags to filter coverage results by.
+        public var cloudVmInstanceTags: [Inspector2ClientTypes.CoverageMapFilter]?
+        /// Filter criteria for code repositories based on project name.
+        public var codeRepositoryProjectName: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// Filter criteria for code repositories based on provider type (such as GitHub, GitLab, etc.).
+        public var codeRepositoryProviderType: [Inspector2ClientTypes.CoverageStringFilter]?
+        /// Filter criteria for code repositories based on visibility setting (public or private).
+        public var codeRepositoryProviderTypeVisibility: [Inspector2ClientTypes.CoverageStringFilter]?
         /// The Amazon EC2 instance tags to filter on.
         public var ec2InstanceTags: [Inspector2ClientTypes.CoverageMapFilter]?
+        /// The number of Amazon ECR images in use.
+        public var ecrImageInUseCount: [Inspector2ClientTypes.CoverageNumberFilter]?
+        /// The Amazon ECR image that was last in use.
+        public var ecrImageLastInUseAt: [Inspector2ClientTypes.CoverageDateFilter]?
         /// The Amazon ECR image tags to filter on.
         public var ecrImageTags: [Inspector2ClientTypes.CoverageStringFilter]?
         /// The Amazon ECR repository name to filter on.
@@ -4962,11 +8075,13 @@ extension Inspector2ClientTypes {
         public var lambdaFunctionTags: [Inspector2ClientTypes.CoverageMapFilter]?
         /// Filters Amazon Web Services resources based on whether Amazon Inspector has checked them for vulnerabilities within the specified time range.
         public var lastScannedAt: [Inspector2ClientTypes.CoverageDateFilter]?
+        /// Filter criteria for code repositories based on the ID of the last scanned commit.
+        public var lastScannedCommitId: [Inspector2ClientTypes.CoverageStringFilter]?
         /// An array of Amazon Web Services resource IDs to return coverage statistics for.
         public var resourceId: [Inspector2ClientTypes.CoverageStringFilter]?
         /// An array of Amazon Web Services resource types to return coverage statistics for. The values can be AWS_EC2_INSTANCE, AWS_LAMBDA_FUNCTION, AWS_ECR_CONTAINER_IMAGE, AWS_ECR_REPOSITORY or AWS_ACCOUNT.
         public var resourceType: [Inspector2ClientTypes.CoverageStringFilter]?
-        /// The filter to search for Amazon EC2 instance coverage by scan mode. Valid values are EC2_SSM_AGENT_BASED and EC2_HYBRID.
+        /// The filter to search for Amazon EC2 instance coverage by scan mode. Valid values are EC2_SSM_AGENT_BASED, EC2_AGENTLESS, and EC2_INSPECTOR_AGENT_BASED.
         public var scanMode: [Inspector2ClientTypes.CoverageStringFilter]?
         /// The scan status code to filter on. Valid values are: ValidationException, InternalServerException, ResourceNotFoundException, BadRequestException, and ThrottlingException.
         public var scanStatusCode: [Inspector2ClientTypes.CoverageStringFilter]?
@@ -4977,7 +8092,23 @@ extension Inspector2ClientTypes {
 
         public init(
             accountId: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudContainerImageTags: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudContainerRegistryName: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudContainerRepositoryName: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudProvider: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudProviderAccountId: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudProviderOrgId: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudProviderRegion: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudServerlessFunctionName: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudServerlessFunctionRuntime: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            cloudServerlessFunctionTags: [Inspector2ClientTypes.CoverageMapFilter]? = nil,
+            cloudVmInstanceTags: [Inspector2ClientTypes.CoverageMapFilter]? = nil,
+            codeRepositoryProjectName: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            codeRepositoryProviderType: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
+            codeRepositoryProviderTypeVisibility: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             ec2InstanceTags: [Inspector2ClientTypes.CoverageMapFilter]? = nil,
+            ecrImageInUseCount: [Inspector2ClientTypes.CoverageNumberFilter]? = nil,
+            ecrImageLastInUseAt: [Inspector2ClientTypes.CoverageDateFilter]? = nil,
             ecrImageTags: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             ecrRepositoryName: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             imagePulledAt: [Inspector2ClientTypes.CoverageDateFilter]? = nil,
@@ -4985,16 +8116,32 @@ extension Inspector2ClientTypes {
             lambdaFunctionRuntime: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             lambdaFunctionTags: [Inspector2ClientTypes.CoverageMapFilter]? = nil,
             lastScannedAt: [Inspector2ClientTypes.CoverageDateFilter]? = nil,
+            lastScannedCommitId: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             resourceId: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             resourceType: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             scanMode: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             scanStatusCode: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             scanStatusReason: [Inspector2ClientTypes.CoverageStringFilter]? = nil,
             scanType: [Inspector2ClientTypes.CoverageStringFilter]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
+            self.cloudContainerImageTags = cloudContainerImageTags
+            self.cloudContainerRegistryName = cloudContainerRegistryName
+            self.cloudContainerRepositoryName = cloudContainerRepositoryName
+            self.cloudProvider = cloudProvider
+            self.cloudProviderAccountId = cloudProviderAccountId
+            self.cloudProviderOrgId = cloudProviderOrgId
+            self.cloudProviderRegion = cloudProviderRegion
+            self.cloudServerlessFunctionName = cloudServerlessFunctionName
+            self.cloudServerlessFunctionRuntime = cloudServerlessFunctionRuntime
+            self.cloudServerlessFunctionTags = cloudServerlessFunctionTags
+            self.cloudVmInstanceTags = cloudVmInstanceTags
+            self.codeRepositoryProjectName = codeRepositoryProjectName
+            self.codeRepositoryProviderType = codeRepositoryProviderType
+            self.codeRepositoryProviderTypeVisibility = codeRepositoryProviderTypeVisibility
             self.ec2InstanceTags = ec2InstanceTags
+            self.ecrImageInUseCount = ecrImageInUseCount
+            self.ecrImageLastInUseAt = ecrImageLastInUseAt
             self.ecrImageTags = ecrImageTags
             self.ecrRepositoryName = ecrRepositoryName
             self.imagePulledAt = imagePulledAt
@@ -5002,6 +8149,7 @@ extension Inspector2ClientTypes {
             self.lambdaFunctionRuntime = lambdaFunctionRuntime
             self.lambdaFunctionTags = lambdaFunctionTags
             self.lastScannedAt = lastScannedAt
+            self.lastScannedCommitId = lastScannedCommitId
             self.resourceId = resourceId
             self.resourceType = resourceType
             self.scanMode = scanMode
@@ -5019,6 +8167,12 @@ extension Inspector2ClientTypes {
         case awsEcrContainerImage
         case awsEcrRepository
         case awsLambdaFunction
+        case codeRepository
+        case microsoftComputeVirtualMachines
+        case microsoftContainerRegistryRegistries
+        case microsoftContainerRegistryRegistryContainerImage
+        case microsoftContainerRegistryRegistryContainerRepository
+        case microsoftWebSites
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CoverageResourceType] {
@@ -5026,7 +8180,13 @@ extension Inspector2ClientTypes {
                 .awsEc2Instance,
                 .awsEcrContainerImage,
                 .awsEcrRepository,
-                .awsLambdaFunction
+                .awsLambdaFunction,
+                .codeRepository,
+                .microsoftComputeVirtualMachines,
+                .microsoftContainerRegistryRegistries,
+                .microsoftContainerRegistryRegistryContainerImage,
+                .microsoftContainerRegistryRegistryContainerRepository,
+                .microsoftWebSites
             ]
         }
 
@@ -5041,6 +8201,12 @@ extension Inspector2ClientTypes {
             case .awsEcrContainerImage: return "AWS_ECR_CONTAINER_IMAGE"
             case .awsEcrRepository: return "AWS_ECR_REPOSITORY"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .codeRepository: return "CODE_REPOSITORY"
+            case .microsoftComputeVirtualMachines: return "Microsoft.Compute/virtualMachines"
+            case .microsoftContainerRegistryRegistries: return "Microsoft.ContainerRegistry/registries"
+            case .microsoftContainerRegistryRegistryContainerImage: return "Microsoft.ContainerRegistry/registry/containerImage"
+            case .microsoftContainerRegistryRegistryContainerRepository: return "Microsoft.ContainerRegistry/registry/containerRepository"
+            case .microsoftWebSites: return "Microsoft.Web/sites"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5097,8 +8263,7 @@ extension Inspector2ClientTypes {
             amiId: Swift.String? = nil,
             platform: Inspector2ClientTypes.Ec2Platform? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.amiId = amiId
             self.platform = platform
             self.tags = tags
@@ -5112,15 +8277,22 @@ extension Inspector2ClientTypes {
     public struct EcrContainerImageMetadata: Swift.Sendable {
         /// The date an image was last pulled at.
         public var imagePulledAt: Foundation.Date?
+        /// The number of Amazon ECS tasks or Amazon EKS pods where the Amazon ECR container image is in use.
+        public var inUseCount: Swift.Int?
+        /// The last time an Amazon ECR image was used in an Amazon ECS task or Amazon EKS pod.
+        public var lastInUseAt: Foundation.Date?
         /// Tags associated with the Amazon ECR image metadata.
         public var tags: [Swift.String]?
 
         public init(
             imagePulledAt: Foundation.Date? = nil,
+            inUseCount: Swift.Int? = nil,
+            lastInUseAt: Foundation.Date? = nil,
             tags: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.imagePulledAt = imagePulledAt
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
             self.tags = tags
         }
     }
@@ -5170,8 +8342,7 @@ extension Inspector2ClientTypes {
         public init(
             name: Swift.String? = nil,
             scanFrequency: Inspector2ClientTypes.EcrScanFrequency? = nil
-        )
-        {
+        ) {
             self.name = name
             self.scanFrequency = scanFrequency
         }
@@ -5196,8 +8367,7 @@ extension Inspector2ClientTypes {
             functionTags: [Swift.String: Swift.String]? = nil,
             layers: [Swift.String]? = nil,
             runtime: Inspector2ClientTypes.Runtime? = nil
-        )
-        {
+        ) {
             self.functionName = functionName
             self.functionTags = functionTags
             self.layers = layers
@@ -5208,8 +8378,98 @@ extension Inspector2ClientTypes {
 
 extension Inspector2ClientTypes {
 
+    /// Contains metadata about a serverless function associated with a covered resource.
+    public struct ServerlessFunctionMetadata: Swift.Sendable {
+        /// The tags associated with the serverless function.
+        public var functionTags: [Swift.String: Swift.String]?
+        /// The runtime of the serverless function.
+        public var runtime: Swift.String?
+        /// The name of the serverless function.
+        public var serverlessFunctionName: Swift.String?
+
+        public init(
+            functionTags: [Swift.String: Swift.String]? = nil,
+            runtime: Swift.String? = nil,
+            serverlessFunctionName: Swift.String? = nil
+        ) {
+            self.functionTags = functionTags
+            self.runtime = runtime
+            self.serverlessFunctionName = serverlessFunctionName
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum VmPlatform: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case linux
+        case unknown
+        case windows
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VmPlatform] {
+            return [
+                .linux,
+                .unknown,
+                .windows
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .linux: return "LINUX"
+            case .unknown: return "UNKNOWN"
+            case .windows: return "WINDOWS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains metadata about a virtual machine (VM) instance associated with a covered resource.
+    public struct VmInstanceMetadata: Swift.Sendable {
+        /// The inventory hash of the VM instance.
+        public var inventoryHash: Swift.String?
+        /// The platform of the VM instance.
+        public var platform: Inspector2ClientTypes.VmPlatform?
+        /// The tags associated with the VM instance.
+        public var tags: [Swift.String: Swift.String]?
+        /// The image reference of the VM instance.
+        public var vmImageReference: Swift.String?
+
+        public init(
+            inventoryHash: Swift.String? = nil,
+            platform: Inspector2ClientTypes.VmPlatform? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            vmImageReference: Swift.String? = nil
+        ) {
+            self.inventoryHash = inventoryHash
+            self.platform = platform
+            self.tags = tags
+            self.vmImageReference = vmImageReference
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
     /// An object that contains details about the metadata for an Amazon ECR resource.
     public struct ResourceScanMetadata: Swift.Sendable {
+        /// Contains metadata about scan coverage for a code repository resource.
+        public var codeRepository: Inspector2ClientTypes.CodeRepositoryMetadata?
+        /// The container image metadata associated with a covered resource.
+        public var containerImage: Inspector2ClientTypes.ContainerImageMetadata?
+        /// The container registry metadata associated with a covered resource.
+        public var containerRegistry: Inspector2ClientTypes.ContainerRegistryMetadata?
+        /// The container repository metadata associated with a covered resource.
+        public var containerRepository: Inspector2ClientTypes.ContainerRepositoryMetadata?
         /// An object that contains metadata details for an Amazon EC2 instance.
         public var ec2: Inspector2ClientTypes.Ec2Metadata?
         /// An object that contains details about the container metadata for an Amazon ECR image.
@@ -5218,18 +8478,33 @@ extension Inspector2ClientTypes {
         public var ecrRepository: Inspector2ClientTypes.EcrRepositoryMetadata?
         /// An object that contains metadata details for an Amazon Web Services Lambda function.
         public var lambdaFunction: Inspector2ClientTypes.LambdaFunctionMetadata?
+        /// The serverless function metadata associated with a covered resource.
+        public var serverlessFunction: Inspector2ClientTypes.ServerlessFunctionMetadata?
+        /// The VM instance metadata associated with a covered resource.
+        public var vmInstance: Inspector2ClientTypes.VmInstanceMetadata?
 
         public init(
+            codeRepository: Inspector2ClientTypes.CodeRepositoryMetadata? = nil,
+            containerImage: Inspector2ClientTypes.ContainerImageMetadata? = nil,
+            containerRegistry: Inspector2ClientTypes.ContainerRegistryMetadata? = nil,
+            containerRepository: Inspector2ClientTypes.ContainerRepositoryMetadata? = nil,
             ec2: Inspector2ClientTypes.Ec2Metadata? = nil,
             ecrImage: Inspector2ClientTypes.EcrContainerImageMetadata? = nil,
             ecrRepository: Inspector2ClientTypes.EcrRepositoryMetadata? = nil,
-            lambdaFunction: Inspector2ClientTypes.LambdaFunctionMetadata? = nil
-        )
-        {
+            lambdaFunction: Inspector2ClientTypes.LambdaFunctionMetadata? = nil,
+            serverlessFunction: Inspector2ClientTypes.ServerlessFunctionMetadata? = nil,
+            vmInstance: Inspector2ClientTypes.VmInstanceMetadata? = nil
+        ) {
+            self.codeRepository = codeRepository
+            self.containerImage = containerImage
+            self.containerRegistry = containerRegistry
+            self.containerRepository = containerRepository
             self.ec2 = ec2
             self.ecrImage = ecrImage
             self.ecrRepository = ecrRepository
             self.lambdaFunction = lambdaFunction
+            self.serverlessFunction = serverlessFunction
+            self.vmInstance = vmInstance
         }
     }
 }
@@ -5238,13 +8513,17 @@ extension Inspector2ClientTypes {
 
     public enum ScanMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ec2Agentless
+        case ec2InspectorAgentBased
         case ec2SsmAgentBased
+        case vmInspectorAgentBased
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ScanMode] {
             return [
                 .ec2Agentless,
-                .ec2SsmAgentBased
+                .ec2InspectorAgentBased,
+                .ec2SsmAgentBased,
+                .vmInspectorAgentBased
             ]
         }
 
@@ -5256,161 +8535,11 @@ extension Inspector2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .ec2Agentless: return "EC2_AGENTLESS"
+            case .ec2InspectorAgentBased: return "EC2_INSPECTOR_AGENT_BASED"
             case .ec2SsmAgentBased: return "EC2_SSM_AGENT_BASED"
+            case .vmInspectorAgentBased: return "VM_INSPECTOR_AGENT_BASED"
             case let .sdkUnknown(s): return s
             }
-        }
-    }
-}
-
-extension Inspector2ClientTypes {
-
-    public enum ScanStatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case accessDenied
-        case agentlessInstanceCollectionTimeLimitExceeded
-        case agentlessInstanceStorageLimitExceeded
-        case deepInspectionCollectionTimeLimitExceeded
-        case deepInspectionDailySsmInventoryLimitExceeded
-        case deepInspectionNoInventory
-        case deepInspectionPackageCollectionLimitExceeded
-        case ec2InstanceStopped
-        case excludedByTag
-        case imageSizeExceeded
-        case internalError
-        case noInventory
-        case noResourcesFound
-        case pendingDisable
-        case pendingInitialScan
-        case resourceTerminated
-        case scanEligibilityExpired
-        case scanFrequencyManual
-        case scanFrequencyScanOnPush
-        case staleInventory
-        case successful
-        case unmanagedEc2Instance
-        case unsupportedConfigFile
-        case unsupportedMediaType
-        case unsupportedOs
-        case unsupportedRuntime
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ScanStatusReason] {
-            return [
-                .accessDenied,
-                .agentlessInstanceCollectionTimeLimitExceeded,
-                .agentlessInstanceStorageLimitExceeded,
-                .deepInspectionCollectionTimeLimitExceeded,
-                .deepInspectionDailySsmInventoryLimitExceeded,
-                .deepInspectionNoInventory,
-                .deepInspectionPackageCollectionLimitExceeded,
-                .ec2InstanceStopped,
-                .excludedByTag,
-                .imageSizeExceeded,
-                .internalError,
-                .noInventory,
-                .noResourcesFound,
-                .pendingDisable,
-                .pendingInitialScan,
-                .resourceTerminated,
-                .scanEligibilityExpired,
-                .scanFrequencyManual,
-                .scanFrequencyScanOnPush,
-                .staleInventory,
-                .successful,
-                .unmanagedEc2Instance,
-                .unsupportedConfigFile,
-                .unsupportedMediaType,
-                .unsupportedOs,
-                .unsupportedRuntime
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .accessDenied: return "ACCESS_DENIED"
-            case .agentlessInstanceCollectionTimeLimitExceeded: return "AGENTLESS_INSTANCE_COLLECTION_TIME_LIMIT_EXCEEDED"
-            case .agentlessInstanceStorageLimitExceeded: return "AGENTLESS_INSTANCE_STORAGE_LIMIT_EXCEEDED"
-            case .deepInspectionCollectionTimeLimitExceeded: return "DEEP_INSPECTION_COLLECTION_TIME_LIMIT_EXCEEDED"
-            case .deepInspectionDailySsmInventoryLimitExceeded: return "DEEP_INSPECTION_DAILY_SSM_INVENTORY_LIMIT_EXCEEDED"
-            case .deepInspectionNoInventory: return "DEEP_INSPECTION_NO_INVENTORY"
-            case .deepInspectionPackageCollectionLimitExceeded: return "DEEP_INSPECTION_PACKAGE_COLLECTION_LIMIT_EXCEEDED"
-            case .ec2InstanceStopped: return "EC2_INSTANCE_STOPPED"
-            case .excludedByTag: return "EXCLUDED_BY_TAG"
-            case .imageSizeExceeded: return "IMAGE_SIZE_EXCEEDED"
-            case .internalError: return "INTERNAL_ERROR"
-            case .noInventory: return "NO_INVENTORY"
-            case .noResourcesFound: return "NO_RESOURCES_FOUND"
-            case .pendingDisable: return "PENDING_DISABLE"
-            case .pendingInitialScan: return "PENDING_INITIAL_SCAN"
-            case .resourceTerminated: return "RESOURCE_TERMINATED"
-            case .scanEligibilityExpired: return "SCAN_ELIGIBILITY_EXPIRED"
-            case .scanFrequencyManual: return "SCAN_FREQUENCY_MANUAL"
-            case .scanFrequencyScanOnPush: return "SCAN_FREQUENCY_SCAN_ON_PUSH"
-            case .staleInventory: return "STALE_INVENTORY"
-            case .successful: return "SUCCESSFUL"
-            case .unmanagedEc2Instance: return "UNMANAGED_EC2_INSTANCE"
-            case .unsupportedConfigFile: return "UNSUPPORTED_CONFIG_FILE"
-            case .unsupportedMediaType: return "UNSUPPORTED_MEDIA_TYPE"
-            case .unsupportedOs: return "UNSUPPORTED_OS"
-            case .unsupportedRuntime: return "UNSUPPORTED_RUNTIME"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension Inspector2ClientTypes {
-
-    public enum ScanStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case active
-        case inactive
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ScanStatusCode] {
-            return [
-                .active,
-                .inactive
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .active: return "ACTIVE"
-            case .inactive: return "INACTIVE"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension Inspector2ClientTypes {
-
-    /// The status of the scan.
-    public struct ScanStatus: Swift.Sendable {
-        /// The scan status. Possible return values and descriptions are: PENDING_INITIAL_SCAN - This resource has been identified for scanning, results will be available soon. ACCESS_DENIED - Resource access policy restricting Amazon Inspector access. Please update the IAM policy. INTERNAL_ERROR - Amazon Inspector has encountered an internal error for this resource. Amazon Inspector service will automatically resolve the issue and resume the scanning. No action required from the user. UNMANAGED_EC2_INSTANCE - The EC2 instance is not managed by SSM, please use the following SSM automation to remediate the issue: [https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-troubleshoot-managed-instance.html](https://docs.aws.amazon.com/systems-manager-automation-runbooks/latest/userguide/automation-awssupport-troubleshoot-managed-instance.html). Once the instance becomes managed by SSM, Inspector will automatically begin scanning this instance. UNSUPPORTED_OS - Amazon Inspector does not support this OS, architecture, or image manifest type at this time. To see a complete list of supported operating systems see: [https://docs.aws.amazon.com/inspector/latest/user/supported.html](https://docs.aws.amazon.com/inspector/latest/user/supported.html). SCAN_ELIGIBILITY_EXPIRED - The configured scan duration has lapsed for this image. RESOURCE_TERMINATED - This resource has been terminated. The findings and coverage associated with this resource are in the process of being cleaned up. SUCCESSFUL - The scan was successful. NO_RESOURCES_FOUND - Reserved for future use. IMAGE_SIZE_EXCEEDED - Reserved for future use. SCAN_FREQUENCY_MANUAL - This image will not be covered by Amazon Inspector due to the repository scan frequency configuration. SCAN_FREQUENCY_SCAN_ON_PUSH - This image will be scanned one time and will not new findings because of the scan frequency configuration. EC2_INSTANCE_STOPPED - This EC2 instance is in a stopped state, therefore, Amazon Inspector will pause scanning. The existing findings will continue to exist until the instance is terminated. Once the instance is re-started, Inspector will automatically start scanning the instance again. Please note that you will not be charged for this instance while it’s in a stopped state. PENDING_DISABLE - This resource is pending cleanup during disablement. The customer will not be billed while a resource is in the pending disable status. NO INVENTORY - Amazon Inspector couldn’t find software application inventory to scan for vulnerabilities. This might be caused due to required Amazon Inspector associations being deleted or failing to run on your resource. Please verify the status of InspectorInventoryCollection-do-not-delete association in the SSM console for the resource. Additionally, you can verify the instance’s inventory in the SSM Fleet Manager console. STALE_INVENTORY - Amazon Inspector wasn’t able to collect an updated software application inventory in the last 7 days. Please confirm the required Amazon Inspector associations still exist and you can still see an updated inventory in the SSM console. EXCLUDED_BY_TAG - This resource was not scanned because it has been excluded by a tag. UNSUPPORTED_RUNTIME - The function was not scanned because it has an unsupported runtime. To see a complete list of supported runtimes see: [https://docs.aws.amazon.com/inspector/latest/user/supported.html](https://docs.aws.amazon.com/inspector/latest/user/supported.html). UNSUPPORTED_MEDIA_TYPE - The ECR image has an unsupported media type. UNSUPPORTED_CONFIG_FILE - Reserved for future use. DEEP_INSPECTION_PACKAGE_COLLECTION_LIMIT_EXCEEDED - The instance has exceeded the 5000 package limit for Amazon Inspector Deep inspection. To resume Deep inspection for this instance you can try to adjust the custom paths associated with the account. DEEP_INSPECTION_DAILY_SSM_INVENTORY_LIMIT_EXCEEDED - The SSM agent couldn't send inventory to Amazon Inspector because the SSM quota for Inventory data collected per instance per day has already been reached for this instance. DEEP_INSPECTION_COLLECTION_TIME_LIMIT_EXCEEDED - Amazon Inspector failed to extract the package inventory because the package collection time exceeding the maximum threshold of 15 minutes. DEEP_INSPECTION_NO_INVENTORY The Amazon Inspector plugin hasn't yet been able to collect an inventory of packages for this instance. This is usually the result of a pending scan, however, if this status persists after 6 hours, use SSM to ensure that the required Amazon Inspector associations exist and are running for the instance.
-        /// This member is required.
-        public var reason: Inspector2ClientTypes.ScanStatusReason?
-        /// The status code of the scan.
-        /// This member is required.
-        public var statusCode: Inspector2ClientTypes.ScanStatusCode?
-
-        public init(
-            reason: Inspector2ClientTypes.ScanStatusReason? = nil,
-            statusCode: Inspector2ClientTypes.ScanStatusCode? = nil
-        )
-        {
-            self.reason = reason
-            self.statusCode = statusCode
         }
     }
 }
@@ -5420,7 +8549,7 @@ extension Inspector2ClientTypes {
     public enum ScanType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case code
         case network
-        case package
+        case `package`
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ScanType] {
@@ -5456,6 +8585,16 @@ extension Inspector2ClientTypes {
         public var accountId: Swift.String?
         /// The date and time the resource was last checked for vulnerabilities.
         public var lastScannedAt: Foundation.Date?
+        /// The cloud provider of the covered resource.
+        public var provider: Inspector2ClientTypes.Provider?
+        /// The cloud provider account ID of the covered resource.
+        public var providerAccountId: Swift.String?
+        /// The cloud provider organization ID of the covered resource.
+        public var providerOrgId: Swift.String?
+        /// The cloud provider partition of the covered resource.
+        public var providerPartition: Swift.String?
+        /// The cloud provider region of the covered resource.
+        public var providerRegion: Swift.String?
         /// The ID of the covered resource.
         /// This member is required.
         public var resourceId: Swift.String?
@@ -5475,16 +8614,25 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             lastScannedAt: Foundation.Date? = nil,
+            provider: Inspector2ClientTypes.Provider? = nil,
+            providerAccountId: Swift.String? = nil,
+            providerOrgId: Swift.String? = nil,
+            providerPartition: Swift.String? = nil,
+            providerRegion: Swift.String? = nil,
             resourceId: Swift.String? = nil,
             resourceMetadata: Inspector2ClientTypes.ResourceScanMetadata? = nil,
             resourceType: Inspector2ClientTypes.CoverageResourceType? = nil,
             scanMode: Inspector2ClientTypes.ScanMode? = nil,
             scanStatus: Inspector2ClientTypes.ScanStatus? = nil,
             scanType: Inspector2ClientTypes.ScanType? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.lastScannedAt = lastScannedAt
+            self.provider = provider
+            self.providerAccountId = providerAccountId
+            self.providerOrgId = providerOrgId
+            self.providerPartition = providerPartition
+            self.providerRegion = providerRegion
             self.resourceId = resourceId
             self.resourceMetadata = resourceMetadata
             self.resourceType = resourceType
@@ -5509,8 +8657,7 @@ extension Inspector2ClientTypes {
         public init(
             accountIds: [Swift.String]? = nil,
             targetResourceTags: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.accountIds = accountIds
             self.targetResourceTags = targetResourceTags
         }
@@ -5539,8 +8686,7 @@ public struct CreateCisScanConfigurationInput: Swift.Sendable {
         securityLevel: Inspector2ClientTypes.CisSecurityLevel? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targets: Inspector2ClientTypes.CreateCisTargets? = nil
-    )
-    {
+    ) {
         self.scanName = scanName
         self.schedule = schedule
         self.securityLevel = securityLevel
@@ -5555,39 +8701,193 @@ public struct CreateCisScanConfigurationOutput: Swift.Sendable {
 
     public init(
         scanConfigurationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanConfigurationArn = scanConfigurationArn
     }
 }
 
-/// You have exceeded your service quota. To perform the requested action, remove some of the relevant resources, or use Service Quotas to request a service quota increase.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension Inspector2ClientTypes {
 
-    public struct Properties {
+    /// Contains details required to create an integration with a self-managed GitLab instance.
+    public struct CreateGitLabSelfManagedIntegrationDetail: Swift.Sendable {
+        /// The personal access token used to authenticate with the self-managed GitLab instance.
         /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// The ID of the resource that exceeds a service quota.
+        public var accessToken: Swift.String?
+        /// The URL of the self-managed GitLab instance.
         /// This member is required.
-        public internal(set) var resourceId: Swift.String? = nil
+        public var instanceUrl: Swift.String?
+
+        public init(
+            accessToken: Swift.String? = nil,
+            instanceUrl: Swift.String? = nil
+        ) {
+            self.accessToken = accessToken
+            self.instanceUrl = instanceUrl
+        }
     }
+}
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+extension Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateGitLabSelfManagedIntegrationDetail(accessToken: \"CONTENT_REDACTED\", instanceUrl: \"CONTENT_REDACTED\")"}
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details required to create a code security integration with a specific repository provider.
+    public enum CreateIntegrationDetail: Swift.Sendable {
+        /// Details specific to creating an integration with a self-managed GitLab instance.
+        case gitlabselfmanaged(Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateCodeSecurityIntegrationInput: Swift.Sendable {
+    /// The integration details specific to the repository provider type.
+    public var details: Inspector2ClientTypes.CreateIntegrationDetail?
+    /// The name of the code security integration.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to apply to the code security integration.
+    public var tags: [Swift.String: Swift.String]?
+    /// The type of repository provider for the integration.
+    /// This member is required.
+    public var type: Inspector2ClientTypes.IntegrationType?
 
     public init(
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.resourceId = resourceId
+        details: Inspector2ClientTypes.CreateIntegrationDetail? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        type: Inspector2ClientTypes.IntegrationType? = nil
+    ) {
+        self.details = details
+        self.name = name
+        self.tags = tags
+        self.type = type
+    }
+}
+
+public struct CreateCodeSecurityIntegrationOutput: Swift.Sendable {
+    /// The URL used to authorize the integration with the repository provider.
+    public var authorizationUrl: Swift.String?
+    /// The Amazon Resource Name (ARN) of the created code security integration.
+    /// This member is required.
+    public var integrationArn: Swift.String?
+    /// The current status of the code security integration.
+    /// This member is required.
+    public var status: Inspector2ClientTypes.IntegrationStatus?
+
+    public init(
+        authorizationUrl: Swift.String? = nil,
+        integrationArn: Swift.String? = nil,
+        status: Inspector2ClientTypes.IntegrationStatus? = nil
+    ) {
+        self.authorizationUrl = authorizationUrl
+        self.integrationArn = integrationArn
+        self.status = status
+    }
+}
+
+extension CreateCodeSecurityIntegrationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateCodeSecurityIntegrationOutput(integrationArn: \(Swift.String(describing: integrationArn)), status: \(Swift.String(describing: status)), authorizationUrl: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateCodeSecurityScanConfigurationInput: Swift.Sendable {
+    /// The configuration settings for the code security scan.
+    /// This member is required.
+    public var configuration: Inspector2ClientTypes.CodeSecurityScanConfiguration?
+    /// The security level for the scan configuration.
+    /// This member is required.
+    public var level: Inspector2ClientTypes.ConfigurationLevel?
+    /// The name of the scan configuration.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The scope settings that define which repositories will be scanned. Include this parameter to create a default scan configuration. Otherwise Amazon Inspector creates a general scan configuration. A default scan configuration automatically applies to all existing and future projects imported into Amazon Inspector. Use the BatchAssociateCodeSecurityScanConfiguration operation to associate a general scan configuration with projects.
+    public var scopeSettings: Inspector2ClientTypes.ScopeSettings?
+    /// The tags to apply to the scan configuration.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        configuration: Inspector2ClientTypes.CodeSecurityScanConfiguration? = nil,
+        level: Inspector2ClientTypes.ConfigurationLevel? = nil,
+        name: Swift.String? = nil,
+        scopeSettings: Inspector2ClientTypes.ScopeSettings? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.configuration = configuration
+        self.level = level
+        self.name = name
+        self.scopeSettings = scopeSettings
+        self.tags = tags
+    }
+}
+
+public struct CreateCodeSecurityScanConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the created scan configuration.
+    /// This member is required.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The provider-specific configuration details for creating a connector.
+    public enum ProviderDetailCreate: Swift.Sendable {
+        /// The Azure-specific details for creating a connector.
+        case azure(Inspector2ClientTypes.AzureProviderDetailCreate)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateConnectorInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure that the operation completes no more than one time. If this token matches a previous request, the service ignores the request but does not return an error.
+    public var clientToken: Swift.String?
+    /// A description of the connector.
+    public var description: Swift.String?
+    /// The name of the connector.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The cloud provider for the connector.
+    /// This member is required.
+    public var provider: Inspector2ClientTypes.ConnectorCloudProvider?
+    /// The provider-specific configuration details for the connector.
+    /// This member is required.
+    public var providerDetail: Inspector2ClientTypes.ProviderDetailCreate?
+    /// The tags to apply to the connector.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        provider: Inspector2ClientTypes.ConnectorCloudProvider? = nil,
+        providerDetail: Inspector2ClientTypes.ProviderDetailCreate? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.name = name
+        self.provider = provider
+        self.providerDetail = providerDetail
+        self.tags = tags
+    }
+}
+
+public struct CreateConnectorOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the created connector.
+    /// This member is required.
+    public var connectorArn: Swift.String?
+
+    public init(
+        connectorArn: Swift.String? = nil
+    ) {
+        self.connectorArn = connectorArn
     }
 }
 
@@ -5622,46 +8922,6 @@ extension Inspector2ClientTypes {
 
 extension Inspector2ClientTypes {
 
-    /// Contains details on the time range used to filter findings.
-    public struct DateFilter: Swift.Sendable {
-        /// A timestamp representing the end of the time period filtered on.
-        public var endInclusive: Foundation.Date?
-        /// A timestamp representing the start of the time period filtered on.
-        public var startInclusive: Foundation.Date?
-
-        public init(
-            endInclusive: Foundation.Date? = nil,
-            startInclusive: Foundation.Date? = nil
-        )
-        {
-            self.endInclusive = endInclusive
-            self.startInclusive = startInclusive
-        }
-    }
-}
-
-extension Inspector2ClientTypes {
-
-    /// An object that describes the details of a number filter.
-    public struct NumberFilter: Swift.Sendable {
-        /// The lowest number to be included in the filter.
-        public var lowerInclusive: Swift.Double?
-        /// The highest number to be included in the filter.
-        public var upperInclusive: Swift.Double?
-
-        public init(
-            lowerInclusive: Swift.Double? = nil,
-            upperInclusive: Swift.Double? = nil
-        )
-        {
-            self.lowerInclusive = lowerInclusive
-            self.upperInclusive = upperInclusive
-        }
-    }
-}
-
-extension Inspector2ClientTypes {
-
     /// An object that describes the details of a port range filter.
     public struct PortRangeFilter: Swift.Sendable {
         /// The port number the port range begins at.
@@ -5672,8 +8932,7 @@ extension Inspector2ClientTypes {
         public init(
             beginInclusive: Swift.Int? = nil,
             endInclusive: Swift.Int? = nil
-        )
-        {
+        ) {
             self.beginInclusive = beginInclusive
             self.endInclusive = endInclusive
         }
@@ -5688,6 +8947,8 @@ extension Inspector2ClientTypes {
         public var architecture: Inspector2ClientTypes.StringFilter?
         /// An object that contains details on the package epoch to filter on.
         public var epoch: Inspector2ClientTypes.NumberFilter?
+        /// An object that contains details on the package file path to filter on.
+        public var filePath: Inspector2ClientTypes.StringFilter?
         /// An object that contains details on the name of the package to filter on.
         public var name: Inspector2ClientTypes.StringFilter?
         /// An object that contains details on the package release to filter on.
@@ -5702,15 +8963,16 @@ extension Inspector2ClientTypes {
         public init(
             architecture: Inspector2ClientTypes.StringFilter? = nil,
             epoch: Inspector2ClientTypes.NumberFilter? = nil,
+            filePath: Inspector2ClientTypes.StringFilter? = nil,
             name: Inspector2ClientTypes.StringFilter? = nil,
             release: Inspector2ClientTypes.StringFilter? = nil,
             sourceLambdaLayerArn: Inspector2ClientTypes.StringFilter? = nil,
             sourceLayerHash: Inspector2ClientTypes.StringFilter? = nil,
             version: Inspector2ClientTypes.StringFilter? = nil
-        )
-        {
+        ) {
             self.architecture = architecture
             self.epoch = epoch
+            self.filePath = filePath
             self.name = name
             self.release = release
             self.sourceLambdaLayerArn = sourceLambdaLayerArn
@@ -5726,6 +8988,48 @@ extension Inspector2ClientTypes {
     public struct FilterCriteria: Swift.Sendable {
         /// Details of the Amazon Web Services account IDs used to filter findings.
         public var awsAccountId: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the architecture of a container image.
+        public var cloudImageArchitecture: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the digest of a container image.
+        public var cloudImageDigest: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the in-use count of a container image.
+        public var cloudImageInUseCount: [Inspector2ClientTypes.NumberFilter]?
+        /// Filter criteria for the last time a container image was in use.
+        public var cloudImageLastInUseAt: [Inspector2ClientTypes.DateFilter]?
+        /// Filter criteria for when a container image was pushed.
+        public var cloudImagePushedAt: [Inspector2ClientTypes.DateFilter]?
+        /// Filter criteria for the registry of a container image.
+        public var cloudImageRegistry: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the repository name of a container image.
+        public var cloudImageRepositoryName: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the tags of a container image.
+        public var cloudImageTags: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the cloud provider.
+        public var cloudProvider: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the cloud provider account ID.
+        public var cloudProviderAccountId: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the cloud provider organization ID.
+        public var cloudProviderOrgId: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the cloud provider region.
+        public var cloudProviderRegion: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the execution role of a serverless function.
+        public var cloudServerlessFunctionExecutionRole: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for when a serverless function was last modified.
+        public var cloudServerlessFunctionLastModifiedAt: [Inspector2ClientTypes.DateFilter]?
+        /// Filter criteria for the name of a serverless function.
+        public var cloudServerlessFunctionName: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the runtime of a serverless function.
+        public var cloudServerlessFunctionRuntime: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the image reference of a VM instance.
+        public var cloudVmImageReference: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the network ID of a VM instance.
+        public var cloudVmNetworkId: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for the subnet IDs of a VM instance.
+        public var cloudVmSubnetIds: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for findings based on the project name in a code repository.
+        public var codeRepositoryProjectName: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria for findings based on the repository provider type (such as GitHub, GitLab, etc.).
+        public var codeRepositoryProviderType: [Inspector2ClientTypes.StringFilter]?
         /// The name of the detector used to identify a code vulnerability in a Lambda function used to filter findings.
         public var codeVulnerabilityDetectorName: [Inspector2ClientTypes.StringFilter]?
         /// The detector type tag associated with the vulnerability used to filter findings. Detector tags group related vulnerabilities by common themes or tactics. For a list of available tags by programming language, see [Java tags](https://docs.aws.amazon.com/codeguru/detector-library/java/tags/), or [Python tags](https://docs.aws.amazon.com/codeguru/detector-library/python/tags/).
@@ -5746,6 +9050,10 @@ extension Inspector2ClientTypes {
         public var ecrImageArchitecture: [Inspector2ClientTypes.StringFilter]?
         /// Details of the Amazon ECR image hashes used to filter findings.
         public var ecrImageHash: [Inspector2ClientTypes.StringFilter]?
+        /// Filter criteria indicating when details for an Amazon ECR image include when an Amazon ECR image is in use.
+        public var ecrImageInUseCount: [Inspector2ClientTypes.NumberFilter]?
+        /// Filter criteria indicating when an Amazon ECR image was last used in an Amazon ECS cluster task or Amazon EKS cluster pod.
+        public var ecrImageLastInUseAt: [Inspector2ClientTypes.DateFilter]?
         /// Details on the Amazon ECR image push date and time used to filter findings.
         public var ecrImagePushedAt: [Inspector2ClientTypes.DateFilter]?
         /// Details on the Amazon ECR registry used to filter findings.
@@ -5811,6 +9119,27 @@ extension Inspector2ClientTypes {
 
         public init(
             awsAccountId: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudImageArchitecture: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudImageDigest: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudImageInUseCount: [Inspector2ClientTypes.NumberFilter]? = nil,
+            cloudImageLastInUseAt: [Inspector2ClientTypes.DateFilter]? = nil,
+            cloudImagePushedAt: [Inspector2ClientTypes.DateFilter]? = nil,
+            cloudImageRegistry: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudImageRepositoryName: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudImageTags: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProvider: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviderAccountId: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviderOrgId: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudProviderRegion: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudServerlessFunctionExecutionRole: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudServerlessFunctionLastModifiedAt: [Inspector2ClientTypes.DateFilter]? = nil,
+            cloudServerlessFunctionName: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudServerlessFunctionRuntime: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudVmImageReference: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudVmNetworkId: [Inspector2ClientTypes.StringFilter]? = nil,
+            cloudVmSubnetIds: [Inspector2ClientTypes.StringFilter]? = nil,
+            codeRepositoryProjectName: [Inspector2ClientTypes.StringFilter]? = nil,
+            codeRepositoryProviderType: [Inspector2ClientTypes.StringFilter]? = nil,
             codeVulnerabilityDetectorName: [Inspector2ClientTypes.StringFilter]? = nil,
             codeVulnerabilityDetectorTags: [Inspector2ClientTypes.StringFilter]? = nil,
             codeVulnerabilityFilePath: [Inspector2ClientTypes.StringFilter]? = nil,
@@ -5821,6 +9150,8 @@ extension Inspector2ClientTypes {
             ec2InstanceVpcId: [Inspector2ClientTypes.StringFilter]? = nil,
             ecrImageArchitecture: [Inspector2ClientTypes.StringFilter]? = nil,
             ecrImageHash: [Inspector2ClientTypes.StringFilter]? = nil,
+            ecrImageInUseCount: [Inspector2ClientTypes.NumberFilter]? = nil,
+            ecrImageLastInUseAt: [Inspector2ClientTypes.DateFilter]? = nil,
             ecrImagePushedAt: [Inspector2ClientTypes.DateFilter]? = nil,
             ecrImageRegistry: [Inspector2ClientTypes.StringFilter]? = nil,
             ecrImageRepositoryName: [Inspector2ClientTypes.StringFilter]? = nil,
@@ -5852,9 +9183,29 @@ extension Inspector2ClientTypes {
             vulnerabilityId: [Inspector2ClientTypes.StringFilter]? = nil,
             vulnerabilitySource: [Inspector2ClientTypes.StringFilter]? = nil,
             vulnerablePackages: [Inspector2ClientTypes.PackageFilter]? = nil
-        )
-        {
+        ) {
             self.awsAccountId = awsAccountId
+            self.cloudImageArchitecture = cloudImageArchitecture
+            self.cloudImageDigest = cloudImageDigest
+            self.cloudImageInUseCount = cloudImageInUseCount
+            self.cloudImageLastInUseAt = cloudImageLastInUseAt
+            self.cloudImagePushedAt = cloudImagePushedAt
+            self.cloudImageRegistry = cloudImageRegistry
+            self.cloudImageRepositoryName = cloudImageRepositoryName
+            self.cloudImageTags = cloudImageTags
+            self.cloudProvider = cloudProvider
+            self.cloudProviderAccountId = cloudProviderAccountId
+            self.cloudProviderOrgId = cloudProviderOrgId
+            self.cloudProviderRegion = cloudProviderRegion
+            self.cloudServerlessFunctionExecutionRole = cloudServerlessFunctionExecutionRole
+            self.cloudServerlessFunctionLastModifiedAt = cloudServerlessFunctionLastModifiedAt
+            self.cloudServerlessFunctionName = cloudServerlessFunctionName
+            self.cloudServerlessFunctionRuntime = cloudServerlessFunctionRuntime
+            self.cloudVmImageReference = cloudVmImageReference
+            self.cloudVmNetworkId = cloudVmNetworkId
+            self.cloudVmSubnetIds = cloudVmSubnetIds
+            self.codeRepositoryProjectName = codeRepositoryProjectName
+            self.codeRepositoryProviderType = codeRepositoryProviderType
             self.codeVulnerabilityDetectorName = codeVulnerabilityDetectorName
             self.codeVulnerabilityDetectorTags = codeVulnerabilityDetectorTags
             self.codeVulnerabilityFilePath = codeVulnerabilityFilePath
@@ -5865,6 +9216,8 @@ extension Inspector2ClientTypes {
             self.ec2InstanceVpcId = ec2InstanceVpcId
             self.ecrImageArchitecture = ecrImageArchitecture
             self.ecrImageHash = ecrImageHash
+            self.ecrImageInUseCount = ecrImageInUseCount
+            self.ecrImageLastInUseAt = ecrImageLastInUseAt
             self.ecrImagePushedAt = ecrImagePushedAt
             self.ecrImageRegistry = ecrImageRegistry
             self.ecrImageRepositoryName = ecrImageRepositoryName
@@ -5924,8 +9277,7 @@ public struct CreateFilterInput: Swift.Sendable {
         name: Swift.String? = nil,
         reason: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.action = action
         self.description = description
         self.filterCriteria = filterCriteria
@@ -5942,8 +9294,7 @@ public struct CreateFilterOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -5994,8 +9345,7 @@ extension Inspector2ClientTypes {
             bucketName: Swift.String? = nil,
             keyPrefix: Swift.String? = nil,
             kmsKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.keyPrefix = keyPrefix
             self.kmsKeyArn = kmsKeyArn
@@ -6017,8 +9367,7 @@ public struct CreateFindingsReportInput: Swift.Sendable {
         filterCriteria: Inspector2ClientTypes.FilterCriteria? = nil,
         reportFormat: Inspector2ClientTypes.ReportFormat? = nil,
         s3Destination: Inspector2ClientTypes.Destination? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.reportFormat = reportFormat
         self.s3Destination = s3Destination
@@ -6031,8 +9380,7 @@ public struct CreateFindingsReportOutput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -6109,8 +9457,7 @@ extension Inspector2ClientTypes {
         public init(
             comparison: Inspector2ClientTypes.ResourceStringComparison? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.value = value
         }
@@ -6160,8 +9507,7 @@ extension Inspector2ClientTypes {
             comparison: Inspector2ClientTypes.ResourceMapComparison? = nil,
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparison = comparison
             self.key = key
             self.value = value
@@ -6175,6 +9521,28 @@ extension Inspector2ClientTypes {
     public struct ResourceFilterCriteria: Swift.Sendable {
         /// The account IDs used as resource filter criteria.
         public var accountId: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud container image tags used as resource filter criteria.
+        public var cloudContainerImageTags: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud container registry names used as resource filter criteria.
+        public var cloudContainerRegistryName: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud container repository names used as resource filter criteria.
+        public var cloudContainerRepositoryName: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud providers used as resource filter criteria.
+        public var cloudProvider: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud provider account IDs used as resource filter criteria.
+        public var cloudProviderAccountId: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud provider organization IDs used as resource filter criteria.
+        public var cloudProviderOrgId: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud provider regions used as resource filter criteria.
+        public var cloudProviderRegion: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud serverless function names used as resource filter criteria.
+        public var cloudServerlessFunctionName: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud serverless function runtimes used as resource filter criteria.
+        public var cloudServerlessFunctionRuntime: [Inspector2ClientTypes.ResourceStringFilter]?
+        /// The cloud serverless function tags used as resource filter criteria.
+        public var cloudServerlessFunctionTags: [Inspector2ClientTypes.ResourceMapFilter]?
+        /// The cloud VM instance tags used as resource filter criteria.
+        public var cloudVmInstanceTags: [Inspector2ClientTypes.ResourceMapFilter]?
         /// The EC2 instance tags used as resource filter criteria.
         public var ec2InstanceTags: [Inspector2ClientTypes.ResourceMapFilter]?
         /// The ECR image tags used as resource filter criteria.
@@ -6192,6 +9560,17 @@ extension Inspector2ClientTypes {
 
         public init(
             accountId: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudContainerImageTags: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudContainerRegistryName: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudContainerRepositoryName: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudProvider: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudProviderAccountId: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudProviderOrgId: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudProviderRegion: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudServerlessFunctionName: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudServerlessFunctionRuntime: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
+            cloudServerlessFunctionTags: [Inspector2ClientTypes.ResourceMapFilter]? = nil,
+            cloudVmInstanceTags: [Inspector2ClientTypes.ResourceMapFilter]? = nil,
             ec2InstanceTags: [Inspector2ClientTypes.ResourceMapFilter]? = nil,
             ecrImageTags: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
             ecrRepositoryName: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
@@ -6199,9 +9578,19 @@ extension Inspector2ClientTypes {
             lambdaFunctionTags: [Inspector2ClientTypes.ResourceMapFilter]? = nil,
             resourceId: [Inspector2ClientTypes.ResourceStringFilter]? = nil,
             resourceType: [Inspector2ClientTypes.ResourceStringFilter]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
+            self.cloudContainerImageTags = cloudContainerImageTags
+            self.cloudContainerRegistryName = cloudContainerRegistryName
+            self.cloudContainerRepositoryName = cloudContainerRepositoryName
+            self.cloudProvider = cloudProvider
+            self.cloudProviderAccountId = cloudProviderAccountId
+            self.cloudProviderOrgId = cloudProviderOrgId
+            self.cloudProviderRegion = cloudProviderRegion
+            self.cloudServerlessFunctionName = cloudServerlessFunctionName
+            self.cloudServerlessFunctionRuntime = cloudServerlessFunctionRuntime
+            self.cloudServerlessFunctionTags = cloudServerlessFunctionTags
+            self.cloudVmInstanceTags = cloudVmInstanceTags
             self.ec2InstanceTags = ec2InstanceTags
             self.ecrImageTags = ecrImageTags
             self.ecrRepositoryName = ecrRepositoryName
@@ -6227,8 +9616,7 @@ public struct CreateSbomExportInput: Swift.Sendable {
         reportFormat: Inspector2ClientTypes.SbomReportFormat? = nil,
         resourceFilterCriteria: Inspector2ClientTypes.ResourceFilterCriteria? = nil,
         s3Destination: Inspector2ClientTypes.Destination? = nil
-    )
-    {
+    ) {
         self.reportFormat = reportFormat
         self.resourceFilterCriteria = resourceFilterCriteria
         self.s3Destination = s3Destination
@@ -6241,8 +9629,7 @@ public struct CreateSbomExportOutput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -6285,8 +9672,7 @@ extension Inspector2ClientTypes {
         public init(
             baseScore: Swift.Double = 0.0,
             scoringVector: Swift.String? = nil
-        )
-        {
+        ) {
             self.baseScore = baseScore
             self.scoringVector = scoringVector
         }
@@ -6305,8 +9691,26 @@ extension Inspector2ClientTypes {
         public init(
             baseScore: Swift.Double = 0.0,
             scoringVector: Swift.String? = nil
-        )
-        {
+        ) {
+            self.baseScore = baseScore
+            self.scoringVector = scoringVector
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The Common Vulnerability Scoring System (CVSS) version 4 details for the vulnerability.
+    public struct Cvss4: Swift.Sendable {
+        /// The base CVSS v4 score for the vulnerability finding, which rates the severity of the vulnerability on a scale from 0 to 10.
+        public var baseScore: Swift.Double
+        /// The CVSS v4 scoring vector, which contains the metrics and measurements that were used to calculate the base score.
+        public var scoringVector: Swift.String?
+
+        public init(
+            baseScore: Swift.Double = 0.0,
+            scoringVector: Swift.String? = nil
+        ) {
             self.baseScore = baseScore
             self.scoringVector = scoringVector
         }
@@ -6335,8 +9739,7 @@ extension Inspector2ClientTypes {
             scoringVector: Swift.String? = nil,
             source: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.baseScore = baseScore
             self.scoringVector = scoringVector
             self.source = source
@@ -6359,8 +9762,7 @@ extension Inspector2ClientTypes {
         public init(
             metric: Swift.String? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.metric = metric
             self.reason = reason
         }
@@ -6395,8 +9797,7 @@ extension Inspector2ClientTypes {
             scoreSource: Swift.String? = nil,
             scoringVector: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.adjustments = adjustments
             self.cvssSource = cvssSource
             self.score = score
@@ -6478,8 +9879,7 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             relationshipStatus: Inspector2ClientTypes.RelationshipStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.relationshipStatus = relationshipStatus
         }
@@ -6527,8 +9927,7 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             status: Inspector2ClientTypes.DelegatedAdminStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.status = status
         }
@@ -6542,8 +9941,7 @@ public struct DeleteCisScanConfigurationInput: Swift.Sendable {
 
     public init(
         scanConfigurationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanConfigurationArn = scanConfigurationArn
     }
 }
@@ -6555,10 +9953,72 @@ public struct DeleteCisScanConfigurationOutput: Swift.Sendable {
 
     public init(
         scanConfigurationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanConfigurationArn = scanConfigurationArn
     }
+}
+
+public struct DeleteCodeSecurityIntegrationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the code security integration to delete.
+    /// This member is required.
+    public var integrationArn: Swift.String?
+
+    public init(
+        integrationArn: Swift.String? = nil
+    ) {
+        self.integrationArn = integrationArn
+    }
+}
+
+public struct DeleteCodeSecurityIntegrationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the deleted code security integration.
+    public var integrationArn: Swift.String?
+
+    public init(
+        integrationArn: Swift.String? = nil
+    ) {
+        self.integrationArn = integrationArn
+    }
+}
+
+public struct DeleteCodeSecurityScanConfigurationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the scan configuration to delete.
+    /// This member is required.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+public struct DeleteCodeSecurityScanConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the deleted scan configuration.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+public struct DeleteConnectorInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the connector to delete.
+    /// This member is required.
+    public var connectorArn: Swift.String?
+
+    public init(
+        connectorArn: Swift.String? = nil
+    ) {
+        self.connectorArn = connectorArn
+    }
+}
+
+public struct DeleteConnectorOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteFilterInput: Swift.Sendable {
@@ -6568,8 +10028,7 @@ public struct DeleteFilterInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -6581,8 +10040,7 @@ public struct DeleteFilterOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -6601,8 +10059,7 @@ public struct DescribeOrganizationConfigurationOutput: Swift.Sendable {
     public init(
         autoEnable: Inspector2ClientTypes.AutoEnable? = nil,
         maxAccountLimitReached: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
         self.maxAccountLimitReached = maxAccountLimitReached
     }
@@ -6611,6 +10068,7 @@ public struct DescribeOrganizationConfigurationOutput: Swift.Sendable {
 extension Inspector2ClientTypes {
 
     public enum ResourceScanType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case codeRepository
         case ec2
         case ecr
         case lambda
@@ -6619,6 +10077,7 @@ extension Inspector2ClientTypes {
 
         public static var allCases: [ResourceScanType] {
             return [
+                .codeRepository,
                 .ec2,
                 .ecr,
                 .lambda,
@@ -6633,6 +10092,7 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .codeRepository: return "CODE_REPOSITORY"
             case .ec2: return "EC2"
             case .ecr: return "ECR"
             case .lambda: return "LAMBDA"
@@ -6652,8 +10112,7 @@ public struct DisableInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         resourceTypes: [Inspector2ClientTypes.ResourceScanType]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.resourceTypes = resourceTypes
     }
@@ -6669,8 +10128,7 @@ public struct DisableOutput: Swift.Sendable {
     public init(
         accounts: [Inspector2ClientTypes.Account]? = nil,
         failedAccounts: [Inspector2ClientTypes.FailedAccount]? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
         self.failedAccounts = failedAccounts
     }
@@ -6683,8 +10141,7 @@ public struct DisableDelegatedAdminAccountInput: Swift.Sendable {
 
     public init(
         delegatedAdminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegatedAdminAccountId = delegatedAdminAccountId
     }
 }
@@ -6696,8 +10153,7 @@ public struct DisableDelegatedAdminAccountOutput: Swift.Sendable {
 
     public init(
         delegatedAdminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegatedAdminAccountId = delegatedAdminAccountId
     }
 }
@@ -6709,8 +10165,7 @@ public struct DisassociateMemberInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -6722,8 +10177,7 @@ public struct DisassociateMemberOutput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -6761,14 +10215,17 @@ extension Inspector2ClientTypes {
 
     /// Enables agent-based scanning, which scans instances that are not managed by SSM.
     public struct Ec2Configuration: Swift.Sendable {
+        /// Whether to activate Amazon Inspector VM scanner for Amazon EC2 scanning.
+        public var activateVMScanner: Swift.Bool?
         /// The scan method that is applied to the instance.
         /// This member is required.
         public var scanMode: Inspector2ClientTypes.Ec2ScanMode?
 
         public init(
+            activateVMScanner: Swift.Bool? = nil,
             scanMode: Inspector2ClientTypes.Ec2ScanMode? = nil
-        )
-        {
+        ) {
+            self.activateVMScanner = activateVMScanner
             self.scanMode = scanMode
         }
     }
@@ -6815,10 +10272,64 @@ extension Inspector2ClientTypes {
         public init(
             scanMode: Inspector2ClientTypes.Ec2ScanMode? = nil,
             scanModeStatus: Inspector2ClientTypes.Ec2ScanModeStatus? = nil
-        )
-        {
+        ) {
             self.scanMode = scanMode
             self.scanModeStatus = scanModeStatus
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum VMScannerStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case pending
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VMScannerStatus] {
+            return [
+                .failed,
+                .pending,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The state of the Amazon Inspector VM scanner.
+    public struct VMScannerState: Swift.Sendable {
+        /// Whether the VM scanner is activated.
+        public var activated: Swift.Bool?
+        /// The date and time the VM scanner was activated.
+        public var activatedAt: Foundation.Date?
+        /// The status of the VM scanner.
+        public var status: Inspector2ClientTypes.VMScannerStatus?
+
+        public init(
+            activated: Swift.Bool? = nil,
+            activatedAt: Foundation.Date? = nil,
+            status: Inspector2ClientTypes.VMScannerStatus? = nil
+        ) {
+            self.activated = activated
+            self.activatedAt = activatedAt
+            self.status = status
         }
     }
 }
@@ -6829,12 +10340,15 @@ extension Inspector2ClientTypes {
     public struct Ec2ConfigurationState: Swift.Sendable {
         /// An object that contains details about the state of the Amazon EC2 scan mode.
         public var scanModeState: Inspector2ClientTypes.Ec2ScanModeState?
+        /// An object that contains details about the state of the Amazon Inspector VM scanner.
+        public var vmScannerState: Inspector2ClientTypes.VMScannerState?
 
         public init(
-            scanModeState: Inspector2ClientTypes.Ec2ScanModeState? = nil
-        )
-        {
+            scanModeState: Inspector2ClientTypes.Ec2ScanModeState? = nil,
+            vmScannerState: Inspector2ClientTypes.VMScannerState? = nil
+        ) {
             self.scanModeState = scanModeState
+            self.vmScannerState = vmScannerState
         }
     }
 }
@@ -6844,8 +10358,10 @@ extension Inspector2ClientTypes {
     public enum EcrPullDateRescanDuration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case days14
         case days180
+        case days3
         case days30
         case days60
+        case days7
         case days90
         case sdkUnknown(Swift.String)
 
@@ -6853,8 +10369,10 @@ extension Inspector2ClientTypes {
             return [
                 .days14,
                 .days180,
+                .days3,
                 .days30,
                 .days60,
+                .days7,
                 .days90
             ]
         }
@@ -6868,9 +10386,40 @@ extension Inspector2ClientTypes {
             switch self {
             case .days14: return "DAYS_14"
             case .days180: return "DAYS_180"
+            case .days3: return "DAYS_3"
             case .days30: return "DAYS_30"
             case .days60: return "DAYS_60"
+            case .days7: return "DAYS_7"
             case .days90: return "DAYS_90"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    public enum EcrPullDateRescanMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lastInUseAt
+        case lastPullDate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EcrPullDateRescanMode] {
+            return [
+                .lastInUseAt,
+                .lastPullDate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lastInUseAt: return "LAST_IN_USE_AT"
+            case .lastPullDate: return "LAST_PULL_DATE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -6882,8 +10431,10 @@ extension Inspector2ClientTypes {
     public enum EcrRescanDuration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case days14
         case days180
+        case days3
         case days30
         case days60
+        case days7
         case days90
         case lifetime
         case sdkUnknown(Swift.String)
@@ -6892,8 +10443,10 @@ extension Inspector2ClientTypes {
             return [
                 .days14,
                 .days180,
+                .days3,
                 .days30,
                 .days60,
+                .days7,
                 .days90,
                 .lifetime
             ]
@@ -6908,8 +10461,10 @@ extension Inspector2ClientTypes {
             switch self {
             case .days14: return "DAYS_14"
             case .days180: return "DAYS_180"
+            case .days3: return "DAYS_3"
             case .days30: return "DAYS_30"
             case .days60: return "DAYS_60"
+            case .days7: return "DAYS_7"
             case .days90: return "DAYS_90"
             case .lifetime: return "LIFETIME"
             case let .sdkUnknown(s): return s
@@ -6924,16 +10479,19 @@ extension Inspector2ClientTypes {
     public struct EcrConfiguration: Swift.Sendable {
         /// The rescan duration configured for image pull date.
         public var pullDateRescanDuration: Inspector2ClientTypes.EcrPullDateRescanDuration?
+        /// The pull date for the re-scan mode.
+        public var pullDateRescanMode: Inspector2ClientTypes.EcrPullDateRescanMode?
         /// The rescan duration configured for image push date.
         /// This member is required.
         public var rescanDuration: Inspector2ClientTypes.EcrRescanDuration?
 
         public init(
             pullDateRescanDuration: Inspector2ClientTypes.EcrPullDateRescanDuration? = nil,
+            pullDateRescanMode: Inspector2ClientTypes.EcrPullDateRescanMode? = nil,
             rescanDuration: Inspector2ClientTypes.EcrRescanDuration? = nil
-        )
-        {
+        ) {
             self.pullDateRescanDuration = pullDateRescanDuration
+            self.pullDateRescanMode = pullDateRescanMode
             self.rescanDuration = rescanDuration
         }
     }
@@ -6977,6 +10535,8 @@ extension Inspector2ClientTypes {
     public struct EcrRescanDurationState: Swift.Sendable {
         /// The rescan duration configured for image pull date.
         public var pullDateRescanDuration: Inspector2ClientTypes.EcrPullDateRescanDuration?
+        /// The pull date for the re-scan mode.
+        public var pullDateRescanMode: Inspector2ClientTypes.EcrPullDateRescanMode?
         /// The rescan duration configured for image push date.
         public var rescanDuration: Inspector2ClientTypes.EcrRescanDuration?
         /// The status of changes to the ECR automated re-scan duration.
@@ -6986,12 +10546,13 @@ extension Inspector2ClientTypes {
 
         public init(
             pullDateRescanDuration: Inspector2ClientTypes.EcrPullDateRescanDuration? = nil,
+            pullDateRescanMode: Inspector2ClientTypes.EcrPullDateRescanMode? = nil,
             rescanDuration: Inspector2ClientTypes.EcrRescanDuration? = nil,
             status: Inspector2ClientTypes.EcrRescanDurationStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.pullDateRescanDuration = pullDateRescanDuration
+            self.pullDateRescanMode = pullDateRescanMode
             self.rescanDuration = rescanDuration
             self.status = status
             self.updatedAt = updatedAt
@@ -7008,8 +10569,7 @@ extension Inspector2ClientTypes {
 
         public init(
             rescanDurationState: Inspector2ClientTypes.EcrRescanDurationState? = nil
-        )
-        {
+        ) {
             self.rescanDurationState = rescanDurationState
         }
     }
@@ -7028,8 +10588,7 @@ public struct EnableInput: Swift.Sendable {
         accountIds: [Swift.String]? = nil,
         clientToken: Swift.String? = nil,
         resourceTypes: [Inspector2ClientTypes.ResourceScanType]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.clientToken = clientToken
         self.resourceTypes = resourceTypes
@@ -7046,8 +10605,7 @@ public struct EnableOutput: Swift.Sendable {
     public init(
         accounts: [Inspector2ClientTypes.Account]? = nil,
         failedAccounts: [Inspector2ClientTypes.FailedAccount]? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
         self.failedAccounts = failedAccounts
     }
@@ -7063,8 +10621,7 @@ public struct EnableDelegatedAdminAccountInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         delegatedAdminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.delegatedAdminAccountId = delegatedAdminAccountId
     }
@@ -7077,8 +10634,7 @@ public struct EnableDelegatedAdminAccountOutput: Swift.Sendable {
 
     public init(
         delegatedAdminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegatedAdminAccountId = delegatedAdminAccountId
     }
 }
@@ -7092,8 +10648,7 @@ extension Inspector2ClientTypes {
 
         public init(
             score: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.score = score
         }
     }
@@ -7108,8 +10663,7 @@ extension Inspector2ClientTypes {
 
         public init(
             score: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.score = score
         }
     }
@@ -7124,8 +10678,7 @@ extension Inspector2ClientTypes {
 
         public init(
             lastKnownExploitAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.lastKnownExploitAt = lastKnownExploitAt
         }
     }
@@ -7238,8 +10791,7 @@ extension Inspector2ClientTypes {
             reason: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.arn = arn
             self.createdAt = createdAt
@@ -7295,8 +10847,7 @@ extension Inspector2ClientTypes {
 
         public init(
             adjustedCvss: Inspector2ClientTypes.CvssScoreDetails? = nil
-        )
-        {
+        ) {
             self.adjustedCvss = adjustedCvss
         }
     }
@@ -7306,6 +10857,8 @@ extension Inspector2ClientTypes {
 
     /// Details about the step associated with a finding.
     public struct Step: Swift.Sendable {
+        /// The component ARN. The ARN can be null and is not displayed in the Amazon Web Services console.
+        public var componentArn: Swift.String?
         /// The component ID.
         /// This member is required.
         public var componentId: Swift.String?
@@ -7314,10 +10867,11 @@ extension Inspector2ClientTypes {
         public var componentType: Swift.String?
 
         public init(
+            componentArn: Swift.String? = nil,
             componentId: Swift.String? = nil,
             componentType: Swift.String? = nil
-        )
-        {
+        ) {
+            self.componentArn = componentArn
             self.componentId = componentId
             self.componentType = componentType
         }
@@ -7333,8 +10887,7 @@ extension Inspector2ClientTypes {
 
         public init(
             steps: [Inspector2ClientTypes.Step]? = nil
-        )
-        {
+        ) {
             self.steps = steps
         }
     }
@@ -7354,8 +10907,7 @@ extension Inspector2ClientTypes {
         public init(
             begin: Swift.Int? = nil,
             end: Swift.Int? = nil
-        )
-        {
+        ) {
             self.begin = begin
             self.end = end
         }
@@ -7409,8 +10961,7 @@ extension Inspector2ClientTypes {
             networkPath: Inspector2ClientTypes.NetworkPath? = nil,
             openPortRange: Inspector2ClientTypes.PortRange? = nil,
             `protocol`: Inspector2ClientTypes.NetworkProtocol? = nil
-        )
-        {
+        ) {
             self.networkPath = networkPath
             self.openPortRange = openPortRange
             self.`protocol` = `protocol`
@@ -7424,6 +10975,7 @@ extension Inspector2ClientTypes {
         case bundler
         case cargo
         case composer
+        case dotnetCore
         case gemspec
         case gobinary
         case gomod
@@ -7445,6 +10997,7 @@ extension Inspector2ClientTypes {
                 .bundler,
                 .cargo,
                 .composer,
+                .dotnetCore,
                 .gemspec,
                 .gobinary,
                 .gomod,
@@ -7472,6 +11025,7 @@ extension Inspector2ClientTypes {
             case .bundler: return "BUNDLER"
             case .cargo: return "CARGO"
             case .composer: return "COMPOSER"
+            case .dotnetCore: return "DOTNET_CORE"
             case .gemspec: return "GEMSPEC"
             case .gobinary: return "GOBINARY"
             case .gomod: return "GOMOD"
@@ -7533,8 +11087,7 @@ extension Inspector2ClientTypes {
             sourceLambdaLayerArn: Swift.String? = nil,
             sourceLayerHash: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.arch = arch
             self.epoch = epoch
             self.filePath = filePath
@@ -7588,8 +11141,7 @@ extension Inspector2ClientTypes {
             vendorUpdatedAt: Foundation.Date? = nil,
             vulnerabilityId: Swift.String? = nil,
             vulnerablePackages: [Inspector2ClientTypes.VulnerablePackage]? = nil
-        )
-        {
+        ) {
             self.cvss = cvss
             self.referenceUrls = referenceUrls
             self.relatedVulnerabilities = relatedVulnerabilities
@@ -7616,8 +11168,7 @@ extension Inspector2ClientTypes {
         public init(
             text: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
             self.url = url
         }
@@ -7633,9 +11184,177 @@ extension Inspector2ClientTypes {
 
         public init(
             recommendation: Inspector2ClientTypes.Recommendation? = nil
-        )
-        {
+        ) {
             self.recommendation = recommendation
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details about a container image involved in a finding.
+    public struct Image: Swift.Sendable {
+        /// The architecture of the container image.
+        public var architecture: Swift.String?
+        /// The author of the container image.
+        public var author: Swift.String?
+        /// The image digest of the container image.
+        public var imageDigest: Swift.String?
+        /// The image tags attached to the container image.
+        public var imageTags: [Swift.String]?
+        /// The number of times the container image is in use.
+        public var inUseCount: Swift.Int?
+        /// The last time the container image was in use.
+        public var lastInUseAt: Foundation.Date?
+        /// The platform of the container image.
+        public var platform: Swift.String?
+        /// The date and time the container image was pushed.
+        public var pushedAt: Foundation.Date?
+        /// The registry for the container image.
+        public var registry: Swift.String?
+        /// The name of the repository the container image resides in.
+        public var repositoryName: Swift.String?
+
+        public init(
+            architecture: Swift.String? = nil,
+            author: Swift.String? = nil,
+            imageDigest: Swift.String? = nil,
+            imageTags: [Swift.String]? = nil,
+            inUseCount: Swift.Int? = nil,
+            lastInUseAt: Foundation.Date? = nil,
+            platform: Swift.String? = nil,
+            pushedAt: Foundation.Date? = nil,
+            registry: Swift.String? = nil,
+            repositoryName: Swift.String? = nil
+        ) {
+            self.architecture = architecture
+            self.author = author
+            self.imageDigest = imageDigest
+            self.imageTags = imageTags
+            self.inUseCount = inUseCount
+            self.lastInUseAt = lastInUseAt
+            self.platform = platform
+            self.pushedAt = pushedAt
+            self.registry = registry
+            self.repositoryName = repositoryName
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details about a serverless function involved in a finding.
+    public struct ServerlessFunction: Swift.Sendable {
+        /// The architectures of the serverless function.
+        public var architectures: [Inspector2ClientTypes.Architecture]?
+        /// The code digest of the serverless function.
+        public var codeDigest: Swift.String?
+        /// The execution role of the serverless function.
+        public var executionRole: Swift.String?
+        /// The date and time the serverless function was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The layers of the serverless function.
+        public var layers: [Swift.String]?
+        /// The network ID associated with the serverless function.
+        public var networkId: Swift.String?
+        /// The package type of the serverless function.
+        public var packageType: Inspector2ClientTypes.PackageType?
+        /// The runtime of the serverless function.
+        public var runtime: Swift.String?
+        /// The security group IDs associated with the serverless function.
+        public var securityGroupIds: [Swift.String]?
+        /// The name of the serverless function.
+        public var serverlessFunctionName: Swift.String?
+        /// The subnet IDs associated with the serverless function.
+        public var subnetIds: [Swift.String]?
+        /// The version of the serverless function.
+        public var version: Swift.String?
+
+        public init(
+            architectures: [Inspector2ClientTypes.Architecture]? = nil,
+            codeDigest: Swift.String? = nil,
+            executionRole: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            layers: [Swift.String]? = nil,
+            networkId: Swift.String? = nil,
+            packageType: Inspector2ClientTypes.PackageType? = nil,
+            runtime: Swift.String? = nil,
+            securityGroupIds: [Swift.String]? = nil,
+            serverlessFunctionName: Swift.String? = nil,
+            subnetIds: [Swift.String]? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.architectures = architectures
+            self.codeDigest = codeDigest
+            self.executionRole = executionRole
+            self.lastModifiedAt = lastModifiedAt
+            self.layers = layers
+            self.networkId = networkId
+            self.packageType = packageType
+            self.runtime = runtime
+            self.securityGroupIds = securityGroupIds
+            self.serverlessFunctionName = serverlessFunctionName
+            self.subnetIds = subnetIds
+            self.version = version
+        }
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details about a VM instance involved in a finding.
+    public struct Vm: Swift.Sendable {
+        /// The execution role of the VM instance.
+        public var executionRole: Swift.String?
+        /// The IPv4 addresses of the VM instance.
+        public var ipV4Addresses: [Swift.String]?
+        /// The IPv6 addresses of the VM instance.
+        public var ipV6Addresses: [Swift.String]?
+        /// The key name associated with the VM instance.
+        public var keyName: Swift.String?
+        /// The date and time the VM instance was launched.
+        public var launchedAt: Foundation.Date?
+        /// The network ID associated with the VM instance.
+        public var networkId: Swift.String?
+        /// The platform of the VM instance.
+        public var platform: Swift.String?
+        /// The security group IDs associated with the VM instance.
+        public var securityGroupIds: [Swift.String]?
+        /// The subnet IDs of the VM instance.
+        public var subnetIds: [Swift.String]?
+        /// The type of the VM instance.
+        public var type: Swift.String?
+        /// The image reference of the VM instance.
+        public var vmImageReference: Swift.String?
+        /// The name of the VM instance.
+        public var vmName: Swift.String?
+
+        public init(
+            executionRole: Swift.String? = nil,
+            ipV4Addresses: [Swift.String]? = nil,
+            ipV6Addresses: [Swift.String]? = nil,
+            keyName: Swift.String? = nil,
+            launchedAt: Foundation.Date? = nil,
+            networkId: Swift.String? = nil,
+            platform: Swift.String? = nil,
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil,
+            type: Swift.String? = nil,
+            vmImageReference: Swift.String? = nil,
+            vmName: Swift.String? = nil
+        ) {
+            self.executionRole = executionRole
+            self.ipV4Addresses = ipV4Addresses
+            self.ipV6Addresses = ipV6Addresses
+            self.keyName = keyName
+            self.launchedAt = launchedAt
+            self.networkId = networkId
+            self.platform = platform
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+            self.type = type
+            self.vmImageReference = vmImageReference
+            self.vmName = vmName
         }
     }
 }
@@ -7650,16 +11369,31 @@ extension Inspector2ClientTypes {
         public var awsEcrContainerImage: Inspector2ClientTypes.AwsEcrContainerImageDetails?
         /// A summary of the information about an Amazon Web Services Lambda function affected by a finding.
         public var awsLambdaFunction: Inspector2ClientTypes.AwsLambdaFunctionDetails?
+        /// Contains details about a code repository resource associated with a finding.
+        public var codeRepository: Inspector2ClientTypes.CodeRepositoryDetails?
+        /// An object that contains details about a container image involved in the finding.
+        public var image: Inspector2ClientTypes.Image?
+        /// An object that contains details about a serverless function involved in the finding.
+        public var serverlessFunction: Inspector2ClientTypes.ServerlessFunction?
+        /// An object that contains details about a VM instance involved in the finding.
+        public var vm: Inspector2ClientTypes.Vm?
 
         public init(
             awsEc2Instance: Inspector2ClientTypes.AwsEc2InstanceDetails? = nil,
             awsEcrContainerImage: Inspector2ClientTypes.AwsEcrContainerImageDetails? = nil,
-            awsLambdaFunction: Inspector2ClientTypes.AwsLambdaFunctionDetails? = nil
-        )
-        {
+            awsLambdaFunction: Inspector2ClientTypes.AwsLambdaFunctionDetails? = nil,
+            codeRepository: Inspector2ClientTypes.CodeRepositoryDetails? = nil,
+            image: Inspector2ClientTypes.Image? = nil,
+            serverlessFunction: Inspector2ClientTypes.ServerlessFunction? = nil,
+            vm: Inspector2ClientTypes.Vm? = nil
+        ) {
             self.awsEc2Instance = awsEc2Instance
             self.awsEcrContainerImage = awsEcrContainerImage
             self.awsLambdaFunction = awsLambdaFunction
+            self.codeRepository = codeRepository
+            self.image = image
+            self.serverlessFunction = serverlessFunction
+            self.vm = vm
         }
     }
 }
@@ -7671,6 +11405,10 @@ extension Inspector2ClientTypes {
         case awsEcrContainerImage
         case awsEcrRepository
         case awsLambdaFunction
+        case codeRepository
+        case microsoftComputeVirtualMachines
+        case microsoftContainerRegistryRegistryContainerImage
+        case microsoftWebSites
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ResourceType] {
@@ -7678,7 +11416,11 @@ extension Inspector2ClientTypes {
                 .awsEc2Instance,
                 .awsEcrContainerImage,
                 .awsEcrRepository,
-                .awsLambdaFunction
+                .awsLambdaFunction,
+                .codeRepository,
+                .microsoftComputeVirtualMachines,
+                .microsoftContainerRegistryRegistryContainerImage,
+                .microsoftWebSites
             ]
         }
 
@@ -7693,6 +11435,10 @@ extension Inspector2ClientTypes {
             case .awsEcrContainerImage: return "AWS_ECR_CONTAINER_IMAGE"
             case .awsEcrRepository: return "AWS_ECR_REPOSITORY"
             case .awsLambdaFunction: return "AWS_LAMBDA_FUNCTION"
+            case .codeRepository: return "CODE_REPOSITORY"
+            case .microsoftComputeVirtualMachines: return "Microsoft.Compute/virtualMachines"
+            case .microsoftContainerRegistryRegistryContainerImage: return "Microsoft.ContainerRegistry/registry/containerImage"
+            case .microsoftWebSites: return "Microsoft.Web/sites"
             case let .sdkUnknown(s): return s
             }
         }
@@ -7710,6 +11456,12 @@ extension Inspector2ClientTypes {
         public var id: Swift.String?
         /// The partition of the resource.
         public var partition: Swift.String?
+        /// The cloud provider of the resource.
+        public var provider: Inspector2ClientTypes.Provider?
+        /// The cloud provider account ID of the resource.
+        public var providerAccountId: Swift.String?
+        /// The cloud provider organization ID of the resource.
+        public var providerOrgId: Swift.String?
         /// The Amazon Web Services Region the impacted resource is located in.
         public var region: Swift.String?
         /// The tags attached to the resource.
@@ -7722,14 +11474,19 @@ extension Inspector2ClientTypes {
             details: Inspector2ClientTypes.ResourceDetails? = nil,
             id: Swift.String? = nil,
             partition: Swift.String? = nil,
+            provider: Inspector2ClientTypes.Provider? = nil,
+            providerAccountId: Swift.String? = nil,
+            providerOrgId: Swift.String? = nil,
             region: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: Inspector2ClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.details = details
             self.id = id
             self.partition = partition
+            self.provider = provider
+            self.providerAccountId = providerAccountId
+            self.providerOrgId = providerOrgId
             self.region = region
             self.tags = tags
             self.type = type
@@ -7921,8 +11678,7 @@ extension Inspector2ClientTypes {
             title: Swift.String? = nil,
             type: Inspector2ClientTypes.FindingType? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.awsAccountId = awsAccountId
             self.codeVulnerabilityDetails = codeVulnerabilityDetails
             self.description = description
@@ -7961,8 +11717,7 @@ public struct GetCisScanReportInput: Swift.Sendable {
         reportFormat: Inspector2ClientTypes.CisReportFormat? = nil,
         scanArn: Swift.String? = nil,
         targetAccounts: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.reportFormat = reportFormat
         self.scanArn = scanArn
         self.targetAccounts = targetAccounts
@@ -7978,8 +11733,7 @@ public struct GetCisScanReportOutput: Swift.Sendable {
     public init(
         status: Inspector2ClientTypes.CisReportStatus? = nil,
         url: Swift.String? = nil
-    )
-    {
+    ) {
         self.status = status
         self.url = url
     }
@@ -8015,8 +11769,7 @@ public struct GetCisScanResultDetailsInput: Swift.Sendable {
         sortBy: Inspector2ClientTypes.CisScanResultDetailsSortBy? = nil,
         sortOrder: Inspector2ClientTypes.CisSortOrder? = nil,
         targetResourceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
@@ -8037,16 +11790,235 @@ public struct GetCisScanResultDetailsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scanResultDetails: [Inspector2ClientTypes.CisScanResultDetails]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scanResultDetails = scanResultDetails
     }
 }
 
-public struct GetConfigurationInput: Swift.Sendable {
+public struct GetClustersForImageInput: Swift.Sendable {
+    /// The resource Id for the Amazon ECR image.
+    /// This member is required.
+    public var filter: Inspector2ClientTypes.ClusterForImageFilterCriteria?
+    /// The maximum number of results to be returned in a single page of results.
+    public var maxResults: Swift.Int?
+    /// The pagination token from a previous request used to retrieve the next page of results.
+    public var nextToken: Swift.String?
 
-    public init() { }
+    public init(
+        filter: Inspector2ClientTypes.ClusterForImageFilterCriteria? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filter = filter
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct GetClustersForImageOutput: Swift.Sendable {
+    /// A unit of work inside of a cluster, which can include metadata about the cluster.
+    /// This member is required.
+    public var cluster: [Inspector2ClientTypes.ClusterInformation]?
+    /// The pagination token from a previous request used to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        cluster: [Inspector2ClientTypes.ClusterInformation]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.cluster = cluster
+        self.nextToken = nextToken
+    }
+}
+
+public struct GetCodeSecurityIntegrationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the code security integration to retrieve.
+    /// This member is required.
+    public var integrationArn: Swift.String?
+    /// The tags associated with the code security integration.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        integrationArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.integrationArn = integrationArn
+        self.tags = tags
+    }
+}
+
+public struct GetCodeSecurityIntegrationOutput: Swift.Sendable {
+    /// The URL used to authorize the integration with the repository provider. This is only returned if reauthorization is required to fix a connection issue. Otherwise, it is null.
+    public var authorizationUrl: Swift.String?
+    /// The timestamp when the code security integration was created.
+    /// This member is required.
+    public var createdOn: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the code security integration.
+    /// This member is required.
+    public var integrationArn: Swift.String?
+    /// The timestamp when the code security integration was last updated.
+    /// This member is required.
+    public var lastUpdateOn: Foundation.Date?
+    /// The name of the code security integration.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The current status of the code security integration.
+    /// This member is required.
+    public var status: Inspector2ClientTypes.IntegrationStatus?
+    /// The reason for the current status of the code security integration.
+    /// This member is required.
+    public var statusReason: Swift.String?
+    /// The tags associated with the code security integration.
+    public var tags: [Swift.String: Swift.String]?
+    /// The type of repository provider for the integration.
+    /// This member is required.
+    public var type: Inspector2ClientTypes.IntegrationType?
+
+    public init(
+        authorizationUrl: Swift.String? = nil,
+        createdOn: Foundation.Date? = nil,
+        integrationArn: Swift.String? = nil,
+        lastUpdateOn: Foundation.Date? = nil,
+        name: Swift.String? = nil,
+        status: Inspector2ClientTypes.IntegrationStatus? = nil,
+        statusReason: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        type: Inspector2ClientTypes.IntegrationType? = nil
+    ) {
+        self.authorizationUrl = authorizationUrl
+        self.createdOn = createdOn
+        self.integrationArn = integrationArn
+        self.lastUpdateOn = lastUpdateOn
+        self.name = name
+        self.status = status
+        self.statusReason = statusReason
+        self.tags = tags
+        self.type = type
+    }
+}
+
+extension GetCodeSecurityIntegrationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetCodeSecurityIntegrationOutput(createdOn: \(Swift.String(describing: createdOn)), integrationArn: \(Swift.String(describing: integrationArn)), lastUpdateOn: \(Swift.String(describing: lastUpdateOn)), name: \(Swift.String(describing: name)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), tags: \(Swift.String(describing: tags)), type: \(Swift.String(describing: type)), authorizationUrl: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetCodeSecurityScanInput: Swift.Sendable {
+    /// The resource identifier for the code repository that was scanned.
+    /// This member is required.
+    public var resource: Inspector2ClientTypes.CodeSecurityResource?
+    /// The unique identifier of the scan to retrieve.
+    /// This member is required.
+    public var scanId: Swift.String?
+
+    public init(
+        resource: Inspector2ClientTypes.CodeSecurityResource? = nil,
+        scanId: Swift.String? = nil
+    ) {
+        self.resource = resource
+        self.scanId = scanId
+    }
+}
+
+public struct GetCodeSecurityScanOutput: Swift.Sendable {
+    /// The Amazon Web Services account ID associated with the scan.
+    public var accountId: Swift.String?
+    /// The timestamp when the scan was created.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the last commit that was scanned. This is only returned if the scan was successful or skipped.
+    public var lastCommitId: Swift.String?
+    /// The resource identifier for the code repository that was scanned.
+    public var resource: Inspector2ClientTypes.CodeSecurityResource?
+    /// The unique identifier of the scan.
+    public var scanId: Swift.String?
+    /// The current status of the scan.
+    public var status: Inspector2ClientTypes.CodeScanStatus?
+    /// The reason for the current status of the scan.
+    public var statusReason: Swift.String?
+    /// The timestamp when the scan was last updated.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        accountId: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        lastCommitId: Swift.String? = nil,
+        resource: Inspector2ClientTypes.CodeSecurityResource? = nil,
+        scanId: Swift.String? = nil,
+        status: Inspector2ClientTypes.CodeScanStatus? = nil,
+        statusReason: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.accountId = accountId
+        self.createdAt = createdAt
+        self.lastCommitId = lastCommitId
+        self.resource = resource
+        self.scanId = scanId
+        self.status = status
+        self.statusReason = statusReason
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetCodeSecurityScanConfigurationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the scan configuration to retrieve.
+    /// This member is required.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+public struct GetCodeSecurityScanConfigurationOutput: Swift.Sendable {
+    /// The configuration settings for the code security scan.
+    public var configuration: Inspector2ClientTypes.CodeSecurityScanConfiguration?
+    /// The timestamp when the scan configuration was created.
+    public var createdAt: Foundation.Date?
+    /// The timestamp when the scan configuration was last updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The security level for the scan configuration.
+    public var level: Inspector2ClientTypes.ConfigurationLevel?
+    /// The name of the scan configuration.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the scan configuration.
+    public var scanConfigurationArn: Swift.String?
+    /// The scope settings that define which repositories will be scanned. If the ScopeSetting parameter is ALL the scan configuration applies to all existing and future projects imported into Amazon Inspector.
+    public var scopeSettings: Inspector2ClientTypes.ScopeSettings?
+    /// The tags associated with the scan configuration.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        configuration: Inspector2ClientTypes.CodeSecurityScanConfiguration? = nil,
+        createdAt: Foundation.Date? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        level: Inspector2ClientTypes.ConfigurationLevel? = nil,
+        name: Swift.String? = nil,
+        scanConfigurationArn: Swift.String? = nil,
+        scopeSettings: Inspector2ClientTypes.ScopeSettings? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.configuration = configuration
+        self.createdAt = createdAt
+        self.lastUpdatedAt = lastUpdatedAt
+        self.level = level
+        self.name = name
+        self.scanConfigurationArn = scanConfigurationArn
+        self.scopeSettings = scopeSettings
+        self.tags = tags
+    }
+}
+
+public struct GetConfigurationInput: Swift.Sendable {
+    /// The 12-digit Amazon Web Services account ID of the member account whose scan configuration you want to retrieve. When specified, you must be the delegated administrator for this member account. If not specified, the operation returns your own configuration.
+    public var accountId: Swift.String?
+
+    public init(
+        accountId: Swift.String? = nil
+    ) {
+        self.accountId = accountId
+    }
 }
 
 public struct GetConfigurationOutput: Swift.Sendable {
@@ -8058,8 +12030,7 @@ public struct GetConfigurationOutput: Swift.Sendable {
     public init(
         ec2Configuration: Inspector2ClientTypes.Ec2ConfigurationState? = nil,
         ecrConfiguration: Inspector2ClientTypes.EcrConfigurationState? = nil
-    )
-    {
+    ) {
         self.ec2Configuration = ec2Configuration
         self.ecrConfiguration = ecrConfiguration
     }
@@ -8076,8 +12047,7 @@ public struct GetDelegatedAdminAccountOutput: Swift.Sendable {
 
     public init(
         delegatedAdmin: Inspector2ClientTypes.DelegatedAdmin? = nil
-    )
-    {
+    ) {
         self.delegatedAdmin = delegatedAdmin
     }
 }
@@ -8102,8 +12072,7 @@ public struct GetEc2DeepInspectionConfigurationOutput: Swift.Sendable {
         orgPackagePaths: [Swift.String]? = nil,
         packagePaths: [Swift.String]? = nil,
         status: Inspector2ClientTypes.Ec2DeepInspectionStatus? = nil
-    )
-    {
+    ) {
         self.errorMessage = errorMessage
         self.orgPackagePaths = orgPackagePaths
         self.packagePaths = packagePaths
@@ -8122,8 +12091,7 @@ public struct GetEncryptionKeyInput: Swift.Sendable {
     public init(
         resourceType: Inspector2ClientTypes.ResourceType? = nil,
         scanType: Inspector2ClientTypes.ScanType? = nil
-    )
-    {
+    ) {
         self.resourceType = resourceType
         self.scanType = scanType
     }
@@ -8136,8 +12104,7 @@ public struct GetEncryptionKeyOutput: Swift.Sendable {
 
     public init(
         kmsKeyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.kmsKeyId = kmsKeyId
     }
 }
@@ -8148,8 +12115,7 @@ public struct GetFindingsReportStatusInput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -8216,8 +12182,7 @@ public struct GetFindingsReportStatusOutput: Swift.Sendable {
         filterCriteria: Inspector2ClientTypes.FilterCriteria? = nil,
         reportId: Swift.String? = nil,
         status: Inspector2ClientTypes.ExternalReportStatus? = nil
-    )
-    {
+    ) {
         self.destination = destination
         self.errorCode = errorCode
         self.errorMessage = errorMessage
@@ -8234,8 +12199,7 @@ public struct GetMemberInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -8258,8 +12222,7 @@ extension Inspector2ClientTypes {
             delegatedAdminAccountId: Swift.String? = nil,
             relationshipStatus: Inspector2ClientTypes.RelationshipStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.delegatedAdminAccountId = delegatedAdminAccountId
             self.relationshipStatus = relationshipStatus
@@ -8274,8 +12237,7 @@ public struct GetMemberOutput: Swift.Sendable {
 
     public init(
         member: Inspector2ClientTypes.Member? = nil
-    )
-    {
+    ) {
         self.member = member
     }
 }
@@ -8287,8 +12249,7 @@ public struct GetSbomExportInput: Swift.Sendable {
 
     public init(
         reportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reportId = reportId
     }
 }
@@ -8304,7 +12265,7 @@ public struct GetSbomExportOutput: Swift.Sendable {
     public var format: Inspector2ClientTypes.SbomReportFormat?
     /// The report ID of the software bill of materials (SBOM) report.
     public var reportId: Swift.String?
-    /// Contains details of the Amazon S3 bucket and KMS key used to export findings.
+    /// Contains details of the Amazon S3 bucket and KMS key used to export findings
     public var s3Destination: Inspector2ClientTypes.Destination?
     /// The status of the software bill of materials (SBOM) report.
     public var status: Inspector2ClientTypes.ExternalReportStatus?
@@ -8317,8 +12278,7 @@ public struct GetSbomExportOutput: Swift.Sendable {
         reportId: Swift.String? = nil,
         s3Destination: Inspector2ClientTypes.Destination? = nil,
         status: Inspector2ClientTypes.ExternalReportStatus? = nil
-    )
-    {
+    ) {
         self.errorCode = errorCode
         self.errorMessage = errorMessage
         self.filterCriteria = filterCriteria
@@ -8326,6 +12286,33 @@ public struct GetSbomExportOutput: Swift.Sendable {
         self.reportId = reportId
         self.s3Destination = s3Destination
         self.status = status
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The inheritance behavior for a scan-type configuration. Used with UpdateConfigurationInheritance to reset a member account's configuration to inherit from the delegated administrator. The only valid value is INHERIT_FROM_ADMIN, which resets the member account's configuration so that it inherits scan settings from the delegated administrator.
+    public enum InheritanceMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inheritFromAdmin
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InheritanceMode] {
+            return [
+                .inheritFromAdmin
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inheritFromAdmin: return "INHERIT_FROM_ADMIN"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -8373,8 +12360,7 @@ public struct ListAccountPermissionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         service: Inspector2ClientTypes.Service? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.service = service
@@ -8430,8 +12416,7 @@ extension Inspector2ClientTypes {
         public init(
             operation: Inspector2ClientTypes.Operation? = nil,
             service: Inspector2ClientTypes.Service? = nil
-        )
-        {
+        ) {
             self.operation = operation
             self.service = service
         }
@@ -8448,8 +12433,7 @@ public struct ListAccountPermissionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         permissions: [Inspector2ClientTypes.Permission]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
     }
@@ -8470,8 +12454,7 @@ extension Inspector2ClientTypes {
             scanConfigurationArnFilters: [Inspector2ClientTypes.CisStringFilter]? = nil,
             scanNameFilters: [Inspector2ClientTypes.CisStringFilter]? = nil,
             targetResourceTagFilters: [Inspector2ClientTypes.TagFilter]? = nil
-        )
-        {
+        ) {
             self.scanConfigurationArnFilters = scanConfigurationArnFilters
             self.scanNameFilters = scanNameFilters
             self.targetResourceTagFilters = targetResourceTagFilters
@@ -8497,8 +12480,7 @@ public struct ListCisScanConfigurationsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sortBy: Inspector2ClientTypes.CisScanConfigurationsSortBy? = nil,
         sortOrder: Inspector2ClientTypes.CisSortOrder? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8516,8 +12498,7 @@ public struct ListCisScanConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scanConfigurations: [Inspector2ClientTypes.CisScanConfiguration]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scanConfigurations = scanConfigurations
     }
@@ -8545,8 +12526,7 @@ public struct ListCisScanResultsAggregatedByChecksInput: Swift.Sendable {
         scanArn: Swift.String? = nil,
         sortBy: Inspector2ClientTypes.CisScanResultsAggregatedByChecksSortBy? = nil,
         sortOrder: Inspector2ClientTypes.CisSortOrder? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8565,8 +12545,7 @@ public struct ListCisScanResultsAggregatedByChecksOutput: Swift.Sendable {
     public init(
         checkAggregations: [Inspector2ClientTypes.CisCheckAggregation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.checkAggregations = checkAggregations
         self.nextToken = nextToken
     }
@@ -8594,8 +12573,7 @@ public struct ListCisScanResultsAggregatedByTargetResourceInput: Swift.Sendable 
         scanArn: Swift.String? = nil,
         sortBy: Inspector2ClientTypes.CisScanResultsAggregatedByTargetResourceSortBy? = nil,
         sortOrder: Inspector2ClientTypes.CisSortOrder? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8614,8 +12592,7 @@ public struct ListCisScanResultsAggregatedByTargetResourceOutput: Swift.Sendable
     public init(
         nextToken: Swift.String? = nil,
         targetResourceAggregations: [Inspector2ClientTypes.CisTargetResourceAggregation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.targetResourceAggregations = targetResourceAggregations
     }
@@ -8686,8 +12663,7 @@ extension Inspector2ClientTypes {
             targetAccountIdFilters: [Inspector2ClientTypes.CisStringFilter]? = nil,
             targetResourceIdFilters: [Inspector2ClientTypes.CisStringFilter]? = nil,
             targetResourceTagFilters: [Inspector2ClientTypes.TagFilter]? = nil
-        )
-        {
+        ) {
             self.failedChecksFilters = failedChecksFilters
             self.scanArnFilters = scanArnFilters
             self.scanAtFilters = scanAtFilters
@@ -8758,8 +12734,7 @@ public struct ListCisScansInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sortBy: Inspector2ClientTypes.ListCisScansSortBy? = nil,
         sortOrder: Inspector2ClientTypes.CisSortOrder? = nil
-    )
-    {
+    ) {
         self.detailLevel = detailLevel
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
@@ -8778,11 +12753,195 @@ public struct ListCisScansOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scans: [Inspector2ClientTypes.CisScan]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scans = scans
     }
+}
+
+public struct ListCodeSecurityIntegrationsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single call.
+    public var maxResults: Swift.Int?
+    /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCodeSecurityIntegrationsOutput: Swift.Sendable {
+    /// A list of code security integration summaries.
+    public var integrations: [Inspector2ClientTypes.CodeSecurityIntegrationSummary]?
+    /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
+    public var nextToken: Swift.String?
+
+    public init(
+        integrations: [Inspector2ClientTypes.CodeSecurityIntegrationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.integrations = integrations
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCodeSecurityScanConfigurationAssociationsInput: Swift.Sendable {
+    /// The maximum number of results to return in the response. If your request would return more than the maximum the response will return a nextToken value, use this value when you call the action again to get the remaining results.
+    public var maxResults: Swift.Int?
+    /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request to a list action. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the scan configuration to list associations for.
+    /// This member is required.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+public struct ListCodeSecurityScanConfigurationAssociationsOutput: Swift.Sendable {
+    /// A list of associations between code repositories and scan configurations.
+    public var associations: [Inspector2ClientTypes.CodeSecurityScanConfigurationAssociationSummary]?
+    /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request to a list action. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
+    public var nextToken: Swift.String?
+
+    public init(
+        associations: [Inspector2ClientTypes.CodeSecurityScanConfigurationAssociationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.associations = associations
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCodeSecurityScanConfigurationsInput: Swift.Sendable {
+    /// The maximum number of results to return in a single call.
+    public var maxResults: Swift.Int?
+    /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCodeSecurityScanConfigurationsOutput: Swift.Sendable {
+    /// A list of code security scan configuration summaries.
+    public var configurations: [Inspector2ClientTypes.CodeSecurityScanConfigurationSummary]?
+    /// A token to use for paginating results that are returned in the response. Set the value of this parameter to null for the first request. For subsequent calls, use the NextToken value returned from the previous request to continue listing results after the first page.
+    public var nextToken: Swift.String?
+
+    public init(
+        configurations: [Inspector2ClientTypes.CodeSecurityScanConfigurationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.configurations = configurations
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListConnectorsInput: Swift.Sendable {
+    /// The filter criteria to apply to the list of connectors.
+    public var filterCriteria: Inspector2ClientTypes.ConnectorFilterCriteria?
+    /// The maximum number of results to return in a single call. To retrieve the remaining results, make another request with the nextToken value returned from this request.
+    public var maxResults: Swift.Int?
+    /// A token to use for paginating results. Set this value to null for the first request. For subsequent calls, use the nextToken value returned from the previous request.
+    public var nextToken: Swift.String?
+
+    public init(
+        filterCriteria: Inspector2ClientTypes.ConnectorFilterCriteria? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filterCriteria = filterCriteria
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ListConnectorsInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListConnectorsInput(filterCriteria: \(Swift.String(describing: filterCriteria)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListConnectorsOutput: Swift.Sendable {
+    /// A list of connectors.
+    /// This member is required.
+    public var items: [Inspector2ClientTypes.Connector]?
+    /// A pagination token. If this value is not null, there are additional results available. Use this token in the nextToken parameter of a subsequent request to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [Inspector2ClientTypes.Connector]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension ListConnectorsOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListConnectorsOutput(items: \(Swift.String(describing: items)), nextToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListConnectorScanConfigurationsInput: Swift.Sendable {
+    /// The list of Amazon Web Services Config connector ARNs to filter results.
+    public var awsConfigConnectorArns: [Swift.String]?
+    /// The maximum number of results to return in a single call. Valid range is 1 to 50. To retrieve the remaining results, make another request with the nextToken value returned from this request.
+    public var maxResults: Swift.Int?
+    /// A token to use for paginating results. Set this value to null for the first request. For subsequent calls, use the nextToken value returned from the previous request.
+    public var nextToken: Swift.String?
+
+    public init(
+        awsConfigConnectorArns: [Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.awsConfigConnectorArns = awsConfigConnectorArns
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ListConnectorScanConfigurationsInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListConnectorScanConfigurationsInput(awsConfigConnectorArns: \(Swift.String(describing: awsConfigConnectorArns)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListConnectorScanConfigurationsOutput: Swift.Sendable {
+    /// A pagination token. If this value is not null, there are additional results available. Use this token in the nextToken parameter of a subsequent request to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// A list of scan configuration items.
+    /// This member is required.
+    public var scanConfigurations: [Inspector2ClientTypes.ConnectorScanConfigurationItem]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        scanConfigurations: [Inspector2ClientTypes.ConnectorScanConfigurationItem]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.scanConfigurations = scanConfigurations
+    }
+}
+
+extension ListConnectorScanConfigurationsOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListConnectorScanConfigurationsOutput(scanConfigurations: \(Swift.String(describing: scanConfigurations)), nextToken: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListCoverageInput: Swift.Sendable {
@@ -8797,8 +12956,7 @@ public struct ListCoverageInput: Swift.Sendable {
         filterCriteria: Inspector2ClientTypes.CoverageFilterCriteria? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8814,8 +12972,7 @@ public struct ListCoverageOutput: Swift.Sendable {
     public init(
         coveredResources: [Inspector2ClientTypes.CoveredResource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.coveredResources = coveredResources
         self.nextToken = nextToken
     }
@@ -8833,8 +12990,7 @@ public struct ListCoverageStatisticsInput: Swift.Sendable {
         filterCriteria: Inspector2ClientTypes.CoverageFilterCriteria? = nil,
         groupBy: Inspector2ClientTypes.GroupKey? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.groupBy = groupBy
         self.nextToken = nextToken
@@ -8854,8 +13010,7 @@ public struct ListCoverageStatisticsOutput: Swift.Sendable {
         countsByGroup: [Inspector2ClientTypes.Counts]? = nil,
         nextToken: Swift.String? = nil,
         totalCounts: Swift.Int? = nil
-    )
-    {
+    ) {
         self.countsByGroup = countsByGroup
         self.nextToken = nextToken
         self.totalCounts = totalCounts
@@ -8871,8 +13026,7 @@ public struct ListDelegatedAdminAccountsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8887,8 +13041,7 @@ public struct ListDelegatedAdminAccountsOutput: Swift.Sendable {
     public init(
         delegatedAdminAccounts: [Inspector2ClientTypes.DelegatedAdminAccount]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegatedAdminAccounts = delegatedAdminAccounts
         self.nextToken = nextToken
     }
@@ -8909,8 +13062,7 @@ public struct ListFiltersInput: Swift.Sendable {
         arns: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.arns = arns
         self.maxResults = maxResults
@@ -8928,8 +13080,7 @@ public struct ListFiltersOutput: Swift.Sendable {
     public init(
         filters: [Inspector2ClientTypes.Filter]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.nextToken = nextToken
     }
@@ -8954,8 +13105,7 @@ public struct ListFindingAggregationsInput: Swift.Sendable {
         aggregationType: Inspector2ClientTypes.AggregationType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.aggregationRequest = aggregationRequest
         self.aggregationType = aggregationType
@@ -8977,8 +13127,7 @@ public struct ListFindingAggregationsOutput: Swift.Sendable {
         aggregationType: Inspector2ClientTypes.AggregationType? = nil,
         nextToken: Swift.String? = nil,
         responses: [Inspector2ClientTypes.AggregationResponse]? = nil
-    )
-    {
+    ) {
         self.aggregationType = aggregationType
         self.nextToken = nextToken
         self.responses = responses
@@ -9073,8 +13222,7 @@ extension Inspector2ClientTypes {
         public init(
             field: Inspector2ClientTypes.SortField? = nil,
             sortOrder: Inspector2ClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.field = field
             self.sortOrder = sortOrder
         }
@@ -9096,8 +13244,7 @@ public struct ListFindingsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: Inspector2ClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -9114,8 +13261,7 @@ public struct ListFindingsOutput: Swift.Sendable {
     public init(
         findings: [Inspector2ClientTypes.Finding]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -9133,8 +13279,7 @@ public struct ListMembersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         onlyAssociated: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.onlyAssociated = onlyAssociated
@@ -9150,8 +13295,7 @@ public struct ListMembersOutput: Swift.Sendable {
     public init(
         members: [Inspector2ClientTypes.Member]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.members = members
         self.nextToken = nextToken
     }
@@ -9164,8 +13308,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -9176,8 +13319,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -9194,8 +13336,7 @@ public struct ListUsageTotalsInput: Swift.Sendable {
         accountIds: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -9205,6 +13346,14 @@ public struct ListUsageTotalsInput: Swift.Sendable {
 extension Inspector2ClientTypes {
 
     public enum UsageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case azureContainerImageInitialScan
+        case azureContainerImageRescan
+        case azureServerlessFunctionHours
+        case azureVmAgentBasedInstanceHours
+        case codeRepositoryIac
+        case codeRepositorySast
+        case codeRepositorySca
+        case ec2AgentlessInstanceHours
         case ec2InstanceHours
         case ecrInitialScan
         case ecrRescan
@@ -9214,6 +13363,14 @@ extension Inspector2ClientTypes {
 
         public static var allCases: [UsageType] {
             return [
+                .azureContainerImageInitialScan,
+                .azureContainerImageRescan,
+                .azureServerlessFunctionHours,
+                .azureVmAgentBasedInstanceHours,
+                .codeRepositoryIac,
+                .codeRepositorySast,
+                .codeRepositorySca,
+                .ec2AgentlessInstanceHours,
                 .ec2InstanceHours,
                 .ecrInitialScan,
                 .ecrRescan,
@@ -9229,6 +13386,14 @@ extension Inspector2ClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .azureContainerImageInitialScan: return "AZURE_CONTAINER_IMAGE_INITIAL_SCAN"
+            case .azureContainerImageRescan: return "AZURE_CONTAINER_IMAGE_RESCAN"
+            case .azureServerlessFunctionHours: return "AZURE_SERVERLESS_FUNCTION_HOURS"
+            case .azureVmAgentBasedInstanceHours: return "AZURE_VM_AGENT_BASED_INSTANCE_HOURS"
+            case .codeRepositoryIac: return "CODE_REPOSITORY_IAC"
+            case .codeRepositorySast: return "CODE_REPOSITORY_SAST"
+            case .codeRepositorySca: return "CODE_REPOSITORY_SCA"
+            case .ec2AgentlessInstanceHours: return "EC2_AGENTLESS_INSTANCE_HOURS"
             case .ec2InstanceHours: return "EC2_INSTANCE_HOURS"
             case .ecrInitialScan: return "ECR_INITIAL_SCAN"
             case .ecrRescan: return "ECR_RESCAN"
@@ -9244,6 +13409,8 @@ extension Inspector2ClientTypes {
 
     /// Contains usage information about the cost of Amazon Inspector operation.
     public struct Usage: Swift.Sendable {
+        /// The cloud provider associated with the usage information.
+        public var cloudProvider: Inspector2ClientTypes.CloudProvider?
         /// The currency type used when calculating usage data.
         public var currency: Inspector2ClientTypes.Currency?
         /// The estimated monthly cost of Amazon Inspector.
@@ -9254,12 +13421,13 @@ extension Inspector2ClientTypes {
         public var type: Inspector2ClientTypes.UsageType?
 
         public init(
+            cloudProvider: Inspector2ClientTypes.CloudProvider? = nil,
             currency: Inspector2ClientTypes.Currency? = nil,
             estimatedMonthlyCost: Swift.Double = 0.0,
             total: Swift.Double = 0.0,
             type: Inspector2ClientTypes.UsageType? = nil
-        )
-        {
+        ) {
+            self.cloudProvider = cloudProvider
             self.currency = currency
             self.estimatedMonthlyCost = estimatedMonthlyCost
             self.total = total
@@ -9280,8 +13448,7 @@ extension Inspector2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             usage: [Inspector2ClientTypes.Usage]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.usage = usage
         }
@@ -9297,8 +13464,7 @@ public struct ListUsageTotalsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         totals: [Inspector2ClientTypes.UsageTotal]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.totals = totals
     }
@@ -9315,8 +13481,7 @@ public struct ResetEncryptionKeyInput: Swift.Sendable {
     public init(
         resourceType: Inspector2ClientTypes.ResourceType? = nil,
         scanType: Inspector2ClientTypes.ScanType? = nil
-    )
-    {
+    ) {
         self.resourceType = resourceType
         self.scanType = scanType
     }
@@ -9337,8 +13502,7 @@ extension Inspector2ClientTypes {
 
         public init(
             vulnerabilityIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.vulnerabilityIds = vulnerabilityIds
         }
     }
@@ -9354,8 +13518,7 @@ public struct SearchVulnerabilitiesInput: Swift.Sendable {
     public init(
         filterCriteria: Inspector2ClientTypes.SearchVulnerabilitiesFilterCriteria? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.nextToken = nextToken
     }
@@ -9399,6 +13562,8 @@ extension Inspector2ClientTypes {
         public var cvss2: Inspector2ClientTypes.Cvss2?
         /// An object that contains the Common Vulnerability Scoring System (CVSS) Version 3 details for the vulnerability.
         public var cvss3: Inspector2ClientTypes.Cvss3?
+        /// An object that contains the Common Vulnerability Scoring System (CVSS) Version 4 details for the vulnerability.
+        public var cvss4: Inspector2ClientTypes.Cvss4?
         /// The Common Weakness Enumeration (CWE) associated with the vulnerability.
         public var cwes: [Swift.String]?
         /// A description of the vulnerability.
@@ -9432,6 +13597,7 @@ extension Inspector2ClientTypes {
             cisaData: Inspector2ClientTypes.CisaData? = nil,
             cvss2: Inspector2ClientTypes.Cvss2? = nil,
             cvss3: Inspector2ClientTypes.Cvss3? = nil,
+            cvss4: Inspector2ClientTypes.Cvss4? = nil,
             cwes: [Swift.String]? = nil,
             description: Swift.String? = nil,
             detectionPlatforms: [Swift.String]? = nil,
@@ -9445,12 +13611,12 @@ extension Inspector2ClientTypes {
             vendorCreatedAt: Foundation.Date? = nil,
             vendorSeverity: Swift.String? = nil,
             vendorUpdatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.atigData = atigData
             self.cisaData = cisaData
             self.cvss2 = cvss2
             self.cvss3 = cvss3
+            self.cvss4 = cvss4
             self.cwes = cwes
             self.description = description
             self.detectionPlatforms = detectionPlatforms
@@ -9478,8 +13644,7 @@ public struct SearchVulnerabilitiesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         vulnerabilities: [Inspector2ClientTypes.Vulnerability]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.vulnerabilities = vulnerabilities
     }
@@ -9496,8 +13661,7 @@ public struct SendCisSessionHealthInput: Swift.Sendable {
     public init(
         scanJobId: Swift.String? = nil,
         sessionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanJobId = scanJobId
         self.sessionToken = sessionToken
     }
@@ -9523,8 +13687,7 @@ public struct SendCisSessionTelemetryInput: Swift.Sendable {
         messages: [Inspector2ClientTypes.CisSessionMessage]? = nil,
         scanJobId: Swift.String? = nil,
         sessionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.messages = messages
         self.scanJobId = scanJobId
         self.sessionToken = sessionToken
@@ -9546,8 +13709,7 @@ extension Inspector2ClientTypes {
 
         public init(
             sessionToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.sessionToken = sessionToken
         }
     }
@@ -9564,8 +13726,7 @@ public struct StartCisSessionInput: Swift.Sendable {
     public init(
         message: Inspector2ClientTypes.StartCisSessionMessage? = nil,
         scanJobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
         self.scanJobId = scanJobId
     }
@@ -9574,6 +13735,37 @@ public struct StartCisSessionInput: Swift.Sendable {
 public struct StartCisSessionOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct StartCodeSecurityScanInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The resource identifier for the code repository to scan.
+    /// This member is required.
+    public var resource: Inspector2ClientTypes.CodeSecurityResource?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        resource: Inspector2ClientTypes.CodeSecurityResource? = nil
+    ) {
+        self.clientToken = clientToken
+        self.resource = resource
+    }
+}
+
+public struct StartCodeSecurityScanOutput: Swift.Sendable {
+    /// The unique identifier of the initiated scan.
+    public var scanId: Swift.String?
+    /// The current status of the initiated scan.
+    public var status: Inspector2ClientTypes.CodeScanStatus?
+
+    public init(
+        scanId: Swift.String? = nil,
+        status: Inspector2ClientTypes.CodeScanStatus? = nil
+    ) {
+        self.scanId = scanId
+        self.status = status
+    }
 }
 
 extension Inspector2ClientTypes {
@@ -9606,8 +13798,7 @@ extension Inspector2ClientTypes {
             successfulChecks: Swift.Int = 0,
             totalChecks: Swift.Int = 0,
             unknownChecks: Swift.Int = 0
-        )
-        {
+        ) {
             self.errorChecks = errorChecks
             self.failedChecks = failedChecks
             self.informationalChecks = informationalChecks
@@ -9681,8 +13872,7 @@ extension Inspector2ClientTypes {
             progress: Inspector2ClientTypes.StopCisMessageProgress? = nil,
             reason: Swift.String? = nil,
             status: Inspector2ClientTypes.StopCisSessionStatus? = nil
-        )
-        {
+        ) {
             self.benchmarkProfile = benchmarkProfile
             self.benchmarkVersion = benchmarkVersion
             self.computePlatform = computePlatform
@@ -9708,8 +13898,7 @@ public struct StopCisSessionInput: Swift.Sendable {
         message: Inspector2ClientTypes.StopCisSessionMessage? = nil,
         scanJobId: Swift.String? = nil,
         sessionToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
         self.scanJobId = scanJobId
         self.sessionToken = sessionToken
@@ -9732,8 +13921,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -9755,8 +13943,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -9779,8 +13966,7 @@ extension Inspector2ClientTypes {
         public init(
             accountIds: [Swift.String]? = nil,
             targetResourceTags: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.accountIds = accountIds
             self.targetResourceTags = targetResourceTags
         }
@@ -9806,8 +13992,7 @@ public struct UpdateCisScanConfigurationInput: Swift.Sendable {
         schedule: Inspector2ClientTypes.Schedule? = nil,
         securityLevel: Inspector2ClientTypes.CisSecurityLevel? = nil,
         targets: Inspector2ClientTypes.UpdateCisTargets? = nil
-    )
-    {
+    ) {
         self.scanConfigurationArn = scanConfigurationArn
         self.scanName = scanName
         self.schedule = schedule
@@ -9823,29 +14008,238 @@ public struct UpdateCisScanConfigurationOutput: Swift.Sendable {
 
     public init(
         scanConfigurationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanConfigurationArn = scanConfigurationArn
     }
 }
 
+extension Inspector2ClientTypes {
+
+    /// Contains details required to update an integration with GitHub.
+    public struct UpdateGitHubIntegrationDetail: Swift.Sendable {
+        /// The authorization code received from GitHub to update the integration.
+        /// This member is required.
+        public var code: Swift.String?
+        /// The installation ID of the GitHub App associated with the integration.
+        /// This member is required.
+        public var installationId: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            installationId: Swift.String? = nil
+        ) {
+            self.code = code
+            self.installationId = installationId
+        }
+    }
+}
+
+extension Inspector2ClientTypes.UpdateGitHubIntegrationDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateGitHubIntegrationDetail(installationId: \(Swift.String(describing: installationId)), code: \"CONTENT_REDACTED\")"}
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details required to update an integration with a self-managed GitLab instance.
+    public struct UpdateGitLabSelfManagedIntegrationDetail: Swift.Sendable {
+        /// The authorization code received from the self-managed GitLab instance to update the integration.
+        /// This member is required.
+        public var authCode: Swift.String?
+
+        public init(
+            authCode: Swift.String? = nil
+        ) {
+            self.authCode = authCode
+        }
+    }
+}
+
+extension Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateGitLabSelfManagedIntegrationDetail(authCode: \"CONTENT_REDACTED\")"}
+}
+
+extension Inspector2ClientTypes {
+
+    /// Contains details required to update a code security integration with a specific repository provider.
+    public enum UpdateIntegrationDetails: Swift.Sendable {
+        /// Details specific to updating an integration with a self-managed GitLab instance.
+        case gitlabselfmanaged(Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail)
+        /// Details specific to updating an integration with GitHub.
+        case github(Inspector2ClientTypes.UpdateGitHubIntegrationDetail)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct UpdateCodeSecurityIntegrationInput: Swift.Sendable {
+    /// The updated integration details specific to the repository provider type.
+    /// This member is required.
+    public var details: Inspector2ClientTypes.UpdateIntegrationDetails?
+    /// The Amazon Resource Name (ARN) of the code security integration to update.
+    /// This member is required.
+    public var integrationArn: Swift.String?
+
+    public init(
+        details: Inspector2ClientTypes.UpdateIntegrationDetails? = nil,
+        integrationArn: Swift.String? = nil
+    ) {
+        self.details = details
+        self.integrationArn = integrationArn
+    }
+}
+
+public struct UpdateCodeSecurityIntegrationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the updated code security integration.
+    /// This member is required.
+    public var integrationArn: Swift.String?
+    /// The current status of the updated code security integration.
+    /// This member is required.
+    public var status: Inspector2ClientTypes.IntegrationStatus?
+
+    public init(
+        integrationArn: Swift.String? = nil,
+        status: Inspector2ClientTypes.IntegrationStatus? = nil
+    ) {
+        self.integrationArn = integrationArn
+        self.status = status
+    }
+}
+
+public struct UpdateCodeSecurityScanConfigurationInput: Swift.Sendable {
+    /// The updated configuration settings for the code security scan.
+    /// This member is required.
+    public var configuration: Inspector2ClientTypes.CodeSecurityScanConfiguration?
+    /// The Amazon Resource Name (ARN) of the scan configuration to update.
+    /// This member is required.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        configuration: Inspector2ClientTypes.CodeSecurityScanConfiguration? = nil,
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.configuration = configuration
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+public struct UpdateCodeSecurityScanConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the updated scan configuration.
+    public var scanConfigurationArn: Swift.String?
+
+    public init(
+        scanConfigurationArn: Swift.String? = nil
+    ) {
+        self.scanConfigurationArn = scanConfigurationArn
+    }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The per-scan-type inheritance reset settings for the UpdateConfiguration operation. Each member is independently optional. Including a member in this structure resets that scan type's configuration to inherit from the delegated administrator.
+    public struct UpdateConfigurationInheritance: Swift.Sendable {
+        /// The inheritance mode for Amazon EC2 scan configuration. Set to INHERIT_FROM_ADMIN to reset the member account's Amazon EC2 scan configuration to inherit from the delegated administrator. If omitted, the member account's existing Amazon EC2 scan configuration is not changed.
+        public var ec2Configuration: Inspector2ClientTypes.InheritanceMode?
+        /// The inheritance mode for Amazon ECR scan configuration. Set to INHERIT_FROM_ADMIN to reset the member account's Amazon ECR scan configuration to inherit from the delegated administrator. If omitted, the member account's existing Amazon ECR scan configuration is not changed.
+        public var ecrConfiguration: Inspector2ClientTypes.InheritanceMode?
+
+        public init(
+            ec2Configuration: Inspector2ClientTypes.InheritanceMode? = nil,
+            ecrConfiguration: Inspector2ClientTypes.InheritanceMode? = nil
+        ) {
+            self.ec2Configuration = ec2Configuration
+            self.ecrConfiguration = ecrConfiguration
+        }
+    }
+}
+
 public struct UpdateConfigurationInput: Swift.Sendable {
+    /// The 12-digit Amazon Web Services account ID of the member account whose scan configuration you want to update. When specified, you must be the delegated administrator for this member account. If not specified, the operation updates your own configuration and propagates changes to any member accounts that have not been individually configured.
+    public var accountId: Swift.String?
     /// Specifies how the Amazon EC2 automated scan will be updated for your environment.
     public var ec2Configuration: Inspector2ClientTypes.Ec2Configuration?
     /// Specifies how the ECR automated re-scan will be updated for your environment.
     public var ecrConfiguration: Inspector2ClientTypes.EcrConfiguration?
+    /// Specifies which scan-type configurations to reset to the delegated administrator's inherited values for the targeted member account. Each member of this structure is independently optional. When specified, ec2Configuration and ecrConfiguration must be absent, and accountId must also be present. Only INHERIT_FROM_ADMIN is valid for each member. If not specified, the operation uses the ec2Configuration and ecrConfiguration parameters instead.
+    public var updateConfigurationInheritance: Inspector2ClientTypes.UpdateConfigurationInheritance?
 
     public init(
+        accountId: Swift.String? = nil,
         ec2Configuration: Inspector2ClientTypes.Ec2Configuration? = nil,
-        ecrConfiguration: Inspector2ClientTypes.EcrConfiguration? = nil
-    )
-    {
+        ecrConfiguration: Inspector2ClientTypes.EcrConfiguration? = nil,
+        updateConfigurationInheritance: Inspector2ClientTypes.UpdateConfigurationInheritance? = nil
+    ) {
+        self.accountId = accountId
         self.ec2Configuration = ec2Configuration
         self.ecrConfiguration = ecrConfiguration
+        self.updateConfigurationInheritance = updateConfigurationInheritance
     }
 }
 
 public struct UpdateConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension Inspector2ClientTypes {
+
+    /// The provider-specific configuration details for updating a connector.
+    public enum ProviderDetailUpdate: Swift.Sendable {
+        /// The Azure-specific details for updating a connector.
+        case azure(Inspector2ClientTypes.AzureProviderDetailUpdate)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct UpdateConnectorInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the connector to update.
+    /// This member is required.
+    public var connectorArn: Swift.String?
+    /// The updated description of the connector.
+    public var description: Swift.String?
+    /// The updated provider-specific configuration details for the connector.
+    public var providerDetail: Inspector2ClientTypes.ProviderDetailUpdate?
+
+    public init(
+        connectorArn: Swift.String? = nil,
+        description: Swift.String? = nil,
+        providerDetail: Inspector2ClientTypes.ProviderDetailUpdate? = nil
+    ) {
+        self.connectorArn = connectorArn
+        self.description = description
+        self.providerDetail = providerDetail
+    }
+}
+
+public struct UpdateConnectorOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the updated connector.
+    public var connectorArn: Swift.String?
+
+    public init(
+        connectorArn: Swift.String? = nil
+    ) {
+        self.connectorArn = connectorArn
+    }
+}
+
+public struct UpdateConnectorScanConfigurationInput: Swift.Sendable {
+    /// The ARN of the Amazon Web Services Config connector.
+    /// This member is required.
+    public var awsConfigConnectorArn: Swift.String?
+    /// The scan configuration settings to apply.
+    /// This member is required.
+    public var scanConfiguration: Inspector2ClientTypes.ConnectorScanConfiguration?
+
+    public init(
+        awsConfigConnectorArn: Swift.String? = nil,
+        scanConfiguration: Inspector2ClientTypes.ConnectorScanConfiguration? = nil
+    ) {
+        self.awsConfigConnectorArn = awsConfigConnectorArn
+        self.scanConfiguration = scanConfiguration
+    }
+}
+
+public struct UpdateConnectorScanConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -9859,8 +14253,7 @@ public struct UpdateEc2DeepInspectionConfigurationInput: Swift.Sendable {
     public init(
         activateDeepInspection: Swift.Bool? = nil,
         packagePaths: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.activateDeepInspection = activateDeepInspection
         self.packagePaths = packagePaths
     }
@@ -9881,8 +14274,7 @@ public struct UpdateEc2DeepInspectionConfigurationOutput: Swift.Sendable {
         orgPackagePaths: [Swift.String]? = nil,
         packagePaths: [Swift.String]? = nil,
         status: Inspector2ClientTypes.Ec2DeepInspectionStatus? = nil
-    )
-    {
+    ) {
         self.errorMessage = errorMessage
         self.orgPackagePaths = orgPackagePaths
         self.packagePaths = packagePaths
@@ -9905,8 +14297,7 @@ public struct UpdateEncryptionKeyInput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         resourceType: Inspector2ClientTypes.ResourceType? = nil,
         scanType: Inspector2ClientTypes.ScanType? = nil
-    )
-    {
+    ) {
         self.kmsKeyId = kmsKeyId
         self.resourceType = resourceType
         self.scanType = scanType
@@ -9940,8 +14331,7 @@ public struct UpdateFilterInput: Swift.Sendable {
         filterCriteria: Inspector2ClientTypes.FilterCriteria? = nil,
         name: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.description = description
         self.filterArn = filterArn
@@ -9958,8 +14348,7 @@ public struct UpdateFilterOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -9971,8 +14360,7 @@ public struct UpdateOrganizationConfigurationInput: Swift.Sendable {
 
     public init(
         autoEnable: Inspector2ClientTypes.AutoEnable? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
     }
 }
@@ -9984,8 +14372,7 @@ public struct UpdateOrganizationConfigurationOutput: Swift.Sendable {
 
     public init(
         autoEnable: Inspector2ClientTypes.AutoEnable? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
     }
 }
@@ -9997,8 +14384,7 @@ public struct UpdateOrgEc2DeepInspectionConfigurationInput: Swift.Sendable {
 
     public init(
         orgPackagePaths: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.orgPackagePaths = orgPackagePaths
     }
 }
@@ -10012,6 +14398,20 @@ extension AssociateMemberInput {
 
     static func urlPathProvider(_ value: AssociateMemberInput) -> Swift.String? {
         return "/members/associate"
+    }
+}
+
+extension BatchAssociateCodeSecurityScanConfigurationInput {
+
+    static func urlPathProvider(_ value: BatchAssociateCodeSecurityScanConfigurationInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/batch/associate"
+    }
+}
+
+extension BatchDisassociateCodeSecurityScanConfigurationInput {
+
+    static func urlPathProvider(_ value: BatchDisassociateCodeSecurityScanConfigurationInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/batch/disassociate"
     }
 }
 
@@ -10078,6 +14478,27 @@ extension CreateCisScanConfigurationInput {
     }
 }
 
+extension CreateCodeSecurityIntegrationInput {
+
+    static func urlPathProvider(_ value: CreateCodeSecurityIntegrationInput) -> Swift.String? {
+        return "/codesecurity/integration/create"
+    }
+}
+
+extension CreateCodeSecurityScanConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateCodeSecurityScanConfigurationInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/create"
+    }
+}
+
+extension CreateConnectorInput {
+
+    static func urlPathProvider(_ value: CreateConnectorInput) -> Swift.String? {
+        return "/connector/create"
+    }
+}
+
 extension CreateFilterInput {
 
     static func urlPathProvider(_ value: CreateFilterInput) -> Swift.String? {
@@ -10103,6 +14524,27 @@ extension DeleteCisScanConfigurationInput {
 
     static func urlPathProvider(_ value: DeleteCisScanConfigurationInput) -> Swift.String? {
         return "/cis/scan-configuration/delete"
+    }
+}
+
+extension DeleteCodeSecurityIntegrationInput {
+
+    static func urlPathProvider(_ value: DeleteCodeSecurityIntegrationInput) -> Swift.String? {
+        return "/codesecurity/integration/delete"
+    }
+}
+
+extension DeleteCodeSecurityScanConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteCodeSecurityScanConfigurationInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/delete"
+    }
+}
+
+extension DeleteConnectorInput {
+
+    static func urlPathProvider(_ value: DeleteConnectorInput) -> Swift.String? {
+        return "/connector/delete"
     }
 }
 
@@ -10166,6 +14608,34 @@ extension GetCisScanResultDetailsInput {
 
     static func urlPathProvider(_ value: GetCisScanResultDetailsInput) -> Swift.String? {
         return "/cis/scan-result/details/get"
+    }
+}
+
+extension GetClustersForImageInput {
+
+    static func urlPathProvider(_ value: GetClustersForImageInput) -> Swift.String? {
+        return "/cluster/get"
+    }
+}
+
+extension GetCodeSecurityIntegrationInput {
+
+    static func urlPathProvider(_ value: GetCodeSecurityIntegrationInput) -> Swift.String? {
+        return "/codesecurity/integration/get"
+    }
+}
+
+extension GetCodeSecurityScanInput {
+
+    static func urlPathProvider(_ value: GetCodeSecurityScanInput) -> Swift.String? {
+        return "/codesecurity/scan/get"
+    }
+}
+
+extension GetCodeSecurityScanConfigurationInput {
+
+    static func urlPathProvider(_ value: GetCodeSecurityScanConfigurationInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/get"
     }
 }
 
@@ -10273,6 +14743,89 @@ extension ListCisScansInput {
     }
 }
 
+extension ListCodeSecurityIntegrationsInput {
+
+    static func urlPathProvider(_ value: ListCodeSecurityIntegrationsInput) -> Swift.String? {
+        return "/codesecurity/integration/list"
+    }
+}
+
+extension ListCodeSecurityIntegrationsInput {
+
+    static func queryItemProvider(_ value: ListCodeSecurityIntegrationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCodeSecurityScanConfigurationAssociationsInput {
+
+    static func urlPathProvider(_ value: ListCodeSecurityScanConfigurationAssociationsInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/associations/list"
+    }
+}
+
+extension ListCodeSecurityScanConfigurationAssociationsInput {
+
+    static func queryItemProvider(_ value: ListCodeSecurityScanConfigurationAssociationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCodeSecurityScanConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListCodeSecurityScanConfigurationsInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/list"
+    }
+}
+
+extension ListCodeSecurityScanConfigurationsInput {
+
+    static func queryItemProvider(_ value: ListCodeSecurityScanConfigurationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListConnectorsInput {
+
+    static func urlPathProvider(_ value: ListConnectorsInput) -> Swift.String? {
+        return "/connector/list"
+    }
+}
+
+extension ListConnectorScanConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListConnectorScanConfigurationsInput) -> Swift.String? {
+        return "/connectorscanconfigurations/list"
+    }
+}
+
 extension ListCoverageInput {
 
     static func urlPathProvider(_ value: ListCoverageInput) -> Swift.String? {
@@ -10374,6 +14927,13 @@ extension StartCisSessionInput {
     }
 }
 
+extension StartCodeSecurityScanInput {
+
+    static func urlPathProvider(_ value: StartCodeSecurityScanInput) -> Swift.String? {
+        return "/codesecurity/scan/start"
+    }
+}
+
 extension StopCisSessionInput {
 
     static func urlPathProvider(_ value: StopCisSessionInput) -> Swift.String? {
@@ -10424,10 +14984,38 @@ extension UpdateCisScanConfigurationInput {
     }
 }
 
+extension UpdateCodeSecurityIntegrationInput {
+
+    static func urlPathProvider(_ value: UpdateCodeSecurityIntegrationInput) -> Swift.String? {
+        return "/codesecurity/integration/update"
+    }
+}
+
+extension UpdateCodeSecurityScanConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateCodeSecurityScanConfigurationInput) -> Swift.String? {
+        return "/codesecurity/scan-configuration/update"
+    }
+}
+
 extension UpdateConfigurationInput {
 
     static func urlPathProvider(_ value: UpdateConfigurationInput) -> Swift.String? {
         return "/configuration/update"
+    }
+}
+
+extension UpdateConnectorInput {
+
+    static func urlPathProvider(_ value: UpdateConnectorInput) -> Swift.String? {
+        return "/connector/update"
+    }
+}
+
+extension UpdateConnectorScanConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateConnectorScanConfigurationInput) -> Swift.String? {
+        return "/connectorscanconfiguration/update"
     }
 }
 
@@ -10471,6 +15059,22 @@ extension AssociateMemberInput {
     static func write(value: AssociateMemberInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["accountId"].write(value.accountId)
+    }
+}
+
+extension BatchAssociateCodeSecurityScanConfigurationInput {
+
+    static func write(value: BatchAssociateCodeSecurityScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["associateConfigurationRequests"].writeList(value.associateConfigurationRequests, memberWritingClosure: Inspector2ClientTypes.AssociateConfigurationRequest.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchDisassociateCodeSecurityScanConfigurationInput {
+
+    static func write(value: BatchDisassociateCodeSecurityScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["disassociateConfigurationRequests"].writeList(value.disassociateConfigurationRequests, memberWritingClosure: Inspector2ClientTypes.DisassociateConfigurationRequest.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -10550,6 +15154,42 @@ extension CreateCisScanConfigurationInput {
     }
 }
 
+extension CreateCodeSecurityIntegrationInput {
+
+    static func write(value: CreateCodeSecurityIntegrationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["details"].write(value.details, with: Inspector2ClientTypes.CreateIntegrationDetail.write(value:to:))
+        try writer["name"].write(value.name)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension CreateCodeSecurityScanConfigurationInput {
+
+    static func write(value: CreateCodeSecurityScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].write(value.configuration, with: Inspector2ClientTypes.CodeSecurityScanConfiguration.write(value:to:))
+        try writer["level"].write(value.level)
+        try writer["name"].write(value.name)
+        try writer["scopeSettings"].write(value.scopeSettings, with: Inspector2ClientTypes.ScopeSettings.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateConnectorInput {
+
+    static func write(value: CreateConnectorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["provider"].write(value.provider)
+        try writer["providerDetail"].write(value.providerDetail, with: Inspector2ClientTypes.ProviderDetailCreate.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension CreateFilterInput {
 
     static func write(value: CreateFilterInput?, to writer: SmithyJSON.Writer) throws {
@@ -10588,6 +15228,30 @@ extension DeleteCisScanConfigurationInput {
     static func write(value: DeleteCisScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
+extension DeleteCodeSecurityIntegrationInput {
+
+    static func write(value: DeleteCodeSecurityIntegrationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["integrationArn"].write(value.integrationArn)
+    }
+}
+
+extension DeleteCodeSecurityScanConfigurationInput {
+
+    static func write(value: DeleteCodeSecurityScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
+extension DeleteConnectorInput {
+
+    static func write(value: DeleteConnectorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["connectorArn"].write(value.connectorArn)
     }
 }
 
@@ -10665,6 +15329,50 @@ extension GetCisScanResultDetailsInput {
         try writer["sortBy"].write(value.sortBy)
         try writer["sortOrder"].write(value.sortOrder)
         try writer["targetResourceId"].write(value.targetResourceId)
+    }
+}
+
+extension GetClustersForImageInput {
+
+    static func write(value: GetClustersForImageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].write(value.filter, with: Inspector2ClientTypes.ClusterForImageFilterCriteria.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension GetCodeSecurityIntegrationInput {
+
+    static func write(value: GetCodeSecurityIntegrationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["integrationArn"].write(value.integrationArn)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension GetCodeSecurityScanInput {
+
+    static func write(value: GetCodeSecurityScanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resource"].write(value.resource, with: Inspector2ClientTypes.CodeSecurityResource.write(value:to:))
+        try writer["scanId"].write(value.scanId)
+    }
+}
+
+extension GetCodeSecurityScanConfigurationInput {
+
+    static func write(value: GetCodeSecurityScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
+extension GetConfigurationInput {
+
+    static func write(value: GetConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
     }
 }
 
@@ -10750,6 +15458,34 @@ extension ListCisScansInput {
         try writer["nextToken"].write(value.nextToken)
         try writer["sortBy"].write(value.sortBy)
         try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension ListCodeSecurityScanConfigurationAssociationsInput {
+
+    static func write(value: ListCodeSecurityScanConfigurationAssociationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
+extension ListConnectorsInput {
+
+    static func write(value: ListConnectorsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filterCriteria"].write(value.filterCriteria, with: Inspector2ClientTypes.ConnectorFilterCriteria.write(value:to:))
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListConnectorScanConfigurationsInput {
+
+    static func write(value: ListConnectorScanConfigurationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awsConfigConnectorArns"].writeList(value.awsConfigConnectorArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
     }
 }
 
@@ -10882,6 +15618,15 @@ extension StartCisSessionInput {
     }
 }
 
+extension StartCodeSecurityScanInput {
+
+    static func write(value: StartCodeSecurityScanInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["resource"].write(value.resource, with: Inspector2ClientTypes.CodeSecurityResource.write(value:to:))
+    }
+}
+
 extension StopCisSessionInput {
 
     static func write(value: StopCisSessionInput?, to writer: SmithyJSON.Writer) throws {
@@ -10912,12 +15657,51 @@ extension UpdateCisScanConfigurationInput {
     }
 }
 
+extension UpdateCodeSecurityIntegrationInput {
+
+    static func write(value: UpdateCodeSecurityIntegrationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["details"].write(value.details, with: Inspector2ClientTypes.UpdateIntegrationDetails.write(value:to:))
+        try writer["integrationArn"].write(value.integrationArn)
+    }
+}
+
+extension UpdateCodeSecurityScanConfigurationInput {
+
+    static func write(value: UpdateCodeSecurityScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].write(value.configuration, with: Inspector2ClientTypes.CodeSecurityScanConfiguration.write(value:to:))
+        try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
 extension UpdateConfigurationInput {
 
     static func write(value: UpdateConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["accountId"].write(value.accountId)
         try writer["ec2Configuration"].write(value.ec2Configuration, with: Inspector2ClientTypes.Ec2Configuration.write(value:to:))
         try writer["ecrConfiguration"].write(value.ecrConfiguration, with: Inspector2ClientTypes.EcrConfiguration.write(value:to:))
+        try writer["updateConfigurationInheritance"].write(value.updateConfigurationInheritance, with: Inspector2ClientTypes.UpdateConfigurationInheritance.write(value:to:))
+    }
+}
+
+extension UpdateConnectorInput {
+
+    static func write(value: UpdateConnectorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["connectorArn"].write(value.connectorArn)
+        try writer["description"].write(value.description)
+        try writer["providerDetail"].write(value.providerDetail, with: Inspector2ClientTypes.ProviderDetailUpdate.write(value:to:))
+    }
+}
+
+extension UpdateConnectorScanConfigurationInput {
+
+    static func write(value: UpdateConnectorScanConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awsConfigConnectorArn"].write(value.awsConfigConnectorArn)
+        try writer["scanConfiguration"].write(value.scanConfiguration, with: Inspector2ClientTypes.ConnectorScanConfiguration.write(value:to:))
     }
 }
 
@@ -10977,6 +15761,32 @@ extension AssociateMemberOutput {
         let reader = responseReader
         var value = AssociateMemberOutput()
         value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchAssociateCodeSecurityScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchAssociateCodeSecurityScanConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchAssociateCodeSecurityScanConfigurationOutput()
+        value.failedAssociations = try reader["failedAssociations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.FailedAssociationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.successfulAssociations = try reader["successfulAssociations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.SuccessfulAssociationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchDisassociateCodeSecurityScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchDisassociateCodeSecurityScanConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchDisassociateCodeSecurityScanConfigurationOutput()
+        value.failedAssociations = try reader["failedAssociations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.FailedAssociationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.successfulAssociations = try reader["successfulAssociations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.SuccessfulAssociationResult.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -11095,6 +15905,44 @@ extension CreateCisScanConfigurationOutput {
     }
 }
 
+extension CreateCodeSecurityIntegrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCodeSecurityIntegrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCodeSecurityIntegrationOutput()
+        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent()
+        value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CreateCodeSecurityScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCodeSecurityScanConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCodeSecurityScanConfigurationOutput()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateConnectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateConnectorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateConnectorOutput()
+        value.connectorArn = try reader["connectorArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CreateFilterOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateFilterOutput {
@@ -11140,6 +15988,37 @@ extension DeleteCisScanConfigurationOutput {
         var value = DeleteCisScanConfigurationOutput()
         value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension DeleteCodeSecurityIntegrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCodeSecurityIntegrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteCodeSecurityIntegrationOutput()
+        value.integrationArn = try reader["integrationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteCodeSecurityScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCodeSecurityScanConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteCodeSecurityScanConfigurationOutput()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteConnectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteConnectorOutput {
+        return DeleteConnectorOutput()
     }
 }
 
@@ -11252,6 +16131,77 @@ extension GetCisScanResultDetailsOutput {
         var value = GetCisScanResultDetailsOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.scanResultDetails = try reader["scanResultDetails"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CisScanResultDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetClustersForImageOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetClustersForImageOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetClustersForImageOutput()
+        value.cluster = try reader["cluster"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ClusterInformation.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetCodeSecurityIntegrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCodeSecurityIntegrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCodeSecurityIntegrationOutput()
+        value.authorizationUrl = try reader["authorizationUrl"].readIfPresent()
+        value.createdOn = try reader["createdOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
+        value.lastUpdateOn = try reader["lastUpdateOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent() ?? ""
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GetCodeSecurityScanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCodeSecurityScanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCodeSecurityScanOutput()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastCommitId = try reader["lastCommitId"].readIfPresent()
+        value.resource = try reader["resource"].readIfPresent(with: Inspector2ClientTypes.CodeSecurityResource.read(from:))
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension GetCodeSecurityScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCodeSecurityScanConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCodeSecurityScanConfigurationOutput()
+        value.configuration = try reader["configuration"].readIfPresent(with: Inspector2ClientTypes.CodeSecurityScanConfiguration.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.level = try reader["level"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent()
+        value.scopeSettings = try reader["scopeSettings"].readIfPresent(with: Inspector2ClientTypes.ScopeSettings.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -11420,6 +16370,71 @@ extension ListCisScansOutput {
     }
 }
 
+extension ListCodeSecurityIntegrationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCodeSecurityIntegrationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCodeSecurityIntegrationsOutput()
+        value.integrations = try reader["integrations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CodeSecurityIntegrationSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCodeSecurityScanConfigurationAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCodeSecurityScanConfigurationAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCodeSecurityScanConfigurationAssociationsOutput()
+        value.associations = try reader["associations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CodeSecurityScanConfigurationAssociationSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCodeSecurityScanConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCodeSecurityScanConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCodeSecurityScanConfigurationsOutput()
+        value.configurations = try reader["configurations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CodeSecurityScanConfigurationSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListConnectorsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConnectorsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConnectorsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Connector.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListConnectorScanConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConnectorScanConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConnectorScanConfigurationsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.scanConfigurations = try reader["scanConfigurations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ConnectorScanConfigurationItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ListCoverageOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCoverageOutput {
@@ -11579,6 +16594,19 @@ extension StartCisSessionOutput {
     }
 }
 
+extension StartCodeSecurityScanOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartCodeSecurityScanOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartCodeSecurityScanOutput()
+        value.scanId = try reader["scanId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
 extension StopCisSessionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopCisSessionOutput {
@@ -11612,10 +16640,54 @@ extension UpdateCisScanConfigurationOutput {
     }
 }
 
+extension UpdateCodeSecurityIntegrationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCodeSecurityIntegrationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateCodeSecurityIntegrationOutput()
+        value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension UpdateCodeSecurityScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCodeSecurityScanConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateCodeSecurityScanConfigurationOutput()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
 extension UpdateConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateConfigurationOutput {
         return UpdateConfigurationOutput()
+    }
+}
+
+extension UpdateConnectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateConnectorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateConnectorOutput()
+        value.connectorArn = try reader["connectorArn"].readIfPresent()
+        return value
+    }
+}
+
+extension UpdateConnectorScanConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateConnectorScanConfigurationOutput {
+        return UpdateConnectorScanConfigurationOutput()
     }
 }
 
@@ -11677,11 +16749,50 @@ enum AssociateMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchAssociateCodeSecurityScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchDisassociateCodeSecurityScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11694,7 +16805,7 @@ enum BatchGetAccountStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11712,7 +16823,7 @@ enum BatchGetCodeSnippetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11729,7 +16840,7 @@ enum BatchGetFindingDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11746,7 +16857,7 @@ enum BatchGetFreeTrialInfoOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11763,7 +16874,7 @@ enum BatchGetMemberEc2DeepInspectionStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11780,7 +16891,7 @@ enum BatchUpdateMemberEc2DeepInspectionStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11797,7 +16908,7 @@ enum CancelFindingsReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11815,7 +16926,7 @@ enum CancelSbomExportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11833,11 +16944,68 @@ enum CreateCisScanConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateCodeSecurityIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateCodeSecurityScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateConnectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11850,7 +17018,7 @@ enum CreateFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11869,7 +17037,7 @@ enum CreateFindingsReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11887,7 +17055,7 @@ enum CreateSbomExportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11905,10 +17073,65 @@ enum DeleteCisScanConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCodeSecurityIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCodeSecurityScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteConnectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -11923,7 +17146,7 @@ enum DeleteFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11941,7 +17164,7 @@ enum DescribeOrganizationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11958,7 +17181,7 @@ enum DisableOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11976,7 +17199,7 @@ enum DisableDelegatedAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11995,7 +17218,7 @@ enum DisassociateMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12012,7 +17235,7 @@ enum EnableOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12030,7 +17253,7 @@ enum EnableDelegatedAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12049,7 +17272,7 @@ enum GetCisScanReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12067,11 +17290,83 @@ enum GetCisScanResultDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetClustersForImageOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCodeSecurityIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCodeSecurityScanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCodeSecurityScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12084,12 +17379,14 @@ enum GetConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12100,7 +17397,7 @@ enum GetDelegatedAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12118,7 +17415,7 @@ enum GetEc2DeepInspectionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12135,7 +17432,7 @@ enum GetEncryptionKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12153,7 +17450,7 @@ enum GetFindingsReportStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12171,7 +17468,7 @@ enum GetMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12189,7 +17486,7 @@ enum GetSbomExportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12207,7 +17504,7 @@ enum ListAccountPermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12224,7 +17521,7 @@ enum ListCisScanConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12241,7 +17538,7 @@ enum ListCisScanResultsAggregatedByChecksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12258,7 +17555,7 @@ enum ListCisScanResultsAggregatedByTargetResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12275,7 +17572,94 @@ enum ListCisScansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCodeSecurityIntegrationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCodeSecurityScanConfigurationAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCodeSecurityScanConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConnectorsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConnectorScanConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12292,7 +17676,7 @@ enum ListCoverageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12308,7 +17692,7 @@ enum ListCoverageStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12324,7 +17708,7 @@ enum ListDelegatedAdminAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12341,7 +17725,7 @@ enum ListFiltersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12358,7 +17742,7 @@ enum ListFindingAggregationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12374,7 +17758,7 @@ enum ListFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12390,7 +17774,7 @@ enum ListMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12407,7 +17791,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12424,7 +17808,7 @@ enum ListUsageTotalsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12441,7 +17825,7 @@ enum ResetEncryptionKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12459,7 +17843,7 @@ enum SearchVulnerabilitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12476,7 +17860,7 @@ enum SendCisSessionHealthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12494,7 +17878,7 @@ enum SendCisSessionTelemetryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12512,7 +17896,7 @@ enum StartCisSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12525,12 +17909,31 @@ enum StartCisSessionOutputError {
     }
 }
 
+enum StartCodeSecurityScanOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StopCisSessionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12548,7 +17951,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12566,7 +17969,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -12583,10 +17986,48 @@ enum UpdateCisScanConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateCodeSecurityIntegrationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateCodeSecurityScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -12601,11 +18042,49 @@ enum UpdateConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateConnectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateConnectorScanConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12618,7 +18097,7 @@ enum UpdateEc2DeepInspectionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12635,7 +18114,7 @@ enum UpdateEncryptionKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12653,7 +18132,7 @@ enum UpdateFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12671,7 +18150,7 @@ enum UpdateOrganizationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12688,7 +18167,7 @@ enum UpdateOrgEc2DeepInspectionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12702,7 +18181,7 @@ enum UpdateOrgEc2DeepInspectionConfigurationOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12715,7 +18194,7 @@ extension AccessDeniedException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -12730,14 +18209,13 @@ extension InternalServerException {
     }
 }
 
-extension ValidationException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -12747,7 +18225,7 @@ extension ValidationException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -12762,9 +18240,39 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12777,7 +18285,7 @@ extension ResourceNotFoundException {
 
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12788,31 +18296,38 @@ extension BadRequestException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension Inspector2ClientTypes.Account {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Account {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Account()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceStatus = try reader["resourceStatus"].readIfPresent(with: Inspector2ClientTypes.ResourceStatus.read(from:))
         return value
     }
 }
 
-extension ConflictException {
+extension Inspector2ClientTypes.AccountAggregation {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func write(value: Inspector2ClientTypes.AccountAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["findingType"].write(value.findingType)
+        try writer["resourceType"].write(value.resourceType)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.AccountAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AccountAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.AccountAggregationResponse()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.exploitAvailableCount = try reader["exploitAvailableCount"].readIfPresent()
+        value.fixAvailableCount = try reader["fixAvailableCount"].readIfPresent()
         return value
     }
 }
@@ -12829,145 +18344,335 @@ extension Inspector2ClientTypes.AccountState {
     }
 }
 
-extension Inspector2ClientTypes.ResourceState {
+extension Inspector2ClientTypes.AggregationRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceState {
+    static func write(value: Inspector2ClientTypes.AggregationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .accountaggregation(accountaggregation):
+                try writer["accountAggregation"].write(accountaggregation, with: Inspector2ClientTypes.AccountAggregation.write(value:to:))
+            case let .amiaggregation(amiaggregation):
+                try writer["amiAggregation"].write(amiaggregation, with: Inspector2ClientTypes.AmiAggregation.write(value:to:))
+            case let .awsecrcontaineraggregation(awsecrcontaineraggregation):
+                try writer["awsEcrContainerAggregation"].write(awsecrcontaineraggregation, with: Inspector2ClientTypes.AwsEcrContainerAggregation.write(value:to:))
+            case let .coderepositoryaggregation(coderepositoryaggregation):
+                try writer["codeRepositoryAggregation"].write(coderepositoryaggregation, with: Inspector2ClientTypes.CodeRepositoryAggregation.write(value:to:))
+            case let .containerimageaggregation(containerimageaggregation):
+                try writer["containerImageAggregation"].write(containerimageaggregation, with: Inspector2ClientTypes.ContainerImageAggregation.write(value:to:))
+            case let .ec2instanceaggregation(ec2instanceaggregation):
+                try writer["ec2InstanceAggregation"].write(ec2instanceaggregation, with: Inspector2ClientTypes.Ec2InstanceAggregation.write(value:to:))
+            case let .findingtypeaggregation(findingtypeaggregation):
+                try writer["findingTypeAggregation"].write(findingtypeaggregation, with: Inspector2ClientTypes.FindingTypeAggregation.write(value:to:))
+            case let .imagelayeraggregation(imagelayeraggregation):
+                try writer["imageLayerAggregation"].write(imagelayeraggregation, with: Inspector2ClientTypes.ImageLayerAggregation.write(value:to:))
+            case let .lambdafunctionaggregation(lambdafunctionaggregation):
+                try writer["lambdaFunctionAggregation"].write(lambdafunctionaggregation, with: Inspector2ClientTypes.LambdaFunctionAggregation.write(value:to:))
+            case let .lambdalayeraggregation(lambdalayeraggregation):
+                try writer["lambdaLayerAggregation"].write(lambdalayeraggregation, with: Inspector2ClientTypes.LambdaLayerAggregation.write(value:to:))
+            case let .packageaggregation(packageaggregation):
+                try writer["packageAggregation"].write(packageaggregation, with: Inspector2ClientTypes.PackageAggregation.write(value:to:))
+            case let .repositoryaggregation(repositoryaggregation):
+                try writer["repositoryAggregation"].write(repositoryaggregation, with: Inspector2ClientTypes.RepositoryAggregation.write(value:to:))
+            case let .serverlessfunctionaggregation(serverlessfunctionaggregation):
+                try writer["serverlessFunctionAggregation"].write(serverlessfunctionaggregation, with: Inspector2ClientTypes.ServerlessFunctionAggregation.write(value:to:))
+            case let .titleaggregation(titleaggregation):
+                try writer["titleAggregation"].write(titleaggregation, with: Inspector2ClientTypes.TitleAggregation.write(value:to:))
+            case let .vminstanceaggregation(vminstanceaggregation):
+                try writer["vmInstanceAggregation"].write(vminstanceaggregation, with: Inspector2ClientTypes.VmInstanceAggregation.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension Inspector2ClientTypes.AggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AggregationResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ResourceState()
-        value.ec2 = try reader["ec2"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
-        value.ecr = try reader["ecr"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
-        value.lambda = try reader["lambda"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
-        value.lambdaCode = try reader["lambdaCode"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "accountAggregation":
+                return .accountaggregation(try reader["accountAggregation"].read(with: Inspector2ClientTypes.AccountAggregationResponse.read(from:)))
+            case "amiAggregation":
+                return .amiaggregation(try reader["amiAggregation"].read(with: Inspector2ClientTypes.AmiAggregationResponse.read(from:)))
+            case "awsEcrContainerAggregation":
+                return .awsecrcontaineraggregation(try reader["awsEcrContainerAggregation"].read(with: Inspector2ClientTypes.AwsEcrContainerAggregationResponse.read(from:)))
+            case "ec2InstanceAggregation":
+                return .ec2instanceaggregation(try reader["ec2InstanceAggregation"].read(with: Inspector2ClientTypes.Ec2InstanceAggregationResponse.read(from:)))
+            case "findingTypeAggregation":
+                return .findingtypeaggregation(try reader["findingTypeAggregation"].read(with: Inspector2ClientTypes.FindingTypeAggregationResponse.read(from:)))
+            case "imageLayerAggregation":
+                return .imagelayeraggregation(try reader["imageLayerAggregation"].read(with: Inspector2ClientTypes.ImageLayerAggregationResponse.read(from:)))
+            case "packageAggregation":
+                return .packageaggregation(try reader["packageAggregation"].read(with: Inspector2ClientTypes.PackageAggregationResponse.read(from:)))
+            case "repositoryAggregation":
+                return .repositoryaggregation(try reader["repositoryAggregation"].read(with: Inspector2ClientTypes.RepositoryAggregationResponse.read(from:)))
+            case "titleAggregation":
+                return .titleaggregation(try reader["titleAggregation"].read(with: Inspector2ClientTypes.TitleAggregationResponse.read(from:)))
+            case "lambdaLayerAggregation":
+                return .lambdalayeraggregation(try reader["lambdaLayerAggregation"].read(with: Inspector2ClientTypes.LambdaLayerAggregationResponse.read(from:)))
+            case "lambdaFunctionAggregation":
+                return .lambdafunctionaggregation(try reader["lambdaFunctionAggregation"].read(with: Inspector2ClientTypes.LambdaFunctionAggregationResponse.read(from:)))
+            case "codeRepositoryAggregation":
+                return .coderepositoryaggregation(try reader["codeRepositoryAggregation"].read(with: Inspector2ClientTypes.CodeRepositoryAggregationResponse.read(from:)))
+            case "vmInstanceAggregation":
+                return .vminstanceaggregation(try reader["vmInstanceAggregation"].read(with: Inspector2ClientTypes.VmInstanceAggregationResponse.read(from:)))
+            case "containerImageAggregation":
+                return .containerimageaggregation(try reader["containerImageAggregation"].read(with: Inspector2ClientTypes.ContainerImageAggregationResponse.read(from:)))
+            case "serverlessFunctionAggregation":
+                return .serverlessfunctionaggregation(try reader["serverlessFunctionAggregation"].read(with: Inspector2ClientTypes.ServerlessFunctionAggregationResponse.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension Inspector2ClientTypes.AmiAggregation {
+
+    static func write(value: Inspector2ClientTypes.AmiAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["amis"].writeList(value.amis, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.AmiAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AmiAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.AmiAggregationResponse()
+        value.ami = try reader["ami"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.affectedInstances = try reader["affectedInstances"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.State {
+extension Inspector2ClientTypes.AssociateConfigurationRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.State {
+    static func write(value: Inspector2ClientTypes.AssociateConfigurationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resource"].write(value.resource, with: Inspector2ClientTypes.CodeSecurityResource.write(value:to:))
+        try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
+extension Inspector2ClientTypes.AtigData {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AtigData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.State()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
-        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        var value = Inspector2ClientTypes.AtigData()
+        value.firstSeen = try reader["firstSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastSeen = try reader["lastSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.targets = try reader["targets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ttps = try reader["ttps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension Inspector2ClientTypes.FailedAccount {
+extension Inspector2ClientTypes.AutoEnable {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FailedAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FailedAccount()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent()
-        value.resourceStatus = try reader["resourceStatus"].readIfPresent(with: Inspector2ClientTypes.ResourceStatus.read(from:))
-        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
-        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
-        return value
+    static func write(value: Inspector2ClientTypes.AutoEnable?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["codeRepository"].write(value.codeRepository)
+        try writer["ec2"].write(value.ec2)
+        try writer["ecr"].write(value.ecr)
+        try writer["lambda"].write(value.lambda)
+        try writer["lambdaCode"].write(value.lambdaCode)
     }
-}
 
-extension Inspector2ClientTypes.ResourceStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AutoEnable {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ResourceStatus()
-        value.ec2 = try reader["ec2"].readIfPresent() ?? .sdkUnknown("")
-        value.ecr = try reader["ecr"].readIfPresent() ?? .sdkUnknown("")
+        var value = Inspector2ClientTypes.AutoEnable()
+        value.ec2 = try reader["ec2"].readIfPresent() ?? false
+        value.ecr = try reader["ecr"].readIfPresent() ?? false
         value.lambda = try reader["lambda"].readIfPresent()
         value.lambdaCode = try reader["lambdaCode"].readIfPresent()
+        value.codeRepository = try reader["codeRepository"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.CodeSnippetResult {
+extension Inspector2ClientTypes.AwsConfigConnectorArnFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSnippetResult {
+    static func write(value: Inspector2ClientTypes.AwsConfigConnectorArnFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.AwsEc2InstanceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEc2InstanceDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CodeSnippetResult()
-        value.findingArn = try reader["findingArn"].readIfPresent()
-        value.startLine = try reader["startLine"].readIfPresent()
-        value.endLine = try reader["endLine"].readIfPresent()
-        value.codeSnippet = try reader["codeSnippet"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CodeLine.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.suggestedFixes = try reader["suggestedFixes"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.SuggestedFix.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = Inspector2ClientTypes.AwsEc2InstanceDetails()
+        value.type = try reader["type"].readIfPresent()
+        value.imageId = try reader["imageId"].readIfPresent()
+        value.ipV4Addresses = try reader["ipV4Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipV6Addresses = try reader["ipV6Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.keyName = try reader["keyName"].readIfPresent()
+        value.iamInstanceProfileArn = try reader["iamInstanceProfileArn"].readIfPresent()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.subnetId = try reader["subnetId"].readIfPresent()
+        value.launchedAt = try reader["launchedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.platform = try reader["platform"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.SuggestedFix {
+extension Inspector2ClientTypes.AwsEcrContainerAggregation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.SuggestedFix {
+    static func write(value: Inspector2ClientTypes.AwsEcrContainerAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["architectures"].writeList(value.architectures, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imageShas"].writeList(value.imageShas, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imageTags"].writeList(value.imageTags, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["inUseCount"].writeList(value.inUseCount, memberWritingClosure: Inspector2ClientTypes.NumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lastInUseAt"].writeList(value.lastInUseAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.AwsEcrContainerAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEcrContainerAggregationResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.SuggestedFix()
-        value.description = try reader["description"].readIfPresent()
-        value.code = try reader["code"].readIfPresent()
+        var value = Inspector2ClientTypes.AwsEcrContainerAggregationResponse()
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.imageSha = try reader["imageSha"].readIfPresent()
+        value.repository = try reader["repository"].readIfPresent()
+        value.architecture = try reader["architecture"].readIfPresent()
+        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.lastInUseAt = try reader["lastInUseAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inUseCount = try reader["inUseCount"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.CodeLine {
+extension Inspector2ClientTypes.AwsEcrContainerImageDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeLine {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEcrContainerImageDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CodeLine()
-        value.content = try reader["content"].readIfPresent() ?? ""
-        value.lineNumber = try reader["lineNumber"].readIfPresent() ?? 0
+        var value = Inspector2ClientTypes.AwsEcrContainerImageDetails()
+        value.repositoryName = try reader["repositoryName"].readIfPresent() ?? ""
+        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pushedAt = try reader["pushedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.author = try reader["author"].readIfPresent()
+        value.architecture = try reader["architecture"].readIfPresent()
+        value.imageHash = try reader["imageHash"].readIfPresent() ?? ""
+        value.registry = try reader["registry"].readIfPresent() ?? ""
+        value.platform = try reader["platform"].readIfPresent()
+        value.lastInUseAt = try reader["lastInUseAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inUseCount = try reader["inUseCount"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.CodeSnippetError {
+extension Inspector2ClientTypes.AwsEcsMetadataDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSnippetError {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEcsMetadataDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CodeSnippetError()
-        value.findingArn = try reader["findingArn"].readIfPresent() ?? ""
-        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
-        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        var value = Inspector2ClientTypes.AwsEcsMetadataDetails()
+        value.detailsGroup = try reader["detailsGroup"].readIfPresent() ?? ""
+        value.taskDefinitionArn = try reader["taskDefinitionArn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension Inspector2ClientTypes.FindingDetail {
+extension Inspector2ClientTypes.AwsEksMetadataDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FindingDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEksMetadataDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FindingDetail()
-        value.findingArn = try reader["findingArn"].readIfPresent()
-        value.cisaData = try reader["cisaData"].readIfPresent(with: Inspector2ClientTypes.CisaData.read(from:))
-        value.riskScore = try reader["riskScore"].readIfPresent()
-        value.evidences = try reader["evidences"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Evidence.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ttps = try reader["ttps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tools = try reader["tools"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.exploitObserved = try reader["exploitObserved"].readIfPresent(with: Inspector2ClientTypes.ExploitObserved.read(from:))
-        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.epssScore = try reader["epssScore"].readIfPresent()
+        var value = Inspector2ClientTypes.AwsEksMetadataDetails()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.workloadInfoList = try reader["workloadInfoList"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.AwsEksWorkloadInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension Inspector2ClientTypes.ExploitObserved {
+extension Inspector2ClientTypes.AwsEksWorkloadInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ExploitObserved {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEksWorkloadInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ExploitObserved()
-        value.lastSeen = try reader["lastSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.firstSeen = try reader["firstSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = Inspector2ClientTypes.AwsEksWorkloadInfo()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension Inspector2ClientTypes.Evidence {
+extension Inspector2ClientTypes.AwsLambdaFunctionDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Evidence {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsLambdaFunctionDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Evidence()
-        value.evidenceRule = try reader["evidenceRule"].readIfPresent()
-        value.evidenceDetail = try reader["evidenceDetail"].readIfPresent()
-        value.severity = try reader["severity"].readIfPresent()
+        var value = Inspector2ClientTypes.AwsLambdaFunctionDetails()
+        value.functionName = try reader["functionName"].readIfPresent() ?? ""
+        value.runtime = try reader["runtime"].readIfPresent() ?? .sdkUnknown("")
+        value.codeSha256 = try reader["codeSha256"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent() ?? ""
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.layers = try reader["layers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcConfig = try reader["vpcConfig"].readIfPresent(with: Inspector2ClientTypes.LambdaVpcConfig.read(from:))
+        value.packageType = try reader["packageType"].readIfPresent()
+        value.architectures = try reader["architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
+    }
+}
+
+extension Inspector2ClientTypes.AzureProviderDetailCreate {
+
+    static func write(value: Inspector2ClientTypes.AzureProviderDetailCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoInstallVMScanner"].write(value.autoInstallVMScanner)
+        try writer["awsConfigConnectorArn"].write(value.awsConfigConnectorArn)
+        try writer["azureRegions"].writeList(value.azureRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scopeConfiguration"].write(value.scopeConfiguration, with: Inspector2ClientTypes.AzureScopeConfigurationInput.write(value:to:))
+    }
+}
+
+extension Inspector2ClientTypes.AzureProviderDetailUpdate {
+
+    static func write(value: Inspector2ClientTypes.AzureProviderDetailUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoInstallVMScanner"].write(value.autoInstallVMScanner)
+        try writer["azureRegions"].writeList(value.azureRegions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scopeConfiguration"].write(value.scopeConfiguration, with: Inspector2ClientTypes.AzureScopeConfigurationInput.write(value:to:))
+    }
+}
+
+extension Inspector2ClientTypes.AzureScopeConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AzureScopeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.AzureScopeConfiguration()
+        value.vmScanning = try reader["vmScanning"].readIfPresent(with: Inspector2ClientTypes.ScopeConfiguration.read(from:))
+        value.containerImageScanning = try reader["containerImageScanning"].readIfPresent(with: Inspector2ClientTypes.ScopeConfiguration.read(from:))
+        value.serverlessScanning = try reader["serverlessScanning"].readIfPresent(with: Inspector2ClientTypes.ScopeConfiguration.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.AzureScopeConfigurationInput {
+
+    static func write(value: Inspector2ClientTypes.AzureScopeConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerImageScanning"].write(value.containerImageScanning, with: Inspector2ClientTypes.ScopeConfigurationInput.write(value:to:))
+        try writer["serverlessScanning"].write(value.serverlessScanning, with: Inspector2ClientTypes.ScopeConfigurationInput.write(value:to:))
+        try writer["vmScanning"].write(value.vmScanning, with: Inspector2ClientTypes.ScopeConfigurationInput.write(value:to:))
     }
 }
 
@@ -12983,107 +18688,90 @@ extension Inspector2ClientTypes.CisaData {
     }
 }
 
-extension Inspector2ClientTypes.FindingDetailsError {
+extension Inspector2ClientTypes.CisCheckAggregation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FindingDetailsError {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisCheckAggregation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FindingDetailsError()
-        value.findingArn = try reader["findingArn"].readIfPresent() ?? ""
-        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
-        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        var value = Inspector2ClientTypes.CisCheckAggregation()
+        value.scanArn = try reader["scanArn"].readIfPresent() ?? ""
+        value.checkId = try reader["checkId"].readIfPresent()
+        value.title = try reader["title"].readIfPresent()
+        value.checkDescription = try reader["checkDescription"].readIfPresent()
+        value.level = try reader["level"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.statusCounts = try reader["statusCounts"].readIfPresent(with: Inspector2ClientTypes.StatusCounts.read(from:))
+        value.platform = try reader["platform"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.FreeTrialAccountInfo {
+extension Inspector2ClientTypes.CisDateFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FreeTrialAccountInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FreeTrialAccountInfo()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.freeTrialInfo = try reader["freeTrialInfo"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.FreeTrialInfo.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.FreeTrialInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FreeTrialInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FreeTrialInfo()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.start = try reader["start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.end = try reader["end"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.FreeTrialInfoError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FreeTrialInfoError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FreeTrialInfoError()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.ec2ScanStatus = try reader["ec2ScanStatus"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.AutoEnable {
-
-    static func write(value: Inspector2ClientTypes.AutoEnable?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: Inspector2ClientTypes.CisDateFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ec2"].write(value.ec2)
-        try writer["ecr"].write(value.ecr)
-        try writer["lambda"].write(value.lambda)
-        try writer["lambdaCode"].write(value.lambdaCode)
+        try writer["earliestScanStartTime"].writeTimestamp(value.earliestScanStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["latestScanStartTime"].writeTimestamp(value.latestScanStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AutoEnable {
+extension Inspector2ClientTypes.CisFindingStatusFilter {
+
+    static func write(value: Inspector2ClientTypes.CisFindingStatusFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CisNumberFilter {
+
+    static func write(value: Inspector2ClientTypes.CisNumberFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["lowerInclusive"].write(value.lowerInclusive)
+        try writer["upperInclusive"].write(value.upperInclusive)
+    }
+}
+
+extension Inspector2ClientTypes.CisResultStatusFilter {
+
+    static func write(value: Inspector2ClientTypes.CisResultStatusFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CisScan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisScan {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AutoEnable()
-        value.ec2 = try reader["ec2"].readIfPresent() ?? false
-        value.ecr = try reader["ecr"].readIfPresent() ?? false
-        value.lambda = try reader["lambda"].readIfPresent()
-        value.lambdaCode = try reader["lambdaCode"].readIfPresent()
+        var value = Inspector2ClientTypes.CisScan()
+        value.scanArn = try reader["scanArn"].readIfPresent() ?? ""
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent()
+        value.scanName = try reader["scanName"].readIfPresent()
+        value.scanDate = try reader["scanDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.failedChecks = try reader["failedChecks"].readIfPresent()
+        value.totalChecks = try reader["totalChecks"].readIfPresent()
+        value.targets = try reader["targets"].readIfPresent(with: Inspector2ClientTypes.CisTargets.read(from:))
+        value.scheduledBy = try reader["scheduledBy"].readIfPresent()
+        value.securityLevel = try reader["securityLevel"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.Account {
+extension Inspector2ClientTypes.CisScanConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Account {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisScanConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Account()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceStatus = try reader["resourceStatus"].readIfPresent(with: Inspector2ClientTypes.ResourceStatus.read(from:))
+        var value = Inspector2ClientTypes.CisScanConfiguration()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.scanName = try reader["scanName"].readIfPresent()
+        value.securityLevel = try reader["securityLevel"].readIfPresent()
+        value.schedule = try reader["schedule"].readIfPresent(with: Inspector2ClientTypes.Schedule.read(from:))
+        value.targets = try reader["targets"].readIfPresent(with: Inspector2ClientTypes.CisTargets.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -13109,46 +18797,855 @@ extension Inspector2ClientTypes.CisScanResultDetails {
     }
 }
 
-extension Inspector2ClientTypes.EcrConfigurationState {
+extension Inspector2ClientTypes.CisScanResultDetailsFilterCriteria {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrConfigurationState {
+    static func write(value: Inspector2ClientTypes.CisScanResultDetailsFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["checkIdFilters"].writeList(value.checkIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["findingArnFilters"].writeList(value.findingArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["findingStatusFilters"].writeList(value.findingStatusFilters, memberWritingClosure: Inspector2ClientTypes.CisFindingStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["securityLevelFilters"].writeList(value.securityLevelFilters, memberWritingClosure: Inspector2ClientTypes.CisSecurityLevelFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["titleFilters"].writeList(value.titleFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.CisScanResultsAggregatedByChecksFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.CisScanResultsAggregatedByChecksFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIdFilters"].writeList(value.accountIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["checkIdFilters"].writeList(value.checkIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["failedResourcesFilters"].writeList(value.failedResourcesFilters, memberWritingClosure: Inspector2ClientTypes.CisNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["platformFilters"].writeList(value.platformFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["securityLevelFilters"].writeList(value.securityLevelFilters, memberWritingClosure: Inspector2ClientTypes.CisSecurityLevelFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["titleFilters"].writeList(value.titleFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.CisScanResultsAggregatedByTargetResourceFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.CisScanResultsAggregatedByTargetResourceFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIdFilters"].writeList(value.accountIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["checkIdFilters"].writeList(value.checkIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["failedChecksFilters"].writeList(value.failedChecksFilters, memberWritingClosure: Inspector2ClientTypes.CisNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["platformFilters"].writeList(value.platformFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["statusFilters"].writeList(value.statusFilters, memberWritingClosure: Inspector2ClientTypes.CisResultStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceIdFilters"].writeList(value.targetResourceIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceTagFilters"].writeList(value.targetResourceTagFilters, memberWritingClosure: Inspector2ClientTypes.TagFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetStatusFilters"].writeList(value.targetStatusFilters, memberWritingClosure: Inspector2ClientTypes.CisTargetStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetStatusReasonFilters"].writeList(value.targetStatusReasonFilters, memberWritingClosure: Inspector2ClientTypes.CisTargetStatusReasonFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.CisScanStatusFilter {
+
+    static func write(value: Inspector2ClientTypes.CisScanStatusFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CisSecurityLevelFilter {
+
+    static func write(value: Inspector2ClientTypes.CisSecurityLevelFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CisSessionMessage {
+
+    static func write(value: Inspector2ClientTypes.CisSessionMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cisRuleDetails"].write(value.cisRuleDetails)
+        try writer["ruleId"].write(value.ruleId)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension Inspector2ClientTypes.CisStringFilter {
+
+    static func write(value: Inspector2ClientTypes.CisStringFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CisTargetResourceAggregation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisTargetResourceAggregation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.EcrConfigurationState()
-        value.rescanDurationState = try reader["rescanDurationState"].readIfPresent(with: Inspector2ClientTypes.EcrRescanDurationState.read(from:))
+        var value = Inspector2ClientTypes.CisTargetResourceAggregation()
+        value.scanArn = try reader["scanArn"].readIfPresent() ?? ""
+        value.targetResourceId = try reader["targetResourceId"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.targetResourceTags = try reader["targetResourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.statusCounts = try reader["statusCounts"].readIfPresent(with: Inspector2ClientTypes.StatusCounts.read(from:))
+        value.platform = try reader["platform"].readIfPresent()
+        value.targetStatus = try reader["targetStatus"].readIfPresent()
+        value.targetStatusReason = try reader["targetStatusReason"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.EcrRescanDurationState {
+extension Inspector2ClientTypes.CisTargets {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrRescanDurationState {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisTargets {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.EcrRescanDurationState()
-        value.rescanDuration = try reader["rescanDuration"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.pullDateRescanDuration = try reader["pullDateRescanDuration"].readIfPresent()
+        var value = Inspector2ClientTypes.CisTargets()
+        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.targetResourceTags = try reader["targetResourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension Inspector2ClientTypes.Ec2ConfigurationState {
+extension Inspector2ClientTypes.CisTargetStatusFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2ConfigurationState {
+    static func write(value: Inspector2ClientTypes.CisTargetStatusFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CisTargetStatusReasonFilter {
+
+    static func write(value: Inspector2ClientTypes.CisTargetStatusReasonFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.ClusterDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ClusterDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Ec2ConfigurationState()
-        value.scanModeState = try reader["scanModeState"].readIfPresent(with: Inspector2ClientTypes.Ec2ScanModeState.read(from:))
+        var value = Inspector2ClientTypes.ClusterDetails()
+        value.lastInUse = try reader["lastInUse"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.runningUnitCount = try reader["runningUnitCount"].readIfPresent()
+        value.stoppedUnitCount = try reader["stoppedUnitCount"].readIfPresent()
+        value.clusterMetadata = try reader["clusterMetadata"].readIfPresent(with: Inspector2ClientTypes.ClusterMetadata.read(from:))
         return value
     }
 }
 
-extension Inspector2ClientTypes.Ec2ScanModeState {
+extension Inspector2ClientTypes.ClusterForImageFilterCriteria {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2ScanModeState {
+    static func write(value: Inspector2ClientTypes.ClusterForImageFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resourceId"].write(value.resourceId)
+    }
+}
+
+extension Inspector2ClientTypes.ClusterInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ClusterInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Ec2ScanModeState()
+        var value = Inspector2ClientTypes.ClusterInformation()
+        value.clusterArn = try reader["clusterArn"].readIfPresent() ?? ""
+        value.clusterDetails = try reader["clusterDetails"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ClusterDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ClusterMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ClusterMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "awsEcsMetadataDetails":
+                return .awsecsmetadatadetails(try reader["awsEcsMetadataDetails"].read(with: Inspector2ClientTypes.AwsEcsMetadataDetails.read(from:)))
+            case "awsEksMetadataDetails":
+                return .awseksmetadatadetails(try reader["awsEksMetadataDetails"].read(with: Inspector2ClientTypes.AwsEksMetadataDetails.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension Inspector2ClientTypes.CodeFilePath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeFilePath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeFilePath()
+        value.fileName = try reader["fileName"].readIfPresent() ?? ""
+        value.filePath = try reader["filePath"].readIfPresent() ?? ""
+        value.startLine = try reader["startLine"].readIfPresent()
+        value.endLine = try reader["endLine"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeLine {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeLine {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeLine()
+        value.content = try reader["content"].readIfPresent() ?? ""
+        value.lineNumber = try reader["lineNumber"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeRepositoryAggregation {
+
+    static func write(value: Inspector2ClientTypes.CodeRepositoryAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["projectNames"].writeList(value.projectNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["providerTypes"].writeList(value.providerTypes, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.CodeRepositoryAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeRepositoryAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeRepositoryAggregationResponse()
+        value.projectNames = try reader["projectNames"].readIfPresent() ?? ""
+        value.providerType = try reader["providerType"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.exploitAvailableActiveFindingsCount = try reader["exploitAvailableActiveFindingsCount"].readIfPresent()
+        value.fixAvailableActiveFindingsCount = try reader["fixAvailableActiveFindingsCount"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.resourceId = try reader["resourceId"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeRepositoryDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeRepositoryDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeRepositoryDetails()
+        value.projectName = try reader["projectName"].readIfPresent()
+        value.integrationArn = try reader["integrationArn"].readIfPresent()
+        value.providerType = try reader["providerType"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeRepositoryMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeRepositoryMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeRepositoryMetadata()
+        value.projectName = try reader["projectName"].readIfPresent() ?? ""
+        value.integrationArn = try reader["integrationArn"].readIfPresent()
+        value.providerType = try reader["providerType"].readIfPresent() ?? ""
+        value.providerTypeVisibility = try reader["providerTypeVisibility"].readIfPresent() ?? ""
+        value.lastScannedCommitId = try reader["lastScannedCommitId"].readIfPresent()
+        value.scanConfiguration = try reader["scanConfiguration"].readIfPresent(with: Inspector2ClientTypes.ProjectCodeSecurityScanConfiguration.read(from:))
+        value.onDemandScan = try reader["onDemandScan"].readIfPresent(with: Inspector2ClientTypes.CodeRepositoryOnDemandScan.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeRepositoryOnDemandScan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeRepositoryOnDemandScan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeRepositoryOnDemandScan()
+        value.lastScannedCommitId = try reader["lastScannedCommitId"].readIfPresent()
+        value.lastScanAt = try reader["lastScanAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scanStatus = try reader["scanStatus"].readIfPresent(with: Inspector2ClientTypes.ScanStatus.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeSecurityIntegrationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSecurityIntegrationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSecurityIntegrationSummary()
+        value.integrationArn = try reader["integrationArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent() ?? ""
+        value.createdOn = try reader["createdOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdateOn = try reader["lastUpdateOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeSecurityResource {
+
+    static func write(value: Inspector2ClientTypes.CodeSecurityResource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .projectid(projectid):
+                try writer["projectId"].write(projectid)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSecurityResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "projectId":
+                return .projectid(try reader["projectId"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension Inspector2ClientTypes.CodeSecurityScanConfiguration {
+
+    static func write(value: Inspector2ClientTypes.CodeSecurityScanConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["continuousIntegrationScanConfiguration"].write(value.continuousIntegrationScanConfiguration, with: Inspector2ClientTypes.ContinuousIntegrationScanConfiguration.write(value:to:))
+        try writer["periodicScanConfiguration"].write(value.periodicScanConfiguration, with: Inspector2ClientTypes.PeriodicScanConfiguration.write(value:to:))
+        try writer["ruleSetCategories"].writeList(value.ruleSetCategories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<Inspector2ClientTypes.RuleSetCategory>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSecurityScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSecurityScanConfiguration()
+        value.periodicScanConfiguration = try reader["periodicScanConfiguration"].readIfPresent(with: Inspector2ClientTypes.PeriodicScanConfiguration.read(from:))
+        value.continuousIntegrationScanConfiguration = try reader["continuousIntegrationScanConfiguration"].readIfPresent(with: Inspector2ClientTypes.ContinuousIntegrationScanConfiguration.read(from:))
+        value.ruleSetCategories = try reader["ruleSetCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.RuleSetCategory>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeSecurityScanConfigurationAssociationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSecurityScanConfigurationAssociationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSecurityScanConfigurationAssociationSummary()
+        value.resource = try reader["resource"].readIfPresent(with: Inspector2ClientTypes.CodeSecurityResource.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeSecurityScanConfigurationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSecurityScanConfigurationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSecurityScanConfigurationSummary()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.ownerAccountId = try reader["ownerAccountId"].readIfPresent() ?? ""
+        value.periodicScanFrequency = try reader["periodicScanFrequency"].readIfPresent()
+        value.frequencyExpression = try reader["frequencyExpression"].readIfPresent()
+        value.continuousIntegrationScanSupportedEvents = try reader["continuousIntegrationScanSupportedEvents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.ContinuousIntegrationScanEvent>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ruleSetCategories = try reader["ruleSetCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.RuleSetCategory>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.scopeSettings = try reader["scopeSettings"].readIfPresent(with: Inspector2ClientTypes.ScopeSettings.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeSnippetError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSnippetError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSnippetError()
+        value.findingArn = try reader["findingArn"].readIfPresent() ?? ""
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeSnippetResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeSnippetResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeSnippetResult()
+        value.findingArn = try reader["findingArn"].readIfPresent()
+        value.startLine = try reader["startLine"].readIfPresent()
+        value.endLine = try reader["endLine"].readIfPresent()
+        value.codeSnippet = try reader["codeSnippet"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CodeLine.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.suggestedFixes = try reader["suggestedFixes"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.SuggestedFix.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CodeVulnerabilityDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeVulnerabilityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CodeVulnerabilityDetails()
+        value.filePath = try reader["filePath"].readIfPresent(with: Inspector2ClientTypes.CodeFilePath.read(from:))
+        value.detectorTags = try reader["detectorTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ruleId = try reader["ruleId"].readIfPresent()
+        value.sourceLambdaLayerArn = try reader["sourceLambdaLayerArn"].readIfPresent()
+        value.detectorId = try reader["detectorId"].readIfPresent() ?? ""
+        value.detectorName = try reader["detectorName"].readIfPresent() ?? ""
+        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ComputePlatform {
+
+    static func write(value: Inspector2ClientTypes.ComputePlatform?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["product"].write(value.product)
+        try writer["vendor"].write(value.vendor)
+        try writer["version"].write(value.version)
+    }
+}
+
+extension Inspector2ClientTypes.Connector {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Connector {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Connector()
+        value.connectorArn = try reader["connectorArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.provider = try reader["provider"].readIfPresent() ?? .sdkUnknown("")
+        value.enablementStatus = try reader["enablementStatus"].readIfPresent()
+        value.enablementStatusReason = try reader["enablementStatusReason"].readIfPresent()
+        value.health = try reader["health"].readIfPresent(with: Inspector2ClientTypes.ConnectorHealth.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.azureRegions = try reader["azureRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.awsConfigConnectorArn = try reader["awsConfigConnectorArn"].readIfPresent()
+        value.scopeConfiguration = try reader["scopeConfiguration"].readIfPresent(with: Inspector2ClientTypes.AzureScopeConfiguration.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.autoInstallVMScanner = try reader["autoInstallVMScanner"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorArnFilter {
+
+    static func write(value: Inspector2ClientTypes.ConnectorArnFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorContainerImageScanConfiguration {
+
+    static func write(value: Inspector2ClientTypes.ConnectorContainerImageScanConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["pullDuration"].write(value.pullDuration)
+        try writer["pushDuration"].write(value.pushDuration)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ConnectorContainerImageScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ConnectorContainerImageScanConfiguration()
+        value.pushDuration = try reader["pushDuration"].readIfPresent()
+        value.pullDuration = try reader["pullDuration"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.ConnectorFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accounts"].writeList(value.accounts, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["awsConfigConnectorArns"].writeList(value.awsConfigConnectorArns, memberWritingClosure: Inspector2ClientTypes.AwsConfigConnectorArnFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["connectorArns"].writeList(value.connectorArns, memberWritingClosure: Inspector2ClientTypes.ConnectorArnFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["connectorType"].writeList(value.connectorType, memberWritingClosure: Inspector2ClientTypes.ConnectorTypeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["provider"].writeList(value.provider, memberWritingClosure: Inspector2ClientTypes.ProviderFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorHealth {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ConnectorHealth {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ConnectorHealth()
+        value.connectorStatus = try reader["connectorStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.lastCheckedAt = try reader["lastCheckedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorScanConfiguration {
+
+    static func write(value: Inspector2ClientTypes.ConnectorScanConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerImageScanning"].write(value.containerImageScanning, with: Inspector2ClientTypes.ConnectorContainerImageScanConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ConnectorScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ConnectorScanConfiguration()
+        value.containerImageScanning = try reader["containerImageScanning"].readIfPresent(with: Inspector2ClientTypes.ConnectorContainerImageScanConfiguration.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorScanConfigurationItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ConnectorScanConfigurationItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ConnectorScanConfigurationItem()
+        value.awsConfigConnectorArn = try reader["awsConfigConnectorArn"].readIfPresent() ?? ""
+        value.connectorArns = try reader["connectorArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.scanConfiguration = try reader["scanConfiguration"].readIfPresent(with: Inspector2ClientTypes.ConnectorScanConfiguration.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ConnectorTypeFilter {
+
+    static func write(value: Inspector2ClientTypes.ConnectorTypeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.ContainerImageAggregation {
+
+    static func write(value: Inspector2ClientTypes.ContainerImageAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["architectures"].writeList(value.architectures, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudAccountIds"].writeList(value.cloudAccountIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudOrgIds"].writeList(value.cloudOrgIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudPartitions"].writeList(value.cloudPartitions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviders"].writeList(value.cloudProviders, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudRegions"].writeList(value.cloudRegions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imageDigests"].writeList(value.imageDigests, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imageTags"].writeList(value.imageTags, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["inUseCount"].writeList(value.inUseCount, memberWritingClosure: Inspector2ClientTypes.NumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lastInUseAt"].writeList(value.lastInUseAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["registries"].writeList(value.registries, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.ContainerImageAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ContainerImageAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ContainerImageAggregationResponse()
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.imageDigest = try reader["imageDigest"].readIfPresent()
+        value.repository = try reader["repository"].readIfPresent()
+        value.registry = try reader["registry"].readIfPresent()
+        value.architecture = try reader["architecture"].readIfPresent()
+        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.lastInUseAt = try reader["lastInUseAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inUseCount = try reader["inUseCount"].readIfPresent()
+        value.exploitAvailableActiveFindingsCount = try reader["exploitAvailableActiveFindingsCount"].readIfPresent()
+        value.fixAvailableActiveFindingsCount = try reader["fixAvailableActiveFindingsCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ContainerImageMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ContainerImageMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ContainerImageMetadata()
+        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.imagePulledAt = try reader["imagePulledAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastInUseAt = try reader["lastInUseAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inUseCount = try reader["inUseCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ContainerRegistryMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ContainerRegistryMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ContainerRegistryMetadata()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ContainerRepositoryMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ContainerRepositoryMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ContainerRepositoryMetadata()
+        value.name = try reader["name"].readIfPresent()
+        value.scanFrequency = try reader["scanFrequency"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ContinuousIntegrationScanConfiguration {
+
+    static func write(value: Inspector2ClientTypes.ContinuousIntegrationScanConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["supportedEvents"].writeList(value.supportedEvents, memberWritingClosure: SmithyReadWrite.WritingClosureBox<Inspector2ClientTypes.ContinuousIntegrationScanEvent>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ContinuousIntegrationScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ContinuousIntegrationScanConfiguration()
+        value.supportedEvents = try reader["supportedEvents"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.ContinuousIntegrationScanEvent>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Counts {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Counts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Counts()
+        value.count = try reader["count"].readIfPresent() ?? 0
+        value.groupKey = try reader["groupKey"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CoverageDateFilter {
+
+    static func write(value: Inspector2ClientTypes.CoverageDateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endInclusive"].writeTimestamp(value.endInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["startInclusive"].writeTimestamp(value.startInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension Inspector2ClientTypes.CoverageFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.CoverageFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].writeList(value.accountId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudContainerImageTags"].writeList(value.cloudContainerImageTags, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudContainerRegistryName"].writeList(value.cloudContainerRegistryName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudContainerRepositoryName"].writeList(value.cloudContainerRepositoryName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProvider"].writeList(value.cloudProvider, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderAccountId"].writeList(value.cloudProviderAccountId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderOrgId"].writeList(value.cloudProviderOrgId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderRegion"].writeList(value.cloudProviderRegion, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionName"].writeList(value.cloudServerlessFunctionName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionRuntime"].writeList(value.cloudServerlessFunctionRuntime, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionTags"].writeList(value.cloudServerlessFunctionTags, memberWritingClosure: Inspector2ClientTypes.CoverageMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudVmInstanceTags"].writeList(value.cloudVmInstanceTags, memberWritingClosure: Inspector2ClientTypes.CoverageMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["codeRepositoryProjectName"].writeList(value.codeRepositoryProjectName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["codeRepositoryProviderType"].writeList(value.codeRepositoryProviderType, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["codeRepositoryProviderTypeVisibility"].writeList(value.codeRepositoryProviderTypeVisibility, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ec2InstanceTags"].writeList(value.ec2InstanceTags, memberWritingClosure: Inspector2ClientTypes.CoverageMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ecrImageInUseCount"].writeList(value.ecrImageInUseCount, memberWritingClosure: Inspector2ClientTypes.CoverageNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ecrImageLastInUseAt"].writeList(value.ecrImageLastInUseAt, memberWritingClosure: Inspector2ClientTypes.CoverageDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ecrImageTags"].writeList(value.ecrImageTags, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ecrRepositoryName"].writeList(value.ecrRepositoryName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imagePulledAt"].writeList(value.imagePulledAt, memberWritingClosure: Inspector2ClientTypes.CoverageDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lambdaFunctionName"].writeList(value.lambdaFunctionName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lambdaFunctionRuntime"].writeList(value.lambdaFunctionRuntime, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lambdaFunctionTags"].writeList(value.lambdaFunctionTags, memberWritingClosure: Inspector2ClientTypes.CoverageMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lastScannedAt"].writeList(value.lastScannedAt, memberWritingClosure: Inspector2ClientTypes.CoverageDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["lastScannedCommitId"].writeList(value.lastScannedCommitId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceId"].writeList(value.resourceId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceType"].writeList(value.resourceType, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanMode"].writeList(value.scanMode, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanStatusCode"].writeList(value.scanStatusCode, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanStatusReason"].writeList(value.scanStatusReason, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanType"].writeList(value.scanType, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.CoverageMapFilter {
+
+    static func write(value: Inspector2ClientTypes.CoverageMapFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CoverageNumberFilter {
+
+    static func write(value: Inspector2ClientTypes.CoverageNumberFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["lowerInclusive"].write(value.lowerInclusive)
+        try writer["upperInclusive"].write(value.upperInclusive)
+    }
+}
+
+extension Inspector2ClientTypes.CoverageStringFilter {
+
+    static func write(value: Inspector2ClientTypes.CoverageStringFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.CoveredResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CoveredResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CoveredResource()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.scanType = try reader["scanType"].readIfPresent() ?? .sdkUnknown("")
+        value.scanStatus = try reader["scanStatus"].readIfPresent(with: Inspector2ClientTypes.ScanStatus.read(from:))
+        value.resourceMetadata = try reader["resourceMetadata"].readIfPresent(with: Inspector2ClientTypes.ResourceScanMetadata.read(from:))
+        value.lastScannedAt = try reader["lastScannedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.scanMode = try reader["scanMode"].readIfPresent()
-        value.scanModeStatus = try reader["scanModeStatus"].readIfPresent()
+        value.provider = try reader["provider"].readIfPresent()
+        value.providerAccountId = try reader["providerAccountId"].readIfPresent()
+        value.providerOrgId = try reader["providerOrgId"].readIfPresent()
+        value.providerRegion = try reader["providerRegion"].readIfPresent()
+        value.providerPartition = try reader["providerPartition"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CreateCisTargets {
+
+    static func write(value: Inspector2ClientTypes.CreateCisTargets?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceTags"].writeMap(value.targetResourceTags, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail {
+
+    static func write(value: Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+}
+
+extension Inspector2ClientTypes.CreateIntegrationDetail {
+
+    static func write(value: Inspector2ClientTypes.CreateIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .gitlabselfmanaged(gitlabselfmanaged):
+                try writer["gitlabSelfManaged"].write(gitlabselfmanaged, with: Inspector2ClientTypes.CreateGitLabSelfManagedIntegrationDetail.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension Inspector2ClientTypes.Cvss2 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Cvss2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Cvss2()
+        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0
+        value.scoringVector = try reader["scoringVector"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Cvss3 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Cvss3 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Cvss3()
+        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0
+        value.scoringVector = try reader["scoringVector"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Cvss4 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Cvss4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Cvss4()
+        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0
+        value.scoringVector = try reader["scoringVector"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CvssScore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CvssScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CvssScore()
+        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0.0
+        value.scoringVector = try reader["scoringVector"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent() ?? ""
+        value.source = try reader["source"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CvssScoreAdjustment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CvssScoreAdjustment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CvssScoreAdjustment()
+        value.metric = try reader["metric"].readIfPresent() ?? ""
+        value.reason = try reader["reason"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.CvssScoreDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CvssScoreDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.CvssScoreDetails()
+        value.scoreSource = try reader["scoreSource"].readIfPresent() ?? ""
+        value.cvssSource = try reader["cvssSource"].readIfPresent()
+        value.version = try reader["version"].readIfPresent() ?? ""
+        value.score = try reader["score"].readIfPresent() ?? 0.0
+        value.scoringVector = try reader["scoringVector"].readIfPresent() ?? ""
+        value.adjustments = try reader["adjustments"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CvssScoreAdjustment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.DailySchedule {
+
+    static func write(value: Inspector2ClientTypes.DailySchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["startTime"].write(value.startTime, with: Inspector2ClientTypes.Time.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.DailySchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.DailySchedule()
+        value.startTime = try reader["startTime"].readIfPresent(with: Inspector2ClientTypes.Time.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.DateFilter {
+
+    static func write(value: Inspector2ClientTypes.DateFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["endInclusive"].writeTimestamp(value.endInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["startInclusive"].writeTimestamp(value.startInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.DateFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.DateFilter()
+        value.startInclusive = try reader["startInclusive"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endInclusive = try reader["endInclusive"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -13160,6 +19657,17 @@ extension Inspector2ClientTypes.DelegatedAdmin {
         var value = Inspector2ClientTypes.DelegatedAdmin()
         value.accountId = try reader["accountId"].readIfPresent()
         value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.DelegatedAdminAccount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.DelegatedAdminAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.DelegatedAdminAccount()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -13183,11 +19691,282 @@ extension Inspector2ClientTypes.Destination {
     }
 }
 
+extension Inspector2ClientTypes.DisassociateConfigurationRequest {
+
+    static func write(value: Inspector2ClientTypes.DisassociateConfigurationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resource"].write(value.resource, with: Inspector2ClientTypes.CodeSecurityResource.write(value:to:))
+        try writer["scanConfigurationArn"].write(value.scanConfigurationArn)
+    }
+}
+
+extension Inspector2ClientTypes.Ec2Configuration {
+
+    static func write(value: Inspector2ClientTypes.Ec2Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["activateVMScanner"].write(value.activateVMScanner)
+        try writer["scanMode"].write(value.scanMode)
+    }
+}
+
+extension Inspector2ClientTypes.Ec2ConfigurationState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2ConfigurationState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Ec2ConfigurationState()
+        value.scanModeState = try reader["scanModeState"].readIfPresent(with: Inspector2ClientTypes.Ec2ScanModeState.read(from:))
+        value.vmScannerState = try reader["vmScannerState"].readIfPresent(with: Inspector2ClientTypes.VMScannerState.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Ec2InstanceAggregation {
+
+    static func write(value: Inspector2ClientTypes.Ec2InstanceAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["amis"].writeList(value.amis, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["instanceIds"].writeList(value.instanceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["instanceTags"].writeList(value.instanceTags, memberWritingClosure: Inspector2ClientTypes.MapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["operatingSystems"].writeList(value.operatingSystems, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.Ec2InstanceAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2InstanceAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Ec2InstanceAggregationResponse()
+        value.instanceId = try reader["instanceId"].readIfPresent() ?? ""
+        value.ami = try reader["ami"].readIfPresent()
+        value.operatingSystem = try reader["operatingSystem"].readIfPresent()
+        value.instanceTags = try reader["instanceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.networkFindings = try reader["networkFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Ec2Metadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2Metadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Ec2Metadata()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.amiId = try reader["amiId"].readIfPresent()
+        value.platform = try reader["platform"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Ec2ScanModeState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2ScanModeState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Ec2ScanModeState()
+        value.scanMode = try reader["scanMode"].readIfPresent()
+        value.scanModeStatus = try reader["scanModeStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.EcrConfiguration {
+
+    static func write(value: Inspector2ClientTypes.EcrConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["pullDateRescanDuration"].write(value.pullDateRescanDuration)
+        try writer["pullDateRescanMode"].write(value.pullDateRescanMode)
+        try writer["rescanDuration"].write(value.rescanDuration)
+    }
+}
+
+extension Inspector2ClientTypes.EcrConfigurationState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrConfigurationState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.EcrConfigurationState()
+        value.rescanDurationState = try reader["rescanDurationState"].readIfPresent(with: Inspector2ClientTypes.EcrRescanDurationState.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.EcrContainerImageMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrContainerImageMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.EcrContainerImageMetadata()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.imagePulledAt = try reader["imagePulledAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastInUseAt = try reader["lastInUseAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inUseCount = try reader["inUseCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.EcrRepositoryMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrRepositoryMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.EcrRepositoryMetadata()
+        value.name = try reader["name"].readIfPresent()
+        value.scanFrequency = try reader["scanFrequency"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.EcrRescanDurationState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrRescanDurationState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.EcrRescanDurationState()
+        value.rescanDuration = try reader["rescanDuration"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.pullDateRescanDuration = try reader["pullDateRescanDuration"].readIfPresent()
+        value.pullDateRescanMode = try reader["pullDateRescanMode"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Epss {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Epss {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Epss()
+        value.score = try reader["score"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.EpssDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EpssDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.EpssDetails()
+        value.score = try reader["score"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Evidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Evidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Evidence()
+        value.evidenceRule = try reader["evidenceRule"].readIfPresent()
+        value.evidenceDetail = try reader["evidenceDetail"].readIfPresent()
+        value.severity = try reader["severity"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ExploitabilityDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ExploitabilityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ExploitabilityDetails()
+        value.lastKnownExploitAt = try reader["lastKnownExploitAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ExploitObserved {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ExploitObserved {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ExploitObserved()
+        value.lastSeen = try reader["lastSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.firstSeen = try reader["firstSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.FailedAccount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FailedAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.FailedAccount()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent()
+        value.resourceStatus = try reader["resourceStatus"].readIfPresent(with: Inspector2ClientTypes.ResourceStatus.read(from:))
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.FailedAssociationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FailedAssociationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.FailedAssociationResult()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent()
+        value.resource = try reader["resource"].readIfPresent(with: Inspector2ClientTypes.CodeSecurityResource.read(from:))
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.FailedMemberAccountEc2DeepInspectionStatusState()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.ec2ScanStatus = try reader["ec2ScanStatus"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Filter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Filter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Filter()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.ownerId = try reader["ownerId"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.criteria = try reader["criteria"].readIfPresent(with: Inspector2ClientTypes.FilterCriteria.read(from:))
+        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension Inspector2ClientTypes.FilterCriteria {
 
     static func write(value: Inspector2ClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["awsAccountId"].writeList(value.awsAccountId, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageArchitecture"].writeList(value.cloudImageArchitecture, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageDigest"].writeList(value.cloudImageDigest, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageInUseCount"].writeList(value.cloudImageInUseCount, memberWritingClosure: Inspector2ClientTypes.NumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageLastInUseAt"].writeList(value.cloudImageLastInUseAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImagePushedAt"].writeList(value.cloudImagePushedAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageRegistry"].writeList(value.cloudImageRegistry, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageRepositoryName"].writeList(value.cloudImageRepositoryName, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudImageTags"].writeList(value.cloudImageTags, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProvider"].writeList(value.cloudProvider, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderAccountId"].writeList(value.cloudProviderAccountId, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderOrgId"].writeList(value.cloudProviderOrgId, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderRegion"].writeList(value.cloudProviderRegion, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionExecutionRole"].writeList(value.cloudServerlessFunctionExecutionRole, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionLastModifiedAt"].writeList(value.cloudServerlessFunctionLastModifiedAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionName"].writeList(value.cloudServerlessFunctionName, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionRuntime"].writeList(value.cloudServerlessFunctionRuntime, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudVmImageReference"].writeList(value.cloudVmImageReference, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudVmNetworkId"].writeList(value.cloudVmNetworkId, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudVmSubnetIds"].writeList(value.cloudVmSubnetIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["codeRepositoryProjectName"].writeList(value.codeRepositoryProjectName, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["codeRepositoryProviderType"].writeList(value.codeRepositoryProviderType, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["codeVulnerabilityDetectorName"].writeList(value.codeVulnerabilityDetectorName, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["codeVulnerabilityDetectorTags"].writeList(value.codeVulnerabilityDetectorTags, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["codeVulnerabilityFilePath"].writeList(value.codeVulnerabilityFilePath, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -13198,6 +19977,8 @@ extension Inspector2ClientTypes.FilterCriteria {
         try writer["ec2InstanceVpcId"].writeList(value.ec2InstanceVpcId, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrImageArchitecture"].writeList(value.ecrImageArchitecture, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrImageHash"].writeList(value.ecrImageHash, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ecrImageInUseCount"].writeList(value.ecrImageInUseCount, memberWritingClosure: Inspector2ClientTypes.NumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ecrImageLastInUseAt"].writeList(value.ecrImageLastInUseAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrImagePushedAt"].writeList(value.ecrImagePushedAt, memberWritingClosure: Inspector2ClientTypes.DateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrImageRegistry"].writeList(value.ecrImageRegistry, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrImageRepositoryName"].writeList(value.ecrImageRepositoryName, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -13256,6 +20037,8 @@ extension Inspector2ClientTypes.FilterCriteria {
         value.ecrImageRepositoryName = try reader["ecrImageRepositoryName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.ecrImageTags = try reader["ecrImageTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.ecrImageHash = try reader["ecrImageHash"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ecrImageLastInUseAt = try reader["ecrImageLastInUseAt"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.DateFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ecrImageInUseCount = try reader["ecrImageInUseCount"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.NumberFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.portRange = try reader["portRange"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.PortRangeFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.networkProtocol = try reader["networkProtocol"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.componentId = try reader["componentId"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -13276,102 +20059,327 @@ extension Inspector2ClientTypes.FilterCriteria {
         value.codeVulnerabilityDetectorTags = try reader["codeVulnerabilityDetectorTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.codeVulnerabilityFilePath = try reader["codeVulnerabilityFilePath"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.epssScore = try reader["epssScore"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.NumberFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.codeRepositoryProjectName = try reader["codeRepositoryProjectName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.codeRepositoryProviderType = try reader["codeRepositoryProviderType"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProvider = try reader["cloudProvider"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProviderRegion = try reader["cloudProviderRegion"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProviderAccountId = try reader["cloudProviderAccountId"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProviderOrgId = try reader["cloudProviderOrgId"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudVmImageReference = try reader["cloudVmImageReference"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudVmNetworkId = try reader["cloudVmNetworkId"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudVmSubnetIds = try reader["cloudVmSubnetIds"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageRepositoryName = try reader["cloudImageRepositoryName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageRegistry = try reader["cloudImageRegistry"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageDigest = try reader["cloudImageDigest"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageTags = try reader["cloudImageTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImagePushedAt = try reader["cloudImagePushedAt"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.DateFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageArchitecture = try reader["cloudImageArchitecture"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageLastInUseAt = try reader["cloudImageLastInUseAt"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.DateFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudImageInUseCount = try reader["cloudImageInUseCount"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.NumberFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionName = try reader["cloudServerlessFunctionName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionRuntime = try reader["cloudServerlessFunctionRuntime"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionLastModifiedAt = try reader["cloudServerlessFunctionLastModifiedAt"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.DateFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionExecutionRole = try reader["cloudServerlessFunctionExecutionRole"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.StringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension Inspector2ClientTypes.NumberFilter {
+extension Inspector2ClientTypes.Finding {
 
-    static func write(value: Inspector2ClientTypes.NumberFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["lowerInclusive"].write(value.lowerInclusive)
-        try writer["upperInclusive"].write(value.upperInclusive)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.NumberFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Finding {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.NumberFilter()
-        value.upperInclusive = try reader["upperInclusive"].readIfPresent()
-        value.lowerInclusive = try reader["lowerInclusive"].readIfPresent()
+        var value = Inspector2ClientTypes.Finding()
+        value.findingArn = try reader["findingArn"].readIfPresent() ?? ""
+        value.awsAccountId = try reader["awsAccountId"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.title = try reader["title"].readIfPresent()
+        value.remediation = try reader["remediation"].readIfPresent(with: Inspector2ClientTypes.Remediation.read(from:))
+        value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
+        value.firstObservedAt = try reader["firstObservedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastObservedAt = try reader["lastObservedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Resource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.inspectorScore = try reader["inspectorScore"].readIfPresent()
+        value.inspectorScoreDetails = try reader["inspectorScoreDetails"].readIfPresent(with: Inspector2ClientTypes.InspectorScoreDetails.read(from:))
+        value.networkReachabilityDetails = try reader["networkReachabilityDetails"].readIfPresent(with: Inspector2ClientTypes.NetworkReachabilityDetails.read(from:))
+        value.packageVulnerabilityDetails = try reader["packageVulnerabilityDetails"].readIfPresent(with: Inspector2ClientTypes.PackageVulnerabilityDetails.read(from:))
+        value.fixAvailable = try reader["fixAvailable"].readIfPresent()
+        value.exploitAvailable = try reader["exploitAvailable"].readIfPresent()
+        value.exploitabilityDetails = try reader["exploitabilityDetails"].readIfPresent(with: Inspector2ClientTypes.ExploitabilityDetails.read(from:))
+        value.codeVulnerabilityDetails = try reader["codeVulnerabilityDetails"].readIfPresent(with: Inspector2ClientTypes.CodeVulnerabilityDetails.read(from:))
+        value.epss = try reader["epss"].readIfPresent(with: Inspector2ClientTypes.EpssDetails.read(from:))
         return value
     }
 }
 
-extension Inspector2ClientTypes.StringFilter {
+extension Inspector2ClientTypes.FindingDetail {
 
-    static func write(value: Inspector2ClientTypes.StringFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.StringFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FindingDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.StringFilter()
-        value.comparison = try reader["comparison"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["value"].readIfPresent() ?? ""
+        var value = Inspector2ClientTypes.FindingDetail()
+        value.findingArn = try reader["findingArn"].readIfPresent()
+        value.cisaData = try reader["cisaData"].readIfPresent(with: Inspector2ClientTypes.CisaData.read(from:))
+        value.riskScore = try reader["riskScore"].readIfPresent()
+        value.evidences = try reader["evidences"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Evidence.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ttps = try reader["ttps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tools = try reader["tools"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.exploitObserved = try reader["exploitObserved"].readIfPresent(with: Inspector2ClientTypes.ExploitObserved.read(from:))
+        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.epssScore = try reader["epssScore"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.DateFilter {
+extension Inspector2ClientTypes.FindingDetailsError {
 
-    static func write(value: Inspector2ClientTypes.DateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endInclusive"].writeTimestamp(value.endInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["startInclusive"].writeTimestamp(value.startInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.DateFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FindingDetailsError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.DateFilter()
-        value.startInclusive = try reader["startInclusive"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endInclusive = try reader["endInclusive"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = Inspector2ClientTypes.FindingDetailsError()
+        value.findingArn = try reader["findingArn"].readIfPresent() ?? ""
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension Inspector2ClientTypes.PackageFilter {
+extension Inspector2ClientTypes.FindingTypeAggregation {
 
-    static func write(value: Inspector2ClientTypes.PackageFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: Inspector2ClientTypes.FindingTypeAggregation?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["architecture"].write(value.architecture, with: Inspector2ClientTypes.StringFilter.write(value:to:))
-        try writer["epoch"].write(value.epoch, with: Inspector2ClientTypes.NumberFilter.write(value:to:))
-        try writer["name"].write(value.name, with: Inspector2ClientTypes.StringFilter.write(value:to:))
-        try writer["release"].write(value.release, with: Inspector2ClientTypes.StringFilter.write(value:to:))
-        try writer["sourceLambdaLayerArn"].write(value.sourceLambdaLayerArn, with: Inspector2ClientTypes.StringFilter.write(value:to:))
-        try writer["sourceLayerHash"].write(value.sourceLayerHash, with: Inspector2ClientTypes.StringFilter.write(value:to:))
-        try writer["version"].write(value.version, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["findingType"].write(value.findingType)
+        try writer["resourceType"].write(value.resourceType)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PackageFilter {
+extension Inspector2ClientTypes.FindingTypeAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FindingTypeAggregationResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.PackageFilter()
-        value.name = try reader["name"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
-        value.version = try reader["version"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
-        value.epoch = try reader["epoch"].readIfPresent(with: Inspector2ClientTypes.NumberFilter.read(from:))
-        value.release = try reader["release"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
-        value.architecture = try reader["architecture"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
-        value.sourceLayerHash = try reader["sourceLayerHash"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
-        value.sourceLambdaLayerArn = try reader["sourceLambdaLayerArn"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        var value = Inspector2ClientTypes.FindingTypeAggregationResponse()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.exploitAvailableCount = try reader["exploitAvailableCount"].readIfPresent()
+        value.fixAvailableCount = try reader["fixAvailableCount"].readIfPresent()
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.PortRangeFilter {
+extension Inspector2ClientTypes.FreeTrialAccountInfo {
 
-    static func write(value: Inspector2ClientTypes.PortRangeFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["beginInclusive"].write(value.beginInclusive)
-        try writer["endInclusive"].write(value.endInclusive)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PortRangeFilter {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FreeTrialAccountInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.PortRangeFilter()
-        value.beginInclusive = try reader["beginInclusive"].readIfPresent()
-        value.endInclusive = try reader["endInclusive"].readIfPresent()
+        var value = Inspector2ClientTypes.FreeTrialAccountInfo()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.freeTrialInfo = try reader["freeTrialInfo"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.FreeTrialInfo.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
+    }
+}
+
+extension Inspector2ClientTypes.FreeTrialInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FreeTrialInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.FreeTrialInfo()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.start = try reader["start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.end = try reader["end"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.FreeTrialInfoError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FreeTrialInfoError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.FreeTrialInfoError()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Image {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Image {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Image()
+        value.repositoryName = try reader["repositoryName"].readIfPresent()
+        value.registry = try reader["registry"].readIfPresent()
+        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.imageDigest = try reader["imageDigest"].readIfPresent()
+        value.pushedAt = try reader["pushedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.architecture = try reader["architecture"].readIfPresent()
+        value.author = try reader["author"].readIfPresent()
+        value.inUseCount = try reader["inUseCount"].readIfPresent()
+        value.lastInUseAt = try reader["lastInUseAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.platform = try reader["platform"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ImageLayerAggregation {
+
+    static func write(value: Inspector2ClientTypes.ImageLayerAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudAccountIds"].writeList(value.cloudAccountIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudOrgIds"].writeList(value.cloudOrgIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudPartitions"].writeList(value.cloudPartitions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviders"].writeList(value.cloudProviders, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudRegions"].writeList(value.cloudRegions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["layerHashes"].writeList(value.layerHashes, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.ImageLayerAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ImageLayerAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ImageLayerAggregationResponse()
+        value.repository = try reader["repository"].readIfPresent() ?? ""
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.layerHash = try reader["layerHash"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.InspectorScoreDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.InspectorScoreDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.InspectorScoreDetails()
+        value.adjustedCvss = try reader["adjustedCvss"].readIfPresent(with: Inspector2ClientTypes.CvssScoreDetails.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.LambdaFunctionAggregation {
+
+    static func write(value: Inspector2ClientTypes.LambdaFunctionAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["functionNames"].writeList(value.functionNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["functionTags"].writeList(value.functionTags, memberWritingClosure: Inspector2ClientTypes.MapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["runtimes"].writeList(value.runtimes, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.LambdaFunctionAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaFunctionAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.LambdaFunctionAggregationResponse()
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.functionName = try reader["functionName"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
+        value.lambdaTags = try reader["lambdaTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.LambdaFunctionMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaFunctionMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.LambdaFunctionMetadata()
+        value.functionTags = try reader["functionTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.layers = try reader["layers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.functionName = try reader["functionName"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.LambdaLayerAggregation {
+
+    static func write(value: Inspector2ClientTypes.LambdaLayerAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["functionNames"].writeList(value.functionNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["layerArns"].writeList(value.layerArns, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.LambdaLayerAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaLayerAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.LambdaLayerAggregationResponse()
+        value.functionName = try reader["functionName"].readIfPresent() ?? ""
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.layerArn = try reader["layerArn"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.LambdaVpcConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaVpcConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.LambdaVpcConfig()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ListCisScanConfigurationsFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.ListCisScanConfigurationsFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scanConfigurationArnFilters"].writeList(value.scanConfigurationArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanNameFilters"].writeList(value.scanNameFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceTagFilters"].writeList(value.targetResourceTagFilters, memberWritingClosure: Inspector2ClientTypes.TagFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.ListCisScansFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.ListCisScansFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["failedChecksFilters"].writeList(value.failedChecksFilters, memberWritingClosure: Inspector2ClientTypes.CisNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanArnFilters"].writeList(value.scanArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanAtFilters"].writeList(value.scanAtFilters, memberWritingClosure: Inspector2ClientTypes.CisDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanConfigurationArnFilters"].writeList(value.scanConfigurationArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanNameFilters"].writeList(value.scanNameFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scanStatusFilters"].writeList(value.scanStatusFilters, memberWritingClosure: Inspector2ClientTypes.CisScanStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["scheduledByFilters"].writeList(value.scheduledByFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetAccountIdFilters"].writeList(value.targetAccountIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceIdFilters"].writeList(value.targetResourceIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceTagFilters"].writeList(value.targetResourceTagFilters, memberWritingClosure: Inspector2ClientTypes.TagFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -13407,11 +20415,389 @@ extension Inspector2ClientTypes.Member {
     }
 }
 
+extension Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatus {
+
+    static func write(value: Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatus?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+        try writer["activateDeepInspection"].write(value.activateDeepInspection)
+    }
+}
+
+extension Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatusState()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.MonthlySchedule {
+
+    static func write(value: Inspector2ClientTypes.MonthlySchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["day"].write(value.day)
+        try writer["startTime"].write(value.startTime, with: Inspector2ClientTypes.Time.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.MonthlySchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.MonthlySchedule()
+        value.startTime = try reader["startTime"].readIfPresent(with: Inspector2ClientTypes.Time.read(from:))
+        value.day = try reader["day"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.NetworkPath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.NetworkPath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.NetworkPath()
+        value.steps = try reader["steps"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Step.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.NetworkReachabilityDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.NetworkReachabilityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.NetworkReachabilityDetails()
+        value.openPortRange = try reader["openPortRange"].readIfPresent(with: Inspector2ClientTypes.PortRange.read(from:))
+        value.`protocol` = try reader["protocol"].readIfPresent() ?? .sdkUnknown("")
+        value.networkPath = try reader["networkPath"].readIfPresent(with: Inspector2ClientTypes.NetworkPath.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.NumberFilter {
+
+    static func write(value: Inspector2ClientTypes.NumberFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["lowerInclusive"].write(value.lowerInclusive)
+        try writer["upperInclusive"].write(value.upperInclusive)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.NumberFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.NumberFilter()
+        value.upperInclusive = try reader["upperInclusive"].readIfPresent()
+        value.lowerInclusive = try reader["lowerInclusive"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.OneTimeSchedule {
+
+    static func write(value: Inspector2ClientTypes.OneTimeSchedule?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.OneTimeSchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return Inspector2ClientTypes.OneTimeSchedule()
+    }
+}
+
+extension Inspector2ClientTypes.PackageAggregation {
+
+    static func write(value: Inspector2ClientTypes.PackageAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["packageNames"].writeList(value.packageNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.PackageAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PackageAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PackageAggregationResponse()
+        value.packageName = try reader["packageName"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.PackageFilter {
+
+    static func write(value: Inspector2ClientTypes.PackageFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["architecture"].write(value.architecture, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["epoch"].write(value.epoch, with: Inspector2ClientTypes.NumberFilter.write(value:to:))
+        try writer["filePath"].write(value.filePath, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["name"].write(value.name, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["release"].write(value.release, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["sourceLambdaLayerArn"].write(value.sourceLambdaLayerArn, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["sourceLayerHash"].write(value.sourceLayerHash, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+        try writer["version"].write(value.version, with: Inspector2ClientTypes.StringFilter.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PackageFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PackageFilter()
+        value.name = try reader["name"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.version = try reader["version"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.epoch = try reader["epoch"].readIfPresent(with: Inspector2ClientTypes.NumberFilter.read(from:))
+        value.release = try reader["release"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.architecture = try reader["architecture"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.sourceLayerHash = try reader["sourceLayerHash"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.sourceLambdaLayerArn = try reader["sourceLambdaLayerArn"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        value.filePath = try reader["filePath"].readIfPresent(with: Inspector2ClientTypes.StringFilter.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.PackageVulnerabilityDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PackageVulnerabilityDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PackageVulnerabilityDetails()
+        value.vulnerabilityId = try reader["vulnerabilityId"].readIfPresent() ?? ""
+        value.vulnerablePackages = try reader["vulnerablePackages"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.VulnerablePackage.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.source = try reader["source"].readIfPresent() ?? ""
+        value.cvss = try reader["cvss"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CvssScore.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.relatedVulnerabilities = try reader["relatedVulnerabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceUrl = try reader["sourceUrl"].readIfPresent()
+        value.vendorSeverity = try reader["vendorSeverity"].readIfPresent()
+        value.vendorCreatedAt = try reader["vendorCreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.vendorUpdatedAt = try reader["vendorUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.PeriodicScanConfiguration {
+
+    static func write(value: Inspector2ClientTypes.PeriodicScanConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["frequency"].write(value.frequency)
+        try writer["frequencyExpression"].write(value.frequencyExpression)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PeriodicScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PeriodicScanConfiguration()
+        value.frequency = try reader["frequency"].readIfPresent()
+        value.frequencyExpression = try reader["frequencyExpression"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Permission {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Permission {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Permission()
+        value.service = try reader["service"].readIfPresent() ?? .sdkUnknown("")
+        value.operation = try reader["operation"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.PortRange {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PortRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PortRange()
+        value.begin = try reader["begin"].readIfPresent() ?? 0
+        value.end = try reader["end"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.PortRangeFilter {
+
+    static func write(value: Inspector2ClientTypes.PortRangeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["beginInclusive"].write(value.beginInclusive)
+        try writer["endInclusive"].write(value.endInclusive)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PortRangeFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.PortRangeFilter()
+        value.beginInclusive = try reader["beginInclusive"].readIfPresent()
+        value.endInclusive = try reader["endInclusive"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ProjectCodeSecurityScanConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ProjectCodeSecurityScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ProjectCodeSecurityScanConfiguration()
+        value.periodicScanConfigurations = try reader["periodicScanConfigurations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ProjectPeriodicScanConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.continuousIntegrationScanConfigurations = try reader["continuousIntegrationScanConfigurations"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ProjectContinuousIntegrationScanConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ProjectContinuousIntegrationScanConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ProjectContinuousIntegrationScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ProjectContinuousIntegrationScanConfiguration()
+        value.supportedEvent = try reader["supportedEvent"].readIfPresent()
+        value.ruleSetCategories = try reader["ruleSetCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.RuleSetCategory>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ProjectPeriodicScanConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ProjectPeriodicScanConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ProjectPeriodicScanConfiguration()
+        value.frequencyExpression = try reader["frequencyExpression"].readIfPresent()
+        value.ruleSetCategories = try reader["ruleSetCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.RuleSetCategory>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ProviderDetailCreate {
+
+    static func write(value: Inspector2ClientTypes.ProviderDetailCreate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .azure(azure):
+                try writer["azure"].write(azure, with: Inspector2ClientTypes.AzureProviderDetailCreate.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension Inspector2ClientTypes.ProviderDetailUpdate {
+
+    static func write(value: Inspector2ClientTypes.ProviderDetailUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .azure(azure):
+                try writer["azure"].write(azure, with: Inspector2ClientTypes.AzureProviderDetailUpdate.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension Inspector2ClientTypes.ProviderFilter {
+
+    static func write(value: Inspector2ClientTypes.ProviderFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Inspector2ClientTypes.Recommendation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Recommendation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Recommendation()
+        value.text = try reader["text"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Remediation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Remediation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Remediation()
+        value.recommendation = try reader["recommendation"].readIfPresent(with: Inspector2ClientTypes.Recommendation.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.RepositoryAggregation {
+
+    static func write(value: Inspector2ClientTypes.RepositoryAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.RepositoryAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.RepositoryAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.RepositoryAggregationResponse()
+        value.repository = try reader["repository"].readIfPresent() ?? ""
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.affectedImages = try reader["affectedImages"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Resource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Resource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Resource()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.partition = try reader["partition"].readIfPresent()
+        value.region = try reader["region"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.details = try reader["details"].readIfPresent(with: Inspector2ClientTypes.ResourceDetails.read(from:))
+        value.provider = try reader["provider"].readIfPresent()
+        value.providerAccountId = try reader["providerAccountId"].readIfPresent()
+        value.providerOrgId = try reader["providerOrgId"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ResourceDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ResourceDetails()
+        value.awsEc2Instance = try reader["awsEc2Instance"].readIfPresent(with: Inspector2ClientTypes.AwsEc2InstanceDetails.read(from:))
+        value.awsEcrContainerImage = try reader["awsEcrContainerImage"].readIfPresent(with: Inspector2ClientTypes.AwsEcrContainerImageDetails.read(from:))
+        value.awsLambdaFunction = try reader["awsLambdaFunction"].readIfPresent(with: Inspector2ClientTypes.AwsLambdaFunctionDetails.read(from:))
+        value.codeRepository = try reader["codeRepository"].readIfPresent(with: Inspector2ClientTypes.CodeRepositoryDetails.read(from:))
+        value.vm = try reader["vm"].readIfPresent(with: Inspector2ClientTypes.Vm.read(from:))
+        value.image = try reader["image"].readIfPresent(with: Inspector2ClientTypes.Image.read(from:))
+        value.serverlessFunction = try reader["serverlessFunction"].readIfPresent(with: Inspector2ClientTypes.ServerlessFunction.read(from:))
+        return value
+    }
+}
+
 extension Inspector2ClientTypes.ResourceFilterCriteria {
 
     static func write(value: Inspector2ClientTypes.ResourceFilterCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["accountId"].writeList(value.accountId, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudContainerImageTags"].writeList(value.cloudContainerImageTags, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudContainerRegistryName"].writeList(value.cloudContainerRegistryName, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudContainerRepositoryName"].writeList(value.cloudContainerRepositoryName, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProvider"].writeList(value.cloudProvider, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderAccountId"].writeList(value.cloudProviderAccountId, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderOrgId"].writeList(value.cloudProviderOrgId, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviderRegion"].writeList(value.cloudProviderRegion, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionName"].writeList(value.cloudServerlessFunctionName, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionRuntime"].writeList(value.cloudServerlessFunctionRuntime, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudServerlessFunctionTags"].writeList(value.cloudServerlessFunctionTags, memberWritingClosure: Inspector2ClientTypes.ResourceMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudVmInstanceTags"].writeList(value.cloudVmInstanceTags, memberWritingClosure: Inspector2ClientTypes.ResourceMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ec2InstanceTags"].writeList(value.ec2InstanceTags, memberWritingClosure: Inspector2ClientTypes.ResourceMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrImageTags"].writeList(value.ecrImageTags, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecrRepositoryName"].writeList(value.ecrRepositoryName, memberWritingClosure: Inspector2ClientTypes.ResourceStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -13432,6 +20818,17 @@ extension Inspector2ClientTypes.ResourceFilterCriteria {
         value.ecrImageTags = try reader["ecrImageTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.ec2InstanceTags = try reader["ec2InstanceTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceMapFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.lambdaFunctionTags = try reader["lambdaFunctionTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceMapFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProvider = try reader["cloudProvider"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProviderAccountId = try reader["cloudProviderAccountId"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProviderOrgId = try reader["cloudProviderOrgId"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudProviderRegion = try reader["cloudProviderRegion"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudVmInstanceTags = try reader["cloudVmInstanceTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceMapFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudContainerImageTags = try reader["cloudContainerImageTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudContainerRepositoryName = try reader["cloudContainerRepositoryName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudContainerRegistryName = try reader["cloudContainerRegistryName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionName = try reader["cloudServerlessFunctionName"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionRuntime = try reader["cloudServerlessFunctionRuntime"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceStringFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cloudServerlessFunctionTags = try reader["cloudServerlessFunctionTags"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.ResourceMapFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -13455,6 +20852,53 @@ extension Inspector2ClientTypes.ResourceMapFilter {
     }
 }
 
+extension Inspector2ClientTypes.ResourceScanMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceScanMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ResourceScanMetadata()
+        value.ecrRepository = try reader["ecrRepository"].readIfPresent(with: Inspector2ClientTypes.EcrRepositoryMetadata.read(from:))
+        value.ecrImage = try reader["ecrImage"].readIfPresent(with: Inspector2ClientTypes.EcrContainerImageMetadata.read(from:))
+        value.ec2 = try reader["ec2"].readIfPresent(with: Inspector2ClientTypes.Ec2Metadata.read(from:))
+        value.lambdaFunction = try reader["lambdaFunction"].readIfPresent(with: Inspector2ClientTypes.LambdaFunctionMetadata.read(from:))
+        value.codeRepository = try reader["codeRepository"].readIfPresent(with: Inspector2ClientTypes.CodeRepositoryMetadata.read(from:))
+        value.vmInstance = try reader["vmInstance"].readIfPresent(with: Inspector2ClientTypes.VmInstanceMetadata.read(from:))
+        value.containerImage = try reader["containerImage"].readIfPresent(with: Inspector2ClientTypes.ContainerImageMetadata.read(from:))
+        value.containerRepository = try reader["containerRepository"].readIfPresent(with: Inspector2ClientTypes.ContainerRepositoryMetadata.read(from:))
+        value.containerRegistry = try reader["containerRegistry"].readIfPresent(with: Inspector2ClientTypes.ContainerRegistryMetadata.read(from:))
+        value.serverlessFunction = try reader["serverlessFunction"].readIfPresent(with: Inspector2ClientTypes.ServerlessFunctionMetadata.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ResourceState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ResourceState()
+        value.ec2 = try reader["ec2"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
+        value.ecr = try reader["ecr"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
+        value.lambda = try reader["lambda"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
+        value.lambdaCode = try reader["lambdaCode"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
+        value.codeRepository = try reader["codeRepository"].readIfPresent(with: Inspector2ClientTypes.State.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ResourceStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ResourceStatus()
+        value.ec2 = try reader["ec2"].readIfPresent() ?? .sdkUnknown("")
+        value.ecr = try reader["ecr"].readIfPresent() ?? .sdkUnknown("")
+        value.lambda = try reader["lambda"].readIfPresent()
+        value.lambdaCode = try reader["lambdaCode"].readIfPresent()
+        value.codeRepository = try reader["codeRepository"].readIfPresent()
+        return value
+    }
+}
+
 extension Inspector2ClientTypes.ResourceStringFilter {
 
     static func write(value: Inspector2ClientTypes.ResourceStringFilter?, to writer: SmithyJSON.Writer) throws {
@@ -13472,40 +20916,13 @@ extension Inspector2ClientTypes.ResourceStringFilter {
     }
 }
 
-extension Inspector2ClientTypes.Permission {
+extension Inspector2ClientTypes.ScanStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Permission {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ScanStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Permission()
-        value.service = try reader["service"].readIfPresent() ?? .sdkUnknown("")
-        value.operation = try reader["operation"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CisScanConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisScanConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CisScanConfiguration()
-        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
-        value.ownerId = try reader["ownerId"].readIfPresent()
-        value.scanName = try reader["scanName"].readIfPresent()
-        value.securityLevel = try reader["securityLevel"].readIfPresent()
-        value.schedule = try reader["schedule"].readIfPresent(with: Inspector2ClientTypes.Schedule.read(from:))
-        value.targets = try reader["targets"].readIfPresent(with: Inspector2ClientTypes.CisTargets.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CisTargets {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisTargets {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CisTargets()
-        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.targetResourceTags = try reader["targetResourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = Inspector2ClientTypes.ScanStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -13546,20 +20963,268 @@ extension Inspector2ClientTypes.Schedule {
     }
 }
 
-extension Inspector2ClientTypes.MonthlySchedule {
+extension Inspector2ClientTypes.ScopeConfiguration {
 
-    static func write(value: Inspector2ClientTypes.MonthlySchedule?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ScopeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ScopeConfiguration()
+        value.scopeType = try reader["scopeType"].readIfPresent() ?? .sdkUnknown("")
+        value.scopeValues = try reader["scopeValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.state = try reader["state"].readIfPresent()
+        value.stateReason = try reader["stateReason"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ScopeConfigurationInput {
+
+    static func write(value: Inspector2ClientTypes.ScopeConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["day"].write(value.day)
-        try writer["startTime"].write(value.startTime, with: Inspector2ClientTypes.Time.write(value:to:))
+        try writer["scopeType"].write(value.scopeType)
+        try writer["scopeValues"].writeList(value.scopeValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.ScopeSettings {
+
+    static func write(value: Inspector2ClientTypes.ScopeSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["projectSelectionScope"].write(value.projectSelectionScope)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.MonthlySchedule {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ScopeSettings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.MonthlySchedule()
-        value.startTime = try reader["startTime"].readIfPresent(with: Inspector2ClientTypes.Time.read(from:))
-        value.day = try reader["day"].readIfPresent() ?? .sdkUnknown("")
+        var value = Inspector2ClientTypes.ScopeSettings()
+        value.projectSelectionScope = try reader["projectSelectionScope"].readIfPresent()
         return value
+    }
+}
+
+extension Inspector2ClientTypes.SearchVulnerabilitiesFilterCriteria {
+
+    static func write(value: Inspector2ClientTypes.SearchVulnerabilitiesFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["vulnerabilityIds"].writeList(value.vulnerabilityIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.ServerlessFunction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ServerlessFunction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ServerlessFunction()
+        value.serverlessFunctionName = try reader["serverlessFunctionName"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.codeDigest = try reader["codeDigest"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.networkId = try reader["networkId"].readIfPresent()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.executionRole = try reader["executionRole"].readIfPresent()
+        value.packageType = try reader["packageType"].readIfPresent()
+        value.architectures = try reader["architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.layers = try reader["layers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ServerlessFunctionAggregation {
+
+    static func write(value: Inspector2ClientTypes.ServerlessFunctionAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudAccountIds"].writeList(value.cloudAccountIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudOrgIds"].writeList(value.cloudOrgIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudPartitions"].writeList(value.cloudPartitions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviders"].writeList(value.cloudProviders, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudRegions"].writeList(value.cloudRegions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["functionNames"].writeList(value.functionNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["functionTags"].writeList(value.functionTags, memberWritingClosure: Inspector2ClientTypes.MapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["runtimes"].writeList(value.runtimes, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.ServerlessFunctionAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ServerlessFunctionAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ServerlessFunctionAggregationResponse()
+        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.functionName = try reader["functionName"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.exploitAvailableActiveFindingsCount = try reader["exploitAvailableActiveFindingsCount"].readIfPresent()
+        value.fixAvailableActiveFindingsCount = try reader["fixAvailableActiveFindingsCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.ServerlessFunctionMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ServerlessFunctionMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.ServerlessFunctionMetadata()
+        value.serverlessFunctionName = try reader["serverlessFunctionName"].readIfPresent()
+        value.runtime = try reader["runtime"].readIfPresent()
+        value.functionTags = try reader["functionTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.SeverityCounts {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.SeverityCounts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.SeverityCounts()
+        value.all = try reader["all"].readIfPresent()
+        value.medium = try reader["medium"].readIfPresent()
+        value.high = try reader["high"].readIfPresent()
+        value.critical = try reader["critical"].readIfPresent()
+        value.low = try reader["low"].readIfPresent()
+        value.informational = try reader["informational"].readIfPresent()
+        value.untriaged = try reader["untriaged"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.SortCriteria {
+
+    static func write(value: Inspector2ClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["field"].write(value.field)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension Inspector2ClientTypes.StartCisSessionMessage {
+
+    static func write(value: Inspector2ClientTypes.StartCisSessionMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sessionToken"].write(value.sessionToken)
+    }
+}
+
+extension Inspector2ClientTypes.State {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.State {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.State()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.StatusCounts {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.StatusCounts {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.StatusCounts()
+        value.failed = try reader["failed"].readIfPresent()
+        value.skipped = try reader["skipped"].readIfPresent()
+        value.passed = try reader["passed"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Step {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Step {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Step()
+        value.componentId = try reader["componentId"].readIfPresent() ?? ""
+        value.componentType = try reader["componentType"].readIfPresent() ?? ""
+        value.componentArn = try reader["componentArn"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.StopCisMessageProgress {
+
+    static func write(value: Inspector2ClientTypes.StopCisMessageProgress?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["errorChecks"].write(value.errorChecks)
+        try writer["failedChecks"].write(value.failedChecks)
+        try writer["informationalChecks"].write(value.informationalChecks)
+        try writer["notApplicableChecks"].write(value.notApplicableChecks)
+        try writer["notEvaluatedChecks"].write(value.notEvaluatedChecks)
+        try writer["successfulChecks"].write(value.successfulChecks)
+        try writer["totalChecks"].write(value.totalChecks)
+        try writer["unknownChecks"].write(value.unknownChecks)
+    }
+}
+
+extension Inspector2ClientTypes.StopCisSessionMessage {
+
+    static func write(value: Inspector2ClientTypes.StopCisSessionMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["benchmarkProfile"].write(value.benchmarkProfile)
+        try writer["benchmarkVersion"].write(value.benchmarkVersion)
+        try writer["computePlatform"].write(value.computePlatform, with: Inspector2ClientTypes.ComputePlatform.write(value:to:))
+        try writer["progress"].write(value.progress, with: Inspector2ClientTypes.StopCisMessageProgress.write(value:to:))
+        try writer["reason"].write(value.reason)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension Inspector2ClientTypes.StringFilter {
+
+    static func write(value: Inspector2ClientTypes.StringFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.StringFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.StringFilter()
+        value.comparison = try reader["comparison"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.SuccessfulAssociationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.SuccessfulAssociationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.SuccessfulAssociationResult()
+        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent()
+        value.resource = try reader["resource"].readIfPresent(with: Inspector2ClientTypes.CodeSecurityResource.read(from:))
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.SuggestedFix {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.SuggestedFix {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.SuggestedFix()
+        value.description = try reader["description"].readIfPresent()
+        value.code = try reader["code"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.TagFilter {
+
+    static func write(value: Inspector2ClientTypes.TagFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparison"].write(value.comparison)
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
     }
 }
 
@@ -13580,319 +21245,16 @@ extension Inspector2ClientTypes.Time {
     }
 }
 
-extension Inspector2ClientTypes.WeeklySchedule {
+extension Inspector2ClientTypes.TitleAggregation {
 
-    static func write(value: Inspector2ClientTypes.WeeklySchedule?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: Inspector2ClientTypes.TitleAggregation?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["days"].writeList(value.days, memberWritingClosure: SmithyReadWrite.WritingClosureBox<Inspector2ClientTypes.Day>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["startTime"].write(value.startTime, with: Inspector2ClientTypes.Time.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.WeeklySchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.WeeklySchedule()
-        value.startTime = try reader["startTime"].readIfPresent(with: Inspector2ClientTypes.Time.read(from:))
-        value.days = try reader["days"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.Day>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.DailySchedule {
-
-    static func write(value: Inspector2ClientTypes.DailySchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["startTime"].write(value.startTime, with: Inspector2ClientTypes.Time.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.DailySchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.DailySchedule()
-        value.startTime = try reader["startTime"].readIfPresent(with: Inspector2ClientTypes.Time.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.OneTimeSchedule {
-
-    static func write(value: Inspector2ClientTypes.OneTimeSchedule?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.OneTimeSchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return Inspector2ClientTypes.OneTimeSchedule()
-    }
-}
-
-extension Inspector2ClientTypes.CisCheckAggregation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisCheckAggregation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CisCheckAggregation()
-        value.scanArn = try reader["scanArn"].readIfPresent() ?? ""
-        value.checkId = try reader["checkId"].readIfPresent()
-        value.title = try reader["title"].readIfPresent()
-        value.checkDescription = try reader["checkDescription"].readIfPresent()
-        value.level = try reader["level"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.statusCounts = try reader["statusCounts"].readIfPresent(with: Inspector2ClientTypes.StatusCounts.read(from:))
-        value.platform = try reader["platform"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.StatusCounts {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.StatusCounts {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.StatusCounts()
-        value.failed = try reader["failed"].readIfPresent()
-        value.skipped = try reader["skipped"].readIfPresent()
-        value.passed = try reader["passed"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CisTargetResourceAggregation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisTargetResourceAggregation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CisTargetResourceAggregation()
-        value.scanArn = try reader["scanArn"].readIfPresent() ?? ""
-        value.targetResourceId = try reader["targetResourceId"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.targetResourceTags = try reader["targetResourceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.statusCounts = try reader["statusCounts"].readIfPresent(with: Inspector2ClientTypes.StatusCounts.read(from:))
-        value.platform = try reader["platform"].readIfPresent()
-        value.targetStatus = try reader["targetStatus"].readIfPresent()
-        value.targetStatusReason = try reader["targetStatusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CisScan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CisScan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CisScan()
-        value.scanArn = try reader["scanArn"].readIfPresent() ?? ""
-        value.scanConfigurationArn = try reader["scanConfigurationArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent()
-        value.scanName = try reader["scanName"].readIfPresent()
-        value.scanDate = try reader["scanDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.failedChecks = try reader["failedChecks"].readIfPresent()
-        value.totalChecks = try reader["totalChecks"].readIfPresent()
-        value.targets = try reader["targets"].readIfPresent(with: Inspector2ClientTypes.CisTargets.read(from:))
-        value.scheduledBy = try reader["scheduledBy"].readIfPresent()
-        value.securityLevel = try reader["securityLevel"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CoveredResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CoveredResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CoveredResource()
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.scanType = try reader["scanType"].readIfPresent() ?? .sdkUnknown("")
-        value.scanStatus = try reader["scanStatus"].readIfPresent(with: Inspector2ClientTypes.ScanStatus.read(from:))
-        value.resourceMetadata = try reader["resourceMetadata"].readIfPresent(with: Inspector2ClientTypes.ResourceScanMetadata.read(from:))
-        value.lastScannedAt = try reader["lastScannedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.scanMode = try reader["scanMode"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.ResourceScanMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceScanMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ResourceScanMetadata()
-        value.ecrRepository = try reader["ecrRepository"].readIfPresent(with: Inspector2ClientTypes.EcrRepositoryMetadata.read(from:))
-        value.ecrImage = try reader["ecrImage"].readIfPresent(with: Inspector2ClientTypes.EcrContainerImageMetadata.read(from:))
-        value.ec2 = try reader["ec2"].readIfPresent(with: Inspector2ClientTypes.Ec2Metadata.read(from:))
-        value.lambdaFunction = try reader["lambdaFunction"].readIfPresent(with: Inspector2ClientTypes.LambdaFunctionMetadata.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.LambdaFunctionMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaFunctionMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.LambdaFunctionMetadata()
-        value.functionTags = try reader["functionTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.layers = try reader["layers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.functionName = try reader["functionName"].readIfPresent()
-        value.runtime = try reader["runtime"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Ec2Metadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2Metadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Ec2Metadata()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.amiId = try reader["amiId"].readIfPresent()
-        value.platform = try reader["platform"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.EcrContainerImageMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrContainerImageMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.EcrContainerImageMetadata()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.imagePulledAt = try reader["imagePulledAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.EcrRepositoryMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EcrRepositoryMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.EcrRepositoryMetadata()
-        value.name = try reader["name"].readIfPresent()
-        value.scanFrequency = try reader["scanFrequency"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.ScanStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ScanStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ScanStatus()
-        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
-        value.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Counts {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Counts {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Counts()
-        value.count = try reader["count"].readIfPresent() ?? 0
-        value.groupKey = try reader["groupKey"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.DelegatedAdminAccount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.DelegatedAdminAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.DelegatedAdminAccount()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Filter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Filter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Filter()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.ownerId = try reader["ownerId"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.criteria = try reader["criteria"].readIfPresent(with: Inspector2ClientTypes.FilterCriteria.read(from:))
-        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.description = try reader["description"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.AggregationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AggregationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "accountAggregation":
-                return .accountaggregation(try reader["accountAggregation"].read(with: Inspector2ClientTypes.AccountAggregationResponse.read(from:)))
-            case "amiAggregation":
-                return .amiaggregation(try reader["amiAggregation"].read(with: Inspector2ClientTypes.AmiAggregationResponse.read(from:)))
-            case "awsEcrContainerAggregation":
-                return .awsecrcontaineraggregation(try reader["awsEcrContainerAggregation"].read(with: Inspector2ClientTypes.AwsEcrContainerAggregationResponse.read(from:)))
-            case "ec2InstanceAggregation":
-                return .ec2instanceaggregation(try reader["ec2InstanceAggregation"].read(with: Inspector2ClientTypes.Ec2InstanceAggregationResponse.read(from:)))
-            case "findingTypeAggregation":
-                return .findingtypeaggregation(try reader["findingTypeAggregation"].read(with: Inspector2ClientTypes.FindingTypeAggregationResponse.read(from:)))
-            case "imageLayerAggregation":
-                return .imagelayeraggregation(try reader["imageLayerAggregation"].read(with: Inspector2ClientTypes.ImageLayerAggregationResponse.read(from:)))
-            case "packageAggregation":
-                return .packageaggregation(try reader["packageAggregation"].read(with: Inspector2ClientTypes.PackageAggregationResponse.read(from:)))
-            case "repositoryAggregation":
-                return .repositoryaggregation(try reader["repositoryAggregation"].read(with: Inspector2ClientTypes.RepositoryAggregationResponse.read(from:)))
-            case "titleAggregation":
-                return .titleaggregation(try reader["titleAggregation"].read(with: Inspector2ClientTypes.TitleAggregationResponse.read(from:)))
-            case "lambdaLayerAggregation":
-                return .lambdalayeraggregation(try reader["lambdaLayerAggregation"].read(with: Inspector2ClientTypes.LambdaLayerAggregationResponse.read(from:)))
-            case "lambdaFunctionAggregation":
-                return .lambdafunctionaggregation(try reader["lambdaFunctionAggregation"].read(with: Inspector2ClientTypes.LambdaFunctionAggregationResponse.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension Inspector2ClientTypes.LambdaFunctionAggregationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaFunctionAggregationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.LambdaFunctionAggregationResponse()
-        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.functionName = try reader["functionName"].readIfPresent()
-        value.runtime = try reader["runtime"].readIfPresent()
-        value.lambdaTags = try reader["lambdaTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.SeverityCounts {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.SeverityCounts {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.SeverityCounts()
-        value.all = try reader["all"].readIfPresent()
-        value.medium = try reader["medium"].readIfPresent()
-        value.high = try reader["high"].readIfPresent()
-        value.critical = try reader["critical"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.LambdaLayerAggregationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaLayerAggregationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.LambdaLayerAggregationResponse()
-        value.functionName = try reader["functionName"].readIfPresent() ?? ""
-        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.layerArn = try reader["layerArn"].readIfPresent() ?? ""
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        return value
+        try writer["findingType"].write(value.findingType)
+        try writer["resourceType"].write(value.resourceType)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+        try writer["titles"].writeList(value.titles, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["vulnerabilityIds"].writeList(value.vulnerabilityIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -13909,224 +21271,202 @@ extension Inspector2ClientTypes.TitleAggregationResponse {
     }
 }
 
-extension Inspector2ClientTypes.RepositoryAggregationResponse {
+extension Inspector2ClientTypes.UpdateCisTargets {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.RepositoryAggregationResponse {
+    static func write(value: Inspector2ClientTypes.UpdateCisTargets?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetResourceTags"].writeMap(value.targetResourceTags, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.UpdateConfigurationInheritance {
+
+    static func write(value: Inspector2ClientTypes.UpdateConfigurationInheritance?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ec2Configuration"].write(value.ec2Configuration)
+        try writer["ecrConfiguration"].write(value.ecrConfiguration)
+    }
+}
+
+extension Inspector2ClientTypes.UpdateGitHubIntegrationDetail {
+
+    static func write(value: Inspector2ClientTypes.UpdateGitHubIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["code"].write(value.code)
+        try writer["installationId"].write(value.installationId)
+    }
+}
+
+extension Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail {
+
+    static func write(value: Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authCode"].write(value.authCode)
+    }
+}
+
+extension Inspector2ClientTypes.UpdateIntegrationDetails {
+
+    static func write(value: Inspector2ClientTypes.UpdateIntegrationDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .github(github):
+                try writer["github"].write(github, with: Inspector2ClientTypes.UpdateGitHubIntegrationDetail.write(value:to:))
+            case let .gitlabselfmanaged(gitlabselfmanaged):
+                try writer["gitlabSelfManaged"].write(gitlabselfmanaged, with: Inspector2ClientTypes.UpdateGitLabSelfManagedIntegrationDetail.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension Inspector2ClientTypes.Usage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Usage {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.RepositoryAggregationResponse()
-        value.repository = try reader["repository"].readIfPresent() ?? ""
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        value.affectedImages = try reader["affectedImages"].readIfPresent()
+        var value = Inspector2ClientTypes.Usage()
+        value.type = try reader["type"].readIfPresent()
+        value.total = try reader["total"].readIfPresent() ?? 0
+        value.estimatedMonthlyCost = try reader["estimatedMonthlyCost"].readIfPresent() ?? 0
+        value.currency = try reader["currency"].readIfPresent()
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.PackageAggregationResponse {
+extension Inspector2ClientTypes.UsageTotal {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PackageAggregationResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.UsageTotal {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.PackageAggregationResponse()
-        value.packageName = try reader["packageName"].readIfPresent() ?? ""
+        var value = Inspector2ClientTypes.UsageTotal()
         value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        value.usage = try reader["usage"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Usage.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension Inspector2ClientTypes.ImageLayerAggregationResponse {
+extension Inspector2ClientTypes.ValidationExceptionField {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ImageLayerAggregationResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ValidationExceptionField {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ImageLayerAggregationResponse()
-        value.repository = try reader["repository"].readIfPresent() ?? ""
+        var value = Inspector2ClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.Vm {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Vm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.Vm()
+        value.type = try reader["type"].readIfPresent()
+        value.vmName = try reader["vmName"].readIfPresent()
+        value.vmImageReference = try reader["vmImageReference"].readIfPresent()
+        value.ipV4Addresses = try reader["ipV4Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipV6Addresses = try reader["ipV6Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.networkId = try reader["networkId"].readIfPresent()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.launchedAt = try reader["launchedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.platform = try reader["platform"].readIfPresent()
+        value.executionRole = try reader["executionRole"].readIfPresent()
+        value.keyName = try reader["keyName"].readIfPresent()
+        return value
+    }
+}
+
+extension Inspector2ClientTypes.VmInstanceAggregation {
+
+    static func write(value: Inspector2ClientTypes.VmInstanceAggregation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudAccountIds"].writeList(value.cloudAccountIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudOrgIds"].writeList(value.cloudOrgIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudPartitions"].writeList(value.cloudPartitions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudProviders"].writeList(value.cloudProviders, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloudRegions"].writeList(value.cloudRegions, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["instanceTags"].writeList(value.instanceTags, memberWritingClosure: Inspector2ClientTypes.MapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["operatingSystems"].writeList(value.operatingSystems, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+        try writer["vmImageReferences"].writeList(value.vmImageReferences, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Inspector2ClientTypes.VmInstanceAggregationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.VmInstanceAggregationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Inspector2ClientTypes.VmInstanceAggregationResponse()
         value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.layerHash = try reader["layerHash"].readIfPresent() ?? ""
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.FindingTypeAggregationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.FindingTypeAggregationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.FindingTypeAggregationResponse()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        value.exploitAvailableCount = try reader["exploitAvailableCount"].readIfPresent()
-        value.fixAvailableCount = try reader["fixAvailableCount"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Ec2InstanceAggregationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Ec2InstanceAggregationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Ec2InstanceAggregationResponse()
-        value.instanceId = try reader["instanceId"].readIfPresent() ?? ""
-        value.ami = try reader["ami"].readIfPresent()
+        value.cloudProvider = try reader["cloudProvider"].readIfPresent()
+        value.cloudAccountId = try reader["cloudAccountId"].readIfPresent()
+        value.cloudPartition = try reader["cloudPartition"].readIfPresent()
+        value.cloudRegion = try reader["cloudRegion"].readIfPresent()
+        value.cloudOrgId = try reader["cloudOrgId"].readIfPresent()
+        value.vmImageReference = try reader["vmImageReference"].readIfPresent()
         value.operatingSystem = try reader["operatingSystem"].readIfPresent()
-        value.instanceTags = try reader["instanceTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.accountId = try reader["accountId"].readIfPresent()
         value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
         value.networkFindings = try reader["networkFindings"].readIfPresent()
+        value.exploitAvailableActiveFindingsCount = try reader["exploitAvailableActiveFindingsCount"].readIfPresent()
+        value.fixAvailableActiveFindingsCount = try reader["fixAvailableActiveFindingsCount"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.AwsEcrContainerAggregationResponse {
+extension Inspector2ClientTypes.VmInstanceMetadata {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEcrContainerAggregationResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.VmInstanceMetadata {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AwsEcrContainerAggregationResponse()
-        value.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.imageSha = try reader["imageSha"].readIfPresent()
-        value.repository = try reader["repository"].readIfPresent()
-        value.architecture = try reader["architecture"].readIfPresent()
-        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
+        var value = Inspector2ClientTypes.VmInstanceMetadata()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.platform = try reader["platform"].readIfPresent()
+        value.inventoryHash = try reader["inventoryHash"].readIfPresent()
+        value.vmImageReference = try reader["vmImageReference"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.AmiAggregationResponse {
+extension Inspector2ClientTypes.VMScannerState {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AmiAggregationResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.VMScannerState {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AmiAggregationResponse()
-        value.ami = try reader["ami"].readIfPresent() ?? ""
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        value.affectedInstances = try reader["affectedInstances"].readIfPresent()
+        var value = Inspector2ClientTypes.VMScannerState()
+        value.activated = try reader["activated"].readIfPresent()
+        value.activatedAt = try reader["activatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
 
-extension Inspector2ClientTypes.AccountAggregationResponse {
+extension Inspector2ClientTypes.Vulnerability {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AccountAggregationResponse {
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Vulnerability {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AccountAggregationResponse()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.severityCounts = try reader["severityCounts"].readIfPresent(with: Inspector2ClientTypes.SeverityCounts.read(from:))
-        value.exploitAvailableCount = try reader["exploitAvailableCount"].readIfPresent()
-        value.fixAvailableCount = try reader["fixAvailableCount"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Finding {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Finding {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Finding()
-        value.findingArn = try reader["findingArn"].readIfPresent() ?? ""
-        value.awsAccountId = try reader["awsAccountId"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.description = try reader["description"].readIfPresent() ?? ""
-        value.title = try reader["title"].readIfPresent()
-        value.remediation = try reader["remediation"].readIfPresent(with: Inspector2ClientTypes.Remediation.read(from:))
-        value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
-        value.firstObservedAt = try reader["firstObservedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastObservedAt = try reader["lastObservedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Resource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.inspectorScore = try reader["inspectorScore"].readIfPresent()
-        value.inspectorScoreDetails = try reader["inspectorScoreDetails"].readIfPresent(with: Inspector2ClientTypes.InspectorScoreDetails.read(from:))
-        value.networkReachabilityDetails = try reader["networkReachabilityDetails"].readIfPresent(with: Inspector2ClientTypes.NetworkReachabilityDetails.read(from:))
-        value.packageVulnerabilityDetails = try reader["packageVulnerabilityDetails"].readIfPresent(with: Inspector2ClientTypes.PackageVulnerabilityDetails.read(from:))
-        value.fixAvailable = try reader["fixAvailable"].readIfPresent()
-        value.exploitAvailable = try reader["exploitAvailable"].readIfPresent()
-        value.exploitabilityDetails = try reader["exploitabilityDetails"].readIfPresent(with: Inspector2ClientTypes.ExploitabilityDetails.read(from:))
-        value.codeVulnerabilityDetails = try reader["codeVulnerabilityDetails"].readIfPresent(with: Inspector2ClientTypes.CodeVulnerabilityDetails.read(from:))
-        value.epss = try reader["epss"].readIfPresent(with: Inspector2ClientTypes.EpssDetails.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.EpssDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.EpssDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.EpssDetails()
-        value.score = try reader["score"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CodeVulnerabilityDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeVulnerabilityDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CodeVulnerabilityDetails()
-        value.filePath = try reader["filePath"].readIfPresent(with: Inspector2ClientTypes.CodeFilePath.read(from:))
-        value.detectorTags = try reader["detectorTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ruleId = try reader["ruleId"].readIfPresent()
-        value.sourceLambdaLayerArn = try reader["sourceLambdaLayerArn"].readIfPresent()
-        value.detectorId = try reader["detectorId"].readIfPresent() ?? ""
-        value.detectorName = try reader["detectorName"].readIfPresent() ?? ""
-        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CodeFilePath {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CodeFilePath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CodeFilePath()
-        value.fileName = try reader["fileName"].readIfPresent() ?? ""
-        value.filePath = try reader["filePath"].readIfPresent() ?? ""
-        value.startLine = try reader["startLine"].readIfPresent()
-        value.endLine = try reader["endLine"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.ExploitabilityDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ExploitabilityDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ExploitabilityDetails()
-        value.lastKnownExploitAt = try reader["lastKnownExploitAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.PackageVulnerabilityDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PackageVulnerabilityDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.PackageVulnerabilityDetails()
-        value.vulnerabilityId = try reader["vulnerabilityId"].readIfPresent() ?? ""
-        value.vulnerablePackages = try reader["vulnerablePackages"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.VulnerablePackage.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.source = try reader["source"].readIfPresent() ?? ""
-        value.cvss = try reader["cvss"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CvssScore.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.relatedVulnerabilities = try reader["relatedVulnerabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sourceUrl = try reader["sourceUrl"].readIfPresent()
+        var value = Inspector2ClientTypes.Vulnerability()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cisaData = try reader["cisaData"].readIfPresent(with: Inspector2ClientTypes.CisaData.read(from:))
+        value.source = try reader["source"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.atigData = try reader["atigData"].readIfPresent(with: Inspector2ClientTypes.AtigData.read(from:))
         value.vendorSeverity = try reader["vendorSeverity"].readIfPresent()
+        value.cvss4 = try reader["cvss4"].readIfPresent(with: Inspector2ClientTypes.Cvss4.read(from:))
+        value.cvss3 = try reader["cvss3"].readIfPresent(with: Inspector2ClientTypes.Cvss3.read(from:))
+        value.relatedVulnerabilities = try reader["relatedVulnerabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cvss2 = try reader["cvss2"].readIfPresent(with: Inspector2ClientTypes.Cvss2.read(from:))
         value.vendorCreatedAt = try reader["vendorCreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.vendorUpdatedAt = try reader["vendorUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.sourceUrl = try reader["sourceUrl"].readIfPresent()
         value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CvssScore {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CvssScore {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CvssScore()
-        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0.0
-        value.scoringVector = try reader["scoringVector"].readIfPresent() ?? ""
-        value.version = try reader["version"].readIfPresent() ?? ""
-        value.source = try reader["source"].readIfPresent() ?? ""
+        value.exploitObserved = try reader["exploitObserved"].readIfPresent(with: Inspector2ClientTypes.ExploitObserved.read(from:))
+        value.detectionPlatforms = try reader["detectionPlatforms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.epss = try reader["epss"].readIfPresent(with: Inspector2ClientTypes.Epss.read(from:))
         return value
     }
 }
@@ -14151,792 +21491,20 @@ extension Inspector2ClientTypes.VulnerablePackage {
     }
 }
 
-extension Inspector2ClientTypes.NetworkReachabilityDetails {
+extension Inspector2ClientTypes.WeeklySchedule {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.NetworkReachabilityDetails {
+    static func write(value: Inspector2ClientTypes.WeeklySchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["days"].writeList(value.days, memberWritingClosure: SmithyReadWrite.WritingClosureBox<Inspector2ClientTypes.Day>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["startTime"].write(value.startTime, with: Inspector2ClientTypes.Time.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.WeeklySchedule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.NetworkReachabilityDetails()
-        value.openPortRange = try reader["openPortRange"].readIfPresent(with: Inspector2ClientTypes.PortRange.read(from:))
-        value.`protocol` = try reader["protocol"].readIfPresent() ?? .sdkUnknown("")
-        value.networkPath = try reader["networkPath"].readIfPresent(with: Inspector2ClientTypes.NetworkPath.read(from:))
+        var value = Inspector2ClientTypes.WeeklySchedule()
+        value.startTime = try reader["startTime"].readIfPresent(with: Inspector2ClientTypes.Time.read(from:))
+        value.days = try reader["days"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.Day>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
-    }
-}
-
-extension Inspector2ClientTypes.NetworkPath {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.NetworkPath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.NetworkPath()
-        value.steps = try reader["steps"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Step.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Step {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Step {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Step()
-        value.componentId = try reader["componentId"].readIfPresent() ?? ""
-        value.componentType = try reader["componentType"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.PortRange {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.PortRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.PortRange()
-        value.begin = try reader["begin"].readIfPresent() ?? 0
-        value.end = try reader["end"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.InspectorScoreDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.InspectorScoreDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.InspectorScoreDetails()
-        value.adjustedCvss = try reader["adjustedCvss"].readIfPresent(with: Inspector2ClientTypes.CvssScoreDetails.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CvssScoreDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CvssScoreDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CvssScoreDetails()
-        value.scoreSource = try reader["scoreSource"].readIfPresent() ?? ""
-        value.cvssSource = try reader["cvssSource"].readIfPresent()
-        value.version = try reader["version"].readIfPresent() ?? ""
-        value.score = try reader["score"].readIfPresent() ?? 0.0
-        value.scoringVector = try reader["scoringVector"].readIfPresent() ?? ""
-        value.adjustments = try reader["adjustments"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.CvssScoreAdjustment.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.CvssScoreAdjustment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.CvssScoreAdjustment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.CvssScoreAdjustment()
-        value.metric = try reader["metric"].readIfPresent() ?? ""
-        value.reason = try reader["reason"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Resource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Resource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Resource()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.partition = try reader["partition"].readIfPresent()
-        value.region = try reader["region"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.details = try reader["details"].readIfPresent(with: Inspector2ClientTypes.ResourceDetails.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.ResourceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ResourceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ResourceDetails()
-        value.awsEc2Instance = try reader["awsEc2Instance"].readIfPresent(with: Inspector2ClientTypes.AwsEc2InstanceDetails.read(from:))
-        value.awsEcrContainerImage = try reader["awsEcrContainerImage"].readIfPresent(with: Inspector2ClientTypes.AwsEcrContainerImageDetails.read(from:))
-        value.awsLambdaFunction = try reader["awsLambdaFunction"].readIfPresent(with: Inspector2ClientTypes.AwsLambdaFunctionDetails.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.AwsLambdaFunctionDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsLambdaFunctionDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AwsLambdaFunctionDetails()
-        value.functionName = try reader["functionName"].readIfPresent() ?? ""
-        value.runtime = try reader["runtime"].readIfPresent() ?? .sdkUnknown("")
-        value.codeSha256 = try reader["codeSha256"].readIfPresent() ?? ""
-        value.version = try reader["version"].readIfPresent() ?? ""
-        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
-        value.layers = try reader["layers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcConfig = try reader["vpcConfig"].readIfPresent(with: Inspector2ClientTypes.LambdaVpcConfig.read(from:))
-        value.packageType = try reader["packageType"].readIfPresent()
-        value.architectures = try reader["architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<Inspector2ClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.LambdaVpcConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.LambdaVpcConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.LambdaVpcConfig()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.AwsEcrContainerImageDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEcrContainerImageDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AwsEcrContainerImageDetails()
-        value.repositoryName = try reader["repositoryName"].readIfPresent() ?? ""
-        value.imageTags = try reader["imageTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.pushedAt = try reader["pushedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.author = try reader["author"].readIfPresent()
-        value.architecture = try reader["architecture"].readIfPresent()
-        value.imageHash = try reader["imageHash"].readIfPresent() ?? ""
-        value.registry = try reader["registry"].readIfPresent() ?? ""
-        value.platform = try reader["platform"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.AwsEc2InstanceDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AwsEc2InstanceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AwsEc2InstanceDetails()
-        value.type = try reader["type"].readIfPresent()
-        value.imageId = try reader["imageId"].readIfPresent()
-        value.ipV4Addresses = try reader["ipV4Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ipV6Addresses = try reader["ipV6Addresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.keyName = try reader["keyName"].readIfPresent()
-        value.iamInstanceProfileArn = try reader["iamInstanceProfileArn"].readIfPresent()
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.subnetId = try reader["subnetId"].readIfPresent()
-        value.launchedAt = try reader["launchedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.platform = try reader["platform"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Remediation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Remediation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Remediation()
-        value.recommendation = try reader["recommendation"].readIfPresent(with: Inspector2ClientTypes.Recommendation.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Recommendation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Recommendation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Recommendation()
-        value.text = try reader["text"].readIfPresent()
-        value.url = try reader["Url"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.UsageTotal {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.UsageTotal {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.UsageTotal()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.usage = try reader["usage"].readListIfPresent(memberReadingClosure: Inspector2ClientTypes.Usage.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Usage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Usage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Usage()
-        value.type = try reader["type"].readIfPresent()
-        value.total = try reader["total"].readIfPresent() ?? 0
-        value.estimatedMonthlyCost = try reader["estimatedMonthlyCost"].readIfPresent() ?? 0
-        value.currency = try reader["currency"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Vulnerability {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Vulnerability {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Vulnerability()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.cwes = try reader["cwes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cisaData = try reader["cisaData"].readIfPresent(with: Inspector2ClientTypes.CisaData.read(from:))
-        value.source = try reader["source"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.atigData = try reader["atigData"].readIfPresent(with: Inspector2ClientTypes.AtigData.read(from:))
-        value.vendorSeverity = try reader["vendorSeverity"].readIfPresent()
-        value.cvss3 = try reader["cvss3"].readIfPresent(with: Inspector2ClientTypes.Cvss3.read(from:))
-        value.relatedVulnerabilities = try reader["relatedVulnerabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cvss2 = try reader["cvss2"].readIfPresent(with: Inspector2ClientTypes.Cvss2.read(from:))
-        value.vendorCreatedAt = try reader["vendorCreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.vendorUpdatedAt = try reader["vendorUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.sourceUrl = try reader["sourceUrl"].readIfPresent()
-        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.exploitObserved = try reader["exploitObserved"].readIfPresent(with: Inspector2ClientTypes.ExploitObserved.read(from:))
-        value.detectionPlatforms = try reader["detectionPlatforms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.epss = try reader["epss"].readIfPresent(with: Inspector2ClientTypes.Epss.read(from:))
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Epss {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Epss {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Epss()
-        value.score = try reader["score"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Cvss2 {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Cvss2 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Cvss2()
-        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0
-        value.scoringVector = try reader["scoringVector"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.Cvss3 {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.Cvss3 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.Cvss3()
-        value.baseScore = try reader["baseScore"].readIfPresent() ?? 0
-        value.scoringVector = try reader["scoringVector"].readIfPresent()
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.AtigData {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.AtigData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.AtigData()
-        value.firstSeen = try reader["firstSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastSeen = try reader["lastSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.targets = try reader["targets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ttps = try reader["ttps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Inspector2ClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Inspector2ClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatus {
-
-    static func write(value: Inspector2ClientTypes.MemberAccountEc2DeepInspectionStatus?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountId"].write(value.accountId)
-        try writer["activateDeepInspection"].write(value.activateDeepInspection)
-    }
-}
-
-extension Inspector2ClientTypes.CreateCisTargets {
-
-    static func write(value: Inspector2ClientTypes.CreateCisTargets?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceTags"].writeMap(value.targetResourceTags, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CisScanResultDetailsFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.CisScanResultDetailsFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["checkIdFilters"].writeList(value.checkIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["findingArnFilters"].writeList(value.findingArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["findingStatusFilters"].writeList(value.findingStatusFilters, memberWritingClosure: Inspector2ClientTypes.CisFindingStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["securityLevelFilters"].writeList(value.securityLevelFilters, memberWritingClosure: Inspector2ClientTypes.CisSecurityLevelFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["titleFilters"].writeList(value.titleFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CisStringFilter {
-
-    static func write(value: Inspector2ClientTypes.CisStringFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CisSecurityLevelFilter {
-
-    static func write(value: Inspector2ClientTypes.CisSecurityLevelFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CisFindingStatusFilter {
-
-    static func write(value: Inspector2ClientTypes.CisFindingStatusFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.ListCisScanConfigurationsFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.ListCisScanConfigurationsFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["scanConfigurationArnFilters"].writeList(value.scanConfigurationArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanNameFilters"].writeList(value.scanNameFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceTagFilters"].writeList(value.targetResourceTagFilters, memberWritingClosure: Inspector2ClientTypes.TagFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.TagFilter {
-
-    static func write(value: Inspector2ClientTypes.TagFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CisScanResultsAggregatedByChecksFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.CisScanResultsAggregatedByChecksFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountIdFilters"].writeList(value.accountIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["checkIdFilters"].writeList(value.checkIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["failedResourcesFilters"].writeList(value.failedResourcesFilters, memberWritingClosure: Inspector2ClientTypes.CisNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["platformFilters"].writeList(value.platformFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["securityLevelFilters"].writeList(value.securityLevelFilters, memberWritingClosure: Inspector2ClientTypes.CisSecurityLevelFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["titleFilters"].writeList(value.titleFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CisNumberFilter {
-
-    static func write(value: Inspector2ClientTypes.CisNumberFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["lowerInclusive"].write(value.lowerInclusive)
-        try writer["upperInclusive"].write(value.upperInclusive)
-    }
-}
-
-extension Inspector2ClientTypes.CisScanResultsAggregatedByTargetResourceFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.CisScanResultsAggregatedByTargetResourceFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountIdFilters"].writeList(value.accountIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["checkIdFilters"].writeList(value.checkIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["failedChecksFilters"].writeList(value.failedChecksFilters, memberWritingClosure: Inspector2ClientTypes.CisNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["platformFilters"].writeList(value.platformFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["statusFilters"].writeList(value.statusFilters, memberWritingClosure: Inspector2ClientTypes.CisResultStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceIdFilters"].writeList(value.targetResourceIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceTagFilters"].writeList(value.targetResourceTagFilters, memberWritingClosure: Inspector2ClientTypes.TagFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetStatusFilters"].writeList(value.targetStatusFilters, memberWritingClosure: Inspector2ClientTypes.CisTargetStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetStatusReasonFilters"].writeList(value.targetStatusReasonFilters, memberWritingClosure: Inspector2ClientTypes.CisTargetStatusReasonFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CisTargetStatusReasonFilter {
-
-    static func write(value: Inspector2ClientTypes.CisTargetStatusReasonFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CisTargetStatusFilter {
-
-    static func write(value: Inspector2ClientTypes.CisTargetStatusFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CisResultStatusFilter {
-
-    static func write(value: Inspector2ClientTypes.CisResultStatusFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.ListCisScansFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.ListCisScansFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["failedChecksFilters"].writeList(value.failedChecksFilters, memberWritingClosure: Inspector2ClientTypes.CisNumberFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanArnFilters"].writeList(value.scanArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanAtFilters"].writeList(value.scanAtFilters, memberWritingClosure: Inspector2ClientTypes.CisDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanConfigurationArnFilters"].writeList(value.scanConfigurationArnFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanNameFilters"].writeList(value.scanNameFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanStatusFilters"].writeList(value.scanStatusFilters, memberWritingClosure: Inspector2ClientTypes.CisScanStatusFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scheduledByFilters"].writeList(value.scheduledByFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetAccountIdFilters"].writeList(value.targetAccountIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceIdFilters"].writeList(value.targetResourceIdFilters, memberWritingClosure: Inspector2ClientTypes.CisStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceTagFilters"].writeList(value.targetResourceTagFilters, memberWritingClosure: Inspector2ClientTypes.TagFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CisDateFilter {
-
-    static func write(value: Inspector2ClientTypes.CisDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["earliestScanStartTime"].writeTimestamp(value.earliestScanStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["latestScanStartTime"].writeTimestamp(value.latestScanStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-}
-
-extension Inspector2ClientTypes.CisScanStatusFilter {
-
-    static func write(value: Inspector2ClientTypes.CisScanStatusFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CoverageFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.CoverageFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountId"].writeList(value.accountId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ec2InstanceTags"].writeList(value.ec2InstanceTags, memberWritingClosure: Inspector2ClientTypes.CoverageMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ecrImageTags"].writeList(value.ecrImageTags, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ecrRepositoryName"].writeList(value.ecrRepositoryName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["imagePulledAt"].writeList(value.imagePulledAt, memberWritingClosure: Inspector2ClientTypes.CoverageDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["lambdaFunctionName"].writeList(value.lambdaFunctionName, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["lambdaFunctionRuntime"].writeList(value.lambdaFunctionRuntime, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["lambdaFunctionTags"].writeList(value.lambdaFunctionTags, memberWritingClosure: Inspector2ClientTypes.CoverageMapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["lastScannedAt"].writeList(value.lastScannedAt, memberWritingClosure: Inspector2ClientTypes.CoverageDateFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceId"].writeList(value.resourceId, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceType"].writeList(value.resourceType, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanMode"].writeList(value.scanMode, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanStatusCode"].writeList(value.scanStatusCode, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanStatusReason"].writeList(value.scanStatusReason, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["scanType"].writeList(value.scanType, memberWritingClosure: Inspector2ClientTypes.CoverageStringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CoverageDateFilter {
-
-    static func write(value: Inspector2ClientTypes.CoverageDateFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endInclusive"].writeTimestamp(value.endInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["startInclusive"].writeTimestamp(value.startInclusive, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-}
-
-extension Inspector2ClientTypes.CoverageStringFilter {
-
-    static func write(value: Inspector2ClientTypes.CoverageStringFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.CoverageMapFilter {
-
-    static func write(value: Inspector2ClientTypes.CoverageMapFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparison"].write(value.comparison)
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Inspector2ClientTypes.AggregationRequest {
-
-    static func write(value: Inspector2ClientTypes.AggregationRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .accountaggregation(accountaggregation):
-                try writer["accountAggregation"].write(accountaggregation, with: Inspector2ClientTypes.AccountAggregation.write(value:to:))
-            case let .amiaggregation(amiaggregation):
-                try writer["amiAggregation"].write(amiaggregation, with: Inspector2ClientTypes.AmiAggregation.write(value:to:))
-            case let .awsecrcontaineraggregation(awsecrcontaineraggregation):
-                try writer["awsEcrContainerAggregation"].write(awsecrcontaineraggregation, with: Inspector2ClientTypes.AwsEcrContainerAggregation.write(value:to:))
-            case let .ec2instanceaggregation(ec2instanceaggregation):
-                try writer["ec2InstanceAggregation"].write(ec2instanceaggregation, with: Inspector2ClientTypes.Ec2InstanceAggregation.write(value:to:))
-            case let .findingtypeaggregation(findingtypeaggregation):
-                try writer["findingTypeAggregation"].write(findingtypeaggregation, with: Inspector2ClientTypes.FindingTypeAggregation.write(value:to:))
-            case let .imagelayeraggregation(imagelayeraggregation):
-                try writer["imageLayerAggregation"].write(imagelayeraggregation, with: Inspector2ClientTypes.ImageLayerAggregation.write(value:to:))
-            case let .lambdafunctionaggregation(lambdafunctionaggregation):
-                try writer["lambdaFunctionAggregation"].write(lambdafunctionaggregation, with: Inspector2ClientTypes.LambdaFunctionAggregation.write(value:to:))
-            case let .lambdalayeraggregation(lambdalayeraggregation):
-                try writer["lambdaLayerAggregation"].write(lambdalayeraggregation, with: Inspector2ClientTypes.LambdaLayerAggregation.write(value:to:))
-            case let .packageaggregation(packageaggregation):
-                try writer["packageAggregation"].write(packageaggregation, with: Inspector2ClientTypes.PackageAggregation.write(value:to:))
-            case let .repositoryaggregation(repositoryaggregation):
-                try writer["repositoryAggregation"].write(repositoryaggregation, with: Inspector2ClientTypes.RepositoryAggregation.write(value:to:))
-            case let .titleaggregation(titleaggregation):
-                try writer["titleAggregation"].write(titleaggregation, with: Inspector2ClientTypes.TitleAggregation.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-}
-
-extension Inspector2ClientTypes.LambdaFunctionAggregation {
-
-    static func write(value: Inspector2ClientTypes.LambdaFunctionAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["functionNames"].writeList(value.functionNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["functionTags"].writeList(value.functionTags, memberWritingClosure: Inspector2ClientTypes.MapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["runtimes"].writeList(value.runtimes, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.LambdaLayerAggregation {
-
-    static func write(value: Inspector2ClientTypes.LambdaLayerAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["functionNames"].writeList(value.functionNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["layerArns"].writeList(value.layerArns, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.TitleAggregation {
-
-    static func write(value: Inspector2ClientTypes.TitleAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["findingType"].write(value.findingType)
-        try writer["resourceType"].write(value.resourceType)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-        try writer["titles"].writeList(value.titles, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["vulnerabilityIds"].writeList(value.vulnerabilityIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.RepositoryAggregation {
-
-    static func write(value: Inspector2ClientTypes.RepositoryAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.PackageAggregation {
-
-    static func write(value: Inspector2ClientTypes.PackageAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["packageNames"].writeList(value.packageNames, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.ImageLayerAggregation {
-
-    static func write(value: Inspector2ClientTypes.ImageLayerAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["layerHashes"].writeList(value.layerHashes, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.FindingTypeAggregation {
-
-    static func write(value: Inspector2ClientTypes.FindingTypeAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["findingType"].write(value.findingType)
-        try writer["resourceType"].write(value.resourceType)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.Ec2InstanceAggregation {
-
-    static func write(value: Inspector2ClientTypes.Ec2InstanceAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["amis"].writeList(value.amis, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["instanceIds"].writeList(value.instanceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["instanceTags"].writeList(value.instanceTags, memberWritingClosure: Inspector2ClientTypes.MapFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["operatingSystems"].writeList(value.operatingSystems, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.AwsEcrContainerAggregation {
-
-    static func write(value: Inspector2ClientTypes.AwsEcrContainerAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["architectures"].writeList(value.architectures, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["imageShas"].writeList(value.imageShas, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["imageTags"].writeList(value.imageTags, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["repositories"].writeList(value.repositories, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resourceIds"].writeList(value.resourceIds, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.AmiAggregation {
-
-    static func write(value: Inspector2ClientTypes.AmiAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["amis"].writeList(value.amis, memberWritingClosure: Inspector2ClientTypes.StringFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.AccountAggregation {
-
-    static func write(value: Inspector2ClientTypes.AccountAggregation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["findingType"].write(value.findingType)
-        try writer["resourceType"].write(value.resourceType)
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.SortCriteria {
-
-    static func write(value: Inspector2ClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["field"].write(value.field)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension Inspector2ClientTypes.SearchVulnerabilitiesFilterCriteria {
-
-    static func write(value: Inspector2ClientTypes.SearchVulnerabilitiesFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["vulnerabilityIds"].writeList(value.vulnerabilityIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.CisSessionMessage {
-
-    static func write(value: Inspector2ClientTypes.CisSessionMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cisRuleDetails"].write(value.cisRuleDetails)
-        try writer["ruleId"].write(value.ruleId)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension Inspector2ClientTypes.StartCisSessionMessage {
-
-    static func write(value: Inspector2ClientTypes.StartCisSessionMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sessionToken"].write(value.sessionToken)
-    }
-}
-
-extension Inspector2ClientTypes.StopCisSessionMessage {
-
-    static func write(value: Inspector2ClientTypes.StopCisSessionMessage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["benchmarkProfile"].write(value.benchmarkProfile)
-        try writer["benchmarkVersion"].write(value.benchmarkVersion)
-        try writer["computePlatform"].write(value.computePlatform, with: Inspector2ClientTypes.ComputePlatform.write(value:to:))
-        try writer["progress"].write(value.progress, with: Inspector2ClientTypes.StopCisMessageProgress.write(value:to:))
-        try writer["reason"].write(value.reason)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension Inspector2ClientTypes.ComputePlatform {
-
-    static func write(value: Inspector2ClientTypes.ComputePlatform?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["product"].write(value.product)
-        try writer["vendor"].write(value.vendor)
-        try writer["version"].write(value.version)
-    }
-}
-
-extension Inspector2ClientTypes.StopCisMessageProgress {
-
-    static func write(value: Inspector2ClientTypes.StopCisMessageProgress?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["errorChecks"].write(value.errorChecks)
-        try writer["failedChecks"].write(value.failedChecks)
-        try writer["informationalChecks"].write(value.informationalChecks)
-        try writer["notApplicableChecks"].write(value.notApplicableChecks)
-        try writer["notEvaluatedChecks"].write(value.notEvaluatedChecks)
-        try writer["successfulChecks"].write(value.successfulChecks)
-        try writer["totalChecks"].write(value.totalChecks)
-        try writer["unknownChecks"].write(value.unknownChecks)
-    }
-}
-
-extension Inspector2ClientTypes.UpdateCisTargets {
-
-    static func write(value: Inspector2ClientTypes.UpdateCisTargets?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetResourceTags"].writeMap(value.targetResourceTags, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension Inspector2ClientTypes.EcrConfiguration {
-
-    static func write(value: Inspector2ClientTypes.EcrConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["pullDateRescanDuration"].write(value.pullDateRescanDuration)
-        try writer["rescanDuration"].write(value.rescanDuration)
-    }
-}
-
-extension Inspector2ClientTypes.Ec2Configuration {
-
-    static func write(value: Inspector2ClientTypes.Ec2Configuration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["scanMode"].write(value.scanMode)
     }
 }
 

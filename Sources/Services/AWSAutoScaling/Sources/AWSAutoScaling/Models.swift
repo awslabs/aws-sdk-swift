@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.AWSQueryError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.AWSQueryError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
@@ -177,8 +177,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -276,8 +275,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -317,9 +315,9 @@ extension AutoScalingClientTypes {
 }
 
 /// The request failed because an active instance refresh or rollback for the specified Auto Scaling group was not found.
-public struct ActiveInstanceRefreshNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ActiveInstanceRefreshNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -328,14 +326,13 @@ public struct ActiveInstanceRefreshNotFoundFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -345,6 +342,7 @@ extension AutoScalingClientTypes {
     public enum ScalingActivityStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cancelled
         case failed
+        case inplaceupdateinprogress
         case inprogress
         case midlifecycleaction
         case pendingspotbidplacement
@@ -352,6 +350,8 @@ extension AutoScalingClientTypes {
         case successful
         case waitingforconnectiondraining
         case waitingforelbconnectiondraining
+        case waitingforinplaceupdatetofinalize
+        case waitingforinplaceupdatetostart
         case waitingforinstanceid
         case waitingforinstancewarmup
         case waitingforspotinstanceid
@@ -362,6 +362,7 @@ extension AutoScalingClientTypes {
             return [
                 .cancelled,
                 .failed,
+                .inplaceupdateinprogress,
                 .inprogress,
                 .midlifecycleaction,
                 .pendingspotbidplacement,
@@ -369,6 +370,8 @@ extension AutoScalingClientTypes {
                 .successful,
                 .waitingforconnectiondraining,
                 .waitingforelbconnectiondraining,
+                .waitingforinplaceupdatetofinalize,
+                .waitingforinplaceupdatetostart,
                 .waitingforinstanceid,
                 .waitingforinstancewarmup,
                 .waitingforspotinstanceid,
@@ -385,6 +388,7 @@ extension AutoScalingClientTypes {
             switch self {
             case .cancelled: return "Cancelled"
             case .failed: return "Failed"
+            case .inplaceupdateinprogress: return "InPlaceUpdateInProgress"
             case .inprogress: return "InProgress"
             case .midlifecycleaction: return "MidLifecycleAction"
             case .pendingspotbidplacement: return "PendingSpotBidPlacement"
@@ -392,6 +396,8 @@ extension AutoScalingClientTypes {
             case .successful: return "Successful"
             case .waitingforconnectiondraining: return "WaitingForConnectionDraining"
             case .waitingforelbconnectiondraining: return "WaitingForELBConnectionDraining"
+            case .waitingforinplaceupdatetofinalize: return "WaitingForInPlaceUpdateToFinalize"
+            case .waitingforinplaceupdatetostart: return "WaitingForInPlaceUpdateToStart"
             case .waitingforinstanceid: return "WaitingForInstanceId"
             case .waitingforinstancewarmup: return "WaitingForInstanceWarmup"
             case .waitingforspotinstanceid: return "WaitingForSpotInstanceId"
@@ -449,8 +455,7 @@ extension AutoScalingClientTypes {
             startTime: Foundation.Date? = nil,
             statusCode: AutoScalingClientTypes.ScalingActivityStatusCode? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.activityId = activityId
             self.autoScalingGroupARN = autoScalingGroupARN
             self.autoScalingGroupName = autoScalingGroupName
@@ -476,8 +481,7 @@ extension AutoScalingClientTypes {
 
         public init(
             adjustmentType: Swift.String? = nil
-        )
-        {
+        ) {
             self.adjustmentType = adjustmentType
         }
     }
@@ -495,8 +499,7 @@ extension AutoScalingClientTypes {
         public init(
             alarmARN: Swift.String? = nil,
             alarmName: Swift.String? = nil
-        )
-        {
+        ) {
             self.alarmARN = alarmARN
             self.alarmName = alarmName
         }
@@ -512,17 +515,16 @@ extension AutoScalingClientTypes {
 
         public init(
             alarms: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.alarms = alarms
         }
     }
 }
 
 /// You already have an Auto Scaling group or launch configuration with this name.
-public struct AlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -532,22 +534,21 @@ public struct AlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You already have a pending update to an Amazon EC2 Auto Scaling resource (for example, an Auto Scaling group, instance, or load balancer).
-public struct ResourceContentionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceContentionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -557,22 +558,21 @@ public struct ResourceContentionFault: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The service-linked role is not yet ready for use.
-public struct ServiceLinkedRoleFailure: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceLinkedRoleFailure: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -581,14 +581,13 @@ public struct ServiceLinkedRoleFailure: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -603,10 +602,32 @@ public struct AttachInstancesInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         instanceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceIds = instanceIds
+    }
+}
+
+/// The request failed because an active instance refresh already exists for the specified Auto Scaling group.
+public struct InstanceRefreshInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InstanceRefreshInProgress" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
     }
 }
 
@@ -621,8 +642,7 @@ public struct AttachLoadBalancersInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         loadBalancerNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.loadBalancerNames = loadBalancerNames
     }
@@ -644,8 +664,7 @@ public struct AttachLoadBalancerTargetGroupsInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         targetGroupARNs: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.targetGroupARNs = targetGroupARNs
     }
@@ -687,8 +706,7 @@ extension AutoScalingClientTypes {
         public init(
             identifier: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.identifier = identifier
             self.type = type
         }
@@ -699,16 +717,19 @@ public struct AttachTrafficSourcesInput: Swift.Sendable {
     /// The name of the Auto Scaling group.
     /// This member is required.
     public var autoScalingGroupName: Swift.String?
+    /// If you enable zonal shift with cross-zone disabled load balancers, capacity could become imbalanced across Availability Zones. To skip the validation, specify true. For more information, see [Auto Scaling group zonal shift](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-zonal-shift.html) in the Amazon EC2 Auto Scaling User Guide.
+    public var skipZonalShiftValidation: Swift.Bool?
     /// The unique identifiers of one or more traffic sources. You can specify up to 10 traffic sources.
     /// This member is required.
     public var trafficSources: [AutoScalingClientTypes.TrafficSourceIdentifier]?
 
     public init(
         autoScalingGroupName: Swift.String? = nil,
+        skipZonalShiftValidation: Swift.Bool? = nil,
         trafficSources: [AutoScalingClientTypes.TrafficSourceIdentifier]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
+        self.skipZonalShiftValidation = skipZonalShiftValidation
         self.trafficSources = trafficSources
     }
 }
@@ -729,8 +750,7 @@ public struct BatchDeleteScheduledActionInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         scheduledActionNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.scheduledActionNames = scheduledActionNames
     }
@@ -752,8 +772,7 @@ extension AutoScalingClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             scheduledActionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.scheduledActionName = scheduledActionName
@@ -767,16 +786,15 @@ public struct BatchDeleteScheduledActionOutput: Swift.Sendable {
 
     public init(
         failedScheduledActions: [AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest]? = nil
-    )
-    {
+    ) {
         self.failedScheduledActions = failedScheduledActions
     }
 }
 
 /// You have already reached a limit for your Amazon EC2 Auto Scaling resources (for example, Auto Scaling groups, launch configurations, or lifecycle hooks). For more information, see [DescribeAccountLimits](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DescribeAccountLimits.html) in the Amazon EC2 Auto Scaling API Reference.
-public struct LimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -786,14 +804,13 @@ public struct LimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -829,8 +846,7 @@ extension AutoScalingClientTypes {
             scheduledActionName: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             timeZone: Swift.String? = nil
-        )
-        {
+        ) {
             self.desiredCapacity = desiredCapacity
             self.endTime = endTime
             self.maxSize = maxSize
@@ -854,8 +870,7 @@ public struct BatchPutScheduledUpdateGroupActionInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         scheduledUpdateGroupActions: [AutoScalingClientTypes.ScheduledUpdateGroupActionRequest]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.scheduledUpdateGroupActions = scheduledUpdateGroupActions
     }
@@ -867,8 +882,7 @@ public struct BatchPutScheduledUpdateGroupActionOutput: Swift.Sendable {
 
     public init(
         failedScheduledUpdateGroupActions: [AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest]? = nil
-    )
-    {
+    ) {
         self.failedScheduledUpdateGroupActions = failedScheduledUpdateGroupActions
     }
 }
@@ -877,12 +891,15 @@ public struct CancelInstanceRefreshInput: Swift.Sendable {
     /// The name of the Auto Scaling group.
     /// This member is required.
     public var autoScalingGroupName: Swift.String?
+    /// When cancelling an instance refresh, this indicates whether to wait for in-flight launches and terminations to complete. The default is true. When set to false, Amazon EC2 Auto Scaling cancels the instance refresh without waiting for any pending launches or terminations to complete.
+    public var waitForTransitioningInstances: Swift.Bool?
 
     public init(
-        autoScalingGroupName: Swift.String? = nil
-    )
-    {
+        autoScalingGroupName: Swift.String? = nil,
+        waitForTransitioningInstances: Swift.Bool? = nil
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
+        self.waitForTransitioningInstances = waitForTransitioningInstances
     }
 }
 
@@ -892,8 +909,7 @@ public struct CancelInstanceRefreshOutput: Swift.Sendable {
 
     public init(
         instanceRefreshId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceRefreshId = instanceRefreshId
     }
 }
@@ -919,8 +935,7 @@ public struct CompleteLifecycleActionInput: Swift.Sendable {
         lifecycleActionResult: Swift.String? = nil,
         lifecycleActionToken: Swift.String? = nil,
         lifecycleHookName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceId = instanceId
         self.lifecycleActionResult = lifecycleActionResult
@@ -939,12 +954,14 @@ extension AutoScalingClientTypes {
     public enum CapacityDistributionStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case balancedBestEffort
         case balancedOnly
+        case reservationsThenBalanced
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CapacityDistributionStrategy] {
             return [
                 .balancedBestEffort,
-                .balancedOnly
+                .balancedOnly,
+                .reservationsThenBalanced
             ]
         }
 
@@ -957,6 +974,7 @@ extension AutoScalingClientTypes {
             switch self {
             case .balancedBestEffort: return "balanced-best-effort"
             case .balancedOnly: return "balanced-only"
+            case .reservationsThenBalanced: return "reservations-then-balanced"
             case let .sdkUnknown(s): return s
             }
         }
@@ -972,13 +990,234 @@ extension AutoScalingClientTypes {
         /// * balanced-only - If launches fail in an Availability Zone, Auto Scaling will continue to attempt to launch in the unhealthy zone to preserve a balanced distribution.
         ///
         /// * balanced-best-effort - If launches fail in an Availability Zone, Auto Scaling will attempt to launch in another healthy Availability Zone instead.
+        ///
+        /// * reservations-then-balanced - Auto Scaling will first attempt to launch into your Capacity Reservations, and then balance any remaining capacity across healthy Availability Zones.
         public var capacityDistributionStrategy: AutoScalingClientTypes.CapacityDistributionStrategy?
 
         public init(
             capacityDistributionStrategy: AutoScalingClientTypes.CapacityDistributionStrategy? = nil
-        )
-        {
+        ) {
             self.capacityDistributionStrategy = capacityDistributionStrategy
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    public enum ImpairedZoneHealthCheckBehavior: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ignoreunhealthy
+        case replaceunhealthy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ImpairedZoneHealthCheckBehavior] {
+            return [
+                .ignoreunhealthy,
+                .replaceunhealthy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ignoreunhealthy: return "IgnoreUnhealthy"
+            case .replaceunhealthy: return "ReplaceUnhealthy"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Describes an Availability Zone impairment policy.
+    public struct AvailabilityZoneImpairmentPolicy: Swift.Sendable {
+        /// Specifies the health check behavior for the impaired Availability Zone in an active zonal shift. If you select Replace unhealthy, instances that appear unhealthy will be replaced in all Availability Zones. If you select Ignore unhealthy, instances will not be replaced in the Availability Zone with the active zonal shift. For more information, see [Auto Scaling group zonal shift](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-zonal-shift.html) in the Amazon EC2 Auto Scaling User Guide.
+        public var impairedZoneHealthCheckBehavior: AutoScalingClientTypes.ImpairedZoneHealthCheckBehavior?
+        /// If true, enable zonal shift for your Auto Scaling group.
+        public var zonalShiftEnabled: Swift.Bool?
+
+        public init(
+            impairedZoneHealthCheckBehavior: AutoScalingClientTypes.ImpairedZoneHealthCheckBehavior? = nil,
+            zonalShiftEnabled: Swift.Bool? = nil
+        ) {
+            self.impairedZoneHealthCheckBehavior = impairedZoneHealthCheckBehavior
+            self.zonalShiftEnabled = zonalShiftEnabled
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    public enum CapacityReservationPreference: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityreservationsfirst
+        case capacityreservationsonly
+        case `default`
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityReservationPreference] {
+            return [
+                .capacityreservationsfirst,
+                .capacityreservationsonly,
+                .default,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .capacityreservationsfirst: return "capacity-reservations-first"
+            case .capacityreservationsonly: return "capacity-reservations-only"
+            case .default: return "default"
+            case .none: return "none"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// The target for the Capacity Reservation. Specify Capacity Reservations IDs or Capacity Reservation resource group ARNs.
+    public struct CapacityReservationTarget: Swift.Sendable {
+        /// The Capacity Reservation IDs to launch instances into.
+        public var capacityReservationIds: [Swift.String]?
+        /// The resource group ARNs of the Capacity Reservation to launch instances into.
+        public var capacityReservationResourceGroupArns: [Swift.String]?
+
+        public init(
+            capacityReservationIds: [Swift.String]? = nil,
+            capacityReservationResourceGroupArns: [Swift.String]? = nil
+        ) {
+            self.capacityReservationIds = capacityReservationIds
+            self.capacityReservationResourceGroupArns = capacityReservationResourceGroupArns
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Describes the Capacity Reservation preference and targeting options. If you specify open or none for CapacityReservationPreference, do not specify a CapacityReservationTarget.
+    public struct CapacityReservationSpecification: Swift.Sendable {
+        /// The capacity reservation preference. The following options are available:
+        ///
+        /// * capacity-reservations-only - Auto Scaling will only launch instances into a Capacity Reservation or Capacity Reservation resource group. If capacity isn't available, instances will fail to launch.
+        ///
+        /// * capacity-reservations-first - Auto Scaling will try to launch instances into a Capacity Reservation or Capacity Reservation resource group first. If capacity isn't available, instances will run in On-Demand capacity.
+        ///
+        /// * none - Auto Scaling will not launch instances into a Capacity Reservation. Instances will run in On-Demand capacity.
+        ///
+        /// * default - Auto Scaling uses the Capacity Reservation preference from your launch template or an open Capacity Reservation.
+        public var capacityReservationPreference: AutoScalingClientTypes.CapacityReservationPreference?
+        /// Describes a target Capacity Reservation or Capacity Reservation resource group.
+        public var capacityReservationTarget: AutoScalingClientTypes.CapacityReservationTarget?
+
+        public init(
+            capacityReservationPreference: AutoScalingClientTypes.CapacityReservationPreference? = nil,
+            capacityReservationTarget: AutoScalingClientTypes.CapacityReservationTarget? = nil
+        ) {
+            self.capacityReservationPreference = capacityReservationPreference
+            self.capacityReservationTarget = capacityReservationTarget
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    public enum DeletionProtection: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case preventalldeletion
+        case preventforcedeletion
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeletionProtection] {
+            return [
+                .none,
+                .preventalldeletion,
+                .preventforcedeletion
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "none"
+            case .preventalldeletion: return "prevent-all-deletion"
+            case .preventforcedeletion: return "prevent-force-deletion"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    public enum RetentionAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case retain
+        case terminate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RetentionAction] {
+            return [
+                .retain,
+                .terminate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .retain: return "retain"
+            case .terminate: return "terminate"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Defines the specific triggers that cause instances to be retained in a Retained state rather than terminated. Each trigger corresponds to a different failure scenario during the instance lifecycle. This allows fine-grained control over when to preserve instances for manual intervention.
+    public struct RetentionTriggers: Swift.Sendable {
+        /// Specifies the action when a termination lifecycle hook is abandoned due to failure, timeout, or explicit abandonment (calling CompleteLifecycleAction). Set to retain to move instances to a retained state. Set to terminate for default termination behavior. Retained instances don't count toward desired capacity and remain until you call TerminateInstanceInAutoScalingGroup.
+        public var terminateHookAbandon: AutoScalingClientTypes.RetentionAction?
+
+        public init(
+            terminateHookAbandon: AutoScalingClientTypes.RetentionAction? = nil
+        ) {
+            self.terminateHookAbandon = terminateHookAbandon
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// The instance lifecycle policy for the Auto Scaling group. This policy controls instance behavior when an instance transitions through its lifecycle states. Configure retention triggers to specify when instances should move to a Retained state instead of automatic termination. For more information, see [ Control instance retention with instance lifecycle policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-lifecycle-policy.html) in the Amazon EC2 Auto Scaling User Guide.
+    public struct InstanceLifecyclePolicy: Swift.Sendable {
+        /// Specifies the conditions that trigger instance retention behavior. These triggers determine when instances should move to a Retained state instead of automatic termination. This allows you to maintain control over instance management when lifecycles transition and operations fail.
+        public var retentionTriggers: AutoScalingClientTypes.RetentionTriggers?
+
+        public init(
+            retentionTriggers: AutoScalingClientTypes.RetentionTriggers? = nil
+        ) {
+            self.retentionTriggers = retentionTriggers
         }
     }
 }
@@ -995,8 +1234,7 @@ extension AutoScalingClientTypes {
         public init(
             maxHealthyPercentage: Swift.Int? = nil,
             minHealthyPercentage: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxHealthyPercentage = maxHealthyPercentage
             self.minHealthyPercentage = minHealthyPercentage
         }
@@ -1018,8 +1256,7 @@ extension AutoScalingClientTypes {
             launchTemplateId: Swift.String? = nil,
             launchTemplateName: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.launchTemplateId = launchTemplateId
             self.launchTemplateName = launchTemplateName
             self.version = version
@@ -1060,8 +1297,7 @@ extension AutoScalingClientTypes {
             notificationMetadata: Swift.String? = nil,
             notificationTargetARN: Swift.String? = nil,
             roleARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultResult = defaultResult
             self.heartbeatTimeout = heartbeatTimeout
             self.lifecycleHookName = lifecycleHookName
@@ -1075,8 +1311,60 @@ extension AutoScalingClientTypes {
 
 extension AutoScalingClientTypes {
 
-    /// Use this structure to specify the distribution of On-Demand Instances and Spot Instances and the allocation strategies used to fulfill On-Demand and Spot capacities for a mixed instances policy.
+    public enum TargetCapacityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityBlock
+        case interruptibleCapacityReservation
+        case onDemand
+        case onDemandCapacityReservation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TargetCapacityType] {
+            return [
+                .capacityBlock,
+                .interruptibleCapacityReservation,
+                .onDemand,
+                .onDemandCapacityReservation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .capacityBlock: return "capacity-block"
+            case .interruptibleCapacityReservation: return "interruptible-capacity-reservation"
+            case .onDemand: return "on-demand"
+            case .onDemandCapacityReservation: return "on-demand-capacity-reservation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Use this structure to specify the capacity types that Amazon EC2 Auto Scaling prioritizes when it launches instances.
+    public struct DistributionSegment: Swift.Sendable {
+        /// The capacity types to prioritize, in order. Amazon EC2 Auto Scaling attempts to launch instances in the priority order of the capacity types, and within each capacity type, in the order of instance types listed in your launch template Overrides. The following lists the valid values: on-demand-capacity-reservation On-Demand Capacity Reservations. capacity-block Capacity Blocks. interruptible-capacity-reservation Interruptible Capacity Reservations. on-demand On-Demand capacity. Include this value to allow the group to fall back to On-Demand capacity when the preceding capacity types are unavailable.
+        public var targetCapacityTypes: [AutoScalingClientTypes.TargetCapacityType]?
+
+        public init(
+            targetCapacityTypes: [AutoScalingClientTypes.TargetCapacityType]? = nil
+        ) {
+            self.targetCapacityTypes = targetCapacityTypes
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Use this structure to specify how a mixed instances policy distributes capacity across On-Demand, Spot, and supported Capacity Reservation types, and to specify the allocation strategies that are used to fulfill the capacity.
     public struct InstancesDistribution: Swift.Sendable {
+        /// The Distribution Segments configuration. Each segment contains an ordered list of capacity types to prioritize. For more information, see [Use Distribution Segments to target multiple capacity types](https://docs.aws.amazon.com/autoscaling/ec2/userguide/use-distribution-segments.html) in the Amazon EC2 Auto Scaling User Guide.
+        public var distributionSegments: [AutoScalingClientTypes.DistributionSegment]?
         /// The allocation strategy to apply to your On-Demand Instances when they are launched. Possible instance types are determined by the launch template overrides that you specify. The following lists the valid values: lowest-price Uses price to determine which instance types are the highest priority, launching the lowest priced instance types within an Availability Zone first. This is the default value for Auto Scaling groups that specify [InstanceRequirements](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstanceRequirements.html). prioritized You set the order of instance types for the launch template overrides from highest to lowest priority (from first to last in the list). Amazon EC2 Auto Scaling launches your highest priority instance types first. If all your On-Demand capacity cannot be fulfilled using your highest priority instance type, then Amazon EC2 Auto Scaling launches the remaining capacity using the second priority instance type, and so on. This is the default value for Auto Scaling groups that don't specify [InstanceRequirements](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstanceRequirements.html) and cannot be used for groups that do.
         public var onDemandAllocationStrategy: Swift.String?
         /// The minimum amount of the Auto Scaling group's capacity that must be fulfilled by On-Demand Instances. This base portion is launched first as your group scales. This number has the same unit of measurement as the group's desired capacity. If you change the default unit of measurement (number of instances) by specifying weighted capacity values in your launch template overrides list, or by changing the default desired capacity type setting of the group, you must specify this number using the same unit of measurement. Default: 0
@@ -1091,14 +1379,15 @@ extension AutoScalingClientTypes {
         public var spotMaxPrice: Swift.String?
 
         public init(
+            distributionSegments: [AutoScalingClientTypes.DistributionSegment]? = nil,
             onDemandAllocationStrategy: Swift.String? = nil,
             onDemandBaseCapacity: Swift.Int? = nil,
             onDemandPercentageAboveBaseCapacity: Swift.Int? = nil,
             spotAllocationStrategy: Swift.String? = nil,
             spotInstancePools: Swift.Int? = nil,
             spotMaxPrice: Swift.String? = nil
-        )
-        {
+        ) {
+            self.distributionSegments = distributionSegments
             self.onDemandAllocationStrategy = onDemandAllocationStrategy
             self.onDemandBaseCapacity = onDemandBaseCapacity
             self.onDemandPercentageAboveBaseCapacity = onDemandPercentageAboveBaseCapacity
@@ -1153,10 +1442,73 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Specify an instance family to use as the baseline reference for CPU performance. All instance types that All instance types that match your specified attributes will be compared against the CPU performance of the referenced instance family, regardless of CPU manufacturer or architecture differences. Currently only one instance family can be specified in the list.
+    public struct PerformanceFactorReferenceRequest: Swift.Sendable {
+        /// The instance family to use as a baseline reference. Make sure that you specify the correct value for the instance family. The instance family is everything before the period (.) in the instance type name. For example, in the instance c6i.large, the instance family is c6i, not c6. For more information, see [Amazon EC2 instance type naming conventions](https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html) in Amazon EC2 Instance Types. The following instance types are not supported for performance protection.
+        ///
+        /// * c1
+        ///
+        /// * g3| g3s
+        ///
+        /// * hpc7g
+        ///
+        /// * m1| m2
+        ///
+        /// * mac1 | mac2 | mac2-m1ultra | mac2-m2 | mac2-m2pro
+        ///
+        /// * p3dn | p4d | p5
+        ///
+        /// * t1
+        ///
+        /// * u-12tb1 | u-18tb1 | u-24tb1 | u-3tb1 | u-6tb1 | u-9tb1 | u7i-12tb | u7in-16tb | u7in-24tb | u7in-32tb
+        ///
+        ///
+        /// If you performance protection by specifying a supported instance family, the returned instance types will exclude the preceding unsupported instance families. If you specify an unsupported instance family as a value for baseline performance, the API returns an empty response.
+        public var instanceFamily: Swift.String?
+
+        public init(
+            instanceFamily: Swift.String? = nil
+        ) {
+            self.instanceFamily = instanceFamily
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// The CPU performance to consider, using an instance family as the baseline reference.
+    public struct CpuPerformanceFactorRequest: Swift.Sendable {
+        /// Specify an instance family to use as the baseline reference for CPU performance. All instance types that match your specified attributes will be compared against the CPU performance of the referenced instance family, regardless of CPU manufacturer or architecture differences. Currently only one instance family can be specified in the list.
+        public var references: [AutoScalingClientTypes.PerformanceFactorReferenceRequest]?
+
+        public init(
+            references: [AutoScalingClientTypes.PerformanceFactorReferenceRequest]? = nil
+        ) {
+            self.references = references
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// The baseline performance to consider, using an instance family as a baseline reference. The instance family establishes the lowest acceptable level of performance. Auto Scaling uses this baseline to guide instance type selection, but there is no guarantee that the selected instance types will always exceed the baseline for every application. Currently, this parameter only supports CPU performance as a baseline performance factor. For example, specifying c6i uses the CPU performance of the c6i family as the baseline reference.
+    public struct BaselinePerformanceFactorsRequest: Swift.Sendable {
+        /// The CPU performance to consider, using an instance family as the baseline reference.
+        public var cpu: AutoScalingClientTypes.CpuPerformanceFactorRequest?
+
+        public init(
+            cpu: AutoScalingClientTypes.CpuPerformanceFactorRequest? = nil
+        ) {
+            self.cpu = cpu
         }
     }
 }
@@ -1198,6 +1550,7 @@ extension AutoScalingClientTypes {
     public enum CpuManufacturer: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case amazonWebServices
         case amd
+        case apple
         case intel
         case sdkUnknown(Swift.String)
 
@@ -1205,6 +1558,7 @@ extension AutoScalingClientTypes {
             return [
                 .amazonWebServices,
                 .amd,
+                .apple,
                 .intel
             ]
         }
@@ -1218,6 +1572,7 @@ extension AutoScalingClientTypes {
             switch self {
             case .amazonWebServices: return "amazon-web-services"
             case .amd: return "amd"
+            case .apple: return "apple"
             case .intel: return "intel"
             case let .sdkUnknown(s): return s
             }
@@ -1327,8 +1682,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Double? = nil,
             min: Swift.Double? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -1348,8 +1702,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -1358,7 +1711,7 @@ extension AutoScalingClientTypes {
 
 extension AutoScalingClientTypes {
 
-    /// Specifies the minimum and maximum for the NetworkBandwidthGbps object when you specify [InstanceRequirements](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstanceRequirements.html) for an Auto Scaling group. Setting the minimum bandwidth does not guarantee that your instance will achieve the minimum bandwidth. Amazon EC2 will identify instance types that support the specified minimum bandwidth, but the actual bandwidth of your instance might go below the specified minimum at times. For more information, see [Available instance bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html#available-instance-bandwidth) in the Amazon EC2 User Guide for Linux Instances.
+    /// Specifies the minimum and maximum for the NetworkBandwidthGbps object when you specify [InstanceRequirements](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_InstanceRequirements.html) for an Auto Scaling group. Setting the minimum bandwidth does not guarantee that your instance will achieve the minimum bandwidth. Amazon EC2 will identify instance types that support the specified minimum bandwidth, but the actual bandwidth of your instance might go below the specified minimum at times. For more information, see [Available instance bandwidth](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-network-bandwidth.html#available-instance-bandwidth) in the Amazon EC2 User Guide.
     public struct NetworkBandwidthGbpsRequest: Swift.Sendable {
         /// The maximum amount of network bandwidth, in gigabits per second (Gbps).
         public var max: Swift.Double?
@@ -1368,8 +1721,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Double? = nil,
             min: Swift.Double? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -1388,8 +1740,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -1408,8 +1759,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Double? = nil,
             min: Swift.Double? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -1429,8 +1779,7 @@ extension AutoScalingClientTypes {
         public init(
             max: Swift.Int? = nil,
             min: Swift.Int? = nil
-        )
-        {
+        ) {
             self.max = max
             self.min = min
         }
@@ -1446,7 +1795,7 @@ extension AutoScalingClientTypes {
     /// * ExcludedInstanceTypes - The instance types to exclude from the list, even if they match your specified attributes.
     ///
     ///
-    /// You must specify VCpuCount and MemoryMiB. All other attributes are optional. Any unspecified optional attribute is set to its default. For more information, see [Create a mixed instances group using attribute-based instance type selection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html) in the Amazon EC2 Auto Scaling User Guide. For help determining which instance types match your attributes before you apply them to your Auto Scaling group, see [Preview instance types with specified attributes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-attribute-based-instance-type-selection.html#ec2fleet-get-instance-types-from-instance-requirements) in the Amazon EC2 User Guide for Linux Instances.
+    /// You must specify VCpuCount and MemoryMiB. All other attributes are optional. Any unspecified optional attribute is set to its default. For more information, see [Create a mixed instances group using attribute-based instance type selection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html) in the Amazon EC2 Auto Scaling User Guide. For help determining which instance types match your attributes before you apply them to your Auto Scaling group, see [Preview instance types with specified attributes](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-fleet-attribute-based-instance-type-selection.html#ec2fleet-get-instance-types-from-instance-requirements) in the Amazon EC2 User Guide.
     public struct InstanceRequirements: Swift.Sendable {
         /// The minimum and maximum number of accelerators (GPUs, FPGAs, or Amazon Web Services Inferentia chips) for an instance type. To exclude accelerator-enabled instance types, set Max to 0. Default: No minimum or maximum limits
         public var acceleratorCount: AutoScalingClientTypes.AcceleratorCountRequest?
@@ -1499,9 +1848,11 @@ extension AutoScalingClientTypes {
         public var allowedInstanceTypes: [Swift.String]?
         /// Indicates whether bare metal instance types are included, excluded, or required. Default: excluded
         public var bareMetal: AutoScalingClientTypes.BareMetal?
-        /// The minimum and maximum baseline bandwidth performance for an instance type, in Mbps. For more information, see [Amazon EBS–optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide for Linux Instances. Default: No minimum or maximum limits
+        /// The minimum and maximum baseline bandwidth performance for an instance type, in Mbps. For more information, see [Amazon EBS–optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide. Default: No minimum or maximum limits
         public var baselineEbsBandwidthMbps: AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest?
-        /// Indicates whether burstable performance instance types are included, excluded, or required. For more information, see [Burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html) in the Amazon EC2 User Guide for Linux Instances. Default: excluded
+        /// The baseline performance factors for the instance requirements.
+        public var baselinePerformanceFactors: AutoScalingClientTypes.BaselinePerformanceFactorsRequest?
+        /// Indicates whether burstable performance instance types are included, excluded, or required. For more information, see [Burstable performance instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/burstable-performance-instances.html) in the Amazon EC2 User Guide. Default: excluded
         public var burstablePerformance: AutoScalingClientTypes.BurstablePerformance?
         /// Lists which specific CPU manufacturers to include.
         ///
@@ -1511,6 +1862,8 @@ extension AutoScalingClientTypes {
         ///
         /// * For instance types with Amazon Web Services CPUs, specify amazon-web-services.
         ///
+        /// * For instance types with Apple CPUs, specify apple.
+        ///
         ///
         /// Don't confuse the CPU hardware manufacturer with the CPU hardware architecture. Instances will be launched with a compatible CPU architecture based on the Amazon Machine Image (AMI) that you specify in your launch template. Default: Any manufacturer
         public var cpuManufacturers: [AutoScalingClientTypes.CpuManufacturer]?
@@ -1518,14 +1871,14 @@ extension AutoScalingClientTypes {
         public var excludedInstanceTypes: [Swift.String]?
         /// Indicates whether current or previous generation instance types are included.
         ///
-        /// * For current generation instance types, specify current. The current generation includes EC2 instance types currently recommended for use. This typically includes the latest two to three generations in each instance family. For more information, see [Instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) in the Amazon EC2 User Guide for Linux Instances.
+        /// * For current generation instance types, specify current. The current generation includes EC2 instance types currently recommended for use. This typically includes the latest two to three generations in each instance family. For more information, see [Instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) in the Amazon EC2 User Guide.
         ///
         /// * For previous generation instance types, specify previous.
         ///
         ///
         /// Default: Any current or previous generation
         public var instanceGenerations: [AutoScalingClientTypes.InstanceGeneration]?
-        /// Indicates whether instance types with instance store volumes are included, excluded, or required. For more information, see [Amazon EC2 instance store](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html) in the Amazon EC2 User Guide for Linux Instances. Default: included
+        /// Indicates whether instance types with instance store volumes are included, excluded, or required. For more information, see [Amazon EC2 instance store](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/InstanceStorage.html) in the Amazon EC2 User Guide. Default: included
         public var localStorage: AutoScalingClientTypes.LocalStorage?
         /// Indicates the type of local storage that is required.
         ///
@@ -1568,6 +1921,7 @@ extension AutoScalingClientTypes {
             allowedInstanceTypes: [Swift.String]? = nil,
             bareMetal: AutoScalingClientTypes.BareMetal? = nil,
             baselineEbsBandwidthMbps: AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest? = nil,
+            baselinePerformanceFactors: AutoScalingClientTypes.BaselinePerformanceFactorsRequest? = nil,
             burstablePerformance: AutoScalingClientTypes.BurstablePerformance? = nil,
             cpuManufacturers: [AutoScalingClientTypes.CpuManufacturer]? = nil,
             excludedInstanceTypes: [Swift.String]? = nil,
@@ -1584,8 +1938,7 @@ extension AutoScalingClientTypes {
             spotMaxPricePercentageOverLowestPrice: Swift.Int? = nil,
             totalLocalStorageGB: AutoScalingClientTypes.TotalLocalStorageGBRequest? = nil,
             vCpuCount: AutoScalingClientTypes.VCpuCountRequest? = nil
-        )
-        {
+        ) {
             self.acceleratorCount = acceleratorCount
             self.acceleratorManufacturers = acceleratorManufacturers
             self.acceleratorNames = acceleratorNames
@@ -1594,6 +1947,7 @@ extension AutoScalingClientTypes {
             self.allowedInstanceTypes = allowedInstanceTypes
             self.bareMetal = bareMetal
             self.baselineEbsBandwidthMbps = baselineEbsBandwidthMbps
+            self.baselinePerformanceFactors = baselinePerformanceFactors
             self.burstablePerformance = burstablePerformance
             self.cpuManufacturers = cpuManufacturers
             self.excludedInstanceTypes = excludedInstanceTypes
@@ -1625,9 +1979,17 @@ extension AutoScalingClientTypes {
     ///
     /// Specify the instance types that you want, or define your instance requirements instead and let Amazon EC2 Auto Scaling provision the available instance types that meet your requirements. This can provide Amazon EC2 Auto Scaling with a larger selection of instance types to choose from when fulfilling Spot and On-Demand capacities. You can view which instance types are matched before you apply the instance requirements to your Auto Scaling group. After you define your instance requirements, you don't have to keep updating these settings to get new EC2 instance types automatically. Amazon EC2 Auto Scaling uses the instance requirements of the Auto Scaling group to determine whether a new EC2 instance type can be used.
     public struct LaunchTemplateOverrides: Swift.Sendable {
+        /// The ID of the Amazon Machine Image (AMI) to use for instances launched with this override. When using Instance Refresh with ReplaceRootVolume strategy, this specifies the AMI for root volume replacement operations. For ReplaceRootVolume operations:
+        ///
+        /// * All overrides in the MixedInstancesPolicy must specify an ImageId
+        ///
+        /// * The AMI must contain only a single root volume
+        ///
+        /// * Root volume replacement doesn't support multi-volume AMIs
+        public var imageId: Swift.String?
         /// The instance requirements. Amazon EC2 Auto Scaling uses your specified requirements to identify instance types. Then, it uses your On-Demand and Spot allocation strategies to launch instances from these instance types. You can specify up to four separate sets of instance requirements per Auto Scaling group. This is useful for provisioning instances from different Amazon Machine Images (AMIs) in the same Auto Scaling group. To do this, create the AMIs and create a new launch template for each AMI. Then, create a compatible set of instance requirements for each launch template. If you specify InstanceRequirements, you can't specify InstanceType.
         public var instanceRequirements: AutoScalingClientTypes.InstanceRequirements?
-        /// The instance type, such as m3.xlarge. You must specify an instance type that is supported in your requested Region and Availability Zones. For more information, see [Instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) in the Amazon EC2 User Guide for Linux Instances. You can specify up to 40 instance types per Auto Scaling group.
+        /// The instance type, such as m3.xlarge. You must specify an instance type that is supported in your requested Region and Availability Zones. For more information, see [Instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html) in the Amazon EC2 User Guide. You can specify up to 40 instance types per Auto Scaling group.
         public var instanceType: Swift.String?
         /// Provides a launch template for the specified instance type or set of instance requirements. For example, some instance types might require a launch template with a different AMI. If not provided, Amazon EC2 Auto Scaling uses the launch template that's specified in the LaunchTemplate definition. For more information, see [Specifying a different launch template for an instance type](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups-launch-template-overrides.html) in the Amazon EC2 Auto Scaling User Guide. You can specify up to 20 launch templates per Auto Scaling group. The launch templates specified in the overrides and in the LaunchTemplate definition count towards this limit.
         public var launchTemplateSpecification: AutoScalingClientTypes.LaunchTemplateSpecification?
@@ -1635,12 +1997,13 @@ extension AutoScalingClientTypes {
         public var weightedCapacity: Swift.String?
 
         public init(
+            imageId: Swift.String? = nil,
             instanceRequirements: AutoScalingClientTypes.InstanceRequirements? = nil,
             instanceType: Swift.String? = nil,
             launchTemplateSpecification: AutoScalingClientTypes.LaunchTemplateSpecification? = nil,
             weightedCapacity: Swift.String? = nil
-        )
-        {
+        ) {
+            self.imageId = imageId
             self.instanceRequirements = instanceRequirements
             self.instanceType = instanceType
             self.launchTemplateSpecification = launchTemplateSpecification
@@ -1661,8 +2024,7 @@ extension AutoScalingClientTypes {
         public init(
             launchTemplateSpecification: AutoScalingClientTypes.LaunchTemplateSpecification? = nil,
             overrides: [AutoScalingClientTypes.LaunchTemplateOverrides]? = nil
-        )
-        {
+        ) {
             self.launchTemplateSpecification = launchTemplateSpecification
             self.overrides = overrides
         }
@@ -1671,20 +2033,35 @@ extension AutoScalingClientTypes {
 
 extension AutoScalingClientTypes {
 
-    /// Use this structure to launch multiple instance types and On-Demand Instances and Spot Instances within a single Auto Scaling group. A mixed instances policy contains information that Amazon EC2 Auto Scaling can use to launch instances and help optimize your costs. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide.
+    /// Use this structure to launch multiple instance types and configure how capacity is distributed across On-Demand, Spot, and supported Capacity Reservation types within a single Auto Scaling group. A mixed instances policy contains information that Amazon EC2 Auto Scaling can use to launch instances, prioritize capacity types, and help optimize your costs. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide. To learn how to prioritize multiple capacity types, see [Use Distribution Segments to target multiple capacity types](https://docs.aws.amazon.com/autoscaling/ec2/userguide/use-distribution-segments.html) in the Amazon EC2 Auto Scaling User Guide.
     public struct MixedInstancesPolicy: Swift.Sendable {
         /// The instances distribution.
         public var instancesDistribution: AutoScalingClientTypes.InstancesDistribution?
-        /// One or more launch templates and the instance types (overrides) that are used to launch EC2 instances to fulfill On-Demand and Spot capacities.
+        /// One or more launch templates and the instance types (overrides) that are used to launch EC2 instances to fulfill the configured capacities.
         public var launchTemplate: AutoScalingClientTypes.LaunchTemplate?
 
         public init(
             instancesDistribution: AutoScalingClientTypes.InstancesDistribution? = nil,
             launchTemplate: AutoScalingClientTypes.LaunchTemplate? = nil
-        )
-        {
+        ) {
             self.instancesDistribution = instancesDistribution
             self.launchTemplate = launchTemplate
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Describes the entity that manages an Auto Scaling group.
+    public struct Operator: Swift.Sendable {
+        /// The service principal that is authorized to manage the Auto Scaling group. When an operator is specified, only the designated operator service principal can make mutating changes to the Auto Scaling group.
+        /// This member is required.
+        public var principal: Swift.String?
+
+        public init(
+            principal: Swift.String? = nil
+        ) {
+            self.principal = principal
         }
     }
 }
@@ -1711,8 +2088,7 @@ extension AutoScalingClientTypes {
             resourceId: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.propagateAtLaunch = propagateAtLaunch
             self.resourceId = resourceId
@@ -1728,16 +2104,24 @@ public struct CreateAutoScalingGroupInput: Swift.Sendable {
     public var autoScalingGroupName: Swift.String?
     /// The instance capacity distribution across Availability Zones.
     public var availabilityZoneDistribution: AutoScalingClientTypes.AvailabilityZoneDistribution?
+    /// A list of Availability Zone IDs where the Auto Scaling group can launch instances. You cannot specify both AvailabilityZones and AvailabilityZoneIds in the same request.
+    public var availabilityZoneIds: [Swift.String]?
+    /// The policy for Availability Zone impairment.
+    public var availabilityZoneImpairmentPolicy: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy?
     /// A list of Availability Zones where instances in the Auto Scaling group can be created. Used for launching into the default VPC subnet in each Availability Zone when not using the VPCZoneIdentifier property, or for attaching a network interface when an existing network interface ID is specified in a launch template.
     public var availabilityZones: [Swift.String]?
     /// Indicates whether Capacity Rebalancing is enabled. Otherwise, Capacity Rebalancing is disabled. When you turn on Capacity Rebalancing, Amazon EC2 Auto Scaling attempts to launch a Spot Instance whenever Amazon EC2 notifies that a Spot Instance is at an elevated risk of interruption. After launching a new instance, it then terminates an old instance. For more information, see [Use Capacity Rebalancing to handle Amazon EC2 Spot Interruptions](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html) in the in the Amazon EC2 Auto Scaling User Guide.
     public var capacityRebalance: Swift.Bool?
+    /// The capacity reservation specification for the Auto Scaling group.
+    public var capacityReservationSpecification: AutoScalingClientTypes.CapacityReservationSpecification?
     /// Reserved.
     public var context: Swift.String?
     /// Only needed if you use simple scaling policies. The amount of time, in seconds, between one scaling activity ending and another one starting due to simple scaling policies. For more information, see [Scaling cooldowns for Amazon EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html) in the Amazon EC2 Auto Scaling User Guide. Default: 300 seconds
     public var defaultCooldown: Swift.Int?
     /// The amount of time, in seconds, until a new instance is considered to have finished initializing and resource consumption to become stable after it enters the InService state. During an instance refresh, Amazon EC2 Auto Scaling waits for the warm-up period after it replaces an instance before it moves on to replacing the next instance. Amazon EC2 Auto Scaling also waits for the warm-up period before aggregating the metrics for new instances with existing instances in the Amazon CloudWatch metrics that are used for scaling, resulting in more reliable usage data. For more information, see [Set the default instance warmup for an Auto Scaling group](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html) in the Amazon EC2 Auto Scaling User Guide. To manage various warm-up settings at the group level, we recommend that you set the default instance warmup, even if it is set to 0 seconds. To remove a value that you previously set, include the property but specify -1 for the value. However, we strongly recommend keeping the default instance warmup enabled by specifying a value of 0 or other nominal value. Default: None
     public var defaultInstanceWarmup: Swift.Int?
+    /// The deletion protection setting for the Auto Scaling group. This setting helps safeguard your Auto Scaling group and its instances by controlling whether the DeleteAutoScalingGroup operation is allowed. When deletion protection is enabled, users cannot delete the Auto Scaling group according to the specified protection level until the setting is changed back to a less restrictive level. The valid values are none, prevent-force-deletion, and prevent-all-deletion. Default: none For more information, see [ Configure deletion protection for your Amazon EC2 Auto Scaling resources](https://docs.aws.amazon.com/autoscaling/ec2/userguide/resource-deletion-protection.html) in the Amazon EC2 Auto Scaling User Guide.
+    public var deletionProtection: AutoScalingClientTypes.DeletionProtection?
     /// The desired capacity is the initial capacity of the Auto Scaling group at the time of its creation and the capacity it attempts to maintain. It can scale beyond this capacity if you configure auto scaling. This number must be greater than or equal to the minimum size of the group and less than or equal to the maximum size of the group. If you do not specify a desired capacity, the default is the minimum size of the group.
     public var desiredCapacity: Swift.Int?
     /// The unit of measurement for the value specified for desired capacity. Amazon EC2 Auto Scaling supports DesiredCapacityType for attribute-based instance type selection only. For more information, see [Create a mixed instances group using attribute-based instance type selection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html) in the Amazon EC2 Auto Scaling User Guide. By default, Amazon EC2 Auto Scaling specifies units, which translates into number of instances. Valid values: units | vcpu | memory-mib
@@ -1748,6 +2132,8 @@ public struct CreateAutoScalingGroupInput: Swift.Sendable {
     public var healthCheckType: Swift.String?
     /// The ID of the instance used to base the launch configuration on. If specified, Amazon EC2 Auto Scaling uses the configuration values from the specified instance to create a new launch configuration. To get the instance ID, use the Amazon EC2 [DescribeInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstances.html) API operation. For more information, see [Create an Auto Scaling group using parameters from an existing instance](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-asg-from-instance.html) in the Amazon EC2 Auto Scaling User Guide.
     public var instanceId: Swift.String?
+    /// The instance lifecycle policy for the Auto Scaling group. This policy controls instance behavior when an instance transitions through its lifecycle states. Configure retention triggers to specify when instances should move to a Retained state instead of automatic termination. For more information, see [ Control instance retention with instance lifecycle policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-lifecycle-policy.html) in the Amazon EC2 Auto Scaling User Guide. Instances in a Retained state will continue to incur standard EC2 charges until terminated.
+    public var instanceLifecyclePolicy: AutoScalingClientTypes.InstanceLifecyclePolicy?
     /// An instance maintenance policy. For more information, see [Set instance maintenance policy](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-maintenance-policy.html) in the Amazon EC2 Auto Scaling User Guide.
     public var instanceMaintenancePolicy: AutoScalingClientTypes.InstanceMaintenancePolicy?
     /// The name of the launch configuration to use to launch instances. Conditional: You must specify either a launch template (LaunchTemplate or MixedInstancesPolicy) or a launch configuration (LaunchConfigurationName or InstanceId).
@@ -1766,14 +2152,18 @@ public struct CreateAutoScalingGroupInput: Swift.Sendable {
     /// The minimum size of the group.
     /// This member is required.
     public var minSize: Swift.Int?
-    /// The mixed instances policy. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide.
+    /// The mixed instances policy. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide. To learn how to prioritize multiple capacity types, see [Use Distribution Segments to target multiple capacity types](https://docs.aws.amazon.com/autoscaling/ec2/userguide/use-distribution-segments.html) in the Amazon EC2 Auto Scaling User Guide.
     public var mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy?
     /// Indicates whether newly launched instances are protected from termination by Amazon EC2 Auto Scaling when scaling in. For more information about preventing instances from terminating on scale in, see [Use instance scale-in protection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html) in the Amazon EC2 Auto Scaling User Guide.
     public var newInstancesProtectedFromScaleIn: Swift.Bool?
-    /// The name of the placement group into which to launch your instances. For more information, see [Placement groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html) in the Amazon EC2 User Guide for Linux Instances. A cluster placement group is a logical grouping of instances within a single Availability Zone. You cannot specify multiple Availability Zones and a cluster placement group.
+    /// The entity that manages the Auto Scaling group. If you specify this parameter, Amazon EC2 Auto Scaling passes the operator identity to EC2 for instance launches and only allows the designated operator to make changes to the Auto Scaling group. All mutating API calls from non-operator callers are rejected with an AccessDenied exception.
+    public var `operator`: AutoScalingClientTypes.Operator?
+    /// The name of the placement group into which to launch your instances. For more information, see [Placement groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html) in the Amazon EC2 User Guide. A cluster placement group is a logical grouping of instances within a single Availability Zone. You cannot specify multiple Availability Zones and a cluster placement group.
     public var placementGroup: Swift.String?
     /// The Amazon Resource Name (ARN) of the service-linked role that the Auto Scaling group uses to call other Amazon Web Services service on your behalf. By default, Amazon EC2 Auto Scaling uses a service-linked role named AWSServiceRoleForAutoScaling, which it creates if it does not exist. For more information, see [Service-linked roles](https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-service-linked-role.html) in the Amazon EC2 Auto Scaling User Guide.
     public var serviceLinkedRoleARN: Swift.String?
+    /// If you enable zonal shift with cross-zone disabled load balancers, capacity could become imbalanced across Availability Zones. To skip the validation, specify true. For more information, see [Auto Scaling group zonal shift](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-zonal-shift.html) in the Amazon EC2 Auto Scaling User Guide.
+    public var skipZonalShiftValidation: Swift.Bool?
     /// One or more tags. You can tag your Auto Scaling group and propagate the tags to the Amazon EC2 instances it launches. Tags are not propagated to Amazon EBS volumes. To add tags to Amazon EBS volumes, specify the tags in a launch template but use caution. If the launch template specifies an instance tag with a key that is also specified for the Auto Scaling group, Amazon EC2 Auto Scaling overrides the value of that instance tag with the value specified by the Auto Scaling group. For more information, see [Tag Auto Scaling groups and instances](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-tagging.html) in the Amazon EC2 Auto Scaling User Guide.
     public var tags: [AutoScalingClientTypes.Tag]?
     /// The Amazon Resource Names (ARN) of the Elastic Load Balancing target groups to associate with the Auto Scaling group. Instances are registered as targets with the target groups. The target groups receive incoming traffic and route requests to one or more registered targets. For more information, see [Use Elastic Load Balancing to distribute traffic across the instances in your Auto Scaling group](https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-load-balancer.html) in the Amazon EC2 Auto Scaling User Guide.
@@ -1788,16 +2178,21 @@ public struct CreateAutoScalingGroupInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         availabilityZoneDistribution: AutoScalingClientTypes.AvailabilityZoneDistribution? = nil,
+        availabilityZoneIds: [Swift.String]? = nil,
+        availabilityZoneImpairmentPolicy: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy? = nil,
         availabilityZones: [Swift.String]? = nil,
         capacityRebalance: Swift.Bool? = nil,
+        capacityReservationSpecification: AutoScalingClientTypes.CapacityReservationSpecification? = nil,
         context: Swift.String? = nil,
         defaultCooldown: Swift.Int? = nil,
         defaultInstanceWarmup: Swift.Int? = nil,
+        deletionProtection: AutoScalingClientTypes.DeletionProtection? = nil,
         desiredCapacity: Swift.Int? = nil,
         desiredCapacityType: Swift.String? = nil,
         healthCheckGracePeriod: Swift.Int? = nil,
         healthCheckType: Swift.String? = nil,
         instanceId: Swift.String? = nil,
+        instanceLifecyclePolicy: AutoScalingClientTypes.InstanceLifecyclePolicy? = nil,
         instanceMaintenancePolicy: AutoScalingClientTypes.InstanceMaintenancePolicy? = nil,
         launchConfigurationName: Swift.String? = nil,
         launchTemplate: AutoScalingClientTypes.LaunchTemplateSpecification? = nil,
@@ -1808,27 +2203,33 @@ public struct CreateAutoScalingGroupInput: Swift.Sendable {
         minSize: Swift.Int? = nil,
         mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy? = nil,
         newInstancesProtectedFromScaleIn: Swift.Bool? = nil,
+        `operator`: AutoScalingClientTypes.Operator? = nil,
         placementGroup: Swift.String? = nil,
         serviceLinkedRoleARN: Swift.String? = nil,
+        skipZonalShiftValidation: Swift.Bool? = nil,
         tags: [AutoScalingClientTypes.Tag]? = nil,
         targetGroupARNs: [Swift.String]? = nil,
         terminationPolicies: [Swift.String]? = nil,
         trafficSources: [AutoScalingClientTypes.TrafficSourceIdentifier]? = nil,
         vpcZoneIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.availabilityZoneDistribution = availabilityZoneDistribution
+        self.availabilityZoneIds = availabilityZoneIds
+        self.availabilityZoneImpairmentPolicy = availabilityZoneImpairmentPolicy
         self.availabilityZones = availabilityZones
         self.capacityRebalance = capacityRebalance
+        self.capacityReservationSpecification = capacityReservationSpecification
         self.context = context
         self.defaultCooldown = defaultCooldown
         self.defaultInstanceWarmup = defaultInstanceWarmup
+        self.deletionProtection = deletionProtection
         self.desiredCapacity = desiredCapacity
         self.desiredCapacityType = desiredCapacityType
         self.healthCheckGracePeriod = healthCheckGracePeriod
         self.healthCheckType = healthCheckType
         self.instanceId = instanceId
+        self.instanceLifecyclePolicy = instanceLifecyclePolicy
         self.instanceMaintenancePolicy = instanceMaintenancePolicy
         self.launchConfigurationName = launchConfigurationName
         self.launchTemplate = launchTemplate
@@ -1839,8 +2240,10 @@ public struct CreateAutoScalingGroupInput: Swift.Sendable {
         self.minSize = minSize
         self.mixedInstancesPolicy = mixedInstancesPolicy
         self.newInstancesProtectedFromScaleIn = newInstancesProtectedFromScaleIn
+        self.`operator` = `operator`
         self.placementGroup = placementGroup
         self.serviceLinkedRoleARN = serviceLinkedRoleARN
+        self.skipZonalShiftValidation = skipZonalShiftValidation
         self.tags = tags
         self.targetGroupARNs = targetGroupARNs
         self.terminationPolicies = terminationPolicies
@@ -1894,8 +2297,7 @@ extension AutoScalingClientTypes {
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: Swift.String? = nil
-        )
-        {
+        ) {
             self.deleteOnTermination = deleteOnTermination
             self.encrypted = encrypted
             self.iops = iops
@@ -1911,7 +2313,7 @@ extension AutoScalingClientTypes {
 
     /// Describes a block device mapping.
     public struct BlockDeviceMapping: Swift.Sendable {
-        /// The device name assigned to the volume (for example, /dev/sdh or xvdh). For more information, see [Device naming on Linux instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/device_naming.html) in the Amazon EC2 User Guide for Linux Instances. To define a block device mapping, set the device name and exactly one of the following properties: Ebs, NoDevice, or VirtualName.
+        /// The device name assigned to the volume (for example, /dev/sdh or xvdh). For more information, see [Device naming on Linux instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/device_naming.html) in the Amazon EC2 User Guide. To define a block device mapping, set the device name and exactly one of the following properties: Ebs, NoDevice, or VirtualName.
         /// This member is required.
         public var deviceName: Swift.String?
         /// Information to attach an EBS volume to an instance at launch.
@@ -1926,8 +2328,7 @@ extension AutoScalingClientTypes {
             ebs: AutoScalingClientTypes.Ebs? = nil,
             noDevice: Swift.Bool? = nil,
             virtualName: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceName = deviceName
             self.ebs = ebs
             self.noDevice = noDevice
@@ -1945,8 +2346,7 @@ extension AutoScalingClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -2025,8 +2425,7 @@ extension AutoScalingClientTypes {
             httpEndpoint: AutoScalingClientTypes.InstanceMetadataEndpointState? = nil,
             httpPutResponseHopLimit: Swift.Int? = nil,
             httpTokens: AutoScalingClientTypes.InstanceMetadataHttpTokensState? = nil
-        )
-        {
+        ) {
             self.httpEndpoint = httpEndpoint
             self.httpPutResponseHopLimit = httpPutResponseHopLimit
             self.httpTokens = httpTokens
@@ -2037,27 +2436,27 @@ extension AutoScalingClientTypes {
 public struct CreateLaunchConfigurationInput: Swift.Sendable {
     /// Specifies whether to assign a public IPv4 address to the group's instances. If the instance is launched into a default subnet, the default is to assign a public IPv4 address, unless you disabled the option to assign a public IPv4 address on the subnet. If the instance is launched into a nondefault subnet, the default is not to assign a public IPv4 address, unless you enabled the option to assign a public IPv4 address on the subnet. If you specify true, each instance in the Auto Scaling group receives a unique public IPv4 address. For more information, see [Provide network connectivity for your Auto Scaling instances using Amazon VPC](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-in-vpc.html) in the Amazon EC2 Auto Scaling User Guide. If you specify this property, you must specify at least one subnet for VPCZoneIdentifier when you create your group.
     public var associatePublicIpAddress: Swift.Bool?
-    /// The block device mapping entries that define the block devices to attach to the instances at launch. By default, the block devices specified in the block device mapping for the AMI are used. For more information, see [Block device mappings](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html) in the Amazon EC2 User Guide for Linux Instances.
+    /// The block device mapping entries that define the block devices to attach to the instances at launch. By default, the block devices specified in the block device mapping for the AMI are used. For more information, see [Block device mappings](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html) in the Amazon EC2 User Guide.
     public var blockDeviceMappings: [AutoScalingClientTypes.BlockDeviceMapping]?
     /// Available for backward compatibility.
     public var classicLinkVPCId: Swift.String?
     /// Available for backward compatibility.
     public var classicLinkVPCSecurityGroups: [Swift.String]?
-    /// Specifies whether the launch configuration is optimized for EBS I/O (true) or not (false). The optimization provides dedicated throughput to Amazon EBS and an optimized configuration stack to provide optimal I/O performance. This optimization is not available with all instance types. Additional fees are incurred when you enable EBS optimization for an instance type that is not EBS-optimized by default. For more information, see [Amazon EBS-optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide for Linux Instances. The default value is false.
+    /// Specifies whether the launch configuration is optimized for EBS I/O (true) or not (false). The optimization provides dedicated throughput to Amazon EBS and an optimized configuration stack to provide optimal I/O performance. This optimization is not available with all instance types. Additional fees are incurred when you enable EBS optimization for an instance type that is not EBS-optimized by default. For more information, see [Amazon EBS-optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide. The default value is false.
     public var ebsOptimized: Swift.Bool?
     /// The name or the Amazon Resource Name (ARN) of the instance profile associated with the IAM role for the instance. The instance profile contains the IAM role. For more information, see [IAM role for applications that run on Amazon EC2 instances](https://docs.aws.amazon.com/autoscaling/ec2/userguide/us-iam-role.html) in the Amazon EC2 Auto Scaling User Guide.
     public var iamInstanceProfile: Swift.String?
-    /// The ID of the Amazon Machine Image (AMI) that was assigned during registration. For more information, see [Find a Linux AMI](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/finding-an-ami.html) in the Amazon EC2 User Guide for Linux Instances. If you specify InstanceId, an ImageId is not required.
+    /// The ID of the Amazon Machine Image (AMI) that was assigned during registration. For more information, see [Find a Linux AMI](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/finding-an-ami.html) in the Amazon EC2 User Guide. If you specify InstanceId, an ImageId is not required.
     public var imageId: Swift.String?
     /// The ID of the instance to use to create the launch configuration. The new launch configuration derives attributes from the instance, except for the block device mapping. To create a launch configuration with a block device mapping or override any other instance attributes, specify them as part of the same request. For more information, see [Create a launch configuration](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-launch-config.html) in the Amazon EC2 Auto Scaling User Guide.
     public var instanceId: Swift.String?
     /// Controls whether instances in this group are launched with detailed (true) or basic (false) monitoring. The default value is true (enabled). When detailed monitoring is enabled, Amazon CloudWatch generates metrics every minute and your account is charged a fee. When you disable detailed monitoring, CloudWatch generates metrics every 5 minutes. For more information, see [Configure monitoring for Auto Scaling instances](https://docs.aws.amazon.com/autoscaling/latest/userguide/enable-as-instance-metrics.html) in the Amazon EC2 Auto Scaling User Guide.
     public var instanceMonitoring: AutoScalingClientTypes.InstanceMonitoring?
-    /// Specifies the instance type of the EC2 instance. For information about available instance types, see [Available instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#AvailableInstanceTypes) in the Amazon EC2 User Guide for Linux Instances. If you specify InstanceId, an InstanceType is not required.
+    /// Specifies the instance type of the EC2 instance. For information about available instance types, see [Available instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#AvailableInstanceTypes) in the Amazon EC2 User Guide. If you specify InstanceId, an InstanceType is not required.
     public var instanceType: Swift.String?
-    /// The ID of the kernel associated with the AMI. We recommend that you use PV-GRUB instead of kernels and RAM disks. For more information, see [User provided kernels](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/UserProvidedKernels.html) in the Amazon EC2 User Guide for Linux Instances.
+    /// The ID of the kernel associated with the AMI. We recommend that you use PV-GRUB instead of kernels and RAM disks. For more information, see [User provided kernels](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/UserProvidedKernels.html) in the Amazon EC2 User Guide.
     public var kernelId: Swift.String?
-    /// The name of the key pair. For more information, see [Amazon EC2 key pairs and Amazon EC2 instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) in the Amazon EC2 User Guide for Linux Instances.
+    /// The name of the key pair. For more information, see [Amazon EC2 key pairs and Amazon EC2 instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) in the Amazon EC2 User Guide.
     public var keyName: Swift.String?
     /// The name of the launch configuration. This name must be unique per Region per account.
     /// This member is required.
@@ -2066,7 +2465,7 @@ public struct CreateLaunchConfigurationInput: Swift.Sendable {
     public var metadataOptions: AutoScalingClientTypes.InstanceMetadataOptions?
     /// The tenancy of the instance, either default or dedicated. An instance with dedicated tenancy runs on isolated, single-tenant hardware and can only be launched into a VPC. To launch dedicated instances into a shared tenancy VPC (a VPC with the instance placement tenancy attribute set to default), you must set the value of this property to dedicated. If you specify PlacementTenancy, you must specify at least one subnet for VPCZoneIdentifier when you create your group. Valid values: default | dedicated
     public var placementTenancy: Swift.String?
-    /// The ID of the RAM disk to select. We recommend that you use PV-GRUB instead of kernels and RAM disks. For more information, see [User provided kernels](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/UserProvidedKernels.html) in the Amazon EC2 User Guide for Linux Instances.
+    /// The ID of the RAM disk to select. We recommend that you use PV-GRUB instead of kernels and RAM disks. For more information, see [User provided kernels](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/UserProvidedKernels.html) in the Amazon EC2 User Guide.
     public var ramdiskId: Swift.String?
     /// A list that contains the security group IDs to assign to the instances in the Auto Scaling group. For more information, see [Control traffic to your Amazon Web Services resources using security groups](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-security-groups.html) in the Amazon Virtual Private Cloud User Guide.
     public var securityGroups: [Swift.String]?
@@ -2095,8 +2494,7 @@ public struct CreateLaunchConfigurationInput: Swift.Sendable {
         securityGroups: [Swift.String]? = nil,
         spotPrice: Swift.String? = nil,
         userData: Swift.String? = nil
-    )
-    {
+    ) {
         self.associatePublicIpAddress = associatePublicIpAddress
         self.blockDeviceMappings = blockDeviceMappings
         self.classicLinkVPCId = classicLinkVPCId
@@ -2120,9 +2518,9 @@ public struct CreateLaunchConfigurationInput: Swift.Sendable {
 }
 
 /// The operation can't be performed because the resource is in use.
-public struct ResourceInUseFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceInUseFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2132,14 +2530,13 @@ public struct ResourceInUseFault: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2151,16 +2548,15 @@ public struct CreateOrUpdateTagsInput: Swift.Sendable {
 
     public init(
         tags: [AutoScalingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 /// The operation can't be performed because there are scaling activities in progress.
-public struct ScalingActivityInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ScalingActivityInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2170,14 +2566,13 @@ public struct ScalingActivityInProgressFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2192,8 +2587,7 @@ public struct DeleteAutoScalingGroupInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         forceDelete: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.forceDelete = forceDelete
     }
@@ -2206,8 +2600,7 @@ public struct DeleteLaunchConfigurationInput: Swift.Sendable {
 
     public init(
         launchConfigurationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.launchConfigurationName = launchConfigurationName
     }
 }
@@ -2223,8 +2616,7 @@ public struct DeleteLifecycleHookInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         lifecycleHookName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.lifecycleHookName = lifecycleHookName
     }
@@ -2246,8 +2638,7 @@ public struct DeleteNotificationConfigurationInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         topicARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.topicARN = topicARN
     }
@@ -2263,8 +2654,7 @@ public struct DeletePolicyInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.policyName = policyName
     }
@@ -2281,8 +2671,7 @@ public struct DeleteScheduledActionInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         scheduledActionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.scheduledActionName = scheduledActionName
     }
@@ -2295,8 +2684,7 @@ public struct DeleteTagsInput: Swift.Sendable {
 
     public init(
         tags: [AutoScalingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2311,8 +2699,7 @@ public struct DeleteWarmPoolInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         forceDelete: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.forceDelete = forceDelete
     }
@@ -2338,8 +2725,7 @@ public struct DescribeAccountLimitsOutput: Swift.Sendable {
         maxNumberOfLaunchConfigurations: Swift.Int? = nil,
         numberOfAutoScalingGroups: Swift.Int? = nil,
         numberOfLaunchConfigurations: Swift.Int? = nil
-    )
-    {
+    ) {
         self.maxNumberOfAutoScalingGroups = maxNumberOfAutoScalingGroups
         self.maxNumberOfLaunchConfigurations = maxNumberOfLaunchConfigurations
         self.numberOfAutoScalingGroups = numberOfAutoScalingGroups
@@ -2353,16 +2739,15 @@ public struct DescribeAdjustmentTypesOutput: Swift.Sendable {
 
     public init(
         adjustmentTypes: [AutoScalingClientTypes.AdjustmentType]? = nil
-    )
-    {
+    ) {
         self.adjustmentTypes = adjustmentTypes
     }
 }
 
 /// The NextToken value is not valid.
-public struct InvalidNextToken: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNextToken: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2372,14 +2757,13 @@ public struct InvalidNextToken: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2388,7 +2772,7 @@ extension AutoScalingClientTypes {
 
     /// Describes a filter that is used to return a more specific list of results from a describe operation. If you specify multiple filters, the filters are automatically logically joined with an AND, and the request returns only the results that match all of the specified filters. For more information, see [Tag Auto Scaling groups and instances](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-tagging.html) in the Amazon EC2 Auto Scaling User Guide.
     public struct Filter: Swift.Sendable {
-        /// The name of the filter. The valid values for Name depend on which API operation you're using with the filter ([DescribeAutoScalingGroups](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DescribeAutoScalingGroups.html) or [DescribeTags](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DescribeTags.html)). DescribeAutoScalingGroups Valid values for Name include the following:
+        /// The name of the filter. The valid values for Name depend on which API operation you're using with the filter. [DescribeAutoScalingGroups](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DescribeAutoScalingGroups.html) Valid values for Name include the following:
         ///
         /// * tag-key - Accepts tag keys. The results only include information about the Auto Scaling groups associated with these tag keys.
         ///
@@ -2397,7 +2781,7 @@ extension AutoScalingClientTypes {
         /// * tag: - Accepts the key/value combination of the tag. Use the tag key in the filter name and the tag value as the filter value. The results only include information about the Auto Scaling groups associated with the specified key/value combination.
         ///
         ///
-        /// DescribeTags Valid values for Name include the following:
+        /// [DescribeTags](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DescribeTags.html) Valid values for Name include the following:
         ///
         /// * auto-scaling-group - Accepts the names of Auto Scaling groups. The results only include information about the tags associated with these Auto Scaling groups.
         ///
@@ -2406,15 +2790,30 @@ extension AutoScalingClientTypes {
         /// * value - Accepts tag values. The results only include information about the tags associated with these tag values.
         ///
         /// * propagate-at-launch - Accepts a Boolean value, which specifies whether tags propagate to instances at launch. The results only include information about the tags associated with the specified Boolean value.
+        ///
+        ///
+        /// [DescribeScalingActivities](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DescribeScalingActivities.html) Valid values for Name include the following:
+        ///
+        /// * StartTimeLowerBound - The earliest scaling activities to return based on the activity start time. Scaling activities with a start time earlier than this value are not included in the results. Only activities started within the last six weeks can be returned regardless of the value specified.
+        ///
+        /// * StartTimeUpperBound - The latest scaling activities to return based on the activity start time. Scaling activities with a start time later than this value are not included in the results. Only activities started within the last six weeks can be returned regardless of the value specified.
+        ///
+        /// * Status - The StatusCode value of the scaling activity. This filter can only be used in combination with the AutoScalingGroupName parameter. For valid StatusCode values, see [Activity](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_Activity.html) in the Amazon EC2 Auto Scaling API Reference.
+        ///
+        ///
+        /// StartTimeLowerBound and StartTimeUpperBound accept ISO 8601 formatted timestamps. Timestamps without a timezone offset are assumed to be UTC.
+        ///
+        /// * 2000-01-18T08:15:00Z
+        ///
+        /// * 2000-01-18T16:15:00+08:00
         public var name: Swift.String?
-        /// One or more filter values. Filter values are case-sensitive. If you specify multiple values for a filter, the values are automatically logically joined with an OR, and the request returns all results that match any of the specified values. For example, specify "tag:environment" for the filter name and "production,development" for the filter values to find Auto Scaling groups with the tag "environment=production" or "environment=development".
+        /// One or more filter values. Filter values are case-sensitive. If you specify multiple values for a filter, the values are automatically logically joined with an OR, and the request returns all results that match any of the specified values. DescribeAutoScalingGroups example: Specify "tag:environment" for the filter name and "production,development" for the filter values to find Auto Scaling groups with the tag "environment=production" or "environment=development". DescribeScalingActivities example: Specify "Status" for the filter name and "Successful,Failed" for the filter values to find scaling activities with a status of either "Successful" or "Failed".
         public var values: [Swift.String]?
 
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -2426,6 +2825,8 @@ public struct DescribeAutoScalingGroupsInput: Swift.Sendable {
     public var autoScalingGroupNames: [Swift.String]?
     /// One or more filters to limit the results based on specific tags.
     public var filters: [AutoScalingClientTypes.Filter]?
+    /// Specifies whether to include information about Amazon EC2 instances in the response. When set to true (default), the response includes instance details.
+    public var includeInstances: Swift.Bool?
     /// The maximum number of items to return with this call. The default value is 50 and the maximum value is 100.
     public var maxRecords: Swift.Int?
     /// The token for the next set of items to return. (You received this token from a previous call.)
@@ -2434,12 +2835,13 @@ public struct DescribeAutoScalingGroupsInput: Swift.Sendable {
     public init(
         autoScalingGroupNames: [Swift.String]? = nil,
         filters: [AutoScalingClientTypes.Filter]? = nil,
+        includeInstances: Swift.Bool? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupNames = autoScalingGroupNames
         self.filters = filters
+        self.includeInstances = includeInstances
         self.maxRecords = maxRecords
         self.nextToken = nextToken
     }
@@ -2500,8 +2902,7 @@ extension AutoScalingClientTypes {
         public init(
             granularity: Swift.String? = nil,
             metric: Swift.String? = nil
-        )
-        {
+        ) {
             self.granularity = granularity
             self.metric = metric
         }
@@ -2519,20 +2920,27 @@ extension AutoScalingClientTypes {
         case pendingProceed
         case pendingWait
         case quarantined
+        case replacingRootVolume
+        case replacingRootVolumeProceed
+        case replacingRootVolumeWait
+        case rootVolumeReplaced
         case standby
         case terminated
         case terminating
         case terminatingProceed
+        case terminatingRetained
         case terminatingWait
         case warmedHibernated
         case warmedPending
         case warmedPendingProceed
+        case warmedPendingRetained
         case warmedPendingWait
         case warmedRunning
         case warmedStopped
         case warmedTerminated
         case warmedTerminating
         case warmedTerminatingProceed
+        case warmedTerminatingRetained
         case warmedTerminatingWait
         case sdkUnknown(Swift.String)
 
@@ -2546,20 +2954,27 @@ extension AutoScalingClientTypes {
                 .pendingProceed,
                 .pendingWait,
                 .quarantined,
+                .replacingRootVolume,
+                .replacingRootVolumeProceed,
+                .replacingRootVolumeWait,
+                .rootVolumeReplaced,
                 .standby,
                 .terminated,
                 .terminating,
                 .terminatingProceed,
+                .terminatingRetained,
                 .terminatingWait,
                 .warmedHibernated,
                 .warmedPending,
                 .warmedPendingProceed,
+                .warmedPendingRetained,
                 .warmedPendingWait,
                 .warmedRunning,
                 .warmedStopped,
                 .warmedTerminated,
                 .warmedTerminating,
                 .warmedTerminatingProceed,
+                .warmedTerminatingRetained,
                 .warmedTerminatingWait
             ]
         }
@@ -2579,20 +2994,27 @@ extension AutoScalingClientTypes {
             case .pendingProceed: return "Pending:Proceed"
             case .pendingWait: return "Pending:Wait"
             case .quarantined: return "Quarantined"
+            case .replacingRootVolume: return "ReplacingRootVolume"
+            case .replacingRootVolumeProceed: return "ReplacingRootVolume:Proceed"
+            case .replacingRootVolumeWait: return "ReplacingRootVolume:Wait"
+            case .rootVolumeReplaced: return "RootVolumeReplaced"
             case .standby: return "Standby"
             case .terminated: return "Terminated"
             case .terminating: return "Terminating"
             case .terminatingProceed: return "Terminating:Proceed"
+            case .terminatingRetained: return "Terminating:Retained"
             case .terminatingWait: return "Terminating:Wait"
             case .warmedHibernated: return "Warmed:Hibernated"
             case .warmedPending: return "Warmed:Pending"
             case .warmedPendingProceed: return "Warmed:Pending:Proceed"
+            case .warmedPendingRetained: return "Warmed:Pending:Retained"
             case .warmedPendingWait: return "Warmed:Pending:Wait"
             case .warmedRunning: return "Warmed:Running"
             case .warmedStopped: return "Warmed:Stopped"
             case .warmedTerminated: return "Warmed:Terminated"
             case .warmedTerminating: return "Warmed:Terminating"
             case .warmedTerminatingProceed: return "Warmed:Terminating:Proceed"
+            case .warmedTerminatingRetained: return "Warmed:Terminating:Retained"
             case .warmedTerminatingWait: return "Warmed:Terminating:Wait"
             case let .sdkUnknown(s): return s
             }
@@ -2607,9 +3029,24 @@ extension AutoScalingClientTypes {
         /// The Availability Zone in which the instance is running.
         /// This member is required.
         public var availabilityZone: Swift.String?
+        /// The Availability Zone ID where the instance was launched.
+        public var availabilityZoneId: Swift.String?
         /// The last reported health status of the instance. Healthy means that the instance is healthy and should remain in service. Unhealthy means that the instance is unhealthy and that Amazon EC2 Auto Scaling should terminate and replace it.
         /// This member is required.
         public var healthStatus: Swift.String?
+        /// The ID of the Amazon Machine Image (AMI) used for the instance's current root volume. This value reflects the most recent AMI applied to the instance, including updates made through root volume replacement operations. This field appears for:
+        ///
+        /// * Instances with root volume replacements through Instance Refresh
+        ///
+        /// * Instances launched with AMI overrides
+        ///
+        ///
+        /// This field won't appear for:
+        ///
+        /// * Existing instances launched from Launch Templates without overrides
+        ///
+        /// * Existing instances that didn’t have their root volume replaced through Instance Refresh
+        public var imageId: Swift.String?
         /// The ID of the instance.
         /// This member is required.
         public var instanceId: Swift.String?
@@ -2630,7 +3067,9 @@ extension AutoScalingClientTypes {
 
         public init(
             availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
             healthStatus: Swift.String? = nil,
+            imageId: Swift.String? = nil,
             instanceId: Swift.String? = nil,
             instanceType: Swift.String? = nil,
             launchConfigurationName: Swift.String? = nil,
@@ -2638,10 +3077,11 @@ extension AutoScalingClientTypes {
             lifecycleState: AutoScalingClientTypes.LifecycleState? = nil,
             protectedFromScaleIn: Swift.Bool? = nil,
             weightedCapacity: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
             self.healthStatus = healthStatus
+            self.imageId = imageId
             self.instanceId = instanceId
             self.instanceType = instanceType
             self.launchConfigurationName = launchConfigurationName
@@ -2665,8 +3105,7 @@ extension AutoScalingClientTypes {
         public init(
             processName: Swift.String? = nil,
             suspensionReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.processName = processName
             self.suspensionReason = suspensionReason
         }
@@ -2694,8 +3133,7 @@ extension AutoScalingClientTypes {
             resourceId: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.propagateAtLaunch = propagateAtLaunch
             self.resourceId = resourceId
@@ -2714,8 +3152,7 @@ extension AutoScalingClientTypes {
 
         public init(
             reuseOnScaleIn: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.reuseOnScaleIn = reuseOnScaleIn
         }
     }
@@ -2800,8 +3237,7 @@ extension AutoScalingClientTypes {
             minSize: Swift.Int? = nil,
             poolState: AutoScalingClientTypes.WarmPoolState? = nil,
             status: AutoScalingClientTypes.WarmPoolStatus? = nil
-        )
-        {
+        ) {
             self.instanceReusePolicy = instanceReusePolicy
             self.maxGroupPreparedCapacity = maxGroupPreparedCapacity
             self.minSize = minSize
@@ -2820,76 +3256,88 @@ extension AutoScalingClientTypes {
         /// The name of the Auto Scaling group.
         /// This member is required.
         public var autoScalingGroupName: Swift.String?
-        /// The instance capacity distribution across Availability Zones.
+        /// The EC2 instance capacity distribution across Availability Zones for the Auto Scaling group.
         public var availabilityZoneDistribution: AutoScalingClientTypes.AvailabilityZoneDistribution?
-        /// One or more Availability Zones for the group.
+        /// The Availability Zone IDs where the Auto Scaling group can launch instances.
+        public var availabilityZoneIds: [Swift.String]?
+        /// The Availability Zone impairment policy for the Auto Scaling group.
+        public var availabilityZoneImpairmentPolicy: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy?
+        /// One or more Availability Zones for the Auto Scaling group.
         /// This member is required.
         public var availabilityZones: [Swift.String]?
         /// Indicates whether Capacity Rebalancing is enabled.
         public var capacityRebalance: Swift.Bool?
+        /// The capacity reservation specification for the Auto Scaling group.
+        public var capacityReservationSpecification: AutoScalingClientTypes.CapacityReservationSpecification?
         /// Reserved.
         public var context: Swift.String?
-        /// The date and time the group was created.
+        /// The date and time the Auto Scaling group was created.
         /// This member is required.
         public var createdTime: Foundation.Date?
-        /// The duration of the default cooldown period, in seconds.
+        /// The duration of the default cooldown period, in seconds, for the Auto Scaling group.
         /// This member is required.
         public var defaultCooldown: Swift.Int?
-        /// The duration of the default instance warmup, in seconds.
+        /// The duration of the default EC2 instance warmup time, in seconds, for the Auto Scaling group.
         public var defaultInstanceWarmup: Swift.Int?
-        /// The desired size of the group.
+        /// The deletion protection setting for the Auto Scaling group.
+        public var deletionProtection: AutoScalingClientTypes.DeletionProtection?
+        /// The desired size of the Auto Scaling group.
         /// This member is required.
         public var desiredCapacity: Swift.Int?
         /// The unit of measurement for the value specified for desired capacity. Amazon EC2 Auto Scaling supports DesiredCapacityType for attribute-based instance type selection only.
         public var desiredCapacityType: Swift.String?
-        /// The metrics enabled for the group.
+        /// The metrics enabled for the Auto Scaling group.
         public var enabledMetrics: [AutoScalingClientTypes.EnabledMetric]?
-        /// The duration of the health check grace period, in seconds.
+        /// The duration of the health check grace period, in seconds, for the Auto Scaling group.
         public var healthCheckGracePeriod: Swift.Int?
-        /// A comma-separated value string of one or more health check types.
+        /// One or more comma-separated health check types for the Auto Scaling group.
         /// This member is required.
         public var healthCheckType: Swift.String?
+        /// The instance lifecycle policy for the Auto Scaling group.
+        public var instanceLifecyclePolicy: AutoScalingClientTypes.InstanceLifecyclePolicy?
         /// An instance maintenance policy.
         public var instanceMaintenancePolicy: AutoScalingClientTypes.InstanceMaintenancePolicy?
-        /// The EC2 instances associated with the group.
+        /// The EC2 instances associated with the Auto Scaling group.
         public var instances: [AutoScalingClientTypes.Instance]?
-        /// The name of the associated launch configuration.
+        /// The name of the associated launch configuration for the Auto Scaling group.
         public var launchConfigurationName: Swift.String?
-        /// The launch template for the group.
+        /// The launch template for the Auto Scaling group.
         public var launchTemplate: AutoScalingClientTypes.LaunchTemplateSpecification?
         /// One or more load balancers associated with the group.
         public var loadBalancerNames: [Swift.String]?
-        /// The maximum amount of time, in seconds, that an instance can be in service. Valid Range: Minimum value of 0.
+        /// The maximum amount of time, in seconds, that an EC2 instance can be in service for the Auto Scaling group.
         public var maxInstanceLifetime: Swift.Int?
-        /// The maximum size of the group.
+        /// The maximum size of the Auto Scaling group.
         /// This member is required.
         public var maxSize: Swift.Int?
-        /// The minimum size of the group.
+        /// The minimum size of the Auto Scaling group.
         /// This member is required.
         public var minSize: Swift.Int?
         /// The mixed instances policy for the group.
         public var mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy?
-        /// Indicates whether newly launched instances are protected from termination by Amazon EC2 Auto Scaling when scaling in.
+        /// Indicates whether newly launched EC2 instances are protected from termination when scaling in for the Auto Scaling group. For more information about preventing instances from terminating on scale in, see [Use instance scale-in protection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html) in the Amazon EC2 Auto Scaling User Guide.
         public var newInstancesProtectedFromScaleIn: Swift.Bool?
-        /// The name of the placement group into which to launch your instances, if any.
+        /// The entity that manages the Auto Scaling group, if applicable. When set, only the designated operator can make changes to the group configuration.
+        public var `operator`: AutoScalingClientTypes.Operator?
+        /// The name of the placement group into which to launch EC2 instances for the Auto Scaling group.
         public var placementGroup: Swift.String?
         /// The predicted capacity of the group when it has a predictive scaling policy.
         public var predictedCapacity: Swift.Int?
         /// The Amazon Resource Name (ARN) of the service-linked role that the Auto Scaling group uses to call other Amazon Web Services on your behalf.
         public var serviceLinkedRoleARN: Swift.String?
-        /// The current state of the group when the [DeleteAutoScalingGroup](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DeleteAutoScalingGroup.html) operation is in progress.
+        /// The current state of the Auto Scaling group when the [DeleteAutoScalingGroup](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_DeleteAutoScalingGroup.html) operation is in progress.
         public var status: Swift.String?
-        /// The suspended processes associated with the group.
+        /// The suspended processes associated with the Auto Scaling group.
         public var suspendedProcesses: [AutoScalingClientTypes.SuspendedProcess]?
-        /// The tags for the group.
+        /// The tags for the Auto Scaling group.
         public var tags: [AutoScalingClientTypes.TagDescription]?
         /// The Amazon Resource Names (ARN) of the target groups for your load balancer.
         public var targetGroupARNs: [Swift.String]?
-        /// The termination policies for the group.
+        /// The termination policies for the Auto Scaling group.
         public var terminationPolicies: [Swift.String]?
         /// The traffic sources associated with this Auto Scaling group.
         public var trafficSources: [AutoScalingClientTypes.TrafficSourceIdentifier]?
-        /// One or more subnet IDs, if applicable, separated by commas.
+        /// One or more comma-separated subnet IDs for the Auto Scaling group.
         public var vpcZoneIdentifier: Swift.String?
         /// The warm pool for the group.
         public var warmPoolConfiguration: AutoScalingClientTypes.WarmPoolConfiguration?
@@ -2900,17 +3348,22 @@ extension AutoScalingClientTypes {
             autoScalingGroupARN: Swift.String? = nil,
             autoScalingGroupName: Swift.String? = nil,
             availabilityZoneDistribution: AutoScalingClientTypes.AvailabilityZoneDistribution? = nil,
+            availabilityZoneIds: [Swift.String]? = nil,
+            availabilityZoneImpairmentPolicy: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy? = nil,
             availabilityZones: [Swift.String]? = nil,
             capacityRebalance: Swift.Bool? = nil,
+            capacityReservationSpecification: AutoScalingClientTypes.CapacityReservationSpecification? = nil,
             context: Swift.String? = nil,
             createdTime: Foundation.Date? = nil,
             defaultCooldown: Swift.Int? = nil,
             defaultInstanceWarmup: Swift.Int? = nil,
+            deletionProtection: AutoScalingClientTypes.DeletionProtection? = nil,
             desiredCapacity: Swift.Int? = nil,
             desiredCapacityType: Swift.String? = nil,
             enabledMetrics: [AutoScalingClientTypes.EnabledMetric]? = nil,
             healthCheckGracePeriod: Swift.Int? = nil,
             healthCheckType: Swift.String? = nil,
+            instanceLifecyclePolicy: AutoScalingClientTypes.InstanceLifecyclePolicy? = nil,
             instanceMaintenancePolicy: AutoScalingClientTypes.InstanceMaintenancePolicy? = nil,
             instances: [AutoScalingClientTypes.Instance]? = nil,
             launchConfigurationName: Swift.String? = nil,
@@ -2921,6 +3374,7 @@ extension AutoScalingClientTypes {
             minSize: Swift.Int? = nil,
             mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy? = nil,
             newInstancesProtectedFromScaleIn: Swift.Bool? = nil,
+            `operator`: AutoScalingClientTypes.Operator? = nil,
             placementGroup: Swift.String? = nil,
             predictedCapacity: Swift.Int? = nil,
             serviceLinkedRoleARN: Swift.String? = nil,
@@ -2933,22 +3387,26 @@ extension AutoScalingClientTypes {
             vpcZoneIdentifier: Swift.String? = nil,
             warmPoolConfiguration: AutoScalingClientTypes.WarmPoolConfiguration? = nil,
             warmPoolSize: Swift.Int? = nil
-        )
-        {
+        ) {
             self.autoScalingGroupARN = autoScalingGroupARN
             self.autoScalingGroupName = autoScalingGroupName
             self.availabilityZoneDistribution = availabilityZoneDistribution
+            self.availabilityZoneIds = availabilityZoneIds
+            self.availabilityZoneImpairmentPolicy = availabilityZoneImpairmentPolicy
             self.availabilityZones = availabilityZones
             self.capacityRebalance = capacityRebalance
+            self.capacityReservationSpecification = capacityReservationSpecification
             self.context = context
             self.createdTime = createdTime
             self.defaultCooldown = defaultCooldown
             self.defaultInstanceWarmup = defaultInstanceWarmup
+            self.deletionProtection = deletionProtection
             self.desiredCapacity = desiredCapacity
             self.desiredCapacityType = desiredCapacityType
             self.enabledMetrics = enabledMetrics
             self.healthCheckGracePeriod = healthCheckGracePeriod
             self.healthCheckType = healthCheckType
+            self.instanceLifecyclePolicy = instanceLifecyclePolicy
             self.instanceMaintenancePolicy = instanceMaintenancePolicy
             self.instances = instances
             self.launchConfigurationName = launchConfigurationName
@@ -2959,6 +3417,7 @@ extension AutoScalingClientTypes {
             self.minSize = minSize
             self.mixedInstancesPolicy = mixedInstancesPolicy
             self.newInstancesProtectedFromScaleIn = newInstancesProtectedFromScaleIn
+            self.`operator` = `operator`
             self.placementGroup = placementGroup
             self.predictedCapacity = predictedCapacity
             self.serviceLinkedRoleARN = serviceLinkedRoleARN
@@ -2985,8 +3444,7 @@ public struct DescribeAutoScalingGroupsOutput: Swift.Sendable {
     public init(
         autoScalingGroups: [AutoScalingClientTypes.AutoScalingGroup]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroups = autoScalingGroups
         self.nextToken = nextToken
     }
@@ -3004,8 +3462,7 @@ public struct DescribeAutoScalingInstancesInput: Swift.Sendable {
         instanceIds: [Swift.String]? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceIds = instanceIds
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -3022,9 +3479,24 @@ extension AutoScalingClientTypes {
         /// The Availability Zone for the instance.
         /// This member is required.
         public var availabilityZone: Swift.String?
+        /// The Availability Zone ID where the instance is located.
+        public var availabilityZoneId: Swift.String?
         /// The last reported health status of this instance. Healthy means that the instance is healthy and should remain in service. Unhealthy means that the instance is unhealthy and Amazon EC2 Auto Scaling should terminate and replace it.
         /// This member is required.
         public var healthStatus: Swift.String?
+        /// The ID of the Amazon Machine Image (AMI) associated with the instance. This field shows the current AMI ID of the instance's root volume. It may differ from the original AMI used when the instance was first launched. This field appears for:
+        ///
+        /// * Instances with root volume replacements through Instance Refresh
+        ///
+        /// * Instances launched with AMI overrides
+        ///
+        ///
+        /// This field won't appear for:
+        ///
+        /// * Existing instances launched from Launch Templates without overrides
+        ///
+        /// * Existing instances that didn’t have their root volume replaced through Instance Refresh
+        public var imageId: Swift.String?
         /// The ID of the instance.
         /// This member is required.
         public var instanceId: Swift.String?
@@ -3034,7 +3506,7 @@ extension AutoScalingClientTypes {
         public var launchConfigurationName: Swift.String?
         /// The launch template for the instance.
         public var launchTemplate: AutoScalingClientTypes.LaunchTemplateSpecification?
-        /// The lifecycle state for the instance. The Quarantined state is not used. For more information, see [Amazon EC2 Auto Scaling instance lifecycle](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-lifecycle.html) in the Amazon EC2 Auto Scaling User Guide. Valid values: Pending | Pending:Wait | Pending:Proceed | Quarantined | InService | Terminating | Terminating:Wait | Terminating:Proceed | Terminated | Detaching | Detached | EnteringStandby | Standby | Warmed:Pending | Warmed:Pending:Wait | Warmed:Pending:Proceed | Warmed:Terminating | Warmed:Terminating:Wait | Warmed:Terminating:Proceed | Warmed:Terminated | Warmed:Stopped | Warmed:Running
+        /// The lifecycle state for the instance. The Quarantined state is not used. For more information, see [Amazon EC2 Auto Scaling instance lifecycle](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-lifecycle.html) in the Amazon EC2 Auto Scaling User Guide. Valid values: Pending | Pending:Wait | Pending:Proceed | Quarantined | InService | Terminating | Terminating:Wait | Terminating:Proceed | Terminating:Retained | Terminated | Detaching | Detached | EnteringStandby | Standby | ReplacingRootVolume | ReplacingRootVolume:Wait | ReplacingRootVolume:Proceed | RootVolumeReplaced | Warmed:Pending | Warmed:Pending:Wait | Warmed:Pending:Proceed | Warmed:Pending:Retained | Warmed:Terminating | Warmed:Terminating:Wait | Warmed:Terminating:Proceed | Warmed:Terminating:Retained | Warmed:Terminated | Warmed:Stopped | Warmed:Running | Warmed:Hibernated
         /// This member is required.
         public var lifecycleState: Swift.String?
         /// Indicates whether the instance is protected from termination by Amazon EC2 Auto Scaling when scaling in.
@@ -3046,7 +3518,9 @@ extension AutoScalingClientTypes {
         public init(
             autoScalingGroupName: Swift.String? = nil,
             availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
             healthStatus: Swift.String? = nil,
+            imageId: Swift.String? = nil,
             instanceId: Swift.String? = nil,
             instanceType: Swift.String? = nil,
             launchConfigurationName: Swift.String? = nil,
@@ -3054,11 +3528,12 @@ extension AutoScalingClientTypes {
             lifecycleState: Swift.String? = nil,
             protectedFromScaleIn: Swift.Bool? = nil,
             weightedCapacity: Swift.String? = nil
-        )
-        {
+        ) {
             self.autoScalingGroupName = autoScalingGroupName
             self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
             self.healthStatus = healthStatus
+            self.imageId = imageId
             self.instanceId = instanceId
             self.instanceType = instanceType
             self.launchConfigurationName = launchConfigurationName
@@ -3079,8 +3554,7 @@ public struct DescribeAutoScalingInstancesOutput: Swift.Sendable {
     public init(
         autoScalingInstances: [AutoScalingClientTypes.AutoScalingInstanceDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingInstances = autoScalingInstances
         self.nextToken = nextToken
     }
@@ -3092,8 +3566,7 @@ public struct DescribeAutoScalingNotificationTypesOutput: Swift.Sendable {
 
     public init(
         autoScalingNotificationTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingNotificationTypes = autoScalingNotificationTypes
     }
 }
@@ -3114,8 +3587,7 @@ public struct DescribeInstanceRefreshesInput: Swift.Sendable {
         instanceRefreshIds: [Swift.String]? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceRefreshIds = instanceRefreshIds
         self.maxRecords = maxRecords
@@ -3129,14 +3601,13 @@ extension AutoScalingClientTypes {
     public struct DesiredConfiguration: Swift.Sendable {
         /// Describes the launch template and the version of the launch template that Amazon EC2 Auto Scaling uses to launch Amazon EC2 instances. For more information about launch templates, see [Launch templates](https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-templates.html) in the Amazon EC2 Auto Scaling User Guide.
         public var launchTemplate: AutoScalingClientTypes.LaunchTemplateSpecification?
-        /// Use this structure to launch multiple instance types and On-Demand Instances and Spot Instances within a single Auto Scaling group. A mixed instances policy contains information that Amazon EC2 Auto Scaling can use to launch instances and help optimize your costs. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide.
+        /// Use this structure to launch multiple instance types and configure how capacity is distributed across On-Demand, Spot, and supported Capacity Reservation types within a single Auto Scaling group. A mixed instances policy contains information that Amazon EC2 Auto Scaling can use to launch instances, prioritize capacity types, and help optimize your costs. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide.
         public var mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy?
 
         public init(
             launchTemplate: AutoScalingClientTypes.LaunchTemplateSpecification? = nil,
             mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy? = nil
-        )
-        {
+        ) {
             self.launchTemplate = launchTemplate
             self.mixedInstancesPolicy = mixedInstancesPolicy
         }
@@ -3232,7 +3703,7 @@ extension AutoScalingClientTypes {
         public var checkpointPercentages: [Swift.Int]?
         /// A time period, in seconds, during which an instance refresh waits before moving on to replacing the next instance after a new instance enters the InService state. This property is not required for normal usage. Instead, use the DefaultInstanceWarmup property of the Auto Scaling group. The InstanceWarmup and DefaultInstanceWarmup properties work the same way. Only specify this property if you must override the DefaultInstanceWarmup property. If you do not specify this property, the instance warmup by default is the value of the DefaultInstanceWarmup property, if defined (which is recommended in all cases), or the HealthCheckGracePeriod property otherwise.
         public var instanceWarmup: Swift.Int?
-        /// Specifies the maximum percentage of the group that can be in service and healthy, or pending, to support your workload when replacing instances. The value is expressed as a percentage of the desired capacity of the Auto Scaling group. Value range is 100 to 200. If you specify MaxHealthyPercentage, you must also specify MinHealthyPercentage, and the difference between them cannot be greater than 100. A larger range increases the number of instances that can be replaced at the same time. If you do not specify this property, the default is 100 percent, or the percentage set in the instance maintenance policy for the Auto Scaling group, if defined.
+        /// Specifies the maximum percentage of the group that can be in service and healthy, or pending, to support your workload when replacing instances. The value is expressed as a percentage of the desired capacity of the Auto Scaling group. Value range is 100 to 200. If you specify MaxHealthyPercentage, you must also specify MinHealthyPercentage, and the difference between them cannot be greater than 100. A larger range increases the number of instances that can be replaced at the same time. If you do not specify this property, the default is 100 percent, or the percentage set in the instance maintenance policy for the Auto Scaling group, if defined. Explicitly setting MaxHealthyPercentage to 100 is not equivalent to omitting it. When MaxHealthyPercentage is explicitly set and it is mathematically impossible to replace instances while honoring both MinHealthyPercentage and MaxHealthyPercentage bounds simultaneously, Auto Scaling launches a new instance before terminating an old one (temporarily exceeding the desired capacity). When MaxHealthyPercentage is omitted, Auto Scaling terminates an instance and launches its replacement simultaneously. This behavioral difference can affect workflows that depend on instance replacement ordering.
         public var maxHealthyPercentage: Swift.Int?
         /// Specifies the minimum percentage of the group to keep in service, healthy, and ready to use to support your workload to allow the operation to continue. The value is expressed as a percentage of the desired capacity of the Auto Scaling group. Value range is 0 to 100. If you do not specify this property, the default is 90 percent, or the percentage set in the instance maintenance policy for the Auto Scaling group, if defined.
         public var minHealthyPercentage: Swift.Int?
@@ -3255,8 +3726,7 @@ extension AutoScalingClientTypes {
             scaleInProtectedInstances: AutoScalingClientTypes.ScaleInProtectedInstances? = nil,
             skipMatching: Swift.Bool? = nil,
             standbyInstances: AutoScalingClientTypes.StandbyInstances? = nil
-        )
-        {
+        ) {
             self.alarmSpecification = alarmSpecification
             self.autoRollback = autoRollback
             self.bakeTime = bakeTime
@@ -3284,8 +3754,7 @@ extension AutoScalingClientTypes {
         public init(
             instancesToUpdate: Swift.Int? = nil,
             percentageComplete: Swift.Int? = nil
-        )
-        {
+        ) {
             self.instancesToUpdate = instancesToUpdate
             self.percentageComplete = percentageComplete
         }
@@ -3304,8 +3773,7 @@ extension AutoScalingClientTypes {
         public init(
             instancesToUpdate: Swift.Int? = nil,
             percentageComplete: Swift.Int? = nil
-        )
-        {
+        ) {
             self.instancesToUpdate = instancesToUpdate
             self.percentageComplete = percentageComplete
         }
@@ -3324,8 +3792,7 @@ extension AutoScalingClientTypes {
         public init(
             livePoolProgress: AutoScalingClientTypes.InstanceRefreshLivePoolProgress? = nil,
             warmPoolProgress: AutoScalingClientTypes.InstanceRefreshWarmPoolProgress? = nil
-        )
-        {
+        ) {
             self.livePoolProgress = livePoolProgress
             self.warmPoolProgress = warmPoolProgress
         }
@@ -3353,8 +3820,7 @@ extension AutoScalingClientTypes {
             progressDetailsOnRollback: AutoScalingClientTypes.InstanceRefreshProgressDetails? = nil,
             rollbackReason: Swift.String? = nil,
             rollbackStartTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.instancesToUpdateOnRollback = instancesToUpdateOnRollback
             self.percentageCompleteOnRollback = percentageCompleteOnRollback
             self.progressDetailsOnRollback = progressDetailsOnRollback
@@ -3419,6 +3885,35 @@ extension AutoScalingClientTypes {
 
 extension AutoScalingClientTypes {
 
+    public enum RefreshStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case replacerootvolume
+        case rolling
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RefreshStrategy] {
+            return [
+                .replacerootvolume,
+                .rolling
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .replacerootvolume: return "ReplaceRootVolume"
+            case .rolling: return "Rolling"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
     /// Describes an instance refresh for an Auto Scaling group.
     public struct InstanceRefresh: Swift.Sendable {
         /// The name of the Auto Scaling group.
@@ -3465,6 +3960,12 @@ extension AutoScalingClientTypes {
         public var status: AutoScalingClientTypes.InstanceRefreshStatus?
         /// The explanation for the specific status assigned to this operation.
         public var statusReason: Swift.String?
+        /// The strategy to use for the instance refresh. This determines how instances in the Auto Scaling group are updated. Default is Rolling.
+        ///
+        /// * Rolling – Terminates instances and launches replacements in batches
+        ///
+        /// * ReplaceRootVolume – Updates instances by replacing only the root volume without terminating the instance
+        public var strategy: AutoScalingClientTypes.RefreshStrategy?
 
         public init(
             autoScalingGroupName: Swift.String? = nil,
@@ -3478,9 +3979,9 @@ extension AutoScalingClientTypes {
             rollbackDetails: AutoScalingClientTypes.RollbackDetails? = nil,
             startTime: Foundation.Date? = nil,
             status: AutoScalingClientTypes.InstanceRefreshStatus? = nil,
-            statusReason: Swift.String? = nil
-        )
-        {
+            statusReason: Swift.String? = nil,
+            strategy: AutoScalingClientTypes.RefreshStrategy? = nil
+        ) {
             self.autoScalingGroupName = autoScalingGroupName
             self.desiredConfiguration = desiredConfiguration
             self.endTime = endTime
@@ -3493,6 +3994,7 @@ extension AutoScalingClientTypes {
             self.startTime = startTime
             self.status = status
             self.statusReason = statusReason
+            self.strategy = strategy
         }
     }
 }
@@ -3506,8 +4008,7 @@ public struct DescribeInstanceRefreshesOutput: Swift.Sendable {
     public init(
         instanceRefreshes: [AutoScalingClientTypes.InstanceRefresh]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceRefreshes = instanceRefreshes
         self.nextToken = nextToken
     }
@@ -3525,8 +4026,7 @@ public struct DescribeLaunchConfigurationsInput: Swift.Sendable {
         launchConfigurationNames: [Swift.String]? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.launchConfigurationNames = launchConfigurationNames
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -3539,7 +4039,7 @@ extension AutoScalingClientTypes {
     public struct LaunchConfiguration: Swift.Sendable {
         /// Specifies whether to assign a public IPv4 address to the group's instances. If the instance is launched into a default subnet, the default is to assign a public IPv4 address, unless you disabled the option to assign a public IPv4 address on the subnet. If the instance is launched into a nondefault subnet, the default is not to assign a public IPv4 address, unless you enabled the option to assign a public IPv4 address on the subnet. For more information, see [Provide network connectivity for your Auto Scaling instances using Amazon VPC](https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-in-vpc.html) in the Amazon EC2 Auto Scaling User Guide.
         public var associatePublicIpAddress: Swift.Bool?
-        /// The block device mapping entries that define the block devices to attach to the instances at launch. By default, the block devices specified in the block device mapping for the AMI are used. For more information, see [Block device mappings](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html) in the Amazon EC2 User Guide for Linux Instances.
+        /// The block device mapping entries that define the block devices to attach to the instances at launch. By default, the block devices specified in the block device mapping for the AMI are used. For more information, see [Block device mappings](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/block-device-mapping-concepts.html) in the Amazon EC2 User Guide.
         public var blockDeviceMappings: [AutoScalingClientTypes.BlockDeviceMapping]?
         /// Available for backward compatibility.
         public var classicLinkVPCId: Swift.String?
@@ -3548,21 +4048,21 @@ extension AutoScalingClientTypes {
         /// The creation date and time for the launch configuration.
         /// This member is required.
         public var createdTime: Foundation.Date?
-        /// Specifies whether the launch configuration is optimized for EBS I/O (true) or not (false). For more information, see [Amazon EBS-optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide for Linux Instances.
+        /// Specifies whether the launch configuration is optimized for EBS I/O (true) or not (false). For more information, see [Amazon EBS-optimized instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-optimized.html) in the Amazon EC2 User Guide.
         public var ebsOptimized: Swift.Bool?
         /// The name or the Amazon Resource Name (ARN) of the instance profile associated with the IAM role for the instance. The instance profile contains the IAM role. For more information, see [IAM role for applications that run on Amazon EC2 instances](https://docs.aws.amazon.com/autoscaling/ec2/userguide/us-iam-role.html) in the Amazon EC2 Auto Scaling User Guide.
         public var iamInstanceProfile: Swift.String?
-        /// The ID of the Amazon Machine Image (AMI) to use to launch your EC2 instances. For more information, see [Find a Linux AMI](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/finding-an-ami.html) in the Amazon EC2 User Guide for Linux Instances.
+        /// The ID of the Amazon Machine Image (AMI) to use to launch your EC2 instances. For more information, see [Find a Linux AMI](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/finding-an-ami.html) in the Amazon EC2 User Guide.
         /// This member is required.
         public var imageId: Swift.String?
         /// Controls whether instances in this group are launched with detailed (true) or basic (false) monitoring. For more information, see [Configure monitoring for Auto Scaling instances](https://docs.aws.amazon.com/autoscaling/latest/userguide/enable-as-instance-metrics.html) in the Amazon EC2 Auto Scaling User Guide.
         public var instanceMonitoring: AutoScalingClientTypes.InstanceMonitoring?
-        /// The instance type for the instances. For information about available instance types, see [Available instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#AvailableInstanceTypes) in the Amazon EC2 User Guide for Linux Instances.
+        /// The instance type for the instances. For information about available instance types, see [Available instance types](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-types.html#AvailableInstanceTypes) in the Amazon EC2 User Guide.
         /// This member is required.
         public var instanceType: Swift.String?
         /// The ID of the kernel associated with the AMI.
         public var kernelId: Swift.String?
-        /// The name of the key pair. For more information, see [Amazon EC2 key pairs and Amazon EC2 instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) in the Amazon EC2 User Guide for Linux Instances.
+        /// The name of the key pair. For more information, see [Amazon EC2 key pairs and Amazon EC2 instances](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-key-pairs.html) in the Amazon EC2 User Guide.
         public var keyName: Swift.String?
         /// The Amazon Resource Name (ARN) of the launch configuration.
         public var launchConfigurationARN: Swift.String?
@@ -3579,7 +4079,7 @@ extension AutoScalingClientTypes {
         public var securityGroups: [Swift.String]?
         /// The maximum hourly price to be paid for any Spot Instance launched to fulfill the request. Spot Instances are launched when the price you specify exceeds the current Spot price. For more information, see [Requesting Spot Instances for fault-tolerant and flexible applications](https://docs.aws.amazon.com/autoscaling/ec2/userguide/launch-template-spot-instances.html) in the Amazon EC2 Auto Scaling User Guide.
         public var spotPrice: Swift.String?
-        /// The user data to make available to the launched EC2 instances. For more information, see [Instance metadata and user data](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) (Linux) and [Instance metadata and user data](https://docs.aws.amazon.com/AWSEC2/latest/WindowsGuide/ec2-instance-metadata.html) (Windows). If you are using a command line tool, base64-encoding is performed for you, and you can load the text from a file. Otherwise, you must provide base64-encoded text. User data is limited to 16 KB.
+        /// The user data to make available to the launched EC2 instances. For more information, see [Instance metadata and user data](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-metadata.html) in the Amazon EC2 User Guide. If you are using a command line tool, base64-encoding is performed for you, and you can load the text from a file. Otherwise, you must provide base64-encoded text. User data is limited to 16 KB.
         public var userData: Swift.String?
 
         public init(
@@ -3603,8 +4103,7 @@ extension AutoScalingClientTypes {
             securityGroups: [Swift.String]? = nil,
             spotPrice: Swift.String? = nil,
             userData: Swift.String? = nil
-        )
-        {
+        ) {
             self.associatePublicIpAddress = associatePublicIpAddress
             self.blockDeviceMappings = blockDeviceMappings
             self.classicLinkVPCId = classicLinkVPCId
@@ -3639,8 +4138,7 @@ public struct DescribeLaunchConfigurationsOutput: Swift.Sendable {
     public init(
         launchConfigurations: [AutoScalingClientTypes.LaunchConfiguration]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.launchConfigurations = launchConfigurations
         self.nextToken = nextToken
     }
@@ -3656,8 +4154,7 @@ public struct DescribeLifecycleHooksInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         lifecycleHookNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.lifecycleHookNames = lifecycleHookNames
     }
@@ -3696,8 +4193,7 @@ extension AutoScalingClientTypes {
             notificationMetadata: Swift.String? = nil,
             notificationTargetARN: Swift.String? = nil,
             roleARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.autoScalingGroupName = autoScalingGroupName
             self.defaultResult = defaultResult
             self.globalTimeout = globalTimeout
@@ -3717,8 +4213,7 @@ public struct DescribeLifecycleHooksOutput: Swift.Sendable {
 
     public init(
         lifecycleHooks: [AutoScalingClientTypes.LifecycleHook]? = nil
-    )
-    {
+    ) {
         self.lifecycleHooks = lifecycleHooks
     }
 }
@@ -3729,8 +4224,7 @@ public struct DescribeLifecycleHookTypesOutput: Swift.Sendable {
 
     public init(
         lifecycleHookTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.lifecycleHookTypes = lifecycleHookTypes
     }
 }
@@ -3748,8 +4242,7 @@ public struct DescribeLoadBalancersInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -3778,8 +4271,7 @@ extension AutoScalingClientTypes {
         public init(
             loadBalancerName: Swift.String? = nil,
             state: Swift.String? = nil
-        )
-        {
+        ) {
             self.loadBalancerName = loadBalancerName
             self.state = state
         }
@@ -3795,8 +4287,7 @@ public struct DescribeLoadBalancersOutput: Swift.Sendable {
     public init(
         loadBalancers: [AutoScalingClientTypes.LoadBalancerState]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.loadBalancers = loadBalancers
         self.nextToken = nextToken
     }
@@ -3815,8 +4306,7 @@ public struct DescribeLoadBalancerTargetGroupsInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -3845,8 +4335,7 @@ extension AutoScalingClientTypes {
         public init(
             loadBalancerTargetGroupARN: Swift.String? = nil,
             state: Swift.String? = nil
-        )
-        {
+        ) {
             self.loadBalancerTargetGroupARN = loadBalancerTargetGroupARN
             self.state = state
         }
@@ -3862,8 +4351,7 @@ public struct DescribeLoadBalancerTargetGroupsOutput: Swift.Sendable {
     public init(
         loadBalancerTargetGroups: [AutoScalingClientTypes.LoadBalancerTargetGroupState]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.loadBalancerTargetGroups = loadBalancerTargetGroups
         self.nextToken = nextToken
     }
@@ -3878,8 +4366,7 @@ extension AutoScalingClientTypes {
 
         public init(
             granularity: Swift.String? = nil
-        )
-        {
+        ) {
             self.granularity = granularity
         }
     }
@@ -3934,8 +4421,7 @@ extension AutoScalingClientTypes {
 
         public init(
             metric: Swift.String? = nil
-        )
-        {
+        ) {
             self.metric = metric
         }
     }
@@ -3950,8 +4436,7 @@ public struct DescribeMetricCollectionTypesOutput: Swift.Sendable {
     public init(
         granularities: [AutoScalingClientTypes.MetricGranularityType]? = nil,
         metrics: [AutoScalingClientTypes.MetricCollectionType]? = nil
-    )
-    {
+    ) {
         self.granularities = granularities
         self.metrics = metrics
     }
@@ -3969,8 +4454,7 @@ public struct DescribeNotificationConfigurationsInput: Swift.Sendable {
         autoScalingGroupNames: [Swift.String]? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupNames = autoScalingGroupNames
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -4002,8 +4486,7 @@ extension AutoScalingClientTypes {
             autoScalingGroupName: Swift.String? = nil,
             notificationType: Swift.String? = nil,
             topicARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.autoScalingGroupName = autoScalingGroupName
             self.notificationType = notificationType
             self.topicARN = topicARN
@@ -4021,8 +4504,7 @@ public struct DescribeNotificationConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         notificationConfigurations: [AutoScalingClientTypes.NotificationConfiguration]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.notificationConfigurations = notificationConfigurations
     }
@@ -4046,8 +4528,7 @@ public struct DescribePoliciesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         policyNames: [Swift.String]? = nil,
         policyTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -4099,8 +4580,7 @@ extension AutoScalingClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -4124,8 +4604,7 @@ extension AutoScalingClientTypes {
             dimensions: [AutoScalingClientTypes.MetricDimension]? = nil,
             metricName: Swift.String? = nil,
             namespace: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.metricName = metricName
             self.namespace = namespace
@@ -4150,8 +4629,7 @@ extension AutoScalingClientTypes {
             metric: AutoScalingClientTypes.Metric? = nil,
             stat: Swift.String? = nil,
             unit: Swift.String? = nil
-        )
-        {
+        ) {
             self.metric = metric
             self.stat = stat
             self.unit = unit
@@ -4181,8 +4659,7 @@ extension AutoScalingClientTypes {
             label: Swift.String? = nil,
             metricStat: AutoScalingClientTypes.MetricStat? = nil,
             returnData: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.expression = expression
             self.id = id
             self.label = label
@@ -4202,8 +4679,7 @@ extension AutoScalingClientTypes {
 
         public init(
             metricDataQueries: [AutoScalingClientTypes.MetricDataQuery]? = nil
-        )
-        {
+        ) {
             self.metricDataQueries = metricDataQueries
         }
     }
@@ -4219,8 +4695,7 @@ extension AutoScalingClientTypes {
 
         public init(
             metricDataQueries: [AutoScalingClientTypes.MetricDataQuery]? = nil
-        )
-        {
+        ) {
             self.metricDataQueries = metricDataQueries
         }
     }
@@ -4236,8 +4711,7 @@ extension AutoScalingClientTypes {
 
         public init(
             metricDataQueries: [AutoScalingClientTypes.MetricDataQuery]? = nil
-        )
-        {
+        ) {
             self.metricDataQueries = metricDataQueries
         }
     }
@@ -4298,8 +4772,7 @@ extension AutoScalingClientTypes {
         public init(
             predefinedMetricType: AutoScalingClientTypes.PredefinedLoadMetricType? = nil,
             resourceLabel: Swift.String? = nil
-        )
-        {
+        ) {
             self.predefinedMetricType = predefinedMetricType
             self.resourceLabel = resourceLabel
         }
@@ -4361,8 +4834,7 @@ extension AutoScalingClientTypes {
         public init(
             predefinedMetricType: AutoScalingClientTypes.PredefinedMetricPairType? = nil,
             resourceLabel: Swift.String? = nil
-        )
-        {
+        ) {
             self.predefinedMetricType = predefinedMetricType
             self.resourceLabel = resourceLabel
         }
@@ -4424,8 +4896,7 @@ extension AutoScalingClientTypes {
         public init(
             predefinedMetricType: AutoScalingClientTypes.PredefinedScalingMetricType? = nil,
             resourceLabel: Swift.String? = nil
-        )
-        {
+        ) {
             self.predefinedMetricType = predefinedMetricType
             self.resourceLabel = resourceLabel
         }
@@ -4473,8 +4944,7 @@ extension AutoScalingClientTypes {
             predefinedMetricPairSpecification: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair? = nil,
             predefinedScalingMetricSpecification: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric? = nil,
             targetValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.customizedCapacityMetricSpecification = customizedCapacityMetricSpecification
             self.customizedLoadMetricSpecification = customizedLoadMetricSpecification
             self.customizedScalingMetricSpecification = customizedScalingMetricSpecification
@@ -4544,8 +5014,7 @@ extension AutoScalingClientTypes {
             metricSpecifications: [AutoScalingClientTypes.PredictiveScalingMetricSpecification]? = nil,
             mode: AutoScalingClientTypes.PredictiveScalingMode? = nil,
             schedulingBufferTime: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxCapacityBreachBehavior = maxCapacityBreachBehavior
             self.maxCapacityBuffer = maxCapacityBuffer
             self.metricSpecifications = metricSpecifications
@@ -4589,8 +5058,7 @@ extension AutoScalingClientTypes {
             metricIntervalLowerBound: Swift.Double? = nil,
             metricIntervalUpperBound: Swift.Double? = nil,
             scalingAdjustment: Swift.Int? = nil
-        )
-        {
+        ) {
             self.metricIntervalLowerBound = metricIntervalLowerBound
             self.metricIntervalUpperBound = metricIntervalUpperBound
             self.scalingAdjustment = scalingAdjustment
@@ -4605,6 +5073,8 @@ extension AutoScalingClientTypes {
         /// The metric to use.
         /// This member is required.
         public var metric: AutoScalingClientTypes.Metric?
+        /// The period of the metric in seconds. The default value is 60. Accepted values are 10, 30, and 60. For high resolution metric, set the value to less than 60. For more information, see [Create a target tracking policy using high-resolution metrics for faster response](https://docs.aws.amazon.com/autoscaling/ec2/userguide/policy-creating-high-resolution-metrics.html).
+        public var period: Swift.Int?
         /// The statistic to return. It can include any CloudWatch statistic or extended statistic. For a list of valid values, see the table in [Statistics](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html#Statistic) in the Amazon CloudWatch User Guide. The most commonly used metric for scaling is Average.
         /// This member is required.
         public var stat: Swift.String?
@@ -4613,11 +5083,12 @@ extension AutoScalingClientTypes {
 
         public init(
             metric: AutoScalingClientTypes.Metric? = nil,
+            period: Swift.Int? = nil,
             stat: Swift.String? = nil,
             unit: Swift.String? = nil
-        )
-        {
+        ) {
             self.metric = metric
+            self.period = period
             self.stat = stat
             self.unit = unit
         }
@@ -4637,6 +5108,8 @@ extension AutoScalingClientTypes {
         public var label: Swift.String?
         /// Information about the metric data to return. Conditional: Within each TargetTrackingMetricDataQuery object, you must specify either Expression or MetricStat, but not both.
         public var metricStat: AutoScalingClientTypes.TargetTrackingMetricStat?
+        /// The period of the metric in seconds. The default value is 60. Accepted values are 10, 30, and 60. For high resolution metric, set the value to less than 60. For more information, see [Create a target tracking policy using high-resolution metrics for faster response](https://docs.aws.amazon.com/autoscaling/ec2/userguide/policy-creating-high-resolution-metrics.html).
+        public var period: Swift.Int?
         /// Indicates whether to return the timestamps and raw data values of this metric. If you use any math expressions, specify true for this value for only the final math expression that the metric specification is based on. You must specify false for ReturnData for all the other metrics and expressions used in the metric specification. If you are only retrieving metrics and not performing any math expressions, do not specify anything for ReturnData. This sets it to its default (true).
         public var returnData: Swift.Bool?
 
@@ -4645,13 +5118,14 @@ extension AutoScalingClientTypes {
             id: Swift.String? = nil,
             label: Swift.String? = nil,
             metricStat: AutoScalingClientTypes.TargetTrackingMetricStat? = nil,
+            period: Swift.Int? = nil,
             returnData: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.expression = expression
             self.id = id
             self.label = label
             self.metricStat = metricStat
+            self.period = period
             self.returnData = returnData
         }
     }
@@ -4714,6 +5188,8 @@ extension AutoScalingClientTypes {
         public var metrics: [AutoScalingClientTypes.TargetTrackingMetricDataQuery]?
         /// The namespace of the metric.
         public var namespace: Swift.String?
+        /// The period of the metric in seconds. The default value is 60. Accepted values are 10, 30, and 60. For high resolution metric, set the value to less than 60. For more information, see [Create a target tracking policy using high-resolution metrics for faster response](https://docs.aws.amazon.com/autoscaling/ec2/userguide/policy-creating-high-resolution-metrics.html).
+        public var period: Swift.Int?
         /// The statistic of the metric.
         public var statistic: AutoScalingClientTypes.MetricStatistic?
         /// The unit of the metric. For a complete list of the units that CloudWatch supports, see the [MetricDatum](https://docs.aws.amazon.com/AmazonCloudWatch/latest/APIReference/API_MetricDatum.html) data type in the Amazon CloudWatch API Reference.
@@ -4724,14 +5200,15 @@ extension AutoScalingClientTypes {
             metricName: Swift.String? = nil,
             metrics: [AutoScalingClientTypes.TargetTrackingMetricDataQuery]? = nil,
             namespace: Swift.String? = nil,
+            period: Swift.Int? = nil,
             statistic: AutoScalingClientTypes.MetricStatistic? = nil,
             unit: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.metricName = metricName
             self.metrics = metrics
             self.namespace = namespace
+            self.period = period
             self.statistic = statistic
             self.unit = unit
         }
@@ -4801,8 +5278,7 @@ extension AutoScalingClientTypes {
         public init(
             predefinedMetricType: AutoScalingClientTypes.MetricType? = nil,
             resourceLabel: Swift.String? = nil
-        )
-        {
+        ) {
             self.predefinedMetricType = predefinedMetricType
             self.resourceLabel = resourceLabel
         }
@@ -4828,8 +5304,7 @@ extension AutoScalingClientTypes {
             disableScaleIn: Swift.Bool? = nil,
             predefinedMetricSpecification: AutoScalingClientTypes.PredefinedMetricSpecification? = nil,
             targetValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.customizedMetricSpecification = customizedMetricSpecification
             self.disableScaleIn = disableScaleIn
             self.predefinedMetricSpecification = predefinedMetricSpecification
@@ -4904,8 +5379,7 @@ extension AutoScalingClientTypes {
             scalingAdjustment: Swift.Int? = nil,
             stepAdjustments: [AutoScalingClientTypes.StepAdjustment]? = nil,
             targetTrackingConfiguration: AutoScalingClientTypes.TargetTrackingConfiguration? = nil
-        )
-        {
+        ) {
             self.adjustmentType = adjustmentType
             self.alarms = alarms
             self.autoScalingGroupName = autoScalingGroupName
@@ -4935,18 +5409,32 @@ public struct DescribePoliciesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scalingPolicies: [AutoScalingClientTypes.ScalingPolicy]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scalingPolicies = scalingPolicies
     }
 }
 
 public struct DescribeScalingActivitiesInput: Swift.Sendable {
-    /// The activity IDs of the desired scaling activities. If you omit this property, all activities for the past six weeks are described. If unknown activities are requested, they are ignored with no error. If you specify an Auto Scaling group, the results are limited to that group. Array Members: Maximum number of 50 IDs.
+    /// The activity IDs of the desired scaling activities. If unknown activity IDs are requested, they are ignored with no error. Only activities started within the last six weeks can be returned regardless of the activity IDs specified. If other filters are specified with the request, only results matching all filter criteria can be returned. Array Members: Maximum number of 50 IDs.
     public var activityIds: [Swift.String]?
-    /// The name of the Auto Scaling group.
+    /// The name of the Auto Scaling group. Omitting this property performs an account-wide operation, which can result in slower or timed-out requests.
     public var autoScalingGroupName: Swift.String?
+    /// One or more filters to limit the results based on specific criteria. The following filters are supported:
+    ///
+    /// * StartTimeLowerBound - The earliest scaling activities to return based on the activity start time. Scaling activities with a start time earlier than this value are not included in the results. Only activities started within the last six weeks can be returned regardless of the value specified.
+    ///
+    /// * StartTimeUpperBound - The latest scaling activities to return based on the activity start time. Scaling activities with a start time later than this value are not included in the results. Only activities started within the last six weeks can be returned regardless of the value specified.
+    ///
+    /// * Status - The StatusCode value of the scaling activity. This filter can only be used in combination with the AutoScalingGroupName parameter. For valid StatusCode values, see [Activity](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_Activity.html) in the Amazon EC2 Auto Scaling API Reference.
+    ///
+    ///
+    /// StartTimeLowerBound and StartTimeUpperBound accept ISO 8601 formatted timestamps. Timestamps without a timezone offset are assumed to be UTC.
+    ///
+    /// * 2000-01-18T08:15:00Z
+    ///
+    /// * 2000-01-18T16:15:00+08:00
+    public var filters: [AutoScalingClientTypes.Filter]?
     /// Indicates whether to include scaling activity from deleted Auto Scaling groups.
     public var includeDeletedGroups: Swift.Bool?
     /// The maximum number of items to return with this call. The default value is 100 and the maximum value is 100.
@@ -4957,13 +5445,14 @@ public struct DescribeScalingActivitiesInput: Swift.Sendable {
     public init(
         activityIds: [Swift.String]? = nil,
         autoScalingGroupName: Swift.String? = nil,
+        filters: [AutoScalingClientTypes.Filter]? = nil,
         includeDeletedGroups: Swift.Bool? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.activityIds = activityIds
         self.autoScalingGroupName = autoScalingGroupName
+        self.filters = filters
         self.includeDeletedGroups = includeDeletedGroups
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -4980,8 +5469,7 @@ public struct DescribeScalingActivitiesOutput: Swift.Sendable {
     public init(
         activities: [AutoScalingClientTypes.Activity]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.activities = activities
         self.nextToken = nextToken
     }
@@ -5015,8 +5503,7 @@ extension AutoScalingClientTypes {
 
         public init(
             processName: Swift.String? = nil
-        )
-        {
+        ) {
             self.processName = processName
         }
     }
@@ -5028,8 +5515,7 @@ public struct DescribeScalingProcessTypesOutput: Swift.Sendable {
 
     public init(
         processes: [AutoScalingClientTypes.ProcessType]? = nil
-    )
-    {
+    ) {
         self.processes = processes
     }
 }
@@ -5055,8 +5541,7 @@ public struct DescribeScheduledActionsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         scheduledActionNames: [Swift.String]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.endTime = endTime
         self.maxRecords = maxRecords
@@ -5105,8 +5590,7 @@ extension AutoScalingClientTypes {
             startTime: Foundation.Date? = nil,
             time: Foundation.Date? = nil,
             timeZone: Swift.String? = nil
-        )
-        {
+        ) {
             self.autoScalingGroupName = autoScalingGroupName
             self.desiredCapacity = desiredCapacity
             self.endTime = endTime
@@ -5131,8 +5615,7 @@ public struct DescribeScheduledActionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scheduledUpdateGroupActions: [AutoScalingClientTypes.ScheduledUpdateGroupAction]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scheduledUpdateGroupActions = scheduledUpdateGroupActions
     }
@@ -5150,8 +5633,7 @@ public struct DescribeTagsInput: Swift.Sendable {
         filters: [AutoScalingClientTypes.Filter]? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -5167,8 +5649,7 @@ public struct DescribeTagsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [AutoScalingClientTypes.TagDescription]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -5180,8 +5661,7 @@ public struct DescribeTerminationPolicyTypesOutput: Swift.Sendable {
 
     public init(
         terminationPolicyTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.terminationPolicyTypes = terminationPolicyTypes
     }
 }
@@ -5208,8 +5688,7 @@ public struct DescribeTrafficSourcesInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         trafficSourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -5255,8 +5734,7 @@ extension AutoScalingClientTypes {
             state: Swift.String? = nil,
             trafficSource: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.identifier = identifier
             self.state = state
             self.trafficSource = trafficSource
@@ -5274,8 +5752,7 @@ public struct DescribeTrafficSourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         trafficSources: [AutoScalingClientTypes.TrafficSourceState]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.trafficSources = trafficSources
     }
@@ -5294,8 +5771,7 @@ public struct DescribeWarmPoolInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.maxRecords = maxRecords
         self.nextToken = nextToken
@@ -5314,8 +5790,7 @@ public struct DescribeWarmPoolOutput: Swift.Sendable {
         instances: [AutoScalingClientTypes.Instance]? = nil,
         nextToken: Swift.String? = nil,
         warmPoolConfiguration: AutoScalingClientTypes.WarmPoolConfiguration? = nil
-    )
-    {
+    ) {
         self.instances = instances
         self.nextToken = nextToken
         self.warmPoolConfiguration = warmPoolConfiguration
@@ -5336,8 +5811,7 @@ public struct DetachInstancesInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         instanceIds: [Swift.String]? = nil,
         shouldDecrementDesiredCapacity: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceIds = instanceIds
         self.shouldDecrementDesiredCapacity = shouldDecrementDesiredCapacity
@@ -5350,8 +5824,7 @@ public struct DetachInstancesOutput: Swift.Sendable {
 
     public init(
         activities: [AutoScalingClientTypes.Activity]? = nil
-    )
-    {
+    ) {
         self.activities = activities
     }
 }
@@ -5367,8 +5840,7 @@ public struct DetachLoadBalancersInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         loadBalancerNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.loadBalancerNames = loadBalancerNames
     }
@@ -5390,8 +5862,7 @@ public struct DetachLoadBalancerTargetGroupsInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         targetGroupARNs: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.targetGroupARNs = targetGroupARNs
     }
@@ -5413,8 +5884,7 @@ public struct DetachTrafficSourcesInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         trafficSources: [AutoScalingClientTypes.TrafficSourceIdentifier]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.trafficSources = trafficSources
     }
@@ -5478,8 +5948,7 @@ public struct DisableMetricsCollectionInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         metrics: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.metrics = metrics
     }
@@ -5542,8 +6011,7 @@ public struct EnableMetricsCollectionInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         granularity: Swift.String? = nil,
         metrics: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.granularity = granularity
         self.metrics = metrics
@@ -5564,8 +6032,7 @@ public struct EnterStandbyInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         instanceIds: [Swift.String]? = nil,
         shouldDecrementDesiredCapacity: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceIds = instanceIds
         self.shouldDecrementDesiredCapacity = shouldDecrementDesiredCapacity
@@ -5578,8 +6045,7 @@ public struct EnterStandbyOutput: Swift.Sendable {
 
     public init(
         activities: [AutoScalingClientTypes.Activity]? = nil
-    )
-    {
+    ) {
         self.activities = activities
     }
 }
@@ -5603,8 +6069,7 @@ public struct ExecutePolicyInput: Swift.Sendable {
         honorCooldown: Swift.Bool? = nil,
         metricValue: Swift.Double? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.breachThreshold = breachThreshold
         self.honorCooldown = honorCooldown
@@ -5623,8 +6088,7 @@ public struct ExitStandbyInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         instanceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceIds = instanceIds
     }
@@ -5636,8 +6100,7 @@ public struct ExitStandbyOutput: Swift.Sendable {
 
     public init(
         activities: [AutoScalingClientTypes.Activity]? = nil
-    )
-    {
+    ) {
         self.activities = activities
     }
 }
@@ -5661,8 +6124,7 @@ public struct GetPredictiveScalingForecastInput: Swift.Sendable {
         endTime: Foundation.Date? = nil,
         policyName: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.endTime = endTime
         self.policyName = policyName
@@ -5684,8 +6146,7 @@ extension AutoScalingClientTypes {
         public init(
             timestamps: [Foundation.Date]? = nil,
             values: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.timestamps = timestamps
             self.values = values
         }
@@ -5710,8 +6171,7 @@ extension AutoScalingClientTypes {
             metricSpecification: AutoScalingClientTypes.PredictiveScalingMetricSpecification? = nil,
             timestamps: [Foundation.Date]? = nil,
             values: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.metricSpecification = metricSpecification
             self.timestamps = timestamps
             self.values = values
@@ -5734,11 +6194,220 @@ public struct GetPredictiveScalingForecastOutput: Swift.Sendable {
         capacityForecast: AutoScalingClientTypes.CapacityForecast? = nil,
         loadForecast: [AutoScalingClientTypes.LoadForecast]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.capacityForecast = capacityForecast
         self.loadForecast = loadForecast
         self.updateTime = updateTime
+    }
+}
+
+/// The service is currently processing another request with the same client token. Retry the request with the same client token—the in-flight operation will complete and return its result.
+public struct IdempotentCallInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "IdempotentCallInProgress" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// Indicates that the parameters in the current request do not match the parameters from a previous request with the same client token within the idempotency window.
+public struct IdempotentParameterMismatchError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "IdempotentParameterMismatch" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    public enum RetryStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case retryWithGroupConfiguration
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RetryStrategy] {
+            return [
+                .none,
+                .retryWithGroupConfiguration
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "none"
+            case .retryWithGroupConfiguration: return "retry-with-group-configuration"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct LaunchInstancesInput: Swift.Sendable {
+    /// The name of the Auto Scaling group to launch instances into.
+    /// This member is required.
+    public var autoScalingGroupName: Swift.String?
+    /// A list of Availability Zone IDs where instances should be launched. Must match or be included in the group's AZ configuration. You cannot specify both AvailabilityZones and AvailabilityZoneIds. Required for multi-AZ groups, optional for single-AZ groups.
+    public var availabilityZoneIds: [Swift.String]?
+    /// The Availability Zones for the instance launch. Must match or be included in the Auto Scaling group's Availability Zone configuration. Either AvailabilityZones or SubnetIds must be specified for groups with multiple Availability Zone configurations.
+    public var availabilityZones: [Swift.String]?
+    /// A unique, case-sensitive identifier to ensure idempotency of the request.
+    /// This member is required.
+    public var clientToken: Swift.String?
+    /// The number of instances to launch. Although this value can exceed 100 for instance weights, the actual instance count is limited to 100 instances per launch.
+    /// This member is required.
+    public var requestedCapacity: Swift.Int?
+    /// Specifies whether to retry asynchronously if the synchronous launch fails. Valid values are NONE (default, no async retry) and RETRY_WITH_GROUP_CONFIGURATION (increase desired capacity and retry with group configuration).
+    public var retryStrategy: AutoScalingClientTypes.RetryStrategy?
+    /// The subnet IDs for the instance launch. Either AvailabilityZones or SubnetIds must be specified. If both are specified, the subnets must reside in the specified Availability Zones.
+    public var subnetIds: [Swift.String]?
+
+    public init(
+        autoScalingGroupName: Swift.String? = nil,
+        availabilityZoneIds: [Swift.String]? = nil,
+        availabilityZones: [Swift.String]? = nil,
+        clientToken: Swift.String? = nil,
+        requestedCapacity: Swift.Int? = nil,
+        retryStrategy: AutoScalingClientTypes.RetryStrategy? = nil,
+        subnetIds: [Swift.String]? = nil
+    ) {
+        self.autoScalingGroupName = autoScalingGroupName
+        self.availabilityZoneIds = availabilityZoneIds
+        self.availabilityZones = availabilityZones
+        self.clientToken = clientToken
+        self.requestedCapacity = requestedCapacity
+        self.retryStrategy = retryStrategy
+        self.subnetIds = subnetIds
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Contains details about errors encountered during instance launch attempts.
+    public struct LaunchInstancesError: Swift.Sendable {
+        /// The Availability Zone where the instance launch was attempted.
+        public var availabilityZone: Swift.String?
+        /// The Availability Zone ID where the launch error occurred.
+        public var availabilityZoneId: Swift.String?
+        /// The error code representing the type of error encountered (e.g., InsufficientInstanceCapacity).
+        public var errorCode: Swift.String?
+        /// A descriptive message providing details about the error encountered during the launch attempt.
+        public var errorMessage: Swift.String?
+        /// The instance type that failed to launch.
+        public var instanceType: Swift.String?
+        /// The market type (On-Demand or Spot) that encountered the launch error.
+        public var marketType: Swift.String?
+        /// The subnet ID where the instance launch was attempted.
+        public var subnetId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            errorCode: Swift.String? = nil,
+            errorMessage: Swift.String? = nil,
+            instanceType: Swift.String? = nil,
+            marketType: Swift.String? = nil,
+            subnetId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.instanceType = instanceType
+            self.marketType = marketType
+            self.subnetId = subnetId
+        }
+    }
+}
+
+extension AutoScalingClientTypes {
+
+    /// Contains details about a collection of instances launched in the Auto Scaling group.
+    public struct InstanceCollection: Swift.Sendable {
+        /// The Availability Zone where the instances were launched.
+        public var availabilityZone: Swift.String?
+        /// The Availability Zone ID where the instances in this collection were launched.
+        public var availabilityZoneId: Swift.String?
+        /// A list of instance IDs for the successfully launched instances.
+        public var instanceIds: [Swift.String]?
+        /// The instance type of the launched instances.
+        public var instanceType: Swift.String?
+        /// The market type for the instances (On-Demand or Spot).
+        public var marketType: Swift.String?
+        /// The ID of the subnet where the instances were launched.
+        public var subnetId: Swift.String?
+
+        public init(
+            availabilityZone: Swift.String? = nil,
+            availabilityZoneId: Swift.String? = nil,
+            instanceIds: [Swift.String]? = nil,
+            instanceType: Swift.String? = nil,
+            marketType: Swift.String? = nil,
+            subnetId: Swift.String? = nil
+        ) {
+            self.availabilityZone = availabilityZone
+            self.availabilityZoneId = availabilityZoneId
+            self.instanceIds = instanceIds
+            self.instanceType = instanceType
+            self.marketType = marketType
+            self.subnetId = subnetId
+        }
+    }
+}
+
+public struct LaunchInstancesOutput: Swift.Sendable {
+    /// The name of the Auto Scaling group where the instances were launched.
+    public var autoScalingGroupName: Swift.String?
+    /// The idempotency token used for the request, either customer-specified or auto-generated.
+    public var clientToken: Swift.String?
+    /// A list of errors encountered during the launch attempt including details about failed instance launches with their corresponding error codes and messages.
+    public var errors: [AutoScalingClientTypes.LaunchInstancesError]?
+    /// A list of successfully launched instances including details such as instance type, Availability Zone, subnet, lifecycle state, and instance IDs.
+    public var instances: [AutoScalingClientTypes.InstanceCollection]?
+
+    public init(
+        autoScalingGroupName: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        errors: [AutoScalingClientTypes.LaunchInstancesError]? = nil,
+        instances: [AutoScalingClientTypes.InstanceCollection]? = nil
+    ) {
+        self.autoScalingGroupName = autoScalingGroupName
+        self.clientToken = clientToken
+        self.errors = errors
+        self.instances = instances
     }
 }
 
@@ -5778,8 +6447,7 @@ public struct PutLifecycleHookInput: Swift.Sendable {
         notificationMetadata: Swift.String? = nil,
         notificationTargetARN: Swift.String? = nil,
         roleARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.defaultResult = defaultResult
         self.heartbeatTimeout = heartbeatTimeout
@@ -5811,8 +6479,7 @@ public struct PutNotificationConfigurationInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         notificationTypes: [Swift.String]? = nil,
         topicARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.notificationTypes = notificationTypes
         self.topicARN = topicARN
@@ -5886,8 +6553,7 @@ public struct PutScalingPolicyInput: Swift.Sendable {
         scalingAdjustment: Swift.Int? = nil,
         stepAdjustments: [AutoScalingClientTypes.StepAdjustment]? = nil,
         targetTrackingConfiguration: AutoScalingClientTypes.TargetTrackingConfiguration? = nil
-    )
-    {
+    ) {
         self.adjustmentType = adjustmentType
         self.autoScalingGroupName = autoScalingGroupName
         self.cooldown = cooldown
@@ -5915,8 +6581,7 @@ public struct PutScalingPolicyOutput: Swift.Sendable {
     public init(
         alarms: [AutoScalingClientTypes.Alarm]? = nil,
         policyARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.alarms = alarms
         self.policyARN = policyARN
     }
@@ -5957,8 +6622,7 @@ public struct PutScheduledUpdateGroupActionInput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         time: Foundation.Date? = nil,
         timeZone: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.desiredCapacity = desiredCapacity
         self.endTime = endTime
@@ -5991,8 +6655,7 @@ public struct PutWarmPoolInput: Swift.Sendable {
         maxGroupPreparedCapacity: Swift.Int? = nil,
         minSize: Swift.Int? = nil,
         poolState: AutoScalingClientTypes.WarmPoolState? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceReusePolicy = instanceReusePolicy
         self.maxGroupPreparedCapacity = maxGroupPreparedCapacity
@@ -6023,8 +6686,7 @@ public struct RecordLifecycleActionHeartbeatInput: Swift.Sendable {
         instanceId: Swift.String? = nil,
         lifecycleActionToken: Swift.String? = nil,
         lifecycleHookName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceId = instanceId
         self.lifecycleActionToken = lifecycleActionToken
@@ -6068,17 +6730,16 @@ public struct ResumeProcessesInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         scalingProcesses: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.scalingProcesses = scalingProcesses
     }
 }
 
 /// The request failed because a desired configuration was not found or an incompatible launch template (uses a Systems Manager parameter instead of an AMI ID) or launch template version ($Latest or $Default) is present on the Auto Scaling group.
-public struct IrreversibleInstanceRefreshFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IrreversibleInstanceRefreshFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6087,14 +6748,13 @@ public struct IrreversibleInstanceRefreshFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6106,8 +6766,7 @@ public struct RollbackInstanceRefreshInput: Swift.Sendable {
 
     public init(
         autoScalingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
     }
 }
@@ -6118,8 +6777,7 @@ public struct RollbackInstanceRefreshOutput: Swift.Sendable {
 
     public init(
         instanceRefreshId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceRefreshId = instanceRefreshId
     }
 }
@@ -6138,8 +6796,7 @@ public struct SetDesiredCapacityInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         desiredCapacity: Swift.Int? = nil,
         honorCooldown: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.desiredCapacity = desiredCapacity
         self.honorCooldown = honorCooldown
@@ -6160,8 +6817,7 @@ public struct SetInstanceHealthInput: Swift.Sendable {
         healthStatus: Swift.String? = nil,
         instanceId: Swift.String? = nil,
         shouldRespectGracePeriod: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.healthStatus = healthStatus
         self.instanceId = instanceId
         self.shouldRespectGracePeriod = shouldRespectGracePeriod
@@ -6183,8 +6839,7 @@ public struct SetInstanceProtectionInput: Swift.Sendable {
         autoScalingGroupName: Swift.String? = nil,
         instanceIds: [Swift.String]? = nil,
         protectedFromScaleIn: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.instanceIds = instanceIds
         self.protectedFromScaleIn = protectedFromScaleIn
@@ -6194,56 +6849,6 @@ public struct SetInstanceProtectionInput: Swift.Sendable {
 public struct SetInstanceProtectionOutput: Swift.Sendable {
 
     public init() { }
-}
-
-/// The request failed because an active instance refresh already exists for the specified Auto Scaling group.
-public struct InstanceRefreshInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InstanceRefreshInProgress" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-extension AutoScalingClientTypes {
-
-    public enum RefreshStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case rolling
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RefreshStrategy] {
-            return [
-                .rolling
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .rolling: return "Rolling"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
 }
 
 public struct StartInstanceRefreshInput: Swift.Sendable {
@@ -6264,7 +6869,7 @@ public struct StartInstanceRefreshInput: Swift.Sendable {
     ///
     /// * Bake time
     public var preferences: AutoScalingClientTypes.RefreshPreferences?
-    /// The strategy to use for the instance refresh. The only valid value is Rolling.
+    /// The strategy to use for the instance refresh. The default value is Rolling.
     public var strategy: AutoScalingClientTypes.RefreshStrategy?
 
     public init(
@@ -6272,8 +6877,7 @@ public struct StartInstanceRefreshInput: Swift.Sendable {
         desiredConfiguration: AutoScalingClientTypes.DesiredConfiguration? = nil,
         preferences: AutoScalingClientTypes.RefreshPreferences? = nil,
         strategy: AutoScalingClientTypes.RefreshStrategy? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.desiredConfiguration = desiredConfiguration
         self.preferences = preferences
@@ -6287,8 +6891,7 @@ public struct StartInstanceRefreshOutput: Swift.Sendable {
 
     public init(
         instanceRefreshId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceRefreshId = instanceRefreshId
     }
 }
@@ -6324,39 +6927,47 @@ public struct SuspendProcessesInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         scalingProcesses: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.scalingProcesses = scalingProcesses
     }
 }
 
 public struct TerminateInstanceInAutoScalingGroupInput: Swift.Sendable {
+    /// The name of the Auto Scaling group. Required when using InstanceIds.
+    public var autoScalingGroupName: Swift.String?
     /// The ID of the instance.
-    /// This member is required.
     public var instanceId: Swift.String?
+    /// The IDs of the instances. You can specify up to 100 instances. This parameter requires that you also specify AutoScalingGroupName.
+    public var instanceIds: [Swift.String]?
     /// Indicates whether terminating the instance also decrements the size of the Auto Scaling group.
     /// This member is required.
     public var shouldDecrementDesiredCapacity: Swift.Bool?
 
     public init(
+        autoScalingGroupName: Swift.String? = nil,
         instanceId: Swift.String? = nil,
+        instanceIds: [Swift.String]? = nil,
         shouldDecrementDesiredCapacity: Swift.Bool? = nil
-    )
-    {
+    ) {
+        self.autoScalingGroupName = autoScalingGroupName
         self.instanceId = instanceId
+        self.instanceIds = instanceIds
         self.shouldDecrementDesiredCapacity = shouldDecrementDesiredCapacity
     }
 }
 
 public struct TerminateInstanceInAutoScalingGroupOutput: Swift.Sendable {
+    /// The scaling activities related to terminating the instances from the Auto Scaling group.
+    public var activities: [AutoScalingClientTypes.Activity]?
     /// A scaling activity.
     public var activity: AutoScalingClientTypes.Activity?
 
     public init(
+        activities: [AutoScalingClientTypes.Activity]? = nil,
         activity: AutoScalingClientTypes.Activity? = nil
-    )
-    {
+    ) {
+        self.activities = activities
         self.activity = activity
     }
 }
@@ -6367,16 +6978,24 @@ public struct UpdateAutoScalingGroupInput: Swift.Sendable {
     public var autoScalingGroupName: Swift.String?
     /// The instance capacity distribution across Availability Zones.
     public var availabilityZoneDistribution: AutoScalingClientTypes.AvailabilityZoneDistribution?
+    /// A list of Availability Zone IDs for the Auto Scaling group. You cannot specify both AvailabilityZones and AvailabilityZoneIds in the same request.
+    public var availabilityZoneIds: [Swift.String]?
+    /// The policy for Availability Zone impairment.
+    public var availabilityZoneImpairmentPolicy: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy?
     /// One or more Availability Zones for the group.
     public var availabilityZones: [Swift.String]?
-    /// Enables or disables Capacity Rebalancing. For more information, see [Use Capacity Rebalancing to handle Amazon EC2 Spot Interruptions](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html) in the Amazon EC2 Auto Scaling User Guide.
+    /// Enables or disables Capacity Rebalancing. If Capacity Rebalancing is disabled, proactive replacement of at-risk Spot Instances does not occur. For more information, see [Capacity Rebalancing in Auto Scaling to replace at-risk Spot Instances](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-capacity-rebalancing.html) in the Amazon EC2 Auto Scaling User Guide. To suspend rebalancing across Availability Zones, use the [SuspendProcesses](https://docs.aws.amazon.com/autoscaling/ec2/APIReference/API_SuspendedProcess.html) API.
     public var capacityRebalance: Swift.Bool?
+    /// The capacity reservation specification for the Auto Scaling group.
+    public var capacityReservationSpecification: AutoScalingClientTypes.CapacityReservationSpecification?
     /// Reserved.
     public var context: Swift.String?
     /// Only needed if you use simple scaling policies. The amount of time, in seconds, between one scaling activity ending and another one starting due to simple scaling policies. For more information, see [Scaling cooldowns for Amazon EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scaling-cooldowns.html) in the Amazon EC2 Auto Scaling User Guide.
     public var defaultCooldown: Swift.Int?
     /// The amount of time, in seconds, until a new instance is considered to have finished initializing and resource consumption to become stable after it enters the InService state. During an instance refresh, Amazon EC2 Auto Scaling waits for the warm-up period after it replaces an instance before it moves on to replacing the next instance. Amazon EC2 Auto Scaling also waits for the warm-up period before aggregating the metrics for new instances with existing instances in the Amazon CloudWatch metrics that are used for scaling, resulting in more reliable usage data. For more information, see [Set the default instance warmup for an Auto Scaling group](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-default-instance-warmup.html) in the Amazon EC2 Auto Scaling User Guide. To manage various warm-up settings at the group level, we recommend that you set the default instance warmup, even if it is set to 0 seconds. To remove a value that you previously set, include the property but specify -1 for the value. However, we strongly recommend keeping the default instance warmup enabled by specifying a value of 0 or other nominal value.
     public var defaultInstanceWarmup: Swift.Int?
+    /// The deletion protection setting for the Auto Scaling group. This setting helps safeguard your Auto Scaling group and its instances by controlling whether the DeleteAutoScalingGroup operation is allowed. When deletion protection is enabled, users cannot delete the Auto Scaling group according to the specified protection level until the setting is changed back to a less restrictive level. The valid values are none, prevent-force-deletion, and prevent-all-deletion. Default: none For more information, see [ Configure deletion protection for your Amazon EC2 Auto Scaling resources](https://docs.aws.amazon.com/autoscaling/ec2/userguide/resource-deletion-protection.html) in the Amazon EC2 Auto Scaling User Guide.
+    public var deletionProtection: AutoScalingClientTypes.DeletionProtection?
     /// The desired capacity is the initial capacity of the Auto Scaling group after this operation completes and the capacity it attempts to maintain. This number must be greater than or equal to the minimum size of the group and less than or equal to the maximum size of the group.
     public var desiredCapacity: Swift.Int?
     /// The unit of measurement for the value specified for desired capacity. Amazon EC2 Auto Scaling supports DesiredCapacityType for attribute-based instance type selection only. For more information, see [Create a mixed instances group using attribute-based instance type selection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/create-mixed-instances-group-attribute-based-instance-type-selection.html) in the Amazon EC2 Auto Scaling User Guide. By default, Amazon EC2 Auto Scaling specifies units, which translates into number of instances. Valid values: units | vcpu | memory-mib
@@ -6385,6 +7004,8 @@ public struct UpdateAutoScalingGroupInput: Swift.Sendable {
     public var healthCheckGracePeriod: Swift.Int?
     /// A comma-separated value string of one or more health check types. The valid values are EC2, EBS, ELB, and VPC_LATTICE. EC2 is the default health check and cannot be disabled. For more information, see [Health checks for instances in an Auto Scaling group](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html) in the Amazon EC2 Auto Scaling User Guide. Only specify EC2 if you must clear a value that was previously set.
     public var healthCheckType: Swift.String?
+    /// The instance lifecycle policy for the Auto Scaling group. This policy controls instance behavior when an instance transitions through its lifecycle states. Configure retention triggers to specify when instances should move to a Retained state instead of automatic termination. For more information, see [ Control instance retention with instance lifecycle policies](https://docs.aws.amazon.com/autoscaling/ec2/userguide/instance-lifecycle-policy.html) in the Amazon EC2 Auto Scaling User Guide.
+    public var instanceLifecyclePolicy: AutoScalingClientTypes.InstanceLifecyclePolicy?
     /// An instance maintenance policy. For more information, see [Set instance maintenance policy](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-maintenance-policy.html) in the Amazon EC2 Auto Scaling User Guide.
     public var instanceMaintenancePolicy: AutoScalingClientTypes.InstanceMaintenancePolicy?
     /// The name of the launch configuration. If you specify LaunchConfigurationName in your update request, you can't specify LaunchTemplate or MixedInstancesPolicy.
@@ -6397,14 +7018,16 @@ public struct UpdateAutoScalingGroupInput: Swift.Sendable {
     public var maxSize: Swift.Int?
     /// The minimum size of the Auto Scaling group.
     public var minSize: Swift.Int?
-    /// The mixed instances policy. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide.
+    /// The mixed instances policy. For more information, see [Auto Scaling groups with multiple instance types and purchase options](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html) in the Amazon EC2 Auto Scaling User Guide. You can remove the Distribution Segments configuration by specifying OnDemandBaseCapacity or OnDemandPercentageAboveBaseCapacity. You can also remove it explicitly by specifying an empty list for DistributionSegments.
     public var mixedInstancesPolicy: AutoScalingClientTypes.MixedInstancesPolicy?
     /// Indicates whether newly launched instances are protected from termination by Amazon EC2 Auto Scaling when scaling in. For more information about preventing instances from terminating on scale in, see [Use instance scale-in protection](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-instance-protection.html) in the Amazon EC2 Auto Scaling User Guide.
     public var newInstancesProtectedFromScaleIn: Swift.Bool?
-    /// The name of an existing placement group into which to launch your instances. To remove the placement group setting, pass an empty string for placement-group. For more information about placement groups, see [Placement groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html) in the Amazon EC2 User Guide for Linux Instances. A cluster placement group is a logical grouping of instances within a single Availability Zone. You cannot specify multiple Availability Zones and a cluster placement group.
+    /// The name of an existing placement group into which to launch your instances. To remove the placement group setting, pass an empty string for placement-group. For more information about placement groups, see [Placement groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html) in the Amazon EC2 User Guide. A cluster placement group is a logical grouping of instances within a single Availability Zone. You cannot specify multiple Availability Zones and a cluster placement group.
     public var placementGroup: Swift.String?
     /// The Amazon Resource Name (ARN) of the service-linked role that the Auto Scaling group uses to call other Amazon Web Services on your behalf. For more information, see [Service-linked roles](https://docs.aws.amazon.com/autoscaling/ec2/userguide/autoscaling-service-linked-role.html) in the Amazon EC2 Auto Scaling User Guide.
     public var serviceLinkedRoleARN: Swift.String?
+    /// If you enable zonal shift with cross-zone disabled load balancers, capacity could become imbalanced across Availability Zones. To skip the validation, specify true. For more information, see [Auto Scaling group zonal shift](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-zonal-shift.html) in the Amazon EC2 Auto Scaling User Guide.
+    public var skipZonalShiftValidation: Swift.Bool?
     /// A policy or a list of policies that are used to select the instances to terminate. The policies are executed in the order that you list them. For more information, see [Configure termination policies for Amazon EC2 Auto Scaling](https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-termination-policies.html) in the Amazon EC2 Auto Scaling User Guide. Valid values: Default | AllocationStrategy | ClosestToNextInstanceHour | NewestInstance | OldestInstance | OldestLaunchConfiguration | OldestLaunchTemplate | arn:aws:lambda:region:account-id:function:my-function:my-alias
     public var terminationPolicies: [Swift.String]?
     /// A comma-separated list of subnet IDs for a virtual private cloud (VPC). If you specify VPCZoneIdentifier with AvailabilityZones, the subnets that you specify must reside in those Availability Zones.
@@ -6413,15 +7036,20 @@ public struct UpdateAutoScalingGroupInput: Swift.Sendable {
     public init(
         autoScalingGroupName: Swift.String? = nil,
         availabilityZoneDistribution: AutoScalingClientTypes.AvailabilityZoneDistribution? = nil,
+        availabilityZoneIds: [Swift.String]? = nil,
+        availabilityZoneImpairmentPolicy: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy? = nil,
         availabilityZones: [Swift.String]? = nil,
         capacityRebalance: Swift.Bool? = nil,
+        capacityReservationSpecification: AutoScalingClientTypes.CapacityReservationSpecification? = nil,
         context: Swift.String? = nil,
         defaultCooldown: Swift.Int? = nil,
         defaultInstanceWarmup: Swift.Int? = nil,
+        deletionProtection: AutoScalingClientTypes.DeletionProtection? = nil,
         desiredCapacity: Swift.Int? = nil,
         desiredCapacityType: Swift.String? = nil,
         healthCheckGracePeriod: Swift.Int? = nil,
         healthCheckType: Swift.String? = nil,
+        instanceLifecyclePolicy: AutoScalingClientTypes.InstanceLifecyclePolicy? = nil,
         instanceMaintenancePolicy: AutoScalingClientTypes.InstanceMaintenancePolicy? = nil,
         launchConfigurationName: Swift.String? = nil,
         launchTemplate: AutoScalingClientTypes.LaunchTemplateSpecification? = nil,
@@ -6432,21 +7060,26 @@ public struct UpdateAutoScalingGroupInput: Swift.Sendable {
         newInstancesProtectedFromScaleIn: Swift.Bool? = nil,
         placementGroup: Swift.String? = nil,
         serviceLinkedRoleARN: Swift.String? = nil,
+        skipZonalShiftValidation: Swift.Bool? = nil,
         terminationPolicies: [Swift.String]? = nil,
         vpcZoneIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoScalingGroupName = autoScalingGroupName
         self.availabilityZoneDistribution = availabilityZoneDistribution
+        self.availabilityZoneIds = availabilityZoneIds
+        self.availabilityZoneImpairmentPolicy = availabilityZoneImpairmentPolicy
         self.availabilityZones = availabilityZones
         self.capacityRebalance = capacityRebalance
+        self.capacityReservationSpecification = capacityReservationSpecification
         self.context = context
         self.defaultCooldown = defaultCooldown
         self.defaultInstanceWarmup = defaultInstanceWarmup
+        self.deletionProtection = deletionProtection
         self.desiredCapacity = desiredCapacity
         self.desiredCapacityType = desiredCapacityType
         self.healthCheckGracePeriod = healthCheckGracePeriod
         self.healthCheckType = healthCheckType
+        self.instanceLifecyclePolicy = instanceLifecyclePolicy
         self.instanceMaintenancePolicy = instanceMaintenancePolicy
         self.launchConfigurationName = launchConfigurationName
         self.launchTemplate = launchTemplate
@@ -6457,6 +7090,7 @@ public struct UpdateAutoScalingGroupInput: Swift.Sendable {
         self.newInstancesProtectedFromScaleIn = newInstancesProtectedFromScaleIn
         self.placementGroup = placementGroup
         self.serviceLinkedRoleARN = serviceLinkedRoleARN
+        self.skipZonalShiftValidation = skipZonalShiftValidation
         self.terminationPolicies = terminationPolicies
         self.vpcZoneIdentifier = vpcZoneIdentifier
     }
@@ -6812,6 +7446,13 @@ extension GetPredictiveScalingForecastInput {
     }
 }
 
+extension LaunchInstancesInput {
+
+    static func urlPathProvider(_ value: LaunchInstancesInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension PutLifecycleHookInput {
 
     static func urlPathProvider(_ value: PutLifecycleHookInput) -> Swift.String? {
@@ -6955,6 +7596,7 @@ extension AttachTrafficSourcesInput {
     static func write(value: AttachTrafficSourcesInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
+        try writer["SkipZonalShiftValidation"].write(value.skipZonalShiftValidation)
         try writer["TrafficSources"].writeList(value.trafficSources, memberWritingClosure: AutoScalingClientTypes.TrafficSourceIdentifier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Action"].write("AttachTrafficSources")
         try writer["Version"].write("2011-01-01")
@@ -6988,6 +7630,7 @@ extension CancelInstanceRefreshInput {
     static func write(value: CancelInstanceRefreshInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
+        try writer["WaitForTransitioningInstances"].write(value.waitForTransitioningInstances)
         try writer["Action"].write("CancelInstanceRefresh")
         try writer["Version"].write("2011-01-01")
     }
@@ -7013,16 +7656,21 @@ extension CreateAutoScalingGroupInput {
         guard let value else { return }
         try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
         try writer["AvailabilityZoneDistribution"].write(value.availabilityZoneDistribution, with: AutoScalingClientTypes.AvailabilityZoneDistribution.write(value:to:))
+        try writer["AvailabilityZoneIds"].writeList(value.availabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AvailabilityZoneImpairmentPolicy"].write(value.availabilityZoneImpairmentPolicy, with: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy.write(value:to:))
         try writer["AvailabilityZones"].writeList(value.availabilityZones, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["CapacityRebalance"].write(value.capacityRebalance)
+        try writer["CapacityReservationSpecification"].write(value.capacityReservationSpecification, with: AutoScalingClientTypes.CapacityReservationSpecification.write(value:to:))
         try writer["Context"].write(value.context)
         try writer["DefaultCooldown"].write(value.defaultCooldown)
         try writer["DefaultInstanceWarmup"].write(value.defaultInstanceWarmup)
+        try writer["DeletionProtection"].write(value.deletionProtection)
         try writer["DesiredCapacity"].write(value.desiredCapacity)
         try writer["DesiredCapacityType"].write(value.desiredCapacityType)
         try writer["HealthCheckGracePeriod"].write(value.healthCheckGracePeriod)
         try writer["HealthCheckType"].write(value.healthCheckType)
         try writer["InstanceId"].write(value.instanceId)
+        try writer["InstanceLifecyclePolicy"].write(value.instanceLifecyclePolicy, with: AutoScalingClientTypes.InstanceLifecyclePolicy.write(value:to:))
         try writer["InstanceMaintenancePolicy"].write(value.instanceMaintenancePolicy, with: AutoScalingClientTypes.InstanceMaintenancePolicy.write(value:to:))
         try writer["LaunchConfigurationName"].write(value.launchConfigurationName)
         try writer["LaunchTemplate"].write(value.launchTemplate, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
@@ -7033,8 +7681,10 @@ extension CreateAutoScalingGroupInput {
         try writer["MinSize"].write(value.minSize)
         try writer["MixedInstancesPolicy"].write(value.mixedInstancesPolicy, with: AutoScalingClientTypes.MixedInstancesPolicy.write(value:to:))
         try writer["NewInstancesProtectedFromScaleIn"].write(value.newInstancesProtectedFromScaleIn)
+        try writer["Operator"].write(value.`operator`, with: AutoScalingClientTypes.Operator.write(value:to:))
         try writer["PlacementGroup"].write(value.placementGroup)
         try writer["ServiceLinkedRoleARN"].write(value.serviceLinkedRoleARN)
+        try writer["SkipZonalShiftValidation"].write(value.skipZonalShiftValidation)
         try writer["Tags"].writeList(value.tags, memberWritingClosure: AutoScalingClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TargetGroupARNs"].writeList(value.targetGroupARNs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TerminationPolicies"].writeList(value.terminationPolicies, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -7195,6 +7845,7 @@ extension DescribeAutoScalingGroupsInput {
         guard let value else { return }
         try writer["AutoScalingGroupNames"].writeList(value.autoScalingGroupNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Filters"].writeList(value.filters, memberWritingClosure: AutoScalingClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludeInstances"].write(value.includeInstances)
         try writer["MaxRecords"].write(value.maxRecords)
         try writer["NextToken"].write(value.nextToken)
         try writer["Action"].write("DescribeAutoScalingGroups")
@@ -7336,6 +7987,7 @@ extension DescribeScalingActivitiesInput {
         guard let value else { return }
         try writer["ActivityIds"].writeList(value.activityIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: AutoScalingClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["IncludeDeletedGroups"].write(value.includeDeletedGroups)
         try writer["MaxRecords"].write(value.maxRecords)
         try writer["NextToken"].write(value.nextToken)
@@ -7534,6 +8186,22 @@ extension GetPredictiveScalingForecastInput {
     }
 }
 
+extension LaunchInstancesInput {
+
+    static func write(value: LaunchInstancesInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
+        try writer["AvailabilityZoneIds"].writeList(value.availabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AvailabilityZones"].writeList(value.availabilityZones, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["RequestedCapacity"].write(value.requestedCapacity)
+        try writer["RetryStrategy"].write(value.retryStrategy)
+        try writer["SubnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Action"].write("LaunchInstances")
+        try writer["Version"].write("2011-01-01")
+    }
+}
+
 extension PutLifecycleHookInput {
 
     static func write(value: PutLifecycleHookInput?, to writer: SmithyFormURL.Writer) throws {
@@ -7717,7 +8385,9 @@ extension TerminateInstanceInAutoScalingGroupInput {
 
     static func write(value: TerminateInstanceInAutoScalingGroupInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
         try writer["InstanceId"].write(value.instanceId)
+        try writer["InstanceIds"].writeList(value.instanceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ShouldDecrementDesiredCapacity"].write(value.shouldDecrementDesiredCapacity)
         try writer["Action"].write("TerminateInstanceInAutoScalingGroup")
         try writer["Version"].write("2011-01-01")
@@ -7730,15 +8400,20 @@ extension UpdateAutoScalingGroupInput {
         guard let value else { return }
         try writer["AutoScalingGroupName"].write(value.autoScalingGroupName)
         try writer["AvailabilityZoneDistribution"].write(value.availabilityZoneDistribution, with: AutoScalingClientTypes.AvailabilityZoneDistribution.write(value:to:))
+        try writer["AvailabilityZoneIds"].writeList(value.availabilityZoneIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AvailabilityZoneImpairmentPolicy"].write(value.availabilityZoneImpairmentPolicy, with: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy.write(value:to:))
         try writer["AvailabilityZones"].writeList(value.availabilityZones, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["CapacityRebalance"].write(value.capacityRebalance)
+        try writer["CapacityReservationSpecification"].write(value.capacityReservationSpecification, with: AutoScalingClientTypes.CapacityReservationSpecification.write(value:to:))
         try writer["Context"].write(value.context)
         try writer["DefaultCooldown"].write(value.defaultCooldown)
         try writer["DefaultInstanceWarmup"].write(value.defaultInstanceWarmup)
+        try writer["DeletionProtection"].write(value.deletionProtection)
         try writer["DesiredCapacity"].write(value.desiredCapacity)
         try writer["DesiredCapacityType"].write(value.desiredCapacityType)
         try writer["HealthCheckGracePeriod"].write(value.healthCheckGracePeriod)
         try writer["HealthCheckType"].write(value.healthCheckType)
+        try writer["InstanceLifecyclePolicy"].write(value.instanceLifecyclePolicy, with: AutoScalingClientTypes.InstanceLifecyclePolicy.write(value:to:))
         try writer["InstanceMaintenancePolicy"].write(value.instanceMaintenancePolicy, with: AutoScalingClientTypes.InstanceMaintenancePolicy.write(value:to:))
         try writer["LaunchConfigurationName"].write(value.launchConfigurationName)
         try writer["LaunchTemplate"].write(value.launchTemplate, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
@@ -7749,6 +8424,7 @@ extension UpdateAutoScalingGroupInput {
         try writer["NewInstancesProtectedFromScaleIn"].write(value.newInstancesProtectedFromScaleIn)
         try writer["PlacementGroup"].write(value.placementGroup)
         try writer["ServiceLinkedRoleARN"].write(value.serviceLinkedRoleARN)
+        try writer["SkipZonalShiftValidation"].write(value.skipZonalShiftValidation)
         try writer["TerminationPolicies"].writeList(value.terminationPolicies, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["VPCZoneIdentifier"].write(value.vpcZoneIdentifier)
         try writer["Action"].write("UpdateAutoScalingGroup")
@@ -8266,6 +8942,21 @@ extension GetPredictiveScalingForecastOutput {
     }
 }
 
+extension LaunchInstancesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> LaunchInstancesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["LaunchInstancesResult"]
+        var value = LaunchInstancesOutput()
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
+        value.clientToken = try reader["ClientToken"].readIfPresent()
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.LaunchInstancesError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.instances = try reader["Instances"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.InstanceCollection.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension PutLifecycleHookOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutLifecycleHookOutput {
@@ -8380,6 +9071,7 @@ extension TerminateInstanceInAutoScalingGroupOutput {
         let responseReader = try SmithyXML.Reader.from(data: data)
         let reader = responseReader["TerminateInstanceInAutoScalingGroupResult"]
         var value = TerminateInstanceInAutoScalingGroupOutput()
+        value.activities = try reader["Activities"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.Activity.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.activity = try reader["Activity"].readIfPresent(with: AutoScalingClientTypes.Activity.read(from:))
         return value
     }
@@ -8397,7 +9089,7 @@ enum AttachInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8412,9 +9104,10 @@ enum AttachLoadBalancersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InstanceRefreshInProgress": return try InstanceRefreshInProgressFault.makeError(baseError: baseError)
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
             case "ServiceLinkedRoleFailure": return try ServiceLinkedRoleFailure.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8427,9 +9120,10 @@ enum AttachLoadBalancerTargetGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InstanceRefreshInProgress": return try InstanceRefreshInProgressFault.makeError(baseError: baseError)
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
             case "ServiceLinkedRoleFailure": return try ServiceLinkedRoleFailure.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8442,9 +9136,10 @@ enum AttachTrafficSourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InstanceRefreshInProgress": return try InstanceRefreshInProgressFault.makeError(baseError: baseError)
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
             case "ServiceLinkedRoleFailure": return try ServiceLinkedRoleFailure.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8457,7 +9152,7 @@ enum BatchDeleteScheduledActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8471,7 +9166,7 @@ enum BatchPutScheduledUpdateGroupActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsFault.makeError(baseError: baseError)
@@ -8487,7 +9182,7 @@ enum CancelInstanceRefreshOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ActiveInstanceRefreshNotFound": return try ActiveInstanceRefreshNotFoundFault.makeError(baseError: baseError)
@@ -8503,7 +9198,7 @@ enum CompleteLifecycleActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8517,7 +9212,7 @@ enum CreateAutoScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsFault.makeError(baseError: baseError)
@@ -8534,7 +9229,7 @@ enum CreateLaunchConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsFault.makeError(baseError: baseError)
@@ -8550,7 +9245,7 @@ enum CreateOrUpdateTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsFault.makeError(baseError: baseError)
@@ -8567,7 +9262,7 @@ enum DeleteAutoScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8583,7 +9278,7 @@ enum DeleteLaunchConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8598,7 +9293,7 @@ enum DeleteLifecycleHookOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8612,7 +9307,7 @@ enum DeleteNotificationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8626,7 +9321,7 @@ enum DeletePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8641,7 +9336,7 @@ enum DeleteScheduledActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8655,7 +9350,7 @@ enum DeleteTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8670,7 +9365,7 @@ enum DeleteWarmPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededFault.makeError(baseError: baseError)
@@ -8687,7 +9382,7 @@ enum DescribeAccountLimitsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8701,7 +9396,7 @@ enum DescribeAdjustmentTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8715,7 +9410,7 @@ enum DescribeAutoScalingGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8730,7 +9425,7 @@ enum DescribeAutoScalingInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8745,7 +9440,7 @@ enum DescribeAutoScalingNotificationTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8759,7 +9454,7 @@ enum DescribeInstanceRefreshesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8774,7 +9469,7 @@ enum DescribeLaunchConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8789,7 +9484,7 @@ enum DescribeLifecycleHooksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8803,7 +9498,7 @@ enum DescribeLifecycleHookTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8817,7 +9512,7 @@ enum DescribeLoadBalancersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8832,7 +9527,7 @@ enum DescribeLoadBalancerTargetGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8847,7 +9542,7 @@ enum DescribeMetricCollectionTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8861,7 +9556,7 @@ enum DescribeNotificationConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8876,7 +9571,7 @@ enum DescribePoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8892,7 +9587,7 @@ enum DescribeScalingActivitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8907,7 +9602,7 @@ enum DescribeScalingProcessTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8921,7 +9616,7 @@ enum DescribeScheduledActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8936,7 +9631,7 @@ enum DescribeTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8951,7 +9646,7 @@ enum DescribeTerminationPolicyTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -8965,7 +9660,7 @@ enum DescribeTrafficSourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8980,7 +9675,7 @@ enum DescribeWarmPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextToken": return try InvalidNextToken.makeError(baseError: baseError)
@@ -8996,7 +9691,7 @@ enum DetachInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9010,7 +9705,7 @@ enum DetachLoadBalancersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9024,7 +9719,7 @@ enum DetachLoadBalancerTargetGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9038,7 +9733,7 @@ enum DetachTrafficSourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9052,7 +9747,7 @@ enum DisableMetricsCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9066,7 +9761,7 @@ enum EnableMetricsCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9080,7 +9775,7 @@ enum EnterStandbyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9094,7 +9789,7 @@ enum ExecutePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9109,7 +9804,7 @@ enum ExitStandbyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9123,9 +9818,25 @@ enum GetPredictiveScalingForecastOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum LaunchInstancesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "IdempotentCallInProgress": return try IdempotentCallInProgressFault.makeError(baseError: baseError)
+            case "IdempotentParameterMismatch": return try IdempotentParameterMismatchError.makeError(baseError: baseError)
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -9137,7 +9848,7 @@ enum PutLifecycleHookOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededFault.makeError(baseError: baseError)
@@ -9152,7 +9863,7 @@ enum PutNotificationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededFault.makeError(baseError: baseError)
@@ -9168,7 +9879,7 @@ enum PutScalingPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededFault.makeError(baseError: baseError)
@@ -9184,7 +9895,7 @@ enum PutScheduledUpdateGroupActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsFault.makeError(baseError: baseError)
@@ -9200,9 +9911,10 @@ enum PutWarmPoolOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InstanceRefreshInProgress": return try InstanceRefreshInProgressFault.makeError(baseError: baseError)
             case "LimitExceeded": return try LimitExceededFault.makeError(baseError: baseError)
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -9215,7 +9927,7 @@ enum RecordLifecycleActionHeartbeatOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9229,7 +9941,7 @@ enum ResumeProcessesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9244,7 +9956,7 @@ enum RollbackInstanceRefreshOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ActiveInstanceRefreshNotFound": return try ActiveInstanceRefreshNotFoundFault.makeError(baseError: baseError)
@@ -9261,7 +9973,7 @@ enum SetDesiredCapacityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9276,7 +9988,7 @@ enum SetInstanceHealthOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9290,7 +10002,7 @@ enum SetInstanceProtectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LimitExceeded": return try LimitExceededFault.makeError(baseError: baseError)
@@ -9305,7 +10017,7 @@ enum StartInstanceRefreshOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InstanceRefreshInProgress": return try InstanceRefreshInProgressFault.makeError(baseError: baseError)
@@ -9321,7 +10033,7 @@ enum SuspendProcessesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9336,7 +10048,7 @@ enum TerminateInstanceInAutoScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9351,7 +10063,7 @@ enum UpdateAutoScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceContention": return try ResourceContentionFault.makeError(baseError: baseError)
@@ -9362,22 +10074,9 @@ enum UpdateAutoScalingGroupOutputError {
     }
 }
 
-extension ServiceLinkedRoleFailure {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ServiceLinkedRoleFailure {
-        let reader = baseError.errorBodyReader
-        var value = ServiceLinkedRoleFailure()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceContentionFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceContentionFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceContentionFault {
         let reader = baseError.errorBodyReader
         var value = ResourceContentionFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9388,9 +10087,35 @@ extension ResourceContentionFault {
     }
 }
 
+extension ServiceLinkedRoleFailure {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ServiceLinkedRoleFailure {
+        let reader = baseError.errorBodyReader
+        var value = ServiceLinkedRoleFailure()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InstanceRefreshInProgressFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InstanceRefreshInProgressFault {
+        let reader = baseError.errorBodyReader
+        var value = InstanceRefreshInProgressFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension AlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = AlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9403,7 +10128,7 @@ extension AlreadyExistsFault {
 
 extension LimitExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> LimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> LimitExceededFault {
         let reader = baseError.errorBodyReader
         var value = LimitExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9416,7 +10141,7 @@ extension LimitExceededFault {
 
 extension ActiveInstanceRefreshNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ActiveInstanceRefreshNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ActiveInstanceRefreshNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ActiveInstanceRefreshNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9429,7 +10154,7 @@ extension ActiveInstanceRefreshNotFoundFault {
 
 extension ResourceInUseFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceInUseFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceInUseFault {
         let reader = baseError.errorBodyReader
         var value = ResourceInUseFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9442,7 +10167,7 @@ extension ResourceInUseFault {
 
 extension ScalingActivityInProgressFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ScalingActivityInProgressFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ScalingActivityInProgressFault {
         let reader = baseError.errorBodyReader
         var value = ScalingActivityInProgressFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9455,7 +10180,7 @@ extension ScalingActivityInProgressFault {
 
 extension InvalidNextToken {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidNextToken {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidNextToken {
         let reader = baseError.errorBodyReader
         var value = InvalidNextToken()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9466,9 +10191,35 @@ extension InvalidNextToken {
     }
 }
 
+extension IdempotentCallInProgressFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IdempotentCallInProgressFault {
+        let reader = baseError.errorBodyReader
+        var value = IdempotentCallInProgressFault()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension IdempotentParameterMismatchError {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IdempotentParameterMismatchError {
+        let reader = baseError.errorBodyReader
+        var value = IdempotentParameterMismatchError()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension IrreversibleInstanceRefreshFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IrreversibleInstanceRefreshFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IrreversibleInstanceRefreshFault {
         let reader = baseError.errorBodyReader
         var value = IrreversibleInstanceRefreshFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9479,27 +10230,57 @@ extension IrreversibleInstanceRefreshFault {
     }
 }
 
-extension InstanceRefreshInProgressFault {
+extension AutoScalingClientTypes.AcceleratorCountRequest {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InstanceRefreshInProgressFault {
-        let reader = baseError.errorBodyReader
-        var value = InstanceRefreshInProgressFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func write(value: AutoScalingClientTypes.AcceleratorCountRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Max"].write(value.max)
+        try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AcceleratorCountRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.AcceleratorCountRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest {
+extension AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest {
+    static func write(value: AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Max"].write(value.max)
+        try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest()
-        value.scheduledActionName = try reader["ScheduledActionName"].readIfPresent() ?? ""
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        var value = AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.Activity {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Activity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.Activity()
+        value.activityId = try reader["ActivityId"].readIfPresent() ?? ""
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent()
+        value.cause = try reader["Cause"].readIfPresent() ?? ""
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.statusCode = try reader["StatusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.progress = try reader["Progress"].readIfPresent()
+        value.details = try reader["Details"].readIfPresent()
+        value.autoScalingGroupState = try reader["AutoScalingGroupState"].readIfPresent()
+        value.autoScalingGroupARN = try reader["AutoScalingGroupARN"].readIfPresent()
         return value
     }
 }
@@ -9510,6 +10291,32 @@ extension AutoScalingClientTypes.AdjustmentType {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = AutoScalingClientTypes.AdjustmentType()
         value.adjustmentType = try reader["AdjustmentType"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.Alarm {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Alarm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.Alarm()
+        value.alarmName = try reader["AlarmName"].readIfPresent()
+        value.alarmARN = try reader["AlarmARN"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.AlarmSpecification {
+
+    static func write(value: AutoScalingClientTypes.AlarmSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Alarms"].writeList(value.alarms, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AlarmSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.AlarmSpecification()
+        value.alarms = try reader["Alarms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9530,6 +10337,7 @@ extension AutoScalingClientTypes.AutoScalingGroup {
         value.predictedCapacity = try reader["PredictedCapacity"].readIfPresent()
         value.defaultCooldown = try reader["DefaultCooldown"].readIfPresent() ?? 0
         value.availabilityZones = try reader["AvailabilityZones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.availabilityZoneIds = try reader["AvailabilityZoneIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.loadBalancerNames = try reader["LoadBalancerNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.targetGroupARNs = try reader["TargetGroupARNs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.healthCheckType = try reader["HealthCheckType"].readIfPresent() ?? ""
@@ -9554,7 +10362,33 @@ extension AutoScalingClientTypes.AutoScalingGroup {
         value.defaultInstanceWarmup = try reader["DefaultInstanceWarmup"].readIfPresent()
         value.trafficSources = try reader["TrafficSources"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.TrafficSourceIdentifier.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.instanceMaintenancePolicy = try reader["InstanceMaintenancePolicy"].readIfPresent(with: AutoScalingClientTypes.InstanceMaintenancePolicy.read(from:))
+        value.deletionProtection = try reader["DeletionProtection"].readIfPresent()
         value.availabilityZoneDistribution = try reader["AvailabilityZoneDistribution"].readIfPresent(with: AutoScalingClientTypes.AvailabilityZoneDistribution.read(from:))
+        value.availabilityZoneImpairmentPolicy = try reader["AvailabilityZoneImpairmentPolicy"].readIfPresent(with: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy.read(from:))
+        value.capacityReservationSpecification = try reader["CapacityReservationSpecification"].readIfPresent(with: AutoScalingClientTypes.CapacityReservationSpecification.read(from:))
+        value.instanceLifecyclePolicy = try reader["InstanceLifecyclePolicy"].readIfPresent(with: AutoScalingClientTypes.InstanceLifecyclePolicy.read(from:))
+        value.`operator` = try reader["Operator"].readIfPresent(with: AutoScalingClientTypes.Operator.read(from:))
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.AutoScalingInstanceDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AutoScalingInstanceDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.AutoScalingInstanceDetails()
+        value.instanceId = try reader["InstanceId"].readIfPresent() ?? ""
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent() ?? ""
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent() ?? ""
+        value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
+        value.lifecycleState = try reader["LifecycleState"].readIfPresent() ?? ""
+        value.healthStatus = try reader["HealthStatus"].readIfPresent() ?? ""
+        value.launchConfigurationName = try reader["LaunchConfigurationName"].readIfPresent()
+        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
+        value.imageId = try reader["ImageId"].readIfPresent()
+        value.protectedFromScaleIn = try reader["ProtectedFromScaleIn"].readIfPresent() ?? false
+        value.weightedCapacity = try reader["WeightedCapacity"].readIfPresent()
         return value
     }
 }
@@ -9570,6 +10404,304 @@ extension AutoScalingClientTypes.AvailabilityZoneDistribution {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = AutoScalingClientTypes.AvailabilityZoneDistribution()
         value.capacityDistributionStrategy = try reader["CapacityDistributionStrategy"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy {
+
+    static func write(value: AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ImpairedZoneHealthCheckBehavior"].write(value.impairedZoneHealthCheckBehavior)
+        try writer["ZonalShiftEnabled"].write(value.zonalShiftEnabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.AvailabilityZoneImpairmentPolicy()
+        value.zonalShiftEnabled = try reader["ZonalShiftEnabled"].readIfPresent()
+        value.impairedZoneHealthCheckBehavior = try reader["ImpairedZoneHealthCheckBehavior"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest {
+
+    static func write(value: AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Max"].write(value.max)
+        try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.BaselinePerformanceFactorsRequest {
+
+    static func write(value: AutoScalingClientTypes.BaselinePerformanceFactorsRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Cpu"].write(value.cpu, with: AutoScalingClientTypes.CpuPerformanceFactorRequest.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.BaselinePerformanceFactorsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.BaselinePerformanceFactorsRequest()
+        value.cpu = try reader["Cpu"].readIfPresent(with: AutoScalingClientTypes.CpuPerformanceFactorRequest.read(from:))
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.BlockDeviceMapping {
+
+    static func write(value: AutoScalingClientTypes.BlockDeviceMapping?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DeviceName"].write(value.deviceName)
+        try writer["Ebs"].write(value.ebs, with: AutoScalingClientTypes.Ebs.write(value:to:))
+        try writer["NoDevice"].write(value.noDevice)
+        try writer["VirtualName"].write(value.virtualName)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.BlockDeviceMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.BlockDeviceMapping()
+        value.virtualName = try reader["VirtualName"].readIfPresent()
+        value.deviceName = try reader["DeviceName"].readIfPresent() ?? ""
+        value.ebs = try reader["Ebs"].readIfPresent(with: AutoScalingClientTypes.Ebs.read(from:))
+        value.noDevice = try reader["NoDevice"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.CapacityForecast {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CapacityForecast {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.CapacityForecast()
+        value.timestamps = try reader["Timestamps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.dateTime), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.CapacityReservationSpecification {
+
+    static func write(value: AutoScalingClientTypes.CapacityReservationSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityReservationPreference"].write(value.capacityReservationPreference)
+        try writer["CapacityReservationTarget"].write(value.capacityReservationTarget, with: AutoScalingClientTypes.CapacityReservationTarget.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CapacityReservationSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.CapacityReservationSpecification()
+        value.capacityReservationPreference = try reader["CapacityReservationPreference"].readIfPresent()
+        value.capacityReservationTarget = try reader["CapacityReservationTarget"].readIfPresent(with: AutoScalingClientTypes.CapacityReservationTarget.read(from:))
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.CapacityReservationTarget {
+
+    static func write(value: AutoScalingClientTypes.CapacityReservationTarget?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityReservationIds"].writeList(value.capacityReservationIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CapacityReservationResourceGroupArns"].writeList(value.capacityReservationResourceGroupArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CapacityReservationTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.CapacityReservationTarget()
+        value.capacityReservationIds = try reader["CapacityReservationIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityReservationResourceGroupArns = try reader["CapacityReservationResourceGroupArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.CpuPerformanceFactorRequest {
+
+    static func write(value: AutoScalingClientTypes.CpuPerformanceFactorRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Reference"].writeList(value.references, memberWritingClosure: AutoScalingClientTypes.PerformanceFactorReferenceRequest.write(value:to:), memberNodeInfo: "item", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CpuPerformanceFactorRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.CpuPerformanceFactorRequest()
+        value.references = try reader["Reference"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.PerformanceFactorReferenceRequest.read(from:), memberNodeInfo: "item", isFlattened: false)
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.CustomizedMetricSpecification {
+
+    static func write(value: AutoScalingClientTypes.CustomizedMetricSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: AutoScalingClientTypes.MetricDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MetricName"].write(value.metricName)
+        try writer["Metrics"].writeList(value.metrics, memberWritingClosure: AutoScalingClientTypes.TargetTrackingMetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Namespace"].write(value.namespace)
+        try writer["Period"].write(value.period)
+        try writer["Statistic"].write(value.statistic)
+        try writer["Unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CustomizedMetricSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.CustomizedMetricSpecification()
+        value.metricName = try reader["MetricName"].readIfPresent()
+        value.namespace = try reader["Namespace"].readIfPresent()
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDimension.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.statistic = try reader["Statistic"].readIfPresent()
+        value.unit = try reader["Unit"].readIfPresent()
+        value.period = try reader["Period"].readIfPresent()
+        value.metrics = try reader["Metrics"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.TargetTrackingMetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.DesiredConfiguration {
+
+    static func write(value: AutoScalingClientTypes.DesiredConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["LaunchTemplate"].write(value.launchTemplate, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
+        try writer["MixedInstancesPolicy"].write(value.mixedInstancesPolicy, with: AutoScalingClientTypes.MixedInstancesPolicy.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.DesiredConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.DesiredConfiguration()
+        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
+        value.mixedInstancesPolicy = try reader["MixedInstancesPolicy"].readIfPresent(with: AutoScalingClientTypes.MixedInstancesPolicy.read(from:))
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.DistributionSegment {
+
+    static func write(value: AutoScalingClientTypes.DistributionSegment?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["TargetCapacityTypes"].writeList(value.targetCapacityTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AutoScalingClientTypes.TargetCapacityType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.DistributionSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.DistributionSegment()
+        value.targetCapacityTypes = try reader["TargetCapacityTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AutoScalingClientTypes.TargetCapacityType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.Ebs {
+
+    static func write(value: AutoScalingClientTypes.Ebs?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DeleteOnTermination"].write(value.deleteOnTermination)
+        try writer["Encrypted"].write(value.encrypted)
+        try writer["Iops"].write(value.iops)
+        try writer["SnapshotId"].write(value.snapshotId)
+        try writer["Throughput"].write(value.throughput)
+        try writer["VolumeSize"].write(value.volumeSize)
+        try writer["VolumeType"].write(value.volumeType)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Ebs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.Ebs()
+        value.snapshotId = try reader["SnapshotId"].readIfPresent()
+        value.volumeSize = try reader["VolumeSize"].readIfPresent()
+        value.volumeType = try reader["VolumeType"].readIfPresent()
+        value.deleteOnTermination = try reader["DeleteOnTermination"].readIfPresent()
+        value.iops = try reader["Iops"].readIfPresent()
+        value.encrypted = try reader["Encrypted"].readIfPresent()
+        value.throughput = try reader["Throughput"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.EnabledMetric {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.EnabledMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.EnabledMetric()
+        value.metric = try reader["Metric"].readIfPresent()
+        value.granularity = try reader["Granularity"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.FailedScheduledUpdateGroupActionRequest()
+        value.scheduledActionName = try reader["ScheduledActionName"].readIfPresent() ?? ""
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.Filter {
+
+    static func write(value: AutoScalingClientTypes.Filter?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension AutoScalingClientTypes.Instance {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Instance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.Instance()
+        value.instanceId = try reader["InstanceId"].readIfPresent() ?? ""
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent() ?? ""
+        value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
+        value.lifecycleState = try reader["LifecycleState"].readIfPresent() ?? .sdkUnknown("")
+        value.healthStatus = try reader["HealthStatus"].readIfPresent() ?? ""
+        value.launchConfigurationName = try reader["LaunchConfigurationName"].readIfPresent()
+        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
+        value.imageId = try reader["ImageId"].readIfPresent()
+        value.protectedFromScaleIn = try reader["ProtectedFromScaleIn"].readIfPresent() ?? false
+        value.weightedCapacity = try reader["WeightedCapacity"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.InstanceCollection {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceCollection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.InstanceCollection()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.marketType = try reader["MarketType"].readIfPresent()
+        value.subnetId = try reader["SubnetId"].readIfPresent()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
+        value.instanceIds = try reader["InstanceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.InstanceLifecyclePolicy {
+
+    static func write(value: AutoScalingClientTypes.InstanceLifecyclePolicy?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["RetentionTriggers"].write(value.retentionTriggers, with: AutoScalingClientTypes.RetentionTriggers.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceLifecyclePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.InstanceLifecyclePolicy()
+        value.retentionTriggers = try reader["RetentionTriggers"].readIfPresent(with: AutoScalingClientTypes.RetentionTriggers.read(from:))
         return value
     }
 }
@@ -9591,201 +10723,91 @@ extension AutoScalingClientTypes.InstanceMaintenancePolicy {
     }
 }
 
-extension AutoScalingClientTypes.TrafficSourceIdentifier {
+extension AutoScalingClientTypes.InstanceMetadataOptions {
 
-    static func write(value: AutoScalingClientTypes.TrafficSourceIdentifier?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.InstanceMetadataOptions?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Identifier"].write(value.identifier)
-        try writer["Type"].write(value.type)
+        try writer["HttpEndpoint"].write(value.httpEndpoint)
+        try writer["HttpPutResponseHopLimit"].write(value.httpPutResponseHopLimit)
+        try writer["HttpTokens"].write(value.httpTokens)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.TrafficSourceIdentifier {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceMetadataOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.TrafficSourceIdentifier()
-        value.identifier = try reader["Identifier"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent()
+        var value = AutoScalingClientTypes.InstanceMetadataOptions()
+        value.httpTokens = try reader["HttpTokens"].readIfPresent()
+        value.httpPutResponseHopLimit = try reader["HttpPutResponseHopLimit"].readIfPresent()
+        value.httpEndpoint = try reader["HttpEndpoint"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.WarmPoolConfiguration {
+extension AutoScalingClientTypes.InstanceMonitoring {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.WarmPoolConfiguration {
+    static func write(value: AutoScalingClientTypes.InstanceMonitoring?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceMonitoring {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.WarmPoolConfiguration()
-        value.maxGroupPreparedCapacity = try reader["MaxGroupPreparedCapacity"].readIfPresent()
-        value.minSize = try reader["MinSize"].readIfPresent()
-        value.poolState = try reader["PoolState"].readIfPresent()
+        var value = AutoScalingClientTypes.InstanceMonitoring()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.InstanceRefresh {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefresh {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.InstanceRefresh()
+        value.instanceRefreshId = try reader["InstanceRefreshId"].readIfPresent()
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
-        value.instanceReusePolicy = try reader["InstanceReusePolicy"].readIfPresent(with: AutoScalingClientTypes.InstanceReusePolicy.read(from:))
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
+        value.instancesToUpdate = try reader["InstancesToUpdate"].readIfPresent()
+        value.progressDetails = try reader["ProgressDetails"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshProgressDetails.read(from:))
+        value.preferences = try reader["Preferences"].readIfPresent(with: AutoScalingClientTypes.RefreshPreferences.read(from:))
+        value.desiredConfiguration = try reader["DesiredConfiguration"].readIfPresent(with: AutoScalingClientTypes.DesiredConfiguration.read(from:))
+        value.rollbackDetails = try reader["RollbackDetails"].readIfPresent(with: AutoScalingClientTypes.RollbackDetails.read(from:))
+        value.strategy = try reader["Strategy"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.InstanceReusePolicy {
+extension AutoScalingClientTypes.InstanceRefreshLivePoolProgress {
 
-    static func write(value: AutoScalingClientTypes.InstanceReusePolicy?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["ReuseOnScaleIn"].write(value.reuseOnScaleIn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceReusePolicy {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefreshLivePoolProgress {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceReusePolicy()
-        value.reuseOnScaleIn = try reader["ReuseOnScaleIn"].readIfPresent()
+        var value = AutoScalingClientTypes.InstanceRefreshLivePoolProgress()
+        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
+        value.instancesToUpdate = try reader["InstancesToUpdate"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.TagDescription {
+extension AutoScalingClientTypes.InstanceRefreshProgressDetails {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.TagDescription {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefreshProgressDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.TagDescription()
-        value.resourceId = try reader["ResourceId"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.key = try reader["Key"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        value.propagateAtLaunch = try reader["PropagateAtLaunch"].readIfPresent()
+        var value = AutoScalingClientTypes.InstanceRefreshProgressDetails()
+        value.livePoolProgress = try reader["LivePoolProgress"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshLivePoolProgress.read(from:))
+        value.warmPoolProgress = try reader["WarmPoolProgress"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshWarmPoolProgress.read(from:))
         return value
     }
 }
 
-extension AutoScalingClientTypes.EnabledMetric {
+extension AutoScalingClientTypes.InstanceRefreshWarmPoolProgress {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.EnabledMetric {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefreshWarmPoolProgress {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.EnabledMetric()
-        value.metric = try reader["Metric"].readIfPresent()
-        value.granularity = try reader["Granularity"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.SuspendedProcess {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.SuspendedProcess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.SuspendedProcess()
-        value.processName = try reader["ProcessName"].readIfPresent()
-        value.suspensionReason = try reader["SuspensionReason"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.Instance {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Instance {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.Instance()
-        value.instanceId = try reader["InstanceId"].readIfPresent() ?? ""
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent() ?? ""
-        value.lifecycleState = try reader["LifecycleState"].readIfPresent() ?? .sdkUnknown("")
-        value.healthStatus = try reader["HealthStatus"].readIfPresent() ?? ""
-        value.launchConfigurationName = try reader["LaunchConfigurationName"].readIfPresent()
-        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
-        value.protectedFromScaleIn = try reader["ProtectedFromScaleIn"].readIfPresent() ?? false
-        value.weightedCapacity = try reader["WeightedCapacity"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.LaunchTemplateSpecification {
-
-    static func write(value: AutoScalingClientTypes.LaunchTemplateSpecification?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["LaunchTemplateId"].write(value.launchTemplateId)
-        try writer["LaunchTemplateName"].write(value.launchTemplateName)
-        try writer["Version"].write(value.version)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchTemplateSpecification {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LaunchTemplateSpecification()
-        value.launchTemplateId = try reader["LaunchTemplateId"].readIfPresent()
-        value.launchTemplateName = try reader["LaunchTemplateName"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.MixedInstancesPolicy {
-
-    static func write(value: AutoScalingClientTypes.MixedInstancesPolicy?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["InstancesDistribution"].write(value.instancesDistribution, with: AutoScalingClientTypes.InstancesDistribution.write(value:to:))
-        try writer["LaunchTemplate"].write(value.launchTemplate, with: AutoScalingClientTypes.LaunchTemplate.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MixedInstancesPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.MixedInstancesPolicy()
-        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplate.read(from:))
-        value.instancesDistribution = try reader["InstancesDistribution"].readIfPresent(with: AutoScalingClientTypes.InstancesDistribution.read(from:))
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstancesDistribution {
-
-    static func write(value: AutoScalingClientTypes.InstancesDistribution?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["OnDemandAllocationStrategy"].write(value.onDemandAllocationStrategy)
-        try writer["OnDemandBaseCapacity"].write(value.onDemandBaseCapacity)
-        try writer["OnDemandPercentageAboveBaseCapacity"].write(value.onDemandPercentageAboveBaseCapacity)
-        try writer["SpotAllocationStrategy"].write(value.spotAllocationStrategy)
-        try writer["SpotInstancePools"].write(value.spotInstancePools)
-        try writer["SpotMaxPrice"].write(value.spotMaxPrice)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstancesDistribution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstancesDistribution()
-        value.onDemandAllocationStrategy = try reader["OnDemandAllocationStrategy"].readIfPresent()
-        value.onDemandBaseCapacity = try reader["OnDemandBaseCapacity"].readIfPresent()
-        value.onDemandPercentageAboveBaseCapacity = try reader["OnDemandPercentageAboveBaseCapacity"].readIfPresent()
-        value.spotAllocationStrategy = try reader["SpotAllocationStrategy"].readIfPresent()
-        value.spotInstancePools = try reader["SpotInstancePools"].readIfPresent()
-        value.spotMaxPrice = try reader["SpotMaxPrice"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.LaunchTemplate {
-
-    static func write(value: AutoScalingClientTypes.LaunchTemplate?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["LaunchTemplateSpecification"].write(value.launchTemplateSpecification, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
-        try writer["Overrides"].writeList(value.overrides, memberWritingClosure: AutoScalingClientTypes.LaunchTemplateOverrides.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchTemplate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LaunchTemplate()
-        value.launchTemplateSpecification = try reader["LaunchTemplateSpecification"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
-        value.overrides = try reader["Overrides"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.LaunchTemplateOverrides.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.LaunchTemplateOverrides {
-
-    static func write(value: AutoScalingClientTypes.LaunchTemplateOverrides?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["InstanceRequirements"].write(value.instanceRequirements, with: AutoScalingClientTypes.InstanceRequirements.write(value:to:))
-        try writer["InstanceType"].write(value.instanceType)
-        try writer["LaunchTemplateSpecification"].write(value.launchTemplateSpecification, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
-        try writer["WeightedCapacity"].write(value.weightedCapacity)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchTemplateOverrides {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LaunchTemplateOverrides()
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.weightedCapacity = try reader["WeightedCapacity"].readIfPresent()
-        value.launchTemplateSpecification = try reader["LaunchTemplateSpecification"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
-        value.instanceRequirements = try reader["InstanceRequirements"].readIfPresent(with: AutoScalingClientTypes.InstanceRequirements.read(from:))
+        var value = AutoScalingClientTypes.InstanceRefreshWarmPoolProgress()
+        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
+        value.instancesToUpdate = try reader["InstancesToUpdate"].readIfPresent()
         return value
     }
 }
@@ -9802,6 +10824,7 @@ extension AutoScalingClientTypes.InstanceRequirements {
         try writer["AllowedInstanceTypes"].writeList(value.allowedInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["BareMetal"].write(value.bareMetal)
         try writer["BaselineEbsBandwidthMbps"].write(value.baselineEbsBandwidthMbps, with: AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest.write(value:to:))
+        try writer["BaselinePerformanceFactors"].write(value.baselinePerformanceFactors, with: AutoScalingClientTypes.BaselinePerformanceFactorsRequest.write(value:to:))
         try writer["BurstablePerformance"].write(value.burstablePerformance)
         try writer["CpuManufacturers"].writeList(value.cpuManufacturers, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AutoScalingClientTypes.CpuManufacturer>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ExcludedInstanceTypes"].writeList(value.excludedInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -9847,108 +10870,219 @@ extension AutoScalingClientTypes.InstanceRequirements {
         value.acceleratorTotalMemoryMiB = try reader["AcceleratorTotalMemoryMiB"].readIfPresent(with: AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest.read(from:))
         value.networkBandwidthGbps = try reader["NetworkBandwidthGbps"].readIfPresent(with: AutoScalingClientTypes.NetworkBandwidthGbpsRequest.read(from:))
         value.allowedInstanceTypes = try reader["AllowedInstanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.baselinePerformanceFactors = try reader["BaselinePerformanceFactors"].readIfPresent(with: AutoScalingClientTypes.BaselinePerformanceFactorsRequest.read(from:))
         return value
     }
 }
 
-extension AutoScalingClientTypes.NetworkBandwidthGbpsRequest {
+extension AutoScalingClientTypes.InstanceReusePolicy {
 
-    static func write(value: AutoScalingClientTypes.NetworkBandwidthGbpsRequest?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.InstanceReusePolicy?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Max"].write(value.max)
-        try writer["Min"].write(value.min)
+        try writer["ReuseOnScaleIn"].write(value.reuseOnScaleIn)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.NetworkBandwidthGbpsRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceReusePolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.NetworkBandwidthGbpsRequest()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
+        var value = AutoScalingClientTypes.InstanceReusePolicy()
+        value.reuseOnScaleIn = try reader["ReuseOnScaleIn"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest {
+extension AutoScalingClientTypes.InstancesDistribution {
 
-    static func write(value: AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.InstancesDistribution?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Max"].write(value.max)
-        try writer["Min"].write(value.min)
+        try writer["DistributionSegments"].writeList(value.distributionSegments, memberWritingClosure: AutoScalingClientTypes.DistributionSegment.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["OnDemandAllocationStrategy"].write(value.onDemandAllocationStrategy)
+        try writer["OnDemandBaseCapacity"].write(value.onDemandBaseCapacity)
+        try writer["OnDemandPercentageAboveBaseCapacity"].write(value.onDemandPercentageAboveBaseCapacity)
+        try writer["SpotAllocationStrategy"].write(value.spotAllocationStrategy)
+        try writer["SpotInstancePools"].write(value.spotInstancePools)
+        try writer["SpotMaxPrice"].write(value.spotMaxPrice)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstancesDistribution {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.AcceleratorTotalMemoryMiBRequest()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
+        var value = AutoScalingClientTypes.InstancesDistribution()
+        value.onDemandAllocationStrategy = try reader["OnDemandAllocationStrategy"].readIfPresent()
+        value.onDemandBaseCapacity = try reader["OnDemandBaseCapacity"].readIfPresent()
+        value.onDemandPercentageAboveBaseCapacity = try reader["OnDemandPercentageAboveBaseCapacity"].readIfPresent()
+        value.spotAllocationStrategy = try reader["SpotAllocationStrategy"].readIfPresent()
+        value.spotInstancePools = try reader["SpotInstancePools"].readIfPresent()
+        value.spotMaxPrice = try reader["SpotMaxPrice"].readIfPresent()
+        value.distributionSegments = try reader["DistributionSegments"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.DistributionSegment.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension AutoScalingClientTypes.AcceleratorCountRequest {
+extension AutoScalingClientTypes.LaunchConfiguration {
 
-    static func write(value: AutoScalingClientTypes.AcceleratorCountRequest?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Max"].write(value.max)
-        try writer["Min"].write(value.min)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AcceleratorCountRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.AcceleratorCountRequest()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
+        var value = AutoScalingClientTypes.LaunchConfiguration()
+        value.launchConfigurationName = try reader["LaunchConfigurationName"].readIfPresent() ?? ""
+        value.launchConfigurationARN = try reader["LaunchConfigurationARN"].readIfPresent()
+        value.imageId = try reader["ImageId"].readIfPresent() ?? ""
+        value.keyName = try reader["KeyName"].readIfPresent()
+        value.securityGroups = try reader["SecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.classicLinkVPCId = try reader["ClassicLinkVPCId"].readIfPresent()
+        value.classicLinkVPCSecurityGroups = try reader["ClassicLinkVPCSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userData = try reader["UserData"].readIfPresent()
+        value.instanceType = try reader["InstanceType"].readIfPresent() ?? ""
+        value.kernelId = try reader["KernelId"].readIfPresent()
+        value.ramdiskId = try reader["RamdiskId"].readIfPresent()
+        value.blockDeviceMappings = try reader["BlockDeviceMappings"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.BlockDeviceMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.instanceMonitoring = try reader["InstanceMonitoring"].readIfPresent(with: AutoScalingClientTypes.InstanceMonitoring.read(from:))
+        value.spotPrice = try reader["SpotPrice"].readIfPresent()
+        value.iamInstanceProfile = try reader["IamInstanceProfile"].readIfPresent()
+        value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.ebsOptimized = try reader["EbsOptimized"].readIfPresent()
+        value.associatePublicIpAddress = try reader["AssociatePublicIpAddress"].readIfPresent()
+        value.placementTenancy = try reader["PlacementTenancy"].readIfPresent()
+        value.metadataOptions = try reader["MetadataOptions"].readIfPresent(with: AutoScalingClientTypes.InstanceMetadataOptions.read(from:))
         return value
     }
 }
 
-extension AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest {
+extension AutoScalingClientTypes.LaunchInstancesError {
 
-    static func write(value: AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Max"].write(value.max)
-        try writer["Min"].write(value.min)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchInstancesError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.BaselineEbsBandwidthMbpsRequest()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
+        var value = AutoScalingClientTypes.LaunchInstancesError()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.marketType = try reader["MarketType"].readIfPresent()
+        value.subnetId = try reader["SubnetId"].readIfPresent()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.availabilityZoneId = try reader["AvailabilityZoneId"].readIfPresent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.TotalLocalStorageGBRequest {
+extension AutoScalingClientTypes.LaunchTemplate {
 
-    static func write(value: AutoScalingClientTypes.TotalLocalStorageGBRequest?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.LaunchTemplate?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Max"].write(value.max)
-        try writer["Min"].write(value.min)
+        try writer["LaunchTemplateSpecification"].write(value.launchTemplateSpecification, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
+        try writer["Overrides"].writeList(value.overrides, memberWritingClosure: AutoScalingClientTypes.LaunchTemplateOverrides.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.TotalLocalStorageGBRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchTemplate {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.TotalLocalStorageGBRequest()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
+        var value = AutoScalingClientTypes.LaunchTemplate()
+        value.launchTemplateSpecification = try reader["LaunchTemplateSpecification"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
+        value.overrides = try reader["Overrides"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.LaunchTemplateOverrides.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension AutoScalingClientTypes.NetworkInterfaceCountRequest {
+extension AutoScalingClientTypes.LaunchTemplateOverrides {
 
-    static func write(value: AutoScalingClientTypes.NetworkInterfaceCountRequest?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.LaunchTemplateOverrides?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Max"].write(value.max)
-        try writer["Min"].write(value.min)
+        try writer["ImageId"].write(value.imageId)
+        try writer["InstanceRequirements"].write(value.instanceRequirements, with: AutoScalingClientTypes.InstanceRequirements.write(value:to:))
+        try writer["InstanceType"].write(value.instanceType)
+        try writer["LaunchTemplateSpecification"].write(value.launchTemplateSpecification, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
+        try writer["WeightedCapacity"].write(value.weightedCapacity)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.NetworkInterfaceCountRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchTemplateOverrides {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.NetworkInterfaceCountRequest()
-        value.min = try reader["Min"].readIfPresent()
-        value.max = try reader["Max"].readIfPresent()
+        var value = AutoScalingClientTypes.LaunchTemplateOverrides()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.weightedCapacity = try reader["WeightedCapacity"].readIfPresent()
+        value.launchTemplateSpecification = try reader["LaunchTemplateSpecification"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
+        value.instanceRequirements = try reader["InstanceRequirements"].readIfPresent(with: AutoScalingClientTypes.InstanceRequirements.read(from:))
+        value.imageId = try reader["ImageId"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.LaunchTemplateSpecification {
+
+    static func write(value: AutoScalingClientTypes.LaunchTemplateSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["LaunchTemplateId"].write(value.launchTemplateId)
+        try writer["LaunchTemplateName"].write(value.launchTemplateName)
+        try writer["Version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchTemplateSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.LaunchTemplateSpecification()
+        value.launchTemplateId = try reader["LaunchTemplateId"].readIfPresent()
+        value.launchTemplateName = try reader["LaunchTemplateName"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.LifecycleHook {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LifecycleHook {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.LifecycleHook()
+        value.lifecycleHookName = try reader["LifecycleHookName"].readIfPresent()
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
+        value.lifecycleTransition = try reader["LifecycleTransition"].readIfPresent()
+        value.notificationTargetARN = try reader["NotificationTargetARN"].readIfPresent()
+        value.roleARN = try reader["RoleARN"].readIfPresent()
+        value.notificationMetadata = try reader["NotificationMetadata"].readIfPresent()
+        value.heartbeatTimeout = try reader["HeartbeatTimeout"].readIfPresent()
+        value.globalTimeout = try reader["GlobalTimeout"].readIfPresent()
+        value.defaultResult = try reader["DefaultResult"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.LifecycleHookSpecification {
+
+    static func write(value: AutoScalingClientTypes.LifecycleHookSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultResult"].write(value.defaultResult)
+        try writer["HeartbeatTimeout"].write(value.heartbeatTimeout)
+        try writer["LifecycleHookName"].write(value.lifecycleHookName)
+        try writer["LifecycleTransition"].write(value.lifecycleTransition)
+        try writer["NotificationMetadata"].write(value.notificationMetadata)
+        try writer["NotificationTargetARN"].write(value.notificationTargetARN)
+        try writer["RoleARN"].write(value.roleARN)
+    }
+}
+
+extension AutoScalingClientTypes.LoadBalancerState {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LoadBalancerState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.LoadBalancerState()
+        value.loadBalancerName = try reader["LoadBalancerName"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.LoadBalancerTargetGroupState {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LoadBalancerTargetGroupState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.LoadBalancerTargetGroupState()
+        value.loadBalancerTargetGroupARN = try reader["LoadBalancerTargetGroupARN"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.LoadForecast {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LoadForecast {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.LoadForecast()
+        value.timestamps = try reader["Timestamps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.dateTime), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.metricSpecification = try reader["MetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingMetricSpecification.read(from:))
         return value
     }
 }
@@ -9987,123 +11121,366 @@ extension AutoScalingClientTypes.MemoryMiBRequest {
     }
 }
 
-extension AutoScalingClientTypes.VCpuCountRequest {
+extension AutoScalingClientTypes.Metric {
 
-    static func write(value: AutoScalingClientTypes.VCpuCountRequest?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.Metric?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: AutoScalingClientTypes.MetricDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MetricName"].write(value.metricName)
+        try writer["Namespace"].write(value.namespace)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Metric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.Metric()
+        value.namespace = try reader["Namespace"].readIfPresent() ?? ""
+        value.metricName = try reader["MetricName"].readIfPresent() ?? ""
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDimension.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.MetricCollectionType {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricCollectionType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.MetricCollectionType()
+        value.metric = try reader["Metric"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.MetricDataQuery {
+
+    static func write(value: AutoScalingClientTypes.MetricDataQuery?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Expression"].write(value.expression)
+        try writer["Id"].write(value.id)
+        try writer["Label"].write(value.label)
+        try writer["MetricStat"].write(value.metricStat, with: AutoScalingClientTypes.MetricStat.write(value:to:))
+        try writer["ReturnData"].write(value.returnData)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricDataQuery {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.MetricDataQuery()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.expression = try reader["Expression"].readIfPresent()
+        value.metricStat = try reader["MetricStat"].readIfPresent(with: AutoScalingClientTypes.MetricStat.read(from:))
+        value.label = try reader["Label"].readIfPresent()
+        value.returnData = try reader["ReturnData"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.MetricDimension {
+
+    static func write(value: AutoScalingClientTypes.MetricDimension?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.MetricDimension()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.MetricGranularityType {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricGranularityType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.MetricGranularityType()
+        value.granularity = try reader["Granularity"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.MetricStat {
+
+    static func write(value: AutoScalingClientTypes.MetricStat?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Metric"].write(value.metric, with: AutoScalingClientTypes.Metric.write(value:to:))
+        try writer["Stat"].write(value.stat)
+        try writer["Unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricStat {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.MetricStat()
+        value.metric = try reader["Metric"].readIfPresent(with: AutoScalingClientTypes.Metric.read(from:))
+        value.stat = try reader["Stat"].readIfPresent() ?? ""
+        value.unit = try reader["Unit"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.MixedInstancesPolicy {
+
+    static func write(value: AutoScalingClientTypes.MixedInstancesPolicy?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["InstancesDistribution"].write(value.instancesDistribution, with: AutoScalingClientTypes.InstancesDistribution.write(value:to:))
+        try writer["LaunchTemplate"].write(value.launchTemplate, with: AutoScalingClientTypes.LaunchTemplate.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MixedInstancesPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.MixedInstancesPolicy()
+        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplate.read(from:))
+        value.instancesDistribution = try reader["InstancesDistribution"].readIfPresent(with: AutoScalingClientTypes.InstancesDistribution.read(from:))
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.NetworkBandwidthGbpsRequest {
+
+    static func write(value: AutoScalingClientTypes.NetworkBandwidthGbpsRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Max"].write(value.max)
         try writer["Min"].write(value.min)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.VCpuCountRequest {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.NetworkBandwidthGbpsRequest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.VCpuCountRequest()
-        value.min = try reader["Min"].readIfPresent() ?? 0
+        var value = AutoScalingClientTypes.NetworkBandwidthGbpsRequest()
+        value.min = try reader["Min"].readIfPresent()
         value.max = try reader["Max"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.AutoScalingInstanceDetails {
+extension AutoScalingClientTypes.NetworkInterfaceCountRequest {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AutoScalingInstanceDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.AutoScalingInstanceDetails()
-        value.instanceId = try reader["InstanceId"].readIfPresent() ?? ""
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent() ?? ""
-        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent() ?? ""
-        value.lifecycleState = try reader["LifecycleState"].readIfPresent() ?? ""
-        value.healthStatus = try reader["HealthStatus"].readIfPresent() ?? ""
-        value.launchConfigurationName = try reader["LaunchConfigurationName"].readIfPresent()
-        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
-        value.protectedFromScaleIn = try reader["ProtectedFromScaleIn"].readIfPresent() ?? false
-        value.weightedCapacity = try reader["WeightedCapacity"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstanceRefresh {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefresh {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceRefresh()
-        value.instanceRefreshId = try reader["InstanceRefreshId"].readIfPresent()
-        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusReason = try reader["StatusReason"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
-        value.instancesToUpdate = try reader["InstancesToUpdate"].readIfPresent()
-        value.progressDetails = try reader["ProgressDetails"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshProgressDetails.read(from:))
-        value.preferences = try reader["Preferences"].readIfPresent(with: AutoScalingClientTypes.RefreshPreferences.read(from:))
-        value.desiredConfiguration = try reader["DesiredConfiguration"].readIfPresent(with: AutoScalingClientTypes.DesiredConfiguration.read(from:))
-        value.rollbackDetails = try reader["RollbackDetails"].readIfPresent(with: AutoScalingClientTypes.RollbackDetails.read(from:))
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.RollbackDetails {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.RollbackDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.RollbackDetails()
-        value.rollbackReason = try reader["RollbackReason"].readIfPresent()
-        value.rollbackStartTime = try reader["RollbackStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.percentageCompleteOnRollback = try reader["PercentageCompleteOnRollback"].readIfPresent()
-        value.instancesToUpdateOnRollback = try reader["InstancesToUpdateOnRollback"].readIfPresent()
-        value.progressDetailsOnRollback = try reader["ProgressDetailsOnRollback"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshProgressDetails.read(from:))
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstanceRefreshProgressDetails {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefreshProgressDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceRefreshProgressDetails()
-        value.livePoolProgress = try reader["LivePoolProgress"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshLivePoolProgress.read(from:))
-        value.warmPoolProgress = try reader["WarmPoolProgress"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshWarmPoolProgress.read(from:))
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstanceRefreshWarmPoolProgress {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefreshWarmPoolProgress {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceRefreshWarmPoolProgress()
-        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
-        value.instancesToUpdate = try reader["InstancesToUpdate"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstanceRefreshLivePoolProgress {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceRefreshLivePoolProgress {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceRefreshLivePoolProgress()
-        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
-        value.instancesToUpdate = try reader["InstancesToUpdate"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.DesiredConfiguration {
-
-    static func write(value: AutoScalingClientTypes.DesiredConfiguration?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.NetworkInterfaceCountRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["LaunchTemplate"].write(value.launchTemplate, with: AutoScalingClientTypes.LaunchTemplateSpecification.write(value:to:))
-        try writer["MixedInstancesPolicy"].write(value.mixedInstancesPolicy, with: AutoScalingClientTypes.MixedInstancesPolicy.write(value:to:))
+        try writer["Max"].write(value.max)
+        try writer["Min"].write(value.min)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.DesiredConfiguration {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.NetworkInterfaceCountRequest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.DesiredConfiguration()
-        value.launchTemplate = try reader["LaunchTemplate"].readIfPresent(with: AutoScalingClientTypes.LaunchTemplateSpecification.read(from:))
-        value.mixedInstancesPolicy = try reader["MixedInstancesPolicy"].readIfPresent(with: AutoScalingClientTypes.MixedInstancesPolicy.read(from:))
+        var value = AutoScalingClientTypes.NetworkInterfaceCountRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.NotificationConfiguration {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.NotificationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.NotificationConfiguration()
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
+        value.topicARN = try reader["TopicARN"].readIfPresent()
+        value.notificationType = try reader["NotificationType"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.Operator {
+
+    static func write(value: AutoScalingClientTypes.Operator?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Principal"].write(value.principal)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Operator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.Operator()
+        value.principal = try reader["Principal"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PerformanceFactorReferenceRequest {
+
+    static func write(value: AutoScalingClientTypes.PerformanceFactorReferenceRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["InstanceFamily"].write(value.instanceFamily)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PerformanceFactorReferenceRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PerformanceFactorReferenceRequest()
+        value.instanceFamily = try reader["InstanceFamily"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredefinedMetricSpecification {
+
+    static func write(value: AutoScalingClientTypes.PredefinedMetricSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
+        try writer["ResourceLabel"].write(value.resourceLabel)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredefinedMetricSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredefinedMetricSpecification()
+        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingConfiguration {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingConfiguration?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MaxCapacityBreachBehavior"].write(value.maxCapacityBreachBehavior)
+        try writer["MaxCapacityBuffer"].write(value.maxCapacityBuffer)
+        try writer["MetricSpecifications"].writeList(value.metricSpecifications, memberWritingClosure: AutoScalingClientTypes.PredictiveScalingMetricSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Mode"].write(value.mode)
+        try writer["SchedulingBufferTime"].write(value.schedulingBufferTime)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingConfiguration()
+        value.metricSpecifications = try reader["MetricSpecifications"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.PredictiveScalingMetricSpecification.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.mode = try reader["Mode"].readIfPresent()
+        value.schedulingBufferTime = try reader["SchedulingBufferTime"].readIfPresent()
+        value.maxCapacityBreachBehavior = try reader["MaxCapacityBreachBehavior"].readIfPresent()
+        value.maxCapacityBuffer = try reader["MaxCapacityBuffer"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: AutoScalingClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric()
+        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: AutoScalingClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric()
+        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: AutoScalingClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric()
+        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingMetricSpecification {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingMetricSpecification?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CustomizedCapacityMetricSpecification"].write(value.customizedCapacityMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric.write(value:to:))
+        try writer["CustomizedLoadMetricSpecification"].write(value.customizedLoadMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric.write(value:to:))
+        try writer["CustomizedScalingMetricSpecification"].write(value.customizedScalingMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric.write(value:to:))
+        try writer["PredefinedLoadMetricSpecification"].write(value.predefinedLoadMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric.write(value:to:))
+        try writer["PredefinedMetricPairSpecification"].write(value.predefinedMetricPairSpecification, with: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair.write(value:to:))
+        try writer["PredefinedScalingMetricSpecification"].write(value.predefinedScalingMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric.write(value:to:))
+        try writer["TargetValue"].write(value.targetValue)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingMetricSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingMetricSpecification()
+        value.targetValue = try reader["TargetValue"].readIfPresent() ?? 0.0
+        value.predefinedMetricPairSpecification = try reader["PredefinedMetricPairSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair.read(from:))
+        value.predefinedScalingMetricSpecification = try reader["PredefinedScalingMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric.read(from:))
+        value.predefinedLoadMetricSpecification = try reader["PredefinedLoadMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric.read(from:))
+        value.customizedScalingMetricSpecification = try reader["CustomizedScalingMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric.read(from:))
+        value.customizedLoadMetricSpecification = try reader["CustomizedLoadMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric.read(from:))
+        value.customizedCapacityMetricSpecification = try reader["CustomizedCapacityMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric.read(from:))
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
+        try writer["ResourceLabel"].write(value.resourceLabel)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric()
+        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
+        try writer["ResourceLabel"].write(value.resourceLabel)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair()
+        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric {
+
+    static func write(value: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
+        try writer["ResourceLabel"].write(value.resourceLabel)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric()
+        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
+        return value
+    }
+}
+
+extension AutoScalingClientTypes.ProcessType {
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.ProcessType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AutoScalingClientTypes.ProcessType()
+        value.processName = try reader["ProcessName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -10143,200 +11520,31 @@ extension AutoScalingClientTypes.RefreshPreferences {
     }
 }
 
-extension AutoScalingClientTypes.AlarmSpecification {
+extension AutoScalingClientTypes.RetentionTriggers {
 
-    static func write(value: AutoScalingClientTypes.AlarmSpecification?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.RetentionTriggers?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Alarms"].writeList(value.alarms, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TerminateHookAbandon"].write(value.terminateHookAbandon)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.AlarmSpecification {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.RetentionTriggers {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.AlarmSpecification()
-        value.alarms = try reader["Alarms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = AutoScalingClientTypes.RetentionTriggers()
+        value.terminateHookAbandon = try reader["TerminateHookAbandon"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.LaunchConfiguration {
+extension AutoScalingClientTypes.RollbackDetails {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LaunchConfiguration {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.RollbackDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LaunchConfiguration()
-        value.launchConfigurationName = try reader["LaunchConfigurationName"].readIfPresent() ?? ""
-        value.launchConfigurationARN = try reader["LaunchConfigurationARN"].readIfPresent()
-        value.imageId = try reader["ImageId"].readIfPresent() ?? ""
-        value.keyName = try reader["KeyName"].readIfPresent()
-        value.securityGroups = try reader["SecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.classicLinkVPCId = try reader["ClassicLinkVPCId"].readIfPresent()
-        value.classicLinkVPCSecurityGroups = try reader["ClassicLinkVPCSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.userData = try reader["UserData"].readIfPresent()
-        value.instanceType = try reader["InstanceType"].readIfPresent() ?? ""
-        value.kernelId = try reader["KernelId"].readIfPresent()
-        value.ramdiskId = try reader["RamdiskId"].readIfPresent()
-        value.blockDeviceMappings = try reader["BlockDeviceMappings"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.BlockDeviceMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.instanceMonitoring = try reader["InstanceMonitoring"].readIfPresent(with: AutoScalingClientTypes.InstanceMonitoring.read(from:))
-        value.spotPrice = try reader["SpotPrice"].readIfPresent()
-        value.iamInstanceProfile = try reader["IamInstanceProfile"].readIfPresent()
-        value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.ebsOptimized = try reader["EbsOptimized"].readIfPresent()
-        value.associatePublicIpAddress = try reader["AssociatePublicIpAddress"].readIfPresent()
-        value.placementTenancy = try reader["PlacementTenancy"].readIfPresent()
-        value.metadataOptions = try reader["MetadataOptions"].readIfPresent(with: AutoScalingClientTypes.InstanceMetadataOptions.read(from:))
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstanceMetadataOptions {
-
-    static func write(value: AutoScalingClientTypes.InstanceMetadataOptions?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["HttpEndpoint"].write(value.httpEndpoint)
-        try writer["HttpPutResponseHopLimit"].write(value.httpPutResponseHopLimit)
-        try writer["HttpTokens"].write(value.httpTokens)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceMetadataOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceMetadataOptions()
-        value.httpTokens = try reader["HttpTokens"].readIfPresent()
-        value.httpPutResponseHopLimit = try reader["HttpPutResponseHopLimit"].readIfPresent()
-        value.httpEndpoint = try reader["HttpEndpoint"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.InstanceMonitoring {
-
-    static func write(value: AutoScalingClientTypes.InstanceMonitoring?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.InstanceMonitoring {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.InstanceMonitoring()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.BlockDeviceMapping {
-
-    static func write(value: AutoScalingClientTypes.BlockDeviceMapping?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DeviceName"].write(value.deviceName)
-        try writer["Ebs"].write(value.ebs, with: AutoScalingClientTypes.Ebs.write(value:to:))
-        try writer["NoDevice"].write(value.noDevice)
-        try writer["VirtualName"].write(value.virtualName)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.BlockDeviceMapping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.BlockDeviceMapping()
-        value.virtualName = try reader["VirtualName"].readIfPresent()
-        value.deviceName = try reader["DeviceName"].readIfPresent() ?? ""
-        value.ebs = try reader["Ebs"].readIfPresent(with: AutoScalingClientTypes.Ebs.read(from:))
-        value.noDevice = try reader["NoDevice"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.Ebs {
-
-    static func write(value: AutoScalingClientTypes.Ebs?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DeleteOnTermination"].write(value.deleteOnTermination)
-        try writer["Encrypted"].write(value.encrypted)
-        try writer["Iops"].write(value.iops)
-        try writer["SnapshotId"].write(value.snapshotId)
-        try writer["Throughput"].write(value.throughput)
-        try writer["VolumeSize"].write(value.volumeSize)
-        try writer["VolumeType"].write(value.volumeType)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Ebs {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.Ebs()
-        value.snapshotId = try reader["SnapshotId"].readIfPresent()
-        value.volumeSize = try reader["VolumeSize"].readIfPresent()
-        value.volumeType = try reader["VolumeType"].readIfPresent()
-        value.deleteOnTermination = try reader["DeleteOnTermination"].readIfPresent()
-        value.iops = try reader["Iops"].readIfPresent()
-        value.encrypted = try reader["Encrypted"].readIfPresent()
-        value.throughput = try reader["Throughput"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.LifecycleHook {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LifecycleHook {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LifecycleHook()
-        value.lifecycleHookName = try reader["LifecycleHookName"].readIfPresent()
-        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
-        value.lifecycleTransition = try reader["LifecycleTransition"].readIfPresent()
-        value.notificationTargetARN = try reader["NotificationTargetARN"].readIfPresent()
-        value.roleARN = try reader["RoleARN"].readIfPresent()
-        value.notificationMetadata = try reader["NotificationMetadata"].readIfPresent()
-        value.heartbeatTimeout = try reader["HeartbeatTimeout"].readIfPresent()
-        value.globalTimeout = try reader["GlobalTimeout"].readIfPresent()
-        value.defaultResult = try reader["DefaultResult"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.LoadBalancerState {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LoadBalancerState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LoadBalancerState()
-        value.loadBalancerName = try reader["LoadBalancerName"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.LoadBalancerTargetGroupState {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LoadBalancerTargetGroupState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LoadBalancerTargetGroupState()
-        value.loadBalancerTargetGroupARN = try reader["LoadBalancerTargetGroupARN"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.MetricCollectionType {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricCollectionType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.MetricCollectionType()
-        value.metric = try reader["Metric"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.MetricGranularityType {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricGranularityType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.MetricGranularityType()
-        value.granularity = try reader["Granularity"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.NotificationConfiguration {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.NotificationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.NotificationConfiguration()
-        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
-        value.topicARN = try reader["TopicARN"].readIfPresent()
-        value.notificationType = try reader["NotificationType"].readIfPresent()
+        var value = AutoScalingClientTypes.RollbackDetails()
+        value.rollbackReason = try reader["RollbackReason"].readIfPresent()
+        value.rollbackStartTime = try reader["RollbackStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.percentageCompleteOnRollback = try reader["PercentageCompleteOnRollback"].readIfPresent()
+        value.instancesToUpdateOnRollback = try reader["InstancesToUpdateOnRollback"].readIfPresent()
+        value.progressDetailsOnRollback = try reader["ProgressDetailsOnRollback"].readIfPresent(with: AutoScalingClientTypes.InstanceRefreshProgressDetails.read(from:))
         return value
     }
 }
@@ -10366,226 +11574,93 @@ extension AutoScalingClientTypes.ScalingPolicy {
     }
 }
 
-extension AutoScalingClientTypes.PredictiveScalingConfiguration {
+extension AutoScalingClientTypes.ScheduledUpdateGroupAction {
 
-    static func write(value: AutoScalingClientTypes.PredictiveScalingConfiguration?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["MaxCapacityBreachBehavior"].write(value.maxCapacityBreachBehavior)
-        try writer["MaxCapacityBuffer"].write(value.maxCapacityBuffer)
-        try writer["MetricSpecifications"].writeList(value.metricSpecifications, memberWritingClosure: AutoScalingClientTypes.PredictiveScalingMetricSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Mode"].write(value.mode)
-        try writer["SchedulingBufferTime"].write(value.schedulingBufferTime)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingConfiguration {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.ScheduledUpdateGroupAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingConfiguration()
-        value.metricSpecifications = try reader["MetricSpecifications"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.PredictiveScalingMetricSpecification.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.mode = try reader["Mode"].readIfPresent()
-        value.schedulingBufferTime = try reader["SchedulingBufferTime"].readIfPresent()
-        value.maxCapacityBreachBehavior = try reader["MaxCapacityBreachBehavior"].readIfPresent()
-        value.maxCapacityBuffer = try reader["MaxCapacityBuffer"].readIfPresent()
+        var value = AutoScalingClientTypes.ScheduledUpdateGroupAction()
+        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
+        value.scheduledActionName = try reader["ScheduledActionName"].readIfPresent()
+        value.scheduledActionARN = try reader["ScheduledActionARN"].readIfPresent()
+        value.time = try reader["Time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.recurrence = try reader["Recurrence"].readIfPresent()
+        value.minSize = try reader["MinSize"].readIfPresent()
+        value.maxSize = try reader["MaxSize"].readIfPresent()
+        value.desiredCapacity = try reader["DesiredCapacity"].readIfPresent()
+        value.timeZone = try reader["TimeZone"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.PredictiveScalingMetricSpecification {
+extension AutoScalingClientTypes.ScheduledUpdateGroupActionRequest {
 
-    static func write(value: AutoScalingClientTypes.PredictiveScalingMetricSpecification?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.ScheduledUpdateGroupActionRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["CustomizedCapacityMetricSpecification"].write(value.customizedCapacityMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric.write(value:to:))
-        try writer["CustomizedLoadMetricSpecification"].write(value.customizedLoadMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric.write(value:to:))
-        try writer["CustomizedScalingMetricSpecification"].write(value.customizedScalingMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric.write(value:to:))
-        try writer["PredefinedLoadMetricSpecification"].write(value.predefinedLoadMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric.write(value:to:))
-        try writer["PredefinedMetricPairSpecification"].write(value.predefinedMetricPairSpecification, with: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair.write(value:to:))
-        try writer["PredefinedScalingMetricSpecification"].write(value.predefinedScalingMetricSpecification, with: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric.write(value:to:))
-        try writer["TargetValue"].write(value.targetValue)
+        try writer["DesiredCapacity"].write(value.desiredCapacity)
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["MaxSize"].write(value.maxSize)
+        try writer["MinSize"].write(value.minSize)
+        try writer["Recurrence"].write(value.recurrence)
+        try writer["ScheduledActionName"].write(value.scheduledActionName)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["TimeZone"].write(value.timeZone)
+    }
+}
+
+extension AutoScalingClientTypes.StepAdjustment {
+
+    static func write(value: AutoScalingClientTypes.StepAdjustment?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["MetricIntervalLowerBound"].write(value.metricIntervalLowerBound)
+        try writer["MetricIntervalUpperBound"].write(value.metricIntervalUpperBound)
+        try writer["ScalingAdjustment"].write(value.scalingAdjustment)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingMetricSpecification {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.StepAdjustment {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingMetricSpecification()
-        value.targetValue = try reader["TargetValue"].readIfPresent() ?? 0.0
-        value.predefinedMetricPairSpecification = try reader["PredefinedMetricPairSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair.read(from:))
-        value.predefinedScalingMetricSpecification = try reader["PredefinedScalingMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric.read(from:))
-        value.predefinedLoadMetricSpecification = try reader["PredefinedLoadMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric.read(from:))
-        value.customizedScalingMetricSpecification = try reader["CustomizedScalingMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric.read(from:))
-        value.customizedLoadMetricSpecification = try reader["CustomizedLoadMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric.read(from:))
-        value.customizedCapacityMetricSpecification = try reader["CustomizedCapacityMetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric.read(from:))
+        var value = AutoScalingClientTypes.StepAdjustment()
+        value.metricIntervalLowerBound = try reader["MetricIntervalLowerBound"].readIfPresent()
+        value.metricIntervalUpperBound = try reader["MetricIntervalUpperBound"].readIfPresent()
+        value.scalingAdjustment = try reader["ScalingAdjustment"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric {
+extension AutoScalingClientTypes.SuspendedProcess {
 
-    static func write(value: AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: AutoScalingClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.SuspendedProcess {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingCustomizedCapacityMetric()
-        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = AutoScalingClientTypes.SuspendedProcess()
+        value.processName = try reader["ProcessName"].readIfPresent()
+        value.suspensionReason = try reader["SuspensionReason"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.MetricDataQuery {
+extension AutoScalingClientTypes.Tag {
 
-    static func write(value: AutoScalingClientTypes.MetricDataQuery?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Expression"].write(value.expression)
-        try writer["Id"].write(value.id)
-        try writer["Label"].write(value.label)
-        try writer["MetricStat"].write(value.metricStat, with: AutoScalingClientTypes.MetricStat.write(value:to:))
-        try writer["ReturnData"].write(value.returnData)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricDataQuery {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.MetricDataQuery()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.expression = try reader["Expression"].readIfPresent()
-        value.metricStat = try reader["MetricStat"].readIfPresent(with: AutoScalingClientTypes.MetricStat.read(from:))
-        value.label = try reader["Label"].readIfPresent()
-        value.returnData = try reader["ReturnData"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.MetricStat {
-
-    static func write(value: AutoScalingClientTypes.MetricStat?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Metric"].write(value.metric, with: AutoScalingClientTypes.Metric.write(value:to:))
-        try writer["Stat"].write(value.stat)
-        try writer["Unit"].write(value.unit)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricStat {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.MetricStat()
-        value.metric = try reader["Metric"].readIfPresent(with: AutoScalingClientTypes.Metric.read(from:))
-        value.stat = try reader["Stat"].readIfPresent() ?? ""
-        value.unit = try reader["Unit"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.Metric {
-
-    static func write(value: AutoScalingClientTypes.Metric?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: AutoScalingClientTypes.MetricDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["MetricName"].write(value.metricName)
-        try writer["Namespace"].write(value.namespace)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Metric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.Metric()
-        value.namespace = try reader["Namespace"].readIfPresent() ?? ""
-        value.metricName = try reader["MetricName"].readIfPresent() ?? ""
-        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDimension.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.MetricDimension {
-
-    static func write(value: AutoScalingClientTypes.MetricDimension?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
+        try writer["Key"].write(value.key)
+        try writer["PropagateAtLaunch"].write(value.propagateAtLaunch)
+        try writer["ResourceId"].write(value.resourceId)
+        try writer["ResourceType"].write(value.resourceType)
         try writer["Value"].write(value.value)
     }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.MetricDimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.MetricDimension()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
 }
 
-extension AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric {
+extension AutoScalingClientTypes.TagDescription {
 
-    static func write(value: AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: AutoScalingClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.TagDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingCustomizedLoadMetric()
-        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric {
-
-    static func write(value: AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: AutoScalingClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingCustomizedScalingMetric()
-        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric {
-
-    static func write(value: AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
-        try writer["ResourceLabel"].write(value.resourceLabel)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingPredefinedLoadMetric()
-        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric {
-
-    static func write(value: AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
-        try writer["ResourceLabel"].write(value.resourceLabel)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingPredefinedScalingMetric()
-        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair {
-
-    static func write(value: AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
-        try writer["ResourceLabel"].write(value.resourceLabel)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredictiveScalingPredefinedMetricPair()
-        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
+        var value = AutoScalingClientTypes.TagDescription()
+        value.resourceId = try reader["ResourceId"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.key = try reader["Key"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        value.propagateAtLaunch = try reader["PropagateAtLaunch"].readIfPresent()
         return value
     }
 }
@@ -10611,31 +11686,6 @@ extension AutoScalingClientTypes.TargetTrackingConfiguration {
     }
 }
 
-extension AutoScalingClientTypes.CustomizedMetricSpecification {
-
-    static func write(value: AutoScalingClientTypes.CustomizedMetricSpecification?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: AutoScalingClientTypes.MetricDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["MetricName"].write(value.metricName)
-        try writer["Metrics"].writeList(value.metrics, memberWritingClosure: AutoScalingClientTypes.TargetTrackingMetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Namespace"].write(value.namespace)
-        try writer["Statistic"].write(value.statistic)
-        try writer["Unit"].write(value.unit)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CustomizedMetricSpecification {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.CustomizedMetricSpecification()
-        value.metricName = try reader["MetricName"].readIfPresent()
-        value.namespace = try reader["Namespace"].readIfPresent()
-        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.MetricDimension.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.statistic = try reader["Statistic"].readIfPresent()
-        value.unit = try reader["Unit"].readIfPresent()
-        value.metrics = try reader["Metrics"].readListIfPresent(memberReadingClosure: AutoScalingClientTypes.TargetTrackingMetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension AutoScalingClientTypes.TargetTrackingMetricDataQuery {
 
     static func write(value: AutoScalingClientTypes.TargetTrackingMetricDataQuery?, to writer: SmithyFormURL.Writer) throws {
@@ -10644,6 +11694,7 @@ extension AutoScalingClientTypes.TargetTrackingMetricDataQuery {
         try writer["Id"].write(value.id)
         try writer["Label"].write(value.label)
         try writer["MetricStat"].write(value.metricStat, with: AutoScalingClientTypes.TargetTrackingMetricStat.write(value:to:))
+        try writer["Period"].write(value.period)
         try writer["ReturnData"].write(value.returnData)
     }
 
@@ -10654,6 +11705,7 @@ extension AutoScalingClientTypes.TargetTrackingMetricDataQuery {
         value.expression = try reader["Expression"].readIfPresent()
         value.metricStat = try reader["MetricStat"].readIfPresent(with: AutoScalingClientTypes.TargetTrackingMetricStat.read(from:))
         value.label = try reader["Label"].readIfPresent()
+        value.period = try reader["Period"].readIfPresent()
         value.returnData = try reader["ReturnData"].readIfPresent()
         return value
     }
@@ -10664,6 +11716,7 @@ extension AutoScalingClientTypes.TargetTrackingMetricStat {
     static func write(value: AutoScalingClientTypes.TargetTrackingMetricStat?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["Metric"].write(value.metric, with: AutoScalingClientTypes.Metric.write(value:to:))
+        try writer["Period"].write(value.period)
         try writer["Stat"].write(value.stat)
         try writer["Unit"].write(value.unit)
     }
@@ -10674,104 +11727,41 @@ extension AutoScalingClientTypes.TargetTrackingMetricStat {
         value.metric = try reader["Metric"].readIfPresent(with: AutoScalingClientTypes.Metric.read(from:))
         value.stat = try reader["Stat"].readIfPresent() ?? ""
         value.unit = try reader["Unit"].readIfPresent()
+        value.period = try reader["Period"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.PredefinedMetricSpecification {
+extension AutoScalingClientTypes.TotalLocalStorageGBRequest {
 
-    static func write(value: AutoScalingClientTypes.PredefinedMetricSpecification?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.TotalLocalStorageGBRequest?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
-        try writer["ResourceLabel"].write(value.resourceLabel)
+        try writer["Max"].write(value.max)
+        try writer["Min"].write(value.min)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.PredefinedMetricSpecification {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.TotalLocalStorageGBRequest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.PredefinedMetricSpecification()
-        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceLabel = try reader["ResourceLabel"].readIfPresent()
+        var value = AutoScalingClientTypes.TotalLocalStorageGBRequest()
+        value.min = try reader["Min"].readIfPresent()
+        value.max = try reader["Max"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.Alarm {
+extension AutoScalingClientTypes.TrafficSourceIdentifier {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Alarm {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.Alarm()
-        value.alarmName = try reader["AlarmName"].readIfPresent()
-        value.alarmARN = try reader["AlarmARN"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.StepAdjustment {
-
-    static func write(value: AutoScalingClientTypes.StepAdjustment?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: AutoScalingClientTypes.TrafficSourceIdentifier?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["MetricIntervalLowerBound"].write(value.metricIntervalLowerBound)
-        try writer["MetricIntervalUpperBound"].write(value.metricIntervalUpperBound)
-        try writer["ScalingAdjustment"].write(value.scalingAdjustment)
+        try writer["Identifier"].write(value.identifier)
+        try writer["Type"].write(value.type)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.StepAdjustment {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.TrafficSourceIdentifier {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.StepAdjustment()
-        value.metricIntervalLowerBound = try reader["MetricIntervalLowerBound"].readIfPresent()
-        value.metricIntervalUpperBound = try reader["MetricIntervalUpperBound"].readIfPresent()
-        value.scalingAdjustment = try reader["ScalingAdjustment"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.Activity {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.Activity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.Activity()
-        value.activityId = try reader["ActivityId"].readIfPresent() ?? ""
-        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent() ?? ""
-        value.description = try reader["Description"].readIfPresent()
-        value.cause = try reader["Cause"].readIfPresent() ?? ""
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.statusCode = try reader["StatusCode"].readIfPresent() ?? .sdkUnknown("")
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.progress = try reader["Progress"].readIfPresent()
-        value.details = try reader["Details"].readIfPresent()
-        value.autoScalingGroupState = try reader["AutoScalingGroupState"].readIfPresent()
-        value.autoScalingGroupARN = try reader["AutoScalingGroupARN"].readIfPresent()
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.ProcessType {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.ProcessType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.ProcessType()
-        value.processName = try reader["ProcessName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AutoScalingClientTypes.ScheduledUpdateGroupAction {
-
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.ScheduledUpdateGroupAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.ScheduledUpdateGroupAction()
-        value.autoScalingGroupName = try reader["AutoScalingGroupName"].readIfPresent()
-        value.scheduledActionName = try reader["ScheduledActionName"].readIfPresent()
-        value.scheduledActionARN = try reader["ScheduledActionARN"].readIfPresent()
-        value.time = try reader["Time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.recurrence = try reader["Recurrence"].readIfPresent()
-        value.minSize = try reader["MinSize"].readIfPresent()
-        value.maxSize = try reader["MaxSize"].readIfPresent()
-        value.desiredCapacity = try reader["DesiredCapacity"].readIfPresent()
-        value.timeZone = try reader["TimeZone"].readIfPresent()
+        var value = AutoScalingClientTypes.TrafficSourceIdentifier()
+        value.identifier = try reader["Identifier"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent()
         return value
     }
 }
@@ -10789,76 +11779,34 @@ extension AutoScalingClientTypes.TrafficSourceState {
     }
 }
 
-extension AutoScalingClientTypes.LoadForecast {
+extension AutoScalingClientTypes.VCpuCountRequest {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.LoadForecast {
+    static func write(value: AutoScalingClientTypes.VCpuCountRequest?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Max"].write(value.max)
+        try writer["Min"].write(value.min)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.VCpuCountRequest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.LoadForecast()
-        value.timestamps = try reader["Timestamps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.dateTime), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.metricSpecification = try reader["MetricSpecification"].readIfPresent(with: AutoScalingClientTypes.PredictiveScalingMetricSpecification.read(from:))
+        var value = AutoScalingClientTypes.VCpuCountRequest()
+        value.min = try reader["Min"].readIfPresent() ?? 0
+        value.max = try reader["Max"].readIfPresent()
         return value
     }
 }
 
-extension AutoScalingClientTypes.CapacityForecast {
+extension AutoScalingClientTypes.WarmPoolConfiguration {
 
-    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.CapacityForecast {
+    static func read(from reader: SmithyXML.Reader) throws -> AutoScalingClientTypes.WarmPoolConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AutoScalingClientTypes.CapacityForecast()
-        value.timestamps = try reader["Timestamps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.dateTime), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = AutoScalingClientTypes.WarmPoolConfiguration()
+        value.maxGroupPreparedCapacity = try reader["MaxGroupPreparedCapacity"].readIfPresent()
+        value.minSize = try reader["MinSize"].readIfPresent()
+        value.poolState = try reader["PoolState"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.instanceReusePolicy = try reader["InstanceReusePolicy"].readIfPresent(with: AutoScalingClientTypes.InstanceReusePolicy.read(from:))
         return value
-    }
-}
-
-extension AutoScalingClientTypes.ScheduledUpdateGroupActionRequest {
-
-    static func write(value: AutoScalingClientTypes.ScheduledUpdateGroupActionRequest?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DesiredCapacity"].write(value.desiredCapacity)
-        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["MaxSize"].write(value.maxSize)
-        try writer["MinSize"].write(value.minSize)
-        try writer["Recurrence"].write(value.recurrence)
-        try writer["ScheduledActionName"].write(value.scheduledActionName)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["TimeZone"].write(value.timeZone)
-    }
-}
-
-extension AutoScalingClientTypes.LifecycleHookSpecification {
-
-    static func write(value: AutoScalingClientTypes.LifecycleHookSpecification?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["DefaultResult"].write(value.defaultResult)
-        try writer["HeartbeatTimeout"].write(value.heartbeatTimeout)
-        try writer["LifecycleHookName"].write(value.lifecycleHookName)
-        try writer["LifecycleTransition"].write(value.lifecycleTransition)
-        try writer["NotificationMetadata"].write(value.notificationMetadata)
-        try writer["NotificationTargetARN"].write(value.notificationTargetARN)
-        try writer["RoleARN"].write(value.roleARN)
-    }
-}
-
-extension AutoScalingClientTypes.Tag {
-
-    static func write(value: AutoScalingClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["PropagateAtLaunch"].write(value.propagateAtLaunch)
-        try writer["ResourceId"].write(value.resourceId)
-        try writer["ResourceType"].write(value.resourceType)
-        try writer["Value"].write(value.value)
-    }
-}
-
-extension AutoScalingClientTypes.Filter {
-
-    static func write(value: AutoScalingClientTypes.Filter?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 

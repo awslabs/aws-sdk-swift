@@ -23,14 +23,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -40,22 +40,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource is not available.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -65,22 +64,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -90,14 +88,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -109,8 +106,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -121,16 +117,15 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 /// An internal error has occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -140,22 +135,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -165,14 +159,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -220,8 +213,7 @@ public struct CreateWorkflowInput: Swift.Sendable {
         stepTargets: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationConfigurationId = applicationConfigurationId
         self.description = description
         self.inputParameters = inputParameters
@@ -338,8 +330,7 @@ public struct CreateWorkflowOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil,
         workflowInputs: [Swift.String: MigrationHubOrchestratorClientTypes.StepInput]? = nil
-    )
-    {
+    ) {
         self.adsApplicationConfigurationId = adsApplicationConfigurationId
         self.arn = arn
         self.creationTime = creationTime
@@ -366,8 +357,7 @@ public struct DeleteWorkflowInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -384,8 +374,7 @@ public struct DeleteWorkflowOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         id: Swift.String? = nil,
         status: MigrationHubOrchestratorClientTypes.MigrationWorkflowStatusEnum? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.status = status
@@ -399,8 +388,7 @@ public struct GetWorkflowInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -417,8 +405,7 @@ extension MigrationHubOrchestratorClientTypes {
         public init(
             name: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.url = url
         }
@@ -488,8 +475,7 @@ public struct GetWorkflowOutput: Swift.Sendable {
         totalSteps: Swift.Int? = nil,
         workflowBucket: Swift.String? = nil,
         workflowInputs: [Swift.String: MigrationHubOrchestratorClientTypes.StepInput]? = nil
-    )
-    {
+    ) {
         self.adsApplicationConfigurationId = adsApplicationConfigurationId
         self.adsApplicationName = adsApplicationName
         self.arn = arn
@@ -539,8 +525,7 @@ public struct ListWorkflowsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         status: MigrationHubOrchestratorClientTypes.MigrationWorkflowStatusEnum? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adsApplicationConfigurationName = adsApplicationConfigurationName
         self.maxResults = maxResults
         self.name = name
@@ -586,8 +571,7 @@ extension MigrationHubOrchestratorClientTypes {
             statusMessage: Swift.String? = nil,
             templateId: Swift.String? = nil,
             totalSteps: Swift.Int? = nil
-        )
-        {
+        ) {
             self.adsApplicationConfigurationName = adsApplicationConfigurationName
             self.completedSteps = completedSteps
             self.creationTime = creationTime
@@ -612,8 +596,7 @@ public struct ListWorkflowsOutput: Swift.Sendable {
     public init(
         migrationWorkflowSummary: [MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.migrationWorkflowSummary = migrationWorkflowSummary
         self.nextToken = nextToken
     }
@@ -626,8 +609,7 @@ public struct StartWorkflowInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -650,8 +632,7 @@ public struct StartWorkflowOutput: Swift.Sendable {
         lastStartTime: Foundation.Date? = nil,
         status: MigrationHubOrchestratorClientTypes.MigrationWorkflowStatusEnum? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.lastStartTime = lastStartTime
@@ -667,8 +648,7 @@ public struct StopWorkflowInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -691,8 +671,7 @@ public struct StopWorkflowOutput: Swift.Sendable {
         lastStopTime: Foundation.Date? = nil,
         status: MigrationHubOrchestratorClientTypes.MigrationWorkflowStatusEnum? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.lastStopTime = lastStopTime
@@ -720,8 +699,7 @@ public struct UpdateWorkflowInput: Swift.Sendable {
         inputParameters: [Swift.String: MigrationHubOrchestratorClientTypes.StepInput]? = nil,
         name: Swift.String? = nil,
         stepTargets: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.inputParameters = inputParameters
@@ -774,8 +752,7 @@ public struct UpdateWorkflowOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil,
         workflowInputs: [Swift.String: MigrationHubOrchestratorClientTypes.StepInput]? = nil
-    )
-    {
+    ) {
         self.adsApplicationConfigurationId = adsApplicationConfigurationId
         self.arn = arn
         self.creationTime = creationTime
@@ -797,9 +774,9 @@ extension UpdateWorkflowOutput: Swift.CustomDebugStringConvertible {
 }
 
 /// This exception is thrown when an attempt to update or delete a resource would cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -809,14 +786,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -851,8 +827,7 @@ public struct CreateTemplateInput: Swift.Sendable {
         templateDescription: Swift.String? = nil,
         templateName: Swift.String? = nil,
         templateSource: MigrationHubOrchestratorClientTypes.TemplateSource? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.tags = tags
         self.templateDescription = templateDescription
@@ -873,8 +848,7 @@ public struct CreateTemplateOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         templateArn: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.tags = tags
         self.templateArn = templateArn
         self.templateId = templateId
@@ -888,8 +862,7 @@ public struct DeleteTemplateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -906,8 +879,7 @@ public struct GetTemplateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -962,8 +934,7 @@ extension MigrationHubOrchestratorClientTypes {
             dataType: MigrationHubOrchestratorClientTypes.DataType? = nil,
             inputName: Swift.String? = nil,
             `required`: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.dataType = dataType
             self.inputName = inputName
             self.`required` = `required`
@@ -1060,8 +1031,7 @@ public struct GetTemplateOutput: Swift.Sendable {
         templateArn: Swift.String? = nil,
         templateClass: Swift.String? = nil,
         tools: [MigrationHubOrchestratorClientTypes.Tool]? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -1089,8 +1059,7 @@ public struct ListTemplatesInput: Swift.Sendable {
         maxResults: Swift.Int = 0,
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -1115,8 +1084,7 @@ extension MigrationHubOrchestratorClientTypes {
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.id = id
@@ -1135,8 +1103,7 @@ public struct ListTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templateSummary: [MigrationHubOrchestratorClientTypes.TemplateSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templateSummary = templateSummary
     }
@@ -1158,8 +1125,7 @@ public struct UpdateTemplateInput: Swift.Sendable {
         id: Swift.String? = nil,
         templateDescription: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.id = id
         self.templateDescription = templateDescription
@@ -1179,8 +1145,7 @@ public struct UpdateTemplateOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         templateArn: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.tags = tags
         self.templateArn = templateArn
         self.templateId = templateId
@@ -1196,8 +1161,7 @@ public struct ListPluginsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1256,8 +1220,7 @@ extension MigrationHubOrchestratorClientTypes {
             registeredTime: Swift.String? = nil,
             status: MigrationHubOrchestratorClientTypes.PluginHealth? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.hostname = hostname
             self.ipAddress = ipAddress
             self.pluginId = pluginId
@@ -1277,8 +1240,7 @@ public struct ListPluginsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         plugins: [MigrationHubOrchestratorClientTypes.PluginSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.plugins = plugins
     }
@@ -1295,8 +1257,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1322,8 +1283,7 @@ public struct GetTemplateStepInput: Swift.Sendable {
         id: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.stepGroupId = stepGroupId
         self.templateId = templateId
@@ -1345,8 +1305,7 @@ extension MigrationHubOrchestratorClientTypes {
             dataType: MigrationHubOrchestratorClientTypes.DataType? = nil,
             name: Swift.String? = nil,
             `required`: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.dataType = dataType
             self.name = name
             self.`required` = `required`
@@ -1395,8 +1354,7 @@ extension MigrationHubOrchestratorClientTypes {
         public init(
             linux: Swift.String? = nil,
             windows: Swift.String? = nil
-        )
-        {
+        ) {
             self.linux = linux
             self.windows = windows
         }
@@ -1444,8 +1402,7 @@ extension MigrationHubOrchestratorClientTypes {
         public init(
             linux: Swift.String? = nil,
             windows: Swift.String? = nil
-        )
-        {
+        ) {
             self.linux = linux
             self.windows = windows
         }
@@ -1505,8 +1462,7 @@ extension MigrationHubOrchestratorClientTypes {
             scriptLocationS3Bucket: Swift.String? = nil,
             scriptLocationS3Key: MigrationHubOrchestratorClientTypes.PlatformScriptKey? = nil,
             targetType: MigrationHubOrchestratorClientTypes.TargetType? = nil
-        )
-        {
+        ) {
             self.command = command
             self.runEnvironment = runEnvironment
             self.scriptLocationS3Bucket = scriptLocationS3Bucket
@@ -1552,8 +1508,7 @@ public struct GetTemplateStepOutput: Swift.Sendable {
         stepAutomationConfiguration: MigrationHubOrchestratorClientTypes.StepAutomationConfiguration? = nil,
         stepGroupId: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -1585,8 +1540,7 @@ public struct ListTemplateStepsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.stepGroupId = stepGroupId
@@ -1656,8 +1610,7 @@ extension MigrationHubOrchestratorClientTypes {
             stepGroupId: Swift.String? = nil,
             targetType: MigrationHubOrchestratorClientTypes.TargetType? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.next = next
@@ -1680,8 +1633,7 @@ public struct ListTemplateStepsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templateStepSummaryList: [MigrationHubOrchestratorClientTypes.TemplateStepSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templateStepSummaryList = templateStepSummaryList
     }
@@ -1698,8 +1650,7 @@ public struct GetTemplateStepGroupInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.templateId = templateId
     }
@@ -1785,8 +1736,7 @@ public struct GetTemplateStepGroupOutput: Swift.Sendable {
         status: MigrationHubOrchestratorClientTypes.StepGroupStatus? = nil,
         templateId: Swift.String? = nil,
         tools: [MigrationHubOrchestratorClientTypes.Tool]? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -1813,8 +1763,7 @@ public struct ListTemplateStepGroupsInput: Swift.Sendable {
         maxResults: Swift.Int = 0,
         nextToken: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.templateId = templateId
@@ -1839,8 +1788,7 @@ extension MigrationHubOrchestratorClientTypes {
             name: Swift.String? = nil,
             next: [Swift.String]? = nil,
             previous: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.next = next
@@ -1859,8 +1807,7 @@ public struct ListTemplateStepGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templateStepGroupSummary: [MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templateStepGroupSummary = templateStepGroupSummary
     }
@@ -1877,8 +1824,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1921,8 +1867,7 @@ extension MigrationHubOrchestratorClientTypes {
             name: Swift.String? = nil,
             `required`: Swift.Bool? = nil,
             value: MigrationHubOrchestratorClientTypes.WorkflowStepOutputUnion? = nil
-        )
-        {
+        ) {
             self.dataType = dataType
             self.name = name
             self.`required` = `required`
@@ -1952,8 +1897,7 @@ extension MigrationHubOrchestratorClientTypes {
             scriptLocationS3Bucket: Swift.String? = nil,
             scriptLocationS3Key: MigrationHubOrchestratorClientTypes.PlatformScriptKey? = nil,
             targetType: MigrationHubOrchestratorClientTypes.TargetType? = nil
-        )
-        {
+        ) {
             self.command = command
             self.runEnvironment = runEnvironment
             self.scriptLocationS3Bucket = scriptLocationS3Bucket
@@ -2000,8 +1944,7 @@ public struct CreateWorkflowStepInput: Swift.Sendable {
         stepTarget: [Swift.String]? = nil,
         workflowId: Swift.String? = nil,
         workflowStepAutomationConfiguration: MigrationHubOrchestratorClientTypes.WorkflowStepAutomationConfiguration? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.next = next
@@ -2030,8 +1973,7 @@ public struct CreateWorkflowStepOutput: Swift.Sendable {
         name: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.stepGroupId = stepGroupId
@@ -2054,8 +1996,7 @@ public struct DeleteWorkflowStepInput: Swift.Sendable {
         id: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.stepGroupId = stepGroupId
         self.workflowId = workflowId
@@ -2082,8 +2023,7 @@ public struct GetWorkflowStepInput: Swift.Sendable {
         id: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.stepGroupId = stepGroupId
         self.workflowId = workflowId
@@ -2203,8 +2143,7 @@ public struct GetWorkflowStepOutput: Swift.Sendable {
         totalNoOfSrv: Swift.Int? = nil,
         workflowId: Swift.String? = nil,
         workflowStepAutomationConfiguration: MigrationHubOrchestratorClientTypes.WorkflowStepAutomationConfiguration? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.endTime = endTime
@@ -2246,8 +2185,7 @@ public struct ListWorkflowStepsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.stepGroupId = stepGroupId
@@ -2300,8 +2238,7 @@ extension MigrationHubOrchestratorClientTypes {
             stepActionType: MigrationHubOrchestratorClientTypes.StepActionType? = nil,
             stepId: Swift.String? = nil,
             totalNoOfSrv: Swift.Int? = nil
-        )
-        {
+        ) {
             self.description = description
             self.name = name
             self.next = next
@@ -2329,8 +2266,7 @@ public struct ListWorkflowStepsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workflowStepsSummary: [MigrationHubOrchestratorClientTypes.WorkflowStepSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workflowStepsSummary = workflowStepsSummary
     }
@@ -2351,8 +2287,7 @@ public struct RetryWorkflowStepInput: Swift.Sendable {
         id: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.stepGroupId = stepGroupId
         self.workflowId = workflowId
@@ -2374,8 +2309,7 @@ public struct RetryWorkflowStepOutput: Swift.Sendable {
         status: MigrationHubOrchestratorClientTypes.StepStatus? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.status = status
         self.stepGroupId = stepGroupId
@@ -2425,8 +2359,7 @@ public struct UpdateWorkflowStepInput: Swift.Sendable {
         stepTarget: [Swift.String]? = nil,
         workflowId: Swift.String? = nil,
         workflowStepAutomationConfiguration: MigrationHubOrchestratorClientTypes.WorkflowStepAutomationConfiguration? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -2457,8 +2390,7 @@ public struct UpdateWorkflowStepOutput: Swift.Sendable {
         name: Swift.String? = nil,
         stepGroupId: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.stepGroupId = stepGroupId
@@ -2486,8 +2418,7 @@ public struct CreateWorkflowStepGroupInput: Swift.Sendable {
         next: [Swift.String]? = nil,
         previous: [Swift.String]? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.next = next
@@ -2523,8 +2454,7 @@ public struct CreateWorkflowStepGroupOutput: Swift.Sendable {
         previous: [Swift.String]? = nil,
         tools: [MigrationHubOrchestratorClientTypes.Tool]? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -2547,8 +2477,7 @@ public struct DeleteWorkflowStepGroupInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.workflowId = workflowId
     }
@@ -2570,8 +2499,7 @@ public struct GetWorkflowStepGroupInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.workflowId = workflowId
     }
@@ -2616,8 +2544,7 @@ public struct GetWorkflowStepGroupOutput: Swift.Sendable {
         status: MigrationHubOrchestratorClientTypes.StepGroupStatus? = nil,
         tools: [MigrationHubOrchestratorClientTypes.Tool]? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.endTime = endTime
@@ -2646,8 +2573,7 @@ public struct ListWorkflowStepGroupsInput: Swift.Sendable {
         maxResults: Swift.Int = 0,
         nextToken: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workflowId = workflowId
@@ -2678,8 +2604,7 @@ extension MigrationHubOrchestratorClientTypes {
             owner: MigrationHubOrchestratorClientTypes.Owner? = nil,
             previous: [Swift.String]? = nil,
             status: MigrationHubOrchestratorClientTypes.StepGroupStatus? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.next = next
@@ -2700,8 +2625,7 @@ public struct ListWorkflowStepGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workflowStepGroupsSummary: [MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workflowStepGroupsSummary = workflowStepGroupsSummary
     }
@@ -2730,8 +2654,7 @@ public struct UpdateWorkflowStepGroupInput: Swift.Sendable {
         next: [Swift.String]? = nil,
         previous: [Swift.String]? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -2768,8 +2691,7 @@ public struct UpdateWorkflowStepGroupOutput: Swift.Sendable {
         previous: [Swift.String]? = nil,
         tools: [MigrationHubOrchestratorClientTypes.Tool]? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.lastModifiedTime = lastModifiedTime
@@ -3968,7 +3890,7 @@ enum CreateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3986,7 +3908,7 @@ enum CreateWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4003,7 +3925,7 @@ enum CreateWorkflowStepOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4020,7 +3942,7 @@ enum CreateWorkflowStepGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4037,7 +3959,7 @@ enum DeleteTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4055,7 +3977,7 @@ enum DeleteWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4073,7 +3995,7 @@ enum DeleteWorkflowStepOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4091,7 +4013,7 @@ enum DeleteWorkflowStepGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4109,7 +4031,7 @@ enum GetTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4126,7 +4048,7 @@ enum GetTemplateStepOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4144,7 +4066,7 @@ enum GetTemplateStepGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4162,7 +4084,7 @@ enum GetWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4180,7 +4102,7 @@ enum GetWorkflowStepOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4197,7 +4119,7 @@ enum GetWorkflowStepGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4215,7 +4137,7 @@ enum ListPluginsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4231,7 +4153,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -4246,7 +4168,7 @@ enum ListTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4262,7 +4184,7 @@ enum ListTemplateStepGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4279,7 +4201,7 @@ enum ListTemplateStepsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4297,7 +4219,7 @@ enum ListWorkflowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4315,7 +4237,7 @@ enum ListWorkflowStepGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4333,7 +4255,7 @@ enum ListWorkflowStepsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4350,7 +4272,7 @@ enum RetryWorkflowStepOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4367,7 +4289,7 @@ enum StartWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4385,7 +4307,7 @@ enum StopWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4403,7 +4325,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -4418,7 +4340,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -4433,7 +4355,7 @@ enum UpdateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4451,7 +4373,7 @@ enum UpdateWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4469,7 +4391,7 @@ enum UpdateWorkflowStepOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4486,7 +4408,7 @@ enum UpdateWorkflowStepGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4499,48 +4421,9 @@ enum UpdateWorkflowStepGroupOutputError {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4551,9 +4434,35 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4564,15 +4473,110 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.templateId = try reader["templateId"].readIfPresent()
+        value.adsApplicationConfigurationName = try reader["adsApplicationConfigurationName"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.completedSteps = try reader["completedSteps"].readIfPresent()
+        value.totalSteps = try reader["totalSteps"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.PlatformCommand {
+
+    static func write(value: MigrationHubOrchestratorClientTypes.PlatformCommand?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["linux"].write(value.linux)
+        try writer["windows"].write(value.windows)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.PlatformCommand {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubOrchestratorClientTypes.PlatformCommand()
+        value.linux = try reader["linux"].readIfPresent()
+        value.windows = try reader["windows"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.PlatformScriptKey {
+
+    static func write(value: MigrationHubOrchestratorClientTypes.PlatformScriptKey?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["linux"].write(value.linux)
+        try writer["windows"].write(value.windows)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.PlatformScriptKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubOrchestratorClientTypes.PlatformScriptKey()
+        value.linux = try reader["linux"].readIfPresent()
+        value.windows = try reader["windows"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.PluginSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.PluginSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubOrchestratorClientTypes.PluginSummary()
+        value.pluginId = try reader["pluginId"].readIfPresent()
+        value.hostname = try reader["hostname"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.ipAddress = try reader["ipAddress"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.registeredTime = try reader["registeredTime"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.StepAutomationConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.StepAutomationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubOrchestratorClientTypes.StepAutomationConfiguration()
+        value.scriptLocationS3Bucket = try reader["scriptLocationS3Bucket"].readIfPresent()
+        value.scriptLocationS3Key = try reader["scriptLocationS3Key"].readIfPresent(with: MigrationHubOrchestratorClientTypes.PlatformScriptKey.read(from:))
+        value.command = try reader["command"].readIfPresent(with: MigrationHubOrchestratorClientTypes.PlatformCommand.read(from:))
+        value.runEnvironment = try reader["runEnvironment"].readIfPresent()
+        value.targetType = try reader["targetType"].readIfPresent()
         return value
     }
 }
@@ -4613,13 +4617,14 @@ extension MigrationHubOrchestratorClientTypes.StepInput {
     }
 }
 
-extension MigrationHubOrchestratorClientTypes.Tool {
+extension MigrationHubOrchestratorClientTypes.StepOutput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.Tool {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.StepOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.Tool()
+        var value = MigrationHubOrchestratorClientTypes.StepOutput()
         value.name = try reader["name"].readIfPresent()
-        value.url = try reader["url"].readIfPresent()
+        value.dataType = try reader["dataType"].readIfPresent()
+        value.`required` = try reader["required"].readIfPresent()
         return value
     }
 }
@@ -4636,62 +4641,70 @@ extension MigrationHubOrchestratorClientTypes.TemplateInput {
     }
 }
 
-extension MigrationHubOrchestratorClientTypes.StepOutput {
+extension MigrationHubOrchestratorClientTypes.TemplateSource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.StepOutput {
+    static func write(value: MigrationHubOrchestratorClientTypes.TemplateSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .workflowid(workflowid):
+                try writer["workflowId"].write(workflowid)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.StepOutput()
+        var value = MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary()
+        value.id = try reader["id"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
-        value.dataType = try reader["dataType"].readIfPresent()
-        value.`required` = try reader["required"].readIfPresent()
+        value.previous = try reader["previous"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.next = try reader["next"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension MigrationHubOrchestratorClientTypes.StepAutomationConfiguration {
+extension MigrationHubOrchestratorClientTypes.TemplateStepSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.StepAutomationConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.TemplateStepSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.StepAutomationConfiguration()
-        value.scriptLocationS3Bucket = try reader["scriptLocationS3Bucket"].readIfPresent()
-        value.scriptLocationS3Key = try reader["scriptLocationS3Key"].readIfPresent(with: MigrationHubOrchestratorClientTypes.PlatformScriptKey.read(from:))
-        value.command = try reader["command"].readIfPresent(with: MigrationHubOrchestratorClientTypes.PlatformCommand.read(from:))
-        value.runEnvironment = try reader["runEnvironment"].readIfPresent()
+        var value = MigrationHubOrchestratorClientTypes.TemplateStepSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.stepGroupId = try reader["stepGroupId"].readIfPresent()
+        value.templateId = try reader["templateId"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.stepActionType = try reader["stepActionType"].readIfPresent()
         value.targetType = try reader["targetType"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent()
+        value.previous = try reader["previous"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.next = try reader["next"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension MigrationHubOrchestratorClientTypes.PlatformCommand {
+extension MigrationHubOrchestratorClientTypes.TemplateSummary {
 
-    static func write(value: MigrationHubOrchestratorClientTypes.PlatformCommand?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["linux"].write(value.linux)
-        try writer["windows"].write(value.windows)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.PlatformCommand {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.TemplateSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.PlatformCommand()
-        value.linux = try reader["linux"].readIfPresent()
-        value.windows = try reader["windows"].readIfPresent()
+        var value = MigrationHubOrchestratorClientTypes.TemplateSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
         return value
     }
 }
 
-extension MigrationHubOrchestratorClientTypes.PlatformScriptKey {
+extension MigrationHubOrchestratorClientTypes.Tool {
 
-    static func write(value: MigrationHubOrchestratorClientTypes.PlatformScriptKey?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["linux"].write(value.linux)
-        try writer["windows"].write(value.windows)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.PlatformScriptKey {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.Tool {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.PlatformScriptKey()
-        value.linux = try reader["linux"].readIfPresent()
-        value.windows = try reader["windows"].readIfPresent()
+        var value = MigrationHubOrchestratorClientTypes.Tool()
+        value.name = try reader["name"].readIfPresent()
+        value.url = try reader["url"].readIfPresent()
         return value
     }
 }
@@ -4715,6 +4728,21 @@ extension MigrationHubOrchestratorClientTypes.WorkflowStepAutomationConfiguratio
         value.command = try reader["command"].readIfPresent(with: MigrationHubOrchestratorClientTypes.PlatformCommand.read(from:))
         value.runEnvironment = try reader["runEnvironment"].readIfPresent()
         value.targetType = try reader["targetType"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.previous = try reader["previous"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.next = try reader["next"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -4772,99 +4800,6 @@ extension MigrationHubOrchestratorClientTypes.WorkflowStepOutputUnion {
     }
 }
 
-extension MigrationHubOrchestratorClientTypes.PluginSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.PluginSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.PluginSummary()
-        value.pluginId = try reader["pluginId"].readIfPresent()
-        value.hostname = try reader["hostname"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.ipAddress = try reader["ipAddress"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.registeredTime = try reader["registeredTime"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubOrchestratorClientTypes.TemplateSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.TemplateSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.TemplateSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.TemplateStepGroupSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.previous = try reader["previous"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.next = try reader["next"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MigrationHubOrchestratorClientTypes.TemplateStepSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.TemplateStepSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.TemplateStepSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.stepGroupId = try reader["stepGroupId"].readIfPresent()
-        value.templateId = try reader["templateId"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.stepActionType = try reader["stepActionType"].readIfPresent()
-        value.targetType = try reader["targetType"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent()
-        value.previous = try reader["previous"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.next = try reader["next"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.MigrationWorkflowSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.templateId = try reader["templateId"].readIfPresent()
-        value.adsApplicationConfigurationName = try reader["adsApplicationConfigurationName"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.completedSteps = try reader["completedSteps"].readIfPresent()
-        value.totalSteps = try reader["totalSteps"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubOrchestratorClientTypes.WorkflowStepGroupSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.previous = try reader["previous"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.next = try reader["next"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension MigrationHubOrchestratorClientTypes.WorkflowStepSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubOrchestratorClientTypes.WorkflowStepSummary {
@@ -4884,19 +4819,6 @@ extension MigrationHubOrchestratorClientTypes.WorkflowStepSummary {
         value.description = try reader["description"].readIfPresent()
         value.scriptLocation = try reader["scriptLocation"].readIfPresent()
         return value
-    }
-}
-
-extension MigrationHubOrchestratorClientTypes.TemplateSource {
-
-    static func write(value: MigrationHubOrchestratorClientTypes.TemplateSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .workflowid(workflowid):
-                try writer["workflowId"].write(workflowid)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
     }
 }
 

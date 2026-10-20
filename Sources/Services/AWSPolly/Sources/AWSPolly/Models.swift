@@ -9,34 +9,37 @@
 
 @_spi(SmithyReadWrite) import ClientRuntime
 import Foundation
+import class AWSClientRuntime.AWSClientConfigDefaultsProvider
 import class AWSClientRuntime.AmzSdkRequestMiddleware
-import class ClientRuntime.OrchestratorBuilder
+@_spi(SchemaBasedSerde) import class ClientRuntime.OrchestratorBuilder
 import class ClientRuntime.OrchestratorTelemetry
 import class Smithy.Context
 import class Smithy.ContextBuilder
+@_spi(SmithyEventStreams) import class SmithyEventStreams.DefaultMessageDecoder
 import class SmithyHTTPAPI.HTTPRequest
 import class SmithyHTTPAPI.HTTPRequestBuilder
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
-import enum AWSClientRuntime.AWSRetryErrorInfoProvider
+import enum AWSClientRuntime.AWSClockSkewProvider
 import enum ClientRuntime.ErrorFault
 import enum ClientRuntime.OrchestratorMetricsAttributesKeys
 import enum Smithy.ByteStream
 import enum Smithy.ClientError
+import enum SmithyEventStreamsAPI.MessageType
 import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
+import func ClientRuntime.quoteHeaderValue
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 import protocol Smithy.RequestMessageSerializer
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
+@_spi(AWSEndpointResolverMiddleware) import struct AWSClientRuntime.AWSEndpointResolverMiddleware
 import struct AWSClientRuntime.AmzSdkInvocationIdMiddleware
-import struct AWSClientRuntime.EndpointResolverMiddleware
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
 import struct AWSClientRuntime.UserAgentMiddleware
 import struct ClientRuntime.AuthSchemeMiddleware
@@ -45,19 +48,50 @@ import struct ClientRuntime.ContentLengthMiddleware
 import struct ClientRuntime.ContentTypeMiddleware
 @_spi(SmithyReadWrite) import struct ClientRuntime.DeserializeMiddleware
 import struct ClientRuntime.LoggerMiddleware
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct ClientRuntime.SignerMiddleware
 import struct ClientRuntime.URLHostMiddleware
 import struct ClientRuntime.URLPathMiddleware
 import struct Smithy.Attributes
 import struct Smithy.URIQueryItem
+@_spi(SmithyEventStreams) import struct SmithyEventStreams.DefaultMessageDecoderStream
+import struct SmithyEventStreamsAPI.Header
+import struct SmithyEventStreamsAPI.Message
+import struct SmithyHTTPAPI.Header
+import struct SmithyHTTPAPI.Headers
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
-import struct SmithyRetries.DefaultRetryStrategy
+import typealias SmithyEventStreamsAPI.MarshalClosure
+import typealias SmithyEventStreamsAPI.UnmarshalClosure
+
+extension PollyClientTypes {
+
+    /// Contains a chunk of synthesized audio data.
+    public struct AudioEvent: Swift.Sendable {
+        /// A chunk of synthesized audio data encoded in the format specified by the OutputFormat parameter.
+        public var audioChunk: Foundation.Data?
+
+        public init(
+            audioChunk: Foundation.Data? = nil
+        ) {
+            self.audioChunk = audioChunk
+        }
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Indicates the end of the input stream. After sending this event, the input stream will be closed and all audio will be returned.
+    public struct CloseStreamEvent: Swift.Sendable {
+
+        public init() { }
+    }
+}
 
 /// Amazon Polly can't find the specified lexicon. This could be caused by a lexicon that is missing, its name is misspelled or specifying a lexicon that is in a different region. Verify that the lexicon exists, is in the region (see [ListLexicons]) and that you spelled its name is spelled correctly. Then try again.
-public struct LexiconNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LexiconNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -66,22 +100,21 @@ public struct LexiconNotFoundException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unknown condition has caused a service failure.
-public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -90,14 +123,13 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -109,8 +141,7 @@ public struct DeleteLexiconInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -121,9 +152,9 @@ public struct DeleteLexiconOutput: Swift.Sendable {
 }
 
 /// The NextToken is invalid. Verify that it's spelled correctly, and then try again.
-public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -132,14 +163,13 @@ public struct InvalidNextTokenException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -198,6 +228,7 @@ extension PollyClientTypes {
         case enIe
         case enIn
         case enNz
+        case enSg
         case enUs
         case enZa
         case esEs
@@ -243,6 +274,7 @@ extension PollyClientTypes {
                 .enIe,
                 .enIn,
                 .enNz,
+                .enSg,
                 .enUs,
                 .enZa,
                 .esEs,
@@ -294,6 +326,7 @@ extension PollyClientTypes {
             case .enIe: return "en-IE"
             case .enIn: return "en-IN"
             case .enNz: return "en-NZ"
+            case .enSg: return "en-SG"
             case .enUs: return "en-US"
             case .enZa: return "en-ZA"
             case .esEs: return "es-ES"
@@ -340,8 +373,7 @@ public struct DescribeVoicesInput: Swift.Sendable {
         includeAdditionalLanguageCodes: Swift.Bool? = false,
         languageCode: PollyClientTypes.LanguageCode? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.engine = engine
         self.includeAdditionalLanguageCodes = includeAdditionalLanguageCodes
         self.languageCode = languageCode
@@ -383,6 +415,7 @@ extension PollyClientTypes {
     public enum VoiceId: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case aditi
         case adriano
+        case ambre
         case amy
         case andres
         case aria
@@ -390,6 +423,7 @@ extension PollyClientTypes {
         case arthur
         case astrid
         case ayanda
+        case beatrice
         case bianca
         case brian
         case burcu
@@ -408,6 +442,7 @@ extension PollyClientTypes {
         case enrique
         case ewa
         case filiz
+        case florian
         case gabrielle
         case geraint
         case giorgio
@@ -423,6 +458,8 @@ extension PollyClientTypes {
         case ivy
         case jacek
         case jan
+        case jasmine
+        case jihye
         case jitka
         case joanna
         case joey
@@ -435,9 +472,11 @@ extension PollyClientTypes {
         case kimberly
         case laura
         case lea
+        case lennart
         case liam
         case lisa
         case liv
+        case lorenzo
         case lotte
         case lucia
         case lupe
@@ -473,6 +512,7 @@ extension PollyClientTypes {
         case takumi
         case tatyana
         case thiago
+        case tiffany
         case tomoko
         case vicki
         case vitoria
@@ -485,6 +525,7 @@ extension PollyClientTypes {
             return [
                 .aditi,
                 .adriano,
+                .ambre,
                 .amy,
                 .andres,
                 .aria,
@@ -492,6 +533,7 @@ extension PollyClientTypes {
                 .arthur,
                 .astrid,
                 .ayanda,
+                .beatrice,
                 .bianca,
                 .brian,
                 .burcu,
@@ -510,6 +552,7 @@ extension PollyClientTypes {
                 .enrique,
                 .ewa,
                 .filiz,
+                .florian,
                 .gabrielle,
                 .geraint,
                 .giorgio,
@@ -525,6 +568,8 @@ extension PollyClientTypes {
                 .ivy,
                 .jacek,
                 .jan,
+                .jasmine,
+                .jihye,
                 .jitka,
                 .joanna,
                 .joey,
@@ -537,9 +582,11 @@ extension PollyClientTypes {
                 .kimberly,
                 .laura,
                 .lea,
+                .lennart,
                 .liam,
                 .lisa,
                 .liv,
+                .lorenzo,
                 .lotte,
                 .lucia,
                 .lupe,
@@ -575,6 +622,7 @@ extension PollyClientTypes {
                 .takumi,
                 .tatyana,
                 .thiago,
+                .tiffany,
                 .tomoko,
                 .vicki,
                 .vitoria,
@@ -593,6 +641,7 @@ extension PollyClientTypes {
             switch self {
             case .aditi: return "Aditi"
             case .adriano: return "Adriano"
+            case .ambre: return "Ambre"
             case .amy: return "Amy"
             case .andres: return "Andres"
             case .aria: return "Aria"
@@ -600,6 +649,7 @@ extension PollyClientTypes {
             case .arthur: return "Arthur"
             case .astrid: return "Astrid"
             case .ayanda: return "Ayanda"
+            case .beatrice: return "Beatrice"
             case .bianca: return "Bianca"
             case .brian: return "Brian"
             case .burcu: return "Burcu"
@@ -618,6 +668,7 @@ extension PollyClientTypes {
             case .enrique: return "Enrique"
             case .ewa: return "Ewa"
             case .filiz: return "Filiz"
+            case .florian: return "Florian"
             case .gabrielle: return "Gabrielle"
             case .geraint: return "Geraint"
             case .giorgio: return "Giorgio"
@@ -633,6 +684,8 @@ extension PollyClientTypes {
             case .ivy: return "Ivy"
             case .jacek: return "Jacek"
             case .jan: return "Jan"
+            case .jasmine: return "Jasmine"
+            case .jihye: return "Jihye"
             case .jitka: return "Jitka"
             case .joanna: return "Joanna"
             case .joey: return "Joey"
@@ -645,9 +698,11 @@ extension PollyClientTypes {
             case .kimberly: return "Kimberly"
             case .laura: return "Laura"
             case .lea: return "Lea"
+            case .lennart: return "Lennart"
             case .liam: return "Liam"
             case .lisa: return "Lisa"
             case .liv: return "Liv"
+            case .lorenzo: return "Lorenzo"
             case .lotte: return "Lotte"
             case .lucia: return "Lucia"
             case .lupe: return "Lupe"
@@ -683,6 +738,7 @@ extension PollyClientTypes {
             case .takumi: return "Takumi"
             case .tatyana: return "Tatyana"
             case .thiago: return "Thiago"
+            case .tiffany: return "Tiffany"
             case .tomoko: return "Tomoko"
             case .vicki: return "Vicki"
             case .vitoria: return "Vitoria"
@@ -722,8 +778,7 @@ extension PollyClientTypes {
             languageName: Swift.String? = nil,
             name: Swift.String? = nil,
             supportedEngines: [PollyClientTypes.Engine]? = nil
-        )
-        {
+        ) {
             self.additionalLanguageCodes = additionalLanguageCodes
             self.gender = gender
             self.id = id
@@ -744,17 +799,16 @@ public struct DescribeVoicesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         voices: [PollyClientTypes.Voice]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.voices = voices
     }
 }
 
 /// This engine is not compatible with the voice that you have designated. Choose a new voice that is compatible with the engine or change the engine and restart the operation.
-public struct EngineNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EngineNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -763,15 +817,29 @@ public struct EngineNotSupportedException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Configuration that controls when synthesized audio data is sent on the output stream.
+    public struct FlushStreamConfiguration: Swift.Sendable {
+        /// Specifies whether to force the synthesis engine to immediately write buffered audio data to the output stream.
+        public var force: Swift.Bool
+
+        public init(
+            force: Swift.Bool = false
+        ) {
+            self.force = force
+        }
     }
 }
 
@@ -782,8 +850,7 @@ public struct GetLexiconInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -800,8 +867,7 @@ extension PollyClientTypes {
         public init(
             content: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.content = content
             self.name = name
         }
@@ -837,8 +903,7 @@ extension PollyClientTypes {
             lexemesCount: Swift.Int = 0,
             lexiconArn: Swift.String? = nil,
             size: Swift.Int = 0
-        )
-        {
+        ) {
             self.alphabet = alphabet
             self.languageCode = languageCode
             self.lastModified = lastModified
@@ -858,17 +923,16 @@ public struct GetLexiconOutput: Swift.Sendable {
     public init(
         lexicon: PollyClientTypes.Lexicon? = nil,
         lexiconAttributes: PollyClientTypes.LexiconAttributes? = nil
-    )
-    {
+    ) {
         self.lexicon = lexicon
         self.lexiconAttributes = lexiconAttributes
     }
 }
 
 /// The provided Task ID is not valid. Please provide a valid Task ID and try again.
-public struct InvalidTaskIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTaskIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -877,22 +941,21 @@ public struct InvalidTaskIdException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The Speech Synthesis task with requested Task ID cannot be found.
-public struct SynthesisTaskNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SynthesisTaskNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -901,14 +964,13 @@ public struct SynthesisTaskNotFoundException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -920,8 +982,7 @@ public struct GetSpeechSynthesisTaskInput: Swift.Sendable {
 
     public init(
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskId = taskId
     }
 }
@@ -929,16 +990,22 @@ public struct GetSpeechSynthesisTaskInput: Swift.Sendable {
 extension PollyClientTypes {
 
     public enum OutputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alaw
         case json
         case mp3
+        case mulaw
+        case oggOpus
         case oggVorbis
         case pcm
         case sdkUnknown(Swift.String)
 
         public static var allCases: [OutputFormat] {
             return [
+                .alaw,
                 .json,
                 .mp3,
+                .mulaw,
+                .oggOpus,
                 .oggVorbis,
                 .pcm
             ]
@@ -951,8 +1018,11 @@ extension PollyClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .alaw: return "alaw"
             case .json: return "json"
             case .mp3: return "mp3"
+            case .mulaw: return "mulaw"
+            case .oggOpus: return "ogg_opus"
             case .oggVorbis: return "ogg_vorbis"
             case .pcm: return "pcm"
             case let .sdkUnknown(s): return s
@@ -1072,13 +1142,13 @@ extension PollyClientTypes {
         public var languageCode: PollyClientTypes.LanguageCode?
         /// List of one or more pronunciation lexicon names you want the service to apply during synthesis. Lexicons are applied only if the language of the lexicon is the same as the language of the voice.
         public var lexiconNames: [Swift.String]?
-        /// The format in which the returned output will be encoded. For audio stream, this will be mp3, ogg_vorbis, or pcm. For speech marks, this will be json.
+        /// The format in which the returned output will be encoded. For audio stream, this will be mp3, ogg_vorbis, ogg_opus, mu-law, a-law, or pcm. For speech marks, this will be json.
         public var outputFormat: PollyClientTypes.OutputFormat?
         /// Pathway for the output speech file.
         public var outputUri: Swift.String?
         /// Number of billable characters synthesized.
         public var requestCharacters: Swift.Int
-        /// The audio frequency specified in Hz. The valid values for mp3 and ogg_vorbis are "8000", "16000", "22050", and "24000". The default value for standard voices is "22050". The default value for neural voices is "24000". The default value for long-form voices is "24000". The default value for generative voices is "24000". Valid values for pcm are "8000" and "16000" The default value is "16000".
+        /// The audio frequency specified in Hz. The valid values for mp3 and ogg_vorbis are "8000", "16000", "22050", and "24000". The default value for standard voices is "22050". The default value for neural voices is "24000". The default value for long-form voices is "24000". The default value for generative voices is "24000". Valid values for pcm are "8000" and "16000" The default value is "16000". Valid value for ogg_opus is "48000". Valid value for mu-law and a-law is "8000".
         public var sampleRate: Swift.String?
         /// ARN for the SNS topic optionally used for providing status notification for a speech synthesis task.
         public var snsTopicArn: Swift.String?
@@ -1111,8 +1181,7 @@ extension PollyClientTypes {
             taskStatusReason: Swift.String? = nil,
             textType: PollyClientTypes.TextType? = nil,
             voiceId: PollyClientTypes.VoiceId? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.engine = engine
             self.languageCode = languageCode
@@ -1138,16 +1207,15 @@ public struct GetSpeechSynthesisTaskOutput: Swift.Sendable {
 
     public init(
         synthesisTask: PollyClientTypes.SynthesisTask? = nil
-    )
-    {
+    ) {
         self.synthesisTask = synthesisTask
     }
 }
 
 /// Amazon Polly can't find the specified lexicon. Verify that the lexicon's name is spelled correctly, and then try again.
-public struct InvalidLexiconException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidLexiconException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1156,22 +1224,21 @@ public struct InvalidLexiconException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The provided Amazon S3 bucket name is invalid. Please check your input with S3 bucket naming requirements and try again.
-public struct InvalidS3BucketException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidS3BucketException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1180,22 +1247,21 @@ public struct InvalidS3BucketException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The provided Amazon S3 key prefix is invalid. Please provide a valid S3 object key name.
-public struct InvalidS3KeyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidS3KeyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1204,22 +1270,21 @@ public struct InvalidS3KeyException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified sample rate is not valid.
-public struct InvalidSampleRateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSampleRateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1228,22 +1293,21 @@ public struct InvalidSampleRateException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The provided SNS topic ARN is invalid. Please provide a valid SNS topic ARN and try again.
-public struct InvalidSnsTopicArnException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSnsTopicArnException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1252,22 +1316,21 @@ public struct InvalidSnsTopicArnException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The SSML you provided is invalid. Verify the SSML syntax, spelling of tags and values, and then try again.
-public struct InvalidSsmlException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSsmlException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1276,22 +1339,21 @@ public struct InvalidSsmlException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The language specified is not currently supported by Amazon Polly in this capacity.
-public struct LanguageNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LanguageNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1300,14 +1362,13 @@ public struct LanguageNotSupportedException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1324,8 +1385,7 @@ extension PollyClientTypes {
         public init(
             attributes: PollyClientTypes.LexiconAttributes? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.name = name
         }
@@ -1333,9 +1393,9 @@ extension PollyClientTypes {
 }
 
 /// The maximum size of the specified lexicon would be exceeded by this operation.
-public struct LexiconSizeExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LexiconSizeExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1344,14 +1404,13 @@ public struct LexiconSizeExceededException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1362,8 +1421,7 @@ public struct ListLexiconsInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -1377,8 +1435,7 @@ public struct ListLexiconsOutput: Swift.Sendable {
     public init(
         lexicons: [PollyClientTypes.LexiconDescription]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lexicons = lexicons
         self.nextToken = nextToken
     }
@@ -1396,8 +1453,7 @@ public struct ListSpeechSynthesisTasksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         status: PollyClientTypes.TaskStatus? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.status = status
@@ -1413,17 +1469,16 @@ public struct ListSpeechSynthesisTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         synthesisTasks: [PollyClientTypes.SynthesisTask]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.synthesisTasks = synthesisTasks
     }
 }
 
 /// Speech marks are not supported for the OutputFormat selected. Speech marks are only available for content in json format.
-public struct MarksNotSupportedForFormatException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MarksNotSupportedForFormatException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1432,22 +1487,21 @@ public struct MarksNotSupportedForFormatException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The maximum size of the lexeme would be exceeded by this operation.
-public struct MaxLexemeLengthExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MaxLexemeLengthExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1456,22 +1510,21 @@ public struct MaxLexemeLengthExceededException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The maximum number of lexicons would be exceeded by this operation.
-public struct MaxLexiconsNumberExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MaxLexiconsNumberExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1480,22 +1533,21 @@ public struct MaxLexiconsNumberExceededException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The alphabet specified by the lexicon is not a supported alphabet. Valid values are x-sampa and ipa.
-public struct UnsupportedPlsAlphabetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedPlsAlphabetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1504,22 +1556,21 @@ public struct UnsupportedPlsAlphabetException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The language specified in the lexicon is unsupported. For a list of supported languages, see [Lexicon Attributes](https://docs.aws.amazon.com/polly/latest/dg/API_LexiconAttributes.html).
-public struct UnsupportedPlsLanguageException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedPlsLanguageException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1528,14 +1579,13 @@ public struct UnsupportedPlsLanguageException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1551,8 +1601,7 @@ public struct PutLexiconInput: Swift.Sendable {
     public init(
         content: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.content = content
         self.name = name
     }
@@ -1568,10 +1617,346 @@ public struct PutLexiconOutput: Swift.Sendable {
     public init() { }
 }
 
-/// SSML speech marks are not supported for plain text-type input.
-public struct SsmlMarksNotSupportedForTextTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension PollyClientTypes {
 
-    public struct Properties {
+    public enum QuotaCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inputStreamInboundEventTimeout
+        case inputStreamTimeout
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotaCode] {
+            return [
+                .inputStreamInboundEventTimeout,
+                .inputStreamTimeout
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inputStreamInboundEventTimeout: return "input-stream-inbound-event-timeout"
+            case .inputStreamTimeout: return "input-stream-timeout"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension PollyClientTypes {
+
+    public enum ServiceCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case polly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceCode] {
+            return [
+                .polly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .polly: return "polly"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The request would cause a service quota to be exceeded.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The quota code identifying the specific quota.
+        /// This member is required.
+        public internal(set) var quotaCode: PollyClientTypes.QuotaCode? = nil
+        /// The service code identifying the originating service.
+        /// This member is required.
+        public internal(set) var serviceCode: PollyClientTypes.ServiceCode? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        quotaCode: PollyClientTypes.QuotaCode? = nil,
+        serviceCode: PollyClientTypes.ServiceCode? = nil
+    ) {
+        self.properties.message = message
+        self.properties.quotaCode = quotaCode
+        self.properties.serviceCode = serviceCode
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Provides information about a specific throttling reason.
+    public struct ThrottlingReason: Swift.Sendable {
+        /// The reason code explaining why the request was throttled.
+        public var reason: Swift.String?
+        /// The resource that caused the throttling.
+        public var resource: Swift.String?
+
+        public init(
+            reason: Swift.String? = nil,
+            resource: Swift.String? = nil
+        ) {
+            self.reason = reason
+            self.resource = resource
+        }
+    }
+}
+
+/// The request was denied because of request throttling.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// A list of reasons explaining why the request was throttled.
+        public internal(set) var throttlingReasons: [PollyClientTypes.ThrottlingReason]? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "Throttling" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        throttlingReasons: [PollyClientTypes.ThrottlingReason]? = nil
+    ) {
+        self.properties.message = message
+        self.properties.throttlingReasons = throttlingReasons
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Information about a field that failed validation.
+    public struct ValidationExceptionField: Swift.Sendable {
+        /// A message describing why the field failed validation.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The name of the field that failed validation.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            message: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.message = message
+            self.name = name
+        }
+    }
+}
+
+extension PollyClientTypes {
+
+    public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fieldValidationFailed
+        case invalidInboundEvent
+        case other
+        case unsupportedOperation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidationExceptionReason] {
+            return [
+                .fieldValidationFailed,
+                .invalidInboundEvent,
+                .other,
+                .unsupportedOperation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fieldValidationFailed: return "fieldValidationFailed"
+            case .invalidInboundEvent: return "invalidInboundEvent"
+            case .other: return "other"
+            case .unsupportedOperation: return "unsupportedOperation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The input fails to satisfy the constraints specified by the service.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The fields that caused the validation error.
+        public internal(set) var fields: [PollyClientTypes.ValidationExceptionField]? = nil
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// The reason the request failed validation.
+        /// This member is required.
+        public internal(set) var reason: PollyClientTypes.ValidationExceptionReason? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        fields: [PollyClientTypes.ValidationExceptionField]? = nil,
+        message: Swift.String? = nil,
+        reason: PollyClientTypes.ValidationExceptionReason? = nil
+    ) {
+        self.properties.fields = fields
+        self.properties.message = message
+        self.properties.reason = reason
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Contains text content to be synthesized into speech.
+    public struct TextEvent: Swift.Sendable {
+        /// Configuration for controlling when synthesized audio flushes to the output stream.
+        public var flushStreamConfiguration: PollyClientTypes.FlushStreamConfiguration?
+        /// The text content to synthesize. If you specify ssml as the TextType, follow the SSML format for the input text.
+        /// This member is required.
+        public var text: Swift.String?
+        /// Specifies whether the input text is plain text or SSML. Default: plain text.
+        public var textType: PollyClientTypes.TextType?
+
+        public init(
+            flushStreamConfiguration: PollyClientTypes.FlushStreamConfiguration? = nil,
+            text: Swift.String? = nil,
+            textType: PollyClientTypes.TextType? = nil
+        ) {
+            self.flushStreamConfiguration = flushStreamConfiguration
+            self.text = text
+            self.textType = textType
+        }
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Inbound event stream for sending input and control events to manage bidirectional speech synthesis.
+    public enum StartSpeechSynthesisStreamActionStream: Swift.Sendable {
+        /// A text event containing content to be synthesized.
+        case textevent(PollyClientTypes.TextEvent)
+        /// An event indicating the end of the input stream.
+        case closestreamevent(PollyClientTypes.CloseStreamEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct StartSpeechSynthesisStreamInput: Swift.Sendable {
+    /// The input event stream that contains text events and stream control events.
+    public var actionStream: AsyncThrowingStream<PollyClientTypes.StartSpeechSynthesisStreamActionStream, Swift.Error>?
+    /// Specifies the engine for Amazon Polly to use when processing input text for speech synthesis. Currently, only the generative engine is supported. If you specify a voice that the selected engine doesn't support, Amazon Polly returns an error.
+    /// This member is required.
+    public var engine: PollyClientTypes.Engine?
+    /// An optional parameter that sets the language code for the speech synthesis request. Specify this parameter only when using a bilingual voice. If a bilingual voice is used and no language code is specified, Amazon Polly uses the default language of the bilingual voice.
+    public var languageCode: PollyClientTypes.LanguageCode?
+    /// The names of one or more pronunciation lexicons for the service to apply during synthesis. Amazon Polly applies lexicons only when the lexicon language matches the voice language.
+    public var lexiconNames: [Swift.String]?
+    /// The audio format for the synthesized speech. Currently, Amazon Polly does not support JSON speech marks.
+    /// This member is required.
+    public var outputFormat: PollyClientTypes.OutputFormat?
+    /// The audio frequency, specified in Hz.
+    public var sampleRate: Swift.String?
+    /// The voice to use in synthesis. To get a list of available voice IDs, use the [DescribeVoices](https://docs.aws.amazon.com/polly/latest/API/API_DescribeVoices.html) operation.
+    /// This member is required.
+    public var voiceId: PollyClientTypes.VoiceId?
+
+    public init(
+        actionStream: AsyncThrowingStream<PollyClientTypes.StartSpeechSynthesisStreamActionStream, Swift.Error>? = nil,
+        engine: PollyClientTypes.Engine? = nil,
+        languageCode: PollyClientTypes.LanguageCode? = nil,
+        lexiconNames: [Swift.String]? = nil,
+        outputFormat: PollyClientTypes.OutputFormat? = nil,
+        sampleRate: Swift.String? = nil,
+        voiceId: PollyClientTypes.VoiceId? = nil
+    ) {
+        self.actionStream = actionStream
+        self.engine = engine
+        self.languageCode = languageCode
+        self.lexiconNames = lexiconNames
+        self.outputFormat = outputFormat
+        self.sampleRate = sampleRate
+        self.voiceId = voiceId
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Indicates that the synthesis stream is closed and provides summary information.
+    public struct StreamClosedEvent: Swift.Sendable {
+        /// The total number of characters synthesized during the streaming session.
+        public var requestCharacters: Swift.Int
+
+        public init(
+            requestCharacters: Swift.Int = 0
+        ) {
+            self.requestCharacters = requestCharacters
+        }
+    }
+}
+
+extension PollyClientTypes {
+
+    /// Outbound event stream that contains synthesized audio data and stream status events.
+    public enum StartSpeechSynthesisStreamEventStream: Swift.Sendable {
+        /// An audio event containing synthesized speech.
+        case audioevent(PollyClientTypes.AudioEvent)
+        /// An event, with summary information, indicating the stream has closed.
+        case streamclosedevent(PollyClientTypes.StreamClosedEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct StartSpeechSynthesisStreamOutput: Swift.Sendable {
+    /// The output event stream that contains synthesized audio events and stream status events.
+    public var eventStream: AsyncThrowingStream<PollyClientTypes.StartSpeechSynthesisStreamEventStream, Swift.Error>?
+
+    public init(
+        eventStream: AsyncThrowingStream<PollyClientTypes.StartSpeechSynthesisStreamEventStream, Swift.Error>? = nil
+    ) {
+        self.eventStream = eventStream
+    }
+}
+
+/// SSML speech marks are not supported for plain text-type input.
+public struct SsmlMarksNotSupportedForTextTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1580,22 +1965,21 @@ public struct SsmlMarksNotSupportedForTextTypeException: ClientRuntime.ModeledEr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The value of the "Text" parameter is longer than the accepted limits. For the SynthesizeSpeech API, the limit for input text is a maximum of 6000 characters total, of which no more than 3000 can be billed characters. For the StartSpeechSynthesisTask API, the maximum is 200,000 characters, of which no more than 100,000 can be billed characters. SSML tags are not counted as billed characters.
-public struct TextLengthExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TextLengthExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1604,14 +1988,13 @@ public struct TextLengthExceededException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1623,7 +2006,7 @@ public struct StartSpeechSynthesisTaskInput: Swift.Sendable {
     public var languageCode: PollyClientTypes.LanguageCode?
     /// List of one or more pronunciation lexicon names you want the service to apply during synthesis. Lexicons are applied only if the language of the lexicon is the same as the language of the voice.
     public var lexiconNames: [Swift.String]?
-    /// The format in which the returned output will be encoded. For audio stream, this will be mp3, ogg_vorbis, or pcm. For speech marks, this will be json.
+    /// The format in which the returned output will be encoded. For audio stream, this will be mp3, ogg_vorbis, ogg_opus, mu-law, a-law, or pcm. For speech marks, this will be json.
     /// This member is required.
     public var outputFormat: PollyClientTypes.OutputFormat?
     /// Amazon S3 bucket name to which the output file will be saved.
@@ -1631,7 +2014,7 @@ public struct StartSpeechSynthesisTaskInput: Swift.Sendable {
     public var outputS3BucketName: Swift.String?
     /// The Amazon S3 key prefix for the output speech file.
     public var outputS3KeyPrefix: Swift.String?
-    /// The audio frequency specified in Hz. The valid values for mp3 and ogg_vorbis are "8000", "16000", "22050", and "24000". The default value for standard voices is "22050". The default value for neural voices is "24000". The default value for long-form voices is "24000". The default value for generative voices is "24000". Valid values for pcm are "8000" and "16000" The default value is "16000".
+    /// The audio frequency specified in Hz. The valid values for mp3 and ogg_vorbis are "8000", "16000", "22050", and "24000". The default value for standard voices is "22050". The default value for neural voices is "24000". The default value for long-form voices is "24000". The default value for generative voices is "24000". Valid values for pcm are "8000" and "16000" The default value is "16000". Valid value for ogg_opus is "48000". Valid value for mu-law and a-law is "8000".
     public var sampleRate: Swift.String?
     /// ARN for the SNS topic optionally used for providing status notification for a speech synthesis task.
     public var snsTopicArn: Swift.String?
@@ -1659,8 +2042,7 @@ public struct StartSpeechSynthesisTaskInput: Swift.Sendable {
         text: Swift.String? = nil,
         textType: PollyClientTypes.TextType? = nil,
         voiceId: PollyClientTypes.VoiceId? = nil
-    )
-    {
+    ) {
         self.engine = engine
         self.languageCode = languageCode
         self.lexiconNames = lexiconNames
@@ -1682,23 +2064,22 @@ public struct StartSpeechSynthesisTaskOutput: Swift.Sendable {
 
     public init(
         synthesisTask: PollyClientTypes.SynthesisTask? = nil
-    )
-    {
+    ) {
         self.synthesisTask = synthesisTask
     }
 }
 
 public struct SynthesizeSpeechInput: Swift.Sendable {
-    /// Specifies the engine (standard, neural, long-form, or generative) for Amazon Polly to use when processing input text for speech synthesis. Provide an engine that is supported by the voice you select. If you don't provide an engine, the standard engine is selected by default. If a chosen voice isn't supported by the standard engine, this will result in an error. For information on Amazon Polly voices and which voices are available for each engine, see [Available Voices](https://docs.aws.amazon.com/polly/latest/dg/voicelist.html). Type: String Valid Values: standard | neural | long-form | generative Required: Yes
+    /// Specifies the engine (standard, neural, long-form, or generative) for Amazon Polly to use when processing input text for speech synthesis. Provide an engine that is supported by the voice you select. If you don't provide an engine, the standard engine is selected by default. If a chosen voice isn't supported by the standard engine, this will result in an error. For information on Amazon Polly voices and which voices are available for each engine, see [Available Voices](https://docs.aws.amazon.com/polly/latest/dg/voicelist.html).
     public var engine: PollyClientTypes.Engine?
     /// Optional language code for the Synthesize Speech request. This is only necessary if using a bilingual voice, such as Aditi, which can be used for either Indian English (en-IN) or Hindi (hi-IN). If a bilingual voice is used and no language code is specified, Amazon Polly uses the default language of the bilingual voice. The default language for any voice is the one returned by the [DescribeVoices](https://docs.aws.amazon.com/polly/latest/dg/API_DescribeVoices.html) operation for the LanguageCode parameter. For example, if no language code is specified, Aditi will use Indian English rather than Hindi.
     public var languageCode: PollyClientTypes.LanguageCode?
     /// List of one or more pronunciation lexicon names you want the service to apply during synthesis. Lexicons are applied only if the language of the lexicon is the same as the language of the voice. For information about storing lexicons, see [PutLexicon](https://docs.aws.amazon.com/polly/latest/dg/API_PutLexicon.html).
     public var lexiconNames: [Swift.String]?
-    /// The format in which the returned output will be encoded. For audio stream, this will be mp3, ogg_vorbis, or pcm. For speech marks, this will be json. When pcm is used, the content returned is audio/pcm in a signed 16-bit, 1 channel (mono), little-endian format.
+    /// The format in which the returned output will be encoded. For audio stream, this will be mp3, ogg_vorbis, ogg_opus, mu-law, a-law or pcm. For speech marks, this will be json. When pcm is used, the content returned is audio/pcm in a signed 16-bit, 1 channel (mono), little-endian format.
     /// This member is required.
     public var outputFormat: PollyClientTypes.OutputFormat?
-    /// The audio frequency specified in Hz. The valid values for mp3 and ogg_vorbis are "8000", "16000", "22050", and "24000". The default value for standard voices is "22050". The default value for neural voices is "24000". The default value for long-form voices is "24000". The default value for generative voices is "24000". Valid values for pcm are "8000" and "16000" The default value is "16000".
+    /// The audio frequency specified in Hz. The valid values for mp3 and ogg_vorbis are "8000", "16000", "22050", "24000", "44100" and "48000". The default value for standard voices is "22050". The default value for neural voices is "24000". The default value for long-form voices is "24000". The default value for generative voices is "24000". Valid values for pcm are "8000" and "16000" The default value is "16000". Valid value for ogg_opus is "48000". Valid value for mu-law and a-law is "8000".
     public var sampleRate: Swift.String?
     /// The type of speech marks returned for the input text.
     public var speechMarkTypes: [PollyClientTypes.SpeechMarkType]?
@@ -1721,8 +2102,7 @@ public struct SynthesizeSpeechInput: Swift.Sendable {
         text: Swift.String? = nil,
         textType: PollyClientTypes.TextType? = nil,
         voiceId: PollyClientTypes.VoiceId? = nil
-    )
-    {
+    ) {
         self.engine = engine
         self.languageCode = languageCode
         self.lexiconNames = lexiconNames
@@ -1744,7 +2124,13 @@ public struct SynthesizeSpeechOutput: Swift.Sendable {
     ///
     /// * If you request ogg_vorbis as the OutputFormat, the ContentType returned is audio/ogg.
     ///
+    /// * If you request ogg_opus as the OutputFormat, the ContentType returned is audio/ogg.
+    ///
     /// * If you request pcm as the OutputFormat, the ContentType returned is audio/pcm in a signed 16-bit, 1 channel (mono), little-endian format.
+    ///
+    /// * If you request mu-law as the OutputFormat, the ContentType returned is audio/mulaw.
+    ///
+    /// * If you request a-law as the OutputFormat, the ContentType returned is audio/alaw.
     ///
     /// * If you request json as the OutputFormat, the ContentType returned is application/x-json-stream.
     public var contentType: Swift.String?
@@ -1752,11 +2138,10 @@ public struct SynthesizeSpeechOutput: Swift.Sendable {
     public var requestCharacters: Swift.Int
 
     public init(
-        audioStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8)),
+        audioStream: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: "")),
         contentType: Swift.String? = nil,
         requestCharacters: Swift.Int = 0
-    )
-    {
+    ) {
         self.audioStream = audioStream
         self.contentType = contentType
         self.requestCharacters = requestCharacters
@@ -1877,6 +2262,44 @@ extension PutLexiconInput {
             return nil
         }
         return "/v1/lexicons/\(name.urlPercentEncoding())"
+    }
+}
+
+extension StartSpeechSynthesisStreamInput {
+
+    static func urlPathProvider(_ value: StartSpeechSynthesisStreamInput) -> Swift.String? {
+        return "/v1/synthesisStream"
+    }
+}
+
+extension StartSpeechSynthesisStreamInput {
+
+    static func headerProvider(_ value: StartSpeechSynthesisStreamInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let engine = value.engine {
+            items.add(SmithyHTTPAPI.Header(name: "x-amzn-Engine", value: Swift.String(engine.rawValue)))
+        }
+        if let languageCode = value.languageCode {
+            items.add(SmithyHTTPAPI.Header(name: "x-amzn-LanguageCode", value: Swift.String(languageCode.rawValue)))
+        }
+        if let lexiconNames = value.lexiconNames {
+            if lexiconNames.isEmpty {
+                items.add(name: "x-amzn-LexiconNames", value: "")
+            }
+            lexiconNames.forEach { headerValue in
+                items.add(SmithyHTTPAPI.Header(name: "x-amzn-LexiconNames", value: ClientRuntime.quoteHeaderValue(Swift.String(headerValue))))
+            }
+        }
+        if let outputFormat = value.outputFormat {
+            items.add(SmithyHTTPAPI.Header(name: "x-amzn-OutputFormat", value: Swift.String(outputFormat.rawValue)))
+        }
+        if let sampleRate = value.sampleRate {
+            items.add(SmithyHTTPAPI.Header(name: "x-amzn-SampleRate", value: Swift.String(sampleRate)))
+        }
+        if let voiceId = value.voiceId {
+            items.add(SmithyHTTPAPI.Header(name: "x-amzn-VoiceId", value: Swift.String(voiceId.rawValue)))
+        }
+        return items
     }
 }
 
@@ -2015,6 +2438,19 @@ extension PutLexiconOutput {
     }
 }
 
+extension StartSpeechSynthesisStreamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartSpeechSynthesisStreamOutput {
+        var value = StartSpeechSynthesisStreamOutput()
+        if case .stream(let stream) = httpResponse.body {
+            let messageDecoder = SmithyEventStreams.DefaultMessageDecoder()
+            let decoderStream = SmithyEventStreams.DefaultMessageDecoderStream(stream: stream, messageDecoder: messageDecoder, unmarshalClosure: PollyClientTypes.StartSpeechSynthesisStreamEventStream.unmarshal)
+            value.eventStream = decoderStream.toAsyncStream()
+        }
+        return value
+    }
+}
+
 extension StartSpeechSynthesisTaskOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartSpeechSynthesisTaskOutput {
@@ -2054,7 +2490,7 @@ enum DeleteLexiconOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LexiconNotFoundException": return try LexiconNotFoundException.makeError(baseError: baseError)
@@ -2069,7 +2505,7 @@ enum DescribeVoicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextTokenException": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -2084,7 +2520,7 @@ enum GetLexiconOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "LexiconNotFoundException": return try LexiconNotFoundException.makeError(baseError: baseError)
@@ -2099,7 +2535,7 @@ enum GetSpeechSynthesisTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTaskIdException": return try InvalidTaskIdException.makeError(baseError: baseError)
@@ -2115,7 +2551,7 @@ enum ListLexiconsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextTokenException": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -2130,7 +2566,7 @@ enum ListSpeechSynthesisTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNextTokenException": return try InvalidNextTokenException.makeError(baseError: baseError)
@@ -2145,7 +2581,7 @@ enum PutLexiconOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidLexiconException": return try InvalidLexiconException.makeError(baseError: baseError)
@@ -2160,12 +2596,29 @@ enum PutLexiconOutputError {
     }
 }
 
+enum StartSpeechSynthesisStreamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ServiceFailureException": return try ServiceFailureException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "Throttling": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartSpeechSynthesisTaskOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EngineNotSupportedException": return try EngineNotSupportedException.makeError(baseError: baseError)
@@ -2190,7 +2643,7 @@ enum SynthesizeSpeechOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EngineNotSupportedException": return try EngineNotSupportedException.makeError(baseError: baseError)
@@ -2207,22 +2660,9 @@ enum SynthesizeSpeechOutputError {
     }
 }
 
-extension ServiceFailureException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceFailureException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceFailureException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension LexiconNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LexiconNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LexiconNotFoundException {
         let reader = baseError.errorBodyReader
         var value = LexiconNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2233,9 +2673,22 @@ extension LexiconNotFoundException {
     }
 }
 
+extension ServiceFailureException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceFailureException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceFailureException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidNextTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidNextTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidNextTokenException {
         let reader = baseError.errorBodyReader
         var value = InvalidNextTokenException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2246,22 +2699,9 @@ extension InvalidNextTokenException {
     }
 }
 
-extension SynthesisTaskNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SynthesisTaskNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = SynthesisTaskNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidTaskIdException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidTaskIdException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidTaskIdException {
         let reader = baseError.errorBodyReader
         var value = InvalidTaskIdException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2272,37 +2712,11 @@ extension InvalidTaskIdException {
     }
 }
 
-extension MaxLexiconsNumberExceededException {
+extension SynthesisTaskNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MaxLexiconsNumberExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SynthesisTaskNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = MaxLexiconsNumberExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnsupportedPlsAlphabetException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedPlsAlphabetException {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedPlsAlphabetException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension MaxLexemeLengthExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MaxLexemeLengthExceededException {
-        let reader = baseError.errorBodyReader
-        var value = MaxLexemeLengthExceededException()
+        var value = SynthesisTaskNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2313,7 +2727,7 @@ extension MaxLexemeLengthExceededException {
 
 extension InvalidLexiconException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidLexiconException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidLexiconException {
         let reader = baseError.errorBodyReader
         var value = InvalidLexiconException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2326,7 +2740,7 @@ extension InvalidLexiconException {
 
 extension LexiconSizeExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LexiconSizeExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LexiconSizeExceededException {
         let reader = baseError.errorBodyReader
         var value = LexiconSizeExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2337,9 +2751,48 @@ extension LexiconSizeExceededException {
     }
 }
 
+extension MaxLexemeLengthExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MaxLexemeLengthExceededException {
+        let reader = baseError.errorBodyReader
+        var value = MaxLexemeLengthExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MaxLexiconsNumberExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MaxLexiconsNumberExceededException {
+        let reader = baseError.errorBodyReader
+        var value = MaxLexiconsNumberExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnsupportedPlsAlphabetException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedPlsAlphabetException {
+        let reader = baseError.errorBodyReader
+        var value = UnsupportedPlsAlphabetException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnsupportedPlsLanguageException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedPlsLanguageException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedPlsLanguageException {
         let reader = baseError.errorBodyReader
         var value = UnsupportedPlsLanguageException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2350,11 +2803,55 @@ extension UnsupportedPlsLanguageException {
     }
 }
 
-extension InvalidSnsTopicArnException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidSnsTopicArnException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = InvalidSnsTopicArnException()
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? .sdkUnknown("")
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.throttlingReasons = try reader["throttlingReasons"].readListIfPresent(memberReadingClosure: PollyClientTypes.ThrottlingReason.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: PollyClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension EngineNotSupportedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EngineNotSupportedException {
+        let reader = baseError.errorBodyReader
+        var value = EngineNotSupportedException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2363,11 +2860,24 @@ extension InvalidSnsTopicArnException {
     }
 }
 
-extension SsmlMarksNotSupportedForTextTypeException {
+extension InvalidS3BucketException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SsmlMarksNotSupportedForTextTypeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidS3BucketException {
         let reader = baseError.errorBodyReader
-        var value = SsmlMarksNotSupportedForTextTypeException()
+        var value = InvalidS3BucketException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidS3KeyException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidS3KeyException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidS3KeyException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2378,7 +2888,7 @@ extension SsmlMarksNotSupportedForTextTypeException {
 
 extension InvalidSampleRateException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidSampleRateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidSampleRateException {
         let reader = baseError.errorBodyReader
         var value = InvalidSampleRateException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2389,11 +2899,11 @@ extension InvalidSampleRateException {
     }
 }
 
-extension TextLengthExceededException {
+extension InvalidSnsTopicArnException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TextLengthExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidSnsTopicArnException {
         let reader = baseError.errorBodyReader
-        var value = TextLengthExceededException()
+        var value = InvalidSnsTopicArnException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2404,7 +2914,7 @@ extension TextLengthExceededException {
 
 extension InvalidSsmlException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidSsmlException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidSsmlException {
         let reader = baseError.errorBodyReader
         var value = InvalidSsmlException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2417,7 +2927,7 @@ extension InvalidSsmlException {
 
 extension LanguageNotSupportedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LanguageNotSupportedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LanguageNotSupportedException {
         let reader = baseError.errorBodyReader
         var value = LanguageNotSupportedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2428,48 +2938,9 @@ extension LanguageNotSupportedException {
     }
 }
 
-extension EngineNotSupportedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EngineNotSupportedException {
-        let reader = baseError.errorBodyReader
-        var value = EngineNotSupportedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidS3KeyException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidS3KeyException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidS3KeyException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidS3BucketException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidS3BucketException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidS3BucketException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MarksNotSupportedForFormatException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MarksNotSupportedForFormatException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MarksNotSupportedForFormatException {
         let reader = baseError.errorBodyReader
         var value = MarksNotSupportedForFormatException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2480,19 +2951,127 @@ extension MarksNotSupportedForFormatException {
     }
 }
 
-extension PollyClientTypes.Voice {
+extension SsmlMarksNotSupportedForTextTypeException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.Voice {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PollyClientTypes.Voice()
-        value.gender = try reader["Gender"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.languageCode = try reader["LanguageCode"].readIfPresent()
-        value.languageName = try reader["LanguageName"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.additionalLanguageCodes = try reader["AdditionalLanguageCodes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PollyClientTypes.LanguageCode>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.supportedEngines = try reader["SupportedEngines"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PollyClientTypes.Engine>().read(from:), memberNodeInfo: "member", isFlattened: false)
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SsmlMarksNotSupportedForTextTypeException {
+        let reader = baseError.errorBodyReader
+        var value = SsmlMarksNotSupportedForTextTypeException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
+    }
+}
+
+extension TextLengthExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TextLengthExceededException {
+        let reader = baseError.errorBodyReader
+        var value = TextLengthExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PollyClientTypes.StartSpeechSynthesisStreamActionStream {
+    static var marshal: SmithyEventStreamsAPI.MarshalClosure<PollyClientTypes.StartSpeechSynthesisStreamActionStream> {
+        { (self) in
+            var headers: [SmithyEventStreamsAPI.Header] = [.init(name: ":message-type", value: .string("event"))]
+            var payload: Foundation.Data? = nil
+            switch self {
+            case .textevent(let value):
+                headers.append(.init(name: ":event-type", value: .string("TextEvent")))
+                headers.append(.init(name: ":content-type", value: .string("application/json")))
+                let writer = SmithyJSON.Writer(nodeInfo: "")
+                try writer["Text"].write(value.text, with: SmithyReadWrite.WritingClosures.writeString(value:to:))
+                try writer["TextType"].write(value.textType, with: SmithyReadWrite.WritingClosureBox<PollyClientTypes.TextType>().write(value:to:))
+                try writer["FlushStreamConfiguration"].write(value.flushStreamConfiguration, with: PollyClientTypes.FlushStreamConfiguration.write(value:to:))
+                payload = try writer.data()
+            case .closestreamevent:
+                headers.append(.init(name: ":event-type", value: .string("CloseStreamEvent")))
+            case .sdkUnknown(_):
+                throw Smithy.ClientError.unknownError("cannot serialize the unknown event type!")
+            }
+            return SmithyEventStreamsAPI.Message(headers: headers, payload: payload ?? .init())
+        }
+    }
+}
+
+extension PollyClientTypes.StartSpeechSynthesisStreamEventStream {
+    static var unmarshal: SmithyEventStreamsAPI.UnmarshalClosure<PollyClientTypes.StartSpeechSynthesisStreamEventStream> {
+        { message in
+            switch try message.type() {
+            case .event(let params):
+                switch params.eventType {
+                case "AudioEvent":
+                    var event = PollyClientTypes.AudioEvent()
+                    event.audioChunk = message.payload
+                    return .audioevent(event)
+                case "StreamClosedEvent":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: PollyClientTypes.StreamClosedEvent.read(from:))
+                    return .streamclosedevent(value)
+                default:
+                    return .sdkUnknown("error processing event stream, unrecognized event: \(params.eventType)")
+                }
+            case .exception(let params):
+                let makeError: (SmithyEventStreamsAPI.Message, SmithyEventStreamsAPI.MessageType.ExceptionParams) throws -> Swift.Error = { message, params in
+                    switch params.exceptionType {
+                    case "ValidationException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ValidationException.read(from:))
+                        return value
+                    case "ServiceQuotaExceededException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ServiceQuotaExceededException.read(from:))
+                        return value
+                    case "ServiceFailureException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ServiceFailureException.read(from:))
+                        return value
+                    case "ThrottlingException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ThrottlingException.read(from:))
+                        return value
+                    default:
+                        let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                        return AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':exceptionType': \(params.exceptionType); contentType: \(params.contentType ?? "nil")", requestID: nil, typeName: nil)
+                    }
+                }
+                let error = try makeError(message, params)
+                throw error
+            case .error(let params):
+                let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                throw AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':errorType': \(params.errorCode); message: \(params.message ?? "nil")", requestID: nil, typeName: nil)
+            case .unknown(messageType: let messageType):
+                throw Smithy.ClientError.unknownError("unrecognized event stream message ':message-type': \(messageType)")
+            }
+        }
+    }
+}
+
+extension PollyClientTypes.AudioEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.AudioEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PollyClientTypes.AudioEvent()
+        value.audioChunk = try reader["AudioChunk"].readIfPresent()
+        return value
+    }
+}
+
+extension PollyClientTypes.CloseStreamEvent {
+
+    static func write(value: PollyClientTypes.CloseStreamEvent?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension PollyClientTypes.FlushStreamConfiguration {
+
+    static func write(value: PollyClientTypes.FlushStreamConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Force"].write(value.force)
     }
 }
 
@@ -2522,6 +3101,49 @@ extension PollyClientTypes.LexiconAttributes {
     }
 }
 
+extension PollyClientTypes.LexiconDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.LexiconDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PollyClientTypes.LexiconDescription()
+        value.name = try reader["Name"].readIfPresent()
+        value.attributes = try reader["Attributes"].readIfPresent(with: PollyClientTypes.LexiconAttributes.read(from:))
+        return value
+    }
+}
+
+extension ServiceFailureException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceFailureException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceFailureException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceQuotaExceededException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? .sdkUnknown("")
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension PollyClientTypes.StreamClosedEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.StreamClosedEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PollyClientTypes.StreamClosedEvent()
+        value.requestCharacters = try reader["RequestCharacters"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension PollyClientTypes.SynthesisTask {
 
     static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.SynthesisTask {
@@ -2546,19 +3168,79 @@ extension PollyClientTypes.SynthesisTask {
     }
 }
 
-extension PollyClientTypes.LexiconDescription {
+extension PollyClientTypes.TextEvent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.LexiconDescription {
+    static func write(value: PollyClientTypes.TextEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FlushStreamConfiguration"].write(value.flushStreamConfiguration, with: PollyClientTypes.FlushStreamConfiguration.write(value:to:))
+        try writer["Text"].write(value.text)
+        try writer["TextType"].write(value.textType)
+    }
+}
+
+extension ThrottlingException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ThrottlingException {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PollyClientTypes.LexiconDescription()
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.throttlingReasons = try reader["throttlingReasons"].readListIfPresent(memberReadingClosure: PollyClientTypes.ThrottlingReason.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PollyClientTypes.ThrottlingReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.ThrottlingReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PollyClientTypes.ThrottlingReason()
+        value.reason = try reader["reason"].readIfPresent()
+        value.resource = try reader["resource"].readIfPresent()
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ValidationException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: PollyClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PollyClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PollyClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PollyClientTypes.Voice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PollyClientTypes.Voice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PollyClientTypes.Voice()
+        value.gender = try reader["Gender"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.languageCode = try reader["LanguageCode"].readIfPresent()
+        value.languageName = try reader["LanguageName"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
-        value.attributes = try reader["Attributes"].readIfPresent(with: PollyClientTypes.LexiconAttributes.read(from:))
+        value.additionalLanguageCodes = try reader["AdditionalLanguageCodes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PollyClientTypes.LanguageCode>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.supportedEngines = try reader["SupportedEngines"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PollyClientTypes.Engine>().read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
 extension SynthesizeSpeechInput {
-    public func presignURL(config: PollyClient.PollyClientConfiguration, expiration: Foundation.TimeInterval) async throws -> Foundation.URL? {
+    public func presignURL(config: PollyClient.PollyClientConfig, expiration: Foundation.TimeInterval) async throws -> Foundation.URL? {
         let serviceName = "Polly"
         let input = self
         let client: (SmithyHTTPAPI.HTTPRequest, Smithy.Context) async throws -> SmithyHTTPAPI.HTTPResponse = { (_, _) in
@@ -2568,19 +3250,14 @@ extension SynthesizeSpeechInput {
                       .withMethod(value: .get)
                       .withServiceName(value: serviceName)
                       .withOperation(value: "synthesizeSpeech")
-                      .withIdempotencyTokenGenerator(value: config.idempotencyTokenGenerator)
-                      .withLogger(value: config.logger)
-                      .withPartitionID(value: config.partitionID)
-                      .withAuthSchemes(value: config.authSchemes ?? [])
-                      .withAuthSchemeResolver(value: config.authSchemeResolver)
                       .withUnsignedPayloadTrait(value: false)
-                      .withSocketTimeout(value: config.httpClientConfiguration.socketTimeout)
-                      .withIdentityResolver(value: config.bearerTokenIdentityResolver, schemeID: "smithy.api#httpBearerAuth")
+                      .withSmithyDefaultConfig(config)
                       .withFlowType(value: .PRESIGN_URL)
                       .withExpiration(value: expiration)
-                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4")
                       .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
                       .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
                       .withSigningName(value: "polly")
                       .withSigningRegion(value: config.signingRegion)
                       .build()
@@ -2595,11 +3272,13 @@ extension SynthesizeSpeechInput {
         builder.interceptors.add(ClientRuntime.URLHostMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SynthesizeSpeechOutput>(SynthesizeSpeechOutput.httpOutput(from:), SynthesizeSpeechOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>(clientLogMode: config.clientLogMode))
-        builder.retryStrategy(SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions))
-        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfo(for:))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
         builder.applySigner(ClientRuntime.SignerMiddleware<SynthesizeSpeechOutput>())
-        let endpointParams = EndpointParams(endpoint: config.endpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
-        builder.applyEndpoint(AWSClientRuntime.EndpointResolverMiddleware<SynthesizeSpeechOutput, EndpointParams>(endpointResolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }, endpointParams: endpointParams))
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Polly", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SynthesizeSpeechOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SynthesizeSpeechOutput>())
         builder.serialize(SynthesizeSpeechInputGETQueryItemMiddleware())
         var metricsAttributes = Smithy.Attributes()
@@ -2615,6 +3294,11 @@ extension SynthesizeSpeechInput {
             .executeRequest(client)
             .build()
         return try await op.presignRequest(input: input).endpoint.url
+    }
+
+    @available(*, deprecated, message: "Use presignURL(config: PollyClient.PollyClientConfig, expiration:) instead")
+    public func presignURL(config: PollyClient.PollyClientConfiguration, expiration: Foundation.TimeInterval) async throws -> Foundation.URL? {
+        return try await self.presignURL(config: config.toSendable(), expiration: expiration)
     }
 }
 
@@ -2672,7 +3356,7 @@ extension SynthesizeSpeechInputGETQueryItemMiddleware: Smithy.RequestMessageSeri
 }
 
 extension SynthesizeSpeechInput {
-    public func presign(config: PollyClient.PollyClientConfiguration, expiration: Foundation.TimeInterval) async throws -> SmithyHTTPAPI.HTTPRequest? {
+    public func presign(config: PollyClient.PollyClientConfig, expiration: Foundation.TimeInterval) async throws -> SmithyHTTPAPI.HTTPRequest? {
         let serviceName = "Polly"
         let input = self
         let client: (SmithyHTTPAPI.HTTPRequest, Smithy.Context) async throws -> SmithyHTTPAPI.HTTPResponse = { (_, _) in
@@ -2682,19 +3366,14 @@ extension SynthesizeSpeechInput {
                       .withMethod(value: .post)
                       .withServiceName(value: serviceName)
                       .withOperation(value: "synthesizeSpeech")
-                      .withIdempotencyTokenGenerator(value: config.idempotencyTokenGenerator)
-                      .withLogger(value: config.logger)
-                      .withPartitionID(value: config.partitionID)
-                      .withAuthSchemes(value: config.authSchemes ?? [])
-                      .withAuthSchemeResolver(value: config.authSchemeResolver)
                       .withUnsignedPayloadTrait(value: false)
-                      .withSocketTimeout(value: config.httpClientConfiguration.socketTimeout)
-                      .withIdentityResolver(value: config.bearerTokenIdentityResolver, schemeID: "smithy.api#httpBearerAuth")
+                      .withSmithyDefaultConfig(config)
                       .withFlowType(value: .PRESIGN_REQUEST)
                       .withExpiration(value: expiration)
-                      .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4")
                       .withIdentityResolver(value: config.awsCredentialIdentityResolver, schemeID: "aws.auth#sigv4a")
                       .withRegion(value: config.region)
+                      .withRequestChecksumCalculation(value: config.requestChecksumCalculation)
+                      .withResponseChecksumValidation(value: config.responseChecksumValidation)
                       .withSigningName(value: "polly")
                       .withSigningRegion(value: config.signingRegion)
                       .build()
@@ -2712,15 +3391,17 @@ extension SynthesizeSpeechInput {
         builder.interceptors.add(ClientRuntime.ContentLengthMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>())
         builder.deserialize(ClientRuntime.DeserializeMiddleware<SynthesizeSpeechOutput>(SynthesizeSpeechOutput.httpOutput(from:), SynthesizeSpeechOutputError.httpError(from:)))
         builder.interceptors.add(ClientRuntime.LoggerMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>(clientLogMode: config.clientLogMode))
-        builder.retryStrategy(SmithyRetries.DefaultRetryStrategy(options: config.retryStrategyOptions))
-        builder.retryErrorInfoProvider(AWSClientRuntime.AWSRetryErrorInfoProvider.errorInfo(for:))
+        builder.clockSkewProvider(AWSClientRuntime.AWSClockSkewProvider.provider())
         builder.applySigner(ClientRuntime.SignerMiddleware<SynthesizeSpeechOutput>())
-        let endpointParams = EndpointParams(endpoint: config.endpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
-        builder.applyEndpoint(AWSClientRuntime.EndpointResolverMiddleware<SynthesizeSpeechOutput, EndpointParams>(endpointResolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }, endpointParams: endpointParams))
-        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>(serviceID: serviceName, version: PollyClient.version, config: config))
+        let configuredEndpoint = try config.endpoint ?? AWSClientRuntime.AWSClientConfigDefaultsProvider.configuredEndpoint("Polly", config.ignoreConfiguredEndpointURLs)
+        let endpointParamsBlock = { [config] (context: Smithy.Context) in
+            EndpointParams(endpoint: configuredEndpoint, region: config.region, useDualStack: config.useDualStack ?? false, useFIPS: config.useFIPS ?? false)
+        }
+        builder.applyEndpoint(AWSClientRuntime.AWSEndpointResolverMiddleware<SynthesizeSpeechOutput, EndpointParams>(paramsBlock: endpointParamsBlock, resolverBlock: { [config] in try config.endpointResolver.resolve(params: $0) }))
         builder.selectAuthScheme(ClientRuntime.AuthSchemeMiddleware<SynthesizeSpeechOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkInvocationIdMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>())
         builder.interceptors.add(AWSClientRuntime.AmzSdkRequestMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>(maxRetries: config.retryStrategyOptions.maxRetriesBase))
+        builder.interceptors.add(AWSClientRuntime.UserAgentMiddleware<SynthesizeSpeechInput, SynthesizeSpeechOutput>(serviceID: serviceName, version: PollyClient.version, config: config))
         var metricsAttributes = Smithy.Attributes()
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.service, value: "Polly")
         metricsAttributes.set(key: ClientRuntime.OrchestratorMetricsAttributesKeys.method, value: "SynthesizeSpeech")
@@ -2734,6 +3415,11 @@ extension SynthesizeSpeechInput {
             .executeRequest(client)
             .build()
         return try await op.presignRequest(input: input)
+    }
+
+    @available(*, deprecated, message: "Use presign(config: PollyClient.PollyClientConfig, expiration:) instead")
+    public func presign(config: PollyClient.PollyClientConfiguration, expiration: Foundation.TimeInterval) async throws -> SmithyHTTPAPI.HTTPRequest? {
+        return try await self.presign(config: config.toSendable(), expiration: expiration)
     }
 }
 

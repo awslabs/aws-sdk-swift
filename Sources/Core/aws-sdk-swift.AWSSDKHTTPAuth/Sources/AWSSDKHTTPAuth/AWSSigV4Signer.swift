@@ -5,34 +5,36 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
+import enum AwsCommonRuntimeKit.CommonRunTimeError
 import class AwsCommonRuntimeKit.HTTPRequestBase
 import class AwsCommonRuntimeKit.Signer
-import class SmithyHTTPAPI.HTTPRequest
-import class SmithyHTTPAPI.HTTPRequestBuilder
-import enum AwsCommonRuntimeKit.CommonRunTimeError
-import enum Smithy.ClientError
-import enum SmithyHTTPAuthAPI.AWSSignedBodyHeader
-import enum SmithyHTTPAuthAPI.AWSSignedBodyValue
-import enum SmithyHTTPAuthAPI.AWSSignatureType
-import enum SmithyHTTPAuthAPI.SigningAlgorithm
-import enum SmithyHTTPAuthAPI.SigningPropertyKeys
-import protocol SmithyIdentity.AWSCredentialIdentityResolver
-import protocol SmithyIdentityAPI.Identity
-import protocol SmithyHTTPAuthAPI.Signer
 import struct AwsCommonRuntimeKit.SigningConfig
-import struct ClientRuntime.Date
-import struct Smithy.AttributeKey
-import struct Smithy.Attributes
-import struct Smithy.SwiftLogger
-import struct SmithyIdentity.AWSCredentialIdentity
-import struct SmithyHTTPAuth.AWSSigningConfig
-import struct SmithyHTTPAuthAPI.SigningFlags
+import AWSSDKChecksums
+import struct AWSSDKIdentityAPI.S3ExpressIdentity
 import struct Foundation.Date
 import struct Foundation.TimeInterval
 import struct Foundation.URL
-import AWSSDKChecksums
+import struct Smithy.AttributeKey
+import struct Smithy.Attributes
+import enum Smithy.ClientError
+import class Smithy.Context
+import struct Smithy.SwiftLogger
+import class SmithyHTTPAPI.HTTPRequest
+import class SmithyHTTPAPI.HTTPRequestBuilder
+import struct SmithyHTTPAuth.AWSSigningConfig
+import enum SmithyHTTPAuthAPI.AWSSignatureType
+import enum SmithyHTTPAuthAPI.AWSSignedBodyHeader
+import enum SmithyHTTPAuthAPI.AWSSignedBodyValue
+import protocol SmithyHTTPAuthAPI.Signer
+import enum SmithyHTTPAuthAPI.SigningAlgorithm
+import struct SmithyHTTPAuthAPI.SigningFlags
+import enum SmithyHTTPAuthAPI.SigningPropertyKeys
+@_spi(SmithyHTTPClient) import SmithyHTTPClient
+import struct SmithyIdentity.AWSCredentialIdentity
+import protocol SmithyIdentity.AWSCredentialIdentityResolver
+import protocol SmithyIdentityAPI.Identity
 
-public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
+public final class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer, Sendable {
 
     public init() {}
 
@@ -49,13 +51,21 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
             )
         }
 
-        guard let identity = identity as? AWSCredentialIdentity else {
+        guard let identity = identity.asAWSCredentialIdentity else {
             throw Smithy.ClientError.authError(
                 "Identity passed to the AWSSigV4Signer must be of type Credentials."
             )
         }
 
-        var signingConfig = try constructSigningConfig(identity: identity, signingProperties: signingProperties)
+        // Freeze the point in time to be used for signing.
+        // It will be passed into the signer, and set on the signed HTTPRequest as the signedAt property.
+        let signedAt = Date()
+
+        var signingConfig = try constructSigningConfig(
+            identity: identity,
+            signingProperties: signingProperties,
+            signedAt: signedAt
+        )
 
         // Used to fix signingConfig.date for testing signRequest().
         if let date = signingProperties.get(key: AttributeKey<Date>(name: "SigV4AuthSchemeTests")) {
@@ -74,19 +84,28 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
             config: crtSigningConfig
         )
 
-        let sdkSignedRequest = requestBuilder.update(from: crtSignedRequest, originalRequest: unsignedRequest)
+        let sdkSignedRequest = requestBuilder.update(
+            from: crtSignedRequest,
+            originalRequest: unsignedRequest,
+            signedAt: signedAt
+        )
 
         if crtSigningConfig.useAwsChunkedEncoding {
             guard let requestSignature = crtSignedRequest.signature else {
                 throw Smithy.ClientError.dataNotFound("Could not get request signature!")
             }
-
+            // Context needs to get passed into ChunkedStream => ChunkedReader so finalized checksum
+            //  can be saved into it & persisted between retries in orchestrator for it to be re-used.
+            guard let context = signingProperties.get(key: AttributeKey<Smithy.Context>(name: "Context")) else {
+                throw Smithy.ClientError.dataNotFound("Could not retrieve operation context!")
+            }
             // Set streaming body to an Chunked wrapped type
             try sdkSignedRequest.setChunkedBody(
                 signingConfig: crtSigningConfig,
                 signature: requestSignature,
                 trailingHeaders: unsignedRequest.trailingHeaders,
-                checksumString: signingProperties.get(key: SigningPropertyKeys.checksum)
+                checksumString: signingProperties.get(key: SigningPropertyKeys.checksum),
+                context: context
             )
         }
 
@@ -96,7 +115,8 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
 
     private func constructSigningConfig(
         identity: AWSCredentialIdentity,
-        signingProperties: Smithy.Attributes
+        signingProperties: Smithy.Attributes,
+        signedAt: Date
     ) throws -> AWSSigningConfig {
         guard let unsignedBody = signingProperties.get(key: SigningPropertyKeys.unsignedBody) else {
             throw Smithy.ClientError.authError(
@@ -119,19 +139,20 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
             )
         }
 
-        let expiration: TimeInterval = signingProperties.get(key: SigningPropertyKeys.expiration) ?? 0
-        let signedBodyHeader: AWSSignedBodyHeader =
-            signingProperties.get(key: SigningPropertyKeys.signedBodyHeader) ?? .none
+        let clockSkew = signingProperties.get(key: SigningPropertyKeys.clockSkew) ?? 0.0
+        let expiration = signingProperties.get(key: SigningPropertyKeys.expiration) ?? 0.0
+        let signedBodyHeader = signingProperties.get(key: SigningPropertyKeys.signedBodyHeader) ?? .none
 
         // Determine signed body value
         let checksumIsPresent = signingProperties.get(key: SigningPropertyKeys.checksum) != nil
         let isChunkedEligibleStream = signingProperties.get(key: SigningPropertyKeys.isChunkedEligibleStream) ?? false
         let preComputedSha256 = signingProperties.get(key: AttributeKey<String>(name: "SignedBodyValue"))
+        let requestedUnsignedBody = signingProperties.get(key: SigningPropertyKeys.requestUnsignedBody)
 
         let signedBodyValue: AWSSignedBodyValue = determineSignedBodyValue(
             checksumIsPresent: checksumIsPresent,
             isChunkedEligbleStream: isChunkedEligibleStream,
-            isUnsignedBody: unsignedBody,
+            isUnsignedBody: requestedUnsignedBody ?? unsignedBody,
             preComputedSha256: preComputedSha256
         )
 
@@ -149,7 +170,7 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
             signedBodyHeader: signedBodyHeader,
             signedBodyValue: signedBodyValue,
             flags: flags,
-            date: Date(),
+            date: signedAt.addingTimeInterval(clockSkew),
             service: signingName,
             region: signingRegion,
             signatureType: signatureType,
@@ -164,7 +185,7 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
         awsCredentialIdentityResolver: any AWSCredentialIdentityResolver,
         signingName: Swift.String,
         signingRegion: Swift.String,
-        date: ClientRuntime.Date,
+        date: Date,
         expiration: TimeInterval,
         signingAlgorithm: SigningAlgorithm
     ) async -> URL? {
@@ -189,7 +210,11 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
                 signatureType: .requestQueryParams,
                 signingAlgorithm: signingAlgorithm
             )
-            let builtRequest = await sigV4SignedRequest(requestBuilder: requestBuilder, signingConfig: signingConfig)
+            let builtRequest = await sigV4SignedRequest(
+                requestBuilder: requestBuilder,
+                signingConfig: signingConfig,
+                signedAt: date
+            )
             guard let presignedURL = builtRequest?.destination.url else {
                 logger.error("Failed to generate presigend url")
                 return nil
@@ -203,7 +228,8 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
 
     public func sigV4SignedRequest(
         requestBuilder: SmithyHTTPAPI.HTTPRequestBuilder,
-        signingConfig: AWSSigningConfig
+        signingConfig: AWSSigningConfig,
+        signedAt: Date = Date()
     ) async -> SmithyHTTPAPI.HTTPRequest? {
         let originalRequest = requestBuilder.build()
         do {
@@ -213,7 +239,11 @@ public class AWSSigV4Signer: SmithyHTTPAuthAPI.Signer {
                 request: crtUnsignedRequest,
                 config: signingConfig.toCRTType()
             )
-            let sdkSignedRequest = requestBuilder.update(from: crtSignedRequest, originalRequest: originalRequest)
+            let sdkSignedRequest = requestBuilder.update(
+                from: crtSignedRequest,
+                originalRequest: originalRequest,
+                signedAt: signedAt
+            )
             return sdkSignedRequest.build()
         } catch CommonRunTimeError.crtError(let crtError) {
             logger.error("Failed to sign request (CRT): \(crtError)")
@@ -271,5 +301,20 @@ extension SigningConfig {
         default:
             return false
         }
+    }
+}
+
+private extension Identity {
+
+    var asAWSCredentialIdentity: AWSCredentialIdentity? {
+        (self as? AWSCredentialIdentity) ??
+        (self as? S3ExpressIdentity)?.awsCredentialIdentity
+    }
+}
+
+private extension S3ExpressIdentity {
+
+    var awsCredentialIdentity: AWSCredentialIdentity {
+        .init(accessKey: accessKeyID, secret: secretAccessKey, expiration: expiration, sessionToken: sessionToken)
     }
 }

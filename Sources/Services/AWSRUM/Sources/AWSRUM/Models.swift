@@ -23,16 +23,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You don't have sufficient permissions to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -42,14 +42,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -132,8 +131,7 @@ extension RUMClientTypes {
             includedPages: [Swift.String]? = nil,
             sessionSampleRate: Swift.Double = 0.0,
             telemetries: [RUMClientTypes.Telemetry]? = nil
-        )
-        {
+        ) {
             self.allowCookies = allowCookies
             self.enableXRay = enableXRay
             self.excludedPages = excludedPages
@@ -185,8 +183,7 @@ extension RUMClientTypes {
 
         public init(
             status: RUMClientTypes.CustomEventsStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -204,8 +201,7 @@ extension RUMClientTypes {
         public init(
             cwLogEnabled: Swift.Bool? = nil,
             cwLogGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.cwLogEnabled = cwLogEnabled
             self.cwLogGroup = cwLogGroup
         }
@@ -221,9 +217,104 @@ extension RUMClientTypes {
 
         public init(
             cwLog: RUMClientTypes.CwLog? = nil
-        )
-        {
+        ) {
             self.cwLog = cwLog
+        }
+    }
+}
+
+extension RUMClientTypes {
+
+    public enum DeobfuscationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeobfuscationStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RUMClientTypes {
+
+    /// A structure that contains the configuration for how an app monitor can unminify JavaScript error stack traces using source maps.
+    public struct JavaScriptSourceMaps: Swift.Sendable {
+        /// The S3Uri of the bucket or folder that stores the source map files. It is required if status is ENABLED.
+        public var s3Uri: Swift.String?
+        /// Specifies whether JavaScript error stack traces should be unminified for this app monitor. The default is for JavaScript error stack trace unminification to be DISABLED.
+        /// This member is required.
+        public var status: RUMClientTypes.DeobfuscationStatus?
+
+        public init(
+            s3Uri: Swift.String? = nil,
+            status: RUMClientTypes.DeobfuscationStatus? = nil
+        ) {
+            self.s3Uri = s3Uri
+            self.status = status
+        }
+    }
+}
+
+extension RUMClientTypes {
+
+    /// A structure that contains the configuration for how an app monitor can deobfuscate stack traces.
+    public struct DeobfuscationConfiguration: Swift.Sendable {
+        /// A structure that contains the configuration for how an app monitor can unminify JavaScript error stack traces using source maps.
+        public var javaScriptSourceMaps: RUMClientTypes.JavaScriptSourceMaps?
+
+        public init(
+            javaScriptSourceMaps: RUMClientTypes.JavaScriptSourceMaps? = nil
+        ) {
+            self.javaScriptSourceMaps = javaScriptSourceMaps
+        }
+    }
+}
+
+extension RUMClientTypes {
+
+    public enum AppMonitorPlatform: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case android
+        case ios
+        case web
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AppMonitorPlatform] {
+            return [
+                .android,
+                .ios,
+                .web
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .android: return "Android"
+            case .ios: return "iOS"
+            case .web: return "Web"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -272,14 +363,20 @@ extension RUMClientTypes {
         public var customEvents: RUMClientTypes.CustomEvents?
         /// A structure that contains information about whether this app monitor stores a copy of the telemetry data that RUM collects using CloudWatch Logs.
         public var dataStorage: RUMClientTypes.DataStorage?
+        /// A structure that contains the configuration for how an app monitor can deobfuscate stack traces.
+        public var deobfuscationConfiguration: RUMClientTypes.DeobfuscationConfiguration?
         /// The top-level internet domain name for which your application has administrative authority.
         public var domain: Swift.String?
+        /// List the domain names for which your application has administrative authority.
+        public var domainList: [Swift.String]?
         /// The unique ID of this app monitor.
         public var id: Swift.String?
         /// The date and time of the most recent changes to this app monitor's configuration.
         public var lastModified: Swift.String?
         /// The name of the app monitor.
         public var name: Swift.String?
+        /// The platform type for this app monitor. Valid values are Web for web applications , Android for Android applications, and iOS for IOS applications.
+        public var platform: RUMClientTypes.AppMonitorPlatform?
         /// The current state of the app monitor.
         public var state: RUMClientTypes.StateEnum?
         /// The list of tag keys and values associated with this app monitor.
@@ -290,22 +387,27 @@ extension RUMClientTypes {
             created: Swift.String? = nil,
             customEvents: RUMClientTypes.CustomEvents? = nil,
             dataStorage: RUMClientTypes.DataStorage? = nil,
+            deobfuscationConfiguration: RUMClientTypes.DeobfuscationConfiguration? = nil,
             domain: Swift.String? = nil,
+            domainList: [Swift.String]? = nil,
             id: Swift.String? = nil,
             lastModified: Swift.String? = nil,
             name: Swift.String? = nil,
+            platform: RUMClientTypes.AppMonitorPlatform? = nil,
             state: RUMClientTypes.StateEnum? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.appMonitorConfiguration = appMonitorConfiguration
             self.created = created
             self.customEvents = customEvents
             self.dataStorage = dataStorage
+            self.deobfuscationConfiguration = deobfuscationConfiguration
             self.domain = domain
+            self.domainList = domainList
             self.id = id
             self.lastModified = lastModified
             self.name = name
+            self.platform = platform
             self.state = state
             self.tags = tags
         }
@@ -327,8 +429,7 @@ extension RUMClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.version = version
@@ -337,9 +438,9 @@ extension RUMClientTypes {
 }
 
 /// This operation attempted to create a resource that already exists.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The name of the resource that is associated with the error.
@@ -354,16 +455,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
         self.properties.resourceType = resourceType
@@ -371,9 +471,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// Internal service exception.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The value of a parameter in the request caused an error.
@@ -385,24 +485,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// Resource not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The name of the resource that is associated with the error.
@@ -417,16 +516,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
         self.properties.resourceType = resourceType
@@ -434,9 +532,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// This request exceeds a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -446,22 +544,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was throttled because of quota limits.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the service quota that was exceeded.
@@ -477,17 +574,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -496,9 +592,9 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// One of the arguments for the request is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -508,14 +604,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -707,8 +802,7 @@ extension RUMClientTypes {
             namespace: Swift.String? = nil,
             unitLabel: Swift.String? = nil,
             valueKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensionKeys = dimensionKeys
             self.eventPattern = eventPattern
             self.name = name
@@ -737,8 +831,7 @@ public struct BatchCreateRumMetricDefinitionsInput: Swift.Sendable {
         destination: RUMClientTypes.MetricDestination? = nil,
         destinationArn: Swift.String? = nil,
         metricDefinitions: [RUMClientTypes.MetricDefinitionRequest]? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.destination = destination
         self.destinationArn = destinationArn
@@ -764,8 +857,7 @@ extension RUMClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             metricDefinition: RUMClientTypes.MetricDefinitionRequest? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.metricDefinition = metricDefinition
@@ -802,8 +894,7 @@ extension RUMClientTypes {
             namespace: Swift.String? = nil,
             unitLabel: Swift.String? = nil,
             valueKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensionKeys = dimensionKeys
             self.eventPattern = eventPattern
             self.metricDefinitionId = metricDefinitionId
@@ -825,8 +916,7 @@ public struct BatchCreateRumMetricDefinitionsOutput: Swift.Sendable {
     public init(
         errors: [RUMClientTypes.BatchCreateRumMetricDefinitionsError]? = nil,
         metricDefinitions: [RUMClientTypes.MetricDefinition]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.metricDefinitions = metricDefinitions
     }
@@ -850,8 +940,7 @@ public struct BatchDeleteRumMetricDefinitionsInput: Swift.Sendable {
         destination: RUMClientTypes.MetricDestination? = nil,
         destinationArn: Swift.String? = nil,
         metricDefinitionIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.destination = destination
         self.destinationArn = destinationArn
@@ -877,8 +966,7 @@ extension RUMClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             metricDefinitionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.metricDefinitionId = metricDefinitionId
@@ -896,8 +984,7 @@ public struct BatchDeleteRumMetricDefinitionsOutput: Swift.Sendable {
     public init(
         errors: [RUMClientTypes.BatchDeleteRumMetricDefinitionsError]? = nil,
         metricDefinitionIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.metricDefinitionIds = metricDefinitionIds
     }
@@ -923,8 +1010,7 @@ public struct BatchGetRumMetricDefinitionsInput: Swift.Sendable {
         destinationArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.destination = destination
         self.destinationArn = destinationArn
@@ -942,8 +1028,7 @@ public struct BatchGetRumMetricDefinitionsOutput: Swift.Sendable {
     public init(
         metricDefinitions: [RUMClientTypes.MetricDefinition]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.metricDefinitions = metricDefinitions
         self.nextToken = nextToken
     }
@@ -956,12 +1041,17 @@ public struct CreateAppMonitorInput: Swift.Sendable {
     public var customEvents: RUMClientTypes.CustomEvents?
     /// Data collected by RUM is kept by RUM for 30 days and then deleted. This parameter specifies whether RUM sends a copy of this telemetry data to Amazon CloudWatch Logs in your account. This enables you to keep the telemetry data for more than 30 days, but it does incur Amazon CloudWatch Logs charges. If you omit this parameter, the default is false.
     public var cwLogEnabled: Swift.Bool?
+    /// A structure that contains the configuration for how an app monitor can deobfuscate stack traces.
+    public var deobfuscationConfiguration: RUMClientTypes.DeobfuscationConfiguration?
     /// The top-level internet domain name for which your application has administrative authority.
-    /// This member is required.
     public var domain: Swift.String?
+    /// List the domain names for which your application has administrative authority. The CreateAppMonitor requires either the domain or the domain list.
+    public var domainList: [Swift.String]?
     /// A name for the app monitor.
     /// This member is required.
     public var name: Swift.String?
+    /// The platform type for the app monitor. Valid values are Web for web applications, Android for Android applications, and iOS for IOS applications. If you omit this parameter, the default is Web.
+    public var platform: RUMClientTypes.AppMonitorPlatform?
     /// Assigns one or more tags (key-value pairs) to the app monitor. Tags can help you organize and categorize your resources. You can also use them to scope user permissions by granting a user permission to access or change only resources with certain tag values. Tags don't have any semantic meaning to Amazon Web Services and are interpreted strictly as strings of characters. You can associate as many as 50 tags with an app monitor. For more information, see [Tagging Amazon Web Services resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html).
     public var tags: [Swift.String: Swift.String]?
 
@@ -969,16 +1059,21 @@ public struct CreateAppMonitorInput: Swift.Sendable {
         appMonitorConfiguration: RUMClientTypes.AppMonitorConfiguration? = nil,
         customEvents: RUMClientTypes.CustomEvents? = nil,
         cwLogEnabled: Swift.Bool? = nil,
+        deobfuscationConfiguration: RUMClientTypes.DeobfuscationConfiguration? = nil,
         domain: Swift.String? = nil,
+        domainList: [Swift.String]? = nil,
         name: Swift.String? = nil,
+        platform: RUMClientTypes.AppMonitorPlatform? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.appMonitorConfiguration = appMonitorConfiguration
         self.customEvents = customEvents
         self.cwLogEnabled = cwLogEnabled
+        self.deobfuscationConfiguration = deobfuscationConfiguration
         self.domain = domain
+        self.domainList = domainList
         self.name = name
+        self.platform = platform
         self.tags = tags
     }
 }
@@ -989,8 +1084,7 @@ public struct CreateAppMonitorOutput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1002,8 +1096,7 @@ public struct DeleteAppMonitorInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1011,6 +1104,81 @@ public struct DeleteAppMonitorInput: Swift.Sendable {
 public struct DeleteAppMonitorOutput: Swift.Sendable {
 
     public init() { }
+}
+
+/// The policy revision ID that you provided doeesn't match the latest policy revision ID.
+public struct InvalidPolicyRevisionIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidPolicyRevisionIdException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The resource-based policy doesn't exist on this app monitor.
+public struct PolicyNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PolicyNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DeleteResourcePolicyInput: Swift.Sendable {
+    /// The app monitor that you want to remove the resource policy from.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Specifies a specific policy revision to delete. Provide a PolicyRevisionId to ensure an atomic delete operation. If the revision ID that you provide doesn't match the latest policy revision ID, the request will be rejected with an InvalidPolicyRevisionIdException error.
+    public var policyRevisionId: Swift.String?
+
+    public init(
+        name: Swift.String? = nil,
+        policyRevisionId: Swift.String? = nil
+    ) {
+        self.name = name
+        self.policyRevisionId = policyRevisionId
+    }
+}
+
+public struct DeleteResourcePolicyOutput: Swift.Sendable {
+    /// The revision ID of the policy that was removed, if it had one.
+    public var policyRevisionId: Swift.String?
+
+    public init(
+        policyRevisionId: Swift.String? = nil
+    ) {
+        self.policyRevisionId = policyRevisionId
+    }
 }
 
 public struct DeleteRumMetricsDestinationInput: Swift.Sendable {
@@ -1027,8 +1195,7 @@ public struct DeleteRumMetricsDestinationInput: Swift.Sendable {
         appMonitorName: Swift.String? = nil,
         destination: RUMClientTypes.MetricDestination? = nil,
         destinationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.destination = destination
         self.destinationArn = destinationArn
@@ -1047,8 +1214,7 @@ public struct GetAppMonitorInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1059,8 +1225,7 @@ public struct GetAppMonitorOutput: Swift.Sendable {
 
     public init(
         appMonitor: RUMClientTypes.AppMonitor? = nil
-    )
-    {
+    ) {
         self.appMonitor = appMonitor
     }
 }
@@ -1077,8 +1242,7 @@ extension RUMClientTypes {
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -1098,8 +1262,7 @@ extension RUMClientTypes {
         public init(
             after: Swift.Int = 0,
             before: Swift.Int = 0
-        )
-        {
+        ) {
             self.after = after
             self.before = before
         }
@@ -1126,8 +1289,7 @@ public struct GetAppMonitorDataInput: Swift.Sendable {
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         timeRange: RUMClientTypes.TimeRange? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.name = name
@@ -1145,10 +1307,36 @@ public struct GetAppMonitorDataOutput: Swift.Sendable {
     public init(
         events: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.events = events
         self.nextToken = nextToken
+    }
+}
+
+public struct GetResourcePolicyInput: Swift.Sendable {
+    /// The name of the app monitor that is associated with the resource-based policy that you want to view.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+public struct GetResourcePolicyOutput: Swift.Sendable {
+    /// The JSON policy document that you requested.
+    public var policyDocument: Swift.String?
+    /// The revision ID information for this version of the policy document that you requested.
+    public var policyRevisionId: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        policyRevisionId: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.policyRevisionId = policyRevisionId
     }
 }
 
@@ -1161,8 +1349,7 @@ public struct ListAppMonitorsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1180,6 +1367,8 @@ extension RUMClientTypes {
         public var lastModified: Swift.String?
         /// The name of this app monitor.
         public var name: Swift.String?
+        /// The platform type for this app monitor. Valid values are Web for web applications, Android for Android applications, and iOS for IOS applications.
+        public var platform: RUMClientTypes.AppMonitorPlatform?
         /// The current state of this app monitor.
         public var state: RUMClientTypes.StateEnum?
 
@@ -1188,13 +1377,14 @@ extension RUMClientTypes {
             id: Swift.String? = nil,
             lastModified: Swift.String? = nil,
             name: Swift.String? = nil,
+            platform: RUMClientTypes.AppMonitorPlatform? = nil,
             state: RUMClientTypes.StateEnum? = nil
-        )
-        {
+        ) {
             self.created = created
             self.id = id
             self.lastModified = lastModified
             self.name = name
+            self.platform = platform
             self.state = state
         }
     }
@@ -1209,8 +1399,7 @@ public struct ListAppMonitorsOutput: Swift.Sendable {
     public init(
         appMonitorSummaries: [RUMClientTypes.AppMonitorSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorSummaries = appMonitorSummaries
         self.nextToken = nextToken
     }
@@ -1229,8 +1418,7 @@ public struct ListRumMetricsDestinationsInput: Swift.Sendable {
         appMonitorName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1252,8 +1440,7 @@ extension RUMClientTypes {
             destination: RUMClientTypes.MetricDestination? = nil,
             destinationArn: Swift.String? = nil,
             iamRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.destinationArn = destinationArn
             self.iamRoleArn = iamRoleArn
@@ -1270,10 +1457,93 @@ public struct ListRumMetricsDestinationsOutput: Swift.Sendable {
     public init(
         destinations: [RUMClientTypes.MetricDestinationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinations = destinations
         self.nextToken = nextToken
+    }
+}
+
+/// The policy document that you specified is not formatted correctly.
+public struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "MalformedPolicyDocumentException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The policy document is too large. The limit is 4 KB.
+public struct PolicySizeLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PolicySizeLimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct PutResourcePolicyInput: Swift.Sendable {
+    /// The name of the app monitor that you want to apply this resource-based policy to. To find the names of your app monitors, you can use the [ListAppMonitors](https://docs.aws.amazon.com/cloudwatchrum/latest/APIReference/API_ListAppMonitors.html) operation.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The JSON to use as the resource policy. The document can be up to 4 KB in size. For more information about the contents and syntax for this policy, see [Using resource-based policies with CloudWatch RUM](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM-resource-policies.html).
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// A string value that you can use to conditionally update your policy. You can provide the revision ID of your existing policy to make mutating requests against that policy. When you assign a policy revision ID, then later requests about that policy will be rejected with an InvalidPolicyRevisionIdException error if they don't provide the correct current revision ID.
+    public var policyRevisionId: Swift.String?
+
+    public init(
+        name: Swift.String? = nil,
+        policyDocument: Swift.String? = nil,
+        policyRevisionId: Swift.String? = nil
+    ) {
+        self.name = name
+        self.policyDocument = policyDocument
+        self.policyRevisionId = policyRevisionId
+    }
+}
+
+public struct PutResourcePolicyOutput: Swift.Sendable {
+    /// The JSON policy document that you specified.
+    public var policyDocument: Swift.String?
+    /// The policy revision ID information that you specified.
+    public var policyRevisionId: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        policyRevisionId: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.policyRevisionId = policyRevisionId
     }
 }
 
@@ -1294,8 +1564,7 @@ public struct PutRumMetricsDestinationInput: Swift.Sendable {
         destination: RUMClientTypes.MetricDestination? = nil,
         destinationArn: Swift.String? = nil,
         iamRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.destination = destination
         self.destinationArn = destinationArn
@@ -1315,8 +1584,12 @@ public struct UpdateAppMonitorInput: Swift.Sendable {
     public var customEvents: RUMClientTypes.CustomEvents?
     /// Data collected by RUM is kept by RUM for 30 days and then deleted. This parameter specifies whether RUM sends a copy of this telemetry data to Amazon CloudWatch Logs in your account. This enables you to keep the telemetry data for more than 30 days, but it does incur Amazon CloudWatch Logs charges.
     public var cwLogEnabled: Swift.Bool?
+    /// A structure that contains the configuration for how an app monitor can deobfuscate stack traces.
+    public var deobfuscationConfiguration: RUMClientTypes.DeobfuscationConfiguration?
     /// The top-level internet domain name for which your application has administrative authority.
     public var domain: Swift.String?
+    /// List the domain names for which your application has administrative authority. The UpdateAppMonitor allows either the domain or the domain list.
+    public var domainList: [Swift.String]?
     /// The name of the app monitor to update.
     /// This member is required.
     public var name: Swift.String?
@@ -1325,14 +1598,17 @@ public struct UpdateAppMonitorInput: Swift.Sendable {
         appMonitorConfiguration: RUMClientTypes.AppMonitorConfiguration? = nil,
         customEvents: RUMClientTypes.CustomEvents? = nil,
         cwLogEnabled: Swift.Bool? = nil,
+        deobfuscationConfiguration: RUMClientTypes.DeobfuscationConfiguration? = nil,
         domain: Swift.String? = nil,
+        domainList: [Swift.String]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorConfiguration = appMonitorConfiguration
         self.customEvents = customEvents
         self.cwLogEnabled = cwLogEnabled
+        self.deobfuscationConfiguration = deobfuscationConfiguration
         self.domain = domain
+        self.domainList = domainList
         self.name = name
     }
 }
@@ -1364,8 +1640,7 @@ public struct UpdateRumMetricDefinitionInput: Swift.Sendable {
         destinationArn: Swift.String? = nil,
         metricDefinition: RUMClientTypes.MetricDefinitionRequest? = nil,
         metricDefinitionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.appMonitorName = appMonitorName
         self.destination = destination
         self.destinationArn = destinationArn
@@ -1386,8 +1661,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1403,8 +1677,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1435,8 +1708,7 @@ extension RUMClientTypes {
             metadata: Swift.String? = nil,
             timestamp: Foundation.Date? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.details = details
             self.id = id
             self.metadata = metadata
@@ -1458,8 +1730,7 @@ extension RUMClientTypes {
         public init(
             sessionId: Swift.String? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.sessionId = sessionId
             self.userId = userId
         }
@@ -1467,6 +1738,8 @@ extension RUMClientTypes {
 }
 
 public struct PutRumEventsInput: Swift.Sendable {
+    /// If the app monitor uses a resource-based policy that requires PutRumEvents requests to specify a certain alias, specify that alias here. This alias will be compared to the rum:alias context key in the resource-based policy. For more information, see [Using resource-based policies with CloudWatch RUM](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM-resource-policies.html).
+    public var alias: Swift.String?
     /// A structure that contains information about the app monitor that collected this telemetry information.
     /// This member is required.
     public var appMonitorDetails: RUMClientTypes.AppMonitorDetails?
@@ -1484,13 +1757,14 @@ public struct PutRumEventsInput: Swift.Sendable {
     public var userDetails: RUMClientTypes.UserDetails?
 
     public init(
+        alias: Swift.String? = nil,
         appMonitorDetails: RUMClientTypes.AppMonitorDetails? = nil,
         batchId: Swift.String? = nil,
         id: Swift.String? = nil,
         rumEvents: [RUMClientTypes.RumEvent]? = nil,
         userDetails: RUMClientTypes.UserDetails? = nil
-    )
-    {
+    ) {
+        self.alias = alias
         self.appMonitorDetails = appMonitorDetails
         self.batchId = batchId
         self.id = id
@@ -1515,8 +1789,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1538,8 +1811,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1649,6 +1921,28 @@ extension DeleteAppMonitorInput {
     }
 }
 
+extension DeleteResourcePolicyInput {
+
+    static func urlPathProvider(_ value: DeleteResourcePolicyInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/appmonitor/\(name.urlPercentEncoding())/policy"
+    }
+}
+
+extension DeleteResourcePolicyInput {
+
+    static func queryItemProvider(_ value: DeleteResourcePolicyInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let policyRevisionId = value.policyRevisionId {
+            let policyRevisionIdQueryItem = Smithy.URIQueryItem(name: "policyRevisionId".urlPercentEncoding(), value: Swift.String(policyRevisionId).urlPercentEncoding())
+            items.append(policyRevisionIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteRumMetricsDestinationInput {
 
     static func urlPathProvider(_ value: DeleteRumMetricsDestinationInput) -> Swift.String? {
@@ -1694,6 +1988,16 @@ extension GetAppMonitorDataInput {
             return nil
         }
         return "/appmonitor/\(name.urlPercentEncoding())/data"
+    }
+}
+
+extension GetResourcePolicyInput {
+
+    static func urlPathProvider(_ value: GetResourcePolicyInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/appmonitor/\(name.urlPercentEncoding())/policy"
     }
 }
 
@@ -1753,6 +2057,16 @@ extension ListTagsForResourceInput {
             return nil
         }
         return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension PutResourcePolicyInput {
+
+    static func urlPathProvider(_ value: PutResourcePolicyInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/appmonitor/\(name.urlPercentEncoding())/policy"
     }
 }
 
@@ -1849,8 +2163,11 @@ extension CreateAppMonitorInput {
         try writer["AppMonitorConfiguration"].write(value.appMonitorConfiguration, with: RUMClientTypes.AppMonitorConfiguration.write(value:to:))
         try writer["CustomEvents"].write(value.customEvents, with: RUMClientTypes.CustomEvents.write(value:to:))
         try writer["CwLogEnabled"].write(value.cwLogEnabled)
+        try writer["DeobfuscationConfiguration"].write(value.deobfuscationConfiguration, with: RUMClientTypes.DeobfuscationConfiguration.write(value:to:))
         try writer["Domain"].write(value.domain)
+        try writer["DomainList"].writeList(value.domainList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Name"].write(value.name)
+        try writer["Platform"].write(value.platform)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -1866,10 +2183,20 @@ extension GetAppMonitorDataInput {
     }
 }
 
+extension PutResourcePolicyInput {
+
+    static func write(value: PutResourcePolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PolicyDocument"].write(value.policyDocument)
+        try writer["PolicyRevisionId"].write(value.policyRevisionId)
+    }
+}
+
 extension PutRumEventsInput {
 
     static func write(value: PutRumEventsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["Alias"].write(value.alias)
         try writer["AppMonitorDetails"].write(value.appMonitorDetails, with: RUMClientTypes.AppMonitorDetails.write(value:to:))
         try writer["BatchId"].write(value.batchId)
         try writer["RumEvents"].writeList(value.rumEvents, memberWritingClosure: RUMClientTypes.RumEvent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -1902,7 +2229,9 @@ extension UpdateAppMonitorInput {
         try writer["AppMonitorConfiguration"].write(value.appMonitorConfiguration, with: RUMClientTypes.AppMonitorConfiguration.write(value:to:))
         try writer["CustomEvents"].write(value.customEvents, with: RUMClientTypes.CustomEvents.write(value:to:))
         try writer["CwLogEnabled"].write(value.cwLogEnabled)
+        try writer["DeobfuscationConfiguration"].write(value.deobfuscationConfiguration, with: RUMClientTypes.DeobfuscationConfiguration.write(value:to:))
         try writer["Domain"].write(value.domain)
+        try writer["DomainList"].writeList(value.domainList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -1975,6 +2304,18 @@ extension DeleteAppMonitorOutput {
     }
 }
 
+extension DeleteResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteResourcePolicyOutput()
+        value.policyRevisionId = try reader["PolicyRevisionId"].readIfPresent()
+        return value
+    }
+}
+
 extension DeleteRumMetricsDestinationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRumMetricsDestinationOutput {
@@ -2003,6 +2344,19 @@ extension GetAppMonitorDataOutput {
         var value = GetAppMonitorDataOutput()
         value.events = try reader["Events"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetResourcePolicyOutput()
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        value.policyRevisionId = try reader["PolicyRevisionId"].readIfPresent()
         return value
     }
 }
@@ -2042,6 +2396,19 @@ extension ListTagsForResourceOutput {
         var value = ListTagsForResourceOutput()
         value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension PutResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutResourcePolicyOutput()
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        value.policyRevisionId = try reader["PolicyRevisionId"].readIfPresent()
         return value
     }
 }
@@ -2093,7 +2460,7 @@ enum BatchCreateRumMetricDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2113,7 +2480,7 @@ enum BatchDeleteRumMetricDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2132,7 +2499,7 @@ enum BatchGetRumMetricDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2149,7 +2516,7 @@ enum CreateAppMonitorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2169,7 +2536,7 @@ enum DeleteAppMonitorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2183,12 +2550,33 @@ enum DeleteAppMonitorOutputError {
     }
 }
 
+enum DeleteResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "InvalidPolicyRevisionIdException": return try InvalidPolicyRevisionIdException.makeError(baseError: baseError)
+            case "PolicyNotFoundException": return try PolicyNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteRumMetricsDestinationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2207,7 +2595,7 @@ enum GetAppMonitorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2225,11 +2613,31 @@ enum GetAppMonitorDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "PolicyNotFoundException": return try PolicyNotFoundException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -2243,7 +2651,7 @@ enum ListAppMonitorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2260,7 +2668,7 @@ enum ListRumMetricsDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2277,11 +2685,33 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "InvalidPolicyRevisionIdException": return try InvalidPolicyRevisionIdException.makeError(baseError: baseError)
+            case "MalformedPolicyDocumentException": return try MalformedPolicyDocumentException.makeError(baseError: baseError)
+            case "PolicySizeLimitExceededException": return try PolicySizeLimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2293,7 +2723,7 @@ enum PutRumEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2311,7 +2741,7 @@ enum PutRumMetricsDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2330,7 +2760,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2346,7 +2776,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2362,7 +2792,7 @@ enum UpdateAppMonitorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2381,7 +2811,7 @@ enum UpdateRumMetricDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2396,18 +2826,12 @@ enum UpdateRumMetricDefinitionOutputError {
     }
 }
 
-extension ThrottlingException {
+extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ThrottlingException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
+        var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.quotaCode = try reader["quotaCode"].readIfPresent()
-        value.properties.serviceCode = try reader["serviceCode"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -2417,7 +2841,7 @@ extension ThrottlingException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2430,35 +2854,9 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -2475,7 +2873,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2488,11 +2886,11 @@ extension ResourceNotFoundException {
     }
 }
 
-extension AccessDeniedException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2501,67 +2899,86 @@ extension AccessDeniedException {
     }
 }
 
-extension RUMClientTypes.BatchCreateRumMetricDefinitionsError {
+extension ThrottlingException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.BatchCreateRumMetricDefinitionsError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.BatchCreateRumMetricDefinitionsError()
-        value.metricDefinition = try reader["MetricDefinition"].readIfPresent(with: RUMClientTypes.MetricDefinitionRequest.read(from:))
-        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ThrottlingException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent()
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension RUMClientTypes.MetricDefinitionRequest {
+extension ValidationException {
 
-    static func write(value: RUMClientTypes.MetricDefinitionRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DimensionKeys"].writeMap(value.dimensionKeys, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["EventPattern"].write(value.eventPattern)
-        try writer["Name"].write(value.name)
-        try writer["Namespace"].write(value.namespace)
-        try writer["UnitLabel"].write(value.unitLabel)
-        try writer["ValueKey"].write(value.valueKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.MetricDefinitionRequest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.MetricDefinitionRequest()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.valueKey = try reader["ValueKey"].readIfPresent()
-        value.unitLabel = try reader["UnitLabel"].readIfPresent()
-        value.dimensionKeys = try reader["DimensionKeys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.eventPattern = try reader["EventPattern"].readIfPresent()
-        value.namespace = try reader["Namespace"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension RUMClientTypes.MetricDefinition {
+extension InvalidPolicyRevisionIdException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.MetricDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.MetricDefinition()
-        value.metricDefinitionId = try reader["MetricDefinitionId"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.valueKey = try reader["ValueKey"].readIfPresent()
-        value.unitLabel = try reader["UnitLabel"].readIfPresent()
-        value.dimensionKeys = try reader["DimensionKeys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.eventPattern = try reader["EventPattern"].readIfPresent()
-        value.namespace = try reader["Namespace"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPolicyRevisionIdException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidPolicyRevisionIdException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension RUMClientTypes.BatchDeleteRumMetricDefinitionsError {
+extension PolicyNotFoundException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.BatchDeleteRumMetricDefinitionsError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.BatchDeleteRumMetricDefinitionsError()
-        value.metricDefinitionId = try reader["MetricDefinitionId"].readIfPresent() ?? ""
-        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicyNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = PolicyNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension MalformedPolicyDocumentException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MalformedPolicyDocumentException {
+        let reader = baseError.errorBodyReader
+        var value = MalformedPolicyDocumentException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PolicySizeLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicySizeLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = PolicySizeLimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -2573,6 +2990,7 @@ extension RUMClientTypes.AppMonitor {
         var value = RUMClientTypes.AppMonitor()
         value.name = try reader["Name"].readIfPresent()
         value.domain = try reader["Domain"].readIfPresent()
+        value.domainList = try reader["DomainList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.id = try reader["Id"].readIfPresent()
         value.created = try reader["Created"].readIfPresent()
         value.lastModified = try reader["LastModified"].readIfPresent()
@@ -2581,42 +2999,8 @@ extension RUMClientTypes.AppMonitor {
         value.appMonitorConfiguration = try reader["AppMonitorConfiguration"].readIfPresent(with: RUMClientTypes.AppMonitorConfiguration.read(from:))
         value.dataStorage = try reader["DataStorage"].readIfPresent(with: RUMClientTypes.DataStorage.read(from:))
         value.customEvents = try reader["CustomEvents"].readIfPresent(with: RUMClientTypes.CustomEvents.read(from:))
-        return value
-    }
-}
-
-extension RUMClientTypes.CustomEvents {
-
-    static func write(value: RUMClientTypes.CustomEvents?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.CustomEvents {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.CustomEvents()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension RUMClientTypes.DataStorage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.DataStorage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.DataStorage()
-        value.cwLog = try reader["CwLog"].readIfPresent(with: RUMClientTypes.CwLog.read(from:))
-        return value
-    }
-}
-
-extension RUMClientTypes.CwLog {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.CwLog {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RUMClientTypes.CwLog()
-        value.cwLogEnabled = try reader["CwLogEnabled"].readIfPresent()
-        value.cwLogGroup = try reader["CwLogGroup"].readIfPresent()
+        value.deobfuscationConfiguration = try reader["DeobfuscationConfiguration"].readIfPresent(with: RUMClientTypes.DeobfuscationConfiguration.read(from:))
+        value.platform = try reader["Platform"].readIfPresent()
         return value
     }
 }
@@ -2652,6 +3036,16 @@ extension RUMClientTypes.AppMonitorConfiguration {
     }
 }
 
+extension RUMClientTypes.AppMonitorDetails {
+
+    static func write(value: RUMClientTypes.AppMonitorDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["name"].write(value.name)
+        try writer["version"].write(value.version)
+    }
+}
+
 extension RUMClientTypes.AppMonitorSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.AppMonitorSummary {
@@ -2662,6 +3056,140 @@ extension RUMClientTypes.AppMonitorSummary {
         value.created = try reader["Created"].readIfPresent()
         value.lastModified = try reader["LastModified"].readIfPresent()
         value.state = try reader["State"].readIfPresent()
+        value.platform = try reader["Platform"].readIfPresent()
+        return value
+    }
+}
+
+extension RUMClientTypes.BatchCreateRumMetricDefinitionsError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.BatchCreateRumMetricDefinitionsError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.BatchCreateRumMetricDefinitionsError()
+        value.metricDefinition = try reader["MetricDefinition"].readIfPresent(with: RUMClientTypes.MetricDefinitionRequest.read(from:))
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension RUMClientTypes.BatchDeleteRumMetricDefinitionsError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.BatchDeleteRumMetricDefinitionsError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.BatchDeleteRumMetricDefinitionsError()
+        value.metricDefinitionId = try reader["MetricDefinitionId"].readIfPresent() ?? ""
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension RUMClientTypes.CustomEvents {
+
+    static func write(value: RUMClientTypes.CustomEvents?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.CustomEvents {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.CustomEvents()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension RUMClientTypes.CwLog {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.CwLog {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.CwLog()
+        value.cwLogEnabled = try reader["CwLogEnabled"].readIfPresent()
+        value.cwLogGroup = try reader["CwLogGroup"].readIfPresent()
+        return value
+    }
+}
+
+extension RUMClientTypes.DataStorage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.DataStorage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.DataStorage()
+        value.cwLog = try reader["CwLog"].readIfPresent(with: RUMClientTypes.CwLog.read(from:))
+        return value
+    }
+}
+
+extension RUMClientTypes.DeobfuscationConfiguration {
+
+    static func write(value: RUMClientTypes.DeobfuscationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["JavaScriptSourceMaps"].write(value.javaScriptSourceMaps, with: RUMClientTypes.JavaScriptSourceMaps.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.DeobfuscationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.DeobfuscationConfiguration()
+        value.javaScriptSourceMaps = try reader["JavaScriptSourceMaps"].readIfPresent(with: RUMClientTypes.JavaScriptSourceMaps.read(from:))
+        return value
+    }
+}
+
+extension RUMClientTypes.JavaScriptSourceMaps {
+
+    static func write(value: RUMClientTypes.JavaScriptSourceMaps?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3Uri"].write(value.s3Uri)
+        try writer["Status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.JavaScriptSourceMaps {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.JavaScriptSourceMaps()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.s3Uri = try reader["S3Uri"].readIfPresent()
+        return value
+    }
+}
+
+extension RUMClientTypes.MetricDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.MetricDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.MetricDefinition()
+        value.metricDefinitionId = try reader["MetricDefinitionId"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.valueKey = try reader["ValueKey"].readIfPresent()
+        value.unitLabel = try reader["UnitLabel"].readIfPresent()
+        value.dimensionKeys = try reader["DimensionKeys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.eventPattern = try reader["EventPattern"].readIfPresent()
+        value.namespace = try reader["Namespace"].readIfPresent()
+        return value
+    }
+}
+
+extension RUMClientTypes.MetricDefinitionRequest {
+
+    static func write(value: RUMClientTypes.MetricDefinitionRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionKeys"].writeMap(value.dimensionKeys, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["EventPattern"].write(value.eventPattern)
+        try writer["Name"].write(value.name)
+        try writer["Namespace"].write(value.namespace)
+        try writer["UnitLabel"].write(value.unitLabel)
+        try writer["ValueKey"].write(value.valueKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> RUMClientTypes.MetricDefinitionRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RUMClientTypes.MetricDefinitionRequest()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.valueKey = try reader["ValueKey"].readIfPresent()
+        value.unitLabel = try reader["UnitLabel"].readIfPresent()
+        value.dimensionKeys = try reader["DimensionKeys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.eventPattern = try reader["EventPattern"].readIfPresent()
+        value.namespace = try reader["Namespace"].readIfPresent()
         return value
     }
 }
@@ -2678,40 +3206,12 @@ extension RUMClientTypes.MetricDestinationSummary {
     }
 }
 
-extension RUMClientTypes.TimeRange {
-
-    static func write(value: RUMClientTypes.TimeRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["After"].write(value.after)
-        try writer["Before"].write(value.before)
-    }
-}
-
 extension RUMClientTypes.QueryFilter {
 
     static func write(value: RUMClientTypes.QueryFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Name"].write(value.name)
         try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension RUMClientTypes.AppMonitorDetails {
-
-    static func write(value: RUMClientTypes.AppMonitorDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["id"].write(value.id)
-        try writer["name"].write(value.name)
-        try writer["version"].write(value.version)
-    }
-}
-
-extension RUMClientTypes.UserDetails {
-
-    static func write(value: RUMClientTypes.UserDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sessionId"].write(value.sessionId)
-        try writer["userId"].write(value.userId)
     }
 }
 
@@ -2724,6 +3224,24 @@ extension RUMClientTypes.RumEvent {
         try writer["metadata"].write(value.metadata)
         try writer["timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
         try writer["type"].write(value.type)
+    }
+}
+
+extension RUMClientTypes.TimeRange {
+
+    static func write(value: RUMClientTypes.TimeRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["After"].write(value.after)
+        try writer["Before"].write(value.before)
+    }
+}
+
+extension RUMClientTypes.UserDetails {
+
+    static func write(value: RUMClientTypes.UserDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sessionId"].write(value.sessionId)
+        try writer["userId"].write(value.userId)
     }
 }
 

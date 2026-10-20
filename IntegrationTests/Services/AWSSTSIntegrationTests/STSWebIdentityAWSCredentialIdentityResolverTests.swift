@@ -22,7 +22,7 @@ class STSWebIdentityAWSCredentialIdentityResolverTests: XCTestCase {
 
     // STS client with only the STS web identity credentials provider configured.
     private var webIdentityStsClient: STSClient!
-    private var stsConfig: STSClient.STSClientConfiguration!
+    private var stsConfig: STSClient.STSClientConfig!
 
     // MARK: - Cognito things
 
@@ -42,13 +42,33 @@ class STSWebIdentityAWSCredentialIdentityResolverTests: XCTestCase {
     private let roleName = "aws-sts-integration-test-\(UUID().uuidString.split(separator: "-").first!.lowercased())"
     private let roleSessionName = "aws-sts-integration-test-\(UUID().uuidString.split(separator: "-").first!.lowercased())"
     private var roleArn: String!
+
     // JSON assume role policy
-    private let assumeRolePolicy = """
-    {"Version": "2012-10-17","Statement": [{"Sid": "","Effect": "Allow",
-    "Principal": {"Federated": "cognito-identity.amazonaws.com"},"Action": [
-    "sts:AssumeRoleWithWebIdentity"],"Condition": {"ForAnyValue:StringLike": {
-    "cognito-identity.amazonaws.com:amr": "unauthenticated"}}}]}
-    """
+    private var assumeRolePolicy: String {
+        return """
+        {
+            "Version": "2012-10-17",
+            "Statement": [
+                {
+                    "Sid": "",
+                    "Effect": "Allow",
+                    "Principal": {
+                        "Federated": "cognito-identity.amazonaws.com"
+                    },
+                    "Action": [
+                        "sts:AssumeRoleWithWebIdentity"
+                    ],
+                    "Condition": {
+                        "ForAnyValue:StringLike": {
+                            "cognito-identity.amazonaws.com:aud": "\(identityPoolId!)"
+                        }
+                    }
+                }
+            ]
+        }
+        """
+    }
+
     private let identityPolicyName = "allow-STS-getCallerIdentity"
     // JSON identity policy
     private let roleIdentityPolicy = """
@@ -56,19 +76,23 @@ class STSWebIdentityAWSCredentialIdentityResolverTests: XCTestCase {
     "Action": "sts:GetCallerIdentity","Resource": "*"}]}
     """
 
+    // The value of AWS_REGION before this test worked with it. Must restore it as it's used by other tests
+    //  in Mac EC2s in internal build.
+    private var regionToRestore: String?
+
     // MARK: - SETUP & TEARDOWN
 
     override func setUp() async throws {
         try await super.setUp()
+
+        // Create the Cognito identity pool that allows unauthenticated identities
+        try await createCognitoIdentityPool()
 
         // Create the role to be assumed in exchange for web identity token
         try await createRoleToBeAssumed()
 
         // Attach identity policy to role
         try await attachIdentityPolicyToRole()
-
-        // Create the Cognito identity pool that allows unauthenticated identities
-        try await createCognitoIdentityPool()
 
         // Get OIDC token from Cognito
         try await getAndCacheOIDCTokenFromCognito()
@@ -82,37 +106,61 @@ class STSWebIdentityAWSCredentialIdentityResolverTests: XCTestCase {
 
     override func tearDown() async throws {
         // Delete inline identity policy of the role
-        try await deleteInlineRolePolicy()
+        try? await deleteInlineRolePolicy()
 
         // Delete role
-        _ = try await iamClient.deleteRole(input: DeleteRoleInput(roleName: roleName))
+        _ = try? await iamClient.deleteRole(input: DeleteRoleInput(roleName: roleName))
 
         // Delete Cognito identity pool
-        _ = try await cognitoIdentityClient.deleteIdentityPool(
+        _ = try? await cognitoIdentityClient.deleteIdentityPool(
             input: DeleteIdentityPoolInput(identityPoolId: identityPoolId)
         )
 
         // Delete token file
-        try deleteTokenFile()
+        try? deleteTokenFile()
+
+        // Rrestore / unset env variables set for the test.
+        if let regionToRestore {
+            setenv("AWS_REGION", regionToRestore, 1)
+        } else {
+            unsetenv("AWS_REGION")
+        }
+        unsetenv("AWS_ROLE_ARN")
+        unsetenv("AWS_ROLE_SESSION_NAME")
+        unsetenv("AWS_WEB_IDENTITY_TOKEN_FILE")
+
+        try await super.tearDown()
     }
 
     // MARK: - TEST CASE
 
     // Confirm STS web identity credentials provider works by validating response.
-    func xtestGetCallerIdentity() async throws {
-        let response = try await webIdentityStsClient.getCallerIdentity(
-            input: GetCallerIdentityInput()
-        )
+    func testGetCallerIdentity() async throws {
+        // Retry to handle IAM eventual consistency
+        var lastError: Error?
+        let totalRetries = 5
+        for attempt in 0..<totalRetries {
+            do {
+                let response = try await webIdentityStsClient.getCallerIdentity(
+                    input: GetCallerIdentityInput()
+                )
 
-        // Ensure returned caller info aren't nil
-        let account = try XCTUnwrap(response.account)
-        let userId = try XCTUnwrap(response.userId)
-        let arn = try XCTUnwrap(response.arn)
+                let account = try XCTUnwrap(response.account)
+                let userId = try XCTUnwrap(response.userId)
+                let arn = try XCTUnwrap(response.arn)
 
-        // Ensure returned caller info aren't empty strings
-        XCTAssertNotEqual(account, "")
-        XCTAssertNotEqual(userId, "")
-        XCTAssertNotEqual(arn, "")
+                XCTAssertNotEqual(account, "")
+                XCTAssertNotEqual(userId, "")
+                XCTAssertNotEqual(arn, "")
+                return
+            } catch {
+                lastError = error
+                if attempt < (totalRetries-1) {
+                    try await Task.sleep(nanoseconds: 3_000_000_000) // 3 seconds
+                }
+            }
+        }
+        throw lastError!
     }
 
     // MARK: - SETUP HELPER FUNCTIONS
@@ -174,13 +222,14 @@ class STSWebIdentityAWSCredentialIdentityResolverTests: XCTestCase {
     }
 
     private func constructSTSConfigWithWebIdentityAWSCredentialIdentityResolver() async throws {
-        let webIdentityAWSCredentialIdentityResolver = try STSWebIdentityAWSCredentialIdentityResolver(
-            region: region,
-            roleArn: roleArn,
-            roleSessionName: roleSessionName,
-            tokenFilePath: oidcTokenFilePath
-        )
-        stsConfig = try await STSClient.STSClientConfiguration(
+        // Save current value of AWS_REGION.
+        regionToRestore = ProcessInfo.processInfo.environment["AWS_REGION"]
+        setenv("AWS_REGION", region, 1)
+        setenv("AWS_ROLE_ARN", roleArn, 1)
+        setenv("AWS_ROLE_SESSION_NAME", roleSessionName, 1)
+        setenv("AWS_WEB_IDENTITY_TOKEN_FILE", oidcTokenFilePath, 1)
+        let webIdentityAWSCredentialIdentityResolver = try STSWebIdentityAWSCredentialIdentityResolver(source: .env)
+        stsConfig = try await STSClient.STSClientConfig(
             awsCredentialIdentityResolver: webIdentityAWSCredentialIdentityResolver,
             region: region
         )

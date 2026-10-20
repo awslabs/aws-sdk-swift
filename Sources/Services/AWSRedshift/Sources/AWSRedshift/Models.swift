@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.AWSQueryError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.AWSQueryError
 
 
 public struct CreateTagsOutput: Swift.Sendable {
@@ -63,6 +63,11 @@ public struct DeleteHsmClientCertificateOutput: Swift.Sendable {
 }
 
 public struct DeleteHsmConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteQev2IdcApplicationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -113,9 +118,9 @@ public struct ModifyClusterSnapshotScheduleOutput: Swift.Sendable {
 }
 
 /// Your request cannot be completed because a dependent internal service is temporarily unavailable. Wait 30 to 60 seconds and try again.
-public struct DependentServiceUnavailableFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependentServiceUnavailableFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -124,22 +129,21 @@ public struct DependentServiceUnavailableFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that the Reserved Node being exchanged is not in an active state.
-public struct InvalidReservedNodeStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidReservedNodeStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -148,22 +152,21 @@ public struct InvalidReservedNodeStateFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// User already has a reservation with the given identifier.
-public struct ReservedNodeAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReservedNodeAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -172,22 +175,21 @@ public struct ReservedNodeAlreadyExistsFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that the reserved node has already been exchanged.
-public struct ReservedNodeAlreadyMigratedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReservedNodeAlreadyMigratedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -196,22 +198,21 @@ public struct ReservedNodeAlreadyMigratedFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified reserved compute node not found.
-public struct ReservedNodeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReservedNodeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -220,22 +221,21 @@ public struct ReservedNodeNotFoundFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Specified offering does not exist.
-public struct ReservedNodeOfferingNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReservedNodeOfferingNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -244,22 +244,21 @@ public struct ReservedNodeOfferingNotFoundFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested operation isn't supported.
-public struct UnsupportedOperationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedOperationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -268,14 +267,13 @@ public struct UnsupportedOperationFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -291,8 +289,7 @@ public struct AcceptReservedNodeExchangeInput: Swift.Sendable {
     public init(
         reservedNodeId: Swift.String? = nil,
         targetReservedNodeOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reservedNodeId = reservedNodeId
         self.targetReservedNodeOfferingId = targetReservedNodeOfferingId
     }
@@ -310,8 +307,7 @@ extension RedshiftClientTypes {
         public init(
             recurringChargeAmount: Swift.Double? = nil,
             recurringChargeFrequency: Swift.String? = nil
-        )
-        {
+        ) {
             self.recurringChargeAmount = recurringChargeAmount
             self.recurringChargeFrequency = recurringChargeFrequency
         }
@@ -402,8 +398,7 @@ extension RedshiftClientTypes {
             startTime: Foundation.Date? = nil,
             state: Swift.String? = nil,
             usagePrice: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currencyCode = currencyCode
             self.duration = duration
             self.fixedPrice = fixedPrice
@@ -427,16 +422,15 @@ public struct AcceptReservedNodeExchangeOutput: Swift.Sendable {
 
     public init(
         exchangedReservedNode: RedshiftClientTypes.ReservedNode? = nil
-    )
-    {
+    ) {
         self.exchangedReservedNode = exchangedReservedNode
     }
 }
 
 /// You are not authorized to access the cluster.
-public struct AccessToClusterDeniedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessToClusterDeniedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -445,22 +439,21 @@ public struct AccessToClusterDeniedFault: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The owner of the specified snapshot has not authorized your account to access the snapshot.
-public struct AccessToSnapshotDeniedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessToSnapshotDeniedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -469,14 +462,13 @@ public struct AccessToSnapshotDeniedFault: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -490,8 +482,7 @@ extension RedshiftClientTypes {
 
         public init(
             attributeValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributeValue = attributeValue
         }
     }
@@ -509,8 +500,7 @@ extension RedshiftClientTypes {
         public init(
             attributeName: Swift.String? = nil,
             attributeValues: [RedshiftClientTypes.AttributeValueTarget]? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.attributeValues = attributeValues
         }
@@ -529,8 +519,7 @@ extension RedshiftClientTypes {
         public init(
             accountAlias: Swift.String? = nil,
             accountId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountAlias = accountAlias
             self.accountId = accountId
         }
@@ -570,9 +559,9 @@ extension RedshiftClientTypes {
 }
 
 /// The ClusterIdentifier parameter does not refer to an existing cluster.
-public struct ClusterNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -581,22 +570,21 @@ public struct ClusterNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The name of the partner was not found.
-public struct PartnerNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PartnerNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -605,22 +593,21 @@ public struct PartnerNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The partner integration is not authorized.
-public struct UnauthorizedPartnerIntegrationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedPartnerIntegrationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -629,14 +616,13 @@ public struct UnauthorizedPartnerIntegrationFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -660,8 +646,7 @@ public struct AddPartnerInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         databaseName: Swift.String? = nil,
         partnerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clusterIdentifier = clusterIdentifier
         self.databaseName = databaseName
@@ -678,10 +663,38 @@ public struct AddPartnerOutput: Swift.Sendable {
     public init(
         databaseName: Swift.String? = nil,
         partnerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.partnerName = partnerName
+    }
+}
+
+extension RedshiftClientTypes {
+
+    public enum ApplicationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lakehouse
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApplicationType] {
+            return [
+                .lakehouse,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lakehouse: return "Lakehouse"
+            case .none: return "None"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -761,8 +774,7 @@ extension RedshiftClientTypes {
         public init(
             aquaConfigurationStatus: RedshiftClientTypes.AquaConfigurationStatus? = nil,
             aquaStatus: RedshiftClientTypes.AquaStatus? = nil
-        )
-        {
+        ) {
             self.aquaConfigurationStatus = aquaConfigurationStatus
             self.aquaStatus = aquaStatus
         }
@@ -770,9 +782,9 @@ extension RedshiftClientTypes {
 }
 
 /// There is an error with the datashare.
-public struct InvalidDataShareFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidDataShareFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -781,22 +793,21 @@ public struct InvalidDataShareFault: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The namespace isn't valid because the namespace doesn't exist. Provide a valid namespace.
-public struct InvalidNamespaceFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidNamespaceFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -805,14 +816,13 @@ public struct InvalidNamespaceFault: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -836,8 +846,7 @@ public struct AssociateDataShareConsumerInput: Swift.Sendable {
         consumerArn: Swift.String? = nil,
         consumerRegion: Swift.String? = nil,
         dataShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowWrites = allowWrites
         self.associateEntireAccount = associateEntireAccount
         self.consumerArn = consumerArn
@@ -914,8 +923,7 @@ extension RedshiftClientTypes {
             producerAllowedWrites: Swift.Bool? = nil,
             status: RedshiftClientTypes.DataShareStatus? = nil,
             statusChangeDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.consumerAcceptedWrites = consumerAcceptedWrites
             self.consumerIdentifier = consumerIdentifier
             self.consumerRegion = consumerRegion
@@ -927,6 +935,32 @@ extension RedshiftClientTypes {
     }
 }
 
+extension RedshiftClientTypes {
+
+    public enum DataShareType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `internal`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataShareType] {
+            return [
+                .internal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internal: return "INTERNAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct AssociateDataShareConsumerOutput: Swift.Sendable {
     /// A value that specifies whether the datashare can be shared to a publicly accessible cluster.
     public var allowPubliclyAccessibleConsumers: Swift.Bool?
@@ -934,6 +968,8 @@ public struct AssociateDataShareConsumerOutput: Swift.Sendable {
     public var dataShareArn: Swift.String?
     /// A value that specifies when the datashare has an association between producer and data consumers.
     public var dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]?
+    /// The type of the datashare created by RegisterNamespace.
+    public var dataShareType: RedshiftClientTypes.DataShareType?
     /// The identifier of a datashare to show its managing entity.
     public var managedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the producer namespace.
@@ -943,13 +979,14 @@ public struct AssociateDataShareConsumerOutput: Swift.Sendable {
         allowPubliclyAccessibleConsumers: Swift.Bool? = nil,
         dataShareArn: Swift.String? = nil,
         dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]? = nil,
+        dataShareType: RedshiftClientTypes.DataShareType? = nil,
         managedBy: Swift.String? = nil,
         producerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowPubliclyAccessibleConsumers = allowPubliclyAccessibleConsumers
         self.dataShareArn = dataShareArn
         self.dataShareAssociations = dataShareAssociations
+        self.dataShareType = dataShareType
         self.managedBy = managedBy
         self.producerArn = producerArn
     }
@@ -999,8 +1036,7 @@ extension RedshiftClientTypes {
         public init(
             clusterIdentifier: Swift.String? = nil,
             scheduleAssociationState: RedshiftClientTypes.ScheduleState? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
             self.scheduleAssociationState = scheduleAssociationState
         }
@@ -1019,8 +1055,7 @@ extension RedshiftClientTypes {
         public init(
             clusterIdentifier: Swift.String? = nil,
             customDomainName: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
             self.customDomainName = customDomainName
         }
@@ -1042,8 +1077,7 @@ extension RedshiftClientTypes {
             certificateAssociations: [RedshiftClientTypes.CertificateAssociation]? = nil,
             customDomainCertificateArn: Swift.String? = nil,
             customDomainCertificateExpiryDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.certificateAssociations = certificateAssociations
             self.customDomainCertificateArn = customDomainCertificateArn
             self.customDomainCertificateExpiryDate = customDomainCertificateExpiryDate
@@ -1063,8 +1097,7 @@ extension RedshiftClientTypes {
         public init(
             authenticationProfileContent: Swift.String? = nil,
             authenticationProfileName: Swift.String? = nil
-        )
-        {
+        ) {
             self.authenticationProfileContent = authenticationProfileContent
             self.authenticationProfileName = authenticationProfileName
         }
@@ -1072,9 +1105,9 @@ extension RedshiftClientTypes {
 }
 
 /// The authentication profile already exists.
-public struct AuthenticationProfileAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthenticationProfileAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1083,22 +1116,21 @@ public struct AuthenticationProfileAlreadyExistsFault: ClientRuntime.ModeledErro
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The authentication profile can't be found.
-public struct AuthenticationProfileNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthenticationProfileNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1107,22 +1139,21 @@ public struct AuthenticationProfileNotFoundFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The size or number of authentication profiles has exceeded the quota. The maximum length of the JSON string and maximum number of authentication profiles is determined by a quota for your account.
-public struct AuthenticationProfileQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthenticationProfileQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1131,22 +1162,21 @@ public struct AuthenticationProfileQuotaExceededFault: ClientRuntime.ModeledErro
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified CIDR block or EC2 security group is already authorized for the specified cluster security group.
-public struct AuthorizationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthorizationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1155,22 +1185,21 @@ public struct AuthorizationAlreadyExistsFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified CIDR IP range or EC2 security group is not authorized for the specified cluster security group.
-public struct AuthorizationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthorizationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1179,22 +1208,21 @@ public struct AuthorizationNotFoundFault: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The authorization quota for the cluster security group has been reached.
-public struct AuthorizationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthorizationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1203,14 +1231,13 @@ public struct AuthorizationQuotaExceededFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1245,9 +1272,9 @@ extension RedshiftClientTypes {
 }
 
 /// The cluster security group name does not refer to an existing cluster security group.
-public struct ClusterSecurityGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSecurityGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1256,22 +1283,21 @@ public struct ClusterSecurityGroupNotFoundFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The state of the cluster security group is not available.
-public struct InvalidClusterSecurityGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterSecurityGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1280,14 +1306,13 @@ public struct InvalidClusterSecurityGroupStateFault: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1309,8 +1334,7 @@ public struct AuthorizeClusterSecurityGroupIngressInput: Swift.Sendable {
         clusterSecurityGroupName: Swift.String? = nil,
         ec2SecurityGroupName: Swift.String? = nil,
         ec2SecurityGroupOwnerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.cidrip = cidrip
         self.clusterSecurityGroupName = clusterSecurityGroupName
         self.ec2SecurityGroupName = ec2SecurityGroupName
@@ -1330,8 +1354,7 @@ extension RedshiftClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1356,8 +1379,7 @@ extension RedshiftClientTypes {
             ec2SecurityGroupOwnerId: Swift.String? = nil,
             status: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.ec2SecurityGroupName = ec2SecurityGroupName
             self.ec2SecurityGroupOwnerId = ec2SecurityGroupOwnerId
             self.status = status
@@ -1381,8 +1403,7 @@ extension RedshiftClientTypes {
             cidrip: Swift.String? = nil,
             status: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.cidrip = cidrip
             self.status = status
             self.tags = tags
@@ -1411,8 +1432,7 @@ extension RedshiftClientTypes {
             ec2SecurityGroups: [RedshiftClientTypes.EC2SecurityGroup]? = nil,
             ipRanges: [RedshiftClientTypes.IPRange]? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.clusterSecurityGroupName = clusterSecurityGroupName
             self.description = description
             self.ec2SecurityGroups = ec2SecurityGroups
@@ -1428,8 +1448,7 @@ public struct AuthorizeClusterSecurityGroupIngressOutput: Swift.Sendable {
 
     public init(
         clusterSecurityGroup: RedshiftClientTypes.ClusterSecurityGroup? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroup = clusterSecurityGroup
     }
 }
@@ -1448,8 +1467,7 @@ public struct AuthorizeDataShareInput: Swift.Sendable {
         allowWrites: Swift.Bool? = nil,
         consumerIdentifier: Swift.String? = nil,
         dataShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowWrites = allowWrites
         self.consumerIdentifier = consumerIdentifier
         self.dataShareArn = dataShareArn
@@ -1463,6 +1481,8 @@ public struct AuthorizeDataShareOutput: Swift.Sendable {
     public var dataShareArn: Swift.String?
     /// A value that specifies when the datashare has an association between producer and data consumers.
     public var dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]?
+    /// The type of the datashare created by RegisterNamespace.
+    public var dataShareType: RedshiftClientTypes.DataShareType?
     /// The identifier of a datashare to show its managing entity.
     public var managedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the producer namespace.
@@ -1472,13 +1492,14 @@ public struct AuthorizeDataShareOutput: Swift.Sendable {
         allowPubliclyAccessibleConsumers: Swift.Bool? = nil,
         dataShareArn: Swift.String? = nil,
         dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]? = nil,
+        dataShareType: RedshiftClientTypes.DataShareType? = nil,
         managedBy: Swift.String? = nil,
         producerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowPubliclyAccessibleConsumers = allowPubliclyAccessibleConsumers
         self.dataShareArn = dataShareArn
         self.dataShareAssociations = dataShareAssociations
+        self.dataShareType = dataShareType
         self.managedBy = managedBy
         self.producerArn = producerArn
     }
@@ -1496,8 +1517,7 @@ extension RedshiftClientTypes {
         public init(
             authorizedAudiencesList: [Swift.String]? = nil,
             trustedTokenIssuerArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.authorizedAudiencesList = authorizedAudiencesList
             self.trustedTokenIssuerArn = trustedTokenIssuerArn
         }
@@ -1505,9 +1525,9 @@ extension RedshiftClientTypes {
 }
 
 /// The authorization already exists for this endpoint.
-public struct EndpointAuthorizationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointAuthorizationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1516,22 +1536,21 @@ public struct EndpointAuthorizationAlreadyExistsFault: ClientRuntime.ModeledErro
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The number of endpoint authorizations per cluster has exceeded its limit.
-public struct EndpointAuthorizationsPerClusterLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointAuthorizationsPerClusterLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1540,22 +1559,21 @@ public struct EndpointAuthorizationsPerClusterLimitExceededFault: ClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The status of the authorization is not valid.
-public struct InvalidAuthorizationStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidAuthorizationStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1564,22 +1582,21 @@ public struct InvalidAuthorizationStateFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified cluster is not in the available state.
-public struct InvalidClusterStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1588,14 +1605,13 @@ public struct InvalidClusterStateFault: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1613,8 +1629,7 @@ public struct AuthorizeEndpointAccessInput: Swift.Sendable {
         account: Swift.String? = nil,
         clusterIdentifier: Swift.String? = nil,
         vpcIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.account = account
         self.clusterIdentifier = clusterIdentifier
         self.vpcIds = vpcIds
@@ -1652,8 +1667,7 @@ public struct AuthorizeEndpointAccessOutput: Swift.Sendable {
         grantee: Swift.String? = nil,
         grantor: Swift.String? = nil,
         status: RedshiftClientTypes.AuthorizationStatus? = nil
-    )
-    {
+    ) {
         self.allowedAllVPCs = allowedAllVPCs
         self.allowedVPCs = allowedVPCs
         self.authorizeTime = authorizeTime
@@ -1667,9 +1681,9 @@ public struct AuthorizeEndpointAccessOutput: Swift.Sendable {
 }
 
 /// The snapshot identifier does not refer to an existing cluster snapshot.
-public struct ClusterSnapshotNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSnapshotNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1678,22 +1692,21 @@ public struct ClusterSnapshotNotFoundFault: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request cannot be completed because a dependent service is throttling requests made by Amazon Redshift on your behalf. Wait and retry the request.
-public struct DependentServiceRequestThrottlingFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependentServiceRequestThrottlingFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1702,22 +1715,21 @@ public struct DependentServiceRequestThrottlingFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified cluster snapshot is not in the available state, or other accounts are authorized to access the snapshot.
-public struct InvalidClusterSnapshotStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterSnapshotStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1726,22 +1738,21 @@ public struct InvalidClusterSnapshotStateFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The encryption key has exceeded its grant limit in Amazon Web Services KMS.
-public struct LimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1750,14 +1761,13 @@ public struct LimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1783,8 +1793,7 @@ public struct AuthorizeSnapshotAccessInput: Swift.Sendable {
         snapshotArn: Swift.String? = nil,
         snapshotClusterIdentifier: Swift.String? = nil,
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountWithRestoreAccess = accountWithRestoreAccess
         self.snapshotArn = snapshotArn
         self.snapshotClusterIdentifier = snapshotClusterIdentifier
@@ -1915,8 +1924,7 @@ extension RedshiftClientTypes {
             tags: [RedshiftClientTypes.Tag]? = nil,
             totalBackupSizeInMegaBytes: Swift.Double? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountsWithRestoreAccess = accountsWithRestoreAccess
             self.actualIncrementalBackupSizeInMegaBytes = actualIncrementalBackupSizeInMegaBytes
             self.availabilityZone = availabilityZone
@@ -1964,8 +1972,7 @@ public struct AuthorizeSnapshotAccessOutput: Swift.Sendable {
 
     public init(
         snapshot: RedshiftClientTypes.Snapshot? = nil
-    )
-    {
+    ) {
         self.snapshot = snapshot
     }
 }
@@ -1979,8 +1986,7 @@ extension RedshiftClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -1998,8 +2004,7 @@ extension RedshiftClientTypes {
         public init(
             name: Swift.String? = nil,
             supportedPlatforms: [RedshiftClientTypes.SupportedPlatform]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.supportedPlatforms = supportedPlatforms
         }
@@ -2007,9 +2012,9 @@ extension RedshiftClientTypes {
 }
 
 /// The maximum number for a batch delete of snapshots has been reached. The limit is 100.
-public struct BatchDeleteRequestSizeExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BatchDeleteRequestSizeExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2018,14 +2023,13 @@ public struct BatchDeleteRequestSizeExceededFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2043,8 +2047,7 @@ extension RedshiftClientTypes {
         public init(
             snapshotClusterIdentifier: Swift.String? = nil,
             snapshotIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.snapshotClusterIdentifier = snapshotClusterIdentifier
             self.snapshotIdentifier = snapshotIdentifier
         }
@@ -2058,8 +2061,7 @@ public struct BatchDeleteClusterSnapshotsInput: Swift.Sendable {
 
     public init(
         identifiers: [RedshiftClientTypes.DeleteClusterSnapshotMessage]? = nil
-    )
-    {
+    ) {
         self.identifiers = identifiers
     }
 }
@@ -2082,8 +2084,7 @@ extension RedshiftClientTypes {
             failureReason: Swift.String? = nil,
             snapshotClusterIdentifier: Swift.String? = nil,
             snapshotIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.failureCode = failureCode
             self.failureReason = failureReason
             self.snapshotClusterIdentifier = snapshotClusterIdentifier
@@ -2101,17 +2102,16 @@ public struct BatchDeleteClusterSnapshotsOutput: Swift.Sendable {
     public init(
         errors: [RedshiftClientTypes.SnapshotErrorMessage]? = nil,
         resources: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.resources = resources
     }
 }
 
 /// The maximum number for snapshot identifiers has been reached. The limit is 100.
-public struct BatchModifyClusterSnapshotsLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BatchModifyClusterSnapshotsLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2120,22 +2120,21 @@ public struct BatchModifyClusterSnapshotsLimitExceededFault: ClientRuntime.Model
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The retention period specified is either in the past or is not a valid value. The value must be either -1 or an integer between 1 and 3,653.
-public struct InvalidRetentionPeriodFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRetentionPeriodFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2144,14 +2143,13 @@ public struct InvalidRetentionPeriodFault: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2169,8 +2167,7 @@ public struct BatchModifyClusterSnapshotsInput: Swift.Sendable {
         force: Swift.Bool? = nil,
         manualSnapshotRetentionPeriod: Swift.Int? = nil,
         snapshotIdentifierList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.force = force
         self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
         self.snapshotIdentifierList = snapshotIdentifierList
@@ -2186,17 +2183,16 @@ public struct BatchModifyClusterSnapshotsOutput: Swift.Sendable {
     public init(
         errors: [RedshiftClientTypes.SnapshotErrorMessage]? = nil,
         resources: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.resources = resources
     }
 }
 
 /// Could not find the specified S3 bucket.
-public struct BucketNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BucketNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2205,22 +2201,21 @@ public struct BucketNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A resize operation for the specified cluster is not found.
-public struct ResizeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResizeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2229,14 +2224,13 @@ public struct ResizeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2248,8 +2242,7 @@ public struct CancelResizeInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -2306,8 +2299,7 @@ public struct CancelResizeOutput: Swift.Sendable {
         targetNodeType: Swift.String? = nil,
         targetNumberOfNodes: Swift.Int? = nil,
         totalResizeDataInMegaBytes: Swift.Int? = nil
-    )
-    {
+    ) {
         self.avgResizeRateInMegaBytesPerSecond = avgResizeRateInMegaBytesPerSecond
         self.dataTransferProgressPercent = dataTransferProgressPercent
         self.elapsedTimeInSeconds = elapsedTimeInSeconds
@@ -2342,8 +2334,7 @@ extension RedshiftClientTypes {
             nodeRole: Swift.String? = nil,
             privateIPAddress: Swift.String? = nil,
             publicIPAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.nodeRole = nodeRole
             self.privateIPAddress = privateIPAddress
             self.publicIPAddress = publicIPAddress
@@ -2380,8 +2371,7 @@ extension RedshiftClientTypes {
             parameterApplyErrorDescription: Swift.String? = nil,
             parameterApplyStatus: Swift.String? = nil,
             parameterName: Swift.String? = nil
-        )
-        {
+        ) {
             self.parameterApplyErrorDescription = parameterApplyErrorDescription
             self.parameterApplyStatus = parameterApplyStatus
             self.parameterName = parameterName
@@ -2404,8 +2394,7 @@ extension RedshiftClientTypes {
             clusterParameterStatusList: [RedshiftClientTypes.ClusterParameterStatus]? = nil,
             parameterApplyStatus: Swift.String? = nil,
             parameterGroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterParameterStatusList = clusterParameterStatusList
             self.parameterApplyStatus = parameterApplyStatus
             self.parameterGroupName = parameterGroupName
@@ -2425,8 +2414,7 @@ extension RedshiftClientTypes {
         public init(
             clusterSecurityGroupName: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterSecurityGroupName = clusterSecurityGroupName
             self.status = status
         }
@@ -2451,8 +2439,7 @@ extension RedshiftClientTypes {
             manualSnapshotRetentionPeriod: Swift.Int? = nil,
             retentionPeriod: Swift.Int? = nil,
             snapshotCopyGrantName: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationRegion = destinationRegion
             self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
             self.retentionPeriod = retentionPeriod
@@ -2485,8 +2472,7 @@ extension RedshiftClientTypes {
             estimatedTimeToCompletionInSeconds: Swift.Int? = nil,
             status: Swift.String? = nil,
             totalDataInMegaBytes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.currentRateInMegaBytesPerSecond = currentRateInMegaBytesPerSecond
             self.dataTransferredInMegaBytes = dataTransferredInMegaBytes
             self.elapsedTimeInSeconds = elapsedTimeInSeconds
@@ -2512,8 +2498,7 @@ extension RedshiftClientTypes {
             deferMaintenanceEndTime: Foundation.Date? = nil,
             deferMaintenanceIdentifier: Swift.String? = nil,
             deferMaintenanceStartTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.deferMaintenanceEndTime = deferMaintenanceEndTime
             self.deferMaintenanceIdentifier = deferMaintenanceIdentifier
             self.deferMaintenanceStartTime = deferMaintenanceStartTime
@@ -2533,8 +2518,7 @@ extension RedshiftClientTypes {
         public init(
             elasticIp: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.elasticIp = elasticIp
             self.status = status
         }
@@ -2562,8 +2546,7 @@ extension RedshiftClientTypes {
             networkInterfaceId: Swift.String? = nil,
             privateIpAddress: Swift.String? = nil,
             subnetId: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZone = availabilityZone
             self.ipv6Address = ipv6Address
             self.networkInterfaceId = networkInterfaceId
@@ -2588,8 +2571,7 @@ extension RedshiftClientTypes {
             networkInterfaces: [RedshiftClientTypes.NetworkInterface]? = nil,
             vpcEndpointId: Swift.String? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.networkInterfaces = networkInterfaces
             self.vpcEndpointId = vpcEndpointId
             self.vpcId = vpcId
@@ -2612,8 +2594,7 @@ extension RedshiftClientTypes {
             address: Swift.String? = nil,
             port: Swift.Int? = nil,
             vpcEndpoints: [RedshiftClientTypes.VpcEndpoint]? = nil
-        )
-        {
+        ) {
             self.address = address
             self.port = port
             self.vpcEndpoints = vpcEndpoints
@@ -2636,8 +2617,7 @@ extension RedshiftClientTypes {
             hsmClientCertificateIdentifier: Swift.String? = nil,
             hsmConfigurationIdentifier: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
             self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
             self.status = status
@@ -2663,10 +2643,55 @@ extension RedshiftClientTypes {
         public init(
             applyStatus: Swift.String? = nil,
             iamRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.applyStatus = applyStatus
             self.iamRoleArn = iamRoleArn
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// Describes the status of system table publishing to S3 Tables for a cluster.
+    public struct S3TablePublishStatus: Swift.Sendable {
+        /// true if the cluster is enrolled in all current and future system tables rather than an explicit subset.
+        public var enabledAll: Swift.Bool?
+        /// A map whose keys are the names of the published system tables and whose values are the time each table last received data. Use this to judge data freshness.
+        public var lastIngestionTimes: [Swift.String: Swift.String]?
+        /// The scope of system table publishing in effect. Possible values are cluster and account.
+        public var s3TableGranularity: Swift.String?
+        /// The namespace in the S3 table bucket that holds the published tables.
+        public var s3TableNamespace: Swift.String?
+        /// The system tables currently being published.
+        public var s3Tables: [Swift.String]?
+
+        public init(
+            enabledAll: Swift.Bool? = nil,
+            lastIngestionTimes: [Swift.String: Swift.String]? = nil,
+            s3TableGranularity: Swift.String? = nil,
+            s3TableNamespace: Swift.String? = nil,
+            s3Tables: [Swift.String]? = nil
+        ) {
+            self.enabledAll = enabledAll
+            self.lastIngestionTimes = lastIngestionTimes
+            self.s3TableGranularity = s3TableGranularity
+            self.s3TableNamespace = s3TableNamespace
+            self.s3Tables = s3Tables
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// Describes the system table publishing status for a cluster.
+    public struct LoggingPublishStatus: Swift.Sendable {
+        /// The status of system table publishing to S3 Tables.
+        public var s3Tables: RedshiftClientTypes.S3TablePublishStatus?
+
+        public init(
+            s3Tables: RedshiftClientTypes.S3TablePublishStatus? = nil
+        ) {
+            self.s3Tables = s3Tables
         }
     }
 }
@@ -2683,8 +2708,7 @@ extension RedshiftClientTypes {
         public init(
             availabilityZone: Swift.String? = nil,
             clusterNodes: [RedshiftClientTypes.ClusterNode]? = nil
-        )
-        {
+        ) {
             self.availabilityZone = availabilityZone
             self.clusterNodes = clusterNodes
         }
@@ -2730,8 +2754,7 @@ extension RedshiftClientTypes {
             nodeType: Swift.String? = nil,
             numberOfNodes: Swift.Int? = nil,
             publiclyAccessible: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.automatedSnapshotRetentionPeriod = automatedSnapshotRetentionPeriod
             self.clusterIdentifier = clusterIdentifier
             self.clusterType = clusterType
@@ -2826,8 +2849,7 @@ extension RedshiftClientTypes {
             targetReservedNodeCount: Swift.Int? = nil,
             targetReservedNodeOfferingId: Swift.String? = nil,
             targetReservedNodeType: Swift.String? = nil
-        )
-        {
+        ) {
             self.requestTime = requestTime
             self.reservedNodeExchangeRequestId = reservedNodeExchangeRequestId
             self.sourceReservedNodeCount = sourceReservedNodeCount
@@ -2853,8 +2875,7 @@ extension RedshiftClientTypes {
         public init(
             allowCancelResize: Swift.Bool? = nil,
             resizeType: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowCancelResize = allowCancelResize
             self.resizeType = resizeType
         }
@@ -2885,8 +2906,7 @@ extension RedshiftClientTypes {
             progressInMegaBytes: Swift.Int? = nil,
             snapshotSizeInMegaBytes: Swift.Int? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.currentRestoreRateInMegaBytesPerSecond = currentRestoreRateInMegaBytesPerSecond
             self.elapsedTimeInSeconds = elapsedTimeInSeconds
             self.estimatedTimeToCompletionInSeconds = estimatedTimeToCompletionInSeconds
@@ -2909,8 +2929,7 @@ extension RedshiftClientTypes {
         public init(
             status: Swift.String? = nil,
             vpcSecurityGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.vpcSecurityGroupId = vpcSecurityGroupId
         }
@@ -2931,6 +2950,8 @@ extension RedshiftClientTypes {
         public var availabilityZone: Swift.String?
         /// Describes the status of the Availability Zone relocation operation.
         public var availabilityZoneRelocationStatus: Swift.String?
+        /// The Amazon Resource Name (ARN) of the Glue data catalog associated with the cluster enabled with Amazon Redshift federated permissions.
+        public var catalogArn: Swift.String?
         /// The availability status of the cluster for queries. Possible values are the following:
         ///
         /// * Available - The cluster is available for queries.
@@ -3039,6 +3060,8 @@ extension RedshiftClientTypes {
         ///
         /// * Pending - The next snapshot is pending to be taken.
         public var expectedNextSnapshotScheduleTimeStatus: Swift.String?
+        /// A boolean value that, if true, indicates that the cluster allocates additional compute resources to run automatic optimization operations. Default: false
+        public var extraComputeForAutomaticOptimization: Swift.String?
         /// A value that reports whether the Amazon Redshift cluster has finished applying any hardware security module (HSM) settings changes specified in a modify cluster command. Values: active, applying
         public var hsmStatus: RedshiftClientTypes.HsmStatus?
         /// A list of Identity and Access Management (IAM) roles that can be used by the cluster to access other Amazon Web Services services.
@@ -3047,6 +3070,10 @@ extension RedshiftClientTypes {
         public var ipAddressType: Swift.String?
         /// The Key Management Service (KMS) key ID of the encryption key used to encrypt data in the cluster.
         public var kmsKeyId: Swift.String?
+        /// The status of the lakehouse registration for the cluster. Indicates whether the cluster is successfully registered with Amazon Redshift federated permissions.
+        public var lakehouseRegistrationStatus: Swift.String?
+        /// The status of system table publishing for the cluster. This field is present only when system table publishing is configured.
+        public var loggingPublishStatus: RedshiftClientTypes.LoggingPublishStatus?
         /// The name of the maintenance track for the cluster.
         public var maintenanceTrackName: Swift.String?
         /// The default number of days to retain a manual snapshot. If the value is -1, the snapshot is retained indefinitely. This setting doesn't change the retention period of existing snapshots. The value must be either -1 or an integer between 1 and 3,653.
@@ -3075,7 +3102,7 @@ extension RedshiftClientTypes {
         public var pendingModifiedValues: RedshiftClientTypes.PendingModifiedValues?
         /// The weekly time range, in Universal Coordinated Time (UTC), during which system maintenance can occur.
         public var preferredMaintenanceWindow: Swift.String?
-        /// A boolean value that, if true, indicates that the cluster can be accessed from a public network.
+        /// A boolean value that, if true, indicates that the cluster can be accessed from a public network. Default: false
         public var publiclyAccessible: Swift.Bool?
         /// The status of the reserved-node exchange request. Statuses include in-progress and requested.
         public var reservedNodeExchangeStatus: RedshiftClientTypes.ReservedNodeExchangeStatus?
@@ -3106,6 +3133,7 @@ extension RedshiftClientTypes {
             automatedSnapshotRetentionPeriod: Swift.Int? = nil,
             availabilityZone: Swift.String? = nil,
             availabilityZoneRelocationStatus: Swift.String? = nil,
+            catalogArn: Swift.String? = nil,
             clusterAvailabilityStatus: Swift.String? = nil,
             clusterCreateTime: Foundation.Date? = nil,
             clusterIdentifier: Swift.String? = nil,
@@ -3133,10 +3161,13 @@ extension RedshiftClientTypes {
             enhancedVpcRouting: Swift.Bool? = nil,
             expectedNextSnapshotScheduleTime: Foundation.Date? = nil,
             expectedNextSnapshotScheduleTimeStatus: Swift.String? = nil,
+            extraComputeForAutomaticOptimization: Swift.String? = nil,
             hsmStatus: RedshiftClientTypes.HsmStatus? = nil,
             iamRoles: [RedshiftClientTypes.ClusterIamRole]? = nil,
             ipAddressType: Swift.String? = nil,
             kmsKeyId: Swift.String? = nil,
+            lakehouseRegistrationStatus: Swift.String? = nil,
+            loggingPublishStatus: RedshiftClientTypes.LoggingPublishStatus? = nil,
             maintenanceTrackName: Swift.String? = nil,
             manualSnapshotRetentionPeriod: Swift.Int? = nil,
             masterPasswordSecretArn: Swift.String? = nil,
@@ -3161,13 +3192,13 @@ extension RedshiftClientTypes {
             totalStorageCapacityInMegaBytes: Swift.Int? = nil,
             vpcId: Swift.String? = nil,
             vpcSecurityGroups: [RedshiftClientTypes.VpcSecurityGroupMembership]? = nil
-        )
-        {
+        ) {
             self.allowVersionUpgrade = allowVersionUpgrade
             self.aquaConfiguration = aquaConfiguration
             self.automatedSnapshotRetentionPeriod = automatedSnapshotRetentionPeriod
             self.availabilityZone = availabilityZone
             self.availabilityZoneRelocationStatus = availabilityZoneRelocationStatus
+            self.catalogArn = catalogArn
             self.clusterAvailabilityStatus = clusterAvailabilityStatus
             self.clusterCreateTime = clusterCreateTime
             self.clusterIdentifier = clusterIdentifier
@@ -3195,10 +3226,13 @@ extension RedshiftClientTypes {
             self.enhancedVpcRouting = enhancedVpcRouting
             self.expectedNextSnapshotScheduleTime = expectedNextSnapshotScheduleTime
             self.expectedNextSnapshotScheduleTimeStatus = expectedNextSnapshotScheduleTimeStatus
+            self.extraComputeForAutomaticOptimization = extraComputeForAutomaticOptimization
             self.hsmStatus = hsmStatus
             self.iamRoles = iamRoles
             self.ipAddressType = ipAddressType
             self.kmsKeyId = kmsKeyId
+            self.lakehouseRegistrationStatus = lakehouseRegistrationStatus
+            self.loggingPublishStatus = loggingPublishStatus
             self.maintenanceTrackName = maintenanceTrackName
             self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
             self.masterPasswordSecretArn = masterPasswordSecretArn
@@ -3228,9 +3262,9 @@ extension RedshiftClientTypes {
 }
 
 /// The account already has a cluster with the given identifier.
-public struct ClusterAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3239,14 +3273,13 @@ public struct ClusterAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3266,8 +3299,7 @@ extension RedshiftClientTypes {
             databaseRevision: Swift.String? = nil,
             databaseRevisionReleaseDate: Foundation.Date? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.databaseRevision = databaseRevision
             self.databaseRevisionReleaseDate = databaseRevisionReleaseDate
             self.description = description
@@ -3293,8 +3325,7 @@ extension RedshiftClientTypes {
             currentDatabaseRevision: Swift.String? = nil,
             databaseRevisionReleaseDate: Foundation.Date? = nil,
             revisionTargets: [RedshiftClientTypes.RevisionTarget]? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
             self.currentDatabaseRevision = currentDatabaseRevision
             self.databaseRevisionReleaseDate = databaseRevisionReleaseDate
@@ -3304,9 +3335,9 @@ extension RedshiftClientTypes {
 }
 
 /// Cluster is already on the latest database revision.
-public struct ClusterOnLatestRevisionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterOnLatestRevisionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3315,14 +3346,13 @@ public struct ClusterOnLatestRevisionFault: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3345,8 +3375,7 @@ extension RedshiftClientTypes {
             parameterGroupFamily: Swift.String? = nil,
             parameterGroupName: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.parameterGroupFamily = parameterGroupFamily
             self.parameterGroupName = parameterGroupName
@@ -3356,9 +3385,9 @@ extension RedshiftClientTypes {
 }
 
 /// A cluster parameter group with the same name already exists.
-public struct ClusterParameterGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterParameterGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3367,14 +3396,13 @@ public struct ClusterParameterGroupAlreadyExistsFault: ClientRuntime.ModeledErro
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3441,8 +3469,7 @@ extension RedshiftClientTypes {
             parameterName: Swift.String? = nil,
             parameterValue: Swift.String? = nil,
             source: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowedValues = allowedValues
             self.applyType = applyType
             self.dataType = dataType
@@ -3457,9 +3484,9 @@ extension RedshiftClientTypes {
 }
 
 /// The parameter group name does not refer to an existing parameter group.
-public struct ClusterParameterGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterParameterGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3468,22 +3495,21 @@ public struct ClusterParameterGroupNotFoundFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would result in the user exceeding the allowed number of cluster parameter groups. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct ClusterParameterGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterParameterGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3492,22 +3518,21 @@ public struct ClusterParameterGroupQuotaExceededFault: ClientRuntime.ModeledErro
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would exceed the allowed number of cluster instances for this account. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct ClusterQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3516,22 +3541,21 @@ public struct ClusterQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A cluster security group with the same name already exists.
-public struct ClusterSecurityGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSecurityGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3540,22 +3564,21 @@ public struct ClusterSecurityGroupAlreadyExistsFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would result in the user exceeding the allowed number of cluster security groups. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct ClusterSecurityGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSecurityGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3564,22 +3587,21 @@ public struct ClusterSecurityGroupQuotaExceededFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The value specified as a snapshot identifier is already used by an existing snapshot.
-public struct ClusterSnapshotAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSnapshotAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3588,22 +3610,21 @@ public struct ClusterSnapshotAlreadyExistsFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would result in the user exceeding the allowed number of cluster snapshots.
-public struct ClusterSnapshotQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSnapshotQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3612,14 +3633,13 @@ public struct ClusterSnapshotQuotaExceededFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3639,8 +3659,7 @@ extension RedshiftClientTypes {
             subnetAvailabilityZone: RedshiftClientTypes.AvailabilityZone? = nil,
             subnetIdentifier: Swift.String? = nil,
             subnetStatus: Swift.String? = nil
-        )
-        {
+        ) {
             self.subnetAvailabilityZone = subnetAvailabilityZone
             self.subnetIdentifier = subnetIdentifier
             self.subnetStatus = subnetStatus
@@ -3675,8 +3694,7 @@ extension RedshiftClientTypes {
             supportedClusterIpAddressTypes: [Swift.String]? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterSubnetGroupName = clusterSubnetGroupName
             self.description = description
             self.subnetGroupStatus = subnetGroupStatus
@@ -3689,9 +3707,9 @@ extension RedshiftClientTypes {
 }
 
 /// A ClusterSubnetGroupName is already used by an existing cluster subnet group.
-public struct ClusterSubnetGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSubnetGroupAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3700,22 +3718,21 @@ public struct ClusterSubnetGroupAlreadyExistsFault: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The cluster subnet group name does not refer to an existing cluster subnet group.
-public struct ClusterSubnetGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSubnetGroupNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3724,22 +3741,21 @@ public struct ClusterSubnetGroupNotFoundFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would result in user exceeding the allowed number of cluster subnet groups. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct ClusterSubnetGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSubnetGroupQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3748,22 +3764,21 @@ public struct ClusterSubnetGroupQuotaExceededFault: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would result in user exceeding the allowed number of subnets in a cluster subnet groups. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct ClusterSubnetQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClusterSubnetQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3772,14 +3787,13 @@ public struct ClusterSubnetQuotaExceededFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3799,8 +3813,7 @@ extension RedshiftClientTypes {
             clusterParameterGroupFamily: Swift.String? = nil,
             clusterVersion: Swift.String? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterParameterGroupFamily = clusterParameterGroupFamily
             self.clusterVersion = clusterVersion
             self.description = description
@@ -3809,9 +3822,9 @@ extension RedshiftClientTypes {
 }
 
 /// There is a conflict while updating the resource policy.
-public struct ConflictPolicyUpdateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictPolicyUpdateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3820,15 +3833,59 @@ public struct ConflictPolicyUpdateFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension RedshiftClientTypes {
+
+    public enum ServiceAuthorization: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceAuthorization] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "Disabled"
+            case .enabled: return "Enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// A structure that defines the Amazon Redshift connect service integration scope.
+    public struct Connect: Swift.Sendable {
+        /// Determines whether the Amazon Redshift connect integration is enabled or disabled for the application.
+        /// This member is required.
+        public var authorization: RedshiftClientTypes.ServiceAuthorization?
+
+        public init(
+            authorization: RedshiftClientTypes.ServiceAuthorization? = nil
+        ) {
+            self.authorization = authorization
+        }
     }
 }
 
@@ -3864,8 +3921,7 @@ public struct CopyClusterSnapshotInput: Swift.Sendable {
         sourceSnapshotClusterIdentifier: Swift.String? = nil,
         sourceSnapshotIdentifier: Swift.String? = nil,
         targetSnapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
         self.sourceSnapshotClusterIdentifier = sourceSnapshotClusterIdentifier
         self.sourceSnapshotIdentifier = sourceSnapshotIdentifier
@@ -3879,16 +3935,15 @@ public struct CopyClusterSnapshotOutput: Swift.Sendable {
 
     public init(
         snapshot: RedshiftClientTypes.Snapshot? = nil
-    )
-    {
+    ) {
         self.snapshot = snapshot
     }
 }
 
 /// Cross-region snapshot copy was temporarily disabled. Try your request again.
-public struct CopyToRegionDisabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CopyToRegionDisabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3897,22 +3952,21 @@ public struct CopyToRegionDisabledFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The authentication profile request is not valid. The profile name can't be null or empty. The authentication profile API operation must be available in the Amazon Web Services Region.
-public struct InvalidAuthenticationProfileRequestFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidAuthenticationProfileRequestFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3921,14 +3975,13 @@ public struct InvalidAuthenticationProfileRequestFault: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3944,8 +3997,7 @@ public struct CreateAuthenticationProfileInput: Swift.Sendable {
     public init(
         authenticationProfileContent: Swift.String? = nil,
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileContent = authenticationProfileContent
         self.authenticationProfileName = authenticationProfileName
     }
@@ -3960,17 +4012,39 @@ public struct CreateAuthenticationProfileOutput: Swift.Sendable {
     public init(
         authenticationProfileContent: Swift.String? = nil,
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileContent = authenticationProfileContent
         self.authenticationProfileName = authenticationProfileName
     }
 }
 
-/// There is no Amazon Redshift HSM client certificate with the specified identifier.
-public struct HsmClientCertificateNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// A dependent service denied access for the integration.
+public struct DependentServiceAccessDeniedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DependentServiceAccessDenied" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// There is no Amazon Redshift HSM client certificate with the specified identifier.
+public struct HsmClientCertificateNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3979,22 +4053,21 @@ public struct HsmClientCertificateNotFoundFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There is no Amazon Redshift HSM configuration with the specified identifier.
-public struct HsmConfigurationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HsmConfigurationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4003,22 +4076,21 @@ public struct HsmConfigurationNotFoundFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The number of nodes specified exceeds the allotted capacity of the cluster.
-public struct InsufficientClusterCapacityFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InsufficientClusterCapacityFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4027,22 +4099,21 @@ public struct InsufficientClusterCapacityFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The cluster subnet group cannot be deleted because it is in use.
-public struct InvalidClusterSubnetGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterSubnetGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4051,22 +4122,21 @@ public struct InvalidClusterSubnetGroupStateFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The provided cluster track name is not valid.
-public struct InvalidClusterTrackFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterTrackFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4075,22 +4145,21 @@ public struct InvalidClusterTrackFault: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The Elastic IP (EIP) is invalid or cannot be found.
-public struct InvalidElasticIpFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidElasticIpFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4099,22 +4168,21 @@ public struct InvalidElasticIpFault: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested subnet is not valid, or not all of the subnets are in the same VPC.
-public struct InvalidSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4123,22 +4191,21 @@ public struct InvalidSubnet: ClientRuntime.ModeledError, AWSClientRuntime.AWSSer
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The tag is invalid.
-public struct InvalidTagFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTagFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4147,22 +4214,21 @@ public struct InvalidTagFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The cluster subnet group does not cover all Availability Zones.
-public struct InvalidVPCNetworkStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidVPCNetworkStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4171,22 +4237,21 @@ public struct InvalidVPCNetworkStateFault: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There are no subnets in your VPC with associated IPv6 CIDR blocks. To use dual-stack mode, associate an IPv6 CIDR block with each subnet in your VPC.
-public struct Ipv6CidrBlockNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct Ipv6CidrBlockNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4195,22 +4260,21 @@ public struct Ipv6CidrBlockNotFoundFault: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation would exceed the number of nodes allowed for a cluster.
-public struct NumberOfNodesPerClusterLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NumberOfNodesPerClusterLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4219,22 +4283,21 @@ public struct NumberOfNodesPerClusterLimitExceededFault: ClientRuntime.ModeledEr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation would exceed the number of nodes allotted to the account. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct NumberOfNodesQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NumberOfNodesQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4243,22 +4306,21 @@ public struct NumberOfNodesQuotaExceededFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The application you attempted to find doesn't exist.
-public struct RedshiftIdcApplicationNotExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RedshiftIdcApplicationNotExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4267,22 +4329,21 @@ public struct RedshiftIdcApplicationNotExistsFault: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// We could not find the specified snapshot schedule.
-public struct SnapshotScheduleNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotScheduleNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4291,22 +4352,21 @@ public struct SnapshotScheduleNotFoundFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded the number of tags allowed.
-public struct TagLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TagLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4315,22 +4375,21 @@ public struct TagLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Your account is not authorized to perform the requested operation.
-public struct UnauthorizedOperation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedOperation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4339,14 +4398,13 @@ public struct UnauthorizedOperation: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4359,12 +4417,21 @@ public struct CreateClusterInput: Swift.Sendable {
     public var allowVersionUpgrade: Swift.Bool?
     /// This parameter is retired. It does not set the AQUA configuration status. Amazon Redshift automatically determines whether to use AQUA (Advanced Query Accelerator).
     public var aquaConfigurationStatus: RedshiftClientTypes.AquaConfigurationStatus?
-    /// The number of days that automated snapshots are retained. If the value is 0, automated snapshots are disabled. Even if automated snapshots are disabled, you can still create manual snapshots when you want with [CreateClusterSnapshot]. You can't disable automated snapshots for RA3 node types. Set the automated retention period from 1-35 days. Default: 1 Constraints: Must be a value from 0 to 35.
+    /// The number of days that automated snapshots are retained. If the value is 0, automated snapshots are disabled. Even if automated snapshots are disabled, you can still create manual snapshots when you want with [CreateClusterSnapshot]. You can't disable automated snapshots for RG or RA3 node types. Set the automated retention period from 1-35 days. Default: 1 Constraints: Must be a value from 0 to 35.
     public var automatedSnapshotRetentionPeriod: Swift.Int?
     /// The EC2 Availability Zone (AZ) in which you want Amazon Redshift to provision the cluster. For example, if you have several EC2 instances running in a specific Availability Zone, then you might want the cluster to be provisioned in the same zone in order to decrease network latency. Default: A random, system-chosen Availability Zone in the region that is specified by the endpoint. Example: us-east-2d Constraint: The specified Availability Zone must be in the same region as the current endpoint.
     public var availabilityZone: Swift.String?
     /// The option to enable relocation for an Amazon Redshift cluster between Availability Zones after the cluster is created.
     public var availabilityZoneRelocation: Swift.Bool?
+    /// The name of the Glue data catalog that will be associated with the cluster enabled with Amazon Redshift federated permissions. Constraints:
+    ///
+    /// * Must contain at least one lowercase letter.
+    ///
+    /// * Can only contain lowercase letters (a-z), numbers (0-9), underscores (_), and hyphens (-).
+    ///
+    ///
+    /// Pattern: ^[a-z0-9_-]*[a-z]+[a-z0-9_-]*$ Example: my-catalog_01
+    public var catalogName: Swift.String?
     /// A unique identifier for the cluster. You use this identifier to refer to the cluster for any subsequent cluster operations such as deleting or modifying. The identifier also appears in the Amazon Redshift console. Constraints:
     ///
     /// * Must contain from 1 to 63 alphanumeric characters or hyphens.
@@ -4416,10 +4483,12 @@ public struct CreateClusterInput: Swift.Sendable {
     public var defaultIamRoleArn: Swift.String?
     /// The Elastic IP (EIP) address for the cluster. Constraints: The cluster must be provisioned in EC2-VPC and publicly-accessible through an Internet gateway. Don't specify the Elastic IP address for a publicly accessible cluster with availability zone relocation turned on. For more information about provisioning clusters in EC2-VPC, go to [Supported Platforms to Launch Your Cluster](https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html#cluster-platforms) in the Amazon Redshift Cluster Management Guide.
     public var elasticIp: Swift.String?
-    /// If true, the data in the cluster is encrypted at rest. Default: false
+    /// If true, the data in the cluster is encrypted at rest. If you set the value on this parameter to false, the request will fail. Default: true
     public var encrypted: Swift.Bool?
     /// An option that specifies whether to create the cluster with enhanced VPC routing enabled. To create a cluster that uses enhanced VPC routing, the cluster must be in a VPC. For more information, see [Enhanced VPC Routing](https://docs.aws.amazon.com/redshift/latest/mgmt/enhanced-vpc-routing.html) in the Amazon Redshift Cluster Management Guide. If this option is true, enhanced VPC routing is enabled. Default: false
     public var enhancedVpcRouting: Swift.Bool?
+    /// If true, allocates additional compute resources for running automatic optimization operations. Default: false
+    public var extraComputeForAutomaticOptimization: Swift.Bool?
     /// Specifies the name of the HSM client certificate the Amazon Redshift cluster uses to retrieve the data encryption keys stored in an HSM.
     public var hsmClientCertificateIdentifier: Swift.String?
     /// Specifies the name of the HSM configuration that contains the information the Amazon Redshift cluster can use to retrieve and store keys in an HSM.
@@ -4467,20 +4536,20 @@ public struct CreateClusterInput: Swift.Sendable {
     public var masterUsername: Swift.String?
     /// If true, Amazon Redshift will deploy the cluster in two Availability Zones (AZ).
     public var multiAZ: Swift.Bool?
-    /// The node type to be provisioned for the cluster. For information about node types, go to [ Working with Clusters](https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html#how-many-nodes) in the Amazon Redshift Cluster Management Guide. Valid Values: dc2.large | dc2.8xlarge | ra3.large | ra3.xlplus | ra3.4xlarge | ra3.16xlarge
+    /// The node type to be provisioned for the cluster. For information about node types, go to [ Working with Clusters](https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html#how-many-nodes) in the Amazon Redshift Cluster Management Guide. Valid Values: dc2.large | dc2.8xlarge | rg.large | rg.xlarge | rg.4xlarge | rg.12xlarge | ra3.large | ra3.xlplus | ra3.4xlarge | ra3.16xlarge
     /// This member is required.
     public var nodeType: Swift.String?
     /// The number of compute nodes in the cluster. This parameter is required when the ClusterType parameter is specified as multi-node. For information about determining how many nodes you need, go to [ Working with Clusters](https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html#how-many-nodes) in the Amazon Redshift Cluster Management Guide. If you don't specify this parameter, you get a single-node cluster. When requesting a multi-node cluster, you must specify the number of nodes that you want in the cluster. Default: 1 Constraints: Value must be at least 1 and no more than 100.
     public var numberOfNodes: Swift.Int?
     /// The port number on which the cluster accepts incoming connections. The cluster is accessible only via the JDBC and ODBC connection strings. Part of the connection string requires the port on which the cluster will listen for incoming connections. Default: 5439 Valid Values:
     ///
-    /// * For clusters with ra3 nodes - Select a port within the ranges 5431-5455 or 8191-8215. (If you have an existing cluster with ra3 nodes, it isn't required that you change the port to these ranges.)
+    /// * For clusters with RG or RA3 nodes - Select a port within the ranges 5431-5455 or 8191-8215. (If you have an existing cluster with RG or RA3 nodes, it isn't required that you change the port to these ranges.)
     ///
     /// * For clusters with dc2 nodes - Select a port within the range 1150-65535.
     public var port: Swift.Int?
     /// The weekly time range (in UTC) during which automated cluster maintenance can occur. Format: ddd:hh24:mi-ddd:hh24:mi Default: A 30-minute window selected at random from an 8-hour block of time per region, occurring on a random day of the week. For more information about the time blocks for each region, see [Maintenance Windows](https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html#rs-maintenance-windows) in Amazon Redshift Cluster Management Guide. Valid Days: Mon | Tue | Wed | Thu | Fri | Sat | Sun Constraints: Minimum 30-minute window.
     public var preferredMaintenanceWindow: Swift.String?
-    /// If true, the cluster can be accessed from a public network.
+    /// If true, the cluster can be accessed from a public network. Default: false
     public var publiclyAccessible: Swift.Bool?
     /// The Amazon resource name (ARN) of the Amazon Redshift IAM Identity Center application.
     public var redshiftIdcApplicationArn: Swift.String?
@@ -4498,6 +4567,7 @@ public struct CreateClusterInput: Swift.Sendable {
         automatedSnapshotRetentionPeriod: Swift.Int? = nil,
         availabilityZone: Swift.String? = nil,
         availabilityZoneRelocation: Swift.Bool? = nil,
+        catalogName: Swift.String? = nil,
         clusterIdentifier: Swift.String? = nil,
         clusterParameterGroupName: Swift.String? = nil,
         clusterSecurityGroups: [Swift.String]? = nil,
@@ -4509,6 +4579,7 @@ public struct CreateClusterInput: Swift.Sendable {
         elasticIp: Swift.String? = nil,
         encrypted: Swift.Bool? = nil,
         enhancedVpcRouting: Swift.Bool? = nil,
+        extraComputeForAutomaticOptimization: Swift.Bool? = nil,
         hsmClientCertificateIdentifier: Swift.String? = nil,
         hsmConfigurationIdentifier: Swift.String? = nil,
         iamRoles: [Swift.String]? = nil,
@@ -4531,14 +4602,14 @@ public struct CreateClusterInput: Swift.Sendable {
         snapshotScheduleIdentifier: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil,
         vpcSecurityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.additionalInfo = additionalInfo
         self.allowVersionUpgrade = allowVersionUpgrade
         self.aquaConfigurationStatus = aquaConfigurationStatus
         self.automatedSnapshotRetentionPeriod = automatedSnapshotRetentionPeriod
         self.availabilityZone = availabilityZone
         self.availabilityZoneRelocation = availabilityZoneRelocation
+        self.catalogName = catalogName
         self.clusterIdentifier = clusterIdentifier
         self.clusterParameterGroupName = clusterParameterGroupName
         self.clusterSecurityGroups = clusterSecurityGroups
@@ -4550,6 +4621,7 @@ public struct CreateClusterInput: Swift.Sendable {
         self.elasticIp = elasticIp
         self.encrypted = encrypted
         self.enhancedVpcRouting = enhancedVpcRouting
+        self.extraComputeForAutomaticOptimization = extraComputeForAutomaticOptimization
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
         self.iamRoles = iamRoles
@@ -4577,7 +4649,7 @@ public struct CreateClusterInput: Swift.Sendable {
 
 extension CreateClusterInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateClusterInput(additionalInfo: \(Swift.String(describing: additionalInfo)), allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), aquaConfigurationStatus: \(Swift.String(describing: aquaConfigurationStatus)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterSubnetGroupName: \(Swift.String(describing: clusterSubnetGroupName)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), dbName: \(Swift.String(describing: dbName)), defaultIamRoleArn: \(Swift.String(describing: defaultIamRoleArn)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), iamRoles: \(Swift.String(describing: iamRoles)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), loadSampleData: \(Swift.String(describing: loadSampleData)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), masterUsername: \(Swift.String(describing: masterUsername)), multiAZ: \(Swift.String(describing: multiAZ)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), redshiftIdcApplicationArn: \(Swift.String(describing: redshiftIdcApplicationArn)), snapshotScheduleIdentifier: \(Swift.String(describing: snapshotScheduleIdentifier)), tags: \(Swift.String(describing: tags)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
+        "CreateClusterInput(additionalInfo: \(Swift.String(describing: additionalInfo)), allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), aquaConfigurationStatus: \(Swift.String(describing: aquaConfigurationStatus)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), catalogName: \(Swift.String(describing: catalogName)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterSubnetGroupName: \(Swift.String(describing: clusterSubnetGroupName)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), dbName: \(Swift.String(describing: dbName)), defaultIamRoleArn: \(Swift.String(describing: defaultIamRoleArn)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), extraComputeForAutomaticOptimization: \(Swift.String(describing: extraComputeForAutomaticOptimization)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), iamRoles: \(Swift.String(describing: iamRoles)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), loadSampleData: \(Swift.String(describing: loadSampleData)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), masterUsername: \(Swift.String(describing: masterUsername)), multiAZ: \(Swift.String(describing: multiAZ)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), redshiftIdcApplicationArn: \(Swift.String(describing: redshiftIdcApplicationArn)), snapshotScheduleIdentifier: \(Swift.String(describing: snapshotScheduleIdentifier)), tags: \(Swift.String(describing: tags)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateClusterOutput: Swift.Sendable {
@@ -4586,8 +4658,7 @@ public struct CreateClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -4622,8 +4693,7 @@ public struct CreateClusterParameterGroupInput: Swift.Sendable {
         parameterGroupFamily: Swift.String? = nil,
         parameterGroupName: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.parameterGroupFamily = parameterGroupFamily
         self.parameterGroupName = parameterGroupName
@@ -4637,8 +4707,7 @@ public struct CreateClusterParameterGroupOutput: Swift.Sendable {
 
     public init(
         clusterParameterGroup: RedshiftClientTypes.ClusterParameterGroup? = nil
-    )
-    {
+    ) {
         self.clusterParameterGroup = clusterParameterGroup
     }
 }
@@ -4667,8 +4736,7 @@ public struct CreateClusterSecurityGroupInput: Swift.Sendable {
         clusterSecurityGroupName: Swift.String? = nil,
         description: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroupName = clusterSecurityGroupName
         self.description = description
         self.tags = tags
@@ -4681,8 +4749,7 @@ public struct CreateClusterSecurityGroupOutput: Swift.Sendable {
 
     public init(
         clusterSecurityGroup: RedshiftClientTypes.ClusterSecurityGroup? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroup = clusterSecurityGroup
     }
 }
@@ -4716,8 +4783,7 @@ public struct CreateClusterSnapshotInput: Swift.Sendable {
         manualSnapshotRetentionPeriod: Swift.Int? = nil,
         snapshotIdentifier: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
         self.snapshotIdentifier = snapshotIdentifier
@@ -4731,8 +4797,7 @@ public struct CreateClusterSnapshotOutput: Swift.Sendable {
 
     public init(
         snapshot: RedshiftClientTypes.Snapshot? = nil
-    )
-    {
+    ) {
         self.snapshot = snapshot
     }
 }
@@ -4765,8 +4830,7 @@ public struct CreateClusterSubnetGroupInput: Swift.Sendable {
         description: Swift.String? = nil,
         subnetIds: [Swift.String]? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroupName = clusterSubnetGroupName
         self.description = description
         self.subnetIds = subnetIds
@@ -4780,16 +4844,15 @@ public struct CreateClusterSubnetGroupOutput: Swift.Sendable {
 
     public init(
         clusterSubnetGroup: RedshiftClientTypes.ClusterSubnetGroup? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroup = clusterSubnetGroup
     }
 }
 
 /// An error occurred when an attempt was made to change the custom domain association.
-public struct CustomCnameAssociationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CustomCnameAssociationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4798,14 +4861,13 @@ public struct CustomCnameAssociationFault: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4825,8 +4887,7 @@ public struct CreateCustomDomainAssociationInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         customDomainCertificateArn: Swift.String? = nil,
         customDomainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.customDomainCertificateArn = customDomainCertificateArn
         self.customDomainName = customDomainName
@@ -4848,8 +4909,7 @@ public struct CreateCustomDomainAssociationOutput: Swift.Sendable {
         customDomainCertExpiryTime: Swift.String? = nil,
         customDomainCertificateArn: Swift.String? = nil,
         customDomainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.customDomainCertExpiryTime = customDomainCertExpiryTime
         self.customDomainCertificateArn = customDomainCertificateArn
@@ -4858,9 +4918,9 @@ public struct CreateCustomDomainAssociationOutput: Swift.Sendable {
 }
 
 /// The account already has a Redshift-managed VPC endpoint with the given identifier.
-public struct EndpointAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4869,22 +4929,21 @@ public struct EndpointAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The number of Redshift-managed VPC endpoints per authorization has exceeded its limit.
-public struct EndpointsPerAuthorizationLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointsPerAuthorizationLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4893,22 +4952,21 @@ public struct EndpointsPerAuthorizationLimitExceededFault: ClientRuntime.Modeled
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The number of Redshift-managed VPC endpoints per cluster has exceeded its limit.
-public struct EndpointsPerClusterLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointsPerClusterLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4917,14 +4975,13 @@ public struct EndpointsPerClusterLimitExceededFault: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4949,8 +5006,7 @@ public struct CreateEndpointAccessInput: Swift.Sendable {
         resourceOwner: Swift.String? = nil,
         subnetGroupName: Swift.String? = nil,
         vpcSecurityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.endpointName = endpointName
         self.resourceOwner = resourceOwner
@@ -4993,8 +5049,7 @@ public struct CreateEndpointAccessOutput: Swift.Sendable {
         subnetGroupName: Swift.String? = nil,
         vpcEndpoint: RedshiftClientTypes.VpcEndpoint? = nil,
         vpcSecurityGroups: [RedshiftClientTypes.VpcSecurityGroupMembership]? = nil
-    )
-    {
+    ) {
         self.address = address
         self.clusterIdentifier = clusterIdentifier
         self.endpointCreateTime = endpointCreateTime
@@ -5009,9 +5064,9 @@ public struct CreateEndpointAccessOutput: Swift.Sendable {
 }
 
 /// The request would exceed the allowed number of event subscriptions for this account. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct EventSubscriptionQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EventSubscriptionQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5020,22 +5075,21 @@ public struct EventSubscriptionQuotaExceededFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Amazon SNS has responded that there is a problem with the specified Amazon SNS topic.
-public struct SNSInvalidTopicFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SNSInvalidTopicFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5044,22 +5098,21 @@ public struct SNSInvalidTopicFault: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You do not have permission to publish to the specified Amazon SNS topic.
-public struct SNSNoAuthorizationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SNSNoAuthorizationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5068,22 +5121,21 @@ public struct SNSNoAuthorizationFault: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An Amazon SNS topic with the specified Amazon Resource Name (ARN) does not exist.
-public struct SNSTopicArnNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SNSTopicArnNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5092,22 +5144,21 @@ public struct SNSTopicArnNotFoundFault: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified Amazon Redshift event source could not be found.
-public struct SourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5116,22 +5167,21 @@ public struct SourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There is already an existing event notification subscription with the specified name.
-public struct SubscriptionAlreadyExistFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubscriptionAlreadyExistFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5140,22 +5190,21 @@ public struct SubscriptionAlreadyExistFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The value specified for the event category was not one of the allowed values, or it specified a category that does not apply to the specified source type. The allowed values are Configuration, Management, Monitoring, and Security.
-public struct SubscriptionCategoryNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubscriptionCategoryNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5164,22 +5213,21 @@ public struct SubscriptionCategoryNotFoundFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An Amazon Redshift event with the specified event ID does not exist.
-public struct SubscriptionEventIdNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubscriptionEventIdNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5188,22 +5236,21 @@ public struct SubscriptionEventIdNotFoundFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The value specified for the event severity was not one of the allowed values, or it specified a severity that does not apply to the specified source type. The allowed values are ERROR and INFO.
-public struct SubscriptionSeverityNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubscriptionSeverityNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5212,14 +5259,13 @@ public struct SubscriptionSeverityNotFoundFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5262,8 +5308,7 @@ public struct CreateEventSubscriptionInput: Swift.Sendable {
         sourceType: Swift.String? = nil,
         subscriptionName: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.enabled = enabled
         self.eventCategories = eventCategories
         self.severity = severity
@@ -5318,8 +5363,7 @@ extension RedshiftClientTypes {
             status: Swift.String? = nil,
             subscriptionCreationTime: Foundation.Date? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.custSubscriptionId = custSubscriptionId
             self.customerAwsId = customerAwsId
             self.enabled = enabled
@@ -5341,16 +5385,15 @@ public struct CreateEventSubscriptionOutput: Swift.Sendable {
 
     public init(
         eventSubscription: RedshiftClientTypes.EventSubscription? = nil
-    )
-    {
+    ) {
         self.eventSubscription = eventSubscription
     }
 }
 
 /// There is already an existing Amazon Redshift HSM client certificate with the specified identifier.
-public struct HsmClientCertificateAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HsmClientCertificateAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5359,22 +5402,21 @@ public struct HsmClientCertificateAlreadyExistsFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The quota for HSM client certificates has been reached. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct HsmClientCertificateQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HsmClientCertificateQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5383,14 +5425,13 @@ public struct HsmClientCertificateQuotaExceededFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5406,8 +5447,7 @@ public struct CreateHsmClientCertificateInput: Swift.Sendable {
     public init(
         hsmClientCertificateIdentifier: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.tags = tags
     }
@@ -5428,8 +5468,7 @@ extension RedshiftClientTypes {
             hsmClientCertificateIdentifier: Swift.String? = nil,
             hsmClientCertificatePublicKey: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
             self.hsmClientCertificatePublicKey = hsmClientCertificatePublicKey
             self.tags = tags
@@ -5443,16 +5482,15 @@ public struct CreateHsmClientCertificateOutput: Swift.Sendable {
 
     public init(
         hsmClientCertificate: RedshiftClientTypes.HsmClientCertificate? = nil
-    )
-    {
+    ) {
         self.hsmClientCertificate = hsmClientCertificate
     }
 }
 
 /// There is already an existing Amazon Redshift HSM configuration with the specified identifier.
-public struct HsmConfigurationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HsmConfigurationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5461,22 +5499,21 @@ public struct HsmConfigurationAlreadyExistsFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The quota for HSM configurations has been reached. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct HsmConfigurationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HsmConfigurationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5485,14 +5522,13 @@ public struct HsmConfigurationQuotaExceededFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5528,8 +5564,7 @@ public struct CreateHsmConfigurationInput: Swift.Sendable {
         hsmPartitionPassword: Swift.String? = nil,
         hsmServerPublicCertificate: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
         self.hsmIpAddress = hsmIpAddress
@@ -5561,8 +5596,7 @@ extension RedshiftClientTypes {
             hsmIpAddress: Swift.String? = nil,
             hsmPartitionName: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
             self.hsmIpAddress = hsmIpAddress
@@ -5578,16 +5612,15 @@ public struct CreateHsmConfigurationOutput: Swift.Sendable {
 
     public init(
         hsmConfiguration: RedshiftClientTypes.HsmConfiguration? = nil
-    )
-    {
+    ) {
         self.hsmConfiguration = hsmConfiguration
     }
 }
 
 /// The integration you are trying to create already exists.
-public struct IntegrationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5596,22 +5629,21 @@ public struct IntegrationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A conflicting conditional operation is currently in progress against this resource. This typically occurs when there are multiple requests being made to the same resource at the same time, and these requests conflict with each other.
-public struct IntegrationConflictOperationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationConflictOperationFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5620,22 +5652,21 @@ public struct IntegrationConflictOperationFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You can't create any more zero-ETL or S3 event integrations because the quota has been reached.
-public struct IntegrationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5644,22 +5675,21 @@ public struct IntegrationQuotaExceededFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified integration source can't be found.
-public struct IntegrationSourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationSourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5668,22 +5698,21 @@ public struct IntegrationSourceNotFoundFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified integration target can't be found.
-public struct IntegrationTargetNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationTargetNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5692,14 +5721,13 @@ public struct IntegrationTargetNotFoundFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5731,8 +5759,7 @@ public struct CreateIntegrationInput: Swift.Sendable {
         sourceArn: Swift.String? = nil,
         tagList: [RedshiftClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.description = description
         self.integrationName = integrationName
@@ -5756,8 +5783,7 @@ extension RedshiftClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
         }
@@ -5844,8 +5870,7 @@ public struct CreateIntegrationOutput: Swift.Sendable {
         status: RedshiftClientTypes.ZeroETLIntegrationStatus? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.createTime = createTime
         self.description = description
@@ -5860,34 +5885,109 @@ public struct CreateIntegrationOutput: Swift.Sendable {
     }
 }
 
-/// A dependent service denied access for the integration.
-public struct DependentServiceAccessDeniedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The Amazon Redshift Query Editor (QEV2) IAM Identity Center application already exists. Use a different application name or describe existing applications to find the ARN.
+public struct Qev2IdcApplicationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "DependentServiceAccessDenied" }
+    public static var typeName: Swift.String { "Qev2IdcApplicationAlreadyExists" }
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The application you attempted to add already exists.
-public struct RedshiftIdcApplicationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CreateQev2IdcApplicationInput: Swift.Sendable {
+    /// The display name for the Amazon Redshift Query Editor (QEV2) IAM Identity Center application. It appears in the console.
+    /// This member is required.
+    public var idcDisplayName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center instance used to create the Amazon Redshift Query Editor (QEV2) managed application.
+    /// This member is required.
+    public var idcInstanceArn: Swift.String?
+    /// The name of the Amazon Redshift Query Editor (QEV2) application in IAM Identity Center.
+    /// This member is required.
+    public var qev2IdcApplicationName: Swift.String?
+    /// A list of tags to associate with the application. Tags are key-value pairs that you can use to organize and identify your resources.
+    public var tags: [RedshiftClientTypes.Tag]?
 
-    public struct Properties {
+    public init(
+        idcDisplayName: Swift.String? = nil,
+        idcInstanceArn: Swift.String? = nil,
+        qev2IdcApplicationName: Swift.String? = nil,
+        tags: [RedshiftClientTypes.Tag]? = nil
+    ) {
+        self.idcDisplayName = idcDisplayName
+        self.idcInstanceArn = idcInstanceArn
+        self.qev2IdcApplicationName = qev2IdcApplicationName
+        self.tags = tags
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// Contains configuration and status information for an Amazon Redshift Query Editor (QEV2) application that is registered with IAM Identity Center.
+    public struct Qev2IdcApplication: Swift.Sendable {
+        /// The display name for the Amazon Redshift Query Editor (QEV2) IAM Identity Center application. It appears in the console.
+        public var idcDisplayName: Swift.String?
+        /// The Amazon Resource Name (ARN) for the IAM Identity Center instance that the Amazon Redshift Query Editor (QEV2) application integrates with.
+        public var idcInstanceArn: Swift.String?
+        /// The Amazon Resource Name (ARN) for the Amazon Redshift Query Editor (QEV2) IAM Identity Center managed application.
+        public var idcManagedApplicationArn: Swift.String?
+        /// The onboarding status for the Amazon Redshift Query Editor (QEV2) IAM Identity Center application.
+        public var idcOnboardStatus: Swift.String?
+        /// The Amazon Resource Name (ARN) for the Amazon Redshift Query Editor (QEV2) application that integrates with IAM Identity Center.
+        public var qev2IdcApplicationArn: Swift.String?
+        /// The name of the Amazon Redshift Query Editor (QEV2) application in IAM Identity Center.
+        public var qev2IdcApplicationName: Swift.String?
+        /// A list of tags associated with the application. Tags are key-value pairs that you can use to organize and identify your resources.
+        public var tags: [RedshiftClientTypes.Tag]?
+
+        public init(
+            idcDisplayName: Swift.String? = nil,
+            idcInstanceArn: Swift.String? = nil,
+            idcManagedApplicationArn: Swift.String? = nil,
+            idcOnboardStatus: Swift.String? = nil,
+            qev2IdcApplicationArn: Swift.String? = nil,
+            qev2IdcApplicationName: Swift.String? = nil,
+            tags: [RedshiftClientTypes.Tag]? = nil
+        ) {
+            self.idcDisplayName = idcDisplayName
+            self.idcInstanceArn = idcInstanceArn
+            self.idcManagedApplicationArn = idcManagedApplicationArn
+            self.idcOnboardStatus = idcOnboardStatus
+            self.qev2IdcApplicationArn = qev2IdcApplicationArn
+            self.qev2IdcApplicationName = qev2IdcApplicationName
+            self.tags = tags
+        }
+    }
+}
+
+public struct CreateQev2IdcApplicationOutput: Swift.Sendable {
+    /// Contains configuration and status information for an Amazon Redshift Query Editor (QEV2) application that is registered with IAM Identity Center.
+    public var qev2IdcApplication: RedshiftClientTypes.Qev2IdcApplication?
+
+    public init(
+        qev2IdcApplication: RedshiftClientTypes.Qev2IdcApplication? = nil
+    ) {
+        self.qev2IdcApplication = qev2IdcApplication
+    }
+}
+
+/// The application you attempted to add already exists.
+public struct RedshiftIdcApplicationAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5896,22 +5996,21 @@ public struct RedshiftIdcApplicationAlreadyExistsFault: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The maximum number of Redshift IAM Identity Center applications was exceeded.
-public struct RedshiftIdcApplicationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RedshiftIdcApplicationQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5920,44 +6019,14 @@ public struct RedshiftIdcApplicationQuotaExceededFault: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
-    }
-}
-
-extension RedshiftClientTypes {
-
-    public enum ServiceAuthorization: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case disabled
-        case enabled
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ServiceAuthorization] {
-            return [
-                .disabled,
-                .enabled
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .disabled: return "Disabled"
-            case .enabled: return "Enabled"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 
@@ -5971,8 +6040,7 @@ extension RedshiftClientTypes {
 
         public init(
             authorization: RedshiftClientTypes.ServiceAuthorization? = nil
-        )
-        {
+        ) {
             self.authorization = authorization
         }
     }
@@ -5990,15 +6058,57 @@ extension RedshiftClientTypes {
 
 extension RedshiftClientTypes {
 
+    /// A union structure that defines the scope of Amazon Redshift service integrations. Contains configuration for different integration types such as Amazon Redshift.
+    public enum RedshiftScopeUnion: Swift.Sendable {
+        /// The Amazon Redshift connect integration scope configuration. Defines authorization settings for Amazon Redshift connect service integration.
+        case connect(RedshiftClientTypes.Connect)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The S3 Access Grants scope.
+    public struct ReadWriteAccess: Swift.Sendable {
+        /// Determines whether the read/write scope is enabled or disabled.
+        /// This member is required.
+        public var authorization: RedshiftClientTypes.ServiceAuthorization?
+
+        public init(
+            authorization: RedshiftClientTypes.ServiceAuthorization? = nil
+        ) {
+            self.authorization = authorization
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// A list of scopes set up for S3 Access Grants integration.
+    public enum S3AccessGrantsScopeUnion: Swift.Sendable {
+        /// The S3 Access Grants scope.
+        case readwriteaccess(RedshiftClientTypes.ReadWriteAccess)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension RedshiftClientTypes {
+
     /// A list of service integrations.
     public enum ServiceIntegrationsUnion: Swift.Sendable {
         /// A list of scopes set up for Lake Formation integration.
         case lakeformation([RedshiftClientTypes.LakeFormationScopeUnion])
+        /// A list of scopes set up for S3 Access Grants integration.
+        case s3accessgrants([RedshiftClientTypes.S3AccessGrantsScopeUnion])
+        /// A list of scopes set up for Amazon Redshift integration.
+        case redshift([RedshiftClientTypes.RedshiftScopeUnion])
         case sdkUnknown(Swift.String)
     }
 }
 
 public struct CreateRedshiftIdcApplicationInput: Swift.Sendable {
+    /// The type of application being created. Valid values are None or Lakehouse. Use Lakehouse to enable Amazon Redshift federated permissions on cluster.
+    public var applicationType: RedshiftClientTypes.ApplicationType?
     /// The token issuer list for the Amazon Redshift IAM Identity Center application instance.
     public var authorizedTokenIssuerList: [RedshiftClientTypes.AuthorizedTokenIssuer]?
     /// The IAM role ARN for the Amazon Redshift IAM Identity Center application instance. It has the required permissions to be assumed and invoke the IDC Identity Center API.
@@ -6017,17 +6127,24 @@ public struct CreateRedshiftIdcApplicationInput: Swift.Sendable {
     public var redshiftIdcApplicationName: Swift.String?
     /// A collection of service integrations for the Redshift IAM Identity Center application.
     public var serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]?
+    /// A list of tags keys that Redshift Identity Center applications copy to IAM Identity Center. For each input key, the tag corresponding to the key-value pair is propagated.
+    public var ssoTagKeys: [Swift.String]?
+    /// A list of tags.
+    public var tags: [RedshiftClientTypes.Tag]?
 
     public init(
+        applicationType: RedshiftClientTypes.ApplicationType? = nil,
         authorizedTokenIssuerList: [RedshiftClientTypes.AuthorizedTokenIssuer]? = nil,
         iamRoleArn: Swift.String? = nil,
         idcDisplayName: Swift.String? = nil,
         idcInstanceArn: Swift.String? = nil,
         identityNamespace: Swift.String? = nil,
         redshiftIdcApplicationName: Swift.String? = nil,
-        serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]? = nil
-    )
-    {
+        serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]? = nil,
+        ssoTagKeys: [Swift.String]? = nil,
+        tags: [RedshiftClientTypes.Tag]? = nil
+    ) {
+        self.applicationType = applicationType
         self.authorizedTokenIssuerList = authorizedTokenIssuerList
         self.iamRoleArn = iamRoleArn
         self.idcDisplayName = idcDisplayName
@@ -6035,6 +6152,8 @@ public struct CreateRedshiftIdcApplicationInput: Swift.Sendable {
         self.identityNamespace = identityNamespace
         self.redshiftIdcApplicationName = redshiftIdcApplicationName
         self.serviceIntegrations = serviceIntegrations
+        self.ssoTagKeys = ssoTagKeys
+        self.tags = tags
     }
 }
 
@@ -6042,6 +6161,8 @@ extension RedshiftClientTypes {
 
     /// Contains properties for the Redshift IDC application.
     public struct RedshiftIdcApplication: Swift.Sendable {
+        /// The type of application being created. Valid values are None or Lakehouse. Use Lakehouse to enable Amazon Redshift federated permissions on cluster.
+        public var applicationType: RedshiftClientTypes.ApplicationType?
         /// The authorized token issuer list for the Amazon Redshift IAM Identity Center application.
         public var authorizedTokenIssuerList: [RedshiftClientTypes.AuthorizedTokenIssuer]?
         /// The ARN for the Amazon Redshift IAM Identity Center application. It has the required permissions to be assumed and invoke the IDC Identity Center API.
@@ -6062,8 +6183,13 @@ extension RedshiftClientTypes {
         public var redshiftIdcApplicationName: Swift.String?
         /// A list of service integrations for the Redshift IAM Identity Center application.
         public var serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]?
+        /// A list of tags keys that Redshift Identity Center applications copy to IAM Identity Center. For each input key, the tag corresponding to the key-value pair is propagated.
+        public var ssoTagKeys: [Swift.String]?
+        /// A list of tags.
+        public var tags: [RedshiftClientTypes.Tag]?
 
         public init(
+            applicationType: RedshiftClientTypes.ApplicationType? = nil,
             authorizedTokenIssuerList: [RedshiftClientTypes.AuthorizedTokenIssuer]? = nil,
             iamRoleArn: Swift.String? = nil,
             idcDisplayName: Swift.String? = nil,
@@ -6073,9 +6199,11 @@ extension RedshiftClientTypes {
             identityNamespace: Swift.String? = nil,
             redshiftIdcApplicationArn: Swift.String? = nil,
             redshiftIdcApplicationName: Swift.String? = nil,
-            serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]? = nil
-        )
-        {
+            serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]? = nil,
+            ssoTagKeys: [Swift.String]? = nil,
+            tags: [RedshiftClientTypes.Tag]? = nil
+        ) {
+            self.applicationType = applicationType
             self.authorizedTokenIssuerList = authorizedTokenIssuerList
             self.iamRoleArn = iamRoleArn
             self.idcDisplayName = idcDisplayName
@@ -6086,6 +6214,8 @@ extension RedshiftClientTypes {
             self.redshiftIdcApplicationArn = redshiftIdcApplicationArn
             self.redshiftIdcApplicationName = redshiftIdcApplicationName
             self.serviceIntegrations = serviceIntegrations
+            self.ssoTagKeys = ssoTagKeys
+            self.tags = tags
         }
     }
 }
@@ -6096,16 +6226,15 @@ public struct CreateRedshiftIdcApplicationOutput: Swift.Sendable {
 
     public init(
         redshiftIdcApplication: RedshiftClientTypes.RedshiftIdcApplication? = nil
-    )
-    {
+    ) {
         self.redshiftIdcApplication = redshiftIdcApplication
     }
 }
 
 /// The scheduled action is not valid.
-public struct InvalidScheduledActionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidScheduledActionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6114,22 +6243,21 @@ public struct InvalidScheduledActionFault: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The schedule you submitted isn't valid.
-public struct InvalidScheduleFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidScheduleFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6138,22 +6266,21 @@ public struct InvalidScheduleFault: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The scheduled action already exists.
-public struct ScheduledActionAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ScheduledActionAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6162,22 +6289,21 @@ public struct ScheduledActionAlreadyExistsFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The quota for scheduled actions exceeded.
-public struct ScheduledActionQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ScheduledActionQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6186,22 +6312,21 @@ public struct ScheduledActionQuotaExceededFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The action type specified for a scheduled action is not supported.
-public struct ScheduledActionTypeUnsupportedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ScheduledActionTypeUnsupportedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6210,14 +6335,13 @@ public struct ScheduledActionTypeUnsupportedFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6232,8 +6356,7 @@ extension RedshiftClientTypes {
 
         public init(
             clusterIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
         }
     }
@@ -6267,8 +6390,7 @@ extension RedshiftClientTypes {
             numberOfNodes: Swift.Int? = nil,
             reservedNodeId: Swift.String? = nil,
             targetReservedNodeOfferingId: Swift.String? = nil
-        )
-        {
+        ) {
             self.classic = classic
             self.clusterIdentifier = clusterIdentifier
             self.clusterType = clusterType
@@ -6290,8 +6412,7 @@ extension RedshiftClientTypes {
 
         public init(
             clusterIdentifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
         }
     }
@@ -6312,8 +6433,7 @@ extension RedshiftClientTypes {
             pauseCluster: RedshiftClientTypes.PauseClusterMessage? = nil,
             resizeCluster: RedshiftClientTypes.ResizeClusterMessage? = nil,
             resumeCluster: RedshiftClientTypes.ResumeClusterMessage? = nil
-        )
-        {
+        ) {
             self.pauseCluster = pauseCluster
             self.resizeCluster = resizeCluster
             self.resumeCluster = resumeCluster
@@ -6352,8 +6472,7 @@ public struct CreateScheduledActionInput: Swift.Sendable {
         scheduledActionName: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         targetAction: RedshiftClientTypes.ScheduledActionType? = nil
-    )
-    {
+    ) {
         self.enable = enable
         self.endTime = endTime
         self.iamRole = iamRole
@@ -6425,8 +6544,7 @@ public struct CreateScheduledActionOutput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         state: RedshiftClientTypes.ScheduledActionState? = nil,
         targetAction: RedshiftClientTypes.ScheduledActionType? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.iamRole = iamRole
         self.nextInvocations = nextInvocations
@@ -6440,9 +6558,9 @@ public struct CreateScheduledActionOutput: Swift.Sendable {
 }
 
 /// The snapshot copy grant can't be created because a grant with the same name already exists.
-public struct SnapshotCopyGrantAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotCopyGrantAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6451,22 +6569,21 @@ public struct SnapshotCopyGrantAlreadyExistsFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The Amazon Web Services account has exceeded the maximum number of snapshot copy grants in this region.
-public struct SnapshotCopyGrantQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotCopyGrantQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6475,14 +6592,13 @@ public struct SnapshotCopyGrantQuotaExceededFault: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6511,8 +6627,7 @@ public struct CreateSnapshotCopyGrantInput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         snapshotCopyGrantName: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.kmsKeyId = kmsKeyId
         self.snapshotCopyGrantName = snapshotCopyGrantName
         self.tags = tags
@@ -6534,8 +6649,7 @@ extension RedshiftClientTypes {
             kmsKeyId: Swift.String? = nil,
             snapshotCopyGrantName: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.snapshotCopyGrantName = snapshotCopyGrantName
             self.tags = tags
@@ -6549,16 +6663,15 @@ public struct CreateSnapshotCopyGrantOutput: Swift.Sendable {
 
     public init(
         snapshotCopyGrant: RedshiftClientTypes.SnapshotCopyGrant? = nil
-    )
-    {
+    ) {
         self.snapshotCopyGrant = snapshotCopyGrant
     }
 }
 
 /// The definition you submitted is not supported.
-public struct ScheduleDefinitionTypeUnsupportedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ScheduleDefinitionTypeUnsupportedFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6567,22 +6680,21 @@ public struct ScheduleDefinitionTypeUnsupportedFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified snapshot schedule already exists.
-public struct SnapshotScheduleAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotScheduleAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6591,22 +6703,21 @@ public struct SnapshotScheduleAlreadyExistsFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded the quota of snapshot schedules.
-public struct SnapshotScheduleQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotScheduleQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6615,14 +6726,13 @@ public struct SnapshotScheduleQuotaExceededFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6648,8 +6758,7 @@ public struct CreateSnapshotScheduleInput: Swift.Sendable {
         scheduleDescription: Swift.String? = nil,
         scheduleIdentifier: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.dryRun = dryRun
         self.nextInvocations = nextInvocations
         self.scheduleDefinitions = scheduleDefinitions
@@ -6684,8 +6793,7 @@ public struct CreateSnapshotScheduleOutput: Swift.Sendable {
         scheduleDescription: Swift.String? = nil,
         scheduleIdentifier: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.associatedClusterCount = associatedClusterCount
         self.associatedClusters = associatedClusters
         self.nextInvocations = nextInvocations
@@ -6697,9 +6805,9 @@ public struct CreateSnapshotScheduleOutput: Swift.Sendable {
 }
 
 /// The resource could not be found.
-public struct ResourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6708,14 +6816,13 @@ public struct ResourceNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6732,17 +6839,16 @@ public struct CreateTagsInput: Swift.Sendable {
     public init(
         resourceName: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceName = resourceName
         self.tags = tags
     }
 }
 
 /// The usage limit is not valid.
-public struct InvalidUsageLimitFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidUsageLimitFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6751,22 +6857,21 @@ public struct InvalidUsageLimitFault: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The usage limit already exists.
-public struct UsageLimitAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UsageLimitAlreadyExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6775,14 +6880,13 @@ public struct UsageLimitAlreadyExistsFault: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6824,6 +6928,7 @@ extension RedshiftClientTypes {
     public enum UsageLimitFeatureType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case concurrencyScaling
         case crossRegionDatasharing
+        case extraComputeForAutomaticOptimization
         case spectrum
         case sdkUnknown(Swift.String)
 
@@ -6831,6 +6936,7 @@ extension RedshiftClientTypes {
             return [
                 .concurrencyScaling,
                 .crossRegionDatasharing,
+                .extraComputeForAutomaticOptimization,
                 .spectrum
             ]
         }
@@ -6844,6 +6950,7 @@ extension RedshiftClientTypes {
             switch self {
             case .concurrencyScaling: return "concurrency-scaling"
             case .crossRegionDatasharing: return "cross-region-datasharing"
+            case .extraComputeForAutomaticOptimization: return "extra-compute-for-automatic-optimization"
             case .spectrum: return "spectrum"
             case let .sdkUnknown(s): return s
             }
@@ -6924,7 +7031,7 @@ public struct CreateUsageLimitInput: Swift.Sendable {
     /// The Amazon Redshift feature that you want to limit.
     /// This member is required.
     public var featureType: RedshiftClientTypes.UsageLimitFeatureType?
-    /// The type of limit. Depending on the feature type, this can be based on a time duration or data size. If FeatureType is spectrum, then LimitType must be data-scanned. If FeatureType is concurrency-scaling, then LimitType must be time. If FeatureType is cross-region-datasharing, then LimitType must be data-scanned.
+    /// The type of limit. Depending on the feature type, this can be based on a time duration or data size. If FeatureType is spectrum, then LimitType must be data-scanned. If FeatureType is concurrency-scaling, then LimitType must be time. If FeatureType is cross-region-datasharing, then LimitType must be data-scanned. If FeatureType is extra-compute-for-automatic-optimization, then LimitType must be time.
     /// This member is required.
     public var limitType: RedshiftClientTypes.UsageLimitLimitType?
     /// The time period that the amount applies to. A weekly period begins on Sunday. The default is monthly.
@@ -6940,8 +7047,7 @@ public struct CreateUsageLimitInput: Swift.Sendable {
         limitType: RedshiftClientTypes.UsageLimitLimitType? = nil,
         period: RedshiftClientTypes.UsageLimitPeriod? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.amount = amount
         self.breachAction = breachAction
         self.clusterIdentifier = clusterIdentifier
@@ -6986,8 +7092,7 @@ public struct CreateUsageLimitOutput: Swift.Sendable {
         period: RedshiftClientTypes.UsageLimitPeriod? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil,
         usageLimitId: Swift.String? = nil
-    )
-    {
+    ) {
         self.amount = amount
         self.breachAction = breachAction
         self.clusterIdentifier = clusterIdentifier
@@ -7000,9 +7105,9 @@ public struct CreateUsageLimitOutput: Swift.Sendable {
 }
 
 /// An error occurred. The custom domain name couldn't be found.
-public struct CustomDomainAssociationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CustomDomainAssociationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7011,14 +7116,13 @@ public struct CustomDomainAssociationNotFoundFault: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7032,6 +7136,8 @@ extension RedshiftClientTypes {
         public var dataShareArn: Swift.String?
         /// A value that specifies when the datashare has an association between producer and data consumers.
         public var dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]?
+        /// The type of the datashare created by RegisterNamespace.
+        public var dataShareType: RedshiftClientTypes.DataShareType?
         /// The identifier of a datashare to show its managing entity.
         public var managedBy: Swift.String?
         /// The Amazon Resource Name (ARN) of the producer namespace.
@@ -7041,13 +7147,14 @@ extension RedshiftClientTypes {
             allowPubliclyAccessibleConsumers: Swift.Bool? = nil,
             dataShareArn: Swift.String? = nil,
             dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]? = nil,
+            dataShareType: RedshiftClientTypes.DataShareType? = nil,
             managedBy: Swift.String? = nil,
             producerArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowPubliclyAccessibleConsumers = allowPubliclyAccessibleConsumers
             self.dataShareArn = dataShareArn
             self.dataShareAssociations = dataShareAssociations
+            self.dataShareType = dataShareType
             self.managedBy = managedBy
             self.producerArn = producerArn
         }
@@ -7132,8 +7239,7 @@ public struct DeauthorizeDataShareInput: Swift.Sendable {
     public init(
         consumerIdentifier: Swift.String? = nil,
         dataShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.consumerIdentifier = consumerIdentifier
         self.dataShareArn = dataShareArn
     }
@@ -7146,6 +7252,8 @@ public struct DeauthorizeDataShareOutput: Swift.Sendable {
     public var dataShareArn: Swift.String?
     /// A value that specifies when the datashare has an association between producer and data consumers.
     public var dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]?
+    /// The type of the datashare created by RegisterNamespace.
+    public var dataShareType: RedshiftClientTypes.DataShareType?
     /// The identifier of a datashare to show its managing entity.
     public var managedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the producer namespace.
@@ -7155,13 +7263,14 @@ public struct DeauthorizeDataShareOutput: Swift.Sendable {
         allowPubliclyAccessibleConsumers: Swift.Bool? = nil,
         dataShareArn: Swift.String? = nil,
         dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]? = nil,
+        dataShareType: RedshiftClientTypes.DataShareType? = nil,
         managedBy: Swift.String? = nil,
         producerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowPubliclyAccessibleConsumers = allowPubliclyAccessibleConsumers
         self.dataShareArn = dataShareArn
         self.dataShareAssociations = dataShareAssociations
+        self.dataShareType = dataShareType
         self.managedBy = managedBy
         self.producerArn = producerArn
     }
@@ -7182,8 +7291,7 @@ extension RedshiftClientTypes {
             marker: Swift.String? = nil,
             parameterGroupFamily: Swift.String? = nil,
             parameters: [RedshiftClientTypes.Parameter]? = nil
-        )
-        {
+        ) {
             self.marker = marker
             self.parameterGroupFamily = parameterGroupFamily
             self.parameters = parameters
@@ -7198,8 +7306,7 @@ public struct DeleteAuthenticationProfileInput: Swift.Sendable {
 
     public init(
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileName = authenticationProfileName
     }
 }
@@ -7210,8 +7317,7 @@ public struct DeleteAuthenticationProfileOutput: Swift.Sendable {
 
     public init(
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileName = authenticationProfileName
     }
 }
@@ -7247,8 +7353,7 @@ public struct DeleteClusterInput: Swift.Sendable {
         finalClusterSnapshotIdentifier: Swift.String? = nil,
         finalClusterSnapshotRetentionPeriod: Swift.Int? = nil,
         skipFinalClusterSnapshot: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.finalClusterSnapshotIdentifier = finalClusterSnapshotIdentifier
         self.finalClusterSnapshotRetentionPeriod = finalClusterSnapshotRetentionPeriod
@@ -7262,16 +7367,15 @@ public struct DeleteClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
 
 /// The cluster parameter group action can not be completed because another task is in progress that involves the parameter group. Wait a few moments and try the operation again.
-public struct InvalidClusterParameterGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterParameterGroupStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7280,14 +7384,13 @@ public struct InvalidClusterParameterGroupStateFault: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7304,8 +7407,7 @@ public struct DeleteClusterParameterGroupInput: Swift.Sendable {
 
     public init(
         parameterGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.parameterGroupName = parameterGroupName
     }
 }
@@ -7318,8 +7420,7 @@ public struct DeleteClusterSecurityGroupInput: Swift.Sendable {
 
     public init(
         clusterSecurityGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroupName = clusterSecurityGroupName
     }
 }
@@ -7335,8 +7436,7 @@ public struct DeleteClusterSnapshotInput: Swift.Sendable {
     public init(
         snapshotClusterIdentifier: Swift.String? = nil,
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.snapshotClusterIdentifier = snapshotClusterIdentifier
         self.snapshotIdentifier = snapshotIdentifier
     }
@@ -7348,16 +7448,15 @@ public struct DeleteClusterSnapshotOutput: Swift.Sendable {
 
     public init(
         snapshot: RedshiftClientTypes.Snapshot? = nil
-    )
-    {
+    ) {
         self.snapshot = snapshot
     }
 }
 
 /// The state of the subnet is invalid.
-public struct InvalidClusterSubnetStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterSubnetStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7366,14 +7465,13 @@ public struct InvalidClusterSubnetStateFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7386,8 +7484,7 @@ public struct DeleteClusterSubnetGroupInput: Swift.Sendable {
 
     public init(
         clusterSubnetGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroupName = clusterSubnetGroupName
     }
 }
@@ -7403,17 +7500,16 @@ public struct DeleteCustomDomainAssociationInput: Swift.Sendable {
     public init(
         clusterIdentifier: Swift.String? = nil,
         customDomainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.customDomainName = customDomainName
     }
 }
 
 /// The endpoint name doesn't refer to an existing endpoint.
-public struct EndpointNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7422,22 +7518,21 @@ public struct EndpointNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The status of the endpoint is not valid.
-public struct InvalidEndpointStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidEndpointStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7446,14 +7541,13 @@ public struct InvalidEndpointStateFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7465,8 +7559,7 @@ public struct DeleteEndpointAccessInput: Swift.Sendable {
 
     public init(
         endpointName: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpointName = endpointName
     }
 }
@@ -7505,8 +7598,7 @@ public struct DeleteEndpointAccessOutput: Swift.Sendable {
         subnetGroupName: Swift.String? = nil,
         vpcEndpoint: RedshiftClientTypes.VpcEndpoint? = nil,
         vpcSecurityGroups: [RedshiftClientTypes.VpcSecurityGroupMembership]? = nil
-    )
-    {
+    ) {
         self.address = address
         self.clusterIdentifier = clusterIdentifier
         self.endpointCreateTime = endpointCreateTime
@@ -7521,9 +7613,9 @@ public struct DeleteEndpointAccessOutput: Swift.Sendable {
 }
 
 /// The subscription request is invalid because it is a duplicate request. This subscription request is already in progress.
-public struct InvalidSubscriptionStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSubscriptionStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7532,22 +7624,21 @@ public struct InvalidSubscriptionStateFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An Amazon Redshift event notification subscription with the specified name does not exist.
-public struct SubscriptionNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubscriptionNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7556,14 +7647,13 @@ public struct SubscriptionNotFoundFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7576,16 +7666,15 @@ public struct DeleteEventSubscriptionInput: Swift.Sendable {
 
     public init(
         subscriptionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.subscriptionName = subscriptionName
     }
 }
 
 /// The specified HSM client certificate is not in the available state, or it is still in use by one or more Amazon Redshift clusters.
-public struct InvalidHsmClientCertificateStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidHsmClientCertificateStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7594,14 +7683,13 @@ public struct InvalidHsmClientCertificateStateFault: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7614,16 +7702,15 @@ public struct DeleteHsmClientCertificateInput: Swift.Sendable {
 
     public init(
         hsmClientCertificateIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
     }
 }
 
 /// The specified HSM configuration is not in the available state, or it is still in use by one or more Amazon Redshift clusters.
-public struct InvalidHsmConfigurationStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidHsmConfigurationStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7632,14 +7719,13 @@ public struct InvalidHsmConfigurationStateFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7652,16 +7738,15 @@ public struct DeleteHsmConfigurationInput: Swift.Sendable {
 
     public init(
         hsmConfigurationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
     }
 }
 
 /// The integration is in an invalid state and can't perform the requested operation.
-public struct IntegrationConflictStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationConflictStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7670,22 +7755,21 @@ public struct IntegrationConflictStateFault: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The integration can't be found.
-public struct IntegrationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IntegrationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7694,14 +7778,13 @@ public struct IntegrationNotFoundFault: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7713,8 +7796,7 @@ public struct DeleteIntegrationInput: Swift.Sendable {
 
     public init(
         integrationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.integrationArn = integrationArn
     }
 }
@@ -7755,8 +7837,7 @@ public struct DeleteIntegrationOutput: Swift.Sendable {
         status: RedshiftClientTypes.ZeroETLIntegrationStatus? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.createTime = createTime
         self.description = description
@@ -7790,8 +7871,7 @@ public struct DeletePartnerInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         databaseName: Swift.String? = nil,
         partnerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clusterIdentifier = clusterIdentifier
         self.databaseName = databaseName
@@ -7808,10 +7888,44 @@ public struct DeletePartnerOutput: Swift.Sendable {
     public init(
         databaseName: Swift.String? = nil,
         partnerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.partnerName = partnerName
+    }
+}
+
+/// The specified Amazon Redshift Query Editor (QEV2) IAM Identity Center application doesn't exist. Verify that the application ARN is correct and that the application exists in this Region.
+public struct Qev2IdcApplicationNotExistsFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "Qev2IdcApplicationNotExists" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+public struct DeleteQev2IdcApplicationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) for the Amazon Redshift Query Editor (QEV2) IAM Identity Center application to delete.
+    /// This member is required.
+    public var qev2IdcApplicationArn: Swift.String?
+
+    public init(
+        qev2IdcApplicationArn: Swift.String? = nil
+    ) {
+        self.qev2IdcApplicationArn = qev2IdcApplicationArn
     }
 }
 
@@ -7822,8 +7936,7 @@ public struct DeleteRedshiftIdcApplicationInput: Swift.Sendable {
 
     public init(
         redshiftIdcApplicationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.redshiftIdcApplicationArn = redshiftIdcApplicationArn
     }
 }
@@ -7835,16 +7948,15 @@ public struct DeleteResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
 
 /// The scheduled action cannot be found.
-public struct ScheduledActionNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ScheduledActionNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7853,14 +7965,13 @@ public struct ScheduledActionNotFoundFault: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7872,16 +7983,15 @@ public struct DeleteScheduledActionInput: Swift.Sendable {
 
     public init(
         scheduledActionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduledActionName = scheduledActionName
     }
 }
 
 /// The snapshot copy grant can't be deleted because it is used by one or more clusters.
-public struct InvalidSnapshotCopyGrantStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSnapshotCopyGrantStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7890,22 +8000,21 @@ public struct InvalidSnapshotCopyGrantStateFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified snapshot copy grant can't be found. Make sure that the name is typed correctly and that the grant exists in the destination region.
-public struct SnapshotCopyGrantNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotCopyGrantNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7914,14 +8023,13 @@ public struct SnapshotCopyGrantNotFoundFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7934,16 +8042,15 @@ public struct DeleteSnapshotCopyGrantInput: Swift.Sendable {
 
     public init(
         snapshotCopyGrantName: Swift.String? = nil
-    )
-    {
+    ) {
         self.snapshotCopyGrantName = snapshotCopyGrantName
     }
 }
 
 /// The cluster snapshot schedule state is not valid.
-public struct InvalidClusterSnapshotScheduleStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClusterSnapshotScheduleStateFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7952,14 +8059,13 @@ public struct InvalidClusterSnapshotScheduleStateFault: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7971,8 +8077,7 @@ public struct DeleteSnapshotScheduleInput: Swift.Sendable {
 
     public init(
         scheduleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduleIdentifier = scheduleIdentifier
     }
 }
@@ -7989,17 +8094,16 @@ public struct DeleteTagsInput: Swift.Sendable {
     public init(
         resourceName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceName = resourceName
         self.tagKeys = tagKeys
     }
 }
 
 /// The usage limit identifier can't be found.
-public struct UsageLimitNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UsageLimitNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -8008,14 +8112,13 @@ public struct UsageLimitNotFoundFault: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -8027,9 +8130,114 @@ public struct DeleteUsageLimitInput: Swift.Sendable {
 
     public init(
         usageLimitId: Swift.String? = nil
-    )
-    {
+    ) {
         self.usageLimitId = usageLimitId
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The identifier for a provisioned cluster.
+    public struct ProvisionedIdentifier: Swift.Sendable {
+        /// The unique identifier for the provisioned cluster.
+        /// This member is required.
+        public var clusterIdentifier: Swift.String?
+
+        public init(
+            clusterIdentifier: Swift.String? = nil
+        ) {
+            self.clusterIdentifier = clusterIdentifier
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// The identifier for a serverless namespace.
+    public struct ServerlessIdentifier: Swift.Sendable {
+        /// The unique identifier for the serverless namespace.
+        /// This member is required.
+        public var namespaceIdentifier: Swift.String?
+        /// The unique identifier for the workgroup associated with the serverless namespace.
+        /// This member is required.
+        public var workgroupIdentifier: Swift.String?
+
+        public init(
+            namespaceIdentifier: Swift.String? = nil,
+            workgroupIdentifier: Swift.String? = nil
+        ) {
+            self.namespaceIdentifier = namespaceIdentifier
+            self.workgroupIdentifier = workgroupIdentifier
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    /// Object to store union of values for a provisioned cluster or serverless namespace’s identifier.
+    public enum NamespaceIdentifierUnion: Swift.Sendable {
+        /// The identifier for a serverless namespace.
+        case serverlessidentifier(RedshiftClientTypes.ServerlessIdentifier)
+        /// The identifier for a provisioned cluster.
+        case provisionedidentifier(RedshiftClientTypes.ProvisionedIdentifier)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct DeregisterNamespaceInput: Swift.Sendable {
+    /// An array containing the ID of the consumer account that you want to deregister the cluster or serverless namespace from.
+    /// This member is required.
+    public var consumerIdentifiers: [Swift.String]?
+    /// The unique identifier of the cluster or serverless namespace that you want to deregister.
+    /// This member is required.
+    public var namespaceIdentifier: RedshiftClientTypes.NamespaceIdentifierUnion?
+
+    public init(
+        consumerIdentifiers: [Swift.String]? = nil,
+        namespaceIdentifier: RedshiftClientTypes.NamespaceIdentifierUnion? = nil
+    ) {
+        self.consumerIdentifiers = consumerIdentifiers
+        self.namespaceIdentifier = namespaceIdentifier
+    }
+}
+
+extension RedshiftClientTypes {
+
+    public enum NamespaceRegistrationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deregistering
+        case registering
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NamespaceRegistrationStatus] {
+            return [
+                .deregistering,
+                .registering
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deregistering: return "Deregistering"
+            case .registering: return "Registering"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DeregisterNamespaceOutput: Swift.Sendable {
+    /// The registration status of the cluster or serverless namespace.
+    public var status: RedshiftClientTypes.NamespaceRegistrationStatus?
+
+    public init(
+        status: RedshiftClientTypes.NamespaceRegistrationStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -8039,8 +8247,7 @@ public struct DescribeAccountAttributesInput: Swift.Sendable {
 
     public init(
         attributeNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.attributeNames = attributeNames
     }
 }
@@ -8051,8 +8258,7 @@ public struct DescribeAccountAttributesOutput: Swift.Sendable {
 
     public init(
         accountAttributes: [RedshiftClientTypes.AccountAttribute]? = nil
-    )
-    {
+    ) {
         self.accountAttributes = accountAttributes
     }
 }
@@ -8063,8 +8269,7 @@ public struct DescribeAuthenticationProfilesInput: Swift.Sendable {
 
     public init(
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileName = authenticationProfileName
     }
 }
@@ -8075,8 +8280,7 @@ public struct DescribeAuthenticationProfilesOutput: Swift.Sendable {
 
     public init(
         authenticationProfiles: [RedshiftClientTypes.AuthenticationProfile]? = nil
-    )
-    {
+    ) {
         self.authenticationProfiles = authenticationProfiles
     }
 }
@@ -8093,8 +8297,7 @@ public struct DescribeClusterDbRevisionsInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8110,8 +8313,7 @@ public struct DescribeClusterDbRevisionsOutput: Swift.Sendable {
     public init(
         clusterDbRevisions: [RedshiftClientTypes.ClusterDbRevision]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterDbRevisions = clusterDbRevisions
         self.marker = marker
     }
@@ -8136,8 +8338,7 @@ public struct DescribeClusterParameterGroupsInput: Swift.Sendable {
         parameterGroupName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.parameterGroupName = parameterGroupName
@@ -8156,8 +8357,7 @@ public struct DescribeClusterParameterGroupsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         parameterGroups: [RedshiftClientTypes.ClusterParameterGroup]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.parameterGroups = parameterGroups
     }
@@ -8180,8 +8380,7 @@ public struct DescribeClusterParametersInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         parameterGroupName: Swift.String? = nil,
         source: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.parameterGroupName = parameterGroupName
@@ -8199,8 +8398,7 @@ public struct DescribeClusterParametersOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         parameters: [RedshiftClientTypes.Parameter]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.parameters = parameters
     }
@@ -8225,8 +8423,7 @@ public struct DescribeClustersInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8245,8 +8442,7 @@ public struct DescribeClustersOutput: Swift.Sendable {
     public init(
         clusters: [RedshiftClientTypes.Cluster]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusters = clusters
         self.marker = marker
     }
@@ -8271,8 +8467,7 @@ public struct DescribeClusterSecurityGroupsInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroupName = clusterSecurityGroupName
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8291,8 +8486,7 @@ public struct DescribeClusterSecurityGroupsOutput: Swift.Sendable {
     public init(
         clusterSecurityGroups: [RedshiftClientTypes.ClusterSecurityGroup]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroups = clusterSecurityGroups
         self.marker = marker
     }
@@ -8372,8 +8566,7 @@ extension RedshiftClientTypes {
         public init(
             attribute: RedshiftClientTypes.SnapshotAttributeToSortBy? = nil,
             sortOrder: RedshiftClientTypes.SortByOrder? = nil
-        )
-        {
+        ) {
             self.attribute = attribute
             self.sortOrder = sortOrder
         }
@@ -8431,8 +8624,7 @@ public struct DescribeClusterSnapshotsInput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterExists = clusterExists
         self.clusterIdentifier = clusterIdentifier
         self.endTime = endTime
@@ -8459,8 +8651,7 @@ public struct DescribeClusterSnapshotsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         snapshots: [RedshiftClientTypes.Snapshot]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.snapshots = snapshots
     }
@@ -8485,8 +8676,7 @@ public struct DescribeClusterSubnetGroupsInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroupName = clusterSubnetGroupName
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8505,8 +8695,7 @@ public struct DescribeClusterSubnetGroupsOutput: Swift.Sendable {
     public init(
         clusterSubnetGroups: [RedshiftClientTypes.ClusterSubnetGroup]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroups = clusterSubnetGroups
         self.marker = marker
     }
@@ -8524,8 +8713,7 @@ public struct DescribeClusterTracksInput: Swift.Sendable {
         maintenanceTrackName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.maintenanceTrackName = maintenanceTrackName
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8541,8 +8729,7 @@ extension RedshiftClientTypes {
 
         public init(
             operationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.operationName = operationName
         }
     }
@@ -8563,8 +8750,7 @@ extension RedshiftClientTypes {
             databaseVersion: Swift.String? = nil,
             maintenanceTrackName: Swift.String? = nil,
             supportedOperations: [RedshiftClientTypes.SupportedOperation]? = nil
-        )
-        {
+        ) {
             self.databaseVersion = databaseVersion
             self.maintenanceTrackName = maintenanceTrackName
             self.supportedOperations = supportedOperations
@@ -8587,8 +8773,7 @@ extension RedshiftClientTypes {
             databaseVersion: Swift.String? = nil,
             maintenanceTrackName: Swift.String? = nil,
             updateTargets: [RedshiftClientTypes.UpdateTarget]? = nil
-        )
-        {
+        ) {
             self.databaseVersion = databaseVersion
             self.maintenanceTrackName = maintenanceTrackName
             self.updateTargets = updateTargets
@@ -8605,8 +8790,7 @@ public struct DescribeClusterTracksOutput: Swift.Sendable {
     public init(
         maintenanceTracks: [RedshiftClientTypes.MaintenanceTrack]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.maintenanceTracks = maintenanceTracks
         self.marker = marker
     }
@@ -8634,8 +8818,7 @@ public struct DescribeClusterVersionsInput: Swift.Sendable {
         clusterVersion: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.clusterParameterGroupFamily = clusterParameterGroupFamily
         self.clusterVersion = clusterVersion
         self.marker = marker
@@ -8653,8 +8836,7 @@ public struct DescribeClusterVersionsOutput: Swift.Sendable {
     public init(
         clusterVersions: [RedshiftClientTypes.ClusterVersion]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterVersions = clusterVersions
         self.marker = marker
     }
@@ -8675,8 +8857,7 @@ public struct DescribeCustomDomainAssociationsInput: Swift.Sendable {
         customDomainName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.customDomainCertificateArn = customDomainCertificateArn
         self.customDomainName = customDomainName
         self.marker = marker
@@ -8693,8 +8874,7 @@ public struct DescribeCustomDomainAssociationsOutput: Swift.Sendable {
     public init(
         associations: [RedshiftClientTypes.Association]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.associations = associations
         self.marker = marker
     }
@@ -8712,8 +8892,7 @@ public struct DescribeDataSharesInput: Swift.Sendable {
         dataShareArn: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.dataShareArn = dataShareArn
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8729,8 +8908,7 @@ public struct DescribeDataSharesOutput: Swift.Sendable {
     public init(
         dataShares: [RedshiftClientTypes.DataShare]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataShares = dataShares
         self.marker = marker
     }
@@ -8751,8 +8929,7 @@ public struct DescribeDataSharesForConsumerInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         status: RedshiftClientTypes.DataShareStatusForConsumer? = nil
-    )
-    {
+    ) {
         self.consumerArn = consumerArn
         self.marker = marker
         self.maxRecords = maxRecords
@@ -8769,8 +8946,7 @@ public struct DescribeDataSharesForConsumerOutput: Swift.Sendable {
     public init(
         dataShares: [RedshiftClientTypes.DataShare]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataShares = dataShares
         self.marker = marker
     }
@@ -8791,8 +8967,7 @@ public struct DescribeDataSharesForProducerInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         producerArn: Swift.String? = nil,
         status: RedshiftClientTypes.DataShareStatusForProducer? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.producerArn = producerArn
@@ -8809,8 +8984,7 @@ public struct DescribeDataSharesForProducerOutput: Swift.Sendable {
     public init(
         dataShares: [RedshiftClientTypes.DataShare]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataShares = dataShares
         self.marker = marker
     }
@@ -8830,8 +9004,7 @@ public struct DescribeDefaultClusterParametersInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         parameterGroupFamily: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.parameterGroupFamily = parameterGroupFamily
@@ -8844,8 +9017,7 @@ public struct DescribeDefaultClusterParametersOutput: Swift.Sendable {
 
     public init(
         defaultClusterParameters: RedshiftClientTypes.DefaultClusterParameters? = nil
-    )
-    {
+    ) {
         self.defaultClusterParameters = defaultClusterParameters
     }
 }
@@ -8871,8 +9043,7 @@ public struct DescribeEndpointAccessInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         resourceOwner: Swift.String? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.endpointName = endpointName
         self.marker = marker
@@ -8918,8 +9089,7 @@ extension RedshiftClientTypes {
             subnetGroupName: Swift.String? = nil,
             vpcEndpoint: RedshiftClientTypes.VpcEndpoint? = nil,
             vpcSecurityGroups: [RedshiftClientTypes.VpcSecurityGroupMembership]? = nil
-        )
-        {
+        ) {
             self.address = address
             self.clusterIdentifier = clusterIdentifier
             self.endpointCreateTime = endpointCreateTime
@@ -8943,8 +9113,7 @@ public struct DescribeEndpointAccessOutput: Swift.Sendable {
     public init(
         endpointAccessList: [RedshiftClientTypes.EndpointAccess]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpointAccessList = endpointAccessList
         self.marker = marker
     }
@@ -8968,8 +9137,7 @@ public struct DescribeEndpointAuthorizationInput: Swift.Sendable {
         grantee: Swift.Bool? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.account = account
         self.clusterIdentifier = clusterIdentifier
         self.grantee = grantee
@@ -9011,8 +9179,7 @@ extension RedshiftClientTypes {
             grantee: Swift.String? = nil,
             grantor: Swift.String? = nil,
             status: RedshiftClientTypes.AuthorizationStatus? = nil
-        )
-        {
+        ) {
             self.allowedAllVPCs = allowedAllVPCs
             self.allowedVPCs = allowedVPCs
             self.authorizeTime = authorizeTime
@@ -9035,8 +9202,7 @@ public struct DescribeEndpointAuthorizationOutput: Swift.Sendable {
     public init(
         endpointAuthorizationList: [RedshiftClientTypes.EndpointAuthorization]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.endpointAuthorizationList = endpointAuthorizationList
         self.marker = marker
     }
@@ -9049,8 +9215,7 @@ public struct DescribeEventCategoriesInput: Swift.Sendable {
 
     public init(
         sourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.sourceType = sourceType
     }
 }
@@ -9073,8 +9238,7 @@ extension RedshiftClientTypes {
             eventDescription: Swift.String? = nil,
             eventId: Swift.String? = nil,
             severity: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventCategories = eventCategories
             self.eventDescription = eventDescription
             self.eventId = eventId
@@ -9095,8 +9259,7 @@ extension RedshiftClientTypes {
         public init(
             events: [RedshiftClientTypes.EventInfoMap]? = nil,
             sourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.events = events
             self.sourceType = sourceType
         }
@@ -9110,8 +9273,7 @@ public struct DescribeEventCategoriesOutput: Swift.Sendable {
 
     public init(
         eventCategoriesMapList: [RedshiftClientTypes.EventCategoriesMap]? = nil
-    )
-    {
+    ) {
         self.eventCategoriesMapList = eventCategoriesMapList
     }
 }
@@ -9195,8 +9357,7 @@ public struct DescribeEventsInput: Swift.Sendable {
         sourceIdentifier: Swift.String? = nil,
         sourceType: RedshiftClientTypes.SourceType? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.duration = duration
         self.endTime = endTime
         self.marker = marker
@@ -9234,8 +9395,7 @@ extension RedshiftClientTypes {
             severity: Swift.String? = nil,
             sourceIdentifier: Swift.String? = nil,
             sourceType: RedshiftClientTypes.SourceType? = nil
-        )
-        {
+        ) {
             self.date = date
             self.eventCategories = eventCategories
             self.eventId = eventId
@@ -9257,8 +9417,7 @@ public struct DescribeEventsOutput: Swift.Sendable {
     public init(
         events: [RedshiftClientTypes.Event]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.events = events
         self.marker = marker
     }
@@ -9283,8 +9442,7 @@ public struct DescribeEventSubscriptionsInput: Swift.Sendable {
         subscriptionName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.subscriptionName = subscriptionName
@@ -9303,8 +9461,7 @@ public struct DescribeEventSubscriptionsOutput: Swift.Sendable {
     public init(
         eventSubscriptionsList: [RedshiftClientTypes.EventSubscription]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.eventSubscriptionsList = eventSubscriptionsList
         self.marker = marker
     }
@@ -9329,8 +9486,7 @@ public struct DescribeHsmClientCertificatesInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -9349,8 +9505,7 @@ public struct DescribeHsmClientCertificatesOutput: Swift.Sendable {
     public init(
         hsmClientCertificates: [RedshiftClientTypes.HsmClientCertificate]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.hsmClientCertificates = hsmClientCertificates
         self.marker = marker
     }
@@ -9375,8 +9530,7 @@ public struct DescribeHsmConfigurationsInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -9395,8 +9549,7 @@ public struct DescribeHsmConfigurationsOutput: Swift.Sendable {
     public init(
         hsmConfigurations: [RedshiftClientTypes.HsmConfiguration]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.hsmConfigurations = hsmConfigurations
         self.marker = marker
     }
@@ -9417,8 +9570,7 @@ public struct DescribeInboundIntegrationsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.integrationArn = integrationArn
         self.marker = marker
         self.maxRecords = maxRecords
@@ -9450,8 +9602,7 @@ extension RedshiftClientTypes {
             sourceArn: Swift.String? = nil,
             status: RedshiftClientTypes.ZeroETLIntegrationStatus? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.errors = errors
             self.integrationArn = integrationArn
@@ -9471,8 +9622,7 @@ public struct DescribeInboundIntegrationsOutput: Swift.Sendable {
     public init(
         inboundIntegrations: [RedshiftClientTypes.InboundIntegration]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.inboundIntegrations = inboundIntegrations
         self.marker = marker
     }
@@ -9527,8 +9677,7 @@ extension RedshiftClientTypes {
         public init(
             name: RedshiftClientTypes.DescribeIntegrationsFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -9550,8 +9699,7 @@ public struct DescribeIntegrationsInput: Swift.Sendable {
         integrationArn: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.integrationArn = integrationArn
         self.marker = marker
@@ -9597,8 +9745,7 @@ extension RedshiftClientTypes {
             status: RedshiftClientTypes.ZeroETLIntegrationStatus? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.additionalEncryptionContext = additionalEncryptionContext
             self.createTime = createTime
             self.description = description
@@ -9623,8 +9770,7 @@ public struct DescribeIntegrationsOutput: Swift.Sendable {
     public init(
         integrations: [RedshiftClientTypes.Integration]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.integrations = integrations
         self.marker = marker
     }
@@ -9638,8 +9784,7 @@ public struct DescribeLoggingStatusInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -9649,12 +9794,14 @@ extension RedshiftClientTypes {
     public enum LogDestinationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cloudwatch
         case s3
+        case s3table
         case sdkUnknown(Swift.String)
 
         public static var allCases: [LogDestinationType] {
             return [
                 .cloudwatch,
-                .s3
+                .s3,
+                .s3table
             ]
         }
 
@@ -9667,6 +9814,7 @@ extension RedshiftClientTypes {
             switch self {
             case .cloudwatch: return "cloudwatch"
             case .s3: return "s3"
+            case .s3table: return "s3table"
             case let .sdkUnknown(s): return s
             }
         }
@@ -9683,14 +9831,16 @@ public struct DescribeLoggingStatusOutput: Swift.Sendable {
     public var lastFailureTime: Foundation.Date?
     /// The last time that logs were delivered.
     public var lastSuccessfulDeliveryTime: Foundation.Date?
-    /// The log destination type. An enum with possible values of s3 and cloudwatch.
+    /// The log destination type. An enum with possible values of s3, cloudwatch, and s3table.
     public var logDestinationType: RedshiftClientTypes.LogDestinationType?
-    /// The collection of exported log types. Possible values are connectionlog, useractivitylog, and userlog.
+    /// The collection of exported log types. When LogDestinationType is s3 or cloudwatch, possible values are connectionlog, useractivitylog, and userlog. When LogDestinationType is s3table, the values are the names of the system tables being published.
     public var logExports: [Swift.String]?
     /// true if logging is on, false if logging is off.
     public var loggingEnabled: Swift.Bool?
     /// The prefix applied to the log file names.
     public var s3KeyPrefix: Swift.String?
+    /// The status of system table publishing to S3 Tables. This field is populated only when system table publishing is active.
+    public var s3Tables: RedshiftClientTypes.S3TablePublishStatus?
 
     public init(
         bucketName: Swift.String? = nil,
@@ -9700,9 +9850,9 @@ public struct DescribeLoggingStatusOutput: Swift.Sendable {
         logDestinationType: RedshiftClientTypes.LogDestinationType? = nil,
         logExports: [Swift.String]? = nil,
         loggingEnabled: Swift.Bool? = nil,
-        s3KeyPrefix: Swift.String? = nil
-    )
-    {
+        s3KeyPrefix: Swift.String? = nil,
+        s3Tables: RedshiftClientTypes.S3TablePublishStatus? = nil
+    ) {
         self.bucketName = bucketName
         self.lastFailureMessage = lastFailureMessage
         self.lastFailureTime = lastFailureTime
@@ -9711,6 +9861,7 @@ public struct DescribeLoggingStatusOutput: Swift.Sendable {
         self.logExports = logExports
         self.loggingEnabled = loggingEnabled
         self.s3KeyPrefix = s3KeyPrefix
+        self.s3Tables = s3Tables
     }
 }
 
@@ -9808,8 +9959,7 @@ extension RedshiftClientTypes {
             name: RedshiftClientTypes.NodeConfigurationOptionsFilterName? = nil,
             `operator`: RedshiftClientTypes.OperatorType? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.`operator` = `operator`
             self.values = values
@@ -9845,8 +9995,7 @@ public struct DescribeNodeConfigurationOptionsInput: Swift.Sendable {
         ownerAccount: Swift.String? = nil,
         snapshotArn: Swift.String? = nil,
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionType = actionType
         self.clusterIdentifier = clusterIdentifier
         self.filters = filters
@@ -9905,8 +10054,7 @@ extension RedshiftClientTypes {
             mode: RedshiftClientTypes.Mode? = nil,
             nodeType: Swift.String? = nil,
             numberOfNodes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.estimatedDiskUtilizationPercent = estimatedDiskUtilizationPercent
             self.mode = mode
             self.nodeType = nodeType
@@ -9924,8 +10072,7 @@ public struct DescribeNodeConfigurationOptionsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         nodeConfigurationOptionList: [RedshiftClientTypes.NodeConfigurationOption]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.nodeConfigurationOptionList = nodeConfigurationOptionList
     }
@@ -9947,8 +10094,7 @@ public struct DescribeOrderableClusterOptionsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         nodeType: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterVersion = clusterVersion
         self.marker = marker
         self.maxRecords = maxRecords
@@ -9974,8 +10120,7 @@ extension RedshiftClientTypes {
             clusterType: Swift.String? = nil,
             clusterVersion: Swift.String? = nil,
             nodeType: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZones = availabilityZones
             self.clusterType = clusterType
             self.clusterVersion = clusterVersion
@@ -9994,8 +10139,7 @@ public struct DescribeOrderableClusterOptionsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         orderableClusterOptions: [RedshiftClientTypes.OrderableClusterOption]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.orderableClusterOptions = orderableClusterOptions
     }
@@ -10018,8 +10162,7 @@ public struct DescribePartnersInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         databaseName: Swift.String? = nil,
         partnerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clusterIdentifier = clusterIdentifier
         self.databaseName = databaseName
@@ -10086,8 +10229,7 @@ extension RedshiftClientTypes {
             status: RedshiftClientTypes.PartnerIntegrationStatus? = nil,
             statusMessage: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.databaseName = databaseName
             self.partnerName = partnerName
@@ -10104,9 +10246,42 @@ public struct DescribePartnersOutput: Swift.Sendable {
 
     public init(
         partnerIntegrationInfoList: [RedshiftClientTypes.PartnerIntegrationInfo]? = nil
-    )
-    {
+    ) {
         self.partnerIntegrationInfoList = partnerIntegrationInfoList
+    }
+}
+
+public struct DescribeQev2IdcApplicationsInput: Swift.Sendable {
+    /// A value that indicates the starting point for the next set of response records in a subsequent request. If a value is returned in a response, you can retrieve the next set of records by providing this returned marker value in the Marker parameter and retrying the command. If the Marker field is empty, all response records have been retrieved for the request.
+    public var marker: Swift.String?
+    /// The maximum number of response records to return in each call. If the number of remaining response records exceeds the specified MaxRecords value, a value is returned in a marker field of the response. You can retrieve the next set of records by retrying the command with the returned marker value.
+    public var maxRecords: Swift.Int?
+    /// The Amazon Resource Name (ARN) for the Amazon Redshift Query Editor (QEV2) application that integrates with IAM Identity Center.
+    public var qev2IdcApplicationArn: Swift.String?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxRecords: Swift.Int? = nil,
+        qev2IdcApplicationArn: Swift.String? = nil
+    ) {
+        self.marker = marker
+        self.maxRecords = maxRecords
+        self.qev2IdcApplicationArn = qev2IdcApplicationArn
+    }
+}
+
+public struct DescribeQev2IdcApplicationsOutput: Swift.Sendable {
+    /// A value that indicates the starting point for the next set of response records in a subsequent request. If a value is returned in a response, you can retrieve the next set of records by providing this returned marker value in the Marker parameter and retrying the command. If the Marker field is empty, all response records have been retrieved for the request.
+    public var marker: Swift.String?
+    /// The list of Amazon Redshift Query Editor (QEV2) IAM Identity Center applications.
+    public var qev2IdcApplications: [RedshiftClientTypes.Qev2IdcApplication]?
+
+    public init(
+        marker: Swift.String? = nil,
+        qev2IdcApplications: [RedshiftClientTypes.Qev2IdcApplication]? = nil
+    ) {
+        self.marker = marker
+        self.qev2IdcApplications = qev2IdcApplications
     }
 }
 
@@ -10122,8 +10297,7 @@ public struct DescribeRedshiftIdcApplicationsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         redshiftIdcApplicationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.redshiftIdcApplicationArn = redshiftIdcApplicationArn
@@ -10139,17 +10313,16 @@ public struct DescribeRedshiftIdcApplicationsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         redshiftIdcApplications: [RedshiftClientTypes.RedshiftIdcApplication]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.redshiftIdcApplications = redshiftIdcApplications
     }
 }
 
 /// The reserved-node exchange status wasn't found.
-public struct ReservedNodeExchangeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReservedNodeExchangeNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -10158,14 +10331,13 @@ public struct ReservedNodeExchangeNotFoundFault: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -10185,8 +10357,7 @@ public struct DescribeReservedNodeExchangeStatusInput: Swift.Sendable {
         maxRecords: Swift.Int? = nil,
         reservedNodeExchangeRequestId: Swift.String? = nil,
         reservedNodeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.reservedNodeExchangeRequestId = reservedNodeExchangeRequestId
@@ -10203,8 +10374,7 @@ public struct DescribeReservedNodeExchangeStatusOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         reservedNodeExchangeStatusDetails: [RedshiftClientTypes.ReservedNodeExchangeStatus]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.reservedNodeExchangeStatusDetails = reservedNodeExchangeStatusDetails
     }
@@ -10223,8 +10393,7 @@ public struct DescribeReservedNodeOfferingsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         reservedNodeOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.reservedNodeOfferingId = reservedNodeOfferingId
@@ -10264,8 +10433,7 @@ extension RedshiftClientTypes {
             reservedNodeOfferingId: Swift.String? = nil,
             reservedNodeOfferingType: RedshiftClientTypes.ReservedNodeOfferingType? = nil,
             usagePrice: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currencyCode = currencyCode
             self.duration = duration
             self.fixedPrice = fixedPrice
@@ -10289,8 +10457,7 @@ public struct DescribeReservedNodeOfferingsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         reservedNodeOfferings: [RedshiftClientTypes.ReservedNodeOffering]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.reservedNodeOfferings = reservedNodeOfferings
     }
@@ -10309,8 +10476,7 @@ public struct DescribeReservedNodesInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         reservedNodeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.reservedNodeId = reservedNodeId
@@ -10327,8 +10493,7 @@ public struct DescribeReservedNodesOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         reservedNodes: [RedshiftClientTypes.ReservedNode]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.reservedNodes = reservedNodes
     }
@@ -10342,8 +10507,7 @@ public struct DescribeResizeInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -10400,8 +10564,7 @@ public struct DescribeResizeOutput: Swift.Sendable {
         targetNodeType: Swift.String? = nil,
         targetNumberOfNodes: Swift.Int? = nil,
         totalResizeDataInMegaBytes: Swift.Int? = nil
-    )
-    {
+    ) {
         self.avgResizeRateInMegaBytesPerSecond = avgResizeRateInMegaBytesPerSecond
         self.dataTransferProgressPercent = dataTransferProgressPercent
         self.elapsedTimeInSeconds = elapsedTimeInSeconds
@@ -10464,8 +10627,7 @@ extension RedshiftClientTypes {
         public init(
             name: RedshiftClientTypes.ScheduledActionFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -10531,8 +10693,7 @@ public struct DescribeScheduledActionsInput: Swift.Sendable {
         scheduledActionName: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         targetActionType: RedshiftClientTypes.ScheduledActionTypeValues? = nil
-    )
-    {
+    ) {
         self.active = active
         self.endTime = endTime
         self.filters = filters
@@ -10577,8 +10738,7 @@ extension RedshiftClientTypes {
             startTime: Foundation.Date? = nil,
             state: RedshiftClientTypes.ScheduledActionState? = nil,
             targetAction: RedshiftClientTypes.ScheduledActionType? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.iamRole = iamRole
             self.nextInvocations = nextInvocations
@@ -10601,8 +10761,7 @@ public struct DescribeScheduledActionsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         scheduledActions: [RedshiftClientTypes.ScheduledAction]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.scheduledActions = scheduledActions
     }
@@ -10627,8 +10786,7 @@ public struct DescribeSnapshotCopyGrantsInput: Swift.Sendable {
         snapshotCopyGrantName: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.snapshotCopyGrantName = snapshotCopyGrantName
@@ -10647,8 +10805,7 @@ public struct DescribeSnapshotCopyGrantsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         snapshotCopyGrants: [RedshiftClientTypes.SnapshotCopyGrant]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.snapshotCopyGrants = snapshotCopyGrants
     }
@@ -10675,8 +10832,7 @@ public struct DescribeSnapshotSchedulesInput: Swift.Sendable {
         scheduleIdentifier: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -10713,8 +10869,7 @@ extension RedshiftClientTypes {
             scheduleDescription: Swift.String? = nil,
             scheduleIdentifier: Swift.String? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.associatedClusterCount = associatedClusterCount
             self.associatedClusters = associatedClusters
             self.nextInvocations = nextInvocations
@@ -10735,8 +10890,7 @@ public struct DescribeSnapshotSchedulesOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         snapshotSchedules: [RedshiftClientTypes.SnapshotSchedule]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.snapshotSchedules = snapshotSchedules
     }
@@ -10751,17 +10905,16 @@ public struct DescribeStorageOutput: Swift.Sendable {
     public init(
         totalBackupSizeInMegaBytes: Swift.Double? = nil,
         totalProvisionedStorageInMegaBytes: Swift.Double? = nil
-    )
-    {
+    ) {
         self.totalBackupSizeInMegaBytes = totalBackupSizeInMegaBytes
         self.totalProvisionedStorageInMegaBytes = totalProvisionedStorageInMegaBytes
     }
 }
 
 /// The specified TableRestoreRequestId value was not found.
-public struct TableRestoreNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TableRestoreNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -10770,14 +10923,13 @@ public struct TableRestoreNotFoundFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -10798,8 +10950,7 @@ public struct DescribeTableRestoreStatusInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         tableRestoreRequestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -10893,8 +11044,7 @@ extension RedshiftClientTypes {
             targetDatabaseName: Swift.String? = nil,
             targetSchemaName: Swift.String? = nil,
             totalDataInMegaBytes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
             self.message = message
             self.newTableName = newTableName
@@ -10923,8 +11073,7 @@ public struct DescribeTableRestoreStatusOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         tableRestoreStatusDetails: [RedshiftClientTypes.TableRestoreStatus]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.tableRestoreStatusDetails = tableRestoreStatusDetails
     }
@@ -10977,8 +11126,7 @@ public struct DescribeTagsInput: Swift.Sendable {
         resourceType: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.resourceName = resourceName
@@ -11024,8 +11172,7 @@ extension RedshiftClientTypes {
             resourceName: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             tag: RedshiftClientTypes.Tag? = nil
-        )
-        {
+        ) {
             self.resourceName = resourceName
             self.resourceType = resourceType
             self.tag = tag
@@ -11043,8 +11190,7 @@ public struct DescribeTagsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         taggedResources: [RedshiftClientTypes.TaggedResource]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.taggedResources = taggedResources
     }
@@ -11074,8 +11220,7 @@ public struct DescribeUsageLimitsInput: Swift.Sendable {
         tagKeys: [Swift.String]? = nil,
         tagValues: [Swift.String]? = nil,
         usageLimitId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.featureType = featureType
         self.marker = marker
@@ -11122,8 +11267,7 @@ extension RedshiftClientTypes {
             period: RedshiftClientTypes.UsageLimitPeriod? = nil,
             tags: [RedshiftClientTypes.Tag]? = nil,
             usageLimitId: Swift.String? = nil
-        )
-        {
+        ) {
             self.amount = amount
             self.breachAction = breachAction
             self.clusterIdentifier = clusterIdentifier
@@ -11145,8 +11289,7 @@ public struct DescribeUsageLimitsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         usageLimits: [RedshiftClientTypes.UsageLimit]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.usageLimits = usageLimits
     }
@@ -11157,12 +11300,19 @@ public struct DisableLoggingInput: Swift.Sendable {
     /// The identifier of the cluster on which logging is to be stopped. Example: examplecluster
     /// This member is required.
     public var clusterIdentifier: Swift.String?
+    /// The log destination type. An enum with possible values of s3, cloudwatch, and s3table. When set to s3table, stops system table publishing. When omitted, the operation disables audit logging.
+    public var logDestinationType: RedshiftClientTypes.LogDestinationType?
+    /// The collection of log types to stop exporting. When LogDestinationType is s3table, the values are the names of the system tables to stop publishing. Omitting this parameter or passing all stops publishing all system tables.
+    public var logExports: [Swift.String]?
 
     public init(
-        clusterIdentifier: Swift.String? = nil
-    )
-    {
+        clusterIdentifier: Swift.String? = nil,
+        logDestinationType: RedshiftClientTypes.LogDestinationType? = nil,
+        logExports: [Swift.String]? = nil
+    ) {
         self.clusterIdentifier = clusterIdentifier
+        self.logDestinationType = logDestinationType
+        self.logExports = logExports
     }
 }
 
@@ -11176,14 +11326,16 @@ public struct DisableLoggingOutput: Swift.Sendable {
     public var lastFailureTime: Foundation.Date?
     /// The last time that logs were delivered.
     public var lastSuccessfulDeliveryTime: Foundation.Date?
-    /// The log destination type. An enum with possible values of s3 and cloudwatch.
+    /// The log destination type. An enum with possible values of s3, cloudwatch, and s3table.
     public var logDestinationType: RedshiftClientTypes.LogDestinationType?
-    /// The collection of exported log types. Possible values are connectionlog, useractivitylog, and userlog.
+    /// The collection of exported log types. When LogDestinationType is s3 or cloudwatch, possible values are connectionlog, useractivitylog, and userlog. When LogDestinationType is s3table, the values are the names of the system tables being published.
     public var logExports: [Swift.String]?
     /// true if logging is on, false if logging is off.
     public var loggingEnabled: Swift.Bool?
     /// The prefix applied to the log file names.
     public var s3KeyPrefix: Swift.String?
+    /// The status of system table publishing to S3 Tables. This field is populated only when system table publishing is active.
+    public var s3Tables: RedshiftClientTypes.S3TablePublishStatus?
 
     public init(
         bucketName: Swift.String? = nil,
@@ -11193,9 +11345,9 @@ public struct DisableLoggingOutput: Swift.Sendable {
         logDestinationType: RedshiftClientTypes.LogDestinationType? = nil,
         logExports: [Swift.String]? = nil,
         loggingEnabled: Swift.Bool? = nil,
-        s3KeyPrefix: Swift.String? = nil
-    )
-    {
+        s3KeyPrefix: Swift.String? = nil,
+        s3Tables: RedshiftClientTypes.S3TablePublishStatus? = nil
+    ) {
         self.bucketName = bucketName
         self.lastFailureMessage = lastFailureMessage
         self.lastFailureTime = lastFailureTime
@@ -11204,13 +11356,14 @@ public struct DisableLoggingOutput: Swift.Sendable {
         self.logExports = logExports
         self.loggingEnabled = loggingEnabled
         self.s3KeyPrefix = s3KeyPrefix
+        self.s3Tables = s3Tables
     }
 }
 
 /// The cluster already has cross-region snapshot copy disabled.
-public struct SnapshotCopyAlreadyDisabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotCopyAlreadyDisabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11219,14 +11372,13 @@ public struct SnapshotCopyAlreadyDisabledFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -11239,8 +11391,7 @@ public struct DisableSnapshotCopyInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -11251,8 +11402,7 @@ public struct DisableSnapshotCopyOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -11273,8 +11423,7 @@ public struct DisassociateDataShareConsumerInput: Swift.Sendable {
         consumerRegion: Swift.String? = nil,
         dataShareArn: Swift.String? = nil,
         disassociateEntireAccount: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.consumerArn = consumerArn
         self.consumerRegion = consumerRegion
         self.dataShareArn = dataShareArn
@@ -11289,6 +11438,8 @@ public struct DisassociateDataShareConsumerOutput: Swift.Sendable {
     public var dataShareArn: Swift.String?
     /// A value that specifies when the datashare has an association between producer and data consumers.
     public var dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]?
+    /// The type of the datashare created by RegisterNamespace.
+    public var dataShareType: RedshiftClientTypes.DataShareType?
     /// The identifier of a datashare to show its managing entity.
     public var managedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the producer namespace.
@@ -11298,22 +11449,23 @@ public struct DisassociateDataShareConsumerOutput: Swift.Sendable {
         allowPubliclyAccessibleConsumers: Swift.Bool? = nil,
         dataShareArn: Swift.String? = nil,
         dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]? = nil,
+        dataShareType: RedshiftClientTypes.DataShareType? = nil,
         managedBy: Swift.String? = nil,
         producerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowPubliclyAccessibleConsumers = allowPubliclyAccessibleConsumers
         self.dataShareArn = dataShareArn
         self.dataShareAssociations = dataShareAssociations
+        self.dataShareType = dataShareType
         self.managedBy = managedBy
         self.producerArn = producerArn
     }
 }
 
 /// The cluster does not have read bucket or put object permissions on the S3 bucket specified when enabling logging.
-public struct InsufficientS3BucketPolicyFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InsufficientS3BucketPolicyFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11322,22 +11474,21 @@ public struct InsufficientS3BucketPolicyFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The S3 bucket name is invalid. For more information about naming rules, go to [Bucket Restrictions and Limitations](https://docs.aws.amazon.com/AmazonS3/latest/dev/BucketRestrictions.html) in the Amazon Simple Storage Service (S3) Developer Guide.
-public struct InvalidS3BucketNameFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidS3BucketNameFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11346,22 +11497,21 @@ public struct InvalidS3BucketNameFault: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The string specified for the logging S3 key prefix does not comply with the documented constraints.
-public struct InvalidS3KeyPrefixFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidS3KeyPrefixFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11370,14 +11520,13 @@ public struct InvalidS3KeyPrefixFault: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -11393,26 +11542,33 @@ public struct EnableLoggingInput: Swift.Sendable {
     /// The identifier of the cluster on which logging is to be started. Example: examplecluster
     /// This member is required.
     public var clusterIdentifier: Swift.String?
-    /// The log destination type. An enum with possible values of s3 and cloudwatch.
+    /// The log destination type. An enum with possible values of s3, cloudwatch, and s3table.
     public var logDestinationType: RedshiftClientTypes.LogDestinationType?
-    /// The collection of exported log types. Possible values are connectionlog, useractivitylog, and userlog.
+    /// The collection of exported log types. When LogDestinationType is s3 or cloudwatch, possible values are connectionlog, useractivitylog, and userlog. When LogDestinationType is s3table, the values are the names of the system tables to publish. Omitting this parameter, passing an empty list, or including the value all publishes all current and future system tables.
     public var logExports: [Swift.String]?
     /// The prefix applied to the log file names. Valid characters are any letter from any language, any whitespace character, any numeric character, and the following characters: underscore (_), period (.), colon (:), slash (/), equal (=), plus (+), backslash (\), hyphen (-), at symbol (@).
     public var s3KeyPrefix: Swift.String?
+    /// The scope of system table publishing. Valid values are cluster and account. A value of cluster scopes publishing to the individual cluster. A value of account scopes publishing to the Amazon Web Services account. This parameter is valid only when LogDestinationType is s3table.
+    public var s3TableGranularity: Swift.String?
+    /// The identifier of a customer managed KMS key used to encrypt the S3 tables. This parameter is valid only when LogDestinationType is s3table.
+    public var s3TableKmsKeyId: Swift.String?
 
     public init(
         bucketName: Swift.String? = nil,
         clusterIdentifier: Swift.String? = nil,
         logDestinationType: RedshiftClientTypes.LogDestinationType? = nil,
         logExports: [Swift.String]? = nil,
-        s3KeyPrefix: Swift.String? = nil
-    )
-    {
+        s3KeyPrefix: Swift.String? = nil,
+        s3TableGranularity: Swift.String? = nil,
+        s3TableKmsKeyId: Swift.String? = nil
+    ) {
         self.bucketName = bucketName
         self.clusterIdentifier = clusterIdentifier
         self.logDestinationType = logDestinationType
         self.logExports = logExports
         self.s3KeyPrefix = s3KeyPrefix
+        self.s3TableGranularity = s3TableGranularity
+        self.s3TableKmsKeyId = s3TableKmsKeyId
     }
 }
 
@@ -11426,14 +11582,16 @@ public struct EnableLoggingOutput: Swift.Sendable {
     public var lastFailureTime: Foundation.Date?
     /// The last time that logs were delivered.
     public var lastSuccessfulDeliveryTime: Foundation.Date?
-    /// The log destination type. An enum with possible values of s3 and cloudwatch.
+    /// The log destination type. An enum with possible values of s3, cloudwatch, and s3table.
     public var logDestinationType: RedshiftClientTypes.LogDestinationType?
-    /// The collection of exported log types. Possible values are connectionlog, useractivitylog, and userlog.
+    /// The collection of exported log types. When LogDestinationType is s3 or cloudwatch, possible values are connectionlog, useractivitylog, and userlog. When LogDestinationType is s3table, the values are the names of the system tables being published.
     public var logExports: [Swift.String]?
     /// true if logging is on, false if logging is off.
     public var loggingEnabled: Swift.Bool?
     /// The prefix applied to the log file names.
     public var s3KeyPrefix: Swift.String?
+    /// The status of system table publishing to S3 Tables. This field is populated only when system table publishing is active.
+    public var s3Tables: RedshiftClientTypes.S3TablePublishStatus?
 
     public init(
         bucketName: Swift.String? = nil,
@@ -11443,9 +11601,9 @@ public struct EnableLoggingOutput: Swift.Sendable {
         logDestinationType: RedshiftClientTypes.LogDestinationType? = nil,
         logExports: [Swift.String]? = nil,
         loggingEnabled: Swift.Bool? = nil,
-        s3KeyPrefix: Swift.String? = nil
-    )
-    {
+        s3KeyPrefix: Swift.String? = nil,
+        s3Tables: RedshiftClientTypes.S3TablePublishStatus? = nil
+    ) {
         self.bucketName = bucketName
         self.lastFailureMessage = lastFailureMessage
         self.lastFailureTime = lastFailureTime
@@ -11454,13 +11612,14 @@ public struct EnableLoggingOutput: Swift.Sendable {
         self.logExports = logExports
         self.loggingEnabled = loggingEnabled
         self.s3KeyPrefix = s3KeyPrefix
+        self.s3Tables = s3Tables
     }
 }
 
 /// The specified options are incompatible.
-public struct IncompatibleOrderableOptions: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IncompatibleOrderableOptions: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11469,22 +11628,21 @@ public struct IncompatibleOrderableOptions: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The cluster already has cross-region snapshot copy enabled.
-public struct SnapshotCopyAlreadyEnabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotCopyAlreadyEnabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11493,22 +11651,21 @@ public struct SnapshotCopyAlreadyEnabledFault: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified region is incorrect or does not exist.
-public struct UnknownSnapshotCopyRegionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnknownSnapshotCopyRegionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11517,14 +11674,13 @@ public struct UnknownSnapshotCopyRegionFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -11550,8 +11706,7 @@ public struct EnableSnapshotCopyInput: Swift.Sendable {
         manualSnapshotRetentionPeriod: Swift.Int? = nil,
         retentionPeriod: Swift.Int? = nil,
         snapshotCopyGrantName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.destinationRegion = destinationRegion
         self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
@@ -11566,16 +11721,15 @@ public struct EnableSnapshotCopyOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
 
 /// The authorization for this endpoint can't be found.
-public struct EndpointAuthorizationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EndpointAuthorizationNotFoundFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11584,14 +11738,13 @@ public struct EndpointAuthorizationNotFoundFault: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -11603,8 +11756,7 @@ public struct FailoverPrimaryComputeInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -11615,8 +11767,7 @@ public struct FailoverPrimaryComputeOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -11677,8 +11828,7 @@ public struct GetClusterCredentialsInput: Swift.Sendable {
         dbName: Swift.String? = nil,
         dbUser: Swift.String? = nil,
         durationSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.autoCreate = autoCreate
         self.clusterIdentifier = clusterIdentifier
         self.customDomainName = customDomainName
@@ -11702,8 +11852,7 @@ public struct GetClusterCredentialsOutput: Swift.Sendable {
         dbPassword: Swift.String? = nil,
         dbUser: Swift.String? = nil,
         expiration: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.dbPassword = dbPassword
         self.dbUser = dbUser
         self.expiration = expiration
@@ -11730,8 +11879,7 @@ public struct GetClusterCredentialsWithIAMInput: Swift.Sendable {
         customDomainName: Swift.String? = nil,
         dbName: Swift.String? = nil,
         durationSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.customDomainName = customDomainName
         self.dbName = dbName
@@ -11754,8 +11902,7 @@ public struct GetClusterCredentialsWithIAMOutput: Swift.Sendable {
         dbUser: Swift.String? = nil,
         expiration: Foundation.Date? = nil,
         nextRefreshTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.dbPassword = dbPassword
         self.dbUser = dbUser
         self.expiration = expiration
@@ -11766,6 +11913,82 @@ public struct GetClusterCredentialsWithIAMOutput: Swift.Sendable {
 extension GetClusterCredentialsWithIAMOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "GetClusterCredentialsWithIAMOutput(dbUser: \(Swift.String(describing: dbUser)), expiration: \(Swift.String(describing: expiration)), nextRefreshTime: \(Swift.String(describing: nextRefreshTime)), dbPassword: \"CONTENT_REDACTED\")"}
+}
+
+/// The request contains one or more invalid parameters. This error occurs when required parameters are missing, parameter values are outside acceptable ranges, or parameter formats are incorrect.
+public struct RedshiftInvalidParameterFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "RedshiftInvalidParameter" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request parameters for GetIdentityCenterAuthToken.
+public struct GetIdentityCenterAuthTokenInput: Swift.Sendable {
+    /// A list of cluster identifiers that the generated token can be used with. The token will be scoped to only allow authentication to the specified clusters. Constraints:
+    ///
+    /// * ClusterIds must contain at least 1 cluster identifier.
+    ///
+    /// * ClusterIds can hold a maximum of 20 cluster identifiers.
+    ///
+    /// * Cluster identifiers must be 1 to 63 characters in length.
+    ///
+    /// * The characters accepted for cluster identifiers are the following:
+    ///
+    /// * Alphanumeric characters
+    ///
+    /// * Hyphens
+    ///
+    ///
+    ///
+    ///
+    /// * Cluster identifiers must start with a letter.
+    ///
+    /// * Cluster identifiers can't end with a hyphen or contain two consecutive hyphens.
+    /// This member is required.
+    public var clusterIds: [Swift.String]?
+
+    public init(
+        clusterIds: [Swift.String]? = nil
+    ) {
+        self.clusterIds = clusterIds
+    }
+}
+
+/// The response from GetIdentityCenterAuthToken containing the encrypted authentication token and expiration time.
+public struct GetIdentityCenterAuthTokenOutput: Swift.Sendable {
+    /// The time (UTC) when the token expires. After this timestamp, the token will no longer be valid for authentication.
+    public var expirationTime: Foundation.Date?
+    /// The encrypted authentication token containing the caller's Amazon Web Services IAM Identity Center identity information. This token is encrypted using Key Management Service and can only be decrypted by the specified Amazon Redshift clusters. Use this token with Amazon Redshift drivers to authenticate using your Amazon Web Services IAM Identity Center identity.
+    public var token: Swift.String?
+
+    public init(
+        expirationTime: Foundation.Date? = nil,
+        token: Swift.String? = nil
+    ) {
+        self.expirationTime = expirationTime
+        self.token = token
+    }
+}
+
+extension GetIdentityCenterAuthTokenOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetIdentityCenterAuthTokenOutput(expirationTime: \(Swift.String(describing: expirationTime)), token: \"CONTENT_REDACTED\")"}
 }
 
 extension RedshiftClientTypes {
@@ -11816,8 +12039,7 @@ public struct GetReservedNodeExchangeConfigurationOptionsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionType = actionType
         self.clusterIdentifier = clusterIdentifier
         self.marker = marker
@@ -11841,8 +12063,7 @@ extension RedshiftClientTypes {
             sourceReservedNode: RedshiftClientTypes.ReservedNode? = nil,
             targetReservedNodeCount: Swift.Int? = nil,
             targetReservedNodeOffering: RedshiftClientTypes.ReservedNodeOffering? = nil
-        )
-        {
+        ) {
             self.sourceReservedNode = sourceReservedNode
             self.targetReservedNodeCount = targetReservedNodeCount
             self.targetReservedNodeOffering = targetReservedNodeOffering
@@ -11859,8 +12080,7 @@ public struct GetReservedNodeExchangeConfigurationOptionsOutput: Swift.Sendable 
     public init(
         marker: Swift.String? = nil,
         reservedNodeConfigurationOptionList: [RedshiftClientTypes.ReservedNodeConfigurationOption]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.reservedNodeConfigurationOptionList = reservedNodeConfigurationOptionList
     }
@@ -11880,8 +12100,7 @@ public struct GetReservedNodeExchangeOfferingsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         reservedNodeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxRecords = maxRecords
         self.reservedNodeId = reservedNodeId
@@ -11897,17 +12116,16 @@ public struct GetReservedNodeExchangeOfferingsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         reservedNodeOfferings: [RedshiftClientTypes.ReservedNodeOffering]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.reservedNodeOfferings = reservedNodeOfferings
     }
 }
 
 /// The resource policy isn't valid.
-public struct InvalidPolicyFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPolicyFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -11916,14 +12134,13 @@ public struct InvalidPolicyFault: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -11935,8 +12152,7 @@ public struct GetResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -11953,8 +12169,7 @@ extension RedshiftClientTypes {
         public init(
             policy: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.policy = policy
             self.resourceArn = resourceArn
         }
@@ -11967,8 +12182,7 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
 
     public init(
         resourcePolicy: RedshiftClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.resourcePolicy = resourcePolicy
     }
 }
@@ -12006,9 +12220,9 @@ extension RedshiftClientTypes {
 }
 
 /// You have exceeded the allowed number of table restore requests. Wait for your current table restore requests to complete before making a new request.
-public struct InProgressTableRestoreQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InProgressTableRestoreQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -12017,22 +12231,21 @@ public struct InProgressTableRestoreQuotaExceededFault: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The restore is invalid.
-public struct InvalidRestoreFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRestoreFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -12041,22 +12254,21 @@ public struct InvalidRestoreFault: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The value specified for the sourceDatabaseName, sourceSchemaName, or sourceTableName parameter, or a combination of these, doesn't exist in the snapshot.
-public struct InvalidTableRestoreArgumentFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTableRestoreArgumentFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -12065,15 +12277,72 @@ public struct InvalidTableRestoreArgumentFault: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension RedshiftClientTypes {
+
+    public enum LakehouseIdcRegistration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case associate
+        case disassociate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LakehouseIdcRegistration] {
+            return [
+                .associate,
+                .disassociate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .associate: return "Associate"
+            case .disassociate: return "Disassociate"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension RedshiftClientTypes {
+
+    public enum LakehouseRegistration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deregister
+        case register
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LakehouseRegistration] {
+            return [
+                .deregister,
+                .register
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deregister: return "Deregister"
+            case .register: return "Register"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -12092,8 +12361,7 @@ public struct ListRecommendationsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxRecords: Swift.Int? = nil,
         namespaceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.marker = marker
         self.maxRecords = maxRecords
@@ -12148,8 +12416,7 @@ extension RedshiftClientTypes {
             database: Swift.String? = nil,
             text: Swift.String? = nil,
             type: RedshiftClientTypes.RecommendedActionType? = nil
-        )
-        {
+        ) {
             self.command = command
             self.database = database
             self.text = text
@@ -12170,8 +12437,7 @@ extension RedshiftClientTypes {
         public init(
             link: Swift.String? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.link = link
             self.text = text
         }
@@ -12220,8 +12486,7 @@ extension RedshiftClientTypes {
             recommendedActions: [RedshiftClientTypes.RecommendedAction]? = nil,
             referenceLinks: [RedshiftClientTypes.ReferenceLink]? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterIdentifier = clusterIdentifier
             self.createdAt = createdAt
             self.description = description
@@ -12247,8 +12512,7 @@ public struct ListRecommendationsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         recommendations: [RedshiftClientTypes.Recommendation]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.recommendations = recommendations
     }
@@ -12264,8 +12528,7 @@ public struct ModifyAquaConfigurationInput: Swift.Sendable {
     public init(
         aquaConfigurationStatus: RedshiftClientTypes.AquaConfigurationStatus? = nil,
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.aquaConfigurationStatus = aquaConfigurationStatus
         self.clusterIdentifier = clusterIdentifier
     }
@@ -12277,8 +12540,7 @@ public struct ModifyAquaConfigurationOutput: Swift.Sendable {
 
     public init(
         aquaConfiguration: RedshiftClientTypes.AquaConfiguration? = nil
-    )
-    {
+    ) {
         self.aquaConfiguration = aquaConfiguration
     }
 }
@@ -12294,8 +12556,7 @@ public struct ModifyAuthenticationProfileInput: Swift.Sendable {
     public init(
         authenticationProfileContent: Swift.String? = nil,
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileContent = authenticationProfileContent
         self.authenticationProfileName = authenticationProfileName
     }
@@ -12310,17 +12571,16 @@ public struct ModifyAuthenticationProfileOutput: Swift.Sendable {
     public init(
         authenticationProfileContent: Swift.String? = nil,
         authenticationProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.authenticationProfileContent = authenticationProfileContent
         self.authenticationProfileName = authenticationProfileName
     }
 }
 
 /// The number of tables in the cluster exceeds the limit for the requested new cluster node type.
-public struct TableLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TableLimitExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -12329,22 +12589,21 @@ public struct TableLimitExceededFault: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A request option was specified that is not supported.
-public struct UnsupportedOptionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedOptionFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -12353,14 +12612,13 @@ public struct UnsupportedOptionFault: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -12369,7 +12627,7 @@ public struct UnsupportedOptionFault: ClientRuntime.ModeledError, AWSClientRunti
 public struct ModifyClusterInput: Swift.Sendable {
     /// If true, major version upgrades will be applied automatically to the cluster during the maintenance window. Default: false
     public var allowVersionUpgrade: Swift.Bool?
-    /// The number of days that automated snapshots are retained. If the value is 0, automated snapshots are disabled. Even if automated snapshots are disabled, you can still create manual snapshots when you want with [CreateClusterSnapshot]. If you decrease the automated snapshot retention period from its current value, existing automated snapshots that fall outside of the new retention period will be immediately deleted. You can't disable automated snapshots for RA3 node types. Set the automated retention period from 1-35 days. Default: Uses existing setting. Constraints: Must be a value from 0 to 35.
+    /// The number of days that automated snapshots are retained. If the value is 0, automated snapshots are disabled. Even if automated snapshots are disabled, you can still create manual snapshots when you want with [CreateClusterSnapshot]. If you decrease the automated snapshot retention period from its current value, existing automated snapshots that fall outside of the new retention period will be immediately deleted. You can't disable automated snapshots for RG or RA3 node types. Set the automated retention period from 1-35 days. Default: Uses existing setting. Constraints: Must be a value from 0 to 35.
     public var automatedSnapshotRetentionPeriod: Swift.Int?
     /// The option to initiate relocation for an Amazon Redshift cluster to the target Availability Zone.
     public var availabilityZone: Swift.String?
@@ -12398,6 +12656,8 @@ public struct ModifyClusterInput: Swift.Sendable {
     public var encrypted: Swift.Bool?
     /// An option that specifies whether to create the cluster with enhanced VPC routing enabled. To create a cluster that uses enhanced VPC routing, the cluster must be in a VPC. For more information, see [Enhanced VPC Routing](https://docs.aws.amazon.com/redshift/latest/mgmt/enhanced-vpc-routing.html) in the Amazon Redshift Cluster Management Guide. If this option is true, enhanced VPC routing is enabled. Default: false
     public var enhancedVpcRouting: Swift.Bool?
+    /// If true, allocates additional compute resources for running automatic optimization operations. Default: false
+    public var extraComputeForAutomaticOptimization: Swift.Bool?
     /// Specifies the name of the HSM client certificate the Amazon Redshift cluster uses to retrieve the data encryption keys stored in an HSM.
     public var hsmClientCertificateIdentifier: Swift.String?
     /// Specifies the name of the HSM configuration that contains the information the Amazon Redshift cluster can use to retrieve and store keys in an HSM.
@@ -12443,19 +12703,19 @@ public struct ModifyClusterInput: Swift.Sendable {
     ///
     /// Example: examplecluster
     public var newClusterIdentifier: Swift.String?
-    /// The new node type of the cluster. If you specify a new node type, you must also specify the number of nodes parameter. For more information about resizing clusters, go to [Resizing Clusters in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/rs-resize-tutorial.html) in the Amazon Redshift Cluster Management Guide. Valid Values: dc2.large | dc2.8xlarge | ra3.large | ra3.xlplus | ra3.4xlarge | ra3.16xlarge
+    /// The new node type of the cluster. If you specify a new node type, you must also specify the number of nodes parameter. For more information about resizing clusters, go to [Resizing Clusters in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/rs-resize-tutorial.html) in the Amazon Redshift Cluster Management Guide. Valid Values: dc2.large | dc2.8xlarge | rg.large | rg.xlarge | rg.4xlarge | rg.12xlarge | ra3.large | ra3.xlplus | ra3.4xlarge | ra3.16xlarge
     public var nodeType: Swift.String?
     /// The new number of nodes of the cluster. If you specify a new number of nodes, you must also specify the node type parameter. For more information about resizing clusters, go to [Resizing Clusters in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/rs-resize-tutorial.html) in the Amazon Redshift Cluster Management Guide. Valid Values: Integer greater than 0.
     public var numberOfNodes: Swift.Int?
     /// The option to change the port of an Amazon Redshift cluster. Valid Values:
     ///
-    /// * For clusters with ra3 nodes - Select a port within the ranges 5431-5455 or 8191-8215. (If you have an existing cluster with ra3 nodes, it isn't required that you change the port to these ranges.)
+    /// * For clusters with RG or RA3 nodes - Select a port within the ranges 5431-5455 or 8191-8215. (If you have an existing cluster with RG or RA3 nodes, it isn't required that you change the port to these ranges.)
     ///
     /// * For clusters with dc2 nodes - Select a port within the range 1150-65535.
     public var port: Swift.Int?
     /// The weekly time range (in UTC) during which system maintenance can occur, if necessary. If system maintenance is necessary during the window, it may result in an outage. This maintenance window change is made immediately. If the new maintenance window indicates the current time, there must be at least 120 minutes between the current time and end of the window in order to ensure that pending changes are applied. Default: Uses existing setting. Format: ddd:hh24:mi-ddd:hh24:mi, for example wed:07:30-wed:08:00. Valid Days: Mon | Tue | Wed | Thu | Fri | Sat | Sun Constraints: Must be at least 30 minutes.
     public var preferredMaintenanceWindow: Swift.String?
-    /// If true, the cluster can be accessed from a public network. Only clusters in VPCs can be set to be publicly available.
+    /// If true, the cluster can be accessed from a public network. Only clusters in VPCs can be set to be publicly available. Default: false
     public var publiclyAccessible: Swift.Bool?
     /// A list of virtual private cloud (VPC) security groups to be associated with the cluster. This change is asynchronously applied as soon as possible.
     public var vpcSecurityGroupIds: [Swift.String]?
@@ -12473,6 +12733,7 @@ public struct ModifyClusterInput: Swift.Sendable {
         elasticIp: Swift.String? = nil,
         encrypted: Swift.Bool? = nil,
         enhancedVpcRouting: Swift.Bool? = nil,
+        extraComputeForAutomaticOptimization: Swift.Bool? = nil,
         hsmClientCertificateIdentifier: Swift.String? = nil,
         hsmConfigurationIdentifier: Swift.String? = nil,
         ipAddressType: Swift.String? = nil,
@@ -12490,8 +12751,7 @@ public struct ModifyClusterInput: Swift.Sendable {
         preferredMaintenanceWindow: Swift.String? = nil,
         publiclyAccessible: Swift.Bool? = nil,
         vpcSecurityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.allowVersionUpgrade = allowVersionUpgrade
         self.automatedSnapshotRetentionPeriod = automatedSnapshotRetentionPeriod
         self.availabilityZone = availabilityZone
@@ -12504,6 +12764,7 @@ public struct ModifyClusterInput: Swift.Sendable {
         self.elasticIp = elasticIp
         self.encrypted = encrypted
         self.enhancedVpcRouting = enhancedVpcRouting
+        self.extraComputeForAutomaticOptimization = extraComputeForAutomaticOptimization
         self.hsmClientCertificateIdentifier = hsmClientCertificateIdentifier
         self.hsmConfigurationIdentifier = hsmConfigurationIdentifier
         self.ipAddressType = ipAddressType
@@ -12526,7 +12787,7 @@ public struct ModifyClusterInput: Swift.Sendable {
 
 extension ModifyClusterInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ModifyClusterInput(allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), multiAZ: \(Swift.String(describing: multiAZ)), newClusterIdentifier: \(Swift.String(describing: newClusterIdentifier)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
+        "ModifyClusterInput(allowVersionUpgrade: \(Swift.String(describing: allowVersionUpgrade)), automatedSnapshotRetentionPeriod: \(Swift.String(describing: automatedSnapshotRetentionPeriod)), availabilityZone: \(Swift.String(describing: availabilityZone)), availabilityZoneRelocation: \(Swift.String(describing: availabilityZoneRelocation)), clusterIdentifier: \(Swift.String(describing: clusterIdentifier)), clusterParameterGroupName: \(Swift.String(describing: clusterParameterGroupName)), clusterSecurityGroups: \(Swift.String(describing: clusterSecurityGroups)), clusterType: \(Swift.String(describing: clusterType)), clusterVersion: \(Swift.String(describing: clusterVersion)), elasticIp: \(Swift.String(describing: elasticIp)), encrypted: \(Swift.String(describing: encrypted)), enhancedVpcRouting: \(Swift.String(describing: enhancedVpcRouting)), extraComputeForAutomaticOptimization: \(Swift.String(describing: extraComputeForAutomaticOptimization)), hsmClientCertificateIdentifier: \(Swift.String(describing: hsmClientCertificateIdentifier)), hsmConfigurationIdentifier: \(Swift.String(describing: hsmConfigurationIdentifier)), ipAddressType: \(Swift.String(describing: ipAddressType)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), maintenanceTrackName: \(Swift.String(describing: maintenanceTrackName)), manageMasterPassword: \(Swift.String(describing: manageMasterPassword)), manualSnapshotRetentionPeriod: \(Swift.String(describing: manualSnapshotRetentionPeriod)), masterPasswordSecretKmsKeyId: \(Swift.String(describing: masterPasswordSecretKmsKeyId)), multiAZ: \(Swift.String(describing: multiAZ)), newClusterIdentifier: \(Swift.String(describing: newClusterIdentifier)), nodeType: \(Swift.String(describing: nodeType)), numberOfNodes: \(Swift.String(describing: numberOfNodes)), port: \(Swift.String(describing: port)), preferredMaintenanceWindow: \(Swift.String(describing: preferredMaintenanceWindow)), publiclyAccessible: \(Swift.String(describing: publiclyAccessible)), vpcSecurityGroupIds: \(Swift.String(describing: vpcSecurityGroupIds)), masterUserPassword: \"CONTENT_REDACTED\")"}
 }
 
 public struct ModifyClusterOutput: Swift.Sendable {
@@ -12535,8 +12796,7 @@ public struct ModifyClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -12552,8 +12812,7 @@ public struct ModifyClusterDbRevisionInput: Swift.Sendable {
     public init(
         clusterIdentifier: Swift.String? = nil,
         revisionTarget: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.revisionTarget = revisionTarget
     }
@@ -12565,8 +12824,7 @@ public struct ModifyClusterDbRevisionOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -12588,8 +12846,7 @@ public struct ModifyClusterIamRolesInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         defaultIamRoleArn: Swift.String? = nil,
         removeIamRoles: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.addIamRoles = addIamRoles
         self.clusterIdentifier = clusterIdentifier
         self.defaultIamRoleArn = defaultIamRoleArn
@@ -12603,8 +12860,7 @@ public struct ModifyClusterIamRolesOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -12615,7 +12871,7 @@ public struct ModifyClusterMaintenanceInput: Swift.Sendable {
     public var clusterIdentifier: Swift.String?
     /// A boolean indicating whether to enable the deferred maintenance window.
     public var deferMaintenance: Swift.Bool?
-    /// An integer indicating the duration of the maintenance window in days. If you specify a duration, you can't specify an end time. The duration must be 45 days or less.
+    /// An integer indicating the duration of the maintenance window in days. If you specify a duration, you can't specify an end time. The duration must be 60 days or less.
     public var deferMaintenanceDuration: Swift.Int?
     /// A timestamp indicating end time for the deferred maintenance window. If you specify an end time, you can't specify a duration.
     public var deferMaintenanceEndTime: Foundation.Date?
@@ -12631,8 +12887,7 @@ public struct ModifyClusterMaintenanceInput: Swift.Sendable {
         deferMaintenanceEndTime: Foundation.Date? = nil,
         deferMaintenanceIdentifier: Swift.String? = nil,
         deferMaintenanceStartTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.deferMaintenance = deferMaintenance
         self.deferMaintenanceDuration = deferMaintenanceDuration
@@ -12648,8 +12903,7 @@ public struct ModifyClusterMaintenanceOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -12666,8 +12920,7 @@ public struct ModifyClusterParameterGroupInput: Swift.Sendable {
     public init(
         parameterGroupName: Swift.String? = nil,
         parameters: [RedshiftClientTypes.Parameter]? = nil
-    )
-    {
+    ) {
         self.parameterGroupName = parameterGroupName
         self.parameters = parameters
     }
@@ -12683,8 +12936,7 @@ public struct ModifyClusterParameterGroupOutput: Swift.Sendable {
     public init(
         parameterGroupName: Swift.String? = nil,
         parameterGroupStatus: Swift.String? = nil
-    )
-    {
+    ) {
         self.parameterGroupName = parameterGroupName
         self.parameterGroupStatus = parameterGroupStatus
     }
@@ -12703,8 +12955,7 @@ public struct ModifyClusterSnapshotInput: Swift.Sendable {
         force: Swift.Bool? = nil,
         manualSnapshotRetentionPeriod: Swift.Int? = nil,
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.force = force
         self.manualSnapshotRetentionPeriod = manualSnapshotRetentionPeriod
         self.snapshotIdentifier = snapshotIdentifier
@@ -12717,8 +12968,7 @@ public struct ModifyClusterSnapshotOutput: Swift.Sendable {
 
     public init(
         snapshot: RedshiftClientTypes.Snapshot? = nil
-    )
-    {
+    ) {
         self.snapshot = snapshot
     }
 }
@@ -12736,8 +12986,7 @@ public struct ModifyClusterSnapshotScheduleInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         disassociateSchedule: Swift.Bool? = nil,
         scheduleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.disassociateSchedule = disassociateSchedule
         self.scheduleIdentifier = scheduleIdentifier
@@ -12745,9 +12994,9 @@ public struct ModifyClusterSnapshotScheduleInput: Swift.Sendable {
 }
 
 /// A specified subnet is already in use by another cluster.
-public struct SubnetAlreadyInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubnetAlreadyInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -12756,14 +13005,13 @@ public struct SubnetAlreadyInUse: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -12783,8 +13031,7 @@ public struct ModifyClusterSubnetGroupInput: Swift.Sendable {
         clusterSubnetGroupName: Swift.String? = nil,
         description: Swift.String? = nil,
         subnetIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroupName = clusterSubnetGroupName
         self.description = description
         self.subnetIds = subnetIds
@@ -12797,8 +13044,7 @@ public struct ModifyClusterSubnetGroupOutput: Swift.Sendable {
 
     public init(
         clusterSubnetGroup: RedshiftClientTypes.ClusterSubnetGroup? = nil
-    )
-    {
+    ) {
         self.clusterSubnetGroup = clusterSubnetGroup
     }
 }
@@ -12818,8 +13064,7 @@ public struct ModifyCustomDomainAssociationInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         customDomainCertificateArn: Swift.String? = nil,
         customDomainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.customDomainCertificateArn = customDomainCertificateArn
         self.customDomainName = customDomainName
@@ -12841,8 +13086,7 @@ public struct ModifyCustomDomainAssociationOutput: Swift.Sendable {
         customDomainCertExpiryTime: Swift.String? = nil,
         customDomainCertificateArn: Swift.String? = nil,
         customDomainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.customDomainCertExpiryTime = customDomainCertExpiryTime
         self.customDomainCertificateArn = customDomainCertificateArn
@@ -12860,8 +13104,7 @@ public struct ModifyEndpointAccessInput: Swift.Sendable {
     public init(
         endpointName: Swift.String? = nil,
         vpcSecurityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.endpointName = endpointName
         self.vpcSecurityGroupIds = vpcSecurityGroupIds
     }
@@ -12901,8 +13144,7 @@ public struct ModifyEndpointAccessOutput: Swift.Sendable {
         subnetGroupName: Swift.String? = nil,
         vpcEndpoint: RedshiftClientTypes.VpcEndpoint? = nil,
         vpcSecurityGroups: [RedshiftClientTypes.VpcSecurityGroupMembership]? = nil
-    )
-    {
+    ) {
         self.address = address
         self.clusterIdentifier = clusterIdentifier
         self.endpointCreateTime = endpointCreateTime
@@ -12942,8 +13184,7 @@ public struct ModifyEventSubscriptionInput: Swift.Sendable {
         sourceIds: [Swift.String]? = nil,
         sourceType: Swift.String? = nil,
         subscriptionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.enabled = enabled
         self.eventCategories = eventCategories
         self.severity = severity
@@ -12960,8 +13201,7 @@ public struct ModifyEventSubscriptionOutput: Swift.Sendable {
 
     public init(
         eventSubscription: RedshiftClientTypes.EventSubscription? = nil
-    )
-    {
+    ) {
         self.eventSubscription = eventSubscription
     }
 }
@@ -12979,8 +13219,7 @@ public struct ModifyIntegrationInput: Swift.Sendable {
         description: Swift.String? = nil,
         integrationArn: Swift.String? = nil,
         integrationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.integrationArn = integrationArn
         self.integrationName = integrationName
@@ -13023,8 +13262,7 @@ public struct ModifyIntegrationOutput: Swift.Sendable {
         status: RedshiftClientTypes.ZeroETLIntegrationStatus? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.createTime = createTime
         self.description = description
@@ -13036,6 +13274,96 @@ public struct ModifyIntegrationOutput: Swift.Sendable {
         self.status = status
         self.tags = tags
         self.targetArn = targetArn
+    }
+}
+
+public struct ModifyLakehouseConfigurationInput: Swift.Sendable {
+    /// The name of the Glue data catalog that will be associated with the cluster enabled with Amazon Redshift federated permissions. Constraints:
+    ///
+    /// * Must contain at least one lowercase letter.
+    ///
+    /// * Can only contain lowercase letters (a-z), numbers (0-9), underscores (_), and hyphens (-).
+    ///
+    ///
+    /// Pattern: ^[a-z0-9_-]*[a-z]+[a-z0-9_-]*$ Example: my-catalog_01
+    public var catalogName: Swift.String?
+    /// The unique identifier of the cluster whose lakehouse configuration you want to modify.
+    /// This member is required.
+    public var clusterIdentifier: Swift.String?
+    /// A boolean value that, if true, validates the request without actually modifying the lakehouse configuration. Use this to check for errors before making changes.
+    public var dryRun: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center application used for enabling Amazon Web Services IAM Identity Center trusted identity propagation on a cluster enabled with Amazon Redshift federated permissions.
+    public var lakehouseIdcApplicationArn: Swift.String?
+    /// Modifies the Amazon Web Services IAM Identity Center trusted identity propagation on a cluster enabled with Amazon Redshift federated permissions. Valid values are Associate or Disassociate.
+    public var lakehouseIdcRegistration: RedshiftClientTypes.LakehouseIdcRegistration?
+    /// Specifies whether to register or deregister the cluster with Amazon Redshift federated permissions. Valid values are Register or Deregister.
+    public var lakehouseRegistration: RedshiftClientTypes.LakehouseRegistration?
+
+    public init(
+        catalogName: Swift.String? = nil,
+        clusterIdentifier: Swift.String? = nil,
+        dryRun: Swift.Bool? = nil,
+        lakehouseIdcApplicationArn: Swift.String? = nil,
+        lakehouseIdcRegistration: RedshiftClientTypes.LakehouseIdcRegistration? = nil,
+        lakehouseRegistration: RedshiftClientTypes.LakehouseRegistration? = nil
+    ) {
+        self.catalogName = catalogName
+        self.clusterIdentifier = clusterIdentifier
+        self.dryRun = dryRun
+        self.lakehouseIdcApplicationArn = lakehouseIdcApplicationArn
+        self.lakehouseIdcRegistration = lakehouseIdcRegistration
+        self.lakehouseRegistration = lakehouseRegistration
+    }
+}
+
+/// Contains configuration information for lakehouse integration, including the cluster identifier, catalog ARN, and registration status.
+public struct ModifyLakehouseConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the Glue data catalog associated with the lakehouse configuration.
+    public var catalogArn: Swift.String?
+    /// The unique identifier of the cluster associated with this lakehouse configuration.
+    public var clusterIdentifier: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center application used for enabling Amazon Web Services IAM Identity Center trusted identity propagation on a cluster enabled with Amazon Redshift federated permissions.
+    public var lakehouseIdcApplicationArn: Swift.String?
+    /// The current status of the lakehouse registration. Indicates whether the cluster is successfully registered with the lakehouse.
+    public var lakehouseRegistrationStatus: Swift.String?
+
+    public init(
+        catalogArn: Swift.String? = nil,
+        clusterIdentifier: Swift.String? = nil,
+        lakehouseIdcApplicationArn: Swift.String? = nil,
+        lakehouseRegistrationStatus: Swift.String? = nil
+    ) {
+        self.catalogArn = catalogArn
+        self.clusterIdentifier = clusterIdentifier
+        self.lakehouseIdcApplicationArn = lakehouseIdcApplicationArn
+        self.lakehouseRegistrationStatus = lakehouseRegistrationStatus
+    }
+}
+
+public struct ModifyQev2IdcApplicationInput: Swift.Sendable {
+    /// The display name for the Amazon Redshift Query Editor (QEV2) IAM Identity Center application. It appears in the console.
+    public var idcDisplayName: Swift.String?
+    /// The Amazon Resource Name (ARN) for the Amazon Redshift Query Editor (QEV2) application that integrates with IAM Identity Center.
+    /// This member is required.
+    public var qev2IdcApplicationArn: Swift.String?
+
+    public init(
+        idcDisplayName: Swift.String? = nil,
+        qev2IdcApplicationArn: Swift.String? = nil
+    ) {
+        self.idcDisplayName = idcDisplayName
+        self.qev2IdcApplicationArn = qev2IdcApplicationArn
+    }
+}
+
+public struct ModifyQev2IdcApplicationOutput: Swift.Sendable {
+    /// Contains configuration and status information for an Amazon Redshift Query Editor (QEV2) application that is registered with IAM Identity Center.
+    public var qev2IdcApplication: RedshiftClientTypes.Qev2IdcApplication?
+
+    public init(
+        qev2IdcApplication: RedshiftClientTypes.Qev2IdcApplication? = nil
+    ) {
+        self.qev2IdcApplication = qev2IdcApplication
     }
 }
 
@@ -13061,8 +13389,7 @@ public struct ModifyRedshiftIdcApplicationInput: Swift.Sendable {
         identityNamespace: Swift.String? = nil,
         redshiftIdcApplicationArn: Swift.String? = nil,
         serviceIntegrations: [RedshiftClientTypes.ServiceIntegrationsUnion]? = nil
-    )
-    {
+    ) {
         self.authorizedTokenIssuerList = authorizedTokenIssuerList
         self.iamRoleArn = iamRoleArn
         self.idcDisplayName = idcDisplayName
@@ -13078,8 +13405,7 @@ public struct ModifyRedshiftIdcApplicationOutput: Swift.Sendable {
 
     public init(
         redshiftIdcApplication: RedshiftClientTypes.RedshiftIdcApplication? = nil
-    )
-    {
+    ) {
         self.redshiftIdcApplication = redshiftIdcApplication
     }
 }
@@ -13112,8 +13438,7 @@ public struct ModifyScheduledActionInput: Swift.Sendable {
         scheduledActionName: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         targetAction: RedshiftClientTypes.ScheduledActionType? = nil
-    )
-    {
+    ) {
         self.enable = enable
         self.endTime = endTime
         self.iamRole = iamRole
@@ -13156,8 +13481,7 @@ public struct ModifyScheduledActionOutput: Swift.Sendable {
         startTime: Foundation.Date? = nil,
         state: RedshiftClientTypes.ScheduledActionState? = nil,
         targetAction: RedshiftClientTypes.ScheduledActionType? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.iamRole = iamRole
         self.nextInvocations = nextInvocations
@@ -13171,9 +13495,9 @@ public struct ModifyScheduledActionOutput: Swift.Sendable {
 }
 
 /// Cross-region snapshot copy was temporarily disabled. Try your request again.
-public struct SnapshotCopyDisabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotCopyDisabledFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -13182,14 +13506,13 @@ public struct SnapshotCopyDisabledFault: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -13209,8 +13532,7 @@ public struct ModifySnapshotCopyRetentionPeriodInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         manual: Swift.Bool? = nil,
         retentionPeriod: Swift.Int? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.manual = manual
         self.retentionPeriod = retentionPeriod
@@ -13223,16 +13545,15 @@ public struct ModifySnapshotCopyRetentionPeriodOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
 
 /// The specified snapshot schedule is already being updated.
-public struct SnapshotScheduleUpdateInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapshotScheduleUpdateInProgressFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -13241,14 +13562,13 @@ public struct SnapshotScheduleUpdateInProgressFault: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -13264,8 +13584,7 @@ public struct ModifySnapshotScheduleInput: Swift.Sendable {
     public init(
         scheduleDefinitions: [Swift.String]? = nil,
         scheduleIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.scheduleDefinitions = scheduleDefinitions
         self.scheduleIdentifier = scheduleIdentifier
     }
@@ -13296,8 +13615,7 @@ public struct ModifySnapshotScheduleOutput: Swift.Sendable {
         scheduleDescription: Swift.String? = nil,
         scheduleIdentifier: Swift.String? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.associatedClusterCount = associatedClusterCount
         self.associatedClusters = associatedClusters
         self.nextInvocations = nextInvocations
@@ -13321,8 +13639,7 @@ public struct ModifyUsageLimitInput: Swift.Sendable {
         amount: Swift.Int? = nil,
         breachAction: RedshiftClientTypes.UsageLimitBreachAction? = nil,
         usageLimitId: Swift.String? = nil
-    )
-    {
+    ) {
         self.amount = amount
         self.breachAction = breachAction
         self.usageLimitId = usageLimitId
@@ -13363,8 +13680,7 @@ public struct ModifyUsageLimitOutput: Swift.Sendable {
         period: RedshiftClientTypes.UsageLimitPeriod? = nil,
         tags: [RedshiftClientTypes.Tag]? = nil,
         usageLimitId: Swift.String? = nil
-    )
-    {
+    ) {
         self.amount = amount
         self.breachAction = breachAction
         self.clusterIdentifier = clusterIdentifier
@@ -13384,8 +13700,7 @@ public struct PauseClusterInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -13396,16 +13711,15 @@ public struct PauseClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
 
 /// Request would exceed the user's compute node quota. For information about increasing your quota, go to [Limits in Amazon Redshift](https://docs.aws.amazon.com/redshift/latest/mgmt/amazon-redshift-limits.html) in the Amazon Redshift Cluster Management Guide.
-public struct ReservedNodeQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ReservedNodeQuotaExceededFault: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -13414,14 +13728,13 @@ public struct ReservedNodeQuotaExceededFault: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -13437,8 +13750,7 @@ public struct PurchaseReservedNodeOfferingInput: Swift.Sendable {
     public init(
         nodeCount: Swift.Int? = nil,
         reservedNodeOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.nodeCount = nodeCount
         self.reservedNodeOfferingId = reservedNodeOfferingId
     }
@@ -13450,8 +13762,7 @@ public struct PurchaseReservedNodeOfferingOutput: Swift.Sendable {
 
     public init(
         reservedNode: RedshiftClientTypes.ReservedNode? = nil
-    )
-    {
+    ) {
         self.reservedNode = reservedNode
     }
 }
@@ -13467,8 +13778,7 @@ public struct PutResourcePolicyInput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.resourceArn = resourceArn
     }
@@ -13480,8 +13790,7 @@ public struct PutResourcePolicyOutput: Swift.Sendable {
 
     public init(
         resourcePolicy: RedshiftClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.resourcePolicy = resourcePolicy
     }
 }
@@ -13494,8 +13803,7 @@ public struct RebootClusterInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -13506,9 +13814,36 @@ public struct RebootClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
+    }
+}
+
+public struct RegisterNamespaceInput: Swift.Sendable {
+    /// An array containing the ID of the consumer account that you want to register the namespace to.
+    /// This member is required.
+    public var consumerIdentifiers: [Swift.String]?
+    /// The unique identifier of the cluster or serverless namespace that you want to register.
+    /// This member is required.
+    public var namespaceIdentifier: RedshiftClientTypes.NamespaceIdentifierUnion?
+
+    public init(
+        consumerIdentifiers: [Swift.String]? = nil,
+        namespaceIdentifier: RedshiftClientTypes.NamespaceIdentifierUnion? = nil
+    ) {
+        self.consumerIdentifiers = consumerIdentifiers
+        self.namespaceIdentifier = namespaceIdentifier
+    }
+}
+
+public struct RegisterNamespaceOutput: Swift.Sendable {
+    /// The registration status of the cluster or serverless namespace.
+    public var status: RedshiftClientTypes.NamespaceRegistrationStatus?
+
+    public init(
+        status: RedshiftClientTypes.NamespaceRegistrationStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -13519,8 +13854,7 @@ public struct RejectDataShareInput: Swift.Sendable {
 
     public init(
         dataShareArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataShareArn = dataShareArn
     }
 }
@@ -13532,6 +13866,8 @@ public struct RejectDataShareOutput: Swift.Sendable {
     public var dataShareArn: Swift.String?
     /// A value that specifies when the datashare has an association between producer and data consumers.
     public var dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]?
+    /// The type of the datashare created by RegisterNamespace.
+    public var dataShareType: RedshiftClientTypes.DataShareType?
     /// The identifier of a datashare to show its managing entity.
     public var managedBy: Swift.String?
     /// The Amazon Resource Name (ARN) of the producer namespace.
@@ -13541,13 +13877,14 @@ public struct RejectDataShareOutput: Swift.Sendable {
         allowPubliclyAccessibleConsumers: Swift.Bool? = nil,
         dataShareArn: Swift.String? = nil,
         dataShareAssociations: [RedshiftClientTypes.DataShareAssociation]? = nil,
+        dataShareType: RedshiftClientTypes.DataShareType? = nil,
         managedBy: Swift.String? = nil,
         producerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowPubliclyAccessibleConsumers = allowPubliclyAccessibleConsumers
         self.dataShareArn = dataShareArn
         self.dataShareAssociations = dataShareAssociations
+        self.dataShareType = dataShareType
         self.managedBy = managedBy
         self.producerArn = producerArn
     }
@@ -13567,8 +13904,7 @@ public struct ResetClusterParameterGroupInput: Swift.Sendable {
         parameterGroupName: Swift.String? = nil,
         parameters: [RedshiftClientTypes.Parameter]? = nil,
         resetAllParameters: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.parameterGroupName = parameterGroupName
         self.parameters = parameters
         self.resetAllParameters = resetAllParameters
@@ -13585,8 +13921,7 @@ public struct ResetClusterParameterGroupOutput: Swift.Sendable {
     public init(
         parameterGroupName: Swift.String? = nil,
         parameterGroupStatus: Swift.String? = nil
-    )
-    {
+    ) {
         self.parameterGroupName = parameterGroupName
         self.parameterGroupStatus = parameterGroupStatus
     }
@@ -13618,8 +13953,7 @@ public struct ResizeClusterInput: Swift.Sendable {
         numberOfNodes: Swift.Int? = nil,
         reservedNodeId: Swift.String? = nil,
         targetReservedNodeOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.classic = classic
         self.clusterIdentifier = clusterIdentifier
         self.clusterType = clusterType
@@ -13636,8 +13970,7 @@ public struct ResizeClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -13650,12 +13983,21 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
     public var allowVersionUpgrade: Swift.Bool?
     /// This parameter is retired. It does not set the AQUA configuration status. Amazon Redshift automatically determines whether to use AQUA (Advanced Query Accelerator).
     public var aquaConfigurationStatus: RedshiftClientTypes.AquaConfigurationStatus?
-    /// The number of days that automated snapshots are retained. If the value is 0, automated snapshots are disabled. Even if automated snapshots are disabled, you can still create manual snapshots when you want with [CreateClusterSnapshot]. You can't disable automated snapshots for RA3 node types. Set the automated retention period from 1-35 days. Default: The value selected for the cluster from which the snapshot was taken. Constraints: Must be a value from 0 to 35.
+    /// The number of days that automated snapshots are retained. If the value is 0, automated snapshots are disabled. Even if automated snapshots are disabled, you can still create manual snapshots when you want with [CreateClusterSnapshot]. You can't disable automated snapshots for RG or RA3 node types. Set the automated retention period from 1-35 days. Default: The value selected for the cluster from which the snapshot was taken. Constraints: Must be a value from 0 to 35.
     public var automatedSnapshotRetentionPeriod: Swift.Int?
     /// The Amazon EC2 Availability Zone in which to restore the cluster. Default: A random, system-chosen Availability Zone. Example: us-east-2a
     public var availabilityZone: Swift.String?
     /// The option to enable relocation for an Amazon Redshift cluster between Availability Zones after the cluster is restored.
     public var availabilityZoneRelocation: Swift.Bool?
+    /// The name of the Glue Data Catalog that will be associated with the cluster enabled with Amazon Redshift federated permissions. Constraints:
+    ///
+    /// * Must contain at least one lowercase letter.
+    ///
+    /// * Can only contain lowercase letters (a-z), numbers (0-9), underscores (_), and hyphens (-).
+    ///
+    ///
+    /// Pattern: ^[a-z0-9_-]*[a-z]+[a-z0-9_-]*$ Example: my-catalog_01
+    public var catalogName: Swift.String?
     /// The identifier of the cluster that will be created from restoring the snapshot. Constraints:
     ///
     /// * Must contain from 1 to 63 alphanumeric characters or hyphens.
@@ -13715,12 +14057,14 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
     public var numberOfNodes: Swift.Int?
     /// The Amazon Web Services account used to create or copy the snapshot. Required if you are restoring a snapshot you do not own, optional if you own the snapshot.
     public var ownerAccount: Swift.String?
-    /// The port number on which the cluster accepts connections. Default: The same port as the original cluster. Valid values: For clusters with DC2 nodes, must be within the range 1150-65535. For clusters with ra3 nodes, must be within the ranges 5431-5455 or 8191-8215.
+    /// The port number on which the cluster accepts connections. Default: The same port as the original cluster. Valid values: For clusters with DC2 nodes, must be within the range 1150-65535. For clusters with RG or RA3 nodes, must be within the ranges 5431-5455 or 8191-8215.
     public var port: Swift.Int?
     /// The weekly time range (in UTC) during which automated cluster maintenance can occur. Format: ddd:hh24:mi-ddd:hh24:mi Default: The value selected for the cluster from which the snapshot was taken. For more information about the time blocks for each region, see [Maintenance Windows](https://docs.aws.amazon.com/redshift/latest/mgmt/working-with-clusters.html#rs-maintenance-windows) in Amazon Redshift Cluster Management Guide. Valid Days: Mon | Tue | Wed | Thu | Fri | Sat | Sun Constraints: Minimum 30-minute window.
     public var preferredMaintenanceWindow: Swift.String?
-    /// If true, the cluster can be accessed from a public network.
+    /// If true, the cluster can be accessed from a public network. Default: false
     public var publiclyAccessible: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the IAM Identity Center application used for enabling Amazon Web Services IAM Identity Center trusted identity propagation on a cluster enabled with Amazon Redshift federated permissions.
+    public var redshiftIdcApplicationArn: Swift.String?
     /// The identifier of the target reserved node offering.
     public var reservedNodeId: Swift.String?
     /// The Amazon Resource Name (ARN) of the snapshot associated with the message to restore from a cluster. You must specify this parameter or snapshotIdentifier, but not both.
@@ -13743,6 +14087,7 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
         automatedSnapshotRetentionPeriod: Swift.Int? = nil,
         availabilityZone: Swift.String? = nil,
         availabilityZoneRelocation: Swift.Bool? = nil,
+        catalogName: Swift.String? = nil,
         clusterIdentifier: Swift.String? = nil,
         clusterParameterGroupName: Swift.String? = nil,
         clusterSecurityGroups: [Swift.String]? = nil,
@@ -13767,6 +14112,7 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
         port: Swift.Int? = nil,
         preferredMaintenanceWindow: Swift.String? = nil,
         publiclyAccessible: Swift.Bool? = nil,
+        redshiftIdcApplicationArn: Swift.String? = nil,
         reservedNodeId: Swift.String? = nil,
         snapshotArn: Swift.String? = nil,
         snapshotClusterIdentifier: Swift.String? = nil,
@@ -13774,14 +14120,14 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
         snapshotScheduleIdentifier: Swift.String? = nil,
         targetReservedNodeOfferingId: Swift.String? = nil,
         vpcSecurityGroupIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.additionalInfo = additionalInfo
         self.allowVersionUpgrade = allowVersionUpgrade
         self.aquaConfigurationStatus = aquaConfigurationStatus
         self.automatedSnapshotRetentionPeriod = automatedSnapshotRetentionPeriod
         self.availabilityZone = availabilityZone
         self.availabilityZoneRelocation = availabilityZoneRelocation
+        self.catalogName = catalogName
         self.clusterIdentifier = clusterIdentifier
         self.clusterParameterGroupName = clusterParameterGroupName
         self.clusterSecurityGroups = clusterSecurityGroups
@@ -13806,6 +14152,7 @@ public struct RestoreFromClusterSnapshotInput: Swift.Sendable {
         self.port = port
         self.preferredMaintenanceWindow = preferredMaintenanceWindow
         self.publiclyAccessible = publiclyAccessible
+        self.redshiftIdcApplicationArn = redshiftIdcApplicationArn
         self.reservedNodeId = reservedNodeId
         self.snapshotArn = snapshotArn
         self.snapshotClusterIdentifier = snapshotClusterIdentifier
@@ -13822,8 +14169,7 @@ public struct RestoreFromClusterSnapshotOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -13864,8 +14210,7 @@ public struct RestoreTableFromClusterSnapshotInput: Swift.Sendable {
         sourceTableName: Swift.String? = nil,
         targetDatabaseName: Swift.String? = nil,
         targetSchemaName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
         self.enableCaseSensitiveIdentifier = enableCaseSensitiveIdentifier
         self.newTableName = newTableName
@@ -13884,8 +14229,7 @@ public struct RestoreTableFromClusterSnapshotOutput: Swift.Sendable {
 
     public init(
         tableRestoreStatus: RedshiftClientTypes.TableRestoreStatus? = nil
-    )
-    {
+    ) {
         self.tableRestoreStatus = tableRestoreStatus
     }
 }
@@ -13898,8 +14242,7 @@ public struct ResumeClusterInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -13910,8 +14253,7 @@ public struct ResumeClusterOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -13933,8 +14275,7 @@ public struct RevokeClusterSecurityGroupIngressInput: Swift.Sendable {
         clusterSecurityGroupName: Swift.String? = nil,
         ec2SecurityGroupName: Swift.String? = nil,
         ec2SecurityGroupOwnerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.cidrip = cidrip
         self.clusterSecurityGroupName = clusterSecurityGroupName
         self.ec2SecurityGroupName = ec2SecurityGroupName
@@ -13948,8 +14289,7 @@ public struct RevokeClusterSecurityGroupIngressOutput: Swift.Sendable {
 
     public init(
         clusterSecurityGroup: RedshiftClientTypes.ClusterSecurityGroup? = nil
-    )
-    {
+    ) {
         self.clusterSecurityGroup = clusterSecurityGroup
     }
 }
@@ -13969,8 +14309,7 @@ public struct RevokeEndpointAccessInput: Swift.Sendable {
         clusterIdentifier: Swift.String? = nil,
         force: Swift.Bool? = nil,
         vpcIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.account = account
         self.clusterIdentifier = clusterIdentifier
         self.force = force
@@ -14009,8 +14348,7 @@ public struct RevokeEndpointAccessOutput: Swift.Sendable {
         grantee: Swift.String? = nil,
         grantor: Swift.String? = nil,
         status: RedshiftClientTypes.AuthorizationStatus? = nil
-    )
-    {
+    ) {
         self.allowedAllVPCs = allowedAllVPCs
         self.allowedVPCs = allowedVPCs
         self.authorizeTime = authorizeTime
@@ -14040,8 +14378,7 @@ public struct RevokeSnapshotAccessInput: Swift.Sendable {
         snapshotArn: Swift.String? = nil,
         snapshotClusterIdentifier: Swift.String? = nil,
         snapshotIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountWithRestoreAccess = accountWithRestoreAccess
         self.snapshotArn = snapshotArn
         self.snapshotClusterIdentifier = snapshotClusterIdentifier
@@ -14055,8 +14392,7 @@ public struct RevokeSnapshotAccessOutput: Swift.Sendable {
 
     public init(
         snapshot: RedshiftClientTypes.Snapshot? = nil
-    )
-    {
+    ) {
         self.snapshot = snapshot
     }
 }
@@ -14069,8 +14405,7 @@ public struct RotateEncryptionKeyInput: Swift.Sendable {
 
     public init(
         clusterIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterIdentifier = clusterIdentifier
     }
 }
@@ -14081,8 +14416,7 @@ public struct RotateEncryptionKeyOutput: Swift.Sendable {
 
     public init(
         cluster: RedshiftClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -14113,8 +14447,7 @@ public struct UpdatePartnerStatusInput: Swift.Sendable {
         partnerName: Swift.String? = nil,
         status: RedshiftClientTypes.PartnerIntegrationStatus? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.clusterIdentifier = clusterIdentifier
         self.databaseName = databaseName
@@ -14133,8 +14466,7 @@ public struct UpdatePartnerStatusOutput: Swift.Sendable {
     public init(
         databaseName: Swift.String? = nil,
         partnerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.partnerName = partnerName
     }
@@ -14301,6 +14633,13 @@ extension CreateIntegrationInput {
     }
 }
 
+extension CreateQev2IdcApplicationInput {
+
+    static func urlPathProvider(_ value: CreateQev2IdcApplicationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension CreateRedshiftIdcApplicationInput {
 
     static func urlPathProvider(_ value: CreateRedshiftIdcApplicationInput) -> Swift.String? {
@@ -14441,6 +14780,13 @@ extension DeletePartnerInput {
     }
 }
 
+extension DeleteQev2IdcApplicationInput {
+
+    static func urlPathProvider(_ value: DeleteQev2IdcApplicationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DeleteRedshiftIdcApplicationInput {
 
     static func urlPathProvider(_ value: DeleteRedshiftIdcApplicationInput) -> Swift.String? {
@@ -14486,6 +14832,13 @@ extension DeleteTagsInput {
 extension DeleteUsageLimitInput {
 
     static func urlPathProvider(_ value: DeleteUsageLimitInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension DeregisterNamespaceInput {
+
+    static func urlPathProvider(_ value: DeregisterNamespaceInput) -> Swift.String? {
         return "/"
     }
 }
@@ -14693,6 +15046,13 @@ extension DescribePartnersInput {
     }
 }
 
+extension DescribeQev2IdcApplicationsInput {
+
+    static func urlPathProvider(_ value: DescribeQev2IdcApplicationsInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension DescribeRedshiftIdcApplicationsInput {
 
     static func urlPathProvider(_ value: DescribeRedshiftIdcApplicationsInput) -> Swift.String? {
@@ -14833,6 +15193,13 @@ extension GetClusterCredentialsWithIAMInput {
     }
 }
 
+extension GetIdentityCenterAuthTokenInput {
+
+    static func urlPathProvider(_ value: GetIdentityCenterAuthTokenInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension GetReservedNodeExchangeConfigurationOptionsInput {
 
     static func urlPathProvider(_ value: GetReservedNodeExchangeConfigurationOptionsInput) -> Swift.String? {
@@ -14959,6 +15326,20 @@ extension ModifyIntegrationInput {
     }
 }
 
+extension ModifyLakehouseConfigurationInput {
+
+    static func urlPathProvider(_ value: ModifyLakehouseConfigurationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension ModifyQev2IdcApplicationInput {
+
+    static func urlPathProvider(_ value: ModifyQev2IdcApplicationInput) -> Swift.String? {
+        return "/"
+    }
+}
+
 extension ModifyRedshiftIdcApplicationInput {
 
     static func urlPathProvider(_ value: ModifyRedshiftIdcApplicationInput) -> Swift.String? {
@@ -15018,6 +15399,13 @@ extension PutResourcePolicyInput {
 extension RebootClusterInput {
 
     static func urlPathProvider(_ value: RebootClusterInput) -> Swift.String? {
+        return "/"
+    }
+}
+
+extension RegisterNamespaceInput {
+
+    static func urlPathProvider(_ value: RegisterNamespaceInput) -> Swift.String? {
         return "/"
     }
 }
@@ -15253,6 +15641,7 @@ extension CreateClusterInput {
         try writer["AutomatedSnapshotRetentionPeriod"].write(value.automatedSnapshotRetentionPeriod)
         try writer["AvailabilityZone"].write(value.availabilityZone)
         try writer["AvailabilityZoneRelocation"].write(value.availabilityZoneRelocation)
+        try writer["CatalogName"].write(value.catalogName)
         try writer["ClusterIdentifier"].write(value.clusterIdentifier)
         try writer["ClusterParameterGroupName"].write(value.clusterParameterGroupName)
         try writer["ClusterSecurityGroups"].writeList(value.clusterSecurityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "ClusterSecurityGroupName", isFlattened: false)
@@ -15264,6 +15653,7 @@ extension CreateClusterInput {
         try writer["ElasticIp"].write(value.elasticIp)
         try writer["Encrypted"].write(value.encrypted)
         try writer["EnhancedVpcRouting"].write(value.enhancedVpcRouting)
+        try writer["ExtraComputeForAutomaticOptimization"].write(value.extraComputeForAutomaticOptimization)
         try writer["HsmClientCertificateIdentifier"].write(value.hsmClientCertificateIdentifier)
         try writer["HsmConfigurationIdentifier"].write(value.hsmConfigurationIdentifier)
         try writer["IamRoles"].writeList(value.iamRoles, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "IamRoleArn", isFlattened: false)
@@ -15428,10 +15818,24 @@ extension CreateIntegrationInput {
     }
 }
 
+extension CreateQev2IdcApplicationInput {
+
+    static func write(value: CreateQev2IdcApplicationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IdcDisplayName"].write(value.idcDisplayName)
+        try writer["IdcInstanceArn"].write(value.idcInstanceArn)
+        try writer["Qev2IdcApplicationName"].write(value.qev2IdcApplicationName)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RedshiftClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
+        try writer["Action"].write("CreateQev2IdcApplication")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
 extension CreateRedshiftIdcApplicationInput {
 
     static func write(value: CreateRedshiftIdcApplicationInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
+        try writer["ApplicationType"].write(value.applicationType)
         try writer["AuthorizedTokenIssuerList"].writeList(value.authorizedTokenIssuerList, memberWritingClosure: RedshiftClientTypes.AuthorizedTokenIssuer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["IamRoleArn"].write(value.iamRoleArn)
         try writer["IdcDisplayName"].write(value.idcDisplayName)
@@ -15439,6 +15843,8 @@ extension CreateRedshiftIdcApplicationInput {
         try writer["IdentityNamespace"].write(value.identityNamespace)
         try writer["RedshiftIdcApplicationName"].write(value.redshiftIdcApplicationName)
         try writer["ServiceIntegrations"].writeList(value.serviceIntegrations, memberWritingClosure: RedshiftClientTypes.ServiceIntegrationsUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SsoTagKeys"].writeList(value.ssoTagKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "TagKey", isFlattened: false)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: RedshiftClientTypes.Tag.write(value:to:), memberNodeInfo: "Tag", isFlattened: false)
         try writer["Action"].write("CreateRedshiftIdcApplication")
         try writer["Version"].write("2012-12-01")
     }
@@ -15664,6 +16070,16 @@ extension DeletePartnerInput {
     }
 }
 
+extension DeleteQev2IdcApplicationInput {
+
+    static func write(value: DeleteQev2IdcApplicationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Qev2IdcApplicationArn"].write(value.qev2IdcApplicationArn)
+        try writer["Action"].write("DeleteQev2IdcApplication")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
 extension DeleteRedshiftIdcApplicationInput {
 
     static func write(value: DeleteRedshiftIdcApplicationInput?, to writer: SmithyFormURL.Writer) throws {
@@ -15731,6 +16147,17 @@ extension DeleteUsageLimitInput {
         guard let value else { return }
         try writer["UsageLimitId"].write(value.usageLimitId)
         try writer["Action"].write("DeleteUsageLimit")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
+extension DeregisterNamespaceInput {
+
+    static func write(value: DeregisterNamespaceInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConsumerIdentifiers"].writeList(value.consumerIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NamespaceIdentifier"].write(value.namespaceIdentifier, with: RedshiftClientTypes.NamespaceIdentifierUnion.write(value:to:))
+        try writer["Action"].write("DeregisterNamespace")
         try writer["Version"].write("2012-12-01")
     }
 }
@@ -16122,6 +16549,18 @@ extension DescribePartnersInput {
     }
 }
 
+extension DescribeQev2IdcApplicationsInput {
+
+    static func write(value: DescribeQev2IdcApplicationsInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Marker"].write(value.marker)
+        try writer["MaxRecords"].write(value.maxRecords)
+        try writer["Qev2IdcApplicationArn"].write(value.qev2IdcApplicationArn)
+        try writer["Action"].write("DescribeQev2IdcApplications")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
 extension DescribeRedshiftIdcApplicationsInput {
 
     static func write(value: DescribeRedshiftIdcApplicationsInput?, to writer: SmithyFormURL.Writer) throws {
@@ -16286,6 +16725,8 @@ extension DisableLoggingInput {
     static func write(value: DisableLoggingInput?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
         try writer["ClusterIdentifier"].write(value.clusterIdentifier)
+        try writer["LogDestinationType"].write(value.logDestinationType)
+        try writer["LogExports"].writeList(value.logExports, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Action"].write("DisableLogging")
         try writer["Version"].write("2012-12-01")
     }
@@ -16323,6 +16764,8 @@ extension EnableLoggingInput {
         try writer["LogDestinationType"].write(value.logDestinationType)
         try writer["LogExports"].writeList(value.logExports, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["S3KeyPrefix"].write(value.s3KeyPrefix)
+        try writer["S3TableGranularity"].write(value.s3TableGranularity)
+        try writer["S3TableKmsKeyId"].write(value.s3TableKmsKeyId)
         try writer["Action"].write("EnableLogging")
         try writer["Version"].write("2012-12-01")
     }
@@ -16377,6 +16820,16 @@ extension GetClusterCredentialsWithIAMInput {
         try writer["DbName"].write(value.dbName)
         try writer["DurationSeconds"].write(value.durationSeconds)
         try writer["Action"].write("GetClusterCredentialsWithIAM")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
+extension GetIdentityCenterAuthTokenInput {
+
+    static func write(value: GetIdentityCenterAuthTokenInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClusterIds"].writeList(value.clusterIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "ClusterIdentifier", isFlattened: false)
+        try writer["Action"].write("GetIdentityCenterAuthToken")
         try writer["Version"].write("2012-12-01")
     }
 }
@@ -16468,6 +16921,7 @@ extension ModifyClusterInput {
         try writer["ElasticIp"].write(value.elasticIp)
         try writer["Encrypted"].write(value.encrypted)
         try writer["EnhancedVpcRouting"].write(value.enhancedVpcRouting)
+        try writer["ExtraComputeForAutomaticOptimization"].write(value.extraComputeForAutomaticOptimization)
         try writer["HsmClientCertificateIdentifier"].write(value.hsmClientCertificateIdentifier)
         try writer["HsmConfigurationIdentifier"].write(value.hsmConfigurationIdentifier)
         try writer["IpAddressType"].write(value.ipAddressType)
@@ -16627,6 +17081,32 @@ extension ModifyIntegrationInput {
     }
 }
 
+extension ModifyLakehouseConfigurationInput {
+
+    static func write(value: ModifyLakehouseConfigurationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogName"].write(value.catalogName)
+        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
+        try writer["DryRun"].write(value.dryRun)
+        try writer["LakehouseIdcApplicationArn"].write(value.lakehouseIdcApplicationArn)
+        try writer["LakehouseIdcRegistration"].write(value.lakehouseIdcRegistration)
+        try writer["LakehouseRegistration"].write(value.lakehouseRegistration)
+        try writer["Action"].write("ModifyLakehouseConfiguration")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
+extension ModifyQev2IdcApplicationInput {
+
+    static func write(value: ModifyQev2IdcApplicationInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["IdcDisplayName"].write(value.idcDisplayName)
+        try writer["Qev2IdcApplicationArn"].write(value.qev2IdcApplicationArn)
+        try writer["Action"].write("ModifyQev2IdcApplication")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
 extension ModifyRedshiftIdcApplicationInput {
 
     static func write(value: ModifyRedshiftIdcApplicationInput?, to writer: SmithyFormURL.Writer) throws {
@@ -16736,6 +17216,17 @@ extension RebootClusterInput {
     }
 }
 
+extension RegisterNamespaceInput {
+
+    static func write(value: RegisterNamespaceInput?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ConsumerIdentifiers"].writeList(value.consumerIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NamespaceIdentifier"].write(value.namespaceIdentifier, with: RedshiftClientTypes.NamespaceIdentifierUnion.write(value:to:))
+        try writer["Action"].write("RegisterNamespace")
+        try writer["Version"].write("2012-12-01")
+    }
+}
+
 extension RejectDataShareInput {
 
     static func write(value: RejectDataShareInput?, to writer: SmithyFormURL.Writer) throws {
@@ -16784,6 +17275,7 @@ extension RestoreFromClusterSnapshotInput {
         try writer["AutomatedSnapshotRetentionPeriod"].write(value.automatedSnapshotRetentionPeriod)
         try writer["AvailabilityZone"].write(value.availabilityZone)
         try writer["AvailabilityZoneRelocation"].write(value.availabilityZoneRelocation)
+        try writer["CatalogName"].write(value.catalogName)
         try writer["ClusterIdentifier"].write(value.clusterIdentifier)
         try writer["ClusterParameterGroupName"].write(value.clusterParameterGroupName)
         try writer["ClusterSecurityGroups"].writeList(value.clusterSecurityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "ClusterSecurityGroupName", isFlattened: false)
@@ -16808,6 +17300,7 @@ extension RestoreFromClusterSnapshotInput {
         try writer["Port"].write(value.port)
         try writer["PreferredMaintenanceWindow"].write(value.preferredMaintenanceWindow)
         try writer["PubliclyAccessible"].write(value.publiclyAccessible)
+        try writer["RedshiftIdcApplicationArn"].write(value.redshiftIdcApplicationArn)
         try writer["ReservedNodeId"].write(value.reservedNodeId)
         try writer["SnapshotArn"].write(value.snapshotArn)
         try writer["SnapshotClusterIdentifier"].write(value.snapshotClusterIdentifier)
@@ -16947,6 +17440,7 @@ extension AssociateDataShareConsumerOutput {
         value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
         value.dataShareArn = try reader["DataShareArn"].readIfPresent()
         value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataShareType = try reader["DataShareType"].readIfPresent()
         value.managedBy = try reader["ManagedBy"].readIfPresent()
         value.producerArn = try reader["ProducerArn"].readIfPresent()
         return value
@@ -16975,6 +17469,7 @@ extension AuthorizeDataShareOutput {
         value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
         value.dataShareArn = try reader["DataShareArn"].readIfPresent()
         value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataShareType = try reader["DataShareType"].readIfPresent()
         value.managedBy = try reader["ManagedBy"].readIfPresent()
         value.producerArn = try reader["ProducerArn"].readIfPresent()
         return value
@@ -17245,6 +17740,18 @@ extension CreateIntegrationOutput {
     }
 }
 
+extension CreateQev2IdcApplicationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateQev2IdcApplicationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["CreateQev2IdcApplicationResult"]
+        var value = CreateQev2IdcApplicationOutput()
+        value.qev2IdcApplication = try reader["Qev2IdcApplication"].readIfPresent(with: RedshiftClientTypes.Qev2IdcApplication.read(from:))
+        return value
+    }
+}
+
 extension CreateRedshiftIdcApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRedshiftIdcApplicationOutput {
@@ -17343,6 +17850,7 @@ extension DeauthorizeDataShareOutput {
         value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
         value.dataShareArn = try reader["DataShareArn"].readIfPresent()
         value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataShareType = try reader["DataShareType"].readIfPresent()
         value.managedBy = try reader["ManagedBy"].readIfPresent()
         value.producerArn = try reader["ProducerArn"].readIfPresent()
         return value
@@ -17490,6 +17998,13 @@ extension DeletePartnerOutput {
     }
 }
 
+extension DeleteQev2IdcApplicationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteQev2IdcApplicationOutput {
+        return DeleteQev2IdcApplicationOutput()
+    }
+}
+
 extension DeleteRedshiftIdcApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRedshiftIdcApplicationOutput {
@@ -17536,6 +18051,18 @@ extension DeleteUsageLimitOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteUsageLimitOutput {
         return DeleteUsageLimitOutput()
+    }
+}
+
+extension DeregisterNamespaceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeregisterNamespaceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DeregisterNamespaceResult"]
+        var value = DeregisterNamespaceOutput()
+        value.status = try reader["Status"].readIfPresent()
+        return value
     }
 }
 
@@ -17875,6 +18402,7 @@ extension DescribeLoggingStatusOutput {
         value.logExports = try reader["LogExports"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.loggingEnabled = try reader["LoggingEnabled"].readIfPresent()
         value.s3KeyPrefix = try reader["S3KeyPrefix"].readIfPresent()
+        value.s3Tables = try reader["S3Tables"].readIfPresent(with: RedshiftClientTypes.S3TablePublishStatus.read(from:))
         return value
     }
 }
@@ -17913,6 +18441,19 @@ extension DescribePartnersOutput {
         let reader = responseReader["DescribePartnersResult"]
         var value = DescribePartnersOutput()
         value.partnerIntegrationInfoList = try reader["PartnerIntegrationInfoList"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.PartnerIntegrationInfo.read(from:), memberNodeInfo: "PartnerIntegrationInfo", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeQev2IdcApplicationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeQev2IdcApplicationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["DescribeQev2IdcApplicationsResult"]
+        var value = DescribeQev2IdcApplicationsOutput()
+        value.marker = try reader["Marker"].readIfPresent()
+        value.qev2IdcApplications = try reader["Qev2IdcApplications"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Qev2IdcApplication.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -18102,6 +18643,7 @@ extension DisableLoggingOutput {
         value.logExports = try reader["LogExports"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.loggingEnabled = try reader["LoggingEnabled"].readIfPresent()
         value.s3KeyPrefix = try reader["S3KeyPrefix"].readIfPresent()
+        value.s3Tables = try reader["S3Tables"].readIfPresent(with: RedshiftClientTypes.S3TablePublishStatus.read(from:))
         return value
     }
 }
@@ -18128,6 +18670,7 @@ extension DisassociateDataShareConsumerOutput {
         value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
         value.dataShareArn = try reader["DataShareArn"].readIfPresent()
         value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataShareType = try reader["DataShareType"].readIfPresent()
         value.managedBy = try reader["ManagedBy"].readIfPresent()
         value.producerArn = try reader["ProducerArn"].readIfPresent()
         return value
@@ -18149,6 +18692,7 @@ extension EnableLoggingOutput {
         value.logExports = try reader["LogExports"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.loggingEnabled = try reader["LoggingEnabled"].readIfPresent()
         value.s3KeyPrefix = try reader["S3KeyPrefix"].readIfPresent()
+        value.s3Tables = try reader["S3Tables"].readIfPresent(with: RedshiftClientTypes.S3TablePublishStatus.read(from:))
         return value
     }
 }
@@ -18202,6 +18746,19 @@ extension GetClusterCredentialsWithIAMOutput {
         value.dbUser = try reader["DbUser"].readIfPresent()
         value.expiration = try reader["Expiration"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.nextRefreshTime = try reader["NextRefreshTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension GetIdentityCenterAuthTokenOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIdentityCenterAuthTokenOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["GetIdentityCenterAuthTokenResult"]
+        var value = GetIdentityCenterAuthTokenOutput()
+        value.expirationTime = try reader["ExpirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.token = try reader["Token"].readIfPresent()
         return value
     }
 }
@@ -18444,6 +19001,33 @@ extension ModifyIntegrationOutput {
     }
 }
 
+extension ModifyLakehouseConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyLakehouseConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyLakehouseConfigurationResult"]
+        var value = ModifyLakehouseConfigurationOutput()
+        value.catalogArn = try reader["CatalogArn"].readIfPresent()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.lakehouseIdcApplicationArn = try reader["LakehouseIdcApplicationArn"].readIfPresent()
+        value.lakehouseRegistrationStatus = try reader["LakehouseRegistrationStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension ModifyQev2IdcApplicationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyQev2IdcApplicationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["ModifyQev2IdcApplicationResult"]
+        var value = ModifyQev2IdcApplicationOutput()
+        value.qev2IdcApplication = try reader["Qev2IdcApplication"].readIfPresent(with: RedshiftClientTypes.Qev2IdcApplication.read(from:))
+        return value
+    }
+}
+
 extension ModifyRedshiftIdcApplicationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ModifyRedshiftIdcApplicationOutput {
@@ -18573,6 +19157,18 @@ extension RebootClusterOutput {
     }
 }
 
+extension RegisterNamespaceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RegisterNamespaceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let reader = responseReader["RegisterNamespaceResult"]
+        var value = RegisterNamespaceOutput()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
 extension RejectDataShareOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RejectDataShareOutput {
@@ -18583,6 +19179,7 @@ extension RejectDataShareOutput {
         value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
         value.dataShareArn = try reader["DataShareArn"].readIfPresent()
         value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataShareType = try reader["DataShareType"].readIfPresent()
         value.managedBy = try reader["ManagedBy"].readIfPresent()
         value.producerArn = try reader["ProducerArn"].readIfPresent()
         return value
@@ -18724,7 +19321,7 @@ enum AcceptReservedNodeExchangeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
@@ -18744,7 +19341,7 @@ enum AddPartnerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -18761,7 +19358,7 @@ enum AssociateDataShareConsumerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDataShareFault": return try InvalidDataShareFault.makeError(baseError: baseError)
@@ -18776,7 +19373,7 @@ enum AuthorizeClusterSecurityGroupIngressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthorizationAlreadyExists": return try AuthorizationAlreadyExistsFault.makeError(baseError: baseError)
@@ -18793,7 +19390,7 @@ enum AuthorizeDataShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDataShareFault": return try InvalidDataShareFault.makeError(baseError: baseError)
@@ -18807,7 +19404,7 @@ enum AuthorizeEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -18826,7 +19423,7 @@ enum AuthorizeSnapshotAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthorizationAlreadyExists": return try AuthorizationAlreadyExistsFault.makeError(baseError: baseError)
@@ -18846,7 +19443,7 @@ enum BatchDeleteClusterSnapshotsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BatchDeleteRequestSizeExceeded": return try BatchDeleteRequestSizeExceededFault.makeError(baseError: baseError)
@@ -18860,7 +19457,7 @@ enum BatchModifyClusterSnapshotsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BatchModifyClusterSnapshotsLimitExceededFault": return try BatchModifyClusterSnapshotsLimitExceededFault.makeError(baseError: baseError)
@@ -18875,7 +19472,7 @@ enum CancelResizeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -18892,7 +19489,7 @@ enum CopyClusterSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -18911,7 +19508,7 @@ enum CreateAuthenticationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthenticationProfileAlreadyExistsFault": return try AuthenticationProfileAlreadyExistsFault.makeError(baseError: baseError)
@@ -18927,7 +19524,7 @@ enum CreateClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterAlreadyExists": return try ClusterAlreadyExistsFault.makeError(baseError: baseError)
@@ -18935,7 +19532,9 @@ enum CreateClusterOutputError {
             case "ClusterQuotaExceeded": return try ClusterQuotaExceededFault.makeError(baseError: baseError)
             case "ClusterSecurityGroupNotFound": return try ClusterSecurityGroupNotFoundFault.makeError(baseError: baseError)
             case "ClusterSubnetGroupNotFoundFault": return try ClusterSubnetGroupNotFoundFault.makeError(baseError: baseError)
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
             case "DependentServiceRequestThrottlingFault": return try DependentServiceRequestThrottlingFault.makeError(baseError: baseError)
+            case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
             case "HsmClientCertificateNotFoundFault": return try HsmClientCertificateNotFoundFault.makeError(baseError: baseError)
             case "HsmConfigurationNotFoundFault": return try HsmConfigurationNotFoundFault.makeError(baseError: baseError)
             case "InsufficientClusterCapacity": return try InsufficientClusterCapacityFault.makeError(baseError: baseError)
@@ -18965,7 +19564,7 @@ enum CreateClusterParameterGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterParameterGroupAlreadyExists": return try ClusterParameterGroupAlreadyExistsFault.makeError(baseError: baseError)
@@ -18982,7 +19581,7 @@ enum CreateClusterSecurityGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSecurityGroupAlreadyExists": return try ClusterSecurityGroupAlreadyExistsFault.makeError(baseError: baseError)
@@ -18999,7 +19598,7 @@ enum CreateClusterSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19019,7 +19618,7 @@ enum CreateClusterSubnetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSubnetGroupAlreadyExists": return try ClusterSubnetGroupAlreadyExistsFault.makeError(baseError: baseError)
@@ -19040,7 +19639,7 @@ enum CreateCustomDomainAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19056,7 +19655,7 @@ enum CreateEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessToClusterDenied": return try AccessToClusterDeniedFault.makeError(baseError: baseError)
@@ -19079,7 +19678,7 @@ enum CreateEventSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "EventSubscriptionQuotaExceeded": return try EventSubscriptionQuotaExceededFault.makeError(baseError: baseError)
@@ -19103,7 +19702,7 @@ enum CreateHsmClientCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HsmClientCertificateAlreadyExistsFault": return try HsmClientCertificateAlreadyExistsFault.makeError(baseError: baseError)
@@ -19120,7 +19719,7 @@ enum CreateHsmConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HsmConfigurationAlreadyExistsFault": return try HsmConfigurationAlreadyExistsFault.makeError(baseError: baseError)
@@ -19137,7 +19736,7 @@ enum CreateIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IntegrationAlreadyExistsFault": return try IntegrationAlreadyExistsFault.makeError(baseError: baseError)
@@ -19154,18 +19753,37 @@ enum CreateIntegrationOutputError {
     }
 }
 
+enum CreateQev2IdcApplicationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
+            case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
+            case "Qev2IdcApplicationAlreadyExists": return try Qev2IdcApplicationAlreadyExistsFault.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateRedshiftIdcApplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
             case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
+            case "InvalidTagFault": return try InvalidTagFault.makeError(baseError: baseError)
             case "RedshiftIdcApplicationAlreadyExists": return try RedshiftIdcApplicationAlreadyExistsFault.makeError(baseError: baseError)
             case "RedshiftIdcApplicationQuotaExceeded": return try RedshiftIdcApplicationQuotaExceededFault.makeError(baseError: baseError)
+            case "TagLimitExceededFault": return try TagLimitExceededFault.makeError(baseError: baseError)
             case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -19177,7 +19795,7 @@ enum CreateScheduledActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19198,7 +19816,7 @@ enum CreateSnapshotCopyGrantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceRequestThrottlingFault": return try DependentServiceRequestThrottlingFault.makeError(baseError: baseError)
@@ -19217,7 +19835,7 @@ enum CreateSnapshotScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidSchedule": return try InvalidScheduleFault.makeError(baseError: baseError)
@@ -19236,7 +19854,7 @@ enum CreateTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidClusterState": return try InvalidClusterStateFault.makeError(baseError: baseError)
@@ -19253,7 +19871,7 @@ enum CreateUsageLimitOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19273,7 +19891,7 @@ enum DeauthorizeDataShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDataShareFault": return try InvalidDataShareFault.makeError(baseError: baseError)
@@ -19287,7 +19905,7 @@ enum DeleteAuthenticationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthenticationProfileNotFoundFault": return try AuthenticationProfileNotFoundFault.makeError(baseError: baseError)
@@ -19302,7 +19920,7 @@ enum DeleteClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19320,7 +19938,7 @@ enum DeleteClusterParameterGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterParameterGroupNotFound": return try ClusterParameterGroupNotFoundFault.makeError(baseError: baseError)
@@ -19335,7 +19953,7 @@ enum DeleteClusterSecurityGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSecurityGroupNotFound": return try ClusterSecurityGroupNotFoundFault.makeError(baseError: baseError)
@@ -19350,7 +19968,7 @@ enum DeleteClusterSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSnapshotNotFound": return try ClusterSnapshotNotFoundFault.makeError(baseError: baseError)
@@ -19365,7 +19983,7 @@ enum DeleteClusterSubnetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSubnetGroupNotFoundFault": return try ClusterSubnetGroupNotFoundFault.makeError(baseError: baseError)
@@ -19381,7 +19999,7 @@ enum DeleteCustomDomainAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19398,7 +20016,7 @@ enum DeleteEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19416,7 +20034,7 @@ enum DeleteEventSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidSubscriptionStateFault": return try InvalidSubscriptionStateFault.makeError(baseError: baseError)
@@ -19431,7 +20049,7 @@ enum DeleteHsmClientCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HsmClientCertificateNotFoundFault": return try HsmClientCertificateNotFoundFault.makeError(baseError: baseError)
@@ -19446,7 +20064,7 @@ enum DeleteHsmConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HsmConfigurationNotFoundFault": return try HsmConfigurationNotFoundFault.makeError(baseError: baseError)
@@ -19461,7 +20079,7 @@ enum DeleteIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IntegrationConflictOperationFault": return try IntegrationConflictOperationFault.makeError(baseError: baseError)
@@ -19478,7 +20096,7 @@ enum DeletePartnerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19490,12 +20108,29 @@ enum DeletePartnerOutputError {
     }
 }
 
+enum DeleteQev2IdcApplicationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
+            case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
+            case "Qev2IdcApplicationNotExists": return try Qev2IdcApplicationNotExistsFault.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteRedshiftIdcApplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
@@ -19512,7 +20147,7 @@ enum DeleteResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundFault": return try ResourceNotFoundFault.makeError(baseError: baseError)
@@ -19527,7 +20162,7 @@ enum DeleteScheduledActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ScheduledActionNotFound": return try ScheduledActionNotFoundFault.makeError(baseError: baseError)
@@ -19542,7 +20177,7 @@ enum DeleteSnapshotCopyGrantOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidSnapshotCopyGrantStateFault": return try InvalidSnapshotCopyGrantStateFault.makeError(baseError: baseError)
@@ -19557,7 +20192,7 @@ enum DeleteSnapshotScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidClusterSnapshotScheduleState": return try InvalidClusterSnapshotScheduleStateFault.makeError(baseError: baseError)
@@ -19572,7 +20207,7 @@ enum DeleteTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTagFault": return try InvalidTagFault.makeError(baseError: baseError)
@@ -19587,11 +20222,27 @@ enum DeleteUsageLimitOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
             case "UsageLimitNotFound": return try UsageLimitNotFoundFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeregisterNamespaceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidClusterState": return try InvalidClusterStateFault.makeError(baseError: baseError)
+            case "InvalidNamespaceFault": return try InvalidNamespaceFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -19602,7 +20253,7 @@ enum DescribeAccountAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -19615,7 +20266,7 @@ enum DescribeAuthenticationProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthenticationProfileNotFoundFault": return try AuthenticationProfileNotFoundFault.makeError(baseError: baseError)
@@ -19630,7 +20281,7 @@ enum DescribeClusterDbRevisionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19645,7 +20296,7 @@ enum DescribeClusterParameterGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterParameterGroupNotFound": return try ClusterParameterGroupNotFoundFault.makeError(baseError: baseError)
@@ -19660,7 +20311,7 @@ enum DescribeClusterParametersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterParameterGroupNotFound": return try ClusterParameterGroupNotFoundFault.makeError(baseError: baseError)
@@ -19674,7 +20325,7 @@ enum DescribeClustersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19689,7 +20340,7 @@ enum DescribeClusterSecurityGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSecurityGroupNotFound": return try ClusterSecurityGroupNotFoundFault.makeError(baseError: baseError)
@@ -19704,7 +20355,7 @@ enum DescribeClusterSnapshotsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19721,7 +20372,7 @@ enum DescribeClusterSubnetGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSubnetGroupNotFoundFault": return try ClusterSubnetGroupNotFoundFault.makeError(baseError: baseError)
@@ -19736,7 +20387,7 @@ enum DescribeClusterTracksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidClusterTrack": return try InvalidClusterTrackFault.makeError(baseError: baseError)
@@ -19751,7 +20402,7 @@ enum DescribeClusterVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -19764,7 +20415,7 @@ enum DescribeCustomDomainAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CustomDomainAssociationNotFoundFault": return try CustomDomainAssociationNotFoundFault.makeError(baseError: baseError)
@@ -19779,7 +20430,7 @@ enum DescribeDataSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDataShareFault": return try InvalidDataShareFault.makeError(baseError: baseError)
@@ -19793,7 +20444,7 @@ enum DescribeDataSharesForConsumerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNamespaceFault": return try InvalidNamespaceFault.makeError(baseError: baseError)
@@ -19807,7 +20458,7 @@ enum DescribeDataSharesForProducerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidNamespaceFault": return try InvalidNamespaceFault.makeError(baseError: baseError)
@@ -19821,7 +20472,7 @@ enum DescribeDefaultClusterParametersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -19834,7 +20485,7 @@ enum DescribeEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19850,7 +20501,7 @@ enum DescribeEndpointAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19865,7 +20516,7 @@ enum DescribeEventCategoriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -19878,7 +20529,7 @@ enum DescribeEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -19891,7 +20542,7 @@ enum DescribeEventSubscriptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTagFault": return try InvalidTagFault.makeError(baseError: baseError)
@@ -19906,7 +20557,7 @@ enum DescribeHsmClientCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HsmClientCertificateNotFoundFault": return try HsmClientCertificateNotFoundFault.makeError(baseError: baseError)
@@ -19921,7 +20572,7 @@ enum DescribeHsmConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HsmConfigurationNotFoundFault": return try HsmConfigurationNotFoundFault.makeError(baseError: baseError)
@@ -19936,7 +20587,7 @@ enum DescribeInboundIntegrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IntegrationNotFoundFault": return try IntegrationNotFoundFault.makeError(baseError: baseError)
@@ -19952,7 +20603,7 @@ enum DescribeIntegrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IntegrationNotFoundFault": return try IntegrationNotFoundFault.makeError(baseError: baseError)
@@ -19967,7 +20618,7 @@ enum DescribeLoggingStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -19982,7 +20633,7 @@ enum DescribeNodeConfigurationOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessToSnapshotDenied": return try AccessToSnapshotDeniedFault.makeError(baseError: baseError)
@@ -20000,7 +20651,7 @@ enum DescribeOrderableClusterOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -20013,11 +20664,28 @@ enum DescribePartnersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
             case "UnauthorizedPartnerIntegration": return try UnauthorizedPartnerIntegrationFault.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeQev2IdcApplicationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
+            case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
+            case "Qev2IdcApplicationNotExists": return try Qev2IdcApplicationNotExistsFault.makeError(baseError: baseError)
             case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -20029,7 +20697,7 @@ enum DescribeRedshiftIdcApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
@@ -20046,7 +20714,7 @@ enum DescribeReservedNodeExchangeStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ReservedNodeExchangeNotFond": return try ReservedNodeExchangeNotFoundFault.makeError(baseError: baseError)
@@ -20062,7 +20730,7 @@ enum DescribeReservedNodeOfferingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
@@ -20078,7 +20746,7 @@ enum DescribeReservedNodesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
@@ -20093,7 +20761,7 @@ enum DescribeResizeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20109,7 +20777,7 @@ enum DescribeScheduledActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ScheduledActionNotFound": return try ScheduledActionNotFoundFault.makeError(baseError: baseError)
@@ -20124,7 +20792,7 @@ enum DescribeSnapshotCopyGrantsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTagFault": return try InvalidTagFault.makeError(baseError: baseError)
@@ -20139,7 +20807,7 @@ enum DescribeSnapshotSchedulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -20152,7 +20820,7 @@ enum DescribeStorageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -20165,7 +20833,7 @@ enum DescribeTableRestoreStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20180,7 +20848,7 @@ enum DescribeTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTagFault": return try InvalidTagFault.makeError(baseError: baseError)
@@ -20195,7 +20863,7 @@ enum DescribeUsageLimitsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20210,7 +20878,7 @@ enum DisableLoggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20226,7 +20894,7 @@ enum DisableSnapshotCopyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20244,7 +20912,7 @@ enum DisassociateDataShareConsumerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDataShareFault": return try InvalidDataShareFault.makeError(baseError: baseError)
@@ -20259,7 +20927,7 @@ enum EnableLoggingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BucketNotFoundFault": return try BucketNotFoundFault.makeError(baseError: baseError)
@@ -20279,7 +20947,7 @@ enum EnableSnapshotCopyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20303,7 +20971,7 @@ enum FailoverPrimaryComputeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20320,7 +20988,7 @@ enum GetClusterCredentialsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20335,10 +21003,27 @@ enum GetClusterCredentialsWithIAMOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetIdentityCenterAuthTokenOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidClusterState": return try InvalidClusterStateFault.makeError(baseError: baseError)
+            case "RedshiftInvalidParameter": return try RedshiftInvalidParameterFault.makeError(baseError: baseError)
             case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -20350,7 +21035,7 @@ enum GetReservedNodeExchangeConfigurationOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20371,7 +21056,7 @@ enum GetReservedNodeExchangeOfferingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
@@ -20390,7 +21075,7 @@ enum GetResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidPolicyFault": return try InvalidPolicyFault.makeError(baseError: baseError)
@@ -20406,7 +21091,7 @@ enum ListRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20421,7 +21106,7 @@ enum ModifyAquaConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20437,7 +21122,7 @@ enum ModifyAuthenticationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthenticationProfileNotFoundFault": return try AuthenticationProfileNotFoundFault.makeError(baseError: baseError)
@@ -20453,7 +21138,7 @@ enum ModifyClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterAlreadyExists": return try ClusterAlreadyExistsFault.makeError(baseError: baseError)
@@ -20488,7 +21173,7 @@ enum ModifyClusterDbRevisionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20505,7 +21190,7 @@ enum ModifyClusterIamRolesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20520,7 +21205,7 @@ enum ModifyClusterMaintenanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20535,7 +21220,7 @@ enum ModifyClusterParameterGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterParameterGroupNotFound": return try ClusterParameterGroupNotFoundFault.makeError(baseError: baseError)
@@ -20550,7 +21235,7 @@ enum ModifyClusterSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSnapshotNotFound": return try ClusterSnapshotNotFoundFault.makeError(baseError: baseError)
@@ -20566,7 +21251,7 @@ enum ModifyClusterSnapshotScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20582,7 +21267,7 @@ enum ModifyClusterSubnetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterSubnetGroupNotFoundFault": return try ClusterSubnetGroupNotFoundFault.makeError(baseError: baseError)
@@ -20601,7 +21286,7 @@ enum ModifyCustomDomainAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20618,7 +21303,7 @@ enum ModifyEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20637,7 +21322,7 @@ enum ModifyEventSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidSubscriptionStateFault": return try InvalidSubscriptionStateFault.makeError(baseError: baseError)
@@ -20659,7 +21344,7 @@ enum ModifyIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IntegrationAlreadyExistsFault": return try IntegrationAlreadyExistsFault.makeError(baseError: baseError)
@@ -20672,12 +21357,49 @@ enum ModifyIntegrationOutputError {
     }
 }
 
+enum ModifyLakehouseConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
+            case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
+            case "InvalidClusterState": return try InvalidClusterStateFault.makeError(baseError: baseError)
+            case "RedshiftIdcApplicationNotExists": return try RedshiftIdcApplicationNotExistsFault.makeError(baseError: baseError)
+            case "UnauthorizedOperation": return try UnauthorizedOperation.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ModifyQev2IdcApplicationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
+            case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
+            case "Qev2IdcApplicationNotExists": return try Qev2IdcApplicationNotExistsFault.makeError(baseError: baseError)
+            case "UnsupportedOperation": return try UnsupportedOperationFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ModifyRedshiftIdcApplicationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
@@ -20694,7 +21416,7 @@ enum ModifyScheduledActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20714,7 +21436,7 @@ enum ModifySnapshotCopyRetentionPeriodOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20732,7 +21454,7 @@ enum ModifySnapshotScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidSchedule": return try InvalidScheduleFault.makeError(baseError: baseError)
@@ -20748,7 +21470,7 @@ enum ModifyUsageLimitOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidUsageLimit": return try InvalidUsageLimitFault.makeError(baseError: baseError)
@@ -20764,7 +21486,7 @@ enum PauseClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20780,7 +21502,7 @@ enum PurchaseReservedNodeOfferingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ReservedNodeAlreadyExists": return try ReservedNodeAlreadyExistsFault.makeError(baseError: baseError)
@@ -20797,7 +21519,7 @@ enum PutResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictPolicyUpdateFault": return try ConflictPolicyUpdateFault.makeError(baseError: baseError)
@@ -20814,11 +21536,27 @@ enum RebootClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
             case "InvalidClusterState": return try InvalidClusterStateFault.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RegisterNamespaceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
+            case "InvalidClusterState": return try InvalidClusterStateFault.makeError(baseError: baseError)
+            case "InvalidNamespaceFault": return try InvalidNamespaceFault.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -20829,7 +21567,7 @@ enum RejectDataShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDataShareFault": return try InvalidDataShareFault.makeError(baseError: baseError)
@@ -20843,7 +21581,7 @@ enum ResetClusterParameterGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterParameterGroupNotFound": return try ClusterParameterGroupNotFoundFault.makeError(baseError: baseError)
@@ -20858,7 +21596,7 @@ enum ResizeClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20886,7 +21624,7 @@ enum RestoreFromClusterSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessToSnapshotDenied": return try AccessToSnapshotDeniedFault.makeError(baseError: baseError)
@@ -20896,6 +21634,7 @@ enum RestoreFromClusterSnapshotOutputError {
             case "ClusterSecurityGroupNotFound": return try ClusterSecurityGroupNotFoundFault.makeError(baseError: baseError)
             case "ClusterSnapshotNotFound": return try ClusterSnapshotNotFoundFault.makeError(baseError: baseError)
             case "ClusterSubnetGroupNotFoundFault": return try ClusterSubnetGroupNotFoundFault.makeError(baseError: baseError)
+            case "DependentServiceAccessDenied": return try DependentServiceAccessDeniedFault.makeError(baseError: baseError)
             case "DependentServiceRequestThrottlingFault": return try DependentServiceRequestThrottlingFault.makeError(baseError: baseError)
             case "DependentServiceUnavailableFault": return try DependentServiceUnavailableFault.makeError(baseError: baseError)
             case "HsmClientCertificateNotFoundFault": return try HsmClientCertificateNotFoundFault.makeError(baseError: baseError)
@@ -20914,6 +21653,7 @@ enum RestoreFromClusterSnapshotOutputError {
             case "LimitExceededFault": return try LimitExceededFault.makeError(baseError: baseError)
             case "NumberOfNodesPerClusterLimitExceeded": return try NumberOfNodesPerClusterLimitExceededFault.makeError(baseError: baseError)
             case "NumberOfNodesQuotaExceeded": return try NumberOfNodesQuotaExceededFault.makeError(baseError: baseError)
+            case "RedshiftIdcApplicationNotExists": return try RedshiftIdcApplicationNotExistsFault.makeError(baseError: baseError)
             case "ReservedNodeAlreadyExists": return try ReservedNodeAlreadyExistsFault.makeError(baseError: baseError)
             case "ReservedNodeAlreadyMigrated": return try ReservedNodeAlreadyMigratedFault.makeError(baseError: baseError)
             case "ReservedNodeNotFound": return try ReservedNodeNotFoundFault.makeError(baseError: baseError)
@@ -20932,7 +21672,7 @@ enum RestoreTableFromClusterSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20952,7 +21692,7 @@ enum ResumeClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -20969,7 +21709,7 @@ enum RevokeClusterSecurityGroupIngressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AuthorizationNotFound": return try AuthorizationNotFoundFault.makeError(baseError: baseError)
@@ -20985,7 +21725,7 @@ enum RevokeEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -21005,7 +21745,7 @@ enum RevokeSnapshotAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessToSnapshotDenied": return try AccessToSnapshotDeniedFault.makeError(baseError: baseError)
@@ -21022,7 +21762,7 @@ enum RotateEncryptionKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -21039,7 +21779,7 @@ enum UpdatePartnerStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClusterNotFound": return try ClusterNotFoundFault.makeError(baseError: baseError)
@@ -21051,24 +21791,11 @@ enum UpdatePartnerStatusOutputError {
     }
 }
 
-extension ReservedNodeAlreadyMigratedFault {
+extension DependentServiceUnavailableFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReservedNodeAlreadyMigratedFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DependentServiceUnavailableFault {
         let reader = baseError.errorBodyReader
-        var value = ReservedNodeAlreadyMigratedFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnsupportedOperationFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnsupportedOperationFault {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedOperationFault()
+        var value = DependentServiceUnavailableFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21079,7 +21806,7 @@ extension UnsupportedOperationFault {
 
 extension InvalidReservedNodeStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidReservedNodeStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidReservedNodeStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidReservedNodeStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21092,7 +21819,7 @@ extension InvalidReservedNodeStateFault {
 
 extension ReservedNodeAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReservedNodeAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReservedNodeAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = ReservedNodeAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21103,24 +21830,11 @@ extension ReservedNodeAlreadyExistsFault {
     }
 }
 
-extension ReservedNodeOfferingNotFoundFault {
+extension ReservedNodeAlreadyMigratedFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReservedNodeOfferingNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReservedNodeAlreadyMigratedFault {
         let reader = baseError.errorBodyReader
-        var value = ReservedNodeOfferingNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension DependentServiceUnavailableFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DependentServiceUnavailableFault {
-        let reader = baseError.errorBodyReader
-        var value = DependentServiceUnavailableFault()
+        var value = ReservedNodeAlreadyMigratedFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21131,7 +21845,7 @@ extension DependentServiceUnavailableFault {
 
 extension ReservedNodeNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReservedNodeNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReservedNodeNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ReservedNodeNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21142,11 +21856,24 @@ extension ReservedNodeNotFoundFault {
     }
 }
 
-extension PartnerNotFoundFault {
+extension ReservedNodeOfferingNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> PartnerNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReservedNodeOfferingNotFoundFault {
         let reader = baseError.errorBodyReader
-        var value = PartnerNotFoundFault()
+        var value = ReservedNodeOfferingNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnsupportedOperationFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnsupportedOperationFault {
+        let reader = baseError.errorBodyReader
+        var value = UnsupportedOperationFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21157,7 +21884,7 @@ extension PartnerNotFoundFault {
 
 extension ClusterNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ClusterNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21168,9 +21895,22 @@ extension ClusterNotFoundFault {
     }
 }
 
+extension PartnerNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> PartnerNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = PartnerNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnauthorizedPartnerIntegrationFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnauthorizedPartnerIntegrationFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnauthorizedPartnerIntegrationFault {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedPartnerIntegrationFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21183,7 +21923,7 @@ extension UnauthorizedPartnerIntegrationFault {
 
 extension InvalidDataShareFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidDataShareFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDataShareFault {
         let reader = baseError.errorBodyReader
         var value = InvalidDataShareFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21196,7 +21936,7 @@ extension InvalidDataShareFault {
 
 extension InvalidNamespaceFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidNamespaceFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidNamespaceFault {
         let reader = baseError.errorBodyReader
         var value = InvalidNamespaceFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21207,48 +21947,9 @@ extension InvalidNamespaceFault {
     }
 }
 
-extension AuthorizationQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AuthorizationQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = AuthorizationQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidClusterSecurityGroupStateFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterSecurityGroupStateFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidClusterSecurityGroupStateFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ClusterSecurityGroupNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSecurityGroupNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = ClusterSecurityGroupNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AuthorizationAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AuthorizationAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AuthorizationAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = AuthorizationAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21259,11 +21960,11 @@ extension AuthorizationAlreadyExistsFault {
     }
 }
 
-extension InvalidClusterStateFault {
+extension AuthorizationQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AuthorizationQuotaExceededFault {
         let reader = baseError.errorBodyReader
-        var value = InvalidClusterStateFault()
+        var value = AuthorizationQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21272,11 +21973,11 @@ extension InvalidClusterStateFault {
     }
 }
 
-extension InvalidAuthorizationStateFault {
+extension ClusterSecurityGroupNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidAuthorizationStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSecurityGroupNotFoundFault {
         let reader = baseError.errorBodyReader
-        var value = InvalidAuthorizationStateFault()
+        var value = ClusterSecurityGroupNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21285,11 +21986,11 @@ extension InvalidAuthorizationStateFault {
     }
 }
 
-extension EndpointAuthorizationsPerClusterLimitExceededFault {
+extension InvalidClusterSecurityGroupStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointAuthorizationsPerClusterLimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterSecurityGroupStateFault {
         let reader = baseError.errorBodyReader
-        var value = EndpointAuthorizationsPerClusterLimitExceededFault()
+        var value = InvalidClusterSecurityGroupStateFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21300,7 +22001,7 @@ extension EndpointAuthorizationsPerClusterLimitExceededFault {
 
 extension EndpointAuthorizationAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointAuthorizationAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointAuthorizationAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = EndpointAuthorizationAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21311,9 +22012,48 @@ extension EndpointAuthorizationAlreadyExistsFault {
     }
 }
 
+extension EndpointAuthorizationsPerClusterLimitExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointAuthorizationsPerClusterLimitExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = EndpointAuthorizationsPerClusterLimitExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidAuthorizationStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidAuthorizationStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidAuthorizationStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidClusterStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidClusterStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ClusterSnapshotNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSnapshotNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSnapshotNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSnapshotNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21326,7 +22066,7 @@ extension ClusterSnapshotNotFoundFault {
 
 extension DependentServiceRequestThrottlingFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DependentServiceRequestThrottlingFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DependentServiceRequestThrottlingFault {
         let reader = baseError.errorBodyReader
         var value = DependentServiceRequestThrottlingFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21339,7 +22079,7 @@ extension DependentServiceRequestThrottlingFault {
 
 extension InvalidClusterSnapshotStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterSnapshotStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterSnapshotStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidClusterSnapshotStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21352,7 +22092,7 @@ extension InvalidClusterSnapshotStateFault {
 
 extension LimitExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> LimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> LimitExceededFault {
         let reader = baseError.errorBodyReader
         var value = LimitExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21365,7 +22105,7 @@ extension LimitExceededFault {
 
 extension BatchDeleteRequestSizeExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> BatchDeleteRequestSizeExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BatchDeleteRequestSizeExceededFault {
         let reader = baseError.errorBodyReader
         var value = BatchDeleteRequestSizeExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21376,22 +22116,9 @@ extension BatchDeleteRequestSizeExceededFault {
     }
 }
 
-extension InvalidRetentionPeriodFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidRetentionPeriodFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidRetentionPeriodFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BatchModifyClusterSnapshotsLimitExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> BatchModifyClusterSnapshotsLimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BatchModifyClusterSnapshotsLimitExceededFault {
         let reader = baseError.errorBodyReader
         var value = BatchModifyClusterSnapshotsLimitExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21402,9 +22129,22 @@ extension BatchModifyClusterSnapshotsLimitExceededFault {
     }
 }
 
+extension InvalidRetentionPeriodFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidRetentionPeriodFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidRetentionPeriodFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResizeNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResizeNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResizeNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ResizeNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21417,7 +22157,7 @@ extension ResizeNotFoundFault {
 
 extension ClusterSnapshotAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSnapshotAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSnapshotAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSnapshotAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21430,7 +22170,7 @@ extension ClusterSnapshotAlreadyExistsFault {
 
 extension ClusterSnapshotQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSnapshotQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSnapshotQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSnapshotQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21443,7 +22183,7 @@ extension ClusterSnapshotQuotaExceededFault {
 
 extension AuthenticationProfileAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AuthenticationProfileAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AuthenticationProfileAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = AuthenticationProfileAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21456,7 +22196,7 @@ extension AuthenticationProfileAlreadyExistsFault {
 
 extension AuthenticationProfileQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AuthenticationProfileQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AuthenticationProfileQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = AuthenticationProfileQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21469,7 +22209,7 @@ extension AuthenticationProfileQuotaExceededFault {
 
 extension InvalidAuthenticationProfileRequestFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidAuthenticationProfileRequestFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidAuthenticationProfileRequestFault {
         let reader = baseError.errorBodyReader
         var value = InvalidAuthenticationProfileRequestFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21480,139 +22220,9 @@ extension InvalidAuthenticationProfileRequestFault {
     }
 }
 
-extension ClusterQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = ClusterQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension HsmConfigurationNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HsmConfigurationNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = HsmConfigurationNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension NumberOfNodesQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> NumberOfNodesQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = NumberOfNodesQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidSubnet {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSubnet {
-        let reader = baseError.errorBodyReader
-        var value = InvalidSubnet()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnauthorizedOperation {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnauthorizedOperation {
-        let reader = baseError.errorBodyReader
-        var value = UnauthorizedOperation()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidTagFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidTagFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidTagFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension HsmClientCertificateNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HsmClientCertificateNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = HsmClientCertificateNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidClusterSubnetGroupStateFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterSubnetGroupStateFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidClusterSubnetGroupStateFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TagLimitExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TagLimitExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = TagLimitExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidVPCNetworkStateFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidVPCNetworkStateFault {
-        let reader = baseError.errorBodyReader
-        var value = InvalidVPCNetworkStateFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ClusterAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = ClusterAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21625,7 +22235,7 @@ extension ClusterAlreadyExistsFault {
 
 extension ClusterParameterGroupNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterParameterGroupNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterParameterGroupNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ClusterParameterGroupNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21636,9 +22246,22 @@ extension ClusterParameterGroupNotFoundFault {
     }
 }
 
+extension ClusterQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = ClusterQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ClusterSubnetGroupNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSubnetGroupNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSubnetGroupNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSubnetGroupNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21649,11 +22272,11 @@ extension ClusterSubnetGroupNotFoundFault {
     }
 }
 
-extension Ipv6CidrBlockNotFoundFault {
+extension DependentServiceAccessDeniedFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> Ipv6CidrBlockNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> DependentServiceAccessDeniedFault {
         let reader = baseError.errorBodyReader
-        var value = Ipv6CidrBlockNotFoundFault()
+        var value = DependentServiceAccessDeniedFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21662,11 +22285,24 @@ extension Ipv6CidrBlockNotFoundFault {
     }
 }
 
-extension RedshiftIdcApplicationNotExistsFault {
+extension HsmClientCertificateNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RedshiftIdcApplicationNotExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HsmClientCertificateNotFoundFault {
         let reader = baseError.errorBodyReader
-        var value = RedshiftIdcApplicationNotExistsFault()
+        var value = HsmClientCertificateNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension HsmConfigurationNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HsmConfigurationNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = HsmConfigurationNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21677,7 +22313,7 @@ extension RedshiftIdcApplicationNotExistsFault {
 
 extension InsufficientClusterCapacityFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InsufficientClusterCapacityFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InsufficientClusterCapacityFault {
         let reader = baseError.errorBodyReader
         var value = InsufficientClusterCapacityFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21688,9 +22324,22 @@ extension InsufficientClusterCapacityFault {
     }
 }
 
+extension InvalidClusterSubnetGroupStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterSubnetGroupStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidClusterSubnetGroupStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidClusterTrackFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterTrackFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterTrackFault {
         let reader = baseError.errorBodyReader
         var value = InvalidClusterTrackFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21703,7 +22352,7 @@ extension InvalidClusterTrackFault {
 
 extension InvalidElasticIpFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidElasticIpFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidElasticIpFault {
         let reader = baseError.errorBodyReader
         var value = InvalidElasticIpFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21714,11 +22363,50 @@ extension InvalidElasticIpFault {
     }
 }
 
-extension SnapshotScheduleNotFoundFault {
+extension InvalidSubnet {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotScheduleNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSubnet {
         let reader = baseError.errorBodyReader
-        var value = SnapshotScheduleNotFoundFault()
+        var value = InvalidSubnet()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidTagFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidTagFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidTagFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidVPCNetworkStateFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidVPCNetworkStateFault {
+        let reader = baseError.errorBodyReader
+        var value = InvalidVPCNetworkStateFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension Ipv6CidrBlockNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> Ipv6CidrBlockNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = Ipv6CidrBlockNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -21729,7 +22417,7 @@ extension SnapshotScheduleNotFoundFault {
 
 extension NumberOfNodesPerClusterLimitExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> NumberOfNodesPerClusterLimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> NumberOfNodesPerClusterLimitExceededFault {
         let reader = baseError.errorBodyReader
         var value = NumberOfNodesPerClusterLimitExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21740,9 +22428,74 @@ extension NumberOfNodesPerClusterLimitExceededFault {
     }
 }
 
+extension NumberOfNodesQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> NumberOfNodesQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = NumberOfNodesQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RedshiftIdcApplicationNotExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RedshiftIdcApplicationNotExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = RedshiftIdcApplicationNotExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SnapshotScheduleNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotScheduleNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SnapshotScheduleNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TagLimitExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TagLimitExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = TagLimitExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnauthorizedOperation {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnauthorizedOperation {
+        let reader = baseError.errorBodyReader
+        var value = UnauthorizedOperation()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ClusterParameterGroupAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterParameterGroupAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterParameterGroupAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = ClusterParameterGroupAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21755,7 +22508,7 @@ extension ClusterParameterGroupAlreadyExistsFault {
 
 extension ClusterParameterGroupQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterParameterGroupQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterParameterGroupQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = ClusterParameterGroupQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21766,22 +22519,9 @@ extension ClusterParameterGroupQuotaExceededFault {
     }
 }
 
-extension ClusterSecurityGroupQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSecurityGroupQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = ClusterSecurityGroupQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ClusterSecurityGroupAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSecurityGroupAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSecurityGroupAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSecurityGroupAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21792,9 +22532,22 @@ extension ClusterSecurityGroupAlreadyExistsFault {
     }
 }
 
+extension ClusterSecurityGroupQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSecurityGroupQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = ClusterSecurityGroupQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ClusterSubnetGroupAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSubnetGroupAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSubnetGroupAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSubnetGroupAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21805,22 +22558,9 @@ extension ClusterSubnetGroupAlreadyExistsFault {
     }
 }
 
-extension ClusterSubnetQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSubnetQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = ClusterSubnetQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ClusterSubnetGroupQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterSubnetGroupQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSubnetGroupQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = ClusterSubnetGroupQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21831,9 +22571,22 @@ extension ClusterSubnetGroupQuotaExceededFault {
     }
 }
 
+extension ClusterSubnetQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterSubnetQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = ClusterSubnetQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension CustomCnameAssociationFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CustomCnameAssociationFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CustomCnameAssociationFault {
         let reader = baseError.errorBodyReader
         var value = CustomCnameAssociationFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21844,35 +22597,9 @@ extension CustomCnameAssociationFault {
     }
 }
 
-extension EndpointsPerAuthorizationLimitExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointsPerAuthorizationLimitExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = EndpointsPerAuthorizationLimitExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension EndpointAlreadyExistsFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointAlreadyExistsFault {
-        let reader = baseError.errorBodyReader
-        var value = EndpointAlreadyExistsFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessToClusterDeniedFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AccessToClusterDeniedFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AccessToClusterDeniedFault {
         let reader = baseError.errorBodyReader
         var value = AccessToClusterDeniedFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21883,9 +22610,35 @@ extension AccessToClusterDeniedFault {
     }
 }
 
+extension EndpointAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = EndpointAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension EndpointsPerAuthorizationLimitExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointsPerAuthorizationLimitExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = EndpointsPerAuthorizationLimitExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension EndpointsPerClusterLimitExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointsPerClusterLimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointsPerClusterLimitExceededFault {
         let reader = baseError.errorBodyReader
         var value = EndpointsPerClusterLimitExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21898,7 +22651,7 @@ extension EndpointsPerClusterLimitExceededFault {
 
 extension EventSubscriptionQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EventSubscriptionQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EventSubscriptionQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = EventSubscriptionQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -21909,100 +22662,9 @@ extension EventSubscriptionQuotaExceededFault {
     }
 }
 
-extension SubscriptionSeverityNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubscriptionSeverityNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = SubscriptionSeverityNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SubscriptionEventIdNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubscriptionEventIdNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = SubscriptionEventIdNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SubscriptionCategoryNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubscriptionCategoryNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = SubscriptionCategoryNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SNSTopicArnNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SNSTopicArnNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = SNSTopicArnNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SubscriptionAlreadyExistFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubscriptionAlreadyExistFault {
-        let reader = baseError.errorBodyReader
-        var value = SubscriptionAlreadyExistFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SNSNoAuthorizationFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SNSNoAuthorizationFault {
-        let reader = baseError.errorBodyReader
-        var value = SNSNoAuthorizationFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SourceNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SourceNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = SourceNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension SNSInvalidTopicFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SNSInvalidTopicFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SNSInvalidTopicFault {
         let reader = baseError.errorBodyReader
         var value = SNSInvalidTopicFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22013,9 +22675,100 @@ extension SNSInvalidTopicFault {
     }
 }
 
+extension SNSNoAuthorizationFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SNSNoAuthorizationFault {
+        let reader = baseError.errorBodyReader
+        var value = SNSNoAuthorizationFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SNSTopicArnNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SNSTopicArnNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SNSTopicArnNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SourceNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SourceNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SourceNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SubscriptionAlreadyExistFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubscriptionAlreadyExistFault {
+        let reader = baseError.errorBodyReader
+        var value = SubscriptionAlreadyExistFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SubscriptionCategoryNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubscriptionCategoryNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SubscriptionCategoryNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SubscriptionEventIdNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubscriptionEventIdNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SubscriptionEventIdNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SubscriptionSeverityNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubscriptionSeverityNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SubscriptionSeverityNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension HsmClientCertificateAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HsmClientCertificateAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HsmClientCertificateAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = HsmClientCertificateAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22028,7 +22781,7 @@ extension HsmClientCertificateAlreadyExistsFault {
 
 extension HsmClientCertificateQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HsmClientCertificateQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HsmClientCertificateQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = HsmClientCertificateQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22039,22 +22792,9 @@ extension HsmClientCertificateQuotaExceededFault {
     }
 }
 
-extension HsmConfigurationQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HsmConfigurationQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = HsmConfigurationQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension HsmConfigurationAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> HsmConfigurationAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HsmConfigurationAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = HsmConfigurationAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22065,11 +22805,11 @@ extension HsmConfigurationAlreadyExistsFault {
     }
 }
 
-extension IntegrationTargetNotFoundFault {
+extension HsmConfigurationQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationTargetNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> HsmConfigurationQuotaExceededFault {
         let reader = baseError.errorBodyReader
-        var value = IntegrationTargetNotFoundFault()
+        var value = HsmConfigurationQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -22080,7 +22820,7 @@ extension IntegrationTargetNotFoundFault {
 
 extension IntegrationAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = IntegrationAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22093,7 +22833,7 @@ extension IntegrationAlreadyExistsFault {
 
 extension IntegrationConflictOperationFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationConflictOperationFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationConflictOperationFault {
         let reader = baseError.errorBodyReader
         var value = IntegrationConflictOperationFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22106,7 +22846,7 @@ extension IntegrationConflictOperationFault {
 
 extension IntegrationQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = IntegrationQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22119,7 +22859,7 @@ extension IntegrationQuotaExceededFault {
 
 extension IntegrationSourceNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationSourceNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationSourceNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = IntegrationSourceNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22130,11 +22870,24 @@ extension IntegrationSourceNotFoundFault {
     }
 }
 
-extension DependentServiceAccessDeniedFault {
+extension IntegrationTargetNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> DependentServiceAccessDeniedFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationTargetNotFoundFault {
         let reader = baseError.errorBodyReader
-        var value = DependentServiceAccessDeniedFault()
+        var value = IntegrationTargetNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension Qev2IdcApplicationAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> Qev2IdcApplicationAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = Qev2IdcApplicationAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -22145,7 +22898,7 @@ extension DependentServiceAccessDeniedFault {
 
 extension RedshiftIdcApplicationAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RedshiftIdcApplicationAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RedshiftIdcApplicationAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = RedshiftIdcApplicationAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22158,7 +22911,7 @@ extension RedshiftIdcApplicationAlreadyExistsFault {
 
 extension RedshiftIdcApplicationQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RedshiftIdcApplicationQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RedshiftIdcApplicationQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = RedshiftIdcApplicationQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22169,35 +22922,9 @@ extension RedshiftIdcApplicationQuotaExceededFault {
     }
 }
 
-extension ScheduledActionTypeUnsupportedFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ScheduledActionTypeUnsupportedFault {
-        let reader = baseError.errorBodyReader
-        var value = ScheduledActionTypeUnsupportedFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ScheduledActionAlreadyExistsFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ScheduledActionAlreadyExistsFault {
-        let reader = baseError.errorBodyReader
-        var value = ScheduledActionAlreadyExistsFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidScheduledActionFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidScheduledActionFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidScheduledActionFault {
         let reader = baseError.errorBodyReader
         var value = InvalidScheduledActionFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22208,22 +22935,9 @@ extension InvalidScheduledActionFault {
     }
 }
 
-extension ScheduledActionQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ScheduledActionQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = ScheduledActionQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidScheduleFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidScheduleFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidScheduleFault {
         let reader = baseError.errorBodyReader
         var value = InvalidScheduleFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22234,9 +22948,48 @@ extension InvalidScheduleFault {
     }
 }
 
+extension ScheduledActionAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ScheduledActionAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = ScheduledActionAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ScheduledActionQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ScheduledActionQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = ScheduledActionQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ScheduledActionTypeUnsupportedFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ScheduledActionTypeUnsupportedFault {
+        let reader = baseError.errorBodyReader
+        var value = ScheduledActionTypeUnsupportedFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension SnapshotCopyGrantAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotCopyGrantAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotCopyGrantAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = SnapshotCopyGrantAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22249,7 +23002,7 @@ extension SnapshotCopyGrantAlreadyExistsFault {
 
 extension SnapshotCopyGrantQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotCopyGrantQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotCopyGrantQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = SnapshotCopyGrantQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22260,22 +23013,9 @@ extension SnapshotCopyGrantQuotaExceededFault {
     }
 }
 
-extension SnapshotScheduleQuotaExceededFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotScheduleQuotaExceededFault {
-        let reader = baseError.errorBodyReader
-        var value = SnapshotScheduleQuotaExceededFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ScheduleDefinitionTypeUnsupportedFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ScheduleDefinitionTypeUnsupportedFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ScheduleDefinitionTypeUnsupportedFault {
         let reader = baseError.errorBodyReader
         var value = ScheduleDefinitionTypeUnsupportedFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22288,7 +23028,7 @@ extension ScheduleDefinitionTypeUnsupportedFault {
 
 extension SnapshotScheduleAlreadyExistsFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotScheduleAlreadyExistsFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotScheduleAlreadyExistsFault {
         let reader = baseError.errorBodyReader
         var value = SnapshotScheduleAlreadyExistsFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22299,9 +23039,22 @@ extension SnapshotScheduleAlreadyExistsFault {
     }
 }
 
+extension SnapshotScheduleQuotaExceededFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotScheduleQuotaExceededFault {
+        let reader = baseError.errorBodyReader
+        var value = SnapshotScheduleQuotaExceededFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ResourceNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ResourceNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22312,22 +23065,9 @@ extension ResourceNotFoundFault {
     }
 }
 
-extension UsageLimitAlreadyExistsFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UsageLimitAlreadyExistsFault {
-        let reader = baseError.errorBodyReader
-        var value = UsageLimitAlreadyExistsFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidUsageLimitFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidUsageLimitFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidUsageLimitFault {
         let reader = baseError.errorBodyReader
         var value = InvalidUsageLimitFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22338,9 +23078,22 @@ extension InvalidUsageLimitFault {
     }
 }
 
+extension UsageLimitAlreadyExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UsageLimitAlreadyExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = UsageLimitAlreadyExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension AuthenticationProfileNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AuthenticationProfileNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AuthenticationProfileNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = AuthenticationProfileNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22353,7 +23106,7 @@ extension AuthenticationProfileNotFoundFault {
 
 extension InvalidClusterParameterGroupStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterParameterGroupStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterParameterGroupStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidClusterParameterGroupStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22366,7 +23119,7 @@ extension InvalidClusterParameterGroupStateFault {
 
 extension InvalidClusterSubnetStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterSubnetStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterSubnetStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidClusterSubnetStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22379,7 +23132,7 @@ extension InvalidClusterSubnetStateFault {
 
 extension CustomDomainAssociationNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CustomDomainAssociationNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CustomDomainAssociationNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = CustomDomainAssociationNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22392,7 +23145,7 @@ extension CustomDomainAssociationNotFoundFault {
 
 extension EndpointNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = EndpointNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22405,7 +23158,7 @@ extension EndpointNotFoundFault {
 
 extension InvalidEndpointStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidEndpointStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidEndpointStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidEndpointStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22418,7 +23171,7 @@ extension InvalidEndpointStateFault {
 
 extension InvalidSubscriptionStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSubscriptionStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSubscriptionStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidSubscriptionStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22431,7 +23184,7 @@ extension InvalidSubscriptionStateFault {
 
 extension SubscriptionNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubscriptionNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubscriptionNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = SubscriptionNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22444,7 +23197,7 @@ extension SubscriptionNotFoundFault {
 
 extension InvalidHsmClientCertificateStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidHsmClientCertificateStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidHsmClientCertificateStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidHsmClientCertificateStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22457,7 +23210,7 @@ extension InvalidHsmClientCertificateStateFault {
 
 extension InvalidHsmConfigurationStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidHsmConfigurationStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidHsmConfigurationStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidHsmConfigurationStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22468,22 +23221,9 @@ extension InvalidHsmConfigurationStateFault {
     }
 }
 
-extension IntegrationNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = IntegrationNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension IntegrationConflictStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IntegrationConflictStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationConflictStateFault {
         let reader = baseError.errorBodyReader
         var value = IntegrationConflictStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22494,9 +23234,35 @@ extension IntegrationConflictStateFault {
     }
 }
 
+extension IntegrationNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IntegrationNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = IntegrationNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension Qev2IdcApplicationNotExistsFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> Qev2IdcApplicationNotExistsFault {
+        let reader = baseError.errorBodyReader
+        var value = Qev2IdcApplicationNotExistsFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ScheduledActionNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ScheduledActionNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ScheduledActionNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ScheduledActionNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22507,22 +23273,9 @@ extension ScheduledActionNotFoundFault {
     }
 }
 
-extension SnapshotCopyGrantNotFoundFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotCopyGrantNotFoundFault {
-        let reader = baseError.errorBodyReader
-        var value = SnapshotCopyGrantNotFoundFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidSnapshotCopyGrantStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSnapshotCopyGrantStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSnapshotCopyGrantStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidSnapshotCopyGrantStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22533,9 +23286,22 @@ extension InvalidSnapshotCopyGrantStateFault {
     }
 }
 
+extension SnapshotCopyGrantNotFoundFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotCopyGrantNotFoundFault {
+        let reader = baseError.errorBodyReader
+        var value = SnapshotCopyGrantNotFoundFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidClusterSnapshotScheduleStateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidClusterSnapshotScheduleStateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidClusterSnapshotScheduleStateFault {
         let reader = baseError.errorBodyReader
         var value = InvalidClusterSnapshotScheduleStateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22548,7 +23314,7 @@ extension InvalidClusterSnapshotScheduleStateFault {
 
 extension UsageLimitNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UsageLimitNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UsageLimitNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = UsageLimitNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22561,7 +23327,7 @@ extension UsageLimitNotFoundFault {
 
 extension AccessToSnapshotDeniedFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AccessToSnapshotDeniedFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AccessToSnapshotDeniedFault {
         let reader = baseError.errorBodyReader
         var value = AccessToSnapshotDeniedFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22574,7 +23340,7 @@ extension AccessToSnapshotDeniedFault {
 
 extension ReservedNodeExchangeNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReservedNodeExchangeNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReservedNodeExchangeNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = ReservedNodeExchangeNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22587,7 +23353,7 @@ extension ReservedNodeExchangeNotFoundFault {
 
 extension TableRestoreNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TableRestoreNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TableRestoreNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = TableRestoreNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22600,7 +23366,7 @@ extension TableRestoreNotFoundFault {
 
 extension SnapshotCopyAlreadyDisabledFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotCopyAlreadyDisabledFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotCopyAlreadyDisabledFault {
         let reader = baseError.errorBodyReader
         var value = SnapshotCopyAlreadyDisabledFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22613,7 +23379,7 @@ extension SnapshotCopyAlreadyDisabledFault {
 
 extension BucketNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> BucketNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> BucketNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = BucketNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22624,9 +23390,22 @@ extension BucketNotFoundFault {
     }
 }
 
+extension InsufficientS3BucketPolicyFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InsufficientS3BucketPolicyFault {
+        let reader = baseError.errorBodyReader
+        var value = InsufficientS3BucketPolicyFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidS3BucketNameFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidS3BucketNameFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidS3BucketNameFault {
         let reader = baseError.errorBodyReader
         var value = InvalidS3BucketNameFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22639,7 +23418,7 @@ extension InvalidS3BucketNameFault {
 
 extension InvalidS3KeyPrefixFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidS3KeyPrefixFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidS3KeyPrefixFault {
         let reader = baseError.errorBodyReader
         var value = InvalidS3KeyPrefixFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22650,22 +23429,9 @@ extension InvalidS3KeyPrefixFault {
     }
 }
 
-extension InsufficientS3BucketPolicyFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InsufficientS3BucketPolicyFault {
-        let reader = baseError.errorBodyReader
-        var value = InsufficientS3BucketPolicyFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension CopyToRegionDisabledFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CopyToRegionDisabledFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CopyToRegionDisabledFault {
         let reader = baseError.errorBodyReader
         var value = CopyToRegionDisabledFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22676,35 +23442,9 @@ extension CopyToRegionDisabledFault {
     }
 }
 
-extension UnknownSnapshotCopyRegionFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnknownSnapshotCopyRegionFault {
-        let reader = baseError.errorBodyReader
-        var value = UnknownSnapshotCopyRegionFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SnapshotCopyAlreadyEnabledFault {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotCopyAlreadyEnabledFault {
-        let reader = baseError.errorBodyReader
-        var value = SnapshotCopyAlreadyEnabledFault()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension IncompatibleOrderableOptions {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> IncompatibleOrderableOptions {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> IncompatibleOrderableOptions {
         let reader = baseError.errorBodyReader
         var value = IncompatibleOrderableOptions()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22715,9 +23455,48 @@ extension IncompatibleOrderableOptions {
     }
 }
 
+extension SnapshotCopyAlreadyEnabledFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotCopyAlreadyEnabledFault {
+        let reader = baseError.errorBodyReader
+        var value = SnapshotCopyAlreadyEnabledFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnknownSnapshotCopyRegionFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnknownSnapshotCopyRegionFault {
+        let reader = baseError.errorBodyReader
+        var value = UnknownSnapshotCopyRegionFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RedshiftInvalidParameterFault {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RedshiftInvalidParameterFault {
+        let reader = baseError.errorBodyReader
+        var value = RedshiftInvalidParameterFault()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidPolicyFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidPolicyFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidPolicyFault {
         let reader = baseError.errorBodyReader
         var value = InvalidPolicyFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22730,7 +23509,7 @@ extension InvalidPolicyFault {
 
 extension TableLimitExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TableLimitExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TableLimitExceededFault {
         let reader = baseError.errorBodyReader
         var value = TableLimitExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22743,7 +23522,7 @@ extension TableLimitExceededFault {
 
 extension UnsupportedOptionFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> UnsupportedOptionFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> UnsupportedOptionFault {
         let reader = baseError.errorBodyReader
         var value = UnsupportedOptionFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22756,7 +23535,7 @@ extension UnsupportedOptionFault {
 
 extension ClusterOnLatestRevisionFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ClusterOnLatestRevisionFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ClusterOnLatestRevisionFault {
         let reader = baseError.errorBodyReader
         var value = ClusterOnLatestRevisionFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22769,7 +23548,7 @@ extension ClusterOnLatestRevisionFault {
 
 extension SubnetAlreadyInUse {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SubnetAlreadyInUse {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SubnetAlreadyInUse {
         let reader = baseError.errorBodyReader
         var value = SubnetAlreadyInUse()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22782,7 +23561,7 @@ extension SubnetAlreadyInUse {
 
 extension SnapshotCopyDisabledFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotCopyDisabledFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotCopyDisabledFault {
         let reader = baseError.errorBodyReader
         var value = SnapshotCopyDisabledFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22795,7 +23574,7 @@ extension SnapshotCopyDisabledFault {
 
 extension SnapshotScheduleUpdateInProgressFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> SnapshotScheduleUpdateInProgressFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> SnapshotScheduleUpdateInProgressFault {
         let reader = baseError.errorBodyReader
         var value = SnapshotScheduleUpdateInProgressFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22808,7 +23587,7 @@ extension SnapshotScheduleUpdateInProgressFault {
 
 extension ReservedNodeQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ReservedNodeQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ReservedNodeQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = ReservedNodeQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22821,7 +23600,7 @@ extension ReservedNodeQuotaExceededFault {
 
 extension ConflictPolicyUpdateFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ConflictPolicyUpdateFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ConflictPolicyUpdateFault {
         let reader = baseError.errorBodyReader
         var value = ConflictPolicyUpdateFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22834,7 +23613,7 @@ extension ConflictPolicyUpdateFault {
 
 extension InvalidRestoreFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidRestoreFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidRestoreFault {
         let reader = baseError.errorBodyReader
         var value = InvalidRestoreFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22847,7 +23626,7 @@ extension InvalidRestoreFault {
 
 extension InProgressTableRestoreQuotaExceededFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InProgressTableRestoreQuotaExceededFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InProgressTableRestoreQuotaExceededFault {
         let reader = baseError.errorBodyReader
         var value = InProgressTableRestoreQuotaExceededFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22860,7 +23639,7 @@ extension InProgressTableRestoreQuotaExceededFault {
 
 extension InvalidTableRestoreArgumentFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidTableRestoreArgumentFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidTableRestoreArgumentFault {
         let reader = baseError.errorBodyReader
         var value = InvalidTableRestoreArgumentFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22873,7 +23652,7 @@ extension InvalidTableRestoreArgumentFault {
 
 extension AuthorizationNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AuthorizationNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AuthorizationNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = AuthorizationNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22886,7 +23665,7 @@ extension AuthorizationNotFoundFault {
 
 extension EndpointAuthorizationNotFoundFault {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EndpointAuthorizationNotFoundFault {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EndpointAuthorizationNotFoundFault {
         let reader = baseError.errorBodyReader
         var value = EndpointAuthorizationNotFoundFault()
         value.properties.message = try reader["message"].readIfPresent()
@@ -22897,153 +23676,13 @@ extension EndpointAuthorizationNotFoundFault {
     }
 }
 
-extension RedshiftClientTypes.ReservedNode {
+extension RedshiftClientTypes.AccountAttribute {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReservedNode {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AccountAttribute {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ReservedNode()
-        value.reservedNodeId = try reader["ReservedNodeId"].readIfPresent()
-        value.reservedNodeOfferingId = try reader["ReservedNodeOfferingId"].readIfPresent()
-        value.nodeType = try reader["NodeType"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.duration = try reader["Duration"].readIfPresent()
-        value.fixedPrice = try reader["FixedPrice"].readIfPresent()
-        value.usagePrice = try reader["UsagePrice"].readIfPresent()
-        value.currencyCode = try reader["CurrencyCode"].readIfPresent()
-        value.nodeCount = try reader["NodeCount"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        value.offeringType = try reader["OfferingType"].readIfPresent()
-        value.recurringCharges = try reader["RecurringCharges"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.RecurringCharge.read(from:), memberNodeInfo: "RecurringCharge", isFlattened: false)
-        value.reservedNodeOfferingType = try reader["ReservedNodeOfferingType"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.RecurringCharge {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RecurringCharge {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.RecurringCharge()
-        value.recurringChargeAmount = try reader["RecurringChargeAmount"].readIfPresent()
-        value.recurringChargeFrequency = try reader["RecurringChargeFrequency"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.DataShareAssociation {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DataShareAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.DataShareAssociation()
-        value.consumerIdentifier = try reader["ConsumerIdentifier"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.consumerRegion = try reader["ConsumerRegion"].readIfPresent()
-        value.createdDate = try reader["CreatedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.statusChangeDate = try reader["StatusChangeDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.producerAllowedWrites = try reader["ProducerAllowedWrites"].readIfPresent()
-        value.consumerAcceptedWrites = try reader["ConsumerAcceptedWrites"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterSecurityGroup {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterSecurityGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterSecurityGroup()
-        value.clusterSecurityGroupName = try reader["ClusterSecurityGroupName"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.ec2SecurityGroups = try reader["EC2SecurityGroups"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.EC2SecurityGroup.read(from:), memberNodeInfo: "EC2SecurityGroup", isFlattened: false)
-        value.ipRanges = try reader["IPRanges"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.IPRange.read(from:), memberNodeInfo: "IPRange", isFlattened: false)
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.Tag {
-
-    static func write(value: RedshiftClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.IPRange {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.IPRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.IPRange()
-        value.status = try reader["Status"].readIfPresent()
-        value.cidrip = try reader["CIDRIP"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.EC2SecurityGroup {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EC2SecurityGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.EC2SecurityGroup()
-        value.status = try reader["Status"].readIfPresent()
-        value.ec2SecurityGroupName = try reader["EC2SecurityGroupName"].readIfPresent()
-        value.ec2SecurityGroupOwnerId = try reader["EC2SecurityGroupOwnerId"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.Snapshot {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Snapshot {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Snapshot()
-        value.snapshotIdentifier = try reader["SnapshotIdentifier"].readIfPresent()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.snapshotCreateTime = try reader["SnapshotCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.status = try reader["Status"].readIfPresent()
-        value.port = try reader["Port"].readIfPresent()
-        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
-        value.clusterCreateTime = try reader["ClusterCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.masterUsername = try reader["MasterUsername"].readIfPresent()
-        value.clusterVersion = try reader["ClusterVersion"].readIfPresent()
-        value.engineFullVersion = try reader["EngineFullVersion"].readIfPresent()
-        value.snapshotType = try reader["SnapshotType"].readIfPresent()
-        value.nodeType = try reader["NodeType"].readIfPresent()
-        value.numberOfNodes = try reader["NumberOfNodes"].readIfPresent()
-        value.dbName = try reader["DBName"].readIfPresent()
-        value.vpcId = try reader["VpcId"].readIfPresent()
-        value.encrypted = try reader["Encrypted"].readIfPresent()
-        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
-        value.encryptedWithHSM = try reader["EncryptedWithHSM"].readIfPresent()
-        value.accountsWithRestoreAccess = try reader["AccountsWithRestoreAccess"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AccountWithRestoreAccess.read(from:), memberNodeInfo: "AccountWithRestoreAccess", isFlattened: false)
-        value.ownerAccount = try reader["OwnerAccount"].readIfPresent()
-        value.totalBackupSizeInMegaBytes = try reader["TotalBackupSizeInMegaBytes"].readIfPresent()
-        value.actualIncrementalBackupSizeInMegaBytes = try reader["ActualIncrementalBackupSizeInMegaBytes"].readIfPresent()
-        value.backupProgressInMegaBytes = try reader["BackupProgressInMegaBytes"].readIfPresent()
-        value.currentBackupRateInMegaBytesPerSecond = try reader["CurrentBackupRateInMegaBytesPerSecond"].readIfPresent()
-        value.estimatedSecondsToCompletion = try reader["EstimatedSecondsToCompletion"].readIfPresent()
-        value.elapsedTimeInSeconds = try reader["ElapsedTimeInSeconds"].readIfPresent()
-        value.sourceRegion = try reader["SourceRegion"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        value.restorableNodeTypes = try reader["RestorableNodeTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "NodeType", isFlattened: false)
-        value.enhancedVpcRouting = try reader["EnhancedVpcRouting"].readIfPresent()
-        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
-        value.manualSnapshotRetentionPeriod = try reader["ManualSnapshotRetentionPeriod"].readIfPresent()
-        value.manualSnapshotRemainingDays = try reader["ManualSnapshotRemainingDays"].readIfPresent()
-        value.snapshotRetentionStartTime = try reader["SnapshotRetentionStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.masterPasswordSecretArn = try reader["MasterPasswordSecretArn"].readIfPresent()
-        value.masterPasswordSecretKmsKeyId = try reader["MasterPasswordSecretKmsKeyId"].readIfPresent()
-        value.snapshotArn = try reader["SnapshotArn"].readIfPresent()
+        var value = RedshiftClientTypes.AccountAttribute()
+        value.attributeName = try reader["AttributeName"].readIfPresent()
+        value.attributeValues = try reader["AttributeValues"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AttributeValueTarget.read(from:), memberNodeInfo: "AttributeValueTarget", isFlattened: false)
         return value
     }
 }
@@ -23059,15 +23698,85 @@ extension RedshiftClientTypes.AccountWithRestoreAccess {
     }
 }
 
-extension RedshiftClientTypes.SnapshotErrorMessage {
+extension RedshiftClientTypes.AquaConfiguration {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SnapshotErrorMessage {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AquaConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.SnapshotErrorMessage()
-        value.snapshotIdentifier = try reader["SnapshotIdentifier"].readIfPresent()
-        value.snapshotClusterIdentifier = try reader["SnapshotClusterIdentifier"].readIfPresent()
-        value.failureCode = try reader["FailureCode"].readIfPresent()
-        value.failureReason = try reader["FailureReason"].readIfPresent()
+        var value = RedshiftClientTypes.AquaConfiguration()
+        value.aquaStatus = try reader["AquaStatus"].readIfPresent()
+        value.aquaConfigurationStatus = try reader["AquaConfigurationStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.Association {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Association {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Association()
+        value.customDomainCertificateArn = try reader["CustomDomainCertificateArn"].readIfPresent()
+        value.customDomainCertificateExpiryDate = try reader["CustomDomainCertificateExpiryDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.certificateAssociations = try reader["CertificateAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.CertificateAssociation.read(from:), memberNodeInfo: "CertificateAssociation", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.AttributeValueTarget {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AttributeValueTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AttributeValueTarget()
+        value.attributeValue = try reader["AttributeValue"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.AuthenticationProfile {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AuthenticationProfile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AuthenticationProfile()
+        value.authenticationProfileName = try reader["AuthenticationProfileName"].readIfPresent()
+        value.authenticationProfileContent = try reader["AuthenticationProfileContent"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.AuthorizedTokenIssuer {
+
+    static func write(value: RedshiftClientTypes.AuthorizedTokenIssuer?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AuthorizedAudiencesList"].writeList(value.authorizedAudiencesList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TrustedTokenIssuerArn"].write(value.trustedTokenIssuerArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AuthorizedTokenIssuer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AuthorizedTokenIssuer()
+        value.trustedTokenIssuerArn = try reader["TrustedTokenIssuerArn"].readIfPresent()
+        value.authorizedAudiencesList = try reader["AuthorizedAudiencesList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.AvailabilityZone {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AvailabilityZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.AvailabilityZone()
+        value.name = try reader["Name"].readIfPresent()
+        value.supportedPlatforms = try reader["SupportedPlatforms"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.SupportedPlatform.read(from:), memberNodeInfo: "SupportedPlatform", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.CertificateAssociation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.CertificateAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.CertificateAssociation()
+        value.customDomainName = try reader["CustomDomainName"].readIfPresent()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
         return value
     }
 }
@@ -23137,17 +23846,45 @@ extension RedshiftClientTypes.Cluster {
         value.ipAddressType = try reader["IpAddressType"].readIfPresent()
         value.multiAZ = try reader["MultiAZ"].readIfPresent()
         value.multiAZSecondary = try reader["MultiAZSecondary"].readIfPresent(with: RedshiftClientTypes.SecondaryClusterInfo.read(from:))
+        value.lakehouseRegistrationStatus = try reader["LakehouseRegistrationStatus"].readIfPresent()
+        value.catalogArn = try reader["CatalogArn"].readIfPresent()
+        value.extraComputeForAutomaticOptimization = try reader["ExtraComputeForAutomaticOptimization"].readIfPresent()
+        value.loggingPublishStatus = try reader["LoggingPublishStatus"].readIfPresent(with: RedshiftClientTypes.LoggingPublishStatus.read(from:))
         return value
     }
 }
 
-extension RedshiftClientTypes.SecondaryClusterInfo {
+extension RedshiftClientTypes.ClusterAssociatedToSchedule {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SecondaryClusterInfo {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterAssociatedToSchedule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.SecondaryClusterInfo()
-        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
-        value.clusterNodes = try reader["ClusterNodes"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ClusterNode.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = RedshiftClientTypes.ClusterAssociatedToSchedule()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.scheduleAssociationState = try reader["ScheduleAssociationState"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ClusterDbRevision {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterDbRevision {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ClusterDbRevision()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.currentDatabaseRevision = try reader["CurrentDatabaseRevision"].readIfPresent()
+        value.databaseRevisionReleaseDate = try reader["DatabaseRevisionReleaseDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.revisionTargets = try reader["RevisionTargets"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.RevisionTarget.read(from:), memberNodeInfo: "RevisionTarget", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ClusterIamRole {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterIamRole {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ClusterIamRole()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        value.applyStatus = try reader["ApplyStatus"].readIfPresent()
         return value
     }
 }
@@ -23164,151 +23901,15 @@ extension RedshiftClientTypes.ClusterNode {
     }
 }
 
-extension RedshiftClientTypes.ReservedNodeExchangeStatus {
+extension RedshiftClientTypes.ClusterParameterGroup {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReservedNodeExchangeStatus {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterParameterGroup {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ReservedNodeExchangeStatus()
-        value.reservedNodeExchangeRequestId = try reader["ReservedNodeExchangeRequestId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.requestTime = try reader["RequestTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.sourceReservedNodeId = try reader["SourceReservedNodeId"].readIfPresent()
-        value.sourceReservedNodeType = try reader["SourceReservedNodeType"].readIfPresent()
-        value.sourceReservedNodeCount = try reader["SourceReservedNodeCount"].readIfPresent()
-        value.targetReservedNodeOfferingId = try reader["TargetReservedNodeOfferingId"].readIfPresent()
-        value.targetReservedNodeType = try reader["TargetReservedNodeType"].readIfPresent()
-        value.targetReservedNodeCount = try reader["TargetReservedNodeCount"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.AquaConfiguration {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AquaConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.AquaConfiguration()
-        value.aquaStatus = try reader["AquaStatus"].readIfPresent()
-        value.aquaConfigurationStatus = try reader["AquaConfigurationStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ResizeInfo {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResizeInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ResizeInfo()
-        value.resizeType = try reader["ResizeType"].readIfPresent()
-        value.allowCancelResize = try reader["AllowCancelResize"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.DeferredMaintenanceWindow {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DeferredMaintenanceWindow {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.DeferredMaintenanceWindow()
-        value.deferMaintenanceIdentifier = try reader["DeferMaintenanceIdentifier"].readIfPresent()
-        value.deferMaintenanceStartTime = try reader["DeferMaintenanceStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.deferMaintenanceEndTime = try reader["DeferMaintenanceEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterIamRole {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterIamRole {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterIamRole()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
-        value.applyStatus = try reader["ApplyStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ElasticIpStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ElasticIpStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ElasticIpStatus()
-        value.elasticIp = try reader["ElasticIp"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterSnapshotCopyStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterSnapshotCopyStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterSnapshotCopyStatus()
-        value.destinationRegion = try reader["DestinationRegion"].readIfPresent()
-        value.retentionPeriod = try reader["RetentionPeriod"].readIfPresent()
-        value.manualSnapshotRetentionPeriod = try reader["ManualSnapshotRetentionPeriod"].readIfPresent()
-        value.snapshotCopyGrantName = try reader["SnapshotCopyGrantName"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.HsmStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.HsmStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.HsmStatus()
-        value.hsmClientCertificateIdentifier = try reader["HsmClientCertificateIdentifier"].readIfPresent()
-        value.hsmConfigurationIdentifier = try reader["HsmConfigurationIdentifier"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.DataTransferProgress {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DataTransferProgress {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.DataTransferProgress()
-        value.status = try reader["Status"].readIfPresent()
-        value.currentRateInMegaBytesPerSecond = try reader["CurrentRateInMegaBytesPerSecond"].readIfPresent()
-        value.totalDataInMegaBytes = try reader["TotalDataInMegaBytes"].readIfPresent()
-        value.dataTransferredInMegaBytes = try reader["DataTransferredInMegaBytes"].readIfPresent()
-        value.estimatedTimeToCompletionInSeconds = try reader["EstimatedTimeToCompletionInSeconds"].readIfPresent()
-        value.elapsedTimeInSeconds = try reader["ElapsedTimeInSeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.RestoreStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RestoreStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.RestoreStatus()
-        value.status = try reader["Status"].readIfPresent()
-        value.currentRestoreRateInMegaBytesPerSecond = try reader["CurrentRestoreRateInMegaBytesPerSecond"].readIfPresent()
-        value.snapshotSizeInMegaBytes = try reader["SnapshotSizeInMegaBytes"].readIfPresent()
-        value.progressInMegaBytes = try reader["ProgressInMegaBytes"].readIfPresent()
-        value.elapsedTimeInSeconds = try reader["ElapsedTimeInSeconds"].readIfPresent()
-        value.estimatedTimeToCompletionInSeconds = try reader["EstimatedTimeToCompletionInSeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.PendingModifiedValues {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.PendingModifiedValues {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.PendingModifiedValues()
-        value.masterUserPassword = try reader["MasterUserPassword"].readIfPresent()
-        value.nodeType = try reader["NodeType"].readIfPresent()
-        value.numberOfNodes = try reader["NumberOfNodes"].readIfPresent()
-        value.clusterType = try reader["ClusterType"].readIfPresent()
-        value.clusterVersion = try reader["ClusterVersion"].readIfPresent()
-        value.automatedSnapshotRetentionPeriod = try reader["AutomatedSnapshotRetentionPeriod"].readIfPresent()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.publiclyAccessible = try reader["PubliclyAccessible"].readIfPresent()
-        value.enhancedVpcRouting = try reader["EnhancedVpcRouting"].readIfPresent()
-        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
-        value.encryptionType = try reader["EncryptionType"].readIfPresent()
+        var value = RedshiftClientTypes.ClusterParameterGroup()
+        value.parameterGroupName = try reader["ParameterGroupName"].readIfPresent()
+        value.parameterGroupFamily = try reader["ParameterGroupFamily"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         return value
     }
 }
@@ -23337,13 +23938,16 @@ extension RedshiftClientTypes.ClusterParameterStatus {
     }
 }
 
-extension RedshiftClientTypes.VpcSecurityGroupMembership {
+extension RedshiftClientTypes.ClusterSecurityGroup {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.VpcSecurityGroupMembership {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterSecurityGroup {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.VpcSecurityGroupMembership()
-        value.vpcSecurityGroupId = try reader["VpcSecurityGroupId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
+        var value = RedshiftClientTypes.ClusterSecurityGroup()
+        value.clusterSecurityGroupName = try reader["ClusterSecurityGroupName"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.ec2SecurityGroups = try reader["EC2SecurityGroups"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.EC2SecurityGroup.read(from:), memberNodeInfo: "EC2SecurityGroup", isFlattened: false)
+        value.ipRanges = try reader["IPRanges"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.IPRange.read(from:), memberNodeInfo: "IPRange", isFlattened: false)
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
         return value
     }
 }
@@ -23359,53 +23963,15 @@ extension RedshiftClientTypes.ClusterSecurityGroupMembership {
     }
 }
 
-extension RedshiftClientTypes.Endpoint {
+extension RedshiftClientTypes.ClusterSnapshotCopyStatus {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Endpoint {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterSnapshotCopyStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Endpoint()
-        value.address = try reader["Address"].readIfPresent()
-        value.port = try reader["Port"].readIfPresent()
-        value.vpcEndpoints = try reader["VpcEndpoints"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.VpcEndpoint.read(from:), memberNodeInfo: "VpcEndpoint", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.VpcEndpoint {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.VpcEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.VpcEndpoint()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.vpcId = try reader["VpcId"].readIfPresent()
-        value.networkInterfaces = try reader["NetworkInterfaces"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.NetworkInterface.read(from:), memberNodeInfo: "NetworkInterface", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.NetworkInterface {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.NetworkInterface {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.NetworkInterface()
-        value.networkInterfaceId = try reader["NetworkInterfaceId"].readIfPresent()
-        value.subnetId = try reader["SubnetId"].readIfPresent()
-        value.privateIpAddress = try reader["PrivateIpAddress"].readIfPresent()
-        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
-        value.ipv6Address = try reader["Ipv6Address"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterParameterGroup {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterParameterGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterParameterGroup()
-        value.parameterGroupName = try reader["ParameterGroupName"].readIfPresent()
-        value.parameterGroupFamily = try reader["ParameterGroupFamily"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        var value = RedshiftClientTypes.ClusterSnapshotCopyStatus()
+        value.destinationRegion = try reader["DestinationRegion"].readIfPresent()
+        value.retentionPeriod = try reader["RetentionPeriod"].readIfPresent()
+        value.manualSnapshotRetentionPeriod = try reader["ManualSnapshotRetentionPeriod"].readIfPresent()
+        value.snapshotCopyGrantName = try reader["SnapshotCopyGrantName"].readIfPresent()
         return value
     }
 }
@@ -23426,35 +23992,230 @@ extension RedshiftClientTypes.ClusterSubnetGroup {
     }
 }
 
-extension RedshiftClientTypes.Subnet {
+extension RedshiftClientTypes.ClusterVersion {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Subnet {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterVersion {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Subnet()
-        value.subnetIdentifier = try reader["SubnetIdentifier"].readIfPresent()
-        value.subnetAvailabilityZone = try reader["SubnetAvailabilityZone"].readIfPresent(with: RedshiftClientTypes.AvailabilityZone.read(from:))
-        value.subnetStatus = try reader["SubnetStatus"].readIfPresent()
+        var value = RedshiftClientTypes.ClusterVersion()
+        value.clusterVersion = try reader["ClusterVersion"].readIfPresent()
+        value.clusterParameterGroupFamily = try reader["ClusterParameterGroupFamily"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
         return value
     }
 }
 
-extension RedshiftClientTypes.AvailabilityZone {
+extension RedshiftClientTypes.Connect {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AvailabilityZone {
+    static func write(value: RedshiftClientTypes.Connect?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Authorization"].write(value.authorization)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Connect {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.AvailabilityZone()
-        value.name = try reader["Name"].readIfPresent()
-        value.supportedPlatforms = try reader["SupportedPlatforms"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.SupportedPlatform.read(from:), memberNodeInfo: "SupportedPlatform", isFlattened: false)
+        var value = RedshiftClientTypes.Connect()
+        value.authorization = try reader["Authorization"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension RedshiftClientTypes.SupportedPlatform {
+extension RedshiftClientTypes.DataShare {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SupportedPlatform {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DataShare {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.SupportedPlatform()
-        value.name = try reader["Name"].readIfPresent()
+        var value = RedshiftClientTypes.DataShare()
+        value.dataShareArn = try reader["DataShareArn"].readIfPresent()
+        value.producerArn = try reader["ProducerArn"].readIfPresent()
+        value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
+        value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managedBy = try reader["ManagedBy"].readIfPresent()
+        value.dataShareType = try reader["DataShareType"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.DataShareAssociation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DataShareAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.DataShareAssociation()
+        value.consumerIdentifier = try reader["ConsumerIdentifier"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.consumerRegion = try reader["ConsumerRegion"].readIfPresent()
+        value.createdDate = try reader["CreatedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.statusChangeDate = try reader["StatusChangeDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.producerAllowedWrites = try reader["ProducerAllowedWrites"].readIfPresent()
+        value.consumerAcceptedWrites = try reader["ConsumerAcceptedWrites"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.DataTransferProgress {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DataTransferProgress {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.DataTransferProgress()
+        value.status = try reader["Status"].readIfPresent()
+        value.currentRateInMegaBytesPerSecond = try reader["CurrentRateInMegaBytesPerSecond"].readIfPresent()
+        value.totalDataInMegaBytes = try reader["TotalDataInMegaBytes"].readIfPresent()
+        value.dataTransferredInMegaBytes = try reader["DataTransferredInMegaBytes"].readIfPresent()
+        value.estimatedTimeToCompletionInSeconds = try reader["EstimatedTimeToCompletionInSeconds"].readIfPresent()
+        value.elapsedTimeInSeconds = try reader["ElapsedTimeInSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.DefaultClusterParameters {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DefaultClusterParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.DefaultClusterParameters()
+        value.parameterGroupFamily = try reader["ParameterGroupFamily"].readIfPresent()
+        value.marker = try reader["Marker"].readIfPresent()
+        value.parameters = try reader["Parameters"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Parameter.read(from:), memberNodeInfo: "Parameter", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.DeferredMaintenanceWindow {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DeferredMaintenanceWindow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.DeferredMaintenanceWindow()
+        value.deferMaintenanceIdentifier = try reader["DeferMaintenanceIdentifier"].readIfPresent()
+        value.deferMaintenanceStartTime = try reader["DeferMaintenanceStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.deferMaintenanceEndTime = try reader["DeferMaintenanceEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.DeleteClusterSnapshotMessage {
+
+    static func write(value: RedshiftClientTypes.DeleteClusterSnapshotMessage?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["SnapshotClusterIdentifier"].write(value.snapshotClusterIdentifier)
+        try writer["SnapshotIdentifier"].write(value.snapshotIdentifier)
+    }
+}
+
+extension RedshiftClientTypes.DescribeIntegrationsFilter {
+
+    static func write(value: RedshiftClientTypes.DescribeIntegrationsFilter?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Value", isFlattened: false)
+    }
+}
+
+extension RedshiftClientTypes.EC2SecurityGroup {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EC2SecurityGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.EC2SecurityGroup()
+        value.status = try reader["Status"].readIfPresent()
+        value.ec2SecurityGroupName = try reader["EC2SecurityGroupName"].readIfPresent()
+        value.ec2SecurityGroupOwnerId = try reader["EC2SecurityGroupOwnerId"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ElasticIpStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ElasticIpStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ElasticIpStatus()
+        value.elasticIp = try reader["ElasticIp"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.Endpoint {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Endpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Endpoint()
+        value.address = try reader["Address"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent()
+        value.vpcEndpoints = try reader["VpcEndpoints"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.VpcEndpoint.read(from:), memberNodeInfo: "VpcEndpoint", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.EndpointAccess {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EndpointAccess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.EndpointAccess()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.resourceOwner = try reader["ResourceOwner"].readIfPresent()
+        value.subnetGroupName = try reader["SubnetGroupName"].readIfPresent()
+        value.endpointStatus = try reader["EndpointStatus"].readIfPresent()
+        value.endpointName = try reader["EndpointName"].readIfPresent()
+        value.endpointCreateTime = try reader["EndpointCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.port = try reader["Port"].readIfPresent()
+        value.address = try reader["Address"].readIfPresent()
+        value.vpcSecurityGroups = try reader["VpcSecurityGroups"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.VpcSecurityGroupMembership.read(from:), memberNodeInfo: "VpcSecurityGroup", isFlattened: false)
+        value.vpcEndpoint = try reader["VpcEndpoint"].readIfPresent(with: RedshiftClientTypes.VpcEndpoint.read(from:))
+        return value
+    }
+}
+
+extension RedshiftClientTypes.EndpointAuthorization {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EndpointAuthorization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.EndpointAuthorization()
+        value.grantor = try reader["Grantor"].readIfPresent()
+        value.grantee = try reader["Grantee"].readIfPresent()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.authorizeTime = try reader["AuthorizeTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.clusterStatus = try reader["ClusterStatus"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.allowedAllVPCs = try reader["AllowedAllVPCs"].readIfPresent()
+        value.allowedVPCs = try reader["AllowedVPCs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "VpcIdentifier", isFlattened: false)
+        value.endpointCount = try reader["EndpointCount"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.Event {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Event {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Event()
+        value.sourceIdentifier = try reader["SourceIdentifier"].readIfPresent()
+        value.sourceType = try reader["SourceType"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.eventCategories = try reader["EventCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "EventCategory", isFlattened: false)
+        value.severity = try reader["Severity"].readIfPresent()
+        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.eventId = try reader["EventId"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.EventCategoriesMap {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EventCategoriesMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.EventCategoriesMap()
+        value.sourceType = try reader["SourceType"].readIfPresent()
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.EventInfoMap.read(from:), memberNodeInfo: "EventInfoMap", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.EventInfoMap {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EventInfoMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.EventInfoMap()
+        value.eventId = try reader["EventId"].readIfPresent()
+        value.eventCategories = try reader["EventCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "EventCategory", isFlattened: false)
+        value.eventDescription = try reader["EventDescription"].readIfPresent()
+        value.severity = try reader["Severity"].readIfPresent()
         return value
     }
 }
@@ -23505,471 +24266,14 @@ extension RedshiftClientTypes.HsmConfiguration {
     }
 }
 
-extension RedshiftClientTypes.IntegrationError {
+extension RedshiftClientTypes.HsmStatus {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.IntegrationError {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.HsmStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.IntegrationError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.RedshiftIdcApplication {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RedshiftIdcApplication {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.RedshiftIdcApplication()
-        value.idcInstanceArn = try reader["IdcInstanceArn"].readIfPresent()
-        value.redshiftIdcApplicationName = try reader["RedshiftIdcApplicationName"].readIfPresent()
-        value.redshiftIdcApplicationArn = try reader["RedshiftIdcApplicationArn"].readIfPresent()
-        value.identityNamespace = try reader["IdentityNamespace"].readIfPresent()
-        value.idcDisplayName = try reader["IdcDisplayName"].readIfPresent()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
-        value.idcManagedApplicationArn = try reader["IdcManagedApplicationArn"].readIfPresent()
-        value.idcOnboardStatus = try reader["IdcOnboardStatus"].readIfPresent()
-        value.authorizedTokenIssuerList = try reader["AuthorizedTokenIssuerList"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AuthorizedTokenIssuer.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.serviceIntegrations = try reader["ServiceIntegrations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ServiceIntegrationsUnion.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ServiceIntegrationsUnion {
-
-    static func write(value: RedshiftClientTypes.ServiceIntegrationsUnion?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .lakeformation(lakeformation):
-                try writer["LakeFormation"].writeList(lakeformation, memberWritingClosure: RedshiftClientTypes.LakeFormationScopeUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ServiceIntegrationsUnion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "LakeFormation":
-                return .lakeformation(try reader["LakeFormation"].readList(memberReadingClosure: RedshiftClientTypes.LakeFormationScopeUnion.read(from:), memberNodeInfo: "member", isFlattened: false))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension RedshiftClientTypes.LakeFormationScopeUnion {
-
-    static func write(value: RedshiftClientTypes.LakeFormationScopeUnion?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .lakeformationquery(lakeformationquery):
-                try writer["LakeFormationQuery"].write(lakeformationquery, with: RedshiftClientTypes.LakeFormationQuery.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.LakeFormationScopeUnion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "LakeFormationQuery":
-                return .lakeformationquery(try reader["LakeFormationQuery"].read(with: RedshiftClientTypes.LakeFormationQuery.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension RedshiftClientTypes.LakeFormationQuery {
-
-    static func write(value: RedshiftClientTypes.LakeFormationQuery?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Authorization"].write(value.authorization)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.LakeFormationQuery {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.LakeFormationQuery()
-        value.authorization = try reader["Authorization"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension RedshiftClientTypes.AuthorizedTokenIssuer {
-
-    static func write(value: RedshiftClientTypes.AuthorizedTokenIssuer?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AuthorizedAudiencesList"].writeList(value.authorizedAudiencesList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TrustedTokenIssuerArn"].write(value.trustedTokenIssuerArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AuthorizedTokenIssuer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.AuthorizedTokenIssuer()
-        value.trustedTokenIssuerArn = try reader["TrustedTokenIssuerArn"].readIfPresent()
-        value.authorizedAudiencesList = try reader["AuthorizedAudiencesList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ScheduledActionType {
-
-    static func write(value: RedshiftClientTypes.ScheduledActionType?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["PauseCluster"].write(value.pauseCluster, with: RedshiftClientTypes.PauseClusterMessage.write(value:to:))
-        try writer["ResizeCluster"].write(value.resizeCluster, with: RedshiftClientTypes.ResizeClusterMessage.write(value:to:))
-        try writer["ResumeCluster"].write(value.resumeCluster, with: RedshiftClientTypes.ResumeClusterMessage.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ScheduledActionType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ScheduledActionType()
-        value.resizeCluster = try reader["ResizeCluster"].readIfPresent(with: RedshiftClientTypes.ResizeClusterMessage.read(from:))
-        value.pauseCluster = try reader["PauseCluster"].readIfPresent(with: RedshiftClientTypes.PauseClusterMessage.read(from:))
-        value.resumeCluster = try reader["ResumeCluster"].readIfPresent(with: RedshiftClientTypes.ResumeClusterMessage.read(from:))
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ResumeClusterMessage {
-
-    static func write(value: RedshiftClientTypes.ResumeClusterMessage?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResumeClusterMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ResumeClusterMessage()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension RedshiftClientTypes.PauseClusterMessage {
-
-    static func write(value: RedshiftClientTypes.PauseClusterMessage?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.PauseClusterMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.PauseClusterMessage()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ResizeClusterMessage {
-
-    static func write(value: RedshiftClientTypes.ResizeClusterMessage?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Classic"].write(value.classic)
-        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
-        try writer["ClusterType"].write(value.clusterType)
-        try writer["NodeType"].write(value.nodeType)
-        try writer["NumberOfNodes"].write(value.numberOfNodes)
-        try writer["ReservedNodeId"].write(value.reservedNodeId)
-        try writer["TargetReservedNodeOfferingId"].write(value.targetReservedNodeOfferingId)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResizeClusterMessage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ResizeClusterMessage()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent() ?? ""
-        value.clusterType = try reader["ClusterType"].readIfPresent()
-        value.nodeType = try reader["NodeType"].readIfPresent()
-        value.numberOfNodes = try reader["NumberOfNodes"].readIfPresent()
-        value.classic = try reader["Classic"].readIfPresent()
-        value.reservedNodeId = try reader["ReservedNodeId"].readIfPresent()
-        value.targetReservedNodeOfferingId = try reader["TargetReservedNodeOfferingId"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.SnapshotCopyGrant {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SnapshotCopyGrant {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.SnapshotCopyGrant()
-        value.snapshotCopyGrantName = try reader["SnapshotCopyGrantName"].readIfPresent()
-        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
-        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterAssociatedToSchedule {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterAssociatedToSchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterAssociatedToSchedule()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.scheduleAssociationState = try reader["ScheduleAssociationState"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.AccountAttribute {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AccountAttribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.AccountAttribute()
-        value.attributeName = try reader["AttributeName"].readIfPresent()
-        value.attributeValues = try reader["AttributeValues"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AttributeValueTarget.read(from:), memberNodeInfo: "AttributeValueTarget", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.AttributeValueTarget {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AttributeValueTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.AttributeValueTarget()
-        value.attributeValue = try reader["AttributeValue"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.AuthenticationProfile {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.AuthenticationProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.AuthenticationProfile()
-        value.authenticationProfileName = try reader["AuthenticationProfileName"].readIfPresent()
-        value.authenticationProfileContent = try reader["AuthenticationProfileContent"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterDbRevision {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterDbRevision {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterDbRevision()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.currentDatabaseRevision = try reader["CurrentDatabaseRevision"].readIfPresent()
-        value.databaseRevisionReleaseDate = try reader["DatabaseRevisionReleaseDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.revisionTargets = try reader["RevisionTargets"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.RevisionTarget.read(from:), memberNodeInfo: "RevisionTarget", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.RevisionTarget {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RevisionTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.RevisionTarget()
-        value.databaseRevision = try reader["DatabaseRevision"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.databaseRevisionReleaseDate = try reader["DatabaseRevisionReleaseDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.Parameter {
-
-    static func write(value: RedshiftClientTypes.Parameter?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AllowedValues"].write(value.allowedValues)
-        try writer["ApplyType"].write(value.applyType)
-        try writer["DataType"].write(value.dataType)
-        try writer["Description"].write(value.description)
-        try writer["IsModifiable"].write(value.isModifiable)
-        try writer["MinimumEngineVersion"].write(value.minimumEngineVersion)
-        try writer["ParameterName"].write(value.parameterName)
-        try writer["ParameterValue"].write(value.parameterValue)
-        try writer["Source"].write(value.source)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Parameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Parameter()
-        value.parameterName = try reader["ParameterName"].readIfPresent()
-        value.parameterValue = try reader["ParameterValue"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.source = try reader["Source"].readIfPresent()
-        value.dataType = try reader["DataType"].readIfPresent()
-        value.allowedValues = try reader["AllowedValues"].readIfPresent()
-        value.applyType = try reader["ApplyType"].readIfPresent()
-        value.isModifiable = try reader["IsModifiable"].readIfPresent()
-        value.minimumEngineVersion = try reader["MinimumEngineVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.MaintenanceTrack {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.MaintenanceTrack {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.MaintenanceTrack()
-        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
-        value.databaseVersion = try reader["DatabaseVersion"].readIfPresent()
-        value.updateTargets = try reader["UpdateTargets"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.UpdateTarget.read(from:), memberNodeInfo: "UpdateTarget", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.UpdateTarget {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.UpdateTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.UpdateTarget()
-        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
-        value.databaseVersion = try reader["DatabaseVersion"].readIfPresent()
-        value.supportedOperations = try reader["SupportedOperations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.SupportedOperation.read(from:), memberNodeInfo: "SupportedOperation", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.SupportedOperation {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SupportedOperation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.SupportedOperation()
-        value.operationName = try reader["OperationName"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ClusterVersion {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ClusterVersion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ClusterVersion()
-        value.clusterVersion = try reader["ClusterVersion"].readIfPresent()
-        value.clusterParameterGroupFamily = try reader["ClusterParameterGroupFamily"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.Association {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Association {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Association()
-        value.customDomainCertificateArn = try reader["CustomDomainCertificateArn"].readIfPresent()
-        value.customDomainCertificateExpiryDate = try reader["CustomDomainCertificateExpiryDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.certificateAssociations = try reader["CertificateAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.CertificateAssociation.read(from:), memberNodeInfo: "CertificateAssociation", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.CertificateAssociation {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.CertificateAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.CertificateAssociation()
-        value.customDomainName = try reader["CustomDomainName"].readIfPresent()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.DataShare {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DataShare {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.DataShare()
-        value.dataShareArn = try reader["DataShareArn"].readIfPresent()
-        value.producerArn = try reader["ProducerArn"].readIfPresent()
-        value.allowPubliclyAccessibleConsumers = try reader["AllowPubliclyAccessibleConsumers"].readIfPresent()
-        value.dataShareAssociations = try reader["DataShareAssociations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.DataShareAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.managedBy = try reader["ManagedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.DefaultClusterParameters {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.DefaultClusterParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.DefaultClusterParameters()
-        value.parameterGroupFamily = try reader["ParameterGroupFamily"].readIfPresent()
-        value.marker = try reader["Marker"].readIfPresent()
-        value.parameters = try reader["Parameters"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Parameter.read(from:), memberNodeInfo: "Parameter", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.EndpointAccess {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EndpointAccess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.EndpointAccess()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.resourceOwner = try reader["ResourceOwner"].readIfPresent()
-        value.subnetGroupName = try reader["SubnetGroupName"].readIfPresent()
-        value.endpointStatus = try reader["EndpointStatus"].readIfPresent()
-        value.endpointName = try reader["EndpointName"].readIfPresent()
-        value.endpointCreateTime = try reader["EndpointCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.port = try reader["Port"].readIfPresent()
-        value.address = try reader["Address"].readIfPresent()
-        value.vpcSecurityGroups = try reader["VpcSecurityGroups"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.VpcSecurityGroupMembership.read(from:), memberNodeInfo: "VpcSecurityGroup", isFlattened: false)
-        value.vpcEndpoint = try reader["VpcEndpoint"].readIfPresent(with: RedshiftClientTypes.VpcEndpoint.read(from:))
-        return value
-    }
-}
-
-extension RedshiftClientTypes.EndpointAuthorization {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EndpointAuthorization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.EndpointAuthorization()
-        value.grantor = try reader["Grantor"].readIfPresent()
-        value.grantee = try reader["Grantee"].readIfPresent()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.authorizeTime = try reader["AuthorizeTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.clusterStatus = try reader["ClusterStatus"].readIfPresent()
+        var value = RedshiftClientTypes.HsmStatus()
+        value.hsmClientCertificateIdentifier = try reader["HsmClientCertificateIdentifier"].readIfPresent()
+        value.hsmConfigurationIdentifier = try reader["HsmConfigurationIdentifier"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
-        value.allowedAllVPCs = try reader["AllowedAllVPCs"].readIfPresent()
-        value.allowedVPCs = try reader["AllowedVPCs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "VpcIdentifier", isFlattened: false)
-        value.endpointCount = try reader["EndpointCount"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.EventCategoriesMap {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EventCategoriesMap {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.EventCategoriesMap()
-        value.sourceType = try reader["SourceType"].readIfPresent()
-        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.EventInfoMap.read(from:), memberNodeInfo: "EventInfoMap", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.EventInfoMap {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.EventInfoMap {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.EventInfoMap()
-        value.eventId = try reader["EventId"].readIfPresent()
-        value.eventCategories = try reader["EventCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "EventCategory", isFlattened: false)
-        value.eventDescription = try reader["EventDescription"].readIfPresent()
-        value.severity = try reader["Severity"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.Event {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Event {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Event()
-        value.sourceIdentifier = try reader["SourceIdentifier"].readIfPresent()
-        value.sourceType = try reader["SourceType"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.eventCategories = try reader["EventCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "EventCategory", isFlattened: false)
-        value.severity = try reader["Severity"].readIfPresent()
-        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.eventId = try reader["EventId"].readIfPresent()
         return value
     }
 }
@@ -24009,6 +24313,119 @@ extension RedshiftClientTypes.Integration {
     }
 }
 
+extension RedshiftClientTypes.IntegrationError {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.IntegrationError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.IntegrationError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.IPRange {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.IPRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.IPRange()
+        value.status = try reader["Status"].readIfPresent()
+        value.cidrip = try reader["CIDRIP"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.LakeFormationQuery {
+
+    static func write(value: RedshiftClientTypes.LakeFormationQuery?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Authorization"].write(value.authorization)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.LakeFormationQuery {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.LakeFormationQuery()
+        value.authorization = try reader["Authorization"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension RedshiftClientTypes.LakeFormationScopeUnion {
+
+    static func write(value: RedshiftClientTypes.LakeFormationScopeUnion?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .lakeformationquery(lakeformationquery):
+                try writer["LakeFormationQuery"].write(lakeformationquery, with: RedshiftClientTypes.LakeFormationQuery.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.LakeFormationScopeUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "LakeFormationQuery":
+                return .lakeformationquery(try reader["LakeFormationQuery"].read(with: RedshiftClientTypes.LakeFormationQuery.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension RedshiftClientTypes.LoggingPublishStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.LoggingPublishStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.LoggingPublishStatus()
+        value.s3Tables = try reader["S3Tables"].readIfPresent(with: RedshiftClientTypes.S3TablePublishStatus.read(from:))
+        return value
+    }
+}
+
+extension RedshiftClientTypes.MaintenanceTrack {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.MaintenanceTrack {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.MaintenanceTrack()
+        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
+        value.databaseVersion = try reader["DatabaseVersion"].readIfPresent()
+        value.updateTargets = try reader["UpdateTargets"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.UpdateTarget.read(from:), memberNodeInfo: "UpdateTarget", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.NamespaceIdentifierUnion {
+
+    static func write(value: RedshiftClientTypes.NamespaceIdentifierUnion?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .provisionedidentifier(provisionedidentifier):
+                try writer["ProvisionedIdentifier"].write(provisionedidentifier, with: RedshiftClientTypes.ProvisionedIdentifier.write(value:to:))
+            case let .serverlessidentifier(serverlessidentifier):
+                try writer["ServerlessIdentifier"].write(serverlessidentifier, with: RedshiftClientTypes.ServerlessIdentifier.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension RedshiftClientTypes.NetworkInterface {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.NetworkInterface {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.NetworkInterface()
+        value.networkInterfaceId = try reader["NetworkInterfaceId"].readIfPresent()
+        value.subnetId = try reader["SubnetId"].readIfPresent()
+        value.privateIpAddress = try reader["PrivateIpAddress"].readIfPresent()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.ipv6Address = try reader["Ipv6Address"].readIfPresent()
+        return value
+    }
+}
+
 extension RedshiftClientTypes.NodeConfigurationOption {
 
     static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.NodeConfigurationOption {
@@ -24019,6 +24436,16 @@ extension RedshiftClientTypes.NodeConfigurationOption {
         value.estimatedDiskUtilizationPercent = try reader["EstimatedDiskUtilizationPercent"].readIfPresent()
         value.mode = try reader["Mode"].readIfPresent()
         return value
+    }
+}
+
+extension RedshiftClientTypes.NodeConfigurationOptionsFilter {
+
+    static func write(value: RedshiftClientTypes.NodeConfigurationOptionsFilter?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Operator"].write(value.`operator`)
+        try writer["Value"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "item", isFlattened: false)
     }
 }
 
@@ -24035,6 +24462,37 @@ extension RedshiftClientTypes.OrderableClusterOption {
     }
 }
 
+extension RedshiftClientTypes.Parameter {
+
+    static func write(value: RedshiftClientTypes.Parameter?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedValues"].write(value.allowedValues)
+        try writer["ApplyType"].write(value.applyType)
+        try writer["DataType"].write(value.dataType)
+        try writer["Description"].write(value.description)
+        try writer["IsModifiable"].write(value.isModifiable)
+        try writer["MinimumEngineVersion"].write(value.minimumEngineVersion)
+        try writer["ParameterName"].write(value.parameterName)
+        try writer["ParameterValue"].write(value.parameterValue)
+        try writer["Source"].write(value.source)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Parameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Parameter()
+        value.parameterName = try reader["ParameterName"].readIfPresent()
+        value.parameterValue = try reader["ParameterValue"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.source = try reader["Source"].readIfPresent()
+        value.dataType = try reader["DataType"].readIfPresent()
+        value.allowedValues = try reader["AllowedValues"].readIfPresent()
+        value.applyType = try reader["ApplyType"].readIfPresent()
+        value.isModifiable = try reader["IsModifiable"].readIfPresent()
+        value.minimumEngineVersion = try reader["MinimumEngineVersion"].readIfPresent()
+        return value
+    }
+}
+
 extension RedshiftClientTypes.PartnerIntegrationInfo {
 
     static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.PartnerIntegrationInfo {
@@ -24046,6 +24504,234 @@ extension RedshiftClientTypes.PartnerIntegrationInfo {
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.PauseClusterMessage {
+
+    static func write(value: RedshiftClientTypes.PauseClusterMessage?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.PauseClusterMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.PauseClusterMessage()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension RedshiftClientTypes.PendingModifiedValues {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.PendingModifiedValues {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.PendingModifiedValues()
+        value.masterUserPassword = try reader["MasterUserPassword"].readIfPresent()
+        value.nodeType = try reader["NodeType"].readIfPresent()
+        value.numberOfNodes = try reader["NumberOfNodes"].readIfPresent()
+        value.clusterType = try reader["ClusterType"].readIfPresent()
+        value.clusterVersion = try reader["ClusterVersion"].readIfPresent()
+        value.automatedSnapshotRetentionPeriod = try reader["AutomatedSnapshotRetentionPeriod"].readIfPresent()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.publiclyAccessible = try reader["PubliclyAccessible"].readIfPresent()
+        value.enhancedVpcRouting = try reader["EnhancedVpcRouting"].readIfPresent()
+        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
+        value.encryptionType = try reader["EncryptionType"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ProvisionedIdentifier {
+
+    static func write(value: RedshiftClientTypes.ProvisionedIdentifier?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
+    }
+}
+
+extension RedshiftClientTypes.Qev2IdcApplication {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Qev2IdcApplication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Qev2IdcApplication()
+        value.idcInstanceArn = try reader["IdcInstanceArn"].readIfPresent()
+        value.qev2IdcApplicationName = try reader["Qev2IdcApplicationName"].readIfPresent()
+        value.qev2IdcApplicationArn = try reader["Qev2IdcApplicationArn"].readIfPresent()
+        value.idcManagedApplicationArn = try reader["IdcManagedApplicationArn"].readIfPresent()
+        value.idcOnboardStatus = try reader["IdcOnboardStatus"].readIfPresent()
+        value.idcDisplayName = try reader["IdcDisplayName"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ReadWriteAccess {
+
+    static func write(value: RedshiftClientTypes.ReadWriteAccess?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Authorization"].write(value.authorization)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReadWriteAccess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ReadWriteAccess()
+        value.authorization = try reader["Authorization"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension RedshiftClientTypes.Recommendation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Recommendation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Recommendation()
+        value.id = try reader["Id"].readIfPresent()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.namespaceArn = try reader["NamespaceArn"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.recommendationType = try reader["RecommendationType"].readIfPresent()
+        value.title = try reader["Title"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.observation = try reader["Observation"].readIfPresent()
+        value.impactRanking = try reader["ImpactRanking"].readIfPresent()
+        value.recommendationText = try reader["RecommendationText"].readIfPresent()
+        value.recommendedActions = try reader["RecommendedActions"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.RecommendedAction.read(from:), memberNodeInfo: "RecommendedAction", isFlattened: false)
+        value.referenceLinks = try reader["ReferenceLinks"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ReferenceLink.read(from:), memberNodeInfo: "ReferenceLink", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.RecommendedAction {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RecommendedAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.RecommendedAction()
+        value.text = try reader["Text"].readIfPresent()
+        value.database = try reader["Database"].readIfPresent()
+        value.command = try reader["Command"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.RecurringCharge {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RecurringCharge {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.RecurringCharge()
+        value.recurringChargeAmount = try reader["RecurringChargeAmount"].readIfPresent()
+        value.recurringChargeFrequency = try reader["RecurringChargeFrequency"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.RedshiftIdcApplication {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RedshiftIdcApplication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.RedshiftIdcApplication()
+        value.idcInstanceArn = try reader["IdcInstanceArn"].readIfPresent()
+        value.redshiftIdcApplicationName = try reader["RedshiftIdcApplicationName"].readIfPresent()
+        value.redshiftIdcApplicationArn = try reader["RedshiftIdcApplicationArn"].readIfPresent()
+        value.identityNamespace = try reader["IdentityNamespace"].readIfPresent()
+        value.idcDisplayName = try reader["IdcDisplayName"].readIfPresent()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        value.idcManagedApplicationArn = try reader["IdcManagedApplicationArn"].readIfPresent()
+        value.idcOnboardStatus = try reader["IdcOnboardStatus"].readIfPresent()
+        value.authorizedTokenIssuerList = try reader["AuthorizedTokenIssuerList"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AuthorizedTokenIssuer.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.serviceIntegrations = try reader["ServiceIntegrations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ServiceIntegrationsUnion.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.applicationType = try reader["ApplicationType"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.ssoTagKeys = try reader["SsoTagKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "TagKey", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.RedshiftScopeUnion {
+
+    static func write(value: RedshiftClientTypes.RedshiftScopeUnion?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .connect(connect):
+                try writer["Connect"].write(connect, with: RedshiftClientTypes.Connect.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RedshiftScopeUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "Connect":
+                return .connect(try reader["Connect"].read(with: RedshiftClientTypes.Connect.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension RedshiftClientTypes.ReferenceLink {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReferenceLink {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ReferenceLink()
+        value.text = try reader["Text"].readIfPresent()
+        value.link = try reader["Link"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ReservedNode {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReservedNode {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ReservedNode()
+        value.reservedNodeId = try reader["ReservedNodeId"].readIfPresent()
+        value.reservedNodeOfferingId = try reader["ReservedNodeOfferingId"].readIfPresent()
+        value.nodeType = try reader["NodeType"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.duration = try reader["Duration"].readIfPresent()
+        value.fixedPrice = try reader["FixedPrice"].readIfPresent()
+        value.usagePrice = try reader["UsagePrice"].readIfPresent()
+        value.currencyCode = try reader["CurrencyCode"].readIfPresent()
+        value.nodeCount = try reader["NodeCount"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.offeringType = try reader["OfferingType"].readIfPresent()
+        value.recurringCharges = try reader["RecurringCharges"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.RecurringCharge.read(from:), memberNodeInfo: "RecurringCharge", isFlattened: false)
+        value.reservedNodeOfferingType = try reader["ReservedNodeOfferingType"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ReservedNodeConfigurationOption {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReservedNodeConfigurationOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ReservedNodeConfigurationOption()
+        value.sourceReservedNode = try reader["SourceReservedNode"].readIfPresent(with: RedshiftClientTypes.ReservedNode.read(from:))
+        value.targetReservedNodeCount = try reader["TargetReservedNodeCount"].readIfPresent()
+        value.targetReservedNodeOffering = try reader["TargetReservedNodeOffering"].readIfPresent(with: RedshiftClientTypes.ReservedNodeOffering.read(from:))
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ReservedNodeExchangeStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReservedNodeExchangeStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ReservedNodeExchangeStatus()
+        value.reservedNodeExchangeRequestId = try reader["ReservedNodeExchangeRequestId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.requestTime = try reader["RequestTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.sourceReservedNodeId = try reader["SourceReservedNodeId"].readIfPresent()
+        value.sourceReservedNodeType = try reader["SourceReservedNodeType"].readIfPresent()
+        value.sourceReservedNodeCount = try reader["SourceReservedNodeCount"].readIfPresent()
+        value.targetReservedNodeOfferingId = try reader["TargetReservedNodeOfferingId"].readIfPresent()
+        value.targetReservedNodeType = try reader["TargetReservedNodeType"].readIfPresent()
+        value.targetReservedNodeCount = try reader["TargetReservedNodeCount"].readIfPresent()
         return value
     }
 }
@@ -24068,6 +24754,135 @@ extension RedshiftClientTypes.ReservedNodeOffering {
     }
 }
 
+extension RedshiftClientTypes.ResizeClusterMessage {
+
+    static func write(value: RedshiftClientTypes.ResizeClusterMessage?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Classic"].write(value.classic)
+        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
+        try writer["ClusterType"].write(value.clusterType)
+        try writer["NodeType"].write(value.nodeType)
+        try writer["NumberOfNodes"].write(value.numberOfNodes)
+        try writer["ReservedNodeId"].write(value.reservedNodeId)
+        try writer["TargetReservedNodeOfferingId"].write(value.targetReservedNodeOfferingId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResizeClusterMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ResizeClusterMessage()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent() ?? ""
+        value.clusterType = try reader["ClusterType"].readIfPresent()
+        value.nodeType = try reader["NodeType"].readIfPresent()
+        value.numberOfNodes = try reader["NumberOfNodes"].readIfPresent()
+        value.classic = try reader["Classic"].readIfPresent()
+        value.reservedNodeId = try reader["ReservedNodeId"].readIfPresent()
+        value.targetReservedNodeOfferingId = try reader["TargetReservedNodeOfferingId"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ResizeInfo {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResizeInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ResizeInfo()
+        value.resizeType = try reader["ResizeType"].readIfPresent()
+        value.allowCancelResize = try reader["AllowCancelResize"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ResourcePolicy {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResourcePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ResourcePolicy()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.policy = try reader["Policy"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.RestoreStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RestoreStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.RestoreStatus()
+        value.status = try reader["Status"].readIfPresent()
+        value.currentRestoreRateInMegaBytesPerSecond = try reader["CurrentRestoreRateInMegaBytesPerSecond"].readIfPresent()
+        value.snapshotSizeInMegaBytes = try reader["SnapshotSizeInMegaBytes"].readIfPresent()
+        value.progressInMegaBytes = try reader["ProgressInMegaBytes"].readIfPresent()
+        value.elapsedTimeInSeconds = try reader["ElapsedTimeInSeconds"].readIfPresent()
+        value.estimatedTimeToCompletionInSeconds = try reader["EstimatedTimeToCompletionInSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ResumeClusterMessage {
+
+    static func write(value: RedshiftClientTypes.ResumeClusterMessage?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ClusterIdentifier"].write(value.clusterIdentifier)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResumeClusterMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ResumeClusterMessage()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension RedshiftClientTypes.RevisionTarget {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RevisionTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.RevisionTarget()
+        value.databaseRevision = try reader["DatabaseRevision"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.databaseRevisionReleaseDate = try reader["DatabaseRevisionReleaseDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.S3AccessGrantsScopeUnion {
+
+    static func write(value: RedshiftClientTypes.S3AccessGrantsScopeUnion?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .readwriteaccess(readwriteaccess):
+                try writer["ReadWriteAccess"].write(readwriteaccess, with: RedshiftClientTypes.ReadWriteAccess.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.S3AccessGrantsScopeUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "ReadWriteAccess":
+                return .readwriteaccess(try reader["ReadWriteAccess"].read(with: RedshiftClientTypes.ReadWriteAccess.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension RedshiftClientTypes.S3TablePublishStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.S3TablePublishStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.S3TablePublishStatus()
+        value.s3Tables = try reader["S3Tables"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.s3TableNamespace = try reader["S3TableNamespace"].readIfPresent()
+        value.s3TableGranularity = try reader["S3TableGranularity"].readIfPresent()
+        value.enabledAll = try reader["EnabledAll"].readIfPresent()
+        value.lastIngestionTimes = try reader["LastIngestionTimes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension RedshiftClientTypes.ScheduledAction {
 
     static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ScheduledAction {
@@ -24086,6 +24901,157 @@ extension RedshiftClientTypes.ScheduledAction {
     }
 }
 
+extension RedshiftClientTypes.ScheduledActionFilter {
+
+    static func write(value: RedshiftClientTypes.ScheduledActionFilter?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "item", isFlattened: false)
+    }
+}
+
+extension RedshiftClientTypes.ScheduledActionType {
+
+    static func write(value: RedshiftClientTypes.ScheduledActionType?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["PauseCluster"].write(value.pauseCluster, with: RedshiftClientTypes.PauseClusterMessage.write(value:to:))
+        try writer["ResizeCluster"].write(value.resizeCluster, with: RedshiftClientTypes.ResizeClusterMessage.write(value:to:))
+        try writer["ResumeCluster"].write(value.resumeCluster, with: RedshiftClientTypes.ResumeClusterMessage.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ScheduledActionType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.ScheduledActionType()
+        value.resizeCluster = try reader["ResizeCluster"].readIfPresent(with: RedshiftClientTypes.ResizeClusterMessage.read(from:))
+        value.pauseCluster = try reader["PauseCluster"].readIfPresent(with: RedshiftClientTypes.PauseClusterMessage.read(from:))
+        value.resumeCluster = try reader["ResumeCluster"].readIfPresent(with: RedshiftClientTypes.ResumeClusterMessage.read(from:))
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SecondaryClusterInfo {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SecondaryClusterInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.SecondaryClusterInfo()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.clusterNodes = try reader["ClusterNodes"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ClusterNode.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.ServerlessIdentifier {
+
+    static func write(value: RedshiftClientTypes.ServerlessIdentifier?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["NamespaceIdentifier"].write(value.namespaceIdentifier)
+        try writer["WorkgroupIdentifier"].write(value.workgroupIdentifier)
+    }
+}
+
+extension RedshiftClientTypes.ServiceIntegrationsUnion {
+
+    static func write(value: RedshiftClientTypes.ServiceIntegrationsUnion?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .lakeformation(lakeformation):
+                try writer["LakeFormation"].writeList(lakeformation, memberWritingClosure: RedshiftClientTypes.LakeFormationScopeUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .redshift(redshift):
+                try writer["Redshift"].writeList(redshift, memberWritingClosure: RedshiftClientTypes.RedshiftScopeUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .s3accessgrants(s3accessgrants):
+                try writer["S3AccessGrants"].writeList(s3accessgrants, memberWritingClosure: RedshiftClientTypes.S3AccessGrantsScopeUnion.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ServiceIntegrationsUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "LakeFormation":
+                return .lakeformation(try reader["LakeFormation"].readList(memberReadingClosure: RedshiftClientTypes.LakeFormationScopeUnion.read(from:), memberNodeInfo: "member", isFlattened: false))
+            case "S3AccessGrants":
+                return .s3accessgrants(try reader["S3AccessGrants"].readList(memberReadingClosure: RedshiftClientTypes.S3AccessGrantsScopeUnion.read(from:), memberNodeInfo: "member", isFlattened: false))
+            case "Redshift":
+                return .redshift(try reader["Redshift"].readList(memberReadingClosure: RedshiftClientTypes.RedshiftScopeUnion.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension RedshiftClientTypes.Snapshot {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Snapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Snapshot()
+        value.snapshotIdentifier = try reader["SnapshotIdentifier"].readIfPresent()
+        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
+        value.snapshotCreateTime = try reader["SnapshotCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["Status"].readIfPresent()
+        value.port = try reader["Port"].readIfPresent()
+        value.availabilityZone = try reader["AvailabilityZone"].readIfPresent()
+        value.clusterCreateTime = try reader["ClusterCreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.masterUsername = try reader["MasterUsername"].readIfPresent()
+        value.clusterVersion = try reader["ClusterVersion"].readIfPresent()
+        value.engineFullVersion = try reader["EngineFullVersion"].readIfPresent()
+        value.snapshotType = try reader["SnapshotType"].readIfPresent()
+        value.nodeType = try reader["NodeType"].readIfPresent()
+        value.numberOfNodes = try reader["NumberOfNodes"].readIfPresent()
+        value.dbName = try reader["DBName"].readIfPresent()
+        value.vpcId = try reader["VpcId"].readIfPresent()
+        value.encrypted = try reader["Encrypted"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.encryptedWithHSM = try reader["EncryptedWithHSM"].readIfPresent()
+        value.accountsWithRestoreAccess = try reader["AccountsWithRestoreAccess"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.AccountWithRestoreAccess.read(from:), memberNodeInfo: "AccountWithRestoreAccess", isFlattened: false)
+        value.ownerAccount = try reader["OwnerAccount"].readIfPresent()
+        value.totalBackupSizeInMegaBytes = try reader["TotalBackupSizeInMegaBytes"].readIfPresent()
+        value.actualIncrementalBackupSizeInMegaBytes = try reader["ActualIncrementalBackupSizeInMegaBytes"].readIfPresent()
+        value.backupProgressInMegaBytes = try reader["BackupProgressInMegaBytes"].readIfPresent()
+        value.currentBackupRateInMegaBytesPerSecond = try reader["CurrentBackupRateInMegaBytesPerSecond"].readIfPresent()
+        value.estimatedSecondsToCompletion = try reader["EstimatedSecondsToCompletion"].readIfPresent()
+        value.elapsedTimeInSeconds = try reader["ElapsedTimeInSeconds"].readIfPresent()
+        value.sourceRegion = try reader["SourceRegion"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        value.restorableNodeTypes = try reader["RestorableNodeTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "NodeType", isFlattened: false)
+        value.enhancedVpcRouting = try reader["EnhancedVpcRouting"].readIfPresent()
+        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
+        value.manualSnapshotRetentionPeriod = try reader["ManualSnapshotRetentionPeriod"].readIfPresent()
+        value.manualSnapshotRemainingDays = try reader["ManualSnapshotRemainingDays"].readIfPresent()
+        value.snapshotRetentionStartTime = try reader["SnapshotRetentionStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.masterPasswordSecretArn = try reader["MasterPasswordSecretArn"].readIfPresent()
+        value.masterPasswordSecretKmsKeyId = try reader["MasterPasswordSecretKmsKeyId"].readIfPresent()
+        value.snapshotArn = try reader["SnapshotArn"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SnapshotCopyGrant {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SnapshotCopyGrant {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.SnapshotCopyGrant()
+        value.snapshotCopyGrantName = try reader["SnapshotCopyGrantName"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SnapshotErrorMessage {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SnapshotErrorMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.SnapshotErrorMessage()
+        value.snapshotIdentifier = try reader["SnapshotIdentifier"].readIfPresent()
+        value.snapshotClusterIdentifier = try reader["SnapshotClusterIdentifier"].readIfPresent()
+        value.failureCode = try reader["FailureCode"].readIfPresent()
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        return value
+    }
+}
+
 extension RedshiftClientTypes.SnapshotSchedule {
 
     static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SnapshotSchedule {
@@ -24098,6 +25064,47 @@ extension RedshiftClientTypes.SnapshotSchedule {
         value.nextInvocations = try reader["NextInvocations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.timestampReadingClosure(format: SmithyTimestamps.TimestampFormat.dateTime), memberNodeInfo: "SnapshotTime", isFlattened: false)
         value.associatedClusterCount = try reader["AssociatedClusterCount"].readIfPresent()
         value.associatedClusters = try reader["AssociatedClusters"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ClusterAssociatedToSchedule.read(from:), memberNodeInfo: "ClusterAssociatedToSchedule", isFlattened: false)
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SnapshotSortingEntity {
+
+    static func write(value: RedshiftClientTypes.SnapshotSortingEntity?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Attribute"].write(value.attribute)
+        try writer["SortOrder"].write(value.sortOrder)
+    }
+}
+
+extension RedshiftClientTypes.Subnet {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Subnet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Subnet()
+        value.subnetIdentifier = try reader["SubnetIdentifier"].readIfPresent()
+        value.subnetAvailabilityZone = try reader["SubnetAvailabilityZone"].readIfPresent(with: RedshiftClientTypes.AvailabilityZone.read(from:))
+        value.subnetStatus = try reader["SubnetStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SupportedOperation {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SupportedOperation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.SupportedOperation()
+        value.operationName = try reader["OperationName"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.SupportedPlatform {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.SupportedPlatform {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.SupportedPlatform()
+        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
@@ -24125,6 +25132,23 @@ extension RedshiftClientTypes.TableRestoreStatus {
     }
 }
 
+extension RedshiftClientTypes.Tag {
+
+    static func write(value: RedshiftClientTypes.Tag?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
 extension RedshiftClientTypes.TaggedResource {
 
     static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.TaggedResource {
@@ -24133,6 +25157,18 @@ extension RedshiftClientTypes.TaggedResource {
         value.tag = try reader["Tag"].readIfPresent(with: RedshiftClientTypes.Tag.read(from:))
         value.resourceName = try reader["ResourceName"].readIfPresent()
         value.resourceType = try reader["ResourceType"].readIfPresent()
+        return value
+    }
+}
+
+extension RedshiftClientTypes.UpdateTarget {
+
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.UpdateTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = RedshiftClientTypes.UpdateTarget()
+        value.maintenanceTrackName = try reader["MaintenanceTrackName"].readIfPresent()
+        value.databaseVersion = try reader["DatabaseVersion"].readIfPresent()
+        value.supportedOperations = try reader["SupportedOperations"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.SupportedOperation.read(from:), memberNodeInfo: "SupportedOperation", isFlattened: false)
         return value
     }
 }
@@ -24154,117 +25190,26 @@ extension RedshiftClientTypes.UsageLimit {
     }
 }
 
-extension RedshiftClientTypes.ReservedNodeConfigurationOption {
+extension RedshiftClientTypes.VpcEndpoint {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReservedNodeConfigurationOption {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.VpcEndpoint {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ReservedNodeConfigurationOption()
-        value.sourceReservedNode = try reader["SourceReservedNode"].readIfPresent(with: RedshiftClientTypes.ReservedNode.read(from:))
-        value.targetReservedNodeCount = try reader["TargetReservedNodeCount"].readIfPresent()
-        value.targetReservedNodeOffering = try reader["TargetReservedNodeOffering"].readIfPresent(with: RedshiftClientTypes.ReservedNodeOffering.read(from:))
+        var value = RedshiftClientTypes.VpcEndpoint()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.vpcId = try reader["VpcId"].readIfPresent()
+        value.networkInterfaces = try reader["NetworkInterfaces"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.NetworkInterface.read(from:), memberNodeInfo: "NetworkInterface", isFlattened: false)
         return value
     }
 }
 
-extension RedshiftClientTypes.ResourcePolicy {
+extension RedshiftClientTypes.VpcSecurityGroupMembership {
 
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ResourcePolicy {
+    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.VpcSecurityGroupMembership {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ResourcePolicy()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.policy = try reader["Policy"].readIfPresent()
+        var value = RedshiftClientTypes.VpcSecurityGroupMembership()
+        value.vpcSecurityGroupId = try reader["VpcSecurityGroupId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         return value
-    }
-}
-
-extension RedshiftClientTypes.Recommendation {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.Recommendation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.Recommendation()
-        value.id = try reader["Id"].readIfPresent()
-        value.clusterIdentifier = try reader["ClusterIdentifier"].readIfPresent()
-        value.namespaceArn = try reader["NamespaceArn"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.recommendationType = try reader["RecommendationType"].readIfPresent()
-        value.title = try reader["Title"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.observation = try reader["Observation"].readIfPresent()
-        value.impactRanking = try reader["ImpactRanking"].readIfPresent()
-        value.recommendationText = try reader["RecommendationText"].readIfPresent()
-        value.recommendedActions = try reader["RecommendedActions"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.RecommendedAction.read(from:), memberNodeInfo: "RecommendedAction", isFlattened: false)
-        value.referenceLinks = try reader["ReferenceLinks"].readListIfPresent(memberReadingClosure: RedshiftClientTypes.ReferenceLink.read(from:), memberNodeInfo: "ReferenceLink", isFlattened: false)
-        return value
-    }
-}
-
-extension RedshiftClientTypes.ReferenceLink {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.ReferenceLink {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.ReferenceLink()
-        value.text = try reader["Text"].readIfPresent()
-        value.link = try reader["Link"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.RecommendedAction {
-
-    static func read(from reader: SmithyXML.Reader) throws -> RedshiftClientTypes.RecommendedAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = RedshiftClientTypes.RecommendedAction()
-        value.text = try reader["Text"].readIfPresent()
-        value.database = try reader["Database"].readIfPresent()
-        value.command = try reader["Command"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension RedshiftClientTypes.DeleteClusterSnapshotMessage {
-
-    static func write(value: RedshiftClientTypes.DeleteClusterSnapshotMessage?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["SnapshotClusterIdentifier"].write(value.snapshotClusterIdentifier)
-        try writer["SnapshotIdentifier"].write(value.snapshotIdentifier)
-    }
-}
-
-extension RedshiftClientTypes.SnapshotSortingEntity {
-
-    static func write(value: RedshiftClientTypes.SnapshotSortingEntity?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Attribute"].write(value.attribute)
-        try writer["SortOrder"].write(value.sortOrder)
-    }
-}
-
-extension RedshiftClientTypes.DescribeIntegrationsFilter {
-
-    static func write(value: RedshiftClientTypes.DescribeIntegrationsFilter?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Value", isFlattened: false)
-    }
-}
-
-extension RedshiftClientTypes.NodeConfigurationOptionsFilter {
-
-    static func write(value: RedshiftClientTypes.NodeConfigurationOptionsFilter?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Operator"].write(value.`operator`)
-        try writer["Value"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "item", isFlattened: false)
-    }
-}
-
-extension RedshiftClientTypes.ScheduledActionFilter {
-
-    static func write(value: RedshiftClientTypes.ScheduledActionFilter?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "item", isFlattened: false)
     }
 }
 

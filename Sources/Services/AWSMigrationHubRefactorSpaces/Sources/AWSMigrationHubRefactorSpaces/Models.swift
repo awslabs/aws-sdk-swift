@@ -23,16 +23,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// The user does not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -42,14 +42,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -110,8 +109,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             proxyUrl: Swift.String? = nil,
             stageName: Swift.String? = nil,
             vpcLinkId: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiGatewayId = apiGatewayId
             self.endpointType = endpointType
             self.nlbArn = nlbArn
@@ -135,8 +133,7 @@ extension MigrationHubRefactorSpacesClientTypes {
         public init(
             endpointType: MigrationHubRefactorSpacesClientTypes.ApiGatewayEndpointType? = nil,
             stageName: Swift.String? = nil
-        )
-        {
+        ) {
             self.endpointType = endpointType
             self.stageName = stageName
         }
@@ -170,8 +167,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             proxyUrl: Swift.String? = nil,
             stageName: Swift.String? = nil,
             vpcLinkId: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiGatewayId = apiGatewayId
             self.endpointType = endpointType
             self.nlbArn = nlbArn
@@ -384,8 +380,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             message: Swift.String? = nil,
             resourceIdentifier: Swift.String? = nil,
             resourceType: MigrationHubRefactorSpacesClientTypes.ErrorResourceType? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.additionalDetails = additionalDetails
             self.code = code
@@ -470,8 +465,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             state: MigrationHubRefactorSpacesClientTypes.ApplicationState? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiGatewayProxy = apiGatewayProxy
             self.applicationId = applicationId
             self.arn = arn
@@ -496,9 +490,9 @@ extension MigrationHubRefactorSpacesClientTypes.ApplicationSummary: Swift.Custom
 }
 
 /// Updating or deleting a resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -514,16 +508,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -531,9 +524,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An unexpected error occurred while processing the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -543,22 +536,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request references a resource that does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -574,16 +566,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -591,9 +582,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Service quota requirement to identify originating quota. Reached throttling quota exception.
@@ -614,9 +605,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -624,8 +615,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -635,9 +625,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// Request was denied because the request was throttled.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Service quota requirement to identify originating quota. Reached throttling quota exception.
@@ -653,17 +643,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -672,9 +661,9 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// The input does not satisfy the constraints specified by an Amazon Web Service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -684,14 +673,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -724,8 +712,7 @@ public struct CreateApplicationInput: Swift.Sendable {
         proxyType: MigrationHubRefactorSpacesClientTypes.ProxyType? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiGatewayProxy = apiGatewayProxy
         self.clientToken = clientToken
         self.environmentIdentifier = environmentIdentifier
@@ -783,8 +770,7 @@ public struct CreateApplicationOutput: Swift.Sendable {
         state: MigrationHubRefactorSpacesClientTypes.ApplicationState? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiGatewayProxy = apiGatewayProxy
         self.applicationId = applicationId
         self.arn = arn
@@ -855,8 +841,7 @@ public struct CreateEnvironmentInput: Swift.Sendable {
         name: Swift.String? = nil,
         networkFabricType: MigrationHubRefactorSpacesClientTypes.NetworkFabricType? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.name = name
@@ -938,8 +923,7 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
         ownerAccountId: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.EnvironmentState? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdTime = createdTime
         self.description = description
@@ -996,8 +980,7 @@ extension MigrationHubRefactorSpacesClientTypes {
 
         public init(
             activationState: MigrationHubRefactorSpacesClientTypes.RouteActivationState? = nil
-        )
-        {
+        ) {
             self.activationState = activationState
         }
     }
@@ -1099,8 +1082,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             includeChildPaths: Swift.Bool? = nil,
             methods: [MigrationHubRefactorSpacesClientTypes.HttpMethod]? = nil,
             sourcePath: Swift.String? = nil
-        )
-        {
+        ) {
             self.activationState = activationState
             self.appendSourcePath = appendSourcePath
             self.includeChildPaths = includeChildPaths
@@ -1141,8 +1123,7 @@ public struct CreateRouteInput: Swift.Sendable {
         serviceIdentifier: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uriPathRoute: MigrationHubRefactorSpacesClientTypes.UriPathRouteInput? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.clientToken = clientToken
         self.defaultRoute = defaultRoute
@@ -1239,8 +1220,7 @@ public struct CreateRouteOutput: Swift.Sendable {
         state: MigrationHubRefactorSpacesClientTypes.RouteState? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uriPathRoute: MigrationHubRefactorSpacesClientTypes.UriPathRouteInput? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.createdByAccountId = createdByAccountId
@@ -1300,8 +1280,7 @@ extension MigrationHubRefactorSpacesClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -1320,8 +1299,7 @@ extension MigrationHubRefactorSpacesClientTypes {
         public init(
             healthUrl: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.healthUrl = healthUrl
             self.url = url
         }
@@ -1365,8 +1343,7 @@ public struct CreateServiceInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         urlEndpoint: MigrationHubRefactorSpacesClientTypes.UrlEndpointInput? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.clientToken = clientToken
         self.description = description
@@ -1471,8 +1448,7 @@ public struct CreateServiceOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         urlEndpoint: MigrationHubRefactorSpacesClientTypes.UrlEndpointInput? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.createdByAccountId = createdByAccountId
@@ -1508,8 +1484,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
     public init(
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
     }
@@ -1536,8 +1511,7 @@ public struct DeleteApplicationOutput: Swift.Sendable {
         lastUpdatedTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.ApplicationState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.environmentId = environmentId
@@ -1554,8 +1528,7 @@ public struct DeleteEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentIdentifier = environmentIdentifier
     }
 }
@@ -1578,8 +1551,7 @@ public struct DeleteEnvironmentOutput: Swift.Sendable {
         lastUpdatedTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.EnvironmentState? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.environmentId = environmentId
         self.lastUpdatedTime = lastUpdatedTime
@@ -1595,8 +1567,7 @@ public struct DeleteResourcePolicyInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -1621,8 +1592,7 @@ public struct DeleteRouteInput: Swift.Sendable {
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil,
         routeIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.routeIdentifier = routeIdentifier
@@ -1650,8 +1620,7 @@ public struct DeleteRouteOutput: Swift.Sendable {
         routeId: Swift.String? = nil,
         serviceId: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.RouteState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.lastUpdatedTime = lastUpdatedTime
@@ -1676,8 +1645,7 @@ public struct DeleteServiceInput: Swift.Sendable {
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil,
         serviceIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.serviceIdentifier = serviceIdentifier
@@ -1708,8 +1676,7 @@ public struct DeleteServiceOutput: Swift.Sendable {
         name: Swift.String? = nil,
         serviceId: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.ServiceState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.environmentId = environmentId
@@ -1762,8 +1729,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             state: MigrationHubRefactorSpacesClientTypes.EnvironmentState? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             transitGatewayId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdTime = createdTime
             self.description = description
@@ -1812,8 +1778,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             lastUpdatedTime: Foundation.Date? = nil,
             vpcId: Swift.String? = nil,
             vpcName: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.cidrBlocks = cidrBlocks
             self.createdTime = createdTime
@@ -1836,8 +1801,7 @@ public struct GetApplicationInput: Swift.Sendable {
     public init(
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
     }
@@ -1888,8 +1852,7 @@ public struct GetApplicationOutput: Swift.Sendable {
         state: MigrationHubRefactorSpacesClientTypes.ApplicationState? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiGatewayProxy = apiGatewayProxy
         self.applicationId = applicationId
         self.arn = arn
@@ -1919,8 +1882,7 @@ public struct GetEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentIdentifier = environmentIdentifier
     }
 }
@@ -1964,8 +1926,7 @@ public struct GetEnvironmentOutput: Swift.Sendable {
         state: MigrationHubRefactorSpacesClientTypes.EnvironmentState? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         transitGatewayId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdTime = createdTime
         self.description = description
@@ -1993,8 +1954,7 @@ public struct GetResourcePolicyInput: Swift.Sendable {
 
     public init(
         identifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.identifier = identifier
     }
 }
@@ -2005,8 +1965,7 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -2026,8 +1985,7 @@ public struct GetRouteInput: Swift.Sendable {
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil,
         routeIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.routeIdentifier = routeIdentifier
@@ -2091,8 +2049,7 @@ public struct GetRouteOutput: Swift.Sendable {
         sourcePath: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.RouteState? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.appendSourcePath = appendSourcePath
         self.applicationId = applicationId
         self.arn = arn
@@ -2134,8 +2091,7 @@ public struct GetServiceInput: Swift.Sendable {
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil,
         serviceIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.serviceIdentifier = serviceIdentifier
@@ -2151,8 +2107,7 @@ extension MigrationHubRefactorSpacesClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -2170,8 +2125,7 @@ extension MigrationHubRefactorSpacesClientTypes {
         public init(
             healthUrl: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.healthUrl = healthUrl
             self.url = url
         }
@@ -2232,8 +2186,7 @@ public struct GetServiceOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         urlEndpoint: MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.createdByAccountId = createdByAccountId
@@ -2260,9 +2213,9 @@ extension GetServiceOutput: Swift.CustomDebugStringConvertible {
 }
 
 /// The resource policy is not valid.
-public struct InvalidResourcePolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidResourcePolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -2272,14 +2225,13 @@ public struct InvalidResourcePolicyException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2293,8 +2245,7 @@ extension MigrationHubRefactorSpacesClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -2313,8 +2264,7 @@ public struct ListApplicationsInput: Swift.Sendable {
         environmentIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentIdentifier = environmentIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2330,8 +2280,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applicationSummaryList: [MigrationHubRefactorSpacesClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationSummaryList = applicationSummaryList
         self.nextToken = nextToken
     }
@@ -2346,8 +2295,7 @@ public struct ListEnvironmentsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2362,8 +2310,7 @@ public struct ListEnvironmentsOutput: Swift.Sendable {
     public init(
         environmentSummaryList: [MigrationHubRefactorSpacesClientTypes.EnvironmentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentSummaryList = environmentSummaryList
         self.nextToken = nextToken
     }
@@ -2382,8 +2329,7 @@ public struct ListEnvironmentVpcsInput: Swift.Sendable {
         environmentIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentIdentifier = environmentIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2399,8 +2345,7 @@ public struct ListEnvironmentVpcsOutput: Swift.Sendable {
     public init(
         environmentVpcList: [MigrationHubRefactorSpacesClientTypes.EnvironmentVpc]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentVpcList = environmentVpcList
         self.nextToken = nextToken
     }
@@ -2423,8 +2368,7 @@ public struct ListRoutesInput: Swift.Sendable {
         environmentIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.maxResults = maxResults
@@ -2492,8 +2436,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             sourcePath: Swift.String? = nil,
             state: MigrationHubRefactorSpacesClientTypes.RouteState? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.appendSourcePath = appendSourcePath
             self.applicationId = applicationId
             self.arn = arn
@@ -2530,8 +2473,7 @@ public struct ListRoutesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         routeSummaryList: [MigrationHubRefactorSpacesClientTypes.RouteSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.routeSummaryList = routeSummaryList
     }
@@ -2554,8 +2496,7 @@ public struct ListServicesInput: Swift.Sendable {
         environmentIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
         self.maxResults = maxResults
@@ -2575,8 +2516,7 @@ extension MigrationHubRefactorSpacesClientTypes {
         public init(
             healthUrl: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.healthUrl = healthUrl
             self.url = url
         }
@@ -2640,8 +2580,7 @@ extension MigrationHubRefactorSpacesClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             urlEndpoint: MigrationHubRefactorSpacesClientTypes.UrlEndpointSummary? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.arn = arn
             self.createdByAccountId = createdByAccountId
@@ -2677,8 +2616,7 @@ public struct ListServicesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         serviceSummaryList: [MigrationHubRefactorSpacesClientTypes.ServiceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.serviceSummaryList = serviceSummaryList
     }
@@ -2691,8 +2629,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2703,8 +2640,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2725,8 +2661,7 @@ public struct PutResourcePolicyInput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.resourceArn = resourceArn
     }
@@ -2748,8 +2683,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2776,8 +2710,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2812,8 +2745,7 @@ public struct UpdateRouteInput: Swift.Sendable {
         applicationIdentifier: Swift.String? = nil,
         environmentIdentifier: Swift.String? = nil,
         routeIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.activationState = activationState
         self.applicationIdentifier = applicationIdentifier
         self.environmentIdentifier = environmentIdentifier
@@ -2842,8 +2774,7 @@ public struct UpdateRouteOutput: Swift.Sendable {
         routeId: Swift.String? = nil,
         serviceId: Swift.String? = nil,
         state: MigrationHubRefactorSpacesClientTypes.RouteState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.arn = arn
         self.lastUpdatedTime = lastUpdatedTime
@@ -3713,7 +3644,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3733,7 +3664,7 @@ enum CreateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3753,7 +3684,7 @@ enum CreateRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3773,7 +3704,7 @@ enum CreateServiceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3793,7 +3724,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3812,7 +3743,7 @@ enum DeleteEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3831,7 +3762,7 @@ enum DeleteResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3849,7 +3780,7 @@ enum DeleteRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3868,7 +3799,7 @@ enum DeleteServiceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3887,7 +3818,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3905,7 +3836,7 @@ enum GetEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3923,7 +3854,7 @@ enum GetResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3941,7 +3872,7 @@ enum GetRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3959,7 +3890,7 @@ enum GetServiceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3977,7 +3908,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3997,7 +3928,7 @@ enum ListEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4015,7 +3946,7 @@ enum ListEnvironmentVpcsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4033,7 +3964,7 @@ enum ListRoutesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4053,7 +3984,7 @@ enum ListServicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4073,7 +4004,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4089,7 +4020,7 @@ enum PutResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4108,7 +4039,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4124,7 +4055,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4140,7 +4071,7 @@ enum UpdateRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4153,9 +4084,65 @@ enum UpdateRouteOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -4170,78 +4157,9 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -4258,15 +4176,44 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidResourcePolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidResourcePolicyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidResourcePolicyException {
         let reader = baseError.errorBodyReader
         var value = InvalidResourcePolicyException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig()
+        value.proxyUrl = try reader["ProxyUrl"].readIfPresent()
+        value.apiGatewayId = try reader["ApiGatewayId"].readIfPresent()
+        value.vpcLinkId = try reader["VpcLinkId"].readIfPresent()
+        value.nlbArn = try reader["NlbArn"].readIfPresent()
+        value.nlbName = try reader["NlbName"].readIfPresent()
+        value.endpointType = try reader["EndpointType"].readIfPresent()
+        value.stageName = try reader["StageName"].readIfPresent()
         return value
     }
 }
@@ -4288,66 +4235,11 @@ extension MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyInput {
     }
 }
 
-extension MigrationHubRefactorSpacesClientTypes.UriPathRouteInput {
+extension MigrationHubRefactorSpacesClientTypes.ApiGatewayProxySummary {
 
-    static func write(value: MigrationHubRefactorSpacesClientTypes.UriPathRouteInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ActivationState"].write(value.activationState)
-        try writer["AppendSourcePath"].write(value.appendSourcePath)
-        try writer["IncludeChildPaths"].write(value.includeChildPaths)
-        try writer["Methods"].writeList(value.methods, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubRefactorSpacesClientTypes.HttpMethod>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SourcePath"].write(value.sourcePath)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.UriPathRouteInput {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.ApiGatewayProxySummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.UriPathRouteInput()
-        value.sourcePath = try reader["SourcePath"].readIfPresent() ?? ""
-        value.activationState = try reader["ActivationState"].readIfPresent() ?? .sdkUnknown("")
-        value.methods = try reader["Methods"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubRefactorSpacesClientTypes.HttpMethod>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.includeChildPaths = try reader["IncludeChildPaths"].readIfPresent()
-        value.appendSourcePath = try reader["AppendSourcePath"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.UrlEndpointInput {
-
-    static func write(value: MigrationHubRefactorSpacesClientTypes.UrlEndpointInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["HealthUrl"].write(value.healthUrl)
-        try writer["Url"].write(value.url)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.UrlEndpointInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.UrlEndpointInput()
-        value.url = try reader["Url"].readIfPresent() ?? ""
-        value.healthUrl = try reader["HealthUrl"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput {
-
-    static func write(value: MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arn"].write(value.arn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig()
+        var value = MigrationHubRefactorSpacesClientTypes.ApiGatewayProxySummary()
         value.proxyUrl = try reader["ProxyUrl"].readIfPresent()
         value.apiGatewayId = try reader["ApiGatewayId"].readIfPresent()
         value.vpcLinkId = try reader["VpcLinkId"].readIfPresent()
@@ -4355,42 +4247,6 @@ extension MigrationHubRefactorSpacesClientTypes.ApiGatewayProxyConfig {
         value.nlbName = try reader["NlbName"].readIfPresent()
         value.endpointType = try reader["EndpointType"].readIfPresent()
         value.stageName = try reader["StageName"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.ErrorResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.ErrorResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.ErrorResponse()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.resourceIdentifier = try reader["ResourceIdentifier"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
-        value.additionalDetails = try reader["AdditionalDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig()
-        value.url = try reader["Url"].readIfPresent()
-        value.healthUrl = try reader["HealthUrl"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.LambdaEndpointConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.LambdaEndpointConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.LambdaEndpointConfig()
-        value.arn = try reader["Arn"].readIfPresent()
         return value
     }
 }
@@ -4418,19 +4274,11 @@ extension MigrationHubRefactorSpacesClientTypes.ApplicationSummary {
     }
 }
 
-extension MigrationHubRefactorSpacesClientTypes.ApiGatewayProxySummary {
+extension MigrationHubRefactorSpacesClientTypes.DefaultRouteInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.ApiGatewayProxySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.ApiGatewayProxySummary()
-        value.proxyUrl = try reader["ProxyUrl"].readIfPresent()
-        value.apiGatewayId = try reader["ApiGatewayId"].readIfPresent()
-        value.vpcLinkId = try reader["VpcLinkId"].readIfPresent()
-        value.nlbArn = try reader["NlbArn"].readIfPresent()
-        value.nlbName = try reader["NlbName"].readIfPresent()
-        value.endpointType = try reader["EndpointType"].readIfPresent()
-        value.stageName = try reader["StageName"].readIfPresent()
-        return value
+    static func write(value: MigrationHubRefactorSpacesClientTypes.DefaultRouteInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ActivationState"].write(value.activationState)
     }
 }
 
@@ -4467,6 +4315,56 @@ extension MigrationHubRefactorSpacesClientTypes.EnvironmentVpc {
         value.vpcName = try reader["VpcName"].readIfPresent()
         value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.ErrorResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.ErrorResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.ErrorResponse()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.resourceIdentifier = try reader["ResourceIdentifier"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        value.additionalDetails = try reader["AdditionalDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.LambdaEndpointConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.LambdaEndpointConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.LambdaEndpointConfig()
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput {
+
+    static func write(value: MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.LambdaEndpointInput()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.LambdaEndpointSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.LambdaEndpointSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.LambdaEndpointSummary()
+        value.arn = try reader["Arn"].readIfPresent()
         return value
     }
 }
@@ -4524,12 +4422,53 @@ extension MigrationHubRefactorSpacesClientTypes.ServiceSummary {
     }
 }
 
-extension MigrationHubRefactorSpacesClientTypes.LambdaEndpointSummary {
+extension MigrationHubRefactorSpacesClientTypes.UriPathRouteInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.LambdaEndpointSummary {
+    static func write(value: MigrationHubRefactorSpacesClientTypes.UriPathRouteInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ActivationState"].write(value.activationState)
+        try writer["AppendSourcePath"].write(value.appendSourcePath)
+        try writer["IncludeChildPaths"].write(value.includeChildPaths)
+        try writer["Methods"].writeList(value.methods, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubRefactorSpacesClientTypes.HttpMethod>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SourcePath"].write(value.sourcePath)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.UriPathRouteInput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubRefactorSpacesClientTypes.LambdaEndpointSummary()
-        value.arn = try reader["Arn"].readIfPresent()
+        var value = MigrationHubRefactorSpacesClientTypes.UriPathRouteInput()
+        value.sourcePath = try reader["SourcePath"].readIfPresent() ?? ""
+        value.activationState = try reader["ActivationState"].readIfPresent() ?? .sdkUnknown("")
+        value.methods = try reader["Methods"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubRefactorSpacesClientTypes.HttpMethod>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.includeChildPaths = try reader["IncludeChildPaths"].readIfPresent()
+        value.appendSourcePath = try reader["AppendSourcePath"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.UrlEndpointConfig()
+        value.url = try reader["Url"].readIfPresent()
+        value.healthUrl = try reader["HealthUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubRefactorSpacesClientTypes.UrlEndpointInput {
+
+    static func write(value: MigrationHubRefactorSpacesClientTypes.UrlEndpointInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["HealthUrl"].write(value.healthUrl)
+        try writer["Url"].write(value.url)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubRefactorSpacesClientTypes.UrlEndpointInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubRefactorSpacesClientTypes.UrlEndpointInput()
+        value.url = try reader["Url"].readIfPresent() ?? ""
+        value.healthUrl = try reader["HealthUrl"].readIfPresent()
         return value
     }
 }
@@ -4542,14 +4481,6 @@ extension MigrationHubRefactorSpacesClientTypes.UrlEndpointSummary {
         value.url = try reader["Url"].readIfPresent()
         value.healthUrl = try reader["HealthUrl"].readIfPresent()
         return value
-    }
-}
-
-extension MigrationHubRefactorSpacesClientTypes.DefaultRouteInput {
-
-    static func write(value: MigrationHubRefactorSpacesClientTypes.DefaultRouteInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ActivationState"].write(value.activationState)
     }
 }
 

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.partnercentralchannel#PartnerCentralChannel",
+    "modelPath": "codegen/sdk-codegen/aws-models/partnercentral-channel.json"
+}

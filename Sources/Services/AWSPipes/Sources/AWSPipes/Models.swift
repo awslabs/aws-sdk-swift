@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -74,8 +74,7 @@ extension PipesClientTypes {
             assignPublicIp: PipesClientTypes.AssignPublicIp? = nil,
             securityGroups: [Swift.String]? = nil,
             subnets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.assignPublicIp = assignPublicIp
             self.securityGroups = securityGroups
             self.subnets = subnets
@@ -97,8 +96,7 @@ extension PipesClientTypes {
 
         public init(
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.size = size
         }
     }
@@ -116,8 +114,7 @@ extension PipesClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -170,8 +167,7 @@ extension PipesClientTypes {
         public init(
             type: PipesClientTypes.BatchResourceRequirementType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -196,8 +192,7 @@ extension PipesClientTypes {
             environment: [PipesClientTypes.BatchEnvironmentVariable]? = nil,
             instanceType: Swift.String? = nil,
             resourceRequirements: [PipesClientTypes.BatchResourceRequirement]? = nil
-        )
-        {
+        ) {
             self.command = command
             self.environment = environment
             self.instanceType = instanceType
@@ -247,8 +242,7 @@ extension PipesClientTypes {
         public init(
             jobId: Swift.String? = nil,
             type: PipesClientTypes.BatchJobDependencyType? = nil
-        )
-        {
+        ) {
             self.jobId = jobId
             self.type = type
         }
@@ -264,8 +258,7 @@ extension PipesClientTypes {
 
         public init(
             attempts: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attempts = attempts
         }
     }
@@ -287,8 +280,7 @@ extension PipesClientTypes {
             base: Swift.Int = 0,
             capacityProvider: Swift.String? = nil,
             weight: Swift.Int = 0
-        )
-        {
+        ) {
             self.base = base
             self.capacityProvider = capacityProvider
             self.weight = weight
@@ -310,8 +302,7 @@ extension PipesClientTypes {
 
         public init(
             logGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupArn = logGroupArn
         }
     }
@@ -327,17 +318,16 @@ extension PipesClientTypes {
 
         public init(
             logGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.logGroupArn = logGroupArn
         }
     }
 }
 
 /// An action you attempted resulted in an exception.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource that caused the exception.
@@ -353,16 +343,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -370,9 +359,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// This exception occurs due to unexpected causes.
-public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The number of seconds to wait before retrying the action that caused the exception.
@@ -384,24 +373,23 @@ public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// An entity that you specified does not exist.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -410,22 +398,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A quota has been exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the quota that caused the exception.
@@ -447,9 +434,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -457,8 +444,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -468,9 +454,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// An action was throttled.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The identifier of the quota that caused the exception.
@@ -486,17 +472,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -518,8 +503,7 @@ extension PipesClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -527,9 +511,9 @@ extension PipesClientTypes {
 }
 
 /// Indicates that an error has occurred while performing a validate operation.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The list of fields for which validation failed and the corresponding failure messages.
         public internal(set) var fieldList: [PipesClientTypes.ValidationExceptionField]? = nil
         public internal(set) var message: Swift.String? = nil
@@ -540,15 +524,14 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [PipesClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
     }
@@ -598,8 +581,7 @@ extension PipesClientTypes {
             headerParameters: [Swift.String: Swift.String]? = nil,
             pathParameterValues: [Swift.String]? = nil,
             queryStringParameters: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.headerParameters = headerParameters
             self.pathParameterValues = pathParameterValues
             self.queryStringParameters = queryStringParameters
@@ -624,8 +606,7 @@ extension PipesClientTypes {
         public init(
             httpParameters: PipesClientTypes.PipeEnrichmentHttpParameters? = nil,
             inputTemplate: Swift.String? = nil
-        )
-        {
+        ) {
             self.httpParameters = httpParameters
             self.inputTemplate = inputTemplate
         }
@@ -647,8 +628,7 @@ extension PipesClientTypes {
 
         public init(
             deliveryStreamArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryStreamArn = deliveryStreamArn
         }
     }
@@ -767,8 +747,7 @@ extension PipesClientTypes {
             bucketOwner: Swift.String? = nil,
             outputFormat: PipesClientTypes.S3OutputFormat? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketOwner = bucketOwner
             self.outputFormat = outputFormat
@@ -799,8 +778,7 @@ extension PipesClientTypes {
             includeExecutionData: [PipesClientTypes.IncludeExecutionDataOption]? = nil,
             level: PipesClientTypes.LogLevel? = nil,
             s3LogDestination: PipesClientTypes.S3LogDestinationParameters? = nil
-        )
-        {
+        ) {
             self.cloudwatchLogsLogDestination = cloudwatchLogsLogDestination
             self.firehoseLogDestination = firehoseLogDestination
             self.includeExecutionData = includeExecutionData
@@ -840,8 +818,7 @@ extension PipesClientTypes {
             credentials: PipesClientTypes.MQBrokerAccessCredentials? = nil,
             maximumBatchingWindowInSeconds: Swift.Int? = nil,
             queueName: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.credentials = credentials
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -864,8 +841,7 @@ extension PipesClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -957,8 +933,7 @@ extension PipesClientTypes {
             onPartialBatchItemFailure: PipesClientTypes.OnPartialBatchItemFailureStreams? = nil,
             parallelizationFactor: Swift.Int? = nil,
             startingPosition: PipesClientTypes.DynamoDBStreamStartPosition? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.deadLetterConfig = deadLetterConfig
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -980,8 +955,7 @@ extension PipesClientTypes {
 
         public init(
             pattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.pattern = pattern
         }
     }
@@ -1001,8 +975,7 @@ extension PipesClientTypes {
 
         public init(
             filters: [PipesClientTypes.Filter]? = nil
-        )
-        {
+        ) {
             self.filters = filters
         }
     }
@@ -1074,8 +1047,7 @@ extension PipesClientTypes {
             parallelizationFactor: Swift.Int? = nil,
             startingPosition: PipesClientTypes.KinesisStreamStartPosition? = nil,
             startingPositionTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.deadLetterConfig = deadLetterConfig
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -1155,8 +1127,7 @@ extension PipesClientTypes {
             maximumBatchingWindowInSeconds: Swift.Int? = nil,
             startingPosition: PipesClientTypes.MSKStartPosition? = nil,
             topicName: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.consumerGroupID = consumerGroupID
             self.credentials = credentials
@@ -1195,8 +1166,7 @@ extension PipesClientTypes {
             maximumBatchingWindowInSeconds: Swift.Int? = nil,
             queueName: Swift.String? = nil,
             virtualHost: Swift.String? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.credentials = credentials
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -1268,8 +1238,7 @@ extension PipesClientTypes {
         public init(
             securityGroup: [Swift.String]? = nil,
             subnets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroup = securityGroup
             self.subnets = subnets
         }
@@ -1315,8 +1284,7 @@ extension PipesClientTypes {
             startingPosition: PipesClientTypes.SelfManagedKafkaStartPosition? = nil,
             topicName: Swift.String? = nil,
             vpc: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc? = nil
-        )
-        {
+        ) {
             self.additionalBootstrapServers = additionalBootstrapServers
             self.batchSize = batchSize
             self.consumerGroupID = consumerGroupID
@@ -1347,8 +1315,7 @@ extension PipesClientTypes {
         public init(
             batchSize: Swift.Int? = nil,
             maximumBatchingWindowInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
         }
@@ -1385,8 +1352,7 @@ extension PipesClientTypes {
             rabbitMQBrokerParameters: PipesClientTypes.PipeSourceRabbitMQBrokerParameters? = nil,
             selfManagedKafkaParameters: PipesClientTypes.PipeSourceSelfManagedKafkaParameters? = nil,
             sqsQueueParameters: PipesClientTypes.PipeSourceSqsQueueParameters? = nil
-        )
-        {
+        ) {
             self.activeMQBrokerParameters = activeMQBrokerParameters
             self.dynamoDBStreamParameters = dynamoDBStreamParameters
             self.filterCriteria = filterCriteria
@@ -1428,8 +1394,7 @@ extension PipesClientTypes {
             jobName: Swift.String? = nil,
             parameters: [Swift.String: Swift.String]? = nil,
             retryStrategy: PipesClientTypes.BatchRetryStrategy? = nil
-        )
-        {
+        ) {
             self.arrayProperties = arrayProperties
             self.containerOverrides = containerOverrides
             self.dependsOn = dependsOn
@@ -1453,8 +1418,7 @@ extension PipesClientTypes {
         public init(
             logStreamName: Swift.String? = nil,
             timestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.logStreamName = logStreamName
             self.timestamp = timestamp
         }
@@ -1502,8 +1466,7 @@ extension PipesClientTypes {
 
         public init(
             awsvpcConfiguration: PipesClientTypes.AwsVpcConfiguration? = nil
-        )
-        {
+        ) {
             self.awsvpcConfiguration = awsvpcConfiguration
         }
     }
@@ -1521,8 +1484,7 @@ extension PipesClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -1573,8 +1535,7 @@ extension PipesClientTypes {
         public init(
             type: PipesClientTypes.EcsEnvironmentFileType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -1624,8 +1585,7 @@ extension PipesClientTypes {
         public init(
             type: PipesClientTypes.EcsResourceRequirementType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -1662,8 +1622,7 @@ extension PipesClientTypes {
             memoryReservation: Swift.Int? = nil,
             name: Swift.String? = nil,
             resourceRequirements: [PipesClientTypes.EcsResourceRequirement]? = nil
-        )
-        {
+        ) {
             self.command = command
             self.cpu = cpu
             self.environment = environment
@@ -1686,8 +1645,7 @@ extension PipesClientTypes {
 
         public init(
             sizeInGiB: Swift.Int? = nil
-        )
-        {
+        ) {
             self.sizeInGiB = sizeInGiB
         }
     }
@@ -1705,8 +1663,7 @@ extension PipesClientTypes {
         public init(
             deviceName: Swift.String? = nil,
             deviceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.deviceName = deviceName
             self.deviceType = deviceType
         }
@@ -1744,8 +1701,7 @@ extension PipesClientTypes {
             inferenceAcceleratorOverrides: [PipesClientTypes.EcsInferenceAcceleratorOverride]? = nil,
             memory: Swift.String? = nil,
             taskRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.containerOverrides = containerOverrides
             self.cpu = cpu
             self.ephemeralStorage = ephemeralStorage
@@ -1798,8 +1754,7 @@ extension PipesClientTypes {
         public init(
             expression: Swift.String? = nil,
             type: PipesClientTypes.PlacementConstraintType? = nil
-        )
-        {
+        ) {
             self.expression = expression
             self.type = type
         }
@@ -1855,8 +1810,7 @@ extension PipesClientTypes {
         public init(
             field: Swift.String? = nil,
             type: PipesClientTypes.PlacementStrategyType? = nil
-        )
-        {
+        ) {
             self.field = field
             self.type = type
         }
@@ -1908,8 +1862,7 @@ extension PipesClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1973,8 +1926,7 @@ extension PipesClientTypes {
             tags: [PipesClientTypes.Tag]? = nil,
             taskCount: Swift.Int? = nil,
             taskDefinitionArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.capacityProviderStrategy = capacityProviderStrategy
             self.enableECSManagedTags = enableECSManagedTags
             self.enableExecuteCommand = enableExecuteCommand
@@ -2020,8 +1972,7 @@ extension PipesClientTypes {
             resources: [Swift.String]? = nil,
             source: Swift.String? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.detailType = detailType
             self.endpointId = endpointId
             self.resources = resources
@@ -2051,8 +2002,7 @@ extension PipesClientTypes {
             headerParameters: [Swift.String: Swift.String]? = nil,
             pathParameterValues: [Swift.String]? = nil,
             queryStringParameters: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.headerParameters = headerParameters
             self.pathParameterValues = pathParameterValues
             self.queryStringParameters = queryStringParameters
@@ -2075,8 +2025,7 @@ extension PipesClientTypes {
 
         public init(
             partitionKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.partitionKey = partitionKey
         }
     }
@@ -2132,8 +2081,7 @@ extension PipesClientTypes {
 
         public init(
             invocationType: PipesClientTypes.PipeTargetInvocationType? = nil
-        )
-        {
+        ) {
             self.invocationType = invocationType
         }
     }
@@ -2165,8 +2113,7 @@ extension PipesClientTypes {
             sqls: [Swift.String]? = nil,
             statementName: Swift.String? = nil,
             withEvent: Swift.Bool = false
-        )
-        {
+        ) {
             self.database = database
             self.dbUser = dbUser
             self.secretManagerArn = secretManagerArn
@@ -2196,8 +2143,7 @@ extension PipesClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -2218,8 +2164,7 @@ extension PipesClientTypes {
 
         public init(
             pipelineParameterList: [PipesClientTypes.SageMakerPipelineParameter]? = nil
-        )
-        {
+        ) {
             self.pipelineParameterList = pipelineParameterList
         }
     }
@@ -2237,8 +2182,7 @@ extension PipesClientTypes {
         public init(
             messageDeduplicationId: Swift.String? = nil,
             messageGroupId: Swift.String? = nil
-        )
-        {
+        ) {
             self.messageDeduplicationId = messageDeduplicationId
             self.messageGroupId = messageGroupId
         }
@@ -2266,8 +2210,7 @@ extension PipesClientTypes {
 
         public init(
             invocationType: PipesClientTypes.PipeTargetInvocationType? = nil
-        )
-        {
+        ) {
             self.invocationType = invocationType
         }
     }
@@ -2317,8 +2260,7 @@ extension PipesClientTypes {
             dimensionName: Swift.String? = nil,
             dimensionValue: Swift.String? = nil,
             dimensionValueType: PipesClientTypes.DimensionValueType? = nil
-        )
-        {
+        ) {
             self.dimensionName = dimensionName
             self.dimensionValue = dimensionValue
             self.dimensionValueType = dimensionValueType
@@ -2417,8 +2359,7 @@ extension PipesClientTypes {
             measureValue: Swift.String? = nil,
             measureValueType: PipesClientTypes.MeasureValueType? = nil,
             multiMeasureAttributeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.measureValue = measureValue
             self.measureValueType = measureValueType
             self.multiMeasureAttributeName = multiMeasureAttributeName
@@ -2440,8 +2381,7 @@ extension PipesClientTypes {
         public init(
             multiMeasureAttributeMappings: [PipesClientTypes.MultiMeasureAttributeMapping]? = nil,
             multiMeasureName: Swift.String? = nil
-        )
-        {
+        ) {
             self.multiMeasureAttributeMappings = multiMeasureAttributeMappings
             self.multiMeasureName = multiMeasureName
         }
@@ -2466,8 +2406,7 @@ extension PipesClientTypes {
             measureName: Swift.String? = nil,
             measureValue: Swift.String? = nil,
             measureValueType: PipesClientTypes.MeasureValueType? = nil
-        )
-        {
+        ) {
             self.measureName = measureName
             self.measureValue = measureValue
             self.measureValueType = measureValueType
@@ -2537,8 +2476,7 @@ extension PipesClientTypes {
             timeValue: Swift.String? = nil,
             timestampFormat: Swift.String? = nil,
             versionValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensionMappings = dimensionMappings
             self.epochTimeUnit = epochTimeUnit
             self.multiMeasureMappings = multiMeasureMappings
@@ -2596,8 +2534,7 @@ extension PipesClientTypes {
             sqsQueueParameters: PipesClientTypes.PipeTargetSqsQueueParameters? = nil,
             stepFunctionStateMachineParameters: PipesClientTypes.PipeTargetStateMachineParameters? = nil,
             timestreamParameters: PipesClientTypes.PipeTargetTimestreamParameters? = nil
-        )
-        {
+        ) {
             self.batchJobParameters = batchJobParameters
             self.cloudWatchLogsParameters = cloudWatchLogsParameters
             self.ecsTaskParameters = ecsTaskParameters
@@ -2666,8 +2603,7 @@ public struct CreatePipeInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         target: Swift.String? = nil,
         targetParameters: PipesClientTypes.PipeTargetParameters? = nil
-    )
-    {
+    ) {
         self.description = description
         self.desiredState = desiredState
         self.enrichment = enrichment
@@ -2778,8 +2714,7 @@ public struct CreatePipeOutput: Swift.Sendable {
         desiredState: PipesClientTypes.RequestedPipeState? = nil,
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.currentState = currentState
@@ -2796,8 +2731,7 @@ public struct DeletePipeInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2855,8 +2789,7 @@ public struct DeletePipeOutput: Swift.Sendable {
         desiredState: PipesClientTypes.RequestedPipeStateDescribeResponse? = nil,
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.currentState = currentState
@@ -2873,8 +2806,7 @@ public struct DescribePipeInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2888,8 +2820,7 @@ extension PipesClientTypes {
 
         public init(
             deliveryStreamArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryStreamArn = deliveryStreamArn
         }
     }
@@ -2913,8 +2844,7 @@ extension PipesClientTypes {
             bucketOwner: Swift.String? = nil,
             outputFormat: PipesClientTypes.S3OutputFormat? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketOwner = bucketOwner
             self.outputFormat = outputFormat
@@ -2944,8 +2874,7 @@ extension PipesClientTypes {
             includeExecutionData: [PipesClientTypes.IncludeExecutionDataOption]? = nil,
             level: PipesClientTypes.LogLevel? = nil,
             s3LogDestination: PipesClientTypes.S3LogDestination? = nil
-        )
-        {
+        ) {
             self.cloudwatchLogsLogDestination = cloudwatchLogsLogDestination
             self.firehoseLogDestination = firehoseLogDestination
             self.includeExecutionData = includeExecutionData
@@ -3012,8 +2941,7 @@ public struct DescribePipeOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         target: Swift.String? = nil,
         targetParameters: PipesClientTypes.PipeTargetParameters? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.currentState = currentState
@@ -3064,8 +2992,7 @@ public struct ListPipesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sourcePrefix: Swift.String? = nil,
         targetPrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.currentState = currentState
         self.desiredState = desiredState
         self.limit = limit
@@ -3117,8 +3044,7 @@ extension PipesClientTypes {
             source: Swift.String? = nil,
             stateReason: Swift.String? = nil,
             target: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.currentState = currentState
@@ -3142,8 +3068,7 @@ public struct ListPipesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         pipes: [PipesClientTypes.Pipe]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pipes = pipes
     }
@@ -3161,8 +3086,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3173,8 +3097,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3191,8 +3114,7 @@ public struct StartPipeInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3218,8 +3140,7 @@ public struct StartPipeOutput: Swift.Sendable {
         desiredState: PipesClientTypes.RequestedPipeState? = nil,
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.currentState = currentState
@@ -3236,8 +3157,7 @@ public struct StopPipeInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3263,8 +3183,7 @@ public struct StopPipeOutput: Swift.Sendable {
         desiredState: PipesClientTypes.RequestedPipeState? = nil,
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.currentState = currentState
@@ -3290,8 +3209,7 @@ extension PipesClientTypes {
             batchSize: Swift.Int? = nil,
             credentials: PipesClientTypes.MQBrokerAccessCredentials? = nil,
             maximumBatchingWindowInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.credentials = credentials
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -3326,8 +3244,7 @@ extension PipesClientTypes {
             maximumRetryAttempts: Swift.Int? = nil,
             onPartialBatchItemFailure: PipesClientTypes.OnPartialBatchItemFailureStreams? = nil,
             parallelizationFactor: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.deadLetterConfig = deadLetterConfig
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -3366,8 +3283,7 @@ extension PipesClientTypes {
             maximumRetryAttempts: Swift.Int? = nil,
             onPartialBatchItemFailure: PipesClientTypes.OnPartialBatchItemFailureStreams? = nil,
             parallelizationFactor: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.deadLetterConfig = deadLetterConfig
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -3394,8 +3310,7 @@ extension PipesClientTypes {
             batchSize: Swift.Int? = nil,
             credentials: PipesClientTypes.MSKAccessCredentials? = nil,
             maximumBatchingWindowInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.credentials = credentials
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -3419,8 +3334,7 @@ extension PipesClientTypes {
             batchSize: Swift.Int? = nil,
             credentials: PipesClientTypes.MQBrokerAccessCredentials? = nil,
             maximumBatchingWindowInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.credentials = credentials
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -3449,8 +3363,7 @@ extension PipesClientTypes {
             maximumBatchingWindowInSeconds: Swift.Int? = nil,
             serverRootCaCertificate: Swift.String? = nil,
             vpc: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.credentials = credentials
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
@@ -3472,8 +3385,7 @@ extension PipesClientTypes {
         public init(
             batchSize: Swift.Int? = nil,
             maximumBatchingWindowInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.batchSize = batchSize
             self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
         }
@@ -3510,8 +3422,7 @@ extension PipesClientTypes {
             rabbitMQBrokerParameters: PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters? = nil,
             selfManagedKafkaParameters: PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters? = nil,
             sqsQueueParameters: PipesClientTypes.UpdatePipeSourceSqsQueueParameters? = nil
-        )
-        {
+        ) {
             self.activeMQBrokerParameters = activeMQBrokerParameters
             self.dynamoDBStreamParameters = dynamoDBStreamParameters
             self.filterCriteria = filterCriteria
@@ -3562,8 +3473,7 @@ public struct UpdatePipeInput: Swift.Sendable {
         sourceParameters: PipesClientTypes.UpdatePipeSourceParameters? = nil,
         target: Swift.String? = nil,
         targetParameters: PipesClientTypes.PipeTargetParameters? = nil
-    )
-    {
+    ) {
         self.description = description
         self.desiredState = desiredState
         self.enrichment = enrichment
@@ -3604,8 +3514,7 @@ public struct UpdatePipeOutput: Swift.Sendable {
         desiredState: PipesClientTypes.RequestedPipeState? = nil,
         lastModifiedTime: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.currentState = currentState
@@ -3626,8 +3535,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3654,8 +3562,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4017,7 +3924,7 @@ enum CreatePipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4036,7 +3943,7 @@ enum DeletePipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4054,7 +3961,7 @@ enum DescribePipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -4071,7 +3978,7 @@ enum ListPipesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -4087,7 +3994,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -4103,7 +4010,7 @@ enum StartPipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4121,7 +4028,7 @@ enum StopPipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4139,7 +4046,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -4155,7 +4062,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalException": return try InternalException.makeError(baseError: baseError)
@@ -4171,7 +4078,7 @@ enum UpdatePipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4186,7 +4093,7 @@ enum UpdatePipeOutputError {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -4199,9 +4106,56 @@ extension ConflictException {
     }
 }
 
+extension InternalException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = InternalException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = NotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -4218,26 +4172,9 @@ extension ThrottlingException {
     }
 }
 
-extension InternalException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = InternalException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: PipesClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -4249,171 +4186,406 @@ extension ValidationException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension PipesClientTypes.AwsVpcConfiguration {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension NotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = NotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeSourceParameters {
-
-    static func write(value: PipesClientTypes.PipeSourceParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.AwsVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ActiveMQBrokerParameters"].write(value.activeMQBrokerParameters, with: PipesClientTypes.PipeSourceActiveMQBrokerParameters.write(value:to:))
-        try writer["DynamoDBStreamParameters"].write(value.dynamoDBStreamParameters, with: PipesClientTypes.PipeSourceDynamoDBStreamParameters.write(value:to:))
-        try writer["FilterCriteria"].write(value.filterCriteria, with: PipesClientTypes.FilterCriteria.write(value:to:))
-        try writer["KinesisStreamParameters"].write(value.kinesisStreamParameters, with: PipesClientTypes.PipeSourceKinesisStreamParameters.write(value:to:))
-        try writer["ManagedStreamingKafkaParameters"].write(value.managedStreamingKafkaParameters, with: PipesClientTypes.PipeSourceManagedStreamingKafkaParameters.write(value:to:))
-        try writer["RabbitMQBrokerParameters"].write(value.rabbitMQBrokerParameters, with: PipesClientTypes.PipeSourceRabbitMQBrokerParameters.write(value:to:))
-        try writer["SelfManagedKafkaParameters"].write(value.selfManagedKafkaParameters, with: PipesClientTypes.PipeSourceSelfManagedKafkaParameters.write(value:to:))
-        try writer["SqsQueueParameters"].write(value.sqsQueueParameters, with: PipesClientTypes.PipeSourceSqsQueueParameters.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeSourceParameters()
-        value.filterCriteria = try reader["FilterCriteria"].readIfPresent(with: PipesClientTypes.FilterCriteria.read(from:))
-        value.kinesisStreamParameters = try reader["KinesisStreamParameters"].readIfPresent(with: PipesClientTypes.PipeSourceKinesisStreamParameters.read(from:))
-        value.dynamoDBStreamParameters = try reader["DynamoDBStreamParameters"].readIfPresent(with: PipesClientTypes.PipeSourceDynamoDBStreamParameters.read(from:))
-        value.sqsQueueParameters = try reader["SqsQueueParameters"].readIfPresent(with: PipesClientTypes.PipeSourceSqsQueueParameters.read(from:))
-        value.activeMQBrokerParameters = try reader["ActiveMQBrokerParameters"].readIfPresent(with: PipesClientTypes.PipeSourceActiveMQBrokerParameters.read(from:))
-        value.rabbitMQBrokerParameters = try reader["RabbitMQBrokerParameters"].readIfPresent(with: PipesClientTypes.PipeSourceRabbitMQBrokerParameters.read(from:))
-        value.managedStreamingKafkaParameters = try reader["ManagedStreamingKafkaParameters"].readIfPresent(with: PipesClientTypes.PipeSourceManagedStreamingKafkaParameters.read(from:))
-        value.selfManagedKafkaParameters = try reader["SelfManagedKafkaParameters"].readIfPresent(with: PipesClientTypes.PipeSourceSelfManagedKafkaParameters.read(from:))
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeSourceSelfManagedKafkaParameters {
-
-    static func write(value: PipesClientTypes.PipeSourceSelfManagedKafkaParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AdditionalBootstrapServers"].writeList(value.additionalBootstrapServers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["ConsumerGroupID"].write(value.consumerGroupID)
-        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
-        try writer["ServerRootCaCertificate"].write(value.serverRootCaCertificate)
-        try writer["StartingPosition"].write(value.startingPosition)
-        try writer["TopicName"].write(value.topicName)
-        try writer["Vpc"].write(value.vpc, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceSelfManagedKafkaParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeSourceSelfManagedKafkaParameters()
-        value.topicName = try reader["TopicName"].readIfPresent() ?? ""
-        value.startingPosition = try reader["StartingPosition"].readIfPresent()
-        value.additionalBootstrapServers = try reader["AdditionalBootstrapServers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.batchSize = try reader["BatchSize"].readIfPresent()
-        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
-        value.consumerGroupID = try reader["ConsumerGroupID"].readIfPresent()
-        value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials.read(from:))
-        value.serverRootCaCertificate = try reader["ServerRootCaCertificate"].readIfPresent()
-        value.vpc = try reader["Vpc"].readIfPresent(with: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc.read(from:))
-        return value
-    }
-}
-
-extension PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc {
-
-    static func write(value: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SecurityGroup"].writeList(value.securityGroup, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AssignPublicIp"].write(value.assignPublicIp)
+        try writer["SecurityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.AwsVpcConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc()
-        value.subnets = try reader["Subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroup = try reader["SecurityGroup"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = PipesClientTypes.AwsVpcConfiguration()
+        value.subnets = try reader["Subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.securityGroups = try reader["SecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.assignPublicIp = try reader["AssignPublicIp"].readIfPresent()
         return value
     }
 }
 
-extension PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials {
+extension PipesClientTypes.BatchArrayProperties {
 
-    static func write(value: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.BatchArrayProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Size"].write(value.size)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchArrayProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.BatchArrayProperties()
+        value.size = try reader["Size"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.BatchContainerOverrides {
+
+    static func write(value: PipesClientTypes.BatchContainerOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Environment"].writeList(value.environment, memberWritingClosure: PipesClientTypes.BatchEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["InstanceType"].write(value.instanceType)
+        try writer["ResourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: PipesClientTypes.BatchResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchContainerOverrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.BatchContainerOverrides()
+        value.command = try reader["Command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.environment = try reader["Environment"].readListIfPresent(memberReadingClosure: PipesClientTypes.BatchEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.resourceRequirements = try reader["ResourceRequirements"].readListIfPresent(memberReadingClosure: PipesClientTypes.BatchResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PipesClientTypes.BatchEnvironmentVariable {
+
+    static func write(value: PipesClientTypes.BatchEnvironmentVariable?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchEnvironmentVariable {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.BatchEnvironmentVariable()
+        value.name = try reader["Name"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.BatchJobDependency {
+
+    static func write(value: PipesClientTypes.BatchJobDependency?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["JobId"].write(value.jobId)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchJobDependency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.BatchJobDependency()
+        value.jobId = try reader["JobId"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.BatchResourceRequirement {
+
+    static func write(value: PipesClientTypes.BatchResourceRequirement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchResourceRequirement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.BatchResourceRequirement()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PipesClientTypes.BatchRetryStrategy {
+
+    static func write(value: PipesClientTypes.BatchRetryStrategy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attempts"].write(value.attempts)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchRetryStrategy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.BatchRetryStrategy()
+        value.attempts = try reader["Attempts"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.CapacityProviderStrategyItem {
+
+    static func write(value: PipesClientTypes.CapacityProviderStrategyItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["base"].write(value.base)
+        try writer["capacityProvider"].write(value.capacityProvider)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.CapacityProviderStrategyItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.CapacityProviderStrategyItem()
+        value.capacityProvider = try reader["capacityProvider"].readIfPresent() ?? ""
+        value.weight = try reader["weight"].readIfPresent() ?? 0
+        value.base = try reader["base"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PipesClientTypes.CloudwatchLogsLogDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.CloudwatchLogsLogDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.CloudwatchLogsLogDestination()
+        value.logGroupArn = try reader["LogGroupArn"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.CloudwatchLogsLogDestinationParameters {
+
+    static func write(value: PipesClientTypes.CloudwatchLogsLogDestinationParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LogGroupArn"].write(value.logGroupArn)
+    }
+}
+
+extension PipesClientTypes.DeadLetterConfig {
+
+    static func write(value: PipesClientTypes.DeadLetterConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.DeadLetterConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.DeadLetterConfig()
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.DimensionMapping {
+
+    static func write(value: PipesClientTypes.DimensionMapping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionName"].write(value.dimensionName)
+        try writer["DimensionValue"].write(value.dimensionValue)
+        try writer["DimensionValueType"].write(value.dimensionValueType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.DimensionMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.DimensionMapping()
+        value.dimensionValue = try reader["DimensionValue"].readIfPresent() ?? ""
+        value.dimensionValueType = try reader["DimensionValueType"].readIfPresent() ?? .sdkUnknown("")
+        value.dimensionName = try reader["DimensionName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsContainerOverride {
+
+    static func write(value: PipesClientTypes.EcsContainerOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Cpu"].write(value.cpu)
+        try writer["Environment"].writeList(value.environment, memberWritingClosure: PipesClientTypes.EcsEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EnvironmentFiles"].writeList(value.environmentFiles, memberWritingClosure: PipesClientTypes.EcsEnvironmentFile.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Memory"].write(value.memory)
+        try writer["MemoryReservation"].write(value.memoryReservation)
+        try writer["Name"].write(value.name)
+        try writer["ResourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: PipesClientTypes.EcsResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsContainerOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsContainerOverride()
+        value.command = try reader["Command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cpu = try reader["Cpu"].readIfPresent()
+        value.environment = try reader["Environment"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.environmentFiles = try reader["EnvironmentFiles"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsEnvironmentFile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.memory = try reader["Memory"].readIfPresent()
+        value.memoryReservation = try reader["MemoryReservation"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.resourceRequirements = try reader["ResourceRequirements"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsEnvironmentFile {
+
+    static func write(value: PipesClientTypes.EcsEnvironmentFile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsEnvironmentFile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsEnvironmentFile()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsEnvironmentVariable {
+
+    static func write(value: PipesClientTypes.EcsEnvironmentVariable?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsEnvironmentVariable {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsEnvironmentVariable()
+        value.name = try reader["name"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsEphemeralStorage {
+
+    static func write(value: PipesClientTypes.EcsEphemeralStorage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sizeInGiB"].write(value.sizeInGiB)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsEphemeralStorage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsEphemeralStorage()
+        value.sizeInGiB = try reader["sizeInGiB"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsInferenceAcceleratorOverride {
+
+    static func write(value: PipesClientTypes.EcsInferenceAcceleratorOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deviceName"].write(value.deviceName)
+        try writer["deviceType"].write(value.deviceType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsInferenceAcceleratorOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsInferenceAcceleratorOverride()
+        value.deviceName = try reader["deviceName"].readIfPresent()
+        value.deviceType = try reader["deviceType"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsResourceRequirement {
+
+    static func write(value: PipesClientTypes.EcsResourceRequirement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsResourceRequirement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsResourceRequirement()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PipesClientTypes.EcsTaskOverride {
+
+    static func write(value: PipesClientTypes.EcsTaskOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContainerOverrides"].writeList(value.containerOverrides, memberWritingClosure: PipesClientTypes.EcsContainerOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Cpu"].write(value.cpu)
+        try writer["EphemeralStorage"].write(value.ephemeralStorage, with: PipesClientTypes.EcsEphemeralStorage.write(value:to:))
+        try writer["ExecutionRoleArn"].write(value.executionRoleArn)
+        try writer["InferenceAcceleratorOverrides"].writeList(value.inferenceAcceleratorOverrides, memberWritingClosure: PipesClientTypes.EcsInferenceAcceleratorOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Memory"].write(value.memory)
+        try writer["TaskRoleArn"].write(value.taskRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsTaskOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.EcsTaskOverride()
+        value.containerOverrides = try reader["ContainerOverrides"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsContainerOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cpu = try reader["Cpu"].readIfPresent()
+        value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: PipesClientTypes.EcsEphemeralStorage.read(from:))
+        value.executionRoleArn = try reader["ExecutionRoleArn"].readIfPresent()
+        value.inferenceAcceleratorOverrides = try reader["InferenceAcceleratorOverrides"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsInferenceAcceleratorOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.memory = try reader["Memory"].readIfPresent()
+        value.taskRoleArn = try reader["TaskRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.Filter {
+
+    static func write(value: PipesClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Pattern"].write(value.pattern)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.Filter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.Filter()
+        value.pattern = try reader["Pattern"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.FilterCriteria {
+
+    static func write(value: PipesClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: PipesClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.FilterCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.FilterCriteria()
+        value.filters = try reader["Filters"].readListIfPresent(memberReadingClosure: PipesClientTypes.Filter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PipesClientTypes.FirehoseLogDestination {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.FirehoseLogDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.FirehoseLogDestination()
+        value.deliveryStreamArn = try reader["DeliveryStreamArn"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.FirehoseLogDestinationParameters {
+
+    static func write(value: PipesClientTypes.FirehoseLogDestinationParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeliveryStreamArn"].write(value.deliveryStreamArn)
+    }
+}
+
+extension PipesClientTypes.MQBrokerAccessCredentials {
+
+    static func write(value: PipesClientTypes.MQBrokerAccessCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
             case let .basicauth(basicauth):
                 try writer["BasicAuth"].write(basicauth)
-            case let .clientcertificatetlsauth(clientcertificatetlsauth):
-                try writer["ClientCertificateTlsAuth"].write(clientcertificatetlsauth)
-            case let .saslscram256auth(saslscram256auth):
-                try writer["SaslScram256Auth"].write(saslscram256auth)
-            case let .saslscram512auth(saslscram512auth):
-                try writer["SaslScram512Auth"].write(saslscram512auth)
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.MQBrokerAccessCredentials {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
             case "BasicAuth":
                 return .basicauth(try reader["BasicAuth"].read())
-            case "SaslScram512Auth":
-                return .saslscram512auth(try reader["SaslScram512Auth"].read())
-            case "SaslScram256Auth":
-                return .saslscram256auth(try reader["SaslScram256Auth"].read())
-            case "ClientCertificateTlsAuth":
-                return .clientcertificatetlsauth(try reader["ClientCertificateTlsAuth"].read())
             default:
                 return .sdkUnknown(name ?? "")
         }
-    }
-}
-
-extension PipesClientTypes.PipeSourceManagedStreamingKafkaParameters {
-
-    static func write(value: PipesClientTypes.PipeSourceManagedStreamingKafkaParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["ConsumerGroupID"].write(value.consumerGroupID)
-        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MSKAccessCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
-        try writer["StartingPosition"].write(value.startingPosition)
-        try writer["TopicName"].write(value.topicName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceManagedStreamingKafkaParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeSourceManagedStreamingKafkaParameters()
-        value.topicName = try reader["TopicName"].readIfPresent() ?? ""
-        value.startingPosition = try reader["StartingPosition"].readIfPresent()
-        value.batchSize = try reader["BatchSize"].readIfPresent()
-        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
-        value.consumerGroupID = try reader["ConsumerGroupID"].readIfPresent()
-        value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.MSKAccessCredentials.read(from:))
-        return value
     }
 }
 
@@ -4445,50 +4617,135 @@ extension PipesClientTypes.MSKAccessCredentials {
     }
 }
 
-extension PipesClientTypes.PipeSourceRabbitMQBrokerParameters {
+extension PipesClientTypes.MultiMeasureAttributeMapping {
 
-    static func write(value: PipesClientTypes.PipeSourceRabbitMQBrokerParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.MultiMeasureAttributeMapping?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MQBrokerAccessCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
-        try writer["QueueName"].write(value.queueName)
-        try writer["VirtualHost"].write(value.virtualHost)
+        try writer["MeasureValue"].write(value.measureValue)
+        try writer["MeasureValueType"].write(value.measureValueType)
+        try writer["MultiMeasureAttributeName"].write(value.multiMeasureAttributeName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceRabbitMQBrokerParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.MultiMeasureAttributeMapping {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeSourceRabbitMQBrokerParameters()
-        value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.MQBrokerAccessCredentials.read(from:))
-        value.queueName = try reader["QueueName"].readIfPresent() ?? ""
-        value.virtualHost = try reader["VirtualHost"].readIfPresent()
-        value.batchSize = try reader["BatchSize"].readIfPresent()
-        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
+        var value = PipesClientTypes.MultiMeasureAttributeMapping()
+        value.measureValue = try reader["MeasureValue"].readIfPresent() ?? ""
+        value.measureValueType = try reader["MeasureValueType"].readIfPresent() ?? .sdkUnknown("")
+        value.multiMeasureAttributeName = try reader["MultiMeasureAttributeName"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension PipesClientTypes.MQBrokerAccessCredentials {
+extension PipesClientTypes.MultiMeasureMapping {
 
-    static func write(value: PipesClientTypes.MQBrokerAccessCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.MultiMeasureMapping?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        switch value {
-            case let .basicauth(basicauth):
-                try writer["BasicAuth"].write(basicauth)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+        try writer["MultiMeasureAttributeMappings"].writeList(value.multiMeasureAttributeMappings, memberWritingClosure: PipesClientTypes.MultiMeasureAttributeMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MultiMeasureName"].write(value.multiMeasureName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.MQBrokerAccessCredentials {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.MultiMeasureMapping {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "BasicAuth":
-                return .basicauth(try reader["BasicAuth"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
+        var value = PipesClientTypes.MultiMeasureMapping()
+        value.multiMeasureName = try reader["MultiMeasureName"].readIfPresent() ?? ""
+        value.multiMeasureAttributeMappings = try reader["MultiMeasureAttributeMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.MultiMeasureAttributeMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension PipesClientTypes.NetworkConfiguration {
+
+    static func write(value: PipesClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awsvpcConfiguration"].write(value.awsvpcConfiguration, with: PipesClientTypes.AwsVpcConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.NetworkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.NetworkConfiguration()
+        value.awsvpcConfiguration = try reader["awsvpcConfiguration"].readIfPresent(with: PipesClientTypes.AwsVpcConfiguration.read(from:))
+        return value
+    }
+}
+
+extension PipesClientTypes.Pipe {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.Pipe {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.Pipe()
+        value.name = try reader["Name"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.desiredState = try reader["DesiredState"].readIfPresent()
+        value.currentState = try reader["CurrentState"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.source = try reader["Source"].readIfPresent()
+        value.target = try reader["Target"].readIfPresent()
+        value.enrichment = try reader["Enrichment"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.PipeEnrichmentHttpParameters {
+
+    static func write(value: PipesClientTypes.PipeEnrichmentHttpParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["HeaderParameters"].writeMap(value.headerParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["PathParameterValues"].writeList(value.pathParameterValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["QueryStringParameters"].writeMap(value.queryStringParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeEnrichmentHttpParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.PipeEnrichmentHttpParameters()
+        value.pathParameterValues = try reader["PathParameterValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.headerParameters = try reader["HeaderParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.queryStringParameters = try reader["QueryStringParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PipesClientTypes.PipeEnrichmentParameters {
+
+    static func write(value: PipesClientTypes.PipeEnrichmentParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["HttpParameters"].write(value.httpParameters, with: PipesClientTypes.PipeEnrichmentHttpParameters.write(value:to:))
+        try writer["InputTemplate"].write(value.inputTemplate)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeEnrichmentParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.PipeEnrichmentParameters()
+        value.inputTemplate = try reader["InputTemplate"].readIfPresent()
+        value.httpParameters = try reader["HttpParameters"].readIfPresent(with: PipesClientTypes.PipeEnrichmentHttpParameters.read(from:))
+        return value
+    }
+}
+
+extension PipesClientTypes.PipeLogConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeLogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.PipeLogConfiguration()
+        value.s3LogDestination = try reader["S3LogDestination"].readIfPresent(with: PipesClientTypes.S3LogDestination.read(from:))
+        value.firehoseLogDestination = try reader["FirehoseLogDestination"].readIfPresent(with: PipesClientTypes.FirehoseLogDestination.read(from:))
+        value.cloudwatchLogsLogDestination = try reader["CloudwatchLogsLogDestination"].readIfPresent(with: PipesClientTypes.CloudwatchLogsLogDestination.read(from:))
+        value.level = try reader["Level"].readIfPresent()
+        value.includeExecutionData = try reader["IncludeExecutionData"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PipesClientTypes.IncludeExecutionDataOption>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PipesClientTypes.PipeLogConfigurationParameters {
+
+    static func write(value: PipesClientTypes.PipeLogConfigurationParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CloudwatchLogsLogDestination"].write(value.cloudwatchLogsLogDestination, with: PipesClientTypes.CloudwatchLogsLogDestinationParameters.write(value:to:))
+        try writer["FirehoseLogDestination"].write(value.firehoseLogDestination, with: PipesClientTypes.FirehoseLogDestinationParameters.write(value:to:))
+        try writer["IncludeExecutionData"].writeList(value.includeExecutionData, memberWritingClosure: SmithyReadWrite.WritingClosureBox<PipesClientTypes.IncludeExecutionDataOption>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Level"].write(value.level)
+        try writer["S3LogDestination"].write(value.s3LogDestination, with: PipesClientTypes.S3LogDestinationParameters.write(value:to:))
     }
 }
 
@@ -4507,23 +4764,6 @@ extension PipesClientTypes.PipeSourceActiveMQBrokerParameters {
         var value = PipesClientTypes.PipeSourceActiveMQBrokerParameters()
         value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.MQBrokerAccessCredentials.read(from:))
         value.queueName = try reader["QueueName"].readIfPresent() ?? ""
-        value.batchSize = try reader["BatchSize"].readIfPresent()
-        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeSourceSqsQueueParameters {
-
-    static func write(value: PipesClientTypes.PipeSourceSqsQueueParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceSqsQueueParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeSourceSqsQueueParameters()
         value.batchSize = try reader["BatchSize"].readIfPresent()
         value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         return value
@@ -4559,21 +4799,6 @@ extension PipesClientTypes.PipeSourceDynamoDBStreamParameters {
     }
 }
 
-extension PipesClientTypes.DeadLetterConfig {
-
-    static func write(value: PipesClientTypes.DeadLetterConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arn"].write(value.arn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.DeadLetterConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.DeadLetterConfig()
-        value.arn = try reader["Arn"].readIfPresent()
-        return value
-    }
-}
-
 extension PipesClientTypes.PipeSourceKinesisStreamParameters {
 
     static func write(value: PipesClientTypes.PipeSourceKinesisStreamParameters?, to writer: SmithyJSON.Writer) throws {
@@ -4605,343 +4830,127 @@ extension PipesClientTypes.PipeSourceKinesisStreamParameters {
     }
 }
 
-extension PipesClientTypes.FilterCriteria {
+extension PipesClientTypes.PipeSourceManagedStreamingKafkaParameters {
 
-    static func write(value: PipesClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeSourceManagedStreamingKafkaParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Filters"].writeList(value.filters, memberWritingClosure: PipesClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["ConsumerGroupID"].write(value.consumerGroupID)
+        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MSKAccessCredentials.write(value:to:))
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+        try writer["StartingPosition"].write(value.startingPosition)
+        try writer["TopicName"].write(value.topicName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.FilterCriteria {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceManagedStreamingKafkaParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.FilterCriteria()
-        value.filters = try reader["Filters"].readListIfPresent(memberReadingClosure: PipesClientTypes.Filter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = PipesClientTypes.PipeSourceManagedStreamingKafkaParameters()
+        value.topicName = try reader["TopicName"].readIfPresent() ?? ""
+        value.startingPosition = try reader["StartingPosition"].readIfPresent()
+        value.batchSize = try reader["BatchSize"].readIfPresent()
+        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
+        value.consumerGroupID = try reader["ConsumerGroupID"].readIfPresent()
+        value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.MSKAccessCredentials.read(from:))
         return value
     }
 }
 
-extension PipesClientTypes.Filter {
+extension PipesClientTypes.PipeSourceParameters {
 
-    static func write(value: PipesClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeSourceParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Pattern"].write(value.pattern)
+        try writer["ActiveMQBrokerParameters"].write(value.activeMQBrokerParameters, with: PipesClientTypes.PipeSourceActiveMQBrokerParameters.write(value:to:))
+        try writer["DynamoDBStreamParameters"].write(value.dynamoDBStreamParameters, with: PipesClientTypes.PipeSourceDynamoDBStreamParameters.write(value:to:))
+        try writer["FilterCriteria"].write(value.filterCriteria, with: PipesClientTypes.FilterCriteria.write(value:to:))
+        try writer["KinesisStreamParameters"].write(value.kinesisStreamParameters, with: PipesClientTypes.PipeSourceKinesisStreamParameters.write(value:to:))
+        try writer["ManagedStreamingKafkaParameters"].write(value.managedStreamingKafkaParameters, with: PipesClientTypes.PipeSourceManagedStreamingKafkaParameters.write(value:to:))
+        try writer["RabbitMQBrokerParameters"].write(value.rabbitMQBrokerParameters, with: PipesClientTypes.PipeSourceRabbitMQBrokerParameters.write(value:to:))
+        try writer["SelfManagedKafkaParameters"].write(value.selfManagedKafkaParameters, with: PipesClientTypes.PipeSourceSelfManagedKafkaParameters.write(value:to:))
+        try writer["SqsQueueParameters"].write(value.sqsQueueParameters, with: PipesClientTypes.PipeSourceSqsQueueParameters.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.Filter {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.Filter()
-        value.pattern = try reader["Pattern"].readIfPresent()
+        var value = PipesClientTypes.PipeSourceParameters()
+        value.filterCriteria = try reader["FilterCriteria"].readIfPresent(with: PipesClientTypes.FilterCriteria.read(from:))
+        value.kinesisStreamParameters = try reader["KinesisStreamParameters"].readIfPresent(with: PipesClientTypes.PipeSourceKinesisStreamParameters.read(from:))
+        value.dynamoDBStreamParameters = try reader["DynamoDBStreamParameters"].readIfPresent(with: PipesClientTypes.PipeSourceDynamoDBStreamParameters.read(from:))
+        value.sqsQueueParameters = try reader["SqsQueueParameters"].readIfPresent(with: PipesClientTypes.PipeSourceSqsQueueParameters.read(from:))
+        value.activeMQBrokerParameters = try reader["ActiveMQBrokerParameters"].readIfPresent(with: PipesClientTypes.PipeSourceActiveMQBrokerParameters.read(from:))
+        value.rabbitMQBrokerParameters = try reader["RabbitMQBrokerParameters"].readIfPresent(with: PipesClientTypes.PipeSourceRabbitMQBrokerParameters.read(from:))
+        value.managedStreamingKafkaParameters = try reader["ManagedStreamingKafkaParameters"].readIfPresent(with: PipesClientTypes.PipeSourceManagedStreamingKafkaParameters.read(from:))
+        value.selfManagedKafkaParameters = try reader["SelfManagedKafkaParameters"].readIfPresent(with: PipesClientTypes.PipeSourceSelfManagedKafkaParameters.read(from:))
         return value
     }
 }
 
-extension PipesClientTypes.PipeEnrichmentParameters {
+extension PipesClientTypes.PipeSourceRabbitMQBrokerParameters {
 
-    static func write(value: PipesClientTypes.PipeEnrichmentParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeSourceRabbitMQBrokerParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["HttpParameters"].write(value.httpParameters, with: PipesClientTypes.PipeEnrichmentHttpParameters.write(value:to:))
-        try writer["InputTemplate"].write(value.inputTemplate)
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MQBrokerAccessCredentials.write(value:to:))
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+        try writer["QueueName"].write(value.queueName)
+        try writer["VirtualHost"].write(value.virtualHost)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeEnrichmentParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceRabbitMQBrokerParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeEnrichmentParameters()
-        value.inputTemplate = try reader["InputTemplate"].readIfPresent()
-        value.httpParameters = try reader["HttpParameters"].readIfPresent(with: PipesClientTypes.PipeEnrichmentHttpParameters.read(from:))
+        var value = PipesClientTypes.PipeSourceRabbitMQBrokerParameters()
+        value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.MQBrokerAccessCredentials.read(from:))
+        value.queueName = try reader["QueueName"].readIfPresent() ?? ""
+        value.virtualHost = try reader["VirtualHost"].readIfPresent()
+        value.batchSize = try reader["BatchSize"].readIfPresent()
+        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         return value
     }
 }
 
-extension PipesClientTypes.PipeEnrichmentHttpParameters {
+extension PipesClientTypes.PipeSourceSelfManagedKafkaParameters {
 
-    static func write(value: PipesClientTypes.PipeEnrichmentHttpParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeSourceSelfManagedKafkaParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["HeaderParameters"].writeMap(value.headerParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["PathParameterValues"].writeList(value.pathParameterValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["QueryStringParameters"].writeMap(value.queryStringParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["AdditionalBootstrapServers"].writeList(value.additionalBootstrapServers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["ConsumerGroupID"].write(value.consumerGroupID)
+        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials.write(value:to:))
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+        try writer["ServerRootCaCertificate"].write(value.serverRootCaCertificate)
+        try writer["StartingPosition"].write(value.startingPosition)
+        try writer["TopicName"].write(value.topicName)
+        try writer["Vpc"].write(value.vpc, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeEnrichmentHttpParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceSelfManagedKafkaParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeEnrichmentHttpParameters()
-        value.pathParameterValues = try reader["PathParameterValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.headerParameters = try reader["HeaderParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.queryStringParameters = try reader["QueryStringParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = PipesClientTypes.PipeSourceSelfManagedKafkaParameters()
+        value.topicName = try reader["TopicName"].readIfPresent() ?? ""
+        value.startingPosition = try reader["StartingPosition"].readIfPresent()
+        value.additionalBootstrapServers = try reader["AdditionalBootstrapServers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.batchSize = try reader["BatchSize"].readIfPresent()
+        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
+        value.consumerGroupID = try reader["ConsumerGroupID"].readIfPresent()
+        value.credentials = try reader["Credentials"].readIfPresent(with: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials.read(from:))
+        value.serverRootCaCertificate = try reader["ServerRootCaCertificate"].readIfPresent()
+        value.vpc = try reader["Vpc"].readIfPresent(with: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc.read(from:))
         return value
     }
 }
 
-extension PipesClientTypes.PipeTargetParameters {
+extension PipesClientTypes.PipeSourceSqsQueueParameters {
 
-    static func write(value: PipesClientTypes.PipeTargetParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeSourceSqsQueueParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["BatchJobParameters"].write(value.batchJobParameters, with: PipesClientTypes.PipeTargetBatchJobParameters.write(value:to:))
-        try writer["CloudWatchLogsParameters"].write(value.cloudWatchLogsParameters, with: PipesClientTypes.PipeTargetCloudWatchLogsParameters.write(value:to:))
-        try writer["EcsTaskParameters"].write(value.ecsTaskParameters, with: PipesClientTypes.PipeTargetEcsTaskParameters.write(value:to:))
-        try writer["EventBridgeEventBusParameters"].write(value.eventBridgeEventBusParameters, with: PipesClientTypes.PipeTargetEventBridgeEventBusParameters.write(value:to:))
-        try writer["HttpParameters"].write(value.httpParameters, with: PipesClientTypes.PipeTargetHttpParameters.write(value:to:))
-        try writer["InputTemplate"].write(value.inputTemplate)
-        try writer["KinesisStreamParameters"].write(value.kinesisStreamParameters, with: PipesClientTypes.PipeTargetKinesisStreamParameters.write(value:to:))
-        try writer["LambdaFunctionParameters"].write(value.lambdaFunctionParameters, with: PipesClientTypes.PipeTargetLambdaFunctionParameters.write(value:to:))
-        try writer["RedshiftDataParameters"].write(value.redshiftDataParameters, with: PipesClientTypes.PipeTargetRedshiftDataParameters.write(value:to:))
-        try writer["SageMakerPipelineParameters"].write(value.sageMakerPipelineParameters, with: PipesClientTypes.PipeTargetSageMakerPipelineParameters.write(value:to:))
-        try writer["SqsQueueParameters"].write(value.sqsQueueParameters, with: PipesClientTypes.PipeTargetSqsQueueParameters.write(value:to:))
-        try writer["StepFunctionStateMachineParameters"].write(value.stepFunctionStateMachineParameters, with: PipesClientTypes.PipeTargetStateMachineParameters.write(value:to:))
-        try writer["TimestreamParameters"].write(value.timestreamParameters, with: PipesClientTypes.PipeTargetTimestreamParameters.write(value:to:))
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeSourceSqsQueueParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetParameters()
-        value.inputTemplate = try reader["InputTemplate"].readIfPresent()
-        value.lambdaFunctionParameters = try reader["LambdaFunctionParameters"].readIfPresent(with: PipesClientTypes.PipeTargetLambdaFunctionParameters.read(from:))
-        value.stepFunctionStateMachineParameters = try reader["StepFunctionStateMachineParameters"].readIfPresent(with: PipesClientTypes.PipeTargetStateMachineParameters.read(from:))
-        value.kinesisStreamParameters = try reader["KinesisStreamParameters"].readIfPresent(with: PipesClientTypes.PipeTargetKinesisStreamParameters.read(from:))
-        value.ecsTaskParameters = try reader["EcsTaskParameters"].readIfPresent(with: PipesClientTypes.PipeTargetEcsTaskParameters.read(from:))
-        value.batchJobParameters = try reader["BatchJobParameters"].readIfPresent(with: PipesClientTypes.PipeTargetBatchJobParameters.read(from:))
-        value.sqsQueueParameters = try reader["SqsQueueParameters"].readIfPresent(with: PipesClientTypes.PipeTargetSqsQueueParameters.read(from:))
-        value.httpParameters = try reader["HttpParameters"].readIfPresent(with: PipesClientTypes.PipeTargetHttpParameters.read(from:))
-        value.redshiftDataParameters = try reader["RedshiftDataParameters"].readIfPresent(with: PipesClientTypes.PipeTargetRedshiftDataParameters.read(from:))
-        value.sageMakerPipelineParameters = try reader["SageMakerPipelineParameters"].readIfPresent(with: PipesClientTypes.PipeTargetSageMakerPipelineParameters.read(from:))
-        value.eventBridgeEventBusParameters = try reader["EventBridgeEventBusParameters"].readIfPresent(with: PipesClientTypes.PipeTargetEventBridgeEventBusParameters.read(from:))
-        value.cloudWatchLogsParameters = try reader["CloudWatchLogsParameters"].readIfPresent(with: PipesClientTypes.PipeTargetCloudWatchLogsParameters.read(from:))
-        value.timestreamParameters = try reader["TimestreamParameters"].readIfPresent(with: PipesClientTypes.PipeTargetTimestreamParameters.read(from:))
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetTimestreamParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetTimestreamParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DimensionMappings"].writeList(value.dimensionMappings, memberWritingClosure: PipesClientTypes.DimensionMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EpochTimeUnit"].write(value.epochTimeUnit)
-        try writer["MultiMeasureMappings"].writeList(value.multiMeasureMappings, memberWritingClosure: PipesClientTypes.MultiMeasureMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SingleMeasureMappings"].writeList(value.singleMeasureMappings, memberWritingClosure: PipesClientTypes.SingleMeasureMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TimeFieldType"].write(value.timeFieldType)
-        try writer["TimeValue"].write(value.timeValue)
-        try writer["TimestampFormat"].write(value.timestampFormat)
-        try writer["VersionValue"].write(value.versionValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetTimestreamParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetTimestreamParameters()
-        value.timeValue = try reader["TimeValue"].readIfPresent() ?? ""
-        value.epochTimeUnit = try reader["EpochTimeUnit"].readIfPresent()
-        value.timeFieldType = try reader["TimeFieldType"].readIfPresent()
-        value.timestampFormat = try reader["TimestampFormat"].readIfPresent()
-        value.versionValue = try reader["VersionValue"].readIfPresent() ?? ""
-        value.dimensionMappings = try reader["DimensionMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.DimensionMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.singleMeasureMappings = try reader["SingleMeasureMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.SingleMeasureMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.multiMeasureMappings = try reader["MultiMeasureMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.MultiMeasureMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PipesClientTypes.MultiMeasureMapping {
-
-    static func write(value: PipesClientTypes.MultiMeasureMapping?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MultiMeasureAttributeMappings"].writeList(value.multiMeasureAttributeMappings, memberWritingClosure: PipesClientTypes.MultiMeasureAttributeMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["MultiMeasureName"].write(value.multiMeasureName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.MultiMeasureMapping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.MultiMeasureMapping()
-        value.multiMeasureName = try reader["MultiMeasureName"].readIfPresent() ?? ""
-        value.multiMeasureAttributeMappings = try reader["MultiMeasureAttributeMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.MultiMeasureAttributeMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PipesClientTypes.MultiMeasureAttributeMapping {
-
-    static func write(value: PipesClientTypes.MultiMeasureAttributeMapping?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MeasureValue"].write(value.measureValue)
-        try writer["MeasureValueType"].write(value.measureValueType)
-        try writer["MultiMeasureAttributeName"].write(value.multiMeasureAttributeName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.MultiMeasureAttributeMapping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.MultiMeasureAttributeMapping()
-        value.measureValue = try reader["MeasureValue"].readIfPresent() ?? ""
-        value.measureValueType = try reader["MeasureValueType"].readIfPresent() ?? .sdkUnknown("")
-        value.multiMeasureAttributeName = try reader["MultiMeasureAttributeName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.SingleMeasureMapping {
-
-    static func write(value: PipesClientTypes.SingleMeasureMapping?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MeasureName"].write(value.measureName)
-        try writer["MeasureValue"].write(value.measureValue)
-        try writer["MeasureValueType"].write(value.measureValueType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SingleMeasureMapping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.SingleMeasureMapping()
-        value.measureValue = try reader["MeasureValue"].readIfPresent() ?? ""
-        value.measureValueType = try reader["MeasureValueType"].readIfPresent() ?? .sdkUnknown("")
-        value.measureName = try reader["MeasureName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.DimensionMapping {
-
-    static func write(value: PipesClientTypes.DimensionMapping?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DimensionName"].write(value.dimensionName)
-        try writer["DimensionValue"].write(value.dimensionValue)
-        try writer["DimensionValueType"].write(value.dimensionValueType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.DimensionMapping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.DimensionMapping()
-        value.dimensionValue = try reader["DimensionValue"].readIfPresent() ?? ""
-        value.dimensionValueType = try reader["DimensionValueType"].readIfPresent() ?? .sdkUnknown("")
-        value.dimensionName = try reader["DimensionName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetCloudWatchLogsParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetCloudWatchLogsParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LogStreamName"].write(value.logStreamName)
-        try writer["Timestamp"].write(value.timestamp)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetCloudWatchLogsParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetCloudWatchLogsParameters()
-        value.logStreamName = try reader["LogStreamName"].readIfPresent()
-        value.timestamp = try reader["Timestamp"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetEventBridgeEventBusParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetEventBridgeEventBusParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DetailType"].write(value.detailType)
-        try writer["EndpointId"].write(value.endpointId)
-        try writer["Resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Source"].write(value.source)
-        try writer["Time"].write(value.time)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetEventBridgeEventBusParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetEventBridgeEventBusParameters()
-        value.endpointId = try reader["EndpointId"].readIfPresent()
-        value.detailType = try reader["DetailType"].readIfPresent()
-        value.source = try reader["Source"].readIfPresent()
-        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.time = try reader["Time"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetSageMakerPipelineParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetSageMakerPipelineParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PipelineParameterList"].writeList(value.pipelineParameterList, memberWritingClosure: PipesClientTypes.SageMakerPipelineParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetSageMakerPipelineParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetSageMakerPipelineParameters()
-        value.pipelineParameterList = try reader["PipelineParameterList"].readListIfPresent(memberReadingClosure: PipesClientTypes.SageMakerPipelineParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PipesClientTypes.SageMakerPipelineParameter {
-
-    static func write(value: PipesClientTypes.SageMakerPipelineParameter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SageMakerPipelineParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.SageMakerPipelineParameter()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetRedshiftDataParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetRedshiftDataParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Database"].write(value.database)
-        try writer["DbUser"].write(value.dbUser)
-        try writer["SecretManagerArn"].write(value.secretManagerArn)
-        try writer["Sqls"].writeList(value.sqls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["StatementName"].write(value.statementName)
-        try writer["WithEvent"].write(value.withEvent)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetRedshiftDataParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetRedshiftDataParameters()
-        value.secretManagerArn = try reader["SecretManagerArn"].readIfPresent()
-        value.database = try reader["Database"].readIfPresent() ?? ""
-        value.dbUser = try reader["DbUser"].readIfPresent()
-        value.statementName = try reader["StatementName"].readIfPresent()
-        value.withEvent = try reader["WithEvent"].readIfPresent() ?? false
-        value.sqls = try reader["Sqls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetHttpParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetHttpParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["HeaderParameters"].writeMap(value.headerParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["PathParameterValues"].writeList(value.pathParameterValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["QueryStringParameters"].writeMap(value.queryStringParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetHttpParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetHttpParameters()
-        value.pathParameterValues = try reader["PathParameterValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.headerParameters = try reader["HeaderParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.queryStringParameters = try reader["QueryStringParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetSqsQueueParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetSqsQueueParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MessageDeduplicationId"].write(value.messageDeduplicationId)
-        try writer["MessageGroupId"].write(value.messageGroupId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetSqsQueueParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetSqsQueueParameters()
-        value.messageGroupId = try reader["MessageGroupId"].readIfPresent()
-        value.messageDeduplicationId = try reader["MessageDeduplicationId"].readIfPresent()
+        var value = PipesClientTypes.PipeSourceSqsQueueParameters()
+        value.batchSize = try reader["BatchSize"].readIfPresent()
+        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         return value
     }
 }
@@ -4973,104 +4982,19 @@ extension PipesClientTypes.PipeTargetBatchJobParameters {
     }
 }
 
-extension PipesClientTypes.BatchJobDependency {
+extension PipesClientTypes.PipeTargetCloudWatchLogsParameters {
 
-    static func write(value: PipesClientTypes.BatchJobDependency?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetCloudWatchLogsParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["JobId"].write(value.jobId)
-        try writer["Type"].write(value.type)
+        try writer["LogStreamName"].write(value.logStreamName)
+        try writer["Timestamp"].write(value.timestamp)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchJobDependency {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetCloudWatchLogsParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.BatchJobDependency()
-        value.jobId = try reader["JobId"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.BatchContainerOverrides {
-
-    static func write(value: PipesClientTypes.BatchContainerOverrides?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Environment"].writeList(value.environment, memberWritingClosure: PipesClientTypes.BatchEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["InstanceType"].write(value.instanceType)
-        try writer["ResourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: PipesClientTypes.BatchResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchContainerOverrides {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.BatchContainerOverrides()
-        value.command = try reader["Command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.environment = try reader["Environment"].readListIfPresent(memberReadingClosure: PipesClientTypes.BatchEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.resourceRequirements = try reader["ResourceRequirements"].readListIfPresent(memberReadingClosure: PipesClientTypes.BatchResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PipesClientTypes.BatchResourceRequirement {
-
-    static func write(value: PipesClientTypes.BatchResourceRequirement?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Type"].write(value.type)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchResourceRequirement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.BatchResourceRequirement()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.BatchEnvironmentVariable {
-
-    static func write(value: PipesClientTypes.BatchEnvironmentVariable?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchEnvironmentVariable {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.BatchEnvironmentVariable()
-        value.name = try reader["Name"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.BatchRetryStrategy {
-
-    static func write(value: PipesClientTypes.BatchRetryStrategy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attempts"].write(value.attempts)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchRetryStrategy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.BatchRetryStrategy()
-        value.attempts = try reader["Attempts"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.BatchArrayProperties {
-
-    static func write(value: PipesClientTypes.BatchArrayProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Size"].write(value.size)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.BatchArrayProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.BatchArrayProperties()
-        value.size = try reader["Size"].readIfPresent()
+        var value = PipesClientTypes.PipeTargetCloudWatchLogsParameters()
+        value.logStreamName = try reader["LogStreamName"].readIfPresent()
+        value.timestamp = try reader["Timestamp"].readIfPresent()
         return value
     }
 }
@@ -5118,175 +5042,214 @@ extension PipesClientTypes.PipeTargetEcsTaskParameters {
     }
 }
 
-extension PipesClientTypes.Tag {
+extension PipesClientTypes.PipeTargetEventBridgeEventBusParameters {
 
-    static func write(value: PipesClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetEventBridgeEventBusParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
+        try writer["DetailType"].write(value.detailType)
+        try writer["EndpointId"].write(value.endpointId)
+        try writer["Resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Source"].write(value.source)
+        try writer["Time"].write(value.time)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.Tag {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetEventBridgeEventBusParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        var value = PipesClientTypes.PipeTargetEventBridgeEventBusParameters()
+        value.endpointId = try reader["EndpointId"].readIfPresent()
+        value.detailType = try reader["DetailType"].readIfPresent()
+        value.source = try reader["Source"].readIfPresent()
+        value.resources = try reader["Resources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.time = try reader["Time"].readIfPresent()
         return value
     }
 }
 
-extension PipesClientTypes.EcsTaskOverride {
+extension PipesClientTypes.PipeTargetHttpParameters {
 
-    static func write(value: PipesClientTypes.EcsTaskOverride?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetHttpParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ContainerOverrides"].writeList(value.containerOverrides, memberWritingClosure: PipesClientTypes.EcsContainerOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Cpu"].write(value.cpu)
-        try writer["EphemeralStorage"].write(value.ephemeralStorage, with: PipesClientTypes.EcsEphemeralStorage.write(value:to:))
-        try writer["ExecutionRoleArn"].write(value.executionRoleArn)
-        try writer["InferenceAcceleratorOverrides"].writeList(value.inferenceAcceleratorOverrides, memberWritingClosure: PipesClientTypes.EcsInferenceAcceleratorOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Memory"].write(value.memory)
-        try writer["TaskRoleArn"].write(value.taskRoleArn)
+        try writer["HeaderParameters"].writeMap(value.headerParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["PathParameterValues"].writeList(value.pathParameterValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["QueryStringParameters"].writeMap(value.queryStringParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsTaskOverride {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetHttpParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsTaskOverride()
-        value.containerOverrides = try reader["ContainerOverrides"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsContainerOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cpu = try reader["Cpu"].readIfPresent()
-        value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: PipesClientTypes.EcsEphemeralStorage.read(from:))
-        value.executionRoleArn = try reader["ExecutionRoleArn"].readIfPresent()
-        value.inferenceAcceleratorOverrides = try reader["InferenceAcceleratorOverrides"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsInferenceAcceleratorOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.memory = try reader["Memory"].readIfPresent()
-        value.taskRoleArn = try reader["TaskRoleArn"].readIfPresent()
+        var value = PipesClientTypes.PipeTargetHttpParameters()
+        value.pathParameterValues = try reader["PathParameterValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.headerParameters = try reader["HeaderParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.queryStringParameters = try reader["QueryStringParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension PipesClientTypes.EcsInferenceAcceleratorOverride {
+extension PipesClientTypes.PipeTargetKinesisStreamParameters {
 
-    static func write(value: PipesClientTypes.EcsInferenceAcceleratorOverride?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetKinesisStreamParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["deviceName"].write(value.deviceName)
-        try writer["deviceType"].write(value.deviceType)
+        try writer["PartitionKey"].write(value.partitionKey)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsInferenceAcceleratorOverride {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetKinesisStreamParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsInferenceAcceleratorOverride()
-        value.deviceName = try reader["deviceName"].readIfPresent()
-        value.deviceType = try reader["deviceType"].readIfPresent()
+        var value = PipesClientTypes.PipeTargetKinesisStreamParameters()
+        value.partitionKey = try reader["PartitionKey"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension PipesClientTypes.EcsEphemeralStorage {
+extension PipesClientTypes.PipeTargetLambdaFunctionParameters {
 
-    static func write(value: PipesClientTypes.EcsEphemeralStorage?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetLambdaFunctionParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["sizeInGiB"].write(value.sizeInGiB)
+        try writer["InvocationType"].write(value.invocationType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsEphemeralStorage {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetLambdaFunctionParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsEphemeralStorage()
-        value.sizeInGiB = try reader["sizeInGiB"].readIfPresent() ?? 0
+        var value = PipesClientTypes.PipeTargetLambdaFunctionParameters()
+        value.invocationType = try reader["InvocationType"].readIfPresent()
         return value
     }
 }
 
-extension PipesClientTypes.EcsContainerOverride {
+extension PipesClientTypes.PipeTargetParameters {
 
-    static func write(value: PipesClientTypes.EcsContainerOverride?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Cpu"].write(value.cpu)
-        try writer["Environment"].writeList(value.environment, memberWritingClosure: PipesClientTypes.EcsEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EnvironmentFiles"].writeList(value.environmentFiles, memberWritingClosure: PipesClientTypes.EcsEnvironmentFile.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Memory"].write(value.memory)
-        try writer["MemoryReservation"].write(value.memoryReservation)
-        try writer["Name"].write(value.name)
-        try writer["ResourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: PipesClientTypes.EcsResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BatchJobParameters"].write(value.batchJobParameters, with: PipesClientTypes.PipeTargetBatchJobParameters.write(value:to:))
+        try writer["CloudWatchLogsParameters"].write(value.cloudWatchLogsParameters, with: PipesClientTypes.PipeTargetCloudWatchLogsParameters.write(value:to:))
+        try writer["EcsTaskParameters"].write(value.ecsTaskParameters, with: PipesClientTypes.PipeTargetEcsTaskParameters.write(value:to:))
+        try writer["EventBridgeEventBusParameters"].write(value.eventBridgeEventBusParameters, with: PipesClientTypes.PipeTargetEventBridgeEventBusParameters.write(value:to:))
+        try writer["HttpParameters"].write(value.httpParameters, with: PipesClientTypes.PipeTargetHttpParameters.write(value:to:))
+        try writer["InputTemplate"].write(value.inputTemplate)
+        try writer["KinesisStreamParameters"].write(value.kinesisStreamParameters, with: PipesClientTypes.PipeTargetKinesisStreamParameters.write(value:to:))
+        try writer["LambdaFunctionParameters"].write(value.lambdaFunctionParameters, with: PipesClientTypes.PipeTargetLambdaFunctionParameters.write(value:to:))
+        try writer["RedshiftDataParameters"].write(value.redshiftDataParameters, with: PipesClientTypes.PipeTargetRedshiftDataParameters.write(value:to:))
+        try writer["SageMakerPipelineParameters"].write(value.sageMakerPipelineParameters, with: PipesClientTypes.PipeTargetSageMakerPipelineParameters.write(value:to:))
+        try writer["SqsQueueParameters"].write(value.sqsQueueParameters, with: PipesClientTypes.PipeTargetSqsQueueParameters.write(value:to:))
+        try writer["StepFunctionStateMachineParameters"].write(value.stepFunctionStateMachineParameters, with: PipesClientTypes.PipeTargetStateMachineParameters.write(value:to:))
+        try writer["TimestreamParameters"].write(value.timestreamParameters, with: PipesClientTypes.PipeTargetTimestreamParameters.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsContainerOverride {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsContainerOverride()
-        value.command = try reader["Command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cpu = try reader["Cpu"].readIfPresent()
-        value.environment = try reader["Environment"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.environmentFiles = try reader["EnvironmentFiles"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsEnvironmentFile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.memory = try reader["Memory"].readIfPresent()
-        value.memoryReservation = try reader["MemoryReservation"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.resourceRequirements = try reader["ResourceRequirements"].readListIfPresent(memberReadingClosure: PipesClientTypes.EcsResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = PipesClientTypes.PipeTargetParameters()
+        value.inputTemplate = try reader["InputTemplate"].readIfPresent()
+        value.lambdaFunctionParameters = try reader["LambdaFunctionParameters"].readIfPresent(with: PipesClientTypes.PipeTargetLambdaFunctionParameters.read(from:))
+        value.stepFunctionStateMachineParameters = try reader["StepFunctionStateMachineParameters"].readIfPresent(with: PipesClientTypes.PipeTargetStateMachineParameters.read(from:))
+        value.kinesisStreamParameters = try reader["KinesisStreamParameters"].readIfPresent(with: PipesClientTypes.PipeTargetKinesisStreamParameters.read(from:))
+        value.ecsTaskParameters = try reader["EcsTaskParameters"].readIfPresent(with: PipesClientTypes.PipeTargetEcsTaskParameters.read(from:))
+        value.batchJobParameters = try reader["BatchJobParameters"].readIfPresent(with: PipesClientTypes.PipeTargetBatchJobParameters.read(from:))
+        value.sqsQueueParameters = try reader["SqsQueueParameters"].readIfPresent(with: PipesClientTypes.PipeTargetSqsQueueParameters.read(from:))
+        value.httpParameters = try reader["HttpParameters"].readIfPresent(with: PipesClientTypes.PipeTargetHttpParameters.read(from:))
+        value.redshiftDataParameters = try reader["RedshiftDataParameters"].readIfPresent(with: PipesClientTypes.PipeTargetRedshiftDataParameters.read(from:))
+        value.sageMakerPipelineParameters = try reader["SageMakerPipelineParameters"].readIfPresent(with: PipesClientTypes.PipeTargetSageMakerPipelineParameters.read(from:))
+        value.eventBridgeEventBusParameters = try reader["EventBridgeEventBusParameters"].readIfPresent(with: PipesClientTypes.PipeTargetEventBridgeEventBusParameters.read(from:))
+        value.cloudWatchLogsParameters = try reader["CloudWatchLogsParameters"].readIfPresent(with: PipesClientTypes.PipeTargetCloudWatchLogsParameters.read(from:))
+        value.timestreamParameters = try reader["TimestreamParameters"].readIfPresent(with: PipesClientTypes.PipeTargetTimestreamParameters.read(from:))
         return value
     }
 }
 
-extension PipesClientTypes.EcsResourceRequirement {
+extension PipesClientTypes.PipeTargetRedshiftDataParameters {
 
-    static func write(value: PipesClientTypes.EcsResourceRequirement?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetRedshiftDataParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["type"].write(value.type)
-        try writer["value"].write(value.value)
+        try writer["Database"].write(value.database)
+        try writer["DbUser"].write(value.dbUser)
+        try writer["SecretManagerArn"].write(value.secretManagerArn)
+        try writer["Sqls"].writeList(value.sqls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StatementName"].write(value.statementName)
+        try writer["WithEvent"].write(value.withEvent)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsResourceRequirement {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetRedshiftDataParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsResourceRequirement()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["value"].readIfPresent() ?? ""
+        var value = PipesClientTypes.PipeTargetRedshiftDataParameters()
+        value.secretManagerArn = try reader["SecretManagerArn"].readIfPresent()
+        value.database = try reader["Database"].readIfPresent() ?? ""
+        value.dbUser = try reader["DbUser"].readIfPresent()
+        value.statementName = try reader["StatementName"].readIfPresent()
+        value.withEvent = try reader["WithEvent"].readIfPresent() ?? false
+        value.sqls = try reader["Sqls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension PipesClientTypes.EcsEnvironmentFile {
+extension PipesClientTypes.PipeTargetSageMakerPipelineParameters {
 
-    static func write(value: PipesClientTypes.EcsEnvironmentFile?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetSageMakerPipelineParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["type"].write(value.type)
-        try writer["value"].write(value.value)
+        try writer["PipelineParameterList"].writeList(value.pipelineParameterList, memberWritingClosure: PipesClientTypes.SageMakerPipelineParameter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsEnvironmentFile {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetSageMakerPipelineParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsEnvironmentFile()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["value"].readIfPresent() ?? ""
+        var value = PipesClientTypes.PipeTargetSageMakerPipelineParameters()
+        value.pipelineParameterList = try reader["PipelineParameterList"].readListIfPresent(memberReadingClosure: PipesClientTypes.SageMakerPipelineParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension PipesClientTypes.EcsEnvironmentVariable {
+extension PipesClientTypes.PipeTargetSqsQueueParameters {
 
-    static func write(value: PipesClientTypes.EcsEnvironmentVariable?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetSqsQueueParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
+        try writer["MessageDeduplicationId"].write(value.messageDeduplicationId)
+        try writer["MessageGroupId"].write(value.messageGroupId)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.EcsEnvironmentVariable {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetSqsQueueParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.EcsEnvironmentVariable()
-        value.name = try reader["name"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
+        var value = PipesClientTypes.PipeTargetSqsQueueParameters()
+        value.messageGroupId = try reader["MessageGroupId"].readIfPresent()
+        value.messageDeduplicationId = try reader["MessageDeduplicationId"].readIfPresent()
         return value
     }
 }
 
-extension PipesClientTypes.PlacementStrategy {
+extension PipesClientTypes.PipeTargetStateMachineParameters {
 
-    static func write(value: PipesClientTypes.PlacementStrategy?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PipeTargetStateMachineParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["field"].write(value.field)
-        try writer["type"].write(value.type)
+        try writer["InvocationType"].write(value.invocationType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PlacementStrategy {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetStateMachineParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PlacementStrategy()
-        value.type = try reader["type"].readIfPresent()
-        value.field = try reader["field"].readIfPresent()
+        var value = PipesClientTypes.PipeTargetStateMachineParameters()
+        value.invocationType = try reader["InvocationType"].readIfPresent()
+        return value
+    }
+}
+
+extension PipesClientTypes.PipeTargetTimestreamParameters {
+
+    static func write(value: PipesClientTypes.PipeTargetTimestreamParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionMappings"].writeList(value.dimensionMappings, memberWritingClosure: PipesClientTypes.DimensionMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EpochTimeUnit"].write(value.epochTimeUnit)
+        try writer["MultiMeasureMappings"].writeList(value.multiMeasureMappings, memberWritingClosure: PipesClientTypes.MultiMeasureMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SingleMeasureMappings"].writeList(value.singleMeasureMappings, memberWritingClosure: PipesClientTypes.SingleMeasureMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TimeFieldType"].write(value.timeFieldType)
+        try writer["TimeValue"].write(value.timeValue)
+        try writer["TimestampFormat"].write(value.timestampFormat)
+        try writer["VersionValue"].write(value.versionValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetTimestreamParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.PipeTargetTimestreamParameters()
+        value.timeValue = try reader["TimeValue"].readIfPresent() ?? ""
+        value.epochTimeUnit = try reader["EpochTimeUnit"].readIfPresent()
+        value.timeFieldType = try reader["TimeFieldType"].readIfPresent()
+        value.timestampFormat = try reader["TimestampFormat"].readIfPresent()
+        value.versionValue = try reader["VersionValue"].readIfPresent() ?? ""
+        value.dimensionMappings = try reader["DimensionMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.DimensionMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.singleMeasureMappings = try reader["SingleMeasureMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.SingleMeasureMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.multiMeasureMappings = try reader["MultiMeasureMappings"].readListIfPresent(memberReadingClosure: PipesClientTypes.MultiMeasureMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5308,134 +5271,19 @@ extension PipesClientTypes.PlacementConstraint {
     }
 }
 
-extension PipesClientTypes.CapacityProviderStrategyItem {
+extension PipesClientTypes.PlacementStrategy {
 
-    static func write(value: PipesClientTypes.CapacityProviderStrategyItem?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.PlacementStrategy?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["base"].write(value.base)
-        try writer["capacityProvider"].write(value.capacityProvider)
-        try writer["weight"].write(value.weight)
+        try writer["field"].write(value.field)
+        try writer["type"].write(value.type)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.CapacityProviderStrategyItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PlacementStrategy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.CapacityProviderStrategyItem()
-        value.capacityProvider = try reader["capacityProvider"].readIfPresent() ?? ""
-        value.weight = try reader["weight"].readIfPresent() ?? 0
-        value.base = try reader["base"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension PipesClientTypes.NetworkConfiguration {
-
-    static func write(value: PipesClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["awsvpcConfiguration"].write(value.awsvpcConfiguration, with: PipesClientTypes.AwsVpcConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.NetworkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.NetworkConfiguration()
-        value.awsvpcConfiguration = try reader["awsvpcConfiguration"].readIfPresent(with: PipesClientTypes.AwsVpcConfiguration.read(from:))
-        return value
-    }
-}
-
-extension PipesClientTypes.AwsVpcConfiguration {
-
-    static func write(value: PipesClientTypes.AwsVpcConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AssignPublicIp"].write(value.assignPublicIp)
-        try writer["SecurityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.AwsVpcConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.AwsVpcConfiguration()
-        value.subnets = try reader["Subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.securityGroups = try reader["SecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.assignPublicIp = try reader["AssignPublicIp"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetKinesisStreamParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetKinesisStreamParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PartitionKey"].write(value.partitionKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetKinesisStreamParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetKinesisStreamParameters()
-        value.partitionKey = try reader["PartitionKey"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetStateMachineParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetStateMachineParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InvocationType"].write(value.invocationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetStateMachineParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetStateMachineParameters()
-        value.invocationType = try reader["InvocationType"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeTargetLambdaFunctionParameters {
-
-    static func write(value: PipesClientTypes.PipeTargetLambdaFunctionParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InvocationType"].write(value.invocationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeTargetLambdaFunctionParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeTargetLambdaFunctionParameters()
-        value.invocationType = try reader["InvocationType"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeLogConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.PipeLogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.PipeLogConfiguration()
-        value.s3LogDestination = try reader["S3LogDestination"].readIfPresent(with: PipesClientTypes.S3LogDestination.read(from:))
-        value.firehoseLogDestination = try reader["FirehoseLogDestination"].readIfPresent(with: PipesClientTypes.FirehoseLogDestination.read(from:))
-        value.cloudwatchLogsLogDestination = try reader["CloudwatchLogsLogDestination"].readIfPresent(with: PipesClientTypes.CloudwatchLogsLogDestination.read(from:))
-        value.level = try reader["Level"].readIfPresent()
-        value.includeExecutionData = try reader["IncludeExecutionData"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<PipesClientTypes.IncludeExecutionDataOption>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension PipesClientTypes.CloudwatchLogsLogDestination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.CloudwatchLogsLogDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.CloudwatchLogsLogDestination()
-        value.logGroupArn = try reader["LogGroupArn"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.FirehoseLogDestination {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.FirehoseLogDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.FirehoseLogDestination()
-        value.deliveryStreamArn = try reader["DeliveryStreamArn"].readIfPresent()
+        var value = PipesClientTypes.PlacementStrategy()
+        value.type = try reader["type"].readIfPresent()
+        value.field = try reader["field"].readIfPresent()
         return value
     }
 }
@@ -5453,64 +5301,6 @@ extension PipesClientTypes.S3LogDestination {
     }
 }
 
-extension PipesClientTypes.Pipe {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.Pipe {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.Pipe()
-        value.name = try reader["Name"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.desiredState = try reader["DesiredState"].readIfPresent()
-        value.currentState = try reader["CurrentState"].readIfPresent()
-        value.stateReason = try reader["StateReason"].readIfPresent()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.source = try reader["Source"].readIfPresent()
-        value.target = try reader["Target"].readIfPresent()
-        value.enrichment = try reader["Enrichment"].readIfPresent()
-        return value
-    }
-}
-
-extension PipesClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = PipesClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension PipesClientTypes.PipeLogConfigurationParameters {
-
-    static func write(value: PipesClientTypes.PipeLogConfigurationParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CloudwatchLogsLogDestination"].write(value.cloudwatchLogsLogDestination, with: PipesClientTypes.CloudwatchLogsLogDestinationParameters.write(value:to:))
-        try writer["FirehoseLogDestination"].write(value.firehoseLogDestination, with: PipesClientTypes.FirehoseLogDestinationParameters.write(value:to:))
-        try writer["IncludeExecutionData"].writeList(value.includeExecutionData, memberWritingClosure: SmithyReadWrite.WritingClosureBox<PipesClientTypes.IncludeExecutionDataOption>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Level"].write(value.level)
-        try writer["S3LogDestination"].write(value.s3LogDestination, with: PipesClientTypes.S3LogDestinationParameters.write(value:to:))
-    }
-}
-
-extension PipesClientTypes.CloudwatchLogsLogDestinationParameters {
-
-    static func write(value: PipesClientTypes.CloudwatchLogsLogDestinationParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LogGroupArn"].write(value.logGroupArn)
-    }
-}
-
-extension PipesClientTypes.FirehoseLogDestinationParameters {
-
-    static func write(value: PipesClientTypes.FirehoseLogDestinationParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeliveryStreamArn"].write(value.deliveryStreamArn)
-    }
-}
-
 extension PipesClientTypes.S3LogDestinationParameters {
 
     static func write(value: PipesClientTypes.S3LogDestinationParameters?, to writer: SmithyJSON.Writer) throws {
@@ -5522,50 +5312,109 @@ extension PipesClientTypes.S3LogDestinationParameters {
     }
 }
 
-extension PipesClientTypes.UpdatePipeSourceParameters {
+extension PipesClientTypes.SageMakerPipelineParameter {
 
-    static func write(value: PipesClientTypes.UpdatePipeSourceParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.SageMakerPipelineParameter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ActiveMQBrokerParameters"].write(value.activeMQBrokerParameters, with: PipesClientTypes.UpdatePipeSourceActiveMQBrokerParameters.write(value:to:))
-        try writer["DynamoDBStreamParameters"].write(value.dynamoDBStreamParameters, with: PipesClientTypes.UpdatePipeSourceDynamoDBStreamParameters.write(value:to:))
-        try writer["FilterCriteria"].write(value.filterCriteria, with: PipesClientTypes.FilterCriteria.write(value:to:))
-        try writer["KinesisStreamParameters"].write(value.kinesisStreamParameters, with: PipesClientTypes.UpdatePipeSourceKinesisStreamParameters.write(value:to:))
-        try writer["ManagedStreamingKafkaParameters"].write(value.managedStreamingKafkaParameters, with: PipesClientTypes.UpdatePipeSourceManagedStreamingKafkaParameters.write(value:to:))
-        try writer["RabbitMQBrokerParameters"].write(value.rabbitMQBrokerParameters, with: PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters.write(value:to:))
-        try writer["SelfManagedKafkaParameters"].write(value.selfManagedKafkaParameters, with: PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters.write(value:to:))
-        try writer["SqsQueueParameters"].write(value.sqsQueueParameters, with: PipesClientTypes.UpdatePipeSourceSqsQueueParameters.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SageMakerPipelineParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.SageMakerPipelineParameter()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters {
+extension PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials {
 
-    static func write(value: PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
-        try writer["ServerRootCaCertificate"].write(value.serverRootCaCertificate)
-        try writer["Vpc"].write(value.vpc, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc.write(value:to:))
+        switch value {
+            case let .basicauth(basicauth):
+                try writer["BasicAuth"].write(basicauth)
+            case let .clientcertificatetlsauth(clientcertificatetlsauth):
+                try writer["ClientCertificateTlsAuth"].write(clientcertificatetlsauth)
+            case let .saslscram256auth(saslscram256auth):
+                try writer["SaslScram256Auth"].write(saslscram256auth)
+            case let .saslscram512auth(saslscram512auth):
+                try writer["SaslScram512Auth"].write(saslscram512auth)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "BasicAuth":
+                return .basicauth(try reader["BasicAuth"].read())
+            case "SaslScram512Auth":
+                return .saslscram512auth(try reader["SaslScram512Auth"].read())
+            case "SaslScram256Auth":
+                return .saslscram256auth(try reader["SaslScram256Auth"].read())
+            case "ClientCertificateTlsAuth":
+                return .clientcertificatetlsauth(try reader["ClientCertificateTlsAuth"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
-extension PipesClientTypes.UpdatePipeSourceManagedStreamingKafkaParameters {
+extension PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc {
 
-    static func write(value: PipesClientTypes.UpdatePipeSourceManagedStreamingKafkaParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MSKAccessCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+        try writer["SecurityGroup"].writeList(value.securityGroup, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc()
+        value.subnets = try reader["Subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroup = try reader["SecurityGroup"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters {
+extension PipesClientTypes.SingleMeasureMapping {
 
-    static func write(value: PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: PipesClientTypes.SingleMeasureMapping?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
-        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MQBrokerAccessCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+        try writer["MeasureName"].write(value.measureName)
+        try writer["MeasureValue"].write(value.measureValue)
+        try writer["MeasureValueType"].write(value.measureValueType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.SingleMeasureMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.SingleMeasureMapping()
+        value.measureValue = try reader["MeasureValue"].readIfPresent() ?? ""
+        value.measureValueType = try reader["MeasureValueType"].readIfPresent() ?? .sdkUnknown("")
+        value.measureName = try reader["MeasureName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension PipesClientTypes.Tag {
+
+    static func write(value: PipesClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -5575,15 +5424,6 @@ extension PipesClientTypes.UpdatePipeSourceActiveMQBrokerParameters {
         guard let value else { return }
         try writer["BatchSize"].write(value.batchSize)
         try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MQBrokerAccessCredentials.write(value:to:))
-        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
-    }
-}
-
-extension PipesClientTypes.UpdatePipeSourceSqsQueueParameters {
-
-    static func write(value: PipesClientTypes.UpdatePipeSourceSqsQueueParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BatchSize"].write(value.batchSize)
         try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
     }
 }
@@ -5613,6 +5453,73 @@ extension PipesClientTypes.UpdatePipeSourceKinesisStreamParameters {
         try writer["MaximumRetryAttempts"].write(value.maximumRetryAttempts)
         try writer["OnPartialBatchItemFailure"].write(value.onPartialBatchItemFailure)
         try writer["ParallelizationFactor"].write(value.parallelizationFactor)
+    }
+}
+
+extension PipesClientTypes.UpdatePipeSourceManagedStreamingKafkaParameters {
+
+    static func write(value: PipesClientTypes.UpdatePipeSourceManagedStreamingKafkaParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MSKAccessCredentials.write(value:to:))
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+    }
+}
+
+extension PipesClientTypes.UpdatePipeSourceParameters {
+
+    static func write(value: PipesClientTypes.UpdatePipeSourceParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ActiveMQBrokerParameters"].write(value.activeMQBrokerParameters, with: PipesClientTypes.UpdatePipeSourceActiveMQBrokerParameters.write(value:to:))
+        try writer["DynamoDBStreamParameters"].write(value.dynamoDBStreamParameters, with: PipesClientTypes.UpdatePipeSourceDynamoDBStreamParameters.write(value:to:))
+        try writer["FilterCriteria"].write(value.filterCriteria, with: PipesClientTypes.FilterCriteria.write(value:to:))
+        try writer["KinesisStreamParameters"].write(value.kinesisStreamParameters, with: PipesClientTypes.UpdatePipeSourceKinesisStreamParameters.write(value:to:))
+        try writer["ManagedStreamingKafkaParameters"].write(value.managedStreamingKafkaParameters, with: PipesClientTypes.UpdatePipeSourceManagedStreamingKafkaParameters.write(value:to:))
+        try writer["RabbitMQBrokerParameters"].write(value.rabbitMQBrokerParameters, with: PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters.write(value:to:))
+        try writer["SelfManagedKafkaParameters"].write(value.selfManagedKafkaParameters, with: PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters.write(value:to:))
+        try writer["SqsQueueParameters"].write(value.sqsQueueParameters, with: PipesClientTypes.UpdatePipeSourceSqsQueueParameters.write(value:to:))
+    }
+}
+
+extension PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters {
+
+    static func write(value: PipesClientTypes.UpdatePipeSourceRabbitMQBrokerParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.MQBrokerAccessCredentials.write(value:to:))
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+    }
+}
+
+extension PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters {
+
+    static func write(value: PipesClientTypes.UpdatePipeSourceSelfManagedKafkaParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["Credentials"].write(value.credentials, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationCredentials.write(value:to:))
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+        try writer["ServerRootCaCertificate"].write(value.serverRootCaCertificate)
+        try writer["Vpc"].write(value.vpc, with: PipesClientTypes.SelfManagedKafkaAccessConfigurationVpc.write(value:to:))
+    }
+}
+
+extension PipesClientTypes.UpdatePipeSourceSqsQueueParameters {
+
+    static func write(value: PipesClientTypes.UpdatePipeSourceSqsQueueParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BatchSize"].write(value.batchSize)
+        try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
+    }
+}
+
+extension PipesClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> PipesClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = PipesClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
     }
 }
 

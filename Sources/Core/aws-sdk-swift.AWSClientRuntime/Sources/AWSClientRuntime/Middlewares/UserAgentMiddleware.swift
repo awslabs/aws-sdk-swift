@@ -5,14 +5,13 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import class Smithy.Context
 import ClientRuntime
+import class Smithy.Context
 import SmithyHTTPAPI
 
 public struct UserAgentMiddleware<OperationStackInput, OperationStackOutput> {
     public let id: String = "UserAgentHeader"
 
-    private let X_AMZ_USER_AGENT: String = "x-amz-user-agent"
     private let USER_AGENT: String = "User-Agent"
 
     let serviceID: String
@@ -41,7 +40,8 @@ extension UserAgentMiddleware: Interceptor {
             serviceID: serviceID,
             version: version,
             config: UserAgentValuesFromConfig(config: config),
-            context: context.getAttributes()
+            context: context.getAttributes(),
+            headers: context.getRequest().headers
         ).userAgent
         let builder = context.getRequest().toBuilder()
         builder.withHeader(name: USER_AGENT, value: awsUserAgentString)

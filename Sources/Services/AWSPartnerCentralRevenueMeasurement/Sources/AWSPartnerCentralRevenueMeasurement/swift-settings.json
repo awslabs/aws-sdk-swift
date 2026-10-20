@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.partnercentralrevenuemeasurement#PartnerCentralRevenueMeasurement",
+    "modelPath": "codegen/sdk-codegen/aws-models/partnercentral-revenue-measurement.json"
+}

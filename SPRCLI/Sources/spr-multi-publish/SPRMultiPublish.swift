@@ -79,9 +79,11 @@ struct SPRMultiPublish: AsyncParsableCommand, Configurable {
             awsRuntimePackage("aws-sdk-swift.AWSClientRuntime"),
             awsRuntimePackage("aws-sdk-swift.AWSSDKChecksums"),
             awsRuntimePackage("aws-sdk-swift.AWSSDKCommon"),
+            awsRuntimePackage("aws-sdk-swift.AWSSDKDynamic"),
             awsRuntimePackage("aws-sdk-swift.AWSSDKEventStreamsAuth"),
             awsRuntimePackage("aws-sdk-swift.AWSSDKHTTPAuth"),
             awsRuntimePackage("aws-sdk-swift.AWSSDKIdentity"),
+            awsRuntimePackage("aws-sdk-swift.AWSSDKIdentityAPI"),
         ]
     }
 

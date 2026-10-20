@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -96,6 +96,8 @@ extension ChimeSDKMeetingsClientTypes {
     ///
     /// * You can't set content capabilities to SendReceive or Receive unless you also set video capabilities to SendReceive or Receive. If you don't set the video capability to receive, the response will contain an HTTP 400 Bad Request status code. However, you can set your video capability to receive and you set your content capability to not receive.
     ///
+    /// * If meeting features is defined as Video:MaxResolution:None but Content:MaxResolution is defined as something other than None and attendee capabilities are not defined in the API request, then the default attendee video capability is set to Receive and attendee content capability is set to SendReceive. This is because content SendReceive requires video to be at least Receive.
+    ///
     /// * When you change an audio capability from None or Receive to Send or SendReceive , and an attendee unmutes their microphone, audio flows from the attendee to the other meeting participants.
     ///
     /// * When you change a video or content capability from None or Receive to Send or SendReceive , and the attendee turns on their video or content streams, remote attendees can receive those streams, but only after media renegotiation between the client and the Amazon Chime back-end server.
@@ -114,8 +116,7 @@ extension ChimeSDKMeetingsClientTypes {
             audio: ChimeSDKMeetingsClientTypes.MediaCapabilities? = nil,
             content: ChimeSDKMeetingsClientTypes.MediaCapabilities? = nil,
             video: ChimeSDKMeetingsClientTypes.MediaCapabilities? = nil
-        )
-        {
+        ) {
             self.audio = audio
             self.content = content
             self.video = video
@@ -137,6 +138,8 @@ extension ChimeSDKMeetingsClientTypes {
         ///
         /// * You can't set content capabilities to SendReceive or Receive unless you also set video capabilities to SendReceive or Receive. If you don't set the video capability to receive, the response will contain an HTTP 400 Bad Request status code. However, you can set your video capability to receive and you set your content capability to not receive.
         ///
+        /// * If meeting features is defined as Video:MaxResolution:None but Content:MaxResolution is defined as something other than None and attendee capabilities are not defined in the API request, then the default attendee video capability is set to Receive and attendee content capability is set to SendReceive. This is because content SendReceive requires video to be at least Receive.
+        ///
         /// * When you change an audio capability from None or Receive to Send or SendReceive , and if the attendee left their microphone unmuted, audio will flow from the attendee to the other meeting participants.
         ///
         /// * When you change a video or content capability from None or Receive to Send or SendReceive , and if the attendee turned on their video or content streams, remote attendees can receive those streams, but only after media renegotiation between the client and the Amazon Chime back-end server.
@@ -151,8 +154,7 @@ extension ChimeSDKMeetingsClientTypes {
             capabilities: ChimeSDKMeetingsClientTypes.AttendeeCapabilities? = nil,
             externalUserId: Swift.String? = nil,
             joinToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.attendeeId = attendeeId
             self.capabilities = capabilities
             self.externalUserId = externalUserId
@@ -175,8 +177,7 @@ extension ChimeSDKMeetingsClientTypes {
 
         public init(
             maxCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxCount = maxCount
         }
     }
@@ -192,8 +193,7 @@ extension ChimeSDKMeetingsClientTypes {
 
         public init(
             attendeeId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attendeeId = attendeeId
         }
     }
@@ -237,17 +237,16 @@ extension ChimeSDKMeetingsClientTypes {
 
         public init(
             echoReduction: ChimeSDKMeetingsClientTypes.MeetingFeatureStatus? = nil
-        )
-        {
+        ) {
             self.echoReduction = echoReduction
         }
     }
 }
 
 /// The input parameters don't match the service's restrictions.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -259,16 +258,15 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -276,9 +274,9 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// The client is permanently forbidden from making the request.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -290,16 +288,15 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -307,9 +304,9 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
 }
 
 /// The request exceeds the resource limit.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -321,16 +318,15 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -338,9 +334,9 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
 }
 
 /// One or more of the resources in the request does not exist in the system.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request ID associated with the call responsible for the exception.
@@ -352,16 +348,15 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -369,9 +364,9 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// The service encountered an unexpected error.
-public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the failed request.
@@ -383,16 +378,15 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -400,9 +394,9 @@ public struct ServiceFailureException: ClientRuntime.ModeledError, AWSClientRunt
 }
 
 /// The service is currently unavailable.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -416,17 +410,16 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil,
         retryAfterSeconds: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -435,9 +428,9 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
 }
 
 /// The number of customer requests exceeds the request rate limit.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the request that exceeded the throttling limit.
@@ -449,16 +442,15 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -466,9 +458,9 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// The user isn't authorized to request a resource.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -480,16 +472,15 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -497,9 +488,9 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
 }
 
 /// The request was well-formed but was unable to be followed due to semantic errors.
-public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The request id associated with the call responsible for the exception.
@@ -511,16 +502,15 @@ public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -540,8 +530,7 @@ extension ChimeSDKMeetingsClientTypes {
         public init(
             capabilities: ChimeSDKMeetingsClientTypes.AttendeeCapabilities? = nil,
             externalUserId: Swift.String? = nil
-        )
-        {
+        ) {
             self.capabilities = capabilities
             self.externalUserId = externalUserId
         }
@@ -564,8 +553,7 @@ public struct BatchCreateAttendeeInput: Swift.Sendable {
     public init(
         attendees: [ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem]? = nil,
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attendees = attendees
         self.meetingId = meetingId
     }
@@ -586,8 +574,7 @@ extension ChimeSDKMeetingsClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             externalUserId: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.externalUserId = externalUserId
@@ -609,17 +596,16 @@ public struct BatchCreateAttendeeOutput: Swift.Sendable {
     public init(
         attendees: [ChimeSDKMeetingsClientTypes.Attendee]? = nil,
         errors: [ChimeSDKMeetingsClientTypes.CreateAttendeeError]? = nil
-    )
-    {
+    ) {
         self.attendees = attendees
         self.errors = errors
     }
 }
 
 /// Multiple instances of the same request have been made simultaneously.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the request involved in the conflict.
@@ -631,16 +617,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -662,8 +647,7 @@ public struct BatchUpdateAttendeeCapabilitiesExceptInput: Swift.Sendable {
         capabilities: ChimeSDKMeetingsClientTypes.AttendeeCapabilities? = nil,
         excludedAttendeeIds: [ChimeSDKMeetingsClientTypes.AttendeeIdItem]? = nil,
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.capabilities = capabilities
         self.excludedAttendeeIds = excludedAttendeeIds
         self.meetingId = meetingId
@@ -678,6 +662,8 @@ public struct CreateAttendeeInput: Swift.Sendable {
     /// * If you specify MeetingFeatures:Content:MaxResolution:None when you create a meeting, all API requests that include SendReceive, Send, or Receive for AttendeeCapabilities:Content will be rejected with ValidationError 400.
     ///
     /// * You can't set content capabilities to SendReceive or Receive unless you also set video capabilities to SendReceive or Receive. If you don't set the video capability to receive, the response will contain an HTTP 400 Bad Request status code. However, you can set your video capability to receive and you set your content capability to not receive.
+    ///
+    /// * If meeting features is defined as Video:MaxResolution:None but Content:MaxResolution is defined as something other than None and attendee capabilities are not defined in the API request, then the default attendee video capability is set to Receive and attendee content capability is set to SendReceive. This is because content SendReceive requires video to be at least Receive.
     ///
     /// * When you change an audio capability from None or Receive to Send or SendReceive , and if the attendee left their microphone unmuted, audio will flow from the attendee to the other meeting participants.
     ///
@@ -694,8 +680,7 @@ public struct CreateAttendeeInput: Swift.Sendable {
         capabilities: ChimeSDKMeetingsClientTypes.AttendeeCapabilities? = nil,
         externalUserId: Swift.String? = nil,
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.capabilities = capabilities
         self.externalUserId = externalUserId
         self.meetingId = meetingId
@@ -713,9 +698,37 @@ public struct CreateAttendeeOutput: Swift.Sendable {
 
     public init(
         attendee: ChimeSDKMeetingsClientTypes.Attendee? = nil
-    )
-    {
+    ) {
         self.attendee = attendee
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes {
+
+    public enum MediaPlacementNetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualStack
+        case ipv4Only
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MediaPlacementNetworkType] {
+            return [
+                .dualStack,
+                .ipv4Only
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualStack: return "DualStack"
+            case .ipv4Only: return "Ipv4Only"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -760,8 +773,7 @@ extension ChimeSDKMeetingsClientTypes {
 
         public init(
             maxResolution: ChimeSDKMeetingsClientTypes.ContentResolution? = nil
-        )
-        {
+        ) {
             self.maxResolution = maxResolution
         }
     }
@@ -808,8 +820,7 @@ extension ChimeSDKMeetingsClientTypes {
 
         public init(
             maxResolution: ChimeSDKMeetingsClientTypes.VideoResolution? = nil
-        )
-        {
+        ) {
             self.maxResolution = maxResolution
         }
     }
@@ -833,8 +844,7 @@ extension ChimeSDKMeetingsClientTypes {
             audio: ChimeSDKMeetingsClientTypes.AudioFeatures? = nil,
             content: ChimeSDKMeetingsClientTypes.ContentFeatures? = nil,
             video: ChimeSDKMeetingsClientTypes.VideoFeatures? = nil
-        )
-        {
+        ) {
             self.attendee = attendee
             self.audio = audio
             self.content = content
@@ -858,8 +868,7 @@ extension ChimeSDKMeetingsClientTypes {
             lambdaFunctionArn: Swift.String? = nil,
             snsTopicArn: Swift.String? = nil,
             sqsQueueArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.lambdaFunctionArn = lambdaFunctionArn
             self.snsTopicArn = snsTopicArn
             self.sqsQueueArn = sqsQueueArn
@@ -886,8 +895,7 @@ extension ChimeSDKMeetingsClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -901,6 +909,8 @@ public struct CreateMeetingInput: Swift.Sendable {
     /// The external meeting ID. Pattern: [-_&@+=,(){}\[\]\/«».:|'"#a-zA-Z0-9À-ÿ\s]* Values that begin with aws: are reserved. You can't configure a value that uses this prefix. Case insensitive.
     /// This member is required.
     public var externalMeetingId: Swift.String?
+    /// The type of network for the media placement. Either IPv4 only or dual-stack (IPv4 and IPv6).
+    public var mediaPlacementNetworkType: ChimeSDKMeetingsClientTypes.MediaPlacementNetworkType?
     /// The Region in which to create the meeting. Available values: af-south-1, ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ca-central-1, eu-central-1, eu-north-1, eu-south-1, eu-west-1, eu-west-2, eu-west-3, sa-east-1, us-east-1, us-east-2, us-west-1, us-west-2. Available values in Amazon Web Services GovCloud (US) Regions: us-gov-east-1, us-gov-west-1.
     /// This member is required.
     public var mediaRegion: Swift.String?
@@ -931,6 +941,7 @@ public struct CreateMeetingInput: Swift.Sendable {
     public init(
         clientRequestToken: Swift.String? = nil,
         externalMeetingId: Swift.String? = nil,
+        mediaPlacementNetworkType: ChimeSDKMeetingsClientTypes.MediaPlacementNetworkType? = nil,
         mediaRegion: Swift.String? = nil,
         meetingFeatures: ChimeSDKMeetingsClientTypes.MeetingFeaturesConfiguration? = nil,
         meetingHostId: Swift.String? = nil,
@@ -938,10 +949,10 @@ public struct CreateMeetingInput: Swift.Sendable {
         primaryMeetingId: Swift.String? = nil,
         tags: [ChimeSDKMeetingsClientTypes.Tag]? = nil,
         tenantIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.externalMeetingId = externalMeetingId
+        self.mediaPlacementNetworkType = mediaPlacementNetworkType
         self.mediaRegion = mediaRegion
         self.meetingFeatures = meetingFeatures
         self.meetingHostId = meetingHostId
@@ -954,7 +965,7 @@ public struct CreateMeetingInput: Swift.Sendable {
 
 extension CreateMeetingInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateMeetingInput(mediaRegion: \(Swift.String(describing: mediaRegion)), meetingFeatures: \(Swift.String(describing: meetingFeatures)), notificationsConfiguration: \(Swift.String(describing: notificationsConfiguration)), primaryMeetingId: \(Swift.String(describing: primaryMeetingId)), tags: \(Swift.String(describing: tags)), tenantIds: \(Swift.String(describing: tenantIds)), clientRequestToken: \"CONTENT_REDACTED\", externalMeetingId: \"CONTENT_REDACTED\", meetingHostId: \"CONTENT_REDACTED\")"}
+        "CreateMeetingInput(mediaPlacementNetworkType: \(Swift.String(describing: mediaPlacementNetworkType)), mediaRegion: \(Swift.String(describing: mediaRegion)), meetingFeatures: \(Swift.String(describing: meetingFeatures)), notificationsConfiguration: \(Swift.String(describing: notificationsConfiguration)), primaryMeetingId: \(Swift.String(describing: primaryMeetingId)), tags: \(Swift.String(describing: tags)), tenantIds: \(Swift.String(describing: tenantIds)), clientRequestToken: \"CONTENT_REDACTED\", externalMeetingId: \"CONTENT_REDACTED\", meetingHostId: \"CONTENT_REDACTED\")"}
 }
 
 extension ChimeSDKMeetingsClientTypes {
@@ -987,8 +998,7 @@ extension ChimeSDKMeetingsClientTypes {
             screenViewingUrl: Swift.String? = nil,
             signalingUrl: Swift.String? = nil,
             turnControlUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.audioFallbackUrl = audioFallbackUrl
             self.audioHostUrl = audioHostUrl
             self.eventIngestionUrl = eventIngestionUrl
@@ -1034,8 +1044,7 @@ extension ChimeSDKMeetingsClientTypes {
             meetingId: Swift.String? = nil,
             primaryMeetingId: Swift.String? = nil,
             tenantIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.externalMeetingId = externalMeetingId
             self.mediaPlacement = mediaPlacement
             self.mediaRegion = mediaRegion
@@ -1060,8 +1069,7 @@ public struct CreateMeetingOutput: Swift.Sendable {
 
     public init(
         meeting: ChimeSDKMeetingsClientTypes.Meeting? = nil
-    )
-    {
+    ) {
         self.meeting = meeting
     }
 }
@@ -1076,6 +1084,8 @@ public struct CreateMeetingWithAttendeesInput: Swift.Sendable {
     /// The external meeting ID. Pattern: [-_&@+=,(){}\[\]\/«».:|'"#a-zA-Z0-9À-ÿ\s]* Values that begin with aws: are reserved. You can't configure a value that uses this prefix. Case insensitive.
     /// This member is required.
     public var externalMeetingId: Swift.String?
+    /// The type of network for the media placement. Either IPv4 only or dual-stack (IPv4 and IPv6).
+    public var mediaPlacementNetworkType: ChimeSDKMeetingsClientTypes.MediaPlacementNetworkType?
     /// The Region in which to create the meeting. Available values: af-south-1, ap-northeast-1, ap-northeast-2, ap-south-1, ap-southeast-1, ap-southeast-2, ca-central-1, eu-central-1, eu-north-1, eu-south-1, eu-west-1, eu-west-2, eu-west-3, sa-east-1, us-east-1, us-east-2, us-west-1, us-west-2. Available values in Amazon Web Services GovCloud (US) Regions: us-gov-east-1, us-gov-west-1.
     /// This member is required.
     public var mediaRegion: Swift.String?
@@ -1096,6 +1106,7 @@ public struct CreateMeetingWithAttendeesInput: Swift.Sendable {
         attendees: [ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem]? = nil,
         clientRequestToken: Swift.String? = nil,
         externalMeetingId: Swift.String? = nil,
+        mediaPlacementNetworkType: ChimeSDKMeetingsClientTypes.MediaPlacementNetworkType? = nil,
         mediaRegion: Swift.String? = nil,
         meetingFeatures: ChimeSDKMeetingsClientTypes.MeetingFeaturesConfiguration? = nil,
         meetingHostId: Swift.String? = nil,
@@ -1103,11 +1114,11 @@ public struct CreateMeetingWithAttendeesInput: Swift.Sendable {
         primaryMeetingId: Swift.String? = nil,
         tags: [ChimeSDKMeetingsClientTypes.Tag]? = nil,
         tenantIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.attendees = attendees
         self.clientRequestToken = clientRequestToken
         self.externalMeetingId = externalMeetingId
+        self.mediaPlacementNetworkType = mediaPlacementNetworkType
         self.mediaRegion = mediaRegion
         self.meetingFeatures = meetingFeatures
         self.meetingHostId = meetingHostId
@@ -1120,7 +1131,7 @@ public struct CreateMeetingWithAttendeesInput: Swift.Sendable {
 
 extension CreateMeetingWithAttendeesInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateMeetingWithAttendeesInput(attendees: \(Swift.String(describing: attendees)), mediaRegion: \(Swift.String(describing: mediaRegion)), meetingFeatures: \(Swift.String(describing: meetingFeatures)), notificationsConfiguration: \(Swift.String(describing: notificationsConfiguration)), primaryMeetingId: \(Swift.String(describing: primaryMeetingId)), tags: \(Swift.String(describing: tags)), tenantIds: \(Swift.String(describing: tenantIds)), clientRequestToken: \"CONTENT_REDACTED\", externalMeetingId: \"CONTENT_REDACTED\", meetingHostId: \"CONTENT_REDACTED\")"}
+        "CreateMeetingWithAttendeesInput(attendees: \(Swift.String(describing: attendees)), mediaPlacementNetworkType: \(Swift.String(describing: mediaPlacementNetworkType)), mediaRegion: \(Swift.String(describing: mediaRegion)), meetingFeatures: \(Swift.String(describing: meetingFeatures)), notificationsConfiguration: \(Swift.String(describing: notificationsConfiguration)), primaryMeetingId: \(Swift.String(describing: primaryMeetingId)), tags: \(Swift.String(describing: tags)), tenantIds: \(Swift.String(describing: tenantIds)), clientRequestToken: \"CONTENT_REDACTED\", externalMeetingId: \"CONTENT_REDACTED\", meetingHostId: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateMeetingWithAttendeesOutput: Swift.Sendable {
@@ -1135,8 +1146,7 @@ public struct CreateMeetingWithAttendeesOutput: Swift.Sendable {
         attendees: [ChimeSDKMeetingsClientTypes.Attendee]? = nil,
         errors: [ChimeSDKMeetingsClientTypes.CreateAttendeeError]? = nil,
         meeting: ChimeSDKMeetingsClientTypes.Meeting? = nil
-    )
-    {
+    ) {
         self.attendees = attendees
         self.errors = errors
         self.meeting = meeting
@@ -1154,8 +1164,7 @@ public struct DeleteAttendeeInput: Swift.Sendable {
     public init(
         attendeeId: Swift.String? = nil,
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attendeeId = attendeeId
         self.meetingId = meetingId
     }
@@ -1168,8 +1177,7 @@ public struct DeleteMeetingInput: Swift.Sendable {
 
     public init(
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.meetingId = meetingId
     }
 }
@@ -1185,8 +1193,7 @@ public struct GetAttendeeInput: Swift.Sendable {
     public init(
         attendeeId: Swift.String? = nil,
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attendeeId = attendeeId
         self.meetingId = meetingId
     }
@@ -1198,8 +1205,7 @@ public struct GetAttendeeOutput: Swift.Sendable {
 
     public init(
         attendee: ChimeSDKMeetingsClientTypes.Attendee? = nil
-    )
-    {
+    ) {
         self.attendee = attendee
     }
 }
@@ -1211,8 +1217,7 @@ public struct GetMeetingInput: Swift.Sendable {
 
     public init(
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.meetingId = meetingId
     }
 }
@@ -1223,8 +1228,7 @@ public struct GetMeetingOutput: Swift.Sendable {
 
     public init(
         meeting: ChimeSDKMeetingsClientTypes.Meeting? = nil
-    )
-    {
+    ) {
         self.meeting = meeting
     }
 }
@@ -1242,8 +1246,7 @@ public struct ListAttendeesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         meetingId: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.meetingId = meetingId
         self.nextToken = nextToken
@@ -1259,17 +1262,16 @@ public struct ListAttendeesOutput: Swift.Sendable {
     public init(
         attendees: [ChimeSDKMeetingsClientTypes.Attendee]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.attendees = attendees
         self.nextToken = nextToken
     }
 }
 
 /// The resource that you want to tag couldn't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource that couldn't be found.
@@ -1283,17 +1285,16 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1308,8 +1309,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
     }
 }
@@ -1320,8 +1320,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [ChimeSDKMeetingsClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1519,8 +1518,7 @@ extension ChimeSDKMeetingsClientTypes {
             specialty: ChimeSDKMeetingsClientTypes.TranscribeMedicalSpecialty? = nil,
             type: ChimeSDKMeetingsClientTypes.TranscribeMedicalType? = nil,
             vocabularyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentIdentificationType = contentIdentificationType
             self.languageCode = languageCode
             self.region = region
@@ -1828,8 +1826,7 @@ extension ChimeSDKMeetingsClientTypes {
             vocabularyFilterNames: Swift.String? = nil,
             vocabularyName: Swift.String? = nil,
             vocabularyNames: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentIdentificationType = contentIdentificationType
             self.contentRedactionType = contentRedactionType
             self.enablePartialResultsStabilization = enablePartialResultsStabilization
@@ -1862,8 +1859,7 @@ extension ChimeSDKMeetingsClientTypes {
         public init(
             engineTranscribeMedicalSettings: ChimeSDKMeetingsClientTypes.EngineTranscribeMedicalSettings? = nil,
             engineTranscribeSettings: ChimeSDKMeetingsClientTypes.EngineTranscribeSettings? = nil
-        )
-        {
+        ) {
             self.engineTranscribeMedicalSettings = engineTranscribeMedicalSettings
             self.engineTranscribeSettings = engineTranscribeSettings
         }
@@ -1881,8 +1877,7 @@ public struct StartMeetingTranscriptionInput: Swift.Sendable {
     public init(
         meetingId: Swift.String? = nil,
         transcriptionConfiguration: ChimeSDKMeetingsClientTypes.TranscriptionConfiguration? = nil
-    )
-    {
+    ) {
         self.meetingId = meetingId
         self.transcriptionConfiguration = transcriptionConfiguration
     }
@@ -1895,16 +1890,15 @@ public struct StopMeetingTranscriptionInput: Swift.Sendable {
 
     public init(
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.meetingId = meetingId
     }
 }
 
 /// Too many tags were added to the specified resource.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         /// The ID of the request that contains too many tags.
@@ -1918,17 +1912,16 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         requestId: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.requestId = requestId
@@ -1947,8 +1940,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [ChimeSDKMeetingsClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -1970,8 +1962,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -1997,8 +1988,7 @@ public struct UpdateAttendeeCapabilitiesInput: Swift.Sendable {
         attendeeId: Swift.String? = nil,
         capabilities: ChimeSDKMeetingsClientTypes.AttendeeCapabilities? = nil,
         meetingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.attendeeId = attendeeId
         self.capabilities = capabilities
         self.meetingId = meetingId
@@ -2011,8 +2001,7 @@ public struct UpdateAttendeeCapabilitiesOutput: Swift.Sendable {
 
     public init(
         attendee: ChimeSDKMeetingsClientTypes.Attendee? = nil
-    )
-    {
+    ) {
         self.attendee = attendee
     }
 }
@@ -2296,6 +2285,7 @@ extension CreateMeetingInput {
         guard let value else { return }
         try writer["ClientRequestToken"].write(value.clientRequestToken)
         try writer["ExternalMeetingId"].write(value.externalMeetingId)
+        try writer["MediaPlacementNetworkType"].write(value.mediaPlacementNetworkType)
         try writer["MediaRegion"].write(value.mediaRegion)
         try writer["MeetingFeatures"].write(value.meetingFeatures, with: ChimeSDKMeetingsClientTypes.MeetingFeaturesConfiguration.write(value:to:))
         try writer["MeetingHostId"].write(value.meetingHostId)
@@ -2313,6 +2303,7 @@ extension CreateMeetingWithAttendeesInput {
         try writer["Attendees"].writeList(value.attendees, memberWritingClosure: ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ClientRequestToken"].write(value.clientRequestToken)
         try writer["ExternalMeetingId"].write(value.externalMeetingId)
+        try writer["MediaPlacementNetworkType"].write(value.mediaPlacementNetworkType)
         try writer["MediaRegion"].write(value.mediaRegion)
         try writer["MeetingFeatures"].write(value.meetingFeatures, with: ChimeSDKMeetingsClientTypes.MeetingFeaturesConfiguration.write(value:to:))
         try writer["MeetingHostId"].write(value.meetingHostId)
@@ -2523,7 +2514,7 @@ enum BatchCreateAttendeeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2545,7 +2536,7 @@ enum BatchUpdateAttendeeCapabilitiesExceptOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2566,7 +2557,7 @@ enum CreateAttendeeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2588,7 +2579,7 @@ enum CreateMeetingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2609,7 +2600,7 @@ enum CreateMeetingWithAttendeesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2630,7 +2621,7 @@ enum DeleteAttendeeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2650,7 +2641,7 @@ enum DeleteMeetingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2670,7 +2661,7 @@ enum GetAttendeeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2690,7 +2681,7 @@ enum GetMeetingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2710,7 +2701,7 @@ enum ListAttendeesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2730,7 +2721,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2751,7 +2742,7 @@ enum StartMeetingTranscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2773,7 +2764,7 @@ enum StopMeetingTranscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2794,7 +2785,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2816,7 +2807,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2837,7 +2828,7 @@ enum UpdateAttendeeCapabilitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2853,9 +2844,84 @@ enum UpdateAttendeeCapabilitiesOutputError {
     }
 }
 
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ForbiddenException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
+        let reader = baseError.errorBodyReader
+        var value = ForbiddenException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension LimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = LimitExceededException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = NotFoundException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceFailureException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceFailureException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceFailureException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ServiceUnavailableException()
@@ -2872,84 +2938,9 @@ extension ServiceUnavailableException {
     }
 }
 
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceFailureException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceFailureException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceFailureException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ForbiddenException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
-        let reader = baseError.errorBodyReader
-        var value = ForbiddenException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension NotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = NotFoundException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension LimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = LimitExceededException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -2962,24 +2953,9 @@ extension ThrottlingException {
     }
 }
 
-extension UnprocessableEntityException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
-        let reader = baseError.errorBodyReader
-        var value = UnprocessableEntityException()
-        value.properties.code = try reader["Code"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.requestId = try reader["RequestId"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -2992,9 +2968,24 @@ extension UnauthorizedException {
     }
 }
 
+extension UnprocessableEntityException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
+        let reader = baseError.errorBodyReader
+        var value = UnprocessableEntityException()
+        value.properties.code = try reader["Code"].readIfPresent()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.requestId = try reader["RequestId"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3009,7 +3000,7 @@ extension ConflictException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3025,7 +3016,7 @@ extension ResourceNotFoundException {
 
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.code = try reader["Code"].readIfPresent()
@@ -3071,6 +3062,59 @@ extension ChimeSDKMeetingsClientTypes.AttendeeCapabilities {
     }
 }
 
+extension ChimeSDKMeetingsClientTypes.AttendeeFeatures {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.AttendeeFeatures?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxCount"].write(value.maxCount)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.AttendeeFeatures {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMeetingsClientTypes.AttendeeFeatures()
+        value.maxCount = try reader["MaxCount"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.AttendeeIdItem {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.AttendeeIdItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttendeeId"].write(value.attendeeId)
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.AudioFeatures {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.AudioFeatures?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EchoReduction"].write(value.echoReduction)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.AudioFeatures {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMeetingsClientTypes.AudioFeatures()
+        value.echoReduction = try reader["EchoReduction"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.ContentFeatures {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.ContentFeatures?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxResolution"].write(value.maxResolution)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.ContentFeatures {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMeetingsClientTypes.ContentFeatures()
+        value.maxResolution = try reader["MaxResolution"].readIfPresent()
+        return value
+    }
+}
+
 extension ChimeSDKMeetingsClientTypes.CreateAttendeeError {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.CreateAttendeeError {
@@ -3079,6 +3123,68 @@ extension ChimeSDKMeetingsClientTypes.CreateAttendeeError {
         value.externalUserId = try reader["ExternalUserId"].readIfPresent()
         value.errorCode = try reader["ErrorCode"].readIfPresent()
         value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Capabilities"].write(value.capabilities, with: ChimeSDKMeetingsClientTypes.AttendeeCapabilities.write(value:to:))
+        try writer["ExternalUserId"].write(value.externalUserId)
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.EngineTranscribeMedicalSettings {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.EngineTranscribeMedicalSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
+        try writer["LanguageCode"].write(value.languageCode)
+        try writer["Region"].write(value.region)
+        try writer["Specialty"].write(value.specialty)
+        try writer["Type"].write(value.type)
+        try writer["VocabularyName"].write(value.vocabularyName)
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.EngineTranscribeSettings {
+
+    static func write(value: ChimeSDKMeetingsClientTypes.EngineTranscribeSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
+        try writer["ContentRedactionType"].write(value.contentRedactionType)
+        try writer["EnablePartialResultsStabilization"].write(value.enablePartialResultsStabilization)
+        try writer["IdentifyLanguage"].write(value.identifyLanguage)
+        try writer["LanguageCode"].write(value.languageCode)
+        try writer["LanguageModelName"].write(value.languageModelName)
+        try writer["LanguageOptions"].write(value.languageOptions)
+        try writer["PartialResultsStability"].write(value.partialResultsStability)
+        try writer["PiiEntityTypes"].write(value.piiEntityTypes)
+        try writer["PreferredLanguage"].write(value.preferredLanguage)
+        try writer["Region"].write(value.region)
+        try writer["VocabularyFilterMethod"].write(value.vocabularyFilterMethod)
+        try writer["VocabularyFilterName"].write(value.vocabularyFilterName)
+        try writer["VocabularyFilterNames"].write(value.vocabularyFilterNames)
+        try writer["VocabularyName"].write(value.vocabularyName)
+        try writer["VocabularyNames"].write(value.vocabularyNames)
+    }
+}
+
+extension ChimeSDKMeetingsClientTypes.MediaPlacement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.MediaPlacement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMeetingsClientTypes.MediaPlacement()
+        value.audioHostUrl = try reader["AudioHostUrl"].readIfPresent()
+        value.audioFallbackUrl = try reader["AudioFallbackUrl"].readIfPresent()
+        value.signalingUrl = try reader["SignalingUrl"].readIfPresent()
+        value.turnControlUrl = try reader["TurnControlUrl"].readIfPresent()
+        value.screenDataUrl = try reader["ScreenDataUrl"].readIfPresent()
+        value.screenViewingUrl = try reader["ScreenViewingUrl"].readIfPresent()
+        value.screenSharingUrl = try reader["ScreenSharingUrl"].readIfPresent()
+        value.eventIngestionUrl = try reader["EventIngestionUrl"].readIfPresent()
         return value
     }
 }
@@ -3122,80 +3228,13 @@ extension ChimeSDKMeetingsClientTypes.MeetingFeaturesConfiguration {
     }
 }
 
-extension ChimeSDKMeetingsClientTypes.AttendeeFeatures {
+extension ChimeSDKMeetingsClientTypes.NotificationsConfiguration {
 
-    static func write(value: ChimeSDKMeetingsClientTypes.AttendeeFeatures?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMeetingsClientTypes.NotificationsConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["MaxCount"].write(value.maxCount)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.AttendeeFeatures {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMeetingsClientTypes.AttendeeFeatures()
-        value.maxCount = try reader["MaxCount"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMeetingsClientTypes.ContentFeatures {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.ContentFeatures?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxResolution"].write(value.maxResolution)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.ContentFeatures {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMeetingsClientTypes.ContentFeatures()
-        value.maxResolution = try reader["MaxResolution"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMeetingsClientTypes.VideoFeatures {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.VideoFeatures?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxResolution"].write(value.maxResolution)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.VideoFeatures {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMeetingsClientTypes.VideoFeatures()
-        value.maxResolution = try reader["MaxResolution"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMeetingsClientTypes.AudioFeatures {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.AudioFeatures?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EchoReduction"].write(value.echoReduction)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.AudioFeatures {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMeetingsClientTypes.AudioFeatures()
-        value.echoReduction = try reader["EchoReduction"].readIfPresent()
-        return value
-    }
-}
-
-extension ChimeSDKMeetingsClientTypes.MediaPlacement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.MediaPlacement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ChimeSDKMeetingsClientTypes.MediaPlacement()
-        value.audioHostUrl = try reader["AudioHostUrl"].readIfPresent()
-        value.audioFallbackUrl = try reader["AudioFallbackUrl"].readIfPresent()
-        value.signalingUrl = try reader["SignalingUrl"].readIfPresent()
-        value.turnControlUrl = try reader["TurnControlUrl"].readIfPresent()
-        value.screenDataUrl = try reader["ScreenDataUrl"].readIfPresent()
-        value.screenViewingUrl = try reader["ScreenViewingUrl"].readIfPresent()
-        value.screenSharingUrl = try reader["ScreenSharingUrl"].readIfPresent()
-        value.eventIngestionUrl = try reader["EventIngestionUrl"].readIfPresent()
-        return value
+        try writer["LambdaFunctionArn"].write(value.lambdaFunctionArn)
+        try writer["SnsTopicArn"].write(value.snsTopicArn)
+        try writer["SqsQueueArn"].write(value.sqsQueueArn)
     }
 }
 
@@ -3216,33 +3255,6 @@ extension ChimeSDKMeetingsClientTypes.Tag {
     }
 }
 
-extension ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.CreateAttendeeRequestItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Capabilities"].write(value.capabilities, with: ChimeSDKMeetingsClientTypes.AttendeeCapabilities.write(value:to:))
-        try writer["ExternalUserId"].write(value.externalUserId)
-    }
-}
-
-extension ChimeSDKMeetingsClientTypes.AttendeeIdItem {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.AttendeeIdItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AttendeeId"].write(value.attendeeId)
-    }
-}
-
-extension ChimeSDKMeetingsClientTypes.NotificationsConfiguration {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.NotificationsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LambdaFunctionArn"].write(value.lambdaFunctionArn)
-        try writer["SnsTopicArn"].write(value.snsTopicArn)
-        try writer["SqsQueueArn"].write(value.sqsQueueArn)
-    }
-}
-
 extension ChimeSDKMeetingsClientTypes.TranscriptionConfiguration {
 
     static func write(value: ChimeSDKMeetingsClientTypes.TranscriptionConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -3252,39 +3264,18 @@ extension ChimeSDKMeetingsClientTypes.TranscriptionConfiguration {
     }
 }
 
-extension ChimeSDKMeetingsClientTypes.EngineTranscribeMedicalSettings {
+extension ChimeSDKMeetingsClientTypes.VideoFeatures {
 
-    static func write(value: ChimeSDKMeetingsClientTypes.EngineTranscribeMedicalSettings?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ChimeSDKMeetingsClientTypes.VideoFeatures?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["Region"].write(value.region)
-        try writer["Specialty"].write(value.specialty)
-        try writer["Type"].write(value.type)
-        try writer["VocabularyName"].write(value.vocabularyName)
+        try writer["MaxResolution"].write(value.maxResolution)
     }
-}
 
-extension ChimeSDKMeetingsClientTypes.EngineTranscribeSettings {
-
-    static func write(value: ChimeSDKMeetingsClientTypes.EngineTranscribeSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ContentIdentificationType"].write(value.contentIdentificationType)
-        try writer["ContentRedactionType"].write(value.contentRedactionType)
-        try writer["EnablePartialResultsStabilization"].write(value.enablePartialResultsStabilization)
-        try writer["IdentifyLanguage"].write(value.identifyLanguage)
-        try writer["LanguageCode"].write(value.languageCode)
-        try writer["LanguageModelName"].write(value.languageModelName)
-        try writer["LanguageOptions"].write(value.languageOptions)
-        try writer["PartialResultsStability"].write(value.partialResultsStability)
-        try writer["PiiEntityTypes"].write(value.piiEntityTypes)
-        try writer["PreferredLanguage"].write(value.preferredLanguage)
-        try writer["Region"].write(value.region)
-        try writer["VocabularyFilterMethod"].write(value.vocabularyFilterMethod)
-        try writer["VocabularyFilterName"].write(value.vocabularyFilterName)
-        try writer["VocabularyFilterNames"].write(value.vocabularyFilterNames)
-        try writer["VocabularyName"].write(value.vocabularyName)
-        try writer["VocabularyNames"].write(value.vocabularyNames)
+    static func read(from reader: SmithyJSON.Reader) throws -> ChimeSDKMeetingsClientTypes.VideoFeatures {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ChimeSDKMeetingsClientTypes.VideoFeatures()
+        value.maxResolution = try reader["MaxResolution"].readIfPresent()
+        return value
     }
 }
 

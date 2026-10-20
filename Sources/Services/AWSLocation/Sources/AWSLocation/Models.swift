@@ -25,15 +25,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// The request was denied because of insufficient access or permissions. Check with an administrator to verify your permissions.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -43,15 +45,35 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Unique identifying information for an Android app. Consists of a package name and a 20 byte SHA-1 certificate fingerprint.
+    public struct AndroidApp: Swift.Sendable {
+        /// 20 byte SHA-1 certificate fingerprint associated with the Android app signing certificate. Example: BB:0D:AC:74:D3:21:E1:43:67:71:9B:62:91:AF:A1:66:6E:44:5D:75
+        /// This member is required.
+        public var certificateFingerprint: Swift.String?
+        /// Unique package name identifier for an Android app. Example: com.mydomain.appname
+        /// This member is required.
+        public var `package`: Swift.String?
+
+        public init(
+            certificateFingerprint: Swift.String? = nil,
+            `package`: Swift.String? = nil
+        ) {
+            self.certificateFingerprint = certificateFingerprint
+            self.`package` = `package`
+        }
     }
 }
 
@@ -95,17 +117,16 @@ extension LocationClientTypes {
 
         public init(
             keyStatus: LocationClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.keyStatus = keyStatus
         }
     }
 }
 
 /// The request was unsuccessful because of a conflict.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -115,22 +136,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request has failed to process because of an unknown server error, exception, or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -140,22 +160,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The operation was denied because the request would exceed the maximum [quota](https://docs.aws.amazon.com/location/latest/developerguide/location-quotas.html) set for Amazon Location Service.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The operation was denied because the request would exceed the maximum [quota](https://docs.aws.amazon.com/location/previous/developerguide/location-quotas.html) set for Amazon Location Service.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message with the reason for the service quota exceeded exception error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -166,22 +185,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied because of request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -191,14 +209,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -217,8 +234,7 @@ extension LocationClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -236,6 +252,8 @@ extension LocationClientTypes {
         case missing
         /// The input is invalid but no more specific reason is applicable.
         case other
+        /// No such field is supported.
+        case unknownfield
         /// No such operation is supported.
         case unknownoperation
         case sdkUnknown(Swift.String)
@@ -246,6 +264,7 @@ extension LocationClientTypes {
                 .fieldvalidationfailed,
                 .missing,
                 .other,
+                .unknownfield,
                 .unknownoperation
             ]
         }
@@ -261,6 +280,7 @@ extension LocationClientTypes {
             case .fieldvalidationfailed: return "FieldValidationFailed"
             case .missing: return "Missing"
             case .other: return "Other"
+            case .unknownfield: return "UnknownField"
             case .unknownoperation: return "UnknownOperation"
             case let .sdkUnknown(s): return s
             }
@@ -269,9 +289,9 @@ extension LocationClientTypes {
 }
 
 /// The input failed to meet the constraints specified by the AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The field where the invalid entry was detected.
         /// This member is required.
         public internal(set) var fieldList: [LocationClientTypes.ValidationExceptionField]? = nil
@@ -287,19 +307,34 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [LocationClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: LocationClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Unique identifying information for an Apple app (iOS, macOS, tvOS and watchOS). Consists of an Apple Bundle ID.
+    public struct AppleApp: Swift.Sendable {
+        /// The unique identifier of the app across all Apple platforms (iOS, macOS, tvOS and watchOS). Example: com.mydomain.appname
+        /// This member is required.
+        public var bundleId: Swift.String?
+
+        public init(
+            bundleId: Swift.String? = nil
+        ) {
+            self.bundleId = bundleId
+        }
     }
 }
 
@@ -312,6 +347,12 @@ extension LocationClientTypes {
         /// * Map actions
         ///
         /// * geo:GetMap* - Allows all actions needed for map rendering.
+        ///
+        /// * geo-maps:GetTile - Allows retrieving map tiles.
+        ///
+        /// * geo-maps:GetStaticMap - Allows retrieving static map images.
+        ///
+        /// * geo-maps:* - Allows all actions related to map functionalities.
         ///
         ///
         ///
@@ -326,6 +367,22 @@ extension LocationClientTypes {
         ///
         /// * GetPlace - Allows finding a place by place ID.
         ///
+        /// * geo-places:Geocode - Allows geocoding using place information.
+        ///
+        /// * geo-places:ReverseGeocode - Allows reverse geocoding from location coordinates.
+        ///
+        /// * geo-places:SearchNearby - Allows searching for places near a location.
+        ///
+        /// * geo-places:SearchText - Allows searching for places based on text input.
+        ///
+        /// * geo-places:Autocomplete - Allows auto-completion of place names based on text input.
+        ///
+        /// * geo-places:Suggest - Allows generating suggestions for places based on partial input.
+        ///
+        /// * geo-places:GetPlace - Allows finding a place by its ID.
+        ///
+        /// * geo-places:* - Allows all actions related to place services.
+        ///
         ///
         ///
         ///
@@ -335,6 +392,18 @@ extension LocationClientTypes {
         ///
         /// * geo:CalculateRouteMatrix - Allows calculating a matrix of routes.
         ///
+        /// * geo-routes:CalculateRoutes - Allows calculating multiple routes between points.
+        ///
+        /// * geo-routes:CalculateRouteMatrix - Allows calculating a matrix of routes between points.
+        ///
+        /// * geo-routes:CalculateIsolines - Allows calculating isolines for a given area.
+        ///
+        /// * geo-routes:OptimizeWaypoints - Allows optimizing the order of waypoints in a route.
+        ///
+        /// * geo-routes:SnapToRoads - Allows snapping a route to the nearest roads.
+        ///
+        /// * geo-routes:* - Allows all actions related to routing functionalities.
+        ///
         ///
         ///
         ///
@@ -342,6 +411,10 @@ extension LocationClientTypes {
         /// You must use these strings exactly. For example, to provide access to map rendering, the only valid action is geo:GetMap* as an input to the list. ["geo:GetMap*"] is valid but ["geo:GetMapTile"] is not. Similarly, you cannot use ["geo:SearchPlaceIndexFor*"] - you must list each of the Place actions separately.
         /// This member is required.
         public var allowActions: [Swift.String]?
+        /// An optional list of allowed Android applications for which requests must originate from. Requests using this API key from other sources will not be allowed.
+        public var allowAndroidApps: [LocationClientTypes.AndroidApp]?
+        /// An optional list of allowed Apple applications for which requests must originate from. Requests using this API key from other sources will not be allowed.
+        public var allowAppleApps: [LocationClientTypes.AppleApp]?
         /// An optional list of allowed HTTP referers for which requests must originate from. Requests using this API key from other domains will not be allowed. Requirements:
         ///
         /// * Contain only alphanumeric characters (A–Z, a–z, 0–9) or any symbols in this list $\-._+!*`(),;/?:@=&
@@ -369,15 +442,23 @@ extension LocationClientTypes {
 
         public init(
             allowActions: [Swift.String]? = nil,
+            allowAndroidApps: [LocationClientTypes.AndroidApp]? = nil,
+            allowAppleApps: [LocationClientTypes.AppleApp]? = nil,
             allowReferers: [Swift.String]? = nil,
             allowResources: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowActions = allowActions
+            self.allowAndroidApps = allowAndroidApps
+            self.allowAppleApps = allowAppleApps
             self.allowReferers = allowReferers
             self.allowResources = allowResources
         }
     }
+}
+
+extension LocationClientTypes.ApiKeyRestrictions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ApiKeyRestrictions(allowActions: \(Swift.String(describing: allowActions)), allowAndroidApps: \(Swift.String(describing: allowAndroidApps)), allowAppleApps: \(Swift.String(describing: allowAppleApps)), allowResources: \(Swift.String(describing: allowResources)), allowReferers: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateKeyInput: Swift.Sendable {
@@ -421,8 +502,7 @@ public struct CreateKeyInput: Swift.Sendable {
         noExpiry: Swift.Bool? = nil,
         restrictions: LocationClientTypes.ApiKeyRestrictions? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.expireTime = expireTime
         self.keyName = keyName
@@ -432,11 +512,16 @@ public struct CreateKeyInput: Swift.Sendable {
     }
 }
 
+extension CreateKeyInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateKeyInput(description: \(Swift.String(describing: description)), keyName: \(Swift.String(describing: keyName)), noExpiry: \(Swift.String(describing: noExpiry)), restrictions: \(Swift.String(describing: restrictions)), tags: \(Swift.String(describing: tags)), expireTime: \"CONTENT_REDACTED\")"}
+}
+
 public struct CreateKeyOutput: Swift.Sendable {
     /// The timestamp for when the API key resource was created in [ ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sssZ.
     /// This member is required.
     public var createTime: Foundation.Date?
-    /// The key value/string of an API key. This value is used when making API calls to authorize the call. For example, see [GetMapGlyphs](https://docs.aws.amazon.com/location/latest/APIReference/API_GetMapGlyphs.html).
+    /// The key value/string of an API key. This value is used when making API calls to authorize the call. For example, see [GetMapGlyphs](https://docs.aws.amazon.com/location/previous/APIReference/API_GetMapGlyphs.html).
     /// This member is required.
     public var key: Swift.String?
     /// The Amazon Resource Name (ARN) for the API key resource. Used when you need to specify a resource across all Amazon Web Services.
@@ -453,8 +538,7 @@ public struct CreateKeyOutput: Swift.Sendable {
         key: Swift.String? = nil,
         keyArn: Swift.String? = nil,
         keyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.key = key
         self.keyArn = keyArn
@@ -464,13 +548,13 @@ public struct CreateKeyOutput: Swift.Sendable {
 
 extension CreateKeyOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateKeyOutput(createTime: \(Swift.String(describing: createTime)), keyArn: \(Swift.String(describing: keyArn)), keyName: \(Swift.String(describing: keyName)), key: \"CONTENT_REDACTED\")"}
+        "CreateKeyOutput(keyArn: \(Swift.String(describing: keyArn)), keyName: \(Swift.String(describing: keyName)), createTime: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\")"}
 }
 
 /// The resource that you've entered was not found in your AWS account.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -480,14 +564,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -502,8 +585,7 @@ public struct DeleteKeyInput: Swift.Sendable {
     public init(
         forceDelete: Swift.Bool? = nil,
         keyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.forceDelete = forceDelete
         self.keyName = keyName
     }
@@ -521,8 +603,7 @@ public struct DescribeKeyInput: Swift.Sendable {
 
     public init(
         keyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyName = keyName
     }
 }
@@ -566,8 +647,7 @@ public struct DescribeKeyOutput: Swift.Sendable {
         restrictions: LocationClientTypes.ApiKeyRestrictions? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.description = description
         self.expireTime = expireTime
@@ -582,7 +662,7 @@ public struct DescribeKeyOutput: Swift.Sendable {
 
 extension DescribeKeyOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DescribeKeyOutput(createTime: \(Swift.String(describing: createTime)), description: \(Swift.String(describing: description)), expireTime: \(Swift.String(describing: expireTime)), keyArn: \(Swift.String(describing: keyArn)), keyName: \(Swift.String(describing: keyName)), restrictions: \(Swift.String(describing: restrictions)), tags: \(Swift.String(describing: tags)), updateTime: \(Swift.String(describing: updateTime)), key: \"CONTENT_REDACTED\")"}
+        "DescribeKeyOutput(description: \(Swift.String(describing: description)), keyArn: \(Swift.String(describing: keyArn)), keyName: \(Swift.String(describing: keyName)), restrictions: \(Swift.String(describing: restrictions)), tags: \(Swift.String(describing: tags)), createTime: \"CONTENT_REDACTED\", expireTime: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListKeysInput: Swift.Sendable {
@@ -597,8 +677,7 @@ public struct ListKeysInput: Swift.Sendable {
         filter: LocationClientTypes.ApiKeyFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -634,8 +713,7 @@ extension LocationClientTypes {
             keyName: Swift.String? = nil,
             restrictions: LocationClientTypes.ApiKeyRestrictions? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.description = description
             self.expireTime = expireTime
@@ -644,6 +722,11 @@ extension LocationClientTypes {
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.ListKeysResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListKeysResponseEntry(description: \(Swift.String(describing: description)), keyName: \(Swift.String(describing: keyName)), restrictions: \(Swift.String(describing: restrictions)), createTime: \"CONTENT_REDACTED\", expireTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListKeysOutput: Swift.Sendable {
@@ -656,8 +739,7 @@ public struct ListKeysOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListKeysResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -685,8 +767,7 @@ public struct UpdateKeyInput: Swift.Sendable {
         keyName: Swift.String? = nil,
         noExpiry: Swift.Bool? = nil,
         restrictions: LocationClientTypes.ApiKeyRestrictions? = nil
-    )
-    {
+    ) {
         self.description = description
         self.expireTime = expireTime
         self.forceUpdate = forceUpdate
@@ -694,6 +775,11 @@ public struct UpdateKeyInput: Swift.Sendable {
         self.noExpiry = noExpiry
         self.restrictions = restrictions
     }
+}
+
+extension UpdateKeyInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateKeyInput(description: \(Swift.String(describing: description)), forceUpdate: \(Swift.String(describing: forceUpdate)), keyName: \(Swift.String(describing: keyName)), noExpiry: \(Swift.String(describing: noExpiry)), restrictions: \(Swift.String(describing: restrictions)), expireTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateKeyOutput: Swift.Sendable {
@@ -713,12 +799,16 @@ public struct UpdateKeyOutput: Swift.Sendable {
         keyArn: Swift.String? = nil,
         keyName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.keyArn = keyArn
         self.keyName = keyName
         self.updateTime = updateTime
     }
+}
+
+extension UpdateKeyOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateKeyOutput(keyArn: \(Swift.String(describing: keyArn)), keyName: \(Swift.String(describing: keyName)), updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct AssociateTrackerConsumerInput: Swift.Sendable {
@@ -734,8 +824,7 @@ public struct AssociateTrackerConsumerInput: Swift.Sendable {
     public init(
         consumerArn: Swift.String? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.consumerArn = consumerArn
         self.trackerName = trackerName
     }
@@ -759,8 +848,7 @@ public struct BatchDeleteDevicePositionHistoryInput: Swift.Sendable {
     public init(
         deviceIds: [Swift.String]? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceIds = deviceIds
         self.trackerName = trackerName
     }
@@ -825,8 +913,7 @@ extension LocationClientTypes {
         public init(
             code: LocationClientTypes.BatchItemErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -847,8 +934,7 @@ extension LocationClientTypes {
         public init(
             deviceId: Swift.String? = nil,
             error: LocationClientTypes.BatchItemError? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.error = error
         }
@@ -862,8 +948,7 @@ public struct BatchDeleteDevicePositionHistoryOutput: Swift.Sendable {
 
     public init(
         errors: [LocationClientTypes.BatchDeleteDevicePositionHistoryError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -879,8 +964,7 @@ public struct BatchDeleteGeofenceInput: Swift.Sendable {
     public init(
         collectionName: Swift.String? = nil,
         geofenceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.geofenceIds = geofenceIds
     }
@@ -900,8 +984,7 @@ extension LocationClientTypes {
         public init(
             error: LocationClientTypes.BatchItemError? = nil,
             geofenceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.error = error
             self.geofenceId = geofenceId
         }
@@ -915,8 +998,7 @@ public struct BatchDeleteGeofenceOutput: Swift.Sendable {
 
     public init(
         errors: [LocationClientTypes.BatchDeleteGeofenceError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -931,11 +1013,15 @@ extension LocationClientTypes {
 
         public init(
             horizontal: Swift.Double? = nil
-        )
-        {
+        ) {
             self.horizontal = horizontal
         }
     }
+}
+
+extension LocationClientTypes.PositionalAccuracy: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PositionalAccuracy(horizontal: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -962,8 +1048,7 @@ extension LocationClientTypes {
             position: [Swift.Double]? = nil,
             positionProperties: [Swift.String: Swift.String]? = nil,
             sampleTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accuracy = accuracy
             self.deviceId = deviceId
             self.position = position
@@ -975,7 +1060,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.DevicePositionUpdate: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DevicePositionUpdate(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), sampleTime: \(Swift.String(describing: sampleTime)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\")"}
+        "DevicePositionUpdate(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\", sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct BatchEvaluateGeofencesInput: Swift.Sendable {
@@ -989,8 +1074,7 @@ public struct BatchEvaluateGeofencesInput: Swift.Sendable {
     public init(
         collectionName: Swift.String? = nil,
         devicePositionUpdates: [LocationClientTypes.DevicePositionUpdate]? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.devicePositionUpdates = devicePositionUpdates
     }
@@ -1014,13 +1098,17 @@ extension LocationClientTypes {
             deviceId: Swift.String? = nil,
             error: LocationClientTypes.BatchItemError? = nil,
             sampleTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.error = error
             self.sampleTime = sampleTime
         }
     }
+}
+
+extension LocationClientTypes.BatchEvaluateGeofencesError: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchEvaluateGeofencesError(deviceId: \(Swift.String(describing: deviceId)), error: \(Swift.String(describing: error)), sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct BatchEvaluateGeofencesOutput: Swift.Sendable {
@@ -1030,8 +1118,7 @@ public struct BatchEvaluateGeofencesOutput: Swift.Sendable {
 
     public init(
         errors: [LocationClientTypes.BatchEvaluateGeofencesError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -1049,8 +1136,7 @@ public struct BatchGetDevicePositionInput: Swift.Sendable {
     public init(
         deviceIds: [Swift.String]? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceIds = deviceIds
         self.trackerName = trackerName
     }
@@ -1083,8 +1169,7 @@ extension LocationClientTypes {
             positionProperties: [Swift.String: Swift.String]? = nil,
             receivedTime: Foundation.Date? = nil,
             sampleTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accuracy = accuracy
             self.deviceId = deviceId
             self.position = position
@@ -1097,7 +1182,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.DevicePosition: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DevicePosition(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), receivedTime: \(Swift.String(describing: receivedTime)), sampleTime: \(Swift.String(describing: sampleTime)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\")"}
+        "DevicePosition(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\", receivedTime: \"CONTENT_REDACTED\", sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1114,8 +1199,7 @@ extension LocationClientTypes {
         public init(
             deviceId: Swift.String? = nil,
             error: LocationClientTypes.BatchItemError? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.error = error
         }
@@ -1133,8 +1217,7 @@ public struct BatchGetDevicePositionOutput: Swift.Sendable {
     public init(
         devicePositions: [LocationClientTypes.DevicePosition]? = nil,
         errors: [LocationClientTypes.BatchGetDevicePositionError]? = nil
-    )
-    {
+    ) {
         self.devicePositions = devicePositions
         self.errors = errors
     }
@@ -1154,8 +1237,7 @@ extension LocationClientTypes {
         public init(
             center: [Swift.Double]? = nil,
             radius: Swift.Double? = nil
-        )
-        {
+        ) {
             self.center = center
             self.radius = radius
         }
@@ -1170,23 +1252,46 @@ extension LocationClientTypes.Circle: Swift.CustomDebugStringConvertible {
 
 extension LocationClientTypes {
 
-    /// Contains the geofence geometry details. A geofence geometry is made up of either a polygon or a circle. Can be a polygon, a circle or a polygon encoded in Geobuf format. Including multiple selections will return a validation error. Amazon Location doesn't currently support polygons with holes, multipolygons, polygons that are wound clockwise, or that cross the antimeridian.
+    /// Contains the geofence geometry details. A geofence geometry can be a circle, a polygon, or a multipolygon. Polygon and MultiPolygon geometries can be defined using their respective parameters, or encoded in Geobuf format using the Geobuf parameter. Including multiple geometry types in the same request will return a validation error. Amazon Location doesn't currently support polygons that cross the antimeridian.
     public struct GeofenceGeometry: Swift.Sendable {
         /// A circle on the earth, as defined by a center point and a radius.
         public var circle: LocationClientTypes.Circle?
-        /// Geobuf is a compact binary encoding for geographic data that provides lossless compression of GeoJSON polygons. The Geobuf must be Base64-encoded. A polygon in Geobuf format can have up to 100,000 vertices.
+        /// Geobuf is a compact binary encoding for geographic data that provides lossless compression of GeoJSON polygons. The Geobuf must be Base64-encoded. This parameter can contain a Geobuf-encoded GeoJSON geometry object of type Polygon OR MultiPolygon. For more information and specific configuration requirements for these object types, see [Polygon](https://docs.aws.amazon.com/location/latest/APIReference/API_WaypointGeofencing_GeofenceGeometry.html#location-Type-WaypointGeofencing_GeofenceGeometry-Polygon) and [MultiPolygon](https://docs.aws.amazon.com/location/latest/APIReference/API_WaypointGeofencing_GeofenceGeometry.html#location-Type-WaypointGeofencing_GeofenceGeometry-MultiPolygon). The following limitations apply specifically to geometries defined using the Geobuf parameter, and supercede the corresponding limitations of the Polygon and MultiPolygon parameters:
+        ///
+        /// * A Polygon in Geobuf format can have up to 25,000 rings and up to 100,000 total vertices, including all vertices from all component rings.
+        ///
+        /// * A MultiPolygon in Geobuf format can contain up to 10,000 Polygons and up to 100,000 total vertices, including all vertices from all component Polygons.
         public var geobuf: Foundation.Data?
-        /// A polygon is a list of linear rings which are each made up of a list of vertices. Each vertex is a 2-dimensional point of the form: [longitude, latitude]. This is represented as an array of doubles of length 2 (so [double, double]). An array of 4 or more vertices, where the first and last vertex are the same (to form a closed boundary), is called a linear ring. The linear ring vertices must be listed in counter-clockwise order around the ring’s interior. The linear ring is represented as an array of vertices, or an array of arrays of doubles ([[double, double], ...]). A geofence consists of a single linear ring. To allow for future expansion, the Polygon parameter takes an array of linear rings, which is represented as an array of arrays of arrays of doubles ([[[double, double], ...], ...]). A linear ring for use in geofences can consist of between 4 and 1,000 vertices.
+        /// A MultiPolygon is a list of up to 250 Polygon elements which represent the shape of a geofence. The Polygon components of a MultiPolygon geometry can define separate geographical areas that are considered part of the same geofence, perimeters of larger exterior areas with smaller interior spaces that are excluded from the geofence, or some combination of these use cases to form complex geofence boundaries. For more information and specific configuration requirements for the Polygon components that form a MultiPolygon, see [Polygon](https://docs.aws.amazon.com/location/latest/APIReference/API_WaypointGeofencing_GeofenceGeometry.html#location-Type-WaypointGeofencing_GeofenceGeometry-Polygon). The following additional requirements and limitations apply to geometries defined using the MultiPolygon parameter:
+        ///
+        /// * The entire MultiPolygon must consist of no more than 1,000 vertices, including all vertices from all component Polygons.
+        ///
+        /// * Each edge of a component Polygon must intersect no more than 5 edges from other Polygons. Parallel edges that are shared but do not cross are not counted toward this limit.
+        ///
+        /// * The total number of intersecting edges of component Polygons must be no more than 100,000. Parallel edges that are shared but do not cross are not counted toward this limit.
+        public var multiPolygon: [[[[Swift.Double]]]]?
+        /// A Polygon is a list of up to 250 linear rings which represent the shape of a geofence. This list must include 1 exterior ring (representing the outer perimeter of the geofence), and can optionally include up to 249 interior rings (representing polygonal spaces within the perimeter, which are excluded from the geofence area). A linear ring is an array of 4 or more vertices, where the first and last vertex are the same (to form a closed boundary). Each vertex is a 2-dimensional point represented as an array of doubles of length 2: [longitude, latitude]. Each linear ring is represented as an array of arrays of doubles ([[longitude, latitude], [longitude, latitude], ...]). The vertices for the exterior ring must be listed in counter-clockwise sequence. Vertices for all interior rings must be listed in clockwise sequence. The list of linear rings that describe the entire Polygon is represented as an array of arrays of arrays of doubles ([[[longitude, latitude], [longitude, latitude], ...], [[longitude, latitude], [longitude, latitude], ...], ...]). The exterior ring must be listed first, before any interior rings. The following additional requirements and limitations apply to geometries defined using the Polygon parameter:
+        ///
+        /// * The entire Polygon must consist of no more than 1,000 vertices, including all vertices from the exterior ring and all interior rings.
+        ///
+        /// * Rings must not touch or cross each other.
+        ///
+        /// * All interior rings must be fully contained within the exterior ring.
+        ///
+        /// * Interior rings must not contain other interior rings.
+        ///
+        /// * No ring is permitted to intersect itself.
         public var polygon: [[[Swift.Double]]]?
 
         public init(
             circle: LocationClientTypes.Circle? = nil,
             geobuf: Foundation.Data? = nil,
+            multiPolygon: [[[[Swift.Double]]]]? = nil,
             polygon: [[[Swift.Double]]]? = nil
-        )
-        {
+        ) {
             self.circle = circle
             self.geobuf = geobuf
+            self.multiPolygon = multiPolygon
             self.polygon = polygon
         }
     }
@@ -1194,7 +1299,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.GeofenceGeometry: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GeofenceGeometry(circle: \"CONTENT_REDACTED\", geobuf: \"CONTENT_REDACTED\", polygon: \"CONTENT_REDACTED\")"}
+        "GeofenceGeometry(circle: \"CONTENT_REDACTED\", geobuf: \"CONTENT_REDACTED\", multiPolygon: \"CONTENT_REDACTED\", polygon: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1206,7 +1311,7 @@ extension LocationClientTypes {
         public var geofenceId: Swift.String?
         /// Associates one of more properties with the geofence. A property is a key-value pair stored with the geofence and added to any geofence event triggered with that geofence. Format: "key" : "value"
         public var geofenceProperties: [Swift.String: Swift.String]?
-        /// Contains the details to specify the position of the geofence. Can be a polygon, a circle or a polygon encoded in Geobuf format. Including multiple selections will return a validation error. The [ geofence polygon](https://docs.aws.amazon.com/location-geofences/latest/APIReference/API_GeofenceGeometry.html) format supports a maximum of 1,000 vertices. The [Geofence geobuf](https://docs.aws.amazon.com/location-geofences/latest/APIReference/API_GeofenceGeometry.html) format supports a maximum of 100,000 vertices.
+        /// Contains the details to specify the position of the geofence. Can be a circle, a polygon, or a multipolygon. Polygon and MultiPolygon geometries can be defined using their respective parameters, or encoded in Geobuf format using the Geobuf parameter. Including multiple geometry types in the same request will return a validation error. The geofence Polygon and MultiPolygon formats support a maximum of 1,000 total vertices. The Geobuf format supports a maximum of 100,000 vertices.
         /// This member is required.
         public var geometry: LocationClientTypes.GeofenceGeometry?
 
@@ -1214,8 +1319,7 @@ extension LocationClientTypes {
             geofenceId: Swift.String? = nil,
             geofenceProperties: [Swift.String: Swift.String]? = nil,
             geometry: LocationClientTypes.GeofenceGeometry? = nil
-        )
-        {
+        ) {
             self.geofenceId = geofenceId
             self.geofenceProperties = geofenceProperties
             self.geometry = geometry
@@ -1239,8 +1343,7 @@ public struct BatchPutGeofenceInput: Swift.Sendable {
     public init(
         collectionName: Swift.String? = nil,
         entries: [LocationClientTypes.BatchPutGeofenceRequestEntry]? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.entries = entries
     }
@@ -1260,8 +1363,7 @@ extension LocationClientTypes {
         public init(
             error: LocationClientTypes.BatchItemError? = nil,
             geofenceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.error = error
             self.geofenceId = geofenceId
         }
@@ -1286,13 +1388,17 @@ extension LocationClientTypes {
             createTime: Foundation.Date? = nil,
             geofenceId: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.geofenceId = geofenceId
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.BatchPutGeofenceSuccess: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchPutGeofenceSuccess(geofenceId: \(Swift.String(describing: geofenceId)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct BatchPutGeofenceOutput: Swift.Sendable {
@@ -1306,8 +1412,7 @@ public struct BatchPutGeofenceOutput: Swift.Sendable {
     public init(
         errors: [LocationClientTypes.BatchPutGeofenceError]? = nil,
         successes: [LocationClientTypes.BatchPutGeofenceSuccess]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.successes = successes
     }
@@ -1324,8 +1429,7 @@ public struct BatchUpdateDevicePositionInput: Swift.Sendable {
     public init(
         trackerName: Swift.String? = nil,
         updates: [LocationClientTypes.DevicePositionUpdate]? = nil
-    )
-    {
+    ) {
         self.trackerName = trackerName
         self.updates = updates
     }
@@ -1349,13 +1453,17 @@ extension LocationClientTypes {
             deviceId: Swift.String? = nil,
             error: LocationClientTypes.BatchItemError? = nil,
             sampleTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.deviceId = deviceId
             self.error = error
             self.sampleTime = sampleTime
         }
     }
+}
+
+extension LocationClientTypes.BatchUpdateDevicePositionError: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchUpdateDevicePositionError(deviceId: \(Swift.String(describing: deviceId)), error: \(Swift.String(describing: error)), sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct BatchUpdateDevicePositionOutput: Swift.Sendable {
@@ -1365,8 +1473,7 @@ public struct BatchUpdateDevicePositionOutput: Swift.Sendable {
 
     public init(
         errors: [LocationClientTypes.BatchUpdateDevicePositionError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -1383,12 +1490,16 @@ extension LocationClientTypes {
         public init(
             avoidFerries: Swift.Bool? = nil,
             avoidTolls: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.avoidFerries = avoidFerries
             self.avoidTolls = avoidTolls
         }
     }
+}
+
+extension LocationClientTypes.CalculateRouteCarModeOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CalculateRouteCarModeOptions(avoidFerries: \"CONTENT_REDACTED\", avoidTolls: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1549,14 +1660,18 @@ extension LocationClientTypes {
             length: Swift.Double? = nil,
             unit: LocationClientTypes.DimensionUnit? = nil,
             width: Swift.Double? = nil
-        )
-        {
+        ) {
             self.height = height
             self.length = length
             self.unit = unit
             self.width = width
         }
     }
+}
+
+extension LocationClientTypes.TruckDimensions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TruckDimensions(unit: \(Swift.String(describing: unit)), height: \"CONTENT_REDACTED\", length: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1602,12 +1717,16 @@ extension LocationClientTypes {
         public init(
             total: Swift.Double? = nil,
             unit: LocationClientTypes.VehicleWeightUnit? = nil
-        )
-        {
+        ) {
             self.total = total
             self.unit = unit
         }
     }
+}
+
+extension LocationClientTypes.TruckWeight: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TruckWeight(unit: \(Swift.String(describing: unit)), total: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1628,14 +1747,18 @@ extension LocationClientTypes {
             avoidTolls: Swift.Bool? = nil,
             dimensions: LocationClientTypes.TruckDimensions? = nil,
             weight: LocationClientTypes.TruckWeight? = nil
-        )
-        {
+        ) {
             self.avoidFerries = avoidFerries
             self.avoidTolls = avoidTolls
             self.dimensions = dimensions
             self.weight = weight
         }
     }
+}
+
+extension LocationClientTypes.CalculateRouteTruckModeOptions: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CalculateRouteTruckModeOptions(dimensions: \(Swift.String(describing: dimensions)), weight: \(Swift.String(describing: weight)), avoidFerries: \"CONTENT_REDACTED\", avoidTolls: \"CONTENT_REDACTED\")"}
 }
 
 public struct CalculateRouteInput: Swift.Sendable {
@@ -1653,7 +1776,7 @@ public struct CalculateRouteInput: Swift.Sendable {
     /// * For example, [-123.115, 49.285]
     ///
     ///
-    /// If you specify a departure that's not located on a road, Amazon Location [moves the position to the nearest road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html). If Esri is the provider for your route calculator, specifying a route that is longer than 400 km returns a 400 RoutesValidationException error. Valid Values: [-180 to 180,-90 to 90]
+    /// If you specify a departure that's not located on a road, Amazon Location [moves the position to the nearest road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html). If Esri is the provider for your route calculator, specifying a route that is longer than 400 km returns a 400 RoutesValidationException error. Valid Values: [-180 to 180,-90 to 90]
     /// This member is required.
     public var departurePosition: [Swift.Double]?
     /// Specifies the desired time of departure. Uses the given time to calculate the route. Otherwise, the best time of day to travel with the best traffic conditions is used to calculate the route.
@@ -1665,18 +1788,18 @@ public struct CalculateRouteInput: Swift.Sendable {
     /// * For example, [-122.339, 47.615]
     ///
     ///
-    /// If you specify a destination that's not located on a road, Amazon Location [moves the position to the nearest road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html). Valid Values: [-180 to 180,-90 to 90]
+    /// If you specify a destination that's not located on a road, Amazon Location [moves the position to the nearest road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html). Valid Values: [-180 to 180,-90 to 90]
     /// This member is required.
     public var destinationPosition: [Swift.Double]?
     /// Set the unit system to specify the distance. Default Value: Kilometers
     public var distanceUnit: LocationClientTypes.DistanceUnit?
     /// Set to include the geometry details in the result for each path between a pair of positions. Default Value: false Valid Values: false | true
     public var includeLegGeometry: Swift.Bool?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// Specifies the distance to optimize for when calculating a route.
     public var optimizeFor: LocationClientTypes.OptimizationMode?
-    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. You can choose Car, Truck, Walking, Bicycle or Motorcycle as options for the TravelMode. Bicycle and Motorcycle are only valid when using Grab as a data provider, and only within Southeast Asia. Truck is not available for Grab. For more details on the using Grab for routing, including areas of coverage, see [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/grab.html) in the Amazon Location Service Developer Guide. The TravelMode you specify also determines how you specify route preferences:
+    /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. You can choose Car, Truck, Walking, Bicycle or Motorcycle as options for the TravelMode. Bicycle and Motorcycle are only valid when using Grab as a data provider, and only within Southeast Asia. Truck is not available for Grab. For more details on the using Grab for routing, including areas of coverage, see [GrabMaps](https://docs.aws.amazon.com/location/previous/developerguide/grab.html) in the Amazon Location Service Developer Guide. The TravelMode you specify also determines how you specify route preferences:
     ///
     /// * If traveling by Car use the CarModeOptions parameter.
     ///
@@ -1692,7 +1815,7 @@ public struct CalculateRouteInput: Swift.Sendable {
     /// * For example, from the DeparturePosition[-123.115, 49.285], the route follows the order that the waypoint positions are given [[-122.757, 49.0021],[-122.349, 47.620]]
     ///
     ///
-    /// If you specify a waypoint position that's not located on a road, Amazon Location [moves the position to the nearest road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html). Specifying more than 23 waypoints returns a 400 ValidationException error. If Esri is the provider for your route calculator, specifying a route that is longer than 400 km returns a 400 RoutesValidationException error. Valid Values: [-180 to 180,-90 to 90]
+    /// If you specify a waypoint position that's not located on a road, Amazon Location [moves the position to the nearest road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html). Specifying more than 23 waypoints returns a 400 ValidationException error. If Esri is the provider for your route calculator, specifying a route that is longer than 400 km returns a 400 RoutesValidationException error. Valid Values: [-180 to 180,-90 to 90]
     public var waypointPositions: [[Swift.Double]]?
 
     public init(
@@ -1710,8 +1833,7 @@ public struct CalculateRouteInput: Swift.Sendable {
         travelMode: LocationClientTypes.TravelMode? = nil,
         truckModeOptions: LocationClientTypes.CalculateRouteTruckModeOptions? = nil,
         waypointPositions: [[Swift.Double]]? = nil
-    )
-    {
+    ) {
         self.arrivalTime = arrivalTime
         self.calculatorName = calculatorName
         self.carModeOptions = carModeOptions
@@ -1731,7 +1853,7 @@ public struct CalculateRouteInput: Swift.Sendable {
 
 extension CalculateRouteInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateRouteInput(arrivalTime: \(Swift.String(describing: arrivalTime)), calculatorName: \(Swift.String(describing: calculatorName)), carModeOptions: \(Swift.String(describing: carModeOptions)), departNow: \(Swift.String(describing: departNow)), departureTime: \(Swift.String(describing: departureTime)), distanceUnit: \(Swift.String(describing: distanceUnit)), includeLegGeometry: \(Swift.String(describing: includeLegGeometry)), optimizeFor: \(Swift.String(describing: optimizeFor)), travelMode: \(Swift.String(describing: travelMode)), truckModeOptions: \(Swift.String(describing: truckModeOptions)), departurePosition: \"CONTENT_REDACTED\", destinationPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", waypointPositions: \"CONTENT_REDACTED\")"}
+        "CalculateRouteInput(calculatorName: \(Swift.String(describing: calculatorName)), carModeOptions: \(Swift.String(describing: carModeOptions)), distanceUnit: \(Swift.String(describing: distanceUnit)), optimizeFor: \(Swift.String(describing: optimizeFor)), travelMode: \(Swift.String(describing: travelMode)), truckModeOptions: \(Swift.String(describing: truckModeOptions)), arrivalTime: \"CONTENT_REDACTED\", departNow: \"CONTENT_REDACTED\", departurePosition: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", destinationPosition: \"CONTENT_REDACTED\", includeLegGeometry: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", waypointPositions: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1745,8 +1867,7 @@ extension LocationClientTypes {
 
         public init(
             lineString: [[Swift.Double]]? = nil
-        )
-        {
+        ) {
             self.lineString = lineString
         }
     }
@@ -1782,8 +1903,7 @@ extension LocationClientTypes {
             endPosition: [Swift.Double]? = nil,
             geometryOffset: Swift.Int? = nil,
             startPosition: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.durationSeconds = durationSeconds
             self.endPosition = endPosition
@@ -1795,12 +1915,12 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.Step: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "Step(distance: \(Swift.String(describing: distance)), durationSeconds: \(Swift.String(describing: durationSeconds)), geometryOffset: \(Swift.String(describing: geometryOffset)), endPosition: \"CONTENT_REDACTED\", startPosition: \"CONTENT_REDACTED\")"}
+        "Step(geometryOffset: \(Swift.String(describing: geometryOffset)), distance: \"CONTENT_REDACTED\", durationSeconds: \"CONTENT_REDACTED\", endPosition: \"CONTENT_REDACTED\", startPosition: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
 
-    /// Contains the calculated route's details for each path between a pair of positions. The number of legs returned corresponds to one fewer than the total number of positions in the request. For example, a route with a departure position and destination position returns one leg with the positions [snapped to a nearby road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html):
+    /// Contains the calculated route's details for each path between a pair of positions. The number of legs returned corresponds to one fewer than the total number of positions in the request. For example, a route with a departure position and destination position returns one leg with the positions [snapped to a nearby road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html):
     ///
     /// * The StartPosition is the departure position.
     ///
@@ -1821,12 +1941,12 @@ extension LocationClientTypes {
         /// The estimated travel time between the leg's StartPosition and EndPosition. The travel mode and departure time that you specify in the request determines the calculated time.
         /// This member is required.
         public var durationSeconds: Swift.Double?
-        /// The terminating position of the leg. Follows the format [longitude,latitude]. If the EndPosition isn't located on a road, it's [snapped to a nearby road](https://docs.aws.amazon.com/location/latest/developerguide/nap-to-nearby-road.html).
+        /// The terminating position of the leg. Follows the format [longitude,latitude]. If the EndPosition isn't located on a road, it's [snapped to a nearby road](https://docs.aws.amazon.com/location/previous/developerguide/nap-to-nearby-road.html).
         /// This member is required.
         public var endPosition: [Swift.Double]?
         /// Contains the calculated route's path as a linestring geometry.
         public var geometry: LocationClientTypes.LegGeometry?
-        /// The starting position of the leg. Follows the format [longitude,latitude]. If the StartPosition isn't located on a road, it's [snapped to a nearby road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html).
+        /// The starting position of the leg. Follows the format [longitude,latitude]. If the StartPosition isn't located on a road, it's [snapped to a nearby road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html).
         /// This member is required.
         public var startPosition: [Swift.Double]?
         /// Contains a list of steps, which represent subsections of a leg. Each step provides instructions for how to move to the next step in the leg such as the step's start position, end position, travel distance, travel duration, and geometry offset.
@@ -1840,8 +1960,7 @@ extension LocationClientTypes {
             geometry: LocationClientTypes.LegGeometry? = nil,
             startPosition: [Swift.Double]? = nil,
             steps: [LocationClientTypes.Step]? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.durationSeconds = durationSeconds
             self.endPosition = endPosition
@@ -1854,7 +1973,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.Leg: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "Leg(distance: \(Swift.String(describing: distance)), durationSeconds: \(Swift.String(describing: durationSeconds)), geometry: \(Swift.String(describing: geometry)), steps: \(Swift.String(describing: steps)), endPosition: \"CONTENT_REDACTED\", startPosition: \"CONTENT_REDACTED\")"}
+        "Leg(geometry: \(Swift.String(describing: geometry)), steps: \(Swift.String(describing: steps)), distance: \"CONTENT_REDACTED\", durationSeconds: \"CONTENT_REDACTED\", endPosition: \"CONTENT_REDACTED\", startPosition: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -1870,7 +1989,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// The total distance covered by the route. The sum of the distance travelled between every stop on the route. If Esri is the data source for the route calculator, the route distance can’t be greater than 400 km. If the route exceeds 400 km, the response is a 400 RoutesValidationException error.
@@ -1903,8 +2022,7 @@ extension LocationClientTypes {
             distanceUnit: LocationClientTypes.DistanceUnit? = nil,
             durationSeconds: Swift.Double? = nil,
             routeBBox: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.distance = distance
             self.distanceUnit = distanceUnit
@@ -1916,12 +2034,12 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.CalculateRouteSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateRouteSummary(dataSource: \(Swift.String(describing: dataSource)), distance: \(Swift.String(describing: distance)), distanceUnit: \(Swift.String(describing: distanceUnit)), durationSeconds: \(Swift.String(describing: durationSeconds)), routeBBox: \"CONTENT_REDACTED\")"}
+        "CalculateRouteSummary(dataSource: \(Swift.String(describing: dataSource)), distanceUnit: \(Swift.String(describing: distanceUnit)), distance: \"CONTENT_REDACTED\", durationSeconds: \"CONTENT_REDACTED\", routeBBox: \"CONTENT_REDACTED\")"}
 }
 
 /// Returns the result of the route calculation. Metadata includes legs and route summary.
 public struct CalculateRouteOutput: Swift.Sendable {
-    /// Contains details about each path between a pair of positions included along a route such as: StartPosition, EndPosition, Distance, DurationSeconds, Geometry, and Steps. The number of legs returned corresponds to one fewer than the total number of positions in the request. For example, a route with a departure position and destination position returns one leg with the positions [snapped to a nearby road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html):
+    /// Contains details about each path between a pair of positions included along a route such as: StartPosition, EndPosition, Distance, DurationSeconds, Geometry, and Steps. The number of legs returned corresponds to one fewer than the total number of positions in the request. For example, a route with a departure position and destination position returns one leg with the positions [snapped to a nearby road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html):
     ///
     /// * The StartPosition is the departure position.
     ///
@@ -1942,8 +2060,7 @@ public struct CalculateRouteOutput: Swift.Sendable {
     public init(
         legs: [LocationClientTypes.Leg]? = nil,
         summary: LocationClientTypes.CalculateRouteSummary? = nil
-    )
-    {
+    ) {
         self.legs = legs
         self.summary = summary
     }
@@ -1957,19 +2074,19 @@ public struct CalculateRouteMatrixInput: Swift.Sendable {
     public var carModeOptions: LocationClientTypes.CalculateRouteCarModeOptions?
     /// Sets the time of departure as the current time. Uses the current time to calculate the route matrix. You can't set both DepartureTime and DepartNow. If neither is set, the best time of day to travel with the best traffic conditions is used to calculate the route matrix. Default Value: false Valid Values: false | true
     public var departNow: Swift.Bool?
-    /// The list of departure (origin) positions for the route matrix. An array of points, each of which is itself a 2-value array defined in [WGS 84](https://earth-info.nga.mil/GandG/wgs84/index.html) format: [longitude, latitude]. For example, [-123.115, 49.285]. Depending on the data provider selected in the route calculator resource there may be additional restrictions on the inputs you can choose. See [ Position restrictions](https://docs.aws.amazon.com/location/latest/developerguide/calculate-route-matrix.html#matrix-routing-position-limits) in the Amazon Location Service Developer Guide. For route calculators that use Esri as the data provider, if you specify a departure that's not located on a road, Amazon Location [ moves the position to the nearest road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html). The snapped value is available in the result in SnappedDeparturePositions. Valid Values: [-180 to 180,-90 to 90]
+    /// The list of departure (origin) positions for the route matrix. An array of points, each of which is itself a 2-value array defined in [WGS 84](https://earth-info.nga.mil/GandG/wgs84/index.html) format: [longitude, latitude]. For example, [-123.115, 49.285]. Depending on the data provider selected in the route calculator resource there may be additional restrictions on the inputs you can choose. See [ Position restrictions](https://docs.aws.amazon.com/location/previous/developerguide/calculate-route-matrix.html#matrix-routing-position-limits) in the Amazon Location Service Developer Guide. For route calculators that use Esri as the data provider, if you specify a departure that's not located on a road, Amazon Location [ moves the position to the nearest road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html). The snapped value is available in the result in SnappedDeparturePositions. Valid Values: [-180 to 180,-90 to 90]
     /// This member is required.
     public var departurePositions: [[Swift.Double]]?
     /// Specifies the desired time of departure. Uses the given time to calculate the route matrix. You can't set both DepartureTime and DepartNow. If neither is set, the best time of day to travel with the best traffic conditions is used to calculate the route matrix. Setting a departure time in the past returns a 400 ValidationException error.
     ///
     /// * In [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sssZ. For example, 2020–07-2T12:15:20.000Z+01:00
     public var departureTime: Foundation.Date?
-    /// The list of destination positions for the route matrix. An array of points, each of which is itself a 2-value array defined in [WGS 84](https://earth-info.nga.mil/GandG/wgs84/index.html) format: [longitude, latitude]. For example, [-122.339, 47.615] Depending on the data provider selected in the route calculator resource there may be additional restrictions on the inputs you can choose. See [ Position restrictions](https://docs.aws.amazon.com/location/latest/developerguide/calculate-route-matrix.html#matrix-routing-position-limits) in the Amazon Location Service Developer Guide. For route calculators that use Esri as the data provider, if you specify a destination that's not located on a road, Amazon Location [ moves the position to the nearest road](https://docs.aws.amazon.com/location/latest/developerguide/snap-to-nearby-road.html). The snapped value is available in the result in SnappedDestinationPositions. Valid Values: [-180 to 180,-90 to 90]
+    /// The list of destination positions for the route matrix. An array of points, each of which is itself a 2-value array defined in [WGS 84](https://earth-info.nga.mil/GandG/wgs84/index.html) format: [longitude, latitude]. For example, [-122.339, 47.615] Depending on the data provider selected in the route calculator resource there may be additional restrictions on the inputs you can choose. See [ Position restrictions](https://docs.aws.amazon.com/location/previous/developerguide/calculate-route-matrix.html#matrix-routing-position-limits) in the Amazon Location Service Developer Guide. For route calculators that use Esri as the data provider, if you specify a destination that's not located on a road, Amazon Location [ moves the position to the nearest road](https://docs.aws.amazon.com/location/previous/developerguide/snap-to-nearby-road.html). The snapped value is available in the result in SnappedDestinationPositions. Valid Values: [-180 to 180,-90 to 90]
     /// This member is required.
     public var destinationPositions: [[Swift.Double]]?
     /// Set the unit system to specify the distance. Default Value: Kilometers
     public var distanceUnit: LocationClientTypes.DistanceUnit?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// Specifies the mode of transport when calculating a route. Used in estimating the speed of travel and road compatibility. The TravelMode you specify also determines how you specify route preferences:
     ///
@@ -1978,7 +2095,7 @@ public struct CalculateRouteMatrixInput: Swift.Sendable {
     /// * If traveling by Truck use the TruckModeOptions parameter.
     ///
     ///
-    /// Bicycle or Motorcycle are only valid when using Grab as a data provider, and only within Southeast Asia. Truck is not available for Grab. For more information about using Grab as a data provider, see [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/grab.html) in the Amazon Location Service Developer Guide. Default Value: Car
+    /// Bicycle or Motorcycle are only valid when using Grab as a data provider, and only within Southeast Asia. Truck is not available for Grab. For more information about using Grab as a data provider, see [GrabMaps](https://docs.aws.amazon.com/location/previous/developerguide/grab.html) in the Amazon Location Service Developer Guide. Default Value: Car
     public var travelMode: LocationClientTypes.TravelMode?
     /// Specifies route preferences when traveling by Truck, such as avoiding routes that use ferries or tolls, and truck specifications to consider when choosing an optimal road. Requirements: TravelMode must be specified as Truck.
     public var truckModeOptions: LocationClientTypes.CalculateRouteTruckModeOptions?
@@ -1994,8 +2111,7 @@ public struct CalculateRouteMatrixInput: Swift.Sendable {
         key: Swift.String? = nil,
         travelMode: LocationClientTypes.TravelMode? = nil,
         truckModeOptions: LocationClientTypes.CalculateRouteTruckModeOptions? = nil
-    )
-    {
+    ) {
         self.calculatorName = calculatorName
         self.carModeOptions = carModeOptions
         self.departNow = departNow
@@ -2011,7 +2127,7 @@ public struct CalculateRouteMatrixInput: Swift.Sendable {
 
 extension CalculateRouteMatrixInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CalculateRouteMatrixInput(calculatorName: \(Swift.String(describing: calculatorName)), carModeOptions: \(Swift.String(describing: carModeOptions)), departNow: \(Swift.String(describing: departNow)), departureTime: \(Swift.String(describing: departureTime)), distanceUnit: \(Swift.String(describing: distanceUnit)), travelMode: \(Swift.String(describing: travelMode)), truckModeOptions: \(Swift.String(describing: truckModeOptions)), departurePositions: \"CONTENT_REDACTED\", destinationPositions: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\")"}
+        "CalculateRouteMatrixInput(calculatorName: \(Swift.String(describing: calculatorName)), carModeOptions: \(Swift.String(describing: carModeOptions)), distanceUnit: \(Swift.String(describing: distanceUnit)), travelMode: \(Swift.String(describing: travelMode)), truckModeOptions: \(Swift.String(describing: truckModeOptions)), departNow: \"CONTENT_REDACTED\", departurePositions: \"CONTENT_REDACTED\", departureTime: \"CONTENT_REDACTED\", destinationPositions: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -2095,8 +2211,7 @@ extension LocationClientTypes {
         public init(
             code: LocationClientTypes.RouteMatrixErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -2118,13 +2233,17 @@ extension LocationClientTypes {
             distance: Swift.Double? = nil,
             durationSeconds: Swift.Double? = nil,
             error: LocationClientTypes.RouteMatrixEntryError? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.durationSeconds = durationSeconds
             self.error = error
         }
     }
+}
+
+extension LocationClientTypes.RouteMatrixEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RouteMatrixEntry(error: \(Swift.String(describing: error)), distance: \"CONTENT_REDACTED\", durationSeconds: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -2140,7 +2259,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// The unit of measurement for route distances.
@@ -2158,8 +2277,7 @@ extension LocationClientTypes {
             distanceUnit: LocationClientTypes.DistanceUnit? = nil,
             errorCount: Swift.Int? = nil,
             routeCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.distanceUnit = distanceUnit
             self.errorCount = errorCount
@@ -2186,8 +2304,7 @@ public struct CalculateRouteMatrixOutput: Swift.Sendable {
         snappedDeparturePositions: [[Swift.Double]]? = nil,
         snappedDestinationPositions: [[Swift.Double]]? = nil,
         summary: LocationClientTypes.CalculateRouteMatrixSummary? = nil
-    )
-    {
+    ) {
         self.routeMatrix = routeMatrix
         self.snappedDeparturePositions = snappedDeparturePositions
         self.snappedDestinationPositions = snappedDestinationPositions
@@ -2198,6 +2315,87 @@ public struct CalculateRouteMatrixOutput: Swift.Sendable {
 extension CalculateRouteMatrixOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "CalculateRouteMatrixOutput(routeMatrix: \(Swift.String(describing: routeMatrix)), summary: \(Swift.String(describing: summary)), snappedDeparturePositions: \"CONTENT_REDACTED\", snappedDestinationPositions: \"CONTENT_REDACTED\")"}
+}
+
+public struct CancelJobInput: Swift.Sendable {
+    /// The unique identifier of the job to cancel.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        jobId: Swift.String? = nil
+    ) {
+        self.jobId = jobId
+    }
+}
+
+extension LocationClientTypes {
+
+    public enum JobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The job has been cancelled and cannot be resumed.
+        case cancelled
+        /// The job is being cancelled.
+        case cancelling
+        /// The job has processed all records and is complete.
+        case completed
+        /// The job has failed to process all records.
+        case failed
+        /// The job has not yet started.
+        case pending
+        /// The job is currently running.
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobStatus] {
+            return [
+                .cancelled,
+                .cancelling,
+                .completed,
+                .failed,
+                .pending,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "Cancelled"
+            case .cancelling: return "Cancelling"
+            case .completed: return "Completed"
+            case .failed: return "Failed"
+            case .pending: return "Pending"
+            case .running: return "Running"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CancelJobOutput: Swift.Sendable {
+    /// Amazon Resource Name (ARN) of the cancelled job.
+    /// This member is required.
+    public var jobArn: Swift.String?
+    /// Unique job identifier.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// Job status after cancellation request.
+    /// This member is required.
+    public var status: LocationClientTypes.JobStatus?
+
+    public init(
+        jobArn: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        status: LocationClientTypes.JobStatus? = nil
+    ) {
+        self.jobArn = jobArn
+        self.jobId = jobId
+        self.status = status
+    }
 }
 
 extension LocationClientTypes {
@@ -2214,8 +2412,7 @@ extension LocationClientTypes {
         public init(
             earfcn: Swift.Int = 0,
             pci: Swift.Int = 0
-        )
-        {
+        ) {
             self.earfcn = earfcn
             self.pci = pci
         }
@@ -2246,8 +2443,7 @@ extension LocationClientTypes {
             pci: Swift.Int = 0,
             rsrp: Swift.Int? = nil,
             rsrq: Swift.Float? = nil
-        )
-        {
+        ) {
             self.cellId = cellId
             self.earfcn = earfcn
             self.pci = pci
@@ -2296,8 +2492,7 @@ extension LocationClientTypes {
             rsrq: Swift.Float? = nil,
             tac: Swift.Int? = nil,
             timingAdvance: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cellId = cellId
             self.localId = localId
             self.mcc = mcc
@@ -2322,8 +2517,7 @@ extension LocationClientTypes {
 
         public init(
             lteCellDetails: [LocationClientTypes.LteCellDetails]? = nil
-        )
-        {
+        ) {
             self.lteCellDetails = lteCellDetails
         }
     }
@@ -2363,8 +2557,7 @@ public struct CreateGeofenceCollectionInput: Swift.Sendable {
         description: Swift.String? = nil,
         kmsKeyId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.description = description
         self.kmsKeyId = kmsKeyId
@@ -2389,12 +2582,16 @@ public struct CreateGeofenceCollectionOutput: Swift.Sendable {
         collectionArn: Swift.String? = nil,
         collectionName: Swift.String? = nil,
         createTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collectionArn = collectionArn
         self.collectionName = collectionName
         self.createTime = createTime
     }
+}
+
+extension CreateGeofenceCollectionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateGeofenceCollectionOutput(collectionArn: \(Swift.String(describing: collectionArn)), collectionName: \(Swift.String(describing: collectionName)), createTime: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -2403,9 +2600,9 @@ extension LocationClientTypes {
     public struct MapConfiguration: Swift.Sendable {
         /// Specifies the custom layers for the style. Leave unset to not enable any custom layer, or, for styles that support custom layers, you can enable layer(s), such as POI layer for the VectorEsriNavigation style. Default is unset. Not all map resources or styles support custom layers. See Custom Layers for more information.
         public var customLayers: [Swift.String]?
-        /// Specifies the political view for the style. Leave unset to not use a political view, or, for styles that support specific political views, you can choose a view, such as IND for the Indian view. Default is unset. Not all map resources or styles support political view styles. See [Political views](https://docs.aws.amazon.com/location/latest/developerguide/map-concepts.html#political-views) for more information.
+        /// Specifies the political view for the style. Leave unset to not use a political view, or, for styles that support specific political views, you can choose a view, such as IND for the Indian view. Default is unset. Not all map resources or styles support political view styles. See [Political views](https://docs.aws.amazon.com/location/previous/developerguide/map-concepts.html#political-views) for more information.
         public var politicalView: Swift.String?
-        /// Specifies the map style selected from an available data provider. Valid [Esri map styles](https://docs.aws.amazon.com/location/latest/developerguide/esri.html):
+        /// Specifies the map style selected from an available data provider. Valid [Esri map styles](https://docs.aws.amazon.com/location/previous/developerguide/esri.html):
         ///
         /// * VectorEsriDarkGrayCanvas – The Esri Dark Gray Canvas map style. A vector basemap with a dark gray, neutral background with minimal colors, labels, and features that's designed to draw attention to your thematic content.
         ///
@@ -2420,7 +2617,7 @@ extension LocationClientTypes {
         /// * VectorEsriNavigation – The Esri Navigation map style, which provides a detailed basemap for the world symbolized with a custom navigation map style that's designed for use during the day in mobile devices.
         ///
         ///
-        /// Valid [HERE Technologies map styles](https://docs.aws.amazon.com/location/latest/developerguide/HERE.html):
+        /// Valid [HERE Technologies map styles](https://docs.aws.amazon.com/location/previous/developerguide/HERE.html):
         ///
         /// * VectorHereContrast – The HERE Contrast (Berlin) map style is a high contrast detailed base map of the world that blends 3D and 2D rendering. The VectorHereContrast style has been renamed from VectorHereBerlin. VectorHereBerlin has been deprecated, but will continue to work in applications that use it.
         ///
@@ -2433,14 +2630,14 @@ extension LocationClientTypes {
         /// * HybridHereExploreSatellite – A global map displaying the road network, street names, and city labels over satellite imagery. This style will automatically retrieve both raster and vector tiles, and your charges will be based on total tiles retrieved. Hybrid styles use both vector and raster tiles when rendering the map that you see. This means that more tiles are retrieved than when using either vector or raster tiles alone. Your charges will include all tiles retrieved.
         ///
         ///
-        /// Valid [GrabMaps map styles](https://docs.aws.amazon.com/location/latest/developerguide/grab.html):
+        /// Valid [GrabMaps map styles](https://docs.aws.amazon.com/location/previous/developerguide/grab.html):
         ///
         /// * VectorGrabStandardLight – The Grab Standard Light map style provides a basemap with detailed land use coloring, area names, roads, landmarks, and points of interest covering Southeast Asia.
         ///
         /// * VectorGrabStandardDark – The Grab Standard Dark map style provides a dark variation of the standard basemap covering Southeast Asia.
         ///
         ///
-        /// Grab provides maps only for countries in Southeast Asia, and is only available in the Asia Pacific (Singapore) Region (ap-southeast-1). For more information, see [GrabMaps countries and area covered](https://docs.aws.amazon.com/location/latest/developerguide/grab.html#grab-coverage-area). Valid [Open Data map styles](https://docs.aws.amazon.com/location/latest/developerguide/open-data.html):
+        /// Grab provides maps only for countries in Southeast Asia, and is only available in the Asia Pacific (Singapore) Region (ap-southeast-1). For more information, see [GrabMaps countries and area covered](https://docs.aws.amazon.com/location/previous/developerguide/grab.html#grab-coverage-area). Valid [Open Data map styles](https://docs.aws.amazon.com/location/previous/developerguide/open-data.html):
         ///
         /// * VectorOpenDataStandardLight – The Open Data Standard Light map style provides a detailed basemap for the world suitable for website and mobile application use. The map includes highways major roads, minor roads, railways, water features, cities, parks, landmarks, building footprints, and administrative boundaries.
         ///
@@ -2456,13 +2653,17 @@ extension LocationClientTypes {
             customLayers: [Swift.String]? = nil,
             politicalView: Swift.String? = nil,
             style: Swift.String? = nil
-        )
-        {
+        ) {
             self.customLayers = customLayers
             self.politicalView = politicalView
             self.style = style
         }
     }
+}
+
+extension LocationClientTypes.MapConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "MapConfiguration(customLayers: \(Swift.String(describing: customLayers)), style: \(Swift.String(describing: style)), politicalView: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateMapInput: Swift.Sendable {
@@ -2500,8 +2701,7 @@ public struct CreateMapInput: Swift.Sendable {
         description: Swift.String? = nil,
         mapName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.description = description
         self.mapName = mapName
@@ -2526,12 +2726,16 @@ public struct CreateMapOutput: Swift.Sendable {
         createTime: Foundation.Date? = nil,
         mapArn: Swift.String? = nil,
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.mapArn = mapArn
         self.mapName = mapName
     }
+}
+
+extension CreateMapOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateMapOutput(mapArn: \(Swift.String(describing: mapArn)), mapName: \(Swift.String(describing: mapName)), createTime: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -2588,8 +2792,7 @@ extension LocationClientTypes {
 
         public init(
             intendedUse: LocationClientTypes.IntendedUse? = nil
-        )
-        {
+        ) {
             self.intendedUse = intendedUse
         }
     }
@@ -2598,14 +2801,14 @@ extension LocationClientTypes {
 public struct CreatePlaceIndexInput: Swift.Sendable {
     /// Specifies the geospatial data provider for the new place index. This field is case-sensitive. Enter the valid values as shown. For example, entering HERE returns an error. Valid values include:
     ///
-    /// * Esri – For additional information about [Esri](https://docs.aws.amazon.com/location/latest/developerguide/esri.html)'s coverage in your region of interest, see [Esri details on geocoding coverage](https://developers.arcgis.com/rest/geocode/api-reference/geocode-coverage.htm).
+    /// * Esri – For additional information about [Esri](https://docs.aws.amazon.com/location/previous/developerguide/esri.html)'s coverage in your region of interest, see [Esri details on geocoding coverage](https://developers.arcgis.com/rest/geocode/api-reference/geocode-coverage.htm).
     ///
-    /// * Grab – Grab provides place index functionality for Southeast Asia. For additional information about [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/grab.html)' coverage, see [GrabMaps countries and areas covered](https://docs.aws.amazon.com/location/latest/developerguide/grab.html#grab-coverage-area).
+    /// * Grab – Grab provides place index functionality for Southeast Asia. For additional information about [GrabMaps](https://docs.aws.amazon.com/location/previous/developerguide/grab.html)' coverage, see [GrabMaps countries and areas covered](https://docs.aws.amazon.com/location/previous/developerguide/grab.html#grab-coverage-area).
     ///
-    /// * Here – For additional information about [HERE Technologies](https://docs.aws.amazon.com/location/latest/developerguide/HERE.html)' coverage in your region of interest, see [HERE details on goecoding coverage](https://developer.here.com/documentation/geocoder/dev_guide/topics/coverage-geocoder.html). If you specify HERE Technologies (Here) as the data provider, you may not [store results](https://docs.aws.amazon.com/location-places/latest/APIReference/API_DataSourceConfiguration.html) for locations in Japan. For more information, see the [Amazon Web Services Service Terms](http://aws.amazon.com/service-terms/) for Amazon Location Service.
+    /// * Here – For additional information about [HERE Technologies](https://docs.aws.amazon.com/location/previous/developerguide/HERE.html)' coverage in your region of interest, see [HERE details on goecoding coverage](https://developer.here.com/documentation/geocoder/dev_guide/topics/coverage-geocoder.html). If you specify HERE Technologies (Here) as the data provider, you may not [store results](https://docs.aws.amazon.com/location-places/latest/APIReference/API_DataSourceConfiguration.html) for locations in Japan. For more information, see the [Amazon Web Services service terms](http://aws.amazon.com/service-terms/) for Amazon Location Service.
     ///
     ///
-    /// For additional information , see [Data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html) on the Amazon Location Service Developer Guide.
+    /// For additional information , see [Data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html) on the Amazon Location Service developer guide.
     /// This member is required.
     public var dataSource: Swift.String?
     /// Specifies the data storage option requesting Places.
@@ -2642,8 +2845,7 @@ public struct CreatePlaceIndexInput: Swift.Sendable {
         description: Swift.String? = nil,
         indexName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.dataSource = dataSource
         self.dataSourceConfiguration = dataSourceConfiguration
         self.description = description
@@ -2669,12 +2871,16 @@ public struct CreatePlaceIndexOutput: Swift.Sendable {
         createTime: Foundation.Date? = nil,
         indexArn: Swift.String? = nil,
         indexName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.indexArn = indexArn
         self.indexName = indexName
     }
+}
+
+extension CreatePlaceIndexOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreatePlaceIndexOutput(indexArn: \(Swift.String(describing: indexArn)), indexName: \(Swift.String(describing: indexName)), createTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateRouteCalculatorInput: Swift.Sendable {
@@ -2689,14 +2895,14 @@ public struct CreateRouteCalculatorInput: Swift.Sendable {
     public var calculatorName: Swift.String?
     /// Specifies the data provider of traffic and road network data. This field is case-sensitive. Enter the valid values as shown. For example, entering HERE returns an error. Valid values include:
     ///
-    /// * Esri – For additional information about [Esri](https://docs.aws.amazon.com/location/latest/developerguide/esri.html)'s coverage in your region of interest, see [Esri details on street networks and traffic coverage](https://doc.arcgis.com/en/arcgis-online/reference/network-coverage.htm). Route calculators that use Esri as a data source only calculate routes that are shorter than 400 km.
+    /// * Esri – For additional information about [Esri](https://docs.aws.amazon.com/location/previous/developerguide/esri.html)'s coverage in your region of interest, see [Esri details on street networks and traffic coverage](https://doc.arcgis.com/en/arcgis-online/reference/network-coverage.htm). Route calculators that use Esri as a data source only calculate routes that are shorter than 400 km.
     ///
-    /// * Grab – Grab provides routing functionality for Southeast Asia. For additional information about [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/grab.html)' coverage, see [GrabMaps countries and areas covered](https://docs.aws.amazon.com/location/latest/developerguide/grab.html#grab-coverage-area).
+    /// * Grab – Grab provides routing functionality for Southeast Asia. For additional information about [GrabMaps](https://docs.aws.amazon.com/location/previous/developerguide/grab.html)' coverage, see [GrabMaps countries and areas covered](https://docs.aws.amazon.com/location/previous/developerguide/grab.html#grab-coverage-area).
     ///
-    /// * Here – For additional information about [HERE Technologies](https://docs.aws.amazon.com/location/latest/developerguide/HERE.html)' coverage in your region of interest, see [HERE car routing coverage](https://developer.here.com/documentation/routing-api/dev_guide/topics/coverage/car-routing.html) and [HERE truck routing coverage](https://developer.here.com/documentation/routing-api/dev_guide/topics/coverage/truck-routing.html).
+    /// * Here – For additional information about [HERE Technologies](https://docs.aws.amazon.com/location/previous/developerguide/HERE.html)' coverage in your region of interest, see [HERE car routing coverage](https://developer.here.com/documentation/routing-api/dev_guide/topics/coverage/car-routing.html) and [HERE truck routing coverage](https://developer.here.com/documentation/routing-api/dev_guide/topics/coverage/truck-routing.html).
     ///
     ///
-    /// For additional information , see [Data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html) on the Amazon Location Service Developer Guide.
+    /// For additional information , see [Data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html) on the Amazon Location Service Developer Guide.
     /// This member is required.
     public var dataSource: Swift.String?
     /// The optional description for the route calculator resource.
@@ -2726,8 +2932,7 @@ public struct CreateRouteCalculatorInput: Swift.Sendable {
         dataSource: Swift.String? = nil,
         description: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.calculatorName = calculatorName
         self.dataSource = dataSource
         self.description = description
@@ -2756,12 +2961,16 @@ public struct CreateRouteCalculatorOutput: Swift.Sendable {
         calculatorArn: Swift.String? = nil,
         calculatorName: Swift.String? = nil,
         createTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.calculatorArn = calculatorArn
         self.calculatorName = calculatorName
         self.createTime = createTime
     }
+}
+
+extension CreateRouteCalculatorOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateRouteCalculatorOutput(calculatorArn: \(Swift.String(describing: calculatorArn)), calculatorName: \(Swift.String(describing: calculatorName)), createTime: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -2851,8 +3060,7 @@ public struct CreateTrackerInput: Swift.Sendable {
         positionFiltering: LocationClientTypes.PositionFiltering? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.eventBridgeEnabled = eventBridgeEnabled
         self.kmsKeyEnableGeospatialQueries = kmsKeyEnableGeospatialQueries
@@ -2880,12 +3088,16 @@ public struct CreateTrackerOutput: Swift.Sendable {
         createTime: Foundation.Date? = nil,
         trackerArn: Swift.String? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.trackerArn = trackerArn
         self.trackerName = trackerName
     }
+}
+
+extension CreateTrackerOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateTrackerOutput(trackerArn: \(Swift.String(describing: trackerArn)), trackerName: \(Swift.String(describing: trackerName)), createTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct DeleteGeofenceCollectionInput: Swift.Sendable {
@@ -2895,8 +3107,7 @@ public struct DeleteGeofenceCollectionInput: Swift.Sendable {
 
     public init(
         collectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
     }
 }
@@ -2913,8 +3124,7 @@ public struct DeleteMapInput: Swift.Sendable {
 
     public init(
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.mapName = mapName
     }
 }
@@ -2931,8 +3141,7 @@ public struct DeletePlaceIndexInput: Swift.Sendable {
 
     public init(
         indexName: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
     }
 }
@@ -2949,8 +3158,7 @@ public struct DeleteRouteCalculatorInput: Swift.Sendable {
 
     public init(
         calculatorName: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatorName = calculatorName
     }
 }
@@ -2967,8 +3175,7 @@ public struct DeleteTrackerInput: Swift.Sendable {
 
     public init(
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.trackerName = trackerName
     }
 }
@@ -2985,8 +3192,7 @@ public struct DescribeGeofenceCollectionInput: Swift.Sendable {
 
     public init(
         collectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
     }
 }
@@ -3025,8 +3231,7 @@ public struct DescribeGeofenceCollectionOutput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collectionArn = collectionArn
         self.collectionName = collectionName
         self.createTime = createTime
@@ -3038,6 +3243,11 @@ public struct DescribeGeofenceCollectionOutput: Swift.Sendable {
     }
 }
 
+extension DescribeGeofenceCollectionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribeGeofenceCollectionOutput(collectionArn: \(Swift.String(describing: collectionArn)), collectionName: \(Swift.String(describing: collectionName)), description: \(Swift.String(describing: description)), geofenceCount: \(Swift.String(describing: geofenceCount)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), tags: \(Swift.String(describing: tags)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
+}
+
 public struct DescribeMapInput: Swift.Sendable {
     /// The name of the map resource.
     /// This member is required.
@@ -3045,8 +3255,7 @@ public struct DescribeMapInput: Swift.Sendable {
 
     public init(
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.mapName = mapName
     }
 }
@@ -3087,8 +3296,7 @@ public struct DescribeMapOutput: Swift.Sendable {
         mapName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.createTime = createTime
         self.dataSource = dataSource
@@ -3100,6 +3308,11 @@ public struct DescribeMapOutput: Swift.Sendable {
     }
 }
 
+extension DescribeMapOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribeMapOutput(configuration: \(Swift.String(describing: configuration)), dataSource: \(Swift.String(describing: dataSource)), description: \(Swift.String(describing: description)), mapArn: \(Swift.String(describing: mapArn)), mapName: \(Swift.String(describing: mapName)), tags: \(Swift.String(describing: tags)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
+}
+
 public struct DescribePlaceIndexInput: Swift.Sendable {
     /// The name of the place index resource.
     /// This member is required.
@@ -3107,8 +3320,7 @@ public struct DescribePlaceIndexInput: Swift.Sendable {
 
     public init(
         indexName: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
     }
 }
@@ -3126,7 +3338,7 @@ public struct DescribePlaceIndexOutput: Swift.Sendable {
     /// * Here
     ///
     ///
-    /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+    /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
     /// This member is required.
     public var dataSource: Swift.String?
     /// The specified data storage option for requesting Places.
@@ -3158,8 +3370,7 @@ public struct DescribePlaceIndexOutput: Swift.Sendable {
         indexName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.dataSource = dataSource
         self.dataSourceConfiguration = dataSourceConfiguration
@@ -3171,6 +3382,11 @@ public struct DescribePlaceIndexOutput: Swift.Sendable {
     }
 }
 
+extension DescribePlaceIndexOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribePlaceIndexOutput(dataSource: \(Swift.String(describing: dataSource)), dataSourceConfiguration: \(Swift.String(describing: dataSourceConfiguration)), description: \(Swift.String(describing: description)), indexArn: \(Swift.String(describing: indexArn)), indexName: \(Swift.String(describing: indexName)), tags: \(Swift.String(describing: tags)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
+}
+
 public struct DescribeRouteCalculatorInput: Swift.Sendable {
     /// The name of the route calculator resource.
     /// This member is required.
@@ -3178,8 +3394,7 @@ public struct DescribeRouteCalculatorInput: Swift.Sendable {
 
     public init(
         calculatorName: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatorName = calculatorName
     }
 }
@@ -3207,7 +3422,7 @@ public struct DescribeRouteCalculatorOutput: Swift.Sendable {
     /// * Here
     ///
     ///
-    /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+    /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
     /// This member is required.
     public var dataSource: Swift.String?
     /// The optional description of the route calculator resource.
@@ -3229,8 +3444,7 @@ public struct DescribeRouteCalculatorOutput: Swift.Sendable {
         description: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.calculatorArn = calculatorArn
         self.calculatorName = calculatorName
         self.createTime = createTime
@@ -3241,6 +3455,11 @@ public struct DescribeRouteCalculatorOutput: Swift.Sendable {
     }
 }
 
+extension DescribeRouteCalculatorOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribeRouteCalculatorOutput(calculatorArn: \(Swift.String(describing: calculatorArn)), calculatorName: \(Swift.String(describing: calculatorName)), dataSource: \(Swift.String(describing: dataSource)), description: \(Swift.String(describing: description)), tags: \(Swift.String(describing: tags)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
+}
+
 public struct DescribeTrackerInput: Swift.Sendable {
     /// The name of the tracker resource.
     /// This member is required.
@@ -3248,8 +3467,7 @@ public struct DescribeTrackerInput: Swift.Sendable {
 
     public init(
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.trackerName = trackerName
     }
 }
@@ -3294,8 +3512,7 @@ public struct DescribeTrackerOutput: Swift.Sendable {
         trackerArn: Swift.String? = nil,
         trackerName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.description = description
         self.eventBridgeEnabled = eventBridgeEnabled
@@ -3307,6 +3524,11 @@ public struct DescribeTrackerOutput: Swift.Sendable {
         self.trackerName = trackerName
         self.updateTime = updateTime
     }
+}
+
+extension DescribeTrackerOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribeTrackerOutput(description: \(Swift.String(describing: description)), eventBridgeEnabled: \(Swift.String(describing: eventBridgeEnabled)), kmsKeyEnableGeospatialQueries: \(Swift.String(describing: kmsKeyEnableGeospatialQueries)), kmsKeyId: \(Swift.String(describing: kmsKeyId)), positionFiltering: \(Swift.String(describing: positionFiltering)), tags: \(Swift.String(describing: tags)), trackerArn: \(Swift.String(describing: trackerArn)), trackerName: \(Swift.String(describing: trackerName)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -3323,8 +3545,7 @@ extension LocationClientTypes {
         public init(
             macAddress: Swift.String? = nil,
             rss: Swift.Int? = nil
-        )
-        {
+        ) {
             self.macAddress = macAddress
             self.rss = rss
         }
@@ -3361,8 +3582,7 @@ extension LocationClientTypes {
             position: [Swift.Double]? = nil,
             sampleTime: Foundation.Date? = nil,
             wiFiAccessPoints: [LocationClientTypes.WiFiAccessPoint]? = nil
-        )
-        {
+        ) {
             self.accuracy = accuracy
             self.cellSignals = cellSignals
             self.deviceId = deviceId
@@ -3376,7 +3596,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.DeviceState: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DeviceState(accuracy: \(Swift.String(describing: accuracy)), cellSignals: \(Swift.String(describing: cellSignals)), deviceId: \(Swift.String(describing: deviceId)), ipv4Address: \(Swift.String(describing: ipv4Address)), sampleTime: \(Swift.String(describing: sampleTime)), wiFiAccessPoints: \(Swift.String(describing: wiFiAccessPoints)), position: \"CONTENT_REDACTED\")"}
+        "DeviceState(accuracy: \(Swift.String(describing: accuracy)), cellSignals: \(Swift.String(describing: cellSignals)), deviceId: \(Swift.String(describing: deviceId)), ipv4Address: \(Swift.String(describing: ipv4Address)), wiFiAccessPoints: \(Swift.String(describing: wiFiAccessPoints)), position: \"CONTENT_REDACTED\", sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct DisassociateTrackerConsumerInput: Swift.Sendable {
@@ -3392,8 +3612,7 @@ public struct DisassociateTrackerConsumerInput: Swift.Sendable {
     public init(
         consumerArn: Swift.String? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.consumerArn = consumerArn
         self.trackerName = trackerName
     }
@@ -3471,8 +3690,7 @@ extension LocationClientTypes {
             geofenceProperties: [Swift.String: Swift.String]? = nil,
             isDeviceInGeofence: Swift.Bool? = nil,
             nearestDistance: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.eventId = eventId
             self.eventType = eventType
             self.forecastedBreachTime = forecastedBreachTime
@@ -3486,12 +3704,12 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.ForecastedEvent: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ForecastedEvent(eventId: \(Swift.String(describing: eventId)), eventType: \(Swift.String(describing: eventType)), forecastedBreachTime: \(Swift.String(describing: forecastedBreachTime)), geofenceId: \(Swift.String(describing: geofenceId)), isDeviceInGeofence: \(Swift.String(describing: isDeviceInGeofence)), nearestDistance: \(Swift.String(describing: nearestDistance)), geofenceProperties: \"CONTENT_REDACTED\")"}
+        "ForecastedEvent(eventId: \(Swift.String(describing: eventId)), eventType: \(Swift.String(describing: eventType)), geofenceId: \(Swift.String(describing: geofenceId)), isDeviceInGeofence: \(Swift.String(describing: isDeviceInGeofence)), nearestDistance: \(Swift.String(describing: nearestDistance)), forecastedBreachTime: \"CONTENT_REDACTED\", geofenceProperties: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
 
-    /// The device's position, IP address, and WiFi access points.
+    /// The device's position and speed.
     public struct ForecastGeofenceEventsDeviceState: Swift.Sendable {
         /// The device's position.
         /// This member is required.
@@ -3502,8 +3720,7 @@ extension LocationClientTypes {
         public init(
             position: [Swift.Double]? = nil,
             speed: Swift.Double? = nil
-        )
-        {
+        ) {
             self.position = position
             self.speed = speed
         }
@@ -3548,7 +3765,7 @@ public struct ForecastGeofenceEventsInput: Swift.Sendable {
     /// The name of the geofence collection.
     /// This member is required.
     public var collectionName: Swift.String?
-    /// The device's state, including current position and speed.
+    /// Represents the device's state, including its current position and speed. When speed is omitted, this API performs a containment check. The containment check operation returns IDLE events for geofences where the device is currently inside of, but no other events.
     /// This member is required.
     public var deviceState: LocationClientTypes.ForecastGeofenceEventsDeviceState?
     /// The distance unit used for the NearestDistance property returned in a forecasted event. The measurement system must match for DistanceUnit and SpeedUnit; if Kilometers is specified for DistanceUnit, then SpeedUnit must be KilometersPerHour. Default Value: Kilometers
@@ -3559,7 +3776,7 @@ public struct ForecastGeofenceEventsInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The speed unit for the device captured by the device state. The measurement system must match for DistanceUnit and SpeedUnit; if Kilometers is specified for DistanceUnit, then SpeedUnit must be KilometersPerHour. Default Value: KilometersPerHour.
     public var speedUnit: LocationClientTypes.SpeedUnit?
-    /// Specifies the time horizon in minutes for the forecasted events.
+    /// The forward-looking time window for forecasting, specified in minutes. The API only returns events that are predicted to occur within this time horizon. When no value is specified, this API performs a containment check. The containment check operation returns IDLE events for geofences where the device is currently inside of, but no other events.
     public var timeHorizonMinutes: Swift.Double?
 
     public init(
@@ -3570,8 +3787,7 @@ public struct ForecastGeofenceEventsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         speedUnit: LocationClientTypes.SpeedUnit? = nil,
         timeHorizonMinutes: Swift.Double? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.deviceState = deviceState
         self.distanceUnit = distanceUnit
@@ -3600,8 +3816,7 @@ public struct ForecastGeofenceEventsOutput: Swift.Sendable {
         forecastedEvents: [LocationClientTypes.ForecastedEvent]? = nil,
         nextToken: Swift.String? = nil,
         speedUnit: LocationClientTypes.SpeedUnit? = nil
-    )
-    {
+    ) {
         self.distanceUnit = distanceUnit
         self.forecastedEvents = forecastedEvents
         self.nextToken = nextToken
@@ -3618,8 +3833,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3632,8 +3846,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3663,8 +3876,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3688,8 +3900,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3711,8 +3922,7 @@ public struct GetGeofenceInput: Swift.Sendable {
     public init(
         collectionName: Swift.String? = nil,
         geofenceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.geofenceId = geofenceId
     }
@@ -3727,7 +3937,7 @@ public struct GetGeofenceOutput: Swift.Sendable {
     public var geofenceId: Swift.String?
     /// User defined properties of the geofence. A property is a key-value pair stored with the geofence and added to any geofence event triggered with that geofence. Format: "key" : "value"
     public var geofenceProperties: [Swift.String: Swift.String]?
-    /// Contains the geofence geometry details describing a polygon or a circle.
+    /// Contains the geofence geometry details describing the position of the geofence. Can be a circle, a polygon, or a multipolygon.
     /// This member is required.
     public var geometry: LocationClientTypes.GeofenceGeometry?
     /// Identifies the state of the geofence. A geofence will hold one of the following states:
@@ -3754,8 +3964,7 @@ public struct GetGeofenceOutput: Swift.Sendable {
         geometry: LocationClientTypes.GeofenceGeometry? = nil,
         status: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.geofenceId = geofenceId
         self.geofenceProperties = geofenceProperties
@@ -3767,7 +3976,7 @@ public struct GetGeofenceOutput: Swift.Sendable {
 
 extension GetGeofenceOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetGeofenceOutput(createTime: \(Swift.String(describing: createTime)), geofenceId: \(Swift.String(describing: geofenceId)), geometry: \(Swift.String(describing: geometry)), status: \(Swift.String(describing: status)), updateTime: \(Swift.String(describing: updateTime)), geofenceProperties: \"CONTENT_REDACTED\")"}
+        "GetGeofenceOutput(geofenceId: \(Swift.String(describing: geofenceId)), geometry: \(Swift.String(describing: geometry)), status: \(Swift.String(describing: status)), createTime: \"CONTENT_REDACTED\", geofenceProperties: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListGeofenceCollectionsInput: Swift.Sendable {
@@ -3779,8 +3988,7 @@ public struct ListGeofenceCollectionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3808,14 +4016,18 @@ extension LocationClientTypes {
             createTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collectionName = collectionName
             self.createTime = createTime
             self.description = description
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.ListGeofenceCollectionsResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListGeofenceCollectionsResponseEntry(collectionName: \(Swift.String(describing: collectionName)), description: \(Swift.String(describing: description)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListGeofenceCollectionsOutput: Swift.Sendable {
@@ -3828,8 +4040,7 @@ public struct ListGeofenceCollectionsOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListGeofenceCollectionsResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -3848,8 +4059,7 @@ public struct ListGeofencesInput: Swift.Sendable {
         collectionName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3868,7 +4078,7 @@ extension LocationClientTypes {
         public var geofenceId: Swift.String?
         /// User defined properties of the geofence. A property is a key-value pair stored with the geofence and added to any geofence event triggered with that geofence. Format: "key" : "value"
         public var geofenceProperties: [Swift.String: Swift.String]?
-        /// Contains the geofence geometry details describing a polygon or a circle.
+        /// Contains the geofence geometry details describing the position of the geofence. Can be a circle, a polygon, or a multipolygon.
         /// This member is required.
         public var geometry: LocationClientTypes.GeofenceGeometry?
         /// Identifies the state of the geofence. A geofence will hold one of the following states:
@@ -3895,8 +4105,7 @@ extension LocationClientTypes {
             geometry: LocationClientTypes.GeofenceGeometry? = nil,
             status: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.geofenceId = geofenceId
             self.geofenceProperties = geofenceProperties
@@ -3909,7 +4118,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.ListGeofenceResponseEntry: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ListGeofenceResponseEntry(createTime: \(Swift.String(describing: createTime)), geofenceId: \(Swift.String(describing: geofenceId)), geometry: \(Swift.String(describing: geometry)), status: \(Swift.String(describing: status)), updateTime: \(Swift.String(describing: updateTime)), geofenceProperties: \"CONTENT_REDACTED\")"}
+        "ListGeofenceResponseEntry(geofenceId: \(Swift.String(describing: geofenceId)), geometry: \(Swift.String(describing: geometry)), status: \(Swift.String(describing: status)), createTime: \"CONTENT_REDACTED\", geofenceProperties: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListGeofencesOutput: Swift.Sendable {
@@ -3922,8 +4131,7 @@ public struct ListGeofencesOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListGeofenceResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -3938,7 +4146,7 @@ public struct PutGeofenceInput: Swift.Sendable {
     public var geofenceId: Swift.String?
     /// Associates one of more properties with the geofence. A property is a key-value pair stored with the geofence and added to any geofence event triggered with that geofence. Format: "key" : "value"
     public var geofenceProperties: [Swift.String: Swift.String]?
-    /// Contains the details to specify the position of the geofence. Can be a polygon, a circle or a polygon encoded in Geobuf format. Including multiple selections will return a validation error. The [ geofence polygon](https://docs.aws.amazon.com/location-geofences/latest/APIReference/API_GeofenceGeometry.html) format supports a maximum of 1,000 vertices. The [Geofence Geobuf](https://docs.aws.amazon.com/location-geofences/latest/APIReference/API_GeofenceGeometry.html) format supports a maximum of 100,000 vertices.
+    /// Contains the details to specify the position of the geofence. Can be a circle, a polygon, or a multipolygon. Polygon and MultiPolygon geometries can be defined using their respective parameters, or encoded in Geobuf format using the Geobuf parameter. Including multiple geometry types in the same request will return a validation error. The geofence Polygon and MultiPolygon formats support a maximum of 1,000 total vertices. The Geobuf format supports a maximum of 100,000 vertices.
     /// This member is required.
     public var geometry: LocationClientTypes.GeofenceGeometry?
 
@@ -3947,8 +4155,7 @@ public struct PutGeofenceInput: Swift.Sendable {
         geofenceId: Swift.String? = nil,
         geofenceProperties: [Swift.String: Swift.String]? = nil,
         geometry: LocationClientTypes.GeofenceGeometry? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.geofenceId = geofenceId
         self.geofenceProperties = geofenceProperties
@@ -3976,12 +4183,16 @@ public struct PutGeofenceOutput: Swift.Sendable {
         createTime: Foundation.Date? = nil,
         geofenceId: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.geofenceId = geofenceId
         self.updateTime = updateTime
     }
+}
+
+extension PutGeofenceOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PutGeofenceOutput(geofenceId: \(Swift.String(describing: geofenceId)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateGeofenceCollectionInput: Swift.Sendable {
@@ -3994,8 +4205,7 @@ public struct UpdateGeofenceCollectionInput: Swift.Sendable {
     public init(
         collectionName: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionName = collectionName
         self.description = description
     }
@@ -4018,12 +4228,16 @@ public struct UpdateGeofenceCollectionOutput: Swift.Sendable {
         collectionArn: Swift.String? = nil,
         collectionName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collectionArn = collectionArn
         self.collectionName = collectionName
         self.updateTime = updateTime
     }
+}
+
+extension UpdateGeofenceCollectionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateGeofenceCollectionOutput(collectionArn: \(Swift.String(describing: collectionArn)), collectionName: \(Swift.String(describing: collectionName)), updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetDevicePositionInput: Swift.Sendable {
@@ -4037,8 +4251,7 @@ public struct GetDevicePositionInput: Swift.Sendable {
     public init(
         deviceId: Swift.String? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.trackerName = trackerName
     }
@@ -4068,8 +4281,7 @@ public struct GetDevicePositionOutput: Swift.Sendable {
         positionProperties: [Swift.String: Swift.String]? = nil,
         receivedTime: Foundation.Date? = nil,
         sampleTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.accuracy = accuracy
         self.deviceId = deviceId
         self.position = position
@@ -4081,7 +4293,7 @@ public struct GetDevicePositionOutput: Swift.Sendable {
 
 extension GetDevicePositionOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetDevicePositionOutput(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), receivedTime: \(Swift.String(describing: receivedTime)), sampleTime: \(Swift.String(describing: sampleTime)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\")"}
+        "GetDevicePositionOutput(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\", receivedTime: \"CONTENT_REDACTED\", sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetDevicePositionHistoryInput: Swift.Sendable {
@@ -4111,8 +4323,7 @@ public struct GetDevicePositionHistoryInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         startTimeInclusive: Foundation.Date? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.endTimeExclusive = endTimeExclusive
         self.maxResults = maxResults
@@ -4120,6 +4331,11 @@ public struct GetDevicePositionHistoryInput: Swift.Sendable {
         self.startTimeInclusive = startTimeInclusive
         self.trackerName = trackerName
     }
+}
+
+extension GetDevicePositionHistoryInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDevicePositionHistoryInput(deviceId: \(Swift.String(describing: deviceId)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \(Swift.String(describing: nextToken)), trackerName: \(Swift.String(describing: trackerName)), endTimeExclusive: \"CONTENT_REDACTED\", startTimeInclusive: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetDevicePositionHistoryOutput: Swift.Sendable {
@@ -4132,15 +4348,336 @@ public struct GetDevicePositionHistoryOutput: Swift.Sendable {
     public init(
         devicePositions: [LocationClientTypes.DevicePosition]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.devicePositions = devicePositions
         self.nextToken = nextToken
     }
 }
 
+public struct GetJobInput: Swift.Sendable {
+    /// The unique identifier of the job to retrieve.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        jobId: Swift.String? = nil
+    ) {
+        self.jobId = jobId
+    }
+}
+
+extension LocationClientTypes {
+
+    public enum JobAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The job will perform address validation over the job's input.
+        case validateAddress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobAction] {
+            return [
+                .validateAddress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .validateAddress: return "ValidateAddress"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    public enum ValidateAddressAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case countrySpecificAttributes
+        case position
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ValidateAddressAdditionalFeature] {
+            return [
+                .countrySpecificAttributes,
+                .position
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .countrySpecificAttributes: return "CountrySpecificAttributes"
+            case .position: return "Position"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Options specific to address validation jobs.
+    public struct ValidateAddressActionOptions: Swift.Sendable {
+        /// A list of optional additional parameters that can be requested for each result. Values:
+        ///
+        /// * Position - Return the position coordinates of the address if available.
+        ///
+        /// * CountrySpecificAttributes - Return additional information about the address specific to the country of origin.
+        public var additionalFeatures: [LocationClientTypes.ValidateAddressAdditionalFeature]?
+
+        public init(
+            additionalFeatures: [LocationClientTypes.ValidateAddressAdditionalFeature]? = nil
+        ) {
+            self.additionalFeatures = additionalFeatures
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Additional options for configuring job action parameters.
+    public struct JobActionOptions: Swift.Sendable {
+        /// Options specific to address validation jobs.
+        public var validateAddress: LocationClientTypes.ValidateAddressActionOptions?
+
+        public init(
+            validateAddress: LocationClientTypes.ValidateAddressActionOptions? = nil
+        ) {
+            self.validateAddress = validateAddress
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    public enum JobErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalServerError
+        case validationError
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobErrorCode] {
+            return [
+                .internalServerError,
+                .validationError
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalServerError: return "InternalServerError"
+            case .validationError: return "ValidationError"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Error information for failed jobs.
+    public struct JobError: Swift.Sendable {
+        /// Error code indicating the type of error that occurred.
+        /// This member is required.
+        public var code: LocationClientTypes.JobErrorCode?
+        /// Error messages providing details about the failure.
+        public var messages: [Swift.String]?
+
+        public init(
+            code: LocationClientTypes.JobErrorCode? = nil,
+            messages: [Swift.String]? = nil
+        ) {
+            self.code = code
+            self.messages = messages
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    public enum JobInputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case parquet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobInputFormat] {
+            return [
+                .parquet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .parquet: return "Parquet"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Configuration for input data location and format. Input files have a limitation of 10gb per file, and 1gb per Parquet row-group within the file.
+    public struct JobInputOptions: Swift.Sendable {
+        /// Input data format. Currently only Parquet is supported. Input files have a limitation of 10gb per file, and 1gb per Parquet row-group within the file.
+        /// This member is required.
+        public var format: LocationClientTypes.JobInputFormat?
+        /// S3 ARN or URI where input files are stored. The Amazon S3 bucket must be created in the same Amazon Web Services region where you plan to run your job.
+        /// This member is required.
+        public var location: Swift.String?
+
+        public init(
+            format: LocationClientTypes.JobInputFormat? = nil,
+            location: Swift.String? = nil
+        ) {
+            self.format = format
+            self.location = location
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    public enum JobOutputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case parquet
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobOutputFormat] {
+            return [
+                .parquet
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .parquet: return "Parquet"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Configuration for output data location and format.
+    public struct JobOutputOptions: Swift.Sendable {
+        /// Output data format. Currently only "Parquet" is supported.
+        /// This member is required.
+        public var format: LocationClientTypes.JobOutputFormat?
+        /// S3 ARN or URI where output files will be written. The Amazon S3 bucket must exist in the same Amazon Web Services region where you plan to run your job.
+        /// This member is required.
+        public var location: Swift.String?
+
+        public init(
+            format: LocationClientTypes.JobOutputFormat? = nil,
+            location: Swift.String? = nil
+        ) {
+            self.format = format
+            self.location = location
+        }
+    }
+}
+
+public struct GetJobOutput: Swift.Sendable {
+    /// Action performed by the job.
+    /// This member is required.
+    public var action: LocationClientTypes.JobAction?
+    /// Additional options for configuring job action parameters.
+    public var actionOptions: LocationClientTypes.JobActionOptions?
+    /// Job creation time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// Job completion time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss. Only returned for jobs in a terminal status: Completed | Failed | Cancelled.
+    public var endedAt: Foundation.Date?
+    /// Error information if the job failed.
+    public var error: LocationClientTypes.JobError?
+    /// IAM role used for permissions when running the job.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// Input configuration.
+    /// This member is required.
+    public var inputOptions: LocationClientTypes.JobInputOptions?
+    /// Amazon Resource Name (ARN) of the specified job.
+    /// This member is required.
+    public var jobArn: Swift.String?
+    /// Unique job identifier.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// Job name (if provided during creation).
+    public var name: Swift.String?
+    /// Output configuration.
+    /// This member is required.
+    public var outputOptions: LocationClientTypes.JobOutputOptions?
+    /// Current job status.
+    /// This member is required.
+    public var status: LocationClientTypes.JobStatus?
+    /// Tags and corresponding values associated with the specified job.
+    public var tags: [Swift.String: Swift.String]?
+    /// Last update time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss.
+    /// This member is required.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        action: LocationClientTypes.JobAction? = nil,
+        actionOptions: LocationClientTypes.JobActionOptions? = nil,
+        createdAt: Foundation.Date? = nil,
+        endedAt: Foundation.Date? = nil,
+        error: LocationClientTypes.JobError? = nil,
+        executionRoleArn: Swift.String? = nil,
+        inputOptions: LocationClientTypes.JobInputOptions? = nil,
+        jobArn: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        name: Swift.String? = nil,
+        outputOptions: LocationClientTypes.JobOutputOptions? = nil,
+        status: LocationClientTypes.JobStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.action = action
+        self.actionOptions = actionOptions
+        self.createdAt = createdAt
+        self.endedAt = endedAt
+        self.error = error
+        self.executionRoleArn = executionRoleArn
+        self.inputOptions = inputOptions
+        self.jobArn = jobArn
+        self.jobId = jobId
+        self.name = name
+        self.outputOptions = outputOptions
+        self.status = status
+        self.tags = tags
+        self.updatedAt = updatedAt
+    }
+}
+
+extension GetJobOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetJobOutput(action: \(Swift.String(describing: action)), actionOptions: \(Swift.String(describing: actionOptions)), error: \(Swift.String(describing: error)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), inputOptions: \(Swift.String(describing: inputOptions)), jobArn: \(Swift.String(describing: jobArn)), jobId: \(Swift.String(describing: jobId)), name: \(Swift.String(describing: name)), outputOptions: \(Swift.String(describing: outputOptions)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), createdAt: \"CONTENT_REDACTED\", endedAt: \"CONTENT_REDACTED\", updatedAt: \"CONTENT_REDACTED\")"}
+}
+
 public struct GetMapGlyphsInput: Swift.Sendable {
-    /// A comma-separated list of fonts to load glyphs from in order of preference. For example, Noto Sans Regular, Arial Unicode. Valid font stacks for [Esri](https://docs.aws.amazon.com/location/latest/developerguide/esri.html) styles:
+    /// A comma-separated list of fonts to load glyphs from in order of preference. For example, Noto Sans Regular, Arial Unicode. Valid font stacks for [Esri](https://docs.aws.amazon.com/location/previous/developerguide/esri.html) styles:
     ///
     /// * VectorEsriDarkGrayCanvas – Ubuntu Medium Italic | Ubuntu Medium | Ubuntu Italic | Ubuntu Regular | Ubuntu Bold
     ///
@@ -4153,19 +4690,19 @@ public struct GetMapGlyphsInput: Swift.Sendable {
     /// * VectorEsriNavigation – Arial Regular | Arial Italic | Arial Bold
     ///
     ///
-    /// Valid font stacks for [HERE Technologies](https://docs.aws.amazon.com/location/latest/developerguide/HERE.html) styles:
+    /// Valid font stacks for [HERE Technologies](https://docs.aws.amazon.com/location/previous/developerguide/HERE.html) styles:
     ///
     /// * VectorHereContrast – Fira GO Regular | Fira GO Bold
     ///
     /// * VectorHereExplore, VectorHereExploreTruck, HybridHereExploreSatellite – Fira GO Italic | Fira GO Map | Fira GO Map Bold | Noto Sans CJK JP Bold | Noto Sans CJK JP Light | Noto Sans CJK JP Regular
     ///
     ///
-    /// Valid font stacks for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/grab.html) styles:
+    /// Valid font stacks for [GrabMaps](https://docs.aws.amazon.com/location/previous/developerguide/grab.html) styles:
     ///
     /// * VectorGrabStandardLight, VectorGrabStandardDark – Noto Sans Regular | Noto Sans Medium | Noto Sans Bold
     ///
     ///
-    /// Valid font stacks for [Open Data](https://docs.aws.amazon.com/location/latest/developerguide/open-data.html) styles:
+    /// Valid font stacks for [Open Data](https://docs.aws.amazon.com/location/previous/developerguide/open-data.html) styles:
     ///
     /// * VectorOpenDataStandardLight, VectorOpenDataStandardDark, VectorOpenDataVisualizationLight, VectorOpenDataVisualizationDark – Amazon Ember Regular,Noto Sans Regular | Amazon Ember Bold,Noto Sans Bold | Amazon Ember Medium,Noto Sans Medium | Amazon Ember Regular Italic,Noto Sans Italic | Amazon Ember Condensed RC Regular,Noto Sans Regular | Amazon Ember Condensed RC Bold,Noto Sans Bold | Amazon Ember Regular,Noto Sans Regular,Noto Sans Arabic Regular | Amazon Ember Condensed RC Bold,Noto Sans Bold,Noto Sans Arabic Condensed Bold | Amazon Ember Bold,Noto Sans Bold,Noto Sans Arabic Bold | Amazon Ember Regular Italic,Noto Sans Italic,Noto Sans Arabic Regular | Amazon Ember Condensed RC Regular,Noto Sans Regular,Noto Sans Arabic Condensed Regular | Amazon Ember Medium,Noto Sans Medium,Noto Sans Arabic Medium
     ///
@@ -4176,7 +4713,7 @@ public struct GetMapGlyphsInput: Swift.Sendable {
     /// A Unicode range of characters to download glyphs for. Each response will contain 256 characters. For example, 0–255 includes all characters from range U+0000 to 00FF. Must be aligned to multiples of 256.
     /// This member is required.
     public var fontUnicodeRange: Swift.String?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The map resource associated with the glyph ﬁle.
     /// This member is required.
@@ -4187,8 +4724,7 @@ public struct GetMapGlyphsInput: Swift.Sendable {
         fontUnicodeRange: Swift.String? = nil,
         key: Swift.String? = nil,
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.fontStack = fontStack
         self.fontUnicodeRange = fontUnicodeRange
         self.key = key
@@ -4213,8 +4749,7 @@ public struct GetMapGlyphsOutput: Swift.Sendable {
         blob: Foundation.Data? = nil,
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -4236,7 +4771,7 @@ public struct GetMapSpritesInput: Swift.Sendable {
     /// * sprites@2x.json for high pixel density displays
     /// This member is required.
     public var fileName: Swift.String?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The map resource associated with the sprite ﬁle.
     /// This member is required.
@@ -4246,8 +4781,7 @@ public struct GetMapSpritesInput: Swift.Sendable {
         fileName: Swift.String? = nil,
         key: Swift.String? = nil,
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileName = fileName
         self.key = key
         self.mapName = mapName
@@ -4271,8 +4805,7 @@ public struct GetMapSpritesOutput: Swift.Sendable {
         blob: Foundation.Data? = nil,
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -4280,7 +4813,7 @@ public struct GetMapSpritesOutput: Swift.Sendable {
 }
 
 public struct GetMapStyleDescriptorInput: Swift.Sendable {
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The map resource to retrieve the style descriptor from.
     /// This member is required.
@@ -4289,8 +4822,7 @@ public struct GetMapStyleDescriptorInput: Swift.Sendable {
     public init(
         key: Swift.String? = nil,
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.key = key
         self.mapName = mapName
     }
@@ -4313,8 +4845,7 @@ public struct GetMapStyleDescriptorOutput: Swift.Sendable {
         blob: Foundation.Data? = nil,
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -4322,7 +4853,7 @@ public struct GetMapStyleDescriptorOutput: Swift.Sendable {
 }
 
 public struct GetMapTileInput: Swift.Sendable {
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The map resource to retrieve the map tiles from.
     /// This member is required.
@@ -4343,8 +4874,7 @@ public struct GetMapTileInput: Swift.Sendable {
         x: Swift.String? = nil,
         y: Swift.String? = nil,
         z: Swift.String? = nil
-    )
-    {
+    ) {
         self.key = key
         self.mapName = mapName
         self.x = x
@@ -4355,7 +4885,7 @@ public struct GetMapTileInput: Swift.Sendable {
 
 extension GetMapTileInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetMapTileInput(mapName: \(Swift.String(describing: mapName)), x: \(Swift.String(describing: x)), y: \(Swift.String(describing: y)), z: \(Swift.String(describing: z)), key: \"CONTENT_REDACTED\")"}
+        "GetMapTileInput(mapName: \(Swift.String(describing: mapName)), key: \"CONTENT_REDACTED\", x: \"CONTENT_REDACTED\", y: \"CONTENT_REDACTED\", z: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetMapTileOutput: Swift.Sendable {
@@ -4370,8 +4900,7 @@ public struct GetMapTileOutput: Swift.Sendable {
         blob: Foundation.Data? = nil,
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -4382,7 +4911,7 @@ public struct GetPlaceInput: Swift.Sendable {
     /// The name of the place index resource that you want to use for the search.
     /// This member is required.
     public var indexName: Swift.String?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The preferred language used to return results. The value must be a valid [BCP 47](https://tools.ietf.org/search/bcp47) language tag, for example, en for English. This setting affects the languages used in the results, but not the results themselves. If no language is specified, or not supported for a particular result, the partner automatically chooses a language for the result. For an example, we'll use the Greek language. You search for a location around Athens, Greece, with the language parameter set to en. The city in the results will most likely be returned as Athens. If you set the language parameter to el, for Greek, then the city in the results will more likely be returned as Αθήνα. If the data provider does not have a value for Greek, the result will be in a language that the provider does support.
     public var language: Swift.String?
@@ -4395,8 +4924,7 @@ public struct GetPlaceInput: Swift.Sendable {
         key: Swift.String? = nil,
         language: Swift.String? = nil,
         placeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
         self.key = key
         self.language = language
@@ -4406,7 +4934,7 @@ public struct GetPlaceInput: Swift.Sendable {
 
 extension GetPlaceInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetPlaceInput(indexName: \(Swift.String(describing: indexName)), language: \(Swift.String(describing: language)), placeId: \(Swift.String(describing: placeId)), key: \"CONTENT_REDACTED\")"}
+        "GetPlaceInput(indexName: \(Swift.String(describing: indexName)), language: \(Swift.String(describing: language)), key: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -4422,8 +4950,7 @@ extension LocationClientTypes {
 
         public init(
             point: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.point = point
         }
     }
@@ -4447,12 +4974,16 @@ extension LocationClientTypes {
         public init(
             name: Swift.String? = nil,
             offset: Swift.Int? = nil
-        )
-        {
+        ) {
             self.name = name
             self.offset = offset
         }
     }
+}
+
+extension LocationClientTypes.TimeZone: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TimeZone(name: \"CONTENT_REDACTED\", offset: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -4461,7 +4992,7 @@ extension LocationClientTypes {
     public struct Place: Swift.Sendable {
         /// The numerical portion of an address, such as a building number.
         public var addressNumber: Swift.String?
-        /// The Amazon Location categories that describe this Place. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/latest/developerguide/category-filtering.html), in the Amazon Location Service Developer Guide.
+        /// The Amazon Location categories that describe this Place. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/previous/developerguide/category-filtering.html), in the Amazon Location Service developer guide.
         public var categories: [Swift.String]?
         /// A country/region specified using [ISO 3166](https://www.iso.org/iso-3166-country-codes.html) 3-digit country/region code. For example, CAN.
         public var country: Swift.String?
@@ -4513,8 +5044,7 @@ extension LocationClientTypes {
             timeZone: LocationClientTypes.TimeZone? = nil,
             unitNumber: Swift.String? = nil,
             unitType: Swift.String? = nil
-        )
-        {
+        ) {
             self.addressNumber = addressNumber
             self.categories = categories
             self.country = country
@@ -4536,6 +5066,11 @@ extension LocationClientTypes {
     }
 }
 
+extension LocationClientTypes.Place: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Place(geometry: \(Swift.String(describing: geometry)), timeZone: \(Swift.String(describing: timeZone)), addressNumber: \"CONTENT_REDACTED\", categories: \"CONTENT_REDACTED\", country: \"CONTENT_REDACTED\", interpolated: \"CONTENT_REDACTED\", label: \"CONTENT_REDACTED\", municipality: \"CONTENT_REDACTED\", neighborhood: \"CONTENT_REDACTED\", postalCode: \"CONTENT_REDACTED\", region: \"CONTENT_REDACTED\", street: \"CONTENT_REDACTED\", subMunicipality: \"CONTENT_REDACTED\", subRegion: \"CONTENT_REDACTED\", supplementalCategories: \"CONTENT_REDACTED\", unitNumber: \"CONTENT_REDACTED\", unitType: \"CONTENT_REDACTED\")"}
+}
+
 public struct GetPlaceOutput: Swift.Sendable {
     /// Details about the result, such as its address and position.
     /// This member is required.
@@ -4543,8 +5078,7 @@ public struct GetPlaceOutput: Swift.Sendable {
 
     public init(
         place: LocationClientTypes.Place? = nil
-    )
-    {
+    ) {
         self.place = place
     }
 }
@@ -4568,8 +5102,7 @@ extension LocationClientTypes {
             deviationDistance: Swift.Double? = nil,
             position: [Swift.Double]? = nil,
             proxyDetected: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.accuracy = accuracy
             self.deviationDistance = deviationDistance
             self.position = position
@@ -4585,6 +5118,208 @@ extension LocationClientTypes.InferredState: Swift.CustomDebugStringConvertible 
 
 extension LocationClientTypes {
 
+    /// Criteria for filtering jobs.
+    public struct JobsFilter: Swift.Sendable {
+        /// Filter by job status.
+        public var jobStatus: LocationClientTypes.JobStatus?
+
+        public init(
+            jobStatus: LocationClientTypes.JobStatus? = nil
+        ) {
+            self.jobStatus = jobStatus
+        }
+    }
+}
+
+public struct ListJobsInput: Swift.Sendable {
+    /// An optional structure containing criteria by which to filter job results.
+    public var filter: LocationClientTypes.JobsFilter?
+    /// Maximum number of jobs to return.
+    public var maxResults: Swift.Int?
+    /// The pagination token specifying which page of results to return in the response. If no token is provided, the default page is the first page.
+    public var nextToken: Swift.String?
+
+    public init(
+        filter: LocationClientTypes.JobsFilter? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filter = filter
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension LocationClientTypes {
+
+    /// Job summary information returned in list operations.
+    public struct ListJobsResponseEntry: Swift.Sendable {
+        /// Action performed by the job.
+        /// This member is required.
+        public var action: LocationClientTypes.JobAction?
+        /// Additional options for configuring job action parameters.
+        public var actionOptions: LocationClientTypes.JobActionOptions?
+        /// Job creation time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// Job completion time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss. Only returned for jobs in a terminal status: Completed | Failed | Cancelled.
+        public var endedAt: Foundation.Date?
+        /// Error information if the job failed.
+        public var error: LocationClientTypes.JobError?
+        /// IAM role used for job execution.
+        /// This member is required.
+        public var executionRoleArn: Swift.String?
+        /// Input configuration.
+        /// This member is required.
+        public var inputOptions: LocationClientTypes.JobInputOptions?
+        /// Amazon Resource Name (ARN) of the job.
+        /// This member is required.
+        public var jobArn: Swift.String?
+        /// Unique job identifier.
+        /// This member is required.
+        public var jobId: Swift.String?
+        /// Job name (if provided during creation).
+        public var name: Swift.String?
+        /// Output configuration.
+        /// This member is required.
+        public var outputOptions: LocationClientTypes.JobOutputOptions?
+        /// Current job status.
+        /// This member is required.
+        public var status: LocationClientTypes.JobStatus?
+        /// Last update time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            action: LocationClientTypes.JobAction? = nil,
+            actionOptions: LocationClientTypes.JobActionOptions? = nil,
+            createdAt: Foundation.Date? = nil,
+            endedAt: Foundation.Date? = nil,
+            error: LocationClientTypes.JobError? = nil,
+            executionRoleArn: Swift.String? = nil,
+            inputOptions: LocationClientTypes.JobInputOptions? = nil,
+            jobArn: Swift.String? = nil,
+            jobId: Swift.String? = nil,
+            name: Swift.String? = nil,
+            outputOptions: LocationClientTypes.JobOutputOptions? = nil,
+            status: LocationClientTypes.JobStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.action = action
+            self.actionOptions = actionOptions
+            self.createdAt = createdAt
+            self.endedAt = endedAt
+            self.error = error
+            self.executionRoleArn = executionRoleArn
+            self.inputOptions = inputOptions
+            self.jobArn = jobArn
+            self.jobId = jobId
+            self.name = name
+            self.outputOptions = outputOptions
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension LocationClientTypes.ListJobsResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListJobsResponseEntry(action: \(Swift.String(describing: action)), actionOptions: \(Swift.String(describing: actionOptions)), error: \(Swift.String(describing: error)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), inputOptions: \(Swift.String(describing: inputOptions)), jobArn: \(Swift.String(describing: jobArn)), jobId: \(Swift.String(describing: jobId)), name: \(Swift.String(describing: name)), outputOptions: \(Swift.String(describing: outputOptions)), status: \(Swift.String(describing: status)), createdAt: \"CONTENT_REDACTED\", endedAt: \"CONTENT_REDACTED\", updatedAt: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListJobsOutput: Swift.Sendable {
+    /// List of jobs in your Amazon Web Services account.
+    /// This member is required.
+    public var entries: [LocationClientTypes.ListJobsResponseEntry]?
+    /// Token for retrieving the next page (present if more results available).
+    public var nextToken: Swift.String?
+
+    public init(
+        entries: [LocationClientTypes.ListJobsResponseEntry]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.entries = entries
+        self.nextToken = nextToken
+    }
+}
+
+public struct StartJobInput: Swift.Sendable {
+    /// The action to perform on the input data.
+    /// This member is required.
+    public var action: LocationClientTypes.JobAction?
+    /// Additional parameters that can be requested for each result.
+    public var actionOptions: LocationClientTypes.JobActionOptions?
+    /// A unique identifier for this request to ensure idempotency.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that Amazon Location Service assumes during job processing. Amazon Location Service uses this role to access the input and output locations specified for the job. The IAM role must be created in the same Amazon Web Services account where you plan to run your job. For more information about configuring IAM roles for Amazon Location jobs, see [Configure IAM permissions](https://docs.aws.amazon.com/location/latest/developerguide/configure-iam-role-policy-credentials.html) in the Amazon Location Service Developer Guide.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// Configuration for input data location and format. Input files have a limitation of 10gb per file, and 1gb per Parquet row-group within the file.
+    /// This member is required.
+    public var inputOptions: LocationClientTypes.JobInputOptions?
+    /// An optional name for the job resource.
+    public var name: Swift.String?
+    /// Configuration for output data location and format.
+    /// This member is required.
+    public var outputOptions: LocationClientTypes.JobOutputOptions?
+    /// Tags and corresponding values to be associated with the job.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        action: LocationClientTypes.JobAction? = nil,
+        actionOptions: LocationClientTypes.JobActionOptions? = nil,
+        clientToken: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        inputOptions: LocationClientTypes.JobInputOptions? = nil,
+        name: Swift.String? = nil,
+        outputOptions: LocationClientTypes.JobOutputOptions? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.action = action
+        self.actionOptions = actionOptions
+        self.clientToken = clientToken
+        self.executionRoleArn = executionRoleArn
+        self.inputOptions = inputOptions
+        self.name = name
+        self.outputOptions = outputOptions
+        self.tags = tags
+    }
+}
+
+public struct StartJobOutput: Swift.Sendable {
+    /// Job creation time in [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html) format: YYYY-MM-DDThh:mm:ss.sss.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) for the job resource. Used when you need to specify a resource across all Amazon Web Services. Format example: arn:aws:geo:region:account-id:job/ExampleJob
+    /// This member is required.
+    public var jobArn: Swift.String?
+    /// Unique job identifier.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// Initial job status (always "Pending" for new jobs).
+    /// This member is required.
+    public var status: LocationClientTypes.JobStatus?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        jobArn: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        status: LocationClientTypes.JobStatus? = nil
+    ) {
+        self.createdAt = createdAt
+        self.jobArn = jobArn
+        self.jobId = jobId
+        self.status = status
+    }
+}
+
+extension StartJobOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StartJobOutput(jobArn: \(Swift.String(describing: jobArn)), jobId: \(Swift.String(describing: jobId)), status: \(Swift.String(describing: status)), createdAt: \"CONTENT_REDACTED\")"}
+}
+
+extension LocationClientTypes {
+
     /// The geomerty used to filter device positions.
     public struct TrackingFilterGeometry: Swift.Sendable {
         /// The set of arrays which define the polygon. A polygon can have between 4 and 1000 vertices.
@@ -4592,8 +5327,7 @@ extension LocationClientTypes {
 
         public init(
             polygon: [[[Swift.Double]]]? = nil
-        )
-        {
+        ) {
             self.polygon = polygon
         }
     }
@@ -4620,8 +5354,7 @@ public struct ListDevicePositionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterGeometry = filterGeometry
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4653,8 +5386,7 @@ extension LocationClientTypes {
             position: [Swift.Double]? = nil,
             positionProperties: [Swift.String: Swift.String]? = nil,
             sampleTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accuracy = accuracy
             self.deviceId = deviceId
             self.position = position
@@ -4666,7 +5398,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.ListDevicePositionsResponseEntry: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ListDevicePositionsResponseEntry(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), sampleTime: \(Swift.String(describing: sampleTime)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\")"}
+        "ListDevicePositionsResponseEntry(accuracy: \(Swift.String(describing: accuracy)), deviceId: \(Swift.String(describing: deviceId)), position: \"CONTENT_REDACTED\", positionProperties: \"CONTENT_REDACTED\", sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListDevicePositionsOutput: Swift.Sendable {
@@ -4679,8 +5411,7 @@ public struct ListDevicePositionsOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListDevicePositionsResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -4695,8 +5426,7 @@ public struct ListMapsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4728,8 +5458,7 @@ extension LocationClientTypes {
             description: Swift.String? = nil,
             mapName: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.dataSource = dataSource
             self.description = description
@@ -4737,6 +5466,11 @@ extension LocationClientTypes {
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.ListMapsResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListMapsResponseEntry(dataSource: \(Swift.String(describing: dataSource)), description: \(Swift.String(describing: description)), mapName: \(Swift.String(describing: mapName)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListMapsOutput: Swift.Sendable {
@@ -4749,8 +5483,7 @@ public struct ListMapsOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListMapsResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -4765,8 +5498,7 @@ public struct ListPlaceIndexesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4788,7 +5520,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// The optional description for the place index resource.
@@ -4807,8 +5539,7 @@ extension LocationClientTypes {
             description: Swift.String? = nil,
             indexName: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.dataSource = dataSource
             self.description = description
@@ -4816,6 +5547,11 @@ extension LocationClientTypes {
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.ListPlaceIndexesResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListPlaceIndexesResponseEntry(dataSource: \(Swift.String(describing: dataSource)), description: \(Swift.String(describing: description)), indexName: \(Swift.String(describing: indexName)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListPlaceIndexesOutput: Swift.Sendable {
@@ -4828,8 +5564,7 @@ public struct ListPlaceIndexesOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListPlaceIndexesResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -4844,8 +5579,7 @@ public struct ListRouteCalculatorsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4872,7 +5606,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// The optional description of the route calculator resource.
@@ -4890,8 +5624,7 @@ extension LocationClientTypes {
             dataSource: Swift.String? = nil,
             description: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.calculatorName = calculatorName
             self.createTime = createTime
             self.dataSource = dataSource
@@ -4899,6 +5632,11 @@ extension LocationClientTypes {
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.ListRouteCalculatorsResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListRouteCalculatorsResponseEntry(calculatorName: \(Swift.String(describing: calculatorName)), dataSource: \(Swift.String(describing: dataSource)), description: \(Swift.String(describing: description)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListRouteCalculatorsOutput: Swift.Sendable {
@@ -4911,8 +5649,7 @@ public struct ListRouteCalculatorsOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListRouteCalculatorsResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -4931,8 +5668,7 @@ public struct ListTrackerConsumersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.trackerName = trackerName
@@ -4949,8 +5685,7 @@ public struct ListTrackerConsumersOutput: Swift.Sendable {
     public init(
         consumerArns: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.consumerArns = consumerArns
         self.nextToken = nextToken
     }
@@ -4965,8 +5700,7 @@ public struct ListTrackersInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4994,14 +5728,18 @@ extension LocationClientTypes {
             description: Swift.String? = nil,
             trackerName: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.description = description
             self.trackerName = trackerName
             self.updateTime = updateTime
         }
     }
+}
+
+extension LocationClientTypes.ListTrackersResponseEntry: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListTrackersResponseEntry(description: \(Swift.String(describing: description)), trackerName: \(Swift.String(describing: trackerName)), createTime: \"CONTENT_REDACTED\", updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListTrackersOutput: Swift.Sendable {
@@ -5014,8 +5752,7 @@ public struct ListTrackersOutput: Swift.Sendable {
     public init(
         entries: [LocationClientTypes.ListTrackersResponseEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.entries = entries
         self.nextToken = nextToken
     }
@@ -5027,18 +5764,22 @@ extension LocationClientTypes {
     public struct MapConfigurationUpdate: Swift.Sendable {
         /// Specifies the custom layers for the style. Leave unset to not enable any custom layer, or, for styles that support custom layers, you can enable layer(s), such as POI layer for the VectorEsriNavigation style. Default is unset. Not all map resources or styles support custom layers. See Custom Layers for more information.
         public var customLayers: [Swift.String]?
-        /// Specifies the political view for the style. Set to an empty string to not use a political view, or, for styles that support specific political views, you can choose a view, such as IND for the Indian view. Not all map resources or styles support political view styles. See [Political views](https://docs.aws.amazon.com/location/latest/developerguide/map-concepts.html#political-views) for more information.
+        /// Specifies the political view for the style. Set to an empty string to not use a political view, or, for styles that support specific political views, you can choose a view, such as IND for the Indian view. Not all map resources or styles support political view styles. See [Political views](https://docs.aws.amazon.com/location/previous/developerguide/map-concepts.html#political-views) for more information.
         public var politicalView: Swift.String?
 
         public init(
             customLayers: [Swift.String]? = nil,
             politicalView: Swift.String? = nil
-        )
-        {
+        ) {
             self.customLayers = customLayers
             self.politicalView = politicalView
         }
     }
+}
+
+extension LocationClientTypes.MapConfigurationUpdate: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "MapConfigurationUpdate(customLayers: \(Swift.String(describing: customLayers)), politicalView: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateMapInput: Swift.Sendable {
@@ -5054,8 +5795,7 @@ public struct UpdateMapInput: Swift.Sendable {
         configurationUpdate: LocationClientTypes.MapConfigurationUpdate? = nil,
         description: Swift.String? = nil,
         mapName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationUpdate = configurationUpdate
         self.description = description
         self.mapName = mapName
@@ -5079,19 +5819,23 @@ public struct UpdateMapOutput: Swift.Sendable {
         mapArn: Swift.String? = nil,
         mapName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.mapArn = mapArn
         self.mapName = mapName
         self.updateTime = updateTime
     }
 }
 
+extension UpdateMapOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateMapOutput(mapArn: \(Swift.String(describing: mapArn)), mapName: \(Swift.String(describing: mapName)), updateTime: \"CONTENT_REDACTED\")"}
+}
+
 public struct SearchPlaceIndexForPositionInput: Swift.Sendable {
     /// The name of the place index resource you want to use for the search.
     /// This member is required.
     public var indexName: Swift.String?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The preferred language used to return results. The value must be a valid [BCP 47](https://tools.ietf.org/search/bcp47) language tag, for example, en for English. This setting affects the languages used in the results, but not the results themselves. If no language is specified, or not supported for a particular result, the partner automatically chooses a language for the result. For an example, we'll use the Greek language. You search for a location around Athens, Greece, with the language parameter set to en. The city in the results will most likely be returned as Athens. If you set the language parameter to el, for Greek, then the city in the results will more likely be returned as Αθήνα. If the data provider does not have a value for Greek, the result will be in a language that the provider does support.
     public var language: Swift.String?
@@ -5107,8 +5851,7 @@ public struct SearchPlaceIndexForPositionInput: Swift.Sendable {
         language: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         position: [Swift.Double]? = nil
-    )
-    {
+    ) {
         self.indexName = indexName
         self.key = key
         self.language = language
@@ -5139,13 +5882,17 @@ extension LocationClientTypes {
             distance: Swift.Double? = nil,
             place: LocationClientTypes.Place? = nil,
             placeId: Swift.String? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.place = place
             self.placeId = placeId
         }
     }
+}
+
+extension LocationClientTypes.SearchForPositionResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SearchForPositionResult(place: \(Swift.String(describing: place)), distance: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -5161,7 +5908,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// The preferred language used to return results. Matches the language in the request. The value is a valid [BCP 47](https://tools.ietf.org/search/bcp47) language tag, for example, en for English.
@@ -5177,8 +5924,7 @@ extension LocationClientTypes {
             language: Swift.String? = nil,
             maxResults: Swift.Int? = nil,
             position: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.language = language
             self.maxResults = maxResults
@@ -5203,8 +5949,7 @@ public struct SearchPlaceIndexForPositionOutput: Swift.Sendable {
     public init(
         results: [LocationClientTypes.SearchForPositionResult]? = nil,
         summary: LocationClientTypes.SearchPlaceIndexForPositionSummary? = nil
-    )
-    {
+    ) {
         self.results = results
         self.summary = summary
     }
@@ -5215,7 +5960,7 @@ public struct SearchPlaceIndexForSuggestionsInput: Swift.Sendable {
     public var biasPosition: [Swift.Double]?
     /// An optional parameter that limits the search results by returning only suggestions within a specified bounding box. If provided, this parameter must contain a total of four consecutive numbers in two pairs. The first pair of numbers represents the X and Y coordinates (longitude and latitude, respectively) of the southwest corner of the bounding box; the second pair of numbers represents the X and Y coordinates (longitude and latitude, respectively) of the northeast corner of the bounding box. For example, [-12.7935, -37.4835, -12.0684, -36.9542] represents a bounding box where the southwest corner has longitude -12.7935 and latitude -37.4835, and the northeast corner has longitude -12.0684 and latitude -36.9542. FilterBBox and BiasPosition are mutually exclusive. Specifying both options results in an error.
     public var filterBBox: [Swift.Double]?
-    /// A list of one or more Amazon Location categories to filter the returned places. If you include more than one category, the results will include results that match any of the categories listed. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/latest/developerguide/category-filtering.html), in the Amazon Location Service Developer Guide.
+    /// A list of one or more Amazon Location categories to filter the returned places. If you include more than one category, the results will include results that match any of the categories listed. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/previous/developerguide/category-filtering.html), in the Amazon Location Service developer guide.
     public var filterCategories: [Swift.String]?
     /// An optional parameter that limits the search results by returning only suggestions within the provided list of countries.
     ///
@@ -5224,7 +5969,7 @@ public struct SearchPlaceIndexForSuggestionsInput: Swift.Sendable {
     /// The name of the place index resource you want to use for the search.
     /// This member is required.
     public var indexName: Swift.String?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The preferred language used to return results. The value must be a valid [BCP 47](https://tools.ietf.org/search/bcp47) language tag, for example, en for English. This setting affects the languages used in the results. If no language is specified, or not supported for a particular result, the partner automatically chooses a language for the result. For an example, we'll use the Greek language. You search for Athens, Gr to get suggestions with the language parameter set to en. The results found will most likely be returned as Athens, Greece. If you set the language parameter to el, for Greek, then the result found will more likely be returned as Αθήνα, Ελλάδα. If the data provider does not have a value for Greek, the result will be in a language that the provider does support.
     public var language: Swift.String?
@@ -5244,8 +5989,7 @@ public struct SearchPlaceIndexForSuggestionsInput: Swift.Sendable {
         language: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         text: Swift.String? = nil
-    )
-    {
+    ) {
         self.biasPosition = biasPosition
         self.filterBBox = filterBBox
         self.filterCategories = filterCategories
@@ -5260,14 +6004,14 @@ public struct SearchPlaceIndexForSuggestionsInput: Swift.Sendable {
 
 extension SearchPlaceIndexForSuggestionsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchPlaceIndexForSuggestionsInput(filterCategories: \(Swift.String(describing: filterCategories)), filterCountries: \(Swift.String(describing: filterCountries)), indexName: \(Swift.String(describing: indexName)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+        "SearchPlaceIndexForSuggestionsInput(indexName: \(Swift.String(describing: indexName)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", filterCategories: \"CONTENT_REDACTED\", filterCountries: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
 
     /// Contains a place suggestion resulting from a place suggestion query that is run on a place index resource.
     public struct SearchForSuggestionsResult: Swift.Sendable {
-        /// The Amazon Location categories that describe the Place. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/latest/developerguide/category-filtering.html), in the Amazon Location Service Developer Guide.
+        /// The Amazon Location categories that describe the Place. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/previous/developerguide/category-filtering.html), in the Amazon Location Service developer guide.
         public var categories: [Swift.String]?
         /// The unique identifier of the Place. You can use this with the GetPlace operation to find the place again later, or to get full information for the Place. The GetPlace request must use the same PlaceIndex resource as the SearchPlaceIndexForSuggestions that generated the Place ID. For SearchPlaceIndexForSuggestions operations, the PlaceId is returned by place indexes that use Esri, Grab, or HERE as data providers.
         public var placeId: Swift.String?
@@ -5282,14 +6026,18 @@ extension LocationClientTypes {
             placeId: Swift.String? = nil,
             supplementalCategories: [Swift.String]? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.placeId = placeId
             self.supplementalCategories = supplementalCategories
             self.text = text
         }
     }
+}
+
+extension LocationClientTypes.SearchForSuggestionsResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SearchForSuggestionsResult(categories: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", supplementalCategories: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -5307,7 +6055,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// Contains the coordinates for the optional bounding box specified in the request.
@@ -5333,8 +6081,7 @@ extension LocationClientTypes {
             language: Swift.String? = nil,
             maxResults: Swift.Int? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.biasPosition = biasPosition
             self.dataSource = dataSource
             self.filterBBox = filterBBox
@@ -5349,7 +6096,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.SearchPlaceIndexForSuggestionsSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchPlaceIndexForSuggestionsSummary(dataSource: \(Swift.String(describing: dataSource)), filterCategories: \(Swift.String(describing: filterCategories)), filterCountries: \(Swift.String(describing: filterCountries)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+        "SearchPlaceIndexForSuggestionsSummary(dataSource: \(Swift.String(describing: dataSource)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", filterCategories: \"CONTENT_REDACTED\", filterCountries: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
 }
 
 public struct SearchPlaceIndexForSuggestionsOutput: Swift.Sendable {
@@ -5363,8 +6110,7 @@ public struct SearchPlaceIndexForSuggestionsOutput: Swift.Sendable {
     public init(
         results: [LocationClientTypes.SearchForSuggestionsResult]? = nil,
         summary: LocationClientTypes.SearchPlaceIndexForSuggestionsSummary? = nil
-    )
-    {
+    ) {
         self.results = results
         self.summary = summary
     }
@@ -5375,7 +6121,7 @@ public struct SearchPlaceIndexForTextInput: Swift.Sendable {
     public var biasPosition: [Swift.Double]?
     /// An optional parameter that limits the search results by returning only places that are within the provided bounding box. If provided, this parameter must contain a total of four consecutive numbers in two pairs. The first pair of numbers represents the X and Y coordinates (longitude and latitude, respectively) of the southwest corner of the bounding box; the second pair of numbers represents the X and Y coordinates (longitude and latitude, respectively) of the northeast corner of the bounding box. For example, [-12.7935, -37.4835, -12.0684, -36.9542] represents a bounding box where the southwest corner has longitude -12.7935 and latitude -37.4835, and the northeast corner has longitude -12.0684 and latitude -36.9542. FilterBBox and BiasPosition are mutually exclusive. Specifying both options results in an error.
     public var filterBBox: [Swift.Double]?
-    /// A list of one or more Amazon Location categories to filter the returned places. If you include more than one category, the results will include results that match any of the categories listed. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/latest/developerguide/category-filtering.html), in the Amazon Location Service Developer Guide.
+    /// A list of one or more Amazon Location categories to filter the returned places. If you include more than one category, the results will include results that match any of the categories listed. For more information about using categories, including a list of Amazon Location categories, see [Categories and filtering](https://docs.aws.amazon.com/location/previous/developerguide/category-filtering.html), in the Amazon Location Service developer guide.
     public var filterCategories: [Swift.String]?
     /// An optional parameter that limits the search results by returning only places that are in a specified list of countries.
     ///
@@ -5384,7 +6130,7 @@ public struct SearchPlaceIndexForTextInput: Swift.Sendable {
     /// The name of the place index resource you want to use for the search.
     /// This member is required.
     public var indexName: Swift.String?
-    /// The optional [API key](https://docs.aws.amazon.com/location/latest/developerguide/using-apikeys.html) to authorize the request.
+    /// The optional [API key](https://docs.aws.amazon.com/location/previous/developerguide/using-apikeys.html) to authorize the request.
     public var key: Swift.String?
     /// The preferred language used to return results. The value must be a valid [BCP 47](https://tools.ietf.org/search/bcp47) language tag, for example, en for English. This setting affects the languages used in the results, but not the results themselves. If no language is specified, or not supported for a particular result, the partner automatically chooses a language for the result. For an example, we'll use the Greek language. You search for Athens, Greece, with the language parameter set to en. The result found will most likely be returned as Athens. If you set the language parameter to el, for Greek, then the result found will more likely be returned as Αθήνα. If the data provider does not have a value for Greek, the result will be in a language that the provider does support.
     public var language: Swift.String?
@@ -5404,8 +6150,7 @@ public struct SearchPlaceIndexForTextInput: Swift.Sendable {
         language: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         text: Swift.String? = nil
-    )
-    {
+    ) {
         self.biasPosition = biasPosition
         self.filterBBox = filterBBox
         self.filterCategories = filterCategories
@@ -5420,7 +6165,7 @@ public struct SearchPlaceIndexForTextInput: Swift.Sendable {
 
 extension SearchPlaceIndexForTextInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchPlaceIndexForTextInput(filterCategories: \(Swift.String(describing: filterCategories)), filterCountries: \(Swift.String(describing: filterCountries)), indexName: \(Swift.String(describing: indexName)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+        "SearchPlaceIndexForTextInput(indexName: \(Swift.String(describing: indexName)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", filterCategories: \"CONTENT_REDACTED\", filterCountries: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -5442,14 +6187,18 @@ extension LocationClientTypes {
             place: LocationClientTypes.Place? = nil,
             placeId: Swift.String? = nil,
             relevance: Swift.Double? = nil
-        )
-        {
+        ) {
             self.distance = distance
             self.place = place
             self.placeId = placeId
             self.relevance = relevance
         }
     }
+}
+
+extension LocationClientTypes.SearchForTextResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SearchForTextResult(place: \(Swift.String(describing: place)), distance: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", relevance: \"CONTENT_REDACTED\")"}
 }
 
 extension LocationClientTypes {
@@ -5467,7 +6216,7 @@ extension LocationClientTypes {
         /// * Here
         ///
         ///
-        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/latest/developerguide/what-is-data-provider.html).
+        /// For more information about data providers, see [Amazon Location Service data providers](https://docs.aws.amazon.com/location/previous/developerguide/what-is-data-provider.html).
         /// This member is required.
         public var dataSource: Swift.String?
         /// Contains the coordinates for the optional bounding box specified in the request.
@@ -5496,8 +6245,7 @@ extension LocationClientTypes {
             maxResults: Swift.Int? = nil,
             resultBBox: [Swift.Double]? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.biasPosition = biasPosition
             self.dataSource = dataSource
             self.filterBBox = filterBBox
@@ -5513,7 +6261,7 @@ extension LocationClientTypes {
 
 extension LocationClientTypes.SearchPlaceIndexForTextSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchPlaceIndexForTextSummary(dataSource: \(Swift.String(describing: dataSource)), filterCategories: \(Swift.String(describing: filterCategories)), filterCountries: \(Swift.String(describing: filterCountries)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", resultBBox: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+        "SearchPlaceIndexForTextSummary(dataSource: \(Swift.String(describing: dataSource)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), biasPosition: \"CONTENT_REDACTED\", filterBBox: \"CONTENT_REDACTED\", filterCategories: \"CONTENT_REDACTED\", filterCountries: \"CONTENT_REDACTED\", resultBBox: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
 }
 
 public struct SearchPlaceIndexForTextOutput: Swift.Sendable {
@@ -5527,8 +6275,7 @@ public struct SearchPlaceIndexForTextOutput: Swift.Sendable {
     public init(
         results: [LocationClientTypes.SearchForTextResult]? = nil,
         summary: LocationClientTypes.SearchPlaceIndexForTextSummary? = nil
-    )
-    {
+    ) {
         self.results = results
         self.summary = summary
     }
@@ -5547,8 +6294,7 @@ public struct UpdatePlaceIndexInput: Swift.Sendable {
         dataSourceConfiguration: LocationClientTypes.DataSourceConfiguration? = nil,
         description: Swift.String? = nil,
         indexName: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSourceConfiguration = dataSourceConfiguration
         self.description = description
         self.indexName = indexName
@@ -5572,12 +6318,16 @@ public struct UpdatePlaceIndexOutput: Swift.Sendable {
         indexArn: Swift.String? = nil,
         indexName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.indexArn = indexArn
         self.indexName = indexName
         self.updateTime = updateTime
     }
+}
+
+extension UpdatePlaceIndexOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdatePlaceIndexOutput(indexArn: \(Swift.String(describing: indexArn)), indexName: \(Swift.String(describing: indexName)), updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateRouteCalculatorInput: Swift.Sendable {
@@ -5590,8 +6340,7 @@ public struct UpdateRouteCalculatorInput: Swift.Sendable {
     public init(
         calculatorName: Swift.String? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatorName = calculatorName
         self.description = description
     }
@@ -5614,12 +6363,16 @@ public struct UpdateRouteCalculatorOutput: Swift.Sendable {
         calculatorArn: Swift.String? = nil,
         calculatorName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.calculatorArn = calculatorArn
         self.calculatorName = calculatorName
         self.updateTime = updateTime
     }
+}
+
+extension UpdateRouteCalculatorOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateRouteCalculatorOutput(calculatorArn: \(Swift.String(describing: calculatorArn)), calculatorName: \(Swift.String(describing: calculatorName)), updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateTrackerInput: Swift.Sendable {
@@ -5647,8 +6400,7 @@ public struct UpdateTrackerInput: Swift.Sendable {
         kmsKeyEnableGeospatialQueries: Swift.Bool? = nil,
         positionFiltering: LocationClientTypes.PositionFiltering? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.eventBridgeEnabled = eventBridgeEnabled
         self.kmsKeyEnableGeospatialQueries = kmsKeyEnableGeospatialQueries
@@ -5674,12 +6426,16 @@ public struct UpdateTrackerOutput: Swift.Sendable {
         trackerArn: Swift.String? = nil,
         trackerName: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.trackerArn = trackerArn
         self.trackerName = trackerName
         self.updateTime = updateTime
     }
+}
+
+extension UpdateTrackerOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateTrackerOutput(trackerArn: \(Swift.String(describing: trackerArn)), trackerName: \(Swift.String(describing: trackerName)), updateTime: \"CONTENT_REDACTED\")"}
 }
 
 public struct VerifyDevicePositionInput: Swift.Sendable {
@@ -5696,8 +6452,7 @@ public struct VerifyDevicePositionInput: Swift.Sendable {
         deviceState: LocationClientTypes.DeviceState? = nil,
         distanceUnit: LocationClientTypes.DistanceUnit? = nil,
         trackerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceState = deviceState
         self.distanceUnit = distanceUnit
         self.trackerName = trackerName
@@ -5727,14 +6482,18 @@ public struct VerifyDevicePositionOutput: Swift.Sendable {
         inferredState: LocationClientTypes.InferredState? = nil,
         receivedTime: Foundation.Date? = nil,
         sampleTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.deviceId = deviceId
         self.distanceUnit = distanceUnit
         self.inferredState = inferredState
         self.receivedTime = receivedTime
         self.sampleTime = sampleTime
     }
+}
+
+extension VerifyDevicePositionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "VerifyDevicePositionOutput(deviceId: \(Swift.String(describing: deviceId)), distanceUnit: \(Swift.String(describing: distanceUnit)), inferredState: \(Swift.String(describing: inferredState)), receivedTime: \"CONTENT_REDACTED\", sampleTime: \"CONTENT_REDACTED\")"}
 }
 
 extension AssociateTrackerConsumerInput {
@@ -5848,6 +6607,13 @@ extension CalculateRouteMatrixInput {
             items.append(keyQueryItem)
         }
         return items
+    }
+}
+
+extension CancelJobInput {
+
+    static func urlPathProvider(_ value: CancelJobInput) -> Swift.String? {
+        return "/metadata/v0/jobs/cancel-job"
     }
 }
 
@@ -6087,6 +6853,16 @@ extension GetGeofenceInput {
     }
 }
 
+extension GetJobInput {
+
+    static func urlPathProvider(_ value: GetJobInput) -> Swift.String? {
+        guard let jobId = value.jobId else {
+            return nil
+        }
+        return "/metadata/v0/jobs/\(jobId.urlPercentEncoding())"
+    }
+}
+
 extension GetMapGlyphsInput {
 
     static func urlPathProvider(_ value: GetMapGlyphsInput) -> Swift.String? {
@@ -6249,6 +7025,13 @@ extension ListGeofencesInput {
     }
 }
 
+extension ListJobsInput {
+
+    static func urlPathProvider(_ value: ListJobsInput) -> Swift.String? {
+        return "/metadata/v0/jobs/list-jobs"
+    }
+}
+
 extension ListKeysInput {
 
     static func urlPathProvider(_ value: ListKeysInput) -> Swift.String? {
@@ -6380,6 +7163,13 @@ extension SearchPlaceIndexForTextInput {
             items.append(keyQueryItem)
         }
         return items
+    }
+}
+
+extension StartJobInput {
+
+    static func urlPathProvider(_ value: StartJobInput) -> Swift.String? {
+        return "/metadata/v0/jobs"
     }
 }
 
@@ -6579,6 +7369,14 @@ extension CalculateRouteMatrixInput {
     }
 }
 
+extension CancelJobInput {
+
+    static func write(value: CancelJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["JobId"].write(value.jobId)
+    }
+}
+
 extension CreateGeofenceCollectionInput {
 
     static func write(value: CreateGeofenceCollectionInput?, to writer: SmithyJSON.Writer) throws {
@@ -6703,6 +7501,16 @@ extension ListGeofencesInput {
     }
 }
 
+extension ListJobsInput {
+
+    static func write(value: ListJobsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter, with: LocationClientTypes.JobsFilter.write(value:to:))
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
 extension ListKeysInput {
 
     static func write(value: ListKeysInput?, to writer: SmithyJSON.Writer) throws {
@@ -6802,6 +7610,21 @@ extension SearchPlaceIndexForTextInput {
         try writer["Language"].write(value.language)
         try writer["MaxResults"].write(value.maxResults)
         try writer["Text"].write(value.text)
+    }
+}
+
+extension StartJobInput {
+
+    static func write(value: StartJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["ActionOptions"].write(value.actionOptions, with: LocationClientTypes.JobActionOptions.write(value:to:))
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["ExecutionRoleArn"].write(value.executionRoleArn)
+        try writer["InputOptions"].write(value.inputOptions, with: LocationClientTypes.JobInputOptions.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["OutputOptions"].write(value.outputOptions, with: LocationClientTypes.JobOutputOptions.write(value:to:))
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -6984,6 +7807,20 @@ extension CalculateRouteMatrixOutput {
         value.snappedDeparturePositions = try reader["SnappedDeparturePositions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
         value.snappedDestinationPositions = try reader["SnappedDestinationPositions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
         value.summary = try reader["Summary"].readIfPresent(with: LocationClientTypes.CalculateRouteMatrixSummary.read(from:))
+        return value
+    }
+}
+
+extension CancelJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelJobOutput()
+        value.jobArn = try reader["JobArn"].readIfPresent() ?? ""
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -7300,6 +8137,31 @@ extension GetGeofenceOutput {
     }
 }
 
+extension GetJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetJobOutput()
+        value.action = try reader["Action"].readIfPresent() ?? .sdkUnknown("")
+        value.actionOptions = try reader["ActionOptions"].readIfPresent(with: LocationClientTypes.JobActionOptions.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.error = try reader["Error"].readIfPresent(with: LocationClientTypes.JobError.read(from:))
+        value.executionRoleArn = try reader["ExecutionRoleArn"].readIfPresent() ?? ""
+        value.inputOptions = try reader["InputOptions"].readIfPresent(with: LocationClientTypes.JobInputOptions.read(from:))
+        value.jobArn = try reader["JobArn"].readIfPresent() ?? ""
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent()
+        value.outputOptions = try reader["OutputOptions"].readIfPresent(with: LocationClientTypes.JobOutputOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension GetMapGlyphsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetMapGlyphsOutput {
@@ -7434,6 +8296,19 @@ extension ListGeofencesOutput {
         let reader = responseReader
         var value = ListGeofencesOutput()
         value.entries = try reader["Entries"].readListIfPresent(memberReadingClosure: LocationClientTypes.ListGeofenceResponseEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListJobsOutput()
+        value.entries = try reader["Entries"].readListIfPresent(memberReadingClosure: LocationClientTypes.ListJobsResponseEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -7582,6 +8457,21 @@ extension SearchPlaceIndexForTextOutput {
     }
 }
 
+extension StartJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartJobOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.jobArn = try reader["JobArn"].readIfPresent() ?? ""
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -7701,7 +8591,7 @@ enum AssociateTrackerConsumerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7721,7 +8611,7 @@ enum BatchDeleteDevicePositionHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7739,7 +8629,7 @@ enum BatchDeleteGeofenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7757,7 +8647,7 @@ enum BatchEvaluateGeofencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7775,7 +8665,7 @@ enum BatchGetDevicePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7793,7 +8683,7 @@ enum BatchPutGeofenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7811,7 +8701,7 @@ enum BatchUpdateDevicePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7829,7 +8719,7 @@ enum CalculateRouteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7847,7 +8737,7 @@ enum CalculateRouteMatrixOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7860,12 +8750,29 @@ enum CalculateRouteMatrixOutputError {
     }
 }
 
+enum CancelJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateGeofenceCollectionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7884,7 +8791,7 @@ enum CreateKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7903,7 +8810,7 @@ enum CreateMapOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7922,7 +8829,7 @@ enum CreatePlaceIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7941,7 +8848,7 @@ enum CreateRouteCalculatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7960,7 +8867,7 @@ enum CreateTrackerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7979,7 +8886,7 @@ enum DeleteGeofenceCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7997,7 +8904,7 @@ enum DeleteKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8015,7 +8922,7 @@ enum DeleteMapOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8033,7 +8940,7 @@ enum DeletePlaceIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8051,7 +8958,7 @@ enum DeleteRouteCalculatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8069,7 +8976,7 @@ enum DeleteTrackerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8087,7 +8994,7 @@ enum DescribeGeofenceCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8105,7 +9012,7 @@ enum DescribeKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8123,7 +9030,7 @@ enum DescribeMapOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8141,7 +9048,7 @@ enum DescribePlaceIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8159,7 +9066,7 @@ enum DescribeRouteCalculatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8177,7 +9084,7 @@ enum DescribeTrackerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8195,7 +9102,7 @@ enum DisassociateTrackerConsumerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8213,7 +9120,7 @@ enum ForecastGeofenceEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8231,7 +9138,7 @@ enum GetDevicePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8249,7 +9156,7 @@ enum GetDevicePositionHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8267,7 +9174,25 @@ enum GetGeofenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8285,7 +9210,7 @@ enum GetMapGlyphsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8303,7 +9228,7 @@ enum GetMapSpritesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8321,7 +9246,7 @@ enum GetMapStyleDescriptorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8339,7 +9264,7 @@ enum GetMapTileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8357,7 +9282,7 @@ enum GetPlaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8375,7 +9300,7 @@ enum ListDevicePositionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8392,7 +9317,7 @@ enum ListGeofenceCollectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8409,7 +9334,7 @@ enum ListGeofencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8422,12 +9347,29 @@ enum ListGeofencesOutputError {
     }
 }
 
+enum ListJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListKeysOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8444,7 +9386,7 @@ enum ListMapsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8461,7 +9403,7 @@ enum ListPlaceIndexesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8478,7 +9420,7 @@ enum ListRouteCalculatorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8495,7 +9437,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8513,7 +9455,7 @@ enum ListTrackerConsumersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8531,7 +9473,7 @@ enum ListTrackersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8548,7 +9490,7 @@ enum PutGeofenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8567,7 +9509,7 @@ enum SearchPlaceIndexForPositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8585,7 +9527,7 @@ enum SearchPlaceIndexForSuggestionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8603,7 +9545,7 @@ enum SearchPlaceIndexForTextOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8616,12 +9558,29 @@ enum SearchPlaceIndexForTextOutputError {
     }
 }
 
+enum StartJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum TagResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8639,7 +9598,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8657,7 +9616,7 @@ enum UpdateGeofenceCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8675,7 +9634,7 @@ enum UpdateKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8693,7 +9652,7 @@ enum UpdateMapOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8711,7 +9670,7 @@ enum UpdatePlaceIndexOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8729,7 +9688,7 @@ enum UpdateRouteCalculatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8747,7 +9706,7 @@ enum UpdateTrackerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8765,7 +9724,7 @@ enum VerifyDevicePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8778,11 +9737,11 @@ enum VerifyDevicePositionOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
+        var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -8793,7 +9752,7 @@ extension ServiceQuotaExceededException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -8804,24 +9763,9 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: LocationClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -8834,7 +9778,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -8845,11 +9789,11 @@ extension ResourceNotFoundException {
     }
 }
 
-extension AccessDeniedException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -8860,13 +9804,91 @@ extension AccessDeniedException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: LocationClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension LocationClientTypes.AndroidApp {
+
+    static func write(value: LocationClientTypes.AndroidApp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CertificateFingerprint"].write(value.certificateFingerprint)
+        try writer["Package"].write(value.`package`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.AndroidApp {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.AndroidApp()
+        value.`package` = try reader["Package"].readIfPresent() ?? ""
+        value.certificateFingerprint = try reader["CertificateFingerprint"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LocationClientTypes.ApiKeyFilter {
+
+    static func write(value: LocationClientTypes.ApiKeyFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KeyStatus"].write(value.keyStatus)
+    }
+}
+
+extension LocationClientTypes.ApiKeyRestrictions {
+
+    static func write(value: LocationClientTypes.ApiKeyRestrictions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowActions"].writeList(value.allowActions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AllowAndroidApps"].writeList(value.allowAndroidApps, memberWritingClosure: LocationClientTypes.AndroidApp.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AllowAppleApps"].writeList(value.allowAppleApps, memberWritingClosure: LocationClientTypes.AppleApp.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AllowReferers"].writeList(value.allowReferers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AllowResources"].writeList(value.allowResources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ApiKeyRestrictions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.ApiKeyRestrictions()
+        value.allowActions = try reader["AllowActions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.allowResources = try reader["AllowResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.allowReferers = try reader["AllowReferers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.allowAndroidApps = try reader["AllowAndroidApps"].readListIfPresent(memberReadingClosure: LocationClientTypes.AndroidApp.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.allowAppleApps = try reader["AllowAppleApps"].readListIfPresent(memberReadingClosure: LocationClientTypes.AppleApp.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.AppleApp {
+
+    static func write(value: LocationClientTypes.AppleApp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BundleId"].write(value.bundleId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.AppleApp {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.AppleApp()
+        value.bundleId = try reader["BundleId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -8878,17 +9900,6 @@ extension LocationClientTypes.BatchDeleteDevicePositionHistoryError {
         var value = LocationClientTypes.BatchDeleteDevicePositionHistoryError()
         value.deviceId = try reader["DeviceId"].readIfPresent() ?? ""
         value.error = try reader["Error"].readIfPresent(with: LocationClientTypes.BatchItemError.read(from:))
-        return value
-    }
-}
-
-extension LocationClientTypes.BatchItemError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.BatchItemError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.BatchItemError()
-        value.code = try reader["Code"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
         return value
     }
 }
@@ -8927,44 +9938,13 @@ extension LocationClientTypes.BatchGetDevicePositionError {
     }
 }
 
-extension LocationClientTypes.DevicePosition {
+extension LocationClientTypes.BatchItemError {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.DevicePosition {
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.BatchItemError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.DevicePosition()
-        value.deviceId = try reader["DeviceId"].readIfPresent()
-        value.sampleTime = try reader["SampleTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.receivedTime = try reader["ReceivedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.accuracy = try reader["Accuracy"].readIfPresent(with: LocationClientTypes.PositionalAccuracy.read(from:))
-        value.positionProperties = try reader["PositionProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension LocationClientTypes.PositionalAccuracy {
-
-    static func write(value: LocationClientTypes.PositionalAccuracy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Horizontal"].write(value.horizontal)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.PositionalAccuracy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.PositionalAccuracy()
-        value.horizontal = try reader["Horizontal"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension LocationClientTypes.BatchPutGeofenceSuccess {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.BatchPutGeofenceSuccess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.BatchPutGeofenceSuccess()
-        value.geofenceId = try reader["GeofenceId"].readIfPresent() ?? ""
-        value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["UpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        var value = LocationClientTypes.BatchItemError()
+        value.code = try reader["Code"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
         return value
     }
 }
@@ -8976,6 +9956,28 @@ extension LocationClientTypes.BatchPutGeofenceError {
         var value = LocationClientTypes.BatchPutGeofenceError()
         value.geofenceId = try reader["GeofenceId"].readIfPresent() ?? ""
         value.error = try reader["Error"].readIfPresent(with: LocationClientTypes.BatchItemError.read(from:))
+        return value
+    }
+}
+
+extension LocationClientTypes.BatchPutGeofenceRequestEntry {
+
+    static func write(value: LocationClientTypes.BatchPutGeofenceRequestEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GeofenceId"].write(value.geofenceId)
+        try writer["GeofenceProperties"].writeMap(value.geofenceProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Geometry"].write(value.geometry, with: LocationClientTypes.GeofenceGeometry.write(value:to:))
+    }
+}
+
+extension LocationClientTypes.BatchPutGeofenceSuccess {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.BatchPutGeofenceSuccess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.BatchPutGeofenceSuccess()
+        value.geofenceId = try reader["GeofenceId"].readIfPresent() ?? ""
+        value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["UpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -8992,41 +9994,24 @@ extension LocationClientTypes.BatchUpdateDevicePositionError {
     }
 }
 
-extension LocationClientTypes.Leg {
+extension LocationClientTypes.CalculateRouteCarModeOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.Leg {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.Leg()
-        value.startPosition = try reader["StartPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.endPosition = try reader["EndPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.distance = try reader["Distance"].readIfPresent() ?? 0.0
-        value.durationSeconds = try reader["DurationSeconds"].readIfPresent() ?? 0.0
-        value.geometry = try reader["Geometry"].readIfPresent(with: LocationClientTypes.LegGeometry.read(from:))
-        value.steps = try reader["Steps"].readListIfPresent(memberReadingClosure: LocationClientTypes.Step.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
+    static func write(value: LocationClientTypes.CalculateRouteCarModeOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AvoidFerries"].write(value.avoidFerries)
+        try writer["AvoidTolls"].write(value.avoidTolls)
     }
 }
 
-extension LocationClientTypes.Step {
+extension LocationClientTypes.CalculateRouteMatrixSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.Step {
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.CalculateRouteMatrixSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.Step()
-        value.startPosition = try reader["StartPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.endPosition = try reader["EndPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.distance = try reader["Distance"].readIfPresent() ?? 0.0
-        value.durationSeconds = try reader["DurationSeconds"].readIfPresent() ?? 0.0
-        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
-        return value
-    }
-}
-
-extension LocationClientTypes.LegGeometry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.LegGeometry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.LegGeometry()
-        value.lineString = try reader["LineString"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        var value = LocationClientTypes.CalculateRouteMatrixSummary()
+        value.dataSource = try reader["DataSource"].readIfPresent() ?? ""
+        value.routeCount = try reader["RouteCount"].readIfPresent() ?? 0
+        value.errorCount = try reader["ErrorCount"].readIfPresent() ?? 0
+        value.distanceUnit = try reader["DistanceUnit"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -9045,127 +10030,22 @@ extension LocationClientTypes.CalculateRouteSummary {
     }
 }
 
-extension LocationClientTypes.RouteMatrixEntry {
+extension LocationClientTypes.CalculateRouteTruckModeOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.RouteMatrixEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.RouteMatrixEntry()
-        value.distance = try reader["Distance"].readIfPresent()
-        value.durationSeconds = try reader["DurationSeconds"].readIfPresent()
-        value.error = try reader["Error"].readIfPresent(with: LocationClientTypes.RouteMatrixEntryError.read(from:))
-        return value
-    }
-}
-
-extension LocationClientTypes.RouteMatrixEntryError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.RouteMatrixEntryError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.RouteMatrixEntryError()
-        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension LocationClientTypes.CalculateRouteMatrixSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.CalculateRouteMatrixSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.CalculateRouteMatrixSummary()
-        value.dataSource = try reader["DataSource"].readIfPresent() ?? ""
-        value.routeCount = try reader["RouteCount"].readIfPresent() ?? 0
-        value.errorCount = try reader["ErrorCount"].readIfPresent() ?? 0
-        value.distanceUnit = try reader["DistanceUnit"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension LocationClientTypes.ApiKeyRestrictions {
-
-    static func write(value: LocationClientTypes.ApiKeyRestrictions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LocationClientTypes.CalculateRouteTruckModeOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AllowActions"].writeList(value.allowActions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["AllowReferers"].writeList(value.allowReferers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["AllowResources"].writeList(value.allowResources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ApiKeyRestrictions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.ApiKeyRestrictions()
-        value.allowActions = try reader["AllowActions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.allowResources = try reader["AllowResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.allowReferers = try reader["AllowReferers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+        try writer["AvoidFerries"].write(value.avoidFerries)
+        try writer["AvoidTolls"].write(value.avoidTolls)
+        try writer["Dimensions"].write(value.dimensions, with: LocationClientTypes.TruckDimensions.write(value:to:))
+        try writer["Weight"].write(value.weight, with: LocationClientTypes.TruckWeight.write(value:to:))
     }
 }
 
-extension LocationClientTypes.MapConfiguration {
+extension LocationClientTypes.CellSignals {
 
-    static func write(value: LocationClientTypes.MapConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LocationClientTypes.CellSignals?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CustomLayers"].writeList(value.customLayers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["PoliticalView"].write(value.politicalView)
-        try writer["Style"].write(value.style)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.MapConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.MapConfiguration()
-        value.style = try reader["Style"].readIfPresent() ?? ""
-        value.politicalView = try reader["PoliticalView"].readIfPresent()
-        value.customLayers = try reader["CustomLayers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LocationClientTypes.DataSourceConfiguration {
-
-    static func write(value: LocationClientTypes.DataSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IntendedUse"].write(value.intendedUse)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.DataSourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.DataSourceConfiguration()
-        value.intendedUse = try reader["IntendedUse"].readIfPresent()
-        return value
-    }
-}
-
-extension LocationClientTypes.ForecastedEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ForecastedEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.ForecastedEvent()
-        value.eventId = try reader["EventId"].readIfPresent() ?? ""
-        value.geofenceId = try reader["GeofenceId"].readIfPresent() ?? ""
-        value.isDeviceInGeofence = try reader["IsDeviceInGeofence"].readIfPresent() ?? false
-        value.nearestDistance = try reader["NearestDistance"].readIfPresent() ?? 0
-        value.eventType = try reader["EventType"].readIfPresent() ?? .sdkUnknown("")
-        value.forecastedBreachTime = try reader["ForecastedBreachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.geofenceProperties = try reader["GeofenceProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension LocationClientTypes.GeofenceGeometry {
-
-    static func write(value: LocationClientTypes.GeofenceGeometry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Circle"].write(value.circle, with: LocationClientTypes.Circle.write(value:to:))
-        try writer["Geobuf"].write(value.geobuf)
-        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.GeofenceGeometry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.GeofenceGeometry()
-        value.polygon = try reader["Polygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.circle = try reader["Circle"].readIfPresent(with: LocationClientTypes.Circle.read(from:))
-        value.geobuf = try reader["Geobuf"].readIfPresent()
-        return value
+        try writer["LteCellDetails"].writeList(value.lteCellDetails, memberWritingClosure: LocationClientTypes.LteCellDetails.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -9186,49 +10066,210 @@ extension LocationClientTypes.Circle {
     }
 }
 
-extension LocationClientTypes.Place {
+extension LocationClientTypes.DataSourceConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.Place {
+    static func write(value: LocationClientTypes.DataSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IntendedUse"].write(value.intendedUse)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.DataSourceConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.Place()
-        value.label = try reader["Label"].readIfPresent()
-        value.geometry = try reader["Geometry"].readIfPresent(with: LocationClientTypes.PlaceGeometry.read(from:))
-        value.addressNumber = try reader["AddressNumber"].readIfPresent()
-        value.street = try reader["Street"].readIfPresent()
-        value.neighborhood = try reader["Neighborhood"].readIfPresent()
-        value.municipality = try reader["Municipality"].readIfPresent()
-        value.subRegion = try reader["SubRegion"].readIfPresent()
-        value.region = try reader["Region"].readIfPresent()
-        value.country = try reader["Country"].readIfPresent()
-        value.postalCode = try reader["PostalCode"].readIfPresent()
-        value.interpolated = try reader["Interpolated"].readIfPresent()
-        value.timeZone = try reader["TimeZone"].readIfPresent(with: LocationClientTypes.TimeZone.read(from:))
-        value.unitType = try reader["UnitType"].readIfPresent()
-        value.unitNumber = try reader["UnitNumber"].readIfPresent()
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.supplementalCategories = try reader["SupplementalCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subMunicipality = try reader["SubMunicipality"].readIfPresent()
+        var value = LocationClientTypes.DataSourceConfiguration()
+        value.intendedUse = try reader["IntendedUse"].readIfPresent()
         return value
     }
 }
 
-extension LocationClientTypes.TimeZone {
+extension LocationClientTypes.DevicePosition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.TimeZone {
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.DevicePosition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.TimeZone()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.offset = try reader["Offset"].readIfPresent()
+        var value = LocationClientTypes.DevicePosition()
+        value.deviceId = try reader["DeviceId"].readIfPresent()
+        value.sampleTime = try reader["SampleTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.receivedTime = try reader["ReceivedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.accuracy = try reader["Accuracy"].readIfPresent(with: LocationClientTypes.PositionalAccuracy.read(from:))
+        value.positionProperties = try reader["PositionProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension LocationClientTypes.PlaceGeometry {
+extension LocationClientTypes.DevicePositionUpdate {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.PlaceGeometry {
+    static func write(value: LocationClientTypes.DevicePositionUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Accuracy"].write(value.accuracy, with: LocationClientTypes.PositionalAccuracy.write(value:to:))
+        try writer["DeviceId"].write(value.deviceId)
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PositionProperties"].writeMap(value.positionProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["SampleTime"].writeTimestamp(value.sampleTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+}
+
+extension LocationClientTypes.DeviceState {
+
+    static func write(value: LocationClientTypes.DeviceState?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Accuracy"].write(value.accuracy, with: LocationClientTypes.PositionalAccuracy.write(value:to:))
+        try writer["CellSignals"].write(value.cellSignals, with: LocationClientTypes.CellSignals.write(value:to:))
+        try writer["DeviceId"].write(value.deviceId)
+        try writer["Ipv4Address"].write(value.ipv4Address)
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SampleTime"].writeTimestamp(value.sampleTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["WiFiAccessPoints"].writeList(value.wiFiAccessPoints, memberWritingClosure: LocationClientTypes.WiFiAccessPoint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension LocationClientTypes.ForecastedEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ForecastedEvent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.PlaceGeometry()
-        value.point = try reader["Point"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = LocationClientTypes.ForecastedEvent()
+        value.eventId = try reader["EventId"].readIfPresent() ?? ""
+        value.geofenceId = try reader["GeofenceId"].readIfPresent() ?? ""
+        value.isDeviceInGeofence = try reader["IsDeviceInGeofence"].readIfPresent() ?? false
+        value.nearestDistance = try reader["NearestDistance"].readIfPresent() ?? 0
+        value.eventType = try reader["EventType"].readIfPresent() ?? .sdkUnknown("")
+        value.forecastedBreachTime = try reader["ForecastedBreachTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.geofenceProperties = try reader["GeofenceProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.ForecastGeofenceEventsDeviceState {
+
+    static func write(value: LocationClientTypes.ForecastGeofenceEventsDeviceState?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Speed"].write(value.speed)
+    }
+}
+
+extension LocationClientTypes.GeofenceGeometry {
+
+    static func write(value: LocationClientTypes.GeofenceGeometry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Circle"].write(value.circle, with: LocationClientTypes.Circle.write(value:to:))
+        try writer["Geobuf"].write(value.geobuf)
+        try writer["MultiPolygon"].writeList(value.multiPolygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.GeofenceGeometry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.GeofenceGeometry()
+        value.polygon = try reader["Polygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.circle = try reader["Circle"].readIfPresent(with: LocationClientTypes.Circle.read(from:))
+        value.geobuf = try reader["Geobuf"].readIfPresent()
+        value.multiPolygon = try reader["MultiPolygon"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.InferredState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.InferredState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.InferredState()
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accuracy = try reader["Accuracy"].readIfPresent(with: LocationClientTypes.PositionalAccuracy.read(from:))
+        value.deviationDistance = try reader["DeviationDistance"].readIfPresent()
+        value.proxyDetected = try reader["ProxyDetected"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension LocationClientTypes.JobActionOptions {
+
+    static func write(value: LocationClientTypes.JobActionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValidateAddress"].write(value.validateAddress, with: LocationClientTypes.ValidateAddressActionOptions.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.JobActionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.JobActionOptions()
+        value.validateAddress = try reader["ValidateAddress"].readIfPresent(with: LocationClientTypes.ValidateAddressActionOptions.read(from:))
+        return value
+    }
+}
+
+extension LocationClientTypes.JobError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.JobError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.JobError()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.messages = try reader["Messages"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.JobInputOptions {
+
+    static func write(value: LocationClientTypes.JobInputOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Format"].write(value.format)
+        try writer["Location"].write(value.location)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.JobInputOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.JobInputOptions()
+        value.location = try reader["Location"].readIfPresent() ?? ""
+        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension LocationClientTypes.JobOutputOptions {
+
+    static func write(value: LocationClientTypes.JobOutputOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Format"].write(value.format)
+        try writer["Location"].write(value.location)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.JobOutputOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.JobOutputOptions()
+        value.format = try reader["Format"].readIfPresent() ?? .sdkUnknown("")
+        value.location = try reader["Location"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LocationClientTypes.JobsFilter {
+
+    static func write(value: LocationClientTypes.JobsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["JobStatus"].write(value.jobStatus)
+    }
+}
+
+extension LocationClientTypes.Leg {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.Leg {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.Leg()
+        value.startPosition = try reader["StartPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.endPosition = try reader["EndPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.distance = try reader["Distance"].readIfPresent() ?? 0.0
+        value.durationSeconds = try reader["DurationSeconds"].readIfPresent() ?? 0.0
+        value.geometry = try reader["Geometry"].readIfPresent(with: LocationClientTypes.LegGeometry.read(from:))
+        value.steps = try reader["Steps"].readListIfPresent(memberReadingClosure: LocationClientTypes.Step.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LocationClientTypes.LegGeometry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.LegGeometry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.LegGeometry()
+        value.lineString = try reader["LineString"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9271,6 +10312,28 @@ extension LocationClientTypes.ListGeofenceResponseEntry {
         value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updateTime = try reader["UpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.geofenceProperties = try reader["GeofenceProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.ListJobsResponseEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ListJobsResponseEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.ListJobsResponseEntry()
+        value.action = try reader["Action"].readIfPresent() ?? .sdkUnknown("")
+        value.actionOptions = try reader["ActionOptions"].readIfPresent(with: LocationClientTypes.JobActionOptions.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.executionRoleArn = try reader["ExecutionRoleArn"].readIfPresent() ?? ""
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.error = try reader["Error"].readIfPresent(with: LocationClientTypes.JobError.read(from:))
+        value.inputOptions = try reader["InputOptions"].readIfPresent(with: LocationClientTypes.JobInputOptions.read(from:))
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        value.jobArn = try reader["JobArn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent()
+        value.outputOptions = try reader["OutputOptions"].readIfPresent(with: LocationClientTypes.JobOutputOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -9345,15 +10408,142 @@ extension LocationClientTypes.ListTrackersResponseEntry {
     }
 }
 
-extension LocationClientTypes.SearchPlaceIndexForPositionSummary {
+extension LocationClientTypes.LteCellDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.SearchPlaceIndexForPositionSummary {
+    static func write(value: LocationClientTypes.LteCellDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CellId"].write(value.cellId)
+        try writer["LocalId"].write(value.localId, with: LocationClientTypes.LteLocalId.write(value:to:))
+        try writer["Mcc"].write(value.mcc)
+        try writer["Mnc"].write(value.mnc)
+        try writer["NetworkMeasurements"].writeList(value.networkMeasurements, memberWritingClosure: LocationClientTypes.LteNetworkMeasurements.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["NrCapable"].write(value.nrCapable)
+        try writer["Rsrp"].write(value.rsrp)
+        try writer["Rsrq"].write(value.rsrq)
+        try writer["Tac"].write(value.tac)
+        try writer["TimingAdvance"].write(value.timingAdvance)
+    }
+}
+
+extension LocationClientTypes.LteLocalId {
+
+    static func write(value: LocationClientTypes.LteLocalId?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Earfcn"].write(value.earfcn)
+        try writer["Pci"].write(value.pci)
+    }
+}
+
+extension LocationClientTypes.LteNetworkMeasurements {
+
+    static func write(value: LocationClientTypes.LteNetworkMeasurements?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CellId"].write(value.cellId)
+        try writer["Earfcn"].write(value.earfcn)
+        try writer["Pci"].write(value.pci)
+        try writer["Rsrp"].write(value.rsrp)
+        try writer["Rsrq"].write(value.rsrq)
+    }
+}
+
+extension LocationClientTypes.MapConfiguration {
+
+    static func write(value: LocationClientTypes.MapConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomLayers"].writeList(value.customLayers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PoliticalView"].write(value.politicalView)
+        try writer["Style"].write(value.style)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.MapConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.SearchPlaceIndexForPositionSummary()
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.maxResults = try reader["MaxResults"].readIfPresent()
-        value.dataSource = try reader["DataSource"].readIfPresent() ?? ""
-        value.language = try reader["Language"].readIfPresent()
+        var value = LocationClientTypes.MapConfiguration()
+        value.style = try reader["Style"].readIfPresent() ?? ""
+        value.politicalView = try reader["PoliticalView"].readIfPresent()
+        value.customLayers = try reader["CustomLayers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.MapConfigurationUpdate {
+
+    static func write(value: LocationClientTypes.MapConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomLayers"].writeList(value.customLayers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PoliticalView"].write(value.politicalView)
+    }
+}
+
+extension LocationClientTypes.Place {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.Place {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.Place()
+        value.label = try reader["Label"].readIfPresent()
+        value.geometry = try reader["Geometry"].readIfPresent(with: LocationClientTypes.PlaceGeometry.read(from:))
+        value.addressNumber = try reader["AddressNumber"].readIfPresent()
+        value.street = try reader["Street"].readIfPresent()
+        value.neighborhood = try reader["Neighborhood"].readIfPresent()
+        value.municipality = try reader["Municipality"].readIfPresent()
+        value.subRegion = try reader["SubRegion"].readIfPresent()
+        value.region = try reader["Region"].readIfPresent()
+        value.country = try reader["Country"].readIfPresent()
+        value.postalCode = try reader["PostalCode"].readIfPresent()
+        value.interpolated = try reader["Interpolated"].readIfPresent()
+        value.timeZone = try reader["TimeZone"].readIfPresent(with: LocationClientTypes.TimeZone.read(from:))
+        value.unitType = try reader["UnitType"].readIfPresent()
+        value.unitNumber = try reader["UnitNumber"].readIfPresent()
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.supplementalCategories = try reader["SupplementalCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subMunicipality = try reader["SubMunicipality"].readIfPresent()
+        return value
+    }
+}
+
+extension LocationClientTypes.PlaceGeometry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.PlaceGeometry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.PlaceGeometry()
+        value.point = try reader["Point"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.PositionalAccuracy {
+
+    static func write(value: LocationClientTypes.PositionalAccuracy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Horizontal"].write(value.horizontal)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.PositionalAccuracy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.PositionalAccuracy()
+        value.horizontal = try reader["Horizontal"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension LocationClientTypes.RouteMatrixEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.RouteMatrixEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.RouteMatrixEntry()
+        value.distance = try reader["Distance"].readIfPresent()
+        value.durationSeconds = try reader["DurationSeconds"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LocationClientTypes.RouteMatrixEntryError.read(from:))
+        return value
+    }
+}
+
+extension LocationClientTypes.RouteMatrixEntryError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.RouteMatrixEntryError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.RouteMatrixEntryError()
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["Message"].readIfPresent()
         return value
     }
 }
@@ -9366,6 +10556,45 @@ extension LocationClientTypes.SearchForPositionResult {
         value.place = try reader["Place"].readIfPresent(with: LocationClientTypes.Place.read(from:))
         value.distance = try reader["Distance"].readIfPresent() ?? 0.0
         value.placeId = try reader["PlaceId"].readIfPresent()
+        return value
+    }
+}
+
+extension LocationClientTypes.SearchForSuggestionsResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.SearchForSuggestionsResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.SearchForSuggestionsResult()
+        value.text = try reader["Text"].readIfPresent() ?? ""
+        value.placeId = try reader["PlaceId"].readIfPresent()
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.supplementalCategories = try reader["SupplementalCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LocationClientTypes.SearchForTextResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.SearchForTextResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.SearchForTextResult()
+        value.place = try reader["Place"].readIfPresent(with: LocationClientTypes.Place.read(from:))
+        value.distance = try reader["Distance"].readIfPresent()
+        value.relevance = try reader["Relevance"].readIfPresent()
+        value.placeId = try reader["PlaceId"].readIfPresent()
+        return value
+    }
+}
+
+extension LocationClientTypes.SearchPlaceIndexForPositionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.SearchPlaceIndexForPositionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.SearchPlaceIndexForPositionSummary()
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.maxResults = try reader["MaxResults"].readIfPresent()
+        value.dataSource = try reader["DataSource"].readIfPresent() ?? ""
+        value.language = try reader["Language"].readIfPresent()
         return value
     }
 }
@@ -9383,19 +10612,6 @@ extension LocationClientTypes.SearchPlaceIndexForSuggestionsSummary {
         value.dataSource = try reader["DataSource"].readIfPresent() ?? ""
         value.language = try reader["Language"].readIfPresent()
         value.filterCategories = try reader["FilterCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension LocationClientTypes.SearchForSuggestionsResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.SearchForSuggestionsResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.SearchForSuggestionsResult()
-        value.text = try reader["Text"].readIfPresent() ?? ""
-        value.placeId = try reader["PlaceId"].readIfPresent()
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.supplementalCategories = try reader["SupplementalCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9418,91 +10634,36 @@ extension LocationClientTypes.SearchPlaceIndexForTextSummary {
     }
 }
 
-extension LocationClientTypes.SearchForTextResult {
+extension LocationClientTypes.Step {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.SearchForTextResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.Step {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.SearchForTextResult()
-        value.place = try reader["Place"].readIfPresent(with: LocationClientTypes.Place.read(from:))
-        value.distance = try reader["Distance"].readIfPresent()
-        value.relevance = try reader["Relevance"].readIfPresent()
-        value.placeId = try reader["PlaceId"].readIfPresent()
+        var value = LocationClientTypes.Step()
+        value.startPosition = try reader["StartPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.endPosition = try reader["EndPosition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.distance = try reader["Distance"].readIfPresent() ?? 0.0
+        value.durationSeconds = try reader["DurationSeconds"].readIfPresent() ?? 0.0
+        value.geometryOffset = try reader["GeometryOffset"].readIfPresent()
         return value
     }
 }
 
-extension LocationClientTypes.InferredState {
+extension LocationClientTypes.TimeZone {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.InferredState {
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.TimeZone {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.InferredState()
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accuracy = try reader["Accuracy"].readIfPresent(with: LocationClientTypes.PositionalAccuracy.read(from:))
-        value.deviationDistance = try reader["DeviationDistance"].readIfPresent()
-        value.proxyDetected = try reader["ProxyDetected"].readIfPresent() ?? false
+        var value = LocationClientTypes.TimeZone()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.offset = try reader["Offset"].readIfPresent()
         return value
     }
 }
 
-extension LocationClientTypes.ValidationExceptionField {
+extension LocationClientTypes.TrackingFilterGeometry {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LocationClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension LocationClientTypes.DevicePositionUpdate {
-
-    static func write(value: LocationClientTypes.DevicePositionUpdate?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LocationClientTypes.TrackingFilterGeometry?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Accuracy"].write(value.accuracy, with: LocationClientTypes.PositionalAccuracy.write(value:to:))
-        try writer["DeviceId"].write(value.deviceId)
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["PositionProperties"].writeMap(value.positionProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["SampleTime"].writeTimestamp(value.sampleTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-    }
-}
-
-extension LocationClientTypes.BatchPutGeofenceRequestEntry {
-
-    static func write(value: LocationClientTypes.BatchPutGeofenceRequestEntry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GeofenceId"].write(value.geofenceId)
-        try writer["GeofenceProperties"].writeMap(value.geofenceProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Geometry"].write(value.geometry, with: LocationClientTypes.GeofenceGeometry.write(value:to:))
-    }
-}
-
-extension LocationClientTypes.CalculateRouteCarModeOptions {
-
-    static func write(value: LocationClientTypes.CalculateRouteCarModeOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvoidFerries"].write(value.avoidFerries)
-        try writer["AvoidTolls"].write(value.avoidTolls)
-    }
-}
-
-extension LocationClientTypes.CalculateRouteTruckModeOptions {
-
-    static func write(value: LocationClientTypes.CalculateRouteTruckModeOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AvoidFerries"].write(value.avoidFerries)
-        try writer["AvoidTolls"].write(value.avoidTolls)
-        try writer["Dimensions"].write(value.dimensions, with: LocationClientTypes.TruckDimensions.write(value:to:))
-        try writer["Weight"].write(value.weight, with: LocationClientTypes.TruckWeight.write(value:to:))
-    }
-}
-
-extension LocationClientTypes.TruckWeight {
-
-    static func write(value: LocationClientTypes.TruckWeight?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Total"].write(value.total)
-        try writer["Unit"].write(value.unit)
+        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -9517,97 +10678,38 @@ extension LocationClientTypes.TruckDimensions {
     }
 }
 
-extension LocationClientTypes.ForecastGeofenceEventsDeviceState {
+extension LocationClientTypes.TruckWeight {
 
-    static func write(value: LocationClientTypes.ForecastGeofenceEventsDeviceState?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LocationClientTypes.TruckWeight?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Speed"].write(value.speed)
+        try writer["Total"].write(value.total)
+        try writer["Unit"].write(value.unit)
     }
 }
 
-extension LocationClientTypes.TrackingFilterGeometry {
+extension LocationClientTypes.ValidateAddressActionOptions {
 
-    static func write(value: LocationClientTypes.TrackingFilterGeometry?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LocationClientTypes.ValidateAddressActionOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Polygon"].writeList(value.polygon, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["AdditionalFeatures"].writeList(value.additionalFeatures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LocationClientTypes.ValidateAddressAdditionalFeature>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ValidateAddressActionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.ValidateAddressActionOptions()
+        value.additionalFeatures = try reader["AdditionalFeatures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LocationClientTypes.ValidateAddressAdditionalFeature>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension LocationClientTypes.ApiKeyFilter {
+extension LocationClientTypes.ValidationExceptionField {
 
-    static func write(value: LocationClientTypes.ApiKeyFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KeyStatus"].write(value.keyStatus)
-    }
-}
-
-extension LocationClientTypes.MapConfigurationUpdate {
-
-    static func write(value: LocationClientTypes.MapConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CustomLayers"].writeList(value.customLayers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["PoliticalView"].write(value.politicalView)
-    }
-}
-
-extension LocationClientTypes.DeviceState {
-
-    static func write(value: LocationClientTypes.DeviceState?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Accuracy"].write(value.accuracy, with: LocationClientTypes.PositionalAccuracy.write(value:to:))
-        try writer["CellSignals"].write(value.cellSignals, with: LocationClientTypes.CellSignals.write(value:to:))
-        try writer["DeviceId"].write(value.deviceId)
-        try writer["Ipv4Address"].write(value.ipv4Address)
-        try writer["Position"].writeList(value.position, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SampleTime"].writeTimestamp(value.sampleTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["WiFiAccessPoints"].writeList(value.wiFiAccessPoints, memberWritingClosure: LocationClientTypes.WiFiAccessPoint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension LocationClientTypes.CellSignals {
-
-    static func write(value: LocationClientTypes.CellSignals?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["LteCellDetails"].writeList(value.lteCellDetails, memberWritingClosure: LocationClientTypes.LteCellDetails.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension LocationClientTypes.LteCellDetails {
-
-    static func write(value: LocationClientTypes.LteCellDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CellId"].write(value.cellId)
-        try writer["LocalId"].write(value.localId, with: LocationClientTypes.LteLocalId.write(value:to:))
-        try writer["Mcc"].write(value.mcc)
-        try writer["Mnc"].write(value.mnc)
-        try writer["NetworkMeasurements"].writeList(value.networkMeasurements, memberWritingClosure: LocationClientTypes.LteNetworkMeasurements.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["NrCapable"].write(value.nrCapable)
-        try writer["Rsrp"].write(value.rsrp)
-        try writer["Rsrq"].write(value.rsrq)
-        try writer["Tac"].write(value.tac)
-        try writer["TimingAdvance"].write(value.timingAdvance)
-    }
-}
-
-extension LocationClientTypes.LteNetworkMeasurements {
-
-    static func write(value: LocationClientTypes.LteNetworkMeasurements?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CellId"].write(value.cellId)
-        try writer["Earfcn"].write(value.earfcn)
-        try writer["Pci"].write(value.pci)
-        try writer["Rsrp"].write(value.rsrp)
-        try writer["Rsrq"].write(value.rsrq)
-    }
-}
-
-extension LocationClientTypes.LteLocalId {
-
-    static func write(value: LocationClientTypes.LteLocalId?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Earfcn"].write(value.earfcn)
-        try writer["Pci"].write(value.pci)
+    static func read(from reader: SmithyJSON.Reader) throws -> LocationClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LocationClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
     }
 }
 

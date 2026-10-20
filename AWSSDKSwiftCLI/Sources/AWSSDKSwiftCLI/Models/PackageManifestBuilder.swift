@@ -10,8 +10,12 @@ import AWSCLIUtils
 
 /// Builds the contents of the package manifest file.
 struct PackageManifestBuilder {
+
     struct Service {
-        let name: String
+        let moduleName: String
+        let codegenName: String
+        let dependencies: [String]
+        let isInternal: Bool
     }
 
     let packageScope: String
@@ -19,15 +23,17 @@ struct PackageManifestBuilder {
     let crtVersion: Version
     let services: [Service]
     let excludeRuntimeTests: Bool
+    let previewBuild: Bool
     let prefixContents: () throws -> String
     let basePackageContents: () throws -> String
-
+    
     init(
         packageScope: String,
         clientRuntimeVersion: Version,
         crtVersion: Version,
         services: [Service],
         excludeRuntimeTests: Bool,
+        previewBuild: Bool,
         prefixContents: @escaping () throws -> String,
         basePackageContents: @escaping () throws -> String
     ) {
@@ -36,6 +42,7 @@ struct PackageManifestBuilder {
         self.crtVersion = crtVersion
         self.services = services
         self.excludeRuntimeTests = excludeRuntimeTests
+        self.previewBuild = previewBuild
         self.prefixContents = prefixContents
         self.basePackageContents = basePackageContents
     }
@@ -45,7 +52,8 @@ struct PackageManifestBuilder {
         clientRuntimeVersion: Version,
         crtVersion: Version,
         services: [Service],
-        excludeRuntimeTests: Bool
+        excludeRuntimeTests: Bool,
+        previewBuild: Bool
     ) {
         self.init(
             packageScope: packageScope,
@@ -53,6 +61,7 @@ struct PackageManifestBuilder {
             crtVersion: crtVersion,
             services: services,
             excludeRuntimeTests: excludeRuntimeTests,
+            previewBuild: previewBuild,
             prefixContents: Self.contentReader(filename: "Package.Prefix"),
             basePackageContents: Self.contentReader(filename: "Package.Base")
         )
@@ -104,6 +113,9 @@ struct PackageManifestBuilder {
             // Remove the runtime tests if needed
             buildRuntimeTests(),
             "",
+            // Configure for preview or regular build
+            buildPreviewFlag(),
+            "",
             // Add the generated content that defines the list of services to include
             buildServiceTargets(),
             "",
@@ -135,14 +147,41 @@ struct PackageManifestBuilder {
         "let excludeRuntimeUnitTests = \(excludeRuntimeTests)"
     }
 
+    private func buildPreviewFlag() -> String {
+        "let isPreviewBuild = \(previewBuild)"
+    }
+
     /// Builds the list of services to include.
     /// This generates an array of strings, where the each item is a name of a service
     /// and calls the `addServiceTarget` for each item.
     private func buildServiceTargets() -> String {
+        guard !services.isEmpty else {
+            return "private let serviceClientData: [ServiceClientData] = []"
+        }
         var lines: [String] = []
-        lines += ["let serviceTargets: [String] = ["]
-        lines += services.map { "    \($0.name.wrappedInQuotes())," }
+        lines += ["private let serviceClientData: [ServiceClientData] = ["]
+        lines += services.map { serviceTargetData(service: $0) }
         lines += ["]"]
         return lines.joined(separator: .newline)
     }
+
+    private func serviceTargetData(service: Service) -> String {
+        var lines = [String]()
+        lines += ["    .init("]
+        lines += ["        \(service.moduleName.wrappedInQuotes()),"]
+        lines += ["        \(service.codegenName.wrappedInQuotes()),"]
+        if service.isInternal {
+            lines += ["        \(clientDependencies(service: service)),"]
+            lines += ["        .internalUse"]
+        } else {
+            lines += ["        \(clientDependencies(service: service))"]
+        }
+        lines += ["    ),"]
+        return lines.joined(separator: "\n")
+    }
+
+    private func clientDependencies(service: Service) -> String {
+        return "[" + service.dependencies.map { ".\($0)" }.joined(separator: ", ") + "]"
+    }
 }
+

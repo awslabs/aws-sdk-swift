@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.configservice#StarlingDoveService",
+    "modelPath": "codegen/sdk-codegen/aws-models/config-service.json"
+}

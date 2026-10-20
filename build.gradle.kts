@@ -18,7 +18,7 @@ allprojects {
 val ktlint by configurations.creating
 val ktlintVersion: String by project
 dependencies {
-    ktlint("com.pinterest:ktlint:$ktlintVersion")
+    ktlint("com.pinterest.ktlint:ktlint-cli:$ktlintVersion")
 }
 
 val lintPaths = listOf(
@@ -29,7 +29,7 @@ tasks.register<JavaExec>("ktlint") {
     description = "Check Kotlin code style."
     group = "Verification"
     classpath = configurations.getByName("ktlint")
-    main = "com.pinterest.ktlint.Main"
+    mainClass.set("com.pinterest.ktlint.Main")
     args = lintPaths
 }
 
@@ -37,6 +37,26 @@ tasks.register<JavaExec>("ktlintFormat") {
     description = "Auto fix Kotlin code style violations"
     group = "formatting"
     classpath = configurations.getByName("ktlint")
-    main = "com.pinterest.ktlint.Main"
+    mainClass.set("com.pinterest.ktlint.Main")
     args = listOf("-F") + lintPaths
+}
+
+// Swift lint tasks (mirrors CI lint.yml workflow)
+
+tasks.register<Exec>("swiftlint") {
+    description = "Run swiftlint (standard + analyzer on compiled code), matching CI."
+    group = "Verification"
+    commandLine("bash", "scripts/swiftlint-ci.sh")
+}
+
+tasks.register<Exec>("swiftlintFormat") {
+    description = "Auto fix Swift lint violations (standard + analyzer)."
+    group = "formatting"
+    commandLine("bash", "scripts/swiftlint-ci.sh", "--fix")
+}
+
+tasks.register<Exec>("swiftlintAnalyze") {
+    description = "Run swiftlint analyzer only (requires compilation)."
+    group = "Verification"
+    commandLine("bash", "scripts/swiftlint-ci.sh", "--analyze-only")
 }

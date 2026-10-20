@@ -13,19 +13,20 @@ import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 import enum ClientRuntime.ErrorFault
 import enum Smithy.ClientError
+import enum SmithyHTTPAPI.URLEncodingUtils
 import enum SmithyReadWrite.ReaderError
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// The request was denied because of insufficient access or permissions. Check with an administrator to verify your permissions.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -35,15 +36,40 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum Buildings: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case buildings3d
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Buildings] {
+            return [
+                .buildings3d
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .buildings3d: return "Buildings3D"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -70,6 +96,38 @@ extension GeoMapsClientTypes {
             switch self {
             case .dark: return "Dark"
             case .light: return "Light"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum ContourDensity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContourDensity] {
+            return [
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "High"
+            case .low: return "Low"
+            case .medium: return "Medium"
             case let .sdkUnknown(s): return s
             }
         }
@@ -238,15 +296,14 @@ public struct GetGlyphsInput: Swift.Sendable {
     /// * Open Sans Regular,Arial Unicode MS Regular
     /// This member is required.
     public var fontStack: Swift.String?
-    /// A Unicode range of characters to download glyphs for. This must be aligned to multiples of 256. Example: 0-255.pdf
+    /// A Unicode range of characters to download glyphs for. This must be aligned to multiples of 256. Example: 0-255.pbf
     /// This member is required.
     public var fontUnicodeRange: Swift.String?
 
     public init(
         fontStack: Swift.String? = nil,
         fontUnicodeRange: Swift.String? = nil
-    )
-    {
+    ) {
         self.fontStack = fontStack
         self.fontUnicodeRange = fontUnicodeRange
     }
@@ -267,8 +324,7 @@ public struct GetGlyphsOutput: Swift.Sendable {
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil,
         eTag: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -338,7 +394,7 @@ extension GeoMapsClientTypes {
 }
 
 public struct GetSpritesInput: Swift.Sendable {
-    /// Sets color tone for map such as dark and light for specific map styles. It applies to only vector map styles such as Standard and Monochrome. Example: Light Default value: Light Valid values for ColorScheme are case sensitive.
+    /// Sets the color tone for the map sprites, such as dark and light. Example: Light Default value: Light Valid values for ColorScheme are case sensitive.
     /// This member is required.
     public var colorScheme: GeoMapsClientTypes.ColorScheme?
     /// Sprites API: The name of the sprite ﬁle to retrieve, following pattern sprites(@2x)?\.(png|json). Example: sprites.png
@@ -356,8 +412,7 @@ public struct GetSpritesInput: Swift.Sendable {
         fileName: Swift.String? = nil,
         style: GeoMapsClientTypes.MapStyle? = nil,
         variant: GeoMapsClientTypes.Variant? = nil
-    )
-    {
+    ) {
         self.colorScheme = colorScheme
         self.fileName = fileName
         self.style = style
@@ -380,8 +435,7 @@ public struct GetSpritesOutput: Swift.Sendable {
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil,
         eTag: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -390,9 +444,9 @@ public struct GetSpritesOutput: Swift.Sendable {
 }
 
 /// The request processing has failed because of an unknown error, exception or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -402,22 +456,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -427,14 +480,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -453,8 +505,7 @@ extension GeoMapsClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -464,9 +515,7 @@ extension GeoMapsClientTypes {
 extension GeoMapsClientTypes {
 
     public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The input cannot be parsed. For example a required JSON document, ARN identifier, date value, or numeric field cannot be parsed.
         case cannotParse
-        /// The input is present and parsable, but it is otherwise invalid. For example, a required numeric argument is outside the allowed range.
         case fieldValidationFailed
         /// The required input is missing.
         case missing
@@ -509,15 +558,15 @@ extension GeoMapsClientTypes {
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message with the reason for the validation exception error.
         /// This member is required.
         public internal(set) var fieldList: [GeoMapsClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
-        /// The field where thebb invalid entry was detected.
+        /// The field where the invalid entry was detected.
         /// This member is required.
         public internal(set) var reason: GeoMapsClientTypes.ValidationExceptionReason? = nil
     }
@@ -527,19 +576,76 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [GeoMapsClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: GeoMapsClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum LabelSize: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case large
+        case small
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LabelSize] {
+            return [
+                .large,
+                .small
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .large: return "Large"
+            case .small: return "Small"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum MapFeatureMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MapFeatureMode] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "Disabled"
+            case .enabled: return "Enabled"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -582,11 +688,13 @@ extension GeoMapsClientTypes {
 
     public enum StaticMapStyle: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case satellite
+        case standard
         case sdkUnknown(Swift.String)
 
         public static var allCases: [StaticMapStyle] {
             return [
-                .satellite
+                .satellite,
+                .standard
             ]
         }
 
@@ -598,6 +706,7 @@ extension GeoMapsClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .satellite: return "Satellite"
+            case .standard: return "Standard"
             case let .sdkUnknown(s): return s
             }
         }
@@ -605,14 +714,18 @@ extension GeoMapsClientTypes {
 }
 
 public struct GetStaticMapInput: Swift.Sendable {
-    /// Takes in two or more pair of coordinates, [Lon, Lat], with each coordinate separated by a comma. The API will generate an image to encompass all of the provided coordinates. Cannot be used with Zoom and or Radius Example: 97.170451,78.039098,99.045536,27.176178
+    /// Takes in two or more pair of coordinates in World Geodetic System (WGS 84) format: [longitude, latitude], with each coordinate separated by a comma. The API will generate an image to encompass all of the provided coordinates. Cannot be used with Zoom and or Radius Example: 97.170451,78.039098,99.045536,27.176178
     public var boundedPositions: Swift.String?
-    /// Takes in two pairs of coordinates, [Lon, Lat], denoting south-westerly and north-easterly edges of the image. The underlying area becomes the view of the image. Example: -123.17075,49.26959,-123.08125,49.31429
+    /// Takes in two pairs of coordinates in World Geodetic System (WGS 84) format: [longitude, latitude], denoting south-westerly and north-easterly edges of the image. The underlying area becomes the view of the image. Example: -123.17075,49.26959,-123.08125,49.31429
     public var boundingBox: Swift.String?
-    /// Takes in a pair of coordinates, [Lon, Lat], which becomes the center point of the image. This parameter requires that either zoom or radius is set. Cannot be used with Zoom and or Radius Example: 49.295,-123.108
+    /// Takes in a pair of coordinates in World Geodetic System (WGS 84) format: [longitude, latitude], which becomes the center point of the image. This parameter requires that either zoom or radius is set. Cannot be used with Zoom and or Radius Example: 49.295,-123.108
     public var center: Swift.String?
+    /// Sets the color tone for the map, such as dark and light. Example: Light Default value: Light Valid values for ColorScheme are case sensitive.
+    public var colorScheme: GeoMapsClientTypes.ColorScheme?
     /// Takes in a string to draw geometries on the image. The input is a comma separated format as follows format: [Lon, Lat] Example: line:-122.407653,37.798557,-122.413291,37.802443;color=%23DD0000;width=7;outline-color=#00DD00;outline-width=5yd|point:-122.40572,37.80004;label=Fog Hill Market;size=large;text-color=%23DD0000;color=#EE4B2B Currently it supports the following geometry types: point, line and polygon. It does not support multiPoint , multiLine and multiPolgyon.
     public var compactOverlay: Swift.String?
+    /// It is a flag that takes in true or false. It prevents the labels that are on the edge of the image from being cut or obscured.
+    public var cropLabels: Swift.Bool?
     /// The map scaling parameter to size the image, icons, and labels. It follows the pattern of ^map(@2x)?$. Example: map, map@2x
     /// This member is required.
     public var fileName: Swift.String?
@@ -623,13 +736,185 @@ public struct GetStaticMapInput: Swift.Sendable {
     public var height: Swift.Int?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
+    /// Overrides the label size auto-calculated by FileName. Takes in one of the values - Small or Large.
+    public var labelSize: GeoMapsClientTypes.LabelSize?
+    /// Specifies the language on the map labels using the BCP 47 language tag, limited to ISO 639-1 two-letter language codes. If the specified language data isn't available for the map image, the labels will default to the regional primary language. Supported codes:
+    ///
+    /// * ar
+    ///
+    /// * as
+    ///
+    /// * az
+    ///
+    /// * be
+    ///
+    /// * bg
+    ///
+    /// * bn
+    ///
+    /// * bs
+    ///
+    /// * ca
+    ///
+    /// * cs
+    ///
+    /// * cy
+    ///
+    /// * da
+    ///
+    /// * de
+    ///
+    /// * el
+    ///
+    /// * en
+    ///
+    /// * es
+    ///
+    /// * et
+    ///
+    /// * eu
+    ///
+    /// * fi
+    ///
+    /// * fo
+    ///
+    /// * fr
+    ///
+    /// * ga
+    ///
+    /// * gl
+    ///
+    /// * gn
+    ///
+    /// * gu
+    ///
+    /// * he
+    ///
+    /// * hi
+    ///
+    /// * hr
+    ///
+    /// * hu
+    ///
+    /// * hy
+    ///
+    /// * id
+    ///
+    /// * is
+    ///
+    /// * it
+    ///
+    /// * ja
+    ///
+    /// * ka
+    ///
+    /// * kk
+    ///
+    /// * km
+    ///
+    /// * kn
+    ///
+    /// * ko
+    ///
+    /// * ky
+    ///
+    /// * lt
+    ///
+    /// * lv
+    ///
+    /// * mk
+    ///
+    /// * ml
+    ///
+    /// * mr
+    ///
+    /// * ms
+    ///
+    /// * mt
+    ///
+    /// * my
+    ///
+    /// * nl
+    ///
+    /// * no
+    ///
+    /// * or
+    ///
+    /// * pa
+    ///
+    /// * pl
+    ///
+    /// * pt
+    ///
+    /// * ro
+    ///
+    /// * ru
+    ///
+    /// * sk
+    ///
+    /// * sl
+    ///
+    /// * sq
+    ///
+    /// * sr
+    ///
+    /// * sv
+    ///
+    /// * ta
+    ///
+    /// * te
+    ///
+    /// * th
+    ///
+    /// * tr
+    ///
+    /// * uk
+    ///
+    /// * uz
+    ///
+    /// * vi
+    ///
+    /// * zh
+    public var language: Swift.String?
     /// Applies additional space (in pixels) around overlay feature to prevent them from being cut or obscured. Value for max and min is determined by: Min: 1 Max: min(height, width)/4 Example: 100
     public var padding: Swift.Int?
+    /// Determines if the result image will display icons representing points of interest on the map.
+    public var pointsOfInterests: GeoMapsClientTypes.MapFeatureMode?
+    /// Specifies the political view, using ISO 3166-2 or ISO 3166-3 country code format. The following political views are currently supported:
+    ///
+    /// * ARG: Argentina's view on the Southern Patagonian Ice Field and Tierra Del Fuego, including the Falkland Islands, South Georgia, and South Sandwich Islands
+    ///
+    /// * EGY: Egypt's view on Bir Tawil
+    ///
+    /// * IND: India's view on Gilgit-Baltistan
+    ///
+    /// * KEN: Kenya's view on the Ilemi Triangle
+    ///
+    /// * MAR: Morocco's view on Western Sahara
+    ///
+    /// * RUS: Russia's view on Crimea
+    ///
+    /// * SDN: Sudan's view on the Halaib Triangle
+    ///
+    /// * SRB: Serbia's view on Kosovo, Vukovar, and Sarengrad Islands
+    ///
+    /// * SUR: Suriname's view on the Courantyne Headwaters and Lawa Headwaters
+    ///
+    /// * SYR: Syria's view on the Golan Heights
+    ///
+    /// * TUR: Turkey's view on Cyprus and Northern Cyprus
+    ///
+    /// * TZA: Tanzania's view on Lake Malawi
+    ///
+    /// * URY: Uruguay's view on Rincon de Artigas
+    ///
+    /// * VNM: Vietnam's view on the Paracel Islands and Spratly Islands
+    public var politicalView: Swift.String?
     /// Used with center parameter, it specifies the zoom of the image where you can control it on a granular level. Takes in any value >= 1. Example: 1500 Cannot be used with Zoom. Unit: Meters
     public var radius: Swift.Int?
     /// Displays a scale on the bottom right of the map image with the unit specified in the input. Example: KilometersMiles, Miles, Kilometers, MilesKilometers
     public var scaleBarUnit: GeoMapsClientTypes.ScaleBarUnit?
-    /// Style specifies the desired map style for the Style APIs.
+    /// Style specifies the desired map style.
     public var style: GeoMapsClientTypes.StaticMapStyle?
     /// Specifies the width of the map image.
     /// This member is required.
@@ -641,28 +926,39 @@ public struct GetStaticMapInput: Swift.Sendable {
         boundedPositions: Swift.String? = nil,
         boundingBox: Swift.String? = nil,
         center: Swift.String? = nil,
+        colorScheme: GeoMapsClientTypes.ColorScheme? = nil,
         compactOverlay: Swift.String? = nil,
+        cropLabels: Swift.Bool? = nil,
         fileName: Swift.String? = nil,
         geoJsonOverlay: Swift.String? = nil,
         height: Swift.Int? = nil,
         key: Swift.String? = nil,
+        labelSize: GeoMapsClientTypes.LabelSize? = nil,
+        language: Swift.String? = nil,
         padding: Swift.Int? = nil,
-        radius: Swift.Int? = 0,
+        pointsOfInterests: GeoMapsClientTypes.MapFeatureMode? = nil,
+        politicalView: Swift.String? = nil,
+        radius: Swift.Int? = nil,
         scaleBarUnit: GeoMapsClientTypes.ScaleBarUnit? = nil,
         style: GeoMapsClientTypes.StaticMapStyle? = nil,
         width: Swift.Int? = nil,
         zoom: Swift.Float? = nil
-    )
-    {
+    ) {
         self.boundedPositions = boundedPositions
         self.boundingBox = boundingBox
         self.center = center
+        self.colorScheme = colorScheme
         self.compactOverlay = compactOverlay
+        self.cropLabels = cropLabels
         self.fileName = fileName
         self.geoJsonOverlay = geoJsonOverlay
         self.height = height
         self.key = key
+        self.labelSize = labelSize
+        self.language = language
         self.padding = padding
+        self.pointsOfInterests = pointsOfInterests
+        self.politicalView = politicalView
         self.radius = radius
         self.scaleBarUnit = scaleBarUnit
         self.style = style
@@ -673,7 +969,7 @@ public struct GetStaticMapInput: Swift.Sendable {
 
 extension GetStaticMapInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetStaticMapInput(boundedPositions: \(Swift.String(describing: boundedPositions)), boundingBox: \(Swift.String(describing: boundingBox)), center: \(Swift.String(describing: center)), compactOverlay: \(Swift.String(describing: compactOverlay)), fileName: \(Swift.String(describing: fileName)), geoJsonOverlay: \(Swift.String(describing: geoJsonOverlay)), height: \(Swift.String(describing: height)), padding: \(Swift.String(describing: padding)), radius: \(Swift.String(describing: radius)), scaleBarUnit: \(Swift.String(describing: scaleBarUnit)), style: \(Swift.String(describing: style)), width: \(Swift.String(describing: width)), zoom: \(Swift.String(describing: zoom)), key: \"CONTENT_REDACTED\")"}
+        "GetStaticMapInput(colorScheme: \(Swift.String(describing: colorScheme)), cropLabels: \(Swift.String(describing: cropLabels)), fileName: \(Swift.String(describing: fileName)), labelSize: \(Swift.String(describing: labelSize)), language: \(Swift.String(describing: language)), pointsOfInterests: \(Swift.String(describing: pointsOfInterests)), scaleBarUnit: \(Swift.String(describing: scaleBarUnit)), style: \(Swift.String(describing: style)), boundedPositions: \"CONTENT_REDACTED\", boundingBox: \"CONTENT_REDACTED\", center: \"CONTENT_REDACTED\", compactOverlay: \"CONTENT_REDACTED\", geoJsonOverlay: \"CONTENT_REDACTED\", height: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", padding: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", radius: \"CONTENT_REDACTED\", width: \"CONTENT_REDACTED\", zoom: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetStaticMapOutput: Swift.Sendable {
@@ -695,8 +991,7 @@ public struct GetStaticMapOutput: Swift.Sendable {
         contentType: Swift.String? = nil,
         eTag: Swift.String? = nil,
         pricingBucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -705,12 +1000,224 @@ public struct GetStaticMapOutput: Swift.Sendable {
     }
 }
 
+extension GeoMapsClientTypes {
+
+    public enum PoiCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accommodations
+        case businessAndServices
+        case entertainment
+        case facilitiesAndBuildings
+        case foodAndDrink
+        case leisureAndOutdoor
+        case shopping
+        case sightsAndMuseums
+        case transportation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PoiCategory] {
+            return [
+                .accommodations,
+                .businessAndServices,
+                .entertainment,
+                .facilitiesAndBuildings,
+                .foodAndDrink,
+                .leisureAndOutdoor,
+                .shopping,
+                .sightsAndMuseums,
+                .transportation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accommodations: return "Accommodations"
+            case .businessAndServices: return "BusinessAndServices"
+            case .entertainment: return "Entertainment"
+            case .facilitiesAndBuildings: return "FacilitiesAndBuildings"
+            case .foodAndDrink: return "FoodAndDrink"
+            case .leisureAndOutdoor: return "LeisureAndOutdoor"
+            case .shopping: return "Shopping"
+            case .sightsAndMuseums: return "SightsAndMuseums"
+            case .transportation: return "Transportation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum PoiDensity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `default`
+        case dense
+        case off
+        case sparse
+        case veryDense
+        case verySparse
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PoiDensity] {
+            return [
+                .default,
+                .dense,
+                .off,
+                .sparse,
+                .veryDense,
+                .verySparse
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "Default"
+            case .dense: return "Dense"
+            case .off: return "Off"
+            case .sparse: return "Sparse"
+            case .veryDense: return "VeryDense"
+            case .verySparse: return "VerySparse"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum Terrain: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hillshade
+        case terrain3d
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Terrain] {
+            return [
+                .hillshade,
+                .terrain3d
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hillshade: return "Hillshade"
+            case .terrain3d: return "Terrain3D"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum Traffic: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case congestion
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Traffic] {
+            return [
+                .all,
+                .congestion
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "All"
+            case .congestion: return "Congestion"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum TravelMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case transit
+        case truck
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TravelMode] {
+            return [
+                .transit,
+                .truck
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .transit: return "Transit"
+            case .truck: return "Truck"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetStyleDescriptorInput: Swift.Sendable {
-    /// Sets color tone for map such as dark and light for specific map styles. It applies to only vector map styles such as Standard and Monochrome. Example: Light Default value: Light Valid values for ColorScheme are case sensitive.
+    /// Adjusts how building details are rendered on the map. The following building styles are currently supported:
+    ///
+    /// * Buildings3D: Displays buildings as three-dimensional extrusions on the map.
+    ///
+    ///
+    /// Buildings3D is valid only for the Standard and Monochrome map styles.
+    public var buildings: GeoMapsClientTypes.Buildings?
+    /// Sets the color tone for the map, such as dark and light. Example: Light Default value: Light Valid values for ColorScheme are case sensitive.
     public var colorScheme: GeoMapsClientTypes.ColorScheme?
+    /// Displays the shape and steepness of terrain features using elevation lines. The density value controls how densely the available contour line information is rendered on the map. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. This parameter is valid for all map styles except Satellite.
+    public var contourDensity: GeoMapsClientTypes.ContourDensity?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// Specifies the political view using ISO 3166-2 or ISO 3166-3 country code format. The following political views are currently supported:
+    /// Renders only the specified categories of points of interest. When you omit this parameter, the map renders all categories. The following categories are currently supported:
+    ///
+    /// * FoodAndDrink
+    ///
+    /// * Entertainment
+    ///
+    /// * SightsAndMuseums
+    ///
+    /// * Transportation
+    ///
+    /// * Accommodations
+    ///
+    /// * LeisureAndOutdoor
+    ///
+    /// * Shopping
+    ///
+    /// * BusinessAndServices
+    ///
+    /// * FacilitiesAndBuildings
+    ///
+    ///
+    /// Specify each category as a separate poi-categories query parameter. Duplicate values are rejected. This parameter has no effect when poi-density is set to Off, which hides all points of interest regardless of category. This parameter is valid only for the Standard and Hybrid map styles. In ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, this parameter is valid only for the Standard map style.
+    public var poiCategories: [GeoMapsClientTypes.PoiCategory]?
+    /// Controls how densely points of interest are rendered on the map. The density value controls the zoom level at which each category of points of interest appears, and how quickly less prominent points of interest are revealed as you zoom in. Denser values display more points of interest at lower zoom levels. Use Off to hide all points of interest. When you omit this parameter, the map renders at Default density. The difference between density values is most noticeable at mid-range zoom levels. At high zoom levels, all density values converge on displaying every available point of interest. This parameter is valid only for the Standard and Hybrid map styles. In ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, this parameter is valid only for the Standard map style.
+    public var poiDensity: GeoMapsClientTypes.PoiDensity?
+    /// Specifies the political view using ISO 3166-2 or ISO 3166-3 country code format. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. The following political views are currently supported:
     ///
     /// * ARG: Argentina's view on the Southern Patagonian Ice Field and Tierra Del Fuego, including the Falkland Islands, South Georgia, and South Sandwich Islands
     ///
@@ -721,8 +1228,6 @@ public struct GetStyleDescriptorInput: Swift.Sendable {
     /// * KEN: Kenya's view on the Ilemi Triangle
     ///
     /// * MAR: Morocco's view on Western Sahara
-    ///
-    /// * PAK: Pakistan's view on Jammu and Kashmir and the Junagadh Area
     ///
     /// * RUS: Russia's view on Crimea
     ///
@@ -742,27 +1247,53 @@ public struct GetStyleDescriptorInput: Swift.Sendable {
     ///
     /// * VNM: Vietnam's view on the Paracel Islands and Spratly Islands
     public var politicalView: Swift.String?
-    /// Style specifies the desired map style.
+    /// Style specifies the desired map style. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the Standard and Monochrome values.
     /// This member is required.
     public var style: GeoMapsClientTypes.MapStyle?
+    /// Adjusts how physical terrain details are rendered on the map. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. The following terrain styles are currently supported:
+    ///
+    /// * Hillshade: Displays the physical terrain details through shading and highlighting of elevation change and geographic features.
+    ///
+    /// * Terrain3D: Displays physical terrain details and elevations as a three-dimensional model.
+    ///
+    ///
+    /// Hillshade is valid only for the Standard and Monochrome map styles.
+    public var terrain: GeoMapsClientTypes.Terrain?
+    /// Displays real-time traffic information overlay on map, such as incident events and flow events. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. This parameter is valid for all map styles except Satellite.
+    public var traffic: GeoMapsClientTypes.Traffic?
+    /// Renders additional map information relevant to selected travel modes. Information for multiple travel modes can be displayed simultaneously, although this increases the overall information density rendered on the map. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. This parameter is valid for all map styles except Satellite.
+    public var travelModes: [GeoMapsClientTypes.TravelMode]?
 
     public init(
+        buildings: GeoMapsClientTypes.Buildings? = nil,
         colorScheme: GeoMapsClientTypes.ColorScheme? = nil,
+        contourDensity: GeoMapsClientTypes.ContourDensity? = nil,
         key: Swift.String? = nil,
+        poiCategories: [GeoMapsClientTypes.PoiCategory]? = nil,
+        poiDensity: GeoMapsClientTypes.PoiDensity? = nil,
         politicalView: Swift.String? = nil,
-        style: GeoMapsClientTypes.MapStyle? = nil
-    )
-    {
+        style: GeoMapsClientTypes.MapStyle? = nil,
+        terrain: GeoMapsClientTypes.Terrain? = nil,
+        traffic: GeoMapsClientTypes.Traffic? = nil,
+        travelModes: [GeoMapsClientTypes.TravelMode]? = nil
+    ) {
+        self.buildings = buildings
         self.colorScheme = colorScheme
+        self.contourDensity = contourDensity
         self.key = key
+        self.poiCategories = poiCategories
+        self.poiDensity = poiDensity
         self.politicalView = politicalView
         self.style = style
+        self.terrain = terrain
+        self.traffic = traffic
+        self.travelModes = travelModes
     }
 }
 
 extension GetStyleDescriptorInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetStyleDescriptorInput(colorScheme: \(Swift.String(describing: colorScheme)), politicalView: \(Swift.String(describing: politicalView)), style: \(Swift.String(describing: style)), key: \"CONTENT_REDACTED\")"}
+        "GetStyleDescriptorInput(buildings: \(Swift.String(describing: buildings)), colorScheme: \(Swift.String(describing: colorScheme)), contourDensity: \(Swift.String(describing: contourDensity)), poiCategories: \(Swift.String(describing: poiCategories)), poiDensity: \(Swift.String(describing: poiDensity)), style: \(Swift.String(describing: style)), terrain: \(Swift.String(describing: terrain)), traffic: \(Swift.String(describing: traffic)), travelModes: \(Swift.String(describing: travelModes)), key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetStyleDescriptorOutput: Swift.Sendable {
@@ -780,8 +1311,7 @@ public struct GetStyleDescriptorOutput: Swift.Sendable {
         cacheControl: Swift.String? = nil,
         contentType: Swift.String? = nil,
         eTag: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -789,13 +1319,78 @@ public struct GetStyleDescriptorOutput: Swift.Sendable {
     }
 }
 
+/// Exception thrown when the associated resource could not be found.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension GeoMapsClientTypes {
+
+    public enum TileAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Map elevation contour lines.
+        case contourLines
+        /// Map hillshading details for shading elevation changes.
+        case hillshade
+        /// Map logistics details, including advanced pois and road networks.
+        case logistics
+        /// Map transit details.
+        case transit
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TileAdditionalFeature] {
+            return [
+                .contourLines,
+                .hillshade,
+                .logistics,
+                .transit
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contourLines: return "ContourLines"
+            case .hillshade: return "Hillshade"
+            case .logistics: return "Logistics"
+            case .transit: return "Transit"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetTileInput: Swift.Sendable {
+    /// A list of optional additional parameters such as map styles that can be requested for each result. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+    public var additionalFeatures: [GeoMapsClientTypes.TileAdditionalFeature]?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// Specifies the desired tile set. Valid Values: raster.satellite | vector.basemap
+    /// Specifies the desired tile set. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the vector.basemap value. Valid Values: raster.satellite | vector.basemap | vector.traffic | raster.dem
     /// This member is required.
     public var tileset: Swift.String?
-    /// The X axis value for the map tile. Must be between 0 and 19.
+    /// The X axis value for the map tile.
     /// This member is required.
     public var x: Swift.String?
     /// The Y axis value for the map tile.
@@ -806,13 +1401,14 @@ public struct GetTileInput: Swift.Sendable {
     public var z: Swift.String?
 
     public init(
+        additionalFeatures: [GeoMapsClientTypes.TileAdditionalFeature]? = nil,
         key: Swift.String? = nil,
         tileset: Swift.String? = nil,
         x: Swift.String? = nil,
         y: Swift.String? = nil,
         z: Swift.String? = nil
-    )
-    {
+    ) {
+        self.additionalFeatures = additionalFeatures
         self.key = key
         self.tileset = tileset
         self.x = x
@@ -823,11 +1419,11 @@ public struct GetTileInput: Swift.Sendable {
 
 extension GetTileInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetTileInput(tileset: \(Swift.String(describing: tileset)), x: \(Swift.String(describing: x)), y: \(Swift.String(describing: y)), z: \(Swift.String(describing: z)), key: \"CONTENT_REDACTED\")"}
+        "GetTileInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), tileset: \(Swift.String(describing: tileset)), key: \"CONTENT_REDACTED\", x: \"CONTENT_REDACTED\", y: \"CONTENT_REDACTED\", z: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetTileOutput: Swift.Sendable {
-    /// The blob represents a vector tile in mvt format for the GetTile API.
+    /// The blob represents a vector tile in mvt or a raster tile in an image format.
     public var blob: Foundation.Data?
     /// Header that instructs caching configuration for the client.
     public var cacheControl: Swift.String?
@@ -845,8 +1441,7 @@ public struct GetTileOutput: Swift.Sendable {
         contentType: Swift.String? = nil,
         eTag: Swift.String? = nil,
         pricingBucket: Swift.String? = nil
-    )
-    {
+    ) {
         self.blob = blob
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -864,7 +1459,7 @@ extension GetGlyphsInput {
         guard let fontUnicodeRange = value.fontUnicodeRange else {
             return nil
         }
-        return "/glyphs/\(fontStack.urlPercentEncoding())/\(fontUnicodeRange.urlPercentEncoding())"
+        return "/v2/glyphs/\(fontStack.urlPercentEncoding())/\(fontUnicodeRange.urlPercentEncoding())"
     }
 }
 
@@ -883,7 +1478,7 @@ extension GetSpritesInput {
         guard let fileName = value.fileName else {
             return nil
         }
-        return "/styles/\(style.rawValue.urlPercentEncoding())/\(colorScheme.rawValue.urlPercentEncoding())/\(variant.rawValue.urlPercentEncoding())/sprites/\(fileName.urlPercentEncoding())"
+        return "/v2/styles/\(style.rawValue.urlPercentEncoding())/\(colorScheme.rawValue.urlPercentEncoding())/\(variant.rawValue.urlPercentEncoding())/sprites/\(fileName.urlPercentEncoding())"
     }
 }
 
@@ -893,7 +1488,7 @@ extension GetStaticMapInput {
         guard let fileName = value.fileName else {
             return nil
         }
-        return "/static/\(fileName.urlPercentEncoding())"
+        return "/v2/static/\(fileName.urlPercentEncoding())"
     }
 }
 
@@ -913,17 +1508,41 @@ extension GetStaticMapInput {
             let centerQueryItem = Smithy.URIQueryItem(name: "center".urlPercentEncoding(), value: Swift.String(center).urlPercentEncoding())
             items.append(centerQueryItem)
         }
+        if let pointsOfInterests = value.pointsOfInterests {
+            let pointsOfInterestsQueryItem = Smithy.URIQueryItem(name: "pois".urlPercentEncoding(), value: Swift.String(pointsOfInterests.rawValue).urlPercentEncoding())
+            items.append(pointsOfInterestsQueryItem)
+        }
         if let boundedPositions = value.boundedPositions {
             let boundedPositionsQueryItem = Smithy.URIQueryItem(name: "bounded-positions".urlPercentEncoding(), value: Swift.String(boundedPositions).urlPercentEncoding())
             items.append(boundedPositionsQueryItem)
+        }
+        if let colorScheme = value.colorScheme {
+            let colorSchemeQueryItem = Smithy.URIQueryItem(name: "color-scheme".urlPercentEncoding(), value: Swift.String(colorScheme.rawValue).urlPercentEncoding())
+            items.append(colorSchemeQueryItem)
+        }
+        if let cropLabels = value.cropLabels {
+            let cropLabelsQueryItem = Smithy.URIQueryItem(name: "crop-labels".urlPercentEncoding(), value: Swift.String(cropLabels).urlPercentEncoding())
+            items.append(cropLabelsQueryItem)
+        }
+        if let labelSize = value.labelSize {
+            let labelSizeQueryItem = Smithy.URIQueryItem(name: "label-size".urlPercentEncoding(), value: Swift.String(labelSize.rawValue).urlPercentEncoding())
+            items.append(labelSizeQueryItem)
         }
         if let scaleBarUnit = value.scaleBarUnit {
             let scaleBarUnitQueryItem = Smithy.URIQueryItem(name: "scale-unit".urlPercentEncoding(), value: Swift.String(scaleBarUnit.rawValue).urlPercentEncoding())
             items.append(scaleBarUnitQueryItem)
         }
+        if let language = value.language {
+            let languageQueryItem = Smithy.URIQueryItem(name: "lang".urlPercentEncoding(), value: Swift.String(language).urlPercentEncoding())
+            items.append(languageQueryItem)
+        }
         if let boundingBox = value.boundingBox {
             let boundingBoxQueryItem = Smithy.URIQueryItem(name: "bounding-box".urlPercentEncoding(), value: Swift.String(boundingBox).urlPercentEncoding())
             items.append(boundingBoxQueryItem)
+        }
+        if let politicalView = value.politicalView {
+            let politicalViewQueryItem = Smithy.URIQueryItem(name: "political-view".urlPercentEncoding(), value: Swift.String(politicalView).urlPercentEncoding())
+            items.append(politicalViewQueryItem)
         }
         if let geoJsonOverlay = value.geoJsonOverlay {
             let geoJsonOverlayQueryItem = Smithy.URIQueryItem(name: "geojson-overlay".urlPercentEncoding(), value: Swift.String(geoJsonOverlay).urlPercentEncoding())
@@ -938,7 +1557,7 @@ extension GetStaticMapInput {
             items.append(styleQueryItem)
         }
         if let zoom = value.zoom {
-            let zoomQueryItem = Smithy.URIQueryItem(name: "zoom".urlPercentEncoding(), value: Swift.String(zoom).urlPercentEncoding())
+            let zoomQueryItem = Smithy.URIQueryItem(name: "zoom".urlPercentEncoding(), value: SmithyHTTPAPI.URLEncodingUtils.encodeNumber(zoom).urlPercentEncoding())
             items.append(zoomQueryItem)
         }
         guard let height = value.height else {
@@ -967,7 +1586,7 @@ extension GetStyleDescriptorInput {
         guard let style = value.style else {
             return nil
         }
-        return "/styles/\(style.rawValue.urlPercentEncoding())/descriptor"
+        return "/v2/styles/\(style.rawValue.urlPercentEncoding())/descriptor"
     }
 }
 
@@ -975,6 +1594,22 @@ extension GetStyleDescriptorInput {
 
     static func queryItemProvider(_ value: GetStyleDescriptorInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let terrain = value.terrain {
+            let terrainQueryItem = Smithy.URIQueryItem(name: "terrain".urlPercentEncoding(), value: Swift.String(terrain.rawValue).urlPercentEncoding())
+            items.append(terrainQueryItem)
+        }
+        if let contourDensity = value.contourDensity {
+            let contourDensityQueryItem = Smithy.URIQueryItem(name: "contour-density".urlPercentEncoding(), value: Swift.String(contourDensity.rawValue).urlPercentEncoding())
+            items.append(contourDensityQueryItem)
+        }
+        if let buildings = value.buildings {
+            let buildingsQueryItem = Smithy.URIQueryItem(name: "buildings".urlPercentEncoding(), value: Swift.String(buildings.rawValue).urlPercentEncoding())
+            items.append(buildingsQueryItem)
+        }
+        if let traffic = value.traffic {
+            let trafficQueryItem = Smithy.URIQueryItem(name: "traffic".urlPercentEncoding(), value: Swift.String(traffic.rawValue).urlPercentEncoding())
+            items.append(trafficQueryItem)
+        }
         if let colorScheme = value.colorScheme {
             let colorSchemeQueryItem = Smithy.URIQueryItem(name: "color-scheme".urlPercentEncoding(), value: Swift.String(colorScheme.rawValue).urlPercentEncoding())
             items.append(colorSchemeQueryItem)
@@ -983,9 +1618,25 @@ extension GetStyleDescriptorInput {
             let politicalViewQueryItem = Smithy.URIQueryItem(name: "political-view".urlPercentEncoding(), value: Swift.String(politicalView).urlPercentEncoding())
             items.append(politicalViewQueryItem)
         }
+        if let poiCategories = value.poiCategories {
+            poiCategories.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "poi-categories".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let poiDensity = value.poiDensity {
+            let poiDensityQueryItem = Smithy.URIQueryItem(name: "poi-density".urlPercentEncoding(), value: Swift.String(poiDensity.rawValue).urlPercentEncoding())
+            items.append(poiDensityQueryItem)
+        }
         if let key = value.key {
             let keyQueryItem = Smithy.URIQueryItem(name: "key".urlPercentEncoding(), value: Swift.String(key).urlPercentEncoding())
             items.append(keyQueryItem)
+        }
+        if let travelModes = value.travelModes {
+            travelModes.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "travel-modes".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
         }
         return items
     }
@@ -1006,7 +1657,7 @@ extension GetTileInput {
         guard let y = value.y else {
             return nil
         }
-        return "/tiles/\(tileset.urlPercentEncoding())/\(z.urlPercentEncoding())/\(x.urlPercentEncoding())/\(y.urlPercentEncoding())"
+        return "/v2/tiles/\(tileset.urlPercentEncoding())/\(z.urlPercentEncoding())/\(x.urlPercentEncoding())/\(y.urlPercentEncoding())"
     }
 }
 
@@ -1014,6 +1665,12 @@ extension GetTileInput {
 
     static func queryItemProvider(_ value: GetTileInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let additionalFeatures = value.additionalFeatures {
+            additionalFeatures.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "additional-features".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
         if let key = value.key {
             let keyQueryItem = Smithy.URIQueryItem(name: "key".urlPercentEncoding(), value: Swift.String(key).urlPercentEncoding())
             items.append(keyQueryItem)
@@ -1158,7 +1815,7 @@ enum GetGlyphsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -1171,7 +1828,7 @@ enum GetSpritesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -1184,7 +1841,7 @@ enum GetStaticMapOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1201,7 +1858,7 @@ enum GetStyleDescriptorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -1214,11 +1871,12 @@ enum GetTileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -1226,22 +1884,9 @@ enum GetTileOutputError {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -1252,9 +1897,35 @@ extension AccessDeniedException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: GeoMapsClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
@@ -1267,11 +1938,11 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = InternalServerException()
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID

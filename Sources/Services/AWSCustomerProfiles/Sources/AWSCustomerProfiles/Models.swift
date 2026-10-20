@@ -25,17 +25,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -44,15 +44,64 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ActionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case addedProfileKey
+        case created
+        case deletedByCustomer
+        case deletedByMerge
+        case deletedProfileKey
+        case expired
+        case ingested
+        case merged
+        case updated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ActionType] {
+            return [
+                .addedProfileKey,
+                .created,
+                .deletedByCustomer,
+                .deletedByMerge,
+                .deletedProfileKey,
+                .expired,
+                .ingested,
+                .merged,
+                .updated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .addedProfileKey: return "ADDED_PROFILE_KEY"
+            case .created: return "CREATED"
+            case .deletedByCustomer: return "DELETED_BY_CUSTOMER"
+            case .deletedByMerge: return "DELETED_BY_MERGE"
+            case .deletedProfileKey: return "DELETED_PROFILE_KEY"
+            case .expired: return "EXPIRED"
+            case .ingested: return "INGESTED"
+            case .merged: return "MERGED"
+            case .updated: return "UPDATED"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -70,8 +119,7 @@ extension CustomerProfilesClientTypes {
         public init(
             keyName: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.keyName = keyName
             self.values = values
         }
@@ -79,9 +127,9 @@ extension CustomerProfilesClientTypes {
 }
 
 /// The input you provided is invalid.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -90,22 +138,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An internal service error occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -114,22 +161,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested resource does not exist, or access was denied.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -138,22 +184,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You exceeded the maximum number of requests.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -162,14 +207,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -193,8 +237,7 @@ public struct AddProfileKeyInput: Swift.Sendable {
         keyName: Swift.String? = nil,
         profileId: Swift.String? = nil,
         values: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.keyName = keyName
         self.profileId = profileId
@@ -211,8 +254,7 @@ public struct AddProfileKeyOutput: Swift.Sendable {
     public init(
         keyName: Swift.String? = nil,
         values: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.keyName = keyName
         self.values = values
     }
@@ -254,8 +296,7 @@ extension CustomerProfilesClientTypes {
             postalCode: Swift.String? = nil,
             province: Swift.String? = nil,
             state: Swift.String? = nil
-        )
-        {
+        ) {
             self.address1 = address1
             self.address2 = address2
             self.address3 = address3
@@ -278,6 +319,100 @@ extension CustomerProfilesClientTypes.Address: Swift.CustomDebugStringConvertibl
 
 extension CustomerProfilesClientTypes {
 
+    public enum StringDimensionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case beginsWith
+        case contains
+        case endsWith
+        case exclusive
+        case inclusive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StringDimensionType] {
+            return [
+                .beginsWith,
+                .contains,
+                .endsWith,
+                .exclusive,
+                .inclusive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .beginsWith: return "BEGINS_WITH"
+            case .contains: return "CONTAINS"
+            case .endsWith: return "ENDS_WITH"
+            case .exclusive: return "EXCLUSIVE"
+            case .inclusive: return "INCLUSIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object to hold the dimensions of a profile's fields to segment on.
+    public struct ProfileDimension: Swift.Sendable {
+        /// The action to segment on.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.StringDimensionType?
+        /// The values to apply the DimensionType on. To reference a calculated attribute or profile attribute as a dynamic value, use handlebar notation: {{_profile.ProfileAttributeName}} or {{_calculated_attribute.CalculatedAttributeName}}.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            dimensionType: CustomerProfilesClientTypes.StringDimensionType? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.dimensionType = dimensionType
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that segments on Customer Profile's address object.
+    public struct AddressDimension: Swift.Sendable {
+        /// The city belonging to the address.
+        public var city: CustomerProfilesClientTypes.ProfileDimension?
+        /// The country belonging to the address.
+        public var country: CustomerProfilesClientTypes.ProfileDimension?
+        /// The county belonging to the address.
+        public var county: CustomerProfilesClientTypes.ProfileDimension?
+        /// The postal code belonging to the address.
+        public var postalCode: CustomerProfilesClientTypes.ProfileDimension?
+        /// The province belonging to the address.
+        public var province: CustomerProfilesClientTypes.ProfileDimension?
+        /// The state belonging to the address.
+        public var state: CustomerProfilesClientTypes.ProfileDimension?
+
+        public init(
+            city: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            country: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            county: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            postalCode: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            province: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            state: CustomerProfilesClientTypes.ProfileDimension? = nil
+        ) {
+            self.city = city
+            self.country = country
+            self.county = county
+            self.postalCode = postalCode
+            self.province = province
+            self.state = state
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
     /// Batch defines the boundaries for ingestion for each step in APPFLOW_INTEGRATION workflow. APPFLOW_INTEGRATION workflow splits ingestion based on these boundaries.
     public struct Batch: Swift.Sendable {
         /// End time of batch to split ingestion.
@@ -290,8 +425,7 @@ extension CustomerProfilesClientTypes {
         public init(
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
         }
@@ -345,8 +479,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             datetimeTypeFieldName: Swift.String? = nil
-        )
-        {
+        ) {
             self.datetimeTypeFieldName = datetimeTypeFieldName
         }
     }
@@ -362,8 +495,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -382,8 +514,7 @@ extension CustomerProfilesClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             bucketPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
         }
@@ -406,8 +537,7 @@ extension CustomerProfilesClientTypes {
             enableDynamicFieldUpdate: Swift.Bool = false,
             includeDeletedRecords: Swift.Bool = false,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.enableDynamicFieldUpdate = enableDynamicFieldUpdate
             self.includeDeletedRecords = includeDeletedRecords
             self.object = object
@@ -425,8 +555,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -442,8 +571,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -470,8 +598,7 @@ extension CustomerProfilesClientTypes {
             salesforce: CustomerProfilesClientTypes.SalesforceSourceProperties? = nil,
             serviceNow: CustomerProfilesClientTypes.ServiceNowSourceProperties? = nil,
             zendesk: CustomerProfilesClientTypes.ZendeskSourceProperties? = nil
-        )
-        {
+        ) {
             self.marketo = marketo
             self.s3 = s3
             self.salesforce = salesforce
@@ -501,8 +628,7 @@ extension CustomerProfilesClientTypes {
             connectorType: CustomerProfilesClientTypes.SourceConnectorType? = nil,
             incrementalPullConfig: CustomerProfilesClientTypes.IncrementalPullConfig? = nil,
             sourceConnectorProperties: CustomerProfilesClientTypes.SourceConnectorProperties? = nil
-        )
-        {
+        ) {
             self.connectorProfileName = connectorProfileName
             self.connectorType = connectorType
             self.incrementalPullConfig = incrementalPullConfig
@@ -923,8 +1049,7 @@ extension CustomerProfilesClientTypes {
             salesforce: CustomerProfilesClientTypes.SalesforceConnectorOperator? = nil,
             serviceNow: CustomerProfilesClientTypes.ServiceNowConnectorOperator? = nil,
             zendesk: CustomerProfilesClientTypes.ZendeskConnectorOperator? = nil
-        )
-        {
+        ) {
             self.marketo = marketo
             self.s3 = s3
             self.salesforce = salesforce
@@ -1066,8 +1191,7 @@ extension CustomerProfilesClientTypes {
             sourceFields: [Swift.String]? = nil,
             taskProperties: [Swift.String: Swift.String]? = nil,
             taskType: CustomerProfilesClientTypes.TaskType? = nil
-        )
-        {
+        ) {
             self.connectorOperator = connectorOperator
             self.destinationField = destinationField
             self.sourceFields = sourceFields
@@ -1131,11 +1255,10 @@ extension CustomerProfilesClientTypes {
             firstExecutionFrom: Foundation.Date? = nil,
             scheduleEndTime: Foundation.Date? = nil,
             scheduleExpression: Swift.String? = nil,
-            scheduleOffset: Swift.Int? = 0,
+            scheduleOffset: Swift.Int? = nil,
             scheduleStartTime: Foundation.Date? = nil,
             timezone: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataPullMode = dataPullMode
             self.firstExecutionFrom = firstExecutionFrom
             self.scheduleEndTime = scheduleEndTime
@@ -1156,8 +1279,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             scheduled: CustomerProfilesClientTypes.ScheduledTriggerProperties? = nil
-        )
-        {
+        ) {
             self.scheduled = scheduled
         }
     }
@@ -1208,8 +1330,7 @@ extension CustomerProfilesClientTypes {
         public init(
             triggerProperties: CustomerProfilesClientTypes.TriggerProperties? = nil,
             triggerType: CustomerProfilesClientTypes.TriggerType? = nil
-        )
-        {
+        ) {
             self.triggerProperties = triggerProperties
             self.triggerType = triggerType
         }
@@ -1245,8 +1366,7 @@ extension CustomerProfilesClientTypes {
             sourceFlowConfig: CustomerProfilesClientTypes.SourceFlowConfig? = nil,
             tasks: [CustomerProfilesClientTypes.Task]? = nil,
             triggerConfig: CustomerProfilesClientTypes.TriggerConfig? = nil
-        )
-        {
+        ) {
             self.description = description
             self.flowName = flowName
             self.kmsArn = kmsArn
@@ -1276,8 +1396,7 @@ extension CustomerProfilesClientTypes {
         public init(
             batches: [CustomerProfilesClientTypes.Batch]? = nil,
             flowDefinition: CustomerProfilesClientTypes.FlowDefinition? = nil
-        )
-        {
+        ) {
             self.batches = batches
             self.flowDefinition = flowDefinition
         }
@@ -1306,8 +1425,7 @@ extension CustomerProfilesClientTypes {
             connectorProfileName: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             sourceConnectorType: CustomerProfilesClientTypes.SourceConnectorType? = nil
-        )
-        {
+        ) {
             self.connectorProfileName = connectorProfileName
             self.roleArn = roleArn
             self.sourceConnectorType = sourceConnectorType
@@ -1333,8 +1451,7 @@ extension CustomerProfilesClientTypes {
             recordsProcessed: Swift.Int = 0,
             stepsCompleted: Swift.Int = 0,
             totalSteps: Swift.Int = 0
-        )
-        {
+        ) {
             self.recordsProcessed = recordsProcessed
             self.stepsCompleted = stepsCompleted
             self.totalSteps = totalSteps
@@ -1424,8 +1541,7 @@ extension CustomerProfilesClientTypes {
             lastUpdatedAt: Foundation.Date? = nil,
             recordsProcessed: Swift.Int = 0,
             status: CustomerProfilesClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.batchRecordsEndTime = batchRecordsEndTime
             self.batchRecordsStartTime = batchRecordsStartTime
             self.createdAt = createdAt
@@ -1440,6 +1556,105 @@ extension CustomerProfilesClientTypes {
 
 extension CustomerProfilesClientTypes {
 
+    public enum EventSubscriptionSegmentStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case running
+        case starting
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventSubscriptionSegmentStatus] {
+            return [
+                .failed,
+                .running,
+                .starting,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case .starting: return "STARTING"
+            case .stopped: return "STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Represents a segment associated with a membership event stream.
+    public struct AssociatedSegment: Swift.Sendable {
+        /// An optional message providing context, such as a failure reason.
+        public var message: Swift.String?
+        /// The unique name of the segment definition.
+        public var segmentName: Swift.String?
+        /// The subscription status of the segment. The following are valid values:
+        ///
+        /// * STARTING: The segment is being prepared to publish membership events.
+        ///
+        /// * RUNNING: The segment is actively publishing membership events to the stream.
+        ///
+        /// * STOPPED: The segment has stopped publishing membership events.
+        ///
+        /// * FAILED: The segment failed to publish membership events.
+        public var status: CustomerProfilesClientTypes.EventSubscriptionSegmentStatus?
+
+        public init(
+            message: Swift.String? = nil,
+            segmentName: Swift.String? = nil,
+            status: CustomerProfilesClientTypes.EventSubscriptionSegmentStatus? = nil
+        ) {
+            self.message = message
+            self.segmentName = segmentName
+            self.status = status
+        }
+    }
+}
+
+public struct AssociateStreamForSegmentsInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the Amazon Kinesis data stream to deliver segment membership events to. For example, arn:aws:kinesis:region:account-id:stream/stream-name.
+    /// This member is required.
+    public var destinationArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that allows Customer Profiles service principal to assume the role for conducting AWS Key Management Service (KMS) and Amazon Kinesis operations. The role must grant the following Amazon Kinesis permissions to deliver segment membership events to the stream:
+    ///
+    /// * kinesis:PutRecord
+    ///
+    /// * kinesis:PutRecords
+    ///
+    /// * kinesis:DescribeStream
+    /// This member is required.
+    public var destinationRoleArn: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        destinationArn: Swift.String? = nil,
+        destinationRoleArn: Swift.String? = nil,
+        domainName: Swift.String? = nil
+    ) {
+        self.destinationArn = destinationArn
+        self.destinationRoleArn = destinationRoleArn
+        self.domainName = domainName
+    }
+}
+
+public struct AssociateStreamForSegmentsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension CustomerProfilesClientTypes {
+
     /// The details of a single attribute item specified in the mathematical expression.
     public struct AttributeItem: Swift.Sendable {
         /// The name of an attribute defined in a profile object type.
@@ -1448,8 +1663,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -1469,8 +1683,7 @@ extension CustomerProfilesClientTypes {
         public init(
             attributes: [CustomerProfilesClientTypes.AttributeItem]? = nil,
             expression: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.expression = expression
         }
@@ -1480,6 +1693,190 @@ extension CustomerProfilesClientTypes {
 extension CustomerProfilesClientTypes.AttributeDetails: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "CONTENT_REDACTED"
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum AttributeDimensionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case after
+        case before
+        case beginsWith
+        case between
+        case contains
+        case endsWith
+        case equal
+        case exclusive
+        case greaterThan
+        case greaterThanOrEqual
+        case inclusive
+        case lessThan
+        case lessThanOrEqual
+        case listContains
+        case listContainsAll
+        case notBetween
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AttributeDimensionType] {
+            return [
+                .after,
+                .before,
+                .beginsWith,
+                .between,
+                .contains,
+                .endsWith,
+                .equal,
+                .exclusive,
+                .greaterThan,
+                .greaterThanOrEqual,
+                .inclusive,
+                .lessThan,
+                .lessThanOrEqual,
+                .listContains,
+                .listContainsAll,
+                .notBetween,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .after: return "AFTER"
+            case .before: return "BEFORE"
+            case .beginsWith: return "BEGINS_WITH"
+            case .between: return "BETWEEN"
+            case .contains: return "CONTAINS"
+            case .endsWith: return "ENDS_WITH"
+            case .equal: return "EQUAL"
+            case .exclusive: return "EXCLUSIVE"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEqual: return "GREATER_THAN_OR_EQUAL"
+            case .inclusive: return "INCLUSIVE"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEqual: return "LESS_THAN_OR_EQUAL"
+            case .listContains: return "LIST_CONTAINS"
+            case .listContainsAll: return "LIST_CONTAINS_ALL"
+            case .notBetween: return "NOT_BETWEEN"
+            case .on: return "ON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that segments on various Customer Profile's fields.
+    public struct AttributeDimension: Swift.Sendable {
+        /// The action to segment with.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.AttributeDimensionType?
+        /// The values to apply the DimensionType on. To reference a calculated attribute or profile attribute as a dynamic value, use handlebar notation: {{_profile.ProfileAttributeName}} or {{_calculated_attribute.CalculatedAttributeName}}.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            dimensionType: CustomerProfilesClientTypes.AttributeDimensionType? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.dimensionType = dimensionType
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum FilterDimensionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case after
+        case before
+        case beginsWith
+        case between
+        case contains
+        case endsWith
+        case equal
+        case exclusive
+        case greaterThan
+        case greaterThanOrEqual
+        case inclusive
+        case lessThan
+        case lessThanOrEqual
+        case notBetween
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FilterDimensionType] {
+            return [
+                .after,
+                .before,
+                .beginsWith,
+                .between,
+                .contains,
+                .endsWith,
+                .equal,
+                .exclusive,
+                .greaterThan,
+                .greaterThanOrEqual,
+                .inclusive,
+                .lessThan,
+                .lessThanOrEqual,
+                .notBetween,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .after: return "AFTER"
+            case .before: return "BEFORE"
+            case .beginsWith: return "BEGINS_WITH"
+            case .between: return "BETWEEN"
+            case .contains: return "CONTAINS"
+            case .endsWith: return "ENDS_WITH"
+            case .equal: return "EQUAL"
+            case .exclusive: return "EXCLUSIVE"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEqual: return "GREATER_THAN_OR_EQUAL"
+            case .inclusive: return "INCLUSIVE"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEqual: return "LESS_THAN_OR_EQUAL"
+            case .notBetween: return "NOT_BETWEEN"
+            case .on: return "ON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that defines how to filter the incoming objects for the calculated attribute.
+    public struct FilterAttributeDimension: Swift.Sendable {
+        /// The action to filter with.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.FilterDimensionType?
+        /// The values to apply the DimensionType on.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            dimensionType: CustomerProfilesClientTypes.FilterDimensionType? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.dimensionType = dimensionType
+            self.values = values
+        }
     }
 }
 
@@ -1555,12 +1952,26 @@ extension CustomerProfilesClientTypes {
             attributeMatchingModel: CustomerProfilesClientTypes.AttributeMatchingModel? = nil,
             emailAddress: [Swift.String]? = nil,
             phoneNumber: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.address = address
             self.attributeMatchingModel = attributeMatchingModel
             self.emailAddress = emailAddress
             self.phoneNumber = phoneNumber
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// List containing the values for the given attribute.
+    public struct AttributeValueItem: Swift.Sendable {
+        /// An individual value belonging to the given attribute.
+        public var value: Swift.String?
+
+        public init(
+            value: Swift.String? = nil
+        ) {
+            self.value = value
         }
     }
 }
@@ -1611,8 +2022,7 @@ extension CustomerProfilesClientTypes {
         public init(
             conflictResolvingModel: CustomerProfilesClientTypes.ConflictResolvingModel? = nil,
             sourceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.conflictResolvingModel = conflictResolvingModel
             self.sourceName = sourceName
         }
@@ -1629,8 +2039,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             matchingAttributesList: [[Swift.String]]? = nil
-        )
-        {
+        ) {
             self.matchingAttributesList = matchingAttributesList
         }
     }
@@ -1655,12 +2064,744 @@ extension CustomerProfilesClientTypes {
             consolidation: CustomerProfilesClientTypes.Consolidation? = nil,
             enabled: Swift.Bool? = nil,
             minAllowedConfidenceScoreForMerging: Swift.Double? = nil
-        )
-        {
+        ) {
             self.conflictResolution = conflictResolution
             self.consolidation = consolidation
             self.enabled = enabled
             self.minAllowedConfidenceScoreForMerging = minAllowedConfidenceScoreForMerging
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum RangeUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case days
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RangeUnit] {
+            return [
+                .days
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .days: return "DAYS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Overrides the original range on a calculated attribute definition.
+    public struct RangeOverride: Swift.Sendable {
+        /// The end time of when to include objects.
+        public var end: Swift.Int
+        /// The start time of when to include objects.
+        /// This member is required.
+        public var start: Swift.Int?
+        /// The unit for start and end.
+        /// This member is required.
+        public var unit: CustomerProfilesClientTypes.RangeUnit?
+
+        public init(
+            end: Swift.Int = 0,
+            start: Swift.Int? = 366,
+            unit: CustomerProfilesClientTypes.RangeUnit? = nil
+        ) {
+            self.end = end
+            self.start = start
+            self.unit = unit
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// An object to override the original condition block of a calculated attribute.
+    public struct ConditionOverrides: Swift.Sendable {
+        /// The relative time period over which data is included in the aggregation for this override.
+        public var range: CustomerProfilesClientTypes.RangeOverride?
+
+        public init(
+            range: CustomerProfilesClientTypes.RangeOverride? = nil
+        ) {
+            self.range = range
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.ConditionOverrides: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+public struct BatchGetCalculatedAttributeForProfileInput: Swift.Sendable {
+    /// The unique name of the calculated attribute.
+    /// This member is required.
+    public var calculatedAttributeName: Swift.String?
+    /// Overrides the condition block within the original calculated attribute definition.
+    public var conditionOverrides: CustomerProfilesClientTypes.ConditionOverrides?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// List of unique identifiers for customer profiles to retrieve.
+    /// This member is required.
+    public var profileIds: [Swift.String]?
+
+    public init(
+        calculatedAttributeName: Swift.String? = nil,
+        conditionOverrides: CustomerProfilesClientTypes.ConditionOverrides? = nil,
+        domainName: Swift.String? = nil,
+        profileIds: [Swift.String]? = nil
+    ) {
+        self.calculatedAttributeName = calculatedAttributeName
+        self.conditionOverrides = conditionOverrides
+        self.domainName = domainName
+        self.profileIds = profileIds
+    }
+}
+
+extension BatchGetCalculatedAttributeForProfileInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchGetCalculatedAttributeForProfileInput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), domainName: \(Swift.String(describing: domainName)), profileIds: \(Swift.String(describing: profileIds)), conditionOverrides: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The object containing the values of a single calculated attribute value.
+    public struct CalculatedAttributeValue: Swift.Sendable {
+        /// The unique name of the calculated attribute.
+        public var calculatedAttributeName: Swift.String?
+        /// The display name of the calculated attribute.
+        public var displayName: Swift.String?
+        /// Indicates whether the calculated attribute's value is based on partial data. If the data is partial, it is set to true.
+        public var isDataPartial: Swift.String?
+        /// The timestamp of the newest object included in the calculated attribute calculation.
+        public var lastObjectTimestamp: Foundation.Date?
+        /// The profile id belonging to this calculated attribute value.
+        public var profileId: Swift.String?
+        /// The value of the calculated attribute.
+        public var value: Swift.String?
+
+        public init(
+            calculatedAttributeName: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            isDataPartial: Swift.String? = nil,
+            lastObjectTimestamp: Foundation.Date? = nil,
+            profileId: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.calculatedAttributeName = calculatedAttributeName
+            self.displayName = displayName
+            self.isDataPartial = isDataPartial
+            self.lastObjectTimestamp = lastObjectTimestamp
+            self.profileId = profileId
+            self.value = value
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Error object describing why a specific profile and calculated attribute failed.
+    public struct BatchGetCalculatedAttributeForProfileError: Swift.Sendable {
+        /// Status code for why a specific profile and calculated attribute failed.
+        /// This member is required.
+        public var code: Swift.String?
+        /// Message describing why a specific profile and calculated attribute failed.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The profile id that failed.
+        /// This member is required.
+        public var profileId: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil,
+            profileId: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.profileId = profileId
+        }
+    }
+}
+
+public struct BatchGetCalculatedAttributeForProfileOutput: Swift.Sendable {
+    /// List of calculated attribute values retrieved.
+    public var calculatedAttributeValues: [CustomerProfilesClientTypes.CalculatedAttributeValue]?
+    /// Overrides the condition block within the original calculated attribute definition.
+    public var conditionOverrides: CustomerProfilesClientTypes.ConditionOverrides?
+    /// List of errors for calculated attribute values that could not be retrieved.
+    public var errors: [CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError]?
+
+    public init(
+        calculatedAttributeValues: [CustomerProfilesClientTypes.CalculatedAttributeValue]? = nil,
+        conditionOverrides: CustomerProfilesClientTypes.ConditionOverrides? = nil,
+        errors: [CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError]? = nil
+    ) {
+        self.calculatedAttributeValues = calculatedAttributeValues
+        self.conditionOverrides = conditionOverrides
+        self.errors = errors
+    }
+}
+
+extension BatchGetCalculatedAttributeForProfileOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchGetCalculatedAttributeForProfileOutput(calculatedAttributeValues: \(Swift.String(describing: calculatedAttributeValues)), errors: \(Swift.String(describing: errors)), conditionOverrides: \"CONTENT_REDACTED\")"}
+}
+
+public struct BatchGetProfileInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// List of unique identifiers for customer profiles to retrieve.
+    /// This member is required.
+    public var profileIds: [Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        profileIds: [Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.profileIds = profileIds
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Error object describing why a specific profile failed.
+    public struct BatchGetProfileError: Swift.Sendable {
+        /// Status code for why a specific profile failed.
+        /// This member is required.
+        public var code: Swift.String?
+        /// Message describing why a specific profile failed.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The profile id that failed.
+        /// This member is required.
+        public var profileId: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil,
+            profileId: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.profileId = profileId
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ContactType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case businessEmailAddress
+        case businessPhoneNumber
+        case emailAddress
+        case homePhoneNumber
+        case mobilePhoneNumber
+        case personalEmailAddress
+        case phoneNumber
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContactType] {
+            return [
+                .businessEmailAddress,
+                .businessPhoneNumber,
+                .emailAddress,
+                .homePhoneNumber,
+                .mobilePhoneNumber,
+                .personalEmailAddress,
+                .phoneNumber
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .businessEmailAddress: return "BusinessEmailAddress"
+            case .businessPhoneNumber: return "BusinessPhoneNumber"
+            case .emailAddress: return "EmailAddress"
+            case .homePhoneNumber: return "HomePhoneNumber"
+            case .mobilePhoneNumber: return "MobilePhoneNumber"
+            case .personalEmailAddress: return "PersonalEmailAddress"
+            case .phoneNumber: return "PhoneNumber"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that defines users contact preference.
+    public struct ContactPreference: Swift.Sendable {
+        /// The contact type used for engagement. For example: HomePhoneNumber, PersonalEmailAddress.
+        public var contactType: CustomerProfilesClientTypes.ContactType?
+        /// A searchable, unique identifier of a customer profile.
+        public var keyName: Swift.String?
+        /// The key value used to look up profile based off the keyName.
+        public var keyValue: Swift.String?
+        /// The unique identifier of a customer profile.
+        public var profileId: Swift.String?
+
+        public init(
+            contactType: CustomerProfilesClientTypes.ContactType? = nil,
+            keyName: Swift.String? = nil,
+            keyValue: Swift.String? = nil,
+            profileId: Swift.String? = nil
+        ) {
+            self.contactType = contactType
+            self.keyName = keyName
+            self.keyValue = keyValue
+            self.profileId = profileId
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that defines users preferred methods of engagement.
+    public struct EngagementPreferences: Swift.Sendable {
+        /// A list of email-related contact preferences
+        public var email: [CustomerProfilesClientTypes.ContactPreference]?
+        /// A list of phone-related contact preferences
+        public var phone: [CustomerProfilesClientTypes.ContactPreference]?
+
+        public init(
+            email: [CustomerProfilesClientTypes.ContactPreference]? = nil,
+            phone: [CustomerProfilesClientTypes.ContactPreference]? = nil
+        ) {
+            self.email = email
+            self.phone = phone
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.EngagementPreferences: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// A data type pair that consists of a KeyName and Values list that were used to find a profile returned in response to a [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) request.
+    public struct FoundByKeyValue: Swift.Sendable {
+        /// A searchable identifier of a customer profile.
+        public var keyName: Swift.String?
+        /// A list of key values.
+        public var values: [Swift.String]?
+
+        public init(
+            keyName: Swift.String? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.keyName = keyName
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    @available(*, deprecated)
+    public enum Gender: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case female
+        case male
+        case unspecified
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Gender] {
+            return [
+                .female,
+                .male,
+                .unspecified
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .female: return "FEMALE"
+            case .male: return "MALE"
+            case .unspecified: return "UNSPECIFIED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    @available(*, deprecated)
+    public enum PartyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case business
+        case individual
+        case other
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PartyType] {
+            return [
+                .business,
+                .individual,
+                .other
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .business: return "BUSINESS"
+            case .individual: return "INDIVIDUAL"
+            case .other: return "OTHER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ProfileType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accountProfile
+        case profile
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProfileType] {
+            return [
+                .accountProfile,
+                .profile
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accountProfile: return "ACCOUNT_PROFILE"
+            case .profile: return "PROFILE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The standard profile of a customer.
+    public struct Profile: Swift.Sendable {
+        /// An account number that you have assigned to the customer.
+        public var accountNumber: Swift.String?
+        /// Any additional information relevant to the customer’s profile.
+        public var additionalInformation: Swift.String?
+        /// A generic address associated with the customer that is not mailing, shipping, or billing.
+        public var address: CustomerProfilesClientTypes.Address?
+        /// A key value pair of attributes of a customer profile.
+        public var attributes: [Swift.String: Swift.String]?
+        /// The customer’s billing address.
+        public var billingAddress: CustomerProfilesClientTypes.Address?
+        /// The customer’s birth date.
+        public var birthDate: Swift.String?
+        /// The customer’s business email address.
+        public var businessEmailAddress: Swift.String?
+        /// The name of the customer’s business.
+        public var businessName: Swift.String?
+        /// The customer’s home phone number.
+        public var businessPhoneNumber: Swift.String?
+        /// The customer’s email address, which has not been specified as a personal or business address.
+        public var emailAddress: Swift.String?
+        /// The customer or account’s engagement preferences.
+        public var engagementPreferences: CustomerProfilesClientTypes.EngagementPreferences?
+        /// The customer’s first name.
+        public var firstName: Swift.String?
+        /// A list of items used to find a profile returned in a [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) response. An item is a key-value(s) pair that matches an attribute in the profile. If the optional AdditionalSearchKeys parameter was included in the [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) request, the FoundByItems list should be interpreted based on the LogicalOperator used in the request:
+        ///
+        /// * AND - The profile included in the response matched all of the search keys specified in the request. The FoundByItems will include all of the key-value(s) pairs that were specified in the request (as this is a requirement of AND search logic).
+        ///
+        /// * OR - The profile included in the response matched at least one of the search keys specified in the request. The FoundByItems will include each of the key-value(s) pairs that the profile was found by.
+        ///
+        ///
+        /// The OR relationship is the default behavior if the LogicalOperator parameter is not included in the [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) request.
+        public var foundByItems: [CustomerProfilesClientTypes.FoundByKeyValue]?
+        /// The gender with which the customer identifies.
+        @available(*, deprecated)
+        public var gender: CustomerProfilesClientTypes.Gender?
+        /// An alternative to Gender which accepts any string as input.
+        public var genderString: Swift.String?
+        /// The customer’s home phone number.
+        public var homePhoneNumber: Swift.String?
+        /// The customer’s last name.
+        public var lastName: Swift.String?
+        /// The customer’s mailing address.
+        public var mailingAddress: CustomerProfilesClientTypes.Address?
+        /// The customer’s middle name.
+        public var middleName: Swift.String?
+        /// The customer’s mobile phone number.
+        public var mobilePhoneNumber: Swift.String?
+        /// The type of profile used to describe the customer.
+        @available(*, deprecated)
+        public var partyType: CustomerProfilesClientTypes.PartyType?
+        /// An alternative to PartyType which accepts any string as input.
+        public var partyTypeString: Swift.String?
+        /// The customer’s personal email address.
+        public var personalEmailAddress: Swift.String?
+        /// The customer's phone number, which has not been specified as a mobile, home, or business number.
+        public var phoneNumber: Swift.String?
+        /// The unique identifier of a customer profile.
+        public var profileId: Swift.String?
+        /// The type of the profile.
+        public var profileType: CustomerProfilesClientTypes.ProfileType?
+        /// The customer’s shipping address.
+        public var shippingAddress: CustomerProfilesClientTypes.Address?
+
+        public init(
+            accountNumber: Swift.String? = nil,
+            additionalInformation: Swift.String? = nil,
+            address: CustomerProfilesClientTypes.Address? = nil,
+            attributes: [Swift.String: Swift.String]? = nil,
+            billingAddress: CustomerProfilesClientTypes.Address? = nil,
+            birthDate: Swift.String? = nil,
+            businessEmailAddress: Swift.String? = nil,
+            businessName: Swift.String? = nil,
+            businessPhoneNumber: Swift.String? = nil,
+            emailAddress: Swift.String? = nil,
+            engagementPreferences: CustomerProfilesClientTypes.EngagementPreferences? = nil,
+            firstName: Swift.String? = nil,
+            foundByItems: [CustomerProfilesClientTypes.FoundByKeyValue]? = nil,
+            gender: CustomerProfilesClientTypes.Gender? = nil,
+            genderString: Swift.String? = nil,
+            homePhoneNumber: Swift.String? = nil,
+            lastName: Swift.String? = nil,
+            mailingAddress: CustomerProfilesClientTypes.Address? = nil,
+            middleName: Swift.String? = nil,
+            mobilePhoneNumber: Swift.String? = nil,
+            partyType: CustomerProfilesClientTypes.PartyType? = nil,
+            partyTypeString: Swift.String? = nil,
+            personalEmailAddress: Swift.String? = nil,
+            phoneNumber: Swift.String? = nil,
+            profileId: Swift.String? = nil,
+            profileType: CustomerProfilesClientTypes.ProfileType? = nil,
+            shippingAddress: CustomerProfilesClientTypes.Address? = nil
+        ) {
+            self.accountNumber = accountNumber
+            self.additionalInformation = additionalInformation
+            self.address = address
+            self.attributes = attributes
+            self.billingAddress = billingAddress
+            self.birthDate = birthDate
+            self.businessEmailAddress = businessEmailAddress
+            self.businessName = businessName
+            self.businessPhoneNumber = businessPhoneNumber
+            self.emailAddress = emailAddress
+            self.engagementPreferences = engagementPreferences
+            self.firstName = firstName
+            self.foundByItems = foundByItems
+            self.gender = gender
+            self.genderString = genderString
+            self.homePhoneNumber = homePhoneNumber
+            self.lastName = lastName
+            self.mailingAddress = mailingAddress
+            self.middleName = middleName
+            self.mobilePhoneNumber = mobilePhoneNumber
+            self.partyType = partyType
+            self.partyTypeString = partyTypeString
+            self.personalEmailAddress = personalEmailAddress
+            self.phoneNumber = phoneNumber
+            self.profileId = profileId
+            self.profileType = profileType
+            self.shippingAddress = shippingAddress
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.Profile: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Profile(foundByItems: \(Swift.String(describing: foundByItems)), profileId: \(Swift.String(describing: profileId)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", billingAddress: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", engagementPreferences: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", genderString: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", partyTypeString: \"CONTENT_REDACTED\", personalEmailAddress: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", profileType: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
+}
+
+public struct BatchGetProfileOutput: Swift.Sendable {
+    /// For information about the errors that are common to all actions, see [Common Errors](https://docs.aws.amazon.com/connect/latest/APIReference/CommonErrors.html).
+    public var errors: [CustomerProfilesClientTypes.BatchGetProfileError]?
+    /// Array of Profile Objects.
+    public var profiles: [CustomerProfilesClientTypes.Profile]?
+
+    public init(
+        errors: [CustomerProfilesClientTypes.BatchGetProfileError]? = nil,
+        profiles: [CustomerProfilesClientTypes.Profile]? = nil
+    ) {
+        self.errors = errors
+        self.profiles = profiles
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// An item to add to the domain as part of a batch request.
+    public struct BatchPutProfileObjectRequestItem: Swift.Sendable {
+        /// A unique identifier for this item in the batch request. Used to correlate items in the response.
+        /// This member is required.
+        public var id: Swift.String?
+        /// A string that is serialized from a JSON object.
+        /// This member is required.
+        public var object: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            object: Swift.String? = nil
+        ) {
+            self.id = id
+            self.object = object
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.BatchPutProfileObjectRequestItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BatchPutProfileObjectRequestItem(id: \(Swift.String(describing: id)), object: \"CONTENT_REDACTED\")"}
+}
+
+public struct BatchPutProfileObjectInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A list of items to add to the domain.
+    /// This member is required.
+    public var items: [CustomerProfilesClientTypes.BatchPutProfileObjectRequestItem]?
+    /// The name of the profile object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        items: [CustomerProfilesClientTypes.BatchPutProfileObjectRequestItem]? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.items = items
+        self.objectTypeName = objectTypeName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// An item that failed to be added to the domain.
+    public struct BatchPutProfileObjectErrorItem: Swift.Sendable {
+        /// The HTTP status code for the error.
+        /// This member is required.
+        public var code: Swift.Int?
+        /// The unique identifier of the item in the batch request that failed.
+        /// This member is required.
+        public var id: Swift.String?
+        /// A message describing the error.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.Int? = nil,
+            id: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.id = id
+            self.message = message
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// An item that was successfully added to the domain.
+    public struct BatchPutProfileObjectResponseItem: Swift.Sendable {
+        /// The unique identifier of the item in the batch request.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The unique identifier of the profile object generated by the service.
+        /// This member is required.
+        public var profileObjectUniqueKey: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            profileObjectUniqueKey: Swift.String? = nil
+        ) {
+            self.id = id
+            self.profileObjectUniqueKey = profileObjectUniqueKey
+        }
+    }
+}
+
+public struct BatchPutProfileObjectOutput: Swift.Sendable {
+    /// A list of items that failed to be added to the domain.
+    public var failed: [CustomerProfilesClientTypes.BatchPutProfileObjectErrorItem]?
+    /// A list of items that were successfully added to the domain.
+    public var successful: [CustomerProfilesClientTypes.BatchPutProfileObjectResponseItem]?
+
+    public init(
+        failed: [CustomerProfilesClientTypes.BatchPutProfileObjectErrorItem]? = nil,
+        successful: [CustomerProfilesClientTypes.BatchPutProfileObjectResponseItem]? = nil
+    ) {
+        self.failed = failed
+        self.successful = successful
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ReadinessStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case inProgress
+        case preparing
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReadinessStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress,
+                .preparing
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .preparing: return "PREPARING"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1679,8 +2820,12 @@ extension CustomerProfilesClientTypes {
         public var displayName: Swift.String?
         /// The timestamp of when the calculated attribute definition was most recently edited.
         public var lastUpdatedAt: Foundation.Date?
+        /// Status of the Calculated Attribute creation (whether all historical data has been indexed.)
+        public var status: CustomerProfilesClientTypes.ReadinessStatus?
         /// The tags used to organize, track, or control access for this resource.
         public var tags: [Swift.String: Swift.String]?
+        /// Whether historical data ingested before the Calculated Attribute was created should be included in calculations.
+        public var useHistoricalData: Swift.Bool?
 
         public init(
             calculatedAttributeName: Swift.String? = nil,
@@ -1688,22 +2833,55 @@ extension CustomerProfilesClientTypes {
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
-            tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+            status: CustomerProfilesClientTypes.ReadinessStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            useHistoricalData: Swift.Bool? = nil
+        ) {
             self.calculatedAttributeName = calculatedAttributeName
             self.createdAt = createdAt
             self.description = description
             self.displayName = displayName
             self.lastUpdatedAt = lastUpdatedAt
+            self.status = status
             self.tags = tags
+            self.useHistoricalData = useHistoricalData
         }
     }
 }
 
 extension CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ListCalculatedAttributeDefinitionItem(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+        "ListCalculatedAttributeDefinitionItem(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), useHistoricalData: \(Swift.String(describing: useHistoricalData)), description: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that segments on Customer Profile's Calculated Attributes.
+    public struct CalculatedAttributeDimension: Swift.Sendable {
+        /// Applies the given condition over the initial Calculated Attribute's definition.
+        public var conditionOverrides: CustomerProfilesClientTypes.ConditionOverrides?
+        /// The action to segment with.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.AttributeDimensionType?
+        /// The values to apply the DimensionType with. To reference a calculated attribute or profile attribute as a dynamic value, use handlebar notation: {{_profile.ProfileAttributeName}} or {{_calculated_attribute.CalculatedAttributeName}}.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            conditionOverrides: CustomerProfilesClientTypes.ConditionOverrides? = nil,
+            dimensionType: CustomerProfilesClientTypes.AttributeDimensionType? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.conditionOverrides = conditionOverrides
+            self.dimensionType = dimensionType
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.CalculatedAttributeDimension: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CalculatedAttributeDimension(dimensionType: \(Swift.String(describing: dimensionType)), values: \(Swift.String(describing: values)), conditionOverrides: \"CONTENT_REDACTED\")"}
 }
 
 extension CustomerProfilesClientTypes {
@@ -1716,6 +2894,8 @@ extension CustomerProfilesClientTypes {
         public var displayName: Swift.String?
         /// Indicates whether the calculated attribute’s value is based on partial data. If data is partial, it is set to true.
         public var isDataPartial: Swift.String?
+        /// The timestamp of the newest object included in the calculated attribute calculation.
+        public var lastObjectTimestamp: Foundation.Date?
         /// The value of the calculated attribute.
         public var value: Swift.String?
 
@@ -1723,13 +2903,150 @@ extension CustomerProfilesClientTypes {
             calculatedAttributeName: Swift.String? = nil,
             displayName: Swift.String? = nil,
             isDataPartial: Swift.String? = nil,
+            lastObjectTimestamp: Foundation.Date? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.calculatedAttributeName = calculatedAttributeName
             self.displayName = displayName
             self.isDataPartial = isDataPartial
+            self.lastObjectTimestamp = lastObjectTimestamp
             self.value = value
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Represents an item in the catalog with its complete set of attributes and metadata.
+    public struct CatalogItem: Swift.Sendable {
+        /// Supplementary information about the catalog item beyond the basic description.
+        public var additionalInformation: Swift.String?
+        /// Additional attributes or properties associated with the catalog item stored as key-value pairs.
+        public var attributes: [Swift.String: Swift.String]?
+        /// The category to which the catalog item belongs.
+        public var category: Swift.String?
+        /// The product code or SKU of the catalog item.
+        public var code: Swift.String?
+        /// The timestamp when the catalog item was created.
+        public var createdAt: Foundation.Date?
+        /// A detailed description of the catalog item.
+        public var description: Swift.String?
+        /// The unique identifier for the catalog item.
+        public var id: Swift.String?
+        /// The URL link to the item's image.
+        public var imageLink: Swift.String?
+        /// The URL link to the item's detailed page or external resource.
+        public var link: Swift.String?
+        /// The display name of the catalog item.
+        public var name: Swift.String?
+        /// The price of the catalog item.
+        public var price: Swift.String?
+        /// The type classification of the catalog item.
+        public var type: Swift.String?
+        /// The timestamp when the catalog item was last updated.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            additionalInformation: Swift.String? = nil,
+            attributes: [Swift.String: Swift.String]? = nil,
+            category: Swift.String? = nil,
+            code: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            imageLink: Swift.String? = nil,
+            link: Swift.String? = nil,
+            name: Swift.String? = nil,
+            price: Swift.String? = nil,
+            type: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.additionalInformation = additionalInformation
+            self.attributes = attributes
+            self.category = category
+            self.code = code
+            self.createdAt = createdAt
+            self.description = description
+            self.id = id
+            self.imageLink = imageLink
+            self.link = link
+            self.name = name
+            self.price = price
+            self.type = type
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.CatalogItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CatalogItem(createdAt: \(Swift.String(describing: createdAt)), updatedAt: \(Swift.String(describing: updatedAt)), additionalInformation: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", category: \"CONTENT_REDACTED\", code: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", id: \"CONTENT_REDACTED\", imageLink: \"CONTENT_REDACTED\", link: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", price: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ComparisonOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case after
+        case before
+        case beginsWith
+        case between
+        case contains
+        case endsWith
+        case equal
+        case exclusive
+        case greaterThan
+        case greaterThanOrEqual
+        case inclusive
+        case lessThan
+        case lessThanOrEqual
+        case notBetween
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ComparisonOperator] {
+            return [
+                .after,
+                .before,
+                .beginsWith,
+                .between,
+                .contains,
+                .endsWith,
+                .equal,
+                .exclusive,
+                .greaterThan,
+                .greaterThanOrEqual,
+                .inclusive,
+                .lessThan,
+                .lessThanOrEqual,
+                .notBetween,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .after: return "AFTER"
+            case .before: return "BEFORE"
+            case .beginsWith: return "BEGINS_WITH"
+            case .between: return "BETWEEN"
+            case .contains: return "CONTAINS"
+            case .endsWith: return "ENDS_WITH"
+            case .equal: return "EQUAL"
+            case .exclusive: return "EXCLUSIVE"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEqual: return "GREATER_THAN_OR_EQUAL"
+            case .inclusive: return "INCLUSIVE"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEqual: return "LESS_THAN_OR_EQUAL"
+            case .notBetween: return "NOT_BETWEEN"
+            case .on: return "ON"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1762,22 +3079,52 @@ extension CustomerProfilesClientTypes {
 
 extension CustomerProfilesClientTypes {
 
-    /// The relative time period over which data is included in the aggregation.
-    public struct Range: Swift.Sendable {
-        /// The unit of time.
+    /// A structure letting customers specify a relative time window over which over which data is included in the Calculated Attribute. Use positive numbers to indicate that the endpoint is in the past, and negative numbers to indicate it is in the future. ValueRange overrides Value.
+    public struct ValueRange: Swift.Sendable {
+        /// The end time of when to include objects. Use positive numbers to indicate that the starting point is in the past, and negative numbers to indicate it is in the future.
         /// This member is required.
-        public var unit: CustomerProfilesClientTypes.Unit?
-        /// The amount of time of the specified unit.
+        public var end: Swift.Int?
+        /// The start time of when to include objects. Use positive numbers to indicate that the starting point is in the past, and negative numbers to indicate it is in the future.
         /// This member is required.
-        public var value: Swift.Int?
+        public var start: Swift.Int?
 
         public init(
-            unit: CustomerProfilesClientTypes.Unit? = nil,
-            value: Swift.Int? = nil
-        )
-        {
+            end: Swift.Int? = nil,
+            start: Swift.Int? = nil
+        ) {
+            self.end = end
+            self.start = start
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The relative time period over which data is included in the aggregation.
+    public struct Range: Swift.Sendable {
+        /// The format the timestamp field in your JSON object is specified. This value should be one of EPOCHMILLI (for Unix epoch timestamps with second/millisecond level precision) or ISO_8601 (following ISO_8601 format with second/millisecond level precision, with an optional offset of Z or in the format HH:MM or HHMM.). E.g. if your object type is MyType and source JSON is {"generatedAt": {"timestamp": "2001-07-04T12:08:56.235-0700"}}, then TimestampFormat should be "ISO_8601".
+        public var timestampFormat: Swift.String?
+        /// An expression specifying the field in your JSON object from which the date should be parsed. The expression should follow the structure of \"{ObjectTypeName.}\". E.g. if your object type is MyType and source JSON is {"generatedAt": {"timestamp": "1737587945945"}}, then TimestampSource should be "{MyType.generatedAt.timestamp}".
+        public var timestampSource: Swift.String?
+        /// The unit of time.
+        public var unit: CustomerProfilesClientTypes.Unit?
+        /// The amount of time of the specified unit.
+        public var value: Swift.Int?
+        /// A structure letting customers specify a relative time window over which over which data is included in the Calculated Attribute. Use positive numbers to indicate that the endpoint is in the past, and negative numbers to indicate it is in the future. ValueRange overrides Value.
+        public var valueRange: CustomerProfilesClientTypes.ValueRange?
+
+        public init(
+            timestampFormat: Swift.String? = nil,
+            timestampSource: Swift.String? = nil,
+            unit: CustomerProfilesClientTypes.Unit? = .days,
+            value: Swift.Int? = 0,
+            valueRange: CustomerProfilesClientTypes.ValueRange? = nil
+        ) {
+            self.timestampFormat = timestampFormat
+            self.timestampSource = timestampSource
             self.unit = unit
             self.value = value
+            self.valueRange = valueRange
         }
     }
 }
@@ -1831,8 +3178,7 @@ extension CustomerProfilesClientTypes {
         public init(
             `operator`: CustomerProfilesClientTypes.Operator? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.`operator` = `operator`
             self.value = value
         }
@@ -1854,8 +3200,7 @@ extension CustomerProfilesClientTypes {
             objectCount: Swift.Int? = nil,
             range: CustomerProfilesClientTypes.Range? = nil,
             threshold: CustomerProfilesClientTypes.Threshold? = nil
-        )
-        {
+        ) {
             self.objectCount = objectCount
             self.range = range
             self.threshold = threshold
@@ -1871,6 +3216,157 @@ extension CustomerProfilesClientTypes.Conditions: Swift.CustomDebugStringConvert
 
 extension CustomerProfilesClientTypes {
 
+    public enum ContentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case number
+        case string
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContentType] {
+            return [
+                .number,
+                .string
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .number: return "NUMBER"
+            case .string: return "STRING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains the map of attribute names to attribute dimensions.
+    public struct FilterDimension: Swift.Sendable {
+        /// Is the attribute within the FilterDimension map
+        /// This member is required.
+        public var attributes: [Swift.String: CustomerProfilesClientTypes.FilterAttributeDimension]?
+
+        public init(
+            attributes: [Swift.String: CustomerProfilesClientTypes.FilterAttributeDimension]? = nil
+        ) {
+            self.attributes = attributes
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case any
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ModelType] {
+            return [
+                .all,
+                .any,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .any: return "ANY"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that holds the dimensions to filter on.
+    public struct FilterGroup: Swift.Sendable {
+        /// Object that holds the attributes to filter on.
+        /// This member is required.
+        public var dimensions: [CustomerProfilesClientTypes.FilterDimension]?
+        /// The type of logical relationship between the dimensions of the Filter group.
+        /// This member is required.
+        public var type: CustomerProfilesClientTypes.ModelType?
+
+        public init(
+            dimensions: [CustomerProfilesClientTypes.FilterDimension]? = nil,
+            type: CustomerProfilesClientTypes.ModelType? = nil
+        ) {
+            self.dimensions = dimensions
+            self.type = type
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum Include: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case any
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Include] {
+            return [
+                .all,
+                .any,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .any: return "ANY"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines how to filter the objects coming in for calculated attributes.
+    public struct Filter: Swift.Sendable {
+        /// Holds the list of Filter groups within the Filter definition.
+        /// This member is required.
+        public var groups: [CustomerProfilesClientTypes.FilterGroup]?
+        /// Define whether to include or exclude objects for Calculated Attributed calculation that fit the filter groups criteria.
+        /// This member is required.
+        public var include: CustomerProfilesClientTypes.Include?
+
+        public init(
+            groups: [CustomerProfilesClientTypes.FilterGroup]? = nil,
+            include: CustomerProfilesClientTypes.Include? = nil
+        ) {
+            self.groups = groups
+            self.include = include
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
     public enum Statistic: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case average
         case count
@@ -1879,6 +3375,7 @@ extension CustomerProfilesClientTypes {
         case maximum
         case maxOccurrence
         case minimum
+        case recentOccurrences
         case sum
         case sdkUnknown(Swift.String)
 
@@ -1891,6 +3388,7 @@ extension CustomerProfilesClientTypes {
                 .maximum,
                 .maxOccurrence,
                 .minimum,
+                .recentOccurrences,
                 .sum
             ]
         }
@@ -1909,6 +3407,7 @@ extension CustomerProfilesClientTypes {
             case .maximum: return "MAXIMUM"
             case .maxOccurrence: return "MAX_OCCURRENCE"
             case .minimum: return "MINIMUM"
+            case .recentOccurrences: return "RECENT_OCCURRENCES"
             case .sum: return "SUM"
             case let .sdkUnknown(s): return s
             }
@@ -1932,11 +3431,15 @@ public struct CreateCalculatedAttributeDefinitionInput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
     public var domainName: Swift.String?
+    /// Defines how to filter incoming objects to include part of the Calculated Attribute.
+    public var filter: CustomerProfilesClientTypes.Filter?
     /// The aggregation operation to perform for the calculated attribute.
     /// This member is required.
     public var statistic: CustomerProfilesClientTypes.Statistic?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
+    /// Whether historical data ingested before the Calculated Attribute was created should be included in calculations.
+    public var useHistoricalData: Swift.Bool?
 
     public init(
         attributeDetails: CustomerProfilesClientTypes.AttributeDetails? = nil,
@@ -1945,24 +3448,46 @@ public struct CreateCalculatedAttributeDefinitionInput: Swift.Sendable {
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        filter: CustomerProfilesClientTypes.Filter? = nil,
         statistic: CustomerProfilesClientTypes.Statistic? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        tags: [Swift.String: Swift.String]? = nil,
+        useHistoricalData: Swift.Bool? = nil
+    ) {
         self.attributeDetails = attributeDetails
         self.calculatedAttributeName = calculatedAttributeName
         self.conditions = conditions
         self.description = description
         self.displayName = displayName
         self.domainName = domainName
+        self.filter = filter
         self.statistic = statistic
         self.tags = tags
+        self.useHistoricalData = useHistoricalData
     }
 }
 
 extension CreateCalculatedAttributeDefinitionInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateCalculatedAttributeDefinitionInput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), displayName: \(Swift.String(describing: displayName)), domainName: \(Swift.String(describing: domainName)), tags: \(Swift.String(describing: tags)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
+        "CreateCalculatedAttributeDefinitionInput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), displayName: \(Swift.String(describing: displayName)), domainName: \(Swift.String(describing: domainName)), filter: \(Swift.String(describing: filter)), tags: \(Swift.String(describing: tags)), useHistoricalData: \(Swift.String(describing: useHistoricalData)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Information indicating if the Calculated Attribute is ready for use by confirming all historical data has been processed and reflected.
+    public struct Readiness: Swift.Sendable {
+        /// Any customer messaging.
+        public var message: Swift.String?
+        /// Approximately how far the Calculated Attribute creation is from completion.
+        public var progressPercentage: Swift.Int?
+
+        public init(
+            message: Swift.String? = nil,
+            progressPercentage: Swift.Int? = nil
+        ) {
+            self.message = message
+            self.progressPercentage = progressPercentage
+        }
+    }
 }
 
 public struct CreateCalculatedAttributeDefinitionOutput: Swift.Sendable {
@@ -1978,12 +3503,20 @@ public struct CreateCalculatedAttributeDefinitionOutput: Swift.Sendable {
     public var description: Swift.String?
     /// The display name of the calculated attribute.
     public var displayName: Swift.String?
+    /// The filter that was used as part of the request.
+    public var filter: CustomerProfilesClientTypes.Filter?
     /// The timestamp of when the calculated attribute definition was most recently edited.
     public var lastUpdatedAt: Foundation.Date?
+    /// Information indicating if the Calculated Attribute is ready for use by confirming all historical data has been processed and reflected.
+    public var readiness: CustomerProfilesClientTypes.Readiness?
     /// The aggregation operation to perform for the calculated attribute.
     public var statistic: CustomerProfilesClientTypes.Statistic?
+    /// Status of the Calculated Attribute creation (whether all historical data has been indexed.)
+    public var status: CustomerProfilesClientTypes.ReadinessStatus?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
+    /// Whether historical data ingested before the Calculated Attribute was created should be included in calculations.
+    public var useHistoricalData: Swift.Bool?
 
     public init(
         attributeDetails: CustomerProfilesClientTypes.AttributeDetails? = nil,
@@ -1992,26 +3525,48 @@ public struct CreateCalculatedAttributeDefinitionOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
+        filter: CustomerProfilesClientTypes.Filter? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
+        readiness: CustomerProfilesClientTypes.Readiness? = nil,
         statistic: CustomerProfilesClientTypes.Statistic? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        status: CustomerProfilesClientTypes.ReadinessStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        useHistoricalData: Swift.Bool? = nil
+    ) {
         self.attributeDetails = attributeDetails
         self.calculatedAttributeName = calculatedAttributeName
         self.conditions = conditions
         self.createdAt = createdAt
         self.description = description
         self.displayName = displayName
+        self.filter = filter
         self.lastUpdatedAt = lastUpdatedAt
+        self.readiness = readiness
         self.statistic = statistic
+        self.status = status
         self.tags = tags
+        self.useHistoricalData = useHistoricalData
     }
 }
 
 extension CreateCalculatedAttributeDefinitionOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateCalculatedAttributeDefinitionOutput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), tags: \(Swift.String(describing: tags)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
+        "CreateCalculatedAttributeDefinitionOutput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), filter: \(Swift.String(describing: filter)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), readiness: \(Swift.String(describing: readiness)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), useHistoricalData: \(Swift.String(describing: useHistoricalData)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The data store request.
+    public struct DataStoreRequest: Swift.Sendable {
+        /// Enabled: Set to true to enabled data store for this domain.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
 }
 
 extension CustomerProfilesClientTypes {
@@ -2027,8 +3582,7 @@ extension CustomerProfilesClientTypes {
         public init(
             s3BucketName: Swift.String? = nil,
             s3KeyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3BucketName = s3BucketName
             self.s3KeyName = s3KeyName
         }
@@ -2044,8 +3598,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             s3Exporting: CustomerProfilesClientTypes.S3ExportingConfig? = nil
-        )
-        {
+        ) {
             self.s3Exporting = s3Exporting
         }
     }
@@ -2109,8 +3662,7 @@ extension CustomerProfilesClientTypes {
         public init(
             dayOfTheWeek: CustomerProfilesClientTypes.JobScheduleDayOfTheWeek? = nil,
             time: Swift.String? = nil
-        )
-        {
+        ) {
             self.dayOfTheWeek = dayOfTheWeek
             self.time = time
         }
@@ -2136,8 +3688,7 @@ extension CustomerProfilesClientTypes {
             enabled: Swift.Bool? = nil,
             exportingConfig: CustomerProfilesClientTypes.ExportingConfig? = nil,
             jobSchedule: CustomerProfilesClientTypes.JobSchedule? = nil
-        )
-        {
+        ) {
             self.autoMerging = autoMerging
             self.enabled = enabled
             self.exportingConfig = exportingConfig
@@ -2190,8 +3741,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             rule: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.rule = rule
         }
     }
@@ -2225,8 +3775,7 @@ extension CustomerProfilesClientTypes {
             matchingRules: [CustomerProfilesClientTypes.MatchingRule]? = nil,
             maxAllowedRuleLevelForMatching: Swift.Int? = nil,
             maxAllowedRuleLevelForMerging: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attributeTypesSelector = attributeTypesSelector
             self.conflictResolution = conflictResolution
             self.enabled = enabled
@@ -2239,6 +3788,8 @@ extension CustomerProfilesClientTypes {
 }
 
 public struct CreateDomainInput: Swift.Sendable {
+    /// Set to true to enabled data store for this domain.
+    public var dataStore: CustomerProfilesClientTypes.DataStoreRequest?
     /// The URL of the SQS dead letter queue, which is used for reporting errors associated with ingesting data from third party applications. You must set up a policy on the DeadLetterQueue for the SendMessage operation to enable Amazon Connect Customer Profiles to send messages to the DeadLetterQueue.
     public var deadLetterQueueUrl: Swift.String?
     /// The default encryption key, which is an AWS managed key, is used when no specific type of encryption key is specified. It is used to encrypt all data before it is placed in permanent or semi-permanent storage.
@@ -2251,12 +3802,13 @@ public struct CreateDomainInput: Swift.Sendable {
     public var domainName: Swift.String?
     /// The process of matching duplicate profiles. If Matching = true, Amazon Connect Customer Profiles starts a weekly batch process called Identity Resolution Job. If you do not specify a date and time for Identity Resolution Job to run, by default it runs every Saturday at 12AM UTC to detect duplicate profiles in your domains. After the Identity Resolution Job completes, use the [GetMatches](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_GetMatches.html) API to return and review the results. Or, if you have configured ExportingConfig in the MatchingRequest, you can download the results from S3.
     public var matching: CustomerProfilesClientTypes.MatchingRequest?
-    /// The process of matching duplicate profiles using the Rule-Based matching. If RuleBasedMatching = true, Amazon Connect Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
+    /// The process of matching duplicate profiles using the Rule-Based matching. If RuleBasedMatching = true, Connect Customer Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
     public var ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingRequest?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        dataStore: CustomerProfilesClientTypes.DataStoreRequest? = nil,
         deadLetterQueueUrl: Swift.String? = nil,
         defaultEncryptionKey: Swift.String? = nil,
         defaultExpirationDays: Swift.Int? = nil,
@@ -2264,8 +3816,8 @@ public struct CreateDomainInput: Swift.Sendable {
         matching: CustomerProfilesClientTypes.MatchingRequest? = nil,
         ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingRequest? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
+        self.dataStore = dataStore
         self.deadLetterQueueUrl = deadLetterQueueUrl
         self.defaultEncryptionKey = defaultEncryptionKey
         self.defaultExpirationDays = defaultExpirationDays
@@ -2273,6 +3825,25 @@ public struct CreateDomainInput: Swift.Sendable {
         self.matching = matching
         self.ruleBasedMatching = ruleBasedMatching
         self.tags = tags
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The data store response.
+    public struct DataStoreResponse: Swift.Sendable {
+        /// True if data store is enabled for this domain
+        public var enabled: Swift.Bool?
+        /// Information indicating if the Calculated Attribute is ready for use by confirming all historical data has been processed and reflected.
+        public var readiness: CustomerProfilesClientTypes.Readiness?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            readiness: CustomerProfilesClientTypes.Readiness? = nil
+        ) {
+            self.enabled = enabled
+            self.readiness = readiness
+        }
     }
 }
 
@@ -2294,8 +3865,7 @@ extension CustomerProfilesClientTypes {
             enabled: Swift.Bool? = nil,
             exportingConfig: CustomerProfilesClientTypes.ExportingConfig? = nil,
             jobSchedule: CustomerProfilesClientTypes.JobSchedule? = nil
-        )
-        {
+        ) {
             self.autoMerging = autoMerging
             self.enabled = enabled
             self.exportingConfig = exportingConfig
@@ -2378,8 +3948,7 @@ extension CustomerProfilesClientTypes {
             maxAllowedRuleLevelForMatching: Swift.Int? = nil,
             maxAllowedRuleLevelForMerging: Swift.Int? = nil,
             status: CustomerProfilesClientTypes.RuleBasedMatchingStatus? = nil
-        )
-        {
+        ) {
             self.attributeTypesSelector = attributeTypesSelector
             self.conflictResolution = conflictResolution
             self.enabled = enabled
@@ -2396,6 +3965,8 @@ public struct CreateDomainOutput: Swift.Sendable {
     /// The timestamp of when the domain was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
+    /// The data store.
+    public var dataStore: CustomerProfilesClientTypes.DataStoreResponse?
     /// The URL of the SQS dead letter queue, which is used for reporting errors associated with ingesting data from third party applications.
     public var deadLetterQueueUrl: Swift.String?
     /// The default encryption key, which is an AWS managed key, is used when no specific type of encryption key is specified. It is used to encrypt all data before it is placed in permanent or semi-permanent storage.
@@ -2411,13 +3982,14 @@ public struct CreateDomainOutput: Swift.Sendable {
     public var lastUpdatedAt: Foundation.Date?
     /// The process of matching duplicate profiles. If Matching = true, Amazon Connect Customer Profiles starts a weekly batch process called Identity Resolution Job. If you do not specify a date and time for Identity Resolution Job to run, by default it runs every Saturday at 12AM UTC to detect duplicate profiles in your domains. After the Identity Resolution Job completes, use the [GetMatches](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_GetMatches.html) API to return and review the results. Or, if you have configured ExportingConfig in the MatchingRequest, you can download the results from S3.
     public var matching: CustomerProfilesClientTypes.MatchingResponse?
-    /// The process of matching duplicate profiles using the Rule-Based matching. If RuleBasedMatching = true, Amazon Connect Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
+    /// The process of matching duplicate profiles using the Rule-Based matching. If RuleBasedMatching = true, Connect Customer Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
     public var ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingResponse?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         createdAt: Foundation.Date? = nil,
+        dataStore: CustomerProfilesClientTypes.DataStoreResponse? = nil,
         deadLetterQueueUrl: Swift.String? = nil,
         defaultEncryptionKey: Swift.String? = nil,
         defaultExpirationDays: Swift.Int? = nil,
@@ -2426,9 +3998,9 @@ public struct CreateDomainOutput: Swift.Sendable {
         matching: CustomerProfilesClientTypes.MatchingResponse? = nil,
         ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingResponse? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
+        self.dataStore = dataStore
         self.deadLetterQueueUrl = deadLetterQueueUrl
         self.defaultEncryptionKey = defaultEncryptionKey
         self.defaultExpirationDays = defaultExpirationDays
@@ -2438,6 +4010,141 @@ public struct CreateDomainOutput: Swift.Sendable {
         self.ruleBasedMatching = ruleBasedMatching
         self.tags = tags
     }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum LayoutType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case profileExplorer
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LayoutType] {
+            return [
+                .profileExplorer
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .profileExplorer: return "PROFILE_EXPLORER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateDomainLayoutInput: Swift.Sendable {
+    /// The description of the layout
+    /// This member is required.
+    public var description: Swift.String?
+    /// The display name of the layout
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// If set to true for a layout, this layout will be used by default to view data. If set to false, then the layout will not be used by default, but it can be used to view data by explicitly selecting it in the console.
+    public var isDefault: Swift.Bool?
+    /// A customizable layout that can be used to view data under a Customer Profiles domain.
+    /// This member is required.
+    public var layout: Swift.String?
+    /// The unique name of the layout.
+    /// This member is required.
+    public var layoutDefinitionName: Swift.String?
+    /// The type of layout that can be used to view data under a Customer Profiles domain.
+    /// This member is required.
+    public var layoutType: CustomerProfilesClientTypes.LayoutType?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        isDefault: Swift.Bool? = false,
+        layout: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil,
+        layoutType: CustomerProfilesClientTypes.LayoutType? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.domainName = domainName
+        self.isDefault = isDefault
+        self.layout = layout
+        self.layoutDefinitionName = layoutDefinitionName
+        self.layoutType = layoutType
+        self.tags = tags
+    }
+}
+
+extension CreateDomainLayoutInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateDomainLayoutInput(displayName: \(Swift.String(describing: displayName)), domainName: \(Swift.String(describing: domainName)), isDefault: \(Swift.String(describing: isDefault)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateDomainLayoutOutput: Swift.Sendable {
+    /// The timestamp of when the layout was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The description of the layout
+    /// This member is required.
+    public var description: Swift.String?
+    /// The display name of the layout
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// If set to true for a layout, this layout will be used by default to view data. If set to false, then the layout will not be used by default, but it can be used to view data by explicitly selecting it in the console.
+    public var isDefault: Swift.Bool
+    /// The timestamp of when the layout was most recently updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// A customizable layout that can be used to view data under Customer Profiles domain.
+    /// This member is required.
+    public var layout: Swift.String?
+    /// The unique name of the layout.
+    /// This member is required.
+    public var layoutDefinitionName: Swift.String?
+    /// The type of layout that can be used to view data under customer profiles domain.
+    /// This member is required.
+    public var layoutType: CustomerProfilesClientTypes.LayoutType?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+    /// The version used to create layout.
+    /// This member is required.
+    public var version: Swift.String?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        isDefault: Swift.Bool = false,
+        lastUpdatedAt: Foundation.Date? = nil,
+        layout: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil,
+        layoutType: CustomerProfilesClientTypes.LayoutType? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        version: Swift.String? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.displayName = displayName
+        self.isDefault = isDefault
+        self.lastUpdatedAt = lastUpdatedAt
+        self.layout = layout
+        self.layoutDefinitionName = layoutDefinitionName
+        self.layoutType = layoutType
+        self.tags = tags
+        self.version = version
+    }
+}
+
+extension CreateDomainLayoutOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateDomainLayoutOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), isDefault: \(Swift.String(describing: isDefault)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), version: \(Swift.String(describing: version)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateEventStreamInput: Swift.Sendable {
@@ -2458,8 +4165,7 @@ public struct CreateEventStreamInput: Swift.Sendable {
         eventStreamName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.eventStreamName = eventStreamName
         self.tags = tags
@@ -2477,11 +4183,290 @@ public struct CreateEventStreamOutput: Swift.Sendable {
     public init(
         eventStreamArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.eventStreamArn = eventStreamArn
         self.tags = tags
     }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The criteria that a specific object attribute must meet to trigger the destination.
+    public struct ObjectAttribute: Swift.Sendable {
+        /// The operator used to compare an attribute against a list of values.
+        /// This member is required.
+        public var comparisonOperator: CustomerProfilesClientTypes.ComparisonOperator?
+        /// A field defined within an object type.
+        public var fieldName: Swift.String?
+        /// An attribute contained within a source object.
+        public var source: Swift.String?
+        /// A list of attribute values used for comparison.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            comparisonOperator: CustomerProfilesClientTypes.ComparisonOperator? = nil,
+            fieldName: Swift.String? = nil,
+            source: Swift.String? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.comparisonOperator = comparisonOperator
+            self.fieldName = fieldName
+            self.source = source
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// A specific event dimension to be assessed.
+    public struct EventTriggerDimension: Swift.Sendable {
+        /// A list of object attributes to be evaluated.
+        /// This member is required.
+        public var objectAttributes: [CustomerProfilesClientTypes.ObjectAttribute]?
+
+        public init(
+            objectAttributes: [CustomerProfilesClientTypes.ObjectAttribute]? = nil
+        ) {
+            self.objectAttributes = objectAttributes
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum EventTriggerLogicalOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case any
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventTriggerLogicalOperator] {
+            return [
+                .all,
+                .any,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .any: return "ANY"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Specifies the circumstances under which the event should trigger the destination.
+    public struct EventTriggerCondition: Swift.Sendable {
+        /// A list of dimensions to be evaluated for the event.
+        /// This member is required.
+        public var eventTriggerDimensions: [CustomerProfilesClientTypes.EventTriggerDimension]?
+        /// The operator used to combine multiple dimensions.
+        /// This member is required.
+        public var logicalOperator: CustomerProfilesClientTypes.EventTriggerLogicalOperator?
+
+        public init(
+            eventTriggerDimensions: [CustomerProfilesClientTypes.EventTriggerDimension]? = nil,
+            logicalOperator: CustomerProfilesClientTypes.EventTriggerLogicalOperator? = nil
+        ) {
+            self.eventTriggerDimensions = eventTriggerDimensions
+            self.logicalOperator = logicalOperator
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum PeriodUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case days
+        case hours
+        case minutes
+        case months
+        case weeks
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PeriodUnit] {
+            return [
+                .days,
+                .hours,
+                .minutes,
+                .months,
+                .weeks
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .days: return "DAYS"
+            case .hours: return "HOURS"
+            case .minutes: return "MINUTES"
+            case .months: return "MONTHS"
+            case .weeks: return "WEEKS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines a limit and the time period during which it is enforced.
+    public struct Period: Swift.Sendable {
+        /// The maximum allowed number of destination invocations per profile.
+        public var maxInvocationsPerProfile: Swift.Int?
+        /// The unit of time.
+        /// This member is required.
+        public var unit: CustomerProfilesClientTypes.PeriodUnit?
+        /// If set to true, there is no limit on the number of destination invocations per profile. The default is false.
+        public var unlimited: Swift.Bool
+        /// The amount of time of the specified unit.
+        /// This member is required.
+        public var value: Swift.Int?
+
+        public init(
+            maxInvocationsPerProfile: Swift.Int? = nil,
+            unit: CustomerProfilesClientTypes.PeriodUnit? = nil,
+            unlimited: Swift.Bool = false,
+            value: Swift.Int? = nil
+        ) {
+            self.maxInvocationsPerProfile = maxInvocationsPerProfile
+            self.unit = unit
+            self.unlimited = unlimited
+            self.value = value
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines limits controlling whether an event triggers the destination, based on ingestion latency and the number of invocations per profile over specific time periods.
+    public struct EventTriggerLimits: Swift.Sendable {
+        /// In milliseconds. Specifies that an event will only trigger the destination if it is processed within a certain latency period.
+        public var eventExpiration: Swift.Int?
+        /// A list of time periods during which the limits apply.
+        public var periods: [CustomerProfilesClientTypes.Period]?
+
+        public init(
+            eventExpiration: Swift.Int? = nil,
+            periods: [CustomerProfilesClientTypes.Period]? = nil
+        ) {
+            self.eventExpiration = eventExpiration
+            self.periods = periods
+        }
+    }
+}
+
+public struct CreateEventTriggerInput: Swift.Sendable {
+    /// The description of the event trigger.
+    public var description: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A list of conditions that determine when an event should trigger the destination.
+    /// This member is required.
+    public var eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]?
+    /// Defines limits controlling whether an event triggers the destination, based on ingestion latency and the number of invocations per profile over specific time periods.
+    public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
+    /// The unique name of the event trigger.
+    /// This member is required.
+    public var eventTriggerName: Swift.String?
+    /// The unique name of the object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+    /// The destination is triggered only for profiles that meet the criteria of a segment definition.
+    public var segmentFilter: Swift.String?
+    /// An array of key-value pairs to apply to this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
+        eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
+        eventTriggerName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil,
+        segmentFilter: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.domainName = domainName
+        self.eventTriggerConditions = eventTriggerConditions
+        self.eventTriggerLimits = eventTriggerLimits
+        self.eventTriggerName = eventTriggerName
+        self.objectTypeName = objectTypeName
+        self.segmentFilter = segmentFilter
+        self.tags = tags
+    }
+}
+
+extension CreateEventTriggerInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateEventTriggerInput(domainName: \(Swift.String(describing: domainName)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateEventTriggerOutput: Swift.Sendable {
+    /// The timestamp of when the event trigger was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the event trigger.
+    public var description: Swift.String?
+    /// A list of conditions that determine when an event should trigger the destination.
+    public var eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]?
+    /// Defines limits controlling whether an event triggers the destination, based on ingestion latency and the number of invocations per profile over specific time periods.
+    public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
+    /// The unique name of the event trigger.
+    public var eventTriggerName: Swift.String?
+    /// The timestamp of when the event trigger was most recently updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The unique name of the object type.
+    public var objectTypeName: Swift.String?
+    /// The destination is triggered only for profiles that meet the criteria of a segment definition.
+    public var segmentFilter: Swift.String?
+    /// An array of key-value pairs to apply to this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
+        eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
+        eventTriggerName: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        objectTypeName: Swift.String? = nil,
+        segmentFilter: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.eventTriggerConditions = eventTriggerConditions
+        self.eventTriggerLimits = eventTriggerLimits
+        self.eventTriggerName = eventTriggerName
+        self.lastUpdatedAt = lastUpdatedAt
+        self.objectTypeName = objectTypeName
+        self.segmentFilter = segmentFilter
+        self.tags = tags
+    }
+}
+
+extension CreateEventTriggerOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 extension CustomerProfilesClientTypes {
@@ -2493,8 +4478,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             appflowIntegration: CustomerProfilesClientTypes.AppflowIntegration? = nil
-        )
-        {
+        ) {
             self.appflowIntegration = appflowIntegration
         }
     }
@@ -2552,8 +4536,7 @@ public struct CreateIntegrationWorkflowInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workflowType: CustomerProfilesClientTypes.WorkflowType? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.integrationConfig = integrationConfig
         self.objectTypeName = objectTypeName
@@ -2574,81 +4557,14 @@ public struct CreateIntegrationWorkflowOutput: Swift.Sendable {
     public init(
         message: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
         self.workflowId = workflowId
     }
 }
 
-extension CustomerProfilesClientTypes {
-
-    @available(*, deprecated)
-    public enum Gender: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case female
-        case male
-        case unspecified
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [Gender] {
-            return [
-                .female,
-                .male,
-                .unspecified
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .female: return "FEMALE"
-            case .male: return "MALE"
-            case .unspecified: return "UNSPECIFIED"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension CustomerProfilesClientTypes {
-
-    @available(*, deprecated)
-    public enum PartyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case business
-        case individual
-        case other
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [PartyType] {
-            return [
-                .business,
-                .individual,
-                .other
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .business: return "BUSINESS"
-            case .individual: return "INDIVIDUAL"
-            case .other: return "OTHER"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
 public struct CreateProfileInput: Swift.Sendable {
-    /// An account number that you have given to the customer.
+    /// An account number that you have assigned to the customer.
     public var accountNumber: Swift.String?
     /// Any additional information relevant to the customer’s profile.
     public var additionalInformation: Swift.String?
@@ -2671,6 +4587,8 @@ public struct CreateProfileInput: Swift.Sendable {
     public var domainName: Swift.String?
     /// The customer’s email address, which has not been specified as a personal or business address.
     public var emailAddress: Swift.String?
+    /// Object that defines the preferred methods of engagement, per channel.
+    public var engagementPreferences: CustomerProfilesClientTypes.EngagementPreferences?
     /// The customer’s first name.
     public var firstName: Swift.String?
     /// The gender with which the customer identifies.
@@ -2697,6 +4615,8 @@ public struct CreateProfileInput: Swift.Sendable {
     public var personalEmailAddress: Swift.String?
     /// The customer’s phone number, which has not been specified as a mobile, home, or business number.
     public var phoneNumber: Swift.String?
+    /// The type of the profile.
+    public var profileType: CustomerProfilesClientTypes.ProfileType?
     /// The customer’s shipping address.
     public var shippingAddress: CustomerProfilesClientTypes.Address?
 
@@ -2712,6 +4632,7 @@ public struct CreateProfileInput: Swift.Sendable {
         businessPhoneNumber: Swift.String? = nil,
         domainName: Swift.String? = nil,
         emailAddress: Swift.String? = nil,
+        engagementPreferences: CustomerProfilesClientTypes.EngagementPreferences? = nil,
         firstName: Swift.String? = nil,
         gender: CustomerProfilesClientTypes.Gender? = nil,
         genderString: Swift.String? = nil,
@@ -2724,9 +4645,9 @@ public struct CreateProfileInput: Swift.Sendable {
         partyTypeString: Swift.String? = nil,
         personalEmailAddress: Swift.String? = nil,
         phoneNumber: Swift.String? = nil,
+        profileType: CustomerProfilesClientTypes.ProfileType? = nil,
         shippingAddress: CustomerProfilesClientTypes.Address? = nil
-    )
-    {
+    ) {
         self.accountNumber = accountNumber
         self.additionalInformation = additionalInformation
         self.address = address
@@ -2738,6 +4659,7 @@ public struct CreateProfileInput: Swift.Sendable {
         self.businessPhoneNumber = businessPhoneNumber
         self.domainName = domainName
         self.emailAddress = emailAddress
+        self.engagementPreferences = engagementPreferences
         self.firstName = firstName
         self.gender = gender
         self.genderString = genderString
@@ -2750,13 +4672,14 @@ public struct CreateProfileInput: Swift.Sendable {
         self.partyTypeString = partyTypeString
         self.personalEmailAddress = personalEmailAddress
         self.phoneNumber = phoneNumber
+        self.profileType = profileType
         self.shippingAddress = shippingAddress
     }
 }
 
 extension CreateProfileInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateProfileInput(domainName: \(Swift.String(describing: domainName)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", billingAddress: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", genderString: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", partyTypeString: \"CONTENT_REDACTED\", personalEmailAddress: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
+        "CreateProfileInput(domainName: \(Swift.String(describing: domainName)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", billingAddress: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", engagementPreferences: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", genderString: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", partyTypeString: \"CONTENT_REDACTED\", personalEmailAddress: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", profileType: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateProfileOutput: Swift.Sendable {
@@ -2766,300 +4689,1185 @@ public struct CreateProfileOutput: Swift.Sendable {
 
     public init(
         profileId: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileId = profileId
     }
 }
 
-public struct DeleteCalculatedAttributeDefinitionInput: Swift.Sendable {
-    /// The unique name of the calculated attribute.
-    /// This member is required.
-    public var calculatedAttributeName: Swift.String?
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
+extension CustomerProfilesClientTypes {
 
-    public init(
-        calculatedAttributeName: Swift.String? = nil,
-        domainName: Swift.String? = nil
-    )
-    {
-        self.calculatedAttributeName = calculatedAttributeName
-        self.domainName = domainName
+    public enum DiversityCapType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case percentage
+        case value
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DiversityCapType] {
+            return [
+                .percentage,
+                .value
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .percentage: return "PERCENTAGE"
+            case .value: return "VALUE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
-public struct DeleteCalculatedAttributeDefinitionOutput: Swift.Sendable {
+extension CustomerProfilesClientTypes {
 
-    public init() { }
-}
+    /// Defines a diversity constraint for a single item column, specifying a cap type and a target value or placeholder that controls how many recommended items may share the same column value.
+    public struct DiversityColumn: Swift.Sendable {
+        /// The type of diversity cap to apply. Valid values are PERCENTAGE (interpret Target as a percentage of returned items) and VALUE (interpret Target as an absolute count).
+        /// This member is required.
+        public var capType: CustomerProfilesClientTypes.DiversityCapType?
+        /// The name of the item catalog column on which to apply the diversity cap. The column must be defined in the recommender schema.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The diversity cap target. Either an integer literal (for example, "25") or a placeholder expression of the form $name whose value is supplied at inference time through GetProfileRecommendations.
+        /// This member is required.
+        public var target: Swift.String?
 
-public struct DeleteDomainInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-
-    public init(
-        domainName: Swift.String? = nil
-    )
-    {
-        self.domainName = domainName
+        public init(
+            capType: CustomerProfilesClientTypes.DiversityCapType? = nil,
+            name: Swift.String? = nil,
+            target: Swift.String? = nil
+        ) {
+            self.capType = capType
+            self.name = name
+            self.target = target
+        }
     }
 }
 
-public struct DeleteDomainOutput: Swift.Sendable {
-    /// A message that indicates the delete request is done.
-    /// This member is required.
-    public var message: Swift.String?
+extension CustomerProfilesClientTypes {
 
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.message = message
+    /// Configuration that controls diversity of recommendation results by capping the representation of specified item columns.
+    public struct DiversityConfig: Swift.Sendable {
+        /// A list of up to two diversity columns. Each column defines a cap on the number or percentage of recommended items that share the same value for that column.
+        public var diversityColumns: [CustomerProfilesClientTypes.DiversityColumn]?
+
+        public init(
+            diversityColumns: [CustomerProfilesClientTypes.DiversityColumn]? = nil
+        ) {
+            self.diversityColumns = diversityColumns
+        }
     }
 }
 
-public struct DeleteEventStreamInput: Swift.Sendable {
+extension CustomerProfilesClientTypes {
+
+    /// Configuration parameters for events in the personalization system.
+    public struct EventParameters: Swift.Sendable {
+        /// The type of event being tracked (e.g., 'click', 'purchase', 'view').
+        /// This member is required.
+        public var eventType: Swift.String?
+        /// The minimum value threshold that an event must meet to be considered valid.
+        public var eventValueThreshold: Swift.Double?
+        /// The weight of the event type. A higher weight means higher importance of the event type for the created solution.
+        public var eventWeight: Swift.Double?
+
+        public init(
+            eventType: Swift.String? = nil,
+            eventValueThreshold: Swift.Double? = nil,
+            eventWeight: Swift.Double? = nil
+        ) {
+            self.eventType = eventType
+            self.eventValueThreshold = eventValueThreshold
+            self.eventWeight = eventWeight
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Configuration settings that define how events are processed and tracked.
+    public struct EventsConfig: Swift.Sendable {
+        /// A list of event parameters configurations that specify how different event types should be handled.
+        /// This member is required.
+        public var eventParametersList: [CustomerProfilesClientTypes.EventParameters]?
+
+        public init(
+            eventParametersList: [CustomerProfilesClientTypes.EventParameters]? = nil
+        ) {
+            self.eventParametersList = eventParametersList
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Configuration settings for inference behavior of the recommender.
+    public struct InferenceConfig: Swift.Sendable {
+        /// The minimum provisioned transactions per second (TPS) that the recommender supports. The default value is 1. A high MinProvisionedTPS will increase your cost.
+        public var minProvisionedTPS: Swift.Int?
+
+        public init(
+            minProvisionedTPS: Swift.Int? = nil
+        ) {
+            self.minProvisionedTPS = minProvisionedTPS
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Configuration settings that define the behavior and parameters of a recommender.
+    public struct RecommenderConfig: Swift.Sendable {
+        /// Configuration for diversity-aware recommendations. When set, the recommender applies diversity constraints defined per item column to reduce over-concentration of similar items in the results.
+        public var diversityConfig: CustomerProfilesClientTypes.DiversityConfig?
+        /// Configuration settings for how the recommender processes and uses events.
+        public var eventsConfig: CustomerProfilesClientTypes.EventsConfig?
+        /// A map of dataset type to a list of column names to exclude from training. The _webAnalytics and _catalogItem keys are supported. The column names must be valid columns defined in the recommender schema. All columns in the schema except the listed columns will be used for training. The following columns are mandatory and cannot be excluded: Item.Id, EventTimestamp, and EventType for _webAnalytics; Id for _catalogItem. Mutually exclusive with IncludedColumns — both cannot be specified in the same request.
+        public var excludedColumns: [Swift.String: [Swift.String]]?
+        /// A map of dataset type to a list of column names to train on. The _webAnalytics and _catalogItem keys are supported. The column names must be a subset of the columns defined in the recommender schema. If not specified, all columns in the schema are used for training. The following columns are always included in training and do not need to be specified: Item.Id, EventTimestamp, and EventType for _webAnalytics; Id for _catalogItem. Mutually exclusive with ExcludedColumns — both cannot be specified in the same request.
+        public var includedColumns: [Swift.String: [Swift.String]]?
+        /// Configuration settings for how the recommender handles inference requests.
+        public var inferenceConfig: CustomerProfilesClientTypes.InferenceConfig?
+        /// How often the recommender should retrain its model with new data. If set to 0, automatic retraining will not be enabled.
+        public var trainingFrequency: Swift.Int?
+
+        public init(
+            diversityConfig: CustomerProfilesClientTypes.DiversityConfig? = nil,
+            eventsConfig: CustomerProfilesClientTypes.EventsConfig? = nil,
+            excludedColumns: [Swift.String: [Swift.String]]? = nil,
+            includedColumns: [Swift.String: [Swift.String]]? = nil,
+            inferenceConfig: CustomerProfilesClientTypes.InferenceConfig? = nil,
+            trainingFrequency: Swift.Int? = nil
+        ) {
+            self.diversityConfig = diversityConfig
+            self.eventsConfig = eventsConfig
+            self.excludedColumns = excludedColumns
+            self.includedColumns = includedColumns
+            self.inferenceConfig = inferenceConfig
+            self.trainingFrequency = trainingFrequency
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum RecommenderRecipeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case frequentlyPairedItems
+        case personalizedRanking
+        case popularItems
+        case recommendedForYou
+        case similarItems
+        case trendingNow
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommenderRecipeName] {
+            return [
+                .frequentlyPairedItems,
+                .personalizedRanking,
+                .popularItems,
+                .recommendedForYou,
+                .similarItems,
+                .trendingNow
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .frequentlyPairedItems: return "frequently-paired-items"
+            case .personalizedRanking: return "personalized-ranking"
+            case .popularItems: return "popular-items"
+            case .recommendedForYou: return "recommended-for-you"
+            case .similarItems: return "similar-items"
+            case .trendingNow: return "trending-now"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateRecommenderInput: Swift.Sendable {
+    /// The description of the domain object type.
+    public var description: Swift.String?
     /// The unique name of the domain.
     /// This member is required.
     public var domainName: Swift.String?
-    /// The name of the event stream
+    /// The recommender configuration.
+    public var recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig?
+    /// The name of the recommender.
     /// This member is required.
-    public var eventStreamName: Swift.String?
+    public var recommenderName: Swift.String?
+    /// The name of the recommeder recipe.
+    /// This member is required.
+    public var recommenderRecipeName: CustomerProfilesClientTypes.RecommenderRecipeName?
+    /// The name of the recommender schema to use for this recommender. If not specified, the default schema is used.
+    public var recommenderSchemaName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
 
     public init(
+        description: Swift.String? = nil,
         domainName: Swift.String? = nil,
-        eventStreamName: Swift.String? = nil
-    )
-    {
+        recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig? = nil,
+        recommenderName: Swift.String? = nil,
+        recommenderRecipeName: CustomerProfilesClientTypes.RecommenderRecipeName? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
         self.domainName = domainName
-        self.eventStreamName = eventStreamName
+        self.recommenderConfig = recommenderConfig
+        self.recommenderName = recommenderName
+        self.recommenderRecipeName = recommenderRecipeName
+        self.recommenderSchemaName = recommenderSchemaName
+        self.tags = tags
     }
 }
 
-public struct DeleteEventStreamOutput: Swift.Sendable {
-
-    public init() { }
-}
-
-public struct DeleteIntegrationInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// The URI of the S3 bucket or any other type of data source.
-    /// This member is required.
-    public var uri: Swift.String?
-
-    public init(
-        domainName: Swift.String? = nil,
-        uri: Swift.String? = nil
-    )
-    {
-        self.domainName = domainName
-        self.uri = uri
-    }
-}
-
-public struct DeleteIntegrationOutput: Swift.Sendable {
-    /// A message that indicates the delete request is done.
-    /// This member is required.
-    public var message: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.message = message
-    }
-}
-
-public struct DeleteProfileInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// The unique identifier of a customer profile.
-    /// This member is required.
-    public var profileId: Swift.String?
-
-    public init(
-        domainName: Swift.String? = nil,
-        profileId: Swift.String? = nil
-    )
-    {
-        self.domainName = domainName
-        self.profileId = profileId
-    }
-}
-
-public struct DeleteProfileOutput: Swift.Sendable {
-    /// A message that indicates the delete request is done.
-    public var message: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.message = message
-    }
-}
-
-public struct DeleteProfileKeyInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// A searchable identifier of a customer profile.
-    /// This member is required.
-    public var keyName: Swift.String?
-    /// The unique identifier of a customer profile.
-    /// This member is required.
-    public var profileId: Swift.String?
-    /// A list of key values.
-    /// This member is required.
-    public var values: [Swift.String]?
-
-    public init(
-        domainName: Swift.String? = nil,
-        keyName: Swift.String? = nil,
-        profileId: Swift.String? = nil,
-        values: [Swift.String]? = nil
-    )
-    {
-        self.domainName = domainName
-        self.keyName = keyName
-        self.profileId = profileId
-        self.values = values
-    }
-}
-
-public struct DeleteProfileKeyOutput: Swift.Sendable {
-    /// A message that indicates the delete request is done.
-    public var message: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.message = message
-    }
-}
-
-public struct DeleteProfileObjectInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// The name of the profile object type.
-    /// This member is required.
-    public var objectTypeName: Swift.String?
-    /// The unique identifier of a customer profile.
-    /// This member is required.
-    public var profileId: Swift.String?
-    /// The unique identifier of the profile object generated by the service.
-    /// This member is required.
-    public var profileObjectUniqueKey: Swift.String?
-
-    public init(
-        domainName: Swift.String? = nil,
-        objectTypeName: Swift.String? = nil,
-        profileId: Swift.String? = nil,
-        profileObjectUniqueKey: Swift.String? = nil
-    )
-    {
-        self.domainName = domainName
-        self.objectTypeName = objectTypeName
-        self.profileId = profileId
-        self.profileObjectUniqueKey = profileObjectUniqueKey
-    }
-}
-
-public struct DeleteProfileObjectOutput: Swift.Sendable {
-    /// A message that indicates the delete request is done.
-    public var message: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.message = message
-    }
-}
-
-public struct DeleteProfileObjectTypeInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// The name of the profile object type.
-    /// This member is required.
-    public var objectTypeName: Swift.String?
-
-    public init(
-        domainName: Swift.String? = nil,
-        objectTypeName: Swift.String? = nil
-    )
-    {
-        self.domainName = domainName
-        self.objectTypeName = objectTypeName
-    }
-}
-
-public struct DeleteProfileObjectTypeOutput: Swift.Sendable {
-    /// A message that indicates the delete request is done.
-    /// This member is required.
-    public var message: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.message = message
-    }
-}
-
-public struct DeleteWorkflowInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// Unique identifier for the workflow.
-    /// This member is required.
-    public var workflowId: Swift.String?
-
-    public init(
-        domainName: Swift.String? = nil,
-        workflowId: Swift.String? = nil
-    )
-    {
-        self.domainName = domainName
-        self.workflowId = workflowId
-    }
-}
-
-public struct DeleteWorkflowOutput: Swift.Sendable {
-
-    public init() { }
-}
-
-public struct DetectProfileObjectTypeInput: Swift.Sendable {
-    /// The unique name of the domain.
-    /// This member is required.
-    public var domainName: Swift.String?
-    /// A string that is serialized from a JSON object.
-    /// This member is required.
-    public var objects: [Swift.String]?
-
-    public init(
-        domainName: Swift.String? = nil,
-        objects: [Swift.String]? = nil
-    )
-    {
-        self.domainName = domainName
-        self.objects = objects
-    }
-}
-
-extension DetectProfileObjectTypeInput: Swift.CustomDebugStringConvertible {
+extension CreateRecommenderInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DetectProfileObjectTypeInput(domainName: \(Swift.String(describing: domainName)), objects: \"CONTENT_REDACTED\")"}
+        "CreateRecommenderInput(domainName: \(Swift.String(describing: domainName)), recommenderConfig: \(Swift.String(describing: recommenderConfig)), recommenderName: \(Swift.String(describing: recommenderName)), recommenderRecipeName: \(Swift.String(describing: recommenderRecipeName)), recommenderSchemaName: \(Swift.String(describing: recommenderSchemaName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateRecommenderOutput: Swift.Sendable {
+    /// The ARN of the recommender
+    /// This member is required.
+    public var recommenderArn: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        recommenderArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.recommenderArn = recommenderArn
+        self.tags = tags
+    }
+}
+
+public struct CreateRecommenderFilterInput: Swift.Sendable {
+    /// A description of the recommender filter.
+    public var description: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The filter expression that defines which items to include or exclude from recommendations.
+    /// This member is required.
+    public var recommenderFilterExpression: Swift.String?
+    /// The name of the recommender filter. The name must be unique within the domain.
+    /// This member is required.
+    public var recommenderFilterName: Swift.String?
+    /// The name of the recommender schema to use for this recommender filter. If not specified, the default schema is used.
+    public var recommenderSchemaName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        recommenderFilterExpression: Swift.String? = nil,
+        recommenderFilterName: Swift.String? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.domainName = domainName
+        self.recommenderFilterExpression = recommenderFilterExpression
+        self.recommenderFilterName = recommenderFilterName
+        self.recommenderSchemaName = recommenderSchemaName
+        self.tags = tags
+    }
+}
+
+extension CreateRecommenderFilterInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateRecommenderFilterInput(domainName: \(Swift.String(describing: domainName)), recommenderFilterName: \(Swift.String(describing: recommenderFilterName)), recommenderSchemaName: \(Swift.String(describing: recommenderSchemaName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", recommenderFilterExpression: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateRecommenderFilterOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the recommender filter.
+    /// This member is required.
+    public var recommenderFilterArn: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        recommenderFilterArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.recommenderFilterArn = recommenderFilterArn
+        self.tags = tags
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum FeatureType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case categorical
+        case textual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeatureType] {
+            return [
+                .categorical,
+                .textual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .categorical: return "CATEGORICAL"
+            case .textual: return "TEXTUAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines a column in a recommender schema, including the target field name and optional feature and content type settings for training.
+    public struct RecommenderSchemaField: Swift.Sendable {
+        /// The data type of the column value. Valid values are String and Number. The default value is String.
+        public var contentType: CustomerProfilesClientTypes.ContentType?
+        /// How the column is treated for model training. Valid values are CATEGORICAL and TEXTUAL.
+        public var featureType: CustomerProfilesClientTypes.FeatureType?
+        /// The name of the target field in the dataset, such as Location.City or Attributes.MealTime.
+        /// This member is required.
+        public var targetFieldName: Swift.String?
+
+        public init(
+            contentType: CustomerProfilesClientTypes.ContentType? = nil,
+            featureType: CustomerProfilesClientTypes.FeatureType? = nil,
+            targetFieldName: Swift.String? = nil
+        ) {
+            self.contentType = contentType
+            self.featureType = featureType
+            self.targetFieldName = targetFieldName
+        }
+    }
+}
+
+public struct CreateRecommenderSchemaInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A map of dataset type to column definitions that specifies which data columns to include in the schema. The _webAnalytics and _catalogItem keys are supported.
+    /// This member is required.
+    public var fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]?
+    /// The name of the recommender schema. The name must be unique within the domain.
+    /// This member is required.
+    public var recommenderSchemaName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.fields = fields
+        self.recommenderSchemaName = recommenderSchemaName
+        self.tags = tags
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum RecommenderSchemaStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommenderSchemaStatus] {
+            return [
+                .active,
+                .deleting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .deleting: return "DELETING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateRecommenderSchemaOutput: Swift.Sendable {
+    /// The timestamp of when the recommender schema was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// A map of dataset type to column definitions included in the schema.
+    /// This member is required.
+    public var fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]?
+    /// The Amazon Resource Name (ARN) of the recommender schema.
+    /// This member is required.
+    public var recommenderSchemaArn: Swift.String?
+    /// The name of the recommender schema.
+    /// This member is required.
+    public var recommenderSchemaName: Swift.String?
+    /// The status of the recommender schema.
+    /// This member is required.
+    public var status: CustomerProfilesClientTypes.RecommenderSchemaStatus?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]? = nil,
+        recommenderSchemaArn: Swift.String? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        status: CustomerProfilesClientTypes.RecommenderSchemaStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.fields = fields
+        self.recommenderSchemaArn = recommenderSchemaArn
+        self.recommenderSchemaName = recommenderSchemaName
+        self.status = status
+        self.tags = tags
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that segments on various Customer profile's fields that are larger than normal.
+    public struct ExtraLengthValueProfileDimension: Swift.Sendable {
+        /// The action to segment with.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.StringDimensionType?
+        /// The values to apply the DimensionType on. To reference a calculated attribute or profile attribute as a dynamic value, use handlebar notation: {{_profile.ProfileAttributeName}} or {{_calculated_attribute.CalculatedAttributeName}}.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            dimensionType: CustomerProfilesClientTypes.StringDimensionType? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.dimensionType = dimensionType
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum DateDimensionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case after
+        case before
+        case between
+        case notBetween
+        case on
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DateDimensionType] {
+            return [
+                .after,
+                .before,
+                .between,
+                .notBetween,
+                .on
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .after: return "AFTER"
+            case .before: return "BEFORE"
+            case .between: return "BETWEEN"
+            case .notBetween: return "NOT_BETWEEN"
+            case .on: return "ON"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that segments on various Customer Profile's date fields.
+    public struct DateDimension: Swift.Sendable {
+        /// The action to segment with.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.DateDimensionType?
+        /// The values to apply the DimensionType on. To reference a calculated attribute or profile attribute as a dynamic value, use handlebar notation: {{_profile.ProfileAttributeName}} or {{_calculated_attribute.CalculatedAttributeName}}.
+        /// This member is required.
+        public var values: [Swift.String]?
+
+        public init(
+            dimensionType: CustomerProfilesClientTypes.DateDimensionType? = nil,
+            values: [Swift.String]? = nil
+        ) {
+            self.dimensionType = dimensionType
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ProfileTypeDimensionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exclusive
+        case inclusive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProfileTypeDimensionType] {
+            return [
+                .exclusive,
+                .inclusive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exclusive: return "EXCLUSIVE"
+            case .inclusive: return "INCLUSIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object to hold the dimension of a profile type field to segment on.
+    public struct ProfileTypeDimension: Swift.Sendable {
+        /// The action to segment on.
+        /// This member is required.
+        public var dimensionType: CustomerProfilesClientTypes.ProfileTypeDimensionType?
+        /// The values to apply the DimensionType on.
+        /// This member is required.
+        public var values: [CustomerProfilesClientTypes.ProfileType]?
+
+        public init(
+            dimensionType: CustomerProfilesClientTypes.ProfileTypeDimensionType? = nil,
+            values: [CustomerProfilesClientTypes.ProfileType]? = nil
+        ) {
+            self.dimensionType = dimensionType
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileTypeDimension: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ProfileTypeDimension(dimensionType: \(Swift.String(describing: dimensionType)), values: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The object used to segment on attributes within the customer profile.
+    public struct ProfileAttributes: Swift.Sendable {
+        /// A field to describe values to segment on within account number.
+        public var accountNumber: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within additional information.
+        public var additionalInformation: CustomerProfilesClientTypes.ExtraLengthValueProfileDimension?
+        /// A field to describe values to segment on within address.
+        public var address: CustomerProfilesClientTypes.AddressDimension?
+        /// A field to describe values to segment on within attributes.
+        public var attributes: [Swift.String: CustomerProfilesClientTypes.AttributeDimension]?
+        /// A field to describe values to segment on within billing address.
+        public var billingAddress: CustomerProfilesClientTypes.AddressDimension?
+        /// A field to describe values to segment on within birthDate.
+        public var birthDate: CustomerProfilesClientTypes.DateDimension?
+        /// A field to describe values to segment on within business email address.
+        public var businessEmailAddress: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within business name.
+        public var businessName: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within business phone number.
+        public var businessPhoneNumber: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within email address.
+        public var emailAddress: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within first name.
+        public var firstName: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within genderString.
+        public var genderString: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within home phone number.
+        public var homePhoneNumber: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within last name.
+        public var lastName: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within mailing address.
+        public var mailingAddress: CustomerProfilesClientTypes.AddressDimension?
+        /// A field to describe values to segment on within middle name.
+        public var middleName: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within mobile phone number.
+        public var mobilePhoneNumber: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within partyTypeString.
+        public var partyTypeString: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within personal email address.
+        public var personalEmailAddress: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within phone number.
+        public var phoneNumber: CustomerProfilesClientTypes.ProfileDimension?
+        /// A field to describe values to segment on within profile type.
+        public var profileType: CustomerProfilesClientTypes.ProfileTypeDimension?
+        /// A field to describe values to segment on within shipping address.
+        public var shippingAddress: CustomerProfilesClientTypes.AddressDimension?
+
+        public init(
+            accountNumber: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            additionalInformation: CustomerProfilesClientTypes.ExtraLengthValueProfileDimension? = nil,
+            address: CustomerProfilesClientTypes.AddressDimension? = nil,
+            attributes: [Swift.String: CustomerProfilesClientTypes.AttributeDimension]? = nil,
+            billingAddress: CustomerProfilesClientTypes.AddressDimension? = nil,
+            birthDate: CustomerProfilesClientTypes.DateDimension? = nil,
+            businessEmailAddress: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            businessName: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            businessPhoneNumber: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            emailAddress: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            firstName: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            genderString: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            homePhoneNumber: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            lastName: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            mailingAddress: CustomerProfilesClientTypes.AddressDimension? = nil,
+            middleName: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            mobilePhoneNumber: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            partyTypeString: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            personalEmailAddress: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            phoneNumber: CustomerProfilesClientTypes.ProfileDimension? = nil,
+            profileType: CustomerProfilesClientTypes.ProfileTypeDimension? = nil,
+            shippingAddress: CustomerProfilesClientTypes.AddressDimension? = nil
+        ) {
+            self.accountNumber = accountNumber
+            self.additionalInformation = additionalInformation
+            self.address = address
+            self.attributes = attributes
+            self.billingAddress = billingAddress
+            self.birthDate = birthDate
+            self.businessEmailAddress = businessEmailAddress
+            self.businessName = businessName
+            self.businessPhoneNumber = businessPhoneNumber
+            self.emailAddress = emailAddress
+            self.firstName = firstName
+            self.genderString = genderString
+            self.homePhoneNumber = homePhoneNumber
+            self.lastName = lastName
+            self.mailingAddress = mailingAddress
+            self.middleName = middleName
+            self.mobilePhoneNumber = mobilePhoneNumber
+            self.partyTypeString = partyTypeString
+            self.personalEmailAddress = personalEmailAddress
+            self.phoneNumber = phoneNumber
+            self.profileType = profileType
+            self.shippingAddress = shippingAddress
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileAttributes: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that holds what profile and calculated attributes to segment on.
+    public enum Dimension: Swift.Sendable {
+        /// Object that holds the profile attributes to segment on.
+        case profileattributes(CustomerProfilesClientTypes.ProfileAttributes)
+        /// Object that holds the calculated attributes to segment on.
+        case calculatedattributes([Swift.String: CustomerProfilesClientTypes.CalculatedAttributeDimension])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The source segments to build off of.
+    public struct SourceSegment: Swift.Sendable {
+        /// The unique name of the segment definition.
+        public var segmentDefinitionName: Swift.String?
+
+        public init(
+            segmentDefinitionName: Swift.String? = nil
+        ) {
+            self.segmentDefinitionName = segmentDefinitionName
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum IncludeOptions: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case any
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IncludeOptions] {
+            return [
+                .all,
+                .any,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .any: return "ANY"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains dimensions that determine what to segment on.
+    public struct Group: Swift.Sendable {
+        /// Defines the attributes to segment on.
+        public var dimensions: [CustomerProfilesClientTypes.Dimension]?
+        /// Defines the starting source of data.
+        public var sourceSegments: [CustomerProfilesClientTypes.SourceSegment]?
+        /// Defines how to interact with the source data.
+        public var sourceType: CustomerProfilesClientTypes.IncludeOptions?
+        /// Defines how to interact with the profiles found in the current filtering.
+        public var type: CustomerProfilesClientTypes.IncludeOptions?
+
+        public init(
+            dimensions: [CustomerProfilesClientTypes.Dimension]? = nil,
+            sourceSegments: [CustomerProfilesClientTypes.SourceSegment]? = nil,
+            sourceType: CustomerProfilesClientTypes.IncludeOptions? = .all,
+            type: CustomerProfilesClientTypes.IncludeOptions? = .all
+        ) {
+            self.dimensions = dimensions
+            self.sourceSegments = sourceSegments
+            self.sourceType = sourceType
+            self.type = type
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains all groups of the segment definition.
+    public struct SegmentGroup: Swift.Sendable {
+        /// Holds the list of groups within the segment definition.
+        public var groups: [CustomerProfilesClientTypes.Group]?
+        /// Defines whether to include or exclude the profiles that fit the segment criteria.
+        public var include: CustomerProfilesClientTypes.IncludeOptions?
+
+        public init(
+            groups: [CustomerProfilesClientTypes.Group]? = nil,
+            include: CustomerProfilesClientTypes.IncludeOptions? = .all
+        ) {
+            self.groups = groups
+            self.include = include
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentGroup: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SegmentSortDataType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case date
+        case number
+        case string
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SegmentSortDataType] {
+            return [
+                .date,
+                .number,
+                .string
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .date: return "DATE"
+            case .number: return "NUMBER"
+            case .string: return "STRING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SegmentSortOrder: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case asc
+        case desc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SegmentSortOrder] {
+            return [
+                .asc,
+                .desc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .asc: return "ASC"
+            case .desc: return "DESC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SortAttributeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case calculated
+        case profile
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SortAttributeType] {
+            return [
+                .calculated,
+                .profile
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .calculated: return "CALCULATED"
+            case .profile: return "PROFILE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines the characteristics and rules for sorting by a specific attribute.
+    public struct SortAttribute: Swift.Sendable {
+        /// The data type of the sort attribute (e.g., string, number, date).
+        public var dataType: CustomerProfilesClientTypes.SegmentSortDataType?
+        /// The name of the attribute to sort by.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The sort order for the attribute (ascending or descending).
+        /// This member is required.
+        public var order: CustomerProfilesClientTypes.SegmentSortOrder?
+        /// The type of attribute (e.g., profile, calculated).
+        public var type: CustomerProfilesClientTypes.SortAttributeType?
+
+        public init(
+            dataType: CustomerProfilesClientTypes.SegmentSortDataType? = nil,
+            name: Swift.String? = nil,
+            order: CustomerProfilesClientTypes.SegmentSortOrder? = nil,
+            type: CustomerProfilesClientTypes.SortAttributeType? = .profile
+        ) {
+            self.dataType = dataType
+            self.name = name
+            self.order = order
+            self.type = type
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines how segments should be sorted and ordered in the results.
+    public struct SegmentSort: Swift.Sendable {
+        /// A list of attributes used to sort the segments and their ordering preferences.
+        /// This member is required.
+        public var attributes: [CustomerProfilesClientTypes.SortAttribute]?
+
+        public init(
+            attributes: [CustomerProfilesClientTypes.SortAttribute]? = nil
+        ) {
+            self.attributes = attributes
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentSort: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+public struct CreateSegmentDefinitionInput: Swift.Sendable {
+    /// The description of the segment definition.
+    public var description: Swift.String?
+    /// The display name of the segment definition.
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+    /// Specifies the base segments and dimensions for a segment definition along with their respective relationship.
+    public var segmentGroups: CustomerProfilesClientTypes.SegmentGroup?
+    /// The segment sort.
+    public var segmentSort: CustomerProfilesClientTypes.SegmentSort?
+    /// The segment SQL query.
+    public var segmentSqlQuery: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil,
+        segmentGroups: CustomerProfilesClientTypes.SegmentGroup? = nil,
+        segmentSort: CustomerProfilesClientTypes.SegmentSort? = nil,
+        segmentSqlQuery: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.domainName = domainName
+        self.segmentDefinitionName = segmentDefinitionName
+        self.segmentGroups = segmentGroups
+        self.segmentSort = segmentSort
+        self.segmentSqlQuery = segmentSqlQuery
+        self.tags = tags
+    }
+}
+
+extension CreateSegmentDefinitionInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSegmentDefinitionInput(displayName: \(Swift.String(describing: displayName)), domainName: \(Swift.String(describing: domainName)), segmentDefinitionName: \(Swift.String(describing: segmentDefinitionName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", segmentGroups: \"CONTENT_REDACTED\", segmentSort: \"CONTENT_REDACTED\", segmentSqlQuery: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateSegmentDefinitionOutput: Swift.Sendable {
+    /// The timestamp of when the segment definition was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the segment definition.
+    public var description: Swift.String?
+    /// The display name of the segment definition.
+    public var displayName: Swift.String?
+    /// The arn of the segment definition.
+    public var segmentDefinitionArn: Swift.String?
+    /// The name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        segmentDefinitionArn: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.displayName = displayName
+        self.segmentDefinitionArn = segmentDefinitionArn
+        self.segmentDefinitionName = segmentDefinitionName
+        self.tags = tags
+    }
+}
+
+extension CreateSegmentDefinitionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSegmentDefinitionOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), segmentDefinitionArn: \(Swift.String(describing: segmentDefinitionArn)), segmentDefinitionName: \(Swift.String(describing: segmentDefinitionName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains all groups of the segment definition.
+    public struct SegmentGroupStructure: Swift.Sendable {
+        /// Holds the list of groups within the segment definition.
+        public var groups: [CustomerProfilesClientTypes.Group]?
+        /// Define whether to include or exclude the profiles that fit the segment criteria.
+        public var include: CustomerProfilesClientTypes.IncludeOptions?
+
+        public init(
+            groups: [CustomerProfilesClientTypes.Group]? = nil,
+            include: CustomerProfilesClientTypes.IncludeOptions? = nil
+        ) {
+            self.groups = groups
+            self.include = include
+        }
+    }
+}
+
+public struct CreateSegmentEstimateInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The segment query for calculating a segment estimate.
+    public var segmentQuery: CustomerProfilesClientTypes.SegmentGroupStructure?
+    /// The segment SQL query.
+    public var segmentSqlQuery: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        segmentQuery: CustomerProfilesClientTypes.SegmentGroupStructure? = nil,
+        segmentSqlQuery: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.segmentQuery = segmentQuery
+        self.segmentSqlQuery = segmentSqlQuery
+    }
+}
+
+extension CreateSegmentEstimateInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSegmentEstimateInput(domainName: \(Swift.String(describing: domainName)), segmentQuery: \(Swift.String(describing: segmentQuery)), segmentSqlQuery: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateSegmentEstimateOutput: Swift.Sendable {
+    /// The unique name of the domain.
+    public var domainName: Swift.String?
+    /// A unique identifier for the resource. The value can be passed to GetSegmentEstimate to retrieve the result of segment estimate status.
+    public var estimateId: Swift.String?
+    /// The status code for the response.
+    public var statusCode: Swift.Int
+
+    public init(
+        domainName: Swift.String? = nil,
+        estimateId: Swift.String? = nil,
+        statusCode: Swift.Int = 0
+    ) {
+        self.domainName = domainName
+        self.estimateId = estimateId
+        self.statusCode = statusCode
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum DataFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case csv
+        case jsonl
+        case orc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DataFormat] {
+            return [
+                .csv,
+                .jsonl,
+                .orc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .csv: return "CSV"
+            case .jsonl: return "JSONL"
+            case .orc: return "ORC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateSegmentSnapshotInput: Swift.Sendable {
+    /// The format in which the segment will be exported.
+    /// This member is required.
+    public var dataFormat: CustomerProfilesClientTypes.DataFormat?
+    /// The destination to which the segment will be exported. This field must be provided if the request is not submitted from the Connect Customer Admin Website.
+    public var destinationUri: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the exported segment.
+    public var encryptionKey: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that allows Customer Profiles service principal to assume the role for conducting KMS and S3 operations.
+    public var roleArn: Swift.String?
+    /// The name of the segment definition used in this snapshot request.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        dataFormat: CustomerProfilesClientTypes.DataFormat? = nil,
+        destinationUri: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        encryptionKey: Swift.String? = nil,
+        roleArn: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.dataFormat = dataFormat
+        self.destinationUri = destinationUri
+        self.domainName = domainName
+        self.encryptionKey = encryptionKey
+        self.roleArn = roleArn
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+public struct CreateSegmentSnapshotOutput: Swift.Sendable {
+    /// The unique identifier of the segment snapshot.
+    /// This member is required.
+    public var snapshotId: Swift.String?
+
+    public init(
+        snapshotId: Swift.String? = nil
+    ) {
+        self.snapshotId = snapshotId
+    }
 }
 
 extension CustomerProfilesClientTypes {
@@ -3108,15 +5916,14 @@ extension CustomerProfilesClientTypes {
         public var contentType: CustomerProfilesClientTypes.FieldContentType?
         /// A field of a ProfileObject. For example: _source.FirstName, where “_source” is a ProfileObjectType of a Zendesk user and “FirstName” is a field in that ObjectType.
         public var source: Swift.String?
-        /// The location of the data in the standard ProfileObject model. For example: _profile.Address.PostalCode.
+        /// The location of the data in the standard ProfileObject model. For example: _profile.Address.PostalCode. Do not include sensitive or personally identifiable information (PII) in the target field name.
         public var target: Swift.String?
 
         public init(
             contentType: CustomerProfilesClientTypes.FieldContentType? = nil,
             source: Swift.String? = nil,
             target: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.source = source
             self.target = target
@@ -3124,29 +5931,584 @@ extension CustomerProfilesClientTypes {
     }
 }
 
+public struct CreateUploadJobInput: Swift.Sendable {
+    /// The expiry duration for the profiles ingested with the job. If not provided, the system default of 2 weeks is used.
+    public var dataExpiry: Swift.Int?
+    /// The unique name of the upload job. Could be a file name to identify the upload job.
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// The unique name of the domain. Domain should be exists for the upload job to be created.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The mapping between CSV Columns and Profile Object attributes. A map of the name and ObjectType field.
+    /// This member is required.
+    public var fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]?
+    /// The unique key columns for de-duping the profiles used to map data to the profile.
+    /// This member is required.
+    public var uniqueKey: Swift.String?
+
+    public init(
+        dataExpiry: Swift.Int? = nil,
+        displayName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]? = nil,
+        uniqueKey: Swift.String? = nil
+    ) {
+        self.dataExpiry = dataExpiry
+        self.displayName = displayName
+        self.domainName = domainName
+        self.fields = fields
+        self.uniqueKey = uniqueKey
+    }
+}
+
+extension CreateUploadJobInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateUploadJobInput(dataExpiry: \(Swift.String(describing: dataExpiry)), displayName: \(Swift.String(describing: displayName)), domainName: \(Swift.String(describing: domainName)), uniqueKey: \(Swift.String(describing: uniqueKey)), fields: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateUploadJobOutput: Swift.Sendable {
+    /// The unique identifier for the created upload job.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        jobId: Swift.String? = nil
+    ) {
+        self.jobId = jobId
+    }
+}
+
+public struct DeleteCalculatedAttributeDefinitionInput: Swift.Sendable {
+    /// The unique name of the calculated attribute.
+    /// This member is required.
+    public var calculatedAttributeName: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        calculatedAttributeName: Swift.String? = nil,
+        domainName: Swift.String? = nil
+    ) {
+        self.calculatedAttributeName = calculatedAttributeName
+        self.domainName = domainName
+    }
+}
+
+public struct DeleteCalculatedAttributeDefinitionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteDomainInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+    }
+}
+
+public struct DeleteDomainOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    /// This member is required.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteDomainLayoutInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the layout.
+    /// This member is required.
+    public var layoutDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.layoutDefinitionName = layoutDefinitionName
+    }
+}
+
+public struct DeleteDomainLayoutOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    /// This member is required.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteDomainObjectTypeInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the domain object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.objectTypeName = objectTypeName
+    }
+}
+
+public struct DeleteDomainObjectTypeOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteEventStreamInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the event stream
+    /// This member is required.
+    public var eventStreamName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        eventStreamName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.eventStreamName = eventStreamName
+    }
+}
+
+public struct DeleteEventStreamOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteEventTriggerInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the event trigger.
+    /// This member is required.
+    public var eventTriggerName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        eventTriggerName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.eventTriggerName = eventTriggerName
+    }
+}
+
+public struct DeleteEventTriggerOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    /// This member is required.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteIntegrationInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The URI of the S3 bucket or any other type of data source.
+    /// This member is required.
+    public var uri: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        uri: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.uri = uri
+    }
+}
+
+public struct DeleteIntegrationOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    /// This member is required.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteProfileInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of a customer profile.
+    /// This member is required.
+    public var profileId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        profileId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.profileId = profileId
+    }
+}
+
+public struct DeleteProfileOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteProfileKeyInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A searchable identifier of a customer profile.
+    /// This member is required.
+    public var keyName: Swift.String?
+    /// The unique identifier of a customer profile.
+    /// This member is required.
+    public var profileId: Swift.String?
+    /// A list of key values.
+    /// This member is required.
+    public var values: [Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        keyName: Swift.String? = nil,
+        profileId: Swift.String? = nil,
+        values: [Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.keyName = keyName
+        self.profileId = profileId
+        self.values = values
+    }
+}
+
+public struct DeleteProfileKeyOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteProfileObjectInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the profile object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+    /// The unique identifier of a customer profile.
+    /// This member is required.
+    public var profileId: Swift.String?
+    /// The unique identifier of the profile object generated by the service.
+    /// This member is required.
+    public var profileObjectUniqueKey: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil,
+        profileId: Swift.String? = nil,
+        profileObjectUniqueKey: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.objectTypeName = objectTypeName
+        self.profileId = profileId
+        self.profileObjectUniqueKey = profileObjectUniqueKey
+    }
+}
+
+public struct DeleteProfileObjectOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteProfileObjectTypeInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the profile object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.objectTypeName = objectTypeName
+    }
+}
+
+public struct DeleteProfileObjectTypeOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    /// This member is required.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteRecommenderInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The recommender name.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderName = recommenderName
+    }
+}
+
+public struct DeleteRecommenderOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteRecommenderFilterInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender filter to delete.
+    /// This member is required.
+    public var recommenderFilterName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderFilterName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderFilterName = recommenderFilterName
+    }
+}
+
+public struct DeleteRecommenderFilterOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    /// This member is required.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteRecommenderSchemaInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender schema to delete.
+    /// This member is required.
+    public var recommenderSchemaName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderSchemaName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderSchemaName = recommenderSchemaName
+    }
+}
+
+public struct DeleteRecommenderSchemaOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteSegmentDefinitionInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+public struct DeleteSegmentDefinitionOutput: Swift.Sendable {
+    /// A message that indicates the delete request is done.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteSegmentSubscriptionInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+public struct DeleteSegmentSubscriptionOutput: Swift.Sendable {
+    /// A confirmation message indicating the subscription was deleted successfully.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
+    }
+}
+
+public struct DeleteWorkflowInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// Unique identifier for the workflow.
+    /// This member is required.
+    public var workflowId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        workflowId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.workflowId = workflowId
+    }
+}
+
+public struct DeleteWorkflowOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DetectProfileObjectTypeInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A string that is serialized from a JSON object.
+    /// This member is required.
+    public var objects: [Swift.String]?
+
+    public init(
+        domainName: Swift.String? = nil,
+        objects: [Swift.String]? = nil
+    ) {
+        self.domainName = domainName
+        self.objects = objects
+    }
+}
+
+extension DetectProfileObjectTypeInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DetectProfileObjectTypeInput(domainName: \(Swift.String(describing: domainName)), objects: \"CONTENT_REDACTED\")"}
+}
+
 extension CustomerProfilesClientTypes {
 
     public enum StandardIdentifier: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case airBooking
+        case airPreference
+        case airSegment
         case asset
         case `case`
+        case communicationRecord
+        case device
+        case hotelPreference
+        case hotelReservation
+        case hotelStayRevenue
         case lookupOnly
+        case loyalty
+        case loyaltyPromotion
+        case loyaltyTransaction
         case newOnly
         case order
         case profile
         case secondary
         case unique
+        case webAnalytics
         case sdkUnknown(Swift.String)
 
         public static var allCases: [StandardIdentifier] {
             return [
+                .airBooking,
+                .airPreference,
+                .airSegment,
                 .asset,
                 .case,
+                .communicationRecord,
+                .device,
+                .hotelPreference,
+                .hotelReservation,
+                .hotelStayRevenue,
                 .lookupOnly,
+                .loyalty,
+                .loyaltyPromotion,
+                .loyaltyTransaction,
                 .newOnly,
                 .order,
                 .profile,
                 .secondary,
-                .unique
+                .unique,
+                .webAnalytics
             ]
         }
 
@@ -3157,14 +6519,26 @@ extension CustomerProfilesClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .airBooking: return "AIR_BOOKING"
+            case .airPreference: return "AIR_PREFERENCE"
+            case .airSegment: return "AIR_SEGMENT"
             case .asset: return "ASSET"
             case .case: return "CASE"
+            case .communicationRecord: return "COMMUNICATION_RECORD"
+            case .device: return "DEVICE"
+            case .hotelPreference: return "HOTEL_PREFERENCE"
+            case .hotelReservation: return "HOTEL_RESERVATION"
+            case .hotelStayRevenue: return "HOTEL_STAY_REVENUE"
             case .lookupOnly: return "LOOKUP_ONLY"
+            case .loyalty: return "LOYALTY"
+            case .loyaltyPromotion: return "LOYALTY_PROMOTION"
+            case .loyaltyTransaction: return "LOYALTY_TRANSACTION"
             case .newOnly: return "NEW_ONLY"
             case .order: return "ORDER"
             case .profile: return "PROFILE"
             case .secondary: return "SECONDARY"
             case .unique: return "UNIQUE"
+            case .webAnalytics: return "WEB_ANALYTICS"
             case let .sdkUnknown(s): return s
             }
         }
@@ -3183,8 +6557,7 @@ extension CustomerProfilesClientTypes {
         public init(
             fieldNames: [Swift.String]? = nil,
             standardIdentifiers: [CustomerProfilesClientTypes.StandardIdentifier]? = nil
-        )
-        {
+        ) {
             self.fieldNames = fieldNames
             self.standardIdentifiers = standardIdentifiers
         }
@@ -3206,8 +6579,7 @@ extension CustomerProfilesClientTypes {
             fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]? = nil,
             keys: [Swift.String: [CustomerProfilesClientTypes.ObjectTypeKey]]? = nil,
             sourceLastUpdatedTimestampFormat: Swift.String? = nil
-        )
-        {
+        ) {
             self.fields = fields
             self.keys = keys
             self.sourceLastUpdatedTimestampFormat = sourceLastUpdatedTimestampFormat
@@ -3226,9 +6598,31 @@ public struct DetectProfileObjectTypeOutput: Swift.Sendable {
 
     public init(
         detectedProfileObjectTypes: [CustomerProfilesClientTypes.DetectedProfileObjectType]? = nil
-    )
-    {
+    ) {
         self.detectedProfileObjectTypes = detectedProfileObjectTypes
+    }
+}
+
+public struct DisassociateStreamForSegmentsInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+    }
+}
+
+public struct DisassociateStreamForSegmentsOutput: Swift.Sendable {
+    /// A confirmation message indicating the stream was disassociated successfully.
+    public var message: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.message = message
     }
 }
 
@@ -3250,8 +6644,7 @@ public struct GetAutoMergingPreviewInput: Swift.Sendable {
         consolidation: CustomerProfilesClientTypes.Consolidation? = nil,
         domainName: Swift.String? = nil,
         minAllowedConfidenceScoreForMerging: Swift.Double? = nil
-    )
-    {
+    ) {
         self.conflictResolution = conflictResolution
         self.consolidation = consolidation
         self.domainName = domainName
@@ -3275,8 +6668,7 @@ public struct GetAutoMergingPreviewOutput: Swift.Sendable {
         numberOfMatchesInSample: Swift.Int = 0,
         numberOfProfilesInSample: Swift.Int = 0,
         numberOfProfilesWillBeMerged: Swift.Int = 0
-    )
-    {
+    ) {
         self.domainName = domainName
         self.numberOfMatchesInSample = numberOfMatchesInSample
         self.numberOfProfilesInSample = numberOfProfilesInSample
@@ -3295,8 +6687,7 @@ public struct GetCalculatedAttributeDefinitionInput: Swift.Sendable {
     public init(
         calculatedAttributeName: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatedAttributeName = calculatedAttributeName
         self.domainName = domainName
     }
@@ -3315,12 +6706,20 @@ public struct GetCalculatedAttributeDefinitionOutput: Swift.Sendable {
     public var description: Swift.String?
     /// The display name of the calculated attribute.
     public var displayName: Swift.String?
+    /// The filter assigned to this calculated attribute definition.
+    public var filter: CustomerProfilesClientTypes.Filter?
     /// The timestamp of when the calculated attribute definition was most recently edited.
     public var lastUpdatedAt: Foundation.Date?
+    /// Information indicating if the Calculated Attribute is ready for use by confirming all historical data has been processed and reflected.
+    public var readiness: CustomerProfilesClientTypes.Readiness?
     /// The aggregation operation to perform for the calculated attribute.
     public var statistic: CustomerProfilesClientTypes.Statistic?
+    /// Status of the Calculated Attribute creation (whether all historical data has been indexed).
+    public var status: CustomerProfilesClientTypes.ReadinessStatus?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
+    /// Whether historical data ingested before the Calculated Attribute was created should be included in calculations.
+    public var useHistoricalData: Swift.Bool?
 
     public init(
         attributeDetails: CustomerProfilesClientTypes.AttributeDetails? = nil,
@@ -3329,26 +6728,33 @@ public struct GetCalculatedAttributeDefinitionOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
+        filter: CustomerProfilesClientTypes.Filter? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
+        readiness: CustomerProfilesClientTypes.Readiness? = nil,
         statistic: CustomerProfilesClientTypes.Statistic? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        status: CustomerProfilesClientTypes.ReadinessStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        useHistoricalData: Swift.Bool? = nil
+    ) {
         self.attributeDetails = attributeDetails
         self.calculatedAttributeName = calculatedAttributeName
         self.conditions = conditions
         self.createdAt = createdAt
         self.description = description
         self.displayName = displayName
+        self.filter = filter
         self.lastUpdatedAt = lastUpdatedAt
+        self.readiness = readiness
         self.statistic = statistic
+        self.status = status
         self.tags = tags
+        self.useHistoricalData = useHistoricalData
     }
 }
 
 extension GetCalculatedAttributeDefinitionOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetCalculatedAttributeDefinitionOutput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), tags: \(Swift.String(describing: tags)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
+        "GetCalculatedAttributeDefinitionOutput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), filter: \(Swift.String(describing: filter)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), readiness: \(Swift.String(describing: readiness)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), useHistoricalData: \(Swift.String(describing: useHistoricalData)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetCalculatedAttributeForProfileInput: Swift.Sendable {
@@ -3366,8 +6772,7 @@ public struct GetCalculatedAttributeForProfileInput: Swift.Sendable {
         calculatedAttributeName: Swift.String? = nil,
         domainName: Swift.String? = nil,
         profileId: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatedAttributeName = calculatedAttributeName
         self.domainName = domainName
         self.profileId = profileId
@@ -3381,6 +6786,8 @@ public struct GetCalculatedAttributeForProfileOutput: Swift.Sendable {
     public var displayName: Swift.String?
     /// Indicates whether the calculated attribute’s value is based on partial data. If data is partial, it is set to true.
     public var isDataPartial: Swift.String?
+    /// The timestamp of the newest object included in the calculated attribute calculation.
+    public var lastObjectTimestamp: Foundation.Date?
     /// The value of the calculated attribute.
     public var value: Swift.String?
 
@@ -3388,12 +6795,13 @@ public struct GetCalculatedAttributeForProfileOutput: Swift.Sendable {
         calculatedAttributeName: Swift.String? = nil,
         displayName: Swift.String? = nil,
         isDataPartial: Swift.String? = nil,
+        lastObjectTimestamp: Foundation.Date? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatedAttributeName = calculatedAttributeName
         self.displayName = displayName
         self.isDataPartial = isDataPartial
+        self.lastObjectTimestamp = lastObjectTimestamp
         self.value = value
     }
 }
@@ -3405,8 +6813,7 @@ public struct GetDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -3429,8 +6836,7 @@ extension CustomerProfilesClientTypes {
             objectCount: Swift.Int = 0,
             profileCount: Swift.Int = 0,
             totalSize: Swift.Int = 0
-        )
-        {
+        ) {
             self.meteringProfileCount = meteringProfileCount
             self.objectCount = objectCount
             self.profileCount = profileCount
@@ -3443,6 +6849,8 @@ public struct GetDomainOutput: Swift.Sendable {
     /// The timestamp of when the domain was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
+    /// True if data store is enabled for this domain.
+    public var dataStore: CustomerProfilesClientTypes.DataStoreResponse?
     /// The URL of the SQS dead letter queue, which is used for reporting errors associated with ingesting data from third party applications.
     public var deadLetterQueueUrl: Swift.String?
     /// The default encryption key, which is an AWS managed key, is used when no specific type of encryption key is specified. It is used to encrypt all data before it is placed in permanent or semi-permanent storage.
@@ -3457,7 +6865,7 @@ public struct GetDomainOutput: Swift.Sendable {
     public var lastUpdatedAt: Foundation.Date?
     /// The process of matching duplicate profiles. If Matching = true, Amazon Connect Customer Profiles starts a weekly batch process called Identity Resolution Job. If you do not specify a date and time for Identity Resolution Job to run, by default it runs every Saturday at 12AM UTC to detect duplicate profiles in your domains. After the Identity Resolution Job completes, use the [GetMatches](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_GetMatches.html) API to return and review the results. Or, if you have configured ExportingConfig in the MatchingRequest, you can download the results from S3.
     public var matching: CustomerProfilesClientTypes.MatchingResponse?
-    /// The process of matching duplicate profiles using the Rule-Based matching. If RuleBasedMatching = true, Amazon Connect Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
+    /// The process of matching duplicate profiles using the Rule-Based matching. If RuleBasedMatching = true, Connect Customer Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
     public var ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingResponse?
     /// Usage-specific statistics about the domain.
     public var stats: CustomerProfilesClientTypes.DomainStats?
@@ -3466,6 +6874,7 @@ public struct GetDomainOutput: Swift.Sendable {
 
     public init(
         createdAt: Foundation.Date? = nil,
+        dataStore: CustomerProfilesClientTypes.DataStoreResponse? = nil,
         deadLetterQueueUrl: Swift.String? = nil,
         defaultEncryptionKey: Swift.String? = nil,
         defaultExpirationDays: Swift.Int? = nil,
@@ -3475,9 +6884,9 @@ public struct GetDomainOutput: Swift.Sendable {
         ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingResponse? = nil,
         stats: CustomerProfilesClientTypes.DomainStats? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
+        self.dataStore = dataStore
         self.deadLetterQueueUrl = deadLetterQueueUrl
         self.defaultEncryptionKey = defaultEncryptionKey
         self.defaultExpirationDays = defaultExpirationDays
@@ -3488,6 +6897,170 @@ public struct GetDomainOutput: Swift.Sendable {
         self.stats = stats
         self.tags = tags
     }
+}
+
+public struct GetDomainLayoutInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the layout.
+    /// This member is required.
+    public var layoutDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.layoutDefinitionName = layoutDefinitionName
+    }
+}
+
+public struct GetDomainLayoutOutput: Swift.Sendable {
+    /// The timestamp of when the layout was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The description of the layout
+    /// This member is required.
+    public var description: Swift.String?
+    /// The display name of the layout
+    /// This member is required.
+    public var displayName: Swift.String?
+    /// If set to true for a layout, this layout will be used by default to view data. If set to false, then the layout will not be used by default, but it can be used to view data by explicitly selecting it in the console.
+    public var isDefault: Swift.Bool
+    /// The timestamp of when the layout was most recently updated.
+    /// This member is required.
+    public var lastUpdatedAt: Foundation.Date?
+    /// A customizable layout that can be used to view data under a Customer Profiles domain.
+    /// This member is required.
+    public var layout: Swift.String?
+    /// The unique name of the layout.
+    /// This member is required.
+    public var layoutDefinitionName: Swift.String?
+    /// The type of layout that can be used to view data under a Customer Profiles domain.
+    /// This member is required.
+    public var layoutType: CustomerProfilesClientTypes.LayoutType?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+    /// The version used to create layout.
+    /// This member is required.
+    public var version: Swift.String?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        isDefault: Swift.Bool = false,
+        lastUpdatedAt: Foundation.Date? = nil,
+        layout: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil,
+        layoutType: CustomerProfilesClientTypes.LayoutType? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        version: Swift.String? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.displayName = displayName
+        self.isDefault = isDefault
+        self.lastUpdatedAt = lastUpdatedAt
+        self.layout = layout
+        self.layoutDefinitionName = layoutDefinitionName
+        self.layoutType = layoutType
+        self.tags = tags
+        self.version = version
+    }
+}
+
+extension GetDomainLayoutOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDomainLayoutOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), isDefault: \(Swift.String(describing: isDefault)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), version: \(Swift.String(describing: version)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetDomainObjectTypeInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the domain object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.objectTypeName = objectTypeName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The standard domain object type.
+    public struct DomainObjectTypeField: Swift.Sendable {
+        /// The content type of the field.
+        public var contentType: CustomerProfilesClientTypes.ContentType?
+        /// The semantic meaning of the field.
+        public var featureType: CustomerProfilesClientTypes.FeatureType?
+        /// The expression that defines how to extract the field value from the source object.>
+        /// This member is required.
+        public var source: Swift.String?
+        /// The expression that defines where the field value should be placed in the standard domain object.
+        /// This member is required.
+        public var target: Swift.String?
+
+        public init(
+            contentType: CustomerProfilesClientTypes.ContentType? = nil,
+            featureType: CustomerProfilesClientTypes.FeatureType? = nil,
+            source: Swift.String? = nil,
+            target: Swift.String? = nil
+        ) {
+            self.contentType = contentType
+            self.featureType = featureType
+            self.source = source
+            self.target = target
+        }
+    }
+}
+
+public struct GetDomainObjectTypeOutput: Swift.Sendable {
+    /// The timestamp of when the domain object type was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the domain object type.
+    public var description: Swift.String?
+    /// The customer provided KMS key used to encrypt this type of domain object.
+    public var encryptionKey: Swift.String?
+    /// A map of field names to their corresponding domain object type field definitions.
+    public var fields: [Swift.String: CustomerProfilesClientTypes.DomainObjectTypeField]?
+    /// The timestamp of when the domain object type was most recently edited.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The unique name of the domain object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        encryptionKey: Swift.String? = nil,
+        fields: [Swift.String: CustomerProfilesClientTypes.DomainObjectTypeField]? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        objectTypeName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.encryptionKey = encryptionKey
+        self.fields = fields
+        self.lastUpdatedAt = lastUpdatedAt
+        self.objectTypeName = objectTypeName
+        self.tags = tags
+    }
+}
+
+extension GetDomainObjectTypeOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDomainObjectTypeOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), fields: \(Swift.String(describing: fields)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetEventStreamInput: Swift.Sendable {
@@ -3501,8 +7074,7 @@ public struct GetEventStreamInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         eventStreamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.eventStreamName = eventStreamName
     }
@@ -3557,8 +7129,7 @@ extension CustomerProfilesClientTypes {
             status: CustomerProfilesClientTypes.EventStreamDestinationStatus? = nil,
             unhealthySince: Foundation.Date? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.status = status
             self.unhealthySince = unhealthySince
@@ -3625,8 +7196,7 @@ public struct GetEventStreamOutput: Swift.Sendable {
         state: CustomerProfilesClientTypes.EventStreamState? = nil,
         stoppedSince: Foundation.Date? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.destinationDetails = destinationDetails
         self.domainName = domainName
@@ -3635,6 +7205,71 @@ public struct GetEventStreamOutput: Swift.Sendable {
         self.stoppedSince = stoppedSince
         self.tags = tags
     }
+}
+
+public struct GetEventTriggerInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the event trigger.
+    /// This member is required.
+    public var eventTriggerName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        eventTriggerName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.eventTriggerName = eventTriggerName
+    }
+}
+
+public struct GetEventTriggerOutput: Swift.Sendable {
+    /// The timestamp of when the event trigger was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the event trigger.
+    public var description: Swift.String?
+    /// A list of conditions that determine when an event should trigger the destination.
+    public var eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]?
+    /// Defines limits controlling whether an event triggers the destination, based on ingestion latency and the number of invocations per profile over specific time periods.
+    public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
+    /// The unique name of the event trigger.
+    public var eventTriggerName: Swift.String?
+    /// The timestamp of when the event trigger was most recently updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The unique name of the object type.
+    public var objectTypeName: Swift.String?
+    /// The destination is triggered only for profiles that meet the criteria of a segment definition.
+    public var segmentFilter: Swift.String?
+    /// An array of key-value pairs to apply to this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
+        eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
+        eventTriggerName: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        objectTypeName: Swift.String? = nil,
+        segmentFilter: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.eventTriggerConditions = eventTriggerConditions
+        self.eventTriggerLimits = eventTriggerLimits
+        self.eventTriggerName = eventTriggerName
+        self.lastUpdatedAt = lastUpdatedAt
+        self.objectTypeName = objectTypeName
+        self.segmentFilter = segmentFilter
+        self.tags = tags
+    }
+}
+
+extension GetEventTriggerOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetIdentityResolutionJobInput: Swift.Sendable {
@@ -3648,8 +7283,7 @@ public struct GetIdentityResolutionJobInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.jobId = jobId
     }
@@ -3667,8 +7301,7 @@ extension CustomerProfilesClientTypes {
         public init(
             s3BucketName: Swift.String? = nil,
             s3KeyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3BucketName = s3BucketName
             self.s3KeyName = s3KeyName
         }
@@ -3684,8 +7317,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             s3Exporting: CustomerProfilesClientTypes.S3ExportingLocation? = nil
-        )
-        {
+        ) {
             self.s3Exporting = s3Exporting
         }
     }
@@ -3706,8 +7338,7 @@ extension CustomerProfilesClientTypes {
             numberOfMatchesFound: Swift.Int = 0,
             numberOfMergesDone: Swift.Int = 0,
             numberOfProfilesReviewed: Swift.Int = 0
-        )
-        {
+        ) {
             self.numberOfMatchesFound = numberOfMatchesFound
             self.numberOfMergesDone = numberOfMergesDone
             self.numberOfProfilesReviewed = numberOfProfilesReviewed
@@ -3809,8 +7440,7 @@ public struct GetIdentityResolutionJobOutput: Swift.Sendable {
         lastUpdatedAt: Foundation.Date? = nil,
         message: Swift.String? = nil,
         status: CustomerProfilesClientTypes.IdentityResolutionJobStatus? = nil
-    )
-    {
+    ) {
         self.autoMerging = autoMerging
         self.domainName = domainName
         self.exportingLocation = exportingLocation
@@ -3836,10 +7466,38 @@ public struct GetIntegrationInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.uri = uri
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum Scope: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case domain
+        case profile
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Scope] {
+            return [
+                .domain,
+                .profile
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .domain: return "DOMAIN"
+            case .profile: return "PROFILE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -3850,6 +7508,8 @@ public struct GetIntegrationOutput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
     public var domainName: Swift.String?
+    /// A list of unique names for active event triggers associated with the integration. This list would be empty if no Event Trigger is associated with the integration.
+    public var eventTriggerNames: [Swift.String]?
     /// Boolean that shows if the Flow that's associated with the Integration is created in Amazon Appflow, or with ObjectTypeName equals _unstructured via API/CLI in flowDefinition.
     public var isUnstructured: Swift.Bool?
     /// The timestamp of when the domain was most recently edited.
@@ -3861,6 +7521,8 @@ public struct GetIntegrationOutput: Swift.Sendable {
     public var objectTypeNames: [Swift.String: Swift.String]?
     /// The Amazon Resource Name (ARN) of the IAM role. The Integration uses this role to make Customer Profiles requests on your behalf.
     public var roleArn: Swift.String?
+    /// Specifies whether the integration applies to profile level data (associated with profiles) or domain level data (not associated with any specific profile). The default value is PROFILE.
+    public var scope: CustomerProfilesClientTypes.Scope?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// The URI of the S3 bucket or any other type of data source.
@@ -3872,23 +7534,26 @@ public struct GetIntegrationOutput: Swift.Sendable {
     public init(
         createdAt: Foundation.Date? = nil,
         domainName: Swift.String? = nil,
+        eventTriggerNames: [Swift.String]? = nil,
         isUnstructured: Swift.Bool? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         objectTypeName: Swift.String? = nil,
         objectTypeNames: [Swift.String: Swift.String]? = nil,
         roleArn: Swift.String? = nil,
+        scope: CustomerProfilesClientTypes.Scope? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uri: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.domainName = domainName
+        self.eventTriggerNames = eventTriggerNames
         self.isUnstructured = isUnstructured
         self.lastUpdatedAt = lastUpdatedAt
         self.objectTypeName = objectTypeName
         self.objectTypeNames = objectTypeNames
         self.roleArn = roleArn
+        self.scope = scope
         self.tags = tags
         self.uri = uri
         self.workflowId = workflowId
@@ -3908,8 +7573,7 @@ public struct GetMatchesInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3931,8 +7595,7 @@ extension CustomerProfilesClientTypes {
             confidenceScore: Swift.Double? = nil,
             matchId: Swift.String? = nil,
             profileIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.confidenceScore = confidenceScore
             self.matchId = matchId
             self.profileIds = profileIds
@@ -3955,13 +7618,193 @@ public struct GetMatchesOutput: Swift.Sendable {
         matches: [CustomerProfilesClientTypes.MatchItem]? = nil,
         nextToken: Swift.String? = nil,
         potentialMatches: Swift.Int? = nil
-    )
-    {
+    ) {
         self.matchGenerationDate = matchGenerationDate
         self.matches = matches
         self.nextToken = nextToken
         self.potentialMatches = potentialMatches
     }
+}
+
+public struct GetObjectTypeAttributeStatisticsInput: Swift.Sendable {
+    /// The attribute name.
+    /// This member is required.
+    public var attributeName: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the domain object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        attributeName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.attributeName = attributeName
+        self.domainName = domainName
+        self.objectTypeName = objectTypeName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains percentile statistics for object type attributes.
+    public struct GetObjectTypeAttributeStatisticsPercentiles: Swift.Sendable {
+        /// The 25th percentile value of the attribute.
+        /// This member is required.
+        public var p25: Swift.Double?
+        /// The 5th percentile value of the attribute.
+        /// This member is required.
+        public var p5: Swift.Double?
+        /// The 50th percentile (median) value of the attribute.
+        /// This member is required.
+        public var p50: Swift.Double?
+        /// The 75th percentile value of the attribute.
+        /// This member is required.
+        public var p75: Swift.Double?
+        /// The 95th percentile value of the attribute.
+        /// This member is required.
+        public var p95: Swift.Double?
+
+        public init(
+            p25: Swift.Double? = nil,
+            p5: Swift.Double? = nil,
+            p50: Swift.Double? = nil,
+            p75: Swift.Double? = nil,
+            p95: Swift.Double? = nil
+        ) {
+            self.p25 = p25
+            self.p5 = p5
+            self.p50 = p50
+            self.p75 = p75
+            self.p95 = p95
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Statistical measurements for object type attributes including basic statistics and percentiles.
+    public struct GetObjectTypeAttributeStatisticsStats: Swift.Sendable {
+        /// The arithmetic mean of the attribute values.
+        /// This member is required.
+        public var average: Swift.Double?
+        /// The maximum value found in the attribute dataset.
+        /// This member is required.
+        public var maximum: Swift.Double?
+        /// The minimum value found in the attribute dataset.
+        /// This member is required.
+        public var minimum: Swift.Double?
+        /// Percentile distribution statistics for the attribute values.
+        /// This member is required.
+        public var percentiles: CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsPercentiles?
+        /// The standard deviation of the attribute values, measuring their spread around the mean.
+        /// This member is required.
+        public var standardDeviation: Swift.Double?
+
+        public init(
+            average: Swift.Double? = nil,
+            maximum: Swift.Double? = nil,
+            minimum: Swift.Double? = nil,
+            percentiles: CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsPercentiles? = nil,
+            standardDeviation: Swift.Double? = nil
+        ) {
+            self.average = average
+            self.maximum = maximum
+            self.minimum = minimum
+            self.percentiles = percentiles
+            self.standardDeviation = standardDeviation
+        }
+    }
+}
+
+public struct GetObjectTypeAttributeStatisticsOutput: Swift.Sendable {
+    /// Time when this statistics was calculated.
+    /// This member is required.
+    public var calculatedAt: Foundation.Date?
+    /// The statistics.
+    /// This member is required.
+    public var statistics: CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsStats?
+
+    public init(
+        calculatedAt: Foundation.Date? = nil,
+        statistics: CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsStats? = nil
+    ) {
+        self.calculatedAt = calculatedAt
+        self.statistics = statistics
+    }
+}
+
+public struct GetProfileHistoryRecordInput: Swift.Sendable {
+    /// The unique name of the domain for which to return a profile history record.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the profile history record to return.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The unique identifier of the profile for which to return a history record.
+    /// This member is required.
+    public var profileId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        id: Swift.String? = nil,
+        profileId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.id = id
+        self.profileId = profileId
+    }
+}
+
+public struct GetProfileHistoryRecordOutput: Swift.Sendable {
+    /// The action type of the profile history record.
+    /// This member is required.
+    public var actionType: CustomerProfilesClientTypes.ActionType?
+    /// A string containing the customer profile, profile object, or profile key content.
+    public var content: Swift.String?
+    /// The timestamp of when the profile history record was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The unique identifier of the profile history record.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The timestamp of when the profile history record was last updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The name of the profile object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+    /// The Amazon Resource Name (ARN) of the person or service principal who performed the action.
+    public var performedBy: Swift.String?
+    /// The unique identifier of the profile object generated by the service.
+    public var profileObjectUniqueKey: Swift.String?
+
+    public init(
+        actionType: CustomerProfilesClientTypes.ActionType? = nil,
+        content: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        objectTypeName: Swift.String? = nil,
+        performedBy: Swift.String? = nil,
+        profileObjectUniqueKey: Swift.String? = nil
+    ) {
+        self.actionType = actionType
+        self.content = content
+        self.createdAt = createdAt
+        self.id = id
+        self.lastUpdatedAt = lastUpdatedAt
+        self.objectTypeName = objectTypeName
+        self.performedBy = performedBy
+        self.profileObjectUniqueKey = profileObjectUniqueKey
+    }
+}
+
+extension GetProfileHistoryRecordOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetProfileHistoryRecordOutput(actionType: \(Swift.String(describing: actionType)), createdAt: \(Swift.String(describing: createdAt)), id: \(Swift.String(describing: id)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), performedBy: \(Swift.String(describing: performedBy)), profileObjectUniqueKey: \(Swift.String(describing: profileObjectUniqueKey)), content: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetProfileObjectTypeInput: Swift.Sendable {
@@ -3975,8 +7818,7 @@ public struct GetProfileObjectTypeInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         objectTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.objectTypeName = objectTypeName
     }
@@ -4009,6 +7851,8 @@ public struct GetProfileObjectTypeOutput: Swift.Sendable {
     public var objectTypeName: Swift.String?
     /// The format of your sourceLastUpdatedTimestamp that was previously set up.
     public var sourceLastUpdatedTimestampFormat: Swift.String?
+    /// An integer that determines the priority of this object type when data from multiple sources is ingested. Lower values take priority. Object types without a specified source priority default to the lowest priority.
+    public var sourcePriority: Swift.Int?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// A unique identifier for the object template.
@@ -4027,10 +7871,10 @@ public struct GetProfileObjectTypeOutput: Swift.Sendable {
         maxProfileObjectCount: Swift.Int? = nil,
         objectTypeName: Swift.String? = nil,
         sourceLastUpdatedTimestampFormat: Swift.String? = nil,
+        sourcePriority: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowProfileCreation = allowProfileCreation
         self.createdAt = createdAt
         self.description = description
@@ -4043,6 +7887,7 @@ public struct GetProfileObjectTypeOutput: Swift.Sendable {
         self.maxProfileObjectCount = maxProfileObjectCount
         self.objectTypeName = objectTypeName
         self.sourceLastUpdatedTimestampFormat = sourceLastUpdatedTimestampFormat
+        self.sourcePriority = sourcePriority
         self.tags = tags
         self.templateId = templateId
     }
@@ -4050,7 +7895,7 @@ public struct GetProfileObjectTypeOutput: Swift.Sendable {
 
 extension GetProfileObjectTypeOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetProfileObjectTypeOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), expirationDays: \(Swift.String(describing: expirationDays)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), maxAvailableProfileObjectCount: \(Swift.String(describing: maxAvailableProfileObjectCount)), maxProfileObjectCount: \(Swift.String(describing: maxProfileObjectCount)), objectTypeName: \(Swift.String(describing: objectTypeName)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), tags: \(Swift.String(describing: tags)), templateId: \(Swift.String(describing: templateId)), description: \"CONTENT_REDACTED\", fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
+        "GetProfileObjectTypeOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), expirationDays: \(Swift.String(describing: expirationDays)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), maxAvailableProfileObjectCount: \(Swift.String(describing: maxAvailableProfileObjectCount)), maxProfileObjectCount: \(Swift.String(describing: maxProfileObjectCount)), objectTypeName: \(Swift.String(describing: objectTypeName)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), sourcePriority: \(Swift.String(describing: sourcePriority)), tags: \(Swift.String(describing: tags)), templateId: \(Swift.String(describing: templateId)), description: \"CONTENT_REDACTED\", fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetProfileObjectTypeTemplateInput: Swift.Sendable {
@@ -4060,8 +7905,7 @@ public struct GetProfileObjectTypeTemplateInput: Swift.Sendable {
 
     public init(
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateId = templateId
     }
 }
@@ -4090,8 +7934,7 @@ public struct GetProfileObjectTypeTemplateOutput: Swift.Sendable {
         sourceName: Swift.String? = nil,
         sourceObject: Swift.String? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowProfileCreation = allowProfileCreation
         self.fields = fields
         self.keys = keys
@@ -4105,6 +7948,1142 @@ public struct GetProfileObjectTypeTemplateOutput: Swift.Sendable {
 extension GetProfileObjectTypeTemplateOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "GetProfileObjectTypeTemplateOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), sourceName: \(Swift.String(describing: sourceName)), sourceObject: \(Swift.String(describing: sourceObject)), templateId: \(Swift.String(describing: templateId)), fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Runtime diversity configuration for a GetProfileRecommendations request.
+    public struct RecommendationDiversityConfig: Swift.Sendable {
+        /// Whether diversity-aware recommendations are enabled for this request.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// An optional map of placeholder name to integer cap value used to resolve $name placeholders defined in the recommender's DiversityConfig at inference time. Up to 2 entries are supported.
+        public var values: [Swift.String: Swift.Int]?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            values: [Swift.String: Swift.Int]? = nil
+        ) {
+            self.enabled = enabled
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Configuration for metadata to include in recommendation responses.
+    public struct MetadataConfig: Swift.Sendable {
+        /// A list of metadata column names from your Items dataset to include in the recommendation response.
+        public var metadataColumns: [Swift.String]?
+
+        public init(
+            metadataColumns: [Swift.String]? = nil
+        ) {
+            self.metadataColumns = metadataColumns
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// A filter that specifies criteria for including or excluding items from recommendations.
+    public struct RecommenderFilter: Swift.Sendable {
+        /// The name of the recommender filter to apply.
+        public var name: Swift.String?
+        /// The values to use when filtering recommendations. For each placeholder parameter in your filter expression, provide the parameter name (in matching case) as a key and the filter value(s) as the corresponding value. Separate multiple values for one parameter with a comma.
+        public var values: [Swift.String: Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            values: [Swift.String: Swift.String]? = nil
+        ) {
+            self.name = name
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderFilter: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecommenderFilter(name: \(Swift.String(describing: name)), values: [keys: \(Swift.String(describing: values?.keys)), values: \"CONTENT_REDACTED\"])"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains information on a promotion. A promotion defines additional business rules that apply to a configurable subset of recommended items.
+    public struct RecommenderPromotionalFilter: Swift.Sendable {
+        /// The name of the recommender filter to use for the promotion.
+        public var name: Swift.String?
+        /// The percentage of recommended items to apply the promotion to.
+        public var percentPromotedItems: Swift.Int?
+        /// The name of the promotion.
+        public var promotionName: Swift.String?
+        /// The values to use when promoting items. For each placeholder parameter in your promotion's filter expression, provide the parameter name (in matching case) as a key and the filter value(s) as the corresponding value. Separate multiple values for one parameter with a comma.
+        public var values: [Swift.String: Swift.String]?
+
+        public init(
+            name: Swift.String? = nil,
+            percentPromotedItems: Swift.Int? = nil,
+            promotionName: Swift.String? = nil,
+            values: [Swift.String: Swift.String]? = nil
+        ) {
+            self.name = name
+            self.percentPromotedItems = percentPromotedItems
+            self.promotionName = promotionName
+            self.values = values
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderPromotionalFilter: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecommenderPromotionalFilter(name: \(Swift.String(describing: name)), percentPromotedItems: \(Swift.String(describing: percentPromotedItems)), promotionName: \(Swift.String(describing: promotionName)), values: [keys: \(Swift.String(describing: values?.keys)), values: \"CONTENT_REDACTED\"])"}
+}
+
+public struct GetProfileRecommendationsInput: Swift.Sendable {
+    /// A list of item IDs to rank for the user. Use this when you want to re-rank a specific set of items rather than getting recommendations from the full item catalog. Required for personalized-ranking use cases.
+    public var candidateIds: [Swift.String]?
+    /// The contextual metadata used to provide dynamic runtime information to tailor recommendations.
+    public var context: [Swift.String: Swift.String]?
+    /// Runtime diversity configuration for this request. Enables diversity-aware recommendations and optionally supplies values for placeholder-based diversity caps configured on the recommender.
+    public var diversityConfig: CustomerProfilesClientTypes.RecommendationDiversityConfig?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of recommendations to return. The default value is 10.
+    public var maxResults: Swift.Int?
+    /// Configuration for including item metadata in the recommendation response. Use this to specify which metadata columns to return alongside recommended items.
+    public var metadataConfig: CustomerProfilesClientTypes.MetadataConfig?
+    /// The unique identifier of the profile for which to retrieve recommendations.
+    /// This member is required.
+    public var profileId: Swift.String?
+    /// A list of filters to apply to the returned recommendations. Filters define criteria for including or excluding items from the recommendation results.
+    public var recommenderFilters: [CustomerProfilesClientTypes.RecommenderFilter]?
+    /// The unique name of the recommender.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+    /// A list of promotional filters to apply to the recommendations. Promotional filters allow you to promote specific items within a configurable subset of recommendation results.
+    public var recommenderPromotionalFilters: [CustomerProfilesClientTypes.RecommenderPromotionalFilter]?
+
+    public init(
+        candidateIds: [Swift.String]? = nil,
+        context: [Swift.String: Swift.String]? = nil,
+        diversityConfig: CustomerProfilesClientTypes.RecommendationDiversityConfig? = nil,
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        metadataConfig: CustomerProfilesClientTypes.MetadataConfig? = nil,
+        profileId: Swift.String? = nil,
+        recommenderFilters: [CustomerProfilesClientTypes.RecommenderFilter]? = nil,
+        recommenderName: Swift.String? = nil,
+        recommenderPromotionalFilters: [CustomerProfilesClientTypes.RecommenderPromotionalFilter]? = nil
+    ) {
+        self.candidateIds = candidateIds
+        self.context = context
+        self.diversityConfig = diversityConfig
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.metadataConfig = metadataConfig
+        self.profileId = profileId
+        self.recommenderFilters = recommenderFilters
+        self.recommenderName = recommenderName
+        self.recommenderPromotionalFilters = recommenderPromotionalFilters
+    }
+}
+
+extension GetProfileRecommendationsInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetProfileRecommendationsInput(candidateIds: \(Swift.String(describing: candidateIds)), diversityConfig: \(Swift.String(describing: diversityConfig)), domainName: \(Swift.String(describing: domainName)), maxResults: \(Swift.String(describing: maxResults)), metadataConfig: \(Swift.String(describing: metadataConfig)), profileId: \(Swift.String(describing: profileId)), recommenderFilters: \(Swift.String(describing: recommenderFilters)), recommenderName: \(Swift.String(describing: recommenderName)), recommenderPromotionalFilters: \(Swift.String(describing: recommenderPromotionalFilters)), context: \"CONTENT_REDACTED\")"}
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Represents a single recommendation generated by the recommender system.
+    public struct Recommendation: Swift.Sendable {
+        /// The catalog item being recommended, including its complete details and attributes.
+        public var catalogItem: CustomerProfilesClientTypes.CatalogItem?
+        /// Recommendation Score between 0 and 1.
+        public var score: Swift.Double?
+
+        public init(
+            catalogItem: CustomerProfilesClientTypes.CatalogItem? = nil,
+            score: Swift.Double? = nil
+        ) {
+            self.catalogItem = catalogItem
+            self.score = score
+        }
+    }
+}
+
+public struct GetProfileRecommendationsOutput: Swift.Sendable {
+    /// List of recommendations generated by the recommender.
+    public var recommendations: [CustomerProfilesClientTypes.Recommendation]?
+
+    public init(
+        recommendations: [CustomerProfilesClientTypes.Recommendation]? = nil
+    ) {
+        self.recommendations = recommendations
+    }
+}
+
+extension GetProfileRecommendationsOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetProfileRecommendationsOutput(recommendations: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetRecommenderInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+    /// The number of training metrics to retrieve for the recommender.
+    public var trainingMetricsCount: Swift.Int?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderName: Swift.String? = nil,
+        trainingMetricsCount: Swift.Int? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderName = recommenderName
+        self.trainingMetricsCount = trainingMetricsCount
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum RecommenderStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleting
+        case failed
+        case inactive
+        case inProgress
+        case pending
+        case starting
+        case stopping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommenderStatus] {
+            return [
+                .active,
+                .deleting,
+                .failed,
+                .inactive,
+                .inProgress,
+                .pending,
+                .starting,
+                .stopping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .inactive: return "INACTIVE"
+            case .inProgress: return "IN_PROGRESS"
+            case .pending: return "PENDING"
+            case .starting: return "STARTING"
+            case .stopping: return "STOPPING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains information about an update operation performed on a recommender.
+    public struct RecommenderUpdate: Swift.Sendable {
+        /// The timestamp when this recommender update was initiated.
+        public var createdAt: Foundation.Date?
+        /// If the update operation failed, provides the reason for the failure.
+        public var failureReason: Swift.String?
+        /// The timestamp of when the recommender was edited.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The updated configuration settings applied to the recommender during this update.
+        public var recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig?
+        /// The name of the recommender version associated with this update operation.
+        public var recommenderVersionName: Swift.String?
+        /// The current status of the recommender update operation.
+        public var status: CustomerProfilesClientTypes.RecommenderStatus?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            failureReason: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig? = nil,
+            recommenderVersionName: Swift.String? = nil,
+            status: CustomerProfilesClientTypes.RecommenderStatus? = nil
+        ) {
+            self.createdAt = createdAt
+            self.failureReason = failureReason
+            self.lastUpdatedAt = lastUpdatedAt
+            self.recommenderConfig = recommenderConfig
+            self.recommenderVersionName = recommenderVersionName
+            self.status = status
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum TrainingMetricName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case coverage
+        case freshness
+        case hit
+        case meanReciprocalRankAt25
+        case normalizedDiscountedCumulativeGainAt10
+        case normalizedDiscountedCumulativeGainAt25
+        case normalizedDiscountedCumulativeGainAt5
+        case popularity
+        case precisionAt10
+        case precisionAt25
+        case precisionAt5
+        case recall
+        case similarity
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrainingMetricName] {
+            return [
+                .coverage,
+                .freshness,
+                .hit,
+                .meanReciprocalRankAt25,
+                .normalizedDiscountedCumulativeGainAt10,
+                .normalizedDiscountedCumulativeGainAt25,
+                .normalizedDiscountedCumulativeGainAt5,
+                .popularity,
+                .precisionAt10,
+                .precisionAt25,
+                .precisionAt5,
+                .recall,
+                .similarity
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .coverage: return "coverage"
+            case .freshness: return "freshness"
+            case .hit: return "hit"
+            case .meanReciprocalRankAt25: return "mean_reciprocal_rank_at_25"
+            case .normalizedDiscountedCumulativeGainAt10: return "normalized_discounted_cumulative_gain_at_10"
+            case .normalizedDiscountedCumulativeGainAt25: return "normalized_discounted_cumulative_gain_at_25"
+            case .normalizedDiscountedCumulativeGainAt5: return "normalized_discounted_cumulative_gain_at_5"
+            case .popularity: return "popularity"
+            case .precisionAt10: return "precision_at_10"
+            case .precisionAt25: return "precision_at_25"
+            case .precisionAt5: return "precision_at_5"
+            case .recall: return "recall"
+            case .similarity: return "similarity"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains metrics and performance indicators from the training of a recommender model.
+    public struct TrainingMetrics: Swift.Sendable {
+        /// A collection of performance metrics and statistics from the training process.
+        public var metrics: [Swift.String: Swift.Double]?
+        /// The name of the recommender version that produced these training metrics.
+        public var recommenderVersionName: Swift.String?
+        /// The timestamp when these training metrics were recorded.
+        public var time: Foundation.Date?
+
+        public init(
+            metrics: [Swift.String: Swift.Double]? = nil,
+            recommenderVersionName: Swift.String? = nil,
+            time: Foundation.Date? = nil
+        ) {
+            self.metrics = metrics
+            self.recommenderVersionName = recommenderVersionName
+            self.time = time
+        }
+    }
+}
+
+public struct GetRecommenderOutput: Swift.Sendable {
+    /// The name of the recommender version currently serving recommendations. Omitted when no active recommender version is set.
+    public var activeRecommenderVersionName: Swift.String?
+    /// The timestamp of when the recommender was created.
+    public var createdAt: Foundation.Date?
+    /// A detailed description of the recommender providing information about its purpose and functionality.
+    public var description: Swift.String?
+    /// If the recommender fails, provides the reason for the failure.
+    public var failureReason: Swift.String?
+    /// The timestamp of when the recommender was edited.
+    public var lastUpdatedAt: Foundation.Date?
+    /// Information about the most recent update performed on the recommender, including status and timestamp.
+    public var latestRecommenderUpdate: CustomerProfilesClientTypes.RecommenderUpdate?
+    /// The configuration settings for the recommender, including parameters and settings that define its behavior.
+    public var recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig?
+    /// The name of the recommender.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+    /// The name of the recipe used by the recommender to generate recommendations.
+    /// This member is required.
+    public var recommenderRecipeName: CustomerProfilesClientTypes.RecommenderRecipeName?
+    /// The name of the recommender schema associated with this recommender.
+    public var recommenderSchemaName: Swift.String?
+    /// The current status of the recommender, indicating whether it is active, creating, updating, or in another state.
+    public var status: CustomerProfilesClientTypes.RecommenderStatus?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+    /// A set of metrics that provide information about the recommender's training performance and accuracy.
+    public var trainingMetrics: [CustomerProfilesClientTypes.TrainingMetrics]?
+
+    public init(
+        activeRecommenderVersionName: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        failureReason: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        latestRecommenderUpdate: CustomerProfilesClientTypes.RecommenderUpdate? = nil,
+        recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig? = nil,
+        recommenderName: Swift.String? = nil,
+        recommenderRecipeName: CustomerProfilesClientTypes.RecommenderRecipeName? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        status: CustomerProfilesClientTypes.RecommenderStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        trainingMetrics: [CustomerProfilesClientTypes.TrainingMetrics]? = nil
+    ) {
+        self.activeRecommenderVersionName = activeRecommenderVersionName
+        self.createdAt = createdAt
+        self.description = description
+        self.failureReason = failureReason
+        self.lastUpdatedAt = lastUpdatedAt
+        self.latestRecommenderUpdate = latestRecommenderUpdate
+        self.recommenderConfig = recommenderConfig
+        self.recommenderName = recommenderName
+        self.recommenderRecipeName = recommenderRecipeName
+        self.recommenderSchemaName = recommenderSchemaName
+        self.status = status
+        self.tags = tags
+        self.trainingMetrics = trainingMetrics
+    }
+}
+
+extension GetRecommenderOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetRecommenderOutput(activeRecommenderVersionName: \(Swift.String(describing: activeRecommenderVersionName)), createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), latestRecommenderUpdate: \(Swift.String(describing: latestRecommenderUpdate)), recommenderConfig: \(Swift.String(describing: recommenderConfig)), recommenderName: \(Swift.String(describing: recommenderName)), recommenderRecipeName: \(Swift.String(describing: recommenderRecipeName)), recommenderSchemaName: \(Swift.String(describing: recommenderSchemaName)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), trainingMetrics: \(Swift.String(describing: trainingMetrics)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetRecommenderFilterInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender filter to retrieve.
+    /// This member is required.
+    public var recommenderFilterName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderFilterName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderFilterName = recommenderFilterName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum RecommenderFilterStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleting
+        case failed
+        case inProgress
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommenderFilterStatus] {
+            return [
+                .active,
+                .deleting,
+                .failed,
+                .inProgress,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetRecommenderFilterOutput: Swift.Sendable {
+    /// The timestamp of when the recommender filter was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The description of the recommender filter.
+    public var description: Swift.String?
+    /// If the recommender filter failed, provides the reason for the failure.
+    public var failureReason: Swift.String?
+    /// The filter expression that defines which items to include or exclude from recommendations.
+    /// This member is required.
+    public var recommenderFilterExpression: Swift.String?
+    /// The name of the recommender filter.
+    /// This member is required.
+    public var recommenderFilterName: Swift.String?
+    /// The name of the recommender schema associated with this recommender filter.
+    public var recommenderSchemaName: Swift.String?
+    /// The status of the recommender filter.
+    /// This member is required.
+    public var status: CustomerProfilesClientTypes.RecommenderFilterStatus?
+    /// The tags used to organize, track, or control access for this resource.
+    /// This member is required.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        failureReason: Swift.String? = nil,
+        recommenderFilterExpression: Swift.String? = nil,
+        recommenderFilterName: Swift.String? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        status: CustomerProfilesClientTypes.RecommenderFilterStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.failureReason = failureReason
+        self.recommenderFilterExpression = recommenderFilterExpression
+        self.recommenderFilterName = recommenderFilterName
+        self.recommenderSchemaName = recommenderSchemaName
+        self.status = status
+        self.tags = tags
+    }
+}
+
+extension GetRecommenderFilterOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetRecommenderFilterOutput(createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), recommenderFilterName: \(Swift.String(describing: recommenderFilterName)), recommenderSchemaName: \(Swift.String(describing: recommenderSchemaName)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", recommenderFilterExpression: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetRecommenderSchemaInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender schema to retrieve.
+    /// This member is required.
+    public var recommenderSchemaName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderSchemaName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderSchemaName = recommenderSchemaName
+    }
+}
+
+public struct GetRecommenderSchemaOutput: Swift.Sendable {
+    /// The timestamp of when the recommender schema was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// A map of dataset type to column definitions included in the schema.
+    /// This member is required.
+    public var fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]?
+    /// The name of the recommender schema.
+    /// This member is required.
+    public var recommenderSchemaName: Swift.String?
+    /// The status of the recommender schema.
+    /// This member is required.
+    public var status: CustomerProfilesClientTypes.RecommenderSchemaStatus?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]? = nil,
+        recommenderSchemaName: Swift.String? = nil,
+        status: CustomerProfilesClientTypes.RecommenderSchemaStatus? = nil
+    ) {
+        self.createdAt = createdAt
+        self.fields = fields
+        self.recommenderSchemaName = recommenderSchemaName
+        self.status = status
+    }
+}
+
+public struct GetSegmentDefinitionInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SegmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case classic
+        case enhanced
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SegmentType] {
+            return [
+                .classic,
+                .enhanced
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .classic: return "CLASSIC"
+            case .enhanced: return "ENHANCED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetSegmentDefinitionOutput: Swift.Sendable {
+    /// The timestamp of when the segment definition was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the segment definition.
+    public var description: Swift.String?
+    /// The display name of the segment definition.
+    public var displayName: Swift.String?
+    /// The arn of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionArn: Swift.String?
+    /// The name of the segment definition.
+    public var segmentDefinitionName: Swift.String?
+    /// The segment criteria associated with this definition.
+    public var segmentGroups: CustomerProfilesClientTypes.SegmentGroup?
+    /// The segment sort.
+    public var segmentSort: CustomerProfilesClientTypes.SegmentSort?
+    /// The segment SQL query.
+    public var segmentSqlQuery: Swift.String?
+    /// The segment type. Classic : Segments created using traditional SegmentGroup structure Enhanced : Segments created using SQL queries
+    public var segmentType: CustomerProfilesClientTypes.SegmentType?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        segmentDefinitionArn: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil,
+        segmentGroups: CustomerProfilesClientTypes.SegmentGroup? = nil,
+        segmentSort: CustomerProfilesClientTypes.SegmentSort? = nil,
+        segmentSqlQuery: Swift.String? = nil,
+        segmentType: CustomerProfilesClientTypes.SegmentType? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.displayName = displayName
+        self.segmentDefinitionArn = segmentDefinitionArn
+        self.segmentDefinitionName = segmentDefinitionName
+        self.segmentGroups = segmentGroups
+        self.segmentSort = segmentSort
+        self.segmentSqlQuery = segmentSqlQuery
+        self.segmentType = segmentType
+        self.tags = tags
+    }
+}
+
+extension GetSegmentDefinitionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetSegmentDefinitionOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), segmentDefinitionArn: \(Swift.String(describing: segmentDefinitionArn)), segmentDefinitionName: \(Swift.String(describing: segmentDefinitionName)), segmentType: \(Swift.String(describing: segmentType)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", segmentGroups: \"CONTENT_REDACTED\", segmentSort: \"CONTENT_REDACTED\", segmentSqlQuery: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetSegmentEstimateInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The query Id passed by a previous CreateSegmentEstimate operation.
+    /// This member is required.
+    public var estimateId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        estimateId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.estimateId = estimateId
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum EstimateStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case running
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EstimateStatus] {
+            return [
+                .failed,
+                .running,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetSegmentEstimateOutput: Swift.Sendable {
+    /// The unique name of the domain.
+    public var domainName: Swift.String?
+    /// The estimated number of profiles contained in the segment.
+    public var estimate: Swift.String?
+    /// The QueryId which is the same as the value passed in QueryId.
+    public var estimateId: Swift.String?
+    /// The error message if there is any error.
+    public var message: Swift.String?
+    /// The current status of the query.
+    public var status: CustomerProfilesClientTypes.EstimateStatus?
+    /// The status code of the segment estimate.
+    public var statusCode: Swift.Int
+
+    public init(
+        domainName: Swift.String? = nil,
+        estimate: Swift.String? = nil,
+        estimateId: Swift.String? = nil,
+        message: Swift.String? = nil,
+        status: CustomerProfilesClientTypes.EstimateStatus? = nil,
+        statusCode: Swift.Int = 0
+    ) {
+        self.domainName = domainName
+        self.estimate = estimate
+        self.estimateId = estimateId
+        self.message = message
+        self.status = status
+        self.statusCode = statusCode
+    }
+}
+
+public struct GetSegmentMembershipInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The list of profile IDs to query for.
+    /// This member is required.
+    public var profileIds: [Swift.String]?
+    /// The Id of the wanted segment. Needs to be a valid, and existing segment Id.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        profileIds: [Swift.String]? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.profileIds = profileIds
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that holds failures for membership.
+    public struct ProfileQueryFailures: Swift.Sendable {
+        /// A message describing the failure.
+        /// This member is required.
+        public var message: Swift.String?
+        /// The profile id the failure belongs to.
+        /// This member is required.
+        public var profileId: Swift.String?
+        /// The status describing the failure.
+        public var status: Swift.Int?
+
+        public init(
+            message: Swift.String? = nil,
+            profileId: Swift.String? = nil,
+            status: Swift.Int? = nil
+        ) {
+            self.message = message
+            self.profileId = profileId
+            self.status = status
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum QueryResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case absent
+        case present
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QueryResult] {
+            return [
+                .absent,
+                .present
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .absent: return "ABSENT"
+            case .present: return "PRESENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object that holds the results for membership.
+    public struct ProfileQueryResult: Swift.Sendable {
+        /// The standard profile of a customer.
+        public var profile: CustomerProfilesClientTypes.Profile?
+        /// The profile id the result belongs to.
+        /// This member is required.
+        public var profileId: Swift.String?
+        /// Describes whether the profile was absent or present in the segment.
+        /// This member is required.
+        public var queryResult: CustomerProfilesClientTypes.QueryResult?
+
+        public init(
+            profile: CustomerProfilesClientTypes.Profile? = nil,
+            profileId: Swift.String? = nil,
+            queryResult: CustomerProfilesClientTypes.QueryResult? = nil
+        ) {
+            self.profile = profile
+            self.profileId = profileId
+            self.queryResult = queryResult
+        }
+    }
+}
+
+public struct GetSegmentMembershipOutput: Swift.Sendable {
+    /// An array of maps where each contains a response per profile failed for the request.
+    public var failures: [CustomerProfilesClientTypes.ProfileQueryFailures]?
+    /// The timestamp indicating when the segment membership was last computed or updated.
+    public var lastComputedAt: Foundation.Date?
+    /// An array of maps where each contains a response per profile requested.
+    public var profiles: [CustomerProfilesClientTypes.ProfileQueryResult]?
+    /// The unique name of the segment definition.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        failures: [CustomerProfilesClientTypes.ProfileQueryFailures]? = nil,
+        lastComputedAt: Foundation.Date? = nil,
+        profiles: [CustomerProfilesClientTypes.ProfileQueryResult]? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.failures = failures
+        self.lastComputedAt = lastComputedAt
+        self.profiles = profiles
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+public struct GetSegmentSnapshotInput: Swift.Sendable {
+    /// The unique identifier of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+    /// The unique identifier of the segment snapshot.
+    /// This member is required.
+    public var snapshotId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil,
+        snapshotId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.segmentDefinitionName = segmentDefinitionName
+        self.snapshotId = snapshotId
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SegmentSnapshotStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SegmentSnapshotStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetSegmentSnapshotOutput: Swift.Sendable {
+    /// The format in which the segment will be exported.
+    /// This member is required.
+    public var dataFormat: CustomerProfilesClientTypes.DataFormat?
+    /// The destination to which the segment will be exported. This field must be provided if the request is not submitted from the Connect Customer Admin Website.
+    public var destinationUri: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt the exported segment.
+    public var encryptionKey: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role that allows Customer Profiles service principal to assume the role for conducting KMS and S3 operations.
+    public var roleArn: Swift.String?
+    /// The unique identifier of the segment snapshot.
+    /// This member is required.
+    public var snapshotId: Swift.String?
+    /// The status of the asynchronous job for exporting the segment snapshot.
+    /// This member is required.
+    public var status: CustomerProfilesClientTypes.SegmentSnapshotStatus?
+    /// The status message of the asynchronous job for exporting the segment snapshot.
+    public var statusMessage: Swift.String?
+
+    public init(
+        dataFormat: CustomerProfilesClientTypes.DataFormat? = nil,
+        destinationUri: Swift.String? = nil,
+        encryptionKey: Swift.String? = nil,
+        roleArn: Swift.String? = nil,
+        snapshotId: Swift.String? = nil,
+        status: CustomerProfilesClientTypes.SegmentSnapshotStatus? = nil,
+        statusMessage: Swift.String? = nil
+    ) {
+        self.dataFormat = dataFormat
+        self.destinationUri = destinationUri
+        self.encryptionKey = encryptionKey
+        self.roleArn = roleArn
+        self.snapshotId = snapshotId
+        self.status = status
+        self.statusMessage = statusMessage
+    }
+}
+
+public struct GetSegmentSubscriptionInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum ScheduleConfigurationUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hourly
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScheduleConfigurationUnit] {
+            return [
+                .hourly
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hourly: return "HOURLY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Configuration for scheduled segment membership event notifications.
+    public struct ScheduleConfiguration: Swift.Sendable {
+        /// The interval between scheduled executions.
+        /// This member is required.
+        public var interval: Swift.Int?
+        /// The unit for the interval. The following are valid values:
+        ///
+        /// * HOURLY: The interval is measured in hours.
+        public var unit: CustomerProfilesClientTypes.ScheduleConfigurationUnit?
+
+        public init(
+            interval: Swift.Int? = nil,
+            unit: CustomerProfilesClientTypes.ScheduleConfigurationUnit? = nil
+        ) {
+            self.interval = interval
+            self.unit = unit
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Information about scheduled execution timestamps.
+    public struct ScheduledExecutions: Swift.Sendable {
+        /// The timestamp of the last successful scheduled execution.
+        public var lastExecutedAt: Foundation.Date?
+        /// The timestamp of the next scheduled execution.
+        public var nextExecutedAt: Foundation.Date?
+
+        public init(
+            lastExecutedAt: Foundation.Date? = nil,
+            nextExecutedAt: Foundation.Date? = nil
+        ) {
+            self.lastExecutedAt = lastExecutedAt
+            self.nextExecutedAt = nextExecutedAt
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SegmentSubscriptionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case running
+        case starting
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SegmentSubscriptionStatus] {
+            return [
+                .failed,
+                .running,
+                .starting,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case .starting: return "STARTING"
+            case .stopped: return "STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetSegmentSubscriptionOutput: Swift.Sendable {
+    /// The timestamp of the most recent configuration change.
+    public var lastUpdatedAt: Foundation.Date?
+    /// A status message providing additional context, such as a failure reason.
+    public var message: Swift.String?
+    /// The schedule configuration for periodic membership event notifications.
+    public var scheduleConfiguration: CustomerProfilesClientTypes.ScheduleConfiguration?
+    /// Information about scheduled execution timestamps.
+    public var scheduledExecutions: CustomerProfilesClientTypes.ScheduledExecutions?
+    /// The timestamp of when the subscription was first started.
+    public var startedAt: Foundation.Date?
+    /// The current lifecycle status of the subscription. The following are valid values:
+    ///
+    /// * STARTING: Initial snapshot is in progress.
+    ///
+    /// * RUNNING: Notifications are active and running.
+    ///
+    /// * STOPPED: Notifications have been stopped.
+    ///
+    /// * FAILED: Notifications failed (for example, the Amazon Kinesis data stream became inaccessible).
+    public var status: CustomerProfilesClientTypes.SegmentSubscriptionStatus?
+
+    public init(
+        lastUpdatedAt: Foundation.Date? = nil,
+        message: Swift.String? = nil,
+        scheduleConfiguration: CustomerProfilesClientTypes.ScheduleConfiguration? = nil,
+        scheduledExecutions: CustomerProfilesClientTypes.ScheduledExecutions? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: CustomerProfilesClientTypes.SegmentSubscriptionStatus? = nil
+    ) {
+        self.lastUpdatedAt = lastUpdatedAt
+        self.message = message
+        self.scheduleConfiguration = scheduleConfiguration
+        self.scheduledExecutions = scheduledExecutions
+        self.startedAt = startedAt
+        self.status = status
+    }
 }
 
 extension CustomerProfilesClientTypes {
@@ -4161,8 +9140,7 @@ public struct GetSimilarProfilesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         searchKey: Swift.String? = nil,
         searchValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.matchType = matchType
         self.maxResults = maxResults
@@ -4193,14 +9171,323 @@ public struct GetSimilarProfilesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         profileIds: [Swift.String]? = nil,
         ruleLevel: Swift.Int? = nil
-    )
-    {
+    ) {
         self.confidenceScore = confidenceScore
         self.matchId = matchId
         self.matchType = matchType
         self.nextToken = nextToken
         self.profileIds = profileIds
         self.ruleLevel = ruleLevel
+    }
+}
+
+public struct GetStreamForSegmentsInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum EventSubscriptionState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case running
+        case stopped
+        case unhealthy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventSubscriptionState] {
+            return [
+                .running,
+                .stopped,
+                .unhealthy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .running: return "RUNNING"
+            case .stopped: return "STOPPED"
+            case .unhealthy: return "UNHEALTHY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetStreamForSegmentsOutput: Swift.Sendable {
+    /// The timestamp of when the stream was associated.
+    public var associatedAt: Foundation.Date?
+    /// A list of segments currently associated with the stream and their subscription status.
+    public var associatedSegments: [CustomerProfilesClientTypes.AssociatedSegment]?
+    /// The Amazon Resource Name (ARN) of the Amazon Kinesis data stream receiving segment membership events.
+    public var destinationArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role used for Amazon Kinesis and AWS Key Management Service (KMS) operations.
+    public var destinationRoleArn: Swift.String?
+    /// The timestamp of when the stream was disassociated.
+    public var disassociatedAt: Foundation.Date?
+    /// The unique name of the domain.
+    public var domainName: Swift.String?
+    /// The reason why the stream is in an unhealthy state, if applicable.
+    public var failureReason: Swift.String?
+    /// The operational state of the destination stream. The following are valid values:
+    ///
+    /// * RUNNING: The stream is associated and healthy. Segment membership events are being published.
+    ///
+    /// * UNHEALTHY: The stream is associated but events cannot currently be published. See FailureReason for details.
+    ///
+    /// * STOPPED: The stream is no longer publishing segment membership events.
+    public var state: CustomerProfilesClientTypes.EventSubscriptionState?
+
+    public init(
+        associatedAt: Foundation.Date? = nil,
+        associatedSegments: [CustomerProfilesClientTypes.AssociatedSegment]? = nil,
+        destinationArn: Swift.String? = nil,
+        destinationRoleArn: Swift.String? = nil,
+        disassociatedAt: Foundation.Date? = nil,
+        domainName: Swift.String? = nil,
+        failureReason: Swift.String? = nil,
+        state: CustomerProfilesClientTypes.EventSubscriptionState? = nil
+    ) {
+        self.associatedAt = associatedAt
+        self.associatedSegments = associatedSegments
+        self.destinationArn = destinationArn
+        self.destinationRoleArn = destinationRoleArn
+        self.disassociatedAt = disassociatedAt
+        self.domainName = domainName
+        self.failureReason = failureReason
+        self.state = state
+    }
+}
+
+public struct GetUploadJobInput: Swift.Sendable {
+    /// The unique name of the domain containing the upload job.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the upload job to retrieve.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        jobId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.jobId = jobId
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The summary of results for an upload job, including the number of updated, created, and failed records.
+    public struct ResultsSummary: Swift.Sendable {
+        /// The number of records that were newly created during the upload job.
+        public var createdRecords: Swift.Int?
+        /// The number of records that failed to be processed during the upload job.
+        public var failedRecords: Swift.Int?
+        /// The number of records that were updated during the upload job.
+        public var updatedRecords: Swift.Int?
+
+        public init(
+            createdRecords: Swift.Int? = nil,
+            failedRecords: Swift.Int? = nil,
+            updatedRecords: Swift.Int? = nil
+        ) {
+            self.createdRecords = createdRecords
+            self.failedRecords = failedRecords
+            self.updatedRecords = updatedRecords
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum UploadJobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case created
+        case failed
+        case inProgress
+        case partiallySucceeded
+        case stopped
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UploadJobStatus] {
+            return [
+                .created,
+                .failed,
+                .inProgress,
+                .partiallySucceeded,
+                .stopped,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .created: return "CREATED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .partiallySucceeded: return "PARTIALLY_SUCCEEDED"
+            case .stopped: return "STOPPED"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum StatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalFailure
+        case validationFailure
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StatusReason] {
+            return [
+                .internalFailure,
+                .validationFailure
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalFailure: return "INTERNAL_FAILURE"
+            case .validationFailure: return "VALIDATION_FAILURE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetUploadJobOutput: Swift.Sendable {
+    /// The timestamp when the upload job was completed.
+    public var completedAt: Foundation.Date?
+    /// The timestamp when the upload job was created.
+    public var createdAt: Foundation.Date?
+    /// The expiry duration for the profiles ingested with the upload job.
+    public var dataExpiry: Swift.Int?
+    /// The unique name of the upload job. Could be a file name to identify the upload job.
+    public var displayName: Swift.String?
+    /// The mapping between CSV Columns and Profile Object attributes for the upload job.
+    public var fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]?
+    /// The unique identifier of the upload job.
+    public var jobId: Swift.String?
+    /// The summary of results for the upload job, including the number of updated, created, and failed records.
+    public var resultsSummary: CustomerProfilesClientTypes.ResultsSummary?
+    /// The status describing the status for the upload job. The following are Valid Values:
+    ///
+    /// * CREATED: The upload job has been created, but has not started processing yet.
+    ///
+    /// * IN_PROGRESS: The upload job is currently in progress, ingesting and processing the profile data.
+    ///
+    /// * PARTIALLY_SUCCEEDED: The upload job has successfully completed the ingestion and processing of all profile data.
+    ///
+    /// * SUCCEEDED: The upload job has successfully completed the ingestion and processing of all profile data.
+    ///
+    /// * FAILED: The upload job has failed to complete.
+    ///
+    /// * STOPPED: The upload job has been manually stopped or terminated before completion.
+    public var status: CustomerProfilesClientTypes.UploadJobStatus?
+    /// The reason for the current status of the upload job. Possible reasons:
+    ///
+    /// * VALIDATION_FAILURE: The upload job has encountered an error or issue and was unable to complete the profile data ingestion.
+    ///
+    /// * INTERNAL_FAILURE: Failure caused from service side
+    public var statusReason: CustomerProfilesClientTypes.StatusReason?
+    /// The unique key columns used for de-duping the keys in the upload job.
+    public var uniqueKey: Swift.String?
+
+    public init(
+        completedAt: Foundation.Date? = nil,
+        createdAt: Foundation.Date? = nil,
+        dataExpiry: Swift.Int? = nil,
+        displayName: Swift.String? = nil,
+        fields: [Swift.String: CustomerProfilesClientTypes.ObjectTypeField]? = nil,
+        jobId: Swift.String? = nil,
+        resultsSummary: CustomerProfilesClientTypes.ResultsSummary? = nil,
+        status: CustomerProfilesClientTypes.UploadJobStatus? = nil,
+        statusReason: CustomerProfilesClientTypes.StatusReason? = nil,
+        uniqueKey: Swift.String? = nil
+    ) {
+        self.completedAt = completedAt
+        self.createdAt = createdAt
+        self.dataExpiry = dataExpiry
+        self.displayName = displayName
+        self.fields = fields
+        self.jobId = jobId
+        self.resultsSummary = resultsSummary
+        self.status = status
+        self.statusReason = statusReason
+        self.uniqueKey = uniqueKey
+    }
+}
+
+extension GetUploadJobOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetUploadJobOutput(completedAt: \(Swift.String(describing: completedAt)), createdAt: \(Swift.String(describing: createdAt)), dataExpiry: \(Swift.String(describing: dataExpiry)), displayName: \(Swift.String(describing: displayName)), jobId: \(Swift.String(describing: jobId)), resultsSummary: \(Swift.String(describing: resultsSummary)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), uniqueKey: \(Swift.String(describing: uniqueKey)), fields: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetUploadJobPathInput: Swift.Sendable {
+    /// The unique name of the domain containing the upload job.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the upload job to retrieve the upload path for. This is generated from the CreateUploadJob API.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        jobId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.jobId = jobId
+    }
+}
+
+public struct GetUploadJobPathOutput: Swift.Sendable {
+    /// The plaintext data key used to encrypt the upload file. To persist to the pre-signed url, use the client token and MD5 client token as header. The required headers are as follows:
+    ///
+    /// * x-amz-server-side-encryption-customer-key: Client Token
+    ///
+    /// * x-amz-server-side-encryption-customer-key-MD5: MD5 Client Token
+    ///
+    /// * x-amz-server-side-encryption-customer-algorithm: AES256
+    public var clientToken: Swift.String?
+    /// The pre-signed S3 URL for uploading the CSV file associated with the upload job.
+    /// This member is required.
+    public var url: Swift.String?
+    /// The expiry timestamp for the pre-signed URL, after which the URL will no longer be valid.
+    public var validUntil: Foundation.Date?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        url: Swift.String? = nil,
+        validUntil: Foundation.Date? = nil
+    ) {
+        self.clientToken = clientToken
+        self.url = url
+        self.validUntil = validUntil
     }
 }
 
@@ -4215,8 +9502,7 @@ public struct GetWorkflowInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.workflowId = workflowId
     }
@@ -4231,8 +9517,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             appflowIntegration: CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes? = nil
-        )
-        {
+        ) {
             self.appflowIntegration = appflowIntegration
         }
     }
@@ -4247,8 +9532,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             appflowIntegration: CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics? = nil
-        )
-        {
+        ) {
             self.appflowIntegration = appflowIntegration
         }
     }
@@ -4281,8 +9565,7 @@ public struct GetWorkflowOutput: Swift.Sendable {
         status: CustomerProfilesClientTypes.Status? = nil,
         workflowId: Swift.String? = nil,
         workflowType: CustomerProfilesClientTypes.WorkflowType? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.errorDescription = errorDescription
         self.lastUpdatedAt = lastUpdatedAt
@@ -4311,8 +9594,7 @@ public struct GetWorkflowStepsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4329,8 +9611,7 @@ extension CustomerProfilesClientTypes {
 
         public init(
             appflowIntegration: CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep? = nil
-        )
-        {
+        ) {
             self.appflowIntegration = appflowIntegration
         }
     }
@@ -4351,8 +9632,7 @@ public struct GetWorkflowStepsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         workflowId: Swift.String? = nil,
         workflowType: CustomerProfilesClientTypes.WorkflowType? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
         self.workflowId = workflowId
@@ -4376,8 +9656,7 @@ public struct ListAccountIntegrationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.includeHidden = includeHidden
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4395,9 +9674,11 @@ extension CustomerProfilesClientTypes {
         /// The unique name of the domain.
         /// This member is required.
         public var domainName: Swift.String?
+        /// A list of unique names for active event triggers associated with the integration.
+        public var eventTriggerNames: [Swift.String]?
         /// Boolean that shows if the Flow that's associated with the Integration is created in Amazon Appflow, or with ObjectTypeName equals _unstructured via API/CLI in flowDefinition.
         public var isUnstructured: Swift.Bool?
-        /// The timestamp of when the domain was most recently edited.
+        /// The timestamp of when the integration was most recently edited.
         /// This member is required.
         public var lastUpdatedAt: Foundation.Date?
         /// The name of the profile object type.
@@ -4406,6 +9687,8 @@ extension CustomerProfilesClientTypes {
         public var objectTypeNames: [Swift.String: Swift.String]?
         /// The Amazon Resource Name (ARN) of the IAM role. The Integration uses this role to make Customer Profiles requests on your behalf.
         public var roleArn: Swift.String?
+        /// The scope or boundary of the integration item's applicability.
+        public var scope: CustomerProfilesClientTypes.Scope?
         /// The tags used to organize, track, or control access for this resource.
         public var tags: [Swift.String: Swift.String]?
         /// The URI of the S3 bucket or any other type of data source.
@@ -4417,23 +9700,26 @@ extension CustomerProfilesClientTypes {
         public init(
             createdAt: Foundation.Date? = nil,
             domainName: Swift.String? = nil,
+            eventTriggerNames: [Swift.String]? = nil,
             isUnstructured: Swift.Bool? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             objectTypeName: Swift.String? = nil,
             objectTypeNames: [Swift.String: Swift.String]? = nil,
             roleArn: Swift.String? = nil,
+            scope: CustomerProfilesClientTypes.Scope? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             uri: Swift.String? = nil,
             workflowId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.domainName = domainName
+            self.eventTriggerNames = eventTriggerNames
             self.isUnstructured = isUnstructured
             self.lastUpdatedAt = lastUpdatedAt
             self.objectTypeName = objectTypeName
             self.objectTypeNames = objectTypeNames
             self.roleArn = roleArn
+            self.scope = scope
             self.tags = tags
             self.uri = uri
             self.workflowId = workflowId
@@ -4450,8 +9736,7 @@ public struct ListAccountIntegrationsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListIntegrationItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4470,8 +9755,7 @@ public struct ListCalculatedAttributeDefinitionsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4487,8 +9771,7 @@ public struct ListCalculatedAttributeDefinitionsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4516,8 +9799,7 @@ public struct ListCalculatedAttributesForProfileInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         profileId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4534,11 +9816,176 @@ public struct ListCalculatedAttributesForProfileOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
+}
+
+public struct ListDomainLayoutsInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of objects returned per page.
+    public var maxResults: Swift.Int?
+    /// Identifies the next page of results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The layout object that contains LayoutDefinitionName, Description, DisplayName, IsDefault, LayoutType, Tags, CreatedAt, LastUpdatedAt
+    public struct LayoutItem: Swift.Sendable {
+        /// The timestamp of when the layout was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The description of the layout
+        /// This member is required.
+        public var description: Swift.String?
+        /// The display name of the layout
+        /// This member is required.
+        public var displayName: Swift.String?
+        /// If set to true for a layout, this layout will be used by default to view data. If set to false, then layout will not be used by default but it can be used to view data by explicit selection on UI.
+        public var isDefault: Swift.Bool
+        /// The timestamp of when the layout was most recently updated.
+        /// This member is required.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The unique name of the layout.
+        /// This member is required.
+        public var layoutDefinitionName: Swift.String?
+        /// The type of layout that can be used to view data under customer profiles domain.
+        /// This member is required.
+        public var layoutType: CustomerProfilesClientTypes.LayoutType?
+        /// The tags used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            isDefault: Swift.Bool = false,
+            lastUpdatedAt: Foundation.Date? = nil,
+            layoutDefinitionName: Swift.String? = nil,
+            layoutType: CustomerProfilesClientTypes.LayoutType? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.displayName = displayName
+            self.isDefault = isDefault
+            self.lastUpdatedAt = lastUpdatedAt
+            self.layoutDefinitionName = layoutDefinitionName
+            self.layoutType = layoutType
+            self.tags = tags
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.LayoutItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "LayoutItem(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), isDefault: \(Swift.String(describing: isDefault)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListDomainLayoutsOutput: Swift.Sendable {
+    /// Contains summary information about an EventStream.
+    public var items: [CustomerProfilesClientTypes.LayoutItem]?
+    /// Identifies the next page of results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.LayoutItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListDomainObjectTypesInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of domain object types returned per page.
+    public var maxResults: Swift.Int?
+    /// The pagination token from the previous call to ListDomainObjectTypes.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Represents an item in the list of domain object types, containing basic information about a specific object type within a domain.
+    public struct DomainObjectTypesListItem: Swift.Sendable {
+        /// The timestamp of when the domain object type was created.
+        public var createdAt: Foundation.Date?
+        /// A description explaining the purpose and characteristics of this object type.
+        public var description: Swift.String?
+        /// The timestamp of when the domain object type was most recently edited.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The name that identifies the object type within the domain.
+        /// This member is required.
+        public var objectTypeName: Swift.String?
+        /// The tags used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            objectTypeName: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.lastUpdatedAt = lastUpdatedAt
+            self.objectTypeName = objectTypeName
+            self.tags = tags
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.DomainObjectTypesListItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DomainObjectTypesListItem(createdAt: \(Swift.String(describing: createdAt)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListDomainObjectTypesOutput: Swift.Sendable {
+    /// The list of domain object types.
+    public var items: [CustomerProfilesClientTypes.DomainObjectTypesListItem]?
+    /// The pagination token from the previous call to ListDomainObjectTypes.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.DomainObjectTypesListItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension ListDomainObjectTypesOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListDomainObjectTypesOutput(nextToken: \(Swift.String(describing: nextToken)), items: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListDomainsInput: Swift.Sendable {
@@ -4550,8 +9997,7 @@ public struct ListDomainsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4578,8 +10024,7 @@ extension CustomerProfilesClientTypes {
             domainName: Swift.String? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.domainName = domainName
             self.lastUpdatedAt = lastUpdatedAt
@@ -4597,8 +10042,7 @@ public struct ListDomainsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListDomainItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4617,8 +10061,7 @@ public struct ListEventStreamsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4642,8 +10085,7 @@ extension CustomerProfilesClientTypes {
             status: CustomerProfilesClientTypes.EventStreamDestinationStatus? = nil,
             unhealthySince: Foundation.Date? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.unhealthySince = unhealthySince
             self.uri = uri
@@ -4682,8 +10124,7 @@ extension CustomerProfilesClientTypes {
             state: CustomerProfilesClientTypes.EventStreamState? = nil,
             stoppedSince: Foundation.Date? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.destinationSummary = destinationSummary
             self.domainName = domainName
             self.eventStreamArn = eventStreamArn
@@ -4704,11 +10145,85 @@ public struct ListEventStreamsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.EventStreamSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
+}
+
+public struct ListEventTriggersInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The pagination token to use with ListEventTriggers.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The summary of the event trigger.
+    public struct EventTriggerSummaryItem: Swift.Sendable {
+        /// The timestamp of when the event trigger was created.
+        public var createdAt: Foundation.Date?
+        /// The description of the event trigger.
+        public var description: Swift.String?
+        /// The unique name of the event trigger.
+        public var eventTriggerName: Swift.String?
+        /// The timestamp of when the event trigger was most recently updated.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The unique name of the object type.
+        public var objectTypeName: Swift.String?
+        /// An array of key-value pairs to apply to this resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            eventTriggerName: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            objectTypeName: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.eventTriggerName = eventTriggerName
+            self.lastUpdatedAt = lastUpdatedAt
+            self.objectTypeName = objectTypeName
+            self.tags = tags
+        }
+    }
+}
+
+public struct ListEventTriggersOutput: Swift.Sendable {
+    /// The list of Event Triggers.
+    public var items: [CustomerProfilesClientTypes.EventTriggerSummaryItem]?
+    /// The pagination token from the previous call to ListEventTriggers.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.EventTriggerSummaryItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension ListEventTriggersOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListEventTriggersOutput(nextToken: \(Swift.String(describing: nextToken)), items: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListIdentityResolutionJobsInput: Swift.Sendable {
@@ -4724,8 +10239,7 @@ public struct ListIdentityResolutionJobsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4776,8 +10290,7 @@ extension CustomerProfilesClientTypes {
             jobStats: CustomerProfilesClientTypes.JobStats? = nil,
             message: Swift.String? = nil,
             status: CustomerProfilesClientTypes.IdentityResolutionJobStatus? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.exportingLocation = exportingLocation
             self.jobEndTime = jobEndTime
@@ -4799,8 +10312,7 @@ public struct ListIdentityResolutionJobsOutput: Swift.Sendable {
     public init(
         identityResolutionJobsList: [CustomerProfilesClientTypes.IdentityResolutionJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityResolutionJobsList = identityResolutionJobsList
         self.nextToken = nextToken
     }
@@ -4822,8 +10334,7 @@ public struct ListIntegrationsInput: Swift.Sendable {
         includeHidden: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.includeHidden = includeHidden
         self.maxResults = maxResults
@@ -4840,10 +10351,276 @@ public struct ListIntegrationsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListIntegrationItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
+    }
+}
+
+public struct ListObjectTypeAttributesInput: Swift.Sendable {
+    /// The unique identifier of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of objects returned per page.
+    public var maxResults: Swift.Int?
+    /// The pagination token from the previous call.
+    public var nextToken: Swift.String?
+    /// The name of the profile object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.objectTypeName = objectTypeName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Item that contains the attribute and when it was last updated.
+    public struct ListObjectTypeAttributeItem: Swift.Sendable {
+        /// Name of the attribute.
+        /// This member is required.
+        public var attributeName: Swift.String?
+        /// When the attribute was last updated.
+        /// This member is required.
+        public var lastUpdatedAt: Foundation.Date?
+
+        public init(
+            attributeName: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil
+        ) {
+            self.attributeName = attributeName
+            self.lastUpdatedAt = lastUpdatedAt
+        }
+    }
+}
+
+public struct ListObjectTypeAttributesOutput: Swift.Sendable {
+    /// The items returned as part of the response.
+    public var items: [CustomerProfilesClientTypes.ListObjectTypeAttributeItem]?
+    /// The pagination token from the previous call.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.ListObjectTypeAttributeItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListObjectTypeAttributeValuesInput: Swift.Sendable {
+    /// The attribute name.
+    /// This member is required.
+    public var attributeName: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of objects returned per page. Valid Range: Minimum value of 1. Maximum value of 100. If not provided default as 100.
+    public var maxResults: Swift.Int?
+    /// The pagination token from the previous call.
+    public var nextToken: Swift.String?
+    /// The unique name of the domain object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+
+    public init(
+        attributeName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil
+    ) {
+        self.attributeName = attributeName
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.objectTypeName = objectTypeName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Represents an item in the list of object type attribute values with its associated metadata.
+    public struct ListObjectTypeAttributeValuesItem: Swift.Sendable {
+        /// The timestamp of when the object type attribute value was most recently updated.
+        /// This member is required.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The actual value of the object type attribute.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            lastUpdatedAt: Foundation.Date? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.lastUpdatedAt = lastUpdatedAt
+            self.value = value
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ListObjectTypeAttributeValuesItem(lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), value: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListObjectTypeAttributeValuesOutput: Swift.Sendable {
+    /// A list of unique attribute values sorted on the basis of LastUpdatedAt.
+    public var items: [CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem]?
+    /// The pagination token from the previous call to call ListObjectTypeAttributeValues.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListProfileAttributeValuesInput: Swift.Sendable {
+    /// The attribute name.
+    /// This member is required.
+    public var attributeName: Swift.String?
+    /// The unique identifier of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+
+    public init(
+        attributeName: Swift.String? = nil,
+        domainName: Swift.String? = nil
+    ) {
+        self.attributeName = attributeName
+        self.domainName = domainName
+    }
+}
+
+public struct ListProfileAttributeValuesOutput: Swift.Sendable {
+    /// The attribute name.
+    public var attributeName: Swift.String?
+    /// The name of the domain.
+    public var domainName: Swift.String?
+    /// The items returned as part of the response.
+    public var items: [CustomerProfilesClientTypes.AttributeValueItem]?
+    /// The status code for the response.
+    public var statusCode: Swift.Int
+
+    public init(
+        attributeName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        items: [CustomerProfilesClientTypes.AttributeValueItem]? = nil,
+        statusCode: Swift.Int = 0
+    ) {
+        self.attributeName = attributeName
+        self.domainName = domainName
+        self.items = items
+        self.statusCode = statusCode
+    }
+}
+
+public struct ListProfileHistoryRecordsInput: Swift.Sendable {
+    /// Applies a filter to include profile history records only with the specified ActionType value in the response.
+    public var actionType: CustomerProfilesClientTypes.ActionType?
+    /// The unique name of the domain for which to return profile history records.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// Applies a filter to include profile history records only with the specified ObjectTypeName value in the response.
+    public var objectTypeName: Swift.String?
+    /// Applies a filter to include profile history records only with the specified PerformedBy value in the response. The PerformedBy value can be the Amazon Resource Name (ARN) of the person or service principal who performed the action.
+    public var performedBy: Swift.String?
+    /// The identifier of the profile to be taken.
+    /// This member is required.
+    public var profileId: Swift.String?
+
+    public init(
+        actionType: CustomerProfilesClientTypes.ActionType? = nil,
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil,
+        performedBy: Swift.String? = nil,
+        profileId: Swift.String? = nil
+    ) {
+        self.actionType = actionType
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.objectTypeName = objectTypeName
+        self.performedBy = performedBy
+        self.profileId = profileId
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Contains profile history record metadata.
+    public struct ProfileHistoryRecord: Swift.Sendable {
+        /// The action type of the profile history record.
+        /// This member is required.
+        public var actionType: CustomerProfilesClientTypes.ActionType?
+        /// The timestamp of when the profile history record was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The unique identifier of the profile history record.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The timestamp of when the profile history record was last updated.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The name of the profile object type.
+        /// This member is required.
+        public var objectTypeName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the person or service principal who performed the action.
+        public var performedBy: Swift.String?
+        /// The unique identifier of the profile object generated by the service.
+        public var profileObjectUniqueKey: Swift.String?
+
+        public init(
+            actionType: CustomerProfilesClientTypes.ActionType? = nil,
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            objectTypeName: Swift.String? = nil,
+            performedBy: Swift.String? = nil,
+            profileObjectUniqueKey: Swift.String? = nil
+        ) {
+            self.actionType = actionType
+            self.createdAt = createdAt
+            self.id = id
+            self.lastUpdatedAt = lastUpdatedAt
+            self.objectTypeName = objectTypeName
+            self.performedBy = performedBy
+            self.profileObjectUniqueKey = profileObjectUniqueKey
+        }
+    }
+}
+
+public struct ListProfileHistoryRecordsOutput: Swift.Sendable {
+    /// If there are additional results, this is the token for the next set of results.
+    public var nextToken: Swift.String?
+    /// The list of profile history records.
+    public var profileHistoryRecords: [CustomerProfilesClientTypes.ProfileHistoryRecord]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        profileHistoryRecords: [CustomerProfilesClientTypes.ProfileHistoryRecord]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.profileHistoryRecords = profileHistoryRecords
     }
 }
 
@@ -4861,8 +10638,7 @@ extension CustomerProfilesClientTypes {
         public init(
             keyName: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.keyName = keyName
             self.values = values
         }
@@ -4893,8 +10669,7 @@ public struct ListProfileObjectsInput: Swift.Sendable {
         objectFilter: CustomerProfilesClientTypes.ObjectFilter? = nil,
         objectTypeName: Swift.String? = nil,
         profileId: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4919,8 +10694,7 @@ extension CustomerProfilesClientTypes {
             object: Swift.String? = nil,
             objectTypeName: Swift.String? = nil,
             profileObjectUniqueKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
             self.objectTypeName = objectTypeName
             self.profileObjectUniqueKey = profileObjectUniqueKey
@@ -4942,8 +10716,7 @@ public struct ListProfileObjectsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListProfileObjectsItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -4962,8 +10735,7 @@ public struct ListProfileObjectTypesInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4979,7 +10751,7 @@ extension CustomerProfilesClientTypes {
         /// Description of the profile object type.
         /// This member is required.
         public var description: Swift.String?
-        /// The timestamp of when the domain was most recently edited.
+        /// The timestamp of when the profile object type was most recently edited.
         public var lastUpdatedAt: Foundation.Date?
         /// The amount of provisioned profile object max count available.
         public var maxAvailableProfileObjectCount: Swift.Int?
@@ -4988,6 +10760,8 @@ extension CustomerProfilesClientTypes {
         /// The name of the profile object type.
         /// This member is required.
         public var objectTypeName: Swift.String?
+        /// An integer that determines the priority of this object type when data from multiple sources is ingested. Lower values take priority. Object types without a specified source priority default to the lowest priority.
+        public var sourcePriority: Swift.Int?
         /// The tags used to organize, track, or control access for this resource.
         public var tags: [Swift.String: Swift.String]?
 
@@ -4998,15 +10772,16 @@ extension CustomerProfilesClientTypes {
             maxAvailableProfileObjectCount: Swift.Int? = nil,
             maxProfileObjectCount: Swift.Int? = nil,
             objectTypeName: Swift.String? = nil,
+            sourcePriority: Swift.Int? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.lastUpdatedAt = lastUpdatedAt
             self.maxAvailableProfileObjectCount = maxAvailableProfileObjectCount
             self.maxProfileObjectCount = maxProfileObjectCount
             self.objectTypeName = objectTypeName
+            self.sourcePriority = sourcePriority
             self.tags = tags
         }
     }
@@ -5021,8 +10796,7 @@ public struct ListProfileObjectTypesOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListProfileObjectTypeItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -5042,8 +10816,7 @@ public struct ListProfileObjectTypeTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5064,8 +10837,7 @@ extension CustomerProfilesClientTypes {
             sourceName: Swift.String? = nil,
             sourceObject: Swift.String? = nil,
             templateId: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceName = sourceName
             self.sourceObject = sourceObject
             self.templateId = templateId
@@ -5082,10 +10854,302 @@ public struct ListProfileObjectTypeTemplatesOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
+    }
+}
+
+public struct ListRecommenderFiltersInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of recommender filters to return in the response. The default value is 100.
+    public var maxResults: Swift.Int?
+    /// A token received from a previous ListRecommenderFilters call to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Provides a summary of a recommender filter's configuration and current state.
+    public struct RecommenderFilterSummary: Swift.Sendable {
+        /// The timestamp when the recommender filter was created.
+        public var createdAt: Foundation.Date?
+        /// A description of the recommender filter's purpose and characteristics.
+        public var description: Swift.String?
+        /// If the recommender filter is in a failed state, provides the reason for the failure.
+        public var failureReason: Swift.String?
+        /// The filter expression that defines which items to include or exclude from recommendations.
+        public var recommenderFilterExpression: Swift.String?
+        /// The name of the recommender filter.
+        public var recommenderFilterName: Swift.String?
+        /// The name of the recommender schema associated with this recommender filter.
+        public var recommenderSchemaName: Swift.String?
+        /// The current operational status of the recommender filter.
+        public var status: CustomerProfilesClientTypes.RecommenderFilterStatus?
+        /// The tags used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            failureReason: Swift.String? = nil,
+            recommenderFilterExpression: Swift.String? = nil,
+            recommenderFilterName: Swift.String? = nil,
+            recommenderSchemaName: Swift.String? = nil,
+            status: CustomerProfilesClientTypes.RecommenderFilterStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.failureReason = failureReason
+            self.recommenderFilterExpression = recommenderFilterExpression
+            self.recommenderFilterName = recommenderFilterName
+            self.recommenderSchemaName = recommenderSchemaName
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderFilterSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecommenderFilterSummary(createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), recommenderFilterName: \(Swift.String(describing: recommenderFilterName)), recommenderSchemaName: \(Swift.String(describing: recommenderSchemaName)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", recommenderFilterExpression: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListRecommenderFiltersOutput: Swift.Sendable {
+    /// A token to retrieve the next page of results. Null if there are no more results to retrieve.
+    public var nextToken: Swift.String?
+    /// A list of recommender filters and their properties in the specified domain.
+    public var recommenderFilters: [CustomerProfilesClientTypes.RecommenderFilterSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recommenderFilters: [CustomerProfilesClientTypes.RecommenderFilterSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recommenderFilters = recommenderFilters
+    }
+}
+
+public struct ListRecommenderRecipesInput: Swift.Sendable {
+    /// The maximum number of recommender recipes to return in the response. The default value is 100.
+    public var maxResults: Swift.Int?
+    /// A token received from a previous ListRecommenderRecipes call to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Defines the algorithm and approach used to generate recommendations.
+    public struct RecommenderRecipe: Swift.Sendable {
+        /// A description of the recommender recipe's purpose and functionality.
+        public var description: Swift.String?
+        /// The name of the recommender recipe.
+        public var name: CustomerProfilesClientTypes.RecommenderRecipeName?
+
+        public init(
+            description: Swift.String? = nil,
+            name: CustomerProfilesClientTypes.RecommenderRecipeName? = nil
+        ) {
+            self.description = description
+            self.name = name
+        }
+    }
+}
+
+public struct ListRecommenderRecipesOutput: Swift.Sendable {
+    /// A token to retrieve the next page of results. Null if there are no more results to retrieve.
+    public var nextToken: Swift.String?
+    /// A list of available recommender recipes and their properties.
+    public var recommenderRecipes: [CustomerProfilesClientTypes.RecommenderRecipe]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recommenderRecipes: [CustomerProfilesClientTypes.RecommenderRecipe]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recommenderRecipes = recommenderRecipes
+    }
+}
+
+public struct ListRecommendersInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of recommenders to return in the response. The default value is 100.
+    public var maxResults: Swift.Int?
+    /// A token received from a previous ListRecommenders call to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Provides a summary of a recommender's configuration and current state.
+    public struct RecommenderSummary: Swift.Sendable {
+        /// The timestamp when the recommender was created.
+        public var createdAt: Foundation.Date?
+        /// A description of the recommender's purpose and characteristics.
+        public var description: Swift.String?
+        /// If the recommender is in a failed state, provides the reason for the failure.
+        public var failureReason: Swift.String?
+        /// The timestamp of when the recommender was edited.
+        public var lastUpdatedAt: Foundation.Date?
+        /// Information about the most recent update performed on the recommender, including its status and timing.
+        public var latestRecommenderUpdate: CustomerProfilesClientTypes.RecommenderUpdate?
+        /// The name of the recipe used by this recommender.
+        public var recipeName: CustomerProfilesClientTypes.RecommenderRecipeName?
+        /// The configuration settings applied to this recommender.
+        public var recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig?
+        /// The name of the recommender.
+        public var recommenderName: Swift.String?
+        /// The name of the recommender schema associated with this recommender.
+        public var recommenderSchemaName: Swift.String?
+        /// The current operational status of the recommender.
+        public var status: CustomerProfilesClientTypes.RecommenderStatus?
+        /// The tags used to organize, track, or control access for this resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            failureReason: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            latestRecommenderUpdate: CustomerProfilesClientTypes.RecommenderUpdate? = nil,
+            recipeName: CustomerProfilesClientTypes.RecommenderRecipeName? = nil,
+            recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig? = nil,
+            recommenderName: Swift.String? = nil,
+            recommenderSchemaName: Swift.String? = nil,
+            status: CustomerProfilesClientTypes.RecommenderStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.failureReason = failureReason
+            self.lastUpdatedAt = lastUpdatedAt
+            self.latestRecommenderUpdate = latestRecommenderUpdate
+            self.recipeName = recipeName
+            self.recommenderConfig = recommenderConfig
+            self.recommenderName = recommenderName
+            self.recommenderSchemaName = recommenderSchemaName
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RecommenderSummary(createdAt: \(Swift.String(describing: createdAt)), failureReason: \(Swift.String(describing: failureReason)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), latestRecommenderUpdate: \(Swift.String(describing: latestRecommenderUpdate)), recipeName: \(Swift.String(describing: recipeName)), recommenderConfig: \(Swift.String(describing: recommenderConfig)), recommenderName: \(Swift.String(describing: recommenderName)), recommenderSchemaName: \(Swift.String(describing: recommenderSchemaName)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListRecommendersOutput: Swift.Sendable {
+    /// A token to retrieve the next page of results. Null if there are no more results to retrieve.
+    public var nextToken: Swift.String?
+    /// A list of recommenders and their properties in the specified domain.
+    public var recommenders: [CustomerProfilesClientTypes.RecommenderSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recommenders: [CustomerProfilesClientTypes.RecommenderSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recommenders = recommenders
+    }
+}
+
+public struct ListRecommenderSchemasInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of recommender schemas to return in the response. The default value is 100.
+    public var maxResults: Swift.Int?
+    /// A token received from a previous ListRecommenderSchemas call to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Provides a summary of a recommender schema's configuration and current state.
+    public struct RecommenderSchemaSummary: Swift.Sendable {
+        /// The timestamp when the recommender schema was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// A map of dataset type to column definitions included in the schema.
+        /// This member is required.
+        public var fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]?
+        /// The name of the recommender schema.
+        /// This member is required.
+        public var recommenderSchemaName: Swift.String?
+        /// The current operational status of the recommender schema.
+        /// This member is required.
+        public var status: CustomerProfilesClientTypes.RecommenderSchemaStatus?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            fields: [Swift.String: [CustomerProfilesClientTypes.RecommenderSchemaField]]? = nil,
+            recommenderSchemaName: Swift.String? = nil,
+            status: CustomerProfilesClientTypes.RecommenderSchemaStatus? = nil
+        ) {
+            self.createdAt = createdAt
+            self.fields = fields
+            self.recommenderSchemaName = recommenderSchemaName
+            self.status = status
+        }
+    }
+}
+
+public struct ListRecommenderSchemasOutput: Swift.Sendable {
+    /// A token to retrieve the next page of results. Null if there are no more results to retrieve.
+    public var nextToken: Swift.String?
+    /// A list of recommender schemas and their properties in the specified domain.
+    public var recommenderSchemas: [CustomerProfilesClientTypes.RecommenderSchemaSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recommenderSchemas: [CustomerProfilesClientTypes.RecommenderSchemaSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recommenderSchemas = recommenderSchemas
     }
 }
 
@@ -5102,8 +11166,7 @@ public struct ListRuleBasedMatchesInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5119,9 +11182,220 @@ public struct ListRuleBasedMatchesOutput: Swift.Sendable {
     public init(
         matchIds: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.matchIds = matchIds
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListSegmentDefinitionsInput: Swift.Sendable {
+    /// The unique identifier of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of objects returned per page.
+    public var maxResults: Swift.Int?
+    /// The pagination token from the previous call.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Object holding the segment definition fields.
+    public struct SegmentDefinitionItem: Swift.Sendable {
+        /// When the segment definition was created.
+        public var createdAt: Foundation.Date?
+        /// The description of the segment definition.
+        public var description: Swift.String?
+        /// Display name of the segment definition.
+        public var displayName: Swift.String?
+        /// The arn of the segment definition.
+        public var segmentDefinitionArn: Swift.String?
+        /// Name of the segment definition.
+        public var segmentDefinitionName: Swift.String?
+        /// The segment type. Classic : Segments created using traditional SegmentGroup structure Enhanced : Segments created using SQL queries
+        public var segmentType: CustomerProfilesClientTypes.SegmentType?
+        /// The tags belonging to the segment definition.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            segmentDefinitionArn: Swift.String? = nil,
+            segmentDefinitionName: Swift.String? = nil,
+            segmentType: CustomerProfilesClientTypes.SegmentType? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.createdAt = createdAt
+            self.description = description
+            self.displayName = displayName
+            self.segmentDefinitionArn = segmentDefinitionArn
+            self.segmentDefinitionName = segmentDefinitionName
+            self.segmentType = segmentType
+            self.tags = tags
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentDefinitionItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SegmentDefinitionItem(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), segmentDefinitionArn: \(Swift.String(describing: segmentDefinitionArn)), segmentDefinitionName: \(Swift.String(describing: segmentDefinitionName)), segmentType: \(Swift.String(describing: segmentType)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListSegmentDefinitionsOutput: Swift.Sendable {
+    /// List of segment definitions.
+    public var items: [CustomerProfilesClientTypes.SegmentDefinitionItem]?
+    /// The pagination token from the previous call.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.SegmentDefinitionItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListSegmentSubscriptionEventsInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of events to return per page.
+    public var maxResults: Swift.Int?
+    /// The pagination token from the previous call to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SubscriptionEvent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case joined
+        case `left`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SubscriptionEvent] {
+            return [
+                .joined,
+                .left
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .joined: return "JOINED"
+            case .left: return "LEFT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    public enum SubscriptionEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case live
+        case schedule
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SubscriptionEventType] {
+            return [
+                .live,
+                .schedule
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .live: return "LIVE"
+            case .schedule: return "SCHEDULE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Represents a single segment membership event.
+    public struct SubscriptionEventItem: Swift.Sendable {
+        /// Whether the profile joined or left the segment. The following are valid values:
+        ///
+        /// * JOINED: The profile joined the segment.
+        ///
+        /// * LEFT: The profile left the segment.
+        public var event: CustomerProfilesClientTypes.SubscriptionEvent?
+        /// The type of event that triggered the membership change. The following are valid values:
+        ///
+        /// * LIVE: Real-time event triggered by a profile or calculated attribute change (Classic segments only).
+        ///
+        /// * SCHEDULE: Event generated during a scheduled execution.
+        public var eventType: CustomerProfilesClientTypes.SubscriptionEventType?
+        /// The unique identifier of a customer profile.
+        public var profileId: Swift.String?
+        /// The timestamp of when the membership change was detected.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            event: CustomerProfilesClientTypes.SubscriptionEvent? = nil,
+            eventType: CustomerProfilesClientTypes.SubscriptionEventType? = nil,
+            profileId: Swift.String? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.event = event
+            self.eventType = eventType
+            self.profileId = profileId
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct ListSegmentSubscriptionEventsOutput: Swift.Sendable {
+    /// A list of segment membership events.
+    public var events: [CustomerProfilesClientTypes.SubscriptionEventItem]?
+    /// The pagination token to use to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        events: [CustomerProfilesClientTypes.SubscriptionEventItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.events = events
         self.nextToken = nextToken
     }
 }
@@ -5133,8 +11407,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -5145,9 +11418,82 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
+    }
+}
+
+public struct ListUploadJobsInput: Swift.Sendable {
+    /// The unique name of the domain to list upload jobs for.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The maximum number of upload jobs to return per page.
+    public var maxResults: Swift.Int?
+    /// The pagination token from the previous call to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The summary information for an individual upload job.
+    public struct UploadJobItem: Swift.Sendable {
+        /// The timestamp when the upload job was completed.
+        public var completedAt: Foundation.Date?
+        /// The timestamp when the upload job was created.
+        public var createdAt: Foundation.Date?
+        /// The expiry duration for the profiles ingested with the upload job.
+        public var dataExpiry: Swift.Int?
+        /// The name of the upload job.
+        public var displayName: Swift.String?
+        /// The unique identifier of the upload job.
+        public var jobId: Swift.String?
+        /// The current status of the upload job.
+        public var status: CustomerProfilesClientTypes.UploadJobStatus?
+        /// The reason for the current status of the upload job.
+        public var statusReason: CustomerProfilesClientTypes.StatusReason?
+
+        public init(
+            completedAt: Foundation.Date? = nil,
+            createdAt: Foundation.Date? = nil,
+            dataExpiry: Swift.Int? = nil,
+            displayName: Swift.String? = nil,
+            jobId: Swift.String? = nil,
+            status: CustomerProfilesClientTypes.UploadJobStatus? = nil,
+            statusReason: CustomerProfilesClientTypes.StatusReason? = nil
+        ) {
+            self.completedAt = completedAt
+            self.createdAt = createdAt
+            self.dataExpiry = dataExpiry
+            self.displayName = displayName
+            self.jobId = jobId
+            self.status = status
+            self.statusReason = statusReason
+        }
+    }
+}
+
+public struct ListUploadJobsOutput: Swift.Sendable {
+    /// The list of upload jobs for the specified domain.
+    public var items: [CustomerProfilesClientTypes.UploadJobItem]?
+    /// The pagination token to use to retrieve the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [CustomerProfilesClientTypes.UploadJobItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
     }
 }
 
@@ -5176,8 +11522,7 @@ public struct ListWorkflowsInput: Swift.Sendable {
         queryStartDate: Foundation.Date? = nil,
         status: CustomerProfilesClientTypes.Status? = nil,
         workflowType: CustomerProfilesClientTypes.WorkflowType? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5218,8 +11563,7 @@ extension CustomerProfilesClientTypes {
             statusDescription: Swift.String? = nil,
             workflowId: Swift.String? = nil,
             workflowType: CustomerProfilesClientTypes.WorkflowType? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.lastUpdatedAt = lastUpdatedAt
             self.status = status
@@ -5239,8 +11583,7 @@ public struct ListWorkflowsOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.ListWorkflowsItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -5270,6 +11613,8 @@ extension CustomerProfilesClientTypes {
         public var businessPhoneNumber: Swift.String?
         /// A unique identifier for the email address field to be merged.
         public var emailAddress: Swift.String?
+        /// A unique identifier for the engagement preferences field to be merged.
+        public var engagementPreferences: Swift.String?
         /// A unique identifier for the first name field to be merged.
         public var firstName: Swift.String?
         /// A unique identifier for the gender field to be merged.
@@ -5290,6 +11635,8 @@ extension CustomerProfilesClientTypes {
         public var personalEmailAddress: Swift.String?
         /// A unique identifier for the phone number field to be merged.
         public var phoneNumber: Swift.String?
+        /// A unique identifier for the profile type field to be merged.
+        public var profileType: Swift.String?
         /// A unique identifier for the shipping address field to be merged.
         public var shippingAddress: Swift.String?
 
@@ -5304,6 +11651,7 @@ extension CustomerProfilesClientTypes {
             businessName: Swift.String? = nil,
             businessPhoneNumber: Swift.String? = nil,
             emailAddress: Swift.String? = nil,
+            engagementPreferences: Swift.String? = nil,
             firstName: Swift.String? = nil,
             gender: Swift.String? = nil,
             homePhoneNumber: Swift.String? = nil,
@@ -5314,9 +11662,9 @@ extension CustomerProfilesClientTypes {
             partyType: Swift.String? = nil,
             personalEmailAddress: Swift.String? = nil,
             phoneNumber: Swift.String? = nil,
+            profileType: Swift.String? = nil,
             shippingAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountNumber = accountNumber
             self.additionalInformation = additionalInformation
             self.address = address
@@ -5327,6 +11675,7 @@ extension CustomerProfilesClientTypes {
             self.businessName = businessName
             self.businessPhoneNumber = businessPhoneNumber
             self.emailAddress = emailAddress
+            self.engagementPreferences = engagementPreferences
             self.firstName = firstName
             self.gender = gender
             self.homePhoneNumber = homePhoneNumber
@@ -5337,6 +11686,7 @@ extension CustomerProfilesClientTypes {
             self.partyType = partyType
             self.personalEmailAddress = personalEmailAddress
             self.phoneNumber = phoneNumber
+            self.profileType = profileType
             self.shippingAddress = shippingAddress
         }
     }
@@ -5360,8 +11710,7 @@ public struct MergeProfilesInput: Swift.Sendable {
         fieldSourceProfileIds: CustomerProfilesClientTypes.FieldSourceProfileIds? = nil,
         mainProfileId: Swift.String? = nil,
         profileIdsToBeMerged: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.fieldSourceProfileIds = fieldSourceProfileIds
         self.mainProfileId = mainProfileId
@@ -5375,16 +11724,96 @@ public struct MergeProfilesOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
+}
+
+public struct PutDomainObjectTypeInput: Swift.Sendable {
+    /// The description of the domain object type.
+    public var description: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The customer provided KMS key used to encrypt this type of domain object.
+    public var encryptionKey: Swift.String?
+    /// A map of field names to their corresponding domain object type field definitions.
+    /// This member is required.
+    public var fields: [Swift.String: CustomerProfilesClientTypes.DomainObjectTypeField]?
+    /// The unique name of the domain object type.
+    /// This member is required.
+    public var objectTypeName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        encryptionKey: Swift.String? = nil,
+        fields: [Swift.String: CustomerProfilesClientTypes.DomainObjectTypeField]? = nil,
+        objectTypeName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.domainName = domainName
+        self.encryptionKey = encryptionKey
+        self.fields = fields
+        self.objectTypeName = objectTypeName
+        self.tags = tags
+    }
+}
+
+extension PutDomainObjectTypeInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PutDomainObjectTypeInput(domainName: \(Swift.String(describing: domainName)), encryptionKey: \(Swift.String(describing: encryptionKey)), fields: \(Swift.String(describing: fields)), objectTypeName: \(Swift.String(describing: objectTypeName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct PutDomainObjectTypeOutput: Swift.Sendable {
+    /// The timestamp of when the domain object type was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the domain object type.
+    public var description: Swift.String?
+    /// The customer provided KMS key used to encrypt this type of domain object.
+    public var encryptionKey: Swift.String?
+    /// A map of field names to their corresponding domain object type field definitions.
+    public var fields: [Swift.String: CustomerProfilesClientTypes.DomainObjectTypeField]?
+    /// The timestamp of when the domain object type was most recently edited.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The unique name of the domain object type.
+    public var objectTypeName: Swift.String?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        encryptionKey: Swift.String? = nil,
+        fields: [Swift.String: CustomerProfilesClientTypes.DomainObjectTypeField]? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        objectTypeName: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.encryptionKey = encryptionKey
+        self.fields = fields
+        self.lastUpdatedAt = lastUpdatedAt
+        self.objectTypeName = objectTypeName
+        self.tags = tags
+    }
+}
+
+extension PutDomainObjectTypeOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PutDomainObjectTypeOutput(createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), fields: \(Swift.String(describing: fields)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\")"}
 }
 
 public struct PutIntegrationInput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
     public var domainName: Swift.String?
+    /// A list of unique names for active event triggers associated with the integration.
+    public var eventTriggerNames: [Swift.String]?
     /// The configuration that controls how Customer Profiles retrieves data from the source.
     public var flowDefinition: CustomerProfilesClientTypes.FlowDefinition?
     /// The name of the profile object type.
@@ -5393,6 +11822,8 @@ public struct PutIntegrationInput: Swift.Sendable {
     public var objectTypeNames: [Swift.String: Swift.String]?
     /// The Amazon Resource Name (ARN) of the IAM role. The Integration uses this role to make Customer Profiles requests on your behalf.
     public var roleArn: Swift.String?
+    /// Specifies whether the integration applies to profile level data (associated with profiles) or domain level data (not associated with any specific profile). The default value is PROFILE.
+    public var scope: CustomerProfilesClientTypes.Scope?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// The URI of the S3 bucket or any other type of data source.
@@ -5400,19 +11831,22 @@ public struct PutIntegrationInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil,
+        eventTriggerNames: [Swift.String]? = nil,
         flowDefinition: CustomerProfilesClientTypes.FlowDefinition? = nil,
         objectTypeName: Swift.String? = nil,
         objectTypeNames: [Swift.String: Swift.String]? = nil,
         roleArn: Swift.String? = nil,
+        scope: CustomerProfilesClientTypes.Scope? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
+        self.eventTriggerNames = eventTriggerNames
         self.flowDefinition = flowDefinition
         self.objectTypeName = objectTypeName
         self.objectTypeNames = objectTypeNames
         self.roleArn = roleArn
+        self.scope = scope
         self.tags = tags
         self.uri = uri
     }
@@ -5420,7 +11854,7 @@ public struct PutIntegrationInput: Swift.Sendable {
 
 extension PutIntegrationInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "PutIntegrationInput(domainName: \(Swift.String(describing: domainName)), objectTypeName: \(Swift.String(describing: objectTypeName)), objectTypeNames: \(Swift.String(describing: objectTypeNames)), roleArn: \(Swift.String(describing: roleArn)), tags: \(Swift.String(describing: tags)), uri: \(Swift.String(describing: uri)), flowDefinition: \"CONTENT_REDACTED\")"}
+        "PutIntegrationInput(domainName: \(Swift.String(describing: domainName)), eventTriggerNames: \(Swift.String(describing: eventTriggerNames)), objectTypeName: \(Swift.String(describing: objectTypeName)), objectTypeNames: \(Swift.String(describing: objectTypeNames)), roleArn: \(Swift.String(describing: roleArn)), scope: \(Swift.String(describing: scope)), tags: \(Swift.String(describing: tags)), uri: \(Swift.String(describing: uri)), flowDefinition: \"CONTENT_REDACTED\")"}
 }
 
 public struct PutIntegrationOutput: Swift.Sendable {
@@ -5430,6 +11864,8 @@ public struct PutIntegrationOutput: Swift.Sendable {
     /// The unique name of the domain.
     /// This member is required.
     public var domainName: Swift.String?
+    /// A list of unique names for active event triggers associated with the integration. This list would be empty if no Event Trigger is associated with the integration.
+    public var eventTriggerNames: [Swift.String]?
     /// Boolean that shows if the Flow that's associated with the Integration is created in Amazon Appflow, or with ObjectTypeName equals _unstructured via API/CLI in flowDefinition.
     public var isUnstructured: Swift.Bool?
     /// The timestamp of when the domain was most recently edited.
@@ -5441,6 +11877,8 @@ public struct PutIntegrationOutput: Swift.Sendable {
     public var objectTypeNames: [Swift.String: Swift.String]?
     /// The Amazon Resource Name (ARN) of the IAM role. The Integration uses this role to make Customer Profiles requests on your behalf.
     public var roleArn: Swift.String?
+    /// Specifies whether the integration applies to profile level data (associated with profiles) or domain level data (not associated with any specific profile). The default value is PROFILE.
+    public var scope: CustomerProfilesClientTypes.Scope?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// The URI of the S3 bucket or any other type of data source.
@@ -5452,23 +11890,26 @@ public struct PutIntegrationOutput: Swift.Sendable {
     public init(
         createdAt: Foundation.Date? = nil,
         domainName: Swift.String? = nil,
+        eventTriggerNames: [Swift.String]? = nil,
         isUnstructured: Swift.Bool? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
         objectTypeName: Swift.String? = nil,
         objectTypeNames: [Swift.String: Swift.String]? = nil,
         roleArn: Swift.String? = nil,
+        scope: CustomerProfilesClientTypes.Scope? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uri: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.domainName = domainName
+        self.eventTriggerNames = eventTriggerNames
         self.isUnstructured = isUnstructured
         self.lastUpdatedAt = lastUpdatedAt
         self.objectTypeName = objectTypeName
         self.objectTypeNames = objectTypeNames
         self.roleArn = roleArn
+        self.scope = scope
         self.tags = tags
         self.uri = uri
         self.workflowId = workflowId
@@ -5490,8 +11931,7 @@ public struct PutProfileObjectInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         object: Swift.String? = nil,
         objectTypeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.object = object
         self.objectTypeName = objectTypeName
@@ -5509,8 +11949,7 @@ public struct PutProfileObjectOutput: Swift.Sendable {
 
     public init(
         profileObjectUniqueKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileObjectUniqueKey = profileObjectUniqueKey
     }
 }
@@ -5539,6 +11978,8 @@ public struct PutProfileObjectTypeInput: Swift.Sendable {
     public var objectTypeName: Swift.String?
     /// The format of your sourceLastUpdatedTimestamp that was previously set up.
     public var sourceLastUpdatedTimestampFormat: Swift.String?
+    /// An integer that determines the priority of this object type when data from multiple sources is ingested. Lower values take priority. Object types without a specified source priority default to the lowest priority.
+    public var sourcePriority: Swift.Int?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// A unique identifier for the object template. For some attributes in the request, the service will use the default value from the object template when TemplateId is present. If these attributes are present in the request, the service may return a BadRequestException. These attributes include: AllowProfileCreation, SourceLastUpdatedTimestampFormat, Fields, and Keys. For example, if AllowProfileCreation is set to true when TemplateId is set, the service may return a BadRequestException.
@@ -5555,10 +11996,10 @@ public struct PutProfileObjectTypeInput: Swift.Sendable {
         maxProfileObjectCount: Swift.Int? = nil,
         objectTypeName: Swift.String? = nil,
         sourceLastUpdatedTimestampFormat: Swift.String? = nil,
+        sourcePriority: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowProfileCreation = allowProfileCreation
         self.description = description
         self.domainName = domainName
@@ -5569,6 +12010,7 @@ public struct PutProfileObjectTypeInput: Swift.Sendable {
         self.maxProfileObjectCount = maxProfileObjectCount
         self.objectTypeName = objectTypeName
         self.sourceLastUpdatedTimestampFormat = sourceLastUpdatedTimestampFormat
+        self.sourcePriority = sourcePriority
         self.tags = tags
         self.templateId = templateId
     }
@@ -5576,7 +12018,7 @@ public struct PutProfileObjectTypeInput: Swift.Sendable {
 
 extension PutProfileObjectTypeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "PutProfileObjectTypeInput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), domainName: \(Swift.String(describing: domainName)), encryptionKey: \(Swift.String(describing: encryptionKey)), expirationDays: \(Swift.String(describing: expirationDays)), maxProfileObjectCount: \(Swift.String(describing: maxProfileObjectCount)), objectTypeName: \(Swift.String(describing: objectTypeName)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), tags: \(Swift.String(describing: tags)), templateId: \(Swift.String(describing: templateId)), description: \"CONTENT_REDACTED\", fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
+        "PutProfileObjectTypeInput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), domainName: \(Swift.String(describing: domainName)), encryptionKey: \(Swift.String(describing: encryptionKey)), expirationDays: \(Swift.String(describing: expirationDays)), maxProfileObjectCount: \(Swift.String(describing: maxProfileObjectCount)), objectTypeName: \(Swift.String(describing: objectTypeName)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), sourcePriority: \(Swift.String(describing: sourcePriority)), tags: \(Swift.String(describing: tags)), templateId: \(Swift.String(describing: templateId)), description: \"CONTENT_REDACTED\", fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
 }
 
 public struct PutProfileObjectTypeOutput: Swift.Sendable {
@@ -5606,6 +12048,8 @@ public struct PutProfileObjectTypeOutput: Swift.Sendable {
     public var objectTypeName: Swift.String?
     /// The format of your sourceLastUpdatedTimestamp that was previously set up in fields that were parsed using [SimpleDateFormat](https://docs.oracle.com/javase/10/docs/api/java/text/SimpleDateFormat.html). If you have sourceLastUpdatedTimestamp in your field, you must set up sourceLastUpdatedTimestampFormat.
     public var sourceLastUpdatedTimestampFormat: Swift.String?
+    /// An integer that determines the priority of this object type when data from multiple sources is ingested. Lower values take priority. Object types without a specified source priority default to the lowest priority.
+    public var sourcePriority: Swift.Int?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
     /// A unique identifier for the object template.
@@ -5624,10 +12068,10 @@ public struct PutProfileObjectTypeOutput: Swift.Sendable {
         maxProfileObjectCount: Swift.Int? = nil,
         objectTypeName: Swift.String? = nil,
         sourceLastUpdatedTimestampFormat: Swift.String? = nil,
+        sourcePriority: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         templateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowProfileCreation = allowProfileCreation
         self.createdAt = createdAt
         self.description = description
@@ -5640,6 +12084,7 @@ public struct PutProfileObjectTypeOutput: Swift.Sendable {
         self.maxProfileObjectCount = maxProfileObjectCount
         self.objectTypeName = objectTypeName
         self.sourceLastUpdatedTimestampFormat = sourceLastUpdatedTimestampFormat
+        self.sourcePriority = sourcePriority
         self.tags = tags
         self.templateId = templateId
     }
@@ -5647,7 +12092,55 @@ public struct PutProfileObjectTypeOutput: Swift.Sendable {
 
 extension PutProfileObjectTypeOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "PutProfileObjectTypeOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), expirationDays: \(Swift.String(describing: expirationDays)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), maxAvailableProfileObjectCount: \(Swift.String(describing: maxAvailableProfileObjectCount)), maxProfileObjectCount: \(Swift.String(describing: maxProfileObjectCount)), objectTypeName: \(Swift.String(describing: objectTypeName)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), tags: \(Swift.String(describing: tags)), templateId: \(Swift.String(describing: templateId)), description: \"CONTENT_REDACTED\", fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
+        "PutProfileObjectTypeOutput(allowProfileCreation: \(Swift.String(describing: allowProfileCreation)), createdAt: \(Swift.String(describing: createdAt)), encryptionKey: \(Swift.String(describing: encryptionKey)), expirationDays: \(Swift.String(describing: expirationDays)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), maxAvailableProfileObjectCount: \(Swift.String(describing: maxAvailableProfileObjectCount)), maxProfileObjectCount: \(Swift.String(describing: maxProfileObjectCount)), objectTypeName: \(Swift.String(describing: objectTypeName)), sourceLastUpdatedTimestampFormat: \(Swift.String(describing: sourceLastUpdatedTimestampFormat)), sourcePriority: \(Swift.String(describing: sourcePriority)), tags: \(Swift.String(describing: tags)), templateId: \(Swift.String(describing: templateId)), description: \"CONTENT_REDACTED\", fields: \"CONTENT_REDACTED\", keys: \"CONTENT_REDACTED\")"}
+}
+
+public struct PutSegmentSubscriptionInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The optional schedule configuration that controls how often membership snapshots are run. If not provided, the subscription defaults to a 24-hour interval.
+    public var scheduleConfiguration: CustomerProfilesClientTypes.ScheduleConfiguration?
+    /// The unique name of the segment definition.
+    /// This member is required.
+    public var segmentDefinitionName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        scheduleConfiguration: CustomerProfilesClientTypes.ScheduleConfiguration? = nil,
+        segmentDefinitionName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.scheduleConfiguration = scheduleConfiguration
+        self.segmentDefinitionName = segmentDefinitionName
+    }
+}
+
+public struct PutSegmentSubscriptionOutput: Swift.Sendable {
+    /// The schedule configuration for the subscription, if configured.
+    public var scheduleConfiguration: CustomerProfilesClientTypes.ScheduleConfiguration?
+    /// The timestamp of when the subscription was started.
+    public var startedAt: Foundation.Date?
+    /// The current lifecycle status of the subscription. The following are valid values:
+    ///
+    /// * STARTING: Initial snapshot is in progress.
+    ///
+    /// * RUNNING: Notifications are active and running.
+    ///
+    /// * STOPPED: Notifications have been stopped.
+    ///
+    /// * FAILED: Notifications failed (for example, the Amazon Kinesis data stream became inaccessible).
+    public var status: CustomerProfilesClientTypes.SegmentSubscriptionStatus?
+
+    public init(
+        scheduleConfiguration: CustomerProfilesClientTypes.ScheduleConfiguration? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: CustomerProfilesClientTypes.SegmentSubscriptionStatus? = nil
+    ) {
+        self.scheduleConfiguration = scheduleConfiguration
+        self.startedAt = startedAt
+        self.status = status
+    }
 }
 
 extension CustomerProfilesClientTypes {
@@ -5713,8 +12206,7 @@ public struct SearchProfilesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         values: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.additionalSearchKeys = additionalSearchKeys
         self.domainName = domainName
         self.keyName = keyName
@@ -5723,152 +12215,6 @@ public struct SearchProfilesInput: Swift.Sendable {
         self.nextToken = nextToken
         self.values = values
     }
-}
-
-extension CustomerProfilesClientTypes {
-
-    /// A data type pair that consists of a KeyName and Values list that were used to find a profile returned in response to a [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) request.
-    public struct FoundByKeyValue: Swift.Sendable {
-        /// A searchable identifier of a customer profile.
-        public var keyName: Swift.String?
-        /// A list of key values.
-        public var values: [Swift.String]?
-
-        public init(
-            keyName: Swift.String? = nil,
-            values: [Swift.String]? = nil
-        )
-        {
-            self.keyName = keyName
-            self.values = values
-        }
-    }
-}
-
-extension CustomerProfilesClientTypes {
-
-    /// The standard profile of a customer.
-    public struct Profile: Swift.Sendable {
-        /// An account number that you have given to the customer.
-        public var accountNumber: Swift.String?
-        /// Any additional information relevant to the customer’s profile.
-        public var additionalInformation: Swift.String?
-        /// A generic address associated with the customer that is not mailing, shipping, or billing.
-        public var address: CustomerProfilesClientTypes.Address?
-        /// A key value pair of attributes of a customer profile.
-        public var attributes: [Swift.String: Swift.String]?
-        /// The customer’s billing address.
-        public var billingAddress: CustomerProfilesClientTypes.Address?
-        /// The customer’s birth date.
-        public var birthDate: Swift.String?
-        /// The customer’s business email address.
-        public var businessEmailAddress: Swift.String?
-        /// The name of the customer’s business.
-        public var businessName: Swift.String?
-        /// The customer’s home phone number.
-        public var businessPhoneNumber: Swift.String?
-        /// The customer’s email address, which has not been specified as a personal or business address.
-        public var emailAddress: Swift.String?
-        /// The customer’s first name.
-        public var firstName: Swift.String?
-        /// A list of items used to find a profile returned in a [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) response. An item is a key-value(s) pair that matches an attribute in the profile. If the optional AdditionalSearchKeys parameter was included in the [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) request, the FoundByItems list should be interpreted based on the LogicalOperator used in the request:
-        ///
-        /// * AND - The profile included in the response matched all of the search keys specified in the request. The FoundByItems will include all of the key-value(s) pairs that were specified in the request (as this is a requirement of AND search logic).
-        ///
-        /// * OR - The profile included in the response matched at least one of the search keys specified in the request. The FoundByItems will include each of the key-value(s) pairs that the profile was found by.
-        ///
-        ///
-        /// The OR relationship is the default behavior if the LogicalOperator parameter is not included in the [SearchProfiles](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_SearchProfiles.html) request.
-        public var foundByItems: [CustomerProfilesClientTypes.FoundByKeyValue]?
-        /// The gender with which the customer identifies.
-        @available(*, deprecated)
-        public var gender: CustomerProfilesClientTypes.Gender?
-        /// An alternative to Gender which accepts any string as input.
-        public var genderString: Swift.String?
-        /// The customer’s home phone number.
-        public var homePhoneNumber: Swift.String?
-        /// The customer’s last name.
-        public var lastName: Swift.String?
-        /// The customer’s mailing address.
-        public var mailingAddress: CustomerProfilesClientTypes.Address?
-        /// The customer’s middle name.
-        public var middleName: Swift.String?
-        /// The customer’s mobile phone number.
-        public var mobilePhoneNumber: Swift.String?
-        /// The type of profile used to describe the customer.
-        @available(*, deprecated)
-        public var partyType: CustomerProfilesClientTypes.PartyType?
-        /// An alternative to PartyType which accepts any string as input.
-        public var partyTypeString: Swift.String?
-        /// The customer’s personal email address.
-        public var personalEmailAddress: Swift.String?
-        /// The customer's phone number, which has not been specified as a mobile, home, or business number.
-        public var phoneNumber: Swift.String?
-        /// The unique identifier of a customer profile.
-        public var profileId: Swift.String?
-        /// The customer’s shipping address.
-        public var shippingAddress: CustomerProfilesClientTypes.Address?
-
-        public init(
-            accountNumber: Swift.String? = nil,
-            additionalInformation: Swift.String? = nil,
-            address: CustomerProfilesClientTypes.Address? = nil,
-            attributes: [Swift.String: Swift.String]? = nil,
-            billingAddress: CustomerProfilesClientTypes.Address? = nil,
-            birthDate: Swift.String? = nil,
-            businessEmailAddress: Swift.String? = nil,
-            businessName: Swift.String? = nil,
-            businessPhoneNumber: Swift.String? = nil,
-            emailAddress: Swift.String? = nil,
-            firstName: Swift.String? = nil,
-            foundByItems: [CustomerProfilesClientTypes.FoundByKeyValue]? = nil,
-            gender: CustomerProfilesClientTypes.Gender? = nil,
-            genderString: Swift.String? = nil,
-            homePhoneNumber: Swift.String? = nil,
-            lastName: Swift.String? = nil,
-            mailingAddress: CustomerProfilesClientTypes.Address? = nil,
-            middleName: Swift.String? = nil,
-            mobilePhoneNumber: Swift.String? = nil,
-            partyType: CustomerProfilesClientTypes.PartyType? = nil,
-            partyTypeString: Swift.String? = nil,
-            personalEmailAddress: Swift.String? = nil,
-            phoneNumber: Swift.String? = nil,
-            profileId: Swift.String? = nil,
-            shippingAddress: CustomerProfilesClientTypes.Address? = nil
-        )
-        {
-            self.accountNumber = accountNumber
-            self.additionalInformation = additionalInformation
-            self.address = address
-            self.attributes = attributes
-            self.billingAddress = billingAddress
-            self.birthDate = birthDate
-            self.businessEmailAddress = businessEmailAddress
-            self.businessName = businessName
-            self.businessPhoneNumber = businessPhoneNumber
-            self.emailAddress = emailAddress
-            self.firstName = firstName
-            self.foundByItems = foundByItems
-            self.gender = gender
-            self.genderString = genderString
-            self.homePhoneNumber = homePhoneNumber
-            self.lastName = lastName
-            self.mailingAddress = mailingAddress
-            self.middleName = middleName
-            self.mobilePhoneNumber = mobilePhoneNumber
-            self.partyType = partyType
-            self.partyTypeString = partyTypeString
-            self.personalEmailAddress = personalEmailAddress
-            self.phoneNumber = phoneNumber
-            self.profileId = profileId
-            self.shippingAddress = shippingAddress
-        }
-    }
-}
-
-extension CustomerProfilesClientTypes.Profile: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "Profile(foundByItems: \(Swift.String(describing: foundByItems)), profileId: \(Swift.String(describing: profileId)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", billingAddress: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", genderString: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", partyTypeString: \"CONTENT_REDACTED\", personalEmailAddress: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
 }
 
 public struct SearchProfilesOutput: Swift.Sendable {
@@ -5880,11 +12226,209 @@ public struct SearchProfilesOutput: Swift.Sendable {
     public init(
         items: [CustomerProfilesClientTypes.Profile]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// Configuration for metadata to include in recommendation responses.
+    public struct RecommendationMetadata: Swift.Sendable {
+        /// A list of metadata column names from your Items dataset to include in the recommendation response.
+        public var columns: [Swift.String]?
+
+        public init(
+            columns: [Swift.String]? = nil
+        ) {
+            self.columns = columns
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes {
+
+    /// The recommender used to generate the recommendations.
+    public struct Recommender: Swift.Sendable {
+        /// A list of filters to apply to the returned recommendations. Filters define criteria for including or excluding items from the recommendation results.
+        public var filters: [CustomerProfilesClientTypes.RecommenderFilter]?
+        /// The unique name of the recommender.
+        /// This member is required.
+        public var name: Swift.String?
+        /// A list of promotional filters to apply to the recommendations. Promotional filters allow you to promote specific items within a configurable subset of recommendation results.
+        public var promotionalFilters: [CustomerProfilesClientTypes.RecommenderPromotionalFilter]?
+
+        public init(
+            filters: [CustomerProfilesClientTypes.RecommenderFilter]? = nil,
+            name: Swift.String? = nil,
+            promotionalFilters: [CustomerProfilesClientTypes.RecommenderPromotionalFilter]? = nil
+        ) {
+            self.filters = filters
+            self.name = name
+            self.promotionalFilters = promotionalFilters
+        }
+    }
+}
+
+public struct SearchRecommendationsInput: Swift.Sendable {
+    /// A list of item IDs to rank for the user. Use this when you want to re-rank a specific set of items rather than getting recommendations from the full item catalog. Required for personalized-ranking use cases.
+    public var candidateIds: [Swift.String]?
+    /// The contextual metadata used to provide dynamic runtime information to tailor recommendations.
+    public var context: [Swift.String: Swift.String]?
+    /// Runtime diversity configuration for this request. Enables diversity-aware recommendations and optionally supplies values for placeholder-based diversity caps configured on the recommender.
+    public var diversity: CustomerProfilesClientTypes.RecommendationDiversityConfig?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A searchable identifier of a customer profile. You can use a predefined key, such as _profileId, _phone, or _email, or a custom-defined key.
+    /// This member is required.
+    public var keyName: Swift.String?
+    /// A list of key values. Provide one value for each field of the search key.
+    /// This member is required.
+    public var keyValues: [Swift.String]?
+    /// The maximum number of recommendations to return. The default value is 5.
+    public var maxRecommendations: Swift.Int?
+    /// Configuration for metadata to include in recommendation responses.
+    public var metadata: CustomerProfilesClientTypes.RecommendationMetadata?
+    /// The recommender used to generate the recommendations.
+    /// This member is required.
+    public var recommender: CustomerProfilesClientTypes.Recommender?
+
+    public init(
+        candidateIds: [Swift.String]? = nil,
+        context: [Swift.String: Swift.String]? = nil,
+        diversity: CustomerProfilesClientTypes.RecommendationDiversityConfig? = nil,
+        domainName: Swift.String? = nil,
+        keyName: Swift.String? = nil,
+        keyValues: [Swift.String]? = nil,
+        maxRecommendations: Swift.Int? = nil,
+        metadata: CustomerProfilesClientTypes.RecommendationMetadata? = nil,
+        recommender: CustomerProfilesClientTypes.Recommender? = nil
+    ) {
+        self.candidateIds = candidateIds
+        self.context = context
+        self.diversity = diversity
+        self.domainName = domainName
+        self.keyName = keyName
+        self.keyValues = keyValues
+        self.maxRecommendations = maxRecommendations
+        self.metadata = metadata
+        self.recommender = recommender
+    }
+}
+
+extension SearchRecommendationsInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SearchRecommendationsInput(candidateIds: \(Swift.String(describing: candidateIds)), diversity: \(Swift.String(describing: diversity)), domainName: \(Swift.String(describing: domainName)), keyName: \(Swift.String(describing: keyName)), maxRecommendations: \(Swift.String(describing: maxRecommendations)), metadata: \(Swift.String(describing: metadata)), recommender: \(Swift.String(describing: recommender)), context: \"CONTENT_REDACTED\", keyValues: \"CONTENT_REDACTED\")"}
+}
+
+public struct SearchRecommendationsOutput: Swift.Sendable {
+    /// The unique identifier of the profile for which to retrieve recommendations.
+    public var profileId: Swift.String?
+    /// List of recommendations generated by the recommender.
+    public var recommendations: [CustomerProfilesClientTypes.Recommendation]?
+
+    public init(
+        profileId: Swift.String? = nil,
+        recommendations: [CustomerProfilesClientTypes.Recommendation]? = nil
+    ) {
+        self.profileId = profileId
+        self.recommendations = recommendations
+    }
+}
+
+extension SearchRecommendationsOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SearchRecommendationsOutput(profileId: \(Swift.String(describing: profileId)), recommendations: \"CONTENT_REDACTED\")"}
+}
+
+public struct StartRecommenderInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender to start.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderName = recommenderName
+    }
+}
+
+public struct StartRecommenderOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct StartUploadJobInput: Swift.Sendable {
+    /// The unique name of the domain containing the upload job to start.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the upload job to start.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        jobId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.jobId = jobId
+    }
+}
+
+public struct StartUploadJobOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct StopRecommenderInput: Swift.Sendable {
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The name of the recommender to stop.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        recommenderName: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.recommenderName = recommenderName
+    }
+}
+
+public struct StopRecommenderOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct StopUploadJobInput: Swift.Sendable {
+    /// The unique name of the domain containing the upload job to stop.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The unique identifier of the upload job to stop.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        domainName: Swift.String? = nil,
+        jobId: Swift.String? = nil
+    ) {
+        self.domainName = domainName
+        self.jobId = jobId
+    }
+}
+
+public struct StopUploadJobOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct TagResourceInput: Swift.Sendable {
@@ -5898,8 +12442,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -5921,8 +12464,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -5953,8 +12495,7 @@ public struct UpdateCalculatedAttributeDefinitionInput: Swift.Sendable {
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.calculatedAttributeName = calculatedAttributeName
         self.conditions = conditions
         self.description = description
@@ -5983,10 +12524,16 @@ public struct UpdateCalculatedAttributeDefinitionOutput: Swift.Sendable {
     public var displayName: Swift.String?
     /// The timestamp of when the calculated attribute definition was most recently edited.
     public var lastUpdatedAt: Foundation.Date?
+    /// Information indicating if the Calculated Attribute is ready for use by confirming all historical data has been processed and reflected.
+    public var readiness: CustomerProfilesClientTypes.Readiness?
     /// The aggregation operation to perform for the calculated attribute.
     public var statistic: CustomerProfilesClientTypes.Statistic?
+    /// Status of the Calculated Attribute creation (whether all historical data has been indexed.)
+    public var status: CustomerProfilesClientTypes.ReadinessStatus?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
+    /// Whether historical data ingested before the Calculated Attribute was created should be included in calculations.
+    public var useHistoricalData: Swift.Bool?
 
     public init(
         attributeDetails: CustomerProfilesClientTypes.AttributeDetails? = nil,
@@ -5996,10 +12543,12 @@ public struct UpdateCalculatedAttributeDefinitionOutput: Swift.Sendable {
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
         lastUpdatedAt: Foundation.Date? = nil,
+        readiness: CustomerProfilesClientTypes.Readiness? = nil,
         statistic: CustomerProfilesClientTypes.Statistic? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        status: CustomerProfilesClientTypes.ReadinessStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        useHistoricalData: Swift.Bool? = nil
+    ) {
         self.attributeDetails = attributeDetails
         self.calculatedAttributeName = calculatedAttributeName
         self.conditions = conditions
@@ -6007,17 +12556,22 @@ public struct UpdateCalculatedAttributeDefinitionOutput: Swift.Sendable {
         self.description = description
         self.displayName = displayName
         self.lastUpdatedAt = lastUpdatedAt
+        self.readiness = readiness
         self.statistic = statistic
+        self.status = status
         self.tags = tags
+        self.useHistoricalData = useHistoricalData
     }
 }
 
 extension UpdateCalculatedAttributeDefinitionOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateCalculatedAttributeDefinitionOutput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), tags: \(Swift.String(describing: tags)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
+        "UpdateCalculatedAttributeDefinitionOutput(calculatedAttributeName: \(Swift.String(describing: calculatedAttributeName)), createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), readiness: \(Swift.String(describing: readiness)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), useHistoricalData: \(Swift.String(describing: useHistoricalData)), attributeDetails: \"CONTENT_REDACTED\", conditions: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", statistic: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateDomainInput: Swift.Sendable {
+    /// Set to true to enabled data store for this domain.
+    public var dataStore: CustomerProfilesClientTypes.DataStoreRequest?
     /// The URL of the SQS dead letter queue, which is used for reporting errors associated with ingesting data from third party applications. If specified as an empty string, it will clear any existing value. You must set up a policy on the DeadLetterQueue for the SendMessage operation to enable Amazon Connect Customer Profiles to send messages to the DeadLetterQueue.
     public var deadLetterQueueUrl: Swift.String?
     /// The default encryption key, which is an AWS managed key, is used when no specific type of encryption key is specified. It is used to encrypt all data before it is placed in permanent or semi-permanent storage. If specified as an empty string, it will clear any existing value.
@@ -6029,12 +12583,13 @@ public struct UpdateDomainInput: Swift.Sendable {
     public var domainName: Swift.String?
     /// The process of matching duplicate profiles. If Matching = true, Amazon Connect Customer Profiles starts a weekly batch process called Identity Resolution Job. If you do not specify a date and time for Identity Resolution Job to run, by default it runs every Saturday at 12AM UTC to detect duplicate profiles in your domains. After the Identity Resolution Job completes, use the [GetMatches](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_GetMatches.html) API to return and review the results. Or, if you have configured ExportingConfig in the MatchingRequest, you can download the results from S3.
     public var matching: CustomerProfilesClientTypes.MatchingRequest?
-    /// The process of matching duplicate profiles using the rule-Based matching. If RuleBasedMatching = true, Amazon Connect Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
+    /// The process of matching duplicate profiles using the rule-Based matching. If RuleBasedMatching = true, Connect Customer Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
     public var ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingRequest?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
+        dataStore: CustomerProfilesClientTypes.DataStoreRequest? = nil,
         deadLetterQueueUrl: Swift.String? = nil,
         defaultEncryptionKey: Swift.String? = nil,
         defaultExpirationDays: Swift.Int? = nil,
@@ -6042,8 +12597,8 @@ public struct UpdateDomainInput: Swift.Sendable {
         matching: CustomerProfilesClientTypes.MatchingRequest? = nil,
         ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingRequest? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
+        self.dataStore = dataStore
         self.deadLetterQueueUrl = deadLetterQueueUrl
         self.defaultEncryptionKey = defaultEncryptionKey
         self.defaultExpirationDays = defaultExpirationDays
@@ -6058,6 +12613,8 @@ public struct UpdateDomainOutput: Swift.Sendable {
     /// The timestamp of when the domain was created.
     /// This member is required.
     public var createdAt: Foundation.Date?
+    /// The data store.
+    public var dataStore: CustomerProfilesClientTypes.DataStoreResponse?
     /// The URL of the SQS dead letter queue, which is used for reporting errors associated with ingesting data from third party applications.
     public var deadLetterQueueUrl: Swift.String?
     /// The default encryption key, which is an AWS managed key, is used when no specific type of encryption key is specified. It is used to encrypt all data before it is placed in permanent or semi-permanent storage.
@@ -6072,13 +12629,14 @@ public struct UpdateDomainOutput: Swift.Sendable {
     public var lastUpdatedAt: Foundation.Date?
     /// The process of matching duplicate profiles. If Matching = true, Amazon Connect Customer Profiles starts a weekly batch process called Identity Resolution Job. If you do not specify a date and time for Identity Resolution Job to run, by default it runs every Saturday at 12AM UTC to detect duplicate profiles in your domains. After the Identity Resolution Job completes, use the [GetMatches](https://docs.aws.amazon.com/customerprofiles/latest/APIReference/API_GetMatches.html) API to return and review the results. Or, if you have configured ExportingConfig in the MatchingRequest, you can download the results from S3.
     public var matching: CustomerProfilesClientTypes.MatchingResponse?
-    /// The process of matching duplicate profiles using the rule-Based matching. If RuleBasedMatching = true, Amazon Connect Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
+    /// The process of matching duplicate profiles using the rule-Based matching. If RuleBasedMatching = true, Connect Customer Customer Profiles will start to match and merge your profiles according to your configuration in the RuleBasedMatchingRequest. You can use the ListRuleBasedMatches and GetSimilarProfiles API to return and review the results. Also, if you have configured ExportingConfig in the RuleBasedMatchingRequest, you can download the results from S3.
     public var ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingResponse?
     /// The tags used to organize, track, or control access for this resource.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         createdAt: Foundation.Date? = nil,
+        dataStore: CustomerProfilesClientTypes.DataStoreResponse? = nil,
         deadLetterQueueUrl: Swift.String? = nil,
         defaultEncryptionKey: Swift.String? = nil,
         defaultExpirationDays: Swift.Int? = nil,
@@ -6087,9 +12645,9 @@ public struct UpdateDomainOutput: Swift.Sendable {
         matching: CustomerProfilesClientTypes.MatchingResponse? = nil,
         ruleBasedMatching: CustomerProfilesClientTypes.RuleBasedMatchingResponse? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
+        self.dataStore = dataStore
         self.deadLetterQueueUrl = deadLetterQueueUrl
         self.defaultEncryptionKey = defaultEncryptionKey
         self.defaultExpirationDays = defaultExpirationDays
@@ -6099,6 +12657,190 @@ public struct UpdateDomainOutput: Swift.Sendable {
         self.ruleBasedMatching = ruleBasedMatching
         self.tags = tags
     }
+}
+
+public struct UpdateDomainLayoutInput: Swift.Sendable {
+    /// The description of the layout
+    public var description: Swift.String?
+    /// The display name of the layout
+    public var displayName: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// If set to true for a layout, this layout will be used by default to view data. If set to false, then the layout will not be used by default, but it can be used to view data by explicitly selecting it in the console.
+    public var isDefault: Swift.Bool?
+    /// A customizable layout that can be used to view data under a Customer Profiles domain.
+    public var layout: Swift.String?
+    /// The unique name of the layout.
+    /// This member is required.
+    public var layoutDefinitionName: Swift.String?
+    /// The type of layout that can be used to view data under a Customer Profiles domain.
+    public var layoutType: CustomerProfilesClientTypes.LayoutType?
+
+    public init(
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        isDefault: Swift.Bool? = false,
+        layout: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil,
+        layoutType: CustomerProfilesClientTypes.LayoutType? = nil
+    ) {
+        self.description = description
+        self.displayName = displayName
+        self.domainName = domainName
+        self.isDefault = isDefault
+        self.layout = layout
+        self.layoutDefinitionName = layoutDefinitionName
+        self.layoutType = layoutType
+    }
+}
+
+extension UpdateDomainLayoutInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateDomainLayoutInput(displayName: \(Swift.String(describing: displayName)), domainName: \(Swift.String(describing: domainName)), isDefault: \(Swift.String(describing: isDefault)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateDomainLayoutOutput: Swift.Sendable {
+    /// The timestamp of when the layout was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the layout
+    public var description: Swift.String?
+    /// The display name of the layout
+    public var displayName: Swift.String?
+    /// If set to true for a layout, this layout will be used by default to view data. If set to false, then the layout will not be used by default, but it can be used to view data by explicitly selecting it in the console.
+    public var isDefault: Swift.Bool
+    /// The timestamp of when the layout was most recently updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// A customizable layout that can be used to view data under a Customer Profiles domain.
+    public var layout: Swift.String?
+    /// The unique name of the layout.
+    public var layoutDefinitionName: Swift.String?
+    /// The type of layout that can be used to view data under a Customer Profiles domain.
+    public var layoutType: CustomerProfilesClientTypes.LayoutType?
+    /// The tags used to organize, track, or control access for this resource.
+    public var tags: [Swift.String: Swift.String]?
+    /// The version used to create layout.
+    public var version: Swift.String?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        isDefault: Swift.Bool = false,
+        lastUpdatedAt: Foundation.Date? = nil,
+        layout: Swift.String? = nil,
+        layoutDefinitionName: Swift.String? = nil,
+        layoutType: CustomerProfilesClientTypes.LayoutType? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        version: Swift.String? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.displayName = displayName
+        self.isDefault = isDefault
+        self.lastUpdatedAt = lastUpdatedAt
+        self.layout = layout
+        self.layoutDefinitionName = layoutDefinitionName
+        self.layoutType = layoutType
+        self.tags = tags
+        self.version = version
+    }
+}
+
+extension UpdateDomainLayoutOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateDomainLayoutOutput(createdAt: \(Swift.String(describing: createdAt)), displayName: \(Swift.String(describing: displayName)), isDefault: \(Swift.String(describing: isDefault)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), layoutDefinitionName: \(Swift.String(describing: layoutDefinitionName)), layoutType: \(Swift.String(describing: layoutType)), tags: \(Swift.String(describing: tags)), version: \(Swift.String(describing: version)), description: \"CONTENT_REDACTED\", layout: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateEventTriggerInput: Swift.Sendable {
+    /// The description of the event trigger.
+    public var description: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// A list of conditions that determine when an event should trigger the destination.
+    public var eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]?
+    /// Defines limits controlling whether an event triggers the destination, based on ingestion latency and the number of invocations per profile over specific time periods.
+    public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
+    /// The unique name of the event trigger.
+    /// This member is required.
+    public var eventTriggerName: Swift.String?
+    /// The unique name of the object type.
+    public var objectTypeName: Swift.String?
+    /// The destination is triggered only for profiles that meet the criteria of a segment definition.
+    public var segmentFilter: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
+        eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
+        eventTriggerName: Swift.String? = nil,
+        objectTypeName: Swift.String? = nil,
+        segmentFilter: Swift.String? = nil
+    ) {
+        self.description = description
+        self.domainName = domainName
+        self.eventTriggerConditions = eventTriggerConditions
+        self.eventTriggerLimits = eventTriggerLimits
+        self.eventTriggerName = eventTriggerName
+        self.objectTypeName = objectTypeName
+        self.segmentFilter = segmentFilter
+    }
+}
+
+extension UpdateEventTriggerInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateEventTriggerInput(domainName: \(Swift.String(describing: domainName)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateEventTriggerOutput: Swift.Sendable {
+    /// The timestamp of when the event trigger was created.
+    public var createdAt: Foundation.Date?
+    /// The description of the event trigger.
+    public var description: Swift.String?
+    /// A list of conditions that determine when an event should trigger the destination.
+    public var eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]?
+    /// Defines limits controlling whether an event triggers the destination, based on ingestion latency and the number of invocations per profile over specific time periods.
+    public var eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits?
+    /// The unique name of the event trigger.
+    public var eventTriggerName: Swift.String?
+    /// The timestamp of when the event trigger was most recently updated.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The unique name of the object type.
+    public var objectTypeName: Swift.String?
+    /// The destination is triggered only for profiles that meet the criteria of a segment definition.
+    public var segmentFilter: Swift.String?
+    /// An array of key-value pairs to apply to this resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        eventTriggerConditions: [CustomerProfilesClientTypes.EventTriggerCondition]? = nil,
+        eventTriggerLimits: CustomerProfilesClientTypes.EventTriggerLimits? = nil,
+        eventTriggerName: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        objectTypeName: Swift.String? = nil,
+        segmentFilter: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.createdAt = createdAt
+        self.description = description
+        self.eventTriggerConditions = eventTriggerConditions
+        self.eventTriggerLimits = eventTriggerLimits
+        self.eventTriggerName = eventTriggerName
+        self.lastUpdatedAt = lastUpdatedAt
+        self.objectTypeName = objectTypeName
+        self.segmentFilter = segmentFilter
+        self.tags = tags
+    }
+}
+
+extension UpdateEventTriggerOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateEventTriggerOutput(createdAt: \(Swift.String(describing: createdAt)), eventTriggerLimits: \(Swift.String(describing: eventTriggerLimits)), eventTriggerName: \(Swift.String(describing: eventTriggerName)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), objectTypeName: \(Swift.String(describing: objectTypeName)), segmentFilter: \(Swift.String(describing: segmentFilter)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", eventTriggerConditions: \"CONTENT_REDACTED\")"}
 }
 
 extension CustomerProfilesClientTypes {
@@ -6137,8 +12879,7 @@ extension CustomerProfilesClientTypes {
             postalCode: Swift.String? = nil,
             province: Swift.String? = nil,
             state: Swift.String? = nil
-        )
-        {
+        ) {
             self.address1 = address1
             self.address2 = address2
             self.address3 = address3
@@ -6160,7 +12901,7 @@ extension CustomerProfilesClientTypes.UpdateAddress: Swift.CustomDebugStringConv
 }
 
 public struct UpdateProfileInput: Swift.Sendable {
-    /// An account number that you have given to the customer.
+    /// An account number that you have assigned to the customer.
     public var accountNumber: Swift.String?
     /// Any additional information relevant to the customer’s profile.
     public var additionalInformation: Swift.String?
@@ -6183,6 +12924,8 @@ public struct UpdateProfileInput: Swift.Sendable {
     public var domainName: Swift.String?
     /// The customer’s email address, which has not been specified as a personal or business address.
     public var emailAddress: Swift.String?
+    /// Object that defines users preferred methods of engagement.
+    public var engagementPreferences: CustomerProfilesClientTypes.EngagementPreferences?
     /// The customer’s first name.
     public var firstName: Swift.String?
     /// The gender with which the customer identifies.
@@ -6212,6 +12955,8 @@ public struct UpdateProfileInput: Swift.Sendable {
     /// The unique identifier of a customer profile.
     /// This member is required.
     public var profileId: Swift.String?
+    /// Determines the type of the profile.
+    public var profileType: CustomerProfilesClientTypes.ProfileType?
     /// The customer’s shipping address.
     public var shippingAddress: CustomerProfilesClientTypes.UpdateAddress?
 
@@ -6227,6 +12972,7 @@ public struct UpdateProfileInput: Swift.Sendable {
         businessPhoneNumber: Swift.String? = nil,
         domainName: Swift.String? = nil,
         emailAddress: Swift.String? = nil,
+        engagementPreferences: CustomerProfilesClientTypes.EngagementPreferences? = nil,
         firstName: Swift.String? = nil,
         gender: CustomerProfilesClientTypes.Gender? = nil,
         genderString: Swift.String? = nil,
@@ -6240,9 +12986,9 @@ public struct UpdateProfileInput: Swift.Sendable {
         personalEmailAddress: Swift.String? = nil,
         phoneNumber: Swift.String? = nil,
         profileId: Swift.String? = nil,
+        profileType: CustomerProfilesClientTypes.ProfileType? = nil,
         shippingAddress: CustomerProfilesClientTypes.UpdateAddress? = nil
-    )
-    {
+    ) {
         self.accountNumber = accountNumber
         self.additionalInformation = additionalInformation
         self.address = address
@@ -6254,6 +13000,7 @@ public struct UpdateProfileInput: Swift.Sendable {
         self.businessPhoneNumber = businessPhoneNumber
         self.domainName = domainName
         self.emailAddress = emailAddress
+        self.engagementPreferences = engagementPreferences
         self.firstName = firstName
         self.gender = gender
         self.genderString = genderString
@@ -6267,13 +13014,14 @@ public struct UpdateProfileInput: Swift.Sendable {
         self.personalEmailAddress = personalEmailAddress
         self.phoneNumber = phoneNumber
         self.profileId = profileId
+        self.profileType = profileType
         self.shippingAddress = shippingAddress
     }
 }
 
 extension UpdateProfileInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateProfileInput(domainName: \(Swift.String(describing: domainName)), profileId: \(Swift.String(describing: profileId)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", billingAddress: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", genderString: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", partyTypeString: \"CONTENT_REDACTED\", personalEmailAddress: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
+        "UpdateProfileInput(domainName: \(Swift.String(describing: domainName)), profileId: \(Swift.String(describing: profileId)), accountNumber: \"CONTENT_REDACTED\", additionalInformation: \"CONTENT_REDACTED\", address: \"CONTENT_REDACTED\", attributes: \"CONTENT_REDACTED\", billingAddress: \"CONTENT_REDACTED\", birthDate: \"CONTENT_REDACTED\", businessEmailAddress: \"CONTENT_REDACTED\", businessName: \"CONTENT_REDACTED\", businessPhoneNumber: \"CONTENT_REDACTED\", emailAddress: \"CONTENT_REDACTED\", engagementPreferences: \"CONTENT_REDACTED\", firstName: \"CONTENT_REDACTED\", gender: \"CONTENT_REDACTED\", genderString: \"CONTENT_REDACTED\", homePhoneNumber: \"CONTENT_REDACTED\", lastName: \"CONTENT_REDACTED\", mailingAddress: \"CONTENT_REDACTED\", middleName: \"CONTENT_REDACTED\", mobilePhoneNumber: \"CONTENT_REDACTED\", partyType: \"CONTENT_REDACTED\", partyTypeString: \"CONTENT_REDACTED\", personalEmailAddress: \"CONTENT_REDACTED\", phoneNumber: \"CONTENT_REDACTED\", profileType: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateProfileOutput: Swift.Sendable {
@@ -6283,9 +13031,54 @@ public struct UpdateProfileOutput: Swift.Sendable {
 
     public init(
         profileId: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileId = profileId
+    }
+}
+
+public struct UpdateRecommenderInput: Swift.Sendable {
+    /// The new description to assign to the recommender.
+    public var description: Swift.String?
+    /// The unique name of the domain.
+    /// This member is required.
+    public var domainName: Swift.String?
+    /// The new configuration settings to apply to the recommender, including updated parameters and settings that define its behavior.
+    public var recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig?
+    /// The name of the recommender to update.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+    /// The name of a specific recommender version to activate as part of this update (for example, to roll back to a previously trained version).
+    public var recommenderVersionName: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        domainName: Swift.String? = nil,
+        recommenderConfig: CustomerProfilesClientTypes.RecommenderConfig? = nil,
+        recommenderName: Swift.String? = nil,
+        recommenderVersionName: Swift.String? = nil
+    ) {
+        self.description = description
+        self.domainName = domainName
+        self.recommenderConfig = recommenderConfig
+        self.recommenderName = recommenderName
+        self.recommenderVersionName = recommenderVersionName
+    }
+}
+
+extension UpdateRecommenderInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateRecommenderInput(domainName: \(Swift.String(describing: domainName)), recommenderConfig: \(Swift.String(describing: recommenderConfig)), recommenderName: \(Swift.String(describing: recommenderName)), recommenderVersionName: \(Swift.String(describing: recommenderVersionName)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateRecommenderOutput: Swift.Sendable {
+    /// The name of the recommender that was updated.
+    /// This member is required.
+    public var recommenderName: Swift.String?
+
+    public init(
+        recommenderName: Swift.String? = nil
+    ) {
+        self.recommenderName = recommenderName
     }
 }
 
@@ -6296,6 +13089,49 @@ extension AddProfileKeyInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/profiles/keys"
+    }
+}
+
+extension AssociateStreamForSegmentsInput {
+
+    static func urlPathProvider(_ value: AssociateStreamForSegmentsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-streams"
+    }
+}
+
+extension BatchGetCalculatedAttributeForProfileInput {
+
+    static func urlPathProvider(_ value: BatchGetCalculatedAttributeForProfileInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let calculatedAttributeName = value.calculatedAttributeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/calculated-attributes/\(calculatedAttributeName.urlPercentEncoding())/batch-get-for-profiles"
+    }
+}
+
+extension BatchGetProfileInput {
+
+    static func urlPathProvider(_ value: BatchGetProfileInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/batch-get-profiles"
+    }
+}
+
+extension BatchPutProfileObjectInput {
+
+    static func urlPathProvider(_ value: BatchPutProfileObjectInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/profiles/objects/batch-put-profile-object"
     }
 }
 
@@ -6322,6 +13158,19 @@ extension CreateDomainInput {
     }
 }
 
+extension CreateDomainLayoutInput {
+
+    static func urlPathProvider(_ value: CreateDomainLayoutInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let layoutDefinitionName = value.layoutDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/layouts/\(layoutDefinitionName.urlPercentEncoding())"
+    }
+}
+
 extension CreateEventStreamInput {
 
     static func urlPathProvider(_ value: CreateEventStreamInput) -> Swift.String? {
@@ -6332,6 +13181,19 @@ extension CreateEventStreamInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/event-streams/\(eventStreamName.urlPercentEncoding())"
+    }
+}
+
+extension CreateEventTriggerInput {
+
+    static func urlPathProvider(_ value: CreateEventTriggerInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let eventTriggerName = value.eventTriggerName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/event-triggers/\(eventTriggerName.urlPercentEncoding())"
     }
 }
 
@@ -6352,6 +13214,91 @@ extension CreateProfileInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/profiles"
+    }
+}
+
+extension CreateRecommenderInput {
+
+    static func urlPathProvider(_ value: CreateRecommenderInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderName = value.recommenderName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders/\(recommenderName.urlPercentEncoding())"
+    }
+}
+
+extension CreateRecommenderFilterInput {
+
+    static func urlPathProvider(_ value: CreateRecommenderFilterInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderFilterName = value.recommenderFilterName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-filters/\(recommenderFilterName.urlPercentEncoding())"
+    }
+}
+
+extension CreateRecommenderSchemaInput {
+
+    static func urlPathProvider(_ value: CreateRecommenderSchemaInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderSchemaName = value.recommenderSchemaName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-schemas/\(recommenderSchemaName.urlPercentEncoding())"
+    }
+}
+
+extension CreateSegmentDefinitionInput {
+
+    static func urlPathProvider(_ value: CreateSegmentDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension CreateSegmentEstimateInput {
+
+    static func urlPathProvider(_ value: CreateSegmentEstimateInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-estimates"
+    }
+}
+
+extension CreateSegmentSnapshotInput {
+
+    static func urlPathProvider(_ value: CreateSegmentSnapshotInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segments/\(segmentDefinitionName.urlPercentEncoding())/snapshots"
+    }
+}
+
+extension CreateUploadJobInput {
+
+    static func urlPathProvider(_ value: CreateUploadJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/upload-jobs"
     }
 }
 
@@ -6378,6 +13325,32 @@ extension DeleteDomainInput {
     }
 }
 
+extension DeleteDomainLayoutInput {
+
+    static func urlPathProvider(_ value: DeleteDomainLayoutInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let layoutDefinitionName = value.layoutDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/layouts/\(layoutDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteDomainObjectTypeInput {
+
+    static func urlPathProvider(_ value: DeleteDomainObjectTypeInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let objectTypeName = value.objectTypeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/domain-object-types/\(objectTypeName.urlPercentEncoding())"
+    }
+}
+
 extension DeleteEventStreamInput {
 
     static func urlPathProvider(_ value: DeleteEventStreamInput) -> Swift.String? {
@@ -6388,6 +13361,19 @@ extension DeleteEventStreamInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/event-streams/\(eventStreamName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteEventTriggerInput {
+
+    static func urlPathProvider(_ value: DeleteEventTriggerInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let eventTriggerName = value.eventTriggerName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/event-triggers/\(eventTriggerName.urlPercentEncoding())"
     }
 }
 
@@ -6444,6 +13430,71 @@ extension DeleteProfileObjectTypeInput {
     }
 }
 
+extension DeleteRecommenderInput {
+
+    static func urlPathProvider(_ value: DeleteRecommenderInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderName = value.recommenderName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders/\(recommenderName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteRecommenderFilterInput {
+
+    static func urlPathProvider(_ value: DeleteRecommenderFilterInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderFilterName = value.recommenderFilterName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-filters/\(recommenderFilterName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteRecommenderSchemaInput {
+
+    static func urlPathProvider(_ value: DeleteRecommenderSchemaInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderSchemaName = value.recommenderSchemaName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-schemas/\(recommenderSchemaName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSegmentDefinitionInput {
+
+    static func urlPathProvider(_ value: DeleteSegmentDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteSegmentSubscriptionInput {
+
+    static func urlPathProvider(_ value: DeleteSegmentSubscriptionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())/subscriptions"
+    }
+}
+
 extension DeleteWorkflowInput {
 
     static func urlPathProvider(_ value: DeleteWorkflowInput) -> Swift.String? {
@@ -6464,6 +13515,16 @@ extension DetectProfileObjectTypeInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/detect/object-types"
+    }
+}
+
+extension DisassociateStreamForSegmentsInput {
+
+    static func urlPathProvider(_ value: DisassociateStreamForSegmentsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-streams"
     }
 }
 
@@ -6516,6 +13577,32 @@ extension GetDomainInput {
     }
 }
 
+extension GetDomainLayoutInput {
+
+    static func urlPathProvider(_ value: GetDomainLayoutInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let layoutDefinitionName = value.layoutDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/layouts/\(layoutDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension GetDomainObjectTypeInput {
+
+    static func urlPathProvider(_ value: GetDomainObjectTypeInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let objectTypeName = value.objectTypeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/domain-object-types/\(objectTypeName.urlPercentEncoding())"
+    }
+}
+
 extension GetEventStreamInput {
 
     static func urlPathProvider(_ value: GetEventStreamInput) -> Swift.String? {
@@ -6526,6 +13613,19 @@ extension GetEventStreamInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/event-streams/\(eventStreamName.urlPercentEncoding())"
+    }
+}
+
+extension GetEventTriggerInput {
+
+    static func urlPathProvider(_ value: GetEventTriggerInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let eventTriggerName = value.eventTriggerName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/event-triggers/\(eventTriggerName.urlPercentEncoding())"
     }
 }
 
@@ -6578,6 +13678,38 @@ extension GetMatchesInput {
     }
 }
 
+extension GetObjectTypeAttributeStatisticsInput {
+
+    static func urlPathProvider(_ value: GetObjectTypeAttributeStatisticsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let objectTypeName = value.objectTypeName else {
+            return nil
+        }
+        guard let attributeName = value.attributeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/object-types/\(objectTypeName.urlPercentEncoding())/attributes/\(attributeName.urlPercentEncoding())/statistics"
+    }
+}
+
+extension GetProfileHistoryRecordInput {
+
+    static func urlPathProvider(_ value: GetProfileHistoryRecordInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let profileId = value.profileId else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/profiles/\(profileId.urlPercentEncoding())/history-records/\(id.urlPercentEncoding())"
+    }
+}
+
 extension GetProfileObjectTypeInput {
 
     static func urlPathProvider(_ value: GetProfileObjectTypeInput) -> Swift.String? {
@@ -6598,6 +13730,138 @@ extension GetProfileObjectTypeTemplateInput {
             return nil
         }
         return "/templates/\(templateId.urlPercentEncoding())"
+    }
+}
+
+extension GetProfileRecommendationsInput {
+
+    static func urlPathProvider(_ value: GetProfileRecommendationsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let profileId = value.profileId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/profiles/\(profileId.urlPercentEncoding())/recommendations"
+    }
+}
+
+extension GetRecommenderInput {
+
+    static func urlPathProvider(_ value: GetRecommenderInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderName = value.recommenderName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders/\(recommenderName.urlPercentEncoding())"
+    }
+}
+
+extension GetRecommenderInput {
+
+    static func queryItemProvider(_ value: GetRecommenderInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let trainingMetricsCount = value.trainingMetricsCount {
+            let trainingMetricsCountQueryItem = Smithy.URIQueryItem(name: "training-metrics-count".urlPercentEncoding(), value: Swift.String(trainingMetricsCount).urlPercentEncoding())
+            items.append(trainingMetricsCountQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetRecommenderFilterInput {
+
+    static func urlPathProvider(_ value: GetRecommenderFilterInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderFilterName = value.recommenderFilterName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-filters/\(recommenderFilterName.urlPercentEncoding())"
+    }
+}
+
+extension GetRecommenderSchemaInput {
+
+    static func urlPathProvider(_ value: GetRecommenderSchemaInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderSchemaName = value.recommenderSchemaName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-schemas/\(recommenderSchemaName.urlPercentEncoding())"
+    }
+}
+
+extension GetSegmentDefinitionInput {
+
+    static func urlPathProvider(_ value: GetSegmentDefinitionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension GetSegmentEstimateInput {
+
+    static func urlPathProvider(_ value: GetSegmentEstimateInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let estimateId = value.estimateId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-estimates/\(estimateId.urlPercentEncoding())"
+    }
+}
+
+extension GetSegmentMembershipInput {
+
+    static func urlPathProvider(_ value: GetSegmentMembershipInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segments/\(segmentDefinitionName.urlPercentEncoding())/membership"
+    }
+}
+
+extension GetSegmentSnapshotInput {
+
+    static func urlPathProvider(_ value: GetSegmentSnapshotInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        guard let snapshotId = value.snapshotId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segments/\(segmentDefinitionName.urlPercentEncoding())/snapshots/\(snapshotId.urlPercentEncoding())"
+    }
+}
+
+extension GetSegmentSubscriptionInput {
+
+    static func urlPathProvider(_ value: GetSegmentSubscriptionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())/subscriptions"
     }
 }
 
@@ -6624,6 +13888,42 @@ extension GetSimilarProfilesInput {
             items.append(maxResultsQueryItem)
         }
         return items
+    }
+}
+
+extension GetStreamForSegmentsInput {
+
+    static func urlPathProvider(_ value: GetStreamForSegmentsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-streams"
+    }
+}
+
+extension GetUploadJobInput {
+
+    static func urlPathProvider(_ value: GetUploadJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let jobId = value.jobId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/upload-jobs/\(jobId.urlPercentEncoding())"
+    }
+}
+
+extension GetUploadJobPathInput {
+
+    static func urlPathProvider(_ value: GetUploadJobPathInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let jobId = value.jobId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/upload-jobs/\(jobId.urlPercentEncoding())/path"
     }
 }
 
@@ -6751,6 +14051,58 @@ extension ListCalculatedAttributesForProfileInput {
     }
 }
 
+extension ListDomainLayoutsInput {
+
+    static func urlPathProvider(_ value: ListDomainLayoutsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/layouts"
+    }
+}
+
+extension ListDomainLayoutsInput {
+
+    static func queryItemProvider(_ value: ListDomainLayoutsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDomainObjectTypesInput {
+
+    static func urlPathProvider(_ value: ListDomainObjectTypesInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/domain-object-types"
+    }
+}
+
+extension ListDomainObjectTypesInput {
+
+    static func queryItemProvider(_ value: ListDomainObjectTypesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListDomainsInput {
 
     static func urlPathProvider(_ value: ListDomainsInput) -> Swift.String? {
@@ -6787,6 +14139,32 @@ extension ListEventStreamsInput {
 extension ListEventStreamsInput {
 
     static func queryItemProvider(_ value: ListEventStreamsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListEventTriggersInput {
+
+    static func urlPathProvider(_ value: ListEventTriggersInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/event-triggers"
+    }
+}
+
+extension ListEventTriggersInput {
+
+    static func queryItemProvider(_ value: ListEventTriggersInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -6844,6 +14222,106 @@ extension ListIntegrationsInput {
             let includeHiddenQueryItem = Smithy.URIQueryItem(name: "include-hidden".urlPercentEncoding(), value: Swift.String(includeHidden).urlPercentEncoding())
             items.append(includeHiddenQueryItem)
         }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListObjectTypeAttributesInput {
+
+    static func urlPathProvider(_ value: ListObjectTypeAttributesInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let objectTypeName = value.objectTypeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/object-types/\(objectTypeName.urlPercentEncoding())/attributes"
+    }
+}
+
+extension ListObjectTypeAttributesInput {
+
+    static func queryItemProvider(_ value: ListObjectTypeAttributesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListObjectTypeAttributeValuesInput {
+
+    static func urlPathProvider(_ value: ListObjectTypeAttributeValuesInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let objectTypeName = value.objectTypeName else {
+            return nil
+        }
+        guard let attributeName = value.attributeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/object-types/\(objectTypeName.urlPercentEncoding())/attributes/\(attributeName.urlPercentEncoding())/values"
+    }
+}
+
+extension ListObjectTypeAttributeValuesInput {
+
+    static func queryItemProvider(_ value: ListObjectTypeAttributeValuesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListProfileAttributeValuesInput {
+
+    static func urlPathProvider(_ value: ListProfileAttributeValuesInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let attributeName = value.attributeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/profile-attributes/\(attributeName.urlPercentEncoding())/values"
+    }
+}
+
+extension ListProfileHistoryRecordsInput {
+
+    static func urlPathProvider(_ value: ListProfileHistoryRecordsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/profiles/history-records"
+    }
+}
+
+extension ListProfileHistoryRecordsInput {
+
+    static func queryItemProvider(_ value: ListProfileHistoryRecordsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
@@ -6931,6 +14409,107 @@ extension ListProfileObjectTypeTemplatesInput {
     }
 }
 
+extension ListRecommenderFiltersInput {
+
+    static func urlPathProvider(_ value: ListRecommenderFiltersInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-filters"
+    }
+}
+
+extension ListRecommenderFiltersInput {
+
+    static func queryItemProvider(_ value: ListRecommenderFiltersInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListRecommenderRecipesInput {
+
+    static func urlPathProvider(_ value: ListRecommenderRecipesInput) -> Swift.String? {
+        return "/recommender-recipes"
+    }
+}
+
+extension ListRecommenderRecipesInput {
+
+    static func queryItemProvider(_ value: ListRecommenderRecipesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListRecommendersInput {
+
+    static func urlPathProvider(_ value: ListRecommendersInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders"
+    }
+}
+
+extension ListRecommendersInput {
+
+    static func queryItemProvider(_ value: ListRecommendersInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListRecommenderSchemasInput {
+
+    static func urlPathProvider(_ value: ListRecommenderSchemasInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommender-schemas"
+    }
+}
+
+extension ListRecommenderSchemasInput {
+
+    static func queryItemProvider(_ value: ListRecommenderSchemasInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListRuleBasedMatchesInput {
 
     static func urlPathProvider(_ value: ListRuleBasedMatchesInput) -> Swift.String? {
@@ -6957,6 +14536,61 @@ extension ListRuleBasedMatchesInput {
     }
 }
 
+extension ListSegmentDefinitionsInput {
+
+    static func urlPathProvider(_ value: ListSegmentDefinitionsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions"
+    }
+}
+
+extension ListSegmentDefinitionsInput {
+
+    static func queryItemProvider(_ value: ListSegmentDefinitionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSegmentSubscriptionEventsInput {
+
+    static func urlPathProvider(_ value: ListSegmentSubscriptionEventsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())/subscription-events"
+    }
+}
+
+extension ListSegmentSubscriptionEventsInput {
+
+    static func queryItemProvider(_ value: ListSegmentSubscriptionEventsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListTagsForResourceInput {
 
     static func urlPathProvider(_ value: ListTagsForResourceInput) -> Swift.String? {
@@ -6964,6 +14598,32 @@ extension ListTagsForResourceInput {
             return nil
         }
         return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension ListUploadJobsInput {
+
+    static func urlPathProvider(_ value: ListUploadJobsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/upload-jobs"
+    }
+}
+
+extension ListUploadJobsInput {
+
+    static func queryItemProvider(_ value: ListUploadJobsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next-token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max-results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
     }
 }
 
@@ -7003,6 +14663,19 @@ extension MergeProfilesInput {
     }
 }
 
+extension PutDomainObjectTypeInput {
+
+    static func urlPathProvider(_ value: PutDomainObjectTypeInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let objectTypeName = value.objectTypeName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/domain-object-types/\(objectTypeName.urlPercentEncoding())"
+    }
+}
+
 extension PutIntegrationInput {
 
     static func urlPathProvider(_ value: PutIntegrationInput) -> Swift.String? {
@@ -7036,6 +14709,19 @@ extension PutProfileObjectTypeInput {
     }
 }
 
+extension PutSegmentSubscriptionInput {
+
+    static func urlPathProvider(_ value: PutSegmentSubscriptionInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let segmentDefinitionName = value.segmentDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/segment-definitions/\(segmentDefinitionName.urlPercentEncoding())/subscriptions"
+    }
+}
+
 extension SearchProfilesInput {
 
     static func urlPathProvider(_ value: SearchProfilesInput) -> Swift.String? {
@@ -7059,6 +14745,68 @@ extension SearchProfilesInput {
             items.append(maxResultsQueryItem)
         }
         return items
+    }
+}
+
+extension SearchRecommendationsInput {
+
+    static func urlPathProvider(_ value: SearchRecommendationsInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommendations"
+    }
+}
+
+extension StartRecommenderInput {
+
+    static func urlPathProvider(_ value: StartRecommenderInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderName = value.recommenderName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders/\(recommenderName.urlPercentEncoding())/start"
+    }
+}
+
+extension StartUploadJobInput {
+
+    static func urlPathProvider(_ value: StartUploadJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let jobId = value.jobId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/upload-jobs/\(jobId.urlPercentEncoding())"
+    }
+}
+
+extension StopRecommenderInput {
+
+    static func urlPathProvider(_ value: StopRecommenderInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderName = value.recommenderName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders/\(recommenderName.urlPercentEncoding())/stop"
+    }
+}
+
+extension StopUploadJobInput {
+
+    static func urlPathProvider(_ value: StopUploadJobInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let jobId = value.jobId else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/upload-jobs/\(jobId.urlPercentEncoding())/stop"
     }
 }
 
@@ -7121,6 +14869,32 @@ extension UpdateDomainInput {
     }
 }
 
+extension UpdateDomainLayoutInput {
+
+    static func urlPathProvider(_ value: UpdateDomainLayoutInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let layoutDefinitionName = value.layoutDefinitionName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/layouts/\(layoutDefinitionName.urlPercentEncoding())"
+    }
+}
+
+extension UpdateEventTriggerInput {
+
+    static func urlPathProvider(_ value: UpdateEventTriggerInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let eventTriggerName = value.eventTriggerName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/event-triggers/\(eventTriggerName.urlPercentEncoding())"
+    }
+}
+
 extension UpdateProfileInput {
 
     static func urlPathProvider(_ value: UpdateProfileInput) -> Swift.String? {
@@ -7128,6 +14902,19 @@ extension UpdateProfileInput {
             return nil
         }
         return "/domains/\(domainName.urlPercentEncoding())/profiles"
+    }
+}
+
+extension UpdateRecommenderInput {
+
+    static func urlPathProvider(_ value: UpdateRecommenderInput) -> Swift.String? {
+        guard let domainName = value.domainName else {
+            return nil
+        }
+        guard let recommenderName = value.recommenderName else {
+            return nil
+        }
+        return "/domains/\(domainName.urlPercentEncoding())/recommenders/\(recommenderName.urlPercentEncoding())"
     }
 }
 
@@ -7141,6 +14928,41 @@ extension AddProfileKeyInput {
     }
 }
 
+extension AssociateStreamForSegmentsInput {
+
+    static func write(value: AssociateStreamForSegmentsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DestinationArn"].write(value.destinationArn)
+        try writer["DestinationRoleArn"].write(value.destinationRoleArn)
+    }
+}
+
+extension BatchGetCalculatedAttributeForProfileInput {
+
+    static func write(value: BatchGetCalculatedAttributeForProfileInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConditionOverrides"].write(value.conditionOverrides, with: CustomerProfilesClientTypes.ConditionOverrides.write(value:to:))
+        try writer["ProfileIds"].writeList(value.profileIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchGetProfileInput {
+
+    static func write(value: BatchGetProfileInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ProfileIds"].writeList(value.profileIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchPutProfileObjectInput {
+
+    static func write(value: BatchPutProfileObjectInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Items"].writeList(value.items, memberWritingClosure: CustomerProfilesClientTypes.BatchPutProfileObjectRequestItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ObjectTypeName"].write(value.objectTypeName)
+    }
+}
+
 extension CreateCalculatedAttributeDefinitionInput {
 
     static func write(value: CreateCalculatedAttributeDefinitionInput?, to writer: SmithyJSON.Writer) throws {
@@ -7149,8 +14971,10 @@ extension CreateCalculatedAttributeDefinitionInput {
         try writer["Conditions"].write(value.conditions, with: CustomerProfilesClientTypes.Conditions.write(value:to:))
         try writer["Description"].write(value.description)
         try writer["DisplayName"].write(value.displayName)
+        try writer["Filter"].write(value.filter, with: CustomerProfilesClientTypes.Filter.write(value:to:))
         try writer["Statistic"].write(value.statistic)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["UseHistoricalData"].write(value.useHistoricalData)
     }
 }
 
@@ -7158,11 +14982,25 @@ extension CreateDomainInput {
 
     static func write(value: CreateDomainInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["DataStore"].write(value.dataStore, with: CustomerProfilesClientTypes.DataStoreRequest.write(value:to:))
         try writer["DeadLetterQueueUrl"].write(value.deadLetterQueueUrl)
         try writer["DefaultEncryptionKey"].write(value.defaultEncryptionKey)
         try writer["DefaultExpirationDays"].write(value.defaultExpirationDays)
         try writer["Matching"].write(value.matching, with: CustomerProfilesClientTypes.MatchingRequest.write(value:to:))
         try writer["RuleBasedMatching"].write(value.ruleBasedMatching, with: CustomerProfilesClientTypes.RuleBasedMatchingRequest.write(value:to:))
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateDomainLayoutInput {
+
+    static func write(value: CreateDomainLayoutInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["DisplayName"].write(value.displayName)
+        try writer["IsDefault"].write(value.isDefault)
+        try writer["Layout"].write(value.layout)
+        try writer["LayoutType"].write(value.layoutType)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -7173,6 +15011,19 @@ extension CreateEventStreamInput {
         guard let value else { return }
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["Uri"].write(value.uri)
+    }
+}
+
+extension CreateEventTriggerInput {
+
+    static func write(value: CreateEventTriggerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["EventTriggerConditions"].writeList(value.eventTriggerConditions, memberWritingClosure: CustomerProfilesClientTypes.EventTriggerCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EventTriggerLimits"].write(value.eventTriggerLimits, with: CustomerProfilesClientTypes.EventTriggerLimits.write(value:to:))
+        try writer["ObjectTypeName"].write(value.objectTypeName)
+        try writer["SegmentFilter"].write(value.segmentFilter)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -7202,6 +15053,7 @@ extension CreateProfileInput {
         try writer["BusinessName"].write(value.businessName)
         try writer["BusinessPhoneNumber"].write(value.businessPhoneNumber)
         try writer["EmailAddress"].write(value.emailAddress)
+        try writer["EngagementPreferences"].write(value.engagementPreferences, with: CustomerProfilesClientTypes.EngagementPreferences.write(value:to:))
         try writer["FirstName"].write(value.firstName)
         try writer["Gender"].write(value.gender)
         try writer["GenderString"].write(value.genderString)
@@ -7214,7 +15066,84 @@ extension CreateProfileInput {
         try writer["PartyTypeString"].write(value.partyTypeString)
         try writer["PersonalEmailAddress"].write(value.personalEmailAddress)
         try writer["PhoneNumber"].write(value.phoneNumber)
+        try writer["ProfileType"].write(value.profileType)
         try writer["ShippingAddress"].write(value.shippingAddress, with: CustomerProfilesClientTypes.Address.write(value:to:))
+    }
+}
+
+extension CreateRecommenderInput {
+
+    static func write(value: CreateRecommenderInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["RecommenderConfig"].write(value.recommenderConfig, with: CustomerProfilesClientTypes.RecommenderConfig.write(value:to:))
+        try writer["RecommenderRecipeName"].write(value.recommenderRecipeName)
+        try writer["RecommenderSchemaName"].write(value.recommenderSchemaName)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateRecommenderFilterInput {
+
+    static func write(value: CreateRecommenderFilterInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["RecommenderFilterExpression"].write(value.recommenderFilterExpression)
+        try writer["RecommenderSchemaName"].write(value.recommenderSchemaName)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateRecommenderSchemaInput {
+
+    static func write(value: CreateRecommenderSchemaInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Fields"].writeMap(value.fields, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: CustomerProfilesClientTypes.RecommenderSchemaField.write(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateSegmentDefinitionInput {
+
+    static func write(value: CreateSegmentDefinitionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["DisplayName"].write(value.displayName)
+        try writer["SegmentGroups"].write(value.segmentGroups, with: CustomerProfilesClientTypes.SegmentGroup.write(value:to:))
+        try writer["SegmentSort"].write(value.segmentSort, with: CustomerProfilesClientTypes.SegmentSort.write(value:to:))
+        try writer["SegmentSqlQuery"].write(value.segmentSqlQuery)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateSegmentEstimateInput {
+
+    static func write(value: CreateSegmentEstimateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SegmentQuery"].write(value.segmentQuery, with: CustomerProfilesClientTypes.SegmentGroupStructure.write(value:to:))
+        try writer["SegmentSqlQuery"].write(value.segmentSqlQuery)
+    }
+}
+
+extension CreateSegmentSnapshotInput {
+
+    static func write(value: CreateSegmentSnapshotInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataFormat"].write(value.dataFormat)
+        try writer["DestinationUri"].write(value.destinationUri)
+        try writer["EncryptionKey"].write(value.encryptionKey)
+        try writer["RoleArn"].write(value.roleArn)
+    }
+}
+
+extension CreateUploadJobInput {
+
+    static func write(value: CreateUploadJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataExpiry"].write(value.dataExpiry)
+        try writer["DisplayName"].write(value.displayName)
+        try writer["Fields"].writeMap(value.fields, valueWritingClosure: CustomerProfilesClientTypes.ObjectTypeField.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["UniqueKey"].write(value.uniqueKey)
     }
 }
 
@@ -7280,6 +15209,29 @@ extension GetIntegrationInput {
     }
 }
 
+extension GetProfileRecommendationsInput {
+
+    static func write(value: GetProfileRecommendationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CandidateIds"].writeList(value.candidateIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["DiversityConfig"].write(value.diversityConfig, with: CustomerProfilesClientTypes.RecommendationDiversityConfig.write(value:to:))
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["MetadataConfig"].write(value.metadataConfig, with: CustomerProfilesClientTypes.MetadataConfig.write(value:to:))
+        try writer["RecommenderFilters"].writeList(value.recommenderFilters, memberWritingClosure: CustomerProfilesClientTypes.RecommenderFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RecommenderName"].write(value.recommenderName)
+        try writer["RecommenderPromotionalFilters"].writeList(value.recommenderPromotionalFilters, memberWritingClosure: CustomerProfilesClientTypes.RecommenderPromotionalFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GetSegmentMembershipInput {
+
+    static func write(value: GetSegmentMembershipInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ProfileIds"].writeList(value.profileIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension GetSimilarProfilesInput {
 
     static func write(value: GetSimilarProfilesInput?, to writer: SmithyJSON.Writer) throws {
@@ -7295,6 +15247,17 @@ extension ListAccountIntegrationsInput {
     static func write(value: ListAccountIntegrationsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Uri"].write(value.uri)
+    }
+}
+
+extension ListProfileHistoryRecordsInput {
+
+    static func write(value: ListProfileHistoryRecordsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ActionType"].write(value.actionType)
+        try writer["ObjectTypeName"].write(value.objectTypeName)
+        try writer["PerformedBy"].write(value.performedBy)
+        try writer["ProfileId"].write(value.profileId)
     }
 }
 
@@ -7329,14 +15292,27 @@ extension MergeProfilesInput {
     }
 }
 
+extension PutDomainObjectTypeInput {
+
+    static func write(value: PutDomainObjectTypeInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["EncryptionKey"].write(value.encryptionKey)
+        try writer["Fields"].writeMap(value.fields, valueWritingClosure: CustomerProfilesClientTypes.DomainObjectTypeField.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension PutIntegrationInput {
 
     static func write(value: PutIntegrationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["EventTriggerNames"].writeList(value.eventTriggerNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["FlowDefinition"].write(value.flowDefinition, with: CustomerProfilesClientTypes.FlowDefinition.write(value:to:))
         try writer["ObjectTypeName"].write(value.objectTypeName)
         try writer["ObjectTypeNames"].writeMap(value.objectTypeNames, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["RoleArn"].write(value.roleArn)
+        try writer["Scope"].write(value.scope)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["Uri"].write(value.uri)
     }
@@ -7363,8 +15339,17 @@ extension PutProfileObjectTypeInput {
         try writer["Keys"].writeMap(value.keys, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: CustomerProfilesClientTypes.ObjectTypeKey.write(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["MaxProfileObjectCount"].write(value.maxProfileObjectCount)
         try writer["SourceLastUpdatedTimestampFormat"].write(value.sourceLastUpdatedTimestampFormat)
+        try writer["SourcePriority"].write(value.sourcePriority)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["TemplateId"].write(value.templateId)
+    }
+}
+
+extension PutSegmentSubscriptionInput {
+
+    static func write(value: PutSegmentSubscriptionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ScheduleConfiguration"].write(value.scheduleConfiguration, with: CustomerProfilesClientTypes.ScheduleConfiguration.write(value:to:))
     }
 }
 
@@ -7376,6 +15361,21 @@ extension SearchProfilesInput {
         try writer["KeyName"].write(value.keyName)
         try writer["LogicalOperator"].write(value.logicalOperator)
         try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension SearchRecommendationsInput {
+
+    static func write(value: SearchRecommendationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CandidateIds"].writeList(value.candidateIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Context"].writeMap(value.context, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Diversity"].write(value.diversity, with: CustomerProfilesClientTypes.RecommendationDiversityConfig.write(value:to:))
+        try writer["KeyName"].write(value.keyName)
+        try writer["KeyValues"].writeList(value.keyValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MaxRecommendations"].write(value.maxRecommendations)
+        try writer["Metadata"].write(value.metadata, with: CustomerProfilesClientTypes.RecommendationMetadata.write(value:to:))
+        try writer["Recommender"].write(value.recommender, with: CustomerProfilesClientTypes.Recommender.write(value:to:))
     }
 }
 
@@ -7401,12 +15401,37 @@ extension UpdateDomainInput {
 
     static func write(value: UpdateDomainInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["DataStore"].write(value.dataStore, with: CustomerProfilesClientTypes.DataStoreRequest.write(value:to:))
         try writer["DeadLetterQueueUrl"].write(value.deadLetterQueueUrl)
         try writer["DefaultEncryptionKey"].write(value.defaultEncryptionKey)
         try writer["DefaultExpirationDays"].write(value.defaultExpirationDays)
         try writer["Matching"].write(value.matching, with: CustomerProfilesClientTypes.MatchingRequest.write(value:to:))
         try writer["RuleBasedMatching"].write(value.ruleBasedMatching, with: CustomerProfilesClientTypes.RuleBasedMatchingRequest.write(value:to:))
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateDomainLayoutInput {
+
+    static func write(value: UpdateDomainLayoutInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["DisplayName"].write(value.displayName)
+        try writer["IsDefault"].write(value.isDefault)
+        try writer["Layout"].write(value.layout)
+        try writer["LayoutType"].write(value.layoutType)
+    }
+}
+
+extension UpdateEventTriggerInput {
+
+    static func write(value: UpdateEventTriggerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["EventTriggerConditions"].writeList(value.eventTriggerConditions, memberWritingClosure: CustomerProfilesClientTypes.EventTriggerCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EventTriggerLimits"].write(value.eventTriggerLimits, with: CustomerProfilesClientTypes.EventTriggerLimits.write(value:to:))
+        try writer["ObjectTypeName"].write(value.objectTypeName)
+        try writer["SegmentFilter"].write(value.segmentFilter)
     }
 }
 
@@ -7424,6 +15449,7 @@ extension UpdateProfileInput {
         try writer["BusinessName"].write(value.businessName)
         try writer["BusinessPhoneNumber"].write(value.businessPhoneNumber)
         try writer["EmailAddress"].write(value.emailAddress)
+        try writer["EngagementPreferences"].write(value.engagementPreferences, with: CustomerProfilesClientTypes.EngagementPreferences.write(value:to:))
         try writer["FirstName"].write(value.firstName)
         try writer["Gender"].write(value.gender)
         try writer["GenderString"].write(value.genderString)
@@ -7437,7 +15463,18 @@ extension UpdateProfileInput {
         try writer["PersonalEmailAddress"].write(value.personalEmailAddress)
         try writer["PhoneNumber"].write(value.phoneNumber)
         try writer["ProfileId"].write(value.profileId)
+        try writer["ProfileType"].write(value.profileType)
         try writer["ShippingAddress"].write(value.shippingAddress, with: CustomerProfilesClientTypes.UpdateAddress.write(value:to:))
+    }
+}
+
+extension UpdateRecommenderInput {
+
+    static func write(value: UpdateRecommenderInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["RecommenderConfig"].write(value.recommenderConfig, with: CustomerProfilesClientTypes.RecommenderConfig.write(value:to:))
+        try writer["RecommenderVersionName"].write(value.recommenderVersionName)
     }
 }
 
@@ -7450,6 +15487,53 @@ extension AddProfileKeyOutput {
         var value = AddProfileKeyOutput()
         value.keyName = try reader["KeyName"].readIfPresent()
         value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AssociateStreamForSegmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateStreamForSegmentsOutput {
+        return AssociateStreamForSegmentsOutput()
+    }
+}
+
+extension BatchGetCalculatedAttributeForProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchGetCalculatedAttributeForProfileOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchGetCalculatedAttributeForProfileOutput()
+        value.calculatedAttributeValues = try reader["CalculatedAttributeValues"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.CalculatedAttributeValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.conditionOverrides = try reader["ConditionOverrides"].readIfPresent(with: CustomerProfilesClientTypes.ConditionOverrides.read(from:))
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchGetProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchGetProfileOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchGetProfileOutput()
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.BatchGetProfileError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Profile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchPutProfileObjectOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchPutProfileObjectOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchPutProfileObjectOutput()
+        value.failed = try reader["Failed"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.BatchPutProfileObjectErrorItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.successful = try reader["Successful"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.BatchPutProfileObjectResponseItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -7467,9 +15551,13 @@ extension CreateCalculatedAttributeDefinitionOutput {
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["Description"].readIfPresent()
         value.displayName = try reader["DisplayName"].readIfPresent()
+        value.filter = try reader["Filter"].readIfPresent(with: CustomerProfilesClientTypes.Filter.read(from:))
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.readiness = try reader["Readiness"].readIfPresent(with: CustomerProfilesClientTypes.Readiness.read(from:))
         value.statistic = try reader["Statistic"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.useHistoricalData = try reader["UseHistoricalData"].readIfPresent()
         return value
     }
 }
@@ -7482,6 +15570,7 @@ extension CreateDomainOutput {
         let reader = responseReader
         var value = CreateDomainOutput()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.dataStore = try reader["DataStore"].readIfPresent(with: CustomerProfilesClientTypes.DataStoreResponse.read(from:))
         value.deadLetterQueueUrl = try reader["DeadLetterQueueUrl"].readIfPresent()
         value.defaultEncryptionKey = try reader["DefaultEncryptionKey"].readIfPresent()
         value.defaultExpirationDays = try reader["DefaultExpirationDays"].readIfPresent() ?? 0
@@ -7494,6 +15583,27 @@ extension CreateDomainOutput {
     }
 }
 
+extension CreateDomainLayoutOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDomainLayoutOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDomainLayoutOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.displayName = try reader["DisplayName"].readIfPresent() ?? ""
+        value.isDefault = try reader["IsDefault"].readIfPresent() ?? false
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.layout = try reader["Layout"].readIfPresent() ?? ""
+        value.layoutDefinitionName = try reader["LayoutDefinitionName"].readIfPresent() ?? ""
+        value.layoutType = try reader["LayoutType"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.version = try reader["Version"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CreateEventStreamOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateEventStreamOutput {
@@ -7502,6 +15612,26 @@ extension CreateEventStreamOutput {
         let reader = responseReader
         var value = CreateEventStreamOutput()
         value.eventStreamArn = try reader["EventStreamArn"].readIfPresent() ?? ""
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateEventTriggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateEventTriggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateEventTriggerOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.eventTriggerConditions = try reader["EventTriggerConditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eventTriggerLimits = try reader["EventTriggerLimits"].readIfPresent(with: CustomerProfilesClientTypes.EventTriggerLimits.read(from:))
+        value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.segmentFilter = try reader["SegmentFilter"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -7532,6 +15662,104 @@ extension CreateProfileOutput {
     }
 }
 
+extension CreateRecommenderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRecommenderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRecommenderOutput()
+        value.recommenderArn = try reader["RecommenderArn"].readIfPresent() ?? ""
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateRecommenderFilterOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRecommenderFilterOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRecommenderFilterOutput()
+        value.recommenderFilterArn = try reader["RecommenderFilterArn"].readIfPresent() ?? ""
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateRecommenderSchemaOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRecommenderSchemaOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRecommenderSchemaOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: CustomerProfilesClientTypes.RecommenderSchemaField.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.recommenderSchemaArn = try reader["RecommenderSchemaArn"].readIfPresent() ?? ""
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateSegmentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSegmentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSegmentDefinitionOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.segmentDefinitionArn = try reader["SegmentDefinitionArn"].readIfPresent()
+        value.segmentDefinitionName = try reader["SegmentDefinitionName"].readIfPresent() ?? ""
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateSegmentEstimateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSegmentEstimateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSegmentEstimateOutput()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.estimateId = try reader["EstimateId"].readIfPresent()
+        value.statusCode = httpResponse.statusCode.rawValue
+        return value
+    }
+}
+
+extension CreateSegmentSnapshotOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSegmentSnapshotOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSegmentSnapshotOutput()
+        value.snapshotId = try reader["SnapshotId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateUploadJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateUploadJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateUploadJobOutput()
+        value.jobId = try reader["JobId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension DeleteCalculatedAttributeDefinitionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCalculatedAttributeDefinitionOutput {
@@ -7551,10 +15779,41 @@ extension DeleteDomainOutput {
     }
 }
 
+extension DeleteDomainLayoutOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDomainLayoutOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteDomainLayoutOutput()
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteDomainObjectTypeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDomainObjectTypeOutput {
+        return DeleteDomainObjectTypeOutput()
+    }
+}
+
 extension DeleteEventStreamOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteEventStreamOutput {
         return DeleteEventStreamOutput()
+    }
+}
+
+extension DeleteEventTriggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteEventTriggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteEventTriggerOutput()
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -7618,6 +15877,56 @@ extension DeleteProfileObjectTypeOutput {
     }
 }
 
+extension DeleteRecommenderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecommenderOutput {
+        return DeleteRecommenderOutput()
+    }
+}
+
+extension DeleteRecommenderFilterOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecommenderFilterOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteRecommenderFilterOutput()
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DeleteRecommenderSchemaOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRecommenderSchemaOutput {
+        return DeleteRecommenderSchemaOutput()
+    }
+}
+
+extension DeleteSegmentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSegmentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSegmentDefinitionOutput()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteSegmentSubscriptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSegmentSubscriptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteSegmentSubscriptionOutput()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
 extension DeleteWorkflowOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkflowOutput {
@@ -7633,6 +15942,18 @@ extension DetectProfileObjectTypeOutput {
         let reader = responseReader
         var value = DetectProfileObjectTypeOutput()
         value.detectedProfileObjectTypes = try reader["DetectedProfileObjectTypes"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.DetectedProfileObjectType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DisassociateStreamForSegmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateStreamForSegmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DisassociateStreamForSegmentsOutput()
+        value.message = try reader["Message"].readIfPresent()
         return value
     }
 }
@@ -7665,9 +15986,13 @@ extension GetCalculatedAttributeDefinitionOutput {
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["Description"].readIfPresent()
         value.displayName = try reader["DisplayName"].readIfPresent()
+        value.filter = try reader["Filter"].readIfPresent(with: CustomerProfilesClientTypes.Filter.read(from:))
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.readiness = try reader["Readiness"].readIfPresent(with: CustomerProfilesClientTypes.Readiness.read(from:))
         value.statistic = try reader["Statistic"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.useHistoricalData = try reader["UseHistoricalData"].readIfPresent()
         return value
     }
 }
@@ -7682,6 +16007,7 @@ extension GetCalculatedAttributeForProfileOutput {
         value.calculatedAttributeName = try reader["CalculatedAttributeName"].readIfPresent()
         value.displayName = try reader["DisplayName"].readIfPresent()
         value.isDataPartial = try reader["IsDataPartial"].readIfPresent()
+        value.lastObjectTimestamp = try reader["LastObjectTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.value = try reader["Value"].readIfPresent()
         return value
     }
@@ -7695,6 +16021,7 @@ extension GetDomainOutput {
         let reader = responseReader
         var value = GetDomainOutput()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.dataStore = try reader["DataStore"].readIfPresent(with: CustomerProfilesClientTypes.DataStoreResponse.read(from:))
         value.deadLetterQueueUrl = try reader["DeadLetterQueueUrl"].readIfPresent()
         value.defaultEncryptionKey = try reader["DefaultEncryptionKey"].readIfPresent()
         value.defaultExpirationDays = try reader["DefaultExpirationDays"].readIfPresent()
@@ -7703,6 +16030,45 @@ extension GetDomainOutput {
         value.matching = try reader["Matching"].readIfPresent(with: CustomerProfilesClientTypes.MatchingResponse.read(from:))
         value.ruleBasedMatching = try reader["RuleBasedMatching"].readIfPresent(with: CustomerProfilesClientTypes.RuleBasedMatchingResponse.read(from:))
         value.stats = try reader["Stats"].readIfPresent(with: CustomerProfilesClientTypes.DomainStats.read(from:))
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetDomainLayoutOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDomainLayoutOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDomainLayoutOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.displayName = try reader["DisplayName"].readIfPresent() ?? ""
+        value.isDefault = try reader["IsDefault"].readIfPresent() ?? false
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.layout = try reader["Layout"].readIfPresent() ?? ""
+        value.layoutDefinitionName = try reader["LayoutDefinitionName"].readIfPresent() ?? ""
+        value.layoutType = try reader["LayoutType"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.version = try reader["Version"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetDomainObjectTypeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDomainObjectTypeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDomainObjectTypeOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.encryptionKey = try reader["EncryptionKey"].readIfPresent()
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.DomainObjectTypeField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -7721,6 +16087,26 @@ extension GetEventStreamOutput {
         value.eventStreamArn = try reader["EventStreamArn"].readIfPresent() ?? ""
         value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
         value.stoppedSince = try reader["StoppedSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetEventTriggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetEventTriggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetEventTriggerOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.eventTriggerConditions = try reader["EventTriggerConditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eventTriggerLimits = try reader["EventTriggerLimits"].readIfPresent(with: CustomerProfilesClientTypes.EventTriggerLimits.read(from:))
+        value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.segmentFilter = try reader["SegmentFilter"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -7757,11 +16143,13 @@ extension GetIntegrationOutput {
         var value = GetIntegrationOutput()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.eventTriggerNames = try reader["EventTriggerNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.isUnstructured = try reader["IsUnstructured"].readIfPresent()
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
         value.objectTypeNames = try reader["ObjectTypeNames"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.scope = try reader["Scope"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.uri = try reader["Uri"].readIfPresent() ?? ""
         value.workflowId = try reader["WorkflowId"].readIfPresent()
@@ -7780,6 +16168,38 @@ extension GetMatchesOutput {
         value.matches = try reader["Matches"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.MatchItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.potentialMatches = try reader["PotentialMatches"].readIfPresent()
+        return value
+    }
+}
+
+extension GetObjectTypeAttributeStatisticsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetObjectTypeAttributeStatisticsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetObjectTypeAttributeStatisticsOutput()
+        value.calculatedAt = try reader["CalculatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.statistics = try reader["Statistics"].readIfPresent(with: CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsStats.read(from:))
+        return value
+    }
+}
+
+extension GetProfileHistoryRecordOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetProfileHistoryRecordOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetProfileHistoryRecordOutput()
+        value.actionType = try reader["ActionType"].readIfPresent() ?? .sdkUnknown("")
+        value.content = try reader["Content"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
+        value.performedBy = try reader["PerformedBy"].readIfPresent()
+        value.profileObjectUniqueKey = try reader["ProfileObjectUniqueKey"].readIfPresent()
         return value
     }
 }
@@ -7803,6 +16223,7 @@ extension GetProfileObjectTypeOutput {
         value.maxProfileObjectCount = try reader["MaxProfileObjectCount"].readIfPresent()
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
         value.sourceLastUpdatedTimestampFormat = try reader["SourceLastUpdatedTimestampFormat"].readIfPresent()
+        value.sourcePriority = try reader["SourcePriority"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.templateId = try reader["TemplateId"].readIfPresent()
         return value
@@ -7827,6 +16248,164 @@ extension GetProfileObjectTypeTemplateOutput {
     }
 }
 
+extension GetProfileRecommendationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetProfileRecommendationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetProfileRecommendationsOutput()
+        value.recommendations = try reader["Recommendations"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Recommendation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetRecommenderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecommenderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecommenderOutput()
+        value.activeRecommenderVersionName = try reader["ActiveRecommenderVersionName"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.latestRecommenderUpdate = try reader["LatestRecommenderUpdate"].readIfPresent(with: CustomerProfilesClientTypes.RecommenderUpdate.read(from:))
+        value.recommenderConfig = try reader["RecommenderConfig"].readIfPresent(with: CustomerProfilesClientTypes.RecommenderConfig.read(from:))
+        value.recommenderName = try reader["RecommenderName"].readIfPresent() ?? ""
+        value.recommenderRecipeName = try reader["RecommenderRecipeName"].readIfPresent() ?? .sdkUnknown("")
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.trainingMetrics = try reader["TrainingMetrics"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.TrainingMetrics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetRecommenderFilterOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecommenderFilterOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecommenderFilterOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent()
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.recommenderFilterExpression = try reader["RecommenderFilterExpression"].readIfPresent() ?? ""
+        value.recommenderFilterName = try reader["RecommenderFilterName"].readIfPresent() ?? ""
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension GetRecommenderSchemaOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRecommenderSchemaOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRecommenderSchemaOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: CustomerProfilesClientTypes.RecommenderSchemaField.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GetSegmentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSegmentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSegmentDefinitionOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.segmentDefinitionArn = try reader["SegmentDefinitionArn"].readIfPresent() ?? ""
+        value.segmentDefinitionName = try reader["SegmentDefinitionName"].readIfPresent()
+        value.segmentGroups = try reader["SegmentGroups"].readIfPresent(with: CustomerProfilesClientTypes.SegmentGroup.read(from:))
+        value.segmentSort = try reader["SegmentSort"].readIfPresent(with: CustomerProfilesClientTypes.SegmentSort.read(from:))
+        value.segmentSqlQuery = try reader["SegmentSqlQuery"].readIfPresent()
+        value.segmentType = try reader["SegmentType"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetSegmentEstimateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSegmentEstimateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSegmentEstimateOutput()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.estimate = try reader["Estimate"].readIfPresent()
+        value.estimateId = try reader["EstimateId"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusCode = httpResponse.statusCode.rawValue
+        return value
+    }
+}
+
+extension GetSegmentMembershipOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSegmentMembershipOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSegmentMembershipOutput()
+        value.failures = try reader["Failures"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ProfileQueryFailures.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastComputedAt = try reader["LastComputedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ProfileQueryResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.segmentDefinitionName = try reader["SegmentDefinitionName"].readIfPresent()
+        return value
+    }
+}
+
+extension GetSegmentSnapshotOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSegmentSnapshotOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSegmentSnapshotOutput()
+        value.dataFormat = try reader["DataFormat"].readIfPresent() ?? .sdkUnknown("")
+        value.destinationUri = try reader["DestinationUri"].readIfPresent()
+        value.encryptionKey = try reader["EncryptionKey"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.snapshotId = try reader["SnapshotId"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension GetSegmentSubscriptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSegmentSubscriptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSegmentSubscriptionOutput()
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.message = try reader["Message"].readIfPresent()
+        value.scheduleConfiguration = try reader["ScheduleConfiguration"].readIfPresent(with: CustomerProfilesClientTypes.ScheduleConfiguration.read(from:))
+        value.scheduledExecutions = try reader["ScheduledExecutions"].readIfPresent(with: CustomerProfilesClientTypes.ScheduledExecutions.read(from:))
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
 extension GetSimilarProfilesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSimilarProfilesOutput {
@@ -7840,6 +16419,60 @@ extension GetSimilarProfilesOutput {
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.profileIds = try reader["ProfileIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.ruleLevel = try reader["RuleLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension GetStreamForSegmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetStreamForSegmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetStreamForSegmentsOutput()
+        value.associatedAt = try reader["AssociatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.associatedSegments = try reader["AssociatedSegments"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.AssociatedSegment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.destinationArn = try reader["DestinationArn"].readIfPresent()
+        value.destinationRoleArn = try reader["DestinationRoleArn"].readIfPresent()
+        value.disassociatedAt = try reader["DisassociatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension GetUploadJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetUploadJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetUploadJobOutput()
+        value.completedAt = try reader["CompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dataExpiry = try reader["DataExpiry"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.ObjectTypeField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.jobId = try reader["JobId"].readIfPresent()
+        value.resultsSummary = try reader["ResultsSummary"].readIfPresent(with: CustomerProfilesClientTypes.ResultsSummary.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.uniqueKey = try reader["UniqueKey"].readIfPresent()
+        return value
+    }
+}
+
+extension GetUploadJobPathOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetUploadJobPathOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetUploadJobPathOutput()
+        value.clientToken = try reader["ClientToken"].readIfPresent()
+        value.url = try reader["Url"].readIfPresent() ?? ""
+        value.validUntil = try reader["ValidUntil"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -7917,6 +16550,32 @@ extension ListCalculatedAttributesForProfileOutput {
     }
 }
 
+extension ListDomainLayoutsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDomainLayoutsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDomainLayoutsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.LayoutItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListDomainObjectTypesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDomainObjectTypesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDomainObjectTypesOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.DomainObjectTypesListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListDomainsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDomainsOutput {
@@ -7938,6 +16597,19 @@ extension ListEventStreamsOutput {
         let reader = responseReader
         var value = ListEventStreamsOutput()
         value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventStreamSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListEventTriggersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListEventTriggersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListEventTriggersOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerSummaryItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -7965,6 +16637,60 @@ extension ListIntegrationsOutput {
         var value = ListIntegrationsOutput()
         value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ListIntegrationItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListObjectTypeAttributesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListObjectTypeAttributesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListObjectTypeAttributesOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ListObjectTypeAttributeItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListObjectTypeAttributeValuesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListObjectTypeAttributeValuesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListObjectTypeAttributeValuesOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListProfileAttributeValuesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListProfileAttributeValuesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListProfileAttributeValuesOutput()
+        value.attributeName = try reader["AttributeName"].readIfPresent()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.AttributeValueItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.statusCode = httpResponse.statusCode.rawValue
+        return value
+    }
+}
+
+extension ListProfileHistoryRecordsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListProfileHistoryRecordsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListProfileHistoryRecordsOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.profileHistoryRecords = try reader["ProfileHistoryRecords"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ProfileHistoryRecord.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -8008,6 +16734,58 @@ extension ListProfileObjectTypeTemplatesOutput {
     }
 }
 
+extension ListRecommenderFiltersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecommenderFiltersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecommenderFiltersOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.recommenderFilters = try reader["RecommenderFilters"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.RecommenderFilterSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListRecommenderRecipesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecommenderRecipesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecommenderRecipesOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.recommenderRecipes = try reader["RecommenderRecipes"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.RecommenderRecipe.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListRecommendersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecommendersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecommendersOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.recommenders = try reader["Recommenders"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.RecommenderSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListRecommenderSchemasOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecommenderSchemasOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecommenderSchemasOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.recommenderSchemas = try reader["RecommenderSchemas"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.RecommenderSchemaSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ListRuleBasedMatchesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRuleBasedMatchesOutput {
@@ -8021,6 +16799,32 @@ extension ListRuleBasedMatchesOutput {
     }
 }
 
+extension ListSegmentDefinitionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSegmentDefinitionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSegmentDefinitionsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.SegmentDefinitionItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListSegmentSubscriptionEventsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSegmentSubscriptionEventsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSegmentSubscriptionEventsOutput()
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.SubscriptionEventItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListTagsForResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
@@ -8029,6 +16833,19 @@ extension ListTagsForResourceOutput {
         let reader = responseReader
         var value = ListTagsForResourceOutput()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ListUploadJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListUploadJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListUploadJobsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.UploadJobItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
@@ -8058,6 +16875,24 @@ extension MergeProfilesOutput {
     }
 }
 
+extension PutDomainObjectTypeOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutDomainObjectTypeOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutDomainObjectTypeOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.encryptionKey = try reader["EncryptionKey"].readIfPresent()
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.DomainObjectTypeField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension PutIntegrationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutIntegrationOutput {
@@ -8067,11 +16902,13 @@ extension PutIntegrationOutput {
         var value = PutIntegrationOutput()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.eventTriggerNames = try reader["EventTriggerNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.isUnstructured = try reader["IsUnstructured"].readIfPresent()
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
         value.objectTypeNames = try reader["ObjectTypeNames"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.scope = try reader["Scope"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.uri = try reader["Uri"].readIfPresent() ?? ""
         value.workflowId = try reader["WorkflowId"].readIfPresent()
@@ -8110,8 +16947,23 @@ extension PutProfileObjectTypeOutput {
         value.maxProfileObjectCount = try reader["MaxProfileObjectCount"].readIfPresent()
         value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
         value.sourceLastUpdatedTimestampFormat = try reader["SourceLastUpdatedTimestampFormat"].readIfPresent()
+        value.sourcePriority = try reader["SourcePriority"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.templateId = try reader["TemplateId"].readIfPresent()
+        return value
+    }
+}
+
+extension PutSegmentSubscriptionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutSegmentSubscriptionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutSegmentSubscriptionOutput()
+        value.scheduleConfiguration = try reader["ScheduleConfiguration"].readIfPresent(with: CustomerProfilesClientTypes.ScheduleConfiguration.read(from:))
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
@@ -8126,6 +16978,47 @@ extension SearchProfilesOutput {
         value.items = try reader["Items"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Profile.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
+    }
+}
+
+extension SearchRecommendationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SearchRecommendationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SearchRecommendationsOutput()
+        value.profileId = try reader["ProfileId"].readIfPresent()
+        value.recommendations = try reader["Recommendations"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Recommendation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension StartRecommenderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartRecommenderOutput {
+        return StartRecommenderOutput()
+    }
+}
+
+extension StartUploadJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartUploadJobOutput {
+        return StartUploadJobOutput()
+    }
+}
+
+extension StopRecommenderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopRecommenderOutput {
+        return StopRecommenderOutput()
+    }
+}
+
+extension StopUploadJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopUploadJobOutput {
+        return StopUploadJobOutput()
     }
 }
 
@@ -8157,8 +17050,11 @@ extension UpdateCalculatedAttributeDefinitionOutput {
         value.description = try reader["Description"].readIfPresent()
         value.displayName = try reader["DisplayName"].readIfPresent()
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.readiness = try reader["Readiness"].readIfPresent(with: CustomerProfilesClientTypes.Readiness.read(from:))
         value.statistic = try reader["Statistic"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.useHistoricalData = try reader["UseHistoricalData"].readIfPresent()
         return value
     }
 }
@@ -8171,6 +17067,7 @@ extension UpdateDomainOutput {
         let reader = responseReader
         var value = UpdateDomainOutput()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.dataStore = try reader["DataStore"].readIfPresent(with: CustomerProfilesClientTypes.DataStoreResponse.read(from:))
         value.deadLetterQueueUrl = try reader["DeadLetterQueueUrl"].readIfPresent()
         value.defaultEncryptionKey = try reader["DefaultEncryptionKey"].readIfPresent()
         value.defaultExpirationDays = try reader["DefaultExpirationDays"].readIfPresent()
@@ -8178,6 +17075,47 @@ extension UpdateDomainOutput {
         value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.matching = try reader["Matching"].readIfPresent(with: CustomerProfilesClientTypes.MatchingResponse.read(from:))
         value.ruleBasedMatching = try reader["RuleBasedMatching"].readIfPresent(with: CustomerProfilesClientTypes.RuleBasedMatchingResponse.read(from:))
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension UpdateDomainLayoutOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDomainLayoutOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateDomainLayoutOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.isDefault = try reader["IsDefault"].readIfPresent() ?? false
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.layout = try reader["Layout"].readIfPresent()
+        value.layoutDefinitionName = try reader["LayoutDefinitionName"].readIfPresent()
+        value.layoutType = try reader["LayoutType"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension UpdateEventTriggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateEventTriggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateEventTriggerOutput()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.eventTriggerConditions = try reader["EventTriggerConditions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eventTriggerLimits = try reader["EventTriggerLimits"].readIfPresent(with: CustomerProfilesClientTypes.EventTriggerLimits.read(from:))
+        value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.segmentFilter = try reader["SegmentFilter"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -8195,12 +17133,96 @@ extension UpdateProfileOutput {
     }
 }
 
+extension UpdateRecommenderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRecommenderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateRecommenderOutput()
+        value.recommenderName = try reader["RecommenderName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 enum AddProfileKeyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AssociateStreamForSegmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchGetCalculatedAttributeForProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchGetProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchPutProfileObjectOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8218,7 +17240,7 @@ enum CreateCalculatedAttributeDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8236,7 +17258,25 @@ enum CreateDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDomainLayoutOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8254,7 +17294,25 @@ enum CreateEventStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateEventTriggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8272,7 +17330,7 @@ enum CreateIntegrationWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8290,7 +17348,133 @@ enum CreateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRecommenderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRecommenderFilterOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRecommenderSchemaOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSegmentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSegmentEstimateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSegmentSnapshotOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateUploadJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8308,7 +17492,7 @@ enum DeleteCalculatedAttributeDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8326,7 +17510,43 @@ enum DeleteDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDomainLayoutOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDomainObjectTypeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8344,7 +17564,25 @@ enum DeleteEventStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteEventTriggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8362,7 +17600,7 @@ enum DeleteIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8380,7 +17618,7 @@ enum DeleteProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8398,7 +17636,7 @@ enum DeleteProfileKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8416,7 +17654,7 @@ enum DeleteProfileObjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8434,7 +17672,97 @@ enum DeleteProfileObjectTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRecommenderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRecommenderFilterOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRecommenderSchemaOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSegmentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSegmentSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8452,7 +17780,7 @@ enum DeleteWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8470,7 +17798,25 @@ enum DetectProfileObjectTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociateStreamForSegmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8488,7 +17834,7 @@ enum GetAutoMergingPreviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8506,7 +17852,7 @@ enum GetCalculatedAttributeDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8524,7 +17870,7 @@ enum GetCalculatedAttributeForProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8542,7 +17888,43 @@ enum GetDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDomainLayoutOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDomainObjectTypeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8560,7 +17942,25 @@ enum GetEventStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetEventTriggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8578,7 +17978,7 @@ enum GetIdentityResolutionJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8596,7 +17996,7 @@ enum GetIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8614,7 +18014,43 @@ enum GetMatchesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetObjectTypeAttributeStatisticsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetProfileHistoryRecordOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8632,7 +18068,7 @@ enum GetProfileObjectTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8650,7 +18086,169 @@ enum GetProfileObjectTypeTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetProfileRecommendationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecommenderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecommenderFilterOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRecommenderSchemaOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSegmentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSegmentEstimateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSegmentMembershipOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSegmentSnapshotOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSegmentSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8668,7 +18266,61 @@ enum GetSimilarProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetStreamForSegmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetUploadJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetUploadJobPathOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8686,7 +18338,7 @@ enum GetWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8704,7 +18356,7 @@ enum GetWorkflowStepsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8722,7 +18374,7 @@ enum ListAccountIntegrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8740,7 +18392,7 @@ enum ListCalculatedAttributeDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8758,7 +18410,43 @@ enum ListCalculatedAttributesForProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDomainLayoutsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDomainObjectTypesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8776,7 +18464,7 @@ enum ListDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8794,7 +18482,25 @@ enum ListEventStreamsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListEventTriggersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8812,7 +18518,7 @@ enum ListIdentityResolutionJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8830,7 +18536,79 @@ enum ListIntegrationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListObjectTypeAttributesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListObjectTypeAttributeValuesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListProfileAttributeValuesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListProfileHistoryRecordsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8848,7 +18626,7 @@ enum ListProfileObjectsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8866,7 +18644,7 @@ enum ListProfileObjectTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8884,7 +18662,78 @@ enum ListProfileObjectTypeTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecommenderFiltersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecommenderRecipesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecommendersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecommenderSchemasOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8902,7 +18751,43 @@ enum ListRuleBasedMatchesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSegmentDefinitionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSegmentSubscriptionEventsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8920,7 +18805,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8931,12 +18816,30 @@ enum ListTagsForResourceOutputError {
     }
 }
 
+enum ListUploadJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListWorkflowsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8954,9 +18857,27 @@ enum MergeProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutDomainObjectTypeOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -8971,7 +18892,7 @@ enum PutIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8989,7 +18910,7 @@ enum PutProfileObjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9007,7 +18928,25 @@ enum PutProfileObjectTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutSegmentSubscriptionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9025,7 +18964,97 @@ enum SearchProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SearchRecommendationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartRecommenderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartUploadJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopRecommenderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopUploadJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9043,7 +19072,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9059,7 +19088,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -9075,7 +19104,7 @@ enum UpdateCalculatedAttributeDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9093,7 +19122,43 @@ enum UpdateDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateDomainLayoutOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateEventTriggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9111,7 +19176,7 @@ enum UpdateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9124,61 +19189,27 @@ enum UpdateProfileOutputError {
     }
 }
 
-extension ThrottlingException {
+enum UpdateRecommenderOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -9189,651 +19220,64 @@ extension AccessDeniedException {
     }
 }
 
-extension CustomerProfilesClientTypes.AttributeDetails {
+extension BadRequestException {
 
-    static func write(value: CustomerProfilesClientTypes.AttributeDetails?, to writer: SmithyJSON.Writer) throws {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AdditionalSearchKey {
+
+    static func write(value: CustomerProfilesClientTypes.AdditionalSearchKey?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Attributes"].writeList(value.attributes, memberWritingClosure: CustomerProfilesClientTypes.AttributeItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Expression"].write(value.expression)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AttributeDetails()
-        value.attributes = try reader["Attributes"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.AttributeItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.expression = try reader["Expression"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.AttributeItem {
-
-    static func write(value: CustomerProfilesClientTypes.AttributeItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AttributeItem()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.Conditions {
-
-    static func write(value: CustomerProfilesClientTypes.Conditions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ObjectCount"].write(value.objectCount)
-        try writer["Range"].write(value.range, with: CustomerProfilesClientTypes.Range.write(value:to:))
-        try writer["Threshold"].write(value.threshold, with: CustomerProfilesClientTypes.Threshold.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Conditions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.Conditions()
-        value.range = try reader["Range"].readIfPresent(with: CustomerProfilesClientTypes.Range.read(from:))
-        value.objectCount = try reader["ObjectCount"].readIfPresent()
-        value.threshold = try reader["Threshold"].readIfPresent(with: CustomerProfilesClientTypes.Threshold.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.Threshold {
-
-    static func write(value: CustomerProfilesClientTypes.Threshold?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Operator"].write(value.`operator`)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Threshold {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.Threshold()
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        value.`operator` = try reader["Operator"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.Range {
-
-    static func write(value: CustomerProfilesClientTypes.Range?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Unit"].write(value.unit)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Range {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.Range()
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        value.unit = try reader["Unit"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.MatchingResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.MatchingResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.MatchingResponse()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.jobSchedule = try reader["JobSchedule"].readIfPresent(with: CustomerProfilesClientTypes.JobSchedule.read(from:))
-        value.autoMerging = try reader["AutoMerging"].readIfPresent(with: CustomerProfilesClientTypes.AutoMerging.read(from:))
-        value.exportingConfig = try reader["ExportingConfig"].readIfPresent(with: CustomerProfilesClientTypes.ExportingConfig.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ExportingConfig {
-
-    static func write(value: CustomerProfilesClientTypes.ExportingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3Exporting"].write(value.s3Exporting, with: CustomerProfilesClientTypes.S3ExportingConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ExportingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ExportingConfig()
-        value.s3Exporting = try reader["S3Exporting"].readIfPresent(with: CustomerProfilesClientTypes.S3ExportingConfig.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.S3ExportingConfig {
-
-    static func write(value: CustomerProfilesClientTypes.S3ExportingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3BucketName"].write(value.s3BucketName)
-        try writer["S3KeyName"].write(value.s3KeyName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.S3ExportingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.S3ExportingConfig()
-        value.s3BucketName = try reader["S3BucketName"].readIfPresent() ?? ""
-        value.s3KeyName = try reader["S3KeyName"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.AutoMerging {
-
-    static func write(value: CustomerProfilesClientTypes.AutoMerging?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConflictResolution"].write(value.conflictResolution, with: CustomerProfilesClientTypes.ConflictResolution.write(value:to:))
-        try writer["Consolidation"].write(value.consolidation, with: CustomerProfilesClientTypes.Consolidation.write(value:to:))
-        try writer["Enabled"].write(value.enabled)
-        try writer["MinAllowedConfidenceScoreForMerging"].write(value.minAllowedConfidenceScoreForMerging)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AutoMerging {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AutoMerging()
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        value.consolidation = try reader["Consolidation"].readIfPresent(with: CustomerProfilesClientTypes.Consolidation.read(from:))
-        value.conflictResolution = try reader["ConflictResolution"].readIfPresent(with: CustomerProfilesClientTypes.ConflictResolution.read(from:))
-        value.minAllowedConfidenceScoreForMerging = try reader["MinAllowedConfidenceScoreForMerging"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ConflictResolution {
-
-    static func write(value: CustomerProfilesClientTypes.ConflictResolution?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConflictResolvingModel"].write(value.conflictResolvingModel)
-        try writer["SourceName"].write(value.sourceName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ConflictResolution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ConflictResolution()
-        value.conflictResolvingModel = try reader["ConflictResolvingModel"].readIfPresent() ?? .sdkUnknown("")
-        value.sourceName = try reader["SourceName"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.Consolidation {
-
-    static func write(value: CustomerProfilesClientTypes.Consolidation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MatchingAttributesList"].writeList(value.matchingAttributesList, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Consolidation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.Consolidation()
-        value.matchingAttributesList = try reader["MatchingAttributesList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.JobSchedule {
-
-    static func write(value: CustomerProfilesClientTypes.JobSchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DayOfTheWeek"].write(value.dayOfTheWeek)
-        try writer["Time"].write(value.time)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.JobSchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.JobSchedule()
-        value.dayOfTheWeek = try reader["DayOfTheWeek"].readIfPresent() ?? .sdkUnknown("")
-        value.time = try reader["Time"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.RuleBasedMatchingResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RuleBasedMatchingResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.RuleBasedMatchingResponse()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.matchingRules = try reader["MatchingRules"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.MatchingRule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.status = try reader["Status"].readIfPresent()
-        value.maxAllowedRuleLevelForMerging = try reader["MaxAllowedRuleLevelForMerging"].readIfPresent()
-        value.maxAllowedRuleLevelForMatching = try reader["MaxAllowedRuleLevelForMatching"].readIfPresent()
-        value.attributeTypesSelector = try reader["AttributeTypesSelector"].readIfPresent(with: CustomerProfilesClientTypes.AttributeTypesSelector.read(from:))
-        value.conflictResolution = try reader["ConflictResolution"].readIfPresent(with: CustomerProfilesClientTypes.ConflictResolution.read(from:))
-        value.exportingConfig = try reader["ExportingConfig"].readIfPresent(with: CustomerProfilesClientTypes.ExportingConfig.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.AttributeTypesSelector {
-
-    static func write(value: CustomerProfilesClientTypes.AttributeTypesSelector?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Address"].writeList(value.address, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["AttributeMatchingModel"].write(value.attributeMatchingModel)
-        try writer["EmailAddress"].writeList(value.emailAddress, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["PhoneNumber"].writeList(value.phoneNumber, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeTypesSelector {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AttributeTypesSelector()
-        value.attributeMatchingModel = try reader["AttributeMatchingModel"].readIfPresent() ?? .sdkUnknown("")
-        value.address = try reader["Address"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.phoneNumber = try reader["PhoneNumber"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.emailAddress = try reader["EmailAddress"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.MatchingRule {
-
-    static func write(value: CustomerProfilesClientTypes.MatchingRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Rule"].writeList(value.rule, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.MatchingRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.MatchingRule()
-        value.rule = try reader["Rule"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.DetectedProfileObjectType {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DetectedProfileObjectType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.DetectedProfileObjectType()
-        value.sourceLastUpdatedTimestampFormat = try reader["SourceLastUpdatedTimestampFormat"].readIfPresent()
-        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.ObjectTypeField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.keys = try reader["Keys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: CustomerProfilesClientTypes.ObjectTypeKey.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ObjectTypeKey {
-
-    static func write(value: CustomerProfilesClientTypes.ObjectTypeKey?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FieldNames"].writeList(value.fieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["StandardIdentifiers"].writeList(value.standardIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CustomerProfilesClientTypes.StandardIdentifier>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ObjectTypeKey {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ObjectTypeKey()
-        value.standardIdentifiers = try reader["StandardIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CustomerProfilesClientTypes.StandardIdentifier>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.fieldNames = try reader["FieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ObjectTypeField {
-
-    static func write(value: CustomerProfilesClientTypes.ObjectTypeField?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ContentType"].write(value.contentType)
-        try writer["Source"].write(value.source)
-        try writer["Target"].write(value.target)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ObjectTypeField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ObjectTypeField()
-        value.source = try reader["Source"].readIfPresent()
-        value.target = try reader["Target"].readIfPresent()
-        value.contentType = try reader["ContentType"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.DomainStats {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DomainStats {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.DomainStats()
-        value.profileCount = try reader["ProfileCount"].readIfPresent() ?? 0
-        value.meteringProfileCount = try reader["MeteringProfileCount"].readIfPresent() ?? 0
-        value.objectCount = try reader["ObjectCount"].readIfPresent() ?? 0
-        value.totalSize = try reader["TotalSize"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.EventStreamDestinationDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventStreamDestinationDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.EventStreamDestinationDetails()
-        value.uri = try reader["Uri"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.unhealthySince = try reader["UnhealthySince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ExportingLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ExportingLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ExportingLocation()
-        value.s3Exporting = try reader["S3Exporting"].readIfPresent(with: CustomerProfilesClientTypes.S3ExportingLocation.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.S3ExportingLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.S3ExportingLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.S3ExportingLocation()
-        value.s3BucketName = try reader["S3BucketName"].readIfPresent()
-        value.s3KeyName = try reader["S3KeyName"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.JobStats {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.JobStats {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.JobStats()
-        value.numberOfProfilesReviewed = try reader["NumberOfProfilesReviewed"].readIfPresent() ?? 0
-        value.numberOfMatchesFound = try reader["NumberOfMatchesFound"].readIfPresent() ?? 0
-        value.numberOfMergesDone = try reader["NumberOfMergesDone"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.MatchItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.MatchItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.MatchItem()
-        value.matchId = try reader["MatchId"].readIfPresent()
-        value.profileIds = try reader["ProfileIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.confidenceScore = try reader["ConfidenceScore"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.WorkflowAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WorkflowAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.WorkflowAttributes()
-        value.appflowIntegration = try reader["AppflowIntegration"].readIfPresent(with: CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes()
-        value.sourceConnectorType = try reader["SourceConnectorType"].readIfPresent() ?? .sdkUnknown("")
-        value.connectorProfileName = try reader["ConnectorProfileName"].readIfPresent() ?? ""
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.WorkflowMetrics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WorkflowMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.WorkflowMetrics()
-        value.appflowIntegration = try reader["AppflowIntegration"].readIfPresent(with: CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics()
-        value.recordsProcessed = try reader["RecordsProcessed"].readIfPresent() ?? 0
-        value.stepsCompleted = try reader["StepsCompleted"].readIfPresent() ?? 0
-        value.totalSteps = try reader["TotalSteps"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.WorkflowStepItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WorkflowStepItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.WorkflowStepItem()
-        value.appflowIntegration = try reader["AppflowIntegration"].readIfPresent(with: CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep.read(from:))
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep()
-        value.flowName = try reader["FlowName"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.executionMessage = try reader["ExecutionMessage"].readIfPresent() ?? ""
-        value.recordsProcessed = try reader["RecordsProcessed"].readIfPresent() ?? 0
-        value.batchRecordsStartTime = try reader["BatchRecordsStartTime"].readIfPresent() ?? ""
-        value.batchRecordsEndTime = try reader["BatchRecordsEndTime"].readIfPresent() ?? ""
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListIntegrationItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListIntegrationItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListIntegrationItem()
-        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
-        value.uri = try reader["Uri"].readIfPresent() ?? ""
-        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.objectTypeNames = try reader["ObjectTypeNames"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.workflowId = try reader["WorkflowId"].readIfPresent()
-        value.isUnstructured = try reader["IsUnstructured"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem()
-        value.calculatedAttributeName = try reader["CalculatedAttributeName"].readIfPresent()
-        value.displayName = try reader["DisplayName"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem()
-        value.calculatedAttributeName = try reader["CalculatedAttributeName"].readIfPresent()
-        value.displayName = try reader["DisplayName"].readIfPresent()
-        value.isDataPartial = try reader["IsDataPartial"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListDomainItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListDomainItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListDomainItem()
-        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.EventStreamSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventStreamSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.EventStreamSummary()
-        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
-        value.eventStreamName = try reader["EventStreamName"].readIfPresent() ?? ""
-        value.eventStreamArn = try reader["EventStreamArn"].readIfPresent() ?? ""
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.stoppedSince = try reader["StoppedSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.destinationSummary = try reader["DestinationSummary"].readIfPresent(with: CustomerProfilesClientTypes.DestinationSummary.read(from:))
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.DestinationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DestinationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.DestinationSummary()
-        value.uri = try reader["Uri"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.unhealthySince = try reader["UnhealthySince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.IdentityResolutionJob {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IdentityResolutionJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.IdentityResolutionJob()
-        value.domainName = try reader["DomainName"].readIfPresent()
-        value.jobId = try reader["JobId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.jobStartTime = try reader["JobStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.jobEndTime = try reader["JobEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.jobStats = try reader["JobStats"].readIfPresent(with: CustomerProfilesClientTypes.JobStats.read(from:))
-        value.exportingLocation = try reader["ExportingLocation"].readIfPresent(with: CustomerProfilesClientTypes.ExportingLocation.read(from:))
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListProfileObjectsItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListProfileObjectsItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListProfileObjectsItem()
-        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
-        value.profileObjectUniqueKey = try reader["ProfileObjectUniqueKey"].readIfPresent()
-        value.object = try reader["Object"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListProfileObjectTypeItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListProfileObjectTypeItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListProfileObjectTypeItem()
-        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
-        value.description = try reader["Description"].readIfPresent() ?? ""
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.maxProfileObjectCount = try reader["MaxProfileObjectCount"].readIfPresent()
-        value.maxAvailableProfileObjectCount = try reader["MaxAvailableProfileObjectCount"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem()
-        value.templateId = try reader["TemplateId"].readIfPresent()
-        value.sourceName = try reader["SourceName"].readIfPresent()
-        value.sourceObject = try reader["SourceObject"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.ListWorkflowsItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListWorkflowsItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.ListWorkflowsItem()
-        value.workflowType = try reader["WorkflowType"].readIfPresent() ?? .sdkUnknown("")
-        value.workflowId = try reader["WorkflowId"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusDescription = try reader["StatusDescription"].readIfPresent() ?? ""
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.Profile {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Profile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.Profile()
-        value.profileId = try reader["ProfileId"].readIfPresent()
-        value.accountNumber = try reader["AccountNumber"].readIfPresent()
-        value.additionalInformation = try reader["AdditionalInformation"].readIfPresent()
-        value.partyType = try reader["PartyType"].readIfPresent()
-        value.businessName = try reader["BusinessName"].readIfPresent()
-        value.firstName = try reader["FirstName"].readIfPresent()
-        value.middleName = try reader["MiddleName"].readIfPresent()
-        value.lastName = try reader["LastName"].readIfPresent()
-        value.birthDate = try reader["BirthDate"].readIfPresent()
-        value.gender = try reader["Gender"].readIfPresent()
-        value.phoneNumber = try reader["PhoneNumber"].readIfPresent()
-        value.mobilePhoneNumber = try reader["MobilePhoneNumber"].readIfPresent()
-        value.homePhoneNumber = try reader["HomePhoneNumber"].readIfPresent()
-        value.businessPhoneNumber = try reader["BusinessPhoneNumber"].readIfPresent()
-        value.emailAddress = try reader["EmailAddress"].readIfPresent()
-        value.personalEmailAddress = try reader["PersonalEmailAddress"].readIfPresent()
-        value.businessEmailAddress = try reader["BusinessEmailAddress"].readIfPresent()
-        value.address = try reader["Address"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
-        value.shippingAddress = try reader["ShippingAddress"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
-        value.mailingAddress = try reader["MailingAddress"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
-        value.billingAddress = try reader["BillingAddress"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
-        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.foundByItems = try reader["FoundByItems"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.FoundByKeyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.partyTypeString = try reader["PartyTypeString"].readIfPresent()
-        value.genderString = try reader["GenderString"].readIfPresent()
-        return value
-    }
-}
-
-extension CustomerProfilesClientTypes.FoundByKeyValue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.FoundByKeyValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CustomerProfilesClientTypes.FoundByKeyValue()
-        value.keyName = try reader["KeyName"].readIfPresent()
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+        try writer["KeyName"].write(value.keyName)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -9870,6 +19314,1184 @@ extension CustomerProfilesClientTypes.Address {
     }
 }
 
+extension CustomerProfilesClientTypes.AddressDimension {
+
+    static func write(value: CustomerProfilesClientTypes.AddressDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["City"].write(value.city, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["Country"].write(value.country, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["County"].write(value.county, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["PostalCode"].write(value.postalCode, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["Province"].write(value.province, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["State"].write(value.state, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AddressDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AddressDimension()
+        value.city = try reader["City"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.country = try reader["Country"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.county = try reader["County"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.postalCode = try reader["PostalCode"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.province = try reader["Province"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.state = try reader["State"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AppflowIntegration {
+
+    static func write(value: CustomerProfilesClientTypes.AppflowIntegration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Batches"].writeList(value.batches, memberWritingClosure: CustomerProfilesClientTypes.Batch.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["FlowDefinition"].write(value.flowDefinition, with: CustomerProfilesClientTypes.FlowDefinition.write(value:to:))
+    }
+}
+
+extension CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes()
+        value.sourceConnectorType = try reader["SourceConnectorType"].readIfPresent() ?? .sdkUnknown("")
+        value.connectorProfileName = try reader["ConnectorProfileName"].readIfPresent() ?? ""
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics()
+        value.recordsProcessed = try reader["RecordsProcessed"].readIfPresent() ?? 0
+        value.stepsCompleted = try reader["StepsCompleted"].readIfPresent() ?? 0
+        value.totalSteps = try reader["TotalSteps"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep()
+        value.flowName = try reader["FlowName"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.executionMessage = try reader["ExecutionMessage"].readIfPresent() ?? ""
+        value.recordsProcessed = try reader["RecordsProcessed"].readIfPresent() ?? 0
+        value.batchRecordsStartTime = try reader["BatchRecordsStartTime"].readIfPresent() ?? ""
+        value.batchRecordsEndTime = try reader["BatchRecordsEndTime"].readIfPresent() ?? ""
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AssociatedSegment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AssociatedSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AssociatedSegment()
+        value.segmentName = try reader["SegmentName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AttributeDetails {
+
+    static func write(value: CustomerProfilesClientTypes.AttributeDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeList(value.attributes, memberWritingClosure: CustomerProfilesClientTypes.AttributeItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Expression"].write(value.expression)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AttributeDetails()
+        value.attributes = try reader["Attributes"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.AttributeItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.expression = try reader["Expression"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AttributeDimension {
+
+    static func write(value: CustomerProfilesClientTypes.AttributeDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AttributeDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AttributeItem {
+
+    static func write(value: CustomerProfilesClientTypes.AttributeItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AttributeItem()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AttributeTypesSelector {
+
+    static func write(value: CustomerProfilesClientTypes.AttributeTypesSelector?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Address"].writeList(value.address, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AttributeMatchingModel"].write(value.attributeMatchingModel)
+        try writer["EmailAddress"].writeList(value.emailAddress, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PhoneNumber"].writeList(value.phoneNumber, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeTypesSelector {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AttributeTypesSelector()
+        value.attributeMatchingModel = try reader["AttributeMatchingModel"].readIfPresent() ?? .sdkUnknown("")
+        value.address = try reader["Address"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.phoneNumber = try reader["PhoneNumber"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.emailAddress = try reader["EmailAddress"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AttributeValueItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AttributeValueItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AttributeValueItem()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.AutoMerging {
+
+    static func write(value: CustomerProfilesClientTypes.AutoMerging?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConflictResolution"].write(value.conflictResolution, with: CustomerProfilesClientTypes.ConflictResolution.write(value:to:))
+        try writer["Consolidation"].write(value.consolidation, with: CustomerProfilesClientTypes.Consolidation.write(value:to:))
+        try writer["Enabled"].write(value.enabled)
+        try writer["MinAllowedConfidenceScoreForMerging"].write(value.minAllowedConfidenceScoreForMerging)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.AutoMerging {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.AutoMerging()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.consolidation = try reader["Consolidation"].readIfPresent(with: CustomerProfilesClientTypes.Consolidation.read(from:))
+        value.conflictResolution = try reader["ConflictResolution"].readIfPresent(with: CustomerProfilesClientTypes.ConflictResolution.read(from:))
+        value.minAllowedConfidenceScoreForMerging = try reader["MinAllowedConfidenceScoreForMerging"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Batch {
+
+    static func write(value: CustomerProfilesClientTypes.Batch?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.BatchGetCalculatedAttributeForProfileError()
+        value.code = try reader["Code"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        value.profileId = try reader["ProfileId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.BatchGetProfileError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.BatchGetProfileError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.BatchGetProfileError()
+        value.code = try reader["Code"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        value.profileId = try reader["ProfileId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.BatchPutProfileObjectErrorItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.BatchPutProfileObjectErrorItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.BatchPutProfileObjectErrorItem()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.code = try reader["Code"].readIfPresent() ?? 0
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.BatchPutProfileObjectRequestItem {
+
+    static func write(value: CustomerProfilesClientTypes.BatchPutProfileObjectRequestItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Id"].write(value.id)
+        try writer["Object"].write(value.object)
+    }
+}
+
+extension CustomerProfilesClientTypes.BatchPutProfileObjectResponseItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.BatchPutProfileObjectResponseItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.BatchPutProfileObjectResponseItem()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.profileObjectUniqueKey = try reader["ProfileObjectUniqueKey"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.CalculatedAttributeDimension {
+
+    static func write(value: CustomerProfilesClientTypes.CalculatedAttributeDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConditionOverrides"].write(value.conditionOverrides, with: CustomerProfilesClientTypes.ConditionOverrides.write(value:to:))
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.CalculatedAttributeDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.CalculatedAttributeDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.conditionOverrides = try reader["ConditionOverrides"].readIfPresent(with: CustomerProfilesClientTypes.ConditionOverrides.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.CalculatedAttributeValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.CalculatedAttributeValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.CalculatedAttributeValue()
+        value.calculatedAttributeName = try reader["CalculatedAttributeName"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.isDataPartial = try reader["IsDataPartial"].readIfPresent()
+        value.profileId = try reader["ProfileId"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        value.lastObjectTimestamp = try reader["LastObjectTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.CatalogItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.CatalogItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.CatalogItem()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.code = try reader["Code"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.category = try reader["Category"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.additionalInformation = try reader["AdditionalInformation"].readIfPresent()
+        value.imageLink = try reader["ImageLink"].readIfPresent()
+        value.link = try reader["Link"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.price = try reader["Price"].readIfPresent()
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ConditionOverrides {
+
+    static func write(value: CustomerProfilesClientTypes.ConditionOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Range"].write(value.range, with: CustomerProfilesClientTypes.RangeOverride.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ConditionOverrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ConditionOverrides()
+        value.range = try reader["Range"].readIfPresent(with: CustomerProfilesClientTypes.RangeOverride.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Conditions {
+
+    static func write(value: CustomerProfilesClientTypes.Conditions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ObjectCount"].write(value.objectCount)
+        try writer["Range"].write(value.range, with: CustomerProfilesClientTypes.Range.write(value:to:))
+        try writer["Threshold"].write(value.threshold, with: CustomerProfilesClientTypes.Threshold.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Conditions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Conditions()
+        value.range = try reader["Range"].readIfPresent(with: CustomerProfilesClientTypes.Range.read(from:))
+        value.objectCount = try reader["ObjectCount"].readIfPresent()
+        value.threshold = try reader["Threshold"].readIfPresent(with: CustomerProfilesClientTypes.Threshold.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ConflictResolution {
+
+    static func write(value: CustomerProfilesClientTypes.ConflictResolution?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConflictResolvingModel"].write(value.conflictResolvingModel)
+        try writer["SourceName"].write(value.sourceName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ConflictResolution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ConflictResolution()
+        value.conflictResolvingModel = try reader["ConflictResolvingModel"].readIfPresent() ?? .sdkUnknown("")
+        value.sourceName = try reader["SourceName"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ConnectorOperator {
+
+    static func write(value: CustomerProfilesClientTypes.ConnectorOperator?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Marketo"].write(value.marketo)
+        try writer["S3"].write(value.s3)
+        try writer["Salesforce"].write(value.salesforce)
+        try writer["ServiceNow"].write(value.serviceNow)
+        try writer["Zendesk"].write(value.zendesk)
+    }
+}
+
+extension CustomerProfilesClientTypes.Consolidation {
+
+    static func write(value: CustomerProfilesClientTypes.Consolidation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MatchingAttributesList"].writeList(value.matchingAttributesList, memberWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Consolidation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Consolidation()
+        value.matchingAttributesList = try reader["MatchingAttributesList"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ContactPreference {
+
+    static func write(value: CustomerProfilesClientTypes.ContactPreference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContactType"].write(value.contactType)
+        try writer["KeyName"].write(value.keyName)
+        try writer["KeyValue"].write(value.keyValue)
+        try writer["ProfileId"].write(value.profileId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ContactPreference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ContactPreference()
+        value.keyName = try reader["KeyName"].readIfPresent()
+        value.keyValue = try reader["KeyValue"].readIfPresent()
+        value.profileId = try reader["ProfileId"].readIfPresent()
+        value.contactType = try reader["ContactType"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DataStoreRequest {
+
+    static func write(value: CustomerProfilesClientTypes.DataStoreRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+}
+
+extension CustomerProfilesClientTypes.DataStoreResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DataStoreResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DataStoreResponse()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.readiness = try reader["Readiness"].readIfPresent(with: CustomerProfilesClientTypes.Readiness.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DateDimension {
+
+    static func write(value: CustomerProfilesClientTypes.DateDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DateDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DateDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DestinationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DestinationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DestinationSummary()
+        value.uri = try reader["Uri"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.unhealthySince = try reader["UnhealthySince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DetectedProfileObjectType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DetectedProfileObjectType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DetectedProfileObjectType()
+        value.sourceLastUpdatedTimestampFormat = try reader["SourceLastUpdatedTimestampFormat"].readIfPresent()
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.ObjectTypeField.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.keys = try reader["Keys"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: CustomerProfilesClientTypes.ObjectTypeKey.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Dimension {
+
+    static func write(value: CustomerProfilesClientTypes.Dimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .calculatedattributes(calculatedattributes):
+                try writer["CalculatedAttributes"].writeMap(calculatedattributes, valueWritingClosure: CustomerProfilesClientTypes.CalculatedAttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+            case let .profileattributes(profileattributes):
+                try writer["ProfileAttributes"].write(profileattributes, with: CustomerProfilesClientTypes.ProfileAttributes.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Dimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "ProfileAttributes":
+                return .profileattributes(try reader["ProfileAttributes"].read(with: CustomerProfilesClientTypes.ProfileAttributes.read(from:)))
+            case "CalculatedAttributes":
+                return .calculatedattributes(try reader["CalculatedAttributes"].readMap(valueReadingClosure: CustomerProfilesClientTypes.CalculatedAttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension CustomerProfilesClientTypes.DiversityColumn {
+
+    static func write(value: CustomerProfilesClientTypes.DiversityColumn?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CapType"].write(value.capType)
+        try writer["Name"].write(value.name)
+        try writer["Target"].write(value.target)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DiversityColumn {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DiversityColumn()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.capType = try reader["CapType"].readIfPresent() ?? .sdkUnknown("")
+        value.target = try reader["Target"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DiversityConfig {
+
+    static func write(value: CustomerProfilesClientTypes.DiversityConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DiversityColumns"].writeList(value.diversityColumns, memberWritingClosure: CustomerProfilesClientTypes.DiversityColumn.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DiversityConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DiversityConfig()
+        value.diversityColumns = try reader["DiversityColumns"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.DiversityColumn.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DomainObjectTypeField {
+
+    static func write(value: CustomerProfilesClientTypes.DomainObjectTypeField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContentType"].write(value.contentType)
+        try writer["FeatureType"].write(value.featureType)
+        try writer["Source"].write(value.source)
+        try writer["Target"].write(value.target)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DomainObjectTypeField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DomainObjectTypeField()
+        value.source = try reader["Source"].readIfPresent() ?? ""
+        value.target = try reader["Target"].readIfPresent() ?? ""
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.featureType = try reader["FeatureType"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DomainObjectTypesListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DomainObjectTypesListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DomainObjectTypesListItem()
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.DomainStats {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.DomainStats {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.DomainStats()
+        value.profileCount = try reader["ProfileCount"].readIfPresent() ?? 0
+        value.meteringProfileCount = try reader["MeteringProfileCount"].readIfPresent() ?? 0
+        value.objectCount = try reader["ObjectCount"].readIfPresent() ?? 0
+        value.totalSize = try reader["TotalSize"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EngagementPreferences {
+
+    static func write(value: CustomerProfilesClientTypes.EngagementPreferences?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Email"].writeList(value.email, memberWritingClosure: CustomerProfilesClientTypes.ContactPreference.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Phone"].writeList(value.phone, memberWritingClosure: CustomerProfilesClientTypes.ContactPreference.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EngagementPreferences {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EngagementPreferences()
+        value.phone = try reader["Phone"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ContactPreference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.email = try reader["Email"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ContactPreference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventParameters {
+
+    static func write(value: CustomerProfilesClientTypes.EventParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EventType"].write(value.eventType)
+        try writer["EventValueThreshold"].write(value.eventValueThreshold)
+        try writer["EventWeight"].write(value.eventWeight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventParameters()
+        value.eventType = try reader["EventType"].readIfPresent() ?? ""
+        value.eventValueThreshold = try reader["EventValueThreshold"].readIfPresent()
+        value.eventWeight = try reader["EventWeight"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventsConfig {
+
+    static func write(value: CustomerProfilesClientTypes.EventsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EventParametersList"].writeList(value.eventParametersList, memberWritingClosure: CustomerProfilesClientTypes.EventParameters.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventsConfig()
+        value.eventParametersList = try reader["EventParametersList"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventParameters.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventStreamDestinationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventStreamDestinationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventStreamDestinationDetails()
+        value.uri = try reader["Uri"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.unhealthySince = try reader["UnhealthySince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventStreamSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventStreamSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventStreamSummary()
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.eventStreamName = try reader["EventStreamName"].readIfPresent() ?? ""
+        value.eventStreamArn = try reader["EventStreamArn"].readIfPresent() ?? ""
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.stoppedSince = try reader["StoppedSince"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.destinationSummary = try reader["DestinationSummary"].readIfPresent(with: CustomerProfilesClientTypes.DestinationSummary.read(from:))
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventTriggerCondition {
+
+    static func write(value: CustomerProfilesClientTypes.EventTriggerCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EventTriggerDimensions"].writeList(value.eventTriggerDimensions, memberWritingClosure: CustomerProfilesClientTypes.EventTriggerDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["LogicalOperator"].write(value.logicalOperator)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventTriggerCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventTriggerCondition()
+        value.eventTriggerDimensions = try reader["EventTriggerDimensions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.EventTriggerDimension.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.logicalOperator = try reader["LogicalOperator"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventTriggerDimension {
+
+    static func write(value: CustomerProfilesClientTypes.EventTriggerDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ObjectAttributes"].writeList(value.objectAttributes, memberWritingClosure: CustomerProfilesClientTypes.ObjectAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventTriggerDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventTriggerDimension()
+        value.objectAttributes = try reader["ObjectAttributes"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.ObjectAttribute.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventTriggerLimits {
+
+    static func write(value: CustomerProfilesClientTypes.EventTriggerLimits?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EventExpiration"].write(value.eventExpiration)
+        try writer["Periods"].writeList(value.periods, memberWritingClosure: CustomerProfilesClientTypes.Period.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventTriggerLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventTriggerLimits()
+        value.eventExpiration = try reader["EventExpiration"].readIfPresent()
+        value.periods = try reader["Periods"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Period.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.EventTriggerSummaryItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.EventTriggerSummaryItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.EventTriggerSummaryItem()
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.eventTriggerName = try reader["EventTriggerName"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ExportingConfig {
+
+    static func write(value: CustomerProfilesClientTypes.ExportingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3Exporting"].write(value.s3Exporting, with: CustomerProfilesClientTypes.S3ExportingConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ExportingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ExportingConfig()
+        value.s3Exporting = try reader["S3Exporting"].readIfPresent(with: CustomerProfilesClientTypes.S3ExportingConfig.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ExportingLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ExportingLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ExportingLocation()
+        value.s3Exporting = try reader["S3Exporting"].readIfPresent(with: CustomerProfilesClientTypes.S3ExportingLocation.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ExtraLengthValueProfileDimension {
+
+    static func write(value: CustomerProfilesClientTypes.ExtraLengthValueProfileDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ExtraLengthValueProfileDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ExtraLengthValueProfileDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.FieldSourceProfileIds {
+
+    static func write(value: CustomerProfilesClientTypes.FieldSourceProfileIds?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccountNumber"].write(value.accountNumber)
+        try writer["AdditionalInformation"].write(value.additionalInformation)
+        try writer["Address"].write(value.address)
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["BillingAddress"].write(value.billingAddress)
+        try writer["BirthDate"].write(value.birthDate)
+        try writer["BusinessEmailAddress"].write(value.businessEmailAddress)
+        try writer["BusinessName"].write(value.businessName)
+        try writer["BusinessPhoneNumber"].write(value.businessPhoneNumber)
+        try writer["EmailAddress"].write(value.emailAddress)
+        try writer["EngagementPreferences"].write(value.engagementPreferences)
+        try writer["FirstName"].write(value.firstName)
+        try writer["Gender"].write(value.gender)
+        try writer["HomePhoneNumber"].write(value.homePhoneNumber)
+        try writer["LastName"].write(value.lastName)
+        try writer["MailingAddress"].write(value.mailingAddress)
+        try writer["MiddleName"].write(value.middleName)
+        try writer["MobilePhoneNumber"].write(value.mobilePhoneNumber)
+        try writer["PartyType"].write(value.partyType)
+        try writer["PersonalEmailAddress"].write(value.personalEmailAddress)
+        try writer["PhoneNumber"].write(value.phoneNumber)
+        try writer["ProfileType"].write(value.profileType)
+        try writer["ShippingAddress"].write(value.shippingAddress)
+    }
+}
+
+extension CustomerProfilesClientTypes.Filter {
+
+    static func write(value: CustomerProfilesClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Groups"].writeList(value.groups, memberWritingClosure: CustomerProfilesClientTypes.FilterGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Include"].write(value.include)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Filter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Filter()
+        value.include = try reader["Include"].readIfPresent() ?? .sdkUnknown("")
+        value.groups = try reader["Groups"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.FilterGroup.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.FilterAttributeDimension {
+
+    static func write(value: CustomerProfilesClientTypes.FilterAttributeDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.FilterAttributeDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.FilterAttributeDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.FilterDimension {
+
+    static func write(value: CustomerProfilesClientTypes.FilterDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: CustomerProfilesClientTypes.FilterAttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.FilterDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.FilterDimension()
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.FilterAttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.FilterGroup {
+
+    static func write(value: CustomerProfilesClientTypes.FilterGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: CustomerProfilesClientTypes.FilterDimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.FilterGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.FilterGroup()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.FilterDimension.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.FlowDefinition {
+
+    static func write(value: CustomerProfilesClientTypes.FlowDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["FlowName"].write(value.flowName)
+        try writer["KmsArn"].write(value.kmsArn)
+        try writer["SourceFlowConfig"].write(value.sourceFlowConfig, with: CustomerProfilesClientTypes.SourceFlowConfig.write(value:to:))
+        try writer["Tasks"].writeList(value.tasks, memberWritingClosure: CustomerProfilesClientTypes.Task.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TriggerConfig"].write(value.triggerConfig, with: CustomerProfilesClientTypes.TriggerConfig.write(value:to:))
+    }
+}
+
+extension CustomerProfilesClientTypes.FoundByKeyValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.FoundByKeyValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.FoundByKeyValue()
+        value.keyName = try reader["KeyName"].readIfPresent()
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsPercentiles {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsPercentiles {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsPercentiles()
+        value.p5 = try reader["P5"].readIfPresent() ?? 0.0
+        value.p25 = try reader["P25"].readIfPresent() ?? 0.0
+        value.p50 = try reader["P50"].readIfPresent() ?? 0.0
+        value.p75 = try reader["P75"].readIfPresent() ?? 0.0
+        value.p95 = try reader["P95"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsStats {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsStats {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsStats()
+        value.maximum = try reader["Maximum"].readIfPresent() ?? 0.0
+        value.minimum = try reader["Minimum"].readIfPresent() ?? 0.0
+        value.average = try reader["Average"].readIfPresent() ?? 0.0
+        value.standardDeviation = try reader["StandardDeviation"].readIfPresent() ?? 0.0
+        value.percentiles = try reader["Percentiles"].readIfPresent(with: CustomerProfilesClientTypes.GetObjectTypeAttributeStatisticsPercentiles.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Group {
+
+    static func write(value: CustomerProfilesClientTypes.Group?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: CustomerProfilesClientTypes.Dimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SourceSegments"].writeList(value.sourceSegments, memberWritingClosure: CustomerProfilesClientTypes.SourceSegment.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SourceType"].write(value.sourceType)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Group {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Group()
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceSegments = try reader["SourceSegments"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.SourceSegment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceType = try reader["SourceType"].readIfPresent() ?? CustomerProfilesClientTypes.IncludeOptions.all
+        value.type = try reader["Type"].readIfPresent() ?? CustomerProfilesClientTypes.IncludeOptions.all
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IdentityResolutionJob {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.IdentityResolutionJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.IdentityResolutionJob()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.jobId = try reader["JobId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.jobStartTime = try reader["JobStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.jobEndTime = try reader["JobEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.jobStats = try reader["JobStats"].readIfPresent(with: CustomerProfilesClientTypes.JobStats.read(from:))
+        value.exportingLocation = try reader["ExportingLocation"].readIfPresent(with: CustomerProfilesClientTypes.ExportingLocation.read(from:))
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IncrementalPullConfig {
+
+    static func write(value: CustomerProfilesClientTypes.IncrementalPullConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DatetimeTypeFieldName"].write(value.datetimeTypeFieldName)
+    }
+}
+
+extension CustomerProfilesClientTypes.InferenceConfig {
+
+    static func write(value: CustomerProfilesClientTypes.InferenceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MinProvisionedTPS"].write(value.minProvisionedTPS)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.InferenceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.InferenceConfig()
+        value.minProvisionedTPS = try reader["MinProvisionedTPS"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.IntegrationConfig {
+
+    static func write(value: CustomerProfilesClientTypes.IntegrationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AppflowIntegration"].write(value.appflowIntegration, with: CustomerProfilesClientTypes.AppflowIntegration.write(value:to:))
+    }
+}
+
+extension CustomerProfilesClientTypes.JobSchedule {
+
+    static func write(value: CustomerProfilesClientTypes.JobSchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DayOfTheWeek"].write(value.dayOfTheWeek)
+        try writer["Time"].write(value.time)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.JobSchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.JobSchedule()
+        value.dayOfTheWeek = try reader["DayOfTheWeek"].readIfPresent() ?? .sdkUnknown("")
+        value.time = try reader["Time"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.JobStats {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.JobStats {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.JobStats()
+        value.numberOfProfilesReviewed = try reader["NumberOfProfilesReviewed"].readIfPresent() ?? 0
+        value.numberOfMatchesFound = try reader["NumberOfMatchesFound"].readIfPresent() ?? 0
+        value.numberOfMergesDone = try reader["NumberOfMergesDone"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.LayoutItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.LayoutItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.LayoutItem()
+        value.layoutDefinitionName = try reader["LayoutDefinitionName"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.displayName = try reader["DisplayName"].readIfPresent() ?? ""
+        value.isDefault = try reader["IsDefault"].readIfPresent() ?? false
+        value.layoutType = try reader["LayoutType"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListCalculatedAttributeDefinitionItem()
+        value.calculatedAttributeName = try reader["CalculatedAttributeName"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.useHistoricalData = try reader["UseHistoricalData"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListCalculatedAttributeForProfileItem()
+        value.calculatedAttributeName = try reader["CalculatedAttributeName"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.isDataPartial = try reader["IsDataPartial"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        value.lastObjectTimestamp = try reader["LastObjectTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListDomainItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListDomainItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListDomainItem()
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListIntegrationItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListIntegrationItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListIntegrationItem()
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.uri = try reader["Uri"].readIfPresent() ?? ""
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.objectTypeNames = try reader["ObjectTypeNames"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.workflowId = try reader["WorkflowId"].readIfPresent()
+        value.isUnstructured = try reader["IsUnstructured"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.eventTriggerNames = try reader["EventTriggerNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scope = try reader["Scope"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListObjectTypeAttributeItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListObjectTypeAttributeItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListObjectTypeAttributeItem()
+        value.attributeName = try reader["AttributeName"].readIfPresent() ?? ""
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListObjectTypeAttributeValuesItem()
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListProfileObjectsItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListProfileObjectsItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListProfileObjectsItem()
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent()
+        value.profileObjectUniqueKey = try reader["ProfileObjectUniqueKey"].readIfPresent()
+        value.object = try reader["Object"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListProfileObjectTypeItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListProfileObjectTypeItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListProfileObjectTypeItem()
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent() ?? ""
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.maxProfileObjectCount = try reader["MaxProfileObjectCount"].readIfPresent()
+        value.maxAvailableProfileObjectCount = try reader["MaxAvailableProfileObjectCount"].readIfPresent()
+        value.sourcePriority = try reader["SourcePriority"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListProfileObjectTypeTemplateItem()
+        value.templateId = try reader["TemplateId"].readIfPresent()
+        value.sourceName = try reader["SourceName"].readIfPresent()
+        value.sourceObject = try reader["SourceObject"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ListWorkflowsItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ListWorkflowsItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ListWorkflowsItem()
+        value.workflowType = try reader["WorkflowType"].readIfPresent() ?? .sdkUnknown("")
+        value.workflowId = try reader["WorkflowId"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusDescription = try reader["StatusDescription"].readIfPresent() ?? ""
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.MarketoSourceProperties {
+
+    static func write(value: CustomerProfilesClientTypes.MarketoSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Object"].write(value.object)
+    }
+}
+
 extension CustomerProfilesClientTypes.MatchingRequest {
 
     static func write(value: CustomerProfilesClientTypes.MatchingRequest?, to writer: SmithyJSON.Writer) throws {
@@ -9878,6 +20500,551 @@ extension CustomerProfilesClientTypes.MatchingRequest {
         try writer["Enabled"].write(value.enabled)
         try writer["ExportingConfig"].write(value.exportingConfig, with: CustomerProfilesClientTypes.ExportingConfig.write(value:to:))
         try writer["JobSchedule"].write(value.jobSchedule, with: CustomerProfilesClientTypes.JobSchedule.write(value:to:))
+    }
+}
+
+extension CustomerProfilesClientTypes.MatchingResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.MatchingResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.MatchingResponse()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.jobSchedule = try reader["JobSchedule"].readIfPresent(with: CustomerProfilesClientTypes.JobSchedule.read(from:))
+        value.autoMerging = try reader["AutoMerging"].readIfPresent(with: CustomerProfilesClientTypes.AutoMerging.read(from:))
+        value.exportingConfig = try reader["ExportingConfig"].readIfPresent(with: CustomerProfilesClientTypes.ExportingConfig.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.MatchingRule {
+
+    static func write(value: CustomerProfilesClientTypes.MatchingRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Rule"].writeList(value.rule, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.MatchingRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.MatchingRule()
+        value.rule = try reader["Rule"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.MatchItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.MatchItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.MatchItem()
+        value.matchId = try reader["MatchId"].readIfPresent()
+        value.profileIds = try reader["ProfileIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.confidenceScore = try reader["ConfidenceScore"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.MetadataConfig {
+
+    static func write(value: CustomerProfilesClientTypes.MetadataConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MetadataColumns"].writeList(value.metadataColumns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.ObjectAttribute {
+
+    static func write(value: CustomerProfilesClientTypes.ObjectAttribute?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["FieldName"].write(value.fieldName)
+        try writer["Source"].write(value.source)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ObjectAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ObjectAttribute()
+        value.source = try reader["Source"].readIfPresent()
+        value.fieldName = try reader["FieldName"].readIfPresent()
+        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ObjectFilter {
+
+    static func write(value: CustomerProfilesClientTypes.ObjectFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KeyName"].write(value.keyName)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.ObjectTypeField {
+
+    static func write(value: CustomerProfilesClientTypes.ObjectTypeField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContentType"].write(value.contentType)
+        try writer["Source"].write(value.source)
+        try writer["Target"].write(value.target)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ObjectTypeField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ObjectTypeField()
+        value.source = try reader["Source"].readIfPresent()
+        value.target = try reader["Target"].readIfPresent()
+        value.contentType = try reader["ContentType"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ObjectTypeKey {
+
+    static func write(value: CustomerProfilesClientTypes.ObjectTypeKey?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FieldNames"].writeList(value.fieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["StandardIdentifiers"].writeList(value.standardIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CustomerProfilesClientTypes.StandardIdentifier>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ObjectTypeKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ObjectTypeKey()
+        value.standardIdentifiers = try reader["StandardIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CustomerProfilesClientTypes.StandardIdentifier>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.fieldNames = try reader["FieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Period {
+
+    static func write(value: CustomerProfilesClientTypes.Period?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxInvocationsPerProfile"].write(value.maxInvocationsPerProfile)
+        try writer["Unit"].write(value.unit)
+        try writer["Unlimited"].write(value.unlimited)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Period {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Period()
+        value.unit = try reader["Unit"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        value.maxInvocationsPerProfile = try reader["MaxInvocationsPerProfile"].readIfPresent()
+        value.unlimited = try reader["Unlimited"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Profile {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Profile {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Profile()
+        value.profileId = try reader["ProfileId"].readIfPresent()
+        value.accountNumber = try reader["AccountNumber"].readIfPresent()
+        value.additionalInformation = try reader["AdditionalInformation"].readIfPresent()
+        value.partyType = try reader["PartyType"].readIfPresent()
+        value.businessName = try reader["BusinessName"].readIfPresent()
+        value.firstName = try reader["FirstName"].readIfPresent()
+        value.middleName = try reader["MiddleName"].readIfPresent()
+        value.lastName = try reader["LastName"].readIfPresent()
+        value.birthDate = try reader["BirthDate"].readIfPresent()
+        value.gender = try reader["Gender"].readIfPresent()
+        value.phoneNumber = try reader["PhoneNumber"].readIfPresent()
+        value.mobilePhoneNumber = try reader["MobilePhoneNumber"].readIfPresent()
+        value.homePhoneNumber = try reader["HomePhoneNumber"].readIfPresent()
+        value.businessPhoneNumber = try reader["BusinessPhoneNumber"].readIfPresent()
+        value.emailAddress = try reader["EmailAddress"].readIfPresent()
+        value.personalEmailAddress = try reader["PersonalEmailAddress"].readIfPresent()
+        value.businessEmailAddress = try reader["BusinessEmailAddress"].readIfPresent()
+        value.address = try reader["Address"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
+        value.shippingAddress = try reader["ShippingAddress"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
+        value.mailingAddress = try reader["MailingAddress"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
+        value.billingAddress = try reader["BillingAddress"].readIfPresent(with: CustomerProfilesClientTypes.Address.read(from:))
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.foundByItems = try reader["FoundByItems"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.FoundByKeyValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.partyTypeString = try reader["PartyTypeString"].readIfPresent()
+        value.genderString = try reader["GenderString"].readIfPresent()
+        value.profileType = try reader["ProfileType"].readIfPresent()
+        value.engagementPreferences = try reader["EngagementPreferences"].readIfPresent(with: CustomerProfilesClientTypes.EngagementPreferences.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileAttributes {
+
+    static func write(value: CustomerProfilesClientTypes.ProfileAttributes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccountNumber"].write(value.accountNumber, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["AdditionalInformation"].write(value.additionalInformation, with: CustomerProfilesClientTypes.ExtraLengthValueProfileDimension.write(value:to:))
+        try writer["Address"].write(value.address, with: CustomerProfilesClientTypes.AddressDimension.write(value:to:))
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: CustomerProfilesClientTypes.AttributeDimension.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["BillingAddress"].write(value.billingAddress, with: CustomerProfilesClientTypes.AddressDimension.write(value:to:))
+        try writer["BirthDate"].write(value.birthDate, with: CustomerProfilesClientTypes.DateDimension.write(value:to:))
+        try writer["BusinessEmailAddress"].write(value.businessEmailAddress, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["BusinessName"].write(value.businessName, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["BusinessPhoneNumber"].write(value.businessPhoneNumber, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["EmailAddress"].write(value.emailAddress, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["FirstName"].write(value.firstName, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["GenderString"].write(value.genderString, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["HomePhoneNumber"].write(value.homePhoneNumber, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["LastName"].write(value.lastName, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["MailingAddress"].write(value.mailingAddress, with: CustomerProfilesClientTypes.AddressDimension.write(value:to:))
+        try writer["MiddleName"].write(value.middleName, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["MobilePhoneNumber"].write(value.mobilePhoneNumber, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["PartyTypeString"].write(value.partyTypeString, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["PersonalEmailAddress"].write(value.personalEmailAddress, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["PhoneNumber"].write(value.phoneNumber, with: CustomerProfilesClientTypes.ProfileDimension.write(value:to:))
+        try writer["ProfileType"].write(value.profileType, with: CustomerProfilesClientTypes.ProfileTypeDimension.write(value:to:))
+        try writer["ShippingAddress"].write(value.shippingAddress, with: CustomerProfilesClientTypes.AddressDimension.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ProfileAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ProfileAttributes()
+        value.accountNumber = try reader["AccountNumber"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.additionalInformation = try reader["AdditionalInformation"].readIfPresent(with: CustomerProfilesClientTypes.ExtraLengthValueProfileDimension.read(from:))
+        value.firstName = try reader["FirstName"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.lastName = try reader["LastName"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.middleName = try reader["MiddleName"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.genderString = try reader["GenderString"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.partyTypeString = try reader["PartyTypeString"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.birthDate = try reader["BirthDate"].readIfPresent(with: CustomerProfilesClientTypes.DateDimension.read(from:))
+        value.phoneNumber = try reader["PhoneNumber"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.businessName = try reader["BusinessName"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.businessPhoneNumber = try reader["BusinessPhoneNumber"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.homePhoneNumber = try reader["HomePhoneNumber"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.mobilePhoneNumber = try reader["MobilePhoneNumber"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.emailAddress = try reader["EmailAddress"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.personalEmailAddress = try reader["PersonalEmailAddress"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.businessEmailAddress = try reader["BusinessEmailAddress"].readIfPresent(with: CustomerProfilesClientTypes.ProfileDimension.read(from:))
+        value.address = try reader["Address"].readIfPresent(with: CustomerProfilesClientTypes.AddressDimension.read(from:))
+        value.shippingAddress = try reader["ShippingAddress"].readIfPresent(with: CustomerProfilesClientTypes.AddressDimension.read(from:))
+        value.mailingAddress = try reader["MailingAddress"].readIfPresent(with: CustomerProfilesClientTypes.AddressDimension.read(from:))
+        value.billingAddress = try reader["BillingAddress"].readIfPresent(with: CustomerProfilesClientTypes.AddressDimension.read(from:))
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: CustomerProfilesClientTypes.AttributeDimension.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.profileType = try reader["ProfileType"].readIfPresent(with: CustomerProfilesClientTypes.ProfileTypeDimension.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileDimension {
+
+    static func write(value: CustomerProfilesClientTypes.ProfileDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ProfileDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ProfileDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileHistoryRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ProfileHistoryRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ProfileHistoryRecord()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.objectTypeName = try reader["ObjectTypeName"].readIfPresent() ?? ""
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.actionType = try reader["ActionType"].readIfPresent() ?? .sdkUnknown("")
+        value.profileObjectUniqueKey = try reader["ProfileObjectUniqueKey"].readIfPresent()
+        value.performedBy = try reader["PerformedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileQueryFailures {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ProfileQueryFailures {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ProfileQueryFailures()
+        value.profileId = try reader["ProfileId"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileQueryResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ProfileQueryResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ProfileQueryResult()
+        value.profileId = try reader["ProfileId"].readIfPresent() ?? ""
+        value.queryResult = try reader["QueryResult"].readIfPresent() ?? .sdkUnknown("")
+        value.profile = try reader["Profile"].readIfPresent(with: CustomerProfilesClientTypes.Profile.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ProfileTypeDimension {
+
+    static func write(value: CustomerProfilesClientTypes.ProfileTypeDimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DimensionType"].write(value.dimensionType)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CustomerProfilesClientTypes.ProfileType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ProfileTypeDimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ProfileTypeDimension()
+        value.dimensionType = try reader["DimensionType"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CustomerProfilesClientTypes.ProfileType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Range {
+
+    static func write(value: CustomerProfilesClientTypes.Range?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TimestampFormat"].write(value.timestampFormat)
+        try writer["TimestampSource"].write(value.timestampSource)
+        try writer["Unit"].write(value.unit)
+        try writer["Value"].write(value.value)
+        try writer["ValueRange"].write(value.valueRange, with: CustomerProfilesClientTypes.ValueRange.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Range {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Range()
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        value.unit = try reader["Unit"].readIfPresent() ?? CustomerProfilesClientTypes.Unit.days
+        value.valueRange = try reader["ValueRange"].readIfPresent(with: CustomerProfilesClientTypes.ValueRange.read(from:))
+        value.timestampSource = try reader["TimestampSource"].readIfPresent()
+        value.timestampFormat = try reader["TimestampFormat"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RangeOverride {
+
+    static func write(value: CustomerProfilesClientTypes.RangeOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["End"].write(value.end)
+        try writer["Start"].write(value.start)
+        try writer["Unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RangeOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RangeOverride()
+        value.start = try reader["Start"].readIfPresent() ?? 366
+        value.end = try reader["End"].readIfPresent() ?? 0
+        value.unit = try reader["Unit"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Readiness {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Readiness {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Readiness()
+        value.progressPercentage = try reader["ProgressPercentage"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Recommendation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Recommendation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Recommendation()
+        value.catalogItem = try reader["CatalogItem"].readIfPresent(with: CustomerProfilesClientTypes.CatalogItem.read(from:))
+        value.score = try reader["Score"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommendationDiversityConfig {
+
+    static func write(value: CustomerProfilesClientTypes.RecommendationDiversityConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["Values"].writeMap(value.values, valueWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommendationMetadata {
+
+    static func write(value: CustomerProfilesClientTypes.RecommendationMetadata?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Columns"].writeList(value.columns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.Recommender {
+
+    static func write(value: CustomerProfilesClientTypes.Recommender?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: CustomerProfilesClientTypes.RecommenderFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Name"].write(value.name)
+        try writer["PromotionalFilters"].writeList(value.promotionalFilters, memberWritingClosure: CustomerProfilesClientTypes.RecommenderPromotionalFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderConfig {
+
+    static func write(value: CustomerProfilesClientTypes.RecommenderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DiversityConfig"].write(value.diversityConfig, with: CustomerProfilesClientTypes.DiversityConfig.write(value:to:))
+        try writer["EventsConfig"].write(value.eventsConfig, with: CustomerProfilesClientTypes.EventsConfig.write(value:to:))
+        try writer["ExcludedColumns"].writeMap(value.excludedColumns, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["IncludedColumns"].writeMap(value.includedColumns, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["InferenceConfig"].write(value.inferenceConfig, with: CustomerProfilesClientTypes.InferenceConfig.write(value:to:))
+        try writer["TrainingFrequency"].write(value.trainingFrequency)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderConfig()
+        value.eventsConfig = try reader["EventsConfig"].readIfPresent(with: CustomerProfilesClientTypes.EventsConfig.read(from:))
+        value.trainingFrequency = try reader["TrainingFrequency"].readIfPresent()
+        value.inferenceConfig = try reader["InferenceConfig"].readIfPresent(with: CustomerProfilesClientTypes.InferenceConfig.read(from:))
+        value.includedColumns = try reader["IncludedColumns"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.excludedColumns = try reader["ExcludedColumns"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.diversityConfig = try reader["DiversityConfig"].readIfPresent(with: CustomerProfilesClientTypes.DiversityConfig.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderFilter {
+
+    static func write(value: CustomerProfilesClientTypes.RecommenderFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeMap(value.values, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderFilterSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderFilterSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderFilterSummary()
+        value.recommenderFilterName = try reader["RecommenderFilterName"].readIfPresent()
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent()
+        value.recommenderFilterExpression = try reader["RecommenderFilterExpression"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderPromotionalFilter {
+
+    static func write(value: CustomerProfilesClientTypes.RecommenderPromotionalFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["PercentPromotedItems"].write(value.percentPromotedItems)
+        try writer["PromotionName"].write(value.promotionName)
+        try writer["Values"].writeMap(value.values, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderRecipe {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderRecipe {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderRecipe()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderSchemaField {
+
+    static func write(value: CustomerProfilesClientTypes.RecommenderSchemaField?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ContentType"].write(value.contentType)
+        try writer["FeatureType"].write(value.featureType)
+        try writer["TargetFieldName"].write(value.targetFieldName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderSchemaField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderSchemaField()
+        value.targetFieldName = try reader["TargetFieldName"].readIfPresent() ?? ""
+        value.contentType = try reader["ContentType"].readIfPresent()
+        value.featureType = try reader["FeatureType"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderSchemaSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderSchemaSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderSchemaSummary()
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent() ?? ""
+        value.fields = try reader["Fields"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: CustomerProfilesClientTypes.RecommenderSchemaField.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderSummary()
+        value.recommenderName = try reader["RecommenderName"].readIfPresent()
+        value.recipeName = try reader["RecipeName"].readIfPresent()
+        value.recommenderSchemaName = try reader["RecommenderSchemaName"].readIfPresent()
+        value.recommenderConfig = try reader["RecommenderConfig"].readIfPresent(with: CustomerProfilesClientTypes.RecommenderConfig.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.latestRecommenderUpdate = try reader["LatestRecommenderUpdate"].readIfPresent(with: CustomerProfilesClientTypes.RecommenderUpdate.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.RecommenderUpdate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RecommenderUpdate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RecommenderUpdate()
+        value.recommenderConfig = try reader["RecommenderConfig"].readIfPresent(with: CustomerProfilesClientTypes.RecommenderConfig.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["LastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.failureReason = try reader["FailureReason"].readIfPresent()
+        value.recommenderVersionName = try reader["RecommenderVersionName"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ResultsSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ResultsSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ResultsSummary()
+        value.updatedRecords = try reader["UpdatedRecords"].readIfPresent()
+        value.createdRecords = try reader["CreatedRecords"].readIfPresent()
+        value.failedRecords = try reader["FailedRecords"].readIfPresent()
+        return value
     }
 }
 
@@ -9895,42 +21062,287 @@ extension CustomerProfilesClientTypes.RuleBasedMatchingRequest {
     }
 }
 
-extension CustomerProfilesClientTypes.IntegrationConfig {
+extension CustomerProfilesClientTypes.RuleBasedMatchingResponse {
 
-    static func write(value: CustomerProfilesClientTypes.IntegrationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AppflowIntegration"].write(value.appflowIntegration, with: CustomerProfilesClientTypes.AppflowIntegration.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.RuleBasedMatchingResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.RuleBasedMatchingResponse()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.matchingRules = try reader["MatchingRules"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.MatchingRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["Status"].readIfPresent()
+        value.maxAllowedRuleLevelForMerging = try reader["MaxAllowedRuleLevelForMerging"].readIfPresent()
+        value.maxAllowedRuleLevelForMatching = try reader["MaxAllowedRuleLevelForMatching"].readIfPresent()
+        value.attributeTypesSelector = try reader["AttributeTypesSelector"].readIfPresent(with: CustomerProfilesClientTypes.AttributeTypesSelector.read(from:))
+        value.conflictResolution = try reader["ConflictResolution"].readIfPresent(with: CustomerProfilesClientTypes.ConflictResolution.read(from:))
+        value.exportingConfig = try reader["ExportingConfig"].readIfPresent(with: CustomerProfilesClientTypes.ExportingConfig.read(from:))
+        return value
     }
 }
 
-extension CustomerProfilesClientTypes.AppflowIntegration {
+extension CustomerProfilesClientTypes.S3ExportingConfig {
 
-    static func write(value: CustomerProfilesClientTypes.AppflowIntegration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CustomerProfilesClientTypes.S3ExportingConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Batches"].writeList(value.batches, memberWritingClosure: CustomerProfilesClientTypes.Batch.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["FlowDefinition"].write(value.flowDefinition, with: CustomerProfilesClientTypes.FlowDefinition.write(value:to:))
+        try writer["S3BucketName"].write(value.s3BucketName)
+        try writer["S3KeyName"].write(value.s3KeyName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.S3ExportingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.S3ExportingConfig()
+        value.s3BucketName = try reader["S3BucketName"].readIfPresent() ?? ""
+        value.s3KeyName = try reader["S3KeyName"].readIfPresent()
+        return value
     }
 }
 
-extension CustomerProfilesClientTypes.Batch {
+extension CustomerProfilesClientTypes.S3ExportingLocation {
 
-    static func write(value: CustomerProfilesClientTypes.Batch?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.S3ExportingLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.S3ExportingLocation()
+        value.s3BucketName = try reader["S3BucketName"].readIfPresent()
+        value.s3KeyName = try reader["S3KeyName"].readIfPresent()
+        return value
     }
 }
 
-extension CustomerProfilesClientTypes.FlowDefinition {
+extension CustomerProfilesClientTypes.S3SourceProperties {
 
-    static func write(value: CustomerProfilesClientTypes.FlowDefinition?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CustomerProfilesClientTypes.S3SourceProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Description"].write(value.description)
-        try writer["FlowName"].write(value.flowName)
-        try writer["KmsArn"].write(value.kmsArn)
-        try writer["SourceFlowConfig"].write(value.sourceFlowConfig, with: CustomerProfilesClientTypes.SourceFlowConfig.write(value:to:))
-        try writer["Tasks"].writeList(value.tasks, memberWritingClosure: CustomerProfilesClientTypes.Task.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TriggerConfig"].write(value.triggerConfig, with: CustomerProfilesClientTypes.TriggerConfig.write(value:to:))
+        try writer["BucketName"].write(value.bucketName)
+        try writer["BucketPrefix"].write(value.bucketPrefix)
+    }
+}
+
+extension CustomerProfilesClientTypes.SalesforceSourceProperties {
+
+    static func write(value: CustomerProfilesClientTypes.SalesforceSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EnableDynamicFieldUpdate"].write(value.enableDynamicFieldUpdate)
+        try writer["IncludeDeletedRecords"].write(value.includeDeletedRecords)
+        try writer["Object"].write(value.object)
+    }
+}
+
+extension CustomerProfilesClientTypes.ScheduleConfiguration {
+
+    static func write(value: CustomerProfilesClientTypes.ScheduleConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Interval"].write(value.interval)
+        try writer["Unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ScheduleConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ScheduleConfiguration()
+        value.interval = try reader["Interval"].readIfPresent() ?? 0
+        value.unit = try reader["Unit"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ScheduledExecutions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ScheduledExecutions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ScheduledExecutions()
+        value.nextExecutedAt = try reader["NextExecutedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastExecutedAt = try reader["LastExecutedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ScheduledTriggerProperties {
+
+    static func write(value: CustomerProfilesClientTypes.ScheduledTriggerProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataPullMode"].write(value.dataPullMode)
+        try writer["FirstExecutionFrom"].writeTimestamp(value.firstExecutionFrom, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["ScheduleEndTime"].writeTimestamp(value.scheduleEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["ScheduleExpression"].write(value.scheduleExpression)
+        try writer["ScheduleOffset"].write(value.scheduleOffset)
+        try writer["ScheduleStartTime"].writeTimestamp(value.scheduleStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["Timezone"].write(value.timezone)
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentDefinitionItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.SegmentDefinitionItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.SegmentDefinitionItem()
+        value.segmentDefinitionName = try reader["SegmentDefinitionName"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.segmentDefinitionArn = try reader["SegmentDefinitionArn"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.segmentType = try reader["SegmentType"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentGroup {
+
+    static func write(value: CustomerProfilesClientTypes.SegmentGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Groups"].writeList(value.groups, memberWritingClosure: CustomerProfilesClientTypes.Group.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Include"].write(value.include)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.SegmentGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.SegmentGroup()
+        value.groups = try reader["Groups"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.Group.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.include = try reader["Include"].readIfPresent() ?? CustomerProfilesClientTypes.IncludeOptions.all
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentGroupStructure {
+
+    static func write(value: CustomerProfilesClientTypes.SegmentGroupStructure?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Groups"].writeList(value.groups, memberWritingClosure: CustomerProfilesClientTypes.Group.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Include"].write(value.include)
+    }
+}
+
+extension CustomerProfilesClientTypes.SegmentSort {
+
+    static func write(value: CustomerProfilesClientTypes.SegmentSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeList(value.attributes, memberWritingClosure: CustomerProfilesClientTypes.SortAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.SegmentSort {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.SegmentSort()
+        value.attributes = try reader["Attributes"].readListIfPresent(memberReadingClosure: CustomerProfilesClientTypes.SortAttribute.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ServiceNowSourceProperties {
+
+    static func write(value: CustomerProfilesClientTypes.ServiceNowSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Object"].write(value.object)
+    }
+}
+
+extension CustomerProfilesClientTypes.SortAttribute {
+
+    static func write(value: CustomerProfilesClientTypes.SortAttribute?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataType"].write(value.dataType)
+        try writer["Name"].write(value.name)
+        try writer["Order"].write(value.order)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.SortAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.SortAttribute()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.dataType = try reader["DataType"].readIfPresent()
+        value.order = try reader["Order"].readIfPresent() ?? .sdkUnknown("")
+        value.type = try reader["Type"].readIfPresent() ?? CustomerProfilesClientTypes.SortAttributeType.profile
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.SourceConnectorProperties {
+
+    static func write(value: CustomerProfilesClientTypes.SourceConnectorProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Marketo"].write(value.marketo, with: CustomerProfilesClientTypes.MarketoSourceProperties.write(value:to:))
+        try writer["S3"].write(value.s3, with: CustomerProfilesClientTypes.S3SourceProperties.write(value:to:))
+        try writer["Salesforce"].write(value.salesforce, with: CustomerProfilesClientTypes.SalesforceSourceProperties.write(value:to:))
+        try writer["ServiceNow"].write(value.serviceNow, with: CustomerProfilesClientTypes.ServiceNowSourceProperties.write(value:to:))
+        try writer["Zendesk"].write(value.zendesk, with: CustomerProfilesClientTypes.ZendeskSourceProperties.write(value:to:))
+    }
+}
+
+extension CustomerProfilesClientTypes.SourceFlowConfig {
+
+    static func write(value: CustomerProfilesClientTypes.SourceFlowConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConnectorProfileName"].write(value.connectorProfileName)
+        try writer["ConnectorType"].write(value.connectorType)
+        try writer["IncrementalPullConfig"].write(value.incrementalPullConfig, with: CustomerProfilesClientTypes.IncrementalPullConfig.write(value:to:))
+        try writer["SourceConnectorProperties"].write(value.sourceConnectorProperties, with: CustomerProfilesClientTypes.SourceConnectorProperties.write(value:to:))
+    }
+}
+
+extension CustomerProfilesClientTypes.SourceSegment {
+
+    static func write(value: CustomerProfilesClientTypes.SourceSegment?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SegmentDefinitionName"].write(value.segmentDefinitionName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.SourceSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.SourceSegment()
+        value.segmentDefinitionName = try reader["SegmentDefinitionName"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.SubscriptionEventItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.SubscriptionEventItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.SubscriptionEventItem()
+        value.profileId = try reader["ProfileId"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.eventType = try reader["EventType"].readIfPresent()
+        value.event = try reader["Event"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.Task {
+
+    static func write(value: CustomerProfilesClientTypes.Task?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConnectorOperator"].write(value.connectorOperator, with: CustomerProfilesClientTypes.ConnectorOperator.write(value:to:))
+        try writer["DestinationField"].write(value.destinationField)
+        try writer["SourceFields"].writeList(value.sourceFields, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["TaskProperties"].writeMap(value.taskProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TaskType"].write(value.taskType)
+    }
+}
+
+extension CustomerProfilesClientTypes.Threshold {
+
+    static func write(value: CustomerProfilesClientTypes.Threshold?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Operator"].write(value.`operator`)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.Threshold {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.Threshold()
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        value.`operator` = try reader["Operator"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.TrainingMetrics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.TrainingMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.TrainingMetrics()
+        value.time = try reader["Time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.metrics = try reader["Metrics"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.recommenderVersionName = try reader["RecommenderVersionName"].readIfPresent()
+        return value
     }
 }
 
@@ -9951,164 +21363,6 @@ extension CustomerProfilesClientTypes.TriggerProperties {
     }
 }
 
-extension CustomerProfilesClientTypes.ScheduledTriggerProperties {
-
-    static func write(value: CustomerProfilesClientTypes.ScheduledTriggerProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DataPullMode"].write(value.dataPullMode)
-        try writer["FirstExecutionFrom"].writeTimestamp(value.firstExecutionFrom, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["ScheduleEndTime"].writeTimestamp(value.scheduleEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["ScheduleExpression"].write(value.scheduleExpression)
-        try writer["ScheduleOffset"].write(value.scheduleOffset)
-        try writer["ScheduleStartTime"].writeTimestamp(value.scheduleStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["Timezone"].write(value.timezone)
-    }
-}
-
-extension CustomerProfilesClientTypes.Task {
-
-    static func write(value: CustomerProfilesClientTypes.Task?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConnectorOperator"].write(value.connectorOperator, with: CustomerProfilesClientTypes.ConnectorOperator.write(value:to:))
-        try writer["DestinationField"].write(value.destinationField)
-        try writer["SourceFields"].writeList(value.sourceFields, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["TaskProperties"].writeMap(value.taskProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["TaskType"].write(value.taskType)
-    }
-}
-
-extension CustomerProfilesClientTypes.ConnectorOperator {
-
-    static func write(value: CustomerProfilesClientTypes.ConnectorOperator?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Marketo"].write(value.marketo)
-        try writer["S3"].write(value.s3)
-        try writer["Salesforce"].write(value.salesforce)
-        try writer["ServiceNow"].write(value.serviceNow)
-        try writer["Zendesk"].write(value.zendesk)
-    }
-}
-
-extension CustomerProfilesClientTypes.SourceFlowConfig {
-
-    static func write(value: CustomerProfilesClientTypes.SourceFlowConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConnectorProfileName"].write(value.connectorProfileName)
-        try writer["ConnectorType"].write(value.connectorType)
-        try writer["IncrementalPullConfig"].write(value.incrementalPullConfig, with: CustomerProfilesClientTypes.IncrementalPullConfig.write(value:to:))
-        try writer["SourceConnectorProperties"].write(value.sourceConnectorProperties, with: CustomerProfilesClientTypes.SourceConnectorProperties.write(value:to:))
-    }
-}
-
-extension CustomerProfilesClientTypes.SourceConnectorProperties {
-
-    static func write(value: CustomerProfilesClientTypes.SourceConnectorProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Marketo"].write(value.marketo, with: CustomerProfilesClientTypes.MarketoSourceProperties.write(value:to:))
-        try writer["S3"].write(value.s3, with: CustomerProfilesClientTypes.S3SourceProperties.write(value:to:))
-        try writer["Salesforce"].write(value.salesforce, with: CustomerProfilesClientTypes.SalesforceSourceProperties.write(value:to:))
-        try writer["ServiceNow"].write(value.serviceNow, with: CustomerProfilesClientTypes.ServiceNowSourceProperties.write(value:to:))
-        try writer["Zendesk"].write(value.zendesk, with: CustomerProfilesClientTypes.ZendeskSourceProperties.write(value:to:))
-    }
-}
-
-extension CustomerProfilesClientTypes.ZendeskSourceProperties {
-
-    static func write(value: CustomerProfilesClientTypes.ZendeskSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Object"].write(value.object)
-    }
-}
-
-extension CustomerProfilesClientTypes.ServiceNowSourceProperties {
-
-    static func write(value: CustomerProfilesClientTypes.ServiceNowSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Object"].write(value.object)
-    }
-}
-
-extension CustomerProfilesClientTypes.SalesforceSourceProperties {
-
-    static func write(value: CustomerProfilesClientTypes.SalesforceSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EnableDynamicFieldUpdate"].write(value.enableDynamicFieldUpdate)
-        try writer["IncludeDeletedRecords"].write(value.includeDeletedRecords)
-        try writer["Object"].write(value.object)
-    }
-}
-
-extension CustomerProfilesClientTypes.S3SourceProperties {
-
-    static func write(value: CustomerProfilesClientTypes.S3SourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BucketName"].write(value.bucketName)
-        try writer["BucketPrefix"].write(value.bucketPrefix)
-    }
-}
-
-extension CustomerProfilesClientTypes.MarketoSourceProperties {
-
-    static func write(value: CustomerProfilesClientTypes.MarketoSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Object"].write(value.object)
-    }
-}
-
-extension CustomerProfilesClientTypes.IncrementalPullConfig {
-
-    static func write(value: CustomerProfilesClientTypes.IncrementalPullConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DatetimeTypeFieldName"].write(value.datetimeTypeFieldName)
-    }
-}
-
-extension CustomerProfilesClientTypes.ObjectFilter {
-
-    static func write(value: CustomerProfilesClientTypes.ObjectFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KeyName"].write(value.keyName)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension CustomerProfilesClientTypes.FieldSourceProfileIds {
-
-    static func write(value: CustomerProfilesClientTypes.FieldSourceProfileIds?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AccountNumber"].write(value.accountNumber)
-        try writer["AdditionalInformation"].write(value.additionalInformation)
-        try writer["Address"].write(value.address)
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["BillingAddress"].write(value.billingAddress)
-        try writer["BirthDate"].write(value.birthDate)
-        try writer["BusinessEmailAddress"].write(value.businessEmailAddress)
-        try writer["BusinessName"].write(value.businessName)
-        try writer["BusinessPhoneNumber"].write(value.businessPhoneNumber)
-        try writer["EmailAddress"].write(value.emailAddress)
-        try writer["FirstName"].write(value.firstName)
-        try writer["Gender"].write(value.gender)
-        try writer["HomePhoneNumber"].write(value.homePhoneNumber)
-        try writer["LastName"].write(value.lastName)
-        try writer["MailingAddress"].write(value.mailingAddress)
-        try writer["MiddleName"].write(value.middleName)
-        try writer["MobilePhoneNumber"].write(value.mobilePhoneNumber)
-        try writer["PartyType"].write(value.partyType)
-        try writer["PersonalEmailAddress"].write(value.personalEmailAddress)
-        try writer["PhoneNumber"].write(value.phoneNumber)
-        try writer["ShippingAddress"].write(value.shippingAddress)
-    }
-}
-
-extension CustomerProfilesClientTypes.AdditionalSearchKey {
-
-    static func write(value: CustomerProfilesClientTypes.AdditionalSearchKey?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KeyName"].write(value.keyName)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
 extension CustomerProfilesClientTypes.UpdateAddress {
 
     static func write(value: CustomerProfilesClientTypes.UpdateAddress?, to writer: SmithyJSON.Writer) throws {
@@ -10123,6 +21377,77 @@ extension CustomerProfilesClientTypes.UpdateAddress {
         try writer["PostalCode"].write(value.postalCode)
         try writer["Province"].write(value.province)
         try writer["State"].write(value.state)
+    }
+}
+
+extension CustomerProfilesClientTypes.UploadJobItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.UploadJobItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.UploadJobItem()
+        value.jobId = try reader["JobId"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusReason = try reader["StatusReason"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completedAt = try reader["CompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dataExpiry = try reader["DataExpiry"].readIfPresent()
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ValueRange {
+
+    static func write(value: CustomerProfilesClientTypes.ValueRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["End"].write(value.end)
+        try writer["Start"].write(value.start)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.ValueRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.ValueRange()
+        value.start = try reader["Start"].readIfPresent() ?? 0
+        value.end = try reader["End"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.WorkflowAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WorkflowAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.WorkflowAttributes()
+        value.appflowIntegration = try reader["AppflowIntegration"].readIfPresent(with: CustomerProfilesClientTypes.AppflowIntegrationWorkflowAttributes.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.WorkflowMetrics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WorkflowMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.WorkflowMetrics()
+        value.appflowIntegration = try reader["AppflowIntegration"].readIfPresent(with: CustomerProfilesClientTypes.AppflowIntegrationWorkflowMetrics.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.WorkflowStepItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CustomerProfilesClientTypes.WorkflowStepItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CustomerProfilesClientTypes.WorkflowStepItem()
+        value.appflowIntegration = try reader["AppflowIntegration"].readIfPresent(with: CustomerProfilesClientTypes.AppflowIntegrationWorkflowStep.read(from:))
+        return value
+    }
+}
+
+extension CustomerProfilesClientTypes.ZendeskSourceProperties {
+
+    static func write(value: CustomerProfilesClientTypes.ZendeskSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Object"].write(value.object)
     }
 }
 

@@ -12,7 +12,7 @@ import AWSCLIUtils
 // MARK: - Command
 
 struct GeneratePackageManifestCommand: ParsableCommand {
-    static var configuration = CommandConfiguration(
+    static let configuration = CommandConfiguration(
         commandName: "generate-package-manifest",
         abstract: "Generates the Package.swift manifest for the aws-sdk-swift package."
     )
@@ -35,6 +35,9 @@ struct GeneratePackageManifestCommand: ParsableCommand {
     @Flag(help: "If the package manifest should exclude runtime tests.")
     var excludeRuntimeTests = false
 
+    @Flag(help: "If the package manifest should be configured for a preview build.")
+    var previewBuild = false
+
     func run() throws {
         let generatePackageManifest = GeneratePackageManifest.standard(
             repoPath: repoPath,
@@ -43,7 +46,8 @@ struct GeneratePackageManifestCommand: ParsableCommand {
             clientRuntimeVersion: clientRuntimeVersion,
             crtVersion: crtVersion,
             services: services.isEmpty ? nil : services,
-            excludeRuntimeTests: excludeRuntimeTests
+            excludeRuntimeTests: excludeRuntimeTests,
+            previewBuild: previewBuild
         )
         try generatePackageManifest.run()
     }
@@ -70,6 +74,8 @@ struct GeneratePackageManifest {
     let services: [String]?
     /// If the package manifest should exclude runtime unit tests.
     let excludeRuntimeTests: Bool
+    /// If the package manifest should be configured for a preview build.
+    let previewBuild: Bool
 
     typealias BuildPackageManifest = (
         _ packageScope: String,
@@ -94,11 +100,44 @@ struct GeneratePackageManifest {
     ///
     /// - Returns: The contents of the generated package manifest.
     func generatePackageManifestContents() throws -> String {
+
+        struct ServiceClientInfo: Decodable {
+            let modelPath: String
+            let dependencies: [String]
+        }
+
+        func loadService(name: String, basePath: String, isInternal: Bool) throws -> PackageManifestBuilder.Service {
+            let dirName = isInternal ? name : name.withScope(packageScope)
+            let fileURL = URL(fileURLWithPath: "\(basePath)/\(dirName)/Dependencies.json")
+            let data = try Data(contentsOf: fileURL)
+            let info = try JSONDecoder().decode(ServiceClientInfo.self, from: data)
+            let modelFileName = URL(fileURLWithPath: info.modelPath).lastPathComponent
+            return PackageManifestBuilder.Service(
+                moduleName: name,
+                codegenName: modelFileName,
+                dependencies: info.dependencies,
+                isInternal: isInternal
+            )
+        }
+
         let packageScope = try resolvePackageScope()
         let versions = try resolveVersions()
-        let services = try resolveServices(packageScope: packageScope).map { PackageManifestBuilder.Service(name: $0) }
+
+        let serviceNames = try resolveServices(packageScope: packageScope).sorted()
+        let services = try serviceNames.map {
+            try loadService(name: $0, basePath: "Sources/Services", isInternal: false)
+        }
+
+        let internalServiceNames = ["AWSSTS", "AWSSSO", "AWSSSOOIDC", "AWSCognitoIdentity", "AWSSignin"].sorted()
+        let internalServices = try internalServiceNames.map {
+            let name = "Internal\($0)"
+            let basePath = "Sources/Core/\("AWSSDKIdentity".withScope(packageScope))/InternalClients"
+            return try loadService(name: name, basePath: basePath, isInternal: true)
+        }
+        log("Resolved \(internalServices.count) internal service clients")
+
         log("Creating package manifest contents...")
-        let contents = try buildPackageManifest(packageScope, versions.clientRuntime, versions.crt, services)
+        let contents = try buildPackageManifest(packageScope, versions.clientRuntime, versions.crt, services + internalServices)
         log("Successfully created package manifest contents")
         return contents
     }
@@ -198,6 +237,14 @@ struct GeneratePackageManifest {
     }
 }
 
+private extension String {
+
+    func withScope(_ packageScope: String) -> String {
+        guard !packageScope.isEmpty else { return self }
+        return "\(packageScope).\(self)"
+    }
+}
+
 // MARK: - Factory
 
 extension GeneratePackageManifest {
@@ -220,7 +267,8 @@ extension GeneratePackageManifest {
         crtVersion: Version? = nil,
         services: [String]? = nil,
         excludeAWSServices: Bool = false,
-        excludeRuntimeTests: Bool = false
+        excludeRuntimeTests: Bool = false,
+        previewBuild: Bool = false
     ) -> Self {
         GeneratePackageManifest(
             repoPath: repoPath,
@@ -229,14 +277,16 @@ extension GeneratePackageManifest {
             clientRuntimeVersion: clientRuntimeVersion,
             crtVersion: crtVersion,
             services: services,
-            excludeRuntimeTests: excludeRuntimeTests
+            excludeRuntimeTests: excludeRuntimeTests,
+            previewBuild: previewBuild
         ) { _packageScope, _clientRuntimeVersion, _crtVersion, _services in
             let builder = PackageManifestBuilder(
                 packageScope: _packageScope,
                 clientRuntimeVersion: _clientRuntimeVersion,
                 crtVersion: _crtVersion,
                 services: _services,
-                excludeRuntimeTests: excludeRuntimeTests
+                excludeRuntimeTests: excludeRuntimeTests,
+                previewBuild: previewBuild
             )
             return try builder.build()
         }

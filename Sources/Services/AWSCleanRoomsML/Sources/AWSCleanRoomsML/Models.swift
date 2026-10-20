@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -106,10 +106,139 @@ public struct StartTrainedModelExportJobOutput: Swift.Sendable {
     public init() { }
 }
 
-/// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension CleanRoomsMLClientTypes {
 
-    public struct Properties {
+    public enum AutoRefreshMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AutoRefreshMode] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum AccessBudgetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case calendarDay
+        case calendarMonth
+        case calendarWeek
+        case lifetime
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccessBudgetType] {
+            return [
+                .calendarDay,
+                .calendarMonth,
+                .calendarWeek,
+                .lifetime
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .calendarDay: return "CALENDAR_DAY"
+            case .calendarMonth: return "CALENDAR_MONTH"
+            case .calendarWeek: return "CALENDAR_WEEK"
+            case .lifetime: return "LIFETIME"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// The detailed information for a specific budget period, including time boundaries and budget amounts.
+    public struct AccessBudgetDetails: Swift.Sendable {
+        /// Specifies whether this budget automatically refreshes when the current period ends.
+        public var autoRefresh: CleanRoomsMLClientTypes.AutoRefreshMode?
+        /// The total budget amount allocated for this period.
+        /// This member is required.
+        public var budget: Swift.Int?
+        /// The type of budget period. Calendar-based types reset automatically at regular intervals, while LIFETIME budgets never reset.
+        /// This member is required.
+        public var budgetType: CleanRoomsMLClientTypes.AccessBudgetType?
+        /// The end time of this budget period. If not specified, the budget period continues indefinitely.
+        public var endTime: Foundation.Date?
+        /// The amount of budget remaining in this period.
+        /// This member is required.
+        public var remainingBudget: Swift.Int?
+        /// The start time of this budget period.
+        /// This member is required.
+        public var startTime: Foundation.Date?
+
+        public init(
+            autoRefresh: CleanRoomsMLClientTypes.AutoRefreshMode? = nil,
+            budget: Swift.Int? = nil,
+            budgetType: CleanRoomsMLClientTypes.AccessBudgetType? = nil,
+            endTime: Foundation.Date? = nil,
+            remainingBudget: Swift.Int? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.autoRefresh = autoRefresh
+            self.budget = budget
+            self.budgetType = budgetType
+            self.endTime = endTime
+            self.remainingBudget = remainingBudget
+            self.startTime = startTime
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// An access budget that defines consumption limits for a specific resource within defined time periods.
+    public struct AccessBudget: Swift.Sendable {
+        /// The total remaining budget across all active budget periods for this resource.
+        /// This member is required.
+        public var aggregateRemainingBudget: Swift.Int?
+        /// A list of budget details for this resource. Contains active budget periods that apply to the resource.
+        /// This member is required.
+        public var details: [CleanRoomsMLClientTypes.AccessBudgetDetails]?
+        /// The Amazon Resource Name (ARN) of the resource that this access budget applies to.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+
+        public init(
+            aggregateRemainingBudget: Swift.Int? = nil,
+            details: [CleanRoomsMLClientTypes.AccessBudgetDetails]? = nil,
+            resourceArn: Swift.String? = nil
+        ) {
+            self.aggregateRemainingBudget = aggregateRemainingBudget
+            self.details = details
+            self.resourceArn = resourceArn
+        }
+    }
+}
+
+/// You do not have sufficient access to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -119,14 +248,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -141,8 +269,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3Uri = s3Uri
         }
     }
@@ -158,17 +285,40 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             s3Destination: CleanRoomsMLClientTypes.S3ConfigMap? = nil
-        )
-        {
+        ) {
             self.s3Destination = s3Destination
         }
     }
 }
 
-/// The request parameters for this request are incorrect.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request was denied due to request throttling.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request parameters for this request are incorrect.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -178,14 +328,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -202,8 +351,7 @@ public struct ListAudienceExportJobsInput: Swift.Sendable {
         audienceGenerationJobArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobArn = audienceGenerationJobArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -253,8 +401,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             type: CleanRoomsMLClientTypes.AudienceSizeType? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -308,8 +455,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -355,8 +501,7 @@ extension CleanRoomsMLClientTypes {
             status: CleanRoomsMLClientTypes.AudienceExportJobStatus? = nil,
             statusDetails: CleanRoomsMLClientTypes.StatusDetails? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.audienceGenerationJobArn = audienceGenerationJobArn
             self.audienceSize = audienceSize
             self.createTime = createTime
@@ -380,17 +525,16 @@ public struct ListAudienceExportJobsOutput: Swift.Sendable {
     public init(
         audienceExportJobs: [CleanRoomsMLClientTypes.AudienceExportJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceExportJobs = audienceExportJobs
         self.nextToken = nextToken
     }
 }
 
 /// You can't complete this action because another resource depends on this resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -400,22 +544,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource you are requesting does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -425,24 +568,27 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded your service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
+        /// The name of the service quota limit that was exceeded
+        public internal(set) var quotaName: Swift.String? = nil
+        /// The current limit on the service quota that was exceeded
+        public internal(set) var quotaValue: Swift.Double? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -450,15 +596,18 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        message: Swift.String? = nil
-    )
-    {
+        message: Swift.String? = nil,
+        quotaName: Swift.String? = nil,
+        quotaValue: Swift.Double? = nil
+    ) {
         self.properties.message = message
+        self.properties.quotaName = quotaName
+        self.properties.quotaValue = quotaValue
     }
 }
 
@@ -480,8 +629,7 @@ public struct StartAudienceExportJobInput: Swift.Sendable {
         audienceSize: CleanRoomsMLClientTypes.AudienceSize? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobArn = audienceGenerationJobArn
         self.audienceSize = audienceSize
         self.description = description
@@ -496,8 +644,7 @@ public struct DeleteAudienceGenerationJobInput: Swift.Sendable {
 
     public init(
         audienceGenerationJobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobArn = audienceGenerationJobArn
     }
 }
@@ -509,8 +656,7 @@ public struct GetAudienceGenerationJobInput: Swift.Sendable {
 
     public init(
         audienceGenerationJobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobArn = audienceGenerationJobArn
     }
 }
@@ -528,8 +674,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             audienceSize: CleanRoomsMLClientTypes.AudienceSize? = nil,
             score: Swift.Double? = nil
-        )
-        {
+        ) {
             self.audienceSize = audienceSize
             self.score = score
         }
@@ -549,11 +694,85 @@ extension CleanRoomsMLClientTypes {
         public init(
             recallMetric: Swift.Double? = nil,
             relevanceMetrics: [CleanRoomsMLClientTypes.RelevanceMetric]? = nil
-        )
-        {
+        ) {
             self.recallMetric = recallMetric
             self.relevanceMetrics = relevanceMetrics
         }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// The configuration properties for the worker compute environment. These properties allow you to customize the compute settings for your Clean Rooms workloads.
+    public enum WorkerComputeConfigurationProperties: Swift.Sendable {
+        /// The Spark configuration properties for SQL workloads. This map contains key-value pairs that configure Apache Spark settings to optimize performance for your data processing jobs. You can specify up to 50 Spark properties, with each key being 1-200 characters and each value being 0-500 characters. These properties allow you to adjust compute capacity for large datasets and complex workloads.
+        case spark([Swift.String: Swift.String])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum WorkerComputeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cr1x
+        case cr4x
+        case cr8x
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkerComputeType] {
+            return [
+                .cr1x,
+                .cr4x,
+                .cr8x
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cr1x: return "CR.1X"
+            case .cr4x: return "CR.4X"
+            case .cr8x: return "CR.8X"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Configuration information about the compute workers that perform the transform job.
+    public struct WorkerComputeConfiguration: Swift.Sendable {
+        /// The number of compute workers that are used.
+        public var number: Swift.Int?
+        /// The configuration properties for the worker compute environment. These properties allow you to customize the compute settings for your Clean Rooms workloads.
+        public var properties: CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties?
+        /// The instance type of the compute workers that are used.
+        public var type: CleanRoomsMLClientTypes.WorkerComputeType?
+
+        public init(
+            number: Swift.Int? = 16,
+            properties: CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties? = nil,
+            type: CleanRoomsMLClientTypes.WorkerComputeType? = .cr1x
+        ) {
+            self.number = number
+            self.properties = properties
+            self.type = type
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Provides configuration information for the instances that will perform the compute work.
+    public enum ComputeConfiguration: Swift.Sendable {
+        /// The worker instances that will perform the compute work.
+        case worker(CleanRoomsMLClientTypes.WorkerComputeConfiguration)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -572,8 +791,7 @@ extension CleanRoomsMLClientTypes {
             analysisTemplateArn: Swift.String? = nil,
             parameters: [Swift.String: Swift.String]? = nil,
             queryString: Swift.String? = nil
-        )
-        {
+        ) {
             self.analysisTemplateArn = analysisTemplateArn
             self.parameters = parameters
             self.queryString = queryString
@@ -600,17 +818,20 @@ extension CleanRoomsMLClientTypes {
         /// The ARN of the IAM role that can read the Amazon S3 bucket where the seed audience is stored.
         /// This member is required.
         public var roleArn: Swift.String?
+        /// Provides configuration information for the instances that will perform the compute work.
+        public var sqlComputeConfiguration: CleanRoomsMLClientTypes.ComputeConfiguration?
         /// The protected SQL query parameters.
         public var sqlParameters: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters?
 
         public init(
             dataSource: CleanRoomsMLClientTypes.S3ConfigMap? = nil,
             roleArn: Swift.String? = nil,
+            sqlComputeConfiguration: CleanRoomsMLClientTypes.ComputeConfiguration? = nil,
             sqlParameters: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.roleArn = roleArn
+            self.sqlComputeConfiguration = sqlComputeConfiguration
             self.sqlParameters = sqlParameters
         }
     }
@@ -618,7 +839,7 @@ extension CleanRoomsMLClientTypes {
 
 extension CleanRoomsMLClientTypes.AudienceGenerationJobDataSource: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AudienceGenerationJobDataSource(dataSource: \(Swift.String(describing: dataSource)), roleArn: \(Swift.String(describing: roleArn)), sqlParameters: \"CONTENT_REDACTED\")"}
+        "AudienceGenerationJobDataSource(dataSource: \(Swift.String(describing: dataSource)), roleArn: \(Swift.String(describing: roleArn)), sqlComputeConfiguration: \(Swift.String(describing: sqlComputeConfiguration)), sqlParameters: \"CONTENT_REDACTED\")"}
 }
 
 extension CleanRoomsMLClientTypes {
@@ -719,8 +940,7 @@ public struct GetAudienceGenerationJobOutput: Swift.Sendable {
         statusDetails: CleanRoomsMLClientTypes.StatusDetails? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobArn = audienceGenerationJobArn
         self.collaborationId = collaborationId
         self.configuredAudienceModelArn = configuredAudienceModelArn
@@ -754,8 +974,7 @@ public struct ListAudienceGenerationJobsInput: Swift.Sendable {
         configuredAudienceModelArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationId = collaborationId
         self.configuredAudienceModelArn = configuredAudienceModelArn
         self.maxResults = maxResults
@@ -802,8 +1021,7 @@ extension CleanRoomsMLClientTypes {
             startedBy: Swift.String? = nil,
             status: CleanRoomsMLClientTypes.AudienceGenerationJobStatus? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.audienceGenerationJobArn = audienceGenerationJobArn
             self.collaborationId = collaborationId
             self.configuredAudienceModelArn = configuredAudienceModelArn
@@ -827,8 +1045,7 @@ public struct ListAudienceGenerationJobsOutput: Swift.Sendable {
     public init(
         audienceGenerationJobs: [CleanRoomsMLClientTypes.AudienceGenerationJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobs = audienceGenerationJobs
         self.nextToken = nextToken
     }
@@ -875,8 +1092,7 @@ public struct StartAudienceGenerationJobInput: Swift.Sendable {
         name: Swift.String? = nil,
         seedAudience: CleanRoomsMLClientTypes.AudienceGenerationJobDataSource? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.collaborationId = collaborationId
         self.configuredAudienceModelArn = configuredAudienceModelArn
         self.description = description
@@ -894,8 +1110,7 @@ public struct StartAudienceGenerationJobOutput: Swift.Sendable {
 
     public init(
         audienceGenerationJobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceGenerationJobArn = audienceGenerationJobArn
     }
 }
@@ -940,8 +1155,7 @@ public struct CreateAudienceModelInput: Swift.Sendable {
         trainingDataEndTime: Foundation.Date? = nil,
         trainingDataStartTime: Foundation.Date? = nil,
         trainingDatasetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.kmsKeyArn = kmsKeyArn
         self.name = name
@@ -959,8 +1173,7 @@ public struct CreateAudienceModelOutput: Swift.Sendable {
 
     public init(
         audienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
     }
 }
@@ -972,8 +1185,7 @@ public struct DeleteAudienceModelInput: Swift.Sendable {
 
     public init(
         audienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
     }
 }
@@ -985,8 +1197,7 @@ public struct GetAudienceModelInput: Swift.Sendable {
 
     public init(
         audienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
     }
 }
@@ -1080,8 +1291,7 @@ public struct GetAudienceModelOutput: Swift.Sendable {
         trainingDataStartTime: Foundation.Date? = nil,
         trainingDatasetArn: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
         self.createTime = createTime
         self.description = description
@@ -1106,8 +1316,7 @@ public struct ListAudienceModelsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1146,8 +1355,7 @@ extension CleanRoomsMLClientTypes {
             status: CleanRoomsMLClientTypes.AudienceModelStatus? = nil,
             trainingDatasetArn: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.audienceModelArn = audienceModelArn
             self.createTime = createTime
             self.description = description
@@ -1169,8 +1377,7 @@ public struct ListAudienceModelsOutput: Swift.Sendable {
     public init(
         audienceModels: [CleanRoomsMLClientTypes.AudienceModelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.audienceModels = audienceModels
         self.nextToken = nextToken
     }
@@ -1190,8 +1397,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             audienceSizeBins: [Swift.Int]? = nil,
             audienceSizeType: CleanRoomsMLClientTypes.AudienceSizeType? = nil
-        )
-        {
+        ) {
             self.audienceSizeBins = audienceSizeBins
             self.audienceSizeType = audienceSizeType
         }
@@ -1241,8 +1447,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             destination: CleanRoomsMLClientTypes.AudienceDestination? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.roleArn = roleArn
         }
@@ -1326,8 +1531,7 @@ public struct CreateConfiguredAudienceModelInput: Swift.Sendable {
         outputConfig: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig? = nil,
         sharedAudienceMetrics: [CleanRoomsMLClientTypes.SharedAudienceMetrics]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
         self.audienceSizeConfig = audienceSizeConfig
         self.childResourceTagOnCreatePolicy = childResourceTagOnCreatePolicy
@@ -1347,8 +1551,7 @@ public struct CreateConfiguredAudienceModelOutput: Swift.Sendable {
 
     public init(
         configuredAudienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
     }
 }
@@ -1360,8 +1563,7 @@ public struct DeleteConfiguredAudienceModelInput: Swift.Sendable {
 
     public init(
         configuredAudienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
     }
 }
@@ -1373,8 +1575,7 @@ public struct GetConfiguredAudienceModelInput: Swift.Sendable {
 
     public init(
         configuredAudienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
     }
 }
@@ -1455,8 +1656,7 @@ public struct GetConfiguredAudienceModelOutput: Swift.Sendable {
         status: CleanRoomsMLClientTypes.ConfiguredAudienceModelStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
         self.audienceSizeConfig = audienceSizeConfig
         self.childResourceTagOnCreatePolicy = childResourceTagOnCreatePolicy
@@ -1482,8 +1682,7 @@ public struct ListConfiguredAudienceModelsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1526,8 +1725,7 @@ extension CleanRoomsMLClientTypes {
             outputConfig: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig? = nil,
             status: CleanRoomsMLClientTypes.ConfiguredAudienceModelStatus? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.audienceModelArn = audienceModelArn
             self.configuredAudienceModelArn = configuredAudienceModelArn
             self.createTime = createTime
@@ -1550,8 +1748,7 @@ public struct ListConfiguredAudienceModelsOutput: Swift.Sendable {
     public init(
         configuredAudienceModels: [CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModels = configuredAudienceModels
         self.nextToken = nextToken
     }
@@ -1582,8 +1779,7 @@ public struct UpdateConfiguredAudienceModelInput: Swift.Sendable {
         minMatchingSeedSize: Swift.Int? = nil,
         outputConfig: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig? = nil,
         sharedAudienceMetrics: [CleanRoomsMLClientTypes.SharedAudienceMetrics]? = nil
-    )
-    {
+    ) {
         self.audienceModelArn = audienceModelArn
         self.audienceSizeConfig = audienceSizeConfig
         self.configuredAudienceModelArn = configuredAudienceModelArn
@@ -1601,8 +1797,7 @@ public struct UpdateConfiguredAudienceModelOutput: Swift.Sendable {
 
     public init(
         configuredAudienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
     }
 }
@@ -1614,8 +1809,7 @@ public struct DeleteConfiguredAudienceModelPolicyInput: Swift.Sendable {
 
     public init(
         configuredAudienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
     }
 }
@@ -1627,8 +1821,7 @@ public struct GetConfiguredAudienceModelPolicyInput: Swift.Sendable {
 
     public init(
         configuredAudienceModelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
     }
 }
@@ -1648,8 +1841,7 @@ public struct GetConfiguredAudienceModelPolicyOutput: Swift.Sendable {
         configuredAudienceModelArn: Swift.String? = nil,
         configuredAudienceModelPolicy: Swift.String? = nil,
         policyHash: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
         self.configuredAudienceModelPolicy = configuredAudienceModelPolicy
         self.policyHash = policyHash
@@ -1702,8 +1894,7 @@ public struct PutConfiguredAudienceModelPolicyInput: Swift.Sendable {
         configuredAudienceModelPolicy: Swift.String? = nil,
         policyExistenceCondition: CleanRoomsMLClientTypes.PolicyExistenceCondition? = nil,
         previousPolicyHash: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelArn = configuredAudienceModelArn
         self.configuredAudienceModelPolicy = configuredAudienceModelPolicy
         self.policyExistenceCondition = policyExistenceCondition
@@ -1722,8 +1913,7 @@ public struct PutConfiguredAudienceModelPolicyOutput: Swift.Sendable {
     public init(
         configuredAudienceModelPolicy: Swift.String? = nil,
         policyHash: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredAudienceModelPolicy = configuredAudienceModelPolicy
         self.policyHash = policyHash
     }
@@ -1733,14 +1923,13 @@ extension CleanRoomsMLClientTypes {
 
     /// Provides configuration information for the inference container.
     public struct InferenceContainerConfig: Swift.Sendable {
-        /// The registry path of the docker image that contains the inference algorithm. Clean Rooms ML supports both registry/repository[:tag] and registry/repositry[@digest] image path formats. For more information about using images in Clean Rooms ML, see the [Sagemaker API reference](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_AlgorithmSpecification.html#sagemaker-Type-AlgorithmSpecification-TrainingImage).
+        /// The registry path of the docker image that contains the inference algorithm. Clean Rooms ML currently only supports the registry/repository[:tag] image path format. For more information about using images in Clean Rooms ML, see the [Sagemaker API reference](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_AlgorithmSpecification.html#sagemaker-Type-AlgorithmSpecification-TrainingImage).
         /// This member is required.
         public var imageUri: Swift.String?
 
         public init(
             imageUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.imageUri = imageUri
         }
     }
@@ -1760,8 +1949,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             name: Swift.String? = nil,
             regex: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.regex = regex
         }
@@ -1776,7 +1964,7 @@ extension CleanRoomsMLClientTypes {
         public var arguments: [Swift.String]?
         /// The entrypoint script for a Docker container used to run a training job. This script takes precedence over the default train processing instructions. See How Amazon SageMaker Runs Your Training Image for additional information. For more information, see [How Sagemaker runs your training image](https://docs.aws.amazon.com/sagemaker/latest/dg/your-algorithms-training-algo-dockerfile.html).
         public var entrypoint: [Swift.String]?
-        /// The registry path of the docker image that contains the algorithm. Clean Rooms ML supports both registry/repository[:tag] and registry/repositry[@digest] image path formats. For more information about using images in Clean Rooms ML, see the [Sagemaker API reference](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_AlgorithmSpecification.html#sagemaker-Type-AlgorithmSpecification-TrainingImage).
+        /// The registry path of the docker image that contains the algorithm. Clean Rooms ML currently only supports the registry/repository[:tag] image path format. For more information about using images in Clean Rooms ML, see the [Sagemaker API reference](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_AlgorithmSpecification.html#sagemaker-Type-AlgorithmSpecification-TrainingImage).
         /// This member is required.
         public var imageUri: Swift.String?
         /// A list of metric definition objects. Each object specifies the metric name and regular expressions used to parse algorithm logs. Amazon Web Services Clean Rooms ML publishes each metric to all members' Amazon CloudWatch using IAM role configured in [PutMLConfiguration].
@@ -1787,8 +1975,7 @@ extension CleanRoomsMLClientTypes {
             entrypoint: [Swift.String]? = nil,
             imageUri: Swift.String? = nil,
             metricDefinitions: [CleanRoomsMLClientTypes.MetricDefinition]? = nil
-        )
-        {
+        ) {
             self.arguments = arguments
             self.entrypoint = entrypoint
             self.imageUri = imageUri
@@ -1837,8 +2024,7 @@ public struct CreateConfiguredModelAlgorithmInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         trainingContainerConfig: CleanRoomsMLClientTypes.ContainerConfig? = nil
-    )
-    {
+    ) {
         self.description = description
         self.inferenceContainerConfig = inferenceContainerConfig
         self.kmsKeyArn = kmsKeyArn
@@ -1856,8 +2042,7 @@ public struct CreateConfiguredModelAlgorithmOutput: Swift.Sendable {
 
     public init(
         configuredModelAlgorithmArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
     }
 }
@@ -1869,8 +2054,7 @@ public struct DeleteConfiguredModelAlgorithmInput: Swift.Sendable {
 
     public init(
         configuredModelAlgorithmArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
     }
 }
@@ -1882,8 +2066,7 @@ public struct GetConfiguredModelAlgorithmInput: Swift.Sendable {
 
     public init(
         configuredModelAlgorithmArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
     }
 }
@@ -1940,8 +2123,7 @@ public struct GetConfiguredModelAlgorithmOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         trainingContainerConfig: CleanRoomsMLClientTypes.ContainerConfig? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
         self.createTime = createTime
         self.description = description
@@ -1964,8 +2146,7 @@ public struct ListConfiguredModelAlgorithmsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1996,8 +2177,7 @@ extension CleanRoomsMLClientTypes {
             description: Swift.String? = nil,
             name: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
             self.createTime = createTime
             self.description = description
@@ -2017,8 +2197,7 @@ public struct ListConfiguredModelAlgorithmsOutput: Swift.Sendable {
     public init(
         configuredModelAlgorithms: [CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithms = configuredModelAlgorithms
         self.nextToken = nextToken
     }
@@ -2093,8 +2272,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             unit: CleanRoomsMLClientTypes.TrainedModelExportsMaxSizeUnitType? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -2115,10 +2293,106 @@ extension CleanRoomsMLClientTypes {
         public init(
             filesToExport: [CleanRoomsMLClientTypes.TrainedModelExportFileType]? = nil,
             maxSize: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize? = nil
-        )
-        {
+        ) {
             self.filesToExport = filesToExport
             self.maxSize = maxSize
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// The configuration for defining custom patterns to be redacted from logs and error messages. This is for the CUSTOM config under entitiesToRedact. Both CustomEntityConfig and entitiesToRedact need to be present or not present.
+    public struct CustomEntityConfig: Swift.Sendable {
+        /// Defines data identifiers for the custom entity configuration. Provide this only if CUSTOM redaction is configured.
+        /// This member is required.
+        public var customDataIdentifiers: [Swift.String]?
+
+        public init(
+            customDataIdentifiers: [Swift.String]? = nil
+        ) {
+            self.customDataIdentifiers = customDataIdentifiers
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum EntityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case allPersonallyIdentifiableInformation
+        case custom
+        case numbers
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EntityType] {
+            return [
+                .allPersonallyIdentifiableInformation,
+                .custom,
+                .numbers
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .allPersonallyIdentifiableInformation: return "ALL_PERSONALLY_IDENTIFIABLE_INFORMATION"
+            case .custom: return "CUSTOM"
+            case .numbers: return "NUMBERS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// The configuration for log redaction.
+    public struct LogRedactionConfiguration: Swift.Sendable {
+        /// Specifies the configuration for custom entities in the context of log redaction.
+        public var customEntityConfig: CleanRoomsMLClientTypes.CustomEntityConfig?
+        /// Specifies the entities to be redacted from logs. Entities to redact are "ALL_PERSONALLY_IDENTIFIABLE_INFORMATION", "NUMBERS","CUSTOM". If CUSTOM is supplied or configured, custom patterns (customDataIdentifiers) should be provided, and the patterns will be redacted in logs or error messages.
+        /// This member is required.
+        public var entitiesToRedact: [CleanRoomsMLClientTypes.EntityType]?
+
+        public init(
+            customEntityConfig: CleanRoomsMLClientTypes.CustomEntityConfig? = nil,
+            entitiesToRedact: [CleanRoomsMLClientTypes.EntityType]? = nil
+        ) {
+            self.customEntityConfig = customEntityConfig
+            self.entitiesToRedact = entitiesToRedact
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum LogType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case errorSummary
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LogType] {
+            return [
+                .all,
+                .errorSummary
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .errorSummary: return "ERROR_SUMMARY"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2132,14 +2406,21 @@ extension CleanRoomsMLClientTypes {
         public var allowedAccountIds: [Swift.String]?
         /// A regular expression pattern that is used to parse the logs and return information that matches the pattern.
         public var filterPattern: Swift.String?
+        /// Specifies the log redaction configuration for this policy.
+        public var logRedactionConfiguration: CleanRoomsMLClientTypes.LogRedactionConfiguration?
+        /// Specifies the type of log this policy applies to. The currently supported policies are ALL or ERROR_SUMMARY.
+        public var logType: CleanRoomsMLClientTypes.LogType?
 
         public init(
             allowedAccountIds: [Swift.String]? = nil,
-            filterPattern: Swift.String? = nil
-        )
-        {
+            filterPattern: Swift.String? = nil,
+            logRedactionConfiguration: CleanRoomsMLClientTypes.LogRedactionConfiguration? = nil,
+            logType: CleanRoomsMLClientTypes.LogType? = .all
+        ) {
             self.allowedAccountIds = allowedAccountIds
             self.filterPattern = filterPattern
+            self.logRedactionConfiguration = logRedactionConfiguration
+            self.logType = logType
         }
     }
 }
@@ -2184,8 +2465,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             unit: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSizeUnitType? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -2204,8 +2484,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             containerLogs: [CleanRoomsMLClientTypes.LogsConfigurationPolicy]? = nil,
             maxOutputSize: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize? = nil
-        )
-        {
+        ) {
             self.containerLogs = containerLogs
             self.maxOutputSize = maxOutputSize
         }
@@ -2257,9 +2536,55 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             noiseLevel: CleanRoomsMLClientTypes.NoiseLevelType? = nil
-        )
-        {
+        ) {
             self.noiseLevel = noiseLevel
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum TrainedModelArtifactMaxSizeUnitType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case gb
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrainedModelArtifactMaxSizeUnitType] {
+            return [
+                .gb
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .gb: return "GB"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Specifies the maximum size limit for trained model artifacts. This configuration helps control storage costs and ensures that trained models don't exceed specified size constraints. The size limit applies to the total size of all artifacts produced by the training job.
+    public struct TrainedModelArtifactMaxSize: Swift.Sendable {
+        /// The unit of measurement for the maximum artifact size. Valid values include common storage units such as bytes, kilobytes, megabytes, gigabytes, and terabytes.
+        /// This member is required.
+        public var unit: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSizeUnitType?
+        /// The numerical value for the maximum artifact size limit. This value is interpreted according to the specified unit.
+        /// This member is required.
+        public var value: Swift.Double?
+
+        public init(
+            unit: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSizeUnitType? = nil,
+            value: Swift.Double? = nil
+        ) {
+            self.unit = unit
+            self.value = value
         }
     }
 }
@@ -2272,14 +2597,17 @@ extension CleanRoomsMLClientTypes {
         public var containerLogs: [CleanRoomsMLClientTypes.LogsConfigurationPolicy]?
         /// The container for the metrics of the trained model.
         public var containerMetrics: CleanRoomsMLClientTypes.MetricsConfigurationPolicy?
+        /// The maximum size limit for trained model artifacts as defined in the configuration policy. This setting helps enforce consistent size limits across trained models in the collaboration.
+        public var maxArtifactSize: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize?
 
         public init(
             containerLogs: [CleanRoomsMLClientTypes.LogsConfigurationPolicy]? = nil,
-            containerMetrics: CleanRoomsMLClientTypes.MetricsConfigurationPolicy? = nil
-        )
-        {
+            containerMetrics: CleanRoomsMLClientTypes.MetricsConfigurationPolicy? = nil,
+            maxArtifactSize: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize? = nil
+        ) {
             self.containerLogs = containerLogs
             self.containerMetrics = containerMetrics
+            self.maxArtifactSize = maxArtifactSize
         }
     }
 }
@@ -2299,8 +2627,7 @@ extension CleanRoomsMLClientTypes {
             trainedModelExports: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy? = nil,
             trainedModelInferenceJobs: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy? = nil,
             trainedModels: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy? = nil
-        )
-        {
+        ) {
             self.trainedModelExports = trainedModelExports
             self.trainedModelInferenceJobs = trainedModelInferenceJobs
             self.trainedModels = trainedModels
@@ -2318,8 +2645,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             policies: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies? = nil
-        )
-        {
+        ) {
             self.policies = policies
         }
     }
@@ -2363,8 +2689,7 @@ public struct CreateConfiguredModelAlgorithmAssociationInput: Swift.Sendable {
         name: Swift.String? = nil,
         privacyConfiguration: CleanRoomsMLClientTypes.PrivacyConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
         self.description = description
         self.membershipIdentifier = membershipIdentifier
@@ -2381,8 +2706,7 @@ public struct CreateConfiguredModelAlgorithmAssociationOutput: Swift.Sendable {
 
     public init(
         configuredModelAlgorithmAssociationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
     }
 }
@@ -2398,8 +2722,7 @@ public struct DeleteConfiguredModelAlgorithmAssociationInput: Swift.Sendable {
     public init(
         configuredModelAlgorithmAssociationArn: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.membershipIdentifier = membershipIdentifier
     }
@@ -2416,8 +2739,7 @@ public struct GetCollaborationConfiguredModelAlgorithmAssociationInput: Swift.Se
     public init(
         collaborationIdentifier: Swift.String? = nil,
         configuredModelAlgorithmAssociationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
     }
@@ -2464,8 +2786,7 @@ public struct GetCollaborationConfiguredModelAlgorithmAssociationOutput: Swift.S
         name: Swift.String? = nil,
         privacyConfiguration: CleanRoomsMLClientTypes.PrivacyConfiguration? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
@@ -2490,8 +2811,7 @@ public struct GetConfiguredModelAlgorithmAssociationInput: Swift.Sendable {
     public init(
         configuredModelAlgorithmAssociationArn: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.membershipIdentifier = membershipIdentifier
     }
@@ -2551,8 +2871,7 @@ public struct GetConfiguredModelAlgorithmAssociationOutput: Swift.Sendable {
         privacyConfiguration: CleanRoomsMLClientTypes.PrivacyConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
@@ -2579,8 +2898,7 @@ public struct ListConfiguredModelAlgorithmAssociationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         membershipIdentifier: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.membershipIdentifier = membershipIdentifier
         self.nextToken = nextToken
@@ -2624,8 +2942,7 @@ extension CleanRoomsMLClientTypes {
             membershipIdentifier: Swift.String? = nil,
             name: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
             self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
@@ -2648,8 +2965,7 @@ public struct ListConfiguredModelAlgorithmAssociationsOutput: Swift.Sendable {
     public init(
         configuredModelAlgorithmAssociations: [CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmAssociations = configuredModelAlgorithmAssociations
         self.nextToken = nextToken
     }
@@ -2668,8 +2984,7 @@ public struct ListCollaborationConfiguredModelAlgorithmAssociationsInput: Swift.
         collaborationIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2717,8 +3032,7 @@ extension CleanRoomsMLClientTypes {
             membershipIdentifier: Swift.String? = nil,
             name: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmArn = configuredModelAlgorithmArn
             self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
@@ -2742,8 +3056,7 @@ public struct ListCollaborationConfiguredModelAlgorithmAssociationsOutput: Swift
     public init(
         collaborationConfiguredModelAlgorithmAssociations: [CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationConfiguredModelAlgorithmAssociations = collaborationConfiguredModelAlgorithmAssociations
         self.nextToken = nextToken
     }
@@ -2762,11 +3075,29 @@ public struct ListCollaborationMLInputChannelsInput: Swift.Sendable {
         collaborationIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Specifies which member accounts are responsible for paying for compute and synthetic data generation costs in a Clean Rooms ML collaboration.
+    public struct PayerConfiguration: Swift.Sendable {
+        /// The account ID of the member that is responsible for paying compute costs.
+        public var computePayerAccountId: Swift.String?
+        /// The account ID of the member that is responsible for paying synthetic data generation costs.
+        public var syntheticDataPayerAccountId: Swift.String?
+
+        public init(
+            computePayerAccountId: Swift.String? = nil,
+            syntheticDataPayerAccountId: Swift.String? = nil
+        ) {
+            self.computePayerAccountId = computePayerAccountId
+            self.syntheticDataPayerAccountId = syntheticDataPayerAccountId
+        }
     }
 }
 
@@ -2844,6 +3175,8 @@ extension CleanRoomsMLClientTypes {
         /// The name of the ML input channel.
         /// This member is required.
         public var name: Swift.String?
+        /// The payer configuration for the ML input channel.
+        public var payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration?
         /// The status of the ML input channel.
         /// This member is required.
         public var status: CleanRoomsMLClientTypes.MLInputChannelStatus?
@@ -2860,10 +3193,10 @@ extension CleanRoomsMLClientTypes {
             membershipIdentifier: Swift.String? = nil,
             mlInputChannelArn: Swift.String? = nil,
             name: Swift.String? = nil,
+            payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration? = nil,
             status: CleanRoomsMLClientTypes.MLInputChannelStatus? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmAssociations = configuredModelAlgorithmAssociations
             self.createTime = createTime
@@ -2872,6 +3205,7 @@ extension CleanRoomsMLClientTypes {
             self.membershipIdentifier = membershipIdentifier
             self.mlInputChannelArn = mlInputChannelArn
             self.name = name
+            self.payerConfiguration = payerConfiguration
             self.status = status
             self.updateTime = updateTime
         }
@@ -2888,8 +3222,7 @@ public struct ListCollaborationMLInputChannelsOutput: Swift.Sendable {
     public init(
         collaborationMLInputChannelsList: [CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationMLInputChannelsList = collaborationMLInputChannelsList
         self.nextToken = nextToken
     }
@@ -2906,18 +3239,21 @@ public struct ListCollaborationTrainedModelExportJobsInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model that was used to create the export jobs that you are interested in.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to filter export jobs by. When specified, only export jobs for this specific version of the trained model are returned.
+    public var trainedModelVersionIdentifier: Swift.String?
 
     public init(
         collaborationIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        trainedModelVersionIdentifier: Swift.String? = nil
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.trainedModelArn = trainedModelArn
+        self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
     }
 }
 
@@ -2931,8 +3267,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             accountId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
         }
     }
@@ -2948,8 +3283,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             members: [CleanRoomsMLClientTypes.TrainedModelExportReceiverMember]? = nil
-        )
-        {
+        ) {
             self.members = members
         }
     }
@@ -3022,6 +3356,8 @@ extension CleanRoomsMLClientTypes {
         /// The Amazon Resource Name (ARN) of the trained model that is being exported.
         /// This member is required.
         public var trainedModelArn: Swift.String?
+        /// The version identifier of the trained model that was exported in this job.
+        public var trainedModelVersionIdentifier: Swift.String?
         /// The most recent time at which the trained model export job was updated.
         /// This member is required.
         public var updateTime: Foundation.Date?
@@ -3037,9 +3373,9 @@ extension CleanRoomsMLClientTypes {
             status: CleanRoomsMLClientTypes.TrainedModelExportJobStatus? = nil,
             statusDetails: CleanRoomsMLClientTypes.StatusDetails? = nil,
             trainedModelArn: Swift.String? = nil,
+            trainedModelVersionIdentifier: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.createTime = createTime
             self.creatorAccountId = creatorAccountId
@@ -3050,6 +3386,7 @@ extension CleanRoomsMLClientTypes {
             self.status = status
             self.statusDetails = statusDetails
             self.trainedModelArn = trainedModelArn
+            self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
             self.updateTime = updateTime
         }
     }
@@ -3065,8 +3402,7 @@ public struct ListCollaborationTrainedModelExportJobsOutput: Swift.Sendable {
     public init(
         collaborationTrainedModelExportJobs: [CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationTrainedModelExportJobs = collaborationTrainedModelExportJobs
         self.nextToken = nextToken
     }
@@ -3082,18 +3418,21 @@ public struct ListCollaborationTrainedModelInferenceJobsInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The Amazon Resource Name (ARN) of the trained model that was used to create the trained model inference jobs that you are interested in.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to filter inference jobs by. When specified, only inference jobs that used this specific version of the trained model are returned.
+    public var trainedModelVersionIdentifier: Swift.String?
 
     public init(
         collaborationIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        trainedModelVersionIdentifier: Swift.String? = nil
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.trainedModelArn = trainedModelArn
+        self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
     }
 }
 
@@ -3165,8 +3504,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             accountId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
         }
     }
@@ -3185,8 +3523,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             accept: Swift.String? = "application/json",
             members: [CleanRoomsMLClientTypes.InferenceReceiverMember]? = nil
-        )
-        {
+        ) {
             self.accept = accept
             self.members = members
         }
@@ -3268,6 +3605,8 @@ extension CleanRoomsMLClientTypes {
         public var metricsStatus: CleanRoomsMLClientTypes.MetricsStatus?
         /// Details about the metrics status for trained model inference job.
         public var metricsStatusDetails: Swift.String?
+        /// The account ID of the member that is responsible for paying for model inference costs.
+        public var mlModelInferencePayerAccountId: Swift.String?
         /// The name of the trained model inference job.
         /// This member is required.
         public var name: Swift.String?
@@ -3283,6 +3622,8 @@ extension CleanRoomsMLClientTypes {
         /// The Amazon Resource Name (ARN) of the trained model inference job.
         /// This member is required.
         public var trainedModelInferenceJobArn: Swift.String?
+        /// The version identifier of the trained model that was used for inference in this job.
+        public var trainedModelVersionIdentifier: Swift.String?
         /// The most recent time at which the trained model inference job was updated.
         /// This member is required.
         public var updateTime: Foundation.Date?
@@ -3298,14 +3639,15 @@ extension CleanRoomsMLClientTypes {
             membershipIdentifier: Swift.String? = nil,
             metricsStatus: CleanRoomsMLClientTypes.MetricsStatus? = nil,
             metricsStatusDetails: Swift.String? = nil,
+            mlModelInferencePayerAccountId: Swift.String? = nil,
             name: Swift.String? = nil,
             outputConfiguration: CleanRoomsMLClientTypes.InferenceOutputConfiguration? = nil,
             status: CleanRoomsMLClientTypes.TrainedModelInferenceJobStatus? = nil,
             trainedModelArn: Swift.String? = nil,
             trainedModelInferenceJobArn: Swift.String? = nil,
+            trainedModelVersionIdentifier: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
             self.createTime = createTime
@@ -3316,11 +3658,13 @@ extension CleanRoomsMLClientTypes {
             self.membershipIdentifier = membershipIdentifier
             self.metricsStatus = metricsStatus
             self.metricsStatusDetails = metricsStatusDetails
+            self.mlModelInferencePayerAccountId = mlModelInferencePayerAccountId
             self.name = name
             self.outputConfiguration = outputConfiguration
             self.status = status
             self.trainedModelArn = trainedModelArn
             self.trainedModelInferenceJobArn = trainedModelInferenceJobArn
+            self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
             self.updateTime = updateTime
         }
     }
@@ -3336,8 +3680,7 @@ public struct ListCollaborationTrainedModelInferenceJobsOutput: Swift.Sendable {
     public init(
         collaborationTrainedModelInferenceJobs: [CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationTrainedModelInferenceJobs = collaborationTrainedModelInferenceJobs
         self.nextToken = nextToken
     }
@@ -3356,11 +3699,35 @@ public struct ListCollaborationTrainedModelsInput: Swift.Sendable {
         collaborationIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Contains information about an incremental training data channel that was used to create a trained model. This structure provides details about the base model and channel configuration used during incremental training.
+    public struct IncrementalTrainingDataChannelOutput: Swift.Sendable {
+        /// The name of the incremental training data channel that was used.
+        /// This member is required.
+        public var channelName: Swift.String?
+        /// The name of the base trained model that was used for incremental training.
+        /// This member is required.
+        public var modelName: Swift.String?
+        /// The version identifier of the trained model that was used for incremental training.
+        public var versionIdentifier: Swift.String?
+
+        public init(
+            channelName: Swift.String? = nil,
+            modelName: Swift.String? = nil,
+            versionIdentifier: Swift.String? = nil
+        ) {
+            self.channelName = channelName
+            self.modelName = modelName
+            self.versionIdentifier = versionIdentifier
+        }
     }
 }
 
@@ -3438,9 +3805,13 @@ extension CleanRoomsMLClientTypes {
         public var creatorAccountId: Swift.String?
         /// The description of the trained model.
         public var description: Swift.String?
+        /// Information about the incremental training data channels used to create this version of the trained model.
+        public var incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]?
         /// The membership ID of the member that created the trained model.
         /// This member is required.
         public var membershipIdentifier: Swift.String?
+        /// The account ID of the member that is responsible for paying for model training costs.
+        public var mlModelTrainingPayerAccountId: Swift.String?
         /// The name of the trained model.
         /// This member is required.
         public var name: Swift.String?
@@ -3453,6 +3824,8 @@ extension CleanRoomsMLClientTypes {
         /// The most recent time at which the trained model was updated.
         /// This member is required.
         public var updateTime: Foundation.Date?
+        /// The version identifier of this trained model version.
+        public var versionIdentifier: Swift.String?
 
         public init(
             collaborationIdentifier: Swift.String? = nil,
@@ -3460,23 +3833,28 @@ extension CleanRoomsMLClientTypes {
             createTime: Foundation.Date? = nil,
             creatorAccountId: Swift.String? = nil,
             description: Swift.String? = nil,
+            incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]? = nil,
             membershipIdentifier: Swift.String? = nil,
+            mlModelTrainingPayerAccountId: Swift.String? = nil,
             name: Swift.String? = nil,
             status: CleanRoomsMLClientTypes.TrainedModelStatus? = nil,
             trainedModelArn: Swift.String? = nil,
-            updateTime: Foundation.Date? = nil
-        )
-        {
+            updateTime: Foundation.Date? = nil,
+            versionIdentifier: Swift.String? = nil
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
             self.createTime = createTime
             self.creatorAccountId = creatorAccountId
             self.description = description
+            self.incrementalTrainingDataChannels = incrementalTrainingDataChannels
             self.membershipIdentifier = membershipIdentifier
+            self.mlModelTrainingPayerAccountId = mlModelTrainingPayerAccountId
             self.name = name
             self.status = status
             self.trainedModelArn = trainedModelArn
             self.updateTime = updateTime
+            self.versionIdentifier = versionIdentifier
         }
     }
 }
@@ -3491,8 +3869,7 @@ public struct ListCollaborationTrainedModelsOutput: Swift.Sendable {
     public init(
         collaborationTrainedModels: [CleanRoomsMLClientTypes.CollaborationTrainedModelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationTrainedModels = collaborationTrainedModels
         self.nextToken = nextToken
     }
@@ -3505,8 +3882,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3518,8 +3894,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3531,8 +3906,7 @@ public struct DeleteMLConfigurationInput: Swift.Sendable {
 
     public init(
         membershipIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.membershipIdentifier = membershipIdentifier
     }
 }
@@ -3544,8 +3918,7 @@ public struct GetMLConfigurationInput: Swift.Sendable {
 
     public init(
         membershipIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.membershipIdentifier = membershipIdentifier
     }
 }
@@ -3560,8 +3933,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             s3Destination: CleanRoomsMLClientTypes.S3ConfigMap? = nil
-        )
-        {
+        ) {
             self.s3Destination = s3Destination
         }
     }
@@ -3580,8 +3952,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             destination: CleanRoomsMLClientTypes.Destination? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.roleArn = roleArn
         }
@@ -3607,8 +3978,7 @@ public struct GetMLConfigurationOutput: Swift.Sendable {
         defaultOutputLocation: CleanRoomsMLClientTypes.MLOutputConfiguration? = nil,
         membershipIdentifier: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.defaultOutputLocation = defaultOutputLocation
         self.membershipIdentifier = membershipIdentifier
@@ -3627,8 +3997,7 @@ public struct PutMLConfigurationInput: Swift.Sendable {
     public init(
         defaultOutputLocation: CleanRoomsMLClientTypes.MLOutputConfiguration? = nil,
         membershipIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultOutputLocation = defaultOutputLocation
         self.membershipIdentifier = membershipIdentifier
     }
@@ -3636,15 +4005,16 @@ public struct PutMLConfigurationInput: Swift.Sendable {
 
 extension CleanRoomsMLClientTypes {
 
-    public enum WorkerComputeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case cr1x
-        case cr4x
+    /// File format of the returned data.
+    public enum ResultFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case csv
+        case parquet
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [WorkerComputeType] {
+        public static var allCases: [ResultFormat] {
             return [
-                .cr1x,
-                .cr4x
+                .csv,
+                .parquet
             ]
         }
 
@@ -3655,41 +4025,11 @@ extension CleanRoomsMLClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .cr1x: return "CR.1X"
-            case .cr4x: return "CR.4X"
+            case .csv: return "CSV"
+            case .parquet: return "PARQUET"
             case let .sdkUnknown(s): return s
             }
         }
-    }
-}
-
-extension CleanRoomsMLClientTypes {
-
-    /// Configuration information about the compute workers that perform the transform job.
-    public struct WorkerComputeConfiguration: Swift.Sendable {
-        /// The number of compute workers that are used.
-        public var number: Swift.Int?
-        /// The instance type of the compute workers that are used.
-        public var type: CleanRoomsMLClientTypes.WorkerComputeType?
-
-        public init(
-            number: Swift.Int? = 16,
-            type: CleanRoomsMLClientTypes.WorkerComputeType? = .cr1x
-        )
-        {
-            self.number = number
-            self.type = type
-        }
-    }
-}
-
-extension CleanRoomsMLClientTypes {
-
-    /// Provides configuration information for the instances that will perform the compute work.
-    public enum ComputeConfiguration: Swift.Sendable {
-        /// The worker instances that will perform the compute work.
-        case worker(CleanRoomsMLClientTypes.WorkerComputeConfiguration)
-        case sdkUnknown(Swift.String)
     }
 }
 
@@ -3699,16 +4039,19 @@ extension CleanRoomsMLClientTypes {
     public struct ProtectedQueryInputParameters: Swift.Sendable {
         /// Provides configuration information for the workers that will perform the protected query.
         public var computeConfiguration: CleanRoomsMLClientTypes.ComputeConfiguration?
+        /// The format in which the query results should be returned. If not specified, defaults to CSV.
+        public var resultFormat: CleanRoomsMLClientTypes.ResultFormat?
         /// The parameters for the SQL type Protected Query.
         /// This member is required.
         public var sqlParameters: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters?
 
         public init(
             computeConfiguration: CleanRoomsMLClientTypes.ComputeConfiguration? = nil,
+            resultFormat: CleanRoomsMLClientTypes.ResultFormat? = .csv,
             sqlParameters: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters? = nil
-        )
-        {
+        ) {
             self.computeConfiguration = computeConfiguration
+            self.resultFormat = resultFormat
             self.sqlParameters = sqlParameters
         }
     }
@@ -3716,7 +4059,7 @@ extension CleanRoomsMLClientTypes {
 
 extension CleanRoomsMLClientTypes.ProtectedQueryInputParameters: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ProtectedQueryInputParameters(computeConfiguration: \(Swift.String(describing: computeConfiguration)), sqlParameters: \"CONTENT_REDACTED\")"}
+        "ProtectedQueryInputParameters(computeConfiguration: \(Swift.String(describing: computeConfiguration)), resultFormat: \(Swift.String(describing: resultFormat)), sqlParameters: \"CONTENT_REDACTED\")"}
 }
 
 extension CleanRoomsMLClientTypes {
@@ -3736,15 +4079,14 @@ extension CleanRoomsMLClientTypes {
         /// The data source that is used to create the ML input channel.
         /// This member is required.
         public var dataSource: CleanRoomsMLClientTypes.InputChannelDataSource?
-        /// The ARN of the IAM role that Clean Rooms ML can assume to read the data referred to in the dataSource field the input channel. Passing a role across AWS accounts is not allowed. If you pass a role that isn't in your account, you get an AccessDeniedException error.
+        /// The Amazon Resource Name (ARN) of the role used to run the query specified in the dataSource field of the input channel. Passing a role across AWS accounts is not allowed. If you pass a role that isn't in your account, you get an AccessDeniedException error.
         /// This member is required.
         public var roleArn: Swift.String?
 
         public init(
             dataSource: CleanRoomsMLClientTypes.InputChannelDataSource? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.roleArn = roleArn
         }
@@ -3768,6 +4110,8 @@ public struct CreateMLInputChannelInput: Swift.Sendable {
     /// The name of the ML input channel.
     /// This member is required.
     public var name: Swift.String?
+    /// The payer configuration for the ML input channel. Determines which member account pays for compute and synthetic data costs.
+    public var payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration?
     /// The number of days that the data in the ML input channel is retained.
     /// This member is required.
     public var retentionInDays: Swift.Int?
@@ -3795,16 +4139,17 @@ public struct CreateMLInputChannelInput: Swift.Sendable {
         kmsKeyArn: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil,
         name: Swift.String? = nil,
+        payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration? = nil,
         retentionInDays: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmAssociations = configuredModelAlgorithmAssociations
         self.description = description
         self.inputChannel = inputChannel
         self.kmsKeyArn = kmsKeyArn
         self.membershipIdentifier = membershipIdentifier
         self.name = name
+        self.payerConfiguration = payerConfiguration
         self.retentionInDays = retentionInDays
         self.tags = tags
     }
@@ -3817,8 +4162,7 @@ public struct CreateMLInputChannelOutput: Swift.Sendable {
 
     public init(
         mlInputChannelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.mlInputChannelArn = mlInputChannelArn
     }
 }
@@ -3834,8 +4178,7 @@ public struct DeleteMLInputChannelDataInput: Swift.Sendable {
     public init(
         membershipIdentifier: Swift.String? = nil,
         mlInputChannelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.mlInputChannelArn = mlInputChannelArn
     }
@@ -3852,10 +4195,214 @@ public struct GetCollaborationMLInputChannelInput: Swift.Sendable {
     public init(
         collaborationIdentifier: Swift.String? = nil,
         mlInputChannelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.mlInputChannelArn = mlInputChannelArn
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// The privacy budget information that controls access to Clean Rooms ML input channels.
+    public enum PrivacyBudgets: Swift.Sendable {
+        /// A list of access budgets that apply to resources associated with this Clean Rooms ML input channel.
+        case accessbudgets([CleanRoomsMLClientTypes.AccessBudget])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum MembershipInferenceAttackVersion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case distanceToClosestRecordV1
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MembershipInferenceAttackVersion] {
+            return [
+                .distanceToClosestRecordV1
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .distanceToClosestRecordV1: return "DISTANCE_TO_CLOSEST_RECORD_V1"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// A score that measures the vulnerability of synthetic data to membership inference attacks and provides both the numerical score and the version of the attack methodology used for evaluation.
+    public struct MembershipInferenceAttackScore: Swift.Sendable {
+        /// The version of the membership inference attack, which consists of the attack type and its version number, used to generate this privacy score.
+        /// This member is required.
+        public var attackVersion: CleanRoomsMLClientTypes.MembershipInferenceAttackVersion?
+        /// The numerical score representing the vulnerability to membership inference attacks.
+        /// This member is required.
+        public var score: Swift.Double?
+
+        public init(
+            attackVersion: CleanRoomsMLClientTypes.MembershipInferenceAttackVersion? = nil,
+            score: Swift.Double? = nil
+        ) {
+            self.attackVersion = attackVersion
+            self.score = score
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Privacy evaluation scores that measure the privacy characteristics of the generated synthetic data, including assessments of potential privacy risks such as membership inference attacks.
+    public struct DataPrivacyScores: Swift.Sendable {
+        /// Scores that evaluate the vulnerability of the synthetic data to membership inference attacks, which attempt to determine whether a specific individual was a member of the original dataset.
+        /// This member is required.
+        public var membershipInferenceAttackScores: [CleanRoomsMLClientTypes.MembershipInferenceAttackScore]?
+
+        public init(
+            membershipInferenceAttackScores: [CleanRoomsMLClientTypes.MembershipInferenceAttackScore]? = nil
+        ) {
+            self.membershipInferenceAttackScores = membershipInferenceAttackScores
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Comprehensive evaluation metrics for synthetic data that assess both the utility of the generated data for machine learning tasks and its privacy preservation characteristics.
+    public struct SyntheticDataEvaluationScores: Swift.Sendable {
+        /// Privacy-specific evaluation scores that measure how well the synthetic data protects individual privacy, including assessments of potential privacy risks such as membership inference attacks.
+        /// This member is required.
+        public var dataPrivacyScores: CleanRoomsMLClientTypes.DataPrivacyScores?
+
+        public init(
+            dataPrivacyScores: CleanRoomsMLClientTypes.DataPrivacyScores? = nil
+        ) {
+            self.dataPrivacyScores = dataPrivacyScores
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum SyntheticDataColumnType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case categorical
+        case numerical
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SyntheticDataColumnType] {
+            return [
+                .categorical,
+                .numerical
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .categorical: return "CATEGORICAL"
+            case .numerical: return "NUMERICAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Properties that define how a specific data column should be handled during synthetic data generation, including its name, type, and role in predictive modeling.
+    public struct SyntheticDataColumnProperties: Swift.Sendable {
+        /// The name of the data column as it appears in the dataset.
+        /// This member is required.
+        public var columnName: Swift.String?
+        /// The data type of the column, which determines how the synthetic data generation algorithm processes and synthesizes values for this column.
+        /// This member is required.
+        public var columnType: CleanRoomsMLClientTypes.SyntheticDataColumnType?
+        /// Indicates if this column contains predictive values that should be treated as target variables in machine learning models. This affects how the synthetic data generation preserves statistical relationships.
+        /// This member is required.
+        public var isPredictiveValue: Swift.Bool?
+
+        public init(
+            columnName: Swift.String? = nil,
+            columnType: CleanRoomsMLClientTypes.SyntheticDataColumnType? = nil,
+            isPredictiveValue: Swift.Bool? = nil
+        ) {
+            self.columnName = columnName
+            self.columnType = columnType
+            self.isPredictiveValue = isPredictiveValue
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Contains classification information for data columns, including mappings that specify how columns should be handled during synthetic data generation and privacy analysis.
+    public struct ColumnClassificationDetails: Swift.Sendable {
+        /// A mapping that defines the classification of data columns for synthetic data generation and specifies how each column should be handled during the privacy-preserving data synthesis process.
+        /// This member is required.
+        public var columnMapping: [CleanRoomsMLClientTypes.SyntheticDataColumnProperties]?
+
+        public init(
+            columnMapping: [CleanRoomsMLClientTypes.SyntheticDataColumnProperties]? = nil
+        ) {
+            self.columnMapping = columnMapping
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Parameters that control the generation of synthetic data for custom model training, including privacy settings and column classification details.
+    public struct MLSyntheticDataParameters: Swift.Sendable {
+        /// Classification details for data columns that specify how each column should be treated during synthetic data generation.
+        public var columnClassification: CleanRoomsMLClientTypes.ColumnClassificationDetails?
+        /// The epsilon value for differential privacy, which controls the privacy-utility tradeoff in synthetic data generation. Lower values provide stronger privacy guarantees but may reduce data utility.
+        /// This member is required.
+        public var epsilon: Swift.Double?
+        /// The maximum acceptable score for membership inference attack vulnerability. Synthetic data generation fails if the score for the resulting data exceeds this threshold.
+        /// This member is required.
+        public var maxMembershipInferenceAttackScore: Swift.Double?
+
+        public init(
+            columnClassification: CleanRoomsMLClientTypes.ColumnClassificationDetails? = nil,
+            epsilon: Swift.Double? = nil,
+            maxMembershipInferenceAttackScore: Swift.Double? = nil
+        ) {
+            self.columnClassification = columnClassification
+            self.epsilon = epsilon
+            self.maxMembershipInferenceAttackScore = maxMembershipInferenceAttackScore
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Configuration settings for synthetic data generation, including the parameters that control data synthesis and the evaluation scores that measure the quality and privacy characteristics of the generated synthetic data.
+    public struct SyntheticDataConfiguration: Swift.Sendable {
+        /// Evaluation scores that assess the quality and privacy characteristics of the generated synthetic data, providing metrics on data utility and privacy preservation.
+        public var syntheticDataEvaluationScores: CleanRoomsMLClientTypes.SyntheticDataEvaluationScores?
+        /// The parameters that control how synthetic data is generated, including privacy settings, column classifications, and other configuration options that affect the data synthesis process.
+        /// This member is required.
+        public var syntheticDataParameters: CleanRoomsMLClientTypes.MLSyntheticDataParameters?
+
+        public init(
+            syntheticDataEvaluationScores: CleanRoomsMLClientTypes.SyntheticDataEvaluationScores? = nil,
+            syntheticDataParameters: CleanRoomsMLClientTypes.MLSyntheticDataParameters? = nil
+        ) {
+            self.syntheticDataEvaluationScores = syntheticDataEvaluationScores
+            self.syntheticDataParameters = syntheticDataParameters
+        }
     }
 }
 
@@ -3885,6 +4432,10 @@ public struct GetCollaborationMLInputChannelOutput: Swift.Sendable {
     public var name: Swift.String?
     /// The number of records in the ML input channel.
     public var numberOfRecords: Swift.Int?
+    /// The payer configuration for the ML input channel.
+    public var payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration?
+    /// Returns the privacy budgets that control access to this Clean Rooms ML input channel. Use these budgets to monitor and limit resource consumption over specified time periods.
+    public var privacyBudgets: CleanRoomsMLClientTypes.PrivacyBudgets?
     /// The number of days to retain the data for the ML input channel.
     /// This member is required.
     public var retentionInDays: Swift.Int?
@@ -3893,6 +4444,8 @@ public struct GetCollaborationMLInputChannelOutput: Swift.Sendable {
     public var status: CleanRoomsMLClientTypes.MLInputChannelStatus?
     /// Details about the status of a resource.
     public var statusDetails: CleanRoomsMLClientTypes.StatusDetails?
+    /// The synthetic data configuration for this ML input channel, including parameters for generating privacy-preserving synthetic data and evaluation scores for measuring the privacy of the generated data.
+    public var syntheticDataConfiguration: CleanRoomsMLClientTypes.SyntheticDataConfiguration?
     /// The most recent time at which the ML input channel was updated.
     /// This member is required.
     public var updateTime: Foundation.Date?
@@ -3907,12 +4460,14 @@ public struct GetCollaborationMLInputChannelOutput: Swift.Sendable {
         mlInputChannelArn: Swift.String? = nil,
         name: Swift.String? = nil,
         numberOfRecords: Swift.Int? = nil,
+        payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration? = nil,
+        privacyBudgets: CleanRoomsMLClientTypes.PrivacyBudgets? = nil,
         retentionInDays: Swift.Int? = nil,
         status: CleanRoomsMLClientTypes.MLInputChannelStatus? = nil,
         statusDetails: CleanRoomsMLClientTypes.StatusDetails? = nil,
+        syntheticDataConfiguration: CleanRoomsMLClientTypes.SyntheticDataConfiguration? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmAssociations = configuredModelAlgorithmAssociations
         self.createTime = createTime
@@ -3922,9 +4477,12 @@ public struct GetCollaborationMLInputChannelOutput: Swift.Sendable {
         self.mlInputChannelArn = mlInputChannelArn
         self.name = name
         self.numberOfRecords = numberOfRecords
+        self.payerConfiguration = payerConfiguration
+        self.privacyBudgets = privacyBudgets
         self.retentionInDays = retentionInDays
         self.status = status
         self.statusDetails = statusDetails
+        self.syntheticDataConfiguration = syntheticDataConfiguration
         self.updateTime = updateTime
     }
 }
@@ -3940,8 +4498,7 @@ public struct GetMLInputChannelInput: Swift.Sendable {
     public init(
         membershipIdentifier: Swift.String? = nil,
         mlInputChannelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.mlInputChannelArn = mlInputChannelArn
     }
@@ -3977,6 +4534,10 @@ public struct GetMLInputChannelOutput: Swift.Sendable {
     public var numberOfFiles: Swift.Double?
     /// The number of records in the ML input channel.
     public var numberOfRecords: Swift.Int?
+    /// The payer configuration for the ML input channel.
+    public var payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration?
+    /// Returns the privacy budgets that control access to this Clean Rooms ML input channel. Use these budgets to monitor and limit resource consumption over specified time periods.
+    public var privacyBudgets: CleanRoomsMLClientTypes.PrivacyBudgets?
     /// The ID of the protected query that was used to create the ML input channel.
     public var protectedQueryIdentifier: Swift.String?
     /// The number of days to keep the data in the ML input channel.
@@ -3989,6 +4550,8 @@ public struct GetMLInputChannelOutput: Swift.Sendable {
     public var status: CleanRoomsMLClientTypes.MLInputChannelStatus?
     /// Details about the status of a resource.
     public var statusDetails: CleanRoomsMLClientTypes.StatusDetails?
+    /// The synthetic data configuration for this ML input channel, including parameters for generating privacy-preserving synthetic data and evaluation scores for measuring the privacy of the generated data.
+    public var syntheticDataConfiguration: CleanRoomsMLClientTypes.SyntheticDataConfiguration?
     /// The optional metadata that you applied to the resource to help you categorize and organize them. Each tag consists of a key and an optional value, both of which you define. The following basic restrictions apply to tags:
     ///
     /// * Maximum number of tags per resource - 50.
@@ -4021,15 +4584,17 @@ public struct GetMLInputChannelOutput: Swift.Sendable {
         name: Swift.String? = nil,
         numberOfFiles: Swift.Double? = nil,
         numberOfRecords: Swift.Int? = nil,
+        payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration? = nil,
+        privacyBudgets: CleanRoomsMLClientTypes.PrivacyBudgets? = nil,
         protectedQueryIdentifier: Swift.String? = nil,
         retentionInDays: Swift.Int? = nil,
         sizeInGb: Swift.Double? = nil,
         status: CleanRoomsMLClientTypes.MLInputChannelStatus? = nil,
         statusDetails: CleanRoomsMLClientTypes.StatusDetails? = nil,
+        syntheticDataConfiguration: CleanRoomsMLClientTypes.SyntheticDataConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmAssociations = configuredModelAlgorithmAssociations
         self.createTime = createTime
@@ -4041,11 +4606,14 @@ public struct GetMLInputChannelOutput: Swift.Sendable {
         self.name = name
         self.numberOfFiles = numberOfFiles
         self.numberOfRecords = numberOfRecords
+        self.payerConfiguration = payerConfiguration
+        self.privacyBudgets = privacyBudgets
         self.protectedQueryIdentifier = protectedQueryIdentifier
         self.retentionInDays = retentionInDays
         self.sizeInGb = sizeInGb
         self.status = status
         self.statusDetails = statusDetails
+        self.syntheticDataConfiguration = syntheticDataConfiguration
         self.tags = tags
         self.updateTime = updateTime
     }
@@ -4064,8 +4632,7 @@ public struct ListMLInputChannelsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         membershipIdentifier: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.membershipIdentifier = membershipIdentifier
         self.nextToken = nextToken
@@ -4096,6 +4663,8 @@ extension CleanRoomsMLClientTypes {
         /// The name of the ML input channel.
         /// This member is required.
         public var name: Swift.String?
+        /// The payer configuration for the ML input channel.
+        public var payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration?
         /// The ID of the protected query that was used to create the ML input channel.
         public var protectedQueryIdentifier: Swift.String?
         /// The status of the ML input channel.
@@ -4113,11 +4682,11 @@ extension CleanRoomsMLClientTypes {
             membershipIdentifier: Swift.String? = nil,
             mlInputChannelArn: Swift.String? = nil,
             name: Swift.String? = nil,
+            payerConfiguration: CleanRoomsMLClientTypes.PayerConfiguration? = nil,
             protectedQueryIdentifier: Swift.String? = nil,
             status: CleanRoomsMLClientTypes.MLInputChannelStatus? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmAssociations = configuredModelAlgorithmAssociations
             self.createTime = createTime
@@ -4125,6 +4694,7 @@ extension CleanRoomsMLClientTypes {
             self.membershipIdentifier = membershipIdentifier
             self.mlInputChannelArn = mlInputChannelArn
             self.name = name
+            self.payerConfiguration = payerConfiguration
             self.protectedQueryIdentifier = protectedQueryIdentifier
             self.status = status
             self.updateTime = updateTime
@@ -4142,8 +4712,7 @@ public struct ListMLInputChannelsOutput: Swift.Sendable {
     public init(
         mlInputChannelsList: [CleanRoomsMLClientTypes.MLInputChannelSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.mlInputChannelsList = mlInputChannelsList
         self.nextToken = nextToken
     }
@@ -4174,8 +4743,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4193,14 +4761,70 @@ public struct CancelTrainedModelInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model job that you want to cancel.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to cancel. This parameter allows you to specify which version of the trained model you want to cancel when multiple versions exist. If versionIdentifier is not specified, the base model will be cancelled.
+    public var versionIdentifier: Swift.String?
 
     public init(
         membershipIdentifier: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.trainedModelArn = trainedModelArn
+        self.versionIdentifier = versionIdentifier
+    }
+}
+
+/// An internal service error occurred. Retry your request. If the problem persists, contact AWS Support.
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InternalServiceException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum S3DataDistributionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fullyReplicated
+        case shardedByS3Key
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [S3DataDistributionType] {
+            return [
+                .fullyReplicated,
+                .shardedByS3Key
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fullyReplicated: return "FullyReplicated"
+            case .shardedByS3Key: return "ShardedByS3Key"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -4214,14 +4838,46 @@ extension CleanRoomsMLClientTypes {
         /// The Amazon Resource Name (ARN) of the ML input channel for this model training data channel.
         /// This member is required.
         public var mlInputChannelArn: Swift.String?
+        /// Specifies how the training data stored in Amazon S3 should be distributed to training instances. This parameter controls the data distribution strategy for the training job:
+        ///
+        /// * FullyReplicated - The entire dataset is replicated on each training instance. This is suitable for smaller datasets and algorithms that require access to the complete dataset.
+        ///
+        /// * ShardedByS3Key - The dataset is distributed across training instances based on Amazon S3 key names. This is suitable for larger datasets and distributed training scenarios where each instance processes a subset of the data.
+        public var s3DataDistributionType: CleanRoomsMLClientTypes.S3DataDistributionType?
 
         public init(
             channelName: Swift.String? = nil,
-            mlInputChannelArn: Swift.String? = nil
-        )
-        {
+            mlInputChannelArn: Swift.String? = nil,
+            s3DataDistributionType: CleanRoomsMLClientTypes.S3DataDistributionType? = .fullyReplicated
+        ) {
             self.channelName = channelName
             self.mlInputChannelArn = mlInputChannelArn
+            self.s3DataDistributionType = s3DataDistributionType
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    /// Defines an incremental training data channel that references a previously trained model. Incremental training allows you to update an existing trained model with new data, building upon the knowledge from a base model rather than training from scratch. This can significantly reduce training time and computational costs while improving model performance with additional data.
+    public struct IncrementalTrainingDataChannel: Swift.Sendable {
+        /// The name of the incremental training data channel. This name is used to identify the channel during the training process and must be unique within the training job.
+        /// This member is required.
+        public var channelName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the base trained model to use for incremental training. This model serves as the starting point for the incremental training process.
+        /// This member is required.
+        public var trainedModelArn: Swift.String?
+        /// The version identifier of the base trained model to use for incremental training. If not specified, the latest version of the trained model is used.
+        public var versionIdentifier: Swift.String?
+
+        public init(
+            channelName: Swift.String? = nil,
+            trainedModelArn: Swift.String? = nil,
+            versionIdentifier: Swift.String? = nil
+        ) {
+            self.channelName = channelName
+            self.trainedModelArn = trainedModelArn
+            self.versionIdentifier = versionIdentifier
         }
     }
 }
@@ -4251,6 +4907,15 @@ extension CleanRoomsMLClientTypes {
         case mlC6i4xlarge
         case mlC6i8xlarge
         case mlC6iXlarge
+        case mlC7i12xlarge
+        case mlC7i16xlarge
+        case mlC7i24xlarge
+        case mlC7i2xlarge
+        case mlC7i48xlarge
+        case mlC7i4xlarge
+        case mlC7i8xlarge
+        case mlC7iLarge
+        case mlC7iXlarge
         case mlG4dn12xlarge
         case mlG4dn16xlarge
         case mlG4dn2xlarge
@@ -4265,6 +4930,22 @@ extension CleanRoomsMLClientTypes {
         case mlG54xlarge
         case mlG58xlarge
         case mlG5Xlarge
+        case mlG6e12xlarge
+        case mlG6e16xlarge
+        case mlG6e24xlarge
+        case mlG6e2xlarge
+        case mlG6e48xlarge
+        case mlG6e4xlarge
+        case mlG6e8xlarge
+        case mlG6eXlarge
+        case mlG612xlarge
+        case mlG616xlarge
+        case mlG624xlarge
+        case mlG62xlarge
+        case mlG648xlarge
+        case mlG64xlarge
+        case mlG68xlarge
+        case mlG6Xlarge
         case mlM410xlarge
         case mlM416xlarge
         case mlM42xlarge
@@ -4285,6 +4966,15 @@ extension CleanRoomsMLClientTypes {
         case mlM6i8xlarge
         case mlM6iLarge
         case mlM6iXlarge
+        case mlM7i12xlarge
+        case mlM7i16xlarge
+        case mlM7i24xlarge
+        case mlM7i2xlarge
+        case mlM7i48xlarge
+        case mlM7i4xlarge
+        case mlM7i8xlarge
+        case mlM7iLarge
+        case mlM7iXlarge
         case mlP216xlarge
         case mlP28xlarge
         case mlP2Xlarge
@@ -4294,6 +4984,7 @@ extension CleanRoomsMLClientTypes {
         case mlP38xlarge
         case mlP4de24xlarge
         case mlP4d24xlarge
+        case mlP5en48xlarge
         case mlP548xlarge
         case mlR5d12xlarge
         case mlR5d16xlarge
@@ -4311,6 +5002,15 @@ extension CleanRoomsMLClientTypes {
         case mlR58xlarge
         case mlR5Large
         case mlR5Xlarge
+        case mlR7i12xlarge
+        case mlR7i16xlarge
+        case mlR7i24xlarge
+        case mlR7i2xlarge
+        case mlR7i48xlarge
+        case mlR7i4xlarge
+        case mlR7i8xlarge
+        case mlR7iLarge
+        case mlR7iXlarge
         case mlT32xlarge
         case mlT3Large
         case mlT3Medium
@@ -4344,6 +5044,15 @@ extension CleanRoomsMLClientTypes {
                 .mlC6i4xlarge,
                 .mlC6i8xlarge,
                 .mlC6iXlarge,
+                .mlC7i12xlarge,
+                .mlC7i16xlarge,
+                .mlC7i24xlarge,
+                .mlC7i2xlarge,
+                .mlC7i48xlarge,
+                .mlC7i4xlarge,
+                .mlC7i8xlarge,
+                .mlC7iLarge,
+                .mlC7iXlarge,
                 .mlG4dn12xlarge,
                 .mlG4dn16xlarge,
                 .mlG4dn2xlarge,
@@ -4358,6 +5067,22 @@ extension CleanRoomsMLClientTypes {
                 .mlG54xlarge,
                 .mlG58xlarge,
                 .mlG5Xlarge,
+                .mlG6e12xlarge,
+                .mlG6e16xlarge,
+                .mlG6e24xlarge,
+                .mlG6e2xlarge,
+                .mlG6e48xlarge,
+                .mlG6e4xlarge,
+                .mlG6e8xlarge,
+                .mlG6eXlarge,
+                .mlG612xlarge,
+                .mlG616xlarge,
+                .mlG624xlarge,
+                .mlG62xlarge,
+                .mlG648xlarge,
+                .mlG64xlarge,
+                .mlG68xlarge,
+                .mlG6Xlarge,
                 .mlM410xlarge,
                 .mlM416xlarge,
                 .mlM42xlarge,
@@ -4378,6 +5103,15 @@ extension CleanRoomsMLClientTypes {
                 .mlM6i8xlarge,
                 .mlM6iLarge,
                 .mlM6iXlarge,
+                .mlM7i12xlarge,
+                .mlM7i16xlarge,
+                .mlM7i24xlarge,
+                .mlM7i2xlarge,
+                .mlM7i48xlarge,
+                .mlM7i4xlarge,
+                .mlM7i8xlarge,
+                .mlM7iLarge,
+                .mlM7iXlarge,
                 .mlP216xlarge,
                 .mlP28xlarge,
                 .mlP2Xlarge,
@@ -4387,6 +5121,7 @@ extension CleanRoomsMLClientTypes {
                 .mlP38xlarge,
                 .mlP4de24xlarge,
                 .mlP4d24xlarge,
+                .mlP5en48xlarge,
                 .mlP548xlarge,
                 .mlR5d12xlarge,
                 .mlR5d16xlarge,
@@ -4404,6 +5139,15 @@ extension CleanRoomsMLClientTypes {
                 .mlR58xlarge,
                 .mlR5Large,
                 .mlR5Xlarge,
+                .mlR7i12xlarge,
+                .mlR7i16xlarge,
+                .mlR7i24xlarge,
+                .mlR7i2xlarge,
+                .mlR7i48xlarge,
+                .mlR7i4xlarge,
+                .mlR7i8xlarge,
+                .mlR7iLarge,
+                .mlR7iXlarge,
                 .mlT32xlarge,
                 .mlT3Large,
                 .mlT3Medium,
@@ -4443,6 +5187,15 @@ extension CleanRoomsMLClientTypes {
             case .mlC6i4xlarge: return "ml.c6i.4xlarge"
             case .mlC6i8xlarge: return "ml.c6i.8xlarge"
             case .mlC6iXlarge: return "ml.c6i.xlarge"
+            case .mlC7i12xlarge: return "ml.c7i.12xlarge"
+            case .mlC7i16xlarge: return "ml.c7i.16xlarge"
+            case .mlC7i24xlarge: return "ml.c7i.24xlarge"
+            case .mlC7i2xlarge: return "ml.c7i.2xlarge"
+            case .mlC7i48xlarge: return "ml.c7i.48xlarge"
+            case .mlC7i4xlarge: return "ml.c7i.4xlarge"
+            case .mlC7i8xlarge: return "ml.c7i.8xlarge"
+            case .mlC7iLarge: return "ml.c7i.large"
+            case .mlC7iXlarge: return "ml.c7i.xlarge"
             case .mlG4dn12xlarge: return "ml.g4dn.12xlarge"
             case .mlG4dn16xlarge: return "ml.g4dn.16xlarge"
             case .mlG4dn2xlarge: return "ml.g4dn.2xlarge"
@@ -4457,6 +5210,22 @@ extension CleanRoomsMLClientTypes {
             case .mlG54xlarge: return "ml.g5.4xlarge"
             case .mlG58xlarge: return "ml.g5.8xlarge"
             case .mlG5Xlarge: return "ml.g5.xlarge"
+            case .mlG6e12xlarge: return "ml.g6e.12xlarge"
+            case .mlG6e16xlarge: return "ml.g6e.16xlarge"
+            case .mlG6e24xlarge: return "ml.g6e.24xlarge"
+            case .mlG6e2xlarge: return "ml.g6e.2xlarge"
+            case .mlG6e48xlarge: return "ml.g6e.48xlarge"
+            case .mlG6e4xlarge: return "ml.g6e.4xlarge"
+            case .mlG6e8xlarge: return "ml.g6e.8xlarge"
+            case .mlG6eXlarge: return "ml.g6e.xlarge"
+            case .mlG612xlarge: return "ml.g6.12xlarge"
+            case .mlG616xlarge: return "ml.g6.16xlarge"
+            case .mlG624xlarge: return "ml.g6.24xlarge"
+            case .mlG62xlarge: return "ml.g6.2xlarge"
+            case .mlG648xlarge: return "ml.g6.48xlarge"
+            case .mlG64xlarge: return "ml.g6.4xlarge"
+            case .mlG68xlarge: return "ml.g6.8xlarge"
+            case .mlG6Xlarge: return "ml.g6.xlarge"
             case .mlM410xlarge: return "ml.m4.10xlarge"
             case .mlM416xlarge: return "ml.m4.16xlarge"
             case .mlM42xlarge: return "ml.m4.2xlarge"
@@ -4477,6 +5246,15 @@ extension CleanRoomsMLClientTypes {
             case .mlM6i8xlarge: return "ml.m6i.8xlarge"
             case .mlM6iLarge: return "ml.m6i.large"
             case .mlM6iXlarge: return "ml.m6i.xlarge"
+            case .mlM7i12xlarge: return "ml.m7i.12xlarge"
+            case .mlM7i16xlarge: return "ml.m7i.16xlarge"
+            case .mlM7i24xlarge: return "ml.m7i.24xlarge"
+            case .mlM7i2xlarge: return "ml.m7i.2xlarge"
+            case .mlM7i48xlarge: return "ml.m7i.48xlarge"
+            case .mlM7i4xlarge: return "ml.m7i.4xlarge"
+            case .mlM7i8xlarge: return "ml.m7i.8xlarge"
+            case .mlM7iLarge: return "ml.m7i.large"
+            case .mlM7iXlarge: return "ml.m7i.xlarge"
             case .mlP216xlarge: return "ml.p2.16xlarge"
             case .mlP28xlarge: return "ml.p2.8xlarge"
             case .mlP2Xlarge: return "ml.p2.xlarge"
@@ -4486,6 +5264,7 @@ extension CleanRoomsMLClientTypes {
             case .mlP38xlarge: return "ml.p3.8xlarge"
             case .mlP4de24xlarge: return "ml.p4de.24xlarge"
             case .mlP4d24xlarge: return "ml.p4d.24xlarge"
+            case .mlP5en48xlarge: return "ml.p5en.48xlarge"
             case .mlP548xlarge: return "ml.p5.48xlarge"
             case .mlR5d12xlarge: return "ml.r5d.12xlarge"
             case .mlR5d16xlarge: return "ml.r5d.16xlarge"
@@ -4503,6 +5282,15 @@ extension CleanRoomsMLClientTypes {
             case .mlR58xlarge: return "ml.r5.8xlarge"
             case .mlR5Large: return "ml.r5.large"
             case .mlR5Xlarge: return "ml.r5.xlarge"
+            case .mlR7i12xlarge: return "ml.r7i.12xlarge"
+            case .mlR7i16xlarge: return "ml.r7i.16xlarge"
+            case .mlR7i24xlarge: return "ml.r7i.24xlarge"
+            case .mlR7i2xlarge: return "ml.r7i.2xlarge"
+            case .mlR7i48xlarge: return "ml.r7i.48xlarge"
+            case .mlR7i4xlarge: return "ml.r7i.4xlarge"
+            case .mlR7i8xlarge: return "ml.r7i.8xlarge"
+            case .mlR7iLarge: return "ml.r7i.large"
+            case .mlR7iXlarge: return "ml.r7i.xlarge"
             case .mlT32xlarge: return "ml.t3.2xlarge"
             case .mlT3Large: return "ml.t3.large"
             case .mlT3Medium: return "ml.t3.medium"
@@ -4525,7 +5313,7 @@ extension CleanRoomsMLClientTypes {
         /// The instance type that is used to train the model.
         /// This member is required.
         public var instanceType: CleanRoomsMLClientTypes.InstanceType?
-        /// The maximum size of the instance that is used to train the model.
+        /// The volume size of the instance that is used to train the model. Please see [EC2 volume limit](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-store-volumes.html) for volume size limitations on different instance types.
         /// This member is required.
         public var volumeSizeInGB: Swift.Int?
 
@@ -4533,8 +5321,7 @@ extension CleanRoomsMLClientTypes {
             instanceCount: Swift.Int? = 1,
             instanceType: CleanRoomsMLClientTypes.InstanceType? = nil,
             volumeSizeInGB: Swift.Int? = nil
-        )
-        {
+        ) {
             self.instanceCount = instanceCount
             self.instanceType = instanceType
             self.volumeSizeInGB = volumeSizeInGB
@@ -4551,9 +5338,40 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             maxRuntimeInSeconds: Swift.Int? = 86400
-        )
-        {
+        ) {
             self.maxRuntimeInSeconds = maxRuntimeInSeconds
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes {
+
+    public enum TrainingInputMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fastFile
+        case file
+        case pipe
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TrainingInputMode] {
+            return [
+                .fastFile,
+                .file,
+                .pipe
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fastFile: return "FastFile"
+            case .file: return "File"
+            case .pipe: return "Pipe"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -4562,7 +5380,7 @@ public struct CreateTrainedModelInput: Swift.Sendable {
     /// The associated configured model algorithm used to train this model.
     /// This member is required.
     public var configuredModelAlgorithmAssociationArn: Swift.String?
-    /// Defines the data channels that are used as input for the trained model request.
+    /// Defines the data channels that are used as input for the trained model request. Limit: Maximum of 20 channels total (including both dataChannels and incrementalTrainingDataChannels).
     /// This member is required.
     public var dataChannels: [CleanRoomsMLClientTypes.ModelTrainingDataChannel]?
     /// The description of the trained model.
@@ -4571,11 +5389,15 @@ public struct CreateTrainedModelInput: Swift.Sendable {
     public var environment: [Swift.String: Swift.String]?
     /// Algorithm-specific parameters that influence the quality of the model. You set hyperparameters before you start the learning process.
     public var hyperparameters: [Swift.String: Swift.String]?
+    /// Specifies the incremental training data channels for the trained model. Incremental training allows you to create a new trained model with updates without retraining from scratch. You can specify up to one incremental training data channel that references a previously trained model and its version. Limit: Maximum of 20 channels total (including both incrementalTrainingDataChannels and dataChannels).
+    public var incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannel]?
     /// The Amazon Resource Name (ARN) of the KMS key. This key is used to encrypt and decrypt customer-owned data in the trained ML model and the associated data.
     public var kmsKeyArn: Swift.String?
     /// The membership ID of the member that is creating the trained model.
     /// This member is required.
     public var membershipIdentifier: Swift.String?
+    /// The account ID of the member that is responsible for paying for model training costs.
+    public var mlModelTrainingPayerAccountId: Swift.String?
     /// The name of the trained model.
     /// This member is required.
     public var name: Swift.String?
@@ -4600,6 +5422,14 @@ public struct CreateTrainedModelInput: Swift.Sendable {
     ///
     /// * Do not use aws:, AWS:, or any upper or lowercase combination of such as a prefix for keys as it is reserved for AWS use. You cannot edit or delete tag keys with this prefix. Values can have this prefix. If a tag value has aws as its prefix but the key does not, then Clean Rooms ML considers it to be a user tag and will count against the limit of 50 tags. Tags with only the key prefix of aws do not count against your tags per resource limit.
     public var tags: [Swift.String: Swift.String]?
+    /// The input mode for accessing the training data. This parameter determines how the training data is made available to the training algorithm. Valid values are:
+    ///
+    /// * File - The training data is downloaded to the training instance and made available as files.
+    ///
+    /// * FastFile - The training data is streamed directly from Amazon S3 to the training algorithm, providing faster access for large datasets.
+    ///
+    /// * Pipe - The training data is streamed to the training algorithm using named pipes, which can improve performance for certain algorithms.
+    public var trainingInputMode: CleanRoomsMLClientTypes.TrainingInputMode?
 
     public init(
         configuredModelAlgorithmAssociationArn: Swift.String? = nil,
@@ -4607,25 +5437,30 @@ public struct CreateTrainedModelInput: Swift.Sendable {
         description: Swift.String? = nil,
         environment: [Swift.String: Swift.String]? = nil,
         hyperparameters: [Swift.String: Swift.String]? = nil,
+        incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannel]? = nil,
         kmsKeyArn: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil,
+        mlModelTrainingPayerAccountId: Swift.String? = nil,
         name: Swift.String? = nil,
         resourceConfig: CleanRoomsMLClientTypes.ResourceConfig? = nil,
         stoppingCondition: CleanRoomsMLClientTypes.StoppingCondition? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        tags: [Swift.String: Swift.String]? = nil,
+        trainingInputMode: CleanRoomsMLClientTypes.TrainingInputMode? = nil
+    ) {
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.dataChannels = dataChannels
         self.description = description
         self.environment = environment
         self.hyperparameters = hyperparameters
+        self.incrementalTrainingDataChannels = incrementalTrainingDataChannels
         self.kmsKeyArn = kmsKeyArn
         self.membershipIdentifier = membershipIdentifier
+        self.mlModelTrainingPayerAccountId = mlModelTrainingPayerAccountId
         self.name = name
         self.resourceConfig = resourceConfig
         self.stoppingCondition = stoppingCondition
         self.tags = tags
+        self.trainingInputMode = trainingInputMode
     }
 }
 
@@ -4633,12 +5468,15 @@ public struct CreateTrainedModelOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The unique version identifier assigned to the newly created trained model. This identifier can be used to reference this specific version of the trained model in subsequent operations such as inference jobs or incremental training. The initial version identifier for the base version of the trained model is "NULL".
+    public var versionIdentifier: Swift.String?
 
     public init(
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.trainedModelArn = trainedModelArn
+        self.versionIdentifier = versionIdentifier
     }
 }
 
@@ -4649,14 +5487,17 @@ public struct DeleteTrainedModelOutputInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model whose output you want to delete.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to delete. If not specified, the operation will delete the base version of the trained model. When specified, only the particular version will be deleted.
+    public var versionIdentifier: Swift.String?
 
     public init(
         membershipIdentifier: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.trainedModelArn = trainedModelArn
+        self.versionIdentifier = versionIdentifier
     }
 }
 
@@ -4667,14 +5508,17 @@ public struct GetCollaborationTrainedModelInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model that you want to return information about.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to retrieve. If not specified, the operation returns information about the latest version of the trained model.
+    public var versionIdentifier: Swift.String?
 
     public init(
         collaborationIdentifier: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.trainedModelArn = trainedModelArn
+        self.versionIdentifier = versionIdentifier
     }
 }
 
@@ -4693,6 +5537,8 @@ public struct GetCollaborationTrainedModelOutput: Swift.Sendable {
     public var creatorAccountId: Swift.String?
     /// The description of the trained model.
     public var description: Swift.String?
+    /// Information about the incremental training data channels used to create this version of the trained model. This includes details about the base model that was used for incremental training and the channel configuration.
+    public var incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]?
     /// Status information for the logs.
     public var logsStatus: CleanRoomsMLClientTypes.LogsStatus?
     /// Details about the status information for the logs.
@@ -4704,6 +5550,8 @@ public struct GetCollaborationTrainedModelOutput: Swift.Sendable {
     public var metricsStatus: CleanRoomsMLClientTypes.MetricsStatus?
     /// Details about the status information for the model metrics.
     public var metricsStatusDetails: Swift.String?
+    /// The account ID of the member that is responsible for paying for model training costs.
+    public var mlModelTrainingPayerAccountId: Swift.String?
     /// The name of the trained model.
     /// This member is required.
     public var name: Swift.String?
@@ -4721,9 +5569,13 @@ public struct GetCollaborationTrainedModelOutput: Swift.Sendable {
     public var trainedModelArn: Swift.String?
     /// Information about the training container image.
     public var trainingContainerImageDigest: Swift.String?
+    /// The input mode that was used for accessing the training data when this trained model was created. This indicates how the training data was made available to the training algorithm.
+    public var trainingInputMode: CleanRoomsMLClientTypes.TrainingInputMode?
     /// The most recent time at which the trained model was updated.
     /// This member is required.
     public var updateTime: Foundation.Date?
+    /// The version identifier of the trained model. This unique identifier distinguishes this version from other versions of the same trained model.
+    public var versionIdentifier: Swift.String?
 
     public init(
         collaborationIdentifier: Swift.String? = nil,
@@ -4731,11 +5583,13 @@ public struct GetCollaborationTrainedModelOutput: Swift.Sendable {
         createTime: Foundation.Date? = nil,
         creatorAccountId: Swift.String? = nil,
         description: Swift.String? = nil,
+        incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]? = nil,
         logsStatus: CleanRoomsMLClientTypes.LogsStatus? = nil,
         logsStatusDetails: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil,
         metricsStatus: CleanRoomsMLClientTypes.MetricsStatus? = nil,
         metricsStatusDetails: Swift.String? = nil,
+        mlModelTrainingPayerAccountId: Swift.String? = nil,
         name: Swift.String? = nil,
         resourceConfig: CleanRoomsMLClientTypes.ResourceConfig? = nil,
         status: CleanRoomsMLClientTypes.TrainedModelStatus? = nil,
@@ -4743,19 +5597,22 @@ public struct GetCollaborationTrainedModelOutput: Swift.Sendable {
         stoppingCondition: CleanRoomsMLClientTypes.StoppingCondition? = nil,
         trainedModelArn: Swift.String? = nil,
         trainingContainerImageDigest: Swift.String? = nil,
-        updateTime: Foundation.Date? = nil
-    )
-    {
+        trainingInputMode: CleanRoomsMLClientTypes.TrainingInputMode? = nil,
+        updateTime: Foundation.Date? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.createTime = createTime
         self.creatorAccountId = creatorAccountId
         self.description = description
+        self.incrementalTrainingDataChannels = incrementalTrainingDataChannels
         self.logsStatus = logsStatus
         self.logsStatusDetails = logsStatusDetails
         self.membershipIdentifier = membershipIdentifier
         self.metricsStatus = metricsStatus
         self.metricsStatusDetails = metricsStatusDetails
+        self.mlModelTrainingPayerAccountId = mlModelTrainingPayerAccountId
         self.name = name
         self.resourceConfig = resourceConfig
         self.status = status
@@ -4763,7 +5620,9 @@ public struct GetCollaborationTrainedModelOutput: Swift.Sendable {
         self.stoppingCondition = stoppingCondition
         self.trainedModelArn = trainedModelArn
         self.trainingContainerImageDigest = trainingContainerImageDigest
+        self.trainingInputMode = trainingInputMode
         self.updateTime = updateTime
+        self.versionIdentifier = versionIdentifier
     }
 }
 
@@ -4774,14 +5633,17 @@ public struct GetTrainedModelInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model that you are interested in.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to retrieve. If not specified, the operation returns information about the latest version of the trained model.
+    public var versionIdentifier: Swift.String?
 
     public init(
         membershipIdentifier: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.trainedModelArn = trainedModelArn
+        self.versionIdentifier = versionIdentifier
     }
 }
 
@@ -4804,6 +5666,8 @@ public struct GetTrainedModelOutput: Swift.Sendable {
     public var environment: [Swift.String: Swift.String]?
     /// The hyperparameters that were used to create the trained model.
     public var hyperparameters: [Swift.String: Swift.String]?
+    /// Information about the incremental training data channels used to create this version of the trained model. This includes details about the base model that was used for incremental training and the channel configuration.
+    public var incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]?
     /// The Amazon Resource Name (ARN) of the KMS key. This key is used to encrypt and decrypt customer-owned data in the trained ML model and associated data.
     public var kmsKeyArn: Swift.String?
     /// The logs status for the trained model.
@@ -4817,6 +5681,8 @@ public struct GetTrainedModelOutput: Swift.Sendable {
     public var metricsStatus: CleanRoomsMLClientTypes.MetricsStatus?
     /// Details about the metrics status for the trained model.
     public var metricsStatusDetails: Swift.String?
+    /// The account ID of the member that is responsible for paying for model training costs.
+    public var mlModelTrainingPayerAccountId: Swift.String?
     /// The name of the trained model.
     /// This member is required.
     public var name: Swift.String?
@@ -4850,9 +5716,13 @@ public struct GetTrainedModelOutput: Swift.Sendable {
     public var trainedModelArn: Swift.String?
     /// Information about the training image container.
     public var trainingContainerImageDigest: Swift.String?
+    /// The input mode that was used for accessing the training data when this trained model was created. This indicates how the training data was made available to the training algorithm.
+    public var trainingInputMode: CleanRoomsMLClientTypes.TrainingInputMode?
     /// The most recent time at which the trained model was updated.
     /// This member is required.
     public var updateTime: Foundation.Date?
+    /// The version identifier of the trained model. This unique identifier distinguishes this version from other versions of the same trained model.
+    public var versionIdentifier: Swift.String?
 
     public init(
         collaborationIdentifier: Swift.String? = nil,
@@ -4862,12 +5732,14 @@ public struct GetTrainedModelOutput: Swift.Sendable {
         description: Swift.String? = nil,
         environment: [Swift.String: Swift.String]? = nil,
         hyperparameters: [Swift.String: Swift.String]? = nil,
+        incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]? = nil,
         kmsKeyArn: Swift.String? = nil,
         logsStatus: CleanRoomsMLClientTypes.LogsStatus? = nil,
         logsStatusDetails: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil,
         metricsStatus: CleanRoomsMLClientTypes.MetricsStatus? = nil,
         metricsStatusDetails: Swift.String? = nil,
+        mlModelTrainingPayerAccountId: Swift.String? = nil,
         name: Swift.String? = nil,
         resourceConfig: CleanRoomsMLClientTypes.ResourceConfig? = nil,
         status: CleanRoomsMLClientTypes.TrainedModelStatus? = nil,
@@ -4876,9 +5748,10 @@ public struct GetTrainedModelOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         trainedModelArn: Swift.String? = nil,
         trainingContainerImageDigest: Swift.String? = nil,
-        updateTime: Foundation.Date? = nil
-    )
-    {
+        trainingInputMode: CleanRoomsMLClientTypes.TrainingInputMode? = nil,
+        updateTime: Foundation.Date? = nil,
+        versionIdentifier: Swift.String? = nil
+    ) {
         self.collaborationIdentifier = collaborationIdentifier
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.createTime = createTime
@@ -4886,12 +5759,14 @@ public struct GetTrainedModelOutput: Swift.Sendable {
         self.description = description
         self.environment = environment
         self.hyperparameters = hyperparameters
+        self.incrementalTrainingDataChannels = incrementalTrainingDataChannels
         self.kmsKeyArn = kmsKeyArn
         self.logsStatus = logsStatus
         self.logsStatusDetails = logsStatusDetails
         self.membershipIdentifier = membershipIdentifier
         self.metricsStatus = metricsStatus
         self.metricsStatusDetails = metricsStatusDetails
+        self.mlModelTrainingPayerAccountId = mlModelTrainingPayerAccountId
         self.name = name
         self.resourceConfig = resourceConfig
         self.status = status
@@ -4900,7 +5775,9 @@ public struct GetTrainedModelOutput: Swift.Sendable {
         self.tags = tags
         self.trainedModelArn = trainedModelArn
         self.trainingContainerImageDigest = trainingContainerImageDigest
+        self.trainingInputMode = trainingInputMode
         self.updateTime = updateTime
+        self.versionIdentifier = versionIdentifier
     }
 }
 
@@ -4917,8 +5794,7 @@ public struct ListTrainedModelsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         membershipIdentifier: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.membershipIdentifier = membershipIdentifier
         self.nextToken = nextToken
@@ -4940,9 +5816,13 @@ extension CleanRoomsMLClientTypes {
         public var createTime: Foundation.Date?
         /// The description of the trained model.
         public var description: Swift.String?
+        /// Information about the incremental training data channels used to create this version of the trained model.
+        public var incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]?
         /// The membership ID of the member that created the trained model.
         /// This member is required.
         public var membershipIdentifier: Swift.String?
+        /// The account ID of the member that is responsible for paying for model training costs.
+        public var mlModelTrainingPayerAccountId: Swift.String?
         /// The name of the trained model.
         /// This member is required.
         public var name: Swift.String?
@@ -4955,28 +5835,35 @@ extension CleanRoomsMLClientTypes {
         /// The most recent time at which the trained model was updated.
         /// This member is required.
         public var updateTime: Foundation.Date?
+        /// The version identifier of this trained model version.
+        public var versionIdentifier: Swift.String?
 
         public init(
             collaborationIdentifier: Swift.String? = nil,
             configuredModelAlgorithmAssociationArn: Swift.String? = nil,
             createTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
+            incrementalTrainingDataChannels: [CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput]? = nil,
             membershipIdentifier: Swift.String? = nil,
+            mlModelTrainingPayerAccountId: Swift.String? = nil,
             name: Swift.String? = nil,
             status: CleanRoomsMLClientTypes.TrainedModelStatus? = nil,
             trainedModelArn: Swift.String? = nil,
-            updateTime: Foundation.Date? = nil
-        )
-        {
+            updateTime: Foundation.Date? = nil,
+            versionIdentifier: Swift.String? = nil
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
             self.createTime = createTime
             self.description = description
+            self.incrementalTrainingDataChannels = incrementalTrainingDataChannels
             self.membershipIdentifier = membershipIdentifier
+            self.mlModelTrainingPayerAccountId = mlModelTrainingPayerAccountId
             self.name = name
             self.status = status
             self.trainedModelArn = trainedModelArn
             self.updateTime = updateTime
+            self.versionIdentifier = versionIdentifier
         }
     }
 }
@@ -4991,8 +5878,52 @@ public struct ListTrainedModelsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         trainedModels: [CleanRoomsMLClientTypes.TrainedModelSummary]? = nil
-    )
-    {
+    ) {
+        self.nextToken = nextToken
+        self.trainedModels = trainedModels
+    }
+}
+
+public struct ListTrainedModelVersionsInput: Swift.Sendable {
+    /// The maximum number of trained model versions to return in a single page. The default value is 10, and the maximum value is 100.
+    public var maxResults: Swift.Int?
+    /// The membership identifier for the collaboration that contains the trained model.
+    /// This member is required.
+    public var membershipIdentifier: Swift.String?
+    /// The pagination token from a previous ListTrainedModelVersions request. Use this token to retrieve the next page of results.
+    public var nextToken: Swift.String?
+    /// Filter the results to only include trained model versions with the specified status. Valid values include CREATE_PENDING, CREATE_IN_PROGRESS, ACTIVE, CREATE_FAILED, and others.
+    public var status: CleanRoomsMLClientTypes.TrainedModelStatus?
+    /// The Amazon Resource Name (ARN) of the trained model for which to list versions.
+    /// This member is required.
+    public var trainedModelArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        membershipIdentifier: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        status: CleanRoomsMLClientTypes.TrainedModelStatus? = nil,
+        trainedModelArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.membershipIdentifier = membershipIdentifier
+        self.nextToken = nextToken
+        self.status = status
+        self.trainedModelArn = trainedModelArn
+    }
+}
+
+public struct ListTrainedModelVersionsOutput: Swift.Sendable {
+    /// The pagination token to use in a subsequent ListTrainedModelVersions request to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// A list of trained model versions that match the specified criteria. Each entry contains summary information about a trained model version, including its version identifier, status, and creation details.
+    /// This member is required.
+    public var trainedModels: [CleanRoomsMLClientTypes.TrainedModelSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        trainedModels: [CleanRoomsMLClientTypes.TrainedModelSummary]? = nil
+    ) {
         self.nextToken = nextToken
         self.trainedModels = trainedModels
     }
@@ -5013,20 +5944,23 @@ public struct StartTrainedModelExportJobInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model that you want to export.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to export. This specifies which version of the trained model should be exported to the specified destination.
+    public var trainedModelVersionIdentifier: Swift.String?
 
     public init(
         description: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil,
         name: Swift.String? = nil,
         outputConfiguration: CleanRoomsMLClientTypes.TrainedModelExportOutputConfiguration? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        trainedModelVersionIdentifier: Swift.String? = nil
+    ) {
         self.description = description
         self.membershipIdentifier = membershipIdentifier
         self.name = name
         self.outputConfiguration = outputConfiguration
         self.trainedModelArn = trainedModelArn
+        self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
     }
 }
 
@@ -5041,8 +5975,7 @@ public struct CancelTrainedModelInferenceJobInput: Swift.Sendable {
     public init(
         membershipIdentifier: Swift.String? = nil,
         trainedModelInferenceJobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.trainedModelInferenceJobArn = trainedModelInferenceJobArn
     }
@@ -5059,8 +5992,7 @@ public struct GetTrainedModelInferenceJobInput: Swift.Sendable {
     public init(
         membershipIdentifier: Swift.String? = nil,
         trainedModelInferenceJobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.membershipIdentifier = membershipIdentifier
         self.trainedModelInferenceJobArn = trainedModelInferenceJobArn
     }
@@ -5075,8 +6007,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             maxPayloadInMB: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxPayloadInMB = maxPayloadInMB
         }
     }
@@ -5092,8 +6023,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             mlInputChannelArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.mlInputChannelArn = mlInputChannelArn
         }
     }
@@ -5417,8 +6347,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             instanceCount: Swift.Int? = 1,
             instanceType: CleanRoomsMLClientTypes.InferenceInstanceType? = nil
-        )
-        {
+        ) {
             self.instanceCount = instanceCount
             self.instanceType = instanceType
         }
@@ -5455,6 +6384,8 @@ public struct GetTrainedModelInferenceJobOutput: Swift.Sendable {
     public var metricsStatus: CleanRoomsMLClientTypes.MetricsStatus?
     /// Details about the metrics status for the trained model inference job.
     public var metricsStatusDetails: Swift.String?
+    /// The account ID of the member that is responsible for paying for model inference costs.
+    public var mlModelInferencePayerAccountId: Swift.String?
     /// The name of the trained model inference job.
     /// This member is required.
     public var name: Swift.String?
@@ -5491,6 +6422,8 @@ public struct GetTrainedModelInferenceJobOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model inference job.
     /// This member is required.
     public var trainedModelInferenceJobArn: Swift.String?
+    /// The version identifier of the trained model used for this inference job. This identifies the specific version of the trained model that was used to generate the inference results.
+    public var trainedModelVersionIdentifier: Swift.String?
     /// The most recent time at which the trained model inference job was updated.
     /// This member is required.
     public var updateTime: Foundation.Date?
@@ -5509,6 +6442,7 @@ public struct GetTrainedModelInferenceJobOutput: Swift.Sendable {
         membershipIdentifier: Swift.String? = nil,
         metricsStatus: CleanRoomsMLClientTypes.MetricsStatus? = nil,
         metricsStatusDetails: Swift.String? = nil,
+        mlModelInferencePayerAccountId: Swift.String? = nil,
         name: Swift.String? = nil,
         outputConfiguration: CleanRoomsMLClientTypes.InferenceOutputConfiguration? = nil,
         resourceConfig: CleanRoomsMLClientTypes.InferenceResourceConfig? = nil,
@@ -5517,9 +6451,9 @@ public struct GetTrainedModelInferenceJobOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         trainedModelArn: Swift.String? = nil,
         trainedModelInferenceJobArn: Swift.String? = nil,
+        trainedModelVersionIdentifier: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.containerExecutionParameters = containerExecutionParameters
         self.createTime = createTime
@@ -5533,6 +6467,7 @@ public struct GetTrainedModelInferenceJobOutput: Swift.Sendable {
         self.membershipIdentifier = membershipIdentifier
         self.metricsStatus = metricsStatus
         self.metricsStatusDetails = metricsStatusDetails
+        self.mlModelInferencePayerAccountId = mlModelInferencePayerAccountId
         self.name = name
         self.outputConfiguration = outputConfiguration
         self.resourceConfig = resourceConfig
@@ -5541,6 +6476,7 @@ public struct GetTrainedModelInferenceJobOutput: Swift.Sendable {
         self.tags = tags
         self.trainedModelArn = trainedModelArn
         self.trainedModelInferenceJobArn = trainedModelInferenceJobArn
+        self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
         self.updateTime = updateTime
     }
 }
@@ -5555,18 +6491,21 @@ public struct ListTrainedModelInferenceJobsInput: Swift.Sendable {
     public var nextToken: Swift.String?
     /// The Amazon Resource Name (ARN) of a trained model that was used to create the trained model inference jobs that you are interested in.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to filter inference jobs by. When specified, only inference jobs that used this specific version of the trained model are returned.
+    public var trainedModelVersionIdentifier: Swift.String?
 
     public init(
         maxResults: Swift.Int? = nil,
         membershipIdentifier: Swift.String? = nil,
         nextToken: Swift.String? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        trainedModelVersionIdentifier: Swift.String? = nil
+    ) {
         self.maxResults = maxResults
         self.membershipIdentifier = membershipIdentifier
         self.nextToken = nextToken
         self.trainedModelArn = trainedModelArn
+        self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
     }
 }
 
@@ -5595,6 +6534,8 @@ extension CleanRoomsMLClientTypes {
         public var metricsStatus: CleanRoomsMLClientTypes.MetricsStatus?
         /// Details about the metrics status for the trained model inference job.
         public var metricsStatusDetails: Swift.String?
+        /// The account ID of the member that is responsible for paying for model inference costs.
+        public var mlModelInferencePayerAccountId: Swift.String?
         /// The name of the trained model inference job.
         /// This member is required.
         public var name: Swift.String?
@@ -5610,6 +6551,8 @@ extension CleanRoomsMLClientTypes {
         /// The Amazon Resource Name (ARN) of the trained model inference job.
         /// This member is required.
         public var trainedModelInferenceJobArn: Swift.String?
+        /// The version identifier of the trained model that was used for inference in this job.
+        public var trainedModelVersionIdentifier: Swift.String?
         /// The most recent time at which the trained model inference job was updated.
         /// This member is required.
         public var updateTime: Foundation.Date?
@@ -5624,14 +6567,15 @@ extension CleanRoomsMLClientTypes {
             membershipIdentifier: Swift.String? = nil,
             metricsStatus: CleanRoomsMLClientTypes.MetricsStatus? = nil,
             metricsStatusDetails: Swift.String? = nil,
+            mlModelInferencePayerAccountId: Swift.String? = nil,
             name: Swift.String? = nil,
             outputConfiguration: CleanRoomsMLClientTypes.InferenceOutputConfiguration? = nil,
             status: CleanRoomsMLClientTypes.TrainedModelInferenceJobStatus? = nil,
             trainedModelArn: Swift.String? = nil,
             trainedModelInferenceJobArn: Swift.String? = nil,
+            trainedModelVersionIdentifier: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.collaborationIdentifier = collaborationIdentifier
             self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
             self.createTime = createTime
@@ -5641,11 +6585,13 @@ extension CleanRoomsMLClientTypes {
             self.membershipIdentifier = membershipIdentifier
             self.metricsStatus = metricsStatus
             self.metricsStatusDetails = metricsStatusDetails
+            self.mlModelInferencePayerAccountId = mlModelInferencePayerAccountId
             self.name = name
             self.outputConfiguration = outputConfiguration
             self.status = status
             self.trainedModelArn = trainedModelArn
             self.trainedModelInferenceJobArn = trainedModelInferenceJobArn
+            self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
             self.updateTime = updateTime
         }
     }
@@ -5661,8 +6607,7 @@ public struct ListTrainedModelInferenceJobsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         trainedModelInferenceJobs: [CleanRoomsMLClientTypes.TrainedModelInferenceJobSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.trainedModelInferenceJobs = trainedModelInferenceJobs
     }
@@ -5673,7 +6618,7 @@ public struct StartTrainedModelInferenceJobInput: Swift.Sendable {
     public var configuredModelAlgorithmAssociationArn: Swift.String?
     /// The execution parameters for the container.
     public var containerExecutionParameters: CleanRoomsMLClientTypes.InferenceContainerExecutionParameters?
-    /// Defines he data source that is used for the trained model inference job.
+    /// Defines the data source that is used for the trained model inference job.
     /// This member is required.
     public var dataSource: CleanRoomsMLClientTypes.ModelInferenceDataSource?
     /// The description of the trained model inference job.
@@ -5685,6 +6630,8 @@ public struct StartTrainedModelInferenceJobInput: Swift.Sendable {
     /// The membership ID of the membership that contains the trained model inference job.
     /// This member is required.
     public var membershipIdentifier: Swift.String?
+    /// The account ID of the member that is responsible for paying for model inference costs.
+    public var mlModelInferencePayerAccountId: Swift.String?
     /// The name of the trained model inference job.
     /// This member is required.
     public var name: Swift.String?
@@ -5713,6 +6660,8 @@ public struct StartTrainedModelInferenceJobInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the trained model that is used for this trained model inference job.
     /// This member is required.
     public var trainedModelArn: Swift.String?
+    /// The version identifier of the trained model to use for inference. This specifies which version of the trained model should be used to generate predictions on the input data.
+    public var trainedModelVersionIdentifier: Swift.String?
 
     public init(
         configuredModelAlgorithmAssociationArn: Swift.String? = nil,
@@ -5722,13 +6671,14 @@ public struct StartTrainedModelInferenceJobInput: Swift.Sendable {
         environment: [Swift.String: Swift.String]? = nil,
         kmsKeyArn: Swift.String? = nil,
         membershipIdentifier: Swift.String? = nil,
+        mlModelInferencePayerAccountId: Swift.String? = nil,
         name: Swift.String? = nil,
         outputConfiguration: CleanRoomsMLClientTypes.InferenceOutputConfiguration? = nil,
         resourceConfig: CleanRoomsMLClientTypes.InferenceResourceConfig? = nil,
         tags: [Swift.String: Swift.String]? = nil,
-        trainedModelArn: Swift.String? = nil
-    )
-    {
+        trainedModelArn: Swift.String? = nil,
+        trainedModelVersionIdentifier: Swift.String? = nil
+    ) {
         self.configuredModelAlgorithmAssociationArn = configuredModelAlgorithmAssociationArn
         self.containerExecutionParameters = containerExecutionParameters
         self.dataSource = dataSource
@@ -5736,11 +6686,13 @@ public struct StartTrainedModelInferenceJobInput: Swift.Sendable {
         self.environment = environment
         self.kmsKeyArn = kmsKeyArn
         self.membershipIdentifier = membershipIdentifier
+        self.mlModelInferencePayerAccountId = mlModelInferencePayerAccountId
         self.name = name
         self.outputConfiguration = outputConfiguration
         self.resourceConfig = resourceConfig
         self.tags = tags
         self.trainedModelArn = trainedModelArn
+        self.trainedModelVersionIdentifier = trainedModelVersionIdentifier
     }
 }
 
@@ -5751,8 +6703,7 @@ public struct StartTrainedModelInferenceJobOutput: Swift.Sendable {
 
     public init(
         trainedModelInferenceJobArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trainedModelInferenceJobArn = trainedModelInferenceJobArn
     }
 }
@@ -5774,8 +6725,7 @@ extension CleanRoomsMLClientTypes {
             catalogId: Swift.String? = nil,
             databaseName: Swift.String? = nil,
             tableName: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.databaseName = databaseName
             self.tableName = tableName
@@ -5793,8 +6743,7 @@ extension CleanRoomsMLClientTypes {
 
         public init(
             glueDataSource: CleanRoomsMLClientTypes.GlueDataSource? = nil
-        )
-        {
+        ) {
             self.glueDataSource = glueDataSource
         }
     }
@@ -5852,8 +6801,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             columnName: Swift.String? = nil,
             columnTypes: [CleanRoomsMLClientTypes.ColumnType]? = nil
-        )
-        {
+        ) {
             self.columnName = columnName
             self.columnTypes = columnTypes
         }
@@ -5874,8 +6822,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             dataSource: CleanRoomsMLClientTypes.DataSource? = nil,
             schema: [CleanRoomsMLClientTypes.ColumnSchema]? = nil
-        )
-        {
+        ) {
             self.dataSource = dataSource
             self.schema = schema
         }
@@ -5922,8 +6869,7 @@ extension CleanRoomsMLClientTypes {
         public init(
             inputConfig: CleanRoomsMLClientTypes.DatasetInputConfig? = nil,
             type: CleanRoomsMLClientTypes.DatasetType? = nil
-        )
-        {
+        ) {
             self.inputConfig = inputConfig
             self.type = type
         }
@@ -5965,8 +6911,7 @@ public struct CreateTrainingDatasetInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         trainingData: [CleanRoomsMLClientTypes.Dataset]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.roleArn = roleArn
@@ -5982,8 +6927,7 @@ public struct CreateTrainingDatasetOutput: Swift.Sendable {
 
     public init(
         trainingDatasetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trainingDatasetArn = trainingDatasetArn
     }
 }
@@ -5995,8 +6939,7 @@ public struct DeleteTrainingDatasetInput: Swift.Sendable {
 
     public init(
         trainingDatasetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trainingDatasetArn = trainingDatasetArn
     }
 }
@@ -6008,8 +6951,7 @@ public struct GetTrainingDatasetInput: Swift.Sendable {
 
     public init(
         trainingDatasetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trainingDatasetArn = trainingDatasetArn
     }
 }
@@ -6077,8 +7019,7 @@ public struct GetTrainingDatasetOutput: Swift.Sendable {
         trainingData: [CleanRoomsMLClientTypes.Dataset]? = nil,
         trainingDatasetArn: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createTime = createTime
         self.description = description
         self.name = name
@@ -6100,8 +7041,7 @@ public struct ListTrainingDatasetsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -6136,8 +7076,7 @@ extension CleanRoomsMLClientTypes {
             status: CleanRoomsMLClientTypes.TrainingDatasetStatus? = nil,
             trainingDatasetArn: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createTime = createTime
             self.description = description
             self.name = name
@@ -6158,8 +7097,7 @@ public struct ListTrainingDatasetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         trainingDatasets: [CleanRoomsMLClientTypes.TrainingDatasetSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.trainingDatasets = trainingDatasets
     }
@@ -6176,8 +7114,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -6198,6 +7135,18 @@ extension CancelTrainedModelInput {
             return nil
         }
         return "/memberships/\(membershipIdentifier.urlPercentEncoding())/trained-models/\(trainedModelArn.urlPercentEncoding())"
+    }
+}
+
+extension CancelTrainedModelInput {
+
+    static func queryItemProvider(_ value: CancelTrainedModelInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let versionIdentifier = value.versionIdentifier {
+            let versionIdentifierQueryItem = Smithy.URIQueryItem(name: "versionIdentifier".urlPercentEncoding(), value: Swift.String(versionIdentifier).urlPercentEncoding())
+            items.append(versionIdentifierQueryItem)
+        }
+        return items
     }
 }
 
@@ -6371,6 +7320,18 @@ extension DeleteTrainedModelOutputInput {
     }
 }
 
+extension DeleteTrainedModelOutputInput {
+
+    static func queryItemProvider(_ value: DeleteTrainedModelOutputInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let versionIdentifier = value.versionIdentifier {
+            let versionIdentifierQueryItem = Smithy.URIQueryItem(name: "versionIdentifier".urlPercentEncoding(), value: Swift.String(versionIdentifier).urlPercentEncoding())
+            items.append(versionIdentifierQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteTrainingDatasetInput {
 
     static func urlPathProvider(_ value: DeleteTrainingDatasetInput) -> Swift.String? {
@@ -6437,6 +7398,18 @@ extension GetCollaborationTrainedModelInput {
             return nil
         }
         return "/collaborations/\(collaborationIdentifier.urlPercentEncoding())/trained-models/\(trainedModelArn.urlPercentEncoding())"
+    }
+}
+
+extension GetCollaborationTrainedModelInput {
+
+    static func queryItemProvider(_ value: GetCollaborationTrainedModelInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let versionIdentifier = value.versionIdentifier {
+            let versionIdentifierQueryItem = Smithy.URIQueryItem(name: "versionIdentifier".urlPercentEncoding(), value: Swift.String(versionIdentifier).urlPercentEncoding())
+            items.append(versionIdentifierQueryItem)
+        }
+        return items
     }
 }
 
@@ -6516,6 +7489,18 @@ extension GetTrainedModelInput {
             return nil
         }
         return "/memberships/\(membershipIdentifier.urlPercentEncoding())/trained-models/\(trainedModelArn.urlPercentEncoding())"
+    }
+}
+
+extension GetTrainedModelInput {
+
+    static func queryItemProvider(_ value: GetTrainedModelInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let versionIdentifier = value.versionIdentifier {
+            let versionIdentifierQueryItem = Smithy.URIQueryItem(name: "versionIdentifier".urlPercentEncoding(), value: Swift.String(versionIdentifier).urlPercentEncoding())
+            items.append(versionIdentifierQueryItem)
+        }
+        return items
     }
 }
 
@@ -6700,6 +7685,10 @@ extension ListCollaborationTrainedModelExportJobsInput {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
+        if let trainedModelVersionIdentifier = value.trainedModelVersionIdentifier {
+            let trainedModelVersionIdentifierQueryItem = Smithy.URIQueryItem(name: "trainedModelVersionIdentifier".urlPercentEncoding(), value: Swift.String(trainedModelVersionIdentifier).urlPercentEncoding())
+            items.append(trainedModelVersionIdentifierQueryItem)
+        }
         return items
     }
 }
@@ -6729,6 +7718,10 @@ extension ListCollaborationTrainedModelInferenceJobsInput {
         if let trainedModelArn = value.trainedModelArn {
             let trainedModelArnQueryItem = Smithy.URIQueryItem(name: "trainedModelArn".urlPercentEncoding(), value: Swift.String(trainedModelArn).urlPercentEncoding())
             items.append(trainedModelArnQueryItem)
+        }
+        if let trainedModelVersionIdentifier = value.trainedModelVersionIdentifier {
+            let trainedModelVersionIdentifierQueryItem = Smithy.URIQueryItem(name: "trainedModelVersionIdentifier".urlPercentEncoding(), value: Swift.String(trainedModelVersionIdentifier).urlPercentEncoding())
+            items.append(trainedModelVersionIdentifierQueryItem)
         }
         return items
     }
@@ -6894,6 +7887,10 @@ extension ListTrainedModelInferenceJobsInput {
             let trainedModelArnQueryItem = Smithy.URIQueryItem(name: "trainedModelArn".urlPercentEncoding(), value: Swift.String(trainedModelArn).urlPercentEncoding())
             items.append(trainedModelArnQueryItem)
         }
+        if let trainedModelVersionIdentifier = value.trainedModelVersionIdentifier {
+            let trainedModelVersionIdentifierQueryItem = Smithy.URIQueryItem(name: "trainedModelVersionIdentifier".urlPercentEncoding(), value: Swift.String(trainedModelVersionIdentifier).urlPercentEncoding())
+            items.append(trainedModelVersionIdentifierQueryItem)
+        }
         return items
     }
 }
@@ -6919,6 +7916,39 @@ extension ListTrainedModelsInput {
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListTrainedModelVersionsInput {
+
+    static func urlPathProvider(_ value: ListTrainedModelVersionsInput) -> Swift.String? {
+        guard let membershipIdentifier = value.membershipIdentifier else {
+            return nil
+        }
+        guard let trainedModelArn = value.trainedModelArn else {
+            return nil
+        }
+        return "/memberships/\(membershipIdentifier.urlPercentEncoding())/trained-models/\(trainedModelArn.urlPercentEncoding())/versions"
+    }
+}
+
+extension ListTrainedModelVersionsInput {
+
+    static func queryItemProvider(_ value: ListTrainedModelVersionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
         }
         return items
     }
@@ -7115,6 +8145,7 @@ extension CreateMLInputChannelInput {
         try writer["inputChannel"].write(value.inputChannel, with: CleanRoomsMLClientTypes.InputChannel.write(value:to:))
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
         try writer["name"].write(value.name)
+        try writer["payerConfiguration"].write(value.payerConfiguration, with: CleanRoomsMLClientTypes.PayerConfiguration.write(value:to:))
         try writer["retentionInDays"].write(value.retentionInDays)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
@@ -7129,11 +8160,14 @@ extension CreateTrainedModelInput {
         try writer["description"].write(value.description)
         try writer["environment"].writeMap(value.environment, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["hyperparameters"].writeMap(value.hyperparameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["incrementalTrainingDataChannels"].writeList(value.incrementalTrainingDataChannels, memberWritingClosure: CleanRoomsMLClientTypes.IncrementalTrainingDataChannel.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["mlModelTrainingPayerAccountId"].write(value.mlModelTrainingPayerAccountId)
         try writer["name"].write(value.name)
         try writer["resourceConfig"].write(value.resourceConfig, with: CleanRoomsMLClientTypes.ResourceConfig.write(value:to:))
         try writer["stoppingCondition"].write(value.stoppingCondition, with: CleanRoomsMLClientTypes.StoppingCondition.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["trainingInputMode"].write(value.trainingInputMode)
     }
 }
 
@@ -7199,6 +8233,7 @@ extension StartTrainedModelExportJobInput {
         try writer["description"].write(value.description)
         try writer["name"].write(value.name)
         try writer["outputConfiguration"].write(value.outputConfiguration, with: CleanRoomsMLClientTypes.TrainedModelExportOutputConfiguration.write(value:to:))
+        try writer["trainedModelVersionIdentifier"].write(value.trainedModelVersionIdentifier)
     }
 }
 
@@ -7212,11 +8247,13 @@ extension StartTrainedModelInferenceJobInput {
         try writer["description"].write(value.description)
         try writer["environment"].writeMap(value.environment, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["mlModelInferencePayerAccountId"].write(value.mlModelInferencePayerAccountId)
         try writer["name"].write(value.name)
         try writer["outputConfiguration"].write(value.outputConfiguration, with: CleanRoomsMLClientTypes.InferenceOutputConfiguration.write(value:to:))
         try writer["resourceConfig"].write(value.resourceConfig, with: CleanRoomsMLClientTypes.InferenceResourceConfig.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["trainedModelArn"].write(value.trainedModelArn)
+        try writer["trainedModelVersionIdentifier"].write(value.trainedModelVersionIdentifier)
     }
 }
 
@@ -7323,6 +8360,7 @@ extension CreateTrainedModelOutput {
         let reader = responseReader
         var value = CreateTrainedModelOutput()
         value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
+        value.versionIdentifier = try reader["versionIdentifier"].readIfPresent()
         return value
     }
 }
@@ -7495,9 +8533,12 @@ extension GetCollaborationMLInputChannelOutput {
         value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
         value.numberOfRecords = try reader["numberOfRecords"].readIfPresent()
+        value.payerConfiguration = try reader["payerConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.PayerConfiguration.read(from:))
+        value.privacyBudgets = try reader["privacyBudgets"].readIfPresent(with: CleanRoomsMLClientTypes.PrivacyBudgets.read(from:))
         value.retentionInDays = try reader["retentionInDays"].readIfPresent() ?? 0
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusDetails = try reader["statusDetails"].readIfPresent(with: CleanRoomsMLClientTypes.StatusDetails.read(from:))
+        value.syntheticDataConfiguration = try reader["syntheticDataConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.SyntheticDataConfiguration.read(from:))
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
@@ -7515,11 +8556,13 @@ extension GetCollaborationTrainedModelOutput {
         value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
         value.description = try reader["description"].readIfPresent()
+        value.incrementalTrainingDataChannels = try reader["incrementalTrainingDataChannels"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.logsStatus = try reader["logsStatus"].readIfPresent()
         value.logsStatusDetails = try reader["logsStatusDetails"].readIfPresent()
         value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
         value.metricsStatus = try reader["metricsStatus"].readIfPresent()
         value.metricsStatusDetails = try reader["metricsStatusDetails"].readIfPresent()
+        value.mlModelTrainingPayerAccountId = try reader["mlModelTrainingPayerAccountId"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.resourceConfig = try reader["resourceConfig"].readIfPresent(with: CleanRoomsMLClientTypes.ResourceConfig.read(from:))
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -7527,7 +8570,9 @@ extension GetCollaborationTrainedModelOutput {
         value.stoppingCondition = try reader["stoppingCondition"].readIfPresent(with: CleanRoomsMLClientTypes.StoppingCondition.read(from:))
         value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
         value.trainingContainerImageDigest = try reader["trainingContainerImageDigest"].readIfPresent()
+        value.trainingInputMode = try reader["trainingInputMode"].readIfPresent()
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.versionIdentifier = try reader["versionIdentifier"].readIfPresent()
         return value
     }
 }
@@ -7645,11 +8690,14 @@ extension GetMLInputChannelOutput {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.numberOfFiles = try reader["numberOfFiles"].readIfPresent()
         value.numberOfRecords = try reader["numberOfRecords"].readIfPresent()
+        value.payerConfiguration = try reader["payerConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.PayerConfiguration.read(from:))
+        value.privacyBudgets = try reader["privacyBudgets"].readIfPresent(with: CleanRoomsMLClientTypes.PrivacyBudgets.read(from:))
         value.protectedQueryIdentifier = try reader["protectedQueryIdentifier"].readIfPresent()
         value.retentionInDays = try reader["retentionInDays"].readIfPresent() ?? 0
         value.sizeInGb = try reader["sizeInGb"].readIfPresent()
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.statusDetails = try reader["statusDetails"].readIfPresent(with: CleanRoomsMLClientTypes.StatusDetails.read(from:))
+        value.syntheticDataConfiguration = try reader["syntheticDataConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.SyntheticDataConfiguration.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
@@ -7670,12 +8718,14 @@ extension GetTrainedModelOutput {
         value.description = try reader["description"].readIfPresent()
         value.environment = try reader["environment"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.hyperparameters = try reader["hyperparameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.incrementalTrainingDataChannels = try reader["incrementalTrainingDataChannels"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
         value.logsStatus = try reader["logsStatus"].readIfPresent()
         value.logsStatusDetails = try reader["logsStatusDetails"].readIfPresent()
         value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
         value.metricsStatus = try reader["metricsStatus"].readIfPresent()
         value.metricsStatusDetails = try reader["metricsStatusDetails"].readIfPresent()
+        value.mlModelTrainingPayerAccountId = try reader["mlModelTrainingPayerAccountId"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.resourceConfig = try reader["resourceConfig"].readIfPresent(with: CleanRoomsMLClientTypes.ResourceConfig.read(from:))
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
@@ -7684,7 +8734,9 @@ extension GetTrainedModelOutput {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
         value.trainingContainerImageDigest = try reader["trainingContainerImageDigest"].readIfPresent()
+        value.trainingInputMode = try reader["trainingInputMode"].readIfPresent()
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.versionIdentifier = try reader["versionIdentifier"].readIfPresent()
         return value
     }
 }
@@ -7709,6 +8761,7 @@ extension GetTrainedModelInferenceJobOutput {
         value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
         value.metricsStatus = try reader["metricsStatus"].readIfPresent()
         value.metricsStatusDetails = try reader["metricsStatusDetails"].readIfPresent()
+        value.mlModelInferencePayerAccountId = try reader["mlModelInferencePayerAccountId"].readIfPresent()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.outputConfiguration = try reader["outputConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.InferenceOutputConfiguration.read(from:))
         value.resourceConfig = try reader["resourceConfig"].readIfPresent(with: CleanRoomsMLClientTypes.InferenceResourceConfig.read(from:))
@@ -7717,6 +8770,7 @@ extension GetTrainedModelInferenceJobOutput {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
         value.trainedModelInferenceJobArn = try reader["trainedModelInferenceJobArn"].readIfPresent() ?? ""
+        value.trainedModelVersionIdentifier = try reader["trainedModelVersionIdentifier"].readIfPresent()
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
@@ -7936,6 +8990,19 @@ extension ListTrainedModelsOutput {
     }
 }
 
+extension ListTrainedModelVersionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTrainedModelVersionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTrainedModelVersionsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.trainedModels = try reader["trainedModels"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.TrainedModelSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ListTrainingDatasetsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTrainingDatasetsOutput {
@@ -8038,12 +9105,13 @@ enum CancelTrainedModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8055,12 +9123,13 @@ enum CancelTrainedModelInferenceJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8072,13 +9141,14 @@ enum CreateAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8090,13 +9160,14 @@ enum CreateConfiguredAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8108,12 +9179,13 @@ enum CreateConfiguredModelAlgorithmOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8125,13 +9197,14 @@ enum CreateConfiguredModelAlgorithmAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8143,13 +9216,14 @@ enum CreateMLInputChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8161,13 +9235,15 @@ enum CreateTrainedModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8179,11 +9255,12 @@ enum CreateTrainingDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8195,12 +9272,13 @@ enum DeleteAudienceGenerationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8212,12 +9290,13 @@ enum DeleteAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8229,12 +9308,13 @@ enum DeleteConfiguredAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8246,11 +9326,12 @@ enum DeleteConfiguredAudienceModelPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8262,12 +9343,13 @@ enum DeleteConfiguredModelAlgorithmOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8279,12 +9361,13 @@ enum DeleteConfiguredModelAlgorithmAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8296,11 +9379,12 @@ enum DeleteMLConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8312,12 +9396,13 @@ enum DeleteMLInputChannelDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8329,12 +9414,13 @@ enum DeleteTrainedModelOutputOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8346,12 +9432,13 @@ enum DeleteTrainingDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8363,11 +9450,12 @@ enum GetAudienceGenerationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8379,11 +9467,12 @@ enum GetAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8395,11 +9484,12 @@ enum GetCollaborationConfiguredModelAlgorithmAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8411,11 +9501,12 @@ enum GetCollaborationMLInputChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8427,11 +9518,12 @@ enum GetCollaborationTrainedModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8443,11 +9535,12 @@ enum GetConfiguredAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8459,11 +9552,12 @@ enum GetConfiguredAudienceModelPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8475,11 +9569,12 @@ enum GetConfiguredModelAlgorithmOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8491,11 +9586,12 @@ enum GetConfiguredModelAlgorithmAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8507,11 +9603,12 @@ enum GetMLConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8523,11 +9620,12 @@ enum GetMLInputChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8539,11 +9637,12 @@ enum GetTrainedModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8555,11 +9654,12 @@ enum GetTrainedModelInferenceJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8571,11 +9671,12 @@ enum GetTrainingDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8587,10 +9688,11 @@ enum ListAudienceExportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8602,10 +9704,11 @@ enum ListAudienceGenerationJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8617,10 +9720,11 @@ enum ListAudienceModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8632,10 +9736,11 @@ enum ListCollaborationConfiguredModelAlgorithmAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8647,10 +9752,11 @@ enum ListCollaborationMLInputChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8662,10 +9768,11 @@ enum ListCollaborationTrainedModelExportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8677,10 +9784,11 @@ enum ListCollaborationTrainedModelInferenceJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8692,10 +9800,11 @@ enum ListCollaborationTrainedModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8707,10 +9816,11 @@ enum ListConfiguredAudienceModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8722,10 +9832,11 @@ enum ListConfiguredModelAlgorithmAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8737,10 +9848,11 @@ enum ListConfiguredModelAlgorithmsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8752,10 +9864,11 @@ enum ListMLInputChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8767,7 +9880,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8783,10 +9896,11 @@ enum ListTrainedModelInferenceJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8798,10 +9912,28 @@ enum ListTrainedModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListTrainedModelVersionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8813,10 +9945,11 @@ enum ListTrainingDatasetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8828,11 +9961,12 @@ enum PutConfiguredAudienceModelPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8844,10 +9978,11 @@ enum PutMLConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8859,13 +9994,14 @@ enum StartAudienceExportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8877,13 +10013,14 @@ enum StartAudienceGenerationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8895,12 +10032,13 @@ enum StartTrainedModelExportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8912,13 +10050,14 @@ enum StartTrainedModelInferenceJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8930,7 +10069,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8946,7 +10085,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8962,47 +10101,22 @@ enum UpdateConfiguredAudienceModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
 }
 
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9013,9 +10127,22 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -9026,11 +10153,11 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
+        var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -9039,13 +10166,103 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension CleanRoomsMLClientTypes.StatusDetails {
+extension ValidationException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.StatusDetails {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaName = try reader["quotaName"].readIfPresent()
+        value.properties.quotaValue = try reader["quotaValue"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServiceException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServiceException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.AccessBudget {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AccessBudget {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.StatusDetails()
-        value.statusCode = try reader["statusCode"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
+        var value = CleanRoomsMLClientTypes.AccessBudget()
+        value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
+        value.details = try reader["details"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.AccessBudgetDetails.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.aggregateRemainingBudget = try reader["aggregateRemainingBudget"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.AccessBudgetDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AccessBudgetDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.AccessBudgetDetails()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.remainingBudget = try reader["remainingBudget"].readIfPresent() ?? 0
+        value.budget = try reader["budget"].readIfPresent() ?? 0
+        value.budgetType = try reader["budgetType"].readIfPresent() ?? .sdkUnknown("")
+        value.autoRefresh = try reader["autoRefresh"].readIfPresent()
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.AudienceDestination {
+
+    static func write(value: CleanRoomsMLClientTypes.AudienceDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Destination"].write(value.s3Destination, with: CleanRoomsMLClientTypes.S3ConfigMap.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.AudienceDestination()
+        value.s3Destination = try reader["s3Destination"].readIfPresent(with: CleanRoomsMLClientTypes.S3ConfigMap.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.AudienceExportJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceExportJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.AudienceExportJobSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.audienceGenerationJobArn = try reader["audienceGenerationJobArn"].readIfPresent() ?? ""
+        value.audienceSize = try reader["audienceSize"].readIfPresent(with: CleanRoomsMLClientTypes.AudienceSize.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusDetails = try reader["statusDetails"].readIfPresent(with: CleanRoomsMLClientTypes.StatusDetails.read(from:))
+        value.outputLocation = try reader["outputLocation"].readIfPresent()
         return value
     }
 }
@@ -9056,6 +10273,7 @@ extension CleanRoomsMLClientTypes.AudienceGenerationJobDataSource {
         guard let value else { return }
         try writer["dataSource"].write(value.dataSource, with: CleanRoomsMLClientTypes.S3ConfigMap.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
+        try writer["sqlComputeConfiguration"].write(value.sqlComputeConfiguration, with: CleanRoomsMLClientTypes.ComputeConfiguration.write(value:to:))
         try writer["sqlParameters"].write(value.sqlParameters, with: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters.write(value:to:))
     }
 
@@ -9065,40 +10283,41 @@ extension CleanRoomsMLClientTypes.AudienceGenerationJobDataSource {
         value.dataSource = try reader["dataSource"].readIfPresent(with: CleanRoomsMLClientTypes.S3ConfigMap.read(from:))
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         value.sqlParameters = try reader["sqlParameters"].readIfPresent(with: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters.read(from:))
+        value.sqlComputeConfiguration = try reader["sqlComputeConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.ComputeConfiguration.read(from:))
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.ProtectedQuerySQLParameters {
+extension CleanRoomsMLClientTypes.AudienceGenerationJobSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["analysisTemplateArn"].write(value.analysisTemplateArn)
-        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["queryString"].write(value.queryString)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ProtectedQuerySQLParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceGenerationJobSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ProtectedQuerySQLParameters()
-        value.queryString = try reader["queryString"].readIfPresent()
-        value.analysisTemplateArn = try reader["analysisTemplateArn"].readIfPresent()
-        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = CleanRoomsMLClientTypes.AudienceGenerationJobSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.audienceGenerationJobArn = try reader["audienceGenerationJobArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.configuredAudienceModelArn = try reader["configuredAudienceModelArn"].readIfPresent() ?? ""
+        value.collaborationId = try reader["collaborationId"].readIfPresent()
+        value.startedBy = try reader["startedBy"].readIfPresent()
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.S3ConfigMap {
+extension CleanRoomsMLClientTypes.AudienceModelSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.S3ConfigMap?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3Uri"].write(value.s3Uri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.S3ConfigMap {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceModelSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.S3ConfigMap()
-        value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.AudienceModelSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.audienceModelArn = try reader["audienceModelArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.trainingDatasetArn = try reader["trainingDatasetArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["description"].readIfPresent()
         return value
     }
 }
@@ -9110,17 +10329,6 @@ extension CleanRoomsMLClientTypes.AudienceQualityMetrics {
         var value = CleanRoomsMLClientTypes.AudienceQualityMetrics()
         value.relevanceMetrics = try reader["relevanceMetrics"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.RelevanceMetric.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.recallMetric = try reader["recallMetric"].readIfPresent()
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.RelevanceMetric {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.RelevanceMetric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.RelevanceMetric()
-        value.audienceSize = try reader["audienceSize"].readIfPresent(with: CleanRoomsMLClientTypes.AudienceSize.read(from:))
-        value.score = try reader["score"].readIfPresent()
         return value
     }
 }
@@ -9142,223 +10350,6 @@ extension CleanRoomsMLClientTypes.AudienceSize {
     }
 }
 
-extension CleanRoomsMLClientTypes.PrivacyConfiguration {
-
-    static func write(value: CleanRoomsMLClientTypes.PrivacyConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["policies"].write(value.policies, with: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.PrivacyConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.PrivacyConfiguration()
-        value.policies = try reader["policies"].readIfPresent(with: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies.read(from:))
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.PrivacyConfigurationPolicies {
-
-    static func write(value: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["trainedModelExports"].write(value.trainedModelExports, with: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy.write(value:to:))
-        try writer["trainedModelInferenceJobs"].write(value.trainedModelInferenceJobs, with: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy.write(value:to:))
-        try writer["trainedModels"].write(value.trainedModels, with: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.PrivacyConfigurationPolicies {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.PrivacyConfigurationPolicies()
-        value.trainedModels = try reader["trainedModels"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy.read(from:))
-        value.trainedModelExports = try reader["trainedModelExports"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy.read(from:))
-        value.trainedModelInferenceJobs = try reader["trainedModelInferenceJobs"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy.read(from:))
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy {
-
-    static func write(value: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerLogs"].writeList(value.containerLogs, memberWritingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["maxOutputSize"].write(value.maxOutputSize, with: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy()
-        value.containerLogs = try reader["containerLogs"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.maxOutputSize = try reader["maxOutputSize"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize.read(from:))
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize {
-
-    static func write(value: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["unit"].write(value.unit)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize()
-        value.unit = try reader["unit"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["value"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.LogsConfigurationPolicy {
-
-    static func write(value: CleanRoomsMLClientTypes.LogsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowedAccountIds"].writeList(value.allowedAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["filterPattern"].write(value.filterPattern)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.LogsConfigurationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.LogsConfigurationPolicy()
-        value.allowedAccountIds = try reader["allowedAccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.filterPattern = try reader["filterPattern"].readIfPresent()
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy {
-
-    static func write(value: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filesToExport"].writeList(value.filesToExport, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CleanRoomsMLClientTypes.TrainedModelExportFileType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["maxSize"].write(value.maxSize, with: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy()
-        value.maxSize = try reader["maxSize"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize.read(from:))
-        value.filesToExport = try reader["filesToExport"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CleanRoomsMLClientTypes.TrainedModelExportFileType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.TrainedModelExportsMaxSize {
-
-    static func write(value: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["unit"].write(value.unit)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelExportsMaxSize {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.TrainedModelExportsMaxSize()
-        value.unit = try reader["unit"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["value"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy {
-
-    static func write(value: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerLogs"].writeList(value.containerLogs, memberWritingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["containerMetrics"].write(value.containerMetrics, with: CleanRoomsMLClientTypes.MetricsConfigurationPolicy.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy()
-        value.containerLogs = try reader["containerLogs"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.containerMetrics = try reader["containerMetrics"].readIfPresent(with: CleanRoomsMLClientTypes.MetricsConfigurationPolicy.read(from:))
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.MetricsConfigurationPolicy {
-
-    static func write(value: CleanRoomsMLClientTypes.MetricsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["noiseLevel"].write(value.noiseLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MetricsConfigurationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.MetricsConfigurationPolicy()
-        value.noiseLevel = try reader["noiseLevel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.ResourceConfig {
-
-    static func write(value: CleanRoomsMLClientTypes.ResourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceCount"].write(value.instanceCount)
-        try writer["instanceType"].write(value.instanceType)
-        try writer["volumeSizeInGB"].write(value.volumeSizeInGB)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ResourceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ResourceConfig()
-        value.instanceCount = try reader["instanceCount"].readIfPresent() ?? 1
-        value.instanceType = try reader["instanceType"].readIfPresent() ?? .sdkUnknown("")
-        value.volumeSizeInGB = try reader["volumeSizeInGB"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.StoppingCondition {
-
-    static func write(value: CleanRoomsMLClientTypes.StoppingCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxRuntimeInSeconds"].write(value.maxRuntimeInSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.StoppingCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.StoppingCondition()
-        value.maxRuntimeInSeconds = try reader["maxRuntimeInSeconds"].readIfPresent() ?? 86400
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig {
-
-    static func write(value: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destination"].write(value.destination, with: CleanRoomsMLClientTypes.AudienceDestination.write(value:to:))
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig()
-        value.destination = try reader["destination"].readIfPresent(with: CleanRoomsMLClientTypes.AudienceDestination.read(from:))
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.AudienceDestination {
-
-    static func write(value: CleanRoomsMLClientTypes.AudienceDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3Destination"].write(value.s3Destination, with: CleanRoomsMLClientTypes.S3ConfigMap.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.AudienceDestination()
-        value.s3Destination = try reader["s3Destination"].readIfPresent(with: CleanRoomsMLClientTypes.S3ConfigMap.read(from:))
-        return value
-    }
-}
-
 extension CleanRoomsMLClientTypes.AudienceSizeConfig {
 
     static func write(value: CleanRoomsMLClientTypes.AudienceSizeConfig?, to writer: SmithyJSON.Writer) throws {
@@ -9376,145 +10367,137 @@ extension CleanRoomsMLClientTypes.AudienceSizeConfig {
     }
 }
 
-extension CleanRoomsMLClientTypes.ContainerConfig {
+extension CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.ContainerConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["arguments"].writeList(value.arguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["entrypoint"].writeList(value.entrypoint, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["imageUri"].write(value.imageUri)
-        try writer["metricDefinitions"].writeList(value.metricDefinitions, memberWritingClosure: CleanRoomsMLClientTypes.MetricDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ContainerConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ContainerConfig()
-        value.imageUri = try reader["imageUri"].readIfPresent() ?? ""
-        value.entrypoint = try reader["entrypoint"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.arguments = try reader["arguments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.metricDefinitions = try reader["metricDefinitions"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.MetricDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.MetricDefinition {
-
-    static func write(value: CleanRoomsMLClientTypes.MetricDefinition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["regex"].write(value.regex)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MetricDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.MetricDefinition()
+        var value = CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
-        value.regex = try reader["regex"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
+        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
+        value.configuredModelAlgorithmArn = try reader["configuredModelAlgorithmArn"].readIfPresent() ?? ""
+        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InferenceContainerConfig {
+extension CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.InferenceContainerConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["imageUri"].write(value.imageUri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceContainerConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.InferenceContainerConfig()
-        value.imageUri = try reader["imageUri"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
+        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.configuredModelAlgorithmAssociations = try reader["configuredModelAlgorithmAssociations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.payerConfiguration = try reader["payerConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.PayerConfiguration.read(from:))
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.MLOutputConfiguration {
+extension CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.MLOutputConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destination"].write(value.destination, with: CleanRoomsMLClientTypes.Destination.write(value:to:))
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MLOutputConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.MLOutputConfiguration()
-        value.destination = try reader["destination"].readIfPresent(with: CleanRoomsMLClientTypes.Destination.read(from:))
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.outputConfiguration = try reader["outputConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelExportOutputConfiguration.read(from:))
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusDetails = try reader["statusDetails"].readIfPresent(with: CleanRoomsMLClientTypes.StatusDetails.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
+        value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
+        value.trainedModelVersionIdentifier = try reader["trainedModelVersionIdentifier"].readIfPresent()
+        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
+        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.Destination {
+extension CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3Destination"].write(value.s3Destination, with: CleanRoomsMLClientTypes.S3ConfigMap.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.Destination {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.Destination()
-        value.s3Destination = try reader["s3Destination"].readIfPresent(with: CleanRoomsMLClientTypes.S3ConfigMap.read(from:))
+        var value = CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary()
+        value.trainedModelInferenceJobArn = try reader["trainedModelInferenceJobArn"].readIfPresent() ?? ""
+        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent()
+        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
+        value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
+        value.trainedModelVersionIdentifier = try reader["trainedModelVersionIdentifier"].readIfPresent()
+        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.outputConfiguration = try reader["outputConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.InferenceOutputConfiguration.read(from:))
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.metricsStatus = try reader["metricsStatus"].readIfPresent()
+        value.metricsStatusDetails = try reader["metricsStatusDetails"].readIfPresent()
+        value.logsStatus = try reader["logsStatus"].readIfPresent()
+        value.logsStatusDetails = try reader["logsStatusDetails"].readIfPresent()
+        value.mlModelInferencePayerAccountId = try reader["mlModelInferencePayerAccountId"].readIfPresent()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InputChannel {
+extension CleanRoomsMLClientTypes.CollaborationTrainedModelSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.InputChannel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dataSource"].write(value.dataSource, with: CleanRoomsMLClientTypes.InputChannelDataSource.write(value:to:))
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InputChannel {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationTrainedModelSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.InputChannel()
-        value.dataSource = try reader["dataSource"].readIfPresent(with: CleanRoomsMLClientTypes.InputChannelDataSource.read(from:))
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.CollaborationTrainedModelSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.versionIdentifier = try reader["versionIdentifier"].readIfPresent()
+        value.incrementalTrainingDataChannels = try reader["incrementalTrainingDataChannels"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.description = try reader["description"].readIfPresent()
+        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
+        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
+        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
+        value.mlModelTrainingPayerAccountId = try reader["mlModelTrainingPayerAccountId"].readIfPresent()
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InputChannelDataSource {
+extension CleanRoomsMLClientTypes.ColumnClassificationDetails {
 
-    static func write(value: CleanRoomsMLClientTypes.InputChannelDataSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .protectedqueryinputparameters(protectedqueryinputparameters):
-                try writer["protectedQueryInputParameters"].write(protectedqueryinputparameters, with: CleanRoomsMLClientTypes.ProtectedQueryInputParameters.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InputChannelDataSource {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ColumnClassificationDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "protectedQueryInputParameters":
-                return .protectedqueryinputparameters(try reader["protectedQueryInputParameters"].read(with: CleanRoomsMLClientTypes.ProtectedQueryInputParameters.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
+        var value = CleanRoomsMLClientTypes.ColumnClassificationDetails()
+        value.columnMapping = try reader["columnMapping"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.SyntheticDataColumnProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
     }
 }
 
-extension CleanRoomsMLClientTypes.ProtectedQueryInputParameters {
+extension CleanRoomsMLClientTypes.ColumnSchema {
 
-    static func write(value: CleanRoomsMLClientTypes.ProtectedQueryInputParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CleanRoomsMLClientTypes.ColumnSchema?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["computeConfiguration"].write(value.computeConfiguration, with: CleanRoomsMLClientTypes.ComputeConfiguration.write(value:to:))
-        try writer["sqlParameters"].write(value.sqlParameters, with: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters.write(value:to:))
+        try writer["columnName"].write(value.columnName)
+        try writer["columnTypes"].writeList(value.columnTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CleanRoomsMLClientTypes.ColumnType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ProtectedQueryInputParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ColumnSchema {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ProtectedQueryInputParameters()
-        value.sqlParameters = try reader["sqlParameters"].readIfPresent(with: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters.read(from:))
-        value.computeConfiguration = try reader["computeConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.ComputeConfiguration.read(from:))
+        var value = CleanRoomsMLClientTypes.ColumnSchema()
+        value.columnName = try reader["columnName"].readIfPresent() ?? ""
+        value.columnTypes = try reader["columnTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CleanRoomsMLClientTypes.ColumnType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -9543,115 +10526,113 @@ extension CleanRoomsMLClientTypes.ComputeConfiguration {
     }
 }
 
-extension CleanRoomsMLClientTypes.WorkerComputeConfiguration {
+extension CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig {
 
-    static func write(value: CleanRoomsMLClientTypes.WorkerComputeConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["number"].write(value.number)
-        try writer["type"].write(value.type)
+        try writer["destination"].write(value.destination, with: CleanRoomsMLClientTypes.AudienceDestination.write(value:to:))
+        try writer["roleArn"].write(value.roleArn)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.WorkerComputeConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.WorkerComputeConfiguration()
-        value.type = try reader["type"].readIfPresent() ?? .cr1x
-        value.number = try reader["number"].readIfPresent() ?? 16
+        var value = CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig()
+        value.destination = try reader["destination"].readIfPresent(with: CleanRoomsMLClientTypes.AudienceDestination.read(from:))
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.ModelTrainingDataChannel {
+extension CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.ModelTrainingDataChannel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["channelName"].write(value.channelName)
-        try writer["mlInputChannelArn"].write(value.mlInputChannelArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ModelTrainingDataChannel {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ModelTrainingDataChannel()
-        value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
-        value.channelName = try reader["channelName"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.audienceModelArn = try reader["audienceModelArn"].readIfPresent() ?? ""
+        value.outputConfig = try reader["outputConfig"].readIfPresent(with: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.configuredAudienceModelArn = try reader["configuredAudienceModelArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InferenceResourceConfig {
+extension CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.InferenceResourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceCount"].write(value.instanceCount)
-        try writer["instanceType"].write(value.instanceType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceResourceConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.InferenceResourceConfig()
-        value.instanceType = try reader["instanceType"].readIfPresent() ?? .sdkUnknown("")
-        value.instanceCount = try reader["instanceCount"].readIfPresent() ?? 1
+        var value = CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
+        value.configuredModelAlgorithmArn = try reader["configuredModelAlgorithmArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
+        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InferenceOutputConfiguration {
+extension CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary {
 
-    static func write(value: CleanRoomsMLClientTypes.InferenceOutputConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accept"].write(value.accept)
-        try writer["members"].writeList(value.members, memberWritingClosure: CleanRoomsMLClientTypes.InferenceReceiverMember.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceOutputConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.InferenceOutputConfiguration()
-        value.accept = try reader["accept"].readIfPresent() ?? "application/json"
-        value.members = try reader["members"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.InferenceReceiverMember.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary()
+        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.configuredModelAlgorithmArn = try reader["configuredModelAlgorithmArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InferenceReceiverMember {
+extension CleanRoomsMLClientTypes.ContainerConfig {
 
-    static func write(value: CleanRoomsMLClientTypes.InferenceReceiverMember?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CleanRoomsMLClientTypes.ContainerConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["accountId"].write(value.accountId)
+        try writer["arguments"].writeList(value.arguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["entrypoint"].writeList(value.entrypoint, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["imageUri"].write(value.imageUri)
+        try writer["metricDefinitions"].writeList(value.metricDefinitions, memberWritingClosure: CleanRoomsMLClientTypes.MetricDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceReceiverMember {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ContainerConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.InferenceReceiverMember()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.ContainerConfig()
+        value.imageUri = try reader["imageUri"].readIfPresent() ?? ""
+        value.entrypoint = try reader["entrypoint"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.arguments = try reader["arguments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metricDefinitions = try reader["metricDefinitions"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.MetricDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.ModelInferenceDataSource {
+extension CleanRoomsMLClientTypes.CustomEntityConfig {
 
-    static func write(value: CleanRoomsMLClientTypes.ModelInferenceDataSource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CleanRoomsMLClientTypes.CustomEntityConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["mlInputChannelArn"].write(value.mlInputChannelArn)
+        try writer["customDataIdentifiers"].writeList(value.customDataIdentifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ModelInferenceDataSource {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CustomEntityConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ModelInferenceDataSource()
-        value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.CustomEntityConfig()
+        value.customDataIdentifiers = try reader["customDataIdentifiers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.InferenceContainerExecutionParameters {
+extension CleanRoomsMLClientTypes.DataPrivacyScores {
 
-    static func write(value: CleanRoomsMLClientTypes.InferenceContainerExecutionParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxPayloadInMB"].write(value.maxPayloadInMB)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceContainerExecutionParameters {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.DataPrivacyScores {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.InferenceContainerExecutionParameters()
-        value.maxPayloadInMB = try reader["maxPayloadInMB"].readIfPresent()
+        var value = CleanRoomsMLClientTypes.DataPrivacyScores()
+        value.membershipInferenceAttackScores = try reader["membershipInferenceAttackScores"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.MembershipInferenceAttackScore.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -9705,6 +10686,21 @@ extension CleanRoomsMLClientTypes.DataSource {
     }
 }
 
+extension CleanRoomsMLClientTypes.Destination {
+
+    static func write(value: CleanRoomsMLClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Destination"].write(value.s3Destination, with: CleanRoomsMLClientTypes.S3ConfigMap.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.Destination()
+        value.s3Destination = try reader["s3Destination"].readIfPresent(with: CleanRoomsMLClientTypes.S3ConfigMap.read(from:))
+        return value
+    }
+}
+
 extension CleanRoomsMLClientTypes.GlueDataSource {
 
     static func write(value: CleanRoomsMLClientTypes.GlueDataSource?, to writer: SmithyJSON.Writer) throws {
@@ -9724,128 +10720,532 @@ extension CleanRoomsMLClientTypes.GlueDataSource {
     }
 }
 
-extension CleanRoomsMLClientTypes.ColumnSchema {
+extension CleanRoomsMLClientTypes.IncrementalTrainingDataChannel {
 
-    static func write(value: CleanRoomsMLClientTypes.ColumnSchema?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: CleanRoomsMLClientTypes.IncrementalTrainingDataChannel?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["columnName"].write(value.columnName)
-        try writer["columnTypes"].writeList(value.columnTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CleanRoomsMLClientTypes.ColumnType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["channelName"].write(value.channelName)
+        try writer["trainedModelArn"].write(value.trainedModelArn)
+        try writer["versionIdentifier"].write(value.versionIdentifier)
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ColumnSchema {
+extension CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ColumnSchema()
-        value.columnName = try reader["columnName"].readIfPresent() ?? ""
-        value.columnTypes = try reader["columnTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CleanRoomsMLClientTypes.ColumnType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput()
+        value.channelName = try reader["channelName"].readIfPresent() ?? ""
+        value.versionIdentifier = try reader["versionIdentifier"].readIfPresent()
+        value.modelName = try reader["modelName"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.AudienceExportJobSummary {
+extension CleanRoomsMLClientTypes.InferenceContainerConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceExportJobSummary {
+    static func write(value: CleanRoomsMLClientTypes.InferenceContainerConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["imageUri"].write(value.imageUri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceContainerConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.AudienceExportJobSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        var value = CleanRoomsMLClientTypes.InferenceContainerConfig()
+        value.imageUri = try reader["imageUri"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.InferenceContainerExecutionParameters {
+
+    static func write(value: CleanRoomsMLClientTypes.InferenceContainerExecutionParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxPayloadInMB"].write(value.maxPayloadInMB)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceContainerExecutionParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.InferenceContainerExecutionParameters()
+        value.maxPayloadInMB = try reader["maxPayloadInMB"].readIfPresent()
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.InferenceOutputConfiguration {
+
+    static func write(value: CleanRoomsMLClientTypes.InferenceOutputConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accept"].write(value.accept)
+        try writer["members"].writeList(value.members, memberWritingClosure: CleanRoomsMLClientTypes.InferenceReceiverMember.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceOutputConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.InferenceOutputConfiguration()
+        value.accept = try reader["accept"].readIfPresent() ?? "application/json"
+        value.members = try reader["members"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.InferenceReceiverMember.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.InferenceReceiverMember {
+
+    static func write(value: CleanRoomsMLClientTypes.InferenceReceiverMember?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceReceiverMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.InferenceReceiverMember()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.InferenceResourceConfig {
+
+    static func write(value: CleanRoomsMLClientTypes.InferenceResourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceCount"].write(value.instanceCount)
+        try writer["instanceType"].write(value.instanceType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InferenceResourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.InferenceResourceConfig()
+        value.instanceType = try reader["instanceType"].readIfPresent() ?? .sdkUnknown("")
+        value.instanceCount = try reader["instanceCount"].readIfPresent() ?? 1
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.InputChannel {
+
+    static func write(value: CleanRoomsMLClientTypes.InputChannel?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataSource"].write(value.dataSource, with: CleanRoomsMLClientTypes.InputChannelDataSource.write(value:to:))
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InputChannel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.InputChannel()
+        value.dataSource = try reader["dataSource"].readIfPresent(with: CleanRoomsMLClientTypes.InputChannelDataSource.read(from:))
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.InputChannelDataSource {
+
+    static func write(value: CleanRoomsMLClientTypes.InputChannelDataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .protectedqueryinputparameters(protectedqueryinputparameters):
+                try writer["protectedQueryInputParameters"].write(protectedqueryinputparameters, with: CleanRoomsMLClientTypes.ProtectedQueryInputParameters.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.InputChannelDataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "protectedQueryInputParameters":
+                return .protectedqueryinputparameters(try reader["protectedQueryInputParameters"].read(with: CleanRoomsMLClientTypes.ProtectedQueryInputParameters.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes.LogRedactionConfiguration {
+
+    static func write(value: CleanRoomsMLClientTypes.LogRedactionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customEntityConfig"].write(value.customEntityConfig, with: CleanRoomsMLClientTypes.CustomEntityConfig.write(value:to:))
+        try writer["entitiesToRedact"].writeList(value.entitiesToRedact, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CleanRoomsMLClientTypes.EntityType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.LogRedactionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.LogRedactionConfiguration()
+        value.entitiesToRedact = try reader["entitiesToRedact"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CleanRoomsMLClientTypes.EntityType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.customEntityConfig = try reader["customEntityConfig"].readIfPresent(with: CleanRoomsMLClientTypes.CustomEntityConfig.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.LogsConfigurationPolicy {
+
+    static func write(value: CleanRoomsMLClientTypes.LogsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowedAccountIds"].writeList(value.allowedAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["filterPattern"].write(value.filterPattern)
+        try writer["logRedactionConfiguration"].write(value.logRedactionConfiguration, with: CleanRoomsMLClientTypes.LogRedactionConfiguration.write(value:to:))
+        try writer["logType"].write(value.logType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.LogsConfigurationPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.LogsConfigurationPolicy()
+        value.allowedAccountIds = try reader["allowedAccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.filterPattern = try reader["filterPattern"].readIfPresent()
+        value.logType = try reader["logType"].readIfPresent() ?? CleanRoomsMLClientTypes.LogType.all
+        value.logRedactionConfiguration = try reader["logRedactionConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.LogRedactionConfiguration.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.MembershipInferenceAttackScore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MembershipInferenceAttackScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.MembershipInferenceAttackScore()
+        value.attackVersion = try reader["attackVersion"].readIfPresent() ?? .sdkUnknown("")
+        value.score = try reader["score"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.MetricDefinition {
+
+    static func write(value: CleanRoomsMLClientTypes.MetricDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["regex"].write(value.regex)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MetricDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.MetricDefinition()
         value.name = try reader["name"].readIfPresent() ?? ""
-        value.audienceGenerationJobArn = try reader["audienceGenerationJobArn"].readIfPresent() ?? ""
-        value.audienceSize = try reader["audienceSize"].readIfPresent(with: CleanRoomsMLClientTypes.AudienceSize.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusDetails = try reader["statusDetails"].readIfPresent(with: CleanRoomsMLClientTypes.StatusDetails.read(from:))
-        value.outputLocation = try reader["outputLocation"].readIfPresent()
+        value.regex = try reader["regex"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.AudienceGenerationJobSummary {
+extension CleanRoomsMLClientTypes.MetricsConfigurationPolicy {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceGenerationJobSummary {
+    static func write(value: CleanRoomsMLClientTypes.MetricsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["noiseLevel"].write(value.noiseLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MetricsConfigurationPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.AudienceGenerationJobSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.audienceGenerationJobArn = try reader["audienceGenerationJobArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.configuredAudienceModelArn = try reader["configuredAudienceModelArn"].readIfPresent() ?? ""
-        value.collaborationId = try reader["collaborationId"].readIfPresent()
-        value.startedBy = try reader["startedBy"].readIfPresent()
+        var value = CleanRoomsMLClientTypes.MetricsConfigurationPolicy()
+        value.noiseLevel = try reader["noiseLevel"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.AudienceModelSummary {
+extension CleanRoomsMLClientTypes.MLInputChannelSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.AudienceModelSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MLInputChannelSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.AudienceModelSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.audienceModelArn = try reader["audienceModelArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.trainingDatasetArn = try reader["trainingDatasetArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.CollaborationConfiguredModelAlgorithmAssociationSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
-        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
-        value.configuredModelAlgorithmArn = try reader["configuredModelAlgorithmArn"].readIfPresent() ?? ""
-        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.CollaborationMLInputChannelSummary()
+        var value = CleanRoomsMLClientTypes.MLInputChannelSummary()
         value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
         value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent() ?? ""
         value.configuredModelAlgorithmAssociations = try reader["configuredModelAlgorithmAssociations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.protectedQueryIdentifier = try reader["protectedQueryIdentifier"].readIfPresent()
         value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
         value.description = try reader["description"].readIfPresent()
+        value.payerConfiguration = try reader["payerConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.PayerConfiguration.read(from:))
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary {
+extension CleanRoomsMLClientTypes.MLOutputConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary {
+    static func write(value: CleanRoomsMLClientTypes.MLOutputConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination, with: CleanRoomsMLClientTypes.Destination.write(value:to:))
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MLOutputConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.CollaborationTrainedModelExportJobSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.outputConfiguration = try reader["outputConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelExportOutputConfiguration.read(from:))
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusDetails = try reader["statusDetails"].readIfPresent(with: CleanRoomsMLClientTypes.StatusDetails.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
-        value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
-        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
-        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.MLOutputConfiguration()
+        value.destination = try reader["destination"].readIfPresent(with: CleanRoomsMLClientTypes.Destination.read(from:))
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.MLSyntheticDataParameters {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MLSyntheticDataParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.MLSyntheticDataParameters()
+        value.epsilon = try reader["epsilon"].readIfPresent() ?? 0.0
+        value.maxMembershipInferenceAttackScore = try reader["maxMembershipInferenceAttackScore"].readIfPresent() ?? 0.0
+        value.columnClassification = try reader["columnClassification"].readIfPresent(with: CleanRoomsMLClientTypes.ColumnClassificationDetails.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.ModelInferenceDataSource {
+
+    static func write(value: CleanRoomsMLClientTypes.ModelInferenceDataSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mlInputChannelArn"].write(value.mlInputChannelArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ModelInferenceDataSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.ModelInferenceDataSource()
+        value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.ModelTrainingDataChannel {
+
+    static func write(value: CleanRoomsMLClientTypes.ModelTrainingDataChannel?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["channelName"].write(value.channelName)
+        try writer["mlInputChannelArn"].write(value.mlInputChannelArn)
+        try writer["s3DataDistributionType"].write(value.s3DataDistributionType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ModelTrainingDataChannel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.ModelTrainingDataChannel()
+        value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
+        value.channelName = try reader["channelName"].readIfPresent() ?? ""
+        value.s3DataDistributionType = try reader["s3DataDistributionType"].readIfPresent() ?? CleanRoomsMLClientTypes.S3DataDistributionType.fullyReplicated
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.PayerConfiguration {
+
+    static func write(value: CleanRoomsMLClientTypes.PayerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["computePayerAccountId"].write(value.computePayerAccountId)
+        try writer["syntheticDataPayerAccountId"].write(value.syntheticDataPayerAccountId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.PayerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.PayerConfiguration()
+        value.computePayerAccountId = try reader["computePayerAccountId"].readIfPresent()
+        value.syntheticDataPayerAccountId = try reader["syntheticDataPayerAccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.PrivacyBudgets {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.PrivacyBudgets {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "accessBudgets":
+                return .accessbudgets(try reader["accessBudgets"].readList(memberReadingClosure: CleanRoomsMLClientTypes.AccessBudget.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension CleanRoomsMLClientTypes.PrivacyConfiguration {
+
+    static func write(value: CleanRoomsMLClientTypes.PrivacyConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["policies"].write(value.policies, with: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.PrivacyConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.PrivacyConfiguration()
+        value.policies = try reader["policies"].readIfPresent(with: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.PrivacyConfigurationPolicies {
+
+    static func write(value: CleanRoomsMLClientTypes.PrivacyConfigurationPolicies?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["trainedModelExports"].write(value.trainedModelExports, with: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy.write(value:to:))
+        try writer["trainedModelInferenceJobs"].write(value.trainedModelInferenceJobs, with: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy.write(value:to:))
+        try writer["trainedModels"].write(value.trainedModels, with: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.PrivacyConfigurationPolicies {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.PrivacyConfigurationPolicies()
+        value.trainedModels = try reader["trainedModels"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy.read(from:))
+        value.trainedModelExports = try reader["trainedModelExports"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy.read(from:))
+        value.trainedModelInferenceJobs = try reader["trainedModelInferenceJobs"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.ProtectedQueryInputParameters {
+
+    static func write(value: CleanRoomsMLClientTypes.ProtectedQueryInputParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["computeConfiguration"].write(value.computeConfiguration, with: CleanRoomsMLClientTypes.ComputeConfiguration.write(value:to:))
+        try writer["resultFormat"].write(value.resultFormat)
+        try writer["sqlParameters"].write(value.sqlParameters, with: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ProtectedQueryInputParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.ProtectedQueryInputParameters()
+        value.sqlParameters = try reader["sqlParameters"].readIfPresent(with: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters.read(from:))
+        value.computeConfiguration = try reader["computeConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.ComputeConfiguration.read(from:))
+        value.resultFormat = try reader["resultFormat"].readIfPresent() ?? CleanRoomsMLClientTypes.ResultFormat.csv
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.ProtectedQuerySQLParameters {
+
+    static func write(value: CleanRoomsMLClientTypes.ProtectedQuerySQLParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["analysisTemplateArn"].write(value.analysisTemplateArn)
+        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["queryString"].write(value.queryString)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ProtectedQuerySQLParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.ProtectedQuerySQLParameters()
+        value.queryString = try reader["queryString"].readIfPresent()
+        value.analysisTemplateArn = try reader["analysisTemplateArn"].readIfPresent()
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.RelevanceMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.RelevanceMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.RelevanceMetric()
+        value.audienceSize = try reader["audienceSize"].readIfPresent(with: CleanRoomsMLClientTypes.AudienceSize.read(from:))
+        value.score = try reader["score"].readIfPresent()
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.ResourceConfig {
+
+    static func write(value: CleanRoomsMLClientTypes.ResourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceCount"].write(value.instanceCount)
+        try writer["instanceType"].write(value.instanceType)
+        try writer["volumeSizeInGB"].write(value.volumeSizeInGB)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ResourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.ResourceConfig()
+        value.instanceCount = try reader["instanceCount"].readIfPresent() ?? 1
+        value.instanceType = try reader["instanceType"].readIfPresent() ?? .sdkUnknown("")
+        value.volumeSizeInGB = try reader["volumeSizeInGB"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.S3ConfigMap {
+
+    static func write(value: CleanRoomsMLClientTypes.S3ConfigMap?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Uri"].write(value.s3Uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.S3ConfigMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.S3ConfigMap()
+        value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.StatusDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.StatusDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.StatusDetails()
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.StoppingCondition {
+
+    static func write(value: CleanRoomsMLClientTypes.StoppingCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxRuntimeInSeconds"].write(value.maxRuntimeInSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.StoppingCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.StoppingCondition()
+        value.maxRuntimeInSeconds = try reader["maxRuntimeInSeconds"].readIfPresent() ?? 86400
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.SyntheticDataColumnProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.SyntheticDataColumnProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.SyntheticDataColumnProperties()
+        value.columnName = try reader["columnName"].readIfPresent() ?? ""
+        value.columnType = try reader["columnType"].readIfPresent() ?? .sdkUnknown("")
+        value.isPredictiveValue = try reader["isPredictiveValue"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.SyntheticDataConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.SyntheticDataConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.SyntheticDataConfiguration()
+        value.syntheticDataParameters = try reader["syntheticDataParameters"].readIfPresent(with: CleanRoomsMLClientTypes.MLSyntheticDataParameters.read(from:))
+        value.syntheticDataEvaluationScores = try reader["syntheticDataEvaluationScores"].readIfPresent(with: CleanRoomsMLClientTypes.SyntheticDataEvaluationScores.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.SyntheticDataEvaluationScores {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.SyntheticDataEvaluationScores {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.SyntheticDataEvaluationScores()
+        value.dataPrivacyScores = try reader["dataPrivacyScores"].readIfPresent(with: CleanRoomsMLClientTypes.DataPrivacyScores.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize {
+
+    static func write(value: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["unit"].write(value.unit)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize()
+        value.unit = try reader["unit"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? 0.0
         return value
     }
 }
@@ -9880,113 +11280,53 @@ extension CleanRoomsMLClientTypes.TrainedModelExportReceiverMember {
     }
 }
 
-extension CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary {
+extension CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary {
+    static func write(value: CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filesToExport"].writeList(value.filesToExport, memberWritingClosure: SmithyReadWrite.WritingClosureBox<CleanRoomsMLClientTypes.TrainedModelExportFileType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxSize"].write(value.maxSize, with: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.CollaborationTrainedModelInferenceJobSummary()
-        value.trainedModelInferenceJobArn = try reader["trainedModelInferenceJobArn"].readIfPresent() ?? ""
-        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent()
-        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
-        value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
-        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.outputConfiguration = try reader["outputConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.InferenceOutputConfiguration.read(from:))
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.metricsStatus = try reader["metricsStatus"].readIfPresent()
-        value.metricsStatusDetails = try reader["metricsStatusDetails"].readIfPresent()
-        value.logsStatus = try reader["logsStatus"].readIfPresent()
-        value.logsStatusDetails = try reader["logsStatusDetails"].readIfPresent()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.TrainedModelExportsConfigurationPolicy()
+        value.maxSize = try reader["maxSize"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize.read(from:))
+        value.filesToExport = try reader["filesToExport"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<CleanRoomsMLClientTypes.TrainedModelExportFileType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.CollaborationTrainedModelSummary {
+extension CleanRoomsMLClientTypes.TrainedModelExportsMaxSize {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.CollaborationTrainedModelSummary {
+    static func write(value: CleanRoomsMLClientTypes.TrainedModelExportsMaxSize?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["unit"].write(value.unit)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelExportsMaxSize {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.CollaborationTrainedModelSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
-        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
-        value.creatorAccountId = try reader["creatorAccountId"].readIfPresent() ?? ""
+        var value = CleanRoomsMLClientTypes.TrainedModelExportsMaxSize()
+        value.unit = try reader["unit"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? 0.0
         return value
     }
 }
 
-extension CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary {
+extension CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ConfiguredAudienceModelSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.audienceModelArn = try reader["audienceModelArn"].readIfPresent() ?? ""
-        value.outputConfig = try reader["outputConfig"].readIfPresent(with: CleanRoomsMLClientTypes.ConfiguredAudienceModelOutputConfig.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.configuredAudienceModelArn = try reader["configuredAudienceModelArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
+    static func write(value: CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerLogs"].writeList(value.containerLogs, memberWritingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxOutputSize"].write(value.maxOutputSize, with: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize.write(value:to:))
     }
-}
 
-extension CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ConfiguredModelAlgorithmAssociationSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
-        value.configuredModelAlgorithmArn = try reader["configuredModelAlgorithmArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
-        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.ConfiguredModelAlgorithmSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.configuredModelAlgorithmArn = try reader["configuredModelAlgorithmArn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension CleanRoomsMLClientTypes.MLInputChannelSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.MLInputChannelSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CleanRoomsMLClientTypes.MLInputChannelSummary()
-        value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
-        value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.configuredModelAlgorithmAssociations = try reader["configuredModelAlgorithmAssociations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.protectedQueryIdentifier = try reader["protectedQueryIdentifier"].readIfPresent()
-        value.mlInputChannelArn = try reader["mlInputChannelArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.description = try reader["description"].readIfPresent()
+        var value = CleanRoomsMLClientTypes.TrainedModelInferenceJobsConfigurationPolicy()
+        value.containerLogs = try reader["containerLogs"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.maxOutputSize = try reader["maxOutputSize"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize.read(from:))
         return value
     }
 }
@@ -10000,6 +11340,7 @@ extension CleanRoomsMLClientTypes.TrainedModelInferenceJobSummary {
         value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent()
         value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
         value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
+        value.trainedModelVersionIdentifier = try reader["trainedModelVersionIdentifier"].readIfPresent()
         value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.outputConfiguration = try reader["outputConfiguration"].readIfPresent(with: CleanRoomsMLClientTypes.InferenceOutputConfiguration.read(from:))
@@ -10009,8 +11350,45 @@ extension CleanRoomsMLClientTypes.TrainedModelInferenceJobSummary {
         value.metricsStatusDetails = try reader["metricsStatusDetails"].readIfPresent()
         value.logsStatus = try reader["logsStatus"].readIfPresent()
         value.logsStatusDetails = try reader["logsStatusDetails"].readIfPresent()
+        value.mlModelInferencePayerAccountId = try reader["mlModelInferencePayerAccountId"].readIfPresent()
         value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize {
+
+    static func write(value: CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["unit"].write(value.unit)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.TrainedModelInferenceMaxOutputSize()
+        value.unit = try reader["unit"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy {
+
+    static func write(value: CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerLogs"].writeList(value.containerLogs, memberWritingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["containerMetrics"].write(value.containerMetrics, with: CleanRoomsMLClientTypes.MetricsConfigurationPolicy.write(value:to:))
+        try writer["maxArtifactSize"].write(value.maxArtifactSize, with: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.TrainedModelsConfigurationPolicy()
+        value.containerLogs = try reader["containerLogs"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.LogsConfigurationPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.containerMetrics = try reader["containerMetrics"].readIfPresent(with: CleanRoomsMLClientTypes.MetricsConfigurationPolicy.read(from:))
+        value.maxArtifactSize = try reader["maxArtifactSize"].readIfPresent(with: CleanRoomsMLClientTypes.TrainedModelArtifactMaxSize.read(from:))
         return value
     }
 }
@@ -10023,12 +11401,15 @@ extension CleanRoomsMLClientTypes.TrainedModelSummary {
         value.createTime = try reader["createTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.trainedModelArn = try reader["trainedModelArn"].readIfPresent() ?? ""
+        value.versionIdentifier = try reader["versionIdentifier"].readIfPresent()
+        value.incrementalTrainingDataChannels = try reader["incrementalTrainingDataChannels"].readListIfPresent(memberReadingClosure: CleanRoomsMLClientTypes.IncrementalTrainingDataChannelOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.name = try reader["name"].readIfPresent() ?? ""
         value.description = try reader["description"].readIfPresent()
         value.membershipIdentifier = try reader["membershipIdentifier"].readIfPresent() ?? ""
         value.collaborationIdentifier = try reader["collaborationIdentifier"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.configuredModelAlgorithmAssociationArn = try reader["configuredModelAlgorithmAssociationArn"].readIfPresent() ?? ""
+        value.mlModelTrainingPayerAccountId = try reader["mlModelTrainingPayerAccountId"].readIfPresent()
         return value
     }
 }
@@ -10045,6 +11426,49 @@ extension CleanRoomsMLClientTypes.TrainingDatasetSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.description = try reader["description"].readIfPresent()
         return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.WorkerComputeConfiguration {
+
+    static func write(value: CleanRoomsMLClientTypes.WorkerComputeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["number"].write(value.number)
+        try writer["properties"].write(value.properties, with: CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.WorkerComputeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CleanRoomsMLClientTypes.WorkerComputeConfiguration()
+        value.type = try reader["type"].readIfPresent() ?? CleanRoomsMLClientTypes.WorkerComputeType.cr1x
+        value.number = try reader["number"].readIfPresent() ?? 16
+        value.properties = try reader["properties"].readIfPresent(with: CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties.read(from:))
+        return value
+    }
+}
+
+extension CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties {
+
+    static func write(value: CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .spark(spark):
+                try writer["spark"].writeMap(spark, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CleanRoomsMLClientTypes.WorkerComputeConfigurationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "spark":
+                return .spark(try reader["spark"].readMap(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 

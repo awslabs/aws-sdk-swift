@@ -19,8 +19,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension CloudTrailDataClientTypes {
@@ -40,8 +40,7 @@ extension CloudTrailDataClientTypes {
             eventData: Swift.String? = nil,
             eventDataChecksum: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventData = eventData
             self.eventDataChecksum = eventDataChecksum
             self.id = id
@@ -63,8 +62,7 @@ extension CloudTrailDataClientTypes {
         public init(
             eventID: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventID = eventID
             self.id = id
         }
@@ -72,9 +70,9 @@ extension CloudTrailDataClientTypes {
 }
 
 /// The caller's account ID must be the same as the channel owner's account ID.
-public struct ChannelInsufficientPermission: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ChannelInsufficientPermission: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -83,22 +81,21 @@ public struct ChannelInsufficientPermission: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The channel could not be found.
-public struct ChannelNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ChannelNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -107,22 +104,21 @@ public struct ChannelNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The schema type of the event is not supported.
-public struct ChannelUnsupportedSchema: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ChannelUnsupportedSchema: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -131,22 +127,21 @@ public struct ChannelUnsupportedSchema: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Two or more entries in the request have the same event ID.
-public struct DuplicatedAuditEventId: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DuplicatedAuditEventId: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -155,22 +150,21 @@ public struct DuplicatedAuditEventId: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified channel ARN is not a valid channel ARN.
-public struct InvalidChannelARN: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidChannelARN: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -179,22 +173,21 @@ public struct InvalidChannelARN: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation requested is not supported in this region or account.
-public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -203,14 +196,13 @@ public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -229,8 +221,7 @@ public struct PutAuditEventsInput: Swift.Sendable {
         auditEvents: [CloudTrailDataClientTypes.AuditEvent]? = nil,
         channelArn: Swift.String? = nil,
         externalId: Swift.String? = nil
-    )
-    {
+    ) {
         self.auditEvents = auditEvents
         self.channelArn = channelArn
         self.externalId = externalId
@@ -255,8 +246,7 @@ extension CloudTrailDataClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.id = id
@@ -275,8 +265,7 @@ public struct PutAuditEventsOutput: Swift.Sendable {
     public init(
         failed: [CloudTrailDataClientTypes.ResultErrorEntry]? = nil,
         successful: [CloudTrailDataClientTypes.AuditEventResultEntry]? = nil
-    )
-    {
+    ) {
         self.failed = failed
         self.successful = successful
     }
@@ -333,7 +322,7 @@ enum PutAuditEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ChannelInsufficientPermission": return try ChannelInsufficientPermission.makeError(baseError: baseError)
@@ -347,22 +336,9 @@ enum PutAuditEventsOutputError {
     }
 }
 
-extension UnsupportedOperationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedOperationException {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedOperationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ChannelInsufficientPermission {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ChannelInsufficientPermission {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ChannelInsufficientPermission {
         let reader = baseError.errorBodyReader
         var value = ChannelInsufficientPermission()
         value.properties.message = try reader["message"].readIfPresent()
@@ -373,9 +349,22 @@ extension ChannelInsufficientPermission {
     }
 }
 
+extension ChannelNotFound {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ChannelNotFound {
+        let reader = baseError.errorBodyReader
+        var value = ChannelNotFound()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ChannelUnsupportedSchema {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ChannelUnsupportedSchema {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ChannelUnsupportedSchema {
         let reader = baseError.errorBodyReader
         var value = ChannelUnsupportedSchema()
         value.properties.message = try reader["message"].readIfPresent()
@@ -388,7 +377,7 @@ extension ChannelUnsupportedSchema {
 
 extension DuplicatedAuditEventId {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DuplicatedAuditEventId {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DuplicatedAuditEventId {
         let reader = baseError.errorBodyReader
         var value = DuplicatedAuditEventId()
         value.properties.message = try reader["message"].readIfPresent()
@@ -401,7 +390,7 @@ extension DuplicatedAuditEventId {
 
 extension InvalidChannelARN {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidChannelARN {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidChannelARN {
         let reader = baseError.errorBodyReader
         var value = InvalidChannelARN()
         value.properties.message = try reader["message"].readIfPresent()
@@ -412,16 +401,26 @@ extension InvalidChannelARN {
     }
 }
 
-extension ChannelNotFound {
+extension UnsupportedOperationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ChannelNotFound {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedOperationException {
         let reader = baseError.errorBodyReader
-        var value = ChannelNotFound()
+        var value = UnsupportedOperationException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension CloudTrailDataClientTypes.AuditEvent {
+
+    static func write(value: CloudTrailDataClientTypes.AuditEvent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eventData"].write(value.eventData)
+        try writer["eventDataChecksum"].write(value.eventDataChecksum)
+        try writer["id"].write(value.id)
     }
 }
 
@@ -445,16 +444,6 @@ extension CloudTrailDataClientTypes.ResultErrorEntry {
         value.errorCode = try reader["errorCode"].readIfPresent() ?? ""
         value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
         return value
-    }
-}
-
-extension CloudTrailDataClientTypes.AuditEvent {
-
-    static func write(value: CloudTrailDataClientTypes.AuditEvent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eventData"].write(value.eventData)
-        try writer["eventDataChecksum"].write(value.eventDataChecksum)
-        try writer["id"].write(value.id)
     }
 }
 

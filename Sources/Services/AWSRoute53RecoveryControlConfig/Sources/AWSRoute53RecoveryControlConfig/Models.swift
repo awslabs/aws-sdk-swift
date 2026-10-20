@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 extension Route53RecoveryControlConfigClientTypes {
@@ -37,10 +37,39 @@ extension Route53RecoveryControlConfigClientTypes {
         public init(
             endpoint: Swift.String? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.endpoint = endpoint
             self.region = region
+        }
+    }
+}
+
+extension Route53RecoveryControlConfigClientTypes {
+
+    /// The network type of a cluster. NetworkType can be one of the following: IPV4: Cluster endpoints support IPv4 only. DUALSTACK: Cluster endpoints support both IPv4 and IPv6.
+    public enum NetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualstack
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkType] {
+            return [
+                .dualstack,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualstack: return "DUALSTACK"
+            case .ipv4: return "IPV4"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -88,6 +117,8 @@ extension Route53RecoveryControlConfigClientTypes {
         public var clusterEndpoints: [Route53RecoveryControlConfigClientTypes.ClusterEndpoint]?
         /// The name of the cluster.
         public var name: Swift.String?
+        /// The network type of the cluster. NetworkType can be one of the following: IPV4, DUALSTACK.
+        public var networkType: Route53RecoveryControlConfigClientTypes.NetworkType?
         /// The Amazon Web Services account ID of the cluster owner.
         public var owner: Swift.String?
         /// Deployment status of a resource. Status can be one of the following: PENDING, DEPLOYED, PENDING_DELETION.
@@ -97,13 +128,14 @@ extension Route53RecoveryControlConfigClientTypes {
             clusterArn: Swift.String? = nil,
             clusterEndpoints: [Route53RecoveryControlConfigClientTypes.ClusterEndpoint]? = nil,
             name: Swift.String? = nil,
+            networkType: Route53RecoveryControlConfigClientTypes.NetworkType? = nil,
             owner: Swift.String? = nil,
             status: Route53RecoveryControlConfigClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.clusterArn = clusterArn
             self.clusterEndpoints = clusterEndpoints
             self.name = name
+            self.networkType = networkType
             self.owner = owner
             self.status = status
         }
@@ -137,8 +169,7 @@ extension Route53RecoveryControlConfigClientTypes {
             owner: Swift.String? = nil,
             routingControlCount: Swift.Int? = nil,
             status: Route53RecoveryControlConfigClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.clusterArn = clusterArn
             self.controlPanelArn = controlPanelArn
             self.defaultControlPanel = defaultControlPanel
@@ -171,8 +202,7 @@ extension Route53RecoveryControlConfigClientTypes {
             owner: Swift.String? = nil,
             routingControlArn: Swift.String? = nil,
             status: Route53RecoveryControlConfigClientTypes.Status? = nil
-        )
-        {
+        ) {
             self.controlPanelArn = controlPanelArn
             self.name = name
             self.owner = owner
@@ -233,8 +263,7 @@ extension Route53RecoveryControlConfigClientTypes {
             inverted: Swift.Bool? = nil,
             threshold: Swift.Int? = nil,
             type: Route53RecoveryControlConfigClientTypes.RuleType? = nil
-        )
-        {
+        ) {
             self.inverted = inverted
             self.threshold = threshold
             self.type = type
@@ -279,8 +308,7 @@ extension Route53RecoveryControlConfigClientTypes {
             safetyRuleArn: Swift.String? = nil,
             status: Route53RecoveryControlConfigClientTypes.Status? = nil,
             waitPeriodMs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.assertedControls = assertedControls
             self.controlPanelArn = controlPanelArn
             self.name = name
@@ -334,8 +362,7 @@ extension Route53RecoveryControlConfigClientTypes {
             status: Route53RecoveryControlConfigClientTypes.Status? = nil,
             targetControls: [Swift.String]? = nil,
             waitPeriodMs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.controlPanelArn = controlPanelArn
             self.gatingControls = gatingControls
             self.name = name
@@ -361,8 +388,7 @@ extension Route53RecoveryControlConfigClientTypes {
         public init(
             assertion: Route53RecoveryControlConfigClientTypes.AssertionRule? = nil,
             gating: Route53RecoveryControlConfigClientTypes.GatingRule? = nil
-        )
-        {
+        ) {
             self.assertion = assertion
             self.gating = gating
         }
@@ -370,9 +396,9 @@ extension Route53RecoveryControlConfigClientTypes {
 }
 
 /// 403 response - You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -382,14 +408,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -412,8 +437,7 @@ extension Route53RecoveryControlConfigClientTypes {
             name: Swift.String? = nil,
             safetyRuleArn: Swift.String? = nil,
             waitPeriodMs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.name = name
             self.safetyRuleArn = safetyRuleArn
             self.waitPeriodMs = waitPeriodMs
@@ -422,9 +446,9 @@ extension Route53RecoveryControlConfigClientTypes {
 }
 
 /// 409 response - ConflictException. You might be using a predefined variable.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -434,22 +458,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// 500 response - InternalServiceError. Temporary service error. Retry the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -459,22 +482,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// 404 response - MalformedQueryString. The query string contains a syntax error or resource not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -484,22 +506,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// 402 response - You attempted to create more resources than the service allows based on service quotas.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -509,22 +530,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// 429 response - LimitExceededException or TooManyRequestsException.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -534,22 +554,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// 400 response - Multiple causes. For example, you might have a malformed query string and input parameter might be out of range, or you might have used parameters together incorrectly.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -559,14 +578,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -578,17 +596,20 @@ public struct CreateClusterInput: Swift.Sendable {
     /// The name of the cluster.
     /// This member is required.
     public var clusterName: Swift.String?
+    /// The network type of the cluster. NetworkType can be one of the following: IPV4, DUALSTACK.
+    public var networkType: Route53RecoveryControlConfigClientTypes.NetworkType?
     /// The tags associated with the cluster.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         clientToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
+        networkType: Route53RecoveryControlConfigClientTypes.NetworkType? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.clusterName = clusterName
+        self.networkType = networkType
         self.tags = tags
     }
 }
@@ -599,8 +620,7 @@ public struct CreateClusterOutput: Swift.Sendable {
 
     public init(
         cluster: Route53RecoveryControlConfigClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -623,8 +643,7 @@ public struct CreateControlPanelInput: Swift.Sendable {
         clusterArn: Swift.String? = nil,
         controlPanelName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.clusterArn = clusterArn
         self.controlPanelName = controlPanelName
@@ -638,8 +657,7 @@ public struct CreateControlPanelOutput: Swift.Sendable {
 
     public init(
         controlPanel: Route53RecoveryControlConfigClientTypes.ControlPanel? = nil
-    )
-    {
+    ) {
         self.controlPanel = controlPanel
     }
 }
@@ -662,8 +680,7 @@ public struct CreateRoutingControlInput: Swift.Sendable {
         clusterArn: Swift.String? = nil,
         controlPanelArn: Swift.String? = nil,
         routingControlName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.clusterArn = clusterArn
         self.controlPanelArn = controlPanelArn
@@ -677,8 +694,7 @@ public struct CreateRoutingControlOutput: Swift.Sendable {
 
     public init(
         routingControl: Route53RecoveryControlConfigClientTypes.RoutingControl? = nil
-    )
-    {
+    ) {
         self.routingControl = routingControl
     }
 }
@@ -709,8 +725,7 @@ extension Route53RecoveryControlConfigClientTypes {
             name: Swift.String? = nil,
             ruleConfig: Route53RecoveryControlConfigClientTypes.RuleConfig? = nil,
             waitPeriodMs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.assertedControls = assertedControls
             self.controlPanelArn = controlPanelArn
             self.name = name
@@ -750,8 +765,7 @@ extension Route53RecoveryControlConfigClientTypes {
             ruleConfig: Route53RecoveryControlConfigClientTypes.RuleConfig? = nil,
             targetControls: [Swift.String]? = nil,
             waitPeriodMs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.controlPanelArn = controlPanelArn
             self.gatingControls = gatingControls
             self.name = name
@@ -778,8 +792,7 @@ public struct CreateSafetyRuleInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         gatingRule: Route53RecoveryControlConfigClientTypes.NewGatingRule? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.assertionRule = assertionRule
         self.clientToken = clientToken
         self.gatingRule = gatingRule
@@ -796,8 +809,7 @@ public struct CreateSafetyRuleOutput: Swift.Sendable {
     public init(
         assertionRule: Route53RecoveryControlConfigClientTypes.AssertionRule? = nil,
         gatingRule: Route53RecoveryControlConfigClientTypes.GatingRule? = nil
-    )
-    {
+    ) {
         self.assertionRule = assertionRule
         self.gatingRule = gatingRule
     }
@@ -810,8 +822,7 @@ public struct DeleteClusterInput: Swift.Sendable {
 
     public init(
         clusterArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterArn = clusterArn
     }
 }
@@ -828,8 +839,7 @@ public struct DeleteControlPanelInput: Swift.Sendable {
 
     public init(
         controlPanelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlPanelArn = controlPanelArn
     }
 }
@@ -846,8 +856,7 @@ public struct DeleteRoutingControlInput: Swift.Sendable {
 
     public init(
         routingControlArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.routingControlArn = routingControlArn
     }
 }
@@ -864,8 +873,7 @@ public struct DeleteSafetyRuleInput: Swift.Sendable {
 
     public init(
         safetyRuleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.safetyRuleArn = safetyRuleArn
     }
 }
@@ -882,8 +890,7 @@ public struct DescribeClusterInput: Swift.Sendable {
 
     public init(
         clusterArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterArn = clusterArn
     }
 }
@@ -894,8 +901,7 @@ public struct DescribeClusterOutput: Swift.Sendable {
 
     public init(
         cluster: Route53RecoveryControlConfigClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -907,8 +913,7 @@ public struct DescribeControlPanelInput: Swift.Sendable {
 
     public init(
         controlPanelArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlPanelArn = controlPanelArn
     }
 }
@@ -919,8 +924,7 @@ public struct DescribeControlPanelOutput: Swift.Sendable {
 
     public init(
         controlPanel: Route53RecoveryControlConfigClientTypes.ControlPanel? = nil
-    )
-    {
+    ) {
         self.controlPanel = controlPanel
     }
 }
@@ -932,8 +936,7 @@ public struct DescribeRoutingControlInput: Swift.Sendable {
 
     public init(
         routingControlArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.routingControlArn = routingControlArn
     }
 }
@@ -944,8 +947,7 @@ public struct DescribeRoutingControlOutput: Swift.Sendable {
 
     public init(
         routingControl: Route53RecoveryControlConfigClientTypes.RoutingControl? = nil
-    )
-    {
+    ) {
         self.routingControl = routingControl
     }
 }
@@ -957,8 +959,7 @@ public struct DescribeSafetyRuleInput: Swift.Sendable {
 
     public init(
         safetyRuleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.safetyRuleArn = safetyRuleArn
     }
 }
@@ -972,8 +973,7 @@ public struct DescribeSafetyRuleOutput: Swift.Sendable {
     public init(
         assertionRule: Route53RecoveryControlConfigClientTypes.AssertionRule? = nil,
         gatingRule: Route53RecoveryControlConfigClientTypes.GatingRule? = nil
-    )
-    {
+    ) {
         self.assertionRule = assertionRule
         self.gatingRule = gatingRule
     }
@@ -997,8 +997,7 @@ extension Route53RecoveryControlConfigClientTypes {
             name: Swift.String? = nil,
             safetyRuleArn: Swift.String? = nil,
             waitPeriodMs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.name = name
             self.safetyRuleArn = safetyRuleArn
             self.waitPeriodMs = waitPeriodMs
@@ -1013,8 +1012,7 @@ public struct GetResourcePolicyInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1025,8 +1023,7 @@ public struct GetResourcePolicyOutput: Swift.Sendable {
 
     public init(
         policy: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
@@ -1044,8 +1041,7 @@ public struct ListAssociatedRoute53HealthChecksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         routingControlArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.routingControlArn = routingControlArn
@@ -1061,8 +1057,7 @@ public struct ListAssociatedRoute53HealthChecksOutput: Swift.Sendable {
     public init(
         healthCheckIds: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheckIds = healthCheckIds
         self.nextToken = nextToken
     }
@@ -1077,8 +1072,7 @@ public struct ListClustersInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1093,8 +1087,7 @@ public struct ListClustersOutput: Swift.Sendable {
     public init(
         clusters: [Route53RecoveryControlConfigClientTypes.Cluster]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusters = clusters
         self.nextToken = nextToken
     }
@@ -1112,8 +1105,7 @@ public struct ListControlPanelsInput: Swift.Sendable {
         clusterArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterArn = clusterArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1129,8 +1121,7 @@ public struct ListControlPanelsOutput: Swift.Sendable {
     public init(
         controlPanels: [Route53RecoveryControlConfigClientTypes.ControlPanel]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlPanels = controlPanels
         self.nextToken = nextToken
     }
@@ -1149,8 +1140,7 @@ public struct ListRoutingControlsInput: Swift.Sendable {
         controlPanelArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlPanelArn = controlPanelArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1166,8 +1156,7 @@ public struct ListRoutingControlsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         routingControls: [Route53RecoveryControlConfigClientTypes.RoutingControl]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.routingControls = routingControls
     }
@@ -1186,8 +1175,7 @@ public struct ListSafetyRulesInput: Swift.Sendable {
         controlPanelArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlPanelArn = controlPanelArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1203,8 +1191,7 @@ public struct ListSafetyRulesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         safetyRules: [Route53RecoveryControlConfigClientTypes.Rule]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.safetyRules = safetyRules
     }
@@ -1217,8 +1204,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1229,8 +1215,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1247,8 +1232,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1270,8 +1254,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1280,6 +1263,35 @@ public struct UntagResourceInput: Swift.Sendable {
 public struct UntagResourceOutput: Swift.Sendable {
 
     public init() { }
+}
+
+/// The details of the cluster that you're updating.
+public struct UpdateClusterInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the cluster.
+    /// This member is required.
+    public var clusterArn: Swift.String?
+    /// The network type of the cluster. NetworkType can be one of the following: IPV4, DUALSTACK.
+    /// This member is required.
+    public var networkType: Route53RecoveryControlConfigClientTypes.NetworkType?
+
+    public init(
+        clusterArn: Swift.String? = nil,
+        networkType: Route53RecoveryControlConfigClientTypes.NetworkType? = nil
+    ) {
+        self.clusterArn = clusterArn
+        self.networkType = networkType
+    }
+}
+
+public struct UpdateClusterOutput: Swift.Sendable {
+    /// The cluster that was updated.
+    public var cluster: Route53RecoveryControlConfigClientTypes.Cluster?
+
+    public init(
+        cluster: Route53RecoveryControlConfigClientTypes.Cluster? = nil
+    ) {
+        self.cluster = cluster
+    }
 }
 
 /// The details of the control panel that you're updating.
@@ -1294,8 +1306,7 @@ public struct UpdateControlPanelInput: Swift.Sendable {
     public init(
         controlPanelArn: Swift.String? = nil,
         controlPanelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlPanelArn = controlPanelArn
         self.controlPanelName = controlPanelName
     }
@@ -1307,8 +1318,7 @@ public struct UpdateControlPanelOutput: Swift.Sendable {
 
     public init(
         controlPanel: Route53RecoveryControlConfigClientTypes.ControlPanel? = nil
-    )
-    {
+    ) {
         self.controlPanel = controlPanel
     }
 }
@@ -1325,8 +1335,7 @@ public struct UpdateRoutingControlInput: Swift.Sendable {
     public init(
         routingControlArn: Swift.String? = nil,
         routingControlName: Swift.String? = nil
-    )
-    {
+    ) {
         self.routingControlArn = routingControlArn
         self.routingControlName = routingControlName
     }
@@ -1338,8 +1347,7 @@ public struct UpdateRoutingControlOutput: Swift.Sendable {
 
     public init(
         routingControl: Route53RecoveryControlConfigClientTypes.RoutingControl? = nil
-    )
-    {
+    ) {
         self.routingControl = routingControl
     }
 }
@@ -1354,8 +1362,7 @@ public struct UpdateSafetyRuleInput: Swift.Sendable {
     public init(
         assertionRuleUpdate: Route53RecoveryControlConfigClientTypes.AssertionRuleUpdate? = nil,
         gatingRuleUpdate: Route53RecoveryControlConfigClientTypes.GatingRuleUpdate? = nil
-    )
-    {
+    ) {
         self.assertionRuleUpdate = assertionRuleUpdate
         self.gatingRuleUpdate = gatingRuleUpdate
     }
@@ -1370,8 +1377,7 @@ public struct UpdateSafetyRuleOutput: Swift.Sendable {
     public init(
         assertionRule: Route53RecoveryControlConfigClientTypes.AssertionRule? = nil,
         gatingRule: Route53RecoveryControlConfigClientTypes.GatingRule? = nil
-    )
-    {
+    ) {
         self.assertionRule = assertionRule
         self.gatingRule = gatingRule
     }
@@ -1669,6 +1675,13 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateClusterInput {
+
+    static func urlPathProvider(_ value: UpdateClusterInput) -> Swift.String? {
+        return "/cluster"
+    }
+}
+
 extension UpdateControlPanelInput {
 
     static func urlPathProvider(_ value: UpdateControlPanelInput) -> Swift.String? {
@@ -1696,6 +1709,7 @@ extension CreateClusterInput {
         guard let value else { return }
         try writer["ClientToken"].write(value.clientToken)
         try writer["ClusterName"].write(value.clusterName)
+        try writer["NetworkType"].write(value.networkType)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -1738,6 +1752,15 @@ extension TagResourceInput {
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateClusterInput {
+
+    static func write(value: UpdateClusterInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClusterArn"].write(value.clusterArn)
+        try writer["NetworkType"].write(value.networkType)
     }
 }
 
@@ -1997,6 +2020,18 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateClusterOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateClusterOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateClusterOutput()
+        value.cluster = try reader["Cluster"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.Cluster.read(from:))
+        return value
+    }
+}
+
 extension UpdateControlPanelOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateControlPanelOutput {
@@ -2039,7 +2074,7 @@ enum CreateClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2059,7 +2094,7 @@ enum CreateControlPanelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2079,7 +2114,7 @@ enum CreateRoutingControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2099,7 +2134,7 @@ enum CreateSafetyRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2114,7 +2149,7 @@ enum DeleteClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2133,7 +2168,7 @@ enum DeleteControlPanelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2152,7 +2187,7 @@ enum DeleteRoutingControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2171,7 +2206,7 @@ enum DeleteSafetyRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2187,7 +2222,7 @@ enum DescribeClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2206,7 +2241,7 @@ enum DescribeControlPanelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2225,7 +2260,7 @@ enum DescribeRoutingControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2244,7 +2279,7 @@ enum DescribeSafetyRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2259,7 +2294,7 @@ enum GetResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2274,7 +2309,7 @@ enum ListAssociatedRoute53HealthChecksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2290,7 +2325,7 @@ enum ListClustersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2308,7 +2343,7 @@ enum ListControlPanelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2326,7 +2361,7 @@ enum ListRoutingControlsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2344,7 +2379,7 @@ enum ListSafetyRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2362,7 +2397,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2378,7 +2413,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2394,11 +2429,30 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateClusterOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -2410,7 +2464,7 @@ enum UpdateControlPanelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2429,7 +2483,7 @@ enum UpdateRoutingControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2448,7 +2502,7 @@ enum UpdateSafetyRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2459,48 +2513,9 @@ enum UpdateSafetyRuleOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2511,11 +2526,11 @@ extension AccessDeniedException {
     }
 }
 
-extension ValidationException {
+extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
+        var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2526,7 +2541,7 @@ extension ValidationException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2537,16 +2552,82 @@ extension InternalServerException {
     }
 }
 
-extension ConflictException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = ConflictException()
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension Route53RecoveryControlConfigClientTypes.AssertionRule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.AssertionRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53RecoveryControlConfigClientTypes.AssertionRule()
+        value.assertedControls = try reader["AssertedControls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.controlPanelArn = try reader["ControlPanelArn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.ruleConfig = try reader["RuleConfig"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.RuleConfig.read(from:))
+        value.safetyRuleArn = try reader["SafetyRuleArn"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.waitPeriodMs = try reader["WaitPeriodMs"].readIfPresent() ?? 0
+        value.owner = try reader["Owner"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53RecoveryControlConfigClientTypes.AssertionRuleUpdate {
+
+    static func write(value: Route53RecoveryControlConfigClientTypes.AssertionRuleUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["SafetyRuleArn"].write(value.safetyRuleArn)
+        try writer["WaitPeriodMs"].write(value.waitPeriodMs)
     }
 }
 
@@ -2560,6 +2641,7 @@ extension Route53RecoveryControlConfigClientTypes.Cluster {
         value.name = try reader["Name"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.owner = try reader["Owner"].readIfPresent()
+        value.networkType = try reader["NetworkType"].readIfPresent()
         return value
     }
 }
@@ -2591,56 +2673,6 @@ extension Route53RecoveryControlConfigClientTypes.ControlPanel {
     }
 }
 
-extension Route53RecoveryControlConfigClientTypes.RoutingControl {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.RoutingControl {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53RecoveryControlConfigClientTypes.RoutingControl()
-        value.controlPanelArn = try reader["ControlPanelArn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.routingControlArn = try reader["RoutingControlArn"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.owner = try reader["Owner"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53RecoveryControlConfigClientTypes.AssertionRule {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.AssertionRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53RecoveryControlConfigClientTypes.AssertionRule()
-        value.assertedControls = try reader["AssertedControls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.controlPanelArn = try reader["ControlPanelArn"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.ruleConfig = try reader["RuleConfig"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.RuleConfig.read(from:))
-        value.safetyRuleArn = try reader["SafetyRuleArn"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.waitPeriodMs = try reader["WaitPeriodMs"].readIfPresent() ?? 0
-        value.owner = try reader["Owner"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53RecoveryControlConfigClientTypes.RuleConfig {
-
-    static func write(value: Route53RecoveryControlConfigClientTypes.RuleConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Inverted"].write(value.inverted)
-        try writer["Threshold"].write(value.threshold)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.RuleConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53RecoveryControlConfigClientTypes.RuleConfig()
-        value.inverted = try reader["Inverted"].readIfPresent() ?? false
-        value.threshold = try reader["Threshold"].readIfPresent() ?? 0
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
 extension Route53RecoveryControlConfigClientTypes.GatingRule {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.GatingRule {
@@ -2659,14 +2691,13 @@ extension Route53RecoveryControlConfigClientTypes.GatingRule {
     }
 }
 
-extension Route53RecoveryControlConfigClientTypes.Rule {
+extension Route53RecoveryControlConfigClientTypes.GatingRuleUpdate {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.Rule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53RecoveryControlConfigClientTypes.Rule()
-        value.assertion = try reader["ASSERTION"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.AssertionRule.read(from:))
-        value.gating = try reader["GATING"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.GatingRule.read(from:))
-        return value
+    static func write(value: Route53RecoveryControlConfigClientTypes.GatingRuleUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["SafetyRuleArn"].write(value.safetyRuleArn)
+        try writer["WaitPeriodMs"].write(value.waitPeriodMs)
     }
 }
 
@@ -2695,23 +2726,47 @@ extension Route53RecoveryControlConfigClientTypes.NewGatingRule {
     }
 }
 
-extension Route53RecoveryControlConfigClientTypes.AssertionRuleUpdate {
+extension Route53RecoveryControlConfigClientTypes.RoutingControl {
 
-    static func write(value: Route53RecoveryControlConfigClientTypes.AssertionRuleUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["SafetyRuleArn"].write(value.safetyRuleArn)
-        try writer["WaitPeriodMs"].write(value.waitPeriodMs)
+    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.RoutingControl {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53RecoveryControlConfigClientTypes.RoutingControl()
+        value.controlPanelArn = try reader["ControlPanelArn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.routingControlArn = try reader["RoutingControlArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.owner = try reader["Owner"].readIfPresent()
+        return value
     }
 }
 
-extension Route53RecoveryControlConfigClientTypes.GatingRuleUpdate {
+extension Route53RecoveryControlConfigClientTypes.Rule {
 
-    static func write(value: Route53RecoveryControlConfigClientTypes.GatingRuleUpdate?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.Rule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53RecoveryControlConfigClientTypes.Rule()
+        value.assertion = try reader["ASSERTION"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.AssertionRule.read(from:))
+        value.gating = try reader["GATING"].readIfPresent(with: Route53RecoveryControlConfigClientTypes.GatingRule.read(from:))
+        return value
+    }
+}
+
+extension Route53RecoveryControlConfigClientTypes.RuleConfig {
+
+    static func write(value: Route53RecoveryControlConfigClientTypes.RuleConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["SafetyRuleArn"].write(value.safetyRuleArn)
-        try writer["WaitPeriodMs"].write(value.waitPeriodMs)
+        try writer["Inverted"].write(value.inverted)
+        try writer["Threshold"].write(value.threshold)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Route53RecoveryControlConfigClientTypes.RuleConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53RecoveryControlConfigClientTypes.RuleConfig()
+        value.inverted = try reader["Inverted"].readIfPresent() ?? false
+        value.threshold = try reader["Threshold"].readIfPresent() ?? 0
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 

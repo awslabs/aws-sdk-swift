@@ -31,29 +31,18 @@ class PrepareReleaseTests: CLITestCase {
 
     // MARK: - Tests
     
-    // MARK: Golden Path
-    
+    // MARK: Golden Path; release build
+
     func testGoldenPath() throws {
-        var commands: [String] = []
-        let runner = ProcessRunner {
-            commands.append($0.commandString)
-        }
-        ProcessRunner.testRunner = runner
+        let recorder = CommandRecorder()
+        ProcessRunner.testRunner = recorder.runner
         let previousVersion = try Version("1.2.3")
         let newVersion = try Version("1.2.4")
         let futureVersion = try Version("1.2.5")
         createPackageVersion(previousVersion)
         createNextPackageVersion(newVersion)
 
-        let buildRequest = """
-        {
-            "features": []
-        }
-        """
-        FileManager.default.createFile(atPath: "../build-request.json", contents: Data(buildRequest.utf8))
-
-        let mapping = "{}"
-        FileManager.default.createFile(atPath: "../feature-service-id.json", contents: Data(mapping.utf8))
+        createBuildRequestAndMapping(type: .release)
 
         let subject = PrepareRelease.mock(repoType: .awsSdkSwift, diffChecker: { _,_ in true })
         try! subject.run()
@@ -68,34 +57,93 @@ class PrepareReleaseTests: CLITestCase {
         XCTAssertEqual(releaseManifest.name, "\(newVersion)")
         XCTAssertEqual(releaseManifest.tagName, "\(newVersion)")
         
-        XCTAssertEqual(commands.count, 5)
-        XCTAssertTrue(commands[0].contains("git add"))
-        XCTAssertTrue(commands[1].contains("git commit"))
-        XCTAssertTrue(commands[2].contains("git tag"))
-        XCTAssertTrue(commands[3].contains("git log"))
-        XCTAssertTrue(commands[4].contains("git status"))
+        XCTAssertEqual(recorder.commands.count, 5)
+        XCTAssertTrue(recorder.commands[0].contains("git add"))
+        XCTAssertTrue(recorder.commands[1].contains("git commit"))
+        XCTAssertTrue(recorder.commands[2].contains("git tag -a 1.2.4 -m"))
+        XCTAssertTrue(recorder.commands[3].contains("git log"))
+        XCTAssertTrue(recorder.commands[4].contains("git status"))
     }
-    
+
+    // MARK: non-release build with tag modifier
+
+    func test_prepareRelease_releaseTagIsModifiedForNonReleaseTypeBuild() throws {
+        let recorder = CommandRecorder()
+        ProcessRunner.testRunner = recorder.runner
+        let previousVersion = try Version("1.2.3")
+        let newVersion = try Version("1.2.4")
+        let futureVersion = try Version("1.2.5")
+        createPackageVersion(previousVersion)
+        createNextPackageVersion(newVersion)
+
+        createBuildRequestAndMapping(type: .preview)
+
+        let subject = PrepareRelease.mock(repoType: .awsSdkSwift, diffChecker: { _,_ in true })
+        try! subject.run()
+
+        let versionFromFile = try! Version.fromFile("Package.version")
+        XCTAssertEqual(versionFromFile, newVersion)
+
+        let futureVersionFromFile = try! Version.fromFile("Package.version.next")
+        XCTAssertEqual(futureVersionFromFile, futureVersion)
+
+        let releaseManifest = try! ReleaseManifest.fromFile("release-manifest.json")
+        XCTAssertEqual(releaseManifest.name, "\(newVersion)")
+        XCTAssertEqual(releaseManifest.tagName, "\(newVersion)")
+
+        // Check that expected Git commands were issued
+        XCTAssertEqual(recorder.commands.count, 5)
+        XCTAssertTrue(recorder.commands[0].contains("git add"))
+        XCTAssertTrue(recorder.commands[1].contains("git commit"))
+        XCTAssertTrue(recorder.commands[2].contains("git tag -a 1.2.4-nonrelease -m"))
+        XCTAssertTrue(recorder.commands[3].contains("git log"))
+        XCTAssertTrue(recorder.commands[4].contains("git status"))
+    }
+
     func testRunBailsEarlyIfThereAreNoChanges() throws {
-        var commands: [String] = []
-        let runner = ProcessRunner {
-            commands.append($0.commandString)
-        }
-        ProcessRunner.testRunner = runner
+        let recorder = CommandRecorder()
+        ProcessRunner.testRunner = recorder.runner
         let previousVersion = try Version("1.2.3")
         let newVersion = try Version("1.2.4")
         createPackageVersion(previousVersion)
         createNextPackageVersion(newVersion)
 
+        createBuildRequestAndMapping(type: .release)
+
         let subject = PrepareRelease.mock(diffChecker: { _,_ in false })
         try! subject.run()
-        
+
         let versionFromFile = try! Version.fromFile("Package.version")
         XCTAssertEqual(versionFromFile, previousVersion)
-        
-        XCTAssertTrue(commands.isEmpty)
+
+        XCTAssertTrue(recorder.commands.isEmpty)
+
+        // Verify that an empty release manifest was written
+        let data = try FileManager.default.loadContents(atPath: "release-manifest.json")
+        XCTAssertTrue(data.isEmpty)
     }
-    
+
+    func testRunBailsEarlyIfThereAreNoBuildRequestAndMapping() throws {
+        let recorder = CommandRecorder()
+        ProcessRunner.testRunner = recorder.runner
+        let previousVersion = try Version("1.2.3")
+        let newVersion = try Version("1.2.4")
+        createPackageVersion(previousVersion)
+        createNextPackageVersion(newVersion)
+
+        let subject = PrepareRelease.mock(diffChecker: { _,_ in true })
+        try! subject.run()
+
+        let versionFromFile = try! Version.fromFile("Package.version")
+        XCTAssertEqual(versionFromFile, previousVersion)
+
+        XCTAssertTrue(recorder.commands.isEmpty)
+
+        // Verify that an empty release manifest was written
+        let data = try FileManager.default.loadContents(atPath: "release-manifest.json")
+        XCTAssertTrue(data.isEmpty)
+    }
+
     // MARK: createNewVersion()
     
     func testCreateNewSDKVersion() async throws {
@@ -154,26 +202,44 @@ class PrepareReleaseTests: CLITestCase {
 
     // MARK: stageFiles()
     
-    func testStageFilesForAWSSDKSwift() {
-        var command: String!
-        let runner = ProcessRunner {
-            command = $0.commandString
-        }
-        ProcessRunner.testRunner = runner
+    func testStageFilesForAWSSDKSwift() throws {
+        let recorder = CommandRecorder()
+        ProcessRunner.testRunner = recorder.runner
         let subject = PrepareRelease.mock(repoType: .awsSdkSwift)
         try! subject.stageFiles()
-        XCTAssertTrue(command.hasSuffix("git add Package.swift Package.version Package.version.next packageDependencies.plist Sources/Services Sources/Core/AWSSDKForSwift/Documentation.docc/AWSSDKForSwift.md"))
+        let expectedCommand = [
+            "git add",
+            "Package.swift",
+            "Package.version",
+            "Package.version.next",
+            "packageDependencies.plist",
+            "Sources/Services",
+            "Sources/Core/SDKForSwift/Documentation.docc/SDKForSwift.md",
+            "Sources/Core/aws-sdk-swift.AWSSDKIdentity/",
+            "Sources/Core/aws-sdk-swift.AWSSDKDynamic/Sources/AWSSDKDynamic/PackageVersion.swift",
+            "Sources/Core/aws-sdk-swift.AWSSDKDynamic/Sources/AWSSDKDynamic/Partitions.swift",
+        ].joined(separator: " ")
+        let command = try XCTUnwrap(recorder.commands.last)
+        XCTAssertTrue(command.hasSuffix(expectedCommand))
     }
-    
-    func testStageFilesForSmithySwift() {
-        var command: String!
-        let runner = ProcessRunner {
-            command = $0.commandString
-        }
-        ProcessRunner.testRunner = runner
+
+    func testStageFilesForSmithySwift() throws {
+        let recorder = CommandRecorder()
+        ProcessRunner.testRunner = recorder.runner
         let subject = PrepareRelease.mock(repoType: .smithySwift)
         try! subject.stageFiles()
+        let command = try XCTUnwrap(recorder.commands.last)
         XCTAssertTrue(command.hasSuffix("git add Package.version Package.version.next"))
+    }
+
+    // MARK: - Private methods
+
+    private func createBuildRequestAndMapping(type: BuildType) {
+        let buildRequest = "{\"buildType\":\"\(type.rawValue)\",\"features\":[]}"
+        FileManager.default.createFile(atPath: "../build-request.json", contents: Data(buildRequest.utf8))
+
+        let mapping = "{}"
+        FileManager.default.createFile(atPath: "../feature-service-id.json", contents: Data(mapping.utf8))
     }
 }
 

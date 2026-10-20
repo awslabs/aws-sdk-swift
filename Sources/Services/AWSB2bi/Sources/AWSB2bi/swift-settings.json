@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.b2bi#B2BI",
+    "modelPath": "codegen/sdk-codegen/aws-models/b2bi.json"
+}

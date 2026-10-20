@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.iotthingsgraph#IotThingsGraphFrontEndService",
+    "modelPath": "codegen/sdk-codegen/aws-models/iotthingsgraph.json"
+}

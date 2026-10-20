@@ -1,4 +1,4 @@
-// swift-tools-version:5.9
+// swift-tools-version: 6.0
 
 //
 // Copyright Amazon.com Inc. or its affiliates.
@@ -7,7 +7,6 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import Foundation
 import PackageDescription
 
 // MARK: - Target dependencies
@@ -19,15 +18,17 @@ extension Target.Dependency {
     // AWS modules
     static var awsClientRuntime: Self { .product(name: "AWSClientRuntime", package: "aws-sdk-swift") }
     static var awsSDKCommon: Self { .product(name: "AWSSDKCommon", package: "aws-sdk-swift") }
+    static var awsSDKIdentityAPI: Self { .product(name: "AWSSDKIdentityAPI", package: "aws-sdk-swift") }
     static var awsSDKIdentity: Self { .product(name: "AWSSDKIdentity", package: "aws-sdk-swift") }
 
-    // CRT module
-    static var crt: Self { .product(name: "AwsCommonRuntimeKit", package: "aws-crt-swift") }
+    /// A service client product from the SDK, i.e. `AWSIAM`.
+    static func awsSDK(_ name: String) -> Self { .product(name: name, package: "aws-sdk-swift") }
 
     // Smithy modules
     static var clientRuntime: Self { .product(name: "ClientRuntime", package: "smithy-swift") }
     static var smithyIdentity: Self { .product(name: "SmithyIdentity", package: "smithy-swift") }
-    static var smithyTestUtils: Self { .product(name: "SmithyTestUtil", package: "smithy-swift") }
+    static var smithyTestUtil: Self { .product(name: "SmithyTestUtil", package: "smithy-swift") }
+    static var smithyHttpApi: Self { .product(name: "SmithyHTTPAPI", package: "smithy-swift") }
 }
 
 // MARK: - Base Package
@@ -35,134 +36,112 @@ extension Target.Dependency {
 let package = Package(
     name: "aws-sdk-swift-integration-tests",
     platforms: [
-        .macOS(.v10_15),
-        .iOS(.v13),
-        .tvOS(.v13),
-        .watchOS(.v6)
+        .macOS(.v11),
+        .iOS(.v15),
+        .tvOS(.v15),
+        .watchOS(.v8),
     ],
-    targets: [
-        .target(
-            name: "AWSIntegrationTestUtils",
-            path: "./AWSIntegrationTestUtils"
-        )
-    ]
+    dependencies: [
+        .package(path: "../../smithy-swift"),
+        .package(path: "../../aws-sdk-swift"),
+        .package(url: "https://github.com/smithy-lang/smithy-swift-opentelemetry.git", from: "3.0.0"),
+        .package(url: "https://github.com/open-telemetry/opentelemetry-swift-core", from: "2.3.0"),
+    ],
+    targets: integrationTestTargets
 )
 
-// MARK: - CRT, Smithy ClientRuntime, AWS ClientRuntime Dependencies
-
-func addDependencies() {
-    addRuntimeDependencies()
-    addCRTDependency()
+private var integrationTestTargets: [Target] {
+    let integrationTests = [
+        "AWSCloudFrontKeyValueStore",
+        "AWSDynamoDB",
+        "AWSEC2",
+        "AWSECS",
+        "AWSKinesis",
+        "AWSMediaConvert",
+        "AWSRoute53",
+        "AWSS3",
+        "AWSSQS",
+        "AWSSTS",
+        "AWSTranscribeStreaming",
+        "AWSCognitoIdentity",
+        "AWSBedrockRuntime",
+        "AWSCloudWatch",
+    ].map { integrationTestTarget($0) }
+    return integrationTests + [.target(name: "AWSIntegrationTestUtils", dependencies: [.clientRuntime], path: "./AWSIntegrationTestUtils")]
 }
 
-func addRuntimeDependencies() {
-    let smithySwiftURL = "https://github.com/smithy-lang/smithy-swift"
-    let awsSDKSwiftURL = "https://github.com/awslabs/aws-sdk-swift"
-    let useLocalDeps = ProcessInfo.processInfo.environment["AWS_SWIFT_SDK_USE_LOCAL_DEPS"] != nil
-    let useMainDeps = ProcessInfo.processInfo.environment["AWS_SWIFT_SDK_USE_MAIN_DEPS"] != nil
-    switch (useLocalDeps, useMainDeps) {
-    case (true, true):
-        fatalError("Unable to determine which dependencies to use. Please only specify one of AWS_SWIFT_SDK_USE_LOCAL_DEPS or AWS_SWIFT_SDK_USE_MAIN_DEPS.")
-    case (true, false):
-        package.dependencies += [
-            .package(path: "../../smithy-swift"),
-            .package(path: "../../aws-sdk-swift")
-        ]
-    case (false, true):
-        package.dependencies += [
-            .package(url: smithySwiftURL, branch: "main"),
-            .package(url: awsSDKSwiftURL, branch: "main")
-        ]
-    case (false, false):
-        package.dependencies += [
-            .package(url: smithySwiftURL, .upToNextMajor(from: "0.0.0")),
-            .package(url: awsSDKSwiftURL, .upToNextMajor(from: "0.0.0"))
-        ]
-    }
+/// Whether this service's integration tests bundle resource files at runtime.
+///
+/// Keep this list in sync with the services that have a `Resources` directory holding
+/// files loaded via `Bundle.module`.  Every other service has no `Resources` directory at
+/// all, except AWSEC2 & AWSECS, which keep helper apps there and exclude them from the
+/// target.  Declaring resources for a target with nothing to bundle produces a bundle with
+/// no payload, which codesign rejects on simulator destinations with "bundle format
+/// unrecognized, invalid, or unsuitable".
+///
+/// This is a hardcoded list rather than a `FileManager` check because SwiftPM caches the
+/// evaluated manifest and does not invalidate that cache when the files a manifest read
+/// change, so a derived value would go stale until `Package.swift` itself was edited.
+private func hasResources(_ name: String) -> Bool {
+    [
+        "AWSBedrockRuntime",
+        "AWSS3",
+        "AWSTranscribeStreaming",
+    ].contains(name)
 }
 
-func addCRTDependency() {
-    package.dependencies += [
-        .package(url: "https://github.com/awslabs/aws-crt-swift", .upToNextMajor(from: "0.0.0"))
-    ]
-}
-
-// MARK: - Integration test target helper functions
-
-
-func addIntegrationTestTarget(_ name: String) {
+private func integrationTestTarget(_ name: String) -> Target {
     let integrationTestName = "\(name)IntegrationTests"
-    var additionalDependencies: [String] = []
+    var additionalDependencies: [Target.Dependency] = []
     var exclusions: [String] = []
     switch name {
     case "AWSEC2":
-        additionalDependencies = ["AWSIAM", "AWSSTS", "AWSCloudWatchLogs"]
-        exclusions = [
-            "Resources/IMDSIntegTestApp"
-        ]
-    case "AWSECS":
-        additionalDependencies = ["AWSCloudWatchLogs", "AWSEC2",  "AWSIAM", "AWSSTS"]
+        additionalDependencies = [.awsSDK("AWSIAM"), .awsSDK("AWSSTS"), .awsSDK("AWSCloudWatchLogs")]
         exclusions = [
             "README.md",
-            "Resources/ECSIntegTestApp/"
+            "Resources"
         ]
-    case "AWSGlacier":
-        additionalDependencies = ["AWSSTS"]
+    case "AWSECS":
+        additionalDependencies = [
+            .awsSDK("AWSCloudWatchLogs"), .awsSDK("AWSEC2"), .awsSDK("AWSIAM"), .awsSDK("AWSSTS"),
+        ]
+        exclusions = [
+            "README.md",
+            "Resources"
+        ]
     case "AWSS3":
-        additionalDependencies = ["AWSSSOAdmin", "AWSS3Control", "AWSSTS"]
-    case "AWSEventBridge":
-        additionalDependencies = ["AWSRoute53"]
+        additionalDependencies = [.awsSDK("AWSSSOAdmin"), .awsSDK("AWSS3Control"), .awsSDK("AWSSTS")]
     case "AWSCloudFrontKeyValueStore":
-        additionalDependencies = ["AWSCloudFront"]
+        additionalDependencies = [.awsSDK("AWSCloudFront")]
     case "AWSSTS":
-        additionalDependencies = ["AWSIAM", "AWSCognitoIdentity"]
+        additionalDependencies = [
+            .awsSDK("AWSIAM"),
+            .awsSDK("AWSCognitoIdentity"),
+            .product(name: "SmithyOpenTelemetry", package: "smithy-swift-opentelemetry"),
+            .product(name: "OpenTelemetrySdk", package: "opentelemetry-swift-core"),
+        ]
     case "AWSCognitoIdentity":
-        additionalDependencies = ["AWSSTS"]
+        additionalDependencies = [.awsSDK("AWSSTS"), .awsSDK("AWSIAM")]
     default:
         break
     }
-    package.targets += [
-        .testTarget(
-            name: integrationTestName,
-            dependencies: [
-                .crt,
-                .clientRuntime,
-                .awsClientRuntime,
-                .smithyTestUtils,
-                .awsSDKIdentity,
-                .smithyIdentity,
-                .awsSDKCommon,
-                .awsIntegrationTestUtils,
-                .product(name: name, package: "aws-sdk-swift")
-            ] + additionalDependencies.map {
-                Target.Dependency.product(name: $0, package: "aws-sdk-swift", condition: nil)
-            },
-            path: "./Services/\(integrationTestName)",
-            exclude: exclusions,
-            resources: [.process("Resources")]
-        )
-    ]
+    return .testTarget(
+        name: integrationTestName,
+        dependencies: [
+            .clientRuntime,
+            .awsClientRuntime,
+            .smithyTestUtil,
+            .awsSDKIdentity,
+            .awsSDKIdentityAPI,
+            .smithyIdentity,
+            .awsSDKCommon,
+            .awsIntegrationTestUtils,
+            .smithyHttpApi,
+            .product(name: name, package: "aws-sdk-swift")
+        ] + additionalDependencies,
+        path: "./Services/\(integrationTestName)",
+        exclude: exclusions,
+        resources: hasResources(name) ? [.process("Resources")] : []
+    )
 }
 
-let servicesWithIntegrationTests: [String] = [
-    "AWSCloudFrontKeyValueStore",
-    "AWSEC2",
-    "AWSECS",
-    "AWSEventBridge",
-    "AWSGlacier",
-    "AWSKinesis",
-    "AWSMediaConvert",
-    "AWSRoute53",
-    "AWSS3",
-    "AWSSQS",
-    "AWSSTS",
-    "AWSTranscribeStreaming",
-    "AWSCognitoIdentity",
-]
-
-func addIntegrationTests() {
-    servicesWithIntegrationTests.forEach { addIntegrationTestTarget($0) }
-}
-
-addDependencies()
-addIntegrationTests()

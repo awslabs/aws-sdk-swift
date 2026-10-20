@@ -22,15 +22,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// An unexpected error occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -40,22 +40,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -65,22 +64,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A service quota has been exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -90,22 +88,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One of the input parameters is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -115,14 +112,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -150,8 +146,7 @@ public struct CreateSavingsPlanInput: Swift.Sendable {
         savingsPlanOfferingId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         upfrontPaymentAmount: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.commitment = commitment
         self.purchaseTime = purchaseTime
@@ -167,8 +162,7 @@ public struct CreateSavingsPlanOutput: Swift.Sendable {
 
     public init(
         savingsPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.savingsPlanId = savingsPlanId
     }
 }
@@ -180,8 +174,7 @@ public struct DeleteQueuedSavingsPlanInput: Swift.Sendable {
 
     public init(
         savingsPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.savingsPlanId = savingsPlanId
     }
 }
@@ -250,8 +243,7 @@ extension SavingsplansClientTypes {
         public init(
             name: SavingsplansClientTypes.SavingsPlanRateFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -274,8 +266,7 @@ public struct DescribeSavingsPlanRatesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         savingsPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -287,12 +278,14 @@ extension SavingsplansClientTypes {
 
     public enum CurrencyCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cny
+        case eur
         case usd
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CurrencyCode] {
             return [
                 .cny,
+                .eur,
                 .usd
             ]
         }
@@ -305,6 +298,7 @@ extension SavingsplansClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .cny: return "CNY"
+            case .eur: return "EUR"
             case .usd: return "USD"
             case let .sdkUnknown(s): return s
             }
@@ -315,18 +309,38 @@ extension SavingsplansClientTypes {
 extension SavingsplansClientTypes {
 
     public enum SavingsPlanProductType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dms
+        case docdb
+        case dsql
+        case dynamodb
         case ec2
+        case elasticache
         case fargate
+        case keyspaces
         case lambda
+        case neptune
+        case opensearch
+        case rds
         case sagemaker
+        case timestream
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SavingsPlanProductType] {
             return [
+                .dms,
+                .docdb,
+                .dsql,
+                .dynamodb,
                 .ec2,
+                .elasticache,
                 .fargate,
+                .keyspaces,
                 .lambda,
-                .sagemaker
+                .neptune,
+                .opensearch,
+                .rds,
+                .sagemaker,
+                .timestream
             ]
         }
 
@@ -337,10 +351,20 @@ extension SavingsplansClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .dms: return "DMS"
+            case .docdb: return "DocDB"
+            case .dsql: return "DSQL"
+            case .dynamodb: return "DynamoDB"
             case .ec2: return "EC2"
+            case .elasticache: return "ElastiCache"
             case .fargate: return "Fargate"
+            case .keyspaces: return "Keyspaces"
             case .lambda: return "Lambda"
+            case .neptune: return "Neptune"
+            case .opensearch: return "OpenSearch"
+            case .rds: return "RDS"
             case .sagemaker: return "SageMaker"
+            case .timestream: return "Timestream"
             case let .sdkUnknown(s): return s
             }
         }
@@ -397,8 +421,7 @@ extension SavingsplansClientTypes {
         public init(
             name: SavingsplansClientTypes.SavingsPlanRatePropertyKey? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -408,20 +431,40 @@ extension SavingsplansClientTypes {
 extension SavingsplansClientTypes {
 
     public enum SavingsPlanRateServiceCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aurora
+        case dms
+        case docdb
+        case dynamodb
         case ec2
+        case elasticache
+        case es
         case fargate
         case fargateEks
         case lambda
+        case mcs
+        case neptune
+        case rds
         case sagemaker
+        case timestream
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SavingsPlanRateServiceCode] {
             return [
+                .aurora,
+                .dms,
+                .docdb,
+                .dynamodb,
                 .ec2,
+                .elasticache,
+                .es,
                 .fargate,
                 .fargateEks,
                 .lambda,
-                .sagemaker
+                .mcs,
+                .neptune,
+                .rds,
+                .sagemaker,
+                .timestream
             ]
         }
 
@@ -432,11 +475,21 @@ extension SavingsplansClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .aurora: return "AuroraDSQL"
+            case .dms: return "AWSDatabaseMigrationSvc"
+            case .docdb: return "AmazonDocDB"
+            case .dynamodb: return "AmazonDynamoDB"
             case .ec2: return "AmazonEC2"
+            case .elasticache: return "AmazonElastiCache"
+            case .es: return "AmazonES"
             case .fargate: return "AmazonECS"
             case .fargateEks: return "AmazonEKS"
             case .lambda: return "AWSLambda"
+            case .mcs: return "AmazonMCS"
+            case .neptune: return "AmazonNeptune"
+            case .rds: return "AmazonRDS"
             case .sagemaker: return "AmazonSageMaker"
+            case .timestream: return "AmazonTimestream"
             case let .sdkUnknown(s): return s
             }
         }
@@ -446,16 +499,44 @@ extension SavingsplansClientTypes {
 extension SavingsplansClientTypes {
 
     public enum SavingsPlanRateUnit: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case acuHr
+        case dcuHr
+        case dpu
+        case elastiCacheProcessingUnit
+        case gbHours
         case hours
+        case jobs
         case lambdaGbSecond
+        case ncuHr
+        case ocuHrs
+        case readCapacityUnitHrs
+        case readRequestUnits
+        case replicatedWriteCapacityUnitHrs
+        case replicatedWriteRequestUnits
         case request
+        case writeCapacityUnitHrs
+        case writeRequestUnits
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SavingsPlanRateUnit] {
             return [
+                .acuHr,
+                .dcuHr,
+                .dpu,
+                .elastiCacheProcessingUnit,
+                .gbHours,
                 .hours,
+                .jobs,
                 .lambdaGbSecond,
-                .request
+                .ncuHr,
+                .ocuHrs,
+                .readCapacityUnitHrs,
+                .readRequestUnits,
+                .replicatedWriteCapacityUnitHrs,
+                .replicatedWriteRequestUnits,
+                .request,
+                .writeCapacityUnitHrs,
+                .writeRequestUnits
             ]
         }
 
@@ -466,9 +547,23 @@ extension SavingsplansClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .acuHr: return "ACU-Hr"
+            case .dcuHr: return "DCU-Hr"
+            case .dpu: return "DPU"
+            case .elastiCacheProcessingUnit: return "ElastiCacheProcessingUnit"
+            case .gbHours: return "GB-Hours"
             case .hours: return "Hrs"
+            case .jobs: return "Jobs"
             case .lambdaGbSecond: return "Lambda-GB-Second"
+            case .ncuHr: return "NCU-hr"
+            case .ocuHrs: return "OCU-hours"
+            case .readCapacityUnitHrs: return "ReadCapacityUnit-Hrs"
+            case .readRequestUnits: return "ReadRequestUnits"
+            case .replicatedWriteCapacityUnitHrs: return "ReplicatedWriteCapacityUnit-Hrs"
+            case .replicatedWriteRequestUnits: return "ReplicatedWriteRequestUnits"
             case .request: return "Request"
+            case .writeCapacityUnitHrs: return "WriteCapacityUnit-Hrs"
+            case .writeRequestUnits: return "WriteRequestUnits"
             case let .sdkUnknown(s): return s
             }
         }
@@ -505,8 +600,7 @@ extension SavingsplansClientTypes {
             serviceCode: SavingsplansClientTypes.SavingsPlanRateServiceCode? = nil,
             unit: SavingsplansClientTypes.SavingsPlanRateUnit? = nil,
             usageType: Swift.String? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.operation = operation
             self.productType = productType
@@ -531,8 +625,7 @@ public struct DescribeSavingsPlanRatesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         savingsPlanId: Swift.String? = nil,
         searchResults: [SavingsplansClientTypes.SavingsPlanRate]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.savingsPlanId = savingsPlanId
         self.searchResults = searchResults
@@ -545,6 +638,7 @@ extension SavingsplansClientTypes {
         case commitment
         case ec2InstanceFamily
         case end
+        case instanceFamily
         case paymentOption
         case region
         case savingsPlanType
@@ -558,6 +652,7 @@ extension SavingsplansClientTypes {
                 .commitment,
                 .ec2InstanceFamily,
                 .end,
+                .instanceFamily,
                 .paymentOption,
                 .region,
                 .savingsPlanType,
@@ -577,6 +672,7 @@ extension SavingsplansClientTypes {
             case .commitment: return "commitment"
             case .ec2InstanceFamily: return "ec2-instance-family"
             case .end: return "end"
+            case .instanceFamily: return "instance-family"
             case .paymentOption: return "payment-option"
             case .region: return "region"
             case .savingsPlanType: return "savings-plan-type"
@@ -601,8 +697,7 @@ extension SavingsplansClientTypes {
         public init(
             name: SavingsplansClientTypes.SavingsPlansFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -677,8 +772,7 @@ public struct DescribeSavingsPlansInput: Swift.Sendable {
         savingsPlanArns: [Swift.String]? = nil,
         savingsPlanIds: [Swift.String]? = nil,
         states: [SavingsplansClientTypes.SavingsPlanState]? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -724,6 +818,7 @@ extension SavingsplansClientTypes {
 
     public enum SavingsPlanType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case compute
+        case database
         case ec2Instance
         case sagemaker
         case sdkUnknown(Swift.String)
@@ -731,6 +826,7 @@ extension SavingsplansClientTypes {
         public static var allCases: [SavingsPlanType] {
             return [
                 .compute,
+                .database,
                 .ec2Instance,
                 .sagemaker
             ]
@@ -744,6 +840,7 @@ extension SavingsplansClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .compute: return "Compute"
+            case .database: return "Database"
             case .ec2Instance: return "EC2Instance"
             case .sagemaker: return "SageMaker"
             case let .sdkUnknown(s): return s
@@ -776,7 +873,7 @@ extension SavingsplansClientTypes {
         public var recurringPaymentAmount: Swift.String?
         /// The Amazon Web Services Region.
         public var region: Swift.String?
-        /// The time until when a return for the Savings Plan can be requested. If the Savings Plan is not returnable, the field reflects the Savings Plan start time.
+        /// The time until when a return for the Savings Plan can be requested. If the Savings Plan is not returnable, the field reflects the Savings Plans start time.
         public var returnableUntil: Swift.String?
         /// The Amazon Resource Name (ARN) of the Savings Plan.
         public var savingsPlanArn: Swift.String?
@@ -815,8 +912,7 @@ extension SavingsplansClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             termDurationInSeconds: Swift.Int = 0,
             upfrontPaymentAmount: Swift.String? = nil
-        )
-        {
+        ) {
             self.commitment = commitment
             self.currency = currency
             self.description = description
@@ -849,8 +945,7 @@ public struct DescribeSavingsPlansOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         savingsPlans: [SavingsplansClientTypes.SavingsPlan]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.savingsPlans = savingsPlans
     }
@@ -909,8 +1004,7 @@ extension SavingsplansClientTypes {
         public init(
             name: SavingsplansClientTypes.SavingsPlanRateFilterAttribute? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -950,8 +1044,7 @@ public struct DescribeSavingsPlansOfferingRatesInput: Swift.Sendable {
         savingsPlanTypes: [SavingsplansClientTypes.SavingsPlanType]? = nil,
         serviceCodes: [SavingsplansClientTypes.SavingsPlanRateServiceCode]? = nil,
         usageTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -977,8 +1070,7 @@ extension SavingsplansClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -1009,8 +1101,7 @@ extension SavingsplansClientTypes {
             paymentOption: SavingsplansClientTypes.SavingsPlanPaymentOption? = nil,
             planDescription: Swift.String? = nil,
             planType: SavingsplansClientTypes.SavingsPlanType? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.durationSeconds = durationSeconds
             self.offeringId = offeringId
@@ -1051,8 +1142,7 @@ extension SavingsplansClientTypes {
             serviceCode: SavingsplansClientTypes.SavingsPlanRateServiceCode? = nil,
             unit: SavingsplansClientTypes.SavingsPlanRateUnit? = nil,
             usageType: Swift.String? = nil
-        )
-        {
+        ) {
             self.operation = operation
             self.productType = productType
             self.properties = properties
@@ -1074,8 +1164,7 @@ public struct DescribeSavingsPlansOfferingRatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         searchResults: [SavingsplansClientTypes.SavingsPlanOfferingRate]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.searchResults = searchResults
     }
@@ -1122,8 +1211,7 @@ extension SavingsplansClientTypes {
         public init(
             name: SavingsplansClientTypes.SavingsPlanOfferingFilterAttribute? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -1172,8 +1260,7 @@ public struct DescribeSavingsPlansOfferingsInput: Swift.Sendable {
         productType: SavingsplansClientTypes.SavingsPlanProductType? = nil,
         serviceCodes: [Swift.String]? = nil,
         usageTypes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.currencies = currencies
         self.descriptions = descriptions
         self.durations = durations
@@ -1231,8 +1318,7 @@ extension SavingsplansClientTypes {
         public init(
             name: SavingsplansClientTypes.SavingsPlanOfferingPropertyKey? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -1278,8 +1364,7 @@ extension SavingsplansClientTypes {
             properties: [SavingsplansClientTypes.SavingsPlanOfferingProperty]? = nil,
             serviceCode: Swift.String? = nil,
             usageType: Swift.String? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.description = description
             self.durationSeconds = durationSeconds
@@ -1304,8 +1389,7 @@ public struct DescribeSavingsPlansOfferingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         searchResults: [SavingsplansClientTypes.SavingsPlanOffering]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.searchResults = searchResults
     }
@@ -1318,8 +1402,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1330,8 +1413,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1346,8 +1428,7 @@ public struct ReturnSavingsPlanInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         savingsPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.savingsPlanId = savingsPlanId
     }
@@ -1359,8 +1440,7 @@ public struct ReturnSavingsPlanOutput: Swift.Sendable {
 
     public init(
         savingsPlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.savingsPlanId = savingsPlanId
     }
 }
@@ -1376,8 +1456,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1399,8 +1478,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1713,7 +1791,7 @@ enum CreateSavingsPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1730,7 +1808,7 @@ enum DeleteQueuedSavingsPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1747,9 +1825,10 @@ enum DescribeSavingsPlanRatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -1762,7 +1841,7 @@ enum DescribeSavingsPlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1777,7 +1856,7 @@ enum DescribeSavingsPlansOfferingRatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1792,7 +1871,7 @@ enum DescribeSavingsPlansOfferingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1807,7 +1886,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1823,7 +1902,7 @@ enum ReturnSavingsPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1840,7 +1919,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1857,7 +1936,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1868,22 +1947,9 @@ enum UntagResourceOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -1896,7 +1962,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -1907,9 +1973,22 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -1920,30 +1999,17 @@ extension ValidationException {
     }
 }
 
-extension SavingsplansClientTypes.SavingsPlanRate {
+extension SavingsplansClientTypes.ParentSavingsPlanOffering {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanRate {
+    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.ParentSavingsPlanOffering {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SavingsplansClientTypes.SavingsPlanRate()
-        value.rate = try reader["rate"].readIfPresent()
+        var value = SavingsplansClientTypes.ParentSavingsPlanOffering()
+        value.offeringId = try reader["offeringId"].readIfPresent()
+        value.paymentOption = try reader["paymentOption"].readIfPresent()
+        value.planType = try reader["planType"].readIfPresent()
+        value.durationSeconds = try reader["durationSeconds"].readIfPresent() ?? 0
         value.currency = try reader["currency"].readIfPresent()
-        value.unit = try reader["unit"].readIfPresent()
-        value.productType = try reader["productType"].readIfPresent()
-        value.serviceCode = try reader["serviceCode"].readIfPresent()
-        value.usageType = try reader["usageType"].readIfPresent()
-        value.operation = try reader["operation"].readIfPresent()
-        value.properties = try reader["properties"].readListIfPresent(memberReadingClosure: SavingsplansClientTypes.SavingsPlanRateProperty.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SavingsplansClientTypes.SavingsPlanRateProperty {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanRateProperty {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SavingsplansClientTypes.SavingsPlanRateProperty()
-        value.name = try reader["name"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
+        value.planDescription = try reader["planDescription"].readIfPresent()
         return value
     }
 }
@@ -1976,46 +2042,12 @@ extension SavingsplansClientTypes.SavingsPlan {
     }
 }
 
-extension SavingsplansClientTypes.SavingsPlanOfferingRate {
+extension SavingsplansClientTypes.SavingsPlanFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanOfferingRate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SavingsplansClientTypes.SavingsPlanOfferingRate()
-        value.savingsPlanOffering = try reader["savingsPlanOffering"].readIfPresent(with: SavingsplansClientTypes.ParentSavingsPlanOffering.read(from:))
-        value.rate = try reader["rate"].readIfPresent()
-        value.unit = try reader["unit"].readIfPresent()
-        value.productType = try reader["productType"].readIfPresent()
-        value.serviceCode = try reader["serviceCode"].readIfPresent()
-        value.usageType = try reader["usageType"].readIfPresent()
-        value.operation = try reader["operation"].readIfPresent()
-        value.properties = try reader["properties"].readListIfPresent(memberReadingClosure: SavingsplansClientTypes.SavingsPlanOfferingRateProperty.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SavingsplansClientTypes.SavingsPlanOfferingRateProperty {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanOfferingRateProperty {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SavingsplansClientTypes.SavingsPlanOfferingRateProperty()
-        value.name = try reader["name"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension SavingsplansClientTypes.ParentSavingsPlanOffering {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.ParentSavingsPlanOffering {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SavingsplansClientTypes.ParentSavingsPlanOffering()
-        value.offeringId = try reader["offeringId"].readIfPresent()
-        value.paymentOption = try reader["paymentOption"].readIfPresent()
-        value.planType = try reader["planType"].readIfPresent()
-        value.durationSeconds = try reader["durationSeconds"].readIfPresent() ?? 0
-        value.currency = try reader["currency"].readIfPresent()
-        value.planDescription = try reader["planDescription"].readIfPresent()
-        return value
+    static func write(value: SavingsplansClientTypes.SavingsPlanFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -2039,6 +2071,15 @@ extension SavingsplansClientTypes.SavingsPlanOffering {
     }
 }
 
+extension SavingsplansClientTypes.SavingsPlanOfferingFilterElement {
+
+    static func write(value: SavingsplansClientTypes.SavingsPlanOfferingFilterElement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension SavingsplansClientTypes.SavingsPlanOfferingProperty {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanOfferingProperty {
@@ -2046,6 +2087,60 @@ extension SavingsplansClientTypes.SavingsPlanOfferingProperty {
         var value = SavingsplansClientTypes.SavingsPlanOfferingProperty()
         value.name = try reader["name"].readIfPresent()
         value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension SavingsplansClientTypes.SavingsPlanOfferingRate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanOfferingRate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SavingsplansClientTypes.SavingsPlanOfferingRate()
+        value.savingsPlanOffering = try reader["savingsPlanOffering"].readIfPresent(with: SavingsplansClientTypes.ParentSavingsPlanOffering.read(from:))
+        value.rate = try reader["rate"].readIfPresent()
+        value.unit = try reader["unit"].readIfPresent()
+        value.productType = try reader["productType"].readIfPresent()
+        value.serviceCode = try reader["serviceCode"].readIfPresent()
+        value.usageType = try reader["usageType"].readIfPresent()
+        value.operation = try reader["operation"].readIfPresent()
+        value.properties = try reader["properties"].readListIfPresent(memberReadingClosure: SavingsplansClientTypes.SavingsPlanOfferingRateProperty.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SavingsplansClientTypes.SavingsPlanOfferingRateFilterElement {
+
+    static func write(value: SavingsplansClientTypes.SavingsPlanOfferingRateFilterElement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension SavingsplansClientTypes.SavingsPlanOfferingRateProperty {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanOfferingRateProperty {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SavingsplansClientTypes.SavingsPlanOfferingRateProperty()
+        value.name = try reader["name"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension SavingsplansClientTypes.SavingsPlanRate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanRate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SavingsplansClientTypes.SavingsPlanRate()
+        value.rate = try reader["rate"].readIfPresent()
+        value.currency = try reader["currency"].readIfPresent()
+        value.unit = try reader["unit"].readIfPresent()
+        value.productType = try reader["productType"].readIfPresent()
+        value.serviceCode = try reader["serviceCode"].readIfPresent()
+        value.usageType = try reader["usageType"].readIfPresent()
+        value.operation = try reader["operation"].readIfPresent()
+        value.properties = try reader["properties"].readListIfPresent(memberReadingClosure: SavingsplansClientTypes.SavingsPlanRateProperty.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2059,30 +2154,14 @@ extension SavingsplansClientTypes.SavingsPlanRateFilter {
     }
 }
 
-extension SavingsplansClientTypes.SavingsPlanFilter {
+extension SavingsplansClientTypes.SavingsPlanRateProperty {
 
-    static func write(value: SavingsplansClientTypes.SavingsPlanFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension SavingsplansClientTypes.SavingsPlanOfferingRateFilterElement {
-
-    static func write(value: SavingsplansClientTypes.SavingsPlanOfferingRateFilterElement?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension SavingsplansClientTypes.SavingsPlanOfferingFilterElement {
-
-    static func write(value: SavingsplansClientTypes.SavingsPlanOfferingFilterElement?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> SavingsplansClientTypes.SavingsPlanRateProperty {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SavingsplansClientTypes.SavingsPlanRateProperty()
+        value.name = try reader["name"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
     }
 }
 

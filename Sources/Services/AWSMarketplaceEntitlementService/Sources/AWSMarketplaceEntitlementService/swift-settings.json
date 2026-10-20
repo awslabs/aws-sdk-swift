@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.marketplaceentitlementservice#AWSMPEntitlementService",
+    "modelPath": "codegen/sdk-codegen/aws-models/marketplace-entitlement-service.json"
+}

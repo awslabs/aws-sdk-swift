@@ -23,15 +23,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have permission to perform this operation.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -40,14 +41,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -67,8 +67,10 @@ extension OutpostsClientTypes {
         /// This member is required.
         public var city: Swift.String?
         /// The name of the contact.
+        /// This member is required.
         public var contactName: Swift.String?
-        /// The phone number of the contact.
+        /// The phone number of the contact, including the country code (for example, +12065550100).
+        /// This member is required.
         public var contactPhoneNumber: Swift.String?
         /// The ISO-3166 two-letter country code for the address.
         /// This member is required.
@@ -96,8 +98,7 @@ extension OutpostsClientTypes {
             municipality: Swift.String? = nil,
             postalCode: Swift.String? = nil,
             stateOrRegion: Swift.String? = nil
-        )
-        {
+        ) {
             self.addressLine1 = addressLine1
             self.addressLine2 = addressLine2
             self.addressLine3 = addressLine3
@@ -110,6 +111,12 @@ extension OutpostsClientTypes {
             self.postalCode = postalCode
             self.stateOrRegion = stateOrRegion
         }
+    }
+}
+
+extension OutpostsClientTypes.Address: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -151,8 +158,7 @@ extension OutpostsClientTypes {
 
         public init(
             rackElevation: Swift.Float? = nil
-        )
-        {
+        ) {
             self.rackElevation = rackElevation
         }
     }
@@ -162,11 +168,19 @@ extension OutpostsClientTypes {
 
     public enum AssetType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case compute
+        case networking
+        case powershelf
+        case storage
+        case `switch`
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AssetType] {
             return [
-                .compute
+                .compute,
+                .networking,
+                .powershelf,
+                .storage,
+                .switch
             ]
         }
 
@@ -178,6 +192,10 @@ extension OutpostsClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .compute: return "COMPUTE"
+            case .networking: return "NETWORKING"
+            case .powershelf: return "POWERSHELF"
+            case .storage: return "STORAGE"
+            case .switch: return "SWITCH"
             case let .sdkUnknown(s): return s
             }
         }
@@ -186,8 +204,30 @@ extension OutpostsClientTypes {
 
 extension OutpostsClientTypes {
 
+    /// The capacity for each instance type.
+    public struct AssetInstanceTypeCapacity: Swift.Sendable {
+        /// The number of each instance type.
+        /// This member is required.
+        public var count: Swift.Int
+        /// The type of instance.
+        /// This member is required.
+        public var instanceType: Swift.String?
+
+        public init(
+            count: Swift.Int = 0,
+            instanceType: Swift.String? = nil
+        ) {
+            self.count = count
+            self.instanceType = instanceType
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
     public enum ComputeAssetState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
+        case installing
         case isolated
         case retiring
         case sdkUnknown(Swift.String)
@@ -195,6 +235,7 @@ extension OutpostsClientTypes {
         public static var allCases: [ComputeAssetState] {
             return [
                 .active,
+                .installing,
                 .isolated,
                 .retiring
             ]
@@ -208,6 +249,7 @@ extension OutpostsClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .active: return "ACTIVE"
+            case .installing: return "INSTALLING"
             case .isolated: return "ISOLATED"
             case .retiring: return "RETIRING"
             case let .sdkUnknown(s): return s
@@ -224,6 +266,10 @@ extension OutpostsClientTypes {
         public var hostId: Swift.String?
         /// A list of the names of instance families that are currently associated with a given asset.
         public var instanceFamilies: [Swift.String]?
+        /// The instance type capacities configured for this asset. This can be changed through a capacity task.
+        public var instanceTypeCapacities: [OutpostsClientTypes.AssetInstanceTypeCapacity]?
+        /// The maximum number of vCPUs possible for the specified asset.
+        public var maxVcpus: Swift.Int?
         /// The state.
         ///
         /// * ACTIVE - The asset is available and can provide capacity for new compute resources.
@@ -231,16 +277,21 @@ extension OutpostsClientTypes {
         /// * ISOLATED - The asset is undergoing maintenance and can't provide capacity for new compute resources. Existing compute resources on the asset are not affected.
         ///
         /// * RETIRING - The underlying hardware for the asset is degraded. Capacity for new compute resources is reduced. Amazon Web Services sends notifications for resources that must be stopped before the asset can be replaced.
+        ///
+        /// * INSTALLING - The asset is being installed and can't yet provide capacity for new compute resources.
         public var state: OutpostsClientTypes.ComputeAssetState?
 
         public init(
             hostId: Swift.String? = nil,
             instanceFamilies: [Swift.String]? = nil,
+            instanceTypeCapacities: [OutpostsClientTypes.AssetInstanceTypeCapacity]? = nil,
+            maxVcpus: Swift.Int? = nil,
             state: OutpostsClientTypes.ComputeAssetState? = nil
-        )
-        {
+        ) {
             self.hostId = hostId
             self.instanceFamilies = instanceFamilies
+            self.instanceTypeCapacities = instanceTypeCapacities
+            self.maxVcpus = maxVcpus
             self.state = state
         }
     }
@@ -250,7 +301,7 @@ extension OutpostsClientTypes {
 
     /// Information about hardware assets.
     public struct AssetInfo: Swift.Sendable {
-        /// The ID of the asset.
+        /// The ID of the asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
         public var assetId: Swift.String?
         /// The position of an asset in a rack.
         public var assetLocation: OutpostsClientTypes.AssetLocation?
@@ -267,8 +318,7 @@ extension OutpostsClientTypes {
             assetType: OutpostsClientTypes.AssetType? = nil,
             computeAttributes: OutpostsClientTypes.ComputeAttributes? = nil,
             rackId: Swift.String? = nil
-        )
-        {
+        ) {
             self.assetId = assetId
             self.assetLocation = assetLocation
             self.assetType = assetType
@@ -280,8 +330,84 @@ extension OutpostsClientTypes {
 
 extension OutpostsClientTypes {
 
+    public enum AWSServiceName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aws
+        case ec2
+        case eks
+        case elasticache
+        case elb
+        case rds
+        case route53
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AWSServiceName] {
+            return [
+                .aws,
+                .ec2,
+                .eks,
+                .elasticache,
+                .elb,
+                .rds,
+                .route53
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aws: return "AWS"
+            case .ec2: return "EC2"
+            case .eks: return "EKS"
+            case .elasticache: return "ELASTICACHE"
+            case .elb: return "ELB"
+            case .rds: return "RDS"
+            case .route53: return "ROUTE53"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// An Amazon EC2 instance.
+    public struct AssetInstance: Swift.Sendable {
+        /// The ID of the Amazon Web Services account.
+        public var accountId: Swift.String?
+        /// The ID of the asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
+        public var assetId: Swift.String?
+        /// The Amazon Web Services service name of the instance.
+        public var awsServiceName: OutpostsClientTypes.AWSServiceName?
+        /// The ID of the instance.
+        public var instanceId: Swift.String?
+        /// The type of instance.
+        public var instanceType: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            assetId: Swift.String? = nil,
+            awsServiceName: OutpostsClientTypes.AWSServiceName? = nil,
+            instanceId: Swift.String? = nil,
+            instanceType: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.assetId = assetId
+            self.awsServiceName = awsServiceName
+            self.instanceId = instanceId
+            self.instanceType = instanceType
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
     public enum AssetState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
+        case installing
         case isolated
         case retiring
         case sdkUnknown(Swift.String)
@@ -289,6 +415,7 @@ extension OutpostsClientTypes {
         public static var allCases: [AssetState] {
             return [
                 .active,
+                .installing,
                 .isolated,
                 .retiring
             ]
@@ -302,8 +429,76 @@ extension OutpostsClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .active: return "ACTIVE"
+            case .installing: return "INSTALLING"
             case .isolated: return "ISOLATED"
             case .retiring: return "RETIRING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A running Amazon EC2 instance that can be stopped to free up capacity needed to run the capacity task.
+    public struct BlockingInstance: Swift.Sendable {
+        /// The ID of the Amazon Web Services account.
+        public var accountId: Swift.String?
+        /// The Amazon Web Services service name that owns the specified blocking instance.
+        public var awsServiceName: OutpostsClientTypes.AWSServiceName?
+        /// The ID of the blocking instance.
+        public var instanceId: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            awsServiceName: OutpostsClientTypes.AWSServiceName? = nil,
+            instanceId: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.awsServiceName = awsServiceName
+            self.instanceId = instanceId
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum BlockingResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ec2Instance
+        case lgwRouteTable
+        case lgwRoutingDomain
+        case lgwVirtualInterfaceGroup
+        case outpostOrderCancellable
+        case outpostOrderInterventionRequired
+        case outpostRamShare
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BlockingResourceType] {
+            return [
+                .ec2Instance,
+                .lgwRouteTable,
+                .lgwRoutingDomain,
+                .lgwVirtualInterfaceGroup,
+                .outpostOrderCancellable,
+                .outpostOrderInterventionRequired,
+                .outpostRamShare
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ec2Instance: return "EC2_INSTANCE"
+            case .lgwRouteTable: return "LGW_ROUTE_TABLE"
+            case .lgwRoutingDomain: return "LGW_ROUTING_DOMAIN"
+            case .lgwVirtualInterfaceGroup: return "LGW_VIRTUAL_INTERFACE_GROUP"
+            case .outpostOrderCancellable: return "OUTPOST_ORDER_CANCELLABLE"
+            case .outpostOrderInterventionRequired: return "OUTPOST_ORDER_INTERVENTION_REQUIRED"
+            case .outpostRamShare: return "OUTPOST_RAM_SHARE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -340,9 +535,9 @@ extension OutpostsClientTypes {
 }
 
 /// Updating or deleting this resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource causing the conflict.
         public internal(set) var resourceId: Swift.String? = nil
@@ -355,16 +550,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: OutpostsClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -372,9 +566,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An internal error has occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -383,22 +577,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified request is not valid.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -407,22 +600,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A parameter is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -431,14 +623,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -454,8 +645,7 @@ public struct CancelCapacityTaskInput: Swift.Sendable {
     public init(
         capacityTaskId: Swift.String? = nil,
         outpostIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.capacityTaskId = capacityTaskId
         self.outpostIdentifier = outpostIdentifier
     }
@@ -473,8 +663,7 @@ public struct CancelOrderInput: Swift.Sendable {
 
     public init(
         orderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.orderId = orderId
     }
 }
@@ -486,12 +675,98 @@ public struct CancelOrderOutput: Swift.Sendable {
 
 extension OutpostsClientTypes {
 
+    public enum QuoteCapacityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ebs
+        case ec2
+        case s3
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuoteCapacityType] {
+            return [
+                .ebs,
+                .ec2,
+                .s3
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ebs: return "EBS"
+            case .ec2: return "EC2"
+            case .s3: return "S3"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A capacity requirement for a quote. Specifies the type of capacity, the unit, and the quantity.
+    public struct QuoteCapacity: Swift.Sendable {
+        /// The quantity of the specified capacity unit. For Amazon EC2, this is the number of additional instances to add to the Outpost. For Amazon EBS and Amazon S3, this is the total desired end-state capacity of the Outpost.
+        public var quantity: Swift.Float?
+        /// The type of capacity. Valid values are EC2, EBS, and S3.
+        public var quoteCapacityType: OutpostsClientTypes.QuoteCapacityType?
+        /// The unit of measurement for the capacity. For Amazon EC2, this is the instance type (for example, c5.24xlarge). For Amazon EBS and Amazon S3, this is the storage unit (for example, TiB for tebibytes).
+        public var unit: Swift.String?
+
+        public init(
+            quantity: Swift.Float? = nil,
+            quoteCapacityType: OutpostsClientTypes.QuoteCapacityType? = nil,
+            unit: Swift.String? = nil
+        ) {
+            self.quantity = quantity
+            self.quoteCapacityType = quoteCapacityType
+            self.unit = unit
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A summary of the capacity changes for a quote option.
+    public struct CapacitySummary: Swift.Sendable {
+        /// The change in capacity between the existing and final state.
+        public var capacityChange: [OutpostsClientTypes.QuoteCapacity]?
+        /// The existing capacities on the Outpost before the quote is fulfilled.
+        public var existingCapacities: [OutpostsClientTypes.QuoteCapacity]?
+        /// The final capacities on the Outpost after the quote is fulfilled.
+        public var finalCapacities: [OutpostsClientTypes.QuoteCapacity]?
+
+        public init(
+            capacityChange: [OutpostsClientTypes.QuoteCapacity]? = nil,
+            existingCapacities: [OutpostsClientTypes.QuoteCapacity]? = nil,
+            finalCapacities: [OutpostsClientTypes.QuoteCapacity]? = nil
+        ) {
+            self.capacityChange = capacityChange
+            self.existingCapacities = existingCapacities
+            self.finalCapacities = finalCapacities
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
     public enum CapacityTaskFailureType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case blockingInstancesNotEvacuated
+        case internalServerError
+        case resourceNotFound
+        case unexpectedAssetState
         case unsupportedCapacityConfiguration
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CapacityTaskFailureType] {
             return [
+                .blockingInstancesNotEvacuated,
+                .internalServerError,
+                .resourceNotFound,
+                .unexpectedAssetState,
                 .unsupportedCapacityConfiguration
             ]
         }
@@ -503,6 +778,10 @@ extension OutpostsClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .blockingInstancesNotEvacuated: return "BLOCKING_INSTANCES_NOT_EVACUATED"
+            case .internalServerError: return "INTERNAL_SERVER_ERROR"
+            case .resourceNotFound: return "RESOURCE_NOT_FOUND"
+            case .unexpectedAssetState: return "UNEXPECTED_ASSET_STATE"
             case .unsupportedCapacityConfiguration: return "UNSUPPORTED_CAPACITY_CONFIGURATION"
             case let .sdkUnknown(s): return s
             }
@@ -523,8 +802,7 @@ extension OutpostsClientTypes {
         public init(
             reason: Swift.String? = nil,
             type: OutpostsClientTypes.CapacityTaskFailureType? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.type = type
         }
@@ -534,20 +812,24 @@ extension OutpostsClientTypes {
 extension OutpostsClientTypes {
 
     public enum CapacityTaskStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancellationInProgress
         case cancelled
         case completed
         case failed
         case inProgress
         case requested
+        case waitingForEvacuation
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CapacityTaskStatus] {
             return [
+                .cancellationInProgress,
                 .cancelled,
                 .completed,
                 .failed,
                 .inProgress,
-                .requested
+                .requested,
+                .waitingForEvacuation
             ]
         }
 
@@ -558,11 +840,13 @@ extension OutpostsClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .cancellationInProgress: return "CANCELLATION_IN_PROGRESS"
             case .cancelled: return "CANCELLED"
             case .completed: return "COMPLETED"
             case .failed: return "FAILED"
             case .inProgress: return "IN_PROGRESS"
             case .requested: return "REQUESTED"
+            case .waitingForEvacuation: return "WAITING_FOR_EVACUATION"
             case let .sdkUnknown(s): return s
             }
         }
@@ -573,6 +857,8 @@ extension OutpostsClientTypes {
 
     /// The summary of the capacity task.
     public struct CapacityTaskSummary: Swift.Sendable {
+        /// The ID of the asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
+        public var assetId: Swift.String?
         /// The ID of the specified capacity task.
         public var capacityTaskId: Swift.String?
         /// The status of the capacity task.
@@ -589,6 +875,7 @@ extension OutpostsClientTypes {
         public var outpostId: Swift.String?
 
         public init(
+            assetId: Swift.String? = nil,
             capacityTaskId: Swift.String? = nil,
             capacityTaskStatus: OutpostsClientTypes.CapacityTaskStatus? = nil,
             completionDate: Foundation.Date? = nil,
@@ -596,8 +883,8 @@ extension OutpostsClientTypes {
             lastModifiedDate: Foundation.Date? = nil,
             orderId: Swift.String? = nil,
             outpostId: Swift.String? = nil
-        )
-        {
+        ) {
+            self.assetId = assetId
             self.capacityTaskId = capacityTaskId
             self.capacityTaskStatus = capacityTaskStatus
             self.completionDate = completionDate
@@ -624,8 +911,7 @@ extension OutpostsClientTypes {
             family: Swift.String? = nil,
             maxSize: Swift.String? = nil,
             quantity: Swift.String? = nil
-        )
-        {
+        ) {
             self.family = family
             self.maxSize = maxSize
             self.quantity = quantity
@@ -656,6 +942,35 @@ extension OutpostsClientTypes {
             switch self {
             case .available: return "AVAILABLE"
             case .discontinued: return "DISCONTINUED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum RackScalingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case multiRack
+        case singleRack
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RackScalingType] {
+            return [
+                .multiRack,
+                .singleRack
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .multiRack: return "MULTI_RACK"
+            case .singleRack: return "SINGLE_RACK"
             case let .sdkUnknown(s): return s
             }
         }
@@ -703,6 +1018,8 @@ extension OutpostsClientTypes {
         public var itemStatus: OutpostsClientTypes.CatalogItemStatus?
         /// Information about the power draw of an item.
         public var powerKva: Swift.Float?
+        /// The rack scaling type supported by the catalog item. Valid values are SINGLE_RACK and MULTI_RACK.
+        public var rackScalingType: OutpostsClientTypes.RackScalingType?
         /// The supported storage options for the catalog item.
         public var supportedStorage: [OutpostsClientTypes.SupportedStorageEnum]?
         /// The uplink speed this catalog item requires for the connection to the Region.
@@ -715,15 +1032,16 @@ extension OutpostsClientTypes {
             ec2Capacities: [OutpostsClientTypes.EC2Capacity]? = nil,
             itemStatus: OutpostsClientTypes.CatalogItemStatus? = nil,
             powerKva: Swift.Float? = nil,
+            rackScalingType: OutpostsClientTypes.RackScalingType? = nil,
             supportedStorage: [OutpostsClientTypes.SupportedStorageEnum]? = nil,
             supportedUplinkGbps: [Swift.Int]? = nil,
             weightLbs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.catalogItemId = catalogItemId
             self.ec2Capacities = ec2Capacities
             self.itemStatus = itemStatus
             self.powerKva = powerKva
+            self.rackScalingType = rackScalingType
             self.supportedStorage = supportedStorage
             self.supportedUplinkGbps = supportedUplinkGbps
             self.weightLbs = weightLbs
@@ -784,8 +1102,7 @@ extension OutpostsClientTypes {
             serverEndpoint: Swift.String? = nil,
             serverPublicKey: Swift.String? = nil,
             serverTunnelAddress: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowedIps = allowedIps
             self.clientPublicKey = clientPublicKey
             self.clientTunnelAddress = clientTunnelAddress
@@ -797,9 +1114,9 @@ extension OutpostsClientTypes {
 }
 
 /// You have exceeded a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -808,14 +1125,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -832,8 +1148,7 @@ extension OutpostsClientTypes {
         public init(
             catalogItemId: Swift.String? = nil,
             quantity: Swift.Int? = nil
-        )
-        {
+        ) {
             self.catalogItemId = catalogItemId
             self.quantity = quantity
         }
@@ -875,12 +1190,14 @@ extension OutpostsClientTypes {
 extension OutpostsClientTypes {
 
     public enum PaymentTerm: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fiveYears
         case oneYear
         case threeYears
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PaymentTerm] {
             return [
+                .fiveYears,
                 .oneYear,
                 .threeYears
             ]
@@ -893,6 +1210,7 @@ extension OutpostsClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .fiveYears: return "FIVE_YEARS"
             case .oneYear: return "ONE_YEAR"
             case .threeYears: return "THREE_YEARS"
             case let .sdkUnknown(s): return s
@@ -903,7 +1221,6 @@ extension OutpostsClientTypes {
 
 public struct CreateOrderInput: Swift.Sendable {
     /// The line items that make up the order.
-    /// This member is required.
     public var lineItems: [OutpostsClientTypes.LineItemRequest]?
     /// The ID or the Amazon Resource Name (ARN) of the Outpost.
     /// This member is required.
@@ -913,18 +1230,25 @@ public struct CreateOrderInput: Swift.Sendable {
     public var paymentOption: OutpostsClientTypes.PaymentOption?
     /// The payment terms.
     public var paymentTerm: OutpostsClientTypes.PaymentTerm?
+    /// The ID of the quote to use for the order.
+    public var quoteIdentifier: Swift.String?
+    /// The ID of the quote option to use for the order.
+    public var quoteOptionIdentifier: Swift.String?
 
     public init(
         lineItems: [OutpostsClientTypes.LineItemRequest]? = nil,
         outpostIdentifier: Swift.String? = nil,
         paymentOption: OutpostsClientTypes.PaymentOption? = nil,
-        paymentTerm: OutpostsClientTypes.PaymentTerm? = nil
-    )
-    {
+        paymentTerm: OutpostsClientTypes.PaymentTerm? = nil,
+        quoteIdentifier: Swift.String? = nil,
+        quoteOptionIdentifier: Swift.String? = nil
+    ) {
         self.lineItems = lineItems
         self.outpostIdentifier = outpostIdentifier
         self.paymentOption = paymentOption
         self.paymentTerm = paymentTerm
+        self.quoteIdentifier = quoteIdentifier
+        self.quoteOptionIdentifier = quoteOptionIdentifier
     }
 }
 
@@ -932,7 +1256,7 @@ extension OutpostsClientTypes {
 
     /// Information about a line item asset.
     public struct LineItemAssetInformation: Swift.Sendable {
-        /// The ID of the asset.
+        /// The ID of the asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
         public var assetId: Swift.String?
         /// The MAC addresses of the asset.
         public var macAddressList: [Swift.String]?
@@ -940,8 +1264,7 @@ extension OutpostsClientTypes {
         public init(
             assetId: Swift.String? = nil,
             macAddressList: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.assetId = assetId
             self.macAddressList = macAddressList
         }
@@ -998,8 +1321,7 @@ extension OutpostsClientTypes {
         public init(
             shipmentCarrier: OutpostsClientTypes.ShipmentCarrier? = nil,
             shipmentTrackingNumber: Swift.String? = nil
-        )
-        {
+        ) {
             self.shipmentCarrier = shipmentCarrier
             self.shipmentTrackingNumber = shipmentTrackingNumber
         }
@@ -1086,8 +1408,7 @@ extension OutpostsClientTypes {
             quantity: Swift.Int? = nil,
             shipmentInformation: OutpostsClientTypes.ShipmentInformation? = nil,
             status: OutpostsClientTypes.LineItemStatus? = nil
-        )
-        {
+        ) {
             self.assetInformationList = assetInformationList
             self.catalogItemId = catalogItemId
             self.lineItemId = lineItemId
@@ -1205,6 +1526,10 @@ extension OutpostsClientTypes {
         public var paymentOption: OutpostsClientTypes.PaymentOption?
         /// The payment term.
         public var paymentTerm: OutpostsClientTypes.PaymentTerm?
+        /// The ID of the quote associated with the order.
+        public var quoteIdentifier: Swift.String?
+        /// The ID of the quote option associated with the order.
+        public var quoteOptionIdentifier: Swift.String?
         /// The status of the order.
         ///
         /// * PREPARING - Order is received and being prepared.
@@ -1232,9 +1557,10 @@ extension OutpostsClientTypes {
             outpostId: Swift.String? = nil,
             paymentOption: OutpostsClientTypes.PaymentOption? = nil,
             paymentTerm: OutpostsClientTypes.PaymentTerm? = nil,
+            quoteIdentifier: Swift.String? = nil,
+            quoteOptionIdentifier: Swift.String? = nil,
             status: OutpostsClientTypes.OrderStatus? = nil
-        )
-        {
+        ) {
             self.lineItems = lineItems
             self.orderFulfilledDate = orderFulfilledDate
             self.orderId = orderId
@@ -1243,6 +1569,8 @@ extension OutpostsClientTypes {
             self.outpostId = outpostId
             self.paymentOption = paymentOption
             self.paymentTerm = paymentTerm
+            self.quoteIdentifier = quoteIdentifier
+            self.quoteOptionIdentifier = quoteOptionIdentifier
             self.status = status
         }
     }
@@ -1254,8 +1582,7 @@ public struct CreateOrderOutput: Swift.Sendable {
 
     public init(
         order: OutpostsClientTypes.Order? = nil
-    )
-    {
+    ) {
         self.order = order
     }
 }
@@ -1315,8 +1642,7 @@ public struct CreateOutpostInput: Swift.Sendable {
         siteId: Swift.String? = nil,
         supportedHardwareType: OutpostsClientTypes.SupportedHardwareType? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.availabilityZone = availabilityZone
         self.availabilityZoneId = availabilityZoneId
         self.description = description
@@ -1324,6 +1650,35 @@ public struct CreateOutpostInput: Swift.Sendable {
         self.siteId = siteId
         self.supportedHardwareType = supportedHardwareType
         self.tags = tags
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum OutpostGeneration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case generation1
+        case generation2
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OutpostGeneration] {
+            return [
+                .generation1,
+                .generation2
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .generation1: return "GENERATION_1"
+            case .generation2: return "GENERATION_2"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1337,6 +1692,8 @@ extension OutpostsClientTypes {
         public var availabilityZoneId: Swift.String?
         /// The description of the Outpost.
         public var description: Swift.String?
+        /// The Outpost generation. Valid values are GENERATION_1 for first-generation rack deployments and GENERATION_2 for second-generation rack deployments.
+        public var generation: OutpostsClientTypes.OutpostGeneration?
         /// The life cycle status.
         public var lifeCycleStatus: Swift.String?
         /// The name of the Outpost.
@@ -1347,6 +1704,8 @@ extension OutpostsClientTypes {
         public var outpostId: Swift.String?
         /// The Amazon Web Services account ID of the Outpost owner.
         public var ownerId: Swift.String?
+        /// The rack scaling type. Valid values are SINGLE_RACK for single-rack Outposts and MULTI_RACK for multi-rack Outposts that can expand across multiple racks.
+        public var rackScalingType: OutpostsClientTypes.RackScalingType?
         /// The Amazon Resource Name (ARN) of the site.
         public var siteArn: Swift.String?
         /// The ID of the site.
@@ -1360,25 +1719,28 @@ extension OutpostsClientTypes {
             availabilityZone: Swift.String? = nil,
             availabilityZoneId: Swift.String? = nil,
             description: Swift.String? = nil,
+            generation: OutpostsClientTypes.OutpostGeneration? = nil,
             lifeCycleStatus: Swift.String? = nil,
             name: Swift.String? = nil,
             outpostArn: Swift.String? = nil,
             outpostId: Swift.String? = nil,
             ownerId: Swift.String? = nil,
+            rackScalingType: OutpostsClientTypes.RackScalingType? = nil,
             siteArn: Swift.String? = nil,
             siteId: Swift.String? = nil,
             supportedHardwareType: OutpostsClientTypes.SupportedHardwareType? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.availabilityZone = availabilityZone
             self.availabilityZoneId = availabilityZoneId
             self.description = description
+            self.generation = generation
             self.lifeCycleStatus = lifeCycleStatus
             self.name = name
             self.outpostArn = outpostArn
             self.outpostId = outpostId
             self.ownerId = ownerId
+            self.rackScalingType = rackScalingType
             self.siteArn = siteArn
             self.siteId = siteId
             self.supportedHardwareType = supportedHardwareType
@@ -1393,9 +1755,916 @@ public struct CreateOutpostOutput: Swift.Sendable {
 
     public init(
         outpost: OutpostsClientTypes.Outpost? = nil
-    )
-    {
+    ) {
         self.outpost = outpost
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// Information about a VPC used for private connectivity, including its subnets and an associated VPC endpoint.
+    public struct VpcInformation: Swift.Sendable {
+        /// The IDs of the subnets associated with the VPC endpoint. Currently, only one subnet is supported.
+        public var subnetIds: [Swift.String]?
+        /// The ID of the interface VPC endpoint for the Amazon Web Services Outposts service. When specified, the endpoint must be in the available state and the specified subnets must be associated with it.
+        public var vpcEndpointId: Swift.String?
+        /// The ID of the VPC used for private connectivity.
+        public var vpcId: Swift.String?
+
+        public init(
+            subnetIds: [Swift.String]? = nil,
+            vpcEndpointId: Swift.String? = nil,
+            vpcId: Swift.String? = nil
+        ) {
+            self.subnetIds = subnetIds
+            self.vpcEndpointId = vpcEndpointId
+            self.vpcId = vpcId
+        }
+    }
+}
+
+public struct CreatePrivateConnectivityConfigInput: Swift.Sendable {
+    /// The ID or ARN of the Outpost.
+    /// This member is required.
+    public var outpostId: Swift.String?
+    /// Information about the VPC used for private connectivity, including the VPC, its subnets, and an associated VPC endpoint. You can specify at most one entry.
+    /// This member is required.
+    public var vpcInformationList: [OutpostsClientTypes.VpcInformation]?
+
+    public init(
+        outpostId: Swift.String? = nil,
+        vpcInformationList: [OutpostsClientTypes.VpcInformation]? = nil
+    ) {
+        self.outpostId = outpostId
+        self.vpcInformationList = vpcInformationList
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum PrivateConnectivityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrivateConnectivityStatus] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// Information about the private connectivity configuration for an Outpost.
+    public struct PrivateConnectivityConfig: Swift.Sendable {
+        /// The status of private connectivity for the Outpost. Valid values are ENABLED and DISABLED.
+        public var privateConnectivityStatus: OutpostsClientTypes.PrivateConnectivityStatus?
+        /// The Amazon Resource Name (ARN) of the provisioning role in your account that Amazon Web Services Outposts uses to establish the service link connection during Outpost installation. This field is present only when VPC endpoint-based provisioning is configured.
+        public var provisioningRoleArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the service-linked role that Amazon Web Services Outposts creates and uses to provision and attach the network interfaces for private connectivity in your VPC. The role's permissions are scoped to the specific Outpost and VPC.
+        public var roleArn: Swift.String?
+        /// Information about the VPC used for private connectivity.
+        public var vpcInformationList: [OutpostsClientTypes.VpcInformation]?
+
+        public init(
+            privateConnectivityStatus: OutpostsClientTypes.PrivateConnectivityStatus? = nil,
+            provisioningRoleArn: Swift.String? = nil,
+            roleArn: Swift.String? = nil,
+            vpcInformationList: [OutpostsClientTypes.VpcInformation]? = nil
+        ) {
+            self.privateConnectivityStatus = privateConnectivityStatus
+            self.provisioningRoleArn = provisioningRoleArn
+            self.roleArn = roleArn
+            self.vpcInformationList = vpcInformationList
+        }
+    }
+}
+
+public struct CreatePrivateConnectivityConfigOutput: Swift.Sendable {
+    /// The ID of the Outpost.
+    public var outpostId: Swift.String?
+    /// The private connectivity configuration for the Outpost.
+    public var privateConnectivityConfig: OutpostsClientTypes.PrivateConnectivityConfig?
+
+    public init(
+        outpostId: Swift.String? = nil,
+        privateConnectivityConfig: OutpostsClientTypes.PrivateConnectivityConfig? = nil
+    ) {
+        self.outpostId = outpostId
+        self.privateConnectivityConfig = privateConnectivityConfig
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum QuoteConstraintType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case rackMaximum
+        case rackMaxPowerKva
+        case rackMaxWeightLbs
+        case rackSpaceConstrained
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuoteConstraintType] {
+            return [
+                .rackMaximum,
+                .rackMaxPowerKva,
+                .rackMaxWeightLbs,
+                .rackSpaceConstrained
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .rackMaximum: return "RACK_MAXIMUM"
+            case .rackMaxPowerKva: return "RACK_MAX_POWER_KVA"
+            case .rackMaxWeightLbs: return "RACK_MAX_WEIGHT_LBS"
+            case .rackSpaceConstrained: return "RACK_SPACE_CONSTRAINED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A physical constraint for a quote.
+    public struct QuoteConstraint: Swift.Sendable {
+        /// The type of constraint. Valid values are RACK_MAXIMUM, RACK_MAX_POWER_KVA, RACK_MAX_WEIGHT_LBS, and RACK_SPACE_CONSTRAINED.
+        public var quoteConstraintType: OutpostsClientTypes.QuoteConstraintType?
+        /// The value of the constraint.
+        public var value: Swift.String?
+
+        public init(
+            quoteConstraintType: OutpostsClientTypes.QuoteConstraintType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.quoteConstraintType = quoteConstraintType
+            self.value = value
+        }
+    }
+}
+
+public struct CreateQuoteInput: Swift.Sendable {
+    /// The country code for the Outpost site location.
+    /// This member is required.
+    public var countryCode: Swift.String?
+    /// A description for the quote.
+    public var description: Swift.String?
+    /// The ID or ARN of the Outpost to associate with the quote. If not specified, the quote is created without an Outpost association.
+    public var outpostIdentifier: Swift.String?
+    /// The capacity requirements for the quote. Each entry specifies a capacity type (such as Amazon EC2), the unit, and the quantity. For Amazon EC2, the quantity is the number of additional instances to add to the Outpost. For Amazon EBS and Amazon S3, the quantity is the total desired end-state capacity of the Outpost.
+    /// This member is required.
+    public var requestedCapacities: [OutpostsClientTypes.QuoteCapacity]?
+    /// The physical constraints for the quote, such as maximum number of racks, maximum power draw per rack, or maximum weight per rack.
+    public var requestedConstraints: [OutpostsClientTypes.QuoteConstraint]?
+    /// The payment options to include in the quote pricing. If not specified, all available payment options are returned.
+    public var requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]?
+    /// The payment terms to include in the quote pricing. If not specified, all available payment terms are returned.
+    public var requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]?
+
+    public init(
+        countryCode: Swift.String? = nil,
+        description: Swift.String? = nil,
+        outpostIdentifier: Swift.String? = nil,
+        requestedCapacities: [OutpostsClientTypes.QuoteCapacity]? = nil,
+        requestedConstraints: [OutpostsClientTypes.QuoteConstraint]? = nil,
+        requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]? = nil,
+        requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]? = nil
+    ) {
+        self.countryCode = countryCode
+        self.description = description
+        self.outpostIdentifier = outpostIdentifier
+        self.requestedCapacities = requestedCapacities
+        self.requestedConstraints = requestedConstraints
+        self.requestedPaymentOptions = requestedPaymentOptions
+        self.requestedPaymentTerms = requestedPaymentTerms
+    }
+}
+
+extension CreateQuoteInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateQuoteInput(countryCode: \(Swift.String(describing: countryCode)), outpostIdentifier: \(Swift.String(describing: outpostIdentifier)), requestedCapacities: \(Swift.String(describing: requestedCapacities)), requestedConstraints: \(Swift.String(describing: requestedConstraints)), requestedPaymentOptions: \(Swift.String(describing: requestedPaymentOptions)), requestedPaymentTerms: \(Swift.String(describing: requestedPaymentTerms)), description: \"CONTENT_REDACTED\")"}
+}
+
+extension OutpostsClientTypes {
+
+    public enum OrderingRequirementType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case countryCodeMismatchCheckError
+        case enterpriseSupportError
+        case maximumAllowedOrdersCheckError
+        case operatingAddressExistenceCheckError
+        case outpostActiveCheckError
+        case outpostGenerationMismatchError
+        case outpostIdMissingOnQuoteError
+        case outpostNotFoundError
+        case outpostRenewalRequiredError
+        case outpostStateChangedError
+        case rackPhysicalPropertiesCheckError
+        case shippingAddressExistenceCheckError
+        case shippingAddressMissingContactInfoError
+        case shippingAddressMissingContactNameError
+        case shippingAddressMissingContactNumberError
+        case unsupported
+        case validZipCodeCheckError
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OrderingRequirementType] {
+            return [
+                .countryCodeMismatchCheckError,
+                .enterpriseSupportError,
+                .maximumAllowedOrdersCheckError,
+                .operatingAddressExistenceCheckError,
+                .outpostActiveCheckError,
+                .outpostGenerationMismatchError,
+                .outpostIdMissingOnQuoteError,
+                .outpostNotFoundError,
+                .outpostRenewalRequiredError,
+                .outpostStateChangedError,
+                .rackPhysicalPropertiesCheckError,
+                .shippingAddressExistenceCheckError,
+                .shippingAddressMissingContactInfoError,
+                .shippingAddressMissingContactNameError,
+                .shippingAddressMissingContactNumberError,
+                .unsupported,
+                .validZipCodeCheckError
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .countryCodeMismatchCheckError: return "COUNTRY_CODE_MISMATCH_CHECK_ERROR"
+            case .enterpriseSupportError: return "ENTERPRISE_SUPPORT_ERROR"
+            case .maximumAllowedOrdersCheckError: return "MAXIMUM_ALLOWED_ORDERS_CHECK_ERROR"
+            case .operatingAddressExistenceCheckError: return "OPERATING_ADDRESS_EXISTENCE_CHECK_ERROR"
+            case .outpostActiveCheckError: return "OUTPOST_ACTIVE_CHECK_ERROR"
+            case .outpostGenerationMismatchError: return "OUTPOST_GENERATION_MISMATCH_ERROR"
+            case .outpostIdMissingOnQuoteError: return "OUTPOST_ID_MISSING_ON_QUOTE_ERROR"
+            case .outpostNotFoundError: return "OUTPOST_NOT_FOUND_ERROR"
+            case .outpostRenewalRequiredError: return "OUTPOST_RENEWAL_REQUIRED_ERROR"
+            case .outpostStateChangedError: return "OUTPOST_STATE_CHANGED_ERROR"
+            case .rackPhysicalPropertiesCheckError: return "RACK_PHYSICAL_PROPERTIES_CHECK_ERROR"
+            case .shippingAddressExistenceCheckError: return "SHIPPING_ADDRESS_EXISTENCE_CHECK_ERROR"
+            case .shippingAddressMissingContactInfoError: return "SHIPPING_ADDRESS_MISSING_CONTACT_INFO_ERROR"
+            case .shippingAddressMissingContactNameError: return "SHIPPING_ADDRESS_MISSING_CONTACT_NAME_ERROR"
+            case .shippingAddressMissingContactNumberError: return "SHIPPING_ADDRESS_MISSING_CONTACT_NUMBER_ERROR"
+            case .unsupported: return "UNSUPPORTED"
+            case .validZipCodeCheckError: return "VALID_ZIP_CODE_CHECK_ERROR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum OrderingRequirementStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exempt
+        case fail
+        case pass
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OrderingRequirementStatus] {
+            return [
+                .exempt,
+                .fail,
+                .pass
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exempt: return "EXEMPT"
+            case .fail: return "FAIL"
+            case .pass: return "PASS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A requirement that must be met before an order can be submitted for a quote.
+    public struct OrderingRequirement: Swift.Sendable {
+        /// The type of ordering requirement. Indicates which check failed or passed.
+        ///
+        /// * OUTPOST_ACTIVE_CHECK_ERROR - The Outpost must be in an active state.
+        ///
+        /// * MAXIMUM_ALLOWED_ORDERS_CHECK_ERROR - The maximum number of allowed orders has been reached.
+        ///
+        /// * VALID_ZIP_CODE_CHECK_ERROR - The site address must have a valid zip code.
+        ///
+        /// * RACK_PHYSICAL_PROPERTIES_CHECK_ERROR - The rack physical properties do not meet requirements.
+        ///
+        /// * OPERATING_ADDRESS_EXISTENCE_CHECK_ERROR - The site must have an operating address.
+        ///
+        /// * SHIPPING_ADDRESS_EXISTENCE_CHECK_ERROR - The site must have a shipping address.
+        ///
+        /// * COUNTRY_CODE_MISMATCH_CHECK_ERROR - The country code on the quote does not match the Outpost site country.
+        ///
+        /// * OUTPOST_GENERATION_MISMATCH_ERROR - The Outpost generation does not match the requested configuration.
+        ///
+        /// * OUTPOST_ID_MISSING_ON_QUOTE_ERROR - The quote must be associated with an Outpost before submitting an order.
+        ///
+        /// * ENTERPRISE_SUPPORT_ERROR - Enterprise Support is required.
+        ///
+        /// * SHIPPING_ADDRESS_MISSING_CONTACT_NAME_ERROR - The shipping address must have a contact name.
+        ///
+        /// * SHIPPING_ADDRESS_MISSING_CONTACT_NUMBER_ERROR - The shipping address must have a contact phone number.
+        ///
+        /// * SHIPPING_ADDRESS_MISSING_CONTACT_INFO_ERROR - The shipping address must have contact information.
+        ///
+        /// * OUTPOST_STATE_CHANGED_ERROR - The Outpost state has changed since the quote was created.
+        ///
+        /// * OUTPOST_NOT_FOUND_ERROR - The Outpost associated with the quote was not found.
+        ///
+        /// * OUTPOST_RENEWAL_REQUIRED_ERROR - The Outpost requires a renewal before a new order can be submitted.
+        ///
+        /// * UNSUPPORTED - The requirement type is not recognized.
+        public var orderingRequirementType: OutpostsClientTypes.OrderingRequirementType?
+        /// The status of the ordering requirement. Valid values are PASS, FAIL, and EXEMPT.
+        public var status: OutpostsClientTypes.OrderingRequirementStatus?
+        /// A message about the ordering requirement.
+        public var statusMessage: Swift.String?
+
+        public init(
+            orderingRequirementType: OutpostsClientTypes.OrderingRequirementType? = nil,
+            status: OutpostsClientTypes.OrderingRequirementStatus? = nil,
+            statusMessage: Swift.String? = nil
+        ) {
+            self.orderingRequirementType = orderingRequirementType
+            self.status = status
+            self.statusMessage = statusMessage
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum QuotePricingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case subscription
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotePricingType] {
+            return [
+                .subscription
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .subscription: return "SUBSCRIPTION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum CurrencyCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case usd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CurrencyCode] {
+            return [
+                .usd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .usd: return "USD"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// The pricing details for a subscription.
+    public struct SubscriptionPricingDetails: Swift.Sendable {
+        /// The currency of the price. Currently only USD is supported.
+        public var currency: OutpostsClientTypes.CurrencyCode?
+        /// The monthly recurring price.
+        public var monthlyRecurringPrice: Swift.Float?
+        /// The payment option.
+        public var paymentOption: OutpostsClientTypes.PaymentOption?
+        /// The payment term.
+        public var paymentTerm: OutpostsClientTypes.PaymentTerm?
+        /// The upfront price.
+        public var upfrontPrice: Swift.Float?
+
+        public init(
+            currency: OutpostsClientTypes.CurrencyCode? = nil,
+            monthlyRecurringPrice: Swift.Float? = nil,
+            paymentOption: OutpostsClientTypes.PaymentOption? = nil,
+            paymentTerm: OutpostsClientTypes.PaymentTerm? = nil,
+            upfrontPrice: Swift.Float? = nil
+        ) {
+            self.currency = currency
+            self.monthlyRecurringPrice = monthlyRecurringPrice
+            self.paymentOption = paymentOption
+            self.paymentTerm = paymentTerm
+            self.upfrontPrice = upfrontPrice
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A pricing option for the specified Outpost.
+    public struct PricingOption: Swift.Sendable {
+        /// The type of pricing model.
+        public var pricingType: OutpostsClientTypes.QuotePricingType?
+        /// The subscription pricing details for this pricing option.
+        public var subscriptionPricingDetails: OutpostsClientTypes.SubscriptionPricingDetails?
+
+        public init(
+            pricingType: OutpostsClientTypes.QuotePricingType? = nil,
+            subscriptionPricingDetails: OutpostsClientTypes.SubscriptionPricingDetails? = nil
+        ) {
+            self.pricingType = pricingType
+            self.subscriptionPricingDetails = subscriptionPricingDetails
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum RackUnitHeight: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case height1u
+        case height2u
+        case height42u
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RackUnitHeight] {
+            return [
+                .height1u,
+                .height2u,
+                .height42u
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .height1u: return "HEIGHT_1U"
+            case .height2u: return "HEIGHT_2U"
+            case .height42u: return "HEIGHT_42U"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum QuoteRackUseType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case compute
+        case networking
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuoteRackUseType] {
+            return [
+                .compute,
+                .networking
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .compute: return "COMPUTE"
+            case .networking: return "NETWORKING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// The physical specification details for a rack in a quote option.
+    public struct RackSpecificationDetails: Swift.Sendable {
+        /// The Amazon EC2 capacities for the rack.
+        public var ec2Capacities: [OutpostsClientTypes.EC2Capacity]?
+        /// The depth of the rack in inches.
+        public var rackDepthInches: Swift.Float?
+        /// The height of the rack in inches.
+        public var rackHeightInches: Swift.Float?
+        /// The ID of the rack.
+        public var rackId: Swift.String?
+        /// The maximum power draw of the rack in kVA.
+        public var rackPowerDrawKva: Swift.Float?
+        /// The rack unit height.
+        ///
+        /// * HEIGHT_42U - 42 rack units.
+        ///
+        /// * HEIGHT_2U - 2 rack units.
+        ///
+        /// * HEIGHT_1U - 1 rack unit.
+        public var rackUnitHeight: OutpostsClientTypes.RackUnitHeight?
+        /// The use of the rack. Valid values are COMPUTE and NETWORKING.
+        public var rackUse: OutpostsClientTypes.QuoteRackUseType?
+        /// The weight of the rack in pounds.
+        public var rackWeightLbs: Swift.Float?
+        /// The width of the rack in inches.
+        public var rackWidthInches: Swift.Float?
+
+        public init(
+            ec2Capacities: [OutpostsClientTypes.EC2Capacity]? = nil,
+            rackDepthInches: Swift.Float? = nil,
+            rackHeightInches: Swift.Float? = nil,
+            rackId: Swift.String? = nil,
+            rackPowerDrawKva: Swift.Float? = nil,
+            rackUnitHeight: OutpostsClientTypes.RackUnitHeight? = nil,
+            rackUse: OutpostsClientTypes.QuoteRackUseType? = nil,
+            rackWeightLbs: Swift.Float? = nil,
+            rackWidthInches: Swift.Float? = nil
+        ) {
+            self.ec2Capacities = ec2Capacities
+            self.rackDepthInches = rackDepthInches
+            self.rackHeightInches = rackHeightInches
+            self.rackId = rackId
+            self.rackPowerDrawKva = rackPowerDrawKva
+            self.rackUnitHeight = rackUnitHeight
+            self.rackUse = rackUse
+            self.rackWeightLbs = rackWeightLbs
+            self.rackWidthInches = rackWidthInches
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum QuoteSpecificationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case existingRack
+        case newRack
+        case server
+        case updatedRack
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuoteSpecificationType] {
+            return [
+                .existingRack,
+                .newRack,
+                .server,
+                .updatedRack
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .existingRack: return "EXISTING_RACK"
+            case .newRack: return "NEW_RACK"
+            case .server: return "SERVER"
+            case .updatedRack: return "UPDATED_RACK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// The physical specification details for a server in a quote option.
+    public struct ServerSpecificationDetails: Swift.Sendable {
+        /// The Amazon EC2 capacities for the server.
+        public var ec2Capacities: [OutpostsClientTypes.EC2Capacity]?
+        /// The rack unit height of the server.
+        ///
+        /// * HEIGHT_2U - 2 rack units.
+        ///
+        /// * HEIGHT_1U - 1 rack unit.
+        public var rackUnitHeight: OutpostsClientTypes.RackUnitHeight?
+        /// The depth of the server in inches.
+        public var serverDepthInches: Swift.Float?
+        /// The height of the server in inches.
+        public var serverHeightInches: Swift.Float?
+        /// The maximum power draw of the server in kVA.
+        public var serverPowerDrawKva: Swift.Float?
+        /// The weight of the server in pounds.
+        public var serverWeightLbs: Swift.Float?
+        /// The width of the server in inches.
+        public var serverWidthInches: Swift.Float?
+
+        public init(
+            ec2Capacities: [OutpostsClientTypes.EC2Capacity]? = nil,
+            rackUnitHeight: OutpostsClientTypes.RackUnitHeight? = nil,
+            serverDepthInches: Swift.Float? = nil,
+            serverHeightInches: Swift.Float? = nil,
+            serverPowerDrawKva: Swift.Float? = nil,
+            serverWeightLbs: Swift.Float? = nil,
+            serverWidthInches: Swift.Float? = nil
+        ) {
+            self.ec2Capacities = ec2Capacities
+            self.rackUnitHeight = rackUnitHeight
+            self.serverDepthInches = serverDepthInches
+            self.serverHeightInches = serverHeightInches
+            self.serverPowerDrawKva = serverPowerDrawKva
+            self.serverWeightLbs = serverWeightLbs
+            self.serverWidthInches = serverWidthInches
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A physical specification for a quote option. Describes the rack or server configuration that would be deployed.
+    public struct QuoteSpecification: Swift.Sendable {
+        /// The existing rack specification details, if the specification type is UPDATED_RACK or EXISTING_RACK.
+        public var existingRackSpecificationDetails: OutpostsClientTypes.RackSpecificationDetails?
+        /// The final rack specification details after the quote is fulfilled.
+        public var finalRackSpecificationDetails: OutpostsClientTypes.RackSpecificationDetails?
+        /// The type of specification. Valid values are NEW_RACK, UPDATED_RACK, EXISTING_RACK, and SERVER.
+        public var quoteSpecificationType: OutpostsClientTypes.QuoteSpecificationType?
+        /// The server specification details, if the specification type is SERVER.
+        public var serverSpecificationDetails: OutpostsClientTypes.ServerSpecificationDetails?
+
+        public init(
+            existingRackSpecificationDetails: OutpostsClientTypes.RackSpecificationDetails? = nil,
+            finalRackSpecificationDetails: OutpostsClientTypes.RackSpecificationDetails? = nil,
+            quoteSpecificationType: OutpostsClientTypes.QuoteSpecificationType? = nil,
+            serverSpecificationDetails: OutpostsClientTypes.ServerSpecificationDetails? = nil
+        ) {
+            self.existingRackSpecificationDetails = existingRackSpecificationDetails
+            self.finalRackSpecificationDetails = finalRackSpecificationDetails
+            self.quoteSpecificationType = quoteSpecificationType
+            self.serverSpecificationDetails = serverSpecificationDetails
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A configuration and pricing option for a quote. Each option includes the capacity breakdown, physical specifications for the racks or servers, and pricing details.
+    public struct QuoteOption: Swift.Sendable {
+        /// The capacities included in this quote option.
+        public var capacities: [OutpostsClientTypes.QuoteCapacity]?
+        /// A summary of the existing, final, and changed capacity for this quote option.
+        public var capacitySummary: OutpostsClientTypes.CapacitySummary?
+        /// The pricing options for this quote option.
+        public var pricingOptions: [OutpostsClientTypes.PricingOption]?
+        /// The ID of the quote option.
+        public var quoteOptionIdentifier: Swift.String?
+        /// The physical specifications for the racks or servers in this quote option.
+        public var specifications: [OutpostsClientTypes.QuoteSpecification]?
+
+        public init(
+            capacities: [OutpostsClientTypes.QuoteCapacity]? = nil,
+            capacitySummary: OutpostsClientTypes.CapacitySummary? = nil,
+            pricingOptions: [OutpostsClientTypes.PricingOption]? = nil,
+            quoteOptionIdentifier: Swift.String? = nil,
+            specifications: [OutpostsClientTypes.QuoteSpecification]? = nil
+        ) {
+            self.capacities = capacities
+            self.capacitySummary = capacitySummary
+            self.pricingOptions = pricingOptions
+            self.quoteOptionIdentifier = quoteOptionIdentifier
+            self.specifications = specifications
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum QuoteStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case created
+        case expired
+        case orderSubmitted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuoteStatus] {
+            return [
+                .created,
+                .expired,
+                .orderSubmitted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .created: return "CREATED"
+            case .expired: return "EXPIRED"
+            case .orderSubmitted: return "ORDER_SUBMITTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// Information about a quote for an Outpost. A quote provides pricing and configuration options based on the requested capacity.
+    public struct Quote: Swift.Sendable {
+        /// The ID of the account that owns the quote.
+        public var accountId: Swift.String?
+        /// The country code for the Outpost site location.
+        public var countryCode: Swift.String?
+        /// The date the quote was created.
+        public var createdDate: Foundation.Date?
+        /// The description of the quote.
+        public var description: Swift.String?
+        /// The date the quote expires.
+        public var expirationDate: Foundation.Date?
+        /// The requirements that must be met before an order can be submitted for the quote.
+        public var orderingRequirements: [OutpostsClientTypes.OrderingRequirement]?
+        /// The ARN of the Outpost associated with the quote.
+        public var outpostArn: Swift.String?
+        /// The ID of the quote.
+        public var quoteId: Swift.String?
+        /// The configuration and pricing options for the quote. Each option includes capacity details, physical specifications, and pricing information.
+        public var quoteOptions: [OutpostsClientTypes.QuoteOption]?
+        /// The status of the quote.
+        ///
+        /// * CREATED - The quote has been created and is available for review.
+        ///
+        /// * ORDER_SUBMITTED - An order has been submitted for the quote.
+        ///
+        /// * EXPIRED - The quote has expired and can no longer be used to submit an order.
+        public var quoteStatus: OutpostsClientTypes.QuoteStatus?
+        /// The capacity requirements specified in the quote request.
+        public var requestedCapacities: [OutpostsClientTypes.QuoteCapacity]?
+        /// The physical constraints specified in the quote request.
+        public var requestedConstraints: [OutpostsClientTypes.QuoteConstraint]?
+        /// The payment options specified in the quote request.
+        public var requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]?
+        /// The payment terms specified in the quote request.
+        public var requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]?
+        /// A message about the status of the quote.
+        public var statusMessage: Swift.String?
+        /// The ID of the order submitted for the quote.
+        public var submittedOrderId: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            countryCode: Swift.String? = nil,
+            createdDate: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            expirationDate: Foundation.Date? = nil,
+            orderingRequirements: [OutpostsClientTypes.OrderingRequirement]? = nil,
+            outpostArn: Swift.String? = nil,
+            quoteId: Swift.String? = nil,
+            quoteOptions: [OutpostsClientTypes.QuoteOption]? = nil,
+            quoteStatus: OutpostsClientTypes.QuoteStatus? = nil,
+            requestedCapacities: [OutpostsClientTypes.QuoteCapacity]? = nil,
+            requestedConstraints: [OutpostsClientTypes.QuoteConstraint]? = nil,
+            requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]? = nil,
+            requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]? = nil,
+            statusMessage: Swift.String? = nil,
+            submittedOrderId: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.countryCode = countryCode
+            self.createdDate = createdDate
+            self.description = description
+            self.expirationDate = expirationDate
+            self.orderingRequirements = orderingRequirements
+            self.outpostArn = outpostArn
+            self.quoteId = quoteId
+            self.quoteOptions = quoteOptions
+            self.quoteStatus = quoteStatus
+            self.requestedCapacities = requestedCapacities
+            self.requestedConstraints = requestedConstraints
+            self.requestedPaymentOptions = requestedPaymentOptions
+            self.requestedPaymentTerms = requestedPaymentTerms
+            self.statusMessage = statusMessage
+            self.submittedOrderId = submittedOrderId
+        }
+    }
+}
+
+extension OutpostsClientTypes.Quote: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Quote(accountId: \(Swift.String(describing: accountId)), countryCode: \(Swift.String(describing: countryCode)), createdDate: \(Swift.String(describing: createdDate)), expirationDate: \(Swift.String(describing: expirationDate)), orderingRequirements: \(Swift.String(describing: orderingRequirements)), outpostArn: \(Swift.String(describing: outpostArn)), quoteId: \(Swift.String(describing: quoteId)), quoteOptions: \(Swift.String(describing: quoteOptions)), quoteStatus: \(Swift.String(describing: quoteStatus)), requestedCapacities: \(Swift.String(describing: requestedCapacities)), requestedConstraints: \(Swift.String(describing: requestedConstraints)), requestedPaymentOptions: \(Swift.String(describing: requestedPaymentOptions)), requestedPaymentTerms: \(Swift.String(describing: requestedPaymentTerms)), statusMessage: \(Swift.String(describing: statusMessage)), submittedOrderId: \(Swift.String(describing: submittedOrderId)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateQuoteOutput: Swift.Sendable {
+    /// Information about the quote.
+    public var quote: OutpostsClientTypes.Quote?
+
+    public init(
+        quote: OutpostsClientTypes.Quote? = nil
+    ) {
+        self.quote = quote
+    }
+}
+
+public struct CreateRenewalInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The ID or ARN of the Outpost.
+    /// This member is required.
+    public var outpostIdentifier: Swift.String?
+    /// The payment option.
+    /// This member is required.
+    public var paymentOption: OutpostsClientTypes.PaymentOption?
+    /// The payment term.
+    /// This member is required.
+    public var paymentTerm: OutpostsClientTypes.PaymentTerm?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        outpostIdentifier: Swift.String? = nil,
+        paymentOption: OutpostsClientTypes.PaymentOption? = nil,
+        paymentTerm: OutpostsClientTypes.PaymentTerm? = nil
+    ) {
+        self.clientToken = clientToken
+        self.outpostIdentifier = outpostIdentifier
+        self.paymentOption = paymentOption
+        self.paymentTerm = paymentTerm
+    }
+}
+
+public struct CreateRenewalOutput: Swift.Sendable {
+    /// The currency of the renewal price.
+    public var currency: OutpostsClientTypes.CurrencyCode?
+    /// The monthly recurring price of the renewal.
+    public var monthlyRecurringPrice: Swift.Float?
+    /// The ID of the Outpost.
+    public var outpostId: Swift.String?
+    /// The payment option.
+    public var paymentOption: OutpostsClientTypes.PaymentOption?
+    /// The payment term.
+    public var paymentTerm: OutpostsClientTypes.PaymentTerm?
+    /// The upfront price of the renewal.
+    public var upfrontPrice: Swift.Float?
+
+    public init(
+        currency: OutpostsClientTypes.CurrencyCode? = nil,
+        monthlyRecurringPrice: Swift.Float? = nil,
+        outpostId: Swift.String? = nil,
+        paymentOption: OutpostsClientTypes.PaymentOption? = nil,
+        paymentTerm: OutpostsClientTypes.PaymentTerm? = nil,
+        upfrontPrice: Swift.Float? = nil
+    ) {
+        self.currency = currency
+        self.monthlyRecurringPrice = monthlyRecurringPrice
+        self.outpostId = outpostId
+        self.paymentOption = paymentOption
+        self.paymentTerm = paymentTerm
+        self.upfrontPrice = upfrontPrice
     }
 }
 
@@ -1533,6 +2802,7 @@ extension OutpostsClientTypes {
     public enum PowerConnector: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ah530p7w
         case ah532p6w
+        case cs8365c
         case iec309
         case l630p
         case sdkUnknown(Swift.String)
@@ -1541,6 +2811,7 @@ extension OutpostsClientTypes {
             return [
                 .ah530p7w,
                 .ah532p6w,
+                .cs8365c,
                 .iec309,
                 .l630p
             ]
@@ -1555,6 +2826,7 @@ extension OutpostsClientTypes {
             switch self {
             case .ah530p7w: return "AH530P7W"
             case .ah532p6w: return "AH532P6W"
+            case .cs8365c: return "CS8365C"
             case .iec309: return "IEC309"
             case .l630p: return "L6_30P"
             case let .sdkUnknown(s): return s
@@ -1777,8 +3049,7 @@ extension OutpostsClientTypes {
             powerPhase: OutpostsClientTypes.PowerPhase? = nil,
             uplinkCount: OutpostsClientTypes.UplinkCount? = nil,
             uplinkGbps: OutpostsClientTypes.UplinkGbps? = nil
-        )
-        {
+        ) {
             self.fiberOpticCableType = fiberOpticCableType
             self.maximumSupportedWeightLbs = maximumSupportedWeightLbs
             self.opticalStandard = opticalStandard
@@ -1817,8 +3088,7 @@ public struct CreateSiteInput: Swift.Sendable {
         rackPhysicalProperties: OutpostsClientTypes.RackPhysicalProperties? = nil,
         shippingAddress: OutpostsClientTypes.Address? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.notes = notes
@@ -1827,6 +3097,11 @@ public struct CreateSiteInput: Swift.Sendable {
         self.shippingAddress = shippingAddress
         self.tags = tags
     }
+}
+
+extension CreateSiteInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSiteInput(description: \(Swift.String(describing: description)), name: \(Swift.String(describing: name)), notes: \(Swift.String(describing: notes)), rackPhysicalProperties: \(Swift.String(describing: rackPhysicalProperties)), tags: \(Swift.String(describing: tags)), operatingAddress: \"CONTENT_REDACTED\", shippingAddress: \"CONTENT_REDACTED\")"}
 }
 
 extension OutpostsClientTypes {
@@ -1868,8 +3143,7 @@ extension OutpostsClientTypes {
             siteArn: Swift.String? = nil,
             siteId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.description = description
             self.name = name
@@ -1891,9 +3165,40 @@ public struct CreateSiteOutput: Swift.Sendable {
 
     public init(
         site: OutpostsClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum DecommissionRequestStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case blocked
+        case requested
+        case skipped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DecommissionRequestStatus] {
+            return [
+                .blocked,
+                .requested,
+                .skipped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .blocked: return "BLOCKED"
+            case .requested: return "REQUESTED"
+            case .skipped: return "SKIPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1904,13 +3209,29 @@ public struct DeleteOutpostInput: Swift.Sendable {
 
     public init(
         outpostId: Swift.String? = nil
-    )
-    {
+    ) {
         self.outpostId = outpostId
     }
 }
 
 public struct DeleteOutpostOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteQuoteInput: Swift.Sendable {
+    /// The ID of the quote.
+    /// This member is required.
+    public var quoteIdentifier: Swift.String?
+
+    public init(
+        quoteIdentifier: Swift.String? = nil
+    ) {
+        self.quoteIdentifier = quoteIdentifier
+    }
+}
+
+public struct DeleteQuoteOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -1922,8 +3243,7 @@ public struct DeleteSiteInput: Swift.Sendable {
 
     public init(
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.siteId = siteId
     }
 }
@@ -1931,6 +3251,85 @@ public struct DeleteSiteInput: Swift.Sendable {
 public struct DeleteSiteOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension OutpostsClientTypes {
+
+    public enum FormFactor: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case rack
+        case server
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FormFactor] {
+            return [
+                .rack,
+                .server
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .rack: return "RACK"
+            case .server: return "SERVER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// A supported form factor and Outpost generation configuration for an instance type.
+    public struct FormFactorConfig: Swift.Sendable {
+        /// The form factor. Valid values are RACK for rack-based Outposts and SERVER for server-based Outposts.
+        public var formFactor: OutpostsClientTypes.FormFactor?
+        /// The Outpost generation. Valid values are GENERATION_1 for first-generation rack deployments and GENERATION_2 for second-generation rack deployments. This value is not set for server form factors.
+        public var outpostGeneration: OutpostsClientTypes.OutpostGeneration?
+
+        public init(
+            formFactor: OutpostsClientTypes.FormFactor? = nil,
+            outpostGeneration: OutpostsClientTypes.OutpostGeneration? = nil
+        ) {
+            self.formFactor = formFactor
+            self.outpostGeneration = outpostGeneration
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// Information about an instance type that can be ordered for an Outpost, including hardware specifications and supported form factors.
+    public struct DetailedInstanceTypeItem: Swift.Sendable {
+        /// The supported form factor and Outpost generation configurations for the instance type.
+        public var formFactorConfigs: [OutpostsClientTypes.FormFactorConfig]?
+        /// The instance type.
+        public var instanceType: Swift.String?
+        /// The memory size of the instance type, in MiB.
+        public var memoryInMib: Swift.Int
+        /// The network performance of the instance type.
+        public var networkPerformance: Swift.String?
+        /// The number of default VCPUs in the instance type.
+        public var vcpUs: Swift.Int?
+
+        public init(
+            formFactorConfigs: [OutpostsClientTypes.FormFactorConfig]? = nil,
+            instanceType: Swift.String? = nil,
+            memoryInMib: Swift.Int = 0,
+            networkPerformance: Swift.String? = nil,
+            vcpUs: Swift.Int? = nil
+        ) {
+            self.formFactorConfigs = formFactorConfigs
+            self.instanceType = instanceType
+            self.memoryInMib = memoryInMib
+            self.networkPerformance = networkPerformance
+            self.vcpUs = vcpUs
+        }
+    }
 }
 
 public struct GetCapacityTaskInput: Swift.Sendable {
@@ -1944,10 +3343,32 @@ public struct GetCapacityTaskInput: Swift.Sendable {
     public init(
         capacityTaskId: Swift.String? = nil,
         outpostIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.capacityTaskId = capacityTaskId
         self.outpostIdentifier = outpostIdentifier
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// User-specified instances that must not be stopped. These instances will not appear in the list of instances that Amazon Web Services recommends to stop in order to free up capacity.
+    public struct InstancesToExclude: Swift.Sendable {
+        /// IDs of the accounts that own each instance that must not be stopped.
+        public var accountIds: [Swift.String]?
+        /// List of user-specified instances that must not be stopped.
+        public var instances: [Swift.String]?
+        /// Names of the services that own each instance that must not be stopped in order to free up the capacity needed to run the capacity task.
+        public var services: [OutpostsClientTypes.AWSServiceName]?
+
+        public init(
+            accountIds: [Swift.String]? = nil,
+            instances: [Swift.String]? = nil,
+            services: [OutpostsClientTypes.AWSServiceName]? = nil
+        ) {
+            self.accountIds = accountIds
+            self.instances = instances
+            self.services = services
+        }
     }
 }
 
@@ -1965,15 +3386,45 @@ extension OutpostsClientTypes {
         public init(
             count: Swift.Int = 0,
             instanceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.instanceType = instanceType
         }
     }
 }
 
+extension OutpostsClientTypes {
+
+    public enum TaskActionOnBlockingInstances: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failTask
+        case waitForEvacuation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TaskActionOnBlockingInstances] {
+            return [
+                .failTask,
+                .waitForEvacuation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failTask: return "FAIL_TASK"
+            case .waitForEvacuation: return "WAIT_FOR_EVACUATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetCapacityTaskOutput: Swift.Sendable {
+    /// The ID of the Outpost asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
+    public var assetId: Swift.String?
     /// ID of the capacity task.
     public var capacityTaskId: Swift.String?
     /// Status of the capacity task. A capacity task can have one of the following statuses:
@@ -1982,7 +3433,15 @@ public struct GetCapacityTaskOutput: Swift.Sendable {
     ///
     /// * IN_PROGRESS - The capacity task is running and cannot be cancelled.
     ///
+    /// * FAILED - The capacity task could not be completed.
+    ///
+    /// * COMPLETED - The capacity task has completed successfully.
+    ///
     /// * WAITING_FOR_EVACUATION - The capacity task requires capacity to run. You must stop the recommended EC2 running instances to free up capacity for the task to run.
+    ///
+    /// * CANCELLATION_IN_PROGRESS - The capacity task has been cancelled and is in the process of cleaning up resources.
+    ///
+    /// * CANCELLED - The capacity task is cancelled.
     public var capacityTaskStatus: OutpostsClientTypes.CapacityTaskStatus?
     /// The date the capacity task ran successfully.
     public var completionDate: Foundation.Date?
@@ -1992,6 +3451,8 @@ public struct GetCapacityTaskOutput: Swift.Sendable {
     public var dryRun: Swift.Bool
     /// Reason why the capacity task failed.
     public var failed: OutpostsClientTypes.CapacityTaskFailure?
+    /// Instances that the user specified they cannot stop in order to free up the capacity needed to run the capacity task.
+    public var instancesToExclude: OutpostsClientTypes.InstancesToExclude?
     /// The date the capacity task was last modified.
     public var lastModifiedDate: Foundation.Date?
     /// ID of the Amazon Web Services Outposts order associated with the specified capacity task.
@@ -2000,30 +3461,41 @@ public struct GetCapacityTaskOutput: Swift.Sendable {
     public var outpostId: Swift.String?
     /// List of instance pools requested in the capacity task.
     public var requestedInstancePools: [OutpostsClientTypes.InstanceTypeCapacity]?
+    /// User-specified option in case an instance is blocking the capacity task from running. Shows one of the following options:
+    ///
+    /// * WAIT_FOR_EVACUATION - Checks every 10 minutes over 48 hours to determine if instances have stopped and capacity is available to complete the task.
+    ///
+    /// * FAIL_TASK - The capacity task fails.
+    public var taskActionOnBlockingInstances: OutpostsClientTypes.TaskActionOnBlockingInstances?
 
     public init(
+        assetId: Swift.String? = nil,
         capacityTaskId: Swift.String? = nil,
         capacityTaskStatus: OutpostsClientTypes.CapacityTaskStatus? = nil,
         completionDate: Foundation.Date? = nil,
         creationDate: Foundation.Date? = nil,
         dryRun: Swift.Bool = false,
         failed: OutpostsClientTypes.CapacityTaskFailure? = nil,
+        instancesToExclude: OutpostsClientTypes.InstancesToExclude? = nil,
         lastModifiedDate: Foundation.Date? = nil,
         orderId: Swift.String? = nil,
         outpostId: Swift.String? = nil,
-        requestedInstancePools: [OutpostsClientTypes.InstanceTypeCapacity]? = nil
-    )
-    {
+        requestedInstancePools: [OutpostsClientTypes.InstanceTypeCapacity]? = nil,
+        taskActionOnBlockingInstances: OutpostsClientTypes.TaskActionOnBlockingInstances? = nil
+    ) {
+        self.assetId = assetId
         self.capacityTaskId = capacityTaskId
         self.capacityTaskStatus = capacityTaskStatus
         self.completionDate = completionDate
         self.creationDate = creationDate
         self.dryRun = dryRun
         self.failed = failed
+        self.instancesToExclude = instancesToExclude
         self.lastModifiedDate = lastModifiedDate
         self.orderId = orderId
         self.outpostId = outpostId
         self.requestedInstancePools = requestedInstancePools
+        self.taskActionOnBlockingInstances = taskActionOnBlockingInstances
     }
 }
 
@@ -2034,8 +3506,7 @@ public struct GetCatalogItemInput: Swift.Sendable {
 
     public init(
         catalogItemId: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogItemId = catalogItemId
     }
 }
@@ -2046,8 +3517,7 @@ public struct GetCatalogItemOutput: Swift.Sendable {
 
     public init(
         catalogItem: OutpostsClientTypes.CatalogItem? = nil
-    )
-    {
+    ) {
         self.catalogItem = catalogItem
     }
 }
@@ -2059,8 +3529,7 @@ public struct GetConnectionInput: Swift.Sendable {
 
     public init(
         connectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
     }
 }
@@ -2074,8 +3543,7 @@ public struct GetConnectionOutput: Swift.Sendable {
     public init(
         connectionDetails: OutpostsClientTypes.ConnectionDetails? = nil,
         connectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionDetails = connectionDetails
         self.connectionId = connectionId
     }
@@ -2088,8 +3556,7 @@ public struct GetOrderInput: Swift.Sendable {
 
     public init(
         orderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.orderId = orderId
     }
 }
@@ -2100,8 +3567,7 @@ public struct GetOrderOutput: Swift.Sendable {
 
     public init(
         order: OutpostsClientTypes.Order? = nil
-    )
-    {
+    ) {
         self.order = order
     }
 }
@@ -2113,8 +3579,7 @@ public struct GetOutpostInput: Swift.Sendable {
 
     public init(
         outpostId: Swift.String? = nil
-    )
-    {
+    ) {
         self.outpostId = outpostId
     }
 }
@@ -2125,9 +3590,183 @@ public struct GetOutpostOutput: Swift.Sendable {
 
     public init(
         outpost: OutpostsClientTypes.Outpost? = nil
-    )
-    {
+    ) {
         self.outpost = outpost
+    }
+}
+
+public struct GetOutpostBillingInformationInput: Swift.Sendable {
+    /// The maximum page size.
+    public var maxResults: Swift.Int?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+    /// The ID or ARN of the Outpost.
+    /// This member is required.
+    public var outpostIdentifier: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        outpostIdentifier: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.outpostIdentifier = outpostIdentifier
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum SubscriptionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case cancelled
+        case inactive
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SubscriptionStatus] {
+            return [
+                .active,
+                .cancelled,
+                .inactive,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .cancelled: return "CANCELLED"
+            case .inactive: return "INACTIVE"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum SubscriptionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityIncrease
+        case original
+        case renewal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SubscriptionType] {
+            return [
+                .capacityIncrease,
+                .original,
+                .renewal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .capacityIncrease: return "CAPACITY_INCREASE"
+            case .original: return "ORIGINAL"
+            case .renewal: return "RENEWAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// Provides information about your Amazon Web Services Outposts subscriptions.
+    public struct Subscription: Swift.Sendable {
+        /// The date your subscription starts.
+        public var beginDate: Foundation.Date?
+        /// The currency of the subscription price. Currently only USD is supported.
+        public var currency: OutpostsClientTypes.CurrencyCode?
+        /// The date your subscription ends.
+        public var endDate: Foundation.Date?
+        /// The amount you are billed each month in the subscription period.
+        public var monthlyRecurringPrice: Swift.Double?
+        /// The order ID for your subscription.
+        public var orderIds: [Swift.String]?
+        /// The ID of the subscription that appears on the Amazon Web Services Billing Center console.
+        public var subscriptionId: Swift.String?
+        /// The status of subscription which can be one of the following:
+        ///
+        /// * INACTIVE - Subscription requests that are inactive.
+        ///
+        /// * ACTIVE - Subscription requests that are in progress and have an end date in the future.
+        ///
+        /// * PENDING - Subscription has been created but billing has not yet commenced because the subscription begin date has not been reached.
+        ///
+        /// * CANCELLED - Subscription requests that are cancelled.
+        public var subscriptionStatus: OutpostsClientTypes.SubscriptionStatus?
+        /// The type of subscription which can be one of the following:
+        ///
+        /// * ORIGINAL - The first order on the Amazon Web Services Outposts.
+        ///
+        /// * RENEWAL - Renewal requests, both month to month and longer term.
+        ///
+        /// * CAPACITY_INCREASE - Capacity scaling orders.
+        public var subscriptionType: OutpostsClientTypes.SubscriptionType?
+        /// The amount billed when the subscription is created. This is a one-time charge.
+        public var upfrontPrice: Swift.Double?
+
+        public init(
+            beginDate: Foundation.Date? = nil,
+            currency: OutpostsClientTypes.CurrencyCode? = nil,
+            endDate: Foundation.Date? = nil,
+            monthlyRecurringPrice: Swift.Double? = nil,
+            orderIds: [Swift.String]? = nil,
+            subscriptionId: Swift.String? = nil,
+            subscriptionStatus: OutpostsClientTypes.SubscriptionStatus? = nil,
+            subscriptionType: OutpostsClientTypes.SubscriptionType? = nil,
+            upfrontPrice: Swift.Double? = nil
+        ) {
+            self.beginDate = beginDate
+            self.currency = currency
+            self.endDate = endDate
+            self.monthlyRecurringPrice = monthlyRecurringPrice
+            self.orderIds = orderIds
+            self.subscriptionId = subscriptionId
+            self.subscriptionStatus = subscriptionStatus
+            self.subscriptionType = subscriptionType
+            self.upfrontPrice = upfrontPrice
+        }
+    }
+}
+
+public struct GetOutpostBillingInformationOutput: Swift.Sendable {
+    /// The date the current contract term ends for the specified Outpost. You must start the renewal or decommission process at least 5 business days before the current term for your Amazon Web Services Outposts ends. Failing to complete these steps at least 5 business days before the current term ends might result in unanticipated charges.
+    public var contractEndDate: Swift.String?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+    /// The payment option.
+    public var paymentOption: OutpostsClientTypes.PaymentOption?
+    /// The payment term.
+    public var paymentTerm: OutpostsClientTypes.PaymentTerm?
+    /// The subscription details for the specified Outpost.
+    public var subscriptions: [OutpostsClientTypes.Subscription]?
+
+    public init(
+        contractEndDate: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        paymentOption: OutpostsClientTypes.PaymentOption? = nil,
+        paymentTerm: OutpostsClientTypes.PaymentTerm? = nil,
+        subscriptions: [OutpostsClientTypes.Subscription]? = nil
+    ) {
+        self.contractEndDate = contractEndDate
+        self.nextToken = nextToken
+        self.paymentOption = paymentOption
+        self.paymentTerm = paymentTerm
+        self.subscriptions = subscriptions
     }
 }
 
@@ -2144,8 +3783,7 @@ public struct GetOutpostInstanceTypesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         outpostId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.outpostId = outpostId
@@ -2164,8 +3802,7 @@ extension OutpostsClientTypes {
         public init(
             instanceType: Swift.String? = nil,
             vcpUs: Swift.Int? = nil
-        )
-        {
+        ) {
             self.instanceType = instanceType
             self.vcpUs = vcpUs
         }
@@ -2187,8 +3824,7 @@ public struct GetOutpostInstanceTypesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         outpostArn: Swift.String? = nil,
         outpostId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceTypes = instanceTypes
         self.nextToken = nextToken
         self.outpostArn = outpostArn
@@ -2197,24 +3833,26 @@ public struct GetOutpostInstanceTypesOutput: Swift.Sendable {
 }
 
 public struct GetOutpostSupportedInstanceTypesInput: Swift.Sendable {
+    /// The ID of the Outpost asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
+    public var assetId: Swift.String?
     /// The maximum page size.
     public var maxResults: Swift.Int?
     /// The pagination token.
     public var nextToken: Swift.String?
     /// The ID for the Amazon Web Services Outposts order.
-    /// This member is required.
     public var orderId: Swift.String?
     /// The ID or ARN of the Outpost.
     /// This member is required.
     public var outpostIdentifier: Swift.String?
 
     public init(
+        assetId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         orderId: Swift.String? = nil,
         outpostIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
+        self.assetId = assetId
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.orderId = orderId
@@ -2231,10 +3869,111 @@ public struct GetOutpostSupportedInstanceTypesOutput: Swift.Sendable {
     public init(
         instanceTypes: [OutpostsClientTypes.InstanceTypeItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceTypes = instanceTypes
         self.nextToken = nextToken
+    }
+}
+
+public struct GetPrivateConnectivityConfigInput: Swift.Sendable {
+    /// The ID or ARN of the Outpost.
+    /// This member is required.
+    public var outpostId: Swift.String?
+
+    public init(
+        outpostId: Swift.String? = nil
+    ) {
+        self.outpostId = outpostId
+    }
+}
+
+public struct GetPrivateConnectivityConfigOutput: Swift.Sendable {
+    /// The private connectivity configuration for the Outpost.
+    public var privateConnectivityConfig: OutpostsClientTypes.PrivateConnectivityConfig?
+
+    public init(
+        privateConnectivityConfig: OutpostsClientTypes.PrivateConnectivityConfig? = nil
+    ) {
+        self.privateConnectivityConfig = privateConnectivityConfig
+    }
+}
+
+public struct GetQuoteInput: Swift.Sendable {
+    /// The ID of the quote.
+    /// This member is required.
+    public var quoteIdentifier: Swift.String?
+
+    public init(
+        quoteIdentifier: Swift.String? = nil
+    ) {
+        self.quoteIdentifier = quoteIdentifier
+    }
+}
+
+public struct GetQuoteOutput: Swift.Sendable {
+    /// Information about the quote.
+    public var quote: OutpostsClientTypes.Quote?
+
+    public init(
+        quote: OutpostsClientTypes.Quote? = nil
+    ) {
+        self.quote = quote
+    }
+}
+
+public struct GetRenewalPricingInput: Swift.Sendable {
+    /// The ID or ARN of the Outpost.
+    /// This member is required.
+    public var outpostIdentifier: Swift.String?
+
+    public init(
+        outpostIdentifier: Swift.String? = nil
+    ) {
+        self.outpostIdentifier = outpostIdentifier
+    }
+}
+
+extension OutpostsClientTypes {
+
+    public enum PricingResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case priced
+        case unableToPrice
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PricingResult] {
+            return [
+                .priced,
+                .unableToPrice
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .priced: return "PRICED"
+            case .unableToPrice: return "UNABLE_TO_PRICE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetRenewalPricingOutput: Swift.Sendable {
+    /// The pricing options for the specified Outpost.
+    public var pricingOptions: [OutpostsClientTypes.PricingOption]?
+    /// The result of the pricing request.
+    public var pricingResult: OutpostsClientTypes.PricingResult?
+
+    public init(
+        pricingOptions: [OutpostsClientTypes.PricingOption]? = nil,
+        pricingResult: OutpostsClientTypes.PricingResult? = nil
+    ) {
+        self.pricingOptions = pricingOptions
+        self.pricingResult = pricingResult
     }
 }
 
@@ -2245,8 +3984,7 @@ public struct GetSiteInput: Swift.Sendable {
 
     public init(
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.siteId = siteId
     }
 }
@@ -2257,8 +3995,7 @@ public struct GetSiteOutput: Swift.Sendable {
 
     public init(
         site: OutpostsClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
     }
 }
@@ -2274,8 +4011,7 @@ public struct GetSiteAddressInput: Swift.Sendable {
     public init(
         addressType: OutpostsClientTypes.AddressType? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.addressType = addressType
         self.siteId = siteId
     }
@@ -2293,15 +4029,82 @@ public struct GetSiteAddressOutput: Swift.Sendable {
         address: OutpostsClientTypes.Address? = nil,
         addressType: OutpostsClientTypes.AddressType? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.address = address
         self.addressType = addressType
         self.siteId = siteId
     }
 }
 
+extension GetSiteAddressOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetSiteAddressOutput(addressType: \(Swift.String(describing: addressType)), siteId: \(Swift.String(describing: siteId)), address: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListAssetInstancesInput: Swift.Sendable {
+    /// Filters the results by account ID.
+    public var accountIdFilter: [Swift.String]?
+    /// Filters the results by asset ID.
+    public var assetIdFilter: [Swift.String]?
+    /// Filters the results by Amazon Web Services service.
+    public var awsServiceFilter: [OutpostsClientTypes.AWSServiceName]?
+    /// Filters the results by instance ID.
+    public var instanceTypeFilter: [Swift.String]?
+    /// The maximum page size.
+    public var maxResults: Swift.Int?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+    /// The ID of the Outpost.
+    /// This member is required.
+    public var outpostIdentifier: Swift.String?
+
+    public init(
+        accountIdFilter: [Swift.String]? = nil,
+        assetIdFilter: [Swift.String]? = nil,
+        awsServiceFilter: [OutpostsClientTypes.AWSServiceName]? = nil,
+        instanceTypeFilter: [Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        outpostIdentifier: Swift.String? = nil
+    ) {
+        self.accountIdFilter = accountIdFilter
+        self.assetIdFilter = assetIdFilter
+        self.awsServiceFilter = awsServiceFilter
+        self.instanceTypeFilter = instanceTypeFilter
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.outpostIdentifier = outpostIdentifier
+    }
+}
+
+public struct ListAssetInstancesOutput: Swift.Sendable {
+    /// List of instances owned by all accounts on the Outpost. Does not include Amazon EBS or Amazon S3 instances.
+    public var assetInstances: [OutpostsClientTypes.AssetInstance]?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+
+    public init(
+        assetInstances: [OutpostsClientTypes.AssetInstance]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.assetInstances = assetInstances
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListAssetsInput: Swift.Sendable {
+    /// Filters the results by asset type.
+    ///
+    /// * COMPUTE - Server asset used for customer compute
+    ///
+    /// * STORAGE - Server asset used by storage services
+    ///
+    /// * POWERSHELF - Powershelf assets
+    ///
+    /// * SWITCH - Switch assets
+    ///
+    /// * NETWORKING - Asset managed by Amazon Web Services for networking purposes
+    public var assetTypeFilter: [OutpostsClientTypes.AssetType]?
     /// Filters the results by the host ID of a Dedicated Host.
     public var hostIdFilter: [Swift.String]?
     /// The maximum page size.
@@ -2315,13 +4118,14 @@ public struct ListAssetsInput: Swift.Sendable {
     public var statusFilter: [OutpostsClientTypes.AssetState]?
 
     public init(
+        assetTypeFilter: [OutpostsClientTypes.AssetType]? = nil,
         hostIdFilter: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         outpostIdentifier: Swift.String? = nil,
         statusFilter: [OutpostsClientTypes.AssetState]? = nil
-    )
-    {
+    ) {
+        self.assetTypeFilter = assetTypeFilter
         self.hostIdFilter = hostIdFilter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2339,9 +4143,48 @@ public struct ListAssetsOutput: Swift.Sendable {
     public init(
         assets: [OutpostsClientTypes.AssetInfo]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assets = assets
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListBlockingInstancesForCapacityTaskInput: Swift.Sendable {
+    /// The ID of the capacity task.
+    /// This member is required.
+    public var capacityTaskId: Swift.String?
+    /// The maximum page size.
+    public var maxResults: Swift.Int?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+    /// The ID or ARN of the Outpost associated with the specified capacity task.
+    /// This member is required.
+    public var outpostIdentifier: Swift.String?
+
+    public init(
+        capacityTaskId: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        outpostIdentifier: Swift.String? = nil
+    ) {
+        self.capacityTaskId = capacityTaskId
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.outpostIdentifier = outpostIdentifier
+    }
+}
+
+public struct ListBlockingInstancesForCapacityTaskOutput: Swift.Sendable {
+    /// A list of all running Amazon EC2 instances on the Outpost. Stopping one or more of these instances can free up the capacity needed to run the capacity task.
+    public var blockingInstances: [OutpostsClientTypes.BlockingInstance]?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+
+    public init(
+        blockingInstances: [OutpostsClientTypes.BlockingInstance]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.blockingInstances = blockingInstances
         self.nextToken = nextToken
     }
 }
@@ -2361,8 +4204,7 @@ public struct ListCapacityTasksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         outpostIdentifierFilter: Swift.String? = nil
-    )
-    {
+    ) {
         self.capacityTaskStatusFilter = capacityTaskStatusFilter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2379,8 +4221,7 @@ public struct ListCapacityTasksOutput: Swift.Sendable {
     public init(
         capacityTasks: [OutpostsClientTypes.CapacityTaskSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.capacityTasks = capacityTasks
         self.nextToken = nextToken
     }
@@ -2404,8 +4245,7 @@ public struct ListCatalogItemsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         supportedStorageFilter: [OutpostsClientTypes.SupportedStorageEnum]? = nil
-    )
-    {
+    ) {
         self.ec2FamilyFilter = ec2FamilyFilter
         self.itemClassFilter = itemClassFilter
         self.maxResults = maxResults
@@ -2423,9 +4263,42 @@ public struct ListCatalogItemsOutput: Swift.Sendable {
     public init(
         catalogItems: [OutpostsClientTypes.CatalogItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.catalogItems = catalogItems
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListOrderableInstanceTypesInput: Swift.Sendable {
+    /// The maximum page size.
+    public var maxResults: Swift.Int?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+    /// Filters the results by Outpost generation. Specify GENERATION_1 for first-generation rack deployments or GENERATION_2 for second-generation rack deployments.
+    public var outpostGenerationFilter: OutpostsClientTypes.OutpostGeneration?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        outpostGenerationFilter: OutpostsClientTypes.OutpostGeneration? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.outpostGenerationFilter = outpostGenerationFilter
+    }
+}
+
+public struct ListOrderableInstanceTypesOutput: Swift.Sendable {
+    /// Information about the instance types that can be ordered for the Outpost.
+    public var instanceTypes: [OutpostsClientTypes.DetailedInstanceTypeItem]?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+
+    public init(
+        instanceTypes: [OutpostsClientTypes.DetailedInstanceTypeItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.instanceTypes = instanceTypes
         self.nextToken = nextToken
     }
 }
@@ -2442,8 +4315,7 @@ public struct ListOrdersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         outpostIdentifierFilter: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.outpostIdentifierFilter = outpostIdentifierFilter
@@ -2490,8 +4362,7 @@ extension OutpostsClientTypes {
             orderType: OutpostsClientTypes.OrderType? = nil,
             outpostId: Swift.String? = nil,
             status: OutpostsClientTypes.OrderStatus? = nil
-        )
-        {
+        ) {
             self.lineItemCountsByStatus = lineItemCountsByStatus
             self.orderFulfilledDate = orderFulfilledDate
             self.orderId = orderId
@@ -2512,8 +4383,7 @@ public struct ListOrdersOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         orders: [OutpostsClientTypes.OrderSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.orders = orders
     }
@@ -2537,8 +4407,7 @@ public struct ListOutpostsInput: Swift.Sendable {
         lifeCycleStatusFilter: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.availabilityZoneFilter = availabilityZoneFilter
         self.availabilityZoneIdFilter = availabilityZoneIdFilter
         self.lifeCycleStatusFilter = lifeCycleStatusFilter
@@ -2556,10 +4425,115 @@ public struct ListOutpostsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         outposts: [OutpostsClientTypes.Outpost]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.outposts = outposts
+    }
+}
+
+public struct ListQuotesInput: Swift.Sendable {
+    /// The maximum page size.
+    public var maxResults: Swift.Int?
+    /// The pagination token.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension OutpostsClientTypes {
+
+    /// Summary information about a quote.
+    public struct QuoteSummary: Swift.Sendable {
+        /// The ID of the account that owns the quote.
+        public var accountId: Swift.String?
+        /// The country code for the Outpost site location.
+        public var countryCode: Swift.String?
+        /// The date the quote was created.
+        public var createdDate: Foundation.Date?
+        /// The description of the quote.
+        public var description: Swift.String?
+        /// The date the quote expires.
+        public var expirationDate: Foundation.Date?
+        /// The ARN of the Outpost associated with the quote.
+        public var outpostArn: Swift.String?
+        /// The ID of the quote.
+        public var quoteId: Swift.String?
+        /// The configuration and pricing options for the quote.
+        public var quoteOptions: [OutpostsClientTypes.QuoteOption]?
+        /// The status of the quote.
+        public var quoteStatus: OutpostsClientTypes.QuoteStatus?
+        /// The capacity requirements specified in the quote request.
+        public var requestedCapacities: [OutpostsClientTypes.QuoteCapacity]?
+        /// The physical constraints specified in the quote request.
+        public var requestedConstraints: [OutpostsClientTypes.QuoteConstraint]?
+        /// The payment options specified in the quote request.
+        public var requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]?
+        /// The payment terms specified in the quote request.
+        public var requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]?
+        /// A message about the status of the quote.
+        public var statusMessage: Swift.String?
+        /// The ID of the order submitted for the quote.
+        public var submittedOrderId: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            countryCode: Swift.String? = nil,
+            createdDate: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            expirationDate: Foundation.Date? = nil,
+            outpostArn: Swift.String? = nil,
+            quoteId: Swift.String? = nil,
+            quoteOptions: [OutpostsClientTypes.QuoteOption]? = nil,
+            quoteStatus: OutpostsClientTypes.QuoteStatus? = nil,
+            requestedCapacities: [OutpostsClientTypes.QuoteCapacity]? = nil,
+            requestedConstraints: [OutpostsClientTypes.QuoteConstraint]? = nil,
+            requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]? = nil,
+            requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]? = nil,
+            statusMessage: Swift.String? = nil,
+            submittedOrderId: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.countryCode = countryCode
+            self.createdDate = createdDate
+            self.description = description
+            self.expirationDate = expirationDate
+            self.outpostArn = outpostArn
+            self.quoteId = quoteId
+            self.quoteOptions = quoteOptions
+            self.quoteStatus = quoteStatus
+            self.requestedCapacities = requestedCapacities
+            self.requestedConstraints = requestedConstraints
+            self.requestedPaymentOptions = requestedPaymentOptions
+            self.requestedPaymentTerms = requestedPaymentTerms
+            self.statusMessage = statusMessage
+            self.submittedOrderId = submittedOrderId
+        }
+    }
+}
+
+extension OutpostsClientTypes.QuoteSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "QuoteSummary(accountId: \(Swift.String(describing: accountId)), countryCode: \(Swift.String(describing: countryCode)), createdDate: \(Swift.String(describing: createdDate)), expirationDate: \(Swift.String(describing: expirationDate)), outpostArn: \(Swift.String(describing: outpostArn)), quoteId: \(Swift.String(describing: quoteId)), quoteOptions: \(Swift.String(describing: quoteOptions)), quoteStatus: \(Swift.String(describing: quoteStatus)), requestedCapacities: \(Swift.String(describing: requestedCapacities)), requestedConstraints: \(Swift.String(describing: requestedConstraints)), requestedPaymentOptions: \(Swift.String(describing: requestedPaymentOptions)), requestedPaymentTerms: \(Swift.String(describing: requestedPaymentTerms)), statusMessage: \(Swift.String(describing: statusMessage)), submittedOrderId: \(Swift.String(describing: submittedOrderId)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListQuotesOutput: Swift.Sendable {
+    /// The pagination token.
+    public var nextToken: Swift.String?
+    /// Information about the quotes.
+    public var quotes: [OutpostsClientTypes.QuoteSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        quotes: [OutpostsClientTypes.QuoteSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.quotes = quotes
     }
 }
 
@@ -2581,8 +4555,7 @@ public struct ListSitesInput: Swift.Sendable {
         operatingAddressCityFilter: [Swift.String]? = nil,
         operatingAddressCountryCodeFilter: [Swift.String]? = nil,
         operatingAddressStateOrRegionFilter: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.operatingAddressCityFilter = operatingAddressCityFilter
@@ -2600,8 +4573,7 @@ public struct ListSitesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sites: [OutpostsClientTypes.Site]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sites = sites
     }
@@ -2614,8 +4586,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2626,40 +4597,55 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 public struct StartCapacityTaskInput: Swift.Sendable {
+    /// The ID of the Outpost asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
+    public var assetId: Swift.String?
     /// You can request a dry run to determine if the instance type and instance size changes is above or below available instance capacity. Requesting a dry run does not make any changes to your plan.
     public var dryRun: Swift.Bool?
     /// The instance pools specified in the capacity task.
     /// This member is required.
     public var instancePools: [OutpostsClientTypes.InstanceTypeCapacity]?
+    /// List of user-specified running instances that must not be stopped in order to free up the capacity needed to run the capacity task.
+    public var instancesToExclude: OutpostsClientTypes.InstancesToExclude?
     /// The ID of the Amazon Web Services Outposts order associated with the specified capacity task.
-    /// This member is required.
     public var orderId: Swift.String?
     /// The ID or ARN of the Outposts associated with the specified capacity task.
     /// This member is required.
     public var outpostIdentifier: Swift.String?
+    /// Specify one of the following options in case an instance is blocking the capacity task from running.
+    ///
+    /// * WAIT_FOR_EVACUATION - Checks every 10 minutes over 48 hours to determine if instances have stopped and capacity is available to complete the task.
+    ///
+    /// * FAIL_TASK - The capacity task fails.
+    public var taskActionOnBlockingInstances: OutpostsClientTypes.TaskActionOnBlockingInstances?
 
     public init(
+        assetId: Swift.String? = nil,
         dryRun: Swift.Bool? = false,
         instancePools: [OutpostsClientTypes.InstanceTypeCapacity]? = nil,
+        instancesToExclude: OutpostsClientTypes.InstancesToExclude? = nil,
         orderId: Swift.String? = nil,
-        outpostIdentifier: Swift.String? = nil
-    )
-    {
+        outpostIdentifier: Swift.String? = nil,
+        taskActionOnBlockingInstances: OutpostsClientTypes.TaskActionOnBlockingInstances? = nil
+    ) {
+        self.assetId = assetId
         self.dryRun = dryRun
         self.instancePools = instancePools
+        self.instancesToExclude = instancesToExclude
         self.orderId = orderId
         self.outpostIdentifier = outpostIdentifier
+        self.taskActionOnBlockingInstances = taskActionOnBlockingInstances
     }
 }
 
 public struct StartCapacityTaskOutput: Swift.Sendable {
+    /// The ID of the asset. An Outpost asset can be a single server within an Outposts rack or an Outposts server configuration.
+    public var assetId: Swift.String?
     /// ID of the capacity task that you want to start.
     public var capacityTaskId: Swift.String?
     /// Status of the specified capacity task.
@@ -2672,6 +4658,8 @@ public struct StartCapacityTaskOutput: Swift.Sendable {
     public var dryRun: Swift.Bool
     /// Reason that the specified capacity task failed.
     public var failed: OutpostsClientTypes.CapacityTaskFailure?
+    /// User-specified instances that must not be stopped in order to free up the capacity needed to run the capacity task.
+    public var instancesToExclude: OutpostsClientTypes.InstancesToExclude?
     /// Date that the specified capacity task was last modified.
     public var lastModifiedDate: Foundation.Date?
     /// ID of the Amazon Web Services Outposts order of the host associated with the capacity task.
@@ -2680,30 +4668,41 @@ public struct StartCapacityTaskOutput: Swift.Sendable {
     public var outpostId: Swift.String?
     /// List of the instance pools requested in the specified capacity task.
     public var requestedInstancePools: [OutpostsClientTypes.InstanceTypeCapacity]?
+    /// User-specified option in case an instance is blocking the capacity task from running.
+    ///
+    /// * WAIT_FOR_EVACUATION - Checks every 10 minutes over 48 hours to determine if instances have stopped and capacity is available to complete the task.
+    ///
+    /// * FAIL_TASK - The capacity task fails.
+    public var taskActionOnBlockingInstances: OutpostsClientTypes.TaskActionOnBlockingInstances?
 
     public init(
+        assetId: Swift.String? = nil,
         capacityTaskId: Swift.String? = nil,
         capacityTaskStatus: OutpostsClientTypes.CapacityTaskStatus? = nil,
         completionDate: Foundation.Date? = nil,
         creationDate: Foundation.Date? = nil,
         dryRun: Swift.Bool = false,
         failed: OutpostsClientTypes.CapacityTaskFailure? = nil,
+        instancesToExclude: OutpostsClientTypes.InstancesToExclude? = nil,
         lastModifiedDate: Foundation.Date? = nil,
         orderId: Swift.String? = nil,
         outpostId: Swift.String? = nil,
-        requestedInstancePools: [OutpostsClientTypes.InstanceTypeCapacity]? = nil
-    )
-    {
+        requestedInstancePools: [OutpostsClientTypes.InstanceTypeCapacity]? = nil,
+        taskActionOnBlockingInstances: OutpostsClientTypes.TaskActionOnBlockingInstances? = nil
+    ) {
+        self.assetId = assetId
         self.capacityTaskId = capacityTaskId
         self.capacityTaskStatus = capacityTaskStatus
         self.completionDate = completionDate
         self.creationDate = creationDate
         self.dryRun = dryRun
         self.failed = failed
+        self.instancesToExclude = instancesToExclude
         self.lastModifiedDate = lastModifiedDate
         self.orderId = orderId
         self.outpostId = outpostId
         self.requestedInstancePools = requestedInstancePools
+        self.taskActionOnBlockingInstances = taskActionOnBlockingInstances
     }
 }
 
@@ -2725,8 +4724,7 @@ public struct StartConnectionInput: Swift.Sendable {
         clientPublicKey: Swift.String? = nil,
         deviceSerialNumber: Swift.String? = nil,
         networkInterfaceDeviceIndex: Swift.Int? = 0
-    )
-    {
+    ) {
         self.assetId = assetId
         self.clientPublicKey = clientPublicKey
         self.deviceSerialNumber = deviceSerialNumber
@@ -2743,10 +4741,40 @@ public struct StartConnectionOutput: Swift.Sendable {
     public init(
         connectionId: Swift.String? = nil,
         underlayIpAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectionId = connectionId
         self.underlayIpAddress = underlayIpAddress
+    }
+}
+
+public struct StartOutpostDecommissionInput: Swift.Sendable {
+    /// The ID or ARN of the Outpost that you want to decommission.
+    /// This member is required.
+    public var outpostIdentifier: Swift.String?
+    /// Validates the request without starting the decommission process.
+    public var validateOnly: Swift.Bool?
+
+    public init(
+        outpostIdentifier: Swift.String? = nil,
+        validateOnly: Swift.Bool? = false
+    ) {
+        self.outpostIdentifier = outpostIdentifier
+        self.validateOnly = validateOnly
+    }
+}
+
+public struct StartOutpostDecommissionOutput: Swift.Sendable {
+    /// The resources still associated with the Outpost that you are decommissioning.
+    public var blockingResourceTypes: [OutpostsClientTypes.BlockingResourceType]?
+    /// The status of the decommission request.
+    public var status: OutpostsClientTypes.DecommissionRequestStatus?
+
+    public init(
+        blockingResourceTypes: [OutpostsClientTypes.BlockingResourceType]? = nil,
+        status: OutpostsClientTypes.DecommissionRequestStatus? = nil
+    ) {
+        self.blockingResourceTypes = blockingResourceTypes
+        self.status = status
     }
 }
 
@@ -2761,8 +4789,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2784,8 +4811,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2812,8 +4838,7 @@ public struct UpdateOutpostInput: Swift.Sendable {
         name: Swift.String? = nil,
         outpostId: Swift.String? = nil,
         supportedHardwareType: OutpostsClientTypes.SupportedHardwareType? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.outpostId = outpostId
@@ -2827,9 +4852,64 @@ public struct UpdateOutpostOutput: Swift.Sendable {
 
     public init(
         outpost: OutpostsClientTypes.Outpost? = nil
-    )
-    {
+    ) {
         self.outpost = outpost
+    }
+}
+
+public struct UpdateQuoteInput: Swift.Sendable {
+    /// The country code for the Outpost site location.
+    public var countryCode: Swift.String?
+    /// A description for the quote.
+    public var description: Swift.String?
+    /// The ID or ARN of the Outpost to associate with the quote. Specify an empty string to remove the Outpost association.
+    public var outpostIdentifier: Swift.String?
+    /// The ID of the quote.
+    /// This member is required.
+    public var quoteIdentifier: Swift.String?
+    /// The updated capacity requirements for the quote.
+    public var requestedCapacities: [OutpostsClientTypes.QuoteCapacity]?
+    /// The updated physical constraints for the quote.
+    public var requestedConstraints: [OutpostsClientTypes.QuoteConstraint]?
+    /// The updated payment options to include in the quote pricing.
+    public var requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]?
+    /// The updated payment terms to include in the quote pricing.
+    public var requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]?
+
+    public init(
+        countryCode: Swift.String? = nil,
+        description: Swift.String? = nil,
+        outpostIdentifier: Swift.String? = nil,
+        quoteIdentifier: Swift.String? = nil,
+        requestedCapacities: [OutpostsClientTypes.QuoteCapacity]? = nil,
+        requestedConstraints: [OutpostsClientTypes.QuoteConstraint]? = nil,
+        requestedPaymentOptions: [OutpostsClientTypes.PaymentOption]? = nil,
+        requestedPaymentTerms: [OutpostsClientTypes.PaymentTerm]? = nil
+    ) {
+        self.countryCode = countryCode
+        self.description = description
+        self.outpostIdentifier = outpostIdentifier
+        self.quoteIdentifier = quoteIdentifier
+        self.requestedCapacities = requestedCapacities
+        self.requestedConstraints = requestedConstraints
+        self.requestedPaymentOptions = requestedPaymentOptions
+        self.requestedPaymentTerms = requestedPaymentTerms
+    }
+}
+
+extension UpdateQuoteInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateQuoteInput(countryCode: \(Swift.String(describing: countryCode)), outpostIdentifier: \(Swift.String(describing: outpostIdentifier)), quoteIdentifier: \(Swift.String(describing: quoteIdentifier)), requestedCapacities: \(Swift.String(describing: requestedCapacities)), requestedConstraints: \(Swift.String(describing: requestedConstraints)), requestedPaymentOptions: \(Swift.String(describing: requestedPaymentOptions)), requestedPaymentTerms: \(Swift.String(describing: requestedPaymentTerms)), description: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateQuoteOutput: Swift.Sendable {
+    /// Information about the updated quote.
+    public var quote: OutpostsClientTypes.Quote?
+
+    public init(
+        quote: OutpostsClientTypes.Quote? = nil
+    ) {
+        self.quote = quote
     }
 }
 
@@ -2849,8 +4929,7 @@ public struct UpdateSiteInput: Swift.Sendable {
         name: Swift.String? = nil,
         notes: Swift.String? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.notes = notes
@@ -2864,8 +4943,7 @@ public struct UpdateSiteOutput: Swift.Sendable {
 
     public init(
         site: OutpostsClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
     }
 }
@@ -2885,12 +4963,16 @@ public struct UpdateSiteAddressInput: Swift.Sendable {
         address: OutpostsClientTypes.Address? = nil,
         addressType: OutpostsClientTypes.AddressType? = nil,
         siteId: Swift.String? = nil
-    )
-    {
+    ) {
         self.address = address
         self.addressType = addressType
         self.siteId = siteId
     }
+}
+
+extension UpdateSiteAddressInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateSiteAddressInput(addressType: \(Swift.String(describing: addressType)), siteId: \(Swift.String(describing: siteId)), address: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateSiteAddressOutput: Swift.Sendable {
@@ -2902,11 +4984,15 @@ public struct UpdateSiteAddressOutput: Swift.Sendable {
     public init(
         address: OutpostsClientTypes.Address? = nil,
         addressType: OutpostsClientTypes.AddressType? = nil
-    )
-    {
+    ) {
         self.address = address
         self.addressType = addressType
     }
+}
+
+extension UpdateSiteAddressOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateSiteAddressOutput(addressType: \(Swift.String(describing: addressType)), address: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateSiteRackPhysicalPropertiesInput: Swift.Sendable {
@@ -2958,6 +5044,8 @@ public struct UpdateSiteRackPhysicalPropertiesInput: Swift.Sendable {
     /// * AH530P7W (red) – 3P+N+E, 7hr; 30A; three phase
     ///
     /// * AH532P6W (red) – 3P+N+E, 6hr; 32A; three phase
+    ///
+    /// * CS8365C – (common in US); 3P+E, 50A; three phase
     public var powerConnector: OutpostsClientTypes.PowerConnector?
     /// The power draw, in kVA, available at the hardware placement position for the rack.
     public var powerDrawKva: OutpostsClientTypes.PowerDrawKva?
@@ -2994,8 +5082,7 @@ public struct UpdateSiteRackPhysicalPropertiesInput: Swift.Sendable {
         siteId: Swift.String? = nil,
         uplinkCount: OutpostsClientTypes.UplinkCount? = nil,
         uplinkGbps: OutpostsClientTypes.UplinkGbps? = nil
-    )
-    {
+    ) {
         self.fiberOpticCableType = fiberOpticCableType
         self.maximumSupportedWeightLbs = maximumSupportedWeightLbs
         self.opticalStandard = opticalStandard
@@ -3015,8 +5102,7 @@ public struct UpdateSiteRackPhysicalPropertiesOutput: Swift.Sendable {
 
     public init(
         site: OutpostsClientTypes.Site? = nil
-    )
-    {
+    ) {
         self.site = site
     }
 }
@@ -3058,6 +5144,30 @@ extension CreateOutpostInput {
     }
 }
 
+extension CreatePrivateConnectivityConfigInput {
+
+    static func urlPathProvider(_ value: CreatePrivateConnectivityConfigInput) -> Swift.String? {
+        guard let outpostId = value.outpostId else {
+            return nil
+        }
+        return "/outposts/\(outpostId.urlPercentEncoding())/privateConnectivity"
+    }
+}
+
+extension CreateQuoteInput {
+
+    static func urlPathProvider(_ value: CreateQuoteInput) -> Swift.String? {
+        return "/quotes"
+    }
+}
+
+extension CreateRenewalInput {
+
+    static func urlPathProvider(_ value: CreateRenewalInput) -> Swift.String? {
+        return "/renewals"
+    }
+}
+
 extension CreateSiteInput {
 
     static func urlPathProvider(_ value: CreateSiteInput) -> Swift.String? {
@@ -3072,6 +5182,16 @@ extension DeleteOutpostInput {
             return nil
         }
         return "/outposts/\(outpostId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteQuoteInput {
+
+    static func urlPathProvider(_ value: DeleteQuoteInput) -> Swift.String? {
+        guard let quoteIdentifier = value.quoteIdentifier else {
+            return nil
+        }
+        return "/quotes/\(quoteIdentifier.urlPercentEncoding())"
     }
 }
 
@@ -3138,6 +5258,32 @@ extension GetOutpostInput {
     }
 }
 
+extension GetOutpostBillingInformationInput {
+
+    static func urlPathProvider(_ value: GetOutpostBillingInformationInput) -> Swift.String? {
+        guard let outpostIdentifier = value.outpostIdentifier else {
+            return nil
+        }
+        return "/outpost/\(outpostIdentifier.urlPercentEncoding())/billing-information"
+    }
+}
+
+extension GetOutpostBillingInformationInput {
+
+    static func queryItemProvider(_ value: GetOutpostBillingInformationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetOutpostInstanceTypesInput {
 
     static func urlPathProvider(_ value: GetOutpostInstanceTypesInput) -> Swift.String? {
@@ -3186,13 +5332,45 @@ extension GetOutpostSupportedInstanceTypesInput {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
-        guard let orderId = value.orderId else {
-            let message = "Creating a URL Query Item failed. orderId is required and must not be nil."
-            throw Smithy.ClientError.unknownError(message)
+        if let orderId = value.orderId {
+            let orderIdQueryItem = Smithy.URIQueryItem(name: "OrderId".urlPercentEncoding(), value: Swift.String(orderId).urlPercentEncoding())
+            items.append(orderIdQueryItem)
         }
-        let orderIdQueryItem = Smithy.URIQueryItem(name: "OrderId".urlPercentEncoding(), value: Swift.String(orderId).urlPercentEncoding())
-        items.append(orderIdQueryItem)
+        if let assetId = value.assetId {
+            let assetIdQueryItem = Smithy.URIQueryItem(name: "AssetId".urlPercentEncoding(), value: Swift.String(assetId).urlPercentEncoding())
+            items.append(assetIdQueryItem)
+        }
         return items
+    }
+}
+
+extension GetPrivateConnectivityConfigInput {
+
+    static func urlPathProvider(_ value: GetPrivateConnectivityConfigInput) -> Swift.String? {
+        guard let outpostId = value.outpostId else {
+            return nil
+        }
+        return "/outposts/\(outpostId.urlPercentEncoding())/privateConnectivity"
+    }
+}
+
+extension GetQuoteInput {
+
+    static func urlPathProvider(_ value: GetQuoteInput) -> Swift.String? {
+        guard let quoteIdentifier = value.quoteIdentifier else {
+            return nil
+        }
+        return "/quotes/\(quoteIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension GetRenewalPricingInput {
+
+    static func urlPathProvider(_ value: GetRenewalPricingInput) -> Swift.String? {
+        guard let outpostIdentifier = value.outpostIdentifier else {
+            return nil
+        }
+        return "/outpost/\(outpostIdentifier.urlPercentEncoding())/renewal-pricing"
     }
 }
 
@@ -3230,6 +5408,56 @@ extension GetSiteAddressInput {
     }
 }
 
+extension ListAssetInstancesInput {
+
+    static func urlPathProvider(_ value: ListAssetInstancesInput) -> Swift.String? {
+        guard let outpostIdentifier = value.outpostIdentifier else {
+            return nil
+        }
+        return "/outposts/\(outpostIdentifier.urlPercentEncoding())/assetInstances"
+    }
+}
+
+extension ListAssetInstancesInput {
+
+    static func queryItemProvider(_ value: ListAssetInstancesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let instanceTypeFilter = value.instanceTypeFilter {
+            instanceTypeFilter.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "InstanceTypeFilter".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let awsServiceFilter = value.awsServiceFilter {
+            awsServiceFilter.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "AwsServiceFilter".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let accountIdFilter = value.accountIdFilter {
+            accountIdFilter.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "AccountIdFilter".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let assetIdFilter = value.assetIdFilter {
+            assetIdFilter.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "AssetIdFilter".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        return items
+    }
+}
+
 extension ListAssetsInput {
 
     static func urlPathProvider(_ value: ListAssetsInput) -> Swift.String? {
@@ -3244,6 +5472,12 @@ extension ListAssetsInput {
 
     static func queryItemProvider(_ value: ListAssetsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let assetTypeFilter = value.assetTypeFilter {
+            assetTypeFilter.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "AssetTypeFilter".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
@@ -3263,6 +5497,35 @@ extension ListAssetsInput {
                 let queryItem = Smithy.URIQueryItem(name: "StatusFilter".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
                 items.append(queryItem)
             }
+        }
+        return items
+    }
+}
+
+extension ListBlockingInstancesForCapacityTaskInput {
+
+    static func urlPathProvider(_ value: ListBlockingInstancesForCapacityTaskInput) -> Swift.String? {
+        guard let outpostIdentifier = value.outpostIdentifier else {
+            return nil
+        }
+        guard let capacityTaskId = value.capacityTaskId else {
+            return nil
+        }
+        return "/outposts/\(outpostIdentifier.urlPercentEncoding())/capacity/\(capacityTaskId.urlPercentEncoding())/blockingInstances"
+    }
+}
+
+extension ListBlockingInstancesForCapacityTaskInput {
+
+    static func queryItemProvider(_ value: ListBlockingInstancesForCapacityTaskInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
         }
         return items
     }
@@ -3342,6 +5605,33 @@ extension ListCatalogItemsInput {
     }
 }
 
+extension ListOrderableInstanceTypesInput {
+
+    static func urlPathProvider(_ value: ListOrderableInstanceTypesInput) -> Swift.String? {
+        return "/instanceTypes"
+    }
+}
+
+extension ListOrderableInstanceTypesInput {
+
+    static func queryItemProvider(_ value: ListOrderableInstanceTypesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let outpostGenerationFilter = value.outpostGenerationFilter {
+            let outpostGenerationFilterQueryItem = Smithy.URIQueryItem(name: "OutpostGenerationFilter".urlPercentEncoding(), value: Swift.String(outpostGenerationFilter.rawValue).urlPercentEncoding())
+            items.append(outpostGenerationFilterQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListOrdersInput {
 
     static func urlPathProvider(_ value: ListOrdersInput) -> Swift.String? {
@@ -3405,6 +5695,29 @@ extension ListOutpostsInput {
                 let queryItem = Smithy.URIQueryItem(name: "AvailabilityZoneFilter".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
                 items.append(queryItem)
             }
+        }
+        return items
+    }
+}
+
+extension ListQuotesInput {
+
+    static func urlPathProvider(_ value: ListQuotesInput) -> Swift.String? {
+        return "/quotes"
+    }
+}
+
+extension ListQuotesInput {
+
+    static func queryItemProvider(_ value: ListQuotesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
         }
         return items
     }
@@ -3478,6 +5791,16 @@ extension StartConnectionInput {
     }
 }
 
+extension StartOutpostDecommissionInput {
+
+    static func urlPathProvider(_ value: StartOutpostDecommissionInput) -> Swift.String? {
+        guard let outpostIdentifier = value.outpostIdentifier else {
+            return nil
+        }
+        return "/outposts/\(outpostIdentifier.urlPercentEncoding())/decommission"
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -3524,6 +5847,16 @@ extension UpdateOutpostInput {
     }
 }
 
+extension UpdateQuoteInput {
+
+    static func urlPathProvider(_ value: UpdateQuoteInput) -> Swift.String? {
+        guard let quoteIdentifier = value.quoteIdentifier else {
+            return nil
+        }
+        return "/quotes/\(quoteIdentifier.urlPercentEncoding())"
+    }
+}
+
 extension UpdateSiteInput {
 
     static func urlPathProvider(_ value: UpdateSiteInput) -> Swift.String? {
@@ -3562,6 +5895,8 @@ extension CreateOrderInput {
         try writer["OutpostIdentifier"].write(value.outpostIdentifier)
         try writer["PaymentOption"].write(value.paymentOption)
         try writer["PaymentTerm"].write(value.paymentTerm)
+        try writer["QuoteIdentifier"].write(value.quoteIdentifier)
+        try writer["QuoteOptionIdentifier"].write(value.quoteOptionIdentifier)
     }
 }
 
@@ -3576,6 +5911,39 @@ extension CreateOutpostInput {
         try writer["SiteId"].write(value.siteId)
         try writer["SupportedHardwareType"].write(value.supportedHardwareType)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreatePrivateConnectivityConfigInput {
+
+    static func write(value: CreatePrivateConnectivityConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["VpcInformationList"].writeList(value.vpcInformationList, memberWritingClosure: OutpostsClientTypes.VpcInformation.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateQuoteInput {
+
+    static func write(value: CreateQuoteInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CountryCode"].write(value.countryCode)
+        try writer["Description"].write(value.description)
+        try writer["OutpostIdentifier"].write(value.outpostIdentifier)
+        try writer["RequestedCapacities"].writeList(value.requestedCapacities, memberWritingClosure: OutpostsClientTypes.QuoteCapacity.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RequestedConstraints"].writeList(value.requestedConstraints, memberWritingClosure: OutpostsClientTypes.QuoteConstraint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RequestedPaymentOptions"].writeList(value.requestedPaymentOptions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OutpostsClientTypes.PaymentOption>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RequestedPaymentTerms"].writeList(value.requestedPaymentTerms, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OutpostsClientTypes.PaymentTerm>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateRenewalInput {
+
+    static func write(value: CreateRenewalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["OutpostIdentifier"].write(value.outpostIdentifier)
+        try writer["PaymentOption"].write(value.paymentOption)
+        try writer["PaymentTerm"].write(value.paymentTerm)
     }
 }
 
@@ -3597,9 +5965,12 @@ extension StartCapacityTaskInput {
 
     static func write(value: StartCapacityTaskInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AssetId"].write(value.assetId)
         try writer["DryRun"].write(value.dryRun)
         try writer["InstancePools"].writeList(value.instancePools, memberWritingClosure: OutpostsClientTypes.InstanceTypeCapacity.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["InstancesToExclude"].write(value.instancesToExclude, with: OutpostsClientTypes.InstancesToExclude.write(value:to:))
         try writer["OrderId"].write(value.orderId)
+        try writer["TaskActionOnBlockingInstances"].write(value.taskActionOnBlockingInstances)
     }
 }
 
@@ -3611,6 +5982,14 @@ extension StartConnectionInput {
         try writer["ClientPublicKey"].write(value.clientPublicKey)
         try writer["DeviceSerialNumber"].write(value.deviceSerialNumber)
         try writer["NetworkInterfaceDeviceIndex"].write(value.networkInterfaceDeviceIndex)
+    }
+}
+
+extension StartOutpostDecommissionInput {
+
+    static func write(value: StartOutpostDecommissionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ValidateOnly"].write(value.validateOnly)
     }
 }
 
@@ -3629,6 +6008,20 @@ extension UpdateOutpostInput {
         try writer["Description"].write(value.description)
         try writer["Name"].write(value.name)
         try writer["SupportedHardwareType"].write(value.supportedHardwareType)
+    }
+}
+
+extension UpdateQuoteInput {
+
+    static func write(value: UpdateQuoteInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CountryCode"].write(value.countryCode)
+        try writer["Description"].write(value.description)
+        try writer["OutpostIdentifier"].write(value.outpostIdentifier)
+        try writer["RequestedCapacities"].writeList(value.requestedCapacities, memberWritingClosure: OutpostsClientTypes.QuoteCapacity.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RequestedConstraints"].writeList(value.requestedConstraints, memberWritingClosure: OutpostsClientTypes.QuoteConstraint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RequestedPaymentOptions"].writeList(value.requestedPaymentOptions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OutpostsClientTypes.PaymentOption>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RequestedPaymentTerms"].writeList(value.requestedPaymentTerms, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OutpostsClientTypes.PaymentTerm>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -3705,6 +6098,48 @@ extension CreateOutpostOutput {
     }
 }
 
+extension CreatePrivateConnectivityConfigOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreatePrivateConnectivityConfigOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreatePrivateConnectivityConfigOutput()
+        value.outpostId = try reader["OutpostId"].readIfPresent()
+        value.privateConnectivityConfig = try reader["PrivateConnectivityConfig"].readIfPresent(with: OutpostsClientTypes.PrivateConnectivityConfig.read(from:))
+        return value
+    }
+}
+
+extension CreateQuoteOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateQuoteOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateQuoteOutput()
+        value.quote = try reader["Quote"].readIfPresent(with: OutpostsClientTypes.Quote.read(from:))
+        return value
+    }
+}
+
+extension CreateRenewalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRenewalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRenewalOutput()
+        value.currency = try reader["Currency"].readIfPresent()
+        value.monthlyRecurringPrice = try reader["MonthlyRecurringPrice"].readIfPresent()
+        value.outpostId = try reader["OutpostId"].readIfPresent()
+        value.paymentOption = try reader["PaymentOption"].readIfPresent()
+        value.paymentTerm = try reader["PaymentTerm"].readIfPresent()
+        value.upfrontPrice = try reader["UpfrontPrice"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateSiteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSiteOutput {
@@ -3724,6 +6159,13 @@ extension DeleteOutpostOutput {
     }
 }
 
+extension DeleteQuoteOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteQuoteOutput {
+        return DeleteQuoteOutput()
+    }
+}
+
 extension DeleteSiteOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSiteOutput {
@@ -3738,16 +6180,19 @@ extension GetCapacityTaskOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetCapacityTaskOutput()
+        value.assetId = try reader["AssetId"].readIfPresent()
         value.capacityTaskId = try reader["CapacityTaskId"].readIfPresent()
         value.capacityTaskStatus = try reader["CapacityTaskStatus"].readIfPresent()
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.dryRun = try reader["DryRun"].readIfPresent() ?? false
         value.failed = try reader["Failed"].readIfPresent(with: OutpostsClientTypes.CapacityTaskFailure.read(from:))
+        value.instancesToExclude = try reader["InstancesToExclude"].readIfPresent(with: OutpostsClientTypes.InstancesToExclude.read(from:))
         value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.orderId = try reader["OrderId"].readIfPresent()
         value.outpostId = try reader["OutpostId"].readIfPresent()
         value.requestedInstancePools = try reader["RequestedInstancePools"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.InstanceTypeCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.taskActionOnBlockingInstances = try reader["TaskActionOnBlockingInstances"].readIfPresent()
         return value
     }
 }
@@ -3801,6 +6246,22 @@ extension GetOutpostOutput {
     }
 }
 
+extension GetOutpostBillingInformationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetOutpostBillingInformationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetOutpostBillingInformationOutput()
+        value.contractEndDate = try reader["ContractEndDate"].readIfPresent()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.paymentOption = try reader["PaymentOption"].readIfPresent()
+        value.paymentTerm = try reader["PaymentTerm"].readIfPresent()
+        value.subscriptions = try reader["Subscriptions"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.Subscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension GetOutpostInstanceTypesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetOutpostInstanceTypesOutput {
@@ -3825,6 +6286,43 @@ extension GetOutpostSupportedInstanceTypesOutput {
         var value = GetOutpostSupportedInstanceTypesOutput()
         value.instanceTypes = try reader["InstanceTypes"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.InstanceTypeItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetPrivateConnectivityConfigOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetPrivateConnectivityConfigOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetPrivateConnectivityConfigOutput()
+        value.privateConnectivityConfig = try reader["PrivateConnectivityConfig"].readIfPresent(with: OutpostsClientTypes.PrivateConnectivityConfig.read(from:))
+        return value
+    }
+}
+
+extension GetQuoteOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetQuoteOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetQuoteOutput()
+        value.quote = try reader["Quote"].readIfPresent(with: OutpostsClientTypes.Quote.read(from:))
+        return value
+    }
+}
+
+extension GetRenewalPricingOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRenewalPricingOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRenewalPricingOutput()
+        value.pricingOptions = try reader["PricingOptions"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.PricingOption.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pricingResult = try reader["PricingResult"].readIfPresent()
         return value
     }
 }
@@ -3855,6 +6353,19 @@ extension GetSiteAddressOutput {
     }
 }
 
+extension ListAssetInstancesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAssetInstancesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAssetInstancesOutput()
+        value.assetInstances = try reader["AssetInstances"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.AssetInstance.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListAssetsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAssetsOutput {
@@ -3863,6 +6374,19 @@ extension ListAssetsOutput {
         let reader = responseReader
         var value = ListAssetsOutput()
         value.assets = try reader["Assets"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.AssetInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListBlockingInstancesForCapacityTaskOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListBlockingInstancesForCapacityTaskOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListBlockingInstancesForCapacityTaskOutput()
+        value.blockingInstances = try reader["BlockingInstances"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.BlockingInstance.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -3894,6 +6418,19 @@ extension ListCatalogItemsOutput {
     }
 }
 
+extension ListOrderableInstanceTypesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListOrderableInstanceTypesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListOrderableInstanceTypesOutput()
+        value.instanceTypes = try reader["InstanceTypes"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.DetailedInstanceTypeItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListOrdersOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListOrdersOutput {
@@ -3916,6 +6453,19 @@ extension ListOutpostsOutput {
         var value = ListOutpostsOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.outposts = try reader["Outposts"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.Outpost.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListQuotesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListQuotesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListQuotesOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.quotes = try reader["Quotes"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -3952,16 +6502,19 @@ extension StartCapacityTaskOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = StartCapacityTaskOutput()
+        value.assetId = try reader["AssetId"].readIfPresent()
         value.capacityTaskId = try reader["CapacityTaskId"].readIfPresent()
         value.capacityTaskStatus = try reader["CapacityTaskStatus"].readIfPresent()
         value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.dryRun = try reader["DryRun"].readIfPresent() ?? false
         value.failed = try reader["Failed"].readIfPresent(with: OutpostsClientTypes.CapacityTaskFailure.read(from:))
+        value.instancesToExclude = try reader["InstancesToExclude"].readIfPresent(with: OutpostsClientTypes.InstancesToExclude.read(from:))
         value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.orderId = try reader["OrderId"].readIfPresent()
         value.outpostId = try reader["OutpostId"].readIfPresent()
         value.requestedInstancePools = try reader["RequestedInstancePools"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.InstanceTypeCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.taskActionOnBlockingInstances = try reader["TaskActionOnBlockingInstances"].readIfPresent()
         return value
     }
 }
@@ -3975,6 +6528,19 @@ extension StartConnectionOutput {
         var value = StartConnectionOutput()
         value.connectionId = try reader["ConnectionId"].readIfPresent()
         value.underlayIpAddress = try reader["UnderlayIpAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension StartOutpostDecommissionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartOutpostDecommissionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartOutpostDecommissionOutput()
+        value.blockingResourceTypes = try reader["BlockingResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.BlockingResourceType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
@@ -4001,6 +6567,18 @@ extension UpdateOutpostOutput {
         let reader = responseReader
         var value = UpdateOutpostOutput()
         value.outpost = try reader["Outpost"].readIfPresent(with: OutpostsClientTypes.Outpost.read(from:))
+        return value
+    }
+}
+
+extension UpdateQuoteOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateQuoteOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateQuoteOutput()
+        value.quote = try reader["Quote"].readIfPresent(with: OutpostsClientTypes.Quote.read(from:))
         return value
     }
 }
@@ -4047,7 +6625,7 @@ enum CancelCapacityTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4065,7 +6643,7 @@ enum CancelOrderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4083,7 +6661,7 @@ enum CreateOrderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4102,7 +6680,7 @@ enum CreateOutpostOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4116,12 +6694,64 @@ enum CreateOutpostOutputError {
     }
 }
 
+enum CreatePrivateConnectivityConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateQuoteOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateRenewalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateSiteOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4139,11 +6769,28 @@ enum DeleteOutpostOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteQuoteOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -4157,7 +6804,7 @@ enum DeleteSiteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4175,7 +6822,7 @@ enum GetCapacityTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4192,9 +6839,10 @@ enum GetCatalogItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -4208,7 +6856,7 @@ enum GetConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4225,7 +6873,7 @@ enum GetOrderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4241,7 +6889,7 @@ enum GetOutpostOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4253,12 +6901,28 @@ enum GetOutpostOutputError {
     }
 }
 
+enum GetOutpostBillingInformationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetOutpostInstanceTypesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4275,7 +6939,58 @@ enum GetOutpostSupportedInstanceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetPrivateConnectivityConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetQuoteOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRenewalPricingOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4292,7 +7007,7 @@ enum GetSiteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4309,7 +7024,24 @@ enum GetSiteAddressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAssetInstancesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4326,7 +7058,24 @@ enum ListAssetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListBlockingInstancesForCapacityTaskOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4343,7 +7092,7 @@ enum ListCapacityTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4360,9 +7109,27 @@ enum ListCatalogItemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListOrderableInstanceTypesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -4376,7 +7143,7 @@ enum ListOrdersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4393,7 +7160,7 @@ enum ListOutpostsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4404,12 +7171,27 @@ enum ListOutpostsOutputError {
     }
 }
 
+enum ListQuotesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListSitesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4425,7 +7207,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4441,7 +7223,7 @@ enum StartCapacityTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4459,10 +7241,28 @@ enum StartConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartOutpostDecommissionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -4476,7 +7276,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4492,7 +7292,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4508,11 +7308,28 @@ enum UpdateOutpostOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateQuoteOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -4526,7 +7343,7 @@ enum UpdateSiteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4544,7 +7361,7 @@ enum UpdateSiteAddressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4562,7 +7379,7 @@ enum UpdateSiteRackPhysicalPropertiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4575,22 +7392,9 @@ enum UpdateSiteRackPhysicalPropertiesOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4601,22 +7405,9 @@ extension AccessDeniedException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4629,9 +7420,22 @@ extension ConflictException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4642,9 +7446,22 @@ extension NotFoundException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4655,20 +7472,268 @@ extension ServiceQuotaExceededException {
     }
 }
 
-extension OutpostsClientTypes.Order {
+extension OutpostsClientTypes.Address {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Order {
+    static func write(value: OutpostsClientTypes.Address?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AddressLine1"].write(value.addressLine1)
+        try writer["AddressLine2"].write(value.addressLine2)
+        try writer["AddressLine3"].write(value.addressLine3)
+        try writer["City"].write(value.city)
+        try writer["ContactName"].write(value.contactName)
+        try writer["ContactPhoneNumber"].write(value.contactPhoneNumber)
+        try writer["CountryCode"].write(value.countryCode)
+        try writer["DistrictOrCounty"].write(value.districtOrCounty)
+        try writer["Municipality"].write(value.municipality)
+        try writer["PostalCode"].write(value.postalCode)
+        try writer["StateOrRegion"].write(value.stateOrRegion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Address {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.Order()
+        var value = OutpostsClientTypes.Address()
+        value.contactName = try reader["ContactName"].readIfPresent() ?? ""
+        value.contactPhoneNumber = try reader["ContactPhoneNumber"].readIfPresent() ?? ""
+        value.addressLine1 = try reader["AddressLine1"].readIfPresent() ?? ""
+        value.addressLine2 = try reader["AddressLine2"].readIfPresent()
+        value.addressLine3 = try reader["AddressLine3"].readIfPresent()
+        value.city = try reader["City"].readIfPresent() ?? ""
+        value.stateOrRegion = try reader["StateOrRegion"].readIfPresent() ?? ""
+        value.districtOrCounty = try reader["DistrictOrCounty"].readIfPresent()
+        value.postalCode = try reader["PostalCode"].readIfPresent() ?? ""
+        value.countryCode = try reader["CountryCode"].readIfPresent() ?? ""
+        value.municipality = try reader["Municipality"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.AssetInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.AssetInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.AssetInfo()
+        value.assetId = try reader["AssetId"].readIfPresent()
+        value.rackId = try reader["RackId"].readIfPresent()
+        value.assetType = try reader["AssetType"].readIfPresent()
+        value.computeAttributes = try reader["ComputeAttributes"].readIfPresent(with: OutpostsClientTypes.ComputeAttributes.read(from:))
+        value.assetLocation = try reader["AssetLocation"].readIfPresent(with: OutpostsClientTypes.AssetLocation.read(from:))
+        return value
+    }
+}
+
+extension OutpostsClientTypes.AssetInstance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.AssetInstance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.AssetInstance()
+        value.instanceId = try reader["InstanceId"].readIfPresent()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.assetId = try reader["AssetId"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.awsServiceName = try reader["AwsServiceName"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.AssetInstanceTypeCapacity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.AssetInstanceTypeCapacity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.AssetInstanceTypeCapacity()
+        value.instanceType = try reader["InstanceType"].readIfPresent() ?? ""
+        value.count = try reader["Count"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension OutpostsClientTypes.AssetLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.AssetLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.AssetLocation()
+        value.rackElevation = try reader["RackElevation"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.BlockingInstance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.BlockingInstance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.BlockingInstance()
+        value.instanceId = try reader["InstanceId"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.awsServiceName = try reader["AwsServiceName"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.CapacitySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CapacitySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.CapacitySummary()
+        value.existingCapacities = try reader["ExistingCapacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.finalCapacities = try reader["FinalCapacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityChange = try reader["CapacityChange"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OutpostsClientTypes.CapacityTaskFailure {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CapacityTaskFailure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.CapacityTaskFailure()
+        value.reason = try reader["Reason"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.CapacityTaskSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CapacityTaskSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.CapacityTaskSummary()
+        value.capacityTaskId = try reader["CapacityTaskId"].readIfPresent()
         value.outpostId = try reader["OutpostId"].readIfPresent()
         value.orderId = try reader["OrderId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.lineItems = try reader["LineItems"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.LineItem.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.paymentOption = try reader["PaymentOption"].readIfPresent()
-        value.orderSubmissionDate = try reader["OrderSubmissionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.orderFulfilledDate = try reader["OrderFulfilledDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.paymentTerm = try reader["PaymentTerm"].readIfPresent()
-        value.orderType = try reader["OrderType"].readIfPresent()
+        value.assetId = try reader["AssetId"].readIfPresent()
+        value.capacityTaskStatus = try reader["CapacityTaskStatus"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension OutpostsClientTypes.CatalogItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CatalogItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.CatalogItem()
+        value.catalogItemId = try reader["CatalogItemId"].readIfPresent()
+        value.itemStatus = try reader["ItemStatus"].readIfPresent()
+        value.ec2Capacities = try reader["EC2Capacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.EC2Capacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.powerKva = try reader["PowerKva"].readIfPresent()
+        value.weightLbs = try reader["WeightLbs"].readIfPresent()
+        value.supportedUplinkGbps = try reader["SupportedUplinkGbps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.supportedStorage = try reader["SupportedStorage"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.SupportedStorageEnum>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.rackScalingType = try reader["RackScalingType"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.ComputeAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ComputeAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.ComputeAttributes()
+        value.hostId = try reader["HostId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.instanceFamilies = try reader["InstanceFamilies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.instanceTypeCapacities = try reader["InstanceTypeCapacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.AssetInstanceTypeCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.maxVcpus = try reader["MaxVcpus"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.ConnectionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ConnectionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.ConnectionDetails()
+        value.clientPublicKey = try reader["ClientPublicKey"].readIfPresent()
+        value.serverPublicKey = try reader["ServerPublicKey"].readIfPresent()
+        value.serverEndpoint = try reader["ServerEndpoint"].readIfPresent()
+        value.clientTunnelAddress = try reader["ClientTunnelAddress"].readIfPresent()
+        value.serverTunnelAddress = try reader["ServerTunnelAddress"].readIfPresent()
+        value.allowedIps = try reader["AllowedIps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OutpostsClientTypes.DetailedInstanceTypeItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.DetailedInstanceTypeItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.DetailedInstanceTypeItem()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.vcpUs = try reader["VCPUs"].readIfPresent()
+        value.memoryInMib = try reader["MemoryInMib"].readIfPresent() ?? 0
+        value.networkPerformance = try reader["NetworkPerformance"].readIfPresent()
+        value.formFactorConfigs = try reader["FormFactorConfigs"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.FormFactorConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OutpostsClientTypes.EC2Capacity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.EC2Capacity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.EC2Capacity()
+        value.family = try reader["Family"].readIfPresent()
+        value.maxSize = try reader["MaxSize"].readIfPresent()
+        value.quantity = try reader["Quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.FormFactorConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.FormFactorConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.FormFactorConfig()
+        value.formFactor = try reader["FormFactor"].readIfPresent()
+        value.outpostGeneration = try reader["OutpostGeneration"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.InstancesToExclude {
+
+    static func write(value: OutpostsClientTypes.InstancesToExclude?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Instances"].writeList(value.instances, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Services"].writeList(value.services, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OutpostsClientTypes.AWSServiceName>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.InstancesToExclude {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.InstancesToExclude()
+        value.instances = try reader["Instances"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accountIds = try reader["AccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.AWSServiceName>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OutpostsClientTypes.InstanceTypeCapacity {
+
+    static func write(value: OutpostsClientTypes.InstanceTypeCapacity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Count"].write(value.count)
+        try writer["InstanceType"].write(value.instanceType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.InstanceTypeCapacity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.InstanceTypeCapacity()
+        value.instanceType = try reader["InstanceType"].readIfPresent() ?? ""
+        value.count = try reader["Count"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension OutpostsClientTypes.InstanceTypeItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.InstanceTypeItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.InstanceTypeItem()
+        value.instanceType = try reader["InstanceType"].readIfPresent()
+        value.vcpUs = try reader["VCPUs"].readIfPresent()
         return value
     }
 }
@@ -4701,13 +7766,59 @@ extension OutpostsClientTypes.LineItemAssetInformation {
     }
 }
 
-extension OutpostsClientTypes.ShipmentInformation {
+extension OutpostsClientTypes.LineItemRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ShipmentInformation {
+    static func write(value: OutpostsClientTypes.LineItemRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CatalogItemId"].write(value.catalogItemId)
+        try writer["Quantity"].write(value.quantity)
+    }
+}
+
+extension OutpostsClientTypes.Order {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Order {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.ShipmentInformation()
-        value.shipmentTrackingNumber = try reader["ShipmentTrackingNumber"].readIfPresent()
-        value.shipmentCarrier = try reader["ShipmentCarrier"].readIfPresent()
+        var value = OutpostsClientTypes.Order()
+        value.outpostId = try reader["OutpostId"].readIfPresent()
+        value.quoteIdentifier = try reader["QuoteIdentifier"].readIfPresent()
+        value.quoteOptionIdentifier = try reader["QuoteOptionIdentifier"].readIfPresent()
+        value.orderId = try reader["OrderId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.lineItems = try reader["LineItems"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.LineItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.paymentOption = try reader["PaymentOption"].readIfPresent()
+        value.orderSubmissionDate = try reader["OrderSubmissionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.orderFulfilledDate = try reader["OrderFulfilledDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.paymentTerm = try reader["PaymentTerm"].readIfPresent()
+        value.orderType = try reader["OrderType"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.OrderingRequirement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.OrderingRequirement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.OrderingRequirement()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.orderingRequirementType = try reader["OrderingRequirementType"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.OrderSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.OrderSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.OrderSummary()
+        value.outpostId = try reader["OutpostId"].readIfPresent()
+        value.orderId = try reader["OrderId"].readIfPresent()
+        value.orderType = try reader["OrderType"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.lineItemCountsByStatus = try reader["LineItemCountsByStatus"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.orderSubmissionDate = try reader["OrderSubmissionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.orderFulfilledDate = try reader["OrderFulfilledDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -4729,26 +7840,144 @@ extension OutpostsClientTypes.Outpost {
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.siteArn = try reader["SiteArn"].readIfPresent()
         value.supportedHardwareType = try reader["SupportedHardwareType"].readIfPresent()
+        value.generation = try reader["Generation"].readIfPresent()
+        value.rackScalingType = try reader["RackScalingType"].readIfPresent()
         return value
     }
 }
 
-extension OutpostsClientTypes.Site {
+extension OutpostsClientTypes.PricingOption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Site {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.PricingOption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.Site()
-        value.siteId = try reader["SiteId"].readIfPresent()
+        var value = OutpostsClientTypes.PricingOption()
+        value.pricingType = try reader["PricingType"].readIfPresent()
+        value.subscriptionPricingDetails = try reader["SubscriptionPricingDetails"].readIfPresent(with: OutpostsClientTypes.SubscriptionPricingDetails.read(from:))
+        return value
+    }
+}
+
+extension OutpostsClientTypes.PrivateConnectivityConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.PrivateConnectivityConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.PrivateConnectivityConfig()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.privateConnectivityStatus = try reader["PrivateConnectivityStatus"].readIfPresent()
+        value.vpcInformationList = try reader["VpcInformationList"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.VpcInformation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.provisioningRoleArn = try reader["ProvisioningRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.Quote {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Quote {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.Quote()
+        value.quoteId = try reader["QuoteId"].readIfPresent()
         value.accountId = try reader["AccountId"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
+        value.quoteStatus = try reader["QuoteStatus"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.outpostArn = try reader["OutpostArn"].readIfPresent()
+        value.countryCode = try reader["CountryCode"].readIfPresent()
+        value.requestedCapacities = try reader["RequestedCapacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestedConstraints = try reader["RequestedConstraints"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteConstraint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestedPaymentOptions = try reader["RequestedPaymentOptions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.PaymentOption>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestedPaymentTerms = try reader["RequestedPaymentTerms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.PaymentTerm>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.quoteOptions = try reader["QuoteOptions"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteOption.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.orderingRequirements = try reader["OrderingRequirements"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.OrderingRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.submittedOrderId = try reader["SubmittedOrderId"].readIfPresent()
+        value.createdDate = try reader["CreatedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expirationDate = try reader["ExpirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["Description"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.siteArn = try reader["SiteArn"].readIfPresent()
-        value.notes = try reader["Notes"].readIfPresent()
-        value.operatingAddressCountryCode = try reader["OperatingAddressCountryCode"].readIfPresent()
-        value.operatingAddressStateOrRegion = try reader["OperatingAddressStateOrRegion"].readIfPresent()
-        value.operatingAddressCity = try reader["OperatingAddressCity"].readIfPresent()
-        value.rackPhysicalProperties = try reader["RackPhysicalProperties"].readIfPresent(with: OutpostsClientTypes.RackPhysicalProperties.read(from:))
+        return value
+    }
+}
+
+extension OutpostsClientTypes.QuoteCapacity {
+
+    static func write(value: OutpostsClientTypes.QuoteCapacity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Quantity"].write(value.quantity)
+        try writer["QuoteCapacityType"].write(value.quoteCapacityType)
+        try writer["Unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.QuoteCapacity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.QuoteCapacity()
+        value.quoteCapacityType = try reader["QuoteCapacityType"].readIfPresent()
+        value.unit = try reader["Unit"].readIfPresent()
+        value.quantity = try reader["Quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.QuoteConstraint {
+
+    static func write(value: OutpostsClientTypes.QuoteConstraint?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["QuoteConstraintType"].write(value.quoteConstraintType)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.QuoteConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.QuoteConstraint()
+        value.quoteConstraintType = try reader["QuoteConstraintType"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.QuoteOption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.QuoteOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.QuoteOption()
+        value.quoteOptionIdentifier = try reader["QuoteOptionIdentifier"].readIfPresent()
+        value.capacities = try reader["Capacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacitySummary = try reader["CapacitySummary"].readIfPresent(with: OutpostsClientTypes.CapacitySummary.read(from:))
+        value.specifications = try reader["Specifications"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteSpecification.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pricingOptions = try reader["PricingOptions"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.PricingOption.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OutpostsClientTypes.QuoteSpecification {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.QuoteSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.QuoteSpecification()
+        value.quoteSpecificationType = try reader["QuoteSpecificationType"].readIfPresent()
+        value.existingRackSpecificationDetails = try reader["ExistingRackSpecificationDetails"].readIfPresent(with: OutpostsClientTypes.RackSpecificationDetails.read(from:))
+        value.finalRackSpecificationDetails = try reader["FinalRackSpecificationDetails"].readIfPresent(with: OutpostsClientTypes.RackSpecificationDetails.read(from:))
+        value.serverSpecificationDetails = try reader["ServerSpecificationDetails"].readIfPresent(with: OutpostsClientTypes.ServerSpecificationDetails.read(from:))
+        return value
+    }
+}
+
+extension OutpostsClientTypes.QuoteSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.QuoteSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.QuoteSummary()
+        value.quoteId = try reader["QuoteId"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.quoteStatus = try reader["QuoteStatus"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.outpostArn = try reader["OutpostArn"].readIfPresent()
+        value.countryCode = try reader["CountryCode"].readIfPresent()
+        value.requestedCapacities = try reader["RequestedCapacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteCapacity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestedConstraints = try reader["RequestedConstraints"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteConstraint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestedPaymentOptions = try reader["RequestedPaymentOptions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.PaymentOption>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestedPaymentTerms = try reader["RequestedPaymentTerms"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.PaymentTerm>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.quoteOptions = try reader["QuoteOptions"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.QuoteOption.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.submittedOrderId = try reader["SubmittedOrderId"].readIfPresent()
+        value.createdDate = try reader["CreatedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expirationDate = try reader["ExpirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.description = try reader["Description"].readIfPresent()
         return value
     }
 }
@@ -4784,197 +8013,119 @@ extension OutpostsClientTypes.RackPhysicalProperties {
     }
 }
 
-extension OutpostsClientTypes.InstanceTypeCapacity {
+extension OutpostsClientTypes.RackSpecificationDetails {
 
-    static func write(value: OutpostsClientTypes.InstanceTypeCapacity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Count"].write(value.count)
-        try writer["InstanceType"].write(value.instanceType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.InstanceTypeCapacity {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.RackSpecificationDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.InstanceTypeCapacity()
-        value.instanceType = try reader["InstanceType"].readIfPresent() ?? ""
-        value.count = try reader["Count"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension OutpostsClientTypes.CapacityTaskFailure {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CapacityTaskFailure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.CapacityTaskFailure()
-        value.reason = try reader["Reason"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension OutpostsClientTypes.CatalogItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CatalogItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.CatalogItem()
-        value.catalogItemId = try reader["CatalogItemId"].readIfPresent()
-        value.itemStatus = try reader["ItemStatus"].readIfPresent()
-        value.ec2Capacities = try reader["EC2Capacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.EC2Capacity.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.powerKva = try reader["PowerKva"].readIfPresent()
-        value.weightLbs = try reader["WeightLbs"].readIfPresent()
-        value.supportedUplinkGbps = try reader["SupportedUplinkGbps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.supportedStorage = try reader["SupportedStorage"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<OutpostsClientTypes.SupportedStorageEnum>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OutpostsClientTypes.EC2Capacity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.EC2Capacity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.EC2Capacity()
-        value.family = try reader["Family"].readIfPresent()
-        value.maxSize = try reader["MaxSize"].readIfPresent()
-        value.quantity = try reader["Quantity"].readIfPresent()
-        return value
-    }
-}
-
-extension OutpostsClientTypes.ConnectionDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ConnectionDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.ConnectionDetails()
-        value.clientPublicKey = try reader["ClientPublicKey"].readIfPresent()
-        value.serverPublicKey = try reader["ServerPublicKey"].readIfPresent()
-        value.serverEndpoint = try reader["ServerEndpoint"].readIfPresent()
-        value.clientTunnelAddress = try reader["ClientTunnelAddress"].readIfPresent()
-        value.serverTunnelAddress = try reader["ServerTunnelAddress"].readIfPresent()
-        value.allowedIps = try reader["AllowedIps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OutpostsClientTypes.InstanceTypeItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.InstanceTypeItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.InstanceTypeItem()
-        value.instanceType = try reader["InstanceType"].readIfPresent()
-        value.vcpUs = try reader["VCPUs"].readIfPresent()
-        return value
-    }
-}
-
-extension OutpostsClientTypes.Address {
-
-    static func write(value: OutpostsClientTypes.Address?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AddressLine1"].write(value.addressLine1)
-        try writer["AddressLine2"].write(value.addressLine2)
-        try writer["AddressLine3"].write(value.addressLine3)
-        try writer["City"].write(value.city)
-        try writer["ContactName"].write(value.contactName)
-        try writer["ContactPhoneNumber"].write(value.contactPhoneNumber)
-        try writer["CountryCode"].write(value.countryCode)
-        try writer["DistrictOrCounty"].write(value.districtOrCounty)
-        try writer["Municipality"].write(value.municipality)
-        try writer["PostalCode"].write(value.postalCode)
-        try writer["StateOrRegion"].write(value.stateOrRegion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Address {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.Address()
-        value.contactName = try reader["ContactName"].readIfPresent()
-        value.contactPhoneNumber = try reader["ContactPhoneNumber"].readIfPresent()
-        value.addressLine1 = try reader["AddressLine1"].readIfPresent() ?? ""
-        value.addressLine2 = try reader["AddressLine2"].readIfPresent()
-        value.addressLine3 = try reader["AddressLine3"].readIfPresent()
-        value.city = try reader["City"].readIfPresent() ?? ""
-        value.stateOrRegion = try reader["StateOrRegion"].readIfPresent() ?? ""
-        value.districtOrCounty = try reader["DistrictOrCounty"].readIfPresent()
-        value.postalCode = try reader["PostalCode"].readIfPresent() ?? ""
-        value.countryCode = try reader["CountryCode"].readIfPresent() ?? ""
-        value.municipality = try reader["Municipality"].readIfPresent()
-        return value
-    }
-}
-
-extension OutpostsClientTypes.AssetInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.AssetInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.AssetInfo()
-        value.assetId = try reader["AssetId"].readIfPresent()
+        var value = OutpostsClientTypes.RackSpecificationDetails()
         value.rackId = try reader["RackId"].readIfPresent()
-        value.assetType = try reader["AssetType"].readIfPresent()
-        value.computeAttributes = try reader["ComputeAttributes"].readIfPresent(with: OutpostsClientTypes.ComputeAttributes.read(from:))
-        value.assetLocation = try reader["AssetLocation"].readIfPresent(with: OutpostsClientTypes.AssetLocation.read(from:))
+        value.rackUse = try reader["RackUse"].readIfPresent()
+        value.rackPowerDrawKva = try reader["RackPowerDrawKva"].readIfPresent()
+        value.rackWeightLbs = try reader["RackWeightLbs"].readIfPresent()
+        value.rackHeightInches = try reader["RackHeightInches"].readIfPresent()
+        value.rackWidthInches = try reader["RackWidthInches"].readIfPresent()
+        value.rackDepthInches = try reader["RackDepthInches"].readIfPresent()
+        value.rackUnitHeight = try reader["RackUnitHeight"].readIfPresent()
+        value.ec2Capacities = try reader["EC2Capacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.EC2Capacity.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension OutpostsClientTypes.AssetLocation {
+extension OutpostsClientTypes.ServerSpecificationDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.AssetLocation {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ServerSpecificationDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.AssetLocation()
-        value.rackElevation = try reader["RackElevation"].readIfPresent()
+        var value = OutpostsClientTypes.ServerSpecificationDetails()
+        value.serverPowerDrawKva = try reader["ServerPowerDrawKva"].readIfPresent()
+        value.serverWeightLbs = try reader["ServerWeightLbs"].readIfPresent()
+        value.serverHeightInches = try reader["ServerHeightInches"].readIfPresent()
+        value.serverWidthInches = try reader["ServerWidthInches"].readIfPresent()
+        value.serverDepthInches = try reader["ServerDepthInches"].readIfPresent()
+        value.rackUnitHeight = try reader["RackUnitHeight"].readIfPresent()
+        value.ec2Capacities = try reader["EC2Capacities"].readListIfPresent(memberReadingClosure: OutpostsClientTypes.EC2Capacity.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension OutpostsClientTypes.ComputeAttributes {
+extension OutpostsClientTypes.ShipmentInformation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ComputeAttributes {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.ShipmentInformation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.ComputeAttributes()
-        value.hostId = try reader["HostId"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        value.instanceFamilies = try reader["InstanceFamilies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = OutpostsClientTypes.ShipmentInformation()
+        value.shipmentTrackingNumber = try reader["ShipmentTrackingNumber"].readIfPresent()
+        value.shipmentCarrier = try reader["ShipmentCarrier"].readIfPresent()
         return value
     }
 }
 
-extension OutpostsClientTypes.CapacityTaskSummary {
+extension OutpostsClientTypes.Site {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.CapacityTaskSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Site {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.CapacityTaskSummary()
-        value.capacityTaskId = try reader["CapacityTaskId"].readIfPresent()
-        value.outpostId = try reader["OutpostId"].readIfPresent()
-        value.orderId = try reader["OrderId"].readIfPresent()
-        value.capacityTaskStatus = try reader["CapacityTaskStatus"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completionDate = try reader["CompletionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = OutpostsClientTypes.Site()
+        value.siteId = try reader["SiteId"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.siteArn = try reader["SiteArn"].readIfPresent()
+        value.notes = try reader["Notes"].readIfPresent()
+        value.operatingAddressCountryCode = try reader["OperatingAddressCountryCode"].readIfPresent()
+        value.operatingAddressStateOrRegion = try reader["OperatingAddressStateOrRegion"].readIfPresent()
+        value.operatingAddressCity = try reader["OperatingAddressCity"].readIfPresent()
+        value.rackPhysicalProperties = try reader["RackPhysicalProperties"].readIfPresent(with: OutpostsClientTypes.RackPhysicalProperties.read(from:))
         return value
     }
 }
 
-extension OutpostsClientTypes.OrderSummary {
+extension OutpostsClientTypes.Subscription {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.OrderSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.Subscription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OutpostsClientTypes.OrderSummary()
-        value.outpostId = try reader["OutpostId"].readIfPresent()
-        value.orderId = try reader["OrderId"].readIfPresent()
-        value.orderType = try reader["OrderType"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.lineItemCountsByStatus = try reader["LineItemCountsByStatus"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.orderSubmissionDate = try reader["OrderSubmissionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.orderFulfilledDate = try reader["OrderFulfilledDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = OutpostsClientTypes.Subscription()
+        value.subscriptionId = try reader["SubscriptionId"].readIfPresent()
+        value.subscriptionType = try reader["SubscriptionType"].readIfPresent()
+        value.subscriptionStatus = try reader["SubscriptionStatus"].readIfPresent()
+        value.orderIds = try reader["OrderIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.beginDate = try reader["BeginDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endDate = try reader["EndDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.currency = try reader["Currency"].readIfPresent()
+        value.monthlyRecurringPrice = try reader["MonthlyRecurringPrice"].readIfPresent()
+        value.upfrontPrice = try reader["UpfrontPrice"].readIfPresent()
         return value
     }
 }
 
-extension OutpostsClientTypes.LineItemRequest {
+extension OutpostsClientTypes.SubscriptionPricingDetails {
 
-    static func write(value: OutpostsClientTypes.LineItemRequest?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.SubscriptionPricingDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.SubscriptionPricingDetails()
+        value.paymentOption = try reader["PaymentOption"].readIfPresent()
+        value.paymentTerm = try reader["PaymentTerm"].readIfPresent()
+        value.upfrontPrice = try reader["UpfrontPrice"].readIfPresent()
+        value.monthlyRecurringPrice = try reader["MonthlyRecurringPrice"].readIfPresent()
+        value.currency = try reader["Currency"].readIfPresent()
+        return value
+    }
+}
+
+extension OutpostsClientTypes.VpcInformation {
+
+    static func write(value: OutpostsClientTypes.VpcInformation?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["CatalogItemId"].write(value.catalogItemId)
-        try writer["Quantity"].write(value.quantity)
+        try writer["SubnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["VpcEndpointId"].write(value.vpcEndpointId)
+        try writer["VpcId"].write(value.vpcId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OutpostsClientTypes.VpcInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OutpostsClientTypes.VpcInformation()
+        value.vpcId = try reader["VpcId"].readIfPresent()
+        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        return value
     }
 }
 
